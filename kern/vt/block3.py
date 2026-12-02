@@ -247,7 +247,7 @@ def ereignis(seed, log=False):
                 neu = tuple(L + M)
                 if tuple(sorted(neu)) in versucht: continue
                 if not any(ausloeser(x, [y for y in neu if y != x]) for x in neu): continue
-                if any((TYP[x] == "Klientel" or V[x] >= max(V.values())) and not ausloeser(x, [y for y in neu if y != x]) for x in neu): continue   # v337 (48, 54) Klientel und Erster brauchen eigenen Grund
+                if not all(ausloeser(x, [y for y in neu if y != x]) for x in neu): continue   # v337 (61) jede Partei braucht einen eigenen Grund
                 for fr in (True, False):
                     werte = {x: summe(x, neu, fr, None) for x in neu}
                     own = min(werte[x] for x in L)

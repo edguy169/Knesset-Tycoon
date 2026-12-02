@@ -12,7 +12,7 @@ def test_listen_2015(n=300):
             if len(L) > 1: c["+".join(sorted(L))] += 1
     print(c.most_common(6), "Sekunden", round(time.time() - t, 1))
     assert c["Balad+Hadash+Ra'am+Ta'al"] == n and c["Jüdisches Heim+Otzma+Tkuma"] + c["Jüdisches Heim+Tkuma"] == n
-    assert c["Awoda+Hatnua"] >= max(v for k, v in c.items() if "Hatnua" in k and k != "Awoda+Hatnua")
+    assert c["Awoda+Hatnua"] >= max((v for k, v in c.items() if "Hatnua" in k and k != "Awoda+Hatnua"), default=0)
 
 if __name__ == "__main__":
     test_listen_2015(); print("ok")

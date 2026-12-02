@@ -46,6 +46,7 @@ KURZ = dict(zip(["Likud", "Awoda", "Hatnua", "Hadash", "Ra'am", "Balad", "Ta'al"
                  "Jüdisches Heim", "Tkuma", "Shas", "Yisrael Beiteinu", "UTJ", "Meretz", "Otzma", "Zehut"],
                 D0["parteikuerzel"]))
 
+CHEF_STATT = {}   # v337 (62) Partei -> eigener Chef als Kandidat, wenn nicht Kopf einer neuen gemeinsamen Liste
 REL_MIL = {}   # v337 (56) Verhältnis Milieu zu Milieu, gesetzt vom Spielkern
 # Vorläufige Spitzenkandidaten 2015: Bekanntheit, Beliebtheit (50 = neutral), Milieu
 KANDIDATEN = {
@@ -190,6 +191,16 @@ class Modell:
                 if P.get("bel_rel") and km and km in REL_MIL.get(m, {}): bel = bel + P["bel_rel"] * REL_MIL[m][km]   # v337 (56)
                 cand[g, l] = cw[g] * (chef * P["eta"] * (bel - 50) / 50 * bek / 100 + (P["zeta"] if km == m else 0.0) + (P.get("xi", 0.0) * bek / 100 if (P.get("xi_spitze") and km == m) else 0.0)
                                       + (P.get("xi", 0.0) if L in LISTEN_MILIEU.get(m, []) else 0.0))
+        # v337 (62) Spitzenkandidat wirkt nur auf seine Partei, bei den übrigen Mitgliedern wirkt ihr eigener Chef
+        cand_p = np.zeros((len(GRUPPEN), len(PARTEIEN)))
+        for j, p in enumerate(PARTEIEN):
+            k = CHEF_STATT.get(p)
+            if not k: continue
+            nm, bek, bel0, km = k
+            for g, (m, a) in enumerate(GRUPPEN):
+                bel = bel0 + (P.get("bel_rel", 0.0) * REL_MIL[m][km] if P.get("bel_rel") and km in REL_MIL.get(m, {}) else 0.0)
+                eig = cw[g] * (P["eta"] * (bel - 50) / 50 * bek / 100 + (P["zeta"] if km == m else 0.0))
+                cand_p[g, j] = eig - cand[g, P_LISTE[j]]
         cap = np.array([OBERGRENZE[a] for (m, a) in GRUPPEN])
         neu = np.array([p in NEUE_PARTEIEN for p in PARTEIEN])
         if P.get("klientel"):
@@ -208,7 +219,7 @@ class Modell:
             thr = np.array([P["rel_grenze_anteil"][a] for (m, a) in GRUPPEN])[:, None]
         if thr is not None:
             ok = ok & (rel > thr)[:, :, None]
-        return dict(issue=issue, ok=ok, ki=ki, tau=tau, cand=cand, wts=wts, cap=cap, neu=neu, rel=rel)
+        return dict(issue=issue, ok=ok, ki=ki, tau=tau, cand=cand, wts=wts, cap=cap, neu=neu, rel=rel, cand_p=cand_p)
 
     def gleichgewicht(self, P, V, it_max=200, tol=0.02):
         G, Pn = len(GRUPPEN), len(PARTEIEN)
@@ -225,7 +236,7 @@ class Modell:
         for it in range(it_max):
             u = V["issue"] + (P["gamma"] * V["ki"] + P["delta"] * B / 100 + P.get("lam_rel", 0.0) * V["rel"]
                               + (np.array(P["zusatz"]) if P.get("zusatz") is not None else 0.0)
-                              + P.get("lam_neg", 0.0) * np.minimum(V["rel"], 0.0)
+                              + P.get("lam_neg", 0.0) * np.minimum(V["rel"], 0.0) + V.get("cand_p", 0.0)
                               + (np.array(P["asc_versatz"]) if P.get("asc_versatz") is not None else 0.0))[:, :, None]
             u = np.where(V["ok"], u, -np.inf)  # (G,P,N)
             # Liste = beste Partei der Liste

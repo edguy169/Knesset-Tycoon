@@ -170,11 +170,13 @@ def setze_listen(listen):
     LISTEN.clear(); LISTEN.update({L: list(ps) for L, ps in listen.items()})
     LN[:] = list(listen)
     _mm.P_LISTE[:] = [LN.index(next(L for L in LN if p in LISTEN[L])) for p in PARTEIEN]; globals()["P_LISTE"] = _mm.P_LISTE
-    kand = _mm.KANDIDATEN
+    kand = _mm.KANDIDATEN; _mm.CHEF_STATT.clear()
     for L, ps in listen.items():
         if L in _START_LISTEN and _START_LISTEN[L] == list(ps): continue
         kopf = max(ps, key=lambda p: (SCHLUESSEL.get(p, 0), PARTEI_ASC[p]))
         kand[L] = _CHEFS.get(kopf, ("?", 20, 50, ""))
+        for p in ps:
+            if p != kopf and p in _CHEFS: _mm.CHEF_STATT[p] = _CHEFS[p]
     V = vorb(P)
     V2 = vorb({k: v for k, v in P.items() if k not in ("rel_grenze", "klientel", "rel_grenze_anteil")}) if AUSN else None
     if V2 is not None and AUSN_FREI: V2["ok"] = np.ones_like(V2["ok"], dtype=bool)
