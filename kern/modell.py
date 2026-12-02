@@ -223,7 +223,8 @@ class Modell:
         for it in range(it_max):
             u = V["issue"] + (P["gamma"] * V["ki"] + P["delta"] * B / 100 + P.get("lam_rel", 0.0) * V["rel"]
                               + (np.array(P["zusatz"]) if P.get("zusatz") is not None else 0.0)
-                              + P.get("lam_neg", 0.0) * np.minimum(V["rel"], 0.0))[:, :, None]
+                              + P.get("lam_neg", 0.0) * np.minimum(V["rel"], 0.0)
+                              + (np.array(P["asc_versatz"])[None, :] if P.get("asc_versatz") is not None else 0.0))[:, :, None]
             u = np.where(V["ok"], u, -np.inf)  # (G,P,N)
             # Liste = beste Partei der Liste
             U = np.full((G, len(LN), u.shape[2]), -np.inf)

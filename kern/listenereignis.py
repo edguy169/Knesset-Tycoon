@@ -118,7 +118,5 @@ def sitze_an_fraktionen(s, sitze_listen):
     for L in list(FRAKTION_DER_LISTE):
         if L not in aus: aus[L] = 0
     for f in _V.F: _V.SITZE[f] = 0
-    for q in s.politiker:
-        if q.get("partei") in FRAKTION_DER_PARTEI: q["fraktion"] = FRAKTION_DER_PARTEI[q["partei"]]
     s.sitze_parteien = je_partei
     return aus

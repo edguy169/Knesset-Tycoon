@@ -91,6 +91,7 @@ STADT_Y = {c: anteile(np.array([R[L] for L in LN], float)) for c, R in STAEDTE.i
 SEK_Y = {k: anteile(np.array([R[L] for L in LN], float)) for k, R in SEKTOREN.items()}
 def setze(f, asc):
     Q = dict(P, fix_B=B_aus(f).tolist(), asc=dict(zip(LN, asc)))
+    if ASC_VERSATZ: Q["asc_versatz"] = [ASC_VERSATZ.get(p, 0.0) for p in PARTEIEN]   # v337 (55) Ausgangswert je Partei
     if AKT: Q["zusatz"] = (UT[0] * GOV + UT[1] * TOP).tolist()
     if ZUSATZ is not None: Q["zusatz"] = ZUSATZ.tolist()   # Laune bei der Wahl (Spielkern)
     R1 = M.gleichgewicht(Q, V)
@@ -143,6 +144,7 @@ for _p in json.load(open(os.path.join(_DATEN, "personen2015.json"), encoding="ut
     if "Chef" in _p[2] or "Oppositionsführer" in _p[2]:
         _CHEFS[{"Otzma Yehudit": "Otzma"}.get(_p[0], _p[0])] = (_p[1], _p[7], _p[8], _MIL_KURZ.get(_p[3].split(",")[0], _p[3].split(",")[0]))
 
+ASC_VERSATZ = {}
 def setze_listen(listen):
     """listen: Name -> Parteien. Jede Partei des Modells muss genau einmal vorkommen.
     Gibt die Ausgangswerte je Liste zurück (gemeinsame Liste ln der Summe der e hoch Parteiwert)."""
@@ -162,7 +164,14 @@ def setze_listen(listen):
     if V2 is not None and AUSN_FREI: V2["ok"] = np.ones_like(V2["ok"], dtype=bool)
     if V2 is not None and AUSN_FREI in ("patronage", "patronage2", "patronage3"): V2["issue"] = np.zeros_like(V2["issue"])
     globals()["cap"] = V["cap"]
-    return {L: (_math.log(sum(_math.exp(PARTEI_ASC[p]) for p in ps))) for L, ps in listen.items()}
+    out = {L: (_math.log(sum(_math.exp(PARTEI_ASC[p]) for p in ps))) for L, ps in listen.items()}
+    # v337 (55) Ausgangswert je Partei statt je Liste. Eine Gruppe bekommt den Wert der Partei, die sie auf der Liste wählt,
+    # nicht den der stärksten Partei der Liste. Unveränderte Listen von 2015 bleiben wie kalibriert.
+    ASC_VERSATZ.clear()
+    for L, ps in listen.items():
+        if len(ps) > 1 and not (L in _START_LISTEN and _START_LISTEN[L] == list(ps)):
+            for p in ps: ASC_VERSATZ[p] = PARTEI_ASC[p] - out[L]
+    return out
 
 # ---- neue Parteien (Dynamisches Parteiensystem, Parteiidentifikation neuer Parteien) ----
 def neue_partei(name, position, zielmilieus, mutter=None, gruppen_milieus=(), bindung_anteil=0.5, asc=0.0, klientel=False):
