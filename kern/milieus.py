@@ -84,14 +84,14 @@ def woche(s):
     for r in st: r[1] += 1 / 52
     st[:] = [r for r in st if r[0] * 0.5 ** r[1] > 0.1]
     delta = sum(r[0] * 0.5 ** r[1] for r in st)
-    if delta:
-        beta = W.P["beta"]
-        for g, (m, a) in enumerate(W.GRUPPEN):
-            w = W.M.D["gewichte"][m]["S"] / 100; lo, hi = W.M.D["spannen"][m]["S"][:2]; c = (lo + hi) / 2
-            for j, p in enumerate(W.PARTEIEN):
-                ps = W.M.D["positionen"].get(p, {}).get("S")
-                if ps is None: continue
-                Z[g, j] += beta * w * (2 * delta * (ps - c) - delta * delta) / 100 ** 2
+    # v337 (56) Radikalisierung statt Bonus. Die Spanne jedes Milieus auf S rückt nach rechts, der rechte Rand um die volle
+    # Stimmung, der linke um ein Viertel (S). Danach rechnet das Wählermodell normal. Neu gerechnet einmal im Monat.
+    if not hasattr(s, "spannen_s0"): s.spannen_s0 = {m: tuple(W.M.D["spannen"][m]["S"][:2]) for m in W.MIL}
+    if s.datum.day <= 7 and abs(delta - getattr(s, "delta_gerechnet", 0.0)) > 1:
+        for m in W.MIL:
+            lo, hi = s.spannen_s0[m]; alt = W.M.D["spannen"][m]["S"]
+            W.M.D["spannen"][m]["S"] = [min(100.0, lo + 0.25 * delta), min(100.0, hi + delta)] + list(alt[2:])
+        W.setze_listen(getattr(s, "listen", None) or W._START_LISTEN); s.delta_gerechnet = delta
     # Reize für eine einzelne Partei (Sammlung beim Eintritt in eine Einheitsregierung, v328), Faktor wie beim Regierungschef
     for r in s.reize:
         if r[2] == "regierung": continue
