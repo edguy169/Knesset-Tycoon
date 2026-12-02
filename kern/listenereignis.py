@@ -69,11 +69,38 @@ def ereignis_stimmteilung(s):
     s.abkommen = [(name.get(tuple(A_)), name.get(tuple(B_))) for A_, B_ in paare if tuple(A_) in name and tuple(B_) in name]
     if s.abkommen: s.melde("Stimmteilungsabkommen: " + ", ".join(f"{a} und {b}" for a, b in s.abkommen))
 
+def _fraktion_fuer(ps, V):
+    """v337 (50) Fraktion zu einer Liste. Gleiche Mitglieder wie eine bestehende Fraktion, dann diese, sonst eine neue."""
+    menge = set(ps)
+    for p in ps:
+        if p not in A.D["CHEFS"]: A.D["CHEFS"][p] = dict(B.CH.get(p) or {"typ": "Loyalist", "anteil": "prinzipientreu", "nachtragend": "normal", "name": p})
+    for f in _V.F:
+        if set(_V.MITGLIEDER.get(f, [_V.HAUPT[f]])) == menge: return f
+    kopf = max(ps, key=lambda p: V.get(p, 0))
+    f = "+".join(sorted(ps, key=lambda p: -V.get(p, 0)))
+    if f in _V.F: return f
+    tot = sum(V.get(p, 0) for p in ps) or 1
+    mix = {m: 0.0 for m in A.MIL}
+    for p in ps:
+        wz = A.WZ.get(B.WZK.get(p) or p) or {}
+        for m, x in wz.items(): mix[m] += V.get(p, 0) / tot * x
+    A.WZ[f] = mix
+    A.FRAKTIONEN[f] = (kopf, 0, f); _V.FRAKTIONEN[f] = (kopf, 0, f)
+    _V.F.append(f); _V.SITZE[f] = 0; _V.HAUPT[f] = kopf; _V.CH[f] = A.D["CHEFS"].get(kopf) or B.CH.get(kopf)
+    _V.MITGLIEDER[f] = list(ps)
+    for x in _V.F:
+        _V.BW[(f, x)] = _V.bw(f, x); _V.BW[(x, f)] = _V.bw(x, f)
+        _V.LAGER[(f, x)] = A.lagerwert(f, x) >= 0; _V.LAGER[(x, f)] = A.lagerwert(x, f) >= 0
+    _V.WR[f] = A.wunschressorts(kopf); _V.RANG[f] = sorted(A.RESSORTS, key=lambda r: -_V.WR[f][1][r])
+    _V.PRIO[f] = A.prioritaeten(kopf); _V.BED[f] = _V.bedingung(f); _V.BEDS[f] = _V.bedingungen(f)
+    return f
+
 def sitze_an_fraktionen(s, sitze_listen):
-    """Sitze je Liste nach Stimmenanteil an die Parteien (größter Rest), dann an ihre Fraktionen,
-    ausgegeben unter dem Listennamen der Fraktion, damit der übrige Kern unverändert rechnen kann (Ü)."""
+    """v337 (50) Nach jeder Wahl bilden die neuen Listen die Fraktionen. Eine Liste ist eine Fraktion.
+    Sitze je Partei nach Stimmenanteil innerhalb der Liste (größter Rest) für Abspaltungen und Politiker."""
+    from .politiker import FRAKTION_DER_PARTEI
     V = partei_anteile(s)
-    je_partei = {}
+    je_partei = {}; aus = {}
     for L, n in sitze_listen.items():
         ps = s.listen.get(L, [L])
         tot = sum(V.get(p, 0) for p in ps) or 1
@@ -81,13 +108,17 @@ def sitze_an_fraktionen(s, sitze_listen):
         fest = {p: int(x) for p, x in roh.items()}
         for p in sorted(roh, key=lambda p: -(roh[p] - fest[p]))[: n - sum(fest.values())]: fest[p] += 1
         je_partei.update(fest)
-    fr = {}
-    for p, n in je_partei.items():
-        f = FRAKTION_DER_PARTEI.get(p) or next((x for L, x in FRAKTION_DER_LISTE.items() if p in W._START_LISTEN.get(L, [])), None) or p
-        fr[f] = fr.get(f, 0) + n
-    aus = {}
-    for f, n in fr.items():
-        L = next((L for L, x in FRAKTION_DER_LISTE.items() if x == f), f)
+        if not n: continue
+        f = _fraktion_fuer(ps, V)
+        name = next((x for x, g in FRAKTION_DER_LISTE.items() if g == f), None) or L
+        if name != L: FRAKTION_DER_LISTE[L] = f
+        FRAKTION_DER_LISTE[L] = f
         aus[L] = aus.get(L, 0) + n
+        for p in ps: FRAKTION_DER_PARTEI[p] = f
+    for L in list(FRAKTION_DER_LISTE):
+        if L not in aus: aus[L] = 0
+    for f in _V.F: _V.SITZE[f] = 0
+    for q in s.politiker:
+        if q.get("partei") in FRAKTION_DER_PARTEI: q["fraktion"] = FRAKTION_DER_PARTEI[q["partei"]]
     s.sitze_parteien = je_partei
     return aus

@@ -131,7 +131,9 @@ def woche(s, neuwahl):
         # Rauswurf (S, Übergang): ein Partner auf Stufe 3 fliegt, wenn die Regierung ohne ihn weiter 61 hat
         koal = s.regierung["koalition"]
         for q in [x for x in koal[1:] if x in s.zufrieden and stufe(s.zufrieden[x], _V.CH[x]["typ"]) == 3]:
-            if sum(sz.get(x, 0) for x in koal if x != q) >= 61:
+            fest = [x for x in koal if x != q and x not in (getattr(s, "einheit", None) or [])]   # v337 (51b) Einheitsparteien zählen nicht
+            gewollt = (getattr(s, "anreiz", None) or {}).get(koal[0], 0) > 10   # Neuwahl gewollt, dann darf die Mehrheit fallen
+            if sum(sz.get(x, 0) for x in fest) >= 61 or gewollt:
                 s.regierung["koalition"] = tuple(x for x in koal if x != q); del s.zufrieden[q]
                 for r, h in list((s.regierung.get("ressorts") or {}).items()):
                     if h == q: s.regierung["ressorts"][r] = koal[0]

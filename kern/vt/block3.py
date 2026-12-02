@@ -204,6 +204,7 @@ def redet(p, q):
     """v337 (48) Gespräch nur, wenn auf jeder Kernachse (Gewicht zusammen mindestens 5) der Abstand höchstens INHFENSTER ist."""
     return all(abs(POS[p][a] - POS[q][a]) <= K("INHFENSTER", 25) for a in "WRSFN" if w(p, a) + w(q, a) >= 5)
 def ausloeser(p, partner):
+    if V[p] >= max(V.values(), default=0): return None   # v337 (54) Platz 1 hat kein Eigeninteresse an einer gemeinsamen Liste
     if pfall(V[p]) > K('AUSL_HUERDE', 0.20) and all(LAGER[(p, q)] for q in partner): return "Hürde"   # v337 (48) Hürdennot, Lager reicht
     if not all(redet(p, q) for q in partner): return None
     if TYP[p] == "Klientel": return None   # v337 (48) Klientelparteien nur wegen der Hürde

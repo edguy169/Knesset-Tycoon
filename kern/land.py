@@ -510,8 +510,13 @@ def einheit_pruefen(s):
     if any(x[2] >= 50 and x[0] > s.datum - datetime.timedelta(weeks=4) for x in s.anlaesse):
         s.einheit_bis = s.datum + datetime.timedelta(weeks=EINHEIT_DAUER); return
     if s.datum >= s.einheit_bis:
-        koal = [f for f in s.regierung["koalition"] if f not in s.einheit]
-        for f in s.einheit: s.zufrieden.pop(f, None); s.melde(f"{f} verlässt die Einheitsregierung")
+        from . import koalition as KO
+        sz = KO.sitze_f(s); koal = [f for f in s.regierung["koalition"] if f not in s.einheit]
+        for f in [x for x in s.einheit if x in s.regierung["koalition"]]:
+            # v337 (51a) ohne sie keine Mehrheit und nicht unzufrieden, dann bleiben sie als normale Partner
+            if sum(sz.get(x, 0) for x in koal) < 61 and f in s.zufrieden and KO.stufe(s.zufrieden[f], _V.CH[f]["typ"]) < 3:
+                koal.append(f); s.melde(f"{f} bleibt nach der Einheitsregierung in der Koalition"); continue
+            s.zufrieden.pop(f, None); s.melde(f"{f} verlässt die Einheitsregierung")
         s.regierung["koalition"] = tuple(koal); s.einheit = []
 
 # ---- Grundwert der USA (v329) ----

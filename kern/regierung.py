@@ -16,6 +16,9 @@ FRAKTION_DER_LISTE = {"Likud": "Likud", "Zionistische Union": "ZU", "Vereinte Li
 def setze_sitze(sitze_listen):
     """Sitze aus der Wahl übernehmen (Liste -> Sitze). Fraktionen ohne Sitz fallen aus der Rechnung."""
     for L, f in FRAKTION_DER_LISTE.items(): _V.SITZE[f] = sitze_listen.get(L, 0)
+    # v337 (50) Kandidaten für die Regierungsbildung sind die zwei größten Fraktionen nach dieser Wahl
+    top = sorted((f for f in _V.F if _V.SITZE.get(f, 0)), key=lambda f: -_V.SITZE[f])[:2]
+    if len(top) == 2: _V.KANDIDAT.clear(); _V.KANDIDAT.update({f: f for f in top})
     _V._MARKS = None; _V._ANG.clear(); _V._MIN.clear()
 
 def bilden(seed):
