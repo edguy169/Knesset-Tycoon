@@ -96,23 +96,27 @@ def nutzen(s):
 
 # ---- Empörung ----
 def empoerung_beschluss(s, g, d):
-    """Verhasstes Gesetz beschlossen: verletzt ein Kerninteresse 3, auf einer Kernachse jenseits der Schmerzgrenze 2, Nebenachse 1."""
+    """Verhasstes Gesetz beschlossen: verletzt ein Kerninteresse 3, auf einer Kernachse jenseits der Schmerzgrenze 2, Nebenachse 1.
+    v337 (63a, c) Steuern und Budgets (Gesetze mit Betrag) empören nur, wenn sie ein Kerninteresse verletzen.
+    v337 (63b) Ein erneuter Beschluss desselben Gesetzes ersetzt die alte Empörung darüber, er zählt weder doppelt noch weniger."""
+    alt = getattr(s, "empoert_gesetz", None)
+    if alt is None: alt = s.empoert_gesetz = {}
     for m in W.MIL:
         st = 0
         if g in A.KI_MIL and m in A.KI_MIL[g][0] and d == -A.KI_MIL[g][1]: st = 3
         elif g in A.G and A.G[g]["achsen"]:
-            a, e = _stand(g); w = W.M.D["gewichte"][m].get(a, 0)
-            wert = e["start"] if e["betrag"] else e["opts"][e["start"]][1]
+            a, e = _stand(g)
+            if e["betrag"]: continue
+            w = W.M.D["gewichte"][m].get(a, 0); wert = e["opts"][e["start"]][1]
             lo, hi = W.M.D["spannen"][m][a][:2]
-            draussen = not (lo <= wert <= hi)
-            schon = getattr(s, "empoert_aus", None)
-            if schon is None: schon = s.empoert_aus = set()
-            if e["betrag"]:   # v337 (59b) Betragsgesetz empört nur beim neuen Überschreiten der Spanne
-                if not draussen: schon.discard((m, g)); continue
-                if (m, g) in schon: continue
-                schon.add((m, g))
-            if draussen: st = 2 if w >= 30 else (1 if w >= 20 else 0)
-        if st: s.empoerung[m] = min(100.0, s.empoerung[m] + {1: 5, 2: 15, 3: 30}[st])
+            if not (lo <= wert <= hi): st = 2 if w >= 30 else (1 if w >= 20 else 0)
+        if not st: continue
+        neu = {1: 5, 2: 15, 3: 30}[st]
+        if (m, g) in alt:
+            menge, tag = alt[(m, g)]
+            rest = menge * 0.5 ** ((s.datum - tag).days / 7 / 104)
+            s.empoerung[m] = max(0.0, s.empoerung[m] - rest)
+        s.empoerung[m] = min(100.0, s.empoerung[m] + neu); alt[(m, g)] = (neu, s.datum)
 
 def empoerung_regierung(s):
     """v337 (59a) Verhasste Partei kommt in die Regierung. Es zählt nur die am meisten verhasste Partei. Stärke nach dem Abstand
