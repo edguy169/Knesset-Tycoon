@@ -207,6 +207,7 @@ def ausloeser(p, partner):
     if pfall(V[p]) > K('AUSL_HUERDE', 0.20) and all(LAGER[(p, q)] for q in partner): return "Hürde"   # v337 (48) Hürdennot, Lager reicht
     if not all(redet(p, q) for q in partner): return None
     if TYP[p] == "Klientel": return None   # v337 (48) Klientelparteien nur wegen der Hürde
+    if V[p] >= max(V.values(), default=0): return None   # v337 (54) wer Platz 1 erwartet, teilt seine Macht nicht ohne Not
     if KLIENTEL and TYP[p] == "Klientel": return None
     if all(LAGER[(p, q)] and BW[(p, q)] >= K('AUSL_NAEHE', 60) for q in partner): return "Nähe"
     return None
@@ -236,7 +237,7 @@ def ereignis(seed, log=False):
                 neu = tuple(L + M)
                 if tuple(sorted(neu)) in versucht: continue
                 if not any(ausloeser(x, [y for y in neu if y != x]) for x in neu): continue
-                if any(TYP[x] == "Klientel" and not ausloeser(x, [y for y in neu if y != x]) for x in neu): continue   # v337 (48) Klientel braucht eigenen Grund
+                if any((TYP[x] == "Klientel" or V[x] >= max(V.values())) and not ausloeser(x, [y for y in neu if y != x]) for x in neu): continue   # v337 (48, 54) Klientel und Erster brauchen eigenen Grund
                 for fr in (True, False):
                     werte = {x: summe(x, neu, fr, None) for x in neu}
                     own = min(werte[x] for x in L)
