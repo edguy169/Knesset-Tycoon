@@ -203,7 +203,16 @@ KLIENTEL = "--klientel" in sys.argv   # Vorschlag, Klientelparteien bündeln kei
 def redet(p, q):
     """v337 (48) Gespräch nur, wenn auf jeder Kernachse (Gewicht zusammen mindestens 5) der Abstand höchstens INHFENSTER ist."""
     return all(abs(POS[p][a] - POS[q][a]) <= K("INHFENSTER", 25) for a in "WRSFN" if w(p, a) + w(q, a) >= 5)
+def konflikt(L):
+    """v337 (60) Zwei Parteien mit derselben Kernachse (beide Gewicht 3) liegen dort mehr als 50 auseinander,
+    und keine dritte Partei der Liste liegt zu beiden höchstens 50 entfernt (Bindeglied wie die Nationale Union)."""
+    for p, q in itertools.combinations(L, 2):
+        for a in "WRSFN":
+            if w(p, a) == 3 and w(q, a) == 3 and abs(POS[p][a] - POS[q][a]) > 50:
+                if not any(abs(POS[x][a] - POS[p][a]) <= 50 and abs(POS[x][a] - POS[q][a]) <= 50 for x in L if x not in (p, q)): return True
+    return False
 def ausloeser(p, partner):
+    if konflikt([p] + list(partner)): return None
     if V[p] >= max(V.values(), default=0): return None   # v337 (54) Platz 1 hat kein Eigeninteresse an einer gemeinsamen Liste
     if pfall(V[p]) > K('AUSL_HUERDE', 0.20) and all(LAGER[(p, q)] for q in partner): return "Hürde"   # v337 (48) Hürdennot, Lager reicht
     if not all(redet(p, q) for q in partner): return None

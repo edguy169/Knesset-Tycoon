@@ -104,16 +104,33 @@ def empoerung_beschluss(s, g, d):
             a, e = _stand(g); w = W.M.D["gewichte"][m].get(a, 0)
             wert = e["start"] if e["betrag"] else e["opts"][e["start"]][1]
             lo, hi = W.M.D["spannen"][m][a][:2]
-            if not (lo <= wert <= hi): st = 2 if w >= 30 else (1 if w >= 20 else 0)
+            draussen = not (lo <= wert <= hi)
+            schon = getattr(s, "empoert_aus", None)
+            if schon is None: schon = s.empoert_aus = set()
+            if e["betrag"]:   # v337 (59b) Betragsgesetz empört nur beim neuen Überschreiten der Spanne
+                if not draussen: schon.discard((m, g)); continue
+                if (m, g) in schon: continue
+                schon.add((m, g))
+            if draussen: st = 2 if w >= 30 else (1 if w >= 20 else 0)
         if st: s.empoerung[m] = min(100.0, s.empoerung[m] + {1: 5, 2: 15, 3: 30}[st])
 
 def empoerung_regierung(s):
-    """Verhasste Partei kommt in die Regierung (Stärke 2): eine Partei, deren Zielmilieus das Milieu bei −2 sieht (Ü)."""
-    for f in (s.regierung.get("koalition") or ()):
-        p = _V.HAUPT[f]
-        for m in W.MIL:
-            if any(A.REL[m].get(z, 0) <= -2 for z in A.ZIEL.get(p, [])):
-                s.empoerung[m] = min(100.0, s.empoerung[m] + 15)
+    """v337 (59a) Verhasste Partei kommt in die Regierung. Es zählt nur die am meisten verhasste Partei. Stärke nach dem Abstand
+    ihrer Position außerhalb der Spanne des Milieus auf dessen wichtigen Achsen (Gewicht ab 20): ab 100 Punkten draußen steigend,
+    bei 140 und mehr 30 (S). Bennett ist so nicht Ben Gvir."""
+    for m in W.MIL:
+        best = 0.0
+        for f in (s.regierung.get("koalition") or ()):
+            for p in _V.MITGLIEDER.get(f, [_V.HAUPT[f]]):
+                pos = W.M.D["positionen"].get(p)
+                if not pos or not any(A.REL[m].get(z, 0) <= -2 for z in A.ZIEL.get(p, [])): continue
+                aus = 0.0
+                for a, g in W.M.D["gewichte"][m].items():
+                    if g < 20: continue
+                    lo, hi = W.M.D["spannen"][m][a][:2]
+                    aus = max(aus, lo - pos[a], pos[a] - hi)
+                best = max(best, 30 * min(1.0, max(0.0, (aus - 100) / 40)))
+        if best: s.empoerung[m] = min(100.0, s.empoerung[m] + best)
 
 def drohung(s):
     """Je Monat, in dem ein Gesetz gegen ein Kerninteresse Thema ist, plus 5 mal Drohung (Macht der Regierung als 1, Ü)."""
