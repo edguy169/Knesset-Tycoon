@@ -71,13 +71,18 @@ def woche(s):
     koal = s.regierung.get("koalition") or ()
     Z = np.zeros((len(W.GRUPPEN), len(W.PARTEIEN)))
     if koal and not s.regierung.get("uebergang"):
+        # v337 (64) In den Zielmilieus eines Koalitionspartners bekommt der Partner den vollen Faktor, der Regierungschef ein Viertel
+        ziel = {f: set(z for p in _V.MITGLIEDER.get(f, [_V.HAUPT[f]]) if A.TYP.get(p) == "Klientel" for z in A.ZIEL.get(p, [])) for f in koal}   # nur Klientelparteien
         for i, f in enumerate(koal):
-            fak = 0.03 if i == 0 else 0.0075
             for p in _V.MITGLIEDER.get(f, [_V.HAUPT[f]]):
                 p = {"Otzma Yehudit": "Otzma"}.get(p, p)
                 if p not in W.PARTEIEN: continue
                 j = W.PARTEIEN.index(p)
-                for g, (m, a) in enumerate(W.GRUPPEN): Z[g, j] = fak * L[(m, a)]
+                for g, (m, a) in enumerate(W.GRUPPEN):
+                    partner = any(m in ziel[x] for x in koal[1:])
+                    if i == 0: fak = 0.0075 if partner else 0.03
+                    else: fak = 0.03 if m in ziel[f] else 0.0075
+                    Z[g, j] = fak * L[(m, a)]
     # Stimmung auf Sicherheit Richtung harte Linie nach Anschlägen (Strömungen und Ereignisse), klingt in einem Jahr zur Hälfte ab.
     # Wirkung wie eine Verschiebung des Idealpunkts um delta auf der Achse S, genähert über den Nutzen der Sachfragen.
     st = getattr(s, "stimmung", [])
