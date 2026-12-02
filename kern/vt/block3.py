@@ -200,8 +200,13 @@ def chance_reg(L):
     return bchance(L, kopf) if kopf in CAND else 0.0
 
 KLIENTEL = "--klientel" in sys.argv   # Vorschlag, Klientelparteien bündeln keine Kraft, nur Hürde, kein Wert der Fraktion als Chef
+def redet(p, q):
+    """v337 (48) Gespräch nur, wenn auf jeder Kernachse (Gewicht zusammen mindestens 5) der Abstand höchstens INHFENSTER ist."""
+    return all(abs(POS[p][a] - POS[q][a]) <= K("INHFENSTER", 25) for a in "WRSFN" if w(p, a) + w(q, a) >= 5)
 def ausloeser(p, partner):
-    if pfall(V[p]) > K('AUSL_HUERDE', 0.20): return "Hürde"
+    if pfall(V[p]) > K('AUSL_HUERDE', 0.20) and all(LAGER[(p, q)] for q in partner): return "Hürde"   # v337 (48) Hürdennot, Lager reicht
+    if not all(redet(p, q) for q in partner): return None
+    if TYP[p] == "Klientel": return None   # v337 (48) Klientelparteien nur wegen der Hürde
     if KLIENTEL and TYP[p] == "Klientel": return None
     if all(LAGER[(p, q)] and BW[(p, q)] >= K('AUSL_NAEHE', 60) for q in partner): return "Nähe"
     return None
@@ -231,6 +236,7 @@ def ereignis(seed, log=False):
                 neu = tuple(L + M)
                 if tuple(sorted(neu)) in versucht: continue
                 if not any(ausloeser(x, [y for y in neu if y != x]) for x in neu): continue
+                if any(TYP[x] == "Klientel" and not ausloeser(x, [y for y in neu if y != x]) for x in neu): continue   # v337 (48) Klientel braucht eigenen Grund
                 for fr in (True, False):
                     werte = {x: summe(x, neu, fr, None) for x in neu}
                     own = min(werte[x] for x in L)
