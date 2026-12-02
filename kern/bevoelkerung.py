@@ -1,0 +1,136 @@
+"""Bevölkerung und Wanderung (Zustandsdaten 2015 Bevölkerung, Wanderung, Wechsel über die Lage im Land). Konzept v324.
+Takt einmal im Jahr. Erstwähler aus den Ankern der Herkunft (v325)."""
+from . import waehler as W
+from . import land as LD
+
+ZUZUG = {"Russischsprachige": 0.53, "Traditionelle": 0.19, "Nationalreligiöse": 0.165, "Säkulares Zentrum": 0.115}
+NEIGUNG = {"Säkulares Zentrum": 1.5, "Säkulare Peripherie": 0.8, "Traditionelle": 0.8, "Nationalreligiöse": 0.6,
+           "Ultraorthodoxe": 0.2, "Russischsprachige": 2.0, "Arabische Bürger": 0.4, "Drusen": 0.3}
+UMZUG = {"Jerusalem": -7800, "Tel Aviv-Jaffa": -1000, "Haifa": -1100, "Bnei Brak": -2500, "Be'er Scheva": -1500, "Nazareth": -300,
+         "Rischon LeZion": 500, "Aschdod": 600, "Netanja": 900, "Petach Tikwa": 3000, "Restregion Jerusalem": 4000,
+         "Westjordanland": 3500, "Restregion Zentrum": 4500, "Restregion Haifa": 1200, "Restregion Tel Aviv": -2000,
+         "Restregion Nord": -600, "Restregion Süd": -1400}
+SAEK = ["Säkulares Zentrum", "Säkulare Peripherie"]
+# Grundraten je Jahr: von, [(nach, Anteil)], Rate
+WECHSEL = [("Ultraorthodoxe", [("Nationalreligiöse", 0.40), ("Traditionelle", 0.25), ("säkular", 0.35)], 0.005),
+           ("Nationalreligiöse", [("Traditionelle", 1.0)], 0.005), ("Nationalreligiöse", [("Ultraorthodoxe", 1.0)], 0.0005),
+           ("Traditionelle", [("säkular", 1.0)], 0.004), ("Traditionelle", [("Nationalreligiöse", 1.0)], 0.0015),
+           ("Säkulares Zentrum", [("Traditionelle", 1.0)], 0.001), ("Säkulare Peripherie", [("Traditionelle", 1.0)], 0.001),
+           ("Säkulare Peripherie", [("Säkulares Zentrum", 1.0)], 0.003), ("Säkulares Zentrum", [("Säkulare Peripherie", 1.0)], 0.001)]
+
+def neu(s):
+    s.ausgewandert_neu = {m: 0.0 for m in LD.MIL}
+
+def _abs(R): return {m: R["wb"] * R["anteile"][m] for m in LD.MIL}
+def _setze(R, mix):
+    R["wb"] = sum(mix.values())
+    for m in LD.MIL: R["anteile"][m] = mix[m] / R["wb"]
+
+def _laune_milieu(s, m):
+    import kern.milieus as MI
+    L = MI.laune(s); an = W.M.D["anteile"][m]; tot = sum(an[a] for a in MI.ANT)
+    return sum(an[a] * L[(m, a)] for a in MI.ANT) / tot if tot else 0.0
+
+def bildung(s):
+    """Bildungsstand je Milieu, Index 100 beim Start. Ziel 60 mal Schulbudget durch Start plus 40 mal Hochschulbudget durch Start,
+    bei den Ultraorthodoxen mal Faktor der Kernfächer, Kinderbetreuung leicht, Studiengebühren leicht senkend. Jedes Jahr ein Zehntel des Wegs."""
+    if not hasattr(s, "bildung"): s.bildung = {m: 100.0 for m in LD.MIL}
+    for m in LD.MIL:
+        z = 60 * LD.verhaeltnis(s, "Schulbudget") + 40 * LD.verhaeltnis(s, "Hochschulbudget")
+        z *= LD.faktor(s, "Kinderbetreuung", 1, "leicht") * LD.faktor(s, "Studiengebühren", -1, "leicht")
+        if m == "Ultraorthodoxe" and "Kernfächer an ultraorthodoxen Schulen" in LD.A.G:
+            z *= 1 + 0.25 * LD.stufen(s, "Kernfächer an ultraorthodoxen Schulen")
+        s.bildung[m] += 0.1 * (z - s.bildung[m])
+
+def faktoren(s, von, nach):
+    """Faktoren der Wechselraten (Wechsel über die Lage im Land), zwischen 0,5 und 2."""
+    f = 1.0
+    if von == "Ultraorthodoxe":
+        arb = LD.PROFIL[von]["an"] + LD.PROFIL[von]["se"]
+        f *= s.bildung[von] / 100                                   # Fähigkeit
+        f *= 1.0                                                    # Gelegenheit, Anteil der Arbeit (Profil noch fest, Ü)
+        if "Wehrdienst für Ultraorthodoxe" in LD.A.G: f *= {0: 0.95, 1: 1.0, 2: 1.1}.get(int(LD._opt_index(s, "Wehrdienst für Ultraorthodoxe")), 1.0)
+        f *= (1 / LD.verhaeltnis(s, "Förderung religiöser Einrichtungen")) ** 0.5
+    elif nach in ("Traditionelle", "säkular") and von in ("Nationalreligiöse", "Traditionelle"):
+        f *= (LD.ARMUT0[von] / s.armut[von]) ** 0.5
+        anstieg = max(0.0, max(s.lage.values()) - 40) if hasattr(s, "lage") else 0.0
+        f *= 1 - 0.5 * anstieg / 100
+    elif nach in ("Nationalreligiöse", "Ultraorthodoxe"):
+        anstieg = max(0.0, max(s.lage.values()) - 40) if hasattr(s, "lage") else 0.0
+        f *= 1 + 0.5 * anstieg / 100
+    elif von == "Säkulare Peripherie" and nach == "Säkulares Zentrum":
+        f *= s.bildung[von] / 100 * 5.3 / max(2.0, s.land["arbeitslos"])
+    return max(0.5, min(2.0, f))
+
+def jahr(s):
+    bildung(s)
+    reg = W.M.D["regionen"]
+    alle = {r: _abs(R) for r, R in reg.items()}
+    milsum = {m: sum(alle[r][m] for r in reg) for m in LD.MIL}
+    # Wechsel zwischen Milieus (Faktoren beim Start 1, hier noch ohne Kennzahlen)
+    for von, ziele, rate in WECHSEL:
+        for r in reg:
+            fl = alle[r][von] * rate * faktoren(s, von, ziele[0][0] if len(ziele) == 1 else "säkular"); alle[r][von] -= fl
+            for nach, t in ziele:
+                if nach == "säkular":
+                    z = alle[r][SAEK[0]] + alle[r][SAEK[1]] or 1.0
+                    for sm in SAEK: alle[r][sm] += fl * t * alle[r][sm] / z
+                else: alle[r][nach] += fl * t
+    # Erstwähler (S, v325): ein Jahrgang etwa 150.000 Kinder (unter 18 gut 2,7 Mio. durch 18). Aus den Ankern im Doc
+    # 71,3 % jüdisch, 25,7 % arabisch (ohne Ostjerusalem 85 % davon mit Wahlrecht), Rest Drusen und andere,
+    # 18 % der 0- bis 19-Jährigen ultraorthodox, 5 % davon starten außerhalb. Übrige jüdische Kinder nach Wahlberechtigten mal Elternanteil,
+    # Kinder der Russischsprachigen ins Säkulare Zentrum und die Säkulare Peripherie.
+    J = 150000
+    neu_m = {m: 0.0 for m in LD.MIL}
+    neu_m["Arabische Bürger"] = J * 0.257 * 0.85; neu_m["Drusen"] = J * 0.016
+    h = J * 0.18; neu_m["Ultraorthodoxe"] = h * 0.95
+    for nach, t in (("Nationalreligiöse", 0.40), ("Traditionelle", 0.25), ("Säkulares Zentrum", 0.175), ("Säkulare Peripherie", 0.175)):
+        neu_m[nach] += h * 0.05 * t
+    rest = J * 0.713 - h
+    jued = ["Säkulares Zentrum", "Säkulare Peripherie", "Traditionelle", "Nationalreligiöse", "Russischsprachige"]
+    gew = {m: milsum[m] * LD.PROFIL[m]["el"] for m in jued}; tg = sum(gew.values())
+    for m in jued:
+        x = rest * gew[m] / tg
+        if m == "Russischsprachige":
+            z = milsum[SAEK[0]] + milsum[SAEK[1]]
+            for sm in SAEK: neu_m[sm] += x * milsum[sm] / z
+        else: neu_m[m] += x
+    for m, x in neu_m.items():
+        for r in reg: alle[r][m] += x * alle[r][m] / milsum[m]
+    # Sterbefälle, Rentner mal Grundrate mal 1,1 hoch (Lebenserwartung beim Start minus jetzt), 2015 etwa 44.500
+    rent = {m: milsum[m] * LD.PROFIL[m]["re"] / 100 for m in LD.MIL}
+    rate = 44500 / sum(rent.values()); tote = 0.0
+    for m in LD.MIL:
+        f = rate * 1.1 ** (LD.LEBEN0[m] - s.leben[m])
+        for r in reg:
+            x = alle[r][m] * LD.PROFIL[m]["re"] / 100 * f; alle[r][m] -= x; tote += x
+    # Zuwanderung, 28.000 mal 73 % Wahlberechtigte, Eingliederungshilfe nach der Hebelregel
+    zu = 28000 * 0.73 * LD.faktor(s, "Eingliederungshilfe für Einwanderer", 1, "") if "Eingliederungshilfe für Einwanderer" in LD.A.G else 28000 * 0.73
+    if getattr(s, "welle", None): zu += s.welle["monat"] * 12 * 0.73     # (Ü) Welle verteilt wie der normale Zuzug
+    for m, t in ZUZUG.items():
+        for r in reg: alle[r][m] += zu * t * alle[r][m] / milsum[m]
+    # Abwanderung, Grundrate so, dass 2015 etwa 12.200 gehen, Faktor 1 minus Laune durch 40, zwischen 0,75 und 3
+    basis = 12200 / sum(NEIGUNG[m] * milsum[m] for m in LD.MIL)
+    weg = 0.0
+    for m in LD.MIL:
+        f = max(0.75, min(3.0, 1 - _laune_milieu(s, m) / 40))
+        for r in reg:
+            x = basis * NEIGUNG[m] * alle[r][m] * f
+            s.ausgewandert_neu[m] += x; weg += x
+    # Rückkehr 1,1 % der Ausgewanderten (nur die im Spiel neu Gegangenen werden geführt)
+    for m in LD.MIL: s.ausgewandert_neu[m] *= 1 - 0.011
+    # Umzug, Bilanz 2015 je Region nach den Anteilen der Milieus
+    for r, b in UMZUG.items():
+        if r not in reg: continue
+        tot = sum(alle[r].values())
+        for m in LD.MIL: alle[r][m] += b * alle[r][m] / tot
+    for r, R in reg.items(): _setze(R, alle[r])
+    # Ausgewanderte bleiben im Verzeichnis und wählen nicht
+    import kern.modell as MM
+    if MM.WBET.get("ausland"):
+        if not hasattr(s, "ausland0"): s.ausland0 = dict(MM.WBET["ausland"])
+        for m in LD.MIL:
+            tot = sum(alle[r][m] for r in reg)
+            MM.WBET["ausland"][m] = min(0.9, s.ausland0.get(m, 0.0) + s.ausgewandert_neu[m] / tot)
+    neu_sum = {m: sum(alle[r][m] for r in reg) for m in LD.MIL}
+    s.melde("Bevölkerung " + ", ".join(f"{m[:5]} {neu_sum[m] / sum(neu_sum.values()) * 100:.1f}" for m in LD.MIL) + f", Abwanderung {weg:.0f}, Tote {tote:.0f}")

@@ -1,0 +1,129 @@
+"""Abgeleitete Werte: Haltung je Gesetz, Prioritäten, Wunschressorts, Lager, Beziehungswert."""
+import os as _os; _DATEN = _os.path.join(_os.path.dirname(_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__)))), "daten")
+import json, math
+D = json.load(open(_DATEN + "/daten.json", encoding="utf-8"))
+G = json.load(open(_DATEN + "/gesetze.json", encoding="utf-8"))
+POS, ST, TYP, ZIEL, KI, KI_MIL, REL = D["POS"], D["ST"], D["TYP"], D["ZIEL"], D["KI"], D["KI_MIL"], D["REL"]
+MIL = D["MIL"]
+for m in MIL: REL[m][m] = 2.0
+RESSORTS = ["Finanzen","Verteidigung","Außen","Justiz","Bildung","Inneres","Bau, Verkehr und Infrastruktur","Gesundheit","Wirtschaft und Soziales","Religionsangelegenheiten"]
+GEWICHT = {"Verteidigung":3,"Finanzen":3,"Außen":3,"Justiz":2,"Bildung":2,"Inneres":2,"Bau, Verkehr und Infrastruktur":2,"Gesundheit":1,"Wirtschaft und Soziales":1,"Religionsangelegenheiten":1}
+GROSSE3 = ["Verteidigung","Finanzen","Außen"]
+ZUSTIMMUNG = {"Baubudget für Gemeinden in Judäa und Samaria":"Verteidigung","Außenposten":"Verteidigung","Abzugsgesetz von 2005":"Verteidigung",
+              "Gelder der Autonomiebehörde":"Verteidigung","Konversion":"Inneres","Wehrdienst für Ultraorthodoxe":"Religionsangelegenheiten"}
+# Kerninteressen ohne Achse
+NUR_KI = {"Rentenzuschlag für Einwanderer":"Wirtschaft und Soziales","Zuweisungen an die Städte":"Inneres",
+          "Förderprogramm für arabische und drusische Gemeinden":"Inneres","Bebauungspläne für arabische und drusische Orte":"Bau, Verkehr und Infrastruktur"}
+G = {g: e for g, e in G.items() if all(v["betrag"] or v["start"] is not None for v in e["achsen"].values())}
+for g, r in NUR_KI.items(): G[g] = {"ressort": r, "achsen": {}}
+TOL = 10.0  # Betrag: egal innerhalb von 10 Punkten (S)
+BETRAG_MAX = 30.0  # Betrag: wie viel zählt höchstens (S, neu im Test)
+
+import sys as _sys0
+if "--tkumaprogramm" in _sys0.argv: TYP["Tkuma"] = "Programm"
+
+def w(p, a): return ST[p].get(a, 1)
+
+def wunsch(p, g):
+    """Gibt (Richtung, Verschiebung gewichtet, Achse mit größter Wirkung) zurück."""
+    ax = G[g]["achsen"]
+    if not ax: return 0, 0.0, None
+    betr = [a for a in ax if ax[a]["betrag"]]
+    if betr:
+        if g in KI and KI[g].get(p, 0) != 0:
+            # Doc Kerninteressen mit Betrag: die Partei will immer mehr, der Wunsch flacht nicht ab
+            best = max(betr, key=lambda a: w(p, a))
+            return KI[g][p], w(p, best) * BETRAG_MAX / 100, best
+        num = sum(w(p, a) * (POS[p][a] - ax[a]["start"]) for a in betr); den = sum(w(p, a) for a in betr)
+        d = num / den
+        r = 0 if abs(d) <= TOL else (1 if d > 0 else -1)
+        best = max(betr, key=lambda a: w(p, a) * abs(POS[p][a] - ax[a]["start"]))
+        return r, w(p, best) * min(abs(POS[p][best] - ax[best]["start"]), BETRAG_MAX) / 100 if r else 0.0, best
+    n = len(next(iter(ax.values()))["opts"]); s0 = next(iter(ax.values()))["start"]
+    def kost(i): return sum(w(p, a) * (ax[a]["opts"][i][1] - POS[p][a]) ** 2 for a in ax)
+    ideal = min(range(n), key=lambda i: (round(kost(i), 6), abs(i - s0)))
+    r = 0 if ideal == s0 else (1 if ideal > s0 else -1)
+    best = max(ax, key=lambda a: w(p, a) * abs(ax[a]["opts"][ideal][1] - ax[a]["opts"][s0][1]))
+    return r, w(p, best) * abs(ax[best]["opts"][ideal][1] - ax[best]["opts"][s0][1]) / 100, best
+
+def haltung(p, g):
+    if g in KI: return KI[g].get(p, 0)
+    return wunsch(p, g)[0]
+
+def ki_eigen(p, g):
+    """Ist g Kerninteresse eines Zielmilieus von p?"""
+    return g in KI_MIL and any(m in ZIEL[p] for m in KI_MIL[g][0])
+
+def gewicht_gesetz(p, g):
+    """Wie stark ein Gesetz für p zählt: Stufe der Achse mal Verschiebung, Kerninteresse extra."""
+    r, d, a = wunsch(p, g)
+    if not G[g]["achsen"]:
+        d = 3 * 0.5 if (ki_eigen(p, g) and haltung(p, g) != 0) else 0.0  # (S) Kerninteresse ohne Achse
+    if ki_eigen(p, g) and haltung(p, g) != 0:
+        d += (2 if TYP[p] == "Klientel" else 1) * max(d, 1.5)
+    return d
+
+import sys as _sys
+def gegnerschaft(p, g):
+    """Kerninteresse eines Milieus, das die eigenen Zielmilieus nicht mögen, und die Partei steht dagegen."""
+    if g not in KI_MIL: return False
+    mils, hm = KI_MIL[g]
+    for m in mils:
+        if m in ZIEL[p]: continue
+        if sum(REL[z][m] for z in ZIEL[p]) / len(ZIEL[p]) <= -1 and haltung(p, g) == -hm: return True
+    return False
+
+def prioritaeten(p):
+    kern = [a for a, v in ST[p].items() if v == 3]
+    kand = []
+    for g in G:
+        r, d, a = wunsch(p, g)
+        h = haltung(p, g)
+        if h == 0: continue
+        if a in kern or ki_eigen(p, g):
+            wert = gewicht_gesetz(p, g)
+            if "--gegner" in _sys.argv and a in kern and gegnerschaft(p, g): wert += max(wert, 1.5) * 1.5
+            if ki_eigen(p, g) and TYP[p] == "Klientel": wert += 100
+            kand.append((wert, g))
+    kand.sort(reverse=True)
+    return [g for _, g in kand[:3]]
+
+def ressortwert(p):
+    v = {r: 0.0 for r in RESSORTS}
+    for g, e in G.items():
+        if e["ressort"] in v: v[e["ressort"]] += gewicht_gesetz(p, g)
+        if g in ZUSTIMMUNG: v[ZUSTIMMUNG[g]] += gewicht_gesetz(p, g)
+    return v
+
+def wunschressorts(p):
+    v = ressortwert(p)
+    return sorted(RESSORTS, key=lambda r: -v[r])[:3], v
+
+if __name__ == "__main__":
+    PRUEF = {"Likud":"Nationalstaatsgesetz, Baubudget J&S","Awoda":"Friedensverhandlungen, Wohnungsbau","Yesh Atid":"Wehrdienst, Wohnungsbau",
+             "Kulanu":"Wohnungsbau, Mehrwertsteuer","Jüdisches Heim":"Baubudget, Richterwahl","Shas":"Kindergeld, Wehrdienst, Zuweisungen",
+             "Yisrael Beiteinu":"Zivilehe, Rentenzuschlag, Wehrdienst","UTJ":"Wehrdienst, Förderung rel. Einr., Kindergeld","Meretz":"Friedensverhandlungen, Zivilehe",
+             "Hadash":"Förderprogramm, Mindestlohn","Ra'am":"Förderprogramm, Bebauungspläne, Zivildienst","Balad":"Nationalstaatsgesetz verhindern"}
+    for p in ["Likud","Awoda","Hatnua","Yesh Atid","Kulanu","Jüdisches Heim","Shas","Yisrael Beiteinu","UTJ","Meretz","Hadash","Ra'am","Balad","Ta'al"]:
+        wr, v = wunschressorts(p)
+        print(f"{p:17} Prio {prioritaeten(p)}\n{'':17} erwartet {PRUEF.get(p,'')}\n{'':17} Wunsch {wr} {[round(v[r],1) for r in wr]}")
+
+# ---- Fraktionen 2015, Lager, Beziehungswert ----
+WZ = json.load(open(_DATEN + "/waehler.json", encoding="utf-8"))
+FRAKTIONEN = {"Likud":("Likud",30,"Likud"),"ZU":("Awoda",24,"Zionistische Union"),"VL":("Hadash",13,"Vereinte Liste"),
+              "YA":("Yesh Atid",11,"Yesh Atid"),"Kulanu":("Kulanu",10,"Kulanu"),"JH":("Jüdisches Heim",8,"Jüdisches Heim"),
+              "Shas":("Shas",7,"Shas"),"YB":("Yisrael Beiteinu",6,"Yisrael Beiteinu"),"UTJ":("UTJ",6,"UTJ"),"Meretz":("Meretz",5,"Meretz")}
+if "--2026" in _sys.argv:
+    import szenario2026 as _S26
+    _S26.apply(D, WZ)
+    FRAKTIONEN = _S26.FRAKTIONEN
+def lagerwert(F1, F2):
+    a, b = WZ[FRAKTIONEN[F1][2]], WZ[FRAKTIONEN[F2][2]]
+    return sum(a[m] * b[n] * REL[m][n] for m in MIL for n in MIL)
+def achsabstand(p, q):
+    num = den = 0.0; kern_ueber = False
+    for a in "WRSFN":
+        g = w(p, a) + w(q, a); d = abs(POS[p][a] - POS[q][a]) / 100
+        num += g * d * d; den += g
+        if d > 1.0 and (w(p, a) == 3 or w(q, a) == 3): kern_ueber = True
+    return num / den, kern_ueber

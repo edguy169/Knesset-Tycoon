@@ -1,0 +1,107 @@
+"""Rote Linien und Kipppunkte (Zustandsdaten 2015). Konzept v331.
+Stärke 1 bewegt 5 Punkte, 2 um 15, 3 um 30. Der Reiz halbiert sich in einem Jahr, solange der Auslöser besteht, bleibt die Hälfte als Dauerreiz.
+Bei Bedrohungen verschärft eine positive Zahl, bei Beziehungen senkt sie den Wert. „Je nach Regierung“ (USA): (Demokraten, Republikaner) (S)."""
+import datetime
+from . import land as LD
+
+def _opt(s, g):
+    A = LD.A
+    if g not in A.G or not A.G[g]["achsen"]: return None
+    return next(iter(A.G[g]["achsen"].values()))["start"]
+
+GEGNER = ("Hamas", "Hisbollah", "Iran", "Judäa und Samaria")
+PARTNER = ("USA", "EU", "Russland", "Golfstaaten", "Ägypten und Jordanien", "Autonomiebehörde")
+# Auslöser: Bedingung über den Stand der Gesetze, Stärken je Einheit
+AUSLOESER = {
+    "Annexion": (lambda s: (_opt(s, "Zukunft von Judäa und Samaria") or 0) >= 4,
+                 {"Hamas": 2, "Hisbollah": 1, "Iran": 1, "Judäa und Samaria": 3, "USA": (3, 1), "EU": 3, "Russland": 1, "Golfstaaten": 3,
+                  "Ägypten und Jordanien": 3, "Autonomiebehörde": 3}),
+    "Siedlungsausbau": (lambda s: _opt(s, "Außenposten") == 2 or LD.verhaeltnis(s, "Baubudget für Gemeinden in Judäa und Samaria") >= 1.5,
+                 {"Judäa und Samaria": 2, "USA": (2, 1), "EU": 2, "Golfstaaten": 1, "Ägypten und Jordanien": 1, "Autonomiebehörde": 1}),
+    "Tempelberg": (lambda s: _opt(s, "Jüdisches Gebet auf dem Tempelberg") == 0,
+                 {"Hamas": 3, "Hisbollah": 1, "Iran": 1, "Judäa und Samaria": 3, "USA": 1, "EU": 1, "Golfstaaten": 2,
+                  "Ägypten und Jordanien": 3, "Autonomiebehörde": 1}),
+    "Gelder einbehalten": (lambda s: (_opt(s, "Gelder der Autonomiebehörde") or 0) == 2,
+                 {"Judäa und Samaria": 1, "USA": 1, "EU": 1, "Autonomiebehörde": 2}),
+    "Gesetze gegen arabische Bürger": (lambda s: _opt(s, "Nationalstaatsgesetz") == 0 or _opt(s, "Befugnisse von Polizei und Sicherheitsdienst") == 2,
+                 {"USA": 1, "EU": 1}),
+    "Konversion und Enkelklausel": (lambda s: _opt(s, "Konversion") == 3 or _opt(s, "Rückkehrgesetz") == 2, {"USA": 1}),
+    "Friedensverhandlungen": (lambda s: _opt(s, "Friedensverhandlungen mit der Autonomiebehörde") == 0,
+                 {"Hamas": 1, "Judäa und Samaria": -2, "USA": -2, "EU": -3, "Russland": -1, "Golfstaaten": -2,
+                  "Ägypten und Jordanien": -2, "Autonomiebehörde": -2}),
+    "Atomabkommen bekämpfen": (lambda s: _opt(s, "Haltung zum Atomabkommen") == 0 and s.status["atomabkommen"], {"USA": (2, 1), "EU": 1}),
+    "Ausgleich verhandeln": (lambda s: _opt(s, "Haltung zum Atomabkommen") == 1 and s.status["atomabkommen"], {"USA": -1}),
+    "freiwillige Ausreise": (lambda s: _opt(s, "Ausreise der Palästinenser") == 1,
+                 {"Hamas": 1, "Judäa und Samaria": 1, "USA": (2, -1), "EU": 2, "Russland": 1, "Golfstaaten": 2, "Ägypten und Jordanien": 3, "Autonomiebehörde": 2}),
+    "erzwungene Umsiedlung": (lambda s: _opt(s, "Ausreise der Palästinenser") == 2,
+                 {"Hamas": 3, "Hisbollah": 2, "Iran": 2, "Judäa und Samaria": 3, "USA": (3, 1), "EU": 3, "Russland": 2, "Golfstaaten": 3,
+                  "Ägypten und Jordanien": 3, "Autonomiebehörde": 3}),
+    "Rückkehr nach Gaza": (lambda s: _opt(s, "Abzugsgesetz von 2005") == 2,
+                 {"Hamas": 3, "Judäa und Samaria": 1, "USA": (2, 1), "EU": 2, "Russland": 1, "Golfstaaten": 2, "Ägypten und Jordanien": 2, "Autonomiebehörde": 1}),
+    "gemeinsamer Staat": (lambda s: _opt(s, "gemeinsamer Staat mit gleicher Staatsbürgerschaft") == 0,
+                 {"Hamas": 1, "Judäa und Samaria": -2, "USA": (1, 2)}),
+    "Abriegelung vollständig": (lambda s: _opt(s, "Abriegelung von Gaza") == 2,
+                 {"Hamas": 1, "Judäa und Samaria": 1, "USA": (2, 1), "EU": 2, "Russland": 1, "Golfstaaten": 2, "Ägypten und Jordanien": 3, "Autonomiebehörde": 1}),
+    "Todesstrafe": (lambda s: _opt(s, "Todesstrafe") == 2, {"USA": (1, 0), "EU": 2}),
+    "Einsatz in Gaza": (lambda s: bool(s.einsatz) and s.einsatz["ziel"] == "Hamas",
+                 {"Hisbollah": 2, "Iran": 1, "Judäa und Samaria": 2, "USA": 1, "EU": 2, "Russland": 1, "Golfstaaten": 2, "Ägypten und Jordanien": 2, "Autonomiebehörde": 1}),
+    "Einsatz im Libanon": (lambda s: bool(s.einsatz) and s.einsatz["ziel"] == "Hisbollah",
+                 {"Hamas": 1, "Iran": 2, "USA": 1, "EU": 1, "Russland": 2, "Ägypten und Jordanien": 1}),
+}
+PUNKTE = {1: 5, 2: 15, 3: 30}
+
+def _staerke(s, wert):
+    if isinstance(wert, tuple): wert = wert[0] if s.status["washington"] == "Demokraten" else wert[1]
+    if wert == 0: return 0.0
+    return PUNKTE[abs(wert)] * (1 if wert > 0 else -1)
+
+def neu(s):
+    s.rot_aktiv = {}        # Auslöser -> Datum, seit wann er besteht
+    s.kipp = {"pa_aus": False, "eu_aussetzung": False, "golf_abkommen": False, "aj_eingefroren": False}
+
+def woche(s):
+    for k, (bed, wirk) in AUSLOESER.items():
+        an = bool(bed(s))
+        if an and k not in s.rot_aktiv:
+            s.rot_aktiv[k] = s.datum
+            # Sammlung: bei einem Einsatz mit Anlass zählen die Reize der Partner mal (1 minus Anlass durch 150)
+            fak = 1.0; klein = False
+            if k.startswith("Einsatz") and s.einsatz:
+                fak = max(0.0, 1 - LD.anlass(s, s.einsatz["ziel"]) / 150)
+                klein = s.einsatz["umfang"] == "begrenzt"     # (Ü) begrenzte Einsätze eine Stärke schwächer
+            for e, w in wirk.items():
+                if isinstance(w, tuple): w = w[0] if s.status["washington"] == "Demokraten" else w[1]
+                if klein and w: w = (abs(w) - 1) * (1 if w > 0 else -1)
+                p = _staerke(s, w)
+                if not p: continue
+                if klein: p *= 0.5                       # v332: begrenzte Einsätze zusätzlich halb so stark (S)
+                if e in GEGNER: LD.reiz_bedrohung(s, e, p, rot=True)
+                else: s.beziehung[e]["reize"].append([-p * (fak if e in PARTNER else 1.0)])
+            s.melde(f"Rote Linie: {k}")
+        elif not an and k in s.rot_aktiv:
+            del s.rot_aktiv[k]
+    # Dauerreiz: solange der Auslöser besteht, bleibt die Hälfte (Ü: als Abzug vom Grundwert der Woche, nicht kumuliert)
+    s.dauerreiz = {}
+    for k in s.rot_aktiv:
+        if k.startswith("Einsatz"): continue
+        for e, w in AUSLOESER[k][1].items():
+            s.dauerreiz[e] = s.dauerreiz.get(e, 0.0) + _staerke(s, w) / 2
+    kipppunkte(s)
+
+def kipppunkte(s):
+    K = s.kipp
+    pa = LD.beziehung(s, "Autonomiebehörde")
+    if not K["pa_aus"] and pa < 30:
+        K["pa_aus"] = True; LD.reiz_bedrohung(s, "Judäa und Samaria", 20, rot=True); s.melde("Die Autonomiebehörde beendet die Sicherheitszusammenarbeit")
+    elif K["pa_aus"] and pa > 40:
+        K["pa_aus"] = False; s.melde("Die Sicherheitszusammenarbeit läuft wieder an")
+    eu = LD.beziehung(s, "EU")
+    if not K["eu_aussetzung"] and eu < 10:
+        K["eu_aussetzung"] = True; s.melde("Die EU setzt die Handelsvorteile aus dem Assoziierungsabkommen aus")
+    elif K["eu_aussetzung"] and eu >= 20: K["eu_aussetzung"] = False
+    s.land["eu_abzug"] = 0.1 if K["eu_aussetzung"] else 0.0
+    aj = LD.beziehung(s, "Ägypten und Jordanien")
+    if not K["aj_eingefroren"] and aj < 20: K["aj_eingefroren"] = True; s.melde("Ägypten und Jordanien frieren den Frieden ein")
+    elif K["aj_eingefroren"] and aj >= 30: K["aj_eingefroren"] = False
+    if not K["golf_abkommen"] and LD.beziehung(s, "Golfstaaten") > 60 and "Annexion" not in s.rot_aktiv:
+        K["golf_abkommen"] = True; s.melde("Normalisierungsabkommen mit Golfstaaten")

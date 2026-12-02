@@ -1,0 +1,112 @@
+{
+ "Likud": {
+  "Säkulares Zentrum": 0.010065999236571305,
+  "Säkulare Peripherie": 0.1780274405759212,
+  "Traditionelle": 0.6226308467973676,
+  "Nationalreligiöse": 0.12025594676016597,
+  "Ultraorthodoxe": 0.008044333646259736,
+  "Russischsprachige": 0.05326607223975588,
+  "Arabische Bürger": 0.0034254984008605127,
+  "Drusen": 0.004283862343097785
+ },
+ "Zionistische Union": {
+  "Säkulares Zentrum": 0.6544718895985834,
+  "Säkulare Peripherie": 0.06551681567215936,
+  "Traditionelle": 0.17654470484518986,
+  "Nationalreligiöse": 0.0,
+  "Ultraorthodoxe": 0.0,
+  "Russischsprachige": 0.06983709089633702,
+  "Arabische Bürger": 0.01811953713969228,
+  "Drusen": 0.015509961848038142
+ },
+ "Vereinte Liste": {
+  "Säkulares Zentrum": 0.03425612217658562,
+  "Säkulare Peripherie": 0.0007099162771306736,
+  "Traditionelle": 0.0024736731706087017,
+  "Nationalreligiöse": 0.0009827878170438503,
+  "Ultraorthodoxe": 0.0008645080273830073,
+  "Russischsprachige": 0.00587117483523903,
+  "Arabische Bürger": 0.9424160842425647,
+  "Drusen": 0.012425733453444459
+ },
+ "Yesh Atid": {
+  "Säkulares Zentrum": 0.47137532690427114,
+  "Säkulare Peripherie": 0.09462209391656712,
+  "Traditionelle": 0.17753436331522351,
+  "Nationalreligiöse": 0.0,
+  "Ultraorthodoxe": 0.0,
+  "Russischsprachige": 0.2445459391466712,
+  "Arabische Bürger": 0.005391961127075331,
+  "Drusen": 0.006530315590191743
+ },
+ "Kulanu": {
+  "Säkulares Zentrum": 0.09477980777775989,
+  "Säkulare Peripherie": 0.15549882719017946,
+  "Traditionelle": 0.47680958242542676,
+  "Nationalreligiöse": 0.05166435238074775,
+  "Ultraorthodoxe": 0.0012624022361048901,
+  "Russischsprachige": 0.1757549636544197,
+  "Arabische Bürger": 0.0076795082124682425,
+  "Drusen": 0.03655055612289327
+ },
+ "Jüdisches Heim": {
+  "Säkulares Zentrum": 0.002834007060273102,
+  "Säkulare Peripherie": 0.001115895339617844,
+  "Traditionelle": 0.11664870006826945,
+  "Nationalreligiöse": 0.8388338039981499,
+  "Ultraorthodoxe": 0.017665613014726588,
+  "Russischsprachige": 0.010766836863832965,
+  "Arabische Bürger": 0.01157308252246555,
+  "Drusen": 0.0005620611326645554
+ },
+ "Shas": {
+  "Säkulares Zentrum": 0.0034534753109820527,
+  "Säkulare Peripherie": 0.0013598120692891959,
+  "Traditionelle": 0.4311768830381104,
+  "Nationalreligiöse": 0.0,
+  "Ultraorthodoxe": 0.5481113327914803,
+  "Russischsprachige": 0.00749731074780948,
+  "Arabische Bürger": 0.008058726725249016,
+  "Drusen": 0.00034245931707957666
+ },
+ "Yisrael Beiteinu": {
+  "Säkulares Zentrum": 0.0038494135797872537,
+  "Säkulare Peripherie": 0.06972281959752263,
+  "Traditionelle": 0.03697007527859851,
+  "Nationalreligiöse": 0.0,
+  "Ultraorthodoxe": 0.0,
+  "Russischsprachige": 0.867025430208069,
+  "Arabische Bürger": 0.004491326750378098,
+  "Drusen": 0.01794093458564447
+ },
+ "UTJ": {
+  "Säkulares Zentrum": 0.003924816146215107,
+  "Säkulare Peripherie": 0.0015454033646607262,
+  "Traditionelle": 0.005384892506452548,
+  "Nationalreligiöse": 0.0,
+  "Ultraorthodoxe": 0.971076515898454,
+  "Russischsprachige": 0.008520566567428873,
+  "Arabische Bürger": 0.009158606308437255,
+  "Drusen": 0.0003891992083515163
+ },
+ "Meretz": {
+  "Säkulares Zentrum": 0.7024391980416846,
+  "Säkulare Peripherie": 0.012477594961536697,
+  "Traditionelle": 0.1304329519594644,
+  "Nationalreligiöse": 0.0,
+  "Ultraorthodoxe": 0.0,
+  "Russischsprachige": 0.02866462485414202,
+  "Arabische Bürger": 0.11708217351207624,
+  "Drusen": 0.008903456671095968
+ },
+ "Yachad": {
+  "Säkulares Zentrum": 0.006448841900033781,
+  "Säkulare Peripherie": 0.0025392430114434886,
+  "Traditionelle": 0.061935192351351774,
+  "Nationalreligiöse": 0.5448646021588013,
+  "Ultraorthodoxe": 0.3617862224004317,
+  "Russischsprachige": 0.010500068916295196,
+  "Arabische Bürger": 0.011286338373719873,
+  "Drusen": 0.0006394908879229007
+ }
+}

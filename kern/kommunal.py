@@ -1,0 +1,351 @@
+"""Kommunalwahlen und Ratskoalitionen (Kommunalwahlen und Regionen, Kommunale Koalitionen). Konzept v325.
+Koalitionen aus dem Test Startkoalitionen v3 (Pokern, Regierungswille 1,5). Wahl je Partei als eigene Liste aus dem Wählermodell (Ü)."""
+import sys, json, itertools, random, os, datetime
+import numpy as np
+A = sys.modules["abgeleitet"]
+VAR = "poker"; RWF = 1.5
+def dreieck_cdf(x):
+    w = 10.0
+    if x <= -w: return 0.0
+    if x >= w: return 1.0
+    return (x + w) ** 2 / (2 * w * w) if x <= 0 else 1 - (w - x) ** 2 / (2 * w * w)
+D = A.D; POS, ST, TYP, REL, MIL = A.POS, A.ST, A.TYP, A.REL, A.MIL
+WZ = A.WZ; SPAN = json.load(open(os.path.join(os.path.dirname(__file__), "..", "daten", "spannen.json"), encoding="utf-8"))
+LISTE = {"Likud": "Likud", "Awoda": "Zionistische Union", "Hatnua": "Zionistische Union", "Hadash": "Vereinte Liste", "Ra'am": "Vereinte Liste",
+         "Balad": "Vereinte Liste", "Ta'al": "Vereinte Liste", "Yesh Atid": "Yesh Atid", "Kulanu": "Kulanu", "Jüdisches Heim": "Jüdisches Heim",
+         "Tkuma": "Jüdisches Heim", "Shas": "Shas", "Yisrael Beiteinu": "Yisrael Beiteinu", "UTJ": "UTJ", "Meretz": "Meretz", "Otzma": "Yachad"}
+CHEFS = dict(D["CHEFS"]); CHEFS["Otzma"] = {"typ": "Egoist", "anteil": "prinzipientreu"}
+GRENZE = {"pragmatisch": -25, "prinzipientreu": -15, "kompromisslos": -5}
+ALPHA = 0.05
+TG = {"Loyalist": (1, 1, 1), "Karrierist": (0.5, 2, 1), "Egoist": (0.5, 1.5, 1.5), "Überzeugter": (2, 0.5, 0.5), "Volkstribun": (1, 0.5, 2), "Strippenzieher": (1, 1.5, 1)}
+
+def _wz(p):
+    L = LISTE.get(p, p)
+    return WZ.get(L) or {m: (1.0 / len(A.ZIEL.get(p, [1])) if m in A.ZIEL.get(p, []) else 0.0) for m in MIL}
+def _chef(p): return CHEFS.get(p) or D["CHEFS"].get(p) or {"typ": "Loyalist", "anteil": "prinzipientreu"}
+def lagerwert(p, q):
+    a, b = _wz(p), _wz(q)
+    return sum(a[m] * b[n] * REL[m][n] for m in MIL for n in MIL)
+def bw(p, q):
+    if p == q: return 100
+    d, k = A.achsabstand(p, q)
+    return max(-100, min(100, 100 - (100 * d + (30 if k else 0)) + 20 * lagerwert(p, q)))
+
+POK = [0, 0, 0]
+class Rat:
+    def __init__(self, name, sitze, fraktionen, kopf, stadt):
+        self.name, self.stadt = name, stadt
+        self.U = []; self.S = {}; self.M = {}
+        frei = dict(sitze)
+        for fr in fraktionen:
+            n = sum(frei.pop(p, 0) for p in fr)
+            if n: key = "+".join(fr); self.U.append(key); self.S[key] = n; self.M[key] = [p for p in fr if sitze.get(p)] or fr
+        for p, n in frei.items():
+            if n: self.U.append(p); self.S[p] = n; self.M[p] = [p]
+        self.N = sum(self.S.values())
+        self.H = {u: max(self.M[u], key=lambda p: sitze.get(p, 0)) for u in self.U}
+        self.kopf = [u for u in self.U if kopf in self.M[u]][0] if kopf else None
+    def BW(self, u, v): return bw(self.H[u], self.H[v])
+    def lager(self, u, v): return u == v or lagerwert(self.H[u], self.H[v]) >= 0
+    def aerger(self, u, andere):
+        zs = _wz(self.H[u]); s = 0.0
+        for q in andere:
+            zq = _wz(self.H[q]); pq = POS[self.H[q]]
+            for m in MIL:
+                r = sum(zq[n] * REL[m][n] for n in MIL)
+                if r < 0: s += zs[m] * (-r) * ALPHA * self.S[u]
+                sach = sum(lvl * (1.0 if max(lo - pq[a], pq[a] - hi, 0) > 0 else 0.0) for a, (lo, hi, lvl) in SPAN[m].items() if lvl)
+                s += zs[m] * sach * ALPHA * self.S[u]
+        if TYP[self.H[u]] == "Klientel": s *= 0.5
+        return s
+    def summe(self, u, kopf, combo, halter):
+        p = self.H[u]; typ = _chef(p)["typ"]
+        rw = {"Klientel": 20, "Brücke": 20, "Programm": 0, "Personen": 0, "Protest": -20}[TYP[p]]
+        rw += {"Karrierist": 10, "Strippenzieher": 5, "Loyalist": 0, "Egoist": 0, "Überzeugter": -5, "Volkstribun": -10}[typ]
+        rw += 10 if (u == kopf or self.lager(u, kopf)) else -10
+        s = rw * RWF
+        if u != kopf and self.stadt:
+            anteil = self.S[u] / sum(self.S[x] for x in combo)
+            if VAR in ('anspruch', 'poker'):
+                # Anspruch hat nur der größte Partner, wie bei der Verteilung nach Rang; die übrigen erwarten nichts
+                gross = max(combo[1:], key=lambda x: self.S[x])
+                erw = anteil * 20 if u == gross else 0.0
+                s += 5 * ((20 if halter == u else 0) - erw) * TG[typ][1]
+            elif VAR == 'ohne_abzug': s += 5 * max(0, (20 if halter == u else 0) - anteil * 20) * TG[typ][1]
+            else: s += 5 * ((20 if halter == u else 0) - anteil * 20) * TG[typ][1]
+        if u != kopf: b = self.BW(u, kopf); s += b / 10 if b > 0 else b / 5
+        if u == kopf and not self.stadt: s += 50 * (3 if typ == "Egoist" else TG[typ][1])
+        for q in combo:
+            if q not in (u, kopf) and self.BW(u, q) < 0: s += self.BW(u, q) / 5
+        s -= 0.5 * 5 * self.aerger(u, [q for q in combo if q != u]) * TG[typ][2]
+        return s
+    def grenze(self, u): return max(GRENZE[_chef(p)["anteil"]] for p in self.M[u])
+    def kombis(self, kopf):
+        rest = [u for u in self.U if u != kopf]; out = []
+        for n in range(0, len(rest) + 1):
+            for c in itertools.combinations(rest, n):
+                combo = (kopf,) + c; s = sum(self.S[x] for x in combo)
+                if s * 2 <= self.N: continue
+                if sum(1 for x in c if (s - self.S[x]) * 2 > self.N) > 1: continue
+                if any(self.BW(a, b) < -60 for a in combo for b in combo if a != b): continue
+                out.append(combo)
+        return out
+    def angebote(self, combo):
+        # Standardangebot wie Block 2: der eine Posten geht an die größte Partei der Koalition, ist das der Kopf, behält ihn seine Partei
+        if not self.stadt: return [None]
+        g = max(combo, key=lambda x: (self.S[x], x == combo[0]))
+        return [None if g == combo[0] else g]
+    def bilden(self, seed):
+        rnd = random.Random(seed); verdeckt = {}
+        koepfe = [(self.kopf, 3)] if self.stadt else [(u, n) for u, n in zip(sorted(self.U, key=lambda x: -self.S[x])[:2], (3, 2))]
+        eigen = {}
+        if not self.stadt:
+            for k2, _ in koepfe:
+                eigen[k2] = any(all(self.summe(u, k2, c, None) >= self.grenze(u) for u in c[1:]) for c in self.kombis(k2))
+        for kopf, n in koepfe:
+            if self.S[kopf] * 2 > self.N: return kopf, (kopf,), kopf, 0
+            marks = {}
+            for c in self.kombis(kopf):
+                if any(eigen.get(x) for x in c[1:]): continue
+                h = self.angebote(c)[0]
+                marks[c] = all(self.summe(u, kopf, c, h) >= self.grenze(u) for u in c[1:])
+            gescheitert = set()
+            for v in range(n):
+                best = None
+                for c, ok in marks.items():
+                    if not ok or c in gescheitert: continue
+                    for h in self.angebote(c):
+                        own = self.summe(kopf, kopf, c, h); ch = 1.0
+                        for u in c[1:]: ch *= 1 - dreieck_cdf(-15 - self.summe(u, kopf, c, h))
+                        cand = (max(own, 0.1) * ch, own, c, h)
+                        if best is None or cand[:2] > best[:2]: best = cand
+                if not best or best[0] <= 0: break
+                _, own, c, h = best
+                def hv(u):
+                    if (u, kopf) not in verdeckt: verdeckt[(u, kopf)] = 0.5 * (rnd.uniform(-10, 10) + rnd.uniform(-10, 10))
+                    return verdeckt[(u, kopf)]
+                ok = False; gepokert = set()
+                def unverzichtbar(u):
+                    return (sum(self.S[x] for x in c) - self.S[u]) * 2 <= self.N
+                for runde in range(3):
+                    antw = {}
+                    for u in c[1:]:
+                        s = self.summe(u, kopf, c, h) + hv(u)
+                        ja = 5 if _chef(self.H[u])["typ"] == "Strippenzieher" else 0
+                        antw[u] = "ja" if s >= ja else ("gegen" if s >= -15 else "nein")
+                        # Pokern (S): ein machtbewusster Chef (Ämtergewicht ab 1,5) verlangt den Posten, wenn der Bürgermeister ohne ihn keine Option hat
+                        if VAR == 'poker' and runde == 0 and h not in gepokert and self.stadt and h != u and antw[u] == "ja" and TG[_chef(self.H[u])["typ"]][1] >= 1.5 and unverzichtbar(u):
+                            antw[u] = "gegen"; gepokert.add(u); POK[0] += 1
+                    if all(a == "ja" for a in antw.values()): ok = True; break
+                    if any(a == "nein" for a in antw.values()) or runde == 2: break
+                    geg = [u for u in c[1:] if antw[u] == "gegen" and h != u]
+                    if not geg or not self.stadt: break
+                    if VAR == 'poker':
+                        # Erwartungswert (S): die Drohung eines Pokernden ist echt mit der Wahrscheinlichkeit, dass seine Summe ohne Posten
+                        # unter 0 liegt, geschätzt aus der öffentlichen Summe. Ist sie echt, bleibt dem Bürgermeister nur die Alternative ohne ihn
+                        alt = 0.0
+                        for c2, m2 in marks.items():
+                            if not m2 or c2 in gescheitert or c2 == c or any(x in c2 for x in gepokert): continue
+                            h3 = self.angebote(c2)[0]; ch3 = 1.0
+                            for u in c2[1:]: ch3 *= 1 - dreieck_cdf(-15 - self.summe(u, kopf, c2, h3))
+                            alt = max(alt, max(self.summe(kopf, kopf, c2, h3), 0.1) * ch3)
+                        def ev(hh):
+                            ch = 1.0
+                            for u in c[1:]:
+                                if u in gepokert: continue
+                                su = self.summe(u, kopf, c, hh) + hv(u)
+                                ch *= 1.0 if su >= (5 if _chef(self.H[u])["typ"] == "Strippenzieher" else 0) else (0.5 if su >= -15 else 0.0)
+                            echt = 1.0
+                            for u in gepokert:
+                                if u != hh: echt *= 1 - (1 - dreieck_cdf(-self.summe(u, kopf, c, hh)))
+                            return max(self.summe(kopf, kopf, c, hh), 0.1) * ch * echt + (1 - echt) * alt
+                        opts = [hh for hh in [h] + geg if self.summe(kopf, kopf, c, hh) >= 0 or hh == h]
+                        hb = max(opts, key=lambda hh: (ev(hh), hh in gepokert))
+                        if hb not in gepokert:
+                            # abgelehnt: jeder Pokernde gibt nach (echte Summe ab seiner Ja-Grenze) oder geht, dann ist der Versuch vorbei
+                            if any(self.summe(u, kopf, c, hb) + hv(u) < (5 if _chef(self.H[u])["typ"] == "Strippenzieher" else 0) for u in gepokert): break
+                            gepokert.clear()
+                        if hb in gepokert: POK[1] += 1; gepokert.clear()
+                        h = hb
+                        continue
+                    h2 = max(geg, key=lambda x: self.S[x])
+                    if self.summe(kopf, kopf, c, h2) < 0: break   # Gegenangebot nur, solange der Verhandler nicht unter 0 fällt
+                    h = h2
+                if ok:
+                    pass
+                    return kopf, c, h, v + 1
+                pass
+                gescheitert.add(c)
+        return None, None, None, None
+
+STADT = {"Jerusalem": ({"Likud":6,"Kulanu":2,"Yesh Atid":4,"Meretz":2,"Jüdisches Heim":1,"Otzma":2,"Shas":5,"UTJ":9}, [], "Likud"),
+ "Tel Aviv-Jaffa": ({"Likud":5,"Kulanu":2,"Yesh Atid":7,"Awoda":4,"Meretz":7,"Jüdisches Heim":1,"Shas":1,"UTJ":1,"Hadash":3}, [["Shas","Jüdisches Heim","UTJ"]], "Yesh Atid"),
+ "Bnei Brak": ({"Shas":6,"UTJ":19}, [], "UTJ"),
+ "Rischon LeZion": ({"Likud":4,"Kulanu":9,"Yesh Atid":7,"Awoda":3,"Jüdisches Heim":1,"Shas":2,"Yisrael Beiteinu":1}, [], "Kulanu"),
+ "Petach Tikwa": ({"Likud":7,"Kulanu":3,"Yesh Atid":8,"Jüdisches Heim":3,"Shas":3,"UTJ":2,"Yisrael Beiteinu":1}, [], "Kulanu"),
+ "Netanja": ({"Likud":10,"Kulanu":5,"Awoda":1,"Jüdisches Heim":2,"Shas":4,"UTJ":1,"Yisrael Beiteinu":2}, [], "Likud"),
+ "Haifa": ({"Likud":2,"Kulanu":5,"Yesh Atid":7,"Awoda":4,"Meretz":2,"Jüdisches Heim":1,"Shas":2,"UTJ":2,"Yisrael Beiteinu":3,"Hadash":2,"Balad":1}, [["Shas","UTJ"]], "Yesh Atid"),
+ "Nazareth": ({"Hadash":10,"Balad":2,"Ra'am":7}, [], "Ra'am"),
+ "Aschdod": ({"Likud":5,"Kulanu":7,"Yesh Atid":2,"Awoda":1,"Shas":4,"UTJ":4,"Yisrael Beiteinu":4}, [], "Kulanu"),
+ "Be'er Scheva": ({"Likud":5,"Kulanu":14,"Jüdisches Heim":2,"Shas":3,"Yisrael Beiteinu":3}, [], "Kulanu")}
+
+from . import waehler as W
+from .sitze import bader_ofer
+NAME = {"Restregion Jerusalem": "Jerusalemer Berge", "Restregion Tel Aviv": "Gusch Dan", "Restregion Zentrum": "Scharon und Schefela",
+        "Restregion Haifa": "Karmel", "Restregion Nord": "Galiläa und Golan", "Restregion Süd": "Negev", "Westjordanland": "Judäa und Samaria"}
+RATSGROESSE = {"Jerusalem": 31, "Tel Aviv-Jaffa": 31, "Haifa": 31, "Rischon LeZion": 27, "Petach Tikwa": 27, "Netanja": 25, "Aschdod": 27,
+               "Be'er Scheva": 27, "Bnei Brak": 25, "Nazareth": 19, "Restregion Jerusalem": 27}
+BEZIRK = {"Haifa": (["Haifa", "Restregion Haifa"], (2016, 3)), "Nord": (["Nazareth", "Restregion Nord"], (2016, 3)),
+          "Jerusalem": (["Jerusalem", "Restregion Jerusalem"], (2017, 6)), "Süd": (["Aschdod", "Be'er Scheva", "Restregion Süd"], (2018, 2)),
+          "Zentrum": (["Rischon LeZion", "Petach Tikwa", "Netanja", "Restregion Zentrum"], (2018, 9)),
+          "Tel Aviv": (["Tel Aviv-Jaffa", "Bnei Brak", "Restregion Tel Aviv"], (2018, 11)), "Judäa und Samaria": (["Westjordanland"], (2019, 10))}
+STAEDTE = list(STADT)
+
+def _termin(j, m):
+    d = datetime.date(j, m, 1)
+    while d.weekday() != 1: d += datetime.timedelta(days=1)    # erster Dienstag im Monat (Ü)
+    return d
+
+def neu(s):
+    rest = json.load(open(os.path.join(os.path.dirname(__file__), "..", "daten", "rest_start.json"), encoding="utf-8"))
+    s.raete = {k: dict(v[0]) for k, v in STADT.items()}
+    for k, v in rest.items(): s.raete["Westjordanland" if k == "Judäa und Samaria" else k] = dict(v)
+    s.buergermeister = {}
+    for p in json.load(open(os.path.join(os.path.dirname(__file__), "..", "daten", "personen2015.json"), encoding="utf-8")):
+        if "ürgermeister" in str(p[2]):
+            s.buergermeister[p[4]] = {"name": p[1], "partei": p[0], "bek": 100, "bel": p[8]}   # lokal kennt ihn jeder (v318)
+    s.ratskoalition = {r: (STADT[r][2] if r in STADT else None) for r in s.raete}
+    for b, (regs, (j, m)) in BEZIRK.items(): s.termine["kommunal " + b] = _termin(j, m)
+
+def _stimmen(r):
+    """Stimmen je Partei in der Region, jede Partei als eigene Liste (Ü: Anteil der Partei innerhalb ihrer nationalen Liste)."""
+    M = W.M; R = M.R; D = M.D; Rg = D["regionen"][r]
+    st = np.zeros(len(W.PARTEIEN))
+    for g, (m, a) in enumerate(W.GRUPPEN):
+        k = Rg["wb"] * Rg["anteile"][m] * D["anteile"][m][a]
+        if k <= 0: continue
+        st += k * D["beteiligung"][m][a] * np.asarray(R["share_P"][g])
+    return {p: float(v) for p, v in zip(W.PARTEIEN, st) if v > 0}
+
+NATIONAL = [["Awoda", "Hatnua"], ["Hadash", "Ra'am", "Balad", "Ta'al"], ["Jüdisches Heim", "Tkuma"]]
+def listen_kommunal(s, r, v, n):
+    """Ereignis Listen kommunal (v331): Auslöser wie national, eine Partei liegt vor Ort unter 1,5 mal der Hürde.
+    Sie fragt zuerst ihre nationalen Partner, dann die nächste Partei im selben Lager, die vor Ort antritt (Beziehungswert ab 0).
+    Die Liste entsteht, wenn sie zusammen über der Hürde liegt und der Partner nicht mehr als ein Viertel verliert (S).
+    Wer stark ist, tritt allein an. Gemeinsame Listen kommunal laufen als Fraktion."""
+    tot = sum(v.values()); huerde = 0.75 / n * tot
+    listen = {p: [p] for p in v}
+    for p in sorted(v, key=lambda x: v[x]):
+        if p not in listen or v[p] >= 1.5 * huerde: continue
+        nat = next((g for g in NATIONAL if p in g), [])
+        def passt(q):   # (S) mit jedem Mitglied der Liste Beziehungswert ab 20 und dasselbe Lager, höchstens 3 Parteien
+            return len(listen[q]) < 3 and all(bw(p, x) >= 20 and lagerwert(p, x) >= 0 for x in listen[q])
+        kand = [q for q in nat if q != p and q in listen] + sorted([q for q in listen if q != p and q not in nat and passt(q)],
+                                                                    key=lambda q: -bw(p, q))
+        for q in kand:
+            summe = sum(v[x] for x in listen[p]) + sum(v[x] for x in listen[q])
+            if summe >= huerde and (v[q] < 1.5 * huerde or q in nat):
+                listen[q] = listen[q] + listen.pop(p); break
+    return [l for l in listen.values()]
+
+def wahl_region(s, r, rnd):
+    v = _stimmen(r); n = RATSGROESSE.get(r, 31); tot = sum(v.values())
+    listen = listen_kommunal(s, r, v, n)
+    lv = {"+".join(l): sum(v[x] for x in l) for l in listen}
+    ls = bader_ofer(lv, threshold=0.75 / n, seats=n)
+    sitze = {}; fraktionen = []
+    for name, k in ls.items():
+        if not k: continue
+        teile = name.split("+")
+        if len(teile) > 1:
+            fraktionen.append(teile)
+            # Plätze nach Stimmenanteil der Partner (Ü)
+            st = sum(v[x] for x in teile); rest = k
+            for i, x in enumerate(sorted(teile, key=lambda y: -v[y])):
+                z = round(k * v[x] / st) if i < len(teile) - 1 else rest
+                z = min(z, rest); rest -= z
+                if z: sitze[x] = sitze.get(x, 0) + z
+        else: sitze[name] = k
+    s.kommunal_listen = getattr(s, "kommunal_listen", {}); s.kommunal_listen[r] = fraktionen
+    s.raete[r] = sitze
+    out = f"Kommunalwahl {r}: " + ", ".join(f"{p} {k}" for p, k in sorted(ls.items(), key=lambda x: -x[1]) if k)
+    kopf = None
+    if r in STAEDTE:
+        sieger, ant, stich = buergermeisterwahl(s, r, v, tot)
+        if stich: out += f". Stichwahl {stich[0]} gegen {stich[1]}"
+        kopf = sieger
+        out += f". Bürgermeister {s.buergermeister[r]['name']} ({sieger}, {ant * 100:.0f} %)"
+    s.melde(out)
+    rat = Rat(NAME.get(r, r), sitze, [f for f in fraktionen if sum(sitze.get(x, 0) for x in f)], kopf if kopf in sitze else None, r in STAEDTE)
+    if r in STAEDTE and rat.kopf is None:
+        s.ratskoalition[r] = None; s.melde(f"Rat {r}: Bürgermeister ohne Sitze, keine Ratskoalition (Ü)"); return
+    k, c, h, v_ = rat.bilden(rnd.randrange(10 ** 9))
+    s.ratskoalition[r] = c
+    s.melde(f"Rat {r}: " + ("+".join(c) + (f", Vize {h}" if h else "") if c else "keine Koalition"))
+
+PERSON = 2.0      # (S) Bürgermeisterwahl doppelt so personenlastig wie die Knessetwahl
+AMTSBONUS = 0.5   # (S) Nutzen des Amtsinhabers
+HERAUS = (40, 50) # (S) Bekanntheit und Beliebtheit eines Herausforderers vor Ort
+
+def neuer_buergermeister(s, r, partei):
+    """Der neue Bürgermeister ist eine Person (Regionales Personal). Hat die Partei einen Politiker aus der Stadt ohne Amt,
+    wird er es, sonst entsteht einer aus dem stärksten Milieu der Partei in der Stadt (Werte wie der Herausforderer, S).
+    Den Namen bekommt er mit den fiktiven Namen in Schritt 11."""
+    from . import politiker as PO
+    alt = s.buergermeister.get(r)
+    if alt:
+        q = PO.person(s, alt["name"])
+        if q and q.get("amt") == "Bürgermeister": q["amt"] = None
+    kand = [q for q in PO.aktive(s, partei) if q.get("heimat") == r and not q.get("amt")]
+    if kand:
+        q = max(kand, key=PO.pw)
+    else:
+        Rg = W.M.D["regionen"][r]
+        ziel = A.ZIEL.get(partei) or list(Rg["anteile"])
+        m = max(ziel, key=lambda x: Rg["anteile"].get(x, 0))
+        lo = {ax: W.M.D["spannen"][m][ax][:2] for ax in "SNRWF"}
+        pos = {ax: max(lo[ax][0], min(lo[ax][1], A.POS[partei][ax])) for ax in "SNRWF"}
+        q = dict(name=f"Bürgermeister {partei} {r} {s.datum.year}", partei=partei, posten="Bürgermeister", milieu=m, heimat=r,
+                 jahrgang=s.datum.year - 50, typ="Karrierist", anteil="pragmatisch", nachtragend="normal", bek=HERAUS[0] // 2,
+                 bel=HERAUS[1], pos=pos, status="aktiv", amt=None, chef=False, max_bek=0, groll_partei={}, groll_person={},
+                 fraktion=PO.FRAKTION_DER_PARTEI.get(partei))
+        s.politiker.append(q)
+    q["amt"] = "Bürgermeister"
+    s.buergermeister[r] = {"name": q["name"], "partei": partei, "bek": 100, "bel": q["bel"]}
+
+def buergermeisterwahl(s, r, v, tot):
+    """Wahl zwischen Personen (v327). Nutzen je Wählergruppe = ln(Anteil seiner Partei in der Gruppe) plus PERSON mal
+    Kandidatenwert wie bei der Knesset (eta mal (Beliebtheit minus 50) durch 50 mal Bekanntheit durch 100, nach Anteil gewichtet),
+    dazu der Amtsbonus. Gewählt mit 40 %, sonst Stichwahl der beiden Besten."""
+    M = W.M; R = M.R; D = M.D; Rg = D["regionen"][r]; P = W.P
+    bm = s.buergermeister.get(r)
+    kand = {p: (HERAUS[0], HERAUS[1], False) for p, x in v.items() if x / tot >= 0.10}
+    if bm and bm["partei"] in W.PARTEIEN: kand[bm["partei"]] = (bm["bek"], bm["bel"], True)
+    ps = list(kand); J = [W.PARTEIEN.index(p) for p in ps]
+    def runde(namen):
+        st = np.zeros(len(namen)); idx = [ps.index(n) for n in namen]
+        for g, (m, a) in enumerate(W.GRUPPEN):
+            k = Rg["wb"] * Rg["anteile"][m] * D["anteile"][m][a] * D["beteiligung"][m][a]
+            if k <= 0: continue
+            sp = np.asarray(R["share_P"][g])
+            U = []
+            for i in idx:
+                bek, bel, amt = kand[ps[i]]
+                U.append(np.log(sp[J[i]] + 0.005) + PERSON * P["cw_" + a] * P["eta"] * (bel - 50) / 50 * bek / 100 + (AMTSBONUS if amt else 0.0))
+            U = np.array(U); e = np.exp(U - U.max()); st += k * e / e.sum()
+        return dict(zip(namen, st / st.sum()))
+    ant = runde(ps); reihe = sorted(ant, key=lambda p: -ant[p]); stich = None
+    if ant[reihe[0]] < 0.40 and len(reihe) > 1:
+        stich = reihe[:2]; ant = runde(stich); reihe = sorted(ant, key=lambda p: -ant[p])
+    sieger = reihe[0]
+    if not bm or bm["partei"] != sieger:
+        neuer_buergermeister(s, r, sieger)
+    return sieger, ant[sieger], stich
+
+def woche(s, rnd):
+    ende = s.datum + datetime.timedelta(days=6)
+    for b, (regs, _) in BEZIRK.items():
+        t = s.termine.get("kommunal " + b)
+        if t and s.datum <= t <= ende:
+            for r in regs: wahl_region(s, r, rnd)
+            s.termine["kommunal " + b] = datetime.date(t.year + 5, t.month, t.day)

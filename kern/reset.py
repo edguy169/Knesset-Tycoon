@@ -1,0 +1,45 @@
+"""Startzustand aller Module merken und für jedes neue Spiel wiederherstellen. Die übernommenen Rechnungen halten Zustand
+in Modulvariablen, ohne das liefen mehrere Spiele in einem Prozess ineinander."""
+import copy, sys
+import numpy as np
+_SNAP = None
+
+def _ziele():
+    from . import waehler as W, modell as MM, regierung as R, politiker as P
+    A = sys.modules["abgeleitet"]; V = R._V
+    d = {("W", k): getattr(W, k) for k in ("PARTEIEN", "LISTEN", "LN", "PARTEI_ASC")}
+    d.update({("W", "M.D"): W.M.D, ("MM", "WBET"): MM.WBET})
+    d.update({("MM", k): getattr(MM, k) for k in ("KANDIDATEN", "ZIELMILIEUS", "KURZ", "NEUE_PARTEIEN", "KLIENTEL")})
+    d.update({("A", k): getattr(A, k) for k in ("G", "WZ", "FRAKTIONEN")})
+    d.update({("A", "D"): A.D})
+    d.update({("V", k): getattr(V, k) for k in ("F", "FRAKTIONEN", "SITZE", "HAUPT", "CH", "BW", "LAGER", "WR", "RANG", "PRIO", "BED", "BEDS")})
+    d.update({("R", "FRAKTION_DER_LISTE"): R.FRAKTION_DER_LISTE, ("P", "FRAKTION_DER_PARTEI"): P.FRAKTION_DER_PARTEI})
+    return d
+
+def _setze(ziel, quelle):
+    if isinstance(ziel, dict):
+        # verschachtelte Tabellen an Ort und Stelle ersetzen, weil andere Module Verweise darauf halten (etwa ST = D["ST"])
+        for k in list(ziel):
+            if k not in quelle: del ziel[k]
+        for k, v in quelle.items():
+            if k in ziel and isinstance(ziel[k], dict) and isinstance(v, dict): _setze(ziel[k], v)
+            elif k in ziel and isinstance(ziel[k], list) and isinstance(v, list): ziel[k][:] = copy.deepcopy(v)
+            else: ziel[k] = copy.deepcopy(v)
+    elif isinstance(ziel, list): ziel[:] = copy.deepcopy(quelle)
+    elif isinstance(ziel, set): ziel.clear(); ziel.update(quelle)
+
+def merken():
+    global _SNAP
+    from . import waehler as W, modell as MM
+    _SNAP = ({k: copy.deepcopy(v) for k, v in _ziele().items()},
+             dict(VG=W.VG.copy(), PAARE=list(W.PAARE), P_LISTE=MM.P_LISTE.copy()))
+
+def zuruecksetzen():
+    if _SNAP is None: merken(); return
+    from . import waehler as W, modell as MM, regierung as R
+    for k, v in _ziele().items(): _setze(v, _SNAP[0][k])
+    W.VG = _SNAP[1]["VG"].copy(); W.PAARE = list(_SNAP[1]["PAARE"])
+    MM.P_LISTE = _SNAP[1]["P_LISTE"].copy(); W.P_LISTE = MM.P_LISTE
+    W.ASC_AKTUELL = None; W.ZUSATZ = None
+    W.setze_listen({L: list(ps) for L, ps in W._START_LISTEN.items()}); W.ASC_AKTUELL = None
+    R._V._MARKS = None; R._V._ANG.clear(); R._V._MIN.clear()

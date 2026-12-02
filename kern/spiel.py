@@ -1,0 +1,79 @@
+"""Spielschleife (Konzept v322). Das Spiel läuft in Wochen, Wahlen sind der letzte Schritt der Woche."""
+import datetime
+from .zustand import Spielstand
+from . import waehler, wahl, regierung, koalition, milieus, politiker, land, ereignisse, bevoelkerung, kommunal, rotelinien, listenereignis, themen
+
+def neues_spiel(startwert=0):
+    """Szenario 2015, Start Anfang Januar, Knessetwahl am 17. März (Szenario 2015)."""
+    from . import reset; reset.zuruecksetzen()
+    s = Spielstand(datum=datetime.date(2015, 1, 5), startwert=startwert)
+    s.termine["knesset"] = datetime.date(2015, 3, 17)
+    s.regierung = {"kopf": "Likud", "koalition": ("Likud", "YB", "JH"), "uebergang": True}
+    s.erledigt = {}; milieus.neu(s); s.umfragen = []; politiker.neu(s); land.neu(s); bevoelkerung.neu(s); kommunal.neu(s); rotelinien.neu(s); themen.neu(s)
+    return s
+
+def umfrage(s, befragte=500):
+    """Öffentliche Umfrage alle 4 Wochen (Umfragen), Messfehler 1,4 mal Stichprobenfehler."""
+    anteile, bet = waehler.anteile_land()
+    roh = {L: max(0.0, a + s.zufall.gauss(0, 1.4 * (a * (1 - a) / befragte) ** 0.5)) for L, a in anteile.items()}
+    t = sum(roh.values()); roh = {L: a / t for L, a in roh.items()}
+    sitze = wahl.knessetwahl(roh, waehler.ANDERE_ANTEIL, waehler.ABKOMMEN)
+    s.umfragen.append((s.datum.isoformat(), sitze))
+
+def knessetwahl(s):
+    listen = getattr(s, "listen", None)
+    if listen:
+        asc = waehler.setze_listen(listen); anteile, bet = waehler.anteile_land(asc=asc)
+        abk = getattr(s, "abkommen", None)
+        if abk is None: abk = [(a, b) for a, b in waehler.ABKOMMEN if a in listen and b in listen]
+        roh = wahl.knessetwahl(anteile, waehler.ANDERE_ANTEIL, abk)
+        s.melde("Knessetwahl " + ", ".join(f"{L} {n}" for L, n in roh.items() if n))
+        s.sitze = listenereignis.sitze_an_fraktionen(s, roh) if getattr(s, "listen_neu", False) else roh
+        regierung.setze_sitze(s.sitze)
+        for L, n in s.sitze.items():
+            f = regierung.FRAKTION_DER_LISTE.get(L)
+            if f: regierung._V.SITZE[f] = n
+        return _regierung_bilden(s)
+    anteile, bet = waehler.anteile_land()
+    s.sitze = wahl.knessetwahl(anteile, waehler.ANDERE_ANTEIL, waehler.ABKOMMEN)
+    s.melde("Knessetwahl " + ", ".join(f"{L} {n}" for L, n in s.sitze.items() if n))
+    regierung.setze_sitze(s.sitze)
+    return _regierung_bilden(s)
+
+def _regierung_bilden(s):
+    politiker.groll_in_verhandlungen(s)
+    regierung._V._MARKS = None; regierung._V._ANG.clear()
+    r = regierung.bilden(s.zufall.randrange(10**9))
+    s.termine["knesset"] = s.datum + datetime.timedelta(days=4 * 365)   # (S) reguläre Wahl nach 4 Jahren, Lücke im Doc
+    s.regierung = {"kopf": r["kopf"], "koalition": r["combo"], "ressorts": r.get("halter"), "versuch": r["versuch"]}
+    s.melde("Regierung " + ("+".join(r["combo"]) if r["combo"] else "keine, Neuwahl"))
+    s.letzte_wahl = s.datum
+    if r["combo"]: koalition.start(s, r); politiker.aemter(s); themen.empoerung_regierung(s)
+    else: neuwahl(s)
+
+def neuwahl(s):
+    """Vorgezogene Wahl 18 Wochen später (Wege zur vorgezogenen Neuwahl). Bis dahin regiert die alte Regierung weiter."""
+    if s.termine.get("knesset") and s.termine["knesset"] <= s.datum + datetime.timedelta(weeks=18): return
+    s.termine["knesset"] = s.datum + datetime.timedelta(weeks=18)
+    s.melde("Neuwahl am " + s.termine["knesset"].isoformat())
+
+def woche(s):
+    """Eine Spielwoche. Stufe 2 füllt die übrigen Schritte (Ereignisse, Gesetze, Zufriedenheit, Personal)."""
+    ende = s.datum + datetime.timedelta(days=6)
+    ereignisse.woche(s, s.zufall)                    # 1 Ereignisse
+    rotelinien.woche(s)
+    land.woche(s, s.zufall)                          # 2 Land rechnet
+    if s.datum.month == 12 and s.datum.day > 24: bevoelkerung.jahr(s)
+    themen.woche(s, s.zufall)
+    koalition.woche(s, neuwahl)
+    milieus.woche(s)
+    politiker.woche(s, s.zufall)
+    if s.datum.toordinal() % 28 < 7 and not s.regierung.get("uebergang"): umfrage(s)
+    t = s.termine.get("knesset")
+    if t:
+        if s.datum <= t - datetime.timedelta(weeks=16) <= ende: listenereignis.ereignis_listen(s); s.listen_neu = True
+        if s.datum <= t - datetime.timedelta(weeks=2) <= ende: listenereignis.ereignis_stimmteilung(s)
+    kommunal.woche(s, s.zufall)                      # Kommunalwahlen, Wahlen als letzter Schritt
+    t = s.termine.get("knesset")
+    if t and s.datum <= t <= ende: knessetwahl(s)      # letzter Schritt der Woche
+    s.datum += datetime.timedelta(days=7)

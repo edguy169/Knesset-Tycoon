@@ -1,0 +1,106 @@
+"""Laune der Teilgruppen, Reize aus Beschlüssen, Verschiebung der Anteile, Laune bei der Wahl (Konzept v322).
+Übergang: nur Reize aus Gesetzen (Haltung), Ergebnis und Ereignisse folgen in Stufe 4."""
+import math
+import numpy as np
+from . import waehler as W
+from .regierung import _V
+import sys
+A = sys.modules["abgeleitet"]
+
+HALBWERT = {"prag": 0.5, "prinz": 1.0, "kompr": 2.0}   # Jahre, Abklingen der Reize
+STUFE_AERGER = {"kern": 7.5, "neben": 2.5, "rand": 1.0}
+ANT = ["prag", "prinz", "kompr"]
+
+def neu(s):
+    s.reize = []   # (milieu, wert, gegen) gegen = "regierung" oder Partei
+    s.ruhelage = {m: dict(W.M.D["anteile"][m]) for m in W.MIL}
+
+def _stufe(m, a):
+    g = W.M.D["gewichte"][m].get(a, 0)
+    return "kern" if g >= 30 else ("neben" if g >= 20 else "rand")
+
+def _mitte(m, a):
+    lo, hi = W.M.D["spannen"][m][a][:2]; return (lo + hi) / 2
+
+def beschluss(s, g, vorher):
+    """vorher: Achsenwerte des Gesetzes vor dem Beschluss (Achse -> Wert). Reiz je Milieu nach Laune und Tempo."""
+    ax = A.G[g]["achsen"]
+    for m in W.MIL:
+        reiz = 0.0
+        for a, e in ax.items():
+            nach = e["start"] if e["betrag"] else e["opts"][e["start"]][1]
+            c = _mitte(m, a)
+            aus = max(-1.0, min(1.0, ((vorher[a] - c) ** 2 - (nach - c) ** 2) / 100 ** 2))
+            reiz += aus * STUFE_AERGER[_stufe(m, a)]
+        if g in A.KI_MIL and m in A.KI_MIL[g][0]:
+            gewollt = A.KI_MIL[g][1]
+            reiz += 15 * (1 if s.erledigt.get(g, 0) == gewollt else -1)
+        if reiz > 0: reiz *= 0.5     # Freude halb
+        if reiz < -0.05:
+            s.letzter_aerger = getattr(s, "letzter_aerger", {}); s.letzter_aerger[m] = (g, getattr(s, "_d", 1))
+        if abs(reiz) > 0.05: s.reize.append([m, reiz, "regierung"])
+
+def laune(s):
+    """Laune je Gruppe (Milieu, Anteil) mit Abklingen nach Anteil, aus den Reizen mit ihrem Alter."""
+    L = {}
+    for (m, a) in W.GRUPPEN: L[(m, a)] = 0.0
+    for r in s.reize:
+        m, wert, gegen, alter = r[0], r[1], r[2], r[3] if len(r) > 3 else 0.0
+        if gegen != "regierung": continue          # Reize für eine einzelne Partei laufen über partei_laune
+        for a in ANT: L[(m, a)] += wert * 0.5 ** (alter / (r[4] if len(r) > 4 else HALBWERT[a]))
+    from . import land as LD
+    for (m, a) in L: L[(m, a)] += LD.ergebnis(s, m)          # Teil Ergebnis (Lebenslagen gegen Bezugswert)
+    return L
+
+def woche(s):
+    for r in s.reize:
+        if len(r) < 4: r.append(0.0)
+        r[3] += 1 / 52
+    s.reize = [r for r in s.reize if abs(r[1]) * 0.5 ** (r[3] / (r[4] if len(r) > 4 else 2.0)) > 0.05]
+    L = laune(s)
+    for m in W.MIL:
+        an = W.M.D["anteile"][m]; tot = sum(an[a] for a in ANT)
+        lm = sum(an[a] * L[(m, a)] for a in ANT) / tot if tot else 0.0
+        q = 0.004 * abs(lm) / 52                      # 0,4 % je Punkt Laune und Jahr
+        reihe = ANT if lm < 0 else ANT[::-1]          # Ärger Richtung kompromisslos, Freude Richtung pragmatisch
+        fluss = [an[reihe[i]] * q for i in range(2)]
+        for i in range(2): an[reihe[i]] -= fluss[i]; an[reihe[i + 1]] += fluss[i]
+        f = 1 - 0.5 ** (1 / (4 * 52))                 # Ruhelage, Lücke halbiert sich in 4 Jahren
+        for a in ANT: an[a] += f * (s.ruhelage[m][a] - an[a])
+    # Laune bei der Wahl: Partei des Regierungschefs 0,03 mal Laune, Partner ein Viertel
+    koal = s.regierung.get("koalition") or ()
+    Z = np.zeros((len(W.GRUPPEN), len(W.PARTEIEN)))
+    if koal and not s.regierung.get("uebergang"):
+        for i, f in enumerate(koal):
+            fak = 0.03 if i == 0 else 0.0075
+            for p in _V.MITGLIEDER.get(f, [_V.HAUPT[f]]):
+                p = {"Otzma Yehudit": "Otzma"}.get(p, p)
+                if p not in W.PARTEIEN: continue
+                j = W.PARTEIEN.index(p)
+                for g, (m, a) in enumerate(W.GRUPPEN): Z[g, j] = fak * L[(m, a)]
+    # Stimmung auf Sicherheit Richtung harte Linie nach Anschlägen (Strömungen und Ereignisse), klingt in einem Jahr zur Hälfte ab.
+    # Wirkung wie eine Verschiebung des Idealpunkts um delta auf der Achse S, genähert über den Nutzen der Sachfragen.
+    st = getattr(s, "stimmung", [])
+    for r in st: r[1] += 1 / 52
+    st[:] = [r for r in st if r[0] * 0.5 ** r[1] > 0.1]
+    delta = sum(r[0] * 0.5 ** r[1] for r in st)
+    if delta:
+        beta = W.P["beta"]
+        for g, (m, a) in enumerate(W.GRUPPEN):
+            w = W.M.D["gewichte"][m]["S"] / 100; lo, hi = W.M.D["spannen"][m]["S"][:2]; c = (lo + hi) / 2
+            for j, p in enumerate(W.PARTEIEN):
+                ps = W.M.D["positionen"].get(p, {}).get("S")
+                if ps is None: continue
+                Z[g, j] += beta * w * (2 * delta * (ps - c) - delta * delta) / 100 ** 2
+    # Reize für eine einzelne Partei (Sammlung beim Eintritt in eine Einheitsregierung, v328), Faktor wie beim Regierungschef
+    for r in s.reize:
+        if r[2] == "regierung": continue
+        f = r[2]; wert = r[1] * 0.5 ** (r[3] / (r[4] if len(r) > 4 else 1.0))
+        for p in _V.MITGLIEDER.get(f, [_V.HAUPT.get(f, f)]):
+            if p not in W.PARTEIEN: continue
+            j = W.PARTEIEN.index(p)
+            for g, (m, a) in enumerate(W.GRUPPEN):
+                if m == r[0]: Z[g, j] += 0.03 * wert
+    from . import themen as TH
+    Z = Z + TH.nutzen(s)                                       # aktuelle Themen
+    W.ZUSATZ = Z

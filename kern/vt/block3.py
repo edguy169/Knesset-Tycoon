@@ -1,0 +1,324 @@
+"""Test Block 3, Ereignis Listen vor der Wahl 2015 (gemeinsame Listen, Verzicht, Stimmteilungsabkommen).
+Nur Mechanik, alle Werte (S). Spielt keinen Spielcode ab."""
+import os as _os; _DATEN = _os.path.join(_os.path.dirname(_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__)))), "daten")
+import sys, random, math, json, itertools
+from collections import Counter, defaultdict
+from abgeleitet import D, POS, ST, TYP, ZIEL, REL, MIL, WZ, w, achsabstand
+from rob import K
+
+# Stimmen 2015 je Partei in Prozent, aus den Sitzen im Doc (Sitze / 120 * 95,4), Otzma mit Yachad 2,97
+SITZE15 = {"Likud": 30, "Awoda": 19, "Hatnua": 5, "Hadash": 5, "Ra'am": 3, "Balad": 3, "Ta'al": 2, "Yesh Atid": 11,
+           "Kulanu": 10, "Jüdisches Heim": 6, "Tkuma": 2, "Shas": 7, "Yisrael Beiteinu": 6, "UTJ": 6, "Meretz": 5}
+V = {p: s / 120 * 95.4 for p, s in SITZE15.items()}; V["Otzma"] = 2.97
+if "--wahl" not in sys.argv:
+    # Umfragen vor der Listenbildung (Dezember 2014 und Januar 2015), Sitze mal 0,8 als Prozent, Hatnua und Otzma knapp unter der Hürde
+    # Dezember 2014, die Woche der Listenbildung (Ereignis 16 Wochen vor der Wahl). Awoda 17 und Hatnua unter der Hürde aus der Frage
+    # nach getrennten Listen, Shas, UTJ und arabische Listen aus der Umfrage von Israel Radio, Paare halbiert.
+    # Jüdisches Heim (18) geteilt wie 2015 zwischen Jüdischem Heim und Tkuma (6 zu 2)
+    VOR = {"Likud": 21, "Awoda": 17, "Jüdisches Heim": 13.5, "Tkuma": 4.5, "Yisrael Beiteinu": 9, "Yesh Atid": 12, "Kulanu": 10,
+           "Meretz": 7, "Shas": 8, "UTJ": 7, "Hadash": 4, "Ta'al": 2, "Balad": 2.5, "Ra'am": 2.5}
+    V = {p: s * 0.8 for p, s in VOR.items()}; V["Hatnua"] = 2.9; V["Otzma"] = 2.9
+P = list(V)
+WZK = {"Likud": "Likud", "Awoda": "Zionistische Union", "Hatnua": "Zionistische Union", "Hadash": "Vereinte Liste",
+       "Ra'am": "Vereinte Liste", "Balad": "Vereinte Liste", "Ta'al": "Vereinte Liste", "Yesh Atid": "Yesh Atid",
+       "Kulanu": "Kulanu", "Jüdisches Heim": "Jüdisches Heim", "Tkuma": "Jüdisches Heim", "Shas": "Shas",
+       "Yisrael Beiteinu": "Yisrael Beiteinu", "UTJ": "UTJ", "Meretz": "Meretz", "Otzma": "Yachad"}
+CH = dict(D["CHEFS"]); CH["Otzma"] = {"typ": "Volkstribun", "anteil": "kompromisslos", "nachtragend": "nachtragend", "name": "Baruch Marzel"}
+CH["Jüdisches Heim"] = dict(CH["Jüdisches Heim"], anteil="pragmatisch")   # Startdaten v180
+CH["Yesh Atid"] = dict(CH["Yesh Atid"], typ="Überzeugter")   # Startdaten im Doc (wie vtest --typen_neu)
+TYPGEW = {"Loyalist": (1, 1, 1), "Karrierist": (0.5, 2, 1), "Egoist": (0.5, 1.5, 1.5), "Überzeugter": (2, 0.5, 0.5),
+          "Volkstribun": (1, 0.5, 2), "Strippenzieher": (1, 1.5, 1)}
+def tg(p, i): return TYPGEW[CH[p]["typ"]][i]
+NUR_KOSTEN = "--alt" not in sys.argv
+RANG_VOLL = "--rangkosten" not in sys.argv   # Nähe entscheidet, mit wem, aber nicht, ob (Vorschlag)   # Nähe macht nur billiger, ein Plus gibt es dort nicht (Vorschlag)
+SD = K('SD', 0.8)            # Messfehler der Umfrage in Prozentpunkten (S)
+HUERDE = 3.25
+ALPHA = K('ALPHA', 0.05); MOBIL = K('MOBIL', 0.03)
+
+def lagerwert(p, q):
+    a, b = WZ[WZK[p]], WZ[WZK[q]]
+    return sum(a[m] * b[n] * REL[m][n] for m in MIL for n in MIL)
+def bw(p, q):
+    if p == q: return 100
+    d, k = achsabstand(p, q)
+    fk = K('KLIENTELBW', 0.5) if ('--klientelbw' in sys.argv and TYP[p] == 'Klientel') else 1.0
+    return max(-100, min(100, 100 - fk * (100 * d + (30 if k else 0)) + K('LAGERBW', 20) * lagerwert(p, q)))
+BW = {(p, q): bw(p, q) for p in P for q in P}
+LAGER = {(p, q): lagerwert(p, q) >= K('LAGERGRENZE', 0) for p in P for q in P}
+def groll(p, q): return D["GROLL"].get(f"{CH[p]['name']}|{CH[q]['name']}", 0.0)
+def pfall(v): return 0.5 * (1 + math.erf((HUERDE - v) / (SD * math.sqrt(2))))
+
+def abneigung(p, andere):
+    """Anteil der Wähler von p, die die Milieus der anderen nicht mögen (wie Ärger der Wähler, als Anteil)."""
+    zs = WZ[WZK[p]]; s = 0.0
+    tot = sum(V[q] for q in andere)
+    for m in MIL:
+        r = sum(V[q] / tot * sum(WZ[WZK[q]][n] * REL[m][n] for n in MIL) for q in andere)
+        if r < 0: s += zs[m] * (-r) * ALPHA
+        if SACHE:   # wie der Ärger der Wähler in Block 1, Partner außerhalb der Spanne des Milieus
+            for q in andere:
+                pq = POS[q]
+                sach = sum(lvl * min(1.0, max(lo - pq[a], pq[a] - hi, 0) / 50) for a, (lo, hi, lvl) in SPAN[m].items() if lvl)
+                s += zs[m] * V[q] / tot * sach * ALPHA
+    return s
+SPAN = json.load(open(_DATEN + "/spannen.json", encoding="utf-8"))
+SACHE = "--ohnesache" not in sys.argv
+
+def listenstimmen(L):
+    if len(L) == 1: return V[L[0]], {L[0]: V[L[0]]}
+    eig = {p: V[p] * (1 - K('LISTE_AERGER', 2) * abneigung(p, [q for q in L if q != p])) for p in L}   # auf einer Liste doppelt (S)
+    ges = sum(eig.values())
+    if all(LAGER[(a, b)] for a in L for b in L): ges *= 1 + MOBIL
+    return ges, eig
+
+def sitze(listen):
+    """Erwartete Sitze je Liste, grob nach Anteil unter den Listen, die die Hürde schaffen, mal Chance."""
+    st = {tuple(L): listenstimmen(L)[0] for L in listen}
+    ok = sum(v for v in st.values() if v >= HUERDE)
+    return {L: 120 * v / ok * (1 - pfall(v)) for L, v in st.items()}, st
+
+def summe(p, L, fraktion, listen_rest, spitze=None, voll=False):
+    global NUR_KOSTEN
+    if voll:
+        alt = NUR_KOSTEN; NUR_KOSTEN = False
+        try: return summe(p, L, fraktion, listen_rest, spitze)
+        finally: NUR_KOSTEN = alt
+    """Summe von p für die Liste L (Tupel, p darin) gegen allein antreten."""
+    if len(L) == 1: return 0.0
+    andere = [q for q in L if q != p]
+    for q in andere:
+        if groll(p, q) >= 60 or BW[(p, q)] < -60: return -999
+    # Sitze
+    allein, _ = sitze([[x] for x in P if x not in L] + [[x] for x in L])
+    seats_allein = allein[(p,)]; v_allein = V[p]
+    seats_allein -= K('HUERDE_EXTRA', 1) * pfall(v_allein) * 120 * v_allein / 100   # drohender Verlust zählt doppelt
+    mit, st = sitze([[x] for x in P if x not in L] + [list(L)])
+    ges, eig = listenstimmen(L)
+    anteil = eig[p] / sum(eig.values())
+    s = (mit[tuple(L)] * anteil - seats_allein) * K('SITZ', 5) * tg(p, 2)
+    if BLOCKCHANCE and p in CAND:
+        s += (bchance(L, p) - bchance((p,), p)) * K('MP', 50) * (3 if CH[p]["typ"] == "Egoist" else tg(p, 1))
+    # Spitze
+    leiter = spitze or max(L, key=lambda x: V[x])
+    if leiter != p:
+        s -= K('SPITZE', 20) * (1 - pfall(v_allein)) * (3 if CH[p]["typ"] == "Egoist" else tg(p, 1))
+    elif fraktion and FRAKTIONSWERT:
+        # Vorschlag v11, kein Rang, der Chef zählt die Sitze der Partner in seiner Fraktion halb (S),
+        # mit --nurnaehe nur bei Nähe zu allen Partnern (Kraft bündeln wie beim Auslöser Nähe)
+        if KLIENTEL and TYP[p] == "Klientel": pass
+        elif "--nurnaehe" not in sys.argv or all(LAGER[(p, q)] and BW[(p, q)] >= 60 for q in andere):
+            s += K('FRAKTION', 0.5) * mit[tuple(L)] * (1 - anteil) * K('SITZ', 5) * tg(p, 2)
+    elif fraktion and RANGCHANCE:
+        p1, p2 = prang(st[tuple(L)], [st[k] for k in st if k != tuple(L)])
+        q1, q2 = prang(V[p], [V[x] for x in P if x != p])
+        s += (20 * p1 + 10 * (p2 - p1) - 20 * q1 - 10 * (q2 - q1)) * (3 if CH[p]["typ"] == "Egoist" else tg(p, 1))
+    elif fraktion:
+        rang = sorted([st[k] for k in st], reverse=True)
+        if st[tuple(L)] == rang[0] and sorted([V[x] for x in P], reverse=True)[0] > V[p]: s += 20 * (3 if CH[p]["typ"] == "Egoist" else tg(p, 1))
+        elif st[tuple(L)] >= rang[1] and sorted([V[x] for x in P], reverse=True)[1] > V[p]: s += 10 * (3 if CH[p]["typ"] == "Egoist" else tg(p, 1))
+    # Inhalte
+    tot = sum(V[q] for q in andere); inh = 0.0
+    for a in "WRSFN":
+        pos = sum(V[q] / tot * POS[q][a] for q in andere)
+        inh += w(p, a) * max(-1, min(1, 1 - abs(POS[p][a] - pos) / K("INHFENSTER", 50)))
+    inh = max(-20, min(20, inh)) * (1.0 if fraktion else 0.5)
+    if NUR_KOSTEN: inh = min(0.0, inh)
+    if TYP[p] == "Klientel": inh *= 0.5
+    elif TYP[p] == "Programm" and inh < 0: inh *= 2
+    s += inh * tg(p, 0)
+    # Beziehung, Groll, Lager
+    b = sum(V[q] / tot * BW[(p, q)] for q in andere)
+    s += (0.0 if NUR_KOSTEN else b / 10) if b >= 0 else b / 5
+    s -= sum(groll(p, q) for q in andere) / 4
+    s += (0 if NUR_KOSTEN else 10) if all(LAGER[(p, q)] for q in andere) else -10
+    # Groll der eigenen Gruppen
+    zs = WZ[WZK[p]]; gg = 0.0
+    for m in MIL:
+        r = sum(V[q] / tot * sum(WZ[WZK[q]][n] * REL[m][n] for n in MIL) for q in andere)
+        if r < 0: gg += zs[m] * K('GRUPPEN', 15) * (-r)
+    s -= gg / 4 * (2 if CH[p]["typ"] == "Loyalist" else 1)
+    return s
+
+RANGCHANCE = "--rangchance" in sys.argv
+FRAKTIONSWERT = "--fraktionswert" in sys.argv
+def prang(v, andere):
+    """Chance, größte und unter den zwei größten zu sein, aus derselben Streuung wie bei der Hürde."""
+    ph = [0.5 * (1 + math.erf((v - o) / (2 * SD))) for o in andere]
+    p1 = math.prod(ph)
+    p2 = p1 + sum((1 - ph[j]) * math.prod(ph[k] for k in range(len(ph)) if k != j) for j in range(len(ph)))
+    return p1, p2
+
+def pregier(L):
+    """Chance, dass die Liste die Regierung bildet, als größte 50 %, als zweitgrößte 25 % (S)."""
+    andere = sorted([V[x] for x in P if x not in L], reverse=True)
+    v = listenstimmen(list(L))[0]
+    if RANGCHANCE:
+        p1, p2 = prang(v, andere); return 0.5 * p1 + 0.25 * (p2 - p1)
+    if v > andere[0]: return 0.5
+    if v > andere[1]: return 0.25
+    return 0.0
+
+BLOCKCHANCE = "--blockchance" in sys.argv   # v208, Chance zu regieren aus Block und Empfehlung
+CAND = sorted(P, key=lambda x: -V[x])[:2]   # Chefs der beiden größten Parteien
+EMPF_SKALA = K('EMPF_SKALA', 10.0)   # Beziehungswert durch 10 wie in der Summe, als Unterschied der beiden Kandidaten (S)
+def p_empf(q, c):
+    """Chance, dass q den Kandidaten c empfiehlt. Nur im eigenen Lager, liegt sie in beiden, nach höherer Summe,
+    angenähert über den Beziehungswert durch 10, mit dem verdeckten Wert (Dreieck) als Unsicherheit."""
+    if q == c: return 1.0
+    o = [x for x in CAND if x != c][0]
+    if q == o: return 0.0
+    inc, ino = LAGER[(q, c)], LAGER[(q, o)]
+    if inc and not ino: return 1.0
+    if ino and not inc: return 0.0
+    if not inc and not ino: return 0.0
+    return dreieck_cdf((BW[(q, c)] - BW[(q, o)]) / EMPF_SKALA)
+_BC = {}
+def bchance(L, c, n=600):
+    """Chance, dass die Parteien, die c empfehlen würden, mit dem Messfehler der Umfrage auf 61 Sitze kommen.
+    L ist eine gemeinsame Liste, alle anderen treten allein an. Parteien einer Liste empfehlen jede für sich."""
+    k = (tuple(sorted(L)), c)
+    if k in _BC: return _BC[k]
+    if c == 'Awoda' and K('HERZOG', -1) >= 0: return K('HERZOG', -1)   # nur Robustheitstest, Chance von Herzog fest
+    r = random.Random(7); hit = 0
+    listen = [list(L)] + [[x] for x in P if x not in L]
+    basis = [listenstimmen(M) for M in listen]
+    pe = {q: p_empf(q, c) for q in P}
+    for _ in range(n):
+        st = [max(0.0, g + r.gauss(0, SD)) for g, _ in basis]
+        tot = sum(x for x in st if x >= HUERDE); sz = 0.0
+        for M, (g, eig), x in zip(listen, basis, st):
+            if x < HUERDE: continue
+            seats = 120 * x / tot; ges = sum(eig.values())
+            for q in M:
+                if r.random() < pe[q]: sz += seats * eig[q] / ges
+        if sz >= 61: hit += 1
+    _BC[k] = hit / n
+    return _BC[k]
+def chance_reg(L):
+    """Chance, dass die Liste die Regierung bildet, nur wenn ihr Kopf Kandidat ist (S)."""
+    kopf = max(L, key=lambda x: V[x])
+    return bchance(L, kopf) if kopf in CAND else 0.0
+
+KLIENTEL = "--klientel" in sys.argv   # Vorschlag, Klientelparteien bündeln keine Kraft, nur Hürde, kein Wert der Fraktion als Chef
+def ausloeser(p, partner):
+    if pfall(V[p]) > K('AUSL_HUERDE', 0.20): return "Hürde"
+    if KLIENTEL and TYP[p] == "Klientel": return None
+    if all(LAGER[(p, q)] and BW[(p, q)] >= K('AUSL_NAEHE', 60) for q in partner): return "Nähe"
+    return None
+
+def dreieck_cdf(x):
+    w = 20 * K('VERDECKT', 0.5)   # verdeckter Wert, zwei Würfe, v213 von -5 bis +5, zusammen -10 bis +10
+    if x <= -w: return 0.0
+    if x >= w: return 1.0
+    return (x + w) ** 2 / (2 * w * w) if x <= 0 else 1 - (w - x) ** 2 / (2 * w * w)
+
+PST = Counter()
+def ereignis(seed, log=False):
+    rnd = random.Random(seed)
+    verdeckt = {}
+    def hv(a, b):
+        k = tuple(sorted((a, b)))
+        if k not in verdeckt: verdeckt[k] = K('VERDECKT', 0.5) * (rnd.uniform(-10, 10) + rnd.uniform(-10, 10))
+        return verdeckt[k]
+    listen = [[p] for p in P]; form = {}
+    versucht = set()
+    for runde in range(3):
+        angebote = []
+        for L in listen:
+            kopf = max(L, key=lambda x: V[x]); best = None
+            for M in listen:
+                if M is L: continue
+                neu = tuple(L + M)
+                if tuple(sorted(neu)) in versucht: continue
+                if not any(ausloeser(x, [y for y in neu if y != x]) for x in neu): continue
+                for fr in (True, False):
+                    werte = {x: summe(x, neu, fr, None) for x in neu}
+                    own = min(werte[x] for x in L)
+                    if own <= 0: continue
+                    voll = {x: summe(x, neu, fr, None, voll=True) for x in neu}
+                    ch = 1.0
+                    for x in M: ch *= 1 - dreieck_cdf(-15 - werte[x])
+                    rang = min(voll[x] for x in L) if RANG_VOLL else own
+                    if best is None or rang * ch > best[0]: best = (rang * ch, M, fr, werte, kopf, voll)
+            if best: angebote.append((L,) + best[1:])
+        # Antworten, mit einem Gegenangebot um einen Platz, dann nimmt jeder das beste Angebot an ihn
+        annahme = []
+        for L, M, fr, werte, kopf, voll in angebote:
+            neu = tuple(L + M); versucht.add(tuple(sorted(neu)))
+            antw = {}; wert_m = []
+            for x in M:
+                v = werte[x] + hv(kopf, x)
+                schwelle = 5 if CH[x]["typ"] == "Strippenzieher" else 0
+                if schwelle - 15 <= v < schwelle:
+                    # Gegenangebot, Rotation an der Spitze wie in Block 1 (als Zweiter +20 mal Chance zu regieren), sonst ein Platz
+                    leiter = max(neu, key=lambda y: V[y])
+                    chance_r = chance_reg(neu) if BLOCKCHANCE else pregier(neu)
+                    # Vorschlag Robustheitstest, wer die zweite Hälfte abgibt, verliert, was der Partner bekommt (20 mal Chance, Egoist dreifach)
+                    kosten_r = 20 * chance_r * (3 if CH[leiter]["typ"] == "Egoist" else tg(leiter, 1)) if "--rotkosten" in sys.argv else 0.0
+                    rot_ok = leiter not in werte or werte[leiter] - kosten_r >= 0
+                    rot = 0 if not rot_ok else 20 * chance_r * (3 if CH[x]["typ"] == "Egoist" else tg(x, 1)) if "--ohnerotation" not in sys.argv and x != max(neu, key=lambda y: V[y]) else 0
+                    platz = 5 * tg(x, 1) if min(werte[y] for y in L) - 5 * tg(kopf, 1) >= 0 else 0
+                    v += max(rot, platz)
+                elif "--poker" in sys.argv and v >= schwelle and tg(x, 1) >= 1.5 and min(werte[y] for y in L) > 0:
+                    # Pokern (S): L braucht x für die Hürde, x verlangt Platz oder Rotation, der Kopf rechnet Erwartungswert
+                    PST["pokert"] += 1
+                    leiter = max(neu, key=lambda y: V[y]); chance_r = chance_reg(neu) if BLOCKCHANCE else pregier(neu)
+                    preis = 5 * tg(kopf, 1)
+                    own = min(werte[y] for y in L)
+                    p_echt = dreieck_cdf(schwelle - werte[x])
+                    if own - preis >= 0 and own - preis > (1 - p_echt) * own:
+                        PST["bekommt"] += 1; werte = dict(werte); werte[kopf] = werte.get(kopf, 0) - preis
+                    else:
+                        PST["nein"] += 1
+                antw[x] = "ja" if v >= schwelle else "nein"; wert_m.append((voll[x] if RANG_VOLL else werte[x]) + hv(kopf, x))
+            if log: print("Runde", runde + 1, "+".join(L), "->", "+".join(M), "Fraktion" if fr else "ohne Fraktion", antw)
+            if all(a == "ja" for a in antw.values()):
+                # Vorschlag Robustheitstest, wer um denselben Partner konkurriert, bessert nach (Plätze, Rotation), bis zum eigenen Wert 0
+                bonus = 0.0
+                if "--bieten" in sys.argv:
+                    rest = max(0.0, min(werte[y] for y in L))
+                    xm = min(M, key=lambda y: werte[y])
+                    bonus = rest * tg(xm, 1) / tg(kopf, 1)
+                annahme.append((min(wert_m) + bonus, L, M, fr))
+        vergeben = set()
+        for v, L, M, fr in sorted(annahme, key=lambda x: -x[0]):
+            if id(L) in vergeben or id(M) in vergeben: continue
+            vergeben |= {id(L), id(M)}
+            listen.remove(L); listen.remove(M); neu = L + M; listen.append(neu); form[tuple(sorted(neu))] = fr
+            if log: print("   steht", "+".join(neu))
+    return listen, form
+
+def stimmteilung(listen):
+    """Nur, wenn beide die Hürde sicher schaffen, nach höchstem gegenseitigem Beziehungswert, höchstens ein Partner."""
+    ges = {tuple(L): listenstimmen(L)[0] for L in listen}
+    sicher = [L for L in ges if pfall(ges[L]) < 0.05]
+    def bwl(A, B): return sum(V[a] * V[b] * BW[(a, b)] for a in A for b in B) / (sum(V[a] for a in A) * sum(V[b] for b in B))
+    paare = []; frei = set(sicher)
+    while True:
+        cand = [(min(bwl(A, B), bwl(B, A)), A, B) for A in frei for B in frei if A < B]
+        cand = [c for c in cand if c[0] > 0]
+        if not cand: break
+        # beide wollen einander, also gegenseitig der beste
+        c = max(cand)
+        _, A, B = c; paare.append((A, B)); frei -= {A, B}
+    return paare
+
+if __name__ == "__main__":
+    N = int(sys.argv[1]) if len(sys.argv) > 1 else 300
+    print({p: round(pfall(V[p]), 2) for p in P if pfall(V[p]) > 0.01})
+    ereignis(0, log=True)
+    erg = Counter(); formen = Counter(); stl = Counter(); aufl = Counter()
+    for i in range(N):
+        listen, form = ereignis(i)
+        for L in listen:
+            if len(L) > 1:
+                k = "+".join(sorted(L)); erg[k] += 1; formen[(k, "mit" if form[tuple(sorted(L))] else "ohne")] += 1
+        # Auflösung (v196), allein und klar unter der Hürde, Chance zu scheitern ab 80 % (S)
+        weg = [L for L in listen if len(L) == 1 and pfall(V[L[0]]) >= 0.8]
+        for L in weg: aufl[L[0]] += 1
+        listen = [L for L in listen if L not in weg]
+        for A, B in stimmteilung(listen): stl["+".join(A) + " / " + "+".join(B)] += 1
+    print("Listen", erg.most_common(12))
+    print("Form", formen.most_common(12))
+    print("Stimmteilung", stl.most_common(8))
+    print("Auflösung", aufl.most_common())

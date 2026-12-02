@@ -1,0 +1,695 @@
+"""Lage im Land (Zustandsdaten 2015, Wirkungen je Gesetz, Zwischenfälle, Proteste). Konzept v324.
+Stand Stufe 4a. Alle Zahlen aus dem Doc, Übergänge sind mit (Ü) markiert und stehen in der Befundliste."""
+import math, datetime
+from . import waehler as W
+from .regierung import _V
+import sys
+A = sys.modules["abgeleitet"]
+
+WOCHE = 1 / 52
+def _h(jahre): return 1 - 0.5 ** (WOCHE / jahre)          # Anteil der Lücke, der in einer Woche schließt
+
+MIL = ["Säkulares Zentrum", "Säkulare Peripherie", "Traditionelle", "Nationalreligiöse", "Ultraorthodoxe",
+       "Russischsprachige", "Arabische Bürger", "Drusen"]
+PROFIL = {  # Lebenslagen-Profile 2015 in % (Wählermodell)
+ "Säkulares Zentrum": dict(an=59, se=9, al=3, re=18, st=8, el=35, so=12),
+ "Säkulare Peripherie": dict(an=54, se=8, al=6, re=15, st=5, el=40, so=12),
+ "Traditionelle": dict(an=56, se=8, al=5, re=17, st=5, el=42, so=11),
+ "Nationalreligiöse": dict(an=58, se=8, al=3, re=9, st=10, el=55, so=18),
+ "Ultraorthodoxe": dict(an=41, se=4, al=3, re=6, st=25, el=70, so=2),
+ "Russischsprachige": dict(an=51, se=4, al=5, re=33, st=4, el=22, so=6),
+ "Arabische Bürger": dict(an=41, se=7, al=6, re=7, st=6, el=60, so=0),
+ "Drusen": dict(an=48, se=7, al=6, re=9, st=6, el=52, so=12)}
+ARMUT0 = {"Säkulares Zentrum": 5, "Säkulare Peripherie": 16, "Traditionelle": 10, "Nationalreligiöse": 10,
+          "Ultraorthodoxe": 48.7, "Russischsprachige": 17.7, "Arabische Bürger": 53.3, "Drusen": 30}
+GEWALT0 = {m: 0.7 for m in MIL}; GEWALT0["Arabische Bürger"] = 3.5; GEWALT0["Drusen"] = 1.5
+LEBEN0 = {m: 82.9 for m in MIL}; LEBEN0["Arabische Bürger"] = 79.1; LEBEN0["Drusen"] = 79.1
+
+# ---- Hebel der Gesetze (Wirkungen je Gesetz, Hebelregel) ----
+EL = {"leicht": 0.1, "": 0.25, "stark": 0.5}          # Elastizität bei Beträgen
+ST = {"leicht": 0.025, "": 0.05, "stark": 0.10}       # Ziel je Stufe
+PP = {"leicht": 0.1, "": 0.25, "stark": 0.5}          # Wachstum in Punkten je Verdopplung oder Stufe
+AL = {"leicht": 1.0, "": 1.5, "stark": 3.0}           # Arbeitslose je 100.000 und Woche je Stufe
+WACHSTUM = [("Mehrwertsteuer", -1, "leicht", 1), ("Einkommensteuer niedrig und mittel", -1, "leicht", 1),
+            ("Einkommensteuer hoch", -1, "leicht", 1), ("Unternehmenssteuer", -1, "", 1),
+            ("Wohnungsbau", 1, "", 1), ("Schulbudget", 1, "", 4), ("Hochschulbudget", 1, "", 4),
+            ("Kinderbetreuung", 1, "", 1), ("Läden am Schabbat", 1, "leicht", 1),
+            ("Preisaufsicht für Grundprodukte", -1, "leicht", 1), ("Wehrdienstdauer", -1, "leicht", 1),
+            ("Gasrahmen", 1, "", 4)]
+ARBEITSLOS = [("Arbeitslosengeld und Grundsicherung", 1, "leicht"), ("Mindestlohn", 1, "leicht"),
+              ("Renteneintrittsalter", 1, ""), ("Subventionen", -1, ""), ("Arbeitspflicht in der Grundsicherung", -1, ""),
+              ("Kinderbetreuung", -1, ""), ("Wehrdienstdauer", -1, "")]
+# Armut: Gesetz, Richtung, Lebenslage (a aus dem Profil) oder Zielgruppe (Milieus mit a = 1), Zusatz
+ARMUT = [("Kindergeld", -1, "el", None), ("Altersrente", -1, "re", None), ("Arbeitslosengeld und Grundsicherung", -1, "al", None),
+         ("Mindestlohn", -1, "an", None), ("Mehrwertsteuer", 1, None, MIL), ("Zuzahlungen", 1, None, MIL),
+         ("Rentenzuschlag für Einwanderer", -1, "re", ["Russischsprachige"]),
+         ("Förderprogramm für arabische und drusische Gemeinden", -1, None, ["Arabische Bürger", "Drusen"]),
+         ("Zuweisungen an die Städte", -1, None, ["Säkulare Peripherie"]),
+         ("Eingliederungshilfe für Einwanderer", -1, None, ["Russischsprachige"])]
+GEWALT_STUFEN = [("Strafmaß", -0.05), ("Befugnisse von Polizei und Sicherheitsdienst", -0.025),
+                 ("Mindestalter für Haft", -0.025), ("Cannabis", -0.05)]
+# Budgets in Mrd. Schekel 2015 (Doc, sonst (S))
+BUDGET = {"Verteidigungsbudget": 56.1, "Schulbudget": 50.0, "Gesundheitsbudget": 29.0, "Hochschulbudget": 9.2,
+          "Altersrente": 25.0, "Arbeitslosengeld und Grundsicherung": 10.0, "Kindergeld": 6.0, "Wohnungsbau": 5.0,
+          "Subventionen": 5.0, "Kinderbetreuung": 3.0, "Mutterschaftsurlaub": 3.0, "Förderung religiöser Einrichtungen": 1.5,
+          "Baubudget für Gemeinden in Judäa und Samaria": 1.0, "Eingliederungshilfe für Einwanderer": 1.5,
+          "Ausgleich für Reservisten": 1.0, "Rentenzuschlag für Einwanderer": 1.0, "Zuweisungen an die Städte": 4.0,
+          "Förderprogramm für arabische und drusische Gemeinden": 3.0}
+STEUER = {"Mehrwertsteuer": 76.0, "Einkommensteuer niedrig und mittel": 45.0, "Einkommensteuer hoch": 15.0,
+          "Unternehmenssteuer": 25.0, "Gesundheitssteuer untere Stufe": 10.0, "Gesundheitssteuer obere Stufe": 10.0,
+          "Nationalversicherung untere Stufe": 12.0, "Nationalversicherung obere Stufe": 13.0,
+          "Kaufsteuer auf Autos": 8.0, "Kraftstoffsteuer": 18.0, "Grunderwerbsteuer für Investoren": 2.0, "Zuzahlungen": 2.0,
+          "Studiengebühren": 0.0}
+RATING = ["BBB", "BBB+", "A-", "A", "A+", "AA-", "AA"]; RZINS = {"AA": 3, "AA-": 3.5, "A+": 4, "A": 4.5, "A-": 5, "BBB+": 6, "BBB": 7.5}
+
+# ---- Sicherheit ----
+EINHEIT0 = {"Iran": 75, "Hamas": 45, "Hisbollah": 50, "Judäa und Samaria": 35}
+BEZ0 = {"USA": 55, "EU": 35, "Russland": 55, "Golfstaaten": 30, "Ägypten und Jordanien": 55, "Autonomiebehörde": 50}
+ORG = {"Säkulares Zentrum": 1, "Säkulare Peripherie": 0.6, "Traditionelle": 0.5, "Nationalreligiöse": 1, "Ultraorthodoxe": 1,
+       "Russischsprachige": 0.2, "Arabische Bürger": 0.7, "Drusen": 0.8}
+GEWALTNEIGUNG = {"Säkulares Zentrum": 0.1, "Säkulare Peripherie": 0.3, "Traditionelle": 0.4, "Nationalreligiöse": 0.6,
+                 "Ultraorthodoxe": 0.5, "Russischsprachige": 0.0, "Arabische Bürger": 0.6, "Drusen": 0.4}
+
+def neu(s):
+    s.start_achsen = {g: {a: e["start"] for a, e in A.G[g]["achsen"].items()} for g in A.G}
+    s.land = dict(wachstum=2.5, wlage=66.3, arbeitslos=5.3, inflation=-1.0, leitzins=0.1, defizit=2.15, schuld=64.8,
+                  bip=1140.0, rating="A+", zins_schnitt=30.6 / (0.648 * 1140) * 100, versorgung=60.0, welt=0.0,
+                  aufklaerung=70.0, trend=0.0, ausgaben=325.7, einnahmen=268.5, einsatz=None)
+    s.armut = dict(ARMUT0); s.gewalt = dict(GEWALT0); s.leben = dict(LEBEN0)
+    s.bedrohung = {e: {"basis": float(v), "reize": []} for e, v in EINHEIT0.items()}
+    s.beziehung = {e: {"grund": float(v), "reize": []} for e, v in BEZ0.items()}
+    s.status = {"washington": "Demokraten", "syrien": "Bürgerkrieg", "atomabkommen": False}
+    s.spannung = {m: 0.0 for m in MIL}; s.proteste = {}; s.sperre = {}; s.monatsbilanz = {"tote": 0, "anschlaege": 0}
+    s.anlaesse = []; s.stimmung = []; s.einsatz = None; s.armee = 70.8
+
+# ---- Hilfen ----
+def stufen(s, g):
+    """Schritte seit dem Start. Bei Beträgen zählt ein Zehntel des Betrags als Schritt, bei Kerninteressen ohne Achse das Ergebnis."""
+    if g not in A.G: return 0.0
+    ax = A.G[g]["achsen"]
+    if not ax: return float(s.erledigt.get(g, 0))
+    a, e = next(iter(ax.items()))
+    return (e["start"] - s.start_achsen[g][a]) / (10.0 if e["betrag"] else 1.0)
+
+def _opt_index(s, g):
+    a, e = next(iter(A.G[g]["achsen"].items())); return e["start"]
+
+def ist_betrag(g): return g in A.G and any(e["betrag"] for e in A.G[g]["achsen"].values()) or (g in A.G and not A.G[g]["achsen"])
+def verhaeltnis(s, g): return max(0.1, 1 + 0.1 * stufen(s, g))     # unter 10 % zählt als 10 %
+
+def faktor(s, g, rtg, wort):
+    """Hebelregel als Faktor auf ein Ziel."""
+    if ist_betrag(g): return verhaeltnis(s, g) ** (rtg * EL[wort])
+    return 1 + rtg * ST[wort] * stufen(s, g)
+
+def bedrohung(s, e): b = s.bedrohung[e]; return max(0.0, min(100.0, b["basis"] + sum(r[0] for r in b["reize"]) + getattr(s, "dauerreiz", {}).get(e, 0.0)))
+def beziehung(s, e): b = s.beziehung[e]; return max(0.0, min(100.0, b["grund"] + sum(r[0] for r in b["reize"]) - getattr(s, "dauerreiz", {}).get(e, 0.0)))
+def reiz_bedrohung(s, e, wert, rot=False): s.bedrohung[e]["reize"].append([wert, rot])   # rot: aus einer roten Linie, zählt für den Rückhalt
+def reiz_beziehung(s, e, staerke): s.beziehung[e]["reize"].append([{1: 5, 2: 15, 3: 30}.get(abs(staerke), 5) * (1 if staerke > 0 else -1)])
+def aerger(s, m, wert, gegen="regierung"): s.reize.append([m, -abs(wert), gegen])
+def freude(s, m, wert, gegen="regierung"): s.reize.append([m, abs(wert), gegen])
+
+# ---- Wirtschaft ----
+def wirtschaft(s):
+    L = s.land
+    ziel = 3.5
+    for g, r, w, jahre in WACHSTUM:
+        if g not in A.G: continue
+        x = math.log2(verhaeltnis(s, g)) if ist_betrag(g) else stufen(s, g)
+        ziel += r * PP[w] * x
+    if max(s.spannung.values()) > 60: ziel -= 0.5
+    ziel -= L.get("eu_abzug", 0.0)
+    if L["einsatz"] == "gross": ziel -= 2.0
+    ziel += L["welt"]; L["welt"] *= 0.5 ** WOCHE
+    L["wachstum"] += _h(1) * (ziel - L["wachstum"])
+    L["wlage"] *= 1 + (L["wachstum"] - 2.0) / 100 / 52                 # 2,0 Bevölkerungswachstum (Ü)
+    d = sum(r * AL[w] * stufen(s, g) for g, r, w in ARBEITSLOS if g in A.G)
+    L["al_gesetze"] = L.get("al_gesetze", 0.0) + d / 100000 * 100 / 2                  # Hebel der Gesetze (Ü Bezug)
+    ziel = 5.3 - 0.4 * (L["wachstum"] - 3.5) + L["al_gesetze"]                          # Okun (v329, S)
+    L["arbeitslos"] = max(2.0, L["arbeitslos"] + _h(1) * (ziel - L["arbeitslos"]))
+    L["inflation"] += (2 - L["leitzins"]) * 0.25 / 52
+
+def quartal(s):
+    L = s.land
+    if L["inflation"] > 3: L["leitzins"] += 0.25
+    elif L["inflation"] < 1: L["leitzins"] = max(0.1, L["leitzins"] - 0.25)
+
+def jahresende(s):
+    """Haushalt, Schuld, Rating und Folge des Defizits."""
+    L = s.land
+    wl = L["wlage"] / 66.3
+    bev = 1.02 ** (s.datum.year - 2015)                 # (Ü) Ausgaben je Einwohner fest, wachsen mit der Bevölkerung
+    # Einnahmen aus dem Spiel (v329, Bank of Israel 2015, Anteile am BIP): Steuern 23,5 % des BIP (268,5 Mrd.) über Einwohner,
+    # Wirtschaftslage und Sätze, Zuschüsse aus dem Ausland (Militärhilfe der USA, etwa 10 Mrd.) über die Beziehung,
+    # sonstige Einnahmen 1,9 % des BIP
+    steuern = 268.5 * wl * bev + sum(v * (verhaeltnis(s, g) - 1) * wl * bev for g, v in STEUER.items() if g in A.G)
+    hilfe = 10.0 * (1.0 if beziehung(s, "USA") >= 40 else beziehung(s, "USA") / 40)     # (S) unter 40 wackelt die Hilfe
+    sonst = 0.019 * 1140.0 * wl * bev
+    ein = steuern + hilfe + sonst
+    L["steuern"], L["hilfe_usa"], L["sonstige"] = steuern, hilfe, sonst
+    aus = (325.7 - 30.6) * bev + sum(v * (verhaeltnis(s, g) - 1) for g, v in BUDGET.items() if g in A.G)
+    schuld_mrd = L["schuld"] / 100 * L["bip"]
+    L["bip"] = 1140.0 * wl * (1 + 0.02) ** (s.datum.year - 2015 + 1)     # nominal mit 2 % Bevölkerung (Ü), real über die Wirtschaftslage
+    zinsen = schuld_mrd * L["zins_schnitt"] / 100
+    aus += zinsen
+    alt_q = L["schuld"]
+    L["defizit"] = (aus - ein) / L["bip"] * 100
+    L["schuld"] = (schuld_mrd + aus - ein) / L["bip"] * 100
+    L["ausgaben"], L["einnahmen"] = aus, ein
+    p = 0
+    p -= (L["schuld"] > 70) + (L["defizit"] > 3) + (L["wachstum"] < 1) + (L["einsatz"] == "gross") + (max(s.spannung.values()) > 60)
+    p += (L["schuld"] < alt_q) + (L["defizit"] < 3) + (L["wachstum"] > 3)
+    i = RATING.index(L["rating"])
+    if abs(p) >= 4: i += 2 * (1 if p > 0 else -1)
+    elif abs(p) >= 2: i += 1 if p > 0 else -1
+    L["rating"] = RATING[max(0, min(len(RATING) - 1, i))]
+    ziel = RZINS[L["rating"]] + (L["leitzins"] - 2)
+    L["zins_schnitt"] += (1 - 0.5 ** 0.25) * (ziel - L["zins_schnitt"])
+    s.melde(f"Haushalt {s.datum.year}: Defizit {L['defizit']:.1f} %, Schuld {L['schuld']:.1f} %, Rating {L['rating']}, "
+            f"Wachstum {L['wachstum']:.1f} %, Inflation {L['inflation']:.1f} %, Arbeitslos {L['arbeitslos']:.1f} %")
+    if L["defizit"] > 3:
+        for m in MIL: aerger(s, m, 4.0)      # (Ü) minus 4 % des Originals als Ärger gegen die Regierung
+
+# ---- Soziales, Gesundheit ----
+def soziales(s):
+    L = s.land
+    for m in MIL:
+        z = ARMUT0[m]
+        for g, r, lage, ziel in ARMUT:
+            if g not in A.G: continue
+            if ziel is not None and m not in ziel: continue
+            a = PROFIL[m][lage] / 100 if lage else 1.0
+            z *= verhaeltnis(s, g) ** (r * 0.25 * a)
+        z *= (L["arbeitslos"] / 5.3) ** 0.5
+        s.armut[m] += _h(1) * (z - s.armut[m])
+        zg = GEWALT0[m] * (s.armut[m] / ARMUT0[m]) ** 0.5
+        for g, p in GEWALT_STUFEN:
+            if g in A.G: zg *= 1 + p * stufen(s, g)
+        s.gewalt[m] += _h(1) * (zg - s.gewalt[m])
+    zv = min(100.0, 60 * verhaeltnis(s, "Gesundheitsbudget") ** 0.25 * verhaeltnis(s, "Zuzahlungen") ** -0.1)
+    if L["einsatz"] == "gross": zv -= 10
+    L["versorgung"] += _h(1) * (zv - L["versorgung"])
+    L["trend"] += 0.2 * (9.9 - L["trend"]) / 9.9 / 52
+    for m in MIL:
+        zl = LEBEN0[m] + L["trend"] + 0.2 * (L["versorgung"] - 60) - 0.05 * (s.armut[m] - ARMUT0[m])
+        s.leben[m] += _h(4) * (zl - s.leben[m])
+
+# ---- Sicherheit ----
+def _abkling(liste, jahre=1.0):
+    for r in liste: r[0] *= 0.5 ** (WOCHE / jahre)
+    liste[:] = [r for r in liste if abs(r[0]) > 0.05]
+
+def sicherheit(s, rnd):
+    for e in s.bedrohung.values(): _abkling(e["reize"])
+    for e in s.beziehung.values(): _abkling(e["reize"])
+    ab = s.status["atomabkommen"]; bez_aj = beziehung(s, "Ägypten und Jordanien")
+    for e, a in (("Hamas", 0.12), ("Hisbollah", 0.12), ("Iran", 0.54), ("Judäa und Samaria", 0.6)):
+        b = s.bedrohung[e]
+        if e == "Iran" and ab: continue
+        rote = sum(max(0.0, r[0]) for r in b["reize"] if len(r) > 1 and r[1])
+        rueck = {"Judäa und Samaria": 0.5, "Hamas": 0.75}.get(e)
+        rueck = 1.0 if rueck is None else min(1.0, rueck + (1 - rueck) * rote / 15)
+        brems = 1.0
+        if e in ("Hisbollah", "Iran") and kzk(s): brems *= 1 - 0.5 * s.land["aufklaerung"] / 100
+        if e in ("Hamas", "Hisbollah"):
+            iran = bedrohung(s, "Iran")
+            if iran > 75: brems *= 1 + (iran - 75) / 25
+            if ab: brems *= 1.25
+            brems *= (verhaeltnis(s, "Verteidigungsbudget") ** -0.1)
+        if e == "Hamas":
+            if bez_aj < 20: brems *= 1 + (20 - bez_aj) / 20
+            if bez_aj > 55: brems *= 1 - (bez_aj - 55) / 90
+        b["basis"] += a * rueck * (100 - b["basis"]) / 100 * brems
+        if e == "Judäa und Samaria":
+            b["basis"] -= 0.836 * s.land["aufklaerung"] / 70 * b["basis"] / 100
+        b["basis"] = max(0.0, min(100.0, b["basis"]))
+    zwischenfaelle(s, rnd)
+    einsatz(s, rnd); einheit_pruefen(s)
+
+def _anlass(s, staerke, ziel):
+    if staerke >= 20 and ziel == "Judäa und Samaria":
+        from . import themen; themen.setze_thema(s, "Todesstrafe", "Anschlag", 4 * (1 if staerke < 50 else 2))
+    kl = ("lage", ziel)
+    if staerke >= 20 and not (s.sperre.get(kl) and s.datum < s.sperre[kl] and staerke < 50):
+        s.sperre[kl] = s.datum + datetime.timedelta(weeks=4); lage_reiz(s, ziel, staerke)   # (Ü) höchstens ein Reiz je Einheit in 4 Wochen, große immer
+    """Zwischenfall auf der Skala des Anlasses merken (Stärke 0 bis 100, letzte 4 Wochen) und die Stimmung auf Sicherheit
+    Richtung harte Linie schieben (Strömungen und Ereignisse). Ärger gegen die Regierung gibt es nur über ihre Antwort (v325)."""
+    s.anlaesse.append([s.datum, ziel, staerke])
+    k = ("stimmung", ziel)
+    if staerke >= 20 and not (s.sperre.get(k) and s.datum < s.sperre[k]):
+        s.sperre[k] = s.datum + datetime.timedelta(weeks=4)
+        s.stimmung.append([{1: 5, 2: 15, 3: 30}[1 if staerke < 50 else (2 if staerke < 100 else 3)], 0.0])
+
+def anlass_seit(s, ziel, wochen):
+    grenze = s.datum - datetime.timedelta(weeks=wochen)
+    return max([a[2] for a in s.anlaesse if a[1] == ziel and a[0] > grenze] or [0.0])
+
+def anlass(s, ziel):
+    """Höchste Stärke der letzten vier Wochen plus 5 je weiterem Zwischenfall ab Stärke 20, höchstens 100."""
+    grenze = s.datum - datetime.timedelta(weeks=4)
+    st = sorted([a[2] for a in s.anlaesse if a[1] == ziel and a[0] > grenze], reverse=True)
+    if not st: return 0.0
+    return min(100.0, st[0] + 5 * len([x for x in st[1:] if x >= 20]))
+
+def _anschlag_aerger(s, staerke, ort):
+    return _anlass(s, staerke, ort)
+
+def _alt_aerger(s, staerke, ort):
+    """Ärger gegen die Regierung nach Stärke des Ereignisses, 2,5 bis 15 (Laune und Tempo).
+    (Ü) Stärke 10 bis 100 linear auf 2,5 bis 15. Kleine Anschläge (Stärke 10) zählen nur in der Monatsbilanz,
+    Wellen und Runden höchstens einmal in 4 Wochen je Einheit."""
+    if staerke <= 10: return
+    k = ("aerger", ort)
+    if staerke < 50 and s.sperre.get(k) and s.datum < s.sperre[k]: return
+    s.sperre[k] = s.datum + datetime.timedelta(weeks=4)
+    w = 2.5 + (min(staerke, 100) - 10) / 90 * 12.5
+    for m in MIL:
+        if m == "Arabische Bürger": continue
+        aerger(s, m, w)
+
+def zwischenfaelle(s, rnd):
+    aufk = s.land["aufklaerung"] / 100
+    for e in ("Judäa und Samaria", "Hamas", "Hisbollah"):
+        B = bedrohung(s, e)
+        if e == "Judäa und Samaria" or B >= 55:
+            q = (B - 25) if e == "Judäa und Samaria" else (B - 55)
+            if q > 0:
+                x = 0.006 * q * q * (1 - aufk / 2) + 4 * 0.0004 * q * q * (1 - 0.8 * aufk)
+                st = 10 if x < 1 else min(30, 10 * (1 + math.log2(x)))
+                if x >= 1 or rnd.random() < x:
+                    s.monatsbilanz["anschlaege"] += 1; _anschlag_aerger(s, st, e)
+                    if st > 10: s.melde(f"Anschlagswelle {e}, Stärke {st:.0f}")
+        if True:
+            gross = s.sperre.get(("gross", e))
+            if (not gross or s.datum >= gross) and B > 40 and rnd.random() < 0.01 * (B - 40) / 52:
+                st = 50 + 50 * min(1.0, max(0.0, (B - 40) / 60)) * rnd.random()
+                durch = max(0.0, min(0.9, (s.land["aufklaerung"] - (B - 55)) / 100))
+                if rnd.random() < durch:
+                    s.melde(f"Großer Anschlag vereitelt ({e})"); [freude(s, m, 0.1 * st) for m in MIL if m != "Arabische Bürger"]
+                else:
+                    s.melde(f"Großer Anschlag ({e}), Stärke {st:.0f}"); _anschlag_aerger(s, st, e)
+                    # Versagen (v326): ein großer Anschlag hätte verhindert werden müssen, Ärger 0,15 mal Stärke gegen die Regierung,
+                    # Halbierung in einem Jahr, unabhängig von der Antwort
+                    for m in MIL:
+                        if m != "Arabische Bürger": s.reize.append([m, -0.15 * st, "regierung", 0.0, 1.0])
+                    s.versagen_bis = s.datum + datetime.timedelta(days=365)
+                s.sperre[("gross", e)] = s.datum + datetime.timedelta(days=730); s.bedrohung[e]["basis"] *= 0.8
+    for e, schw in (("Hamas", 45), ("Hisbollah", 65)):
+        B = bedrohung(s, e)
+        if B >= 55 or e == "Hamas":
+            if rnd.random() < 0.006 * B: s.monatsbilanz["raketen"] = s.monatsbilanz.get("raketen", 0) + 1
+        if B > schw and rnd.random() < 0.4 * (B - schw) / 52:
+            s.melde(f"Raketenrunde {e}, Stärke {0.6 * B:.0f}"); _anschlag_aerger(s, 0.6 * B, e)
+
+# ---- Innere Spannung, Proteste, Unruhen ----
+def spannung(s, L):
+    for m in MIL:
+        an = W.M.D["anteile"][m]
+        aerg = sum(-r[1] * 0.5 ** ((r[3] if len(r) > 3 else 0) / 1.0) for r in s.reize if r[0] == m and r[1] < 0)
+        fr = sum(r[1] * 0.5 ** ((r[3] if len(r) > 3 else 0) / 1.0) for r in s.reize if r[0] == m and r[1] > 0)
+        v = (an["kompr"] + an.get("boykott", 0)) * 100 + 1.5 * aerg - fr
+        if m == "Arabische Bürger": v += bedrohung(s, "Judäa und Samaria") - 35
+        s.spannung[m] = max(0.0, v)
+
+def proteste(s, rnd):
+    for m in MIL:
+        an = W.M.D["anteile"][m]; hart = an["prinz"] + an["kompr"]
+        aerg = sum(-r[1] for r in s.reize if r[0] == m and r[1] < 0 and (len(r) < 4 or r[3] < 0.25))   # frischer Ärger aus Beschlüssen
+        k = ("gesetz", m)
+        if k in s.proteste:
+            if aerg <= 5: del s.proteste[k]; s.melde(f"Protest {m} endet"); continue
+            # Partner mit dem Milieu als Zielmilieu werden unzufriedener, 2 je Woche (v329, S)
+            for f in (s.regierung.get("koalition") or ())[1:]:
+                if m in A.ZIEL.get(_V.HAUPT[f], []) and f in getattr(s, "zufrieden", {}): s.zufrieden[f] -= 2
+            continue
+        if aerg > 5 and rnd.random() < 0.02 * (aerg - 5) * ORG[m] * hart / 0.4:
+            s.proteste[k] = s.datum; s.melde(f"Protest {m} (Ärger {aerg:.0f})")
+        sp = s.spannung[m]
+        if sp > 70 and rnd.random() < (sp - 70) / 30 * 0.25 * GEWALTNEIGUNG[m]:
+            s.melde(f"Unruhen {m} (Spannung {sp:.0f})")
+
+def woche(s, rnd):
+    regionen(s); armee(s); wirtschaft(s); soziales(s); lebenslagen(s); sicherheit(s, rnd); proteste_kennzahlen(s, rnd); gewalt_innen(s, rnd); spannung(s, None); proteste(s, rnd); grundwert_usa(s)
+    if s.datum.month in (1, 4, 7, 10) and s.datum.day <= 7: quartal(s)
+    if s.datum.month == 12 and s.datum.day > 24: jahresende(s)
+
+# ---- Militäreinsatz (Verteidigung) ----
+WERTE = {"Zurückhaltung": (60, -10, -60, -85), "begrenzt": (100, 60, 40, -60), "groß": (140, 140, 65, -10)}   # v331: groß kippt beim Likud erst ab etwa 45   # Stärke 0, 30, 50, 100
+STAERKEN = (0, 30, 50, 100)
+def wert_option(o, a):
+    w = WERTE[o]
+    for i in range(3):
+        if a <= STAERKEN[i + 1]:
+            t = (a - STAERKEN[i]) / (STAERKEN[i + 1] - STAERKEN[i]); return w[i] + t * (w[i + 1] - w[i])
+    return w[-1]
+
+def _verteidiger(s):
+    h = (s.regierung.get("ressorts") or {}).get("Verteidigung")
+    koal = s.regierung.get("koalition") or ()
+    return h or (koal[0] if koal else None)
+
+def kzk(s):
+    """Kampf zwischen den Kriegen gegen Hisbollah und Iran ab Bedrohung 50, außer die Partei steht klar Richtung Verhandlungslösung."""
+    f = _verteidiger(s)
+    if not f or s.land["aufklaerung"] <= 60: return False
+    return A.POS[_V.HAUPT[f]]["S"] > -20
+
+def einsatz(s, rnd):
+    E = s.einsatz
+    if E:                                                   # laufender Einsatz
+        b = s.bedrohung[E["ziel"]]; grenze = E["start"] * (0.75 if E["umfang"] == "begrenzt" else 0.4)
+        ab = min((15 if E["umfang"] == "begrenzt" else 30) * s.armee / 70.8 * b["basis"] / 100, max(0.0, b["basis"] - grenze))   # bis zu 30 von 100 je Woche (v330)
+        b["basis"] -= ab; E["zerstoert"] += ab; E["wochen"] += 1
+        s.land["einsatz"] = "gross" if E["umfang"] == "groß" else "begrenzt"
+        if E["umfang"] == "groß": s.monatsbilanz["tote"] += 10
+        # Ende nach dem Kriegsziel der Partei mit dem Ressort (v329): je härter ihre Linie bei Sicherheit, desto weiter will sie
+        # die Bedrohung senken. Ziel = 60 minus 0,5 mal Position (S), mit 65 also etwa 27, mit -10 etwa 65, also Ruhe.
+        # Fertig ist der Einsatz, wenn das Ziel oder die Grenze des Umfangs erreicht ist, oder bei Parteien links der Mitte,
+        # sobald 2 Wochen kein Anlass ab 20 kam
+        f = _verteidiger(s); ps = A.POS[_V.HAUPT[f]]["S"] if f else 0
+        ziel = max(5.0, 60 - 0.5 * ps)
+        ruhe = anlass_seit(s, E["ziel"], 2) < 20
+        if bedrohung(s, E["ziel"]) <= ziel or b["basis"] <= grenze + 0.5 or (ps < 0 and ruhe and E["wochen"] >= 2):
+            s.melde(f"Einsatz gegen {E['ziel']} endet nach {E['wochen']} Wochen, Bedrohung {bedrohung(s, E['ziel']):.0f}")
+            s.wiederaufbau.append([E["ziel"], E["zerstoert"]]); s.einsatz = None; s.land["einsatz"] = None
+        return
+    for z in getattr(s, "wiederaufbau", []):                # das Zerstörte kommt zurück, die Hälfte in vier Monaten
+        x = z[1] * (1 - 0.5 ** (1 / 17)); s.bedrohung[z[0]]["basis"] += x; z[1] -= x
+    s.wiederaufbau = [z for z in getattr(s, "wiederaufbau", []) if z[1] > 0.1]
+    f = _verteidiger(s)
+    if not f: return
+    for ziel in ("Hamas", "Hisbollah", "Judäa und Samaria"):
+        a = anlass(s, ziel)
+        k = ("entscheidung", ziel)
+        if a < 20 or (s.sperre.get(k) and s.datum < s.sperre[k]): continue
+        s.sperre[k] = s.datum + datetime.timedelta(weeks=4)
+        ps = A.POS[_V.HAUPT[f]]["S"]
+        wahl = min(WERTE, key=lambda o: abs(wert_option(o, a) - ps))
+        # Der Ministerpräsident kann über seine Regel für alle Ressorts eingreifen, braucht aber die Zustimmung des
+        # Verteidigungsministers (Veto). Zustimmung wie bei den Farben, Toleranz nach Anteil des Chefs (Ü), widerwillig kostet 5 (S)
+        kopf = (s.regierung.get("koalition") or (None,))[0]
+        if kopf and kopf != f:
+            pm = A.POS[_V.HAUPT[kopf]]["S"]
+            wmp = min(WERTE, key=lambda o: abs(wert_option(o, a) - pm))
+            if wmp != wahl:
+                tol = {"pragmatisch": 20, "prinzipientreu": 10, "kompromisslos": 0}[_V.CH[f]["anteil"]]
+                mehr = abs(wert_option(wmp, a) - ps) - abs(wert_option(wahl, a) - ps)
+                if mehr <= tol:
+                    if mehr > 0 and f in getattr(s, "zufrieden", {}): s.zufrieden[f] -= 5
+                    s.melde(f"Ministerpräsident ({kopf}) setzt {wmp} statt {wahl} durch, {f} stimmt zu"); wahl = wmp
+                else:
+                    s.melde(f"{f} blockiert {wmp}, den der Ministerpräsident will")
+        bewerten(s, a, wahl)
+        if wahl == "Zurückhaltung":
+            s.melde(f"{f} hält sich nach dem Angriff ({ziel}, Anlass {a:.0f}) zurück")
+        else:
+            s.einsatz = {"ziel": ziel, "umfang": wahl, "start": s.bedrohung[ziel]["basis"], "zerstoert": 0.0, "wochen": 0}
+            s.melde(f"{f} beginnt einen {wahl}en Einsatz gegen {ziel} (Anlass {a:.0f})")
+        break
+    # verdeckter Einsatz gegen den Iran ab Bedrohung 80, einmal im Jahr
+    k = ("verdeckt", "Iran")
+    if bedrohung(s, "Iran") >= 80 and s.land["aufklaerung"] > 60 and not (s.sperre.get(k) and s.datum < s.sperre[k]):
+        s.sperre[k] = s.datum + datetime.timedelta(days=365)
+        if rnd.random() < s.land["aufklaerung"] / 100:
+            s.bedrohung["Iran"]["basis"] -= 10; s.melde("Verdeckter Einsatz gegen das Atomprogramm des Irans")   # (Ü) Stärke 10
+        else:
+            reiz_beziehung(s, "EU", -1); s.melde("Verdeckter Einsatz gegen den Iran fliegt auf")
+
+def bewerten(s, a, wahl):
+    """Jedes Milieu will die nächstgelegene Option und bewertet danach die Entscheidung wie einen Beschluss auf der Achse
+    Sicherheit. Große Einsätze bringen Sammlung hinter der Regierung, 0,15 mal Anlass, Halbierung in drei Wochen."""
+    import kern.milieus as MI
+    vc = wert_option(wahl, a)
+    for m in MIL:
+        lo, hi = W.M.D["spannen"][m]["S"][:2]; c = (lo + hi) / 2
+        best = min(WERTE, key=lambda o: abs(wert_option(o, a) - c)); vb = wert_option(best, a)
+        aus = max(-1.0, ((vb - c) ** 2 - (vc - c) ** 2) / 100 ** 2)
+        r = aus * MI.STUFE_AERGER[MI._stufe(m, "S")]
+        if r < -0.05: s.reize.append([m, r, "regierung"])
+        versagen = getattr(s, "versagen_bis", None) and s.datum < s.versagen_bis
+        if wahl == "groß" and m != "Arabische Bürger" and not versagen: s.reize.append([m, 0.15 * a, "regierung", 0.0, 3 / 52])
+    if wahl == "groß" and a >= 50: einheitsregierung(s, a)
+
+# ---- Druck durch schlechte Kennzahlen (Wählermodell) ----
+VERBESSERT = {"arbeitslos": [("Subventionen", 1), ("Kinderbetreuung", 1)],
+              "inflation": [("Mehrwertsteuer", -1)],
+              "wachstum": [("Unternehmenssteuer", -1), ("Wohnungsbau", 1)],
+              "armut": [("Arbeitslosengeld und Grundsicherung", 1), ("Kindergeld", 1), ("Mindestlohn", 1)],
+              "versorgung": [("Gesundheitsbudget", 1)],
+              "defizit": [("Mehrwertsteuer", 1)],
+              "wohnen": [("Wohnungsbau", 1), ("Grunderwerbsteuer für Investoren", 1)],
+              "sicherheit": [("Verteidigungsbudget", 1)]}
+def _d(wert, ab, voll): return max(0.0, min(1.0, (wert - ab) / (voll - ab)))
+def druck(s):
+    L = s.land
+    out = {"arbeitslos": _d(L["arbeitslos"], 6, 10), "inflation": _d(L["inflation"], 3, 8),
+           "wachstum": _d(-L["wachstum"], -1, 2), "versorgung": _d(-L["versorgung"], -50, -30),
+           "armut": max(_d(s.armut[m] - ARMUT0[m], 2, 8) for m in MIL),
+           "defizit": 1.0 if L["defizit"] > 4 else 0.0,           # Pflicht über 4 %
+           "wohnen": max(druck_milieu(s, m)["wohnen"] for m in MIL), "sicherheit": max(druck_milieu(s, m)["sicherheit"] for m in MIL)}
+    return out
+
+def druck_gesetze(s, ressorts, f=None):
+    """Gesetze, die eine schlechte Kennzahl verbessern, mit Richtung. Ab halbem Druck (6 mal Druck ab 3) stehen sie vor den Prioritäten (Ü).
+    Dazu der Anreiz, Protestierende zufriedenzustellen (v329): protestiert ein Zielmilieu der Partei, steht die Rücknahme
+    des Beschlusses, über den es sich ärgert, ganz vorn, auch gegen die eigene Haltung, weil es um das eigene Überleben geht."""
+    out = []
+    if f is not None:
+        # Druck aus dem Ausland (v332): fällt die Beziehung zu den USA wegen einer roten Linie unter 45, bekommt die Rücknahme
+        # des auslösenden Gesetzes Druck wie eine schlechte Kennzahl (S)
+        from . import rotelinien as RL
+        RUECK = {"Gelder einbehalten": ("Gelder der Autonomiebehörde", -1), "Siedlungsausbau": ("Außenposten", -1),
+                 "Tempelberg": ("Jüdisches Gebet auf dem Tempelberg", 1), "Todesstrafe": ("Todesstrafe", -1),
+                 "Abriegelung vollständig": ("Abriegelung von Gaza", -1), "Konversion und Enkelklausel": ("Rückkehrgesetz", -1),
+                 "Gesetze gegen arabische Bürger": ("Befugnisse von Polizei und Sicherheitsdienst", -1)}
+        for k in getattr(s, "rot_aktiv", {}):
+            if k in RUECK and RL._staerke(s, RL.AUSLOESER[k][1].get("USA", 0)) >= 5:   # v333: drückt die USA um mindestens 5 (S)
+                g, r = RUECK[k]
+                if g in A.G and (ressorts == "alle" or A.G[g]["ressort"] in ressorts): out.append((g, r))
+    if f is not None and s.land["defizit"] < 1.5 and s.datum.year > 2015:
+        # Spielraum (v330, S): unter 1,5 % Defizit senkt eine Partei mit Marktlinie die Steuern, eine mit Sozialstaatslinie
+        # erhöht Budgets, wie Kahlon mit den Überschüssen 2015
+        if A.POS[_V.HAUPT[f]]["W"] >= 0: cand = [("Mehrwertsteuer", -1), ("Einkommensteuer niedrig und mittel", -1), ("Unternehmenssteuer", -1)]
+        else: cand = [("Kindergeld", 1), ("Gesundheitsbudget", 1), ("Schulbudget", 1), ("Altersrente", 1)]
+        out += [(g, r) for g, r in cand if g in A.G and (ressorts == "alle" or A.G[g]["ressort"] in ressorts)]
+    if f is not None:
+        for key, seit in getattr(s, "proteste", {}).items():
+            art, m = key[0], key[1]
+            if art != "gesetz" or m not in A.ZIEL.get(_V.HAUPT[f], []): continue
+            g_d = getattr(s, "letzter_aerger", {}).get(m)
+            if g_d and g_d[0] in A.G and (ressorts == "alle" or A.G[g_d[0]]["ressort"] in ressorts): out.append((g_d[0], -g_d[1]))
+    for k, d in sorted(druck(s).items(), key=lambda x: -x[1]):
+        if 6 * d < 3: continue
+        for g, r in VERBESSERT[k]:
+            if g in A.G and (ressorts == "alle" or A.G[g]["ressort"] in ressorts): out.append((g, r))
+    return out
+
+# ---- Einheitsregierung im Krieg (v328) ----
+EINHEIT_ABSTAND = 40   # (S) Abstand auf Sicherheit zum Ministerpräsidenten, bis zu dem eine Oppositionspartei eintritt
+EINHEIT_DAUER = 26     # (S) Wochen ohne Anlass ab 50, danach treten sie wieder aus
+def einheitsregierung(s, a):
+    """Ab Anlass 50 treten Oppositionsparteien, die bei Sicherheit nah am Ministerpräsidenten stehen, ohne Forderungen ein
+    und bekommen einen Sitz im Kriegskabinett. Die Sammlung geht an sie, 0,15 mal Anlass bei ihren Wählern, nicht an die alte Regierung."""
+    koal = list(s.regierung.get("koalition") or ())
+    if not koal or s.regierung.get("uebergang"): return
+    s.zufrieden = getattr(s, "zufrieden", {}); s.runden = getattr(s, "runden", {})
+    pm = A.POS[_V.HAUPT[koal[0]]]["S"]
+    sz = {f: n for f, n in _V.SITZE.items()}
+    neu = [f for f in _V.F if f not in koal and sz.get(f, 0) > 0 and abs(A.POS[_V.HAUPT[f]]["S"] - pm) <= EINHEIT_ABSTAND
+           and _V.CH[f]["typ"] != "Volkstribun"]
+    for f in neu:
+        koal.append(f); s.zufrieden[f] = 60.0; s.runden[f] = 0
+        s.einheit = getattr(s, "einheit", []) + [f]
+        for m in MIL:
+            if m != "Arabische Bürger": s.reize.append([m, 0.15 * a, f, 0.0, 1.0])
+        s.melde(f"{f} tritt der Regierung als Einheitsregierung bei (Kriegskabinett)")
+    s.regierung["koalition"] = tuple(koal); s.einheit_bis = s.datum + datetime.timedelta(weeks=EINHEIT_DAUER)
+
+def einheit_pruefen(s):
+    if not getattr(s, "einheit", None): return
+    if any(x[2] >= 50 and x[0] > s.datum - datetime.timedelta(weeks=4) for x in s.anlaesse):
+        s.einheit_bis = s.datum + datetime.timedelta(weeks=EINHEIT_DAUER); return
+    if s.datum >= s.einheit_bis:
+        koal = [f for f in s.regierung["koalition"] if f not in s.einheit]
+        for f in s.einheit: s.zufrieden.pop(f, None); s.melde(f"{f} verlässt die Einheitsregierung")
+        s.regierung["koalition"] = tuple(koal); s.einheit = []
+
+# ---- Grundwert der USA (v329) ----
+def grundwert_usa(s):
+    """Hängt an der Regierung in Washington und an der Linie des Ministerpräsidenten bei Sicherheit (S).
+    Demokraten 55 minus 0,15 mal Position, Republikaner 55 plus 0,1 mal Position. Der Grundwert folgt langsam, Lücke halbiert sich in einem Jahr."""
+    koal = s.regierung.get("koalition") or ()
+    if not koal: return
+    ps = A.POS[_V.HAUPT[koal[0]]]["S"]
+    z = 55 - 0.15 * ps if s.status["washington"] == "Demokraten" else 55 + 0.1 * ps
+    b = s.beziehung["USA"]; b["grund"] += _h(1) * (z - b["grund"])
+
+# ---- Zufriedenheit der Lebenslagen (v330, Mechanismus des Originals, Zahlen neu) ----
+LL_START = {"an": 63.3, "se": 57.5, "al": 32.1, "re": 71.5, "st": 63.4, "el": 61.6, "so": 55.7}   # Original, se und el (S)
+LL_GESETZE = {"an": [("Mindestlohn", 1), ("Mehrwertsteuer", -1), ("Einkommensteuer niedrig und mittel", -1),
+                     ("Nationalversicherung untere Stufe", -1), ("Kraftstoffsteuer", -1)],
+              "se": [("Unternehmenssteuer", -1), ("Mindestlohn", -1), ("Mehrwertsteuer", -1), ("Einkommensteuer hoch", -1)],
+              "al": [("Arbeitslosengeld und Grundsicherung", 1), ("Subventionen", 1)],
+              "re": [("Altersrente", 1), ("Zuzahlungen", -1), ("Gesundheitsbudget", 1)],
+              "st": [("Hochschulbudget", 1), ("Studiengebühren", -1)],
+              "el": [("Kindergeld", 1), ("Kinderbetreuung", 1), ("Mutterschaftsurlaub", 1), ("Schulbudget", 1)],
+              "so": [("Verteidigungsbudget", 1), ("Ausgleich für Reservisten", 1), ("Wehrdienstdauer", -1)]}
+def lebenslagen(s):
+    """Je Woche 0,02 mal log2(Betrag durch Start) je Gesetz, bei Stufen 0,02 je Stufe, dazu Kennzahlen,
+    und ein langsamer Zug zum Start (0,1 % der Lücke je Woche), damit die Werte nicht ohne Ende laufen (S)."""
+    L = s.land
+    if not hasattr(s, "ll"):
+        s.ll = {k: v for k, v in LL_START.items()}; s.ll_bezug = dict(s.ll); s.ll_russ_re = 0.0
+    for k in s.ll:
+        d = 0.0
+        for g, r in LL_GESETZE[k]:
+            if g not in A.G: continue
+            d += 0.02 * r * (math.log2(verhaeltnis(s, g)) if ist_betrag(g) else stufen(s, g))
+        if k in ("an", "se"): d -= 0.02 * (L["arbeitslos"] - 5.3)
+        if k in ("re", "al", "an"): d -= 0.02 * max(0.0, L["inflation"] - 3)
+        if k == "so" and s.einsatz and s.einsatz["umfang"] == "groß": d -= 0.05 * 10     # Verluste (Mueller), 10 Tote je Woche (S)
+        if k == "re": d += 0.02 * (L["versorgung"] - 60) / 10
+        d -= 0.001 * (s.ll[k] - LL_START[k])
+        s.ll[k] = max(0.0, min(100.0, s.ll[k] + d))
+        s.ll_bezug[k] += _h(1) * (s.ll[k] - s.ll_bezug[k])
+    if "Rentenzuschlag für Einwanderer" in A.G:
+        s.ll_russ_re = 0.02 * math.log2(verhaeltnis(s, "Rentenzuschlag für Einwanderer")) * 52
+
+def ergebnis(s, m):
+    """Teil Ergebnis der Laune, Zufriedenheit minus Bezugswert, eins zu eins, gewichtet mit dem Anteil der Lebenslage im Milieu."""
+    if not hasattr(s, "ll"): return 0.0
+    e = sum(PROFIL[m][k] / 100 * (s.ll[k] - s.ll_bezug[k]) for k in s.ll)
+    if m == "Russischsprachige": e += PROFIL[m]["re"] / 100 * s.ll_russ_re * 0.1
+    return e
+
+
+# ---- Regionen: Wohnpreise und Sicherheitslage (Zustandsdaten 2015 Regionen, v331) ----
+WOHNPREIS0 = {"Jerusalem": 1902, "Tel Aviv-Jaffa": 2737, "Bnei Brak": 1600, "Rischon LeZion": 1567, "Petach Tikwa": 1470, "Netanja": 1457,
+              "Haifa": 1337, "Nazareth": 900, "Aschdod": 1345, "Be'er Scheva": 932, "Restregion Jerusalem": 1400, "Restregion Tel Aviv": 1900,
+              "Restregion Zentrum": 1500, "Restregion Haifa": 1100, "Restregion Nord": 850, "Restregion Süd": 950, "Westjordanland": 1000}
+REICHWEITE = {"Hamas": ({"Restregion Süd", "Aschdod", "Be'er Scheva"}, {"Tel Aviv-Jaffa", "Restregion Tel Aviv", "Bnei Brak", "Rischon LeZion",
+                         "Petach Tikwa", "Netanja", "Restregion Zentrum", "Jerusalem", "Restregion Jerusalem"}),
+              "Hisbollah": ({"Haifa", "Nazareth", "Restregion Haifa", "Restregion Nord"}, {"Tel Aviv-Jaffa", "Restregion Tel Aviv", "Bnei Brak",
+                         "Rischon LeZion", "Petach Tikwa", "Netanja", "Restregion Zentrum"}),
+              "Judäa und Samaria": ({"Jerusalem", "Restregion Jerusalem", "Westjordanland"}, set(WOHNPREIS0) - {"Jerusalem", "Restregion Jerusalem", "Westjordanland"})}
+def _lage0(r):
+    if r in ("Restregion Süd", "Aschdod", "Be'er Scheva"): return 40.0
+    if r in ("Jerusalem", "Restregion Jerusalem", "Westjordanland"): return 40.0
+    if r in ("Haifa", "Nazareth", "Restregion Haifa", "Restregion Nord"): return 25.0
+    return 20.0
+
+def regionen_neu(s):
+    reg = W.M.D["regionen"]
+    s.wohnpreis = dict(WOHNPREIS0); s.ew0 = {r: reg[r]["wb"] for r in reg}
+    s.bestand = {r: 1.0 for r in reg}                 # Wohnungsbestand im Verhältnis zu 2015
+    s.bau_pipeline = []                               # (fertig ab, Anteil am Bestand je Region)
+    s.lage = {r: _lage0(r) for r in reg}; s.lage_reize = {r: [] for r in reg}
+
+def regionen(s):
+    if not hasattr(s, "wohnpreis"): regionen_neu(s)
+    reg = W.M.D["regionen"]; tot = sum(R["wb"] for R in reg.values())
+    if s.datum.month == 1 and s.datum.day <= 7:
+        # Wohnungsbau auf Staatsland 45.000 im Jahr nach Einwohnern, Hebel des Gesetzes, fertig nach drei Jahren. Privater Bau 0 bis zur Eichung (Ü)
+        n = 45000 * (verhaeltnis(s, "Wohnungsbau") if "Wohnungsbau" in A.G else 1.0)
+        s.bau_pipeline.append((s.datum.replace(year=s.datum.year + 3), n))
+    fertig = [x for x in s.bau_pipeline if x[0] <= s.datum]
+    for d, n in fertig:
+        for r in reg: s.bestand[r] += n * reg[r]["wb"] / tot / (s.ew0[r] / 0.73 / 3.3)   # Bestand 2015 = Einwohner durch 3,3
+    s.bau_pipeline = [x for x in s.bau_pipeline if x[0] > s.datum]
+    for r in reg:
+        if r not in s.wohnpreis: continue
+        ziel = WOHNPREIS0[r] * ((reg[r]["wb"] / s.ew0[r]) / s.bestand[r]) ** 2
+        if "Mietrecht" in A.G and stufen(s, "Mietrecht") > 0: ziel *= 0.95
+        if "Grunderwerbsteuer für Investoren" in A.G: ziel *= 1 - 0.25 * 0.5 * 0.10 * stufen(s, "Grunderwerbsteuer für Investoren")
+        s.wohnpreis[r] += _h(1) * (ziel - s.wohnpreis[r])
+        for rz in s.lage_reize[r]: rz[0] *= 0.5 ** (WOCHE / 0.5)
+        s.lage_reize[r] = [x for x in s.lage_reize[r] if x[0] > 0.1]
+        v = _lage0(r)
+        for e, (voll, teil) in REICHWEITE.items():
+            b = bedrohung(s, e) - EINHEIT0[e]
+            if r in voll: v += 0.5 * b
+            elif r in teil: v += 0.25 * b
+        rz = sorted((x[0] for x in s.lage_reize[r]), reverse=True)
+        # v332: der stärkste Reiz zählt voll, jeder weitere nur zu einem Viertel (S)
+        s.lage[r] = max(0.0, min(100.0, v + (rz[0] + 0.25 * sum(rz[1:]) if rz else 0.0)))
+
+def lage_reiz(s, einheit, staerke, rakete=False):
+    if not hasattr(s, "lage_reize"): return
+    voll, teil = REICHWEITE.get(einheit, (set(), set()))
+    abw = (1 - min(0.9, 0.6 * verhaeltnis(s, "Verteidigungsbudget") ** 0.25) * 0.58) if rakete else 1.0
+    for r in voll: s.lage_reize[r].append([staerke * abw])
+    for r in teil: s.lage_reize[r].append([staerke * 0.5 * abw])
+
+def armee(s):
+    z = 70.8 * verhaeltnis(s, "Verteidigungsbudget") ** 0.25
+    if "Wehrdienst für Ultraorthodoxe" in A.G: z *= 1 + 0.05 * stufen(s, "Wehrdienst für Ultraorthodoxe")
+    s.armee += _h(1) * (z - s.armee)
+    if s.einsatz and s.einsatz["umfang"] == "groß": s.armee -= 1.0
+
+# ---- Proteste wegen Kennzahlen (Schritt 9b) ----
+KZ_GEWICHT = {"wohnen": {"Säkulares Zentrum": 1, "Säkulare Peripherie": 1, "Traditionelle": 0.5},
+              "inflation": {"Säkulare Peripherie": 1, "Traditionelle": 1, "Säkulares Zentrum": 0.5, "Arabische Bürger": 0.5},
+              "arbeitslos": {"Säkulare Peripherie": 1, "Arabische Bürger": 0.5, "Säkulares Zentrum": 0.5},
+              "armut": {"Säkulare Peripherie": 1, "Traditionelle": 0.5, "Arabische Bürger": 0.5},
+              "gewalt": {"Arabische Bürger": 1, "Drusen": 0.5},
+              "sicherheit": {m: 0.5 for m in MIL},
+              "versorgung": {"Säkulares Zentrum": 0.5}}
+def druck_milieu(s, m):
+    L = s.land; reg = W.M.D["regionen"]
+    def regdruck(werte, ab, voll):
+        w = sum(reg[r]["wb"] * reg[r]["anteile"][m] for r in werte); 
+        return sum(reg[r]["wb"] * reg[r]["anteile"][m] * _d(werte[r], ab, voll) for r in werte) / w if w else 0.0
+    wp = {r: s.wohnpreis[r] / WOHNPREIS0[r] for r in s.wohnpreis} if hasattr(s, "wohnpreis") else {}
+    return {"wohnen": regdruck(wp, 0.9, 1.2) if wp else 0.0, "inflation": _d(L["inflation"], 3, 8), "arbeitslos": _d(L["arbeitslos"], 6, 10),
+            "armut": _d(s.armut[m] - ARMUT0[m], 2, 8), "gewalt": _d(s.gewalt[m], 2, 7),
+            "sicherheit": regdruck(s.lage, 30, 70) if hasattr(s, "lage") else 0.0, "versorgung": _d(-L["versorgung"], -50, -30)}
+
+def proteste_kennzahlen(s, rnd):
+    for m in MIL:
+        an = W.M.D["anteile"][m]; hart = an["prinz"] + an["kompr"]; dr = druck_milieu(s, m)
+        for k, gw in KZ_GEWICHT.items():
+            if m not in gw: continue
+            key = ("kennzahl", m, k); laeuft = s.proteste.get(key)
+            if laeuft:
+                if dr[k] < 0.3 or s.datum >= laeuft + datetime.timedelta(weeks=8):
+                    del s.proteste[key]; s.sperre[key] = s.datum + datetime.timedelta(days=182); s.melde(f"Protest {m} wegen {k} endet")
+                else:
+                    for f in (s.regierung.get("koalition") or ())[1:]:
+                        if m in A.ZIEL.get(_V.HAUPT[f], []) and f in getattr(s, "zufrieden", {}): s.zufrieden[f] -= 2
+                continue
+            if s.sperre.get(key) and s.datum < s.sperre[key]: continue
+            if dr[k] > 0.3 and rnd.random() < 0.08 * (dr[k] - 0.3) / 0.7 * gw[m] * ORG[m] * hart / 0.4:
+                s.proteste[key] = s.datum; s.melde(f"Protest {m} wegen {k} (Druck {dr[k]:.2f})")
+
+
+# ---- Einzeltäter und Anschläge auf Politiker (Proteste und Unruhen, v331) ----
+def gewalt_innen(s, rnd):
+    from . import politiker as PO
+    for m in ("Nationalreligiöse", "Traditionelle"):
+        k = W.M.D["anteile"][m]["kompr"] * 100
+        p = max(0.0, k - 15) * 0.01 * GEWALTNEIGUNG[m]
+        if p and rnd.random() < wochen_chance(p):
+            reiz_bedrohung(s, "Judäa und Samaria", 5, rot=True); reiz_beziehung(s, "EU", 1 * -1); reiz_beziehung(s, "Autonomiebehörde", -1)
+            s.melde(f"Anschlag eines Einzeltäters aus dem Milieu {m} auf Palästinenser")
+    for m in MIL:
+        sp = s.spannung[m]
+        if sp <= 70: continue
+        k = ("politikeranschlag", m)
+        if s.sperre.get(k) and s.datum < s.sperre[k]: continue
+        if rnd.random() < wochen_chance(0.005 * (sp - 70) * GEWALTNEIGUNG[m]):
+            kern = [a for a in "SNRWF" if W.M.D["gewichte"][m].get(a, 0) >= 30]
+            ziele = [q for q in PO.aktive(s) if any(not (W.M.D["spannen"][m][a][0] <= q["pos"][a] <= W.M.D["spannen"][m][a][1]) for a in kern)]
+            if not ziele: continue
+            q = max(ziele, key=lambda x: x["bek"]); s.sperre[k] = s.datum + datetime.timedelta(days=3652)
+            if rnd.random() < 0.5:
+                q["status"] = "tot"; s.melde(f"Anschlag auf {q['name']} aus dem Milieu {m}, er stirbt")
+                if q.get("chef") and q["partei"]: PO.nachfolge(s, q["partei"], rnd)
+                f = q.get("fraktion")
+                for m2 in MIL:
+                    if m2 != m and f: s.reize.append([m2, 10.0, f, 0.0, 8 / 52])
+            else:
+                q["bel"] = min(100, q["bel"] + 10); s.melde(f"Anschlag auf {q['name']} aus dem Milieu {m}, er überlebt verletzt")
+            for m2 in MIL:
+                if m2 != m: s.reize.append([m2, -5.0, "regierung", 0.0, 1.0]) if False else None
+
+def wochen_chance(p_jahr): return 1 - (1 - min(0.99, p_jahr)) ** (1 / 52)

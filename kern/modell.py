@@ -1,0 +1,403 @@
+"""Rechentest Startbild 2015, vektorisierte Fassung des Wählermodells aus dem Konzept.
+
+Gruppen = Milieu x Anteil (prag, prinz, kompr). Jede Gruppe wird auf jeder Achse
+durch 3 Punkte (Mitte und Streuung) dargestellt, zusammen 243 Wählerpunkte.
+"""
+import json, itertools, math, copy
+import numpy as np
+from .sitze import bader_ofer
+
+import os
+BASIS = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "daten") + "/"
+D0 = json.load(open(BASIS + "daten_2015.json", encoding="utf-8"))
+STAEDTE = json.load(open(BASIS + "staedte_2015.json", encoding="utf-8"))
+SEKTOREN = json.load(open(BASIS + "sektoren_2015.json", encoding="utf-8"))
+
+MIL = D0["milieus"]
+ACH = ["W", "R", "S", "F", "N"]
+ANT = ["prag", "prinz", "kompr"]
+GRUPPEN = [(m, a) for m in MIL for a in ANT]
+
+LISTEN = {
+    "Likud": ["Likud"],
+    "Zionistische Union": ["Awoda", "Hatnua"],
+    "Vereinte Liste": ["Hadash", "Ra'am", "Balad", "Ta'al"],
+    "Yesh Atid": ["Yesh Atid"],
+    "Kulanu": ["Kulanu"],
+    "Jüdisches Heim": ["Jüdisches Heim", "Tkuma"],
+    "Shas": ["Shas"],
+    "Yisrael Beiteinu": ["Yisrael Beiteinu"],
+    "UTJ": ["UTJ"],
+    "Meretz": ["Meretz"],
+    "Yachad": ["Otzma"],
+}
+LN = list(LISTEN)
+PARTEIEN = [p for L in LN for p in LISTEN[L]]
+P_LISTE = np.array([LN.index(L) for L in LN for p in LISTEN[L]])
+ECHT_STIMMEN = {"Likud": 985408, "Zionistische Union": 786313, "Vereinte Liste": 446583, "Yesh Atid": 371602,
+                "Kulanu": 315360, "Jüdisches Heim": 283910, "Shas": 241613, "Yisrael Beiteinu": 214906,
+                "UTJ": 210143, "Meretz": 165529, "Yachad": 125158}
+ECHT_SITZE = {"Likud": 30, "Zionistische Union": 24, "Vereinte Liste": 13, "Yesh Atid": 11, "Kulanu": 10,
+              "Jüdisches Heim": 8, "Shas": 7, "Yisrael Beiteinu": 6, "UTJ": 6, "Meretz": 5, "Yachad": 0}
+GUELTIG_2015 = 4210884
+ANDERE_ANTEIL = (GUELTIG_2015 - sum(ECHT_STIMMEN.values())) / GUELTIG_2015
+ABKOMMEN = [("Likud", "Jüdisches Heim"), ("Yisrael Beiteinu", "Kulanu"), ("Zionistische Union", "Meretz"), ("Shas", "UTJ")]
+KURZ = dict(zip(["Likud", "Awoda", "Hatnua", "Hadash", "Ra'am", "Balad", "Ta'al", "Yesh Atid", "Kulanu",
+                 "Jüdisches Heim", "Tkuma", "Shas", "Yisrael Beiteinu", "UTJ", "Meretz", "Otzma", "Zehut"],
+                D0["parteikuerzel"]))
+
+# Vorläufige Spitzenkandidaten 2015: Bekanntheit, Beliebtheit (50 = neutral), Milieu
+KANDIDATEN = {
+    "Likud": ("Netanyahu", 100, 60, "Säkulares Zentrum"),
+    "Zionistische Union": ("Herzog", 85, 45, "Säkulares Zentrum"),
+    "Vereinte Liste": ("Odeh", 55, 60, "Arabische Bürger"),
+    "Yesh Atid": ("Lapid", 95, 45, "Säkulares Zentrum"),
+    "Kulanu": ("Kahlon", 80, 70, "Traditionelle"),
+    "Jüdisches Heim": ("Bennett", 90, 60, "Nationalreligiöse"),
+    "Shas": ("Deri", 90, 50, "Ultraorthodoxe"),
+    "Yisrael Beiteinu": ("Lieberman", 95, 40, "Russischsprachige"),
+    "UTJ": ("Litzman", 50, 50, "Ultraorthodoxe"),
+    "Meretz": ("Gal-On", 60, 50, "Säkulares Zentrum"),
+    "Yachad": ("Yishai", 80, 40, "Ultraorthodoxe"),
+}
+NEUE_PARTEIEN = {"Kulanu"}
+# Bekannte Kandidaten aus einem Milieu auf der Liste (nicht Spitzenkandidat), 2015
+LISTEN_MILIEU = {
+    "Drusen": ["Zionistische Union", "Kulanu", "Yisrael Beiteinu", "Vereinte Liste", "Likud"],
+}
+
+# Bindung vor 2015 als Startpunkt der Iteration (Anteil der Obergrenze), aus der Wahlgeschichte
+VORGESCHICHTE = {
+    "Säkulares Zentrum": {"Awoda": 1.0, "Yesh Atid": 0.6, "Meretz": 0.5, "Hatnua": 0.4, "Likud": 0.3},
+    "Säkulare Peripherie": {"Likud": 1.0, "Yisrael Beiteinu": 0.3, "Awoda": 0.3},
+    "Traditionelle": {"Likud": 1.0, "Shas": 0.5},
+    "Nationalreligiöse": {"Jüdisches Heim": 1.0, "Tkuma": 0.6, "Likud": 0.5, "Otzma": 0.2},
+    "Ultraorthodoxe": {"UTJ": 1.0, "Shas": 0.6},
+    "Russischsprachige": {"Yisrael Beiteinu": 1.0, "Likud": 0.6},
+    "Arabische Bürger": {"Hadash": 1.0, "Ra'am": 0.8, "Balad": 0.6, "Ta'al": 0.6},
+    "Drusen": {"Likud": 0.6, "Yisrael Beiteinu": 0.5, "Awoda": 0.5, "Hadash": 0.3},
+}
+OBERGRENZE = {"prag": 50, "prinz": 80, "kompr": 100}
+SCHMERZ = {"kern": {"prag": 80, "prinz": 60, "kompr": 40}, "neben": {"prag": 90, "prinz": 70, "kompr": 50}}
+LAGE = {"prag": 0.25, "prinz": 0.5, "kompr": 0.75}
+GH_X = np.array([-math.sqrt(3), 0.0, math.sqrt(3)])
+GH_W = np.array([1 / 6, 2 / 3, 1 / 6])
+
+STANDARD = dict(beta=12.0, gamma=0.5, delta=1.5, eta=1.0, zeta=0.4,
+                tau_prag=1.0, tau_prinz=1.5, tau_kompr=2.5,
+                cw_prag=1.0, cw_prinz=0.5, cw_kompr=0.25,
+                sd_kern=0.15, sd_rand=0.29)
+
+# Pseudo-Regionen für die Sektoren (Mischung der Milieus)
+SEKTOR_MIX = {
+    "Ultraorthodoxe": {"Ultraorthodoxe": 1.0},
+    "Arabische Bürger": {"Arabische Bürger": 1.0},
+    "Drusen": {"Drusen": 1.0},
+    "Nationalreligiöse": {"Nationalreligiöse": 1.0},
+    "Entwicklungsstädte": {"Säkulare Peripherie": 0.25, "Traditionelle": 0.40, "Russischsprachige": 0.20,
+                            "Nationalreligiöse": 0.07, "Ultraorthodoxe": 0.06, "Säkulares Zentrum": 0.02},
+}
+
+
+KLIENTEL = {"Ra'am", "Tkuma", "Shas", "UTJ"}
+ZIELMILIEUS = {"Likud": ["Säkulare Peripherie", "Traditionelle"], "Awoda": ["Säkulares Zentrum", "Säkulare Peripherie"],
+    "Hatnua": ["Säkulares Zentrum"], "Hadash": ["Arabische Bürger"], "Ra'am": ["Arabische Bürger"], "Balad": ["Arabische Bürger"],
+    "Ta'al": ["Arabische Bürger"], "Yesh Atid": ["Säkulares Zentrum"], "Kulanu": ["Säkulare Peripherie", "Traditionelle"],
+    "Jüdisches Heim": ["Nationalreligiöse", "Traditionelle"], "Tkuma": ["Nationalreligiöse"], "Shas": ["Ultraorthodoxe", "Traditionelle"],
+    "Yisrael Beiteinu": ["Russischsprachige"], "UTJ": ["Ultraorthodoxe"], "Meretz": ["Säkulares Zentrum"],
+    "Otzma": ["Nationalreligiöse", "Traditionelle"]}
+_MK = ["Säkulares Zentrum", "Säkulare Peripherie", "Traditionelle", "Nationalreligiöse", "Ultraorthodoxe", "Russischsprachige", "Arabische Bürger", "Drusen"]
+_VM = [[2, 0, 0, -1, -1, 0, -1, 1], [0, 2, 2, 0, -1, 0, -2, 1], [0, 2, 2, 1, 1, 0, -2, 1], [-1, 0, 1, 2, 0, 0, -2, 1],
+       [-1, -1, 1, 0, 2, -1, -2, 0], [0, 0, 0, 0, -1, 2, -2, 1], [-1, -2, -2, -2, -2, -2, 2, 0], [1, 1, 1, 1, 0, 1, 0, 2]]
+VERHAELTNIS = {(a, b): _VM[i][j] for i, a in enumerate(_MK) for j, b in enumerate(_MK)}
+
+
+def verhaeltnis(m, a, p, anpassen=True):
+    """Verhältnis einer Wählergruppe zu einer Partei, Mittel über deren Zielmilieus, angepasst nach Anteil."""
+    w = []
+    for z in ZIELMILIEUS[p]:
+        v = VERHAELTNIS[(m, z)]
+        if anpassen is True and a == "prag": v = min(v + 1, 2)
+        elif anpassen and a == "kompr" and v < 0: v = max(v - 1, -2)
+        w.append(v)
+    return sum(w) / len(w)
+
+
+class Modell:
+    def __init__(self, D=None):
+        self.D = copy.deepcopy(D or D0)
+
+    def stufe(self, m, a):
+        w = self.D["gewichte"][m][a]
+        return "kern" if w >= 30 else ("neben" if w >= 20 else "rand")
+
+    def vorbereiten(self, P):
+        D = self.D
+        for a_, b_, v_ in P.get("rel_mod", []):
+            VERHAELTNIS[(a_, b_)] = v_; VERHAELTNIS[(b_, a_)] = v_
+        G, N = len(GRUPPEN), 243
+        pts = np.zeros((G, N, 5)); wts = np.zeros((G, N))
+        lim = np.full((G, 5), np.inf)
+        wvec = np.zeros((G, 5))
+        for g, (m, a) in enumerate(GRUPPEN):
+            axes = []
+            for i, x in enumerate(ACH):
+                lo, hi = D["spannen"][m][x]
+                w = hi - lo
+                st = self.stufe(m, x)
+                if st == "rand":
+                    c, sd = (lo + hi) / 2, w * P["sd_rand"]
+                else:
+                    mod, out = (lo, hi) if abs(lo) <= abs(hi) else (hi, lo)
+                    c = mod + (out - mod) * LAGE[a]
+                    if P.get("buendel") and st == "neben":
+                        kern = [y for y in ACH if self.stufe(m, y) == "kern"]
+                        if kern:
+                            if x == "W":
+                                c = (lo + hi) / 2
+                            else:
+                                ri = set()
+                                for y in kern:
+                                    if y == "W": continue
+                                    l2, h2 = D["spannen"][m][y]
+                                    ri.add(1 if abs(h2) > abs(l2) else -1)
+                                if len(ri) == 1:
+                                    d_ = ri.pop()
+                                    out, mod = (hi, lo) if d_ > 0 else (lo, hi)
+                                    c = mod + (out - mod) * LAGE[a]
+                    sd = w * P["sd_kern"]
+                    lim[g, i] = SCHMERZ[st][a]
+                axes.append(np.clip(c + sd * GH_X, -100, 100))
+                wvec[g, i] = D["gewichte"][m][x] / 100 * P.get("imp_" + x, 1.0)
+            pts[g] = np.array(list(itertools.product(*axes)))
+            wts[g] = np.array([np.prod(z) for z in itertools.product(*([GH_W] * 5))])
+        pos = np.array([[D["positionen"][p][x] for x in ACH] for p in PARTEIEN])  # (P,5)
+        d = np.abs(pts[:, None, :, :] - pos[None, :, None, :])  # (G,P,N,5)
+        issue = -P["beta"] * ((d / 100) ** 2 * wvec[:, None, None, :]).sum(-1)  # (G,P,N)
+        ok = (d <= lim[:, None, None, :]).all(-1)
+        ki = np.zeros((len(GRUPPEN), len(PARTEIEN)))
+        for g, (m, a) in enumerate(GRUPPEN):
+            for j, p in enumerate(PARTEIEN):
+                ki[g, j] = sum(k["parteien"][KURZ[p]] * k["haltung_milieu"] for k in D["kerninteressen"] if m in k["milieus"])
+        tau = np.array([P["tau_" + a] for (m, a) in GRUPPEN])
+        cw = np.array([P["cw_" + a] for (m, a) in GRUPPEN])
+        cand = np.zeros((len(GRUPPEN), len(LN)))
+        for g, (m, a) in enumerate(GRUPPEN):
+            for l, L in enumerate(LN):
+                nm, bek, bel, km = D.get("kandidaten", {}).get(L, KANDIDATEN[L])
+                chef = 0.0 if (m in P.get("ohne_chef", []) and L in LISTEN_MILIEU.get(m, [])) else 1.0
+                cand[g, l] = cw[g] * (chef * P["eta"] * (bel - 50) / 50 * bek / 100 + (P["zeta"] if km == m else 0.0) + (P.get("xi", 0.0) * bek / 100 if (P.get("xi_spitze") and km == m) else 0.0)
+                                      + (P.get("xi", 0.0) if L in LISTEN_MILIEU.get(m, []) else 0.0))
+        cap = np.array([OBERGRENZE[a] for (m, a) in GRUPPEN])
+        neu = np.array([p in NEUE_PARTEIEN for p in PARTEIEN])
+        if P.get("klientel"):
+            for g, (m, a) in enumerate(GRUPPEN):
+                for j, p in enumerate(PARTEIEN):
+                    if p in KLIENTEL and m not in ZIELMILIEUS[p]:
+                        ok[g, j, :] = False
+        if P.get("kand_oeffnet"):
+            for g, (m, a) in enumerate(GRUPPEN):
+                for j, p in enumerate(PARTEIEN):
+                    if LN[P_LISTE[j]] in LISTEN_MILIEU.get(m, []):
+                        ok[g, j, :] = True
+        rel = np.array([[verhaeltnis(m, a, p, P.get("rel_anpassen", True)) for p in PARTEIEN] for (m, a) in GRUPPEN])
+        thr = P.get("rel_grenze")
+        if P.get("rel_grenze_anteil"):
+            thr = np.array([P["rel_grenze_anteil"][a] for (m, a) in GRUPPEN])[:, None]
+        if thr is not None:
+            ok = ok & (rel > thr)[:, :, None]
+        return dict(issue=issue, ok=ok, ki=ki, tau=tau, cand=cand, wts=wts, cap=cap, neu=neu, rel=rel)
+
+    def gleichgewicht(self, P, V, it_max=200, tol=0.02):
+        G, Pn = len(GRUPPEN), len(PARTEIEN)
+        fest = P.get("fix_B") is not None
+        if fest:
+            B = np.array(P["fix_B"])
+        elif VORGESCHICHTE is None:
+            B = np.where(V["neu"][None, :], 0.0, V["cap"][:, None] * 0.5) * np.ones((G, Pn))
+        else:
+            B = np.zeros((G, Pn))
+            for g, (m, a) in enumerate(GRUPPEN):
+                for p, f in VORGESCHICHTE.get(m, {}).items():
+                    B[g, PARTEIEN.index(p)] = V["cap"][g] * f
+        for it in range(it_max):
+            u = V["issue"] + (P["gamma"] * V["ki"] + P["delta"] * B / 100 + P.get("lam_rel", 0.0) * V["rel"]
+                              + (np.array(P["zusatz"]) if P.get("zusatz") is not None else 0.0)
+                              + P.get("lam_neg", 0.0) * np.minimum(V["rel"], 0.0))[:, :, None]
+            u = np.where(V["ok"], u, -np.inf)  # (G,P,N)
+            # Liste = beste Partei der Liste
+            U = np.full((G, len(LN), u.shape[2]), -np.inf)
+            best = np.zeros((G, len(LN), u.shape[2]), int)
+            for j in range(Pn):
+                l = P_LISTE[j]
+                bett = u[:, j] > U[:, l]
+                U[:, l] = np.where(bett, u[:, j], U[:, l])
+                best[:, l] = np.where(bett, j, best[:, l])
+            ascv = np.array([P.get("asc", {}).get(L, 0.0) for L in LN])[None, :]
+            if P.get("asc_maske") == "ohne_partei":
+                eigene = set(z for zs in ZIELMILIEUS.values() for z in zs)
+                ascv = ascv * np.array([[1.0 if m in eigene else 0.0] * len(LN) for (m, a) in GRUPPEN])
+            if P.get("asc_maske") == "lager":
+                eigene = set(z for zs in ZIELMILIEUS.values() for z in zs)
+                Z = np.array([[1.0 if (m in eigene and max(V["rel"][g, j] for j in range(Pn) if P_LISTE[j] == l) >= 0) else 0.0
+                               for l in range(len(LN))] for g, (m, a) in enumerate(GRUPPEN)])
+                ascv = ascv * Z
+            if P.get("asc_ziel"):
+                Z = np.array([[1.0 if any(m in ZIELMILIEUS[p] for p in LISTEN[L]) else 0.0 for L in LN] for (m, a) in GRUPPEN])
+                ascv = ascv * Z
+            U = U + V["cand"][:, :, None] + ascv[:, :, None]
+            fin = np.isfinite(U)
+            avail = fin.any(1)  # (G,N)
+            mx = np.where(fin, U, -1e9).max(1, keepdims=True)
+            E = np.where(fin, np.exp(V["tau"][:, None, None] * (U - mx)), 0.0)
+            S = E.sum(1, keepdims=True)
+            Pr = np.where(S > 0, E / np.where(S > 0, S, 1), 0.0)  # (G,L,N)
+            share_L = (Pr * V["wts"][:, None, :]).sum(-1)  # (G,L) Anteil an allen Punkten
+            share_P = np.zeros((G, Pn))
+            for j in range(Pn):
+                l = P_LISTE[j]
+                share_P[:, j] = (Pr[:, l] * (best[:, l] == j) * V["wts"]).sum(-1)
+            if fest:
+                break
+            top = share_P.max(1, keepdims=True)
+            ziel = np.where(V["neu"][None, :], 0.0, V["cap"][:, None] * share_P / np.where(top > 0, top, 1))
+            dB = ziel - B
+            B = B + 0.5 * dB
+            if np.abs(dB).max() < tol:
+                break
+        verf = (avail * V["wts"]).sum(-1)  # (G,)
+        return dict(share_L=share_L, share_P=share_P, verf=verf, B=B, it=it + 1)
+
+    def rechne(self, P):
+        V = self.vorbereiten(P)
+        R = self.gleichgewicht(P, V)
+        self.R = R
+        return R
+
+    def region(self, mix_abs, bedu=1.0, ort=None):
+        """mix_abs: Milieu -> Eingetragene. Gibt Stimmen je Liste und Beteiligung (bezogen auf alle Eingetragenen).
+        Mit WBET: Ausgewanderte je Ort aus der Neigung je Milieu, Beteiligung der Einwohner mit Faktor je Milieu,
+        Boykottanteil der Ultraorthodoxen je Ort."""
+        D, R = self.D, self.R
+        st = np.zeros(len(LN)); w = 0.0; n = 0.0
+        n = sum(mix_abs.values())
+        ausl = 0.0
+        if WBET.get("ausland") and n:
+            ausl = sum(x * WBET["ausland"].get(m, 0.0) for m, x in mix_abs.items()) / n
+        for g, (m, a) in enumerate(GRUPPEN):
+            if m not in mix_abs: continue
+            ant = D["anteile"][m][a]
+            if m == "Ultraorthodoxe" and WBET.get("boykott") and ort is not None:
+                b = WBET["boykott"].get(ort, WBET["boykott"].get("_sonst", D["anteile"][m].get("boykott", 0.0)))
+                ant = ant * (1 - b) / (1 - D["anteile"][m].get("boykott", 0.0))
+            k = mix_abs[m] * (1 - ausl) * ant
+            qf = WBET.get("ausserhalb", 1.0) if (ort is not None and ort not in STAEDTE) else 1.0
+            bet = D["beteiligung"][m][a] * (bedu if m == "Arabische Bürger" else 1.0) * WBET.get("tfak", {}).get(m, 1.0) * qf
+            st += k * bet * R["share_L"][g]
+            w += k * bet * R["verf"][g]
+        return st, (w / n if n else 0)
+
+    def land(self):
+        D = self.D
+        st = np.zeros(len(LN)); w = 0.0; n = 0.0
+        mil_st = {m: np.zeros(len(LN)) for m in MIL}
+        for r, Rg in D["regionen"].items():
+            mix = {m: Rg["wb"] * Rg["anteile"][m] for m in MIL}
+            ausl = (sum(mix[m] * WBET["ausland"].get(m, 0.0) for m in MIL) / Rg["wb"]) if WBET.get("ausland") else 0.0
+            for m in MIL:
+                # Ausland der Region gilt für alle Milieus der Region gleich (Anteile beziehen sich auf die Einwohner)
+                s, t = self.region({m: mix[m]}, bedu=0.8 if r == "Restregion Süd" else 1.0, ort=r)
+                if WBET.get("ausland"):
+                    a_m = WBET["ausland"].get(m, 0.0)
+                    f = (1 - ausl) / (1 - a_m) if a_m < 1 else 0
+                    s = s * f; t = t * f
+                st += s; mil_st[m] += s; w += t * mix[m]; n += mix[m]
+        return st, w / n, mil_st
+
+
+WBET = {}
+def setze_wbet(cfg):
+    WBET.clear(); WBET.update(cfg or {})
+
+
+def kalibriere_asc(M, P, schritte=60):
+    """Konstante je Liste (Ausgangswert), damit das Landesergebnis 2015 genau stimmt.
+    Die Bindung wird einmal als Gleichgewicht berechnet und dann festgehalten."""
+    P = dict(P); P["asc"] = dict(P.get("asc", {}))
+    M.rechne(P)
+    P["fix_B"] = M.R["B"].tolist()
+    for k in range(schritte):
+        M.rechne(P)
+        st, bet, mil = M.land()
+        v = st / st.sum()
+        for i, L in enumerate(LN):
+            P["asc"][L] = P["asc"].get(L, 0.0) + 0.7 * math.log(ECHT_V[i] / max(v[i], 1e-9))
+        if np.abs(np.log(ECHT_V / v)).max() < 0.002:
+            break
+    return P
+
+
+def anteile(v):
+    return v / v.sum()
+
+
+ECHT_V = anteile(np.array([ECHT_STIMMEN[L] for L in LN], float))
+
+
+def bewerte(M, P, gew=None):
+    """Fehler über Land, Städte und Sektoren (Quadrate der Anteilsdifferenzen)."""
+    gew = gew or dict(land=10.0, stadt=1.0, sektor=1.0, arab=3.0)
+    M.rechne(P)
+    st, bet, mil = M.land()
+    e = gew["land"] * ((anteile(st) - ECHT_V) ** 2).sum()
+    for c, R in STAEDTE.items():
+        mix = {m: R["wb"] * M.D["regionen"][c]["anteile"][m] for m in MIL}
+        s, t = M.region(mix, ort=c)
+        y = anteile(np.array([R[L] for L in LN], float))
+        e += gew["stadt"] * ((anteile(s) - y) ** 2).sum()
+    for k, R in SEKTOREN.items():
+        mix = {m: R["wb"] * f for m, f in SEKTOR_MIX[k].items()}
+        s, t = M.region(mix, ort=k)
+        y = anteile(np.array([R[L] for L in LN], float))
+        g = 0.5 if k in ("Nationalreligiöse", "Entwicklungsstädte") else 1.0
+        e += gew["sektor"] * g * ((anteile(s) - y) ** 2).sum()
+    a = anteile(mil["Arabische Bürger"])[LN.index("Vereinte Liste")]
+    e += gew["arab"] * (a - 0.87) ** 2
+    return e
+
+
+def bericht(M, P):
+    M.rechne(P)
+    st, bet, mil = M.land()
+    andere = st.sum() * ANDERE_ANTEIL / (1 - ANDERE_ANTEIL)
+    sitze = bader_ofer(dict(zip(LN, st)), andere, agreements=ABKOMMEN)
+    out = []
+    out.append(f"Gleichgewicht nach {M.R['it']} Schritten, Beteiligung Land {bet:.3f} (Ziel 0,724)")
+    out.append(f"{'Liste':20} {'Modell %':>8} {'echt %':>7} {'Sitze':>6} {'echt':>5}")
+    for i, L in enumerate(LN):
+        out.append(f"{L:20} {100*st[i]/st.sum():8.1f} {100*ECHT_V[i]:7.1f} {sitze[L]:6d} {ECHT_SITZE[L]:5d}")
+    out.append("")
+    out.append("Wahl je Milieu (Modell, % der Stimmen des Milieus)")
+    out.append(f"{'':14}" + "".join(f"{L[:7]:>8}" for L in LN))
+    for m in MIL:
+        v = anteile(mil[m])
+        out.append(f"{m[:14]:14}" + "".join(f"{100*x:8.1f}" for x in v))
+    out.append("")
+    out.append("Städte und Sektoren (Modell / echt, größte Liste)")
+    for c, R in list(STAEDTE.items()) + list(SEKTOREN.items()):
+        if c in STAEDTE:
+            mix = {m: R["wb"] * M.D["regionen"][c]["anteile"][m] for m in MIL}
+        else:
+            mix = {m: R["wb"] * f for m, f in SEKTOR_MIX[c].items()}
+        s, t = M.region(mix, ort=c)
+        y = anteile(np.array([R[L] for L in LN], float)); p = anteile(s)
+        top = np.argsort(-y)[:4]
+        out.append(f"{c[:18]:18} " + ", ".join(f"{LN[j][:10]} {100*p[j]:.0f}/{100*y[j]:.0f}" for j in top))
+    return "\n".join(out), sitze
+
+
+if __name__ == "__main__":
+    M = Modell()
+    txt, sitze = bericht(M, STANDARD)
+    print(txt)
+    print("Fehler", bewerte(M, STANDARD))

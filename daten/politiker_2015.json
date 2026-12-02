@@ -1,0 +1,1623 @@
+[
+ {
+  "name": "Benjamin Netanyahu",
+  "partei": "Likud",
+  "posten": "Ministerpräsident, Chef",
+  "milieu": "Traditionelle",
+  "heimat": "Jerusalem",
+  "jahrgang": 1949,
+  "typ": "Egoist",
+  "anteil": "prinzipientreu",
+  "nachtragend": "nachtragend",
+  "bek": 99,
+  "bel": 60,
+  "pos": {
+   "S": 70.0,
+   "N": 70.0,
+   "R": 10.0,
+   "W": 55.0,
+   "F": 45.0
+  }
+ },
+ {
+  "name": "Moshe Ya'alon",
+  "partei": "Likud",
+  "posten": "Verteidigung",
+  "milieu": "Säkulare Peripherie",
+  "heimat": "Scharon und Schefela",
+  "jahrgang": 1950,
+  "typ": "Überzeugter",
+  "anteil": "prinzipientreu",
+  "nachtragend": "nachtragend",
+  "bek": 85,
+  "bel": 55,
+  "pos": {
+   "S": 75.0,
+   "N": 55.0,
+   "R": -30.0,
+   "W": 35.0,
+   "F": -20.0
+  }
+ },
+ {
+  "name": "Tzipi Hotovely",
+  "partei": "Likud",
+  "posten": "kein",
+  "milieu": "Nationalreligiöse",
+  "heimat": "Scharon und Schefela",
+  "jahrgang": 1978,
+  "typ": "Überzeugter",
+  "anteil": "kompromisslos",
+  "nachtragend": "normal",
+  "bek": 55,
+  "bel": 45,
+  "pos": {
+   "S": 85.0,
+   "N": 75.0,
+   "R": 40.0,
+   "W": 40.0,
+   "F": 60.0
+  }
+ },
+ {
+  "name": "Silvan Shalom",
+  "partei": "Likud",
+  "posten": "kein",
+  "milieu": "Traditionelle",
+  "heimat": "Be'er Scheva",
+  "jahrgang": 1958,
+  "typ": "Karrierist",
+  "anteil": "pragmatisch",
+  "nachtragend": "normal",
+  "bek": 80,
+  "bel": 45,
+  "pos": {
+   "S": 50.0,
+   "N": 60.0,
+   "R": 10.0,
+   "W": 40.0,
+   "F": 30.0
+  }
+ },
+ {
+  "name": "Gilad Erdan",
+  "partei": "Likud",
+  "posten": "Inneres",
+  "milieu": "Säkulare Peripherie",
+  "heimat": "Negev",
+  "jahrgang": 1970,
+  "typ": "Karrierist",
+  "anteil": "prinzipientreu",
+  "nachtragend": "normal",
+  "bek": 65,
+  "bel": 50,
+  "pos": {
+   "S": 70.0,
+   "N": 70.0,
+   "R": -10.0,
+   "W": 40.0,
+   "F": 50.0
+  }
+ },
+ {
+  "name": "Yisrael Katz",
+  "partei": "Likud",
+  "posten": "Bau, Verkehr und Infrastruktur",
+  "milieu": "Säkulare Peripherie",
+  "heimat": "Negev",
+  "jahrgang": 1955,
+  "typ": "Strippenzieher",
+  "anteil": "pragmatisch",
+  "nachtragend": "normal",
+  "bek": 65,
+  "bel": 45,
+  "pos": {
+   "S": 65.0,
+   "N": 70.0,
+   "R": -10.0,
+   "W": 35.0,
+   "F": 45.0
+  }
+ },
+ {
+  "name": "Yuval Steinitz",
+  "partei": "Likud",
+  "posten": "kein",
+  "milieu": "Säkulare Peripherie",
+  "heimat": "Jerusalemer Berge",
+  "jahrgang": 1958,
+  "typ": "Loyalist",
+  "anteil": "prinzipientreu",
+  "nachtragend": "normal",
+  "bek": 60,
+  "bel": 45,
+  "pos": {
+   "S": 60.0,
+   "N": 60.0,
+   "R": -20.0,
+   "W": 60.0,
+   "F": 20.0
+  }
+ },
+ {
+  "name": "Miri Regev",
+  "partei": "Likud",
+  "posten": "kein",
+  "milieu": "Traditionelle",
+  "heimat": "Scharon und Schefela",
+  "jahrgang": 1965,
+  "typ": "Volkstribun",
+  "anteil": "kompromisslos",
+  "nachtragend": "nachtragend",
+  "bek": 70,
+  "bel": 40,
+  "pos": {
+   "S": 70.0,
+   "N": 75.0,
+   "R": 25.0,
+   "W": 0.0,
+   "F": 70.0
+  }
+ },
+ {
+  "name": "Ze'ev Elkin",
+  "partei": "Likud",
+  "posten": "kein",
+  "milieu": "Russischsprachige",
+  "heimat": "Judäa und Samaria",
+  "jahrgang": 1971,
+  "typ": "Strippenzieher",
+  "anteil": "prinzipientreu",
+  "nachtragend": "normal",
+  "bek": 50,
+  "bel": 45,
+  "pos": {
+   "S": 80.0,
+   "N": 75.0,
+   "R": 30.0,
+   "W": 40.0,
+   "F": 60.0
+  }
+ },
+ {
+  "name": "Yariv Levin",
+  "partei": "Likud",
+  "posten": "kein",
+  "milieu": "Traditionelle",
+  "heimat": "Scharon und Schefela",
+  "jahrgang": 1969,
+  "typ": "Loyalist",
+  "anteil": "kompromisslos",
+  "nachtragend": "nachtragend",
+  "bek": 45,
+  "bel": 45,
+  "pos": {
+   "S": 70.0,
+   "N": 75.0,
+   "R": 15.0,
+   "W": 20.0,
+   "F": 70.0
+  }
+ },
+ {
+  "name": "Danny Danon",
+  "partei": "Likud",
+  "posten": "kein",
+  "milieu": "Traditionelle",
+  "heimat": "Tel Aviv-Jaffa",
+  "jahrgang": 1971,
+  "typ": "Egoist",
+  "anteil": "kompromisslos",
+  "nachtragend": "normal",
+  "bek": 55,
+  "bel": 45,
+  "pos": {
+   "S": 80.0,
+   "N": 75.0,
+   "R": 10.0,
+   "W": 20.0,
+   "F": 60.0
+  }
+ },
+ {
+  "name": "Ayoob Kara",
+  "partei": "Likud",
+  "posten": "kein",
+  "milieu": "Drusen",
+  "heimat": "Karmel",
+  "jahrgang": 1955,
+  "typ": "Karrierist",
+  "anteil": "pragmatisch",
+  "nachtragend": "normal",
+  "bek": 40,
+  "bel": 45,
+  "pos": {
+   "S": 80.0,
+   "N": 60.0,
+   "R": 0.0,
+   "W": -10.0,
+   "F": 40.0
+  }
+ },
+ {
+  "name": "Gideon Sa'ar",
+  "partei": "Likud",
+  "posten": "kein",
+  "milieu": "Traditionelle",
+  "heimat": "Tel Aviv-Jaffa",
+  "jahrgang": 1966,
+  "typ": "Egoist",
+  "anteil": "prinzipientreu",
+  "nachtragend": "normal",
+  "bek": 75,
+  "bel": 55,
+  "pos": {
+   "S": 75.0,
+   "N": 70.0,
+   "R": 10.0,
+   "W": 20.0,
+   "F": 40.0
+  }
+ },
+ {
+  "name": "Yehuda Glick",
+  "partei": "Likud",
+  "posten": "kein",
+  "milieu": "Nationalreligiöse",
+  "heimat": "Judäa und Samaria",
+  "jahrgang": 1965,
+  "typ": "Überzeugter",
+  "anteil": "prinzipientreu",
+  "nachtragend": "versöhnlich",
+  "bek": 35,
+  "bel": 40,
+  "pos": {
+   "S": 75.0,
+   "N": 70.0,
+   "R": 70.0,
+   "W": 20.0,
+   "F": 20.0
+  }
+ },
+ {
+  "name": "Miriam Feirberg",
+  "partei": "Likud",
+  "posten": "Bürgermeisterin Netanja",
+  "milieu": "Traditionelle",
+  "heimat": "Netanja",
+  "jahrgang": 1951,
+  "typ": "Loyalist",
+  "anteil": "pragmatisch",
+  "nachtragend": "normal",
+  "bek": 35,
+  "bel": 60,
+  "pos": {
+   "S": 50.0,
+   "N": 60.0,
+   "R": 0.0,
+   "W": 0.0,
+   "F": 20.0
+  }
+ },
+ {
+  "name": "Nir Barkat",
+  "partei": "Likud",
+  "posten": "Bürgermeister Jerusalem",
+  "milieu": "Traditionelle",
+  "heimat": "Jerusalem",
+  "jahrgang": 1959,
+  "typ": "Egoist",
+  "anteil": "prinzipientreu",
+  "nachtragend": "normal",
+  "bek": 65,
+  "bel": 60,
+  "pos": {
+   "S": 70.0,
+   "N": 75.0,
+   "R": 0.0,
+   "W": 60.0,
+   "F": 30.0
+  }
+ },
+ {
+  "name": "Isaac Herzog",
+  "partei": "Awoda",
+  "posten": "Chef",
+  "milieu": "Säkulares Zentrum",
+  "heimat": "Tel Aviv-Jaffa",
+  "jahrgang": 1960,
+  "typ": "Loyalist",
+  "anteil": "pragmatisch",
+  "nachtragend": "versöhnlich",
+  "bek": 85,
+  "bel": 45,
+  "pos": {
+   "S": -30.0,
+   "N": 25.0,
+   "R": -50.0,
+   "W": -30.0,
+   "F": -50.0
+  }
+ },
+ {
+  "name": "Shelly Yachimovich",
+  "partei": "Awoda",
+  "posten": "kein",
+  "milieu": "Säkulares Zentrum",
+  "heimat": "Tel Aviv-Jaffa",
+  "jahrgang": 1960,
+  "typ": "Überzeugter",
+  "anteil": "prinzipientreu",
+  "nachtragend": "nachtragend",
+  "bek": 75,
+  "bel": 55,
+  "pos": {
+   "S": -10.0,
+   "N": 30.0,
+   "R": -50.0,
+   "W": -60.0,
+   "F": -50.0
+  }
+ },
+ {
+  "name": "Amir Peretz",
+  "partei": "Awoda",
+  "posten": "kein",
+  "milieu": "Säkulare Peripherie",
+  "heimat": "Negev",
+  "jahrgang": 1952,
+  "typ": "Volkstribun",
+  "anteil": "prinzipientreu",
+  "nachtragend": "normal",
+  "bek": 80,
+  "bel": 45,
+  "pos": {
+   "S": 0.0,
+   "N": 50.0,
+   "R": -30.0,
+   "W": -60.0,
+   "F": -20.0
+  }
+ },
+ {
+  "name": "Eitan Cabel",
+  "partei": "Awoda",
+  "posten": "kein",
+  "milieu": "Säkulares Zentrum",
+  "heimat": "Scharon und Schefela",
+  "jahrgang": 1959,
+  "typ": "Strippenzieher",
+  "anteil": "pragmatisch",
+  "nachtragend": "normal",
+  "bek": 40,
+  "bel": 45,
+  "pos": {
+   "S": -10.0,
+   "N": 35.0,
+   "R": -40.0,
+   "W": -40.0,
+   "F": -30.0
+  }
+ },
+ {
+  "name": "Stav Shaffir",
+  "partei": "Awoda",
+  "posten": "kein",
+  "milieu": "Säkulares Zentrum",
+  "heimat": "Tel Aviv-Jaffa",
+  "jahrgang": 1985,
+  "typ": "Volkstribun",
+  "anteil": "kompromisslos",
+  "nachtragend": "normal",
+  "bek": 45,
+  "bel": 55,
+  "pos": {
+   "S": -50.0,
+   "N": 15.0,
+   "R": -80.0,
+   "W": -60.0,
+   "F": -70.0
+  }
+ },
+ {
+  "name": "Itzik Shmuli",
+  "partei": "Awoda",
+  "posten": "kein",
+  "milieu": "Säkulares Zentrum",
+  "heimat": "Tel Aviv-Jaffa",
+  "jahrgang": 1980,
+  "typ": "Karrierist",
+  "anteil": "pragmatisch",
+  "nachtragend": "normal",
+  "bek": 40,
+  "bel": 55,
+  "pos": {
+   "S": -20.0,
+   "N": 30.0,
+   "R": -50.0,
+   "W": -60.0,
+   "F": -40.0
+  }
+ },
+ {
+  "name": "Omer Bar-Lev",
+  "partei": "Awoda",
+  "posten": "kein",
+  "milieu": "Säkulares Zentrum",
+  "heimat": "Scharon und Schefela",
+  "jahrgang": 1953,
+  "typ": "Loyalist",
+  "anteil": "pragmatisch",
+  "nachtragend": "normal",
+  "bek": 30,
+  "bel": 50,
+  "pos": {
+   "S": -10.0,
+   "N": 40.0,
+   "R": -50.0,
+   "W": -30.0,
+   "F": -30.0
+  }
+ },
+ {
+  "name": "Merav Michaeli",
+  "partei": "Awoda",
+  "posten": "kein",
+  "milieu": "Säkulares Zentrum",
+  "heimat": "Tel Aviv-Jaffa",
+  "jahrgang": 1966,
+  "typ": "Überzeugter",
+  "anteil": "kompromisslos",
+  "nachtragend": "normal",
+  "bek": 45,
+  "bel": 45,
+  "pos": {
+   "S": -50.0,
+   "N": 10.0,
+   "R": -85.0,
+   "W": -50.0,
+   "F": -75.0
+  }
+ },
+ {
+  "name": "Erel Margalit",
+  "partei": "Awoda",
+  "posten": "kein",
+  "milieu": "Säkulares Zentrum",
+  "heimat": "Jerusalem",
+  "jahrgang": 1961,
+  "typ": "Egoist",
+  "anteil": "pragmatisch",
+  "nachtragend": "normal",
+  "bek": 30,
+  "bel": 50,
+  "pos": {
+   "S": -30.0,
+   "N": 25.0,
+   "R": -50.0,
+   "W": 10.0,
+   "F": -50.0
+  }
+ },
+ {
+  "name": "Saleh Saad",
+  "partei": "Awoda",
+  "posten": "kein",
+  "milieu": "Drusen",
+  "heimat": "Galiläa und Golan",
+  "jahrgang": 1963,
+  "typ": "Karrierist",
+  "anteil": "pragmatisch",
+  "nachtragend": "normal",
+  "bek": 15,
+  "bel": 50,
+  "pos": {
+   "S": 20.0,
+   "N": 20.0,
+   "R": 0.0,
+   "W": -30.0,
+   "F": -10.0
+  }
+ },
+ {
+  "name": "Yair Lapid",
+  "partei": "Yesh Atid",
+  "posten": "Oppositionsführer, Chef",
+  "milieu": "Säkulares Zentrum",
+  "heimat": "Tel Aviv-Jaffa",
+  "jahrgang": 1963,
+  "typ": "Überzeugter",
+  "anteil": "pragmatisch",
+  "nachtragend": "normal",
+  "bek": 95,
+  "bel": 45,
+  "pos": {
+   "S": 10.0,
+   "N": 40.0,
+   "R": -65.0,
+   "W": 25.0,
+   "F": -30.0
+  }
+ },
+ {
+  "name": "Ofer Shelah",
+  "partei": "Yesh Atid",
+  "posten": "kein",
+  "milieu": "Säkulares Zentrum",
+  "heimat": "Tel Aviv-Jaffa",
+  "jahrgang": 1960,
+  "typ": "Überzeugter",
+  "anteil": "prinzipientreu",
+  "nachtragend": "normal",
+  "bek": 35,
+  "bel": 50,
+  "pos": {
+   "S": -10.0,
+   "N": 30.0,
+   "R": -60.0,
+   "W": 10.0,
+   "F": -50.0
+  }
+ },
+ {
+  "name": "Yael German",
+  "partei": "Yesh Atid",
+  "posten": "kein",
+  "milieu": "Säkulares Zentrum",
+  "heimat": "Gusch Dan",
+  "jahrgang": 1947,
+  "typ": "Überzeugter",
+  "anteil": "prinzipientreu",
+  "nachtragend": "normal",
+  "bek": 40,
+  "bel": 55,
+  "pos": {
+   "S": -30.0,
+   "N": 20.0,
+   "R": -80.0,
+   "W": -10.0,
+   "F": -60.0
+  }
+ },
+ {
+  "name": "Meir Cohen",
+  "partei": "Yesh Atid",
+  "posten": "kein",
+  "milieu": "Säkulare Peripherie",
+  "heimat": "Negev",
+  "jahrgang": 1955,
+  "typ": "Loyalist",
+  "anteil": "pragmatisch",
+  "nachtragend": "versöhnlich",
+  "bek": 35,
+  "bel": 55,
+  "pos": {
+   "S": 10.0,
+   "N": 50.0,
+   "R": -30.0,
+   "W": -20.0,
+   "F": -20.0
+  }
+ },
+ {
+  "name": "Yaakov Peri",
+  "partei": "Yesh Atid",
+  "posten": "kein",
+  "milieu": "Säkulares Zentrum",
+  "heimat": "Gusch Dan",
+  "jahrgang": 1944,
+  "typ": "Karrierist",
+  "anteil": "pragmatisch",
+  "nachtragend": "normal",
+  "bek": 50,
+  "bel": 50,
+  "pos": {
+   "S": 0.0,
+   "N": 40.0,
+   "R": -50.0,
+   "W": 20.0,
+   "F": -20.0
+  }
+ },
+ {
+  "name": "Ron Huldai",
+  "partei": "Yesh Atid",
+  "posten": "Bürgermeister Tel Aviv-Jaffa",
+  "milieu": "Säkulares Zentrum",
+  "heimat": "Tel Aviv-Jaffa",
+  "jahrgang": 1944,
+  "typ": "Karrierist",
+  "anteil": "pragmatisch",
+  "nachtragend": "normal",
+  "bek": 65,
+  "bel": 55,
+  "pos": {
+   "S": -20.0,
+   "N": 35.0,
+   "R": -70.0,
+   "W": 20.0,
+   "F": -50.0
+  }
+ },
+ {
+  "name": "Yona Yahav",
+  "partei": "Yesh Atid",
+  "posten": "Bürgermeister Haifa",
+  "milieu": "Säkulares Zentrum",
+  "heimat": "Haifa",
+  "jahrgang": 1944,
+  "typ": "Karrierist",
+  "anteil": "pragmatisch",
+  "nachtragend": "normal",
+  "bek": 45,
+  "bel": 50,
+  "pos": {
+   "S": -20.0,
+   "N": 30.0,
+   "R": -50.0,
+   "W": 0.0,
+   "F": -40.0
+  }
+ },
+ {
+  "name": "Yehiel Lasri",
+  "partei": "Kulanu",
+  "posten": "Bürgermeister Aschdod",
+  "milieu": "Traditionelle",
+  "heimat": "Aschdod",
+  "jahrgang": 1957,
+  "typ": "Karrierist",
+  "anteil": "pragmatisch",
+  "nachtragend": "normal",
+  "bek": 35,
+  "bel": 55,
+  "pos": {
+   "S": 40.0,
+   "N": 55.0,
+   "R": 10.0,
+   "W": -10.0,
+   "F": 20.0
+  }
+ },
+ {
+  "name": "Moshe Kahlon",
+  "partei": "Kulanu",
+  "posten": "Chef",
+  "milieu": "Säkulare Peripherie",
+  "heimat": "Karmel",
+  "jahrgang": 1960,
+  "typ": "Karrierist",
+  "anteil": "pragmatisch",
+  "nachtragend": "versöhnlich",
+  "bek": 80,
+  "bel": 55,
+  "pos": {
+   "S": 30.0,
+   "N": 50.0,
+   "R": -10.0,
+   "W": -20.0,
+   "F": -20.0
+  }
+ },
+ {
+  "name": "Yoav Galant",
+  "partei": "Kulanu",
+  "posten": "kein",
+  "milieu": "Säkulare Peripherie",
+  "heimat": "Karmel",
+  "jahrgang": 1958,
+  "typ": "Karrierist",
+  "anteil": "prinzipientreu",
+  "nachtragend": "normal",
+  "bek": 55,
+  "bel": 50,
+  "pos": {
+   "S": 80.0,
+   "N": 65.0,
+   "R": -20.0,
+   "W": 30.0,
+   "F": 30.0
+  }
+ },
+ {
+  "name": "Avi Gabbay",
+  "partei": "Kulanu",
+  "posten": "kein",
+  "milieu": "Säkulares Zentrum",
+  "heimat": "Tel Aviv-Jaffa",
+  "jahrgang": 1967,
+  "typ": "Karrierist",
+  "anteil": "pragmatisch",
+  "nachtragend": "normal",
+  "bek": 35,
+  "bel": 50,
+  "pos": {
+   "S": -10.0,
+   "N": 40.0,
+   "R": -40.0,
+   "W": 0.0,
+   "F": -40.0
+  }
+ },
+ {
+  "name": "Eli Alalouf",
+  "partei": "Kulanu",
+  "posten": "kein",
+  "milieu": "Traditionelle",
+  "heimat": "Galiläa und Golan",
+  "jahrgang": 1945,
+  "typ": "Überzeugter",
+  "anteil": "pragmatisch",
+  "nachtragend": "versöhnlich",
+  "bek": 30,
+  "bel": 55,
+  "pos": {
+   "S": 20.0,
+   "N": 50.0,
+   "R": 0.0,
+   "W": -50.0,
+   "F": 0.0
+  }
+ },
+ {
+  "name": "Akram Hasson",
+  "partei": "Kulanu",
+  "posten": "kein",
+  "milieu": "Drusen",
+  "heimat": "Karmel",
+  "jahrgang": 1959,
+  "typ": "Karrierist",
+  "anteil": "pragmatisch",
+  "nachtragend": "normal",
+  "bek": 25,
+  "bel": 50,
+  "pos": {
+   "S": 40.0,
+   "N": 40.0,
+   "R": 0.0,
+   "W": -20.0,
+   "F": 10.0
+  }
+ },
+ {
+  "name": "Dov Tzur",
+  "partei": "Kulanu",
+  "posten": "Bürgermeister Rischon LeZion",
+  "milieu": "Säkulare Peripherie",
+  "heimat": "Rischon LeZion",
+  "jahrgang": 1958,
+  "typ": "Karrierist",
+  "anteil": "pragmatisch",
+  "nachtragend": "normal",
+  "bek": 30,
+  "bel": 50,
+  "pos": {
+   "S": 30.0,
+   "N": 50.0,
+   "R": -30.0,
+   "W": 20.0,
+   "F": 0.0
+  }
+ },
+ {
+  "name": "Itzik Braverman",
+  "partei": "Kulanu",
+  "posten": "Bürgermeister Petach Tikwa",
+  "milieu": "Säkulare Peripherie",
+  "heimat": "Petach Tikwa",
+  "jahrgang": 1960,
+  "typ": "Karrierist",
+  "anteil": "pragmatisch",
+  "nachtragend": "normal",
+  "bek": 20,
+  "bel": 50,
+  "pos": {
+   "S": 40.0,
+   "N": 55.0,
+   "R": -10.0,
+   "W": 10.0,
+   "F": 20.0
+  }
+ },
+ {
+  "name": "Ruvik Danilovich",
+  "partei": "Kulanu",
+  "posten": "Bürgermeister Be'er Scheva",
+  "milieu": "Säkulare Peripherie",
+  "heimat": "Be'er Scheva",
+  "jahrgang": 1971,
+  "typ": "Karrierist",
+  "anteil": "pragmatisch",
+  "nachtragend": "versöhnlich",
+  "bek": 40,
+  "bel": 70,
+  "pos": {
+   "S": 40.0,
+   "N": 55.0,
+   "R": -20.0,
+   "W": -20.0,
+   "F": 10.0
+  }
+ },
+ {
+  "name": "Aryeh Deri",
+  "partei": "Shas",
+  "posten": "Chef",
+  "milieu": "Ultraorthodoxe",
+  "heimat": "Jerusalem",
+  "jahrgang": 1959,
+  "typ": "Strippenzieher",
+  "anteil": "pragmatisch",
+  "nachtragend": "normal",
+  "bek": 90,
+  "bel": 50,
+  "pos": {
+   "S": 30.0,
+   "N": 55.0,
+   "R": 70.0,
+   "W": -55.0,
+   "F": 40.0
+  }
+ },
+ {
+  "name": "David Azoulay",
+  "partei": "Shas",
+  "posten": "kein",
+  "milieu": "Ultraorthodoxe",
+  "heimat": "Galiläa und Golan",
+  "jahrgang": 1954,
+  "typ": "Loyalist",
+  "anteil": "prinzipientreu",
+  "nachtragend": "normal",
+  "bek": 25,
+  "bel": 50,
+  "pos": {
+   "S": 30.0,
+   "N": 55.0,
+   "R": 80.0,
+   "W": -50.0,
+   "F": 40.0
+  }
+ },
+ {
+  "name": "Yaakov Margi",
+  "partei": "Shas",
+  "posten": "kein",
+  "milieu": "Ultraorthodoxe",
+  "heimat": "Be'er Scheva",
+  "jahrgang": 1960,
+  "typ": "Loyalist",
+  "anteil": "pragmatisch",
+  "nachtragend": "normal",
+  "bek": 35,
+  "bel": 50,
+  "pos": {
+   "S": 35.0,
+   "N": 55.0,
+   "R": 70.0,
+   "W": -55.0,
+   "F": 40.0
+  }
+ },
+ {
+  "name": "Naftali Bennett",
+  "partei": "Jüdisches Heim",
+  "posten": "Wirtschaft und Soziales, Chef",
+  "milieu": "Nationalreligiöse",
+  "heimat": "Scharon und Schefela",
+  "jahrgang": 1972,
+  "typ": "Egoist",
+  "anteil": "pragmatisch",
+  "nachtragend": "normal",
+  "bek": 90,
+  "bel": 60,
+  "pos": {
+   "S": 80.0,
+   "N": 75.0,
+   "R": 40.0,
+   "W": 60.0,
+   "F": 45.0
+  }
+ },
+ {
+  "name": "Ayelet Shaked",
+  "partei": "Jüdisches Heim",
+  "posten": "kein",
+  "milieu": "Traditionelle",
+  "heimat": "Tel Aviv-Jaffa",
+  "jahrgang": 1976,
+  "typ": "Überzeugter",
+  "anteil": "prinzipientreu",
+  "nachtragend": "normal",
+  "bek": 65,
+  "bel": 55,
+  "pos": {
+   "S": 80.0,
+   "N": 75.0,
+   "R": -10.0,
+   "W": 60.0,
+   "F": 70.0
+  }
+ },
+ {
+  "name": "Eli Ben-Dahan",
+  "partei": "Jüdisches Heim",
+  "posten": "kein",
+  "milieu": "Nationalreligiöse",
+  "heimat": "Jerusalem",
+  "jahrgang": 1954,
+  "typ": "Loyalist",
+  "anteil": "prinzipientreu",
+  "nachtragend": "normal",
+  "bek": 25,
+  "bel": 45,
+  "pos": {
+   "S": 80.0,
+   "N": 80.0,
+   "R": 65.0,
+   "W": 10.0,
+   "F": 50.0
+  }
+ },
+ {
+  "name": "Avigdor Lieberman",
+  "partei": "Yisrael Beiteinu",
+  "posten": "Außen, Chef",
+  "milieu": "Russischsprachige",
+  "heimat": "Judäa und Samaria",
+  "jahrgang": 1958,
+  "typ": "Strippenzieher",
+  "anteil": "prinzipientreu",
+  "nachtragend": "nachtragend",
+  "bek": 95,
+  "bel": 50,
+  "pos": {
+   "S": 80.0,
+   "N": 80.0,
+   "R": -70.0,
+   "W": 25.0,
+   "F": 60.0
+  }
+ },
+ {
+  "name": "Orly Levy",
+  "partei": "Yisrael Beiteinu",
+  "posten": "kein",
+  "milieu": "Säkulare Peripherie",
+  "heimat": "Galiläa und Golan",
+  "jahrgang": 1973,
+  "typ": "Überzeugter",
+  "anteil": "pragmatisch",
+  "nachtragend": "normal",
+  "bek": 55,
+  "bel": 60,
+  "pos": {
+   "S": 40.0,
+   "N": 60.0,
+   "R": -20.0,
+   "W": -50.0,
+   "F": 20.0
+  }
+ },
+ {
+  "name": "Hamad Amar",
+  "partei": "Yisrael Beiteinu",
+  "posten": "kein",
+  "milieu": "Drusen",
+  "heimat": "Galiläa und Golan",
+  "jahrgang": 1964,
+  "typ": "Karrierist",
+  "anteil": "pragmatisch",
+  "nachtragend": "normal",
+  "bek": 20,
+  "bel": 50,
+  "pos": {
+   "S": 60.0,
+   "N": 40.0,
+   "R": 0.0,
+   "W": -20.0,
+   "F": 20.0
+  }
+ },
+ {
+  "name": "Yaakov Litzman",
+  "partei": "UTJ",
+  "posten": "Chef",
+  "milieu": "Ultraorthodoxe",
+  "heimat": "Jerusalem",
+  "jahrgang": 1948,
+  "typ": "Loyalist",
+  "anteil": "prinzipientreu",
+  "nachtragend": "normal",
+  "bek": 50,
+  "bel": 50,
+  "pos": {
+   "S": 30.0,
+   "N": 45.0,
+   "R": 95.0,
+   "W": -40.0,
+   "F": 35.0
+  }
+ },
+ {
+  "name": "Moshe Gafni",
+  "partei": "UTJ",
+  "posten": "kein",
+  "milieu": "Ultraorthodoxe",
+  "heimat": "Bnei Brak",
+  "jahrgang": 1952,
+  "typ": "Strippenzieher",
+  "anteil": "prinzipientreu",
+  "nachtragend": "nachtragend",
+  "bek": 45,
+  "bel": 40,
+  "pos": {
+   "S": 30.0,
+   "N": 45.0,
+   "R": 95.0,
+   "W": -45.0,
+   "F": 40.0
+  }
+ },
+ {
+  "name": "Hanoch Zeibert",
+  "partei": "UTJ",
+  "posten": "Bürgermeister Bnei Brak",
+  "milieu": "Ultraorthodoxe",
+  "heimat": "Bnei Brak",
+  "jahrgang": 1956,
+  "typ": "Loyalist",
+  "anteil": "prinzipientreu",
+  "nachtragend": "normal",
+  "bek": 20,
+  "bel": 50,
+  "pos": {
+   "S": 30.0,
+   "N": 45.0,
+   "R": 95.0,
+   "W": -40.0,
+   "F": 40.0
+  }
+ },
+ {
+  "name": "Tzipi Livni",
+  "partei": "Hatnua",
+  "posten": "Chefin",
+  "milieu": "Säkulares Zentrum",
+  "heimat": "Tel Aviv-Jaffa",
+  "jahrgang": 1958,
+  "typ": "Überzeugter",
+  "anteil": "prinzipientreu",
+  "nachtragend": "normal",
+  "bek": 90,
+  "bel": 45,
+  "pos": {
+   "S": -40.0,
+   "N": 25.0,
+   "R": -60.0,
+   "W": -10.0,
+   "F": -65.0
+  }
+ },
+ {
+  "name": "Yoel Hasson",
+  "partei": "Hatnua",
+  "posten": "kein",
+  "milieu": "Säkulares Zentrum",
+  "heimat": "Scharon und Schefela",
+  "jahrgang": 1972,
+  "typ": "Loyalist",
+  "anteil": "pragmatisch",
+  "nachtragend": "normal",
+  "bek": 25,
+  "bel": 45,
+  "pos": {
+   "S": -30.0,
+   "N": 30.0,
+   "R": -60.0,
+   "W": 0.0,
+   "F": -60.0
+  }
+ },
+ {
+  "name": "Zehava Gal-On",
+  "partei": "Meretz",
+  "posten": "Chefin",
+  "milieu": "Säkulares Zentrum",
+  "heimat": "Tel Aviv-Jaffa",
+  "jahrgang": 1956,
+  "typ": "Überzeugter",
+  "anteil": "prinzipientreu",
+  "nachtragend": "normal",
+  "bek": 60,
+  "bel": 50,
+  "pos": {
+   "S": -70.0,
+   "N": 10.0,
+   "R": -85.0,
+   "W": -55.0,
+   "F": -80.0
+  }
+ },
+ {
+  "name": "Tamar Zandberg",
+  "partei": "Meretz",
+  "posten": "kein",
+  "milieu": "Säkulares Zentrum",
+  "heimat": "Tel Aviv-Jaffa",
+  "jahrgang": 1976,
+  "typ": "Überzeugter",
+  "anteil": "kompromisslos",
+  "nachtragend": "normal",
+  "bek": 35,
+  "bel": 50,
+  "pos": {
+   "S": -70.0,
+   "N": 10.0,
+   "R": -90.0,
+   "W": -60.0,
+   "F": -85.0
+  }
+ },
+ {
+  "name": "Ayman Odeh",
+  "partei": "Hadash",
+  "posten": "Chef",
+  "milieu": "Arabische Bürger",
+  "heimat": "Haifa",
+  "jahrgang": 1975,
+  "typ": "Überzeugter",
+  "anteil": "pragmatisch",
+  "nachtragend": "versöhnlich",
+  "bek": 55,
+  "bel": 60,
+  "pos": {
+   "S": -80.0,
+   "N": -45.0,
+   "R": -50.0,
+   "W": -70.0,
+   "F": -75.0
+  }
+ },
+ {
+  "name": "Dov Khenin",
+  "partei": "Hadash",
+  "posten": "kein",
+  "milieu": "Säkulares Zentrum",
+  "heimat": "Tel Aviv-Jaffa",
+  "jahrgang": 1958,
+  "typ": "Überzeugter",
+  "anteil": "prinzipientreu",
+  "nachtragend": "normal",
+  "bek": 35,
+  "bel": 55,
+  "pos": {
+   "S": -80.0,
+   "N": -40.0,
+   "R": -80.0,
+   "W": -85.0,
+   "F": -85.0
+  }
+ },
+ {
+  "name": "Abdullah Abu Ma'aruf",
+  "partei": "Hadash",
+  "posten": "kein",
+  "milieu": "Drusen",
+  "heimat": "Galiläa und Golan",
+  "jahrgang": 1956,
+  "typ": "Überzeugter",
+  "anteil": "prinzipientreu",
+  "nachtragend": "normal",
+  "bek": 15,
+  "bel": 50,
+  "pos": {
+   "S": -50.0,
+   "N": -55.0,
+   "R": -20.0,
+   "W": -60.0,
+   "F": -40.0
+  }
+ },
+ {
+  "name": "Masud Ghnaim",
+  "partei": "Ra'am",
+  "posten": "Chef",
+  "milieu": "Arabische Bürger",
+  "heimat": "Galiläa und Golan",
+  "jahrgang": 1965,
+  "typ": "Loyalist",
+  "anteil": "prinzipientreu",
+  "nachtragend": "normal",
+  "bek": 25,
+  "bel": 45,
+  "pos": {
+   "S": -80.0,
+   "N": -50.0,
+   "R": 50.0,
+   "W": -45.0,
+   "F": -40.0
+  }
+ },
+ {
+  "name": "Mansour Abbas",
+  "partei": "Ra'am",
+  "posten": "kein",
+  "milieu": "Arabische Bürger",
+  "heimat": "Galiläa und Golan",
+  "jahrgang": 1974,
+  "typ": "Strippenzieher",
+  "anteil": "pragmatisch",
+  "nachtragend": "versöhnlich",
+  "bek": 10,
+  "bel": 50,
+  "pos": {
+   "S": -60.0,
+   "N": -40.0,
+   "R": 45.0,
+   "W": -40.0,
+   "F": -30.0
+  }
+ },
+ {
+  "name": "Ali Sallam",
+  "partei": "Ra'am",
+  "posten": "Bürgermeister Nazareth",
+  "milieu": "Arabische Bürger",
+  "heimat": "Nazareth",
+  "jahrgang": 1951,
+  "typ": "Strippenzieher",
+  "anteil": "pragmatisch",
+  "nachtragend": "nachtragend",
+  "bek": 30,
+  "bel": 45,
+  "pos": {
+   "S": -50.0,
+   "N": -40.0,
+   "R": 0.0,
+   "W": -40.0,
+   "F": -30.0
+  }
+ },
+ {
+  "name": "Jamal Zahalka",
+  "partei": "Balad",
+  "posten": "Chef",
+  "milieu": "Arabische Bürger",
+  "heimat": "Karmel",
+  "jahrgang": 1955,
+  "typ": "Überzeugter",
+  "anteil": "kompromisslos",
+  "nachtragend": "normal",
+  "bek": 40,
+  "bel": 40,
+  "pos": {
+   "S": -95.0,
+   "N": -70.0,
+   "R": -35.0,
+   "W": -55.0,
+   "F": -85.0
+  }
+ },
+ {
+  "name": "Haneen Zoabi",
+  "partei": "Balad",
+  "posten": "kein",
+  "milieu": "Arabische Bürger",
+  "heimat": "Nazareth",
+  "jahrgang": 1969,
+  "typ": "Volkstribun",
+  "anteil": "kompromisslos",
+  "nachtragend": "nachtragend",
+  "bek": 60,
+  "bel": 25,
+  "pos": {
+   "S": -95.0,
+   "N": -80.0,
+   "R": -40.0,
+   "W": -60.0,
+   "F": -85.0
+  }
+ },
+ {
+  "name": "Uri Ariel",
+  "partei": "Tkuma",
+  "posten": "Chef",
+  "milieu": "Nationalreligiöse",
+  "heimat": "Judäa und Samaria",
+  "jahrgang": 1952,
+  "typ": "Überzeugter",
+  "anteil": "kompromisslos",
+  "nachtragend": "normal",
+  "bek": 55,
+  "bel": 40,
+  "pos": {
+   "S": 90.0,
+   "N": 85.0,
+   "R": 75.0,
+   "W": 10.0,
+   "F": 65.0
+  }
+ },
+ {
+  "name": "Bezalel Smotrich",
+  "partei": "Tkuma",
+  "posten": "kein",
+  "milieu": "Nationalreligiöse",
+  "heimat": "Judäa und Samaria",
+  "jahrgang": 1980,
+  "typ": "Überzeugter",
+  "anteil": "kompromisslos",
+  "nachtragend": "nachtragend",
+  "bek": 25,
+  "bel": 40,
+  "pos": {
+   "S": 90.0,
+   "N": 85.0,
+   "R": 75.0,
+   "W": 30.0,
+   "F": 70.0
+  }
+ },
+ {
+  "name": "Ahmad Tibi",
+  "partei": "Ta'al",
+  "posten": "Chef",
+  "milieu": "Arabische Bürger",
+  "heimat": "Scharon und Schefela",
+  "jahrgang": 1958,
+  "typ": "Volkstribun",
+  "anteil": "pragmatisch",
+  "nachtragend": "normal",
+  "bek": 80,
+  "bel": 40,
+  "pos": {
+   "S": -80.0,
+   "N": -55.0,
+   "R": -20.0,
+   "W": -50.0,
+   "F": -75.0
+  }
+ },
+ {
+  "name": "Eli Yishai",
+  "partei": "Otzma",
+  "posten": "Chef",
+  "milieu": "Ultraorthodoxe",
+  "heimat": "Jerusalem",
+  "jahrgang": 1962,
+  "typ": "Egoist",
+  "anteil": "prinzipientreu",
+  "nachtragend": "nachtragend",
+  "bek": 80,
+  "bel": 40,
+  "pos": {
+   "S": 60.0,
+   "N": 75.0,
+   "R": 80.0,
+   "W": -30.0,
+   "F": 60.0
+  }
+ },
+ {
+  "name": "Itamar Ben-Gvir",
+  "partei": "Otzma",
+  "posten": "kein",
+  "milieu": "Nationalreligiöse",
+  "heimat": "Judäa und Samaria",
+  "jahrgang": 1976,
+  "typ": "Volkstribun",
+  "anteil": "kompromisslos",
+  "nachtragend": "nachtragend",
+  "bek": 30,
+  "bel": 20,
+  "pos": {
+   "S": 100.0,
+   "N": 100.0,
+   "R": 60.0,
+   "W": -10.0,
+   "F": 80.0
+  }
+ },
+ {
+  "name": "Benzi Gopstein",
+  "partei": "Otzma",
+  "posten": "kein",
+  "milieu": "Nationalreligiöse",
+  "heimat": "Judäa und Samaria",
+  "jahrgang": 1969,
+  "typ": "Volkstribun",
+  "anteil": "kompromisslos",
+  "nachtragend": "nachtragend",
+  "bek": 20,
+  "bel": 10,
+  "pos": {
+   "S": 100.0,
+   "N": 100.0,
+   "R": 70.0,
+   "W": 0.0,
+   "F": 80.0
+  }
+ },
+ {
+  "name": "Moshe Feiglin",
+  "partei": "Zehut",
+  "posten": "Chef",
+  "milieu": "Nationalreligiöse",
+  "heimat": "Judäa und Samaria",
+  "jahrgang": 1962,
+  "typ": "Überzeugter",
+  "anteil": "kompromisslos",
+  "nachtragend": "nachtragend",
+  "bek": 55,
+  "bel": 35,
+  "pos": {
+   "S": 90.0,
+   "N": 85.0,
+   "R": -40.0,
+   "W": 95.0,
+   "F": -50.0
+  }
+ },
+ {
+  "name": "Reuven Rivlin",
+  "partei": null,
+  "posten": "Staatspräsident",
+  "milieu": "Traditionelle",
+  "heimat": "Jerusalem",
+  "jahrgang": 1939,
+  "typ": "Überzeugter",
+  "anteil": "prinzipientreu",
+  "nachtragend": "normal",
+  "bek": 90,
+  "bel": 65,
+  "pos": {
+   "S": 60.0,
+   "N": 60.0,
+   "R": 10.0,
+   "W": 20.0,
+   "F": 0.0
+  }
+ },
+ {
+  "name": "Gabi Ashkenazi",
+  "partei": null,
+  "posten": "kein",
+  "milieu": "Säkulares Zentrum",
+  "heimat": "Scharon und Schefela",
+  "jahrgang": 1954,
+  "typ": "Karrierist",
+  "anteil": "pragmatisch",
+  "nachtragend": "normal",
+  "bek": 75,
+  "bel": 60,
+  "pos": {
+   "S": 40.0,
+   "N": 45.0,
+   "R": -40.0,
+   "W": 20.0,
+   "F": -20.0
+  }
+ },
+ {
+  "name": "Benny Gantz",
+  "partei": null,
+  "posten": "kein",
+  "milieu": "Säkulares Zentrum",
+  "heimat": "Scharon und Schefela",
+  "jahrgang": 1959,
+  "typ": "Egoist",
+  "anteil": "pragmatisch",
+  "nachtragend": "versöhnlich",
+  "bek": 80,
+  "bel": 65,
+  "pos": {
+   "S": 30.0,
+   "N": 40.0,
+   "R": -40.0,
+   "W": 10.0,
+   "F": -30.0
+  },
+  "abkuehlung": "2018-02-16"
+ },
+ {
+  "name": "Ehud Barak",
+  "partei": null,
+  "posten": "kein",
+  "milieu": "Säkulares Zentrum",
+  "heimat": "Tel Aviv-Jaffa",
+  "jahrgang": 1942,
+  "typ": "Egoist",
+  "anteil": "pragmatisch",
+  "nachtragend": "nachtragend",
+  "bek": 95,
+  "bel": 30,
+  "pos": {
+   "S": 10.0,
+   "N": 35.0,
+   "R": -60.0,
+   "W": 30.0,
+   "F": -40.0
+  }
+ },
+ {
+  "name": "Avi Nissenkorn",
+  "partei": null,
+  "posten": "kein",
+  "milieu": "Säkulares Zentrum",
+  "heimat": "Tel Aviv-Jaffa",
+  "jahrgang": 1967,
+  "typ": "Strippenzieher",
+  "anteil": "pragmatisch",
+  "nachtragend": "normal",
+  "bek": 40,
+  "bel": 50,
+  "pos": {
+   "S": -20.0,
+   "N": 30.0,
+   "R": -40.0,
+   "W": -50.0,
+   "F": -40.0
+  }
+ },
+ {
+  "name": "Raed Salah",
+  "partei": null,
+  "posten": "kein",
+  "milieu": "Arabische Bürger",
+  "heimat": "Karmel",
+  "jahrgang": 1958,
+  "typ": "Überzeugter",
+  "anteil": "kompromisslos",
+  "nachtragend": "nachtragend",
+  "bek": 55,
+  "bel": 15,
+  "pos": {
+   "S": -100.0,
+   "N": -100.0,
+   "R": 50.0,
+   "W": -50.0,
+   "F": -40.0
+  }
+ },
+ {
+  "name": "Daphni Leef",
+  "partei": null,
+  "posten": "kein",
+  "milieu": "Säkulares Zentrum",
+  "heimat": "Tel Aviv-Jaffa",
+  "jahrgang": 1986,
+  "typ": "Volkstribun",
+  "anteil": "kompromisslos",
+  "nachtragend": "normal",
+  "bek": 45,
+  "bel": 45,
+  "pos": {
+   "S": -60.0,
+   "N": 10.0,
+   "R": -80.0,
+   "W": -60.0,
+   "F": -80.0
+  }
+ },
+ {
+  "name": "Shimon Peres (Ruhestand)",
+  "partei": null,
+  "posten": "kein",
+  "milieu": "Säkulares Zentrum",
+  "heimat": "Tel Aviv-Jaffa",
+  "jahrgang": 1923,
+  "typ": "Strippenzieher",
+  "anteil": "pragmatisch",
+  "nachtragend": "versöhnlich",
+  "bek": 99,
+  "bel": 70,
+  "pos": {
+   "S": -40.0,
+   "N": 30.0,
+   "R": -50.0,
+   "W": 0.0,
+   "F": -40.0
+  }
+ }
+]

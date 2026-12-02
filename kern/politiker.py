@@ -1,0 +1,382 @@
+"""Politiker und Parteien, Stufe 3 (Konzept v322: Politiker, Was die Typen tun, Übergangen, Groll, Austritt,
+Herausforderung und Chef, Abspaltung, Zugang und Abgang, Bekanntheit). Alle Wochenwerte aus den 4-Wochen-Regeln umgerechnet (v322)."""
+import json, os, math, datetime
+from .regierung import _V, FRAKTION_DER_LISTE
+from . import waehler as W
+import sys
+A = sys.modules["abgeleitet"]
+_DATEN = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "daten")
+
+UEBERG = {"Loyalist": .5, "Karrierist": 1.5, "Egoist": 1.5, "Überzeugter": .5, "Volkstribun": 1, "Strippenzieher": 1}
+ENTSCH = {"Loyalist": .5, "Karrierist": .5, "Egoist": 1, "Überzeugter": 1.5, "Volkstribun": 1, "Strippenzieher": .5}
+AUSTRITT = {"Loyalist": (80, None), "Karrierist": (60, 90), "Egoist": (50, 70), "Überzeugter": (60, 80), "Volkstribun": (50, 80), "Strippenzieher": (70, 90)}
+ANTF = {"pragmatisch": .5, "prinzipientreu": 1, "kompromisslos": 2}
+TOLR = {"Loyalist": 1, "Überzeugter": 1, "Strippenzieher": 1, "Volkstribun": 0, "Karrierist": 0, "Egoist": -1}
+NACHTR = {"versöhnlich": 2.0, "normal": 1.0, "nachtragend": 0.5}
+RUHE_TYP = {"Egoist": .5, "Volkstribun": .5}
+TOD = [(30, .0005), (40, .001), (50, .002), (60, .004), (70, .01), (75, .02), (80, .035), (85, .06), (90, .11), (999, .20)]
+RUHE = [(70, 0), (75, .01), (80, .02), (999, .04)]          # je 4 Wochen
+BEK = [(10, 1 / 2), (30, 1 / 3), (50, 1 / 4), (70, 1 / 6), (80, 1 / 8), (90, 1 / 10), (99, 1 / 30)]
+GROSSE3 = ("Verteidigung", "Finanzen", "Außen")
+ANT_KURZ = {"pragmatisch": "prag", "prinzipientreu": "prinz", "kompromisslos": "kompr"}
+FRAKTION_DER_PARTEI = {}
+for _f, _ps in {**{f: [_V.HAUPT[f]] for f in _V.F}, **_V.MITGLIEDER}.items():
+    for _p in _ps: FRAKTION_DER_PARTEI[_p] = _f
+
+def wochen_chance(p_jahr): return 1 - (1 - p_jahr) ** (1 / 52)
+def pw(p): return 3 * p["bek"] + 2 * p["bel"]
+def alter(s, p): return s.datum.year - p["jahrgang"]
+
+def neu(s):
+    s.politiker = json.load(open(os.path.join(_DATEN, "politiker_2015.json"), encoding="utf-8"))
+    for p in s.politiker:
+        p["status"] = "ruhestand" if "Ruhestand" in p["name"] else "aktiv"; p["amt"] = None; p["chef"] = "Chef" in p["posten"] or "Ministerpräsident" in p["posten"]
+        p["max_bek"] = p["bek"]; p["groll_partei"] = {}; p["groll_person"] = {}; p["fraktion"] = FRAKTION_DER_PARTEI.get(p["partei"])
+        if "Bürgermeister" in p["posten"]: p["amt"] = "Bürgermeister"
+        if "Staatspräsident" in p["posten"]: p["amt"] = "Staatspräsident"
+    for k, v in A.D["GROLL"].items():
+        a, b = k.split("|"); pa = person(s, a)
+        if pa: pa["groll_person"][b] = v
+    s.gruppen_groll = {}      # (fraktion, milieu, anteil) -> Groll der Gruppe gegen die eigene Partei
+    s.ruhe_bis = {}           # Partei -> Datum, bis zu dem keine Herausforderung kommt
+    s.abspaltungen = []
+
+def person(s, name): return next((p for p in s.politiker if p["name"] == name), None)
+def chef(s, partei): return next((p for p in s.politiker if p["partei"] == partei and p["chef"] and p["status"] == "aktiv"), None)
+def aktive(s, partei=None): return [p for p in s.politiker if p["status"] == "aktiv" and (partei is None or p["partei"] == partei)]
+
+def obergrenze(p):
+    a = p["amt"] or ""
+    if a == "Ministerpräsident": return 99
+    if a == "Staatspräsident": return 95
+    if a in GROSSE3 or a == "Oppositionsführer": return 90
+    if a and a != "Bürgermeister": return 80
+    if p["chef"]: return 70
+    if a == "Bürgermeister": return 55
+    return 30
+
+# ---- Ämter nach einer Regierungsbildung (Übergangen, Anspruch nach Erwartung, v316) ----
+def aemter(s):
+    for p in s.politiker:
+        if p["amt"] not in ("Bürgermeister", "Staatspräsident"): p["amt"] = None
+    koal = s.regierung.get("koalition") or (); halter = s.regierung.get("ressorts") or {}
+    sz = {FRAKTION_DER_LISTE[L]: n for L, n in s.sitze.items() if L in FRAKTION_DER_LISTE}
+    ges = sum(sz.get(f, 0) for f in koal) or 1
+    for f in koal:
+        ps = [p for p in aktive(s) if p["fraktion"] == f]
+        mitgl = _V.MITGLIEDER.get(f, [_V.HAUPT[f]])
+        ch = chef(s, mitgl[0])
+        ress = sorted([r for r, h in halter.items() if h == f], key=lambda r: _V.RANG[f].index(r) if r in _V.RANG[f] else 99)
+        if ch:
+            if f == koal[0]: ch["amt"] = "Ministerpräsident"
+            elif ress: ch["amt"] = ress.pop(0)
+        rang = sorted([p for p in ps if p is not ch and p["amt"] is None and alter(s, p) >= 21], key=lambda p: -pw(p))
+        n_erw = round(sz.get(f, 0) / ges * 10) - (0 if f == koal[0] else 1)
+        for i, p in enumerate(rang):
+            if i < len(ress): p["amt"] = ress[i]
+            anspr = i + TOLR[p["typ"]]
+            if anspr < max(0, n_erw):
+                roh = 30 if i >= len(ress) else (min(20, 10 * (i - anspr)) if i > anspr else 0)
+                if roh and ch: groll_person(p, ch["name"], roh * UEBERG[p["typ"]] * ANTF[p["anteil"]])
+    # Oppositionsführer, Chef der größten Partei außerhalb
+    opp = [f for f in sz if f not in koal and sz[f]]
+    if opp:
+        f = max(opp, key=lambda x: sz[x]); ch = chef(s, _V.MITGLIEDER.get(f, [_V.HAUPT[f]])[0])
+        if ch and ch["amt"] is None: ch["amt"] = "Oppositionsführer"
+
+def groll_person(p, gegen, wert):
+    p["groll_person"][gegen] = min(100.0, p["groll_person"].get(gegen, 0.0) + wert)
+    p.setdefault("groll_max", {})[gegen] = max(p.get("groll_max", {}).get(gegen, 0.0), p["groll_person"][gegen])
+
+def groll_partei(p, partei, wert): p["groll_partei"][partei] = min(100.0, p["groll_partei"].get(partei, 0.0) + wert)
+
+# ---- Entscheidung gegen die eigene Position (Abstimmung) ----
+VOLLER_AUSSCHLAG = 25.0   # (S) Schritt auf der Achse, der vollen Groll bringt, wie das Inhaltsfenster
+
+def _stufe_milieu(m, a):
+    g = W.M.D["gewichte"].get(m, {}).get(a, 0); return 30 if g >= 30 else (15 if g >= 20 else 5)
+
+def lage_bremse(s, g, m):
+    """v336: Druck der Kennzahl, die das Gesetz verbessert, im Milieu m. Groll mal (1 minus Druck). Wer die Lage spürt,
+    ärgert sich nicht über Ideologie (S)."""
+    from . import land as LD
+    if not m or m not in LD.MIL: return 1.0
+    dr = LD.druck_milieu(s, m); best = 0.0
+    for k, gs in LD.VERBESSERT.items():
+        if k in dr and any(x == g for x, _ in gs): best = max(best, dr[k])
+    return 1.0 - best
+
+def entscheidung(s, g, vorher, dafuer):
+    """Ein Gesetz ist durch. Wer in einer Fraktion sitzt, die dafür stimmte, und auf einer Achse weiter weg ist als vorher,
+    bekommt Groll gegen die Partei (Kern +30, Neben +15, Rand +5), Kernachse auch +15 gegen den Chef. Ebenso die Gruppen."""
+    ax = A.G[g]["achsen"]
+    nach = {a: (e["start"] if e["betrag"] else e["opts"][e["start"]][1]) for a, e in ax.items()}
+    for p in aktive(s):
+        if p["fraktion"] not in dafuer: continue
+        m = p["milieu"] if p["milieu"] in W.M.D["gewichte"] else None
+        for a in ax:
+            if abs(nach[a] - p["pos"][a]) <= abs(vorher[a] - p["pos"][a]): continue
+            st = (_stufe_milieu(m, a) if m else 15) * lage_bremse(s, g, m)
+            groll_partei(p, p["partei"], st * ENTSCH[p["typ"]] * ANTF[p["anteil"]])
+            if st == 30:
+                ch = chef(s, p["partei"])
+                if ch and ch is not p: groll_person(p, ch["name"], 15 * UEBERG[p["typ"]] * ANTF[p["anteil"]])
+    for f in dafuer:
+        L = _V.FRAKTIONEN[f][2] if f in _V.FRAKTIONEN else None
+        if L not in A.WZ: continue
+        for m, w in A.WZ[L].items():
+            if w < 0.05 or m not in W.M.D["spannen"]: continue
+            for a in ax:
+                lo, hi = W.M.D["spannen"][m][a][:2]; c = (lo + hi) / 2
+                aus = abs(nach[a] - c) - abs(vorher[a] - c)
+                if aus <= 0: continue
+                st = _stufe_milieu(m, a) * min(1.0, aus / VOLLER_AUSSCHLAG) * lage_bremse(s, g, m)   # nach Ausschlag (v324), Lage bremst (v336)
+                for an, kurz in ANT_KURZ.items():
+                    k = (f, m, kurz); s.gruppen_groll[k] = min(100.0, s.gruppen_groll.get(k, 0.0) + st * ANTF[an])
+
+# ---- Woche ----
+def woche(s, rnd):
+    for p in aktive(s):
+        a = alter(s, p)
+        pt = next(x for gr, x in TOD if a < gr)
+        if rnd.random() < wochen_chance(pt):
+            p["status"] = "tot"; s.melde(f"{p['name']} ({p['partei']}) stirbt mit {a}")
+            if p["chef"]: nachfolge(s, p["partei"], rnd)
+            continue
+        if a >= 70 and p["amt"] is None and not p["chef"]:
+            q = next(x for gr, x in RUHE if a < gr) * RUHE_TYP.get(p["typ"], 1) * (2 if p["partei"] is None else 1)
+            if rnd.random() < 1 - (1 - q) ** (1 / 4): p["status"] = "ruhestand"; s.melde(f"{p['name']} geht in den Ruhestand"); continue
+        og = obergrenze(p); b = p["bek"]
+        ch = next(x for gr, x in BEK if b < gr) if b < 99 else 0
+        if b < og and (rnd.random() < ch or rnd.random() < 1 / 52): p["bek"] += 1
+        elif b > og and rnd.random() < 2 / 52 and b - 1 >= 0.8 * p["max_bek"]: p["bek"] -= 1
+        p["max_bek"] = max(p["max_bek"], p["bek"])
+        # Abbau: Partei −5 je 4 Wochen (pragmatisch doppelt, kompromisslos halb), Personen −0,5 nach nachtragend
+        fa = {"pragmatisch": 2, "prinzipientreu": 1, "kompromisslos": .5}[p["anteil"]]
+        for k in p["groll_partei"]: p["groll_partei"][k] = max(0.0, p["groll_partei"][k] - 1.25 * fa)
+        for k in p["groll_person"]:
+            rest = 0.5 * p.get("groll_max", {}).get(k, p["groll_person"][k]) if p["nachtragend"] == "nachtragend" else 0.0
+            p["groll_person"][k] = max(rest, p["groll_person"][k] - 0.125 * NACHTR[p["nachtragend"]])
+    for k in list(s.gruppen_groll):
+        fa = {"prag": 2, "prinz": 1, "kompr": .5}[k[2]]
+        s.gruppen_groll[k] = max(0.0, s.gruppen_groll[k] - 1.25 * fa)
+    if s.datum.toordinal() % 28 < 7:
+        austritte(s); herausforderungen(s, rnd); fluegel(s, rnd); gruendungen(s, rnd); eintritte(s)
+    zugang(s, rnd)
+
+def passt(p, partei):
+    """Liegt die Partei in seinen Schmerzgrenzen (Übergang: gewichteter Abstand bis 50) und ist sein Groll unter 30?"""
+    if p["groll_partei"].get(partei, 0) >= 30 or partei not in A.POS: return False
+    m = p["milieu"]; g = W.M.D["gewichte"].get(m, {"S": 20, "N": 20, "R": 20, "W": 20, "F": 20})
+    d = sum(g.get(a, 0) * abs(A.POS[partei][a] - p["pos"][a]) for a in "SNRWF") / max(1, sum(g.values()))
+    return d <= 30
+
+def austritte(s):
+    for p in aktive(s):
+        if not p["partei"] or p["chef"] or p["amt"] in (None,) and False: pass
+        if not p["partei"] or p["chef"] or (p["amt"] and p["amt"] not in ("Bürgermeister",)): continue
+        ch = chef(s, p["partei"])
+        g = p["groll_partei"].get(p["partei"], 0) + (p["groll_person"].get(ch["name"], 0) if ch else 0)
+        mit, ohne = AUSTRITT[p["typ"]]
+        if g < mit: continue
+        alt = [q for q in A.POS if q != p["partei"] and passt(p, q) and FRAKTION_DER_PARTEI.get(q)]
+        if alt:
+            ziel = min(alt, key=lambda q: sum(abs(A.POS[q][a] - p["pos"][a]) for a in "SNRWF"))
+            s.melde(f"{p['name']} wechselt von {p['partei']} zu {ziel} (Groll {round(g)})")
+            p["partei"] = ziel; p["fraktion"] = FRAKTION_DER_PARTEI.get(ziel)
+        elif ohne is not None and g >= ohne:
+            s.melde(f"{p['name']} tritt aus {p['partei']} aus (Groll {round(g)})"); p["partei"] = None; p["fraktion"] = None
+
+def zustimmung(p, m, a_kurz, groll=0.0, stripp=False):
+    z = pw(p) / 10 + (20 if p["milieu"] == m else 0) + (10 if ANT_KURZ.get(p["anteil"]) == a_kurz else 0) - groll / 2
+    return z + (10 if stripp else 0)
+
+def gruppen(f):
+    L = _V.FRAKTIONEN[f][2] if f in _V.FRAKTIONEN else None
+    out = []
+    for m, w in (A.WZ.get(L, {}) or {}).items():
+        an = W.M.D["anteile"].get(m, {})
+        for a in ("prag", "prinz", "kompr"): out.append((m, a, w * an.get(a, 0)))
+    return out
+
+def abstimmung(s, partei, a, b, rnd, abzug=True):
+    """Gruppen stimmen ab (Chef). a ist der Amtsinhaber, b der Herausforderer. True, wenn b gewinnt."""
+    f = FRAKTION_DER_PARTEI.get(partei); stb = 0.0; ges = 0.0
+    for m, an, w in gruppen(f):
+        gg = s.gruppen_groll.get((f, m, an), 0.0) if abzug else 0.0
+        za = zustimmung(a, m, an, gg) + rnd.uniform(-5, 5); zb = zustimmung(b, m, an, 0, b["typ"] == "Strippenzieher") + rnd.uniform(-5, 5)
+        ges += w; stb += w if zb > za else 0
+    return stb > ges / 2
+
+def nachfolge(s, partei, rnd):
+    ps = sorted([p for p in aktive(s, partei) if not p["chef"]], key=lambda p: -pw(p))
+    if not ps: return
+    neu_ = ps[0] if len(ps) == 1 else (ps[1] if abstimmung(s, partei, ps[0], ps[1], rnd, abzug=False) else ps[0])
+    if len(ps) > 1: groll_person(ps[0] if neu_ is ps[1] else ps[1], neu_["name"], 15)
+    neu_["chef"] = True; s.melde(f"{neu_['name']} wird Chef von {partei}")
+
+def herausforderungen(s, rnd):
+    for partei in {p["partei"] for p in aktive(s) if p["partei"]}:
+        if partei in ("Shas", "UTJ", "Ra'am") or s.ruhe_bis.get(partei, s.datum) > s.datum: continue
+        ch = chef(s, partei)
+        if not ch: continue
+        for p in sorted(aktive(s, partei), key=lambda p: -pw(p)):
+            if p is ch or p.get("wartet"): continue
+            t = p["typ"]; q = 0.0
+            if t == "Egoist" and p["bek"] >= 0.8 * ch["bek"] and p["bel"] > ch["bel"]: q = .25
+            elif t == "Volkstribun" and p["bel"] >= ch["bel"] + 10: q = .10
+            elif t == "Überzeugter" and p["groll_partei"].get(partei, 0) >= 60 and p["bek"] >= 50: q = .10
+            elif t == "Karrierist" and p["bel"] > ch["bel"] and pw(p) >= 0.8 * pw(ch): q = .15
+            if q and rnd.random() < q:
+                s.ruhe_bis[partei] = s.datum + datetime.timedelta(days=365)
+                gew = abstimmung(s, partei, ch, p, rnd)
+                if gew:
+                    ch["chef"] = False; p["chef"] = True; groll_person(ch, p["name"], 30)
+                    if p["amt"] == "Bürgermeister": p["amt"] = None; s.melde(f"{p['name']} gibt das Bürgermeisteramt ab und geht in die nationale Politik")
+                    if ch["amt"] == "Ministerpräsident": p["amt"], ch["amt"] = "Ministerpräsident", None
+                    s.melde(f"{p['name']} stürzt {ch['name']} als Chef von {partei}")
+                else:
+                    groll_person(p, ch["name"], 30); groll_person(ch, p["name"], 30); p["wartet"] = True
+                    s.melde(f"{p['name']} fordert {ch['name']} heraus und verliert")
+                break
+
+def fluegel(s, rnd):
+    """Gruppen mit Groll ab 80 spalten sich mit 5 % je Punkt über 79 ab (Abspaltung). Übergang: die neue Fraktion
+    nimmt ihre Sitze mit, als eigene Partei im Wählermodell kommt sie erst mit dem dynamischen Parteiensystem."""
+    for (f, m, an), g in list(s.gruppen_groll.items()):
+        g = s.gruppen_groll.get((f, m, an), 0.0)
+        if g < 80 or rnd.random() >= min(1.0, 0.05 * (g - 79)): continue
+        grs = gruppen(f); ges = sum(w for _, _, w in grs) or 1
+        anteil = sum(w for mm, aa, w in grs if s.gruppen_groll.get((f, mm, aa), 0) >= 80) / ges
+        L = next((L for L, x in FRAKTION_DER_LISTE.items() if x == f), None)
+        n = s.sitze.get(L, 0); mit = round(anteil * n)
+        if mit < max(2, min(4, n / 3)): mit = 0      # darunter bleiben die Sitze bei der alten Partei, nur die Politiker gehen
+        mitgl = _V.MITGLIEDER.get(f, [_V.HAUPT[f]])
+        kand = [p for p in aktive(s) if p["partei"] in mitgl and p["milieu"] == m and p["typ"] in ("Egoist", "Überzeugter", "Volkstribun") and not p["chef"]]
+        fuehrer = max(kand, key=lambda p: p["bek"]) if kand else None
+        kopfname = fuehrer["name"].split()[-1] if fuehrer else m
+        name = f"Partei {kopfname}"
+        if name in s.sitze or name in _V.F: continue
+        s.sitze[L] = n - mit; s.sitze[name] = mit; s.abspaltungen.append((s.datum.isoformat(), name, mit))
+        fl = [(mm, aa) for mm, aa, w in grs if s.gruppen_groll.get((f, mm, aa), 0) >= 80]
+        for k in [k for k in s.gruppen_groll if k[0] == f and s.gruppen_groll[k] >= 80]: s.gruppen_groll[k] = 0.0
+        neue_partei_anlegen(s, name, f, fl, fuehrer)
+        if fuehrer:
+            ch = chef(s, fuehrer["partei"])
+            fuehrer["partei"] = name; fuehrer["fraktion"] = name; fuehrer["chef"] = True; fuehrer["amt"] = None
+            if ch: groll_person(ch, fuehrer["name"], 30)
+        s.melde(f"{name} spaltet sich ab, {mit} Sitze")
+        if f in (s.regierung.get("koalition") or ()): s.melde("Koalition verliert Sitze durch die Abspaltung")
+
+# ---- Zugang über die Partei (Zugang und Abgang) ----
+TYP_ANTEIL = {"pragmatisch": [("Loyalist", 30), ("Karrierist", 40), ("Egoist", 10), ("Überzeugter", 5), ("Volkstribun", 5), ("Strippenzieher", 10)],
+              "prinzipientreu": [("Loyalist", 35), ("Karrierist", 20), ("Egoist", 10), ("Überzeugter", 25), ("Volkstribun", 5), ("Strippenzieher", 5)],
+              "kompromisslos": [("Loyalist", 20), ("Karrierist", 5), ("Egoist", 10), ("Überzeugter", 40), ("Volkstribun", 20), ("Strippenzieher", 5)]}
+NACHTR_TYP = {"Loyalist": (50, 40, 10), "Strippenzieher": (50, 40, 10), "Karrierist": (40, 50, 10), "Überzeugter": (20, 50, 30), "Volkstribun": (10, 40, 50), "Egoist": (10, 30, 60)}
+LANG = {"prag": "pragmatisch", "prinz": "prinzipientreu", "kompr": "kompromisslos"}
+
+def zugang(s, rnd):
+    """Jede Partei hat je Jahr 2 % je Sitz, solange sie weniger Politiker hat als die Hälfte ihrer Sitze, mindestens 1."""
+    for L, n in s.sitze.items():
+        f = FRAKTION_DER_LISTE.get(L)
+        if not f or not n: continue
+        partei = _V.HAUPT[f]; zahl = len([p for p in aktive(s) if p["fraktion"] == f])
+        if zahl >= max(1, n // 2) or rnd.random() >= wochen_chance(min(0.99, 0.02 * n)): continue
+        grs = gruppen(f); m, a, _ = rnd.choices(grs, [w for _, _, w in grs])[0]
+        ant = LANG[a]; typ = rnd.choices([t for t, _ in TYP_ANTEIL[ant]], [x for _, x in TYP_ANTEIL[ant]])[0]
+        lo = {ax: W.M.D["spannen"][m][ax][:2] for ax in "SNRWF"}
+        pos = {ax: max(lo[ax][0], min(lo[ax][1], A.POS[partei][ax] + rnd.uniform(-15, 15) + rnd.uniform(-15, 15))) for ax in "SNRWF"}
+        p = dict(name=f"Nachwuchs {partei} {s.datum.isoformat()}", partei=partei, posten="kein", milieu=m, heimat="", jahrgang=s.datum.year - 21 - rnd.randint(0, 7) - rnd.randint(0, 7),
+                 typ=typ, anteil=ant, nachtragend=rnd.choices(["versöhnlich", "normal", "nachtragend"], NACHTR_TYP[typ])[0], bek=rnd.randint(1, 10), bel=rnd.randint(40, 60),
+                 pos=pos, status="aktiv", amt=None, chef=False, max_bek=0, groll_partei={}, groll_person={}, fraktion=f)
+        s.politiker.append(p); s.melde(f"Nachwuchs bei {partei} ({m}, {ant}, {typ})")
+
+
+def neue_partei_anlegen(s, name, f, fluegel_gruppen, fuehrer):
+    """Neue Partei aus dem Flügel (Abspaltung). Position ist das gewichtete Mittel der Gruppen (Mitte ihrer Spannen, S),
+    Zielmilieus sind ihre Milieus, Stufen und Kerninteressen wie die Mutter."""
+    from . import regierung as R
+    mutter = _V.HAUPT[f]; mils = sorted({m for m, a in fluegel_gruppen})
+    pos = {ax: sum((W.M.D["spannen"][m][ax][0] + W.M.D["spannen"][m][ax][1]) / 2 for m in mils) / len(mils) for ax in "SNRWF"}
+    W.neue_partei(name, pos, mils, mutter=mutter, gruppen_milieus=mils)
+    if fuehrer:
+        import kern.modell as MM
+        MM.KANDIDATEN[name] = (fuehrer["name"], fuehrer["bek"], fuehrer["bel"], fuehrer["milieu"])
+        chefd = {"name": fuehrer["name"], "typ": fuehrer["typ"], "anteil": fuehrer["anteil"], "nachtragend": fuehrer["nachtragend"]}
+    else:
+        chefd = dict(_V.CH[f])
+    mix = {m: (1.0 / len(mils) if m in mils else 0.0) for m in A.MIL}
+    R.neue_fraktion(name, name, name, pos, A.D["ST"][mutter], "Personen" if fuehrer else "Programm", mils, chefd, mix, mutter=mutter)
+    FRAKTION_DER_PARTEI[name] = name
+    s.listen = getattr(s, "listen", {L: list(ps) for L, ps in W._START_LISTEN.items()}); s.listen[name] = [name]
+    W.setze_listen(s.listen)
+
+# ---- Gründung durch Parteilose und aus einem Milieu (Dynamisches Parteiensystem) ----
+def luecke(s):
+    """Je Gruppe der Anteil der Wähler, für den keine Partei in den Schmerzgrenzen liegt, in Sitzen (Übergang: Gewicht der Gruppe im Land)."""
+    V = W.V; ok = V["ok"]; wts = V["wts"]; out = {}
+    tot = sum(R["wb"] for R in W.M.D["regionen"].values())
+    for g, (m, a) in enumerate(W.GRUPPEN):
+        keiner = float(((~ok[g].any(0)) * wts[g]).sum())
+        wb = sum(R["wb"] * R["anteile"][m] for R in W.M.D["regionen"].values()) * W.M.D["anteile"][m][a]
+        out[(m, a)] = keiner * wb / tot * 120
+    return out
+
+NEIGUNG = {"Loyalist": 0.0, "Karrierist": 0.5, "Egoist": 2.0, "Überzeugter": 1.0, "Volkstribun": 1.5, "Strippenzieher": 0.5}
+AEMTERGEWICHT = {"Karrierist": 1.5, "Egoist": 1.5, "Strippenzieher": 1.5}
+
+def gruendungen(s, rnd):
+    """Gründung durch Parteilose. Eine Personenpartei braucht keine Lücke, die Lücke ist die Person selbst (v324).
+    Abwägung (Übergang, S): eigene Partei = (10 Milieu + 20 Spitze mal Ämtergewicht, Egoist dreifach) mal Hürdenchance mal Neigung,
+    gegen das beste Angebot (20). Hürdenchance aus Bekanntheit und Beliebtheit."""
+    t = s.termine.get("knesset")
+    if not t or (t - s.datum).days > 365: return                     # letztes Jahr vor einer Wahl oder vorgezogene Neuwahl
+    if getattr(s, "gruendung_termin", None) != t: s.gruendung_termin = t; s.gruendungen = 0
+    if getattr(s, "gruendungen", 0) >= 2: return
+    for p in sorted([p for p in aktive(s) if p["partei"] is None and p["bek"] >= 60 and p["typ"] != "Loyalist" and p["amt"] is None], key=lambda p: -p["bek"]):
+        drin = [m for m in W.M.D["spannen"] if all(W.M.D["spannen"][m][ax][0] <= p["pos"][ax] <= W.M.D["spannen"][m][ax][1] for ax in "SNRWF")]
+        if not drin: continue
+        if p.get("abkuehlung") and str(s.datum) < p["abkuehlung"]: continue   # 3 Jahre Abkühlung nach Armee (Doc Quereinsteiger)
+        spitze = 20 * AEMTERGEWICHT.get(p["typ"], 1.0) * (3 if p["typ"] == "Egoist" else 1)
+        huerde = max(0.0, min(1.0, (pw(p) - 250) / 150))             # (S) 3×60+2×35=250 kaum, 3×80+2×55=350 sicher
+        wert = (10 + spitze) * huerde * NEIGUNG.get(p["typ"], 1.0)
+        if wert <= 20 or rnd.random() > wochen_chance(0.5): continue   # (S) Entschluss verteilt über das Jahr
+        mils = sorted(drin) if p["milieu"] not in drin else [p["milieu"]]
+        name = f"Partei {p['name'].split()[-1]}"
+        W.neue_partei(name, p["pos"], mils)
+        import kern.modell as MM
+        MM.KANDIDATEN[name] = (p["name"], p["bek"], p["bel"], p["milieu"])
+        from . import regierung as R
+        mix = {m: (1.0 / len(mils) if m in mils else 0.0) for m in A.MIL}
+        R.neue_fraktion(name, name, name, p["pos"], {"S": 2, "N": 2, "R": 2, "W": 2, "F": 2}, "Personen", mils,
+                        {"name": p["name"], "typ": p["typ"], "anteil": p["anteil"], "nachtragend": p["nachtragend"]}, mix)
+        FRAKTION_DER_PARTEI[name] = name; p["partei"] = name; p["fraktion"] = name; p["chef"] = True
+        s.listen = getattr(s, "listen", {L: list(ps) for L, ps in W._START_LISTEN.items()}); s.listen[name] = [name]; W.setze_listen(s.listen)
+        s.gruendungen = getattr(s, "gruendungen", 0) + 1; s.melde(f"{p['name']} gründet {name}"); return
+
+def groll_in_verhandlungen(s):
+    """Groll zwischen Chefs für die Koalitionssperre ab 60 (Groll gegen Personen) in die Daten der Verhandlungen übernehmen.
+    Die Verhandlungen kennen den Chef je Fraktion über CH[f]["name"]."""
+    G = A.D["GROLL"]; G.clear()
+    for p in aktive(s):
+        for b, v in p["groll_person"].items():
+            if v > 0: G[f"{p['name']}|{b}"] = v
+    for f in _V.F:
+        ch = chef(s, _V.HAUPT[f])
+        if ch: _V.CH[f] = dict(_V.CH[f], name=ch["name"], typ=ch["typ"], anteil=ch["anteil"])
+
+def eintritte(s):
+    """Parteilose suchen alle 4 Wochen eine Partei, aber nur in den 26 Wochen vor dem Ereignis Listen einer Knessetwahl (Eintritt).
+    Übergang: die nächste passende Partei statt der Summe beim Beitritt."""
+    t = s.termine.get("knesset")
+    if not t: return
+    listen_ev = t - datetime.timedelta(weeks=16)
+    if not (listen_ev - datetime.timedelta(weeks=26) <= s.datum <= listen_ev): return
+    for p in aktive(s):
+        if p["partei"] is not None or p["amt"] == "Staatspräsident": continue
+        if p.get("abkuehlung") and str(s.datum) < p["abkuehlung"]: continue
+        if p["typ"] in ("Egoist", "Volkstribun") and p["bek"] >= 60: continue   # ohne Angebot nur, wenn er nicht gründen kann
+        alt = [q for q in A.POS if passt(p, q) and FRAKTION_DER_PARTEI.get(q) and q not in ("Shas", "UTJ")]
+        if not alt: continue
+        ziel = min(alt, key=lambda q: sum(abs(A.POS[q][a] - p["pos"][a]) for a in "SNRWF"))
+        p["partei"] = ziel; p["fraktion"] = FRAKTION_DER_PARTEI.get(ziel); s.melde(f"{p['name']} tritt {ziel} bei")

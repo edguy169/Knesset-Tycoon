@@ -1,0 +1,1140 @@
+{
+ "milieus": [
+  "Säkulares Zentrum",
+  "Säkulare Peripherie",
+  "Traditionelle",
+  "Nationalreligiöse",
+  "Ultraorthodoxe",
+  "Russischsprachige",
+  "Arabische Bürger",
+  "Drusen"
+ ],
+ "achsen": [
+  "W",
+  "R",
+  "S",
+  "F",
+  "N"
+ ],
+ "regionen": {
+  "Jerusalem": {
+   "wb": 368000.0,
+   "anteile": {
+    "Säkulares Zentrum": 0.13,
+    "Säkulare Peripherie": 0.03,
+    "Traditionelle": 0.23,
+    "Nationalreligiöse": 0.18,
+    "Ultraorthodoxe": 0.33,
+    "Russischsprachige": 0.07,
+    "Arabische Bürger": 0.03,
+    "Drusen": 0.0
+   }
+  },
+  "Tel Aviv-Jaffa": {
+   "wb": 337000.0,
+   "anteile": {
+    "Säkulares Zentrum": 0.54,
+    "Säkulare Peripherie": 0.03,
+    "Traditionelle": 0.22,
+    "Nationalreligiöse": 0.04,
+    "Ultraorthodoxe": 0.02,
+    "Russischsprachige": 0.12,
+    "Arabische Bürger": 0.03,
+    "Drusen": 0.0
+   }
+  },
+  "Bnei Brak": {
+   "wb": 94000.0,
+   "anteile": {
+    "Säkulares Zentrum": 0.01,
+    "Säkulare Peripherie": 0.01,
+    "Traditionelle": 0.04,
+    "Nationalreligiöse": 0.05,
+    "Ultraorthodoxe": 0.88,
+    "Russischsprachige": 0.01,
+    "Arabische Bürger": 0.0,
+    "Drusen": 0.0
+   }
+  },
+  "Rischon LeZion": {
+   "wb": 189000.0,
+   "anteile": {
+    "Säkulares Zentrum": 0.31,
+    "Säkulare Peripherie": 0.06,
+    "Traditionelle": 0.34,
+    "Nationalreligiöse": 0.07,
+    "Ultraorthodoxe": 0.04,
+    "Russischsprachige": 0.18,
+    "Arabische Bürger": 0.0,
+    "Drusen": 0.0
+   }
+  },
+  "Petach Tikwa": {
+   "wb": 176000.0,
+   "anteile": {
+    "Säkulares Zentrum": 0.26,
+    "Säkulare Peripherie": 0.05,
+    "Traditionelle": 0.34,
+    "Nationalreligiöse": 0.13,
+    "Ultraorthodoxe": 0.07,
+    "Russischsprachige": 0.15,
+    "Arabische Bürger": 0.0,
+    "Drusen": 0.0
+   }
+  },
+  "Netanja": {
+   "wb": 159000.0,
+   "anteile": {
+    "Säkulares Zentrum": 0.13,
+    "Säkulare Peripherie": 0.09,
+    "Traditionelle": 0.41,
+    "Nationalreligiöse": 0.11,
+    "Ultraorthodoxe": 0.06,
+    "Russischsprachige": 0.2,
+    "Arabische Bürger": 0.0,
+    "Drusen": 0.0
+   }
+  },
+  "Haifa": {
+   "wb": 211000.0,
+   "anteile": {
+    "Säkulares Zentrum": 0.27,
+    "Säkulare Peripherie": 0.07,
+    "Traditionelle": 0.27,
+    "Nationalreligiöse": 0.04,
+    "Ultraorthodoxe": 0.03,
+    "Russischsprachige": 0.23,
+    "Arabische Bürger": 0.09,
+    "Drusen": 0.0
+   }
+  },
+  "Nazareth": {
+   "wb": 45000.0,
+   "anteile": {
+    "Säkulares Zentrum": 0.0,
+    "Säkulare Peripherie": 0.0,
+    "Traditionelle": 0.0,
+    "Nationalreligiöse": 0.0,
+    "Ultraorthodoxe": 0.0,
+    "Russischsprachige": 0.0,
+    "Arabische Bürger": 1.0,
+    "Drusen": 0.0
+   }
+  },
+  "Aschdod": {
+   "wb": 163000.0,
+   "anteile": {
+    "Säkulares Zentrum": 0.05,
+    "Säkulare Peripherie": 0.1,
+    "Traditionelle": 0.34,
+    "Nationalreligiöse": 0.11,
+    "Ultraorthodoxe": 0.12,
+    "Russischsprachige": 0.28,
+    "Arabische Bürger": 0.0,
+    "Drusen": 0.0
+   }
+  },
+  "Be'er Scheva": {
+   "wb": 156000.0,
+   "anteile": {
+    "Säkulares Zentrum": 0.04,
+    "Säkulare Peripherie": 0.13,
+    "Traditionelle": 0.39,
+    "Nationalreligiöse": 0.1,
+    "Ultraorthodoxe": 0.06,
+    "Russischsprachige": 0.28,
+    "Arabische Bürger": 0.0,
+    "Drusen": 0.0
+   }
+  },
+  "Restregion Jerusalem": {
+   "wb": 133000.0,
+   "anteile": {
+    "Säkulares Zentrum": 0.15,
+    "Säkulare Peripherie": 0.1,
+    "Traditionelle": 0.25,
+    "Nationalreligiöse": 0.17,
+    "Ultraorthodoxe": 0.2,
+    "Russischsprachige": 0.06,
+    "Arabische Bürger": 0.07,
+    "Drusen": 0.0
+   }
+  },
+  "Restregion Tel Aviv": {
+   "wb": 586000.0,
+   "anteile": {
+    "Säkulares Zentrum": 0.37,
+    "Säkulare Peripherie": 0.07,
+    "Traditionelle": 0.3,
+    "Nationalreligiöse": 0.07,
+    "Ultraorthodoxe": 0.04,
+    "Russischsprachige": 0.15,
+    "Arabische Bürger": 0.0,
+    "Drusen": 0.0
+   }
+  },
+  "Restregion Zentrum": {
+   "wb": 1038000.0,
+   "anteile": {
+    "Säkulares Zentrum": 0.29,
+    "Säkulare Peripherie": 0.07,
+    "Traditionelle": 0.29,
+    "Nationalreligiöse": 0.11,
+    "Ultraorthodoxe": 0.05,
+    "Russischsprachige": 0.09,
+    "Arabische Bürger": 0.1,
+    "Drusen": 0.0
+   }
+  },
+  "Restregion Haifa": {
+   "wb": 507000.0,
+   "anteile": {
+    "Säkulares Zentrum": 0.15,
+    "Säkulare Peripherie": 0.1,
+    "Traditionelle": 0.25,
+    "Nationalreligiöse": 0.05,
+    "Ultraorthodoxe": 0.04,
+    "Russischsprachige": 0.15,
+    "Arabische Bürger": 0.22,
+    "Drusen": 0.04
+   }
+  },
+  "Restregion Nord": {
+   "wb": 884000.0,
+   "anteile": {
+    "Säkulares Zentrum": 0.06,
+    "Säkulare Peripherie": 0.1,
+    "Traditionelle": 0.21,
+    "Nationalreligiöse": 0.06,
+    "Ultraorthodoxe": 0.03,
+    "Russischsprachige": 0.1,
+    "Arabische Bürger": 0.38,
+    "Drusen": 0.06
+   }
+  },
+  "Restregion Süd": {
+   "wb": 569000.0,
+   "anteile": {
+    "Säkulares Zentrum": 0.04,
+    "Säkulare Peripherie": 0.12,
+    "Traditionelle": 0.32,
+    "Nationalreligiöse": 0.08,
+    "Ultraorthodoxe": 0.04,
+    "Russischsprachige": 0.15,
+    "Arabische Bürger": 0.25,
+    "Drusen": 0.0
+   }
+  },
+  "Westjordanland": {
+   "wb": 268000.0,
+   "anteile": {
+    "Säkulares Zentrum": 0.1,
+    "Säkulare Peripherie": 0.15,
+    "Traditionelle": 0.07,
+    "Nationalreligiöse": 0.33,
+    "Ultraorthodoxe": 0.25,
+    "Russischsprachige": 0.1,
+    "Arabische Bürger": 0.0,
+    "Drusen": 0.0
+   }
+  }
+ },
+ "anteile": {
+  "Säkulares Zentrum": {
+   "prag": 0.5,
+   "prinz": 0.38,
+   "kompr": 0.12,
+   "boykott": 0.0
+  },
+  "Säkulare Peripherie": {
+   "prag": 0.4,
+   "prinz": 0.45,
+   "kompr": 0.15,
+   "boykott": 0.0
+  },
+  "Traditionelle": {
+   "prag": 0.45,
+   "prinz": 0.42,
+   "kompr": 0.13,
+   "boykott": 0.0
+  },
+  "Nationalreligiöse": {
+   "prag": 0.25,
+   "prinz": 0.5,
+   "kompr": 0.24,
+   "boykott": 0.01
+  },
+  "Ultraorthodoxe": {
+   "prag": 0.15,
+   "prinz": 0.65,
+   "kompr": 0.12000000000000001,
+   "boykott": 0.08
+  },
+  "Russischsprachige": {
+   "prag": 0.5,
+   "prinz": 0.35,
+   "kompr": 0.15,
+   "boykott": 0.0
+  },
+  "Arabische Bürger": {
+   "prag": 0.35,
+   "prinz": 0.4,
+   "kompr": 0.15,
+   "boykott": 0.1
+  },
+  "Drusen": {
+   "prag": 0.55,
+   "prinz": 0.35,
+   "kompr": 0.1,
+   "boykott": 0.0
+  }
+ },
+ "beteiligung": {
+  "Säkulares Zentrum": {
+   "prag": 0.7,
+   "prinz": 0.81,
+   "kompr": 0.74,
+   "gesamt": 0.75
+  },
+  "Säkulare Peripherie": {
+   "prag": 0.64,
+   "prinz": 0.75,
+   "kompr": 0.68,
+   "gesamt": 0.7
+  },
+  "Traditionelle": {
+   "prag": 0.71,
+   "prinz": 0.82,
+   "kompr": 0.75,
+   "gesamt": 0.76
+  },
+  "Nationalreligiöse": {
+   "prag": 0.76,
+   "prinz": 0.87,
+   "kompr": 0.8,
+   "gesamt": 0.82
+  },
+  "Ultraorthodoxe": {
+   "prag": 0.79,
+   "prinz": 0.9,
+   "kompr": 0.83,
+   "gesamt": 0.8
+  },
+  "Russischsprachige": {
+   "prag": 0.57,
+   "prinz": 0.68,
+   "kompr": 0.61,
+   "gesamt": 0.61
+  },
+  "Arabische Bürger": {
+   "prag": 0.65,
+   "prinz": 0.76,
+   "kompr": 0.69,
+   "gesamt": 0.635
+  },
+  "Drusen": {
+   "prag": 0.54,
+   "prinz": 0.65,
+   "kompr": 0.58,
+   "gesamt": 0.58
+  }
+ },
+ "spannen": {
+  "Säkulares Zentrum": {
+   "W": [
+    -20.0,
+    50.0
+   ],
+   "R": [
+    -100.0,
+    -40.0
+   ],
+   "S": [
+    -70.0,
+    40.0
+   ],
+   "F": [
+    -90.0,
+    -20.0
+   ],
+   "N": [
+    10.0,
+    70.0
+   ]
+  },
+  "Säkulare Peripherie": {
+   "W": [
+    -60.0,
+    10.0
+   ],
+   "R": [
+    -60.0,
+    -10.0
+   ],
+   "S": [
+    10.0,
+    80.0
+   ],
+   "F": [
+    -20.0,
+    60.0
+   ],
+   "N": [
+    50.0,
+    100.0
+   ]
+  },
+  "Traditionelle": {
+   "W": [
+    -60.0,
+    20.0
+   ],
+   "R": [
+    -10.0,
+    40.0
+   ],
+   "S": [
+    20.0,
+    90.0
+   ],
+   "F": [
+    0.0,
+    70.0
+   ],
+   "N": [
+    50.0,
+    100.0
+   ]
+  },
+  "Nationalreligiöse": {
+   "W": [
+    -20.0,
+    50.0
+   ],
+   "R": [
+    30.0,
+    80.0
+   ],
+   "S": [
+    50.0,
+    100.0
+   ],
+   "F": [
+    10.0,
+    80.0
+   ],
+   "N": [
+    70.0,
+    100.0
+   ]
+  },
+  "Ultraorthodoxe": {
+   "W": [
+    -80.0,
+    -20.0
+   ],
+   "R": [
+    70.0,
+    100.0
+   ],
+   "S": [
+    10.0,
+    90.0
+   ],
+   "F": [
+    20.0,
+    90.0
+   ],
+   "N": [
+    40.0,
+    90.0
+   ]
+  },
+  "Russischsprachige": {
+   "W": [
+    -30.0,
+    50.0
+   ],
+   "R": [
+    -100.0,
+    -50.0
+   ],
+   "S": [
+    30.0,
+    100.0
+   ],
+   "F": [
+    10.0,
+    80.0
+   ],
+   "N": [
+    40.0,
+    100.0
+   ]
+  },
+  "Arabische Bürger": {
+   "W": [
+    -90.0,
+    -30.0
+   ],
+   "R": [
+    -50.0,
+    50.0
+   ],
+   "S": [
+    -100.0,
+    -50.0
+   ],
+   "F": [
+    -90.0,
+    -20.0
+   ],
+   "N": [
+    -100.0,
+    -40.0
+   ]
+  },
+  "Drusen": {
+   "W": [
+    -70.0,
+    -10.0
+   ],
+   "R": [
+    -30.0,
+    30.0
+   ],
+   "S": [
+    -10.0,
+    90.0
+   ],
+   "F": [
+    -20.0,
+    60.0
+   ],
+   "N": [
+    -30.0,
+    60.0
+   ]
+  }
+ },
+ "gewichte": {
+  "Säkulares Zentrum": {
+   "W": 20.0,
+   "R": 25.0,
+   "S": 15.0,
+   "F": 25.0,
+   "N": 15.0
+  },
+  "Säkulare Peripherie": {
+   "W": 30.0,
+   "R": 10.0,
+   "S": 30.0,
+   "F": 10.0,
+   "N": 20.0
+  },
+  "Traditionelle": {
+   "W": 25.0,
+   "R": 15.0,
+   "S": 30.0,
+   "F": 10.0,
+   "N": 20.0
+  },
+  "Nationalreligiöse": {
+   "W": 10.0,
+   "R": 25.0,
+   "S": 30.0,
+   "F": 5.0,
+   "N": 30.0
+  },
+  "Ultraorthodoxe": {
+   "W": 25.0,
+   "R": 45.0,
+   "S": 10.0,
+   "F": 5.0,
+   "N": 15.0
+  },
+  "Russischsprachige": {
+   "W": 20.0,
+   "R": 30.0,
+   "S": 30.0,
+   "F": 5.0,
+   "N": 15.0
+  },
+  "Arabische Bürger": {
+   "W": 25.0,
+   "R": 5.0,
+   "S": 25.0,
+   "F": 15.0,
+   "N": 30.0
+  },
+  "Drusen": {
+   "W": 30.0,
+   "R": 5.0,
+   "S": 25.0,
+   "F": 15.0,
+   "N": 25.0
+  }
+ },
+ "positionen": {
+  "Hadash": {
+   "W": -80.0,
+   "R": -55.0,
+   "S": -85.0,
+   "F": -80.0,
+   "N": -50.0
+  },
+  "Meretz": {
+   "W": -55.0,
+   "R": -85.0,
+   "S": -70.0,
+   "F": -80.0,
+   "N": 10.0
+  },
+  "Shas": {
+   "W": -55.0,
+   "R": 80.0,
+   "S": 40.0,
+   "F": 45.0,
+   "N": 55.0
+  },
+  "Balad": {
+   "W": -55.0,
+   "R": -35.0,
+   "S": -95.0,
+   "F": -85.0,
+   "N": -70.0
+  },
+  "Ta'al": {
+   "W": -50.0,
+   "R": -20.0,
+   "S": -80.0,
+   "F": -75.0,
+   "N": -55.0
+  },
+  "Ra'am": {
+   "W": -45.0,
+   "R": 50.0,
+   "S": -75.0,
+   "F": -40.0,
+   "N": -40.0
+  },
+  "UTJ": {
+   "W": -40.0,
+   "R": 95.0,
+   "S": 30.0,
+   "F": 35.0,
+   "N": 50.0
+  },
+  "Awoda": {
+   "W": -40.0,
+   "R": -60.0,
+   "S": -30.0,
+   "F": -50.0,
+   "N": 20.0
+  },
+  "Otzma": {
+   "W": -20.0,
+   "R": 65.0,
+   "S": 100.0,
+   "F": 85.0,
+   "N": 100.0
+  },
+  "Kulanu": {
+   "W": -15.0,
+   "R": -10.0,
+   "S": 30.0,
+   "F": -20.0,
+   "N": 50.0
+  },
+  "Hatnua": {
+   "W": -15.0,
+   "R": -65.0,
+   "S": -40.0,
+   "F": -65.0,
+   "N": 25.0
+  },
+  "Tkuma": {
+   "W": 10.0,
+   "R": 75.0,
+   "S": 90.0,
+   "F": 65.0,
+   "N": 85.0
+  },
+  "Yesh Atid": {
+   "W": 20.0,
+   "R": -65.0,
+   "S": 5.0,
+   "F": -30.0,
+   "N": 35.0
+  },
+  "Yisrael Beiteinu": {
+   "W": 25.0,
+   "R": -70.0,
+   "S": 75.0,
+   "F": 60.0,
+   "N": 80.0
+  },
+  "Likud": {
+   "W": 30.0,
+   "R": 20.0,
+   "S": 65.0,
+   "F": 40.0,
+   "N": 65.0
+  },
+  "Jüdisches Heim": {
+   "W": 40.0,
+   "R": 55.0,
+   "S": 80.0,
+   "F": 55.0,
+   "N": 75.0
+  },
+  "Zehut": {
+   "W": 95.0,
+   "R": 0.0,
+   "S": 90.0,
+   "F": -50.0,
+   "N": 85.0
+  }
+ },
+ "parteikuerzel": [
+  "Lik",
+  "Awo",
+  "Hat",
+  "Had",
+  "Raam",
+  "Bal",
+  "Taal",
+  "YA",
+  "Kul",
+  "JH",
+  "Tku",
+  "Shas",
+  "YB",
+  "UTJ",
+  "Mer",
+  "Otz",
+  "Zeh"
+ ],
+ "kerninteressen": [
+  {
+   "gesetz": "Richterwahl durch die Mehrheit, Überstimmung von Urteilen",
+   "milieus": [
+    "Säkulares Zentrum"
+   ],
+   "haltung_milieu": -1,
+   "parteien": {
+    "Lik": 1,
+    "Awo": -1,
+    "Hat": -1,
+    "Had": -1,
+    "Raam": -1,
+    "Bal": -1,
+    "Taal": -1,
+    "YA": -1,
+    "Kul": -1,
+    "JH": 1,
+    "Tku": 1,
+    "Shas": 1,
+    "YB": 1,
+    "UTJ": 1,
+    "Mer": -1,
+    "Otz": 1,
+    "Zeh": 1
+   }
+  },
+  {
+   "gesetz": "Öffentlicher Verkehr am Schabbat",
+   "milieus": [
+    "Säkulares Zentrum"
+   ],
+   "haltung_milieu": 1,
+   "parteien": {
+    "Lik": 0,
+    "Awo": 1,
+    "Hat": 1,
+    "Had": 1,
+    "Raam": 0,
+    "Bal": 0,
+    "Taal": 0,
+    "YA": 1,
+    "Kul": 0,
+    "JH": -1,
+    "Tku": -1,
+    "Shas": -1,
+    "YB": 1,
+    "UTJ": -1,
+    "Mer": 1,
+    "Otz": -1,
+    "Zeh": 0
+   }
+  },
+  {
+   "gesetz": "Wohnungsbau",
+   "milieus": [
+    "Säkulare Peripherie"
+   ],
+   "haltung_milieu": 1,
+   "parteien": {
+    "Lik": 1,
+    "Awo": 1,
+    "Hat": 1,
+    "Had": 1,
+    "Raam": 1,
+    "Bal": 1,
+    "Taal": 1,
+    "YA": 1,
+    "Kul": 1,
+    "JH": 1,
+    "Tku": 1,
+    "Shas": 1,
+    "YB": 1,
+    "UTJ": 1,
+    "Mer": 1,
+    "Otz": 1,
+    "Zeh": -1
+   }
+  },
+  {
+   "gesetz": "Zuweisungen an die Städte",
+   "milieus": [
+    "Säkulare Peripherie"
+   ],
+   "haltung_milieu": 1,
+   "parteien": {
+    "Lik": 1,
+    "Awo": 1,
+    "Hat": 1,
+    "Had": 1,
+    "Raam": 1,
+    "Bal": 1,
+    "Taal": 1,
+    "YA": 0,
+    "Kul": 1,
+    "JH": 1,
+    "Tku": 1,
+    "Shas": 1,
+    "YB": 1,
+    "UTJ": 1,
+    "Mer": 1,
+    "Otz": 1,
+    "Zeh": -1
+   }
+  },
+  {
+   "gesetz": "Kindergeld",
+   "milieus": [
+    "Traditionelle",
+    "Ultraorthodoxe"
+   ],
+   "haltung_milieu": 1,
+   "parteien": {
+    "Lik": 0,
+    "Awo": 1,
+    "Hat": 0,
+    "Had": 1,
+    "Raam": 1,
+    "Bal": 1,
+    "Taal": 1,
+    "YA": -1,
+    "Kul": 1,
+    "JH": 0,
+    "Tku": 1,
+    "Shas": 1,
+    "YB": -1,
+    "UTJ": 1,
+    "Mer": 1,
+    "Otz": 1,
+    "Zeh": -1
+   }
+  },
+  {
+   "gesetz": "Subventionen",
+   "milieus": [
+    "Traditionelle"
+   ],
+   "haltung_milieu": 1,
+   "parteien": {
+    "Lik": 0,
+    "Awo": 1,
+    "Hat": 0,
+    "Had": 1,
+    "Raam": 1,
+    "Bal": 1,
+    "Taal": 1,
+    "YA": 0,
+    "Kul": 1,
+    "JH": -1,
+    "Tku": 0,
+    "Shas": 1,
+    "YB": 0,
+    "UTJ": 1,
+    "Mer": 1,
+    "Otz": 1,
+    "Zeh": -1
+   }
+  },
+  {
+   "gesetz": "Baubudget für Gemeinden im Westjordanland",
+   "milieus": [
+    "Nationalreligiöse"
+   ],
+   "haltung_milieu": 1,
+   "parteien": {
+    "Lik": 1,
+    "Awo": -1,
+    "Hat": -1,
+    "Had": -1,
+    "Raam": -1,
+    "Bal": -1,
+    "Taal": -1,
+    "YA": -1,
+    "Kul": 0,
+    "JH": 1,
+    "Tku": 1,
+    "Shas": 1,
+    "YB": 1,
+    "UTJ": 1,
+    "Mer": -1,
+    "Otz": 1,
+    "Zeh": 1
+   }
+  },
+  {
+   "gesetz": "Förderung religiöser Einrichtungen",
+   "milieus": [
+    "Nationalreligiöse",
+    "Ultraorthodoxe"
+   ],
+   "haltung_milieu": 1,
+   "parteien": {
+    "Lik": 0,
+    "Awo": -1,
+    "Hat": -1,
+    "Had": -1,
+    "Raam": 0,
+    "Bal": 0,
+    "Taal": 0,
+    "YA": -1,
+    "Kul": 0,
+    "JH": 1,
+    "Tku": 1,
+    "Shas": 1,
+    "YB": -1,
+    "UTJ": 1,
+    "Mer": -1,
+    "Otz": 1,
+    "Zeh": -1
+   }
+  },
+  {
+   "gesetz": "Wehrdienst für Ultraorthodoxe",
+   "milieus": [
+    "Ultraorthodoxe"
+   ],
+   "haltung_milieu": -1,
+   "parteien": {
+    "Lik": 0,
+    "Awo": 1,
+    "Hat": 1,
+    "Had": 0,
+    "Raam": 0,
+    "Bal": 0,
+    "Taal": 0,
+    "YA": 1,
+    "Kul": 0,
+    "JH": 1,
+    "Tku": 0,
+    "Shas": -1,
+    "YB": 1,
+    "UTJ": -1,
+    "Mer": 1,
+    "Otz": -1,
+    "Zeh": -1
+   }
+  },
+  {
+   "gesetz": "Zivilehe",
+   "milieus": [
+    "Russischsprachige"
+   ],
+   "haltung_milieu": 1,
+   "parteien": {
+    "Lik": 0,
+    "Awo": 1,
+    "Hat": 1,
+    "Had": 1,
+    "Raam": -1,
+    "Bal": 0,
+    "Taal": 0,
+    "YA": 1,
+    "Kul": 0,
+    "JH": -1,
+    "Tku": -1,
+    "Shas": -1,
+    "YB": 1,
+    "UTJ": -1,
+    "Mer": 1,
+    "Otz": -1,
+    "Zeh": 1
+   }
+  },
+  {
+   "gesetz": "Konversion nur über das Oberrabbinat",
+   "milieus": [
+    "Russischsprachige"
+   ],
+   "haltung_milieu": -1,
+   "parteien": {
+    "Lik": 0,
+    "Awo": -1,
+    "Hat": -1,
+    "Had": 0,
+    "Raam": 0,
+    "Bal": 0,
+    "Taal": 0,
+    "YA": -1,
+    "Kul": 0,
+    "JH": 0,
+    "Tku": 1,
+    "Shas": 1,
+    "YB": -1,
+    "UTJ": 1,
+    "Mer": -1,
+    "Otz": 1,
+    "Zeh": -1
+   }
+  },
+  {
+   "gesetz": "Rentenzuschlag für Einwanderer",
+   "milieus": [
+    "Russischsprachige"
+   ],
+   "haltung_milieu": 1,
+   "parteien": {
+    "Lik": 0,
+    "Awo": 1,
+    "Hat": 0,
+    "Had": 0,
+    "Raam": 0,
+    "Bal": 0,
+    "Taal": 0,
+    "YA": 0,
+    "Kul": 1,
+    "JH": 0,
+    "Tku": 0,
+    "Shas": 0,
+    "YB": 1,
+    "UTJ": 0,
+    "Mer": 1,
+    "Otz": 0,
+    "Zeh": -1
+   }
+  },
+  {
+   "gesetz": "Förderprogramm für arabische und drusische Gemeinden",
+   "milieus": [
+    "Arabische Bürger",
+    "Drusen"
+   ],
+   "haltung_milieu": 1,
+   "parteien": {
+    "Lik": 1,
+    "Awo": 1,
+    "Hat": 1,
+    "Had": 1,
+    "Raam": 1,
+    "Bal": 1,
+    "Taal": 1,
+    "YA": 1,
+    "Kul": 1,
+    "JH": 0,
+    "Tku": -1,
+    "Shas": 0,
+    "YB": 0,
+    "UTJ": 0,
+    "Mer": 1,
+    "Otz": -1,
+    "Zeh": -1
+   }
+  },
+  {
+   "gesetz": "Bebauungspläne für arabische und drusische Orte",
+   "milieus": [
+    "Arabische Bürger",
+    "Drusen"
+   ],
+   "haltung_milieu": 1,
+   "parteien": {
+    "Lik": 0,
+    "Awo": 1,
+    "Hat": 1,
+    "Had": 1,
+    "Raam": 1,
+    "Bal": 1,
+    "Taal": 1,
+    "YA": 1,
+    "Kul": 1,
+    "JH": -1,
+    "Tku": -1,
+    "Shas": 0,
+    "YB": 0,
+    "UTJ": 0,
+    "Mer": 1,
+    "Otz": -1,
+    "Zeh": 0
+   }
+  },
+  {
+   "gesetz": "Zivildienst für arabische Bürger",
+   "milieus": [
+    "Arabische Bürger"
+   ],
+   "haltung_milieu": -1,
+   "parteien": {
+    "Lik": 1,
+    "Awo": 0,
+    "Hat": 0,
+    "Had": -1,
+    "Raam": -1,
+    "Bal": -1,
+    "Taal": -1,
+    "YA": 0,
+    "Kul": 0,
+    "JH": 1,
+    "Tku": 1,
+    "Shas": 0,
+    "YB": 1,
+    "UTJ": 0,
+    "Mer": -1,
+    "Otz": 1,
+    "Zeh": -1
+   }
+  },
+  {
+   "gesetz": "Nationalstaatsgesetz",
+   "milieus": [
+    "Drusen"
+   ],
+   "haltung_milieu": -1,
+   "parteien": {
+    "Lik": 1,
+    "Awo": -1,
+    "Hat": -1,
+    "Had": -1,
+    "Raam": -1,
+    "Bal": -1,
+    "Taal": -1,
+    "YA": -1,
+    "Kul": 0,
+    "JH": 1,
+    "Tku": 1,
+    "Shas": 0,
+    "YB": 1,
+    "UTJ": 0,
+    "Mer": -1,
+    "Otz": 1,
+    "Zeh": 1
+   }
+  }
+ ]
+}

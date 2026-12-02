@@ -1,0 +1,1424 @@
+{
+ "Zivilehe": {
+  "ressort": "Religionsangelegenheiten",
+  "ressortname": "Zivilehe",
+  "achsen": {
+   "R": {
+    "betrag": false,
+    "opts": [
+     [
+      "für alle mit Ehe für alle",
+      -60.0
+     ],
+     [
+      "für alle",
+      -40.0
+     ],
+     [
+      "nur für Konfessionslose",
+      20.0
+     ]
+    ],
+    "start": 2
+   }
+  }
+ },
+ "Konversion": {
+  "ressort": "Religionsangelegenheiten",
+  "ressortname": "Konversion",
+  "achsen": {
+   "R": {
+    "betrag": false,
+    "opts": [
+     [
+      "alle Strömungen",
+      -60.0
+     ],
+     [
+      "Ortsrabbiner",
+      -20.0
+     ],
+     [
+      "staatliche Konversionsgerichte",
+      30.0
+     ],
+     [
+      "Oberrabbinat auch fürs Rückkehrgesetz",
+      70.0
+     ]
+    ],
+    "start": 2
+   }
+  }
+ },
+ "Öffentlicher Verkehr am Schabbat": {
+  "ressort": "Religionsangelegenheiten",
+  "ressortname": "Öffentlicher Verkehr am Schabbat",
+  "achsen": {
+   "R": {
+    "betrag": false,
+    "opts": [
+     [
+      "landesweit",
+      -60.0
+     ],
+     [
+      "Gemeinden mit eigenen Linien",
+      -20.0
+     ],
+     [
+      "alte Ausnahmen",
+      20.0
+     ]
+    ],
+    "start": 2
+   }
+  }
+ },
+ "Läden am Schabbat": {
+  "ressort": "Religionsangelegenheiten",
+  "ressortname": "Läden am Schabbat",
+  "achsen": {
+   "R": {
+    "betrag": false,
+    "opts": [
+     [
+      "frei",
+      -60.0
+     ],
+     [
+      "Gemeinden entscheiden",
+      0.0
+     ],
+     [
+      "Zustimmung des Innenministers",
+      50.0
+     ]
+    ],
+    "start": 1
+   }
+  }
+ },
+ "Förderung religiöser Einrichtungen": {
+  "ressort": "Religionsangelegenheiten",
+  "ressortname": "Förderung religiöser Einrichtungen",
+  "achsen": {
+   "R": {
+    "betrag": true,
+    "start": 20.0
+   }
+  }
+ },
+ "Religiöse Gerichte": {
+  "ressort": "Religionsangelegenheiten",
+  "ressortname": "Religiöse Gerichte",
+  "achsen": {
+   "R": {
+    "betrag": false,
+    "opts": [
+     [
+      "Trennung von Religion und Staat",
+      -100.0
+     ],
+     [
+      "Wahlfreiheit zwischen religiösem und staatlichem Gericht",
+      -50.0
+     ],
+     [
+      "nur Ehe und Scheidung",
+      20.0
+     ],
+     [
+      "Schiedsgerichte",
+      60.0
+     ],
+     [
+      "religiöses Recht über staatlichem",
+      100.0
+     ]
+    ],
+    "start": 2
+   }
+  }
+ },
+ "Gebetsbereich an der Klagemauer": {
+  "ressort": "Religionsangelegenheiten",
+  "ressortname": "Gebetsbereich für alle Strömungen an der Klagemauer",
+  "achsen": {
+   "R": {
+    "betrag": false,
+    "opts": [
+     [
+      "ja",
+      -20.0
+     ],
+     [
+      "nein",
+      20.0
+     ]
+    ],
+    "start": 1
+   }
+  }
+ },
+ "Kernfächer an ultraorthodoxen Schulen": {
+  "ressort": "Bildung",
+  "ressortname": "Kernfächer an ultraorthodoxen Schulen",
+  "achsen": {
+   "R": {
+    "betrag": false,
+    "opts": [
+     [
+      "Pflicht",
+      -60.0
+     ],
+     [
+      "Förderung nach Kernfächern",
+      -20.0
+     ],
+     [
+      "Teilförderung",
+      40.0
+     ],
+     [
+      "volle Förderung",
+      90.0
+     ]
+    ],
+    "start": 2
+   }
+  }
+ },
+ "Wehrdienst für Ultraorthodoxe": {
+  "ressort": "Verteidigung",
+  "ressortname": "Wehrdienst für Ultraorthodoxe",
+  "achsen": {
+   "R": {
+    "betrag": false,
+    "opts": [
+     [
+      "Pflicht mit Strafen",
+      -60.0
+     ],
+     [
+      "Quoten ohne Strafen",
+      20.0
+     ],
+     [
+      "Freistellung",
+      60.0
+     ]
+    ],
+    "start": 1
+   },
+   "N": {
+    "betrag": false,
+    "opts": [
+     [
+      "Pflicht mit Strafen",
+      60.0
+     ],
+     [
+      "Quoten ohne Strafen",
+      40.0
+     ],
+     [
+      "Freistellung",
+      20.0
+     ]
+    ],
+    "start": 1
+   }
+  }
+ },
+ "Cannabis": {
+  "ressort": "Gesundheit",
+  "ressortname": "Cannabis",
+  "achsen": {
+   "R": {
+    "betrag": false,
+    "opts": [
+     [
+      "legal",
+      -40.0
+     ],
+     [
+      "Bußgeld",
+      -10.0
+     ],
+     [
+      "verboten",
+      20.0
+     ]
+    ],
+    "start": 2
+   },
+   "F": {
+    "betrag": false,
+    "opts": [
+     [
+      "legal",
+      -70.0
+     ],
+     [
+      "Bußgeld",
+      -20.0
+     ],
+     [
+      "verboten",
+      30.0
+     ]
+    ],
+    "start": 2
+   }
+  }
+ },
+ "Rückkehrgesetz": {
+  "ressort": "Inneres",
+  "ressortname": "Rückkehrgesetz",
+  "achsen": {
+   "R": {
+    "betrag": false,
+    "opts": [
+     [
+      "abschaffen",
+      -20.0
+     ],
+     [
+      "mit Enkelklausel",
+      -20.0
+     ],
+     [
+      "ohne Enkelklausel",
+      60.0
+     ]
+    ],
+    "start": 1
+   },
+   "N": {
+    "betrag": false,
+    "opts": [
+     [
+      "abschaffen",
+      -70.0
+     ],
+     [
+      "mit Enkelklausel",
+      40.0
+     ],
+     [
+      "ohne Enkelklausel",
+      40.0
+     ]
+    ],
+    "start": 1
+   }
+  }
+ },
+ "Nationalstaatsgesetz": {
+  "ressort": "Amt des Ministerpräsidenten",
+  "ressortname": "Nationalstaatsgesetz",
+  "achsen": {
+   "N": {
+    "betrag": false,
+    "opts": [
+     [
+      "ja",
+      70.0
+     ],
+     [
+      "nein",
+      20.0
+     ]
+    ],
+    "start": 1
+   }
+  }
+ },
+ "Staat aller Bürger": {
+  "ressort": "Amt des Ministerpräsidenten",
+  "ressortname": "Staat aller Bürger",
+  "achsen": {
+   "N": {
+    "betrag": false,
+    "opts": [
+     [
+      "ja",
+      -60.0
+     ],
+     [
+      "nein",
+      20.0
+     ]
+    ],
+    "start": 1
+   }
+  }
+ },
+ "gemeinsamer Staat mit gleicher Staatsbürgerschaft": {
+  "ressort": "Amt des Ministerpräsidenten",
+  "ressortname": "gemeinsamer Staat mit gleicher Staatsbürgerschaft",
+  "achsen": {
+   "N": {
+    "betrag": false,
+    "opts": [
+     [
+      "ja",
+      -100.0
+     ],
+     [
+      "nein",
+      20.0
+     ]
+    ],
+    "start": 1
+   },
+   "S": {
+    "betrag": false,
+    "opts": [
+     [
+      "ja",
+      -40.0
+     ],
+     [
+      "nein",
+      20.0
+     ]
+    ],
+    "start": 1
+   }
+  }
+ },
+ "Zukunft von Judäa und Samaria": {
+  "ressort": "Amt des Ministerpräsidenten",
+  "ressortname": "Zukunft von Judäa und Samaria",
+  "achsen": {
+   "N": {
+    "betrag": false,
+    "opts": [
+     [
+      "Rückzug mit Rückkehrrecht",
+      -70.0
+     ],
+     [
+      "Staat in den Grenzen von 1967",
+      10.0
+     ],
+     [
+      "Staat mit den Siedlungsblöcken",
+      25.0
+     ],
+     [
+      "Status quo",
+      40.0
+     ],
+     [
+      "Annexion des Jordantals",
+      50.0
+     ],
+     [
+      "Annexion von ganz Judäa und Samaria ohne Staatsbürgerschaft",
+      100.0
+     ]
+    ],
+    "start": 3
+   },
+   "S": {
+    "betrag": false,
+    "opts": [
+     [
+      "Rückzug mit Rückkehrrecht",
+      -100.0
+     ],
+     [
+      "Staat in den Grenzen von 1967",
+      -60.0
+     ],
+     [
+      "Staat mit den Siedlungsblöcken",
+      -20.0
+     ],
+     [
+      "Status quo",
+      20.0
+     ],
+     [
+      "Annexion des Jordantals",
+      70.0
+     ],
+     [
+      "Annexion von ganz Judäa und Samaria ohne Staatsbürgerschaft",
+      100.0
+     ]
+    ],
+    "start": 3
+   }
+  }
+ },
+ "Ausreise der Palästinenser": {
+  "ressort": "Verteidigung",
+  "ressortname": "Ausreise der Palästinenser",
+  "achsen": {
+   "N": {
+    "betrag": false,
+    "opts": [
+     [
+      "nein",
+      40.0
+     ],
+     [
+      "freiwillige Ausreise fördern",
+      90.0
+     ],
+     [
+      "erzwungene Umsiedlung",
+      100.0
+     ]
+    ],
+    "start": 0
+   },
+   "S": {
+    "betrag": false,
+    "opts": [
+     [
+      "nein",
+      40.0
+     ],
+     [
+      "freiwillige Ausreise fördern",
+      90.0
+     ],
+     [
+      "erzwungene Umsiedlung",
+      100.0
+     ]
+    ],
+    "start": 0
+   }
+  }
+ },
+ "Zivildienst für arabische Bürger": {
+  "ressort": "Verteidigung",
+  "ressortname": "Zivildienst für arabische Bürger",
+  "achsen": {
+   "N": {
+    "betrag": false,
+    "opts": [
+     [
+      "ja",
+      55.0
+     ],
+     [
+      "nein",
+      10.0
+     ]
+    ],
+    "start": 1
+   }
+  }
+ },
+ "Jüdisches Gebet auf dem Tempelberg": {
+  "ressort": "Inneres",
+  "ressortname": "Jüdisches Gebet auf dem Tempelberg",
+  "achsen": {
+   "N": {
+    "betrag": false,
+    "opts": [
+     [
+      "ja",
+      90.0
+     ],
+     [
+      "nein",
+      40.0
+     ]
+    ],
+    "start": 1
+   }
+  }
+ },
+ "Familienzusammenführung und Staatsbürgerschaft": {
+  "ressort": "Inneres",
+  "ressortname": "Familienzusammenführung und Staatsbürgerschaft",
+  "achsen": {
+   "N": {
+    "betrag": false,
+    "opts": [
+     [
+      "offen wie bei allen Ehepartnern",
+      0.0
+     ],
+     [
+      "Sperre für Palästinenser",
+      40.0
+     ],
+     [
+      "Entzug mit Ausweisung bei Illoyalität",
+      95.0
+     ]
+    ],
+    "start": 1
+   }
+  }
+ },
+ "Gelder der Autonomiebehörde": {
+  "ressort": "Finanzen",
+  "ressortname": "Gelder der Autonomiebehörde",
+  "achsen": {
+   "S": {
+    "betrag": false,
+    "opts": [
+     [
+      "überweisen",
+      -60.0
+     ],
+     [
+      "Abzug der Zahlungen an Häftlinge",
+      -10.0
+     ],
+     [
+      "ganz einbehalten",
+      70.0
+     ]
+    ],
+    "start": 0
+   }
+  }
+ },
+ "Abriegelung von Gaza": {
+  "ressort": "Verteidigung",
+  "ressortname": "Abriegelung von Gaza",
+  "achsen": {
+   "S": {
+    "betrag": false,
+    "opts": [
+     [
+      "öffnen",
+      -100.0
+     ],
+     [
+      "Abriegelung mit Hilfsgütern",
+      30.0
+     ],
+     [
+      "vollständig",
+      100.0
+     ]
+    ],
+    "start": 1
+   }
+  }
+ },
+ "Friedensverhandlungen mit der Autonomiebehörde": {
+  "ressort": "Außen",
+  "ressortname": "Friedensverhandlungen mit der Autonomiebehörde",
+  "achsen": {
+   "S": {
+    "betrag": false,
+    "opts": [
+     [
+      "ja",
+      -20.0
+     ],
+     [
+      "nein",
+      40.0
+     ]
+    ],
+    "start": 1
+   }
+  }
+ },
+ "Haltung zum Atomabkommen": {
+  "ressort": "Außen",
+  "ressortname": "Haltung zum Atomabkommen",
+  "achsen": {
+   "S": {
+    "betrag": false,
+    "opts": [
+     [
+      "bekämpfen",
+      50.0
+     ],
+     [
+      "Ausgleich verhandeln",
+      0.0
+     ]
+    ],
+    "start": null
+   }
+  }
+ },
+ "Beitritt zum Atomwaffensperrvertrag": {
+  "ressort": "Außen",
+  "ressortname": "Beitritt zum Atomwaffensperrvertrag",
+  "achsen": {
+   "S": {
+    "betrag": false,
+    "opts": [
+     [
+      "ja",
+      -100.0
+     ],
+     [
+      "nein",
+      20.0
+     ]
+    ],
+    "start": 1
+   }
+  }
+ },
+ "Außenposten": {
+  "ressort": "Bau, Verkehr und Infrastruktur",
+  "ressortname": "Außenposten",
+  "achsen": {
+   "S": {
+    "betrag": false,
+    "opts": [
+     [
+      "räumen",
+      -40.0
+     ],
+     [
+      "dulden",
+      20.0
+     ],
+     [
+      "legalisieren",
+      70.0
+     ]
+    ],
+    "start": 1
+   }
+  }
+ },
+ "Abzugsgesetz von 2005": {
+  "ressort": "Bau, Verkehr und Infrastruktur",
+  "ressortname": "Abzugsgesetz von 2005",
+  "achsen": {
+   "S": {
+    "betrag": false,
+    "opts": [
+     [
+      "gilt ganz",
+      20.0
+     ],
+     [
+      "aufgehoben für Nord-Samaria",
+      60.0
+     ],
+     [
+      "ganz aufgehoben mit Rückkehr nach Gaza",
+      100.0
+     ]
+    ],
+    "start": 0
+   }
+  }
+ },
+ "Baubudget für Gemeinden in Judäa und Samaria": {
+  "ressort": "Bau, Verkehr und Infrastruktur",
+  "ressortname": "Baubudget für Gemeinden in Judäa und Samaria",
+  "achsen": {
+   "S": {
+    "betrag": true,
+    "start": 20.0
+   }
+  }
+ },
+ "Verteidigungsbudget": {
+  "ressort": "Verteidigung",
+  "ressortname": "Verteidigungsbudget",
+  "achsen": {
+   "S": {
+    "betrag": true,
+    "start": 20.0
+   }
+  }
+ },
+ "Zahl der Berufssoldaten": {
+  "ressort": "Verteidigung",
+  "ressortname": "Zahl der Berufssoldaten",
+  "achsen": {
+   "S": {
+    "betrag": false,
+    "opts": [
+     [
+      "halbe Zahl",
+      0.0
+     ],
+     [
+      "Start",
+      20.0
+     ],
+     [
+      "doppelte Zahl",
+      40.0
+     ]
+    ],
+    "start": 1
+   }
+  }
+ },
+ "Budget der Nachrichtendienste": {
+  "ressort": "Amt des Ministerpräsidenten",
+  "ressortname": "Budget der Nachrichtendienste",
+  "achsen": {
+   "S": {
+    "betrag": false,
+    "opts": [
+     [
+      "3,5 Mrd.",
+      0.0
+     ],
+     [
+      "7 Mrd.",
+      20.0
+     ],
+     [
+      "14 Mrd.",
+      40.0
+     ]
+    ],
+    "start": 1
+   }
+  }
+ },
+ "Wehrdienstdauer": {
+  "ressort": "Verteidigung",
+  "ressortname": "Wehrdienstdauer",
+  "achsen": {
+   "S": {
+    "betrag": true,
+    "start": 27.0
+   },
+   "F": {
+    "betrag": true,
+    "start": 11.0
+   }
+  }
+ },
+ "Todesstrafe": {
+  "ressort": "Justiz",
+  "ressortname": "Todesstrafe",
+  "achsen": {
+   "S": {
+    "betrag": false,
+    "opts": [
+     [
+      "abgeschafft",
+      -30.0
+     ],
+     [
+      "nur NS-Verbrechen; Völkermord und Verrat",
+      10.0
+     ],
+     [
+      "für Terroristen",
+      80.0
+     ]
+    ],
+    "start": 1
+   },
+   "F": {
+    "betrag": false,
+    "opts": [
+     [
+      "abgeschafft",
+      -60.0
+     ],
+     [
+      "nur NS-Verbrechen; Völkermord und Verrat",
+      0.0
+     ],
+     [
+      "für Terroristen",
+      70.0
+     ]
+    ],
+    "start": 1
+   }
+  }
+ },
+ "Ausnahmezustand": {
+  "ressort": "Amt des Ministerpräsidenten",
+  "ressortname": "Ausnahmezustand",
+  "achsen": {
+   "F": {
+    "betrag": false,
+    "opts": [
+     [
+      "aufgehoben",
+      -100.0
+     ],
+     [
+      "jährlich verlängert",
+      -10.0
+     ],
+     [
+      "ausgeweitet",
+      100.0
+     ]
+    ],
+    "start": 1
+   }
+  }
+ },
+ "Wahlen verschieben": {
+  "ressort": "Amt des Ministerpräsidenten",
+  "ressortname": "Wahlen verschieben",
+  "achsen": {
+   "F": {
+    "betrag": false,
+    "opts": [
+     [
+      "ja",
+      100.0
+     ],
+     [
+      "nein",
+      30.0
+     ]
+    ],
+    "start": 1
+   }
+  }
+ },
+ "Staatliche Aufsicht über öffentliche Medien": {
+  "ressort": "Amt des Ministerpräsidenten",
+  "ressortname": "Staatliche Aufsicht über öffentliche Medien",
+  "achsen": {
+   "F": {
+    "betrag": false,
+    "opts": [
+     [
+      "ja",
+      60.0
+     ],
+     [
+      "nein",
+      -20.0
+     ]
+    ],
+    "start": 1
+   }
+  }
+ },
+ "Militärzensur": {
+  "ressort": "Verteidigung",
+  "ressortname": "Militärzensur",
+  "achsen": {
+   "F": {
+    "betrag": false,
+    "opts": [
+     [
+      "ja",
+      -30.0
+     ],
+     [
+      "nein",
+      -100.0
+     ]
+    ],
+    "start": 0
+   }
+  }
+ },
+ "Befugnisse von Polizei und Sicherheitsdienst": {
+  "ressort": "Inneres",
+  "ressortname": "Befugnisse von Polizei und Sicherheitsdienst",
+  "achsen": {
+   "F": {
+    "betrag": false,
+    "opts": [
+     [
+      "nur mit Gerichtsbeschluss",
+      -70.0
+     ],
+     [
+      "mit Erlaubnis von Gericht oder Regierung",
+      10.0
+     ],
+     [
+      "ohne Erlaubnis und Demonstrationsverbote",
+      100.0
+     ]
+    ],
+    "start": 1
+   }
+  }
+ },
+ "Richterwahl und Gerichte": {
+  "ressort": "Justiz",
+  "ressortname": "Richterwahl und Gerichte",
+  "achsen": {
+   "F": {
+    "betrag": false,
+    "opts": [
+     [
+      "Verfassung mit Grundrechten",
+      -80.0
+     ],
+     [
+      "Fachleute in der Mehrheit",
+      -20.0
+     ],
+     [
+      "Politiker in der Mehrheit",
+      40.0
+     ],
+     [
+      "Regierungsmehrheit wählt und Knesset überstimmt",
+      80.0
+     ]
+    ],
+    "start": 1
+   }
+  }
+ },
+ "Strafmaß": {
+  "ressort": "Justiz",
+  "ressortname": "Strafmaß",
+  "achsen": {
+   "F": {
+    "betrag": false,
+    "opts": [
+     [
+      "milder",
+      -70.0
+     ],
+     [
+      "Ermessen der Richter",
+      -10.0
+     ],
+     [
+      "Mindeststrafen",
+      50.0
+     ]
+    ],
+    "start": 1
+   }
+  }
+ },
+ "Mindestalter für Haft": {
+  "ressort": "Justiz",
+  "ressortname": "Mindestalter für Haft",
+  "achsen": {
+   "F": {
+    "betrag": true,
+    "start": 0.0
+   }
+  }
+ },
+ "Durchsetzung gegen illegales Bauen": {
+  "ressort": "Bau, Verkehr und Infrastruktur",
+  "ressortname": "Durchsetzung gegen illegales Bauen",
+  "achsen": {
+   "F": {
+    "betrag": false,
+    "opts": [
+     [
+      "Anerkennung und Legalisierung",
+      -60.0
+     ],
+     [
+      "wenige Abrisse",
+      0.0
+     ],
+     [
+      "Kaminitz-Gesetz",
+      50.0
+     ]
+    ],
+    "start": 1
+   }
+  }
+ },
+ "Unternehmenssteuer": {
+  "ressort": "Finanzen",
+  "ressortname": "Unternehmenssteuer",
+  "achsen": {
+   "W": {
+    "betrag": true,
+    "start": -30.0
+   }
+  }
+ },
+ "Wohnungsbau": {
+  "ressort": "Bau, Verkehr und Infrastruktur",
+  "ressortname": "Wohnungsbau",
+  "achsen": {
+   "W": {
+    "betrag": true,
+    "start": 60.0
+   }
+  }
+ },
+ "Mindestlohn": {
+  "ressort": "Wirtschaft und Soziales",
+  "ressortname": "Mindestlohn",
+  "achsen": {
+   "W": {
+    "betrag": true,
+    "start": 20.0
+   }
+  }
+ },
+ "Kindergeld": {
+  "ressort": "Wirtschaft und Soziales",
+  "ressortname": "Kindergeld",
+  "achsen": {
+   "W": {
+    "betrag": true,
+    "start": 25.0
+   },
+   "R": {
+    "betrag": true,
+    "start": 20.0
+   }
+  }
+ },
+ "Staatsunternehmen": {
+  "ressort": "Finanzen",
+  "ressortname": "Staatsunternehmen",
+  "achsen": {
+   "W": {
+    "betrag": false,
+    "opts": [
+     [
+      "verstaatlichen",
+      -100.0
+     ],
+     [
+      "halten",
+      -20.0
+     ],
+     [
+      "privatisieren",
+      50.0
+     ]
+    ],
+    "start": 1
+   }
+  }
+ },
+ "Preisaufsicht für Grundprodukte": {
+  "ressort": "Wirtschaft und Soziales",
+  "ressortname": "Preisaufsicht für Grundprodukte",
+  "achsen": {
+   "W": {
+    "betrag": false,
+    "opts": [
+     [
+      "keine Höchstpreise",
+      60.0
+     ],
+     [
+      "Grundnahrungsmittel",
+      0.0
+     ],
+     [
+      "viele Waren",
+      -80.0
+     ]
+    ],
+    "start": 1
+   }
+  }
+ },
+ "Mietrecht": {
+  "ressort": "Bau, Verkehr und Infrastruktur",
+  "ressortname": "Mietrecht",
+  "achsen": {
+   "W": {
+    "betrag": false,
+    "opts": [
+     [
+      "freie Mieten",
+      80.0
+     ],
+     [
+      "faire Mietverträge",
+      10.0
+     ],
+     [
+      "Mietpreisbremse",
+      -35.0
+     ]
+    ],
+    "start": 0
+   }
+  }
+ },
+ "Arbeitspflicht in der Grundsicherung": {
+  "ressort": "Wirtschaft und Soziales",
+  "ressortname": "Arbeitspflicht in der Grundsicherung",
+  "achsen": {
+   "W": {
+    "betrag": false,
+    "opts": [
+     [
+      "ja",
+      70.0
+     ],
+     [
+      "nein",
+      0.0
+     ]
+    ],
+    "start": 1
+   }
+  }
+ },
+ "Gasrahmen": {
+  "ressort": "Bau, Verkehr und Infrastruktur",
+  "ressortname": "Gasrahmen",
+  "achsen": {
+   "W": {
+    "betrag": false,
+    "opts": [
+     [
+      "ja",
+      45.0
+     ],
+     [
+      "nein",
+      0.0
+     ]
+    ],
+    "start": 1
+   }
+  }
+ },
+ "Mehrwertsteuer": {
+  "ressort": "Finanzen",
+  "ressortname": "Mehrwertsteuer",
+  "achsen": {
+   "W": {
+    "betrag": true,
+    "start": -100.0
+   }
+  }
+ },
+ "Einkommensteuer niedrig und mittel": {
+  "ressort": "Finanzen",
+  "ressortname": "Einkommensteuer niedrig, mittel, hoch",
+  "achsen": {
+   "W": {
+    "betrag": true,
+    "start": -100.0
+   }
+  }
+ },
+ "Gesundheitssteuer untere Stufe": {
+  "ressort": "Gesundheit",
+  "ressortname": "Gesundheitssteuer",
+  "achsen": {
+   "W": {
+    "betrag": true,
+    "start": -100.0
+   }
+  }
+ },
+ "Nationalversicherung untere Stufe": {
+  "ressort": "Wirtschaft und Soziales",
+  "ressortname": "Beiträge zur Nationalversicherung",
+  "achsen": {
+   "W": {
+    "betrag": true,
+    "start": -100.0
+   }
+  }
+ },
+ "Kaufsteuer auf Autos": {
+  "ressort": "Finanzen",
+  "ressortname": "Kaufsteuer auf Autos",
+  "achsen": {
+   "W": {
+    "betrag": true,
+    "start": -100.0
+   }
+  }
+ },
+ "Kraftstoffsteuer": {
+  "ressort": "Finanzen",
+  "ressortname": "Kraftstoffsteuer",
+  "achsen": {
+   "W": {
+    "betrag": true,
+    "start": -100.0
+   }
+  }
+ },
+ "Einkommensteuer hoch": {
+  "ressort": "Finanzen",
+  "ressortname": "Einkommensteuer niedrig, mittel, hoch",
+  "achsen": {
+   "W": {
+    "betrag": true,
+    "start": 0.0
+   }
+  }
+ },
+ "Gesundheitssteuer obere Stufe": {
+  "ressort": "Gesundheit",
+  "ressortname": "Gesundheitssteuer",
+  "achsen": {
+   "W": {
+    "betrag": true,
+    "start": 0.0
+   }
+  }
+ },
+ "Nationalversicherung obere Stufe": {
+  "ressort": "Wirtschaft und Soziales",
+  "ressortname": "Beiträge zur Nationalversicherung",
+  "achsen": {
+   "W": {
+    "betrag": true,
+    "start": 0.0
+   }
+  }
+ },
+ "Grunderwerbsteuer für Investoren": {
+  "ressort": "Finanzen",
+  "ressortname": "Grunderwerbsteuer für Investoren",
+  "achsen": {
+   "W": {
+    "betrag": true,
+    "start": 0.0
+   }
+  }
+ },
+ "Subventionen": {
+  "ressort": "Finanzen",
+  "ressortname": "Subventionen",
+  "achsen": {
+   "W": {
+    "betrag": true,
+    "start": 0.0
+   }
+  }
+ },
+ "Arbeitslosengeld und Grundsicherung": {
+  "ressort": "Wirtschaft und Soziales",
+  "ressortname": "Arbeitslosengeld und Grundsicherung",
+  "achsen": {
+   "W": {
+    "betrag": true,
+    "start": 0.0
+   }
+  }
+ },
+ "Altersrente": {
+  "ressort": "Wirtschaft und Soziales",
+  "ressortname": "Altersrente",
+  "achsen": {
+   "W": {
+    "betrag": true,
+    "start": 0.0
+   }
+  }
+ },
+ "Renteneintrittsalter": {
+  "ressort": "Wirtschaft und Soziales",
+  "ressortname": "Renteneintrittsalter",
+  "achsen": {
+   "W": {
+    "betrag": true,
+    "start": 0.0
+   }
+  }
+ },
+ "Schulbudget": {
+  "ressort": "Bildung",
+  "ressortname": "Schulbudget",
+  "achsen": {
+   "W": {
+    "betrag": true,
+    "start": 35.0
+   }
+  }
+ },
+ "Hochschulbudget": {
+  "ressort": "Bildung",
+  "ressortname": "Hochschulbudget",
+  "achsen": {
+   "W": {
+    "betrag": true,
+    "start": 35.0
+   }
+  }
+ },
+ "Kinderbetreuung": {
+  "ressort": "Bildung",
+  "ressortname": "Kinderbetreuung",
+  "achsen": {
+   "W": {
+    "betrag": true,
+    "start": 35.0
+   }
+  }
+ },
+ "Gesundheitsbudget": {
+  "ressort": "Gesundheit",
+  "ressortname": "Gesundheitsbudget",
+  "achsen": {
+   "W": {
+    "betrag": true,
+    "start": 35.0
+   }
+  }
+ },
+ "Mutterschaftsurlaub": {
+  "ressort": "Wirtschaft und Soziales",
+  "ressortname": "Mutterschaftsurlaub",
+  "achsen": {
+   "W": {
+    "betrag": true,
+    "start": 35.0
+   }
+  }
+ },
+ "Ausgleich für Reservisten": {
+  "ressort": "Verteidigung",
+  "ressortname": "Ausgleich für Reservisten",
+  "achsen": {
+   "W": {
+    "betrag": true,
+    "start": 35.0
+   }
+  }
+ },
+ "Eingliederungshilfe für Einwanderer": {
+  "ressort": "Inneres",
+  "ressortname": "Eingliederungshilfe für Einwanderer",
+  "achsen": {
+   "W": {
+    "betrag": true,
+    "start": 35.0
+   }
+  }
+ },
+ "Studiengebühren": {
+  "ressort": "Bildung",
+  "ressortname": "Studiengebühren",
+  "achsen": {
+   "W": {
+    "betrag": true,
+    "start": 35.0
+   }
+  }
+ },
+ "Zuzahlungen": {
+  "ressort": "Gesundheit",
+  "ressortname": "Zuzahlungen",
+  "achsen": {
+   "W": {
+    "betrag": true,
+    "start": 35.0
+   }
+  }
+ }
+}

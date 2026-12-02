@@ -1,0 +1,164 @@
+"""Aktuelle Themen, Empörung, Verdruss und Wahlbeteiligung (Wählermodell). Konzept v336.
+Übergänge (Ü) stehen in der Befundliste."""
+import datetime
+import numpy as np
+from . import waehler as W
+from .regierung import _V
+import sys
+A = sys.modules["abgeleitet"]
+
+ANTF = {"prag": 1.0, "prinz": 0.5, "kompr": 0.25}
+UNTERGRENZE = {"Säkulares Zentrum": 60, "Säkulare Peripherie": 50, "Traditionelle": 55, "Nationalreligiöse": 65,
+               "Ultraorthodoxe": 65, "Russischsprachige": 45, "Arabische Bürger": 40, "Drusen": 45}
+
+def neu(s):
+    s.themen = []            # je Thema: [gesetz, quelle, geschützt bis]
+    s.empoerung = {m: 0.0 for m in W.MIL}; s.verdruss = {m: 0.0 for m in W.MIL}
+    s.bet0 = {m: dict(W.M.D["beteiligung"][m]) for m in W.MIL}
+    s.letzte_wahl_listen = None
+
+# ---- Haltungen ----
+def _stand(g):
+    a, e = next(iter(A.G[g]["achsen"].items())); return a, e
+def haltung_milieu(m, g):
+    """+1, wenn das Milieu das Gesetz in Richtung +1 (höhere Stufe, mehr Betrag) bewegt sehen will, −1 umgekehrt, 0 nahe am Stand."""
+    if g not in A.G or not A.G[g]["achsen"]:
+        if g in A.KI_MIL and m in A.KI_MIL[g][0]: return A.KI_MIL[g][1]
+        return 0
+    a, e = _stand(g)
+    lo, hi = W.M.D["spannen"][m][a][:2]; c = (lo + hi) / 2
+    if e["betrag"]:
+        d = c - e["start"]
+    else:
+        ist = e["opts"][e["start"]][1]
+        best = min(range(len(e["opts"])), key=lambda i: abs(e["opts"][i][1] - c))
+        if best == e["start"]: return 0
+        d = (best - e["start"]) * (1 if e["opts"][-1][1] >= e["opts"][0][1] else 1)
+        return 1 if d > 0 else -1
+    return 0 if abs(d) < 10 else (1 if d > 0 else -1)
+
+def gewicht_milieu(m, g):
+    if g in A.KI_MIL and m in A.KI_MIL[g][0]: return 0.1
+    if g not in A.G or not A.G[g]["achsen"]: return 0.0
+    a, _ = _stand(g); w = W.M.D["gewichte"][m].get(a, 0)
+    return 0.1 if w >= 30 else (0.05 if w >= 20 else 0.02)
+
+# ---- Themen setzen ----
+def setze_thema(s, g, quelle, wochen):
+    if g not in A.G or any(t[0] == g for t in s.themen):
+        for t in s.themen:
+            if t[0] == g: t[2] = max(t[2], s.datum + datetime.timedelta(weeks=wochen))
+        return
+    neu_t = [g, quelle, s.datum + datetime.timedelta(weeks=wochen)]
+    if len(s.themen) < 3: s.themen.append(neu_t)
+    else:
+        zufall = [t for t in s.themen if t[1] == "zufall"]
+        weg = zufall[0] if zufall else min(s.themen, key=lambda t: t[2])
+        s.themen.remove(weg); s.themen.append(neu_t)
+    s.melde(f"Aktuelles Thema: {g} ({quelle})")
+
+def woche(s, rnd):
+    # eingebrachte Gesetze auf einer Kernachse oder mit Kerninteresse sind Thema bis zur Abstimmung
+    lauf = getattr(s, "laufend", None)
+    if lauf:
+        g = lauf[1]
+        if any(gewicht_milieu(m, g) >= 0.1 for m in W.MIL): setze_thema(s, g, "eingebracht", 4)
+    # Proteste setzen ihr Gesetz
+    for key in getattr(s, "proteste", {}):
+        if key[0] == "gesetz":
+            gd = getattr(s, "letzter_aerger", {}).get(key[1])
+            if gd: setze_thema(s, gd[0], "Protest", 1)
+    # Zufall wie im Original, wöchentlicher Tausch mit 1 zu 8, nur ungeschützte Themen
+    while len(s.themen) < 3:
+        g = rnd.choice(list(A.G));
+        if not any(t[0] == g for t in s.themen): s.themen.append([g, "zufall", s.datum])
+    if rnd.random() < 1 / 8:
+        frei = [t for t in s.themen if t[2] <= s.datum]
+        if frei:
+            t = rnd.choice(frei); s.themen.remove(t)
+            g = rnd.choice(list(A.G)); s.themen.append([g, "zufall", s.datum])
+    for t in s.themen:
+        if t[1] != "zufall" and t[2] <= s.datum: t[1] = "zufall"
+    drohung(s)
+    abbau(s)
+    beteiligung(s)
+
+def nutzen(s):
+    """Bonus je Gruppe und Partei aus den aktuellen Themen, Haltung Milieu mal Haltung Partei mal Gewicht mal Anteilsfaktor."""
+    Z = np.zeros((len(W.GRUPPEN), len(W.PARTEIEN)))
+    for g, q, _ in getattr(s, "themen", []):
+        if g not in A.G: continue
+        hp = np.array([A.haltung(p, g) if p in A.POS else 0 for p in W.PARTEIEN], dtype=float)
+        for i, (m, a) in enumerate(W.GRUPPEN):
+            hm = haltung_milieu(m, g)
+            if hm: Z[i] += gewicht_milieu(m, g) * hm * hp * ANTF[a]
+    return Z
+
+# ---- Empörung ----
+def empoerung_beschluss(s, g, d):
+    """Verhasstes Gesetz beschlossen: verletzt ein Kerninteresse 3, auf einer Kernachse jenseits der Schmerzgrenze 2, Nebenachse 1."""
+    for m in W.MIL:
+        st = 0
+        if g in A.KI_MIL and m in A.KI_MIL[g][0] and d == -A.KI_MIL[g][1]: st = 3
+        elif g in A.G and A.G[g]["achsen"]:
+            a, e = _stand(g); w = W.M.D["gewichte"][m].get(a, 0)
+            wert = e["start"] if e["betrag"] else e["opts"][e["start"]][1]
+            lo, hi = W.M.D["spannen"][m][a][:2]
+            if not (lo <= wert <= hi): st = 2 if w >= 30 else (1 if w >= 20 else 0)
+        if st: s.empoerung[m] = min(100.0, s.empoerung[m] + {1: 5, 2: 15, 3: 30}[st])
+
+def empoerung_regierung(s):
+    """Verhasste Partei kommt in die Regierung (Stärke 2): eine Partei, deren Zielmilieus das Milieu bei −2 sieht (Ü)."""
+    for f in (s.regierung.get("koalition") or ()):
+        p = _V.HAUPT[f]
+        for m in W.MIL:
+            if any(A.REL[m].get(z, 0) <= -2 for z in A.ZIEL.get(p, [])):
+                s.empoerung[m] = min(100.0, s.empoerung[m] + 15)
+
+def drohung(s):
+    """Je Monat, in dem ein Gesetz gegen ein Kerninteresse Thema ist, plus 5 mal Drohung (Macht der Regierung als 1, Ü)."""
+    if s.datum.day > 7: return
+    for g, q, _ in s.themen:
+        if g not in A.KI_MIL: continue
+        mils, hm = A.KI_MIL[g]
+        will = [A.haltung(_V.HAUPT[f], g) for f in (s.regierung.get("koalition") or ())]
+        if any(x == -hm for x in will):
+            for m in mils: s.empoerung[m] = min(100.0, s.empoerung[m] + 5)
+
+def abbau(s):
+    f = 0.5 ** (1 / (2 * 52))
+    for m in W.MIL:
+        s.empoerung[m] *= f; s.verdruss[m] *= f
+
+# ---- Verdruss beim Ereignis Listen ----
+def milieu_anteile():
+    """Stimmenanteil je Milieu und Partei aus dem Wählermodell."""
+    R = W.M.R; out = {m: np.zeros(len(W.PARTEIEN)) for m in W.MIL}
+    for g, (m, a) in enumerate(W.GRUPPEN):
+        out[m] += W.M.D["anteile"][m][a] * W.M.D["beteiligung"][m][a] * np.asarray(R["share_P"][g])
+    return {m: v / v.sum() if v.sum() else v for m, v in out.items()}
+
+def verdruss_listen(s, alte_listen, neue_listen, letzte_wahl, regierung_parteien, sitz_parteien):
+    ma = milieu_anteile(); idx = {p: i for i, p in enumerate(W.PARTEIEN)}
+    for m in W.MIL:
+        v = 0.0
+        if letzte_wahl and (s.datum - letzte_wahl).days >= 182:
+            v += 30 * sum(ma[m][idx[p]] for p in sitz_parteien if p in idx and p not in regierung_parteien)
+        alt = [tuple(sorted(ps)) for ps in alte_listen.values() if len(ps) > 1]
+        neu = [tuple(sorted(ps)) for ps in neue_listen.values()]
+        for L in alt:
+            if L not in neu: v += 30 * sum(ma[m][idx[p]] for p in L if p in idx)
+        for L in neu:
+            if len(L) > 1 and L not in alt and all(any(p in x for x in alte_listen.values() if len(x) == 1) or True for p in L):
+                if not any(set(L) <= set(x) for x in alte_listen.values()): v -= 15 * sum(ma[m][idx[p]] for p in L if p in idx)
+        s.verdruss[m] = max(0.0, min(100.0, s.verdruss[m] + v))
+
+# ---- Beteiligung ----
+def beteiligung(s):
+    """Grundwert minus (Grundwert minus Untergrenze) mal Verdruss, danach Empörung: Abstand zur Obergrenze 95 mal Empörung durch 100."""
+    for m in W.MIL:
+        for a, b0 in s.bet0[m].items():
+            if a == "boykott": continue
+            b = b0 - max(0.0, b0 - UNTERGRENZE[m] / 100) * s.verdruss[m] / 100
+            b += max(0.0, 0.95 - b) * s.empoerung[m] / 100
+            W.M.D["beteiligung"][m][a] = b

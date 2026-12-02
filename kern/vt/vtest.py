@@ -1,0 +1,853 @@
+"""Verhandlungstest 2015 nach Konzept v177 (Schritt 6, Block 1 und 2). Spielt keinen Spielcode ab."""
+import os as _os; _DATEN = _os.path.join(_os.path.dirname(_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__)))), "daten")
+import itertools, random, json, sys
+from collections import Counter, defaultdict
+from abgeleitet import *
+from rob import K
+
+PAR = {"ALPHA": K("ALPHA", 0.05),      # Ärger: Anteil eines Milieus, der je Stufe Abneigung geht (S, Test)
+       "BW_K": 100, "BW_KERN": K("BW_KERN", 30), "BW_LAGER": K("LAGERBW", 20)}
+F = list(FRAKTIONEN)
+SITZE = {f: FRAKTIONEN[f][1] for f in F}
+HAUPT = {f: FRAKTIONEN[f][0] for f in F}
+if "--typen_neu" in sys.argv:
+    D["CHEFS"]["Yesh Atid"] = dict(D["CHEFS"]["Yesh Atid"], typ="Überzeugter", anteil="pragmatisch")
+    D["CHEFS"]["Jüdisches Heim"] = dict(D["CHEFS"]["Jüdisches Heim"], anteil="pragmatisch")
+CH = {f: D["CHEFS"][HAUPT[f]] for f in F}
+KANDIDAT = {"Likud": "Likud", "ZU": "ZU"}
+if "--2026" in sys.argv:
+    import szenario2026 as S26
+    KANDIDAT = dict(S26.KANDIDAT)
+
+def bw(f, g):
+    if f == g: return 100
+    p, q = HAUPT[f], HAUPT[g]
+    d, k = achsabstand(p, q)
+    fk = K('KLIENTELBW', 0.5) if ("--klientelbw" in sys.argv and TYP[p] == "Klientel") else 1.0
+    v = 100 - fk * (PAR["BW_K"] * d + (PAR["BW_KERN"] if k else 0)) + PAR["BW_LAGER"] * lagerwert(f, g)
+    return max(-100, min(100, v))
+BW = {(f, g): bw(f, g) for f in F for g in F}
+LAGER = {(f, g): lagerwert(f, g) >= 0 for f in F for g in F}
+NEU_GROLL = {"Aryeh Deri|Yair Lapid": 60.0, "Yaakov Litzman|Yair Lapid": 60.0} if "--grolllapid" in sys.argv else {}
+def groll(f, g):
+    k = f"{CH[f]['name']}|{CH[g]['name']}"
+    return NEU_GROLL.get(k, D["GROLL"].get(k, 0.0))
+WR = {f: wunschressorts(HAUPT[f]) for f in F}   # (top3, werte)
+RANG = {f: sorted(RESSORTS, key=lambda r: -WR[f][1][r]) for f in F}
+PRIO = {f: prioritaeten(HAUPT[f]) for f in F}
+PRUEF_PRIO = {"Likud": ["Nationalstaatsgesetz", "Baubudget für Gemeinden in Judäa und Samaria"],
+  "ZU": ["Friedensverhandlungen mit der Autonomiebehörde", "Wohnungsbau"], "VL": ["Förderprogramm für arabische und drusische Gemeinden", "Mindestlohn"],
+  "YA": ["Wehrdienst für Ultraorthodoxe", "Wohnungsbau"], "Kulanu": ["Wohnungsbau", "Mehrwertsteuer"],
+  "JH": ["Baubudget für Gemeinden in Judäa und Samaria", "Richterwahl und Gerichte"], "Shas": ["Kindergeld", "Wehrdienst für Ultraorthodoxe", "Zuweisungen an die Städte"],
+  "YB": ["Zivilehe", "Rentenzuschlag für Einwanderer", "Wehrdienst für Ultraorthodoxe"], "UTJ": ["Wehrdienst für Ultraorthodoxe", "Förderung religiöser Einrichtungen", "Kindergeld"],
+  "Meretz": ["Friedensverhandlungen mit der Autonomiebehörde", "Zivilehe"]}
+if "--pruefprio" in sys.argv: PRIO = PRUEF_PRIO
+NUR_ERSTE = "--erste" in sys.argv
+def bedingung(f):
+    p = HAUPT[f]
+    if TYP[p] != "Klientel": return None
+    top = RANG[f][0]
+    if any(ki_eigen(p, g) and haltung(p, g) != 0 and G[g]["ressort"] == top for g in G): return top
+    return None
+BED = {f: bedingung(f) for f in F}
+def bedingungen(f):
+    p = HAUPT[f]
+    if TYP[p] != "Klientel": return []
+    n = 2 if "--zwei" in sys.argv else 1
+    return [r for r in RANG[f][:n] if any(ki_eigen(p, g) and haltung(p, g) != 0 and G[g]["ressort"] == r for g in G)]
+BEDS = {f: bedingungen(f) for f in F}
+if "--kahlon" in sys.argv: BEDS["Kulanu"] = ["Finanzen"]   # Ausnahme im Editor (S)
+if "--einachse" in sys.argv:
+    # Partei mit nur einer Kernachse: das wichtigste Wunschressort ist Bedingung, wenn seine Hauptachse diese Kernachse ist
+    for _f in F:
+        _kern = [a for a, v in ST[HAUPT[_f]].items() if v == 3]
+        if TYP[HAUPT[_f]] != "Klientel" and len(_kern) == 1 and not BEDS[_f]:
+            _r = wichtig(_f)[0] if False else RANG[_f][0]
+            _hax = {"Finanzen":"W","Verteidigung":"S","Außen":"S","Justiz":"F","Bildung":"W","Inneres":"N","Bau, Verkehr und Infrastruktur":"S","Gesundheit":"W","Wirtschaft und Soziales":"W","Religionsangelegenheiten":"R"}[_r]
+            if _hax == _kern[0]: BEDS[_f] = [_r]
+def schwester(f, g):
+    """Darf g das Bedingungsressort von f halten? Nur f selbst oder eine Klientelpartei mit gemeinsamem Zielmilieu."""
+    if f == g: return True
+    pf, pg = HAUPT[f], HAUPT[g]
+    return TYP[pg] == "Klientel" and bool(set(ZIEL[pf]) & set(ZIEL[pg]))
+
+REICH = {}
+def set_reich(combo):
+    ges = sum(SITZE[x] for x in combo)
+    REICH.clear()
+    for x in combo: REICH[x] = SITZE[x] / ges * 20 >= 3
+
+def wichtig(f):
+    """Rangfolge, wie sie bei der Wahl zählt: Karrieristen und Egoisten zuerst die großen 3."""
+    if "--reichweite" in sys.argv and REICH.get(f) is False:
+        return [r for r in RANG[f] if r not in GROSSE3] + [r for r in RANG[f] if r in GROSSE3]
+    if CH[f]["typ"] in ("Karrierist", "Egoist"):
+        return sorted(RESSORTS, key=lambda r: (r not in GROSSE3, -WR[f][1][r]))
+    return RANG[f]
+
+def ki_verletzt(k, f):
+    """Verletzt eine Priorität von f ein Kerninteresse der Klientelpartei k?"""
+    pk = HAUPT[k]
+    if TYP[pk] != "Klientel": return False
+    for g in (PRIO[f][:1] if NUR_ERSTE else PRIO[f]):
+        if ki_eigen(pk, g) and haltung(pk, g) != 0 and haltung(HAUPT[f], g) == -haltung(pk, g): return True
+    return False
+
+def rote_linie(combo):
+    for a in combo:
+        for b in combo:
+            if a == b: continue
+            if BW[(a, b)] < -60: return True
+            if groll(a, b) >= 60: return True
+            if "--ki_linie" in sys.argv and ki_verletzt(a, b): return True
+    return False
+
+MAX_UEBER = int(next((a.split("=")[1] for a in sys.argv if a.startswith("--ueber=")), 1))
+def kombis(kopf):
+    out = []
+    rest = [f for f in F if f != kopf]
+    for n in range(1, len(rest) + 1):
+        for c in itertools.combinations(rest, n):
+            combo = (kopf,) + c
+            s = sum(SITZE[x] for x in combo)
+            if s < 61: continue
+            ueber = sum(1 for x in c if s - SITZE[x] >= 61)
+            if ueber > MAX_UEBER: continue
+            out.append(combo)
+    return out
+
+def verteilen(kopf, partner, anzahl, benannt):
+    """Block 2. anzahl: Ressorts je Partei, benannt: {ressort: partei}."""
+    halter = dict(benannt)
+    erhalten = Counter(halter.values()); erhalten[kopf] += 1  # Amt des MP zählt
+    frei = [r for r in RESSORTS if r not in halter]
+    soll = dict(anzahl)
+    while frei:
+        kand = [f for f in (kopf,) + tuple(partner) if sum(1 for r in halter if halter[r] == f) < soll[f]]
+        if not kand: break
+        f = max(kand, key=lambda x: (SITZE[x] / (erhalten[x] + 1), SITZE[x]))
+        wahl = None
+        for r in wichtig(f):
+            if r not in frei: continue
+            gesperrt = any(r in BEDS[g] and not schwester(g, f) for g in (kopf,) + tuple(partner))
+            if not gesperrt: wahl = r; break
+        if wahl is None: wahl = frei[0]
+        halter[wahl] = f; frei.remove(wahl); erhalten[f] += 1
+    return halter
+
+def _konsens():
+    out = set()
+    for g in G:
+        c = Counter()
+        for f in F: c[haltung(HAUPT[f], g)] += SITZE[f]
+        if max((v for k, v in c.items() if k != 0), default=0) >= 90: out.add(g)
+    return out
+KONSENS = _konsens()   # Gesetze, bei denen mindestens 75 % der Sitze dieselbe Haltung haben (S, neu im Test)
+
+from collections import Counter as _C
+HAUPTACHSE = {}
+for _r in RESSORTS + ["Amt des Ministerpräsidenten"]:
+    _c = _C()
+    for _g, _e in G.items():
+        if _e["ressort"] == _r:
+            for _a in _e["achsen"]: _c[_a] += 1
+    HAUPTACHSE[_r] = _c.most_common(1)[0][0] if _c else "W"
+NAH, WEIT = 50.0, 100.0   # (S) Abstand 0 ganz Plus, 50 null, 100 ganz Minus
+def programm(f, halter, kopf):
+    if "--programm_gesetze" in sys.argv: return programm_gesetze(f, halter, kopf)
+    p = HAUPT[f]; v = 0.0
+    hal = dict(halter); hal["Amt des Ministerpräsidenten"] = kopf
+    for r, h in hal.items():
+        if h == f: continue
+        a = HAUPTACHSE[r]; d = abs(POS[p][a] - POS[HAUPT[h]][a])
+        v += w(p, a) * max(-1.0, min(1.0, 1 - d / NAH))
+    v = max(-20, min(20, v))
+    if TYP[p] == "Klientel": v *= 0.5
+    elif (TYP[p] == "Programm" or CH[f]["typ"] == "Überzeugter") and v < 0: v *= 2
+    return v
+
+def programm_gesetze(f, halter, kopf):
+    p = HAUPT[f]; v = 0.0
+    hal = dict(halter); hal["Amt des Ministerpräsidenten"] = kopf
+    for g, e in G.items():
+        h = hal.get(e["ressort"])
+        if h is None or h == f or g in KONSENS: continue
+        a, b = haltung(p, g), haltung(HAUPT[h], g)
+        if a == 0 or b == 0: continue
+        ax = list(e["achsen"]) or ["R"]
+        st = max(w(p, x) for x in ax)
+        v += st if a == b else -st
+    v = max(-20, min(20, v))
+    if TYP[p] == "Klientel": v *= 0.5
+    elif (TYP[p] == "Programm" or (CH[f]["typ"] == "Überzeugter" and "--typgewichte" not in sys.argv)) and v < 0: v *= 2
+    return v
+
+SPAN = json.load(open(_DATEN + "/spannen.json", encoding="utf-8"))
+def aerger_sitze(f, andere):
+    """Identität (Verhältnis der Milieus) und Sache (Partner außerhalb der Spanne auf Kern- und Nebenachsen des Milieus)."""
+    zs = WZ[FRAKTIONEN[f][2]]; s = 0.0
+    for q in andere:
+        zq = WZ[FRAKTIONEN[q][2]]; pq = POS[HAUPT[q]]
+        for m in MIL:
+            r = sum(zq[n] * REL[m][n] for n in MIL)
+            if r < 0: s += zs[m] * (-r) * PAR["ALPHA"] * SITZE[f]
+            def aus(a, lo, hi):
+                d = max(lo - pq[a], pq[a] - hi, 0)
+                return min(1.0, d / 50) if "--aergerabstand" in sys.argv else (1.0 if d > 0 else 0.0)
+            sach = sum(lvl * aus(a, lo, hi) for a, (lo, hi, lvl) in SPAN[m].items() if lvl)
+            s += zs[m] * sach * PAR["ALPHA"] * SITZE[f]
+    if TYP[HAUPT[f]] == "Klientel": s *= 0.5
+    return s
+
+def gesetz_kosten(f, g):
+    """Kosten für f, wenn g Koalitionsgesetz wird."""
+    p = HAUPT[f]
+    return 0.0  # wird unten mit Richtung des Gesetzes berechnet
+
+TYPGEW = {"Loyalist": (1, 1, 1), "Karrierist": (0.5, 2, 1), "Egoist": (0.5, 1.5, 1.5), "Überzeugter": (2, 0.5, 0.5),
+          "Volkstribun": (1, 0.5, 2), "Strippenzieher": (1, 1.5, 1)}   # Inhalte, Ämter, Stimmen (Was die Typen tun)
+def tg(f, i):
+    return TYPGEW[CH[f]["typ"]][i] if "--typgewichte" in sys.argv else 1.0
+
+SOND = [False]
+PERS = json.load(open(_DATEN + "/personen2015.json", encoding="utf-8"))
+TOLR = {"Loyalist": 1, "Überzeugter": 1, "Strippenzieher": 1, "Volkstribun": 0, "Karrierist": 0, "Egoist": -1}
+UEBF = {"Loyalist": .5, "Karrierist": 1.5, "Egoist": 1.5, "Überzeugter": .5, "Volkstribun": 1, "Strippenzieher": 1}
+ANTF = {"pragmatisch": .5, "prinzipientreu": 1, "kompromisslos": 2}
+def grollkosten(kopf, halter, combo=None):
+    """Übergangen (S, Test): Groll der eigenen Leute des Verhandlers, wenn die Partei weniger Ressorts hat, als ihnen nach Rang zusteht."""
+    p = HAUPT[kopf]
+    leute = [x for x in PERS if x[0] == p and "Chef" not in x[2] and "Bürgermeister" not in x[2] and "Ministerpräsident" not in x[2]]
+    leute.sort(key=lambda x: -(3 * x[7] + 2 * x[8]))
+    n = sum(1 for h in halter.values() if h == kopf); g = 0.0
+    # Anspruch nach der Erwartung der Partei (Sitzanteil an der Koalition mal 10 Ressorts), nicht nach dem, was sie bekommt
+    n_erw = round(SITZE[kopf] / sum(SITZE[x] for x in combo) * 10) if combo else n
+    for i, x in enumerate(leute):
+        typ, ant = [t.strip() for t in x[6].split(",")[:2]]
+        anspr = i + TOLR[typ]
+        if anspr >= n_erw: continue
+        roh = 30 if i >= n else min(20, 10 * (i - anspr)) if i > anspr else 0
+        g += roh * UEBF[typ] * ANTF[ant]
+    return g / 4 * (2 if CH[kopf]["typ"] == "Loyalist" else 1)
+KOPFG = next((float(a.split('=')[1]) for a in sys.argv if a.startswith('--kopfg=')), None)
+HALB = float(next((a.split("=")[1] for a in sys.argv if a.startswith("--tolhalb=")), 0.5))
+def summe(f, kopf, combo, halter, gesetz, tol=(), tolq=()):
+    set_reich(combo)
+    """Summe für Partner f (oder den Verhandler, wenn f == kopf)."""
+    p = HAUPT[f]; typ = CH[f]["typ"]
+    tolerierer = f in tol
+    # Regierungswille
+    rw = {"Klientel": 20, "Brücke": 20, "Programm": 0, "Personen": 0, "Protest": -20}[TYP[p]]
+    if TYP[p] == "Protest" and SITZE[f] >= 15: rw = 0
+    rw += {"Karrierist": 10, "Strippenzieher": 5, "Loyalist": 0, "Egoist": 0, "Überzeugter": -5, "Volkstribun": -10}[typ]
+    rw += 10 if (f == kopf or LAGER[(f, kopf)]) else -10
+    if tolerierer: rw *= 0.5
+    s = rw
+    # Ressorts
+    meine = [r for r, h in halter.items() if h == f]
+    if not tolerierer:
+        rang = wichtig(f)
+        if "--wunschabzug" in sys.argv and not (SOND[0] and "--sondohnewunsch" in sys.argv):
+            # kein Bonus, nur Abzug, wenn ein Wunschressort nicht bei der Partei (oder ihrer Schwester) landet
+            def hat(r): return halter.get(r) is not None and schwester(f, halter.get(r))
+            ab = 0
+            erw = SITZE[f] / sum(SITZE[x] for x in combo) * 20
+            reichweite = erw >= 3 or "--reichweite" not in sys.argv   # großes Ressort nur, wenn es in Reichweite ist (S)
+            if CH[f]["typ"] in ("Karrierist", "Egoist") and reichweite:
+                if not any(hat(r) for r in GROSSE3): ab += 20
+                rest = [r for r in RANG[f] if r not in GROSSE3][:2]
+                if "--wunschanteil" in sys.argv: rest = rest[:max(0, round(erw / 2) - 1)]
+                for i, r in enumerate(rest):
+                    if not hat(r): ab += (10, 5)[i]
+            else:
+                eigen = rang if (CH[f]["typ"] not in ("Karrierist", "Egoist")) else [r for r in RANG[f] if r not in GROSSE3]
+                nw = max(1, min(3, round(erw / 2))) if "--wunschanteil" in sys.argv else 3   # so viele Wünsche, wie Ressorts zu erwarten sind (S)
+                for i, r in enumerate(eigen[:nw]):
+                    if not hat(r): ab += (20, 10, 5)[i]
+            s -= ab * (1.0 if "--wunsch_ungewichtet" in sys.argv else tg(f, 1))
+        else:
+            for r in meine:
+                i = rang.index(r)
+                s += {0: 20, 1: 10, 2: 5}.get(i, 0)
+        for b in BEDS[f]:
+            if not any(halter.get(b) == g and schwester(f, g) for g in combo): return -999, "Bedingung fehlt"
+        sitzanteil = SITZE[f] / sum(SITZE[x] for x in combo)
+        gew = sum(GEWICHT[r] for r in meine)
+        s += K('GEWICHT', 5) * (gew - sitzanteil * 20) * tg(f, 1) if f != kopf else 0
+        if f == kopf and "--hausgroll" in sys.argv: s -= grollkosten(kopf, halter, combo)
+        if f == kopf and KOPFG is not None:
+            # Verhandler (S): auch er hat eine Erwartung, das Amt des Ministerpräsidenten zählt dabei als Gewicht KOPFG
+            s += K('GEWICHT', 5) * (gew + KOPFG - sitzanteil * 20) * tg(f, 1)
+    # Koalitionsgesetz
+    if gesetz:
+        empf, g = gesetz
+        if empf == f:
+            bonus = 50 if ki_eigen(p, g) else 30
+            if typ == "Volkstribun": bonus *= 2
+            s += bonus
+        else:
+            hg = haltung(HAUPT[empf], g); hf = haltung(p, g)
+            if hf == -hg and hf != 0:
+                if TYP[p] == "Klientel" and ki_eigen(p, g): return -999, "Koalitionsgesetz gegen Kerninteresse"
+                ax = list(G[g]["achsen"]) or ["R"]; st = max(w(p, x) for x in ax)
+                k = {3: 20, 2: 10, 1: 0}[st]
+                if typ == "Überzeugter" and st == 3: k *= 3
+                if typ in ("Karrierist", "Egoist", "Strippenzieher"): k *= 0.5
+                if tolerierer: k *= 0.5
+                s -= k
+    # Beziehung
+    if f != kopf:
+        b = BW[(f, kopf)] - BWMITTE
+        s += b / 5 if (b < 0 or "--bwhalb" not in sys.argv) else b / 10
+    for q in combo:
+        if q not in (f, kopf) and BW[(f, q)] < 0: s += BW[(f, q)] / 5
+    for q in tolq:
+        if q != f and BW[(f, q)] < 0: s += HALB * BW[(f, q)] / 5   # Tolerierer zählen halb (S)
+    s -= groll(f, kopf) / 4 if f != kopf else sum(groll(kopf, q) for q in combo if q != kopf) / 4
+    if "--abloese" in sys.argv and f != kopf and kopf in KANDIDAT and f not in KANDIDAT:
+        # Ablösewille (S): wer diese Regierung stützt, hält den anderen Kandidaten fern
+        o = [k for k in KANDIDAT if k != kopf][0]
+        s += min(20, max(0, (BW[(f, kopf)] - BW[(f, o)]) / 5)) + groll(f, o) / 4
+    # Kerninteresse: Abzug statt roter Linie (S)
+    if TYP[p] == "Klientel" and "--ki_linie" not in sys.argv:
+        for q in combo:
+            if q == f: continue
+            for i, g in enumerate(PRIO[q]):
+                if ki_eigen(p, g) and haltung(p, g) != 0 and haltung(HAUPT[q], g) == -haltung(p, g):
+                    s -= (30 if i == 0 else 10) * tg(f, 0)
+    if "--prio_konflikt" in sys.argv and PRIO[f]:
+        g0 = PRIO[f][0]
+        for q in combo:
+            if q == f or not PRIO[q] or PRIO[q][0] != g0: continue
+            if haltung(HAUPT[q], g0) == -haltung(p, g0) != 0: s -= 30 * tg(f, 0)
+    # Ärger der Wähler
+    ae = aerger_sitze(f, [q for q in combo if q != f]) + HALB * aerger_sitze(f, [q for q in tolq if q != f])
+    s -= 5 * ae * (0.5 if tolerierer else 1) * tg(f, 2)
+    if "--junior" in sys.argv and f != kopf and SITZE[f] > SITZE[kopf]: return -999, "größere Partei nicht unter kleinerer"
+    if f == kopf and "--mp" in sys.argv:
+        s += K('MP', 50) * ((3 if CH[f]["typ"] == "Egoist" else tg(f, 1)) if "--typgewichte" in sys.argv else 1)   # Amt des Ministerpräsidenten
+    if "--egoist" in sys.argv and f != kopf and CH[f]["typ"] == "Egoist" and f in KANDIDAT:
+        if sum(SITZE[x] for x in combo) - SITZE[f] < 61: return -999, "Egoist verlangt Ministerpräsident oder Rotation"
+    if "--kandidat" in sys.argv and f in KANDIDAT and f != kopf:
+        s -= 20   # zweiter Kandidat als Juniorpartner ohne Rotation (S)
+    # Programm je Ressort
+    s += programm(f, halter, kopf) * tg(f, 0)
+    if f == kopf and "--polster" in sys.argv:
+        s += min(12, 2 * max(0, sum(SITZE[x] for x in combo) - 61))   # Polster über 61 (S)
+    return s, ""
+
+def standardangebot(kopf, combo, mit_gesetz=True):
+    set_reich(combo)
+    partner = [f for f in combo if f != kopf]
+    ges = sum(SITZE[x] for x in combo)
+    if "--schwesterbed" in sys.argv:
+        # Bedingungen, die schon eine größere Schwesterpartei hält, zählen nicht für die eigene Zahl (S)
+        def eigene(f): return [b for b in BEDS[f] if not any(g != f and SITZE[g] > SITZE[f] and b in BEDS[g] and schwester(f, g) for g in partner)]
+        anzahl = {f: max(1, round(SITZE[f] / ges * 10), len(eigene(f))) for f in partner}
+    else:
+        anzahl = {f: max(1, round(SITZE[f] / ges * 10), len(BEDS[f])) for f in partner}
+    while sum(anzahl.values()) > 9:
+        g = max(anzahl, key=lambda x: anzahl[x]); anzahl[g] -= 1
+    anzahl[kopf] = 10 - sum(anzahl[f] for f in partner)
+    benannt = {}
+    for f in sorted(partner, key=lambda x: -SITZE[x]):
+        for r in (BEDS[f] + [wichtig(f)[0]] if "--wunsch" in sys.argv else BEDS[f]):
+            if r and r not in BEDS[f] and r == wichtig(kopf)[0]: continue
+            if r and r not in benannt and sum(1 for x in benannt.values() if x == f) < anzahl[f]:
+                benannt[r] = f
+    halter = verteilen(kopf, partner, anzahl, benannt)
+    gesetz = None
+    if mit_gesetz:
+        best = None
+        for f in partner:
+            if not PRIO[f]: continue
+            g = PRIO[f][0]
+            ohne = summe(f, kopf, combo, halter, None)[0]
+            mit = summe(f, kopf, combo, halter, (f, g))[0]
+            kost = summe(kopf, kopf, combo, halter, None)[0] - summe(kopf, kopf, combo, halter, (f, g))[0]
+            if kost < 20:
+                key = -ohne if "--dringend" in sys.argv else mit - ohne
+                if best is None or key > best[0]: best = (key, (f, g))
+        gesetz = best[1] if best else None
+    if "--sparen" in sys.argv and mit_gesetz:
+        # Sparangebot (S): der Verhandler nimmt Partnern, die deutlich im Grünen liegen, Ressorts zurück, solange sie bei +SPAR bleiben
+        SP0 = K("SPAR", 10)
+        # Hebel des Verhandlers (S): wer keine markierte Option beim anderen Kandidaten hat, muss mit weniger zufrieden sein
+        def alt_option(f):
+            if _MARKS is None: return True
+            return any(c2[0] != kopf and f in c2 and all(x[0] for x in m.values()) for c2, m in _MARKS.items())
+        SPF = {f: (SP0 if alt_option(f) else K("SPAR_OHNE", 0)) for f in partner}
+        for _ in range(10):
+            best = None
+            for f in partner:
+                if anzahl[f] <= max(1, len(BEDS[f])): continue
+                na = dict(anzahl); na[f] -= 1; na[kopf] += 1
+                nb = {r: h for r, h in benannt.items() if not (h == f and r not in BEDS[f] and sum(1 for x in benannt.values() if x == f) > na[f])}
+                nh = verteilen(kopf, partner, na, nb)
+                sf = summe(f, kopf, combo, nh, gesetz)[0]
+                if sf >= SPF[f] and all(summe(g, kopf, combo, nh, gesetz)[0] >= SPF[g] or summe(g, kopf, combo, nh, gesetz)[0] >= summe(g, kopf, combo, halter, gesetz)[0] for g in partner):
+                    if best is None or sf > best[0]: best = (sf, na, nb, nh)
+            if not best: break
+            _, anzahl, benannt, halter = best
+    return {"anzahl": anzahl, "benannt": benannt, "halter": halter, "gesetz": gesetz}
+
+BWMITTE = float(next((a.split("=")[1] for a in sys.argv if a.startswith("--bwmitte=")), 0))
+GRENZE = {"pragmatisch": -25 * K("GRENZE", 1), "prinzipientreu": -15 * K("GRENZE", 1), "kompromisslos": -5 * K("GRENZE", 1)}
+MITGLIEDER = {"ZU": ["Awoda", "Hatnua"], "VL": ["Hadash", "Ra'am", "Balad", "Ta'al"], "JH": ["Jüdisches Heim", "Tkuma"]}
+if "--2026" in sys.argv: MITGLIEDER = dict(S26.MITGLIEDER)
+def grenze(f):
+    """Eine gemeinsame Fraktion geht nur rein, wenn auch ihr strengstes Mitglied mitgeht (S, neu im Test)."""
+    return max(GRENZE[D["CHEFS"][p]["anteil"]] for p in MITGLIEDER.get(f, [HAUPT[f]]))
+
+import contextlib
+@contextlib.contextmanager
+def als_mitglied(f, p):
+    """Rechnet die Fraktion f vorübergehend mit den Daten ihres Mitglieds p."""
+    alt = (HAUPT[f], CH[f], RANG[f], WR[f], BEDS[f], {k: v for k, v in BW.items() if f in k})
+    HAUPT[f] = p; CH[f] = D["CHEFS"][p]; WR[f] = wunschressorts(p)
+    RANG[f] = sorted(RESSORTS, key=lambda r: -WR[f][1][r]); BEDS[f] = []  # Bedingung setzt die größte Partei, kleinere Mitglieder nur Wünsche
+    for g in F:
+        BW[(f, g)] = bw(f, g); BW[(g, f)] = bw(g, f)
+    try: yield
+    finally:
+        HAUPT[f], CH[f], RANG[f], WR[f], BEDS[f], b = alt
+        BW.update(b)
+
+def sondierung():
+    """Markierungen ohne verdeckten Wert und ohne Koalitionsgesetz."""
+    SOND[0] = True
+    marks = {}
+    for kopf in KANDIDAT:
+        for c in kombis(kopf):
+            ang = standardangebot(kopf, c, mit_gesetz=False)
+            m = {}
+            rl = rote_linie(c)
+            for f in c:
+                s, why = summe(f, kopf, c, ang["halter"], None)
+                ok = s >= grenze(f) and not rl
+                if "--mitglieder" in sys.argv:
+                    ok = s >= GRENZE[CH[f]["anteil"]] and not rl
+                    for p in MITGLIEDER.get(f, [])[1:]:
+                        with als_mitglied(f, p):
+                            sp = summe(f, kopf, c, ang["halter"], None)[0]
+                        ok = ok and sp >= GRENZE[D["CHEFS"][p]["anteil"]]
+                m[f] = (ok, round(s, 1))
+            marks[c] = m
+    if "--toleranz" in sys.argv:
+        for kopf in KANDIDAT:
+            if "--minderheit_immer" in sys.argv or not any(c[0] == kopf and all(x[0] for x in m.values()) for c, m in marks.items()):
+                marks.update(minderheit_marks(kopf))
+    SOND[0] = False
+    return marks
+
+def teile(c):
+    """Schlüssel einer Option in Partner und Tolerierer trennen (Tolerierer mit ~)."""
+    return tuple(x for x in c if not x.startswith("~")), tuple(x[1:] for x in c if x.startswith("~"))
+
+def minderheit_kombis(kopf):
+    out = []
+    rest = [f for f in F if f != kopf]
+    for n in range(0, len(rest) + 1):
+        for pc in itertools.combinations(rest, n):
+            P = (kopf,) + pc; sp = sum(SITZE[x] for x in P)
+            if sp >= 61: continue
+            andere = [f for f in rest if f not in pc]
+            for k in (1, 2):
+                for tc in itertools.combinations(andere, k):
+                    ges = sp + sum(SITZE[x] for x in tc)
+                    if ges < 61: continue
+                    ueber = sum(1 for x in pc + tc if ges - SITZE[x] >= 61)
+                    if ueber > MAX_UEBER: continue
+                    out.append(P + tuple("~" + t for t in tc))
+    return out
+
+def mark_ok(f, s, kopf, P, halter, T, als_tol):
+    ok = s >= GRENZE[CH[f]["anteil"]]
+    for p in MITGLIEDER.get(f, [])[1:]:
+        with als_mitglied(f, p):
+            if als_tol: sp = summe(f, kopf, P + (f,), halter, None, tol=(f,), tolq=[t for t in T if t != f])[0]
+            else: sp = summe(f, kopf, P, halter, None, tolq=T)[0]
+        ok = ok and sp >= GRENZE[D["CHEFS"][p]["anteil"]]
+    return ok
+
+def minderheit_marks(kopf):
+    marks = {}
+    for c in minderheit_kombis(kopf):
+        P, T = teile(c)
+        ang = standardangebot(kopf, P, mit_gesetz=False)
+        rl = rote_linie(P) or any(groll(t, kopf) >= 60 for t in T)
+        m = {}
+        for f in P:
+            s, why = summe(f, kopf, P, ang["halter"], None, tolq=T)
+            m[f] = (mark_ok(f, s, kopf, P, ang["halter"], T, False) and not rl, round(s, 1))
+        for t in T:
+            s, why = summe(t, kopf, P + (t,), ang["halter"], None, tol=(t,), tolq=[x for x in T if x != t])
+            m["~" + t] = (mark_ok(t, s, kopf, P, ang["halter"], T, True) and not rl, round(s, 1))
+        marks[c] = m
+    return marks
+
+def dreieck_cdf(x):
+    w = 20 * K('VERDECKT', 0.5)   # verdeckter Wert, zwei Würfe, v213 von -5 bis +5, zusammen -10 bis +10
+    if x <= -w: return 0.0
+    if x >= w: return 1.0
+    return (x + w) ** 2 / (2 * w * w) if x <= 0 else 1 - (w - x) ** 2 / (2 * w * w)
+
+def zugestehen(kopf, c, f, benannt, anzahl, gesetz, halter):
+    for art in ("ressort", "gesetz", "gewicht"):
+        nb, nan, nges = dict(benannt), dict(anzahl), gesetz
+        if art == "ressort":
+            kand = wichtig(f)[:3] if "--bestesfreies" in sys.argv else wichtig(f)[:1]
+            frei = [x for x in kand if halter.get(x) != f and not ("--schutz" in sys.argv and x == wichtig(kopf)[0])
+                      and not (x in nb and nb[x] != kopf)]
+            r = frei[0] if frei else None
+            if "--kompromiss" in sys.argv and frei:
+                # Kompromiss (S): das leichteste Wunschressort, das die Lücke schließt, sonst das, das am meisten bringt
+                def probe(x):
+                    nb2 = {k: v for k, v in nb.items() if k != x}; nb2[x] = f; nan2 = dict(nan)
+                    if sum(1 for y in nb2.values() if y == f) > nan2[f]: nan2[f] += 1; nan2[kopf] -= 1
+                    if nan2[kopf] < 1: return -999
+                    return summe(f, kopf, c, verteilen(kopf, c[1:], nan2, nb2), gesetz)[0]
+                ok = sorted([x for x in frei if probe(x) >= 0], key=lambda x: GEWICHT[x])
+                r = ok[0] if ok else max(frei, key=probe)
+            if r is None: continue
+            nb = {k: v for k, v in nb.items() if k != r}; nb[r] = f
+            if sum(1 for x in nb.values() if x == f) > nan[f]: nan[f] += 1; nan[kopf] -= 1
+        elif art == "gesetz":
+            if gesetz is not None or not PRIO[f]: continue
+            nges = (f, PRIO[f][0])
+        else:
+            if nan[kopf] <= 1: continue
+            nan[f] += 1; nan[kopf] -= 1
+        if nan[kopf] < 1: continue
+        nh = verteilen(kopf, c[1:], nan, nb)
+        if "--umverteilen" in sys.argv and art != "gesetz" and nan[kopf] < anzahl[kopf]:
+            # Umverteilen (S): statt selbst abzugeben, nimmt der Verhandler einem Partner, der deutlich im Grünen liegt, ein Ressort.
+            # Ohne Alternative beim anderen Kandidaten muss der Partner mit weniger Abstand zufrieden sein
+            best = (summe(kopf, kopf, c, nh, nges)[0], nb, nan, nh)
+            for g in c[1:]:
+                if g == f or nan[g] <= max(1, len(BEDS[g])): continue
+                na2 = dict(nan); na2[g] -= 1; na2[kopf] += 1
+                nb2 = {r: h for r, h in nb.items() if not (h == g and r not in BEDS[g] and sum(1 for x in nb.values() if x == g) > na2[g])}
+                nh2 = verteilen(kopf, c[1:], na2, nb2)
+                altg = _MARKS is not None and any(c2[0] != kopf and g in c2 and all(x[0] for x in m.values()) for c2, m in _MARKS.items())
+                if summe(g, kopf, c, nh2, nges)[0] < (K("SPAR", 10) if altg else K("SPAR_OHNE", 0)): continue
+                if summe(f, kopf, c, nh2, nges)[0] < summe(f, kopf, c, nh, nges)[0]: continue
+                o = summe(kopf, kopf, c, nh2, nges)[0]
+                if o > best[0]: best = (o, nb2, na2, nh2)
+            _, nb, nan, nh = best
+        if summe(kopf, kopf, c, nh, nges)[0] >= 0:
+            return nb, nan, nges, nh
+    return None
+
+def nachbessern(kopf, c, ang, verdeckt, aufgedeckt):
+    benannt, anzahl, gesetz, halter = dict(ang["benannt"]), dict(ang["anzahl"]), ang["gesetz"], ang["halter"]
+    if "--nachbessern" in sys.argv:
+        for _ in range(3):
+            def real(f): return summe(f, kopf, c, halter, gesetz)[0] + verdeckt[(f, kopf)]
+            schwach = [f for f in c[1:] if (f, kopf) in aufgedeckt and real(f) < (5 if CH[f]["typ"] == "Strippenzieher" else 0)]
+            if not schwach: break
+            z = zugestehen(kopf, c, min(schwach, key=real), benannt, anzahl, gesetz, halter)
+            if not z: break
+            benannt, anzahl, gesetz, halter = z
+    return {"benannt": benannt, "anzahl": anzahl, "gesetz": gesetz, "halter": halter}
+
+_MARKS = None
+POKER = "--poker" in sys.argv
+PSTAT = {"pokert": 0, "bekommt": 0, "nein": 0, "geht": 0, "wer": Counter()}
+_ANG = {}
+WER = [None]
+def formation(seed, log=False):
+    global _MARKS
+    rnd = random.Random(seed)
+    if _MARKS is None: _MARKS = sondierung()
+    marks = _MARKS
+    # Empfehlungen
+    empf = {}
+    plan = {}
+    if "--plan" in sys.argv:
+        # erste Wahl jedes Kandidaten nach seinem Wert und der Erfolgschance aus den öffentlichen Markierungen
+        for k in KANDIDAT:
+            opts = []
+            for c, m in marks.items():
+                if c[0] != k or not all(x[0] for x in m.values()): continue
+                ch = 1.0
+                for f in c[1:]: ch *= 1 - dreieck_cdf(-15 - m[f][1])
+                opts.append((m[k][1] * ch, m[k][1], c))
+            if opts: plan[k] = max(opts)[2]
+    for f in F:
+        if f in KANDIDAT: empf[f] = f; continue
+        if "--plan" in sys.argv:
+            drin = [(marks[c][f][1], k) for k, c in plan.items() if f in c and marks[c][f][0]]
+            if drin: empf[f] = max(drin)[1]; continue
+            empf[f] = None
+            if "--uebel" in sys.argv:
+                lag = [k for k in KANDIDAT if LAGER[(f, k)]]
+                if len(lag) == 1:
+                    k = lag[0]; o = [x for x in KANDIDAT if x != k][0]
+                    abst = {"pragmatisch": 20, "prinzipientreu": 40, "kompromisslos": None}[CH[f]["anteil"]]
+                    if abst is not None and BW[(f, k)] - BW[(f, o)] >= abst: empf[f] = k
+            continue
+        best = None
+        for c, m in marks.items():
+            moeglich = all(x[0] for x in m.values()) if "--empf_alle" in sys.argv else True
+            if f in m and m[f][0] and moeglich:
+                if best is None or m[f][1] > best[0]: best = (m[f][1], c[0])
+        empf[f] = best[1] if best else None
+    zaehl = Counter()
+    for f, k in empf.items():
+        if k: zaehl[k] += SITZE[f]
+    WER[0] = dict(empf)
+    ordnung = sorted(KANDIDAT, key=lambda k: -zaehl[k])
+    versuche = [(ordnung[0], 3), (ordnung[1], 2)]
+    verdeckt = {}; aufgedeckt = set(); gescheitert = set(); versucht = set()
+    nr = 0
+    for kopf, n in versuche:
+        for v in range(n):
+            nr += 1
+            opts = [c for c, m in marks.items() if c[0] == kopf and all(x[0] for x in m.values()) and (c not in gescheitert or "--nachbessern" in sys.argv)]
+            if not opts: continue
+            def hv(f):
+                if (f, kopf) not in verdeckt: verdeckt[(f, kopf)] = K('VERDECKT', 0.5) * (rnd.uniform(-10, 10) + rnd.uniform(-10, 10))
+                return verdeckt[(f, kopf)]
+            bewertet = []
+            for c in opts:
+                if (kopf, c) not in _ANG: _ANG[(kopf, c)] = standardangebot(kopf, c)
+                ang = nachbessern(kopf, c, _ANG[(kopf, c)], verdeckt, aufgedeckt)
+                own = summe(kopf, kopf, c, ang["halter"], ang["gesetz"])[0]
+                ch = 1.0
+                for f in c[1:]:
+                    s = summe(f, kopf, c, ang["halter"], ang["gesetz"])[0]
+                    if (f, kopf) in aufgedeckt: ch *= 1.0 if s + verdeckt[(f, kopf)] >= -15 else 0.0
+                    else: ch *= 1 - dreieck_cdf(-15 - s)
+                bewertet.append((max(own, 0.1) * ch, own, c, ang))
+            bewertet.sort(key=lambda x: (-x[0], -x[1]))
+            wert, own, c, ang = bewertet[0]
+            if wert <= 0: gescheitert.add(c); continue
+            set_reich(c)
+            # Antworten mit bis zu 2 Runden Gegenangeboten
+            halter, gesetz, anzahl, benannt = ang["halter"], ang["gesetz"], dict(ang["anzahl"]), dict(ang["benannt"])
+            angebot_key = (c, tuple(sorted(benannt.items())), tuple(sorted(anzahl.items())), gesetz)
+            if angebot_key in versucht: gescheitert.add(c); continue
+            versucht.add(angebot_key)
+            ok = False; gepokert = set()
+            def jag(f): return 5 if CH[f]["typ"] == "Strippenzieher" else 0
+            for runde in range(3):
+                antw = {}
+                for f in c[1:]:
+                    s = summe(f, kopf, c, halter, gesetz)[0] + hv(f)
+                    ja = jag(f)
+                    antw[f] = "ja" if s >= ja else ("gegen" if s >= -15 else "nein")
+                    if POKER and runde == 0 and antw[f] == "ja" and TYPGEW[CH[f]["typ"]][1] >= 1.5 and sum(SITZE[x] for x in c) - SITZE[f] < 61:
+                        antw[f] = "gegen"; gepokert.add(f); PSTAT["pokert"] += 1
+                    else:
+                        aufgedeckt.add((f, kopf))
+                if gepokert and all(antw[f] != "nein" for f in c[1:]):
+                    # Pokern (S): Erwartungswert. Nachgeben: Zugeständnis an den Pokernden, die anderen antworten nach ihrer bekannten Summe.
+                    # Nein: mit der Wahrscheinlichkeit einer echten Drohung bleibt die beste Alternative ohne ihn
+                    def wert(hal, ges):
+                        ch = 1.0
+                        for f in c[1:]:
+                            if f in gepokert: continue
+                            sf = summe(f, kopf, c, hal, ges)[0] + hv(f)
+                            ch *= 1.0 if sf >= jag(f) else (0.5 if sf >= -15 else 0.0)
+                        return max(summe(kopf, kopf, c, hal, ges)[0], 0.1) * ch
+                    alt = 0.0
+                    for c2, m2 in marks.items():
+                        if c2[0] != kopf or c2 == c or c2 in gescheitert or any(x in c2 for x in gepokert) or not all(x[0] for x in m2.values()): continue
+                        if (kopf, c2) not in _ANG: _ANG[(kopf, c2)] = standardangebot(kopf, c2)
+                        a2 = _ANG[(kopf, c2)]; ch2 = 1.0
+                        for f in c2[1:]: ch2 *= 1 - dreieck_cdf(-15 - summe(f, kopf, c2, a2["halter"], a2["gesetz"])[0])
+                        alt = max(alt, max(summe(kopf, kopf, c2, a2["halter"], a2["gesetz"])[0], 0.1) * ch2)
+                    echt = 1.0
+                    for f in gepokert: echt *= 1 - dreieck_cdf(jag(f) - summe(f, kopf, c, halter, gesetz)[0])
+                    ev_nein = wert(halter, gesetz) * echt + (1 - echt) * alt
+                    best = None
+                    for f in gepokert:
+                        z = zugestehen(kopf, c, f, benannt, anzahl, gesetz, halter)
+                        if z and (best is None or wert(z[3], z[2]) > best[0]): best = (wert(z[3], z[2]), f, z)
+                    if best and best[0] >= ev_nein:
+                        benannt, anzahl, gesetz, halter = best[2]; PSTAT["bekommt"] += 1; PSTAT["wer"][best[1]] += 1
+                    else:
+                        PSTAT["nein"] += 1
+                        if any(summe(f, kopf, c, halter, gesetz)[0] + hv(f) < jag(f) for f in gepokert):
+                            PSTAT["geht"] += 1; antw = {f: "nein" for f in c[1:]}
+                    for f in gepokert: aufgedeckt.add((f, kopf))
+                    gepokert = set()
+                    if any(a == "nein" for a in antw.values()): break
+                    continue
+                if all(a == "ja" for a in antw.values()): ok = True; break
+                if any(a == "nein" for a in antw.values()) or runde == 2: break
+                # Gegenangebote einarbeiten, solange der Verhandler nicht unter 0 fällt
+                for f in [x for x in c[1:] if antw[x] == "gegen"]:
+                    z = zugestehen(kopf, c, f, benannt, anzahl, gesetz, halter)
+                    if z: benannt, anzahl, gesetz, halter = z
+            if log:
+                print(f"Versuch {nr} {kopf}: {c} -> {'ok' if ok else antw}")
+            if not ok and "--nachbessern" not in sys.argv: gescheitert.add(c)
+            if ok:
+                return {"kopf": kopf, "combo": c, "halter": halter, "gesetz": gesetz, "versuch": nr, "empf": dict(zaehl), "marks": marks}
+    return {"kopf": None, "combo": None, "versuch": nr, "empf": dict(zaehl), "marks": marks}
+
+# ---- Regierungsbildung mit Tolerierern (Test 2026) ----
+_MIN = {}
+def gesetz_min(kopf, P, T, halter):
+    best = None
+    base_k = summe(kopf, kopf, P, halter, None, tolq=T)[0]
+    for f in list(P[1:]) + list(T):
+        if not PRIO[f]: continue
+        g = PRIO[f][0]
+        if f in T:
+            ohne = summe(f, kopf, P + (f,), halter, None, tol=(f,), tolq=[x for x in T if x != f])[0]
+            mit = summe(f, kopf, P + (f,), halter, (f, g), tol=(f,), tolq=[x for x in T if x != f])[0]
+        else:
+            ohne = summe(f, kopf, P, halter, None, tolq=T)[0]; mit = summe(f, kopf, P, halter, (f, g), tolq=T)[0]
+        kost = base_k - summe(kopf, kopf, P, halter, (f, g), tolq=T)[0]
+        if kost < 20 and (best is None or mit - ohne > best[0]): best = (mit - ohne, (f, g))
+    return best[1] if best else None
+
+def s_partner(f, kopf, P, T, halter, gesetz): return summe(f, kopf, P, halter, gesetz, tolq=T)[0]
+def s_tol(t, kopf, P, T, halter, gesetz): return summe(t, kopf, P + (t,), halter, gesetz, tol=(t,), tolq=[x for x in T if x != t])[0]
+
+def formation_tol(seed, log=False):
+    global _MARKS
+    rnd = random.Random(seed)
+    if _MARKS is None: _MARKS = sondierung()
+    marks = dict(_MARKS)
+    def alle_ok(m): return all(x[0] for x in m.values())
+    plan = {}
+    for k in KANDIDAT:
+        opts = []
+        for c, m in marks.items():
+            if c[0] != k or not alle_ok(m): continue
+            ch = 1.0
+            for f in c[1:]: ch *= 1 - dreieck_cdf(-15 - m[f][1])
+            opts.append((m[k][1] * ch, m[k][1], c))
+        if opts: plan[k] = max(opts)[2]
+    empf = {}
+    for f in F:
+        if f in KANDIDAT: empf[f] = f; continue
+        drin = []
+        for k, c in plan.items():
+            key = f if f in c else ("~" + f if "~" + f in c else None)
+            if key and marks[c][key][0]: drin.append((marks[c][key][1], k))
+        if drin: empf[f] = max(drin)[1]; continue
+        empf[f] = None
+        lag = [k for k in KANDIDAT if LAGER[(f, k)]]
+        if len(lag) == 1:
+            k = lag[0]; o = [x for x in KANDIDAT if x != k][0]
+            abst = {"pragmatisch": 20, "prinzipientreu": 40, "kompromisslos": None}[CH[f]["anteil"]]
+            if abst is not None and BW[(f, k)] - BW[(f, o)] >= abst: empf[f] = k
+    zaehl = Counter()
+    for f, k in empf.items():
+        if k: zaehl[k] += SITZE[f]
+    ordnung = sorted(KANDIDAT, key=lambda k: -zaehl[k])
+    versuche = [(ordnung[0], 3), (ordnung[1], 2)]
+    verdeckt = {}; aufgedeckt = set(); versucht = set(); fehl = set()
+    nr = 0; protokoll = []
+    def hv(f, kopf):
+        if (f, kopf) not in verdeckt: verdeckt[(f, kopf)] = K('VERDECKT', 0.5) * (rnd.uniform(-10, 10) + rnd.uniform(-10, 10))
+        return verdeckt[(f, kopf)]
+    for kopf, n in versuche:
+        for v in range(n):
+            nr += 1
+            mehr = [c for c, m in marks.items() if c[0] == kopf and alle_ok(m) and not teile(c)[1]]
+            if "--minderheit_nach_scheitern" in sys.argv and all(c in fehl for c in mehr):
+                if kopf not in _MIN: _MIN[kopf] = minderheit_marks(kopf)
+                for c, m in _MIN[kopf].items(): marks.setdefault(c, m)
+            opts = [c for c, m in marks.items() if c[0] == kopf and alle_ok(m)]
+            if not opts: protokoll.append((nr, kopf, None, "keine Option")); continue
+            bewertet = []
+            for c in opts:
+                P, T = teile(c)
+                if (kopf, c) not in _ANG:
+                    a = standardangebot(kopf, P, mit_gesetz=not T)
+                    if T: a["gesetz"] = gesetz_min(kopf, P, T, a["halter"])
+                    _ANG[(kopf, c)] = a
+                ang = _ANG[(kopf, c)] if T else nachbessern(kopf, P, _ANG[(kopf, c)], verdeckt, aufgedeckt)
+                own = summe(kopf, kopf, P, ang["halter"], ang["gesetz"], tolq=T)[0]
+                ch = 1.0
+                for f in P[1:] + T:
+                    s = s_tol(f, kopf, P, T, ang["halter"], ang["gesetz"]) if f in T else s_partner(f, kopf, P, T, ang["halter"], ang["gesetz"])
+                    if (f, kopf) in aufgedeckt: ch *= 1.0 if s + verdeckt[(f, kopf)] >= -15 else 0.0
+                    else: ch *= 1 - dreieck_cdf(-15 - s)
+                bewertet.append((max(own, 0.1) * ch, own, c, ang))
+            bewertet.sort(key=lambda x: (-x[0], -x[1]))
+            wert, own, c, ang = bewertet[0]
+            P, T = teile(c)
+            if wert <= 0: fehl.add(c); protokoll.append((nr, kopf, c, "Wert 0")); continue
+            set_reich(P)
+            halter, gesetz, anzahl, benannt = ang["halter"], ang["gesetz"], dict(ang["anzahl"]), dict(ang["benannt"])
+            key = (c, tuple(sorted(benannt.items())), tuple(sorted(anzahl.items())), gesetz)
+            if key in versucht: fehl.add(c); protokoll.append((nr, kopf, c, "schon versucht")); continue
+            versucht.add(key)
+            ok = False; antw = {}; stimmen = None
+            for runde in range(3):
+                antw = {}
+                for f in P[1:]:
+                    s = s_partner(f, kopf, P, T, halter, gesetz) + hv(f, kopf); aufgedeckt.add((f, kopf))
+                    ja = 5 if CH[f]["typ"] == "Strippenzieher" else 0
+                    antw[f] = "ja" if s >= ja else ("gegen" if s >= -15 else "nein")
+                for t in T:
+                    s = s_tol(t, kopf, P, T, halter, gesetz) + hv(t, kopf); aufgedeckt.add((t, kopf))
+                    antw["~" + t] = "ja" if s >= 0 else ("ent" if s >= -15 else "nein")
+                ja_s = sum(SITZE[x] for x in P) + sum(SITZE[t] for t in T if antw["~" + t] == "ja")
+                nein_s = 120 - sum(SITZE[x] for x in P) - sum(SITZE[t] for t in T) + sum(SITZE[t] for t in T if antw["~" + t] == "nein")
+                stimmen = (ja_s, nein_s)
+                partner_ok = all(antw[f] == "ja" for f in P[1:])
+                if partner_ok and ja_s > nein_s: ok = True; break
+                if any(antw[f] == "nein" for f in P[1:]) or runde == 2: break
+                geaendert = False
+                for f in [x for x in P[1:] if antw[x] == "gegen"]:
+                    z = zugestehen(kopf, P, f, benannt, anzahl, gesetz, halter)
+                    if z: benannt, anzahl, gesetz, halter = z; geaendert = True
+                if partner_ok and gesetz is None:
+                    for t in sorted(T, key=lambda x: -SITZE[x]):
+                        if PRIO[t] and summe(kopf, kopf, P, halter, (t, PRIO[t][0]), tolq=T)[0] >= 0:
+                            gesetz = (t, PRIO[t][0]); geaendert = True; break
+                if not geaendert: break
+            protokoll.append((nr, kopf, c, "ok" if ok else dict(antw), stimmen))
+            if log: print(f"Versuch {nr} {kopf}: {c} -> {'ok' if ok else antw} Stimmen {stimmen}")
+            if not ok: fehl.add(c)
+            if ok:
+                return {"kopf": kopf, "combo": c, "halter": halter, "gesetz": gesetz, "versuch": nr, "empf": dict(zaehl), "wer": empf,
+                        "stimmen": stimmen, "protokoll": protokoll, "plan": plan}
+    return {"kopf": None, "combo": None, "versuch": nr, "empf": dict(zaehl), "wer": empf, "protokoll": protokoll, "plan": plan}
+
+def lauf_tol(N):
+    r0 = formation_tol(0, log=True)
+    print("Empfehlungen", r0["empf"], r0["wer"])
+    print("Erste Wahl", r0["plan"])
+    erg = Counter(); ress = defaultdict(Counter); ges = Counter(); vers = Counter(); st = Counter()
+    for i in range(N):
+        r = formation_tol(i)
+        key = "+".join(r["combo"]) if r["combo"] else "Neuwahl"
+        erg[key] += 1; vers[r["versuch"]] += 1
+        if r["combo"]:
+            ges[str(r["gesetz"])] += 1; st[str(r["stimmen"])] += 1
+            for rr, h in r["halter"].items(): ress[rr][h] += 1
+    print("Ergebnisse", erg.most_common(10))
+    print("Versuche", sorted(vers.items()))
+    print("Stimmen", st.most_common(5))
+    print("Koalitionsgesetz", ges.most_common(5))
+    for rr in RESSORTS: print(f"  {rr:32}", ress[rr].most_common(3))
+
+if __name__ == "__main__" and "--toleranz" in sys.argv:
+    lauf_tol(int(sys.argv[1]) if len(sys.argv) > 1 else 1000); sys.exit()
+if __name__ == "__main__":
+    N = int(sys.argv[1]) if len(sys.argv) > 1 else 1000
+    r0 = formation(0, log=True)
+    erg = Counter(); ress = defaultdict(Counter); ges = Counter(); vers = Counter()
+    for i in range(N):
+        r = formation(i)
+        key = "+".join(r["combo"]) if r["combo"] else "Neuwahl"
+        erg[key] += 1; vers[r["versuch"]] += 1
+        if r["combo"]:
+            ges[str(r["gesetz"])] += 1
+            for rr, h in r["halter"].items(): ress[rr][h] += 1
+    print("Empfehlungen", r0["empf"], WER[0])
+    if POKER: print("Pokern", PSTAT)
+    print("Ergebnisse", erg.most_common(8))
+    print("Versuche", sorted(vers.items()))
+    print("Koalitionsgesetz", ges.most_common(5))
+    for rr in RESSORTS: print(f"  {rr:32}", ress[rr].most_common(3))
+

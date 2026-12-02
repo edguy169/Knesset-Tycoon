@@ -1,0 +1,147 @@
+"""Koalitionszufriedenheit, Abstimmungen im Takt, jährliche Bestätigung (Konzept v322).
+Übergang: Neuwahlanreiz und Rauswurf fehlen noch, Nachverhandlung über eine neue Regierungsbildung."""
+import datetime
+from .regierung import _V, FRAKTION_DER_LISTE
+from . import gesetze as GZ
+
+def stufe(z, typ):
+    if z >= 50: return 1
+    if z >= 30: return 2
+    if z >= 15: return 3
+    return 3 if (typ == "Karrierist" and z >= 5) else 4
+
+def start(s, r):
+    """Startwert 60 plus halbe Summe aus der Sondierung, gekappt auf 40 bis 90."""
+    s.zufrieden = {}; s.runden = {f: 0 for f in r["combo"]}; s.erledigt = getattr(s, "erledigt", {})
+    m = r["marks"].get(r["combo"], {})
+    for f in r["combo"][1:]:
+        summe = m.get(f, (True, 0.0))[1]
+        s.zufrieden[f] = max(40.0, min(90.0, 60 + summe / 2))
+    s.naechste_runde = s.datum + datetime.timedelta(weeks=8); s.laufend = None
+    s.bestaetigung = s.datum + datetime.timedelta(days=365)
+
+def sitze_f(s):
+    out = {f: 0 for f in FRAKTION_DER_LISTE.values()}
+    out.update({FRAKTION_DER_LISTE[L]: n for L, n in s.sitze.items() if L in FRAKTION_DER_LISTE})
+    return out
+
+def wer_ist_dran(s):
+    koal = s.regierung["koalition"]; sz = sitze_f(s)
+    return max(koal, key=lambda f: sz[f] / (s.runden[f] + 1))
+
+def einbringen(s):
+    koal = s.regierung["koalition"]; halter = s.regierung["ressorts"] or {}; sz = sitze_f(s)
+    for _ in range(len(koal)):
+        f = wer_ist_dran(s); s.runden[f] += 1
+        ress = "alle" if f == koal[0] else [r for r, h in halter.items() if h == f]
+        from . import land as LD
+        druck = LD.druck_gesetze(s, ress, f)
+        # v334: ein Gesetz unter Druck höchstens einmal im Jahr, Erhöhungen von Budgets nur, wenn sie bezahlt sind (Defizit unter 3 %) (S)
+        zuletzt = getattr(s, "druck_zuletzt", {})
+        druck = [(g, d) for g, d in druck if not (g in zuletzt and s.datum < zuletzt[g])
+                 and not (d > 0 and g in LD.BUDGET and s.land["defizit"] >= 3)]
+        sperre = getattr(s, "druck_sperre", {})
+        normal = [(g, GZ.richtung(f, g, s.erledigt)) for g in GZ.auswahl(f, ress, s.erledigt)
+                  if not (g in sperre and GZ.richtung(f, g, s.erledigt) == -sperre[g][1]
+                          and (sperre[g][2] == s.status.get("washington_amt", 0) or sperre[g][0] == tuple(s.regierung.get("koalition") or ())))]
+        # v335: unter einer neuen Regierung in Washington darf sie zurück bis zur Stufe vor dem Druck, den auslösenden Schritt
+        # erst mit einer neuen eigenen Koalition (Ü: über die Koalition als Sperre, da der Schritt die Rücknahme umkehrt)
+        kand = druck + normal
+        s._druck_kand = set(druck)
+        for g, d in kand:
+            fa = {q: GZ.farbe(q, g, d, s.erledigt, stufe(s.zufrieden.get(q, 60), _V.CH[q]["typ"])) for q in koal if q != f}
+            dafuer = sz[f] + sum(sz[q] for q, (c, v) in fa.items() if c in ("grün", "orange"))
+            dafuer += sum(n for q, n in sz.items() if q not in koal and GZ.richtung(q, g, s.erledigt) == d)
+            if dafuer >= 61 and not any(c == "schwarz" for c, v in fa.values()):
+                s.laufend = (f, g, d, s.datum + datetime.timedelta(weeks=4)); s.melde(f"{f} bringt {g} ein"); return
+        s.melde(f"{f} passt")
+
+def abstimmen(s):
+    f, g, d, _ = s.laufend; s.laufend = None
+    koal = s.regierung["koalition"]; sz = sitze_f(s)
+    fa = {q: GZ.farbe(q, g, d, s.erledigt, stufe(s.zufrieden.get(q, 60), _V.CH[q]["typ"])) for q in koal if q != f}
+    ja = sz[f] + sum(sz[q] for q, (c, v) in fa.items() if c in ("grün", "orange"))
+    ja += sum(n for q, n in sz.items() if q not in koal and GZ.richtung(q, g, s.erledigt) == d)
+    durch = ja > 60
+    if durch and (g, d) in getattr(s, "_druck_kand", set()):
+        # v333: unter Druck beschlossen, ein Jahr lang wird die Gegenrichtung nicht aus den Prioritäten eingebracht (S)
+        s.druck_zuletzt = getattr(s, "druck_zuletzt", {}); s.druck_zuletzt[g] = s.datum + datetime.timedelta(days=365)
+        # v334: unter Druck der USA zurückgenommen, bleibt es gesperrt, bis in Washington eine neue Regierung im Amt ist
+        s.druck_sperre = getattr(s, "druck_sperre", {}); s.druck_sperre[g] = (tuple(s.regierung.get("koalition") or ()), d, s.status.get("washington_amt", 0))
+    if durch:
+        from . import milieus
+        ax = GZ.A.G[g]["achsen"]
+        vorher = {a: (e["start"] if e["betrag"] else e["opts"][e["start"]][1]) for a, e in ax.items()}
+        GZ.anwenden(g, d, s.erledigt)
+        s._d = d; milieus.beschluss(s, g, vorher)
+        from . import themen; themen.empoerung_beschluss(s, g, d)
+        from . import politiker
+        dafuer = [f] + [q for q, (c, v) in fa.items() if c in ("grün", "orange")] + [q for q in sz if q not in koal and GZ.richtung(q, g, s.erledigt) == d]
+        politiker.entscheidung(s, g, vorher, dafuer)
+        if f in s.zufrieden: s.zufrieden[f] += 10 if _V.CH[f]["typ"] == "Strippenzieher" else 5
+    elif f in s.zufrieden: s.zufrieden[f] -= 10
+    for q, (c, v) in fa.items():
+        if q in s.zufrieden and (c == "orange" or (c == "rot" and durch)): s.zufrieden[q] += v
+        if c == "schwarz" and durch: s.zufrieden[q] = -1
+    for q in s.zufrieden: s.zufrieden[q] = max(0.0, min(100.0, s.zufrieden[q]))   # Skala 0 bis 100
+    s.melde(f"{g} {'angenommen' if durch else 'abgelehnt'} ({ja} dafür)")
+
+TG = {"Loyalist": (1, 1, 1), "Karrierist": (0.5, 2, 1), "Egoist": (0.5, 1.5, 1.5), "Überzeugter": (2, 0.5, 0.5),
+      "Volkstribun": (1, 0.5, 2), "Strippenzieher": (1, 1.5, 1)}
+GEWICHT_R = {"Verteidigung": 3, "Finanzen": 3, "Außen": 3, "Justiz": 2, "Bildung": 2, "Inneres": 2, "Bau, Verkehr und Infrastruktur": 2,
+             "Gesundheit": 1, "Wirtschaft und Soziales": 1, "Religionsangelegenheiten": 1}
+
+def neuwahlanreiz(s):
+    """Neuwahlanreiz je Fraktion (S, Übergang): Gewinn an Sitzen nach der letzten Umfrage gegen das, was sie jetzt hält,
+    mal Restzeit. Fehlen noch Chance zu regieren und Regierungswille."""
+    if not s.umfragen: return {}
+    poll = {FRAKTION_DER_LISTE[L]: n for L, n in s.umfragen[-1][1].items() if L in FRAKTION_DER_LISTE}
+    sz = sitze_f(s); koal = s.regierung["koalition"]; halter = s.regierung.get("ressorts") or {}
+    t = s.termine.get("knesset"); rest = max(0.0, (t - s.datum).days / (4 * 365)) if t else 0.0
+    out = {}
+    for f, n in sz.items():
+        if not n: continue
+        tg = TG[_V.CH[f]["typ"]]
+        gewinn = (poll.get(f, 0) - n) * 5 * tg[2]
+        verlust = 0.0
+        if f in koal:
+            verlust = sum(GEWICHT_R[r] for r, h in halter.items() if h == f) * 5 * tg[1]
+            if f == koal[0]: verlust += 50 * (3 if _V.CH[f]["typ"] == "Egoist" else tg[1])
+        out[f] = (gewinn - verlust) * rest
+    return out
+
+def woche(s, neuwahl):
+    """Takt, Abstimmung, Erholung, Austritt, Bestätigung. neuwahl(s) wird bei Scheitern aufgerufen."""
+    if not s.regierung.get("koalition") or s.regierung.get("uebergang"): return
+    t = s.termine.get("knesset")
+    wahlpause = t is not None and s.datum >= t - datetime.timedelta(weeks=16)   # ab dem Ereignis Listen kein neues Gesetz
+    for q in s.zufrieden: s.zufrieden[q] = min(90.0, s.zufrieden[q] + 0.5) if s.zufrieden[q] < 60 else s.zufrieden[q]
+    if s.laufend and s.datum >= s.laufend[3]: abstimmen(s)
+    if not s.laufend and not wahlpause and s.datum >= s.naechste_runde:
+        einbringen(s); s.naechste_runde = s.datum + datetime.timedelta(weeks=8)
+    sz = sitze_f(s)
+    for q in list(s.zufrieden):
+        if stufe(s.zufrieden[q], _V.CH[q]["typ"]) == 4:
+            s.regierung["koalition"] = tuple(x for x in s.regierung["koalition"] if x != q); del s.zufrieden[q]
+            s.melde(f"{q} verlässt die Koalition")
+            if sum(sz[x] for x in s.regierung["koalition"]) < 61 and not wahlpause: s.melde("Koalition ohne Mehrheit"); neuwahl(s); return
+    if sum(sz.get(x, 0) for x in s.regierung["koalition"]) < 61 and not wahlpause and not s.termine.get("knesset") <= s.datum + datetime.timedelta(weeks=18):
+        s.melde("Koalition ohne Mehrheit"); neuwahl(s); return
+    if s.datum.toordinal() % 28 < 7 and not wahlpause:
+        # Rauswurf (S, Übergang): ein Partner auf Stufe 3 fliegt, wenn die Regierung ohne ihn weiter 61 hat
+        koal = s.regierung["koalition"]
+        for q in [x for x in koal[1:] if x in s.zufrieden and stufe(s.zufrieden[x], _V.CH[x]["typ"]) == 3]:
+            if sum(sz.get(x, 0) for x in koal if x != q) >= 61:
+                s.regierung["koalition"] = tuple(x for x in koal if x != q); del s.zufrieden[q]
+                for r, h in list((s.regierung.get("ressorts") or {}).items()):
+                    if h == q: s.regierung["ressorts"][r] = koal[0]
+                s.melde(f"{koal[0]} wirft {q} aus der Regierung"); koal = s.regierung["koalition"]
+        s.anreiz = neuwahlanreiz(s); koal = s.regierung["koalition"]
+        if s.anreiz.get(koal[0], 0) > 10 and sum(n for f, n in sz.items() if s.anreiz.get(f, 0) > 10) >= 61:
+            s.melde(f"{koal[0]} bringt das Auflösungsgesetz ein"); neuwahl(s); return
+    anreiz = getattr(s, "anreiz", {})
+    if s.datum >= s.bestaetigung and not wahlpause:
+        ja = sum(sz[x] for x in s.regierung["koalition"] if x == s.regierung["koalition"][0] or (stufe(s.zufrieden[x], _V.CH[x]["typ"]) < 3 and anreiz.get(x, 0) <= 10))
+        s.melde(f"jährliche Bestätigung {ja} dafür")
+        if ja < 61: s.melde("Bestätigung gescheitert"); neuwahl(s); return
+        s.bestaetigung += datetime.timedelta(days=365)
