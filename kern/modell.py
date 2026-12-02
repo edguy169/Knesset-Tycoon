@@ -46,6 +46,7 @@ KURZ = dict(zip(["Likud", "Awoda", "Hatnua", "Hadash", "Ra'am", "Balad", "Ta'al"
                  "Jüdisches Heim", "Tkuma", "Shas", "Yisrael Beiteinu", "UTJ", "Meretz", "Otzma", "Zehut"],
                 D0["parteikuerzel"]))
 
+REL_MIL = {}   # v337 (56) Verhältnis Milieu zu Milieu, gesetzt vom Spielkern
 # Vorläufige Spitzenkandidaten 2015: Bekanntheit, Beliebtheit (50 = neutral), Milieu
 KANDIDATEN = {
     "Likud": ("Netanyahu", 100, 60, "Säkulares Zentrum"),
@@ -186,6 +187,7 @@ class Modell:
             for l, L in enumerate(LN):
                 nm, bek, bel, km = D.get("kandidaten", {}).get(L, KANDIDATEN[L])
                 chef = 0.0 if (m in P.get("ohne_chef", []) and L in LISTEN_MILIEU.get(m, [])) else 1.0
+                if P.get("bel_rel") and km and km in REL_MIL.get(m, {}): bel = bel + P["bel_rel"] * REL_MIL[m][km]   # v337 (56)
                 cand[g, l] = cw[g] * (chef * P["eta"] * (bel - 50) / 50 * bek / 100 + (P["zeta"] if km == m else 0.0) + (P.get("xi", 0.0) * bek / 100 if (P.get("xi_spitze") and km == m) else 0.0)
                                       + (P.get("xi", 0.0) if L in LISTEN_MILIEU.get(m, []) else 0.0))
         cap = np.array([OBERGRENZE[a] for (m, a) in GRUPPEN])

@@ -147,6 +147,20 @@ for _p in json.load(open(os.path.join(_DATEN, "personen2015.json"), encoding="ut
         _CHEFS[{"Otzma Yehudit": "Otzma"}.get(_p[0], _p[0])] = (_p[1], _p[7], _p[8], _MIL_KURZ.get(_p[3].split(",")[0], _p[3].split(",")[0]))
 
 ASC_VERSATZ = {}; ASC_ZIEL = {}
+def _rel_setzen():
+    import json, os
+    d = json.load(open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "daten", "daten.json")))
+    _mm.REL_MIL.update(d["REL"])
+    # Ausgangswerte so nachziehen, dass die Wahl 2015 gleich bleibt (die Kandidatenwerte stecken in der Kalibrierung)
+    global V
+    ziel, _ = anteile_land(asc=ASC_START)
+    P["bel_rel"] = 10.0   # v337 (56) Beliebtheit je Milieu, 10 je Stufe (S)
+    V = vorb(P)
+    for _ in range(8):
+        jetzt, _ = anteile_land(asc=ASC_START)
+        for L in LN: ASC_START[L] += 0.7 * _math.log(max(float(ziel[L]), 1e-9) / max(float(jetzt[L]), 1e-9))
+    PARTEI_ASC.clear(); PARTEI_ASC.update(_partei_asc())
+_rel_setzen()
 def setze_listen(listen):
     """listen: Name -> Parteien. Jede Partei des Modells muss genau einmal vorkommen.
     Gibt die Ausgangswerte je Liste zurück (gemeinsame Liste ln der Summe der e hoch Parteiwert)."""
