@@ -68,6 +68,7 @@ LISTE = [
 
 # ---- Ereignisse 2020 bis 2026 (Block K, Liste 2015 bis 2026) ----
 def friedensinitiative(s, text="Friedensinitiative von außen"):
+    LD._wichtig(s, "S", 0.2)
     koal = s.regierung.get("koalition") or ()
     if not koal: return
     p = LD._V.HAUPT[koal[0]]; g = "Friedensverhandlungen mit der Autonomiebehörde"
@@ -88,7 +89,7 @@ def _gaza_gross(s):
 def soleimani(s): LD.reiz_bedrohung(s, "Iran", 5); s.melde("USA töten Soleimani")
 def plan_2020(s): friedensinitiative(s, "Friedensplan der USA"); _thema(s, "Zukunft von Judäa und Samaria", "Ereignis")
 def corona(s):
-    s.land["welt"] += -4.0; s.melde("Corona, Weltwirtschaft Krise")
+    s.land["welt"] += -4.0; s.melde("Corona, Weltwirtschaft Krise"); LD._wichtig(s, "W", 0.6)
     # Ü: die Wichtigkeit der Wirtschaft steigt über ein Thema statt über einen eigenen Wichtigkeitswert
     _thema(s, "Mehrwertsteuer", "Ereignis", 26)
 def abraham(s): LD.reiz_beziehung(s, "Golfstaaten", 2); s.melde("Annäherung der Golfstaaten")
@@ -164,7 +165,7 @@ def zufall(s, rnd):
     L = s.land
     for name, wert in (("Weltwirtschaft Talfahrt", -0.5), ("Weltwirtschaft Aufwind", 0.5), ("Weltwirtschaft Krise", -4.0), ("Weltwirtschaft Boom", 2.0)):
         if rnd.random() < 1 / 400:
-            L["welt"] += wert; s.melde(name)
+            L["welt"] += wert; s.melde(name); LD._wichtig(s, "W", 0.1 if abs(wert) < 1 else 0.4)
     if rnd.random() < 1 / 180:
         koal = s.regierung.get("koalition") or ()
         if koal:
@@ -177,7 +178,7 @@ def zufall(s, rnd):
                 LD.reiz_beziehung(s, "USA", -1); s.melde("Friedensinitiative von außen, die Regierung lehnt ab")
     if rnd.random() < 1 / 400 and not getattr(s, "welle", None):
         x = rnd.random(); g = 250 if x < 0.6 else (800 if x < 0.9 else 2500)
-        s.welle = {"bis": s.datum + datetime.timedelta(days=365), "monat": g}
+        s.welle = {"bis": s.datum + datetime.timedelta(days=365), "monat": g}; LD._wichtig(s, "W", 0.1)
         s.melde(f"Einwanderungswelle, {g} im Monat für ein Jahr")
     if getattr(s, "welle", None) and s.datum >= s.welle["bis"]: s.welle = None
     if rnd.random() < 1 / 26:

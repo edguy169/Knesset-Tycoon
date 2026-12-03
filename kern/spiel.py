@@ -15,6 +15,7 @@ def neues_spiel(startwert=0):
     from . import umfragen; umfragen.neu(s)
     from . import personen; personen.neu(s)
     from . import gedaechtnis; gedaechtnis.neu(s)
+    from . import wichtigkeit; wichtigkeit.neu(s)
     from . import beliebtheit; beliebtheit.neu(s); waehler.chefs_setzen(s, start=True); s.sitze_vor_wahl = dict(finanzen.STICHTAG_2015)
     from . import wahlkampf; wahlkampf.kalibrieren(s)
     return s
@@ -146,6 +147,7 @@ def woche(s):
         wahlkampf.woche(s)
     finanzen.woche(s)
     from . import gedaechtnis; gedaechtnis.woche(s)
+    from . import wichtigkeit; wichtigkeit.woche(s)
     from . import beliebtheit; beliebtheit.woche(s); waehler.chefs_setzen(s)
     kommunal.woche(s, s.zufall)                      # Kommunalwahlen, Wahlen als letzter Schritt
     t = s.termine.get("knesset")

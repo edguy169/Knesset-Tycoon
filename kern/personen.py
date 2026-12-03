@@ -78,6 +78,8 @@ def ermittlung(s, p, rnd):
     bis = s.datum + datetime.timedelta(days=rnd.randint(365, 3 * 365))
     s.verfahren.append([p["name"], "Ermittlung", bis.isoformat()])
     _bel(p, -5); s.melde(f"Ermittlung gegen {p['name']} ({p['partei']})"); lauf(s, p, "Ermittlung")
+    if MINISTER(p):
+        from . import land as LD; LD._wichtig(s, "F", 0.15)   # v337 (Lücke 6) Korruptionsskandal in der Regierung (S)
     if p.get("partei"): _partner_zufriedenheit(s, p["partei"], -10)
 
 def anklage(s, p, v, rnd):

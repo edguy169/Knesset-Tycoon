@@ -251,7 +251,13 @@ def anlass(s, ziel):
     if not st: return 0.0
     return min(100.0, st[0] + 5 * len([x for x in st[1:] if x >= 20]))
 
+def _wichtig(s, a, w):
+    try:
+        from . import wichtigkeit; wichtigkeit.anlass(s, a, w)
+    except AttributeError: pass
+
 def _anschlag_aerger(s, staerke, ort):
+    _wichtig(s, "S", 0.004 * staerke)   # v337 (Lücke 6) Anschlag oder Rakete, Stärke 100 hebt Sicherheit um 0,4 (S)
     return _anlass(s, staerke, ort)
 
 def _alt_aerger(s, staerke, ort):
@@ -324,6 +330,9 @@ def proteste(s, rnd):
             continue
         if aerg > 5 and rnd.random() < 0.02 * (aerg - 5) * ORG[m] * hart / 0.4:
             s.proteste[k] = s.datum; s.melde(f"Protest {m} (Ärger {aerg:.0f})")
+            g = (getattr(s, "letzter_aerger", {}) or {}).get(m, (None,))[0]
+            ax = next(iter(A.G[g]["achsen"]), None) if g in A.G and A.G[g]["achsen"] else None
+            if ax: _wichtig(s, ax, 0.1)   # v337 (Lücke 6) Protest hebt die Achse seines Gesetzes (S)
         sp = s.spannung[m]
         if sp > 70 and rnd.random() < (sp - 70) / 30 * 0.25 * GEWALTNEIGUNG[m]:
             s.melde(f"Unruhen {m} (Spannung {sp:.0f})")
@@ -404,6 +413,7 @@ def einsatz(s, rnd):
             s.melde(f"{f} hält sich nach dem Angriff ({ziel}, Anlass {a:.0f}) zurück")
         else:
             s.einsatz = {"ziel": ziel, "umfang": wahl, "start": s.bedrohung[ziel]["basis"], "zerstoert": 0.0, "wochen": 0}
+            _wichtig(s, "S", 0.5 if wahl == "groß" else 0.2)   # v337 (Lücke 6) Krieg oder größerer Einsatz (S)
             s.melde(f"{f} beginnt einen {wahl}en Einsatz gegen {ziel} (Anlass {a:.0f})")
         break
     # verdeckter Einsatz gegen den Iran ab Bedrohung 80, einmal im Jahr
