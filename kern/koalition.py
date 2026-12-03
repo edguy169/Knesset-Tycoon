@@ -19,6 +19,7 @@ def start(s, r):
     for f in r["combo"][1:]:
         summe = m.get(f, (True, 0.0))[1]
         s.zufrieden[f] = max(40.0, min(90.0, 60 + summe / 2))
+    s.zufrieden_start = dict(s.zufrieden)   # v338 (Lücke 33) Erholung Richtung Startwert
     ab = s.regierung.get("ab", s.datum); ab = max(ab, s.datum)
     s.naechste_runde = ab + datetime.timedelta(weeks=8); s.laufend = None
     s.bestaetigung = ab + datetime.timedelta(days=365)
@@ -41,7 +42,7 @@ def _kg_bruch(s, kg, grund):
     """Frist verpasst oder ein Partner lässt es scheitern, gebrochene Zusage, Zufriedenheit eine Stufe tiefer (20, S), Gedächtnis."""
     from . import gedaechtnis
     f = kg["fuer"]; kopf = s.regierung["koalition"][0]
-    if f in s.zufrieden: s.zufrieden[f] = max(0.0, s.zufrieden[f] - 20)
+    if f in s.zufrieden: s.zufrieden[f] = max(0.0, s.zufrieden[f] - 30)   # v338 (Lücke 33) −30
     gedaechtnis.bruch(s, kopf, [f]); s.regierung["kgesetz"] = None
     s.melde(f"Koalitionsgesetz {kg['gesetz']} für {f} gebrochen ({grund})")
 
@@ -273,7 +274,7 @@ def misstrauen(s):
     # versucht der Oppositionsführer eine Alternativregierung. Scheitern beide, 6 Monate Pause bis zum nächsten Versuch.
     # Ü: die Verhandlung rechnet die ganze Koalition neu, freie Ressorts zuerst und möglichst wenige Parteien folgen aus der Summe.
     if getattr(s, "misstrauen_pause", None) and s.datum < s.misstrauen_pause: return False
-    alt = s.regierung["koalition"]; sz = sitze_f(s)
+    alt = s.regierung["koalition"]; sz = sitze_f(s); s._halter_alt = dict(s.regierung.get("ressorts") or {})
     opp = [f for f in V.F if f not in alt and sz.get(f, 0) and f not in (s.regierung.get("tolerierer") or ())]
     kandidaten = [alt[0]] + ([max(opp, key=lambda f: sz[f])] if opp else [])
     kalt = dict(V.KANDIDAT); r = {"combo": None}
@@ -292,7 +293,11 @@ def misstrauen(s):
         s.misstrauen_pause = s.datum + datetime.timedelta(days=182); return False
     s.regierung = {"kopf": r["kopf"], "koalition": r["combo"], "ressorts": r.get("halter"), "versuch": r["versuch"]}
     s.melde(("Konstruktives Misstrauensvotum, " if r["kopf"] != alt[0] else "Nachverhandlung, ") + "Regierung " + "+".join(r["combo"]))
+    halter_alt = dict(getattr(s, "_halter_alt", {}) or {})
     start(s, r); s.regierung_seit = s.datum
+    for f in r["combo"][1:]:   # v338 (Lücke 33) Bedingung fällt weg, −30
+        if f in s.zufrieden and any(halter_alt.get(b) == f and (r.get("halter") or {}).get(b) != f for b in (V.BEDS.get(f) or [])):
+            s.zufrieden[f] = max(0.0, s.zufrieden[f] - 30); s.melde(f"{f} verliert in der Nachverhandlung eine Bedingung")
     from . import politiker; politiker.aemter(s)
     if getattr(s, "chroniken", None) is not None: s.chroniken["Regierungen"].append((s.datum.isoformat(), r["kopf"], tuple(r["combo"])))
     return True
@@ -303,7 +308,19 @@ def woche(s, neuwahl):
     if s.datum < s.regierung.get("ab", s.datum): return   # v338 (Lücke 14) die Regierung steht erst nach ihrem Versuch
     t = s.termine.get("knesset")
     wahlpause = t is not None and s.datum >= t - datetime.timedelta(weeks=16)   # ab dem Ereignis Listen kein neues Gesetz
-    for q in s.zufrieden: s.zufrieden[q] = min(90.0, s.zufrieden[q] + 0.5) if s.zufrieden[q] < 60 else s.zufrieden[q]
+    # v338 (Lücke 33) alle 4 Wochen +2 Richtung Startwert, Ärger der eigenen Basis −5 je Stufe Empörung der Zielmilieus
+    if s.datum.toordinal() % 28 < 7:
+        st0 = getattr(s, "zufrieden_start", {})
+        for q in s.zufrieden:
+            z0 = st0.get(q, 60.0); d = z0 - s.zufrieden[q]
+            s.zufrieden[q] += max(-2.0, min(2.0, d))
+    emp = getattr(s, "empoerung", {}); alt = getattr(s, "_emp_alt", None) or dict(emp)
+    for m, v in emp.items():
+        dv = v - alt.get(m, v); stf = 3 if dv >= 30 else (2 if dv >= 15 else (1 if dv >= 5 else 0))
+        if not stf: continue
+        for q in list(s.zufrieden):
+            if m in (GZ.A.ZIEL.get(_V.HAUPT.get(q)) or []): s.zufrieden[q] = max(0.0, s.zufrieden[q] - 5 * stf)
+    s._emp_alt = dict(emp)
     if s.laufend and s.datum >= s.laufend[3]: abstimmen(s)
     kg = s.regierung.get("kgesetz")
     if kg and s.datum > kg["frist"] and not (s.laufend and len(s.laufend) > 4): _kg_bruch(s, kg, "Frist verpasst")
