@@ -297,7 +297,7 @@ def jahr(s):
     if MM.WBET.get("ausland"):
         if not hasattr(s, "ausland0"): s.ausland0 = dict(MM.WBET["ausland"])
         for m in LD.MIL:
-            tot = sum(alle[r][m] for r in reg)
+            tot = sum(alle[r][m] for r in alle)   # Gaza kommt erst mit dem gemeinsamen Staat dazu
             MM.WBET["ausland"][m] = min(0.9, s.ausland0.get(m, 0.0) + s.ausgewandert_neu[m] / tot)
-    neu_sum = {m: sum(alle[r][m] for r in reg) for m in LD.MIL}
+    neu_sum = {m: sum(alle[r][m] for r in alle) for m in LD.MIL}
     s.melde("Bevölkerung " + ", ".join(f"{m[:5]} {neu_sum[m] / sum(neu_sum.values()) * 100:.1f}" for m in LD.MIL) + f", Abwanderung {weg:.0f}, Tote {tote:.0f}")
