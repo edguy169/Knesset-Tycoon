@@ -1126,7 +1126,7 @@ def einmalig(s, g, d):
         for m in MIL: aerger(s, m, 2.0 * PROFIL[m]["an"] / 50)                     # Arbeitnehmer unzufriedener
     if g == "Beitritt zum Atomwaffensperrvertrag" and o == "ja":
         reiz_beziehung(s, "EU", 1); reiz_beziehung(s, "Ägypten und Jordanien", 1)
-    if g == "Gebetsbereich für alle Strömungen an der Klagemauer" and o == "ja": reiz_beziehung(s, "USA", 1)
+    if g == "Gebetsbereich an der Klagemauer" and o == "ja": reiz_beziehung(s, "USA", 1)   # v338 (Lücke 207)
     if g == "Ausnahmezustand" and o == "aufgehoben": s.land["aufklaerung"] -= 3   # Verwaltungshaft fällt weg (S)
 
 

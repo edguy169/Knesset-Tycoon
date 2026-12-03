@@ -34,13 +34,18 @@ G["Sperrklausel"] = {"ressort": "Amt des Ministerpräsidenten", "achsen": {"F": 
 SPERR_WERTE = [0.01, 0.015, 0.02, 0.0325, 0.04]
 G["Öffentliche Diplomatie und Diaspora"] = {"ressort": "Außen", "achsen": {"N": {"betrag": True, "start": 20.0}}}
 G["Berufsarmee"] = {"ressort": "Verteidigung", "achsen": {}}
-G["Gebetsbereich für alle Strömungen an der Klagemauer"] = {"ressort": "Religionsangelegenheiten", "achsen": {"R": {"betrag": False,
-    "opts": [["ja", -20.0], ["nein", 20.0]], "start": 1}}}   # v338 (Lücke 48) fehlte, Doc Gesetzesliste und Achsenwerte
+# v338 (Lücke 207) der Gebetsbereich steht schon in gesetze.json als „Gebetsbereich an der Klagemauer“, kein zweiter Eintrag
 # Beträge ohne starke Achse, Haltung aus der Wirkung (Achsenwerte je Option, Wirkung statt Achse), jede Stufe 10 % des Betrags
 WIRKUNG = {"Forschung und Innovation": "Bildung", "Polizeibudget": "Inneres", "Straßen und Bahn": "Bau, Verkehr und Infrastruktur",
            "Förderung erneuerbarer Energien": "Bau, Verkehr und Infrastruktur"}
 for g, r in WIRKUNG.items(): G[g] = {"ressort": r, "achsen": {}}
 HALTUNG_DYN = {}                       # Gesetz -> Partei -> Richtung, monatlich aus dem Land (Wirkung, Eigennutz)
+# v338 (Lücke 208, Doc 4110) zwei feste Wunschstufen, Yisrael Beiteinu der Staat mit den Siedlungsblöcken (Liebermans Plan),
+# Hatnua die Abriegelung mit Hilfsgütern. Die Haltung ergibt sich als Richtung zu dieser Stufe
+FEST_ZIEL = {"Zukunft von Judäa und Samaria": {"Yisrael Beiteinu": "Staat mit den Siedlungsblöcken"},
+             "Abriegelung von Gaza": {"Hatnua": "Abriegelung mit Hilfsgütern"}}
+# v338 (Lücke 208, Doc 4870, 4871) Ausnahmen bei den Wunschressorts im Editor, Jüdisches Heim Bildung, UTJ Gesundheit
+WR_AUSNAHME = {"Jüdisches Heim": "Bildung", "UTJ": "Gesundheit"}
 FEST = {"Berufsarmee": ({"Zehut": 1}, -1)}   # feste Haltung 2015, nur Zehut dafür, alle anderen und neue Parteien dagegen
 GRUND61 = {"Nationalstaatsgesetz", "Staat aller Bürger", "gemeinsamer Staat mit gleicher Staatsbürgerschaft", "Sperrklausel",
            "Richterwahl und Gerichte"}   # Gesetzesliste, Spalte 61 Stimmen
@@ -70,6 +75,9 @@ def wunsch(p, g):
     n = len(next(iter(ax.values()))["opts"]); s0 = next(iter(ax.values()))["start"]
     def kost(i): return sum(w(p, a) * (ax[a]["opts"][i][1] - POS[p][a]) ** 2 for a in ax)
     ideal = min(range(n), key=lambda i: (round(kost(i), 6), abs(i - s0)))
+    fz = FEST_ZIEL.get(g, {}).get(p)   # v338 (Lücke 208) feste Wunschstufe
+    if fz is not None:
+        ideal = next((i for i, o in enumerate(next(iter(ax.values()))["opts"]) if o[0] == fz), ideal)
     r = 0 if ideal == s0 else (1 if ideal > s0 else -1)
     best = max(ax, key=lambda a: w(p, a) * abs(ax[a]["opts"][ideal][1] - ax[a]["opts"][s0][1]))
     return r, w(p, best) * abs(ax[best]["opts"][ideal][1] - ax[best]["opts"][s0][1]) / 100, best
@@ -130,6 +138,8 @@ def wunschressorts(p):
     """v337 mit Zwischenspeicher, geleert, wenn sich Parteien oder Positionen ändern (wr_leeren)."""
     if p in _WR_CACHE: return _WR_CACHE[p]
     v = ressortwert(p)
+    # v338 (Lücke 208) Ausnahme im Editor, das Ressort steht vorn (Doc nennt es als erstes Wunschressort)
+    if WR_AUSNAHME.get(p) in v: v[WR_AUSNAHME[p]] = max(v.values()) + 0.01
     _WR_CACHE[p] = (sorted(RESSORTS, key=lambda r: -v[r])[:3], v)
     return _WR_CACHE[p]
 def wr_leeren(): _WR_CACHE.clear()
