@@ -217,7 +217,13 @@ ANTF = {"pragmatisch": .5, "prinzipientreu": 1, "kompromisslos": 2}
 def grollkosten(kopf, halter, combo=None):
     """Übergangen (S, Test): Groll der eigenen Leute des Verhandlers, wenn die Partei weniger Ressorts hat, als ihnen nach Rang zusteht."""
     p = HAUPT[kopf]
-    leute = [x for x in PERS if x[0] == p and "Chef" not in x[2] and "Bürgermeister" not in x[2] and "Ministerpräsident" not in x[2]]
+    # v338 (Abweichung 177) aus den Politikern des laufenden Spiels, ohne Spiel aus den Startdaten 2015
+    _PE = sys.modules.get("kern.personen"); _sp = _PE._SPIEL[0] if _PE else None
+    if _sp is not None and getattr(_sp, "politiker", None):
+        leute = [(q["partei"], "", "", "", "", "", f"{q['typ']}, {q['anteil']}", q["bek"], q["bel"]) for q in _sp.politiker
+                 if q.get("status") == "aktiv" and q.get("partei") == p and not q.get("chef") and q.get("amt") not in ("Bürgermeister", "Staatspräsident")]
+    else:
+        leute = [x for x in PERS if x[0] == p and "Chef" not in x[2] and "Bürgermeister" not in x[2] and "Ministerpräsident" not in x[2]]
     leute.sort(key=lambda x: -(3 * x[7] + 2 * x[8]))
     n = sum(1 for h in halter.values() if h == kopf); g = 0.0
     # Anspruch nach der Erwartung der Partei (Sitzanteil an der Koalition mal 10 Ressorts), nicht nach dem, was sie bekommt

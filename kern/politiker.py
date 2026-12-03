@@ -259,12 +259,16 @@ def entscheidung(s, g, vorher, dafuer):
 
 # ---- Woche ----
 def woche(s, rnd):
+    # v338 (Abweichung 64) ±10 % je Jahr Lebenserwartung des Milieus gegen den Schnitt des Landes (nach Wahlberechtigten)
+    schnitt = None
+    if getattr(s, "leben", None):
+        gw_ = {m: sum(R["wb"] * R["anteile"].get(m, 0) for R in W.M.D["regionen"].values()) for m in s.leben}
+        schnitt = sum(s.leben[m] * gw_[m] for m in s.leben) / (sum(gw_.values()) or 1)
     for p in aktive(s):
         a = alter(s, p)
         pt = next(x for gr, x in TOD if a < gr)
-        # v338 (Lücke 64) ±10 % je Jahr Lebenserwartung des Milieus gegen 2015
-        if hasattr(s, "leben") and p["milieu"] in s.leben:
-            from . import land as _LD; pt *= max(0.3, 1 - 0.1 * (s.leben[p["milieu"]] - _LD.LEBEN0.get(p["milieu"], s.leben[p["milieu"]])))
+        if schnitt is not None and p["milieu"] in s.leben:
+            pt *= max(0.3, 1 - 0.1 * (s.leben[p["milieu"]] - schnitt))
         if rnd.random() < wochen_chance(pt):
             p["status"] = "tot"; s.melde(f"{p['name']} ({p['partei']}) stirbt mit {a}")
             if p["chef"]: nachfolge(s, p["partei"], rnd, alt=p)
@@ -1072,12 +1076,14 @@ def eintritte(s):
     for f in _V.F:
         partei = _V.HAUPT.get(f)
         if not partei or not _V.SITZE.get(f) or partei not in A.POS: continue
-        if len(aktive(s, partei)) >= _V.SITZE[f] / 2: continue
+        # v338 (Abweichung 130, 39) auch mit genug Personal, wenn ein bekannter Politiker passt (S bekannt ab 60)
+        nur_bekannte = len(aktive(s, partei)) >= _V.SITZE[f] / 2
         if s.geworben.get(partei) and s.datum < s.geworben[partei]: continue
         angebot = 20 * _chance_reg(s, partei)          # Zusage eines Amts nach der Wahl
         best = None
         for p in aktive(s):
             if p["partei"] == partei or p["amt"] or p.get("chef") or p["amt"] == "Staatspräsident": continue
+            if nur_bekannte and p["bek"] < 60: continue
             if (p["partei"] or p.get("ex")) and partei in rat(s): continue          # Partei mit Rat nimmt niemanden aus einer anderen Partei
             if p.get("geworben_bis") and s.datum < p["geworben_bis"]: continue
             if p.get("abkuehlung") and str(s.datum) < p["abkuehlung"]: continue   # 3 Jahre Abkühlung nach der Armee
