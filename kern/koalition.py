@@ -134,7 +134,9 @@ def einbringen(s):
     anreiz = getattr(s, "anreiz", {}) or {}
     for _ in range(len(koal)):
         f = wer_ist_dran(s); s.runden[f] += 1
-        ress = "alle" if f == koal[0] else [r for r, h in halter.items() if h == f]
+        rot_ = getattr(s, "rotation", None)
+        wmp = bool(rot_) and rot_.get("zweiter") == f and f != koal[0]   # v338 (Lücke 154) Wechsel-Ministerpräsident
+        ress = "alle" if (f == koal[0] or wmp) else [r for r, h in halter.items() if h == f]
         from . import land as LD
         druck = LD.druck_gesetze(s, ress, f)
         # v334: ein Gesetz unter Druck höchstens einmal im Jahr, Erhöhungen von Budgets nur, wenn sie bezahlt sind (Defizit unter 3 %) (S)
@@ -165,7 +167,8 @@ def einbringen(s):
                 # v338 (Lücke 34) Zustimmung des Ressortinhabers beim Eingriff des Ministerpräsidenten und des zweiten Ressorts
                 noetig = set()
                 r_g = GZ.A.G[g]["ressort"]
-                if f == koal[0] and r_g != "Amt des Ministerpräsidenten" and halter.get(r_g) not in (None, f): noetig.add(halter[r_g])
+                if (f == koal[0] or wmp) and r_g != "Amt des Ministerpräsidenten" and halter.get(r_g) not in (None, f): noetig.add(halter[r_g])
+                if wmp and halter.get(r_g) != f: noetig.add(koal[0])   # er braucht dafür auch die Zustimmung des Ministerpräsidenten
                 r2 = GZ.A.ZUSTIMMUNG.get(g)
                 if r2 and halter.get(r2) not in (None, f): noetig.add(halter[r2])
                 abzug = {}
@@ -219,6 +222,20 @@ def abstimmen(s):
         fa = neu_fa
     ja = sz[f] + sum(sz[q] for q, (c, v) in fa.items() if c in ("grün", "orange"))
     nein = sum(sz[q] for q, (c, v) in fa.items() if c not in ("grün", "orange"))
+    # v338 (Lücke 155) eine gemeinsame Fraktion stimmt nach der Mehrheit ihrer Sitze, eine Partei darin, die das Gesetz auf einer
+    # Kernachse oder als Kerninteresse gegen sich hat, stimmt einzeln dagegen wie ein unzufriedener Partner (Ü)
+    if not ist_kg:
+        from . import finanzen as _FI
+        psz = _FI.partei_sitze(s)
+        for q in [f] + [q for q, (c, v) in fa.items() if c in ("grün", "orange")]:
+            mitgl = _V.MITGLIEDER.get(q, [_V.HAUPT.get(q)])
+            if len(mitgl) < 2: continue
+            tot = sum(psz.get(x, 0) for x in mitgl) or 1
+            for x in mitgl:
+                if x == _V.HAUPT.get(q) or x not in GZ.A.POS or GZ.A.haltung(x, g) != -d: continue
+                ax = list(GZ.A.G[g]["achsen"]) or []
+                if GZ.A.ki_eigen(x, g) or any(GZ.A.w(x, a) == 3 for a in ax):
+                    n_x = sz.get(q, 0) * psz.get(x, 0) / tot; ja -= n_x; nein += n_x
     aussen = {q: stimme_aussen(s, q, g, d) for q, n in sz.items() if q not in koal and n and q != f}   # f zählt schon (auch als Tolerierer)
     ja += sum(sz[q] for q, x in aussen.items() if x == "ja"); nein += sum(sz[q] for q, x in aussen.items() if x == "nein")
     durch = ja > nein   # v337 (Lücke 11) Mehrheit der Abstimmenden, Enthaltung und Fernbleiben zählen nicht
@@ -527,6 +544,18 @@ def woche(s, neuwahl):
         ch1 = _PO.chef(s, _V.HAUPT.get(rot["erster"]))
         if rot.get("chef_erster") is None and ch1: rot["chef_erster"] = ch1["name"]
         elif ch1 is None or (rot.get("chef_erster") and ch1["name"] != rot["chef_erster"]): rot["wechsel"] = s.datum
+        # v338 (Abweichung 56) fällt der Zweite weg, bleibt der Anspruch bei seiner Partei, ihr neuer Chef wird Zweiter, wenn der Erste
+        # zustimmt (Ü nach dem Beziehungswert ab 0). Lehnt er ab, gilt die Rotation als gebrochen
+        ch2 = _PO.chef(s, _V.HAUPT.get(rot["zweiter"]))
+        if rot.get("chef_zweiter") is None and ch2: rot["chef_zweiter"] = ch2["name"]
+        elif ch2 and rot.get("chef_zweiter") and ch2["name"] != rot["chef_zweiter"]:
+            if _V.BW.get((rot["erster"], rot["zweiter"]), 0) >= 0:
+                rot["chef_zweiter"] = ch2["name"]; s.melde(f"{ch2['name']} übernimmt den Anspruch auf die Rotation")
+            else:
+                from . import gedaechtnis
+                gedaechtnis.bruch(s, rot["erster"], [rot["zweiter"]])
+                if rot["zweiter"] in s.zufrieden: s.zufrieden[rot["zweiter"]] = max(0.0, s.zufrieden[rot["zweiter"]] - 30)
+                s.melde(f"{rot['erster']} lehnt den neuen Chef von {rot['zweiter']} ab, die Rotation ist gebrochen"); s.rotation = None; rot = None
     if rot and s.datum >= rot["wechsel"] and rot["zweiter"] in s.regierung["koalition"]:
         k = s.regierung["koalition"]; s.regierung["koalition"] = (rot["zweiter"],) + tuple(x for x in k if x != rot["zweiter"])
         s.regierung["kopf"] = rot["zweiter"]; s.rotation = None
