@@ -856,9 +856,12 @@ def proteste_kennzahlen(s, rnd):
                 continue
             if s.sperre.get(key) and s.datum < s.sperre[key]: continue
             if dr[k] > 0.3 and rnd.random() < 0.08 * (dr[k] - 0.3) / 0.7 * gw[m] * ORG[m] * hart / 0.4:
-                s.proteste[key] = s.datum; s.melde(f"Protest {m} wegen {k} (Druck {dr[k]:.2f})")
+                # v338 (Lücke 152) Größe 1 bis 3 nach dem Druck (S, wie beim Ärger), alle Gesetze zur Kennzahl werden Thema
+                st_ = 1 if dr[k] < 0.5 else (2 if dr[k] < 0.75 else 3)
+                s.protest_stufe = getattr(s, "protest_stufe", {}); s.protest_stufe[key] = st_
+                s.proteste[key] = s.datum; s.melde(f"Protest {m} wegen {k} (Druck {dr[k]:.2f}, Stufe {st_})")
                 from . import themen as _TH   # v338 (Lücke 95) die Gesetze zur Kennzahl werden Thema, die Wichtigkeit ihrer Achse steigt
-                for g_, r_ in VERBESSERT.get(k, [])[:1]:
+                for g_, r_ in VERBESSERT.get(k, []):
                     if g_ in A.G:
                         _TH.setze_thema(s, g_, "Protest", 8)
                         ax_ = next(iter(A.G[g_]["achsen"]), None)
@@ -1106,7 +1109,9 @@ def obergrenze_abzug(s):
 def generalstreik(s):
     """v338 (Lücke 79) Stufe 3 beim Säkularen Zentrum, Generalstreik und Verweigerung, je Woche Wachstum −0,1 und Armee −0,2."""
     k = ("gesetz", "Säkulares Zentrum")
-    if k in getattr(s, "proteste", {}) and getattr(s, "protest_stufe", {}).get(k) == 3:
+    stufe3 = any(getattr(s, "protest_stufe", {}).get(x) == 3 for x in getattr(s, "proteste", {}) if x[1] == "Säkulares Zentrum")
+    # v338 (Lücke 151) Unruhen beim Säkularen Zentrum wirken wie Stufe 3, Streik und Verweigerung
+    if stufe3 or "Säkulares Zentrum" in getattr(s, "unruhen", {}):
         s.land["wachstum"] -= 0.1; s.armee -= 0.2
 
 def kzk_kosten(s, rnd):
