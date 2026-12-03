@@ -152,6 +152,7 @@ def jahresende(s):
     L["steuern"], L["hilfe_usa"], L["sonstige"] = steuern, hilfe, sonst
     aus = (325.7 - 30.6) * bev + sum(v * (verhaeltnis(s, g) - 1) for g, v in BUDGET.items() if g in A.G)
     if s.erledigt.get("Berufsarmee") == 1: aus += 8.0 * bev   # v338 Sold der Berufsarmee (S)
+    if "Budget der Nachrichtendienste" in A.G: aus += ([3.5, 7.0, 14.0][_opt_index(s, "Budget der Nachrichtendienste")] - 7.0) * bev   # v338 (Lücke 46)
     schuld_mrd = L["schuld"] / 100 * L["bip"]
     L["bip"] = 1140.0 * wl * (1 + 0.02) ** (s.datum.year - 2015 + 1)     # nominal mit 2 % Bevölkerung (Ü), real über die Wirtschaftslage
     zinsen = schuld_mrd * L["zins_schnitt"] / 100
@@ -198,6 +199,12 @@ def soziales(s):
     L["erneuerbar"] += _h(2) * (ze - L["erneuerbar"])
     za = 100 * (L["wlage"] / 66.3) * (100 - L["erneuerbar"]) / 98; L["ausstoss"] += _h(1) * (za - L["ausstoss"])
     if s.erledigt.get("Berufsarmee") == 1: L["welt"] += 0.5 * WOCHE / 52   # mehr Arbeitskräfte (S)
+    # v338 (Lücke 46) Aufklärung folgt dem Budget der Nachrichtendienste, Lücke halbiert sich in 2 Jahren, Ziel 70 mal Wurzel aus
+    # Budget durch 7 Mrd. (S)
+    g = "Budget der Nachrichtendienste"
+    if g in A.G:
+        mrd = [3.5, 7.0, 14.0][_opt_index(s, g)]
+        za = min(100.0, 70 * (mrd / 7) ** 0.5); L["aufklaerung"] += _h(2) * (za - L["aufklaerung"])
     zv = min(100.0, 60 * verhaeltnis(s, "Gesundheitsbudget") ** 0.25 * verhaeltnis(s, "Zuzahlungen") ** -0.1)
     if L["einsatz"] == "gross": zv -= 10
     L["versorgung"] += _h(1) * (zv - L["versorgung"])
