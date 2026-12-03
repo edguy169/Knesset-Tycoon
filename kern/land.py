@@ -762,7 +762,7 @@ def regionen_neu(s):
     s.wohnpreis = dict(WOHNPREIS0); s.ew0 = {r: reg[r]["wb"] for r in reg}
     s.bestand = {r: 1.0 for r in reg}                 # Wohnungsbestand im Verhältnis zu 2015
     s.bau_pipeline = []                               # (fertig ab, Anteil am Bestand je Region)
-    s.lage = {r: _lage0(r) for r in reg}; s.lage_reize = {r: [] for r in reg}
+    s.lage = {r: _lage0(r) for r in reg}; s.lage_reize = {r: [] for r in reg}; s.lage_start = dict(s.lage)
 
 def regionen(s):
     if not hasattr(s, "wohnpreis"): regionen_neu(s)

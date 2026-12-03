@@ -52,8 +52,16 @@ def bildung(s):
             z *= kernfach_faktor(s)   # v338 (Lücke 112) Faktor wie bei den Erstwählern
         s.bildung[m] += 0.1 * (z - s.bildung[m])
 
-def faktoren(s, von, nach):
-    """Faktoren der Wechselraten (Wechsel über die Lage im Land), zwischen 0,5 und 2."""
+def _anstieg(s, r):
+    """v338 (Lücke 146) Anstieg der Sicherheitslage der Region seit dem Start."""
+    if not hasattr(s, "lage"): return 0.0
+    st = s.__dict__.setdefault("lage_start", dict(s.lage))
+    if r is None: return max(0.0, max(s.lage[x] - st.get(x, s.lage[x]) for x in s.lage))
+    return max(0.0, s.lage.get(r, 0.0) - st.get(r, s.lage.get(r, 0.0)))
+
+def faktoren(s, von, nach, r=None):
+    """Faktoren der Wechselraten (Wechsel über die Lage im Land), zwischen 0,5 und 2. v338 (Lücke 146) Bremse nach der
+    Sicherheitslage der Region seit dem Start, Richtung religiöser umgekehrt, auch säkular zu traditionell."""
     f = 1.0
     if von == "Ultraorthodoxe":
         arb = LD.PROFIL[von]["an"] + LD.PROFIL[von]["se"]
@@ -63,11 +71,9 @@ def faktoren(s, von, nach):
         f *= (1 / LD.verhaeltnis(s, "Förderung religiöser Einrichtungen")) ** 0.5
     elif nach in ("Traditionelle", "säkular") and von in ("Nationalreligiöse", "Traditionelle"):
         f *= (LD.ARMUT0[von] / s.armut[von]) ** 0.5
-        anstieg = max(0.0, max(s.lage.values()) - 40) if hasattr(s, "lage") else 0.0
-        f *= 1 - 0.5 * anstieg / 100
-    elif nach in ("Nationalreligiöse", "Ultraorthodoxe"):
-        anstieg = max(0.0, max(s.lage.values()) - 40) if hasattr(s, "lage") else 0.0
-        f *= 1 + 0.5 * anstieg / 100
+        f *= 1 - 0.5 * _anstieg(s, r) / 100
+    elif nach in ("Nationalreligiöse", "Ultraorthodoxe") or (nach == "Traditionelle" and von in ("Säkulares Zentrum", "Säkulare Peripherie")):
+        f *= 1 + 0.5 * _anstieg(s, r) / 100
     elif von == "Säkulare Peripherie" and nach == "Säkulares Zentrum":
         f *= s.bildung[von] / 100 * 5.3 / max(2.0, s.land["arbeitslos"])
         f *= s.land.get("infra", 60.0) / 60.0   # v338 (Lücke 74) mal Zustand von Straßen und Bahn durch Start
@@ -81,7 +87,7 @@ def jahr(s):
     # Wechsel zwischen Milieus (Faktoren beim Start 1, hier noch ohne Kennzahlen)
     for von, ziele, rate in WECHSEL:
         for r in reg:
-            fl = alle[r][von] * rate * faktoren(s, von, ziele[0][0] if len(ziele) == 1 else "säkular"); alle[r][von] -= fl
+            fl = alle[r][von] * rate * faktoren(s, von, ziele[0][0] if len(ziele) == 1 else "säkular", r); alle[r][von] -= fl
             for nach, t in ziele:
                 if nach == "säkular":
                     z = alle[r][SAEK[0]] + alle[r][SAEK[1]] or 1.0
