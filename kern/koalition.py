@@ -186,7 +186,7 @@ def woche(s, neuwahl):
                 s.melde(f"{koal[0]} löst die Knesset auf"); _aufloesung(s, koal[0]); neuwahl(s); return
     anreiz = getattr(s, "anreiz", {})
     if s.datum >= s.bestaetigung and not wahlpause:
-        ja = sum(sz[x] for x in s.regierung["koalition"] if x == s.regierung["koalition"][0] or (stufe(s.zufrieden[x], _V.CH[x]["typ"]) < 3 and anreiz.get(x, 0) <= 10))
+        ja = sum(sz[x] for x in s.regierung["koalition"] if x == s.regierung["koalition"][0] or (stufe(s.zufrieden.get(x, 60.0), _V.CH[x]["typ"]) < 3 and anreiz.get(x, 0) <= 10))
         s.melde(f"jährliche Bestätigung {ja} dafür")
         if ja < 61: s.melde("Bestätigung gescheitert"); neuwahl(s); return
         s.bestaetigung += datetime.timedelta(days=365)
