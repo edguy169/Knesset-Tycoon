@@ -81,6 +81,7 @@ def woche(s, rnd):
         if t[1] != "zufall" and t[2] <= s.datum: t[1] = "zufall"
     drohung(s)
     abbau(s)
+    verhasst_boden(s)   # v338 (Lücke 25)
     beteiligung(s)
 
 def nutzen(s):
@@ -138,7 +139,22 @@ def empoerung_regierung(s):
                     lo, hi = W.M.D["spannen"][m][a][:2]
                     aus = max(aus, lo - pos[a], pos[a] - hi)
                 best = max(best, 30 * min(1.0, max(0.0, (aus - 100) / 40)))
-        if best: s.empoerung[m] = min(100.0, s.empoerung[m] + best)
+        if best:
+            s.empoerung[m] = min(100.0, s.empoerung[m] + best)
+            # v338 (Lücke 25) Ärger 7,5 gegen die Regierung (halbe Empörungspunkte der Stärke 2), Empörung nicht unter 20, solange sie regiert
+            s.reize.append([m, -7.5, "regierung", 0.0])
+            s.verhasst_regiert = getattr(s, "verhasst_regiert", set()) | {m}
+
+def verhasst_boden(s):
+    """Solange eine verhasste Partei mitregiert, fällt die Empörung des Milieus nicht unter 20 (S)."""
+    mils = getattr(s, "verhasst_regiert", set())
+    if not mils: return
+    koal = s.regierung.get("koalition") or ()
+    bleibt = set()
+    for m in mils:
+        if any(any(A.REL[m].get(z, 0) <= -2 for z in A.ZIEL.get(p, [])) for f in koal for p in _V.MITGLIEDER.get(f, [_V.HAUPT.get(f)]) if p):
+            s.empoerung[m] = max(20.0, s.empoerung[m]); bleibt.add(m)
+    s.verhasst_regiert = bleibt
 
 def _schaerfe(p, g, hm):
     """0 bis 1, wie weit die Haltung der Partei das Gesetz vom heutigen Stand weg vom Wunsch des Milieus bewegen würde, in Stufen."""
