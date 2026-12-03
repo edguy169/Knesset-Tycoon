@@ -1207,7 +1207,7 @@ def unruhen_beginnen(s, m, rnd):
     s.unruhen[m] = s.datum + datetime.timedelta(weeks=dauer)
     if m == "Säkulares Zentrum":
         s.melde(f"Streik und Verweigerung im Milieu {m} (Spannung {s.spannung[m]:.0f})")
-        for x in MIL: aerger(s, x, 2.5) if x == m else None
+        # v338 (Befund 98) kein eigener Ärger beim Streik, das Doc nennt nur Wachstum −0,1 und Armee −0,2 je Woche wie Stufe 3
         return
     s.melde(f"Unruhen {m} (Spannung {s.spannung[m]:.0f}), die Regierung {'greift hart durch' if hart else 'deeskaliert'}")
     reg = W.M.D["regionen"]
