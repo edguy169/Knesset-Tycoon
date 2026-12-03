@@ -155,13 +155,15 @@ def einbringen_groll(s, g, d, f):
         if e["betrag"]: vorher[a] = e["start"]; nach[a] = e["start"] + d * 10.0
         else:
             i = max(0, min(len(e["opts"]) - 1, e["start"] + d)); vorher[a] = e["opts"][e["start"]][1]; nach[a] = e["opts"][i][1]
+    # v338 (Lücke 118) Groll gegen jede Partei, nicht nur die eigene. Einbringen zählt gegen die einbringende Partei bei allen Politikern
+    einbringer = _V.MITGLIEDER.get(f, [_V.HAUPT.get(f)])
     for p in aktive(s):
-        if p["fraktion"] != f: continue
         m = p["milieu"] if p["milieu"] in W.M.D["gewichte"] else None
         for a in ax:
             if abs(nach[a] - p["pos"][a]) <= abs(vorher[a] - p["pos"][a]): continue
             st = (_stufe_milieu(m, a) if m else 15) * lage_bremse(s, g, m)
-            groll_partei(p, p["partei"], st * ENTSCH[p["typ"]] * ANTF[p["anteil"]])
+            ziel = [p["partei"]] if p["fraktion"] == f else [x for x in einbringer if x]
+            for x in ziel: groll_partei(p, x, st * ENTSCH[p["typ"]] * ANTF[p["anteil"]])
 
 def koalition_groll(s):
     """v338 (Lücke 36) Koalition mit einer Partei, die für das Milieu eines Politikers verhasst ist, auch als Tolerierer.
@@ -180,12 +182,16 @@ def entscheidung(s, g, vorher, dafuer):
     bekommt Groll gegen die Partei (Kern +30, Neben +15, Rand +5), Kernachse auch +15 gegen den Chef. Ebenso die Gruppen."""
     ax = A.G[g]["achsen"]
     nach = {a: (e["start"] if e["betrag"] else e["opts"][e["start"]][1]) for a, e in ax.items()}
+    dafuer_p = [x for f_ in dafuer for x in _V.MITGLIEDER.get(f_, [_V.HAUPT.get(f_)]) if x]
     for p in aktive(s):
-        if p["fraktion"] not in dafuer: continue
         m = p["milieu"] if p["milieu"] in W.M.D["gewichte"] else None
         for a in ax:
             if abs(nach[a] - p["pos"][a]) <= abs(vorher[a] - p["pos"][a]): continue
             st = (_stufe_milieu(m, a) if m else 15) * lage_bremse(s, g, m)
+            if p["fraktion"] not in dafuer:
+                # v338 (Lücke 118) Groll gegen die fremden Parteien, die dafür stimmten
+                for x in dafuer_p: groll_partei(p, x, st * ENTSCH[p["typ"]] * ANTF[p["anteil"]])
+                continue
             groll_partei(p, p["partei"], st * ENTSCH[p["typ"]] * ANTF[p["anteil"]])
             if st == 30:
                 ch = chef(s, p["partei"])
