@@ -1041,3 +1041,17 @@ def rating_sofort(s):
     L = s.land; i = RATING.index(L["rating"])
     p = -1 - (L["schuld"] > 70) - (L["defizit"] > 3)
     if p <= -2: L["rating"] = RATING[max(0, i - 1)]; s.melde(f"Rating sinkt mit dem Krieg auf {L['rating']}")
+
+
+def obergrenze_abzug(s):
+    """v338 (Lücke 76, Doc Gegenprobe Obergrenze und Ausstoß) Die Obergrenze der allgemeinen Zufriedenheit sinkt mit Mehrwertsteuer und
+    Kraftstoffsteuer über dem Start, mit Straßen und Bahn unter 80 und mit dem Ausstoß (zusammen höchstens 4,6 Punkte, S).
+    Gezählt wird nur die Änderung gegen den Start, als Abzug von der Laune aller."""
+    L = s.land
+    a = 0.0
+    if "Mehrwertsteuer" in A.G: a += 2.0 * max(0.0, verhaeltnis(s, "Mehrwertsteuer") - 1) * 10
+    if "Kraftstoffsteuer" in A.G: a += 1.0 * max(0.0, verhaeltnis(s, "Kraftstoffsteuer") - 1) * 10
+    a += max(0.0, 80 - L.get("infra", 60.0)) / 20
+    a += min(4.6, max(0.0, (L.get("ausstoss", 100.0) - 100) / 10 * 4.6 / 3))
+    if not hasattr(s, "_obergrenze0"): s._obergrenze0 = a
+    return -(a - s._obergrenze0)

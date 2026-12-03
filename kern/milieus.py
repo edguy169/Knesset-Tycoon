@@ -71,7 +71,8 @@ def laune(s):
             x = wert * 0.5 ** (alter / (r[4] if len(r) > 4 and r[4] else HALBWERT[a]))
             L[(m, a)] += x * (FREUDE[a] if x > 0 else AERGER[a]) * (HALTUNG_F[a] if haltung else 1.0)   # v338 (Lücke 22)
     from . import land as LD
-    for (m, a) in L: L[(m, a)] += LD.ergebnis(s, m) * ERGEBNIS_F[a]   # Teil Ergebnis (Lebenslagen gegen Bezugswert), v338 nach Anteil
+    og = LD.obergrenze_abzug(s)   # v338 (Lücke 76)
+    for (m, a) in L: L[(m, a)] += (LD.ergebnis(s, m) + og) * ERGEBNIS_F[a]   # Teil Ergebnis (Lebenslagen gegen Bezugswert), v338 nach Anteil
     dw = dauerwirkung(s)
     for (m, a) in L:   # v338 (Lücke 17) Dauerwirkung, nur die Änderung seit dem Start, zählt als Haltung
         x = dw.get(m, 0.0); L[(m, a)] += x * (FREUDE[a] if x > 0 else AERGER[a]) * HALTUNG_F[a]
