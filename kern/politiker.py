@@ -686,6 +686,18 @@ def ziele_aus_chef(q):
         if all(W.M.D["spannen"][m][a][0] <= q["pos"][a] <= W.M.D["spannen"][m][a][1] for a in wichtig): out.append(m)
     return out
 
+def milieu_kandidaten(s):
+    """v338 (Lücke 66, Doc Kandidaten aus dem Milieu) Für ein Milieu ohne eigene Partei öffnet sich die Liste einer Partei, die einen
+    Politiker aus dem Milieu mit Bekanntheit ab 10 im Personal hat. Neu bestimmt nach der ersten Wahl im Spiel (Ü einmal je Listenereignis)."""
+    import kern.modell as MM
+    if getattr(s, "wahlen_gezaehlt", 0) < 1: return
+    eigene = {z for zs in MM.ZIELMILIEUS.values() for z in (zs or [])}
+    listen = getattr(s, "listen", None) or W._START_LISTEN
+    for m in W.MIL:
+        if m in eigene: MM.LISTEN_MILIEU.pop(m, None); continue
+        neu = [L for L, ps in listen.items() if any(q["milieu"] == m and q["bek"] >= 10 for p in ps for q in aktive(s, p))]
+        MM.LISTEN_MILIEU[m] = neu
+
 def listenaufstellung(s):
     """v338 (Lücke 92, Doc Listenschlüssel, Flügel und Listenaufstellung). Vor jeder Knessetwahl setzt der Chef die Liste nach seinem
     Führungsstil. Ausgleichend (Loyalist, Überzeugter, Strippenzieher) proportional nach Gruppen. Gefolgsleute zuerst (Karrierist,

@@ -9,7 +9,7 @@ def _ziele():
     A = sys.modules["abgeleitet"]; V = R._V
     d = {("W", k): getattr(W, k) for k in ("PARTEIEN", "LISTEN", "LN", "PARTEI_ASC")}
     d.update({("W", "M.D"): W.M.D, ("MM", "WBET"): MM.WBET})
-    d.update({("MM", k): getattr(MM, k) for k in ("KANDIDATEN", "ZIELMILIEUS", "KURZ", "NEUE_PARTEIEN", "KLIENTEL")})
+    d.update({("MM", k): getattr(MM, k) for k in ("KANDIDATEN", "ZIELMILIEUS", "KURZ", "NEUE_PARTEIEN", "KLIENTEL", "LISTEN_MILIEU")})
     d.update({("A", k): getattr(A, k) for k in ("G", "WZ", "FRAKTIONEN")})
     d.update({("A", "D"): A.D})
     d.update({("V", k): getattr(V, k) for k in ("F", "FRAKTIONEN", "SITZE", "HAUPT", "CH", "BW", "LAGER", "WR", "RANG", "PRIO", "BED", "BEDS")})

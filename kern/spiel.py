@@ -190,7 +190,7 @@ def woche(s):
         from . import personen; personen.woche(s, s.zufall)   # v337 (G, I)
     t = s.termine.get("knesset")
     if t:
-        if s.datum <= t - datetime.timedelta(weeks=16) <= ende: from . import parteien; parteien.programmwechsel(s); listenereignis.ereignis_listen(s); s.listen_neu = True; _boykott_aufruf(s); politiker.listenaufstellung(s)
+        if s.datum <= t - datetime.timedelta(weeks=16) <= ende: from . import parteien; parteien.programmwechsel(s); listenereignis.ereignis_listen(s); s.listen_neu = True; _boykott_aufruf(s); politiker.listenaufstellung(s); politiker.milieu_kandidaten(s); waehler.setze_listen(s.listen)
         if s.datum <= t - datetime.timedelta(weeks=2) <= ende: listenereignis.ereignis_stimmteilung(s)
     # v337 (D, E) Wahlkampf in der Frist vom Stichtag 14 Wochen vor der Wahl, Finanzen jede Woche
     from . import wahlkampf, finanzen
