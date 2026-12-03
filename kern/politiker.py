@@ -593,9 +593,11 @@ def fluegel(s, rnd):
             A.D["TYP"][name] = "Programm"; from . import parteien as _PA; _PA.typ_neu(s, name, "Abspaltung")
         # Mitglieder der Flügelmilieus gehen mit (Ü je Milieu, Anteil der Flügelgruppen am Milieu)
         fin = getattr(s, "fin", {})
+        from . import finanzen as FI
+        neu_f = FI._konto(name, s)
+        neu_f["konto"] += max(0.0, 4 * (52000 * s.preis - 100 * s.beitrag))   # v338 (Lücke 235) Startgeld wie jede neue Partei
         if alt_partei in fin:
-            from . import finanzen as FI
-            neu_f = FI._konto(name, s); alt_f = fin[alt_partei]
+            alt_f = fin[alt_partei]
             for mm in wing_mil:
                 tot_m = sum(w for x, _, w in grs if x == mm) or 1; ant_m = sum(w for x, _, w in wing if x == mm) / tot_m
                 n_m = alt_f["mitglieder"].get(mm, 0) * ant_m
@@ -612,12 +614,19 @@ LANG = {"prag": "pragmatisch", "prinz": "prinzipientreu", "kompr": "kompromisslo
 
 def zugang(s, rnd):
     """Jede Partei hat je Jahr 2 % je Sitz, solange sie weniger Politiker hat als die Hälfte ihrer Sitze, mindestens 1."""
-    for L, n in s.sitze.items():
-        f = FRAKTION_DER_LISTE.get(L)
-        if not f or not n: continue
-        partei = _V.HAUPT[f]; zahl = len([p for p in aktive(s) if p["fraktion"] == f])
+    # v338 (Lücke 236) je Partei, auch Partner gemeinsamer Fraktionen, Sitze aus der Knesset, ohne Sitze nach der Umfrage
+    from . import finanzen as _FI
+    psz = _FI.partei_sitze(s); ups = getattr(s, "umfrage_partei_sitze", {}) or {}
+    for partei in list(A.POS):
+        f = FRAKTION_DER_PARTEI.get(partei)
+        if not f or f not in _V.HAUPT: continue
+        n = psz.get(partei, 0) or round(ups.get(partei, 0))
+        if not n: continue
+        zahl = len([p for p in aktive(s) if p["partei"] == partei])
         if zahl >= max(1, n // 2) or rnd.random() >= wochen_chance(min(0.99, 0.02 * n)): continue
-        grs = gruppen(f); m, a, _ = rnd.choices(grs, [w for _, _, w in grs])[0]
+        grs = gruppen(f)
+        if not grs: continue
+        m, a, _ = rnd.choices(grs, [w for _, _, w in grs])[0]
         ant = LANG[a]; typ = rnd.choices([t for t, _ in TYP_ANTEIL[ant]], [x for _, x in TYP_ANTEIL[ant]])[0]
         lo = {ax: W.M.D["spannen"][m][ax][:2] for ax in "SNRWF"}
         pos = {ax: max(lo[ax][0], min(lo[ax][1], A.POS[partei][ax] + rnd.uniform(-15, 15) + rnd.uniform(-15, 15))) for ax in "SNRWF"}

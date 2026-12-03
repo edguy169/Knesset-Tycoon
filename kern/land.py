@@ -869,6 +869,8 @@ REICHWEITE = {"Hamas": ({"Restregion Süd", "Aschdod", "Be'er Scheva"}, {"Tel Av
               "Hisbollah": ({"Haifa", "Nazareth", "Restregion Haifa", "Restregion Nord"}, {"Tel Aviv-Jaffa", "Restregion Tel Aviv", "Bnei Brak",
                          "Rischon LeZion", "Petach Tikwa", "Netanja", "Restregion Zentrum"}),
               "Judäa und Samaria": ({"Jerusalem", "Restregion Jerusalem", "Westjordanland"}, set(WOHNPREIS0) - {"Jerusalem", "Restregion Jerusalem", "Westjordanland"}),
+              # v338 (Lücke 237) der Iran trifft das ganze Land teilweise (Raketen als Vergeltung, Huthis)
+              "Iran": (set(), set(WOHNPREIS0)),
               # v338 (Abweichung 78) Krieg mit Ägypten und Jordanien, Süden und Jordantal voll, der Rest halb (S)
               "Ägypten und Jordanien": ({"Restregion Süd", "Be'er Scheva", "Aschdod", "Westjordanland", "Restregion Nord"},
                                         set(WOHNPREIS0) - {"Restregion Süd", "Be'er Scheva", "Aschdod", "Westjordanland", "Restregion Nord"})}

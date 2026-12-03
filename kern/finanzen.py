@@ -52,12 +52,13 @@ def _konto(p, s):
     return s.fin[p]
 
 def _mitglieder_verteilen(s, p, n):
-    ziel = MM.ZIELMILIEUS.get(p) or [W.MIL[0]]
+    import sys as _sy
+    ziel = MM.ZIELMILIEUS.get(p) or (_sy.modules["abgeleitet"].ZIEL.get(p) if "abgeleitet" in _sy.modules else None) or [W.MIL[0]]   # v338 (Lücke 234)
     return {m: n / len(ziel) for m in ziel}   # Ü, auf die Zielmilieus statt nach Anhängern je Milieu und Anteil
 
 def neu(s):
     s.fin_einheit = EINHEIT0; s.beitrag = BEITRAG0; s.fin = {}; s.preis = 1.0
-    for p in W.PARTEIEN:
+    for p in list(W.PARTEIEN) + (["Zehut"] if "Zehut" not in W.PARTEIEN else []):   # v338 (Lücke 234) Zehut ist zum Start gegründet
         f = _konto(p, s)
         z, b, c = START_GEB.get(p, (1, 0, 0)); f["zentrale"], f["buero"], f["center"] = z, b, c
         f["mitglieder"] = _mitglieder_verteilen(s, p, MITGLIEDER0.get(p, 100))

@@ -326,6 +326,7 @@ class Modell:
             k = mix_abs[m] * (1 - ausl) * ant
             qf = WBET.get("ausserhalb", 1.0) if (ort is not None and ort not in STAEDTE) else 1.0
             bet = D["beteiligung"][m][a] * (bedu if m == "Arabische Bürger" else 1.0) * qf   # v338 (Lücke 229) ohne tfak
+            bet = min(0.95, bet)   # v338 (Lücke 238) Obergrenze 95 % für alle, auch außerhalb der Großstädte
             st += k * bet * R["share_L"][g]
             w += k * bet * R["verf"][g]
             mob = dict(MOB.get((m, ort)) or MOB.get((m, None)) or {})
