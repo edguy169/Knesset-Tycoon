@@ -140,15 +140,35 @@ def empoerung_regierung(s):
                 best = max(best, 30 * min(1.0, max(0.0, (aus - 100) / 40)))
         if best: s.empoerung[m] = min(100.0, s.empoerung[m] + best)
 
+def _schaerfe(p, g, hm):
+    """0 bis 1, wie weit die Haltung der Partei das Gesetz vom heutigen Stand weg vom Wunsch des Milieus bewegen würde, in Stufen."""
+    h = A.haltung(p, g)
+    if h != -hm: return 0.0
+    ax = A.G[g]["achsen"]
+    if not ax or any(e["betrag"] for e in ax.values()): return 1.0
+    a0, e0 = next(iter(ax.items())); n = len(e0["opts"])
+    ideal = min(range(n), key=lambda i: sum(A.w(p, a) * (ax[a]["opts"][i][1] - A.POS[p][a]) ** 2 for a in ax))
+    return min(1.0, abs(ideal - e0["start"]) / max(1, n - 1)) if (ideal - e0["start"]) * hm < 0 else 0.0
+
+def _macht(s, f):
+    """Chance zu regieren, bei Parteien der Regierung 1. Ü: Kandidat für das Amt 0,5, Partei mit Sitzen im Lager eines Kandidaten 0,3 (S)."""
+    if f in (s.regierung.get("koalition") or ()): return 1.0
+    if not _V.SITZE.get(f): return 0.0
+    if f in _V.KANDIDAT: return 0.5
+    return 0.3 if any(_V.LAGER.get((f, k)) for k in _V.KANDIDAT) else 0.0
+
 def drohung(s):
-    """Je Monat, in dem ein Gesetz gegen ein Kerninteresse Thema ist, plus 5 mal Drohung (Macht der Regierung als 1, Ü)."""
+    """v338 (Lücke 24, Doc Gegenreaktion Zeile Drohung) Je Monat, in dem ein Gesetz gegen ein Kerninteresse Thema ist, Empörung plus
+    5 mal Drohung und Ärger 0,5 mal Drohung für die Anteile. Drohung ist der höchste Wert aus Schärfe mal Macht über alle Parteien."""
     if s.datum.day > 7: return
     for g, q, _ in s.themen:
-        if g not in A.KI_MIL: continue
+        if g not in A.KI_MIL or g not in A.G: continue
         mils, hm = A.KI_MIL[g]
-        will = [A.haltung(_V.HAUPT[f], g) for f in (s.regierung.get("koalition") or ())]
-        if any(x == -hm for x in will):
-            for m in mils: s.empoerung[m] = min(100.0, s.empoerung[m] + 5)
+        dr = max([_schaerfe(_V.HAUPT[f], g, hm) * _macht(s, f) for f in _V.F if _V.HAUPT.get(f) in A.POS] or [0.0])
+        if dr <= 0: continue
+        for m in mils:
+            s.empoerung[m] = min(100.0, s.empoerung[m] + 5 * dr)
+            s.reize.append([m, -0.5 * dr, "anteile", 0.0])
 
 def abbau(s):
     f = 0.5 ** (1 / (2 * 52))

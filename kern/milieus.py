@@ -121,6 +121,8 @@ def woche(s):
     for m in W.MIL:
         an = W.M.D["anteile"][m]; tot = sum(an[a] for a in ANT)
         lm = sum(an[a] * L[(m, a)] for a in ANT) / tot if tot else 0.0
+        # v338 (Lücke 24) Reize nur für die Anteile (Drohung), wirken nicht auf die Regierung
+        lm += sum(r[1] * 0.5 ** (r[3] / (r[4] if len(r) > 4 and r[4] else 1.0)) for r in s.reize if r[0] == m and r[2] == "anteile")
         q = 0.004 * abs(lm) / 52                      # 0,4 % je Punkt Laune und Jahr
         reihe = ANT if lm < 0 else ANT[::-1]          # Ärger Richtung kompromisslos, Freude Richtung pragmatisch
         fluss = [an[reihe[i]] * q for i in range(2)]
@@ -161,7 +163,7 @@ def woche(s):
         W.setze_listen(getattr(s, "listen", None) or W._START_LISTEN); s.delta_gerechnet = delta
     # Reize für eine einzelne Partei (Sammlung beim Eintritt in eine Einheitsregierung, v328), Faktor wie beim Regierungschef
     for r in s.reize:
-        if r[2] == "regierung": continue
+        if r[2] in ("regierung", "anteile"): continue
         f = r[2]; wert = r[1] * 0.5 ** (r[3] / (r[4] if len(r) > 4 and r[4] else 1.0))
         for p in _V.MITGLIEDER.get(f, [_V.HAUPT.get(f, f)]):
             if p not in W.PARTEIEN: continue
