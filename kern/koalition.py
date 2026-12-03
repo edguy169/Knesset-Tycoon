@@ -399,8 +399,16 @@ def woche(s, neuwahl):
     elif s.regierung.get("minderheit") and sum(sz.get(x, 0) for x in s.regierung["koalition"]) >= 61: s.regierung["minderheit"] = False
     if s.regierung.get("minderheit") and s.datum.toordinal() % 91 < 7 and not wahlpause:   # Ü, einmal im Quartal
         if misstrauen(s): return
-    # v337 (H) Rotation, Wechsel zur Halbzeit
+    # v337 (H) Rotation, Wechsel zur Halbzeit. v338 (Lücke 56) fällt der Zweite weg, endet sie, stirbt oder stürzt der Erste,
+    # übernimmt der Zweite sofort
     rot = getattr(s, "rotation", None)
+    if rot and rot["zweiter"] not in s.regierung["koalition"]:
+        s.rotation = None; s.melde(f"Die Rotation endet, {rot['zweiter']} ist nicht mehr in der Regierung"); rot = None
+    if rot:
+        from . import politiker as _PO
+        ch1 = _PO.chef(s, _V.HAUPT.get(rot["erster"]))
+        if rot.get("chef_erster") is None and ch1: rot["chef_erster"] = ch1["name"]
+        elif ch1 is None or (rot.get("chef_erster") and ch1["name"] != rot["chef_erster"]): rot["wechsel"] = s.datum
     if rot and s.datum >= rot["wechsel"] and rot["zweiter"] in s.regierung["koalition"]:
         k = s.regierung["koalition"]; s.regierung["koalition"] = (rot["zweiter"],) + tuple(x for x in k if x != rot["zweiter"])
         s.regierung["kopf"] = rot["zweiter"]; s.rotation = None

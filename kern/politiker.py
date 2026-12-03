@@ -49,7 +49,7 @@ def obergrenze(p):
     a = p["amt"] or ""
     if a == "Ministerpräsident": return 99
     if a == "Staatspräsident": return 95
-    if a in GROSSE3 or a == "Oppositionsführer": return 90
+    if a in GROSSE3 or a in ("Oppositionsführer", "Wechsel-Ministerpräsident"): return 90
     if a and a != "Bürgermeister": return 80
     if p["chef"]: return 70
     if a == "Bürgermeister": return 70   # v338 (Lücke 65) große Städte 70
@@ -69,7 +69,10 @@ def aemter(s):
         mitgl = _V.MITGLIEDER.get(f, [_V.HAUPT[f]])
         ch = chef(s, mitgl[0])
         ress = sorted([r for r, h in halter.items() if h == f], key=lambda r: _V.RANG[f].index(r) if r in _V.RANG[f] else 99)
-        if ch:
+        rot_ = getattr(s, "rotation", None)
+        if ch and rot_ and f == rot_.get("zweiter") and f != koal[0]:
+            ch["amt"] = "Wechsel-Ministerpräsident"   # v338 (Lücke 56) Posten mit Gewicht 4
+        elif ch:
             if f == koal[0]: ch["amt"] = "Ministerpräsident"
             elif ress:
                 gross3 = [r for r in ress if r in ("Verteidigung", "Finanzen", "Außen")]   # v338 (Lücke 97) große drei zuerst

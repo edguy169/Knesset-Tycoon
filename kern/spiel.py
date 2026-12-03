@@ -117,7 +117,7 @@ def _regierung_bilden(s):
     r = regierung.bilden(s.zufall.randrange(10**9), s)
     if not r["combo"]:
         # v337 (H) Rotation unter Zwang, wenn ein Egoist ohne die Mehrheit fehlt, bietet der Größere den ersten Teil an
-        ego = {f for f in regierung._V.F if regierung._V.SITZE.get(f) and regierung._V.CH[f]["typ"] == "Egoist" and f in regierung._V.KANDIDAT}
+        ego = {f for f in regierung._V.F if regierung._V.SITZE.get(f) and regierung._V.CH[f]["typ"] in ("Egoist", "Strippenzieher", "Karrierist") and f in regierung._V.KANDIDAT}   # v338 (Lücke 56) auch andere machtbewusste Chefs
         if ego:
             regierung._V.ROTATION.clear(); regierung._V.ROTATION.update(ego); regierung._V._MARKS = None; regierung._V._ANG.clear()
             r = regierung.bilden(s.zufall.randrange(10**9), s)
