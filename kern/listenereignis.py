@@ -39,7 +39,11 @@ def einstellen(s, V):
 
 def ereignis_listen(s):
     Valle = partei_anteile(s)
-    V = {p: v for p, v in Valle.items() if v >= 0.3}            # Parteien ohne nennenswerte Wähler verhandeln nicht (Ü)
+    from . import umfragen as _UM
+    for p in Valle: _UM.vor_entscheidung(s, p)                   # v338 (Lücke 44) Rang 2 vor dem Ereignis Listen
+    # v338 (Lücke 44) verhandelt wird mit der eigenen Umfrage, also mit Messfehler (Ü ein gemeinsamer Messwurf, 1.000 Befragte)
+    Vm = {p: max(0.05, v + 100 * s.zufall.gauss(0, _UM.fehler(v / 100, 1000))) for p, v in Valle.items()}
+    V = {p: v for p, v in Vm.items() if Valle[p] >= 0.3}         # Parteien ohne nennenswerte Wähler verhandeln nicht (Ü)
     einstellen(s, V)
     alt = sys.argv; sys.argv = ["block3.py", "1"] + LI.REGELN
     vorher = getattr(s, "listen", None) or W._START_LISTEN

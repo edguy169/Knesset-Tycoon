@@ -83,3 +83,51 @@ def bauchgefuehl(s, p, g, m):
     mitte, breite = (lo + hi) / 2, max(10.0, (hi - lo) / 2)
     z = max(0.0, min(1.0, 0.5 + 0.5 * (1 - abs(wert - mitte) / breite)))
     return _mess(s, z, 1000 if m in (MM.ZIELMILIEUS.get(p) or []) else 250)
+
+# ---- v338 (Lücke 44) Rang 2 vor Entscheidungen, Rang 3 Region im Wahlkampf, Rang 4 Gesetz ----
+def vor_entscheidung(s, p):
+    """Rang 2 vor jeder Entscheidung, die auf Umfragen beruht, wenn die letzte Milieu-Umfrage älter als 8 Wochen ist."""
+    import datetime
+    arch = s.eigene_umfragen.setdefault(p, [])
+    letzte_m = max((d for d, a, x in arch if a.startswith("Milieu")), default=None)
+    if letzte_m and (s.datum - letzte_m).days < 56: return
+    ziele = MM.ZIELMILIEUS.get(p) or []
+    if not ziele or not getattr(s, "umfrage_anteile", None): return
+    m = max(ziele, key=lambda z: sum(R["wb"] * R["anteile"][z] for R in W.M.D["regionen"].values()))
+    n = 2000 if _kaufen(s, p, 2000) else (1000 if _kaufen(s, p, 1000) else 0)
+    if not n: return
+    wa, bet = _anteile_milieu()[m]
+    arch.append((s.datum, "Milieu " + m, dict(wahlabsicht={x: _mess(s, a, n) for x, a in wa.items()}, beteiligung=_mess(s, bet, n))))
+
+def region_wahlkampf(s):
+    """Rang 3 in der Wahlkampffrist alle 4 Wochen, Milieu in der Region mit dem meisten Wahlkampfgeld (Ü landesweite Werte des Milieus)."""
+    wk = getattr(s, "wk", None)
+    if not wk or s.datum.toordinal() % 28 >= 7: return
+    mil = None
+    for L, d in wk["listen"].items():
+        p = d["ps"][0]; Wd = wk["w"].get(L) or {}
+        feld = Wd.get("feld", {})
+        if not feld: continue
+        (r, m), _ = max(feld.items(), key=lambda kv: kv[1])
+        if r == "*" or m not in W.MIL: continue
+        if not _kaufen(s, p, 1000): continue
+        if mil is None: mil = _anteile_milieu()
+        wa, bet = mil[m]
+        s.eigene_umfragen.setdefault(p, []).append((s.datum, f"Region {r} Milieu {m}", dict(wahlabsicht={x: _mess(s, a, 1000) for x, a in wa.items()}, beteiligung=_mess(s, bet, 1000))))
+
+def gesetz_umfrage(s, p, g):
+    """Rang 4 bevor die Partei ein eigenes Gesetz einbringt, das eine Kernachse oder ein Kerninteresse eines Milieus trifft, aus dem
+    mindestens 10 % ihrer Wähler kommen, das aber nicht ihr Zielmilieu ist, wenn das Bauchgefühl dort knapp ist (0,4 bis 0,6, S)."""
+    A = sys.modules["abgeleitet"]
+    if g not in A.G: return
+    ziele = MM.ZIELMILIEUS.get(p) or []
+    L = next((L for L, ps in (getattr(s, "listen", None) or W._START_LISTEN).items() if p in ps), None)
+    vert = (getattr(s, "wahl_milieu", {}) or {}).get(L, {}); tot = sum(vert.values()) or 1
+    ax = next(iter(A.G[g]["achsen"]), None)
+    for m in W.MIL:
+        if m in ziele or vert.get(m, 0) / tot < 0.10: continue
+        trifft = (g in A.KI_MIL and m in A.KI_MIL[g][0]) or (ax and W.M.D["gewichte"][m].get(ax, 0) >= 30)
+        if not trifft: continue
+        b = bauchgefuehl(s, p, g, m)
+        if 0.4 <= b <= 0.6 and _kaufen(s, p, 1000):
+            s.eigene_umfragen.setdefault(p, []).append((s.datum, f"Gesetz {g} Milieu {m}", _mess(s, b, 1000)))

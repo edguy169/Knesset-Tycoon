@@ -54,6 +54,10 @@ def bilden(seed, s=None):
     """Eine Regierungsbildung mit den gesetzten Sitzen. Ergebnis mit Kopf, Koalition, Ressorts und Versuch."""
     alt = sys.argv; sys.argv = ["vtest.py", "1"] + REGELN   # der Test liest seine Schalter auch während der Rechnung
     _V.PRAES[0] = _praes(s) if s is not None else None
+    if s is not None:
+        from . import umfragen as _UM
+        for f in _V.F:
+            if _V.SITZE.get(f) and _V.HAUPT.get(f): _UM.vor_entscheidung(s, _V.HAUPT[f])   # v338 (Lücke 44) Rang 2 vor Verhandlungen
     _bewertung(s)
     try:
         r = _V.formation(seed)

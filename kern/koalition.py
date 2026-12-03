@@ -108,6 +108,7 @@ def einbringen(s):
                 for h, v in abzug.items():
                     if h in s.zufrieden: s.zufrieden[h] = max(0.0, s.zufrieden[h] + v)   # Abzug für den Eingriff (v ist negativ)
                 from . import politiker as _PO; _PO.einbringen_groll(s, g, d, f)   # v338 (Lücke 36)
+                from . import umfragen as _UM; _UM.gesetz_umfrage(s, _V.HAUPT[f], g)   # v338 (Lücke 44) Rang 4
                 s.laufend = (f, g, d, s.datum + datetime.timedelta(weeks=4)); s.melde(f"{f} bringt {g} ein"); return
         s.melde(f"{f} passt")
 
