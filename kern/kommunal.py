@@ -273,7 +273,7 @@ def neu(s):
 FAKTOR_KOMMUNAL = {"Arabische Bürger": 1.25, "Drusen": 1.2, "Säkulares Zentrum": 0.75, "Säkulare Peripherie": 0.9,
                    "Traditionelle": 0.9, "Nationalreligiöse": 1.0, "Ultraorthodoxe": 1.0, "Russischsprachige": 0.8}
 
-def _stimmen(r, faktor=1.0, s=None):
+def _stimmen(r, faktor=1.0, s=None, raus=()):
     """Stimmen je Partei in der Region, jede Partei als eigene Liste (Ü: Anteil der Partei innerhalb ihrer nationalen Liste)."""
     M = W.M; R = M.R; D = M.D; Rg = D["regionen"][r]
     st = np.zeros(len(W.PARTEIEN))
@@ -301,6 +301,17 @@ def _stimmen(r, faktor=1.0, s=None):
         sh = np.asarray(R["share_P"][g], dtype=float)
         if s is not None and dk.any():
             tot0 = sh.sum(); sh = sh * np.exp(W.P["cw_" + a] * dk); sh = sh / (sh.sum() or 1) * tot0
+        if raus:
+            # v338 (Lücke 136) wer verzichtet, dessen Wähler wählen unter den antretenden Parteien nach dem Modell, wer keine Partei
+            # in seiner Schmerzgrenze findet, bleibt zu Hause (Ü über die Ziehungen des Modells)
+            J = [W.PARTEIEN.index(x) for x in raus if x in W.PARTEIEN]
+            if J:
+                ok = W.V["ok"][g]; wts = W.V["wts"][g]; keep = [j for j in range(len(W.PARTEIEN)) if j not in J]
+                hatte = ok[J].any(0); bleibt = ok[keep].any(0)
+                f_ok = float((hatte * bleibt * wts).sum() / max(1e-9, (hatte * wts).sum()))
+                weg = sh[J].sum(); sh = sh.copy(); sh[J] = 0.0
+                rest = sh.sum()
+                if rest > 0: sh = sh + sh / rest * weg * f_ok
         if s is not None and getattr(s, "wk_kommunal", None):
             # v338 (Lücke 53 Rest) kommunaler Wahlkampf, Zuspruch als Nutzenbonus (Logit, neu normiert), Mobilisierung auf die Stimmen
             from . import wahlkampf_kommunal as WKK
@@ -331,15 +342,10 @@ def verzicht_kommunal(s, r, v, n):
     (75 % einer Sitzquote) und keinen Bürgermeisterkandidaten mit Chance (unter 10 %). Seine Stimmen gehen zu den Parteien
     seines Lagers, die antreten (Ü verteilt nach ihrer Größe, sonst an alle)."""
     tot = sum(v.values()) or 1; quote = tot / n
-    raus = [p for p, x in v.items() if x < 0.75 * quote * 0.75 and x / tot < 0.10]
+    raus = [p for p, x in v.items() if x < 0.75 * quote and x / tot < 0.10]   # v338 (Lücke 136) 75 % einer Sitzquote
     if not raus: return v
-    v = dict(v)
-    for p in raus:
-        x = v.pop(p)
-        lager = [q for q in v if lagerwert(p, q) >= 0]
-        ziel = lager or list(v)
-        t = sum(v[q] for q in ziel) or 1
-        for q in ziel: v[q] += x * v[q] / t
+    v = _stimmen(r, s=s, raus=tuple(raus))
+    for p in raus: v.pop(p, None)
     return v
 
 NATIONAL = [["Awoda", "Hatnua"], ["Hadash", "Ra'am", "Balad", "Ta'al"], ["Jüdisches Heim", "Tkuma"]]
