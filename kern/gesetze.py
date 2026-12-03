@@ -6,7 +6,26 @@ import sys
 A = sys.modules["abgeleitet"]
 
 TOLERANZ = {"pragmatisch": -20, "prinzipientreu": -10, "kompromisslos": 0}
-BETRAG_SCHRITT = 10.0   # (S) Übergang, eine Stufe bei Beträgen verschiebt den Achsenwert um 10
+BETRAG_SCHRITT = 10.0   # Doc 4142, 10 % mehr oder weniger ändern den Wert um 10 Punkte (Achse Wirtschaft)
+# v338 (Lücke 205, Doc Beträge) jeder Betrag hat zwei Ankerpunkte und eine eigene Steigung, gedeckelt bei −100 und +100. Punkte je
+# Schritt (ein Zehntel des Startbetrags) aus den Ankerpunkten. Wehrdienstdauer in Schritten von 2 Monaten zwischen 24 und 36,
+# Mindestalter für Haft zählt als Absenkung (ein Schritt plus heißt 1,4 Jahre niedriger, Richtung Ordnung)
+BETRAG_PUNKTE = {("Verteidigungsbudget", "S"): 80 / 11 * 5.6,              # 45 Mrd. −60, 56 Mrd. +20
+                 ("Förderung religiöser Einrichtungen", "R"): 12.0,         # 0 −100, 1 Mrd. +20
+                 ("Öffentliche Diplomatie und Diaspora", "N"): 8.0,         # 0 −60, 130 Mio. +20
+                 ("Baubudget für Gemeinden in Judäa und Samaria", "S"): 8.0, # 0 −60, Start +20
+                 ("Kindergeld", "R"): 2.5,                                  # je 10 % 2,5 Punkte Richtung religiös
+                 ("Wehrdienstdauer", "S"): 10 / 12 * 2, ("Wehrdienstdauer", "F"): 27 / 12 * 2,   # je Monat 10/12 und 27/12
+                 ("Mindestalter für Haft", "F"): 20 * 1.4}                  # 16 −40, 12 +40
+BETRAG_GROESSE = {"Wehrdienstdauer": 2 / 3.2}    # Schritt in Zehnteln des Startbetrags
+BETRAG_GRENZEN = {"Wehrdienstdauer": (-4, 2)}    # 24 bis 36 Monate bei Start 32
+
+def punkte(g, a): return BETRAG_PUNKTE.get((g, a), BETRAG_SCHRITT)
+
+def betrag_nach(g, a, e, d):
+    """Achsenwert eines Betrags nach d weiteren Schritten, gedeckelt bei ±100."""
+    s0 = e.get("start0", e["start"]); n = e.get("n", 0) + d
+    return max(-100.0, min(100.0, s0 + n * punkte(g, a)))
 
 def richtung(f, g, erledigt):
     """Wohin will die Fraktion f das Gesetz bewegen (+1, -1, 0)? Erledigte Kerninteressen zählen für die Seite, die gewonnen hat, nicht mehr."""
@@ -53,7 +72,7 @@ def _gruppe_groll(f, g, d, erledigt):
     from . import politiker as _PO
     ax = A.G[g]["achsen"]
     for a, e in ax.items():
-        if e["betrag"]: vorher, nach = e["start"], e["start"] + d * BETRAG_SCHRITT
+        if e["betrag"]: vorher, nach = e["start"], betrag_nach(g, a, e, d)
         else:
             i = max(0, min(len(e["opts"]) - 1, e["start"] + d)); vorher, nach = e["opts"][e["start"]][1], e["opts"][i][1]
         for m, an, w in _PO.gruppen(f):
@@ -84,7 +103,8 @@ def anwenden(g, d, erledigt):
     if g in A.WIRKUNG: erledigt[g] = erledigt.get(g, 0) + d; return      # v338 Betrag ohne Achse, Stufen zählen weiter
     if not ax and (g in A.KI or g in A.FEST): erledigt[g] = d; return
     for a, e in ax.items():
-        if e["betrag"]: e["start"] += d * BETRAG_SCHRITT
+        if e["betrag"]:
+            e.setdefault("start0", e["start"]); e["start"] = betrag_nach(g, a, e, d); e["n"] = e.get("n", 0) + d
         else: e["start"] = max(0, min(len(e["opts"]) - 1, e["start"] + d))
     if g in A.KI: erledigt[g] = d
 
@@ -105,7 +125,9 @@ def bedingung_ok(s, g, d):
     ax = A.G[g]["achsen"]
     if not ax: return True
     e = next(iter(ax.values()))
-    if e["betrag"]: return True
+    if e["betrag"]:
+        lo, hi = BETRAG_GRENZEN.get(g, (-999, 999))   # v338 (Lücke 205) Wehrdienstdauer 24 bis 36 Monate
+        return lo <= e.get("n", 0) + d <= hi
     i = e["start"] + d
     if not 0 <= i < len(e["opts"]): return False
     ziel = e["opts"][i][0]

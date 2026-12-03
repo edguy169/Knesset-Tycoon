@@ -112,7 +112,10 @@ def _stufen_roh(s, g):
     ax = A.G[g]["achsen"]
     if not ax: return float(s.erledigt.get(g, 0))
     a, e = next(iter(ax.items()))
-    return (e["start"] - s.start_achsen[g][a]) / (10.0 if e["betrag"] else 1.0)
+    if e["betrag"]:   # v338 (Lücke 205) Schritte zählen, ein Schritt ist ein Zehntel des Betrags (Wehrdienstdauer 2 Monate)
+        from . import gesetze as _GZ
+        return e.get("n", 0) * _GZ.BETRAG_GROESSE.get(g, 1.0)
+    return (e["start"] - s.start_achsen[g][a])
 
 def _opt_index(s, g):
     a, e = next(iter(A.G[g]["achsen"].items()))

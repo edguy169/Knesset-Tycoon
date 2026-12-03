@@ -151,7 +151,7 @@ def einbringen_groll(s, g, d, f):
     if not ax: return
     vorher, nach = {}, {}
     for a, e in ax.items():
-        if e["betrag"]: vorher[a] = e["start"]; nach[a] = e["start"] + d * 10.0
+        if e["betrag"]: from . import gesetze as _GZ; vorher[a] = e["start"]; nach[a] = _GZ.betrag_nach(g, a, e, d)   # v338 (Lücke 205)
         else:
             i = max(0, min(len(e["opts"]) - 1, e["start"] + d)); vorher[a] = e["opts"][e["start"]][1]; nach[a] = e["opts"][i][1]
     # v338 (Lücke 118) Groll gegen jede Partei, nicht nur die eigene. Einbringen zählt gegen die einbringende Partei bei allen Politikern
@@ -171,7 +171,7 @@ def groll_gegen(s, g, d, parteien):
     if g not in A.G or not A.G[g]["achsen"] or not d: return
     ax = A.G[g]["achsen"]; vorher, nach = {}, {}
     for a, e in ax.items():
-        if e["betrag"]: vorher[a] = e["start"]; nach[a] = e["start"] + d * 10.0
+        if e["betrag"]: from . import gesetze as _GZ; vorher[a] = e["start"]; nach[a] = _GZ.betrag_nach(g, a, e, d)   # v338 (Lücke 205)
         else:
             i = max(0, min(len(e["opts"]) - 1, e["start"] + d)); vorher[a] = e["opts"][e["start"]][1]; nach[a] = e["opts"][i][1]
     for p in aktive(s):
