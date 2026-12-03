@@ -663,6 +663,17 @@ def formation(seed, log=False):
         if k: zaehl[k] += SITZE[f]
     WER[0] = dict(empf)
     ordnung = sorted(KANDIDAT, key=lambda k: -zaehl[k])
+    # v338 (Abweichung 14, Doc Kandidaten) kommt keiner der beiden auf 61 Empfehlungen, empfiehlt ein Egoist sich selbst und wird
+    # dritter Kandidat (Phase 3). Ü der größte Egoist außerhalb der Kandidaten, seine Optionen werden wie in der Sondierung markiert
+    if len(KANDIDAT) == 2 and max([zaehl[k] for k in KANDIDAT] or [0]) < 61:
+        ego = [f for f in F if SITZE.get(f, 0) > 0 and f not in KANDIDAT and CH[f]["typ"] == "Egoist"]
+        if ego:
+            e = max(ego, key=lambda f: SITZE[f])
+            for c in kombis(e):
+                if c in marks: continue
+                ang = standardangebot(e, c, mit_gesetz=False); rl = rote_linie(c)
+                marks[c] = {f: ((lambda sv: (sv >= grenze(f) and not rl, round(sv, 1)))(summe(f, e, c, ang["halter"], None)[0])) for f in c}
+            empf[e] = e; zaehl[e] += SITZE[e]; ordnung = ordnung + [e]
     # v338 (Lücke 14) Auftrag automatisch ab 61 Empfehlungen oder mehr als 3 Sitzen Vorsprung, sonst entscheidet der Präsident
     if PRAES[0] is not None and len(ordnung) >= 2 and zaehl[ordnung[0]] < 61 and zaehl[ordnung[0]] - zaehl[ordnung[1]] <= 3:
         erst = PRAES[0](ordnung[:2], dict(zaehl)); ordnung = [erst] + [k for k in ordnung if k != erst]

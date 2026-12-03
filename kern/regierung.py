@@ -78,16 +78,7 @@ def bilden(seed, s=None):
             for p_, q_, w_ in _V.EMPF_GROLL:
                 cp, cq = _PO.chef(s, p_), _PO.chef(s, q_)
                 if cp and cq: _PO.groll_person(cp, cq["name"], w_ * _PO.UEBERG[cp["typ"]] * _PO.ANTF[cp["anteil"]])
-        if not r["combo"]:
-            # v338 (Lücke 14) kommt keiner auf 61 Empfehlungen, empfiehlt ein Egoist sich selbst und wird dritter Kandidat (Phase 3)
-            ego = [f for f in _V.F if _V.SITZE.get(f, 0) >= 4 and f not in _V.KANDIDAT and _V.CH[f]["typ"] == "Egoist"]
-            if ego:
-                e = max(ego, key=lambda f: _V.SITZE[f]); kalt = dict(_V.KANDIDAT)
-                _V.KANDIDAT[e] = e; _V._MARKS = None; _V._ANG.clear()
-                try: r2 = _V.formation(seed)
-                finally:
-                    _V.KANDIDAT.clear(); _V.KANDIDAT.update(kalt); _V._MARKS = None; _V._ANG.clear()
-                if r2["combo"] and r2["kopf"] == e: return r2
+        # v338 (Abweichung 14) der Egoist als dritter Kandidat steht jetzt in formation, sobald keiner auf 61 Empfehlungen kommt
         if r["combo"] or "minderheit" in AUS_REG: return r
         # v338 (Lücke 13) ohne Mehrheitsoption eine Minderheitsregierung mit Tolerierern (Doc Minderheitsregierung)
         sys.argv = ["vtest.py", "1"] + REGELN + ["--minderheit_nach_scheitern"]
