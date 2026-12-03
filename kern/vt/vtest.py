@@ -23,7 +23,7 @@ def bw(f, g):
     if f == g: return 100
     p, q = HAUPT[f], HAUPT[g]
     d, k = achsabstand(p, q)
-    fk = K('KLIENTELBW', 0.5) if ("--klientelbw" in sys.argv and TYP[p] == "Klientel") else 1.0
+    fk = 2 / 3 if TYP[p] == "Klientel" else 1.0   # v338 (Lücke 123) Doc, Achsen aus Sicht der Klientelpartei zu 2/3
     v = 100 - fk * (PAR["BW_K"] * d + (PAR["BW_KERN"] if k else 0)) + PAR["BW_LAGER"] * lagerwert(f, g)
     return max(-100, min(100, v))
 BW = {(f, g): bw(f, g) for f in F for g in F}

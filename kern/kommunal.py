@@ -29,7 +29,8 @@ def lagerwert(p, q):
 def bw(p, q):
     if p == q: return 100
     d, k = A.achsabstand(p, q)
-    return max(-100, min(100, 100 - (100 * d + (30 if k else 0)) + 20 * lagerwert(p, q)))
+    fk = 2 / 3 if A.TYP.get(p) == "Klientel" else 1.0   # v338 (Lücke 123) Klientelparteien zählen die Achsen zu 2/3
+    return max(-100, min(100, 100 - fk * (100 * d + (30 if k else 0)) + 20 * lagerwert(p, q)))
 
 POK = [0, 0, 0]
 class Rat:
