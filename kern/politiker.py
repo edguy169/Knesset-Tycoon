@@ -263,6 +263,15 @@ def fluegel(s, rnd):
         grs = gruppen(f); ges = sum(w for _, _, w in grs) or 1
         anteil = sum(w for mm, aa, w in grs if s.gruppen_groll.get((f, mm, aa), 0) >= 80) / ges
         L = next((L for L, x in FRAKTION_DER_LISTE.items() if x == f), None)
+        if anteil < 0.10:
+            # v337 (68) Ein Flügel unter 10 % der Mitglieder gründet keine Partei, seine Politiker treten einzeln aus (S)
+            mitgl = _V.MITGLIEDER.get(f, [_V.HAUPT[f]])
+            fl = {(mm, aa) for mm, aa, w in grs if s.gruppen_groll.get((f, mm, aa), 0) >= 80}
+            for p in aktive(s):
+                if p["partei"] in mitgl and not p["chef"] and (p["milieu"], {"pragmatisch": "prag", "prinzipientreu": "prinz", "kompromisslos": "kompr"}[p["anteil"]]) in fl:
+                    s.melde(f"{p['name']} tritt aus {p['partei']} aus"); p["partei"] = None; p["fraktion"] = None; p["amt"] = None
+            for k in [k for k in s.gruppen_groll if k[0] == f and s.gruppen_groll[k] >= 80]: s.gruppen_groll[k] = 0.0
+            continue
         n = s.sitze.get(L, 0); mit = round(anteil * n)
         if mit < max(2, min(4, n / 3)): mit = 0      # darunter bleiben die Sitze bei der alten Partei, nur die Politiker gehen
         mitgl = _V.MITGLIEDER.get(f, [_V.HAUPT[f]])
