@@ -17,7 +17,8 @@ def jahr(s):
     P, P0 = LD.PROFIL, s.profil0
     al_q = s.land["arbeitslos"] / 5.3
     leben = sum(s.leben.values()) / len(s.leben) if getattr(s, "leben", None) else s.leben0
-    # Rentenalter: Änderung seit dem letzten Jahr in Stufen, eine Stufe gilt als ein Jahr (Ü)
+    # Rentenalter: Änderung seit dem letzten Jahr in Stufen. v338 (Lücke 228) eine Stufe ist ein Jahr für ein Geschlecht und zählt
+    # als halbe Stufe, so fällt je Jahr Erhöhung die Hälfte des Zugangs aus
     rs = LD.stufen(s, "Renteneintrittsalter"); d_rente = rs - s.profil_stufen0["Renteneintrittsalter"]
     s.profil_stufen0["Renteneintrittsalter"] = rs
     zugang_f = max(0.0, 1.0 - d_rente)   # +1 Jahr: fällt aus, −1 Jahr: doppelt
@@ -38,8 +39,18 @@ def jahr(s):
         p["re"] += (p["an"] + p["se"]) / 90 * zugang_f - p["re"] * abgang
         # Studierende: Ziel 2015 mal Hochschulbudget, Gebühren hoch −0,1, ein Viertel des Wegs je Jahr (Ü, statt Zu- und Abgang)
         ziel = p0["st"] * hoch * geb ** -0.1
-        if m == "Ultraorthodoxe" and wu is not None: ziel *= {0: 0.9, 1: 1.0, 2: 1.05}.get(wu, 1.0)   # Ü
+        if m == "Ultraorthodoxe":
+            # v338 (Abweichung 74, Doc 1879) Abgang aus Jeschiwa und Kollel in die Arbeit, Rate vom Start mal Bildungsstand durch
+            # Start, mal Faktor des Wehrdienstes (Pflicht 1,1, Freistellung oder Berufsarmee 0,95), mal Bremse der Förderung
+            # religiöser Einrichtungen (Start durch jetzt) hoch 0,5, zusammen 0,5 bis 2. Ü über den Zielwert, mehr Abgang heißt
+            # weniger Studierende, der Abgang geht in die Arbeit
+            wd = {0: 1.1, 1: 1.0, 2: 0.95}.get(2 if s.erledigt.get("Berufsarmee") == 1 else wu, 1.0)
+            fr = LD.verhaeltnis(s, "Förderung religiöser Einrichtungen") ** -0.5 if "Förderung religiöser Einrichtungen" in LD.A.G else 1.0
+            fak_ab = max(0.5, min(2.0, getattr(s, "bildung", {}).get(m, 100.0) / 100 * wd * fr))
+            ziel /= fak_ab
+        alt_st = p["st"]
         p["st"] += (ziel - p["st"]) / 4
+        if m == "Ultraorthodoxe" and p["st"] < alt_st: p["an"] += alt_st - p["st"]
         # Eltern: Ziel nach Geburtenrate, über das Kindergeld genähert (Ü), ein Achtzehntel des Wegs
         # v338 (Lücke 203) Ziel der Eltern aus der Geburtenrate des Milieus gegen den Start
         from . import bevoelkerung as _BV

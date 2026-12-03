@@ -51,7 +51,7 @@ GEWALT_STUFEN = [("Strafmaß", -0.05), ("Befugnisse von Polizei und Sicherheitsd
 # Budgets in Mrd. Schekel 2015 (Doc, sonst (S))
 BUDGET = {"Verteidigungsbudget": 56.1, "Schulbudget": 50.0, "Gesundheitsbudget": 29.0, "Hochschulbudget": 9.2,
           "Altersrente": 25.0, "Arbeitslosengeld und Grundsicherung": 10.0, "Kindergeld": 6.0, "Wohnungsbau": 5.0,
-          "Subventionen": 5.0, "Kinderbetreuung": 3.0, "Mutterschaftsurlaub": 3.0, "Förderung religiöser Einrichtungen": 1.5,
+          "Subventionen": 5.0, "Kinderbetreuung": 3.0, "Mutterschaftsurlaub": 3.0, "Förderung religiöser Einrichtungen": 1.0,   # v338 (Lücke 227) Doc etwa 1 Mrd.
           "Baubudget für Gemeinden in Judäa und Samaria": 1.0, "Eingliederungshilfe für Einwanderer": 1.5,
           "Ausgleich für Reservisten": 1.0, "Rentenzuschlag für Einwanderer": 1.0, "Zuweisungen an die Städte": 4.0,
           "Förderprogramm für arabische und drusische Gemeinden": 3.0,
@@ -61,7 +61,8 @@ BUDGET = {"Verteidigungsbudget": 56.1, "Schulbudget": 50.0, "Gesundheitsbudget":
 STEUER = {"Mehrwertsteuer": 76.0, "Einkommensteuer niedrig und mittel": 45.0, "Einkommensteuer hoch": 15.0,
           "Unternehmenssteuer": 25.0, "Gesundheitssteuer untere Stufe": 10.0, "Gesundheitssteuer obere Stufe": 10.0,
           "Nationalversicherung untere Stufe": 12.0, "Nationalversicherung obere Stufe": 13.0,
-          "Kaufsteuer auf Autos": 8.0, "Kraftstoffsteuer": 18.0, "Grunderwerbsteuer für Investoren": 2.0, "Zuzahlungen": 2.0,
+          "Kaufsteuer auf Autos": 8.0, "Kraftstoffsteuer": 17.2,   # v338 (Lücke 227) Doc 17,2 Mrd.
+           "Grunderwerbsteuer für Investoren": 2.0, "Zuzahlungen": 2.0,
           "Studiengebühren": 0.0}
 RATING = ["BB", "BB+", "BBB-", "BBB", "BBB+", "A-", "A", "A+", "AA-", "AA"]
 RZINS = {"AA": 3, "AA-": 3.5, "A+": 4, "A": 4.5, "A-": 5, "BBB+": 6, "BBB": 7.5, "BBB-": 9, "BB+": 10.5, "BB": 12}   # v338 (Lücke 196) darunter je Stufe 1,5 mehr
@@ -197,7 +198,8 @@ STUFEN_AUSGABEN = {"Strafmaß": 0.3, "Öffentlicher Verkehr am Schabbat": -0.2}
 def gas_beziehung(s):
     """v338 (Abweichung 48) mit der Förderung werden Gaslieferungen an Ägypten und Jordanien möglich, das hebt die Beziehung einmal
     um 5 (S), solange der Friedensvertrag gilt."""
-    if gas_foerdert(s) and not s.status.get("gas_aj") and not getattr(s, "kipp", {}).get("frieden_gekuendigt"):
+    # v338 (Lücke 223) unter 10 liegen neue Abkommen mit Ägypten und Jordanien auf Eis
+    if gas_foerdert(s) and not s.status.get("gas_aj") and not getattr(s, "kipp", {}).get("frieden_gekuendigt") and beziehung(s, "Ägypten und Jordanien") >= 10:
         s.status["gas_aj"] = True; s.beziehung["Ägypten und Jordanien"]["grund"] += 5; s.melde("Gaslieferungen an Ägypten und Jordanien beginnen")
 
 def gas_foerdert(s):
@@ -242,8 +244,8 @@ def jahresende(s):
     if getattr(s, "cannabis_ab", None) and s.datum >= s.cannabis_ab: ein += 1.0 * bev; L["einnahmen"] = ein   # Cannabis legal, Steuer (S)
     if gas_foerdert(s): ein += 2.0 * bev; L["einnahmen"] = ein   # Gasrahmen, Förderung bringt Einnahmen (S)
     schuld_mrd = L["schuld"] / 100 * L["bip"]
-    L["bip"] = 1140.0 * wl * (1 + 0.02) ** (s.datum.year - 2015 + 1)     # nominal mit 2 % Bevölkerung (Ü), real über die Wirtschaftslage
-    zinsen = schuld_mrd * L["zins_schnitt"] / 100
+    L["bip"] = 1140.0 * wl * bev     # v338 (Lücke 215) mit der echten Bevölkerung, real über die Wirtschaftslage
+    zinsen = schuld_mrd * (L["zins_schnitt"] if schuld_mrd > 0 else 2.0) / 100   # v338 (Lücke 226) Guthaben des Staates bringt 2 %
     aus += zinsen
     alt_q = L["schuld"]
     L["defizit"] = (aus - ein) / L["bip"] * 100
@@ -614,7 +616,7 @@ def einsatz(s, rnd):
         kopf = (s.regierung.get("koalition") or (None,))[0]
         if kopf and kopf != f:
             pm = A.POS[_V.HAUPT[kopf]]["S"]
-            wmp = min(WERTE, key=lambda o: abs(wert_option(o, a) - pm))
+            wmp = min(opts, key=lambda o: abs(wert_option(o, a) - pm))   # v338 (Lücke 218) Kontrolle nur Gaza und Libanon
             if wmp != wahl:
                 tol = {"pragmatisch": 20, "prinzipientreu": 10, "kompromisslos": 0}[_V.CH[f]["anteil"]]
                 mehr = abs(wert_option(wmp, a) - ps) - abs(wert_option(wahl, a) - ps)
@@ -805,7 +807,8 @@ LL_START = {"an": 63.3, "se": 57.5, "al": 32.1, "re": 71.5, "st": 63.4, "el": 61
 LL_GESETZE = {"an": [("Mindestlohn", 1), ("Mehrwertsteuer", -1), ("Einkommensteuer niedrig und mittel", -1),
                      ("Nationalversicherung untere Stufe", -1), ("Kraftstoffsteuer", -1)],
               "se": [("Unternehmenssteuer", -1), ("Mindestlohn", -1), ("Mehrwertsteuer", -1), ("Einkommensteuer hoch", -1)],
-              "al": [("Arbeitslosengeld und Grundsicherung", 1), ("Subventionen", 1)],
+              "al": [("Arbeitslosengeld und Grundsicherung", 1), ("Subventionen", 1),
+                     ("Arbeitspflicht in der Grundsicherung", 1)],   # v338 (Lücke 221) ja ist Index 0, Stufe −1 macht unzufriedener
               "re": [("Altersrente", 1), ("Zuzahlungen", -1), ("Gesundheitsbudget", 1)],
               "st": [("Hochschulbudget", 1), ("Studiengebühren", -1)],
               "el": [("Kindergeld", 1), ("Kinderbetreuung", 1), ("Mutterschaftsurlaub", 1), ("Schulbudget", 1)],
@@ -1133,6 +1136,13 @@ def abwanderung_faktor(s, m):
         f *= {"Regierungsmehrheit wählt und Knesset überstimmt": 1.3, "Politiker in der Mehrheit": 1.1}.get(opt_name(s, "Richterwahl und Gerichte"), 1.0)
         f *= {"für alle": 0.95, "für alle mit Ehe für alle": 0.93}.get(opt_name(s, "Zivilehe"), 1.0)
         if "erzwungene Umsiedlung" in (getattr(s, "rot_aktiv", {}) or {}): f *= 1.3   # v338 (Lücke 195) wie die Richterwahl (S)
+    # v338 (Lücke 225) Zivilehe senkt die Abwanderung aller Säkularen, bei den Russischsprachigen treiben keine Zivilehe und die
+    # Konversion nur über das Oberrabbinat ins Ausland, offene Konversion hält (S, gleiche Stärke wie beim Zentrum)
+    if m == "Säkulare Peripherie":
+        f *= {"für alle": 0.95, "für alle mit Ehe für alle": 0.93}.get(opt_name(s, "Zivilehe"), 1.0)
+    if m == "Russischsprachige":
+        f *= {"für alle": 0.95, "für alle mit Ehe für alle": 0.93, "nur für Konfessionslose": 1.05}.get(opt_name(s, "Zivilehe"), 1.0)
+        f *= {"Oberrabbinat auch fürs Rückkehrgesetz": 1.1, "alle Strömungen": 0.95}.get(opt_name(s, "Konversion"), 1.0)
     return f
 
 def daempfung_medien(s):
@@ -1149,8 +1159,10 @@ def einmalig(s, g, d):
     if g == "Staatsunternehmen" and o == "privatisieren":
         s.land["schuld"] -= 10.0 / s.land["bip"] * 100; s.land["welt"] += 0.3   # einmalig Einnahmen und Wachstum (S)
         for m in MIL: aerger(s, m, 2.0 * PROFIL[m]["an"] / 50)                     # Arbeitnehmer unzufriedener
-    if g == "Beitritt zum Atomwaffensperrvertrag" and o == "ja":
-        reiz_beziehung(s, "EU", 1); reiz_beziehung(s, "Ägypten und Jordanien", 1)
+    if g == "Staatsunternehmen" and o == "verstaatlichen":   # v338 (Lücke 220) umgekehrt, einmalig Ausgaben, Wachstum −, Arbeitnehmer zufriedener
+        s.land["schuld"] += 10.0 / s.land["bip"] * 100; s.land["welt"] -= 0.3
+        for m in MIL: freude(s, m, 2.0 * PROFIL[m]["an"] / 50)
+    # v338 (Lücke 222) Atomwaffensperrvertrag als Dauerwirkung über die Auslöser in rotelinien, nicht mehr einmalig
     if g == "Gebetsbereich an der Klagemauer" and o == "ja": reiz_beziehung(s, "USA", 1)   # v338 (Lücke 207)
     if g == "Ausnahmezustand" and o == "aufgehoben": s.land["aufklaerung"] -= 3   # Verwaltungshaft fällt weg (S)
 

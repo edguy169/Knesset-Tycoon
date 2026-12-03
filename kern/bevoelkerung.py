@@ -78,6 +78,7 @@ def faktoren(s, von, nach, r=None):
     elif von == "Säkulare Peripherie" and nach == "Säkulares Zentrum":
         f *= s.bildung[von] / 100 * 5.3 / max(2.0, s.land["arbeitslos"])
         f *= s.land.get("infra", 60.0) / 60.0   # v338 (Lücke 74) mal Zustand von Straßen und Bahn durch Start
+        if "Zuweisungen an die Städte" in LD.A.G: f *= LD.verhaeltnis(s, "Zuweisungen an die Städte") ** -0.1   # v338 (Lücke 224) halten vor Ort (S)
     return max(0.5, min(2.0, f))
 
 def gemeinsamer_staat(s):

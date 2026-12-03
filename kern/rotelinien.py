@@ -37,6 +37,8 @@ AUSLOESER = {
                   "Ägypten und Jordanien": -2, "Autonomiebehörde": -2}),
     "Atomabkommen bekämpfen": (lambda s: _opt(s, "Haltung zum Atomabkommen") == 0 and s.status["atomabkommen"], {"USA": (2, 1), "EU": 1}),
     "Ausgleich verhandeln": (lambda s: _opt(s, "Haltung zum Atomabkommen") == 1 and s.status["atomabkommen"], {"USA": -1}),
+    # v338 (Lücke 222) Atomwaffensperrvertrag ja ist Dauerwirkung, entspannt EU sowie Ägypten und Jordanien je −1, solange er gilt
+    "Atomwaffensperrvertrag": (lambda s: LD.opt_name(s, "Beitritt zum Atomwaffensperrvertrag") == "ja", {"EU": -1, "Ägypten und Jordanien": -1}),
     "freiwillige Ausreise": (lambda s: _opt(s, "Ausreise der Palästinenser") == 1,
                  {"Hamas": 1, "Judäa und Samaria": 1, "USA": (2, -1), "EU": 2, "Russland": 1, "Golfstaaten": 2, "Ägypten und Jordanien": 3, "Autonomiebehörde": 2}),
     "erzwungene Umsiedlung": (lambda s: _opt(s, "Ausreise der Palästinenser") == 2,

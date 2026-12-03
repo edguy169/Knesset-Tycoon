@@ -211,6 +211,13 @@ def woche(s, rnd):
         p = 0.6 if st == 0 else 0.3          # bekämpfen verdoppelt die Chance (S)
         if rnd.random() < 1 - (1 - p) ** (1 / 52):
             s.status["atomabkommen"] = False; s.melde("USA steigen aus dem Atomabkommen aus")
+            # v338 (Lücke 219) das Gesetz Haltung zum Atomabkommen öffnet sich neu, der Computer wählt wieder nach dem
+            # Ministerpräsidenten (Ü wie beim Freischalten, die Regel nach Parteityp fehlt im Doc)
+            g = "Haltung zum Atomabkommen"
+            if g in LD.A.G and s.regierung.get("koalition"):
+                e = LD.A.G[g]["achsen"]["S"]; ps = LD.A.POS[LD._V.HAUPT[s.regierung["koalition"][0]]]["S"]
+                e["start"] = min(range(len(e["opts"])), key=lambda i: abs(e["opts"][i][1] - ps)); s.start_achsen[g] = {"S": e["start"]}
+                s.melde(f"Haltung zum Atomabkommen neu: {e['opts'][e['start']][0]}")
 
 
 # ---- Zufallsereignisse (Strömungen und Ereignisse, Schritt 9c) ----
