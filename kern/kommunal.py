@@ -22,7 +22,15 @@ TG = {"Loyalist": (1, 1, 1), "Karrierist": (0.5, 2, 1), "Egoist": (0.5, 1.5, 1.5
 def _wz(p):
     L = LISTE.get(p, p)
     return WZ.get(L) or {m: (1.0 / len(A.ZIEL.get(p, [1])) if m in A.ZIEL.get(p, []) else 0.0) for m in MIL}
-def _chef(p): return CHEFS.get(p) or D["CHEFS"].get(p) or {"typ": "Loyalist", "anteil": "prinzipientreu"}
+def _chef(p):
+    """v338 (Lücke 134) die kommunalen Chefs sind die aktuellen Parteichefs, aus den Politikern des laufenden Spiels."""
+    from .finanzen import _S
+    s = _S[0] if _S else None
+    if s is not None and getattr(s, "politiker", None):
+        from . import politiker as _PO
+        ch = _PO.chef(s, p)
+        if ch: return {"typ": ch["typ"], "anteil": ch["anteil"], "nachtragend": ch.get("nachtragend", "normal"), "name": ch["name"]}
+    return A.D["CHEFS"].get(p) or CHEFS.get(p) or D["CHEFS"].get(p) or {"typ": "Loyalist", "anteil": "prinzipientreu"}
 def lagerwert(p, q):
     a, b = _wz(p), _wz(q)
     return sum(a[m] * b[n] * REL[m][n] for m in MIL for n in MIL)
