@@ -34,6 +34,12 @@ def einstellen(s, V):
                 A.WZ[p] = {m: (1.0 / len(A.ZIEL.get(p, [m])) if m in A.ZIEL.get(p, []) else 0.0) for m in A.MIL}; B.WZK[p] = p
         B.CH[p] = _chef(s, p)
     B.BW.clear(); B.BW.update({(p, q): B.bw(p, q) for p in B.P for q in B.P})
+    # v338 (Lücke 274) Beziehungswert ist Grundwert plus Gedächtnis, auch beim Ereignis Listen (Gedächtnis der Fraktionen)
+    from .politiker import FRAKTION_DER_PARTEI as _FPg
+    gd = getattr(s, "gedaechtnis", {}) or {}
+    for (p, q) in list(B.BW):
+        fp, fq = _FPg.get(p), _FPg.get(q)
+        if p != q and fp and fq and fp != fq and (fp, fq) in gd: B.BW[(p, q)] = max(-100.0, min(100.0, B.BW[(p, q)] + gd[(fp, fq)]))
     B.LAGER.clear(); B.LAGER.update({(p, q): B.lagerwert(p, q) >= 0 for p in B.P for q in B.P})
     B.CAND[:] = sorted(B.P, key=lambda x: -V[x])[:2]; B._BC.clear()
 

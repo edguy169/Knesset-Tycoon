@@ -38,7 +38,14 @@ def bw(p, q):
     if p == q: return 100
     d, k = A.achsabstand(p, q)
     fk = 2 / 3 if A.TYP.get(p) == "Klientel" else 1.0   # v338 (Lücke 123) Klientelparteien zählen die Achsen zu 2/3
-    return max(-100, min(100, 100 - fk * (100 * d + (30 if k else 0)) + 20 * lagerwert(p, q)))
+    g = 0.0   # v338 (Lücke 274) dazu das Gedächtnis der Fraktionen
+    from .finanzen import _S
+    sp = _S[0] if _S else None
+    if sp is not None:
+        from .politiker import FRAKTION_DER_PARTEI as _FPg
+        fp, fq = _FPg.get(p), _FPg.get(q)
+        if fp and fq and fp != fq: g = (getattr(sp, "gedaechtnis", {}) or {}).get((fp, fq), 0.0)
+    return max(-100, min(100, 100 - fk * (100 * d + (30 if k else 0)) + 20 * lagerwert(p, q) + g))
 
 POK = [0, 0, 0]
 class Rat:
@@ -588,7 +595,13 @@ def _rat_bilden(s, r, sitze, fraktionen, kopf, rnd):
     from . import politiker as _PO
     for q in s.politiker:
         if q.get("amt") in ("Vize-Bürgermeister", "Vorsitz Regionalrat") and q.get("heimat") == r: q["amt"] = None
-    partei_v = h if r in STAEDTE else (max(sitze, key=lambda x: sitze[x]) if sitze else None)
+    # v338 (Lücken 275, 276) in Restregionen bekommt den Vorsitz der Kopf, der eine Mehrheit findet, nur ohne Koalition die stärkste
+    # Partei. In Städten behält die Partei des Bürgermeisters den Vize, wenn er ihn nicht vergibt und sie Sitze hat
+    if r in STAEDTE:
+        partei_v = h
+        if partei_v is None and c and kopf and sitze.get(kopf): partei_v = kopf
+    else:
+        partei_v = (rat.H.get(k, k) if (c and k) else None) or (max(sitze, key=lambda x: sitze[x]) if sitze else None)
     if partei_v:
         lok = [q for q in _PO.aktive(s, partei_v) if q.get("heimat") == r and not q.get("amt") and not q.get("chef") and q["bek"] <= 50]
         # v338 (Lücke 63) fehlt Personal vor Ort, liefert der Bedarf ein Mitglied aus der Stadt oder Restregion
