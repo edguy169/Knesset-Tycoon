@@ -132,7 +132,7 @@ def verhaeltnis(m, a, p, anpassen=True):
         if anpassen is True and a == "prag": v = min(v + 1, 2)
         elif anpassen and a == "kompr" and v < 0: v = max(v - 1, -2)
         w.append(v)
-    return sum(w) / len(w)
+    return sum(w) / len(w) if w else 0.0   # Partei ohne Zielmilieu (Neugründung ohne Milieu)
 
 
 _WTS_CACHE = []

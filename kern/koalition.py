@@ -704,6 +704,12 @@ def woche(s, neuwahl):
                 if wer != h_:
                     c_, v_ = GZ.farbe(h_, g_, r_, s.erledigt, stufe(s.zufrieden.get(h_, 60), _V.CH[h_]["typ"]))
                     if c_ in ("rot", "schwarz"): continue
+                # v338 (Befund 101, Doc Lücke 211) auch im Notfall nur mit 61 in der Anzeige und ohne einen schwarzen Partner, den die
+                # Mehrheit der Koalition braucht. Der Notfall ändert nur den Zeitpunkt, nicht die Regeln des Einbringens
+                sz_n = sitze_f(s); fa_n, ja_n, nein_n = schaetzung(s, wer, g_, r_, koal_, sz_n)
+                ksz_n = sum(sz_n.get(x, 0) for x in koal_)
+                if any(c == "schwarz" and ksz_n - sz_n.get(q, 0) < 61 for q, (c, v) in fa_n.items()): continue
+                if not (ja_n > nein_n and ja_n >= max(61, mehrheit_noetig(g_, r_))): continue
                 if s.laufend: s.laufend_not = (wer, g_, r_, s.datum + datetime.timedelta(weeks=4))
                 else: s.laufend = (wer, g_, r_, s.datum + datetime.timedelta(weeks=4))
                 s.runden[wer] = s.runden.get(wer, 0) + 1; _schwarz_eingebracht(s, wer, g_, r_)

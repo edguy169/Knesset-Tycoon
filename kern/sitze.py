@@ -3,6 +3,7 @@
 
 def dhondt(votes, seats):
     alloc = {k: 0 for k in votes}
+    if not votes: return alloc   # keine Liste über der Hürde
     for _ in range(seats):
         best = max(votes, key=lambda k: (votes[k] / (alloc[k] + 1), votes[k]))
         alloc[best] += 1
