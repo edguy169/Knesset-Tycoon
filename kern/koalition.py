@@ -154,7 +154,7 @@ def woche(s, neuwahl):
             if misstrauen(s): return
             # v337 (H) Scheitert die Nachverhandlung, regiert die Koalition als Minderheit weiter (Auflösung, Bestätigung, Misstrauensvotum)
     elif s.regierung.get("minderheit") and sum(sz.get(x, 0) for x in s.regierung["koalition"]) >= 61: s.regierung["minderheit"] = False
-    if s.regierung.get("minderheit") and s.datum.toordinal() % 28 < 7 and not wahlpause:
+    if s.regierung.get("minderheit") and s.datum.toordinal() % 91 < 7 and not wahlpause:   # Ü, einmal im Quartal
         if misstrauen(s): return
     # v337 (H) Rotation, Wechsel zur Halbzeit
     rot = getattr(s, "rotation", None)

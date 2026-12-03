@@ -33,7 +33,7 @@ def neue_fraktion(f, partei, liste, position, stufen, typ, ziel, chef, waehler_m
     A.D["POS"][partei] = dict(position); A.D["ST"][partei] = dict(stufen); A.D["TYP"][partei] = typ; A.D["ZIEL"][partei] = list(ziel)
     A.D["CHEFS"][partei] = dict(chef)
     from . import parteien
-    parteien.haltung_neu(partei, mutter)   # v337 (J) Haltung neuer Parteien
+    parteien.haltung_neu(partei, mutter); A.wr_leeren()   # v337 (J) Haltung neuer Parteien
     A.WZ[liste] = dict(waehler_mix)
     A.FRAKTIONEN[f] = (partei, 0, liste); V.FRAKTIONEN[f] = (partei, 0, liste)
     V.F.append(f); V.SITZE[f] = 0; V.HAUPT[f] = partei; V.CH[f] = A.D["CHEFS"][partei]

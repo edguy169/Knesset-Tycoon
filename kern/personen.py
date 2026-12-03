@@ -88,13 +88,19 @@ def anklage(s, p, v, rnd):
     tribun(s, p)
     if p["typ"] in ("Egoist", "Volkstribun"): begnadigung(s, p, rnd, nach_urteil=False)
 
+def _gegen(partei):
+    from .politiker import FRAKTION_DER_PARTEI
+    return FRAKTION_DER_PARTEI.get(partei) or partei
+
 def tribun(s, p):
+    """Freude und Ärger gelten der Partei des Volkstribuns, nicht der Regierung (Ü, das Doc nennt kein Ziel)."""
     if p["typ"] != "Volkstribun" or not p.get("partei"): return
     from . import land as LD
+    g = _gegen(p["partei"]); feinde = set()
     for m in _ziele(p["partei"]):
-        LD.freude(s, m, 5)
-        for x in W.MIL:
-            if A.REL[m].get(x, 0) <= -1: LD.aerger(s, x, 5)
+        LD.freude(s, m, 5, g)
+        feinde.update(x for x in W.MIL if A.REL[m].get(x, 0) <= -1)
+    for x in feinde: LD.aerger(s, x, 5, g)
 
 def sperre(s, p, jahre, grund):
     p["sperre_bis"] = (s.datum + datetime.timedelta(days=365 * jahre)).isoformat()
@@ -109,8 +115,9 @@ def begnadigung(s, p, rnd, nach_urteil):
     if rnd.random() < q:
         p.pop("sperre_bis", None); s.verfahren = [v for v in s.verfahren if v[0] != p["name"]]
         s.melde(f"Präsident {s.praesident} begnadigt {p['name']}"); lauf(s, p, "begnadigt")
-        LD.aerger(s, "Säkulares Zentrum", 7.5)
-        for m in _ziele(p.get("partei") or ""): LD.freude(s, m, 5)
+        g = _gegen(p.get("partei") or "")
+        LD.aerger(s, "Säkulares Zentrum", 7.5, g)
+        for m in _ziele(p.get("partei") or ""): LD.freude(s, m, 5, g)
 
 def _lager(p): return "rechts" if p["pos"]["S"] >= 50 else "links"
 
@@ -122,10 +129,14 @@ def pr_aktionen(s, rnd):
         if p["typ"] != "Volkstribun": continue
         if rnd.random() >= (8 if vorwahl else 4) / 52: continue
         p["bek"] = min(99, p["bek"] + (2 if p["bek"] >= 60 else 3))
-        for m in _ziele(p.get("partei") or ""):
-            LD.freude(s, m, 3)
-            for x in W.MIL:
-                if A.REL[m].get(x, 0) <= -1: LD.aerger(s, x, 3 * 1.5)
+        import os
+        aus = os.environ.get("KT_AUS", "")
+        g = _gegen(p.get("partei") or ""); feinde = set()
+        # Ü: Freude und Ärger aus PR-Aktionen gelten der Partei des Tribuns (das Doc nennt kein Ziel)
+        for m in ([] if "pr_laune" in aus else _ziele(p.get("partei") or "")):
+            LD.freude(s, m, 3, g)
+            feinde.update(x for x in W.MIL if A.REL[m].get(x, 0) <= -1)
+        for x in feinde: LD.aerger(s, x, 3 * 1.5, g)
         if p["bek"] >= 60:
             from . import themen
             gew = W.M.D["gewichte"][p["milieu"]]; ax = max(gew, key=gew.get)   # Kernachse seines Milieus
@@ -136,7 +147,7 @@ def pr_aktionen(s, rnd):
                 wert = e["start"] if e["betrag"] else e["opts"][e["start"]][1]
                 if e["betrag"]: continue
                 if abs(wert - p["pos"][ax]) > abst: best, abst = g, abs(wert - p["pos"][ax])
-            if best: themen.setze_thema(s, best, "PR", 4)
+            if best and "pr_thema" not in aus: themen.setze_thema(s, best, "PR", 4)
             s.melde(f"PR-Aktion von {p['name']}")
         if MINISTER(p) and (gew_ax := max(W.M.D["gewichte"][p["milieu"]], key=W.M.D["gewichte"][p["milieu"]].get)) in ("N", "S"):
             from . import rotelinien
@@ -259,4 +270,10 @@ def _wahl(s, rnd):
         kand.pop(min(stimmen, key=stimmen.get))
 
 def woche(s, rnd):
-    skandale(s, rnd); pr_aktionen(s, rnd); grossspenden(s, rnd); quereinsteiger(s, rnd); praesidentenwahl(s, rnd)
+    import os
+    aus = set(filter(None, os.environ.get("KT_AUS", "").split(",")))
+    if "skandale" not in aus: skandale(s, rnd)
+    if "pr" not in aus: pr_aktionen(s, rnd)
+    if "spenden" not in aus: grossspenden(s, rnd)
+    if "quer" not in aus: quereinsteiger(s, rnd)
+    praesidentenwahl(s, rnd)

@@ -314,7 +314,7 @@ def spannung(s, L):
 def proteste(s, rnd):
     for m in MIL:
         an = W.M.D["anteile"][m]; hart = an["prinz"] + an["kompr"]
-        aerg = sum(-r[1] for r in s.reize if r[0] == m and r[1] < 0 and (len(r) < 4 or r[3] < 0.25))   # frischer Ärger aus Beschlüssen
+        aerg = sum(-r[1] for r in s.reize if r[0] == m and r[1] < 0 and r[2] == "regierung" and (len(r) < 4 or r[3] < 0.25))   # frischer Ärger aus Beschlüssen, v337 nur gegen die Regierung
         k = ("gesetz", m)
         if k in s.proteste:
             if aerg <= 5: del s.proteste[k]; s.melde(f"Protest {m} endet"); continue
@@ -511,8 +511,8 @@ def einheit_pruefen(s):
         s.einheit_bis = s.datum + datetime.timedelta(weeks=EINHEIT_DAUER); return
     if s.datum >= s.einheit_bis:
         from . import koalition as KO
-        sz = KO.sitze_f(s); koal = [f for f in s.regierung["koalition"] if f not in s.einheit]
-        for f in [x for x in s.einheit if x in s.regierung["koalition"]]:
+        sz = KO.sitze_f(s); koal = [f for f in (s.regierung["koalition"] or ()) if f not in s.einheit]
+        for f in [x for x in s.einheit if x in (s.regierung["koalition"] or ())]:
             # v337 (51a) ohne sie keine Mehrheit und nicht unzufrieden, dann bleiben sie als normale Partner
             if sum(sz.get(x, 0) for x in koal) < 61 and f in s.zufrieden and KO.stufe(s.zufrieden[f], _V.CH[f]["typ"]) < 3:
                 koal.append(f); s.melde(f"{f} bleibt nach der Einheitsregierung in der Koalition"); continue

@@ -38,6 +38,7 @@ def merken():
              dict(VG=W.VG.copy(), PAARE=list(W.PAARE), P_LISTE=MM.P_LISTE.copy()))
 
 def zuruecksetzen():
+    sys.modules["abgeleitet"].wr_leeren()
     if _SNAP is None: merken(); return
     from . import waehler as W, modell as MM, regierung as R
     for k, v in _ziele().items(): _setze(v, _SNAP[0][k])

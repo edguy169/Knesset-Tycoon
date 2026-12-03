@@ -1,5 +1,6 @@
 """Spielschleife (Konzept v322). Das Spiel läuft in Wochen, Wahlen sind der letzte Schritt der Woche."""
-import datetime
+import datetime, os
+AUS = set(filter(None, os.environ.get("KT_AUS", "").split(",")))   # Testschalter, z. B. KT_AUS=personen,wahlkampf
 from .zustand import Spielstand
 from . import waehler, wahl, regierung, koalition, milieus, politiker, land, ereignisse, bevoelkerung, kommunal, rotelinien, listenereignis, themen
 
@@ -31,7 +32,8 @@ def umfrage(s, befragte=500):
     t = sum(roh.values()); roh = {L: a / t for L, a in roh.items()}
     sitze = wahl.knessetwahl(roh, waehler.ANDERE_ANTEIL, waehler.ABKOMMEN)
     s.umfragen.append((s.datum.isoformat(), sitze)); s.umfrage_anteile = roh
-    from . import mobil; mobil.wirksamkeit(s, roh)
+    from . import mobil
+    if "wirk" not in AUS: mobil.wirksamkeit(s, roh)
 
 def knessetwahl(s):
     listen = getattr(s, "listen", None)
@@ -112,12 +114,14 @@ def woche(s):
     themen.woche(s, s.zufall)
     koalition.woche(s, neuwahl)
     milieus.woche(s)
-    from . import mobil; mobil.politiker(s)   # v337 (C)
+    from . import mobil
+    if "mobil" not in AUS: mobil.politiker(s)   # v337 (C)
     politiker.woche(s, s.zufall)
     # Öffentliche Umfrage alle 4 Wochen, in der Wahlkampffrist jede Woche (v337 F)
     if (s.datum.toordinal() % 28 < 7 or getattr(s, "wk", None)) and not s.regierung.get("uebergang"): umfrage(s)
     from . import umfragen; umfragen.woche(s)
-    from . import personen; personen.woche(s, s.zufall)   # v337 (G, I)
+    if "personen" not in AUS:
+        from . import personen; personen.woche(s, s.zufall)   # v337 (G, I)
     t = s.termine.get("knesset")
     if t:
         if s.datum <= t - datetime.timedelta(weeks=16) <= ende: from . import parteien; parteien.programmwechsel(s); listenereignis.ereignis_listen(s); s.listen_neu = True
@@ -125,7 +129,7 @@ def woche(s):
     # v337 (D, E) Wahlkampf in der Frist vom Stichtag 14 Wochen vor der Wahl, Finanzen jede Woche
     from . import wahlkampf, finanzen
     t = s.termine.get("knesset")
-    if t and t - s.datum <= datetime.timedelta(weeks=14):
+    if t and t - s.datum <= datetime.timedelta(weeks=14) and "wahlkampf" not in AUS:
         if not getattr(s, "wk", None) or s.wk["wahltag"] != t:
             wahlkampf.start(s, (getattr(s, "listen", None) if getattr(s, "listen_neu", False) else None) or waehler._START_LISTEN, t)
         wahlkampf.woche(s)

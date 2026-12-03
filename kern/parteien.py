@@ -42,6 +42,7 @@ def position_aus_haltung(p, g, neue_option):
         gesamt = sum(max(o[1] for o in x["achsen"][a]["opts"]) - min(o[1] for o in x["achsen"][a]["opts"])
                      for x in A.G.values() if a in x["achsen"] and not x["achsen"][a]["betrag"]) or spanne
         A.POS[p][a] = max(-100.0, min(100.0, A.POS[p][a] + (neu - alt) * spanne / gesamt))
+    A.wr_leeren()
 
 PLATZ = {"Klientel": 2, "Programm": 2, "Protest": 4, "Personen": 4, "Brücke": 4}
 

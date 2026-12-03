@@ -95,9 +95,14 @@ def ressortwert(p):
         if g in ZUSTIMMUNG: v[ZUSTIMMUNG[g]] += gewicht_gesetz(p, g)
     return v
 
+_WR_CACHE = {}
 def wunschressorts(p):
+    """v337 mit Zwischenspeicher, geleert, wenn sich Parteien oder Positionen ändern (wr_leeren)."""
+    if p in _WR_CACHE: return _WR_CACHE[p]
     v = ressortwert(p)
-    return sorted(RESSORTS, key=lambda r: -v[r])[:3], v
+    _WR_CACHE[p] = (sorted(RESSORTS, key=lambda r: -v[r])[:3], v)
+    return _WR_CACHE[p]
+def wr_leeren(): _WR_CACHE.clear()
 
 if __name__ == "__main__":
     PRUEF = {"Likud":"Nationalstaatsgesetz, Baubudget J&S","Awoda":"Friedensverhandlungen, Wohnungsbau","Yesh Atid":"Wehrdienst, Wohnungsbau",

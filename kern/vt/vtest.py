@@ -105,7 +105,7 @@ def rote_linie(combo):
 MAX_UEBER = int(next((a.split("=")[1] for a in sys.argv if a.startswith("--ueber=")), 1))
 def kombis(kopf):
     out = []
-    rest = [f for f in F if f != kopf]
+    rest = [f for f in F if f != kopf and SITZE.get(f, 0) > 0]   # v337 nur Fraktionen mit Sitzen, sonst wächst die Rechnung mit jeder neuen Liste
     for n in range(1, len(rest) + 1):
         for c in itertools.combinations(rest, n):
             combo = (kopf,) + c
@@ -411,7 +411,7 @@ def als_mitglied(f, p):
     alt = (HAUPT[f], CH[f], RANG[f], WR[f], BEDS[f], {k: v for k, v in BW.items() if f in k})
     HAUPT[f] = p; CH[f] = D["CHEFS"][p]; WR[f] = wunschressorts(p)
     RANG[f] = sorted(RESSORTS, key=lambda r: -WR[f][1][r]); BEDS[f] = []  # Bedingung setzt die größte Partei, kleinere Mitglieder nur Wünsche
-    for g in F:
+    for g in [x for x in F if SITZE.get(x, 0) or x == f]:   # v337 nur Fraktionen mit Sitzen
         BW[(f, g)] = bw(f, g); BW[(g, f)] = bw(g, f)
     try: yield
     finally:
@@ -451,7 +451,7 @@ def teile(c):
 
 def minderheit_kombis(kopf):
     out = []
-    rest = [f for f in F if f != kopf]
+    rest = [f for f in F if f != kopf and SITZE.get(f, 0) > 0]   # v337 nur Fraktionen mit Sitzen, sonst wächst die Rechnung mit jeder neuen Liste
     for n in range(0, len(rest) + 1):
         for pc in itertools.combinations(rest, n):
             P = (kopf,) + pc; sp = sum(SITZE[x] for x in P)
