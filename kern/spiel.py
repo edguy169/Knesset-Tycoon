@@ -91,13 +91,13 @@ def _regierung_bilden(s):
     politiker.groll_in_verhandlungen(s)
     regierung._V._MARKS = None; regierung._V._ANG.clear()
     s.rotation = None
-    r = regierung.bilden(s.zufall.randrange(10**9))
+    r = regierung.bilden(s.zufall.randrange(10**9), s)
     if not r["combo"]:
         # v337 (H) Rotation unter Zwang, wenn ein Egoist ohne die Mehrheit fehlt, bietet der Größere den ersten Teil an
         ego = {f for f in regierung._V.F if regierung._V.SITZE.get(f) and regierung._V.CH[f]["typ"] == "Egoist" and f in regierung._V.KANDIDAT}
         if ego:
             regierung._V.ROTATION.clear(); regierung._V.ROTATION.update(ego); regierung._V._MARKS = None; regierung._V._ANG.clear()
-            r = regierung.bilden(s.zufall.randrange(10**9))
+            r = regierung.bilden(s.zufall.randrange(10**9), s)
             regierung._V.ROTATION.clear(); regierung._V._MARKS = None; regierung._V._ANG.clear()
             rot = [f for f in (r["combo"] or ()) if f in ego and f != r["kopf"]]
             if rot:
@@ -107,20 +107,22 @@ def _regierung_bilden(s):
                                   wechsel=s.datum + datetime.timedelta(days=2 * 365))
                 s.melde(f"Rotation vereinbart, {erster} zuerst, Wechsel am {s.rotation['wechsel'].isoformat()}")
     s.termine["knesset"] = s.datum + datetime.timedelta(days=4 * 365)   # (S) reguläre Wahl nach 4 Jahren, Lücke im Doc
-    s.regierung = {"kopf": r["kopf"], "koalition": r["combo"], "ressorts": r.get("halter"), "versuch": r["versuch"]}
-    s.melde("Regierung " + ("+".join(r["combo"]) if r["combo"] else "keine, Neuwahl"))
+    s.regierung = {"kopf": r["kopf"], "koalition": r["combo"], "ressorts": r.get("halter"), "versuch": r["versuch"],
+                   "ab": s.datum + datetime.timedelta(weeks=2 * max(1, r.get("versuch") or 1))}   # v338 (Lücke 14) alle 2 Wochen ein Versuch
+    s.melde("Regierung " + ("+".join(r["combo"]) if r["combo"] else "keine, Neuwahl") + (f" (Versuch {r['versuch']}, im Amt ab {s.regierung['ab'].isoformat()})" if r["combo"] else ""))
     if r["combo"]: from . import buendnis; buendnis.zusagen_pruefen(s)   # v338 Zusagen aus Anschluss und Verzicht
     if getattr(s, "chroniken", None) is not None and r["combo"]: s.chroniken["Regierungen"].append((s.datum.isoformat(), r["kopf"], tuple(r["combo"])))
     s.letzte_wahl = s.datum
     if r["combo"]:
         koalition.start(s, r); politiker.aemter(s); themen.empoerung_regierung(s); s.regierung_seit = s.datum
         from . import beliebtheit; beliebtheit.koalition_verhasst(s)
-    else: neuwahl(s)
+    else: neuwahl(s, nach_versuchen=True)
 
-def neuwahl(s):
+def neuwahl(s, nach_versuchen=False):
     """Vorgezogene Wahl 18 Wochen später (Wege zur vorgezogenen Neuwahl). Bis dahin regiert die alte Regierung weiter."""
-    if s.termine.get("knesset") and s.termine["knesset"] <= s.datum + datetime.timedelta(weeks=18): return
-    s.termine["knesset"] = s.datum + datetime.timedelta(weeks=18)
+    vor = datetime.timedelta(weeks=12 if nach_versuchen else 0)   # v338 (Lücke 14) drei Phasen mit 6 Versuchen, 12 Wochen
+    if s.termine.get("knesset") and s.termine["knesset"] <= s.datum + vor + datetime.timedelta(weeks=18) and not nach_versuchen: return
+    s.termine["knesset"] = s.datum + vor + datetime.timedelta(weeks=18)
     s.melde("Neuwahl am " + s.termine["knesset"].isoformat())
 
 def woche(s):

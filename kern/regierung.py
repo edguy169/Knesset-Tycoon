@@ -21,11 +21,34 @@ def setze_sitze(sitze_listen):
     if len(top) == 2: _V.KANDIDAT.clear(); _V.KANDIDAT.update({f: f for f in top})
     _V._MARKS = None; _V._ANG.clear(); _V._MIN.clear()
 
-def bilden(seed):
+def _praes(s):
+    """v338 (Lücke 14) Der Präsident beauftragt zuerst nach seinem Lager, dann nach seinem Groll, sonst nach Empfehlungen."""
+    def wahl(kand, zaehl):
+        A = sys.modules["abgeleitet"]; lager = getattr(s, "praesident_lager", None)
+        passt = [k for k in kand if (A.POS[_V.HAUPT[k]]["S"] >= 50) == (lager == "rechts")]
+        if len(passt) == 1: return passt[0]
+        pr = next((x for x in s.politiker if x["name"] == getattr(s, "praesident", None)), None)
+        def groll(k):
+            ch = _V.CH.get(k, {}).get("name"); return pr["groll_person"].get(ch, 0.0) if pr and ch else 0.0
+        return min(kand, key=lambda k: (groll(k), -zaehl.get(k, 0)))
+    return wahl
+
+def bilden(seed, s=None):
     """Eine Regierungsbildung mit den gesetzten Sitzen. Ergebnis mit Kopf, Koalition, Ressorts und Versuch."""
     alt = sys.argv; sys.argv = ["vtest.py", "1"] + REGELN   # der Test liest seine Schalter auch während der Rechnung
+    _V.PRAES[0] = _praes(s) if s is not None else None
     try:
         r = _V.formation(seed)
+        if not r["combo"]:
+            # v338 (Lücke 14) kommt keiner auf 61 Empfehlungen, empfiehlt ein Egoist sich selbst und wird dritter Kandidat (Phase 3)
+            ego = [f for f in _V.F if _V.SITZE.get(f, 0) >= 4 and f not in _V.KANDIDAT and _V.CH[f]["typ"] == "Egoist"]
+            if ego:
+                e = max(ego, key=lambda f: _V.SITZE[f]); kalt = dict(_V.KANDIDAT)
+                _V.KANDIDAT[e] = e; _V._MARKS = None; _V._ANG.clear()
+                try: r2 = _V.formation(seed)
+                finally:
+                    _V.KANDIDAT.clear(); _V.KANDIDAT.update(kalt); _V._MARKS = None; _V._ANG.clear()
+                if r2["combo"] and r2["kopf"] == e: return r2
         if r["combo"] or "minderheit" in AUS_REG: return r
         # v338 (Lücke 13) ohne Mehrheitsoption eine Minderheitsregierung mit Tolerierern (Doc Minderheitsregierung)
         sys.argv = ["vtest.py", "1"] + REGELN + ["--minderheit_nach_scheitern"]

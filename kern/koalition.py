@@ -19,13 +19,14 @@ def start(s, r):
     for f in r["combo"][1:]:
         summe = m.get(f, (True, 0.0))[1]
         s.zufrieden[f] = max(40.0, min(90.0, 60 + summe / 2))
-    s.naechste_runde = s.datum + datetime.timedelta(weeks=8); s.laufend = None
-    s.bestaetigung = s.datum + datetime.timedelta(days=365)
+    ab = s.regierung.get("ab", s.datum); ab = max(ab, s.datum)
+    s.naechste_runde = ab + datetime.timedelta(weeks=8); s.laufend = None
+    s.bestaetigung = ab + datetime.timedelta(days=365)
     # v338 (Lücke 12) Koalitionsgesetz aus der Verhandlung, eine Computerregierung bringt es als Erstes ein, Frist ein Jahr
     kg = r.get("gesetz")
     s.regierung["kgesetz"] = ({"fuer": kg[0], "gesetz": kg[1], "frist": s.datum + datetime.timedelta(days=365)}
                               if kg and kg[0] in r["combo"] and kg[1] in GZ.A.G else None)
-    if s.regierung["kgesetz"]: s.naechste_runde = s.datum + datetime.timedelta(weeks=1)
+    if s.regierung["kgesetz"]: s.naechste_runde = ab + datetime.timedelta(weeks=1); s.regierung["kgesetz"]["frist"] = ab + datetime.timedelta(days=365)
 
 def sitze_f(s):
     out = {f: 0 for f in FRAKTION_DER_LISTE.values()}
@@ -225,7 +226,7 @@ def misstrauen(s):
     löst sie die alte ohne Neuwahl ab. Sonst regiert die alte als Minderheit weiter."""
     from .regierung import bilden, _V as V
     V._MARKS = None; V._ANG.clear()
-    r = bilden(s.zufall.randrange(10**9))
+    r = bilden(s.zufall.randrange(10**9), s)
     if not r["combo"]: return False
     alt = s.regierung["koalition"]
     s.regierung = {"kopf": r["kopf"], "koalition": r["combo"], "ressorts": r.get("halter"), "versuch": r["versuch"]}
@@ -238,6 +239,7 @@ def misstrauen(s):
 def woche(s, neuwahl):
     """Takt, Abstimmung, Erholung, Austritt, Bestätigung. neuwahl(s) wird bei Scheitern aufgerufen."""
     if not s.regierung.get("koalition") or s.regierung.get("uebergang"): return
+    if s.datum < s.regierung.get("ab", s.datum): return   # v338 (Lücke 14) die Regierung steht erst nach ihrem Versuch
     t = s.termine.get("knesset")
     wahlpause = t is not None and s.datum >= t - datetime.timedelta(weeks=16)   # ab dem Ereignis Listen kein neues Gesetz
     for q in s.zufrieden: s.zufrieden[q] = min(90.0, s.zufrieden[q] + 0.5) if s.zufrieden[q] < 60 else s.zufrieden[q]

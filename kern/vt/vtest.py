@@ -445,6 +445,8 @@ def sondierung():
     SOND[0] = False
     return marks
 
+PRAES = [None]   # v338 Funktion (Kandidaten, Empfehlungen) -> wen der Präsident zuerst beauftragt
+
 def teile(c):
     """Schlüssel einer Option in Partner und Tolerierer trennen (Tolerierer mit ~)."""
     return tuple(x for x in c if not x.startswith("~")), tuple(x[1:] for x in c if x.startswith("~"))
@@ -603,7 +605,10 @@ def formation(seed, log=False):
         if k: zaehl[k] += SITZE[f]
     WER[0] = dict(empf)
     ordnung = sorted(KANDIDAT, key=lambda k: -zaehl[k])
-    versuche = [(ordnung[0], 3), (ordnung[1], 2)]
+    # v338 (Lücke 14) Auftrag automatisch ab 61 Empfehlungen oder mehr als 3 Sitzen Vorsprung, sonst entscheidet der Präsident
+    if PRAES[0] is not None and len(ordnung) >= 2 and zaehl[ordnung[0]] < 61 and zaehl[ordnung[0]] - zaehl[ordnung[1]] <= 3:
+        erst = PRAES[0](ordnung[:2], dict(zaehl)); ordnung = [erst] + [k for k in ordnung if k != erst]
+    versuche = [(ordnung[0], 3), (ordnung[1], 2)] + [(k, 1) for k in ordnung[2:3]]   # Phase 3, ein Versuch (dritter Kandidat)
     verdeckt = {}; aufgedeckt = set(); gescheitert = set(); versucht = set()
     nr = 0
     for kopf, n in versuche:
@@ -746,7 +751,10 @@ def formation_tol(seed, log=False):
     for f, k in empf.items():
         if k: zaehl[k] += SITZE[f]
     ordnung = sorted(KANDIDAT, key=lambda k: -zaehl[k])
-    versuche = [(ordnung[0], 3), (ordnung[1], 2)]
+    # v338 (Lücke 14) Auftrag automatisch ab 61 Empfehlungen oder mehr als 3 Sitzen Vorsprung, sonst entscheidet der Präsident
+    if PRAES[0] is not None and len(ordnung) >= 2 and zaehl[ordnung[0]] < 61 and zaehl[ordnung[0]] - zaehl[ordnung[1]] <= 3:
+        erst = PRAES[0](ordnung[:2], dict(zaehl)); ordnung = [erst] + [k for k in ordnung if k != erst]
+    versuche = [(ordnung[0], 3), (ordnung[1], 2)] + [(k, 1) for k in ordnung[2:3]]   # Phase 3, ein Versuch (dritter Kandidat)
     verdeckt = {}; aufgedeckt = set(); versucht = set(); fehl = set()
     nr = 0; protokoll = []
     def hv(f, kopf):
