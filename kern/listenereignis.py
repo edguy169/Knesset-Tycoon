@@ -64,6 +64,7 @@ def ereignis_listen(s):
     sitzp = [p for p, n in (getattr(s, "sitze_parteien", None) or {}).items() if n] or [p for L, n in s.sitze.items() if n for p in alt.get(L, [L])]
     TH.verdruss_listen(s, alt, neu, getattr(s, "letzte_wahl", None), reg, sitzp)
     s.listen = neu; s.listen_form = {"+".join(sorted(L)): f for L, f in ((k, v) for k, v in form.items())}
+    s.listen_platz = {(k, x): n for (k, x), n in B.PLATZ_EXTRA.items()}   # v338 (Lücke 51)
     from . import gedaechtnis as _GD   # v338 (Lücke 60) gemeinsame Liste +10 zwischen den Fraktionen der Parteien
     from .politiker import FRAKTION_DER_PARTEI as _FP
     for ps in neu.values():
@@ -122,6 +123,10 @@ def sitze_an_fraktionen(s, sitze_listen):
         roh = {p: n * V.get(p, 0) / tot for p in ps}
         fest = {p: int(x) for p, x in roh.items()}
         for p in sorted(roh, key=lambda p: -(roh[p] - fest[p]))[: n - sum(fest.values())]: fest[p] += 1
+        # v338 (Lücke 51) Listenschlüssel, ein im Gegenangebot zugesagter Platz geht vom Kopf der Liste an den Partner
+        kopf_l = max(ps, key=lambda p: V.get(p, 0)) if ps else None
+        for (k, x), extra in (getattr(s, "listen_platz", {}) or {}).items():
+            if set(k) == set(ps) and x in fest and kopf_l and fest.get(kopf_l, 0) > extra: fest[x] += extra; fest[kopf_l] -= extra
         je_partei.update(fest)
         if not n: continue
         form = (getattr(s, "listen_form", None) or {}).get("+".join(sorted(ps)), True)

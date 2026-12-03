@@ -140,7 +140,7 @@ def summe(p, L, fraktion, listen_rest, spitze=None, voll=False):
     return s
 
 INH_FAKTOR = 1.0
-ALT_LISTEN = []; ALT_FORM = {}   # v338 Listen und Form der letzten Wahl (vom Spiel gesetzt)
+ALT_LISTEN = []; ALT_FORM = {}; PLATZ_EXTRA = {}   # v338 Listenschlüssel, zusätzliche Plätze aus dem Gegenangebot   # v338 Listen und Form der letzten Wahl (vom Spiel gesetzt)
 RANGCHANCE = "--rangchance" in sys.argv
 FRAKTIONSWERT = "--fraktionswert" in sys.argv
 def prang(v, andere):
@@ -239,7 +239,7 @@ def ereignis(seed, log=False):
         if k not in verdeckt: verdeckt[k] = K('VERDECKT', 0.5) * (rnd.uniform(-10, 10) + rnd.uniform(-10, 10))
         return verdeckt[k]
     listen = [[p] for p in P]; form = {}
-    versucht = set()
+    versucht = set(); PLATZ_EXTRA.clear()
     # v338 (Lücke 30) In Runde 1 ist eine Liste der letzten Wahl das erste Angebot an ihre Mitglieder, mit dem Listenschlüssel
     # nach den neuen Umfragen. Jedes Mitglied prüft sie mit derselben Summe wie eine neue Liste, sagt es nein, geht es.
     for alt in ALT_LISTEN:
@@ -291,6 +291,7 @@ def ereignis(seed, log=False):
                     rot = 0 if not rot_ok else 20 * chance_r * (3 if CH[x]["typ"] == "Egoist" else tg(x, 1)) if "--ohnerotation" not in sys.argv and x != max(neu, key=lambda y: V[y]) else 0
                     platz = 5 * tg(x, 1) if min(werte[y] for y in L) - 5 * tg(kopf, 1) >= 0 else 0
                     v += max(rot, platz)
+                    if platz >= rot and platz > 0: PLATZ_EXTRA[(tuple(sorted(neu)), x)] = PLATZ_EXTRA.get((tuple(sorted(neu)), x), 0) + 1   # v338 (Lücke 51) gesicherter Platz
                 elif "--poker" in sys.argv and v >= schwelle and tg(x, 1) >= 1.5 and min(werte[y] for y in L) > 0:
                     # Pokern (S): L braucht x für die Hürde, x verlangt Platz oder Rotation, der Kopf rechnet Erwartungswert
                     PST["pokert"] += 1
