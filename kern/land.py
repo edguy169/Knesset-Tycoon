@@ -710,7 +710,12 @@ def bewerten(s, a, wahl):
         lo, hi = W.M.D["spannen"][m]["S"][:2]; c = (lo + hi) / 2
         best = min(WERTE, key=lambda o: abs(wert_option(o, a) - c)); vb = wert_option(best, a)
         aus = max(-1.0, ((vb - c) ** 2 - (vc - c) ** 2) / 100 ** 2)
-        r = aus * MI.STUFE_AERGER[MI._stufe(m, "S")]
+        st_ = MI._stufe(m, "S")
+        if wahl == "begrenzt":
+            # v338 (Befund 98, Entscheidung vom 3. Dezember 2026) ein begrenzter Einsatz zählt wie bei den roten Linien eine Stärke
+            # schwächer und halb so stark, Razzien und Luftschläge sind Alltag
+            r = aus * 0.5 * {"kern": MI.STUFE_AERGER["neben"], "neben": MI.STUFE_AERGER["rand"], "rand": 0.0}[st_]
+        else: r = aus * MI.STUFE_AERGER[st_]
         if r < -0.05: s.reize.append([m, r, "regierung"])
         versagen = getattr(s, "versagen_bis", None) and s.datum < s.versagen_bis
         # v338 (Lücke 185) tritt eine Einheitsregierung zusammen, geht die Sammlung an die Eintretenden, nicht an die alte Regierung
