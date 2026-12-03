@@ -123,6 +123,11 @@ def wirtschaft(s):
     if max(s.spannung.values()) > 60: ziel -= 0.5
     ziel -= L.get("eu_abzug", 0.0)
     if L["einsatz"] == "gross": ziel -= 2.0
+    # v338 (Lücke 54) begrenzter Einsatz 0,2 und Kontrolle 1 Punkt je Jahr, Leitzins je Punkt über oder unter 2 % 0,1 Punkte
+    E_ = getattr(s, "einsatz", None)
+    if E_ and E_.get("umfang") == "begrenzt": ziel -= 0.2
+    if E_ and E_.get("umfang") == "Kontrolle": ziel -= 1.0
+    ziel -= 0.1 * (L["leitzins"] - 2)
     ziel += L["welt"]; L["welt"] *= 0.5 ** WOCHE
     L["wachstum"] += _h(1) * (ziel - L["wachstum"])
     L["wlage"] *= 1 + (L["wachstum"] - 2.0) / 100 / 52                 # 2,0 Bevölkerungswachstum (Ü)
@@ -176,6 +181,11 @@ def jahresende(s):
             f"Wachstum {L['wachstum']:.1f} %, Inflation {L['inflation']:.1f} %, Arbeitslos {L['arbeitslos']:.1f} %")
     if L["defizit"] > 3:
         for m in MIL: aerger(s, m, 4.0)      # (Ü) minus 4 % des Originals als Ärger gegen die Regierung
+        for q in list(getattr(s, "zufrieden", {}) or {}): s.zufrieden[q] = max(0.0, s.zufrieden[q] - 20)   # v338 (Lücke 54) minus 20 Punkte
+    elif L["defizit"] < 0:   # v338 (Lücke 54) Überschuss plus 1 % und plus 20 Punkte (S)
+        for m in MIL: freude(s, m, 1.0)
+        for q in list(getattr(s, "zufrieden", {}) or {}): s.zufrieden[q] = min(100.0, s.zufrieden[q] + 20)
+    s.rating_pflicht = L["defizit"] > 4   # v338 (Lücke 54) Pflicht im nächsten Haushalt
 
 # ---- Soziales, Gesundheit ----
 def soziales(s):
@@ -487,6 +497,7 @@ def einsatz(s, rnd):
             s.einsatz = {"ziel": ziel, "umfang": wahl, "start": s.bedrohung[ziel]["basis"], "zerstoert": 0.0, "wochen": 0,
                          "usa": ziel == "Iran" and s.status.get("washington") == "Republikaner" and beziehung(s, "USA") > 70}
             _wichtig(s, "S", 0.5 if wahl in ("groß", "Kontrolle") else 0.2)   # v337 (Lücke 6) Krieg oder größerer Einsatz (S)
+            if wahl in ("groß", "Kontrolle"): rating_sofort(s)   # v338 (Lücke 54)
             if wahl in ("groß", "Kontrolle") and ziel in ("Hamas", "Hisbollah", "Judäa und Samaria"):
                 from . import verhaeltnisse; verhaeltnisse.krieg(s)   # v338 (Lücke 28)
             s.melde(f"{f} beginnt einen {wahl}en Einsatz gegen {ziel} (Anlass {a:.0f})")
@@ -578,6 +589,11 @@ def druck_gesetze(s, ressorts, f=None):
             if art != "gesetz" or m not in A.ZIEL.get(_V.HAUPT[f], []): continue
             g_d = getattr(s, "letzter_aerger", {}).get(m)
             if g_d and g_d[0] in A.G and (ressorts == "alle" or A.G[g_d[0]]["ressort"] in ressorts): out.append((g_d[0], -g_d[1]))
+    if f is not None and getattr(s, "rating_pflicht", False) and (ressorts == "alle" or "Finanzen" in ressorts):
+        # v338 (Lücke 54) Pflicht über 4 %, links eher Steuern auf hohe Einkommen, rechts eher Kürzungen, schnell die Mehrwertsteuer
+        if A.POS[_V.HAUPT[f]]["W"] < 0: cand = [("Einkommensteuer hoch", 1), ("Unternehmenssteuer", 1), ("Mehrwertsteuer", 1)]
+        else: cand = [("Subventionen", -1), ("Kindergeld", -1), ("Mehrwertsteuer", 1)]
+        out = [(g, r) for g, r in cand if g in A.G] + out
     for k, d in sorted(druck(s).items(), key=lambda x: -x[1]):
         if 6 * d < 3: continue
         for g, r in VERBESSERT[k]:
@@ -996,3 +1012,10 @@ def anschlag_von_aussen(s, rnd):
     else:
         q["bel"] = min(100, q["bel"] + 10); s.melde(f"Anschlag auf {q['name']} als Vergeltung, er überlebt verletzt")
     _anschlag_aerger(s, 20, "Hamas")
+
+
+def rating_sofort(s):
+    """v338 (Lücke 54) bei Beginn oder Ausweitung eines großen Krieges wird das Rating sofort noch einmal geprüft (ein Minuspunkt)."""
+    L = s.land; i = RATING.index(L["rating"])
+    p = -1 - (L["schuld"] > 70) - (L["defizit"] > 3)
+    if p <= -2: L["rating"] = RATING[max(0, i - 1)]; s.melde(f"Rating sinkt mit dem Krieg auf {L['rating']}")
