@@ -521,7 +521,9 @@ def zugestehen(kopf, c, f, benannt, anzahl, gesetz, halter):
     for art in ("ressort", "gesetz", "gewicht"):
         nb, nan, nges = dict(benannt), dict(anzahl), gesetz
         if art == "ressort":
-            kand = wichtig(f)[:3] if "--bestesfreies" in sys.argv else wichtig(f)[:1]
+            # v338 (Lücke 269) die zählenden Wunschressorts (Erwartung durch 2, 1 bis 3), nicht nur das erste
+            _erw = SITZE[f] / max(1, sum(SITZE[x] for x in c)) * 20
+            kand = wichtig(f)[:3] if "--bestesfreies" in sys.argv else wichtig(f)[:max(1, min(3, round(_erw / 2)))]
             frei = [x for x in kand if halter.get(x) != f and not ("--schutz" in sys.argv and x == wichtig(kopf)[0])
                       and not (x in nb and nb[x] != kopf)]
             r = frei[0] if frei else None
@@ -636,7 +638,14 @@ def formation(seed, log=False):
             opts = [c for c, m in marks.items() if c[0] == kopf and all(x[0] for x in m.values()) and (c not in gescheitert or "--nachbessern" in sys.argv)]
             if not opts: continue
             def hv(f):
-                if (f, kopf) not in verdeckt: verdeckt[(f, kopf)] = K('VERDECKT', 0.5) * (rnd.uniform(-10, 10) + rnd.uniform(-10, 10))
+                if (f, kopf) not in verdeckt:
+                    # v338 (Lücke 268) ein Wert je Partner und Verhandler für die ganze Regierungsbildung, auch über erneute
+                    # Rechnungen (Egoist als dritter Kandidat, Minderheitsregierung) hinweg
+                    k3 = (f, kopf, CH[f].get("name"))
+                    if k3 in VERDECKT_FEST: verdeckt[(f, kopf)] = VERDECKT_FEST[k3]
+                    elif k3 in VERDECKT_NEU: verdeckt[(f, kopf)] = VERDECKT_NEU[k3]
+                    else: verdeckt[(f, kopf)] = K('VERDECKT', 0.5) * (rnd.uniform(-10, 10) + rnd.uniform(-10, 10))
+                    VERDECKT_NEU[k3] = verdeckt[(f, kopf)]
                 return verdeckt[(f, kopf)]
             bewertet = []
             for c in opts:
@@ -789,6 +798,7 @@ def formation_tol(seed, log=False):
         if (f, kopf) not in verdeckt:
             # v338 (Lücke 172) in der Nachverhandlung bleibt der verdeckte Wert aus der Regierungsbildung (vom Spiel gesetzt)
             if (f, kopf, CH[f].get("name")) in VERDECKT_FEST: verdeckt[(f, kopf)] = VERDECKT_FEST[(f, kopf, CH[f].get("name"))]
+            elif (f, kopf, CH[f].get("name")) in VERDECKT_NEU: verdeckt[(f, kopf)] = VERDECKT_NEU[(f, kopf, CH[f].get("name"))]   # v338 (Lücke 268)
             else: verdeckt[(f, kopf)] = K('VERDECKT', 0.5) * (rnd.uniform(-10, 10) + rnd.uniform(-10, 10))
             VERDECKT_NEU[(f, kopf, CH[f].get("name"))] = verdeckt[(f, kopf)]
         return verdeckt[(f, kopf)]
