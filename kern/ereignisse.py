@@ -65,6 +65,87 @@ LISTE = [
     (D(2019, 3, 25), _republikaner, golan),
 ]
 
+
+# ---- Ereignisse 2020 bis 2026 (Block K, Liste 2015 bis 2026) ----
+def friedensinitiative(s, text="Friedensinitiative von außen"):
+    koal = s.regierung.get("koalition") or ()
+    if not koal: return
+    p = LD._V.HAUPT[koal[0]]; g = "Friedensverhandlungen mit der Autonomiebehörde"
+    will = LD.A.haltung(p, g); e = LD.A.G[g]["achsen"]["S"]
+    if e["start"] == 1 and will == -1:
+        e["start"] = 0; s.melde(f"{text}, die Regierung nimmt Verhandlungen auf")
+    else:
+        LD.reiz_beziehung(s, "USA", -1); s.melde(f"{text}, die Regierung lehnt ab")
+
+def _thema(s, g, quelle, wochen=8):
+    from . import themen
+    if g in LD.A.G: themen.setze_thema(s, g, quelle, wochen)
+
+def _gaza_gross(s):
+    e = s.einsatz
+    return bool(e) and e.get("ziel") == "Hamas" and e.get("umfang") == "groß"
+
+def soleimani(s): LD.reiz_bedrohung(s, "Iran", 5); s.melde("USA töten Soleimani")
+def plan_2020(s): friedensinitiative(s, "Friedensplan der USA"); _thema(s, "Zukunft von Judäa und Samaria", "Ereignis")
+def corona(s):
+    s.land["welt"] += -4.0; s.melde("Corona, Weltwirtschaft Krise")
+    # Ü: die Wichtigkeit der Wirtschaft steigt über ein Thema statt über einen eigenen Wichtigkeitswert
+    _thema(s, "Mehrwertsteuer", "Ereignis", 26)
+def abraham(s): LD.reiz_beziehung(s, "Golfstaaten", 2); s.melde("Annäherung der Golfstaaten")
+def ukraine(s):
+    s.welle = {"bis": s.datum + datetime.timedelta(days=365), "monat": 2500}; s.land["welt"] += -0.5
+    s.melde("Russland greift die Ukraine an, große Einwanderungswelle, Weltwirtschaft Talfahrt")
+def inflation(s): s.land["inflation"] += 4.0; s.melde("Inflation weltweit")
+def anschlagswelle(s): LD.reiz_bedrohung(s, "Judäa und Samaria", 20); s.melde("Anschlagswelle in Judäa und Samaria")
+def saudi_iran(s): LD.reiz_beziehung(s, "Golfstaaten", -1); s.melde("Saudi-Arabien und Iran nähern sich an")
+def eu_minus(text): return lambda s: (LD.reiz_beziehung(s, "EU", -1), s.melde(text))
+def assad(s): s.status["syrien"] = "nach dem Bürgerkrieg"; s.melde("Sturz Assads")
+def zoelle(s): s.land["welt"] += -0.5; s.melde("Zölle der USA, Weltwirtschaft Talfahrt")
+def sweida(s): s.melde("Kämpfe in Sweida")   # Ü, das Gesetz Schutz der Drusen und die Entscheidung Eingreifen fehlen in den Daten
+def plan_2025(s): friedensinitiative(s, "Plan der USA für Gaza")
+
+def oktober7(s):
+    """Kommt, wenn die Bedrohung durch die Hamas mindestens 55 und die Aufklärung unter 75 liegt (S), sonst je 6 Monate
+    später, höchstens 2 Jahre."""
+    if s.status.get("okt7_erledigt"): return
+    if LD.bedrohung(s, "Hamas") >= 55 and s.land["aufklaerung"] < 75:
+        st = 100.0
+        s.melde("Überfall der Hamas, Stärke 100, Entführungen"); LD._anschlag_aerger(s, st, "Hamas")
+        for m in LD.MIL:
+            if m != "Arabische Bürger": s.reize.append([m, -0.15 * st, "regierung", 0.0, 1.0])
+        s.versagen_bis = s.datum + datetime.timedelta(days=365); s.status["okt7_erledigt"] = True; s.status["okt7"] = s.datum
+        if LD.bedrohung(s, "Hisbollah") >= 50:
+            LD.reiz_bedrohung(s, "Hisbollah", 15); s.status["zweite_front"] = True; s.melde("Hisbollah eröffnet eine zweite Front")
+    else:
+        n = s.status.get("okt7_versuche", 0) + 1; s.status["okt7_versuche"] = n
+        if n <= 4: LISTE.append((s.datum + datetime.timedelta(days=182), lambda s: True, oktober7))
+        else: s.status["okt7_erledigt"] = True
+
+LISTE += [
+    (D(2020, 1, 3), _republikaner, soleimani),
+    (D(2020, 1, 28), _republikaner, plan_2020),
+    (D(2020, 2, 15), lambda s: True, corona),
+    (D(2020, 8, 13), lambda s: (_gesetz_stufe("Zukunft von Judäa und Samaria") or 0) < 4, abraham),   # keine Annexion
+    (D(2020, 11, 3), lambda s: True, lambda s: us_wahl(s, "Demokraten")),
+    (D(2021, 1, 20), lambda s: True, us_amtswechsel),
+    (D(2022, 2, 24), lambda s: True, ukraine),
+    (D(2022, 3, 1), lambda s: True, inflation),
+    (D(2022, 3, 22), lambda s: LD.bedrohung(s, "Judäa und Samaria") >= 30, anschlagswelle),
+    (D(2023, 3, 10), lambda s: True, saudi_iran),
+    (D(2023, 10, 7), lambda s: True, oktober7),
+    (D(2024, 1, 26), _gaza_gross, eu_minus("Gerichtshof in Den Haag ordnet Maßnahmen an")),
+    (D(2024, 5, 28), _gaza_gross, eu_minus("Spanien, Irland und Norwegen erkennen Palästina an")),
+    (D(2024, 7, 19), lambda s: True, eu_minus("Gutachten des Gerichtshofs zur Besatzung")),
+    (D(2024, 11, 5), lambda s: True, lambda s: us_wahl(s, "Republikaner")),
+    (D(2024, 11, 21), _gaza_gross, eu_minus("Haftbefehle des Strafgerichtshofs")),
+    (D(2024, 12, 8), lambda s: True, assad),
+    (D(2025, 1, 20), lambda s: True, us_amtswechsel),
+    (D(2025, 4, 2), lambda s: True, zoelle),
+    (D(2025, 7, 14), lambda s: True, sweida),
+    (D(2025, 9, 21), _gaza_gross, eu_minus("Frankreich, Großbritannien, Kanada und Australien erkennen Palästina an")),
+    (D(2025, 9, 29), _gaza_gross, plan_2025),
+]
+
 def woche(s, rnd):
     zufall(s, rnd)
     ende = s.datum + datetime.timedelta(days=6)
