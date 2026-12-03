@@ -122,8 +122,11 @@ def woche(s):
         an = anhaenger(s, p)
         ober = 0.15 * an * ueberlast(s, p) if an else n
         unter = sum(1 for q in s.politiker if q.get("partei") == p and q.get("status") == "aktiv")
+        # v338 (Lücke 167) Schwankung wie im Original, mal 1 plus Zufall mit Streuung 0,5 %, in je einem Viertel der Wochen +1 oder −1,
+        # beides für alle Teile gleich
+        z_ = s.zufall.gauss(0, 0.005); r_ = s.zufall.random(); eins = 1 if r_ < 0.25 else (-1 if r_ < 0.5 else 0)
         for m in f["mitglieder"]:
-            x = f["mitglieder"][m] * (1 - 0.001) * (1 + s.zufall.gauss(0, 0.005))
+            x = f["mitglieder"][m] * (1 - 0.001) * (1 + z_) + (eins * f["mitglieder"][m] / n if n else 0.0)
             if n > ober > 0: x -= 0.02 * (n - ober) * f["mitglieder"][m] / n
             f["mitglieder"][m] = max(0.0, x)
         if sum(f["mitglieder"].values()) < unter: _zugang(f, p, unter - sum(f["mitglieder"].values()))

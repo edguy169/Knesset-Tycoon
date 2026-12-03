@@ -33,7 +33,10 @@ def wahl(s):
                      + Wd["feld_rest"].get((r, m), 0.0) + Wd["netz"].get(m, 0.0) + Wd["netz_rest"].get(m, 0.0))
                 x += W.M.D["regionen"][r]["wb"] * W.M.D["regionen"][r]["anteile"][m] / tot * w / (w + 50)
             a = 100 * float(um.get(L, 0.0)); pf = 0.5 * (1 + math.erf((SZ.HUERDE * 100 - a) / (0.8 * math.sqrt(2))))
-            prot = 1.5 if any(sys.modules["abgeleitet"].TYP.get(p) == "Protest" for p in d["ps"]) else 1.0   # v338 (Lücke 42)
+            # v338 (Lücken 42, 166) der Bonus der Protestpartei gilt nur, solange sie nicht regiert
+            from .regierung import _V as _VV
+            koal_p = {x for f_ in (s.regierung.get("koalition") or ()) for x in _VV.MITGLIEDER.get(f_, [_VV.HAUPT.get(f_)])}
+            prot = 1.5 if any(sys.modules["abgeleitet"].TYP.get(p) == "Protest" and p not in koal_p for p in d["ps"]) else 1.0
             best = max(best, x * (1 - pf) * prot)
         if best > 0 and _verschieben(s, m, "boykott", "kompr", 0.10 * b * best) > 0: bewegt = True
     if bewegt: _neu_rechnen(s)
