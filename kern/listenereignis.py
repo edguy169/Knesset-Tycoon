@@ -160,7 +160,7 @@ def sitze_an_fraktionen(s, sitze_listen):
 def trennung(s):
     """v338 (Lücke 29, Doc Trennung) Liste mit Fraktion. Eine Partei tritt aus, wenn ihr Chef ab Groll 60 gegen den Chef der
     Fraktion hegt. Ihre Sitze bilden eine eigene Fraktion, sie geht in die Opposition (Ü). Gedächtnis −20 bei beiden.
-    Ü: die Trennung über eine blockierte Koalition und über die Fraktionszufriedenheit fehlt noch."""
+    v338 (Abweichung 29) dazu über die Fraktionszufriedenheit und für eine Koalition, die der Partner blockiert."""
     from . import politiker as PO, gedaechtnis
     from .politiker import FRAKTION_DER_PARTEI
     sp = getattr(s, "sitze_parteien", None) or {}
@@ -172,7 +172,22 @@ def trennung(s):
         for p in ps:
             if p == kopf or not sp.get(p): continue
             c = PO.chef(s, p)
-            if not c or c["groll_person"].get(ck["name"], 0.0) < 60: continue
+            if not c: continue
+            # v338 (Abweichung 29) oder über die Zufriedenheit mit der Fraktion, Stufe 4 ist der Austritt
+            from .koalition import stufe as _stufe
+            fz = getattr(s, "frak_zufrieden", {}).get((f, p), 60.0)
+            # oder wenn das Mitglied in eine Koalition will, die der Partner blockiert (Koalitionssperre, Groll ab 60 gegen den Chef
+            # des Regierungschefs), und ihm die Koalition mehr bringt als das Bündnis (Ü Amt +20 mal Ämtergewicht gegen sichere
+            # Plätze +10 plus Beziehungswert durch 10), Vorbild Gantz 2020
+            koal = s.regierung.get("koalition") or ()
+            will = False
+            if koal and f not in koal and not s.regierung.get("uebergang"):
+                ckk = PO.chef(s, _V.HAUPT.get(koal[0]))
+                from .kommunal import bw as _bw
+                if ckk and ck["groll_person"].get(ckk["name"], 0.0) >= 60 and c["groll_person"].get(ckk["name"], 0.0) < 60 \
+                        and _bw(p, _V.HAUPT[koal[0]]) >= 0 and 20 * PO.AEMTERGEWICHT.get(c["typ"], 1.0) > 10 + _bw(p, kopf) / 10:
+                    will = True
+            if c["groll_person"].get(ck["name"], 0.0) < 60 and _stufe(fz, c["typ"]) < 4 and not will: continue
             n = min(int(round(sp[p])), s.sitze[L] - 1)
             if n <= 0: continue
             V = partei_anteile(s); fp = _fraktion_fuer([p], V); name = p if p not in (s.listen or {}) else f"{p} (Fraktion)"
@@ -180,7 +195,8 @@ def trennung(s):
             _V.MITGLIEDER[f] = [x for x in ps if x != p]
             for q in PO.aktive(s, p): q["fraktion"] = fp
             gedaechtnis.aendern(s, fp, f, -20); gedaechtnis.aendern(s, f, fp, -20)
-            s.melde(f"{p} verlässt die Fraktion {f} (Groll {c['groll_person'][ck['name']]:.0f})")
+            s.melde(f"{p} verlässt die Fraktion {f} (Groll {c['groll_person'].get(ck['name'], 0):.0f})")
+            if will: s.nachverhandeln = True; s.melde(f"{p} will in die Regierung, Nachverhandlung")
             from .regierung import setze_sitze
             setze_sitze(s.sitze)
             for L2, n2 in s.sitze.items():

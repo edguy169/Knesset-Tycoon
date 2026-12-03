@@ -236,9 +236,15 @@ def abstimmen(s):
                 ax = list(GZ.A.G[g]["achsen"]) or []
                 if GZ.A.ki_eigen(x, g) or any(GZ.A.w(x, a) == 3 for a in ax):
                     n_x = sz.get(q, 0) * psz.get(x, 0) / tot; ja -= n_x; nein += n_x
+                    s.__dict__.setdefault("_frak_ueberstimmt", []).append((q, x, 20 if GZ.A.ki_eigen(x, g) else 10))
     aussen = {q: stimme_aussen(s, q, g, d) for q, n in sz.items() if q not in koal and n and q != f}   # f zählt schon (auch als Tolerierer)
     ja += sum(sz[q] for q, x in aussen.items() if x == "ja"); nein += sum(sz[q] for q, x in aussen.items() if x == "nein")
     durch = ja > nein   # v337 (Lücke 11) Mehrheit der Abstimmenden, Enthaltung und Fernbleiben zählen nicht
+    # v338 (Abweichung 29, Doc Trennung mit Fraktion) Zufriedenheit mit der Fraktion, sie sinkt, wenn die Partei in der Fraktion
+    # überstimmt wird oder ein Partner ein Kerninteresse ihrer Milieus verletzt, die eigene Basis zählt doppelt (Ü Wert mal 2)
+    fz = s.__dict__.setdefault("frak_zufrieden", {})
+    for q_, x_, w_ in s.__dict__.pop("_frak_ueberstimmt", []):
+        if durch: fz[(q_, x_)] = max(0.0, fz.get((q_, x_), 60.0) - 2 * w_)
     if g in GZ.A.GRUND61 and ja < 61: durch = False   # v338 Grundgesetze und Sperrklausel brauchen 61 Stimmen
     if ja < mehrheit_noetig(g, d): durch = False   # v338 (Lücken 122, 153) 80 und 61 nach Option
     if durch and g == "Zukunft von Judäa und Samaria" and ja < 80:
@@ -482,6 +488,8 @@ def woche(s, neuwahl):
     t = s.termine.get("knesset")
     wahlpause = t is not None and s.datum >= t - datetime.timedelta(weeks=16)   # ab dem Ereignis Listen kein neues Gesetz
     # v338 (Lücke 33) alle 4 Wochen +2 Richtung Startwert, Ärger der eigenen Basis −5 je Stufe Empörung der Zielmilieus
+    for k_ in list(getattr(s, "frak_zufrieden", {})):   # Erholung wie bei der Koalition, 0,5 je Woche Richtung 60
+        s.frak_zufrieden[k_] += max(-0.5, min(0.5, 60.0 - s.frak_zufrieden[k_]))
     if True:   # v338 (Lücke 124) je Woche ein Viertel, also 0,5
         st0 = getattr(s, "zufrieden_start", {})
         for q in s.zufrieden:
