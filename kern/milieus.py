@@ -191,7 +191,31 @@ def woche(s):
     Z = Z + koalitionsaerger(s)                                # v338 (Lücke 88) Ärger über Koalitionspartner
     from . import themen as TH
     Z = Z + TH.nutzen(s)                                       # aktuelle Themen
+    Z = Z + regionales_personal(s)                             # v338 (Abweichung 66)
     W.ZUSATZ = Z
+
+def regionales_personal(s):
+    """v338 (Abweichung 66, Doc Kandidaten aus dem Milieu, Regionales Personal) Bürgermeister, Vize, Vorsitz des Regionalrats und
+    unterlegene Spitzenkandidaten der letzten Kommunalwahl bringen ihrer Partei bei der nationalen Wahl in ihrer Heimatregion einen
+    Bonus bei Wählern ihres Milieus. Er rechnet wie der lokale Kandidat, Bürgermeister mal 0,5 mit Bekanntheit 100 und Beliebtheit
+    plus 10, die anderen mal 0,25 mit ihren Werten, gerechnet ab Beliebtheit 30. Ü, das Modell rechnet je Milieu landesweit, der
+    Bonus zählt deshalb mit dem Anteil der Heimatregion an den Wahlberechtigten des Milieus."""
+    import numpy as np
+    Z = np.zeros((len(W.GRUPPEN), len(W.PARTEIEN)))
+    from . import politiker as PO
+    reg = W.M.D["regionen"]
+    mil_tot = {m: sum(R["wb"] * R["anteile"].get(m, 0) for R in reg.values()) or 1 for m in W.MIL}
+    for q in PO.aktive(s):
+        rolle = q.get("amt") if q.get("amt") in ("Bürgermeister", "Vize-Bürgermeister", "Vorsitz Regionalrat") else ("kandidat" if q.get("kommunal_kandidat") else None)
+        if not rolle or q.get("partei") not in W.PARTEIEN or q.get("heimat") not in reg or q["milieu"] not in W.MIL: continue
+        if rolle == "Bürgermeister": gew, bek, bel = 0.5, 100, min(100, q["bel"] + 10)
+        else: gew, bek, bel = 0.25, q["bek"], q["bel"]
+        m = q["milieu"]; anteil_r = reg[q["heimat"]]["wb"] * reg[q["heimat"]]["anteile"].get(m, 0) / mil_tot[m]
+        wert = gew * W.P["eta"] * (bel - 30) / 50 * bek / 100 * anteil_r
+        j = W.PARTEIEN.index(q["partei"])
+        for g, (mm, a) in enumerate(W.GRUPPEN):
+            if mm == m: Z[g, j] += W.P["cw_" + a] * wert
+    return Z
 
 
 # ---- v338 (Lücke 88) Ärger über Koalitionen, solange die Regierung steht ----

@@ -535,6 +535,11 @@ def buergermeisterwahl(s, r, v, tot):
                 U.append(np.log(sp[J[i]] + 0.005) + PERSON * P["cw_" + a] * P["eta"] * (bel - 50) / 50 * bek / 100 + (AMTSBONUS if amt else 0.0))
             U = np.array(U); e = np.exp(U - U.max()); st += k * e / e.sum()
         return dict(zip(namen, st / st.sum()))
+    # v338 (Abweichung 66) unterlegene Spitzenkandidaten merken sich ihre Kandidatur für das regionale Personal
+    for x in [q for q in _PO.aktive(s) if q.get("heimat") == r and q.get("kommunal_kandidat")]: x["kommunal_kandidat"] = False
+    for p_ in ps:
+        q_ = kandidat(s, p_, r, groll=False)
+        if q_: q_["kommunal_kandidat"] = True
     ant = runde(ps); reihe = sorted(ant, key=lambda p: -ant[p]); stich = None
     if ant[reihe[0]] < 0.40 and len(reihe) > 1:
         stich = reihe[:2]; ant = runde(stich); reihe = sorted(ant, key=lambda p: -ant[p])
