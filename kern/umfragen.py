@@ -41,7 +41,7 @@ def _anteile_milieu():
             v = x * R["share_L"][g]
             tot = v if tot is None else tot + v; ge += x
         s_ = tot.sum() if tot is not None else 0
-        out[m] = ({L: float(tot[i] / s_) for i, L in enumerate(MM.LN)} if s_ else {}, ge)
+        out[m] = ({L: float(x / s_) for L, x in zip(MM.LN, tot)} if s_ else {}, ge)   # neue Listen ohne Modelllauf noch ohne Anteil
     return out
 
 def woche(s):

@@ -199,8 +199,8 @@ def quereinsteiger(s, rnd):
         s.generalstab_naechst = s.datum + datetime.timedelta(days=4 * 365)
         if rnd.random() < 2 / 3: _neuer(s, rnd, rnd.choice(["Säkulares Zentrum", "Säkulare Peripherie", "Traditionelle"]), "Generalstab")
 
-MIND = {"Armee": 50, "Medien": 35, "Wirtschaft": 40, "Generalstab": 55, None: 21}
-BEK = {"Armee": (30, 60), "Medien": (40, 80), "Wirtschaft": (20, 50), "Generalstab": (70, 80), None: (1, 10)}
+MIND = {"Armee": 50, "Medien": 35, "Wirtschaft": 40, "Generalstab": 55, None: 21, "Bedarf": 18}
+BEK = {"Armee": (30, 60), "Medien": (40, 80), "Wirtschaft": (20, 50), "Generalstab": (70, 80), None: (1, 10), "Bedarf": (1, 10)}
 
 def _neuer(s, rnd, m, herkunft):
     from .politiker import TYP_ANTEIL, NACHTR_TYP, LANG

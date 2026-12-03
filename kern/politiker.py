@@ -475,8 +475,13 @@ def fluegel(s, rnd):
         fuehrer = max(kand, key=lambda p: p["bek"]) if kand else None
         if fuehrer is None:
             # ohne Anführer liefert der Bedarf einen Politiker aus einer Gruppe des Flügels (Doc Abspaltung)
+            # v338 (Lücke 127) Bedarf aus einer Gruppe des Flügels, Bekanntheit 30 bis 50, Beliebtheit 45 bis 65, Mindestalter 35
             from . import personen
-            personen._neuer(s, rnd, m, None); fuehrer = s.politiker[-1]; fuehrer["bek"] = max(fuehrer["bek"], 30)
+            gm, ga, _ = max(wing, key=lambda x: x[2])
+            personen._neuer(s, rnd, gm, "Bedarf"); fuehrer = s.politiker[-1]
+            fuehrer["anteil"] = LANG[ga]; fuehrer["bek"] = rnd.randint(30, 50); fuehrer["bel"] = rnd.randint(45, 65)
+            fuehrer["max_bek"] = fuehrer["bek"]; fuehrer["ruhe"] = float(fuehrer["bel"])
+            fuehrer["jahrgang"] = min(fuehrer["jahrgang"], s.datum.year - 35)
             fuehrer["typ"] = rnd.choice(["Egoist", "Überzeugter", "Volkstribun"]); fuehrer["partei"] = _V.HAUPT[f]
         kopfname = fuehrer["name"].split()[-1] if fuehrer else m
         name = f"Partei {kopfname}"
@@ -484,7 +489,7 @@ def fluegel(s, rnd):
         s.sitze[L] = n - mit; s.sitze[name] = mit; s.abspaltungen.append((s.datum.isoformat(), name, mit))
         fl = [(mm, aa) for mm, aa, w in wing]
         for mm, aa in fl: s.gruppen_groll[(f, mm, aa)] = 0.0
-        neue_partei_anlegen(s, name, f, fl, fuehrer)
+        neue_partei_anlegen(s, name, f, fl, fuehrer, gew={(mm, aa): w for mm, aa, w in wing})
         alt_partei = fuehrer["partei"]
         if fuehrer:
             ch = chef(s, fuehrer["partei"])
@@ -504,7 +509,10 @@ def fluegel(s, rnd):
                 if dn >= da: continue
             q["partei"] = name; q["fraktion"] = name if mit else q["fraktion"]; q["amt"] = None; zweit = max(zweit, q["bek"])
         # Typ nach Bekanntheitsabstand, ab doppelt so bekannt wie der Zweite eine Personenpartei
-        A.D["TYP"][name] = "Personen" if fuehrer["bek"] >= 2 * max(1, zweit) else "Programm"
+        # v338 (Lücke 128) sonst Brücke, Klientel oder Programm nach der Reihenfolge unter Parteitypen
+        if fuehrer["bek"] >= 2 * max(1, zweit): A.D["TYP"][name] = "Personen"
+        else:
+            A.D["TYP"][name] = "Programm"; from . import parteien as _PA; _PA.typ_neu(s, name, "Abspaltung")
         # Mitglieder der Flügelmilieus gehen mit (Ü je Milieu, Anteil der Flügelgruppen am Milieu)
         fin = getattr(s, "fin", {})
         if alt_partei in fin:
@@ -543,12 +551,19 @@ def zugang(s, rnd):
         p.setdefault("ruhe", float(p["bel"])); p.setdefault("abnutzung", 0.0); s.politiker.append(p); s.melde(f"Nachwuchs bei {partei} ({m}, {ant}, {typ})")
 
 
-def neue_partei_anlegen(s, name, f, fluegel_gruppen, fuehrer):
-    """Neue Partei aus dem Flügel (Abspaltung). Position ist das gewichtete Mittel der Gruppen (Mitte ihrer Spannen, S),
-    Zielmilieus sind ihre Milieus, Stufen und Kerninteressen wie die Mutter."""
+def _gruppen_pos(m, a, ax):
+    """Position einer Gruppe auf einer Achse, Pragmatische in der Mitte der Spanne, Kompromisslose an dem Ende, das weiter von 0
+    weg liegt, Prinzipientreue dazwischen (Ü, Doc Position beim Weg Milieu)."""
+    lo, hi = W.M.D["spannen"][m][ax][:2]; mid = (lo + hi) / 2; ende = hi if abs(hi) >= abs(lo) else lo
+    return {"prag": mid, "prinz": (mid + ende) / 2, "kompr": ende}.get(a, mid)
+
+def neue_partei_anlegen(s, name, f, fluegel_gruppen, fuehrer, gew=None):
+    """Neue Partei aus dem Flügel (Abspaltung). v338 (Lücke 127) Position ist das gewichtete Mittel der Gruppen nach ihrem Gewicht
+    unter den Mitgliedern, Zielmilieus sind ihre Milieus, Stufen und Kerninteressen wie die Mutter."""
     from . import regierung as R
     mutter = _V.HAUPT[f]; mils = sorted({m for m, a in fluegel_gruppen})
-    pos = {ax: sum((W.M.D["spannen"][m][ax][0] + W.M.D["spannen"][m][ax][1]) / 2 for m in mils) / len(mils) for ax in "SNRWF"}
+    gw = {(m, a): (gew or {}).get((m, a), 1.0) for m, a in fluegel_gruppen}; tg = sum(gw.values()) or 1
+    pos = {ax: sum(w * _gruppen_pos(m, a, ax) for (m, a), w in gw.items()) / tg for ax in "SNRWF"}
     W.neue_partei(name, pos, mils, mutter=mutter, gruppen_milieus=mils)
     if fuehrer:
         import kern.modell as MM
