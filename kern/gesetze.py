@@ -43,9 +43,18 @@ def _gruppe_groll(f, g, d, erledigt):
             if abs(nach - pos) > abs(vorher - pos): return True
     return False
 
+def _huerde(g, d):
+    if g in A.GRUND61: return True
+    from . import koalition as _KO
+    return _KO.mehrheit_noetig(g, d) > 0
+
 def farbe(f, g, d, erledigt, stufe):
     v, schwarz = wert(f, g, d, erledigt)
     if schwarz: return "schwarz", v
+    # v338 (Abweichung 11, Doc Farben) bei Grundgesetzen und Gesetzen mit Hürde weder Toleranz noch halber Wert, jeder negative Wert schwarz
+    if v < 0 and _huerde(g, d):
+        typ = _V.CH[f]["typ"]
+        return "schwarz", (v * 2 if typ in ("Karrierist", "Egoist", "Strippenzieher") else v)
     if v >= 0: return "grün", v
     tol = TOLERANZ[_V.CH[f]["anteil"]] * {1: 1.0, 2: 0.5}.get(stufe, 0.0)
     return ("orange" if v >= tol else "rot"), v
