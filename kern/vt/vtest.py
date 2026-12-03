@@ -282,7 +282,9 @@ def summe(f, kopf, combo, halter, gesetz, tol=(), tolq=()):
             if not any(halter.get(b) == g and schwester(f, g) for g in combo): return -999, "Bedingung fehlt"
         sitzanteil = SITZE[f] / sum(SITZE[x] for x in combo)
         gew = sum(GEWICHT[r] for r in meine)
-        s += K('GEWICHT', 5) * (gew - sitzanteil * 20) * tg(f, 1) if f != kopf else 0
+        # v338 (Lücke 265, Doc Schritt 4) der Verhandler rechnet dieselbe Summe, seine Kosten sind das Gewicht, das er abgibt (Ü ohne
+        # eigenes Gewicht für das Amt des Ministerpräsidenten, außer der Testschalter --kopfg setzt eins)
+        s += K('GEWICHT', 5) * (gew - sitzanteil * 20) * tg(f, 1) if (f != kopf or KOPFG is None) else 0
         if f == kopf and "--hausgroll" in sys.argv: s -= grollkosten(kopf, halter, combo)
         if f == kopf and KOPFG is not None:
             # Verhandler (S): auch er hat eine Erwartung, das Amt des Ministerpräsidenten zählt dabei als Gewicht KOPFG
