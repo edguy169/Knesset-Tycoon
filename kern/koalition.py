@@ -32,6 +32,12 @@ def start(s, r):
     s.regierung["kgesetz"] = ({"fuer": kg[0], "gesetz": kg[1], "frist": s.datum + datetime.timedelta(days=365)}
                               if kg and kg[0] in r["combo"] and kg[1] in GZ.A.G else None)
     if s.regierung["kgesetz"]: s.naechste_runde = ab + datetime.timedelta(weeks=1); s.regierung["kgesetz"]["frist"] = ab + datetime.timedelta(days=365)
+    if s.regierung["kgesetz"]:
+        # v338 (Abweichung 36) das Koalitionsgesetz ist ein Zugeständnis der übrigen Partner, Groll gegen sie bei allen Politikern,
+        # deren Position es widerspricht
+        kgx = s.regierung["kgesetz"]; d_ = GZ.richtung(kgx["fuer"], kgx["gesetz"], s.erledigt)
+        from . import politiker as _PO2
+        _PO2.groll_gegen(s, kgx["gesetz"], d_, [x for f_ in r["combo"] if f_ != kgx["fuer"] for x in _V.MITGLIEDER.get(f_, [_V.HAUPT.get(f_)])])
 
 def sitze_f(s):
     out = {f: 0 for f in FRAKTION_DER_LISTE.values()}

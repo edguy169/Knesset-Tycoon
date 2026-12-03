@@ -162,6 +162,24 @@ def einbringen_groll(s, g, d, f):
             ziel = [p["partei"]] if p["fraktion"] == f else [x for x in einbringer if x]
             for x in ziel: groll_partei(p, x, st * ENTSCH[p["typ"]] * ANTF[p["anteil"]])
 
+def groll_gegen(s, g, d, parteien):
+    """v338 (Abweichung 36, Doc Austritt Zeile Groll) eine Entscheidung einer Partei gegen seine Position (Zugeständnis in einer
+    Verhandlung, neue Haltung) bringt jedem Politiker Groll gegen diese Partei, +30 auf einer Kernachse seines Milieus, +15 auf einer
+    Nebenachse, +5 auf einer Randachse, mal Anteil wie beim Ärger und Typ wie bei Entscheidungen."""
+    if g not in A.G or not A.G[g]["achsen"] or not d: return
+    ax = A.G[g]["achsen"]; vorher, nach = {}, {}
+    for a, e in ax.items():
+        if e["betrag"]: vorher[a] = e["start"]; nach[a] = e["start"] + d * 10.0
+        else:
+            i = max(0, min(len(e["opts"]) - 1, e["start"] + d)); vorher[a] = e["opts"][e["start"]][1]; nach[a] = e["opts"][i][1]
+    for p in aktive(s):
+        m = p["milieu"] if p["milieu"] in W.M.D["gewichte"] else None
+        for a in ax:
+            if abs(nach[a] - p["pos"][a]) <= abs(vorher[a] - p["pos"][a]): continue
+            st = (_stufe_milieu(m, a) if m else 15) * lage_bremse(s, g, m)
+            for x in parteien:
+                if x: groll_partei(p, x, st * ENTSCH[p["typ"]] * ANTF[p["anteil"]])
+
 def koalition_groll(s):
     """v338 (Lücke 36) Koalition mit einer Partei, die für das Milieu eines Politikers verhasst ist, auch als Tolerierer.
     +30 gegen die eigene Partei und +30 gegen ihren Chef, der mit ihr koaliert."""

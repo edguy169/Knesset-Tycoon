@@ -142,6 +142,7 @@ def haltung_aendern(s):
                 if hm[m] == -neu and hm[m] != 0:
                     for a in ("prag", "prinz", "kompr"):
                         s.gruppen_groll[(fr, m, a)] = min(100.0, s.gruppen_groll.get((fr, m, a), 0.0) + ACHSE_GROLL[stufen[m]])
+            from . import politiker as _PO; _PO.groll_gegen(s, g, neu, [p])   # v338 (Abweichung 36) neue Haltung gegen seine Position
             s.haltung_seit[(p, g)] = s.datum + datetime.timedelta(days=365)
             s.melde(f"{p} ändert die Haltung zu {g} auf {'dafür' if neu > 0 else ('dagegen' if neu < 0 else 'neutral')}")
 
