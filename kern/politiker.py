@@ -60,7 +60,7 @@ def obergrenze(p):
     if a in GROSSE3 or a == "Oppositionsführer": return 90
     if a and a != "Bürgermeister": return 80
     if p["chef"]: return 70
-    if a == "Bürgermeister": return 70   # v338 (Lücke 65) große Städte 70
+    if a == "Bürgermeister": return 70 if p.get("heimat") in ("Jerusalem", "Tel Aviv-Jaffa", "Haifa") else 55   # v338 (Lücke 65, Abweichung) übrige Städte 55
     if a == "Vorsitz Regionalrat": return 45
     if a == "Vize-Bürgermeister": return 35
     return 30
@@ -100,6 +100,9 @@ def aemter(s):
             ress = gross3[:len(ke)] + [r for r in ress if r not in gross3[:len(ke)]] if ke else ress
             rang = ke + [p for p in rang if p not in ke] if ke else rang
         n_erw = round(sz.get(f, 0) / ges * 10) - (0 if f == koal[0] else 1)
+        # v338 (Abweichung 62) Zusagen aus der Anwerbung werden zuerst erfüllt, wer dafür nach hinten rückt, kann übergangen sein
+        zus0 = {z["person"] for z in getattr(s, "zusagen", []) if z.get("art") in ("Amt", "Ministeramt") and z.get("partner") == _V.HAUPT.get(f)}
+        if zus0: rang = [p for p in rang if p["name"] in zus0] + [p for p in rang if p["name"] not in zus0]
         # v338 (Lücke 63) Bedarf, kann niemand einen gewonnenen Posten übernehmen, kommt ein Mitglied dazu
         while len(rang) < len(ress):
             q = bedarf(s, _V.HAUPT[f], regierung=True); q["bek"] = max(q["bek"], 20)
@@ -110,7 +113,6 @@ def aemter(s):
             anspr = i + TOLR[p["typ"]]
             if anspr < max(0, n_erw):
                 roh = 30 if i >= len(ress) else (min(20, 10 * (i - anspr)) if i > anspr else 0)
-                if roh and p["amt"] and p["typ"] == "Karrierist": roh *= 0.5   # v338 (Lücke 62) mit Amt halbiert der Karrierist
                 if roh and ch: groll_person(p, ch["name"], roh * UEBERG[p["typ"]] * ANTF[p["anteil"]])
             if p["name"] in zus and not p["amt"] and ress and ch:
                 groll_person(p, ch["name"], 60 * UEBERG[p["typ"]] * ANTF[p["anteil"]])   # v338 (Lücke 62) gebrochene Zusage +60
