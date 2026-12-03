@@ -380,11 +380,12 @@ def proteste(s, rnd):
             if ax: _wichtig(s, ax, 0.1)   # v337 (Lücke 6) Protest hebt die Achse seines Gesetzes (S)
             if ax in ("R", "N", "F"): from . import milieus as _MI; _MI.polarisierung(s, ax, 3)   # v338 (Lücke 27) Streit polarisiert (S)
         sp = s.spannung[m]
+        if m in getattr(s, "unruhen", {}): continue
         if sp > 70 and rnd.random() < (sp - 70) / 30 * 0.25 * GEWALTNEIGUNG[m]:
-            s.melde(f"Unruhen {m} (Spannung {sp:.0f})")
+            unruhen_beginnen(s, m, rnd)
 
 def woche(s, rnd):
-    regionen(s); armee(s); wirtschaft(s); soziales(s); lebenslagen(s); sicherheit(s, rnd); proteste_kennzahlen(s, rnd); gewalt_innen(s, rnd); spannung(s, None); proteste(s, rnd); grundwert_usa(s)
+    regionen(s); armee(s); wirtschaft(s); soziales(s); lebenslagen(s); sicherheit(s, rnd); proteste_kennzahlen(s, rnd); gewalt_innen(s, rnd); spannung(s, None); proteste(s, rnd); unruhen_woche(s); grundwert_usa(s)
     if s.datum.month in (1, 4, 7, 10) and s.datum.day <= 7: quartal(s)
     if s.datum.month == 12 and s.datum.day > 24: jahresende(s)
 
@@ -499,6 +500,7 @@ def einsatz(s, rnd):
         if rnd.random() < s.land["aufklaerung"] / 100:
             s.bedrohung[z]["basis"] -= st
             if ab == 80: s.melde("Verdeckter Einsatz gegen das Atomprogramm des Irans")
+            if z in ("Hisbollah", "Hamas", "Judäa und Samaria") and rnd.random() < 0.05: anschlag_von_aussen(s, rnd)   # v338 (Lücke 49)
         elif ab == 80:
             reiz_beziehung(s, "EU", -1); s.melde(f"Verdeckter Einsatz gegen {z} fliegt auf"); _anschlag_aerger(s, 10, z)
         # (Ü) beim Kampf zwischen den Kriegen bleibt ein Fehlschlag ohne Folgen, er ist ein Dauerbefehl aus vielen kleinen Schlägen
@@ -797,8 +799,15 @@ def gewalt_innen(s, rnd):
                 f = q.get("fraktion")
                 for m2 in MIL:
                     if m2 != m and f: s.reize.append([m2, 10.0, f, 0.0, 8 / 52])
+                # v338 (Lücke 49) Ärger und Verhältnis −1 gegen das Milieu des Täters, die Wichtigkeit der Achse des Streits steigt
+                from . import verhaeltnisse as VH
+                VH.schieben(s, [(m2, m) for m2 in MIL if m2 != m], -1.0)
+                if kern: _wichtig(s, kern[0], 0.2)
             else:
                 q["bel"] = min(100, q["bel"] + 10); s.melde(f"Anschlag auf {q['name']} aus dem Milieu {m}, er überlebt verletzt")
+                f = q.get("fraktion")
+                for m2 in MIL:
+                    if m2 != m and f: s.reize.append([m2, 5.0, f, 0.0, 8 / 52])   # v338 halbe Freude
             for m2 in MIL:
                 if m2 != m: s.reize.append([m2, -5.0, "regierung", 0.0, 1.0]) if False else None
 
@@ -919,3 +928,58 @@ def einmalig(s, g, d):
         reiz_beziehung(s, "EU", 1); reiz_beziehung(s, "Ägypten und Jordanien", 1)
     if g == "Gebetsbereich für alle Strömungen an der Klagemauer" and o == "ja": reiz_beziehung(s, "USA", 1)
     if g == "Ausnahmezustand" and o == "aufgehoben": s.land["aufklaerung"] -= 3   # Verwaltungshaft fällt weg (S)
+
+
+# ---- v338 (Lücke 49, Doc Proteste und Unruhen) Unruhen mit Dauer und Folgen ----
+GEGNER = {"Arabische Bürger": ["Säkulare Peripherie", "Traditionelle", "Nationalreligiöse", "Russischsprachige"],
+          "Nationalreligiöse": ["Arabische Bürger"], "Traditionelle": ["Arabische Bürger"], "Säkulare Peripherie": ["Arabische Bürger"],
+          "Ultraorthodoxe": [], "Russischsprachige": ["Arabische Bürger"], "Drusen": [], "Säkulares Zentrum": []}
+
+def unruhen_beginnen(s, m, rnd):
+    """Dauer 1 bis 3 Wochen. Gegen die Polizei Sicherheitslage +20 in den Regionen des Milieus und Ärger bei den Gegnern. Arabische
+    Bürger und jüdische Milieus gegeneinander dazu Diskriminierung durch ein Ereignis beim anderen Milieu und Verhältnis −1.
+    Nationalreligiöse gegen Palästinenser ein Reiz auf den Rückhalt in Judäa und Samaria und die rote Linie bei EU und Autonomiebehörde.
+    Beim Säkularen Zentrum statt Gewalt Streik und Verweigerung. Die Regierung entscheidet hart (schneller vorbei, Diskriminierung beim
+    Milieu) oder deeskalierend (dauert länger), der Verteidiger nach seiner Linie bei Sicherheit (S, ab 30 hart)."""
+    from . import verhaeltnisse as VH
+    s.unruhen = getattr(s, "unruhen", {})
+    f = _verteidiger(s) or (s.regierung.get("koalition") or (None,))[0]
+    hart = bool(f) and A.POS[_V.HAUPT[f]]["S"] >= 30
+    dauer = rnd.randint(1, 3) + (0 if hart else 1)
+    s.unruhen[m] = s.datum + datetime.timedelta(weeks=dauer)
+    if m == "Säkulares Zentrum":
+        s.melde(f"Streik und Verweigerung im Milieu {m} (Spannung {s.spannung[m]:.0f})")
+        for x in MIL: aerger(s, x, 2.5) if x == m else None
+        return
+    s.melde(f"Unruhen {m} (Spannung {s.spannung[m]:.0f}), die Regierung {'greift hart durch' if hart else 'deeskaliert'}")
+    reg = W.M.D["regionen"]
+    for r in reg:
+        if reg[r]["anteile"].get(m, 0) >= 0.2 and hasattr(s, "lage_reize"): s.lage_reize[r].append([20.0])
+    gegner = GEGNER.get(m, [])
+    for g in gegner: aerger(s, g, 5.0)
+    if m == "Arabische Bürger" or "Arabische Bürger" in gegner:
+        for g in gegner: VH.diskriminierung_ereignis(s, g)
+        VH.unruhen(s, [m] + gegner)
+    if m == "Nationalreligiöse":
+        reiz_bedrohung(s, "Judäa und Samaria", 5, rot=True); reiz_beziehung(s, "EU", -1); reiz_beziehung(s, "Autonomiebehörde", -1)
+    if hart: VH.diskriminierung_ereignis(s, m)
+
+def unruhen_woche(s):
+    for m, bis in list(getattr(s, "unruhen", {}).items()):
+        if s.datum >= bis: del s.unruhen[m]; s.melde(f"Unruhen {m} enden")
+
+
+def anschlag_von_aussen(s, rnd):
+    """Vergeltung nach einem verdeckten Einsatz, Anschlag auf den Minister mit der härtesten Position bei Sicherheit (Vorbild Ze'evi 2001)."""
+    from . import politiker as PO
+    k = ("politikeranschlag", "außen")
+    if s.sperre.get(k) and s.datum < s.sperre[k]: return
+    mins = [q for q in PO.aktive(s) if q.get("amt") and q["amt"] not in ("Bürgermeister", "Staatspräsident")]
+    if not mins: return
+    q = max(mins, key=lambda x: x["pos"]["S"]); s.sperre[k] = s.datum + datetime.timedelta(days=3652)
+    if rnd.random() < 0.5:
+        q["status"] = "tot"; s.melde(f"Anschlag auf {q['name']} als Vergeltung, er stirbt")
+        if q.get("chef") and q["partei"]: PO.nachfolge(s, q["partei"], rnd, alt=q)
+    else:
+        q["bel"] = min(100, q["bel"] + 10); s.melde(f"Anschlag auf {q['name']} als Vergeltung, er überlebt verletzt")
+    _anschlag_aerger(s, 20, "Hamas")
