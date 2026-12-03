@@ -11,6 +11,7 @@ def neues_spiel(startwert=0):
     s.regierung = {"kopf": "Likud", "koalition": ("Likud", "YB", "JH"), "uebergang": True}
     s.erledigt = {}; milieus.neu(s); s.umfragen = []; politiker.neu(s); land.neu(s); bevoelkerung.neu(s); kommunal.neu(s); rotelinien.neu(s); themen.neu(s)
     from . import profil, mobil, finanzen; profil.neu(s); mobil.politiker(s); finanzen.neu(s)
+    from . import umfragen; umfragen.neu(s)
     from . import wahlkampf; wahlkampf.kalibrieren(s)
     return s
 
@@ -19,6 +20,7 @@ def umfrage(s, befragte=500):
     listen = getattr(s, "listen", None)
     if listen: anteile, bet = waehler.anteile_land(asc=waehler.setze_listen(listen))   # v337 Umfrage mit den aktuellen Listen
     else: anteile, bet = waehler.anteile_land()
+    s.umfrage_echt = dict(anteile)
     roh = {L: max(0.0, a + s.zufall.gauss(0, 1.4 * (a * (1 - a) / befragte) ** 0.5)) for L, a in anteile.items()}
     t = sum(roh.values()); roh = {L: a / t for L, a in roh.items()}
     sitze = wahl.knessetwahl(roh, waehler.ANDERE_ANTEIL, waehler.ABKOMMEN)
@@ -90,7 +92,9 @@ def woche(s):
     milieus.woche(s)
     from . import mobil; mobil.politiker(s)   # v337 (C)
     politiker.woche(s, s.zufall)
-    if s.datum.toordinal() % 28 < 7 and not s.regierung.get("uebergang"): umfrage(s)
+    # Öffentliche Umfrage alle 4 Wochen, in der Wahlkampffrist jede Woche (v337 F)
+    if (s.datum.toordinal() % 28 < 7 or getattr(s, "wk", None)) and not s.regierung.get("uebergang"): umfrage(s)
+    from . import umfragen; umfragen.woche(s)
     t = s.termine.get("knesset")
     if t:
         if s.datum <= t - datetime.timedelta(weeks=16) <= ende: listenereignis.ereignis_listen(s); s.listen_neu = True

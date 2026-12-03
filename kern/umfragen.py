@@ -1,0 +1,85 @@
+"""Block F, Umfragen mit Befragten, Preisstufen, Topf der Computerparteien und Bauchgefühl (Doc v336, Umfragen).
+Ü: Regionalumfragen liefern die Wahlabsicht im Milieu der Region aus dem landesweiten Modell mit dem Fehler der Region,
+die Zustimmung zu einem Gesetz ist aus der Lage seiner Stufe in der Spanne des Milieus genähert."""
+import math, sys
+from . import waehler as W, modell as MM, finanzen as FI
+
+PREIS = {500: 25000.0, 1000: 40000.0, 2000: 70000.0}
+
+def fehler(a, n): return 1.4 * math.sqrt(max(a * (1 - a), 1e-6) / n)
+
+def _mess(s, a, n): return min(1.0, max(0.0, a + s.zufall.gauss(0, fehler(a, n))))
+
+def neu(s):
+    s.topf = {}; s.eigene_umfragen = {}
+
+def _topf(s, p):
+    jahr = s.datum.year
+    t = s.topf.get(p)
+    if not t or t["jahr"] != jahr:
+        f = FI._konto(p, s)
+        grenze = FI.grenze_einheiten(round(FI.partei_sitze(s).get(p, 0)), f.get("neu", False)) * s.fin_einheit
+        wahljahr = s.termine.get("knesset") and s.termine["knesset"].year == jahr
+        t = s.topf[p] = dict(jahr=jahr, rest=0.005 * grenze * (2 if wahljahr else 1))
+    return t
+
+def _kaufen(s, p, n, rang1_rest=0):
+    """Reicht der Rest des Topfs für diese Umfrage und alle Umfragen aus Rang 1 bis zum Jahresende, wird gekauft."""
+    t = _topf(s, p); f = FI._konto(p, s)
+    preis = PREIS[n] * s.preis
+    if f["konto"] <= 0 or t["rest"] < preis + rang1_rest * PREIS[1000] * s.preis: return False
+    t["rest"] -= preis; f["konto"] -= preis
+    return True
+
+def _anteile_milieu():
+    R = W.M.R; out = {}
+    for m in W.MIL:
+        tot = None; ge = 0.0
+        for g, (mm, a) in enumerate(MM.GRUPPEN):
+            if mm != m: continue
+            x = W.M.D["anteile"][m][a] * W.M.D["beteiligung"][m][a]
+            v = x * R["share_L"][g]
+            tot = v if tot is None else tot + v; ge += x
+        s_ = tot.sum() if tot is not None else 0
+        out[m] = ({L: float(tot[i] / s_) for i, L in enumerate(MM.LN)} if s_ else {}, ge)
+    return out
+
+def woche(s):
+    """Umfragen der Computerparteien nach Rang und Topf."""
+    if not getattr(s, "umfrage_anteile", None): return
+    rest_monate = max(0, 12 - s.datum.month)
+    monatlich = s.datum.toordinal() % 28 < 7
+    stichtag = getattr(s, "wk", None) and (s.wk["wahltag"] - s.datum).days // 7 == 13
+    wahlkampf = bool(getattr(s, "wk", None))
+    mil = None
+    for L, ps in (getattr(s, "listen", None) or W._START_LISTEN).items():
+        p = ps[0]
+        arch = s.eigene_umfragen.setdefault(p, [])
+        if monatlich and _kaufen(s, p, 1000, rest_monate):
+            arch.append((s.datum, "Wahlabsicht", {x: _mess(s, a, 1000) for x, a in s.umfrage_echt.items()}))
+        if stichtag or (wahlkampf and monatlich):
+            ziele = MM.ZIELMILIEUS.get(p) or []
+            if not ziele: continue
+            m = max(ziele, key=lambda z: sum(R["wb"] * R["anteile"][z] for R in W.M.D["regionen"].values()))
+            n = 2000 if _kaufen(s, p, 2000, rest_monate) else (1000 if _kaufen(s, p, 1000, rest_monate) else 0)
+            if n:
+                if mil is None: mil = _anteile_milieu()
+                wa, bet = mil[m]
+                arch.append((s.datum, "Milieu " + m, dict(wahlabsicht={x: _mess(s, a, n) for x, a in wa.items()}, beteiligung=_mess(s, bet, n))))
+
+def letzte(s, p, art="Wahlabsicht"):
+    for d, a, x in reversed(s.eigene_umfragen.get(p, [])):
+        if a == art: return d, x
+    return None
+
+def bauchgefuehl(s, p, g, m):
+    """Zustimmung eines Milieus zu einem Gesetz in seiner heutigen Stufe, bei Zielmilieus mit dem Fehler von 1.000 Befragten,
+    sonst von 250 (S). Genähert über die Lage der Stufe in der Spanne des Milieus (Ü)."""
+    A = sys.modules["abgeleitet"]
+    if g not in A.G or not A.G[g]["achsen"]: return 0.5
+    a, e = next(iter(A.G[g]["achsen"].items()))
+    wert = e["start"] if e["betrag"] else e["opts"][e["start"]][1]
+    lo, hi = W.M.D["spannen"][m][a][:2]
+    mitte, breite = (lo + hi) / 2, max(10.0, (hi - lo) / 2)
+    z = max(0.0, min(1.0, 0.5 + 0.5 * (1 - abs(wert - mitte) / breite)))
+    return _mess(s, z, 1000 if m in (MM.ZIELMILIEUS.get(p) or []) else 250)

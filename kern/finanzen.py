@@ -34,6 +34,9 @@ def _wb():
 def anhaenger(s, p):
     """Wahlabsicht der Partei mal Wahlberechtigte, aus der letzten öffentlichen Umfrage (die Partei rechnet mit ihr)."""
     a = getattr(s, "umfrage_anteile", None) or {}
+    from . import umfragen
+    eig = umfragen.letzte(s, p) if hasattr(s, "eigene_umfragen") else None
+    if eig: a = eig[1]   # die Partei rechnet mit ihrer letzten eigenen Umfrage
     for L, ps in (getattr(s, "listen", None) or W._START_LISTEN).items():
         if p in ps:
             v = getattr(s, "partei_v", {}).get(p)
