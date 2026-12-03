@@ -206,14 +206,31 @@ def neuwahlanreiz(s):
     mehrheit = sum(sz.get(x, 0) for x in koal)
     fest = sum(sz.get(x, 0) for x in koal if x == kopf or x not in getattr(s, "zufrieden", {}) or stufe(s.zufrieden[x], _V.CH[x]["typ"]) < 3)
     out = {}
+    from . import umfragen as _UM, wahl as _WA, waehler as _W
+    def eigene(f):
+        """v338 (Lücke 32) jede Partei rechnet mit ihrer eigenen Umfrage, sonst mit der öffentlichen."""
+        x = _UM.letzte(s, _V.HAUPT.get(f))
+        if not x: return poll
+        roh = x[1]; t = sum(roh.values()) or 1
+        sitze_l = _WA.knessetwahl({L: a / t for L, a in roh.items()}, _W.ANDERE_ANTEIL, _W.ABKOMMEN)
+        out_ = {}
+        for L, k in sitze_l.items():
+            if L in FRAKTION_DER_LISTE: out_[FRAKTION_DER_LISTE[L]] = out_.get(FRAKTION_DER_LISTE[L], 0) + k
+        return out_
     for f, n in sz.items():
         if not n: continue
         tg = TG[_V.CH[f]["typ"]]
         im_lager = f == kopf or _V.LAGER.get((f, kopf))
         chance = (1.0 if lager_poll >= 61 else 0.5) if im_lager else 0.2
-        neu_s = poll.get(f, 0)
+        pf = eigene(f); neu_s = pf.get(f, 0)
         if f in koal and f != kopf: chance *= 0.5   # v337 (67) wer bricht, weiß nicht, ob man ihn danach noch nimmt (S)
         gewinn = (neu_s - n) * 5 * tg[2] + neu_s / 61 * 20 * chance * 5 * tg[1] + _wille(f, kopf) * chance
+        # v338 (Lücke 32) für Kandidaten die Chance auf das Amt des Ministerpräsidenten mal 50, beim Egoisten dreifach.
+        # Kandidat ist, wer in seiner eigenen Umfrage die größte Fraktion seines Lagers stellt (Ü), Chance wie oben
+        lager_f = [g for g in pf if g == f or _V.LAGER.get((f, g))]
+        if lager_f and max(lager_f, key=lambda g: pf.get(g, 0)) == f and neu_s > 0:
+            lp = sum(pf.get(g, 0) for g in lager_f)
+            gewinn += (1.0 if lp >= 61 else 0.3) * 50 * (3 if _V.CH[f]["typ"] == "Egoist" else tg[1])
         verlust = 0.0
         if f in koal:
             verlust = sum(GEWICHT_R[r] for r, h in halter.items() if h == f) * 5 * tg[1] + _wille(f, kopf)
