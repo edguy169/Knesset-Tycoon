@@ -108,6 +108,46 @@ def woche(s):
             j = W.PARTEIEN.index(p)
             for g, (m, a) in enumerate(W.GRUPPEN):
                 if m == r[0]: Z[g, j] += 0.03 * wert
+    Z = Z + koalitionsaerger(s)                                # v338 (Lücke 88) Ärger über Koalitionspartner
     from . import themen as TH
     Z = Z + TH.nutzen(s)                                       # aktuelle Themen
     W.ZUSATZ = Z
+
+
+# ---- v338 (Lücke 88) Ärger über Koalitionen, solange die Regierung steht ----
+AERGER_STUFE = 0.07   # (S) Nutzen je Stufe Abneigung, etwa 5 % des Milieus (0,1 im Nutzen kosten den Likud etwa 1,7 von 25 Punkten)
+def _stufen_gegen(m, q):
+    """Identität (Verhältnis zu den Milieus seiner Wähler) und Sache (außerhalb der Spanne auf Kernachse bis 1, Nebenachse bis 0,5, voll ab 50 Punkten)."""
+    V = _V; zq = A.WZ.get(V.FRAKTIONEN[q][2]) or A.WZ.get(V.HAUPT[q]) or {}
+    pq = A.POS[V.HAUPT[q]]
+    r = sum(zq.get(n, 0.0) * A.REL[m][n] for n in A.MIL)
+    st = max(0.0, -r)
+    for a, (lo, hi, lvl) in V.SPAN[m].items():
+        if not lvl or a not in pq: continue
+        d = max(lo - pq[a], pq[a] - hi, 0.0)
+        st += lvl * min(1.0, d / 50)
+    return st
+
+def koalitionsaerger(s):
+    """Jede Wählergruppe bewertet jeden Partner der Partei, die sie wählt. Der Ärger trifft die Wähler beider Partner, Tolerierung
+    zählt halb, Klientelparteien halb (wie in der Verhandlung)."""
+    import numpy as np, os
+    Z = np.zeros((len(W.GRUPPEN), len(W.PARTEIEN)))
+    if "koalitionsaerger" in os.environ.get("KT_AUS", ""): return Z
+    koal = tuple(s.regierung.get("koalition") or ()); tol = tuple(s.regierung.get("tolerierer") or ())
+    if not koal or s.regierung.get("uebergang"): return Z
+    key = (koal, tol, len(W.PARTEIEN))
+    if getattr(s, "_ka_key", None) == key and getattr(s, "_ka_z", None) is not None and s._ka_z.shape == Z.shape: return s._ka_z
+    alle = [(f, 1.0) for f in koal] + [(t, 0.5) for t in tol]
+    for f, wf in alle:
+        if f not in _V.FRAKTIONEN: continue
+        for q, wq in alle:
+            if q == f or q not in _V.FRAKTIONEN: continue
+            w = min(wf, wq)
+            for p in _V.MITGLIEDER.get(f, [_V.HAUPT[f]]):
+                if p not in W.PARTEIEN: continue
+                j = W.PARTEIEN.index(p); kl = 0.5 if A.TYP.get(p) == "Klientel" else 1.0
+                for g, (m, a) in enumerate(W.GRUPPEN):
+                    if m in _V.SPAN: Z[g, j] -= AERGER_STUFE * w * kl * _stufen_gegen(m, q)
+    s._ka_key = key; s._ka_z = Z
+    return Z
