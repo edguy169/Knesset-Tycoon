@@ -202,6 +202,34 @@ BEZIRK = {"Haifa": (["Haifa", "Restregion Haifa"], (2016, 3)), "Nord": (["Nazare
           "Tel Aviv": (["Tel Aviv-Jaffa", "Bnei Brak", "Restregion Tel Aviv"], (2018, 11)), "Judäa und Samaria": (["Westjordanland"], (2019, 10))}
 STAEDTE = list(STADT)
 
+START_KOAL = {"Jerusalem": ("Likud", "Kulanu", "UTJ"), "Tel Aviv-Jaffa": ("Yesh Atid", "Kulanu", "Meretz"), "Bnei Brak": ("UTJ",),
+    "Rischon LeZion": ("Kulanu", "Awoda", "Shas"), "Petach Tikwa": ("Kulanu", "Likud", "Yesh Atid"), "Netanja": ("Likud", "Shas"),
+    "Haifa": ("Yesh Atid", "Likud", "Awoda", "Yisrael Beiteinu"), "Nazareth": ("Ra'am", "Hadash"),
+    "Aschdod": ("Kulanu", "Shas", "Yisrael Beiteinu"), "Be'er Scheva": ("Kulanu",),
+    "Restregion Jerusalem": ("Likud", "Kulanu", "Jüdisches Heim", "Shas", "Yisrael Beiteinu"),
+    "Restregion Tel Aviv": ("Awoda", "Yesh Atid", "Kulanu", "Yisrael Beiteinu"), "Restregion Zentrum": ("Awoda", "Yesh Atid", "Kulanu", "Yisrael Beiteinu"),
+    "Restregion Haifa": ("Likud", "Yesh Atid", "Kulanu", "Yisrael Beiteinu"), "Restregion Nord": ("Likud", "Shas", "Yesh Atid", "Kulanu", "Yisrael Beiteinu"),
+    "Restregion Süd": ("Likud", "Shas", "Kulanu", "Yisrael Beiteinu"), "Westjordanland": ("Likud", "Kulanu", "Shas", "UTJ")}
+_P, _K, _N, _V_ = "prinzipientreu", "pragmatisch", "kompromisslos", "versöhnlich"
+START_VIZE = {   # Rat: (Name, Partei, Milieu, Anteil, Typ, nachtragend, Jahrgang, Bekanntheit, Beliebtheit)
+    "Jerusalem": ("Yitzhak Rosenberg", "UTJ", "Ultraorthodoxe", _P, "Überzeugter", "normal", 1967, 3, 49),
+    "Tel Aviv-Jaffa": ("Amit Barak", "Meretz", "Säkulares Zentrum", _P, "Loyalist", "normal", 1973, 1, 58),
+    "Bnei Brak": ("Yisrael Goldstein", "UTJ", "Ultraorthodoxe", _P, "Loyalist", _V_, 1979, 3, 52),
+    "Rischon LeZion": ("Ofer Yemini", "Shas", "Traditionelle", _P, "Loyalist", _V_, 1975, 7, 45),
+    "Petach Tikwa": ("Hila Eldar", "Yesh Atid", "Säkulares Zentrum", _K, "Karrierist", "normal", 1970, 8, 60),
+    "Netanja": ("Chaim Halberstam", "Shas", "Ultraorthodoxe", _P, "Karrierist", "normal", 1978, 7, 52),
+    "Haifa": ("Ron Weiss", "Awoda", "Säkulares Zentrum", _N, "Überzeugter", "nachtragend", 1977, 7, 44),
+    "Nazareth": ("Youssef Khatib", "Hadash", "Arabische Bürger", _K, "Egoist", "nachtragend", 1973, 4, 43),
+    "Aschdod": ("Yisrael Halberstam", "Shas", "Ultraorthodoxe", _P, "Karrierist", "normal", 1974, 8, 56),
+    "Be'er Scheva": ("Yosef Yemini", "Kulanu", "Traditionelle", _P, "Karrierist", _V_, 1967, 2, 53),
+    "Restregion Jerusalem": ("Yossi Gabay", "Likud", "Säkulare Peripherie", _P, "Karrierist", _V_, 1967, 2, 51),
+    "Restregion Tel Aviv": ("Amit Rosen", "Awoda", "Säkulares Zentrum", _N, "Loyalist", "nachtragend", 1972, 8, 58),
+    "Restregion Zentrum": ("Shira Segal", "Awoda", "Säkulares Zentrum", _P, "Loyalist", _V_, 1973, 4, 51),
+    "Restregion Haifa": ("Zion Ben-Shimon", "Likud", "Traditionelle", _P, "Überzeugter", _V_, 1971, 3, 45),
+    "Restregion Nord": ("Nissim Amar", "Likud", "Säkulare Peripherie", _P, "Überzeugter", "normal", 1975, 9, 42),
+    "Restregion Süd": ("Zion Yemini", "Likud", "Traditionelle", _P, "Loyalist", _V_, 1973, 2, 57),
+    "Westjordanland": ("Hagit Ben-David", "Likud", "Säkulare Peripherie", _K, "Volkstribun", "nachtragend", 1970, 6, 60)}
+
 def _termin(j, m):
     d = datetime.date(j, m, 1)
     while d.weekday() != 1: d += datetime.timedelta(days=1)    # erster Dienstag im Monat (Ü)
@@ -216,6 +244,20 @@ def neu(s):
         if "ürgermeister" in str(p[2]):
             s.buergermeister[p[4]] = {"name": p[1], "partei": p[0], "bek": 100, "bel": p[8]}   # lokal kennt ihn jeder (v318)
     s.ratskoalition = {r: (STADT[r][2] if r in STADT else None) for r in s.raete}
+    # v338 (Lücke 125, Doc Startkoalitionen nach den Kommunalwahlen 2013) Koalitionen und Amtsinhaber Vize oder Vorsitz
+    s.ratskoalition.update({r: tuple(c) for r, c in START_KOAL.items() if r in s.raete})
+    from . import politiker as _PO
+    for r, (name, partei, m, an, typ, nt, jg, bek, bel) in START_VIZE.items():
+        if r not in s.raete or _PO.person(s, name): continue
+        lo = {ax: W.M.D["spannen"][m][ax][:2] for ax in "SNRWF"}
+        rnd = s.zufall
+        # Position wie beim Bedarf, Partei plus zwei Würfe von je −15 bis +15 je Achse, begrenzt auf die Spanne des Milieus
+        pos = {ax: max(lo[ax][0], min(lo[ax][1], A.POS[partei][ax] + rnd.uniform(-15, 15) + rnd.uniform(-15, 15))) for ax in "SNRWF"}
+        q = dict(name=name, partei=partei, posten="Vize" if r in STAEDTE else "Vorsitz", milieu=m, heimat=r, jahrgang=jg, typ=typ,
+                 anteil=an, nachtragend=nt, bek=bek, bel=bel, pos=pos, status="aktiv",
+                 amt="Vize-Bürgermeister" if r in STAEDTE else "Vorsitz Regionalrat", chef=False, max_bek=bek, groll_partei={},
+                 groll_person={}, fraktion=_PO.FRAKTION_DER_PARTEI.get(partei), lebenslauf=[], ausreisser_nie=True)
+        q.setdefault("ruhe", float(bel)); q.setdefault("abnutzung", 0.0); s.politiker.append(q)
     for b, (regs, (j, m)) in BEZIRK.items(): s.termine["kommunal " + b] = _termin(j, m)
 
 # v338 (Lücke 52) Faktor der Beteiligung je Milieu bei Kommunalwahlen (S): arabische Bürger wählen in ihren Gemeinden eher,
