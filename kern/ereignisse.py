@@ -152,6 +152,7 @@ def oktober7(s):
             LD.reiz_bedrohung(s, "Hisbollah", 15); s.status["zweite_front"] = True; s.melde("Hisbollah eröffnet eine zweite Front")
     else:
         n = s.status.get("okt7_versuche", 0) + 1; s.status["okt7_versuche"] = n
+        if MODUS == "locker" and s.datum + datetime.timedelta(days=182) > D(2025, 12, 31): s.status["okt7_erledigt"] = True; return   # Fenster zu Ende
         if n <= 4: s.__dict__.setdefault("extra_ereignisse", []).append((s.datum + datetime.timedelta(days=182), lambda s: True, oktober7))   # v338 je Spiel, nicht in der Modulliste
         else: s.status["okt7_erledigt"] = True
 
@@ -189,7 +190,11 @@ def woche(s, rnd):
         us = wirk is us_amtswechsel or "us_wahl" in getattr(getattr(wirk, "__code__", None), "co_names", ())
         if MODUS == "aus" and not us: continue
         if MODUS == "locker" and not us:
-            if i not in s.ereignis_versatz: s.ereignis_versatz[i] = rnd.randint(-12, 12)
+            if i not in s.ereignis_versatz:
+                # v338 (Lücke 158) der 7. Oktober im Zeitfenster 2022 bis 2025, sonst ±12 Wochen um den echten Termin
+                if wirk is oktober7 and d == D(2023, 10, 7):
+                    s.ereignis_versatz[i] = (D(2022, 1, 1) + datetime.timedelta(days=rnd.randint(0, 4 * 365 - 1)) - d).days // 7
+                else: s.ereignis_versatz[i] = rnd.randint(-12, 12)
             d = d + datetime.timedelta(weeks=s.ereignis_versatz[i])
         if s.datum <= d <= ende and bed(s): wirk(s)
     # Ausstieg der USA aus dem Atomabkommen über die Zufallsregel, nur unter Republikanern
