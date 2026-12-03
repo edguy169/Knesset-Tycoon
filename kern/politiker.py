@@ -939,6 +939,10 @@ def groll_in_verhandlungen(s):
     for f in _V.F:
         ch = chef(s, _V.HAUPT[f])
         if ch: _V.CH[f] = dict(_V.CH[f], name=ch["name"], typ=ch["typ"], anteil=ch["anteil"], nachtragend=ch.get("nachtragend", "normal"))
+    # v338 (Abweichung 177) auch die Chefs je Partei für die Mitglieder gemeinsamer Fraktionen in der Sondierung (D["CHEFS"])
+    for partei in list(A.D["CHEFS"]):
+        ch = chef(s, partei)
+        if ch: A.D["CHEFS"][partei] = dict(A.D["CHEFS"][partei], name=ch["name"], typ=ch["typ"], anteil=ch["anteil"], nachtragend=ch.get("nachtragend", "normal"))
     # v338 (Lücke 177) auch die Chefs je Partei für Block 3 (Listen, Fusion) aus dem laufenden Spiel
     import sys as _sy
     B = _sy.modules.get("block3")
