@@ -376,9 +376,9 @@ def sicherheit(s, rnd):
 def _anlass(s, staerke, ziel, rakete=False):
     if staerke >= 20 and ziel == "Judäa und Samaria":
         from . import themen; themen.setze_thema(s, "Todesstrafe", "Anschlag", 4 * (1 if staerke < 50 else 2))
-    kl = ("lage", ziel)
-    if staerke >= 20 and not (s.sperre.get(kl) and s.datum < s.sperre[kl] and staerke < 50):
-        s.sperre[kl] = s.datum + datetime.timedelta(weeks=4); lage_reiz(s, ziel, staerke, rakete=rakete)   # v338 (Lücke 116) Raketen über die Abwehr. (Ü) höchstens ein Reiz je Einheit in 4 Wochen, große immer
+    # v338 (Lücke 258, Doc Sicherheitslage) jeder Zwischenfall setzt seine Stärke als Reiz, Raketen über die Abwehr. Die Regel
+    # stärkster Reiz voll, jeder weitere ein Viertel (regionen) verhindert das Stapeln
+    if staerke > 0: lage_reiz(s, ziel, staerke, rakete=rakete)
     """Zwischenfall auf der Skala des Anlasses merken (Stärke 0 bis 100, letzte 4 Wochen) und die Stimmung auf Sicherheit
     Richtung harte Linie schieben (Strömungen und Ereignisse). Ärger gegen die Regierung gibt es nur über ihre Antwort (v325)."""
     s.anlaesse.append([s.datum, ziel, staerke])
@@ -505,6 +505,10 @@ def proteste(s, rnd):
         k = ("gesetz", m)
         if k in s.proteste:
             if aerg <= 5: del s.proteste[k]; s.melde(f"Protest {m} endet"); continue
+            # v338 (Lücke 256) sofort zu Ende, wenn das Gesetz zurückgenommen wird
+            pg = (getattr(s, "protest_gesetz", {}) or {}).get(k)
+            if pg and pg[0] in A.G and (stufen(s, pg[0]) - pg[2]) * pg[1] < 0:
+                del s.proteste[k]; s.melde(f"Protest {m} endet, {pg[0]} ist zurückgenommen"); continue
             g_p = (getattr(s, "letzter_aerger", {}) or {}).get(m, (None,))[0]
             if g_p in A.G: from . import themen as _THP; _THP.setze_thema(s, g_p, "Protest", 1)   # v338 (Lücke 72) Thema so lange wie der Protest
             # Partner mit dem Milieu als Zielmilieu werden unzufriedener, 2 je Woche (v329, S)
@@ -516,6 +520,8 @@ def proteste(s, rnd):
             s.protest_stufe = getattr(s, "protest_stufe", {}); s.protest_stufe[k] = st_
             s.proteste[k] = s.datum; s.melde(f"Protest {m} (Ärger {aerg:.0f}, Stufe {st_})" + (", Generalstreik und Verweigerung" if st_ == 3 and m == "Säkulares Zentrum" else ""))
             g = (getattr(s, "letzter_aerger", {}) or {}).get(m, (None,))[0]
+            d_g = (getattr(s, "letzter_aerger", {}) or {}).get(m, (None, 0))[1]
+            if g in A.G: s.__dict__.setdefault("protest_gesetz", {})[k] = (g, d_g, stufen(s, g))   # v338 (Lücke 256)
             ax = next(iter(A.G[g]["achsen"]), None) if g in A.G and A.G[g]["achsen"] else None
             if ax: _wichtig(s, ax, 0.1)   # v337 (Lücke 6) Protest hebt die Achse seines Gesetzes (S)
             if ax in ("R", "N", "F"): from . import milieus as _MI; _MI.polarisierung(s, ax, 3)   # v338 (Lücke 27) Streit polarisiert (S)
@@ -1182,8 +1188,10 @@ def einmalig(s, g, d):
 
 # ---- v338 (Lücke 49, Doc Proteste und Unruhen) Unruhen mit Dauer und Folgen ----
 GEGNER = {"Arabische Bürger": ["Säkulare Peripherie", "Traditionelle", "Nationalreligiöse", "Russischsprachige"],
-          "Nationalreligiöse": ["Arabische Bürger"], "Traditionelle": ["Arabische Bürger"], "Säkulare Peripherie": ["Arabische Bürger"],
-          "Ultraorthodoxe": [], "Russischsprachige": ["Arabische Bürger"], "Drusen": [], "Säkulares Zentrum": []}
+          # v338 (Lücke 257, Doc Ziele der Gewalt) Peripherie gegen die Polizei, Nationalreligiöse gegen Palästinenser und Soldaten,
+          # Russischsprachige gegen niemanden, nur Traditionelle auch gegen Araber
+          "Nationalreligiöse": [], "Traditionelle": ["Arabische Bürger"], "Säkulare Peripherie": [],
+          "Ultraorthodoxe": [], "Russischsprachige": [], "Drusen": [], "Säkulares Zentrum": []}
 
 def unruhen_beginnen(s, m, rnd):
     """Dauer 1 bis 3 Wochen. Gegen die Polizei Sicherheitslage +20 in den Regionen des Milieus und Ärger bei den Gegnern. Arabische
