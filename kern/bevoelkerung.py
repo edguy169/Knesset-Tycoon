@@ -83,9 +83,12 @@ def jahr(s):
     J = 150000
     neu_m = {m: 0.0 for m in LD.MIL}
     neu_m["Arabische Bürger"] = J * 0.257 * 0.85; neu_m["Drusen"] = J * 0.016
-    h = J * 0.18; neu_m["Ultraorthodoxe"] = h * 0.95
+    # v338 (Lücke 55) Kernfächer-Faktor der Erstwähler, Pflicht lässt mehr Kinder außerhalb starten (S, je Stufe 25 %)
+    kf = max(0.0, 1 - 0.25 * LD.stufen(s, "Kernfächer an ultraorthodoxen Schulen")) if "Kernfächer an ultraorthodoxen Schulen" in LD.A.G else 1.0
+    raus = min(0.2, 0.05 * kf)
+    h = J * 0.18; neu_m["Ultraorthodoxe"] = h * (1 - raus)
     for nach, t in (("Nationalreligiöse", 0.40), ("Traditionelle", 0.25), ("Säkulares Zentrum", 0.175), ("Säkulare Peripherie", 0.175)):
-        neu_m[nach] += h * 0.05 * t
+        neu_m[nach] += h * raus * t
     rest = J * 0.713 - h
     jued = ["Säkulares Zentrum", "Säkulare Peripherie", "Traditionelle", "Nationalreligiöse", "Russischsprachige"]
     gew = {m: milsum[m] * LD.PROFIL[m]["el"] for m in jued}; tg = sum(gew.values())
@@ -106,9 +109,20 @@ def jahr(s):
             x = alle[r][m] * LD.PROFIL[m]["re"] / 100 * f; alle[r][m] -= x; tote += x
     # Zuwanderung, 28.000 mal 73 % Wahlberechtigte, Eingliederungshilfe nach der Hebelregel
     zu = 28000 * 0.73 * LD.faktor(s, "Eingliederungshilfe für Einwanderer", 1, "") if "Eingliederungshilfe für Einwanderer" in LD.A.G else 28000 * 0.73
-    if getattr(s, "welle", None): zu += s.welle["monat"] * 12 * 0.73     # (Ü) Welle verteilt wie der normale Zuzug
+    # v338 (Lücke 55) Rückkehrgesetz, Enkelklausel und Konversion auf die jüdische Zuwanderung (S)
+    zu *= {"abschaffen": 0.0, "ohne Enkelklausel": 0.7}.get(LD.opt_name(s, "Rückkehrgesetz"), 1.0)
+    zu *= 0.9 if LD.opt_name(s, "Konversion") == "Oberrabbinat auch fürs Rückkehrgesetz" else 1.0
     for m, t in ZUZUG.items():
         for r in reg: alle[r][m] += zu * t * alle[r][m] / milsum[m]
+    if getattr(s, "welle", None):
+        # v338 (Lücke 55) Herkunft der Welle, aus Russland und der Ukraine vor allem Russischsprachige (S)
+        w = s.welle["monat"] * 12 * 0.73
+        for m, t in {"Russischsprachige": 0.8, "Säkulares Zentrum": 0.1, "Traditionelle": 0.1}.items():
+            for r in reg: alle[r][m] += w * t * alle[r][m] / milsum[m]
+    # Familienzusammenführung, offen hebt die arabische Zuwanderung (S, 3.000 im Jahr)
+    if LD.opt_name(s, "Familienzusammenführung und Staatsbürgerschaft") == "offen wie bei allen Ehepartnern":
+        m = "Arabische Bürger"
+        for r in reg: alle[r][m] += 3000 * 0.73 * alle[r][m] / milsum[m]
     # Abwanderung, Grundrate so, dass 2015 etwa 12.200 gehen, Faktor 1 minus Laune durch 40, zwischen 0,75 und 3
     basis = 12200 / sum(NEIGUNG[m] * milsum[m] for m in LD.MIL)
     weg = 0.0
@@ -119,8 +133,14 @@ def jahr(s):
             s.ausgewandert_neu[m] += x; weg += x
     # Rückkehr 1,1 % der Ausgewanderten (nur die im Spiel neu Gegangenen werden geführt)
     for m in LD.MIL: s.ausgewandert_neu[m] *= 1 - 0.011
-    # Umzug, Bilanz 2015 je Region nach den Anteilen der Milieus
-    for r, b in UMZUG.items():
+    # Umzug, Bilanz 2015 je Region nach den Anteilen der Milieus. v338 (Lücke 55) das Baubudget zieht nach Judäa und Samaria,
+    # Räumung von Außenposten und Aufhebung des Abzugsgesetzes bewegen Menschen (S)
+    umzug = dict(UMZUG)
+    if "Baubudget für Gemeinden in Judäa und Samaria" in LD.A.G:
+        umzug["Westjordanland"] = umzug.get("Westjordanland", 0) * LD.verhaeltnis(s, "Baubudget für Gemeinden in Judäa und Samaria")
+    if LD.opt_name(s, "Außenposten") == "räumen": umzug["Westjordanland"] = umzug.get("Westjordanland", 0) - 2000
+    if LD.opt_name(s, "Abzugsgesetz von 2005") != "gilt ganz": umzug["Westjordanland"] = umzug.get("Westjordanland", 0) + 1000
+    for r, b in umzug.items():
         if r not in reg: continue
         tot = sum(alle[r].values())
         for m in LD.MIL: alle[r][m] += b * alle[r][m] / tot
