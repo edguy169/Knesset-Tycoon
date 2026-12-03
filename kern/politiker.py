@@ -306,12 +306,21 @@ def mitglieder_milieu(f):
     return dict(A.WZ.get(L, {}) or {})
 
 def gruppen(f):
-    out = []
+    """v338 (Lücke 148, Doc Gruppe) eine Gruppe je Milieu und Anteil, wenn sie mindestens 5 % der Mitglieder ausmacht, sonst geht
+    sie in der nächsten Gruppe ihres Milieus auf (kompromisslos in prinzipientreu, pragmatisch in prinzipientreu, Ü)."""
+    roh = []
     for m, w in mitglieder_milieu(f).items():
         an = W.M.D["anteile"].get(m, {})
         gew = {a: an.get(a, 0) * GEW_MITGL[a] for a in ("prag", "prinz", "kompr")}; t = sum(gew.values()) or 1
-        for a in ("prag", "prinz", "kompr"): out.append((m, a, w * gew[a] / t))
-    return out
+        for a in ("prag", "prinz", "kompr"): roh.append([m, a, w * gew[a] / t])
+    ges = sum(x[2] for x in roh) or 1
+    NAECHST = {"prag": ["prinz", "kompr"], "kompr": ["prinz", "prag"], "prinz": ["prag", "kompr"]}
+    for x in sorted(roh, key=lambda x: x[2]):
+        if 0 < x[2] < 0.05 * ges:
+            for b in NAECHST[x[1]]:
+                y = next((y for y in roh if y[0] == x[0] and y[1] == b and y[2] >= 0.05 * ges), None)
+                if y: y[2] += x[2]; x[2] = 0.0; break
+    return [(m, a, w) for m, a, w in roh if w > 0]
 
 def abstimmung(s, partei, a, b, rnd, abzug=True):
     """Gruppen stimmen ab (Chef). a ist der Amtsinhaber, b der Herausforderer. True, wenn b gewinnt."""
