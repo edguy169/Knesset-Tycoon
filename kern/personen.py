@@ -211,8 +211,10 @@ def _neuer(s, rnd, m, herkunft):
     pos = {}
     # v338 (Lücke 63) jeder zehnte Neue auf dem Weg Milieu ist ein Ausreißer, Kern- und Nebenachsen aus einem fremden Milieu der Region
     fremd = None
+    regionen = list(W.M.D["regionen"])
+    heimat = rnd.choices(regionen, [W.M.D["regionen"][r]["wb"] * W.M.D["regionen"][r]["anteile"][m] + 1e-9 for r in regionen])[0]
     if herkunft != "Bedarf" and rnd.random() < 0.1:
-        regs = list(W.M.D["regionen"]); r0 = rnd.choices(regs, [W.M.D["regionen"][r]["wb"] * W.M.D["regionen"][r]["anteile"][m] + 1e-9 for r in regs])[0]
+        r0 = heimat   # v338 (Lücke 160) ein anderes Milieu aus seiner Region
         andere = [x for x in W.MIL if x != m]
         fremd = rnd.choices(andere, [W.M.D["regionen"][r0]["anteile"][x] + 1e-9 for x in andere])[0]
     for ax in "SNRWF":
@@ -221,8 +223,6 @@ def _neuer(s, rnd, m, herkunft):
         if ant == "pragmatisch": pos[ax] = (lo + hi) / 2 + rnd.uniform(-0.2, 0.2) * (hi - lo)
         elif ant == "kompromisslos": pos[ax] = hi - rnd.uniform(0, 0.2) * (hi - lo) if abs(hi) >= abs(lo) else lo + rnd.uniform(0, 0.2) * (hi - lo)
         else: pos[ax] = rnd.uniform(lo, hi)
-    regionen = list(W.M.D["regionen"])
-    heimat = rnd.choices(regionen, [W.M.D["regionen"][r]["wb"] * W.M.D["regionen"][r]["anteile"][m] + 1e-9 for r in regionen])[0]
     lo_b, hi_b = BEK[herkunft]
     name = f"{'Quereinsteiger' if herkunft else 'Neu'} {m} {s.datum.isoformat()}"
     p = dict(name=name, partei=None, posten="kein", milieu=m, heimat=heimat, jahrgang=s.datum.year - MIND[herkunft] - rnd.randint(0, 7) - rnd.randint(0, 7),
