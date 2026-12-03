@@ -270,8 +270,8 @@ def neu(s):
 
 # v338 (Lücke 52) Faktor der Beteiligung je Milieu bei Kommunalwahlen (S): arabische Bürger wählen in ihren Gemeinden eher,
 # das Säkulare Zentrum seltener als bei der Knesset
-FAKTOR_KOMMUNAL = {"Arabische Bürger": 1.25, "Drusen": 1.2, "Säkulares Zentrum": 0.75, "Säkulare Peripherie": 0.9,
-                   "Traditionelle": 0.9, "Nationalreligiöse": 1.0, "Ultraorthodoxe": 1.0, "Russischsprachige": 0.8}
+FAKTOR_KOMMUNAL = {"Säkulares Zentrum": 0.45, "Säkulare Peripherie": 0.7, "Traditionelle": 0.65, "Nationalreligiöse": 0.85,
+                   "Ultraorthodoxe": 0.9, "Russischsprachige": 0.55, "Arabische Bürger": 1.35, "Drusen": 1.45}   # v338 (Abweichung 52) Doc Tabelle
 
 def _stimmen(r, faktor=1.0, s=None, raus=()):
     """Stimmen je Partei in der Region, jede Partei als eigene Liste (Ü: Anteil der Partei innerhalb ihrer nationalen Liste)."""
@@ -323,19 +323,51 @@ def _stimmen(r, faktor=1.0, s=None, raus=()):
     return {p: float(v) for p, v in zip(W.PARTEIEN, st) if v > 0}
 
 def _vk(s, r, m):
-    """v338 (Lücke 52) kommunaler Verdruss senkt die Beteiligung vor Ort, je 100 Punkte die Hälfte (S)."""
-    return 1 - getattr(s, "verdruss_kommunal", {}).get((r, m), 0.0) / 200
+    """v338 (Abweichung 52, Doc Verdruss Wirkung) Beteiligung = Grundwert minus (Grundwert minus Untergrenze) mal Verdruss durch 100,
+    der nationale steckt schon in der Beteiligung, der kommunale kommt dazu, zusammen höchstens 100. Als Faktor auf die Beteiligung."""
+    vk = getattr(s, "verdruss_kommunal", {}).get((r, m), 0.0)
+    if not vk: return 1.0
+    from . import themen as _TH
+    vn = getattr(s, "verdruss", {}).get(m, 0.0); vk = min(vk, max(0.0, 100 - vn))
+    b0 = sum(v for a, v in s.bet0[m].items() if a != "boykott") / max(1, len([a for a in s.bet0[m] if a != "boykott"]))
+    unter = _TH.UNTERGRENZE[m] / 100
+    return max(0.0, 1 - max(0.0, b0 - unter) * vk / 100 / max(1e-6, b0))
 
 def verdruss_kommunal(s, r, sitze, koal):
-    """Listen, die Sitze gewonnen haben und nicht in der Ratskoalition sitzen, bringen ihren Zielmilieus vor Ort Verdruss +10 (S),
-    er halbiert sich bis zur nächsten Kommunalwahl (Ü einmal je Wahl)."""
-    import sys
-    A = sys.modules["abgeleitet"]
-    s.verdruss_kommunal = getattr(s, "verdruss_kommunal", {})
-    for k in [k for k in s.verdruss_kommunal if k[0] == r]: s.verdruss_kommunal[k] *= 0.5
-    for p, n in sitze.items():
-        if n and p not in (koal or ()):
-            for m in A.ZIEL.get(p) or []: s.verdruss_kommunal[(r, m)] = min(100.0, s.verdruss_kommunal.get((r, m), 0.0) + 10)
+    """v338 (Abweichung 52, Doc Verdruss Kommunal) merkt sich nach der Wahl, welche Listen Sitze gewonnen haben und nicht in der
+    Ratskoalition sitzen. Abgerechnet wird beim Ereignis Listen der nächsten Kommunalwahl (verdruss_bilanz)."""
+    s.kommunal_letzte = getattr(s, "kommunal_letzte", {})
+    s.kommunal_letzte[r] = (s.datum, {p for p, n in sitze.items() if n and p not in (koal or ())})
+
+def verdruss_bilanz(s, r, v, listen):
+    """Beim Ereignis Listen einer Kommunalwahl. Bilanz plus 30 mal den Stimmenanteil des Milieus an Listen, die zuletzt Sitze gewannen und
+    nicht in der Ratskoalition saßen (nur wenn die Wahl mindestens 6 Monate her ist). Zerfall plus 30 mal den Anteil der alten
+    gemeinsamen Liste, Vereinigung minus 15 mal den gemeinsamen Anteil. Abbau wie die Empörung, halbiert in zwei Jahren (Ü je Wahl)."""
+    vk = s.__dict__.setdefault("verdruss_kommunal", {})
+    alt = getattr(s, "kommunal_letzte", {}).get(r)
+    alte_listen = (getattr(s, "kommunal_listen", {}) or {}).get(r) or []
+    if alt:
+        jahre = (s.datum - alt[0]).days / 365
+        for k in [k for k in vk if k[0] == r]: vk[k] *= 0.5 ** (jahre / 2)
+    R = W.M.R; Rg = W.M.D["regionen"][r]
+    for m in W.MIL:
+        anteil = {}; tot = 0.0
+        for g, (mm, a) in enumerate(W.GRUPPEN):
+            if mm != m: continue
+            k = W.M.D["anteile"][m][a]
+            for j, p in enumerate(W.PARTEIEN): anteil[p] = anteil.get(p, 0.0) + k * float(R["share_P"][g][j]); tot += k * float(R["share_P"][g][j])
+        if tot <= 0: continue
+        sh = {p: x / tot for p, x in anteil.items()}
+        d = 0.0
+        if alt and (s.datum - alt[0]).days >= 182: d += 30 * sum(sh.get(p, 0) for L in alt[1] for p in L.split("+"))
+        neu_l = [set(l) for l in listen]
+        for al in alte_listen:
+            al = set(al) if not isinstance(al, str) else set(al.split("+"))
+            if len(al) > 1 and not any(al <= nl for nl in neu_l): d += 30 * sum(sh.get(p, 0) for p in al)   # Zerfall
+        for nl in neu_l:
+            if len(nl) > 1 and not any(nl <= (set(al) if not isinstance(al, str) else set(al.split("+"))) for al in alte_listen):
+                d -= 15 * sum(sh.get(p, 0) for p in nl)   # Vereinigung
+        if d: vk[(r, m)] = max(0.0, min(100.0, vk.get((r, m), 0.0) + d))
 
 def verzicht_kommunal(s, r, v, n):
     """v338 (Lücke 52, Doc Antreten oder verzichten kommunal) Der Computer verzichtet, wenn er keine Aussicht auf einen Sitz hat
@@ -375,6 +407,8 @@ def wahl_region(s, r, rnd):
     v = _stimmen(r, s=s); n = RATSGROESSE.get(r, 31)
     v = verzicht_kommunal(s, r, v, n); tot = sum(v.values())
     listen = listen_kommunal(s, r, v, n)
+    verdruss_bilanz(s, r, v, listen)   # v338 (Abweichung 52) beim Ereignis Listen
+    v = {p: x for p, x in _stimmen(r, s=s, raus=tuple(p for p in W.PARTEIEN if p not in v)).items() if p in v} if getattr(s, "verdruss_kommunal", None) else v
     lv = {"+".join(l): sum(v[x] for x in l) for l in listen}
     # v338 (Lücke 52) Stimmteilung kommunal, gleiche Regel wie national, nach den nationalen Abkommen, beide sicher über der Hürde
     abk = []
