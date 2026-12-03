@@ -83,6 +83,15 @@ def woche(s):
             s.melde(f"Rote Linie: {k}")
             if k == "erzwungene Umsiedlung":   # v338 (Lücke 78) Ägypten und Jordanien fallen sofort unter 20
                 b = s.beziehung["Ägypten und Jordanien"]; b["grund"] = min(b["grund"], 19.0); b["reize"] = [r for r in b["reize"] if r[0] < 0]
+        elif an and k.startswith("Einsatz") and s.einsatz and s.einsatz["umfang"] in ("groß", "Kontrolle"):
+            # v338 (Lücke 180) bei einem großen Einsatz setzen die Partner Woche für Woche Reize, mal (1 minus Anlass durch 150),
+            # je Woche ein Zehntel der Stärke beim Beginn (S)
+            fak = max(0.0, 1 - LD.anlass(s, s.einsatz["ziel"]) / 150)
+            for e, w in wirk.items():
+                if e in GEGNER or e not in PARTNER: continue
+                if isinstance(w, tuple): w = w[0] if s.status["washington"] == "Demokraten" else w[1]
+                p = _staerke(s, w)
+                if p: s.beziehung[e]["reize"].append([-0.1 * p * fak])
         elif not an and k in s.rot_aktiv:
             del s.rot_aktiv[k]
     # Dauerreiz: solange der Auslöser besteht, bleibt die Hälfte (Ü: als Abzug vom Grundwert der Woche, nicht kumuliert)
