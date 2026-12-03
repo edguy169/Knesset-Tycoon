@@ -147,6 +147,11 @@ def _bruch_folgen(s, brecher, treu):
     import sys
     A = sys.modules["abgeleitet"]
     gedaechtnis.bruch(s, brecher, treu)
+    # v337 (67) Chef gegen Chef, +30 Groll des Chefs der Regierungspartei gegen den Chef des Brechers (S, Entscheidung vom 3. Dezember 2026)
+    from . import politiker as PO
+    kopf = s.regierung["koalition"][0]
+    ck = PO.chef(s, _V.HAUPT[kopf]); cb = PO.chef(s, _V.HAUPT[brecher])
+    if ck and cb: PO.groll_person(ck, cb["name"], 30)
     L = milieus.laune(s)
     for m in A.ZIEL.get(_V.HAUPT[brecher], []):
         lm = sum(L.get((m, a), 0.0) for a in ("prag", "prinz", "kompr")) / 3
