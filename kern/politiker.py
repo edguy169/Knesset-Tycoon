@@ -854,7 +854,14 @@ def groll_in_verhandlungen(s):
             if v > 0: G[f"{p['name']}|{b}"] = v
     for f in _V.F:
         ch = chef(s, _V.HAUPT[f])
-        if ch: _V.CH[f] = dict(_V.CH[f], name=ch["name"], typ=ch["typ"], anteil=ch["anteil"])
+        if ch: _V.CH[f] = dict(_V.CH[f], name=ch["name"], typ=ch["typ"], anteil=ch["anteil"], nachtragend=ch.get("nachtragend", "normal"))
+    # v338 (Lücke 177) auch die Chefs je Partei für Block 3 (Listen, Fusion) aus dem laufenden Spiel
+    import sys as _sy
+    B = _sy.modules.get("block3")
+    if B is not None:
+        for p in list(B.CH):
+            ch = chef(s, p)
+            if ch: B.CH[p] = dict(B.CH[p], name=ch["name"], typ=ch["typ"], anteil=ch["anteil"], nachtragend=ch.get("nachtragend", "normal"))
 
 BINDUNG_TYP = {"Loyalist": 2.0, "Karrierist": 0.5, "Egoist": 1.0, "Überzeugter": 2.0, "Volkstribun": 1.0, "Strippenzieher": 1.0}
 INHALT_TYP = {"Loyalist": 1, "Karrierist": 0.5, "Egoist": 0.5, "Überzeugter": 2, "Volkstribun": 1, "Strippenzieher": 1}

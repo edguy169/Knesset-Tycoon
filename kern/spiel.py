@@ -224,6 +224,7 @@ def woche(s):
         if s.datum.year > 2015 and "buendnis" not in AUS and not s.regierung.get("uebergang"):
             from . import buendnis; buendnis.pruefen(s)   # v338 (Lücke 9) Anschluss und Fusion
         if getattr(s, "listen_neu", False) and not s.regierung.get("uebergang"): listenereignis.trennung(s)   # v338 (Lücke 29)
+    politiker.groll_in_verhandlungen(s)   # v338 (Lücke 177) Chefs und Groll aus dem laufenden Spiel jede Woche für Verhandlungen, Farben und Stufen
     from . import umfragen; umfragen.woche(s)
     if "personen" not in AUS:
         from . import personen; personen.woche(s, s.zufall)   # v337 (G, I)
