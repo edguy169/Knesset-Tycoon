@@ -494,7 +494,7 @@ def einsatz(s, rnd):
         ew = VERLUSTE.get((E["ziel"], E["umfang"]), 1.0) * (70.8 / max(20.0, s.armee)) * (0.5 + b["basis"] / 100) * (0.5 if E.get("usa") else 1.0)
         if E["ziel"] in ("Hisbollah", "Iran") and s.status.get("russland_syrien") and beziehung(s, "Russland") < 40: ew *= 1.5   # v338 (Lücke 79) Russland macht Syrien teurer (S)
         tote = int(round(ew * rnd.lognormvariate(0, 0.6)))
-        s.monatsbilanz["tote"] += tote; E["tote"] = E.get("tote", 0) + tote
+        s.monatsbilanz["tote"] += tote; E["tote"] = E.get("tote", 0) + tote; E["tote_woche"] = tote
         # Vergeltung nach der aktuellen Bedrohung (Kontrolle ohne Raketen)
         if E["umfang"] != "Kontrolle" and E["ziel"] in ("Hamas", "Hisbollah", "Iran"):
             # v338 (Lücke 110) jede Woche ein Zwischenfall des Ziels mit der Stärke 0,6 mal aktuelle Bedrohung, als Rakete über die Abwehr
@@ -728,7 +728,12 @@ def lebenslagen(s):
             d += 0.02 * r * (math.log2(verhaeltnis(s, g)) if ist_betrag(g) else stufen(s, g))
         if k in ("an", "se"): d -= 0.02 * (L["arbeitslos"] - 5.3)
         if k in ("re", "al", "an"): d -= 0.02 * max(0.0, L["inflation"] - 3)
-        if k == "so" and s.einsatz and s.einsatz["umfang"] in ("groß", "Kontrolle"): d -= 0.05 * 10 * daempfung_zensur(s)     # Verluste (Mueller), 10 Tote je Woche (S), v338 Zensur dämpft
+        # v338 (Abweichung 45) Verluste nach Mueller, die Zustimmung sinkt mit der Summe der Toten des Einsatzes, bei den ersten am
+        # stärksten, über Soldaten und Eltern. Je Woche 0,2 mal Zuwachs von ln(1 plus Tote) (S, mit 10 Toten in der ersten Woche
+        # etwa so stark wie die frühere feste Rechnung), Zensur dämpft
+        if k in ("so", "el") and s.einsatz and s.einsatz.get("tote_woche"):
+            t1 = s.einsatz.get("tote", 0); t0 = t1 - s.einsatz["tote_woche"]
+            d -= 0.2 * (math.log(1 + t1) - math.log(1 + t0)) * daempfung_zensur(s)
         if k == "re": d += 0.02 * (L["versorgung"] - 60) / 10
         else: d += 0.01 * (L["versorgung"] - 60) / 10   # v338 (Lücke 75) Versorgung wirkt auf alle Lebenslagen, halb so stark (S)
         if k in ("an", "el", "st") and hasattr(s, "wohnpreis"):   # v338 (Lücke 75) Wohnpreis auf Arbeitnehmer, Eltern, Studierende (S)
