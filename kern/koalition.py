@@ -90,6 +90,7 @@ def einbringen(s):
         kand = druck + normal
         s._druck_kand = set(druck)
         for g, d in kand:
+            if not GZ.bedingung_ok(s, g, d): continue   # v338 (Lücke 91)
             # v338 (Lücke 34) Zustimmung des Ressortinhabers beim Eingriff des Ministerpräsidenten und des zweiten Ressorts
             noetig = set()
             r_g = GZ.A.G[g]["ressort"]

@@ -53,3 +53,28 @@ def auswahl(f, ressorts, erledigt):
         kand = sorted([g for g in A.G if (A.G[g]["ressort"] in ressorts or ressorts == "alle") and richtung(f, g, erledigt) != 0],
                       key=lambda g: -A.gewicht_gesetz(p, g))
     return kand
+
+
+def bedingung_ok(s, g, d):
+    """v338 (Lücke 91, Doc Gesetzesliste) Ausreise aus Gaza und Rückkehr nach Gaza nur unter Kontrolle, ein palästinensischer Staat nur
+    mit laufenden Friedensverhandlungen und einer Autonomiebehörde über ihrem Kipppunkt, die Trennung der religiösen Gerichte nur,
+    wenn die Zivilehe für alle gilt. Geprüft wird die Option, zu der das Gesetz einen Schritt geht."""
+    ax = A.G[g]["achsen"]
+    if not ax: return True
+    e = next(iter(ax.values()))
+    if e["betrag"]: return True
+    i = e["start"] + d
+    if not 0 <= i < len(e["opts"]): return False
+    ziel = e["opts"][i][0]
+    E = getattr(s, "einsatz", None)
+    kontrolle = bool(E) and E.get("umfang") == "Kontrolle" and E.get("ziel") == "Hamas"
+    if g == "Ausreise der Palästinenser" and ziel != "nein" and not kontrolle and getattr(s, "_ausreise_gaza", True): return False
+    if g == "Abzugsgesetz von 2005" and ziel == "ganz aufgehoben mit Rückkehr nach Gaza" and not kontrolle: return False
+    if g == "Zukunft von Judäa und Samaria" and ziel in ("Staat in den Grenzen von 1967", "Staat mit den Siedlungsblöcken", "Rückzug mit Rückkehrrecht"):
+        fv = A.G.get("Friedensverhandlungen mit der Autonomiebehörde")
+        laeuft = fv and fv["achsen"]["S"]["opts"][fv["achsen"]["S"]["start"]][0] == "ja"
+        if not laeuft or (getattr(s, "kipp", {}) or {}).get("pa_aus"): return False
+    if g == "Religiöse Gerichte" and ziel == "Trennung von Religion und Staat":
+        z = A.G.get("Zivilehe")
+        if not z or not z["achsen"]["R"]["opts"][z["achsen"]["R"]["start"]][0].startswith("für alle"): return False
+    return True
