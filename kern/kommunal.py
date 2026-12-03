@@ -403,12 +403,29 @@ def listen_kommunal(s, r, v, n):
                 listen[q] = listen[q] + listen.pop(p); break
     return [l for l in listen.values()]
 
-def wahl_region(s, r, rnd):
-    v = _stimmen(r, s=s); n = RATSGROESSE.get(r, 31)
-    v = verzicht_kommunal(s, r, v, n); tot = sum(v.values())
+def ereignis_listen_kommunal(s, r, rnd):
+    """v338 (Lücke 182, Doc Ablauf vor jeder Wahl) 16 Wochen vor der Kommunalwahl entscheiden die Parteien nach ihrer Umfrage über
+    Antreten, Verzicht und gemeinsame Listen (Ü Umfrage mit Messfehler wie die öffentliche Umfrage, 1.000 Befragte je Region).
+    Wer verzichtet, wirbt nicht und gibt nichts aus."""
+    n = RATSGROESSE.get(r, 31)
+    wahr = _stimmen(r, s=s); tot = sum(wahr.values()) or 1
+    umf = {p: max(0.0, x / tot + rnd.gauss(0, 1.4 * ((x / tot) * (1 - x / tot) / 1000) ** 0.5)) * tot for p, x in wahr.items()}
+    v = verzicht_kommunal(s, r, umf, n)
     listen = listen_kommunal(s, r, v, n)
     verdruss_bilanz(s, r, v, listen)   # v338 (Abweichung 52) beim Ereignis Listen
-    v = {p: x for p, x in _stimmen(r, s=s, raus=tuple(p for p in W.PARTEIEN if p not in v)).items() if p in v} if getattr(s, "verdruss_kommunal", None) else v
+    s.__dict__.setdefault("kommunal_plan", {})[r] = (set(v), [list(l) for l in listen])
+
+def wahl_region(s, r, rnd):
+    n = RATSGROESSE.get(r, 31)
+    plan = (getattr(s, "kommunal_plan", {}) or {}).pop(r, None)
+    if plan is None: ereignis_listen_kommunal(s, r, rnd); plan = s.kommunal_plan.pop(r)
+    antreten, listen = plan
+    raus = tuple(p for p in W.PARTEIEN if p not in antreten)
+    v = {p: x for p, x in _stimmen(r, s=s, raus=raus).items() if p in antreten}
+    listen = [[p for p in l if p in v] for l in listen]; listen = [l for l in listen if l]
+    for p in v:
+        if not any(p in l for l in listen): listen.append([p])
+    tot = sum(v.values())
     lv = {"+".join(l): sum(v[x] for x in l) for l in listen}
     # v338 (Lücke 52) Stimmteilung kommunal, gleiche Regel wie national, nach den nationalen Abkommen, beide sicher über der Hürde
     abk = []
@@ -557,6 +574,8 @@ def woche(s, rnd):
     ende = s.datum + datetime.timedelta(days=6)
     for b, (regs, _) in BEZIRK.items():
         t = s.termine.get("kommunal " + b)
+        if t and s.datum <= t - datetime.timedelta(weeks=16) <= ende:   # v338 (Lücke 182) Ereignis Listen kommunal
+            for r in regs: ereignis_listen_kommunal(s, r, rnd)
         if t and s.datum <= t <= ende:
             for r in regs: wahl_region(s, r, rnd)
             s.termine["kommunal " + b] = datetime.date(t.year + 5, t.month, t.day)

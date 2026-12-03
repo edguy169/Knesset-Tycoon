@@ -21,9 +21,11 @@ def start(s, b, regs, wahltag):
         einheit = 56 * s.preis * W.M.D["regionen"][r]["wb"] / 120
         st = KO._stimmen(r, s=s); tot = sum(st.values()) or 1
         rat = s.raete.get(r, {}); n_rat = sum(rat.values()) or 31
+        plan = (getattr(s, "kommunal_plan", {}) or {}).get(r)
         for p in W.PARTEIEN:
             if p not in s.fin: continue
-            if not rat.get(p) and st.get(p, 0) / tot < 0.01: continue
+            if plan is not None and p not in plan[0]: continue   # v338 (Lücke 182) wer verzichtet, wirbt nicht
+            if plan is None and not rat.get(p) and st.get(p, 0) / tot < 0.01: continue
             sitze120 = rat.get(p, 0) * 120 / n_rat
             grenze = FI.grenze_einheiten(round(sitze120), not rat.get(p)) * einheit
             wochen = max(1, min(WOCHEN, (wahltag - s.datum).days // 7))
