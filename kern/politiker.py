@@ -548,7 +548,8 @@ def fluegel(s, rnd):
         n = s.sitze.get(L, 0); mit = round(anteil * n)
         if mit < max(2, min(4, n / 3)): mit = 0      # darunter bleiben die Sitze bei der alten Partei, nur die Politiker gehen
         mitgl = _V.MITGLIEDER.get(f, [_V.HAUPT[f]])
-        kand = [p for p in aktive(s) if p["partei"] in mitgl and p["milieu"] in wing_mil and p["typ"] in ("Egoist", "Überzeugter", "Volkstribun") and not p["chef"]]
+        wing_gr = {(mm, aa) for mm, aa, _ in wing}   # v338 (Lücke 250) Anführer aus einer Gruppe des Flügels (Milieu und Anteil)
+        kand = [p for p in aktive(s) if p["partei"] in mitgl and (p["milieu"], ANT_KURZ.get(p["anteil"])) in wing_gr and p["typ"] in ("Egoist", "Überzeugter", "Volkstribun") and not p["chef"]]
         fuehrer = max(kand, key=lambda p: p["bek"]) if kand else None
         if fuehrer is None:
             # ohne Anführer liefert der Bedarf einen Politiker aus einer Gruppe des Flügels (Doc Abspaltung)
@@ -561,8 +562,8 @@ def fluegel(s, rnd):
             fuehrer["jahrgang"] = min(fuehrer["jahrgang"], s.datum.year - 35)
             fuehrer["typ"] = rnd.choice(["Egoist", "Überzeugter", "Volkstribun"]); fuehrer["partei"] = _V.HAUPT[f]
         kopfname = fuehrer["name"].split()[-1] if fuehrer else m
-        name = f"Partei {kopfname}"
-        if name in s.sitze or name in _V.F: continue
+        name = f"Partei {kopfname}"; k_ = 2
+        while name in s.sitze or name in _V.F or name in W.PARTEIEN: name = f"Partei {kopfname} {k_}"; k_ += 1   # gleicher Nachname
         s.sitze[L] = n - mit; s.sitze[name] = mit; s.abspaltungen.append((s.datum.isoformat(), name, mit))
         fl = [(mm, aa) for mm, aa, w in wing]
         for mm, aa in fl: s.gruppen_groll[(f, mm, aa)] = 0.0
@@ -582,8 +583,11 @@ def fluegel(s, rnd):
             gk = (q["milieu"], {"pragmatisch": "prag", "prinzipientreu": "prinz", "kompromisslos": "kompr"}[q["anteil"]])
             if gk not in fl: continue
             if q["typ"] == "Loyalist" and pos_neu and pos_alt:
-                dn = sum(abs(q["pos"][a] - pos_neu.get(a, 0)) for a in "SNRWF") / 5 - 20
-                da = sum(abs(q["pos"][a] - pos_alt.get(a, 0)) for a in "SNRWF") / 5
+                # v338 (Lücke 250) gewichteter Abstand nach den Stufen seines Milieus
+                gw_ = {a: STUFE_W.get(_stufe_milieu(q["milieu"], a), 1) if q["milieu"] in W.M.D["gewichte"] else 1 for a in "SNRWF"}
+                sg_ = sum(gw_.values())
+                dn = sum(gw_[a] * abs(q["pos"][a] - pos_neu.get(a, 0)) for a in "SNRWF") / sg_ - 20
+                da = sum(gw_[a] * abs(q["pos"][a] - pos_alt.get(a, 0)) for a in "SNRWF") / sg_
                 if dn >= da: continue
             # v338 (Abweichung 37, Doc Als Politiker unter dem Chef, Spalte Abspaltung) Egoist und Volkstribun führen an oder gründen
             # allein, der Strippenzieher vermittelt und bleibt meist, der Karrierist geht nur, wenn ihm die neue Partei ein Amt bietet

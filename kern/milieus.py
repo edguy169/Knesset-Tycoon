@@ -131,7 +131,7 @@ def woche(s):
     s.reize = [r for r in s.reize if abs(r[1]) * 0.5 ** (r[3] / (r[4] if len(r) > 4 and r[4] else 2.0)) > 0.05]
     L = laune(s)
     for m in W.MIL:
-        an = W.M.D["anteile"][m]; tot = sum(an[a] for a in ANT)
+        an = W.M.D["anteile"][m]; tot = sum(an[a] for a in ANT) + an.get("boykott", 0.0)   # v338 (Lücke 252) Boykott zählt mit 0
         lm = sum(an[a] * L[(m, a)] for a in ANT) / tot if tot else 0.0
         # v338 (Lücke 24) Reize nur für die Anteile (Drohung), wirken nicht auf die Regierung
         lm += sum(r[1] * 0.5 ** (r[3] / (r[4] if len(r) > 4 and r[4] else 1.0)) for r in s.reize if r[0] == m and r[2] == "anteile")

@@ -223,4 +223,6 @@ def zusagen_pruefen(s):
                 q["amt"] = "Minister"; q["zusage_bei"] = koal[0]   # v338 (Lücke 101) eigene Runden in der Fraktion des Partners
                 s.melde(f"Zusage erfüllt, {z['person']} wird Minister")
         else: rest.append(z)
-    s.zusagen = rest
+    # v338 (Lücke 251) kommt die Partei gar nicht in die Regierung, verfällt die Zusage ohne Groll
+    in_reg = {p for f in koal for p in _V.MITGLIEDER.get(f, [_V.HAUPT.get(f)])}
+    s.zusagen = [z for z in rest if z["partner"] in in_reg or z.get("art") not in ("Amt", "Ministeramt")]

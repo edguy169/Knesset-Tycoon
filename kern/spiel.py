@@ -214,6 +214,9 @@ def woche(s):
     from . import mobil
     if "mobil" not in AUS: mobil.politiker(s)   # v337 (C)
     mobil.sichtbarkeit(s)
+    # v338 (Lücke 253) erst Fusion und Auflösung, dann Abspaltung und Neugründung
+    if s.datum.year > 2015 and "buendnis" not in AUS and not s.regierung.get("uebergang"):
+        from . import buendnis; buendnis.pruefen(s)   # v338 (Lücke 9) Anschluss und Fusion
     politiker.woche(s, s.zufall)
     # Öffentliche Umfrage alle 4 Wochen, in der Wahlkampffrist jede Woche (v337 F)
     if (s.datum.toordinal() % 28 < 7 or getattr(s, "wk", None)): umfrage(s)   # v338 (Lücke 239) auch vor der Wahl 2015
@@ -221,8 +224,6 @@ def woche(s):
         land.haltung_wirkung(s)   # v338 Haltung aus Wirkung und Eigennutz
         if s.datum > datetime.date(2015, 4, 1) and "haltung" not in AUS:
             from . import parteien as _PA; _PA.haltung_aendern(s)   # v338 (Lücke 16)
-        if s.datum.year > 2015 and "buendnis" not in AUS and not s.regierung.get("uebergang"):
-            from . import buendnis; buendnis.pruefen(s)   # v338 (Lücke 9) Anschluss und Fusion
         if getattr(s, "listen_neu", False) and not s.regierung.get("uebergang"): listenereignis.trennung(s)   # v338 (Lücke 29)
     politiker.groll_in_verhandlungen(s)   # v338 (Lücke 177) Chefs und Groll aus dem laufenden Spiel jede Woche für Verhandlungen, Farben und Stufen
     from . import umfragen; umfragen.woche(s)

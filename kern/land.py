@@ -962,7 +962,8 @@ KZ_GEWICHT = {"wohnen": {"Säkulares Zentrum": 1, "Säkulare Peripherie": 1, "Tr
               "armut": {"Säkulare Peripherie": 1, "Traditionelle": 0.5, "Arabische Bürger": 0.5},
               "gewalt": {"Arabische Bürger": 1, "Drusen": 0.5},
               "sicherheit": {m: 0.5 for m in MIL},
-              "versorgung": {"Säkulares Zentrum": 0.5}}
+              "versorgung": {"Säkulares Zentrum": 0.5},
+              "uni": {"Säkulares Zentrum": 0.5}}   # v338 (Lücke 255) Protest wegen der Universitäten
 def druck_milieu(s, m):
     L = s.land; reg = W.M.D["regionen"]
     def regdruck(werte, ab, voll):
@@ -971,7 +972,8 @@ def druck_milieu(s, m):
     wp = {r: s.wohnpreis[r] / WOHNPREIS0[r] for r in s.wohnpreis} if hasattr(s, "wohnpreis") else {}
     return {"wohnen": regdruck(wp, 0.9, 1.2) if wp else 0.0, "inflation": _d(L["inflation"], 3, 8), "arbeitslos": _d(L["arbeitslos"], 6, 10),
             "armut": _d(s.armut[m] - ARMUT0[m], 2, 8), "gewalt": _d(s.gewalt[m], 2, 7),
-            "sicherheit": regdruck(s.lage, 30, 70) if hasattr(s, "lage") else 0.0, "versorgung": _d(-L["versorgung"], -50, -30)}
+            "sicherheit": regdruck(s.lage, 30, 70) if hasattr(s, "lage") else 0.0, "versorgung": _d(-L["versorgung"], -50, -30),
+            "uni": _d(-60 * verhaeltnis(s, "Hochschulbudget") ** 0.5 * faktor(s, "Studiengebühren", 1, "leicht"), -50, -30)}   # v338 (Lücke 255) wie in druck
 
 def proteste_kennzahlen(s, rnd):
     for m in MIL:
@@ -999,6 +1001,7 @@ def proteste_kennzahlen(s, rnd):
                         ax_ = next(iter(A.G[g_]["achsen"]), None)
                         if ax_: _wichtig(s, ax_, 0.1)
                 if k in ("wohnen", "inflation", "armut"): from . import milieus as _MI; _MI.stroemung(s, "W", -3)   # v338 (Lücke 27) Lebenshaltungskosten, Richtung Sozialstaat (S)
+                if k == "sicherheit": from . import milieus as _MI; _MI.stroemung(s, "S", 3)   # v338 (Lücke 254) Richtung harte Linie (S)
 
 
 # ---- Einzeltäter und Anschläge auf Politiker (Proteste und Unruhen, v331) ----
