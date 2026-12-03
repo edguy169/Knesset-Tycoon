@@ -30,6 +30,13 @@ def wert(f, g, d, erledigt):
                 aus = ((i_n - wunsch) ** 2 - (i_v - wunsch) ** 2) / max(1, n_) ** 2
                 if aus <= 0: return 0.0, False
                 return -30.0 * aus, abs(i_n - wunsch) >= n_
+        # v338 (Abweichung 23) bei Beträgen zählt für Klientelparteien erst die Kürzung unter den Bezugswert als verletztes
+        # Kerninteresse, darüber wie eine Kernachse (Ü −20, nicht schwarz)
+        try:
+            from . import personen as _PE, milieus as _MI
+            s_ = _PE._SPIEL[0]
+            if s_ is not None and A.TYP.get(p) == "Klientel" and _MI.unter_bezug(s_, g, p, d) is False: return -20.0, False
+        except Exception: pass
         return -30.0, True
     if g == "Sperrklausel" and d > 0 and p in getattr(A, "SPERR_ROT", ()): return -30.0, True   # v338 Eigennutz wie Kerninteresse
     ax = list(A.G[g]["achsen"]) or ["R"]

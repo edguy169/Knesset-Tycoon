@@ -2,7 +2,7 @@
 Parteiensystem, Antreten oder verzichten). Vereinfachungen mit Ü, Schätzwerte mit S.
 Ü insgesamt: eine Partei, die aufgeht oder sich auflöst, bleibt als ruhende Partei im Wählermodell (Ausgangswert −50, also
 ohne Wähler) und in der Wahlstatistik. Die Fraktionen in der Knesset bleiben bis zur nächsten Wahl, wie sie sind. Der Name
-bei der Fusion bleibt immer der der größeren Partei, ihr Typ wird nicht neu bestimmt."""
+bei der Fusion folgt der Chance aus dem Doc (Abweichung 9), der Typ wird nach jeder Fusion neu bestimmt."""
 import sys
 import numpy as np
 from . import waehler as W, listen as LI
@@ -132,8 +132,23 @@ def zusammenlegen(s, klein, gross, art):
     # Politiker gehen mit, beim Anschluss bleibt der Chef der größeren, bei der Fusion wählen die Gruppen unter beiden (Ü nach Politikerwert)
     ck, cg = PO.chef(s, klein), PO.chef(s, gross)
     for q in PO.aktive(s, klein): q["partei"] = gross; q["chef"] = False
-    if art == "fusion" and ck and cg and PO.pw(ck) > PO.pw(cg):
-        cg["chef"] = False; ck["chef"] = True
+    # v338 (Abweichung 9) bei der Fusion wählen die Gruppen wie bei der Nachfolge, bei Rat oder Personenpartei der höhere
+    # Politikerwert (Ü, den Chef im Angebot zu vereinbaren bildet die Verhandlung nicht ab, Widerspruch im Doc vorgelegt)
+    if art == "fusion" and ck and cg:
+        if gross in PO.rat(s) or A.TYP.get(gross) == "Personen": wechsel = PO.pw(ck) > PO.pw(cg)
+        else: wechsel = bool(PO.abstimmung(s, gross, cg, ck, s.zufall, abzug=False))
+        if wechsel: cg["chef"] = False; ck["chef"] = True; PO.chef_wechsel(s, gross, cg, ck)
+    if art == "fusion":
+        # v338 (Abweichung 9) der Name bleibt mit der Chance 1 minus Stärke der kleineren durch Stärke der größeren, sonst ein neuer
+        # Name wie bei jeder Neugründung (Ü, der interne Schlüssel bleibt, nur der angezeigte Name wechselt)
+        try:
+            from . import listenereignis as LE
+            V_ = LE.partei_anteile(s); q_ = max(0.0, 1 - V_.get(klein, 0.0) / max(0.1, V_.get(gross, 0.1)))
+        except Exception: q_ = 1.0
+        if s.zufall.random() >= q_:
+            c_ = PO.chef(s, gross)
+            s.anzeigename = getattr(s, "anzeigename", {}); s.anzeigename[gross] = f"Partei {c_['name'].split()[-1]}" if c_ else f"{gross}-{klein}"
+            s.melde(f"Die fusionierte Partei heißt nun {s.anzeigename[gross]}")
     if art == "anschluss" and ck:
         s.zusagen = getattr(s, "zusagen", []) + [{"partei": klein, "partner": gross, "person": ck["name"], "art": "Ministeramt", "seit": s.datum}]
     # Mitglieder und Gebäude, je Gebäude bleibt die beste Stufe (Doc Fusion und Anschluss)

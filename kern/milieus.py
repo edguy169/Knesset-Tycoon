@@ -281,16 +281,34 @@ def _betrag_reiz(v, b):
 
 BEZUG_START = {("Kindergeld", "Ultraorthodoxe"): 1.15}   # (S) über 140 Schekel, Lapids Kürzung 2013 liegt erst zwei Jahre zurück
 
+TEMPO_BEZUG = {"prag": 2.0, "prinz": 1.0, "kompr": 0.5}   # v338 (Abweichung 23) Pragmatische doppelt, Kompromisslose halb so schnell
+
 def bezug(s, g, m):
+    """Bezugswert des Milieus, Mittel der drei Anteile nach ihrem Gewicht im Milieu (v338 Abweichung 23)."""
     s.bezug = getattr(s, "bezug", {})
-    return s.bezug.setdefault((g, m), BEZUG_START.get((g, m), 1.0))
+    an = W.M.D["anteile"].get(m, {}) or {}
+    t = sum(an.get(a, 0.0) for a in TEMPO_BEZUG) or 1.0
+    return sum(an.get(a, 0.0) / t * s.bezug.setdefault((g, m, a), BEZUG_START.get((g, m), 1.0)) for a in TEMPO_BEZUG) if any(an.get(a) for a in TEMPO_BEZUG) \
+        else s.bezug.setdefault((g, m, "prinz"), BEZUG_START.get((g, m), 1.0))
 
 def bezug_woche(s):
-    """Der Bezugswert folgt dem aktuellen Wert, die Lücke halbiert sich in etwa einem Jahr (Ü ein Wert je Milieu)."""
+    """Der Bezugswert folgt dem aktuellen Wert, die Lücke halbiert sich in etwa einem Jahr, je Anteil mit eigenem Tempo."""
     from . import land as LD
-    f = 1 - 0.5 ** (1 / 52)
-    for (g, m), b in list(getattr(s, "bezug", {}).items()):
-        if g in A.G: s.bezug[(g, m)] = b + f * (LD.verhaeltnis(s, g) - b)
+    for k, b in list(getattr(s, "bezug", {}).items()):
+        if len(k) != 3: s.bezug.pop(k); continue
+        g, m, a = k
+        f = 1 - 0.5 ** (TEMPO_BEZUG.get(a, 1.0) / 52)
+        if g in A.G: s.bezug[k] = b + f * (LD.verhaeltnis(s, g) - b)
+
+def unter_bezug(s, g, partei, d=0):
+    """v338 (Abweichung 23) liegt der Betrag eines Kerninteresses (nach d Stufen) unter dem Bezugswert der Zielmilieus der Partei?
+    None ohne Betrag. Eine Stufe ist ein Zehntel des Startwerts je Einwohner."""
+    from . import land as LD
+    if g not in A.KI_MIL or not LD.ist_betrag(g): return None
+    ms = [m for m in A.KI_MIL[g][0] if m in (A.ZIEL.get(partei) or [])]
+    if not ms: return None
+    v = LD.verhaeltnis(s, g) + 0.1 * d / (1.0 if g == "Verteidigungsbudget" else LD._bev_faktor(s))
+    return v < sum(bezug(s, g, m) for m in ms) / len(ms) - 1e-9
 
 
 # ---- v338 (Lücke 27, Doc Strömungen und Ereignisse) ----

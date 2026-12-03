@@ -23,7 +23,8 @@ def start(s, r):
         summe = m.get(f, (True, 0.0))[1]
         s.zufrieden[f] = max(40.0, min(90.0, 60 + summe / 2))
     s.zufrieden_start = dict(s.zufrieden)   # v338 (Lücke 33) Erholung Richtung Startwert
-    s.regierung["chefs0"] = {f: _V.CH[f].get("name") for f in r["combo"]}   # v338 (Lücke 100)
+    s.regierung["chefs0"] = {f: _V.CH[f].get("name") for f in tuple(r["combo"]) + s.regierung["tolerierer"]}   # v338 (Lücke 100, Abweichung 7)
+    s.regierung["tol_bruch"] = set()
     ab = s.regierung.get("ab", s.datum); ab = max(ab, s.datum)
     s.naechste_runde = ab + datetime.timedelta(weeks=8); s.laufend = None; s.laufend_not = None
     s.bestaetigung = ab + datetime.timedelta(days=365)
@@ -54,6 +55,7 @@ def _kg_bruch(s, kg, grund):
     f = kg["fuer"]; kopf = s.regierung["koalition"][0]
     if f in s.zufrieden: s.zufrieden[f] = max(0.0, s.zufrieden[f] - 30)   # v338 (Lücke 33) −30
     gedaechtnis.bruch(s, kopf, [f]); s.regierung["kgesetz"] = None
+    if f in (s.regierung.get("tolerierer") or ()): s.regierung.setdefault("tol_bruch", set()).add(f)   # v338 (Abweichung 7)
     s.melde(f"Koalitionsgesetz {kg['gesetz']} für {f} gebrochen ({grund})")
 
 def schaetzung(s, f, g, d, koal, sz):
@@ -85,6 +87,14 @@ def reihenfolge(s, partei, ress):
     prio = set(GZ.A.prioritaeten(partei)); gw = {g: GZ.A.gewicht_gesetz(partei, g) for g in kand}
     bonus = max([gw[g] for g in kand if g not in prio] or [0.0])
     key = {g: gw[g] * (2 if g in themen else 1) + (bonus if g in prio else 0) for g in kand}
+    # v338 (Abweichung 23) ein Kerninteresse mit Betrag unter dem Bezugswert steht vorn, eines darüber rutscht ans Ende der Prioritäten
+    from . import milieus as _MI
+    mx = max([gw[g] for g in kand if g in prio] or [0.0])
+    for g in kand:
+        if g not in prio: continue
+        ub = _MI.unter_bezug(s, g, partei)
+        if ub is True: key[g] += mx + bonus
+        elif ub is False: key[g] -= mx
     return sorted(kand, key=lambda g: -key[g])
 
 def _innen(s, f):
@@ -351,7 +361,10 @@ def stimme_aussen(s, q, g, d):
     gewinn = 0.0 if h == 0 else (k if h == d else -k)
     bw = _V.BW.get((q, kopf), 0.0)
     if gewinn == 0: return "nein" if bw < -30 else "enthaltung"
-    netto = gewinn - max(0.0, -bw) / 5
+    # v338 (Abweichung 11) die Haltung der Anteile verstärkt oder dämpft den Abschlag, Faktor wie in der Verhandlung (pragmatisch
+    # 0,5, prinzipientreu 1, kompromisslos 2) nach dem Anteil des Chefs (Ü)
+    antf = {"pragmatisch": .5, "prinzipientreu": 1.0, "kompromisslos": 2.0}.get(_V.CH[q].get("anteil"), 1.0)
+    netto = gewinn - antf * max(0.0, -bw) / 5
     return "ja" if netto >= 5 else ("nein" if netto <= -5 else "enthaltung")
 
 TG = {"Loyalist": (1, 1, 1), "Karrierist": (0.5, 2, 1), "Egoist": (0.5, 1.5, 1.5), "Überzeugter": (2, 0.5, 0.5),
@@ -647,7 +660,10 @@ def woche(s, neuwahl):
         nein_s = sum(sz[x] for x in s.regierung["koalition"] if x != kopf_ and not (stufe(s.zufrieden.get(x, 60.0), _V.CH[x]["typ"]) < 3 and anreiz.get(x, 0) <= 10))
         for x, n in sz.items():
             if x in s.regierung["koalition"] or not n: continue
-            if x in tol: nein_s += n if anreiz.get(x, 0) > 10 else 0
+            if x in tol:
+                # v338 (Abweichung 7) nein auch bei gebrochener Zusage oder neuem Chef
+                neu_ch = (s.regierung.get("chefs0") or {}).get(x) not in (None, _V.CH[x].get("name"))
+                nein_s += n if (anreiz.get(x, 0) > 10 or x in (s.regierung.get("tol_bruch") or ()) or neu_ch) else 0
             elif _V.BW.get((x, kopf_), 0.0) < 30 or anreiz.get(x, 0) > 10: nein_s += n
         nein = [f"{x} (Stufe {stufe(s.zufrieden.get(x, 60.0), _V.CH[x]['typ'])}, Anreiz {anreiz.get(x, 0):.0f})" for x in s.regierung["koalition"][1:]
                 if not (stufe(s.zufrieden.get(x, 60.0), _V.CH[x]["typ"]) < 3 and anreiz.get(x, 0) <= 10)]
