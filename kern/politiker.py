@@ -198,6 +198,7 @@ def mitglieder_milieu(f):
     Ohne Finanzdaten die Wählermischung."""
     from . import finanzen as FI
     s = FI._S[0]
+    if f not in _V.HAUPT: return {}
     if s is not None and getattr(s, "fin", None):
         tot = {}
         for p in _V.MITGLIEDER.get(f, [_V.HAUPT[f]]):
