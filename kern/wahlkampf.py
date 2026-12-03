@@ -155,7 +155,7 @@ def woche(s):
             else:
                 # v338 (Lücke 53) eine Großveranstaltung bringt dem Chef Bekanntheit (+0,5 je Veranstaltung, S, bis zur Obergrenze)
                 ch_ = _PO.chef(s, ps[0])
-                if ch_: ch_["bek"] = max(ch_["bek"], min(_PO.obergrenze(ch_), ch_["bek"] + 0.5))
+                if ch_: _PO.bek_wochen(ch_, 2, s.zufall)   # v338 (Lücke 53) für den Chef zwei Wochen je Veranstaltung (Doc Bekanntheit)
                 for m in W.MIL:
                     x = STAERKE["gross"] * zugkraft(s, ps, ziel, m) * mult
                     if x <= 0: continue

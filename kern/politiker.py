@@ -102,10 +102,7 @@ def aemter(s):
         n_erw = round(sz.get(f, 0) / ges * 10) - (0 if f == koal[0] else 1)
         # v338 (Lücke 63) Bedarf, kann niemand einen gewonnenen Posten übernehmen, kommt ein Mitglied dazu
         while len(rang) < len(ress):
-            from . import personen as _PE
-            mm = (A.ZIEL.get(_V.HAUPT[f]) or [W.MIL[0]])[0]
-            _PE._neuer(s, s.zufall, mm, None); q = s.politiker[-1]
-            q["partei"] = _V.HAUPT[f]; q["fraktion"] = f; q["bek"] = max(q["bek"], 20); q["ausreisser_nie"] = True
+            q = bedarf(s, _V.HAUPT[f], regierung=True); q["bek"] = max(q["bek"], 20)
             q["name"] = f"Bedarf {_V.HAUPT[f]} {s.datum.isoformat()} {len(rang)}"; rang.append(q)
         zus = {z["person"] for z in getattr(s, "zusagen", []) if z.get("art") in ("Amt", "Ministeramt") and z.get("partner") == _V.HAUPT.get(f)}
         for i, p in enumerate(rang):
@@ -237,11 +234,9 @@ def woche(s, rnd):
             q = next(x for gr, x in RUHE if a < gr) * RUHE_TYP.get(p["typ"], 1) * (2 if p["partei"] is None else 1)
             if rnd.random() < 1 - (1 - q) ** (1 / 4): p["status"] = "ruhestand"; s.melde(f"{p['name']} geht in den Ruhestand"); continue
         og = obergrenze(p); b = p["bek"]
-        ch = next(x for gr, x in BEK if b < gr) if b < 99 else 0
-        # v338 (Lücke 65) das Propaganda Center der Partei beschleunigt den Aufstieg (S, Chance mal 1 plus 0,25 je Stufe)
         cen = (getattr(s, "fin", {}).get(p["partei"]) or {}).get("center", 0) if p["partei"] else 0
-        if b < og and (rnd.random() < ch * (1 + 0.25 * cen) or rnd.random() < 1 / 52): p["bek"] += 1
-        elif b > og and rnd.random() < 2 / 52 and b - 1 >= 0.8 * p["max_bek"]: p["bek"] -= 1
+        bek_wochen(p, 1 + 0.25 * cen, rnd)   # v338 (Lücken 65, 143, 161) Center, jede Woche zählt wie 1,25 oder 1,5 Wochen
+        if b > og and rnd.random() < 2 / 52 and b - 1 >= 0.8 * p["max_bek"]: p["bek"] -= 1
         p["max_bek"] = max(p["max_bek"], p["bek"])
         # Abbau: Partei −5 je 4 Wochen (pragmatisch doppelt, kompromisslos halb), Personen −0,5 nach nachtragend
         fa = {"pragmatisch": 2, "prinzipientreu": 1, "kompromisslos": .5}[p["anteil"]]
@@ -256,6 +251,16 @@ def woche(s, rnd):
     # v338 (Lücke 124) Prüfungen, die im Doc alle 4 Wochen stehen, laufen jede Woche mit umgerechneten Chancen
     austritte(s); herausforderungen(s, rnd); fluegel(s, rnd); gruendungen(s, rnd); gruendung_luecke(s, rnd); eintritte(s)
     zugang(s, rnd)
+
+def bek_wochen(p, wochen, rnd):
+    """v338 (Lücke 143, Doc Bekanntheit) Mit Posten (der Chef zählt wie ein Amt) gelten beide Chancen bis zur Grenze des Postens, ohne
+    Posten nur die Chance 1 zu 52 bis 30. Wochen über 1 (Center, Großveranstaltungen) zählen als mehr Chancen."""
+    og = obergrenze(p); b = p["bek"]
+    if b >= og: return
+    posten = bool(p.get("amt")) or p.get("chef")
+    ch = (next(x for gr, x in BEK if b < gr) if b < 99 else 0) if posten else 0.0
+    q = 1 - (1 - ch) * (1 - 1 / 52)
+    if rnd.random() < 1 - (1 - q) ** wochen: p["bek"] += 1
 
 def passt(p, partei):
     """Liegt die Partei in seinen Schmerzgrenzen (Übergang: gewichteter Abstand bis 50) und ist sein Groll unter 30?"""
@@ -737,6 +742,32 @@ def milieu_kandidaten(s):
         if m in eigene: MM.LISTEN_MILIEU.pop(m, None); continue
         neu = [L for L, ps in listen.items() if any(q["milieu"] == m and q["bek"] >= 10 for p in ps for q in aktive(s, p))]
         MM.LISTEN_MILIEU[m] = neu
+
+def bedarf(s, partei, region=None, regierung=True):
+    """v338 (Lücken 63, 142, Doc Zugang und Abgang) Bedarf wie Weg Partei. Milieu und Anteil nach ihren Wählern (Ü Zielmilieus nach
+    Anteil der Wahlberechtigten), Heimat nach ihrer Stärke in den Regionen oder die Region des kommunalen Postens, Alter
+    Mindestalter 35 für Regierungsposten (sonst 21) plus zwei Würfe 0 bis 7, Position der Partei plus je Achse zwei Würfe von −15
+    bis +15, begrenzt auf die Spanne des Milieus. Parteinachwuchs ist nie Ausreißer."""
+    rnd = s.zufall
+    ziel = [m for m in (A.ZIEL.get(partei) or []) if m in W.M.D["spannen"]] or [W.MIL[0]]
+    regs = list(W.M.D["regionen"])
+    if region is None:
+        region = rnd.choices(regs, [sum(W.M.D["regionen"][r]["wb"] * W.M.D["regionen"][r]["anteile"].get(m, 0) for m in ziel) + 1e-9 for r in regs])[0]
+    Rg = W.M.D["regionen"][region]
+    m = rnd.choices(ziel, [Rg["anteile"].get(x, 0) + 1e-9 for x in ziel])[0]
+    ak = rnd.choices(["prag", "prinz", "kompr"], [W.M.D["anteile"][m].get(a, 0) for a in ("prag", "prinz", "kompr")])[0]
+    ant = LANG[ak]
+    typ = rnd.choices([t for t, _ in TYP_ANTEIL[ant]], [x for _, x in TYP_ANTEIL[ant]])[0]
+    sp = W.M.D["spannen"][m]; basis = A.POS.get(partei) or {a: (sp[a][0] + sp[a][1]) / 2 for a in "SNRWF"}
+    pos = {a: max(sp[a][0], min(sp[a][1], basis[a] + rnd.uniform(-15, 15) + rnd.uniform(-15, 15))) for a in "SNRWF"}
+    q = dict(name=f"Bedarf {partei} {s.datum.isoformat()} {len(s.politiker)}", partei=partei, posten="kein", milieu=m, heimat=region,
+             jahrgang=s.datum.year - (35 if regierung else 21) - rnd.randint(0, 7) - rnd.randint(0, 7), typ=typ, anteil=ant,
+             nachtragend=rnd.choices(["versöhnlich", "normal", "nachtragend"], NACHTR_TYP[typ])[0], bek=rnd.randint(1, 10),
+             bel=rnd.randint(40, 60), pos=pos, status="aktiv", amt=None, chef=False, max_bek=0, groll_partei={}, groll_person={},
+             fraktion=FRAKTION_DER_PARTEI.get(partei), lebenslauf=[], herkunft="Bedarf", ausreisser_nie=True)
+    q["ruhe"] = float(q["bel"]); q["abnutzung"] = 0.0; q["max_bek"] = q["bek"]
+    s.politiker.append(q)
+    return q
 
 def listenaufstellung(s):
     """v338 (Lücke 92, Doc Listenschlüssel, Flügel und Listenaufstellung). Vor jeder Knessetwahl setzt der Chef die Liste nach seinem
