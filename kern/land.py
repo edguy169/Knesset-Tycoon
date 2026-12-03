@@ -261,6 +261,23 @@ def _abkling(liste, jahre=1.0):
     for r in liste: r[0] *= 0.5 ** (WOCHE / jahre)
     liste[:] = [r for r in liste if abs(r[0]) > 0.05]
 
+def _bremse(s, e):
+    """Bremsen und Beschleuniger beim Aufrüsten (Doc Zwischenfälle). v338 (Lücke 168) Verteidigungsbudget leicht auch in Judäa und
+    Samaria, dieselben Bremsen gelten beim Wiederaufbau."""
+    ab = s.status["atomabkommen"]; bez_aj = beziehung(s, "Ägypten und Jordanien")
+    brems = 1.0
+    if e in ("Hisbollah", "Iran") and kzk(s): brems *= 1 - 0.5 * s.land["aufklaerung"] / 100
+    if e in ("Hamas", "Hisbollah"):
+        iran = bedrohung(s, "Iran")
+        if iran > 75: brems *= 1 + (iran - 75) / 25
+        if ab: brems *= 1.25
+    if e in ("Hamas", "Hisbollah", "Judäa und Samaria"): brems *= (verhaeltnis(s, "Verteidigungsbudget") ** -0.1)
+    if e == "Hamas":
+        brems *= {"öffnen": 1.25, "vollständig": 0.9}.get(opt_name(s, "Abriegelung von Gaza"), 1.0)   # v338 (Lücke 48)
+        if bez_aj < 20: brems *= 1 + (20 - bez_aj) / 20
+        if bez_aj > 55: brems *= 1 - (bez_aj - 55) / 90
+    return brems
+
 def sicherheit(s, rnd):
     for e in s.bedrohung.values(): _abkling(e["reize"])
     for e in s.beziehung.values(): _abkling(e["reize"])
@@ -275,17 +292,7 @@ def sicherheit(s, rnd):
         rote = sum(max(0.0, r[0]) for r in b["reize"] if len(r) > 1 and r[1])
         rueck = {"Judäa und Samaria": 0.5, "Hamas": 0.75}.get(e)
         rueck = 1.0 if rueck is None else min(1.0, rueck + (1 - rueck) * rote / 15)
-        brems = 1.0
-        if e in ("Hisbollah", "Iran") and kzk(s): brems *= 1 - 0.5 * s.land["aufklaerung"] / 100
-        if e in ("Hamas", "Hisbollah"):
-            iran = bedrohung(s, "Iran")
-            if iran > 75: brems *= 1 + (iran - 75) / 25
-            if ab: brems *= 1.25
-            brems *= (verhaeltnis(s, "Verteidigungsbudget") ** -0.1)
-        if e == "Hamas":
-            brems *= {"öffnen": 1.25, "vollständig": 0.9}.get(opt_name(s, "Abriegelung von Gaza"), 1.0)   # v338 (Lücke 48)
-            if bez_aj < 20: brems *= 1 + (20 - bez_aj) / 20
-            if bez_aj > 55: brems *= 1 - (bez_aj - 55) / 90
+        brems = _bremse(s, e)
         b["basis"] += a * a_e * rueck * (100 - b["basis"]) / 100 * brems
         if e == "Judäa und Samaria":
             b["basis"] -= 0.836 * s.land["aufklaerung"] / 70 * b["basis"] / 100
@@ -508,7 +515,8 @@ def einsatz(s, rnd):
             s.wiederaufbau.append([E["ziel"], E["zerstoert"]]); s.einsatz = None; s.land["einsatz"] = None
         return
     for z in getattr(s, "wiederaufbau", []):                # das Zerstörte kommt zurück, die Hälfte in vier Monaten
-        x = z[1] * (1 - 0.5 ** (1 / 17)); s.bedrohung[z[0]]["basis"] += x; z[1] -= x
+        x = min(z[1], z[1] * (1 - 0.5 ** (1 / 17)) * _bremse(s, z[0]))   # v338 (Lücke 168) mal denselben Bremsen
+        s.bedrohung[z[0]]["basis"] += x; z[1] -= x
     s.wiederaufbau = [z for z in getattr(s, "wiederaufbau", []) if z[1] > 0.1]
     f = _verteidiger(s)
     if not f: return
@@ -802,7 +810,9 @@ def lage_reiz(s, einheit, staerke, rakete=False):
     if not hasattr(s, "lage_reize"): return
     voll, teil = REICHWEITE.get(einheit, (set(), set()))
     wirk = min(0.9, 0.6 * verhaeltnis(s, "Verteidigungsbudget") ** 0.25)
-    if rakete and staerke > 60 and not (einheit == "Iran" and beziehung(s, "USA") > 40): wirk *= 0.5   # v338 (Lücke 47) Überlastung
+    E_ = getattr(s, "einsatz", None)
+    usa_hilfe = einheit == "Iran" and bool(E_) and E_.get("ziel") == "Iran" and E_.get("usa")   # v338 (Lücke 169) nur mit Hilfe der USA
+    if rakete and staerke > 60 and not usa_hilfe: wirk *= 0.5   # v338 (Lücke 47) Überlastung
     abw = (1 - wirk * 0.58) if rakete else 1.0
     for r in voll: s.lage_reize[r].append([staerke * abw])
     for r in teil: s.lage_reize[r].append([staerke * 0.5 * abw])
