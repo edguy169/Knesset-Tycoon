@@ -270,7 +270,7 @@ def summe(f, kopf, combo, halter, gesetz, tol=(), tolq=()):
             # kein Bonus, nur Abzug, wenn ein Wunschressort nicht bei der Partei (oder ihrer Schwester) landet
             def hat(r): return halter.get(r) is not None and schwester(f, halter.get(r))
             ab = 0
-            erw = SITZE[f] / sum(SITZE[x] for x in combo) * 20
+            erw = SITZE[f] / (sum(SITZE[x] for x in combo) or 1) * 20   # Kombination ohne Sitze
             reichweite = erw >= 3 or "--reichweite" not in sys.argv   # großes Ressort nur, wenn es in Reichweite ist (S)
             if CH[f]["typ"] in ("Karrierist", "Egoist") and reichweite:
                 if not any(hat(r) for r in GROSSE3): ab += 20
