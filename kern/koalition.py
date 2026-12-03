@@ -252,10 +252,27 @@ def misstrauen(s):
     """v337 (H) Nachverhandlung und konstruktives Misstrauensvotum. Gibt es mit den Sitzen dieser Knesset eine Regierung mit 61,
     löst sie die alte ohne Neuwahl ab. Sonst regiert die alte als Minderheit weiter."""
     from .regierung import bilden, _V as V
-    V._MARKS = None; V._ANG.clear()
-    r = bilden(s.zufall.randrange(10**9), s)
-    if not r["combo"]: return False
-    alt = s.regierung["koalition"]
+    # v338 (Lücke 31, Doc Nachverhandlung, Alternativregierung) Zuerst verhandelt der Ministerpräsident nach, gelingt das nicht,
+    # versucht der Oppositionsführer eine Alternativregierung. Scheitern beide, 6 Monate Pause bis zum nächsten Versuch.
+    # Ü: die Verhandlung rechnet die ganze Koalition neu, freie Ressorts zuerst und möglichst wenige Parteien folgen aus der Summe.
+    if getattr(s, "misstrauen_pause", None) and s.datum < s.misstrauen_pause: return False
+    alt = s.regierung["koalition"]; sz = sitze_f(s)
+    opp = [f for f in V.F if f not in alt and sz.get(f, 0) and f not in (s.regierung.get("tolerierer") or ())]
+    kandidaten = [alt[0]] + ([max(opp, key=lambda f: sz[f])] if opp else [])
+    kalt = dict(V.KANDIDAT); r = {"combo": None}
+    try:
+        for k in kandidaten:
+            V.KANDIDAT.clear(); V.KANDIDAT[k] = k
+            other = [x for x in kalt if x != k][:1] or [f for f in kandidaten if f != k][:1]
+            for o in other: V.KANDIDAT[o] = o
+            V._MARKS = None; V._ANG.clear()
+            r = bilden(s.zufall.randrange(10**9), s)
+            if r["combo"] and r["kopf"] == k: break
+            r = {"combo": None}
+    finally:
+        V.KANDIDAT.clear(); V.KANDIDAT.update(kalt); V._MARKS = None; V._ANG.clear()
+    if not r["combo"]:
+        s.misstrauen_pause = s.datum + datetime.timedelta(days=182); return False
     s.regierung = {"kopf": r["kopf"], "koalition": r["combo"], "ressorts": r.get("halter"), "versuch": r["versuch"]}
     s.melde(("Konstruktives Misstrauensvotum, " if r["kopf"] != alt[0] else "Nachverhandlung, ") + "Regierung " + "+".join(r["combo"]))
     start(s, r); s.regierung_seit = s.datum
