@@ -543,6 +543,8 @@ def einsatz(s, rnd):
         else:
             s.einsatz = {"ziel": ziel, "umfang": wahl, "start": s.bedrohung[ziel]["basis"], "zerstoert": 0.0, "wochen": 0,
                          "usa": ziel == "Iran" and s.status.get("washington") == "Republikaner" and beziehung(s, "USA") > 70}
+            # v338 (Lücke 150) treten die USA an der Seite Israels in einen Angriffskrieg ein, zählt das für ihre laufende Amtszeit
+            if s.einsatz["usa"]: s.status["us_krieg_amt"] = s.status.get("washington_amt", 0)
             _wichtig(s, "S", 0.5 if wahl in ("groß", "Kontrolle") else 0.2)   # v337 (Lücke 6) Krieg oder größerer Einsatz (S)
             if wahl in ("groß", "Kontrolle"): rating_sofort(s)   # v338 (Lücke 54)
             if wahl in ("groß", "Kontrolle") and ziel in ("Hamas", "Hisbollah", "Judäa und Samaria"):

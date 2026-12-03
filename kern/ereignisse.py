@@ -42,7 +42,9 @@ def us_wahl(s, sieger):
     regierende Partei das Weiße Haus mit 70 %, nach zwei oder mehr mit 20 %."""
     if MODUS != "historisch" or s.datum.year > 2024:
         amt = s.status.get("washington"); n = s.status.get("us_amtszeiten", 1)
-        bleibt = s.zufall.random() < (0.7 if n <= 1 else 0.2)
+        q = 0.7 if n <= 1 else 0.2
+        if s.status.get("us_krieg_amt") is not None and s.status["us_krieg_amt"] == s.status.get("washington_amt", 0): q /= 2   # v338 (Lücke 150)
+        bleibt = s.zufall.random() < q
         sieger = amt if bleibt else ("Republikaner" if amt == "Demokraten" else "Demokraten")
     s.status["us_amtszeiten"] = s.status.get("us_amtszeiten", 1) + 1 if sieger == s.status.get("washington") else 1
     s.status["washington_neu"] = sieger; s.melde(f"Wahl in den USA, Sieger {sieger}")
