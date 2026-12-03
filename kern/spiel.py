@@ -18,6 +18,8 @@ def neues_spiel(startwert=0):
     from . import wichtigkeit; wichtigkeit.neu(s)
     from . import beliebtheit; beliebtheit.neu(s); waehler.chefs_setzen(s, start=True); s.sitze_vor_wahl = dict(finanzen.STICHTAG_2015)
     from . import wahlkampf; wahlkampf.kalibrieren(s)
+    # v338 (Lücke 271, Doc 4806) 2015 bekam Livni in der Zionistischen Union die Rotation im Amt des Ministerpräsidenten mit Herzog
+    s.listen_rotation = [(("Awoda", "Hatnua"), "Awoda", "Hatnua", "rot_mp")]
     return s
 
 def _lager_neu(s):
@@ -176,6 +178,19 @@ def _regierung_bilden(s):
                 s.rotation = dict(erster=erster, zweiter=r["combo"][1] if r["combo"][1] != erster else r["combo"][0],
                                   wechsel=s.datum + datetime.timedelta(days=2 * 365))
                 s.melde(f"Rotation vereinbart, {erster} zuerst, Wechsel am {s.rotation['wechsel'].isoformat()}")
+    # v338 (Lücke 271) Rotationen aus dem Ereignis Listen einlösen. Im Amt des Ministerpräsidenten, wenn die Liste des Gebers die
+    # Regierung bildet, bei getrennten Fraktionen als Rotation der Regierung, in einer gemeinsamen Fraktion als Wechsel an der Spitze
+    # der Fraktion zur Halbzeit (Ü). Die Rotation an der Spitze der Liste immer als Wechsel an der Spitze der Fraktion zur Halbzeit
+    s.fraktion_rotation = []
+    halb = s.datum + datetime.timedelta(days=2 * 365)
+    for k, geber, x, art in getattr(s, "listen_rotation", []) or []:
+        fg, fx = politiker.FRAKTION_DER_PARTEI.get(geber), politiker.FRAKTION_DER_PARTEI.get(x)
+        if not fg or not fx: continue
+        if art == "rot_mp" and r["combo"] and r["kopf"] == fg and not getattr(s, "rotation", None):
+            if fx != fg and fx in r["combo"]:
+                s.rotation = dict(erster=fg, zweiter=fx, wechsel=halb); s.melde(f"Rotation aus der gemeinsamen Liste, {fx} übernimmt am {halb.isoformat()}")
+            elif fx == fg: s.fraktion_rotation.append((fg, x, halb))
+        elif art == "rot_spitze" and fx == fg: s.fraktion_rotation.append((fg, x, halb))
     s.termine["knesset"] = s.datum + datetime.timedelta(days=4 * 365)   # (S) reguläre Wahl nach 4 Jahren, Lücke im Doc
     alt_reg = s.regierung
     s.regierung = {"kopf": r["kopf"], "koalition": r["combo"], "ressorts": r.get("halter"), "versuch": r["versuch"],
@@ -213,6 +228,12 @@ def woche(s):
     land.woche(s, s.zufall)                          # 2 Land rechnet
     from . import verhaeltnisse as _VH; _VH.woche(s)   # v338 (Lücke 28) Verschiebungen klingen ab
     milieus.bezug_woche(s)                           # v338 (Lücke 23) Bezugswerte der Beträge
+    for fr_ in list(getattr(s, "fraktion_rotation", []) or []):   # v338 (Lücke 271) Wechsel an der Spitze der Fraktion zur Halbzeit
+        f_, x_, tag_ = fr_
+        if s.datum >= tag_ and f_ in regierung._V.HAUPT:
+            s.fraktion_rotation.remove(fr_); alt_ = regierung._V.HAUPT[f_]
+            regierung._V.HAUPT[f_] = x_; regierung._V.CH[f_] = dict(regierung._V.CH.get(f_) or {}, **(listenereignis._chef(s, x_)))
+            s.melde(f"Rotation an der Spitze, {x_} führt jetzt die Fraktion {f_} statt {alt_}")
     from . import finanzen as _FI; _FI.werbung_zugang(s); _FI.monatspruefung(s)   # v338 (Lücken 43, 84)
     from . import umfragen as _UMF; _UMF.region_wahlkampf(s)   # v338 (Lücke 44) Rang 3
     if s.datum.month == 12 and s.datum.day > 24:

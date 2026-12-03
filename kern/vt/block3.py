@@ -140,6 +140,7 @@ def summe(p, L, fraktion, listen_rest, spitze=None, voll=False):
     return s
 
 INH_FAKTOR = 1.0
+ZUGESTAENDNIS = {}   # v338 (Lücken 270, 271) (Liste, Partei) -> [(Art, Geber)]
 ALT_LISTEN = []; ALT_FORM = {}; PLATZ_EXTRA = {}; POKER_GROLL = []   # v338 Listenschlüssel, zusätzliche Plätze aus dem Gegenangebot   # v338 Listen und Form der letzten Wahl (vom Spiel gesetzt)
 RANGCHANCE = "--rangchance" in sys.argv
 FRAKTIONSWERT = "--fraktionswert" in sys.argv
@@ -239,7 +240,7 @@ def ereignis(seed, log=False):
         if k not in verdeckt: verdeckt[k] = K('VERDECKT', 0.5) * (rnd.uniform(-10, 10) + rnd.uniform(-10, 10))
         return verdeckt[k]
     listen = [[p] for p in P]; form = {}
-    versucht = set(); PLATZ_EXTRA.clear(); POKER_GROLL.clear()
+    versucht = set(); PLATZ_EXTRA.clear(); POKER_GROLL.clear(); ZUGESTAENDNIS.clear()
     # v338 (Lücke 30) In Runde 1 ist eine Liste der letzten Wahl das erste Angebot an ihre Mitglieder, mit dem Listenschlüssel
     # nach den neuen Umfragen. Jedes Mitglied prüft sie mit derselben Summe wie eine neue Liste, sagt es nein, geht es.
     for alt in ALT_LISTEN:
@@ -282,17 +283,38 @@ def ereignis(seed, log=False):
                 v = werte[x] + hv(kopf, x)
                 schwelle = 5 if CH[x]["typ"] == "Strippenzieher" else 0
                 if schwelle - 15 <= v < schwelle:
-                    # Gegenangebot, Rotation an der Spitze wie in Block 1 (als Zweiter +20 mal Chance zu regieren), sonst ein Platz
-                    leiter = max(neu, key=lambda y: V[y])
+                    # v338 (Lücke 270, Doc Antwort) das Gegenangebot verlangt mehr Plätze, die Spitze, eine Rotation an der Spitze der
+                    # Liste oder im Amt des Ministerpräsidenten, eine Liste ohne statt mit Fraktion oder eine Zusage, bis zu 2 Runden wie
+                    # in Block 1. Je Runde das Zugeständnis, das x am meisten bringt, solange der Geber nicht unter 0 fällt
+                    leiter = max(neu, key=lambda y: V[y]); kneu = tuple(sorted(neu))
                     chance_r = chance_reg(neu) if BLOCKCHANCE else pregier(neu)
-                    # Vorschlag Robustheitstest, wer die zweite Hälfte abgibt, verliert, was der Partner bekommt (20 mal Chance, Egoist dreifach)
-                    kosten_r = 20 * chance_r * (3 if CH[leiter]["typ"] == "Egoist" else tg(leiter, 1)) if "--rotkosten" in sys.argv else 0.0
-                    rot_ok = leiter not in werte or werte[leiter] - kosten_r >= 0
-                    rot = 0 if not rot_ok else 20 * chance_r * (3 if CH[x]["typ"] == "Egoist" else tg(x, 1)) if "--ohnerotation" not in sys.argv and x != max(neu, key=lambda y: V[y]) else 0
-                    platz = 5 * tg(x, 1) if min(werte[y] for y in L) - 5 * tg(kopf, 1) >= 0 else 0
-                    v += max(rot, platz)
-                    if platz >= rot and platz > 0: PLATZ_EXTRA[(tuple(sorted(neu)), x)] = PLATZ_EXTRA.get((tuple(sorted(neu)), x), 0) + 1   # v338 (Lücke 51) gesicherter Platz
-                elif "--poker" in sys.argv and v >= schwelle and tg(x, 1) >= 1.5 and min(werte[y] for y in L) > 0:
+                    def gw(y): return 3 if CH[y]["typ"] == "Egoist" else tg(y, 1)
+                    w_ = dict(werte); erhalten = set()
+                    for _r in range(2):
+                        opts = []
+                        if min(w_[y] for y in L) - 5 * tg(kopf, 1) >= 0: opts.append((5 * tg(x, 1), "platz", kopf, 5 * tg(kopf, 1)))
+                        if x != leiter and "--ohnerotation" not in sys.argv and "rot_mp" not in erhalten:
+                            # Rotation im Amt des Ministerpräsidenten, wer sie gibt, verliert dasselbe
+                            opts.append((20 * chance_r * gw(x), "rot_mp", leiter, 20 * chance_r * gw(leiter)))
+                        if x != leiter and "spitze" not in erhalten:
+                            k_sp = 20 * (1 - pfall(V[leiter])) * gw(leiter)
+                            opts.append((K('SPITZE', 20) * (1 - pfall(V[x])) * gw(x), "spitze", leiter, k_sp))
+                            if "rot_spitze" not in erhalten: opts.append((0.4 * K('SPITZE', 20) * (1 - pfall(V[x])) * gw(x), "rot_spitze", leiter, 0.4 * k_sp))
+                        if "form" not in erhalten:
+                            d_x = summe(x, neu, not fr, None) - summe(x, neu, fr, None); d_k = summe(kopf, neu, not fr, None) - summe(kopf, neu, fr, None)
+                            if d_x > 0: opts.append((d_x, "form", kopf, max(0.0, -d_k)))
+                        if "zusage" not in erhalten: opts.append((10 * chance_r * tg(x, 1), "zusage", kopf, 10 * chance_r * tg(kopf, 1)))
+                        opts = [o for o in opts if o[0] > 0 and (o[2] not in w_ or w_[o[2]] - o[3] >= 0)]
+                        if not opts or v >= schwelle: break
+                        g_, art, geber, kost = max(opts)
+                        v += g_; erhalten.add(art)
+                        if geber in w_: w_[geber] -= kost
+                        ZUGESTAENDNIS.setdefault((kneu, x), []).append((art, geber))
+                        if art == "platz": PLATZ_EXTRA[(kneu, x)] = PLATZ_EXTRA.get((kneu, x), 0) + 1   # v338 (Lücke 51) gesicherter Platz
+                        if art == "form": fr = not fr
+                    werte = w_
+                elif "--poker" in sys.argv and v >= schwelle and tg(x, 1) >= 1.5 and min(werte[y] for y in L) > 0 \
+                        and pfall(listenstimmen(L)[0]) > 0.05:   # v338 (Lücke 272) nur, wenn ohne ihn die Hürde der Liste nicht sicher ist
                     # Pokern (S): L braucht x für die Hürde, x verlangt Platz oder Rotation, der Kopf rechnet Erwartungswert
                     PST["pokert"] += 1
                     leiter = max(neu, key=lambda y: V[y]); chance_r = chance_reg(neu) if BLOCKCHANCE else pregier(neu)
@@ -302,6 +324,7 @@ def ereignis(seed, log=False):
                     if own - preis >= 0 and own - preis > (1 - p_echt) * own:
                         PST["bekommt"] += 1; werte = dict(werte); werte[kopf] = werte.get(kopf, 0) - preis
                         POKER_GROLL.append((kopf, x))   # v338 (Lücke 59) der Verhandler gibt nach, +15 gegen den Pokernden
+                        PLATZ_EXTRA[(tuple(sorted(neu)), x)] = PLATZ_EXTRA.get((tuple(sorted(neu)), x), 0) + 1   # v338 (Lücke 272) Preis im Listenschlüssel
                     else:
                         PST["nein"] += 1
                 antw[x] = "ja" if v >= schwelle else "nein"; wert_m.append((voll[x] if RANG_VOLL else werte[x]) + hv(kopf, x))

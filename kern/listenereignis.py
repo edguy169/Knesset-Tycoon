@@ -54,8 +54,20 @@ def ereignis_listen(s):
     from . import buendnis   # v338 (Lücke 9) Verzicht gegen Zusage oder Auflösung, klar unter der Hürde und allein
     buendnis.verzicht_oder_aufloesung(s, Valle, listen); s.valle_wahl = dict(Valle)
     listen = listen + [[p] for p in Valle if p not in V]
+    # v338 (Lücken 270, 271) Zugeständnisse aus den Gegenangeboten, Spitze, Rotationen, Zusage
+    zug = dict(B.ZUGESTAENDNIS); SPITZE.clear()
+    s.listen_rotation = [(k, geber, x, art) for (k, x), lst in zug.items() for art, geber in lst if art in ("rot_mp", "rot_spitze")]
+    from . import politiker as _PO0
+    for (k, x), lst in zug.items():
+        for art, geber in lst:
+            if art == "spitze": SPITZE[k] = x
+            if art == "zusage":
+                cx = _PO0.chef(s, x)
+                if cx: s.zusagen = getattr(s, "zusagen", []) + [{"partei": x, "partner": geber, "person": cx["name"], "art": "Ministeramt", "seit": s.datum}]
     for L in listen:
         L = sorted(L, key=lambda x: -Valle.get(x, 0))
+        sp_ = SPITZE.get(tuple(sorted(L)))
+        if sp_ in L: L = [sp_] + [x for x in L if x != sp_]   # v338 (Lücke 270) die Spitze geht an den Partner
         name = next((n for n, ps in W._START_LISTEN.items() if sorted(ps) == sorted(L)), None) or "+".join(L)
         neu[name] = L
     from . import themen as TH
@@ -116,6 +128,8 @@ def ereignis_stimmteilung(s):
     s.abkommen = [(name.get(tuple(A_)), name.get(tuple(B_))) for A_, B_ in paare if tuple(A_) in name and tuple(B_) in name]
     if s.abkommen: s.melde("Stimmteilungsabkommen: " + ", ".join(f"{a} und {b}" for a, b in s.abkommen))
 
+SPITZE = {}   # v338 (Lücke 270) Liste (sortiert) -> Partei, die die Spitze bekommt
+
 def _fraktion_fuer(ps, V):
     """v337 (50) Fraktion zu einer Liste. Gleiche Mitglieder wie eine bestehende Fraktion, dann diese, sonst eine neue."""
     menge = set(ps)
@@ -123,7 +137,7 @@ def _fraktion_fuer(ps, V):
         if p not in A.D["CHEFS"]: A.D["CHEFS"][p] = dict(B.CH.get(p) or {"typ": "Loyalist", "anteil": "prinzipientreu", "nachtragend": "normal", "name": p})
     for f in _V.F:
         if set(_V.MITGLIEDER.get(f, [_V.HAUPT[f]])) == menge: return f
-    kopf = max(ps, key=lambda p: V.get(p, 0))
+    kopf = SPITZE.get(tuple(sorted(ps))) or max(ps, key=lambda p: V.get(p, 0))   # v338 (Lücke 270) Spitze aus dem Gegenangebot
     f = "+".join(sorted(ps, key=lambda p: -V.get(p, 0)))
     if f in _V.F: return f
     tot = sum(V.get(p, 0) for p in ps) or 1
