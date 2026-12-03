@@ -20,6 +20,21 @@ def neues_spiel(startwert=0):
     from . import wahlkampf; wahlkampf.kalibrieren(s)
     return s
 
+def _lager_neu(s):
+    """v338 (Lücke 267, Doc Lager und Unvereinbarkeiten) Lager, Ärger der Wähler und Grundwert des Beziehungswerts folgen den Milieus,
+    aus denen die Wähler einer Liste heute kommen. Nach jeder öffentlichen Umfrage wird die Wählermischung der Listen neu gesetzt
+    und die Lager der Verhandlung neu gerechnet (der Beziehungswert folgt mit seinem jährlichen Grundwert)."""
+    import sys as _sy
+    A = _sy.modules["abgeleitet"]
+    for L, d in (getattr(s, "wahl_milieu", None) or {}).items():
+        t = sum(d.values())
+        if t > 0 and L in A.WZ: A.WZ[L] = {m: d.get(m, 0.0) / t for m in A.MIL}
+    V = regierung._V
+    for f in V.F:
+        for g in V.F:
+            try: V.LAGER[(f, g)] = V.lagerwert(f, g) >= 0
+            except Exception: pass
+
 def umfrage(s, befragte=500):
     """Öffentliche Umfrage alle 4 Wochen (Umfragen), Messfehler 1,4 mal Stichprobenfehler."""
     listen = getattr(s, "listen", None)
@@ -31,6 +46,7 @@ def umfrage(s, befragte=500):
     for m, (wa, bet) in mil.items():
         n = sum(R["wb"] * R["anteile"][m] for R in waehler.M.D["regionen"].values())
         for L, a in wa.items(): s.wahl_milieu.setdefault(L, {})[m] = a * n * bet
+    _lager_neu(s)   # v338 (Lücke 267)
     roh = {L: max(0.0, a + s.zufall.gauss(0, 1.4 * (a * (1 - a) / befragte) ** 0.5)) for L, a in anteile.items()}
     t = sum(roh.values()); roh = {L: a / t for L, a in roh.items()}
     sitze = wahl.knessetwahl(roh, waehler.ANDERE_ANTEIL, waehler.ABKOMMEN)
