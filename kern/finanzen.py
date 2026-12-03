@@ -9,7 +9,7 @@ from . import waehler as W, modell as MM
 EINHEIT0 = 1.37e6
 BEITRAG0 = 64.0
 # Sitze am Stichtag der Wahl 2015, also in der 19. Knesset (2013), auf die Startparteien umgelegt (S)
-STICHTAG_2015 = {"Likud": 20, "Yisrael Beiteinu": 11, "Awoda": 15, "Hatnua": 6, "Yesh Atid": 19, "Jüdisches Heim": 9, "Tkuma": 3,
+STICHTAG_2015 = {"Likud": 18, "Yisrael Beiteinu": 13, "Awoda": 16, "Hatnua": 5, "Yesh Atid": 19, "Jüdisches Heim": 10, "Tkuma": 2,   # v338 (Lücke 117) Doc Sitze Januar 2015
                  "Shas": 11, "UTJ": 7, "Meretz": 6, "Hadash": 4, "Ra'am": 3, "Ta'al": 1, "Balad": 3, "Kulanu": 0, "Otzma": 0}
 MITGLIEDER0 = {"Likud": 100000, "Awoda": 49000, "Jüdisches Heim": 25000, "Meretz": 16000, "Yesh Atid": 3720, "Kulanu": 3150,
                "Shas": 2420, "Yisrael Beiteinu": 2150, "UTJ": 2100, "Hadash": 1720, "Hatnua": 1640, "Otzma": 1250, "Ra'am": 1030,
@@ -72,6 +72,8 @@ def partei_sitze(s):
     """Sitze je Partei. Nach einer Wahl aus listenereignis, sonst aus den Fraktionen (Mitglieder gleich geteilt, Ü)."""
     d = dict(getattr(s, "sitze_parteien", None) or {})
     if d: return d
+    # v338 (Lücke 117) vor der ersten Wahl gelten die Sitze der 19. Knesset im Januar 2015 (Doc Startdaten)
+    if not s.sitze and not getattr(s, "letzte_wahl", None): return {p: float(n) for p, n in STICHTAG_2015.items() if n}
     from .regierung import _V
     for f, n in _V.SITZE.items():
         ps = [x for x in _V.MITGLIEDER.get(f, [_V.HAUPT[f]]) if x in W.PARTEIEN] or [_V.HAUPT[f]]
