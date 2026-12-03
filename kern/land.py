@@ -224,7 +224,9 @@ def sicherheit(s, rnd):
     ab = s.status["atomabkommen"]; bez_aj = beziehung(s, "Ägypten und Jordanien")
     for e, a in (("Hamas", 0.12), ("Hisbollah", 0.12), ("Iran", 0.54), ("Judäa und Samaria", 0.6)):
         b = s.bedrohung[e]
-        if e == "Iran" and ab: continue
+        if e == "Iran" and ab and s.datum < datetime.date(2025, 10, 18): continue   # v338 (Lücke 47) Stillstand bis Oktober 2025
+        if e == "Hisbollah" and s.status.get("syrien") == "nach dem Bürgerkrieg": a_e = 0.5   # Landweg fällt nach dem Sturz Assads
+        else: a_e = 1.0
         rote = sum(max(0.0, r[0]) for r in b["reize"] if len(r) > 1 and r[1])
         rueck = {"Judäa und Samaria": 0.5, "Hamas": 0.75}.get(e)
         rueck = 1.0 if rueck is None else min(1.0, rueck + (1 - rueck) * rote / 15)
@@ -238,7 +240,7 @@ def sicherheit(s, rnd):
         if e == "Hamas":
             if bez_aj < 20: brems *= 1 + (20 - bez_aj) / 20
             if bez_aj > 55: brems *= 1 - (bez_aj - 55) / 90
-        b["basis"] += a * rueck * (100 - b["basis"]) / 100 * brems
+        b["basis"] += a * a_e * rueck * (100 - b["basis"]) / 100 * brems
         if e == "Judäa und Samaria":
             b["basis"] -= 0.836 * s.land["aufklaerung"] / 70 * b["basis"] / 100
         b["basis"] = max(0.0, min(100.0, b["basis"]))
@@ -319,12 +321,34 @@ def zwischenfaelle(s, rnd):
                         if m != "Arabische Bürger": s.reize.append([m, -0.15 * st, "regierung", 0.0, 1.0])
                     s.versagen_bis = s.datum + datetime.timedelta(days=365)
                 s.sperre[("gross", e)] = s.datum + datetime.timedelta(days=730); s.bedrohung[e]["basis"] *= 0.8
+    s.runde = getattr(s, "runde", {})
+    E = getattr(s, "einsatz", None)
     for e, schw in (("Hamas", 45), ("Hisbollah", 65)):
         B = bedrohung(s, e)
         if B >= 55 or e == "Hamas":
             if rnd.random() < 0.006 * B: s.monatsbilanz["raketen"] = s.monatsbilanz.get("raketen", 0) + 1
+        # v338 (Lücke 47) eine Runde hält mit Chance 50 % je Woche an, höchstens 4 Wochen, außer Israel antwortet. Die zweite Front
+        # der Hisbollah nach dem Überfall hat keine Grenze, sie endet erst mit einem Angriff auf die Hisbollah oder dem Ende in Gaza
+        zweite = e == "Hisbollah" and s.status.get("zweite_front")
+        if zweite:
+            if (E and E["ziel"] == "Hisbollah") or not (E and E["ziel"] == "Hamas" and E["umfang"] in ("groß", "Kontrolle")):
+                if s.status.get("zweite_front_lief"): s.status["zweite_front"] = False; s.melde("Die zweite Front der Hisbollah endet")
+            else:
+                s.status["zweite_front_lief"] = True; _anschlag_aerger(s, 0.6 * B, e); lage_reiz(s, e, 0.6 * B, rakete=True); continue
+        r = s.runde.get(e, 0)
+        if r:
+            if (E and E["ziel"] == e) or r >= 4 or rnd.random() >= 0.5: s.runde[e] = 0
+            else: s.runde[e] = r + 1; _anschlag_aerger(s, 0.6 * B, e)
+            continue
         if B > schw and rnd.random() < 0.4 * (B - schw) / 52:
-            s.melde(f"Raketenrunde {e}, Stärke {0.6 * B:.0f}"); _anschlag_aerger(s, 0.6 * B, e)
+            s.melde(f"Raketenrunde {e}, Stärke {0.6 * B:.0f}"); _anschlag_aerger(s, 0.6 * B, e); s.runde[e] = 1
+    # Huthis, leichte Raketen 0,5 je Woche, solange ein großer Einsatz in Gaza oder gegen den Iran läuft, zählen beim Iran
+    if E and E["umfang"] in ("groß", "Kontrolle") and E["ziel"] in ("Hamas", "Iran") and s.status.get("okt7") and rnd.random() < 0.5:
+        s.monatsbilanz["raketen"] = s.monatsbilanz.get("raketen", 0) + 1; _anschlag_aerger(s, 5, "Iran")
+    # Grenzanschläge bei Ägypten und Jordanien unter 20 (Ü über den Sinai der Hamas zugerechnet, S)
+    bez = beziehung(s, "Ägypten und Jordanien")
+    if bez < 20 and rnd.random() < 0.006 * (20 - bez) ** 2 / 4:
+        s.monatsbilanz["anschlaege"] += 1; _anschlag_aerger(s, 10, "Hamas"); s.melde("Anschlag an der Grenze zu Ägypten oder Jordanien")
 
 # ---- Innere Spannung, Proteste, Unruhen ----
 def spannung(s, L):
@@ -689,7 +713,9 @@ def regionen(s):
 def lage_reiz(s, einheit, staerke, rakete=False):
     if not hasattr(s, "lage_reize"): return
     voll, teil = REICHWEITE.get(einheit, (set(), set()))
-    abw = (1 - min(0.9, 0.6 * verhaeltnis(s, "Verteidigungsbudget") ** 0.25) * 0.58) if rakete else 1.0
+    wirk = min(0.9, 0.6 * verhaeltnis(s, "Verteidigungsbudget") ** 0.25)
+    if rakete and staerke > 60 and not (einheit == "Iran" and beziehung(s, "USA") > 40): wirk *= 0.5   # v338 (Lücke 47) Überlastung
+    abw = (1 - wirk * 0.58) if rakete else 1.0
     for r in voll: s.lage_reize[r].append([staerke * abw])
     for r in teil: s.lage_reize[r].append([staerke * 0.5 * abw])
 
