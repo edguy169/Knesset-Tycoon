@@ -635,6 +635,33 @@ def ziele_aus_chef(q):
         if all(W.M.D["spannen"][m][a][0] <= q["pos"][a] <= W.M.D["spannen"][m][a][1] for a in wichtig): out.append(m)
     return out
 
+def listenaufstellung(s):
+    """v338 (Lücke 92, Doc Listenschlüssel, Flügel und Listenaufstellung). Vor jeder Knessetwahl setzt der Chef die Liste nach seinem
+    Führungsstil. Ausgleichend (Loyalist, Überzeugter, Strippenzieher) proportional nach Gruppen. Gefolgsleute zuerst (Karrierist,
+    Volkstribun) gibt der eigenen Gruppe die Hälfte mehr (S). Hart (Egoist) halbiert die Plätze der Gruppen seiner Rivalen (S).
+    Gruppen unter ihrem Anteil bekommen Groll, 30 mal fehlender Anteil (S), darüber verlieren sie 10 (S). Mit Rat zählt der Groll halb."""
+    kurz = {"pragmatisch": "prag", "prinzipientreu": "prinz", "kompromisslos": "kompr"}
+    for partei in {p["partei"] for p in aktive(s) if p["partei"]}:
+        ch = chef(s, partei); f = FRAKTION_DER_PARTEI.get(partei)
+        if not ch or not f: continue
+        grs = gruppen(f); tot = sum(w for _, _, w in grs) or 0
+        if not tot: continue
+        anteil = {(m, a): w / tot for m, a, w in grs}
+        plaetze = dict(anteil); eigen = (ch["milieu"], kurz[ch["anteil"]])
+        if ch["typ"] in ("Karrierist", "Volkstribun") and eigen in plaetze: plaetze[eigen] *= 1.5
+        elif ch["typ"] == "Egoist":
+            for q in aktive(s, partei):
+                if q is not ch and pw(q) >= 0.8 * pw(ch):
+                    k = (q["milieu"], kurz[q["anteil"]])
+                    if k in plaetze: plaetze[k] *= 0.5
+        else: continue
+        t2 = sum(plaetze.values()) or 1
+        fak = 0.5 if partei in rat(s) else 1.0
+        for k, v in plaetze.items():
+            v /= t2; d = v - anteil[k]; g = (f, k[0], k[1])
+            if d < -0.005: s.gruppen_groll[g] = min(100.0, s.gruppen_groll.get(g, 0.0) + 30 * (-d / anteil[k]) * fak)
+            elif d > 0.005: s.gruppen_groll[g] = max(0.0, s.gruppen_groll.get(g, 0.0) - 10 * fak)
+
 def groll_in_verhandlungen(s):
     """Groll zwischen Chefs für die Koalitionssperre ab 60 (Groll gegen Personen) in die Daten der Verhandlungen übernehmen.
     Die Verhandlungen kennen den Chef je Fraktion über CH[f]["name"]."""
