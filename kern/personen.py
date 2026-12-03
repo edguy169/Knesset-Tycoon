@@ -127,16 +127,16 @@ def pr_aktionen(s, rnd):
     vorwahl = t and t - s.datum <= datetime.timedelta(weeks=16)
     for p in aktive(s):
         if p["typ"] != "Volkstribun": continue
-        if rnd.random() >= (8 if vorwahl else 4) / 52: continue
+        if rnd.random() >= (4 if vorwahl else 2) / 52: continue   # v337 (66, Vorschlag) halb so oft wie im Doc (S)
         p["bek"] = min(99, p["bek"] + (2 if p["bek"] >= 60 else 3))
         import os
         aus = os.environ.get("KT_AUS", "")
         g = _gegen(p.get("partei") or ""); feinde = set()
         # Ü: Freude und Ärger aus PR-Aktionen gelten der Partei des Tribuns (das Doc nennt kein Ziel)
         for m in ([] if "pr_laune" in aus else _ziele(p.get("partei") or "")):
-            LD.freude(s, m, 3, g)
+            LD.freude(s, m, 1, g)   # v337 (66, Vorschlag) Freude 1 statt 3, Ärger 1,5 statt 4,5 (S)
             feinde.update(x for x in W.MIL if A.REL[m].get(x, 0) <= -1)
-        for x in feinde: LD.aerger(s, x, 3 * 1.5, g)
+        for x in feinde: LD.aerger(s, x, 1 * 1.5, g)
         if p["bek"] >= 60:
             from . import themen
             gew = W.M.D["gewichte"][p["milieu"]]; ax = max(gew, key=gew.get)   # Kernachse seines Milieus
@@ -147,7 +147,8 @@ def pr_aktionen(s, rnd):
                 wert = e["start"] if e["betrag"] else e["opts"][e["start"]][1]
                 if e["betrag"]: continue
                 if abs(wert - p["pos"][ax]) > abst: best, abst = g, abs(wert - p["pos"][ax])
-            if best and "pr_thema" not in aus: themen.setze_thema(s, best, "PR", 4)
+            # v337 (66, Vorschlag) höchstens ein Thema aus PR-Aktionen zugleich
+            if best and "pr_thema" not in aus and not any(t[1] == "PR" for t in s.themen): themen.setze_thema(s, best, "PR", 4)
             s.melde(f"PR-Aktion von {p['name']}")
         if MINISTER(p) and (gew_ax := max(W.M.D["gewichte"][p["milieu"]], key=W.M.D["gewichte"][p["milieu"]].get)) in ("N", "S"):
             from . import rotelinien
