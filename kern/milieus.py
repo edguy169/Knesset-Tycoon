@@ -163,7 +163,10 @@ def woche(s):
     st = getattr(s, "stimmung", [])
     for r in st: r[1] += 1 / 52
     st[:] = [r for r in st if r[0] * 0.5 ** r[1] > 0.1]
-    delta = sum(r[0] * 0.5 ** r[1] for r in st)
+    # v338 (Befund 100, Entscheidung vom 3. Dezember 2026) die Stimmung stapelt sich nicht, wie bei der Sicherheitslage zählt der
+    # stärkste Reiz voll und jeder weitere ein Viertel
+    _w = sorted((r[0] * 0.5 ** r[1] for r in st), reverse=True)
+    delta = (_w[0] + 0.25 * sum(_w[1:])) if _w else 0.0
     # v337 (56) Radikalisierung statt Bonus. Die Spanne jedes Milieus auf S rückt nach rechts, der rechte Rand um die volle
     # Stimmung, der linke um ein Viertel (S). Danach rechnet das Wählermodell normal. Neu gerechnet einmal im Monat.
     if not hasattr(s, "spannen_s0"): s.spannen_s0 = {m: tuple(W.M.D["spannen"][m]["S"][:2]) for m in W.MIL}
