@@ -678,6 +678,8 @@ def gruendungen(s, rnd):
         if wert <= 20 or rnd.random() > wochen_chance(0.5): continue   # (S) Entschluss verteilt über das Jahr
         mils = ziele_aus_chef(p) if p["milieu"] in W.M.D["spannen"] else (sorted(drin) if p["milieu"] not in drin else [p["milieu"]])   # v338 (Lücke 90)
         name = f"Partei {p['name'].split()[-1]}"
+        k_ = 2
+        while name in W.PARTEIEN or name in _V.F: name = f"Partei {p['name'].split()[-1]} {k_}"; k_ += 1   # gleicher Nachname
         W.neue_partei(name, p["pos"], mils)
         import kern.modell as MM
         MM.KANDIDATEN[name] = (p["name"], p["bek"], p["bel"], p["milieu"])
