@@ -97,6 +97,18 @@ def _innen(s, f):
     ri = s.__dict__.setdefault("runden_innen", {})
     return sorted(gew, key=lambda k: -gew[k] / (ri.get((f,) + k, 0) + 1))
 
+def mehrheit_noetig(g, d):
+    """v338 (Lücken 122, 153, Doc Gesetzesliste) Wahlen verschieben braucht 80 Stimmen. Religiöse Gerichte brauchen 61 für die Trennung
+    und für religiöses Recht über staatlichem. Eine Verfassung mit Grundrechten (Richterwahl) kann nur mit 80 geändert werden."""
+    if g not in GZ.A.G or not GZ.A.G[g]["achsen"]: return 0
+    e = next(iter(GZ.A.G[g]["achsen"].values()))
+    if e["betrag"]: return 0
+    i = max(0, min(len(e["opts"]) - 1, e["start"] + d)); ziel = e["opts"][i][0]; jetzt = e["opts"][e["start"]][0]
+    if g == "Wahlen verschieben" and ziel == "ja": return 80
+    if g == "Religiöse Gerichte" and (i == 0 or i == len(e["opts"]) - 1): return 61
+    if g == "Richterwahl und Gerichte" and jetzt.startswith("Verfassung"): return 80
+    return 0
+
 def ressorts_neu(s, q, sz):
     """v338 (Lücken 57, 120) Ressorts eines ausgeschiedenen Partners wie in Block 2, der Reihe nach an die Partei mit dem höchsten
     Wunsch (Ü nach Rang), bei Gleichstand die größere."""
@@ -164,7 +176,7 @@ def einbringen(s):
                     if c == "orange": abzug[h] = v
                 if abzug is None: continue          # blockiert, der Computer versucht es nicht
                 fa, dafuer, dagegen = schaetzung(s, f, g, d, koal, sz)   # v338 (Lücke 11) mit Enthaltungen von außen
-                if dafuer > dagegen and (g not in GZ.A.GRUND61 or dafuer >= 61) and not any(c == "schwarz" for c, v in fa.values()):
+                if dafuer > dagegen and (g not in GZ.A.GRUND61 or dafuer >= 61) and dafuer >= mehrheit_noetig(g, d) and not any(c == "schwarz" for c, v in fa.values()):
                     # v338 (Lücke 101) bei Orange zählt der Abzug beim Partner gegen den Wert, Gewinn als Gewicht mal 10 (S),
                     # Druckgesetze stehen davor (Wert 100, S). Geprüft werden höchstens die ersten 5 Treffer (Ü)
                     gwert = 100.0 if (g, d) in s._druck_kand else 10 * GZ.A.gewicht_gesetz(partei, g) if partei in GZ.A.POS else 0.0
@@ -211,6 +223,7 @@ def abstimmen(s):
     ja += sum(sz[q] for q, x in aussen.items() if x == "ja"); nein += sum(sz[q] for q, x in aussen.items() if x == "nein")
     durch = ja > nein   # v337 (Lücke 11) Mehrheit der Abstimmenden, Enthaltung und Fernbleiben zählen nicht
     if g in GZ.A.GRUND61 and ja < 61: durch = False   # v338 Grundgesetze und Sperrklausel brauchen 61 Stimmen
+    if ja < mehrheit_noetig(g, d): durch = False   # v338 (Lücken 122, 153) 80 und 61 nach Option
     if durch and g == "Zukunft von Judäa und Samaria" and ja < 80:
         # v338 (Lücke 77) wer Land mit israelischem Recht abgibt (Ostjerusalem), braucht 80 Stimmen oder eine Volksabstimmung
         e = GZ.A.G[g]["achsen"]["S"]; i = max(0, min(len(e["opts"]) - 1, e["start"] + d))
@@ -235,6 +248,9 @@ def abstimmen(s):
         GZ.anwenden(g, d, s.erledigt)
         if g == "Sperrklausel": from . import land as _LD; _LD.huerde_setzen(s)
         from . import land as _LD2; _LD2.einmalig(s, g, d)   # v338 (Lücke 48)
+        if g == "Wahlen verschieben" and GZ.A.G[g]["achsen"]["F"]["opts"][GZ.A.G[g]["achsen"]["F"]["start"]][0] == "ja" and s.termine.get("knesset"):
+            # v338 (Lücke 122) die nächste Wahl rückt nach hinten, um ein Jahr (S, das Doc nennt keine Dauer)
+            s.termine["knesset"] = s.termine["knesset"] + datetime.timedelta(days=365); s.melde(f"Die Knessetwahl wird auf {s.termine['knesset'].isoformat()} verschoben")
         if g == "Cannabis" and d < 0: s.cannabis_ab = s.datum + datetime.timedelta(days=270)   # v338 (Lücke 77) Richtung legal
         s._d = d; _n = len(s.reize); s._beschluss_aerger = {}; milieus.beschluss(s, g, vorher)
         # v338 (Lücke 50) die einbringende Partei bekommt bei Freude ein Viertel zusätzlich
