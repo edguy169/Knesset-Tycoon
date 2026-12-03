@@ -112,7 +112,7 @@ def aemter(s):
         if zus0: rang = [p for p in rang if p["name"] in zus0] + [p for p in rang if p["name"] not in zus0]
         # v338 (Lücke 63) Bedarf, kann niemand einen gewonnenen Posten übernehmen, kommt ein Mitglied dazu
         while len(rang) < len(ress):
-            q = bedarf(s, _V.HAUPT[f], regierung=True); q["bek"] = max(q["bek"], 20)
+            q = bedarf(s, _V.HAUPT[f], regierung=True)   # v338 (Lücke 247) ohne Mindestbekanntheit
             q["name"] = f"Bedarf {_V.HAUPT[f]} {s.datum.isoformat()} {len(rang)}"; rang.append(q)
         zus = {z["person"] for z in getattr(s, "zusagen", []) if z.get("art") in ("Amt", "Ministeramt") and z.get("partner") == _V.HAUPT.get(f)}
         for i, p in enumerate(rang):
@@ -378,6 +378,11 @@ def rat(s):
     if _MM.RAT != s.rat: _MM.RAT.clear(); _MM.RAT.update(s.rat)
     return s.rat
 
+def gruppen_groll_plus(s, f, m, a, w):
+    """v338 (Lücke 249, Doc 1570) Groll einer Gruppe gegen die eigene Partei, in Parteien mit Rat halb, gedeckelt bei 100."""
+    if f in _V.HAUPT and _V.HAUPT[f] in rat(s): w *= 0.5
+    s.gruppen_groll[(f, m, a)] = max(0.0, min(100.0, s.gruppen_groll.get((f, m, a), 0.0) + w))
+
 def chef_wechsel(s, partei, alt, neu_):
     """v338 (Lücke 41) Der neue Chef übernimmt das Amt des alten. Gruppen, die weder Milieu noch Anteil des Neuen teilen, +15 Groll.
     Wechsel beim Ministerpräsidenten löst eine Nachverhandlung aus."""
@@ -388,7 +393,7 @@ def chef_wechsel(s, partei, alt, neu_):
     if f:
         kurz = {"pragmatisch": "prag", "prinzipientreu": "prinz", "kompromisslos": "kompr"}[neu_["anteil"]]
         for m, a, w in gruppen(f):
-            if m != neu_["milieu"] and a != kurz: s.gruppen_groll[(f, m, a)] = min(100.0, s.gruppen_groll.get((f, m, a), 0.0) + 15)
+            if m != neu_["milieu"] and a != kurz: gruppen_groll_plus(s, f, m, a, 15)   # v338 (Lücke 249)
     koal = s.regierung.get("koalition") or ()
     if koal and _V.HAUPT.get(koal[0]) == partei: s.nachverhandeln = True
     from . import parteien as _PA; _PA.programmwechsel(s, nur=partei, nach_chefwechsel=True)   # v338 (Lücke 147)

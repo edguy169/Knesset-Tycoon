@@ -261,6 +261,7 @@ START_VIZE = {   # Rat: (Name, Partei, Milieu, Anteil, Typ, nachtragend, Jahrgan
     "Restregion Süd": ("Zion Yemini", "Likud", "Traditionelle", _P, "Loyalist", _V_, 1973, 2, 57),
     "Westjordanland": ("Hagit Ben-David", "Likud", "Säkulare Peripherie", _K, "Volkstribun", "nachtragend", 1970, 6, 60)}
 
+AMTSINHABER = json.load(open(os.path.join(os.path.dirname(__file__), "..", "daten", "amtsinhaber_start.json"), encoding="utf-8"))
 START_FRAKTIONEN_REST = {   # v338 (Lücke 240) Doc Tabelle Startsitze der Regionalräte, Spalte Fraktionen
     "Restregion Jerusalem": [["Awoda", "Hatnua", "Meretz"], ["Hadash", "Ra'am", "Balad"]],
     "Restregion Tel Aviv": [["Awoda", "Hatnua"], ["Jüdisches Heim", "Otzma"], ["Shas", "UTJ"]],
@@ -293,6 +294,8 @@ def neu(s):
         rnd = s.zufall
         # Position wie beim Bedarf, Partei plus zwei Würfe von je −15 bis +15 je Achse, begrenzt auf die Spanne des Milieus
         pos = {ax: max(lo[ax][0], min(lo[ax][1], A.POS[partei][ax] + rnd.uniform(-15, 15) + rnd.uniform(-15, 15))) for ax in "SNRWF"}
+        fest = AMTSINHABER.get(NAME.get(r, r)) or AMTSINHABER.get(r)   # v338 (Lücke 246) Positionen stehen in den Daten
+        if fest and fest.get("name") == name and fest.get("pos"): pos = {ax: float(fest["pos"][ax]) for ax in "SNRWF"}
         q = dict(name=name, partei=partei, posten="Vize" if r in STAEDTE else "Vorsitz", milieu=m, heimat=r, jahrgang=jg, typ=typ,
                  anteil=an, nachtragend=nt, bek=bek, bel=bel, pos=pos, status="aktiv",
                  amt="Vize-Bürgermeister" if r in STAEDTE else "Vorsitz Regionalrat", chef=False, max_bek=bek, groll_partei={},

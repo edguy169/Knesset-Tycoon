@@ -124,9 +124,12 @@ def tribun(s, p):
 def sperre(s, p, jahre, grund):
     p["sperre_bis"] = (s.datum + datetime.timedelta(days=365 * jahre)).isoformat()
     s.melde(f"{p['name']} ist {jahre} Jahre gesperrt ({grund})"); lauf(s, p, f"gesperrt bis {p['sperre_bis'][:4]} ({grund})")
-    if MINISTER(p) or p.get("amt") == "Bürgermeister": p["amt"] = None
+    # v338 (Lücke 248) zuerst die Nachfolge, damit der neue Chef das Amt des alten übernimmt, danach das Amt löschen. Das
+    # Bürgermeisteramt ist kein Parteiamt und fällt vorher weg
+    if p.get("amt") == "Bürgermeister": p["amt"] = None
     if p.get("chef") and p.get("partei"):
         p["chef"] = False; nachfolge(s, p["partei"], s.zufall, alt=p); chronik(s, p["partei"], f"Chef {p['name']} gesperrt")
+    if MINISTER(p) or p.get("amt") == "Bürgermeister": p["amt"] = None
 
 def begnadigung(s, p, rnd, nach_urteil):
     from . import land as LD

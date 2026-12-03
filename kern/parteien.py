@@ -5,6 +5,10 @@ import sys
 from . import waehler as W, modell as MM
 
 def _A(): return sys.modules["abgeleitet"]
+class _POL:
+    def __getattr__(self, k):
+        from . import politiker as _p; return getattr(_p, k)
+_PO_ = _POL()
 
 def haltung_neu(p, mutter=None, streit=None):
     """Für jedes Kerninteresse der erste passende Schritt, eigene Kernachse, Zielmilieus, Position."""
@@ -78,10 +82,10 @@ def programmwechsel(s, nur=None, nach_chefwechsel=False):
             ziel[ziel.index(schwach)] = m
             if fr:
                 for a in ("prag", "prinz", "kompr"):
-                    s.gruppen_groll[(fr, schwach, a)] = min(100.0, s.gruppen_groll.get((fr, schwach, a), 0.0) + 15)
+                    _PO_.gruppen_groll_plus(s, fr, schwach, a, 15)   # v338 (Lücke 249)
         if fr:
             for a in ("prag", "prinz", "kompr"):
-                if m not in ziel: s.gruppen_groll[(fr, m, a)] = min(100.0, s.gruppen_groll.get((fr, m, a), 0.0) + 15)
+                if m not in ziel: _PO_.gruppen_groll_plus(s, fr, m, a, 15)   # v338 (Lücke 249)
         MM.ZIELMILIEUS[p] = ziel; A.D["ZIEL"][p] = list(ziel)
         s.melde(f"{p} nimmt {m} als Zielmilieu auf" + (f" und gibt {schwach} auf" if schwach not in ziel else ""))
 
@@ -141,7 +145,7 @@ def haltung_aendern(s):
             for m in ziel:
                 if hm[m] == -neu and hm[m] != 0:
                     for a in ("prag", "prinz", "kompr"):
-                        s.gruppen_groll[(fr, m, a)] = min(100.0, s.gruppen_groll.get((fr, m, a), 0.0) + ACHSE_GROLL[stufen[m]])
+                        _PO_.gruppen_groll_plus(s, fr, m, a, ACHSE_GROLL[stufen[m]])   # v338 (Lücke 249)
             from . import politiker as _PO; _PO.groll_gegen(s, g, neu, [p])   # v338 (Abweichung 36) neue Haltung gegen seine Position
             s.haltung_seit[(p, g)] = s.datum + datetime.timedelta(days=365)
             nd_ = A.doc_vorzeichen(g, neu)   # v338 (Lücke 204) Anzeige in Doc-Vorzeichen

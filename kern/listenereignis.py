@@ -86,7 +86,7 @@ def ereignis_listen(s):
                 for q in andere:
                     mix = _PO.mitglieder_milieu(_FP0.get(q)) if _FP0.get(q) else {}
                     r += Valle.get(q, 0.0) / tot * sum(x * A.REL.get(m, {}).get(n, 0.0) for n, x in mix.items())
-                if r < 0: s.gruppen_groll[(f, m, a)] = min(100.0, s.gruppen_groll.get((f, m, a), 0.0) + 15 * (-r))
+                if r < 0: _PO.gruppen_groll_plus(s, f, m, a, 15 * (-r))
     from . import gedaechtnis as _GD   # v338 (Lücke 60) gemeinsame Liste +10 zwischen den Fraktionen der Parteien
     from .politiker import FRAKTION_DER_PARTEI as _FP
     for ps in neu.values():

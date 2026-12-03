@@ -1,0 +1,427 @@
+{
+ "Jerusalem": {
+  "amt": "Vize-Bürgermeister",
+  "name": "Yitzhak Rosenberg",
+  "partei": "UTJ",
+  "milieu": "Ultraorthodoxe",
+  "anteil": "prinzipientreu",
+  "frau": false,
+  "jahrgang": 1967,
+  "typ": "Überzeugter",
+  "nachtragend": "normal",
+  "bek": 3,
+  "bel": 49,
+  "pos": {
+   "S": 45,
+   "N": 55,
+   "R": 90,
+   "W": -35,
+   "F": 25
+  },
+  "waehler": {
+   "Ultraorthodoxe|prinz": 0.738,
+   "Ultraorthodoxe|kompr": 0.175,
+   "Ultraorthodoxe|prag": 0.088
+  }
+ },
+ "Tel Aviv-Jaffa": {
+  "amt": "Vize-Bürgermeister",
+  "name": "Amit Barak",
+  "partei": "Meretz",
+  "milieu": "Säkulares Zentrum",
+  "anteil": "prinzipientreu",
+  "frau": false,
+  "jahrgang": 1973,
+  "typ": "Loyalist",
+  "nachtragend": "normal",
+  "bek": 1,
+  "bel": 58,
+  "pos": {
+   "S": -70,
+   "N": 10,
+   "R": -85,
+   "W": -60,
+   "F": -70
+  },
+  "waehler": {
+   "Säkulares Zentrum|prag": 0.491,
+   "Säkulares Zentrum|prinz": 0.304,
+   "Säkulares Zentrum|kompr": 0.14
+  }
+ },
+ "Bnei Brak": {
+  "amt": "Vize-Bürgermeister",
+  "name": "Yisrael Goldstein",
+  "partei": "UTJ",
+  "milieu": "Ultraorthodoxe",
+  "anteil": "prinzipientreu",
+  "frau": false,
+  "jahrgang": 1979,
+  "typ": "Loyalist",
+  "nachtragend": "versöhnlich",
+  "bek": 3,
+  "bel": 52,
+  "pos": {
+   "S": 40,
+   "N": 65,
+   "R": 100,
+   "W": -70,
+   "F": 35
+  },
+  "waehler": {
+   "Ultraorthodoxe|prinz": 0.738,
+   "Ultraorthodoxe|kompr": 0.175,
+   "Ultraorthodoxe|prag": 0.088
+  }
+ },
+ "Rischon LeZion": {
+  "amt": "Vize-Bürgermeister",
+  "name": "Ofer Yemini",
+  "partei": "Shas",
+  "milieu": "Traditionelle",
+  "anteil": "prinzipientreu",
+  "frau": false,
+  "jahrgang": 1975,
+  "typ": "Loyalist",
+  "nachtragend": "versöhnlich",
+  "bek": 7,
+  "bel": 45,
+  "pos": {
+   "S": 40,
+   "N": 50,
+   "R": 40,
+   "W": -40,
+   "F": 65
+  },
+  "waehler": {
+   "Traditionelle|prinz": 0.468,
+   "Traditionelle|prag": 0.239,
+   "Ultraorthodoxe|prinz": 0.184
+  }
+ },
+ "Petach Tikwa": {
+  "amt": "Vize-Bürgermeister",
+  "name": "Hila Eldar",
+  "partei": "Yesh Atid",
+  "milieu": "Säkulares Zentrum",
+  "anteil": "pragmatisch",
+  "frau": true,
+  "jahrgang": 1970,
+  "typ": "Karrierist",
+  "nachtragend": "normal",
+  "bek": 8,
+  "bel": 60,
+  "pos": {
+   "S": -20,
+   "N": 25,
+   "R": -75,
+   "W": 15,
+   "F": -35
+  },
+  "waehler": {
+   "Säkulares Zentrum|prag": 0.258,
+   "Traditionelle|prag": 0.256,
+   "Säkulares Zentrum|prinz": 0.174
+  }
+ },
+ "Netanja": {
+  "amt": "Vize-Bürgermeister",
+  "name": "Chaim Halberstam",
+  "partei": "Shas",
+  "milieu": "Ultraorthodoxe",
+  "anteil": "prinzipientreu",
+  "frau": false,
+  "jahrgang": 1978,
+  "typ": "Karrierist",
+  "nachtragend": "normal",
+  "bek": 7,
+  "bel": 52,
+  "pos": {
+   "S": 35,
+   "N": 55,
+   "R": 70,
+   "W": -65,
+   "F": 35
+  },
+  "waehler": {
+   "Traditionelle|prinz": 0.442,
+   "Traditionelle|prag": 0.225,
+   "Ultraorthodoxe|prinz": 0.216
+  }
+ },
+ "Haifa": {
+  "amt": "Vize-Bürgermeister",
+  "name": "Ron Weiss",
+  "partei": "Awoda",
+  "milieu": "Säkulares Zentrum",
+  "anteil": "kompromisslos",
+  "frau": false,
+  "jahrgang": 1977,
+  "typ": "Überzeugter",
+  "nachtragend": "nachtragend",
+  "bek": 7,
+  "bel": 44,
+  "pos": {
+   "S": -30,
+   "N": 10,
+   "R": -75,
+   "W": -35,
+   "F": -55
+  },
+  "waehler": {
+   "Säkulares Zentrum|prinz": 0.365,
+   "Säkulares Zentrum|kompr": 0.194,
+   "Säkulares Zentrum|prag": 0.179
+  }
+ },
+ "Nazareth": {
+  "amt": "Vize-Bürgermeister",
+  "name": "Youssef Khatib",
+  "partei": "Hadash",
+  "milieu": "Arabische Bürger",
+  "anteil": "pragmatisch",
+  "frau": false,
+  "jahrgang": 1973,
+  "typ": "Egoist",
+  "nachtragend": "nachtragend",
+  "bek": 4,
+  "bel": 43,
+  "pos": {
+   "S": -100,
+   "N": -75,
+   "R": -35,
+   "W": -75,
+   "F": -55
+  },
+  "waehler": {
+   "Arabische Bürger|prinz": 0.528,
+   "Arabische Bürger|kompr": 0.239,
+   "Arabische Bürger|prag": 0.233
+  }
+ },
+ "Aschdod": {
+  "amt": "Vize-Bürgermeister",
+  "name": "Yisrael Halberstam",
+  "partei": "Shas",
+  "milieu": "Ultraorthodoxe",
+  "anteil": "prinzipientreu",
+  "frau": false,
+  "jahrgang": 1974,
+  "typ": "Karrierist",
+  "nachtragend": "normal",
+  "bek": 8,
+  "bel": 56,
+  "pos": {
+   "S": 40,
+   "N": 70,
+   "R": 75,
+   "W": -40,
+   "F": 40
+  },
+  "waehler": {
+   "Ultraorthodoxe|prinz": 0.37,
+   "Traditionelle|prinz": 0.314,
+   "Traditionelle|prag": 0.16
+  }
+ },
+ "Be'er Scheva": {
+  "amt": "Vize-Bürgermeister",
+  "name": "Yosef Yemini",
+  "partei": "Kulanu",
+  "milieu": "Traditionelle",
+  "anteil": "prinzipientreu",
+  "frau": false,
+  "jahrgang": 1967,
+  "typ": "Karrierist",
+  "nachtragend": "versöhnlich",
+  "bek": 2,
+  "bel": 53,
+  "pos": {
+   "S": 20,
+   "N": 55,
+   "R": -10,
+   "W": -25,
+   "F": 0
+  },
+  "waehler": {
+   "Traditionelle|prinz": 0.323,
+   "Traditionelle|prag": 0.26,
+   "Russischsprachige|prag": 0.148
+  }
+ },
+ "Jerusalemer Berge": {
+  "amt": "Vorsitz Regionalrat",
+  "name": "Yossi Gabay",
+  "partei": "Likud",
+  "milieu": "Säkulare Peripherie",
+  "anteil": "prinzipientreu",
+  "frau": false,
+  "jahrgang": 1967,
+  "typ": "Karrierist",
+  "nachtragend": "versöhnlich",
+  "bek": 2,
+  "bel": 51,
+  "pos": {
+   "S": 80,
+   "N": 70,
+   "R": -10,
+   "W": 35,
+   "F": 40
+  },
+  "waehler": {
+   "Traditionelle|prinz": 0.403,
+   "Traditionelle|kompr": 0.151,
+   "Säkulare Peripherie|prinz": 0.111
+  }
+ },
+ "Gusch Dan": {
+  "amt": "Vorsitz Regionalrat",
+  "name": "Amit Rosen",
+  "partei": "Awoda",
+  "milieu": "Säkulares Zentrum",
+  "anteil": "kompromisslos",
+  "frau": false,
+  "jahrgang": 1972,
+  "typ": "Loyalist",
+  "nachtragend": "nachtragend",
+  "bek": 8,
+  "bel": 58,
+  "pos": {
+   "S": -40,
+   "N": 25,
+   "R": -50,
+   "W": -45,
+   "F": -45
+  },
+  "waehler": {
+   "Säkulares Zentrum|prinz": 0.399,
+   "Säkulares Zentrum|kompr": 0.211,
+   "Säkulares Zentrum|prag": 0.195
+  }
+ },
+ "Scharon und Schefela": {
+  "amt": "Vorsitz Regionalrat",
+  "name": "Shira Segal",
+  "partei": "Awoda",
+  "milieu": "Säkulares Zentrum",
+  "anteil": "prinzipientreu",
+  "frau": true,
+  "jahrgang": 1973,
+  "typ": "Loyalist",
+  "nachtragend": "versöhnlich",
+  "bek": 4,
+  "bel": 51,
+  "pos": {
+   "S": -15,
+   "N": 25,
+   "R": -80,
+   "W": -15,
+   "F": -70
+  },
+  "waehler": {
+   "Säkulares Zentrum|prinz": 0.386,
+   "Säkulares Zentrum|kompr": 0.204,
+   "Säkulares Zentrum|prag": 0.189
+  }
+ },
+ "Karmel": {
+  "amt": "Vorsitz Regionalrat",
+  "name": "Zion Ben-Shimon",
+  "partei": "Likud",
+  "milieu": "Traditionelle",
+  "anteil": "prinzipientreu",
+  "frau": false,
+  "jahrgang": 1971,
+  "typ": "Überzeugter",
+  "nachtragend": "versöhnlich",
+  "bek": 3,
+  "bel": 45,
+  "pos": {
+   "S": 45,
+   "N": 60,
+   "R": 30,
+   "W": 45,
+   "F": 50
+  },
+  "waehler": {
+   "Traditionelle|prinz": 0.447,
+   "Traditionelle|kompr": 0.168,
+   "Säkulare Peripherie|prinz": 0.123
+  }
+ },
+ "Galiläa und Golan": {
+  "amt": "Vorsitz Regionalrat",
+  "name": "Nissim Amar",
+  "partei": "Likud",
+  "milieu": "Säkulare Peripherie",
+  "anteil": "prinzipientreu",
+  "frau": false,
+  "jahrgang": 1975,
+  "typ": "Überzeugter",
+  "nachtragend": "normal",
+  "bek": 9,
+  "bel": 42,
+  "pos": {
+   "S": 80,
+   "N": 50,
+   "R": -10,
+   "W": 35,
+   "F": 25
+  },
+  "waehler": {
+   "Traditionelle|prinz": 0.424,
+   "Traditionelle|kompr": 0.159,
+   "Säkulare Peripherie|prinz": 0.139
+  }
+ },
+ "Negev": {
+  "amt": "Vorsitz Regionalrat",
+  "name": "Zion Yemini",
+  "partei": "Likud",
+  "milieu": "Traditionelle",
+  "anteil": "prinzipientreu",
+  "frau": false,
+  "jahrgang": 1973,
+  "typ": "Loyalist",
+  "nachtragend": "versöhnlich",
+  "bek": 2,
+  "bel": 57,
+  "pos": {
+   "S": 70,
+   "N": 80,
+   "R": 15,
+   "W": 25,
+   "F": 60
+  },
+  "waehler": {
+   "Traditionelle|prinz": 0.456,
+   "Traditionelle|kompr": 0.171,
+   "Säkulare Peripherie|prinz": 0.118
+  }
+ },
+ "Judäa und Samaria": {
+  "amt": "Vorsitz Regionalrat",
+  "name": "Hagit Ben-David",
+  "partei": "Likud",
+  "milieu": "Säkulare Peripherie",
+  "anteil": "pragmatisch",
+  "frau": true,
+  "jahrgang": 1970,
+  "typ": "Volkstribun",
+  "nachtragend": "nachtragend",
+  "bek": 6,
+  "bel": 60,
+  "pos": {
+   "S": 65,
+   "N": 70,
+   "R": -10,
+   "W": 30,
+   "F": 45
+  },
+  "waehler": {
+   "Nationalreligiöse|prinz": 0.218,
+   "Säkulare Peripherie|prinz": 0.206,
+   "Traditionelle|prinz": 0.14
+  }
+ }
+}
