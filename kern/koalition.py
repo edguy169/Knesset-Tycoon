@@ -12,7 +12,7 @@ def stufe(z, typ):
 
 def start(s, r):
     """Startwert 60 plus halbe Summe aus der Sondierung, gekappt auf 40 bis 90."""
-    s.zufrieden = {}; s.runden = {f: 0 for f in r["combo"]}; s.erledigt = getattr(s, "erledigt", {})
+    s.zufrieden = {}; s.runden = {f: 0 for f in r["combo"]}; s.runden_innen = {}; s.erledigt = getattr(s, "erledigt", {})
     m = (r.get("marks") or {}).get(r["combo"], {})
     s.regierung["tolerierer"] = tuple(r.get("tolerierer") or ())
     from . import politiker as _PO; _PO.koalition_groll(s)   # v338 (Lücke 36)
@@ -62,6 +62,41 @@ def schaetzung(s, f, g, d, koal, sz):
         elif x == "nein": nein += n
     return fa, ja, nein
 
+def _richtung_p(s, partei, g):
+    """Richtung für eine Partei statt einer Fraktion (Parteien in gemeinsamer Fraktion, Minister aus einer Zusage)."""
+    h = GZ.A.haltung(partei, g) if partei in GZ.A.POS else 0
+    if any(e["betrag"] for e in GZ.A.G[g]["achsen"].values()) or g in GZ.A.WIRKUNG: return h
+    return 0 if s.erledigt.get(g) == h and h != 0 else h
+
+def reihenfolge(s, partei, ress):
+    """v338 (Lücke 101, Doc was die Partei einbringt) eine Reihenfolge für alle Gesetze in den Ressorts, nach dem Gewinn bei den
+    eigenen Zielmilieus, also Gewicht (Stufe der Achse, Kerninteresse) mal 2 bei einem aktuellen Thema (S). In ruhiger Lage stehen die
+    Prioritäten oben, dafür bekommen sie das höchste Gewicht der übrigen dazu (Ü). Druck kommt getrennt davor."""
+    if partei not in GZ.A.POS: return []
+    themen = {t[0] for t in getattr(s, "themen", [])}
+    kand = [g for g in GZ.A.G if (ress == "alle" or GZ.A.G[g]["ressort"] in ress) and _richtung_p(s, partei, g) != 0]
+    if not kand: return []
+    prio = set(GZ.A.prioritaeten(partei)); gw = {g: GZ.A.gewicht_gesetz(partei, g) for g in kand}
+    bonus = max([gw[g] for g in kand if g not in prio] or [0.0])
+    key = {g: gw[g] * (2 if g in themen else 1) + (bonus if g in prio else 0) for g in kand}
+    return sorted(kand, key=lambda g: -key[g])
+
+def _innen(s, f):
+    """v338 (Lücke 101) Runden innerhalb einer Fraktion. Gemeinsame Fraktion nach den Sitzen jeder Partei (Bader-Ofer), Minister aus einer
+    Zusage mit dem Anteil seines Amts an den Ministern der Partei. Rückgabe die Einbringer der Reihe nach, (partei, person oder None)."""
+    from . import finanzen as _FI, politiker as _PO
+    ps = [p for p in _V.MITGLIEDER.get(f, [_V.HAUPT[f]])] or [_V.HAUPT[f]]
+    psz = _FI.partei_sitze(s)
+    gew = {(p, None): psz.get(p, 0) for p in ps}
+    if sum(gew.values()) <= 0: gew = {(p, None): 1.0 for p in ps}
+    zus = [q for q in s.politiker if q.get("status") == "aktiv" and q.get("zusage_bei") == f and q.get("amt") == "Minister"]
+    if zus:
+        n_min = sum(1 for q in s.politiker if q.get("status") == "aktiv" and q.get("amt") and q.get("partei") in ps) + len(zus)
+        t = sum(gew.values())
+        for q in zus: gew[(q["partei"] or _V.HAUPT[f], q["name"])] = t / max(1, n_min)
+    ri = s.__dict__.setdefault("runden_innen", {})
+    return sorted(gew, key=lambda k: -gew[k] / (ri.get((f,) + k, 0) + 1))
+
 def einbringen(s):
     koal = s.regierung["koalition"]; halter = s.regierung["ressorts"] or {}; sz = sitze_f(s)
     kg = s.regierung.get("kgesetz")
@@ -72,7 +107,9 @@ def einbringen(s):
             if d == 0: s.regierung["kgesetz"] = None   # schon erledigt
             else:
                 s.laufend = (kg["fuer"], kg["gesetz"], d, s.datum + datetime.timedelta(weeks=4), "kg")
+                if kg["fuer"] in s.runden: s.runden[kg["fuer"]] += 1   # v338 (Lücke 101) Koalitionsgesetze zählen beim Proporz mit
                 s.melde(f"{kg['fuer']} bringt das Koalitionsgesetz {kg['gesetz']} ein"); return
+    anreiz = getattr(s, "anreiz", {}) or {}
     for _ in range(len(koal)):
         f = wer_ist_dran(s); s.runden[f] += 1
         ress = "alle" if f == koal[0] else [r for r, h in halter.items() if h == f]
@@ -83,35 +120,55 @@ def einbringen(s):
         druck = [(g, d) for g, d in druck if not (g in zuletzt and s.datum < zuletzt[g])
                  and not (d > 0 and g in LD.BUDGET and s.land["defizit"] >= 3)]
         sperre = getattr(s, "druck_sperre", {})
-        normal = [(g, GZ.richtung(f, g, s.erledigt)) for g in GZ.auswahl(f, ress, s.erledigt)
-                  if not (g in sperre and GZ.richtung(f, g, s.erledigt) == -sperre[g][1]
-                          and (sperre[g][2] == s.status.get("washington_amt", 0) or sperre[g][0] == tuple(s.regierung.get("koalition") or ())))]
-        # v335: unter einer neuen Regierung in Washington darf sie zurück bis zur Stufe vor dem Druck, den auslösenden Schritt
-        # erst mit einer neuen eigenen Koalition (Ü: über die Koalition als Sperre, da der Schritt die Rücknahme umkehrt)
-        kand = druck + normal
-        s._druck_kand = set(druck)
-        for g, d in kand:
-            if not GZ.bedingung_ok(s, g, d): continue   # v338 (Lücke 91)
-            # v338 (Lücke 34) Zustimmung des Ressortinhabers beim Eingriff des Ministerpräsidenten und des zweiten Ressorts
-            noetig = set()
-            r_g = GZ.A.G[g]["ressort"]
-            if f == koal[0] and r_g != "Amt des Ministerpräsidenten" and halter.get(r_g) not in (None, f): noetig.add(halter[r_g])
-            r2 = GZ.A.ZUSTIMMUNG.get(g)
-            if r2 and halter.get(r2) not in (None, f): noetig.add(halter[r2])
-            abzug = {}
-            for h in noetig:
-                if h not in koal: continue
-                c, v = GZ.farbe(h, g, d, s.erledigt, stufe(s.zufrieden.get(h, 60), _V.CH[h]["typ"]))
-                if c in ("rot", "schwarz"): abzug = None; break
-                if c == "orange": abzug[h] = v
-            if abzug is None: continue          # blockiert, der Computer versucht es nicht
-            fa, dafuer, dagegen = schaetzung(s, f, g, d, koal, sz)   # v338 (Lücke 11) mit Enthaltungen von außen
-            if dafuer > dagegen and (g not in GZ.A.GRUND61 or dafuer >= 61) and not any(c == "schwarz" for c, v in fa.values()):
-                for h, v in abzug.items():
-                    if h in s.zufrieden: s.zufrieden[h] = max(0.0, s.zufrieden[h] + v)   # Abzug für den Eingriff (v ist negativ)
-                from . import politiker as _PO; _PO.einbringen_groll(s, g, d, f)   # v338 (Lücke 36)
-                from . import umfragen as _UM; _UM.gesetz_umfrage(s, _V.HAUPT[f], g)   # v338 (Lücke 44) Rang 4
-                s.laufend = (f, g, d, s.datum + datetime.timedelta(weeks=4)); s.melde(f"{f} bringt {g} ein"); return
+        def gesperrt_(g, d):
+            return (g in sperre and d == -sperre[g][1]
+                    and (sperre[g][2] == s.status.get("washington_amt", 0) or sperre[g][0] == tuple(s.regierung.get("koalition") or ())))
+        # v338 (Lücke 101) Runden innerhalb der Fraktion, Partei der gemeinsamen Fraktion oder Minister aus einer Zusage, passt einer,
+        # geht die Runde an den nächsten innerhalb der Fraktion
+        ri = s.__dict__.setdefault("runden_innen", {})
+        innen = _innen(s, f)
+        ri[(f,) + innen[0]] = ri.get((f,) + innen[0], 0) + 1
+        will_wahl = anreiz.get(f, 0) > 0   # v338 (Lücke 101) will die Partei wählen, fällt die Prüfung weg
+        for partei, person in innen:
+            normal = [(g, _richtung_p(s, partei, g)) for g in reihenfolge(s, partei, ress)]
+            normal = [(g, d) for g, d in normal if d and not gesperrt_(g, d)]
+            # v335: unter einer neuen Regierung in Washington darf sie zurück bis zur Stufe vor dem Druck, den auslösenden Schritt
+            # erst mit einer neuen eigenen Koalition (Ü: über die Koalition als Sperre, da der Schritt die Rücknahme umkehrt)
+            kand = (druck if person is None else []) + normal
+            s._druck_kand = set(druck)
+            treffer = []   # (Wert, g, d, abzug)
+            for i, (g, d) in enumerate(kand):
+                if not GZ.bedingung_ok(s, g, d): continue   # v338 (Lücke 91)
+                if will_wahl: treffer.append((0.0, g, d, {})); break
+                # v338 (Lücke 34) Zustimmung des Ressortinhabers beim Eingriff des Ministerpräsidenten und des zweiten Ressorts
+                noetig = set()
+                r_g = GZ.A.G[g]["ressort"]
+                if f == koal[0] and r_g != "Amt des Ministerpräsidenten" and halter.get(r_g) not in (None, f): noetig.add(halter[r_g])
+                r2 = GZ.A.ZUSTIMMUNG.get(g)
+                if r2 and halter.get(r2) not in (None, f): noetig.add(halter[r2])
+                abzug = {}
+                for h in noetig:
+                    if h not in koal: continue
+                    c, v = GZ.farbe(h, g, d, s.erledigt, stufe(s.zufrieden.get(h, 60), _V.CH[h]["typ"]))
+                    if c in ("rot", "schwarz"): abzug = None; break
+                    if c == "orange": abzug[h] = v
+                if abzug is None: continue          # blockiert, der Computer versucht es nicht
+                fa, dafuer, dagegen = schaetzung(s, f, g, d, koal, sz)   # v338 (Lücke 11) mit Enthaltungen von außen
+                if dafuer > dagegen and (g not in GZ.A.GRUND61 or dafuer >= 61) and not any(c == "schwarz" for c, v in fa.values()):
+                    # v338 (Lücke 101) bei Orange zählt der Abzug beim Partner gegen den Wert, Gewinn als Gewicht mal 10 (S),
+                    # Druckgesetze stehen davor (Wert 100, S). Geprüft werden höchstens die ersten 5 Treffer (Ü)
+                    gwert = 100.0 if (g, d) in s._druck_kand else 10 * GZ.A.gewicht_gesetz(partei, g) if partei in GZ.A.POS else 0.0
+                    orange = sum(v for q, (c, v) in fa.items() if c == "orange") + sum(abzug.values())
+                    treffer.append((gwert + orange, g, d, abzug))
+                    if not orange or len(treffer) >= 5: break
+            if not treffer: continue
+            _, g, d, abzug = max(treffer, key=lambda t: t[0])
+            for h, v in abzug.items():
+                if h in s.zufrieden: s.zufrieden[h] = max(0.0, s.zufrieden[h] + v)   # Abzug für den Eingriff (v ist negativ)
+            from . import politiker as _PO; _PO.einbringen_groll(s, g, d, f)   # v338 (Lücke 36)
+            from . import umfragen as _UM; _UM.gesetz_umfrage(s, partei, g)   # v338 (Lücke 44) Rang 4
+            s.laufend = (f, g, d, s.datum + datetime.timedelta(weeks=4))
+            s.melde(f"{person or (partei if partei != _V.HAUPT[f] else f)} bringt {g} ein"); return
         s.melde(f"{f} passt")
 
 def abstimmen(s):

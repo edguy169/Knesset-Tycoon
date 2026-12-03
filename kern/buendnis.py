@@ -201,6 +201,8 @@ def zusagen_pruefen(s):
     for z in getattr(s, "zusagen", []):
         if z["partner"] == kopf:
             q = PO.person(s, z["person"])
-            if q and q["status"] == "aktiv": q["amt"] = "Minister"; s.melde(f"Zusage erfüllt, {z['person']} wird Minister")
+            if q and q["status"] == "aktiv":
+                q["amt"] = "Minister"; q["zusage_bei"] = koal[0]   # v338 (Lücke 101) eigene Runden in der Fraktion des Partners
+                s.melde(f"Zusage erfüllt, {z['person']} wird Minister")
         else: rest.append(z)
     s.zusagen = rest
