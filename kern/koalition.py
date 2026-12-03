@@ -274,6 +274,7 @@ def abstimmen(s):
         ax = GZ.A.G[g]["achsen"]
         vorher = {a: (e["start"] if e["betrag"] else e["opts"][e["start"]][1]) for a, e in ax.items()}
         from . import land as _LDV; s._betrag_vorher = {g: _LDV.verhaeltnis(s, g)}   # v338 (Lücke 23) Betrag vor dem Beschluss
+        _LDV.inkraft_merken(s, g)   # v338 (Abweichung 77) die Wirkung aufs Land beginnt mit dem Inkrafttreten
         GZ.anwenden(g, d, s.erledigt)
         if g == "Sperrklausel": from . import land as _LD; _LD.huerde_setzen(s)
         from . import land as _LD2; _LD2.einmalig(s, g, d)   # v338 (Lücke 48)

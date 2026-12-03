@@ -87,7 +87,26 @@ def neu(s):
 
 # ---- Hilfen ----
 def stufen(s, g):
-    """Schritte seit dem Start. Bei Beträgen zählt ein Zehntel des Betrags als Schritt, bei Kerninteressen ohne Achse das Ergebnis."""
+    """Schritte seit dem Start. Bei Beträgen zählt ein Zehntel des Betrags als Schritt, bei Kerninteressen ohne Achse das Ergebnis.
+    v338 (Abweichung 77, Doc Inkrafttreten) bis zum Inkrafttreten wirkt aufs Land noch der alte Stand."""
+    ik = getattr(s, "inkraft", None)
+    if ik and g in ik:
+        if s.datum < ik[g][0]: return ik[g][1]
+        del ik[g]
+    return _stufen_roh(s, g)
+
+def inkraft_merken(s, g):
+    """Vor dem Beschluss aufrufen. Regeln gelten ab der nächsten Woche, Beträge ab dem nächsten Monatsersten."""
+    if g not in A.G: return
+    alt = _stufen_roh(s, g)
+    if ist_betrag(g) or g in A.WIRKUNG:
+        j, m = (s.datum.year + 1, 1) if s.datum.month == 12 else (s.datum.year, s.datum.month + 1)
+        ab = datetime.date(j, m, 1)
+    else: ab = s.datum + datetime.timedelta(weeks=1)
+    ik = s.__dict__.setdefault("inkraft", {})
+    if g not in ik: ik[g] = (ab, alt)
+
+def _stufen_roh(s, g):
     if g not in A.G: return 0.0
     ax = A.G[g]["achsen"]
     if not ax: return float(s.erledigt.get(g, 0))
@@ -95,7 +114,10 @@ def stufen(s, g):
     return (e["start"] - s.start_achsen[g][a]) / (10.0 if e["betrag"] else 1.0)
 
 def _opt_index(s, g):
-    a, e = next(iter(A.G[g]["achsen"].items())); return e["start"]
+    a, e = next(iter(A.G[g]["achsen"].items()))
+    ik = getattr(s, "inkraft", None)
+    if ik and g in ik and s.datum < ik[g][0]: return int(round(s.start_achsen[g][a] + ik[g][1]))   # v338 (Abweichung 77)
+    return e["start"]
 
 def ist_betrag(g): return g in A.G and any(e["betrag"] for e in A.G[g]["achsen"].values()) or (g in A.G and not A.G[g]["achsen"])
 def _bev_faktor(s):
@@ -869,7 +891,7 @@ def lage_reiz(s, einheit, staerke, rakete=False):
 def opt_name(s, g):
     if g not in A.G or not A.G[g]["achsen"]: return None
     e = next(iter(A.G[g]["achsen"].values()))
-    return None if e["betrag"] else e["opts"][e["start"]][0]
+    return None if e["betrag"] else e["opts"][max(0, min(len(e["opts"]) - 1, _opt_index(s, g)))][0]   # v338 (Abweichung 77) mit Inkrafttreten
 
 def armee(s):
     z = 70.8 * verhaeltnis(s, "Verteidigungsbudget") ** 0.25
