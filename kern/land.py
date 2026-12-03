@@ -202,6 +202,7 @@ def soziales(s):
         zg = GEWALT0[m] * (s.armut[m] / ARMUT0[m]) ** 0.5
         if "Polizeibudget" in A.G: zg *= verhaeltnis(s, "Polizeibudget") ** -0.5     # v338 Chalfin und McCrary
         for g, p in GEWALT_STUFEN:
+            if g == "Cannabis" and getattr(s, "cannabis_ab", None) and s.datum < s.cannabis_ab: continue   # v338 (Lücke 77) nach 9 Monaten
             if g in A.G: zg *= 1 + p * stufen(s, g)
         s.gewalt[m] += _h(1) * (zg - s.gewalt[m])
     # v338 Zustand von Straßen und Bahn (Start 60, S), Anteil der Erneuerbaren (Start 2 %) und Ausstoß (Start 100, S)

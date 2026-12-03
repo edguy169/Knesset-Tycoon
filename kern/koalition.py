@@ -144,6 +144,17 @@ def abstimmen(s):
     ja += sum(sz[q] for q, x in aussen.items() if x == "ja"); nein += sum(sz[q] for q, x in aussen.items() if x == "nein")
     durch = ja > nein   # v337 (Lücke 11) Mehrheit der Abstimmenden, Enthaltung und Fernbleiben zählen nicht
     if g in GZ.A.GRUND61 and ja < 61: durch = False   # v338 Grundgesetze und Sperrklausel brauchen 61 Stimmen
+    if durch and g == "Zukunft von Judäa und Samaria" and ja < 80:
+        # v338 (Lücke 77) wer Land mit israelischem Recht abgibt (Ostjerusalem), braucht 80 Stimmen oder eine Volksabstimmung
+        e = GZ.A.G[g]["achsen"]["S"]; i = max(0, min(len(e["opts"]) - 1, e["start"] + d))
+        if i <= 1:
+            import sys as _sy
+            W_ = _sy.modules["kern.waehler"]; reg = W_.M.D["regionen"]
+            tot = sum(R["wb"] for R in reg.values()) or 1
+            dafuer_v = sum(R["wb"] * R["anteile"][m] for R in reg.values() for m in W_.MIL
+                           if (W_.M.D["spannen"][m]["S"][0] + W_.M.D["spannen"][m]["S"][1]) / 2 <= e["opts"][i][1] + 20) / tot
+            durch = dafuer_v > 0.5
+            s.melde(f"Volksabstimmung über {e['opts'][i][0]}, {'angenommen' if durch else 'abgelehnt'} ({dafuer_v * 100:.0f} %)")
     if durch and (g, d) in getattr(s, "_druck_kand", set()):
         # v333: unter Druck beschlossen, ein Jahr lang wird die Gegenrichtung nicht aus den Prioritäten eingebracht (S)
         s.druck_zuletzt = getattr(s, "druck_zuletzt", {}); s.druck_zuletzt[g] = s.datum + datetime.timedelta(days=365)
@@ -157,6 +168,7 @@ def abstimmen(s):
         GZ.anwenden(g, d, s.erledigt)
         if g == "Sperrklausel": from . import land as _LD; _LD.huerde_setzen(s)
         from . import land as _LD2; _LD2.einmalig(s, g, d)   # v338 (Lücke 48)
+        if g == "Cannabis" and d < 0: s.cannabis_ab = s.datum + datetime.timedelta(days=270)   # v338 (Lücke 77) Richtung legal
         s._d = d; _n = len(s.reize); s._beschluss_aerger = {}; milieus.beschluss(s, g, vorher)
         # v338 (Lücke 50) die einbringende Partei bekommt bei Freude ein Viertel zusätzlich
         for r in s.reize[_n:]:
