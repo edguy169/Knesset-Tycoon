@@ -558,6 +558,11 @@ def fluegel(s, rnd):
                 dn = sum(abs(q["pos"][a] - pos_neu.get(a, 0)) for a in "SNRWF") / 5 - 20
                 da = sum(abs(q["pos"][a] - pos_alt.get(a, 0)) for a in "SNRWF") / 5
                 if dn >= da: continue
+            # v338 (Abweichung 37, Doc Als Politiker unter dem Chef, Spalte Abspaltung) Egoist und Volkstribun führen an oder gründen
+            # allein, der Strippenzieher vermittelt und bleibt meist, der Karrierist geht nur, wenn ihm die neue Partei ein Amt bietet
+            # (Ü, sie bekommt eine eigene Fraktion und er wäre dort der Erste nach dem Anführer), der Überzeugte geht
+            if q["typ"] in ("Egoist", "Volkstribun", "Strippenzieher"): continue
+            if q["typ"] == "Karrierist" and (not mit or zweit >= q["bek"]): continue
             q["partei"] = name; q["fraktion"] = name if mit else q["fraktion"]; q["amt"] = None; zweit = max(zweit, q["bek"])
         # Typ nach Bekanntheitsabstand, ab doppelt so bekannt wie der Zweite eine Personenpartei
         # v338 (Lücke 128) sonst Brücke, Klientel oder Programm nach der Reihenfolge unter Parteitypen
@@ -977,6 +982,8 @@ def eintritte(s):
             if (p["partei"] or p.get("ex")) and partei in rat(s): continue          # Partei mit Rat nimmt niemanden aus einer anderen Partei
             if p.get("geworben_bis") and s.datum < p["geworben_bis"]: continue
             if p.get("abkuehlung") and str(s.datum) < p["abkuehlung"]: continue   # 3 Jahre Abkühlung nach der Armee
+            # v338 (Abweichung 37, Spalte Abwerben) Loyalist und Überzeugter lassen sich kaum abwerben, der Egoist nur für das Spitzenamt
+            if p["partei"] and p["typ"] in ("Loyalist", "Überzeugter", "Egoist"): continue
             neu = summe_beitritt(s, p, partei, angebot)
             if neu is None: continue
             alt = summe_beitritt(s, p, p["partei"]) if p["partei"] else 0.0
