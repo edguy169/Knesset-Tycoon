@@ -122,6 +122,8 @@ def abstimmen(s):
         from . import verhaeltnisse; verhaeltnisse.diskriminierung_gesetz(s, g, [_V.HAUPT[x] for x in dafuer if x in _V.HAUPT])   # v338 (Lücke 20)
         if f in s.zufrieden: s.zufrieden[f] += 10 if _V.CH[f]["typ"] == "Strippenzieher" else 5
     elif f in s.zufrieden: s.zufrieden[f] -= 10
+    verrat(s, g, d, [f] + [q for q, (c, v) in fa.items() if c in ("grün", "orange")] + [q for q, x in aussen.items() if x == "ja"],
+           [q for q, (c, v) in fa.items() if c not in ("grün", "orange")] + [q for q, x in aussen.items() if x == "nein"])
     for q, (c, v) in fa.items():
         if q in s.zufrieden and (c == "orange" or (c == "rot" and durch)): s.zufrieden[q] += v
         if c == "schwarz" and durch: s.zufrieden[q] = -1
@@ -131,6 +133,29 @@ def abstimmen(s):
     if ist_kg and kg:
         if durch: s.regierung["kgesetz"] = None
         else: _kg_bruch(s, kg, "abgelehnt")
+
+def verrat(s, g, d, ja, nein):
+    """v338 (Lücke 21, Doc Aktuelle Themen Zeile Wirkung, Laune und Tempo). Stimmt eine Partei gegen ihre eigene angezeigte Haltung,
+    ärgern sich die Milieus mit dieser Haltung über sie, 7,5 auf einer Kernachse, 2,5 Nebenachse, 1 Randachse. Bei einem Kerninteresse
+    ist es ein gebrochenes Versprechen, Ärger 15 bei den Milieus mit dem Kerninteresse. Gilt für aktuelle Themen und Kerninteressen."""
+    import sys
+    A = sys.modules["abgeleitet"]
+    from . import themen as TH, milieus as MI
+    thema = any(t[0] == g for t in getattr(s, "themen", []))
+    ax = next(iter(A.G[g]["achsen"]), None)
+    for q, rtg in [(x, d) for x in ja] + [(x, -d) for x in nein]:
+        p = _V.HAUPT.get(q)
+        if p not in A.POS: continue
+        h = A.haltung(p, g)
+        if h == 0 or rtg != -h: continue
+        ki = A.ki_eigen(p, g)
+        if not (thema or ki): continue
+        for m in A.ZIEL.get(p) or []:
+            if ki and g in A.KI_MIL and m in A.KI_MIL[g][0]: x = 15.0
+            elif thema and TH.haltung_milieu(m, g) == h: x = {"kern": 7.5, "neben": 2.5, "rand": 1.0}[MI._stufe(m, ax)] if ax else 1.0
+            else: continue
+            s.reize.append([m, -x, q, 0.0])
+        if ki: s.melde(f"{q} bricht beim Kerninteresse {g} ein Versprechen")
 
 def stimme_aussen(s, q, g, d):
     """v337 (Lücke 11, Doc Notizen Schritt 7) Eine Partei außerhalb der Regierung verrechnet den Gewinn aus dem Inhalt mit einem

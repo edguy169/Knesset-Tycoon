@@ -10,6 +10,9 @@ A = sys.modules["abgeleitet"]
 HALBWERT = {"prag": 0.5, "prinz": 1.0, "kompr": 2.0}   # Jahre, Abklingen der Reize
 STUFE_AERGER = {"kern": 7.5, "neben": 2.5, "rand": 1.0}
 ANT = ["prag", "prinz", "kompr"]
+# v338 (Lücke 22, Doc Freude und Ärger nach Anteilen)
+FREUDE = {"prag": 1.0, "prinz": 1.0, "kompr": 0.5}; AERGER = {"prag": 0.5, "prinz": 1.0, "kompr": 2.0}
+ERGEBNIS_F = {"prag": 1.5, "prinz": 1.0, "kompr": 0.5}; HALTUNG_F = {"prag": 0.5, "prinz": 1.0, "kompr": 1.5}
 
 def neu(s):
     s.reize = []   # (milieu, wert, gegen) gegen = "regierung" oder Partei
@@ -55,11 +58,15 @@ def laune(s):
     for r in s.reize:
         m, wert, gegen, alter = r[0], r[1], r[2], r[3] if len(r) > 3 else 0.0
         if gegen != "regierung": continue          # Reize für eine einzelne Partei laufen über partei_laune
-        for a in ANT: L[(m, a)] += wert * 0.5 ** (alter / (r[4] if len(r) > 4 and r[4] else HALBWERT[a]))
+        haltung = len(r) > 5 and r[5] == "beschluss"
+        for a in ANT:
+            x = wert * 0.5 ** (alter / (r[4] if len(r) > 4 and r[4] else HALBWERT[a]))
+            L[(m, a)] += x * (FREUDE[a] if x > 0 else AERGER[a]) * (HALTUNG_F[a] if haltung else 1.0)   # v338 (Lücke 22)
     from . import land as LD
-    for (m, a) in L: L[(m, a)] += LD.ergebnis(s, m)          # Teil Ergebnis (Lebenslagen gegen Bezugswert)
+    for (m, a) in L: L[(m, a)] += LD.ergebnis(s, m) * ERGEBNIS_F[a]   # Teil Ergebnis (Lebenslagen gegen Bezugswert), v338 nach Anteil
     dw = dauerwirkung(s)
-    for (m, a) in L: L[(m, a)] += dw.get(m, 0.0)            # v338 (Lücke 17) Dauerwirkung, nur die Änderung seit dem Start
+    for (m, a) in L:   # v338 (Lücke 17) Dauerwirkung, nur die Änderung seit dem Start, zählt als Haltung
+        x = dw.get(m, 0.0); L[(m, a)] += x * (FREUDE[a] if x > 0 else AERGER[a]) * HALTUNG_F[a]
     return L
 
 # ---- v338 (Lücke 17) Dauerwirkung geltender Gesetze (Doc Wirkungen je Gesetz, Dauerwirkung) ----
