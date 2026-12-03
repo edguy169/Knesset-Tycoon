@@ -48,7 +48,7 @@ def _wert(p, q, art, voll=False):
         L = (p, q) if B.V[p] >= B.V[q] else (q, p)
         v = B.summe(p, L, True, None, voll=voll)
         if v <= -900: return v
-        if art == "anschluss" and B.V[p] < B.V[q]: v += 20 * B.pregier(L) + 10
+        if art == "anschluss" and B.V[p] < B.V[q]: v += 20 * (B.chance_reg(L) if B.BLOCKCHANCE else B.pregier(L)) + 10   # v338 (Abweichung 9) Chance aus Block und Empfehlung
         return v
     finally: sys.argv = alt; B.INH_FAKTOR = 1.0
 
@@ -69,11 +69,15 @@ def pruefen(s):
             if q == p or q in RUHEND: continue
             art = "fusion" if q in vl else "anschluss"
             if art == "anschluss" and gr(q) <= gr(p): continue
-            if not B.LAGER.get((p, q)): continue
+            # v338 (Abweichung 9) keine Beschränkung auf das eigene Lager (steht nicht im Doc), das Lager zählt in der Summe
             s.verdeckt_paar = getattr(s, "verdeckt_paar", {}); k = tuple(sorted((p, q)))
             if k not in s.verdeckt_paar: s.verdeckt_paar[k] = 0.5 * (s.zufall.uniform(-10, 10) + s.zufall.uniform(-10, 10))
             hv = s.verdeckt_paar[k]   # verdeckter Wert je Paar, einmal gezogen (Doc Wissen und Zufall)
             a, b = _wert(p, q, art) + hv, _wert(q, p, art) + hv
+            # v338 (Abweichung 9) Antwort wie in Block 1, ja ab 0, Gegenangebot von −15 bis 0. Das Gegenangebot verlangt mehr Plätze,
+            # den Chef, eine Zusage oder das Gesetz (Ü als Wert 10 mal Ämtergewicht, den die andere Seite gibt, solange sie über 0 bleibt)
+            if a > 0 and -15 <= b <= 0 and a - 10 * B.tg(p, 1) > 0: b += 10 * B.tg(q, 1); a -= 10 * B.tg(p, 1); s.__dict__.setdefault("buendnis_zug", {})[k] = q
+            elif b > 0 and -15 <= a <= 0 and b - 10 * B.tg(q, 1) > 0: a += 10 * B.tg(p, 1); b -= 10 * B.tg(q, 1); s.__dict__.setdefault("buendnis_zug", {})[k] = p
             if a > 0 and b > 0:
                 v = _wert(p, q, art, voll=True) + hv
                 if best is None or v > best[0]: best = (v, q, art)
@@ -151,6 +155,21 @@ def zusammenlegen(s, klein, gross, art):
             s.melde(f"Die fusionierte Partei heißt nun {s.anzeigename[gross]}")
     if art == "anschluss" and ck:
         s.zusagen = getattr(s, "zusagen", []) + [{"partei": klein, "partner": gross, "person": ck["name"], "art": "Ministeramt", "seit": s.datum}]
+    if art == "fusion" and ck and cg:   # v338 (Abweichung 9) Zusage für den, der nicht Chef wird
+        nicht = cg if ck.get("chef") else ck
+        s.zusagen = getattr(s, "zusagen", []) + [{"partei": gross, "partner": gross, "person": nicht["name"], "art": "Ministeramt", "seit": s.datum}]
+    # v338 (Abweichung 9) Plätze. Beim Anschluss sichere Plätze für die Gruppen der kleineren Partei als eigener Flügel, bei der Fusion ein
+    # fester Schlüssel nach Stärke beim Abschluss, beides für die nächste Wahl (politiker.listenaufstellung)
+    try:
+        from . import listenereignis as _LE
+        Vk = _LE.partei_anteile(s); vk, vg = Vk.get(klein, 0.0), Vk.get(gross, 0.0)
+    except Exception: vk, vg = 1.0, 1.0
+    anteil_k = vk / max(1e-6, vk + vg)
+    fk_ = PO.FRAKTION_DER_PARTEI.get(klein)
+    grs_k = [(m, a, w) for m, a, w in (PO.gruppen(fk_) if fk_ else [])]
+    tk = sum(w for _, _, w in grs_k) or 1
+    s.__dict__.setdefault("sichere_plaetze", {})[gross] = {(m, a): anteil_k * w / tk for m, a, w in grs_k}
+    if art == "fusion": s.__dict__.setdefault("fester_schluessel", {})[gross] = {"klein": klein, "anteil": anteil_k}
     # Mitglieder und Gebäude, je Gebäude bleibt die beste Stufe (Doc Fusion und Anschluss)
     fin = getattr(s, "fin", {})
     if klein in fin and gross in fin:
@@ -182,9 +201,23 @@ def verzicht_oder_aufloesung(s, Valle, listen):
         kand = [q for q in B.P if q != p and q not in RUHEND and B.LAGER.get((q, p)) and B.BW.get((q, p), 0) >= 0
                 and B.pfall(B.V[q]) < 0.2]
         ch = PO.chef(s, p)
-        if kand:
-            q = max(kand, key=lambda x: B.V[x])
+        # v338 (Abweichung 9) Verzicht als Angebot mit Antwort und verdecktem Wert wie in Block 1. Angebot ist die Zusage (Ministeramt
+        # +20 mal Chance zu regieren) und sichere Plätze (+10), die Partei nimmt an ab 0, Gegenangebot von −15 bis 0 verlangt dazu
+        # das Gesetz (+10, Ü). Der Partner gibt, solange er selbst über 0 bleibt
+        kand2 = []
+        for q in sorted(kand, key=lambda x: -B.V[x]):
+            s.verdeckt_paar = getattr(s, "verdeckt_paar", {}); k_ = tuple(sorted((p, q)))
+            if k_ not in s.verdeckt_paar: s.verdeckt_paar[k_] = 0.5 * (s.zufall.uniform(-10, 10) + s.zufall.uniform(-10, 10))
+            v_p = 20 * (B.chance_reg((q, p)) if B.BLOCKCHANCE else B.pregier((q, p))) + 10 + s.verdeckt_paar[k_] - 20 * (1 - B.pfall(Valle[p]))
+            if v_p < 0 and v_p >= -15: v_p += 10; s.__dict__.setdefault("verzicht_gesetz", {})[p] = q
+            if v_p >= 0: kand2.append(q); break
+        if kand2:
+            q = kand2[0]
             s.zusagen = getattr(s, "zusagen", []) + [{"partei": p, "partner": q, "person": ch["name"] if ch else p, "art": "Ministeramt", "seit": s.datum}]
+            # sichere Plätze für die Gruppen der verzichtenden Partei bei der nächsten Wahl (Ü wie beim Anschluss)
+            fk_ = PO.FRAKTION_DER_PARTEI.get(p); grs_k = PO.gruppen(fk_) if fk_ else []; tk = sum(w for _, _, w in grs_k) or 1
+            an_ = Valle.get(p, 0) / max(1e-6, Valle.get(p, 0) + Valle.get(q, 0))
+            s.__dict__.setdefault("sichere_plaetze", {})[q] = {(m, a): an_ * w / tk for m, a, w in grs_k}
             s.verzicht = getattr(s, "verzicht", set()) | {p}
             s.verzicht_asc = getattr(s, "verzicht_asc", {}); s.verzicht_asc[p] = W.PARTEI_ASC[p]
             s.melde(f"{p} verzichtet auf die Wahl gegen eine Zusage von {q}")

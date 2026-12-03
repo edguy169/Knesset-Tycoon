@@ -92,6 +92,11 @@ def aemter(s):
             elif ress:
                 gross3 = [r for r in ress if r in ("Verteidigung", "Finanzen", "Außen")]   # v338 (Lücke 97) große drei zuerst
                 r0 = gross3[0] if gross3 else ress[0]; ress.remove(r0); ch["amt"] = r0
+        # v338 (Abweichung 9) eine Zusage aus Anschluss oder Verzicht ist ein Ressort der Partei, die sie gegeben hat, und zählt gegen
+        # ihren Ressortanteil (Vorbild Kahlon 2019 mit Finanzen). Ü das Ressort mit dem niedrigsten Rang
+        for q in [x for x in s.politiker if x.get("status") == "aktiv" and x.get("zusage_bei") == f and x is not ch]:
+            if ress: q["amt"] = ress.pop(-1)
+            else: q["amt"] = "Minister"
         rang = sorted([p for p in ps if p is not ch and p["amt"] is None and alter(s, p) >= 21
                        and not (p.get("sperre_bis") and s.datum.isoformat() < p["sperre_bis"])], key=lambda p: -pw(p))   # v337 (I) Sperre
         # v338 (Lücke 62) Vergabe nach Führungsstil, Gefolgsleute zuerst zieht die eigene Gruppe nach vorn, hart schiebt Rivalen ans Ende
@@ -924,11 +929,18 @@ def listenaufstellung(s):
                     if k in plaetze: plaetze[k] *= 0.5
         else: continue
         t2 = sum(plaetze.values()) or 1
+        # v338 (Abweichung 9) sichere Plätze aus Anschluss oder festem Schlüssel einer Fusion gelten als Mindestanteil der Gruppen
+        sicher = (getattr(s, "sichere_plaetze", {}) or {}).pop(partei, None)
+        if sicher:
+            plaetze = {k: v / t2 for k, v in plaetze.items()}
+            for k, v in sicher.items():
+                if k in plaetze: plaetze[k] = max(plaetze[k], v)
+            t2 = sum(plaetze.values()) or 1
         # v338 (Abweichung 92) Listenplätze je Gruppe merken, nach der Wahl bekommt jede Gruppe die Sitze ihrer Plätze
         s.__dict__.setdefault("listen_plaetze", {})[f] = {k: v / t2 for k, v in plaetze.items()}
         fak = 0.5 if partei in rat(s) else 1.0
         for k, v in plaetze.items():
-            v /= t2; d = v - anteil[k]; g = (f, k[0], k[1])
+            v /= t2; d = v - anteil.get(k, 0.0); g = (f, k[0], k[1])
             if d < -0.005: s.gruppen_groll[g] = min(100.0, s.gruppen_groll.get(g, 0.0) + 30 * (-d / anteil[k]) * fak)
             elif d > 0.005: s.gruppen_groll[g] = max(0.0, s.gruppen_groll.get(g, 0.0) - 10 * fak)
 

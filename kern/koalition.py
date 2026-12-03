@@ -124,7 +124,7 @@ def _innen(s, f):
     psz = _FI.partei_sitze(s)
     gew = {(p, None): psz.get(p, 0) for p in ps}
     if sum(gew.values()) <= 0: gew = {(p, None): 1.0 for p in ps}
-    zus = [q for q in s.politiker if q.get("status") == "aktiv" and q.get("zusage_bei") == f and q.get("amt") == "Minister"]
+    zus = [q for q in s.politiker if q.get("status") == "aktiv" and q.get("zusage_bei") == f and bool(q.get("amt"))]   # v338 (Abweichung 9) auch mit Ressort
     if zus:
         n_min = sum(1 for q in s.politiker if q.get("status") == "aktiv" and q.get("amt") and q.get("partei") in ps) + len(zus)
         t = sum(gew.values())
