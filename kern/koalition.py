@@ -408,7 +408,7 @@ def neuwahlanreiz(s):
 def _aufloesung(s, von):
     """v337 (H) Auflösung vor dem Wechsel, der Zweite wird Ministerpräsident bis zur Wahl, außer die Auflösung kommt von ihm."""
     rot = getattr(s, "rotation", None)
-    if rot and von != rot["zweiter"] and rot["zweiter"] in s.regierung["koalition"]:
+    if rot and not rot.get("getauscht") and von != rot["zweiter"] and rot["zweiter"] in s.regierung["koalition"]:
         k = s.regierung["koalition"]; s.regierung["koalition"] = (rot["zweiter"],) + tuple(x for x in k if x != rot["zweiter"])
         s.regierung["kopf"] = rot["zweiter"]; s.rotation = None
         s.melde(f"{rot['zweiter']} wird bis zur Wahl Ministerpräsident")
@@ -558,7 +558,9 @@ def woche(s, neuwahl):
                 s.melde(f"{rot['erster']} lehnt den neuen Chef von {rot['zweiter']} ab, die Rotation ist gebrochen"); s.rotation = None; rot = None
     if rot and s.datum >= rot["wechsel"] and rot["zweiter"] in s.regierung["koalition"]:
         k = s.regierung["koalition"]; s.regierung["koalition"] = (rot["zweiter"],) + tuple(x for x in k if x != rot["zweiter"])
-        s.regierung["kopf"] = rot["zweiter"]; s.rotation = None
+        s.regierung["kopf"] = rot["zweiter"]
+        # v338 (Lücke 156) beim Wechsel tauschen beide die Posten, der bisherige Ministerpräsident wird Wechsel-Ministerpräsident
+        s.rotation = dict(erster=rot["zweiter"], zweiter=rot["erster"], wechsel=datetime.date(9999, 1, 1), getauscht=True)
         s.melde(f"Rotation, {rot['zweiter']} übernimmt das Amt des Ministerpräsidenten")
         from . import politiker; politiker.aemter(s)
     if not wahlpause:   # v338 (Lücke 124) wöchentlich

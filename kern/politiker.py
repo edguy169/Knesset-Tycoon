@@ -55,9 +55,9 @@ def aktive(s, partei=None): return [p for p in s.politiker if p["status"] == "ak
 
 def obergrenze(p):
     a = p["amt"] or ""
-    if a == "Ministerpräsident": return 99
+    if a in ("Ministerpräsident", "Wechsel-Ministerpräsident"): return 99   # v338 (Lücke 156) wie beim Ministerpräsidenten bis 99
     if a == "Staatspräsident": return 95
-    if a in GROSSE3 or a in ("Oppositionsführer", "Wechsel-Ministerpräsident"): return 90
+    if a in GROSSE3 or a == "Oppositionsführer": return 90
     if a and a != "Bürgermeister": return 80
     if p["chef"]: return 70
     if a == "Bürgermeister": return 70   # v338 (Lücke 65) große Städte 70
