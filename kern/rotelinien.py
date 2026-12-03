@@ -152,10 +152,14 @@ def kipppunkte(s):
         K["frieden_gekuendigt"] = True; s.melde("Ägypten und Jordanien kündigen den Friedensvertrag, die Gaslieferungen enden")
     elif K.get("frieden_gekuendigt") and aj > 30:   # v338 (Lücke 170) der Vertrag lebt erst über 30 wieder auf
         K["frieden_gekuendigt"] = False; s.melde("Ägypten und Jordanien setzen den Friedensvertrag wieder in Kraft")
-    if K.get("frieden_gekuendigt") and aj <= 0 and ausl and s.zufall.random() < 1 - 0.9 ** (1 / 52):   # solange Wert und Auslöser bestehen
-        s.melde("Krieg mit Ägypten und Jordanien"); LD._anschlag_aerger(s, 60, "Hamas")   # (Ü) ohne eigenes Ziel im Einsatzfenster
-        for r in ("Restregion Süd", "Be'er Scheva", "Restregion Nord", "Westjordanland"):
-            if r in s.lage_reize: s.lage_reize[r].append([30.0])
+    if K.get("frieden_gekuendigt") and not s.status.get("krieg_aj") and aj <= 0 and ausl and s.zufall.random() < 1 - 0.9 ** (1 / 52):   # solange Wert und Auslöser bestehen
+        # v338 (Abweichung 78) Ägypten und Jordanien kommen als Ziel ins Einsatzfenster, begrenzt oder groß, mit eigener Bedrohung
+        # (S Grundwert 70) und Verlusten in der Größenordnung von 1973
+        s.melde("Krieg mit Ägypten und Jordanien"); s.status["krieg_aj"] = True
+        s.bedrohung.setdefault("Ägypten und Jordanien", {"basis": 70.0, "reize": []})
+        LD._anschlag_aerger(s, 60, "Ägypten und Jordanien")
+    if s.status.get("krieg_aj") and not K.get("frieden_gekuendigt"):
+        s.status["krieg_aj"] = False; s.melde("Der Krieg mit Ägypten und Jordanien endet mit dem Friedensvertrag")
     if not K["golf_abkommen"] and LD.beziehung(s, "Golfstaaten") > 60 and "Annexion" not in s.rot_aktiv \
             and not (s.sperre.get("golf") and s.datum < s.sperre["golf"]):
         # v338 (Lücke 212) Ereignis mit Entscheidung des Ministerpräsidenten. Ü er nimmt an, außer seine Partei zielt auf die

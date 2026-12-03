@@ -535,7 +535,10 @@ WERTE = {"Zurückhaltung": (60, -10, -60, -85), "begrenzt": (100, 60, 40, -60), 
 # v338 (Lücke 45) Erwartete Verluste je Woche nach Ziel und Umfang (S, nach der Tabelle 2006 bis 2014), gewürfelt
 VERLUSTE = {("Hamas", "begrenzt"): 0.5, ("Hamas", "groß"): 10, ("Hamas", "Kontrolle"): 3, ("Hisbollah", "begrenzt"): 1,
             ("Hisbollah", "groß"): 25, ("Hisbollah", "Kontrolle"): 2, ("Judäa und Samaria", "begrenzt"): 0.3,
-            ("Judäa und Samaria", "groß"): 3, ("Iran", "begrenzt"): 0.2, ("Iran", "groß"): 1}   # v331: groß kippt beim Likud erst ab etwa 45   # Stärke 0, 30, 50, 100
+            ("Judäa und Samaria", "groß"): 3, ("Iran", "begrenzt"): 0.2, ("Iran", "groß"): 1,
+            # v338 (Abweichung 78, Doc 3514) Krieg mit Ägypten und Jordanien in der Größenordnung von 1973 (etwa 2.700 Tote in
+            # knapp drei Wochen, S je Woche groß 900, begrenzt 100)
+            ("Ägypten und Jordanien", "begrenzt"): 100, ("Ägypten und Jordanien", "groß"): 900}   # v331: groß kippt beim Likud erst ab etwa 45   # Stärke 0, 30, 50, 100
 STAERKEN = (0, 30, 50, 100)
 def wert_option(o, a):
     w = WERTE[o]
@@ -600,7 +603,7 @@ def einsatz(s, rnd):
     s.wiederaufbau = [z for z in getattr(s, "wiederaufbau", []) if z[1] > 0.1]
     f = _verteidiger(s)
     if not f: return
-    for ziel in ("Hamas", "Hisbollah", "Judäa und Samaria", "Iran"):
+    for ziel in ("Hamas", "Hisbollah", "Judäa und Samaria", "Iran") + (("Ägypten und Jordanien",) if s.status.get("krieg_aj") else ()):
         a = anlass(s, ziel)
         k = ("entscheidung", ziel)
         praeventiv = ziel == "Iran" and bedrohung(s, "Iran") >= 80 and not (s.sperre.get(("praeventiv", "Iran")) and s.datum < s.sperre[("praeventiv", "Iran")])
@@ -608,6 +611,7 @@ def einsatz(s, rnd):
         s.sperre[k] = s.datum + datetime.timedelta(weeks=4)
         ps = A.POS[_V.HAUPT[f]]["S"]
         opts = [o for o in WERTE if o != "Kontrolle" or ziel in ("Hamas", "Hisbollah")]
+        if ziel == "Ägypten und Jordanien": opts = [o for o in opts if o != "Kontrolle"]   # v338 (Abweichung 78) begrenzt oder groß
         wahl = min(opts, key=lambda o: abs(wert_option(o, a) - ps))
         if ziel == "Iran" and praeventiv and wahl != "groß" and ps >= 50:
             wahl = "groß"; s.sperre[("praeventiv", "Iran")] = s.datum + datetime.timedelta(days=730)   # v338 (Lücke 45) Angriff auf den Iran ab 80 (S)
@@ -864,7 +868,10 @@ REICHWEITE = {"Hamas": ({"Restregion Süd", "Aschdod", "Be'er Scheva"}, {"Tel Av
                          "Petach Tikwa", "Netanja", "Restregion Zentrum", "Jerusalem", "Restregion Jerusalem"}),
               "Hisbollah": ({"Haifa", "Nazareth", "Restregion Haifa", "Restregion Nord"}, {"Tel Aviv-Jaffa", "Restregion Tel Aviv", "Bnei Brak",
                          "Rischon LeZion", "Petach Tikwa", "Netanja", "Restregion Zentrum"}),
-              "Judäa und Samaria": ({"Jerusalem", "Restregion Jerusalem", "Westjordanland"}, set(WOHNPREIS0) - {"Jerusalem", "Restregion Jerusalem", "Westjordanland"})}
+              "Judäa und Samaria": ({"Jerusalem", "Restregion Jerusalem", "Westjordanland"}, set(WOHNPREIS0) - {"Jerusalem", "Restregion Jerusalem", "Westjordanland"}),
+              # v338 (Abweichung 78) Krieg mit Ägypten und Jordanien, Süden und Jordantal voll, der Rest halb (S)
+              "Ägypten und Jordanien": ({"Restregion Süd", "Be'er Scheva", "Aschdod", "Westjordanland", "Restregion Nord"},
+                                        set(WOHNPREIS0) - {"Restregion Süd", "Be'er Scheva", "Aschdod", "Westjordanland", "Restregion Nord"})}
 def _lage0(r):
     if r in ("Restregion Süd", "Aschdod", "Be'er Scheva"): return 40.0
     if r in ("Jerusalem", "Restregion Jerusalem", "Westjordanland"): return 40.0
@@ -906,7 +913,8 @@ def regionen(s):
         s.lage_reize[r] = [x for x in s.lage_reize[r] if x[0] > 0.1]
         v = _lage0(r)
         for e, (voll, teil) in REICHWEITE.items():
-            b = bedrohung(s, e) - EINHEIT0[e]
+            if e not in s.bedrohung: continue   # v338 (Abweichung 78) Ägypten und Jordanien erst nach dem Kriegseintritt
+            b = bedrohung(s, e) - EINHEIT0.get(e, 0.0)
             if r in voll: v += 0.5 * b
             elif r in teil: v += 0.25 * b
         rz = sorted((x[0] for x in s.lage_reize[r]), reverse=True)
