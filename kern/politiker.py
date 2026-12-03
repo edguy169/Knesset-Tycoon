@@ -278,7 +278,7 @@ def austritte(s):
             s.melde(f"{p['name']} wechselt von {p['partei']} zu {ziel} (Groll {round(g)})")
             p["partei"] = ziel; p["fraktion"] = FRAKTION_DER_PARTEI.get(ziel)
         elif ohne is not None and g >= ohne:
-            s.melde(f"{p['name']} tritt aus {p['partei']} aus (Groll {round(g)})"); p["partei"] = None; p["fraktion"] = None; p["ex"] = True
+            s.melde(f"{p['name']} tritt aus {p['partei']} aus (Groll {round(g)})"); p["ex_partei"] = p["partei"]; p["partei"] = None; p["fraktion"] = None; p["ex"] = True
 
 def zustimmung(p, m, a_kurz, groll=0.0, stripp=False):
     z = pw(p) / 10 + (20 if p["milieu"] == m else 0) + (10 if ANT_KURZ.get(p["anteil"]) == a_kurz else 0) - groll / 2
@@ -387,6 +387,12 @@ def _sitz_bilanz(s, partei):
     if len(h) < 2: return 0.0
     return h[-1].get(partei, 0) - h[-2].get(partei, 0)
 
+def kann_gruenden(p):
+    """Wie bei der Gründung durch Parteilose, Wert aus Spitze mal Hürde mal Neigung über 20 (siehe gruendungen)."""
+    spitze = 20 * AEMTERGEWICHT.get(p["typ"], 1.0) * (3 if p["typ"] == "Egoist" else 1)
+    huerde = max(0.0, min(1.0, (pw(p) - 250) / 150))
+    return (10 + spitze) * huerde * NEIGUNG.get(p["typ"], 1.0) > 20
+
 def herausforderungen(s, rnd):
     """v338 (Lücke 40, Doc Gegen den Chef und Sperren). Ruhe ein Jahr nach jeder Herausforderung, der Verlierer wartet bis zur
     nächsten Knessetwahl, Schonfrist im ersten Jahr nach einem Wahlsieg, in einer Personenpartei keine Herausforderung."""
@@ -423,11 +429,11 @@ def herausforderungen(s, rnd):
             if A.TYP.get(partei) == "Personen" or partei in rat(s):
                 # der Chef lehnt eine Wahl des Vorsitzes ab, mit Alternative tritt der Herausforderer aus, sonst Groll
                 alt = [x for x in A.POS if x != partei and FRAKTION_DER_PARTEI.get(x) and (summe_beitritt(s, p, x) or -1) >= 0]
-                if alt:
+                if alt or kann_gruenden(p):   # v338 (Lücke 139) oder er kann gründen
                     s.melde(f"{p['name']} verlangt eine Wahl des Vorsitzes von {partei}, {ch['name']} lehnt ab, {p['name']} tritt aus")
-                    p["partei"] = None; p["fraktion"] = None; p["ex"] = True; p["amt"] = None
+                    p["ex_partei"] = p["partei"]; p["partei"] = None; p["fraktion"] = None; p["ex"] = True; p["amt"] = None
                 else:
-                    groll_person(p, ch["name"], 30 * UEBERG[p["typ"]])
+                    groll_person(p, ch["name"], 30 * UEBERG[p["typ"]] * ANTF[p["anteil"]])   # v338 (Lücke 139) mit seinen Faktoren
                     s.melde(f"{p['name']} verlangt eine Wahl des Vorsitzes von {partei}, {ch['name']} lehnt ab")
                 break
             gew = abstimmung(s, partei, ch, p, rnd)
@@ -455,7 +461,7 @@ def fluegel(s, rnd):
             fl = {(mm, aa) for mm, aa, w in grs if s.gruppen_groll.get((f, mm, aa), 0) >= 80}
             for p in aktive(s):
                 if p["partei"] in mitgl and not p["chef"] and (p["milieu"], {"pragmatisch": "prag", "prinzipientreu": "prinz", "kompromisslos": "kompr"}[p["anteil"]]) in fl:
-                    s.melde(f"{p['name']} tritt aus {p['partei']} aus"); p["partei"] = None; p["fraktion"] = None; p["ex"] = True; p["amt"] = None
+                    s.melde(f"{p['name']} tritt aus {p['partei']} aus"); p["ex_partei"] = p["partei"]; p["partei"] = None; p["fraktion"] = None; p["ex"] = True; p["amt"] = None
             for k in [k for k in s.gruppen_groll if k[0] == f and s.gruppen_groll[k] >= 80]: s.gruppen_groll[k] = 0.0
             continue
         # v338 (Lücke 37) nur passende Gruppen bilden einen Flügel, ihre Milieus stehen nicht bei −1 oder −2 und jede liegt in den
@@ -628,6 +634,9 @@ def gruendungen(s, rnd):
         R.neue_fraktion(name, name, name, p["pos"], stufen_neu(p["pos"], mils), "Personen", mils,
                         {"name": p["name"], "typ": p["typ"], "anteil": p["anteil"], "nachtragend": p["nachtragend"]}, mix)
         FRAKTION_DER_PARTEI[name] = name; p["partei"] = name; p["fraktion"] = name; p["chef"] = True
+        # v338 (Lücke 140) Neugründung durch einen früheren Parteifreund, +30 beim alten Chef gegen ihn
+        cx = chef(s, p.get("ex_partei")) if p.get("ex_partei") else None
+        if cx and cx is not p: groll_person(cx, p["name"], 30)
         s.listen = getattr(s, "listen", {L: list(ps) for L, ps in W._START_LISTEN.items()}); s.listen[name] = [name]; W.setze_listen(s.listen)
         # v338 (Lücke 38) Gründung als Gruppe, Parteilose aus denselben Milieus in der Nähe (Abstand im Mittel unter 20, S) gehen mit
         for q in aktive(s):
@@ -672,6 +681,9 @@ def gruendung_luecke(s, rnd):
     alt = g["partei"]
     if alt:
         s.melde(f"{g['name']} tritt aus {alt} aus"); g["amt"] = None
+    alt_x = alt or g.get("ex_partei")
+    cx = chef(s, alt_x) if alt_x else None
+    if cx and cx is not g: groll_person(cx, g["name"], 30)   # v338 (Lücke 140) früherer Parteifreund +30
     mils = sorted(m for m in nah if w[m] > 0) or [m0]
     name = f"Partei {g['name'].split()[-1]}"
     if name in W.PARTEIEN: name = f"Partei {m0} {s.datum.year}"
