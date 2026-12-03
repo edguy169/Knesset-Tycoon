@@ -72,6 +72,18 @@ def bilden(seed, s=None):
     if s is not None:
         from . import finanzen as _FI; _V.MITGLIED_SITZE.update(_FI.partei_sitze(s))   # v338 (Abweichung 35)
     try:
+        # v338 (Abweichung 13, Doc Sondierung) hat kein Kandidat eine Option mit Mehrheit, stehen die Minderheitsoptionen gleich in der
+        # Sondierung, Empfehlungen und Versuche laufen dann über sie (formation_tol mit Toleranz), statt erst nach einem ganzen Lauf
+        if "minderheit" not in AUS_REG:
+            if _V._MARKS is None: _V._MARKS = _V.sondierung()
+            if not any(all(x[0] for x in m.values()) for c, m in _V._MARKS.items()):
+                sys.argv = ["vtest.py", "1"] + REGELN + ["--toleranz", "--minderheit_nach_scheitern"]; _V._MARKS = None; _V._ANG.clear()
+                rt = _V.formation_tol(seed)
+                if rt["combo"]:
+                    P, T = _V.teile(rt["combo"])
+                    rt["combo"] = P; rt["tolerierer"] = T; rt.setdefault("marks", {})
+                    return rt
+                sys.argv = ["vtest.py", "1"] + REGELN; _V._MARKS = None; _V._ANG.clear()
         r = _V.formation(seed)
         if s is not None and _V.EMPF_GROLL:   # v338 (Abweichung 35) Groll aus verschiedenen Empfehlungen in einer gemeinsamen Liste
             from . import politiker as _PO
