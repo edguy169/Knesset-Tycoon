@@ -242,6 +242,8 @@ def einbringen(s):
                 if h in s.zufrieden: s.zufrieden[h] = max(0.0, s.zufrieden[h] + v)   # Abzug für den Eingriff (v ist negativ)
             from . import politiker as _PO; _PO.einbringen_groll(s, g, d, f)   # v338 (Lücke 36)
             from . import umfragen as _UM; _UM.gesetz_umfrage(s, partei, g)   # v338 (Lücke 44) Rang 4
+            if (g, d) in s._druck_kand:   # v338 (Befund 93) unter Druck höchstens einmal im Jahr eingebracht, gezählt ab dem Einbringen
+                s.__dict__.setdefault("druck_zuletzt", {})[g] = s.datum + datetime.timedelta(days=365)
             s.laufend = (f, g, d, s.datum + datetime.timedelta(weeks=4)); _schwarz_eingebracht(s, f, g, d)
             s.melde(f"{person or (partei if partei != _V.HAUPT[f] else f)} bringt {g} ein"); return
         s.melde(f"{f} passt")
@@ -676,6 +678,9 @@ def woche(s, neuwahl):
             if d_ < 1.0: continue
             for g_, r_ in _LDN.VERBESSERT.get(k_, []):
                 if g_ not in GZ.A.G or (s.laufend and s.laufend[1] == g_) or not GZ.bedingung_ok(s, g_, r_): continue
+                # v338 (Befund 93) auch im Notfall dasselbe Gesetz unter Druck höchstens einmal im Jahr, ein Budget nur bei Defizit unter 3 %
+                if g_ in getattr(s, "druck_zuletzt", {}) and s.datum < s.druck_zuletzt[g_]: continue
+                if r_ > 0 and g_ in _LDN.BUDGET and s.land["defizit"] >= 3: continue
                 if GZ.A.G[g_]["ressort"] in halter_ and halter_[GZ.A.G[g_]["ressort"]] is None: continue   # v338 (Abweichung 120)
                 h_ = halter_.get(GZ.A.G[g_]["ressort"]) or koal_[0]
                 if h_ not in koal_: continue
@@ -687,6 +692,7 @@ def woche(s, neuwahl):
                 else: s.laufend = (wer, g_, r_, s.datum + datetime.timedelta(weeks=4))
                 s.runden[wer] = s.runden.get(wer, 0) + 1; _schwarz_eingebracht(s, wer, g_, r_)
                 s.naechste_runde = s.datum + datetime.timedelta(weeks=8)
+                s.__dict__.setdefault("druck_zuletzt", {})[g_] = s.datum + datetime.timedelta(days=365)   # v338 (Befund 93)
                 s.melde(f"Notfall, {wer} bringt {g_} ein ({k_})"); _not_gesetzt = True; break
             if _not_gesetzt: break
     kg = s.regierung.get("kgesetz")
