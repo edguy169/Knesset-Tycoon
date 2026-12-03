@@ -217,7 +217,9 @@ def soziales(s):
     if g in A.G:
         mrd = [3.5, 7.0, 14.0][_opt_index(s, g)]
         za = min(100.0, 70 * (mrd / 7) ** 0.5); L["aufklaerung"] += _h(2) * (za - L["aufklaerung"])
-    zv = min(100.0, 60 * verhaeltnis(s, "Gesundheitsbudget") ** 0.25 * verhaeltnis(s, "Zuzahlungen") ** -0.1)
+    # v338 (Lücke 75) Versorgung nach Bedarf, mehr Rentner brauchen mehr (Anteil der Rentner 2015 durch jetzt hoch 0,5, S)
+    re_jetzt = sum(PROFIL[m]["re"] for m in MIL); re0 = getattr(s, "_re0", None) or re_jetzt; s._re0 = re0
+    zv = min(100.0, 60 * verhaeltnis(s, "Gesundheitsbudget") ** 0.25 * verhaeltnis(s, "Zuzahlungen") ** -0.1 * (re0 / max(1e-6, re_jetzt)) ** 0.5)
     if L["einsatz"] == "gross": zv -= 10
     L["versorgung"] += _h(1) * (zv - L["versorgung"])
     L["trend"] += 0.2 * (9.9 - L["trend"]) / 9.9 / 52
@@ -399,7 +401,7 @@ def proteste(s, rnd):
             unruhen_beginnen(s, m, rnd)
 
 def woche(s, rnd):
-    regionen(s); armee(s); wirtschaft(s); soziales(s); lebenslagen(s); sicherheit(s, rnd); proteste_kennzahlen(s, rnd); gewalt_innen(s, rnd); spannung(s, None); proteste(s, rnd); unruhen_woche(s); grundwert_usa(s)
+    regionen(s); armee(s); wirtschaft(s); soziales(s); lebenslagen(s); sicherheit(s, rnd); proteste_kennzahlen(s, rnd); gewalt_innen(s, rnd); spannung(s, None); proteste(s, rnd); unruhen_woche(s); gewalt_wichtigkeit(s); grundwert_usa(s)
     if s.datum.month in (1, 4, 7, 10) and s.datum.day <= 7: quartal(s)
     if s.datum.month == 12 and s.datum.day > 24: jahresende(s)
 
@@ -675,6 +677,9 @@ def lebenslagen(s):
         if k in ("re", "al", "an"): d -= 0.02 * max(0.0, L["inflation"] - 3)
         if k == "so" and s.einsatz and s.einsatz["umfang"] in ("groß", "Kontrolle"): d -= 0.05 * 10 * daempfung_zensur(s)     # Verluste (Mueller), 10 Tote je Woche (S), v338 Zensur dämpft
         if k == "re": d += 0.02 * (L["versorgung"] - 60) / 10
+        else: d += 0.01 * (L["versorgung"] - 60) / 10   # v338 (Lücke 75) Versorgung wirkt auf alle Lebenslagen, halb so stark (S)
+        if k in ("an", "el", "st") and hasattr(s, "wohnpreis"):   # v338 (Lücke 75) Wohnpreis auf Arbeitnehmer, Eltern, Studierende (S)
+            pv = sum(s.wohnpreis[r] / WOHNPREIS0[r] for r in s.wohnpreis) / max(1, len(s.wohnpreis)); d -= 0.02 * (pv - 1) * 10
         d -= 0.001 * (s.ll[k] - LL_START[k])
         s.ll[k] = max(0.0, min(100.0, s.ll[k] + d))
         s.ll_bezug[k] += _h(1) * (s.ll[k] - s.ll_bezug[k])
@@ -682,7 +687,13 @@ def lebenslagen(s):
         s.ll_russ_re = 0.02 * math.log2(verhaeltnis(s, "Rentenzuschlag für Einwanderer")) * 52
 
 def ergebnis(s, m):
-    """Teil Ergebnis der Laune, Zufriedenheit minus Bezugswert, eins zu eins, gewichtet mit dem Anteil der Lebenslage im Milieu."""
+    """Teil Ergebnis der Laune, Zufriedenheit minus Bezugswert, eins zu eins, gewichtet mit dem Anteil der Lebenslage im Milieu.
+    v338 (Lücke 75) dazu die Gewalt im Milieu, je Toten je 100.000 über dem Start −1 (S)."""
+    if not hasattr(s, "ll"): return 0.0
+    gew = -max(0.0, s.gewalt.get(m, 0) - GEWALT0.get(m, 0)) if hasattr(s, "gewalt") else 0.0
+    return _ergebnis(s, m) + gew
+
+def _ergebnis(s, m):
     if not hasattr(s, "ll"): return 0.0
     e = sum(PROFIL[m][k] / 100 * (s.ll[k] - s.ll_bezug[k]) for k in s.ll)
     if m == "Russischsprachige": e += PROFIL[m]["re"] / 100 * s.ll_russ_re * 0.1
@@ -717,6 +728,9 @@ def regionen(s):
     if s.datum.month == 1 and s.datum.day <= 7:
         # Wohnungsbau auf Staatsland 45.000 im Jahr nach Einwohnern, Hebel des Gesetzes, fertig nach drei Jahren. Privater Bau 0 bis zur Eichung (Ü)
         n = 45000 * (verhaeltnis(s, "Wohnungsbau") if "Wohnungsbau" in A.G else 1.0)
+        # v338 (Lücke 75) privater Bau, steigt mit dem Preis über 2015, die Mietpreisbremse bremst ihn auf Dauer (S)
+        pv = sum(s.wohnpreis[r] / WOHNPREIS0[r] for r in s.wohnpreis) / max(1, len(s.wohnpreis))
+        n += max(0.0, 10000 * (pv - 1) * 4) * (0.8 if opt_name(s, "Mietrecht") == "Mietpreisbremse" else 1.0)
         s.bau_pipeline.append((s.datum.replace(year=s.datum.year + 3), n))
     fertig = [x for x in s.bau_pipeline if x[0] <= s.datum]
     for d, n in fertig:
@@ -806,6 +820,12 @@ def proteste_kennzahlen(s, rnd):
 
 
 # ---- Einzeltäter und Anschläge auf Politiker (Proteste und Unruhen, v331) ----
+def gewalt_wichtigkeit(s):
+    """v338 (Lücke 75) hohe Gewalt hebt die Wichtigkeit von Freiheit und Ordnung, monatlich nach dem stärksten Druck (S)."""
+    if s.datum.toordinal() % 28 >= 7: return
+    d = max(druck_milieu(s, m)["gewalt"] for m in MIL)
+    if d > 0.3: _wichtig(s, "F", 0.05 * d)
+
 def gewalt_innen(s, rnd):
     from . import politiker as PO
     for m in ("Nationalreligiöse", "Traditionelle"):

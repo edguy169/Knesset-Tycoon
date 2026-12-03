@@ -129,6 +129,8 @@ def jahr(s):
     weg = 0.0
     for m in LD.MIL:
         f = max(0.75, min(3.0, 1 - _laune_milieu(s, m) / 40)) * LD.abwanderung_faktor(s, m)   # v338 (Lücke 48)
+        if m == "Säkulares Zentrum" and hasattr(s, "wohnpreis"):   # v338 (Lücke 75) Wohnpreis treibt die Abwanderung (S)
+            f *= (sum(s.wohnpreis[r] / LD.WOHNPREIS0[r] for r in s.wohnpreis) / max(1, len(s.wohnpreis))) ** 0.5
         for r in reg:
             x = basis * NEIGUNG[m] * alle[r][m] * f
             s.ausgewandert_neu[m] += x; weg += x
@@ -141,6 +143,9 @@ def jahr(s):
         umzug["Westjordanland"] = umzug.get("Westjordanland", 0) * LD.verhaeltnis(s, "Baubudget für Gemeinden in Judäa und Samaria")
     if LD.opt_name(s, "Außenposten") == "räumen": umzug["Westjordanland"] = umzug.get("Westjordanland", 0) - 2000
     if LD.opt_name(s, "Abzugsgesetz von 2005") != "gilt ganz": umzug["Westjordanland"] = umzug.get("Westjordanland", 0) + 1000
+    if hasattr(s, "wohnpreis"):   # v338 (Lücke 75) teure Regionen verlieren, je 10 % über 2015 2.000 im Jahr (S)
+        for r, w in s.wohnpreis.items():
+            if r in umzug: umzug[r] -= 20000 * (w / LD.WOHNPREIS0[r] - 1)
     for r, b in umzug.items():
         if r not in reg: continue
         tot = sum(alle[r].values())
