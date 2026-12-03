@@ -98,6 +98,20 @@ def gemeinsamer_staat(s):
         if hasattr(s, "raete"): s.raete["Gaza"] = {}
     s.melde("Gemeinsamer Staat, die Palästinenser in Judäa und Samaria und Gaza werden Bürger, Gaza wird eine eigene Region")
 
+# Geburtenrate je Milieu (Doc Zustandsdaten, Kinder je Frau), Russischsprachige wie Säkulare (Ü)
+GEBURT0 = {"Säkulares Zentrum": 2.2, "Säkulare Peripherie": 2.2, "Traditionelle": 2.2, "Nationalreligiöse": 3.13,
+           "Ultraorthodoxe": 6.9, "Russischsprachige": 2.2, "Arabische Bürger": 3.32, "Drusen": 2.19}
+
+def geburtenrate(s):
+    """v338 (Lücke 193, Doc Geburtenrate) jedes Milieu läuft auf ein Ziel zu, Start mal (Kindergeld durch Start) hoch 0,15,
+    Mutterschaftsurlaub und Kinderbetreuung leicht nach der Hebelregel, die Lücke halbiert sich in einem Jahr. Je Jahr gemerkt."""
+    g = s.__dict__.setdefault("geburt", dict(GEBURT0))
+    f = (LD.verhaeltnis(s, "Kindergeld") ** 0.15 if "Kindergeld" in LD.A.G else 1.0)
+    f *= LD.faktor(s, "Mutterschaftsurlaub", 1, "leicht") if "Mutterschaftsurlaub" in LD.A.G else 1.0
+    f *= LD.faktor(s, "Kinderbetreuung", 1, "leicht") if "Kinderbetreuung" in LD.A.G else 1.0
+    for m in g: g[m] += 0.5 * (GEBURT0[m] * f - g[m])
+    s.__dict__.setdefault("geburt_hist", {})[s.datum.year] = dict(g)
+
 def praegung(s):
     """v338 (Abweichung 71) jedes Jahr verschiebt sich die Spanne eines Milieus um den Anteil der Erstwähler mal der Stimmung der Achse
     in den Jahren davor (die Strömung, die gerade gilt). Bei den Jungen bleibt dieser Teil, er geht in die Grundspanne ein."""
@@ -148,6 +162,11 @@ def jahr(s):
             z = milsum[SAEK[0]] + milsum[SAEK[1]]
             for sm in SAEK: neu_m[sm] += x * milsum[sm] / z
         else: neu_m[m] += x
+    # v338 (Lücke 193) ab 2033 folgen die Erstwähler der Geburtenrate der Jahrgänge 18 Jahre vorher
+    geburtenrate(s)
+    gh = s.__dict__.get("geburt_hist", {}).get(s.datum.year - 18)
+    if gh:
+        for m in neu_m: neu_m[m] *= gh.get(m, GEBURT0[m]) / GEBURT0[m]
     for m, x in neu_m.items():
         for r in reg: alle[r][m] += x * alle[r][m] / milsum[m]
     # v338 (Abweichung 71, Doc Erstwähler) Bindung, sie bringen nur die halbe Bindung ihrer Herkunftsgruppe mit, die Bindung der

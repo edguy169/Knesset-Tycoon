@@ -41,7 +41,10 @@ def jahr(s):
         if m == "Ultraorthodoxe" and wu is not None: ziel *= {0: 0.9, 1: 1.0, 2: 1.05}.get(wu, 1.0)   # Ü
         p["st"] += (ziel - p["st"]) / 4
         # Eltern: Ziel nach Geburtenrate, über das Kindergeld genähert (Ü), ein Achtzehntel des Wegs
-        p["el"] += (p0["el"] * kinder ** 0.1 - p["el"]) / 18
+        # v338 (Lücke 203) Ziel der Eltern aus der Geburtenrate des Milieus gegen den Start
+        from . import bevoelkerung as _BV
+        gq = getattr(s, "geburt", {}).get(m, _BV.GEBURT0.get(m, 1.0)) / _BV.GEBURT0.get(m, 1.0)
+        p["el"] += (p0["el"] * gq - p["el"]) / 18
         # Soldaten und Reservisten: Dienstmonate durch Start, ein Fünftel des Wegs. Ultraorthodoxe 0, 2 oder 10
         if m == "Ultraorthodoxe" and wu is not None: ziel_so = {0: 10.0, 1: 2.0, 2: 0.0}.get(wu, 2.0)
         else: ziel_so = p0["so"] * dienst
