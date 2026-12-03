@@ -960,7 +960,9 @@ def regionen(s):
         s.bau_pipeline.append((s.datum.replace(year=s.datum.year + 3), n))
     fertig = [x for x in s.bau_pipeline if x[0] <= s.datum]
     for d, n in fertig:
-        for r in reg: s.bestand[r] += n * reg[r]["wb"] / tot / (s.ew0[r] / 0.73 / 3.3)   # Bestand 2015 = Einwohner durch 3,3
+        for r in reg:
+            if r not in s.bestand or r not in s.ew0: continue   # Gaza nach dem gemeinsamen Staat ohne Wohnungsmarkt (Ü)
+            s.bestand[r] += n * reg[r]["wb"] / tot / (s.ew0[r] / 0.73 / 3.3)   # Bestand 2015 = Einwohner durch 3,3
     s.bau_pipeline = [x for x in s.bau_pipeline if x[0] > s.datum]
     for r in reg:
         if r not in s.wohnpreis: continue
