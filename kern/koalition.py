@@ -135,6 +135,7 @@ def abstimmen(s):
         from . import land as _LDV; s._betrag_vorher = {g: _LDV.verhaeltnis(s, g)}   # v338 (Lücke 23) Betrag vor dem Beschluss
         GZ.anwenden(g, d, s.erledigt)
         if g == "Sperrklausel": from . import land as _LD; _LD.huerde_setzen(s)
+        from . import land as _LD2; _LD2.einmalig(s, g, d)   # v338 (Lücke 48)
         s._d = d; _n = len(s.reize); s._beschluss_aerger = {}; milieus.beschluss(s, g, vorher)
         from . import beliebtheit; beliebtheit.gesetz(s, g, _n)
         from . import themen; themen.empoerung_beschluss(s, g, d)

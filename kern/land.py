@@ -238,6 +238,7 @@ def sicherheit(s, rnd):
             if ab: brems *= 1.25
             brems *= (verhaeltnis(s, "Verteidigungsbudget") ** -0.1)
         if e == "Hamas":
+            brems *= {"öffnen": 1.25, "vollständig": 0.9}.get(opt_name(s, "Abriegelung von Gaza"), 1.0)   # v338 (Lücke 48)
             if bez_aj < 20: brems *= 1 + (20 - bez_aj) / 20
             if bez_aj > 55: brems *= 1 - (bez_aj - 55) / 90
         b["basis"] += a * a_e * rueck * (100 - b["basis"]) / 100 * brems
@@ -358,6 +359,7 @@ def spannung(s, L):
         fr = sum(r[1] * 0.5 ** ((r[3] if len(r) > 3 else 0) / 1.0) for r in s.reize if r[0] == m and r[1] > 0)
         v = (an["kompr"] + an.get("boykott", 0)) * 100 + 1.5 * aerg - fr
         if m == "Arabische Bürger": v += bedrohung(s, "Judäa und Samaria") - 35
+        v += spannung_gesetze(s).get(m, 0.0)   # v338 (Lücke 48)
         s.spannung[m] = max(0.0, v)
 
 def proteste(s, rnd):
@@ -644,7 +646,7 @@ def lebenslagen(s):
             d += 0.02 * r * (math.log2(verhaeltnis(s, g)) if ist_betrag(g) else stufen(s, g))
         if k in ("an", "se"): d -= 0.02 * (L["arbeitslos"] - 5.3)
         if k in ("re", "al", "an"): d -= 0.02 * max(0.0, L["inflation"] - 3)
-        if k == "so" and s.einsatz and s.einsatz["umfang"] in ("groß", "Kontrolle"): d -= 0.05 * 10     # Verluste (Mueller), 10 Tote je Woche (S)
+        if k == "so" and s.einsatz and s.einsatz["umfang"] in ("groß", "Kontrolle"): d -= 0.05 * 10 * daempfung_zensur(s)     # Verluste (Mueller), 10 Tote je Woche (S), v338 Zensur dämpft
         if k == "re": d += 0.02 * (L["versorgung"] - 60) / 10
         d -= 0.001 * (s.ll[k] - LL_START[k])
         s.ll[k] = max(0.0, min(100.0, s.ll[k] + d))
@@ -719,9 +721,17 @@ def lage_reiz(s, einheit, staerke, rakete=False):
     for r in voll: s.lage_reize[r].append([staerke * abw])
     for r in teil: s.lage_reize[r].append([staerke * 0.5 * abw])
 
+def opt_name(s, g):
+    if g not in A.G or not A.G[g]["achsen"]: return None
+    e = next(iter(A.G[g]["achsen"].values()))
+    return None if e["betrag"] else e["opts"][e["start"]][0]
+
 def armee(s):
     z = 70.8 * verhaeltnis(s, "Verteidigungsbudget") ** 0.25
     if "Wehrdienst für Ultraorthodoxe" in A.G: z *= 1 + 0.05 * stufen(s, "Wehrdienst für Ultraorthodoxe")
+    # v338 (Lücke 48) Wehrdienstdauer und Berufssoldaten auf den Zustand der Armee (S)
+    if "Wehrdienstdauer" in A.G: z *= verhaeltnis(s, "Wehrdienstdauer") ** 0.1
+    z *= {"halbe Zahl": 0.95, "doppelte Zahl": 1.05}.get(opt_name(s, "Zahl der Berufssoldaten"), 1.0)
     s.armee += _h(1) * (z - s.armee)
     if s.einsatz and s.einsatz["umfang"] in ("groß", "Kontrolle"): s.armee -= 1.0
 
@@ -853,3 +863,59 @@ def huerde_setzen(s):
     SZ.HUERDE = A.SPERR_WERTE[A.G["Sperrklausel"]["achsen"]["F"]["start"]]
     if "block3" in sys.modules: sys.modules["block3"].HUERDE = SZ.HUERDE * 100
     s.melde(f"Sperrklausel jetzt {SZ.HUERDE * 100:.2f} %")
+
+
+# ---- v338 (Lücke 48) weitere Wirkungen je Gesetz ----
+_AR, _UO, _NR, _SZ, _DR = "Arabische Bürger", "Ultraorthodoxe", "Nationalreligiöse", "Säkulares Zentrum", "Drusen"
+SPANNUNG_G = {   # (Gesetz, Option) -> Milieu -> Punkte Innere Spannung (S, 10 je Pfeil), gegen den Start gerechnet
+    ("Nationalstaatsgesetz", "ja"): {_AR: 10, _DR: 10}, ("Staat aller Bürger", "ja"): {_AR: -10},
+    ("Wehrdienst für Ultraorthodoxe", "Pflicht mit Strafen"): {_UO: 10}, ("Zivildienst für arabische Bürger", "ja"): {_AR: 10},
+    ("Befugnisse von Polizei und Sicherheitsdienst", "ohne Erlaubnis und Demonstrationsverbote"): {_AR: 10, _UO: 5, _SZ: 5},
+    ("Jüdisches Gebet auf dem Tempelberg", "ja"): {_AR: 10},
+    ("Familienzusammenführung und Staatsbürgerschaft", "Entzug mit Ausweisung bei Illoyalität"): {_AR: 10},
+    ("Richterwahl und Gerichte", "Regierungsmehrheit wählt und Knesset überstimmt"): {_SZ: 10},
+    ("Außenposten", "räumen"): {_NR: 10}, ("Durchsetzung gegen illegales Bauen", "Kaminitz-Gesetz"): {_AR: 10},
+    ("Durchsetzung gegen illegales Bauen", "Anerkennung und Legalisierung"): {_AR: -5},
+    ("Wahlen verschieben", "ja"): {m: 10 for m in MIL}}
+SPANNUNG_BETRAG = {"Förderprogramm für arabische und drusische Gemeinden": {_AR: -5, _DR: -5},
+                   "Bebauungspläne für arabische und drusische Orte": {_AR: -5, _DR: -5}}
+
+def spannung_gesetze(s):
+    out = {}
+    for (g, o), d in SPANNUNG_G.items():
+        if opt_name(s, g) == o:
+            for m, x in d.items(): out[m] = out.get(m, 0.0) + x
+    for g, d in SPANNUNG_BETRAG.items():
+        if g in A.G and stufen(s, g) > 0:
+            for m, x in d.items(): out[m] = out.get(m, 0.0) + x
+    if not hasattr(s, "spannung_g0"): s.spannung_g0 = dict(out)
+    return {m: out.get(m, 0.0) - s.spannung_g0.get(m, 0.0) for m in set(out) | set(s.spannung_g0)}
+
+def abwanderung_faktor(s, m):
+    """Einkommensteuer hebt die Abwanderung von Arbeitskräften, Richterwahl mit Regierungsmehrheit die der Säkularen, Zivilehe senkt sie (S)."""
+    f = 1.0
+    for g in ("Einkommensteuer niedrig und mittel", "Einkommensteuer hoch"):
+        if g in A.G: f *= verhaeltnis(s, g) ** 0.2
+    if m == _SZ:
+        f *= {"Regierungsmehrheit wählt und Knesset überstimmt": 1.3, "Politiker in der Mehrheit": 1.1}.get(opt_name(s, "Richterwahl und Gerichte"), 1.0)
+        f *= {"für alle": 0.95, "für alle mit Ehe für alle": 0.93}.get(opt_name(s, "Zivilehe"), 1.0)
+    return f
+
+def daempfung_medien(s):
+    """Aufsicht über öffentliche Medien ja dämpft, wie stark Skandale wirken (S ×0,75)."""
+    return 0.75 if opt_name(s, "Staatliche Aufsicht über öffentliche Medien") == "ja" else 1.0
+
+def daempfung_zensur(s):
+    """Militärzensur ja dämpft, wie stark Verluste auf die Zufriedenheit wirken (S ×0,75)."""
+    return 0.75 if opt_name(s, "Militärzensur") == "ja" else 1.0
+
+def einmalig(s, g, d):
+    """Einmalige Wirkungen beim Beschluss."""
+    o = opt_name(s, g)
+    if g == "Staatsunternehmen" and o == "privatisieren":
+        s.land["schuld"] -= 10.0 / s.land["bip"] * 100; s.land["welt"] += 0.3   # einmalig Einnahmen und Wachstum (S)
+        for m in MIL: aerger(s, m, 2.0 * PROFIL[m]["an"] / 50)                     # Arbeitnehmer unzufriedener
+    if g == "Beitritt zum Atomwaffensperrvertrag" and o == "ja":
+        reiz_beziehung(s, "EU", 1); reiz_beziehung(s, "Ägypten und Jordanien", 1)
+    if g == "Gebetsbereich für alle Strömungen an der Klagemauer" and o == "ja": reiz_beziehung(s, "USA", 1)
+    if g == "Ausnahmezustand" and o == "aufgehoben": s.land["aufklaerung"] -= 3   # Verwaltungshaft fällt weg (S)

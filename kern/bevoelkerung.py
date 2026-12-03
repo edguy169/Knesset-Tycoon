@@ -113,7 +113,7 @@ def jahr(s):
     basis = 12200 / sum(NEIGUNG[m] * milsum[m] for m in LD.MIL)
     weg = 0.0
     for m in LD.MIL:
-        f = max(0.75, min(3.0, 1 - _laune_milieu(s, m) / 40))
+        f = max(0.75, min(3.0, 1 - _laune_milieu(s, m) / 40)) * LD.abwanderung_faktor(s, m)   # v338 (Lücke 48)
         for r in reg:
             x = basis * NEIGUNG[m] * alle[r][m] * f
             s.ausgewandert_neu[m] += x; weg += x

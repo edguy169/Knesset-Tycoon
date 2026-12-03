@@ -22,6 +22,8 @@ G["Sperrklausel"] = {"ressort": "Inneres", "achsen": {"F": {"betrag": False, "op
 SPERR_WERTE = [0.01, 0.015, 0.02, 0.0325, 0.04]
 G["Öffentliche Diplomatie und Diaspora"] = {"ressort": "Außen", "achsen": {"N": {"betrag": True, "start": 20.0}}}
 G["Berufsarmee"] = {"ressort": "Verteidigung", "achsen": {}}
+G["Gebetsbereich für alle Strömungen an der Klagemauer"] = {"ressort": "Religionsangelegenheiten", "achsen": {"R": {"betrag": False,
+    "opts": [["ja", -20.0], ["nein", 20.0]], "start": 1}}}   # v338 (Lücke 48) fehlte, Doc Gesetzesliste und Achsenwerte
 # Beträge ohne starke Achse, Haltung aus der Wirkung (Achsenwerte je Option, Wirkung statt Achse), jede Stufe 10 % des Betrags
 WIRKUNG = {"Forschung und Innovation": "Bildung", "Polizeibudget": "Inneres", "Straßen und Bahn": "Bau, Verkehr und Infrastruktur",
            "Förderung erneuerbarer Energien": "Bau, Verkehr und Infrastruktur"}

@@ -10,6 +10,7 @@ RISIKO = {"Loyalist": .5, "Karrierist": 1, "Egoist": 1.5, "Überzeugter": .5, "V
 MINISTER = lambda p: p.get("amt") and p["amt"] not in ("Bürgermeister", "Staatspräsident", "Oppositionsführer")
 
 def neu(s):
+    _SPIEL[0] = s
     s.verfahren = []      # [name, stufe, bis, ...]
     s.chroniken = {"Partei": {}, "Regierungen": [], "Ämter": []}
     s.spenden = []        # (partei, jahr) angenommen
@@ -29,7 +30,12 @@ def gesperrt(s, p):
     return p.get("sperre_bis") and s.datum.isoformat() < p["sperre_bis"]
 
 def _bel(p, d):
-    from . import beliebtheit; beliebtheit.stoss(p, d)
+    from . import beliebtheit
+    from . import land as _LD
+    s = _SPIEL[0]
+    if d < 0 and s is not None: d *= _LD.daempfung_medien(s)   # v338 (Lücke 48) Medienaufsicht dämpft Skandale
+    beliebtheit.stoss(p, d)
+_SPIEL = [None]
 
 def _partner_zufriedenheit(s, partei, d):
     from .regierung import FRAKTION_DER_LISTE
