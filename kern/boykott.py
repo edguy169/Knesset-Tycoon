@@ -1,5 +1,5 @@
 """v338 (Lücke 19, Doc Laune und Tempo Zeile Boykott) Wege in den Boykott und heraus. Schätzwerte (S) wie im Doc."""
-import math
+import math, sys
 from . import waehler as W, modell as MM
 
 def _verschieben(s, m, von, nach, x):
@@ -33,7 +33,8 @@ def wahl(s):
                      + Wd["feld_rest"].get((r, m), 0.0) + Wd["netz"].get(m, 0.0) + Wd["netz_rest"].get(m, 0.0))
                 x += W.M.D["regionen"][r]["wb"] * W.M.D["regionen"][r]["anteile"][m] / tot * w / (w + 50)
             a = 100 * float(um.get(L, 0.0)); pf = 0.5 * (1 + math.erf((SZ.HUERDE * 100 - a) / (0.8 * math.sqrt(2))))
-            best = max(best, x * (1 - pf))
+            prot = 1.5 if any(sys.modules["abgeleitet"].TYP.get(p) == "Protest" for p in d["ps"]) else 1.0   # v338 (Lücke 42)
+            best = max(best, x * (1 - pf) * prot)
         if best > 0 and _verschieben(s, m, "boykott", "kompr", 0.10 * b * best) > 0: bewegt = True
     if bewegt: _neu_rechnen(s)
 

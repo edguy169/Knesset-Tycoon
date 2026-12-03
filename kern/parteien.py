@@ -137,3 +137,44 @@ def haltung_aendern(s):
                         s.gruppen_groll[(fr, m, a)] = min(100.0, s.gruppen_groll.get((fr, m, a), 0.0) + ACHSE_GROLL[stufen[m]])
             s.haltung_seit[(p, g)] = s.datum + datetime.timedelta(days=365)
             s.melde(f"{p} ändert die Haltung zu {g} auf {'dafür' if neu > 0 else ('dagegen' if neu < 0 else 'neutral')}")
+
+# ---- v338 (Lücke 42) Parteityp neu bestimmen (Doc Parteitypen, Reihenfolge beim Neubestimmen ohne Stufe 1 und 2) ----
+def typ_neu(s, p, anlass=""):
+    """Stufe 3 Brücke, wenn die Zielmilieus bei 0 zueinander stehen, Stufe 4 Klientel, wenn die Partei Kerninteressen höher gewichtet
+    als die Achsen, sonst Programm. Gemessen an den Milieus der Mitglieder (Ü: Zielmilieus)."""
+    A = _A()
+    ziel = A.ZIEL.get(p) or []
+    alt = A.TYP.get(p)
+    if len(ziel) >= 2 and all(A.REL[a].get(b, 0) == 0 for i, a in enumerate(ziel) for b in ziel[i + 1:]): neu = "Brücke"
+    else:
+        ki = sum(1 for g in A.KI_MIL if A.ki_eigen(p, g) and A.haltung(p, g) != 0)
+        kern = sum(1 for a, v in A.ST.get(p, {}).items() if v == 3)
+        neu = "Klientel" if ki >= 2 and ki > kern else "Programm"
+    if neu != alt:
+        A.TYP[p] = neu
+        if neu == "Klientel": MM.KLIENTEL.add(p)
+        else: MM.KLIENTEL.discard(p)
+        s.melde(f"{p} wird {neu}partei" + (f" ({anlass})" if anlass else ""))
+
+def protest_regiert(s):
+    """Nach der ersten Regierungsbeteiligung einer Protestpartei wird ihr Typ neu bestimmt."""
+    A = _A()
+    from .regierung import _V
+    for f in s.regierung.get("koalition") or ():
+        for p in _V.MITGLIEDER.get(f, [_V.HAUPT.get(f)]):
+            if p and A.TYP.get(p) == "Protest": typ_neu(s, p, "erste Regierungsbeteiligung")
+
+def protest_ziele(s):
+    """Protestparteien nehmen als Zielmilieus die bis zu 4 Milieus, deren Lebenslagen am unzufriedensten mit der Regierung sind
+    (−1 und −2 gelten weiter). Jährlich (Ü)."""
+    A = _A()
+    from . import land as LD
+    unz = sorted(W.MIL, key=lambda m: LD.ergebnis(s, m))
+    for p, t in list(A.TYP.items()):
+        if t != "Protest" or p not in MM.ZIELMILIEUS: continue
+        ziel = []
+        for m in unz:
+            if len(ziel) >= 4: break
+            if all(A.REL[m].get(z, 0) > -1 for z in ziel): ziel.append(m)
+        if ziel and sorted(ziel) != sorted(MM.ZIELMILIEUS[p]):
+            MM.ZIELMILIEUS[p] = list(ziel); A.D["ZIEL"][p] = list(ziel)

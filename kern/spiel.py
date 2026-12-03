@@ -106,6 +106,7 @@ def _nach_wahl(s, anteile):
     s.gescheitert = {p for p, v in va.items() if v >= 1.5 and not s.sitze_parteien.get(p) and p not in buendnis.RUHEND
                      and p not in getattr(s, "verzicht", set())}
     buendnis.nach_wahl(s)
+    politiker.chef_nach_wahl(s, s.zufall)   # v338 (Lücke 41)
     s.wahlen_gezaehlt = getattr(s, "wahlen_gezaehlt", 0) + 1
 
 def _regierung_bilden(s):
@@ -163,6 +164,8 @@ def woche(s):
         from . import profil; profil.jahr(s)   # v337 (C)
         if "boykott" not in AUS: from . import boykott; boykott.jahr(s)   # v338 (Lücke 19)
         from . import verhaeltnisse as _VH; _VH.jahr(s)   # v338 (Lücke 28)
+        politiker.rat_ablegen(s, s.zufall)                 # v338 (Lücke 41)
+        from . import parteien as _PA; _PA.protest_ziele(s)   # v338 (Lücke 42)
     themen.woche(s, s.zufall)
     koalition.woche(s, neuwahl)
     milieus.woche(s)

@@ -226,7 +226,7 @@ def austritte(s):
             s.melde(f"{p['name']} wechselt von {p['partei']} zu {ziel} (Groll {round(g)})")
             p["partei"] = ziel; p["fraktion"] = FRAKTION_DER_PARTEI.get(ziel)
         elif ohne is not None and g >= ohne:
-            s.melde(f"{p['name']} tritt aus {p['partei']} aus (Groll {round(g)})"); p["partei"] = None; p["fraktion"] = None
+            s.melde(f"{p['name']} tritt aus {p['partei']} aus (Groll {round(g)})"); p["partei"] = None; p["fraktion"] = None; p["ex"] = True
 
 def zustimmung(p, m, a_kurz, groll=0.0, stripp=False):
     z = pw(p) / 10 + (20 if p["milieu"] == m else 0) + (10 if ANT_KURZ.get(p["anteil"]) == a_kurz else 0) - groll / 2
@@ -265,12 +265,65 @@ def abstimmung(s, partei, a, b, rnd, abzug=True):
         ges += w; stb += w if zb > za else 0
     return stb > ges / 2
 
-def nachfolge(s, partei, rnd):
+def rat(s):
+    """v338 (Lücke 41) Parteien mit religiösem Rat, zum Start Shas, UTJ und als Ausnahme Ra'am."""
+    if not hasattr(s, "rat"): s.rat = {"Shas", "UTJ", "Ra'am"}
+    return s.rat
+
+def chef_wechsel(s, partei, alt, neu_):
+    """v338 (Lücke 41) Der neue Chef übernimmt das Amt des alten. Gruppen, die weder Milieu noch Anteil des Neuen teilen, +15 Groll.
+    Wechsel beim Ministerpräsidenten löst eine Nachverhandlung aus."""
+    if alt and alt.get("amt") and alt["amt"] not in ("Staatspräsident",):
+        if neu_.get("amt") == "Bürgermeister": s.melde(f"{neu_['name']} gibt das Bürgermeisteramt ab und geht in die nationale Politik")
+        neu_["amt"], alt["amt"] = alt["amt"], None
+    f = FRAKTION_DER_PARTEI.get(partei)
+    if f:
+        kurz = {"pragmatisch": "prag", "prinzipientreu": "prinz", "kompromisslos": "kompr"}[neu_["anteil"]]
+        for m, a, w in gruppen(f):
+            if m != neu_["milieu"] and a != kurz: s.gruppen_groll[(f, m, a)] = min(100.0, s.gruppen_groll.get((f, m, a), 0.0) + 15)
+    koal = s.regierung.get("koalition") or ()
+    if koal and _V.HAUPT.get(koal[0]) == partei: s.nachverhandeln = True
+    if A.TYP.get(partei) == "Personen":
+        from . import parteien; parteien.typ_neu(s, partei, "Chefwechsel")
+
+def nachfolge(s, partei, rnd, alt=None):
     ps = sorted([p for p in aktive(s, partei) if not p["chef"] and not (p.get("sperre_bis") and s.datum.isoformat() < p["sperre_bis"])], key=lambda p: -pw(p))
     if not ps: return
-    neu_ = ps[0] if len(ps) == 1 else (ps[1] if abstimmung(s, partei, ps[0], ps[1], rnd, abzug=False) else ps[0])
-    if len(ps) > 1: groll_person(ps[0] if neu_ is ps[1] else ps[1], neu_["name"], 15)
+    alt = alt or next((x for x in s.politiker if x.get("partei") == partei and x.get("chef")), None)
+    if partei in rat(s) or A.TYP.get(partei) == "Personen" or len(ps) == 1: neu_ = ps[0]   # v338 Rat oder Personenpartei, höchster Politikerwert
+    else:
+        neu_ = ps[1] if abstimmung(s, partei, ps[0], ps[1], rnd, abzug=False) else ps[0]
+        groll_person(ps[0] if neu_ is ps[1] else ps[1], neu_["name"], 15)
+    if alt: alt["chef"] = False
     neu_["chef"] = True; s.melde(f"{neu_['name']} wird Chef von {partei}")
+    chef_wechsel(s, partei, alt, neu_)
+
+def chef_nach_wahl(s, rnd):
+    """v338 (Lücke 41) Nach jeder Knessetwahl. Ein Loyalist tritt zurück, wenn die Partei mindestens ein Drittel ihrer Sitze verliert.
+    Bei einer Partei mit Rat setzt der Rat den mit dem höchsten Politikerwert an die Spitze."""
+    h = getattr(s, "sitze_hist", None) or []
+    for partei in {p["partei"] for p in aktive(s) if p["partei"]}:
+        ch = chef(s, partei)
+        if partei in rat(s):
+            ps = sorted(aktive(s, partei), key=lambda p: -pw(p))
+            if ps and ch is not ps[0]:
+                if ch: ch["chef"] = False
+                ps[0]["chef"] = True; s.melde(f"Der Rat setzt {ps[0]['name']} an die Spitze von {partei}"); chef_wechsel(s, partei, ch, ps[0])
+            continue
+        if ch and ch["typ"] == "Loyalist" and len(h) >= 2 and h[-2].get(partei, 0) >= 3 and h[-1].get(partei, 0) <= h[-2][partei] * 2 / 3:
+            ch["chef"] = False; s.melde(f"{ch['name']} tritt nach der Niederlage als Chef von {partei} zurück"); nachfolge(s, partei, rnd, alt=ch)
+            n = chef(s, partei)
+            if n and ch.get("amt") and not n.get("amt"): pass
+
+def rat_ablegen(s, rnd):
+    """Zufallsereignis 2 % je Jahr für Parteien mit Rat, zu deren Zielmilieus die Ultraorthodoxen nicht gehören. Politiker der
+    Partei aus den Zielmilieus bekommen Groll wie bei einer Entscheidung gegen eine Kernachse (Ü: +30 mal Anteil)."""
+    for partei in list(rat(s)):
+        if "Ultraorthodoxe" in (A.ZIEL.get(partei) or []): continue
+        if rnd.random() < 0.02:
+            s.rat.discard(partei); s.melde(f"{partei} legt den Rat ab")
+            for p in aktive(s, partei):
+                if p["milieu"] in (A.ZIEL.get(partei) or []): groll_partei(p, partei, 30 * ANTF[p["anteil"]])
 
 def _sitz_bilanz(s, partei):
     h = getattr(s, "sitze_hist", None) or []
@@ -283,7 +336,10 @@ def herausforderungen(s, rnd):
     if s.datum.toordinal() % 28 >= 7: return   # Chance alle 4 Wochen
     nw = getattr(s, "wahlen_gezaehlt", 0)
     for partei in {p["partei"] for p in aktive(s) if p["partei"]}:
-        if partei in ("Shas", "UTJ", "Ra'am") or s.ruhe_bis.get(partei, s.datum) > s.datum: continue
+        if s.ruhe_bis.get(partei, s.datum) > s.datum: continue
+        if partei in rat(s):
+            # v338 (Lücke 41) Partei mit Rat, keine Herausforderung, der Herausforderer verhält sich wie in einer Personenpartei
+            pass
         ch = chef(s, partei)
         if not ch: continue
         bil = _sitz_bilanz(s, partei)
@@ -307,12 +363,12 @@ def herausforderungen(s, rnd):
                 if sum(w_ for m, a, w_ in grs if s.gruppen_groll.get((f, m, a), 0) >= 40) >= ges / 2: q = .15
             if not (q and rnd.random() < q): continue
             s.ruhe_bis[partei] = s.datum + datetime.timedelta(days=365)
-            if A.TYP.get(partei) == "Personen":
+            if A.TYP.get(partei) == "Personen" or partei in rat(s):
                 # der Chef lehnt eine Wahl des Vorsitzes ab, mit Alternative tritt der Herausforderer aus, sonst Groll
                 alt = [x for x in A.POS if x != partei and FRAKTION_DER_PARTEI.get(x) and (summe_beitritt(s, p, x) or -1) >= 0]
                 if alt:
                     s.melde(f"{p['name']} verlangt eine Wahl des Vorsitzes von {partei}, {ch['name']} lehnt ab, {p['name']} tritt aus")
-                    p["partei"] = None; p["fraktion"] = None; p["amt"] = None
+                    p["partei"] = None; p["fraktion"] = None; p["ex"] = True; p["amt"] = None
                 else:
                     groll_person(p, ch["name"], 30 * UEBERG[p["typ"]])
                     s.melde(f"{p['name']} verlangt eine Wahl des Vorsitzes von {partei}, {ch['name']} lehnt ab")
@@ -320,9 +376,7 @@ def herausforderungen(s, rnd):
             gew = abstimmung(s, partei, ch, p, rnd)
             if gew:
                 ch["chef"] = False; p["chef"] = True; groll_person(ch, p["name"], 30)
-                if p["amt"] == "Bürgermeister": p["amt"] = None; s.melde(f"{p['name']} gibt das Bürgermeisteramt ab und geht in die nationale Politik")
-                if ch["amt"] == "Ministerpräsident": p["amt"], ch["amt"] = "Ministerpräsident", None
-                s.melde(f"{p['name']} stürzt {ch['name']} als Chef von {partei}")
+                s.melde(f"{p['name']} stürzt {ch['name']} als Chef von {partei}"); chef_wechsel(s, partei, ch, p)
                 ch["wartet"] = nw
             else:
                 groll_person(p, ch["name"], 30); groll_person(ch, p["name"], 30); p["wartet"] = nw
@@ -344,7 +398,7 @@ def fluegel(s, rnd):
             fl = {(mm, aa) for mm, aa, w in grs if s.gruppen_groll.get((f, mm, aa), 0) >= 80}
             for p in aktive(s):
                 if p["partei"] in mitgl and not p["chef"] and (p["milieu"], {"pragmatisch": "prag", "prinzipientreu": "prinz", "kompromisslos": "kompr"}[p["anteil"]]) in fl:
-                    s.melde(f"{p['name']} tritt aus {p['partei']} aus"); p["partei"] = None; p["fraktion"] = None; p["amt"] = None
+                    s.melde(f"{p['name']} tritt aus {p['partei']} aus"); p["partei"] = None; p["fraktion"] = None; p["ex"] = True; p["amt"] = None
             for k in [k for k in s.gruppen_groll if k[0] == f and s.gruppen_groll[k] >= 80]: s.gruppen_groll[k] = 0.0
             continue
         # v338 (Lücke 37) nur passende Gruppen bilden einen Flügel, ihre Milieus stehen nicht bei −1 oder −2 und jede liegt in den
@@ -632,7 +686,7 @@ def eintritte(s):
             if p["typ"] in ("Egoist", "Volkstribun") and p["bek"] >= 60: continue   # ohne Angebot nur, wenn er nicht gründen kann
             werte = []
             for q in A.POS:
-                if not FRAKTION_DER_PARTEI.get(q) or q in ("Shas", "UTJ"): continue
+                if not FRAKTION_DER_PARTEI.get(q) or (q in rat(s) and p.get("ex")): continue   # Rat nimmt niemanden aus einer anderen Partei
                 v = summe_beitritt(s, p, q)
                 if v is not None and v + hv(p, q) >= (5 if p["typ"] == "Strippenzieher" else 0): werte.append((v + hv(p, q), q))
             for v, ziel in sorted(werte, reverse=True):
@@ -650,7 +704,7 @@ def eintritte(s):
         best = None
         for p in aktive(s):
             if p["partei"] == partei or p["amt"] or p.get("chef") or p["amt"] == "Staatspräsident": continue
-            if p["partei"] and partei in ("Shas", "UTJ"): continue          # Partei mit Rat nimmt niemanden aus einer anderen Partei
+            if (p["partei"] or p.get("ex")) and partei in rat(s): continue          # Partei mit Rat nimmt niemanden aus einer anderen Partei
             if p.get("geworben_bis") and s.datum < p["geworben_bis"]: continue
             if p.get("abkuehlung") and str(s.datum) < p["abkuehlung"]: continue   # 3 Jahre Abkühlung nach der Armee
             neu = summe_beitritt(s, p, partei, angebot)

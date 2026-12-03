@@ -16,6 +16,8 @@ def start(s, r):
     m = (r.get("marks") or {}).get(r["combo"], {})
     s.regierung["tolerierer"] = tuple(r.get("tolerierer") or ())
     from . import politiker as _PO; _PO.koalition_groll(s)   # v338 (Lücke 36)
+    from . import parteien as _PA; _PA.protest_regiert(s)   # v338 (Lücke 42)
+    if getattr(s, "nachverhandeln", False): s.nachverhandeln = False
     if s.regierung["tolerierer"]: s.regierung["minderheit"] = True
     for f in r["combo"][1:]:
         summe = m.get(f, (True, 0.0))[1]
@@ -338,6 +340,9 @@ def woche(s, neuwahl):
         for q in list(s.zufrieden):
             if m in (GZ.A.ZIEL.get(_V.HAUPT.get(q)) or []): s.zufrieden[q] = max(0.0, s.zufrieden[q] - 5 * stf)
     s._emp_alt = dict(emp)
+    if getattr(s, "nachverhandeln", False):
+        s.nachverhandeln = False; s.misstrauen_pause = None; s.melde("Neuer Chef beim Ministerpräsidenten, Nachverhandlung")
+        if misstrauen(s): return    # v338 (Lücke 41)
     if s.laufend and s.datum >= s.laufend[3]: abstimmen(s)
     kg = s.regierung.get("kgesetz")
     if kg and s.datum > kg["frist"] and not (s.laufend and len(s.laufend) > 4): _kg_bruch(s, kg, "Frist verpasst")

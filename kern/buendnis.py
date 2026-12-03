@@ -117,6 +117,7 @@ def zusammenlegen(s, klein, gross, art):
             for m in A.ZIEL[klein]:
                 if m not in A.ZIEL[gross]: A.ZIEL[gross].append(m)
         parteien.fusion_haltung(gross, gross, klein)
+        if A.TYP.get(gross) == "Personen" or A.TYP.get(gross) != A.TYP.get(klein): parteien.typ_neu(s, gross, "Fusion")   # v338 (Lücke 42)
     _ruhen(klein)
     # Politiker gehen mit, beim Anschluss bleibt der Chef der größeren, bei der Fusion wählen die Gruppen unter beiden (Ü nach Politikerwert)
     ck, cg = PO.chef(s, klein), PO.chef(s, gross)

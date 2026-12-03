@@ -111,7 +111,7 @@ def sperre(s, p, jahre, grund):
     s.melde(f"{p['name']} ist {jahre} Jahre gesperrt ({grund})"); lauf(s, p, f"gesperrt bis {p['sperre_bis'][:4]} ({grund})")
     if MINISTER(p) or p.get("amt") == "Bürgermeister": p["amt"] = None
     if p.get("chef") and p.get("partei"):
-        p["chef"] = False; nachfolge(s, p["partei"], s.zufall); chronik(s, p["partei"], f"Chef {p['name']} gesperrt")
+        p["chef"] = False; nachfolge(s, p["partei"], s.zufall, alt=p); chronik(s, p["partei"], f"Chef {p['name']} gesperrt")
 
 def begnadigung(s, p, rnd, nach_urteil):
     from . import land as LD
