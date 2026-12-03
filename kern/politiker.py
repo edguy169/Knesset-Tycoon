@@ -288,6 +288,8 @@ def woche(s, rnd):
             rest = 0.5 * p.get("groll_max", {}).get(k, p["groll_person"][k]) if p["nachtragend"] == "nachtragend" else 0.0
             fa_ = {"pragmatisch": 2.0, "prinzipientreu": 1.0, "kompromisslos": 0.5}[p["anteil"]]   # v338 (Lücke 96)
             p["groll_person"][k] = max(rest, p["groll_person"][k] - 0.125 * NACHTR[p["nachtragend"]] * fa_)
+        for k in list(p.get("groll_kommunal") or {}):   # v338 (Abweichung 244) kommunaler Pokergroll baut gleich ab
+            p["groll_kommunal"][k] = min(p["groll_kommunal"][k], p["groll_person"].get(k, 0.0))
     for k in list(s.gruppen_groll):
         fa = {"prag": 2, "prinz": 1, "kompr": .5}[k[2]]
         s.gruppen_groll[k] = max(0.0, s.gruppen_groll[k] - 1.25 * fa)

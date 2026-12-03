@@ -120,7 +120,8 @@ class Rat:
             if bm: vh = bm["name"]
         if vh is None:
             ck = _PO.chef(sp, self.H[kopf]); vh = ck["name"] if ck else None
-        return float(cu["groll_person"].get(vh, 0.0)) if (cu and vh and cu["name"] != vh) else 0.0
+        # v338 (Abweichung 244, Doc 4742) nur der Groll aus kommunalem Pokern zählt, nicht der aus der nationalen Politik
+        return float((cu.get("groll_kommunal") or {}).get(vh, 0.0)) if (cu and vh and cu["name"] != vh) else 0.0
     def grenze(self, u): return max(GRENZE[_chef(p)["anteil"]] for p in self.M[u])
     def kombis(self, kopf):
         rest = [u for u in self.U if u != kopf]; out = []
@@ -565,12 +566,16 @@ def _poker_groll(s, r, rat):
         bm = (s.buergermeister or {}).get(r)
         vh = _PO.person(s, bm["name"]) if (bm and rat.stadt) else _PO.chef(s, rat.H.get(kopf))
         cp = _PO.chef(s, rat.H.get(pok))
-        if vh and cp and vh is not cp: _PO.groll_person(vh, cp["name"], 15 * _PO.UEBERG[vh["typ"]] * _PO.ANTF[vh["anteil"]])
+        if vh and cp and vh is not cp:
+            w_ = 15 * _PO.UEBERG[vh["typ"]] * _PO.ANTF[vh["anteil"]]; _PO.groll_person(vh, cp["name"], w_)
+            vh.setdefault("groll_kommunal", {})[cp["name"]] = min(100.0, vh.get("groll_kommunal", {}).get(cp["name"], 0.0) + w_)
         pa = rat.H.get(anspr)
         lok = [q for q in _PO.aktive(s, pa) if q.get("heimat") == r and not q.get("amt") and not q.get("chef") and q["bek"] <= 50] if pa else []
         if lok and vh:
             q = max(lok, key=_PO.pw)
-            if q is not vh: _PO.groll_person(q, vh["name"], 15 * _PO.UEBERG[q["typ"]] * _PO.ANTF[q["anteil"]])
+            if q is not vh:
+                w_ = 15 * _PO.UEBERG[q["typ"]] * _PO.ANTF[q["anteil"]]; _PO.groll_person(q, vh["name"], w_)
+                q.setdefault("groll_kommunal", {})[vh["name"]] = min(100.0, q.get("groll_kommunal", {}).get(vh["name"], 0.0) + w_)
 
 def stichwahl_woche(s, rnd):
     """v338 (Abweichung 52) fällige Stichwahlen, danach die Ratskoalition."""

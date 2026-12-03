@@ -641,10 +641,10 @@ def formation(seed, log=False):
         erst = PRAES[0](ordnung[:2], dict(zaehl)); ordnung = [erst] + [k for k in ordnung if k != erst]
     versuche = [(ordnung[0], 3), (ordnung[1], 2)] + [(k, 1) for k in ordnung[2:3]]   # Phase 3, ein Versuch (dritter Kandidat)
     verdeckt = {}; aufgedeckt = set(); gescheitert = set(); versucht = set()
-    nr = 0
+    nr = 0; gesamt_v = sum(n for _, n in versuche)
     for kopf, n in versuche:
         for v in range(n):
-            nr += 1
+            nr += 1; LETZTER[0] = nr == gesamt_v   # v338 (Abweichung 171) auch im Hauptweg zählt die Umfrage im letzten Versuch doppelt
             opts = [c for c, m in marks.items() if c[0] == kopf and all(x[0] for x in m.values()) and (c not in gescheitert or "--nachbessern" in sys.argv)]
             if not opts: continue
             def hv(f):
