@@ -358,10 +358,12 @@ def listen_kommunal(s, r, v, n):
     listen = {p: [p] for p in v}
     for p in sorted(v, key=lambda x: v[x]):
         if p not in listen or v[p] >= 1.5 * huerde: continue
-        nat = next((g for g in NATIONAL if p in g), [])
+        # v338 (Lücke 137) nationale Partner nach den aktuellen Listen, höchstens 3 Parteien auch mit nationalen Partnern
+        akt = [ps for ps in (getattr(s, "listen", None) or W._START_LISTEN).values() if len(ps) > 1]
+        nat = next((g for g in akt if p in g), [])
         def passt(q):   # (S) mit jedem Mitglied der Liste Beziehungswert ab 20 und dasselbe Lager, höchstens 3 Parteien
             return len(listen[q]) < 3 and all(bw(p, x) >= 20 and lagerwert(p, x) >= 0 for x in listen[q])
-        kand = [q for q in nat if q != p and q in listen] + sorted([q for q in listen if q != p and q not in nat and passt(q)],
+        kand = [q for q in nat if q != p and q in listen and len(listen[q]) + len(listen[p]) <= 3] + sorted([q for q in listen if q != p and q not in nat and passt(q)],
                                                                     key=lambda q: -bw(p, q))
         for q in kand:
             summe = sum(v[x] for x in listen[p]) + sum(v[x] for x in listen[q])
