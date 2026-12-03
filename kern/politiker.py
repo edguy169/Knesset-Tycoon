@@ -199,7 +199,7 @@ def koalition_groll(s):
         if not verhasst: continue
         groll_partei(p, p["partei"], 30 * ANTF[p["anteil"]])
         ch = chef(s, p["partei"])
-        if ch and ch is not p: groll_person(p, ch["name"], 30 * ANTF[p["anteil"]])
+        if ch and ch is not p: groll_person(p, ch["name"], 30 * UEBERG[p["typ"]] * ANTF[p["anteil"]])   # v338 (Lücke 230)
 
 def entscheidung(s, g, vorher, dafuer):
     """Ein Gesetz ist durch. Wer in einer Fraktion sitzt, die dafür stimmte, und auf einer Achse weiter weg ist als vorher,
@@ -230,7 +230,7 @@ def entscheidung(s, g, vorher, dafuer):
         for f in dafuer:
             if f in _V.F and _V.LAGER.get((p["fraktion"], f)):
                 ch = chef(s, _V.HAUPT[f])
-                if ch and ch is not p: groll_person(p, ch["name"], 15 * ANTF[p["anteil"]])
+                if ch and ch is not p: groll_person(p, ch["name"], 15 * UEBERG[p["typ"]] * ANTF[p["anteil"]])   # v338 (Lücke 230)
     for f in dafuer:
         for m, w in mitglieder_milieu(f).items():   # v337 (68) Gruppen der Mitglieder statt der Wähler
             if w < 0.05 or m not in W.M.D["spannen"]: continue
@@ -392,7 +392,7 @@ def nachfolge(s, partei, rnd, alt=None):
     if partei in rat(s) or A.TYP.get(partei) == "Personen" or len(ps) == 1: neu_ = ps[0]   # v338 Rat oder Personenpartei, höchster Politikerwert
     else:
         neu_ = ps[1] if abstimmung(s, partei, ps[0], ps[1], rnd, abzug=False) else ps[0]
-        groll_person(ps[0] if neu_ is ps[1] else ps[1], neu_["name"], 15)
+        _v_ = ps[0] if neu_ is ps[1] else ps[1]; groll_person(_v_, neu_["name"], 15 * UEBERG[_v_["typ"]] * ANTF[_v_["anteil"]])   # v338 (Lücke 230)
     if alt: alt["chef"] = False
     neu_["chef"] = True; s.melde(f"{neu_['name']} wird Chef von {partei}")
     chef_wechsel(s, partei, alt, neu_)
@@ -491,11 +491,11 @@ def herausforderungen(s, rnd):
                 break
             gew = abstimmung(s, partei, ch, p, rnd)
             if gew:
-                ch["chef"] = False; p["chef"] = True; groll_person(ch, p["name"], 30)
+                ch["chef"] = False; p["chef"] = True; groll_person(ch, p["name"], 30 * UEBERG[ch["typ"]] * ANTF[ch["anteil"]])   # v338 (Lücke 230)
                 s.melde(f"{p['name']} stürzt {ch['name']} als Chef von {partei}"); chef_wechsel(s, partei, ch, p)
                 ch["wartet"] = nw
             else:
-                groll_person(p, ch["name"], 30); groll_person(ch, p["name"], 30); p["wartet"] = nw
+                groll_person(p, ch["name"], 30 * UEBERG[p["typ"]] * ANTF[p["anteil"]]); groll_person(ch, p["name"], 30 * UEBERG[ch["typ"]] * ANTF[ch["anteil"]]); p["wartet"] = nw   # v338 (Lücke 230)
                 s.melde(f"{p['name']} fordert {ch['name']} heraus und verliert")
             break
 
@@ -554,7 +554,7 @@ def fluegel(s, rnd):
         if fuehrer:
             ch = chef(s, fuehrer["partei"])
             fuehrer["partei"] = name; fuehrer["fraktion"] = name; fuehrer["chef"] = True; fuehrer["amt"] = None
-            if ch: groll_person(ch, fuehrer["name"], 30)
+            if ch: groll_person(ch, fuehrer["name"], 30 * UEBERG[ch["typ"]] * ANTF[ch["anteil"]])   # v338 (Lücke 230)
         # v338 (Lücke 37) Politiker der Flügelgruppen gehen nach Typ mit, Loyalisten nach dem Abstand (Flügelgruppe 20 Punkte näher)
         pos_neu = A.POS.get(name) or {}
         pos_alt = A.POS.get(alt_partei) or {}
@@ -697,7 +697,7 @@ def gruendungen(s, rnd):
         FRAKTION_DER_PARTEI[name] = name; p["partei"] = name; p["fraktion"] = name; p["chef"] = True
         # v338 (Lücke 140) Neugründung durch einen früheren Parteifreund, +30 beim alten Chef gegen ihn
         cx = chef(s, p.get("ex_partei")) if p.get("ex_partei") else None
-        if cx and cx is not p: groll_person(cx, p["name"], 30)
+        if cx and cx is not p: groll_person(cx, p["name"], 30 * UEBERG[cx["typ"]] * ANTF[cx["anteil"]])   # v338 (Lücke 230)
         s.listen = getattr(s, "listen", {L: list(ps) for L, ps in W._START_LISTEN.items()}); s.listen[name] = [name]; W.setze_listen(s.listen)
         # v338 (Lücke 38) Gründung als Gruppe, Parteilose aus denselben Milieus in der Nähe (Abstand im Mittel unter 20, S) gehen mit
         for q in aktive(s):
@@ -744,7 +744,7 @@ def gruendung_luecke(s, rnd):
         s.melde(f"{g['name']} tritt aus {alt} aus"); g["amt"] = None
     alt_x = alt or g.get("ex_partei")
     cx = chef(s, alt_x) if alt_x else None
-    if cx and cx is not g: groll_person(cx, g["name"], 30)   # v338 (Lücke 140) früherer Parteifreund +30
+    if cx and cx is not g: groll_person(cx, g["name"], 30 * UEBERG[cx["typ"]] * ANTF[cx["anteil"]])   # v338 (Lücke 140) früherer Parteifreund +30
     mils = sorted(m for m in nah if w[m] > 0) or [m0]
     name = f"Partei {g['name'].split()[-1]}"
     if name in W.PARTEIEN: name = f"Partei {m0} {s.datum.year}"

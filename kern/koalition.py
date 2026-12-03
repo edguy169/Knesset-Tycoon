@@ -483,7 +483,7 @@ def _bruch_folgen(s, brecher, treu):
     from . import politiker as PO
     kopf = s.regierung["koalition"][0]
     ck = PO.chef(s, _V.HAUPT[kopf]); cb = PO.chef(s, _V.HAUPT[brecher])
-    if ck and cb: PO.groll_person(ck, cb["name"], 30)
+    if ck and cb: PO.groll_person(ck, cb["name"], 30 * PO.UEBERG[ck["typ"]] * PO.ANTF[ck["anteil"]])   # v338 (Lücke 230)
     L = milieus.laune(s)
     for m in A.ZIEL.get(_V.HAUPT[brecher], []):
         lm = sum(L.get((m, a), 0.0) for a in ("prag", "prinz", "kompr")) / 3
@@ -663,7 +663,7 @@ def woche(s, neuwahl):
                 from . import gedaechtnis; gedaechtnis.bruch(s, koal[0], [q])   # Rauswurf zählt als gebrochene Zusage (Doc)
                 from . import politiker as _PO
                 cq, ck = _PO.chef(s, _V.HAUPT.get(q)), _PO.chef(s, _V.HAUPT.get(koal[0]))
-                if cq and ck: _PO.groll_person(cq, ck["name"], 50)   # v338 (Lücke 57) Groll des Chefs +50
+                if cq and ck: _PO.groll_person(cq, ck["name"], 50 * _PO.UEBERG[cq["typ"]] * _PO.ANTF[cq["anteil"]])   # v338 (Lücke 57) Groll des Chefs +50
                 _PO.aemter(s)
                 if not mehrheit and not gewollt: misstrauen(s)   # Nachverhandlung wie bei einem Austritt
         s.anreiz = neuwahlanreiz(s); koal = s.regierung["koalition"]
