@@ -417,15 +417,32 @@ def woche(s, neuwahl):
     if s.datum.toordinal() % 28 < 7 and not wahlpause:
         # Rauswurf (S, Übergang): ein Partner auf Stufe 3 fliegt, wenn die Regierung ohne ihn weiter 61 hat
         koal = s.regierung["koalition"]
+        rot_ = getattr(s, "rotation", None)
         for q in [x for x in koal[1:] if x in s.zufrieden and stufe(s.zufrieden[x], _V.CH[x]["typ"]) == 3]:
+            if rot_ and q == rot_.get("zweiter"): continue   # v338 (Lücke 57) nie den Partner des Wechsel-Ministerpräsidenten
             fest = [x for x in koal if x != q and x not in (getattr(s, "einheit", None) or [])]   # v337 (51b) Einheitsparteien zählen nicht
             gewollt = (getattr(s, "anreiz", None) or {}).get(koal[0], 0) > 10   # Neuwahl gewollt, dann darf die Mehrheit fallen
-            if sum(sz.get(x, 0) for x in fest) >= 61 or gewollt:
+            mehrheit = sum(sz.get(x, 0) for x in fest) >= 61
+            besser = False
+            if not mehrheit and not gewollt:
+                # v338 (Lücke 57) braucht er ihn, nur wenn eine Nachverhandlung ohne ihn mindestens +10 mehr bringt (Ü: es gibt eine
+                # Mehrheitsoption ohne ihn mit dem Ministerpräsidenten als Kopf und seine Zufriedenheit ist tief, S)
+                besser = s.zufrieden.get(q, 60) < 20 and any(c[0] == koal[0] and q not in c for c in (_V._MARKS or {}) if sum(_V.SITZE.get(x, 0) for x in c) >= 61)
+            if mehrheit or gewollt or besser:
                 s.regierung["koalition"] = tuple(x for x in koal if x != q); del s.zufrieden[q]
-                for r, h in list((s.regierung.get("ressorts") or {}).items()):
-                    if h == q: s.regierung["ressorts"][r] = koal[0]
+                frei = [r for r, h in (s.regierung.get("ressorts") or {}).items() if h == q]
+                rest = [x for x in s.regierung["koalition"]]
+                for i, r in enumerate(sorted(frei, key=lambda r: -GEWICHT_R.get(r, 1))):
+                    # v338 (Lücke 57) freie Ressorts wie in Block 2, der Reihe nach an die Partei mit dem höchsten Wunsch (Ü nach Rang)
+                    h = min(rest, key=lambda x: (_V.RANG.get(x, []).index(r) if r in _V.RANG.get(x, []) else 99, -sz.get(x, 0)))
+                    s.regierung["ressorts"][r] = h
                 s.melde(f"{koal[0]} wirft {q} aus der Regierung"); koal = s.regierung["koalition"]
                 from . import gedaechtnis; gedaechtnis.bruch(s, koal[0], [q])   # Rauswurf zählt als gebrochene Zusage (Doc)
+                from . import politiker as _PO
+                cq, ck = _PO.chef(s, _V.HAUPT.get(q)), _PO.chef(s, _V.HAUPT.get(koal[0]))
+                if cq and ck: _PO.groll_person(cq, ck["name"], 50)   # v338 (Lücke 57) Groll des Chefs +50
+                _PO.aemter(s)
+                if not mehrheit and not gewollt: misstrauen(s)   # Nachverhandlung wie bei einem Austritt
         s.anreiz = neuwahlanreiz(s); koal = s.regierung["koalition"]
         if s.anreiz.get(koal[0], 0) > 10 and sum(n for f, n in sz.items() if s.anreiz.get(f, 0) > 10) >= 61:
             s.melde(f"{koal[0]} bringt das Auflösungsgesetz ein"); _aufloesung(s, koal[0]); neuwahl(s); return
