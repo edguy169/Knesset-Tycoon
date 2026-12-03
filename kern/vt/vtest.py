@@ -650,13 +650,19 @@ def formation(seed, log=False):
                     else: ch *= 1 - dreieck_cdf(-15 - s)
                 bewertet.append((max(own, 0.1) * ch, own, c, ang))
             bewertet.sort(key=lambda x: (-x[0], -x[1]))
-            wert, own, c, ang = bewertet[0]
+            # v338 (Lücke 266) eine gescheiterte Kombination mit unverändertem Angebot fällt heraus, der Computer weicht auf die
+            # nächste Option aus, statt den Versuch zu verbrauchen
+            def _key(c_, a_): return (c_, tuple(sorted(a_["benannt"].items())), tuple(sorted(a_["anzahl"].items())), a_["gesetz"])
+            frisch = [b for b in bewertet if _key(b[2], b[3]) not in versucht]
+            for b in bewertet:
+                if _key(b[2], b[3]) in versucht: gescheitert.add(b[2])
+            if not frisch: continue
+            wert, own, c, ang = frisch[0]
             if wert <= 0: gescheitert.add(c); continue
             set_reich(c)
             # Antworten mit bis zu 2 Runden Gegenangeboten
             halter, gesetz, anzahl, benannt = ang["halter"], ang["gesetz"], dict(ang["anzahl"]), dict(ang["benannt"])
             angebot_key = (c, tuple(sorted(benannt.items())), tuple(sorted(anzahl.items())), gesetz)
-            if angebot_key in versucht: gescheitert.add(c); continue
             versucht.add(angebot_key)
             ok = False; gepokert = set()
             def jag(f): return 5 if CH[f]["typ"] == "Strippenzieher" else 0
