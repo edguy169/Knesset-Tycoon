@@ -256,9 +256,12 @@ def _nominierung(s, rnd):
               and p["typ"] not in ("Egoist", "Volkstribun") and not gesperrt(s, p)]
         if not ks: continue
         ch = chef(s, partei)
-        # Führungsstil, Ü: hart nimmt den Rivalen mit dem meisten Groll gegen den Chef, sonst den höchsten Politikerwert
+        # v338 (Lücke 87) Führungsstil. Hart (Egoist) nimmt den Rivalen mit dem meisten Groll gegen den Chef, Gefolgsleute zuerst
+        # (Karrierist, Volkstribun) einen aus der eigenen Gruppe, ausgleichend den höchsten Politikerwert
         if ch and ch["typ"] == "Egoist":
             k = max(ks, key=lambda p: p["groll_person"].get(ch["name"], 0) + pw(p) / 100)
+        elif ch and ch["typ"] in ("Karrierist", "Volkstribun"):
+            k = max(ks, key=lambda p: (1 if (p["milieu"], p["anteil"]) == (ch["milieu"], ch["anteil"]) else 0, pw(p)))
         else: k = max(ks, key=pw)
         s.praes_kandidaten[f] = k["name"]
     if s.praes_kandidaten: s.melde("Präsidentenwahl, Kandidaten " + ", ".join(s.praes_kandidaten.values()))
@@ -277,6 +280,15 @@ def _wahl(s, rnd):
             if z is not None and z < 40 and len(kand) > 1:
                 zweite = max((k for k in kand if k != erste), key=lambda k: _V.BW.get((f, k), 0))
                 stimmen[erste] -= 0.2 * n; stimmen[zweite] += 0.2 * n
+            # v338 (Lücke 87) verärgerte Flügel, jede Gruppe mit Groll ab 40 (S) weicht mit ihrem Sitzanteil mal Groll/100 ab
+            if len(kand) > 1:
+                from . import politiker as _PO
+                grs = _PO.gruppen(f); ges = sum(w for _, _, w in grs) or 1
+                ab = sum(w / ges * min(1.0, s.gruppen_groll.get((f, m, a), 0) / 100) for m, a, w in grs
+                         if s.gruppen_groll.get((f, m, a), 0) >= 40) * n
+                if ab > 0:
+                    zweite = max((k for k in kand if k != erste), key=lambda k: _V.BW.get((f, k), 0))
+                    ab = min(ab, stimmen[erste]); stimmen[erste] -= ab; stimmen[zweite] += ab
         sieger = max(stimmen, key=stimmen.get)
         if stimmen[sieger] >= 61 or len(kand) <= 2 and stimmen[sieger] > sum(stimmen.values()) / 2 or len(kand) == 1:
             name = kand[sieger]; p = next(x for x in s.politiker if x["name"] == name)
