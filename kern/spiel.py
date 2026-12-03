@@ -156,6 +156,7 @@ def woche(s):
     rotelinien.woche(s)
     land.woche(s, s.zufall)                          # 2 Land rechnet
     from . import verhaeltnisse as _VH; _VH.woche(s)   # v338 (Lücke 28) Verschiebungen klingen ab
+    milieus.bezug_woche(s)                           # v338 (Lücke 23) Bezugswerte der Beträge
     if s.datum.month == 12 and s.datum.day > 24:
         bevoelkerung.jahr(s)
         from . import profil; profil.jahr(s)   # v337 (C)

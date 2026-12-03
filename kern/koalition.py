@@ -111,6 +111,7 @@ def abstimmen(s):
         from . import milieus
         ax = GZ.A.G[g]["achsen"]
         vorher = {a: (e["start"] if e["betrag"] else e["opts"][e["start"]][1]) for a, e in ax.items()}
+        from . import land as _LDV; s._betrag_vorher = {g: _LDV.verhaeltnis(s, g)}   # v338 (Lücke 23) Betrag vor dem Beschluss
         GZ.anwenden(g, d, s.erledigt)
         if g == "Sperrklausel": from . import land as _LD; _LD.huerde_setzen(s)
         s._d = d; _n = len(s.reize); milieus.beschluss(s, g, vorher)

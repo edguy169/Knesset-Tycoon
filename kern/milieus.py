@@ -45,7 +45,14 @@ def beschluss(s, g, vorher):
             reiz += aus * STUFE_AERGER[_stufe(m, a)]
         if g in A.KI_MIL and m in A.KI_MIL[g][0]:
             gewollt = A.KI_MIL[g][1]
-            reiz += 15 * (1 if s.erledigt.get(g, 0) == gewollt else -1)
+            from . import land as LD
+            if LD.ist_betrag(g):
+                # v338 (Lücke 23) Betrag gegen den Bezugswert, Kürzung ärgert doppelt, Erhöhung flacht ab
+                b = bezug(s, g, m); nach_v = LD.verhaeltnis(s, g)
+                vor_v = getattr(s, "_betrag_vorher", {}).get(g, nach_v)
+                reiz += gewollt * (_betrag_reiz(nach_v, b) - _betrag_reiz(vor_v, b)) if gewollt > 0 else -(_betrag_reiz(nach_v, b) - _betrag_reiz(vor_v, b))
+            else:
+                reiz += 15 * (1 if s.erledigt.get(g, 0) == gewollt else -1)
         if reiz > 0: reiz *= 0.5     # Freude halb
         if reiz < -0.05:
             s.letzter_aerger = getattr(s, "letzter_aerger", {}); s.letzter_aerger[m] = (g, getattr(s, "_d", 1))
@@ -204,3 +211,24 @@ def koalitionsaerger(s):
                     if m in _V.SPAN: Z[g, j] -= AERGER_STUFE * w * kl * _stufen_gegen(m, q)
     s._ka_key = key; s._ka_z = Z
     return Z
+
+
+# ---- v338 (Lücke 23, Doc Laune und Tempo Zeile Betrag, Kerninteressen mit Betrag) ----
+def _betrag_reiz(v, b):
+    """Laune aus einem Betrag v gegen den Bezugswert b (beide als Verhältnis zum Start). Ärger 15 mal Kürzung durch 20 % des
+    Bezugswerts, höchstens 15. Freude 7,5 mal x durch (x plus 0,2), x ist die Erhöhung über den Bezugswert als Anteil."""
+    x = (v - b) / b
+    return 7.5 * x / (x + 0.2) if x >= 0 else -15.0 * min(1.0, -x / 0.2)
+
+BEZUG_START = {("Kindergeld", "Ultraorthodoxe"): 1.15}   # (S) über 140 Schekel, Lapids Kürzung 2013 liegt erst zwei Jahre zurück
+
+def bezug(s, g, m):
+    s.bezug = getattr(s, "bezug", {})
+    return s.bezug.setdefault((g, m), BEZUG_START.get((g, m), 1.0))
+
+def bezug_woche(s):
+    """Der Bezugswert folgt dem aktuellen Wert, die Lücke halbiert sich in etwa einem Jahr (Ü ein Wert je Milieu)."""
+    from . import land as LD
+    f = 1 - 0.5 ** (1 / 52)
+    for (g, m), b in list(getattr(s, "bezug", {}).items()):
+        if g in A.G: s.bezug[(g, m)] = b + f * (LD.verhaeltnis(s, g) - b)
