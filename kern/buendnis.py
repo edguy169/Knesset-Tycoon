@@ -1,0 +1,195 @@
+"""v338 (Lücke 9) Anschluss, Fusion, Verzicht gegen Zusage und Auflösung (Doc Verhandlungen zwischen Parteien, Dynamisches
+Parteiensystem, Antreten oder verzichten). Vereinfachungen mit Ü, Schätzwerte mit S.
+Ü insgesamt: eine Partei, die aufgeht oder sich auflöst, bleibt als ruhende Partei im Wählermodell (Ausgangswert −50, also
+ohne Wähler) und in der Wahlstatistik. Die Fraktionen in der Knesset bleiben bis zur nächsten Wahl, wie sie sind. Der Name
+bei der Fusion bleibt immer der der größeren Partei, ihr Typ wird nicht neu bestimmt."""
+import sys
+import numpy as np
+from . import waehler as W, listen as LI
+from .regierung import _V
+A = sys.modules["abgeleitet"]; B = LI._B
+RUHEND = set()
+AUS = -50.0
+
+def _sitze_umfrage(s, V):
+    """Sitze je Partei im Schnitt der letzten 3 öffentlichen Umfragen. Gemeinsame Listen werden nach den Anteilen der Parteien geteilt (Ü)."""
+    um = (getattr(s, "umfragen", None) or [])[-3:]
+    if not um: return {}
+    listen = getattr(s, "listen", None) or W._START_LISTEN
+    out = {}
+    for _, sitze in um:
+        for L, n in sitze.items():
+            ps = listen.get(L, [L]); tot = sum(V.get(p, 0) for p in ps) or 1
+            for p in ps: out[p] = out.get(p, 0.0) + n * V.get(p, 0) / tot / len(um)
+    return out
+
+def verlust(s, V):
+    """Bedeutungsverlust, an der Hürde gescheitert oder in Wahl oder Umfragen mindestens die Hälfte der Sitze von zwei Wahlen vorher verloren (S)."""
+    h = getattr(s, "sitze_hist", None) or []
+    gescheitert = getattr(s, "gescheitert", set())
+    if len(h) < 2: return {p for p in gescheitert if p not in RUHEND and V.get(p, 0) >= 0.3}   # (S) Bezug erst ab der zweiten Wahl im Spiel
+    ref = h[-2]
+    letzte = h[-1]; um = _sitze_umfrage(s, V); out = set()
+    for p in W.PARTEIEN:
+        if p in RUHEND or V.get(p, 0) < 0.3: continue
+        if p in gescheitert: out.add(p); continue
+        listen = getattr(s, "listen", None) or W._START_LISTEN
+        if any(p in ps and len(ps) > 1 for ps in listen.values()): continue   # (Ü) auf einer gemeinsamen Liste trägt die Liste
+        r = ref.get(p, 0)
+        if r >= 2 and min(letzte.get(p, r), um.get(p, r)) <= r / 2: out.add(p)
+    return out
+
+def _wert(p, q, art, voll=False):
+    """Summe von p für Anschluss oder Fusion mit q, wie eine gemeinsame Liste mit Fraktion, Inhalte doppelt (Doc), dazu die Zusage
+    beim Anschluss, Ministeramt +20 mal Chance zu regieren und sichere Plätze +10. Gegen das Alleinbleiben zählen Inhalte,
+    Beziehungswert und Lager nur als Kosten, unter den Partnern entscheidet die volle Summe (Doc, wie bei Listen)."""
+    alt = sys.argv; sys.argv = ["block3.py", "1"] + LI.REGELN; B.INH_FAKTOR = 2.0
+    try:
+        L = (p, q) if B.V[p] >= B.V[q] else (q, p)
+        v = B.summe(p, L, True, None, voll=voll)
+        if v <= -900: return v
+        if art == "anschluss" and B.V[p] < B.V[q]: v += 20 * B.pregier(L) + 10
+        return v
+    finally: sys.argv = alt; B.INH_FAKTOR = 1.0
+
+def pruefen(s):
+    """Alle 4 Wochen. Wer an Bedeutung verloren hat, sucht den Anschluss an eine größere Partei, verlieren beide, fusionieren sie.
+    Die angefragte Partei braucht keinen Auslöser, nur einen Vorteil. Ein verdeckter Wert je Paar wie beim Ereignis Listen."""
+    from . import listenereignis as LE
+    if getattr(s, "wk", None): return     # (Ü) im Wahlkampf läuft das über das Ereignis Listen
+    V = {p: v for p, v in LE.partei_anteile(s).items() if p not in RUHEND}
+    vl = verlust(s, V)
+    if not vl: return
+    LE.einstellen(s, {p: v for p, v in V.items() if v >= 0.3})
+    um = _sitze_umfrage(s, V); gr = lambda x: (um.get(x, 0.0), V.get(x, 0.0))   # Größe nach den öffentlichen Umfragen
+    for p in sorted(vl, key=lambda x: V[x]):
+        if p in RUHEND or p not in B.V: continue
+        best = None
+        for q in B.P:
+            if q == p or q in RUHEND: continue
+            art = "fusion" if q in vl else "anschluss"
+            if art == "anschluss" and gr(q) <= gr(p): continue
+            if not B.LAGER.get((p, q)): continue
+            s.verdeckt_paar = getattr(s, "verdeckt_paar", {}); k = tuple(sorted((p, q)))
+            if k not in s.verdeckt_paar: s.verdeckt_paar[k] = 0.5 * (s.zufall.uniform(-10, 10) + s.zufall.uniform(-10, 10))
+            hv = s.verdeckt_paar[k]   # verdeckter Wert je Paar, einmal gezogen (Doc Wissen und Zufall)
+            a, b = _wert(p, q, art) + hv, _wert(q, p, art) + hv
+            if a > 0 and b > 0:
+                v = _wert(p, q, art, voll=True) + hv
+                if best is None or v > best[0]: best = (v, q, art)
+        if best:
+            _, q, art = best
+            gross, klein = (q, p) if gr(q) >= gr(p) else (p, q)
+            zusammenlegen(s, klein, gross, art)
+            return    # höchstens ein Bündnis je Prüfung (S)
+
+def _ruhen(p):
+    RUHEND.add(p); W.PARTEI_ASC[p] = AUS
+
+def zusammenlegen(s, klein, gross, art):
+    from . import politiker as PO, gedaechtnis
+    # Bindung, je Gruppe b1 plus b2 minus b1 mal b2 (Doc Parteiidentifikation, Anteile an der Obergrenze)
+    paare = list(W.PAARE); vg = np.array(W.VG, float)
+    for i, (m, p) in enumerate(paare):
+        if p != klein: continue
+        f1 = vg[i]
+        if (m, gross) in paare:
+            j = paare.index((m, gross)); vg[j] = min(1.0, vg[j] + f1 - vg[j] * f1)
+        else:
+            paare.append((m, gross)); vg = np.concatenate([vg, [f1]])
+        vg[i] = 0.0
+    W.PAARE = paare; W.VG = vg
+    if art == "fusion":
+        # Profil als Mittelwert nach Stärke, Zielmilieus zusammen, Haltung nach der Regel für Fusionen
+        va, vb = 1.0, 1.0
+        try:
+            from . import listenereignis as LE
+            V = LE.partei_anteile(s); va, vb = max(0.1, V.get(gross, 1)), max(0.1, V.get(klein, 1))
+        except Exception: pass
+        for x in W.ACH:
+            W.M.D["positionen"][gross][x] = (va * W.M.D["positionen"][gross][x] + vb * W.M.D["positionen"][klein][x]) / (va + vb)
+            if gross in A.POS and klein in A.POS and x in A.POS[gross]:
+                A.POS[gross][x] = (va * A.POS[gross][x] + vb * A.POS[klein][x]) / (va + vb)
+        from . import modell as MM, parteien
+        for m in MM.ZIELMILIEUS.get(klein, []):
+            if m not in MM.ZIELMILIEUS.setdefault(gross, []): MM.ZIELMILIEUS[gross].append(m)
+        if gross in A.ZIEL and klein in A.ZIEL:
+            for m in A.ZIEL[klein]:
+                if m not in A.ZIEL[gross]: A.ZIEL[gross].append(m)
+        parteien.fusion_haltung(gross, gross, klein)
+    _ruhen(klein)
+    # Politiker gehen mit, beim Anschluss bleibt der Chef der größeren, bei der Fusion wählen die Gruppen unter beiden (Ü nach Politikerwert)
+    ck, cg = PO.chef(s, klein), PO.chef(s, gross)
+    for q in PO.aktive(s, klein): q["partei"] = gross; q["chef"] = False
+    if art == "fusion" and ck and cg and PO.pw(ck) > PO.pw(cg):
+        cg["chef"] = False; ck["chef"] = True
+    if art == "anschluss" and ck:
+        s.zusagen = getattr(s, "zusagen", []) + [{"partei": klein, "partner": gross, "person": ck["name"], "art": "Ministeramt", "seit": s.datum}]
+    # Mitglieder und Gebäude, je Gebäude bleibt die beste Stufe (Doc Fusion und Anschluss)
+    fin = getattr(s, "fin", {})
+    if klein in fin and gross in fin:
+        a, b = fin[gross], fin[klein]
+        for m, n in b["mitglieder"].items(): a["mitglieder"][m] = a["mitglieder"].get(m, 0) + n
+        for k in ("zentrale", "buero", "center"): a[k] = max(a[k], b[k])
+        a["konto"] += b["konto"]; a["schuld"] += b["schuld"]; b["mitglieder"] = {}; b["konto"] = b["schuld"] = 0.0
+    if getattr(s, "listen", None):
+        neu = {}
+        for L, ps in s.listen.items(): neu[L] = list(ps)
+        W.setze_listen(neu)
+    else: W.setze_listen({L: list(ps) for L, ps in W._START_LISTEN.items()})
+    s.melde(f"{klein} {'schließt sich' if art == 'anschluss' else 'fusioniert mit'} {gross}{' an' if art == 'anschluss' else ''}")
+
+def verzicht_oder_aufloesung(s, Valle, listen):
+    """Ereignis Listen. Wer allein und klar unter der Hürde steht (Chance zu scheitern ab 80 %, S), verzichtet gegen eine Zusage, wenn
+    ihm ein Partner aus dem eigenen Lager ein Angebot macht, sonst löst er sich auf. Angebot macht der größte Partner im Lager,
+    dem die Wähler der Partei Sitze bringen, mit Beziehungswert ab 0 (S)."""
+    from . import politiker as PO
+    raus = []
+    for L in listen:
+        if len(L) != 1: continue
+        p = L[0]
+        if p in RUHEND or Valle.get(p, 0) < 0.3 or p not in B.V: continue
+        if B.pfall(Valle[p]) < 0.8: continue
+        kand = [q for q in B.P if q != p and q not in RUHEND and B.LAGER.get((q, p)) and B.BW.get((q, p), 0) >= 0
+                and B.pfall(B.V[q]) < 0.2]
+        ch = PO.chef(s, p)
+        if kand:
+            q = max(kand, key=lambda x: B.V[x])
+            s.zusagen = getattr(s, "zusagen", []) + [{"partei": p, "partner": q, "person": ch["name"] if ch else p, "art": "Ministeramt", "seit": s.datum}]
+            s.verzicht = getattr(s, "verzicht", set()) | {p}
+            s.verzicht_asc = getattr(s, "verzicht_asc", {}); s.verzicht_asc[p] = W.PARTEI_ASC[p]
+            s.melde(f"{p} verzichtet auf die Wahl gegen eine Zusage von {q}")
+        else:
+            for x in PO.aktive(s, p): x["partei"] = None; x["fraktion"] = None; x["chef"] = False
+            _ruhen(p)
+            # Bindung fällt weg (Doc Parteiidentifikation)
+            vg = np.array(W.VG, float)
+            for i, (m, x) in enumerate(W.PAARE):
+                if x == p: vg[i] = 0.0
+            W.VG = vg
+            s.melde(f"{p} löst sich auf")
+        raus.append(L)
+    for p in getattr(s, "verzicht", set()): W.PARTEI_ASC[p] = AUS   # verzichtet nur für diese Wahl
+    return raus
+
+def nach_wahl(s):
+    """Verzicht gilt nur für die eine Wahl, danach bekommt die Partei ihren Ausgangswert zurück. Zusagen werden geprüft."""
+    alt = getattr(s, "verzicht_asc", {})
+    for p in getattr(s, "verzicht", set()):
+        if p in alt and p not in RUHEND: W.PARTEI_ASC[p] = alt[p] * 0.5   # die Wahl hat den Ausgangswert halbiert
+    s.verzicht = set(); s.verzicht_asc = {}
+
+def zusagen_pruefen(s):
+    """Nach der Regierungsbildung. Bildet der Partner die Regierung, gilt die Zusage als erfüllt (Ü, das Amt geht an die Person
+    ohne Ressortverteilung). Ist der Partner in der Regierung und der Kopf, fehlt aber das Amt, merkt sich das das Gedächtnis."""
+    from . import gedaechtnis, politiker as PO
+    koal = s.regierung.get("koalition") or ()
+    if not koal: return
+    kopf = _V.HAUPT.get(koal[0])
+    rest = []
+    for z in getattr(s, "zusagen", []):
+        if z["partner"] == kopf:
+            q = PO.person(s, z["person"])
+            if q and q["status"] == "aktiv": q["amt"] = "Minister"; s.melde(f"Zusage erfüllt, {z['person']} wird Minister")
+        else: rest.append(z)
+    s.zusagen = rest

@@ -65,9 +65,11 @@ def _nach_wahl(s, anteile):
     from . import wahlkampf, finanzen
     if not getattr(s, "sitze_parteien", None) or not getattr(s, "listen_neu", False):
         d = {}
+        from . import listenereignis as _LE
+        Vp = _LE.partei_anteile(s)   # v338 nach Stimmen der Parteien statt gleich geteilt
         for L, n in s.sitze.items():
-            ps = waehler._START_LISTEN.get(L, [L])
-            for p in ps: d[p] = d.get(p, 0) + n / len(ps)   # Ü, Startlisten gleich geteilt
+            ps = waehler._START_LISTEN.get(L, [L]); tot = sum(Vp.get(p, 0) for p in ps) or 1
+            for p in ps: d[p] = d.get(p, 0) + n * Vp.get(p, 0) / tot
         s.sitze_parteien = d
     finanzen.nach_wahl(s, s.sitze, anteile)
     wahlkampf.ende(s)
@@ -76,6 +78,13 @@ def _nach_wahl(s, anteile):
     beliebtheit.wahl(s, getattr(s, "sitze_vor_wahl", {}) or {}, s.sitze_parteien); s.sitze_vor_wahl = dict(s.sitze_parteien)
     waehler.bindung_nach_wahl(getattr(s, "listen", None) if getattr(s, "listen_neu", False) else waehler._START_LISTEN)
     if getattr(s, "wahlen_gezaehlt", 0) >= 1: waehler.ausgangswert_halbieren()
+    # v338 (Lücke 9) Sitze je Partei für den Bedeutungsverlust, gescheitert ist, wer allein mit mindestens 1,5 % antrat (S)
+    from . import buendnis
+    s.sitze_hist = getattr(s, "sitze_hist", []) + [dict(s.sitze_parteien)]   # (S) Bezug sind nur Wahlen im Spiel, 2013 zählt nicht
+    va = getattr(s, "valle_wahl", {}) or {}
+    s.gescheitert = {p for p, v in va.items() if v >= 1.5 and not s.sitze_parteien.get(p) and p not in buendnis.RUHEND
+                     and p not in getattr(s, "verzicht", set())}
+    buendnis.nach_wahl(s)
     s.wahlen_gezaehlt = getattr(s, "wahlen_gezaehlt", 0) + 1
 
 def _regierung_bilden(s):
@@ -100,6 +109,7 @@ def _regierung_bilden(s):
     s.termine["knesset"] = s.datum + datetime.timedelta(days=4 * 365)   # (S) reguläre Wahl nach 4 Jahren, Lücke im Doc
     s.regierung = {"kopf": r["kopf"], "koalition": r["combo"], "ressorts": r.get("halter"), "versuch": r["versuch"]}
     s.melde("Regierung " + ("+".join(r["combo"]) if r["combo"] else "keine, Neuwahl"))
+    if r["combo"]: from . import buendnis; buendnis.zusagen_pruefen(s)   # v338 Zusagen aus Anschluss und Verzicht
     if getattr(s, "chroniken", None) is not None and r["combo"]: s.chroniken["Regierungen"].append((s.datum.isoformat(), r["kopf"], tuple(r["combo"])))
     s.letzte_wahl = s.datum
     if r["combo"]:
@@ -131,7 +141,10 @@ def woche(s):
     politiker.woche(s, s.zufall)
     # Öffentliche Umfrage alle 4 Wochen, in der Wahlkampffrist jede Woche (v337 F)
     if (s.datum.toordinal() % 28 < 7 or getattr(s, "wk", None)) and not s.regierung.get("uebergang"): umfrage(s)
-    if s.datum.toordinal() % 28 < 7: land.haltung_wirkung(s)   # v338 Haltung aus Wirkung und Eigennutz
+    if s.datum.toordinal() % 28 < 7:
+        land.haltung_wirkung(s)   # v338 Haltung aus Wirkung und Eigennutz
+        if s.datum.year > 2015 and "buendnis" not in AUS and not s.regierung.get("uebergang"):
+            from . import buendnis; buendnis.pruefen(s)   # v338 (Lücke 9) Anschluss und Fusion
     from . import umfragen; umfragen.woche(s)
     if "personen" not in AUS:
         from . import personen; personen.woche(s, s.zufall)   # v337 (G, I)

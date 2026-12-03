@@ -45,6 +45,8 @@ def ereignis_listen(s):
     try: listen, form = B.ereignis(s.zufall.randrange(10 ** 9))
     finally: sys.argv = alt
     neu = {}
+    from . import buendnis   # v338 (Lücke 9) Verzicht gegen Zusage oder Auflösung, klar unter der Hürde und allein
+    buendnis.verzicht_oder_aufloesung(s, Valle, listen); s.valle_wahl = dict(Valle)
     listen = listen + [[p] for p in Valle if p not in V]
     for L in listen:
         L = sorted(L, key=lambda x: -Valle.get(x, 0))

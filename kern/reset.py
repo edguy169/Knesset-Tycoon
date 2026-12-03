@@ -50,5 +50,6 @@ def zuruecksetzen():
     W.setze_listen({L: list(ps) for L, ps in W._START_LISTEN.items()}); W.ASC_AKTUELL = None
     R._V._MARKS = None; R._V._ANG.clear(); R._V._MIN.clear()
     from . import sitze as SZ; SZ.HUERDE = 0.0325                     # v338 Sperrklausel
+    from . import buendnis; buendnis.RUHEND.clear()
     if "block3" in sys.modules: sys.modules["block3"].HUERDE = 3.25
     sys.modules["abgeleitet"].HALTUNG_DYN.clear(); sys.modules["abgeleitet"].SPERR_ROT = set()

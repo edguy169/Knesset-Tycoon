@@ -22,4 +22,4 @@ def woche(s):
     alt = {a: W.P.get("imp_" + a, 1.0) for a in "WRSFN"}
     if any(abs(neu_w[a] - alt[a]) > 0.05 for a in neu_w):
         for a, v in neu_w.items(): W.P["imp_" + a] = v
-        W.setze_listen(getattr(s, "listen", None) if getattr(s, "listen_neu", False) else W._START_LISTEN)
+        W.setze_listen(getattr(s, "listen", None) or W._START_LISTEN)   # v338 auch Abspaltungen vor dem ersten Ereignis Listen

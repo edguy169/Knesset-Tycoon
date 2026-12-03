@@ -121,7 +121,7 @@ def summe(p, L, fraktion, listen_rest, spitze=None, voll=False):
     for a in "WRSFN":
         pos = sum(V[q] / tot * POS[q][a] for q in andere)
         inh += w(p, a) * max(-1, min(1, 1 - abs(POS[p][a] - pos) / K("INHFENSTER", 50)))
-    inh = max(-20, min(20, inh)) * (1.0 if fraktion else 0.5)
+    inh = max(-20, min(20, inh)) * (1.0 if fraktion else 0.5) * INH_FAKTOR   # v338 bei Anschluss und Fusion doppelt
     if NUR_KOSTEN: inh = min(0.0, inh)
     if TYP[p] == "Klientel": inh *= 0.5
     elif TYP[p] == "Programm" and inh < 0: inh *= 2
@@ -139,6 +139,7 @@ def summe(p, L, fraktion, listen_rest, spitze=None, voll=False):
     s -= gg / 4 * (2 if CH[p]["typ"] == "Loyalist" else 1)
     return s
 
+INH_FAKTOR = 1.0
 RANGCHANCE = "--rangchance" in sys.argv
 FRAKTIONSWERT = "--fraktionswert" in sys.argv
 def prang(v, andere):
