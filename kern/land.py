@@ -63,7 +63,8 @@ STEUER = {"Mehrwertsteuer": 76.0, "Einkommensteuer niedrig und mittel": 45.0, "E
           "Nationalversicherung untere Stufe": 12.0, "Nationalversicherung obere Stufe": 13.0,
           "Kaufsteuer auf Autos": 8.0, "Kraftstoffsteuer": 18.0, "Grunderwerbsteuer für Investoren": 2.0, "Zuzahlungen": 2.0,
           "Studiengebühren": 0.0}
-RATING = ["BBB", "BBB+", "A-", "A", "A+", "AA-", "AA"]; RZINS = {"AA": 3, "AA-": 3.5, "A+": 4, "A": 4.5, "A-": 5, "BBB+": 6, "BBB": 7.5}
+RATING = ["BB", "BB+", "BBB-", "BBB", "BBB+", "A-", "A", "A+", "AA-", "AA"]
+RZINS = {"AA": 3, "AA-": 3.5, "A+": 4, "A": 4.5, "A-": 5, "BBB+": 6, "BBB": 7.5, "BBB-": 9, "BB+": 10.5, "BB": 12}   # v338 (Lücke 196) darunter je Stufe 1,5 mehr
 
 # ---- Sicherheit ----
 EINHEIT0 = {"Iran": 75, "Hamas": 45, "Hisbollah": 50, "Judäa und Samaria": 35}
@@ -216,6 +217,11 @@ def jahresende(s):
     steuern = 268.5 * wl * bev + sum(v * (verhaeltnis(s, g) - 1) * wl * bev for g, v in STEUER.items() if g in A.G)
     hilfe = 10.0 * (1.0 if beziehung(s, "USA") >= 40 else beziehung(s, "USA") / 40)     # (S) unter 40 wackelt die Hilfe
     sonst = 0.019 * 1140.0 * wl * bev
+    # v338 (Lücke 194) Einkommensteuer nach den Erwerbstätigen in den Lebenslagen der Milieus gegen den Start
+    reg_ = W.M.D["regionen"]; mt = {m: sum(R["wb"] * R["anteile"].get(m, 0) for R in reg_.values()) for m in MIL}
+    erw = sum(mt[m] * (PROFIL[m]["an"] + PROFIL[m]["se"]) for m in MIL) / max(1.0, sum(mt.values()))
+    erw0 = s.__dict__.setdefault("_erwerb0", erw)
+    steuern += 60.0 * wl * bev * (erw / erw0 - 1)
     ein = steuern + hilfe + sonst
     L["steuern"], L["hilfe_usa"], L["sonstige"] = steuern, hilfe, sonst
     aus = (325.7 - 30.6) * bev + sum(v * (verhaeltnis(s, g) - 1) for g, v in BUDGET.items() if g in A.G)
@@ -438,9 +444,10 @@ def zwischenfaelle(s, rnd):
     for e, schw in (("Hamas", 45), ("Hisbollah", 65)):
         if E and E["umfang"] == "Kontrolle" and E["ziel"] == e: s.runde[e] = 0; continue   # v338 (Lücke 115) unter Kontrolle keine Raketen
         B = bedrohung(s, e)
-        if B >= 55 or e == "Hamas":
+        # v338 (Lücke 200) je Woche höchstens eine Rakete je Einheit, eine laufende Runde oder zweite Front ersetzt die leichte
+        if (B >= 55 or e == "Hamas") and not s.runde.get(e) and not (e == "Hisbollah" and s.status.get("zweite_front")):
             if rnd.random() < 0.006 * B:   # v338 (Abweichung 47) leichte Rakete mit Stärke 5
-                s.monatsbilanz["raketen"] = s.monatsbilanz.get("raketen", 0) + 1; _anschlag_aerger(s, 5, e, rakete=True)
+                s.monatsbilanz["raketen"] = s.monatsbilanz.get("raketen", 0) + 1; _anschlag_aerger(s, 5, e, rakete=True); continue
         # v338 (Lücke 47) eine Runde hält mit Chance 50 % je Woche an, höchstens 4 Wochen, außer Israel antwortet. Die zweite Front
         # der Hisbollah nach dem Überfall hat keine Grenze, sie endet erst mit einem Angriff auf die Hisbollah oder dem Ende in Gaza
         zweite = e == "Hisbollah" and s.status.get("zweite_front")
@@ -858,7 +865,7 @@ def regionen(s):
         n = 45000 * (verhaeltnis(s, "Wohnungsbau") if "Wohnungsbau" in A.G else 1.0)
         # v338 (Lücke 75) privater Bau, steigt mit dem Preis über 2015, die Mietpreisbremse bremst ihn auf Dauer (S)
         pv = sum(s.wohnpreis[r] / WOHNPREIS0[r] for r in s.wohnpreis) / max(1, len(s.wohnpreis))
-        n += max(0.0, 10000 * (pv - 1) * 4) * (0.8 if opt_name(s, "Mietrecht") == "Mietpreisbremse" else 1.0)
+        n += max(0.0, 10000 * (pv - 1) * 4) * (0.9 if opt_name(s, "Mietrecht") == "Mietpreisbremse" else 1.0)   # v338 (Lücke 197) −10 %
         s.bau_pipeline.append((s.datum.replace(year=s.datum.year + 3), n))
     fertig = [x for x in s.bau_pipeline if x[0] <= s.datum]
     for d, n in fertig:
@@ -1097,6 +1104,7 @@ def abwanderung_faktor(s, m):
     if m == _SZ:
         f *= {"Regierungsmehrheit wählt und Knesset überstimmt": 1.3, "Politiker in der Mehrheit": 1.1}.get(opt_name(s, "Richterwahl und Gerichte"), 1.0)
         f *= {"für alle": 0.95, "für alle mit Ehe für alle": 0.93}.get(opt_name(s, "Zivilehe"), 1.0)
+        if "erzwungene Umsiedlung" in (getattr(s, "rot_aktiv", {}) or {}): f *= 1.3   # v338 (Lücke 195) wie die Richterwahl (S)
     return f
 
 def daempfung_medien(s):

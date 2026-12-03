@@ -73,6 +73,7 @@ def skandale(s, rnd):
         elif v[1] == "Anklage":
             if rnd.random() < .3:
                 _bel(p, 10); s.verfahren.remove(v); s.melde(f"Freispruch für {p['name']}"); lauf(s, p, "Freispruch")
+                tribun(s, p)   # v338 (Lücke 201) beim Volkstribun auch beim Urteil Freispruch
             else:
                 sperre(s, p, 7, "Verurteilung"); s.verfahren.remove(v)
                 tribun(s, p)

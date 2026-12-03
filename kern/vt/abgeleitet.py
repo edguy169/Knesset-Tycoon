@@ -17,7 +17,7 @@ NUR_KI = {"Rentenzuschlag für Einwanderer":"Wirtschaft und Soziales","Zuweisung
 G = {g: e for g, e in G.items() if all(v["betrag"] or v["start"] is not None for v in e["achsen"].values())}
 for g, r in NUR_KI.items(): G[g] = {"ressort": r, "achsen": {}}
 # v338 (Lücke 8) fehlende Gesetze aus der Gesetzesliste
-G["Sperrklausel"] = {"ressort": "Inneres", "achsen": {"F": {"betrag": False, "opts": [["1 %", -80.0], ["1,5 %", -50.0], ["2 %", -20.0],
+G["Sperrklausel"] = {"ressort": "Amt des Ministerpräsidenten", "achsen": {"F": {"betrag": False, "opts": [["1 %", -80.0], ["1,5 %", -50.0], ["2 %", -20.0],
                      ["3,25 %", 40.0], ["4 %", 70.0]], "start": 3}}}
 SPERR_WERTE = [0.01, 0.015, 0.02, 0.0325, 0.04]
 G["Öffentliche Diplomatie und Diaspora"] = {"ressort": "Außen", "achsen": {"N": {"betrag": True, "start": 20.0}}}

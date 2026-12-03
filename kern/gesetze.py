@@ -106,7 +106,7 @@ def bedingung_ok(s, g, d):
     kontrolle = bool(E) and E.get("umfang") == "Kontrolle" and E.get("ziel") == "Hamas"
     if g == "Ausreise der Palästinenser" and ziel != "nein" and not kontrolle and getattr(s, "_ausreise_gaza", True): return False
     if g == "Abzugsgesetz von 2005" and ziel == "ganz aufgehoben mit Rückkehr nach Gaza" and not kontrolle: return False
-    if g == "Zukunft von Judäa und Samaria" and ziel in ("Staat in den Grenzen von 1967", "Staat mit den Siedlungsblöcken", "Rückzug mit Rückkehrrecht"):
+    if g == "Zukunft von Judäa und Samaria" and ziel in ("Staat in den Grenzen von 1967", "Staat mit den Siedlungsblöcken"):   # v338 (Lücke 199) Rückzug ohne Abkommen geht allein
         fv = A.G.get("Friedensverhandlungen mit der Autonomiebehörde")
         laeuft = fv and fv["achsen"]["S"]["opts"][fv["achsen"]["S"]["start"]][0] == "ja"
         if not laeuft or (getattr(s, "kipp", {}) or {}).get("pa_aus"): return False

@@ -415,6 +415,8 @@ def neuwahlanreiz(s):
         if f in koal:
             verlust = sum(GEWICHT_R[r] for r, h in halter.items() if h == f) * 5 * tg[1] + _wille(f, kopf)
             if f == kopf: verlust += 50 * (3 if _V.CH[f]["typ"] == "Egoist" else tg[1])
+            rot_ = getattr(s, "rotation", None)
+            if rot_ and rot_.get("zweiter") == f and f != kopf: verlust += 4 * 5 * tg[1]   # v338 (Lücke 202) Posten des Wechsel-Ministerpräsidenten
             if mehrheit < 61: verlust = 0.0
             elif f == kopf and fest < 61: verlust *= 0.5
         out[f] = (gewinn - verlust) * rest
