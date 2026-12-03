@@ -97,6 +97,16 @@ def _innen(s, f):
     ri = s.__dict__.setdefault("runden_innen", {})
     return sorted(gew, key=lambda k: -gew[k] / (ri.get((f,) + k, 0) + 1))
 
+def ressorts_neu(s, q, sz):
+    """v338 (Lücken 57, 120) Ressorts eines ausgeschiedenen Partners wie in Block 2, der Reihe nach an die Partei mit dem höchsten
+    Wunsch (Ü nach Rang), bei Gleichstand die größere."""
+    frei = [r for r, h in (s.regierung.get("ressorts") or {}).items() if h == q]
+    rest = [x for x in s.regierung["koalition"]]
+    if not rest: return
+    for r in sorted(frei, key=lambda r: -GEWICHT_R.get(r, 1)):
+        h = min(rest, key=lambda x: (_V.RANG.get(x, []).index(r) if r in _V.RANG.get(x, []) else 99, -sz.get(x, 0)))
+        s.regierung["ressorts"][r] = h
+
 def einbringen(s):
     koal = s.regierung["koalition"]; halter = s.regierung["ressorts"] or {}; sz = sitze_f(s)
     kg = s.regierung.get("kgesetz")
@@ -480,7 +490,8 @@ def woche(s, neuwahl):
     for q in list(s.zufrieden):
         if stufe(s.zufrieden[q], _V.CH[q]["typ"]) == 4:
             s.regierung["koalition"] = tuple(x for x in s.regierung["koalition"] if x != q); del s.zufrieden[q]
-            s.melde(f"{q} verlässt die Koalition")
+            s.melde(f"{q} verlässt die Koalition"); ressorts_neu(s, q, sz)   # v338 (Lücke 120)
+            from . import politiker as _PO; _PO.aemter(s)
             if sum(sz[x] for x in s.regierung["koalition"]) < 61 and not wahlpause: s.melde("Koalition ohne Mehrheit"); neuwahl(s); return
     if sum(sz.get(x, 0) for x in s.regierung["koalition"]) < 61 and not wahlpause and not s.termine.get("knesset") <= s.datum + datetime.timedelta(weeks=18):
         if not s.regierung.get("minderheit"):
@@ -521,12 +532,7 @@ def woche(s, neuwahl):
                 besser = s.zufrieden.get(q, 60) < 20 and any(c[0] == koal[0] and q not in c for c in (_V._MARKS or {}) if sum(_V.SITZE.get(x, 0) for x in c) >= 61)
             if mehrheit or gewollt or besser:
                 s.regierung["koalition"] = tuple(x for x in koal if x != q); del s.zufrieden[q]
-                frei = [r for r, h in (s.regierung.get("ressorts") or {}).items() if h == q]
-                rest = [x for x in s.regierung["koalition"]]
-                for i, r in enumerate(sorted(frei, key=lambda r: -GEWICHT_R.get(r, 1))):
-                    # v338 (Lücke 57) freie Ressorts wie in Block 2, der Reihe nach an die Partei mit dem höchsten Wunsch (Ü nach Rang)
-                    h = min(rest, key=lambda x: (_V.RANG.get(x, []).index(r) if r in _V.RANG.get(x, []) else 99, -sz.get(x, 0)))
-                    s.regierung["ressorts"][r] = h
+                ressorts_neu(s, q, sz)
                 s.melde(f"{koal[0]} wirft {q} aus der Regierung"); koal = s.regierung["koalition"]
                 from . import gedaechtnis; gedaechtnis.bruch(s, koal[0], [q])   # Rauswurf zählt als gebrochene Zusage (Doc)
                 from . import politiker as _PO
@@ -535,8 +541,21 @@ def woche(s, neuwahl):
                 _PO.aemter(s)
                 if not mehrheit and not gewollt: misstrauen(s)   # Nachverhandlung wie bei einem Austritt
         s.anreiz = neuwahlanreiz(s); koal = s.regierung["koalition"]
-        if s.anreiz.get(koal[0], 0) > 10 and sum(n for f, n in sz.items() if s.anreiz.get(f, 0) > 10) >= 61:
-            s.melde(f"{koal[0]} bringt das Auflösungsgesetz ein"); _aufloesung(s, koal[0]); neuwahl(s); return
+        # v338 (Lücke 119) das Auflösungsgesetz darf jede Partei einbringen, auch aus der Opposition, wenn die Anzeige 61 dafür zeigt.
+        # Ein, wer den höchsten Anreiz hat (Ü)
+        wollen = [f for f, n in sz.items() if n and s.anreiz.get(f, 0) > 10]
+        if sum(sz[f] for f in wollen) >= 61:
+            von = max(wollen, key=lambda f: s.anreiz.get(f, 0))
+            s.melde(f"{von} bringt das Auflösungsgesetz ein"); _aufloesung(s, von); neuwahl(s); return
+        # v338 (Lücke 119) ein Partner, der Neuwahlen will, tritt aus, wenn sein Austritt die Mehrheit kostet
+        for q in koal[1:]:
+            if s.anreiz.get(q, 0) > 10 and q in s.zufrieden and sum(sz.get(x, 0) for x in koal) >= 61 and sum(sz.get(x, 0) for x in koal if x != q) < 61:
+                treu = [x for x in koal if x != q and s.anreiz.get(x, 0) <= 10]
+                s.regierung["koalition"] = tuple(x for x in koal if x != q); del s.zufrieden[q]
+                s.melde(f"{q} verlässt die Koalition, um Neuwahlen zu erzwingen"); ressorts_neu(s, q, sz)
+                _bruch_folgen(s, q, treu)
+                from . import politiker as _PO; _PO.aemter(s)
+                koal = s.regierung["koalition"]; break
         # v337 (H) Auflösung durch den Ministerpräsidenten bei wackelnder Mehrheit
         # wackelnd heißt, ohne die Partner auf Stufe 3 oder 4 gibt es keine Mehrheit mehr (Doc Neuwahlanreiz)
         wackelt = sum(sz.get(x, 0) for x in koal if x == koal[0] or x not in s.zufrieden or stufe(s.zufrieden[x], _V.CH[x]["typ"]) < 3) < 61
