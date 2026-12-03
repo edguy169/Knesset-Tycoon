@@ -162,7 +162,7 @@ def woche(s, rnd):
         fa = {"prag": 2, "prinz": 1, "kompr": .5}[k[2]]
         s.gruppen_groll[k] = max(0.0, s.gruppen_groll[k] - 1.25 * fa)
     if s.datum.toordinal() % 28 < 7:
-        austritte(s); herausforderungen(s, rnd); fluegel(s, rnd); gruendungen(s, rnd); eintritte(s)
+        austritte(s); herausforderungen(s, rnd); fluegel(s, rnd); gruendungen(s, rnd); gruendung_luecke(s, rnd); eintritte(s)
     zugang(s, rnd)
 
 def passt(p, partei):
@@ -379,6 +379,60 @@ def gruendungen(s, rnd):
         FRAKTION_DER_PARTEI[name] = name; p["partei"] = name; p["fraktion"] = name; p["chef"] = True
         s.listen = getattr(s, "listen", {L: list(ps) for L, ps in W._START_LISTEN.items()}); s.listen[name] = [name]; W.setze_listen(s.listen)
         s.gruendungen = getattr(s, "gruendungen", 0) + 1; s.melde(f"{p['name']} gründet {name}"); return
+
+def _in_spanne(m, pos):
+    return all(W.M.D["spannen"][m][ax][0] <= pos[ax] <= W.M.D["spannen"][m][ax][1] for ax in "SNRWF")
+
+def _mitte(m): return {ax: (W.M.D["spannen"][m][ax][0] + W.M.D["spannen"][m][ax][1]) / 2 for ax in "SNRWF"}
+
+def gruendung_luecke(s, rnd):
+    """v338 (Lücke 10, Doc Neugründung aus einem Milieu). Geprüft alle 4 Wochen im letzten Jahr vor einer Wahl, zusammen mit der
+    Gründung durch Parteilose höchstens 2 je Legislatur. Lücke je Milieu und Anteil ohne Boykott, nahe Gruppen zählen zusammen
+    (anderer Anteil desselben Milieus, Milieus mit Verhältnis +1 oder +2, deren Mitte in den Schmerzgrenzen des anderen liegt).
+    Ab 4 Sitzen Lücke jedes Jahr 25 % je 4 Sitze, höchstens 75 %. Gründer zuerst ein Parteiloser aus der Lücke ab Bekanntheit 40,
+    dann ein Politiker aus der Lücke mit Groll ab 30 gegen seine Partei, sonst ein neuer Quereinsteiger aus dem Milieu."""
+    if s.datum.toordinal() % 28 >= 7: return
+    t = s.termine.get("knesset")
+    if not t or (t - s.datum).days > 365: return
+    if getattr(s, "gruendung_termin", None) != t: s.gruendung_termin = t; s.gruendungen = 0
+    if getattr(s, "gruendungen", 0) >= 2: return
+    lu = {k: v for k, v in luecke(s).items() if k[1] in ("prag", "prinz", "kompr")}
+    if not lu: return
+    m0, a0 = max(lu, key=lambda k: lu[k])
+    nah = [m for m in W.M.D["spannen"] if m == m0 or (A.REL[m0].get(m, 0) >= 1 and _in_spanne(m0, _mitte(m)) and _in_spanne(m, _mitte(m0)))]
+    sitze = sum(v for (m, a), v in lu.items() if m in nah)
+    if sitze < 4: return
+    p_jahr = min(0.75, 0.25 * sitze / 4)
+    if rnd.random() >= 1 - (1 - p_jahr) ** (4 / 52): return
+    w = {m: sum(v for (x, a), v in lu.items() if x == m) for m in nah}; tot = sum(w.values()) or 1
+    pos = {ax: sum(w[m] * _mitte(m)[ax] for m in nah) / tot for ax in "SNRWF"}
+    kand = [q for q in aktive(s) if q["partei"] is None and q["bek"] >= 40 and q["milieu"] in nah]
+    if not kand:
+        kand = [q for q in aktive(s) if q["partei"] and q["milieu"] in nah and q["groll_partei"].get(q["partei"], 0) >= 30 and not q.get("chef")]
+    if kand: g = max(kand, key=lambda q: q["bek"])
+    else:
+        from . import personen
+        personen._neuer(s, rnd, m0, "Medien"); g = s.politiker[-1]
+        g["bek"] = rnd.randint(40, 60); g["typ"] = rnd.choice(["Volkstribun", "Überzeugter"])
+    alt = g["partei"]
+    if alt:
+        s.melde(f"{g['name']} tritt aus {alt} aus"); g["amt"] = None
+    mils = sorted(m for m in nah if w[m] > 0) or [m0]
+    name = f"Partei {g['name'].split()[-1]}"
+    if name in W.PARTEIEN: name = f"Partei {m0} {s.datum.year}"
+    if name in W.PARTEIEN: return
+    W.neue_partei(name, pos, mils)
+    import kern.modell as MM
+    MM.KANDIDATEN[name] = (g["name"], g["bek"], g["bel"], g["milieu"])
+    from . import regierung as R
+    typ = "Personen" if g["bek"] >= 60 else "Protest"   # (S) doppelt so bekannt wie der Zweite, bei der Gründung gibt es keinen Zweiten
+    mix = {m: (1.0 / len(mils) if m in mils else 0.0) for m in A.MIL}
+    R.neue_fraktion(name, name, name, pos, {"S": 2, "N": 2, "R": 2, "W": 2, "F": 2}, typ, mils,
+                    {"name": g["name"], "typ": g["typ"], "anteil": g["anteil"], "nachtragend": g["nachtragend"]}, mix)
+    FRAKTION_DER_PARTEI[name] = name; g["partei"] = name; g["fraktion"] = name; g["chef"] = True
+    s.listen = getattr(s, "listen", None) or {L: list(ps) for L, ps in W._START_LISTEN.items()}; s.listen[name] = [name]; W.setze_listen(s.listen)
+    s.gruendungen = getattr(s, "gruendungen", 0) + 1
+    s.melde(f"{g['name']} gründet {name} für eine Lücke von {sitze:.1f} Sitzen ({m0})")
 
 def groll_in_verhandlungen(s):
     """Groll zwischen Chefs für die Koalitionssperre ab 60 (Groll gegen Personen) in die Daten der Verhandlungen übernehmen.
