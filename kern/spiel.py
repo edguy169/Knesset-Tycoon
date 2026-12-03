@@ -82,7 +82,8 @@ def knessetwahl(s):
 
 def _nach_wahl(s, anteile):
     """v337 (D, E) Wahlkampfgeld und Vorschuss verrechnen, Gebäude prüfen, Wahlkampf beenden."""
-    from . import wahlkampf, finanzen
+    from . import wahlkampf, finanzen, boykott
+    if "boykott" not in AUS: boykott.wahl(s)   # v338 (Lücke 19) vor dem Ende des Wahlkampfs
     if not getattr(s, "sitze_parteien", None) or not getattr(s, "listen_neu", False):
         d = {}
         from . import listenereignis as _LE
@@ -145,6 +146,9 @@ def neuwahl(s, nach_versuchen=False):
     s.termine["knesset"] = s.datum + vor + datetime.timedelta(weeks=18)
     s.melde("Neuwahl am " + s.termine["knesset"].isoformat())
 
+def _boykott_aufruf(s):
+    if "boykott" not in AUS: from . import boykott; boykott.aufruf(s, s.zufall)   # v338 (Lücke 19)
+
 def woche(s):
     """Eine Spielwoche. Stufe 2 füllt die übrigen Schritte (Ereignisse, Gesetze, Zufriedenheit, Personal)."""
     ende = s.datum + datetime.timedelta(days=6)
@@ -154,6 +158,7 @@ def woche(s):
     if s.datum.month == 12 and s.datum.day > 24:
         bevoelkerung.jahr(s)
         from . import profil; profil.jahr(s)   # v337 (C)
+        if "boykott" not in AUS: from . import boykott; boykott.jahr(s)   # v338 (Lücke 19)
     themen.woche(s, s.zufall)
     koalition.woche(s, neuwahl)
     milieus.woche(s)
@@ -174,7 +179,7 @@ def woche(s):
         from . import personen; personen.woche(s, s.zufall)   # v337 (G, I)
     t = s.termine.get("knesset")
     if t:
-        if s.datum <= t - datetime.timedelta(weeks=16) <= ende: from . import parteien; parteien.programmwechsel(s); listenereignis.ereignis_listen(s); s.listen_neu = True
+        if s.datum <= t - datetime.timedelta(weeks=16) <= ende: from . import parteien; parteien.programmwechsel(s); listenereignis.ereignis_listen(s); s.listen_neu = True; _boykott_aufruf(s)
         if s.datum <= t - datetime.timedelta(weeks=2) <= ende: listenereignis.ereignis_stimmteilung(s)
     # v337 (D, E) Wahlkampf in der Frist vom Stichtag 14 Wochen vor der Wahl, Finanzen jede Woche
     from . import wahlkampf, finanzen
