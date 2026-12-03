@@ -101,7 +101,7 @@ SEKTOR_MIX = {
 }
 
 
-KLIENTEL = {"Ra'am", "Tkuma", "Shas", "UTJ"}
+KLIENTEL = {"Ra'am", "Shas", "UTJ"}   # v338 (Lücke 93) Tkuma ist Programmpartei
 ZIELMILIEUS = {"Likud": ["Säkulare Peripherie", "Traditionelle"], "Awoda": ["Säkulares Zentrum", "Säkulare Peripherie"],
     "Hatnua": ["Säkulares Zentrum"], "Hadash": ["Arabische Bürger"], "Ra'am": ["Arabische Bürger"], "Balad": ["Arabische Bürger"],
     "Ta'al": ["Arabische Bürger"], "Yesh Atid": ["Säkulares Zentrum"], "Kulanu": ["Säkulare Peripherie", "Traditionelle"],

@@ -284,6 +284,9 @@ def chef_wechsel(s, partei, alt, neu_):
     koal = s.regierung.get("koalition") or ()
     if koal and _V.HAUPT.get(koal[0]) == partei: s.nachverhandeln = True
     if A.TYP.get(partei) == "Personen":
+        import kern.modell as MM
+        if neu_.get("milieu") in W.M.D["spannen"]:
+            z = ziele_aus_chef(neu_); MM.ZIELMILIEUS[partei] = list(z); A.D["ZIEL"][partei] = list(z)   # v338 (Lücke 90)
         from . import parteien; parteien.typ_neu(s, partei, "Chefwechsel")
 
 def nachfolge(s, partei, rnd, alt=None):
@@ -498,7 +501,8 @@ def neue_partei_anlegen(s, name, f, fluegel_gruppen, fuehrer):
     else:
         chefd = dict(_V.CH[f])
     mix = {m: (1.0 / len(mils) if m in mils else 0.0) for m in A.MIL}
-    R.neue_fraktion(name, name, name, pos, A.D["ST"][mutter], "Personen" if fuehrer else "Programm", mils, chefd, mix, mutter=mutter)
+    kern_ab = max("SNRWF", key=lambda a: abs(pos[a] - A.POS[mutter][a])) if mutter in A.POS else None
+    R.neue_fraktion(name, name, name, pos, stufen_neu(pos, mils, kern_ab), "Personen" if fuehrer else "Programm", mils, chefd, mix, mutter=mutter)   # v338 (Lücke 89)
     FRAKTION_DER_PARTEI[name] = name
     s.listen = getattr(s, "listen", {L: list(ps) for L, ps in W._START_LISTEN.items()}); s.listen[name] = [name]
     W.setze_listen(s.listen)
@@ -537,14 +541,14 @@ def gruendungen(s, rnd):
         huerde = max(0.0, min(1.0, (pw(p) - 250) / 150))             # (S) 3×60+2×35=250 kaum, 3×80+2×55=350 sicher
         wert = (10 + spitze) * huerde * NEIGUNG.get(p["typ"], 1.0)
         if wert <= 20 or rnd.random() > wochen_chance(0.5): continue   # (S) Entschluss verteilt über das Jahr
-        mils = sorted(drin) if p["milieu"] not in drin else [p["milieu"]]
+        mils = ziele_aus_chef(p) if p["milieu"] in W.M.D["spannen"] else (sorted(drin) if p["milieu"] not in drin else [p["milieu"]])   # v338 (Lücke 90)
         name = f"Partei {p['name'].split()[-1]}"
         W.neue_partei(name, p["pos"], mils)
         import kern.modell as MM
         MM.KANDIDATEN[name] = (p["name"], p["bek"], p["bel"], p["milieu"])
         from . import regierung as R
         mix = {m: (1.0 / len(mils) if m in mils else 0.0) for m in A.MIL}
-        R.neue_fraktion(name, name, name, p["pos"], {"S": 2, "N": 2, "R": 2, "W": 2, "F": 2}, "Personen", mils,
+        R.neue_fraktion(name, name, name, p["pos"], stufen_neu(p["pos"], mils), "Personen", mils,
                         {"name": p["name"], "typ": p["typ"], "anteil": p["anteil"], "nachtragend": p["nachtragend"]}, mix)
         FRAKTION_DER_PARTEI[name] = name; p["partei"] = name; p["fraktion"] = name; p["chef"] = True
         s.listen = getattr(s, "listen", {L: list(ps) for L, ps in W._START_LISTEN.items()}); s.listen[name] = [name]; W.setze_listen(s.listen)
@@ -602,13 +606,34 @@ def gruendung_luecke(s, rnd):
     from . import regierung as R
     typ = "Personen" if g["bek"] >= 60 else "Protest"   # (S) doppelt so bekannt wie der Zweite, bei der Gründung gibt es keinen Zweiten
     mix = {m: (1.0 / len(mils) if m in mils else 0.0) for m in A.MIL}
-    R.neue_fraktion(name, name, name, pos, {"S": 2, "N": 2, "R": 2, "W": 2, "F": 2}, typ, mils,
+    R.neue_fraktion(name, name, name, pos, stufen_neu(pos, mils), typ, mils,
                     {"name": g["name"], "typ": g["typ"], "anteil": g["anteil"], "nachtragend": g["nachtragend"]}, mix)
     FRAKTION_DER_PARTEI[name] = name; g["partei"] = name; g["fraktion"] = name; g["chef"] = True
     s.listen = getattr(s, "listen", None) or {L: list(ps) for L, ps in W._START_LISTEN.items()}; s.listen[name] = [name]; W.setze_listen(s.listen)
     from . import finanzen as _FI; _FI.gruender(s, name, g["milieu"])   # v338 (Lücke 43)
     s.gruendungen = getattr(s, "gruendungen", 0) + 1
     s.melde(f"{g['name']} gründet {name} für eine Lücke von {sitze:.1f} Sitzen ({m0})")
+
+def stufen_neu(pos, mils, kern=None):
+    """v338 (Lücke 89, Doc Stufen der Achsen je Partei) Kernachse ist die Achse der Abspaltung, sonst die am stärksten gewichtete Achse
+    der Zielmilieus. Randachse ist von den übrigen die, auf der die Position am nächsten an der Mitte liegt, alle anderen Neben."""
+    if kern is None:
+        kern = max("SNRWF", key=lambda a: sum(W.M.D["gewichte"].get(m, {}).get(a, 0) for m in mils))
+    rest = [a for a in "SNRWF" if a != kern]
+    rand = min(rest, key=lambda a: abs(pos[a]))
+    return {a: (3 if a == kern else (1 if a == rand else 2)) for a in "SNRWF"}
+
+def ziele_aus_chef(q):
+    """v338 (Lücke 90, Doc Personenpartei) Sein Milieu ist gesetzt, weitere bis 3 nach seinem Anteil, wenn seine Werte auf deren
+    Kern- und Nebenachsen in ihrer Spanne liegen. Pragmatisch ab Verhältnis 0, prinzipientreu +1 und +2, kompromisslos nur +2."""
+    m0 = q["milieu"]; ab = {"pragmatisch": 0, "prinzipientreu": 1, "kompromisslos": 2}[q["anteil"]]
+    out = [m0]
+    kand = sorted([m for m in W.M.D["spannen"] if m != m0 and A.REL.get(m0, {}).get(m, -2) >= ab], key=lambda m: -A.REL[m0][m])
+    for m in kand:
+        if len(out) >= 3: break
+        wichtig = [a for a, g in W.M.D["gewichte"][m].items() if g >= 20]
+        if all(W.M.D["spannen"][m][a][0] <= q["pos"][a] <= W.M.D["spannen"][m][a][1] for a in wichtig): out.append(m)
+    return out
 
 def groll_in_verhandlungen(s):
     """Groll zwischen Chefs für die Koalitionssperre ab 60 (Groll gegen Personen) in die Daten der Verhandlungen übernehmen.

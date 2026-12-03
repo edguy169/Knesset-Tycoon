@@ -36,7 +36,7 @@ TOL = 10.0  # Betrag: egal innerhalb von 10 Punkten (S)
 BETRAG_MAX = 30.0  # Betrag: wie viel zählt höchstens (S, neu im Test)
 
 import sys as _sys0
-if "--tkumaprogramm" in _sys0.argv: TYP["Tkuma"] = "Programm"
+TYP["Tkuma"] = "Programm"   # v338 (Lücke 93) Doc Parteien zum Start, Tkuma ist Programmpartei
 
 def w(p, a): return ST[p].get(a, 1)
 
