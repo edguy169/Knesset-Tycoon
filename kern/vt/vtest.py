@@ -237,7 +237,7 @@ def grollkosten(kopf, halter, combo=None):
     leute.sort(key=lambda x: -(3 * x[7] + 2 * x[8]))
     n = sum(1 for h in halter.values() if h == kopf); g = 0.0
     # Anspruch nach der Erwartung der Partei (Sitzanteil an der Koalition mal 10 Ressorts), nicht nach dem, was sie bekommt
-    n_erw = round(SITZE[kopf] / sum(SITZE[x] for x in combo) * 10) if combo else n
+    n_erw = round(SITZE[kopf] / (sum(SITZE[x] for x in combo) or 1) * 10) if combo else n
     for i, x in enumerate(leute):
         typ, ant = [t.strip() for t in x[6].split(",")[:2]]
         anspr = i + TOLR[typ]
@@ -290,7 +290,7 @@ def summe(f, kopf, combo, halter, gesetz, tol=(), tolq=()):
                 s += {0: 20, 1: 10, 2: 5}.get(i, 0)
         for b in BEDS[f]:
             if not any(halter.get(b) == g and schwester(f, g) for g in combo): return -999, "Bedingung fehlt"
-        sitzanteil = SITZE[f] / sum(SITZE[x] for x in combo)
+        sitzanteil = SITZE[f] / (sum(SITZE[x] for x in combo) or 1)
         gew = sum(GEWICHT[r] for r in meine if r in GEWICHT)
         rot_ = halter.get("_rot")
         if rot_ and f == rot_[1] and f != kopf: gew += 4   # v338 (Abweichung 56) Wechsel-Ministerpräsident Gewicht 4 gegen den Ressortanteil
