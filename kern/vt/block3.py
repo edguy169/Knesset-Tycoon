@@ -64,18 +64,37 @@ def abneigung(p, andere):
 SPAN = json.load(open(_DATEN + "/spannen.json", encoding="utf-8"))
 SACHE = "--ohnesache" not in sys.argv
 
+VERDRUSS_WIRK = 0.27   # (Ü) Anteil der Beteiligung über der Untergrenze im Mittel der Milieus, (b0 − Untergrenze) / b0
+
+def _verdruss_faktor(L):
+    """v338 (Lücke 273, Doc Verdruss) statt eines pauschalen Lagerbonus wirkt die Verdrussregel auf die Beteiligung. Vereinigung von
+    Parteien, die zuletzt getrennt antraten, −15 Verdruss, Zerfall einer alten gemeinsamen Liste +30 (Ü als Faktor auf die Stimmen)."""
+    f = 1.0; Ls = set(L)
+    alt = [set(a) for a in ALT_LISTEN if len(a) > 1]
+    if len(L) > 1 and not any(Ls <= a for a in alt): f *= 1 + 0.15 * VERDRUSS_WIRK
+    if any((Ls & a) and not (a <= Ls) for a in alt): f *= 1 - 0.30 * VERDRUSS_WIRK
+    return f
+
 def listenstimmen(L):
-    if len(L) == 1: return V[L[0]], {L[0]: V[L[0]]}
+    if len(L) == 1: v = V[L[0]] * _verdruss_faktor(L); return v, {L[0]: v}
     eig = {p: V[p] * (1 - K('LISTE_AERGER', 2) * abneigung(p, [q for q in L if q != p])) for p in L}   # auf einer Liste doppelt (S)
-    ges = sum(eig.values())
-    if all(LAGER[(a, b)] for a in L for b in L): ges *= 1 + MOBIL
+    ges = sum(eig.values()) * _verdruss_faktor(L)
     return ges, eig
 
+def _dhondt(st, n=120):
+    import heapq
+    alloc = {k: 0 for k in st}; h = [(-v, k) for k, v in st.items() if v > 0]; heapq.heapify(h)
+    for _ in range(n if h else 0):
+        q, k = heapq.heappop(h); alloc[k] += 1; heapq.heappush(h, (-st[k] / (alloc[k] + 1), k))
+    return alloc
+
 def sitze(listen):
-    """Erwartete Sitze je Liste, grob nach Anteil unter den Listen, die die Hürde schaffen, mal Chance."""
+    """Erwartete Sitze je Liste. v338 (Lücke 273) Listen über der Hürde nach Bader-Ofer (d'Hondt, Restsitze), darunter anteilig,
+    jeweils mal der Chance, die Hürde zu schaffen."""
     st = {tuple(L): listenstimmen(L)[0] for L in listen}
-    ok = sum(v for v in st.values() if v >= HUERDE)
-    return {L: 120 * v / ok * (1 - pfall(v)) for L, v in st.items()}, st
+    ok = sum(v for v in st.values() if v >= HUERDE) or 1.0
+    bo = _dhondt({L: v for L, v in st.items() if v >= HUERDE})
+    return {L: (bo[L] if L in bo else 120 * v / ok) * (1 - pfall(v)) for L, v in st.items()}, st
 
 def summe(p, L, fraktion, listen_rest, spitze=None, voll=False):
     global NUR_KOSTEN
