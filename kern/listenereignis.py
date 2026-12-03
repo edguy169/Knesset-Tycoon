@@ -42,6 +42,8 @@ def ereignis_listen(s):
     V = {p: v for p, v in Valle.items() if v >= 0.3}            # Parteien ohne nennenswerte Wähler verhandeln nicht (Ü)
     einstellen(s, V)
     alt = sys.argv; sys.argv = ["block3.py", "1"] + LI.REGELN
+    vorher = getattr(s, "listen", None) or W._START_LISTEN
+    B.ALT_LISTEN[:] = [list(ps) for ps in vorher.values() if len(ps) > 1]; B.ALT_FORM.clear(); B.ALT_FORM.update(getattr(s, "listen_form", None) or {})
     try: listen, form = B.ereignis(s.zufall.randrange(10 ** 9))
     finally: sys.argv = alt
     neu = {}

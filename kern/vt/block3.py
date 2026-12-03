@@ -140,6 +140,7 @@ def summe(p, L, fraktion, listen_rest, spitze=None, voll=False):
     return s
 
 INH_FAKTOR = 1.0
+ALT_LISTEN = []; ALT_FORM = {}   # v338 Listen und Form der letzten Wahl (vom Spiel gesetzt)
 RANGCHANCE = "--rangchance" in sys.argv
 FRAKTIONSWERT = "--fraktionswert" in sys.argv
 def prang(v, andere):
@@ -239,6 +240,19 @@ def ereignis(seed, log=False):
         return verdeckt[k]
     listen = [[p] for p in P]; form = {}
     versucht = set()
+    # v338 (Lücke 30) In Runde 1 ist eine Liste der letzten Wahl das erste Angebot an ihre Mitglieder, mit dem Listenschlüssel
+    # nach den neuen Umfragen. Jedes Mitglied prüft sie mit derselben Summe wie eine neue Liste, sagt es nein, geht es.
+    for alt in ALT_LISTEN:
+        L = [x for x in alt if x in P]
+        while len(L) > 1:
+            fr = ALT_FORM.get("+".join(sorted(L)), True)
+            nein = [x for x in L if summe(x, tuple(L), fr, None) + hv(max(L, key=lambda y: V[y]), x) < 0]
+            if not nein:
+                for x in L: listen.remove([x])
+                listen.append(list(L)); form[tuple(sorted(L))] = fr; versucht.add(tuple(sorted(L)))
+                if log: print("alte Liste bleibt", "+".join(L))
+                break
+            L = [x for x in L if x not in nein[:1]]   # der mit der schlechtesten Summe geht zuerst, die übrigen prüfen neu (Ü)
     for runde in range(3):
         angebote = []
         for L in listen:
