@@ -19,6 +19,11 @@ def start(s, r):
         s.zufrieden[f] = max(40.0, min(90.0, 60 + summe / 2))
     s.naechste_runde = s.datum + datetime.timedelta(weeks=8); s.laufend = None
     s.bestaetigung = s.datum + datetime.timedelta(days=365)
+    # v338 (Lücke 12) Koalitionsgesetz aus der Verhandlung, eine Computerregierung bringt es als Erstes ein, Frist ein Jahr
+    kg = r.get("gesetz")
+    s.regierung["kgesetz"] = ({"fuer": kg[0], "gesetz": kg[1], "frist": s.datum + datetime.timedelta(days=365)}
+                              if kg and kg[0] in r["combo"] and kg[1] in GZ.A.G else None)
+    if s.regierung["kgesetz"]: s.naechste_runde = s.datum + datetime.timedelta(weeks=1)
 
 def sitze_f(s):
     out = {f: 0 for f in FRAKTION_DER_LISTE.values()}
@@ -29,8 +34,37 @@ def wer_ist_dran(s):
     koal = s.regierung["koalition"]; sz = sitze_f(s)
     return max(koal, key=lambda f: sz[f] / (s.runden[f] + 1))
 
+def _kg_bruch(s, kg, grund):
+    """Frist verpasst oder ein Partner lässt es scheitern, gebrochene Zusage, Zufriedenheit eine Stufe tiefer (20, S), Gedächtnis."""
+    from . import gedaechtnis
+    f = kg["fuer"]; kopf = s.regierung["koalition"][0]
+    if f in s.zufrieden: s.zufrieden[f] = max(0.0, s.zufrieden[f] - 20)
+    gedaechtnis.bruch(s, kopf, [f]); s.regierung["kgesetz"] = None
+    s.melde(f"Koalitionsgesetz {kg['gesetz']} für {f} gebrochen ({grund})")
+
+def schaetzung(s, f, g, d, koal, sz):
+    """Ja und Nein vor dem Einbringen, Partner nach Farbe, außerhalb nach Inhalt und Beziehung (Lücke 11)."""
+    fa = {q: GZ.farbe(q, g, d, s.erledigt, stufe(s.zufrieden.get(q, 60), _V.CH[q]["typ"])) for q in koal if q != f}
+    ja = sz[f] + sum(sz[q] for q, (c, v) in fa.items() if c in ("grün", "orange"))
+    nein = sum(sz[q] for q, (c, v) in fa.items() if c not in ("grün", "orange"))
+    for q, n in sz.items():
+        if q in koal or not n: continue
+        x = stimme_aussen(s, q, g, d)
+        if x == "ja": ja += n
+        elif x == "nein": nein += n
+    return fa, ja, nein
+
 def einbringen(s):
     koal = s.regierung["koalition"]; halter = s.regierung["ressorts"] or {}; sz = sitze_f(s)
+    kg = s.regierung.get("kgesetz")
+    if kg:
+        if kg["fuer"] not in koal: s.regierung["kgesetz"] = None
+        else:
+            d = GZ.richtung(kg["fuer"], kg["gesetz"], s.erledigt)
+            if d == 0: s.regierung["kgesetz"] = None   # schon erledigt
+            else:
+                s.laufend = (kg["fuer"], kg["gesetz"], d, s.datum + datetime.timedelta(weeks=4), "kg")
+                s.melde(f"{kg['fuer']} bringt das Koalitionsgesetz {kg['gesetz']} ein"); return
     for _ in range(len(koal)):
         f = wer_ist_dran(s); s.runden[f] += 1
         ress = "alle" if f == koal[0] else [r for r, h in halter.items() if h == f]
@@ -49,17 +83,16 @@ def einbringen(s):
         kand = druck + normal
         s._druck_kand = set(druck)
         for g, d in kand:
-            fa = {q: GZ.farbe(q, g, d, s.erledigt, stufe(s.zufrieden.get(q, 60), _V.CH[q]["typ"])) for q in koal if q != f}
-            dafuer = sz[f] + sum(sz[q] for q, (c, v) in fa.items() if c in ("grün", "orange"))
-            dafuer += sum(n for q, n in sz.items() if q not in koal and GZ.richtung(q, g, s.erledigt) == d)
-            if dafuer >= 61 and not any(c == "schwarz" for c, v in fa.values()):
+            fa, dafuer, dagegen = schaetzung(s, f, g, d, koal, sz)   # v338 (Lücke 11) mit Enthaltungen von außen
+            if dafuer > dagegen and (g not in GZ.A.GRUND61 or dafuer >= 61) and not any(c == "schwarz" for c, v in fa.values()):
                 s.laufend = (f, g, d, s.datum + datetime.timedelta(weeks=4)); s.melde(f"{f} bringt {g} ein"); return
         s.melde(f"{f} passt")
 
 def abstimmen(s):
-    f, g, d, _ = s.laufend; s.laufend = None
+    f, g, d = s.laufend[:3]; ist_kg = len(s.laufend) > 4; s.laufend = None
     koal = s.regierung["koalition"]; sz = sitze_f(s)
     fa = {q: GZ.farbe(q, g, d, s.erledigt, stufe(s.zufrieden.get(q, 60), _V.CH[q]["typ"])) for q in koal if q != f}
+    if ist_kg: fa = {q: ("grün", 0.0) for q in fa}   # Koalitionsgesetz, alle Partner stimmen zu (Ü ohne die Regel zum neuen Chef)
     ja = sz[f] + sum(sz[q] for q, (c, v) in fa.items() if c in ("grün", "orange"))
     nein = sum(sz[q] for q, (c, v) in fa.items() if c not in ("grün", "orange"))
     aussen = {q: stimme_aussen(s, q, g, d) for q, n in sz.items() if q not in koal and n}
@@ -90,6 +123,10 @@ def abstimmen(s):
         if c == "schwarz" and durch: s.zufrieden[q] = -1
     for q in s.zufrieden: s.zufrieden[q] = max(0.0, min(100.0, s.zufrieden[q]))   # Skala 0 bis 100
     s.melde(f"{g} {'angenommen' if durch else 'abgelehnt'} ({ja} dafür, {nein} dagegen)")
+    kg = s.regierung.get("kgesetz")
+    if ist_kg and kg:
+        if durch: s.regierung["kgesetz"] = None
+        else: _kg_bruch(s, kg, "abgelehnt")
 
 def stimme_aussen(s, q, g, d):
     """v337 (Lücke 11, Doc Notizen Schritt 7) Eine Partei außerhalb der Regierung verrechnet den Gewinn aus dem Inhalt mit einem
@@ -203,6 +240,8 @@ def woche(s, neuwahl):
     wahlpause = t is not None and s.datum >= t - datetime.timedelta(weeks=16)   # ab dem Ereignis Listen kein neues Gesetz
     for q in s.zufrieden: s.zufrieden[q] = min(90.0, s.zufrieden[q] + 0.5) if s.zufrieden[q] < 60 else s.zufrieden[q]
     if s.laufend and s.datum >= s.laufend[3]: abstimmen(s)
+    kg = s.regierung.get("kgesetz")
+    if kg and s.datum > kg["frist"] and not (s.laufend and len(s.laufend) > 4): _kg_bruch(s, kg, "Frist verpasst")
     if not s.laufend and not wahlpause and s.datum >= s.naechste_runde:
         einbringen(s); s.naechste_runde = s.datum + datetime.timedelta(weeks=8)
     sz = sitze_f(s)
