@@ -61,8 +61,10 @@ def abstimmen(s):
     koal = s.regierung["koalition"]; sz = sitze_f(s)
     fa = {q: GZ.farbe(q, g, d, s.erledigt, stufe(s.zufrieden.get(q, 60), _V.CH[q]["typ"])) for q in koal if q != f}
     ja = sz[f] + sum(sz[q] for q, (c, v) in fa.items() if c in ("grün", "orange"))
-    ja += sum(n for q, n in sz.items() if q not in koal and GZ.richtung(q, g, s.erledigt) == d)
-    durch = ja > 60
+    nein = sum(sz[q] for q, (c, v) in fa.items() if c not in ("grün", "orange"))
+    aussen = {q: stimme_aussen(s, q, g, d) for q, n in sz.items() if q not in koal and n}
+    ja += sum(sz[q] for q, x in aussen.items() if x == "ja"); nein += sum(sz[q] for q, x in aussen.items() if x == "nein")
+    durch = ja > nein   # v337 (Lücke 11) Mehrheit der Abstimmenden, Enthaltung und Fernbleiben zählen nicht
     if durch and (g, d) in getattr(s, "_druck_kand", set()):
         # v333: unter Druck beschlossen, ein Jahr lang wird die Gegenrichtung nicht aus den Prioritäten eingebracht (S)
         s.druck_zuletzt = getattr(s, "druck_zuletzt", {}); s.druck_zuletzt[g] = s.datum + datetime.timedelta(days=365)
@@ -77,7 +79,7 @@ def abstimmen(s):
         from . import beliebtheit; beliebtheit.gesetz(s, g, _n)
         from . import themen; themen.empoerung_beschluss(s, g, d)
         from . import politiker
-        dafuer = [f] + [q for q, (c, v) in fa.items() if c in ("grün", "orange")] + [q for q in sz if q not in koal and GZ.richtung(q, g, s.erledigt) == d]
+        dafuer = [f] + [q for q, (c, v) in fa.items() if c in ("grün", "orange")] + [q for q, x in aussen.items() if x == "ja"]
         politiker.entscheidung(s, g, vorher, dafuer)
         if f in s.zufrieden: s.zufrieden[f] += 10 if _V.CH[f]["typ"] == "Strippenzieher" else 5
     elif f in s.zufrieden: s.zufrieden[f] -= 10
@@ -85,7 +87,24 @@ def abstimmen(s):
         if q in s.zufrieden and (c == "orange" or (c == "rot" and durch)): s.zufrieden[q] += v
         if c == "schwarz" and durch: s.zufrieden[q] = -1
     for q in s.zufrieden: s.zufrieden[q] = max(0.0, min(100.0, s.zufrieden[q]))   # Skala 0 bis 100
-    s.melde(f"{g} {'angenommen' if durch else 'abgelehnt'} ({ja} dafür)")
+    s.melde(f"{g} {'angenommen' if durch else 'abgelehnt'} ({ja} dafür, {nein} dagegen)")
+
+def stimme_aussen(s, q, g, d):
+    """v337 (Lücke 11, Doc Notizen Schritt 7) Eine Partei außerhalb der Regierung verrechnet den Gewinn aus dem Inhalt mit einem
+    Abschlag aus dem Beziehungswert zur Regierung. Gewinn wie bei den Farben, je Stufe zur Wunschstufe hin Kern 20, Neben 10,
+    weg davon ebenso negativ. Abschlag ist der negative Teil des Beziehungswerts zum Kopf durch 5 (S). Ab +5 dafür, ab −5
+    dagegen, dazwischen Enthaltung (S). Ist ihr das Gesetz egal, enthält sie sich, bei Beziehungswert unter −30 dagegen (S)."""
+    import sys
+    A = sys.modules["abgeleitet"]
+    kopf = s.regierung["koalition"][0]; p = _V.HAUPT[q]
+    h = GZ.richtung(q, g, s.erledigt)
+    ax = list(A.G[g]["achsen"]) or ["R"]
+    k = {3: 20, 2: 10, 1: 0}[max(A.w(p, a) for a in ax)]
+    gewinn = 0.0 if h == 0 else (k if h == d else -k)
+    bw = _V.BW.get((q, kopf), 0.0)
+    if gewinn == 0: return "nein" if bw < -30 else "enthaltung"
+    netto = gewinn - max(0.0, -bw) / 5
+    return "ja" if netto >= 5 else ("nein" if netto <= -5 else "enthaltung")
 
 TG = {"Loyalist": (1, 1, 1), "Karrierist": (0.5, 2, 1), "Egoist": (0.5, 1.5, 1.5), "Überzeugter": (2, 0.5, 0.5),
       "Volkstribun": (1, 0.5, 2), "Strippenzieher": (1, 1.5, 1)}
@@ -230,10 +249,18 @@ def woche(s, neuwahl):
     anreiz = getattr(s, "anreiz", {})
     if s.datum >= s.bestaetigung and not wahlpause:
         ja = sum(sz[x] for x in s.regierung["koalition"] if x == s.regierung["koalition"][0] or (stufe(s.zufrieden.get(x, 60.0), _V.CH[x]["typ"]) < 3 and anreiz.get(x, 0) <= 10))
+        # v337 (Lücke 7) Mehrheit der Abstimmenden. Tolerierer enthalten sich, außer sie wollen Neuwahlen. Die Opposition stimmt
+        # dagegen, außer ihr Beziehungswert zum Kopf liegt ab 30 (S), dann enthält sie sich
+        kopf_ = s.regierung["koalition"][0]; tol = set(s.regierung.get("tolerierer") or ())
+        nein_s = sum(sz[x] for x in s.regierung["koalition"] if x != kopf_ and not (stufe(s.zufrieden.get(x, 60.0), _V.CH[x]["typ"]) < 3 and anreiz.get(x, 0) <= 10))
+        for x, n in sz.items():
+            if x in s.regierung["koalition"] or not n: continue
+            if x in tol: nein_s += n if anreiz.get(x, 0) > 10 else 0
+            elif _V.BW.get((x, kopf_), 0.0) < 30 or anreiz.get(x, 0) > 10: nein_s += n
         nein = [f"{x} (Stufe {stufe(s.zufrieden.get(x, 60.0), _V.CH[x]['typ'])}, Anreiz {anreiz.get(x, 0):.0f})" for x in s.regierung["koalition"][1:]
                 if not (stufe(s.zufrieden.get(x, 60.0), _V.CH[x]["typ"]) < 3 and anreiz.get(x, 0) <= 10)]
         s.melde(f"jährliche Bestätigung {ja} dafür" + (", dagegen " + ", ".join(nein) if nein else ""))
-        if ja < 61:
+        if ja <= nein_s:
             s.melde("Bestätigung gescheitert"); s.bestaetigung += datetime.timedelta(days=365)
             # v337 (67) wer zufrieden ist und aus Kalkül mit Nein stimmt, bricht die Koalition. Gedächtnis −20 beim Kopf und bei den
             # Partnern, die bleiben wollten, die Wähler urteilen nach ihrer Laune gegenüber der Regierung
