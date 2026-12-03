@@ -761,7 +761,8 @@ def milieu_kandidaten(s):
     listen = getattr(s, "listen", None) or W._START_LISTEN
     for m in W.MIL:
         if m in eigene: MM.LISTEN_MILIEU.pop(m, None); continue
-        neu = [L for L, ps in listen.items() if any(q["milieu"] == m and q["bek"] >= 10 for p in ps for q in aktive(s, p))]
+        gesp = lambda q: q.get("sperre_bis") and s.datum.isoformat() < q["sperre_bis"]   # v338 (Lücke 163) Gesperrte zählen nicht
+        neu = [L for L, ps in listen.items() if any(q["milieu"] == m and q["bek"] >= 10 and not gesp(q) for p in ps for q in aktive(s, p))]
         MM.LISTEN_MILIEU[m] = neu
 
 def bedarf(s, partei, region=None, regierung=True):

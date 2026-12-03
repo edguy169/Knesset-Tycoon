@@ -34,6 +34,7 @@ def zugkraft(s, ps, r, m):
     werte = []
     for q in s.politiker:
         if q.get("status") != "aktiv" or q.get("partei") not in ps: continue
+        if q.get("sperre_bis") and s.datum.isoformat() < q["sperre_bis"]: continue   # v338 (Lücke 163) Gesperrte ziehen nicht
         km = q["milieu"]
         if km == m: mf = 1.75 if q.get("typ") == "Volkstribun" else 1.5
         else:

@@ -79,7 +79,7 @@ def koalition_verhasst(s):
     A = sys.modules["abgeleitet"]
     from .regierung import _V
     from .politiker import chef
-    koal = s.regierung.get("koalition") or ()
+    koal = tuple(s.regierung.get("koalition") or ()) + tuple(s.regierung.get("tolerierer") or ())   # v338 (Lücke 162) auch Tolerierer
     for f in koal:
         p = _V.HAUPT[f]; ch = chef(s, p)
         if not ch: continue

@@ -460,7 +460,8 @@ def kandidat(s, partei, r, groll=True):
     höchstens Bekanntheit 50 hat, der Chef nie. Der Chef wählt nach seinem Führungsstil wie bei Ämtern. Wer nach Rang Anspruch
     hatte und übergangen wird, bekommt +15 Groll gegen den Chef mal Typ und Anteil."""
     from . import politiker as _PO
-    lok = [q for q in _PO.aktive(s, partei) if q.get("heimat") == r and not q.get("amt") and not q.get("chef") and q["bek"] <= 50]
+    lok = [q for q in _PO.aktive(s, partei) if q.get("heimat") == r and not q.get("amt") and not q.get("chef") and q["bek"] <= 50
+           and not (q.get("sperre_bis") and s.datum.isoformat() < q["sperre_bis"])]   # Gesperrte kandidieren nicht
     if not lok: return None
     ch = _PO.chef(s, partei); rang = sorted(lok, key=lambda x: -_PO.pw(x))
     if ch and ch["typ"] in ("Karrierist", "Volkstribun"):
