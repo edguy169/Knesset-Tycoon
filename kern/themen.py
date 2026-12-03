@@ -39,7 +39,7 @@ def _haltung_achse(m, g):
     a, e = _stand(g)
     lo, hi = W.M.D["spannen"][m][a][:2]; c = (lo + hi) / 2
     if e["betrag"]:
-        d = c - e["start"]
+        d = (c - e["start"]) * A.betrag_vz(g, a)   # v338 (Befund 104) Richtung des Betrags auf der Achse
     else:
         ist = e["opts"][e["start"]][1]
         best = min(range(len(e["opts"])), key=lambda i: abs(e["opts"][i][1] - c))

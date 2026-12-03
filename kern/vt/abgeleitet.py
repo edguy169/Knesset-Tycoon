@@ -16,6 +16,12 @@ if not D.get("_ki_umgedreht"):
         if _g in KI_MIL: KI_MIL[_g] = [KI_MIL[_g][0], -KI_MIL[_g][1]]
     D["_ki_umgedreht"] = True
 def doc_vorzeichen(g, h): return -h if g in KI_UMGEDREHT else h
+# v338 (Befund 104, Doc Wirtschaft) auf der Achse Wirtschaft ist −100 Sozialstaat. Mehr Budget, höhere Steuern und Leistungen schieben
+# den Wert des aktuellen Betrags Richtung Sozialstaat, also nach unten. Nur bei Studiengebühren, Zuzahlungen und dem Rentenalter heißt
+# mehr Richtung Markt. So will, wer unter dem Wert steht, mehr, wie in der Tabelle (fast alle wollen mehr Schulbudget, alle weniger
+# Mehrwertsteuer)
+BETRAG_MARKT = {"Studiengebühren", "Zuzahlungen", "Renteneintrittsalter"}
+def betrag_vz(g, a): return -1 if a == "W" and g not in BETRAG_MARKT else 1
 MIL = D["MIL"]
 for m in MIL: REL[m][m] = 2.0
 RESSORTS = ["Finanzen","Verteidigung","Außen","Justiz","Bildung","Inneres","Bau, Verkehr und Infrastruktur","Gesundheit","Wirtschaft und Soziales","Religionsangelegenheiten"]
@@ -68,7 +74,7 @@ def wunsch(p, g):
             # Doc Kerninteressen mit Betrag: die Partei will immer mehr, der Wunsch flacht nicht ab
             best = max(betr, key=lambda a: w(p, a))
             return KI[g][p], w(p, best) * BETRAG_MAX / 100, best
-        num = sum(w(p, a) * (POS[p][a] - ax[a]["start"]) for a in betr); den = sum(w(p, a) for a in betr)
+        num = sum(w(p, a) * (POS[p][a] - ax[a]["start"]) * betrag_vz(g, a) for a in betr); den = sum(w(p, a) for a in betr)   # v338 (Befund 104)
         d = num / den
         r = 0 if abs(d) <= TOL else (1 if d > 0 else -1)
         best = max(betr, key=lambda a: w(p, a) * abs(POS[p][a] - ax[a]["start"]))

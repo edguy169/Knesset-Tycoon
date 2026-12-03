@@ -30,7 +30,7 @@ def rentenalter():
     if n >= 0: return 67 + n // 2, 62 + (n + 1) // 2
     return 67 - (-n + 1) // 2, 62 - (-n) // 2
 
-def punkte(g, a): return BETRAG_PUNKTE.get((g, a), BETRAG_SCHRITT)
+def punkte(g, a): return BETRAG_PUNKTE.get((g, a), BETRAG_SCHRITT * A.betrag_vz(g, a))   # v338 (Befund 104) Richtung je Achse
 
 def betrag_nach(g, a, e, d):
     """Achsenwert eines Betrags nach d weiteren Schritten, gedeckelt bei ±100."""
