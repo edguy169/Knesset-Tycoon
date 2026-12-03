@@ -18,7 +18,19 @@ def wert(f, g, d, erledigt):
     """Wert eines Gesetzes in Richtung d für f (Farben der Partner). Rückgabe (Wert, schwarz)."""
     p = _V.HAUPT[f]; h = richtung(f, g, erledigt)
     if h == 0 or h == d: return 0.0, False
-    if A.ki_eigen(p, g): return -30.0, True
+    if A.ki_eigen(p, g):
+        # v338 (Lücke 179) bei Kerninteressen mit Stufen nach dem Abstand zur Wunschstufe, schwarz erst beim vollen Abstand
+        ax_ = A.G[g]["achsen"]
+        if ax_:
+            a_, e_ = next(iter(ax_.items()))
+            if not e_["betrag"]:
+                n_ = len(e_["opts"]) - 1
+                wunsch = min(range(n_ + 1), key=lambda i: abs(e_["opts"][i][1] - A.POS[p][a_])) if p in A.POS else (n_ if h > 0 else 0)
+                i_v = e_["start"]; i_n = max(0, min(n_, i_v + d))
+                aus = ((i_n - wunsch) ** 2 - (i_v - wunsch) ** 2) / max(1, n_) ** 2
+                if aus <= 0: return 0.0, False
+                return -30.0 * aus, abs(i_n - wunsch) >= n_
+        return -30.0, True
     if g == "Sperrklausel" and d > 0 and p in getattr(A, "SPERR_ROT", ()): return -30.0, True   # v338 Eigennutz wie Kerninteresse
     ax = list(A.G[g]["achsen"]) or ["R"]
     st = max(A.w(p, a) for a in ax)

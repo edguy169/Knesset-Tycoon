@@ -51,6 +51,14 @@ def beschluss(s, g, vorher):
                 b = bezug(s, g, m); nach_v = LD.verhaeltnis(s, g)
                 vor_v = getattr(s, "_betrag_vorher", {}).get(g, nach_v)
                 reiz += gewollt * (_betrag_reiz(nach_v, b) - _betrag_reiz(vor_v, b)) if gewollt > 0 else -(_betrag_reiz(nach_v, b) - _betrag_reiz(vor_v, b))
+            elif A.G.get(g) and A.G[g]["achsen"] and not next(iter(A.G[g]["achsen"].values()))["betrag"]:
+                # v338 (Lücke 179) Kerninteresse mit Stufen, Differenz der quadratischen Abstände zur Wunschstufe des Milieus,
+                # Quoten statt Freistellung ein Viertel, Pflicht mit Strafen voll. Wunschstufe nach der Position der Prinzipientreuen
+                from . import politiker as _PO
+                a_, e_ = next(iter(A.G[g]["achsen"].items())); n_ = len(e_["opts"]) - 1
+                wunsch = min(range(n_ + 1), key=lambda i: abs(e_["opts"][i][1] - _PO._gruppen_pos(m, "prinz", a_)))
+                i_n = e_["start"]; i_v = max(0, min(n_, i_n - getattr(s, "_d", 0)))
+                reiz += 15 * ((i_v - wunsch) ** 2 - (i_n - wunsch) ** 2) / max(1, n_) ** 2
             else:
                 reiz += 15 * (1 if s.erledigt.get(g, 0) == gewollt else -1)
         if reiz > 0: reiz *= 0.5     # Freude halb

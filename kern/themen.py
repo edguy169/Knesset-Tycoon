@@ -147,8 +147,11 @@ def empoerung_beschluss(s, g, d):
             a, e = _stand(g)
             if e["betrag"]: continue
             w = W.M.D["gewichte"][m].get(a, 0); wert = e["opts"][e["start"]][1]
-            lo, hi = W.M.D["spannen"][m][a][:2]
-            if not (lo <= wert <= hi): st = 2 if w >= 30 else (1 if w >= 20 else 0)
+            # v338 (Lücke 178) jenseits der Schmerzgrenze der Prinzipientreuen, von ihrer Position Kernachse 60, Nebenachse 70
+            from . import politiker as _PO
+            ab = abs(wert - _PO._gruppen_pos(m, "prinz", a))
+            if w >= 30 and ab > 60: st = 2
+            elif 20 <= w < 30 and ab > 70: st = 1
         if not st: continue
         neu = {1: 5, 2: 15, 3: 30}[st]
         if (m, g) in alt:
