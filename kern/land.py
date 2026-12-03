@@ -57,7 +57,7 @@ BUDGET = {"Verteidigungsbudget": 56.1, "Schulbudget": 50.0, "Gesundheitsbudget":
           "Förderprogramm für arabische und drusische Gemeinden": 3.0,
           # v338 (Lücke 8) Polizei Doc, Rest (S)
           "Polizeibudget": 10.0, "Forschung und Innovation": 1.6, "Straßen und Bahn": 14.0, "Förderung erneuerbarer Energien": 0.3,
-          "Öffentliche Diplomatie und Diaspora": 0.13}
+          "Öffentliche Diplomatie und Diaspora": 0.13, "Bebauungspläne für arabische und drusische Orte": 0.5}   # v338 (Abweichung 48) (S)
 STEUER = {"Mehrwertsteuer": 76.0, "Einkommensteuer niedrig und mittel": 45.0, "Einkommensteuer hoch": 15.0,
           "Unternehmenssteuer": 25.0, "Gesundheitssteuer untere Stufe": 10.0, "Gesundheitssteuer obere Stufe": 10.0,
           "Nationalversicherung untere Stufe": 12.0, "Nationalversicherung obere Stufe": 13.0,
@@ -133,7 +133,8 @@ def wirtschaft(s):
         ziel += r * PP[w] * x
     if max(s.spannung.values()) > 60: ziel -= 0.5
     ziel -= L.get("eu_abzug", 0.0)
-    if L["einsatz"] == "gross": ziel -= 2.0
+    # v338 (Abweichung 48) der Ausgleich für Reservisten hält bei großen Einsätzen das Wachstum stabiler (Hebelregel ohne Zusatz)
+    if L["einsatz"] == "gross": ziel -= 2.0 * (verhaeltnis(s, "Ausgleich für Reservisten") ** -0.25 if "Ausgleich für Reservisten" in A.G else 1.0)
     # v338 (Lücke 54) begrenzter Einsatz 0,2 und Kontrolle 1 Punkt je Jahr, Leitzins je Punkt über oder unter 2 % 0,1 Punkte
     E_ = getattr(s, "einsatz", None)
     if E_ and E_.get("umfang") == "begrenzt": ziel -= 0.2
@@ -159,6 +160,22 @@ def wirtschaft(s):
     if L.get("infl_schock"):   # v338 (Lücke 106) ein Inflationsschock von außen halbiert sich in einem Jahr
         x = L["infl_schock"] * _h(1); L["inflation"] -= x; L["infl_schock"] -= x
 
+# Mrd. Schekel je Stufe Richtung höherer Option (S): Strafmaß Richtung Mindeststrafen über die Gefängnisse, Öffentlicher Verkehr
+# am Schabbat Richtung landesweit leicht (Index sinkt Richtung landesweit, deshalb negativ)
+STUFEN_AUSGABEN = {"Strafmaß": 0.3, "Öffentlicher Verkehr am Schabbat": -0.2}
+
+def gas_beziehung(s):
+    """v338 (Abweichung 48) mit der Förderung werden Gaslieferungen an Ägypten und Jordanien möglich, das hebt die Beziehung einmal
+    um 5 (S), solange der Friedensvertrag gilt."""
+    if gas_foerdert(s) and not s.status.get("gas_aj") and not getattr(s, "kipp", {}).get("frieden_gekuendigt"):
+        s.status["gas_aj"] = True; s.beziehung["Ägypten und Jordanien"]["grund"] += 5; s.melde("Gaslieferungen an Ägypten und Jordanien beginnen")
+
+def gas_foerdert(s):
+    """Gasrahmen ja, die Förderung beginnt nach einigen Jahren (historisch 2020, Beschluss Dezember 2015, also 4 Jahre, S)."""
+    if "Gasrahmen" not in A.G or opt_name(s, "Gasrahmen") != "ja": return False
+    seit = s.__dict__.setdefault("gas_seit", s.datum)
+    return s.datum >= seit.replace(year=seit.year + 4)
+
 INFLATION = [("Mehrwertsteuer", 1), ("Kraftstoffsteuer", 1), ("Kaufsteuer auf Autos", 1), ("Mindestlohn", 1), ("Preisaufsicht für Grundprodukte", -1)]
 
 def quartal(s):
@@ -183,6 +200,12 @@ def jahresende(s):
     if s.erledigt.get("Berufsarmee") == 1: aus += 8.0 * bev   # v338 Sold der Berufsarmee (S)
     if "Budget der Nachrichtendienste" in A.G: aus += ([3.5, 7.0, 14.0][_opt_index(s, "Budget der Nachrichtendienste")] - 7.0) * bev   # v338 (Lücke 46)
     aus += L.pop("kzk_kosten", 0.0)   # v338 (Lücke 79)
+    # v338 (Abweichung 48, Doc Wirkungen je Gesetz) Pfeile auf Ausgaben und Einnahmen bei Gesetzen mit Stufen (Mrd. je Stufe, S)
+    for g, mrd in STUFEN_AUSGABEN.items():
+        if g in A.G: aus += mrd * stufen(s, g) * bev
+    if opt_name(s, "Kernfächer an ultraorthodoxen Schulen") == "volle Förderung": aus += 0.5 * bev   # volle Förderung kostet (S)
+    if getattr(s, "cannabis_ab", None) and s.datum >= s.cannabis_ab: ein += 1.0 * bev; L["einnahmen"] = ein   # Cannabis legal, Steuer (S)
+    if gas_foerdert(s): ein += 2.0 * bev; L["einnahmen"] = ein   # Gasrahmen, Förderung bringt Einnahmen (S)
     schuld_mrd = L["schuld"] / 100 * L["bip"]
     L["bip"] = 1140.0 * wl * (1 + 0.02) ** (s.datum.year - 2015 + 1)     # nominal mit 2 % Bevölkerung (Ü), real über die Wirtschaftslage
     zinsen = schuld_mrd * L["zins_schnitt"] / 100
@@ -238,14 +261,22 @@ def soziales(s):
     zi = min(100.0, 60 * verhaeltnis(s, "Straßen und Bahn") ** 0.5); L["infra"] += _h(2) * (zi - L["infra"])
     ze = min(60.0, 2.0 * verhaeltnis(s, "Förderung erneuerbarer Energien") ** 1.5 * (1 + 0.1 * (s.datum.year - 2015)))
     L["erneuerbar"] += _h(2) * (ze - L["erneuerbar"])
-    za = 100 * (L["wlage"] / 66.3) * (100 - L["erneuerbar"]) / 98; L["ausstoss"] += _h(1) * (za - L["ausstoss"])
+    za = 100 * (L["wlage"] / 66.3) * (100 - L["erneuerbar"]) / 98
+    # v338 (Abweichung 76) Gas ersetzt Kohle und senkt den Ausstoß je Einheit Verbrennung (S 15 %), Kraftstoffsteuer und Kaufsteuer auf
+    # Autos senken den Verkehr leicht (Hebelregel leicht, Elastizität 0,1 negativ)
+    if gas_foerdert(s): za *= 0.85
+    za *= faktor(s, "Kraftstoffsteuer", -1, "leicht") * faktor(s, "Kaufsteuer auf Autos", -1, "leicht")
+    L["ausstoss"] += _h(1) * (za - L["ausstoss"])
     if s.erledigt.get("Berufsarmee") == 1: L["welt"] += 0.5 * WOCHE / 52   # mehr Arbeitskräfte (S)
     # v338 (Lücke 46) Aufklärung folgt dem Budget der Nachrichtendienste, Lücke halbiert sich in 2 Jahren, Ziel 70 mal Wurzel aus
     # Budget durch 7 Mrd. (S)
     g = "Budget der Nachrichtendienste"
     if g in A.G:
         mrd = [3.5, 7.0, 14.0][_opt_index(s, g)]
-        za = min(100.0, 70 * (mrd / 7) ** 0.5); L["aufklaerung"] += _h(2) * (za - L["aufklaerung"])
+        za = 70 * (mrd / 7) ** 0.5
+        # v338 (Abweichung 48) Befugnisse ohne Erlaubnis heben die Aufklärung leicht (je Stufe 2,5 %, Hebelregel)
+        if "Befugnisse von Polizei und Sicherheitsdienst" in A.G: za *= faktor(s, "Befugnisse von Polizei und Sicherheitsdienst", 1, "leicht")
+        za = min(100.0, za); L["aufklaerung"] += _h(2) * (za - L["aufklaerung"])
     # v338 (Lücke 75) Versorgung nach Bedarf, mehr Rentner brauchen mehr (Anteil der Rentner 2015 durch jetzt hoch 0,5, S)
     re_jetzt = sum(PROFIL[m]["re"] for m in MIL); re0 = getattr(s, "_re0", None) or re_jetzt; s._re0 = re0
     zv = min(100.0, 60 * verhaeltnis(s, "Gesundheitsbudget") ** 0.25 * verhaeltnis(s, "Zuzahlungen") ** -0.1 * (re0 / max(1e-6, re_jetzt)) ** 0.5)
@@ -449,7 +480,7 @@ def proteste(s, rnd):
             unruhen_beginnen(s, m, rnd)
 
 def woche(s, rnd):
-    regionen(s); armee(s); wirtschaft(s); soziales(s); lebenslagen(s); sicherheit(s, rnd); proteste_kennzahlen(s, rnd); gewalt_innen(s, rnd); spannung(s, None); proteste(s, rnd); unruhen_woche(s); gewalt_wichtigkeit(s); generalstreik(s); kzk_kosten(s, rnd); grundwert_usa(s)
+    regionen(s); armee(s); wirtschaft(s); soziales(s); lebenslagen(s); sicherheit(s, rnd); proteste_kennzahlen(s, rnd); gewalt_innen(s, rnd); spannung(s, None); proteste(s, rnd); unruhen_woche(s); gewalt_wichtigkeit(s); generalstreik(s); kzk_kosten(s, rnd); grundwert_usa(s); gas_beziehung(s)
     if s.datum.month in (1, 4, 7, 10) and s.datum.day <= 7: quartal(s)
     if s.datum.month == 12 and s.datum.day > 24: jahresende(s)
 
@@ -618,7 +649,7 @@ def druck(s):
            "gewalt": max(druck_milieu(s, m)["gewalt"] for m in MIL), "infra": _d(-L.get("infra", 60.0), -50, -30),
            "ausstoss": _d(L.get("ausstoss", 100.0), 110, 130),   # v338, Ausstoß (S)
            "armee": _d(-s.armee, -50, -30), "rating": max(0.0, min(1.0, (RATING.index("A") - RATING.index(L["rating"])) / 3)),   # v338 (Lücke 165) Schwelle unter A, voll drei Stufen darunter
-           "spannung": _d(max(s.spannung.values()) if s.spannung else 0, 60, 70), "uni": _d(-60 * verhaeltnis(s, "Hochschulbudget") ** 0.5, -50, -30)}
+           "spannung": _d(max(s.spannung.values()) if s.spannung else 0, 60, 70), "uni": _d(-60 * verhaeltnis(s, "Hochschulbudget") ** 0.5 * faktor(s, "Studiengebühren", 1, "leicht"), -50, -30)}   # v338 (Abweichung 48) Gebühren bringen den Universitäten Einnahmen
     return out
 
 def druck_gesetze(s, ressorts, f=None):
@@ -803,6 +834,10 @@ def regionen(s):
         ziel = WOHNPREIS0[r] * ((reg[r]["wb"] / s.ew0[r]) / s.bestand[r]) ** 2
         if "Mietrecht" in A.G and stufen(s, "Mietrecht") > 0: ziel *= 0.95
         if "Grunderwerbsteuer für Investoren" in A.G: ziel *= 1 - 0.25 * 0.5 * 0.10 * stufen(s, "Grunderwerbsteuer für Investoren")
+        # v338 (Abweichung 48) Bebauungspläne senken die Wohnpreise in arabischen und drusischen Orten, nach deren Anteil an der Region
+        if "Bebauungspläne für arabische und drusische Orte" in A.G:
+            ad = reg[r]["anteile"].get("Arabische Bürger", 0) + reg[r]["anteile"].get("Drusen", 0)
+            ziel *= faktor(s, "Bebauungspläne für arabische und drusische Orte", -1, "") ** ad
         s.wohnpreis[r] += _h(1) * (ziel - s.wohnpreis[r])
         for rz in s.lage_reize[r]: rz[0] *= 0.5 ** (WOCHE / 0.5)
         s.lage_reize[r] = [x for x in s.lage_reize[r] if x[0] > 0.1]
