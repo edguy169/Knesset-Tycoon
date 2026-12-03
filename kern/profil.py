@@ -45,4 +45,14 @@ def jahr(s):
         # Soldaten und Reservisten: Dienstmonate durch Start, ein Fünftel des Wegs. Ultraorthodoxe 0, 2 oder 10
         if m == "Ultraorthodoxe" and wu is not None: ziel_so = {0: 10.0, 1: 2.0, 2: 0.0}.get(wu, 2.0)
         else: ziel_so = p0["so"] * dienst
+        # v338 (Lücke 74) bei einer Berufsarmee die Zahl der Berufssoldaten statt der Wehrpflichtigen (S, ein Viertel des Starts je Stufe)
+        if s.erledigt.get("Berufsarmee") == 1:
+            ziel_so = p0["so"] * 0.25 * {"halbe Zahl": 0.5, "doppelte Zahl": 2.0}.get(LD.opt_name(s, "Zahl der Berufssoldaten"), 1.0)
         p["so"] += (ziel_so - p["so"]) / 5
+        # v338 (Lücke 74) Abgang aus nicht erwerbstätig in Arbeit, Rate vom Start mal (Kinderbetreuung durch Start) hoch 0,25, mal 1,05
+        # bei Arbeitspflicht in der Grundsicherung (S, 2 % des Rests je Jahr)
+        rest = max(0.0, 100 - sum(p[k] for k in ("an", "se", "al", "re", "st", "el", "so")))
+        if rest > 0:
+            fak = LD.verhaeltnis(s, "Kinderbetreuung") ** 0.25 if "Kinderbetreuung" in LD.A.G else 1.0
+            if LD.opt_name(s, "Arbeitspflicht in der Grundsicherung") == "ja": fak *= 1.05
+            p["an"] += rest * 0.02 * (fak - 1)   # ohne Politik bleibt der Stand von 2015 (die Startrate hält ihn)

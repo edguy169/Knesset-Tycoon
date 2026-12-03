@@ -60,6 +60,7 @@ def faktoren(s, von, nach):
         f *= 1 + 0.5 * anstieg / 100
     elif von == "Säkulare Peripherie" and nach == "Säkulares Zentrum":
         f *= s.bildung[von] / 100 * 5.3 / max(2.0, s.land["arbeitslos"])
+        f *= s.land.get("infra", 60.0) / 60.0   # v338 (Lücke 74) mal Zustand von Straßen und Bahn durch Start
     return max(0.5, min(2.0, f))
 
 def jahr(s):
