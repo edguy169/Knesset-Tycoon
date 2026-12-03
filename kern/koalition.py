@@ -629,6 +629,9 @@ def woche(s, neuwahl):
                 _PO.aemter(s)
                 if not mehrheit and not gewollt: misstrauen(s)   # Nachverhandlung wie bei einem Austritt
         s.anreiz = neuwahlanreiz(s); koal = s.regierung["koalition"]
+        from . import umfragen as _UM   # v338 (Abweichung 44) Rang 2 vor einer Neuwahlentscheidung
+        for f_, a_ in s.anreiz.items():
+            if a_ > 10 and _V.HAUPT.get(f_): _UM.vor_entscheidung(s, _V.HAUPT[f_])
         # v338 (Lücke 119) das Auflösungsgesetz darf jede Partei einbringen, auch aus der Opposition, wenn die Anzeige 61 dafür zeigt.
         # Ein, wer den höchsten Anreiz hat (Ü)
         wollen = [f for f, n in sz.items() if n and s.anreiz.get(f, 0) > 10]

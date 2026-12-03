@@ -36,6 +36,21 @@ def start(s, b, regs, wahltag):
             s.wk_kommunal[(r, p)] = dict(wahltag=wahltag, budget=grenze - kost * anteil * wochen, agentur=mult,
                                         agentur_kosten=kost * anteil, anteil=anteil, feld={}, rest={})
 
+def stichwahl_start(s, r, paar, tag):
+    """v338 (Abweichung 52) Frist der Stichwahl, werben dürfen nur die Listen der beiden Kandidaten. Beide bekommen 10 kommunale
+    Einheiten Staatsgeld, das ist auch ihre Ausgabengrenze. Der Wahlkampf der ersten Runde klingt normal ab, die Agentur läuft weiter."""
+    wk = getattr(s, "wk_kommunal", None)
+    if wk is None: s.wk_kommunal = wk = {}
+    if r not in W.M.D["regionen"]: return
+    anteil = W.M.D["regionen"][r]["wb"] / _wb()
+    geld = 10 * 56 * s.preis * W.M.D["regionen"][r]["wb"] / 120
+    for p in paar:
+        if p not in s.fin: continue
+        s.fin[p]["konto"] += geld
+        d = wk.get((r, p))
+        if d: d.update(wahltag=tag, budget=geld)
+        else: wk[(r, p)] = dict(wahltag=tag, budget=geld, agentur=WK.AGENTUR[0][0], agentur_kosten=0.0, anteil=anteil, feld={}, rest={})
+
 def woche(s):
     from . import kommunal as KO, politiker as PO
     from .kommunal import BEZIRK

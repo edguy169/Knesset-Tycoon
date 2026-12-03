@@ -34,9 +34,16 @@ def _bel(p, d):
     from . import beliebtheit
     from . import land as _LD
     s = _SPIEL[0]
-    if d < 0 and s is not None: d *= _LD.daempfung_medien(s)   # v338 (Lücke 48) Medienaufsicht dämpft Skandale
+    # v338 (Lücke 48, Abweichung 48) Medienaufsicht dämpft Skandale, nur bei Politikern der Regierungsparteien
+    if d < 0 and s is not None and _in_regierung(s, p): d *= _LD.daempfung_medien(s)
     beliebtheit.stoss(p, d)
 _SPIEL = [None]
+
+def _in_regierung(s, p):
+    from .regierung import _V as _V_
+    reg = getattr(s, "regierung", None) or {}
+    ps = {q for f in (reg.get("koalition") or ()) for q in _V_.MITGLIEDER.get(f, [_V_.HAUPT.get(f)])}
+    return p.get("partei") in ps
 
 def _partner_zufriedenheit(s, partei, d):
     from .regierung import FRAKTION_DER_LISTE

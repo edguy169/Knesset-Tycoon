@@ -57,7 +57,7 @@ def woche(s):
         arch = s.eigene_umfragen.setdefault(p, [])
         if monatlich and _kaufen(s, p, 1000, rest_monate):
             arch.append((s.datum, "Wahlabsicht", {x: _mess(s, a, 1000) for x, a in s.umfrage_echt.items()}))
-        if stichtag or (wahlkampf and monatlich):
+        if stichtag:   # v338 (Abweichung 44) Rang 2 am Stichtag, im Wahlkampf alle 4 Wochen läuft Rang 3
             ziele = MM.ZIELMILIEUS.get(p) or []
             if not ziele: continue
             m = max(ziele, key=lambda z: sum(R["wb"] * R["anteile"][z] for R in W.M.D["regionen"].values()))
@@ -94,7 +94,8 @@ def vor_entscheidung(s, p):
     ziele = MM.ZIELMILIEUS.get(p) or []
     if not ziele or not getattr(s, "umfrage_anteile", None): return
     m = max(ziele, key=lambda z: sum(R["wb"] * R["anteile"][z] for R in W.M.D["regionen"].values()))
-    n = 2000 if _kaufen(s, p, 2000) else (1000 if _kaufen(s, p, 1000) else 0)
+    rm = max(0, 12 - s.datum.month)   # v338 (Abweichung 44) mit Rücklage für Rang 1 bis zum Jahresende
+    n = 2000 if _kaufen(s, p, 2000, rm) else (1000 if _kaufen(s, p, 1000, rm) else 0)
     if not n: return
     wa, bet = _anteile_milieu()[m]
     arch.append((s.datum, "Milieu " + m, dict(wahlabsicht={x: _mess(s, a, n) for x, a in wa.items()}, beteiligung=_mess(s, bet, n))))
@@ -110,10 +111,13 @@ def region_wahlkampf(s):
         if not feld: continue
         (r, m), _ = max(feld.items(), key=lambda kv: kv[1])
         if r == "*" or m not in W.MIL: continue
-        if not _kaufen(s, p, 1000): continue
+        # v338 (Abweichung 44) Detail mit 1.000 in der Region, wenn der Topf reicht, sonst einfach mit 500, Rücklage für Rang 1
+        rm = max(0, 12 - s.datum.month)
+        n = 1000 if _kaufen(s, p, 1000, rm) else (500 if _kaufen(s, p, 500, rm) else 0)
+        if not n: continue
         if mil is None: mil = _anteile_milieu()
         wa, bet = mil[m]
-        s.eigene_umfragen.setdefault(p, []).append((s.datum, f"Region {r} Milieu {m}", dict(wahlabsicht={x: _mess(s, a, 1000) for x, a in wa.items()}, beteiligung=_mess(s, bet, 1000))))
+        s.eigene_umfragen.setdefault(p, []).append((s.datum, f"Region {r} Milieu {m}" + (" Detail" if n == 1000 else ""), dict(wahlabsicht={x: _mess(s, a, n) for x, a in wa.items()}, beteiligung=_mess(s, bet, n))))
 
 def gesetz_umfrage(s, p, g):
     """Rang 4 bevor die Partei ein eigenes Gesetz einbringt, das eine Kernachse oder ein Kerninteresse eines Milieus trifft, aus dem
@@ -129,5 +133,5 @@ def gesetz_umfrage(s, p, g):
         trifft = (g in A.KI_MIL and m in A.KI_MIL[g][0]) or (ax and W.M.D["gewichte"][m].get(ax, 0) >= 30)
         if not trifft: continue
         b = bauchgefuehl(s, p, g, m)
-        if 0.4 <= b <= 0.6 and _kaufen(s, p, 1000):
+        if 0.4 <= b <= 0.6 and _kaufen(s, p, 1000, max(0, 12 - s.datum.month)):   # v338 (Abweichung 44) Rücklage für Rang 1
             s.eigene_umfragen.setdefault(p, []).append((s.datum, f"Gesetz {g} Milieu {m}", _mess(s, b, 1000)))

@@ -414,6 +414,38 @@ def ereignis_listen_kommunal(s, r, rnd):
     listen = listen_kommunal(s, r, v, n)
     verdruss_bilanz(s, r, v, listen)   # v338 (Abweichung 52) beim Ereignis Listen
     s.__dict__.setdefault("kommunal_plan", {})[r] = (set(v), [list(l) for l in listen])
+    s.__dict__.setdefault("kommunal_form", {})[r] = {tuple(sorted(l)): _mit_fraktion(l) for l in listen if len(l) > 1}
+
+def _mit_fraktion(l):
+    """v338 (Lücke 182) gemeinsame Liste kommunal mit oder ohne Fraktion wie national. Nationale Partner in einer gemeinsamen
+    Fraktion bleiben es, sonst mit Fraktion nur bei Nähe zu allen Partnern, gleiches Lager und Beziehungswert ab 60 (Ü wie beim
+    Auslöser Nähe), sonst ohne. Ohne Fraktion verhandelt jede Partei im Rat für sich."""
+    from .politiker import FRAKTION_DER_PARTEI as _FP
+    fr = {_FP.get(x) for x in l}
+    if len(fr) == 1 and None not in fr: return True
+    return all(lagerwert(a, b) >= 0 and bw(a, b) >= 60 and bw(b, a) >= 60 for a, b in itertools.combinations(l, 2))
+
+def stimmteilung_kommunal(s, r, rnd):
+    """v338 (Abweichung 52) Ereignis Stimmteilungsabkommen 2 Wochen vor der Kommunalwahl, eigene Entscheidung je Region nach der
+    Umfrage vor Ort (Ü 1.000 Befragte). Gleiche Regel wie bei der Knesset, nur Listen, die die Hürde sicher schaffen (Ü ab dem
+    Anderthalbfachen), nach höchstem gegenseitigem Beziehungswert, höchstens ein Partner je Liste."""
+    plan = (getattr(s, "kommunal_plan", {}) or {}).get(r)
+    if plan is None: return
+    n = RATSGROESSE.get(r, 31); antreten, listen = plan
+    raus = tuple(p for p in W.PARTEIEN if p not in antreten)
+    wahr = {p: x for p, x in _stimmen(r, s=s, raus=raus).items() if p in antreten}; tot = sum(wahr.values()) or 1
+    umf = {p: max(0.0, x / tot + rnd.gauss(0, 1.4 * ((x / tot) * (1 - x / tot) / 1000) ** 0.5)) for p, x in wahr.items()}
+    ls = [tuple(x for x in l if x in umf) for l in listen]; ls = [l for l in ls if l]
+    sicher = [l for l in ls if sum(umf[x] for x in l) > 1.5 * 0.75 / n]
+    def bwl(a, b): return sum(umf[x] * umf[y] * bw(x, y) for x in a for y in b) / max(1e-9, sum(umf[x] for x in a) * sum(umf[y] for y in b))
+    paare = []; frei = set(sicher)
+    while True:
+        cand = [(min(bwl(a, b), bwl(b, a)), a, b) for a in frei for b in frei if a < b]
+        cand = [c for c in cand if c[0] > 0]
+        if not cand: break
+        _, a, b = max(cand); paare.append((a, b)); frei -= {a, b}
+    s.__dict__.setdefault("kommunal_abk", {})[r] = paare
+    if paare: s.melde(f"Stimmteilung {r}: " + ", ".join("+".join(a) + " und " + "+".join(b) for a, b in paare))
 
 def wahl_region(s, r, rnd):
     n = RATSGROESSE.get(r, 31)
@@ -427,18 +459,19 @@ def wahl_region(s, r, rnd):
         if not any(p in l for l in listen): listen.append([p])
     tot = sum(v.values())
     lv = {"+".join(l): sum(v[x] for x in l) for l in listen}
-    # v338 (Lücke 52) Stimmteilung kommunal, gleiche Regel wie national, nach den nationalen Abkommen, beide sicher über der Hürde
+    # v338 (Lücke 52, Abweichung 52) Stimmteilung kommunal als eigene Entscheidung beim Ereignis 2 Wochen vorher
+    if r not in (getattr(s, "kommunal_abk", {}) or {}): stimmteilung_kommunal(s, r, rnd)
     abk = []
-    for a_, b_ in W.ABKOMMEN:
-        la = next((L for L in lv if a_ in L.split("+")), None); lb = next((L for L in lv if b_ in L.split("+")), None)
-        if la and lb and la != lb and lv[la] / tot > 1.5 * 0.75 / n and lv[lb] / tot > 1.5 * 0.75 / n: abk.append((la, lb))
+    for a_, b_ in (s.kommunal_abk.pop(r, None) or []):
+        la = next((L for L in lv if set(L.split("+")) & set(a_)), None); lb = next((L for L in lv if set(L.split("+")) & set(b_)), None)
+        if la and lb and la != lb: abk.append((la, lb))
     ls = bader_ofer(lv, threshold=0.75 / n, seats=n, agreements=abk)
     sitze = {}; fraktionen = []
     for name, k in ls.items():
         if not k: continue
         teile = name.split("+")
         if len(teile) > 1:
-            fraktionen.append(teile)
+            if (getattr(s, "kommunal_form", {}) or {}).get(r, {}).get(tuple(sorted(teile)), True): fraktionen.append(teile)   # v338 (Lücke 182)
             # Plätze nach Stimmenanteil der Partner (Ü)
             st = sum(v[x] for x in teile); rest = k
             for i, x in enumerate(sorted(teile, key=lambda y: -v[y])):
@@ -453,11 +486,29 @@ def wahl_region(s, r, rnd):
     if r in STAEDTE:
         sieger, ant, stich = buergermeisterwahl(s, r, v, tot)
         if stich:
-            # v338 (Lücke 52) die Stichwahl ist 2 Wochen später, mit 0,88 der Beteiligung (Ü der Sieger steht schon fest, Anzeige danach)
-            out += f". Stichwahl {stich[0]} gegen {stich[1]} am {(s.datum + datetime.timedelta(weeks=2)).isoformat()} (Beteiligung 0,88)"
+            # v338 (Abweichung 52) die Stichwahl hat eine eigene Frist von 2 Wochen, nur die Listen der beiden werben, beide bekommen
+            # 10 kommunale Einheiten. Die Ratskoalition entsteht nach der Stichwahl, weil der Bürgermeister verhandelt
+            tag = s.datum + datetime.timedelta(weeks=2)
+            s.__dict__.setdefault("stichwahl", {})[r] = dict(tag=tag, paar=tuple(stich), v=dict(v), tot=tot, sitze=dict(sitze), fraktionen=[list(f) for f in fraktionen])
+            from . import wahlkampf_kommunal as _WKK; _WKK.stichwahl_start(s, r, stich, tag)
+            s.melde(out + f". Stichwahl {stich[0]} gegen {stich[1]} am {tag.isoformat()} (Beteiligung 0,88)")
+            return
         kopf = sieger
         out += f". Bürgermeister {s.buergermeister[r]['name']} ({sieger}, {ant * 100:.0f} %)"
     s.melde(out)
+    _rat_bilden(s, r, sitze, fraktionen, kopf, rnd)
+
+def stichwahl_woche(s, rnd):
+    """v338 (Abweichung 52) fällige Stichwahlen, danach die Ratskoalition."""
+    ende = s.datum + datetime.timedelta(days=6)
+    for r, d in list((getattr(s, "stichwahl", None) or {}).items()):
+        if d["tag"] > ende: continue
+        s.stichwahl.pop(r)
+        sieger, ant, _ = buergermeisterwahl(s, r, d["v"], d["tot"], nur=d["paar"])
+        s.melde(f"Stichwahl {r}: Bürgermeister {s.buergermeister[r]['name']} ({sieger}, {ant * 100:.0f} %)")
+        _rat_bilden(s, r, d["sitze"], d["fraktionen"], sieger, rnd)
+
+def _rat_bilden(s, r, sitze, fraktionen, kopf, rnd):
     rat = Rat(NAME.get(r, r), sitze, [f for f in fraktionen if sum(sitze.get(x, 0) for x in f)], kopf if kopf in sitze else None, r in STAEDTE)
     if r in STAEDTE and rat.kopf is None:
         s.ratskoalition[r] = None; s.melde(f"Rat {r}: Bürgermeister ohne Sitze, keine Ratskoalition (Ü)"); return
@@ -524,7 +575,17 @@ def kandidat(s, partei, r, groll=True):
             if x is not q and _PO.pw(x) > _PO.pw(q): _PO.groll_person(x, ch["name"], 15 * _PO.UEBERG[x["typ"]] * _PO.ANTF[x["anteil"]])
     return q
 
-def buergermeisterwahl(s, r, v, tot):
+def _unterstuetzung(v, namen):
+    """v338 (Abweichung 52) Parteien ohne Chance unterstützen den Kandidaten des eigenen Lagers, den mit dem höchsten
+    Beziehungswert (Ü, ihre Wähler zählen beim Anteil seiner Partei mit)."""
+    hilfe = {}
+    for p in v:
+        if p in namen or p not in W.PARTEIEN: continue
+        lag = [q for q in namen if lagerwert(p, q) >= 0]
+        if lag: hilfe[p] = max(lag, key=lambda q: bw(p, q))
+    return hilfe
+
+def buergermeisterwahl(s, r, v, tot, nur=None):
     """Wahl zwischen Personen (v327). Nutzen je Wählergruppe = ln(Anteil seiner Partei in der Gruppe) plus PERSON mal
     Kandidatenwert wie bei der Knesset (eta mal (Beliebtheit minus 50) durch 50 mal Bekanntheit durch 100, nach Anteil gewichtet),
     dazu der Amtsbonus. Gewählt mit 40 %, sonst Stichwahl der beiden Besten."""
@@ -538,9 +599,12 @@ def buergermeisterwahl(s, r, v, tot):
         if q: kand[p] = (max(HERAUS[0], q["bek"]), q["bel"], False)
     # v338 (Lücke 126) der amtierende Bürgermeister hat in seiner Stadt Bekanntheit 100 und Beliebtheit +10 (Amtsbonus)
     if bm and bm["partei"] in W.PARTEIEN: kand[bm["partei"]] = (100, min(100, bm["bel"] + 10), True)
+    if nur: kand = {p: kand[p] for p in nur if p in kand}   # v338 (Abweichung 52) Stichwahl nur der beiden
     ps = list(kand); J = [W.PARTEIEN.index(p) for p in ps]
+    from . import wahlkampf_kommunal as _WKK
     def runde(namen):
         st = np.zeros(len(namen)); idx = [ps.index(n) for n in namen]
+        hilfe = _unterstuetzung(v, namen)
         for g, (m, a) in enumerate(W.GRUPPEN):
             k = Rg["wb"] * Rg["anteile"][m] * D["anteile"][m][a] * D["beteiligung"][m][a] * FAKTOR_KOMMUNAL.get(m, 1.0) * _vk(s, r, m)
             if k <= 0: continue
@@ -548,33 +612,46 @@ def buergermeisterwahl(s, r, v, tot):
             U = []
             for i in idx:
                 bek, bel, amt = kand[ps[i]]
-                U.append(np.log(sp[J[i]] + 0.005) + PERSON * P["cw_" + a] * P["eta"] * (bel - 50) / 50 * bek / 100 + (AMTSBONUS if amt else 0.0))
+                an_ = sp[J[i]] + sum(sp[W.PARTEIEN.index(x)] for x, q in hilfe.items() if q == ps[i])
+                zus_ = _WKK.bonus(s, r, ps[i], m)[0]   # v338 (Abweichung 52) Zuspruch aus dem Wahlkampf vor Ort
+                U.append(np.log(an_ + 0.005) + PERSON * P["cw_" + a] * P["eta"] * (bel - 50) / 50 * bek / 100 + (AMTSBONUS if amt else 0.0) + zus_)
             U = np.array(U); e = np.exp(U - U.max()); st += k * e / e.sum()
         return dict(zip(namen, st / st.sum()))
-    # v338 (Abweichung 66) unterlegene Spitzenkandidaten merken sich ihre Kandidatur für das regionale Personal
-    for x in [q for q in _PO.aktive(s) if q.get("heimat") == r and q.get("kommunal_kandidat")]: x["kommunal_kandidat"] = False
-    for p_ in ps:
-        q_ = kandidat(s, p_, r, groll=False)
-        if q_: q_["kommunal_kandidat"] = True
-    ant = runde(ps); reihe = sorted(ant, key=lambda p: -ant[p]); stich = None
-    if ant[reihe[0]] < 0.40 and len(reihe) > 1:
-        stich = reihe[:2]; ant = runde(stich); reihe = sorted(ant, key=lambda p: -ant[p])
+    if nur is None:
+        # v338 (Abweichung 66) unterlegene Spitzenkandidaten merken sich ihre Kandidatur für das regionale Personal
+        for x in [q for q in _PO.aktive(s) if q.get("heimat") == r and q.get("kommunal_kandidat")]: x["kommunal_kandidat"] = False
+        for p_ in ps:
+            q_ = kandidat(s, p_, r, groll=False)
+            if q_: q_["kommunal_kandidat"] = True
+        ant = runde(ps); reihe = sorted(ant, key=lambda p: -ant[p])
+        if ant[reihe[0]] < 0.40 and len(reihe) > 1:
+            s.__dict__.setdefault("bm_kandidaten", {})[r] = list(ps)
+            return None, ant[reihe[0]], reihe[:2]
+    else: ant = runde(ps); reihe = sorted(ant, key=lambda p: -ant[p])
     sieger = reihe[0]
+    alle = (getattr(s, "bm_kandidaten", {}) or {}).pop(r, None) or ps
+    # v338 (Lücke 98, Abweichung 98) jeder Kandidat bekommt +5, wenn er Bürgermeister wird, −3, wenn er verliert
+    from . import beliebtheit as _BE
+    person = {}
+    for p_ in alle:
+        q_ = _PO.person(s, bm["name"]) if bm and bm["partei"] == p_ else kandidat(s, p_, r, groll=False)
+        if q_: person[p_] = q_
     if not bm or bm["partei"] != sieger:
         neuer_buergermeister(s, r, sieger)
-    # v338 (Lücke 98) der Kandidat einer echten Person bekommt +5 beim Sieg und −3 bei der Niederlage
-    if bm:
-        from . import politiker as _PO, beliebtheit as _BE
-        q = _PO.person(s, bm["name"])
-        if q: _BE.stoss(q, 5 if bm["partei"] == sieger else -3)
-    return sieger, ant[sieger], stich
+        if sieger not in person: person[sieger] = _PO.person(s, s.buergermeister[r]["name"])
+    for p_, q_ in person.items():
+        if q_: _BE.stoss(q_, 5 if p_ == sieger else -3)
+    return sieger, ant[sieger], None
 
 def woche(s, rnd):
+    stichwahl_woche(s, rnd)
     ende = s.datum + datetime.timedelta(days=6)
     for b, (regs, _) in BEZIRK.items():
         t = s.termine.get("kommunal " + b)
         if t and s.datum <= t - datetime.timedelta(weeks=16) <= ende:   # v338 (Lücke 182) Ereignis Listen kommunal
             for r in regs: ereignis_listen_kommunal(s, r, rnd)
+        if t and s.datum <= t - datetime.timedelta(weeks=2) <= ende:   # v338 (Abweichung 52) Ereignis Stimmteilungsabkommen
+            for r in regs: stimmteilung_kommunal(s, r, rnd)
         if t and s.datum <= t <= ende:
             for r in regs: wahl_region(s, r, rnd)
             s.termine["kommunal " + b] = datetime.date(t.year + 5, t.month, t.day)

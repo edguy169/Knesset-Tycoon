@@ -87,6 +87,15 @@ def ereignis_stimmteilung(s):
     """2 Wochen vor der Wahl nach den letzten Umfragen. Nur zwischen Listen, die die Hürde sicher schaffen."""
     listen = getattr(s, "listen", None) or {L: list(ps) for L, ps in W._START_LISTEN.items()}   # v338 (Lücke 83) auch vor der Startwahl
     V = {p: v for p, v in partei_anteile(s).items() if v >= 0.3}; einstellen(s, V)
+    # v338 (Abweichung 44) nach den letzten Umfragen. Die Parteien einer Liste werden mit dem Verhältnis aus Umfrage und echtem
+    # Listenwert gestreckt (Ü, die Umfrage misst Listen, nicht Parteien)
+    um = getattr(s, "umfrage_anteile", None) or {}
+    for L, ps in listen.items():
+        echt = sum(V.get(p, 0.0) for p in ps)
+        if L in um and echt > 0:
+            k = um[L] * 100 * (1 - W.ANDERE_ANTEIL) / echt
+            for p in ps:
+                if p in V: V[p] *= k
     paare = B.stimmteilung([list(ps) for ps in listen.values() if all(p in V for p in ps)])
     name = {tuple(ps): n for n, ps in listen.items()}
     s.abkommen = [(name.get(tuple(A_)), name.get(tuple(B_))) for A_, B_ in paare if tuple(A_) in name and tuple(B_) in name]
