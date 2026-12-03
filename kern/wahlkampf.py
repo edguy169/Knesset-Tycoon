@@ -79,8 +79,17 @@ def woche(s):
     rest_w = max(1, (wk["wahltag"] - s.datum).days // 7 + 1)
     regionen = list(W.M.D["regionen"]); wb = _wb()
     for L, d in wk["listen"].items():
-        ps = d["ps"]; ziele = d["ziele"]
+        ps = d["ps"]; ziele = list(d["ziele"])
         if not ziele: continue
+        # Ausnahme Stimmenfang (Doc), in den letzten 4 Wochen (S) bei befreundeten Milieus (+1, +2), wenn die Liste um Platz eins
+        # kämpft (in der letzten Umfrage unter den ersten zwei, höchstens 5 Sitze zurück, S) und dort ab 5 % hat (S)
+        if rest_w <= 4 and s.umfragen:
+            u = s.umfragen[-1][1]; top = sorted(u.values(), reverse=True)
+            if L in u and len(top) > 1 and u[L] >= top[1] and top[0] - u[L] <= 5:
+                wm = (getattr(s, "wahl_milieu", None) or {}).get(L, {})
+                for m in W.MIL:
+                    if m in ziele or not any(MM.REL_MIL.get(z, {}).get(m, 0) >= 1 for z in d["ziele"]): continue
+                    if wm.get(m, 0) >= 0.05 * _mil(m) * 0.7: ziele.append(m)
         mult = FI.werbe_mult(s, ps[0], d["agentur"])
         geld = d["budget"] / rest_w
         # Agentur zahlen

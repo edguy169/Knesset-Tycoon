@@ -123,9 +123,7 @@ def entscheidung(s, g, vorher, dafuer):
                 ch = chef(s, p["partei"])
                 if ch and ch is not p: groll_person(p, ch["name"], 15 * UEBERG[p["typ"]] * ANTF[p["anteil"]])
     for f in dafuer:
-        L = _V.FRAKTIONEN[f][2] if f in _V.FRAKTIONEN else None
-        if L not in A.WZ: continue
-        for m, w in A.WZ[L].items():
+        for m, w in mitglieder_milieu(f).items():   # v337 (68) Gruppen der Mitglieder statt der Wähler
             if w < 0.05 or m not in W.M.D["spannen"]: continue
             for a in ax:
                 lo, hi = W.M.D["spannen"][m][a][:2]; c = (lo + hi) / 2
@@ -192,12 +190,27 @@ def zustimmung(p, m, a_kurz, groll=0.0, stripp=False):
     z = pw(p) / 10 + (20 if p["milieu"] == m else 0) + (10 if ANT_KURZ.get(p["anteil"]) == a_kurz else 0) - groll / 2
     return z + (10 if stripp else 0)
 
-def gruppen(f):
+GEW_MITGL = {"prag": 0.7, "prinz": 1.0, "kompr": 1.5}   # Aktive sind ideologischer als Wähler (Doc Mitglieder)
+def mitglieder_milieu(f):
+    """v337 (68) Milieuanteile unter den Mitgliedern der Fraktion (Doc, Flügel bilden sich aus Gruppen der Mitglieder).
+    Ohne Finanzdaten die Wählermischung."""
+    from . import finanzen as FI
+    s = FI._S[0]
+    if s is not None and getattr(s, "fin", None):
+        tot = {}
+        for p in _V.MITGLIEDER.get(f, [_V.HAUPT[f]]):
+            for m, x in (s.fin.get(p, {}).get("mitglieder") or {}).items(): tot[m] = tot.get(m, 0.0) + x
+        t = sum(tot.values())
+        if t > 0: return {m: x / t for m, x in tot.items()}
     L = _V.FRAKTIONEN[f][2] if f in _V.FRAKTIONEN else None
+    return dict(A.WZ.get(L, {}) or {})
+
+def gruppen(f):
     out = []
-    for m, w in (A.WZ.get(L, {}) or {}).items():
+    for m, w in mitglieder_milieu(f).items():
         an = W.M.D["anteile"].get(m, {})
-        for a in ("prag", "prinz", "kompr"): out.append((m, a, w * an.get(a, 0)))
+        gew = {a: an.get(a, 0) * GEW_MITGL[a] for a in ("prag", "prinz", "kompr")}; t = sum(gew.values()) or 1
+        for a in ("prag", "prinz", "kompr"): out.append((m, a, w * gew[a] / t))
     return out
 
 def abstimmung(s, partei, a, b, rnd, abzug=True):
