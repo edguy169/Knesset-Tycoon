@@ -296,6 +296,12 @@ def summe(f, kopf, combo, halter, gesetz, tol=(), tolq=()):
                 k = {3: 20, 2: 10, 1: 0}[st]
                 if typ == "Überzeugter" and st == 3: k *= 3
                 if typ in ("Karrierist", "Egoist", "Strippenzieher"): k *= 0.5
+                if typ == "Loyalist":   # v338 (Lücke 243) doppelt, wenn eine eigene Gruppe Groll bekommt
+                    _GZ = sys.modules.get("kern.gesetze"); _PE = sys.modules.get("kern.personen")
+                    try:
+                        _sp = _PE._SPIEL[0] if _PE else None
+                        if _GZ and _GZ._gruppe_groll(f, g, hg, getattr(_sp, "erledigt", {}) if _sp else {}): k *= 2
+                    except Exception: pass
                 if tolerierer: k *= 0.5
                 s -= k
     # Beziehung

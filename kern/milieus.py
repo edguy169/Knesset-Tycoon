@@ -37,7 +37,7 @@ def beschluss(s, g, vorher):
     """vorher: Achsenwerte des Gesetzes vor dem Beschluss (Achse -> Wert). Reiz je Milieu nach Laune und Tempo."""
     ax = A.G[g]["achsen"]
     for m in W.MIL:
-        reiz = 0.0
+        reiz = 0.0; betrag_teil = 0.0
         for a, e in ax.items():
             nach = e["start"] if e["betrag"] else e["opts"][e["start"]][1]
             c = _mitte(m, a)
@@ -50,7 +50,7 @@ def beschluss(s, g, vorher):
                 # v338 (Lücke 23) Betrag gegen den Bezugswert, Kürzung ärgert doppelt, Erhöhung flacht ab
                 b = bezug(s, g, m); nach_v = LD.verhaeltnis(s, g)
                 vor_v = getattr(s, "_betrag_vorher", {}).get(g, nach_v)
-                reiz += gewollt * (_betrag_reiz(nach_v, b) - _betrag_reiz(vor_v, b)) if gewollt > 0 else -(_betrag_reiz(nach_v, b) - _betrag_reiz(vor_v, b))
+                betrag_teil = gewollt * (_betrag_reiz(nach_v, b) - _betrag_reiz(vor_v, b)) if gewollt > 0 else -(_betrag_reiz(nach_v, b) - _betrag_reiz(vor_v, b))
             elif A.G.get(g) and A.G[g]["achsen"] and not next(iter(A.G[g]["achsen"].values()))["betrag"]:
                 # v338 (Lücke 179) Kerninteresse mit Stufen, Differenz der quadratischen Abstände zur Wunschstufe des Milieus,
                 # Quoten statt Freistellung ein Viertel, Pflicht mit Strafen voll. Wunschstufe nach der Position der Prinzipientreuen
@@ -62,6 +62,8 @@ def beschluss(s, g, vorher):
             else:
                 reiz += 15 * (1 if s.erledigt.get(g, 0) == gewollt else -1)
         if reiz > 0: reiz *= 0.5     # Freude halb
+        # v338 (Lücke 242) der Teil aus dem Betrag ist in _betrag_reiz schon halb so stark, er wird nicht noch einmal halbiert
+        reiz += betrag_teil
         if reiz < -0.05:
             s.letzter_aerger = getattr(s, "letzter_aerger", {}); s.letzter_aerger[m] = (g, getattr(s, "_d", 1))
         if abs(reiz) > 0.05: s.reize.append([m, reiz, "regierung", 0.0, None, "beschluss"])   # v337 Herkunft für Proteste

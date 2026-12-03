@@ -72,6 +72,21 @@ def ereignis_listen(s):
     for kopf, x in list(B.POKER_GROLL):
         ck, cx = _PO.chef(s, kopf), _PO.chef(s, x)
         if ck and cx: _PO.groll_person(ck, cx["name"], 15 * _PO.UEBERG[ck["typ"]] * _PO.ANTF[ck["anteil"]])
+    # v338 (Lücke 245, Doc Gruppen) jede eigene Gruppe aus einem Milieu, das die Milieus des Partners nicht mag, bekommt Groll gegen die
+    # eigene Partei, je Stufe der Abneigung +15. Abneigung wie in block3.summe, Milieus der Partner nach ihren Mitgliedern
+    from .politiker import FRAKTION_DER_PARTEI as _FP0
+    for ps in neu.values():
+        if len(ps) < 2: continue
+        for p in ps:
+            f = _FP0.get(p); andere = [q for q in ps if q != p]
+            if not f: continue
+            tot = sum(Valle.get(q, 0.0) for q in andere) or 1.0
+            for m, a, w in _PO.gruppen(f):
+                r = 0.0
+                for q in andere:
+                    mix = _PO.mitglieder_milieu(_FP0.get(q)) if _FP0.get(q) else {}
+                    r += Valle.get(q, 0.0) / tot * sum(x * A.REL.get(m, {}).get(n, 0.0) for n, x in mix.items())
+                if r < 0: s.gruppen_groll[(f, m, a)] = min(100.0, s.gruppen_groll.get((f, m, a), 0.0) + 15 * (-r))
     from . import gedaechtnis as _GD   # v338 (Lücke 60) gemeinsame Liste +10 zwischen den Fraktionen der Parteien
     from .politiker import FRAKTION_DER_PARTEI as _FP
     for ps in neu.values():

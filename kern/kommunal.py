@@ -87,7 +87,30 @@ class Rat:
         for q in combo:
             if q not in (u, kopf) and self.BW(u, q) < 0: s += self.BW(u, q) / 5
         s -= 0.5 * 5 * self.aerger(u, [q for q in combo if q != u]) * TG[typ][2]
+        # v338 (Lücke 244) Groll des Chefs gegen den Verhandler zählt wie national, durch 4 abgezogen, ab 60 rote Linie. Verhandler
+        # ist der Bürgermeister, in den Restregionen der Chef der verhandelnden Partei (Ü)
+        if u != kopf:
+            g_ = self._groll(u, kopf)
+            if g_ >= 60: return -999
+            s -= g_ / 4
         return s
+    def _groll(self, u, kopf):
+        c_ = self.__dict__.setdefault("_gc", {})
+        if (u, kopf) not in c_: c_[(u, kopf)] = self._groll_roh(u, kopf)
+        return c_[(u, kopf)]
+    def _groll_roh(self, u, kopf):
+        from .finanzen import _S
+        sp = _S[0] if _S else None
+        if sp is None or not getattr(sp, "politiker", None): return 0.0
+        from . import politiker as _PO
+        cu = _PO.chef(sp, self.H[u])
+        vh = None
+        if self.stadt and getattr(self, "region", None):
+            bm = (getattr(sp, "buergermeister", {}) or {}).get(self.region)
+            if bm: vh = bm["name"]
+        if vh is None:
+            ck = _PO.chef(sp, self.H[kopf]); vh = ck["name"] if ck else None
+        return float(cu["groll_person"].get(vh, 0.0)) if (cu and vh and cu["name"] != vh) else 0.0
     def grenze(self, u): return max(GRENZE[_chef(p)["anteil"]] for p in self.M[u])
     def kombis(self, kopf):
         rest = [u for u in self.U if u != kopf]; out = []
@@ -547,6 +570,7 @@ def stichwahl_woche(s, rnd):
 
 def _rat_bilden(s, r, sitze, fraktionen, kopf, rnd):
     rat = Rat(NAME.get(r, r), sitze, [f for f in fraktionen if sum(sitze.get(x, 0) for x in f)], kopf if kopf in sitze else None, r in STAEDTE)
+    rat.region = r
     if r in STAEDTE and rat.kopf is None:
         s.ratskoalition[r] = None; s.melde(f"Rat {r}: Bürgermeister ohne Sitze, keine Ratskoalition (Ü)"); return
     k, c, h, v_ = rat.bilden(rnd.randrange(10 ** 9))
