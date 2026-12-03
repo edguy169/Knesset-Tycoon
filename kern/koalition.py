@@ -493,6 +493,93 @@ def _bruch_folgen(s, brecher, treu):
         if w >= 0.5: (LD.aerger if lm > 0 else LD.freude)(s, m, w, brecher)
     s.melde(f"{brecher} lässt die Regierung platzen")
 
+def nachverhandlung(s):
+    """v338 (Abweichung 31, Doc Nachverhandlung) Hat die Koalition zu wenig Sitze, verhandelt der Ministerpräsident für die ganze
+    Koalition mit Parteien außerhalb. Optionen sind die Koalition plus so wenige Parteien wie nötig, höchstens eine überzählig.
+    Alte Partner stimmen nicht ab, rechnen ihre Summe aber neu, unter −15 wird die Option nicht versucht. Angebot sind Ressorts und
+    ein neues Koalitionsgesetz, keine Rotation. Abgegeben werden zuerst die freien Ressorts, dann die der Partei des Ministerpräsidenten
+    (ohne sein wichtigstes, außer ein harter Chef wird so einen Rivalen los, Ü ohne diese Ausnahme), dann der Partner mit den meisten
+    Ressorts je Sitz, für ihn eine gebrochene Zusage. Ein Versuch alle 2 Wochen, eine gescheiterte Option erst wieder, wenn sich die
+    Summen verbessert haben oder der verdeckte Wert neu ist (Ü nach 6 Monaten). Rückgabe True bei Erfolg."""
+    import itertools as _it
+    V = _V; koal = tuple(s.regierung["koalition"]); kopf = koal[0]; sz = sitze_f(s)
+    if s.datum < getattr(s, "nv_naechster", s.datum): return False
+    s.nv_naechster = s.datum + datetime.timedelta(weeks=2)
+    tol = set(s.regierung.get("tolerierer") or ())
+    halter0 = {r: h for r, h in (s.regierung.get("ressorts") or {}).items()}
+    for r in GZ.A.RESSORTS: halter0.setdefault(r, kopf)
+    aussen = [f for f in V.F if f not in koal and sz.get(f, 0) and f not in tol]
+    ks = sum(sz.get(x, 0) for x in koal)
+    vd = getattr(s, "verdeckt_regierung", None); fest = dict(vd[1]) if (vd and s.datum < vd[0] + datetime.timedelta(days=182)) else {}
+    versucht = s.__dict__.setdefault("nv_versucht", {})
+    def hv(f):
+        k3 = (f, kopf, V.CH[f].get("name"))
+        if k3 not in fest: fest[k3] = 0.5 * (s.zufall.uniform(-10, 10) + s.zufall.uniform(-10, 10)); V.VERDECKT_NEU[k3] = fest[k3]
+        return fest[k3]
+    def pool_fuer(c, neu):
+        """Ressorts in der Reihenfolge, in der sie abgegeben werden."""
+        frei = [r for r, h in halter0.items() if h is None or h not in koal]
+        schutz = V.wichtig(kopf)[0] if kopf in V.F else None
+        pm = [r for r, h in halter0.items() if h == kopf and r != schutz and r not in frei]
+        andere = sorted([x for x in koal[1:]], key=lambda x: -sum(1 for h in halter0.values() if h == x) / max(1, sz.get(x, 1)))
+        rest = [r for x in andere for r, h in halter0.items() if h == x and r not in (V.BEDS.get(x) or [])]
+        return frei + pm + rest
+    beste = None
+    for n in (1, 2):
+        for neu in _it.combinations(aussen, n):
+            c = koal + neu; ges = ks + sum(sz[x] for x in neu)
+            if ges < 61 or sum(1 for x in c if ges - sz.get(x, 0) >= 61) > 1: continue
+            alt_v = versucht.get(c)
+            pool = pool_fuer(c, neu); halter = dict(halter0); verl = set()
+            for f in neu:
+                erw = max(1, round(sz[f] / ges * 10))
+                wunsch = [r for r in V.wichtig(f) if r in pool] if f in V.F else []
+                for r in (wunsch + [x for x in pool if x not in wunsch])[:erw]:
+                    if halter.get(r) in koal[1:]: verl.add(halter[r])
+                    halter[r] = f; pool.remove(r)
+            gesetz = (neu[0], V.PRIO[neu[0]][0]) if V.PRIO.get(neu[0]) else None
+            try:
+                alt_ok = all(V.summe(q, kopf, c, halter, None)[0] >= -15 for q in koal[1:])
+                if not alt_ok: continue
+                own = V.summe(kopf, kopf, c, halter, gesetz)[0]
+                sums = {f: V.summe(f, kopf, c, halter, gesetz)[0] for f in neu}
+            except Exception: continue
+            if alt_v and alt_v[0] == bool(vd and vd[0] == alt_v[2]) and all(sums[f] <= alt_v[1].get(f, -999) for f in neu): continue
+            ch = 1.0
+            for f in neu: ch *= 1 - V.dreieck_cdf(-15 - sums[f])
+            w = max(own, 0.1) * ch
+            if own >= 0 and (beste is None or w > beste[0]): beste = (w, c, neu, halter, gesetz, sums, verl, pool)
+    if not beste: return False
+    _, c, neu, halter, gesetz, sums, verl, pool = beste
+    ok = True
+    for f in neu:
+        v = sums[f] + hv(f); ja = 5 if V.CH[f]["typ"] == "Strippenzieher" else 0
+        if v >= ja: continue
+        if v >= ja - 15 and pool:   # Gegenangebot, ein weiteres Ressort aus derselben Reihenfolge
+            r = pool.pop(0)
+            if halter.get(r) in koal[1:]: verl.add(halter[r])
+            halter[r] = f
+            if V.summe(kopf, kopf, c, halter, gesetz)[0] >= 0 and V.summe(f, kopf, c, halter, gesetz)[0] + hv(f) >= ja: continue
+        ok = False
+    if not ok:
+        versucht[c] = (False, dict(sums), vd[0] if vd else None); s.melde("Nachverhandlung mit " + "+".join(neu) + " scheitert"); return False
+    # Erfolg, die neuen Partner kommen dazu, die Ressorts wechseln, Verlierer zählen es wie eine gebrochene Zusage
+    from . import gedaechtnis
+    s.regierung["koalition"] = c; s.regierung["ressorts"] = {r: h for r, h in halter.items()}
+    s.regierung["minderheit"] = False; s.regierung.pop("frei_versuche", None)
+    for f in neu: s.zufrieden[f] = max(40.0, min(90.0, 60 + sums[f] / 2)); s.runden.setdefault(f, 0)
+    for q in verl:
+        if q in s.zufrieden: s.zufrieden[q] = max(0.0, s.zufrieden[q] - 30)
+        gedaechtnis.bruch(s, kopf, [q])
+    if gesetz and gesetz[1] in GZ.A.G:
+        neu_kg = {"fuer": gesetz[0], "gesetz": gesetz[1], "frist": s.datum + datetime.timedelta(days=365)}
+        if s.regierung.get("kgesetz"): s.regierung.setdefault("kgesetz_warten", []).append(neu_kg)   # ein weiteres, nicht statt
+        else: s.regierung["kgesetz"] = neu_kg
+    s.melde("Nachverhandlung, Regierung " + "+".join(c))
+    from . import politiker; politiker.aemter(s)
+    if getattr(s, "chroniken", None) is not None: s.chroniken["Regierungen"].append((s.datum.isoformat(), kopf, tuple(c)))
+    return True
+
 def misstrauen(s):
     """v337 (H) Nachverhandlung und konstruktives Misstrauensvotum. Gibt es mit den Sitzen dieser Knesset eine Regierung mit 61,
     löst sie die alte ohne Neuwahl ab. Sonst regiert die alte als Minderheit weiter."""
@@ -500,10 +587,14 @@ def misstrauen(s):
     # v338 (Lücke 31, Doc Nachverhandlung, Alternativregierung) Zuerst verhandelt der Ministerpräsident nach, gelingt das nicht,
     # versucht der Oppositionsführer eine Alternativregierung. Scheitern beide, 6 Monate Pause bis zum nächsten Versuch.
     # Ü: die Verhandlung rechnet die ganze Koalition neu, freie Ressorts zuerst und möglichst wenige Parteien folgen aus der Summe.
+    alt = s.regierung["koalition"]; sz = sitze_f(s)
+    ohne_mehrheit = sum(sz.get(x, 0) for x in alt) < 61
+    if ohne_mehrheit and nachverhandlung(s): return True   # v338 (Abweichung 31) zuerst der Ministerpräsident für die Koalition
     if getattr(s, "misstrauen_pause", None) and s.datum < s.misstrauen_pause: return False
-    alt = s.regierung["koalition"]; sz = sitze_f(s); s._halter_alt = dict(s.regierung.get("ressorts") or {}); s.regierung_vorher = alt[0]
+    s._halter_alt = dict(s.regierung.get("ressorts") or {}); s.regierung_vorher = alt[0]
     opp = [f for f in V.F if f not in alt and sz.get(f, 0) and f not in (s.regierung.get("tolerierer") or ())]
-    kandidaten = [alt[0]] + ([max(opp, key=lambda f: sz[f])] if opp else [])
+    # ohne Mehrheit versucht danach nur noch der Oppositionsführer eine Alternativregierung, mit Mehrheit (neuer Chef) wie bisher
+    kandidaten = ([] if ohne_mehrheit else [alt[0]]) + ([max(opp, key=lambda f: sz[f])] if opp else [])
     kalt = dict(V.KANDIDAT); r = {"combo": None}
     # v338 (Lücke 172) der verdeckte Wert bleibt aus der Regierungsbildung und wird nach 6 Monaten neu gewürfelt, mit neuem Chef sofort
     # (der Schlüssel enthält den Namen des Chefs)
@@ -600,6 +691,8 @@ def woche(s, neuwahl):
             if _not_gesetzt: break
     kg = s.regierung.get("kgesetz")
     if kg and s.datum > kg["frist"] and not (s.laufend and len(s.laufend) > 4): _kg_bruch(s, kg, "Frist verpasst")
+    if not s.regierung.get("kgesetz") and s.regierung.get("kgesetz_warten"):   # v338 (Abweichung 31) weiteres Koalitionsgesetz
+        kgw = s.regierung["kgesetz_warten"].pop(0); kgw["frist"] = s.datum + datetime.timedelta(days=365); s.regierung["kgesetz"] = kgw
     if not s.laufend and not wahlpause and s.datum >= s.naechste_runde:
         einbringen(s); s.naechste_runde = s.datum + datetime.timedelta(weeks=8)
     sz = sitze_f(s)
@@ -613,13 +706,18 @@ def woche(s, neuwahl):
             s.melde(f"{q} verlässt die Koalition"); ressorts_neu(s, q, sz)   # v338 (Lücke 120)
             from . import politiker as _PO; _PO.aemter(s)
             if sum(sz[x] for x in s.regierung["koalition"]) < 61 and not wahlpause:
-                s.melde("Koalition ohne Mehrheit"); _aufloesung(s, q); neuwahl(s); return   # v338 (Lücke 261)
+                # v338 (Abweichung 31, Doc Nachverhandlung) der Austritt löst die Nachverhandlung aus, scheitert sie, regiert die
+                # Koalition als Minderheit weiter
+                s.melde("Koalition ohne Mehrheit"); s.regierung["minderheit"] = True
+                if misstrauen(s): return
     if sum(sz.get(x, 0) for x in s.regierung["koalition"]) < 61 and not wahlpause and not s.termine.get("knesset") <= s.datum + datetime.timedelta(weeks=18):
         if not s.regierung.get("minderheit"):
             s.melde("Koalition ohne Mehrheit"); s.regierung["minderheit"] = True
             if misstrauen(s): return
             # v337 (H) Scheitert die Nachverhandlung, regiert die Koalition als Minderheit weiter (Auflösung, Bestätigung, Misstrauensvotum)
     elif s.regierung.get("minderheit") and sum(sz.get(x, 0) for x in s.regierung["koalition"]) >= 61: s.regierung["minderheit"] = False
+    if s.regierung.get("minderheit") and not wahlpause and sum(sz.get(x, 0) for x in s.regierung["koalition"]) < 61:
+        if nachverhandlung(s): return   # v338 (Abweichung 31) ein Versuch alle 2 Wochen
     if s.regierung.get("minderheit") and s.datum.toordinal() % 91 < 7 and not wahlpause:   # Ü, einmal im Quartal
         if misstrauen(s): return
     # v337 (H) Rotation, Wechsel zur Halbzeit. v338 (Lücke 56) fällt der Zweite weg, endet sie, stirbt oder stürzt der Erste,

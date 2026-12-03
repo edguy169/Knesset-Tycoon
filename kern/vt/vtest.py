@@ -73,7 +73,7 @@ def schwester(f, g):
 
 REICH = {}
 def set_reich(combo):
-    ges = sum(SITZE[x] for x in combo)
+    ges = sum(SITZE[x] for x in combo) or 1   # ohne Sitze (Kandidat einer neuen Partei)
     REICH.clear()
     for x in combo: REICH[x] = SITZE[x] / ges * 20 >= 3
 
