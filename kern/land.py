@@ -160,6 +160,7 @@ def wirtschaft(s):
         ziel += r * PP[w] * x
     if max(s.spannung.values()) > 60: ziel -= 0.5
     ziel -= L.get("eu_abzug", 0.0)
+    if (getattr(s, "kipp", {}) or {}).get("golf_abkommen"): ziel += 0.1   # v338 (Lücke 212) Handel mit den Golfstaaten (S)
     # v338 (Abweichung 48) der Ausgleich für Reservisten hält bei großen Einsätzen das Wachstum stabiler (Hebelregel ohne Zusatz)
     if L["einsatz"] == "gross": ziel -= 2.0 * (verhaeltnis(s, "Ausgleich für Reservisten") ** -0.25 if "Ausgleich für Reservisten" in A.G else 1.0)
     # v338 (Lücke 54) begrenzter Einsatz 0,2 und Kontrolle 1 Punkt je Jahr, Leitzins je Punkt über oder unter 2 % 0,1 Punkte
@@ -169,7 +170,9 @@ def wirtschaft(s):
     ziel -= 0.1 * (L["leitzins"] - 2)
     ziel += L["welt"]; L["welt"] *= 0.5 ** WOCHE
     L["wachstum"] += _h(1) * (ziel - L["wachstum"])
-    L["wlage"] *= 1 + (L["wachstum"] - 2.0) / 100 / 52                 # 2,0 Bevölkerungswachstum (Ü)
+    # v338 (Lücke 215) minus das echte Bevölkerungswachstum der Woche aus den Wahlberechtigten
+    bf = _bev_faktor(s); bf_alt = s.__dict__.get("_bf_letzt", bf); s._bf_letzt = bf
+    L["wlage"] *= (1 + L["wachstum"] / 100 / 52) / (bf / bf_alt if bf_alt else 1.0)
     d = sum(r * AL[w] * stufen(s, g) for g, r, w in ARBEITSLOS if g in A.G)
     L["al_gesetze"] = L.get("al_gesetze", 0.0) + d / 100000 * 100 / 2                  # Hebel der Gesetze (Ü Bezug)
     ziel = 5.3 - 0.4 * (L["wachstum"] - 3.5) + L["al_gesetze"]                          # Okun (v329, S)
@@ -214,7 +217,7 @@ def jahresende(s):
     """Haushalt, Schuld, Rating und Folge des Defizits."""
     L = s.land
     wl = L["wlage"] / 66.3
-    bev = 1.02 ** (s.datum.year - 2015)                 # (Ü) Ausgaben je Einwohner fest, wachsen mit der Bevölkerung
+    bev = _bev_faktor(s)                                 # v338 (Lücke 215) Einwohner aus den Wahlberechtigten gegen den Start
     # Einnahmen aus dem Spiel (v329, Bank of Israel 2015, Anteile am BIP): Steuern 23,5 % des BIP (268,5 Mrd.) über Einwohner,
     # Wirtschaftslage und Sätze, Zuschüsse aus dem Ausland (Militärhilfe der USA, etwa 10 Mrd.) über die Beziehung,
     # sonstige Einnahmen 1,9 % des BIP
@@ -381,6 +384,8 @@ def _anlass(s, staerke, ziel, rakete=False):
     if staerke >= 20 and not (s.sperre.get(k) and s.datum < s.sperre[k]):
         s.sperre[k] = s.datum + datetime.timedelta(weeks=4)
         s.stimmung.append([{1: 5, 2: 15, 3: 30}[1 if staerke < 50 else (2 if staerke < 100 else 3)], 0.0])
+        # v338 (Lücke 213, Doc Strömungen) ein Anschlag schiebt auch Richtung Ordnung, ein Drittel davon (S)
+        from . import milieus as _MI; _MI.stroemung(s, "F", {1: 2, 2: 5, 3: 10}[1 if staerke < 50 else (2 if staerke < 100 else 3)])
 
 def anlass_seit(s, ziel, wochen):
     grenze = s.datum - datetime.timedelta(weeks=wochen)
@@ -628,6 +633,7 @@ def einsatz(s, rnd):
             if s.einsatz["usa"]: s.status["us_krieg_amt"] = s.status.get("washington_amt", 0)
             _wichtig(s, "S", 0.5 if wahl in ("groß", "Kontrolle") else 0.2)   # v337 (Lücke 6) Krieg oder größerer Einsatz (S)
             if wahl in ("groß", "Kontrolle"): rating_sofort(s)   # v338 (Lücke 54)
+            if wahl in ("groß", "Kontrolle"): s.stimmung.append([15.0, 0.0])   # v338 (Lücke 213) Krieg schiebt Richtung harte Linie (S)
             if wahl in ("groß", "Kontrolle") and ziel in ("Hamas", "Hisbollah", "Judäa und Samaria"):
                 from . import verhaeltnisse; verhaeltnisse.krieg(s)   # v338 (Lücke 28)
             s.melde(f"{f} beginnt einen {wahl}en Einsatz gegen {ziel} (Anlass {a:.0f})")
@@ -1098,7 +1104,12 @@ SPANNUNG_G = {   # (Gesetz, Option) -> Milieu -> Punkte Innere Spannung (S, 10 j
     ("Richterwahl und Gerichte", "Regierungsmehrheit wählt und Knesset überstimmt"): {_SZ: 10},
     ("Außenposten", "räumen"): {_NR: 10}, ("Durchsetzung gegen illegales Bauen", "Kaminitz-Gesetz"): {_AR: 10},
     ("Durchsetzung gegen illegales Bauen", "Anerkennung und Legalisierung"): {_AR: -5},
-    ("Wahlen verschieben", "ja"): {m: 10 for m in MIL}}
+    ("Wahlen verschieben", "ja"): {m: 10 for m in MIL},
+    # v338 (Lücke 217, Doc 3640 und 4378) erzwungene Umsiedlung und Räumungen über die Zukunft von Judäa und Samaria (S)
+    ("Ausreise der Palästinenser", "erzwungene Umsiedlung"): {_AR: 10, _SZ: 5},
+    ("Zukunft von Judäa und Samaria", "Staat mit den Siedlungsblöcken"): {_NR: 5},
+    ("Zukunft von Judäa und Samaria", "Staat in den Grenzen von 1967"): {_NR: 10},
+    ("Zukunft von Judäa und Samaria", "Rückzug mit Rückkehrrecht"): {_NR: 10}}
 SPANNUNG_BETRAG = {"Förderprogramm für arabische und drusische Gemeinden": {_AR: -5, _DR: -5},
                    "Bebauungspläne für arabische und drusische Orte": {_AR: -5, _DR: -5}}
 

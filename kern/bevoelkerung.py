@@ -66,7 +66,8 @@ def faktoren(s, von, nach, r=None):
     if von == "Ultraorthodoxe":
         arb = LD.PROFIL[von]["an"] + LD.PROFIL[von]["se"]
         f *= s.bildung[von] / 100                                   # Fähigkeit
-        f *= 1.0                                                    # Gelegenheit, Anteil der Arbeit (Profil noch fest, Ü)
+        # v338 (Lücke 214) Gelegenheit, Anteil der Arbeitnehmer und Selbständigen im Profil durch Start (profil.jahr bewegt ihn)
+        f *= arb / max(1e-6, s.__dict__.setdefault("uo_arb0", arb))
         if "Wehrdienst für Ultraorthodoxe" in LD.A.G: f *= {0: 1.1, 1: 1.0, 2: 0.95}.get(2 if s.erledigt.get("Berufsarmee") == 1 else int(LD._opt_index(s, "Wehrdienst für Ultraorthodoxe")), 1.0)   # v338 (Lücke 111) Pflicht ×1,1, Freistellung und Berufsarmee ×0,95
         f *= (1 / LD.verhaeltnis(s, "Förderung religiöser Einrichtungen")) ** 0.5
     elif nach in ("Traditionelle", "säkular") and von in ("Nationalreligiöse", "Traditionelle"):

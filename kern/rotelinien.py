@@ -154,8 +154,17 @@ def kipppunkte(s):
         s.melde("Krieg mit Ägypten und Jordanien"); LD._anschlag_aerger(s, 60, "Hamas")   # (Ü) ohne eigenes Ziel im Einsatzfenster
         for r in ("Restregion Süd", "Be'er Scheva", "Restregion Nord", "Westjordanland"):
             if r in s.lage_reize: s.lage_reize[r].append([30.0])
-    if not K["golf_abkommen"] and LD.beziehung(s, "Golfstaaten") > 60 and "Annexion" not in s.rot_aktiv:
-        K["golf_abkommen"] = True; s.melde("Normalisierungsabkommen mit Golfstaaten")
+    if not K["golf_abkommen"] and LD.beziehung(s, "Golfstaaten") > 60 and "Annexion" not in s.rot_aktiv \
+            and not (s.sperre.get("golf") and s.datum < s.sperre["golf"]):
+        # v338 (Lücke 212) Ereignis mit Entscheidung des Ministerpräsidenten. Ü er nimmt an, außer seine Partei zielt auf die
+        # arabischen Bürger (dann ein Jahr später neu). Wirkung (S, Doc nennt keine, Widerspruch vorgelegt) Grundwert der
+        # Golfstaaten +15 und Handel über Wachstum +0,1 Punkte
+        koal = s.regierung.get("koalition") or ()
+        kopf = LD._V.HAUPT.get(koal[0]) if koal else None
+        if kopf and "Arabische Bürger" in (LD.A.ZIEL.get(kopf) or []):
+            s.sperre["golf"] = s.datum + datetime.timedelta(days=365); s.melde("Die Regierung lehnt ein Normalisierungsabkommen mit den Golfstaaten ab")
+        else:
+            K["golf_abkommen"] = True; s.beziehung["Golfstaaten"]["grund"] += 15; s.melde("Normalisierungsabkommen mit Golfstaaten")
 
 
 def un_rede(s):

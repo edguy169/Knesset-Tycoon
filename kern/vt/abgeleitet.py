@@ -36,7 +36,8 @@ G["Öffentliche Diplomatie und Diaspora"] = {"ressort": "Außen", "achsen": {"N"
 G["Berufsarmee"] = {"ressort": "Verteidigung", "achsen": {}}
 # v338 (Lücke 207) der Gebetsbereich steht schon in gesetze.json als „Gebetsbereich an der Klagemauer“, kein zweiter Eintrag
 # Beträge ohne starke Achse, Haltung aus der Wirkung (Achsenwerte je Option, Wirkung statt Achse), jede Stufe 10 % des Betrags
-WIRKUNG = {"Forschung und Innovation": "Bildung", "Polizeibudget": "Inneres", "Straßen und Bahn": "Bau, Verkehr und Infrastruktur",
+WIRKUNG = {"Forschung und Innovation": "Wirtschaft und Soziales",   # v338 (Lücke 216) Innovationsbehörde beim Wirtschaftsministerium
+            "Polizeibudget": "Inneres", "Straßen und Bahn": "Bau, Verkehr und Infrastruktur",
            "Förderung erneuerbarer Energien": "Bau, Verkehr und Infrastruktur"}
 for g, r in WIRKUNG.items(): G[g] = {"ressort": r, "achsen": {}}
 HALTUNG_DYN = {}                       # Gesetz -> Partei -> Richtung, monatlich aus dem Land (Wirkung, Eigennutz)
