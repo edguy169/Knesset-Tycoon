@@ -1,0 +1,121 @@
+{
+ "rel_grenze": -1.99,
+ "rel_anpassen": "kompr",
+ "prior": 4,
+ "kand_oeffnet": true,
+ "gew_land": 30,
+ "asc_strafe": 0.2,
+ "box": 0.25,
+ "buendel": true,
+ "A": {
+  "gewichte/Säkulare Peripherie": {
+   "W": 15,
+   "R": 20,
+   "S": 35,
+   "F": 5,
+   "N": 25
+  },
+  "spannen/Drusen/N": [
+   -55,
+   60
+  ],
+  "spannen/Drusen/S": [
+   -50,
+   90
+  ],
+  "gewichte/Arabische Bürger": {
+   "W": 25,
+   "R": 20,
+   "S": 20,
+   "F": 5,
+   "N": 30
+  },
+  "spannen/Säkulares Zentrum/W": [
+   -60,
+   70
+  ],
+  "spannen/Säkulare Peripherie/W": [
+   -60,
+   60
+  ],
+  "spannen/Traditionelle/W": [
+   -60,
+   60
+  ],
+  "spannen/Nationalreligiöse/W": [
+   -20,
+   70
+  ],
+  "spannen/Russischsprachige/W": [
+   -30,
+   70
+  ]
+ },
+ "klientel": true,
+ "ohne_chef": [
+  "Drusen"
+ ],
+ "rel_grenze_anteil": {
+  "prag": -1.99,
+  "prinz": -0.01,
+  "kompr": -0.01
+ },
+ "rel_mod": [
+  [
+   "Nationalreligiöse",
+   "Ultraorthodoxe",
+   -1
+  ]
+ ],
+ "asc_maske": "ohne_partei",
+ "sd_faktor": {
+  "Ultraorthodoxe": 0.8,
+  "Nationalreligiöse": 0.8,
+  "Arabische Bürger": 1.2,
+  "Drusen": 1.2,
+  "Russischsprachige": 1.2
+ },
+ "ausnahme": {
+  "Ultraorthodoxe": 0.005,
+  "Nationalreligiöse": 0.005,
+  "Säkulares Zentrum": 0.01,
+  "Säkulare Peripherie": 0.01,
+  "Traditionelle": 0.01,
+  "Arabische Bürger": 0.05,
+  "Drusen": 0.05,
+  "Russischsprachige": 0.05
+ },
+ "ausn_frei": "patronage3",
+ "lam_neg": 1.0,
+ "wbet": {
+  "ausland": {
+   "Säkulares Zentrum": 0.1527,
+   "Säkulare Peripherie": 0.0814,
+   "Traditionelle": 0.0814,
+   "Nationalreligiöse": 0.0611,
+   "Ultraorthodoxe": 0.0204,
+   "Russischsprachige": 0.2036,
+   "Arabische Bürger": 0.0407,
+   "Drusen": 0.0305
+  },
+  "boykott": {
+   "Jerusalem": 0.18,
+   "Bnei Brak": 0.08,
+   "Restregion Jerusalem": 0.08,
+   "Westjordanland": 0.08,
+   "Ultraorthodoxe": 0.05,
+   "_sonst": 0.03
+  },
+  "tfak": {
+   "Säkulares Zentrum": 1.1176,
+   "Säkulare Peripherie": 0.9612,
+   "Traditionelle": 1.0279,
+   "Nationalreligiöse": 0.9753,
+   "Ultraorthodoxe": 1.0021,
+   "Russischsprachige": 1.0012,
+   "Arabische Bürger": 1.0155,
+   "Drusen": 0.9582
+  },
+  "ausserhalb": 1.1
+ }
+}

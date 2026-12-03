@@ -14,7 +14,7 @@ def aendern(D, aend):
     return D
 E = json.load(open(os.path.join(_DATEN, "final_v2.json"), encoding="utf-8"))
 ASC = True
-EXTRA = json.load(open(os.path.join(_DATEN, "einstellungen_ar1.json"), encoding="utf-8"))
+EXTRA = json.load(open(os.path.join(_DATEN, "einstellungen_ar2.json"), encoding="utf-8"))
 TAG = "spiel"
 if "A" in EXTRA: E["A"].update(EXTRA.pop("A"))
 setze_wbet(EXTRA.pop("wbet", {}))
@@ -117,7 +117,7 @@ UT = [0.0, 0.0]
 NUT = 2 if (AKT and FIX_UT is None) else 0
 if AKT and FIX_UT is not None: UT[:] = FIX_UT
 
-X = json.load(open(os.path.join(_DATEN, "exakt_ar1.json"), encoding="utf-8"))
+X = json.load(open(os.path.join(_DATEN, "exakt_ar2.json"), encoding="utf-8"))
 VG = np.array([X["vg"].get(m, {}).get(p, 0.0) for m, p in PAARE])
 ASC_START = {L: X["P"]["asc"][L] for L in LN}
 
