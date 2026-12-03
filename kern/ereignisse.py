@@ -105,6 +105,8 @@ def friedensinitiative(s, text="Friedensinitiative von außen"):
     if not koal: return
     p = LD._V.HAUPT[koal[0]]; g = "Friedensverhandlungen mit der Autonomiebehörde"
     will = LD.A.haltung(p, g); e = LD.A.G[g]["achsen"]["S"]
+    if e["start"] == 0:
+        s.melde(f"{text}, die Regierung verhandelt schon"); return   # v338 (Lücke 192) laufende Verhandlungen, kein Abzug
     if e["start"] == 1 and will == -1:
         e["start"] = 0; s.melde(f"{text}, die Regierung nimmt Verhandlungen auf")
     else:
@@ -127,7 +129,7 @@ def corona(s):
     _thema(s, "Mehrwertsteuer", "Ereignis", 26)
 def abraham(s): LD.reiz_beziehung(s, "Golfstaaten", 2); s.melde("Annäherung der Golfstaaten")
 def ukraine(s):
-    s.welle = {"bis": s.datum + datetime.timedelta(days=365), "monat": 2500}; s.land["welt"] += -0.5
+    s.welle = {"bis": s.datum + datetime.timedelta(days=365), "monat": 2500, "herkunft": "Russland, Ukraine, Belarus"}; s.land["welt"] += -0.5
     s.melde("Russland greift die Ukraine an, große Einwanderungswelle, Weltwirtschaft Talfahrt")
 def inflation(s): s.land["inflation"] += 4.0; s.land["infl_schock"] = s.land.get("infl_schock", 0.0) + 4.0; s.melde("Inflation weltweit")   # v338 (Lücke 106) halbiert sich in einem Jahr
 def anschlagswelle(s): LD.reiz_bedrohung(s, "Judäa und Samaria", 20); s.melde("Anschlagswelle in Judäa und Samaria")
@@ -181,6 +183,12 @@ LISTE += [
     (D(2025, 9, 29), _gaza_gross, plan_2025),
 ]
 
+WELLE_HERKUNFT = {   # Anteil, Milieus (Doc Herkunft der Welle)
+    "Frankreich": (25, {"Traditionelle": 0.75, "Säkulares Zentrum": 0.25}), "übriges Westeuropa": (5, {"Säkulares Zentrum": 1.0}),
+    "Russland, Ukraine, Belarus": (30, {"Russischsprachige": 1.0}),
+    "USA, Großbritannien, Kanada": (20, {"Säkulares Zentrum": 0.75, "Nationalreligiöse": 0.25}),
+    "Argentinien, Lateinamerika": (10, {"Säkulares Zentrum": 1.0}), "Äthiopien": (10, {"Traditionelle": 1.0})}
+
 def woche(s, rnd):
     zufall(s, rnd)
     ende = s.datum + datetime.timedelta(days=6)
@@ -213,19 +221,12 @@ def zufall(s, rnd):
             L["welt"] += wert; s.melde(name); LD._wichtig(s, "W", 0.1 if abs(wert) < 1 else 0.4)
             if abs(wert) >= 1: from . import milieus as _MI; _MI.stroemung(s, "W", -5 if wert < 0 else 3)   # v338 Krise Sozialstaat, Boom Markt (S)
     if rnd.random() < 1 / 180:
-        from . import milieus as _MI; _MI.stroemung(s, "S", -5)   # v338 (Lücke 27)
-        koal = s.regierung.get("koalition") or ()
-        if koal:
-            p = LD._V.HAUPT[koal[0]]; g = "Friedensverhandlungen mit der Autonomiebehörde"
-            will = LD.A.haltung(p, g)
-            e = LD.A.G[g]["achsen"]["S"]
-            if e["start"] == 1 and will == -1:           # die Partei des Ministerpräsidenten will Richtung ja (Option 0)
-                e["start"] = 0; s.melde("Friedensinitiative von außen, die Regierung nimmt Verhandlungen auf")
-            else:
-                LD.reiz_beziehung(s, "USA", -1); s.melde("Friedensinitiative von außen, die Regierung lehnt ab")
+        friedensinitiative(s)   # v338 (Lücke 192) über denselben Weg wie die historischen Initiativen
     if rnd.random() < 1 / 400 and not getattr(s, "welle", None):
         x = rnd.random(); g = 250 if x < 0.6 else (800 if x < 0.9 else 2500)
-        s.welle = {"bis": s.datum + datetime.timedelta(days=365), "monat": g}; LD._wichtig(s, "W", 0.1)
+        # v338 (Abweichung 55) Herkunft der Welle nach der Tabelle
+        herk = rnd.choices(list(WELLE_HERKUNFT), [w for w, _ in WELLE_HERKUNFT.values()])[0]
+        s.welle = {"bis": s.datum + datetime.timedelta(days=365), "monat": g, "herkunft": herk}; LD._wichtig(s, "W", 0.1)
         s.melde(f"Einwanderungswelle, {g} im Monat für ein Jahr")
         from . import milieus as _MI; _MI.stroemung(s, "W", -3)   # v338 (Lücke 27) Richtung Sozialstaat (S)
     if getattr(s, "welle", None) and s.datum >= s.welle["bis"]: s.welle = None

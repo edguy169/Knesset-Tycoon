@@ -180,8 +180,15 @@ def jahr(s):
         for r in reg: alle[r][m] += zu * t * (enkel if m == "Russischsprachige" else 1.0) * alle[r][m] / milsum[m]
     if getattr(s, "welle", None):
         # v338 (Lücke 55) Herkunft der Welle, aus Russland und der Ukraine vor allem Russischsprachige (S)
+        # v338 (Lücke 191, Abweichung 55) Herkunft nach der Tabelle, Rückkehrgesetz und Eingliederungshilfe wie beim normalen Zuzug,
+        # ohne Enkelklausel halbiert sich eine Welle aus der früheren Sowjetunion
+        from . import ereignisse as _ER
+        herk = s.welle.get("herkunft", "Russland, Ukraine, Belarus")
         w = s.welle["monat"] * 12 * 0.73
-        for m, t in {"Russischsprachige": 0.8, "Säkulares Zentrum": 0.1, "Traditionelle": 0.1}.items():
+        w *= LD.faktor(s, "Eingliederungshilfe für Einwanderer", 1, "") if "Eingliederungshilfe für Einwanderer" in LD.A.G else 1.0
+        w *= 0.0 if LD.opt_name(s, "Rückkehrgesetz") == "abschaffen" else 1.0
+        if herk == "Russland, Ukraine, Belarus" and LD.opt_name(s, "Rückkehrgesetz") == "ohne Enkelklausel": w *= 0.5
+        for m, t in _ER.WELLE_HERKUNFT[herk][1].items():
             for r in reg: alle[r][m] += w * t * alle[r][m] / milsum[m]
     # Familienzusammenführung, offen bringt 5.000 Wahlberechtigte im Jahr zu den arabischen Bürgern (v338 Abweichung 55, Doc)
     if LD.opt_name(s, "Familienzusammenführung und Staatsbürgerschaft") == "offen wie bei allen Ehepartnern":
