@@ -128,10 +128,12 @@ def entscheidung(s, g, vorher, dafuer):
             for a in ax:
                 lo, hi = W.M.D["spannen"][m][a][:2]; c = (lo + hi) / 2
                 aus = abs(nach[a] - c) - abs(vorher[a] - c)
-                if aus <= 0: continue
-                st = _stufe_milieu(m, a) * min(1.0, aus / VOLLER_AUSSCHLAG) * lage_bremse(s, g, m)   # nach Ausschlag (v324), Lage bremst (v336)
+                if aus == 0: continue
+                # nach Ausschlag wie die Laune der Wähler (Doc), ein Schritt zurück zur Gruppe baut Groll ab, halb so stark wie Freude
+                # halb so groß ist wie Ärger (v337, 68b)
+                st = _stufe_milieu(m, a) * min(1.0, abs(aus) / VOLLER_AUSSCHLAG) * (lage_bremse(s, g, m) if aus > 0 else 0.5)
                 for an, kurz in ANT_KURZ.items():
-                    k = (f, m, kurz); s.gruppen_groll[k] = min(100.0, s.gruppen_groll.get(k, 0.0) + st * ANTF[an])
+                    k = (f, m, kurz); s.gruppen_groll[k] = max(0.0, min(100.0, s.gruppen_groll.get(k, 0.0) + (st if aus > 0 else -st) * ANTF[an]))
 
 # ---- Woche ----
 def woche(s, rnd):
