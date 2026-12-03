@@ -79,7 +79,7 @@ def set_reich(combo):
 
 def wichtig(f):
     """Rangfolge, wie sie bei der Wahl zählt: Karrieristen und Egoisten zuerst die großen 3."""
-    if "--reichweite" in sys.argv and REICH.get(f) is False:
+    if "--reichweite" in sys.argv and REICH.get(f) is False and CH[f]["typ"] in ("Karrierist", "Egoist"):   # v338 (Lücke 277)
         return [r for r in RANG[f] if r not in GROSSE3] + [r for r in RANG[f] if r in GROSSE3]
     if CH[f]["typ"] in ("Karrierist", "Egoist"):
         return sorted(RESSORTS, key=lambda r: (r not in GROSSE3, -WR[f][1][r]))
@@ -106,6 +106,9 @@ MAX_UEBER = int(next((a.split("=")[1] for a in sys.argv if a.startswith("--ueber
 def kombis(kopf):
     out = []
     rest = [f for f in F if f != kopf and SITZE.get(f, 0) > 0]   # v337 nur Fraktionen mit Sitzen, sonst wächst die Rechnung mit jeder neuen Liste
+    # v338 (Lücke 279) sind beide Kandidaten in einer Kombination, ist der Größere der Kopf
+    rest = [f for f in rest if not (f in KANDIDAT and SITZE.get(f, 0) > SITZE.get(kopf, 0))]
+    if SITZE.get(kopf, 0) >= 61: out.append((kopf,))   # v338 (Lücke 280) allein mit Mehrheit wird nicht verhandelt
     for n in range(1, len(rest) + 1):
         for c in itertools.combinations(rest, n):
             combo = (kopf,) + c
@@ -195,8 +198,15 @@ def aerger_sitze(f, andere):
                 d = max(lo - pq[a], pq[a] - hi, 0)
                 return min(1.0, d / 50) if "--aergerabstand" in sys.argv else (1.0 if d > 0 else 0.0)
             sach = sum(lvl * aus(a, lo, hi) for a, (lo, hi, lvl) in SPAN[m].items() if lvl)
+            # v338 (Lücke 285) dazu je Kerninteresse des Milieus, dem die Haltung des Partners entgegensteht, eine Stufe Sache
+            sach += sum(1 for g_, (mils_, hm_) in KI_MIL.items() if m in mils_ and haltung(HAUPT[q], g_) == -hm_)
             s += zs[m] * sach * PAR["ALPHA"] * SITZE[f]
-    if TYP[HAUPT[f]] == "Klientel": s *= 0.5
+    # v338 (Lücke 284) Wähler einer Klientelpartei ärgern sich nur halb, solange kein Partner mit seinen Prioritäten ein Kerninteresse
+    # ihrer Partei verletzt
+    if TYP[HAUPT[f]] == "Klientel":
+        verletzt = any(ki_eigen(HAUPT[f], g_) and haltung(HAUPT[q], g_) == -haltung(HAUPT[f], g_) and haltung(HAUPT[f], g_) != 0
+                       for q in andere for g_ in (PRIO.get(q) or []))
+        if not verletzt: s *= 0.5
     return s
 
 def gesetz_kosten(f, g):
@@ -477,7 +487,7 @@ def minderheit_kombis(kopf):
             P = (kopf,) + pc; sp = sum(SITZE[x] for x in P)
             if sp >= 61: continue
             andere = [f for f in rest if f not in pc]
-            for k in (1, 2):
+            for k in range(1, min(len(andere), 5) + 1):   # v338 (Lücke 282) begrenzt nur über überzählig (Ü höchstens 5 für die Rechenzeit)
                 for tc in itertools.combinations(andere, k):
                     ges = sp + sum(SITZE[x] for x in tc)
                     if ges < 61: continue
@@ -613,7 +623,7 @@ def formation(seed, log=False):
                 if len(lag) == 1:
                     k = lag[0]; o = [x for x in KANDIDAT if x != k][0]
                     abst = {"pragmatisch": 20, "prinzipientreu": 40, "kompromisslos": None}[CH[f]["anteil"]]
-                    if abst is not None and BW[(f, k)] - BW[(f, o)] >= abst: empf[f] = k
+                    if abst is not None and BW[(f, k)] - BW[(f, o)] >= abst and groll(f, k) < 60: empf[f] = k   # v338 (Lücke 278) Koalitionssperre
             continue
         best = None
         for c, m in marks.items():

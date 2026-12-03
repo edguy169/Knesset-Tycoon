@@ -42,6 +42,15 @@ def _bewertung(s):
         for L, n in um[0][1].items():
             f = FRAKTION_DER_LISTE.get(L)
             if f: _V.UMFRAGE_SITZE[f] = _V.UMFRAGE_SITZE.get(f, 0) + n
+    # v338 (Lücke 281) jede Fraktion rechnet mit ihrer eigenen Umfrage (Wahlabsicht, Rang 1), sonst mit der öffentlichen
+    from . import umfragen as _UM, wahl as _WA, waehler as _W
+    for f in list(_V.F):
+        x = _UM.letzte(s, _V.HAUPT.get(f))
+        if not x: continue
+        roh = x[1]; t = sum(roh.values()) or 1
+        try: sl = _WA.knessetwahl({L: a / t for L, a in roh.items()}, _W.ANDERE_ANTEIL, _W.ABKOMMEN)
+        except Exception: continue
+        _V.UMFRAGE_SITZE[f] = sum(k for L, k in sl.items() if FRAKTION_DER_LISTE.get(L) == f)
     alt = getattr(s, "regierung_vorher", None)
     _V.ALTER_KOPF[0] = alt
     A = sys.modules["abgeleitet"]; emp = getattr(s, "empoerung", {})
