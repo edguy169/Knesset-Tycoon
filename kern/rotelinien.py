@@ -118,8 +118,9 @@ def kipppunkte(s):
     ausl = "erzwungene Umsiedlung" in s.rot_aktiv or (_opt(s, "Zukunft von Judäa und Samaria") or 0) >= 5
     if aj <= 0 and ausl and not K.get("frieden_gekuendigt"):
         K["frieden_gekuendigt"] = True; s.melde("Ägypten und Jordanien kündigen den Friedensvertrag, die Gaslieferungen enden")
-    elif K.get("frieden_gekuendigt") and not (aj <= 0 and ausl): K["frieden_gekuendigt"] = False
-    if K.get("frieden_gekuendigt") and s.zufall.random() < 1 - 0.9 ** (1 / 52):
+    elif K.get("frieden_gekuendigt") and aj > 30:   # v338 (Lücke 170) der Vertrag lebt erst über 30 wieder auf
+        K["frieden_gekuendigt"] = False; s.melde("Ägypten und Jordanien setzen den Friedensvertrag wieder in Kraft")
+    if K.get("frieden_gekuendigt") and aj <= 0 and ausl and s.zufall.random() < 1 - 0.9 ** (1 / 52):   # solange Wert und Auslöser bestehen
         s.melde("Krieg mit Ägypten und Jordanien"); LD._anschlag_aerger(s, 60, "Hamas")   # (Ü) ohne eigenes Ziel im Einsatzfenster
         for r in ("Restregion Süd", "Be'er Scheva", "Restregion Nord", "Westjordanland"):
             if r in s.lage_reize: s.lage_reize[r].append([30.0])
