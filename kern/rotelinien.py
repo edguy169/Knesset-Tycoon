@@ -61,6 +61,22 @@ def _staerke(s, wert):
     if wert == 0: return 0.0
     return PUNKTE[abs(wert)] * (1 if wert > 0 else -1)
 
+EINSATZ_KEY = {"Iran": "Einsatz gegen den Iran", "Hamas": "Einsatz in Gaza", "Hisbollah": "Einsatz im Libanon"}
+
+def einmal_begrenzt(s, ziel):
+    """v338 (Lücke 210) ein aufgeflogener verdeckter Einsatz zählt wie ein begrenzter, die roten Linien des Ziels einmal mit der
+    Regel für begrenzte Einsätze (eine Stärke schwächer, halb so stark)."""
+    k = EINSATZ_KEY.get(ziel)
+    if not k or k not in AUSLOESER: return
+    for e, w in AUSLOESER[k][1].items():
+        if isinstance(w, tuple): w = w[0] if s.status["washington"] == "Demokraten" else w[1]
+        if w: w = (abs(w) - 1) * (1 if w > 0 else -1)
+        p = _staerke(s, w)
+        if not p: continue
+        p *= 0.5
+        if e in GEGNER: LD.reiz_bedrohung(s, e, p, rot=True)
+        else: s.beziehung[e]["reize"].append([-p])
+
 def neu(s):
     s.rot_aktiv = {}        # Auslöser -> Datum, seit wann er besteht
     s.kipp = {"pa_aus": False, "eu_aussetzung": False, "golf_abkommen": False, "aj_eingefroren": False}

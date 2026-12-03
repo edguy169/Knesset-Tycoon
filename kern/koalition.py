@@ -224,7 +224,10 @@ def einbringen(s):
                     if c == "orange": abzug[h] = v
                 if abzug is None: continue          # blockiert, der Computer versucht es nicht
                 fa, dafuer, dagegen = schaetzung(s, f, g, d, koal, sz)   # v338 (Lücke 11) mit Enthaltungen von außen
-                if dafuer > dagegen and (g not in GZ.A.GRUND61 or dafuer >= 61) and dafuer >= mehrheit_noetig(g, d) and not any(c == "schwarz" for c, v in fa.values()):
+                # v338 (Lücke 211) 61 in der Anzeige, kein Partner schwarz, den die Mehrheit der Koalition braucht
+                ksz = sum(sz.get(x, 0) for x in koal)
+                schwarz_noetig = any(c == "schwarz" and ksz - sz.get(q, 0) < 61 for q, (c, v) in fa.items())
+                if dafuer > dagegen and dafuer >= max(61, mehrheit_noetig(g, d)) and not schwarz_noetig:
                     # v338 (Lücke 101) bei Orange zählt der Abzug beim Partner gegen den Wert, Gewinn als Gewicht mal 10 (S),
                     # Druckgesetze stehen davor (Wert 100, S). Geprüft werden höchstens die ersten 5 Treffer (Ü)
                     gwert = 100.0 if (g, d) in s._druck_kand else 10 * GZ.A.gewicht_gesetz(partei, g) if partei in GZ.A.POS else 0.0
