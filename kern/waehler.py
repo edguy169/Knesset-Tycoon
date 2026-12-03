@@ -94,6 +94,7 @@ def setze(f, asc):
     if ASC_VERSATZ or ASC_ZIEL:   # v337 (55) Ausgangswert je Partei, (49) Juniorpartei in ihren Zielgruppen
         Q["asc_versatz"] = [[ASC_ZIEL.get(p, ASC_VERSATZ.get(p, 0.0)) if m in _mm.ZIELMILIEUS.get(p, []) else ASC_VERSATZ.get(p, 0.0)
                              for p in PARTEIEN] for (m, a) in _mm.GRUPPEN]
+    if WAHLKAMPF: Q["wk"] = [[WAHLKAMPF.get((m, p), 0.0) for p in PARTEIEN] for (m, a) in _mm.GRUPPEN]   # v337 (D) Zuspruch
     if WIRK: Q["wirk"] = [WIRK.get(p, 0.0) for p in PARTEIEN]   # v337 (C) Wirksamkeit
     if AKT: Q["zusatz"] = (UT[0] * GOV + UT[1] * TOP).tolist()
     if ZUSATZ is not None: Q["zusatz"] = ZUSATZ.tolist()   # Laune bei der Wahl (Spielkern)
@@ -147,7 +148,7 @@ for _p in json.load(open(os.path.join(_DATEN, "personen2015.json"), encoding="ut
     if "Chef" in _p[2] or "Oppositionsführer" in _p[2]:
         _CHEFS[{"Otzma Yehudit": "Otzma"}.get(_p[0], _p[0])] = (_p[1], _p[7], _p[8], _MIL_KURZ.get(_p[3].split(",")[0], _p[3].split(",")[0]))
 
-ASC_VERSATZ = {}; ASC_ZIEL = {}; WIRK = {}
+ASC_VERSATZ = {}; ASC_ZIEL = {}; WIRK = {}; WAHLKAMPF = {}
 def _rel_setzen():
     import json, os
     d = json.load(open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "daten", "daten.json")))

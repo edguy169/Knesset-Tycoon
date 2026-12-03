@@ -1,0 +1,207 @@
+"""Block E, Parteienfinanzierung, Mitglieder, Gebäude, Finanzfenster (Doc v336, Abschnitt Parteienfinanzierung).
+Gerechnet in Schekel. Vereinfachungen gegenüber dem Doc sind mit Ü markiert, Schätzwerte mit S.
+Ü insgesamt: Mitglieder je Milieu statt je Milieu und Anteil, keine Rücklage, keine Stadträte im Monatsgeld,
+Großspenden und Staatskontrolleur kommen mit den Skandalen."""
+import math
+from . import waehler as W, modell as MM
+
+EINHEIT0 = 1.37e6
+BEITRAG0 = 64.0
+# Sitze am Stichtag der Wahl 2015, also in der 19. Knesset (2013), auf die Startparteien umgelegt (S)
+STICHTAG_2015 = {"Likud": 20, "Yisrael Beiteinu": 11, "Awoda": 15, "Hatnua": 6, "Yesh Atid": 19, "Jüdisches Heim": 9, "Tkuma": 3,
+                 "Shas": 11, "UTJ": 7, "Meretz": 6, "Hadash": 4, "Ra'am": 3, "Ta'al": 1, "Balad": 3, "Kulanu": 0, "Otzma": 0}
+MITGLIEDER0 = {"Likud": 100000, "Awoda": 49000, "Jüdisches Heim": 25000, "Meretz": 16000, "Yesh Atid": 3720, "Kulanu": 3150,
+               "Shas": 2420, "Yisrael Beiteinu": 2150, "UTJ": 2100, "Hadash": 1720, "Hatnua": 1640, "Otzma": 1250, "Ra'am": 1030,
+               "Balad": 1030, "Tkuma": 710, "Ta'al": 690, "Zehut": 500}
+# Parteizentrale: (reicht bis Größe, Unterhalt je Woche, Bau)
+ZENTRALE = [(50000, 1000, 0), (150000, 46000, 0.3e6), (275000, 76000, 0.6e6), (500000, 129000, 1.2e6), (1e6, 247000, 2.5e6), (math.inf, 430000, 5e6)]
+BUERO = {0: (0, 0, 0.0), 1: (20000, 120, 0.625), 2: (60000, 360, 1.25), 3: (180000, 1080, 2.5)}   # Bau, Unterhalt, je 100.000 Anhänger
+BUERO_AB = {1: 150000, 2: 300000, 3: 450000}
+CENTER = {0: (0, 0, 0.0), 1: (3e6, 25000, 0.2), 2: (8e6, 60000, 0.3)}
+CENTER_AB = {1: 50e6, 2: 100e6}
+START_GEB = {"Likud": (6, 3, 2), "Awoda": (5, 3, 1), "Yesh Atid": (4, 3, 0), "Kulanu": (4, 2, 0), "Jüdisches Heim": (4, 1, 0),
+             "Shas": (3, 2, 0), "Yisrael Beiteinu": (3, 1, 0), "UTJ": (3, 1, 0), "Meretz": (3, 1, 0), "Hadash": (3, 1, 0),
+             "Hatnua": (3, 1, 0), "Ra'am": (2, 0, 0), "Balad": (2, 0, 0), "Ta'al": (2, 0, 0), "Tkuma": (2, 0, 0), "Otzma": (1, 1, 0)}
+
+def grenze_einheiten(sitze, neu=False):
+    if neu or sitze <= 5: return 10.0
+    if sitze <= 10: return 2.0 * sitze
+    return min(70.0, 20 + 1.5 * (sitze - 10))
+
+def _wb():
+    return sum(R["wb"] for R in W.M.D["regionen"].values())
+
+def anhaenger(s, p):
+    """Wahlabsicht der Partei mal Wahlberechtigte, aus der letzten öffentlichen Umfrage (die Partei rechnet mit ihr)."""
+    a = getattr(s, "umfrage_anteile", None) or {}
+    for L, ps in (getattr(s, "listen", None) or W._START_LISTEN).items():
+        if p in ps:
+            v = getattr(s, "partei_v", {}).get(p)
+            anteil = a.get(L, 0.0) * (v if v is not None else 1.0 / len(ps))
+            return anteil * _wb() * 0.7
+    return 0.0
+
+def _konto(p, s):
+    if p not in s.fin:
+        s.fin[p] = dict(konto=0.0, schuld=0.0, mitglieder={}, zentrale=1, buero=0, center=0, abbau=[], werbung=[], vorschuss=0.0,
+                        sitze_stichtag=0, neu=True)
+    return s.fin[p]
+
+def _mitglieder_verteilen(s, p, n):
+    ziel = MM.ZIELMILIEUS.get(p) or [W.MIL[0]]
+    return {m: n / len(ziel) for m in ziel}   # Ü, auf die Zielmilieus statt nach Anhängern je Milieu und Anteil
+
+def neu(s):
+    s.fin_einheit = EINHEIT0; s.beitrag = BEITRAG0; s.fin = {}; s.preis = 1.0
+    for p in W.PARTEIEN:
+        f = _konto(p, s)
+        z, b, c = START_GEB.get(p, (1, 0, 0)); f["zentrale"], f["buero"], f["center"] = z, b, c
+        f["mitglieder"] = _mitglieder_verteilen(s, p, MITGLIEDER0.get(p, 100))
+        f["sitze_stichtag"] = STICHTAG_2015.get(p, 0); f["neu"] = p not in STICHTAG_2015 or STICHTAG_2015[p] == 0
+        g = grenze_einheiten(f["sitze_stichtag"], f["neu"]) * s.fin_einheit
+        f["konto"] = g + 26 * unterhalt(f)
+
+def unterhalt(f):
+    return ZENTRALE[f["zentrale"] - 1][1] + BUERO[f["buero"]][1] + CENTER[f["center"]][1] + sum(x[0] for x in f["abbau"])
+
+def partei_sitze(s):
+    """Sitze je Partei. Nach einer Wahl aus listenereignis, sonst aus den Fraktionen (Mitglieder gleich geteilt, Ü)."""
+    d = dict(getattr(s, "sitze_parteien", None) or {})
+    if d: return d
+    from .regierung import _V
+    for f, n in _V.SITZE.items():
+        ps = [x for x in _V.MITGLIEDER.get(f, [_V.HAUPT[f]]) if x in W.PARTEIEN] or [_V.HAUPT[f]]
+        for x in ps: d[x] = d.get(x, 0) + n / len(ps)
+    # Startlisten 2015 nach den Mitgliedern der Liste
+    for L, ps in W._START_LISTEN.items():
+        if L in (s.sitze or {}) and not any(x in d for x in ps):
+            for x in ps: d[x] = s.sitze[L] / len(ps)
+    return d
+
+def zins(s):
+    return max(0.5, 2.1 + (s.land["leitzins"] - 0.1)) / 100   # S, Zins des Staates für neue Schulden
+
+def woche(s):
+    sitze = partei_sitze(s)
+    monat = s.datum.day <= 7
+    for p in list(s.fin):
+        f = s.fin[p]
+        # Unterhalt und Beiträge jede Woche
+        f["konto"] -= unterhalt(f)
+        f["abbau"] = [[u, w - 1] for u, w in f["abbau"] if w > 1]
+        n = sum(f["mitglieder"].values())
+        f["konto"] += n * s.beitrag / 52
+        # Mitglieder, natürlicher Abgang 0,1 % je Woche, Schwankung, Obergrenze 15 % der Wahlabsicht mal Überlast
+        an = anhaenger(s, p)
+        ober = 0.15 * an * ueberlast(s, p) if an else n
+        unter = sum(1 for q in s.politiker if q.get("partei") == p and q.get("status") == "aktiv")
+        for m in f["mitglieder"]:
+            x = f["mitglieder"][m] * (1 - 0.001) * (1 + s.zufall.gauss(0, 0.005))
+            if n > ober > 0: x -= 0.02 * (n - ober) * f["mitglieder"][m] / n
+            f["mitglieder"][m] = max(0.0, x)
+        if sum(f["mitglieder"].values()) < unter: _zugang(f, p, unter - sum(f["mitglieder"].values()))
+        # Anwerbebüro
+        if f["buero"] and an:
+            _zugang(f, p, BUERO[f["buero"]][2] * an / 1e5 * max(0.0, 1 - n / max(ober, 1)))
+        if monat:
+            f["konto"] += 0.06 * s.fin_einheit * (sitze.get(p, 0) + 1) if sitze.get(p, 0) > 0 else 0.0
+            # Zins und Rate bis zum regulären Wahltermin
+            if f["schuld"] > 0:
+                i = zins(s) / 12
+                f["schuld"] *= 1 + i
+                n_m = max(1, (s.termine.get("knesset", s.datum) - s.datum).days // 30)
+                rate = f["schuld"] * i / (1 - (1 + i) ** -n_m) if i > 0 else f["schuld"] / n_m
+                rate = min(rate, f["schuld"]); f["schuld"] -= rate; f["konto"] -= rate
+        # Kein Dispo, fehlt Geld, wird Kredit genommen (Rahmen siehe unten)
+        if f["konto"] < 0: kredit(s, p, -f["konto"])
+    if s.datum.month == 12 and s.datum.day > 24:
+        inf = 1 + s.land["inflation"] / 100
+        s.fin_einheit *= inf; s.beitrag *= inf; s.preis *= inf
+
+def _zugang(f, p, n):
+    t = sum(f["mitglieder"].values()) or 1.0
+    if not f["mitglieder"]: f["mitglieder"] = _mitglieder_verteilen(None, p, 0)
+    for m in f["mitglieder"]: f["mitglieder"][m] += n * (f["mitglieder"][m] / t if t > 1 else 1 / len(f["mitglieder"]))
+
+def kreditrahmen(s, p):
+    f = s.fin[p]
+    sitze = partei_sitze(s).get(p, 0)
+    monate = max(0, (s.termine.get("knesset", s.datum) - s.datum).days // 30)
+    erw = 0.06 * s.fin_einheit * (sitze + 1) * monate if sitze else 0.0
+    erw += (sitze + 1) * s.fin_einheit if sitze else 0.0
+    erw += 0.5 * sum(f["mitglieder"].values()) * s.beitrag / 12 * monate
+    if not sitze:   # neue Listen und Abspaltungen mit ihren Sitzen in der letzten Umfrage
+        u = getattr(s, "umfrage_partei_sitze", {}).get(p, 0)
+        erw = (u + 1) * s.fin_einheit if u else 0.0
+    return erw
+
+def kredit(s, p, betrag):
+    f = s.fin[p]
+    frei = max(0.0, kreditrahmen(s, p) - f["schuld"])
+    x = min(betrag, frei)
+    f["schuld"] += x; f["konto"] += x
+    return x
+
+def ueberlast(s, p):
+    f = s.fin.get(p)
+    if not f: return 1.0
+    groesse = anhaenger(s, p) + 3 * sum(f["mitglieder"].values())
+    kap = ZENTRALE[f["zentrale"] - 1][0]
+    return 1.0 if groesse <= kap else math.sqrt(kap / groesse)
+
+def werbe_mult(s, p, agentur):
+    """Agentur und Propaganda Center, der größere Aufschlag voll, der kleinere halb, gegenüber keiner Agentur (0,9)."""
+    a = agentur - 0.9; c = CENTER[s.fin[p]["center"]][2] if p in s.fin else 0.0
+    return 0.9 + max(a, c) + 0.5 * min(a, c)
+
+def gebaeude_pruefen(s):
+    """Nach jeder Knessetwahl, Computerregeln aus dem Doc."""
+    for p, f in s.fin.items():
+        an = anhaenger(s, p); n = sum(f["mitglieder"].values())
+        groesse = an + 3 * n
+        laufend = 0.06 * s.fin_einheit * (partei_sitze(s).get(p, 0) + 1) * 12 / 52 + n * s.beitrag / 52
+        stufe = next(i + 1 for i, z in enumerate(ZENTRALE) if z[0] >= groesse)
+        while stufe > 1 and ZENTRALE[stufe - 1][1] > 0.8 * laufend: stufe -= 1
+        if stufe < f["zentrale"]: f["abbau"].append([ZENTRALE[f["zentrale"] - 1][1], 26])
+        elif stufe > f["zentrale"]: f["konto"] -= ZENTRALE[stufe - 1][2] - ZENTRALE[f["zentrale"] - 1][2]
+        f["zentrale"] = stufe
+        b = max([0] + [k for k, ab in BUERO_AB.items() if an >= ab])
+        if b > f["buero"]: f["konto"] -= BUERO[b][0] - BUERO[f["buero"]][0]; f["buero"] = b
+        elif f["buero"] and an < BUERO_AB[f["buero"]] * 2 / 3: f["buero"] -= 1
+        wg = sum(x for d, x in f["werbung"] if (s.datum - d).days <= 4 * 365)
+        c = max([0] + [k for k, ab in CENTER_AB.items() if wg >= ab])
+        if c > f["center"]: f["konto"] -= CENTER[c][0] - CENTER[f["center"]][0]; f["center"] = c
+        elif f["center"] and wg < CENTER_AB[f["center"]] * 2 / 3: f["center"] -= 1
+
+def stichtag(s, listen):
+    """Vorschuss und Ausgabengrenze, 14 Wochen vor der Wahl."""
+    sitze = partei_sitze(s)
+    grenze = {}
+    for L, ps in listen.items():
+        tot = 0; neu = True
+        for p in ps:
+            f = _konto(p, s)
+            f["sitze_stichtag"] = sitze.get(p, 0); f["neu"] = sitze.get(p, 0) == 0
+            tot += sitze.get(p, 0); neu = neu and f["neu"]
+            v = 0.7 * sitze.get(p, 0) * s.fin_einheit if sitze.get(p, 0) else 0.0
+            f["vorschuss"] = v; f["konto"] += v
+        grenze[L] = grenze_einheiten(round(tot), neu) * s.fin_einheit
+    return grenze
+
+def nach_wahl(s, ergebnis_listen, anteile):
+    """Wahlkampfgeld, Trostgeld, Verrechnung des Vorschusses, Eintritte nach Niederlagen."""
+    neu_sitze = getattr(s, "sitze_parteien", None) or {}
+    stimmen_je_sitz = _wb() * 0.7 / 120
+    for L, ps in (getattr(s, "listen", None) or W._START_LISTEN).items():
+        for p in ps:
+            f = _konto(p, s)
+            alt = f["sitze_stichtag"]; nn = neu_sitze.get(p, 0)
+            if nn: geld = ((alt + nn) / 2 + 1 if not f["neu"] else nn + 1) * s.fin_einheit
+            elif anteile.get(L, 0) > 0.01: geld = s.fin_einheit / len(ps)
+            else: geld = 0.0
+            f["konto"] += geld - f["vorschuss"]; f["vorschuss"] = 0.0
+            if nn and nn < alt: _zugang(f, p, (alt - nn) * stimmen_je_sitz * 0.002)
+            elif not nn and anteile.get(L, 0) >= 0.0325 * 2 / 3: _zugang(f, p, 4 * stimmen_je_sitz * 0.002)
+            elif not nn and anteile.get(L, 0) < 0.0325 / 3:
+                for m in f["mitglieder"]: f["mitglieder"][m] *= 0.75
+    gebaeude_pruefen(s)

@@ -1,0 +1,188 @@
+"""Block D, Computerwahlkampf nach Regionen (Doc v336, Wahlkampf nach Regionen, Wie der Computer plant, Zugkraft, Agentur).
+Ü insgesamt: der Zuspruch wirkt im Wählermodell je Milieu, also über die Regionen gemittelt nach den Wahlberechtigten des
+Milieus, die Mobilisierung je Region und Milieu. Der Plan wird wöchentlich gierig nach Stimmen je Schekel gebaut statt einmal
+am Stichtag mit Anlässen. Werbung zielt nur auf die Zielmilieus der Liste."""
+import math
+import numpy as np
+from . import waehler as W, modell as MM, finanzen as FI
+
+STAERKE = {"flyer": 1.0, "plakat": 4.0, "internet": 15.0, "gross": 40.0}
+PREIS = {"flyer": 15000.0, "plakat": 70000.0}   # landesweit je Woche
+NETZ = {"Säkulares Zentrum": 50, "Säkulare Peripherie": 40, "Traditionelle": 55, "Nationalreligiöse": 80, "Ultraorthodoxe": 95,
+        "Russischsprachige": 45, "Arabische Bürger": 75, "Drusen": 85}
+INTERNET = {"Säkulares Zentrum": 1.2, "Säkulare Peripherie": 1.1, "Traditionelle": 1.1, "Nationalreligiöse": 0.9, "Ultraorthodoxe": 0.3,
+            "Russischsprachige": 0.8, "Arabische Bürger": 0.7, "Drusen": 0.9}
+AGENTUR = [(0.9, 0, 0), (1.0, 15000, 150000), (1.1, 45000, 300000), (1.2, 135000, 900000), (1.35, 405000, 1.8e6)]
+ZUSPRUCH, HALB, MOBIL = 0.3, 50.0, 0.00095
+WOCHEN = 14
+
+def _wb_r(r): return W.M.D["regionen"][r]["wb"]
+def _wb(): return sum(_wb_r(r) for r in W.M.D["regionen"])
+def _mil_r(r, m): return _wb_r(r) * W.M.D["regionen"][r]["anteile"][m]
+def _mil(m): return sum(_mil_r(r, m) for r in W.M.D["regionen"])
+
+def _ziele(ps):
+    z = []
+    for p in ps:
+        for m in MM.ZIELMILIEUS.get(p, []):
+            if m not in z: z.append(m)
+    return z
+
+def zugkraft(s, ps, r, m):
+    """Politiker der Liste, sortiert, der stärkste voll, jeder weitere halb so viel, höchstens das Doppelte des stärksten."""
+    rel = MM.REL_MIL
+    werte = []
+    for q in s.politiker:
+        if q.get("status") != "aktiv" or q.get("partei") not in ps: continue
+        km = q["milieu"]
+        if km == m: mf = 1.75 if q.get("typ") == "Volkstribun" else 1.5
+        else:
+            v = rel.get(km, {}).get(m, 0); mf = 1 + (0.225 if q.get("typ") == "Volkstribun" else 0.15) * v
+        z = q.get("bek", 0) / 100 * q.get("bel", 50) / 50 * mf * (1.2 if q.get("heimat") == r else 1.0)
+        werte.append(z)
+    werte.sort(reverse=True)
+    if not werte: return 0.0
+    return min(sum(w * 0.5 ** i for i, w in enumerate(werte)), 2 * werte[0])
+
+def start(s, listen, wahltag):
+    """Am Stichtag (oder sofort, wenn die Wahl näher ist). Grenzen, Agentur, leere Wahlkampfwerte."""
+    grenze = FI.stichtag(s, listen)
+    wochen = max(1, min(WOCHEN, (wahltag - s.datum).days // 7))
+    s.wk = {"wahltag": wahltag, "listen": {}, "w": {}}
+    for L, ps in listen.items():
+        g = grenze[L]
+        # Agentur, höchste Stufe, deren Schwelle das geplante Werbegeld je Woche erreicht
+        stufe = 0
+        for i, (mult, kost, ab) in enumerate(AGENTUR):
+            if i and (g - kost * wochen) / wochen >= ab: stufe = i
+        mult, kost, _ = AGENTUR[stufe]
+        kopf = ps[0]
+        s.wk["listen"][L] = dict(ps=list(ps), budget=g - kost * wochen, agentur=mult, agentur_kosten=kost, kopf=kopf,
+                                 ziele=_ziele(ps), zug={})
+        s.wk["w"][L] = dict(feld={}, feld_rest={}, netz={}, netz_rest={})
+
+def _bezahlen(s, ps, betrag):
+    """Die Partner zahlen nach ihren Sitzen, bei Gleichstand gleich (Ü statt sicherer Plätze). Fehlt Geld, Kredit."""
+    sitze = FI.partei_sitze(s)
+    gew = {p: sitze.get(p, 0) + 0.5 for p in ps}; t = sum(gew.values())
+    bezahlt = 0.0
+    for p in ps:
+        f = FI._konto(p, s); x = betrag * gew[p] / t
+        if f["konto"] < x: FI.kredit(s, p, x - f["konto"])
+        y = min(x, max(0.0, f["konto"])); f["konto"] -= y; bezahlt += y
+        f["werbung"].append((s.datum, y))
+    return bezahlt
+
+def woche(s):
+    wk = getattr(s, "wk", None)
+    if not wk: return
+    rest_w = max(1, (wk["wahltag"] - s.datum).days // 7 + 1)
+    regionen = list(W.M.D["regionen"]); wb = _wb()
+    for L, d in wk["listen"].items():
+        ps = d["ps"]; ziele = d["ziele"]
+        if not ziele: continue
+        mult = FI.werbe_mult(s, ps[0], d["agentur"])
+        geld = d["budget"] / rest_w
+        # Agentur zahlen
+        if d["agentur_kosten"]: _bezahlen(s, ps, d["agentur_kosten"])
+        Wd = wk["w"][L]
+        # Kandidaten-Aktionen mit Wert je Schekel. Wert ist Stärke mal Wähler der Zielmilieus im Ziel mal Grenznutzen (Ü)
+        def grenz(x): return HALB / (x + HALB) ** 2
+        akt = []
+        for art in ("flyer", "plakat"):
+            for k in range(2):
+                wert = STAERKE[art] * 0.5 ** k * sum(_mil(m) * grenz(Wd["feld"].get(("*", m), 0.0)) for m in ziele)
+                akt.append((wert / (PREIS[art] * s.preis), art, None, k))
+        for m in ziele:
+            preis = 2.8e6 * _mil(m) / wb * s.preis
+            for k in range(2):
+                wert = STAERKE["internet"] * INTERNET[m] * 0.5 ** k * _mil(m) * grenz(Wd["netz"].get(m, 0.0))
+                akt.append((wert / preis, "internet", m, k))
+        for r in regionen:
+            preis = 1.4e6 * _wb_r(r) / (wb / 17) * s.preis
+            wert = sum(STAERKE["gross"] * zugkraft(s, ps, r, m) * _mil_r(r, m) * grenz(Wd["feld"].get((r, m), 0.0)) for m in ziele)
+            if wert > 0: akt.append((wert / preis, "gross", r, 0))
+        akt.sort(key=lambda x: -x[0])
+        gebucht = []
+        for v, art, ziel, k in akt:
+            if art in ("flyer", "plakat"): preis = PREIS[art] * s.preis
+            elif art == "internet": preis = 2.8e6 * _mil(ziel) / wb * s.preis
+            else: preis = 1.4e6 * _wb_r(ziel) / (wb / 17) * s.preis
+            if preis > geld: continue
+            geld -= preis; gebucht.append((art, ziel, k, preis))
+        ausgabe = sum(x[3] for x in gebucht)
+        d["budget"] -= ausgabe
+        _bezahlen(s, ps, ausgabe)
+        # Wahlkampfwert, halbiert je Woche, ein Zehntel jeder Woche bleibt bis zur Wahl
+        for key in list(Wd["feld"]): Wd["feld"][key] *= 0.5
+        for key in list(Wd["netz"]): Wd["netz"][key] *= 0.5
+        for art, ziel, k, preis in gebucht:
+            if art in ("flyer", "plakat"):
+                for m in W.MIL:
+                    x = STAERKE[art] * 0.5 ** k * mult
+                    Wd["feld"][("*", m)] = Wd["feld"].get(("*", m), 0.0) + x
+                    Wd["feld_rest"][("*", m)] = Wd["feld_rest"].get(("*", m), 0.0) + 0.1 * x
+            elif art == "internet":
+                x = STAERKE["internet"] * INTERNET[ziel] * 0.5 ** k * mult
+                Wd["netz"][ziel] = Wd["netz"].get(ziel, 0.0) + x
+                Wd["netz_rest"][ziel] = Wd["netz_rest"].get(ziel, 0.0) + 0.1 * x
+            else:
+                for m in W.MIL:
+                    x = STAERKE["gross"] * zugkraft(s, ps, ziel, m) * mult
+                    if x <= 0: continue
+                    Wd["feld"][(ziel, m)] = Wd["feld"].get((ziel, m), 0.0) + x
+                    Wd["feld_rest"][(ziel, m)] = Wd["feld_rest"].get((ziel, m), 0.0) + 0.1 * x
+    wirkung(s)
+
+def _wert_feld(Wd, r, m):
+    return (Wd["feld"].get(("*", m), 0.0) + Wd["feld"].get((r, m), 0.0) + Wd["feld_rest"].get(("*", m), 0.0)
+            + Wd["feld_rest"].get((r, m), 0.0))
+
+def _wert_netz(Wd, m):
+    return Wd["netz"].get(m, 0.0) + Wd["netz_rest"].get(m, 0.0)
+
+def wirkung(s):
+    """Zuspruch als Bonus im Nutzen aller Parteien der Liste je Gruppe, Mobilisierung je Region und Milieu."""
+    wk = getattr(s, "wk", None)
+    W.WAHLKAMPF.clear(); MM.MOB_WK.clear()
+    if not wk: return
+    regionen = list(W.M.D["regionen"])
+    for L, d in wk["listen"].items():
+        Wd = wk["w"][L]; ue = FI.ueberlast(s, d["ps"][0])
+        for m in W.MIL:
+            tot = _mil(m) or 1.0
+            zus = 0.0
+            for r in regionen:
+                x = _wert_feld(Wd, r, m) + _wert_netz(Wd, m)
+                zus += _mil_r(r, m) / tot * ZUSPRUCH * x / (x + HALB)
+                mob = min(1.0, MOBIL * (_wert_feld(Wd, r, m) * NETZ[m] / 50 + _wert_netz(Wd, m))) * ue
+                if mob > 0: MM.MOB_WK.setdefault((m, r), {})[L] = mob
+            if zus > 0:
+                for p in d["ps"]: W.WAHLKAMPF[(m, p)] = max(W.WAHLKAMPF.get((m, p), 0.0), zus * ue)
+
+def ende(s):
+    s.wk = None; W.WAHLKAMPF.clear(); MM.MOB_WK.clear()
+
+KALIBRIERT = [False]
+def kalibrieren(s):
+    """Die Startwahl ist mit dem Wahlkampf aller Computerparteien geeicht (Doc, Ausgangswert). Einmal je Prozess wird der
+    Wahlkampf 2015 vom Start bis zur Wahl durchgerechnet und die Ausgangswerte der Listen so nachgezogen, dass die Wahl 2015
+    mit Wahlkampf herauskommt wie vorher ohne."""
+    if KALIBRIERT[0]: return
+    import copy, math as _m
+    from . import reset
+    fin = copy.deepcopy(s.fin)
+    ziel, _ = W.anteile_land(asc=W.ASC_START)
+    t = s.termine["knesset"]
+    start(s, W._START_LISTEN, t)
+    tag = s.datum
+    import datetime
+    while s.datum <= t:
+        woche(s); s.datum += datetime.timedelta(days=7)
+    s.datum = tag
+    for _ in range(10):
+        jetzt, _b = W.anteile_land(asc=W.ASC_START)
+        for L in W.LN: W.ASC_START[L] += 0.7 * _m.log(max(float(ziel[L]), 1e-9) / max(float(jetzt[L]), 1e-9))
+    W.PARTEI_ASC.clear(); W.PARTEI_ASC.update(W._partei_asc())
+    if reset._SNAP is not None: reset._SNAP[0][("W", "PARTEI_ASC")] = copy.deepcopy(W.PARTEI_ASC)
+    s.fin = fin; ende(s); KALIBRIERT[0] = True

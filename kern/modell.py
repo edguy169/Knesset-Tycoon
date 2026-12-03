@@ -237,6 +237,7 @@ class Modell:
             u = V["issue"] + (P["gamma"] * V["ki"] + P["delta"] * B / 100 + P.get("lam_rel", 0.0) * V["rel"]
                               + (np.array(P["zusatz"]) if P.get("zusatz") is not None else 0.0)
                               + P.get("lam_neg", 0.0) * np.minimum(V["rel"], 0.0) + V.get("cand_p", 0.0)
+                              + (np.array(P["wk"]) if P.get("wk") is not None else 0.0)
                               + (np.array(P["wirk"])[None, :] if P.get("wirk") is not None else 0.0)
                               + (np.array(P["asc_versatz"]) if P.get("asc_versatz") is not None else 0.0))[:, :, None]
             u = np.where(V["ok"], u, -np.inf)  # (G,P,N)
@@ -310,7 +311,8 @@ class Modell:
             bet = D["beteiligung"][m][a] * (bedu if m == "Arabische Bürger" else 1.0) * WBET.get("tfak", {}).get(m, 1.0) * qf
             st += k * bet * R["share_L"][g]
             w += k * bet * R["verf"][g]
-            mob = MOB.get((m, ort)) or MOB.get((m, None))
+            mob = dict(MOB.get((m, ort)) or MOB.get((m, None)) or {})
+            for L_, x_ in (MOB_WK.get((m, ort)) or {}).items(): mob[L_] = min(1.0, mob.get(L_, 0.0) + x_)
             if mob:   # Anhänger der Liste gehen öfter wählen, Abstand zur Obergrenze 95 %
                 ex = np.array([mob.get(L, 0.0) for L in LN]) * max(0.0, 0.95 - bet) * R["share_L"][g]
                 st += k * ex; w += k * ex.sum()
@@ -335,6 +337,7 @@ class Modell:
 
 
 WBET = {}
+MOB_WK = {}   # v337 (D) Mobilisierung durch Wahlkampf je (Milieu, Region) -> Liste
 MOB = {}   # v337 (C) Zusatzbeteiligung der Anhänger je (Milieu, Ort oder None) -> Liste -> Anteil der Lücke zur Obergrenze
 def setze_wbet(cfg):
     WBET.clear(); WBET.update(cfg or {})

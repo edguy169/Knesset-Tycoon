@@ -15,7 +15,7 @@ def _ziele():
     d.update({("V", k): getattr(V, k) for k in ("F", "FRAKTIONEN", "SITZE", "HAUPT", "CH", "BW", "LAGER", "WR", "RANG", "PRIO", "BED", "BEDS")})
     d.update({("R", "FRAKTION_DER_LISTE"): R.FRAKTION_DER_LISTE, ("P", "FRAKTION_DER_PARTEI"): P.FRAKTION_DER_PARTEI})
     from . import land as LD
-    d.update({("W", "ASC_VERSATZ"): W.ASC_VERSATZ, ("W", "ASC_ZIEL"): W.ASC_ZIEL, ("W", "WIRK"): W.WIRK, ("MM", "CHEF_STATT"): MM.CHEF_STATT,
+    d.update({("W", "ASC_VERSATZ"): W.ASC_VERSATZ, ("W", "ASC_ZIEL"): W.ASC_ZIEL, ("W", "WIRK"): W.WIRK, ("W", "WAHLKAMPF"): W.WAHLKAMPF, ("MM", "MOB_WK"): MM.MOB_WK, ("MM", "CHEF_STATT"): MM.CHEF_STATT,
               ("V", "KANDIDAT"): V.KANDIDAT, ("LD", "PROFIL"): LD.PROFIL, ("MM", "MOB"): MM.MOB})   # v337
     return d
 

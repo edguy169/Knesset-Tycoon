@@ -10,7 +10,8 @@ def neues_spiel(startwert=0):
     s.termine["knesset"] = datetime.date(2015, 3, 17)
     s.regierung = {"kopf": "Likud", "koalition": ("Likud", "YB", "JH"), "uebergang": True}
     s.erledigt = {}; milieus.neu(s); s.umfragen = []; politiker.neu(s); land.neu(s); bevoelkerung.neu(s); kommunal.neu(s); rotelinien.neu(s); themen.neu(s)
-    from . import profil, mobil; profil.neu(s); mobil.politiker(s)
+    from . import profil, mobil, finanzen; profil.neu(s); mobil.politiker(s); finanzen.neu(s)
+    from . import wahlkampf; wahlkampf.kalibrieren(s)
     return s
 
 def umfrage(s, befragte=500):
@@ -33,6 +34,7 @@ def knessetwahl(s):
         roh = wahl.knessetwahl(anteile, waehler.ANDERE_ANTEIL, abk)
         s.melde("Knessetwahl " + ", ".join(f"{L} {n}" for L, n in roh.items() if n))
         s.sitze = listenereignis.sitze_an_fraktionen(s, roh) if getattr(s, "listen_neu", False) else roh
+        _nach_wahl(s, anteile)
         regierung.setze_sitze(s.sitze)
         for L, n in s.sitze.items():
             f = regierung.FRAKTION_DER_LISTE.get(L)
@@ -41,8 +43,21 @@ def knessetwahl(s):
     anteile, bet = waehler.anteile_land()
     s.sitze = wahl.knessetwahl(anteile, waehler.ANDERE_ANTEIL, waehler.ABKOMMEN)
     s.melde("Knessetwahl " + ", ".join(f"{L} {n}" for L, n in s.sitze.items() if n))
+    _nach_wahl(s, anteile)
     regierung.setze_sitze(s.sitze)
     return _regierung_bilden(s)
+
+def _nach_wahl(s, anteile):
+    """v337 (D, E) Wahlkampfgeld und Vorschuss verrechnen, Gebäude prüfen, Wahlkampf beenden."""
+    from . import wahlkampf, finanzen
+    if not getattr(s, "sitze_parteien", None) or not getattr(s, "listen_neu", False):
+        d = {}
+        for L, n in s.sitze.items():
+            ps = waehler._START_LISTEN.get(L, [L])
+            for p in ps: d[p] = d.get(p, 0) + n / len(ps)   # Ü, Startlisten gleich geteilt
+        s.sitze_parteien = d
+    finanzen.nach_wahl(s, s.sitze, anteile)
+    wahlkampf.ende(s)
 
 def _regierung_bilden(s):
     politiker.groll_in_verhandlungen(s)
@@ -80,6 +95,14 @@ def woche(s):
     if t:
         if s.datum <= t - datetime.timedelta(weeks=16) <= ende: listenereignis.ereignis_listen(s); s.listen_neu = True
         if s.datum <= t - datetime.timedelta(weeks=2) <= ende: listenereignis.ereignis_stimmteilung(s)
+    # v337 (D, E) Wahlkampf in der Frist vom Stichtag 14 Wochen vor der Wahl, Finanzen jede Woche
+    from . import wahlkampf, finanzen
+    t = s.termine.get("knesset")
+    if t and t - s.datum <= datetime.timedelta(weeks=14):
+        if not getattr(s, "wk", None) or s.wk["wahltag"] != t:
+            wahlkampf.start(s, (getattr(s, "listen", None) if getattr(s, "listen_neu", False) else None) or waehler._START_LISTEN, t)
+        wahlkampf.woche(s)
+    finanzen.woche(s)
     kommunal.woche(s, s.zufall)                      # Kommunalwahlen, Wahlen als letzter Schritt
     t = s.termine.get("knesset")
     if t and s.datum <= t <= ende: knessetwahl(s)      # letzter Schritt der Woche
