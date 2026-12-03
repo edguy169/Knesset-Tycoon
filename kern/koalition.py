@@ -435,16 +435,28 @@ def neuwahlanreiz(s):
     fest = sum(sz.get(x, 0) for x in koal if x == kopf or x not in getattr(s, "zufrieden", {}) or stufe(s.zufrieden[x], _V.CH[x]["typ"]) < 3)
     out = {}
     from . import umfragen as _UM, wahl as _WA, waehler as _W
-    def eigene(f):
-        """v338 (Lücke 32) jede Partei rechnet mit ihrer eigenen Umfrage, sonst mit der öffentlichen."""
-        x = _UM.letzte(s, _V.HAUPT.get(f))
-        if not x: return poll
-        roh = x[1]; t = sum(roh.values()) or 1
-        sitze_l = _WA.knessetwahl({L: a / t for L, a in roh.items()}, _W.ANDERE_ANTEIL, _W.ABKOMMEN)
+    wahl0 = max([d for d, x in s.chronik if x.startswith("Knessetwahl")] or [""])
+    def _frak(sitze_l):
         out_ = {}
         for L, k in sitze_l.items():
             if L in FRAKTION_DER_LISTE: out_[FRAKTION_DER_LISTE[L]] = out_.get(FRAKTION_DER_LISTE[L], 0) + k
         return out_
+    def eigene(f):
+        """v338 (Lücke 32) jede Partei rechnet mit ihrer eigenen Umfrage, sonst mit der öffentlichen. v338 (Befund 101) mit dem Mittel
+        der letzten drei Umfragen seit der letzten Wahl, eigene vor öffentlichen. Gibt es noch keine drei, rechnet sie mit den
+        jetzigen Sitzen und wartet so von selbst (Ü)."""
+        eig = [(d, x) for d, a, x in s.eigene_umfragen.get(_V.HAUPT.get(f), []) if a == "Wahlabsicht" and d.isoformat() > wahl0]
+        reihe = []
+        for d, roh in eig[-3:]:
+            tt = sum(roh.values()) or 1
+            reihe.append(_frak(_WA.knessetwahl({L: a / tt for L, a in roh.items()}, _W.ANDERE_ANTEIL, _W.ABKOMMEN)))
+        if len(reihe) < 3:
+            for d, sitze_l in reversed(s.umfragen):
+                if len(reihe) >= 3 or d <= wahl0: break
+                reihe.append(_frak(sitze_l))
+        if len(reihe) < 3: return dict(sz)
+        alle_f = set().union(*reihe)
+        return {g: sum(r.get(g, 0) for r in reihe) / len(reihe) for g in alle_f}
     for f, n in sz.items():
         if not n: continue
         tg = TG[_V.CH[f]["typ"]]
@@ -452,13 +464,17 @@ def neuwahlanreiz(s):
         chance = (1.0 if lager_poll >= 61 else 0.5) if im_lager else 0.2
         pf = eigene(f); neu_s = pf.get(f, 0)
         if f in koal and f != kopf: chance *= 0.5   # v337 (67) wer bricht, weiß nicht, ob man ihn danach noch nimmt (S)
+        # v338 (Befund 101, Entscheidung vom 3. Dezember 2026) der Kopf hat am meisten zu verlieren, er rechnet wie ein brechender Partner nur mit der halben
+        # Chance, danach wieder zu regieren und Ministerpräsident zu werden, außer seine Mehrheit wackelt ohnehin
+        kopf_risiko = 0.5 if (f == kopf and fest >= 61) else 1.0
+        chance *= kopf_risiko
         gewinn = (neu_s - n) * 5 * tg[2] + neu_s / 61 * 20 * chance * 5 * tg[1] + _wille(f, kopf) * chance
         # v338 (Lücke 32) für Kandidaten die Chance auf das Amt des Ministerpräsidenten mal 50, beim Egoisten dreifach.
         # Kandidat ist, wer in seiner eigenen Umfrage die größte Fraktion seines Lagers stellt (Ü), Chance wie oben
         lager_f = [g for g in pf if g == f or _V.LAGER.get((f, g))]
         if lager_f and max(lager_f, key=lambda g: pf.get(g, 0)) == f and neu_s > 0:
             lp = sum(pf.get(g, 0) for g in lager_f)
-            gewinn += (1.0 if lp >= 61 else 0.3) * 50 * (3 if _V.CH[f]["typ"] == "Egoist" else tg[1])
+            gewinn += (1.0 if lp >= 61 else 0.3) * kopf_risiko * 50 * (3 if _V.CH[f]["typ"] == "Egoist" else tg[1])
         verlust = 0.0
         if f in koal:
             verlust = sum(GEWICHT_R[r] for r, h in halter.items() if h == f) * 5 * tg[1] + _wille(f, kopf)
