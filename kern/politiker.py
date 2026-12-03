@@ -315,22 +315,62 @@ def fluegel(s, rnd):
                     s.melde(f"{p['name']} tritt aus {p['partei']} aus"); p["partei"] = None; p["fraktion"] = None; p["amt"] = None
             for k in [k for k in s.gruppen_groll if k[0] == f and s.gruppen_groll[k] >= 80]: s.gruppen_groll[k] = 0.0
             continue
+        # v338 (Lücke 37) nur passende Gruppen bilden einen Flügel, ihre Milieus stehen nicht bei −1 oder −2 und jede liegt in den
+        # Schmerzgrenzen der anderen (Mitte der Spanne, Ü)
+        def passt_g(m1, m2):
+            if m1 == m2: return True
+            if A.REL[m1].get(m2, 0) <= -1: return False
+            mid = lambda x: {a: (W.M.D["spannen"][x][a][0] + W.M.D["spannen"][x][a][1]) / 2 for a in "SNRWF"}
+            return all(W.M.D["spannen"][m2][a][0] <= mid(m1)[a] <= W.M.D["spannen"][m2][a][1] for a in "SNRWF")
+        wing = [(mm, aa, w) for mm, aa, w in grs if s.gruppen_groll.get((f, mm, aa), 0) >= 80 and passt_g(m, mm)]
+        anteil = sum(w for _, _, w in wing) / ges
+        wing_mil = {mm for mm, _, _ in wing}
         n = s.sitze.get(L, 0); mit = round(anteil * n)
         if mit < max(2, min(4, n / 3)): mit = 0      # darunter bleiben die Sitze bei der alten Partei, nur die Politiker gehen
         mitgl = _V.MITGLIEDER.get(f, [_V.HAUPT[f]])
-        kand = [p for p in aktive(s) if p["partei"] in mitgl and p["milieu"] == m and p["typ"] in ("Egoist", "Überzeugter", "Volkstribun") and not p["chef"]]
+        kand = [p for p in aktive(s) if p["partei"] in mitgl and p["milieu"] in wing_mil and p["typ"] in ("Egoist", "Überzeugter", "Volkstribun") and not p["chef"]]
         fuehrer = max(kand, key=lambda p: p["bek"]) if kand else None
+        if fuehrer is None:
+            # ohne Anführer liefert der Bedarf einen Politiker aus einer Gruppe des Flügels (Doc Abspaltung)
+            from . import personen
+            personen._neuer(s, rnd, m, None); fuehrer = s.politiker[-1]; fuehrer["bek"] = max(fuehrer["bek"], 30)
+            fuehrer["typ"] = rnd.choice(["Egoist", "Überzeugter", "Volkstribun"]); fuehrer["partei"] = _V.HAUPT[f]
         kopfname = fuehrer["name"].split()[-1] if fuehrer else m
         name = f"Partei {kopfname}"
         if name in s.sitze or name in _V.F: continue
         s.sitze[L] = n - mit; s.sitze[name] = mit; s.abspaltungen.append((s.datum.isoformat(), name, mit))
-        fl = [(mm, aa) for mm, aa, w in grs if s.gruppen_groll.get((f, mm, aa), 0) >= 80]
-        for k in [k for k in s.gruppen_groll if k[0] == f and s.gruppen_groll[k] >= 80]: s.gruppen_groll[k] = 0.0
+        fl = [(mm, aa) for mm, aa, w in wing]
+        for mm, aa in fl: s.gruppen_groll[(f, mm, aa)] = 0.0
         neue_partei_anlegen(s, name, f, fl, fuehrer)
+        alt_partei = fuehrer["partei"]
         if fuehrer:
             ch = chef(s, fuehrer["partei"])
             fuehrer["partei"] = name; fuehrer["fraktion"] = name; fuehrer["chef"] = True; fuehrer["amt"] = None
             if ch: groll_person(ch, fuehrer["name"], 30)
+        # v338 (Lücke 37) Politiker der Flügelgruppen gehen nach Typ mit, Loyalisten nach dem Abstand (Flügelgruppe 20 Punkte näher)
+        pos_neu = A.POS.get(name) or {}
+        pos_alt = A.POS.get(alt_partei) or {}
+        zweit = 0
+        for q in aktive(s):
+            if q is fuehrer or q["partei"] not in mitgl or q.get("chef"): continue
+            gk = (q["milieu"], {"pragmatisch": "prag", "prinzipientreu": "prinz", "kompromisslos": "kompr"}[q["anteil"]])
+            if gk not in fl: continue
+            if q["typ"] == "Loyalist" and pos_neu and pos_alt:
+                dn = sum(abs(q["pos"][a] - pos_neu.get(a, 0)) for a in "SNRWF") / 5 - 20
+                da = sum(abs(q["pos"][a] - pos_alt.get(a, 0)) for a in "SNRWF") / 5
+                if dn >= da: continue
+            q["partei"] = name; q["fraktion"] = name if mit else q["fraktion"]; q["amt"] = None; zweit = max(zweit, q["bek"])
+        # Typ nach Bekanntheitsabstand, ab doppelt so bekannt wie der Zweite eine Personenpartei
+        A.D["TYP"][name] = "Personen" if fuehrer["bek"] >= 2 * max(1, zweit) else "Programm"
+        # Mitglieder der Flügelmilieus gehen mit (Ü je Milieu, Anteil der Flügelgruppen am Milieu)
+        fin = getattr(s, "fin", {})
+        if alt_partei in fin:
+            from . import finanzen as FI
+            neu_f = FI._konto(name, s); alt_f = fin[alt_partei]
+            for mm in wing_mil:
+                tot_m = sum(w for x, _, w in grs if x == mm) or 1; ant_m = sum(w for x, _, w in wing if x == mm) / tot_m
+                n_m = alt_f["mitglieder"].get(mm, 0) * ant_m
+                alt_f["mitglieder"][mm] = alt_f["mitglieder"].get(mm, 0) - n_m; neu_f["mitglieder"][mm] = neu_f["mitglieder"].get(mm, 0) + n_m
         s.melde(f"{name} spaltet sich ab, {mit} Sitze")
         if f in (s.regierung.get("koalition") or ()): s.melde("Koalition verliert Sitze durch die Abspaltung")
 
