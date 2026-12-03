@@ -94,6 +94,7 @@ def stufen(s, g):
     if ik and g in ik:
         if s.datum < ik[g][0]: return ik[g][1]
         del ik[g]
+    if g in DIENST and berufsarmee(s): return 0.0   # v338 (Lücke 209) neutral, die Wirkung der Berufsarmee kommt eigens
     return _stufen_roh(s, g)
 
 def inkraft_merken(s, g):
@@ -906,8 +907,12 @@ def lage_reiz(s, einheit, staerke, rakete=False):
     for r in voll: s.lage_reize[r].append([staerke * abw])
     for r in teil: s.lage_reize[r].append([staerke * 0.5 * abw])
 
+DIENST = ("Wehrdienstdauer", "Wehrdienst für Ultraorthodoxe", "Zivildienst für arabische Bürger")
+def berufsarmee(s): return (getattr(s, "erledigt", {}) or {}).get("Berufsarmee") == 1
+
 def opt_name(s, g):
     if g not in A.G or not A.G[g]["achsen"]: return None
+    if g in DIENST and berufsarmee(s): return "entfällt"   # v338 (Lücke 209) bei der Berufsarmee fallen die Dienstpflichten weg
     e = next(iter(A.G[g]["achsen"].values()))
     return None if e["betrag"] else e["opts"][max(0, min(len(e["opts"]) - 1, _opt_index(s, g)))][0]   # v338 (Abweichung 77) mit Inkrafttreten
 
@@ -917,7 +922,8 @@ def armee(s):
     # unter 32 ±5 % (Monate = 32 mal Verhältnis zum Start, Ü), Berufssoldaten (jetzt durch Start) hoch 0,25
     if "Wehrdienst für Ultraorthodoxe" in A.G: z *= {"Pflicht mit Strafen": 1.05, "Freistellung": 0.95}.get(opt_name(s, "Wehrdienst für Ultraorthodoxe"), 1.0)
     if "Wehrdienstdauer" in A.G: z *= max(0.1, 1 + 0.05 * (32 * verhaeltnis(s, "Wehrdienstdauer") - 32) / 2)
-    z *= {"halbe Zahl": 0.5, "doppelte Zahl": 2.0}.get(opt_name(s, "Zahl der Berufssoldaten"), 1.0) ** 0.25
+    # v338 (Lücke 209) bei der Berufsarmee sind die Berufssoldaten die ganze Truppe, ihre Zahl wirkt voll (Ü hoch 1 statt 0,25)
+    z *= {"halbe Zahl": 0.5, "doppelte Zahl": 2.0}.get(opt_name(s, "Zahl der Berufssoldaten"), 1.0) ** (1.0 if berufsarmee(s) else 0.25)
     s.armee += _h(1) * (z - s.armee)
     if s.einsatz and s.einsatz["umfang"] == "groß": s.armee -= 1.0
     elif s.einsatz and s.einsatz["umfang"] == "Kontrolle": s.armee -= 0.2

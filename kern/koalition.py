@@ -573,7 +573,7 @@ def woche(s, neuwahl):
         for k_, d_ in _LDN.druck(s).items():
             if d_ < 1.0: continue
             for g_, r_ in _LDN.VERBESSERT.get(k_, []):
-                if g_ not in GZ.A.G or (s.laufend and s.laufend[1] == g_): continue
+                if g_ not in GZ.A.G or (s.laufend and s.laufend[1] == g_) or not GZ.bedingung_ok(s, g_, r_): continue
                 if GZ.A.G[g_]["ressort"] in halter_ and halter_[GZ.A.G[g_]["ressort"]] is None: continue   # v338 (Abweichung 120)
                 h_ = halter_.get(GZ.A.G[g_]["ressort"]) or koal_[0]
                 if h_ not in koal_: continue

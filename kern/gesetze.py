@@ -118,10 +118,14 @@ def auswahl(f, ressorts, erledigt):
     return kand
 
 
+def erledigt_ja(s, g): return (getattr(s, "erledigt", {}) or {}).get(g) == 1
+
 def bedingung_ok(s, g, d):
     """v338 (Lücke 91, Doc Gesetzesliste) Ausreise aus Gaza und Rückkehr nach Gaza nur unter Kontrolle, ein palästinensischer Staat nur
     mit laufenden Friedensverhandlungen und einer Autonomiebehörde über ihrem Kipppunkt, die Trennung der religiösen Gerichte nur,
     wenn die Zivilehe für alle gilt. Geprüft wird die Option, zu der das Gesetz einen Schritt geht."""
+    if g in ("Wehrdienstdauer", "Wehrdienst für Ultraorthodoxe", "Zivildienst für arabische Bürger") and erledigt_ja(s, "Berufsarmee"):
+        return False   # v338 (Lücke 209) bei einer Berufsarmee entfallen sie
     ax = A.G[g]["achsen"]
     if not ax: return True
     e = next(iter(ax.values()))
