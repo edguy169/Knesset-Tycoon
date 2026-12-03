@@ -356,7 +356,12 @@ def woche(s, rnd):
     if s.datum.month == 12 and s.datum.day > 24: jahresende(s)
 
 # ---- Militäreinsatz (Verteidigung) ----
-WERTE = {"Zurückhaltung": (60, -10, -60, -85), "begrenzt": (100, 60, 40, -60), "groß": (140, 140, 65, -10)}   # v331: groß kippt beim Likud erst ab etwa 45   # Stärke 0, 30, 50, 100
+WERTE = {"Zurückhaltung": (60, -10, -60, -85), "begrenzt": (100, 60, 40, -60), "groß": (140, 140, 65, -10),
+         "Kontrolle": (180, 150, 110, 80)}   # v338 (Lücke 45) Kontrolle nur für Gaza und den Libanon
+# v338 (Lücke 45) Erwartete Verluste je Woche nach Ziel und Umfang (S, nach der Tabelle 2006 bis 2014), gewürfelt
+VERLUSTE = {("Hamas", "begrenzt"): 0.5, ("Hamas", "groß"): 10, ("Hamas", "Kontrolle"): 3, ("Hisbollah", "begrenzt"): 1,
+            ("Hisbollah", "groß"): 25, ("Hisbollah", "Kontrolle"): 2, ("Judäa und Samaria", "begrenzt"): 0.3,
+            ("Judäa und Samaria", "groß"): 3, ("Iran", "begrenzt"): 0.2, ("Iran", "groß"): 1}   # v331: groß kippt beim Likud erst ab etwa 45   # Stärke 0, 30, 50, 100
 STAERKEN = (0, 30, 50, 100)
 def wert_option(o, a):
     w = WERTE[o]
@@ -380,10 +385,24 @@ def einsatz(s, rnd):
     E = s.einsatz
     if E:                                                   # laufender Einsatz
         b = s.bedrohung[E["ziel"]]; grenze = E["start"] * (0.75 if E["umfang"] == "begrenzt" else 0.4)
-        ab = min((15 if E["umfang"] == "begrenzt" else 30) * s.armee / 70.8 * b["basis"] / 100, max(0.0, b["basis"] - grenze))   # bis zu 30 von 100 je Woche (v330)
+        usa = 1.5 if E.get("usa") else 1.0                  # v338 (Lücke 45) mit den USA sinkt die Bedrohung durch den Iran stärker
+        if E["umfang"] == "Kontrolle":
+            ab = 0.0; b["basis"] = min(b["basis"], E.get("kontrollwert", b["basis"])); E.setdefault("kontrollwert", b["basis"])
+        else:
+            ab = min((15 if E["umfang"] == "begrenzt" else 30) * usa * s.armee / 70.8 * b["basis"] / 100, max(0.0, b["basis"] - grenze))   # bis zu 30 von 100 je Woche (v330)
         b["basis"] -= ab; E["zerstoert"] += ab; E["wochen"] += 1
-        s.land["einsatz"] = "gross" if E["umfang"] == "groß" else "begrenzt"
-        if E["umfang"] == "groß": s.monatsbilanz["tote"] += 10
+        s.land["einsatz"] = "gross" if E["umfang"] in ("groß", "Kontrolle") else "begrenzt"
+        # v338 (Lücke 45) Verluste je Woche nach Ziel und Umfang, Erwartungswert mit dem Zustand der Armee und der Bedrohung, gewürfelt
+        ew = VERLUSTE.get((E["ziel"], E["umfang"]), 1.0) * (70.8 / max(20.0, s.armee)) * (0.5 + b["basis"] / 100) * (0.5 if E.get("usa") else 1.0)
+        tote = int(round(ew * rnd.lognormvariate(0, 0.6)))
+        s.monatsbilanz["tote"] += tote; E["tote"] = E.get("tote", 0) + tote
+        # Vergeltung nach der aktuellen Bedrohung (Kontrolle ohne Raketen)
+        if E["umfang"] != "Kontrolle" and E["ziel"] in ("Hamas", "Hisbollah", "Iran"):
+            st = 0.3 * bedrohung(s, E["ziel"]) * (0.5 if s.beziehung and beziehung(s, "USA") > 40 and E["ziel"] == "Iran" else 1.0)
+            if st > 5: s.monatsbilanz["raketen"] = s.monatsbilanz.get("raketen", 0) + 1; _anschlag_aerger(s, st * 0.2, E["ziel"])
+        if E["umfang"] == "Kontrolle":
+            if E["wochen"] % 52 == 0: s.melde(f"Kontrolle über {E['ziel']} dauert an, {E['tote']} Tote bisher")
+            return   # Kontrolle endet nicht von selbst (Ü)
         # Ende nach dem Kriegsziel der Partei mit dem Ressort (v329): je härter ihre Linie bei Sicherheit, desto weiter will sie
         # die Bedrohung senken. Ziel = 60 minus 0,5 mal Position (S), mit 65 also etwa 27, mit -10 etwa 65, also Ruhe.
         # Fertig ist der Einsatz, wenn das Ziel oder die Grenze des Umfangs erreicht ist, oder bei Parteien links der Mitte,
@@ -400,13 +419,17 @@ def einsatz(s, rnd):
     s.wiederaufbau = [z for z in getattr(s, "wiederaufbau", []) if z[1] > 0.1]
     f = _verteidiger(s)
     if not f: return
-    for ziel in ("Hamas", "Hisbollah", "Judäa und Samaria"):
+    for ziel in ("Hamas", "Hisbollah", "Judäa und Samaria", "Iran"):
         a = anlass(s, ziel)
         k = ("entscheidung", ziel)
-        if a < 20 or (s.sperre.get(k) and s.datum < s.sperre[k]): continue
+        praeventiv = ziel == "Iran" and bedrohung(s, "Iran") >= 80 and not (s.sperre.get(("praeventiv", "Iran")) and s.datum < s.sperre[("praeventiv", "Iran")])
+        if (a < 20 and not praeventiv) or (s.sperre.get(k) and s.datum < s.sperre[k]): continue
         s.sperre[k] = s.datum + datetime.timedelta(weeks=4)
         ps = A.POS[_V.HAUPT[f]]["S"]
-        wahl = min(WERTE, key=lambda o: abs(wert_option(o, a) - ps))
+        opts = [o for o in WERTE if o != "Kontrolle" or ziel in ("Hamas", "Hisbollah")]
+        wahl = min(opts, key=lambda o: abs(wert_option(o, a) - ps))
+        if ziel == "Iran" and praeventiv and wahl != "groß" and ps >= 50:
+            wahl = "groß"; s.sperre[("praeventiv", "Iran")] = s.datum + datetime.timedelta(days=730)   # v338 (Lücke 45) Angriff auf den Iran ab 80 (S)
         # Der Ministerpräsident kann über seine Regel für alle Ressorts eingreifen, braucht aber die Zustimmung des
         # Verteidigungsministers (Veto). Zustimmung wie bei den Farben, Toleranz nach Anteil des Chefs (Ü), widerwillig kostet 5 (S)
         kopf = (s.regierung.get("koalition") or (None,))[0]
@@ -425,20 +448,27 @@ def einsatz(s, rnd):
         if wahl == "Zurückhaltung":
             s.melde(f"{f} hält sich nach dem Angriff ({ziel}, Anlass {a:.0f}) zurück")
         else:
-            s.einsatz = {"ziel": ziel, "umfang": wahl, "start": s.bedrohung[ziel]["basis"], "zerstoert": 0.0, "wochen": 0}
-            _wichtig(s, "S", 0.5 if wahl == "groß" else 0.2)   # v337 (Lücke 6) Krieg oder größerer Einsatz (S)
-            if wahl == "groß" and ziel in ("Hamas", "Hisbollah", "Judäa und Samaria"):
+            s.einsatz = {"ziel": ziel, "umfang": wahl, "start": s.bedrohung[ziel]["basis"], "zerstoert": 0.0, "wochen": 0,
+                         "usa": ziel == "Iran" and s.status.get("washington") == "Republikaner" and beziehung(s, "USA") > 70}
+            _wichtig(s, "S", 0.5 if wahl in ("groß", "Kontrolle") else 0.2)   # v337 (Lücke 6) Krieg oder größerer Einsatz (S)
+            if wahl in ("groß", "Kontrolle") and ziel in ("Hamas", "Hisbollah", "Judäa und Samaria"):
                 from . import verhaeltnisse; verhaeltnisse.krieg(s)   # v338 (Lücke 28)
             s.melde(f"{f} beginnt einen {wahl}en Einsatz gegen {ziel} (Anlass {a:.0f})")
         break
-    # verdeckter Einsatz gegen den Iran ab Bedrohung 80, einmal im Jahr
-    k = ("verdeckt", "Iran")
-    if bedrohung(s, "Iran") >= 80 and s.land["aufklaerung"] > 60 and not (s.sperre.get(k) and s.datum < s.sperre[k]):
-        s.sperre[k] = s.datum + datetime.timedelta(days=365)
+    # verdeckter Einsatz gegen den Iran ab Bedrohung 80, einmal im Jahr. v338 (Lücke 45) dazu der Kampf zwischen den Kriegen
+    # gegen Hisbollah und Iran ab Bedrohung 50 als Dauerbefehl, außer die Partei steht klar Richtung Verhandlungslösung (unter −20, S)
+    ps_v = A.POS[_V.HAUPT[f]]["S"]
+    ziele_v = [("Iran", 80, 10)] + ([("Hisbollah", 50, 3), ("Iran", 50, 3)] if ps_v >= -20 else [])
+    for z, ab, st in ziele_v:
+        k = ("verdeckt", z, ab)
+        if bedrohung(s, z) < ab or s.land["aufklaerung"] <= 60 or (s.sperre.get(k) and s.datum < s.sperre[k]): continue
+        s.sperre[k] = s.datum + datetime.timedelta(days=365 if ab == 80 else 91)
         if rnd.random() < s.land["aufklaerung"] / 100:
-            s.bedrohung["Iran"]["basis"] -= 10; s.melde("Verdeckter Einsatz gegen das Atomprogramm des Irans")   # (Ü) Stärke 10
-        else:
-            reiz_beziehung(s, "EU", -1); s.melde("Verdeckter Einsatz gegen den Iran fliegt auf")
+            s.bedrohung[z]["basis"] -= st
+            if ab == 80: s.melde("Verdeckter Einsatz gegen das Atomprogramm des Irans")
+        elif ab == 80:
+            reiz_beziehung(s, "EU", -1); s.melde(f"Verdeckter Einsatz gegen {z} fliegt auf"); _anschlag_aerger(s, 10, z)
+        # (Ü) beim Kampf zwischen den Kriegen bleibt ein Fehlschlag ohne Folgen, er ist ein Dauerbefehl aus vielen kleinen Schlägen
 
 def bewerten(s, a, wahl):
     """Jedes Milieu will die nächstgelegene Option und bewertet danach die Entscheidung wie einen Beschluss auf der Achse
@@ -452,8 +482,8 @@ def bewerten(s, a, wahl):
         r = aus * MI.STUFE_AERGER[MI._stufe(m, "S")]
         if r < -0.05: s.reize.append([m, r, "regierung"])
         versagen = getattr(s, "versagen_bis", None) and s.datum < s.versagen_bis
-        if wahl == "groß" and m != "Arabische Bürger" and not versagen: s.reize.append([m, 0.15 * a, "regierung", 0.0, 3 / 52])
-    if wahl == "groß" and a >= 50: einheitsregierung(s, a)
+        if wahl in ("groß", "Kontrolle") and m != "Arabische Bürger" and not versagen: s.reize.append([m, 0.15 * a, "regierung", 0.0, 3 / 52])
+    if wahl in ("groß", "Kontrolle") and a >= 50: einheitsregierung(s, a)
 
 # ---- Druck durch schlechte Kennzahlen (Wählermodell) ----
 VERBESSERT = {"arbeitslos": [("Subventionen", 1), ("Kinderbetreuung", 1)],
@@ -583,7 +613,7 @@ def lebenslagen(s):
             d += 0.02 * r * (math.log2(verhaeltnis(s, g)) if ist_betrag(g) else stufen(s, g))
         if k in ("an", "se"): d -= 0.02 * (L["arbeitslos"] - 5.3)
         if k in ("re", "al", "an"): d -= 0.02 * max(0.0, L["inflation"] - 3)
-        if k == "so" and s.einsatz and s.einsatz["umfang"] == "groß": d -= 0.05 * 10     # Verluste (Mueller), 10 Tote je Woche (S)
+        if k == "so" and s.einsatz and s.einsatz["umfang"] in ("groß", "Kontrolle"): d -= 0.05 * 10     # Verluste (Mueller), 10 Tote je Woche (S)
         if k == "re": d += 0.02 * (L["versorgung"] - 60) / 10
         d -= 0.001 * (s.ll[k] - LL_START[k])
         s.ll[k] = max(0.0, min(100.0, s.ll[k] + d))
@@ -660,7 +690,7 @@ def armee(s):
     z = 70.8 * verhaeltnis(s, "Verteidigungsbudget") ** 0.25
     if "Wehrdienst für Ultraorthodoxe" in A.G: z *= 1 + 0.05 * stufen(s, "Wehrdienst für Ultraorthodoxe")
     s.armee += _h(1) * (z - s.armee)
-    if s.einsatz and s.einsatz["umfang"] == "groß": s.armee -= 1.0
+    if s.einsatz and s.einsatz["umfang"] in ("groß", "Kontrolle"): s.armee -= 1.0
 
 # ---- Proteste wegen Kennzahlen (Schritt 9b) ----
 KZ_GEWICHT = {"wohnen": {"Säkulares Zentrum": 1, "Säkulare Peripherie": 1, "Traditionelle": 0.5},

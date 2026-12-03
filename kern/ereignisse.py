@@ -85,7 +85,7 @@ def _thema(s, g, quelle, wochen=8):
 
 def _gaza_gross(s):
     e = s.einsatz
-    return bool(e) and e.get("ziel") == "Hamas" and e.get("umfang") == "groß"
+    return bool(e) and e.get("ziel") == "Hamas" and e.get("umfang") in ("groß", "Kontrolle")
 
 def soleimani(s): LD.reiz_bedrohung(s, "Iran", 5); s.melde("USA töten Soleimani")
 def plan_2020(s): friedensinitiative(s, "Friedensplan der USA"); _thema(s, "Zukunft von Judäa und Samaria", "Ereignis")
