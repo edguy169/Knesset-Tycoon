@@ -370,9 +370,38 @@ def ereignis(seed, log=False):
                     xm = min(M, key=lambda y: werte[y])
                     bonus = rest * tg(xm, 1) / tg(kopf, 1)
                 annahme.append((min(wert_m) + bonus, L, M, fr))
+        # v338 (Abweichung 30, Doc Versteigerung) werben mehrere Listen um denselben Partner und wollen nicht selbst zusammen, bieten sie
+        # gegeneinander. Jeder bessert nach, bis er selbst bei 0 steht, der Partner nimmt das beste Angebot, der Gewinner gibt nur so
+        # viel, wie es braucht, den Zweiten zu schlagen (als Plätze gebucht, je Platz 5 mal Ämtergewicht, Ü). Wollen die Bieter auch
+        # miteinander, wird daraus eine Liste zu dritt
+        je_partner = defaultdict(list)
+        for a in annahme: je_partner[id(a[2])].append(a)
+        neu_annahme = []; zu_dritt = []
+        for lst in je_partner.values():
+            if len(lst) < 2: neu_annahme += lst; continue
+            M = lst[0][2]; xm = min(M, key=lambda y: V[y])
+            gebote = []
+            for v, L, M_, fr in lst:
+                kopf_b = max(L, key=lambda y: V[y])
+                rest = max(0.0, min(summe(y, tuple(L + M_), fr, None) for y in L))
+                gebote.append((v + rest * tg(xm, 1) / max(0.1, tg(kopf_b, 1)), v, L, M_, fr))
+            gebote.sort(key=lambda g: -g[0])
+            (g1, v1, L1, M1, fr1), (g2, v2, L2, M2, fr2) = gebote[0], gebote[1]
+            drei = tuple(L1 + L2 + M1)
+            if len(drei) <= 4 and all(summe(y, drei, fr1, None) >= 0 for y in drei):
+                zu_dritt.append((L1, L2, M1, fr1)); continue
+            preis = max(0.0, g2 - v1)
+            n_pl = int(round(preis / (5 * tg(xm, 1)))) if preis > 0 else 0
+            if n_pl: PLATZ_EXTRA[(tuple(sorted(L1 + M1)), xm)] = PLATZ_EXTRA.get((tuple(sorted(L1 + M1)), xm), 0) + n_pl
+            neu_annahme.append((v1 + preis, L1, M1, fr1))
+        annahme = neu_annahme
+        for L1, L2, M1, fr1 in zu_dritt:
+            if L1 in listen and L2 in listen and M1 in listen:
+                listen.remove(L1); listen.remove(L2); listen.remove(M1); neu3 = L1 + L2 + M1; listen.append(neu3); form[tuple(sorted(neu3))] = fr1
+                versucht.add(tuple(sorted(neu3)))
         vergeben = set()
         for v, L, M, fr in sorted(annahme, key=lambda x: -x[0]):
-            if id(L) in vergeben or id(M) in vergeben: continue
+            if id(L) in vergeben or id(M) in vergeben or L not in listen or M not in listen: continue
             vergeben |= {id(L), id(M)}
             listen.remove(L); listen.remove(M); neu = L + M; listen.append(neu); form[tuple(sorted(neu))] = fr
             if log: print("   steht", "+".join(neu))
