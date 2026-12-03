@@ -272,30 +272,62 @@ def nachfolge(s, partei, rnd):
     if len(ps) > 1: groll_person(ps[0] if neu_ is ps[1] else ps[1], neu_["name"], 15)
     neu_["chef"] = True; s.melde(f"{neu_['name']} wird Chef von {partei}")
 
+def _sitz_bilanz(s, partei):
+    h = getattr(s, "sitze_hist", None) or []
+    if len(h) < 2: return 0.0
+    return h[-1].get(partei, 0) - h[-2].get(partei, 0)
+
 def herausforderungen(s, rnd):
+    """v338 (Lücke 40, Doc Gegen den Chef und Sperren). Ruhe ein Jahr nach jeder Herausforderung, der Verlierer wartet bis zur
+    nächsten Knessetwahl, Schonfrist im ersten Jahr nach einem Wahlsieg, in einer Personenpartei keine Herausforderung."""
+    if s.datum.toordinal() % 28 >= 7: return   # Chance alle 4 Wochen
+    nw = getattr(s, "wahlen_gezaehlt", 0)
     for partei in {p["partei"] for p in aktive(s) if p["partei"]}:
         if partei in ("Shas", "UTJ", "Ra'am") or s.ruhe_bis.get(partei, s.datum) > s.datum: continue
         ch = chef(s, partei)
         if not ch: continue
-        for p in sorted(aktive(s, partei), key=lambda p: -pw(p)):
-            if p is ch or p.get("wartet"): continue
+        bil = _sitz_bilanz(s, partei)
+        lw = getattr(s, "letzte_wahl", None)
+        if bil > 0 and lw and s.datum < lw + datetime.timedelta(days=365): continue   # Schonfrist nach Wahlsieg
+        schwach = bil < 0
+        kand = sorted(aktive(s, partei), key=lambda p: -pw(p))
+        favorit = next((p for p in kand if p is not ch), None)
+        for p in kand:
+            if p is ch: continue
+            w = p.get("wartet")
+            if w is True or (isinstance(w, int) and w >= nw): continue       # wartet bis zur nächsten Wahl
             t = p["typ"]; q = 0.0
-            if t == "Egoist" and p["bek"] >= 0.8 * ch["bek"] and p["bel"] > ch["bel"]: q = .25
+            if t == "Egoist" and p["bek"] >= 0.8 * ch["bek"] and (schwach or ch["bel"] < p["bel"]): q = .25
             elif t == "Volkstribun" and p["bel"] >= ch["bel"] + 10: q = .10
             elif t == "Überzeugter" and p["groll_partei"].get(partei, 0) >= 60 and p["bek"] >= 50: q = .10
-            elif t == "Karrierist" and p["bel"] > ch["bel"] and pw(p) >= 0.8 * pw(ch): q = .15
-            if q and rnd.random() < q:
-                s.ruhe_bis[partei] = s.datum + datetime.timedelta(days=365)
-                gew = abstimmung(s, partei, ch, p, rnd)
-                if gew:
-                    ch["chef"] = False; p["chef"] = True; groll_person(ch, p["name"], 30)
-                    if p["amt"] == "Bürgermeister": p["amt"] = None; s.melde(f"{p['name']} gibt das Bürgermeisteramt ab und geht in die nationale Politik")
-                    if ch["amt"] == "Ministerpräsident": p["amt"], ch["amt"] = "Ministerpräsident", None
-                    s.melde(f"{p['name']} stürzt {ch['name']} als Chef von {partei}")
+            elif t == "Karrierist" and (schwach or ch["bel"] < p["bel"]) and p is favorit and pw(p) >= 0.8 * pw(ch): q = .15
+            elif t == "Strippenzieher" and p["bek"] >= 40:
+                f = FRAKTION_DER_PARTEI.get(partei); grs = gruppen(f) if f else []
+                ges = sum(w_ for _, _, w_ in grs) or 1
+                if sum(w_ for m, a, w_ in grs if s.gruppen_groll.get((f, m, a), 0) >= 40) >= ges / 2: q = .15
+            if not (q and rnd.random() < q): continue
+            s.ruhe_bis[partei] = s.datum + datetime.timedelta(days=365)
+            if A.TYP.get(partei) == "Personen":
+                # der Chef lehnt eine Wahl des Vorsitzes ab, mit Alternative tritt der Herausforderer aus, sonst Groll
+                alt = [x for x in A.POS if x != partei and FRAKTION_DER_PARTEI.get(x) and (summe_beitritt(s, p, x) or -1) >= 0]
+                if alt:
+                    s.melde(f"{p['name']} verlangt eine Wahl des Vorsitzes von {partei}, {ch['name']} lehnt ab, {p['name']} tritt aus")
+                    p["partei"] = None; p["fraktion"] = None; p["amt"] = None
                 else:
-                    groll_person(p, ch["name"], 30); groll_person(ch, p["name"], 30); p["wartet"] = True
-                    s.melde(f"{p['name']} fordert {ch['name']} heraus und verliert")
+                    groll_person(p, ch["name"], 30 * UEBERG[p["typ"]])
+                    s.melde(f"{p['name']} verlangt eine Wahl des Vorsitzes von {partei}, {ch['name']} lehnt ab")
                 break
+            gew = abstimmung(s, partei, ch, p, rnd)
+            if gew:
+                ch["chef"] = False; p["chef"] = True; groll_person(ch, p["name"], 30)
+                if p["amt"] == "Bürgermeister": p["amt"] = None; s.melde(f"{p['name']} gibt das Bürgermeisteramt ab und geht in die nationale Politik")
+                if ch["amt"] == "Ministerpräsident": p["amt"], ch["amt"] = "Ministerpräsident", None
+                s.melde(f"{p['name']} stürzt {ch['name']} als Chef von {partei}")
+                ch["wartet"] = nw
+            else:
+                groll_person(p, ch["name"], 30); groll_person(ch, p["name"], 30); p["wartet"] = nw
+                s.melde(f"{p['name']} fordert {ch['name']} heraus und verliert")
+            break
 
 def fluegel(s, rnd):
     """Gruppen mit Groll ab 80 spalten sich mit 5 % je Punkt über 79 ab (Abspaltung). Übergang: die neue Fraktion
