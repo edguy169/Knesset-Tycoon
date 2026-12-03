@@ -481,7 +481,7 @@ def zugang(s, rnd):
         p = dict(name=f"Nachwuchs {partei} {s.datum.isoformat()}", partei=partei, posten="kein", milieu=m, heimat="", jahrgang=s.datum.year - 21 - rnd.randint(0, 7) - rnd.randint(0, 7),
                  typ=typ, anteil=ant, nachtragend=rnd.choices(["versöhnlich", "normal", "nachtragend"], NACHTR_TYP[typ])[0], bek=rnd.randint(1, 10), bel=rnd.randint(40, 60),
                  pos=pos, status="aktiv", amt=None, chef=False, max_bek=0, groll_partei={}, groll_person={}, fraktion=f)
-        s.politiker.append(p); s.melde(f"Nachwuchs bei {partei} ({m}, {ant}, {typ})")
+        p.setdefault("ruhe", float(p["bel"])); p.setdefault("abnutzung", 0.0); s.politiker.append(p); s.melde(f"Nachwuchs bei {partei} ({m}, {ant}, {typ})")
 
 
 def neue_partei_anlegen(s, name, f, fluegel_gruppen, fuehrer):

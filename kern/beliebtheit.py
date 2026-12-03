@@ -50,6 +50,7 @@ def woche(s):
     # Abnutzung, je volles Jahr im Amt −1 im Ruhewert, höchstens 10, ohne Amt +1 im Jahr zurück
     for p in aktive(s):
         if p.get("amt") == "Ministerpräsident":
+            p.setdefault("abnutzung", 0.0); p.setdefault("ruhe", float(p["bel"]))   # v338 auch für später entstandene Politiker
             if p["abnutzung"] < 10: p["abnutzung"] += 1 / 13; p["ruhe"] = max(20.0, p["ruhe"] - 1 / 13)
         elif p.get("abnutzung", 0) > 0:
             d = min(p["abnutzung"], 1 / 13); p["abnutzung"] -= d; p["ruhe"] = min(80.0, p["ruhe"] + d)

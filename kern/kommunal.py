@@ -309,7 +309,7 @@ def neuer_buergermeister(s, r, partei):
                  jahrgang=s.datum.year - 50, typ="Karrierist", anteil="pragmatisch", nachtragend="normal", bek=HERAUS[0] // 2,
                  bel=HERAUS[1], pos=pos, status="aktiv", amt=None, chef=False, max_bek=0, groll_partei={}, groll_person={},
                  fraktion=PO.FRAKTION_DER_PARTEI.get(partei))
-        s.politiker.append(q)
+        q.setdefault("ruhe", float(q.get("bel", 50))); q.setdefault("abnutzung", 0.0); s.politiker.append(q)
     q["amt"] = "Bürgermeister"
     s.buergermeister[r] = {"name": q["name"], "partei": partei, "bek": 100, "bel": q["bel"]}
 

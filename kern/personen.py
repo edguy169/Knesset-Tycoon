@@ -218,6 +218,7 @@ def _neuer(s, rnd, m, herkunft):
              bek=rnd.randint(lo_b, hi_b), bel=rnd.randint(45, 65) if herkunft else rnd.randint(40, 60), pos=pos, status="aktiv", amt=None,
              chef=False, max_bek=0, groll_partei={}, groll_person={}, fraktion=None, lebenslauf=[], herkunft=herkunft)
     if herkunft in ("Armee", "Generalstab"): p["abkuehlung"] = (s.datum + datetime.timedelta(days=3 * 365)).isoformat()
+    p["ruhe"] = float(p["bel"]); p["abnutzung"] = 0.0   # v338 Felder der Beliebtheit gleich beim Anlegen
     s.politiker.append(p)
     if herkunft: s.melde(f"Neuer Quereinsteiger aus {herkunft} ({m})")
 
