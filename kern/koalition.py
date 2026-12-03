@@ -134,12 +134,17 @@ def abstimmen(s):
         from . import land as _LDV; s._betrag_vorher = {g: _LDV.verhaeltnis(s, g)}   # v338 (Lücke 23) Betrag vor dem Beschluss
         GZ.anwenden(g, d, s.erledigt)
         if g == "Sperrklausel": from . import land as _LD; _LD.huerde_setzen(s)
-        s._d = d; _n = len(s.reize); milieus.beschluss(s, g, vorher)
+        s._d = d; _n = len(s.reize); s._beschluss_aerger = {}; milieus.beschluss(s, g, vorher)
         from . import beliebtheit; beliebtheit.gesetz(s, g, _n)
         from . import themen; themen.empoerung_beschluss(s, g, d)
         from . import politiker
         dafuer = [f] + [q for q, (c, v) in fa.items() if c in ("grün", "orange")] + [q for q, x in aussen.items() if x == "ja"]
         politiker.entscheidung(s, g, vorher, dafuer)
+        from . import finanzen as _FI   # v338 (Lücke 43) Enttäuschung der Mitglieder der Parteien, die dafür stimmten
+        for q in dafuer:
+            for p_ in _V.MITGLIEDER.get(q, [_V.HAUPT.get(q)]):
+                ki_weg = GZ.A.TYP.get(p_) == "Klientel" and GZ.A.ki_eigen(p_, g) and GZ.A.haltung(p_, g) == -d
+                _FI.enttaeuschung(s, p_, {m: (0.9 if ki_weg and m in (GZ.A.ZIEL.get(p_) or []) else 0.01 * x) for m, x in s._beschluss_aerger.items()})
         from . import verhaeltnisse; verhaeltnisse.diskriminierung_gesetz(s, g, [_V.HAUPT[x] for x in dafuer if x in _V.HAUPT])   # v338 (Lücke 20)
         if f in s.zufrieden: s.zufrieden[f] += 10 if _V.CH[f]["typ"] == "Strippenzieher" else 5
     elif f in s.zufrieden: s.zufrieden[f] -= 10

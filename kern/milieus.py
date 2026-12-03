@@ -57,6 +57,7 @@ def beschluss(s, g, vorher):
         if reiz < -0.05:
             s.letzter_aerger = getattr(s, "letzter_aerger", {}); s.letzter_aerger[m] = (g, getattr(s, "_d", 1))
         if abs(reiz) > 0.05: s.reize.append([m, reiz, "regierung", 0.0, None, "beschluss"])   # v337 Herkunft für Proteste
+        if reiz < 0: s.__dict__.setdefault("_beschluss_aerger", {})[m] = -reiz   # v338 (Lücke 43) für die Enttäuschung
 
 def laune(s):
     """Laune je Gruppe (Milieu, Anteil) mit Abklingen nach Anteil, aus den Reizen mit ihrem Alter."""

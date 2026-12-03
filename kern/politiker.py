@@ -552,6 +552,7 @@ def gruendungen(s, rnd):
         for q in aktive(s):
             if q is p or q["partei"] is not None or q["milieu"] not in mils: continue
             if sum(abs(q["pos"][a] - p["pos"][a]) for a in "SNRWF") / 5 < 20: q["partei"] = name; q["fraktion"] = name
+        from . import finanzen as _FI; _FI.gruender(s, name, p["milieu"])   # v338 (Lücke 43)
         s.gruendungen = getattr(s, "gruendungen", 0) + 1; s.melde(f"{p['name']} gründet {name}"); return
 
 def _in_spanne(m, pos):
@@ -605,6 +606,7 @@ def gruendung_luecke(s, rnd):
                     {"name": g["name"], "typ": g["typ"], "anteil": g["anteil"], "nachtragend": g["nachtragend"]}, mix)
     FRAKTION_DER_PARTEI[name] = name; g["partei"] = name; g["fraktion"] = name; g["chef"] = True
     s.listen = getattr(s, "listen", None) or {L: list(ps) for L, ps in W._START_LISTEN.items()}; s.listen[name] = [name]; W.setze_listen(s.listen)
+    from . import finanzen as _FI; _FI.gruender(s, name, g["milieu"])   # v338 (Lücke 43)
     s.gruendungen = getattr(s, "gruendungen", 0) + 1
     s.melde(f"{g['name']} gründet {name} für eine Lücke von {sitze:.1f} Sitzen ({m0})")
 

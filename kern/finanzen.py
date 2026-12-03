@@ -218,3 +218,39 @@ def nach_wahl(s, ergebnis_listen, anteile):
             elif not nn and anteile.get(L, 0) < _SZ.HUERDE / 3:
                 for m in f["mitglieder"]: f["mitglieder"][m] *= 0.75
     gebaeude_pruefen(s)
+
+# ---- v338 (Lücke 43) Mitglieder, Enttäuschung, Zugang durch Werbung, Gründer ----
+def gruender(s, p, milieu):
+    """Neugründungen im laufenden Spiel starten mit 100 Gründern aus Milieu und Anteil des Chefs (Ü je Milieu)."""
+    f = _konto(p, s); f["mitglieder"] = {milieu: 100.0}
+
+def enttaeuschung(s, p, verlust_je_milieu):
+    """Jeder Teil der Mitglieder verliert denselben Anteil wie seine Anhänger (Ü über den Ärger der Entscheidung, 1 % je Punkt,
+    höchstens 90 %, S)."""
+    f = getattr(s, "fin", {}).get(p)
+    if not f: return
+    for m, x in verlust_je_milieu.items():
+        if x > 0 and m in f["mitglieder"]: f["mitglieder"][m] *= 1 - min(0.9, x)
+
+def werbung_zugang(s):
+    """Im Wahlkampf je Woche Zugang aus dem Zuwachs des Wahlkampfwerts je Milieu, 0,000005 mal Faktor (Mittel 3, Ü) mal Zuwachs mal
+    Stimmung (1 plus Empörung durch 50) mal Anhänger mal Lücke zur Obergrenze."""
+    wk = getattr(s, "wk", None)
+    if not wk: return
+    alt = s.__dict__.setdefault("_werbung_alt", {})
+    for L, d in wk["listen"].items():
+        Wd = wk["w"].get(L)
+        if not Wd: continue
+        p = d["ps"][0]; f = s.fin.get(p)
+        if not f: continue
+        an = anhaenger(s, p) or 0.0; ober = 0.15 * an
+        n = sum(f["mitglieder"].values())
+        if not an or n >= ober: continue
+        vert = (getattr(s, "wahl_milieu", {}) or {}).get(L, {}); tot = sum(vert.values()) or 1.0
+        for m in W.MIL:
+            w = sum(v for (r, mm), v in Wd["feld"].items() if mm == m) + Wd["netz"].get(m, 0.0)
+            zu = max(0.0, w - alt.get((L, m), 0.0)); alt[(L, m)] = w
+            if not zu: continue
+            stim = 1 + getattr(s, "empoerung", {}).get(m, 0.0) / 50
+            neu = 0.000005 * 3 * zu * stim * an * vert.get(m, 0.0) / tot * (1 - n / ober)
+            if neu > 0: f["mitglieder"][m] = f["mitglieder"].get(m, 0.0) + neu
