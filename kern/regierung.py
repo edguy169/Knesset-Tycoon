@@ -79,7 +79,7 @@ def bilden(seed, s=None):
         P, T = _V.teile(rt["combo"])
         rt["combo"] = P; rt["tolerierer"] = T; rt.setdefault("marks", {})
         return rt
-    finally: sys.argv = alt
+    finally: sys.argv = alt; _V.LETZTER[0] = False   # v338 (Lücke 171)
 import os as _os
 AUS_REG = set((_os.environ.get("KT_AUS") or "").split(","))
 

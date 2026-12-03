@@ -350,6 +350,7 @@ def _wille(f, kopf):
     import sys
     A = sys.modules["abgeleitet"]; p = _V.HAUPT[f]; typ = _V.CH[f]["typ"]
     rw = {"Klientel": 20, "Brücke": 20, "Programm": 0, "Personen": 0, "Protest": -20}.get(A.TYP.get(p, "Programm"), 0)
+    if A.TYP.get(p) == "Protest" and _V.SITZE.get(f, 0) >= 15: rw = 0   # v338 (Lücke 171) ab 15 Sitzen 0
     rw += {"Karrierist": 10, "Strippenzieher": 5, "Loyalist": 0, "Egoist": 0, "Überzeugter": -5, "Volkstribun": -10}.get(typ, 0)
     rw += 10 if (f == kopf or _V.LAGER.get((f, kopf))) else -10
     return rw

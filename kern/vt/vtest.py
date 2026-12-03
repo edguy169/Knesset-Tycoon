@@ -242,7 +242,7 @@ def summe(f, kopf, combo, halter, gesetz, tol=(), tolq=()):
     rw += {"Karrierist": 10, "Strippenzieher": 5, "Loyalist": 0, "Egoist": 0, "Überzeugter": -5, "Volkstribun": -10}[typ]
     rw += 10 if (f == kopf or LAGER[(f, kopf)]) else -10
     # v338 (Lücke 35) Umfrage, je Sitz mehr als jetzt −2, je Sitz weniger +2. Unmut über die alte Regierung, ab Empörung 50 je Punkt +1, höchstens 30
-    if f != kopf and f in UMFRAGE_SITZE: rw += -2 * (UMFRAGE_SITZE[f] - SITZE.get(f, 0))
+    if f != kopf and f in UMFRAGE_SITZE: rw += -2 * (UMFRAGE_SITZE[f] - SITZE.get(f, 0)) * (2 if LETZTER[0] else 1)   # v338 (Lücke 171) im letzten Versuch doppelt
     if f != kopf and kopf != ALTER_KOPF[0]: rw += UNMUT.get(f, 0.0)
     if tolerierer: rw *= 0.5
     s = rw
@@ -449,7 +449,7 @@ def sondierung():
     return marks
 
 PRAES = [None]
-UMFRAGE_SITZE = {}; UNMUT = {}; ALTER_KOPF = [None]   # v338 (Lücke 35) vom Spiel gesetzt   # v338 Funktion (Kandidaten, Empfehlungen) -> wen der Präsident zuerst beauftragt
+UMFRAGE_SITZE = {}; UNMUT = {}; ALTER_KOPF = [None]; LETZTER = [False]   # v338 (Lücke 35) vom Spiel gesetzt   # v338 Funktion (Kandidaten, Empfehlungen) -> wen der Präsident zuerst beauftragt
 
 def teile(c):
     """Schlüssel einer Option in Partner und Tolerierer trennen (Tolerierer mit ~)."""
@@ -764,9 +764,10 @@ def formation_tol(seed, log=False):
     def hv(f, kopf):
         if (f, kopf) not in verdeckt: verdeckt[(f, kopf)] = K('VERDECKT', 0.5) * (rnd.uniform(-10, 10) + rnd.uniform(-10, 10))
         return verdeckt[(f, kopf)]
+    gesamt = sum(n for _, n in versuche)
     for kopf, n in versuche:
         for v in range(n):
-            nr += 1
+            nr += 1; LETZTER[0] = nr == gesamt
             mehr = [c for c, m in marks.items() if c[0] == kopf and alle_ok(m) and not teile(c)[1]]
             if "--minderheit_nach_scheitern" in sys.argv and all(c in fehl for c in mehr):
                 if kopf not in _MIN: _MIN[kopf] = minderheit_marks(kopf)
