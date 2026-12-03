@@ -67,6 +67,7 @@ def _wahltag(s, listen):
         waehler.setze_listen(listen)
 
 def knessetwahl(s):
+    s.erst_seit_wahl = {}   # v338 (Abweichung 71) Beweglichkeit der Erstwähler gilt bis zur nächsten Wahl
     listen = getattr(s, "listen", None)
     if listen:
         anteile, bet = _wahltag(s, listen)

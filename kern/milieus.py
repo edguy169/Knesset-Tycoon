@@ -192,6 +192,10 @@ def woche(s):
     from . import themen as TH
     Z = Z + TH.nutzen(s)                                       # aktuelle Themen
     Z = Z + regionales_personal(s)                             # v338 (Abweichung 66)
+    # v338 (Abweichung 71) Kandidat wirkt bei Erstwählern anderthalbfach, nach ihrem Anteil seit der letzten Wahl
+    es = getattr(s, "erst_seit_wahl", {}) or {}
+    if es and W.V.get("cand_p") is not None and np.shape(W.V["cand_p"]) == Z.shape:
+        for g, (m, a) in enumerate(W.GRUPPEN): Z[g] += 0.5 * min(1.0, es.get(m, 0.0)) * np.asarray(W.V["cand_p"])[g]
     W.ZUSATZ = Z
 
 def regionales_personal(s):

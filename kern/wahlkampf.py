@@ -189,7 +189,9 @@ def wirkung(s):
                 mob = min(1.0, MOBIL * (_wert_feld(Wd, r, m) * NETZ[m] / 50 + _wert_netz(Wd, m))) * ue
                 if mob > 0: MM.MOB_WK.setdefault((m, r), {})[L] = mob
             if zus > 0:
-                for p in d["ps"]: W.WAHLKAMPF[(m, p)] = max(W.WAHLKAMPF.get((m, p), 0.0), zus * ue)
+                # v338 (Abweichung 71) Erstwähler bis zur nächsten Wahl anderthalbfach beweglich, nach ihrem Anteil im Milieu
+                beweg = 1 + 0.5 * min(1.0, (getattr(s, "erst_seit_wahl", {}) or {}).get(m, 0.0))
+                for p in d["ps"]: W.WAHLKAMPF[(m, p)] = max(W.WAHLKAMPF.get((m, p), 0.0), zus * ue * beweg)
 
 def ende(s):
     s.wk = None; W.WAHLKAMPF.clear(); MM.MOB_WK.clear()

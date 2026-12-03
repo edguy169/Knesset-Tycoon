@@ -79,6 +79,20 @@ def faktoren(s, von, nach, r=None):
         f *= s.land.get("infra", 60.0) / 60.0   # v338 (Lücke 74) mal Zustand von Straßen und Bahn durch Start
     return max(0.5, min(2.0, f))
 
+def praegung(s):
+    """v338 (Abweichung 71) jedes Jahr verschiebt sich die Spanne eines Milieus um den Anteil der Erstwähler mal der Stimmung der Achse
+    in den Jahren davor (die Strömung, die gerade gilt). Bei den Jungen bleibt dieser Teil, er geht in die Grundspanne ein."""
+    import kern.milieus as MI
+    sa = getattr(s, "stroemung", {}); s0 = getattr(s, "spannen0", None)
+    if not s0: return
+    for a in "SNRWF":
+        dax = sum(r[0] * 0.5 ** r[1] for r in sa.get(a, []))
+        if abs(dax) < 0.1: continue
+        for m in LD.MIL:
+            q = getattr(s, "erst_anteil", {}).get(m, 0.0)
+            lo, hi = s0[m][a]; s0[m][a] = (max(-100.0, lo + q * dax), min(100.0, hi + q * dax))
+    s.stroemung_gerechnet = None   # beim nächsten Monatsersten neu rechnen
+
 def jahr(s):
     bildung(s)
     reg = W.M.D["regionen"]
@@ -117,6 +131,17 @@ def jahr(s):
         else: neu_m[m] += x
     for m, x in neu_m.items():
         for r in reg: alle[r][m] += x * alle[r][m] / milsum[m]
+    # v338 (Abweichung 71, Doc Erstwähler) Bindung, sie bringen nur die halbe Bindung ihrer Herkunftsgruppe mit, die Bindung der
+    # Zielgruppe ist das gewichtete Mittel. Beweglichkeit und Prägung über den Anteil der Erstwähler je Milieu
+    import numpy as _np
+    vg = dict(zip(W.PAARE, W.VG)); ea = s.__dict__.setdefault("erst_seit_wahl", {}); s.erst_anteil = {}
+    for m, x in neu_m.items():
+        if milsum[m] <= 0: continue
+        q = x / (milsum[m] + x); s.erst_anteil[m] = q; ea[m] = ea.get(m, 0.0) + q
+        for k in vg:
+            if k[0] == m: vg[k] *= (1 - q) + 0.5 * q
+    W.VG = _np.array([vg[k] for k in W.PAARE])
+    praegung(s)
     # Sterbefälle, Rentner mal Grundrate mal 1,1 hoch (Lebenserwartung beim Start minus jetzt), 2015 etwa 44.500
     rent = {m: milsum[m] * LD.PROFIL[m]["re"] / 100 for m in LD.MIL}
     rate = 44500 / sum(rent.values()); tote = 0.0
