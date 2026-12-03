@@ -489,8 +489,9 @@ def zwischenfaelle(s, rnd):
 def spannung(s, L):
     for m in MIL:
         an = W.M.D["anteile"][m]
-        aerg = sum(-r[1] * 0.5 ** ((r[3] if len(r) > 3 else 0) / 1.0) for r in s.reize if r[0] == m and r[1] < 0)
-        fr = sum(r[1] * 0.5 ** ((r[3] if len(r) > 3 else 0) / 1.0) for r in s.reize if r[0] == m and r[1] > 0)
+        # v338 (Befund 98, Vorschlag wartet auf Entscheidung) nur Ärger und Freude gegen die Regierung, wie beim Auslöser von Protesten
+        aerg = sum(-r[1] * 0.5 ** ((r[3] if len(r) > 3 else 0) / 1.0) for r in s.reize if r[0] == m and r[1] < 0 and r[2] == "regierung")
+        fr = sum(r[1] * 0.5 ** ((r[3] if len(r) > 3 else 0) / 1.0) for r in s.reize if r[0] == m and r[1] > 0 and r[2] == "regierung")
         v = (an["kompr"] + an.get("boykott", 0)) * 100 + 1.5 * aerg - fr
         if m == "Arabische Bürger": v += bedrohung(s, "Judäa und Samaria") - 35
         v += spannung_gesetze(s).get(m, 0.0)   # v338 (Lücke 48)
@@ -527,6 +528,8 @@ def proteste(s, rnd):
             if ax in ("R", "N", "F"): from . import milieus as _MI; _MI.polarisierung(s, ax, 3)   # v338 (Lücke 27) Streit polarisiert (S)
         sp = s.spannung[m]
         if m in getattr(s, "unruhen", {}): continue
+        # v338 (Befund 98, Vorschlag wartet auf Entscheidung) nach dem Ende von Unruhen 6 Monate Pause für das Milieu (Ü, wie bei Kennzahlen)
+        if s.datum < getattr(s, "unruhe_pause", {}).get(m, s.datum): continue
         if sp > 70 and rnd.random() < (sp - 70) / 30 * 0.25 * GEWALTNEIGUNG[m]:
             unruhen_beginnen(s, m, rnd)
 
@@ -1224,7 +1227,9 @@ def unruhen_beginnen(s, m, rnd):
 
 def unruhen_woche(s):
     for m, bis in list(getattr(s, "unruhen", {}).items()):
-        if s.datum >= bis: del s.unruhen[m]; s.melde(f"Unruhen {m} enden")
+        if s.datum >= bis:
+            del s.unruhen[m]; s.melde(f"Unruhen {m} enden")
+            s.__dict__.setdefault("unruhe_pause", {})[m] = s.datum + datetime.timedelta(days=182)   # v338 (Befund 98, Vorschlag)
 
 
 def anschlag_von_aussen(s, rnd):
