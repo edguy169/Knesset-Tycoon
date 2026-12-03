@@ -107,6 +107,35 @@ def lage_bremse(s, g, m):
         if k in dr and any(x == g for x, _ in gs): best = max(best, dr[k])
     return 1.0 - best
 
+def einbringen_groll(s, g, d, f):
+    """v338 (Lücke 36, Doc Austritt Zeile Groll) Bringt eine Partei das Gesetz selbst ein, zählt schon das Einbringen gegen sie voll."""
+    ax = A.G[g]["achsen"]
+    if not ax: return
+    vorher, nach = {}, {}
+    for a, e in ax.items():
+        if e["betrag"]: vorher[a] = e["start"]; nach[a] = e["start"] + d * 10.0
+        else:
+            i = max(0, min(len(e["opts"]) - 1, e["start"] + d)); vorher[a] = e["opts"][e["start"]][1]; nach[a] = e["opts"][i][1]
+    for p in aktive(s):
+        if p["fraktion"] != f: continue
+        m = p["milieu"] if p["milieu"] in W.M.D["gewichte"] else None
+        for a in ax:
+            if abs(nach[a] - p["pos"][a]) <= abs(vorher[a] - p["pos"][a]): continue
+            st = (_stufe_milieu(m, a) if m else 15) * lage_bremse(s, g, m)
+            groll_partei(p, p["partei"], st * ENTSCH[p["typ"]] * ANTF[p["anteil"]])
+
+def koalition_groll(s):
+    """v338 (Lücke 36) Koalition mit einer Partei, die für das Milieu eines Politikers verhasst ist, auch als Tolerierer.
+    +30 gegen die eigene Partei und +30 gegen ihren Chef, der mit ihr koaliert."""
+    koal = tuple(s.regierung.get("koalition") or ()) + tuple(s.regierung.get("tolerierer") or ())
+    for p in aktive(s):
+        if p["fraktion"] not in koal or p["milieu"] not in A.REL: continue
+        verhasst = [f for f in koal if f != p["fraktion"] and any(A.REL[p["milieu"]].get(z, 0) <= -2 for z in A.ZIEL.get(_V.HAUPT.get(f), []))]
+        if not verhasst: continue
+        groll_partei(p, p["partei"], 30 * ANTF[p["anteil"]])
+        ch = chef(s, p["partei"])
+        if ch and ch is not p: groll_person(p, ch["name"], 30 * ANTF[p["anteil"]])
+
 def entscheidung(s, g, vorher, dafuer):
     """Ein Gesetz ist durch. Wer in einer Fraktion sitzt, die dafür stimmte, und auf einer Achse weiter weg ist als vorher,
     bekommt Groll gegen die Partei (Kern +30, Neben +15, Rand +5), Kernachse auch +15 gegen den Chef. Ebenso die Gruppen."""
@@ -122,6 +151,17 @@ def entscheidung(s, g, vorher, dafuer):
             if st == 30:
                 ch = chef(s, p["partei"])
                 if ch and ch is not p: groll_person(p, ch["name"], 15 * UEBERG[p["typ"]] * ANTF[p["anteil"]])
+    # v338 (Lücke 36) Entscheidung gegen eine Kernachse durch eine Partei aus dem eigenen Lager, +15 gegen deren Chef
+    for p in aktive(s):
+        if not p["fraktion"] or p["fraktion"] in dafuer: continue
+        m = p["milieu"] if p["milieu"] in W.M.D["gewichte"] else None
+        if not m: continue
+        kern = [a for a in ax if _stufe_milieu(m, a) == 30 and abs(nach[a] - p["pos"][a]) > abs(vorher[a] - p["pos"][a])]
+        if not kern: continue
+        for f in dafuer:
+            if f in _V.F and _V.LAGER.get((p["fraktion"], f)):
+                ch = chef(s, _V.HAUPT[f])
+                if ch and ch is not p: groll_person(p, ch["name"], 15 * ANTF[p["anteil"]])
     for f in dafuer:
         for m, w in mitglieder_milieu(f).items():   # v337 (68) Gruppen der Mitglieder statt der Wähler
             if w < 0.05 or m not in W.M.D["spannen"]: continue

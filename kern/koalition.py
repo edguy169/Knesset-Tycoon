@@ -15,6 +15,7 @@ def start(s, r):
     s.zufrieden = {}; s.runden = {f: 0 for f in r["combo"]}; s.erledigt = getattr(s, "erledigt", {})
     m = (r.get("marks") or {}).get(r["combo"], {})
     s.regierung["tolerierer"] = tuple(r.get("tolerierer") or ())
+    from . import politiker as _PO; _PO.koalition_groll(s)   # v338 (Lücke 36)
     if s.regierung["tolerierer"]: s.regierung["minderheit"] = True
     for f in r["combo"][1:]:
         summe = m.get(f, (True, 0.0))[1]
@@ -104,6 +105,7 @@ def einbringen(s):
             if dafuer > dagegen and (g not in GZ.A.GRUND61 or dafuer >= 61) and not any(c == "schwarz" for c, v in fa.values()):
                 for h, v in abzug.items():
                     if h in s.zufrieden: s.zufrieden[h] = max(0.0, s.zufrieden[h] + v)   # Abzug für den Eingriff (v ist negativ)
+                from . import politiker as _PO; _PO.einbringen_groll(s, g, d, f)   # v338 (Lücke 36)
                 s.laufend = (f, g, d, s.datum + datetime.timedelta(weeks=4)); s.melde(f"{f} bringt {g} ein"); return
         s.melde(f"{f} passt")
 
