@@ -13,6 +13,9 @@ GEGNER = ("Hamas", "Hisbollah", "Iran", "Judäa und Samaria")
 PARTNER = ("USA", "EU", "Russland", "Golfstaaten", "Ägypten und Jordanien", "Autonomiebehörde")
 # Auslöser: Bedingung über den Stand der Gesetze, Stärken je Einheit
 AUSLOESER = {
+    # v338 (Lücke 78) Angriff auf das Atomprogramm oder Kommandeure des Iran
+    "Einsatz gegen den Iran": (lambda s: bool(s.einsatz) and s.einsatz["ziel"] == "Iran",
+                  {"Hamas": 1, "Hisbollah": 2, "USA": (2, -1), "EU": 1, "Russland": 2, "Golfstaaten": 1, "Ägypten und Jordanien": 1}),
     "Annexion": (lambda s: (_opt(s, "Zukunft von Judäa und Samaria") or 0) >= 4,
                  {"Hamas": 2, "Hisbollah": 1, "Iran": 1, "Judäa und Samaria": 3, "USA": (3, 1), "EU": 3, "Russland": 1, "Golfstaaten": 3,
                   "Ägypten und Jordanien": 3, "Autonomiebehörde": 3}),
@@ -78,6 +81,8 @@ def woche(s):
                 if e in GEGNER: LD.reiz_bedrohung(s, e, p, rot=True)
                 else: s.beziehung[e]["reize"].append([-p * (fak if e in PARTNER else 1.0)])
             s.melde(f"Rote Linie: {k}")
+            if k == "erzwungene Umsiedlung":   # v338 (Lücke 78) Ägypten und Jordanien fallen sofort unter 20
+                b = s.beziehung["Ägypten und Jordanien"]; b["grund"] = min(b["grund"], 19.0); b["reize"] = [r for r in b["reize"] if r[0] < 0]
         elif not an and k in s.rot_aktiv:
             del s.rot_aktiv[k]
     # Dauerreiz: solange der Auslöser besteht, bleibt die Hälfte (Ü: als Abzug vom Grundwert der Woche, nicht kumuliert)
@@ -103,5 +108,30 @@ def kipppunkte(s):
     aj = LD.beziehung(s, "Ägypten und Jordanien")
     if not K["aj_eingefroren"] and aj < 20: K["aj_eingefroren"] = True; s.melde("Ägypten und Jordanien frieren den Frieden ein")
     elif K["aj_eingefroren"] and aj >= 30: K["aj_eingefroren"] = False
+    # v338 (Lücke 78) unter 10 Truppen an den Grenzen, die Sicherheitslage im Süden, Norden und in Judäa und Samaria steigt
+    if aj < 10 and hasattr(s, "lage_reize"):
+        if not K.get("aj_truppen"): K["aj_truppen"] = True; s.melde("Ägypten und Jordanien ziehen Truppen an den Grenzen zusammen")
+        for r in ("Restregion Süd", "Be'er Scheva", "Restregion Nord", "Westjordanland"):
+            if r in s.lage_reize: s.lage_reize[r].append([2.0])
+    elif K.get("aj_truppen") and aj >= 15: K["aj_truppen"] = False
+    # bei 0 mit erzwungener Umsiedlung oder Annexion von ganz Judäa und Samaria wird der Friedensvertrag gekündigt, Krieg selten möglich
+    ausl = "erzwungene Umsiedlung" in s.rot_aktiv or (_opt(s, "Zukunft von Judäa und Samaria") or 0) >= 5
+    if aj <= 0 and ausl and not K.get("frieden_gekuendigt"):
+        K["frieden_gekuendigt"] = True; s.melde("Ägypten und Jordanien kündigen den Friedensvertrag, die Gaslieferungen enden")
+    elif K.get("frieden_gekuendigt") and not (aj <= 0 and ausl): K["frieden_gekuendigt"] = False
+    if K.get("frieden_gekuendigt") and s.zufall.random() < 1 - 0.9 ** (1 / 52):
+        s.melde("Krieg mit Ägypten und Jordanien"); LD._anschlag_aerger(s, 60, "Hamas")   # (Ü) ohne eigenes Ziel im Einsatzfenster
+        for r in ("Restregion Süd", "Be'er Scheva", "Restregion Nord", "Westjordanland"):
+            if r in s.lage_reize: s.lage_reize[r].append([30.0])
     if not K["golf_abkommen"] and LD.beziehung(s, "Golfstaaten") > 60 and "Annexion" not in s.rot_aktiv:
         K["golf_abkommen"] = True; s.melde("Normalisierungsabkommen mit Golfstaaten")
+
+
+def un_rede(s):
+    """v338 (Lücke 78) Rede vor der UN-Vollversammlung als fester Termin jedes Jahr Ende September. Ein Ministerpräsident mit harter
+    Linie bei Sicherheit (ab 40, S) hält eine scharfe Rede, rote Linie bei USA und EU mit Stärke 1."""
+    koal = s.regierung.get("koalition") or ()
+    if not koal: return
+    if LD.A.POS[LD._V.HAUPT[koal[0]]]["S"] >= 40:
+        for e in ("USA", "EU"): s.beziehung[e]["reize"].append([-_staerke(s, 1)])
+        s.melde("Scharfe Rede des Ministerpräsidenten vor der UN")

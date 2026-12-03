@@ -156,6 +156,7 @@ def woche(s):
     ende = s.datum + datetime.timedelta(days=6)
     ereignisse.woche(s, s.zufall)                    # 1 Ereignisse
     rotelinien.woche(s)
+    if s.datum.month == 9 and 24 <= s.datum.day <= 30: rotelinien.un_rede(s)   # v338 (Lücke 78)
     land.woche(s, s.zufall)                          # 2 Land rechnet
     from . import verhaeltnisse as _VH; _VH.woche(s)   # v338 (Lücke 28) Verschiebungen klingen ab
     milieus.bezug_woche(s)                           # v338 (Lücke 23) Bezugswerte der Beträge
