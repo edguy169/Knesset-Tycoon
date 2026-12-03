@@ -91,22 +91,45 @@ TG = {"Loyalist": (1, 1, 1), "Karrierist": (0.5, 2, 1), "Egoist": (0.5, 1.5, 1.5
 GEWICHT_R = {"Verteidigung": 3, "Finanzen": 3, "Außen": 3, "Justiz": 2, "Bildung": 2, "Inneres": 2, "Bau, Verkehr und Infrastruktur": 2,
              "Gesundheit": 1, "Wirtschaft und Soziales": 1, "Religionsangelegenheiten": 1}
 
+def _wille(f, kopf):
+    """Regierungswille aus Block 1 (Parteityp, Typ des Chefs, Lager), wie in der Summe der Verhandlung."""
+    import sys
+    A = sys.modules["abgeleitet"]; p = _V.HAUPT[f]; typ = _V.CH[f]["typ"]
+    rw = {"Klientel": 20, "Brücke": 20, "Programm": 0, "Personen": 0, "Protest": -20}.get(A.TYP.get(p, "Programm"), 0)
+    rw += {"Karrierist": 10, "Strippenzieher": 5, "Loyalist": 0, "Egoist": 0, "Überzeugter": -5, "Volkstribun": -10}.get(typ, 0)
+    rw += 10 if (f == kopf or _V.LAGER.get((f, kopf))) else -10
+    return rw
+
 def neuwahlanreiz(s):
-    """Neuwahlanreiz je Fraktion (S, Übergang): Gewinn an Sitzen nach der letzten Umfrage gegen das, was sie jetzt hält,
-    mal Restzeit. Fehlen noch Chance zu regieren und Regierungswille."""
-    if not s.umfragen: return {}
-    poll = {FRAKTION_DER_LISTE[L]: n for L, n in s.umfragen[-1][1].items() if L in FRAKTION_DER_LISTE}
-    sz = sitze_f(s); koal = s.regierung["koalition"]; halter = s.regierung.get("ressorts") or {}
+    """Neuwahlanreiz je Fraktion nach dem Doc (v337, 67). Gewinn sind die Sitze nach der letzten Umfrage minus die jetzigen
+    je Sitz 5 mal Stimmengewicht, dazu die erwarteten Ämter danach, also Sitzanteil an 61 mal 20 mal Chance zu regieren,
+    je Punkt 5 mal Ämtergewicht, dazu der Regierungswille mal der Chance zu regieren. Verlust sind die Ressorts, der
+    Ministerpräsident und für Regierungsparteien ihr Regierungswille. Bei wackelnder Mehrheit zählt der Verlust für den Kopf
+    halb, ohne Mehrheit für keinen. Ü: die Chance zu regieren ist 1, wenn das Lager des Ministerpräsidenten in der Umfrage
+    61 Sitze hat und die Partei dazugehört, sonst 0,5 im eigenen Lager und 0,2 außerhalb (S)."""
+    if not s.umfragen or not s.regierung.get("koalition"): return {}
+    poll = {}
+    for L, n in s.umfragen[-1][1].items():
+        if L in FRAKTION_DER_LISTE: poll[FRAKTION_DER_LISTE[L]] = poll.get(FRAKTION_DER_LISTE[L], 0) + n
+    sz = sitze_f(s); koal = s.regierung["koalition"]; kopf = koal[0]; halter = s.regierung.get("ressorts") or {}
     t = s.termine.get("knesset"); rest = max(0.0, (t - s.datum).days / (4 * 365)) if t else 0.0
+    lager_poll = sum(n for f, n in poll.items() if f == kopf or _V.LAGER.get((f, kopf)))
+    mehrheit = sum(sz.get(x, 0) for x in koal)
+    fest = sum(sz.get(x, 0) for x in koal if x == kopf or x not in getattr(s, "zufrieden", {}) or stufe(s.zufrieden[x], _V.CH[x]["typ"]) < 3)
     out = {}
     for f, n in sz.items():
         if not n: continue
         tg = TG[_V.CH[f]["typ"]]
-        gewinn = (poll.get(f, 0) - n) * 5 * tg[2]
+        im_lager = f == kopf or _V.LAGER.get((f, kopf))
+        chance = (1.0 if lager_poll >= 61 else 0.5) if im_lager else 0.2
+        neu_s = poll.get(f, 0)
+        gewinn = (neu_s - n) * 5 * tg[2] + neu_s / 61 * 20 * chance * 5 * tg[1] + _wille(f, kopf) * chance
         verlust = 0.0
         if f in koal:
-            verlust = sum(GEWICHT_R[r] for r, h in halter.items() if h == f) * 5 * tg[1]
-            if f == koal[0]: verlust += 50 * (3 if _V.CH[f]["typ"] == "Egoist" else tg[1])
+            verlust = sum(GEWICHT_R[r] for r, h in halter.items() if h == f) * 5 * tg[1] + _wille(f, kopf)
+            if f == kopf: verlust += 50 * (3 if _V.CH[f]["typ"] == "Egoist" else tg[1])
+            if mehrheit < 61: verlust = 0.0
+            elif f == kopf and fest < 61: verlust *= 0.5
         out[f] = (gewinn - verlust) * rest
     return out
 
@@ -187,6 +210,8 @@ def woche(s, neuwahl):
     anreiz = getattr(s, "anreiz", {})
     if s.datum >= s.bestaetigung and not wahlpause:
         ja = sum(sz[x] for x in s.regierung["koalition"] if x == s.regierung["koalition"][0] or (stufe(s.zufrieden.get(x, 60.0), _V.CH[x]["typ"]) < 3 and anreiz.get(x, 0) <= 10))
-        s.melde(f"jährliche Bestätigung {ja} dafür")
-        if ja < 61: s.melde("Bestätigung gescheitert"); neuwahl(s); return
+        nein = [f"{x} (Stufe {stufe(s.zufrieden.get(x, 60.0), _V.CH[x]['typ'])}, Anreiz {anreiz.get(x, 0):.0f})" for x in s.regierung["koalition"][1:]
+                if not (stufe(s.zufrieden.get(x, 60.0), _V.CH[x]["typ"]) < 3 and anreiz.get(x, 0) <= 10)]
+        s.melde(f"jährliche Bestätigung {ja} dafür" + (", dagegen " + ", ".join(nein) if nein else ""))
+        if ja < 61: s.melde("Bestätigung gescheitert"); s.bestaetigung += datetime.timedelta(days=365); neuwahl(s); return
         s.bestaetigung += datetime.timedelta(days=365)

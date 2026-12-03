@@ -38,7 +38,7 @@ def beschluss(s, g, vorher):
         if reiz > 0: reiz *= 0.5     # Freude halb
         if reiz < -0.05:
             s.letzter_aerger = getattr(s, "letzter_aerger", {}); s.letzter_aerger[m] = (g, getattr(s, "_d", 1))
-        if abs(reiz) > 0.05: s.reize.append([m, reiz, "regierung"])
+        if abs(reiz) > 0.05: s.reize.append([m, reiz, "regierung", 0.0, None, "beschluss"])   # v337 Herkunft für Proteste
 
 def laune(s):
     """Laune je Gruppe (Milieu, Anteil) mit Abklingen nach Anteil, aus den Reizen mit ihrem Alter."""
@@ -47,7 +47,7 @@ def laune(s):
     for r in s.reize:
         m, wert, gegen, alter = r[0], r[1], r[2], r[3] if len(r) > 3 else 0.0
         if gegen != "regierung": continue          # Reize für eine einzelne Partei laufen über partei_laune
-        for a in ANT: L[(m, a)] += wert * 0.5 ** (alter / (r[4] if len(r) > 4 else HALBWERT[a]))
+        for a in ANT: L[(m, a)] += wert * 0.5 ** (alter / (r[4] if len(r) > 4 and r[4] else HALBWERT[a]))
     from . import land as LD
     for (m, a) in L: L[(m, a)] += LD.ergebnis(s, m)          # Teil Ergebnis (Lebenslagen gegen Bezugswert)
     return L
@@ -56,7 +56,7 @@ def woche(s):
     for r in s.reize:
         if len(r) < 4: r.append(0.0)
         r[3] += 1 / 52
-    s.reize = [r for r in s.reize if abs(r[1]) * 0.5 ** (r[3] / (r[4] if len(r) > 4 else 2.0)) > 0.05]
+    s.reize = [r for r in s.reize if abs(r[1]) * 0.5 ** (r[3] / (r[4] if len(r) > 4 and r[4] else 2.0)) > 0.05]
     L = laune(s)
     for m in W.MIL:
         an = W.M.D["anteile"][m]; tot = sum(an[a] for a in ANT)
@@ -100,7 +100,7 @@ def woche(s):
     # Reize für eine einzelne Partei (Sammlung beim Eintritt in eine Einheitsregierung, v328), Faktor wie beim Regierungschef
     for r in s.reize:
         if r[2] == "regierung": continue
-        f = r[2]; wert = r[1] * 0.5 ** (r[3] / (r[4] if len(r) > 4 else 1.0))
+        f = r[2]; wert = r[1] * 0.5 ** (r[3] / (r[4] if len(r) > 4 and r[4] else 1.0))
         for p in _V.MITGLIEDER.get(f, [_V.HAUPT.get(f, f)]):
             if p not in W.PARTEIEN: continue
             j = W.PARTEIEN.index(p)

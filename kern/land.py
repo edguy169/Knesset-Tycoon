@@ -314,7 +314,7 @@ def spannung(s, L):
 def proteste(s, rnd):
     for m in MIL:
         an = W.M.D["anteile"][m]; hart = an["prinz"] + an["kompr"]
-        aerg = sum(-r[1] for r in s.reize if r[0] == m and r[1] < 0 and r[2] == "regierung" and (len(r) < 4 or r[3] < 0.25))   # frischer Ärger aus Beschlüssen, v337 nur gegen die Regierung
+        aerg = sum(-r[1] for r in s.reize if r[0] == m and r[1] < 0 and len(r) > 5 and r[5] == "beschluss" and r[3] < 0.25)   # frischer Ärger aus Beschlüssen (Doc), v337 nur Beschlüsse
         k = ("gesetz", m)
         if k in s.proteste:
             if aerg <= 5: del s.proteste[k]; s.melde(f"Protest {m} endet"); continue
