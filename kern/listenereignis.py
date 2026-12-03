@@ -111,6 +111,14 @@ def sitze_an_fraktionen(s, sitze_listen):
         for p in sorted(roh, key=lambda p: -(roh[p] - fest[p]))[: n - sum(fest.values())]: fest[p] += 1
         je_partei.update(fest)
         if not n: continue
+        form = (getattr(s, "listen_form", None) or {}).get("+".join(sorted(ps)), True)
+        if len(ps) > 1 and form is False:
+            # v338 (Lücke 29) Liste ohne Fraktion, gleich nach der Wahl getrennte Fraktionen wie vereinbart
+            for p in ps:
+                if not fest.get(p): continue
+                fp = _fraktion_fuer([p], V); name = p if p not in s.listen else f"{p} (Fraktion)"
+                FRAKTION_DER_LISTE[name] = fp; aus[name] = aus.get(name, 0) + fest[p]; FRAKTION_DER_PARTEI[p] = fp
+            continue
         f = _fraktion_fuer(ps, V)
         name = next((x for x, g in FRAKTION_DER_LISTE.items() if g == f), None) or L
         if name != L: FRAKTION_DER_LISTE[L] = f
@@ -122,3 +130,35 @@ def sitze_an_fraktionen(s, sitze_listen):
     for f in _V.F: _V.SITZE[f] = 0
     s.sitze_parteien = je_partei
     return aus
+
+
+def trennung(s):
+    """v338 (Lücke 29, Doc Trennung) Liste mit Fraktion. Eine Partei tritt aus, wenn ihr Chef ab Groll 60 gegen den Chef der
+    Fraktion hegt. Ihre Sitze bilden eine eigene Fraktion, sie geht in die Opposition (Ü). Gedächtnis −20 bei beiden.
+    Ü: die Trennung über eine blockierte Koalition und über die Fraktionszufriedenheit fehlt noch."""
+    from . import politiker as PO, gedaechtnis
+    from .politiker import FRAKTION_DER_PARTEI
+    sp = getattr(s, "sitze_parteien", None) or {}
+    for L, f in list(FRAKTION_DER_LISTE.items()):
+        ps = _V.MITGLIEDER.get(f) or []
+        if len(ps) < 2 or not s.sitze.get(L): continue
+        kopf = _V.HAUPT[f]; ck = PO.chef(s, kopf)
+        if not ck: continue
+        for p in ps:
+            if p == kopf or not sp.get(p): continue
+            c = PO.chef(s, p)
+            if not c or c["groll_person"].get(ck["name"], 0.0) < 60: continue
+            n = min(int(round(sp[p])), s.sitze[L] - 1)
+            if n <= 0: continue
+            V = partei_anteile(s); fp = _fraktion_fuer([p], V); name = p if p not in (s.listen or {}) else f"{p} (Fraktion)"
+            s.sitze[L] -= n; s.sitze[name] = s.sitze.get(name, 0) + n; FRAKTION_DER_LISTE[name] = fp; FRAKTION_DER_PARTEI[p] = fp
+            _V.MITGLIEDER[f] = [x for x in ps if x != p]
+            for q in PO.aktive(s, p): q["fraktion"] = fp
+            gedaechtnis.aendern(s, fp, f, -20); gedaechtnis.aendern(s, f, fp, -20)
+            s.melde(f"{p} verlässt die Fraktion {f} (Groll {c['groll_person'][ck['name']]:.0f})")
+            from .regierung import setze_sitze
+            setze_sitze(s.sitze)
+            for L2, n2 in s.sitze.items():
+                f2 = FRAKTION_DER_LISTE.get(L2)
+                if f2: _V.SITZE[f2] = n2
+            return

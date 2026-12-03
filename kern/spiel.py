@@ -177,6 +177,7 @@ def woche(s):
             from . import parteien as _PA; _PA.haltung_aendern(s)   # v338 (Lücke 16)
         if s.datum.year > 2015 and "buendnis" not in AUS and not s.regierung.get("uebergang"):
             from . import buendnis; buendnis.pruefen(s)   # v338 (Lücke 9) Anschluss und Fusion
+        if getattr(s, "listen_neu", False) and not s.regierung.get("uebergang"): listenereignis.trennung(s)   # v338 (Lücke 29)
     from . import umfragen; umfragen.woche(s)
     if "personen" not in AUS:
         from . import personen; personen.woche(s, s.zufall)   # v337 (G, I)
