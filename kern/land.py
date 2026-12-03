@@ -278,8 +278,13 @@ def soziales(s):
         if "Befugnisse von Polizei und Sicherheitsdienst" in A.G: za *= faktor(s, "Befugnisse von Polizei und Sicherheitsdienst", 1, "leicht")
         za = min(100.0, za); L["aufklaerung"] += _h(2) * (za - L["aufklaerung"])
     # v338 (Lücke 75) Versorgung nach Bedarf, mehr Rentner brauchen mehr (Anteil der Rentner 2015 durch jetzt hoch 0,5, S)
-    re_jetzt = sum(PROFIL[m]["re"] for m in MIL); re0 = getattr(s, "_re0", None) or re_jetzt; s._re0 = re0
-    zv = min(100.0, 60 * verhaeltnis(s, "Gesundheitsbudget") ** 0.25 * verhaeltnis(s, "Zuzahlungen") ** -0.1 * (re0 / max(1e-6, re_jetzt)) ** 0.5)
+    # v338 (Abweichung 75, Doc Versorgung) Budget je Bedarf, Bedarf ist Einwohner plus 2 mal Rentner. Das Budget zählt schon je
+    # Einwohner, also mal Einwohner durch Bedarf gegen den Start. Rentneranteil nach den Wahlberechtigten der Milieus
+    reg_ = W.M.D["regionen"]; mt = {m: sum(R["wb"] * R["anteile"].get(m, 0) for R in reg_.values()) for m in MIL}
+    re_jetzt = sum(mt[m] * PROFIL[m]["re"] / 100 for m in MIL) / max(1.0, sum(mt.values()))
+    re0 = getattr(s, "_re0", None) or re_jetzt; s._re0 = re0
+    je_bedarf = verhaeltnis(s, "Gesundheitsbudget") * (1 + 2 * re0) / (1 + 2 * re_jetzt)
+    zv = min(100.0, 60 * je_bedarf ** 0.25 * verhaeltnis(s, "Zuzahlungen") ** -0.1)
     if L["einsatz"] == "gross": zv -= 10
     L["versorgung"] += _h(1) * (zv - L["versorgung"])
     L["trend"] += 0.2 * (9.9 - L["trend"]) / 9.9 / 52
@@ -769,7 +774,7 @@ def lebenslagen(s):
         if k in ("so", "el") and s.einsatz and s.einsatz.get("tote_woche"):
             t1 = s.einsatz.get("tote", 0); t0 = t1 - s.einsatz["tote_woche"]
             d -= 0.2 * (math.log(1 + t1) - math.log(1 + t0)) * daempfung_zensur(s)
-        if k == "re": d += 0.02 * (L["versorgung"] - 60) / 10
+        if k in ("re", "el"): d += 0.02 * (L["versorgung"] - 60) / 10   # v338 (Abweichung 75) bei Rentnern und Eltern doppelt
         else: d += 0.01 * (L["versorgung"] - 60) / 10   # v338 (Lücke 75) Versorgung wirkt auf alle Lebenslagen, halb so stark (S)
         if k in ("an", "el", "st") and hasattr(s, "wohnpreis"):   # v338 (Lücke 75) Wohnpreis auf Arbeitnehmer, Eltern, Studierende (S)
             pv = sum(s.wohnpreis[r] / WOHNPREIS0[r] for r in s.wohnpreis) / max(1, len(s.wohnpreis)); d -= 0.02 * (pv - 1) * 10
