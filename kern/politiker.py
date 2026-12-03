@@ -794,21 +794,58 @@ def summe_beitritt(s, p, partei, angebot=0.0):
     aemter = sitze / 61 * 10 * _chance_reg(s, partei)
     rang = sum(1 for q in aktive(s, partei) if q is not p and pw(q) > pw(p))
     aussicht = 20 * AMT_TYP.get(p["typ"], 1) if rang + 1 < aemter else 0.0
+    # v338 (Lücke 126/141, Doc Aussicht) eine Kandidatur bei einer Kommunalwahl zählt +10, wenn er dort der stärkste Kandidat wäre
+    if not aussicht and p["bek"] <= 50 and p.get("heimat") and not any(q is not p and q.get("heimat") == p["heimat"] and pw(q) > pw(p) and q["bek"] <= 50 and not q.get("amt") for q in aktive(s, partei)):
+        aussicht = 10 * AMT_TYP.get(p["typ"], 1)
     s_ += max(aussicht, angebot * AMT_TYP.get(p["typ"], 1))
     if partei == p["partei"]: s_ += 10 * BINDUNG_TYP.get(p["typ"], 1)
+    # v338 (Lücke 141) Parteizentrale, kleiner Bonus (S, +1 je Stufe über 1)
+    fz = (getattr(s, "fin", {}) or {}).get(partei)
+    if fz: s_ += fz.get("zentrale", 1) - 1
     ch = chef(s, partei)
     s_ -= (p["groll_partei"].get(partei, 0) + (p["groll_person"].get(ch["name"], 0) if ch else 0)) / 4
     return s_
 
+def _bringt(p): return p["bek"] / 20 * 5   # erwartete Sitze aus der Mobilisierung mal 5 (Ü Bekanntheit durch 20)
+
+def _kostet(s, partei, p):
+    """v338 (Lücke 130, Doc Anwerben Computer) nimmt der Neue einem eigenen Politiker einen Posten weg, kostet er dessen Groll
+    (kein Amt trotz Anspruch +30 mal Typ und Anteil) geteilt durch 4."""
+    f = FRAKTION_DER_PARTEI.get(partei); sitze = _V.SITZE.get(f, 0) if f else 0
+    aemter = sitze / 61 * 10 * _chance_reg(s, partei)
+    eigene = sorted([q for q in aktive(s, partei) if not q.get("chef")], key=lambda q: -pw(q))
+    rang = sum(1 for q in eigene if pw(q) > pw(p))
+    if rang + 1 >= aemter: return 0.0
+    k = int(aemter) - 1
+    if k < 0 or k >= len(eigene): return 0.0
+    q = eigene[k]
+    return 30 * UEBERG[q["typ"]] * ANTF[q["anteil"]] / 4
+
 def _nimmt(s, partei, p):
-    """Chef und Rivalen beim Anwerben. Rivale ist, wer mindestens 80 % vom Politikerwert des Chefs hat."""
+    """Chef und Rivalen beim Anwerben. Rivale ist, wer mindestens 80 % vom Politikerwert des Chefs hat und nicht loyal ist.
+    v338 (Lücken 129, 130) Karrierist und Strippenzieher rechnen Sitze mal 5 gegen 20 mal Ämtergewicht mal Chance der Herausforderung,
+    der Loyalist nimmt ohne Abzug. Immer gilt, er muss mehr bringen, als der Groll der Übergangenen durch 4 kostet."""
+    if _bringt(p) <= _kostet(s, partei, p): return False
     ch = chef(s, partei)
-    if not ch or pw(p) < 0.8 * pw(ch): return True
+    if not ch or pw(p) < 0.8 * pw(ch) or p["typ"] == "Loyalist": return True
     t = ch["typ"]
     if t in ("Egoist", "Volkstribun"): return False
-    if t in ("Karrierist", "Strippenzieher"): return p["bek"] / 20 * 5 > 20 * AMT_TYP.get(t, 1) * 0.3   # (S) Mobilisierung gegen Risiko
+    if t in ("Karrierist", "Strippenzieher"):
+        chance = pw(p) / (pw(p) + pw(ch))   # (Ü) Chance, dass der Neue herausfordert und gewinnt
+        return _bringt(p) > 20 * AMT_TYP.get(t, 1) * chance
     if t == "Überzeugter": return sum(abs(ch["pos"][a] - p["pos"][a]) for a in "SNRWF") / 5 <= 25
     return True
+
+def spitze_anbieten(s, partei, p):
+    """v338 (Lücke 129, Doc Wechsel an der Spitze) ein Loyalist als Chef bietet einem Neuen mit höherem Politikerwert, der ihm
+    inhaltlich nahe steht, die Spitze an. Der Neue nimmt an, wenn die Spitze (+20 mal Ämtergewicht, beim Egoisten dreifach) ihm etwas
+    bringt. Der alte Chef hat keinen Groll und bleibt loyal."""
+    ch = chef(s, partei)
+    if not ch or ch is p or ch["typ"] != "Loyalist" or pw(p) <= pw(ch): return
+    if sum(abs(ch["pos"][a] - p["pos"][a]) for a in "SNRWF") / 5 > 25: return
+    ch["chef"] = False; p["chef"] = True; ch["loyal_zu"] = p["name"]
+    s.melde(f"{ch['name']} bietet {p['name']} die Spitze von {partei} an, {p['name']} wird Chef")
+    chef_wechsel(s, partei, ch, p)
 
 def eintritte(s):
     """v338 (Lücke 39) Parteilose suchen alle 4 Wochen in den 26 Wochen vor dem Ereignis Listen die Partei mit der höchsten Summe
@@ -836,7 +873,8 @@ def eintritte(s):
                 if v is not None and v + hv(p, q) >= (5 if p["typ"] == "Strippenzieher" else 0): werte.append((v + hv(p, q), q))
             for v, ziel in sorted(werte, reverse=True):
                 if not _nimmt(s, ziel, p): continue
-                p["partei"] = ziel; p["fraktion"] = FRAKTION_DER_PARTEI.get(ziel); s.melde(f"{p['name']} tritt {ziel} bei"); break
+                p["partei"] = ziel; p["fraktion"] = FRAKTION_DER_PARTEI.get(ziel); s.melde(f"{p['name']} tritt {ziel} bei")
+                spitze_anbieten(s, ziel, p); break
     # Partei wirbt (Computer), höchstens einer je Partei und Jahr (S)
     s.geworben = getattr(s, "geworben", {})
     if getattr(s, "wahlen_gezaehlt", 0) < 1: return   # (S) die Startdaten 2015 gelten bis zur ersten Wahl
@@ -864,3 +902,4 @@ def eintritte(s):
             p["geworben_bis"] = s.datum + datetime.timedelta(days=2 * 365)
             s.zusagen = getattr(s, "zusagen", []) + [{"partei": partei, "partner": partei, "person": p["name"], "art": "Amt", "seit": s.datum}]
             s.melde(f"{partei} wirbt {p['name']}" + (f" von {von}" if von else "") + " mit der Zusage eines Amts")
+            spitze_anbieten(s, partei, p)
