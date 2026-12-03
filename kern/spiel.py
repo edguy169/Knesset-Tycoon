@@ -165,6 +165,8 @@ def woche(s):
     if (s.datum.toordinal() % 28 < 7 or getattr(s, "wk", None)) and not s.regierung.get("uebergang"): umfrage(s)
     if s.datum.toordinal() % 28 < 7:
         land.haltung_wirkung(s)   # v338 Haltung aus Wirkung und Eigennutz
+        if s.datum > datetime.date(2015, 4, 1) and "haltung" not in AUS:
+            from . import parteien as _PA; _PA.haltung_aendern(s)   # v338 (Lücke 16)
         if s.datum.year > 2015 and "buendnis" not in AUS and not s.regierung.get("uebergang"):
             from . import buendnis; buendnis.pruefen(s)   # v338 (Lücke 9) Anschluss und Fusion
     from . import umfragen; umfragen.woche(s)

@@ -77,3 +77,63 @@ def programmwechsel(s):
                 if m not in ziel: s.gruppen_groll[(fr, m, a)] = min(100.0, s.gruppen_groll.get((fr, m, a), 0.0) + 15)
         MM.ZIELMILIEUS[p] = ziel; A.D["ZIEL"][p] = list(ziel)
         s.melde(f"{p} nimmt {m} als Zielmilieu auf" + (f" und gibt {schwach} auf" if schwach not in ziel else ""))
+
+# ---- v338 (Lücke 16) Haltung ändern beim Computer, nach Gewinn und Kosten ----
+ACHSE_AERGER = {"kern": 7.5, "neben": 2.5, "rand": 1.0}
+ACHSE_GROLL = {"kern": 30, "neben": 15, "rand": 5}
+
+def haltung_aendern(s):
+    """Doc Aktuelle Themen Zeile Haltung ändern, Druck Zeile Parteien, Typ des Chefs. Alle 4 Wochen prüft jede Partei je aktuellem
+    Thema, ob sie zur Haltung der Mehrheit ihrer Zielmilieus umschwenkt. Gewinn ist der Bonus aus dem Thema bei ihren Zielmilieus
+    (bis 20 Punkte, S), Kosten sind Ärger der Milieus mit der alten Haltung (7,5, 2,5, 1 je Achse), gebrochenes Versprechen bei
+    einem Kerninteresse (15) und Groll der Gruppen dagegen (30, 15, 5, durch 4). Gewichte nach Typ des Chefs, Programmparteien
+    zählen den Inhalt doppelt, Überzeugte auf Kernachsen dreifach. Gleiche Anteile je Zielmilieu (Ü). Kein Zurück binnen eines Jahres (S)."""
+    import datetime
+    from . import themen as TH, milieus as MI
+    from .regierung import _V
+    from .koalition import TG
+    from .politiker import FRAKTION_DER_PARTEI
+    A = _A(); s.haltung_seit = getattr(s, "haltung_seit", {})
+    for g, q, _ in list(getattr(s, "themen", [])):
+        if g not in A.G or g in A.WIRKUNG or g in A.FEST or g == "Sperrklausel": continue
+        for f in list(_V.F):
+            p = _V.HAUPT.get(f)
+            if p not in A.POS or p not in MM.ZIELMILIEUS or not _V.SITZE.get(f): continue
+            if s.haltung_seit.get((p, g)) and s.datum < s.haltung_seit[(p, g)]: continue
+            ziel = A.ZIEL.get(p) or []
+            if not ziel: continue
+            h = A.haltung(p, g)
+            hm = {m: TH.haltung_milieu(m, g) for m in ziel}
+            mehr = sum(hm.values())
+            neu = 0 if mehr == 0 else (1 if mehr > 0 else -1)
+            if neu == h: continue
+            w = 1.0 / len(ziel)
+            gewinn = 20 * sum(w * TH.gewicht_milieu(m, g) / 0.1 * hm[m] * (neu - h) / 2 for m in ziel)
+            if gewinn <= 0: continue
+            kosten = 0.0; ax = next(iter(A.G[g]["achsen"]), None)
+            stufen = {m: (MI._stufe(m, ax) if ax else "kern") for m in W.MIL}
+            alte = [m for m in W.MIL if h != 0 and TH.haltung_milieu(m, g) == h]
+            kosten += sum(ACHSE_AERGER[stufen[m]] * (w if m in ziel else 0.0) for m in alte)
+            ki = A.ki_eigen(p, g)
+            if ki: kosten += 15
+            kosten += sum(ACHSE_GROLL[stufen[m]] for m in ziel if hm[m] == -neu and hm[m] != 0) * w / 4
+            typ = _V.CH[f]["typ"]; ti, ta, tst = TG.get(typ, (1, 1, 1))
+            if A.TYP.get(p) == "Programm": kosten *= 2
+            if typ == "Überzeugter" and ax and A.w(p, ax) == 3: kosten *= 3
+            if gewinn * tst - kosten * ti <= 0: continue
+            # umschwenken
+            A.HALTUNG_DYN.setdefault(g, {})[p] = neu
+            e = A.G[g]["achsen"].get(ax) if ax else None
+            if e and not e["betrag"] and neu:
+                opt = max(0, min(len(e["opts"]) - 1, e["start"] + neu))
+                vorher = dict(A.POS[p]); position_aus_haltung(p, g, opt)
+                for a in A.POS[p]:
+                    if a in W.M.D["positionen"].get(p, {}): W.M.D["positionen"][p][a] += A.POS[p][a] - vorher[a]
+            for m in alte: s.reize.append([m, -ACHSE_AERGER[stufen[m]] - (15 if ki and m in ziel else 0), f])
+            fr = FRAKTION_DER_PARTEI.get(p, f)
+            for m in ziel:
+                if hm[m] == -neu and hm[m] != 0:
+                    for a in ("prag", "prinz", "kompr"):
+                        s.gruppen_groll[(fr, m, a)] = min(100.0, s.gruppen_groll.get((fr, m, a), 0.0) + ACHSE_GROLL[stufen[m]])
+            s.haltung_seit[(p, g)] = s.datum + datetime.timedelta(days=365)
+            s.melde(f"{p} ändert die Haltung zu {g} auf {'dafür' if neu > 0 else ('dagegen' if neu < 0 else 'neutral')}")
