@@ -136,6 +136,9 @@ def aemter(s):
             if p["name"] in zus and not p["amt"] and ress and ch:
                 groll_person(p, ch["name"], 60 * UEBERG[p["typ"]] * ANTF[p["anteil"]])   # v338 (Lücke 62) gebrochene Zusage +60
                 s.zusagen = [z for z in s.zusagen if z["person"] != p["name"]]
+                # v338 (Abweichung 29) in einer gemeinsamen Fraktion senkt eine gebrochene Zusage die Zufriedenheit mit der Fraktion
+                if p.get("partei") and p["partei"] != _V.HAUPT.get(f) and p["partei"] in _V.MITGLIEDER.get(f, []):
+                    fzk = s.__dict__.setdefault("frak_zufrieden", {}); fzk[(f, p["partei"])] = max(0.0, fzk.get((f, p["partei"]), 60.0) - 30)
     # Oppositionsführer, Chef der größten Partei außerhalb
     opp = [f for f in sz if f not in koal and sz[f]]
     if opp:

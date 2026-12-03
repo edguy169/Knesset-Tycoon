@@ -562,6 +562,12 @@ def woche(s, neuwahl):
         if not stf: continue
         for q in list(s.zufrieden):
             if m in (GZ.A.ZIEL.get(_V.HAUPT.get(q)) or []): s.zufrieden[q] = max(0.0, s.zufrieden[q] - 5 * stf)
+        # v338 (Abweichung 29) dieselbe Regel für die Zufriedenheit mit der Fraktion, die eigene Basis zählt doppelt
+        for f_, ps_ in _V.MITGLIEDER.items():
+            if len(ps_) < 2: continue
+            for p_ in ps_:
+                if m in (GZ.A.ZIEL.get(p_) or []):
+                    fzk = s.__dict__.setdefault("frak_zufrieden", {}); fzk[(f_, p_)] = max(0.0, fzk.get((f_, p_), 60.0) - 2 * 5 * stf)
     s._emp_alt = dict(emp)
     if getattr(s, "nachverhandeln", False):
         s.nachverhandeln = False; s.misstrauen_pause = None; s.melde("Neuer Chef beim Ministerpräsidenten, Nachverhandlung")

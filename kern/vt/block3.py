@@ -385,7 +385,10 @@ def stimmteilung(listen):
     def bwl(A, B): return sum(V[a] * V[b] * BW[(a, b)] for a in A for b in B) / (sum(V[a] for a in A) * sum(V[b] for b in B))
     paare = []; frei = set(sicher)
     while True:
-        cand = [(min(bwl(A, B), bwl(B, A)), A, B) for A in frei for B in frei if A < B]
+        # v338 (Abweichung 85) bei einer gemeinsamen Liste müssen alle Teile zustimmen, jeder Teil hat zur anderen Liste einen
+        # positiven Beziehungswert (nach Stimmen gemittelt)
+        def alle(A, B): return all(sum(V[b] * BW[(a, b)] for b in B) / sum(V[b] for b in B) > 0 for a in A)
+        cand = [(min(bwl(A, B), bwl(B, A)), A, B) for A in frei for B in frei if A < B and alle(A, B) and alle(B, A)]
         cand = [c for c in cand if c[0] > 0]
         if not cand: break
         # beide wollen einander, also gegenseitig der beste

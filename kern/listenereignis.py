@@ -51,6 +51,7 @@ def ereignis_listen(s):
     Vm = {p: max(0.05, v + 100 * s.zufall.gauss(0, _UM.fehler(v / 100, 1000))) for p, v in Valle.items()}
     V = {p: v for p, v in Vm.items() if Valle[p] >= 0.3}         # Parteien ohne nennenswerte Wähler verhandeln nicht (Ü)
     einstellen(s, V)
+    s.listen_staerke = dict(Vm)   # v338 (Abweichung 51) Stärke beim Abschluss für den Listenschlüssel
     alt = sys.argv; sys.argv = ["block3.py", "1"] + LI.REGELN
     vorher = getattr(s, "listen", None) or W._START_LISTEN
     B.ALT_LISTEN[:] = [list(ps) for ps in vorher.values() if len(ps) > 1]; B.ALT_FORM.clear(); B.ALT_FORM.update(getattr(s, "listen_form", None) or {})
@@ -84,12 +85,16 @@ def ereignis_listen(s):
     s.listen = neu; s.listen_form = {"+".join(sorted(L)): f for L, f in ((k, v) for k, v in form.items())}
     s.listen_platz = {(k, x): n for (k, x), n in B.PLATZ_EXTRA.items()}   # v338 (Lücke 51)
     from . import politiker as _PO   # v338 (Lücke 59) Groll aus dem Pokern
-    for (k, x), _ in B.PLATZ_EXTRA.items():
-        kopf = max(k, key=lambda p: Valle.get(p, 0)); ck, cx = _PO.chef(s, kopf), _PO.chef(s, x)
-        if ck and cx: _PO.groll_person(ck, cx["name"], 15 * _PO.UEBERG[ck["typ"]] * _PO.ANTF[ck["anteil"]])
+    # v338 (Abweichung 59) Groll nur beim Pokern, +15 vom Verhandler gegen den Pokernden und +15 vom Verlierer gegen den
+    # Verhandler. Verlierer ist, wer den Platz sonst bekommen hätte, der letzte Politiker des Kopfs auf seinen erwarteten Plätzen (Ü)
     for kopf, x in list(B.POKER_GROLL):
         ck, cx = _PO.chef(s, kopf), _PO.chef(s, x)
         if ck and cx: _PO.groll_person(ck, cx["name"], 15 * _PO.UEBERG[ck["typ"]] * _PO.ANTF[ck["anteil"]])
+        n_k = max(1, round(120 * Valle.get(kopf, 0) / 100))
+        leute = sorted([q for q in _PO.aktive(s, kopf) if not q.get("chef")], key=lambda q: -_PO.pw(q))
+        if ck and len(leute) >= n_k - 1 and n_k >= 2:
+            v_ = leute[n_k - 2]
+            _PO.groll_person(v_, ck["name"], 15 * _PO.UEBERG[v_["typ"]] * _PO.ANTF[v_["anteil"]])
     # v338 (Lücke 245, Doc Gruppen) jede eigene Gruppe aus einem Milieu, das die Milieus des Partners nicht mag, bekommt Groll gegen die
     # eigene Partei, je Stufe der Abneigung +15. Abneigung wie in block3.summe, Milieus der Partner nach ihren Mitgliedern
     from .politiker import FRAKTION_DER_PARTEI as _FP0
@@ -167,11 +172,15 @@ def sitze_an_fraktionen(s, sitze_listen):
     Sitze je Partei nach Stimmenanteil innerhalb der Liste (größter Rest) für Abspaltungen und Politiker."""
     from .politiker import FRAKTION_DER_PARTEI
     V = partei_anteile(s)
+    # v338 (Abweichung 51, Doc Listenschlüssel nach Stärke) Plätze nach der erwarteten Stärke beim Abschluss (eigene Umfrage beim
+    # Ereignis Listen), ohne sie nach den Anteilen am Wahltag
+    V_ab = getattr(s, "listen_staerke", None) or {}
     je_partei = {}; aus = {}
     for L, n in sitze_listen.items():
         ps = s.listen.get(L, [L])
-        tot = sum(V.get(p, 0) for p in ps) or 1
-        roh = {p: n * V.get(p, 0) / tot for p in ps}
+        Vk = V_ab if all(p in V_ab for p in ps) and len(ps) > 1 else V
+        tot = sum(Vk.get(p, 0) for p in ps) or 1
+        roh = {p: n * Vk.get(p, 0) / tot for p in ps}
         fest = {p: int(x) for p, x in roh.items()}
         for p in sorted(roh, key=lambda p: -(roh[p] - fest[p]))[: n - sum(fest.values())]: fest[p] += 1
         # v338 (Lücke 51) Listenschlüssel, ein im Gegenangebot zugesagter Platz geht vom Kopf der Liste an den Partner
