@@ -26,7 +26,22 @@ def wert(f, g, d, erledigt):
     typ = _V.CH[f]["typ"]
     if typ == "Überzeugter" and st == 3: return -3 * k, True
     if typ in ("Karrierist", "Egoist", "Strippenzieher"): k *= 0.5
+    if typ == "Loyalist" and _gruppe_groll(f, g, d, erledigt): k *= 2   # v338 (Lücke 174) doppelt, wenn eine eigene Gruppe Groll bekommt
     return -float(k), False
+
+def _gruppe_groll(f, g, d, erledigt):
+    """Bekommt eine Gruppe der Fraktion Groll, weil das Gesetz auf einer Achse von ihrer Position wegführt?"""
+    from . import politiker as _PO
+    ax = A.G[g]["achsen"]
+    for a, e in ax.items():
+        if e["betrag"]: vorher, nach = e["start"], e["start"] + d * BETRAG_SCHRITT
+        else:
+            i = max(0, min(len(e["opts"]) - 1, e["start"] + d)); vorher, nach = e["opts"][e["start"]][1], e["opts"][i][1]
+        for m, an, w in _PO.gruppen(f):
+            if m not in _PO.W.M.D["spannen"]: continue
+            pos = _PO._gruppen_pos(m, an, a)
+            if abs(nach - pos) > abs(vorher - pos): return True
+    return False
 
 def farbe(f, g, d, erledigt, stufe):
     v, schwarz = wert(f, g, d, erledigt)

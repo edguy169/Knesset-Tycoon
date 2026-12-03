@@ -143,6 +143,7 @@ def _regierung_bilden(s):
     s.regierung_vorher = (s.regierung.get("koalition") or (None,))[0] if not s.regierung.get("uebergang") else "Likud"   # v338 (Lücke 35)
     regierung._V._MARKS = None; regierung._V._ANG.clear()
     s.rotation = None
+    regierung._V.VERDECKT_NEU.clear()
     r = regierung.bilden(s.zufall.randrange(10**9), s)
     if not r["combo"]:
         # v337 (H) Rotation unter Zwang, wenn ein Egoist ohne die Mehrheit fehlt, bietet der Größere den ersten Teil an
@@ -167,6 +168,7 @@ def _regierung_bilden(s):
         s.regierung = dict(alt_reg, geschaeftsfuehrend=True)
     s.melde("Regierung " + ("+".join(r["combo"]) if r["combo"] else "keine, Neuwahl") + (f" (Versuch {r['versuch']}, im Amt ab {s.regierung['ab'].isoformat()})" if r["combo"] else ""))
     if r["combo"]: from . import buendnis; buendnis.zusagen_pruefen(s)   # v338 Zusagen aus Anschluss und Verzicht
+    if r["combo"]: s.verdeckt_regierung = (s.datum, dict(regierung._V.VERDECKT_NEU))   # v338 (Lücke 172)
     if getattr(s, "chroniken", None) is not None and r["combo"]: s.chroniken["Regierungen"].append((s.datum.isoformat(), r["kopf"], tuple(r["combo"])))
     s.letzte_wahl = s.datum
     if r["combo"]:

@@ -285,7 +285,8 @@ def abstimmen(s):
                 _FI.enttaeuschung(s, p_, {m: (0.9 if ki_weg and m in (GZ.A.ZIEL.get(p_) or []) else 0.01 * x) for m, x in s._beschluss_aerger.items()})
         from . import verhaeltnisse; verhaeltnisse.diskriminierung_gesetz(s, g, [_V.HAUPT[x] for x in dafuer if x in _V.HAUPT])   # v338 (Lücke 20)
         if f in s.zufrieden: s.zufrieden[f] += 10 if _V.CH[f]["typ"] == "Strippenzieher" else 5
-    elif f in s.zufrieden: s.zufrieden[f] -= 10
+    elif f in s.zufrieden and any(c not in ("grün", "orange") for q, (c, v) in fa.items() if q != f):
+        s.zufrieden[f] -= 10   # v338 (Lücke 173) nur, wenn ein Partner das Scheitern verursacht
     verrat(s, g, d, [f] + [q for q, (c, v) in fa.items() if c in ("grün", "orange")] + [q for q, x in aussen.items() if x == "ja"],
            [q for q, (c, v) in fa.items() if c not in ("grün", "orange")] + [q for q, x in aussen.items() if x == "nein"])
     for q, (c, v) in fa.items():
@@ -443,6 +444,12 @@ def misstrauen(s):
     opp = [f for f in V.F if f not in alt and sz.get(f, 0) and f not in (s.regierung.get("tolerierer") or ())]
     kandidaten = [alt[0]] + ([max(opp, key=lambda f: sz[f])] if opp else [])
     kalt = dict(V.KANDIDAT); r = {"combo": None}
+    # v338 (Lücke 172) der verdeckte Wert bleibt aus der Regierungsbildung und wird nach 6 Monaten neu gewürfelt, mit neuem Chef sofort
+    # (der Schlüssel enthält den Namen des Chefs)
+    vd = getattr(s, "verdeckt_regierung", None)
+    V.VERDECKT_FEST.clear()
+    if vd and s.datum < vd[0] + datetime.timedelta(days=182): V.VERDECKT_FEST.update(vd[1])
+    else: V.VERDECKT_NEU.clear()
     try:
         for k in kandidaten:
             V.KANDIDAT.clear(); V.KANDIDAT[k] = k
@@ -453,7 +460,8 @@ def misstrauen(s):
             if r["combo"] and r["kopf"] == k: break
             r = {"combo": None}
     finally:
-        V.KANDIDAT.clear(); V.KANDIDAT.update(kalt); V._MARKS = None; V._ANG.clear()
+        V.KANDIDAT.clear(); V.KANDIDAT.update(kalt); V._MARKS = None; V._ANG.clear(); V.VERDECKT_FEST.clear()
+    if not (vd and s.datum < vd[0] + datetime.timedelta(days=182)): s.verdeckt_regierung = (s.datum, dict(V.VERDECKT_NEU))
     if not r["combo"]:
         s.misstrauen_pause = s.datum + datetime.timedelta(days=182); return False
     s.regierung = {"kopf": r["kopf"], "koalition": r["combo"], "ressorts": r.get("halter"), "versuch": r["versuch"]}

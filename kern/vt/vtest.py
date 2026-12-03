@@ -449,7 +449,7 @@ def sondierung():
     return marks
 
 PRAES = [None]
-UMFRAGE_SITZE = {}; UNMUT = {}; ALTER_KOPF = [None]; LETZTER = [False]   # v338 (Lücke 35) vom Spiel gesetzt   # v338 Funktion (Kandidaten, Empfehlungen) -> wen der Präsident zuerst beauftragt
+UMFRAGE_SITZE = {}; UNMUT = {}; ALTER_KOPF = [None]; LETZTER = [False]; VERDECKT_FEST = {}; VERDECKT_NEU = {}   # v338 (Lücke 35) vom Spiel gesetzt   # v338 Funktion (Kandidaten, Empfehlungen) -> wen der Präsident zuerst beauftragt
 
 def teile(c):
     """Schlüssel einer Option in Partner und Tolerierer trennen (Tolerierer mit ~)."""
@@ -762,7 +762,11 @@ def formation_tol(seed, log=False):
     verdeckt = {}; aufgedeckt = set(); versucht = set(); fehl = set()
     nr = 0; protokoll = []
     def hv(f, kopf):
-        if (f, kopf) not in verdeckt: verdeckt[(f, kopf)] = K('VERDECKT', 0.5) * (rnd.uniform(-10, 10) + rnd.uniform(-10, 10))
+        if (f, kopf) not in verdeckt:
+            # v338 (Lücke 172) in der Nachverhandlung bleibt der verdeckte Wert aus der Regierungsbildung (vom Spiel gesetzt)
+            if (f, kopf, CH[f].get("name")) in VERDECKT_FEST: verdeckt[(f, kopf)] = VERDECKT_FEST[(f, kopf, CH[f].get("name"))]
+            else: verdeckt[(f, kopf)] = K('VERDECKT', 0.5) * (rnd.uniform(-10, 10) + rnd.uniform(-10, 10))
+            VERDECKT_NEU[(f, kopf, CH[f].get("name"))] = verdeckt[(f, kopf)]
         return verdeckt[(f, kopf)]
     gesamt = sum(n for _, n in versuche)
     for kopf, n in versuche:
