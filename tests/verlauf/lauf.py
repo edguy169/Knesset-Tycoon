@@ -48,6 +48,8 @@ def main(sw):
     res["wahlen"] = wahlen
     res["rotation"] = any("Rotation vereinbart" in x[1] for x in s.chronik)
     res["ohne_likud"] = any(x[1].startswith("Regierung ") and "Likud" not in x[1] and "keine" not in x[1] for x in s.chronik)
+    unr = [x[1].split(" (")[0][8:] for x in s.chronik if x[1].startswith("Unruhen ") and not x[1].endswith("enden")]
+    res["unruhen"] = len(unr); res["unruhen_milieu"] = {m: unr.count(m) for m in set(unr)}
     res["abspaltungen"] = sum(1 for x in s.chronik if "spaltet sich ab" in x[1])
     json.dump(res, open(f"/tmp/verlauf/{sw}.json", "w"), ensure_ascii=False)
 

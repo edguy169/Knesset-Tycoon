@@ -22,3 +22,8 @@ for k, txt in (("rotation", "Rotation"), ("ohne_likud", "Regierung ohne Likud"))
 n = sum(1 for r in R if any(r[t]["mitte_max"] > 30 for t in ("2019a", "2019b", "2020") if t in r)); print(f"Mittepartei über 30 Sitze 2019 bis 2020: {n} von {len(R)}", "ok" if n >= 0.1 * len(R) else "NEIN")
 print("Abspaltungen je Lauf:", sorted(r["abspaltungen"] for r in R))
 print("Ministerpräsident 2022:", sorted(r["2022"]["mp"] for r in R if "2022" in r))
+print("Unruhen je Lauf 2015 bis 2026:", sorted(r.get("unruhen", 0) for r in R))
+um = {}
+for r in R:
+    for m, n in r.get("unruhen_milieu", {}).items(): um[m] = um.get(m, 0) + n
+print("Unruhen je Milieu, Summe aller Läufe:", dict(sorted(um.items(), key=lambda x: -x[1])))

@@ -487,8 +487,32 @@ def zwischenfaelle(s, rnd):
 
 # ---- Innere Spannung, Proteste, Unruhen ----
 def spannung(s, L):
+    import os
+    frisch = "spannung_frisch" not in os.environ.get("KT_AUS", "")
+    if frisch:
+        # v338 (Befund 98, Vorschlag) der Anstieg der Bedrohung aus Judäa und Samaria ist ein frischer Reiz bei den arabischen Bürgern,
+        # 0,5 Ärger gegen die Regierung je Punkt Anstieg, statt des Stands minus 35
+        # Gezählt wird nur ein Anstieg über die Marke des letzten Reizes, die Marke sinkt mit dem Stand und halbiert den Abstand
+        # in einem Jahr (Ü), sonst zählte jedes Auf und Ab erneut
+        # Er wirkt nur auf die Spannung, nicht auf die Laune, gezählt wird der Anstieg über eine Marke, die mit dem Stand sinkt und den
+        # Abstand in einem Jahr halbiert (Ü), sonst zählte jedes Auf und Ab erneut
+        b_js = bedrohung(s, "Judäa und Samaria"); b0 = s.__dict__.setdefault("bedrohung_js_vorher", b_js)
+        sr = s.__dict__.setdefault("spannung_js", [])
+        if b_js > b0: sr.append([s.datum, 0.5 * (b_js - b0)]); b0 = b_js
+        else: b0 = b_js + (b0 - b_js) * 0.5 ** (1 / 52)
+        s.bedrohung_js_vorher = b0
+        sr[:] = [x for x in sr if (s.datum - x[0]).days < 91]
     for m in MIL:
         an = W.M.D["anteile"][m]
+        if frisch:
+            # v338 (Befund 98, Vorschlag) nur frischer Ärger der letzten 3 Monate wie beim Auslöser von Protesten, alter Ärger wirkt nur
+            # noch über die Laune bei der Wahl, die Beteiligung und die Anteile
+            aerg = sum(-r[1] for r in s.reize if r[0] == m and r[1] < 0 and r[2] == "regierung" and (r[3] if len(r) > 3 else 0) < 0.25)
+            fr = sum(r[1] for r in s.reize if r[0] == m and r[1] > 0 and r[2] == "regierung" and (r[3] if len(r) > 3 else 0) < 0.25)
+            if m == "Arabische Bürger": aerg += sum(x[1] for x in s.spannung_js)
+            v = (an["kompr"] + an.get("boykott", 0)) * 100 + 1.5 * aerg - fr
+            v += spannung_gesetze(s).get(m, 0.0)
+            s.spannung[m] = max(0.0, v); continue
         # v338 (Befund 98, Entscheidung vom 3. Dezember 2026) nur Ärger und Freude gegen die Regierung, wie beim Auslöser von Protesten
         aerg = sum(-r[1] * 0.5 ** ((r[3] if len(r) > 3 else 0) / 1.0) for r in s.reize if r[0] == m and r[1] < 0 and r[2] == "regierung")
         fr = sum(r[1] * 0.5 ** ((r[3] if len(r) > 3 else 0) / 1.0) for r in s.reize if r[0] == m and r[1] > 0 and r[2] == "regierung")
