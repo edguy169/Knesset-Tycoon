@@ -217,15 +217,52 @@ def neu(s):
     s.ratskoalition = {r: (STADT[r][2] if r in STADT else None) for r in s.raete}
     for b, (regs, (j, m)) in BEZIRK.items(): s.termine["kommunal " + b] = _termin(j, m)
 
-def _stimmen(r):
+# v338 (Lücke 52) Faktor der Beteiligung je Milieu bei Kommunalwahlen (S): arabische Bürger wählen in ihren Gemeinden eher,
+# das Säkulare Zentrum seltener als bei der Knesset
+FAKTOR_KOMMUNAL = {"Arabische Bürger": 1.25, "Drusen": 1.2, "Säkulares Zentrum": 0.75, "Säkulare Peripherie": 0.9,
+                   "Traditionelle": 0.9, "Nationalreligiöse": 1.0, "Ultraorthodoxe": 1.0, "Russischsprachige": 0.8}
+
+def _stimmen(r, faktor=1.0, s=None):
     """Stimmen je Partei in der Region, jede Partei als eigene Liste (Ü: Anteil der Partei innerhalb ihrer nationalen Liste)."""
     M = W.M; R = M.R; D = M.D; Rg = D["regionen"][r]
     st = np.zeros(len(W.PARTEIEN))
     for g, (m, a) in enumerate(W.GRUPPEN):
         k = Rg["wb"] * Rg["anteile"][m] * D["anteile"][m][a]
         if k <= 0: continue
-        st += k * D["beteiligung"][m][a] * np.asarray(R["share_P"][g])
+        bet = min(0.95, D["beteiligung"][m][a] * FAKTOR_KOMMUNAL.get(m, 1.0) * faktor * (_vk(s, r, m) if s is not None else 1.0))
+        st += k * bet * np.asarray(R["share_P"][g])
     return {p: float(v) for p, v in zip(W.PARTEIEN, st) if v > 0}
+
+def _vk(s, r, m):
+    """v338 (Lücke 52) kommunaler Verdruss senkt die Beteiligung vor Ort, je 100 Punkte die Hälfte (S)."""
+    return 1 - getattr(s, "verdruss_kommunal", {}).get((r, m), 0.0) / 200
+
+def verdruss_kommunal(s, r, sitze, koal):
+    """Listen, die Sitze gewonnen haben und nicht in der Ratskoalition sitzen, bringen ihren Zielmilieus vor Ort Verdruss +10 (S),
+    er halbiert sich bis zur nächsten Kommunalwahl (Ü einmal je Wahl)."""
+    import sys
+    A = sys.modules["abgeleitet"]
+    s.verdruss_kommunal = getattr(s, "verdruss_kommunal", {})
+    for k in [k for k in s.verdruss_kommunal if k[0] == r]: s.verdruss_kommunal[k] *= 0.5
+    for p, n in sitze.items():
+        if n and p not in (koal or ()):
+            for m in A.ZIEL.get(p) or []: s.verdruss_kommunal[(r, m)] = min(100.0, s.verdruss_kommunal.get((r, m), 0.0) + 10)
+
+def verzicht_kommunal(s, r, v, n):
+    """v338 (Lücke 52, Doc Antreten oder verzichten kommunal) Der Computer verzichtet, wenn er keine Aussicht auf einen Sitz hat
+    (75 % einer Sitzquote) und keinen Bürgermeisterkandidaten mit Chance (unter 10 %). Seine Stimmen gehen zu den Parteien
+    seines Lagers, die antreten (Ü verteilt nach ihrer Größe, sonst an alle)."""
+    tot = sum(v.values()) or 1; quote = tot / n
+    raus = [p for p, x in v.items() if x < 0.75 * quote * 0.75 and x / tot < 0.10]
+    if not raus: return v
+    v = dict(v)
+    for p in raus:
+        x = v.pop(p)
+        lager = [q for q in v if lagerwert(p, q) >= 0]
+        ziel = lager or list(v)
+        t = sum(v[q] for q in ziel) or 1
+        for q in ziel: v[q] += x * v[q] / t
+    return v
 
 NATIONAL = [["Awoda", "Hatnua"], ["Hadash", "Ra'am", "Balad", "Ta'al"], ["Jüdisches Heim", "Tkuma"]]
 def listen_kommunal(s, r, v, n):
@@ -249,10 +286,16 @@ def listen_kommunal(s, r, v, n):
     return [l for l in listen.values()]
 
 def wahl_region(s, r, rnd):
-    v = _stimmen(r); n = RATSGROESSE.get(r, 31); tot = sum(v.values())
+    v = _stimmen(r, s=s); n = RATSGROESSE.get(r, 31)
+    v = verzicht_kommunal(s, r, v, n); tot = sum(v.values())
     listen = listen_kommunal(s, r, v, n)
     lv = {"+".join(l): sum(v[x] for x in l) for l in listen}
-    ls = bader_ofer(lv, threshold=0.75 / n, seats=n)
+    # v338 (Lücke 52) Stimmteilung kommunal, gleiche Regel wie national, nach den nationalen Abkommen, beide sicher über der Hürde
+    abk = []
+    for a_, b_ in W.ABKOMMEN:
+        la = next((L for L in lv if a_ in L.split("+")), None); lb = next((L for L in lv if b_ in L.split("+")), None)
+        if la and lb and la != lb and lv[la] / tot > 1.5 * 0.75 / n and lv[lb] / tot > 1.5 * 0.75 / n: abk.append((la, lb))
+    ls = bader_ofer(lv, threshold=0.75 / n, seats=n, agreements=abk)
     sitze = {}; fraktionen = []
     for name, k in ls.items():
         if not k: continue
@@ -272,7 +315,9 @@ def wahl_region(s, r, rnd):
     kopf = None
     if r in STAEDTE:
         sieger, ant, stich = buergermeisterwahl(s, r, v, tot)
-        if stich: out += f". Stichwahl {stich[0]} gegen {stich[1]}"
+        if stich:
+            # v338 (Lücke 52) die Stichwahl ist 2 Wochen später, mit 0,88 der Beteiligung (Ü der Sieger steht schon fest, Anzeige danach)
+            out += f". Stichwahl {stich[0]} gegen {stich[1]} am {(s.datum + datetime.timedelta(weeks=2)).isoformat()} (Beteiligung 0,88)"
         kopf = sieger
         out += f". Bürgermeister {s.buergermeister[r]['name']} ({sieger}, {ant * 100:.0f} %)"
     s.melde(out)
@@ -281,6 +326,7 @@ def wahl_region(s, r, rnd):
         s.ratskoalition[r] = None; s.melde(f"Rat {r}: Bürgermeister ohne Sitze, keine Ratskoalition (Ü)"); return
     k, c, h, v_ = rat.bilden(rnd.randrange(10 ** 9))
     s.ratskoalition[r] = c
+    verdruss_kommunal(s, r, sitze, c)   # v338 (Lücke 52)
     s.melde(f"Rat {r}: " + ("+".join(c) + (f", Vize {h}" if h else "") if c else "keine Koalition"))
 
 PERSON = 2.0      # (S) Bürgermeisterwahl doppelt so personenlastig wie die Knessetwahl
@@ -320,12 +366,17 @@ def buergermeisterwahl(s, r, v, tot):
     M = W.M; R = M.R; D = M.D; Rg = D["regionen"][r]; P = W.P
     bm = s.buergermeister.get(r)
     kand = {p: (HERAUS[0], HERAUS[1], False) for p, x in v.items() if x / tot >= 0.10}
+    # v338 (Lücke 52) Kandidaten aus dem Personal, der bekannteste Politiker der Partei aus der Stadt ohne Amt, sonst der Herausforderer
+    from . import politiker as _PO
+    for p in list(kand):
+        lok = [q for q in _PO.aktive(s, p) if q.get("heimat") == r and not q.get("amt") and not q.get("chef")]
+        if lok: q = max(lok, key=lambda x: x["bek"]); kand[p] = (max(HERAUS[0], q["bek"]), q["bel"], False)
     if bm and bm["partei"] in W.PARTEIEN: kand[bm["partei"]] = (bm["bek"], bm["bel"], True)
     ps = list(kand); J = [W.PARTEIEN.index(p) for p in ps]
     def runde(namen):
         st = np.zeros(len(namen)); idx = [ps.index(n) for n in namen]
         for g, (m, a) in enumerate(W.GRUPPEN):
-            k = Rg["wb"] * Rg["anteile"][m] * D["anteile"][m][a] * D["beteiligung"][m][a]
+            k = Rg["wb"] * Rg["anteile"][m] * D["anteile"][m][a] * D["beteiligung"][m][a] * FAKTOR_KOMMUNAL.get(m, 1.0) * _vk(s, r, m)
             if k <= 0: continue
             sp = np.asarray(R["share_P"][g])
             U = []
