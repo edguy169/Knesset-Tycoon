@@ -358,7 +358,8 @@ def zwischenfaelle(s, rnd):
                 st = 50 + 50 * min(1.0, max(0.0, (B - 40) / 60)) * rnd.random()
                 durch = max(0.0, min(0.9, (s.land["aufklaerung"] - (B - 55)) / 100))
                 if rnd.random() < durch:
-                    s.melde(f"Großer Anschlag vereitelt ({e})"); [freude(s, m, 0.1 * st) for m in MIL if m != "Arabische Bürger"]
+                    # v338 (Lücke 149) Freude 0,1 mal Stärke, halbiert in 3 Wochen
+                    s.melde(f"Großer Anschlag vereitelt ({e})"); [s.reize.append([m, 0.1 * st, "regierung", 0.0, 3 / 52]) for m in MIL if m != "Arabische Bürger"]
                 else:
                     s.melde(f"Großer Anschlag ({e}), Stärke {st:.0f}"); _anschlag_aerger(s, st, e)
                     # Versagen (v326): ein großer Anschlag hätte verhindert werden müssen, Ärger 0,15 mal Stärke gegen die Regierung,
