@@ -22,9 +22,11 @@ def lager(p, A):
 
 def stand(s):
     A = sys.modules["abgeleitet"]
-    listen = getattr(s, "listen", None) if getattr(s, "listen_neu", False) else None
-    if listen: a, _ = W.anteile_land(asc=W.setze_listen(listen))
-    else: listen = W._START_LISTEN; a, _ = W.anteile_land()
+    # Ohne Eingriff ins Spiel. Früher rechnete die Messung das Wählermodell mit eigenen Listen neu und veränderte so den Lauf
+    # (Startlisten statt der Listen im Spiel). Jetzt gilt die letzte Umfrage ohne Messfehler mit den Listen des Spiels
+    listen = getattr(s, "listen", None) or W._START_LISTEN
+    a = dict(getattr(s, "umfrage_echt", None) or {})
+    if not a: a, _ = W.anteile_land()
     sitze = wahl.knessetwahl(a, W.ANDERE_ANTEIL, [])
     out = {"rechts": 0, "mitte": 0, "arabisch": 0, "likud": 0, "haredim": 0, "mitte_max": 0}
     for L, n in sitze.items():
