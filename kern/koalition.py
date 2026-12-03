@@ -289,7 +289,7 @@ def misstrauen(s):
     # versucht der Oppositionsführer eine Alternativregierung. Scheitern beide, 6 Monate Pause bis zum nächsten Versuch.
     # Ü: die Verhandlung rechnet die ganze Koalition neu, freie Ressorts zuerst und möglichst wenige Parteien folgen aus der Summe.
     if getattr(s, "misstrauen_pause", None) and s.datum < s.misstrauen_pause: return False
-    alt = s.regierung["koalition"]; sz = sitze_f(s); s._halter_alt = dict(s.regierung.get("ressorts") or {})
+    alt = s.regierung["koalition"]; sz = sitze_f(s); s._halter_alt = dict(s.regierung.get("ressorts") or {}); s.regierung_vorher = alt[0]
     opp = [f for f in V.F if f not in alt and sz.get(f, 0) and f not in (s.regierung.get("tolerierer") or ())]
     kandidaten = [alt[0]] + ([max(opp, key=lambda f: sz[f])] if opp else [])
     kalt = dict(V.KANDIDAT); r = {"combo": None}

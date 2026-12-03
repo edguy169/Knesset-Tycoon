@@ -110,6 +110,7 @@ def _nach_wahl(s, anteile):
 
 def _regierung_bilden(s):
     politiker.groll_in_verhandlungen(s)
+    s.regierung_vorher = (s.regierung.get("koalition") or (None,))[0] if not s.regierung.get("uebergang") else "Likud"   # v338 (Lücke 35)
     regierung._V._MARKS = None; regierung._V._ANG.clear()
     s.rotation = None
     r = regierung.bilden(s.zufall.randrange(10**9), s)

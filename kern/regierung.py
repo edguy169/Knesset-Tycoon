@@ -33,10 +33,28 @@ def _praes(s):
         return min(kand, key=lambda k: (groll(k), -zaehl.get(k, 0)))
     return wahl
 
+def _bewertung(s):
+    """v338 (Lücke 35) Umfrage und Unmut über die alte Regierung für den Regierungswillen der Partner."""
+    _V.UMFRAGE_SITZE.clear(); _V.UNMUT.clear(); _V.ALTER_KOPF[0] = None
+    if s is None: return
+    um = (getattr(s, "umfragen", None) or [])[-1:]
+    if um:
+        for L, n in um[0][1].items():
+            f = FRAKTION_DER_LISTE.get(L)
+            if f: _V.UMFRAGE_SITZE[f] = _V.UMFRAGE_SITZE.get(f, 0) + n
+    alt = getattr(s, "regierung_vorher", None)
+    _V.ALTER_KOPF[0] = alt
+    A = sys.modules["abgeleitet"]; emp = getattr(s, "empoerung", {})
+    for f in _V.F:
+        mils = A.WZ.get(_V.FRAKTIONEN[f][2]) or {}
+        e = sum(w * emp.get(m, 0.0) for m, w in mils.items())
+        _V.UNMUT[f] = min(30.0, max(0.0, e - 50))
+
 def bilden(seed, s=None):
     """Eine Regierungsbildung mit den gesetzten Sitzen. Ergebnis mit Kopf, Koalition, Ressorts und Versuch."""
     alt = sys.argv; sys.argv = ["vtest.py", "1"] + REGELN   # der Test liest seine Schalter auch während der Rechnung
     _V.PRAES[0] = _praes(s) if s is not None else None
+    _bewertung(s)
     try:
         r = _V.formation(seed)
         if not r["combo"]:

@@ -241,6 +241,9 @@ def summe(f, kopf, combo, halter, gesetz, tol=(), tolq=()):
     if TYP[p] == "Protest" and SITZE[f] >= 15: rw = 0
     rw += {"Karrierist": 10, "Strippenzieher": 5, "Loyalist": 0, "Egoist": 0, "Überzeugter": -5, "Volkstribun": -10}[typ]
     rw += 10 if (f == kopf or LAGER[(f, kopf)]) else -10
+    # v338 (Lücke 35) Umfrage, je Sitz mehr als jetzt −2, je Sitz weniger +2. Unmut über die alte Regierung, ab Empörung 50 je Punkt +1, höchstens 30
+    if f != kopf and f in UMFRAGE_SITZE: rw += -2 * (UMFRAGE_SITZE[f] - SITZE.get(f, 0))
+    if f != kopf and kopf != ALTER_KOPF[0]: rw += UNMUT.get(f, 0.0)
     if tolerierer: rw *= 0.5
     s = rw
     # Ressorts
@@ -445,7 +448,8 @@ def sondierung():
     SOND[0] = False
     return marks
 
-PRAES = [None]   # v338 Funktion (Kandidaten, Empfehlungen) -> wen der Präsident zuerst beauftragt
+PRAES = [None]
+UMFRAGE_SITZE = {}; UNMUT = {}; ALTER_KOPF = [None]   # v338 (Lücke 35) vom Spiel gesetzt   # v338 Funktion (Kandidaten, Empfehlungen) -> wen der Präsident zuerst beauftragt
 
 def teile(c):
     """Schlüssel einer Option in Partner und Tolerierer trennen (Tolerierer mit ~)."""
