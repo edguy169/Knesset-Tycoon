@@ -85,10 +85,10 @@ def ereignis_listen(s):
 
 def ereignis_stimmteilung(s):
     """2 Wochen vor der Wahl nach den letzten Umfragen. Nur zwischen Listen, die die Hürde sicher schaffen."""
-    if not getattr(s, "listen", None): return
+    listen = getattr(s, "listen", None) or {L: list(ps) for L, ps in W._START_LISTEN.items()}   # v338 (Lücke 83) auch vor der Startwahl
     V = {p: v for p, v in partei_anteile(s).items() if v >= 0.3}; einstellen(s, V)
-    paare = B.stimmteilung([list(ps) for ps in s.listen.values() if all(p in V for p in ps)])
-    name = {tuple(ps): n for n, ps in s.listen.items()}
+    paare = B.stimmteilung([list(ps) for ps in listen.values() if all(p in V for p in ps)])
+    name = {tuple(ps): n for n, ps in listen.items()}
     s.abkommen = [(name.get(tuple(A_)), name.get(tuple(B_))) for A_, B_ in paare if tuple(A_) in name and tuple(B_) in name]
     if s.abkommen: s.melde("Stimmteilungsabkommen: " + ", ".join(f"{a} und {b}" for a, b in s.abkommen))
 

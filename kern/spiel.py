@@ -74,7 +74,8 @@ def knessetwahl(s):
             if f: regierung._V.SITZE[f] = n
         return _regierung_bilden(s)
     anteile, bet = _wahltag(s, {L: list(ps) for L, ps in waehler._START_LISTEN.items()})
-    s.sitze = wahl.knessetwahl(anteile, waehler.ANDERE_ANTEIL, waehler.ABKOMMEN)
+    abk = getattr(s, "abkommen", None)   # v338 (Lücke 83) Abkommen aus dem Ereignis 2 Wochen vor der Wahl
+    s.sitze = wahl.knessetwahl(anteile, waehler.ANDERE_ANTEIL, abk if abk is not None else waehler.ABKOMMEN)
     s.melde("Knessetwahl " + ", ".join(f"{L} {n}" for L, n in s.sitze.items() if n))
     _nach_wahl(s, anteile)
     regierung.setze_sitze(s.sitze)
