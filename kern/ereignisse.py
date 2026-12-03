@@ -14,6 +14,8 @@ def _kein_frieden(s): return _gesetz_stufe("Friedensverhandlungen mit der Autono
 
 def atomabkommen(s):
     s.status["atomabkommen"] = True
+    # v338 (Lücke 80) Streit mit Obama, gemeinsame Sorge mit den Golfstaaten, Thema Iran hebt die Wichtigkeit der Sicherheit (S)
+    LD.reiz_beziehung(s, "USA", -1); LD.reiz_beziehung(s, "Golfstaaten", 1); LD._wichtig(s, "S", 0.1)
     # schaltet das Gesetz Haltung zum Atomabkommen frei, der Computer nimmt die Option nächst am Ministerpräsidenten (Ü)
     import json, os, copy
     g = "Haltung zum Atomabkommen"
@@ -32,17 +34,42 @@ def messerwelle(s):
 
 def eu_kennzeichnung(s): LD.reiz_beziehung(s, "EU", -1); s.melde("EU kennzeichnet Siedlungswaren")
 
+import os as _os
+MODUS = _os.environ.get("KT_MODUS", "historisch")   # v338 (Lücke 81) historisch, locker oder aus
+
 def us_wahl(s, sieger):
+    """v338 (Lücke 81) im Modus historisch gewinnt bis 2024, wer wirklich gewann, sonst der Zufall. Nach einer Amtszeit behält die
+    regierende Partei das Weiße Haus mit 70 %, nach zwei oder mehr mit 20 %."""
+    if MODUS != "historisch" or s.datum.year > 2024:
+        amt = s.status.get("washington"); n = s.status.get("us_amtszeiten", 1)
+        bleibt = s.zufall.random() < (0.7 if n <= 1 else 0.2)
+        sieger = amt if bleibt else ("Republikaner" if amt == "Demokraten" else "Demokraten")
+    s.status["us_amtszeiten"] = s.status.get("us_amtszeiten", 1) + 1 if sieger == s.status.get("washington") else 1
     s.status["washington_neu"] = sieger; s.melde(f"Wahl in den USA, Sieger {sieger}")
 def us_amtswechsel(s):
     s.status["washington_amt"] = s.status.get("washington_amt", 0) + 1     # jede Amtseinführung zählt als neue Regierung
     if "washington_neu" in s.status: s.status["washington"] = s.status.pop("washington_neu")
 
-def res2334(s): LD.reiz_beziehung(s, "EU", -1); s.melde("Resolution 2334 im Sicherheitsrat, Thema Siedlungen")
+def res2334(s):
+    LD.reiz_beziehung(s, "EU", -1); s.melde("Resolution 2334 im Sicherheitsrat, Thema Siedlungen")
+    from . import themen; themen.setze_thema(s, "Baubudget für Gemeinden in Judäa und Samaria", "Ereignis", 8)   # v338 (Lücke 80)
+
+def _baustopp(s):
+    """v338 (Lücke 80) Baustopp heißt, das Baubudget für Judäa und Samaria liegt bei höchstens der Hälfte des Starts (S)."""
+    return "Baubudget für Gemeinden in Judäa und Samaria" in LD.A.G and LD.verhaeltnis(s, "Baubudget für Gemeinden in Judäa und Samaria") <= 0.5
+
+def flugzeug(s): LD.reiz_beziehung(s, "Russland", -2); s.melde("Russisches Flugzeug über Syrien abgeschossen")
 
 def tempelberg(s):
     LD._anschlag_aerger(s, 20, "Judäa und Samaria"); LD.reiz_beziehung(s, "Ägypten und Jordanien", -1)
-    s.melde("Krise um Metalldetektoren am Tempelberg")
+    # v338 (Lücke 80) Entscheidung abbauen oder halten, nach der Linie des Ministerpräsidenten bei Sicherheit (ab 60 halten, S)
+    koal = s.regierung.get("koalition") or ()
+    halten = bool(koal) and LD.A.POS[LD._V.HAUPT[koal[0]]]["S"] >= 60
+    if halten:
+        LD.reiz_beziehung(s, "Ägypten und Jordanien", -1); LD.reiz_bedrohung(s, "Judäa und Samaria", 5)
+    else:
+        for m in ("Nationalreligiöse", "Traditionelle"): LD.aerger(s, m, 2.5)
+    s.melde("Krise um Metalldetektoren am Tempelberg, die Regierung " + ("hält an ihnen fest" if halten else "baut sie ab"))
 
 def jerusalem(s, text):
     LD.reiz_beziehung(s, "USA", 1); LD.reiz_bedrohung(s, "Judäa und Samaria", 5); LD.reiz_beziehung(s, "Autonomiebehörde", -1)
@@ -53,16 +80,17 @@ def golan(s): LD.reiz_beziehung(s, "USA", 1); s.melde("USA erkennen den Golan al
 
 LISTE = [
     (D(2015, 7, 14), lambda s: True, atomabkommen),
-    (D(2015, 9, 30), lambda s: True, lambda s: s.melde("Russland greift in Syrien ein")),
+    (D(2015, 9, 30), lambda s: True, lambda s: (s.status.__setitem__("russland_syrien", True), s.melde("Russland greift in Syrien ein"))),
     (D(2015, 10, 1), lambda s: LD.bedrohung(s, "Judäa und Samaria") >= 30, messerwelle),
-    (D(2015, 11, 11), lambda s: True, eu_kennzeichnung),                       # Bedingung kein Baustopp, einen Baustopp gibt es im Spiel noch nicht
+    (D(2015, 11, 11), lambda s: not _baustopp(s), eu_kennzeichnung),          # v338 (Lücke 80) Bedingung kein Baustopp
     (D(2016, 11, 8), lambda s: True, lambda s: us_wahl(s, "Republikaner")),
     (D(2016, 12, 23), lambda s: not _republikaner(s) and _kein_frieden(s), res2334),
     (D(2017, 1, 20), lambda s: True, us_amtswechsel),
     (D(2017, 7, 14), lambda s: LD.bedrohung(s, "Judäa und Samaria") >= 30, tempelberg),
     (D(2017, 12, 6), _republikaner, lambda s: jerusalem(s, "USA erkennen Jerusalem als Hauptstadt an")),
     (D(2018, 3, 30), lambda s: _gesetz_stufe("Abriegelung von Gaza") not in (None, 0), marsch),
-    (D(2018, 5, 14), _republikaner, lambda s: jerusalem(s, "US-Botschaft zieht nach Jerusalem")),
+    (D(2018, 5, 14), _republikaner, lambda s: (jerusalem(s, "US-Botschaft zieht nach Jerusalem"), LD._anschlag_aerger(s, 20, "Hamas"))),   # v338 (Lücke 80) Zwischenfälle der Hamas am selben Tag
+    (D(2018, 9, 17), lambda s: LD.kzk(s) or (bool(s.einsatz) and s.einsatz["ziel"] in ("Hisbollah", "Iran")), flugzeug),
     (D(2019, 3, 25), _republikaner, golan),
 ]
 
@@ -122,7 +150,7 @@ def oktober7(s):
             LD.reiz_bedrohung(s, "Hisbollah", 15); s.status["zweite_front"] = True; s.melde("Hisbollah eröffnet eine zweite Front")
     else:
         n = s.status.get("okt7_versuche", 0) + 1; s.status["okt7_versuche"] = n
-        if n <= 4: LISTE.append((s.datum + datetime.timedelta(days=182), lambda s: True, oktober7))
+        if n <= 4: s.__dict__.setdefault("extra_ereignisse", []).append((s.datum + datetime.timedelta(days=182), lambda s: True, oktober7))   # v338 je Spiel, nicht in der Modulliste
         else: s.status["okt7_erledigt"] = True
 
 LISTE += [
@@ -153,7 +181,14 @@ LISTE += [
 def woche(s, rnd):
     zufall(s, rnd)
     ende = s.datum + datetime.timedelta(days=6)
-    for d, bed, wirk in LISTE:
+    # v338 (Lücke 81) Modus aus, nur die Wahlen in den USA, locker, Termin im Zeitfenster von ±12 Wochen (S, einmal gezogen)
+    s.__dict__.setdefault("ereignis_versatz", {})
+    for i, (d, bed, wirk) in enumerate(LISTE + getattr(s, "extra_ereignisse", [])):
+        us = wirk is us_amtswechsel or "us_wahl" in getattr(getattr(wirk, "__code__", None), "co_names", ())
+        if MODUS == "aus" and not us: continue
+        if MODUS == "locker" and not us:
+            if i not in s.ereignis_versatz: s.ereignis_versatz[i] = rnd.randint(-12, 12)
+            d = d + datetime.timedelta(weeks=s.ereignis_versatz[i])
         if s.datum <= d <= ende and bed(s): wirk(s)
     # Ausstieg der USA aus dem Atomabkommen über die Zufallsregel, nur unter Republikanern
     if s.status["atomabkommen"] and _republikaner(s):
@@ -197,3 +232,9 @@ def zufall(s, rnd):
             return max(1.0, v_ + 60)
         g = "Wehrdienst für Ultraorthodoxe" if "Wehrdienst für Ultraorthodoxe" in kand and rnd.random() < 0.5 else rnd.choices(kand, [weit(x) for x in kand])[0]
         s.melde("Urteil des Höchstgerichts"); themen.setze_thema(s, g, "Urteil", 4)
+
+
+# v338 (Lücke 81) Wahlen in den USA ab 2028 alle vier Jahre nach Zufall, Amtswechsel im Januar
+for _j in range(2028, 2061, 4):
+    LISTE.append((D(_j, 11, 7), lambda s: True, lambda s: us_wahl(s, None)))
+    LISTE.append((D(_j + 1, 1, 20), lambda s: True, us_amtswechsel))

@@ -450,7 +450,7 @@ def einsatz(s, rnd):
         s.land["einsatz"] = "gross" if E["umfang"] in ("groß", "Kontrolle") else "begrenzt"
         # v338 (Lücke 45) Verluste je Woche nach Ziel und Umfang, Erwartungswert mit dem Zustand der Armee und der Bedrohung, gewürfelt
         ew = VERLUSTE.get((E["ziel"], E["umfang"]), 1.0) * (70.8 / max(20.0, s.armee)) * (0.5 + b["basis"] / 100) * (0.5 if E.get("usa") else 1.0)
-        if E["ziel"] in ("Hisbollah", "Iran") and beziehung(s, "Russland") < 40: ew *= 1.5   # v338 (Lücke 79) Russland macht Syrien teurer (S)
+        if E["ziel"] in ("Hisbollah", "Iran") and s.status.get("russland_syrien") and beziehung(s, "Russland") < 40: ew *= 1.5   # v338 (Lücke 79) Russland macht Syrien teurer (S)
         tote = int(round(ew * rnd.lognormvariate(0, 0.6)))
         s.monatsbilanz["tote"] += tote; E["tote"] = E.get("tote", 0) + tote
         # Vergeltung nach der aktuellen Bedrohung (Kontrolle ohne Raketen)
