@@ -22,6 +22,9 @@ def doc_vorzeichen(g, h): return -h if g in KI_UMGEDREHT else h
 # Mehrwertsteuer)
 BETRAG_MARKT = {"Studiengebühren", "Zuzahlungen", "Renteneintrittsalter"}
 def betrag_vz(g, a): return -1 if a == "W" and g not in BETRAG_MARKT else 1
+# v338 (Befund 105, Doc 2509) Kerninteressen mit Betrag ohne Achse, mehr ist immer besser, die Schritte zählen weiter wie bei Beträgen
+KI_BETRAG_OHNE_ACHSE = {"Zuweisungen an die Städte", "Förderprogramm für arabische und drusische Gemeinden",
+                        "Bebauungspläne für arabische und drusische Orte", "Rentenzuschlag für Einwanderer"}
 MIL = D["MIL"]
 for m in MIL: REL[m][m] = 2.0
 RESSORTS = ["Finanzen","Verteidigung","Außen","Justiz","Bildung","Inneres","Bau, Verkehr und Infrastruktur","Gesundheit","Wirtschaft und Soziales","Religionsangelegenheiten"]

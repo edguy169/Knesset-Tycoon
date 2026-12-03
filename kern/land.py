@@ -30,14 +30,16 @@ EL = {"leicht": 0.1, "": 0.25, "stark": 0.5}          # Elastizität bei Beträg
 ST = {"leicht": 0.025, "": 0.05, "stark": 0.10}       # Ziel je Stufe
 PP = {"leicht": 0.1, "": 0.25, "stark": 0.5}          # Wachstum in Punkten je Verdopplung oder Stufe
 AL = {"leicht": 1.0, "": 1.5, "stark": 3.0}           # Arbeitslose je 100.000 und Woche je Stufe
+# v338 (Befund 105, Fehlerprüfung Richtungen v1) bei Stufengesetzen zählt die Richtung im Index der Optionen. Läden am Schabbat,
+# Gasrahmen, Arbeitspflicht und Cannabis stehen mit „frei“, „ja“ und „legal“ vorn, deshalb hier das umgekehrte Vorzeichen
 WACHSTUM = [("Mehrwertsteuer", -1, "leicht", 1), ("Einkommensteuer niedrig und mittel", -1, "leicht", 1),
             ("Einkommensteuer hoch", -1, "leicht", 1), ("Unternehmenssteuer", -1, "", 1),
             ("Wohnungsbau", 1, "", 1), ("Schulbudget", 1, "", 4), ("Hochschulbudget", 1, "", 4),
-            ("Kinderbetreuung", 1, "", 1), ("Läden am Schabbat", 1, "leicht", 1),
+            ("Kinderbetreuung", 1, "", 1), ("Läden am Schabbat", -1, "leicht", 1),
             ("Preisaufsicht für Grundprodukte", -1, "leicht", 1), ("Wehrdienstdauer", -1, "leicht", 1),
-            ("Gasrahmen", 1, "", 4), ("Forschung und Innovation", 1, "", 4), ("Straßen und Bahn", 1, "leicht", 1)]
+            ("Gasrahmen", -1, "", 4), ("Forschung und Innovation", 1, "", 4), ("Straßen und Bahn", 1, "leicht", 1)]
 ARBEITSLOS = [("Arbeitslosengeld und Grundsicherung", 1, "leicht"), ("Mindestlohn", 1, "leicht"),
-              ("Renteneintrittsalter", 1, ""), ("Subventionen", -1, ""), ("Arbeitspflicht in der Grundsicherung", -1, ""),
+              ("Renteneintrittsalter", 1, ""), ("Subventionen", -1, ""), ("Arbeitspflicht in der Grundsicherung", 1, ""),
               ("Kinderbetreuung", -1, ""), ("Wehrdienstdauer", -1, "")]
 # Armut: Gesetz, Richtung, Lebenslage (a aus dem Profil) oder Zielgruppe (Milieus mit a = 1), Zusatz
 ARMUT = [("Kindergeld", -1, "el", None), ("Altersrente", -1, "re", None), ("Arbeitslosengeld und Grundsicherung", -1, "al", None),
@@ -47,7 +49,7 @@ ARMUT = [("Kindergeld", -1, "el", None), ("Altersrente", -1, "re", None), ("Arbe
          ("Zuweisungen an die Städte", -1, None, ["Säkulare Peripherie"]),
          ("Eingliederungshilfe für Einwanderer", -1, None, ["Russischsprachige"])]
 GEWALT_STUFEN = [("Strafmaß", -0.05), ("Befugnisse von Polizei und Sicherheitsdienst", -0.025),
-                 ("Mindestalter für Haft", -0.025), ("Cannabis", -0.05)]
+                 ("Mindestalter für Haft", -0.025), ("Cannabis", 0.05)]
 # Budgets in Mrd. Schekel 2015 (Doc, sonst (S))
 BUDGET = {"Verteidigungsbudget": 56.1, "Schulbudget": 50.0, "Gesundheitsbudget": 29.0, "Hochschulbudget": 9.2,
           "Altersrente": 25.0, "Arbeitslosengeld und Grundsicherung": 10.0, "Kindergeld": 6.0, "Wohnungsbau": 5.0,
@@ -176,6 +178,7 @@ def wirtschaft(s):
     ziel = 3.5
     for g, r, w, jahre in WACHSTUM:
         if g not in A.G: continue
+        if g == "Gasrahmen" and not gas_foerdert(s): continue   # v338 (Befund 105, Doc 4331) Wachstum erst ab Förderbeginn
         x = math.log2(verhaeltnis(s, g)) if ist_betrag(g) else stufen(s, g)
         ziel += r * PP[w] * x
     if max(s.spannung.values()) > 60: ziel -= 0.5

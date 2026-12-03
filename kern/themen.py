@@ -36,17 +36,22 @@ def _haltung_achse(m, g):
     if g not in A.G or not A.G[g]["achsen"]:
         if g in A.KI_MIL and m in A.KI_MIL[g][0]: return A.KI_MIL[g][1]
         return 0
-    a, e = _stand(g)
-    lo, hi = W.M.D["spannen"][m][a][:2]; c = (lo + hi) / 2
-    if e["betrag"]:
-        d = (c - e["start"]) * A.betrag_vz(g, a)   # v338 (Befund 104) Richtung des Betrags auf der Achse
-    else:
-        ist = e["opts"][e["start"]][1]
-        best = min(range(len(e["opts"])), key=lambda i: abs(e["opts"][i][1] - c))
-        if best == e["start"]: return 0
-        d = (best - e["start"]) * (1 if e["opts"][-1][1] >= e["opts"][0][1] else 1)
-        return 1 if d > 0 else -1
-    return 0 if abs(d) < 10 else (1 if d > 0 else -1)
+    # v338 (Befund 105, Fehlerprüfung Richtungen v1, Doc Wunschstufe) ein Kerninteresse des Milieus zählt immer mit seiner Richtung,
+    # auch wenn das Gesetz schon auf der gewollten Option steht, das Milieu verteidigt es
+    if g in A.KI_MIL and m in A.KI_MIL[g][0]: return A.KI_MIL[g][1]
+    ax = A.G[g]["achsen"]; gew = W.M.D["gewichte"][m]
+    mitte = {a: sum(W.M.D["spannen"][m][a][:2]) / 2 for a in ax}
+    if any(e["betrag"] for e in ax.values()):
+        # v338 (Befund 105) alle Achsen des Betrags nach Gewicht des Milieus, gleichgültig innerhalb von 10 Punkten (S wie bei Parteien)
+        bt = [a for a, e in ax.items() if e["betrag"]]
+        den = sum(gew.get(a, 1) for a in bt) or 1
+        d = sum(gew.get(a, 1) * (mitte[a] - ax[a]["start"]) * A.betrag_vz(g, a) for a in bt) / den
+        return 0 if abs(d) < 10 else (1 if d > 0 else -1)
+    # Stufen, Wunschstufe über alle Achsen nach Gewicht des Milieus, bei Gleichstand bleibt der Stand
+    e0 = next(iter(ax.values())); n = len(e0["opts"]); s0 = e0["start"]
+    def kost(i): return sum(gew.get(a, 1) * (ax[a]["opts"][i][1] - mitte[a]) ** 2 for a in ax)
+    best = min(range(n), key=lambda i: (round(kost(i), 6), abs(i - s0)))
+    return 0 if best == s0 else (1 if best > s0 else -1)
 
 def gewicht_milieu(m, g):
     if g in A.KI_MIL and m in A.KI_MIL[g][0]: return 0.1

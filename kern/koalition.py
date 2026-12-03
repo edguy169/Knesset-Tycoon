@@ -92,7 +92,7 @@ def schaetzung(s, f, g, d, koal, sz):
 def _richtung_p(s, partei, g):
     """Richtung für eine Partei statt einer Fraktion (Parteien in gemeinsamer Fraktion, Minister aus einer Zusage)."""
     h = GZ.A.haltung(partei, g) if partei in GZ.A.POS else 0
-    if any(e["betrag"] for e in GZ.A.G[g]["achsen"].values()) or g in GZ.A.WIRKUNG: return h
+    if any(e["betrag"] for e in GZ.A.G[g]["achsen"].values()) or g in GZ.A.WIRKUNG or g in GZ.A.KI_BETRAG_OHNE_ACHSE: return h
     return 0 if s.erledigt.get(g) == h and h != 0 else h
 
 def reihenfolge(s, partei, ress):

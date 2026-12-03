@@ -40,7 +40,7 @@ def betrag_nach(g, a, e, d):
 def richtung(f, g, erledigt):
     """Wohin will die Fraktion f das Gesetz bewegen (+1, -1, 0)? Erledigte Kerninteressen zählen für die Seite, die gewonnen hat, nicht mehr."""
     h = A.haltung(_V.HAUPT[f], g)
-    if any(e["betrag"] for e in A.G[g]["achsen"].values()) or g in A.WIRKUNG: return h  # Beträge sind nie erledigt
+    if any(e["betrag"] for e in A.G[g]["achsen"].values()) or g in A.WIRKUNG or g in A.KI_BETRAG_OHNE_ACHSE: return h  # Beträge sind nie erledigt
     return 0 if erledigt.get(g) == h and h != 0 else h
 
 def wert(f, g, d, erledigt):
@@ -110,7 +110,7 @@ def farbe(f, g, d, erledigt, stufe):
 def anwenden(g, d, erledigt):
     """Das Gesetz geht durch und bewegt sich eine Stufe in Richtung d."""
     ax = A.G[g]["achsen"]
-    if g in A.WIRKUNG: erledigt[g] = erledigt.get(g, 0) + d; return      # v338 Betrag ohne Achse, Stufen zählen weiter
+    if g in A.WIRKUNG or g in A.KI_BETRAG_OHNE_ACHSE: erledigt[g] = erledigt.get(g, 0) + d; return      # v338 Betrag ohne Achse, Stufen zählen weiter (Befund 105)
     if not ax and (g in A.KI or g in A.FEST): erledigt[g] = d; return
     for a, e in ax.items():
         if e["betrag"]:
