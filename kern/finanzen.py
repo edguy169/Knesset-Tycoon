@@ -110,6 +110,11 @@ def woche(s):
             _zugang(f, p, BUERO[f["buero"]][2] * an / 1e5 * max(0.0, 1 - n / max(ober, 1)))
         if monat:
             f["konto"] += 0.06 * s.fin_einheit * (sitze.get(p, 0) + 1) if sitze.get(p, 0) > 0 else 0.0
+            # v338 (Lücke 84) Monatsgeld auch für Stadträte, kommunale Einheit 56 Schekel je Wahlberechtigtem durch die Größe des Rats (S)
+            rat_sitze = sum(n for r, rs in (getattr(s, "raete", {}) or {}).items() for q, n in rs.items() if q == p)
+            if rat_sitze: f["konto"] += 0.06 * 56 * s.preis * 50000 * rat_sitze / 12   # (Ü) ein Ratssitz steht für etwa 50.000 Wahlberechtigte
+            # Rücklage zur Hälfte des Kreditzinses, monatlich gutgeschrieben
+            f["ruecklage"] = f.get("ruecklage", 0.0) * (1 + zins(s) / 2 / 12)
             # Zins und Rate bis zum regulären Wahltermin
             if f["schuld"] > 0:
                 i = zins(s) / 12
@@ -117,8 +122,15 @@ def woche(s):
                 n_m = max(1, (s.termine.get("knesset", s.datum) - s.datum).days // 30)
                 rate = f["schuld"] * i / (1 - (1 + i) ** -n_m) if i > 0 else f["schuld"] / n_m
                 rate = min(rate, f["schuld"]); f["schuld"] -= rate; f["konto"] -= rate
-        # Kein Dispo, fehlt Geld, wird Kredit genommen (Rahmen siehe unten)
-        if f["konto"] < 0: kredit(s, p, -f["konto"])
+        # Kein Dispo, fehlt Geld, zuerst aus der Rücklage, dann Kredit bis zum Rahmen, sonst ist das Konto gesperrt (v338 Lücke 84)
+        if f["konto"] < 0 and f.get("ruecklage", 0) > 0:
+            x = min(f["ruecklage"], -f["konto"]); f["ruecklage"] -= x; f["konto"] += x
+        if f["konto"] < 0 and not (sitze.get(p, 0) == 0 and f["schuld"] > 0): kredit(s, p, -f["konto"])
+        f["gesperrt"] = f["konto"] < 0
+        if f["gesperrt"]: f["konto"] *= 1 + zins(s) / 52   # auf das Minus kommt der Kreditzins
+        # überschüssiges Geld über einem halben Jahr Unterhalt geht in die Rücklage (Ü)
+        ueber = f["konto"] - 26 * unterhalt(f) - f.get("vorschuss", 0.0)
+        if ueber > 0 and not getattr(s, "wk", None): f["konto"] -= ueber * 0.1; f["ruecklage"] = f.get("ruecklage", 0.0) + ueber * 0.1
     if s.datum.month == 12 and s.datum.day > 24:
         inf = 1 + s.land["inflation"] / 100
         s.fin_einheit *= inf; s.beitrag *= inf; s.preis *= inf
@@ -179,11 +191,11 @@ def gebaeude_pruefen(s):
         elif stufe > f["zentrale"]: f["konto"] -= ZENTRALE[stufe - 1][2] - ZENTRALE[f["zentrale"] - 1][2]
         f["zentrale"] = stufe
         b = max([0] + [k for k, ab in BUERO_AB.items() if an >= ab])
-        if b > f["buero"]: f["konto"] -= BUERO[b][0] - BUERO[f["buero"]][0]; f["buero"] = b
+        if b > f["buero"] and ausgabengrenze_ok(s, p, BUERO[b][0] - BUERO[f["buero"]][0]): f["konto"] -= BUERO[b][0] - BUERO[f["buero"]][0]; f["buero"] = b   # v338 (Lücke 84) Grenze
         elif f["buero"] and an < BUERO_AB[f["buero"]] * 2 / 3: f["buero"] -= 1
         wg = sum(x for d, x in f["werbung"] if (s.datum - d).days <= 4 * 365)
         c = max([0] + [k for k, ab in CENTER_AB.items() if wg >= ab])
-        if c > f["center"]: f["konto"] -= CENTER[c][0] - CENTER[f["center"]][0]; f["center"] = c
+        if c > f["center"] and ausgabengrenze_ok(s, p, CENTER[c][0] - CENTER[f["center"]][0]): f["konto"] -= CENTER[c][0] - CENTER[f["center"]][0]; f["center"] = c
         elif f["center"] and wg < CENTER_AB[f["center"]] * 2 / 3: f["center"] -= 1
 
 def stichtag(s, listen):
@@ -221,8 +233,20 @@ def nach_wahl(s, ergebnis_listen, anteile):
 
 # ---- v338 (Lücke 43) Mitglieder, Enttäuschung, Zugang durch Werbung, Gründer ----
 def gruender(s, p, milieu):
-    """Neugründungen im laufenden Spiel starten mit 100 Gründern aus Milieu und Anteil des Chefs (Ü je Milieu)."""
+    """Neugründungen im laufenden Spiel starten mit 100 Gründern aus Milieu und Anteil des Chefs (Ü je Milieu). v338 (Lücke 84)
+    Startgeld, so dass die Parteizentrale der Stufe 1 vier Jahre bezahlt ist, 4 mal (52.000 minus Beiträge der Gründer im Jahr)."""
     f = _konto(p, s); f["mitglieder"] = {milieu: 100.0}
+    f["konto"] += max(0.0, 4 * (52000 * s.preis - 100 * s.beitrag))
+
+def ausgabengrenze_ok(s, p, kosten):
+    """v338 (Lücke 84) laufende Ausgaben je Kalenderjahr höchstens 1,6 mal das Monatsgeld des Jahres aus Knesset und Stadträten."""
+    f = s.fin.get(p)
+    if not f: return False
+    sitze = partei_sitze(s).get(p, 0)
+    grenze = 1.6 * 12 * 0.06 * s.fin_einheit * (sitze + 1) if sitze else 0.0
+    j = s.datum.year
+    if f.get("ausgaben_jahr", (j, 0.0))[0] != j: f["ausgaben_jahr"] = (j, 0.0)
+    return f["ausgaben_jahr"][1] + kosten <= grenze and not f.get("gesperrt")
 
 def enttaeuschung(s, p, verlust_je_milieu):
     """Jeder Teil der Mitglieder verliert denselben Anteil wie seine Anhänger (Ü über den Ärger der Entscheidung, 1 % je Punkt,
@@ -254,3 +278,16 @@ def werbung_zugang(s):
             stim = 1 + getattr(s, "empoerung", {}).get(m, 0.0) / 50
             neu = 0.000005 * 3 * zu * stim * an * vert.get(m, 0.0) / tot * (1 - n / ober)
             if neu > 0: f["mitglieder"][m] = f["mitglieder"].get(m, 0.0) + neu
+
+
+def monatspruefung(s):
+    """v338 (Lücke 84, Doc Gebäude Computer) Jeden Monat prüft der Computer sein Geld. Reichen Konto, Rücklage und erwartete Einnahmen der
+    nächsten 6 Monate nicht für den Unterhalt, baut er das teuerste Gebäude ab (Büro, dann Center, dann eine Stufe der Zentrale)."""
+    if s.datum.day > 7: return
+    sitze = partei_sitze(s)
+    for p, f in s.fin.items():
+        ein = 6 * (0.06 * s.fin_einheit * (sitze.get(p, 0) + 1) if sitze.get(p, 0) else 0.0) + 26 * sum(f["mitglieder"].values()) * s.beitrag / 52
+        if f["konto"] + f.get("ruecklage", 0.0) + ein >= 26 * unterhalt(f): continue
+        if f["buero"]: f["abbau"].append([BUERO[f["buero"]][1], 26]); f["buero"] -= 1
+        elif f["center"]: f["abbau"].append([CENTER[f["center"]][1], 26]); f["center"] -= 1
+        elif f["zentrale"] > 1: f["abbau"].append([ZENTRALE[f["zentrale"] - 1][1], 26]); f["zentrale"] -= 1
