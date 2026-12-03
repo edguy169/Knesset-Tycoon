@@ -86,6 +86,7 @@ def bilden(seed, s=None):
         if not rt["combo"]: return r
         P, T = _V.teile(rt["combo"])
         rt["combo"] = P; rt["tolerierer"] = T; rt.setdefault("marks", {})
+        rt["versuch"] = (rt.get("versuch") or 0) + (r.get("versuch") or 0)   # v338 (Abweichung 13) Versuche des ersten Laufs zählen mit
         return rt
     finally: sys.argv = alt; _V.LETZTER[0] = False   # v338 (Lücke 171)
 import os as _os

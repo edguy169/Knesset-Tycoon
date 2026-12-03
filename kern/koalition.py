@@ -39,7 +39,7 @@ def start(s, r):
     # v338 (Lücke 12) Koalitionsgesetz aus der Verhandlung, eine Computerregierung bringt es als Erstes ein, Frist ein Jahr
     kg = r.get("gesetz")
     s.regierung["kgesetz"] = ({"fuer": kg[0], "gesetz": kg[1], "frist": s.datum + datetime.timedelta(days=365)}
-                              if kg and kg[0] in r["combo"] and kg[1] in GZ.A.G else None)
+                              if kg and (kg[0] in r["combo"] or kg[0] in s.regierung["tolerierer"]) and kg[1] in GZ.A.G else None)   # v338 (Abweichung 13) auch für Tolerierer
     if s.regierung["kgesetz"]: s.naechste_runde = ab + datetime.timedelta(weeks=1); s.regierung["kgesetz"]["frist"] = ab + datetime.timedelta(days=365)
     if s.regierung["kgesetz"]:
         # v338 (Abweichung 36) das Koalitionsgesetz ist ein Zugeständnis der übrigen Partner, Groll gegen sie bei allen Politikern,
