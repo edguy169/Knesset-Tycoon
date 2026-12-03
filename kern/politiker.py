@@ -304,11 +304,24 @@ def austritte(s):
         g = p["groll_partei"].get(p["partei"], 0) + (p["groll_person"].get(ch["name"], 0) if ch else 0)
         mit, ohne = AUSTRITT[p["typ"]]
         if g < mit: continue
-        alt = [q for q in A.POS if q != p["partei"] and passt(p, q) and FRAKTION_DER_PARTEI.get(q)]
-        if alt:
-            ziel = min(alt, key=lambda q: sum(abs(A.POS[q][a] - p["pos"][a]) for a in "SNRWF"))
+        # v338 (Lücke 232) ein Überzeugter mit Bekanntheit ab 50 fordert heraus statt auszutreten, solange in seiner Partei keine
+        # Ruhe nach einer Herausforderung gilt und er nicht auf die nächste Wahl wartet
+        if p["typ"] == "Überzeugter" and p["bek"] >= 50 and not (s.ruhe_bis.get(p["partei"], s.datum) > s.datum) and not p.get("wartet") \
+                and A.TYP.get(p["partei"]) != "Personen" and p["partei"] not in rat(s): continue
+        # v338 (Lücke 231) Alternative nach den Regeln für den Eintritt, Summe beim Beitritt ab 0 (Strippenzieher 5), die Partei nimmt
+        # ihn, eine Partei mit Rat nimmt niemanden aus einer anderen Partei. Oder er kann gründen
+        werte = []
+        for q in A.POS:
+            if q == p["partei"] or not FRAKTION_DER_PARTEI.get(q) or q in rat(s): continue
+            v = summe_beitritt(s, p, q)
+            if v is not None and v >= (5 if p["typ"] == "Strippenzieher" else 0) and _nimmt(s, q, p): werte.append((v, q))
+        if werte:
+            ziel = max(werte)[1]
             s.melde(f"{p['name']} wechselt von {p['partei']} zu {ziel} (Groll {round(g)})")
+            p["ex_partei"] = p["partei"]; p["ex"] = True
             p["partei"] = ziel; p["fraktion"] = FRAKTION_DER_PARTEI.get(ziel)
+        elif kann_gruenden(p):
+            s.melde(f"{p['name']} tritt aus {p['partei']} aus, um zu gründen (Groll {round(g)})"); p["ex_partei"] = p["partei"]; p["partei"] = None; p["fraktion"] = None; p["ex"] = True
         elif ohne is not None and g >= ohne:
             s.melde(f"{p['name']} tritt aus {p['partei']} aus (Groll {round(g)})"); p["ex_partei"] = p["partei"]; p["partei"] = None; p["fraktion"] = None; p["ex"] = True
 
@@ -897,7 +910,14 @@ def summe_beitritt(s, p, partei, angebot=0.0):
     if A.TYP.get(partei) == "Klientel" and m not in ziel: return None
     gew = {a: STUFE_W.get(_stufe_milieu(m, a), 1) if m in W.M.D["gewichte"] else 1 for a in "SNRWF"}
     d = sum(gew[a] * abs(A.POS[partei][a] - p["pos"][a]) for a in "SNRWF") / sum(gew.values())
-    if p["anteil"] == "kompromisslos" and m in W.M.D["spannen"] and not all(W.M.D["spannen"][m][a][0] <= A.POS[partei][a] <= W.M.D["spannen"][m][a][1] for a in "SNRWF"): return None
+    # v338 (Lücke 233) Vorauswahl für alle Anteile, die Partei liegt von seiner Position aus in den Schmerzgrenzen seines Milieus und
+    # Anteils, Kernachse 80, 60, 40 und Nebenachse 90, 70, 50 (pragmatisch, prinzipientreu, kompromisslos), Randachse ohne
+    if m in W.M.D["gewichte"]:
+        import kern.modell as _MM
+        ak = ANT_KURZ.get(p["anteil"], "prinz")
+        for a in "SNRWF":
+            gw_ = W.M.D["gewichte"][m].get(a, 0); st_ = "kern" if gw_ >= 30 else ("neben" if gw_ >= 20 else None)
+            if st_ and abs(A.POS[partei][a] - p["pos"][a]) > _MM.SCHMERZ[st_][ak]: return None
     naehe = max(-20.0, min(20.0, 20 * (1 - d / 50))) * INHALT_TYP.get(p["typ"], 1)
     s_ = naehe + 5 * rel
     f = FRAKTION_DER_PARTEI.get(partei); sitze = _V.SITZE.get(f, 0) if f else 0

@@ -189,7 +189,7 @@ def verzicht_oder_aufloesung(s, Valle, listen):
             s.verzicht_asc = getattr(s, "verzicht_asc", {}); s.verzicht_asc[p] = W.PARTEI_ASC[p]
             s.melde(f"{p} verzichtet auf die Wahl gegen eine Zusage von {q}")
         else:
-            for x in PO.aktive(s, p): x["partei"] = None; x["fraktion"] = None; x["chef"] = False
+            for x in PO.aktive(s, p): x["ex_partei"] = x["partei"]; x["partei"] = None; x["fraktion"] = None; x["chef"] = False; x["ex"] = True   # v338 (Lücke 231)
             _ruhen(p)
             # Bindung fällt weg (Doc Parteiidentifikation)
             vg = np.array(W.VG, float)
