@@ -65,6 +65,13 @@ def ereignis_listen(s):
     TH.verdruss_listen(s, alt, neu, getattr(s, "letzte_wahl", None), reg, sitzp)
     s.listen = neu; s.listen_form = {"+".join(sorted(L)): f for L, f in ((k, v) for k, v in form.items())}
     s.listen_platz = {(k, x): n for (k, x), n in B.PLATZ_EXTRA.items()}   # v338 (Lücke 51)
+    from . import politiker as _PO   # v338 (Lücke 59) Groll aus dem Pokern
+    for (k, x), _ in B.PLATZ_EXTRA.items():
+        kopf = max(k, key=lambda p: Valle.get(p, 0)); ck, cx = _PO.chef(s, kopf), _PO.chef(s, x)
+        if ck and cx: _PO.groll_person(ck, cx["name"], 15 * _PO.UEBERG[ck["typ"]] * _PO.ANTF[ck["anteil"]])
+    for kopf, x in list(B.POKER_GROLL):
+        ck, cx = _PO.chef(s, kopf), _PO.chef(s, x)
+        if ck and cx: _PO.groll_person(ck, cx["name"], 15 * _PO.UEBERG[ck["typ"]] * _PO.ANTF[ck["anteil"]])
     from . import gedaechtnis as _GD   # v338 (Lücke 60) gemeinsame Liste +10 zwischen den Fraktionen der Parteien
     from .politiker import FRAKTION_DER_PARTEI as _FP
     for ps in neu.values():

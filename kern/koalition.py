@@ -25,7 +25,7 @@ def start(s, r):
     s.zufrieden_start = dict(s.zufrieden)   # v338 (Lücke 33) Erholung Richtung Startwert
     s.regierung["chefs0"] = {f: _V.CH[f].get("name") for f in r["combo"]}   # v338 (Lücke 100)
     ab = s.regierung.get("ab", s.datum); ab = max(ab, s.datum)
-    s.naechste_runde = ab + datetime.timedelta(weeks=8); s.laufend = None
+    s.naechste_runde = ab + datetime.timedelta(weeks=8); s.laufend = None; s.laufend_not = None
     s.bestaetigung = ab + datetime.timedelta(days=365)
     # v338 (Lücke 12) Koalitionsgesetz aus der Verhandlung, eine Computerregierung bringt es als Erstes ein, Frist ein Jahr
     kg = r.get("gesetz")
@@ -377,6 +377,28 @@ def woche(s, neuwahl):
         s.nachverhandeln = False; s.misstrauen_pause = None; s.melde("Neuer Chef beim Ministerpräsidenten, Nachverhandlung")
         if misstrauen(s): return    # v338 (Lücke 41)
     if s.laufend and s.datum >= s.laufend[3]: abstimmen(s)
+    # v338 (Lücke 58) Notfall, bei vollem Druck darf der Ressortinhaber ein zweites Gesetz sofort einbringen, auch wenn ein anderes
+    # läuft, will er nicht, der Ministerpräsident mit dem Veto des Ministers
+    ln = getattr(s, "laufend_not", None)
+    if ln and s.datum >= ln[3]:
+        alt_l = s.laufend; s.laufend = ln; s.laufend_not = None; abstimmen(s); s.laufend = alt_l
+    elif not ln and s.laufend and not wahlpause:
+        from . import land as _LDN
+        koal_ = s.regierung["koalition"]; halter_ = s.regierung.get("ressorts") or {}
+        for k_, d_ in _LDN.druck(s).items():
+            if d_ < 1.0: continue
+            for g_, r_ in _LDN.VERBESSERT.get(k_, []):
+                if g_ not in GZ.A.G or (s.laufend and s.laufend[1] == g_): continue
+                h_ = halter_.get(GZ.A.G[g_]["ressort"]) or koal_[0]
+                if h_ not in koal_: continue
+                wer = h_ if GZ.richtung(h_, g_, s.erledigt) != -r_ else koal_[0]
+                if wer != h_:
+                    c_, v_ = GZ.farbe(h_, g_, r_, s.erledigt, stufe(s.zufrieden.get(h_, 60), _V.CH[h_]["typ"]))
+                    if c_ in ("rot", "schwarz"): continue
+                s.laufend_not = (wer, g_, r_, s.datum + datetime.timedelta(weeks=4)); s.runden[wer] = s.runden.get(wer, 0) + 1
+                s.naechste_runde = s.datum + datetime.timedelta(weeks=8)
+                s.melde(f"Notfall, {wer} bringt {g_} ein ({k_})"); break
+            if getattr(s, "laufend_not", None): break
     kg = s.regierung.get("kgesetz")
     if kg and s.datum > kg["frist"] and not (s.laufend and len(s.laufend) > 4): _kg_bruch(s, kg, "Frist verpasst")
     if not s.laufend and not wahlpause and s.datum >= s.naechste_runde:

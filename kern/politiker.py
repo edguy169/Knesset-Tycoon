@@ -79,13 +79,30 @@ def aemter(s):
                 r0 = gross3[0] if gross3 else ress[0]; ress.remove(r0); ch["amt"] = r0
         rang = sorted([p for p in ps if p is not ch and p["amt"] is None and alter(s, p) >= 21
                        and not (p.get("sperre_bis") and s.datum.isoformat() < p["sperre_bis"])], key=lambda p: -pw(p))   # v337 (I) Sperre
+        # v338 (Lücke 62) Vergabe nach Führungsstil, Gefolgsleute zuerst zieht die eigene Gruppe nach vorn, hart schiebt Rivalen ans Ende
+        if ch and ch["typ"] in ("Karrierist", "Volkstribun"):
+            rang.sort(key=lambda p: (0 if (p["milieu"], p["anteil"]) == (ch["milieu"], ch["anteil"]) else 1))
+        elif ch and ch["typ"] == "Egoist":
+            rang.sort(key=lambda p: (1 if pw(p) >= 0.8 * pw(ch) else 0))
+        # für Karrieristen und Egoisten zuerst die großen drei
+        gross3 = [r for r in ress if r in ("Verteidigung", "Finanzen", "Außen")]
+        if gross3:
+            ke = [p for p in rang[:len(ress)] if p["typ"] in ("Karrierist", "Egoist")]
+            andere = [r for r in ress if r not in gross3]
+            ress = gross3[:len(ke)] + [r for r in ress if r not in gross3[:len(ke)]] if ke else ress
+            rang = ke + [p for p in rang if p not in ke] if ke else rang
         n_erw = round(sz.get(f, 0) / ges * 10) - (0 if f == koal[0] else 1)
+        zus = {z["person"] for z in getattr(s, "zusagen", []) if z.get("art") in ("Amt", "Ministeramt") and z.get("partner") == _V.HAUPT.get(f)}
         for i, p in enumerate(rang):
             if i < len(ress): p["amt"] = ress[i]
             anspr = i + TOLR[p["typ"]]
             if anspr < max(0, n_erw):
                 roh = 30 if i >= len(ress) else (min(20, 10 * (i - anspr)) if i > anspr else 0)
+                if roh and p["amt"] and p["typ"] == "Karrierist": roh *= 0.5   # v338 (Lücke 62) mit Amt halbiert der Karrierist
                 if roh and ch: groll_person(p, ch["name"], roh * UEBERG[p["typ"]] * ANTF[p["anteil"]])
+            if p["name"] in zus and not p["amt"] and ress and ch:
+                groll_person(p, ch["name"], 60 * UEBERG[p["typ"]] * ANTF[p["anteil"]])   # v338 (Lücke 62) gebrochene Zusage +60
+                s.zusagen = [z for z in s.zusagen if z["person"] != p["name"]]
     # Oppositionsführer, Chef der größten Partei außerhalb
     opp = [f for f in sz if f not in koal and sz[f]]
     if opp:

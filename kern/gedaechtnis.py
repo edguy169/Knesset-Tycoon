@@ -36,3 +36,14 @@ def woche(s):
             for b in k:
                 if a != b: aendern(s, a, b, 5)
         s.regierung_seit = s.datum
+
+
+def grundwert_neu(s):
+    """v338 (Lücke 61, Doc Gedächtnis und Startwerte) Der Grundwert des Beziehungswerts wird neu gerechnet, wenn sich Positionen oder
+    Wähler verschieben (jährlich, Ü). Beziehungswert = Grundwert plus Gedächtnis."""
+    for a in _V.F:
+        for b in _V.F:
+            if a == b: continue
+            try: g = _V.bw(a, b)
+            except Exception: continue
+            _V.BW[(a, b)] = max(-100.0, min(100.0, g + s.gedaechtnis.get((a, b), 0.0)))

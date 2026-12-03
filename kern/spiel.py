@@ -167,6 +167,7 @@ def woche(s):
         if "boykott" not in AUS: from . import boykott; boykott.jahr(s)   # v338 (Lücke 19)
         from . import verhaeltnisse as _VH; _VH.jahr(s)   # v338 (Lücke 28)
         politiker.rat_ablegen(s, s.zufall)                 # v338 (Lücke 41)
+        from . import gedaechtnis as _GDN; _GDN.grundwert_neu(s)   # v338 (Lücke 61)
         from . import parteien as _PA; _PA.protest_ziele(s)   # v338 (Lücke 42)
     themen.woche(s, s.zufall)
     koalition.woche(s, neuwahl)

@@ -140,7 +140,7 @@ def summe(p, L, fraktion, listen_rest, spitze=None, voll=False):
     return s
 
 INH_FAKTOR = 1.0
-ALT_LISTEN = []; ALT_FORM = {}; PLATZ_EXTRA = {}   # v338 Listenschlüssel, zusätzliche Plätze aus dem Gegenangebot   # v338 Listen und Form der letzten Wahl (vom Spiel gesetzt)
+ALT_LISTEN = []; ALT_FORM = {}; PLATZ_EXTRA = {}; POKER_GROLL = []   # v338 Listenschlüssel, zusätzliche Plätze aus dem Gegenangebot   # v338 Listen und Form der letzten Wahl (vom Spiel gesetzt)
 RANGCHANCE = "--rangchance" in sys.argv
 FRAKTIONSWERT = "--fraktionswert" in sys.argv
 def prang(v, andere):
@@ -239,7 +239,7 @@ def ereignis(seed, log=False):
         if k not in verdeckt: verdeckt[k] = K('VERDECKT', 0.5) * (rnd.uniform(-10, 10) + rnd.uniform(-10, 10))
         return verdeckt[k]
     listen = [[p] for p in P]; form = {}
-    versucht = set(); PLATZ_EXTRA.clear()
+    versucht = set(); PLATZ_EXTRA.clear(); POKER_GROLL.clear()
     # v338 (Lücke 30) In Runde 1 ist eine Liste der letzten Wahl das erste Angebot an ihre Mitglieder, mit dem Listenschlüssel
     # nach den neuen Umfragen. Jedes Mitglied prüft sie mit derselben Summe wie eine neue Liste, sagt es nein, geht es.
     for alt in ALT_LISTEN:
@@ -301,6 +301,7 @@ def ereignis(seed, log=False):
                     p_echt = dreieck_cdf(schwelle - werte[x])
                     if own - preis >= 0 and own - preis > (1 - p_echt) * own:
                         PST["bekommt"] += 1; werte = dict(werte); werte[kopf] = werte.get(kopf, 0) - preis
+                        POKER_GROLL.append((kopf, x))   # v338 (Lücke 59) der Verhandler gibt nach, +15 gegen den Pokernden
                     else:
                         PST["nein"] += 1
                 antw[x] = "ja" if v >= schwelle else "nein"; wert_m.append((voll[x] if RANG_VOLL else werte[x]) + hv(kopf, x))
