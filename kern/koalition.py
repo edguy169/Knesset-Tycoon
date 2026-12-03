@@ -425,7 +425,7 @@ def misstrauen(s):
 
 def woche(s, neuwahl):
     """Takt, Abstimmung, Erholung, Austritt, Bestätigung. neuwahl(s) wird bei Scheitern aufgerufen."""
-    if not s.regierung.get("koalition") or s.regierung.get("uebergang"): return
+    if not s.regierung.get("koalition") or s.regierung.get("uebergang") or s.regierung.get("geschaeftsfuehrend"): return
     if s.datum < s.regierung.get("ab", s.datum): return   # v338 (Lücke 14) die Regierung steht erst nach ihrem Versuch
     t = s.termine.get("knesset")
     wahlpause = t is not None and s.datum >= t - datetime.timedelta(weeks=16)   # ab dem Ereignis Listen kein neues Gesetz

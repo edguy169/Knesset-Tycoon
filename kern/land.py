@@ -629,7 +629,7 @@ def einheitsregierung(s, a):
     """Ab Anlass 50 treten Oppositionsparteien, die bei Sicherheit nah am Ministerpräsidenten stehen, ohne Forderungen ein
     und bekommen einen Sitz im Kriegskabinett. Die Sammlung geht an sie, 0,15 mal Anlass bei ihren Wählern, nicht an die alte Regierung."""
     koal = list(s.regierung.get("koalition") or ())
-    if not koal or s.regierung.get("uebergang"): return
+    if not koal or s.regierung.get("uebergang") or s.regierung.get("geschaeftsfuehrend"): return
     s.zufrieden = getattr(s, "zufrieden", {}); s.runden = getattr(s, "runden", {})
     pm = A.POS[_V.HAUPT[koal[0]]]["S"]
     sz = {f: n for f, n in _V.SITZE.items()}

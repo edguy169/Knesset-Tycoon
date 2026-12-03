@@ -159,8 +159,12 @@ def _regierung_bilden(s):
                                   wechsel=s.datum + datetime.timedelta(days=2 * 365))
                 s.melde(f"Rotation vereinbart, {erster} zuerst, Wechsel am {s.rotation['wechsel'].isoformat()}")
     s.termine["knesset"] = s.datum + datetime.timedelta(days=4 * 365)   # (S) reguläre Wahl nach 4 Jahren, Lücke im Doc
+    alt_reg = s.regierung
     s.regierung = {"kopf": r["kopf"], "koalition": r["combo"], "ressorts": r.get("halter"), "versuch": r["versuch"],
                    "ab": s.datum + datetime.timedelta(weeks=2 * max(1, r.get("versuch") or 1))}   # v338 (Lücke 14) alle 2 Wochen ein Versuch
+    if not r["combo"] and alt_reg and alt_reg.get("koalition"):
+        # v338 (neue Lücke 176) scheitert die Bildung, regiert die alte Regierung bis zur neuen Wahl weiter (Wege zur vorgezogenen Neuwahl)
+        s.regierung = dict(alt_reg, geschaeftsfuehrend=True)
     s.melde("Regierung " + ("+".join(r["combo"]) if r["combo"] else "keine, Neuwahl") + (f" (Versuch {r['versuch']}, im Amt ab {s.regierung['ab'].isoformat()})" if r["combo"] else ""))
     if r["combo"]: from . import buendnis; buendnis.zusagen_pruefen(s)   # v338 Zusagen aus Anschluss und Verzicht
     if getattr(s, "chroniken", None) is not None and r["combo"]: s.chroniken["Regierungen"].append((s.datum.isoformat(), r["kopf"], tuple(r["combo"])))

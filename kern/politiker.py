@@ -34,6 +34,14 @@ def neu(s):
         p["max_bek"] = p["bek"]; p["groll_partei"] = {}; p["groll_person"] = {}; p["fraktion"] = FRAKTION_DER_PARTEI.get(p["partei"])
         if "Bürgermeister" in p["posten"]: p["amt"] = "Bürgermeister"
         if "Staatspräsident" in p["posten"]: p["amt"] = "Staatspräsident"
+        # v338 (Lücke 109) Startämter Januar 2015 aus der Personentabelle, Ministerpräsident, Minister und Oppositionsführer
+        erstes = p["posten"].split(",")[0].strip()
+        if erstes in ("Ministerpräsident", "Oppositionsführer") or erstes in A.RESSORTS: p["amt"] = erstes
+    # Übergangsregierung, freie Ressorts führt der Ministerpräsident mit
+    halter = {r: "Likud" for r in A.RESSORTS}
+    for p in s.politiker:
+        if p["amt"] in A.RESSORTS: halter[p["amt"]] = FRAKTION_DER_PARTEI.get(p["partei"], p["partei"])
+    if getattr(s, "regierung", None) and s.regierung.get("uebergang"): s.regierung["ressorts"] = halter
     for k, v in A.D["GROLL"].items():
         a, b = k.split("|"); pa = person(s, a)
         if pa: pa["groll_person"][b] = v
