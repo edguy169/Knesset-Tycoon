@@ -38,10 +38,30 @@ def umfrage(s, befragte=500):
     from . import mobil
     if "wirk" not in AUS: mobil.wirksamkeit(s, roh)
 
+def _wahltag(s, listen):
+    """v338 (Lücke 15, Doc Zufall am Wahltag) drei Würfe. Je Liste 0,1 auf den Nutzen, je Milieu 5 % auf die Beteiligung,
+    ein gemeinsamer Wurf von 5 Punkten auf die Lage aller Milieus auf der Achse Sicherheit."""
+    from . import modell as MM
+    tf = MM.WBET.setdefault("tfak", {}); tf_alt = dict(tf)
+    sp_alt = {m: list(waehler.M.D["spannen"][m]["S"]) for m in waehler.M.D["spannen"]}
+    z = s.zufall
+    try:
+        if "wahltag" not in AUS:
+            for m in waehler.MIL: tf[m] = tf_alt.get(m, 1.0) * max(0.5, 1 + z.gauss(0, 0.05))
+            d = z.gauss(0, 5)
+            for m, v in sp_alt.items(): waehler.M.D["spannen"][m]["S"] = [max(-100.0, min(100.0, v[0] + d)), max(-100.0, min(100.0, v[1] + d))] + v[2:]
+        asc = waehler.setze_listen(listen)
+        if "wahltag" not in AUS: asc = {L: a + z.gauss(0, 0.1) for L, a in asc.items()}
+        return waehler.anteile_land(asc=asc)
+    finally:
+        tf.clear(); tf.update(tf_alt)
+        for m, v in sp_alt.items(): waehler.M.D["spannen"][m]["S"] = v
+        waehler.setze_listen(listen)
+
 def knessetwahl(s):
     listen = getattr(s, "listen", None)
     if listen:
-        asc = waehler.setze_listen(listen); anteile, bet = waehler.anteile_land(asc=asc)
+        anteile, bet = _wahltag(s, listen)
         abk = getattr(s, "abkommen", None)
         if abk is None: abk = [(a, b) for a, b in waehler.ABKOMMEN if a in listen and b in listen]
         roh = wahl.knessetwahl(anteile, waehler.ANDERE_ANTEIL, abk)
@@ -53,7 +73,7 @@ def knessetwahl(s):
             f = regierung.FRAKTION_DER_LISTE.get(L)
             if f: regierung._V.SITZE[f] = n
         return _regierung_bilden(s)
-    anteile, bet = waehler.anteile_land()
+    anteile, bet = _wahltag(s, {L: list(ps) for L, ps in waehler._START_LISTEN.items()})
     s.sitze = wahl.knessetwahl(anteile, waehler.ANDERE_ANTEIL, waehler.ABKOMMEN)
     s.melde("Knessetwahl " + ", ".join(f"{L} {n}" for L, n in s.sitze.items() if n))
     _nach_wahl(s, anteile)
