@@ -79,6 +79,25 @@ def faktoren(s, von, nach, r=None):
         f *= s.land.get("infra", 60.0) / 60.0   # v338 (Lücke 74) mal Zustand von Straßen und Bahn durch Start
     return max(0.5, min(2.0, f))
 
+def gemeinsamer_staat(s):
+    """v338 (Lücke 181, Doc Gesetze und Ressorts) beim gemeinsamen Staat mit gleicher Staatsbürgerschaft, auch nach einer Annexion
+    ohne Staatsbürgerschaft, zählen die neuen Bürger zum Milieu der arabischen Bürger, Gaza wird dafür eine neue Region. Einmal.
+    Zahlen (S) etwa 1,6 Mio. Wahlberechtigte in Judäa und Samaria, 1,1 Mio. in Gaza (Bevölkerung mal Anteil der Erwachsenen)."""
+    if s.__dict__.get("gemeinsamer_staat_da") or LD.opt_name(s, "gemeinsamer Staat mit gleicher Staatsbürgerschaft") != "ja": return
+    s.gemeinsamer_staat_da = True
+    reg = W.M.D["regionen"]
+    if "Westjordanland" in reg:
+        R = reg["Westjordanland"]; mix = _abs(R); mix["Arabische Bürger"] = mix.get("Arabische Bürger", 0.0) + 1.6e6; _setze(R, mix)
+    if "Gaza" not in reg:
+        vorlage = reg.get("Westjordanland") or next(iter(reg.values()))
+        R = {k: v for k, v in vorlage.items() if k not in ("wb", "anteile")}
+        R["wb"] = 1.1e6; R["anteile"] = {m: (1.0 if m == "Arabische Bürger" else 0.0) for m in LD.MIL}
+        reg["Gaza"] = R
+        if hasattr(s, "lage"): s.lage["Gaza"] = s.lage.get("Westjordanland", 50.0); s.lage_reize["Gaza"] = []
+        if hasattr(s, "lage_start"): s.lage_start["Gaza"] = s.lage["Gaza"]
+        if hasattr(s, "raete"): s.raete["Gaza"] = {}
+    s.melde("Gemeinsamer Staat, die Palästinenser in Judäa und Samaria und Gaza werden Bürger, Gaza wird eine eigene Region")
+
 def praegung(s):
     """v338 (Abweichung 71) jedes Jahr verschiebt sich die Spanne eines Milieus um den Anteil der Erstwähler mal der Stimmung der Achse
     in den Jahren davor (die Strömung, die gerade gilt). Bei den Jungen bleibt dieser Teil, er geht in die Grundspanne ein."""
@@ -195,6 +214,17 @@ def jahr(s):
     # Räumung, die Bewohner ziehen in den Negev und nach Scharon und Schefela (Außenposten etwa 2.000, Ü)
     raeum = 2000 if LD.opt_name(s, "Außenposten") == "räumen" and not s.__dict__.get("geraeumt_aussenposten") else 0
     if raeum: s.geraeumt_aussenposten = True
+    # v338 (Lücke 181, Doc Zukunft von Judäa und Samaria) Räumung oder Annexion bewegen Bevölkerung. Staat mit den Siedlungsblöcken
+    # räumt die Gemeinden außerhalb der Blöcke (S ein Fünftel der Wahlberechtigten der Region), Grenzen von 1967 und Rückzug räumen alle.
+    # Annexion verstärkt den Umzug nach Judäa und Samaria (S Jordantal anderthalbfach, ganz doppelt). Einmal je Stufe
+    zj = LD.opt_name(s, "Zukunft von Judäa und Samaria")
+    js_wb = sum(alle["Westjordanland"].values()) if "Westjordanland" in alle else 0
+    teil = {"Staat mit den Siedlungsblöcken": 0.2, "Staat in den Grenzen von 1967": 1.0, "Rückzug mit Rückkehrrecht": 1.0}.get(zj, 0.0)
+    schon = s.__dict__.setdefault("js_geraeumt", 0.0)
+    if teil > schon:
+        raeum += (teil - schon) / (1 - schon) * js_wb if schon < 1 else 0.0; s.js_geraeumt = teil
+    fak_ann = {"Annexion des Jordantals": 1.5, "Annexion von ganz Judäa und Samaria ohne Staatsbürgerschaft": 2.0}.get(zj, 1.0)
+    if fak_ann != 1.0 and "Westjordanland" in umzug: umzug["Westjordanland"] *= fak_ann
     if LD.opt_name(s, "Abzugsgesetz von 2005") != "gilt ganz": umzug["Westjordanland"] = umzug.get("Westjordanland", 0) + 1000
     if hasattr(s, "wohnpreis"):   # v338 (Lücke 75) teure Regionen verlieren, je 10 % über 2015 2.000 im Jahr (S)
         for r, w in s.wohnpreis.items():
@@ -217,6 +247,7 @@ def jahr(s):
                 x = raeum * alle[js][m] / max(1.0, sum(alle[js].values())); alle[js][m] -= x
                 for r in ziel: alle[r][m] += x / len(ziel)
     for r, R in reg.items(): _setze(R, alle[r])
+    gemeinsamer_staat(s)
     # Ausgewanderte bleiben im Verzeichnis und wählen nicht
     import kern.modell as MM
     if MM.WBET.get("ausland"):
