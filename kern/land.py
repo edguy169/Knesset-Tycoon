@@ -426,6 +426,8 @@ def einsatz(s, rnd):
         else:
             s.einsatz = {"ziel": ziel, "umfang": wahl, "start": s.bedrohung[ziel]["basis"], "zerstoert": 0.0, "wochen": 0}
             _wichtig(s, "S", 0.5 if wahl == "groß" else 0.2)   # v337 (Lücke 6) Krieg oder größerer Einsatz (S)
+            if wahl == "groß" and ziel in ("Hamas", "Hisbollah", "Judäa und Samaria"):
+                from . import verhaeltnisse; verhaeltnisse.krieg(s)   # v338 (Lücke 28)
             s.melde(f"{f} beginnt einen {wahl}en Einsatz gegen {ziel} (Anlass {a:.0f})")
         break
     # verdeckter Einsatz gegen den Iran ab Bedrohung 80, einmal im Jahr

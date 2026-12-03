@@ -10,7 +10,7 @@ def neues_spiel(startwert=0):
     s = Spielstand(datum=datetime.date(2015, 1, 5), startwert=startwert)
     s.termine["knesset"] = datetime.date(2015, 3, 17)
     s.regierung = {"kopf": "Likud", "koalition": ("Likud", "YB", "JH"), "uebergang": True}
-    s.erledigt = {"Berufsarmee": -1}; milieus.neu(s); s.umfragen = []; politiker.neu(s); land.neu(s); bevoelkerung.neu(s); kommunal.neu(s); rotelinien.neu(s); themen.neu(s)
+    s.erledigt = {"Berufsarmee": -1}; milieus.neu(s); from . import verhaeltnisse; verhaeltnisse.neu(s); s.umfragen = []; politiker.neu(s); land.neu(s); bevoelkerung.neu(s); kommunal.neu(s); rotelinien.neu(s); themen.neu(s)
     from . import profil, mobil, finanzen; profil.neu(s); mobil.politiker(s); finanzen.neu(s); s.sitze_vor_wahl = dict(finanzen.STICHTAG_2015); mobil.sichtbarkeit(s)
     from . import umfragen; umfragen.neu(s)
     from . import personen; personen.neu(s)
@@ -155,10 +155,12 @@ def woche(s):
     ereignisse.woche(s, s.zufall)                    # 1 Ereignisse
     rotelinien.woche(s)
     land.woche(s, s.zufall)                          # 2 Land rechnet
+    from . import verhaeltnisse as _VH; _VH.woche(s)   # v338 (Lücke 28) Verschiebungen klingen ab
     if s.datum.month == 12 and s.datum.day > 24:
         bevoelkerung.jahr(s)
         from . import profil; profil.jahr(s)   # v337 (C)
         if "boykott" not in AUS: from . import boykott; boykott.jahr(s)   # v338 (Lücke 19)
+        from . import verhaeltnisse as _VH; _VH.jahr(s)   # v338 (Lücke 28)
     themen.woche(s, s.zufall)
     koalition.woche(s, neuwahl)
     milieus.woche(s)

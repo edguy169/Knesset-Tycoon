@@ -119,6 +119,7 @@ def abstimmen(s):
         from . import politiker
         dafuer = [f] + [q for q, (c, v) in fa.items() if c in ("grün", "orange")] + [q for q, x in aussen.items() if x == "ja"]
         politiker.entscheidung(s, g, vorher, dafuer)
+        from . import verhaeltnisse; verhaeltnisse.diskriminierung_gesetz(s, g, [_V.HAUPT[x] for x in dafuer if x in _V.HAUPT])   # v338 (Lücke 20)
         if f in s.zufrieden: s.zufrieden[f] += 10 if _V.CH[f]["typ"] == "Strippenzieher" else 5
     elif f in s.zufrieden: s.zufrieden[f] -= 10
     for q, (c, v) in fa.items():
