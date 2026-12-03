@@ -49,6 +49,453 @@
   "spannen/Russischsprachige/W": [
    -30,
    70
+  ],
+  "kerninteressen": [
+   {
+    "gesetz": "Richterwahl durch die Mehrheit, Überstimmung von Urteilen",
+    "milieus": [
+     "Säkulares Zentrum"
+    ],
+    "haltung_milieu": -1,
+    "parteien": {
+     "Lik": 1,
+     "Awo": -1,
+     "Hat": -1,
+     "Had": -1,
+     "Raam": -1,
+     "Bal": -1,
+     "Taal": -1,
+     "YA": -1,
+     "Kul": -1,
+     "JH": 1,
+     "Tku": 1,
+     "Shas": 1,
+     "YB": 1,
+     "UTJ": 1,
+     "Mer": -1,
+     "Otz": 1,
+     "Zeh": 1
+    }
+   },
+   {
+    "gesetz": "Öffentlicher Verkehr am Schabbat",
+    "milieus": [
+     "Säkulares Zentrum"
+    ],
+    "haltung_milieu": 1,
+    "parteien": {
+     "Lik": 0,
+     "Awo": 1,
+     "Hat": 1,
+     "Had": 1,
+     "Raam": 0,
+     "Bal": 0,
+     "Taal": 0,
+     "YA": 1,
+     "Kul": 0,
+     "JH": -1,
+     "Tku": -1,
+     "Shas": -1,
+     "YB": 1,
+     "UTJ": -1,
+     "Mer": 1,
+     "Otz": -1,
+     "Zeh": 0
+    }
+   },
+   {
+    "gesetz": "Wohnungsbau",
+    "milieus": [
+     "Säkulare Peripherie",
+     "Traditionelle"
+    ],
+    "haltung_milieu": 1,
+    "parteien": {
+     "Lik": 1,
+     "Awo": 1,
+     "Hat": 1,
+     "Had": 1,
+     "Raam": 1,
+     "Bal": 1,
+     "Taal": 1,
+     "YA": 1,
+     "Kul": 1,
+     "JH": 1,
+     "Tku": 1,
+     "Shas": 1,
+     "YB": 1,
+     "UTJ": 1,
+     "Mer": 1,
+     "Otz": 1,
+     "Zeh": -1
+    }
+   },
+   {
+    "gesetz": "Zuweisungen an die Städte",
+    "milieus": [
+     "Säkulare Peripherie",
+     "Traditionelle"
+    ],
+    "haltung_milieu": 1,
+    "parteien": {
+     "Lik": 1,
+     "Awo": 1,
+     "Hat": 1,
+     "Had": 1,
+     "Raam": 1,
+     "Bal": 1,
+     "Taal": 1,
+     "YA": 0,
+     "Kul": 1,
+     "JH": 1,
+     "Tku": 1,
+     "Shas": 1,
+     "YB": 1,
+     "UTJ": 1,
+     "Mer": 1,
+     "Otz": 1,
+     "Zeh": -1
+    }
+   },
+   {
+    "gesetz": "Kindergeld",
+    "milieus": [
+     "Ultraorthodoxe"
+    ],
+    "haltung_milieu": 1,
+    "parteien": {
+     "Lik": 0,
+     "Awo": 1,
+     "Hat": 0,
+     "Had": 1,
+     "Raam": 1,
+     "Bal": 1,
+     "Taal": 1,
+     "YA": -1,
+     "Kul": 1,
+     "JH": 0,
+     "Tku": 1,
+     "Shas": 1,
+     "YB": -1,
+     "UTJ": 1,
+     "Mer": 1,
+     "Otz": 1,
+     "Zeh": -1
+    }
+   },
+   {
+    "gesetz": "Subventionen",
+    "milieus": [],
+    "haltung_milieu": 1,
+    "parteien": {
+     "Lik": 0,
+     "Awo": 1,
+     "Hat": 0,
+     "Had": 1,
+     "Raam": 1,
+     "Bal": 1,
+     "Taal": 1,
+     "YA": 0,
+     "Kul": 1,
+     "JH": -1,
+     "Tku": 0,
+     "Shas": 1,
+     "YB": 0,
+     "UTJ": 1,
+     "Mer": 1,
+     "Otz": 1,
+     "Zeh": -1
+    }
+   },
+   {
+    "gesetz": "Baubudget für Gemeinden im Westjordanland",
+    "milieus": [
+     "Nationalreligiöse"
+    ],
+    "haltung_milieu": 1,
+    "parteien": {
+     "Lik": 1,
+     "Awo": -1,
+     "Hat": -1,
+     "Had": -1,
+     "Raam": -1,
+     "Bal": -1,
+     "Taal": -1,
+     "YA": -1,
+     "Kul": 0,
+     "JH": 1,
+     "Tku": 1,
+     "Shas": 1,
+     "YB": 1,
+     "UTJ": 1,
+     "Mer": -1,
+     "Otz": 1,
+     "Zeh": 1
+    }
+   },
+   {
+    "gesetz": "Förderung religiöser Einrichtungen",
+    "milieus": [
+     "Nationalreligiöse",
+     "Ultraorthodoxe"
+    ],
+    "haltung_milieu": 1,
+    "parteien": {
+     "Lik": 0,
+     "Awo": -1,
+     "Hat": -1,
+     "Had": -1,
+     "Raam": 0,
+     "Bal": 0,
+     "Taal": 0,
+     "YA": -1,
+     "Kul": 0,
+     "JH": 1,
+     "Tku": 1,
+     "Shas": 1,
+     "YB": -1,
+     "UTJ": 1,
+     "Mer": -1,
+     "Otz": 1,
+     "Zeh": -1
+    }
+   },
+   {
+    "gesetz": "Wehrdienst für Ultraorthodoxe",
+    "milieus": [
+     "Ultraorthodoxe"
+    ],
+    "haltung_milieu": -1,
+    "parteien": {
+     "Lik": 0,
+     "Awo": 1,
+     "Hat": 1,
+     "Had": 0,
+     "Raam": 0,
+     "Bal": 0,
+     "Taal": 0,
+     "YA": 1,
+     "Kul": 0,
+     "JH": 1,
+     "Tku": 0,
+     "Shas": -1,
+     "YB": 1,
+     "UTJ": -1,
+     "Mer": 1,
+     "Otz": -1,
+     "Zeh": -1
+    }
+   },
+   {
+    "gesetz": "Zivilehe",
+    "milieus": [
+     "Russischsprachige"
+    ],
+    "haltung_milieu": 1,
+    "parteien": {
+     "Lik": 0,
+     "Awo": 1,
+     "Hat": 1,
+     "Had": 1,
+     "Raam": -1,
+     "Bal": 0,
+     "Taal": 0,
+     "YA": 1,
+     "Kul": 0,
+     "JH": -1,
+     "Tku": -1,
+     "Shas": -1,
+     "YB": 1,
+     "UTJ": -1,
+     "Mer": 1,
+     "Otz": -1,
+     "Zeh": 1
+    }
+   },
+   {
+    "gesetz": "Konversion nur über das Oberrabbinat",
+    "milieus": [
+     "Russischsprachige"
+    ],
+    "haltung_milieu": -1,
+    "parteien": {
+     "Lik": 0,
+     "Awo": -1,
+     "Hat": -1,
+     "Had": 0,
+     "Raam": 0,
+     "Bal": 0,
+     "Taal": 0,
+     "YA": -1,
+     "Kul": 0,
+     "JH": 0,
+     "Tku": 1,
+     "Shas": 1,
+     "YB": -1,
+     "UTJ": 1,
+     "Mer": -1,
+     "Otz": 1,
+     "Zeh": -1
+    }
+   },
+   {
+    "gesetz": "Rentenzuschlag für Einwanderer",
+    "milieus": [
+     "Russischsprachige"
+    ],
+    "haltung_milieu": 1,
+    "parteien": {
+     "Lik": 0,
+     "Awo": 1,
+     "Hat": 0,
+     "Had": 0,
+     "Raam": 0,
+     "Bal": 0,
+     "Taal": 0,
+     "YA": 0,
+     "Kul": 1,
+     "JH": 0,
+     "Tku": 0,
+     "Shas": 0,
+     "YB": 1,
+     "UTJ": 0,
+     "Mer": 1,
+     "Otz": 0,
+     "Zeh": -1
+    }
+   },
+   {
+    "gesetz": "Förderprogramm für arabische und drusische Gemeinden",
+    "milieus": [
+     "Arabische Bürger",
+     "Drusen"
+    ],
+    "haltung_milieu": 1,
+    "parteien": {
+     "Lik": 1,
+     "Awo": 1,
+     "Hat": 1,
+     "Had": 1,
+     "Raam": 1,
+     "Bal": 1,
+     "Taal": 1,
+     "YA": 1,
+     "Kul": 1,
+     "JH": 0,
+     "Tku": -1,
+     "Shas": 0,
+     "YB": 0,
+     "UTJ": 0,
+     "Mer": 1,
+     "Otz": -1,
+     "Zeh": -1
+    }
+   },
+   {
+    "gesetz": "Bebauungspläne für arabische und drusische Orte",
+    "milieus": [
+     "Arabische Bürger",
+     "Drusen"
+    ],
+    "haltung_milieu": 1,
+    "parteien": {
+     "Lik": 0,
+     "Awo": 1,
+     "Hat": 1,
+     "Had": 1,
+     "Raam": 1,
+     "Bal": 1,
+     "Taal": 1,
+     "YA": 1,
+     "Kul": 1,
+     "JH": -1,
+     "Tku": -1,
+     "Shas": 0,
+     "YB": 0,
+     "UTJ": 0,
+     "Mer": 1,
+     "Otz": -1,
+     "Zeh": 0
+    }
+   },
+   {
+    "gesetz": "Zivildienst für arabische Bürger",
+    "milieus": [
+     "Arabische Bürger"
+    ],
+    "haltung_milieu": -1,
+    "parteien": {
+     "Lik": 1,
+     "Awo": 0,
+     "Hat": 0,
+     "Had": -1,
+     "Raam": -1,
+     "Bal": -1,
+     "Taal": -1,
+     "YA": 0,
+     "Kul": 0,
+     "JH": 1,
+     "Tku": 1,
+     "Shas": 0,
+     "YB": 1,
+     "UTJ": 0,
+     "Mer": -1,
+     "Otz": 1,
+     "Zeh": -1
+    }
+   },
+   {
+    "gesetz": "Nationalstaatsgesetz",
+    "milieus": [
+     "Drusen"
+    ],
+    "haltung_milieu": -1,
+    "parteien": {
+     "Lik": 1,
+     "Awo": -1,
+     "Hat": -1,
+     "Had": -1,
+     "Raam": -1,
+     "Bal": -1,
+     "Taal": -1,
+     "YA": -1,
+     "Kul": 0,
+     "JH": 1,
+     "Tku": 1,
+     "Shas": 0,
+     "YB": 1,
+     "UTJ": 0,
+     "Mer": -1,
+     "Otz": 1,
+     "Zeh": 1
+    }
+   },
+   {
+    "gesetz": "Staatliche Aufsicht über öffentliche Medien",
+    "milieus": [
+     "Säkulares Zentrum"
+    ],
+    "haltung_milieu": -1,
+    "parteien": {
+     "Lik": 1,
+     "Awo": -1,
+     "Hat": -1,
+     "Had": -1,
+     "Raam": -1,
+     "Bal": -1,
+     "Taal": -1,
+     "YA": -1,
+     "Kul": -1,
+     "JH": 1,
+     "Tku": 1,
+     "Shas": 1,
+     "YB": 1,
+     "UTJ": 1,
+     "Mer": -1,
+     "Otz": 1,
+     "Zeh": 0
+    }
+   }
   ]
  },
  "klientel": true,
