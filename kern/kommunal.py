@@ -348,6 +348,7 @@ def _stimmen(r, faktor=1.0, s=None, raus=()):
         if k <= 0: continue
         bet = min(0.95, D["beteiligung"][m][a] * FAKTOR_KOMMUNAL.get(m, 1.0) * faktor * (_vk(s, r, m) if s is not None else 1.0))
         sh = np.asarray(R["share_P"][g], dtype=float)
+        if len(sh) < len(W.PARTEIEN): sh = np.concatenate([sh, np.zeros(len(W.PARTEIEN) - len(sh))])   # neue Partei vor dem nächsten Modelllauf
         if s is not None and dk.any():
             tot0 = sh.sum(); sh = sh * np.exp(W.P["cw_" + a] * dk); sh = sh / (sh.sum() or 1) * tot0
         if raus:
@@ -677,6 +678,7 @@ def buergermeisterwahl(s, r, v, tot, nur=None):
             k = Rg["wb"] * Rg["anteile"][m] * D["anteile"][m][a] * D["beteiligung"][m][a] * FAKTOR_KOMMUNAL.get(m, 1.0) * _vk(s, r, m)
             if k <= 0: continue
             sp = np.asarray(R["share_P"][g])
+            if len(sp) < len(W.PARTEIEN): sp = np.concatenate([sp, np.zeros(len(W.PARTEIEN) - len(sp))])
             U = []
             for i in idx:
                 bek, bel, amt = kand[ps[i]]

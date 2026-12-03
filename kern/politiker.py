@@ -98,7 +98,13 @@ def aemter(s):
         if ch and ch["typ"] in ("Karrierist", "Volkstribun"):
             rang.sort(key=lambda p: (0 if (p["milieu"], p["anteil"]) == (ch["milieu"], ch["anteil"]) else 1))
         elif ch and ch["typ"] == "Egoist":
-            rang.sort(key=lambda p: (1 if pw(p) >= 0.8 * pw(ch) else 0))
+            # v338 (Abweichung 62) Rivale ist, wer einen Flügel anführt oder 80 % vom Politikerwert des Chefs hat und ihm nicht loyal ist.
+            # Loyal ist ein Loyalist, dem der Chef näher ist als die Partei
+            pp = A.POS.get(_V.HAUPT[f]) or {}
+            def _loyal(p):
+                if p["typ"] != "Loyalist" or not pp: return False
+                return sum(abs(p["pos"][a] - ch["pos"][a]) for a in "SNRWF") < sum(abs(p["pos"][a] - pp.get(a, 0)) for a in "SNRWF")
+            rang.sort(key=lambda p: (1 if (p.get("fluegel_anfuehrer") or pw(p) >= 0.8 * pw(ch)) and not _loyal(p) else 0))
         # für Karrieristen und Egoisten zuerst die großen drei
         gross3 = [r for r in ress if r in ("Verteidigung", "Finanzen", "Außen")]
         if gross3:
@@ -118,6 +124,12 @@ def aemter(s):
         for i, p in enumerate(rang):
             if i < len(ress): p["amt"] = ress[i]
             anspr = i + TOLR[p["typ"]]
+            # v338 (Abweichung 62, Doc 1198) beim Karrieristen halbiert ein Amt über seinem Anspruch den Groll gegen den Chef sofort,
+            # hatte er nach Rang keinen Anspruch, reicht jedes Amt. Anspruch ist sein Platz nach Politikerwert (Ü)
+            if p["typ"] == "Karrierist" and i < len(ress) and ch and p is not ch:
+                platz = sorted(rang, key=lambda x: -pw(x)).index(p)
+                if platz >= max(0, n_erw) or i < platz:
+                    p["groll_person"][ch["name"]] = p["groll_person"].get(ch["name"], 0.0) / 2
             if anspr < max(0, n_erw):
                 roh = 30 if i >= len(ress) else (min(20, 10 * (i - anspr)) if i > anspr else 0)
                 if roh and ch: groll_person(p, ch["name"], roh * UEBERG[p["typ"]] * ANTF[p["anteil"]])
@@ -276,7 +288,7 @@ def woche(s, rnd):
         fa = {"prag": 2, "prinz": 1, "kompr": .5}[k[2]]
         s.gruppen_groll[k] = max(0.0, s.gruppen_groll[k] - 1.25 * fa)
     # v338 (Lücke 124) Prüfungen, die im Doc alle 4 Wochen stehen, laufen jede Woche mit umgerechneten Chancen
-    austritte(s); herausforderungen(s, rnd); fluegel(s, rnd); gruendungen(s, rnd); gruendung_luecke(s, rnd); eintritte(s)
+    austritte(s); herausforderungen(s, rnd); fluegel_anfuehrer(s, rnd); fluegel(s, rnd); gruendungen(s, rnd); gruendung_luecke(s, rnd); eintritte(s)
     zugang(s, rnd)
 
 def bek_wochen(p, wochen, rnd):
@@ -517,6 +529,29 @@ def herausforderungen(s, rnd):
                 s.melde(f"{p['name']} fordert {ch['name']} heraus und verliert")
             break
 
+def fluegel_anfuehrer(s, rnd):
+    """v338 (Lücke 264, Doc Abspaltung Zeilen Auslöser und Anführer) ab Groll 40 ist ein Flügel sichtbar und hat einen Anführer, den
+    bekanntesten Politiker der Partei aus einer seiner Gruppen vom Typ Egoist, Überzeugter oder Volkstribun. Gibt es keinen, wird
+    der Bedarf aus einer Gruppe des Flügels sein Anführer (Ü statt des nächsten Nachwuchses). Ein Flügel je Fraktion (Ü)."""
+    fl = {}
+    for (f, m, a), g in s.gruppen_groll.items():
+        if g >= 40 and f in _V.HAUPT: fl.setdefault(f, []).append((m, a))
+    for p in aktive(s):
+        if p.get("fluegel_anfuehrer") and p["fluegel_anfuehrer"] not in fl: p.pop("fluegel_anfuehrer", None)
+    for f, grs in fl.items():
+        mitgl = _V.MITGLIEDER.get(f, [_V.HAUPT[f]])
+        if any(p.get("fluegel_anfuehrer") == f and p["partei"] in mitgl for p in aktive(s)): continue
+        kand = [p for p in aktive(s) if p["partei"] in mitgl and (p["milieu"], ANT_KURZ.get(p["anteil"])) in grs
+                and p["typ"] in ("Egoist", "Überzeugter", "Volkstribun") and not p["chef"]]
+        if kand: q = max(kand, key=lambda p: p["bek"])
+        else:
+            from . import personen
+            m, a = grs[0]
+            if m not in W.M.D["spannen"]: continue
+            personen._neuer(s, rnd, m, "Bedarf"); q = s.politiker[-1]
+            q["anteil"] = LANG.get(a, "prinzipientreu"); q["typ"] = rnd.choice(["Egoist", "Überzeugter", "Volkstribun"]); q["partei"] = _V.HAUPT[f]; q["fraktion"] = f
+        q["fluegel_anfuehrer"] = f; s.melde(f"{q['name']} führt einen Flügel in {_V.HAUPT[f]} an")
+
 def fluegel(s, rnd):
     """Gruppen mit Groll ab 80 spalten sich mit 5 % je Punkt über 79 ab (Abspaltung). Übergang: die neue Fraktion
     nimmt ihre Sitze mit, als eigene Partei im Wählermodell kommt sie erst mit dem dynamischen Parteiensystem."""
@@ -550,7 +585,8 @@ def fluegel(s, rnd):
         mitgl = _V.MITGLIEDER.get(f, [_V.HAUPT[f]])
         wing_gr = {(mm, aa) for mm, aa, _ in wing}   # v338 (Lücke 250) Anführer aus einer Gruppe des Flügels (Milieu und Anteil)
         kand = [p for p in aktive(s) if p["partei"] in mitgl and (p["milieu"], ANT_KURZ.get(p["anteil"])) in wing_gr and p["typ"] in ("Egoist", "Überzeugter", "Volkstribun") and not p["chef"]]
-        fuehrer = max(kand, key=lambda p: p["bek"]) if kand else None
+        fuehrer = next((p for p in aktive(s) if p.get("fluegel_anfuehrer") == f and p["partei"] in mitgl and not p["chef"]), None) \
+            or (max(kand, key=lambda p: p["bek"]) if kand else None)   # v338 (Lücke 264) der Anführer des Flügels
         if fuehrer is None:
             # ohne Anführer liefert der Bedarf einen Politiker aus einer Gruppe des Flügels (Doc Abspaltung)
             # v338 (Lücke 127) Bedarf aus einer Gruppe des Flügels, Bekanntheit 30 bis 50, Beliebtheit 45 bis 65, Mindestalter 35
