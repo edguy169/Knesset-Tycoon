@@ -386,6 +386,15 @@ def rat_ablegen(s, rnd):
             s.rat.discard(partei); s.melde(f"{partei} legt den Rat ab")
             for p in aktive(s, partei):
                 if p["milieu"] in (A.ZIEL.get(partei) or []): groll_partei(p, partei, 30 * ANTF[p["anteil"]])
+            # v338 (Lücke 144) prinzipientreue und kompromisslose Wähler der Zielmilieus verlieren ein Viertel ihrer Bindung
+            # (Ü, die Bindung steht je Milieu, gekürzt um ein Viertel mal deren Anteil im Milieu)
+            vg = dict(zip(W.PAARE, W.VG))
+            for m in A.ZIEL.get(partei) or []:
+                if (m, partei) in vg:
+                    an = W.M.D["anteile"].get(m, {}); hart = an.get("prinz", 0) + an.get("kompr", 0)
+                    vg[(m, partei)] *= 1 - 0.25 * hart
+            import numpy as _np
+            W.VG = _np.array([vg[k] for k in W.PAARE])
 
 def _sitz_bilanz(s, partei):
     h = getattr(s, "sitze_hist", None) or []
@@ -501,6 +510,7 @@ def fluegel(s, rnd):
         fl = [(mm, aa) for mm, aa, w in wing]
         for mm, aa in fl: s.gruppen_groll[(f, mm, aa)] = 0.0
         neue_partei_anlegen(s, name, f, fl, fuehrer, gew={(mm, aa): w for mm, aa, w in wing})
+        if _V.HAUPT[f] in rat(s): s.rat.add(name); rat(s)   # v338 (Lücke 144) eine Abspaltung von einer Partei mit Rat bekommt ihn
         alt_partei = fuehrer["partei"]
         if fuehrer:
             ch = chef(s, fuehrer["partei"])
@@ -698,6 +708,7 @@ def gruendung_luecke(s, rnd):
     MM.KANDIDATEN[name] = (g["name"], g["bek"], g["bel"], g["milieu"])
     from . import regierung as R
     typ = "Personen" if g["bek"] >= 60 else "Protest"   # (S) doppelt so bekannt wie der Zweite, bei der Gründung gibt es keinen Zweiten
+    if typ == "Protest" and m0 == "Ultraorthodoxe" and a0 in ("prinz", "kompr"): rat(s); s.rat.add(name); rat(s)   # v338 (Lücke 144) Rat
     mix = {m: (1.0 / len(mils) if m in mils else 0.0) for m in A.MIL}
     R.neue_fraktion(name, name, name, pos, stufen_neu(pos, mils), typ, mils,
                     {"name": g["name"], "typ": g["typ"], "anteil": g["anteil"], "nachtragend": g["nachtragend"]}, mix)
