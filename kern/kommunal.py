@@ -269,11 +269,30 @@ def _stimmen(r, faktor=1.0, s=None):
     """Stimmen je Partei in der Region, jede Partei als eigene Liste (Ü: Anteil der Partei innerhalb ihrer nationalen Liste)."""
     M = W.M; R = M.R; D = M.D; Rg = D["regionen"][r]
     st = np.zeros(len(W.PARTEIEN))
+    # v338 (Lücke 126) im Wählermodell zählt der lokale Kandidat wie ein Spitzenkandidat mit lokalen Werten, statt des Chefs.
+    # Amtierender Bürgermeister oder Vorsitz des Regionalrats in seiner Region mit Bekanntheit 100 und Beliebtheit +10
+    dk = np.zeros(len(W.PARTEIEN))
+    if s is not None:
+        from . import politiker as _PO
+        bm = (s.buergermeister or {}).get(r)
+        for j, p in enumerate(W.PARTEIEN):
+            ch = _PO.chef(s, p)
+            if bm and bm["partei"] == p: bek, bel = 100, min(100, bm["bel"] + 10)
+            else:
+                vz = next((q for q in _PO.aktive(s, p) if q.get("heimat") == r and q.get("amt") == "Vorsitz Regionalrat"), None)
+                q = vz or kandidat(s, p, r, groll=False)
+                if vz: bek, bel = 100, min(100, vz["bel"] + 10)
+                elif q: bek, bel = max(HERAUS[0], q["bek"]), q["bel"]
+                else: bek, bel = HERAUS
+            cb, cl = (ch["bek"], ch["bel"]) if ch else (HERAUS[0], HERAUS[1])
+            dk[j] = W.P["eta"] * ((bel - 50) / 50 * bek / 100 - (cl - 50) / 50 * cb / 100)
     for g, (m, a) in enumerate(W.GRUPPEN):
         k = Rg["wb"] * Rg["anteile"][m] * D["anteile"][m][a]
         if k <= 0: continue
         bet = min(0.95, D["beteiligung"][m][a] * FAKTOR_KOMMUNAL.get(m, 1.0) * faktor * (_vk(s, r, m) if s is not None else 1.0))
         sh = np.asarray(R["share_P"][g], dtype=float)
+        if s is not None and dk.any():
+            tot0 = sh.sum(); sh = sh * np.exp(W.P["cw_" + a] * dk); sh = sh / (sh.sum() or 1) * tot0
         if s is not None and getattr(s, "wk_kommunal", None):
             # v338 (Lücke 53 Rest) kommunaler Wahlkampf, Zuspruch als Nutzenbonus (Logit, neu normiert), Mobilisierung auf die Stimmen
             from . import wahlkampf_kommunal as WKK
@@ -418,6 +437,24 @@ def neuer_buergermeister(s, r, partei):
     q["amt"] = "Bürgermeister"
     s.buergermeister[r] = {"name": q["name"], "partei": partei, "bek": 100, "bel": q["bel"]}
 
+def kandidat(s, partei, r, groll=True):
+    """v338 (Lücke 126, Doc Kandidat bei Kommunalwahlen und Übergangen) kandidieren kann, wer kein Amt hat, aus der Region kommt und
+    höchstens Bekanntheit 50 hat, der Chef nie. Der Chef wählt nach seinem Führungsstil wie bei Ämtern. Wer nach Rang Anspruch
+    hatte und übergangen wird, bekommt +15 Groll gegen den Chef mal Typ und Anteil."""
+    from . import politiker as _PO
+    lok = [q for q in _PO.aktive(s, partei) if q.get("heimat") == r and not q.get("amt") and not q.get("chef") and q["bek"] <= 50]
+    if not lok: return None
+    ch = _PO.chef(s, partei); rang = sorted(lok, key=lambda x: -_PO.pw(x))
+    if ch and ch["typ"] in ("Karrierist", "Volkstribun"):
+        rang.sort(key=lambda q: 0 if (q["milieu"], q["anteil"]) == (ch["milieu"], ch["anteil"]) else 1)
+    elif ch and ch["typ"] == "Egoist":
+        rang.sort(key=lambda q: 1 if _PO.pw(q) >= 0.8 * _PO.pw(ch) and q["typ"] != "Loyalist" else 0)
+    q = rang[0]
+    if groll and ch:
+        for x in lok:
+            if x is not q and _PO.pw(x) > _PO.pw(q): _PO.groll_person(x, ch["name"], 15 * _PO.UEBERG[x["typ"]] * _PO.ANTF[x["anteil"]])
+    return q
+
 def buergermeisterwahl(s, r, v, tot):
     """Wahl zwischen Personen (v327). Nutzen je Wählergruppe = ln(Anteil seiner Partei in der Gruppe) plus PERSON mal
     Kandidatenwert wie bei der Knesset (eta mal (Beliebtheit minus 50) durch 50 mal Bekanntheit durch 100, nach Anteil gewichtet),
@@ -428,9 +465,10 @@ def buergermeisterwahl(s, r, v, tot):
     # v338 (Lücke 52) Kandidaten aus dem Personal, der bekannteste Politiker der Partei aus der Stadt ohne Amt, sonst der Herausforderer
     from . import politiker as _PO
     for p in list(kand):
-        lok = [q for q in _PO.aktive(s, p) if q.get("heimat") == r and not q.get("amt") and not q.get("chef")]
-        if lok: q = max(lok, key=lambda x: x["bek"]); kand[p] = (max(HERAUS[0], q["bek"]), q["bel"], False)
-    if bm and bm["partei"] in W.PARTEIEN: kand[bm["partei"]] = (bm["bek"], bm["bel"], True)
+        q = kandidat(s, p, r)
+        if q: kand[p] = (max(HERAUS[0], q["bek"]), q["bel"], False)
+    # v338 (Lücke 126) der amtierende Bürgermeister hat in seiner Stadt Bekanntheit 100 und Beliebtheit +10 (Amtsbonus)
+    if bm and bm["partei"] in W.PARTEIEN: kand[bm["partei"]] = (100, min(100, bm["bel"] + 10), True)
     ps = list(kand); J = [W.PARTEIEN.index(p) for p in ps]
     def runde(namen):
         st = np.zeros(len(namen)); idx = [ps.index(n) for n in namen]
