@@ -36,7 +36,14 @@ def neu(s):
         if "Staatspräsident" in p["posten"]: p["amt"] = "Staatspräsident"
         # v338 (Lücke 109) Startämter Januar 2015 aus der Personentabelle, Ministerpräsident, Minister und Oppositionsführer
         erstes = p["posten"].split(",")[0].strip()
+        # v338 (Abweichung 109) Ressorts mit Komma im Namen (Bau, Verkehr und Infrastruktur) vollständig erkennen
+        voll = next((r for r in A.RESSORTS if p["posten"].startswith(r)), None)
+        if voll: erstes = voll
         if erstes in ("Ministerpräsident", "Oppositionsführer") or erstes in A.RESSORTS: p["amt"] = erstes
+        # v338 (Lücke 206) Heimat mit den Doc-Namen der Restregionen auf die Regionsschlüssel des Codes übersetzen
+        from .kommunal import NAME as _KN
+        _umk = {v: k for k, v in _KN.items()}
+        if p.get("heimat") in _umk: p["heimat"] = _umk[p["heimat"]]
     # Übergangsregierung, freie Ressorts führt der Ministerpräsident mit
     halter = {r: "Likud" for r in A.RESSORTS}
     for p in s.politiker:
