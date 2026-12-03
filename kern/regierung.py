@@ -68,8 +68,16 @@ def bilden(seed, s=None):
         for f in _V.F:
             if _V.SITZE.get(f) and _V.HAUPT.get(f): _UM.vor_entscheidung(s, _V.HAUPT[f])   # v338 (Lücke 44) Rang 2 vor Verhandlungen
     _bewertung(s)
+    _V.MITGLIED_SITZE.clear()
+    if s is not None:
+        from . import finanzen as _FI; _V.MITGLIED_SITZE.update(_FI.partei_sitze(s))   # v338 (Abweichung 35)
     try:
         r = _V.formation(seed)
+        if s is not None and _V.EMPF_GROLL:   # v338 (Abweichung 35) Groll aus verschiedenen Empfehlungen in einer gemeinsamen Liste
+            from . import politiker as _PO
+            for p_, q_, w_ in _V.EMPF_GROLL:
+                cp, cq = _PO.chef(s, p_), _PO.chef(s, q_)
+                if cp and cq: _PO.groll_person(cp, cq["name"], w_ * _PO.UEBERG[cp["typ"]] * _PO.ANTF[cp["anteil"]])
         if not r["combo"]:
             # v338 (Lücke 14) kommt keiner auf 61 Empfehlungen, empfiehlt ein Egoist sich selbst und wird dritter Kandidat (Phase 3)
             ego = [f for f in _V.F if _V.SITZE.get(f, 0) >= 4 and f not in _V.KANDIDAT and _V.CH[f]["typ"] == "Egoist"]

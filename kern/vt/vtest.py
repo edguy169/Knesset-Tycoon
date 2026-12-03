@@ -593,6 +593,7 @@ POKER = "--poker" in sys.argv
 PSTAT = {"pokert": 0, "bekommt": 0, "nein": 0, "geht": 0, "wer": Counter()}
 _ANG = {}
 WER = [None]
+MITGLIED_SITZE = {}; EMPF_GROLL = []   # v338 (Abweichung 35) Sitze je Partei (vom Spiel gesetzt), Groll aus verschiedenen Empfehlungen
 POKER_FORMATION = []   # v338 (Abweichung 59) (Verhandler, Pokernder, Verlierer) bei jedem Nachgeben in der Regierungsbildung
 def formation(seed, log=False):
     global _MARKS
@@ -632,7 +633,33 @@ def formation(seed, log=False):
                 if best is None or m[f][1] > best[0]: best = (m[f][1], c[0])
         empf[f] = best[1] if best else None
     zaehl = Counter()
+    # v338 (Abweichung 35, Doc Empfehlung) Parteien einer gemeinsamen Liste empfehlen jede für sich, mit ihren eigenen Summen. Empfehlen
+    # sie verschieden, +15 Groll gegen den Partner, +30, wenn der Partner einen Kandidaten mit Beziehungswert unter 0 empfiehlt
+    EMPF_GROLL.clear(); empf_mitgl = {}
+    for f in F:
+        mitgl = [p for p in MITGLIEDER.get(f, [HAUPT[f]]) if MITGLIED_SITZE.get(p)]
+        if f in KANDIDAT or len(mitgl) < 2 or "--plan" not in sys.argv: continue
+        for p in mitgl:
+            with als_mitglied(f, p):
+                drin = []
+                for k, c in plan.items():
+                    if f not in c: continue
+                    a_ = _ANG.get((k, c)) or standardangebot(k, c, mit_gesetz=False)
+                    sp = summe(f, k, c, a_["halter"], None)[0]
+                    if sp >= GRENZE[D["CHEFS"][p]["anteil"]]: drin.append((sp, k))
+                empf_mitgl[p] = max(drin)[1] if drin else None
+        for p in mitgl:
+            for q in mitgl:
+                if p != q and empf_mitgl.get(p) != empf_mitgl.get(q):
+                    kq = empf_mitgl.get(q)
+                    EMPF_GROLL.append((p, q, 30 if (kq and BW.get((f, kq), 0) < 0) else 15))
     for f, k in empf.items():
+        mitgl = [p for p in MITGLIEDER.get(f, [HAUPT[f]]) if p in empf_mitgl]
+        if mitgl:
+            tot = sum(MITGLIED_SITZE.get(p, 0) for p in mitgl) or 1
+            for p in mitgl:
+                if empf_mitgl[p]: zaehl[empf_mitgl[p]] += SITZE[f] * MITGLIED_SITZE.get(p, 0) / tot
+            continue
         if k: zaehl[k] += SITZE[f]
     WER[0] = dict(empf)
     ordnung = sorted(KANDIDAT, key=lambda k: -zaehl[k])
