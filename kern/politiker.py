@@ -342,6 +342,7 @@ def chef_wechsel(s, partei, alt, neu_):
             if m != neu_["milieu"] and a != kurz: s.gruppen_groll[(f, m, a)] = min(100.0, s.gruppen_groll.get((f, m, a), 0.0) + 15)
     koal = s.regierung.get("koalition") or ()
     if koal and _V.HAUPT.get(koal[0]) == partei: s.nachverhandeln = True
+    from . import parteien as _PA; _PA.programmwechsel(s, nur=partei, nach_chefwechsel=True)   # v338 (Lücke 147)
     if A.TYP.get(partei) == "Personen":
         import kern.modell as MM
         if neu_.get("milieu") in W.M.D["spannen"]:

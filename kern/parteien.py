@@ -46,7 +46,7 @@ def position_aus_haltung(p, g, neue_option):
 
 PLATZ = {"Klientel": 2, "Programm": 2, "Protest": 4, "Personen": 4, "Brücke": 4}
 
-def programmwechsel(s):
+def programmwechsel(s, nur=None, nach_chefwechsel=False):
     """Druck der Mitglieder auf die Zielmilieus, vor jeder Knessetwahl (beim Ereignis Listen). Ein Milieu, das kein
     Zielmilieu ist und mehr Mitglieder hat als das schwächste, kommt dazu, wenn Platz ist und es zu keinem Zielmilieu
     bei −1 oder −2 steht. Sonst ersetzt es das schwächste, außer der Chef ist ein Überzeugter. Wer verliert, +15 Groll."""
@@ -55,14 +55,21 @@ def programmwechsel(s):
     from .regierung import _V
     from .politiker import FRAKTION_DER_PARTEI
     for p, f in getattr(s, "fin", {}).items():
+        if nur is not None and p != nur: continue   # v338 (Lücke 147) auch gleich nach einer Fusion und nach jedem Chefwechsel
         mit = f.get("mitglieder") or {}
         ziel = list(MM.ZIELMILIEUS.get(p) or [])
         if not ziel or not mit: continue
         schwach = min(ziel, key=lambda m: mit.get(m, 0.0))
         kand = [m for m in mit if m not in ziel and mit[m] > mit.get(schwach, 0.0)
                 and all(A.REL[m].get(z, 0) > -1 for z in ziel)]
+        ch0 = chef(s, p)
+        if nach_chefwechsel and ch0 and ch0["typ"] in ("Egoist", "Volkstribun", "Karrierist"):
+            # gleich nach einem Chefwechsel tauschen diese Typen schon, wenn das Milieu mehr Wähler der Partei hat als das schwächste
+            L = next((L for L, ps in (getattr(s, "listen", None) or W._START_LISTEN).items() if p in ps), p)
+            wm = (getattr(s, "wahl_milieu", None) or {}).get(L, {})
+            kand += [m for m in wm if m not in ziel and m not in kand and wm[m] > wm.get(schwach, 0.0) and all(A.REL[m].get(z, 0) > -1 for z in ziel)]
         if not kand: continue
-        m = max(kand, key=lambda x: mit[x])
+        m = max(kand, key=lambda x: mit.get(x, 0.0))
         ch = chef(s, p); typ = A.TYP.get(p, "Programm")
         fr = FRAKTION_DER_PARTEI.get(p)
         if len(ziel) < PLATZ.get(typ, 2): ziel.append(m)

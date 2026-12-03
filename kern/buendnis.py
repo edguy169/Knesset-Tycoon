@@ -127,7 +127,7 @@ def zusammenlegen(s, klein, gross, art):
                 if x in (fg, fk): continue
                 for a, b in (((fg, x), (fk, x)), ((x, fg), (x, fk))):
                     _V.BW[a] = (sg * _V.BW.get(a, 0.0) + sk * _V.BW.get(b, 0.0)) / (sg + sk)
-        if A.TYP.get(gross) == "Personen" or A.TYP.get(gross) != A.TYP.get(klein): parteien.typ_neu(s, gross, "Fusion")   # v338 (Lücke 42)
+        pass   # v338 (Lücke 42) der Typ wird unten nach jeder Fusion neu bestimmt (Lücke 147)
     _ruhen(klein)
     # Politiker gehen mit, beim Anschluss bleibt der Chef der größeren, bei der Fusion wählen die Gruppen unter beiden (Ü nach Politikerwert)
     ck, cg = PO.chef(s, klein), PO.chef(s, gross)
@@ -149,6 +149,9 @@ def zusammenlegen(s, klein, gross, art):
         W.setze_listen(neu)
     else: W.setze_listen({L: list(ps) for L, ps in W._START_LISTEN.items()})
     s.melde(f"{klein} {'schließt sich' if art == 'anschluss' else 'fusioniert mit'} {gross}{' an' if art == 'anschluss' else ''}")
+    if art != "anschluss":
+        from . import parteien as _PA; _PA.programmwechsel(s, nur=gross)   # v338 (Lücke 147) gleich nach einer Fusion
+        _PA.typ_neu(s, gross, "Fusion")   # Doc, der Typ wird nach jeder Fusion neu bestimmt
 
 def verzicht_oder_aufloesung(s, Valle, listen):
     """Ereignis Listen. Wer allein und klar unter der Hürde steht (Chance zu scheitern ab 80 %, S), verzichtet gegen eine Zusage, wenn
