@@ -87,8 +87,23 @@ def einbringen(s):
         kand = druck + normal
         s._druck_kand = set(druck)
         for g, d in kand:
+            # v338 (Lücke 34) Zustimmung des Ressortinhabers beim Eingriff des Ministerpräsidenten und des zweiten Ressorts
+            noetig = set()
+            r_g = GZ.A.G[g]["ressort"]
+            if f == koal[0] and r_g != "Amt des Ministerpräsidenten" and halter.get(r_g) not in (None, f): noetig.add(halter[r_g])
+            r2 = GZ.A.ZUSTIMMUNG.get(g)
+            if r2 and halter.get(r2) not in (None, f): noetig.add(halter[r2])
+            abzug = {}
+            for h in noetig:
+                if h not in koal: continue
+                c, v = GZ.farbe(h, g, d, s.erledigt, stufe(s.zufrieden.get(h, 60), _V.CH[h]["typ"]))
+                if c in ("rot", "schwarz"): abzug = None; break
+                if c == "orange": abzug[h] = v
+            if abzug is None: continue          # blockiert, der Computer versucht es nicht
             fa, dafuer, dagegen = schaetzung(s, f, g, d, koal, sz)   # v338 (Lücke 11) mit Enthaltungen von außen
             if dafuer > dagegen and (g not in GZ.A.GRUND61 or dafuer >= 61) and not any(c == "schwarz" for c, v in fa.values()):
+                for h, v in abzug.items():
+                    if h in s.zufrieden: s.zufrieden[h] = max(0.0, s.zufrieden[h] + v)   # Abzug für den Eingriff (v ist negativ)
                 s.laufend = (f, g, d, s.datum + datetime.timedelta(weeks=4)); s.melde(f"{f} bringt {g} ein"); return
         s.melde(f"{f} passt")
 
