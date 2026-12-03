@@ -210,8 +210,15 @@ def _neuer(s, rnd, m, herkunft):
     typ = rnd.choices([t for t, _ in TYP_ANTEIL[ant]], [x for _, x in TYP_ANTEIL[ant]])[0]
     sp = W.M.D["spannen"][m]
     pos = {}
+    # v338 (Lücke 63) jeder zehnte Neue auf dem Weg Milieu ist ein Ausreißer, Kern- und Nebenachsen aus einem fremden Milieu der Region
+    fremd = None
+    if herkunft != "Bedarf" and rnd.random() < 0.1:
+        regs = list(W.M.D["regionen"]); r0 = rnd.choices(regs, [W.M.D["regionen"][r]["wb"] * W.M.D["regionen"][r]["anteile"][m] + 1e-9 for r in regs])[0]
+        andere = [x for x in W.MIL if x != m]
+        fremd = rnd.choices(andere, [W.M.D["regionen"][r0]["anteile"][x] + 1e-9 for x in andere])[0]
     for ax in "SNRWF":
-        lo, hi = sp[ax][:2]
+        if fremd and W.M.D["gewichte"][fremd].get(ax, 0) >= 20: lo, hi = W.M.D["spannen"][fremd][ax][:2]
+        else: lo, hi = sp[ax][:2]
         if ant == "pragmatisch": pos[ax] = (lo + hi) / 2 + rnd.uniform(-0.2, 0.2) * (hi - lo)
         elif ant == "kompromisslos": pos[ax] = hi - rnd.uniform(0, 0.2) * (hi - lo) if abs(hi) >= abs(lo) else lo + rnd.uniform(0, 0.2) * (hi - lo)
         else: pos[ax] = rnd.uniform(lo, hi)
@@ -225,6 +232,7 @@ def _neuer(s, rnd, m, herkunft):
              chef=False, max_bek=0, groll_partei={}, groll_person={}, fraktion=None, lebenslauf=[], herkunft=herkunft)
     if herkunft in ("Armee", "Generalstab"): p["abkuehlung"] = (s.datum + datetime.timedelta(days=3 * 365)).isoformat()
     p["ruhe"] = float(p["bel"]); p["abnutzung"] = 0.0   # v338 Felder der Beliebtheit gleich beim Anlegen
+    if fremd: p["fremdes_milieu"] = fremd
     s.politiker.append(p)
     if herkunft: s.melde(f"Neuer Quereinsteiger aus {herkunft} ({m})")
 

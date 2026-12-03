@@ -92,6 +92,13 @@ def aemter(s):
             ress = gross3[:len(ke)] + [r for r in ress if r not in gross3[:len(ke)]] if ke else ress
             rang = ke + [p for p in rang if p not in ke] if ke else rang
         n_erw = round(sz.get(f, 0) / ges * 10) - (0 if f == koal[0] else 1)
+        # v338 (Lücke 63) Bedarf, kann niemand einen gewonnenen Posten übernehmen, kommt ein Mitglied dazu
+        while len(rang) < len(ress):
+            from . import personen as _PE
+            mm = (A.ZIEL.get(_V.HAUPT[f]) or [W.MIL[0]])[0]
+            _PE._neuer(s, s.zufall, mm, None); q = s.politiker[-1]
+            q["partei"] = _V.HAUPT[f]; q["fraktion"] = f; q["bek"] = max(q["bek"], 20); q["ausreisser_nie"] = True
+            q["name"] = f"Bedarf {_V.HAUPT[f]} {s.datum.isoformat()} {len(rang)}"; rang.append(q)
         zus = {z["person"] for z in getattr(s, "zusagen", []) if z.get("art") in ("Amt", "Ministeramt") and z.get("partner") == _V.HAUPT.get(f)}
         for i, p in enumerate(rang):
             if i < len(ress): p["amt"] = ress[i]
@@ -514,7 +521,9 @@ def zugang(s, rnd):
         ant = LANG[a]; typ = rnd.choices([t for t, _ in TYP_ANTEIL[ant]], [x for _, x in TYP_ANTEIL[ant]])[0]
         lo = {ax: W.M.D["spannen"][m][ax][:2] for ax in "SNRWF"}
         pos = {ax: max(lo[ax][0], min(lo[ax][1], A.POS[partei][ax] + rnd.uniform(-15, 15) + rnd.uniform(-15, 15))) for ax in "SNRWF"}
-        p = dict(name=f"Nachwuchs {partei} {s.datum.isoformat()}", partei=partei, posten="kein", milieu=m, heimat="", jahrgang=s.datum.year - 21 - rnd.randint(0, 7) - rnd.randint(0, 7),
+        # v338 (Lücke 63) Heimatregion nach der Stärke der Partei in den Regionen (Ü über das Milieu in der Region)
+        regs = list(W.M.D["regionen"]); heimat = rnd.choices(regs, [W.M.D["regionen"][r]["wb"] * W.M.D["regionen"][r]["anteile"].get(m, 0) + 1e-9 for r in regs])[0]
+        p = dict(name=f"Nachwuchs {partei} {s.datum.isoformat()}", partei=partei, posten="kein", milieu=m, heimat=heimat, jahrgang=s.datum.year - 21 - rnd.randint(0, 7) - rnd.randint(0, 7),
                  typ=typ, anteil=ant, nachtragend=rnd.choices(["versöhnlich", "normal", "nachtragend"], NACHTR_TYP[typ])[0], bek=rnd.randint(1, 10), bel=rnd.randint(40, 60),
                  pos=pos, status="aktiv", amt=None, chef=False, max_bek=0, groll_partei={}, groll_person={}, fraktion=f)
         p.setdefault("ruhe", float(p["bel"])); p.setdefault("abnutzung", 0.0); s.politiker.append(p); s.melde(f"Nachwuchs bei {partei} ({m}, {ant}, {typ})")
@@ -732,7 +741,8 @@ def summe_beitritt(s, p, partei, angebot=0.0):
     """v338 (Lücke 39, Doc Summe beim Beitritt). None heißt, er kommt nicht (Groll ab 30, Milieu −1 oder −2 außer Pragmatische)."""
     if partei not in A.POS or p["groll_partei"].get(partei, 0) >= 30: return None
     m = p["milieu"]; ziel = A.ZIEL.get(partei) or []
-    rel = sum(A.REL[m].get(z, 0) for z in ziel) / len(ziel) if ziel and m in A.REL else 0.0
+    m_lager = p.get("fremdes_milieu") or m   # v338 (Lücke 63) beim Ausreißer zählt für die Vorauswahl das fremde Milieu
+    rel = sum(A.REL[m_lager].get(z, 0) for z in ziel) / len(ziel) if ziel and m_lager in A.REL else 0.0
     if rel <= -1 and p["anteil"] != "pragmatisch": return None
     if A.TYP.get(partei) == "Klientel" and m not in ziel: return None
     gew = {a: STUFE_W.get(_stufe_milieu(m, a), 1) if m in W.M.D["gewichte"] else 1 for a in "SNRWF"}
