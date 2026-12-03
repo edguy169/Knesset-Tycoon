@@ -93,6 +93,29 @@ def nutzen(s):
         for i, (m, a) in enumerate(W.GRUPPEN):
             hm = haltung_milieu(m, g)
             if hm: Z[i] += gewicht_milieu(m, g) * hm * hp * ANTF[a]
+    Z += druck_nutzen(s)   # v338 (Lücke 26)
+    return Z
+
+def druck_nutzen(s):
+    """v338 (Lücke 26, Doc Druck durch schlechte Kennzahlen Zeile Wähler). Die Gesetze zu einer schlechten Kennzahl wirken für die
+    getroffenen Milieus wie ein Thema auf einer Kernachse, 0,1 mal Druck im Nutzen, nach Anteil. Haltung der Partei je Kennzahl ist
+    der Saldo ihrer Haltungen zu den Gesetzen, die sie verbessern, geteilt durch deren Zahl."""
+    from . import land as LD
+    Z = np.zeros((len(W.GRUPPEN), len(W.PARTEIEN)))
+    if not hasattr(s, "land"): return Z
+    land_d = LD.druck(s)
+    hp_cache = {}
+    def hp(k):
+        if k not in hp_cache:
+            gs = [(g, r) for g, r in LD.VERBESSERT.get(k, []) if g in A.G]
+            hp_cache[k] = np.array([sum((1 if A.haltung(p, g) == r else (-1 if A.haltung(p, g) == -r else 0)) for g, r in gs) / len(gs)
+                                    if gs and p in A.POS else 0.0 for p in W.PARTEIEN])
+        return hp_cache[k]
+    dm = {m: LD.druck_milieu(s, m) for m in W.MIL}
+    for i, (m, a) in enumerate(W.GRUPPEN):
+        for k in LD.VERBESSERT:
+            d = dm[m].get(k, land_d.get(k, 0.0)) if k in dm[m] else land_d.get(k, 0.0)
+            if d > 0.05: Z[i] += 0.1 * d * ANTF[a] * hp(k)
     return Z
 
 # ---- Empörung ----
