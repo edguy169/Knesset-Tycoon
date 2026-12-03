@@ -108,6 +108,26 @@ def _nach_wahl(s, anteile):
     buendnis.nach_wahl(s)
     politiker.chef_nach_wahl(s, s.zufall)   # v338 (Lücke 41)
     s.wahlen_gezaehlt = getattr(s, "wahlen_gezaehlt", 0) + 1
+    if s.wahlen_gezaehlt == 1: _zehut(s)   # v338 (Lücke 82) Zehut besteht ab Start und kann ab der nächsten Wahl antreten
+
+def _zehut(s):
+    """v338 (Lücke 82) Zehut ist zum Start schon gegründet, tritt 2015 nicht an und kommt danach ins Wählermodell (Bindung 0, Ü)."""
+    import sys as _sy
+    A = _sy.modules["abgeleitet"]
+    if "Zehut" in waehler.PARTEIEN or "Zehut" not in A.POS: return
+    waehler.neue_partei("Zehut", A.POS["Zehut"], A.ZIEL.get("Zehut") or ["Nationalreligiöse"])
+    q = politiker.chef(s, "Zehut")
+    import kern.modell as _MM
+    if q: _MM.KANDIDATEN["Zehut"] = (q["name"], q["bek"], q["bel"], q["milieu"])
+    else: _MM.KANDIDATEN["Zehut"] = ("Zehut", 30, 40, "Nationalreligiöse")
+    if "Zehut" not in regierung._V.F:
+        ch = A.D["CHEFS"].get("Zehut") or {"name": q["name"] if q else "Zehut", "typ": "Überzeugter", "anteil": "kompromisslos", "nachtragend": "normal"}
+        regierung.neue_fraktion("Zehut", "Zehut", "Zehut", A.POS["Zehut"], A.D["ST"].get("Zehut", {a: 2 for a in "SNRWF"}), A.TYP.get("Zehut", "Personen"),
+                                A.ZIEL.get("Zehut") or ["Nationalreligiöse"], ch, {m: (1.0 if m in (A.ZIEL.get("Zehut") or []) else 0.0) for m in A.MIL})
+    else: regierung.FRAKTION_DER_LISTE["Zehut"] = "Zehut"
+    politiker.FRAKTION_DER_PARTEI["Zehut"] = "Zehut"
+    s.listen = getattr(s, "listen", None) or {L: list(ps) for L, ps in waehler._START_LISTEN.items()}; s.listen["Zehut"] = ["Zehut"]
+    waehler.setze_listen(s.listen)
 
 def _regierung_bilden(s):
     politiker.groll_in_verhandlungen(s)
