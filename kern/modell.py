@@ -135,6 +135,12 @@ def verhaeltnis(m, a, p, anpassen=True):
     return sum(w) / len(w)
 
 
+_WTS_CACHE = []
+_GEO = {}
+def _WTS():
+    if not _WTS_CACHE: _WTS_CACHE.append(np.array([np.prod(z) for z in itertools.product(*([GH_W] * 5))]))
+    return _WTS_CACHE[0]
+
 class Modell:
     def __init__(self, D=None):
         self.D = copy.deepcopy(D or D0)
@@ -147,6 +153,22 @@ class Modell:
         D = self.D
         for a_, b_, v_ in P.get("rel_mod", []):
             VERHAELTNIS[(a_, b_)] = v_; VERHAELTNIS[(b_, a_)] = v_
+        # Laufzeit: der Teil aus Positionen, Spannen, Gewichten und Kerninteressen hängt nicht an den Listen und wird
+        # zwischengespeichert, solange sich diese Daten nicht ändern (gleiches Ergebnis wie vorher)
+        key = repr((list(PARTEIEN), [[D["positionen"][p][x] for x in ACH] for p in PARTEIEN],
+                    [(m, a) for (m, a) in GRUPPEN], {m: D["spannen"][m] for m in D["spannen"]}, {m: D["gewichte"][m] for m in D["gewichte"]},
+                    [(k["parteien"], k["haltung_milieu"], k["milieus"]) for k in D["kerninteressen"]],
+                    P["sd_rand"], P["sd_kern"], P["beta"], P.get("buendel"), [P.get("imp_" + x, 1.0) for x in ACH]))
+        c_ = _GEO.get(key)
+        if c_ is None:
+            c_ = self._geometrie(P)
+            if len(_GEO) > 32: _GEO.clear()
+            _GEO[key] = c_
+        issue, ok, ki, wts = c_[0], c_[1].copy(), c_[2], c_[3].copy()
+        return self._rest(P, issue, ok, ki, wts)
+
+    def _geometrie(self, P):
+        D = self.D
         G, N = len(GRUPPEN), 243
         pts = np.zeros((G, N, 5)); wts = np.zeros((G, N))
         lim = np.full((G, 5), np.inf)
@@ -182,7 +204,7 @@ class Modell:
                 axes.append(np.clip(c + sd * GH_X, -100, 100))
                 wvec[g, i] = D["gewichte"][m][x] / 100 * P.get("imp_" + x, 1.0)
             pts[g] = np.array(list(itertools.product(*axes)))
-            wts[g] = np.array([np.prod(z) for z in itertools.product(*([GH_W] * 5))])
+            wts[g] = _WTS()   # Gewichte der Stützstellen sind für alle Gruppen gleich, einmal gerechnet (Laufzeit)
         pos = np.array([[D["positionen"][p][x] for x in ACH] for p in PARTEIEN])  # (P,5)
         d = np.abs(pts[:, None, :, :] - pos[None, :, None, :])  # (G,P,N,5)
         issue = -P["beta"] * ((d / 100) ** 2 * wvec[:, None, None, :]).sum(-1)  # (G,P,N)
@@ -191,6 +213,10 @@ class Modell:
         for g, (m, a) in enumerate(GRUPPEN):
             for j, p in enumerate(PARTEIEN):
                 ki[g, j] = sum(k["parteien"][KURZ[p]] * k["haltung_milieu"] for k in D["kerninteressen"] if m in k["milieus"])
+        return issue, ok, ki, wts
+
+    def _rest(self, P, issue, ok, ki, wts):
+        D = self.D
         tau = np.array([P["tau_" + a] for (m, a) in GRUPPEN])
         cw = np.array([P["cw_" + a] for (m, a) in GRUPPEN])
         cand = np.zeros((len(GRUPPEN), len(LN)))

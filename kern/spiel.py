@@ -259,7 +259,8 @@ def woche(s):
     if "mobil" not in AUS: mobil.politiker(s)   # v337 (C)
     mobil.sichtbarkeit(s)
     # v338 (Lücke 253) erst Fusion und Auflösung, dann Abspaltung und Neugründung
-    if s.datum.year > 2015 and "buendnis" not in AUS and not s.regierung.get("uebergang"):
+    # v338 (Doc Anschluss und Fusion) geprüft alle 4 Wochen, nicht jede Woche
+    if s.datum.year > 2015 and "buendnis" not in AUS and not s.regierung.get("uebergang") and s.datum.toordinal() % 28 < 7:
         from . import buendnis; buendnis.pruefen(s)   # v338 (Lücke 9) Anschluss und Fusion
     politiker.woche(s, s.zufall)
     # Öffentliche Umfrage alle 4 Wochen, in der Wahlkampffrist jede Woche (v337 F)
