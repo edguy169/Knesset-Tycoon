@@ -52,13 +52,15 @@ def obergrenze(p):
     if a in GROSSE3 or a == "Oppositionsführer": return 90
     if a and a != "Bürgermeister": return 80
     if p["chef"]: return 70
-    if a == "Bürgermeister": return 55
+    if a == "Bürgermeister": return 70   # v338 (Lücke 65) große Städte 70
+    if a == "Vorsitz Regionalrat": return 45
+    if a == "Vize-Bürgermeister": return 35
     return 30
 
 # ---- Ämter nach einer Regierungsbildung (Übergangen, Anspruch nach Erwartung, v316) ----
 def aemter(s):
     for p in s.politiker:
-        if p["amt"] not in ("Bürgermeister", "Staatspräsident"): p["amt"] = None
+        if p["amt"] not in ("Bürgermeister", "Staatspräsident", "Vize-Bürgermeister", "Vorsitz Regionalrat"): p["amt"] = None
     koal = s.regierung.get("koalition") or (); halter = s.regierung.get("ressorts") or {}
     sz = {FRAKTION_DER_LISTE[L]: n for L, n in s.sitze.items() if L in FRAKTION_DER_LISTE}
     ges = sum(sz.get(f, 0) for f in koal) or 1
@@ -195,7 +197,9 @@ def woche(s, rnd):
             if rnd.random() < 1 - (1 - q) ** (1 / 4): p["status"] = "ruhestand"; s.melde(f"{p['name']} geht in den Ruhestand"); continue
         og = obergrenze(p); b = p["bek"]
         ch = next(x for gr, x in BEK if b < gr) if b < 99 else 0
-        if b < og and (rnd.random() < ch or rnd.random() < 1 / 52): p["bek"] += 1
+        # v338 (Lücke 65) das Propaganda Center der Partei beschleunigt den Aufstieg (S, Chance mal 1 plus 0,25 je Stufe)
+        cen = (getattr(s, "fin", {}).get(p["partei"]) or {}).get("center", 0) if p["partei"] else 0
+        if b < og and (rnd.random() < ch * (1 + 0.25 * cen) or rnd.random() < 1 / 52): p["bek"] += 1
         elif b > og and rnd.random() < 2 / 52 and b - 1 >= 0.8 * p["max_bek"]: p["bek"] -= 1
         p["max_bek"] = max(p["max_bek"], p["bek"])
         # Abbau: Partei −5 je 4 Wochen (pragmatisch doppelt, kompromisslos halb), Personen −0,5 nach nachtragend

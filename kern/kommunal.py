@@ -327,6 +327,14 @@ def wahl_region(s, r, rnd):
     k, c, h, v_ = rat.bilden(rnd.randrange(10 ** 9))
     s.ratskoalition[r] = c
     verdruss_kommunal(s, r, sitze, c)   # v338 (Lücke 52)
+    # v338 (Lücken 52, 65) Vize-Bürgermeister in den Städten, Vorsitz des Regionalrats in den Restregionen, aus dem Personal vor Ort
+    from . import politiker as _PO
+    for q in s.politiker:
+        if q.get("amt") in ("Vize-Bürgermeister", "Vorsitz Regionalrat") and q.get("heimat") == r: q["amt"] = None
+    partei_v = h if r in STAEDTE else (max(sitze, key=lambda x: sitze[x]) if sitze else None)
+    if partei_v:
+        lok = [q for q in _PO.aktive(s, partei_v) if q.get("heimat") == r and not q.get("amt") and not q.get("chef")]
+        if lok: max(lok, key=_PO.pw)["amt"] = "Vize-Bürgermeister" if r in STAEDTE else "Vorsitz Regionalrat"
     s.melde(f"Rat {r}: " + ("+".join(c) + (f", Vize {h}" if h else "") if c else "keine Koalition"))
 
 PERSON = 2.0      # (S) Bürgermeisterwahl doppelt so personenlastig wie die Knessetwahl

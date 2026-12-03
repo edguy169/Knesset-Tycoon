@@ -95,6 +95,15 @@ def woche(s):
         # Agentur zahlen
         if d["agentur_kosten"]: _bezahlen(s, ps, d["agentur_kosten"])
         Wd = wk["w"][L]
+        # v338 (Lücke 53) an der Hürde zählt die Chance, nahe der Hürde ist jede Stimme mehr wert (S, bis dreifach)
+        import math as _ma
+        from . import sitze as _SZ
+        a_l = 100 * float((getattr(s, "umfrage_anteile", {}) or {}).get(L, 0.05))
+        pf = 0.5 * (1 + _ma.erf((_SZ.HUERDE * 100 - a_l) / (1.0 * _ma.sqrt(2))))
+        huerdenwert = 1 + 2 * 4 * pf * (1 - pf)
+        # der Egoist überschätzt die Zugkraft seiner Großveranstaltungen (S, ×1,3)
+        from . import politiker as _PO
+        ego = 1.3 if (_PO.chef(s, ps[0]) or {}).get("typ") == "Egoist" else 1.0
         # Kandidaten-Aktionen mit Wert je Schekel. Wert ist Stärke mal Wähler der Zielmilieus im Ziel mal Grenznutzen (Ü)
         def grenz(x): return HALB / (x + HALB) ** 2
         akt = []
@@ -109,8 +118,9 @@ def woche(s):
                 akt.append((wert / preis, "internet", m, k))
         for r in regionen:
             preis = 1.4e6 * _wb_r(r) / (wb / 17) * s.preis
-            wert = sum(STAERKE["gross"] * zugkraft(s, ps, r, m) * _mil_r(r, m) * grenz(Wd["feld"].get((r, m), 0.0)) for m in ziele)
+            wert = ego * sum(STAERKE["gross"] * zugkraft(s, ps, r, m) * _mil_r(r, m) * grenz(Wd["feld"].get((r, m), 0.0)) for m in ziele)
             if wert > 0: akt.append((wert / preis, "gross", r, 0))
+        akt = [(v * huerdenwert, a, z, k) for v, a, z, k in akt]
         akt.sort(key=lambda x: -x[0])
         gebucht = []
         for v, art, ziel, k in akt:
@@ -136,6 +146,9 @@ def woche(s):
                 Wd["netz"][ziel] = Wd["netz"].get(ziel, 0.0) + x
                 Wd["netz_rest"][ziel] = Wd["netz_rest"].get(ziel, 0.0) + 0.1 * x
             else:
+                # v338 (Lücke 53) eine Großveranstaltung bringt dem Chef Bekanntheit (+0,5 je Veranstaltung, S, bis zur Obergrenze)
+                ch_ = _PO.chef(s, ps[0])
+                if ch_: ch_["bek"] = max(ch_["bek"], min(_PO.obergrenze(ch_), ch_["bek"] + 0.5))
                 for m in W.MIL:
                     x = STAERKE["gross"] * zugkraft(s, ps, ziel, m) * mult
                     if x <= 0: continue
