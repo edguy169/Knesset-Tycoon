@@ -80,6 +80,7 @@ def ermittlung(s, p, rnd):
     _bel(p, -5); s.melde(f"Ermittlung gegen {p['name']} ({p['partei']})"); lauf(s, p, "Ermittlung")
     if MINISTER(p):
         from . import land as LD; LD._wichtig(s, "F", 0.15)   # v337 (Lücke 6) Korruptionsskandal in der Regierung (S)
+        from . import milieus as _MI; _MI.stroemung(s, "F", -3)   # v338 (Lücke 27) Richtung liberal (S)
     if p.get("partei"): _partner_zufriedenheit(s, p["partei"], -10)
 
 def anklage(s, p, v, rnd):

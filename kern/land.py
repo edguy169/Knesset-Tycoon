@@ -345,6 +345,7 @@ def proteste(s, rnd):
             g = (getattr(s, "letzter_aerger", {}) or {}).get(m, (None,))[0]
             ax = next(iter(A.G[g]["achsen"]), None) if g in A.G and A.G[g]["achsen"] else None
             if ax: _wichtig(s, ax, 0.1)   # v337 (Lücke 6) Protest hebt die Achse seines Gesetzes (S)
+            if ax in ("R", "N", "F"): from . import milieus as _MI; _MI.polarisierung(s, ax, 3)   # v338 (Lücke 27) Streit polarisiert (S)
         sp = s.spannung[m]
         if sp > 70 and rnd.random() < (sp - 70) / 30 * 0.25 * GEWALTNEIGUNG[m]:
             s.melde(f"Unruhen {m} (Spannung {sp:.0f})")
@@ -695,6 +696,7 @@ def proteste_kennzahlen(s, rnd):
             if s.sperre.get(key) and s.datum < s.sperre[key]: continue
             if dr[k] > 0.3 and rnd.random() < 0.08 * (dr[k] - 0.3) / 0.7 * gw[m] * ORG[m] * hart / 0.4:
                 s.proteste[key] = s.datum; s.melde(f"Protest {m} wegen {k} (Druck {dr[k]:.2f})")
+                if k in ("wohnen", "inflation", "armut"): from . import milieus as _MI; _MI.stroemung(s, "W", -3)   # v338 (Lücke 27) Lebenshaltungskosten, Richtung Sozialstaat (S)
 
 
 # ---- Einzeltäter und Anschläge auf Politiker (Proteste und Unruhen, v331) ----

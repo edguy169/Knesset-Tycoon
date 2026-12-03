@@ -156,11 +156,26 @@ def woche(s):
     if not hasattr(s, "spannen_s0"): s.spannen_s0 = {m: tuple(W.M.D["spannen"][m]["S"][:2]) for m in W.MIL}
     import os
     if "radikal" in os.environ.get("KT_AUS", ""): delta = 0.0
-    if s.datum.day <= 7 and abs(delta - getattr(s, "delta_gerechnet", 0.0)) > 1:
-        for m in W.MIL:
-            lo, hi = s.spannen_s0[m]; alt = W.M.D["spannen"][m]["S"]
-            W.M.D["spannen"][m]["S"] = [min(100.0, lo + 0.25 * delta), min(100.0, hi + delta)] + list(alt[2:])
-        W.setze_listen(getattr(s, "listen", None) or W._START_LISTEN); s.delta_gerechnet = delta
+    # v338 (Lücke 27) weitere Strömungen auf allen Achsen und Polarisierung, gleiche Halbwertszeit von einem Jahr (S)
+    if not hasattr(s, "spannen0"): s.spannen0 = {m: {a: tuple(W.M.D["spannen"][m][a][:2]) for a in "SNRWF"} for m in W.MIL}
+    sa = getattr(s, "stroemung", {}); po = getattr(s, "polar", {})
+    for lst in list(sa.values()) + list(po.values()):
+        for r in lst: r[1] += 1 / 52
+        lst[:] = [r for r in lst if abs(r[0]) * 0.5 ** r[1] > 0.1]
+    dax = {a: sum(r[0] * 0.5 ** r[1] for r in sa.get(a, [])) for a in "SNRWF"}
+    pax = {a: sum(r[0] * 0.5 ** r[1] for r in po.get(a, [])) for a in "SNRWF"}
+    sig = (round(delta), tuple(round(dax[a]) for a in "SNRWF"), tuple(round(pax[a]) for a in "SNRWF"))
+    if s.datum.day <= 7 and sig != getattr(s, "stroemung_gerechnet", None):
+        for a in "SNRWF":
+            mitte_alle = sum((s.spannen0[m][a][0] + s.spannen0[m][a][1]) / 2 for m in W.MIL) / len(W.MIL)
+            for m in W.MIL:
+                lo, hi = s.spannen0[m][a]; alt = W.M.D["spannen"][m][a]
+                d = dax[a] + pax[a] * (1 if (lo + hi) / 2 >= mitte_alle else -1)   # Lager rücken auseinander
+                if a == "S": lo2, hi2 = lo + 0.25 * delta + d, hi + delta + d   # v337 (56) Radikalisierung auf S
+                else: lo2, hi2 = lo + d, hi + d
+                W.M.D["spannen"][m][a] = [max(-100.0, min(100.0, lo2)), max(-100.0, min(100.0, hi2))] + list(alt[2:])
+        s.spannen_s0 = {m: s.spannen0[m]["S"] for m in W.MIL}
+        W.setze_listen(getattr(s, "listen", None) or W._START_LISTEN); s.stroemung_gerechnet = sig; s.delta_gerechnet = delta
     # Reize für eine einzelne Partei (Sammlung beim Eintritt in eine Einheitsregierung, v328), Faktor wie beim Regierungschef
     for r in s.reize:
         if r[2] in ("regierung", "anteile"): continue
@@ -234,3 +249,13 @@ def bezug_woche(s):
     f = 1 - 0.5 ** (1 / 52)
     for (g, m), b in list(getattr(s, "bezug", {}).items()):
         if g in A.G: s.bezug[(g, m)] = b + f * (LD.verhaeltnis(s, g) - b)
+
+
+# ---- v338 (Lücke 27, Doc Strömungen und Ereignisse) ----
+def stroemung(s, achse, d):
+    """Stimmung auf einer Achse verschiebt die Lage aller Milieus um d Punkte, Halbwertszeit ein Jahr (S)."""
+    s.stroemung = getattr(s, "stroemung", {}); s.stroemung.setdefault(achse, []).append([float(d), 0.0])
+
+def polarisierung(s, achse, p):
+    """Lager rücken auseinander, Milieus über der Mitte um p nach oben, darunter nach unten (S)."""
+    s.polar = getattr(s, "polar", {}); s.polar.setdefault(achse, []).append([float(p), 0.0])
