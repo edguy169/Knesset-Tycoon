@@ -117,6 +117,16 @@ def zusammenlegen(s, klein, gross, art):
             for m in A.ZIEL[klein]:
                 if m not in A.ZIEL[gross]: A.ZIEL[gross].append(m)
         parteien.fusion_haltung(gross, gross, klein)
+        # v338 (Lücke 102) Ausgangswert als Mittel nach Stimmen, Gedächtnis als Mittel nach Sitzen
+        W.PARTEI_ASC[gross] = (va * W.PARTEI_ASC.get(gross, 0.0) + vb * W.PARTEI_ASC.get(klein, 0.0)) / (va + vb)
+        from .politiker import FRAKTION_DER_PARTEI as _FP
+        fg, fk = _FP.get(gross), _FP.get(klein)
+        if fg and fk and fg != fk and fg in _V.F and fk in _V.F:
+            sg, sk = max(1, _V.SITZE.get(fg, 0)), _V.SITZE.get(fk, 0)
+            for x in _V.F:
+                if x in (fg, fk): continue
+                for a, b in (((fg, x), (fk, x)), ((x, fg), (x, fk))):
+                    _V.BW[a] = (sg * _V.BW.get(a, 0.0) + sk * _V.BW.get(b, 0.0)) / (sg + sk)
         if A.TYP.get(gross) == "Personen" or A.TYP.get(gross) != A.TYP.get(klein): parteien.typ_neu(s, gross, "Fusion")   # v338 (Lücke 42)
     _ruhen(klein)
     # Politiker gehen mit, beim Anschluss bleibt der Chef der größeren, bei der Fusion wählen die Gruppen unter beiden (Ü nach Politikerwert)

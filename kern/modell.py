@@ -102,7 +102,8 @@ SEKTOR_MIX = {
 
 
 KLIENTEL = {"Ra'am", "Shas", "UTJ"}   # v338 (Lücke 93) Tkuma ist Programmpartei
-RAT = {"Shas", "UTJ", "Ra'am"}   # v338 (Lücke 68) Parteien mit religiösem Rat, vom Spiel gepflegt
+RAT = {"Shas", "UTJ", "Ra'am"}
+REL_FAKTOR = {}   # v338 (Lücke 67) Partei -> Faktor der Milieu-Verhältnisse (Volkstribun als Chef 1,5)   # v338 (Lücke 68) Parteien mit religiösem Rat, vom Spiel gepflegt
 ZIELMILIEUS = {"Likud": ["Säkulare Peripherie", "Traditionelle"], "Awoda": ["Säkulares Zentrum", "Säkulare Peripherie"],
     "Hatnua": ["Säkulares Zentrum"], "Hadash": ["Arabische Bürger"], "Ra'am": ["Arabische Bürger"], "Balad": ["Arabische Bürger"],
     "Ta'al": ["Arabische Bürger"], "Yesh Atid": ["Säkulares Zentrum"], "Kulanu": ["Säkulare Peripherie", "Traditionelle"],
@@ -119,7 +120,7 @@ def verhaeltnis(m, a, p, anpassen=True):
     """Verhältnis einer Wählergruppe zu einer Partei, Mittel über deren Zielmilieus, angepasst nach Anteil."""
     w = []
     for z in ZIELMILIEUS[p]:
-        v = VERHAELTNIS[(m, z)]
+        v = VERHAELTNIS[(m, z)] * REL_FAKTOR.get(p, 1.0)   # v338 (Lücke 67) Volkstribun anderthalbfach
         if anpassen is True and a == "prag": v = min(v + 1, 2)
         elif anpassen and a == "kompr" and v < 0: v = max(v - 1, -2)
         w.append(v)

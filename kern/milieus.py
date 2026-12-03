@@ -124,6 +124,7 @@ def woche(s):
         lm = sum(an[a] * L[(m, a)] for a in ANT) / tot if tot else 0.0
         # v338 (Lücke 24) Reize nur für die Anteile (Drohung), wirken nicht auf die Regierung
         lm += sum(r[1] * 0.5 ** (r[3] / (r[4] if len(r) > 4 and r[4] else 1.0)) for r in s.reize if r[0] == m and r[2] == "anteile")
+        lm += hoffnung(s, m)   # v338 (Lücke 70)
         q = 0.004 * abs(lm) / 52                      # 0,4 % je Punkt Laune und Jahr
         reihe = ANT if lm < 0 else ANT[::-1]          # Ärger Richtung kompromisslos, Freude Richtung pragmatisch
         fluss = [an[reihe[i]] * q for i in range(2)]
@@ -224,7 +225,10 @@ def koalitionsaerger(s):
             w = min(wf, wq)
             for p in _V.MITGLIEDER.get(f, [_V.HAUPT[f]]):
                 if p not in W.PARTEIEN: continue
-                j = W.PARTEIEN.index(p); kl = 0.5 if A.TYP.get(p) == "Klientel" else 1.0
+                j = W.PARTEIEN.index(p)
+                # v338 (Lücke 69) Klientelparteien halb, solange ihre Kerninteressen bedient werden (kein Kerninteresse verletzt)
+                verletzt = any(A.ki_eigen(p, g) and s.erledigt.get(g) not in (None, A.haltung(p, g)) for g in A.KI_MIL if not A.G.get(g, {}).get("achsen"))
+                kl = 0.5 if A.TYP.get(p) == "Klientel" and not verletzt else 1.0
                 for g, (m, a) in enumerate(W.GRUPPEN):
                     if m in _V.SPAN: Z[g, j] -= AERGER_STUFE * w * kl * _stufen_gegen(m, q)
     s._ka_key = key; s._ka_z = Z
@@ -260,3 +264,19 @@ def stroemung(s, achse, d):
 def polarisierung(s, achse, p):
     """Lager rücken auseinander, Milieus über der Mitte um p nach oben, darunter nach unten (S)."""
     s.polar = getattr(s, "polar", {}); s.polar.setdefault(achse, []).append([float(p), 0.0])
+
+
+def hoffnung(s, m):
+    """v338 (Lücke 70, Doc Laune und Tempo Zeile Hoffnung) Freude 5 mal Druck der Gewalt im Milieu, solange die Gewalt über ihrer
+    Schwelle liegt und eine Partei mit dem Milieu als Zielmilieu einen Regierungswillen über 0 hat. Nur für die Anteile."""
+    from . import land as LD
+    if not hasattr(s, "gewalt"): return 0.0
+    d = LD.druck_milieu(s, m).get("gewalt", 0.0)
+    if d <= 0: return 0.0
+    koal = s.regierung.get("koalition") or ()
+    kopf = koal[0] if koal else None
+    from .koalition import _wille
+    for f in _V.F:
+        p = _V.HAUPT.get(f)
+        if p in A.POS and m in (A.ZIEL.get(p) or []) and _V.SITZE.get(f) and kopf and _wille(f, kopf) > 0: return 5 * d
+    return 0.0

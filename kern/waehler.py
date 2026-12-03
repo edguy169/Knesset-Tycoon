@@ -264,6 +264,12 @@ def _aktuell(partei, basis):
     return c
 
 def chefs_setzen(s, start=False):
+    # v338 (Lücke 67) Volkstribun als Chef, Verhältnisse seiner Partei anderthalbfach
+    from . import politiker as _PO
+    _mm.REL_FAKTOR.clear()
+    for p_ in PARTEIEN:
+        c_ = _PO.chef(s, p_)
+        if c_ and c_["typ"] == "Volkstribun": _mm.REL_FAKTOR[p_] = 1.5
     from .politiker import chef
     for p in PARTEIEN:
         ch = chef(s, p)

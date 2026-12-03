@@ -529,9 +529,12 @@ VERBESSERT = {"arbeitslos": [("Subventionen", 1), ("Kinderbetreuung", 1)],
               "armut": [("Arbeitslosengeld und Grundsicherung", 1), ("Kindergeld", 1), ("Mindestlohn", 1)],
               "versorgung": [("Gesundheitsbudget", 1)],
               "defizit": [("Mehrwertsteuer", 1)],
-              "wohnen": [("Wohnungsbau", 1), ("Grunderwerbsteuer für Investoren", 1)],
-              "sicherheit": [("Verteidigungsbudget", 1)],
-              "gewalt": [("Polizeibudget", 1)], "infra": [("Straßen und Bahn", 1)], "ausstoss": [("Förderung erneuerbarer Energien", 1)]}
+              "wohnen": [("Wohnungsbau", 1), ("Grunderwerbsteuer für Investoren", 1), ("Mietrecht", 1)],
+              "sicherheit": [("Verteidigungsbudget", 1), ("Budget der Nachrichtendienste", 1)],
+              "gewalt": [("Polizeibudget", 1), ("Strafmaß", 1)], "infra": [("Straßen und Bahn", 1)], "ausstoss": [("Förderung erneuerbarer Energien", 1)],
+              # v338 (Lücke 94) weitere Kennzahlen
+              "armee": [("Verteidigungsbudget", 1), ("Zahl der Berufssoldaten", 1)], "rating": [("Mehrwertsteuer", 1)],
+              "spannung": [("Förderprogramm für arabische und drusische Gemeinden", 1)], "uni": [("Hochschulbudget", 1)]}
 def _d(wert, ab, voll): return max(0.0, min(1.0, (wert - ab) / (voll - ab)))
 def druck(s):
     L = s.land
@@ -541,7 +544,9 @@ def druck(s):
            "defizit": 1.0 if L["defizit"] > 4 else 0.0,           # Pflicht über 4 %
            "wohnen": max(druck_milieu(s, m)["wohnen"] for m in MIL), "sicherheit": max(druck_milieu(s, m)["sicherheit"] for m in MIL),
            "gewalt": max(druck_milieu(s, m)["gewalt"] for m in MIL), "infra": _d(-L.get("infra", 60.0), -50, -30),
-           "ausstoss": _d(L.get("ausstoss", 100.0), 110, 130)}   # v338, Ausstoß (S)
+           "ausstoss": _d(L.get("ausstoss", 100.0), 110, 130),   # v338, Ausstoß (S)
+           "armee": _d(-s.armee, -50, -30), "rating": 1.0 if RATING.index(L["rating"]) < RATING.index("A") else 0.0,
+           "spannung": _d(max(s.spannung.values()) if s.spannung else 0, 60, 70), "uni": _d(-60 * verhaeltnis(s, "Hochschulbudget") ** 0.5, -50, -30)}
     return out
 
 def druck_gesetze(s, ressorts, f=None):
@@ -773,6 +778,12 @@ def proteste_kennzahlen(s, rnd):
             if s.sperre.get(key) and s.datum < s.sperre[key]: continue
             if dr[k] > 0.3 and rnd.random() < 0.08 * (dr[k] - 0.3) / 0.7 * gw[m] * ORG[m] * hart / 0.4:
                 s.proteste[key] = s.datum; s.melde(f"Protest {m} wegen {k} (Druck {dr[k]:.2f})")
+                from . import themen as _TH   # v338 (Lücke 95) die Gesetze zur Kennzahl werden Thema, die Wichtigkeit ihrer Achse steigt
+                for g_, r_ in VERBESSERT.get(k, [])[:1]:
+                    if g_ in A.G:
+                        _TH.setze_thema(s, g_, "Protest", 8)
+                        ax_ = next(iter(A.G[g_]["achsen"]), None)
+                        if ax_: _wichtig(s, ax_, 0.1)
                 if k in ("wohnen", "inflation", "armut"): from . import milieus as _MI; _MI.stroemung(s, "W", -3)   # v338 (Lücke 27) Lebenshaltungskosten, Richtung Sozialstaat (S)
 
 

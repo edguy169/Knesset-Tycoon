@@ -29,7 +29,11 @@ def politiker(s):
     A = sys.modules["abgeleitet"]; from .regierung import _V
     koal_p = {p for f in (s.regierung.get("koalition") or ()) for p in _V.MITGLIEDER.get(f, [_V.HAUPT.get(f)])}
     protest = {L for L, ps in _listen(s).items() for p in ps if A.TYP.get(p) == "Protest" and p not in koal_p}
-    def pf(m, L): return 1.5 if L in protest and any(m in (A.ZIEL.get(p) or []) for p in _listen(s)[L]) else 1.0
+    from . import politiker as _PO
+    tribun = {L for L, ps in _listen(s).items() for p in ps if (_PO.chef(s, p) or {}).get("typ") == "Volkstribun"}
+    def pf(m, L):
+        z = any(m in (A.ZIEL.get(p) or []) for p in _listen(s)[L])
+        return (1.5 if L in protest and z else 1.0) * (1.1 if L in tribun and z else 1.0)   # v338 (Lücke 67) Volkstribun +10 %
     for (m, L), lst in zug.items():
         MM.MOB.setdefault((m, None), {})[L] = 0.015 * summe([w for w, h in lst]) * pf(m, L)
         for r in {h for w, h in lst if h in regionen}:

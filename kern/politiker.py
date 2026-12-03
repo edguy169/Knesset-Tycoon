@@ -174,6 +174,7 @@ def entscheidung(s, g, vorher, dafuer):
                 # nach Ausschlag wie die Laune der Wähler (Doc), ein Schritt zurück zur Gruppe baut Groll ab, halb so stark wie Freude
                 # halb so groß ist wie Ärger (v337, 68b)
                 st = _stufe_milieu(m, a) * min(1.0, abs(aus) / VOLLER_AUSSCHLAG) * (lage_bremse(s, g, m) if aus > 0 else 0.5)
+                if _V.HAUPT.get(f) in rat(s): st *= 0.5   # v338 (Lücke 96) mit Rat zählt der Groll der Gruppen halb
                 for an, kurz in ANT_KURZ.items():
                     k = (f, m, kurz); s.gruppen_groll[k] = max(0.0, min(100.0, s.gruppen_groll.get(k, 0.0) + (st if aus > 0 else -st) * ANTF[an]))
 
@@ -202,7 +203,8 @@ def woche(s, rnd):
         for k in p["groll_partei"]: p["groll_partei"][k] = max(0.0, p["groll_partei"][k] - 1.25 * fa)
         for k in p["groll_person"]:
             rest = 0.5 * p.get("groll_max", {}).get(k, p["groll_person"][k]) if p["nachtragend"] == "nachtragend" else 0.0
-            p["groll_person"][k] = max(rest, p["groll_person"][k] - 0.125 * NACHTR[p["nachtragend"]])
+            fa_ = {"pragmatisch": 2.0, "prinzipientreu": 1.0, "kompromisslos": 0.5}[p["anteil"]]   # v338 (Lücke 96)
+            p["groll_person"][k] = max(rest, p["groll_person"][k] - 0.125 * NACHTR[p["nachtragend"]] * fa_)
     for k in list(s.gruppen_groll):
         fa = {"prag": 2, "prinz": 1, "kompr": .5}[k[2]]
         s.gruppen_groll[k] = max(0.0, s.gruppen_groll[k] - 1.25 * fa)
@@ -509,7 +511,8 @@ def neue_partei_anlegen(s, name, f, fluegel_gruppen, fuehrer):
         chefd = dict(_V.CH[f])
     mix = {m: (1.0 / len(mils) if m in mils else 0.0) for m in A.MIL}
     kern_ab = max("SNRWF", key=lambda a: abs(pos[a] - A.POS[mutter][a])) if mutter in A.POS else None
-    R.neue_fraktion(name, name, name, pos, stufen_neu(pos, mils, kern_ab), "Personen" if fuehrer else "Programm", mils, chefd, mix, mutter=mutter)   # v338 (Lücke 89)
+    streit = next(((getattr(s, "letzter_aerger", {}) or {}).get(m, (None,))[0] for m in mils if (getattr(s, "letzter_aerger", {}) or {}).get(m)), None)
+    R.neue_fraktion(name, name, name, pos, stufen_neu(pos, mils, kern_ab), "Personen" if fuehrer else "Programm", mils, chefd, mix, mutter=mutter, streit=streit)   # v338 (Lücken 86, 89)
     FRAKTION_DER_PARTEI[name] = name
     s.listen = getattr(s, "listen", {L: list(ps) for L, ps in W._START_LISTEN.items()}); s.listen[name] = [name]
     W.setze_listen(s.listen)
