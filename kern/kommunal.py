@@ -73,7 +73,7 @@ class Rat:
             for m in MIL:
                 r = sum(zq[n] * REL[m][n] for n in MIL)
                 if r < 0: s += zs[m] * (-r) * ALPHA * self.S[u]
-                sach = sum(lvl * (1.0 if max(lo - pq[a], pq[a] - hi, 0) > 0 else 0.0) for a, (lo, hi, lvl) in SPAN[m].items() if lvl)
+                sach = sum(lvl * min(1.0, max(lo - pq[a], pq[a] - hi, 0) / 50) for a, (lo, hi, lvl) in SPAN[m].items() if lvl)   # v338 (Lücke 287) gestaffelt bis 50 wie national
                 s += zs[m] * sach * ALPHA * self.S[u]
         if TYP[self.H[u]] == "Klientel": s *= 0.5
         return s

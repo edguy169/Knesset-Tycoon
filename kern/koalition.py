@@ -57,12 +57,14 @@ def wer_ist_dran(s):
     koal = s.regierung["koalition"]; sz = sitze_f(s)
     return max(koal, key=lambda f: sz[f] / (s.runden[f] + 1))
 
-def _kg_bruch(s, kg, grund):
-    """Frist verpasst oder ein Partner lässt es scheitern, gebrochene Zusage, Zufriedenheit eine Stufe tiefer (20, S), Gedächtnis."""
+def _kg_bruch(s, kg, grund, brecher=None):
+    """Frist verpasst oder ein Partner lässt es scheitern, gebrochene Zusage, Zufriedenheit eine Stufe tiefer (20, S), Gedächtnis.
+    v338 (Lücke 286) lässt ein Partner es scheitern, merkt sich das Gedächtnis das gegen ihn, sonst gegen den Kopf."""
     from . import gedaechtnis
     f = kg["fuer"]; kopf = s.regierung["koalition"][0]
     if f in s.zufrieden: s.zufrieden[f] = max(0.0, s.zufrieden[f] - 30)   # v338 (Lücke 33) −30
-    gedaechtnis.bruch(s, kopf, [f]); s.regierung["kgesetz"] = None
+    for b in ([x for x in (brecher or []) if x != f] or [kopf]): gedaechtnis.bruch(s, b, [f])
+    s.regierung["kgesetz"] = None
     if f in (s.regierung.get("tolerierer") or ()): s.regierung.setdefault("tol_bruch", set()).add(f)   # v338 (Abweichung 7)
     s.melde(f"Koalitionsgesetz {kg['gesetz']} für {f} gebrochen ({grund})")
 
@@ -353,7 +355,7 @@ def abstimmen(s):
     kg = s.regierung.get("kgesetz")
     if ist_kg and kg:
         if durch: s.regierung["kgesetz"] = None
-        else: _kg_bruch(s, kg, "abgelehnt")
+        else: _kg_bruch(s, kg, "abgelehnt", brecher=[q for q, (c, v) in fa.items() if c not in ("grün", "orange")])
 
 def verrat(s, g, d, ja, nein):
     """v338 (Lücke 21, Doc Aktuelle Themen Zeile Wirkung, Laune und Tempo). Stimmt eine Partei gegen ihre eigene angezeigte Haltung,

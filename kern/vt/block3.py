@@ -266,7 +266,21 @@ def ereignis(seed, log=False):
         L = [x for x in alt if x in P]
         while len(L) > 1:
             fr = ALT_FORM.get("+".join(sorted(L)), True)
-            nein = [x for x in L if summe(x, tuple(L), fr, None) + hv(max(L, key=lambda y: V[y]), x) < 0]
+            # v338 (Lücke 288) jedes Mitglied antwortet wie bei einer neuen Liste, ja ab 0 (Strippenzieher 5), Gegenangebot von −15
+            # bis dahin. Ü als Gegenangebot zählt hier ein zusätzlicher Platz, solange der Kopf nicht unter 0 fällt
+            kopf_a = max(L, key=lambda y: V[y]); nein = []
+            w_k = summe(kopf_a, tuple(L), fr, None)
+            for x in L:
+                if x == kopf_a and len(L) > 1:
+                    if w_k + hv(kopf_a, x) < 0: nein.append(x)
+                    continue
+                schw = 5 if CH[x]["typ"] == "Strippenzieher" else 0
+                v_ = summe(x, tuple(L), fr, None) + hv(kopf_a, x)
+                if v_ >= schw: continue
+                if v_ >= schw - 15 and v_ + 5 * tg(x, 1) >= schw and w_k - 5 * tg(kopf_a, 1) >= 0:
+                    w_k -= 5 * tg(kopf_a, 1); k_ = tuple(sorted(L)); PLATZ_EXTRA[(k_, x)] = PLATZ_EXTRA.get((k_, x), 0) + 1
+                    ZUGESTAENDNIS.setdefault((k_, x), []).append(("platz", kopf_a)); continue
+                nein.append(x)
             if not nein:
                 for x in L: listen.remove([x])
                 listen.append(list(L)); form[tuple(sorted(L))] = fr; versucht.add(tuple(sorted(L)))

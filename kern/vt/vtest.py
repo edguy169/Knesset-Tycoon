@@ -767,7 +767,7 @@ def s_tol(t, kopf, P, T, halter, gesetz): return summe(t, kopf, P + (t,), halter
 
 def formation_tol(seed, log=False):
     global _MARKS
-    rnd = random.Random(seed)
+    rnd = random.Random(seed); POKER_FORMATION.clear()
     if _MARKS is None: _MARKS = sondierung()
     marks = dict(_MARKS)
     def alle_ok(m): return all(x[0] for x in m.values())
@@ -859,6 +859,14 @@ def formation_tol(seed, log=False):
                 ja_s = sum(SITZE[x] for x in P) + sum(SITZE[t] for t in T if antw["~" + t] == "ja")
                 nein_s = 120 - sum(SITZE[x] for x in P) - sum(SITZE[t] for t in T) + sum(SITZE[t] for t in T if antw["~" + t] == "nein")
                 stimmen = (ja_s, nein_s)
+                # v338 (Lücke 283) Pokern gilt in jeder Verhandlung gleich. In der ersten Runde verlangt ein machtbewusster Partner
+                # (Ämtergewicht ab 1,5), ohne den die Mehrheit nicht steht, ein Zugeständnis. Der Kopf gibt nach, wenn er danach nicht
+                # unter 0 fällt, sonst bleibt die Antwort ja (Ü vereinfacht ohne Erwartungswert der Alternative)
+                if POKER and runde == 0:
+                    for f in [x for x in P[1:] if antw[x] == "ja" and tg(x, 1) >= 1.5 and ja_s - SITZE[x] <= nein_s]:
+                        z = zugestehen(kopf, P, f, benannt, anzahl, gesetz, halter)
+                        if z and summe(kopf, kopf, P, z[3], z[2], tolq=T)[0] >= 0:
+                            benannt, anzahl, gesetz, halter = z; POKER_FORMATION.append((kopf, f, ()))
                 partner_ok = all(antw[f] == "ja" for f in P[1:])
                 if partner_ok and ja_s > nein_s: ok = True; break
                 if any(antw[f] == "nein" for f in P[1:]) or runde == 2: break
@@ -876,7 +884,7 @@ def formation_tol(seed, log=False):
             if not ok: fehl.add(c)
             if ok:
                 return {"kopf": kopf, "combo": c, "halter": halter, "gesetz": gesetz, "versuch": nr, "empf": dict(zaehl), "wer": empf,
-                        "stimmen": stimmen, "protokoll": protokoll, "plan": plan}
+                        "stimmen": stimmen, "protokoll": protokoll, "plan": plan, "poker": list(POKER_FORMATION)}
     return {"kopf": None, "combo": None, "versuch": nr, "empf": dict(zaehl), "wer": empf, "protokoll": protokoll, "plan": plan}
 
 def lauf_tol(N):
