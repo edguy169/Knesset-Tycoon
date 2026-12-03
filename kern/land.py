@@ -144,9 +144,22 @@ def faktor(s, g, rtg, wort):
     if ist_betrag(g): return verhaeltnis(s, g) ** (rtg * EL[wort])
     return 1 + rtg * ST[wort] * stufen(s, g)
 
-def bedrohung(s, e): b = s.bedrohung[e]; return max(0.0, min(100.0, b["basis"] + sum(r[0] for r in b["reize"]) + getattr(s, "dauerreiz", {}).get(e, 0.0)))
-def beziehung(s, e): b = s.beziehung[e]; return max(0.0, min(100.0, b["grund"] + sum(r[0] for r in b["reize"]) - getattr(s, "dauerreiz", {}).get(e, 0.0)))
-def reiz_bedrohung(s, e, wert, rot=False): s.bedrohung[e]["reize"].append([wert, rot])   # rot: aus einer roten Linie, zählt für den Rückhalt
+def reize_summe(reize, nur_rot=False):
+    """v338 (Befund 98, Entscheidung vom 3. Dezember 2026) Reize desselben Auslösers stapeln sich nicht, wie bei der Sicherheitslage
+    zählt der stärkste voll und jeder weitere ein Viertel. Der Auslöser steht als drittes Feld im Reiz, Reize ohne Auslöser zählen voll."""
+    frei = 0.0; je = {}
+    for r in reize:
+        if nur_rot and not (len(r) > 1 and r[1]): continue
+        x = max(0.0, r[0]) if nur_rot else r[0]
+        if len(r) > 2 and r[2]: je.setdefault(r[2], []).append(x)
+        else: frei += x
+    for xs in je.values():
+        xs.sort(key=abs, reverse=True); frei += xs[0] + 0.25 * sum(xs[1:])
+    return frei
+
+def bedrohung(s, e): b = s.bedrohung[e]; return max(0.0, min(100.0, b["basis"] + reize_summe(b["reize"]) + getattr(s, "dauerreiz", {}).get(e, 0.0)))
+def beziehung(s, e): b = s.beziehung[e]; return max(0.0, min(100.0, b["grund"] + reize_summe(b["reize"]) - getattr(s, "dauerreiz", {}).get(e, 0.0)))
+def reiz_bedrohung(s, e, wert, rot=False, ausloeser=None): s.bedrohung[e]["reize"].append([wert, rot, ausloeser])   # rot: aus einer roten Linie, zählt für den Rückhalt
 def reiz_beziehung(s, e, staerke): s.beziehung[e]["reize"].append([{1: 5, 2: 15, 3: 30}.get(abs(staerke), 5) * (1 if staerke > 0 else -1)])
 def aerger(s, m, wert, gegen="regierung"): s.reize.append([m, -abs(wert), gegen])
 def freude(s, m, wert, gegen="regierung"): s.reize.append([m, abs(wert), gegen])
@@ -362,7 +375,7 @@ def sicherheit(s, rnd):
         if E_k and E_k["umfang"] == "Kontrolle" and E_k["ziel"] == e: continue   # v338 (Lücke 114) unter Kontrolle kein Aufrüsten
         if e == "Hisbollah" and s.status.get("syrien") == "nach dem Bürgerkrieg": a_e = 0.5   # Landweg fällt nach dem Sturz Assads
         else: a_e = 1.0
-        rote = sum(max(0.0, r[0]) for r in b["reize"] if len(r) > 1 and r[1])
+        rote = reize_summe(b["reize"], nur_rot=True)   # v338 (Befund 98) ohne Stapeln desselben Auslösers
         rueck = {"Judäa und Samaria": 0.5, "Hamas": 0.75}.get(e)
         rueck = 1.0 if rueck is None else min(1.0, rueck + (1 - rueck) * rote / 15)
         brems = _bremse(s, e)

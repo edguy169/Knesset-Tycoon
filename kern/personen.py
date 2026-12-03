@@ -176,8 +176,8 @@ def pr_aktionen(s, rnd):
             from . import rotelinien
             st = rotelinien._staerke(s, 1)
             if st:
-                if "Hamas" in s.bedrohung: LD.reiz_bedrohung(s, "Hamas", st, rot=True)
-                if "Ägypten und Jordanien" in s.beziehung: s.beziehung["Ägypten und Jordanien"]["reize"].append([-st])
+                if "Hamas" in s.bedrohung: LD.reiz_bedrohung(s, "Hamas", st, rot=True, ausloeser="PR-Aktion")   # v338 (Befund 98)
+                if "Ägypten und Jordanien" in s.beziehung: s.beziehung["Ägypten und Jordanien"]["reize"].append([-st, False, "PR-Aktion"])
 
 def grossspenden(s, rnd):
     koal = set()

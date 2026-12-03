@@ -76,8 +76,8 @@ def einmal_begrenzt(s, ziel):
         p = _staerke(s, w)
         if not p: continue
         p *= 0.5
-        if e in GEGNER: LD.reiz_bedrohung(s, e, p, rot=True)
-        else: s.beziehung[e]["reize"].append([-p])
+        if e in GEGNER: LD.reiz_bedrohung(s, e, p, rot=True, ausloeser=k)
+        else: s.beziehung[e]["reize"].append([-p, False, k])
 
 def neu(s):
     s.rot_aktiv = {}        # Auslöser -> Datum, seit wann er besteht
@@ -99,8 +99,8 @@ def woche(s):
                 p = _staerke(s, w)
                 if not p: continue
                 if klein: p *= 0.5                       # v332: begrenzte Einsätze zusätzlich halb so stark (S)
-                if e in GEGNER: LD.reiz_bedrohung(s, e, p, rot=True)
-                else: s.beziehung[e]["reize"].append([-p * (fak if e in PARTNER else 1.0)])
+                if e in GEGNER: LD.reiz_bedrohung(s, e, p, rot=True, ausloeser=k)   # v338 (Befund 98) Auslöser für das Nicht-Stapeln
+                else: s.beziehung[e]["reize"].append([-p * (fak if e in PARTNER else 1.0), False, k])
             s.melde(f"Rote Linie: {k}")
             if k == "erzwungene Umsiedlung":   # v338 (Lücke 78) Ägypten und Jordanien fallen sofort unter 20
                 b = s.beziehung["Ägypten und Jordanien"]; b["grund"] = min(b["grund"], 19.0); b["reize"] = [r for r in b["reize"] if r[0] < 0]
