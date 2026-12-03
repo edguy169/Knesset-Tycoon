@@ -10,7 +10,7 @@ def neues_spiel(startwert=0):
     s = Spielstand(datum=datetime.date(2015, 1, 5), startwert=startwert)
     s.termine["knesset"] = datetime.date(2015, 3, 17)
     s.regierung = {"kopf": "Likud", "koalition": ("Likud", "YB", "JH"), "uebergang": True}
-    s.erledigt = {"Berufsarmee": -1}; milieus.neu(s); from . import verhaeltnisse; verhaeltnisse.neu(s); s.umfragen = []; politiker.neu(s); land.neu(s); bevoelkerung.neu(s); kommunal.neu(s); rotelinien.neu(s); themen.neu(s)
+    s.erledigt = {"Berufsarmee": -1}; milieus.neu(s); from . import verhaeltnisse; verhaeltnisse.neu(s); s.umfragen = []; politiker.neu(s); land.neu(s); land._bev_faktor(s); bevoelkerung.neu(s); kommunal.neu(s); rotelinien.neu(s); themen.neu(s)
     from . import profil, mobil, finanzen; profil.neu(s); mobil.politiker(s); finanzen.neu(s); s.sitze_vor_wahl = dict(finanzen.STICHTAG_2015); mobil.sichtbarkeit(s)
     from . import umfragen; umfragen.neu(s)
     from . import personen; personen.neu(s)
@@ -234,6 +234,7 @@ def woche(s):
     from . import gedaechtnis; gedaechtnis.woche(s)
     from . import wichtigkeit; wichtigkeit.woche(s)
     from . import beliebtheit; beliebtheit.woche(s); waehler.chefs_setzen(s)
+    if "wahlkampf" not in AUS: from . import wahlkampf_kommunal as _WKK; _WKK.woche(s)   # v338 (Lücke 53 Rest)
     kommunal.woche(s, s.zufall)                      # Kommunalwahlen, Wahlen als letzter Schritt
     t = s.termine.get("knesset")
     if t and s.datum <= t <= ende: knessetwahl(s)      # letzter Schritt der Woche

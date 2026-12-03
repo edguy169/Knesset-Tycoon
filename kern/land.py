@@ -98,7 +98,18 @@ def _opt_index(s, g):
     a, e = next(iter(A.G[g]["achsen"].items())); return e["start"]
 
 def ist_betrag(g): return g in A.G and any(e["betrag"] for e in A.G[g]["achsen"].values()) or (g in A.G and not A.G[g]["achsen"])
-def verhaeltnis(s, g): return max(0.1, 1 + 0.1 * stufen(s, g))     # unter 10 % zählt als 10 %
+def _bev_faktor(s):
+    """Einwohner gegen den Start, über die Wahlberechtigten aller Regionen (Ü)."""
+    jetzt = sum(R["wb"] for R in W.M.D["regionen"].values())
+    if not getattr(s, "wb0", None): s.wb0 = jetzt
+    return jetzt / s.wb0 if s.wb0 else 1.0
+
+def verhaeltnis(s, g):
+    """unter 10 % zählt als 10 %. v338 (Lücke 105) Beträge zählen je Einwohner, das Verteidigungsbudget ganz, weil die Bedrohung
+    nicht mit der Bevölkerung wächst. Die Beträge stehen schon in Schekel von 2015 (Achsenschritte, Ü)."""
+    v = 1 + 0.1 * stufen(s, g)
+    if g in A.G and any(e["betrag"] for e in A.G[g]["achsen"].values()) and g != "Verteidigungsbudget": v /= _bev_faktor(s)
+    return max(0.1, v)
 
 def faktor(s, g, rtg, wort):
     """Hebelregel als Faktor auf ein Ziel."""

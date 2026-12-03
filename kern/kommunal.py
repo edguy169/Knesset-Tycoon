@@ -230,7 +230,15 @@ def _stimmen(r, faktor=1.0, s=None):
         k = Rg["wb"] * Rg["anteile"][m] * D["anteile"][m][a]
         if k <= 0: continue
         bet = min(0.95, D["beteiligung"][m][a] * FAKTOR_KOMMUNAL.get(m, 1.0) * faktor * (_vk(s, r, m) if s is not None else 1.0))
-        st += k * bet * np.asarray(R["share_P"][g])
+        sh = np.asarray(R["share_P"][g], dtype=float)
+        if s is not None and getattr(s, "wk_kommunal", None):
+            # v338 (Lücke 53 Rest) kommunaler Wahlkampf, Zuspruch als Nutzenbonus (Logit, neu normiert), Mobilisierung auf die Stimmen
+            from . import wahlkampf_kommunal as WKK
+            zm = [WKK.bonus(s, r, p, m) for p in W.PARTEIEN]
+            if any(z or mo for z, mo in zm):
+                sh = sh * np.exp([z for z, _ in zm]); sh = sh / (sh.sum() or 1) * np.asarray(R["share_P"][g]).sum()
+                sh = sh * (1 + np.array([mo for _, mo in zm]))
+        st += k * bet * sh
     return {p: float(v) for p, v in zip(W.PARTEIEN, st) if v > 0}
 
 def _vk(s, r, m):

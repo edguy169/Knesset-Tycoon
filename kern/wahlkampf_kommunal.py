@@ -1,0 +1,89 @@
+"""v338 (Lücke 53 Rest) Kommunaler Wahlkampf (Doc Wahlkampf nach Regionen, Kampagnenagentur kommunal, Finanzfenster Kommunalwahlen).
+Ab dem Stichtag 14 Wochen vor der Kommunalwahl eines Bezirks wirbt jede Partei, die dort im Rat sitzt oder mindestens 1 % der
+Stimmen hat (Ü), in den Regionen des Bezirks. Preise anteilig nach den Wahlberechtigten der Region an allen. Die Ausgabengrenze
+folgt derselben Staffel wie bei der Knesset, mit der kommunalen Einheit (56 Schekel je Wahlberechtigtem durch 120) und den
+Ratssitzen auf 120 hochgerechnet (Ü). Die Agentur wird einmal gebucht, Knessetpreis mal Anteil, die Schwellen im selben
+Verhältnis. Der Zuspruch wirkt als Bonus im Nutzen der Partei in der Region, die Mobilisierung auf ihre Stimmen (Ü)."""
+import datetime, math
+from . import waehler as W, finanzen as FI, wahlkampf as WK, modell as MM
+
+WOCHEN = 14
+
+def _wb(): return sum(R["wb"] for R in W.M.D["regionen"].values())
+
+def start(s, b, regs, wahltag):
+    from . import kommunal as KO
+    if not hasattr(s, "wk_kommunal") or s.wk_kommunal is None: s.wk_kommunal = {}
+    wb = _wb()
+    for r in regs:
+        if r not in W.M.D["regionen"]: continue
+        anteil = W.M.D["regionen"][r]["wb"] / wb
+        einheit = 56 * s.preis * W.M.D["regionen"][r]["wb"] / 120
+        st = KO._stimmen(r, s=s); tot = sum(st.values()) or 1
+        rat = s.raete.get(r, {}); n_rat = sum(rat.values()) or 31
+        for p in W.PARTEIEN:
+            if p not in s.fin: continue
+            if not rat.get(p) and st.get(p, 0) / tot < 0.01: continue
+            sitze120 = rat.get(p, 0) * 120 / n_rat
+            grenze = FI.grenze_einheiten(round(sitze120), not rat.get(p)) * einheit
+            wochen = max(1, min(WOCHEN, (wahltag - s.datum).days // 7))
+            stufe = 0
+            for i, (mult, kost, ab) in enumerate(WK.AGENTUR):
+                if i and (grenze - kost * anteil * wochen) / wochen >= ab * anteil: stufe = i
+            mult, kost, _ = WK.AGENTUR[stufe]
+            s.wk_kommunal[(r, p)] = dict(wahltag=wahltag, budget=grenze - kost * anteil * wochen, agentur=mult,
+                                        agentur_kosten=kost * anteil, anteil=anteil, feld={}, rest={})
+
+def woche(s):
+    from . import kommunal as KO, politiker as PO
+    from .kommunal import BEZIRK
+    for b, (regs, _) in BEZIRK.items():
+        t = s.termine.get("kommunal " + b)
+        if t and t - datetime.timedelta(weeks=WOCHEN) <= s.datum < t - datetime.timedelta(weeks=WOCHEN) + datetime.timedelta(days=7):
+            start(s, b, regs, t)
+    wk = getattr(s, "wk_kommunal", None)
+    if not wk: return
+    for (r, p), d in list(wk.items()):
+        if s.datum > d["wahltag"]: wk.pop((r, p)); continue
+        rest_w = max(1, (d["wahltag"] - s.datum).days // 7 + 1)
+        geld = d["budget"] / rest_w
+        if d["agentur_kosten"]: WK._bezahlen(s, [p], d["agentur_kosten"])
+        mult = FI.werbe_mult(s, p, d["agentur"])
+        ziele = WK._ziele([p]) or list(W.MIL)
+        def grenz(x): return WK.HALB / (x + WK.HALB) ** 2
+        Rg = W.M.D["regionen"][r]
+        mil = {m: Rg["wb"] * Rg["anteile"][m] for m in W.MIL}
+        akt = []
+        for art in ("flyer", "plakat"):
+            for k in range(2):
+                wert = WK.STAERKE[art] * 0.5 ** k * sum(mil[m] * grenz(d["feld"].get(m, 0.0)) for m in ziele)
+                akt.append((wert / (WK.PREIS[art] * s.preis * d["anteil"]), art, k))
+        # Großveranstaltung mit der Zugkraft der Politiker der Partei, kommunal dazu der Bürgermeisterkandidat (Doc wer zieht, Ü über Partei)
+        wert = sum(WK.STAERKE["gross"] * WK.zugkraft(s, [p], r, m) * mil[m] * grenz(d["feld"].get(m, 0.0)) for m in ziele)
+        if wert > 0: akt.append((wert / (1.4e6 * Rg["wb"] / (_wb() / 17) * s.preis), "gross", 0))
+        akt.sort(key=lambda x: -x[0])
+        gebucht = []
+        for v, art, k in akt:
+            preis = (WK.PREIS[art] * s.preis * d["anteil"]) if art != "gross" else 1.4e6 * Rg["wb"] / (_wb() / 17) * s.preis
+            if preis > geld or v <= 0: continue
+            geld -= preis; gebucht.append((art, k, preis))
+        ausgabe = sum(x[2] for x in gebucht)
+        if s.fin.get(p, {}).get("gesperrt"): gebucht = []; ausgabe = 0.0   # gesperrtes Konto, keine Werbung (Lücke 84)
+        d["budget"] -= ausgabe
+        if ausgabe: WK._bezahlen(s, [p], ausgabe)
+        for m in list(d["feld"]): d["feld"][m] *= 0.5
+        for art, k, preis in gebucht:
+            for m in (W.MIL if art != "gross" else ziele):
+                x = WK.STAERKE[art] * 0.5 ** k * mult * (WK.zugkraft(s, [p], r, m) if art == "gross" else 1.0)
+                if x <= 0: continue
+                d["feld"][m] = d["feld"].get(m, 0.0) + x; d["rest"][m] = d["rest"].get(m, 0.0) + 0.1 * x
+
+def bonus(s, r, p, m):
+    """Zuspruch und Mobilisierung der Partei p in Region r beim Milieu m, für die Kommunalwahl."""
+    d = (getattr(s, "wk_kommunal", None) or {}).get((r, p))
+    if not d: return 0.0, 0.0
+    x = d["feld"].get(m, 0.0) + d["rest"].get(m, 0.0)
+    ue = FI.ueberlast(s, p)
+    zus = WK.ZUSPRUCH * x / (x + WK.HALB) * ue
+    mob = min(1.0, WK.MOBIL * x * WK.NETZ[m] / 50) * ue
+    return zus, mob
