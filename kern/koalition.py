@@ -604,7 +604,8 @@ def woche(s, neuwahl):
             s.regierung["koalition"] = tuple(x for x in s.regierung["koalition"] if x != q); del s.zufrieden[q]
             s.melde(f"{q} verlässt die Koalition"); ressorts_neu(s, q, sz)   # v338 (Lücke 120)
             from . import politiker as _PO; _PO.aemter(s)
-            if sum(sz[x] for x in s.regierung["koalition"]) < 61 and not wahlpause: s.melde("Koalition ohne Mehrheit"); neuwahl(s); return
+            if sum(sz[x] for x in s.regierung["koalition"]) < 61 and not wahlpause:
+                s.melde("Koalition ohne Mehrheit"); _aufloesung(s, q); neuwahl(s); return   # v338 (Lücke 261)
     if sum(sz.get(x, 0) for x in s.regierung["koalition"]) < 61 and not wahlpause and not s.termine.get("knesset") <= s.datum + datetime.timedelta(weeks=18):
         if not s.regierung.get("minderheit"):
             s.melde("Koalition ohne Mehrheit"); s.regierung["minderheit"] = True
@@ -717,5 +718,8 @@ def woche(s, neuwahl):
             brecher = [x for x in koal[1:] if stufe(s.zufrieden.get(x, 60.0), _V.CH[x]["typ"]) < 3 and anreiz.get(x, 0) > 10]
             treu = [x for x in koal if x not in brecher and (x == koal[0] or anreiz.get(x, 0) <= 10)]
             for b in brecher: _bruch_folgen(s, b, treu)
+            # v338 (Lücke 261) vor dem Wechsel wird der Zweite bis zur Wahl Ministerpräsident, außer die Ablehnung kommt von ihm
+            rot_ = getattr(s, "rotation", None); nein_p = [x for x in koal[1:] if not (stufe(s.zufrieden.get(x, 60.0), _V.CH[x]["typ"]) < 3 and anreiz.get(x, 0) <= 10)]
+            _aufloesung(s, rot_["zweiter"] if (rot_ and rot_["zweiter"] in nein_p) else (brecher[0] if brecher else None))
             neuwahl(s); return
         s.bestaetigung += datetime.timedelta(days=365)

@@ -254,9 +254,25 @@ def jahr(s):
     fak_ann = {"Annexion des Jordantals": 1.5, "Annexion von ganz Judäa und Samaria ohne Staatsbürgerschaft": 2.0}.get(zj, 1.0)
     if fak_ann != 1.0 and "Westjordanland" in umzug: umzug["Westjordanland"] *= fak_ann
     if LD.opt_name(s, "Abzugsgesetz von 2005") != "gilt ganz": umzug["Westjordanland"] = umzug.get("Westjordanland", 0) + 1000
+    # v338 (Lücke 260, Doc Gaza) neue Gemeinden nach der Rückkehr nach Gaza zählen zu Judäa und Samaria und wachsen über dasselbe
+    # Baubudget (Ü ein Anteil des Zuzugs nach dem Abzugsgesetz und dem Bau, nach dem Verhältnis Gaza zu Nord-Samaria je die Hälfte).
+    # Endet die Kontrolle, werden sie geräumt wie 2005
+    E_ = getattr(s, "einsatz", None)
+    unter_kontrolle = bool(E_) and E_.get("ziel") == "Hamas" and E_.get("umfang") == "Kontrolle"
+    if LD.opt_name(s, "Abzugsgesetz von 2005") == "ganz aufgehoben mit Rückkehr nach Gaza" and unter_kontrolle:
+        s.gaza_siedler = getattr(s, "gaza_siedler", 0.0) + 500 * v_
+    if getattr(s, "gaza_siedler", 0.0) > 0 and not unter_kontrolle:
+        raeum += s.gaza_siedler; s.melde(f"Räumung der Gemeinden in Gaza, {s.gaza_siedler:.0f} Menschen"); s.gaza_siedler = 0.0
     if hasattr(s, "wohnpreis"):   # v338 (Lücke 75) teure Regionen verlieren, je 10 % über 2015 2.000 im Jahr (S)
         for r, w in s.wohnpreis.items():
             if r in umzug: umzug[r] -= 20000 * (w / LD.WOHNPREIS0[r] - 1)
+    # v338 (Lücke 259) die Umzugsbilanzen ergeben zusammen null wie 2015, die Zusatzwerte werden auf alle Regionen nach ihrer Größe
+    # gegengebucht
+    ex = sum(umzug.values()) - sum(UMZUG.values())
+    if ex:
+        tot_all = sum(sum(alle[r].values()) for r in umzug if r in reg) or 1.0
+        for r in umzug:
+            if r in reg: umzug[r] -= ex * sum(alle[r].values()) / tot_all
     for r, b in umzug.items():
         if r not in reg: continue
         tot = sum(alle[r].values())

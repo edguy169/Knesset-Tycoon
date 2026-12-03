@@ -954,6 +954,13 @@ def summe_beitritt(s, p, partei, angebot=0.0):
     s_ -= (p["groll_partei"].get(partei, 0) + (p["groll_person"].get(ch["name"], 0) if ch else 0)) / 4
     return s_
 
+def _nah(ch, p):
+    """v338 (Lücke 263, Doc 1245) inhaltlich nahe heißt Nähe ab +10 nach den Stufen des Milieus des Chefs, also gewichteter
+    Abstand bis 25 wie in summe_beitritt."""
+    m = ch.get("milieu")
+    gew = {a: STUFE_W.get(_stufe_milieu(m, a), 1) if m in W.M.D["gewichte"] else 1 for a in "SNRWF"}
+    return sum(gew[a] * abs(ch["pos"][a] - p["pos"][a]) for a in "SNRWF") / sum(gew.values()) <= 25
+
 def _bringt(p): return p["bek"] / 20 * 5   # erwartete Sitze aus der Mobilisierung mal 5 (Ü Bekanntheit durch 20)
 
 def _kostet(s, partei, p):
@@ -981,7 +988,7 @@ def _nimmt(s, partei, p):
     if t in ("Karrierist", "Strippenzieher"):
         chance = pw(p) / (pw(p) + pw(ch))   # (Ü) Chance, dass der Neue herausfordert und gewinnt
         return _bringt(p) > 20 * AMT_TYP.get(t, 1) * chance
-    if t == "Überzeugter": return sum(abs(ch["pos"][a] - p["pos"][a]) for a in "SNRWF") / 5 <= 25
+    if t == "Überzeugter": return _nah(ch, p)   # v338 (Lücke 263) gewichtet nach den Stufen des Chefs
     return True
 
 def spitze_anbieten(s, partei, p):
@@ -990,7 +997,7 @@ def spitze_anbieten(s, partei, p):
     bringt. Der alte Chef hat keinen Groll und bleibt loyal."""
     ch = chef(s, partei)
     if not ch or ch is p or ch["typ"] != "Loyalist" or pw(p) <= pw(ch): return
-    if sum(abs(ch["pos"][a] - p["pos"][a]) for a in "SNRWF") / 5 > 25: return
+    if not _nah(ch, p): return   # v338 (Lücke 263)
     ch["chef"] = False; p["chef"] = True; ch["loyal_zu"] = p["name"]
     s.melde(f"{ch['name']} bietet {p['name']} die Spitze von {partei} an, {p['name']} wird Chef")
     chef_wechsel(s, partei, ch, p)
@@ -1040,17 +1047,19 @@ def eintritte(s):
             if p.get("abkuehlung") and str(s.datum) < p["abkuehlung"]: continue   # 3 Jahre Abkühlung nach der Armee
             # v338 (Abweichung 37, Spalte Abwerben) Loyalist und Überzeugter lassen sich kaum abwerben, der Egoist nur für das Spitzenamt
             if p["partei"] and p["typ"] in ("Loyalist", "Überzeugter", "Egoist"): continue
-            neu = summe_beitritt(s, p, partei, angebot)
+            # v338 (Lücke 263) eine Zusage nur für einen Posten, auf den keiner seiner Leute Anspruch hat
+            ang_p = angebot if _kostet(s, partei, p) == 0 else 0.0
+            neu = summe_beitritt(s, p, partei, ang_p)
             if neu is None: continue
             alt = summe_beitritt(s, p, p["partei"]) if p["partei"] else 0.0
             alt = alt if alt is not None else -99
             v = neu + hv(p, partei) - alt
-            if v >= 0 and neu + hv(p, partei) >= 0 and _nimmt(s, partei, p) and (best is None or p["bek"] > best[1]["bek"]): best = (v, p)
+            if v >= 0 and neu + hv(p, partei) >= 0 and _nimmt(s, partei, p) and (best is None or p["bek"] > best[1]["bek"]): best = (v, p, ang_p)
         if best:
             p = best[1]; von = p["partei"]
             p["partei"] = partei; p["fraktion"] = f; s.geworben[partei] = s.datum + datetime.timedelta(days=365)
             p["geworben_bis"] = s.datum + datetime.timedelta(days=2 * 365)
-            s.zusagen = getattr(s, "zusagen", []) + [{"partei": partei, "partner": partei, "person": p["name"], "art": "Amt", "seit": s.datum}]
+            if best[2] > 0: s.zusagen = getattr(s, "zusagen", []) + [{"partei": partei, "partner": partei, "person": p["name"], "art": "Amt", "seit": s.datum}]
             s.melde(f"{partei} wirbt {p['name']}" + (f" von {von}" if von else "") + " mit der Zusage eines Amts")
             spitze_anbieten(s, partei, p)
 

@@ -51,6 +51,9 @@ class Rat:
             if n: key = "+".join(fr); self.U.append(key); self.S[key] = n; self.M[key] = [p for p in fr if sitze.get(p)] or fr
         for p, n in frei.items():
             if n: self.U.append(p); self.S[p] = n; self.M[p] = [p]
+        # v338 (Lücke 262) der Bürgermeister verhandelt auch, wenn seine Partei im Rat keine Sitze hat
+        if kopf and stadt and not any(kopf in self.M[u] for u in self.U):
+            self.U.append(kopf); self.S[kopf] = 0; self.M[kopf] = [kopf]
         self.N = sum(self.S.values())
         self.H = {u: max(self.M[u], key=lambda p: sitze.get(p, 0)) for u in self.U}
         self.kopf = [u for u in self.U if kopf in self.M[u]][0] if kopf else None
@@ -572,7 +575,7 @@ def stichwahl_woche(s, rnd):
         _rat_bilden(s, r, d["sitze"], d["fraktionen"], sieger, rnd)
 
 def _rat_bilden(s, r, sitze, fraktionen, kopf, rnd):
-    rat = Rat(NAME.get(r, r), sitze, [f for f in fraktionen if sum(sitze.get(x, 0) for x in f)], kopf if kopf in sitze else None, r in STAEDTE)
+    rat = Rat(NAME.get(r, r), sitze, [f for f in fraktionen if sum(sitze.get(x, 0) for x in f)], kopf if (kopf in sitze or r in STAEDTE) else None, r in STAEDTE)
     rat.region = r
     if r in STAEDTE and rat.kopf is None:
         s.ratskoalition[r] = None; s.melde(f"Rat {r}: Bürgermeister ohne Sitze, keine Ratskoalition (Ü)"); return
