@@ -131,14 +131,22 @@ def woche(s):
         akt = [(v * huerdenwert, a, z, k) for v, a, z, k in akt]
         akt.sort(key=lambda x: -x[0])
         gebucht = []
+        wkk = getattr(s, "wk_kommunal", None) or {}
         for v, art, ziel, k in akt:
             if art in ("flyer", "plakat"): preis = PREIS[art] * s.preis
             elif art == "internet": preis = 2.8e6 * _mil(ziel) / wb * s.preis
             else: preis = 1.4e6 * _wb_r(ziel) / (wb / 17) * s.preis
-            if preis > geld: continue
-            geld -= preis; gebucht.append((art, ziel, k, preis))
+            # v338 (Lücke 241) in einer Region mit beiden Wahlkämpfen zählt eine Aktion zu 1/3 auf die Knessetgrenze und zu 2/3
+            # auf die Kommunalgrenze der Parteien, die dort antreten
+            komm = [p for p in ps if (ziel, p) in wkk] if art == "gross" else []
+            anteil_k = (1 / 3) if komm else 1.0
+            if preis * anteil_k > geld: continue
+            geld -= preis * anteil_k; gebucht.append((art, ziel, k, preis))
+            if komm:
+                for p in komm: wkk[(ziel, p)]["budget"] -= preis * (1 - anteil_k) / len(komm)
         ausgabe = sum(x[3] for x in gebucht)
-        d["budget"] -= ausgabe
+        knesset_teil = sum(x[3] * ((1 / 3) if (x[0] == "gross" and any((x[1], p) in wkk for p in ps)) else 1.0) for x in gebucht)
+        d["budget"] -= knesset_teil
         _bezahlen(s, ps, ausgabe)
         # Wahlkampfwert, halbiert je Woche, ein Zehntel jeder Woche bleibt bis zur Wahl
         for key in list(Wd["feld"]): Wd["feld"][key] *= 0.5
@@ -162,6 +170,9 @@ def woche(s):
                     if x <= 0: continue
                     Wd["feld"][(ziel, m)] = Wd["feld"].get((ziel, m), 0.0) + x
                     Wd["feld_rest"][(ziel, m)] = Wd["feld_rest"].get((ziel, m), 0.0) + 0.1 * x
+                    for p in ps:   # v338 (Lücke 241) die Wirkung zählt auch für die Kommunalwahl voll
+                        dk = wkk.get((ziel, p))
+                        if dk: dk["feld"][m] = dk["feld"].get(m, 0.0) + x; dk["rest"][m] = dk["rest"].get(m, 0.0) + 0.1 * x
     wirkung(s)
 
 def _wert_feld(Wd, r, m):

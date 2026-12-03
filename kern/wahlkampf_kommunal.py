@@ -80,13 +80,19 @@ def woche(s):
         if wert > 0: akt.append((wert / (1.4e6 * Rg["wb"] / (_wb() / 17) * s.preis), "gross", 0))
         akt.sort(key=lambda x: -x[0])
         gebucht = []
+        # v338 (Lücke 241) läuft zugleich der Knessetwahlkampf und tritt die Partei dort an, zählt die Aktion zu 2/3 auf die
+        # Kommunalgrenze und zu 1/3 auf die Knessetgrenze, die Wirkung zählt für beide voll
+        wkn = getattr(s, "wk", None) or {}
+        L_n = next((L for L, dn in (wkn.get("listen") or {}).items() if p in dn["ps"]), None)
+        teil = (2 / 3) if L_n else 1.0
         for v, art, k in akt:
             preis = (WK.PREIS[art] * s.preis * d["anteil"]) if art != "gross" else 1.4e6 * Rg["wb"] / (_wb() / 17) * s.preis
-            if preis > geld or v <= 0: continue
-            geld -= preis; gebucht.append((art, k, preis))
+            if preis * teil > geld or v <= 0: continue
+            geld -= preis * teil; gebucht.append((art, k, preis))
         ausgabe = sum(x[2] for x in gebucht)
         if s.fin.get(p, {}).get("gesperrt"): gebucht = []; ausgabe = 0.0   # gesperrtes Konto, keine Werbung (Lücke 84)
-        d["budget"] -= ausgabe
+        d["budget"] -= ausgabe * teil
+        if L_n: wkn["listen"][L_n]["budget"] -= ausgabe * (1 - teil)
         if ausgabe: WK._bezahlen(s, [p], ausgabe)
         for m in list(d["feld"]): d["feld"][m] *= 0.5
         for art, k, preis in gebucht:
@@ -94,6 +100,9 @@ def woche(s):
                 x = WK.STAERKE[art] * 0.5 ** k * mult * (WK.zugkraft(s, [p], r, m) if art == "gross" else 1.0)
                 if x <= 0: continue
                 d["feld"][m] = d["feld"].get(m, 0.0) + x; d["rest"][m] = d["rest"].get(m, 0.0) + 0.1 * x
+                if L_n:   # v338 (Lücke 241) Wirkung auch für die Knessetwahl in dieser Region
+                    Wn = wkn["w"][L_n]
+                    Wn["feld"][(r, m)] = Wn["feld"].get((r, m), 0.0) + x; Wn["feld_rest"][(r, m)] = Wn["feld_rest"].get((r, m), 0.0) + 0.1 * x
 
 def bonus(s, r, p, m):
     """Zuspruch und Mobilisierung der Partei p in Region r beim Milieu m, für die Kommunalwahl."""
