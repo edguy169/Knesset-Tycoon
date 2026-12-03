@@ -10,15 +10,19 @@ def neues_spiel(startwert=0):
     s.termine["knesset"] = datetime.date(2015, 3, 17)
     s.regierung = {"kopf": "Likud", "koalition": ("Likud", "YB", "JH"), "uebergang": True}
     s.erledigt = {}; milieus.neu(s); s.umfragen = []; politiker.neu(s); land.neu(s); bevoelkerung.neu(s); kommunal.neu(s); rotelinien.neu(s); themen.neu(s)
+    from . import profil, mobil; profil.neu(s); mobil.politiker(s)
     return s
 
 def umfrage(s, befragte=500):
     """Öffentliche Umfrage alle 4 Wochen (Umfragen), Messfehler 1,4 mal Stichprobenfehler."""
-    anteile, bet = waehler.anteile_land()
+    listen = getattr(s, "listen", None)
+    if listen: anteile, bet = waehler.anteile_land(asc=waehler.setze_listen(listen))   # v337 Umfrage mit den aktuellen Listen
+    else: anteile, bet = waehler.anteile_land()
     roh = {L: max(0.0, a + s.zufall.gauss(0, 1.4 * (a * (1 - a) / befragte) ** 0.5)) for L, a in anteile.items()}
     t = sum(roh.values()); roh = {L: a / t for L, a in roh.items()}
     sitze = wahl.knessetwahl(roh, waehler.ANDERE_ANTEIL, waehler.ABKOMMEN)
-    s.umfragen.append((s.datum.isoformat(), sitze))
+    s.umfragen.append((s.datum.isoformat(), sitze)); s.umfrage_anteile = roh
+    from . import mobil; mobil.wirksamkeit(s, roh)
 
 def knessetwahl(s):
     listen = getattr(s, "listen", None)
@@ -63,10 +67,13 @@ def woche(s):
     ereignisse.woche(s, s.zufall)                    # 1 Ereignisse
     rotelinien.woche(s)
     land.woche(s, s.zufall)                          # 2 Land rechnet
-    if s.datum.month == 12 and s.datum.day > 24: bevoelkerung.jahr(s)
+    if s.datum.month == 12 and s.datum.day > 24:
+        bevoelkerung.jahr(s)
+        from . import profil; profil.jahr(s)   # v337 (C)
     themen.woche(s, s.zufall)
     koalition.woche(s, neuwahl)
     milieus.woche(s)
+    from . import mobil; mobil.politiker(s)   # v337 (C)
     politiker.woche(s, s.zufall)
     if s.datum.toordinal() % 28 < 7 and not s.regierung.get("uebergang"): umfrage(s)
     t = s.termine.get("knesset")

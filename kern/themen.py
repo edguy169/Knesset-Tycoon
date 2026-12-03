@@ -181,5 +181,12 @@ def beteiligung(s):
         for a, b0 in s.bet0[m].items():
             if a == "boykott": continue
             b = b0 - max(0.0, b0 - UNTERGRENZE[m] / 100) * s.verdruss[m] / 100
+            # v337 (C) Lebenslage, nur die Veränderung seit dem Start, 0,15 je Prozentpunkt Rentner, −0,15 je Punkt Studierende
+            if hasattr(s, "profil0"):
+                from . import land as LD
+                b += (0.15 * (LD.PROFIL[m]["re"] - s.profil0[m]["re"]) - 0.15 * (LD.PROFIL[m]["st"] - s.profil0[m]["st"])) / 100
             b += max(0.0, 0.95 - b) * s.empoerung[m] / 100
-            W.M.D["beteiligung"][m][a] = b
+            # v337 (C) Boykott, die Hälfte des Boykottanteils mal Empörung wählt mit, verteilt auf die Gruppen des Milieus (Ü)
+            boy = W.M.D["anteile"][m].get("boykott", 0.0)
+            if boy < 1: b += 0.5 * boy * s.empoerung[m] / 100 / (1 - boy)
+            W.M.D["beteiligung"][m][a] = min(0.95, b)

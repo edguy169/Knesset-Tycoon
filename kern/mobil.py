@@ -1,0 +1,48 @@
+"""v337 (C) Mobilisierung durch die Politiker einer Partei und Wirksamkeit der Stimme (Wahlbeteiligung und Mobilisierung, Doc v336)."""
+import math
+from . import waehler as W, modell as MM
+
+def _listen(s):
+    return getattr(s, "listen", None) or W._START_LISTEN
+
+def politiker(s):
+    """Jeder aktive Politiker hebt die Beteiligung der Anhänger seiner Liste in seinem Milieu um 0,015 mal Zugkraft vom Abstand
+    zur Obergrenze, in seiner Heimatregion mal 1,2. Mehrere je Gruppe wie Aktionen in derselben Woche, der stärkste voll,
+    jeder weitere halb so viel wie der vorige, zusammen höchstens das Doppelte des stärksten."""
+    liste = {p: L for L, ps in _listen(s).items() for p in ps}
+    regionen = set(W.M.D["regionen"])
+    zug = {}   # (m, L) -> [(wert, heimat)]
+    for q in s.politiker:
+        if q.get("status") != "aktiv": continue
+        L = liste.get(q.get("partei"))
+        if not L or L not in MM.LN: continue
+        mf = 1.75 if q.get("typ") == "Volkstribun" else 1.5
+        zug.setdefault((q["milieu"], L), []).append((q.get("bek", 0) / 100 * q.get("bel", 50) / 50 * mf, q.get("heimat")))
+    def summe(werte):
+        werte = sorted(werte, reverse=True)
+        if not werte: return 0.0
+        t = sum(w * 0.5 ** i for i, w in enumerate(werte))
+        return min(t, 2 * werte[0])
+    MM.MOB.clear()
+    for (m, L), lst in zug.items():
+        MM.MOB.setdefault((m, None), {})[L] = 0.015 * summe([w for w, h in lst])
+        for r in {h for w, h in lst if h in regionen}:
+            MM.MOB.setdefault((m, r), dict(MM.MOB.get((m, None), {})))
+    for (m, r), d in list(MM.MOB.items()):
+        if r is None: continue
+        for L in list(d):
+            lst = zug.get((m, L), [])
+            d[L] = 0.015 * summe([w * (1.2 if h == r else 1.0) for w, h in lst])
+    # Regionaleinträge müssen alle Listen des Milieus enthalten
+    for (m, r), d in MM.MOB.items():
+        if r is None: continue
+        for L, v in MM.MOB[(m, None)].items(): d.setdefault(L, v)
+
+def wirksamkeit(s, anteile):
+    """Nutzen sinkt bei allen Wählern um 0,4 mal die Chance, an der Hürde zu scheitern, nach der letzten öffentlichen Umfrage
+    und einem Messfehler von 1 Punkt (S)."""
+    W.WIRK.clear()
+    for L, ps in _listen(s).items():
+        a = 100 * anteile.get(L, 0.0)
+        pf = 0.5 * (1 + math.erf((3.25 - a) / (1.0 * math.sqrt(2))))
+        for p in ps: W.WIRK[p] = -0.4 * pf
