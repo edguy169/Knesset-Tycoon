@@ -28,6 +28,7 @@ def atomabkommen(s):
 
 def messerwelle(s):
     LD.reiz_bedrohung(s, "Judäa und Samaria", 25); s.melde("Welle von Messer- und Autoangriffen, Thema Todesstrafe für Terroristen")
+    from . import themen; themen.setze_thema(s, "Todesstrafe", "Ereignis", 8)   # v338 (Lücke 106)
 
 def eu_kennzeichnung(s): LD.reiz_beziehung(s, "EU", -1); s.melde("EU kennzeichnet Siedlungswaren")
 
@@ -98,7 +99,7 @@ def abraham(s): LD.reiz_beziehung(s, "Golfstaaten", 2); s.melde("Annäherung der
 def ukraine(s):
     s.welle = {"bis": s.datum + datetime.timedelta(days=365), "monat": 2500}; s.land["welt"] += -0.5
     s.melde("Russland greift die Ukraine an, große Einwanderungswelle, Weltwirtschaft Talfahrt")
-def inflation(s): s.land["inflation"] += 4.0; s.melde("Inflation weltweit")
+def inflation(s): s.land["inflation"] += 4.0; s.land["infl_schock"] = s.land.get("infl_schock", 0.0) + 4.0; s.melde("Inflation weltweit")   # v338 (Lücke 106) halbiert sich in einem Jahr
 def anschlagswelle(s): LD.reiz_bedrohung(s, "Judäa und Samaria", 20); s.melde("Anschlagswelle in Judäa und Samaria")
 def saudi_iran(s): LD.reiz_beziehung(s, "Golfstaaten", -1); s.melde("Saudi-Arabien und Iran nähern sich an")
 def eu_minus(text): return lambda s: (LD.reiz_beziehung(s, "EU", -1), s.melde(text))

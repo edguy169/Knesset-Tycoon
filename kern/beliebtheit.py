@@ -4,9 +4,11 @@ Grenzen 1 bis 99 und höchstens 40 vom Ruhewert. Alle Werte (S) wie im Doc."""
 import sys
 from . import waehler as W
 
+RUHE_START = {"Avigdor Lieberman": 65.0}   # v338 (Lücke 98) eigener Ruhewert neben dem Startwert (Doc)
+
 def neu(s):
     for p in s.politiker:
-        p.setdefault("ruhe", float(p["bel"])); p.setdefault("abnutzung", 0.0)
+        p.setdefault("ruhe", float(RUHE_START.get(p["name"], p["bel"]))); p.setdefault("abnutzung", 0.0)
     s.chef_vorher = {}; s.laune_vorher = None
 
 def stoss(p, d):

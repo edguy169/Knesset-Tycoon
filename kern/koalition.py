@@ -23,6 +23,7 @@ def start(s, r):
         summe = m.get(f, (True, 0.0))[1]
         s.zufrieden[f] = max(40.0, min(90.0, 60 + summe / 2))
     s.zufrieden_start = dict(s.zufrieden)   # v338 (Lücke 33) Erholung Richtung Startwert
+    s.regierung["chefs0"] = {f: _V.CH[f].get("name") for f in r["combo"]}   # v338 (Lücke 100)
     ab = s.regierung.get("ab", s.datum); ab = max(ab, s.datum)
     s.naechste_runde = ab + datetime.timedelta(weeks=8); s.laufend = None
     s.bestaetigung = ab + datetime.timedelta(days=365)
@@ -117,7 +118,26 @@ def abstimmen(s):
     f, g, d = s.laufend[:3]; ist_kg = len(s.laufend) > 4; s.laufend = None
     koal = s.regierung["koalition"]; sz = sitze_f(s)
     fa = {q: GZ.farbe(q, g, d, s.erledigt, stufe(s.zufrieden.get(q, 60), _V.CH[q]["typ"])) for q in koal if q != f}
-    if ist_kg: fa = {q: ("grün", 0.0) for q in fa}   # Koalitionsgesetz, alle Partner stimmen zu (Ü ohne die Regel zum neuen Chef)
+    if ist_kg:
+        # Koalitionsgesetz, alle Partner stimmen zu. v338 (Lücke 100) ein neuer Chef eines Partners stimmt nur dagegen, wenn das Gesetz
+        # jenseits seiner Schmerzgrenze liegt, Kernachse 80, 60, 40, Nebenachse 90, 70, 50 nach seinem Anteil, Randachse nie
+        chefs0 = s.regierung.get("chefs0") or {}
+        neu_fa = {}
+        for q in fa:
+            ch_q = _V.CH[q].get("name")
+            nein = False
+            if chefs0.get(q) and ch_q != chefs0[q]:
+                from . import politiker as _PO
+                cq = _PO.person(s, ch_q); ax = GZ.A.G[g]["achsen"]
+                if cq and ax:
+                    a, e = next(iter(ax.items()))
+                    if not e["betrag"]:
+                        i = max(0, min(len(e["opts"]) - 1, e["start"] + d)); wert = e["opts"][i][1]
+                        st = GZ.A.w(_V.HAUPT[q], a)
+                        gr = {3: {"pragmatisch": 80, "prinzipientreu": 60, "kompromisslos": 40}, 2: {"pragmatisch": 90, "prinzipientreu": 70, "kompromisslos": 50}}.get(st, {}).get(cq["anteil"])
+                        nein = gr is not None and abs(wert - cq["pos"][a]) > gr
+            neu_fa[q] = ("rot", -10.0) if nein else ("grün", 0.0)
+        fa = neu_fa
     ja = sz[f] + sum(sz[q] for q, (c, v) in fa.items() if c in ("grün", "orange"))
     nein = sum(sz[q] for q, (c, v) in fa.items() if c not in ("grün", "orange"))
     aussen = {q: stimme_aussen(s, q, g, d) for q, n in sz.items() if q not in koal and n and q != f}   # f zählt schon (auch als Tolerierer)
@@ -138,6 +158,9 @@ def abstimmen(s):
         if g == "Sperrklausel": from . import land as _LD; _LD.huerde_setzen(s)
         from . import land as _LD2; _LD2.einmalig(s, g, d)   # v338 (Lücke 48)
         s._d = d; _n = len(s.reize); s._beschluss_aerger = {}; milieus.beschluss(s, g, vorher)
+        # v338 (Lücke 50) die einbringende Partei bekommt bei Freude ein Viertel zusätzlich
+        for r in s.reize[_n:]:
+            if r[1] > 0 and len(r) > 5 and r[5] == "beschluss": s.reize.append([r[0], 0.25 * r[1], f, 0.0])
         from . import beliebtheit; beliebtheit.gesetz(s, g, _n)
         from . import themen; themen.empoerung_beschluss(s, g, d)
         from . import politiker
@@ -155,7 +178,9 @@ def abstimmen(s):
            [q for q, (c, v) in fa.items() if c not in ("grün", "orange")] + [q for q, x in aussen.items() if x == "nein"])
     for q, (c, v) in fa.items():
         if q in s.zufrieden and (c == "orange" or (c == "rot" and durch)): s.zufrieden[q] += v
-        if c == "schwarz" and durch: s.zufrieden[q] = -1
+        if c == "schwarz" and durch:
+            s.zufrieden[q] = -1
+            from . import gedaechtnis as _GD; _GD.aendern(s, q, f, -20)   # v338 (Lücke 60) schwarzes Gesetz −20
     for q in s.zufrieden: s.zufrieden[q] = max(0.0, min(100.0, s.zufrieden[q]))   # Skala 0 bis 100
     s.melde(f"{g} {'angenommen' if durch else 'abgelehnt'} ({ja} dafür, {nein} dagegen)")
     kg = s.regierung.get("kgesetz")
@@ -357,6 +382,10 @@ def woche(s, neuwahl):
     if not s.laufend and not wahlpause and s.datum >= s.naechste_runde:
         einbringen(s); s.naechste_runde = s.datum + datetime.timedelta(weeks=8)
     sz = sitze_f(s)
+    # v338 (Lücke 99) ein Loyalist verlässt die Koalition spätestens, wenn ein eigener Flügel Groll 80 erreicht
+    for q in list(s.zufrieden):
+        if _V.CH[q]["typ"] == "Loyalist" and any(v >= 80 for (fq, m, a), v in getattr(s, "gruppen_groll", {}).items() if fq == q):
+            s.zufrieden[q] = 0.0
     for q in list(s.zufrieden):
         if stufe(s.zufrieden[q], _V.CH[q]["typ"]) == 4:
             s.regierung["koalition"] = tuple(x for x in s.regierung["koalition"] if x != q); del s.zufrieden[q]

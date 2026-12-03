@@ -64,6 +64,13 @@ def ereignis_listen(s):
     sitzp = [p for p, n in (getattr(s, "sitze_parteien", None) or {}).items() if n] or [p for L, n in s.sitze.items() if n for p in alt.get(L, [L])]
     TH.verdruss_listen(s, alt, neu, getattr(s, "letzte_wahl", None), reg, sitzp)
     s.listen = neu; s.listen_form = {"+".join(sorted(L)): f for L, f in ((k, v) for k, v in form.items())}
+    from . import gedaechtnis as _GD   # v338 (Lücke 60) gemeinsame Liste +10 zwischen den Fraktionen der Parteien
+    from .politiker import FRAKTION_DER_PARTEI as _FP
+    for ps in neu.values():
+        fs = list({_FP.get(p) for p in ps if _FP.get(p)})
+        for a in fs:
+            for b in fs:
+                if a != b: _GD.aendern(s, a, b, 10)
     W.setze_listen(s.listen)
     s.melde("Ereignis Listen: " + ", ".join(n for n, ps in neu.items() if len(ps) > 1) + " (gemeinsame Listen)")
     s.abkommen = None

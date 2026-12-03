@@ -224,6 +224,7 @@ def neue_partei(name, position, zielmilieus, mutter=None, gruppen_milieus=(), bi
     PARTEI_ASC[name] = asc
     _mm.P_LISTE = np.zeros(len(PARTEIEN), int); globals()["P_LISTE"] = _mm.P_LISTE
 
+BINDUNG_SCHNELL = {}   # v338 (Lücke 103) (Milieu, Partei) -> verbleibende Wahlen
 KAND_START = {}; CHEF_AKTUELL = {}; CHEF_BEIM_START = {}; SICHT = {}
 def _os_aus():
     import os; return set(filter(None, os.environ.get("KT_AUS", "").split(",")))
@@ -293,10 +294,14 @@ def bindung_nach_wahl(listen):
         for p, v in anrechnung.items():
             ziel = v / top
             alt = vg.get((m, p))
+            k = 0.5 if BINDUNG_SCHNELL.get((m, p), 0) > 0 else 0.25   # v338 (Lücke 103) unvertretenes Milieu, die ersten zwei Wahlen die Hälfte
             if alt is None:
                 if ziel < 0.02: continue
-                neu_paare.append((m, p)); neu_vg.append(0.25 * ziel)
-            else: vg[(m, p)] = alt + 0.25 * (ziel - alt)
+                neu_paare.append((m, p)); neu_vg.append(k * ziel)
+            else: vg[(m, p)] = alt + k * (ziel - alt)
+    for key in list(BINDUNG_SCHNELL):
+        BINDUNG_SCHNELL[key] -= 1
+        if BINDUNG_SCHNELL[key] <= 0: del BINDUNG_SCHNELL[key]
     PAARE = list(vg.keys()) + neu_paare; VG = np.array(list(vg.values()) + neu_vg, float)
     globals()["PAARE"] = PAARE; globals()["VG"] = VG
 

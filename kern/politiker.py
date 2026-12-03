@@ -69,7 +69,9 @@ def aemter(s):
         ress = sorted([r for r, h in halter.items() if h == f], key=lambda r: _V.RANG[f].index(r) if r in _V.RANG[f] else 99)
         if ch:
             if f == koal[0]: ch["amt"] = "Ministerpräsident"
-            elif ress: ch["amt"] = ress.pop(0)
+            elif ress:
+                gross3 = [r for r in ress if r in ("Verteidigung", "Finanzen", "Außen")]   # v338 (Lücke 97) große drei zuerst
+                r0 = gross3[0] if gross3 else ress[0]; ress.remove(r0); ch["amt"] = r0
         rang = sorted([p for p in ps if p is not ch and p["amt"] is None and alter(s, p) >= 21
                        and not (p.get("sperre_bis") and s.datum.isoformat() < p["sperre_bis"])], key=lambda p: -pw(p))   # v337 (I) Sperre
         n_erw = round(sz.get(f, 0) / ges * 10) - (0 if f == koal[0] else 1)
@@ -180,9 +182,12 @@ def woche(s, rnd):
     for p in aktive(s):
         a = alter(s, p)
         pt = next(x for gr, x in TOD if a < gr)
+        # v338 (Lücke 64) ±10 % je Jahr Lebenserwartung des Milieus gegen 2015
+        if hasattr(s, "leben") and p["milieu"] in s.leben:
+            from . import land as _LD; pt *= max(0.3, 1 - 0.1 * (s.leben[p["milieu"]] - _LD.LEBEN0.get(p["milieu"], s.leben[p["milieu"]])))
         if rnd.random() < wochen_chance(pt):
             p["status"] = "tot"; s.melde(f"{p['name']} ({p['partei']}) stirbt mit {a}")
-            if p["chef"]: nachfolge(s, p["partei"], rnd)
+            if p["chef"]: nachfolge(s, p["partei"], rnd, alt=p)
             continue
         if a >= 70 and p["amt"] is None and not p["chef"]:
             q = next(x for gr, x in RUHE if a < gr) * RUHE_TYP.get(p["typ"], 1) * (2 if p["partei"] is None else 1)
@@ -268,6 +273,8 @@ def abstimmung(s, partei, a, b, rnd, abzug=True):
 def rat(s):
     """v338 (Lücke 41) Parteien mit religiösem Rat, zum Start Shas, UTJ und als Ausnahme Ra'am."""
     if not hasattr(s, "rat"): s.rat = {"Shas", "UTJ", "Ra'am"}
+    import kern.modell as _MM
+    if _MM.RAT != s.rat: _MM.RAT.clear(); _MM.RAT.update(s.rat)
     return s.rat
 
 def chef_wechsel(s, partei, alt, neu_):
@@ -395,7 +402,7 @@ def fluegel(s, rnd):
         grs = gruppen(f); ges = sum(w for _, _, w in grs) or 1
         anteil = sum(w for mm, aa, w in grs if s.gruppen_groll.get((f, mm, aa), 0) >= 80) / ges
         L = next((L for L, x in FRAKTION_DER_LISTE.items() if x == f), None)
-        if anteil < 0.10:
+        if anteil < 0.10 or zu_viele_parteien():   # v338 (Lücke 104) ab 20 Parteien treten die Politiker einzeln aus
             # v337 (68) Ein Flügel unter 10 % der Mitglieder gründet keine Partei, seine Politiker treten einzeln aus (S)
             mitgl = _V.MITGLIEDER.get(f, [_V.HAUPT[f]])
             fl = {(mm, aa) for mm, aa, w in grs if s.gruppen_groll.get((f, mm, aa), 0) >= 80}
@@ -521,6 +528,11 @@ def luecke(s):
 NEIGUNG = {"Loyalist": 0.0, "Karrierist": 0.5, "Egoist": 2.0, "Überzeugter": 1.0, "Volkstribun": 1.5, "Strippenzieher": 0.5}
 AEMTERGEWICHT = {"Karrierist": 1.5, "Egoist": 1.5, "Strippenzieher": 1.5}
 
+def zu_viele_parteien():
+    """v338 (Lücke 104) höchstens 20 Parteien gleichzeitig (ruhende zählen nicht)."""
+    from . import buendnis
+    return len([p for p in W.PARTEIEN if p not in buendnis.RUHEND]) >= 20
+
 def gruendungen(s, rnd):
     """Gründung durch Parteilose. Eine Personenpartei braucht keine Lücke, die Lücke ist die Person selbst (v324).
     Abwägung (Übergang, S): eigene Partei = (10 Milieu + 20 Spitze mal Ämtergewicht, Egoist dreifach) mal Hürdenchance mal Neigung,
@@ -528,7 +540,7 @@ def gruendungen(s, rnd):
     t = s.termine.get("knesset")
     if not t or (t - s.datum).days > 365: return                     # letztes Jahr vor einer Wahl oder vorgezogene Neuwahl
     if getattr(s, "gruendung_termin", None) != t: s.gruendung_termin = t; s.gruendungen = 0
-    if getattr(s, "gruendungen", 0) >= 2: return
+    if getattr(s, "gruendungen", 0) >= 2 or zu_viele_parteien(): return
     for p in sorted([p for p in aktive(s) if p["partei"] is None and p["bek"] >= 60 and p["typ"] != "Loyalist" and p["amt"] is None], key=lambda p: -p["bek"]):
         drin = [m for m in W.M.D["spannen"] if all(W.M.D["spannen"][m][ax][0] <= p["pos"][ax] <= W.M.D["spannen"][m][ax][1] for ax in "SNRWF")]
         if not drin: continue
@@ -574,7 +586,7 @@ def gruendung_luecke(s, rnd):
     t = s.termine.get("knesset")
     if not t or (t - s.datum).days > 365: return
     if getattr(s, "gruendung_termin", None) != t: s.gruendung_termin = t; s.gruendungen = 0
-    if getattr(s, "gruendungen", 0) >= 2: return
+    if getattr(s, "gruendungen", 0) >= 2 or zu_viele_parteien(): return
     lu = {k: v for k, v in luecke(s).items() if k[1] in ("prag", "prinz", "kompr")}
     if not lu: return
     m0, a0 = max(lu, key=lambda k: lu[k])
@@ -611,6 +623,9 @@ def gruendung_luecke(s, rnd):
     FRAKTION_DER_PARTEI[name] = name; g["partei"] = name; g["fraktion"] = name; g["chef"] = True
     s.listen = getattr(s, "listen", None) or {L: list(ps) for L, ps in W._START_LISTEN.items()}; s.listen[name] = [name]; W.setze_listen(s.listen)
     from . import finanzen as _FI; _FI.gruender(s, name, g["milieu"])   # v338 (Lücke 43)
+    import kern.modell as _MM2
+    if g["milieu"] == m0 and not any(m0 in (z or []) for p_, z in _MM2.ZIELMILIEUS.items() if p_ != name):
+        W.BINDUNG_SCHNELL[(m0, name)] = 2   # v338 (Lücke 103)
     s.gruendungen = getattr(s, "gruendungen", 0) + 1
     s.melde(f"{g['name']} gründet {name} für eine Lücke von {sitze:.1f} Sitzen ({m0})")
 

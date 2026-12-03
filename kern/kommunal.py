@@ -340,6 +340,11 @@ def buergermeisterwahl(s, r, v, tot):
     sieger = reihe[0]
     if not bm or bm["partei"] != sieger:
         neuer_buergermeister(s, r, sieger)
+    # v338 (Lücke 98) der Kandidat einer echten Person bekommt +5 beim Sieg und −3 bei der Niederlage
+    if bm:
+        from . import politiker as _PO, beliebtheit as _BE
+        q = _PO.person(s, bm["name"])
+        if q: _BE.stoss(q, 5 if bm["partei"] == sieger else -3)
     return sieger, ant[sieger], stich
 
 def woche(s, rnd):

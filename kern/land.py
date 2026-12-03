@@ -131,6 +131,8 @@ def wirtschaft(s):
     ziel = 5.3 - 0.4 * (L["wachstum"] - 3.5) + L["al_gesetze"]                          # Okun (v329, S)
     L["arbeitslos"] = max(2.0, L["arbeitslos"] + _h(1) * (ziel - L["arbeitslos"]))
     L["inflation"] += (2 - L["leitzins"]) * 0.25 / 52
+    if L.get("infl_schock"):   # v338 (Lücke 106) ein Inflationsschock von außen halbiert sich in einem Jahr
+        x = L["infl_schock"] * _h(1); L["inflation"] -= x; L["infl_schock"] -= x
 
 def quartal(s):
     L = s.land

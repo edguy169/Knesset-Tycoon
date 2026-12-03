@@ -102,6 +102,7 @@ SEKTOR_MIX = {
 
 
 KLIENTEL = {"Ra'am", "Shas", "UTJ"}   # v338 (Lücke 93) Tkuma ist Programmpartei
+RAT = {"Shas", "UTJ", "Ra'am"}   # v338 (Lücke 68) Parteien mit religiösem Rat, vom Spiel gepflegt
 ZIELMILIEUS = {"Likud": ["Säkulare Peripherie", "Traditionelle"], "Awoda": ["Säkulares Zentrum", "Säkulare Peripherie"],
     "Hatnua": ["Säkulares Zentrum"], "Hadash": ["Arabische Bürger"], "Ra'am": ["Arabische Bürger"], "Balad": ["Arabische Bürger"],
     "Ta'al": ["Arabische Bürger"], "Yesh Atid": ["Säkulares Zentrum"], "Kulanu": ["Säkulare Peripherie", "Traditionelle"],
@@ -208,6 +209,12 @@ class Modell:
                 for j, p in enumerate(PARTEIEN):
                     if p in KLIENTEL and m not in ZIELMILIEUS[p]:
                         ok[g, j, :] = False
+        # v338 (Lücke 68) prinzipientreue und kompromisslose Ultraorthodoxe wählen nur Parteien mit Rat (Ra'am wirkt nicht auf Wähler)
+        if RAT:
+            for g, (m, a) in enumerate(GRUPPEN):
+                if m == "Ultraorthodoxe" and a in ("prinz", "kompr"):
+                    for j, p in enumerate(PARTEIEN):
+                        if p not in RAT or p == "Ra'am": ok[g, j, :] = False
         if P.get("kand_oeffnet"):
             for g, (m, a) in enumerate(GRUPPEN):
                 for j, p in enumerate(PARTEIEN):
