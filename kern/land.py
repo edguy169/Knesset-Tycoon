@@ -605,7 +605,7 @@ def druck(s):
            "wohnen": max(druck_milieu(s, m)["wohnen"] for m in MIL), "sicherheit": max(druck_milieu(s, m)["sicherheit"] for m in MIL),
            "gewalt": max(druck_milieu(s, m)["gewalt"] for m in MIL), "infra": _d(-L.get("infra", 60.0), -50, -30),
            "ausstoss": _d(L.get("ausstoss", 100.0), 110, 130),   # v338, Ausstoß (S)
-           "armee": _d(-s.armee, -50, -30), "rating": 1.0 if RATING.index(L["rating"]) < RATING.index("A") else 0.0,
+           "armee": _d(-s.armee, -50, -30), "rating": max(0.0, min(1.0, (RATING.index("A") - RATING.index(L["rating"])) / 3)),   # v338 (Lücke 165) Schwelle unter A, voll drei Stufen darunter
            "spannung": _d(max(s.spannung.values()) if s.spannung else 0, 60, 70), "uni": _d(-60 * verhaeltnis(s, "Hochschulbudget") ** 0.5, -50, -30)}
     return out
 

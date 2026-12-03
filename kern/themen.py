@@ -61,10 +61,12 @@ def setze_thema(s, g, quelle, wochen):
             if t[0] == g: t[2] = max(t[2], s.datum + datetime.timedelta(weeks=wochen))
         return
     neu_t = [g, quelle, s.datum + datetime.timedelta(weeks=wochen)]
+    seit = s.__dict__.setdefault("themen_seit", {}); seit[g] = s.datum
     if len(s.themen) < 3: s.themen.append(neu_t)
     else:
         zufall = [t for t in s.themen if t[1] == "zufall"]
-        weg = zufall[0] if zufall else min(s.themen, key=lambda t: t[2])
+        # v338 (Lücke 164) erst ein Zufallsthema, sonst das älteste aus Ereignis, Protest oder Einbringen
+        weg = zufall[0] if zufall else min(s.themen, key=lambda t: seit.get(t[0], datetime.date(2000, 1, 1)))
         s.themen.remove(weg); s.themen.append(neu_t)
     s.melde(f"Aktuelles Thema: {g} ({quelle})")
 
