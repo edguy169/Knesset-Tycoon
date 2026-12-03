@@ -381,7 +381,8 @@ def zwischenfaelle(s, rnd):
         if E and E["umfang"] == "Kontrolle" and E["ziel"] == e: s.runde[e] = 0; continue   # v338 (Lücke 115) unter Kontrolle keine Raketen
         B = bedrohung(s, e)
         if B >= 55 or e == "Hamas":
-            if rnd.random() < 0.006 * B: s.monatsbilanz["raketen"] = s.monatsbilanz.get("raketen", 0) + 1
+            if rnd.random() < 0.006 * B:   # v338 (Abweichung 47) leichte Rakete mit Stärke 5
+                s.monatsbilanz["raketen"] = s.monatsbilanz.get("raketen", 0) + 1; _anschlag_aerger(s, 5, e, rakete=True)
         # v338 (Lücke 47) eine Runde hält mit Chance 50 % je Woche an, höchstens 4 Wochen, außer Israel antwortet. Die zweite Front
         # der Hisbollah nach dem Überfall hat keine Grenze, sie endet erst mit einem Angriff auf die Hisbollah oder dem Ende in Gaza
         zweite = e == "Hisbollah" and s.status.get("zweite_front")
@@ -402,8 +403,11 @@ def zwischenfaelle(s, rnd):
         s.monatsbilanz["raketen"] = s.monatsbilanz.get("raketen", 0) + 1; _anschlag_aerger(s, 5, "Iran", rakete=True)
     # Grenzanschläge bei Ägypten und Jordanien unter 20 (Ü über den Sinai der Hamas zugerechnet, S)
     bez = beziehung(s, "Ägypten und Jordanien")
-    if bez < 20 and rnd.random() < 0.006 * (20 - bez) ** 2 / 4:
-        s.monatsbilanz["anschlaege"] += 1; _anschlag_aerger(s, 10, "Hamas"); s.melde("Anschlag an der Grenze zu Ägypten oder Jordanien")
+    # v338 (Abweichung 47) Druck x = 0,005 mal (20 minus Beziehung), unter 1 mit Chance x Stärke 10, ab 1 jede Woche 10 mal (1 plus log2 x)
+    x = 0.005 * (20 - bez) if bez < 20 else 0.0
+    if x > 0 and (x >= 1 or rnd.random() < x):
+        st = 10 if x < 1 else min(30, 10 * (1 + math.log2(x)))
+        s.monatsbilanz["anschlaege"] += 1; _anschlag_aerger(s, st, "Hamas"); s.melde("Anschlag an der Grenze zu Ägypten oder Jordanien")
 
 # ---- Innere Spannung, Proteste, Unruhen ----
 def spannung(s, L):
