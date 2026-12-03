@@ -172,6 +172,7 @@ def _regierung_bilden(s):
     if r["combo"]: s.verdeckt_regierung = (s.datum, dict(regierung._V.VERDECKT_NEU))   # v338 (Lücke 172)
     if getattr(s, "chroniken", None) is not None and r["combo"]: s.chroniken["Regierungen"].append((s.datum.isoformat(), r["kopf"], tuple(r["combo"])))
     s.letzte_wahl = s.datum
+    politiker.gruppen_sitze(s)   # v338 (Abweichung 92)
     if r["combo"]:
         koalition.start(s, r); politiker.aemter(s); themen.empoerung_regierung(s); s.regierung_seit = s.datum
         from . import beliebtheit; beliebtheit.koalition_verhasst(s)

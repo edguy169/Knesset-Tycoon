@@ -832,6 +832,8 @@ def listenaufstellung(s):
                     if k in plaetze: plaetze[k] *= 0.5
         else: continue
         t2 = sum(plaetze.values()) or 1
+        # v338 (Abweichung 92) Listenplätze je Gruppe merken, nach der Wahl bekommt jede Gruppe die Sitze ihrer Plätze
+        s.__dict__.setdefault("listen_plaetze", {})[f] = {k: v / t2 for k, v in plaetze.items()}
         fak = 0.5 if partei in rat(s) else 1.0
         for k, v in plaetze.items():
             v /= t2; d = v - anteil[k]; g = (f, k[0], k[1])
@@ -988,3 +990,16 @@ def eintritte(s):
             s.zusagen = getattr(s, "zusagen", []) + [{"partei": partei, "partner": partei, "person": p["name"], "art": "Amt", "seit": s.datum}]
             s.melde(f"{partei} wirbt {p['name']}" + (f" von {von}" if von else "") + " mit der Zusage eines Amts")
             spitze_anbieten(s, partei, p)
+
+
+def gruppen_sitze(s):
+    """v338 (Abweichung 92, Doc Gruppe Sitze nach der Wahl) nach jeder Knessetwahl bekommt jede Gruppe die Sitze, die ihren
+    Listenplätzen entsprechen, verteilt nach dem größten Rest."""
+    s.gruppen_sitze = {}
+    for f, pl in (getattr(s, "listen_plaetze", {}) or {}).items():
+        n = _V.SITZE.get(f, 0)
+        if not n or not pl: continue
+        roh = {k: v * n for k, v in pl.items()}; ganz = {k: int(x) for k, x in roh.items()}
+        rest = n - sum(ganz.values())
+        for k in sorted(roh, key=lambda k: -(roh[k] - ganz[k]))[:max(0, rest)]: ganz[k] += 1
+        for (m, a), x in ganz.items(): s.gruppen_sitze[(f, m, a)] = x
