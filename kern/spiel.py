@@ -14,6 +14,7 @@ def neues_spiel(startwert=0):
     from . import profil, mobil, finanzen; profil.neu(s); mobil.politiker(s); finanzen.neu(s)
     from . import umfragen; umfragen.neu(s)
     from . import personen; personen.neu(s)
+    from . import gedaechtnis; gedaechtnis.neu(s)
     from . import wahlkampf; wahlkampf.kalibrieren(s)
     return s
 
@@ -93,7 +94,7 @@ def _regierung_bilden(s):
     s.melde("Regierung " + ("+".join(r["combo"]) if r["combo"] else "keine, Neuwahl"))
     if getattr(s, "chroniken", None) is not None and r["combo"]: s.chroniken["Regierungen"].append((s.datum.isoformat(), r["kopf"], tuple(r["combo"])))
     s.letzte_wahl = s.datum
-    if r["combo"]: koalition.start(s, r); politiker.aemter(s); themen.empoerung_regierung(s)
+    if r["combo"]: koalition.start(s, r); politiker.aemter(s); themen.empoerung_regierung(s); s.regierung_seit = s.datum
     else: neuwahl(s)
 
 def neuwahl(s):
@@ -134,6 +135,7 @@ def woche(s):
             wahlkampf.start(s, (getattr(s, "listen", None) if getattr(s, "listen_neu", False) else None) or waehler._START_LISTEN, t)
         wahlkampf.woche(s)
     finanzen.woche(s)
+    from . import gedaechtnis; gedaechtnis.woche(s)
     kommunal.woche(s, s.zufall)                      # Kommunalwahlen, Wahlen als letzter Schritt
     t = s.termine.get("knesset")
     if t and s.datum <= t <= ende: knessetwahl(s)      # letzter Schritt der Woche

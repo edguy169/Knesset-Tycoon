@@ -123,6 +123,7 @@ def neuwahlanreiz(s):
         im_lager = f == kopf or _V.LAGER.get((f, kopf))
         chance = (1.0 if lager_poll >= 61 else 0.5) if im_lager else 0.2
         neu_s = poll.get(f, 0)
+        if f in koal and f != kopf: chance *= 0.5   # v337 (67) wer bricht, weiß nicht, ob man ihn danach noch nimmt (S)
         gewinn = (neu_s - n) * 5 * tg[2] + neu_s / 61 * 20 * chance * 5 * tg[1] + _wille(f, kopf) * chance
         verlust = 0.0
         if f in koal:
@@ -141,6 +142,18 @@ def _aufloesung(s, von):
         s.regierung["kopf"] = rot["zweiter"]; s.rotation = None
         s.melde(f"{rot['zweiter']} wird bis zur Wahl Ministerpräsident")
 
+def _bruch_folgen(s, brecher, treu):
+    from . import gedaechtnis, milieus, land as LD
+    import sys
+    A = sys.modules["abgeleitet"]
+    gedaechtnis.bruch(s, brecher, treu)
+    L = milieus.laune(s)
+    for m in A.ZIEL.get(_V.HAUPT[brecher], []):
+        lm = sum(L.get((m, a), 0.0) for a in ("prag", "prinz", "kompr")) / 3
+        w = min(7.5, abs(lm) / 4)   # (S) Wähler, die die Regierung mochten, ärgern sich, unzufriedene freuen sich
+        if w >= 0.5: (LD.aerger if lm > 0 else LD.freude)(s, m, w, brecher)
+    s.melde(f"{brecher} lässt die Regierung platzen")
+
 def misstrauen(s):
     """v337 (H) Nachverhandlung und konstruktives Misstrauensvotum. Gibt es mit den Sitzen dieser Knesset eine Regierung mit 61,
     löst sie die alte ohne Neuwahl ab. Sonst regiert die alte als Minderheit weiter."""
@@ -151,7 +164,7 @@ def misstrauen(s):
     alt = s.regierung["koalition"]
     s.regierung = {"kopf": r["kopf"], "koalition": r["combo"], "ressorts": r.get("halter"), "versuch": r["versuch"]}
     s.melde(("Konstruktives Misstrauensvotum, " if r["kopf"] != alt[0] else "Nachverhandlung, ") + "Regierung " + "+".join(r["combo"]))
-    start(s, r)
+    start(s, r); s.regierung_seit = s.datum
     from . import politiker; politiker.aemter(s)
     if getattr(s, "chroniken", None) is not None: s.chroniken["Regierungen"].append((s.datum.isoformat(), r["kopf"], tuple(r["combo"])))
     return True
@@ -197,6 +210,7 @@ def woche(s, neuwahl):
                 for r, h in list((s.regierung.get("ressorts") or {}).items()):
                     if h == q: s.regierung["ressorts"][r] = koal[0]
                 s.melde(f"{koal[0]} wirft {q} aus der Regierung"); koal = s.regierung["koalition"]
+                from . import gedaechtnis; gedaechtnis.bruch(s, koal[0], [q])   # Rauswurf zählt als gebrochene Zusage (Doc)
         s.anreiz = neuwahlanreiz(s); koal = s.regierung["koalition"]
         if s.anreiz.get(koal[0], 0) > 10 and sum(n for f, n in sz.items() if s.anreiz.get(f, 0) > 10) >= 61:
             s.melde(f"{koal[0]} bringt das Auflösungsgesetz ein"); _aufloesung(s, koal[0]); neuwahl(s); return
@@ -213,5 +227,13 @@ def woche(s, neuwahl):
         nein = [f"{x} (Stufe {stufe(s.zufrieden.get(x, 60.0), _V.CH[x]['typ'])}, Anreiz {anreiz.get(x, 0):.0f})" for x in s.regierung["koalition"][1:]
                 if not (stufe(s.zufrieden.get(x, 60.0), _V.CH[x]["typ"]) < 3 and anreiz.get(x, 0) <= 10)]
         s.melde(f"jährliche Bestätigung {ja} dafür" + (", dagegen " + ", ".join(nein) if nein else ""))
-        if ja < 61: s.melde("Bestätigung gescheitert"); s.bestaetigung += datetime.timedelta(days=365); neuwahl(s); return
+        if ja < 61:
+            s.melde("Bestätigung gescheitert"); s.bestaetigung += datetime.timedelta(days=365)
+            # v337 (67) wer zufrieden ist und aus Kalkül mit Nein stimmt, bricht die Koalition. Gedächtnis −20 beim Kopf und bei den
+            # Partnern, die bleiben wollten, die Wähler urteilen nach ihrer Laune gegenüber der Regierung
+            koal = s.regierung["koalition"]
+            brecher = [x for x in koal[1:] if stufe(s.zufrieden.get(x, 60.0), _V.CH[x]["typ"]) < 3 and anreiz.get(x, 0) > 10]
+            treu = [x for x in koal if x not in brecher and (x == koal[0] or anreiz.get(x, 0) <= 10)]
+            for b in brecher: _bruch_folgen(s, b, treu)
+            neuwahl(s); return
         s.bestaetigung += datetime.timedelta(days=365)
