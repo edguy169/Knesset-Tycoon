@@ -92,6 +92,8 @@ def woche(s):
     # v337 (56) Radikalisierung statt Bonus. Die Spanne jedes Milieus auf S rückt nach rechts, der rechte Rand um die volle
     # Stimmung, der linke um ein Viertel (S). Danach rechnet das Wählermodell normal. Neu gerechnet einmal im Monat.
     if not hasattr(s, "spannen_s0"): s.spannen_s0 = {m: tuple(W.M.D["spannen"][m]["S"][:2]) for m in W.MIL}
+    import os
+    if "radikal" in os.environ.get("KT_AUS", ""): delta = 0.0
     if s.datum.day <= 7 and abs(delta - getattr(s, "delta_gerechnet", 0.0)) > 1:
         for m in W.MIL:
             lo, hi = s.spannen_s0[m]; alt = W.M.D["spannen"][m]["S"]

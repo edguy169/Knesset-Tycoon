@@ -13,7 +13,9 @@ def stufe(z, typ):
 def start(s, r):
     """Startwert 60 plus halbe Summe aus der Sondierung, gekappt auf 40 bis 90."""
     s.zufrieden = {}; s.runden = {f: 0 for f in r["combo"]}; s.erledigt = getattr(s, "erledigt", {})
-    m = r["marks"].get(r["combo"], {})
+    m = (r.get("marks") or {}).get(r["combo"], {})
+    s.regierung["tolerierer"] = tuple(r.get("tolerierer") or ())
+    if s.regierung["tolerierer"]: s.regierung["minderheit"] = True
     for f in r["combo"][1:]:
         summe = m.get(f, (True, 0.0))[1]
         s.zufrieden[f] = max(40.0, min(90.0, 60 + summe / 2))
@@ -58,7 +60,7 @@ def einbringen(s):
     koal = s.regierung["koalition"]; halter = s.regierung["ressorts"] or {}; sz = sitze_f(s)
     kg = s.regierung.get("kgesetz")
     if kg:
-        if kg["fuer"] not in koal: s.regierung["kgesetz"] = None
+        if kg["fuer"] not in koal and kg["fuer"] not in (s.regierung.get("tolerierer") or ()): s.regierung["kgesetz"] = None
         else:
             d = GZ.richtung(kg["fuer"], kg["gesetz"], s.erledigt)
             if d == 0: s.regierung["kgesetz"] = None   # schon erledigt
@@ -95,7 +97,7 @@ def abstimmen(s):
     if ist_kg: fa = {q: ("grün", 0.0) for q in fa}   # Koalitionsgesetz, alle Partner stimmen zu (Ü ohne die Regel zum neuen Chef)
     ja = sz[f] + sum(sz[q] for q, (c, v) in fa.items() if c in ("grün", "orange"))
     nein = sum(sz[q] for q, (c, v) in fa.items() if c not in ("grün", "orange"))
-    aussen = {q: stimme_aussen(s, q, g, d) for q, n in sz.items() if q not in koal and n}
+    aussen = {q: stimme_aussen(s, q, g, d) for q, n in sz.items() if q not in koal and n and q != f}   # f zählt schon (auch als Tolerierer)
     ja += sum(sz[q] for q, x in aussen.items() if x == "ja"); nein += sum(sz[q] for q, x in aussen.items() if x == "nein")
     durch = ja > nein   # v337 (Lücke 11) Mehrheit der Abstimmenden, Enthaltung und Fernbleiben zählen nicht
     if g in GZ.A.GRUND61 and ja < 61: durch = False   # v338 Grundgesetze und Sperrklausel brauchen 61 Stimmen

@@ -94,7 +94,7 @@ def setze(f, asc):
     if ASC_VERSATZ or ASC_ZIEL:   # v337 (55) Ausgangswert je Partei, (49) Juniorpartei in ihren Zielgruppen
         Q["asc_versatz"] = [[ASC_ZIEL.get(p, ASC_VERSATZ.get(p, 0.0)) if m in _mm.ZIELMILIEUS.get(p, []) else ASC_VERSATZ.get(p, 0.0)
                              for p in PARTEIEN] for (m, a) in _mm.GRUPPEN]
-    t = globals()["_teilung"]() if "_teilung" in globals() else None
+    t = globals()["_teilung"]() if "_teilung" in globals() and "teilung" not in _os_aus() else None
     if t is not None: Q["teilung"] = t.tolist()   # v337 (Lücke 5) ähnliche Parteien und Sichtbarkeit
     if WAHLKAMPF: Q["wk"] = [[WAHLKAMPF.get((m, p), 0.0) for p in PARTEIEN] for (m, a) in _mm.GRUPPEN]   # v337 (D) Zuspruch
     if WIRK: Q["wirk"] = [WIRK.get(p, 0.0) for p in PARTEIEN]   # v337 (C) Wirksamkeit
@@ -225,6 +225,9 @@ def neue_partei(name, position, zielmilieus, mutter=None, gruppen_milieus=(), bi
     _mm.P_LISTE = np.zeros(len(PARTEIEN), int); globals()["P_LISTE"] = _mm.P_LISTE
 
 KAND_START = {}; CHEF_AKTUELL = {}; CHEF_BEIM_START = {}; SICHT = {}
+def _os_aus():
+    import os; return set(filter(None, os.environ.get("KT_AUS", "").split(",")))
+
 def _teilung():
     """v337 (Lücke 5, Doc Neue und ähnliche Parteien). Das Gewicht einer Partei bei einer Teilgruppe wird geteilt durch 1 plus
     die Ähnlichkeit zu jeder Partei in Reichweite, die dort mindestens so stark ist (Anteile der letzten Rechnung, Ü).

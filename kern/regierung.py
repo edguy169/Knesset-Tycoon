@@ -24,8 +24,19 @@ def setze_sitze(sitze_listen):
 def bilden(seed):
     """Eine Regierungsbildung mit den gesetzten Sitzen. Ergebnis mit Kopf, Koalition, Ressorts und Versuch."""
     alt = sys.argv; sys.argv = ["vtest.py", "1"] + REGELN   # der Test liest seine Schalter auch während der Rechnung
-    try: return _V.formation(seed)
+    try:
+        r = _V.formation(seed)
+        if r["combo"] or "minderheit" in AUS_REG: return r
+        # v338 (Lücke 13) ohne Mehrheitsoption eine Minderheitsregierung mit Tolerierern (Doc Minderheitsregierung)
+        sys.argv = ["vtest.py", "1"] + REGELN + ["--minderheit_nach_scheitern"]
+        rt = _V.formation_tol(seed)
+        if not rt["combo"]: return r
+        P, T = _V.teile(rt["combo"])
+        rt["combo"] = P; rt["tolerierer"] = T; rt.setdefault("marks", {})
+        return rt
     finally: sys.argv = alt
+import os as _os
+AUS_REG = set((_os.environ.get("KT_AUS") or "").split(","))
 
 def neue_fraktion(f, partei, liste, position, stufen, typ, ziel, chef, waehler_mix, mutter=None):
     """Eine neue Partei kommt in die Verhandlungen (Dynamisches Parteiensystem). waehler_mix: Milieu -> Anteil an ihren Wählern."""

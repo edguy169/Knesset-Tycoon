@@ -96,6 +96,8 @@ def nutzen(s):
 
 # ---- Empörung ----
 def empoerung_beschluss(s, g, d):
+    import os
+    if "empoerung" in os.environ.get("KT_AUS", ""): return
     """Verhasstes Gesetz beschlossen: verletzt ein Kerninteresse 3, auf einer Kernachse jenseits der Schmerzgrenze 2, Nebenachse 1.
     v337 (63a, c) Steuern und Budgets (Gesetze mit Betrag) empören nur, wenn sie ein Kerninteresse verletzen.
     v337 (63b) Ein erneuter Beschluss desselben Gesetzes ersetzt die alte Empörung darüber, er zählt weder doppelt noch weniger."""
@@ -119,6 +121,8 @@ def empoerung_beschluss(s, g, d):
         s.empoerung[m] = min(100.0, s.empoerung[m] + neu); alt[(m, g)] = (neu, s.datum)
 
 def empoerung_regierung(s):
+    import os
+    if "empoerung" in os.environ.get("KT_AUS", ""): return
     """v337 (59a) Verhasste Partei kommt in die Regierung. Es zählt nur die am meisten verhasste Partei. Stärke nach dem Abstand
     ihrer Position außerhalb der Spanne des Milieus auf dessen wichtigen Achsen (Gewicht ab 20): ab 100 Punkten draußen steigend,
     bei 140 und mehr 30 (S). Bennett ist so nicht Ben Gvir."""
