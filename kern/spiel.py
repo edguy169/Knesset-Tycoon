@@ -178,6 +178,13 @@ def _regierung_bilden(s):
                 s.rotation = dict(erster=erster, zweiter=r["combo"][1] if r["combo"][1] != erster else r["combo"][0],
                                   wechsel=s.datum + datetime.timedelta(days=2 * 365))
                 s.melde(f"Rotation vereinbart, {erster} zuerst, Wechsel am {s.rotation['wechsel'].isoformat()}")
+    # v338 (Abweichung 56) Rotation aus der Verhandlung in Block 1, wer zuerst geht, wird Ministerpräsident, Wechsel zur Halbzeit
+    rv = r.get("rot") if r.get("combo") else None
+    if rv and rv[0] in r["combo"] and rv[1] in r["combo"] and not getattr(s, "rotation", None):
+        erster, zweiter = rv
+        r = dict(r, kopf=erster, combo=(erster,) + tuple(x for x in r["combo"] if x != erster))
+        s.rotation = dict(erster=erster, zweiter=zweiter, wechsel=s.datum + datetime.timedelta(days=2 * 365))
+        s.melde(f"Rotation vereinbart, {erster} zuerst, {zweiter} ab {s.rotation['wechsel'].isoformat()}")
     # v338 (Lücke 271) Rotationen aus dem Ereignis Listen einlösen. Im Amt des Ministerpräsidenten, wenn die Liste des Gebers die
     # Regierung bildet, bei getrennten Fraktionen als Rotation der Regierung, in einer gemeinsamen Fraktion als Wechsel an der Spitze
     # der Fraktion zur Halbzeit (Ü). Die Rotation an der Spitze der Liste immer als Wechsel an der Spitze der Fraktion zur Halbzeit

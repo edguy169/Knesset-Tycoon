@@ -159,7 +159,7 @@ NAH, WEIT = 50.0, 100.0   # (S) Abstand 0 ganz Plus, 50 null, 100 ganz Minus
 def programm(f, halter, kopf):
     if "--programm_gesetze" in sys.argv: return programm_gesetze(f, halter, kopf)
     p = HAUPT[f]; v = 0.0
-    hal = dict(halter); hal["Amt des Ministerpräsidenten"] = kopf
+    hal = {r: h for r, h in halter.items() if not r.startswith("_")}; hal["Amt des Ministerpräsidenten"] = kopf
     for r, h in hal.items():
         if h == f: continue
         a = HAUPTACHSE[r]; d = abs(POS[p][a] - POS[HAUPT[h]][a])
@@ -291,7 +291,9 @@ def summe(f, kopf, combo, halter, gesetz, tol=(), tolq=()):
         for b in BEDS[f]:
             if not any(halter.get(b) == g and schwester(f, g) for g in combo): return -999, "Bedingung fehlt"
         sitzanteil = SITZE[f] / sum(SITZE[x] for x in combo)
-        gew = sum(GEWICHT[r] for r in meine)
+        gew = sum(GEWICHT[r] for r in meine if r in GEWICHT)
+        rot_ = halter.get("_rot")
+        if rot_ and f == rot_[1] and f != kopf: gew += 4   # v338 (Abweichung 56) Wechsel-Ministerpräsident Gewicht 4 gegen den Ressortanteil
         # v338 (Lücke 265, Doc Schritt 4) der Verhandler rechnet dieselbe Summe, seine Kosten sind das Gewicht, das er abgibt (Ü ohne
         # eigenes Gewicht für das Amt des Ministerpräsidenten, außer der Testschalter --kopfg setzt eins)
         s += K('GEWICHT', 5) * (gew - sitzanteil * 20) * tg(f, 1) if (f != kopf or KOPFG is None) else 0
@@ -353,10 +355,14 @@ def summe(f, kopf, combo, halter, gesetz, tol=(), tolq=()):
     if "--junior" in sys.argv and f != kopf and SITZE[f] > SITZE[kopf]: return -999, "größere Partei nicht unter kleinerer"
     if f == kopf and "--mp" in sys.argv:
         s += K('MP', 50) * ((3 if CH[f]["typ"] == "Egoist" else tg(f, 1)) if "--typgewichte" in sys.argv else 1)   # Amt des Ministerpräsidenten
-    if "--egoist" in sys.argv and f != kopf and CH[f]["typ"] == "Egoist" and f in KANDIDAT:
-        if sum(SITZE[x] for x in combo) - SITZE[f] < 61:
-            if f not in ROTATION: return -999, "Egoist verlangt Ministerpräsident oder Rotation"
-            s += 30 * 3   # v337 (H) Rotation, zuerst Ministerpräsident +30, beim Egoisten dreifach
+    # v338 (Abweichung 56, Doc Rotation) zuerst Ministerpräsident +30, als Zweiter +20, zusammen so viel wie das ganze Amt (+50).
+    # Wer die zweite Hälfte abgibt, verliert, was der Partner bekommt. Mal Ämtergewicht, beim Egoisten dreifach. Statt eines harten
+    # Neins pokert der Egoist um die Rotation (zugestehen)
+    rot_ = halter.get("_rot") if isinstance(halter, dict) else None
+    if rot_ and f in rot_:
+        wf = 3 if CH[f]["typ"] == "Egoist" else tg(f, 1)
+        if f == kopf: s -= (50 - (30 if rot_[0] == f else 20)) * wf
+        else: s += (30 if rot_[0] == f else 20) * wf
     if f == kopf and ROTATION and any(q in ROTATION and sum(SITZE[x] for x in combo) - SITZE[q] < 61 for q in combo if q != f):
         s -= 30 * (3 if CH[f]["typ"] == "Egoist" else 1)   # v337 (H) gibt den ersten Teil ab, nur unter Zwang
     if "--kandidat" in sys.argv and f in KANDIDAT and f != kopf:
@@ -528,8 +534,16 @@ def dreieck_cdf(x):
     return (x + w) ** 2 / (2 * w * w) if x <= 0 else 1 - (w - x) ** 2 / (2 * w * w)
 
 def zugestehen(kopf, c, f, benannt, anzahl, gesetz, halter):
-    for art in ("ressort", "gesetz", "gewicht"):
+    for art in ("ressort", "gesetz", "gewicht", "rotation", "rotation_zuerst"):
         nb, nan, nges = dict(benannt), dict(anzahl), gesetz
+        # v338 (Abweichung 56, Doc Rotation und Pokern) die Rotation ist Gegenangebot und Pokerziel machtbewusster Chefs (Karrierist,
+        # Egoist, Strippenzieher), wenn es ohne sie keine Mehrheit gibt. Erst als Zweiter, ein Egoist verlangt danach, zuerst zu gehen
+        if art == "rotation":
+            if "_rot" in nb or CH[f]["typ"] not in ("Karrierist", "Egoist", "Strippenzieher") or sum(SITZE[x] for x in c) - SITZE[f] >= 61: continue
+            nb["_rot"] = (kopf, f)
+        elif art == "rotation_zuerst":
+            if nb.get("_rot") != (kopf, f) or CH[f]["typ"] != "Egoist": continue
+            nb["_rot"] = (f, kopf)
         if art == "ressort":
             # v338 (Lücke 269) die zählenden Wunschressorts (Erwartung durch 2, 1 bis 3), nicht nur das erste
             _erw = SITZE[f] / max(1, sum(SITZE[x] for x in c)) * 20
@@ -552,7 +566,7 @@ def zugestehen(kopf, c, f, benannt, anzahl, gesetz, halter):
         elif art == "gesetz":
             if gesetz is not None or not PRIO[f]: continue
             nges = (f, PRIO[f][0])
-        else:
+        elif art == "gewicht":
             if nan[kopf] <= 1: continue
             nan[f] += 1; nan[kopf] -= 1
         if nan[kopf] < 1: continue
@@ -780,7 +794,8 @@ def formation(seed, log=False):
                 print(f"Versuch {nr} {kopf}: {c} -> {'ok' if ok else antw}")
             if not ok and "--nachbessern" not in sys.argv: gescheitert.add(c)
             if ok:
-                return {"kopf": kopf, "combo": c, "halter": halter, "gesetz": gesetz, "versuch": nr, "empf": dict(zaehl), "marks": marks, "poker": list(POKER_FORMATION)}
+                h_ = {r: x for r, x in halter.items() if not r.startswith("_")}   # v338 (Abweichung 56) Rotation getrennt
+                return {"kopf": kopf, "combo": c, "halter": h_, "gesetz": gesetz, "versuch": nr, "empf": dict(zaehl), "marks": marks, "poker": list(POKER_FORMATION), "rot": halter.get("_rot")}
     return {"kopf": None, "combo": None, "versuch": nr, "empf": dict(zaehl), "marks": marks}
 
 # ---- Regierungsbildung mit Tolerierern (Test 2026) ----
@@ -921,7 +936,7 @@ def formation_tol(seed, log=False):
             if log: print(f"Versuch {nr} {kopf}: {c} -> {'ok' if ok else antw} Stimmen {stimmen}")
             if not ok: fehl.add(c)
             if ok:
-                return {"kopf": kopf, "combo": c, "halter": halter, "gesetz": gesetz, "versuch": nr, "empf": dict(zaehl), "wer": empf,
+                return {"kopf": kopf, "combo": c, "halter": {r: x for r, x in halter.items() if not r.startswith("_")}, "rot": halter.get("_rot"), "gesetz": gesetz, "versuch": nr, "empf": dict(zaehl), "wer": empf,
                         "stimmen": stimmen, "protokoll": protokoll, "plan": plan, "poker": list(POKER_FORMATION)}
     return {"kopf": None, "combo": None, "versuch": nr, "empf": dict(zaehl), "wer": empf, "protokoll": protokoll, "plan": plan}
 
