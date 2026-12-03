@@ -443,6 +443,10 @@ def gruendungen(s, rnd):
         drin = [m for m in W.M.D["spannen"] if all(W.M.D["spannen"][m][ax][0] <= p["pos"][ax] <= W.M.D["spannen"][m][ax][1] for ax in "SNRWF")]
         if not drin: continue
         if p.get("abkuehlung") and str(s.datum) < p["abkuehlung"]: continue   # 3 Jahre Abkühlung nach Armee (Doc Quereinsteiger)
+        if p["typ"] == "Überzeugter":
+            # v338 (Lücke 38) ein Überzeugter gründet nur, wenn keine Partei seine Kernachsen vertritt (innerhalb 20 Punkten, S)
+            kern = [a for a, g in W.M.D["gewichte"].get(p["milieu"], {}).items() if g >= 30] or ["S"]
+            if any(all(abs(A.POS[_V.HAUPT[f]][a] - p["pos"][a]) <= 20 for a in kern) for f in _V.F if _V.SITZE.get(f) and _V.HAUPT.get(f) in A.POS): continue
         spitze = 20 * AEMTERGEWICHT.get(p["typ"], 1.0) * (3 if p["typ"] == "Egoist" else 1)
         huerde = max(0.0, min(1.0, (pw(p) - 250) / 150))             # (S) 3×60+2×35=250 kaum, 3×80+2×55=350 sicher
         wert = (10 + spitze) * huerde * NEIGUNG.get(p["typ"], 1.0)
@@ -458,6 +462,10 @@ def gruendungen(s, rnd):
                         {"name": p["name"], "typ": p["typ"], "anteil": p["anteil"], "nachtragend": p["nachtragend"]}, mix)
         FRAKTION_DER_PARTEI[name] = name; p["partei"] = name; p["fraktion"] = name; p["chef"] = True
         s.listen = getattr(s, "listen", {L: list(ps) for L, ps in W._START_LISTEN.items()}); s.listen[name] = [name]; W.setze_listen(s.listen)
+        # v338 (Lücke 38) Gründung als Gruppe, Parteilose aus denselben Milieus in der Nähe (Abstand im Mittel unter 20, S) gehen mit
+        for q in aktive(s):
+            if q is p or q["partei"] is not None or q["milieu"] not in mils: continue
+            if sum(abs(q["pos"][a] - p["pos"][a]) for a in "SNRWF") / 5 < 20: q["partei"] = name; q["fraktion"] = name
         s.gruendungen = getattr(s, "gruendungen", 0) + 1; s.melde(f"{p['name']} gründet {name}"); return
 
 def _in_spanne(m, pos):
