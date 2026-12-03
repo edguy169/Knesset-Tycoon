@@ -32,6 +32,7 @@ def neue_fraktion(f, partei, liste, position, stufen, typ, ziel, chef, waehler_m
     A = sys.modules["abgeleitet"]; V = _V
     A.D["POS"][partei] = dict(position); A.D["ST"][partei] = dict(stufen); A.D["TYP"][partei] = typ; A.D["ZIEL"][partei] = list(ziel)
     A.D["CHEFS"][partei] = dict(chef)
+    A.D.setdefault("MUTTER", {})[partei] = mutter   # v337 für den Verlaufstest (Lager neuer Parteien)
     from . import parteien
     parteien.haltung_neu(partei, mutter); A.wr_leeren()   # v337 (J) Haltung neuer Parteien
     A.WZ[liste] = dict(waehler_mix)

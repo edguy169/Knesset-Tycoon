@@ -1,0 +1,55 @@
+"""Verlaufstest, ein Lauf bis Ende 2026. Schreibt die Sitze nach Umfrage an den echten Wahltagen und Ereignisse als JSON."""
+import sys, os, json, datetime
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
+from kern import spiel, waehler as W, wahl
+D = datetime.date
+TAGE = {"2015": D(2015, 3, 17), "2019a": D(2019, 4, 9), "2019b": D(2019, 9, 17), "2020": D(2020, 3, 2), "2021": D(2021, 3, 23),
+        "2022": D(2022, 11, 1), "2026": D(2026, 10, 27)}
+RECHTS = {"Likud", "Shas", "UTJ", "Jüdisches Heim", "Tkuma", "Otzma"}
+ARAB = {"Hadash", "Ra'am", "Balad", "Ta'al"}
+HAREDI = {"Shas", "UTJ"}
+
+def lager(p, A):
+    m = A.D.get("MUTTER", {})
+    seen = set()
+    while p not in RECHTS and p not in ARAB and m.get(p) and p not in seen: seen.add(p); p = m[p]
+    if p in ARAB: return "arabisch"
+    if p in RECHTS: return "rechts"
+    pos = A.POS.get(p)
+    if pos and "Arabische Bürger" in (A.ZIEL.get(p) or []): return "arabisch"
+    if pos and pos["S"] >= 60 and pos["R"] >= 0 and p not in ("Yisrael Beiteinu", "Kulanu"): return "rechts"
+    return "mitte"
+
+def stand(s):
+    A = sys.modules["abgeleitet"]
+    listen = getattr(s, "listen", None) if getattr(s, "listen_neu", False) else None
+    if listen: a, _ = W.anteile_land(asc=W.setze_listen(listen))
+    else: listen = W._START_LISTEN; a, _ = W.anteile_land()
+    sitze = wahl.knessetwahl(a, W.ANDERE_ANTEIL, [])
+    out = {"rechts": 0, "mitte": 0, "arabisch": 0, "likud": 0, "haredim": 0, "mitte_max": 0}
+    for L, n in sitze.items():
+        ps = listen.get(L, [L])
+        lg = lager(ps[0], A)
+        out[lg] += n
+        if "Likud" in ps: out["likud"] += n * (1 if len(ps) == 1 else 0.7)
+        if set(ps) & HAREDI: out["haredim"] += n
+        if lg == "mitte": out["mitte_max"] = max(out["mitte_max"], n)
+    out["mp"] = (s.regierung.get("koalition") or ("keine",))[0]
+    return out
+
+def main(sw):
+    s = spiel.neues_spiel(sw); res = {}
+    while s.datum < D(2026, 12, 28):
+        spiel.woche(s)
+        for k, t in TAGE.items():
+            if k not in res and s.datum > t: res[k] = stand(s)
+    wahlen = [x[0] for x in s.chronik if x[1].startswith("Knessetwahl")]
+    res["wahlen_2019_2022"] = sum(1 for d in wahlen if "2019-01-01" <= d <= "2022-12-31")
+    res["wahlen"] = wahlen
+    res["rotation"] = any("Rotation vereinbart" in x[1] for x in s.chronik)
+    res["ohne_likud"] = any(x[1].startswith("Regierung ") and "Likud" not in x[1] and "keine" not in x[1] for x in s.chronik)
+    res["abspaltungen"] = sum(1 for x in s.chronik if "spaltet sich ab" in x[1])
+    json.dump(res, open(f"/tmp/verlauf/{sw}.json", "w"), ensure_ascii=False)
+
+if __name__ == "__main__":
+    os.makedirs("/tmp/verlauf", exist_ok=True); main(int(sys.argv[1]))

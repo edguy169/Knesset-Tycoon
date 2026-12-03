@@ -1,0 +1,24 @@
+"""Auswertung des Verlaufstests gegen die echten Werte. Bestanden heißt, der echte Wert liegt in den mittleren 80 % der Läufe."""
+import json, glob, sys
+ECHT = {"2015": dict(rechts=51, arabisch=13, likud=30, haredim=13), "2019a": dict(rechts=56, arabisch=10, likud=35, haredim=16),
+        "2019b": dict(rechts=55, arabisch=13, likud=32, haredim=16), "2020": dict(rechts=58, arabisch=15, likud=36, haredim=16),
+        "2021": dict(rechts=52, arabisch=10, likud=30, haredim=16), "2022": dict(rechts=64, arabisch=10, likud=32, haredim=18),
+        "2026": dict(rechts=53, arabisch=19, likud=27)}
+R = [json.load(open(f)) for f in sorted(glob.glob("/tmp/verlauf/*.json"))]
+def q(v, p):
+    v = sorted(v); i = (len(v) - 1) * p; lo = int(i); return v[lo] + (v[min(lo + 1, len(v) - 1)] - v[lo]) * (i - lo)
+print(f"{len(R)} Läufe")
+for t, e in ECHT.items():
+    for k, echt in e.items():
+        v = [r[t][k] for r in R if t in r]
+        if not v: continue
+        lo, mi, hi = q(v, .1), q(v, .5), q(v, .9)
+        ok = (abs(sum(v) / len(v) - echt) <= 2) if t == "2015" else (lo <= echt <= hi)
+        print(f"{t:6} {k:9} echt {echt:3}  Lauf 10 % {lo:5.1f}  Mitte {mi:5.1f}  90 % {hi:5.1f}  {'ok' if ok else 'NEIN'}")
+w = [r["wahlen_2019_2022"] for r in R]
+print("Wahlen 2019 bis 2022, echt 5:", sorted(w), "ok" if q(w, .1) <= 5 <= q(w, .9) else "NEIN")
+for k, txt in (("rotation", "Rotation"), ("ohne_likud", "Regierung ohne Likud")):
+    n = sum(1 for r in R if r[k]); print(f"{txt}: {n} von {len(R)}", "ok" if n >= 0.1 * len(R) else "NEIN")
+n = sum(1 for r in R if any(r[t]["mitte_max"] > 30 for t in ("2019a", "2019b", "2020") if t in r)); print(f"Mittepartei über 30 Sitze 2019 bis 2020: {n} von {len(R)}", "ok" if n >= 0.1 * len(R) else "NEIN")
+print("Abspaltungen je Lauf:", sorted(r["abspaltungen"] for r in R))
+print("Ministerpräsident 2022:", sorted(r["2022"]["mp"] for r in R if "2022" in r))
