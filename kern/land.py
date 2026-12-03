@@ -252,6 +252,8 @@ def sicherheit(s, rnd):
     for e, a in (("Hamas", 0.12), ("Hisbollah", 0.12), ("Iran", 0.54), ("Judäa und Samaria", 0.6)):
         b = s.bedrohung[e]
         if e == "Iran" and ab and s.datum < datetime.date(2025, 10, 18): continue   # v338 (Lücke 47) Stillstand bis Oktober 2025
+        E_k = getattr(s, "einsatz", None)
+        if E_k and E_k["umfang"] == "Kontrolle" and E_k["ziel"] == e: continue   # v338 (Lücke 114) unter Kontrolle kein Aufrüsten
         if e == "Hisbollah" and s.status.get("syrien") == "nach dem Bürgerkrieg": a_e = 0.5   # Landweg fällt nach dem Sturz Assads
         else: a_e = 1.0
         rote = sum(max(0.0, r[0]) for r in b["reize"] if len(r) > 1 and r[1])
@@ -275,12 +277,12 @@ def sicherheit(s, rnd):
     zwischenfaelle(s, rnd)
     einsatz(s, rnd); einheit_pruefen(s)
 
-def _anlass(s, staerke, ziel):
+def _anlass(s, staerke, ziel, rakete=False):
     if staerke >= 20 and ziel == "Judäa und Samaria":
         from . import themen; themen.setze_thema(s, "Todesstrafe", "Anschlag", 4 * (1 if staerke < 50 else 2))
     kl = ("lage", ziel)
     if staerke >= 20 and not (s.sperre.get(kl) and s.datum < s.sperre[kl] and staerke < 50):
-        s.sperre[kl] = s.datum + datetime.timedelta(weeks=4); lage_reiz(s, ziel, staerke)   # (Ü) höchstens ein Reiz je Einheit in 4 Wochen, große immer
+        s.sperre[kl] = s.datum + datetime.timedelta(weeks=4); lage_reiz(s, ziel, staerke, rakete=rakete)   # v338 (Lücke 116) Raketen über die Abwehr. (Ü) höchstens ein Reiz je Einheit in 4 Wochen, große immer
     """Zwischenfall auf der Skala des Anlasses merken (Stärke 0 bis 100, letzte 4 Wochen) und die Stimmung auf Sicherheit
     Richtung harte Linie schieben (Strömungen und Ereignisse). Ärger gegen die Regierung gibt es nur über ihre Antwort (v325)."""
     s.anlaesse.append([s.datum, ziel, staerke])
@@ -305,9 +307,9 @@ def _wichtig(s, a, w):
         from . import wichtigkeit; wichtigkeit.anlass(s, a, w)
     except AttributeError: pass
 
-def _anschlag_aerger(s, staerke, ort):
+def _anschlag_aerger(s, staerke, ort, rakete=False):
     _wichtig(s, "S", 0.004 * staerke)   # v337 (Lücke 6) Anschlag oder Rakete, Stärke 100 hebt Sicherheit um 0,4 (S)
-    return _anlass(s, staerke, ort)
+    return _anlass(s, staerke, ort, rakete)
 
 def _alt_aerger(s, staerke, ort):
     """Ärger gegen die Regierung nach Stärke des Ereignisses, 2,5 bis 15 (Laune und Tempo).
@@ -352,6 +354,7 @@ def zwischenfaelle(s, rnd):
     s.runde = getattr(s, "runde", {})
     E = getattr(s, "einsatz", None)
     for e, schw in (("Hamas", 45), ("Hisbollah", 65)):
+        if E and E["umfang"] == "Kontrolle" and E["ziel"] == e: s.runde[e] = 0; continue   # v338 (Lücke 115) unter Kontrolle keine Raketen
         B = bedrohung(s, e)
         if B >= 55 or e == "Hamas":
             if rnd.random() < 0.006 * B: s.monatsbilanz["raketen"] = s.monatsbilanz.get("raketen", 0) + 1
@@ -362,17 +365,17 @@ def zwischenfaelle(s, rnd):
             if (E and E["ziel"] == "Hisbollah") or not (E and E["ziel"] == "Hamas" and E["umfang"] in ("groß", "Kontrolle")):
                 if s.status.get("zweite_front_lief"): s.status["zweite_front"] = False; s.melde("Die zweite Front der Hisbollah endet")
             else:
-                s.status["zweite_front_lief"] = True; _anschlag_aerger(s, 0.6 * B, e); lage_reiz(s, e, 0.6 * B, rakete=True); continue
+                s.status["zweite_front_lief"] = True; _anschlag_aerger(s, 0.6 * B, e, rakete=True); continue
         r = s.runde.get(e, 0)
         if r:
             if (E and E["ziel"] == e) or r >= 4 or rnd.random() >= 0.5: s.runde[e] = 0
-            else: s.runde[e] = r + 1; _anschlag_aerger(s, 0.6 * B, e)
+            else: s.runde[e] = r + 1; _anschlag_aerger(s, 0.6 * B, e, rakete=True)
             continue
         if B > schw and rnd.random() < 0.4 * (B - schw) / 52:
-            s.melde(f"Raketenrunde {e}, Stärke {0.6 * B:.0f}"); _anschlag_aerger(s, 0.6 * B, e); s.runde[e] = 1
+            s.melde(f"Raketenrunde {e}, Stärke {0.6 * B:.0f}"); _anschlag_aerger(s, 0.6 * B, e, rakete=True); s.runde[e] = 1
     # Huthis, leichte Raketen 0,5 je Woche, solange ein großer Einsatz in Gaza oder gegen den Iran läuft, zählen beim Iran
     if E and E["umfang"] in ("groß", "Kontrolle") and E["ziel"] in ("Hamas", "Iran") and s.status.get("okt7") and rnd.random() < 0.5:
-        s.monatsbilanz["raketen"] = s.monatsbilanz.get("raketen", 0) + 1; _anschlag_aerger(s, 5, "Iran")
+        s.monatsbilanz["raketen"] = s.monatsbilanz.get("raketen", 0) + 1; _anschlag_aerger(s, 5, "Iran", rakete=True)
     # Grenzanschläge bei Ägypten und Jordanien unter 20 (Ü über den Sinai der Hamas zugerechnet, S)
     bez = beziehung(s, "Ägypten und Jordanien")
     if bez < 20 and rnd.random() < 0.006 * (20 - bez) ** 2 / 4:
@@ -454,11 +457,15 @@ def einsatz(s, rnd):
         b = s.bedrohung[E["ziel"]]; grenze = E["start"] * (0.75 if E["umfang"] == "begrenzt" else 0.4)
         usa = 1.5 if E.get("usa") else 1.0                  # v338 (Lücke 45) mit den USA sinkt die Bedrohung durch den Iran stärker
         if E["umfang"] == "Kontrolle":
-            ab = 0.0; b["basis"] = min(b["basis"], E.get("kontrollwert", b["basis"])); E.setdefault("kontrollwert", b["basis"])
+            # v338 (Lücke 114, Doc Wiederaufbau) unter Kontrolle bleibt die Basis bei höchstens 10, ohne Aufrüsten und Wiederaufbau.
+            # Bis dahin baut die Kontrolle ab wie ein großer Einsatz (Ü)
+            ab = min(30 * s.armee / 70.8 * b["basis"] / 100, max(0.0, b["basis"] - 10)) if b["basis"] > 10 else 0.0
+            if b["basis"] - ab > 10 and ab < 0.5: ab = b["basis"] - 10
+            s.wiederaufbau = [z for z in getattr(s, "wiederaufbau", []) if z[0] != E["ziel"]]
         else:
             ab = min((15 if E["umfang"] == "begrenzt" else 30) * usa * s.armee / 70.8 * b["basis"] / 100, max(0.0, b["basis"] - grenze))   # bis zu 30 von 100 je Woche (v330)
         b["basis"] -= ab; E["zerstoert"] += ab; E["wochen"] += 1
-        s.land["einsatz"] = "gross" if E["umfang"] in ("groß", "Kontrolle") else "begrenzt"
+        s.land["einsatz"] = {"groß": "gross", "Kontrolle": "kontrolle"}.get(E["umfang"], "begrenzt")   # v338 (Lücke 114) Kontrolle eigener Wert
         # v338 (Lücke 45) Verluste je Woche nach Ziel und Umfang, Erwartungswert mit dem Zustand der Armee und der Bedrohung, gewürfelt
         ew = VERLUSTE.get((E["ziel"], E["umfang"]), 1.0) * (70.8 / max(20.0, s.armee)) * (0.5 + b["basis"] / 100) * (0.5 if E.get("usa") else 1.0)
         if E["ziel"] in ("Hisbollah", "Iran") and s.status.get("russland_syrien") and beziehung(s, "Russland") < 40: ew *= 1.5   # v338 (Lücke 79) Russland macht Syrien teurer (S)
@@ -466,8 +473,9 @@ def einsatz(s, rnd):
         s.monatsbilanz["tote"] += tote; E["tote"] = E.get("tote", 0) + tote
         # Vergeltung nach der aktuellen Bedrohung (Kontrolle ohne Raketen)
         if E["umfang"] != "Kontrolle" and E["ziel"] in ("Hamas", "Hisbollah", "Iran"):
-            st = 0.3 * bedrohung(s, E["ziel"]) * (0.5 if s.beziehung and beziehung(s, "USA") > 40 and E["ziel"] == "Iran" else 1.0)
-            if st > 5: s.monatsbilanz["raketen"] = s.monatsbilanz.get("raketen", 0) + 1; _anschlag_aerger(s, st * 0.2, E["ziel"])
+            # v338 (Lücke 110) jede Woche ein Zwischenfall des Ziels mit der Stärke 0,6 mal aktuelle Bedrohung, als Rakete über die Abwehr
+            st = 0.6 * bedrohung(s, E["ziel"]) * (0.5 if s.beziehung and beziehung(s, "USA") > 40 and E["ziel"] == "Iran" else 1.0)
+            if st > 5: s.monatsbilanz["raketen"] = s.monatsbilanz.get("raketen", 0) + 1; _anschlag_aerger(s, st, E["ziel"], rakete=True)
         if E["umfang"] == "Kontrolle":
             if E["wochen"] % 52 == 0: s.melde(f"Kontrolle über {E['ziel']} dauert an, {E['tote']} Tote bisher")
             return   # Kontrolle endet nicht von selbst (Ü)
@@ -787,12 +795,14 @@ def opt_name(s, g):
 
 def armee(s):
     z = 70.8 * verhaeltnis(s, "Verteidigungsbudget") ** 0.25
-    if "Wehrdienst für Ultraorthodoxe" in A.G: z *= 1 + 0.05 * stufen(s, "Wehrdienst für Ultraorthodoxe")
-    # v338 (Lücke 48) Wehrdienstdauer und Berufssoldaten auf den Zustand der Armee (S)
-    if "Wehrdienstdauer" in A.G: z *= verhaeltnis(s, "Wehrdienstdauer") ** 0.1
-    z *= {"halbe Zahl": 0.95, "doppelte Zahl": 1.05}.get(opt_name(s, "Zahl der Berufssoldaten"), 1.0)
+    # v338 (Lücke 113, Doc Zustand der Armee) Pflicht für Ultraorthodoxe +5 %, Freistellung −5 %, je 2 Monate Wehrdienst über oder
+    # unter 32 ±5 % (Monate = 32 mal Verhältnis zum Start, Ü), Berufssoldaten (jetzt durch Start) hoch 0,25
+    if "Wehrdienst für Ultraorthodoxe" in A.G: z *= {"Pflicht mit Strafen": 1.05, "Freistellung": 0.95}.get(opt_name(s, "Wehrdienst für Ultraorthodoxe"), 1.0)
+    if "Wehrdienstdauer" in A.G: z *= max(0.1, 1 + 0.05 * (32 * verhaeltnis(s, "Wehrdienstdauer") - 32) / 2)
+    z *= {"halbe Zahl": 0.5, "doppelte Zahl": 2.0}.get(opt_name(s, "Zahl der Berufssoldaten"), 1.0) ** 0.25
     s.armee += _h(1) * (z - s.armee)
-    if s.einsatz and s.einsatz["umfang"] in ("groß", "Kontrolle"): s.armee -= 1.0
+    if s.einsatz and s.einsatz["umfang"] == "groß": s.armee -= 1.0
+    elif s.einsatz and s.einsatz["umfang"] == "Kontrolle": s.armee -= 0.2
 
 # ---- Proteste wegen Kennzahlen (Schritt 9b) ----
 KZ_GEWICHT = {"wohnen": {"Säkulares Zentrum": 1, "Säkulare Peripherie": 1, "Traditionelle": 0.5},

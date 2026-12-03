@@ -31,6 +31,16 @@ def _laune_milieu(s, m):
     L = MI.laune(s); an = W.M.D["anteile"][m]; tot = sum(an[a] for a in MI.ANT)
     return sum(an[a] * L[(m, a)] for a in MI.ANT) / tot if tot else 0.0
 
+KF = {"Pflicht": 1.5, "Förderung nach Kernfächern": 1.25, "Teilförderung": 1.0, "volle Förderung": 0.8}
+def kernfach_faktor(s):
+    """v338 (Lücken 112, 145, Doc Schule) Faktor der Kernfächer, die der Jahrgang erlebt hat, mit 10 Jahren Verzögerung.
+    Pflicht ×1,5, Förderung nach Kernfächern ×1,25, Teilförderung ×1 (Start), volle Förderung ×0,8. Vor dem Start gilt die Teilförderung."""
+    g = "Kernfächer an ultraorthodoxen Schulen"
+    if g not in LD.A.G: return 1.0
+    h = s.__dict__.setdefault("kf_hist", {})
+    h[s.datum.year] = LD.opt_name(s, g)
+    return KF.get(h.get(s.datum.year - 10, "Teilförderung"), 1.0)
+
 def bildung(s):
     """Bildungsstand je Milieu, Index 100 beim Start. Ziel 60 mal Schulbudget durch Start plus 40 mal Hochschulbudget durch Start,
     bei den Ultraorthodoxen mal Faktor der Kernfächer, Kinderbetreuung leicht, Studiengebühren leicht senkend. Jedes Jahr ein Zehntel des Wegs."""
@@ -39,7 +49,7 @@ def bildung(s):
         z = 60 * LD.verhaeltnis(s, "Schulbudget") + 40 * LD.verhaeltnis(s, "Hochschulbudget")
         z *= LD.faktor(s, "Kinderbetreuung", 1, "leicht") * LD.faktor(s, "Studiengebühren", -1, "leicht")
         if m == "Ultraorthodoxe" and "Kernfächer an ultraorthodoxen Schulen" in LD.A.G:
-            z *= 1 + 0.25 * LD.stufen(s, "Kernfächer an ultraorthodoxen Schulen")
+            z *= kernfach_faktor(s)   # v338 (Lücke 112) Faktor wie bei den Erstwählern
         s.bildung[m] += 0.1 * (z - s.bildung[m])
 
 def faktoren(s, von, nach):
@@ -49,7 +59,7 @@ def faktoren(s, von, nach):
         arb = LD.PROFIL[von]["an"] + LD.PROFIL[von]["se"]
         f *= s.bildung[von] / 100                                   # Fähigkeit
         f *= 1.0                                                    # Gelegenheit, Anteil der Arbeit (Profil noch fest, Ü)
-        if "Wehrdienst für Ultraorthodoxe" in LD.A.G: f *= {0: 0.95, 1: 1.0, 2: 1.1}.get(2 if s.erledigt.get("Berufsarmee") == 1 else int(LD._opt_index(s, "Wehrdienst für Ultraorthodoxe")), 1.0)   # v338 Berufsarmee zählt wie Freistellung
+        if "Wehrdienst für Ultraorthodoxe" in LD.A.G: f *= {0: 1.1, 1: 1.0, 2: 0.95}.get(2 if s.erledigt.get("Berufsarmee") == 1 else int(LD._opt_index(s, "Wehrdienst für Ultraorthodoxe")), 1.0)   # v338 (Lücke 111) Pflicht ×1,1, Freistellung und Berufsarmee ×0,95
         f *= (1 / LD.verhaeltnis(s, "Förderung religiöser Einrichtungen")) ** 0.5
     elif nach in ("Traditionelle", "säkular") and von in ("Nationalreligiöse", "Traditionelle"):
         f *= (LD.ARMUT0[von] / s.armut[von]) ** 0.5
@@ -85,7 +95,7 @@ def jahr(s):
     neu_m = {m: 0.0 for m in LD.MIL}
     neu_m["Arabische Bürger"] = J * 0.257 * 0.85; neu_m["Drusen"] = J * 0.016
     # v338 (Lücke 55) Kernfächer-Faktor der Erstwähler, Pflicht lässt mehr Kinder außerhalb starten (S, je Stufe 25 %)
-    kf = max(0.0, 1 - 0.25 * LD.stufen(s, "Kernfächer an ultraorthodoxen Schulen")) if "Kernfächer an ultraorthodoxen Schulen" in LD.A.G else 1.0
+    kf = kernfach_faktor(s)   # v338 (Lücke 145) mit 10 Jahren Verzögerung, Werte nach Doc
     raus = min(0.2, 0.05 * kf)
     h = J * 0.18; neu_m["Ultraorthodoxe"] = h * (1 - raus)
     for nach, t in (("Nationalreligiöse", 0.40), ("Traditionelle", 0.25), ("Säkulares Zentrum", 0.175), ("Säkulare Peripherie", 0.175)):
