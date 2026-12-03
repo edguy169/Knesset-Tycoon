@@ -238,6 +238,15 @@ START_VIZE = {   # Rat: (Name, Partei, Milieu, Anteil, Typ, nachtragend, Jahrgan
     "Restregion Süd": ("Zion Yemini", "Likud", "Traditionelle", _P, "Loyalist", _V_, 1973, 2, 57),
     "Westjordanland": ("Hagit Ben-David", "Likud", "Säkulare Peripherie", _K, "Volkstribun", "nachtragend", 1970, 6, 60)}
 
+START_FRAKTIONEN_REST = {   # v338 (Lücke 240) Doc Tabelle Startsitze der Regionalräte, Spalte Fraktionen
+    "Restregion Jerusalem": [["Awoda", "Hatnua", "Meretz"], ["Hadash", "Ra'am", "Balad"]],
+    "Restregion Tel Aviv": [["Awoda", "Hatnua"], ["Jüdisches Heim", "Otzma"], ["Shas", "UTJ"]],
+    "Restregion Zentrum": [["Awoda", "Hatnua"], ["Shas", "UTJ"], ["Hadash", "Ra'am", "Balad"]],
+    "Restregion Haifa": [["Awoda", "Hatnua"], ["Jüdisches Heim", "Otzma"], ["Shas", "UTJ"], ["Hadash", "Ta'al"]],
+    "Restregion Nord": [["Awoda", "Hatnua", "Meretz"], ["Jüdisches Heim", "Otzma"], ["Shas", "UTJ"], ["Hadash", "Ta'al"]],
+    "Restregion Süd": [["Awoda", "Hatnua", "Meretz"], ["Shas", "UTJ"], ["Hadash", "Ta'al"], ["Ra'am", "Balad"]],
+    "Westjordanland": [["Awoda", "Hatnua", "Meretz"]]}
+
 def _termin(j, m):
     d = datetime.date(j, m, 1)
     while d.weekday() != 1: d += datetime.timedelta(days=1)    # erster Dienstag im Monat (Ü)
@@ -267,6 +276,17 @@ def neu(s):
                  groll_person={}, fraktion=_PO.FRAKTION_DER_PARTEI.get(partei), lebenslauf=[], ausreisser_nie=True)
         q.setdefault("ruhe", float(bel)); q.setdefault("abnutzung", 0.0); s.politiker.append(q)
     for b, (regs, (j, m)) in BEZIRK.items(): s.termine["kommunal " + b] = _termin(j, m)
+    # v338 (Lücke 240, Doc Startsitze der Stadträte und Regionalräte) gemeinsame Listen von 2013 starten als Fraktion, die letzte
+    # Wahl gilt am fiktiven Termin fünf Jahre vor dem ersten im Spiel, so zählt der kommunale Verdruss schon bei der ersten Wahl
+    s.kommunal_listen = {r: [list(f) for f in STADT[r][1]] for r in STADT}
+    s.kommunal_listen.update({r: [list(f) for f in fl] for r, fl in START_FRAKTIONEN_REST.items()})
+    s.kommunal_letzte = {}
+    for b, (regs, _) in BEZIRK.items():
+        t = s.termine["kommunal " + b]
+        for r in regs:
+            if r not in s.raete: continue
+            koal = s.ratskoalition.get(r) or ()
+            s.kommunal_letzte[r] = (datetime.date(t.year - 5, t.month, t.day), {p for p, n in s.raete[r].items() if n and p not in koal})
 
 # v338 (Lücke 52) Faktor der Beteiligung je Milieu bei Kommunalwahlen (S): arabische Bürger wählen in ihren Gemeinden eher,
 # das Säkulare Zentrum seltener als bei der Knesset
