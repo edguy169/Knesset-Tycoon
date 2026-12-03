@@ -147,8 +147,19 @@ def wirtschaft(s):
     ziel = 5.3 - 0.4 * (L["wachstum"] - 3.5) + L["al_gesetze"]                          # Okun (v329, S)
     L["arbeitslos"] = max(2.0, L["arbeitslos"] + _h(1) * (ziel - L["arbeitslos"]))
     L["inflation"] += (2 - L["leitzins"]) * 0.25 / 52
+    # v338 (Lücke 121, Doc Preise und Inflation) Mehrwertsteuer, Kraftstoffsteuer, Kaufsteuer auf Autos und Mindestlohn heben die Preise,
+    # die Preisaufsicht senkt sie. Jede Stufe (bei Beträgen jede Verdopplung) wirkt als Schock von 0,25 Punkten, der sich wie ein
+    # Schock von außen in einem Jahr halbiert (S, Hebelregel ohne Zusatz)
+    stand = s.__dict__.setdefault("_infl_stand", {})
+    for g, r in INFLATION:
+        if g not in A.G: continue
+        x = math.log2(verhaeltnis(s, g)) if ist_betrag(g) else stufen(s, g)
+        dx = x - stand.get(g, x); stand[g] = x
+        if dx: L["inflation"] += r * 0.25 * dx; L["infl_schock"] = L.get("infl_schock", 0.0) + r * 0.25 * dx
     if L.get("infl_schock"):   # v338 (Lücke 106) ein Inflationsschock von außen halbiert sich in einem Jahr
         x = L["infl_schock"] * _h(1); L["inflation"] -= x; L["infl_schock"] -= x
+
+INFLATION = [("Mehrwertsteuer", 1), ("Kraftstoffsteuer", 1), ("Kaufsteuer auf Autos", 1), ("Mindestlohn", 1), ("Preisaufsicht für Grundprodukte", -1)]
 
 def quartal(s):
     L = s.land
