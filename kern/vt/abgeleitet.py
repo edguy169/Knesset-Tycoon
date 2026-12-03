@@ -4,6 +4,18 @@ import json, math
 D = json.load(open(_DATEN + "/daten.json", encoding="utf-8"))
 G = json.load(open(_DATEN + "/gesetze.json", encoding="utf-8"))
 POS, ST, TYP, ZIEL, KI, KI_MIL, REL = D["POS"], D["ST"], D["TYP"], D["ZIEL"], D["KI"], D["KI_MIL"], D["REL"]
+# v338 (Lücke 204, Doc Haltung der Parteien zu den Kerninteressen) das Doc schreibt + dafür und − dagegen. Bei Gesetzen mit Stufen
+# rechnet der Code mit der Richtung auf der Stufenleiter. Bei diesen sechs steht „dafür" (Pflicht, mehr Zivilehe, mehr Verkehr,
+# Aufsicht ja, Gesetz ja, Zivildienst ja) auf dem kleineren Index, die Vorzeichen werden beim Laden umgedreht. Das Wählermodell
+# rechnet mit eigenen Daten weiter in Doc-Vorzeichen. Angezeigt wird wieder in Doc-Vorzeichen (doc_vorzeichen)
+KI_UMGEDREHT = {"Wehrdienst für Ultraorthodoxe", "Zivilehe", "Öffentlicher Verkehr am Schabbat",
+                "Staatliche Aufsicht über öffentliche Medien", "Nationalstaatsgesetz", "Zivildienst für arabische Bürger"}
+if not D.get("_ki_umgedreht"):
+    for _g in KI_UMGEDREHT:
+        if _g in KI: KI[_g] = {_p: -_v for _p, _v in KI[_g].items()}
+        if _g in KI_MIL: KI_MIL[_g] = [KI_MIL[_g][0], -KI_MIL[_g][1]]
+    D["_ki_umgedreht"] = True
+def doc_vorzeichen(g, h): return -h if g in KI_UMGEDREHT else h
 MIL = D["MIL"]
 for m in MIL: REL[m][m] = 2.0
 RESSORTS = ["Finanzen","Verteidigung","Außen","Justiz","Bildung","Inneres","Bau, Verkehr und Infrastruktur","Gesundheit","Wirtschaft und Soziales","Religionsangelegenheiten"]

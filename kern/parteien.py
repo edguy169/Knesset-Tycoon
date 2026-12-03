@@ -144,7 +144,8 @@ def haltung_aendern(s):
                         s.gruppen_groll[(fr, m, a)] = min(100.0, s.gruppen_groll.get((fr, m, a), 0.0) + ACHSE_GROLL[stufen[m]])
             from . import politiker as _PO; _PO.groll_gegen(s, g, neu, [p])   # v338 (Abweichung 36) neue Haltung gegen seine Position
             s.haltung_seit[(p, g)] = s.datum + datetime.timedelta(days=365)
-            s.melde(f"{p} ändert die Haltung zu {g} auf {'dafür' if neu > 0 else ('dagegen' if neu < 0 else 'neutral')}")
+            nd_ = A.doc_vorzeichen(g, neu)   # v338 (Lücke 204) Anzeige in Doc-Vorzeichen
+            s.melde(f"{p} ändert die Haltung zu {g} auf {'dafür' if nd_ > 0 else ('dagegen' if nd_ < 0 else 'neutral')}")
 
 # ---- v338 (Lücke 42) Parteityp neu bestimmen (Doc Parteitypen, Reihenfolge beim Neubestimmen ohne Stufe 1 und 2) ----
 def typ_neu(s, p, anlass=""):
