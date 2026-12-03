@@ -160,6 +160,7 @@ def jahresende(s):
     aus = (325.7 - 30.6) * bev + sum(v * (verhaeltnis(s, g) - 1) for g, v in BUDGET.items() if g in A.G)
     if s.erledigt.get("Berufsarmee") == 1: aus += 8.0 * bev   # v338 Sold der Berufsarmee (S)
     if "Budget der Nachrichtendienste" in A.G: aus += ([3.5, 7.0, 14.0][_opt_index(s, "Budget der Nachrichtendienste")] - 7.0) * bev   # v338 (Lücke 46)
+    aus += L.pop("kzk_kosten", 0.0)   # v338 (Lücke 79)
     schuld_mrd = L["schuld"] / 100 * L["bip"]
     L["bip"] = 1140.0 * wl * (1 + 0.02) ** (s.datum.year - 2015 + 1)     # nominal mit 2 % Bevölkerung (Ü), real über die Wirtschaftslage
     zinsen = schuld_mrd * L["zins_schnitt"] / 100
@@ -381,6 +382,8 @@ def proteste(s, rnd):
     for m in MIL:
         an = W.M.D["anteile"][m]; hart = an["prinz"] + an["kompr"]
         aerg = sum(-r[1] for r in s.reize if r[0] == m and r[1] < 0 and len(r) > 5 and r[5] == "beschluss" and r[3] < 0.25)   # frischer Ärger aus Beschlüssen (Doc), v337 nur Beschlüsse
+        # v338 (Lücke 79) auch Drohungen gegen ein Kerninteresse lösen Proteste aus, als Ärger mit der Empörungsstärke (5 je Punkt Drohung)
+        aerg += sum(-r[1] * 10 for r in s.reize if r[0] == m and r[2] == "anteile" and r[1] < 0 and len(r) > 3 and r[3] < 0.25)
         k = ("gesetz", m)
         if k in s.proteste:
             if aerg <= 5: del s.proteste[k]; s.melde(f"Protest {m} endet"); continue
@@ -391,7 +394,9 @@ def proteste(s, rnd):
                 if m in A.ZIEL.get(_V.HAUPT[f], []) and f in getattr(s, "zufrieden", {}): s.zufrieden[f] -= 2
             continue
         if aerg > 5 and rnd.random() < 0.02 * (aerg - 5) * ORG[m] * hart / 0.4:
-            s.proteste[k] = s.datum; s.melde(f"Protest {m} (Ärger {aerg:.0f})")
+            st_ = 1 if aerg < 15 else (2 if aerg < 30 else 3)   # v338 (Lücke 79) Größe 1 bis 3 nach Ärger (S)
+            s.protest_stufe = getattr(s, "protest_stufe", {}); s.protest_stufe[k] = st_
+            s.proteste[k] = s.datum; s.melde(f"Protest {m} (Ärger {aerg:.0f}, Stufe {st_})" + (", Generalstreik und Verweigerung" if st_ == 3 and m == "Säkulares Zentrum" else ""))
             g = (getattr(s, "letzter_aerger", {}) or {}).get(m, (None,))[0]
             ax = next(iter(A.G[g]["achsen"]), None) if g in A.G and A.G[g]["achsen"] else None
             if ax: _wichtig(s, ax, 0.1)   # v337 (Lücke 6) Protest hebt die Achse seines Gesetzes (S)
@@ -402,7 +407,7 @@ def proteste(s, rnd):
             unruhen_beginnen(s, m, rnd)
 
 def woche(s, rnd):
-    regionen(s); armee(s); wirtschaft(s); soziales(s); lebenslagen(s); sicherheit(s, rnd); proteste_kennzahlen(s, rnd); gewalt_innen(s, rnd); spannung(s, None); proteste(s, rnd); unruhen_woche(s); gewalt_wichtigkeit(s); grundwert_usa(s)
+    regionen(s); armee(s); wirtschaft(s); soziales(s); lebenslagen(s); sicherheit(s, rnd); proteste_kennzahlen(s, rnd); gewalt_innen(s, rnd); spannung(s, None); proteste(s, rnd); unruhen_woche(s); gewalt_wichtigkeit(s); generalstreik(s); kzk_kosten(s, rnd); grundwert_usa(s)
     if s.datum.month in (1, 4, 7, 10) and s.datum.day <= 7: quartal(s)
     if s.datum.month == 12 and s.datum.day > 24: jahresende(s)
 
@@ -445,6 +450,7 @@ def einsatz(s, rnd):
         s.land["einsatz"] = "gross" if E["umfang"] in ("groß", "Kontrolle") else "begrenzt"
         # v338 (Lücke 45) Verluste je Woche nach Ziel und Umfang, Erwartungswert mit dem Zustand der Armee und der Bedrohung, gewürfelt
         ew = VERLUSTE.get((E["ziel"], E["umfang"]), 1.0) * (70.8 / max(20.0, s.armee)) * (0.5 + b["basis"] / 100) * (0.5 if E.get("usa") else 1.0)
+        if E["ziel"] in ("Hisbollah", "Iran") and beziehung(s, "Russland") < 40: ew *= 1.5   # v338 (Lücke 79) Russland macht Syrien teurer (S)
         tote = int(round(ew * rnd.lognormvariate(0, 0.6)))
         s.monatsbilanz["tote"] += tote; E["tote"] = E.get("tote", 0) + tote
         # Vergeltung nach der aktuellen Bedrohung (Kontrolle ohne Raketen)
@@ -1056,3 +1062,18 @@ def obergrenze_abzug(s):
     a += min(4.6, max(0.0, (L.get("ausstoss", 100.0) - 100) / 10 * 4.6 / 3))
     if not hasattr(s, "_obergrenze0"): s._obergrenze0 = a
     return -(a - s._obergrenze0)
+
+
+def generalstreik(s):
+    """v338 (Lücke 79) Stufe 3 beim Säkularen Zentrum, Generalstreik und Verweigerung, je Woche Wachstum −0,1 und Armee −0,2."""
+    k = ("gesetz", "Säkulares Zentrum")
+    if k in getattr(s, "proteste", {}) and getattr(s, "protest_stufe", {}).get(k) == 3:
+        s.land["wachstum"] -= 0.1; s.armee -= 0.2
+
+def kzk_kosten(s, rnd):
+    """v338 (Lücke 79) der Kampf zwischen den Kriegen kostet Budget, setzt kleine Reize bei den Zielen und bei Zielen in Syrien bei
+    Russland und löst gelegentlich Vergeltung aus. Monatlich (S)."""
+    if s.datum.toordinal() % 28 >= 7 or not kzk(s): return
+    s.land["kzk_kosten"] = s.land.get("kzk_kosten", 0.0) + 0.5 / 12          # 0,5 Mrd. im Jahr (S)
+    reiz_bedrohung(s, "Hisbollah", 1.0, rot=True); s.beziehung["Russland"]["reize"].append([-1.0])
+    if rnd.random() < 0.05: _anschlag_aerger(s, 10, "Hisbollah"); s.melde("Vergeltung für den Kampf zwischen den Kriegen")
