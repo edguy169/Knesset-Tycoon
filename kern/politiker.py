@@ -533,18 +533,103 @@ def groll_in_verhandlungen(s):
         ch = chef(s, _V.HAUPT[f])
         if ch: _V.CH[f] = dict(_V.CH[f], name=ch["name"], typ=ch["typ"], anteil=ch["anteil"])
 
+BINDUNG_TYP = {"Loyalist": 2.0, "Karrierist": 0.5, "Egoist": 1.0, "Überzeugter": 2.0, "Volkstribun": 1.0, "Strippenzieher": 1.0}
+INHALT_TYP = {"Loyalist": 1, "Karrierist": 0.5, "Egoist": 0.5, "Überzeugter": 2, "Volkstribun": 1, "Strippenzieher": 1}
+AMT_TYP = {"Loyalist": 1, "Karrierist": 2, "Egoist": 1.5, "Überzeugter": 0.5, "Volkstribun": 0.5, "Strippenzieher": 1.5}
+STUFE_W = {30: 3, 15: 2, 5: 1}
+
+def _chance_reg(s, partei):
+    """Ü: Partei des Ministerpräsidenten 1, Kandidat oder sein Lager 0,5, sonst 0,2 (S)."""
+    f = FRAKTION_DER_PARTEI.get(partei)
+    koal = s.regierung.get("koalition") or ()
+    if f and koal and f == koal[0]: return 1.0
+    if f and (f in _V.KANDIDAT or any(_V.LAGER.get((f, k)) for k in _V.KANDIDAT)): return 0.5
+    return 0.2
+
+def summe_beitritt(s, p, partei, angebot=0.0):
+    """v338 (Lücke 39, Doc Summe beim Beitritt). None heißt, er kommt nicht (Groll ab 30, Milieu −1 oder −2 außer Pragmatische)."""
+    if partei not in A.POS or p["groll_partei"].get(partei, 0) >= 30: return None
+    m = p["milieu"]; ziel = A.ZIEL.get(partei) or []
+    rel = sum(A.REL[m].get(z, 0) for z in ziel) / len(ziel) if ziel and m in A.REL else 0.0
+    if rel <= -1 and p["anteil"] != "pragmatisch": return None
+    if A.TYP.get(partei) == "Klientel" and m not in ziel: return None
+    gew = {a: STUFE_W.get(_stufe_milieu(m, a), 1) if m in W.M.D["gewichte"] else 1 for a in "SNRWF"}
+    d = sum(gew[a] * abs(A.POS[partei][a] - p["pos"][a]) for a in "SNRWF") / sum(gew.values())
+    if p["anteil"] == "kompromisslos" and m in W.M.D["spannen"] and not all(W.M.D["spannen"][m][a][0] <= A.POS[partei][a] <= W.M.D["spannen"][m][a][1] for a in "SNRWF"): return None
+    naehe = max(-20.0, min(20.0, 20 * (1 - d / 50))) * INHALT_TYP.get(p["typ"], 1)
+    s_ = naehe + 5 * rel
+    f = FRAKTION_DER_PARTEI.get(partei); sitze = _V.SITZE.get(f, 0) if f else 0
+    aemter = sitze / 61 * 10 * _chance_reg(s, partei)
+    rang = sum(1 for q in aktive(s, partei) if q is not p and pw(q) > pw(p))
+    aussicht = 20 * AMT_TYP.get(p["typ"], 1) if rang + 1 < aemter else 0.0
+    s_ += max(aussicht, angebot * AMT_TYP.get(p["typ"], 1))
+    if partei == p["partei"]: s_ += 10 * BINDUNG_TYP.get(p["typ"], 1)
+    ch = chef(s, partei)
+    s_ -= (p["groll_partei"].get(partei, 0) + (p["groll_person"].get(ch["name"], 0) if ch else 0)) / 4
+    return s_
+
+def _nimmt(s, partei, p):
+    """Chef und Rivalen beim Anwerben. Rivale ist, wer mindestens 80 % vom Politikerwert des Chefs hat."""
+    ch = chef(s, partei)
+    if not ch or pw(p) < 0.8 * pw(ch): return True
+    t = ch["typ"]
+    if t in ("Egoist", "Volkstribun"): return False
+    if t in ("Karrierist", "Strippenzieher"): return p["bek"] / 20 * 5 > 20 * AMT_TYP.get(t, 1) * 0.3   # (S) Mobilisierung gegen Risiko
+    if t == "Überzeugter": return sum(abs(ch["pos"][a] - p["pos"][a]) for a in "SNRWF") / 5 <= 25
+    return True
+
 def eintritte(s):
-    """Parteilose suchen alle 4 Wochen eine Partei, aber nur in den 26 Wochen vor dem Ereignis Listen einer Knessetwahl (Eintritt).
-    Übergang: die nächste passende Partei statt der Summe beim Beitritt."""
+    """v338 (Lücke 39) Parteilose suchen alle 4 Wochen in den 26 Wochen vor dem Ereignis Listen die Partei mit der höchsten Summe
+    beim Beitritt ab 0, mit verdecktem Wert je Paar. Parteien mit Rat nehmen niemanden, der schon in einer anderen Partei war (Ü:
+    Shas und UTJ nehmen keine Parteilosen). Dazu wirbt der Computer jederzeit, wenn er weniger Politiker hat als die Hälfte seiner Sitze."""
+    if s.datum.toordinal() % 28 >= 7: return
     t = s.termine.get("knesset")
-    if not t: return
-    listen_ev = t - datetime.timedelta(weeks=16)
-    if not (listen_ev - datetime.timedelta(weeks=26) <= s.datum <= listen_ev): return
-    for p in aktive(s):
-        if p["partei"] is not None or p["amt"] == "Staatspräsident": continue
-        if p.get("abkuehlung") and str(s.datum) < p["abkuehlung"]: continue
-        if p["typ"] in ("Egoist", "Volkstribun") and p["bek"] >= 60: continue   # ohne Angebot nur, wenn er nicht gründen kann
-        alt = [q for q in A.POS if passt(p, q) and FRAKTION_DER_PARTEI.get(q) and q not in ("Shas", "UTJ")]
-        if not alt: continue
-        ziel = min(alt, key=lambda q: sum(abs(A.POS[q][a] - p["pos"][a]) for a in "SNRWF"))
-        p["partei"] = ziel; p["fraktion"] = FRAKTION_DER_PARTEI.get(ziel); s.melde(f"{p['name']} tritt {ziel} bei")
+    vd = s.__dict__.setdefault("verdeckt_beitritt", {})
+    def hv(p, q):
+        k = (p["name"], q)
+        if k not in vd: vd[k] = 0.5 * (s.zufall.uniform(-10, 10) + s.zufall.uniform(-10, 10))
+        return vd[k]
+    fenster = False
+    if t:
+        listen_ev = t - datetime.timedelta(weeks=16)
+        fenster = listen_ev - datetime.timedelta(weeks=26) <= s.datum <= listen_ev
+    if fenster:
+        for p in aktive(s):
+            if p["partei"] is not None or p["amt"] == "Staatspräsident": continue
+            if p.get("abkuehlung") and str(s.datum) < p["abkuehlung"]: continue
+            if p["typ"] in ("Egoist", "Volkstribun") and p["bek"] >= 60: continue   # ohne Angebot nur, wenn er nicht gründen kann
+            werte = []
+            for q in A.POS:
+                if not FRAKTION_DER_PARTEI.get(q) or q in ("Shas", "UTJ"): continue
+                v = summe_beitritt(s, p, q)
+                if v is not None and v + hv(p, q) >= (5 if p["typ"] == "Strippenzieher" else 0): werte.append((v + hv(p, q), q))
+            for v, ziel in sorted(werte, reverse=True):
+                if not _nimmt(s, ziel, p): continue
+                p["partei"] = ziel; p["fraktion"] = FRAKTION_DER_PARTEI.get(ziel); s.melde(f"{p['name']} tritt {ziel} bei"); break
+    # Partei wirbt (Computer), höchstens einer je Partei und Jahr (S)
+    s.geworben = getattr(s, "geworben", {})
+    if getattr(s, "wahlen_gezaehlt", 0) < 1: return   # (S) die Startdaten 2015 gelten bis zur ersten Wahl
+    for f in _V.F:
+        partei = _V.HAUPT.get(f)
+        if not partei or not _V.SITZE.get(f) or partei not in A.POS: continue
+        if len(aktive(s, partei)) >= _V.SITZE[f] / 2: continue
+        if s.geworben.get(partei) and s.datum < s.geworben[partei]: continue
+        angebot = 20 * _chance_reg(s, partei)          # Zusage eines Amts nach der Wahl
+        best = None
+        for p in aktive(s):
+            if p["partei"] == partei or p["amt"] or p.get("chef") or p["amt"] == "Staatspräsident": continue
+            if p["partei"] and partei in ("Shas", "UTJ"): continue          # Partei mit Rat nimmt niemanden aus einer anderen Partei
+            if p.get("geworben_bis") and s.datum < p["geworben_bis"]: continue
+            if p.get("abkuehlung") and str(s.datum) < p["abkuehlung"]: continue   # 3 Jahre Abkühlung nach der Armee
+            neu = summe_beitritt(s, p, partei, angebot)
+            if neu is None: continue
+            alt = summe_beitritt(s, p, p["partei"]) if p["partei"] else 0.0
+            alt = alt if alt is not None else -99
+            v = neu + hv(p, partei) - alt
+            if v >= 0 and neu + hv(p, partei) >= 0 and _nimmt(s, partei, p) and (best is None or p["bek"] > best[1]["bek"]): best = (v, p)
+        if best:
+            p = best[1]; von = p["partei"]
+            p["partei"] = partei; p["fraktion"] = f; s.geworben[partei] = s.datum + datetime.timedelta(days=365)
+            p["geworben_bis"] = s.datum + datetime.timedelta(days=2 * 365)
+            s.zusagen = getattr(s, "zusagen", []) + [{"partei": partei, "partner": partei, "person": p["name"], "art": "Amt", "seit": s.datum}]
+            s.melde(f"{partei} wirbt {p['name']}" + (f" von {von}" if von else "") + " mit der Zusage eines Amts")
