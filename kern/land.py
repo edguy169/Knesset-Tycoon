@@ -381,6 +381,8 @@ def proteste(s, rnd):
         k = ("gesetz", m)
         if k in s.proteste:
             if aerg <= 5: del s.proteste[k]; s.melde(f"Protest {m} endet"); continue
+            g_p = (getattr(s, "letzter_aerger", {}) or {}).get(m, (None,))[0]
+            if g_p in A.G: from . import themen as _THP; _THP.setze_thema(s, g_p, "Protest", 1)   # v338 (Lücke 72) Thema so lange wie der Protest
             # Partner mit dem Milieu als Zielmilieu werden unzufriedener, 2 je Woche (v329, S)
             for f in (s.regierung.get("koalition") or ())[1:]:
                 if m in A.ZIEL.get(_V.HAUPT[f], []) and f in getattr(s, "zufrieden", {}): s.zufrieden[f] -= 2

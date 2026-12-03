@@ -190,5 +190,10 @@ def zufall(s, rnd):
     if rnd.random() < 1 / 26:
         from . import themen
         kand = [g for g in LD.A.G if LD.A.G[g]["achsen"] and next(iter(LD.A.G[g]["achsen"])) in ("R", "F")]
-        g = "Wehrdienst für Ultraorthodoxe" if "Wehrdienst für Ultraorthodoxe" in kand and rnd.random() < 0.5 else rnd.choice(kand)
+        # v338 (Lücke 73) das Gericht greift ein Gesetz auf, das weit von seiner Linie liegt (liberal und säkular), gewichtet nach dem Abstand
+        def weit(g_):
+            a_, e_ = next(iter(LD.A.G[g_]["achsen"].items()))
+            v_ = e_["start"] if e_["betrag"] else e_["opts"][e_["start"]][1]
+            return max(1.0, v_ + 60)
+        g = "Wehrdienst für Ultraorthodoxe" if "Wehrdienst für Ultraorthodoxe" in kand and rnd.random() < 0.5 else rnd.choices(kand, [weit(x) for x in kand])[0]
         s.melde("Urteil des Höchstgerichts"); themen.setze_thema(s, g, "Urteil", 4)

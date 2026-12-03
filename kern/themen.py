@@ -21,6 +21,17 @@ def neu(s):
 def _stand(g):
     a, e = next(iter(A.G[g]["achsen"].items())); return a, e
 def haltung_milieu(m, g):
+    """v338 (Lücke 72) Spürt eine Lebenslage das Gesetz direkt, zählt sie mit ihrem Anteil a, (1 minus a) mal Achse plus a mal Lebenslage."""
+    h = _haltung_achse(m, g)
+    from . import land as LD
+    lage = [(k, r) for k, gs in LD.LL_GESETZE.items() for g2, r in gs if g2 == g]
+    if not lage: return h
+    a = sum(LD.PROFIL[m][k] for k, r in lage) / 100 / len(lage)
+    rl = sum(r for k, r in lage) / len(lage)
+    x = (1 - a) * h + a * rl
+    return 0 if abs(x) < 0.25 else (1 if x > 0 else -1)
+
+def _haltung_achse(m, g):
     """+1, wenn das Milieu das Gesetz in Richtung +1 (höhere Stufe, mehr Betrag) bewegt sehen will, −1 umgekehrt, 0 nahe am Stand."""
     if g not in A.G or not A.G[g]["achsen"]:
         if g in A.KI_MIL and m in A.KI_MIL[g][0]: return A.KI_MIL[g][1]

@@ -280,3 +280,11 @@ def hoffnung(s, m):
         p = _V.HAUPT.get(f)
         if p in A.POS and m in (A.ZIEL.get(p) or []) and _V.SITZE.get(f) and kopf and _wille(f, kopf) > 0: return 5 * d
     return 0.0
+
+
+def ruhelage_jahr(s):
+    """v338 (Lücke 71, Doc Laune und Tempo Ruhelage) Die Ruhelage der Anteile folgt den Erstwählern, die den aktuellen Stand
+    mitbringen, etwa 2,5 % je Jahr (Anteil eines Jahrgangs an den Wahlberechtigten, S)."""
+    for m in W.MIL:
+        an = W.M.D["anteile"][m]; rl = s.ruhelage[m]
+        for a in ANT: rl[a] += 0.025 * (an[a] - rl[a])
