@@ -234,7 +234,9 @@ def milieu_anteile():
     """Stimmenanteil je Milieu und Partei aus dem Wählermodell."""
     R = W.M.R; out = {m: np.zeros(len(W.PARTEIEN)) for m in W.MIL}
     for g, (m, a) in enumerate(W.GRUPPEN):
-        out[m] += W.M.D["anteile"][m][a] * W.M.D["beteiligung"][m][a] * np.asarray(R["share_P"][g])
+        sp = np.asarray(R["share_P"][g], dtype=float)
+        if len(sp) < len(W.PARTEIEN): sp = np.concatenate([sp, np.zeros(len(W.PARTEIEN) - len(sp))])   # neue Partei vor dem nächsten Modelllauf
+        out[m] += W.M.D["anteile"][m][a] * W.M.D["beteiligung"][m][a] * sp
     return {m: v / v.sum() if v.sum() else v for m, v in out.items()}
 
 def verdruss_listen(s, alte_listen, neue_listen, letzte_wahl, regierung_parteien, sitz_parteien):

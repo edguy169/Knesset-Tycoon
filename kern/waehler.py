@@ -291,7 +291,7 @@ def bindung_nach_wahl(listen):
         for g, (mm, a) in enumerate(GRUPPEN):
             if mm != m: continue
             x = M.D["anteile"][m][a] * M.D["beteiligung"][m][a]
-            for j, p in enumerate(PARTEIEN): st[p] = st.get(p, 0.0) + x * float(R["share_P"][g, j])
+            for j, p in enumerate(PARTEIEN[:R["share_P"].shape[1]]): st[p] = st.get(p, 0.0) + x * float(R["share_P"][g, j])   # neue Partei vor dem Modelllauf
         lst = {}
         for p, v in st.items(): lst[liste_von.get(p, p)] = lst.get(liste_von.get(p, p), 0.0) + v
         anrechnung = {p: lst[liste_von.get(p, p)] for p in st}

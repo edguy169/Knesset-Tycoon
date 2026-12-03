@@ -413,7 +413,8 @@ def verdruss_bilanz(s, r, v, listen):
         for g, (mm, a) in enumerate(W.GRUPPEN):
             if mm != m: continue
             k = W.M.D["anteile"][m][a]
-            for j, p in enumerate(W.PARTEIEN): anteil[p] = anteil.get(p, 0.0) + k * float(R["share_P"][g][j]); tot += k * float(R["share_P"][g][j])
+            sp = R["share_P"][g]
+            for j, p in enumerate(W.PARTEIEN[:len(sp)]): anteil[p] = anteil.get(p, 0.0) + k * float(sp[j]); tot += k * float(sp[j])   # neue Partei vor dem nächsten Modelllauf
         if tot <= 0: continue
         sh = {p: x / tot for p, x in anteil.items()}
         d = 0.0
