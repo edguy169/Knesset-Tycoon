@@ -10,7 +10,7 @@ def neues_spiel(startwert=0):
     s = Spielstand(datum=datetime.date(2015, 1, 5), startwert=startwert)
     s.termine["knesset"] = datetime.date(2015, 3, 17)
     s.regierung = {"kopf": "Likud", "koalition": ("Likud", "YB", "JH"), "uebergang": True}
-    s.erledigt = {}; milieus.neu(s); s.umfragen = []; politiker.neu(s); land.neu(s); bevoelkerung.neu(s); kommunal.neu(s); rotelinien.neu(s); themen.neu(s)
+    s.erledigt = {"Berufsarmee": -1}; milieus.neu(s); s.umfragen = []; politiker.neu(s); land.neu(s); bevoelkerung.neu(s); kommunal.neu(s); rotelinien.neu(s); themen.neu(s)
     from . import profil, mobil, finanzen; profil.neu(s); mobil.politiker(s); finanzen.neu(s); s.sitze_vor_wahl = dict(finanzen.STICHTAG_2015); mobil.sichtbarkeit(s)
     from . import umfragen; umfragen.neu(s)
     from . import personen; personen.neu(s)
@@ -131,6 +131,7 @@ def woche(s):
     politiker.woche(s, s.zufall)
     # Öffentliche Umfrage alle 4 Wochen, in der Wahlkampffrist jede Woche (v337 F)
     if (s.datum.toordinal() % 28 < 7 or getattr(s, "wk", None)) and not s.regierung.get("uebergang"): umfrage(s)
+    if s.datum.toordinal() % 28 < 7: land.haltung_wirkung(s)   # v338 Haltung aus Wirkung und Eigennutz
     from . import umfragen; umfragen.woche(s)
     if "personen" not in AUS:
         from . import personen; personen.woche(s, s.zufall)   # v337 (G, I)

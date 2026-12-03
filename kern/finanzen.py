@@ -2,6 +2,7 @@
 Gerechnet in Schekel. Vereinfachungen gegenüber dem Doc sind mit Ü markiert, Schätzwerte mit S.
 Ü insgesamt: Mitglieder je Milieu statt je Milieu und Anteil, keine Rücklage, keine Stadträte im Monatsgeld,
 Großspenden und Staatskontrolleur kommen mit den Skandalen."""
+from . import sitze as _SZ
 import math
 from . import waehler as W, modell as MM
 
@@ -213,7 +214,7 @@ def nach_wahl(s, ergebnis_listen, anteile):
             else: geld = 0.0
             f["konto"] += geld - f["vorschuss"]; f["vorschuss"] = 0.0
             if nn and nn < alt: _zugang(f, p, (alt - nn) * stimmen_je_sitz * 0.002)
-            elif not nn and anteile.get(L, 0) >= 0.0325 * 2 / 3: _zugang(f, p, 4 * stimmen_je_sitz * 0.002)
-            elif not nn and anteile.get(L, 0) < 0.0325 / 3:
+            elif not nn and anteile.get(L, 0) >= _SZ.HUERDE * 2 / 3: _zugang(f, p, 4 * stimmen_je_sitz * 0.002)
+            elif not nn and anteile.get(L, 0) < _SZ.HUERDE / 3:
                 for m in f["mitglieder"]: f["mitglieder"][m] *= 0.75
     gebaeude_pruefen(s)

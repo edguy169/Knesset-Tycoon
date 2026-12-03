@@ -16,6 +16,20 @@ NUR_KI = {"Rentenzuschlag für Einwanderer":"Wirtschaft und Soziales","Zuweisung
           "Förderprogramm für arabische und drusische Gemeinden":"Inneres","Bebauungspläne für arabische und drusische Orte":"Bau, Verkehr und Infrastruktur"}
 G = {g: e for g, e in G.items() if all(v["betrag"] or v["start"] is not None for v in e["achsen"].values())}
 for g, r in NUR_KI.items(): G[g] = {"ressort": r, "achsen": {}}
+# v338 (Lücke 8) fehlende Gesetze aus der Gesetzesliste
+G["Sperrklausel"] = {"ressort": "Inneres", "achsen": {"F": {"betrag": False, "opts": [["1 %", -80.0], ["1,5 %", -50.0], ["2 %", -20.0],
+                     ["3,25 %", 40.0], ["4 %", 70.0]], "start": 3}}}
+SPERR_WERTE = [0.01, 0.015, 0.02, 0.0325, 0.04]
+G["Öffentliche Diplomatie und Diaspora"] = {"ressort": "Außen", "achsen": {"N": {"betrag": True, "start": 20.0}}}
+G["Berufsarmee"] = {"ressort": "Verteidigung", "achsen": {}}
+# Beträge ohne starke Achse, Haltung aus der Wirkung (Achsenwerte je Option, Wirkung statt Achse), jede Stufe 10 % des Betrags
+WIRKUNG = {"Forschung und Innovation": "Bildung", "Polizeibudget": "Inneres", "Straßen und Bahn": "Bau, Verkehr und Infrastruktur",
+           "Förderung erneuerbarer Energien": "Bau, Verkehr und Infrastruktur"}
+for g, r in WIRKUNG.items(): G[g] = {"ressort": r, "achsen": {}}
+HALTUNG_DYN = {}                       # Gesetz -> Partei -> Richtung, monatlich aus dem Land (Wirkung, Eigennutz)
+FEST = {"Berufsarmee": ({"Zehut": 1}, -1)}   # feste Haltung 2015, nur Zehut dafür, alle anderen und neue Parteien dagegen
+GRUND61 = {"Nationalstaatsgesetz", "Staat aller Bürger", "gemeinsamer Staat mit gleicher Staatsbürgerschaft", "Sperrklausel",
+           "Richterwahl und Gerichte"}   # Gesetzesliste, Spalte 61 Stimmen
 TOL = 10.0  # Betrag: egal innerhalb von 10 Punkten (S)
 BETRAG_MAX = 30.0  # Betrag: wie viel zählt höchstens (S, neu im Test)
 
@@ -47,6 +61,8 @@ def wunsch(p, g):
     return r, w(p, best) * abs(ax[best]["opts"][ideal][1] - ax[best]["opts"][s0][1]) / 100, best
 
 def haltung(p, g):
+    if g in FEST: return FEST[g][0].get(p, FEST[g][1])
+    if g in WIRKUNG or (g in HALTUNG_DYN and p in HALTUNG_DYN[g]): return HALTUNG_DYN.get(g, {}).get(p, 0)
     if g in KI: return KI[g].get(p, 0)
     return wunsch(p, g)[0]
 

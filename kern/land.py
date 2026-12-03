@@ -35,7 +35,7 @@ WACHSTUM = [("Mehrwertsteuer", -1, "leicht", 1), ("Einkommensteuer niedrig und m
             ("Wohnungsbau", 1, "", 1), ("Schulbudget", 1, "", 4), ("Hochschulbudget", 1, "", 4),
             ("Kinderbetreuung", 1, "", 1), ("Läden am Schabbat", 1, "leicht", 1),
             ("Preisaufsicht für Grundprodukte", -1, "leicht", 1), ("Wehrdienstdauer", -1, "leicht", 1),
-            ("Gasrahmen", 1, "", 4)]
+            ("Gasrahmen", 1, "", 4), ("Forschung und Innovation", 1, "", 4), ("Straßen und Bahn", 1, "leicht", 1)]
 ARBEITSLOS = [("Arbeitslosengeld und Grundsicherung", 1, "leicht"), ("Mindestlohn", 1, "leicht"),
               ("Renteneintrittsalter", 1, ""), ("Subventionen", -1, ""), ("Arbeitspflicht in der Grundsicherung", -1, ""),
               ("Kinderbetreuung", -1, ""), ("Wehrdienstdauer", -1, "")]
@@ -54,7 +54,10 @@ BUDGET = {"Verteidigungsbudget": 56.1, "Schulbudget": 50.0, "Gesundheitsbudget":
           "Subventionen": 5.0, "Kinderbetreuung": 3.0, "Mutterschaftsurlaub": 3.0, "Förderung religiöser Einrichtungen": 1.5,
           "Baubudget für Gemeinden in Judäa und Samaria": 1.0, "Eingliederungshilfe für Einwanderer": 1.5,
           "Ausgleich für Reservisten": 1.0, "Rentenzuschlag für Einwanderer": 1.0, "Zuweisungen an die Städte": 4.0,
-          "Förderprogramm für arabische und drusische Gemeinden": 3.0}
+          "Förderprogramm für arabische und drusische Gemeinden": 3.0,
+          # v338 (Lücke 8) Polizei Doc, Rest (S)
+          "Polizeibudget": 10.0, "Forschung und Innovation": 1.6, "Straßen und Bahn": 14.0, "Förderung erneuerbarer Energien": 0.3,
+          "Öffentliche Diplomatie und Diaspora": 0.13}
 STEUER = {"Mehrwertsteuer": 76.0, "Einkommensteuer niedrig und mittel": 45.0, "Einkommensteuer hoch": 15.0,
           "Unternehmenssteuer": 25.0, "Gesundheitssteuer untere Stufe": 10.0, "Gesundheitssteuer obere Stufe": 10.0,
           "Nationalversicherung untere Stufe": 12.0, "Nationalversicherung obere Stufe": 13.0,
@@ -148,6 +151,7 @@ def jahresende(s):
     ein = steuern + hilfe + sonst
     L["steuern"], L["hilfe_usa"], L["sonstige"] = steuern, hilfe, sonst
     aus = (325.7 - 30.6) * bev + sum(v * (verhaeltnis(s, g) - 1) for g, v in BUDGET.items() if g in A.G)
+    if s.erledigt.get("Berufsarmee") == 1: aus += 8.0 * bev   # v338 Sold der Berufsarmee (S)
     schuld_mrd = L["schuld"] / 100 * L["bip"]
     L["bip"] = 1140.0 * wl * (1 + 0.02) ** (s.datum.year - 2015 + 1)     # nominal mit 2 % Bevölkerung (Ü), real über die Wirtschaftslage
     zinsen = schuld_mrd * L["zins_schnitt"] / 100
@@ -183,9 +187,17 @@ def soziales(s):
         z *= (L["arbeitslos"] / 5.3) ** 0.5
         s.armut[m] += _h(1) * (z - s.armut[m])
         zg = GEWALT0[m] * (s.armut[m] / ARMUT0[m]) ** 0.5
+        if "Polizeibudget" in A.G: zg *= verhaeltnis(s, "Polizeibudget") ** -0.5     # v338 Chalfin und McCrary
         for g, p in GEWALT_STUFEN:
             if g in A.G: zg *= 1 + p * stufen(s, g)
         s.gewalt[m] += _h(1) * (zg - s.gewalt[m])
+    # v338 Zustand von Straßen und Bahn (Start 60, S), Anteil der Erneuerbaren (Start 2 %) und Ausstoß (Start 100, S)
+    L.setdefault("infra", 60.0); L.setdefault("erneuerbar", 2.0); L.setdefault("ausstoss", 100.0)
+    zi = min(100.0, 60 * verhaeltnis(s, "Straßen und Bahn") ** 0.5); L["infra"] += _h(2) * (zi - L["infra"])
+    ze = min(60.0, 2.0 * verhaeltnis(s, "Förderung erneuerbarer Energien") ** 1.5 * (1 + 0.1 * (s.datum.year - 2015)))
+    L["erneuerbar"] += _h(2) * (ze - L["erneuerbar"])
+    za = 100 * (L["wlage"] / 66.3) * (100 - L["erneuerbar"]) / 98; L["ausstoss"] += _h(1) * (za - L["ausstoss"])
+    if s.erledigt.get("Berufsarmee") == 1: L["welt"] += 0.5 * WOCHE / 52   # mehr Arbeitskräfte (S)
     zv = min(100.0, 60 * verhaeltnis(s, "Gesundheitsbudget") ** 0.25 * verhaeltnis(s, "Zuzahlungen") ** -0.1)
     if L["einsatz"] == "gross": zv -= 10
     L["versorgung"] += _h(1) * (zv - L["versorgung"])
@@ -443,12 +455,13 @@ def bewerten(s, a, wahl):
 # ---- Druck durch schlechte Kennzahlen (Wählermodell) ----
 VERBESSERT = {"arbeitslos": [("Subventionen", 1), ("Kinderbetreuung", 1)],
               "inflation": [("Mehrwertsteuer", -1)],
-              "wachstum": [("Unternehmenssteuer", -1), ("Wohnungsbau", 1)],
+              "wachstum": [("Unternehmenssteuer", -1), ("Wohnungsbau", 1), ("Forschung und Innovation", 1)],
               "armut": [("Arbeitslosengeld und Grundsicherung", 1), ("Kindergeld", 1), ("Mindestlohn", 1)],
               "versorgung": [("Gesundheitsbudget", 1)],
               "defizit": [("Mehrwertsteuer", 1)],
               "wohnen": [("Wohnungsbau", 1), ("Grunderwerbsteuer für Investoren", 1)],
-              "sicherheit": [("Verteidigungsbudget", 1)]}
+              "sicherheit": [("Verteidigungsbudget", 1)],
+              "gewalt": [("Polizeibudget", 1)], "infra": [("Straßen und Bahn", 1)], "ausstoss": [("Förderung erneuerbarer Energien", 1)]}
 def _d(wert, ab, voll): return max(0.0, min(1.0, (wert - ab) / (voll - ab)))
 def druck(s):
     L = s.land
@@ -456,7 +469,9 @@ def druck(s):
            "wachstum": _d(-L["wachstum"], -1, 2), "versorgung": _d(-L["versorgung"], -50, -30),
            "armut": max(_d(s.armut[m] - ARMUT0[m], 2, 8) for m in MIL),
            "defizit": 1.0 if L["defizit"] > 4 else 0.0,           # Pflicht über 4 %
-           "wohnen": max(druck_milieu(s, m)["wohnen"] for m in MIL), "sicherheit": max(druck_milieu(s, m)["sicherheit"] for m in MIL)}
+           "wohnen": max(druck_milieu(s, m)["wohnen"] for m in MIL), "sicherheit": max(druck_milieu(s, m)["sicherheit"] for m in MIL),
+           "gewalt": max(druck_milieu(s, m)["gewalt"] for m in MIL), "infra": _d(-L.get("infra", 60.0), -50, -30),
+           "ausstoss": _d(L.get("ausstoss", 100.0), 110, 130)}   # v338, Ausstoß (S)
     return out
 
 def druck_gesetze(s, ressorts, f=None):
@@ -537,6 +552,9 @@ def grundwert_usa(s):
     if not koal: return
     ps = A.POS[_V.HAUPT[koal[0]]]["S"]
     z = 55 - 0.15 * ps if s.status["washington"] == "Demokraten" else 55 + 0.1 * ps
+    # v338 Öffentliche Diplomatie, plus 2 mal log2 (Betrag durch Start), zwischen −4 und +4, auch für die EU
+    h = max(-4.0, min(4.0, 2 * math.log2(verhaeltnis(s, "Öffentliche Diplomatie und Diaspora")))) if "Öffentliche Diplomatie und Diaspora" in A.G else 0.0
+    z += h; e = s.beziehung["EU"]; e["grund"] += h - s.land.get("hasbara", 0.0); s.land["hasbara"] = h
     b = s.beziehung["USA"]; b["grund"] += _h(1) * (z - b["grund"])
 
 # ---- Zufriedenheit der Lebenslagen (v330, Mechanismus des Originals, Zahlen neu) ----
@@ -708,3 +726,63 @@ def gewalt_innen(s, rnd):
                 if m2 != m: s.reize.append([m2, -5.0, "regierung", 0.0, 1.0]) if False else None
 
 def wochen_chance(p_jahr): return 1 - (1 - min(0.99, p_jahr)) ** (1 / 52)
+
+
+# ---- v338 (Lücke 8) Haltung aus der Wirkung und Eigennutz bei der Sperrklausel, monatlich ----
+def haltung_wirkung(s):
+    """Doc Achsenwerte je Option, Wirkung statt Achse. Mehr will eine Partei, je stärker ihre Milieus spüren, was das Gesetz bewegt.
+    Ab Signal 1 will sie mehr (S). Über 4 % Defizit will niemand mehr, Parteien mit Marktlinie wollen dann weniger (S)."""
+    L = s.land; H = A.HALTUNG_DYN
+    for g in A.WIRKUNG: H[g] = {}
+    for p in A.POS:
+        z = A.ZIEL.get(p) or []
+        if not z: continue
+        sig = {"Polizeibudget": max(s.gewalt[m] / GEWALT0[m] for m in z if m in GEWALT0) - 0.2 if any(m in GEWALT0 for m in z) else 0.0,
+               "Straßen und Bahn": (sum(PROFIL[m]["an"] for m in z if m in PROFIL) / max(1, len(z)) / 50
+                                    + (0.5 if "Säkulare Peripherie" in z else 0.0)) * (1 + max(0.0, 60 - L.get("infra", 60.0)) / 30) - 0.5,
+               "Forschung und Innovation": A.w(p, "W") / 2 * (1 + _d(-L["wachstum"], -3, -1)) - 0.5,
+               "Förderung erneuerbarer Energien": L.get("ausstoss", 100.0) / 110 * (1.0 if A.POS[p]["W"] < 0 else 0.7)}
+        for g, x in sig.items():
+            r = 1 if x >= 1 else 0
+            if L["defizit"] > 4: r = -1 if A.POS[p]["W"] >= 0 else 0
+            H[g][p] = r
+    sperrklausel(s)
+
+def _pfall(a, h): return 0.5 * (1 + math.erf((h * 100 - a) / (0.8 * math.sqrt(2))))
+
+def sperrklausel(s):
+    """Doc Sperrklausel, Eigennutz. Gefährdet über 20 % Chance zu scheitern, sicher unter 5 %, nach der letzten öffentlichen Umfrage."""
+    from .regierung import FRAKTION_DER_LISTE
+    g = "Sperrklausel"; ax = A.G[g]["achsen"]["F"]; c = ax["start"]; W_ = A.SPERR_WERTE
+    um = getattr(s, "umfrage_anteile", None) or getattr(s, "umfrage_echt", None)
+    if not um: return
+    an = {}
+    for L_, a in um.items():
+        f = FRAKTION_DER_LISTE.get(L_)
+        if f: an[f] = an.get(f, 0.0) + 100 * float(a)
+    H = A.HALTUNG_DYN.setdefault(g, {}); A.SPERR_ROT = set()
+    for f, a in an.items():
+        p = _V.HAUPT.get(f)
+        if p not in A.POS: continue
+        n = len(W_); ideal = min(range(n), key=lambda i: sum(A.w(p, x) * (ax["opts"][i][1] - A.POS[p][x]) ** 2 for x in ["F"]))
+        gef = [_pfall(a, h) > 0.2 for h in W_]
+        wunsch = ideal
+        if not gef[c]:
+            if any(gef[i] for i in range(c + 1, n)): A.SPERR_ROT.add(p)
+            erste = next((i for i in range(n) if gef[i]), n)
+            wunsch = min(wunsch, erste - 1)
+            typ = _V.CH.get(f, {}).get("typ")
+            if typ in ("Karrierist", "Egoist") and ideal + 1 < n and _pfall(a, W_[ideal + 1]) < 0.05 \
+               and any(_pfall(b, W_[ideal + 1]) > 0.2 for f2, b in an.items() if f2 != f): wunsch = ideal + 1
+        else:
+            sicher = [i for i in range(n) if not gef[i]]
+            if sicher: wunsch = max(ideal - 2, min(ideal, max(sicher)))
+        H[p] = 0 if wunsch == c else (1 if wunsch > c else -1)
+
+def huerde_setzen(s):
+    """Beschlossene Sperrklausel gilt ab der nächsten Wahl, auch für Umfragen und die Rechnung der Listen."""
+    import sys
+    from . import sitze as SZ
+    SZ.HUERDE = A.SPERR_WERTE[A.G["Sperrklausel"]["achsen"]["F"]["start"]]
+    if "block3" in sys.modules: sys.modules["block3"].HUERDE = SZ.HUERDE * 100
+    s.melde(f"Sperrklausel jetzt {SZ.HUERDE * 100:.2f} %")

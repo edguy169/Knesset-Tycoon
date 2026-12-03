@@ -49,7 +49,7 @@ def faktoren(s, von, nach):
         arb = LD.PROFIL[von]["an"] + LD.PROFIL[von]["se"]
         f *= s.bildung[von] / 100                                   # Fähigkeit
         f *= 1.0                                                    # Gelegenheit, Anteil der Arbeit (Profil noch fest, Ü)
-        if "Wehrdienst für Ultraorthodoxe" in LD.A.G: f *= {0: 0.95, 1: 1.0, 2: 1.1}.get(int(LD._opt_index(s, "Wehrdienst für Ultraorthodoxe")), 1.0)
+        if "Wehrdienst für Ultraorthodoxe" in LD.A.G: f *= {0: 0.95, 1: 1.0, 2: 1.1}.get(2 if s.erledigt.get("Berufsarmee") == 1 else int(LD._opt_index(s, "Wehrdienst für Ultraorthodoxe")), 1.0)   # v338 Berufsarmee zählt wie Freistellung
         f *= (1 / LD.verhaeltnis(s, "Förderung religiöser Einrichtungen")) ** 0.5
     elif nach in ("Traditionelle", "säkular") and von in ("Nationalreligiöse", "Traditionelle"):
         f *= (LD.ARMUT0[von] / s.armut[von]) ** 0.5

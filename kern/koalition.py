@@ -65,6 +65,7 @@ def abstimmen(s):
     aussen = {q: stimme_aussen(s, q, g, d) for q, n in sz.items() if q not in koal and n}
     ja += sum(sz[q] for q, x in aussen.items() if x == "ja"); nein += sum(sz[q] for q, x in aussen.items() if x == "nein")
     durch = ja > nein   # v337 (Lücke 11) Mehrheit der Abstimmenden, Enthaltung und Fernbleiben zählen nicht
+    if g in GZ.A.GRUND61 and ja < 61: durch = False   # v338 Grundgesetze und Sperrklausel brauchen 61 Stimmen
     if durch and (g, d) in getattr(s, "_druck_kand", set()):
         # v333: unter Druck beschlossen, ein Jahr lang wird die Gegenrichtung nicht aus den Prioritäten eingebracht (S)
         s.druck_zuletzt = getattr(s, "druck_zuletzt", {}); s.druck_zuletzt[g] = s.datum + datetime.timedelta(days=365)
@@ -75,6 +76,7 @@ def abstimmen(s):
         ax = GZ.A.G[g]["achsen"]
         vorher = {a: (e["start"] if e["betrag"] else e["opts"][e["start"]][1]) for a, e in ax.items()}
         GZ.anwenden(g, d, s.erledigt)
+        if g == "Sperrklausel": from . import land as _LD; _LD.huerde_setzen(s)
         s._d = d; _n = len(s.reize); milieus.beschluss(s, g, vorher)
         from . import beliebtheit; beliebtheit.gesetz(s, g, _n)
         from . import themen; themen.empoerung_beschluss(s, g, d)

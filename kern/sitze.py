@@ -9,7 +9,10 @@ def dhondt(votes, seats):
     return alloc
 
 
-def bader_ofer(votes, others=0.0, threshold=0.0325, seats=120, agreements=()):
+HUERDE = 0.0325   # v338 Sperrklausel, ändert sich mit dem Gesetz
+
+def bader_ofer(votes, others=0.0, threshold=None, seats=120, agreements=()):
+    if threshold is None: threshold = HUERDE
     """votes: Liste -> Stimmen. others: Stimmen für Listen außerhalb des Modells.
     agreements: Paare von Listen, die bei den Restsitzen als eine zählen."""
     valid = sum(votes.values()) + others

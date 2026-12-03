@@ -11,7 +11,7 @@ BETRAG_SCHRITT = 10.0   # (S) Übergang, eine Stufe bei Beträgen verschiebt den
 def richtung(f, g, erledigt):
     """Wohin will die Fraktion f das Gesetz bewegen (+1, -1, 0)? Erledigte Kerninteressen zählen für die Seite, die gewonnen hat, nicht mehr."""
     h = A.haltung(_V.HAUPT[f], g)
-    if any(e["betrag"] for e in A.G[g]["achsen"].values()): return h  # Beträge sind nie erledigt
+    if any(e["betrag"] for e in A.G[g]["achsen"].values()) or g in A.WIRKUNG: return h  # Beträge sind nie erledigt
     return 0 if erledigt.get(g) == h and h != 0 else h
 
 def wert(f, g, d, erledigt):
@@ -19,6 +19,7 @@ def wert(f, g, d, erledigt):
     p = _V.HAUPT[f]; h = richtung(f, g, erledigt)
     if h == 0 or h == d: return 0.0, False
     if A.ki_eigen(p, g): return -30.0, True
+    if g == "Sperrklausel" and d > 0 and p in getattr(A, "SPERR_ROT", ()): return -30.0, True   # v338 Eigennutz wie Kerninteresse
     ax = list(A.G[g]["achsen"]) or ["R"]
     st = max(A.w(p, a) for a in ax)
     k = {3: 20, 2: 10, 1: 0}[st]
@@ -37,7 +38,8 @@ def farbe(f, g, d, erledigt, stufe):
 def anwenden(g, d, erledigt):
     """Das Gesetz geht durch und bewegt sich eine Stufe in Richtung d."""
     ax = A.G[g]["achsen"]
-    if g in A.KI and not ax: erledigt[g] = d; return
+    if g in A.WIRKUNG: erledigt[g] = erledigt.get(g, 0) + d; return      # v338 Betrag ohne Achse, Stufen zählen weiter
+    if not ax and (g in A.KI or g in A.FEST): erledigt[g] = d; return
     for a, e in ax.items():
         if e["betrag"]: e["start"] += d * BETRAG_SCHRITT
         else: e["start"] = max(0, min(len(e["opts"]) - 1, e["start"] + d))
