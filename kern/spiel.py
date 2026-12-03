@@ -35,6 +35,14 @@ def umfrage(s, befragte=500):
     t = sum(roh.values()); roh = {L: a / t for L, a in roh.items()}
     sitze = wahl.knessetwahl(roh, waehler.ANDERE_ANTEIL, waehler.ABKOMMEN)
     s.umfragen.append((s.datum.isoformat(), sitze)); s.umfrage_anteile = roh
+    # v338 (neue Lücke 107) Sitze je Partei in der letzten Umfrage, für Kreditrahmen neuer Listen und Kosten gemeinsamer Listen.
+    # Listensitze nach den Knessetsitzen der Partner geteilt, plus ein halber je Partner (Ü)
+    from . import finanzen as _FI
+    ks = _FI.partei_sitze(s); ups = {}
+    for L, n in sitze.items():
+        ps = (listen or {}).get(L, [L]); g = {p: ks.get(p, 0) + 0.5 for p in ps}; t = sum(g.values())
+        for p in ps: ups[p] = n * g[p] / t
+    s.umfrage_partei_sitze = ups
     from . import mobil
     if "wirk" not in AUS: mobil.wirksamkeit(s, roh)
 

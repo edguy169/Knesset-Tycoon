@@ -62,15 +62,22 @@ def start(s, listen, wahltag):
         s.wk["w"][L] = dict(feld={}, feld_rest={}, netz={}, netz_rest={})
 
 def _bezahlen(s, ps, betrag):
-    """Die Partner zahlen nach ihren Sitzen, bei Gleichstand gleich (Ü statt sicherer Plätze). Fehlt Geld, Kredit."""
+    """v338 (Lücke 85) Die Partner zahlen nach ihrem Anteil an den sicheren Plätzen der Liste, angenähert über ihre Sitze in der
+    letzten Umfrage nach Listenschlüssel (Stimmenanteil). Fehlt Geld, Kredit nach den normalen Regeln, den Rest zahlt, wer plant (ps[0])."""
+    u = getattr(s, "umfrage_partei_sitze", {}) or {}
     sitze = FI.partei_sitze(s)
-    gew = {p: sitze.get(p, 0) + 0.5 for p in ps}; t = sum(gew.values())
-    bezahlt = 0.0
+    gew = {p: u.get(p, sitze.get(p, 0)) for p in ps}
+    if sum(gew.values()) <= 0: gew = {p: 1.0 for p in ps}
+    t = sum(gew.values()); bezahlt = 0.0; rest = 0.0
     for p in ps:
         f = FI._konto(p, s); x = betrag * gew[p] / t
         if f["konto"] < x: FI.kredit(s, p, x - f["konto"])
-        y = min(x, max(0.0, f["konto"])); f["konto"] -= y; bezahlt += y
+        y = min(x, max(0.0, f["konto"])); f["konto"] -= y; bezahlt += y; rest += x - y
         f["werbung"].append((s.datum, y))
+    if rest > 0 and len(ps) > 1:   # den Rest zahlt, wer plant
+        f = FI._konto(ps[0], s)
+        if f["konto"] < rest: FI.kredit(s, ps[0], rest - f["konto"])
+        y = min(rest, max(0.0, f["konto"])); f["konto"] -= y; bezahlt += y; f["werbung"].append((s.datum, y))
     return bezahlt
 
 def woche(s):
@@ -90,7 +97,7 @@ def woche(s):
                 for m in W.MIL:
                     if m in ziele or not any(MM.REL_MIL.get(z, {}).get(m, 0) >= 1 for z in d["ziele"]): continue
                     if wm.get(m, 0) >= 0.05 * _mil(m) * 0.7: ziele.append(m)
-        mult = FI.werbe_mult(s, ps[0], d["agentur"])
+        mult = FI.werbe_mult(s, ps[0], d["agentur"], ps)
         geld = d["budget"] / rest_w
         # Agentur zahlen
         if d["agentur_kosten"]: _bezahlen(s, ps, d["agentur_kosten"])
@@ -171,7 +178,7 @@ def wirkung(s):
     if not wk: return
     regionen = list(W.M.D["regionen"])
     for L, d in wk["listen"].items():
-        Wd = wk["w"][L]; ue = FI.ueberlast(s, d["ps"][0])
+        Wd = wk["w"][L]; ue = FI.ueberlast_liste(s, d["ps"])   # v338 (Lücke 85)
         for m in W.MIL:
             tot = _mil(m) or 1.0
             zus = 0.0

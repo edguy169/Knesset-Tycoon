@@ -93,6 +93,8 @@ def woche(s):
         f = s.fin[p]
         # Unterhalt und Beiträge jede Woche
         f["konto"] -= unterhalt(f)
+        j = s.datum.year; a = f.get("ausgaben_jahr", (j, 0.0))   # v338 (Lücke 84) Unterhalt zählt zu den laufenden Ausgaben
+        f["ausgaben_jahr"] = (j, (a[1] if a[0] == j else 0.0) + unterhalt(f))
         f["abbau"] = [[u, w - 1] for u, w in f["abbau"] if w > 1]
         n = sum(f["mitglieder"].values())
         f["konto"] += n * s.beitrag / 52
@@ -174,9 +176,20 @@ def ueberlast(s, p):
     kap = ZENTRALE[f["zentrale"] - 1][0]
     return 1.0 if groesse <= kap else math.sqrt(kap / groesse)
 
-def werbe_mult(s, p, agentur):
-    """Agentur und Propaganda Center, der größere Aufschlag voll, der kleinere halb, gegenüber keiner Agentur (0,9)."""
-    a = agentur - 0.9; c = CENTER[s.fin[p]["center"]][2] if p in s.fin else 0.0
+def ueberlast_liste(s, ps):
+    """v338 (Lücke 85) Überlast einer gemeinsamen Liste aus allen Partnern zusammen."""
+    groesse = kap = 0.0
+    for p in ps:
+        f = s.fin.get(p)
+        if not f: continue
+        groesse += anhaenger(s, p) + 3 * sum(f["mitglieder"].values()); kap += ZENTRALE[f["zentrale"] - 1][0]
+    return 1.0 if not kap or groesse <= kap else math.sqrt(kap / groesse)
+
+def werbe_mult(s, p, agentur, ps=None):
+    """Agentur und Propaganda Center, der größere Aufschlag voll, der kleinere halb, gegenüber keiner Agentur (0,9).
+    v338 (Lücke 85) bei einer gemeinsamen Liste das beste Center der Partner."""
+    a = agentur - 0.9
+    c = max([CENTER[s.fin[q]["center"]][2] for q in (ps or [p]) if q in s.fin] or [0.0])
     return 0.9 + max(a, c) + 0.5 * min(a, c)
 
 def gebaeude_pruefen(s):
@@ -245,8 +258,10 @@ def ausgabengrenze_ok(s, p, kosten):
     sitze = partei_sitze(s).get(p, 0)
     grenze = 1.6 * 12 * 0.06 * s.fin_einheit * (sitze + 1) if sitze else 0.0
     j = s.datum.year
-    if f.get("ausgaben_jahr", (j, 0.0))[0] != j: f["ausgaben_jahr"] = (j, 0.0)
-    return f["ausgaben_jahr"][1] + kosten <= grenze and not f.get("gesperrt")
+    if f.get("ausgaben_jahr", (None, 0.0))[0] != j: f["ausgaben_jahr"] = (j, 0.0)
+    ok = f["ausgaben_jahr"][1] + kosten <= grenze and not f.get("gesperrt")
+    if ok: f["ausgaben_jahr"] = (j, f["ausgaben_jahr"][1] + kosten)
+    return ok
 
 def enttaeuschung(s, p, verlust_je_milieu):
     """Jeder Teil der Mitglieder verliert denselben Anteil wie seine Anhänger (Ü über den Ärger der Entscheidung, 1 % je Punkt,
