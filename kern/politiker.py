@@ -390,6 +390,8 @@ def nachfolge(s, partei, rnd, alt=None):
     neu_["chef"] = True; s.melde(f"{neu_['name']} wird Chef von {partei}")
     chef_wechsel(s, partei, alt, neu_)
 
+def _gesperrt(s, q): return bool(q.get("sperre_bis")) and s.datum.isoformat() < q["sperre_bis"]
+
 def chef_nach_wahl(s, rnd):
     """v338 (Lücke 41) Nach jeder Knessetwahl. Ein Loyalist tritt zurück, wenn die Partei mindestens ein Drittel ihrer Sitze verliert.
     Bei einer Partei mit Rat setzt der Rat den mit dem höchsten Politikerwert an die Spitze."""
@@ -397,7 +399,7 @@ def chef_nach_wahl(s, rnd):
     for partei in {p["partei"] for p in aktive(s) if p["partei"]}:
         ch = chef(s, partei)
         if partei in rat(s):
-            ps = sorted(aktive(s, partei), key=lambda p: -pw(p))
+            ps = sorted([q for q in aktive(s, partei) if not _gesperrt(s, q)], key=lambda p: -pw(p))   # v338 (Lücke 187)
             if ps and ch is not ps[0]:
                 if ch: ch["chef"] = False
                 ps[0]["chef"] = True; s.melde(f"Der Rat setzt {ps[0]['name']} an die Spitze von {partei}"); chef_wechsel(s, partei, ch, ps[0])
@@ -453,7 +455,7 @@ def herausforderungen(s, rnd):
         lw = getattr(s, "letzte_wahl", None)
         if bil > 0 and lw and s.datum < lw + datetime.timedelta(days=365): continue   # Schonfrist nach Wahlsieg
         schwach = bil < 0
-        kand = sorted(aktive(s, partei), key=lambda p: -pw(p))
+        kand = sorted([q for q in aktive(s, partei) if not _gesperrt(s, q) or q is ch], key=lambda p: -pw(p))   # v338 (Lücke 187) Gesperrte fordern nicht heraus
         favorit = next((p for p in kand if p is not ch), None)
         for p in kand:
             if p is ch: continue

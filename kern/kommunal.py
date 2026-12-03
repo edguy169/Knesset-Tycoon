@@ -489,10 +489,9 @@ def neuer_buergermeister(s, r, partei):
     if alt:
         q = PO.person(s, alt["name"])
         if q and q.get("amt") == "Bürgermeister": q["amt"] = None
-    kand = [q for q in PO.aktive(s, partei) if q.get("heimat") == r and not q.get("amt")]
-    if kand:
-        q = max(kand, key=PO.pw)
-    else:
+    # v338 (Lücke 186) Bürgermeister wird der Kandidat, der angetreten ist (ohne Amt, höchstens Bekanntheit 50, nicht Chef, nicht gesperrt)
+    q = kandidat(s, partei, r, groll=False)
+    if q is None:
         Rg = W.M.D["regionen"][r]
         ziel = A.ZIEL.get(partei) or list(Rg["anteile"])
         m = max(ziel, key=lambda x: Rg["anteile"].get(x, 0))

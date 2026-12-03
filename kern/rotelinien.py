@@ -19,15 +19,18 @@ AUSLOESER = {
     "Annexion": (lambda s: (_opt(s, "Zukunft von Judäa und Samaria") or 0) >= 4,
                  {"Hamas": 2, "Hisbollah": 1, "Iran": 1, "Judäa und Samaria": 3, "USA": (3, 1), "EU": 3, "Russland": 1, "Golfstaaten": 3,
                   "Ägypten und Jordanien": 3, "Autonomiebehörde": 3}),
-    "Siedlungsausbau": (lambda s: _opt(s, "Außenposten") == 2 or LD.verhaeltnis(s, "Baubudget für Gemeinden in Judäa und Samaria") >= 1.5,
+    "Siedlungsausbau": (lambda s: _opt(s, "Außenposten") == 2 or LD.verhaeltnis(s, "Baubudget für Gemeinden in Judäa und Samaria") >= 1.5
+                        or _opt(s, "Abzugsgesetz von 2005") == 1,   # v338 (Lücke 189) Nord-Samaria aufgehoben wie Siedlungsausbau
                  {"Judäa und Samaria": 2, "USA": (2, 1), "EU": 2, "Golfstaaten": 1, "Ägypten und Jordanien": 1, "Autonomiebehörde": 1}),
     "Tempelberg": (lambda s: _opt(s, "Jüdisches Gebet auf dem Tempelberg") == 0,
                  {"Hamas": 3, "Hisbollah": 1, "Iran": 1, "Judäa und Samaria": 3, "USA": 1, "EU": 1, "Golfstaaten": 2,
                   "Ägypten und Jordanien": 3, "Autonomiebehörde": 1}),
     "Gelder einbehalten": (lambda s: (_opt(s, "Gelder der Autonomiebehörde") or 0) == 2,
                  {"Judäa und Samaria": 1, "USA": 1, "EU": 1, "Autonomiebehörde": 2}),
-    "Gesetze gegen arabische Bürger": (lambda s: _opt(s, "Nationalstaatsgesetz") == 0 or _opt(s, "Befugnisse von Polizei und Sicherheitsdienst") == 2,
+    "Gesetze gegen arabische Bürger": (lambda s: _opt(s, "Nationalstaatsgesetz") == 0 or _opt(s, "Befugnisse von Polizei und Sicherheitsdienst") == 2
+                 or _opt(s, "Familienzusammenführung und Staatsbürgerschaft") == 2,   # v338 (Lücke 189) Entzug mit Ausweisung
                  {"USA": 1, "EU": 1}),
+    "Medienaufsicht": (lambda s: _opt(s, "Staatliche Aufsicht über öffentliche Medien") == 0, {"EU": 1}),   # v338 (Lücke 189) EU schwach
     "Konversion und Enkelklausel": (lambda s: _opt(s, "Konversion") == 3 or _opt(s, "Rückkehrgesetz") == 2, {"USA": 1}),
     "Friedensverhandlungen": (lambda s: _opt(s, "Friedensverhandlungen mit der Autonomiebehörde") == 0,
                  {"Hamas": 1, "Judäa und Samaria": -2, "USA": -2, "EU": -3, "Russland": -1, "Golfstaaten": -2,
@@ -101,12 +104,14 @@ def woche(s):
         for e, w in AUSLOESER[k][1].items():
             s.dauerreiz[e] = s.dauerreiz.get(e, 0.0) + _staerke(s, w) / 2
     kipppunkte(s)
+    # v338 (Lücke 190) solange die Zusammenarbeit ruht, +20 Bedrohung aus Judäa und Samaria als Dauerreiz
+    if s.kipp.get("pa_aus"): s.dauerreiz["Judäa und Samaria"] = s.dauerreiz.get("Judäa und Samaria", 0.0) + 20
 
 def kipppunkte(s):
     K = s.kipp
     pa = LD.beziehung(s, "Autonomiebehörde")
     if not K["pa_aus"] and pa < 30:
-        K["pa_aus"] = True; LD.reiz_bedrohung(s, "Judäa und Samaria", 20, rot=True); s.melde("Die Autonomiebehörde beendet die Sicherheitszusammenarbeit")
+        K["pa_aus"] = True; s.melde("Die Autonomiebehörde beendet die Sicherheitszusammenarbeit")
     elif K["pa_aus"] and pa > 40:
         K["pa_aus"] = False; s.melde("Die Sicherheitszusammenarbeit läuft wieder an")
     eu = LD.beziehung(s, "EU")

@@ -7,7 +7,8 @@ from .politiker import aktive, chef, pw, alter, nachfolge, wochen_chance
 
 A = sys.modules["abgeleitet"]
 RISIKO = {"Loyalist": .5, "Karrierist": 1, "Egoist": 1.5, "Überzeugter": .5, "Volkstribun": 1.5, "Strippenzieher": 2}
-MINISTER = lambda p: p.get("amt") and p["amt"] not in ("Bürgermeister", "Staatspräsident", "Oppositionsführer")
+# v338 (Lücke 188) nur Ressorts, Minister aus Zusagen, Ministerpräsident und Wechsel-Ministerpräsident
+MINISTER = lambda p: bool(p.get("amt")) and (p["amt"] in A.RESSORTS or p["amt"] in ("Minister", "Ministerpräsident", "Wechsel-Ministerpräsident"))
 
 def neu(s):
     _SPIEL[0] = s
