@@ -71,6 +71,7 @@ def tempelberg(s):
         LD.reiz_beziehung(s, "Ägypten und Jordanien", -1); LD.reiz_bedrohung(s, "Judäa und Samaria", 5)
     else:
         for m in ("Nationalreligiöse", "Traditionelle"): LD.aerger(s, m, 2.5)
+    LD.stimmung_arab(s, 15.0 if halten else 5.0)   # v338 (Befund 100) eigener Auslöser der arabischen Bürger
     s.melde("Krise um Metalldetektoren am Tempelberg, die Regierung " + ("hält an ihnen fest" if halten else "baut sie ab"))
 
 def jerusalem(s, text):

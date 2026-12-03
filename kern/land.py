@@ -161,6 +161,12 @@ def bedrohung(s, e): b = s.bedrohung[e]; return max(0.0, min(100.0, b["basis"] +
 def beziehung(s, e): b = s.beziehung[e]; return max(0.0, min(100.0, b["grund"] + reize_summe(b["reize"]) - getattr(s, "dauerreiz", {}).get(e, 0.0)))
 def reiz_bedrohung(s, e, wert, rot=False, ausloeser=None): s.bedrohung[e]["reize"].append([wert, rot, ausloeser])   # rot: aus einer roten Linie, zählt für den Rückhalt
 def reiz_beziehung(s, e, staerke): s.beziehung[e]["reize"].append([{1: 5, 2: 15, 3: 30}.get(abs(staerke), 5) * (1 if staerke > 0 else -1)])
+def stimmung_arab(s, wert):
+    """v338 (Befund 100, Entscheidung vom 4. Dezember 2026) Radikalisierung je Milieu. Die arabischen Bürger haben eigene Auslöser und
+    rücken Richtung Verhandlungslösung, bei großen Einsätzen gegen Palästinenser und Hisbollah, roten Linien der palästinensischen
+    Seite, Ereignissen am Tempelberg und Diskriminierung durch Polizeigewalt oder Abriss (Vorbilder Oktober 2000, Mai 2021)."""
+    s.__dict__.setdefault("stimmung_arab", []).append([float(wert), 0.0])
+
 def aerger(s, m, wert, gegen="regierung"): s.reize.append([m, -abs(wert), gegen])
 def freude(s, m, wert, gegen="regierung"): s.reize.append([m, abs(wert), gegen])
 
@@ -686,6 +692,7 @@ def einsatz(s, rnd):
             _wichtig(s, "S", 0.5 if wahl in ("groß", "Kontrolle") else 0.2)   # v337 (Lücke 6) Krieg oder größerer Einsatz (S)
             if wahl in ("groß", "Kontrolle"): rating_sofort(s)   # v338 (Lücke 54)
             if wahl in ("groß", "Kontrolle"): s.stimmung.append([15.0, 0.0])   # v338 (Lücke 213) Krieg schiebt Richtung harte Linie (S)
+            if wahl in ("groß", "Kontrolle") and ziel in ("Hamas", "Hisbollah", "Judäa und Samaria"): stimmung_arab(s, 15.0)   # v338 (Befund 100)
             if wahl in ("groß", "Kontrolle") and ziel in ("Hamas", "Hisbollah", "Judäa und Samaria"):
                 from . import verhaeltnisse; verhaeltnisse.krieg(s)   # v338 (Lücke 28)
             s.melde(f"{f} beginnt einen {wahl}en Einsatz gegen {ziel} (Anlass {a:.0f})")

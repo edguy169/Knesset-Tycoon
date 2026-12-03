@@ -61,6 +61,8 @@ def diskriminierung_ereignis(s, m):
     """Polizeigewalt, Abriss, Unruhen. Empörung +15, Ärger 7,5 gegen die Regierung."""
     if hasattr(s, "empoerung"): s.empoerung[m] = min(100.0, s.empoerung.get(m, 0.0) + 15)
     s.reize.append([m, -7.5, "regierung", 0.0])
+    if m == "Arabische Bürger":
+        from . import land as _LD; _LD.stimmung_arab(s, 5.0)   # v338 (Befund 100) eigener Auslöser der Radikalisierung
 
 def woche(s):
     f = 0.5 ** (1 / 52)

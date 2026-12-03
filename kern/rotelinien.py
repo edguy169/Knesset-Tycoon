@@ -102,6 +102,12 @@ def woche(s):
                 if e in GEGNER: LD.reiz_bedrohung(s, e, p, rot=True, ausloeser=k)   # v338 (Befund 98) Auslöser für das Nicht-Stapeln
                 else: s.beziehung[e]["reize"].append([-p * (fak if e in PARTNER else 1.0), False, k])
             s.melde(f"Rote Linie: {k}")
+            # v338 (Befund 100) rote Linien der palästinensischen Seite radikalisieren die arabischen Bürger mit derselben Stärke
+            if not k.startswith("Einsatz"):
+                pal = [_staerke(s, (w[0] if s.status["washington"] == "Demokraten" else w[1]) if isinstance(w, tuple) else w)
+                       for e, w in wirk.items() if e in ("Judäa und Samaria", "Autonomiebehörde", "Hamas")]
+                pal = [x for x in pal if x and x > 0]
+                if pal: LD.stimmung_arab(s, max(pal))
             if k == "erzwungene Umsiedlung":   # v338 (Lücke 78) Ägypten und Jordanien fallen sofort unter 20
                 b = s.beziehung["Ägypten und Jordanien"]; b["grund"] = min(b["grund"], 19.0); b["reize"] = [r for r in b["reize"] if r[0] < 0]
         elif an and k.startswith("Einsatz") and s.einsatz and s.einsatz["umfang"] in ("groß", "Kontrolle"):

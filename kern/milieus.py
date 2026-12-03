@@ -167,11 +167,18 @@ def woche(s):
     # stärkste Reiz voll und jeder weitere ein Viertel
     _w = sorted((r[0] * 0.5 ** r[1] for r in st), reverse=True)
     delta = (_w[0] + 0.25 * sum(_w[1:])) if _w else 0.0
+    # v338 (Befund 100, Entscheidung vom 4. Dezember 2026) eigene Stimmung der arabischen Bürger aus ihren eigenen Auslösern,
+    # Richtung Verhandlungslösung, dieselben Regeln
+    st_a = s.__dict__.setdefault("stimmung_arab", [])
+    for r in st_a: r[1] += 1 / 52
+    st_a[:] = [r for r in st_a if r[0] * 0.5 ** r[1] > 0.1]
+    _wa = sorted((r[0] * 0.5 ** r[1] for r in st_a), reverse=True)
+    delta_a = (_wa[0] + 0.25 * sum(_wa[1:])) if _wa else 0.0
     # v337 (56) Radikalisierung statt Bonus. Die Spanne jedes Milieus auf S rückt nach rechts, der rechte Rand um die volle
     # Stimmung, der linke um ein Viertel (S). Danach rechnet das Wählermodell normal. Neu gerechnet einmal im Monat.
     if not hasattr(s, "spannen_s0"): s.spannen_s0 = {m: tuple(W.M.D["spannen"][m]["S"][:2]) for m in W.MIL}
     import os
-    if "radikal" in os.environ.get("KT_AUS", ""): delta = 0.0
+    if "radikal" in os.environ.get("KT_AUS", ""): delta = 0.0; delta_a = 0.0
     # v338 (Lücke 27) weitere Strömungen auf allen Achsen und Polarisierung, gleiche Halbwertszeit von einem Jahr (S)
     if not hasattr(s, "spannen0"): s.spannen0 = {m: {a: tuple(W.M.D["spannen"][m][a][:2]) for a in "SNRWF"} for m in W.MIL}
     sa = getattr(s, "stroemung", {}); po = getattr(s, "polar", {})
@@ -180,14 +187,15 @@ def woche(s):
         lst[:] = [r for r in lst if abs(r[0]) * 0.5 ** r[1] > 0.1]
     dax = {a: sum(r[0] * 0.5 ** r[1] for r in sa.get(a, [])) for a in "SNRWF"}
     pax = {a: sum(r[0] * 0.5 ** r[1] for r in po.get(a, [])) for a in "SNRWF"}
-    sig = (round(delta), tuple(round(dax[a]) for a in "SNRWF"), tuple(round(pax[a]) for a in "SNRWF"))
+    sig = (round(delta), round(delta_a), tuple(round(dax[a]) for a in "SNRWF"), tuple(round(pax[a]) for a in "SNRWF"))
     if s.datum.day <= 7 and sig != getattr(s, "stroemung_gerechnet", None):
         for a in "SNRWF":
             mitte_alle = sum((s.spannen0[m][a][0] + s.spannen0[m][a][1]) / 2 for m in W.MIL) / len(W.MIL)
             for m in W.MIL:
                 lo, hi = s.spannen0[m][a]; alt = W.M.D["spannen"][m][a]
                 d = dax[a] + pax[a] * (1 if (lo + hi) / 2 >= mitte_alle else -1)   # Lager rücken auseinander
-                if a == "S": lo2, hi2 = lo + 0.25 * delta + d, hi + delta + d   # v337 (56) Radikalisierung auf S
+                if a == "S" and m == "Arabische Bürger": lo2, hi2 = lo - delta_a + d, hi - 0.25 * delta_a + d   # v338 (Befund 100)
+                elif a == "S": lo2, hi2 = lo + 0.25 * delta + d, hi + delta + d   # v337 (56) Radikalisierung auf S
                 else: lo2, hi2 = lo + d, hi + d
                 W.M.D["spannen"][m][a] = [max(-100.0, min(100.0, lo2)), max(-100.0, min(100.0, hi2))] + list(alt[2:])
         s.spannen_s0 = {m: s.spannen0[m]["S"] for m in W.MIL}
