@@ -54,7 +54,7 @@ KANDIDATEN = {
     "Zionistische Union": ("Herzog", 85, 45, "Säkulares Zentrum"),
     "Vereinte Liste": ("Odeh", 55, 60, "Arabische Bürger"),
     "Yesh Atid": ("Lapid", 95, 45, "Säkulares Zentrum"),
-    "Kulanu": ("Kahlon", 80, 70, "Traditionelle"),
+    "Kulanu": ("Kahlon", 80, 55, "Traditionelle"),   # v338 (Lücke 159) Doc Schritt 3 und Personentabelle, Beliebtheit 55
     "Jüdisches Heim": ("Bennett", 90, 60, "Nationalreligiöse"),
     "Shas": ("Deri", 90, 50, "Ultraorthodoxe"),
     "Yisrael Beiteinu": ("Lieberman", 95, 40, "Russischsprachige"),
