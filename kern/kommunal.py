@@ -105,7 +105,7 @@ class Rat:
         g = max(combo, key=lambda x: (self.S[x], x == combo[0]))
         return [None if g == combo[0] else g]
     def bilden(self, seed):
-        rnd = random.Random(seed); verdeckt = {}
+        rnd = random.Random(seed); verdeckt = {}; self.poker = []   # v338 (Abweichung 59) (Verhandler, Pokernder, Anspruch)
         koepfe = [(self.kopf, 3)] if self.stadt else [(u, n) for u, n in zip(sorted(self.U, key=lambda x: -self.S[x])[:2], (3, 2))]
         eigen = {}
         if not self.stadt:
@@ -174,7 +174,7 @@ class Rat:
                             # abgelehnt: jeder Pokernde gibt nach (echte Summe ab seiner Ja-Grenze) oder geht, dann ist der Versuch vorbei
                             if any(self.summe(u, kopf, c, hb) + hv(u) < (5 if _chef(self.H[u])["typ"] == "Strippenzieher" else 0) for u in gepokert): break
                             gepokert.clear()
-                        if hb in gepokert: POK[1] += 1; gepokert.clear()
+                        if hb in gepokert: POK[1] += 1; gepokert.clear(); self.poker.append((kopf, hb, h))
                         h = hb
                         continue
                     h2 = max(geg, key=lambda x: self.S[x])
@@ -480,6 +480,7 @@ def wahl_region(s, r, rnd):
                 if z: sitze[x] = sitze.get(x, 0) + z
         else: sitze[name] = k
     s.kommunal_listen = getattr(s, "kommunal_listen", {}); s.kommunal_listen[r] = fraktionen
+    from . import finanzen as _FI; _FI.kommunal_wahlgeld(s, r, dict(s.raete.get(r) or {}), sitze)   # v338 (Abweichung 84)
     s.raete[r] = sitze
     out = f"Kommunalwahl {r}: " + ", ".join(f"{p} {k}" for p, k in sorted(ls.items(), key=lambda x: -x[1]) if k)
     kopf = None
@@ -498,6 +499,22 @@ def wahl_region(s, r, rnd):
     s.melde(out)
     _rat_bilden(s, r, sitze, fraktionen, kopf, rnd)
 
+def _poker_groll(s, r, rat):
+    """v338 (Abweichung 59) Groll aus dem Pokern kommunal. Gibt der Verhandler nach, +15 von ihm gegen den Chef der pokernden Partei,
+    dazu +15 vom Verlierer gegen den Verhandler, kommunal der Politiker der Partei mit Anspruch, der Vize geworden wäre. Verhandler
+    ist der Bürgermeister, in den Restregionen der Chef der stärksten Partei (Ü). Faktoren von Typ und Anteil wie beim Übergangen."""
+    from . import politiker as _PO
+    for kopf, pok, anspr in getattr(rat, "poker", []):
+        bm = (s.buergermeister or {}).get(r)
+        vh = _PO.person(s, bm["name"]) if (bm and rat.stadt) else _PO.chef(s, rat.H.get(kopf))
+        cp = _PO.chef(s, rat.H.get(pok))
+        if vh and cp and vh is not cp: _PO.groll_person(vh, cp["name"], 15 * _PO.UEBERG[vh["typ"]] * _PO.ANTF[vh["anteil"]])
+        pa = rat.H.get(anspr)
+        lok = [q for q in _PO.aktive(s, pa) if q.get("heimat") == r and not q.get("amt") and not q.get("chef") and q["bek"] <= 50] if pa else []
+        if lok and vh:
+            q = max(lok, key=_PO.pw)
+            if q is not vh: _PO.groll_person(q, vh["name"], 15 * _PO.UEBERG[q["typ"]] * _PO.ANTF[q["anteil"]])
+
 def stichwahl_woche(s, rnd):
     """v338 (Abweichung 52) fällige Stichwahlen, danach die Ratskoalition."""
     ende = s.datum + datetime.timedelta(days=6)
@@ -514,6 +531,7 @@ def _rat_bilden(s, r, sitze, fraktionen, kopf, rnd):
         s.ratskoalition[r] = None; s.melde(f"Rat {r}: Bürgermeister ohne Sitze, keine Ratskoalition (Ü)"); return
     k, c, h, v_ = rat.bilden(rnd.randrange(10 ** 9))
     s.ratskoalition[r] = c
+    _poker_groll(s, r, rat)
     verdruss_kommunal(s, r, sitze, c)   # v338 (Lücke 52)
     # v338 (Lücken 52, 65) Vize-Bürgermeister in den Städten, Vorsitz des Regionalrats in den Restregionen, aus dem Personal vor Ort
     from . import politiker as _PO

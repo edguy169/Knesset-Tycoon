@@ -567,9 +567,10 @@ POKER = "--poker" in sys.argv
 PSTAT = {"pokert": 0, "bekommt": 0, "nein": 0, "geht": 0, "wer": Counter()}
 _ANG = {}
 WER = [None]
+POKER_FORMATION = []   # v338 (Abweichung 59) (Verhandler, Pokernder, Verlierer) bei jedem Nachgeben in der Regierungsbildung
 def formation(seed, log=False):
     global _MARKS
-    rnd = random.Random(seed)
+    rnd = random.Random(seed); POKER_FORMATION.clear()
     if _MARKS is None: _MARKS = sondierung()
     marks = _MARKS
     # Empfehlungen
@@ -680,6 +681,9 @@ def formation(seed, log=False):
                         z = zugestehen(kopf, c, f, benannt, anzahl, gesetz, halter)
                         if z and (best is None or wert(z[3], z[2]) > best[0]): best = (wert(z[3], z[2]), f, z)
                     if best and best[0] >= ev_nein:
+                        # v338 (Abweichung 59) Verlierer ist, wer das Verlangte sonst bekommen hätte (Ressort, das den Halter wechselt)
+                        verl = sorted({halter[x] for x in halter if halter.get(x) not in (None, best[1]) and best[2][3].get(x) == best[1]})
+                        POKER_FORMATION.append((kopf, best[1], tuple(verl)))
                         benannt, anzahl, gesetz, halter = best[2]; PSTAT["bekommt"] += 1; PSTAT["wer"][best[1]] += 1
                     else:
                         PSTAT["nein"] += 1
@@ -699,7 +703,7 @@ def formation(seed, log=False):
                 print(f"Versuch {nr} {kopf}: {c} -> {'ok' if ok else antw}")
             if not ok and "--nachbessern" not in sys.argv: gescheitert.add(c)
             if ok:
-                return {"kopf": kopf, "combo": c, "halter": halter, "gesetz": gesetz, "versuch": nr, "empf": dict(zaehl), "marks": marks}
+                return {"kopf": kopf, "combo": c, "halter": halter, "gesetz": gesetz, "versuch": nr, "empf": dict(zaehl), "marks": marks, "poker": list(POKER_FORMATION)}
     return {"kopf": None, "combo": None, "versuch": nr, "empf": dict(zaehl), "marks": marks}
 
 # ---- Regierungsbildung mit Tolerierern (Test 2026) ----

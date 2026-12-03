@@ -276,6 +276,17 @@ def gruender(s, p, milieu):
     f = _konto(p, s); f["mitglieder"] = {milieu: 100.0}
     f["konto"] += max(0.0, 4 * (52000 * s.preis - 100 * s.beitrag))
 
+def kommunal_wahlgeld(s, r, alt, neu):
+    """v338 (Abweichung 84, Doc Finanzfenster Kommunalwahlen) Wahlkampfgeld nach der Kommunalwahl genauso wie national, Sitze im alten
+    und neuen Rat geteilt durch zwei plus eins, bei Parteien ohne alten Sitz neue Sitze plus eins. Ein Ratssitz zählt 120 durch die
+    Größe des Rats kommunale Einheiten. Wer nicht antritt, bekommt nichts, wer keinen Sitz holt, auch nicht (Ü)."""
+    if r not in W.M.D["regionen"]: return
+    einheit = 56 * s.preis * W.M.D["regionen"][r]["wb"] / 120 * 120 / (sum(neu.values()) or 31)
+    for p, nn in neu.items():
+        if not nn or p not in getattr(s, "fin", {}): continue
+        a = alt.get(p, 0)
+        _konto(p, s)["konto"] += ((a + nn) / 2 + 1 if a else nn + 1) * einheit
+
 def _ratsgeld(s, p):
     """Monatsgeld für Stadträte, 6 % der kommunalen Einheit je Sitz. Die kommunale Einheit ist das Geld der Gemeinde (56 Schekel je
     Wahlberechtigtem, mit der Inflation) durch 120, ein Ratssitz zählt wie 120 durch die Größe des Rats Einheiten (Ü)."""

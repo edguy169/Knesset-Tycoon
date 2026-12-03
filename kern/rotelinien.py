@@ -147,6 +147,13 @@ def un_rede(s):
     Linie bei Sicherheit (ab 40, S) hält eine scharfe Rede, rote Linie bei USA und EU mit Stärke 1."""
     koal = s.regierung.get("koalition") or ()
     if not koal: return
-    if LD.A.POS[LD._V.HAUPT[koal[0]]]["S"] >= 40:
-        for e in ("USA", "EU"): s.beziehung[e]["reize"].append([-_staerke(s, 1)])
-        s.melde("Scharfe Rede des Ministerpräsidenten vor der UN")
+    # v338 (Abweichung 78) der Ton wirkt auch zuhause über die Achse Sicherheit. Scharf hebt die Zustimmung bei Milieus mit harter
+    # Linie (Mitte der Spanne ab 40, S) und kostet bei denen mit weicher (unter −10, S), gemäßigt wirkt umgekehrt und hebt die
+    # Beziehung zu USA und EU. Stärke zuhause 5 (S), wie eine kleine gute Tat
+    scharf = LD.A.POS[LD._V.HAUPT[koal[0]]]["S"] >= 40
+    for e in ("USA", "EU"): s.beziehung[e]["reize"].append([(-1 if scharf else 1) * _staerke(s, 1)])
+    for m in LD.W.MIL:
+        lo, hi = LD.W.M.D["spannen"][m]["S"][:2]; mitte = (lo + hi) / 2
+        if mitte >= 40: (LD.freude if scharf else LD.aerger)(s, m, 5)
+        elif mitte < -10: (LD.aerger if scharf else LD.freude)(s, m, 5)
+    s.melde(("Scharfe" if scharf else "Gemäßigte") + " Rede des Ministerpräsidenten vor der UN")

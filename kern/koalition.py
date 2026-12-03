@@ -16,6 +16,14 @@ def start(s, r):
     m = (r.get("marks") or {}).get(r["combo"], {})
     s.regierung["tolerierer"] = tuple(r.get("tolerierer") or ())
     from . import politiker as _PO; _PO.koalition_groll(s)   # v338 (Lücke 36)
+    # v338 (Abweichung 59) Groll aus dem Pokern in der Regierungsbildung, +15 vom Verhandler gegen den Pokernden und +15 vom
+    # Verlierer gegen den Verhandler, mit den Faktoren von Typ und Anteil
+    for kopf_, pok_, verl_ in r.get("poker") or ():
+        ck_, cp_ = _PO.chef(s, _V.HAUPT.get(kopf_)), _PO.chef(s, _V.HAUPT.get(pok_))
+        if ck_ and cp_: _PO.groll_person(ck_, cp_["name"], 15 * _PO.UEBERG[ck_["typ"]] * _PO.ANTF[ck_["anteil"]])
+        for v_ in verl_:
+            cv_ = _PO.chef(s, _V.HAUPT.get(v_))
+            if cv_ and ck_ and cv_ is not ck_: _PO.groll_person(cv_, ck_["name"], 15 * _PO.UEBERG[cv_["typ"]] * _PO.ANTF[cv_["anteil"]])
     from . import parteien as _PA; _PA.protest_regiert(s)   # v338 (Lücke 42)
     if getattr(s, "nachverhandeln", False): s.nachverhandeln = False
     if s.regierung["tolerierer"]: s.regierung["minderheit"] = True
@@ -57,6 +65,15 @@ def _kg_bruch(s, kg, grund):
     gedaechtnis.bruch(s, kopf, [f]); s.regierung["kgesetz"] = None
     if f in (s.regierung.get("tolerierer") or ()): s.regierung.setdefault("tol_bruch", set()).add(f)   # v338 (Abweichung 7)
     s.melde(f"Koalitionsgesetz {kg['gesetz']} für {f} gebrochen ({grund})")
+
+def _schwarz_eingebracht(s, f, g, d):
+    """v338 (Abweichung 60, Doc Gedächtnis) Gesetz eingebracht, das für einen Partner schwarz ist, −20 bei ihm gegen die
+    einbringende Partei, schon beim Einbringen."""
+    from . import gedaechtnis as _GD
+    for q in s.regierung.get("koalition") or ():
+        if q == f: continue
+        c, v = GZ.farbe(q, g, d, s.erledigt, stufe(s.zufrieden.get(q, 60), _V.CH[q]["typ"]))
+        if c == "schwarz": _GD.aendern(s, q, f, -20)
 
 def schaetzung(s, f, g, d, koal, sz):
     """Ja und Nein vor dem Einbringen, Partner nach Farbe, außerhalb nach Inhalt und Beziehung (Lücke 11)."""
@@ -126,14 +143,24 @@ def mehrheit_noetig(g, d):
     return 0
 
 def ressorts_neu(s, q, sz):
-    """v338 (Lücken 57, 120) Ressorts eines ausgeschiedenen Partners wie in Block 2, der Reihe nach an die Partei mit dem höchsten
-    Wunsch (Ü nach Rang), bei Gleichstand die größere."""
+    """v338 (Lücken 57, 120, Abweichung 120, Doc freie Ressorts) Hat die Koalition ohne den Partner noch eine Mehrheit, übernimmt die
+    größte Partei der Koalition seine Ressorts. Sonst bleiben sie leer, bis nachverhandelt ist, und aus ihnen kommen keine neuen
+    Gesetze. In der Nachverhandlung sind sie die erste Verhandlungsmasse, nach 3 gescheiterten Versuchen gehen sie an die größte."""
     frei = [r for r, h in (s.regierung.get("ressorts") or {}).items() if h == q]
     rest = [x for x in s.regierung["koalition"]]
-    if not rest: return
-    for r in sorted(frei, key=lambda r: -GEWICHT_R.get(r, 1)):
-        h = min(rest, key=lambda x: (_V.RANG.get(x, []).index(r) if r in _V.RANG.get(x, []) else 99, -sz.get(x, 0)))
-        s.regierung["ressorts"][r] = h
+    if not rest or not frei: return
+    if sum(sz.get(x, 0) for x in rest) >= 61: _freie_an_groesste(s, sz, frei)
+    else:
+        for r in frei: s.regierung["ressorts"][r] = None
+        s.regierung["frei_versuche"] = 0; s.melde("Freie Ressorts bleiben bis zur Nachverhandlung leer: " + ", ".join(frei))
+
+def _freie_an_groesste(s, sz, frei=None):
+    halter = s.regierung.get("ressorts") or {}
+    frei = frei if frei is not None else [r for r, h in halter.items() if h is None]
+    if not frei or not s.regierung.get("koalition"): return
+    g = max(s.regierung["koalition"], key=lambda x: sz.get(x, 0))
+    for r in frei: halter[r] = g
+    s.regierung.pop("frei_versuche", None); s.melde(f"{g} übernimmt die freien Ressorts " + ", ".join(frei))
 
 def einbringen(s):
     koal = s.regierung["koalition"]; halter = s.regierung["ressorts"] or {}; sz = sitze_f(s)
@@ -144,7 +171,7 @@ def einbringen(s):
             d = GZ.richtung(kg["fuer"], kg["gesetz"], s.erledigt)
             if d == 0: s.regierung["kgesetz"] = None   # schon erledigt
             else:
-                s.laufend = (kg["fuer"], kg["gesetz"], d, s.datum + datetime.timedelta(weeks=4), "kg")
+                s.laufend = (kg["fuer"], kg["gesetz"], d, s.datum + datetime.timedelta(weeks=4), "kg"); _schwarz_eingebracht(s, kg["fuer"], kg["gesetz"], d)
                 if kg["fuer"] in s.runden: s.runden[kg["fuer"]] += 1   # v338 (Lücke 101) Koalitionsgesetze zählen beim Proporz mit
                 s.melde(f"{kg['fuer']} bringt das Koalitionsgesetz {kg['gesetz']} ein"); return
     anreiz = getattr(s, "anreiz", {}) or {}
@@ -153,6 +180,8 @@ def einbringen(s):
         rot_ = getattr(s, "rotation", None)
         wmp = bool(rot_) and rot_.get("zweiter") == f and f != koal[0]   # v338 (Lücke 154) Wechsel-Ministerpräsident
         ress = "alle" if (f == koal[0] or wmp) else [r for r, h in halter.items() if h == f]
+        if ress == "alle" and any(h is None for h in halter.values()):   # v338 (Abweichung 120) leere Ressorts bringen nichts ein
+            ress = sorted({GZ.A.G[g]["ressort"] for g in GZ.A.G} - {r for r, h in halter.items() if h is None})
         from . import land as LD
         druck = LD.druck_gesetze(s, ress, f)
         # v334: ein Gesetz unter Druck höchstens einmal im Jahr, Erhöhungen von Budgets nur, wenn sie bezahlt sind (Defizit unter 3 %) (S)
@@ -208,7 +237,7 @@ def einbringen(s):
                 if h in s.zufrieden: s.zufrieden[h] = max(0.0, s.zufrieden[h] + v)   # Abzug für den Eingriff (v ist negativ)
             from . import politiker as _PO; _PO.einbringen_groll(s, g, d, f)   # v338 (Lücke 36)
             from . import umfragen as _UM; _UM.gesetz_umfrage(s, partei, g)   # v338 (Lücke 44) Rang 4
-            s.laufend = (f, g, d, s.datum + datetime.timedelta(weeks=4))
+            s.laufend = (f, g, d, s.datum + datetime.timedelta(weeks=4)); _schwarz_eingebracht(s, f, g, d)
             s.melde(f"{person or (partei if partei != _V.HAUPT[f] else f)} bringt {g} ein"); return
         s.melde(f"{f} passt")
 
@@ -315,8 +344,7 @@ def abstimmen(s):
     for q, (c, v) in fa.items():
         if q in s.zufrieden and (c == "orange" or (c == "rot" and durch)): s.zufrieden[q] += v
         if c == "schwarz" and durch:
-            s.zufrieden[q] = -1
-            from . import gedaechtnis as _GD; _GD.aendern(s, q, f, -20)   # v338 (Lücke 60) schwarzes Gesetz −20
+            s.zufrieden[q] = -1   # v338 (Abweichung 60) das Gedächtnis −20 zählt schon beim Einbringen (_schwarz_eingebracht)
     for q in s.zufrieden: s.zufrieden[q] = max(0.0, min(100.0, s.zufrieden[q]))   # Skala 0 bis 100
     s.melde(f"{g} {'angenommen' if durch else 'abgelehnt'} ({ja} dafür, {nein} dagegen)")
     kg = s.regierung.get("kgesetz")
@@ -492,7 +520,11 @@ def misstrauen(s):
         V.KANDIDAT.clear(); V.KANDIDAT.update(kalt); V._MARKS = None; V._ANG.clear(); V.VERDECKT_FEST.clear()
     if not (vd and s.datum < vd[0] + datetime.timedelta(days=182)): s.verdeckt_regierung = (s.datum, dict(V.VERDECKT_NEU))
     if not r["combo"]:
-        s.misstrauen_pause = s.datum + datetime.timedelta(days=182); return False
+        s.misstrauen_pause = s.datum + datetime.timedelta(days=182)
+        if any(h is None for h in (s.regierung.get("ressorts") or {}).values()):   # v338 (Abweichung 120) nach 3 Versuchen
+            s.regierung["frei_versuche"] = s.regierung.get("frei_versuche", 0) + 1
+            if s.regierung["frei_versuche"] >= 3: _freie_an_groesste(s, sz)
+        return False
     s.regierung = {"kopf": r["kopf"], "koalition": r["combo"], "ressorts": r.get("halter"), "versuch": r["versuch"]}
     s.melde(("Konstruktives Misstrauensvotum, " if r["kopf"] != alt[0] else "Nachverhandlung, ") + "Regierung " + "+".join(r["combo"]))
     halter_alt = dict(getattr(s, "_halter_alt", {}) or {})
@@ -535,23 +567,26 @@ def woche(s, neuwahl):
     ln = getattr(s, "laufend_not", None)
     if ln and s.datum >= ln[3]:
         alt_l = s.laufend; s.laufend = ln; s.laufend_not = None; abstimmen(s); s.laufend = alt_l
-    elif not ln and s.laufend and not wahlpause:
+    elif not ln and not wahlpause:   # v338 (Abweichung 58) auch wenn gerade nichts läuft, dann sofort als laufendes Gesetz
         from . import land as _LDN
-        koal_ = s.regierung["koalition"]; halter_ = s.regierung.get("ressorts") or {}
+        koal_ = s.regierung["koalition"]; halter_ = s.regierung.get("ressorts") or {}; _not_gesetzt = False
         for k_, d_ in _LDN.druck(s).items():
             if d_ < 1.0: continue
             for g_, r_ in _LDN.VERBESSERT.get(k_, []):
                 if g_ not in GZ.A.G or (s.laufend and s.laufend[1] == g_): continue
+                if GZ.A.G[g_]["ressort"] in halter_ and halter_[GZ.A.G[g_]["ressort"]] is None: continue   # v338 (Abweichung 120)
                 h_ = halter_.get(GZ.A.G[g_]["ressort"]) or koal_[0]
                 if h_ not in koal_: continue
                 wer = h_ if GZ.richtung(h_, g_, s.erledigt) != -r_ else koal_[0]
                 if wer != h_:
                     c_, v_ = GZ.farbe(h_, g_, r_, s.erledigt, stufe(s.zufrieden.get(h_, 60), _V.CH[h_]["typ"]))
                     if c_ in ("rot", "schwarz"): continue
-                s.laufend_not = (wer, g_, r_, s.datum + datetime.timedelta(weeks=4)); s.runden[wer] = s.runden.get(wer, 0) + 1
+                if s.laufend: s.laufend_not = (wer, g_, r_, s.datum + datetime.timedelta(weeks=4))
+                else: s.laufend = (wer, g_, r_, s.datum + datetime.timedelta(weeks=4))
+                s.runden[wer] = s.runden.get(wer, 0) + 1; _schwarz_eingebracht(s, wer, g_, r_)
                 s.naechste_runde = s.datum + datetime.timedelta(weeks=8)
-                s.melde(f"Notfall, {wer} bringt {g_} ein ({k_})"); break
-            if getattr(s, "laufend_not", None): break
+                s.melde(f"Notfall, {wer} bringt {g_} ein ({k_})"); _not_gesetzt = True; break
+            if _not_gesetzt: break
     kg = s.regierung.get("kgesetz")
     if kg and s.datum > kg["frist"] and not (s.laufend and len(s.laufend) > 4): _kg_bruch(s, kg, "Frist verpasst")
     if not s.laufend and not wahlpause and s.datum >= s.naechste_runde:
