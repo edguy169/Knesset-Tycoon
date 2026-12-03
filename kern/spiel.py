@@ -12,6 +12,7 @@ def neues_spiel(startwert=0):
     s.erledigt = {}; milieus.neu(s); s.umfragen = []; politiker.neu(s); land.neu(s); bevoelkerung.neu(s); kommunal.neu(s); rotelinien.neu(s); themen.neu(s)
     from . import profil, mobil, finanzen; profil.neu(s); mobil.politiker(s); finanzen.neu(s)
     from . import umfragen; umfragen.neu(s)
+    from . import personen; personen.neu(s)
     from . import wahlkampf; wahlkampf.kalibrieren(s)
     return s
 
@@ -21,6 +22,11 @@ def umfrage(s, befragte=500):
     if listen: anteile, bet = waehler.anteile_land(asc=waehler.setze_listen(listen))   # v337 Umfrage mit den aktuellen Listen
     else: anteile, bet = waehler.anteile_land()
     s.umfrage_echt = dict(anteile)
+    from . import umfragen as _u   # v337 Anhänger je Milieu für Mitglieder und Gebäude
+    mil = _u._anteile_milieu(); s.wahl_milieu = {}
+    for m, (wa, bet) in mil.items():
+        n = sum(R["wb"] * R["anteile"][m] for R in waehler.M.D["regionen"].values())
+        for L, a in wa.items(): s.wahl_milieu.setdefault(L, {})[m] = a * n * bet
     roh = {L: max(0.0, a + s.zufall.gauss(0, 1.4 * (a * (1 - a) / befragte) ** 0.5)) for L, a in anteile.items()}
     t = sum(roh.values()); roh = {L: a / t for L, a in roh.items()}
     sitze = wahl.knessetwahl(roh, waehler.ANDERE_ANTEIL, waehler.ABKOMMEN)
@@ -64,10 +70,26 @@ def _nach_wahl(s, anteile):
 def _regierung_bilden(s):
     politiker.groll_in_verhandlungen(s)
     regierung._V._MARKS = None; regierung._V._ANG.clear()
+    s.rotation = None
     r = regierung.bilden(s.zufall.randrange(10**9))
+    if not r["combo"]:
+        # v337 (H) Rotation unter Zwang, wenn ein Egoist ohne die Mehrheit fehlt, bietet der Größere den ersten Teil an
+        ego = {f for f in regierung._V.F if regierung._V.SITZE.get(f) and regierung._V.CH[f]["typ"] == "Egoist" and f in regierung._V.KANDIDAT}
+        if ego:
+            regierung._V.ROTATION.clear(); regierung._V.ROTATION.update(ego); regierung._V._MARKS = None; regierung._V._ANG.clear()
+            r = regierung.bilden(s.zufall.randrange(10**9))
+            regierung._V.ROTATION.clear(); regierung._V._MARKS = None; regierung._V._ANG.clear()
+            rot = [f for f in (r["combo"] or ()) if f in ego and f != r["kopf"]]
+            if rot:
+                erster = rot[0]
+                r = dict(r, kopf=erster, combo=(erster,) + tuple(x for x in r["combo"] if x != erster))
+                s.rotation = dict(erster=erster, zweiter=r["combo"][1] if r["combo"][1] != erster else r["combo"][0],
+                                  wechsel=s.datum + datetime.timedelta(days=2 * 365))
+                s.melde(f"Rotation vereinbart, {erster} zuerst, Wechsel am {s.rotation['wechsel'].isoformat()}")
     s.termine["knesset"] = s.datum + datetime.timedelta(days=4 * 365)   # (S) reguläre Wahl nach 4 Jahren, Lücke im Doc
     s.regierung = {"kopf": r["kopf"], "koalition": r["combo"], "ressorts": r.get("halter"), "versuch": r["versuch"]}
     s.melde("Regierung " + ("+".join(r["combo"]) if r["combo"] else "keine, Neuwahl"))
+    if getattr(s, "chroniken", None) is not None and r["combo"]: s.chroniken["Regierungen"].append((s.datum.isoformat(), r["kopf"], tuple(r["combo"])))
     s.letzte_wahl = s.datum
     if r["combo"]: koalition.start(s, r); politiker.aemter(s); themen.empoerung_regierung(s)
     else: neuwahl(s)
@@ -95,9 +117,10 @@ def woche(s):
     # Öffentliche Umfrage alle 4 Wochen, in der Wahlkampffrist jede Woche (v337 F)
     if (s.datum.toordinal() % 28 < 7 or getattr(s, "wk", None)) and not s.regierung.get("uebergang"): umfrage(s)
     from . import umfragen; umfragen.woche(s)
+    from . import personen; personen.woche(s, s.zufall)   # v337 (G, I)
     t = s.termine.get("knesset")
     if t:
-        if s.datum <= t - datetime.timedelta(weeks=16) <= ende: listenereignis.ereignis_listen(s); s.listen_neu = True
+        if s.datum <= t - datetime.timedelta(weeks=16) <= ende: from . import parteien; parteien.programmwechsel(s); listenereignis.ereignis_listen(s); s.listen_neu = True
         if s.datum <= t - datetime.timedelta(weeks=2) <= ende: listenereignis.ereignis_stimmteilung(s)
     # v337 (D, E) Wahlkampf in der Frist vom Stichtag 14 Wochen vor der Wahl, Finanzen jede Woche
     from . import wahlkampf, finanzen

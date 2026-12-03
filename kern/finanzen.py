@@ -85,6 +85,7 @@ def zins(s):
     return max(0.5, 2.1 + (s.land["leitzins"] - 0.1)) / 100   # S, Zins des Staates für neue Schulden
 
 def woche(s):
+    _S[0] = s
     sitze = partei_sitze(s)
     monat = s.datum.day <= 7
     for p in list(s.fin):
@@ -121,10 +122,18 @@ def woche(s):
         inf = 1 + s.land["inflation"] / 100
         s.fin_einheit *= inf; s.beitrag *= inf; s.preis *= inf
 
+_S = [None]
 def _zugang(f, p, n):
-    t = sum(f["mitglieder"].values()) or 1.0
-    if not f["mitglieder"]: f["mitglieder"] = _mitglieder_verteilen(None, p, 0)
-    for m in f["mitglieder"]: f["mitglieder"][m] += n * (f["mitglieder"][m] / t if t > 1 else 1 / len(f["mitglieder"]))
+    """Neue Mitglieder verteilen sich wie die Anhänger der Partei auf die Milieus (Wahlabsicht der Liste je Milieu, Ü)."""
+    s = _S[0]; vert = None
+    if s is not None and getattr(s, "wahl_milieu", None):
+        L = next((L for L, ps in (getattr(s, "listen", None) or W._START_LISTEN).items() if p in ps), None)
+        vert = s.wahl_milieu.get(L)
+    if not vert:
+        t = sum(f["mitglieder"].values()) or 1.0
+        vert = dict(f["mitglieder"]) if t > 1 else {m: 1.0 for m in (MM.ZIELMILIEUS.get(p) or [W.MIL[0]])}
+    t = sum(vert.values()) or 1.0
+    for m, x in vert.items(): f["mitglieder"][m] = f["mitglieder"].get(m, 0.0) + n * x / t
 
 def kreditrahmen(s, p):
     f = s.fin[p]

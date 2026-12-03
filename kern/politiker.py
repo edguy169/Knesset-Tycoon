@@ -70,7 +70,8 @@ def aemter(s):
         if ch:
             if f == koal[0]: ch["amt"] = "Ministerpräsident"
             elif ress: ch["amt"] = ress.pop(0)
-        rang = sorted([p for p in ps if p is not ch and p["amt"] is None and alter(s, p) >= 21], key=lambda p: -pw(p))
+        rang = sorted([p for p in ps if p is not ch and p["amt"] is None and alter(s, p) >= 21
+                       and not (p.get("sperre_bis") and s.datum.isoformat() < p["sperre_bis"])], key=lambda p: -pw(p))   # v337 (I) Sperre
         n_erw = round(sz.get(f, 0) / ges * 10) - (0 if f == koal[0] else 1)
         for i, p in enumerate(rang):
             if i < len(ress): p["amt"] = ress[i]
@@ -209,7 +210,7 @@ def abstimmung(s, partei, a, b, rnd, abzug=True):
     return stb > ges / 2
 
 def nachfolge(s, partei, rnd):
-    ps = sorted([p for p in aktive(s, partei) if not p["chef"]], key=lambda p: -pw(p))
+    ps = sorted([p for p in aktive(s, partei) if not p["chef"] and not (p.get("sperre_bis") and s.datum.isoformat() < p["sperre_bis"])], key=lambda p: -pw(p))
     if not ps: return
     neu_ = ps[0] if len(ps) == 1 else (ps[1] if abstimmung(s, partei, ps[0], ps[1], rnd, abzug=False) else ps[0])
     if len(ps) > 1: groll_person(ps[0] if neu_ is ps[1] else ps[1], neu_["name"], 15)

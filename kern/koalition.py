@@ -110,6 +110,29 @@ def neuwahlanreiz(s):
         out[f] = (gewinn - verlust) * rest
     return out
 
+def _aufloesung(s, von):
+    """v337 (H) Auflösung vor dem Wechsel, der Zweite wird Ministerpräsident bis zur Wahl, außer die Auflösung kommt von ihm."""
+    rot = getattr(s, "rotation", None)
+    if rot and von != rot["zweiter"] and rot["zweiter"] in s.regierung["koalition"]:
+        k = s.regierung["koalition"]; s.regierung["koalition"] = (rot["zweiter"],) + tuple(x for x in k if x != rot["zweiter"])
+        s.regierung["kopf"] = rot["zweiter"]; s.rotation = None
+        s.melde(f"{rot['zweiter']} wird bis zur Wahl Ministerpräsident")
+
+def misstrauen(s):
+    """v337 (H) Nachverhandlung und konstruktives Misstrauensvotum. Gibt es mit den Sitzen dieser Knesset eine Regierung mit 61,
+    löst sie die alte ohne Neuwahl ab. Sonst regiert die alte als Minderheit weiter."""
+    from .regierung import bilden, _V as V
+    V._MARKS = None; V._ANG.clear()
+    r = bilden(s.zufall.randrange(10**9))
+    if not r["combo"]: return False
+    alt = s.regierung["koalition"]
+    s.regierung = {"kopf": r["kopf"], "koalition": r["combo"], "ressorts": r.get("halter"), "versuch": r["versuch"]}
+    s.melde(("Konstruktives Misstrauensvotum, " if r["kopf"] != alt[0] else "Nachverhandlung, ") + "Regierung " + "+".join(r["combo"]))
+    start(s, r)
+    from . import politiker; politiker.aemter(s)
+    if getattr(s, "chroniken", None) is not None: s.chroniken["Regierungen"].append((s.datum.isoformat(), r["kopf"], tuple(r["combo"])))
+    return True
+
 def woche(s, neuwahl):
     """Takt, Abstimmung, Erholung, Austritt, Bestätigung. neuwahl(s) wird bei Scheitern aufgerufen."""
     if not s.regierung.get("koalition") or s.regierung.get("uebergang"): return
@@ -126,7 +149,20 @@ def woche(s, neuwahl):
             s.melde(f"{q} verlässt die Koalition")
             if sum(sz[x] for x in s.regierung["koalition"]) < 61 and not wahlpause: s.melde("Koalition ohne Mehrheit"); neuwahl(s); return
     if sum(sz.get(x, 0) for x in s.regierung["koalition"]) < 61 and not wahlpause and not s.termine.get("knesset") <= s.datum + datetime.timedelta(weeks=18):
-        s.melde("Koalition ohne Mehrheit"); neuwahl(s); return
+        if not s.regierung.get("minderheit"):
+            s.melde("Koalition ohne Mehrheit"); s.regierung["minderheit"] = True
+            if misstrauen(s): return
+            # v337 (H) Scheitert die Nachverhandlung, regiert die Koalition als Minderheit weiter (Auflösung, Bestätigung, Misstrauensvotum)
+    elif s.regierung.get("minderheit") and sum(sz.get(x, 0) for x in s.regierung["koalition"]) >= 61: s.regierung["minderheit"] = False
+    if s.regierung.get("minderheit") and s.datum.toordinal() % 28 < 7 and not wahlpause:
+        if misstrauen(s): return
+    # v337 (H) Rotation, Wechsel zur Halbzeit
+    rot = getattr(s, "rotation", None)
+    if rot and s.datum >= rot["wechsel"] and rot["zweiter"] in s.regierung["koalition"]:
+        k = s.regierung["koalition"]; s.regierung["koalition"] = (rot["zweiter"],) + tuple(x for x in k if x != rot["zweiter"])
+        s.regierung["kopf"] = rot["zweiter"]; s.rotation = None
+        s.melde(f"Rotation, {rot['zweiter']} übernimmt das Amt des Ministerpräsidenten")
+        from . import politiker; politiker.aemter(s)
     if s.datum.toordinal() % 28 < 7 and not wahlpause:
         # Rauswurf (S, Übergang): ein Partner auf Stufe 3 fliegt, wenn die Regierung ohne ihn weiter 61 hat
         koal = s.regierung["koalition"]
@@ -140,7 +176,14 @@ def woche(s, neuwahl):
                 s.melde(f"{koal[0]} wirft {q} aus der Regierung"); koal = s.regierung["koalition"]
         s.anreiz = neuwahlanreiz(s); koal = s.regierung["koalition"]
         if s.anreiz.get(koal[0], 0) > 10 and sum(n for f, n in sz.items() if s.anreiz.get(f, 0) > 10) >= 61:
-            s.melde(f"{koal[0]} bringt das Auflösungsgesetz ein"); neuwahl(s); return
+            s.melde(f"{koal[0]} bringt das Auflösungsgesetz ein"); _aufloesung(s, koal[0]); neuwahl(s); return
+        # v337 (H) Auflösung durch den Ministerpräsidenten bei wackelnder Mehrheit
+        # wackelnd heißt, ohne die Partner auf Stufe 3 oder 4 gibt es keine Mehrheit mehr (Doc Neuwahlanreiz)
+        wackelt = sum(sz.get(x, 0) for x in koal if x == koal[0] or x not in s.zufrieden or stufe(s.zufrieden[x], _V.CH[x]["typ"]) < 3) < 61
+        if wackelt and s.anreiz.get(koal[0], 0) > 10:
+            rot = getattr(s, "rotation", None)
+            if not (rot and rot["erster"] != koal[0] and rot["zweiter"] == koal[0] and s.anreiz.get(rot["erster"], 0) <= 10):   # Veto des Ministerpräsidenten
+                s.melde(f"{koal[0]} löst die Knesset auf"); _aufloesung(s, koal[0]); neuwahl(s); return
     anreiz = getattr(s, "anreiz", {})
     if s.datum >= s.bestaetigung and not wahlpause:
         ja = sum(sz[x] for x in s.regierung["koalition"] if x == s.regierung["koalition"][0] or (stufe(s.zufrieden[x], _V.CH[x]["typ"]) < 3 and anreiz.get(x, 0) <= 10))

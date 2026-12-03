@@ -1,0 +1,262 @@
+"""Block I (Skandale, gute Taten, PR-Aktionen, Großspenden, Quereinsteiger, Lebenslauf und Chroniken) und
+Block G (Präsidentenwahl), Doc v336. Alle Zahlen (S) wie im Doc. Ü: der Staatskontrolleur prüft einmal im Jahr im Januar,
+der Rang beim Wegloben ist der Politikerwert, die Heimatregion der Quereinsteiger nach der Größe des Milieus dort."""
+import datetime, sys
+from . import waehler as W, finanzen as FI
+from .politiker import aktive, chef, pw, alter, nachfolge, wochen_chance
+
+A = sys.modules["abgeleitet"]
+RISIKO = {"Loyalist": .5, "Karrierist": 1, "Egoist": 1.5, "Überzeugter": .5, "Volkstribun": 1.5, "Strippenzieher": 2}
+MINISTER = lambda p: p.get("amt") and p["amt"] not in ("Bürgermeister", "Staatspräsident", "Oppositionsführer")
+
+def neu(s):
+    s.verfahren = []      # [name, stufe, bis, ...]
+    s.chroniken = {"Partei": {}, "Regierungen": [], "Ämter": []}
+    s.spenden = []        # (partei, jahr) angenommen
+    s.generalstab_naechst = datetime.date(2019, 1, 15)   # Eisenkot bis Januar 2019
+    s.praesident = "Reuven Rivlin"; s.praesident_bis = datetime.date(2021, 7, 7); s.praesident_lager = "rechts"
+    for p in s.politiker: p.setdefault("lebenslauf", [])
+    q = next((p for p in s.politiker if p["name"] == "Benny Gantz"), None)
+    if q: q["abkuehlung"] = "2018-02-16"
+
+def lauf(s, p, text):
+    p.setdefault("lebenslauf", []).append((s.datum.isoformat(), text))
+
+def chronik(s, partei, text):
+    s.chroniken["Partei"].setdefault(partei, []).append((s.datum.isoformat(), text))
+
+def gesperrt(s, p):
+    return p.get("sperre_bis") and s.datum.isoformat() < p["sperre_bis"]
+
+def _bel(p, d): p["bel"] = max(1, min(99, p["bel"] + d))
+
+def _partner_zufriedenheit(s, partei, d):
+    from .regierung import FRAKTION_DER_LISTE
+    from .politiker import FRAKTION_DER_PARTEI
+    f = FRAKTION_DER_PARTEI.get(partei)
+    if f not in (s.regierung.get("koalition") or ()): return   # nur wenn seine Partei mitregiert
+    for q in getattr(s, "zufrieden", {}) or {}:
+        if q != f: s.zufrieden[q] = max(0.0, s.zufrieden[q] + d)
+
+def _ziele(partei): return W._mm.ZIELMILIEUS.get(partei, []) if hasattr(W, "_mm") else []
+
+def skandale(s, rnd):
+    from . import land as LD
+    for p in aktive(s):
+        r = RISIKO.get(p["typ"], 1)
+        # Fehltritt und gute Tat
+        if rnd.random() < wochen_chance(0.02 * p["bek"] / 50 * r):
+            d = -rnd.randint(5, 15); _bel(p, d); lauf(s, p, f"Fehltritt, Beliebtheit {d}")
+        if rnd.random() < wochen_chance(0.02 * p["bek"] / 50):
+            d = rnd.randint(5, 15) * (1.5 if p["typ"] == "Volkstribun" else 1); _bel(p, d); lauf(s, p, f"gute Tat, Beliebtheit +{d:g}")
+        # Ermittlung
+        if any(v[0] == p["name"] for v in s.verfahren): continue
+        amt = 4 if MINISTER(p) else (2 if p.get("amt") == "Bürgermeister" else 1)
+        if rnd.random() < wochen_chance(0.005 * amt * r): ermittlung(s, p, rnd)
+    # Verfahren weiterführen
+    for v in list(s.verfahren):
+        p = next((x for x in s.politiker if x["name"] == v[0]), None)
+        if not p: s.verfahren.remove(v); continue
+        if s.datum.isoformat() < v[2]: continue
+        if v[1] == "Ermittlung":
+            if rnd.random() < .5:
+                _bel(p, 5); s.verfahren.remove(v); s.melde(f"Ermittlung gegen {p['name']} eingestellt"); lauf(s, p, "Ermittlung eingestellt")
+            else: anklage(s, p, v, rnd)
+        elif v[1] == "Anklage":
+            if rnd.random() < .3:
+                _bel(p, 10); s.verfahren.remove(v); s.melde(f"Freispruch für {p['name']}"); lauf(s, p, "Freispruch")
+            else:
+                sperre(s, p, 7, "Verurteilung"); s.verfahren.remove(v)
+                tribun(s, p)
+                begnadigung(s, p, rnd, nach_urteil=True)
+        # Vergleich, der Computer nach Typ (Ü: Loyalist und Strippenzieher nehmen ihn ein Jahr nach der Anklage)
+        if v in s.verfahren and v[1] == "Anklage" and p["typ"] in ("Loyalist", "Strippenzieher") and rnd.random() < 1 / 52:
+            sperre(s, p, 7, "Vergleich"); s.verfahren.remove(v)
+
+def ermittlung(s, p, rnd):
+    bis = s.datum + datetime.timedelta(days=rnd.randint(365, 3 * 365))
+    s.verfahren.append([p["name"], "Ermittlung", bis.isoformat()])
+    _bel(p, -5); s.melde(f"Ermittlung gegen {p['name']} ({p['partei']})"); lauf(s, p, "Ermittlung")
+    if p.get("partei"): _partner_zufriedenheit(s, p["partei"], -10)
+
+def anklage(s, p, v, rnd):
+    v[1] = "Anklage"; v[2] = (s.datum + datetime.timedelta(days=rnd.randint(2 * 365, 4 * 365))).isoformat()
+    _bel(p, -10 * (0.5 if p["typ"] == "Volkstribun" else 1)); s.melde(f"Anklage gegen {p['name']}"); lauf(s, p, "Anklage")
+    if p.get("partei"): _partner_zufriedenheit(s, p["partei"], -10)
+    if MINISTER(p) and p["amt"] != "Ministerpräsident":
+        s.melde(f"{p['name']} muss als {p['amt']} gehen (Deri-Regel)"); lauf(s, p, f"Rücktritt als {p['amt']}"); p["amt"] = None
+    tribun(s, p)
+    if p["typ"] in ("Egoist", "Volkstribun"): begnadigung(s, p, rnd, nach_urteil=False)
+
+def tribun(s, p):
+    if p["typ"] != "Volkstribun" or not p.get("partei"): return
+    from . import land as LD
+    for m in _ziele(p["partei"]):
+        LD.freude(s, m, 5)
+        for x in W.MIL:
+            if A.REL[m].get(x, 0) <= -1: LD.aerger(s, x, 5)
+
+def sperre(s, p, jahre, grund):
+    p["sperre_bis"] = (s.datum + datetime.timedelta(days=365 * jahre)).isoformat()
+    s.melde(f"{p['name']} ist {jahre} Jahre gesperrt ({grund})"); lauf(s, p, f"gesperrt bis {p['sperre_bis'][:4]} ({grund})")
+    if MINISTER(p) or p.get("amt") == "Bürgermeister": p["amt"] = None
+    if p.get("chef") and p.get("partei"):
+        p["chef"] = False; nachfolge(s, p["partei"], s.zufall); chronik(s, p["partei"], f"Chef {p['name']} gesperrt")
+
+def begnadigung(s, p, rnd, nach_urteil):
+    from . import land as LD
+    q = (0.2 if nach_urteil else 0.05) * (2 if getattr(s, "praesident_lager", None) == _lager(p) else 1)
+    if rnd.random() < q:
+        p.pop("sperre_bis", None); s.verfahren = [v for v in s.verfahren if v[0] != p["name"]]
+        s.melde(f"Präsident {s.praesident} begnadigt {p['name']}"); lauf(s, p, "begnadigt")
+        LD.aerger(s, "Säkulares Zentrum", 7.5)
+        for m in _ziele(p.get("partei") or ""): LD.freude(s, m, 5)
+
+def _lager(p): return "rechts" if p["pos"]["S"] >= 50 else "links"
+
+def pr_aktionen(s, rnd):
+    from . import land as LD
+    t = s.termine.get("knesset")
+    vorwahl = t and t - s.datum <= datetime.timedelta(weeks=16)
+    for p in aktive(s):
+        if p["typ"] != "Volkstribun": continue
+        if rnd.random() >= (8 if vorwahl else 4) / 52: continue
+        p["bek"] = min(99, p["bek"] + (2 if p["bek"] >= 60 else 3))
+        for m in _ziele(p.get("partei") or ""):
+            LD.freude(s, m, 3)
+            for x in W.MIL:
+                if A.REL[m].get(x, 0) <= -1: LD.aerger(s, x, 3 * 1.5)
+        if p["bek"] >= 60:
+            from . import themen
+            gew = W.M.D["gewichte"][p["milieu"]]; ax = max(gew, key=gew.get)   # Kernachse seines Milieus
+            best, abst = None, -1.0
+            for g, d in A.G.items():
+                e = d["achsen"].get(ax)
+                if not e: continue
+                wert = e["start"] if e["betrag"] else e["opts"][e["start"]][1]
+                if e["betrag"]: continue
+                if abs(wert - p["pos"][ax]) > abst: best, abst = g, abs(wert - p["pos"][ax])
+            if best: themen.setze_thema(s, best, "PR", 4)
+            s.melde(f"PR-Aktion von {p['name']}")
+        if MINISTER(p) and (gew_ax := max(W.M.D["gewichte"][p["milieu"]], key=W.M.D["gewichte"][p["milieu"]].get)) in ("N", "S"):
+            from . import rotelinien
+            st = rotelinien._staerke(s, 1)
+            if st:
+                if "Hamas" in s.bedrohung: LD.reiz_bedrohung(s, "Hamas", st, rot=True)
+                if "Ägypten und Jordanien" in s.beziehung: s.beziehung["Ägypten und Jordanien"]["reize"].append([-st])
+
+def grossspenden(s, rnd):
+    koal = set()
+    from .regierung import _V
+    for f in (s.regierung.get("koalition") or ()): koal.update(_V.MITGLIEDER.get(f, [_V.HAUPT[f]]))
+    for p in list(s.fin):
+        if rnd.random() >= (2 if p in koal else 1) / 52: continue   # etwa einmal im Jahr, Regierung doppelt
+        ch = chef(s, p)
+        if ch and ch["typ"] in ("Egoist", "Strippenzieher"):
+            s.fin[p]["konto"] += rnd.uniform(0.2, 1.0) * s.fin_einheit; s.spenden.append((p, s.datum.year))
+    if s.datum.month == 1 and s.datum.day <= 7:
+        for p, j in list(s.spenden):
+            if rnd.random() < .3:
+                s.spenden.remove((p, j)); s.melde(f"Staatskontrolleur findet eine Großspende bei {p}")
+                if p in s.fin: s.fin[p]["konto"] -= 0.15 * 0.72 * s.fin_einheit * (FI.partei_sitze(s).get(p, 0) + 1)
+                ch = chef(s, p)
+                if ch and rnd.random() < .3 and not any(v[0] == ch["name"] for v in s.verfahren): ermittlung(s, ch, rnd)
+            elif j < s.datum.year - 1: s.spenden.remove((p, j))
+
+def quereinsteiger(s, rnd):
+    """Weg Milieu, etwa ein neuer Politiker je 2,5 Mio. Menschen im Jahr, jeder Dritte ein bekannter Quereinsteiger.
+    Geprüft alle 4 Wochen. Dazu der Generalstabschef alle 4 Jahre mit zwei Dritteln."""
+    if s.datum.toordinal() % 28 >= 7: return
+    for m in W.MIL:
+        menschen = sum(R["wb"] * R["anteile"][m] for R in W.M.D["regionen"].values()) * 1.5   # Wahlberechtigte zu Menschen (S)
+        if rnd.random() >= menschen / 2.5e6 / 13: continue
+        bekannt = rnd.random() < 1 / 3
+        herkunft = rnd.choices(["Armee", "Medien", "Wirtschaft"], [40, 30, 30])[0] if bekannt else None
+        if herkunft == "Armee" and m in ("Ultraorthodoxe", "Arabische Bürger"): herkunft = "Medien"
+        _neuer(s, rnd, m, herkunft)
+    if s.datum >= s.generalstab_naechst:
+        s.generalstab_naechst = s.datum + datetime.timedelta(days=4 * 365)
+        if rnd.random() < 2 / 3: _neuer(s, rnd, rnd.choice(["Säkulares Zentrum", "Säkulare Peripherie", "Traditionelle"]), "Generalstab")
+
+MIND = {"Armee": 50, "Medien": 35, "Wirtschaft": 40, "Generalstab": 55, None: 21}
+BEK = {"Armee": (30, 60), "Medien": (40, 80), "Wirtschaft": (20, 50), "Generalstab": (70, 80), None: (1, 10)}
+
+def _neuer(s, rnd, m, herkunft):
+    from .politiker import TYP_ANTEIL, NACHTR_TYP, LANG
+    ant_kurz = rnd.choices(["prag", "prinz", "kompr"], [W.M.D["anteile"][m].get(a, 0) for a in ("prag", "prinz", "kompr")])[0]
+    ant = LANG[ant_kurz]
+    typ = rnd.choices([t for t, _ in TYP_ANTEIL[ant]], [x for _, x in TYP_ANTEIL[ant]])[0]
+    sp = W.M.D["spannen"][m]
+    pos = {}
+    for ax in "SNRWF":
+        lo, hi = sp[ax][:2]
+        if ant == "pragmatisch": pos[ax] = (lo + hi) / 2 + rnd.uniform(-0.2, 0.2) * (hi - lo)
+        elif ant == "kompromisslos": pos[ax] = hi - rnd.uniform(0, 0.2) * (hi - lo) if abs(hi) >= abs(lo) else lo + rnd.uniform(0, 0.2) * (hi - lo)
+        else: pos[ax] = rnd.uniform(lo, hi)
+    regionen = list(W.M.D["regionen"])
+    heimat = rnd.choices(regionen, [W.M.D["regionen"][r]["wb"] * W.M.D["regionen"][r]["anteile"][m] + 1e-9 for r in regionen])[0]
+    lo_b, hi_b = BEK[herkunft]
+    name = f"{'Quereinsteiger' if herkunft else 'Neu'} {m} {s.datum.isoformat()}"
+    p = dict(name=name, partei=None, posten="kein", milieu=m, heimat=heimat, jahrgang=s.datum.year - MIND[herkunft] - rnd.randint(0, 7) - rnd.randint(0, 7),
+             typ=typ, anteil=ant, nachtragend=rnd.choices(["versöhnlich", "normal", "nachtragend"], NACHTR_TYP[typ])[0],
+             bek=rnd.randint(lo_b, hi_b), bel=rnd.randint(45, 65) if herkunft else rnd.randint(40, 60), pos=pos, status="aktiv", amt=None,
+             chef=False, max_bek=0, groll_partei={}, groll_person={}, fraktion=None, lebenslauf=[], herkunft=herkunft)
+    if herkunft in ("Armee", "Generalstab"): p["abkuehlung"] = (s.datum + datetime.timedelta(days=3 * 365)).isoformat()
+    s.politiker.append(p)
+    if herkunft: s.melde(f"Neuer Quereinsteiger aus {herkunft} ({m})")
+
+# ---- Präsidentenwahl (Block G) ----
+def praesidentenwahl(s, rnd):
+    from .regierung import _V
+    from . import koalition as KO
+    if not getattr(s, "praesident_bis", None): return
+    nom = s.praesident_bis - datetime.timedelta(weeks=8); wahl = s.praesident_bis - datetime.timedelta(weeks=4)
+    ende = s.datum + datetime.timedelta(days=6)
+    if s.datum <= nom <= ende: _nominierung(s, rnd)
+    if s.datum <= wahl <= ende and getattr(s, "praes_kandidaten", None): _wahl(s, rnd)
+
+def _nominierung(s, rnd):
+    from .regierung import _V
+    s.praes_kandidaten = {}
+    for f, n in _V.SITZE.items():
+        if n < 10: continue
+        partei = _V.HAUPT[f]
+        ks = [p for p in aktive(s, partei) if not p.get("amt") and not p.get("chef") and alter(s, p) >= 60 and p["bek"] >= 50
+              and p["typ"] not in ("Egoist", "Volkstribun") and not gesperrt(s, p)]
+        if not ks: continue
+        ch = chef(s, partei)
+        # Führungsstil, Ü: hart nimmt den Rivalen mit dem meisten Groll gegen den Chef, sonst den höchsten Politikerwert
+        if ch and ch["typ"] == "Egoist":
+            k = max(ks, key=lambda p: p["groll_person"].get(ch["name"], 0) + pw(p) / 100)
+        else: k = max(ks, key=pw)
+        s.praes_kandidaten[f] = k["name"]
+    if s.praes_kandidaten: s.melde("Präsidentenwahl, Kandidaten " + ", ".join(s.praes_kandidaten.values()))
+
+def _wahl(s, rnd):
+    from .regierung import _V
+    kand = dict(s.praes_kandidaten)
+    while kand:
+        stimmen = {k: 0.0 for k in kand}
+        for f, n in _V.SITZE.items():
+            if not n: continue
+            erste = max(kand, key=lambda k: 100 if k == f else _V.BW.get((f, k), 0))
+            stimmen[erste] += n
+            # Abweichler in der geheimen Wahl, unzufriedene Partner zu einem Fünftel (S)
+            z = (getattr(s, "zufrieden", {}) or {}).get(f)
+            if z is not None and z < 40 and len(kand) > 1:
+                zweite = max((k for k in kand if k != erste), key=lambda k: _V.BW.get((f, k), 0))
+                stimmen[erste] -= 0.2 * n; stimmen[zweite] += 0.2 * n
+        sieger = max(stimmen, key=stimmen.get)
+        if stimmen[sieger] >= 61 or len(kand) <= 2 and stimmen[sieger] > sum(stimmen.values()) / 2 or len(kand) == 1:
+            name = kand[sieger]; p = next(x for x in s.politiker if x["name"] == name)
+            alt = next((x for x in s.politiker if x["name"] == s.praesident), None)
+            if alt: alt["status"] = "ruhestand"; alt["amt"] = None; lauf(s, alt, "Ruhestand nach der Präsidentschaft")
+            lauf(s, p, f"Staatspräsident, vorher {p['partei']}"); p["partei"] = None; p["fraktion"] = None; p["amt"] = "Staatspräsident"
+            s.praesident = name; s.praesident_lager = _lager(p); s.praesident_bis = s.datum + datetime.timedelta(days=7 * 365)
+            s.chroniken["Ämter"].append((s.datum.isoformat(), f"Staatspräsident {name}"))
+            s.melde(f"{name} wird Staatspräsident ({round(stimmen[sieger])} Stimmen)"); s.praes_kandidaten = None
+            return
+        kand.pop(min(stimmen, key=stimmen.get))
+
+def woche(s, rnd):
+    skandale(s, rnd); pr_aktionen(s, rnd); grossspenden(s, rnd); quereinsteiger(s, rnd); praesidentenwahl(s, rnd)

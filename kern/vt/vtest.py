@@ -327,7 +327,11 @@ def summe(f, kopf, combo, halter, gesetz, tol=(), tolq=()):
     if f == kopf and "--mp" in sys.argv:
         s += K('MP', 50) * ((3 if CH[f]["typ"] == "Egoist" else tg(f, 1)) if "--typgewichte" in sys.argv else 1)   # Amt des Ministerpräsidenten
     if "--egoist" in sys.argv and f != kopf and CH[f]["typ"] == "Egoist" and f in KANDIDAT:
-        if sum(SITZE[x] for x in combo) - SITZE[f] < 61: return -999, "Egoist verlangt Ministerpräsident oder Rotation"
+        if sum(SITZE[x] for x in combo) - SITZE[f] < 61:
+            if f not in ROTATION: return -999, "Egoist verlangt Ministerpräsident oder Rotation"
+            s += 30 * 3   # v337 (H) Rotation, zuerst Ministerpräsident +30, beim Egoisten dreifach
+    if f == kopf and ROTATION and any(q in ROTATION and sum(SITZE[x] for x in combo) - SITZE[q] < 61 for q in combo if q != f):
+        s -= 30 * (3 if CH[f]["typ"] == "Egoist" else 1)   # v337 (H) gibt den ersten Teil ab, nur unter Zwang
     if "--kandidat" in sys.argv and f in KANDIDAT and f != kopf:
         s -= 20   # zweiter Kandidat als Juniorpartner ohne Rotation (S)
     # Programm je Ressort
@@ -336,6 +340,7 @@ def summe(f, kopf, combo, halter, gesetz, tol=(), tolq=()):
         s += min(12, 2 * max(0, sum(SITZE[x] for x in combo) - 61))   # Polster über 61 (S)
     return s, ""
 
+ROTATION = set()   # v337 (H) Fraktionen, denen die Rotation angeboten wird
 def standardangebot(kopf, combo, mit_gesetz=True):
     set_reich(combo)
     partner = [f for f in combo if f != kopf]
