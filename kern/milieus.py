@@ -14,6 +14,14 @@ ANT = ["prag", "prinz", "kompr"]
 def neu(s):
     s.reize = []   # (milieu, wert, gegen) gegen = "regierung" oder Partei
     s.ruhelage = {m: dict(W.M.D["anteile"][m]) for m in W.MIL}
+    # v338 (Lücke 18, Doc Laune bei der Wahl Zeile Startbild) drei Reize vor dem Start, mit ihrem Alter am 1. Januar 2015.
+    # Kindergeld Mai 2013 Ärger 15 und Wehrdienstgesetz März 2014 ein Viertel davon bei den Ultraorthodoxen, Juli 2014 bei den
+    # arabischen Bürgern 7,5 (Diskriminierung durch ein Ereignis). Die Ausgangswerte eicht danach wahlkampf.kalibrieren mit
+    import os
+    if "startlaune" not in os.environ.get("KT_AUS", ""):
+        s.reize += [["Ultraorthodoxe", -15.0, "regierung", 1.6], ["Ultraorthodoxe", -3.75, "regierung", 0.8],
+                    ["Arabische Bürger", -7.5, "regierung", 0.45]]
+    s.dauer0 = None
 
 def _stufe(m, a):
     g = W.M.D["gewichte"][m].get(a, 0)
@@ -50,7 +58,45 @@ def laune(s):
         for a in ANT: L[(m, a)] += wert * 0.5 ** (alter / (r[4] if len(r) > 4 and r[4] else HALBWERT[a]))
     from . import land as LD
     for (m, a) in L: L[(m, a)] += LD.ergebnis(s, m)          # Teil Ergebnis (Lebenslagen gegen Bezugswert)
+    dw = dauerwirkung(s)
+    for (m, a) in L: L[(m, a)] += dw.get(m, 0.0)            # v338 (Lücke 17) Dauerwirkung, nur die Änderung seit dem Start
     return L
+
+# ---- v338 (Lücke 17) Dauerwirkung geltender Gesetze (Doc Wirkungen je Gesetz, Dauerwirkung) ----
+_SZ, _SP, _TR, _NR, _UO, _RU, _AR, _DR = ("Säkulares Zentrum", "Säkulare Peripherie", "Traditionelle", "Nationalreligiöse",
+                                          "Ultraorthodoxe", "Russischsprachige", "Arabische Bürger", "Drusen")
+DAUER = {   # Gesetz -> Option -> (freut, ärgert, direkt getroffen)
+    "Ausnahmezustand": {"jährlich verlängert": ((), (_SZ, _AR), (_AR,)), "ausgeweitet": ((_NR, _RU, _TR), (_SZ, _AR, _DR), (_AR,)),
+                        "aufgehoben": ((_SZ, _AR), (_NR, _RU), ())},
+    "Staatliche Aufsicht über öffentliche Medien": {"ja": ((_NR, _TR, _SP), (_SZ, _AR), ())},
+    "Militärzensur": {"ja": ((_SP, _TR, _NR, _RU), (_SZ,), ()), "nein": ((_SZ,), (_SP, _TR, _NR, _RU), ())},
+    "Befugnisse von Polizei und Sicherheitsdienst": {"ohne Erlaubnis und Demonstrationsverbote": ((_RU, _TR, _SP), (_SZ, _AR, _UO), (_AR, _UO)),
+                                                     "nur mit Gerichtsbeschluss": ((_SZ, _AR), (_RU, _TR), ())},
+    "Beitritt zum Atomwaffensperrvertrag": {"ja": ((_AR,), (_NR, _RU, _TR, _SP), ())},
+    "Religiöse Gerichte": {"nur Ehe und Scheidung": ((_UO, _NR), (_SZ,), ()),
+                           "Wahlfreiheit zwischen religiösem und staatlichem Gericht": ((_SZ, _RU), (_UO, _NR), ()),
+                           "Trennung von Religion und Staat": ((_SZ, _RU), (_UO, _NR, _DR), ()),
+                           "Schiedsgerichte": ((_UO, _NR), (_SZ, _RU, _SP), ()),
+                           "religiöses Recht über staatlichem": ((_UO, _NR), (_SZ, _RU, _SP), ())}}
+STUFE_DAUER = {"kern": 1.0, "neben": 0.5, "rand": 0.25}   # (S) Stärke nach der Stufe der Achse beim Milieu, direkt getroffen voll
+
+def _dauer_roh():
+    out = {m: 0.0 for m in W.MIL}
+    for g, opts in DAUER.items():
+        if g not in A.G: continue
+        a, e = next(iter(A.G[g]["achsen"].items()))
+        name = e["opts"][e["start"]][0]
+        if name not in opts: continue
+        freut, aerg, direkt = opts[name]
+        for m in freut: out[m] += 1.5 * STUFE_DAUER[_stufe(m, a)]
+        for m in aerg: out[m] -= 3.0 * (1.0 if m in direkt else STUFE_DAUER[_stufe(m, a)])
+    return out
+
+def dauerwirkung(s):
+    """Ärger höchstens 3, Freude höchstens 1,5. Gezählt wird nur die Änderung gegen den Start (Doc Laune bei der Wahl Zeile Start)."""
+    roh = _dauer_roh()
+    if getattr(s, "dauer0", None) is None: s.dauer0 = dict(roh)
+    return {m: roh[m] - s.dauer0.get(m, 0.0) for m in roh}
 
 def woche(s):
     for r in s.reize:
