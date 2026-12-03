@@ -239,7 +239,8 @@ class Modell:
                               + P.get("lam_neg", 0.0) * np.minimum(V["rel"], 0.0) + V.get("cand_p", 0.0)
                               + (np.array(P["wk"]) if P.get("wk") is not None else 0.0)
                               + (np.array(P["wirk"])[None, :] if P.get("wirk") is not None else 0.0)
-                              + (np.array(P["asc_versatz"]) if P.get("asc_versatz") is not None else 0.0))[:, :, None]
+                              + (np.array(P["asc_versatz"]) if P.get("asc_versatz") is not None else 0.0)
+                              + (np.array(P["teilung"]) / V["tau"][:, None] if P.get("teilung") is not None else 0.0))[:, :, None]
             u = np.where(V["ok"], u, -np.inf)  # (G,P,N)
             # Liste = beste Partei der Liste
             U = np.full((G, len(LN), u.shape[2]), -np.inf)

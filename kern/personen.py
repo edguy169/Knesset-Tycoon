@@ -28,7 +28,8 @@ def chronik(s, partei, text):
 def gesperrt(s, p):
     return p.get("sperre_bis") and s.datum.isoformat() < p["sperre_bis"]
 
-def _bel(p, d): p["bel"] = max(1, min(99, p["bel"] + d))
+def _bel(p, d):
+    from . import beliebtheit; beliebtheit.stoss(p, d)
 
 def _partner_zufriedenheit(s, partei, d):
     from .regierung import FRAKTION_DER_LISTE

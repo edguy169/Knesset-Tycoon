@@ -1,0 +1,86 @@
+"""Beliebtheit mit Ruhewert und Rückkehr (Doc v338, Bekanntheit und Beliebtheit). Ein Viertel jedes Stoßes geht dauerhaft in
+den Ruhewert (20 bis 80), alle 4 Wochen schließen sich 5 % des Abstands, mit Propaganda Center unter dem Ruhewert 7,5 oder 10 %.
+Grenzen 1 bis 99 und höchstens 40 vom Ruhewert. Alle Werte (S) wie im Doc."""
+import sys
+from . import waehler as W
+
+def neu(s):
+    for p in s.politiker:
+        p.setdefault("ruhe", float(p["bel"])); p.setdefault("abnutzung", 0.0)
+    s.chef_vorher = {}; s.laune_vorher = None
+
+def stoss(p, d):
+    p.setdefault("ruhe", float(p["bel"]))
+    p["bel"] = p["bel"] + d
+    p["ruhe"] = max(20.0, min(80.0, p["ruhe"] + d / 4))
+    p["bel"] = max(1.0, min(99.0, max(p["ruhe"] - 40, min(p["ruhe"] + 40, p["bel"]))))
+
+def _laune_schnitt(s):
+    from . import milieus
+    L = milieus.laune(s); tot = 0.0; n = 0.0
+    for m in W.MIL:
+        g = sum(R["wb"] * R["anteile"][m] for R in W.M.D["regionen"].values())
+        an = W.M.D["anteile"][m]
+        lm = sum(an.get(a, 0) * L.get((m, a), 0.0) for a in ("prag", "prinz", "kompr")) / (sum(an.get(a, 0) for a in ("prag", "prinz", "kompr")) or 1)
+        tot += g * lm; n += g
+    return tot / n if n else 0.0
+
+def woche(s):
+    from .politiker import aktive, chef
+    # neuer Chef +5
+    for partei in {p["partei"] for p in aktive(s) if p.get("partei")}:
+        ch = chef(s, partei)
+        if ch and s.chef_vorher.get(partei) not in (None, ch["name"]): stoss(ch, 5)
+        if ch: s.chef_vorher[partei] = ch["name"]
+    if s.datum.toordinal() % 28 >= 7: return
+    # Rückkehr zum Ruhewert
+    for p in aktive(s):
+        r = p.setdefault("ruhe", float(p["bel"]))
+        q = 0.05
+        if p["bel"] < r and getattr(s, "fin", None) and p.get("partei") in s.fin:
+            q = {0: 0.05, 1: 0.075, 2: 0.10}[s.fin[p["partei"]]["center"]]
+        p["bel"] += (r - p["bel"]) * q
+    # Regierungsbilanz für den Ministerpräsidenten
+    mp = next((p for p in aktive(s) if p.get("amt") == "Ministerpräsident"), None)
+    l = _laune_schnitt(s)
+    if mp and s.laune_vorher is not None:
+        if l - s.laune_vorher >= 2: stoss(mp, 1)
+        elif l - s.laune_vorher <= -2: stoss(mp, -1)
+    s.laune_vorher = l
+    # Abnutzung, je volles Jahr im Amt −1 im Ruhewert, höchstens 10, ohne Amt +1 im Jahr zurück
+    for p in aktive(s):
+        if p.get("amt") == "Ministerpräsident":
+            if p["abnutzung"] < 10: p["abnutzung"] += 1 / 13; p["ruhe"] = max(20.0, p["ruhe"] - 1 / 13)
+        elif p.get("abnutzung", 0) > 0:
+            d = min(p["abnutzung"], 1 / 13); p["abnutzung"] -= d; p["ruhe"] = min(80.0, p["ruhe"] + d)
+
+def wahl(s, alt, neu):
+    """Spitzenkandidat, +1 je gewonnenem Sitz, −1 je verlorenem, höchstens 10."""
+    from .politiker import chef
+    for partei in set(alt) | set(neu):
+        ch = chef(s, partei)
+        if ch: stoss(ch, max(-10, min(10, round(neu.get(partei, 0) - alt.get(partei, 0)))))
+
+def gesetz(s, g, reize_vorher):
+    """Minister des Ressorts +2, wenn das Gesetz die Zufriedenheit im Schnitt hebt, −2, wenn es sie senkt."""
+    A = sys.modules["abgeleitet"]
+    r = A.G.get(g, {}).get("ressort")
+    neu_r = s.reize[reize_vorher:]
+    if not r or not neu_r: return
+    w = sum(x[1] * sum(R["wb"] * R["anteile"][x[0]] for R in W.M.D["regionen"].values()) for x in neu_r if x[2] == "regierung")
+    minister = next((p for p in s.politiker if p.get("amt") == r and p.get("status") == "aktiv"), None)
+    if minister and abs(w) > 0: stoss(minister, 2 if w > 0 else -2)
+
+def koalition_verhasst(s):
+    """Koalition mit einer Partei, die für eigene Zielmilieus verhasst ist, Chef −10."""
+    A = sys.modules["abgeleitet"]
+    from .regierung import _V
+    from .politiker import chef
+    koal = s.regierung.get("koalition") or ()
+    for f in koal:
+        p = _V.HAUPT[f]; ch = chef(s, p)
+        if not ch: continue
+        for q in koal:
+            if q == f: continue
+            if any(A.REL[m].get(z, 0) <= -2 for m in A.ZIEL.get(p, []) for z in A.ZIEL.get(_V.HAUPT[q], [])):
+                stoss(ch, -10); break

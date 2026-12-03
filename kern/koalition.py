@@ -73,7 +73,8 @@ def abstimmen(s):
         ax = GZ.A.G[g]["achsen"]
         vorher = {a: (e["start"] if e["betrag"] else e["opts"][e["start"]][1]) for a, e in ax.items()}
         GZ.anwenden(g, d, s.erledigt)
-        s._d = d; milieus.beschluss(s, g, vorher)
+        s._d = d; _n = len(s.reize); milieus.beschluss(s, g, vorher)
+        from . import beliebtheit; beliebtheit.gesetz(s, g, _n)
         from . import themen; themen.empoerung_beschluss(s, g, d)
         from . import politiker
         dafuer = [f] + [q for q, (c, v) in fa.items() if c in ("grün", "orange")] + [q for q in sz if q not in koal and GZ.richtung(q, g, s.erledigt) == d]

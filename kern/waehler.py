@@ -94,6 +94,8 @@ def setze(f, asc):
     if ASC_VERSATZ or ASC_ZIEL:   # v337 (55) Ausgangswert je Partei, (49) Juniorpartei in ihren Zielgruppen
         Q["asc_versatz"] = [[ASC_ZIEL.get(p, ASC_VERSATZ.get(p, 0.0)) if m in _mm.ZIELMILIEUS.get(p, []) else ASC_VERSATZ.get(p, 0.0)
                              for p in PARTEIEN] for (m, a) in _mm.GRUPPEN]
+    t = globals()["_teilung"]() if "_teilung" in globals() else None
+    if t is not None: Q["teilung"] = t.tolist()   # v337 (Lücke 5) ähnliche Parteien und Sichtbarkeit
     if WAHLKAMPF: Q["wk"] = [[WAHLKAMPF.get((m, p), 0.0) for p in PARTEIEN] for (m, a) in _mm.GRUPPEN]   # v337 (D) Zuspruch
     if WIRK: Q["wirk"] = [WIRK.get(p, 0.0) for p in PARTEIEN]   # v337 (C) Wirksamkeit
     if AKT: Q["zusatz"] = (UT[0] * GOV + UT[1] * TOP).tolist()
@@ -163,6 +165,7 @@ def _rel_setzen():
         for L in LN: ASC_START[L] += 0.7 * _math.log(max(float(ziel[L]), 1e-9) / max(float(jetzt[L]), 1e-9))
     PARTEI_ASC.clear(); PARTEI_ASC.update(_partei_asc())
 _rel_setzen()
+ZIEL_2015 = None   # v337 Zielanteile der Startwahl, einmal ohne Spielzusätze gerechnet (für die Eichung)
 def setze_listen(listen):
     """listen: Name -> Parteien. Jede Partei des Modells muss genau einmal vorkommen.
     Gibt die Ausgangswerte je Liste zurück (gemeinsame Liste ln der Summe der e hoch Parteiwert)."""
@@ -173,12 +176,14 @@ def setze_listen(listen):
     LN[:] = list(listen)
     _mm.P_LISTE[:] = [LN.index(next(L for L in LN if p in LISTEN[L])) for p in PARTEIEN]; globals()["P_LISTE"] = _mm.P_LISTE
     kand = _mm.KANDIDATEN; _mm.CHEF_STATT.clear()
+    if not KAND_START: KAND_START.update(dict(kand))
     for L, ps in listen.items():
-        if L in _START_LISTEN and _START_LISTEN[L] == list(ps): continue
         kopf = max(ps, key=lambda p: (SCHLUESSEL.get(p, 0), PARTEI_ASC[p]))
-        kand[L] = _CHEFS.get(kopf, ("?", 20, 50, ""))
+        if L in _START_LISTEN and _START_LISTEN[L] == list(ps): basis = KAND_START.get(L, _CHEFS.get(kopf, ("?", 20, 50, "")))
+        else: basis = _CHEFS.get(kopf, ("?", 20, 50, ""))
+        kand[L] = _aktuell(kopf, basis)
         for p in ps:
-            if p != kopf and p in _CHEFS: _mm.CHEF_STATT[p] = _CHEFS[p]
+            if p != kopf and p in _CHEFS: _mm.CHEF_STATT[p] = _aktuell(p, _CHEFS[p])
     V = vorb(P)
     V2 = vorb({k: v for k, v in P.items() if k not in ("rel_grenze", "klientel", "rel_grenze_anteil")}) if AUSN else None
     if V2 is not None and AUSN_FREI: V2["ok"] = np.ones_like(V2["ok"], dtype=bool)
@@ -218,6 +223,84 @@ def neue_partei(name, position, zielmilieus, mutter=None, gruppen_milieus=(), bi
     globals()["PAARE"] = PAARE; globals()["VG"] = VG
     PARTEI_ASC[name] = asc
     _mm.P_LISTE = np.zeros(len(PARTEIEN), int); globals()["P_LISTE"] = _mm.P_LISTE
+
+KAND_START = {}; CHEF_AKTUELL = {}; CHEF_BEIM_START = {}; SICHT = {}
+def _teilung():
+    """v337 (Lücke 5, Doc Neue und ähnliche Parteien). Das Gewicht einer Partei bei einer Teilgruppe wird geteilt durch 1 plus
+    die Ähnlichkeit zu jeder Partei in Reichweite, die dort mindestens so stark ist (Anteile der letzten Rechnung, Ü).
+    Ähnlichkeit ist 1 minus mittlerer Abstand auf den 5 Achsen durch 30. Parteien ohne Sitz zählen nur zum Anteil
+    Sichtbarkeit (SICHT, ln v). Rückgabe ln des Faktors je Gruppe und Partei, im Modell durch tau geteilt."""
+    G, Pn = len(GRUPPEN), len(PARTEIEN)
+    out = np.zeros((G, Pn)); hat = False
+    for j, p in enumerate(PARTEIEN):
+        if SICHT.get(p): out[:, j] += SICHT[p]; hat = True
+    R = getattr(M, "R", None)
+    if R is not None and R["share_P"].shape == (G, Pn) and "ok" in (V or {}):
+        pos = M.D["positionen"]; ok = V["ok"].any(-1) if V["ok"].ndim == 3 else V["ok"]
+        aehn = np.zeros((Pn, Pn))
+        for i, p in enumerate(PARTEIEN):
+            for k, q in enumerate(PARTEIEN):
+                if i != k and p in pos and q in pos and P_LISTE[i] != P_LISTE[k]:
+                    d = sum(abs(pos[p][a] - pos[q][a]) for a in ACH) / len(ACH)
+                    aehn[i, k] = max(0.0, 1 - d / 30)
+        if aehn.any():
+            sp = R["share_P"]
+            for g in range(G):
+                for i in range(Pn):
+                    f = 1.0 + sum(aehn[i, k] for k in range(Pn) if aehn[i, k] > 0 and ok[g, k] and sp[g, k] >= sp[g, i])
+                    if f > 1: out[g, i] -= np.log(f); hat = True
+    return out if hat else None
+def _aktuell(partei, basis):
+    """v337 (Lücke 3) Spitzenkandidat ist der aktuelle Chef. Bleibt der Chef von 2015, gilt der geeichte Wert plus die Änderung
+    von Bekanntheit und Beliebtheit seit dem Start, ein neuer Chef zählt mit seinen eigenen Werten."""
+    c = CHEF_AKTUELL.get(partei)
+    if not c: return basis
+    s0 = CHEF_BEIM_START.get(partei)
+    if s0 and s0[0] == c[0]: return (basis[0], max(1, basis[1] + c[1] - s0[1]), max(1, basis[2] + c[2] - s0[2]), basis[3])
+    return c
+
+def chefs_setzen(s, start=False):
+    from .politiker import chef
+    for p in PARTEIEN:
+        ch = chef(s, p)
+        if not ch: continue
+        km = _MIL_KURZ.get(ch["milieu"], ch["milieu"]) if "_MIL_KURZ" in globals() else ch["milieu"]
+        CHEF_AKTUELL[p] = (ch["name"], ch["bek"], ch["bel"], ch["milieu"])
+        if start or p not in CHEF_BEIM_START: CHEF_BEIM_START[p] = CHEF_AKTUELL[p]
+
+def bindung_nach_wahl(listen):
+    """v337 (Lücke 1) Nach jeder Wahl rückt jede Bindung ein Viertel des Abstands auf ihr Ziel zu. Die stärkste Partei der
+    Gruppe bekommt die Obergrenze, eine Partei mit halb so vielen Stimmen die Hälfte. Wer eine gemeinsame Liste wählt, zählt bei
+    allen Parteien der Liste. Ü: je Milieu statt je Milieu und Anteil, die Obergrenze je Anteil steckt schon in cap."""
+    global VG, PAARE
+    R = M.R; liste_von = {p: L for L, ps in listen.items() for p in ps}
+    neu_paare, neu_vg = [], []
+    vg = dict(zip(PAARE, VG))
+    for m in MIL:
+        st = {}
+        for g, (mm, a) in enumerate(GRUPPEN):
+            if mm != m: continue
+            x = M.D["anteile"][m][a] * M.D["beteiligung"][m][a]
+            for j, p in enumerate(PARTEIEN): st[p] = st.get(p, 0.0) + x * float(R["share_P"][g, j])
+        lst = {}
+        for p, v in st.items(): lst[liste_von.get(p, p)] = lst.get(liste_von.get(p, p), 0.0) + v
+        anrechnung = {p: lst[liste_von.get(p, p)] for p in st}
+        top = max(anrechnung.values()) if anrechnung else 0.0
+        if top <= 0: continue
+        for p, v in anrechnung.items():
+            ziel = v / top
+            alt = vg.get((m, p))
+            if alt is None:
+                if ziel < 0.02: continue
+                neu_paare.append((m, p)); neu_vg.append(0.25 * ziel)
+            else: vg[(m, p)] = alt + 0.25 * (ziel - alt)
+    PAARE = list(vg.keys()) + neu_paare; VG = np.array(list(vg.values()) + neu_vg, float)
+    globals()["PAARE"] = PAARE; globals()["VG"] = VG
+
+def ausgangswert_halbieren():
+    """v337 (Lücke 2) Der Ausgangswert halbiert sich mit jeder Knessetwahl."""
+    for k in PARTEI_ASC: PARTEI_ASC[k] *= 0.5
+    for k in ASC_START: ASC_START[k] *= 0.5
 
 _alt_setze_listen = setze_listen
 def setze_listen(listen):

@@ -11,10 +11,11 @@ def neues_spiel(startwert=0):
     s.termine["knesset"] = datetime.date(2015, 3, 17)
     s.regierung = {"kopf": "Likud", "koalition": ("Likud", "YB", "JH"), "uebergang": True}
     s.erledigt = {}; milieus.neu(s); s.umfragen = []; politiker.neu(s); land.neu(s); bevoelkerung.neu(s); kommunal.neu(s); rotelinien.neu(s); themen.neu(s)
-    from . import profil, mobil, finanzen; profil.neu(s); mobil.politiker(s); finanzen.neu(s)
+    from . import profil, mobil, finanzen; profil.neu(s); mobil.politiker(s); finanzen.neu(s); s.sitze_vor_wahl = dict(finanzen.STICHTAG_2015); mobil.sichtbarkeit(s)
     from . import umfragen; umfragen.neu(s)
     from . import personen; personen.neu(s)
     from . import gedaechtnis; gedaechtnis.neu(s)
+    from . import beliebtheit; beliebtheit.neu(s); waehler.chefs_setzen(s, start=True); s.sitze_vor_wahl = dict(finanzen.STICHTAG_2015)
     from . import wahlkampf; wahlkampf.kalibrieren(s)
     return s
 
@@ -69,6 +70,12 @@ def _nach_wahl(s, anteile):
         s.sitze_parteien = d
     finanzen.nach_wahl(s, s.sitze, anteile)
     wahlkampf.ende(s)
+    # v337 Lücken 1, 2, 4: Bindung rückt nach, Ausgangswert halbiert sich nach jeder Wahl außer der Startwahl, Spitzenkandidaten
+    from . import beliebtheit
+    beliebtheit.wahl(s, getattr(s, "sitze_vor_wahl", {}) or {}, s.sitze_parteien); s.sitze_vor_wahl = dict(s.sitze_parteien)
+    waehler.bindung_nach_wahl(getattr(s, "listen", None) if getattr(s, "listen_neu", False) else waehler._START_LISTEN)
+    if getattr(s, "wahlen_gezaehlt", 0) >= 1: waehler.ausgangswert_halbieren()
+    s.wahlen_gezaehlt = getattr(s, "wahlen_gezaehlt", 0) + 1
 
 def _regierung_bilden(s):
     politiker.groll_in_verhandlungen(s)
@@ -94,7 +101,9 @@ def _regierung_bilden(s):
     s.melde("Regierung " + ("+".join(r["combo"]) if r["combo"] else "keine, Neuwahl"))
     if getattr(s, "chroniken", None) is not None and r["combo"]: s.chroniken["Regierungen"].append((s.datum.isoformat(), r["kopf"], tuple(r["combo"])))
     s.letzte_wahl = s.datum
-    if r["combo"]: koalition.start(s, r); politiker.aemter(s); themen.empoerung_regierung(s); s.regierung_seit = s.datum
+    if r["combo"]:
+        koalition.start(s, r); politiker.aemter(s); themen.empoerung_regierung(s); s.regierung_seit = s.datum
+        from . import beliebtheit; beliebtheit.koalition_verhasst(s)
     else: neuwahl(s)
 
 def neuwahl(s):
@@ -117,6 +126,7 @@ def woche(s):
     milieus.woche(s)
     from . import mobil
     if "mobil" not in AUS: mobil.politiker(s)   # v337 (C)
+    mobil.sichtbarkeit(s)
     politiker.woche(s, s.zufall)
     # Öffentliche Umfrage alle 4 Wochen, in der Wahlkampffrist jede Woche (v337 F)
     if (s.datum.toordinal() % 28 < 7 or getattr(s, "wk", None)) and not s.regierung.get("uebergang"): umfrage(s)
@@ -136,6 +146,7 @@ def woche(s):
         wahlkampf.woche(s)
     finanzen.woche(s)
     from . import gedaechtnis; gedaechtnis.woche(s)
+    from . import beliebtheit; beliebtheit.woche(s); waehler.chefs_setzen(s)
     kommunal.woche(s, s.zufall)                      # Kommunalwahlen, Wahlen als letzter Schritt
     t = s.termine.get("knesset")
     if t and s.datum <= t <= ende: knessetwahl(s)      # letzter Schritt der Woche

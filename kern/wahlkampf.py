@@ -152,6 +152,7 @@ def _wert_netz(Wd, m):
 
 def wirkung(s):
     """Zuspruch als Bonus im Nutzen aller Parteien der Liste je Gruppe, Mobilisierung je Region und Milieu."""
+    from . import mobil; mobil.sichtbarkeit(s)
     wk = getattr(s, "wk", None)
     W.WAHLKAMPF.clear(); MM.MOB_WK.clear()
     if not wk: return
@@ -181,7 +182,11 @@ def kalibrieren(s):
     import copy, math as _m
     from . import reset
     fin = copy.deepcopy(s.fin)
-    ziel, _ = W.anteile_land(asc=W.ASC_START)
+    ziel = W.ZIEL_2015
+    if ziel is None:
+        sicht = dict(W.SICHT); W.SICHT.clear(); R = W.M.R; W.M.R = None
+        ziel, _ = W.anteile_land(asc=W.ASC_START); W.ZIEL_2015 = ziel
+        W.SICHT.update(sicht)
     t = s.termine["knesset"]
     start(s, W._START_LISTEN, t)
     tag = s.datum
@@ -189,9 +194,10 @@ def kalibrieren(s):
     while s.datum <= t:
         woche(s); s.datum += datetime.timedelta(days=7)
     s.datum = tag
-    for _ in range(10):
+    for _ in range(14):
         jetzt, _b = W.anteile_land(asc=W.ASC_START)
         for L in W.LN: W.ASC_START[L] += 0.7 * _m.log(max(float(ziel[L]), 1e-9) / max(float(jetzt[L]), 1e-9))
     W.PARTEI_ASC.clear(); W.PARTEI_ASC.update(W._partei_asc())
-    if reset._SNAP is not None: reset._SNAP[0][("W", "PARTEI_ASC")] = copy.deepcopy(W.PARTEI_ASC)
+    if reset._SNAP is not None:
+        reset._SNAP[0][("W", "PARTEI_ASC")] = copy.deepcopy(W.PARTEI_ASC); reset._SNAP[0][("W", "ASC_START")] = copy.deepcopy(W.ASC_START)
     s.fin = fin; ende(s); KALIBRIERT[0] = True

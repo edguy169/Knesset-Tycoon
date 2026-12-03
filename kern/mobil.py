@@ -46,3 +46,25 @@ def wirksamkeit(s, anteile):
         a = 100 * anteile.get(L, 0.0)
         pf = 0.5 * (1 + math.erf((3.25 - a) / (1.0 * math.sqrt(2))))
         for p in ps: W.WIRK[p] = -0.4 * pf
+
+def sichtbarkeit(s):
+    """v337 (Lücke 5) Eine Partei ohne Sitz in der Knesset zählt nur zum Anteil v, Bekanntheit ihres bekanntesten Politikers
+    durch 85 mal (0,5 plus 0,5 mal W durch W plus 50), höchstens 1. W ist ihr Wahlkampfwert im Feld, gemittelt über ihre
+    Zielmilieus (Ü). Sitze sind die der laufenden Knesset."""
+    import math
+    sitze = getattr(s, "sitze_vor_wahl", None) or {}
+    wk = getattr(s, "wk", None)
+    W.SICHT.clear()
+    for p in W.PARTEIEN:
+        if sitze.get(p, 0) > 0: continue
+        bek = max([q.get("bek", 0) for q in s.politiker if q.get("partei") == p and q.get("status") == "aktiv"] or [0])
+        w = 0.0
+        if wk:
+            L = next((L for L, d in wk["listen"].items() if p in d["ps"]), None)
+            if L:
+                from . import wahlkampf as WK
+                Wd = wk["w"][L]; ziele = wk["listen"][L]["ziele"] or W.MIL
+                rs = list(W.M.D["regionen"])
+                w = sum(WK._wert_feld(Wd, r, m) for m in ziele for r in rs) / (len(ziele) * len(rs))
+        v = min(1.0, bek / 85 * (0.5 + 0.5 * w / (w + 50)))
+        W.SICHT[p] = math.log(max(v, 0.01)) if v < 1 else 0.0
