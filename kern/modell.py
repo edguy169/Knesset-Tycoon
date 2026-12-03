@@ -10,6 +10,14 @@ from .sitze import bader_ofer
 import os
 BASIS = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "daten") + "/"
 D0 = json.load(open(BASIS + "daten_2015.json", encoding="utf-8"))
+# v338 (Lücke 229, Doc Wahlbeteiligung 2015) Grundwerte je Milieu und Anteil aus der Doc-Tabelle, schon mit dem Wahlkampf aller
+# Computerparteien geeicht und mit dem Faktor je Milieu angepasst. Der Faktor tfak aus wbet2.json fällt deshalb weg
+BETEILIGUNG_DOC = {"Säkulares Zentrum": (75.4, 88.0, 80.3), "Säkulare Peripherie": (56.9, 66.1, 59.6), "Traditionelle": (69.9, 80.5, 73.8),
+                   "Nationalreligiöse": (71.0, 81.6, 74.9), "Ultraorthodoxe": (77.4, 88.2, 81.4), "Russischsprachige": (52.8, 63.0, 56.6),
+                   "Arabische Bürger": (59.6, 69.5, 63.2), "Drusen": (47.7, 56.8, 51.3)}
+for _m, _w in BETEILIGUNG_DOC.items():
+    if _m in D0["beteiligung"]:
+        for _a, _v in zip(("prag", "prinz", "kompr"), _w): D0["beteiligung"][_m][_a] = _v / 100
 STAEDTE = json.load(open(BASIS + "staedte_2015.json", encoding="utf-8"))
 SEKTOREN = json.load(open(BASIS + "sektoren_2015.json", encoding="utf-8"))
 
@@ -317,7 +325,7 @@ class Modell:
                 ant = ant * (1 - b) / (1 - D["anteile"][m].get("boykott", 0.0))
             k = mix_abs[m] * (1 - ausl) * ant
             qf = WBET.get("ausserhalb", 1.0) if (ort is not None and ort not in STAEDTE) else 1.0
-            bet = D["beteiligung"][m][a] * (bedu if m == "Arabische Bürger" else 1.0) * WBET.get("tfak", {}).get(m, 1.0) * qf
+            bet = D["beteiligung"][m][a] * (bedu if m == "Arabische Bürger" else 1.0) * qf   # v338 (Lücke 229) ohne tfak
             st += k * bet * R["share_L"][g]
             w += k * bet * R["verf"][g]
             mob = dict(MOB.get((m, ort)) or MOB.get((m, None)) or {})
