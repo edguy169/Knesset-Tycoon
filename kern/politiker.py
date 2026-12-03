@@ -253,8 +253,8 @@ def woche(s, rnd):
     for k in list(s.gruppen_groll):
         fa = {"prag": 2, "prinz": 1, "kompr": .5}[k[2]]
         s.gruppen_groll[k] = max(0.0, s.gruppen_groll[k] - 1.25 * fa)
-    if s.datum.toordinal() % 28 < 7:
-        austritte(s); herausforderungen(s, rnd); fluegel(s, rnd); gruendungen(s, rnd); gruendung_luecke(s, rnd); eintritte(s)
+    # v338 (Lücke 124) Prüfungen, die im Doc alle 4 Wochen stehen, laufen jede Woche mit umgerechneten Chancen
+    austritte(s); herausforderungen(s, rnd); fluegel(s, rnd); gruendungen(s, rnd); gruendung_luecke(s, rnd); eintritte(s)
     zugang(s, rnd)
 
 def passt(p, partei):
@@ -390,7 +390,7 @@ def _sitz_bilanz(s, partei):
 def herausforderungen(s, rnd):
     """v338 (Lücke 40, Doc Gegen den Chef und Sperren). Ruhe ein Jahr nach jeder Herausforderung, der Verlierer wartet bis zur
     nächsten Knessetwahl, Schonfrist im ersten Jahr nach einem Wahlsieg, in einer Personenpartei keine Herausforderung."""
-    if s.datum.toordinal() % 28 >= 7: return   # Chance alle 4 Wochen
+    # v338 (Lücke 124) wöchentlich, die Chance je 4 Wochen umgerechnet
     nw = getattr(s, "wahlen_gezaehlt", 0)
     for partei in {p["partei"] for p in aktive(s) if p["partei"]}:
         if s.ruhe_bis.get(partei, s.datum) > s.datum: continue
@@ -418,7 +418,7 @@ def herausforderungen(s, rnd):
                 f = FRAKTION_DER_PARTEI.get(partei); grs = gruppen(f) if f else []
                 ges = sum(w_ for _, _, w_ in grs) or 1
                 if sum(w_ for m, a, w_ in grs if s.gruppen_groll.get((f, m, a), 0) >= 40) >= ges / 2: q = .15
-            if not (q and rnd.random() < q): continue
+            if not (q and rnd.random() < 1 - (1 - q) ** 0.25): continue   # v338 (Lücke 124) je Woche
             s.ruhe_bis[partei] = s.datum + datetime.timedelta(days=365)
             if A.TYP.get(partei) == "Personen" or partei in rat(s):
                 # der Chef lehnt eine Wahl des Vorsitzes ab, mit Alternative tritt der Herausforderer aus, sonst Groll
@@ -445,7 +445,7 @@ def fluegel(s, rnd):
     nimmt ihre Sitze mit, als eigene Partei im Wählermodell kommt sie erst mit dem dynamischen Parteiensystem."""
     for (f, m, an), g in list(s.gruppen_groll.items()):
         g = s.gruppen_groll.get((f, m, an), 0.0)
-        if g < 80 or rnd.random() >= min(1.0, 0.05 * (g - 79)): continue
+        if g < 80 or rnd.random() >= 1 - (1 - min(1.0, 0.05 * (g - 79))) ** 0.25: continue   # v338 (Lücke 124) je Woche
         grs = gruppen(f); ges = sum(w for _, _, w in grs) or 1
         anteil = sum(w for mm, aa, w in grs if s.gruppen_groll.get((f, mm, aa), 0) >= 80) / ges
         L = next((L for L, x in FRAKTION_DER_LISTE.items() if x == f), None)
@@ -632,7 +632,6 @@ def gruendung_luecke(s, rnd):
     (anderer Anteil desselben Milieus, Milieus mit Verhältnis +1 oder +2, deren Mitte in den Schmerzgrenzen des anderen liegt).
     Ab 4 Sitzen Lücke jedes Jahr 25 % je 4 Sitze, höchstens 75 %. Gründer zuerst ein Parteiloser aus der Lücke ab Bekanntheit 40,
     dann ein Politiker aus der Lücke mit Groll ab 30 gegen seine Partei, sonst ein neuer Quereinsteiger aus dem Milieu."""
-    if s.datum.toordinal() % 28 >= 7: return
     t = s.termine.get("knesset")
     if not t or (t - s.datum).days > 365: return
     if getattr(s, "gruendung_termin", None) != t: s.gruendung_termin = t; s.gruendungen = 0
@@ -644,7 +643,7 @@ def gruendung_luecke(s, rnd):
     sitze = sum(v for (m, a), v in lu.items() if m in nah)
     if sitze < 4: return
     p_jahr = min(0.75, 0.25 * sitze / 4)
-    if rnd.random() >= 1 - (1 - p_jahr) ** (4 / 52): return
+    if rnd.random() >= 1 - (1 - p_jahr) ** (1 / 52): return   # v338 (Lücke 124) je Woche
     w = {m: sum(v for (x, a), v in lu.items() if x == m) for m in nah}; tot = sum(w.values()) or 1
     pos = {ax: sum(w[m] * _mitte(m)[ax] for m in nah) / tot for ax in "SNRWF"}
     kand = [q for q in aktive(s) if q["partei"] is None and q["bek"] >= 40 and q["milieu"] in nah]
@@ -800,7 +799,6 @@ def eintritte(s):
     """v338 (Lücke 39) Parteilose suchen alle 4 Wochen in den 26 Wochen vor dem Ereignis Listen die Partei mit der höchsten Summe
     beim Beitritt ab 0, mit verdecktem Wert je Paar. Parteien mit Rat nehmen niemanden, der schon in einer anderen Partei war (Ü:
     Shas und UTJ nehmen keine Parteilosen). Dazu wirbt der Computer jederzeit, wenn er weniger Politiker hat als die Hälfte seiner Sitze."""
-    if s.datum.toordinal() % 28 >= 7: return
     t = s.termine.get("knesset")
     vd = s.__dict__.setdefault("verdeckt_beitritt", {})
     def hv(p, q):

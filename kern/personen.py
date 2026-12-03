@@ -188,10 +188,9 @@ def grossspenden(s, rnd):
 def quereinsteiger(s, rnd):
     """Weg Milieu, etwa ein neuer Politiker je 2,5 Mio. Menschen im Jahr, jeder Dritte ein bekannter Quereinsteiger.
     Geprüft alle 4 Wochen. Dazu der Generalstabschef alle 4 Jahre mit zwei Dritteln."""
-    if s.datum.toordinal() % 28 >= 7: return
-    for m in W.MIL:
+    for m in W.MIL:   # v338 (Lücke 124) wöchentlich, Chance je Woche
         menschen = sum(R["wb"] * R["anteile"][m] for R in W.M.D["regionen"].values()) * 1.5   # Wahlberechtigte zu Menschen (S)
-        if rnd.random() >= menschen / 2.5e6 / 13: continue
+        if rnd.random() >= menschen / 2.5e6 / 52: continue
         bekannt = rnd.random() < 1 / 3
         herkunft = rnd.choices(["Armee", "Medien", "Wirtschaft"], [40, 30, 30])[0] if bekannt else None
         if herkunft == "Armee" and m in ("Ultraorthodoxe", "Arabische Bürger"): herkunft = "Medien"

@@ -34,14 +34,14 @@ def woche(s):
         ch = chef(s, partei)
         if ch and s.chef_vorher.get(partei) not in (None, ch["name"]): stoss(ch, 5)
         if ch: s.chef_vorher[partei] = ch["name"]
-    if s.datum.toordinal() % 28 >= 7: return
-    # Rückkehr zum Ruhewert
+    # Rückkehr zum Ruhewert, v338 (Lücke 124) je Woche umgerechnet
     for p in aktive(s):
         r = p.setdefault("ruhe", float(p["bel"]))
         q = 0.05
         if p["bel"] < r and getattr(s, "fin", None) and p.get("partei") in s.fin:
             q = {0: 0.05, 1: 0.075, 2: 0.10}[s.fin[p["partei"]]["center"]]
-        p["bel"] += (r - p["bel"]) * q
+        p["bel"] += (r - p["bel"]) * (1 - (1 - q) ** 0.25)
+    if s.datum.toordinal() % 28 >= 7: return   # die Regierungsbilanz vergleicht Monat mit Monat
     # Regierungsbilanz für den Ministerpräsidenten
     mp = next((p for p in aktive(s) if p.get("amt") == "Ministerpräsident"), None)
     l = _laune_schnitt(s)

@@ -456,11 +456,11 @@ def woche(s, neuwahl):
     t = s.termine.get("knesset")
     wahlpause = t is not None and s.datum >= t - datetime.timedelta(weeks=16)   # ab dem Ereignis Listen kein neues Gesetz
     # v338 (Lücke 33) alle 4 Wochen +2 Richtung Startwert, Ärger der eigenen Basis −5 je Stufe Empörung der Zielmilieus
-    if s.datum.toordinal() % 28 < 7:
+    if True:   # v338 (Lücke 124) je Woche ein Viertel, also 0,5
         st0 = getattr(s, "zufrieden_start", {})
         for q in s.zufrieden:
             z0 = st0.get(q, 60.0); d = z0 - s.zufrieden[q]
-            s.zufrieden[q] += max(-2.0, min(2.0, d))
+            s.zufrieden[q] += max(-0.5, min(0.5, d))
     emp = getattr(s, "empoerung", {}); alt = getattr(s, "_emp_alt", None) or dict(emp)
     for m, v in emp.items():
         dv = v - alt.get(m, v); stf = 3 if dv >= 30 else (2 if dv >= 15 else (1 if dv >= 5 else 0))
@@ -532,7 +532,7 @@ def woche(s, neuwahl):
         s.regierung["kopf"] = rot["zweiter"]; s.rotation = None
         s.melde(f"Rotation, {rot['zweiter']} übernimmt das Amt des Ministerpräsidenten")
         from . import politiker; politiker.aemter(s)
-    if s.datum.toordinal() % 28 < 7 and not wahlpause:
+    if not wahlpause:   # v338 (Lücke 124) wöchentlich
         # Rauswurf (S, Übergang): ein Partner auf Stufe 3 fliegt, wenn die Regierung ohne ihn weiter 61 hat
         koal = s.regierung["koalition"]
         rot_ = getattr(s, "rotation", None)

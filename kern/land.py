@@ -861,9 +861,8 @@ def proteste_kennzahlen(s, rnd):
 # ---- Einzeltäter und Anschläge auf Politiker (Proteste und Unruhen, v331) ----
 def gewalt_wichtigkeit(s):
     """v338 (Lücke 75) hohe Gewalt hebt die Wichtigkeit von Freiheit und Ordnung, monatlich nach dem stärksten Druck (S)."""
-    if s.datum.toordinal() % 28 >= 7: return
-    d = max(druck_milieu(s, m)["gewalt"] for m in MIL)
-    if d > 0.3: _wichtig(s, "F", 0.05 * d)
+    d = max(druck_milieu(s, m)["gewalt"] for m in MIL)   # v338 (Lücke 124) wöchentlich ein Viertel
+    if d > 0.3: _wichtig(s, "F", 0.0125 * d)
 
 def gewalt_innen(s, rnd):
     from . import politiker as PO
@@ -1105,7 +1104,7 @@ def generalstreik(s):
 def kzk_kosten(s, rnd):
     """v338 (Lücke 79) der Kampf zwischen den Kriegen kostet Budget, setzt kleine Reize bei den Zielen und bei Zielen in Syrien bei
     Russland und löst gelegentlich Vergeltung aus. Monatlich (S)."""
-    if s.datum.toordinal() % 28 >= 7 or not kzk(s): return
-    s.land["kzk_kosten"] = s.land.get("kzk_kosten", 0.0) + 0.5 / 12          # 0,5 Mrd. im Jahr (S)
-    reiz_bedrohung(s, "Hisbollah", 1.0, rot=True); s.beziehung["Russland"]["reize"].append([-1.0])
-    if rnd.random() < 0.05: _anschlag_aerger(s, 10, "Hisbollah"); s.melde("Vergeltung für den Kampf zwischen den Kriegen")
+    if not kzk(s): return   # v338 (Lücke 124) wöchentlich ein Viertel
+    s.land["kzk_kosten"] = s.land.get("kzk_kosten", 0.0) + 0.5 / 52          # 0,5 Mrd. im Jahr (S)
+    reiz_bedrohung(s, "Hisbollah", 0.25, rot=True); s.beziehung["Russland"]["reize"].append([-0.25])
+    if rnd.random() < 1 - 0.95 ** 0.25: _anschlag_aerger(s, 10, "Hisbollah"); s.melde("Vergeltung für den Kampf zwischen den Kriegen")

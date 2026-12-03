@@ -210,15 +210,14 @@ def _macht(s, f):
 def drohung(s):
     """v338 (Lücke 24, Doc Gegenreaktion Zeile Drohung) Je Monat, in dem ein Gesetz gegen ein Kerninteresse Thema ist, Empörung plus
     5 mal Drohung und Ärger 0,5 mal Drohung für die Anteile. Drohung ist der höchste Wert aus Schärfe mal Macht über alle Parteien."""
-    if s.datum.day > 7: return
-    for g, q, _ in s.themen:
+    for g, q, _ in s.themen:   # v338 (Lücke 124) wöchentlich ein Viertel
         if g not in A.KI_MIL or g not in A.G: continue
         mils, hm = A.KI_MIL[g]
         dr = max([_schaerfe(_V.HAUPT[f], g, hm) * _macht(s, f) for f in _V.F if _V.HAUPT.get(f) in A.POS] or [0.0])
         if dr <= 0: continue
         for m in mils:
-            s.empoerung[m] = min(100.0, s.empoerung[m] + 5 * dr)
-            s.reize.append([m, -0.5 * dr, "anteile", 0.0])
+            s.empoerung[m] = min(100.0, s.empoerung[m] + 1.25 * dr)
+            s.reize.append([m, -0.125 * dr, "anteile", 0.0])
 
 def abbau(s):
     f = 0.5 ** (1 / (2 * 52))

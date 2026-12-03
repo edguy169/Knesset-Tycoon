@@ -213,7 +213,7 @@ def woche(s):
     politiker.woche(s, s.zufall)
     # Öffentliche Umfrage alle 4 Wochen, in der Wahlkampffrist jede Woche (v337 F)
     if (s.datum.toordinal() % 28 < 7 or getattr(s, "wk", None)) and not s.regierung.get("uebergang"): umfrage(s)
-    if s.datum.toordinal() % 28 < 7:
+    if True:   # v338 (Lücke 124) wöchentlich statt alle 4 Wochen
         land.haltung_wirkung(s)   # v338 Haltung aus Wirkung und Eigennutz
         if s.datum > datetime.date(2015, 4, 1) and "haltung" not in AUS:
             from . import parteien as _PA; _PA.haltung_aendern(s)   # v338 (Lücke 16)
