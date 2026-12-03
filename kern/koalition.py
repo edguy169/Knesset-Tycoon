@@ -470,7 +470,8 @@ def misstrauen(s):
             for o in other: V.KANDIDAT[o] = o
             V._MARKS = None; V._ANG.clear()
             r = bilden(s.zufall.randrange(10**9), s)
-            if r["combo"] and r["kopf"] == k: break
+            # v338 (Lücke 183) eine Alternativregierung braucht 61 Ja, also keine Tolerierer und mindestens 61 Sitze
+            if r["combo"] and r["kopf"] == k and (k == alt[0] or (not r.get("tolerierer") and sum(sz.get(x, 0) for x in r["combo"]) >= 61)): break
             r = {"combo": None}
     finally:
         V.KANDIDAT.clear(); V.KANDIDAT.update(kalt); V._MARKS = None; V._ANG.clear(); V.VERDECKT_FEST.clear()
@@ -485,6 +486,7 @@ def misstrauen(s):
         if f in s.zufrieden and any(halter_alt.get(b) == f and (r.get("halter") or {}).get(b) != f for b in (V.BEDS.get(f) or [])):
             s.zufrieden[f] = max(0.0, s.zufrieden[f] - 30); s.melde(f"{f} verliert in der Nachverhandlung eine Bedingung")
     from . import politiker; politiker.aemter(s)
+    from . import themen as _TH, beliebtheit as _BE; _TH.empoerung_regierung(s); _BE.koalition_verhasst(s)   # v338 (Lücke 184)
     if getattr(s, "chroniken", None) is not None: s.chroniken["Regierungen"].append((s.datum.isoformat(), r["kopf"], tuple(r["combo"])))
     return True
 

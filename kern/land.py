@@ -649,7 +649,9 @@ def bewerten(s, a, wahl):
         r = aus * MI.STUFE_AERGER[MI._stufe(m, "S")]
         if r < -0.05: s.reize.append([m, r, "regierung"])
         versagen = getattr(s, "versagen_bis", None) and s.datum < s.versagen_bis
-        if wahl in ("groß", "Kontrolle") and m != "Arabische Bürger" and not versagen: s.reize.append([m, 0.15 * a, "regierung", 0.0, 3 / 52])
+        # v338 (Lücke 185) tritt eine Einheitsregierung zusammen, geht die Sammlung an die Eintretenden, nicht an die alte Regierung
+        einheit_kommt = wahl in ("groß", "Kontrolle") and a >= 50 and bool(_einheit_neu(s))
+        if wahl in ("groß", "Kontrolle") and m != "Arabische Bürger" and not versagen and not einheit_kommt: s.reize.append([m, 0.15 * a, "regierung", 0.0, 3 / 52])
     if wahl in ("groß", "Kontrolle") and a >= 50: einheitsregierung(s, a)
 
 # ---- Druck durch schlechte Kennzahlen (Wählermodell) ----
@@ -722,16 +724,20 @@ def druck_gesetze(s, ressorts, f=None):
 # ---- Einheitsregierung im Krieg (v328) ----
 EINHEIT_ABSTAND = 40   # (S) Abstand auf Sicherheit zum Ministerpräsidenten, bis zu dem eine Oppositionspartei eintritt
 EINHEIT_DAUER = 26     # (S) Wochen ohne Anlass ab 50, danach treten sie wieder aus
+def _einheit_neu(s):
+    koal = list(s.regierung.get("koalition") or ())
+    if not koal or s.regierung.get("uebergang") or s.regierung.get("geschaeftsfuehrend"): return []
+    pm = A.POS[_V.HAUPT[koal[0]]]["S"]
+    return [f for f in _V.F if f not in koal and _V.SITZE.get(f, 0) > 0 and abs(A.POS[_V.HAUPT[f]]["S"] - pm) <= EINHEIT_ABSTAND
+            and _V.CH[f]["typ"] != "Volkstribun"]
+
 def einheitsregierung(s, a):
     """Ab Anlass 50 treten Oppositionsparteien, die bei Sicherheit nah am Ministerpräsidenten stehen, ohne Forderungen ein
     und bekommen einen Sitz im Kriegskabinett. Die Sammlung geht an sie, 0,15 mal Anlass bei ihren Wählern, nicht an die alte Regierung."""
     koal = list(s.regierung.get("koalition") or ())
     if not koal or s.regierung.get("uebergang") or s.regierung.get("geschaeftsfuehrend"): return
     s.zufrieden = getattr(s, "zufrieden", {}); s.runden = getattr(s, "runden", {})
-    pm = A.POS[_V.HAUPT[koal[0]]]["S"]
-    sz = {f: n for f, n in _V.SITZE.items()}
-    neu = [f for f in _V.F if f not in koal and sz.get(f, 0) > 0 and abs(A.POS[_V.HAUPT[f]]["S"] - pm) <= EINHEIT_ABSTAND
-           and _V.CH[f]["typ"] != "Volkstribun"]
+    neu = _einheit_neu(s)
     for f in neu:
         koal.append(f); s.zufrieden[f] = 60.0; s.runden[f] = 0
         s.einheit = getattr(s, "einheit", []) + [f]
@@ -739,6 +745,8 @@ def einheitsregierung(s, a):
             if m != "Arabische Bürger": s.reize.append([m, 0.15 * a, f, 0.0, 1.0])
         s.melde(f"{f} tritt der Regierung als Einheitsregierung bei (Kriegskabinett)")
     s.regierung["koalition"] = tuple(koal); s.einheit_bis = s.datum + datetime.timedelta(weeks=EINHEIT_DAUER)
+    if neu:
+        from . import themen as _TH, beliebtheit as _BE; _TH.empoerung_regierung(s); _BE.koalition_verhasst(s)   # v338 (Lücke 184)
 
 def einheit_pruefen(s):
     if not getattr(s, "einheit", None): return
