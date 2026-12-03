@@ -220,7 +220,12 @@ def soziales(s):
             if ziel is not None and m not in ziel: continue
             a = PROFIL[m][lage] / 100 if lage else 1.0
             z *= verhaeltnis(s, g) ** (r * 0.25 * a)
-        z *= (L["arbeitslos"] / 5.3) ** 0.5
+        # v338 (Lücke 132) mal (Anteil der Arbeitslosen und nicht Erwerbstätigen im Profil des Milieus durch Start) hoch 0,5,
+        # nicht erwerbstätig sind Studierende und Jeschiwa (st, Ü), so senken Kernfächer und Kinderbetreuung die Armut
+        ne0 = s.__dict__.setdefault("_ne0", {}).setdefault(m, PROFIL[m]["al"] + PROFIL[m]["st"])
+        z *= ((PROFIL[m]["al"] + PROFIL[m]["st"]) / ne0) ** 0.5 if ne0 else 1.0
+        # Preisaufsicht senkt die Armut nach der Hebelregel (ohne Zusatz, Stufen)
+        if "Preisaufsicht für Grundprodukte" in A.G: z *= max(0.1, 1 - ST[""] * stufen(s, "Preisaufsicht für Grundprodukte"))
         s.armut[m] += _h(1) * (z - s.armut[m])
         zg = GEWALT0[m] * (s.armut[m] / ARMUT0[m]) ** 0.5
         if "Polizeibudget" in A.G: zg *= verhaeltnis(s, "Polizeibudget") ** -0.5     # v338 Chalfin und McCrary
@@ -879,7 +884,9 @@ def gewalt_innen(s, rnd):
         if s.sperre.get(k) and s.datum < s.sperre[k]: continue
         if rnd.random() < wochen_chance(0.005 * (sp - 70) * GEWALTNEIGUNG[m]):
             kern = [a for a in "SNRWF" if W.M.D["gewichte"][m].get(a, 0) >= 30]
-            ziele = [q for q in PO.aktive(s) if any(not (W.M.D["spannen"][m][a][0] <= q["pos"][a] <= W.M.D["spannen"][m][a][1]) for a in kern)]
+            # v338 (Lücke 133) Ziel ist, wessen Position auf einer Kernachse außerhalb der Schmerzgrenze des Milieus liegt, gemessen von
+            # der Position der Prinzipientreuen mit ihrer Grenze 60 (Ü, Doc Beispiel der Ultraorthodoxen)
+            ziele = [q for q in PO.aktive(s) if any(abs(q["pos"][a] - PO._gruppen_pos(m, "prinz", a)) > 60 for a in kern)]
             if not ziele: continue
             q = max(ziele, key=lambda x: x["bek"]); s.sperre[k] = s.datum + datetime.timedelta(days=3652)
             if rnd.random() < 0.5:
@@ -897,8 +904,6 @@ def gewalt_innen(s, rnd):
                 f = q.get("fraktion")
                 for m2 in MIL:
                     if m2 != m and f: s.reize.append([m2, 5.0, f, 0.0, 8 / 52])   # v338 halbe Freude
-            for m2 in MIL:
-                if m2 != m: s.reize.append([m2, -5.0, "regierung", 0.0, 1.0]) if False else None
 
 def wochen_chance(p_jahr): return 1 - (1 - min(0.99, p_jahr)) ** (1 / 52)
 
