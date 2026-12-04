@@ -112,7 +112,7 @@ SEKTOR_MIX = {
 
 
 KLIENTEL = {"Ra'am", "Shas", "UTJ", "Yachad"}   # v338 (Lücke 93) Tkuma ist Programmpartei
-RAT = {"Shas", "UTJ", "Ra'am", "Yachad"}   # v338 Yachad mit dem Rat von Meir Mazuz, solange Yishai Chef ist
+RAT = {"Shas", "UTJ", "Ra'am", "Yachad"}   # v338 geistige Führung für die Wähler, Rat (Shas, UTJ, Ra'am) oder Rabbiner (Mazuz bei Yishai, Yachad)
 REL_FAKTOR = {}   # v338 (Lücke 67) Partei -> Faktor der Milieu-Verhältnisse (Volkstribun als Chef 1,5)   # v338 (Lücke 68) Parteien mit religiösem Rat, vom Spiel gepflegt
 ZIELMILIEUS = {"Likud": ["Säkulare Peripherie", "Traditionelle"], "Awoda": ["Säkulares Zentrum", "Säkulare Peripherie"],
     "Hatnua": ["Säkulares Zentrum"], "Hadash": ["Arabische Bürger"], "Ra'am": ["Arabische Bürger"], "Balad": ["Arabische Bürger"],

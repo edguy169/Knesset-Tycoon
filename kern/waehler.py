@@ -329,6 +329,19 @@ def setze_listen(listen):
             for p in ps: ASC_VERSATZ[p] = START_VERSATZ.get(p, 0.0)
     return out
 
+def bindung_menge(m, p):
+    """Bindung der Wähler im Milieu m an die Partei p (0 ohne Paar)."""
+    return float(VG[PAARE.index((m, p))]) if (m, p) in PAARE else 0.0
+
+def bindung_plus(m, p, x):
+    """v338 (Rabbiner) Bindung im Milieu m an die Partei p um x ändern, legt das Paar bei Bedarf an."""
+    global VG, PAARE
+    if (m, p) in PAARE:
+        i = PAARE.index((m, p)); VG[i] = max(0.0, min(1.0, VG[i] + x))
+    elif x > 0:
+        PAARE = list(PAARE) + [(m, p)]; VG = np.concatenate([VG, np.array([min(1.0, x)], float)])
+    globals()["PAARE"] = PAARE; globals()["VG"] = VG
+
 # ---- neue Parteien (Dynamisches Parteiensystem, Parteiidentifikation neuer Parteien) ----
 def neue_partei(name, position, zielmilieus, mutter=None, gruppen_milieus=(), bindung_anteil=0.5, asc=0.0, klientel=False):
     """Fügt eine Partei ins Wählermodell ein. Bei einer Abspaltung wandert in den Milieus des Flügels die Hälfte der Bindung

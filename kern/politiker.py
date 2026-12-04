@@ -56,6 +56,7 @@ def neu(s):
     s.gruppen_groll = {}      # (fraktion, milieu, anteil) -> Groll der Gruppe gegen die eigene Partei
     s.ruhe_bis = {}           # Partei -> Datum, bis zu dem keine Herausforderung kommt
     s.abspaltungen = []
+    rabbiner(s)   # v338 Rabbiner zum Start (Mazuz bei Yishai)
 
 def person(s, name): return next((p for p in s.politiker if p["name"] == name), None)
 def chef(s, partei): return next((p for p in s.politiker if p["partei"] == partei and p["chef"] and p["status"] == "aktiv"), None)
@@ -348,6 +349,7 @@ def woche(s, rnd):
     # v338 (Lücke 124) Prüfungen, die im Doc alle 4 Wochen stehen, laufen jede Woche mit umgerechneten Chancen
     from . import parteien as _PAr; _PAr.richtung(s, rnd)   # v338 (Befund 113) Streit um das Zielmilieu vor den Austritten
     austritte(s); herausforderungen(s, rnd); fluegel_anfuehrer(s, rnd); fluegel(s, rnd); gruendungen(s, rnd); gruendung_luecke(s, rnd); eintritte(s)
+    rabbiner(s)   # v338 der Rabbiner folgt seinem Politiker
     zugang(s, rnd)
 
 def bek_wochen(p, wochen, rnd):
@@ -443,13 +445,41 @@ def abstimmung(s, partei, a, b, rnd, abzug=True):
     return stb > ges / 2
 
 def rat(s):
-    """v338 (Lücke 41) Parteien mit religiösem Rat, zum Start Shas, UTJ und als Ausnahme Ra'am."""
-    # v338 (Entscheidung vom 4. Dezember 2026) Yachad hat als Abspaltung von Shas (2014) einen Rat (Meir Mazuz), nach der Regel für
-    # Abspaltungen von Parteien mit Rat. Wie viele ihm folgen, trägt die Bindung
-    if not hasattr(s, "rat"): s.rat = {"Shas", "UTJ", "Ra'am", "Yachad"}
+    """v338 (Lücke 41) Parteien mit religiösem Rat, zum Start Shas, UTJ und als Ausnahme Ra'am. Der Rat hängt an der Partei.
+    Für die Wähler zählt dazu jede Partei, in der ein Politiker mit eigenem Rabbiner ist (geistige Führung, siehe rabbiner)."""
+    if not hasattr(s, "rat"): s.rat = {"Shas", "UTJ", "Ra'am"}
     import kern.modell as _MM
-    if _MM.RAT != s.rat: _MM.RAT.clear(); _MM.RAT.update(s.rat)
+    ziel = set(s.rat) | {p["rabbiner_bei"] for p in getattr(s, "politiker", []) if p.get("rabbiner") and p.get("rabbiner_bei")}
+    if _MM.RAT != ziel: _MM.RAT.clear(); _MM.RAT.update(ziel)
     return s.rat
+
+def rabbiner(s):
+    """v338 (Entscheidung vom 4. Dezember 2026) Ein Rabbiner hängt an einer Person, nicht an der Partei. Seine Anhänger sind ein
+    Teil der Bindung der Partei, in der dieser Politiker ist. Wechselt er die Partei, geht der Rabbiner mit und mit ihm seine
+    Bindung, höchstens so viel, wie die alte Partei dort noch hat. Ohne Partei hält er sie, bis er wieder in einer ist. Hört er
+    auf, fällt der Rabbiner weg und seine Anhänger sind ungebunden. Zum Start Meir Mazuz bei Eli Yishai (Yachad)."""
+    for p in getattr(s, "politiker", []):
+        if not p.get("rabbiner"): continue
+        bei = p.get("rabbiner_bei")
+        if "rabbiner_vg" not in p:   # Start, die Bindung der Partei in den Milieus ihrer Zielmilieus ist die seiner Anhänger
+            p["rabbiner_bei"] = bei = p["partei"]
+            p["rabbiner_vg"] = {m: W.bindung_menge(m, bei) for m in W._mm.ZIELMILIEUS.get(bei, [])}
+        if p["status"] != "aktiv":
+            if bei:
+                for m, x in p["rabbiner_vg"].items(): W.bindung_plus(m, bei, -min(x, W.bindung_menge(m, bei)))
+            s.melde(f"Rabbiner {p['rabbiner']} fällt mit {p['name']} weg")
+            p["rabbiner"] = None; p["rabbiner_bei"] = None; p["rabbiner_vg"] = {}
+            continue
+        if p["partei"] == bei: continue
+        neu_ = {}
+        for m, x in p["rabbiner_vg"].items():
+            y = min(x, W.bindung_menge(m, bei)) if bei else x
+            if bei: W.bindung_plus(m, bei, -y)
+            if p["partei"]: W.bindung_plus(m, p["partei"], y)
+            neu_[m] = y
+        p["rabbiner_vg"] = neu_; p["rabbiner_bei"] = p["partei"]
+        if p["partei"]: s.melde(f"Rabbiner {p['rabbiner']} geht mit {p['name']} zu {p['partei']}")
+    rat(s)
 
 def gruppen_groll_plus(s, f, m, a, w):
     """v338 (Lücke 249, Doc 1570) Groll einer Gruppe gegen die eigene Partei, in Parteien mit Rat halb, gedeckelt bei 100."""
@@ -673,7 +703,11 @@ def _spaltung(s, rnd, f, L, grs, wing, fuehrer=None, ziel=None):
     fl = [(mm, aa) for mm, aa, w in wing]
     for mm, aa in fl: s.gruppen_groll[(f, mm, aa)] = 0.0
     neue_partei_anlegen(s, name, f, fl, fuehrer, gew={(mm, aa): w for mm, aa, w in wing}, ziel=ziel)
-    if _V.HAUPT[f] in rat(s): s.rat.add(name); rat(s)   # v338 (Lücke 144) eine Abspaltung von einer Partei mit Rat bekommt ihn
+    # v338 (Entscheidung vom 4. Dezember 2026) der Rat bleibt bei der Mutter. Wer sich von einer Partei mit Rat abspaltet, bringt
+    # einen eigenen Rabbiner mit, dessen Anhänger die Bindung sind, die zur neuen Partei gewandert ist (siehe rabbiner)
+    if _V.HAUPT[f] in rat(s) and fuehrer:
+        fuehrer["rabbiner"] = f"Rabbiner von {fuehrer['name']}"; fuehrer["rabbiner_bei"] = name
+        fuehrer["rabbiner_vg"] = {m: W.bindung_menge(m, name) for m in {mm for mm, aa in fl}}
     alt_partei = fuehrer["partei"]
     if fuehrer:
         war_chef = bool(fuehrer.get("chef")) and fuehrer.get("partei") == alt_partei   # v338 (Befund 113) der Chef selbst geht mit
@@ -769,7 +803,9 @@ def neue_partei_anlegen(s, name, f, fluegel_gruppen, fuehrer, gew=None, ziel=Non
     if ziel: mils = sorted(set(ziel))   # v338 (Befund 113, Entscheidung 4.12.) genau die Zielmilieus, um die gestritten wurde
     gw = {(m, a): (gew or {}).get((m, a), 1.0) for m, a in fluegel_gruppen}; tg = sum(gw.values()) or 1
     pos = {ax: sum(w * _gruppen_pos(m, a, ax) for (m, a), w in gw.items()) / tg for ax in "SNRWF"}
-    W.neue_partei(name, pos, mils, mutter=mutter, gruppen_milieus=gr_mils)
+    # v338 (Entscheidung vom 4. Dezember 2026) aus einer Partei mit Rat folgen nur die Anhänger des eigenen Rabbiners, 1/5 statt der
+    # Hälfte der Bindung (S, Yachad 2015 mit 0,2 gegen Shas 0,7 bei den Ultraorthodoxen)
+    W.neue_partei(name, pos, mils, mutter=mutter, gruppen_milieus=gr_mils, bindung_anteil=0.2 if mutter in rat(s) else 0.5)
     if fuehrer:
         import kern.modell as MM
         MM.KANDIDATEN[name] = (fuehrer["name"], fuehrer["bek"], fuehrer["bel"], fuehrer["milieu"])
