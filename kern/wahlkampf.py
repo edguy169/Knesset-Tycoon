@@ -223,7 +223,7 @@ def kalibrieren(s):
         W.SICHT.update(sicht)
     # v338 (Befund 106) Bewerber um das Amt zum Start aus dem Ziel 2015, danach wird mit ihnen geeicht
     from . import wahl as _wa
-    W.amt_setzen(_wa.knessetwahl(ziel, W.ANDERE_ANTEIL, []), W._START_LISTEN); W.AMT_START[:] = list(W.AMT_KAND)
+    W.amt_setzen(_wa.knessetwahl(ziel, W.ANDERE_ANTEIL, []), W._START_LISTEN); W.AMT_START[:] = list(W.AMT_KAND); W.AMT_KNAPP_START[0] = W.AMT_KNAPP[0]
     t = s.termine["knesset"]
     start(s, W._START_LISTEN, t)
     tag = s.datum

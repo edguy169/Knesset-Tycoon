@@ -130,7 +130,8 @@ ZUSATZ = None   # Nutzen je Gruppe und Partei aus der Laune, gesetzt vom Modul m
 # Ministerpräsidenten stellen kann (strategisches Wählen, Cox 1997, Israel 2015). Chance auf das Amt hat jede Liste der letzten öffentlichen
 # Umfrage, Sitze zum Quadrat durch die Summe der Quadrate (Ü). Jede Partei, die für eine Gruppe in Frage kommt, bekommt dort Beta mal
 # ihre Chance. Gebunden an Lage und Position, nicht an eine Partei
-AMT_BETA = 1.12  # (S) geeicht an den Nationalreligiösen 2015 (Jüdisches Heim 54 %, Likud 22 %), Likud bekommt 2015 wie zuvor 0,49
+AMT_BETA = 1.18  # (S) geeicht an den Nationalreligiösen 2015 (Jüdisches Heim 54 %, Likud 22 %), Likud bekommt 2015 wie zuvor 0,49
+AMT_KNAPP = [1.0]; AMT_KNAPP_START = [1.0]   # v338 (Befund 112) 4 mal a mal (1 minus a), a Anteil der Ersten an den Quadraten der beiden Stärksten
 AMT_KAND = []    # [(Partei, Chance), ...] je Liste, die Partei an der Spitze der Liste
 AMT_START = []
 def amt_setzen(sitze, listen=None):
@@ -139,6 +140,9 @@ def amt_setzen(sitze, listen=None):
     q = sum(k * k for k, L in top)
     if not q: AMT_KAND[:] = []; return
     AMT_KAND[:] = sorted(((listen[L][0], k * k / q) for k, L in top), key=lambda x: -x[1])
+    zwei = sorted((k for k, L in top), reverse=True)[:2]
+    a_ = zwei[0] ** 2 / (zwei[0] ** 2 + zwei[1] ** 2) if len(zwei) == 2 else 1.0
+    AMT_KNAPP[0] = 1.0 if "knapp" in _os_aus() else 4.0 * a_ * (1.0 - a_)
 def amt_matrix():
     # v338 (Entscheidung 4.12.) jede Partei, die für die Gruppe in Frage kommt (Vorauswahl, Verhältnis zum Milieu mindestens 0), bekommt
     # Beta mal ihre Chance auf das Amt. Die stärkste zieht so am meisten, ohne Sprung, wenn zwei Bewerber den Platz tauschen
@@ -148,7 +152,7 @@ def amt_matrix():
         if p not in PARTEIEN: continue
         j = PARTEIEN.index(p)
         geht = (V["rel"][:, j] >= 0) & V["ok"][:, j].any(-1)
-        Z[:, j] = np.where(geht, AMT_BETA * c, 0.0)
+        Z[:, j] = np.where(geht, AMT_BETA * AMT_KNAPP[0] * c, 0.0)   # v338 (Befund 112, Entscheidung 4.12.) mal Knappheit des Rennens
     return Z
 
 

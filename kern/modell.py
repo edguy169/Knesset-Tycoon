@@ -83,7 +83,7 @@ VORGESCHICHTE = {
     "Traditionelle": {"Likud": 1.0, "Shas": 0.5},
     "Nationalreligiöse": {"Jüdisches Heim": 1.0, "Tkuma": 0.6, "Likud": 0.5, "Otzma": 0.2},
     "Ultraorthodoxe": {"UTJ": 1.0, "Shas": 0.6},
-    "Russischsprachige": {"Yisrael Beiteinu": 1.0, "Likud": 0.6},
+    "Russischsprachige": {"Yisrael Beiteinu": 1.0, "Likud": 0.35},   # v338 (Befund 111) ohne die gemeinsame Liste 2013, 2006 und 2009 Likud 13 bis 17 %, Yisrael Beiteinu 35 bis 45 %
     "Arabische Bürger": {"Hadash": 1.0, "Ra'am": 0.8, "Balad": 0.6, "Ta'al": 0.6},
     "Drusen": {"Likud": 0.6, "Yisrael Beiteinu": 0.5, "Awoda": 0.5, "Hadash": 0.3},
 }

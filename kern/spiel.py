@@ -31,7 +31,7 @@ def neues_spiel(startwert=0):
     from . import wichtigkeit; wichtigkeit.neu(s)
     from . import beliebtheit; beliebtheit.neu(s); waehler.chefs_setzen(s, start=True); s.sitze_vor_wahl = dict(finanzen.STICHTAG_2015)
     from . import wahlkampf; wahlkampf.kalibrieren(s)
-    waehler.AMT_KAND[:] = list(waehler.AMT_START)   # v338 (Befund 106) Bewerber zum Start wie bei der Eichung
+    waehler.AMT_KAND[:] = list(waehler.AMT_START); waehler.AMT_KNAPP[0] = waehler.AMT_KNAPP_START[0]   # v338 (Befund 106) Bewerber zum Start wie bei der Eichung
     # v338 (Lücke 271, Doc 4806) 2015 bekam Livni in der Zionistischen Union die Rotation im Amt des Ministerpräsidenten mit Herzog
     s.listen_rotation = [(("Awoda", "Hatnua"), "Awoda", "Hatnua", "rot_mp")]
     return s
