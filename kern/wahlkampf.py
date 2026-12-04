@@ -219,7 +219,7 @@ def kalibrieren(s):
     ziel = W.ZIEL_2015
     if ziel is None:
         sicht = dict(W.SICHT); W.SICHT.clear(); R = W.M.R; W.M.R = None
-        ziel, _ = W.anteile_land(asc=W.ASC_START); W.ZIEL_2015 = ziel
+        ziel, _ = W.anteile_start(); W.ZIEL_2015 = ziel
         W.SICHT.update(sicht)
     # v338 (Befund 106) Bewerber um das Amt zum Start aus dem Ziel 2015, danach wird mit ihnen geeicht
     from . import wahl as _wa
@@ -232,7 +232,7 @@ def kalibrieren(s):
         woche(s); s.datum += datetime.timedelta(days=7)
     s.datum = tag
     for _ in range(30):   # v338 (Befund 106) mehr Schritte, der Bonus für das Amt verschiebt die Ausgangswerte stärker
-        jetzt, _b = W.anteile_land(asc=W.ASC_START)
+        jetzt, _b = W.anteile_start()
         for L in W.LN: W.ASC_START[L] += 0.7 * _m.log(max(float(ziel[L]), 1e-9) / max(float(jetzt[L]), 1e-9))
     W.PARTEI_ASC.clear(); W.PARTEI_ASC.update(W._partei_asc())
     if reset._SNAP is not None:

@@ -90,10 +90,16 @@ def B_aus(f):
 STADT_Y = {c: anteile(np.array([R[L] for L in LN], float)) for c, R in STAEDTE.items()}
 SEK_Y = {k: anteile(np.array([R[L] for L in LN], float)) for k, R in SEKTOREN.items()}
 def setze(f, asc):
-    Q = dict(P, fix_B=B_aus(f).tolist(), asc=dict(zip(LN, asc)))
-    if ASC_VERSATZ or ASC_ZIEL:   # v337 (55) Ausgangswert je Partei, (49) Juniorpartei in ihren Zielgruppen
-        Q["asc_versatz"] = [[ASC_ZIEL.get((p, m), ASC_VERSATZ.get(p, 0.0))
-                             for p in PARTEIEN] for (m, a) in _mm.GRUPPEN]
+    # Der Ausgangswert gilt je Partei und nicht je Liste (Doc, Parteiidentifikation). Jede Partei bekommt ihren eigenen Wert direkt
+    # im Nutzen, die Liste hat keinen eigenen mehr. Ein Wert je Liste (bei der Eichung des Starts und beim Zufall am Wahltag) zählt
+    # bei allen Parteien der Liste gleich. In Milieus ohne eigene Partei wirkt der Ausgangswert nicht. Vorher hing ein Teil an der
+    # Liste und ein Teil an der Partei. Stellten dieselben Partner ihre Liste in anderer Reihenfolge neu auf, galt sie als neue Liste,
+    # Otzma verlor seinen Abzug (−0,34) und bekam bei den Nationalreligiösen den vollen Wert der Liste (+0,56)
+    ascd = dict(zip(LN, asc)); lvon = {p: L for L in LN for p in LISTEN[L]}
+    eig = {z for zs in _mm.ZIELMILIEUS.values() for z in zs}
+    Q = dict(P, fix_B=B_aus(f).tolist(), asc={})
+    Q["asc_versatz"] = [[(float(ascd.get(lvon.get(p), 0.0)) + ASC_VERSATZ.get(p, 0.0)) if m in eig else 0.0
+                         for p in PARTEIEN] for (m, a) in _mm.GRUPPEN]
     t = globals()["_teilung"]() if "_teilung" in globals() and "teilung" not in _os_aus() else None
     if t is not None: Q["teilung"] = t.tolist()   # v337 (Lücke 5) ähnliche Parteien und Sichtbarkeit
     if WAHLKAMPF: Q["wk"] = [[WAHLKAMPF.get((m, p), 0.0) for p in PARTEIEN] for (m, a) in _mm.GRUPPEN]   # v337 (D) Zuspruch
@@ -107,7 +113,7 @@ def setze(f, asc):
     R1 = M.gleichgewicht(Q, V)
     if V2 is not None:
         if AUSN_FREI == "patronage3":
-            Q_ = dict(Q, fix_B=np.zeros((len(GRUPPEN), len(PARTEIEN))).tolist(), asc={}, gamma=0.0, lam_neg=0.0, zusatz=None)
+            Q_ = dict(Q, fix_B=np.zeros((len(GRUPPEN), len(PARTEIEN))).tolist(), asc={}, asc_versatz=None, gamma=0.0, lam_neg=0.0, zusatz=None)
         elif AUSN_FREI == "patronage2":
             Q_ = dict(Q, fix_B=np.zeros((len(GRUPPEN), len(PARTEIEN))).tolist())
         else:
@@ -158,6 +164,15 @@ def amt_matrix():
         Z[:, j] = np.where(geht, AMT_BETA * AMT_KNAPP[0] * c, 0.0)   # v338 (Befund 112, Entscheidung 4.12.) mal Knappheit des Rennens
     return Z
 
+
+def anteile_start():
+    """Stimmenanteile mit den Listen und Ausgangswerten des Starts 2015 (Wert je Liste plus Versatz je Partner), für die Eichung."""
+    alt = dict(ASC_VERSATZ)
+    try:
+        ASC_VERSATZ.clear(); ASC_VERSATZ.update(START_VERSATZ)
+        return anteile_land(asc=ASC_START)
+    finally:
+        ASC_VERSATZ.clear(); ASC_VERSATZ.update(alt)
 
 def anteile_land(asc=None, vg=None):
     """Stimmenanteile je Liste (Summe 1, ohne andere Listen) für das ganze Land."""
@@ -308,25 +323,11 @@ def setze_listen(listen):
     if V2 is not None and AUSN_FREI: V2["ok"] = np.ones_like(V2["ok"], dtype=bool)
     if V2 is not None and AUSN_FREI in ("patronage", "patronage2", "patronage3"): V2["issue"] = np.zeros_like(V2["issue"])
     globals()["cap"] = V["cap"]
-    out = {L: (_math.log(sum(_math.exp(PARTEI_ASC[p]) for p in ps))) for L, ps in listen.items()}
-    # v337 (55) Ausgangswert je Partei statt je Liste. Eine Gruppe bekommt den Wert der Partei, die sie auf der Liste wählt,
-    # nicht den der stärksten Partei der Liste. Unveränderte Listen von 2015 bleiben wie kalibriert.
+    # Ausgangswert je Partei. Die Liste selbst hat keinen Wert, jede Partei bringt ihren eigenen mit (Wert ihrer Liste von 2015 plus
+    # geeichter Versatz, seit jeder Wahl halbiert). Wie die Partner ihre Liste aufstellen, ändert daran nichts
+    out = {L: 0.0 for L in listen}
     ASC_VERSATZ.clear(); ASC_ZIEL.clear()
-    for L, ps in listen.items():
-        for p in ps:   # v337 (49) Partei aus einer Liste von 2015 tritt anders an, in ihren Zielgruppen behält sie den Wert der alten Liste
-            # v338 (Entscheidung vom 4. Dezember 2026) geteilt statt kopiert. In einem Zielmilieu teilen sich alle Parteien der alten Liste,
-            # die es ebenfalls ansprechen, den Wert nach dem Listenschlüssel, zusammen also nie mehr als die Liste. Allein im Zielmilieu
-            # behält sie den ganzen Wert. Vorher bekamen Awoda und Hatnua im Zentrum beide den vollen Wert der Zionistischen Union
-            L0 = next((x for x, qs in _START_LISTEN.items() if p in qs and len(qs) > 1), None)
-            if L0 and not (L in _START_LISTEN and _START_LISTEN[L] == list(ps)):
-                for m in _mm.ZIELMILIEUS.get(p, []):
-                    mit = [q for q in _START_LISTEN[L0] if m in _mm.ZIELMILIEUS.get(q, [])]
-                    teil = WAEHLER_ANTEIL.get(p, 1) / sum(WAEHLER_ANTEIL.get(q, 1) for q in mit)
-                    ASC_ZIEL[(p, m)] = ASC_START[L0] + _math.log(teil) - out[L]
-        if len(ps) > 1 and not (L in _START_LISTEN and _START_LISTEN[L] == list(ps)):
-            for p in ps: ASC_VERSATZ[p] = PARTEI_ASC[p] - out[L]
-        elif len(ps) > 1:   # v338 (L) auch auf der unveränderten Liste von 2015 zählt der Ausgangswert je Partei, nach Wähleranteil
-            for p in ps: ASC_VERSATZ[p] = START_VERSATZ.get(p, 0.0)
+    for p in PARTEIEN: ASC_VERSATZ[p] = PARTEI_ASC.get(p, 0.0)
     return out
 
 def bindung_menge(m, p):
@@ -494,6 +495,7 @@ def ausgangswert_halbieren():
     """v337 (Lücke 2) Der Ausgangswert halbiert sich mit jeder Knessetwahl."""
     for k in PARTEI_ASC: PARTEI_ASC[k] *= 0.5
     for k in ASC_START: ASC_START[k] *= 0.5
+    for k in START_VERSATZ: START_VERSATZ[k] *= 0.5
 
 _alt_setze_listen = setze_listen
 def setze_listen(listen):
