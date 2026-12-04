@@ -156,6 +156,24 @@ def groll_person(p, gegen, wert):
 
 def groll_partei(p, partei, wert): p["groll_partei"][partei] = min(100.0, p["groll_partei"].get(partei, 0.0) + wert)
 
+def _stapel(werte):
+    """v338 (Befund 110, Entscheidung vom 4. Dezember 2026) Groll aus einem Gesetz stapelt sich nicht über die Achsen. Die stärkste
+    Achse zählt voll, jede weitere ein Viertel, wie bei roten Linien und Stimmung."""
+    w = sorted((x for x in werte if x > 0), reverse=True)
+    return (w[0] + 0.25 * sum(w[1:])) if w else 0.0
+
+def _gesammelt(samm):
+    for (pid, art, gegen), werte in samm.items():
+        p_, wert = werte[0], _stapel(werte[1:])
+        if wert <= 0: continue
+        if art == "partei": groll_partei(p_, gegen, wert)
+        else: groll_person(p_, gegen, wert)
+
+def _merk(samm, p, art, gegen, wert):
+    k = (id(p), art, gegen)
+    if k not in samm: samm[k] = [p]
+    samm[k].append(wert)
+
 # ---- Entscheidung gegen die eigene Position (Abstimmung) ----
 VOLLER_AUSSCHLAG = 25.0   # (S) Schritt auf der Achse, der vollen Groll bringt, wie das Inhaltsfenster
 
@@ -183,13 +201,15 @@ def einbringen_groll(s, g, d, f):
             i = max(0, min(len(e["opts"]) - 1, e["start"] + d)); vorher[a] = e["opts"][e["start"]][1]; nach[a] = e["opts"][i][1]
     # v338 (Lücke 118) Groll gegen jede Partei, nicht nur die eigene. Einbringen zählt gegen die einbringende Partei bei allen Politikern
     einbringer = _V.MITGLIEDER.get(f, [_V.HAUPT.get(f)])
+    samm = {}
     for p in aktive(s):
         m = p["milieu"] if p["milieu"] in W.M.D["gewichte"] else None
         for a in ax:
             if abs(nach[a] - p["pos"][a]) <= abs(vorher[a] - p["pos"][a]): continue
             st = (_stufe_milieu(m, a) if m else 15) * lage_bremse(s, g, m)
             ziel = [p["partei"]] if p["fraktion"] == f else [x for x in einbringer if x]
-            for x in ziel: groll_partei(p, x, st * ENTSCH[p["typ"]] * ANTF[p["anteil"]])
+            for x in ziel: _merk(samm, p, "partei", x, st * ENTSCH[p["typ"]] * ANTF[p["anteil"]])
+    _gesammelt(samm)
 
 def groll_gegen(s, g, d, parteien):
     """v338 (Abweichung 36, Doc Austritt Zeile Groll) eine Entscheidung einer Partei gegen seine Position (Zugeständnis in einer
@@ -201,13 +221,15 @@ def groll_gegen(s, g, d, parteien):
         if e["betrag"]: from . import gesetze as _GZ; vorher[a] = e["start"]; nach[a] = _GZ.betrag_nach(g, a, e, d)   # v338 (Lücke 205)
         else:
             i = max(0, min(len(e["opts"]) - 1, e["start"] + d)); vorher[a] = e["opts"][e["start"]][1]; nach[a] = e["opts"][i][1]
+    samm = {}
     for p in aktive(s):
         m = p["milieu"] if p["milieu"] in W.M.D["gewichte"] else None
         for a in ax:
             if abs(nach[a] - p["pos"][a]) <= abs(vorher[a] - p["pos"][a]): continue
             st = (_stufe_milieu(m, a) if m else 15) * lage_bremse(s, g, m)
             for x in parteien:
-                if x: groll_partei(p, x, st * ENTSCH[p["typ"]] * ANTF[p["anteil"]])
+                if x: _merk(samm, p, "partei", x, st * ENTSCH[p["typ"]] * ANTF[p["anteil"]])
+    _gesammelt(samm)
 
 def koalition_groll(s):
     """v338 (Lücke 36) Koalition mit einer Partei, die für das Milieu eines Politikers verhasst ist, auch als Tolerierer.
@@ -227,6 +249,7 @@ def entscheidung(s, g, vorher, dafuer):
     ax = A.G[g]["achsen"]
     nach = {a: (e["start"] if e["betrag"] else e["opts"][e["start"]][1]) for a, e in ax.items()}
     dafuer_p = [x for f_ in dafuer for x in _V.MITGLIEDER.get(f_, [_V.HAUPT.get(f_)]) if x]
+    samm = {}
     for p in aktive(s):
         m = p["milieu"] if p["milieu"] in W.M.D["gewichte"] else None
         for a in ax:
@@ -234,12 +257,13 @@ def entscheidung(s, g, vorher, dafuer):
             st = (_stufe_milieu(m, a) if m else 15) * lage_bremse(s, g, m)
             if p["fraktion"] not in dafuer:
                 # v338 (Lücke 118) Groll gegen die fremden Parteien, die dafür stimmten
-                for x in dafuer_p: groll_partei(p, x, st * ENTSCH[p["typ"]] * ANTF[p["anteil"]])
+                for x in dafuer_p: _merk(samm, p, "partei", x, st * ENTSCH[p["typ"]] * ANTF[p["anteil"]])
                 continue
-            groll_partei(p, p["partei"], st * ENTSCH[p["typ"]] * ANTF[p["anteil"]])
+            _merk(samm, p, "partei", p["partei"], st * ENTSCH[p["typ"]] * ANTF[p["anteil"]])
             if st == 30:
                 ch = chef(s, p["partei"])
-                if ch and ch is not p: groll_person(p, ch["name"], 15 * UEBERG[p["typ"]] * ANTF[p["anteil"]])
+                if ch and ch is not p: _merk(samm, p, "person", ch["name"], 15 * UEBERG[p["typ"]] * ANTF[p["anteil"]])
+    _gesammelt(samm)
     # v338 (Lücke 36) Entscheidung gegen eine Kernachse durch eine Partei aus dem eigenen Lager, +15 gegen deren Chef
     for p in aktive(s):
         if not p["fraktion"] or p["fraktion"] in dafuer: continue
@@ -254,6 +278,7 @@ def entscheidung(s, g, vorher, dafuer):
     for f in dafuer:
         for m, w in mitglieder_milieu(f).items():   # v337 (68) Gruppen der Mitglieder statt der Wähler
             if w < 0.05 or m not in W.M.D["spannen"]: continue
+            plus, minus = [], []
             for a in ax:
                 lo, hi = W.M.D["spannen"][m][a][:2]; c = (lo + hi) / 2
                 aus = abs(nach[a] - c) - abs(vorher[a] - c)
@@ -262,8 +287,11 @@ def entscheidung(s, g, vorher, dafuer):
                 # halb so groß ist wie Ärger (v337, 68b)
                 st = _stufe_milieu(m, a) * min(1.0, abs(aus) / VOLLER_AUSSCHLAG) * (lage_bremse(s, g, m) if aus > 0 else 0.5)
                 if _V.HAUPT.get(f) in rat(s): st *= 0.5   # v338 (Lücke 96) mit Rat zählt der Groll der Gruppen halb
-                for an, kurz in ANT_KURZ.items():
-                    k = (f, m, kurz); s.gruppen_groll[k] = max(0.0, min(100.0, s.gruppen_groll.get(k, 0.0) + (st if aus > 0 else -st) * ANTF[an]))
+                (plus if aus > 0 else minus).append(st)
+            netto = _stapel(plus) - _stapel(minus)   # v338 (Befund 110) je Gesetz ohne Stapeln über die Achsen
+            if netto == 0: continue
+            for an, kurz in ANT_KURZ.items():
+                k = (f, m, kurz); s.gruppen_groll[k] = max(0.0, min(100.0, s.gruppen_groll.get(k, 0.0) + netto * ANTF[an]))
 
 # ---- Woche ----
 def woche(s, rnd):

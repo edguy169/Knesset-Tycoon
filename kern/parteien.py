@@ -63,7 +63,13 @@ def programmwechsel(s, nur=None, nach_chefwechsel=False):
         mit = f.get("mitglieder") or {}
         ziel = list(MM.ZIELMILIEUS.get(p) or [])
         if not ziel or not mit: continue
-        schwach = min(ziel, key=lambda m: mit.get(m, 0.0))
+        # v338 (Befund 108, Entscheidung vom 4. Dezember 2026) ein Zielmilieu, in dem die Partei die stärkste Liste ist, wird nie aufgegeben,
+        # ein neues kommt dort nur dazu, wenn im Typ Platz ist
+        Lp = next((L for L, ps in (getattr(s, "listen", None) or W._START_LISTEN).items() if p in ps), p)
+        wmil = getattr(s, "wahl_milieu", None) or {}
+        def _stark(m): return bool(wmil) and wmil.get(Lp, {}).get(m, 0.0) > 0 and wmil.get(Lp, {}).get(m, 0.0) >= max(d.get(m, 0.0) for d in wmil.values())
+        tauschbar = [m for m in ziel if not _stark(m)]
+        schwach = min(tauschbar or ziel, key=lambda m: mit.get(m, 0.0))
         kand = [m for m in mit if m not in ziel and mit[m] > mit.get(schwach, 0.0)
                 and all(A.REL[m].get(z, 0) > -1 for z in ziel)]
         ch0 = chef(s, p)
@@ -78,6 +84,7 @@ def programmwechsel(s, nur=None, nach_chefwechsel=False):
         fr = FRAKTION_DER_PARTEI.get(p)
         if len(ziel) < PLATZ.get(typ, 2): ziel.append(m)
         elif ch and ch["typ"] == "Überzeugter": continue
+        elif not tauschbar: continue
         else:
             ziel[ziel.index(schwach)] = m
             if fr:
@@ -127,6 +134,12 @@ def haltung_aendern(s):
             kosten += sum(ACHSE_AERGER[stufen[m]] * (w if m in ziel else 0.0) for m in alte)
             ki = A.ki_eigen(p, g)
             if ki: kosten += 15
+            # v338 (Befund 109, Entscheidung vom 4. Dezember 2026) Ärger der Partner in der Koalition, deren Zielmilieus das Gesetz als
+            # Kerninteresse haben und die die alte Haltung wollen, +15 Kosten je Partner wie ein gebrochenes Versprechen (Ü)
+            koal_ = tuple(s.regierung.get("koalition") or ())
+            partner_ = [q for q in koal_ if f in koal_ and q != f and _V.HAUPT.get(q) in A.POS and A.ki_eigen(_V.HAUPT[q], g)
+                        and A.haltung(_V.HAUPT[q], g) == -neu and neu != 0] if f in koal_ else []
+            kosten += 15 * len(partner_)
             kosten += sum(ACHSE_GROLL[stufen[m]] for m in ziel if hm[m] == -neu and hm[m] != 0) * w / 4
             typ = _V.CH[f]["typ"]; ti, ta, tst = TG.get(typ, (1, 1, 1))
             if A.TYP.get(p) == "Programm": kosten *= 2
@@ -147,6 +160,8 @@ def haltung_aendern(s):
                     for a in ("prag", "prinz", "kompr"):
                         _PO_.gruppen_groll_plus(s, fr, m, a, ACHSE_GROLL[stufen[m]])   # v338 (Lücke 249)
             from . import politiker as _PO; _PO.groll_gegen(s, g, neu, [p])   # v338 (Abweichung 36) neue Haltung gegen seine Position
+            for q in partner_:   # v338 (Befund 109) Zufriedenheit des Partners −15, halb so viel wie eine verlorene Bedingung (Ü)
+                if q in getattr(s, "zufrieden", {}): s.zufrieden[q] = max(0.0, s.zufrieden[q] - 15)
             s.haltung_seit[(p, g)] = s.datum + datetime.timedelta(days=365)
             nd_ = A.doc_vorzeichen(g, neu)   # v338 (Lücke 204) Anzeige in Doc-Vorzeichen
             s.melde(f"{p} ändert die Haltung zu {g} auf {'dafür' if nd_ > 0 else ('dagegen' if nd_ < 0 else 'neutral')}")
