@@ -81,7 +81,11 @@ def umfrage(s, befragte=500):
         for p in ps: ups[p] = n * g[p] / t
     s.umfrage_partei_sitze = ups
     from . import mobil
-    if "wirk" not in AUS: mobil.wirksamkeit(s, roh)
+    if "wirk" not in AUS:
+        # v338 (Entscheidung vom 4. Dezember 2026) Schnitt der letzten 3 öffentlichen Umfragen wie beim Regierungschef, eine einzelne
+        # verrauschte Umfrage kippt sonst Wähler einer Partei knapp über der Hürde (Shas 2017 zwischen 16 und 27 % der Haredim)
+        s.roh3 = (getattr(s, "roh3", []) + [dict(roh)])[-3:]
+        mobil.wirksamkeit(s, {k: sum(r.get(k, 0) for r in s.roh3 if k in r) / sum(1 for r in s.roh3 if k in r) for k in roh})
 
 def _wahltag(s, listen):
     """v338 (Lücke 15, Doc Zufall am Wahltag) drei Würfe. Je Liste 0,1 auf den Nutzen, je Milieu 5 % auf die Beteiligung,

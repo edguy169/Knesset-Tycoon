@@ -92,12 +92,14 @@ SEK_Y = {k: anteile(np.array([R[L] for L in LN], float)) for k, R in SEKTOREN.it
 def setze(f, asc):
     Q = dict(P, fix_B=B_aus(f).tolist(), asc=dict(zip(LN, asc)))
     if ASC_VERSATZ or ASC_ZIEL:   # v337 (55) Ausgangswert je Partei, (49) Juniorpartei in ihren Zielgruppen
-        Q["asc_versatz"] = [[ASC_ZIEL.get(p, ASC_VERSATZ.get(p, 0.0)) if m in _mm.ZIELMILIEUS.get(p, []) else ASC_VERSATZ.get(p, 0.0)
+        Q["asc_versatz"] = [[ASC_ZIEL.get((p, m), ASC_VERSATZ.get(p, 0.0))
                              for p in PARTEIEN] for (m, a) in _mm.GRUPPEN]
     t = globals()["_teilung"]() if "_teilung" in globals() and "teilung" not in _os_aus() else None
     if t is not None: Q["teilung"] = t.tolist()   # v337 (Lücke 5) ähnliche Parteien und Sichtbarkeit
     if WAHLKAMPF: Q["wk"] = [[WAHLKAMPF.get((m, p), 0.0) for p in PARTEIEN] for (m, a) in _mm.GRUPPEN]   # v337 (D) Zuspruch
     if WIRK: Q["wirk"] = [WIRK.get(p, 0.0) for p in PARTEIEN]   # v337 (C) Wirksamkeit
+    if WIRK:   # v338 (Entscheidung vom 4. Dezember 2026) wer einem Rat folgt, wählt dessen Partei auch an der Hürde, sie ist für ihn die einzige in Reichweite
+        Q["wirk"] = [[0.0 if (m == "Ultraorthodoxe" and an in ("prinz", "kompr") and p in _mm.RAT) else WIRK.get(p, 0.0) for p in PARTEIEN] for (m, an) in _mm.GRUPPEN]
     if AKT: Q["zusatz"] = (UT[0] * GOV + UT[1] * TOP).tolist()
     if ZUSATZ is not None: Q["zusatz"] = ZUSATZ.tolist()   # Laune bei der Wahl (Spielkern)
     if AMT_KAND and AMT_AKTIV[0] and "amt" not in _os_aus():   # v338 (Befund 106) Wahl des Regierungschefs, nur im Wahlkampf (Befund 117)
@@ -229,8 +231,15 @@ def setze_listen(listen):
     ASC_VERSATZ.clear(); ASC_ZIEL.clear()
     for L, ps in listen.items():
         for p in ps:   # v337 (49) Partei aus einer Liste von 2015 tritt anders an, in ihren Zielgruppen behält sie den Wert der alten Liste
+            # v338 (Entscheidung vom 4. Dezember 2026) geteilt statt kopiert. In einem Zielmilieu teilen sich alle Parteien der alten Liste,
+            # die es ebenfalls ansprechen, den Wert nach dem Listenschlüssel, zusammen also nie mehr als die Liste. Allein im Zielmilieu
+            # behält sie den ganzen Wert. Vorher bekamen Awoda und Hatnua im Zentrum beide den vollen Wert der Zionistischen Union
             L0 = next((x for x, qs in _START_LISTEN.items() if p in qs and len(qs) > 1), None)
-            if L0 and not (L in _START_LISTEN and _START_LISTEN[L] == list(ps)): ASC_ZIEL[p] = ASC_START[L0] - out[L]
+            if L0 and not (L in _START_LISTEN and _START_LISTEN[L] == list(ps)):
+                for m in _mm.ZIELMILIEUS.get(p, []):
+                    mit = [q for q in _START_LISTEN[L0] if m in _mm.ZIELMILIEUS.get(q, [])]
+                    teil = SCHLUESSEL.get(p, 1) / sum(SCHLUESSEL.get(q, 1) for q in mit)
+                    ASC_ZIEL[(p, m)] = ASC_START[L0] + _math.log(teil) - out[L]
         if len(ps) > 1 and not (L in _START_LISTEN and _START_LISTEN[L] == list(ps)):
             for p in ps: ASC_VERSATZ[p] = PARTEI_ASC[p] - out[L]
     return out
