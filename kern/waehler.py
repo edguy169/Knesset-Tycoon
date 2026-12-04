@@ -258,6 +258,30 @@ def neue_partei(name, position, zielmilieus, mutter=None, gruppen_milieus=(), bi
     PARTEI_ASC[name] = asc
     _mm.P_LISTE = np.zeros(len(PARTEIEN), int); globals()["P_LISTE"] = _mm.P_LISTE
 
+def probeumfrage(position, ziel, kand, mutter, gruppen_milieus, listen):
+    """v338 (Befund 121, Entscheidung 4.12.) Probeumfrage für eine Partei, die es noch nicht gibt, mit Position, Zielmilieus und
+    Spitzenkandidat. Sie wird nur für die Rechnung eingefügt und danach ganz entfernt. Gibt ihre Sitze zurück."""
+    global VG, PAARE, ZUSATZ, ASC_AKTUELL
+    from . import wahl as _wa
+    name = "__probe__"
+    alt = dict(PAARE=list(PAARE), VG=np.array(VG, float), ZUSATZ=ZUSATZ, ASC=ASC_AKTUELL, R=getattr(M, "R", None))
+    try:
+        neue_partei(name, position, ziel, mutter=mutter, gruppen_milieus=gruppen_milieus)
+        _mm.KANDIDATEN[name] = kand; _mm.KAND_POS[name] = dict(position)
+        L2 = {L: list(ps) for L, ps in listen.items()}; L2[name] = [name]
+        a, _ = anteile_land(asc=setze_listen(L2))
+        return 120 * a.get(name, 0.0) * (1 - ANDERE_ANTEIL)   # Sitze nach Anteil, ohne die Hürde (Ü, wie eine Sitzschätzung)
+    finally:
+        if name in PARTEIEN: PARTEIEN.remove(name)
+        M.D["positionen"].pop(name, None); _mm.ZIELMILIEUS.pop(name, None); _mm.KURZ.pop(name, None)
+        for k in M.D["kerninteressen"]: k["parteien"].pop(name, None)
+        _mm.KLIENTEL.discard(name); _mm.NEUE_PARTEIEN.discard(name); PARTEI_ASC.pop(name, None)
+        _mm.KANDIDATEN.pop(name, None); _mm.KAND_POS.pop(name, None); _mm.LISTEN_KOPF.pop(name, None)
+        PAARE = alt["PAARE"]; VG = alt["VG"]; globals()["PAARE"] = PAARE; globals()["VG"] = VG
+        _mm.P_LISTE = np.zeros(len(PARTEIEN), int); globals()["P_LISTE"] = _mm.P_LISTE
+        setze_listen({L: list(ps) for L, ps in listen.items()})
+        ZUSATZ = alt["ZUSATZ"]; ASC_AKTUELL = alt["ASC"]; M.R = alt["R"]
+
 BINDUNG_SCHNELL = {}   # v338 (Lücke 103) (Milieu, Partei) -> verbleibende Wahlen
 KAND_START = {}; CHEF_AKTUELL = {}; CHEF_BEIM_START = {}; SICHT = {}
 def _os_aus():

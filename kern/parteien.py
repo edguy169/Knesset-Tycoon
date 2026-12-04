@@ -242,8 +242,16 @@ def richtung(s, rnd):
             if not wing or not Lf: continue
             ges_ = sum(w for _, _, w in grs) or 1
             wb_ = sum(R["wb"] for R in W.M.D["regionen"].values()) or 1
-            erwartet = sum(w for _, _, w in wing) / ges_ * s.sitze.get(Lf, 0) + NEU_ANTEIL * 120 * max(0.0, _potenzial_person(s, q, L, m)) / wb_
-            if q["typ"] == "Egoist": erwartet *= UEBERSCHAETZUNG   # v338 (Entscheidung 4.12.) der Egoist überschätzt sich
+            # v338 (Befund 121, Entscheidung 4.12.) Probeumfrage für die neue Partei mit seiner Position, seinen Wunschmilieus und ihm als
+            # Spitzenkandidat, höchstens alle 6 Monate je Politiker (S). Der Egoist überschätzt sich
+            pr_ = q.get("probe")
+            if not pr_ or (s.datum - pr_[0]).days >= 182:
+                import kern.modell as _MMp
+                ls_ = getattr(s, "listen", None) or W._START_LISTEN
+                sitze_p = W.probeumfrage(q["pos"], neu_ziel, (q["name"], q["bek"], q["bel"], q["milieu"]), p,
+                                         sorted({mm for mm, _, _ in wing}), ls_)
+                q["probe"] = pr_ = (s.datum, sitze_p)
+            erwartet = pr_[1] * (UEBERSCHAETZUNG if q["typ"] == "Egoist" else 1.0)
             # v338 (Entscheidung 4.12.) er geht nur, wenn er mit der neuen Partei mehr Sitze erwartet, als die alte mit ihm bekäme
             # (Umfrage, Schnitt der letzten 3), nicht aus Kränkung. Bennett 2018 rechnete so
             # Sitze der Liste, auf der die Partei steht, bei einer gemeinsamen Liste nur ihr Teil nach den Sitzen der Fraktion (Ü)

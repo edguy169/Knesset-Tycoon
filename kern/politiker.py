@@ -660,8 +660,8 @@ def _spaltung(s, rnd, f, L, grs, wing, fuehrer=None, ziel=None):
     if fuehrer:
         war_chef = bool(fuehrer.get("chef")) and fuehrer.get("partei") == alt_partei   # v338 (Befund 113) der Chef selbst geht mit
         ch = None if war_chef else chef(s, fuehrer["partei"])
+        if war_chef: nachfolge(s, alt_partei, rnd, alt=fuehrer)   # erst den Nachfolger in der alten Partei bestimmen
         fuehrer["partei"] = name; fuehrer["fraktion"] = name; fuehrer["chef"] = True; fuehrer["amt"] = None
-        if war_chef: nachfolge(s, alt_partei, rnd, alt=fuehrer)
         if ch: groll_person(ch, fuehrer["name"], 30 * UEBERG[ch["typ"]] * ANTF[ch["anteil"]])   # v338 (Lücke 230)
     # v338 (Lücke 37) Politiker der Flügelgruppen gehen nach Typ mit, Loyalisten nach dem Abstand (Flügelgruppe 20 Punkte näher)
     pos_neu = A.POS.get(name) or {}
