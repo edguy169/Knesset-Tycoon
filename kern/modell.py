@@ -138,6 +138,7 @@ def verhaeltnis(m, a, p, anpassen=True):
 
 
 _WTS_CACHE = []
+W_MITTE = [True]
 _GEO = {}
 INNEN = {}   # v338 (Entscheidung vom 4. Dezember 2026) Anteil am Listenschlüssel der Partner auf einer unveränderten Liste von 2015, gewichtet die Wahl innerhalb der Liste
 KI_HALTUNG = None   # v338 (Befund 105) im Spiel gesetzt, Zustimmung (Partei, Kerninteresse) aus der aktuellen Haltung
@@ -161,7 +162,7 @@ class Modell:
         # zwischengespeichert, solange sich diese Daten nicht ändern (gleiches Ergebnis wie vorher)
         key = repr((list(PARTEIEN), [[D["positionen"][p][x] for x in ACH] for p in PARTEIEN],
                     [(m, a) for (m, a) in GRUPPEN], {m: D["spannen"][m] for m in D["spannen"]}, {m: D["gewichte"][m] for m in D["gewichte"]},
-                    P["sd_rand"], P["sd_kern"], P["beta"], P.get("buendel"), [P.get("imp_" + x, 1.0) for x in ACH], repr(SCHMERZ)))
+                    P["sd_rand"], P["sd_kern"], P["beta"], P.get("buendel"), [P.get("imp_" + x, 1.0) for x in ACH], repr(SCHMERZ), repr(LAGE), W_MITTE[0]))
         c_ = _GEO.get(key)
         if c_ is None:
             c_ = self._geometrie(P)
@@ -189,7 +190,9 @@ class Modell:
                     c = mod + (out - mod) * LAGE[a]
                     if P.get("buendel") and st == "neben":
                         kern = [y for y in ACH if self.stufe(m, y) == "kern"]
-                        if kern:
+                        if x == "W" and W_MITTE[0]:
+                            c = (lo + hi) / 2   # Doc (Vom Wähler zur Partei): bei der Wirtschaft stehen alle Anteile in der Mitte, auch in einem Milieu ohne Kernachse
+                        elif kern:
                             if x == "W":
                                 c = (lo + hi) / 2
                             else:

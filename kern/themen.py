@@ -16,6 +16,10 @@ def neu(s):
     s.empoerung = {m: 0.0 for m in W.MIL}; s.verdruss = {m: 0.0 for m in W.MIL}
     s.bet0 = {m: dict(W.M.D["beteiligung"][m]) for m in W.MIL}
     s.letzte_wahl_listen = None
+    s.reg_parteien = _koal_parteien(s)   # Parteien der Regierung zum Start, sie kommen nicht neu in die Regierung
+
+def _koal_parteien(s):
+    return {p for f in (s.regierung.get("koalition") or ()) for p in (_V.MITGLIEDER.get(f) or [_V.HAUPT.get(f)]) if p}
 
 # ---- Haltungen ----
 def _stand(g):
@@ -171,10 +175,16 @@ def empoerung_regierung(s):
     """v337 (59a) Verhasste Partei kommt in die Regierung. Es zählt nur die am meisten verhasste Partei. Stärke nach dem Abstand
     ihrer Position außerhalb der Spanne des Milieus auf dessen wichtigen Achsen (Gewicht ab 20): ab 100 Punkten draußen steigend,
     bei 140 und mehr 30 (S). Bennett ist so nicht Ben Gvir."""
+    # Gegenreaktion, Zeile „verhasste Partei kommt in die Regierung“. Es zählt nur, wer neu dazukommt. Eine Partei, die schon in der
+    # Regierung davor saß (auch in der Regierung zum Start 2015), löst nichts aus, ebenso keine Nachverhandlung mit denselben Partnern.
+    # Vorher kam die Empörung bei jeder Regierungsbildung und jeder Nachverhandlung neu dazu, die arabische Beteiligung stieg so
+    # gleich nach der Wahl 2015 von 58 auf 68 und bis Ende 2015 auf 78 %
+    jetzt = _koal_parteien(s); neu_p = jetzt - (getattr(s, "reg_parteien", None) or set()); s.reg_parteien = jetzt
     for m in W.MIL:
         best = 0.0
         for f in (s.regierung.get("koalition") or ()):
             for p in _V.MITGLIEDER.get(f, [_V.HAUPT[f]]):
+                if p not in neu_p: continue
                 pos = W.M.D["positionen"].get(p)
                 if not pos or not any(A.REL[m].get(z, 0) <= -2 for z in A.ZIEL.get(p, [])): continue
                 aus = 0.0

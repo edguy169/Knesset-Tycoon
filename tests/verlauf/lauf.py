@@ -27,6 +27,23 @@ def stand(s):
     listen = getattr(s, "listen", None) or W._START_LISTEN
     a = dict(getattr(s, "umfrage_echt", None) or {})
     if not a: a, _ = W.anteile_land()
+    out = _zaehlen(a, listen, A)
+    out["mp"] = (s.regierung.get("koalition") or ("keine",))[0]
+    # Wahlabsicht, als wäre heute Wahl. Zwischen den Wahlen zeigt die Umfrage die aufrichtige Wahl ohne den Bonus für das Amt des
+    # Regierungschefs (Doc, Wahl des Regierungschefs), die echten Vergleichswerte sind aber Wahlergebnisse. Deshalb wird zusätzlich
+    # einmal mit dem Bonus gerechnet. Der Zustand des Modells (letzte Rechnung, Schalter) wird danach zurückgesetzt, der Lauf
+    # bleibt gleich
+    if getattr(s, "umfrage_echt", None):
+        R_alt, akt = W.M.R, W.AMT_AKTIV[0]
+        try:
+            W.AMT_AKTIV[0] = True; aw, _ = W.anteile_land()
+            out["wahl"] = _zaehlen(dict(aw), listen, A)
+        finally:
+            W.AMT_AKTIV[0] = akt; W.M.R = R_alt
+    else: out["wahl"] = {k: v for k, v in out.items() if k != "mp"}
+    return out
+
+def _zaehlen(a, listen, A):
     sitze = wahl.knessetwahl(a, W.ANDERE_ANTEIL, [])
     out = {"rechts": 0, "mitte": 0, "arabisch": 0, "likud": 0, "haredim": 0, "mitte_max": 0}
     for L, n in sitze.items():
@@ -36,7 +53,6 @@ def stand(s):
         if "Likud" in ps: out["likud"] += n * (1 if len(ps) == 1 else 0.7)
         if set(ps) & HAREDI: out["haredim"] += n
         if lg == "mitte": out["mitte_max"] = max(out["mitte_max"], n)
-    out["mp"] = (s.regierung.get("koalition") or ("keine",))[0]
     out["listen"] = {"+".join(listen.get(L, [L])): n for L, n in sitze.items() if n}
     return out
 
@@ -49,6 +65,9 @@ def main(sw):
     wahlen = [x[0] for x in s.chronik if x[1].startswith("Knessetwahl")]
     res["wahlen_2019_2022"] = sum(1 for d in wahlen if "2019-01-01" <= d <= "2022-12-31")
     res["wahlen"] = wahlen
+    res["wahlen_2016_2018"] = sum(1 for d in wahlen if "2016-01-01" <= d <= "2018-12-31")
+    res["wahl_ergebnisse"] = [x[0] + " " + x[1] for x in s.chronik if x[1].startswith("Knessetwahl")]
+    res["regierungen"] = [x[0] + " " + x[1][:120] for x in s.chronik if x[1].startswith("Regierung ")]
     res["rotation"] = any("Rotation vereinbart" in x[1] for x in s.chronik)
     res["ohne_likud"] = any(x[1].startswith("Regierung ") and "Likud" not in x[1] and "keine" not in x[1] for x in s.chronik)
     unr = [x[1].split(" (")[0][8:] for x in s.chronik if x[1].startswith("Unruhen ") and not x[1].endswith("enden")]
