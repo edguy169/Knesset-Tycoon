@@ -9,7 +9,7 @@ from rob import K
 # Stimmen 2015 je Partei in Prozent, aus den Sitzen im Doc (Sitze / 120 * 95,4), Otzma mit Yachad 2,97
 SITZE15 = {"Likud": 30, "Awoda": 19, "Hatnua": 5, "Hadash": 5, "Ra'am": 3, "Balad": 3, "Ta'al": 2, "Yesh Atid": 11,
            "Kulanu": 10, "Jüdisches Heim": 6, "Tkuma": 2, "Shas": 7, "Yisrael Beiteinu": 6, "UTJ": 6, "Meretz": 5}
-V = {p: s / 120 * 95.4 for p, s in SITZE15.items()}; V["Otzma"] = 2.97
+V = {p: s / 120 * 95.4 for p, s in SITZE15.items()}; V["Otzma"] = 1.76; V["Yachad"] = 1.21   # Otzma LeYisrael 2013, Rest von 2,97
 if "--wahl" not in sys.argv:
     # Umfragen vor der Listenbildung (Dezember 2014 und Januar 2015), Sitze mal 0,8 als Prozent, Hatnua und Otzma knapp unter der Hürde
     # Dezember 2014, die Woche der Listenbildung (Ereignis 16 Wochen vor der Wahl). Awoda 17 und Hatnua unter der Hürde aus der Frage
@@ -17,13 +17,13 @@ if "--wahl" not in sys.argv:
     # Jüdisches Heim (18) geteilt wie 2015 zwischen Jüdischem Heim und Tkuma (6 zu 2)
     VOR = {"Likud": 21, "Awoda": 17, "Jüdisches Heim": 13.5, "Tkuma": 4.5, "Yisrael Beiteinu": 9, "Yesh Atid": 12, "Kulanu": 10,
            "Meretz": 7, "Shas": 8, "UTJ": 7, "Hadash": 4, "Ta'al": 2, "Balad": 2.5, "Ra'am": 2.5}
-    V = {p: s * 0.8 for p, s in VOR.items()}; V["Hatnua"] = 2.9; V["Otzma"] = 2.9
+    V = {p: s * 0.8 for p, s in VOR.items()}; V["Hatnua"] = 2.9; V["Otzma"] = 1.7; V["Yachad"] = 1.2
 P = list(V)
 WZK = {"Likud": "Likud", "Awoda": "Zionistische Union", "Hatnua": "Zionistische Union", "Hadash": "Vereinte Liste",
        "Ra'am": "Vereinte Liste", "Balad": "Vereinte Liste", "Ta'al": "Vereinte Liste", "Yesh Atid": "Yesh Atid",
        "Kulanu": "Kulanu", "Jüdisches Heim": "Jüdisches Heim", "Tkuma": "Jüdisches Heim", "Shas": "Shas",
-       "Yisrael Beiteinu": "Yisrael Beiteinu", "UTJ": "UTJ", "Meretz": "Meretz", "Otzma": "Yachad"}
-CH = dict(D["CHEFS"]); CH["Otzma"] = {"typ": "Volkstribun", "anteil": "kompromisslos", "nachtragend": "nachtragend", "name": "Baruch Marzel"}
+       "Yisrael Beiteinu": "Yisrael Beiteinu", "UTJ": "UTJ", "Meretz": "Meretz", "Otzma": "Yachad", "Yachad": "Yachad"}
+CH = dict(D["CHEFS"])
 CH["Jüdisches Heim"] = dict(CH["Jüdisches Heim"], anteil="pragmatisch")   # Startdaten v180
 CH["Yesh Atid"] = dict(CH["Yesh Atid"], typ="Überzeugter")   # Startdaten im Doc (wie vtest --typen_neu)
 TYPGEW = {"Loyalist": (1, 1, 1), "Karrierist": (0.5, 2, 1), "Egoist": (0.5, 1.5, 1.5), "Überzeugter": (2, 0.5, 0.5),

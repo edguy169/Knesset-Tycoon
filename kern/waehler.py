@@ -68,9 +68,9 @@ if V2 is not None and AUSN_FREI in ("patronage", "patronage2", "patronage3"): V2
 s_g = np.array([AUSN.get(m + "|" + a, AUSN.get(m, 0.0)) for (m, a) in GRUPPEN])
 KAND = {"Säkulares Zentrum": ["Awoda", "Hatnua", "Yesh Atid", "Meretz", "Likud"],
         "Säkulare Peripherie": ["Likud", "Awoda", "Yisrael Beiteinu", "Yesh Atid", "Shas"],
-        "Traditionelle": ["Likud", "Shas", "Awoda", "Yesh Atid"],
+        "Traditionelle": ["Likud", "Shas", "Awoda", "Yesh Atid", "Yachad"],
         "Nationalreligiöse": ["Jüdisches Heim", "Tkuma", "Likud", "Otzma"],
-        "Ultraorthodoxe": ["UTJ", "Shas"],
+        "Ultraorthodoxe": ["UTJ", "Shas", "Yachad"],
         "Russischsprachige": ["Yisrael Beiteinu", "Likud", "Yesh Atid", "Awoda"],
         "Arabische Bürger": ["Hadash", "Ra'am", "Balad", "Ta'al", "Awoda", "Meretz"],
         "Drusen": ["Likud", "Yisrael Beiteinu", "Awoda", "Hadash", "Shas"]}
@@ -170,13 +170,20 @@ def anteile_land(asc=None, vg=None):
 import math as _math
 from . import modell as _mm
 _START_LISTEN = {L: list(ps) for L, ps in LISTEN.items()}
-SCHLUESSEL = {"Awoda": 19, "Hatnua": 5, "Hadash": 5, "Ra'am": 3, "Balad": 3, "Ta'al": 2, "Jüdisches Heim": 6, "Tkuma": 2}
+SCHLUESSEL = {"Awoda": 19, "Hatnua": 5, "Hadash": 5, "Ra'am": 3, "Balad": 3, "Ta'al": 2, "Jüdisches Heim": 6, "Tkuma": 2, "Yachad": 3, "Otzma": 1}
+# v338 (Entscheidung vom 4. Dezember 2026, L) Wähleranteil der Partner einer Liste von 2015 aus dem letzten getrennten Antritt. Der
+# Listenschlüssel war eine Verhandlung über Plätze und kein Maß für Wähler. Zionistische Union 2013 (Awoda 11,39, Hatnua 4,99),
+# Vereinte Liste 2013 (Hadash 2,99, Ra'am und Ta'al 3,65 nach Schlüssel 3 zu 2, Balad 2,56), Jüdisches Heim 2009 (Mafdal 2,87,
+# Nationale Union 3,34, davon Tkuma etwa 80 %), Yachad 2015 (Otzma LeYisrael 2013 1,76 vom Gesamt 2,97)
+WAEHLER_ANTEIL = {"Awoda": 11.39, "Hatnua": 4.99, "Hadash": 2.99, "Ra'am": 2.19, "Ta'al": 1.46, "Balad": 2.56, "Jüdisches Heim": 2.87,
+                  "Tkuma": 2.65, "Otzma": 1.76, "Yachad": 1.21}   # Tkuma etwa 80 % der Nationalen Union 2009 (S), Moledet und Hatikva gingen später eigene Wege
+START_VERSATZ = {}   # v338 (L) geeichter Versatz je Partner einer Liste von 2015, gibt jedem seinen Wähleranteil
 def _partei_asc():
-    """Ausgangswert je Partei: Liste plus ln(Anteil am Listenschlüssel), allein der Wert der Liste."""
+    """Ausgangswert je Partei: Liste plus geeichter Versatz (L), vor der Eichung ln(Wähleranteil), allein der Wert der Liste."""
     out = {}
     for L, ps in _START_LISTEN.items():
-        tot = sum(SCHLUESSEL.get(p, 1) for p in ps)
-        for p in ps: out[p] = ASC_START[L] + (_math.log(SCHLUESSEL.get(p, 1) / tot) if len(ps) > 1 else 0.0)
+        tot = sum(WAEHLER_ANTEIL.get(p, 1) for p in ps)
+        for p in ps: out[p] = ASC_START[L] + (START_VERSATZ.get(p, _math.log(WAEHLER_ANTEIL.get(p, 1) / tot)) if len(ps) > 1 else 0.0)
     return out
 PARTEI_ASC = _partei_asc()
 _MIL_KURZ = {"Zentrum": "Säkulares Zentrum", "Peripherie": "Säkulare Peripherie"}
@@ -192,7 +199,9 @@ def _rel_setzen():
     _mm.REL_MIL.update(d["REL"])
     # Ausgangswerte so nachziehen, dass die Wahl 2015 gleich bleibt (die Kandidatenwerte stecken in der Kalibrierung)
     global V
-    ziel, _ = anteile_land(asc=ASC_START)
+    # v338 (Entscheidung vom 4. Dezember 2026) Ziel sind die echten Stimmen 2015 je Liste, nicht der letzte Stand des Modells. Sonst
+    # bliebe jeder Umbau der Listen (Yachad mit Otzma) in der Eichung stecken
+    _t = sum(_mm.ECHT_STIMMEN[L] for L in LN); ziel = {L: _mm.ECHT_STIMMEN[L] / _t for L in LN}
     P["bel_rel"] = 10.0   # v337 (56) Beliebtheit je Milieu, 10 je Stufe (S)
     V = vorb(P)
     for _ in range(8):
@@ -204,13 +213,13 @@ def _rel_setzen():
 def _partner_binden():
     """v338 (Entscheidung vom 4. Dezember 2026) Wer 2015 an eine gemeinsame Liste gebunden war, hing an der Liste, nicht an einem
     Partner. In jedem Zielmilieu, das mehrere Partner ansprechen, bekommen sie deshalb dieselbe Bindung wie der stärkste von ihnen.
-    Wen der Wähler auf der Liste nimmt, entscheiden Position, Kandidat und der Listenschlüssel (INNEN)."""
+    Wen der Wähler auf der Liste nimmt, entscheiden Position, Kandidat und der Ausgangswert je Partei nach Wähleranteil (WAEHLER_ANTEIL)."""
     global VG
     vg = np.array(VG, float)
     for L0, ps in _START_LISTEN.items():
         if len(ps) < 2: continue
-        tot = sum(SCHLUESSEL.get(q, 1) for q in ps)
-        for q in ps: _mm.INNEN[q] = SCHLUESSEL.get(q, 1) / tot
+        tot = sum(WAEHLER_ANTEIL.get(q, 1) for q in ps)
+        for q in ps: START_VERSATZ[q] = ASC_VERSATZ[q] = _math.log(WAEHLER_ANTEIL.get(q, 1) / tot)   # Ausgangswert je Partei auch auf der Liste von 2015
         for m in {m for q in ps for m in _mm.ZIELMILIEUS.get(q, [])}:
             mit = [q for q in ps if m in _mm.ZIELMILIEUS.get(q, []) and (m, q) in PAARE]
             if len(mit) < 2: continue
@@ -233,6 +242,21 @@ def _partner_eichen(ziel, runden=40):
                 mit = [q for q in ps if m in _mm.ZIELMILIEUS.get(q, [])]
                 if len(mit) < 2 or ANKER.get(m) == p or (m, p) not in PAARE: continue
                 ziele.append((L0, p, m, SCHLUESSEL.get(p, 1) / sum(SCHLUESSEL.get(q, 1) for q in mit), mit))
+    # v338 (L) Versatz je Partner so eichen, dass jeder landesweit seinen Wähleranteil auf der Liste hat. Fest ln(Anteil) reichte nicht,
+    # die Liste Yachad wurde über Otzma geeicht und Yachad holte bei den Ultraorthodoxen mehr als Shas an Ausgangswert
+    gw = np.array([sum(R["wb"] * R["anteile"][m] for R in D["regionen"].values()) * D["anteile"][m].get(a, 0.0) for (m, a) in _mm.GRUPPEN])
+    for _ in range(25):
+        anteile_land(asc=ASC_START); sp = np.array(M.R["share_P"])
+        for L0, ps in _START_LISTEN.items():
+            if len(ps) < 2: continue
+            x = {q: float((sp[:, PARTEIEN.index(q)] * gw).sum()) for q in ps}; tx = sum(x.values()) or 1.0
+            tw = sum(WAEHLER_ANTEIL.get(q, 1) for q in ps)
+            for q in ps: ASC_VERSATZ[q] += 0.7 * _math.log(max(WAEHLER_ANTEIL.get(q, 1) / tw, 1e-6) / max(x[q] / tx, 1e-6))
+            # so normiert, dass die Summe von e hoch Versatz 1 ist. Dann ergibt die Liste wieder genau ihren Wert (ln der Summe der Parteiwerte)
+            lse = _math.log(sum(_math.exp(ASC_VERSATZ[q]) for q in ps))
+            for q in ps: ASC_VERSATZ[q] -= lse; START_VERSATZ[q] = ASC_VERSATZ[q]
+        jetzt, _ = anteile_land(asc=ASC_START)
+        for L in LN: ASC_START[L] += 0.7 * _math.log(max(float(ziel[L]), 1e-9) / max(float(jetzt[L]), 1e-9))
     if not ziele: return
     vg = np.array(VG, float)
     for _ in range(runden):
@@ -288,10 +312,12 @@ def setze_listen(listen):
             if L0 and not (L in _START_LISTEN and _START_LISTEN[L] == list(ps)):
                 for m in _mm.ZIELMILIEUS.get(p, []):
                     mit = [q for q in _START_LISTEN[L0] if m in _mm.ZIELMILIEUS.get(q, [])]
-                    teil = SCHLUESSEL.get(p, 1) / sum(SCHLUESSEL.get(q, 1) for q in mit)
+                    teil = WAEHLER_ANTEIL.get(p, 1) / sum(WAEHLER_ANTEIL.get(q, 1) for q in mit)
                     ASC_ZIEL[(p, m)] = ASC_START[L0] + _math.log(teil) - out[L]
         if len(ps) > 1 and not (L in _START_LISTEN and _START_LISTEN[L] == list(ps)):
             for p in ps: ASC_VERSATZ[p] = PARTEI_ASC[p] - out[L]
+        elif len(ps) > 1:   # v338 (L) auch auf der unveränderten Liste von 2015 zählt der Ausgangswert je Partei, nach Wähleranteil
+            for p in ps: ASC_VERSATZ[p] = START_VERSATZ.get(p, 0.0)
     return out
 
 # ---- neue Parteien (Dynamisches Parteiensystem, Parteiidentifikation neuer Parteien) ----

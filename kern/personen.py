@@ -150,7 +150,9 @@ def pr_aktionen(s, rnd):
     for p in aktive(s):
         if p["typ"] != "Volkstribun": continue
         if rnd.random() >= (4 if vorwahl else 2) / 52: continue   # v337 (66, Vorschlag) halb so oft wie im Doc (S)
-        p["bek"] = min(99, p["bek"] + (2 if p["bek"] >= 60 else 3))
+        # v338 (Entscheidung vom 4. Dezember 2026, O1) Bekanntheit nur bis zur Grenze seines Postens, darüber wirkt sie nur als Thema
+        from .politiker import obergrenze as _og
+        if p["bek"] < _og(p): p["bek"] = min(_og(p), p["bek"] + (2 if p["bek"] >= 60 else 3))
         import os
         aus = os.environ.get("KT_AUS", "")
         g = _gegen(p.get("partei") or ""); feinde = set()

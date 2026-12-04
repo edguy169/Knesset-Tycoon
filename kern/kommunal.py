@@ -13,8 +13,8 @@ D = A.D; POS, ST, TYP, REL, MIL = A.POS, A.ST, A.TYP, A.REL, A.MIL
 WZ = A.WZ; SPAN = json.load(open(os.path.join(os.path.dirname(__file__), "..", "daten", "spannen.json"), encoding="utf-8"))
 LISTE = {"Likud": "Likud", "Awoda": "Zionistische Union", "Hatnua": "Zionistische Union", "Hadash": "Vereinte Liste", "Ra'am": "Vereinte Liste",
          "Balad": "Vereinte Liste", "Ta'al": "Vereinte Liste", "Yesh Atid": "Yesh Atid", "Kulanu": "Kulanu", "Jüdisches Heim": "Jüdisches Heim",
-         "Tkuma": "Jüdisches Heim", "Shas": "Shas", "Yisrael Beiteinu": "Yisrael Beiteinu", "UTJ": "UTJ", "Meretz": "Meretz", "Otzma": "Yachad"}
-CHEFS = dict(D["CHEFS"]); CHEFS["Otzma"] = {"typ": "Egoist", "anteil": "prinzipientreu"}
+         "Tkuma": "Jüdisches Heim", "Shas": "Shas", "Yisrael Beiteinu": "Yisrael Beiteinu", "UTJ": "UTJ", "Meretz": "Meretz", "Otzma": "Yachad", "Yachad": "Yachad"}
+CHEFS = dict(D["CHEFS"])
 GRENZE = {"pragmatisch": -25, "prinzipientreu": -15, "kompromisslos": -5}
 ALPHA = 0.05
 TG = {"Loyalist": (1, 1, 1), "Karrierist": (0.5, 2, 1), "Egoist": (0.5, 1.5, 1.5), "Überzeugter": (2, 0.5, 0.5), "Volkstribun": (1, 0.5, 2), "Strippenzieher": (1, 1.5, 1)}

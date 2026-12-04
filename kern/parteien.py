@@ -150,6 +150,13 @@ def _potenzial_person(s, q, L, m):
         if ok: pot += wb * W.M.D["anteile"][m].get(a, 0.0)
     return pot - ((getattr(s, "wahl_milieu", {}) or {}).get(L, {}).get(m, 0.0))
 
+def _passt(q, m):
+    """v338 (Entscheidung vom 4. Dezember 2026, O3) wer zieht, zieht nur zu Milieus, in deren Spannen er selbst liegt, auf den Kern- und
+    Nebenachsen des Milieus (Gewicht ab 20) wie bei „einer von uns“. Marzel (Religion +60) zog Otzma sonst zu den Traditionellen (bis +40)"""
+    sp = W.M.D["spannen"].get(m); gw = W.M.D["gewichte"].get(m)
+    if not sp or not gw or not q.get("pos"): return True
+    return all(sp[ax][0] <= q["pos"][ax] <= sp[ax][1] for ax in "WRSFN" if gw.get(ax, 0) >= 20)
+
 def richtung(s, rnd):
     """Alle 4 Wochen. Druck auf ein neues Zielmilieu kommt von den Mitgliedern aus dem Milieu und von Politikern. Ein Egoist oder
     Volkstribun ab Bekanntheit 40 zieht zu dem Milieu, das der Partei die meisten Wähler bringt, die anderen zu ihrem eigenen.
@@ -185,7 +192,8 @@ def richtung(s, rnd):
                 # er zieht dorthin, wo jemand mit seiner Position die meisten Wähler fände (Spannen des Milieus), nicht die alte Partei
                 kand = [(_potenzial_person(s, q, L, m), m) for m in W.MIL if m not in ziel and not _gesperrt(s, p, m)]
                 wb_all = sum(R["wb"] for R in W.M.D["regionen"].values()) or 1
-                kand = [x for x in kand if NEU_ANTEIL * 120 * x[0] / wb_all >= POT_SITZE and A.REL.get(q["milieu"], {}).get(x[1], 0) >= 0]
+                kand = [x for x in kand if NEU_ANTEIL * 120 * x[0] / wb_all >= POT_SITZE and A.REL.get(q["milieu"], {}).get(x[1], 0) >= 0
+                        and _passt(q, x[1])]
                 if kand: wunsch[q["name"]] = max(kand)[1]
             elif q["milieu"] in W.MIL and q["milieu"] not in ziel: wunsch[q["name"]] = q["milieu"]
         kandidaten = {m for m in anteil if m not in ziel and m in W.MIL} | set(wunsch.values())

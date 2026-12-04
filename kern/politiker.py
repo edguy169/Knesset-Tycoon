@@ -28,6 +28,7 @@ def pw(p): return 3 * p["bek"] + 2 * p["bel"]
 def alter(s, p): return s.datum.year - p["jahrgang"]
 
 def neu(s):
+    _SPIEL[0] = s
     s.politiker = json.load(open(os.path.join(_DATEN, "politiker_2015.json"), encoding="utf-8"))
     for p in s.politiker:
         p["status"] = "ruhestand" if "Ruhestand" in p["name"] else "aktiv"; p["amt"] = None; p["chef"] = "Chef" in p["posten"] or "Ministerpräsident" in p["posten"]
@@ -60,13 +61,20 @@ def person(s, name): return next((p for p in s.politiker if p["name"] == name), 
 def chef(s, partei): return next((p for p in s.politiker if p["partei"] == partei and p["chef"] and p["status"] == "aktiv"), None)
 def aktive(s, partei=None): return [p for p in s.politiker if p["status"] == "aktiv" and (partei is None or p["partei"] == partei)]
 
+_SPIEL = [None]   # v338 (O2) laufendes Spiel für die Sitze je Partei
 def obergrenze(p):
     a = p["amt"] or ""
     if a in ("Ministerpräsident", "Wechsel-Ministerpräsident"): return 99   # v338 (Lücke 156) wie beim Ministerpräsidenten bis 99
     if a == "Staatspräsident": return 95
     if a in GROSSE3 or a == "Oppositionsführer": return 90
     if a and a != "Bürgermeister": return 80
-    if p["chef"]: return 70
+    # v338 (Entscheidung vom 4. Dezember 2026, O2) der Parteichef ohne Amt wächst nach der Stärke seiner Partei (Sitze in der Knesset),
+    # ab 15 bis 80, ab 10 bis 70, ab 7 bis 60, ab 4 bis 50, mit 1 bis 3 bis 40, ohne Sitz wie ohne Amt bis 30 (S). Vorher wuchs jeder
+    # Parteichef bis 70, auch Marzel als Chef von Otzma ohne Sitz
+    if p["chef"]:
+        s_ = _SPIEL[0]; pt = p.get("partei")
+        n = ((getattr(s_, "sitze_vor_wahl", None) or {}).get(pt) or (getattr(s_, "sitze", None) or {}).get(pt) or 0.0) if s_ is not None else 0.0
+        return 80 if n >= 15 else 70 if n >= 10 else 60 if n >= 7 else 50 if n >= 4 else 40 if n >= 1 else 30
     if a == "Bürgermeister": return 70 if p.get("heimat") in ("Jerusalem", "Tel Aviv-Jaffa", "Haifa") else 55   # v338 (Lücke 65, Abweichung) übrige Städte 55
     if a == "Vorsitz Regionalrat": return 45
     if a == "Vize-Bürgermeister": return 35
@@ -428,7 +436,11 @@ def abstimmung(s, partei, a, b, rnd, abzug=True):
 
 def rat(s):
     """v338 (Lücke 41) Parteien mit religiösem Rat, zum Start Shas, UTJ und als Ausnahme Ra'am."""
-    if not hasattr(s, "rat"): s.rat = {"Shas", "UTJ", "Ra'am"}
+    if not hasattr(s, "rat"): s.rat = {"Shas", "UTJ", "Ra'am", "Yachad"}
+    # v338 (Entscheidung vom 4. Dezember 2026) der Rat von Yachad (Meir Mazuz) hängt an Yishai. Ist er nicht mehr Chef, ist der Rat weg
+    if "Yachad" in s.rat:
+        ch_ = next((p for p in getattr(s, "politiker", []) if p.get("partei") == "Yachad" and p.get("chef") and p.get("status") == "aktiv"), None)
+        if ch_ is not None and ch_.get("name") != "Eli Yishai": s.rat.discard("Yachad"); s.melde("Yachad verliert mit Yishai den Rat von Meir Mazuz")
     import kern.modell as _MM
     if _MM.RAT != s.rat: _MM.RAT.clear(); _MM.RAT.update(s.rat)
     return s.rat

@@ -1381,7 +1381,7 @@
  },
  {
   "name": "Eli Yishai",
-  "partei": "Otzma",
+  "partei": "Yachad",
   "posten": "Chef",
   "milieu": "Ultraorthodoxe",
   "heimat": "Jerusalem",
@@ -1437,6 +1437,26 @@
    "R": 70.0,
    "W": 0.0,
    "F": 80.0
+  }
+ },
+ {
+  "name": "Baruch Marzel",
+  "partei": "Otzma",
+  "posten": "Chef",
+  "milieu": "Nationalreligiöse",
+  "heimat": "Judäa und Samaria",
+  "jahrgang": 1959,
+  "typ": "Volkstribun",
+  "anteil": "kompromisslos",
+  "nachtragend": "nachtragend",
+  "bek": 35,
+  "bel": 15,
+  "pos": {
+   "S": 100.0,
+   "N": 100.0,
+   "R": 60.0,
+   "W": 0.0,
+   "F": 85.0
   }
  },
  {

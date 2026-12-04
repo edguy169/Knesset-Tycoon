@@ -37,7 +37,7 @@ LISTEN = {
     "Yisrael Beiteinu": ["Yisrael Beiteinu"],
     "UTJ": ["UTJ"],
     "Meretz": ["Meretz"],
-    "Yachad": ["Otzma"],
+    "Yachad": ["Yachad", "Otzma"],   # v338 (Entscheidung vom 4. Dezember 2026) Yachad und Otzma traten 2015 gemeinsam an
 }
 LN = list(LISTEN)
 PARTEIEN = [p for L in LN for p in LISTEN[L]]
@@ -51,7 +51,7 @@ GUELTIG_2015 = 4210884
 ANDERE_ANTEIL = (GUELTIG_2015 - sum(ECHT_STIMMEN.values())) / GUELTIG_2015
 ABKOMMEN = [("Likud", "Jüdisches Heim"), ("Yisrael Beiteinu", "Kulanu"), ("Zionistische Union", "Meretz"), ("Shas", "UTJ")]
 KURZ = dict(zip(["Likud", "Awoda", "Hatnua", "Hadash", "Ra'am", "Balad", "Ta'al", "Yesh Atid", "Kulanu",
-                 "Jüdisches Heim", "Tkuma", "Shas", "Yisrael Beiteinu", "UTJ", "Meretz", "Otzma", "Zehut"],
+                 "Jüdisches Heim", "Tkuma", "Shas", "Yisrael Beiteinu", "UTJ", "Meretz", "Otzma", "Zehut", "Yachad"],
                 D0["parteikuerzel"]))
 
 CHEF_STATT = {}   # v337 (62) Partei -> eigener Chef als Kandidat, wenn nicht Kopf einer neuen gemeinsamen Liste
@@ -84,7 +84,7 @@ VORGESCHICHTE = {
     "Säkulare Peripherie": {"Likud": 1.0, "Yisrael Beiteinu": 0.3, "Awoda": 0.3},
     "Traditionelle": {"Likud": 1.0, "Shas": 0.5},
     "Nationalreligiöse": {"Jüdisches Heim": 1.0, "Tkuma": 0.6, "Likud": 0.5, "Otzma": 0.2},
-    "Ultraorthodoxe": {"UTJ": 1.0, "Shas": 0.6},
+    "Ultraorthodoxe": {"UTJ": 1.0, "Shas": 0.6, "Yachad": 0.2},
     "Russischsprachige": {"Yisrael Beiteinu": 1.0, "Likud": 0.35},   # v338 (Befund 111) ohne die gemeinsame Liste 2013, 2006 und 2009 Likud 13 bis 17 %, Yisrael Beiteinu 35 bis 45 %
     "Arabische Bürger": {"Hadash": 1.0, "Ra'am": 0.8, "Balad": 0.6, "Ta'al": 0.6},
     "Drusen": {"Likud": 0.6, "Yisrael Beiteinu": 0.5, "Awoda": 0.5, "Hadash": 0.3},
@@ -111,15 +111,15 @@ SEKTOR_MIX = {
 }
 
 
-KLIENTEL = {"Ra'am", "Shas", "UTJ"}   # v338 (Lücke 93) Tkuma ist Programmpartei
-RAT = {"Shas", "UTJ", "Ra'am"}
+KLIENTEL = {"Ra'am", "Shas", "UTJ", "Yachad"}   # v338 (Lücke 93) Tkuma ist Programmpartei
+RAT = {"Shas", "UTJ", "Ra'am", "Yachad"}   # v338 Yachad mit dem Rat von Meir Mazuz, solange Yishai Chef ist
 REL_FAKTOR = {}   # v338 (Lücke 67) Partei -> Faktor der Milieu-Verhältnisse (Volkstribun als Chef 1,5)   # v338 (Lücke 68) Parteien mit religiösem Rat, vom Spiel gepflegt
 ZIELMILIEUS = {"Likud": ["Säkulare Peripherie", "Traditionelle"], "Awoda": ["Säkulares Zentrum", "Säkulare Peripherie"],
     "Hatnua": ["Säkulares Zentrum"], "Hadash": ["Arabische Bürger"], "Ra'am": ["Arabische Bürger"], "Balad": ["Arabische Bürger"],
     "Ta'al": ["Arabische Bürger"], "Yesh Atid": ["Säkulares Zentrum"], "Kulanu": ["Säkulare Peripherie", "Traditionelle"],
     "Jüdisches Heim": ["Nationalreligiöse", "Traditionelle"], "Tkuma": ["Nationalreligiöse"], "Shas": ["Ultraorthodoxe", "Traditionelle"],
     "Yisrael Beiteinu": ["Russischsprachige"], "UTJ": ["Ultraorthodoxe"], "Meretz": ["Säkulares Zentrum"],
-    "Otzma": ["Nationalreligiöse", "Traditionelle"]}
+    "Otzma": ["Nationalreligiöse"], "Yachad": ["Ultraorthodoxe", "Traditionelle"]}
 _MK = ["Säkulares Zentrum", "Säkulare Peripherie", "Traditionelle", "Nationalreligiöse", "Ultraorthodoxe", "Russischsprachige", "Arabische Bürger", "Drusen"]
 _VM = [[2, 0, 0, -1, -1, 0, -1, 1], [0, 2, 2, 0, -1, 0, -2, 1], [0, 2, 2, 1, 1, 0, -2, 1], [-1, 0, 1, 2, 0, 0, -2, 1],
        [-1, -1, 1, 0, 2, -1, -2, 0], [0, 0, 0, 0, -1, 2, -2, 1], [-1, -2, -2, -2, -2, -2, 2, 0], [1, 1, 1, 1, 0, 1, 0, 2]]
@@ -335,6 +335,18 @@ class Modell:
                 ascv = ascv * Z
             Umax = U.copy()
             U = U + V["cand"][:, :, None] + ascv[:, :, None]
+            # v338 (Entscheidung vom 4. Dezember 2026, N) wer einem Rat folgt, wechselt zwischen Räten nur über die Bindung. Bei
+            # prinzipientreuen und kompromisslosen Ultraorthodoxen zählt unter den Listen, deren beste Partei einen Rat hat, alles außer der
+            # Bindung gleich (ihr Mittel). Laune, Kandidat, Wahlkampf und Ausgangswert verschieben sie nicht von einem Rat zum anderen
+            if RAT:
+                for g, (m, a) in enumerate(GRUPPEN):
+                    if m != "Ultraorthodoxe" or a not in ("prinz", "kompr"): continue
+                    lr = [l for l in range(len(LN)) if np.isfinite(U[g, l]).any() and PARTEIEN[int(best[g, l, 0])] in RAT and PARTEIEN[int(best[g, l, 0])] != "Ra'am"]
+                    if len(lr) < 2: continue
+                    bl = np.array([[P["delta"] * B[g, int(best[g, l, n])] / 100 for n in range(U.shape[2])] for l in lr])
+                    rest = np.where(np.isfinite(U[g, lr]), U[g, lr] - bl, np.nan)
+                    mitte = np.nanmean(rest, axis=0)
+                    U[g, lr] = np.where(np.isfinite(U[g, lr]), mitte[None, :] + bl, U[g, lr])
             fin = np.isfinite(U)
             avail = fin.any(1)  # (G,N)
             mx = np.where(fin, U, -1e9).max(1, keepdims=True)

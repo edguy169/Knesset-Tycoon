@@ -10,9 +10,9 @@ EINHEIT0 = 1.37e6
 BEITRAG0 = 64.0
 # Sitze am Stichtag der Wahl 2015, also in der 19. Knesset (2013), auf die Startparteien umgelegt (S)
 STICHTAG_2015 = {"Likud": 18, "Yisrael Beiteinu": 13, "Awoda": 16, "Hatnua": 5, "Yesh Atid": 19, "Jüdisches Heim": 10, "Tkuma": 2,   # v338 (Lücke 117) Doc Sitze Januar 2015
-                 "Shas": 11, "UTJ": 7, "Meretz": 6, "Hadash": 4, "Ra'am": 3, "Ta'al": 1, "Balad": 3, "Kulanu": 0, "Otzma": 0}
+                 "Shas": 11, "UTJ": 7, "Meretz": 6, "Hadash": 4, "Ra'am": 3, "Ta'al": 1, "Balad": 3, "Kulanu": 0, "Otzma": 0, "Yachad": 0}
 MITGLIEDER0 = {"Likud": 100000, "Awoda": 49000, "Jüdisches Heim": 25000, "Meretz": 16000, "Yesh Atid": 3720, "Kulanu": 3150,
-               "Shas": 2420, "Yisrael Beiteinu": 2150, "UTJ": 2100, "Hadash": 1720, "Hatnua": 1640, "Otzma": 1250, "Ra'am": 1030,
+               "Shas": 2420, "Yisrael Beiteinu": 2150, "UTJ": 2100, "Hadash": 1720, "Hatnua": 1640, "Otzma": 450, "Yachad": 800, "Ra'am": 1030,
                "Balad": 1030, "Tkuma": 710, "Ta'al": 690, "Zehut": 500}
 # Parteizentrale: (reicht bis Größe, Unterhalt je Woche, Bau)
 ZENTRALE = [(50000, 1000, 0), (150000, 46000, 0.3e6), (275000, 76000, 0.6e6), (500000, 129000, 1.2e6), (1e6, 247000, 2.5e6), (math.inf, 430000, 5e6)]
@@ -22,7 +22,7 @@ CENTER = {0: (0, 0, 0.0), 1: (3e6, 25000, 0.2), 2: (8e6, 60000, 0.3)}
 CENTER_AB = {1: 50e6, 2: 100e6}
 START_GEB = {"Likud": (6, 3, 2), "Awoda": (5, 3, 1), "Yesh Atid": (4, 3, 0), "Kulanu": (4, 2, 0), "Jüdisches Heim": (4, 1, 0),
              "Shas": (3, 2, 0), "Yisrael Beiteinu": (3, 1, 0), "UTJ": (3, 1, 0), "Meretz": (3, 1, 0), "Hadash": (3, 1, 0),
-             "Hatnua": (3, 1, 0), "Ra'am": (2, 0, 0), "Balad": (2, 0, 0), "Ta'al": (2, 0, 0), "Tkuma": (2, 0, 0), "Otzma": (1, 1, 0)}
+             "Hatnua": (3, 1, 0), "Ra'am": (2, 0, 0), "Balad": (2, 0, 0), "Ta'al": (2, 0, 0), "Tkuma": (2, 0, 0), "Otzma": (1, 0, 0), "Yachad": (1, 1, 0)}
 
 def grenze_einheiten(sitze, neu=False):
     if neu or sitze <= 5: return 10.0
