@@ -4,8 +4,21 @@ AUS = set(filter(None, os.environ.get("KT_AUS", "").split(",")))   # Testschalte
 from .zustand import Spielstand
 from . import waehler, wahl, regierung, koalition, milieus, politiker, land, ereignisse, bevoelkerung, kommunal, rotelinien, listenereignis, themen
 
+# v338 (Befund 105, Entscheidung vom 4. Dezember 2026) das Wählermodell liest die Haltung der Parteien zu den Kerninteressen der Milieus
+# aus der aktuellen Haltung im Spiel statt aus der Starttabelle, so kommen Haltungswechsel, Abspaltungen und Gründungen bei den Wählern an
+MODELL_KI = {"Richterwahl durch die Mehrheit, Überstimmung von Urteilen": "Richterwahl und Gerichte",
+             "Baubudget für Gemeinden im Westjordanland": "Baubudget für Gemeinden in Judäa und Samaria",
+             "Konversion nur über das Oberrabbinat": "Konversion"}
+def _ki_haltung(name, p):
+    import sys as _s
+    A_ = _s.modules["abgeleitet"]
+    g = MODELL_KI.get(name, name)
+    if g not in A_.KI_MIL or p not in A_.POS: return None
+    return float(A_.haltung(p, g) * A_.KI_MIL[g][1])
+
 def neues_spiel(startwert=0):
     """Szenario 2015, Start Anfang Januar, Knessetwahl am 17. März (Szenario 2015)."""
+    import kern.modell as _MMk; _MMk.KI_HALTUNG = _ki_haltung
     from . import reset; reset.zuruecksetzen()
     s = Spielstand(datum=datetime.date(2015, 1, 5), startwert=startwert)
     s.termine["knesset"] = datetime.date(2015, 3, 17)

@@ -137,6 +137,7 @@ def verhaeltnis(m, a, p, anpassen=True):
 
 _WTS_CACHE = []
 _GEO = {}
+KI_HALTUNG = None   # v338 (Befund 105) im Spiel gesetzt, Zustimmung (Partei, Kerninteresse) aus der aktuellen Haltung
 def _WTS():
     if not _WTS_CACHE: _WTS_CACHE.append(np.array([np.prod(z) for z in itertools.product(*([GH_W] * 5))]))
     return _WTS_CACHE[0]
@@ -157,14 +158,13 @@ class Modell:
         # zwischengespeichert, solange sich diese Daten nicht ändern (gleiches Ergebnis wie vorher)
         key = repr((list(PARTEIEN), [[D["positionen"][p][x] for x in ACH] for p in PARTEIEN],
                     [(m, a) for (m, a) in GRUPPEN], {m: D["spannen"][m] for m in D["spannen"]}, {m: D["gewichte"][m] for m in D["gewichte"]},
-                    [(k["parteien"], k["haltung_milieu"], k["milieus"]) for k in D["kerninteressen"]],
                     P["sd_rand"], P["sd_kern"], P["beta"], P.get("buendel"), [P.get("imp_" + x, 1.0) for x in ACH]))
         c_ = _GEO.get(key)
         if c_ is None:
             c_ = self._geometrie(P)
             if len(_GEO) > 32: _GEO.clear()
             _GEO[key] = c_
-        issue, ok, ki, wts = c_[0], c_[1].copy(), c_[2], c_[3].copy()
+        issue, ok, ki, wts = c_[0], c_[1].copy(), self._ki(), c_[3].copy()
         return self._rest(P, issue, ok, ki, wts)
 
     def _geometrie(self, P):
@@ -209,11 +209,24 @@ class Modell:
         d = np.abs(pts[:, None, :, :] - pos[None, :, None, :])  # (G,P,N,5)
         issue = -P["beta"] * ((d / 100) ** 2 * wvec[:, None, None, :]).sum(-1)  # (G,P,N)
         ok = (d <= lim[:, None, None, :]).all(-1)
+        return issue, ok, None, wts
+
+    def _ki(self):
+        """Zustimmung jeder Partei zu den Kerninteressen der Gruppe. v338 (Befund 105, Entscheidung vom 4. Dezember 2026) die Haltung
+        kommt im Spiel aus der aktuellen Haltung der Partei (KI_HALTUNG), auch für neue Parteien und nach Haltungswechseln, sonst
+        aus der Starttabelle."""
+        D = self.D
         ki = np.zeros((len(GRUPPEN), len(PARTEIEN)))
         for g, (m, a) in enumerate(GRUPPEN):
             for j, p in enumerate(PARTEIEN):
-                ki[g, j] = sum(k["parteien"][KURZ[p]] * k["haltung_milieu"] for k in D["kerninteressen"] if m in k["milieus"])
-        return issue, ok, ki, wts
+                v = 0.0
+                for k in D["kerninteressen"]:
+                    if m not in k["milieus"]: continue
+                    h = KI_HALTUNG(k["gesetz"], p) if KI_HALTUNG else None
+                    if h is None: h = k["parteien"].get(KURZ.get(p), 0) * k["haltung_milieu"]
+                    v += h
+                ki[g, j] = v
+        return ki
 
     def _rest(self, P, issue, ok, ki, wts):
         D = self.D
