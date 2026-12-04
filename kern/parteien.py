@@ -216,13 +216,15 @@ def richtung(s, rnd):
                 s.melde(f"{p} nimmt {m} als Zielmilieu auf" + (f" und gibt {weg} auf" if weg else ""))
                 break
         # blockierte Egoisten und Volkstribunen
-        # v338 (Befund 113b) im Verlaufstest viel zu häufig (72 bis 155 Abgänge in 18 Läufen, Netanyahu verlässt den Likud), vorerst aus,
-        # bis die Regel überarbeitet ist. KT_AN=richtung_spaltung schaltet sie für Tests ein
+        # v338 (Befund 113b) nur Flügelführer und Chefs, und nur mit erwartetem Gewinn, im Verlaufstest 4 Abgänge in 18 Läufen.
+        # KT_AUS=richtung_spaltung schaltet die Regel für Tests aus
         import os as _os
-        if "richtung_spaltung" not in set(filter(None, _os.environ.get("KT_AN", "").split(","))): continue
+        if "richtung_spaltung" in set(filter(None, _os.environ.get("KT_AUS", "").split(","))): continue
         for q in pol:
             m = wunsch.get(q["name"])
             if not m or q["typ"] not in ("Egoist", "Volkstribun"): continue
+            # v338 (Entscheidung 4.12.) gehen kann nur, wer einen Flügel anführt oder Chef ist
+            if not (q.get("chef") or q.get("fluegel_anfuehrer") == f): continue
             # dem Chef einer Personenpartei gehört die Partei, der Chef der stärksten Liste hat nichts zu gewinnen
             if q.get("chef") and (A.TYP.get(p) == "Personen" or s.sitze.get(L, 0) >= CHEF_MAX_SITZE): continue
             d_, g_ = druck(m), gegen(m)
@@ -239,7 +241,11 @@ def richtung(s, rnd):
             ges_ = sum(w for _, _, w in grs) or 1
             wb_ = sum(R["wb"] for R in W.M.D["regionen"].values()) or 1
             erwartet = sum(w for _, _, w in wing) / ges_ * s.sitze.get(Lf, 0) + NEU_ANTEIL * 120 * max(0.0, _potenzial_person(s, q, L, m)) / wb_
-            if erwartet < MIN_SITZE or round(sum(w for _, _, w in wing) / ges_ * s.sitze.get(Lf, 0)) < 2:
+            # v338 (Entscheidung 4.12.) er geht nur, wenn er mit der neuen Partei mehr Sitze erwartet, als die alte mit ihm bekäme
+            # (Umfrage, Schnitt der letzten 3), nicht aus Kränkung. Bennett 2018 rechnete so
+            um_ = (getattr(s, "umfragen", None) or [])[-3:]
+            alt_erw = (sum(x[1].get(Lf, 0) for x in um_) / len(um_)) if um_ else s.sitze.get(Lf, 0)
+            if erwartet <= alt_erw or erwartet < MIN_SITZE or round(sum(w for _, _, w in wing) / ges_ * s.sitze.get(Lf, 0)) < 2:
                 continue
             s.melde(f"{q['name']} verlässt {p} im Streit um die Richtung ({m})")
             PO._spaltung(s, rnd, f, Lf, grs, wing, fuehrer=q, ziel=neu_ziel)

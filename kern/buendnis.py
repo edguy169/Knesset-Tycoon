@@ -10,6 +10,7 @@ from .regierung import _V
 A = sys.modules["abgeleitet"]; B = LI._B
 RUHEND = set()
 AUS = -50.0
+GEFAHR = 0.10   # (S) Chance, an der Hürde zu scheitern, ab der eine Partei Anschluss oder Fusion sucht (Befund 115)
 
 def _sitze_umfrage(s, V):
     """Sitze je Partei im Schnitt der letzten 3 öffentlichen Umfragen. Gemeinsame Listen werden nach den Anteilen der Parteien geteilt (Ü)."""
@@ -66,10 +67,14 @@ def pruefen(s):
     _rat = set(_POr.rat(s))
     for p in sorted(vl, key=lambda x: V[x]):
         if p in RUHEND or p not in B.V: continue
+        # v338 (Befund 115) Anschluss und Fusion nur, wenn die Partei an der Hürde zu scheitern droht (Chance ab 10 %, S). Vorbilder
+        # im Doc sind Kulanu 2019 und Awoda mit Meretz 2024, beide an der Hürde. Eine große Partei mit Bindung, Mitgliedern und
+        # Gebäuden gibt sich nach einem Einbruch nicht auf
+        if B.pfall(V[p]) < GEFAHR: continue
         best = None
         for q in B.P:
             if q == p or q in RUHEND: continue
-            art = "fusion" if q in vl else "anschluss"
+            art = "fusion" if (q in vl and B.pfall(V.get(q, 0.0)) >= GEFAHR) else "anschluss"
             if art == "anschluss" and gr(q) <= gr(p): continue
             # v338 (Entscheidung vom 4. Dezember 2026) Klientelparteien gehen nur mit Klientelparteien desselben Milieus zusammen,
             # Parteien mit einem Rat gar nicht, sie halten ihre Wähler über Rat und Milieu
