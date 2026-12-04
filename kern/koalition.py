@@ -26,7 +26,7 @@ def start(s, r):
             if cv_ and ck_ and cv_ is not ck_: _PO.groll_person(cv_, ck_["name"], 15 * _PO.UEBERG[cv_["typ"]] * _PO.ANTF[cv_["anteil"]])
     from . import parteien as _PA; _PA.protest_regiert(s)   # v338 (Lücke 42)
     if getattr(s, "nachverhandeln", False): s.nachverhandeln = False
-    if s.regierung["tolerierer"]: s.regierung["minderheit"] = True
+    if s.regierung["tolerierer"]: s.regierung["minderheit"] = True; s.regierung["minderheit_seit"] = s.datum
     for f in r["combo"][1:]:
         summe = m.get(f, (True, 0.0))[1]
         s.zufrieden[f] = max(40.0, min(90.0, 60 + summe / 2))
@@ -204,8 +204,8 @@ def einbringen(s):
             normal = [(g, _richtung_p(s, partei, g)) for g in reihenfolge(s, partei, ress)]
             normal = [(g, d) for g, d in normal if d and not gesperrt_(g, d)]
             # v338 (Befund 122, Entscheidung 4.12.) ein Partner darf auch ein Gesetz aus einem fremden Ressort einbringen, mit Zustimmung
-            # dessen, der es hält, des Ministerpräsidenten und eines zweiten Ressorts, höchstens eins je halbes Jahr (S). Eigene zuerst
-            fremd_ok = ress != "alle" and s.datum >= s.__dict__.setdefault("fremd_zuletzt", {}).get(f, datetime.date(1900, 1, 1))
+            # dessen, der es hält, des Ministerpräsidenten und eines zweiten Ressorts. Eigene zuerst
+            fremd_ok = ress != "alle"   # v338 (Entscheidung 4.12.) ohne Grenze je halbes Jahr, kleine Parteien sind ohnehin selten dran
             if fremd_ok:
                 fr_r = sorted({r for r, h in halter.items() if h not in (None, f) and r != "Amt des Ministerpräsidenten"})
                 fr_ = [(g, _richtung_p(s, partei, g)) for g in reihenfolge(s, partei, fr_r)]
@@ -254,9 +254,6 @@ def einbringen(s):
             if (g, d) in s._druck_kand:   # v338 (Befund 93) unter Druck höchstens einmal im Jahr eingebracht, gezählt ab dem Einbringen
                 s.__dict__.setdefault("druck_zuletzt", {})[g] = s.datum + datetime.timedelta(days=365)
             s.laufend = (f, g, d, s.datum + datetime.timedelta(weeks=4)); _schwarz_eingebracht(s, f, g, d)
-            r_e = GZ.A.G[g]["ressort"]
-            if f != koal[0] and not wmp and halter.get(r_e) not in (None, f) and r_e != "Amt des Ministerpräsidenten":
-                s.fremd_zuletzt[f] = s.datum + datetime.timedelta(days=182)   # v338 (Befund 122) nächstes fremdes Gesetz frühestens in einem halben Jahr
             s.melde(f"{person or (partei if partei != _V.HAUPT[f] else f)} bringt {g} ein"); return
         s.melde(f"{f} passt")
 
@@ -497,7 +494,10 @@ def neuwahlanreiz(s):
             elif f == kopf and fest < 61: verlust *= 0.5
         # v338 (Befund 119, Entscheidung vom 4. Dezember 2026) der Ministerpräsident will Neuwahlen nur, wenn er keine Mehrheit mehr hat.
         # Er hat am meisten zu verlieren, auch gute Umfragen und unzufriedene Partner ändern daran nichts
-        if f == kopf and mehrheit >= 61: out[f] = min(0.0, (gewinn - verlust) * rest); continue
+        # v338 (Befund 124, Entscheidung 4.12.) ohne Mehrheit sucht er zuerst neue Partner, erst nach 12 Wochen erfolgloser
+        # Nachverhandlung will er Neuwahlen (S)
+        seit_ = s.regierung.get("minderheit_seit") or s.datum
+        if f == kopf and (mehrheit >= 61 or (s.datum - seit_).days < 84): out[f] = min(0.0, (gewinn - verlust) * rest); continue
         out[f] = (gewinn - verlust) * rest
     return out
 
@@ -755,7 +755,7 @@ def woche(s, neuwahl):
                 if misstrauen(s): return
     if sum(sz.get(x, 0) for x in s.regierung["koalition"]) < 61 and not wahlpause and not s.termine.get("knesset") <= s.datum + datetime.timedelta(weeks=18):
         if not s.regierung.get("minderheit"):
-            s.melde("Koalition ohne Mehrheit"); s.regierung["minderheit"] = True
+            s.melde("Koalition ohne Mehrheit"); s.regierung["minderheit"] = True; s.regierung["minderheit_seit"] = s.datum
             if misstrauen(s): return
             # v337 (H) Scheitert die Nachverhandlung, regiert die Koalition als Minderheit weiter (Auflösung, Bestätigung, Misstrauensvotum)
     elif s.regierung.get("minderheit") and sum(sz.get(x, 0) for x in s.regierung["koalition"]) >= 61: s.regierung["minderheit"] = False
