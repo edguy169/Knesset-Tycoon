@@ -37,6 +37,7 @@ def stand(s):
         if set(ps) & HAREDI: out["haredim"] += n
         if lg == "mitte": out["mitte_max"] = max(out["mitte_max"], n)
     out["mp"] = (s.regierung.get("koalition") or ("keine",))[0]
+    out["listen"] = {"+".join(listen.get(L, [L])): n for L, n in sitze.items() if n}
     return out
 
 def main(sw):
@@ -55,6 +56,13 @@ def main(sw):
     res["abspaltungen"] = sum(1 for x in s.chronik if "spaltet sich ab" in x[1])
     res["likud_pos"] = {k: round(v) for k, v in (sys.modules["abgeleitet"].POS.get("Likud") or {}).items()}
     res["haltungen"] = sum(1 for x in s.chronik if "ändert die Haltung" in x[1])
+    # Ursache jeder vorgezogenen Wahl, der letzte Eintrag vor "Neuwahl am" in derselben Woche
+    ursachen = []
+    for i, x in enumerate(s.chronik):
+        if x[1].startswith("Neuwahl am"):
+            vor = [y[1] for y in s.chronik[max(0, i - 8):i] if y[0] == x[0]]
+            ursachen.append(next((y for y in reversed(vor) if any(k in y for k in ("löst", "Auflösung", "Misstrauen", "Bestätigung", "Regierung keine", "platzen", "verlässt die Koalition", "Haushalt"))), vor[-1] if vor else "?")[:80])
+    res["neuwahl_ursachen"] = ursachen
     res["wechsel"] = sum(1 for x in s.chronik if " wechselt von " in x[1])
     res["haltung_likud"] = sum(1 for x in s.chronik if x[1].startswith("Likud ändert die Haltung"))
     res["ziel_tausch"] = [x[0] + " " + x[1] for x in s.chronik if "als Zielmilieu auf" in x[1]]

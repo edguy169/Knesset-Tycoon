@@ -203,6 +203,13 @@ def einbringen(s):
         for partei, person in innen:
             normal = [(g, _richtung_p(s, partei, g)) for g in reihenfolge(s, partei, ress)]
             normal = [(g, d) for g, d in normal if d and not gesperrt_(g, d)]
+            # v338 (Befund 122, Entscheidung 4.12.) ein Partner darf auch ein Gesetz aus einem fremden Ressort einbringen, mit Zustimmung
+            # dessen, der es hält, des Ministerpräsidenten und eines zweiten Ressorts, höchstens eins je halbes Jahr (S). Eigene zuerst
+            fremd_ok = ress != "alle" and s.datum >= s.__dict__.setdefault("fremd_zuletzt", {}).get(f, datetime.date(1900, 1, 1))
+            if fremd_ok:
+                fr_r = sorted({r for r, h in halter.items() if h not in (None, f) and r != "Amt des Ministerpräsidenten"})
+                fr_ = [(g, _richtung_p(s, partei, g)) for g in reihenfolge(s, partei, fr_r)]
+                normal += [(g, d) for g, d in fr_ if d and not gesperrt_(g, d) and (g, d) not in normal]
             # v335: unter einer neuen Regierung in Washington darf sie zurück bis zur Stufe vor dem Druck, den auslösenden Schritt
             # erst mit einer neuen eigenen Koalition (Ü: über die Koalition als Sperre, da der Schritt die Rücknahme umkehrt)
             kand = (druck if person is None else []) + normal
@@ -216,6 +223,8 @@ def einbringen(s):
                 r_g = GZ.A.G[g]["ressort"]
                 if (f == koal[0] or wmp) and r_g != "Amt des Ministerpräsidenten" and halter.get(r_g) not in (None, f): noetig.add(halter[r_g])
                 if wmp and halter.get(r_g) != f: noetig.add(koal[0])   # er braucht dafür auch die Zustimmung des Ministerpräsidenten
+                fremd_g = f != koal[0] and not wmp and halter.get(r_g) not in (None, f) and r_g != "Amt des Ministerpräsidenten"
+                if fremd_g: noetig.add(halter[r_g]); noetig.add(koal[0])   # v338 (Befund 122) fremdes Ressort
                 r2 = GZ.A.ZUSTIMMUNG.get(g)
                 if r2 and halter.get(r2) not in (None, f): noetig.add(halter[r2])
                 abzug = {}
@@ -245,6 +254,9 @@ def einbringen(s):
             if (g, d) in s._druck_kand:   # v338 (Befund 93) unter Druck höchstens einmal im Jahr eingebracht, gezählt ab dem Einbringen
                 s.__dict__.setdefault("druck_zuletzt", {})[g] = s.datum + datetime.timedelta(days=365)
             s.laufend = (f, g, d, s.datum + datetime.timedelta(weeks=4)); _schwarz_eingebracht(s, f, g, d)
+            r_e = GZ.A.G[g]["ressort"]
+            if f != koal[0] and not wmp and halter.get(r_e) not in (None, f) and r_e != "Amt des Ministerpräsidenten":
+                s.fremd_zuletzt[f] = s.datum + datetime.timedelta(days=182)   # v338 (Befund 122) nächstes fremdes Gesetz frühestens in einem halben Jahr
             s.melde(f"{person or (partei if partei != _V.HAUPT[f] else f)} bringt {g} ein"); return
         s.melde(f"{f} passt")
 
