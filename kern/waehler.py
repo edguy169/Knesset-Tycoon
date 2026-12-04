@@ -198,7 +198,40 @@ def _rel_setzen():
     for _ in range(8):
         jetzt, _ = anteile_land(asc=ASC_START)
         for L in LN: ASC_START[L] += 0.7 * _math.log(max(float(ziel[L]), 1e-9) / max(float(jetzt[L]), 1e-9))
+    _partner_eichen(ziel)
     PARTEI_ASC.clear(); PARTEI_ASC.update(_partei_asc())
+
+def _partner_eichen(ziel, runden=40):
+    """v338 (Entscheidung vom 4. Dezember 2026) Partner einer Liste von 2015 bekommen ihre eigenen Wähler. Die Bindung jedes Partners
+    in seinen Zielmilieus wird so geeicht, dass er auf der Liste etwa seinen Anteil am Listenschlüssel an Wählern hat (unter den
+    Partnern, die das Milieu ebenfalls ansprechen). Die Hauptpartei des Milieus bleibt auf der Obergrenze. Das Ergebnis 2015 bleibt
+    gleich, die Ausgangswerte werden im selben Zug nachgezogen. Vorher hatten Tkuma, Hatnua, Balad und Ta'al auf ihrer Liste fast
+    keine eigenen Wähler (Tkuma 0 %) und fielen ohne die Liste weg"""
+    global VG
+    D = M.D; ziele = []
+    for L0, ps in _START_LISTEN.items():
+        if len(ps) < 2: continue
+        for p in ps:
+            for m in _mm.ZIELMILIEUS.get(p, []):
+                mit = [q for q in ps if m in _mm.ZIELMILIEUS.get(q, [])]
+                if len(mit) < 2 or ANKER.get(m) == p or (m, p) not in PAARE: continue
+                ziele.append((L0, p, m, SCHLUESSEL.get(p, 1) / sum(SCHLUESSEL.get(q, 1) for q in mit), mit))
+    if not ziele: return
+    vg = np.array(VG, float)
+    for _ in range(runden):
+        anteile_land(asc=ASC_START); sp = np.array(M.R["share_P"])
+        for L0, p, m, t, mit in ziele:
+            gi = [g for g, (mm, a) in enumerate(_mm.GRUPPEN) if mm == m]
+            w = np.array([D["anteile"][m].get(_mm.GRUPPEN[g][1], 0.0) for g in gi])
+            liste = sum(float((sp[gi, PARTEIEN.index(q)] * w).sum()) for q in mit)
+            ist = float((sp[gi, PARTEIEN.index(p)] * w).sum()) / max(liste, 1e-9)
+            i = PAARE.index((m, p)); vg[i] = min(1.0, max(0.0, vg[i] + 0.25 * (t - ist)))
+        VG = vg.copy(); globals()["VG"] = VG
+        jetzt, _ = anteile_land(asc=ASC_START)
+        for L in LN: ASC_START[L] += 0.7 * _math.log(max(float(ziel[L]), 1e-9) / max(float(jetzt[L]), 1e-9))
+    for _ in range(10):
+        jetzt, _ = anteile_land(asc=ASC_START)
+        for L in LN: ASC_START[L] += 0.7 * _math.log(max(float(ziel[L]), 1e-9) / max(float(jetzt[L]), 1e-9))
 _rel_setzen()
 ZIEL_2015 = None   # v337 Zielanteile der Startwahl, einmal ohne Spielzusätze gerechnet (für die Eichung)
 def setze_listen(listen):
