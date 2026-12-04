@@ -111,6 +111,7 @@ POT_SITZE = 2.0        # (S) ein Milieu lohnt als Ziel erst, wenn es erreichbar 
 CHEF_MAX_SITZE = 20    # (S) der Chef einer Partei ab so vielen Sitzen geht nicht, er hat zu viel zu verlieren
 JUNG_JAHRE = 8         # (Ü) zwei Legislaturen
 NEU_ANTEIL = 0.25      # (S) Anteil der erreichbaren neuen Wähler, den eine Abspaltung erwarten kann
+UEBERSCHAETZUNG = 1.5  # (S) ein Egoist rechnet seine neue Partei um die Hälfte stärker
 MIN_SITZE = 4          # (S) erwartete Sitze, ab denen einer mit seinem Flügel geht, sonst tritt er nach den üblichen Regeln aus
 
 def _jung(s, p):
@@ -241,6 +242,7 @@ def richtung(s, rnd):
             ges_ = sum(w for _, _, w in grs) or 1
             wb_ = sum(R["wb"] for R in W.M.D["regionen"].values()) or 1
             erwartet = sum(w for _, _, w in wing) / ges_ * s.sitze.get(Lf, 0) + NEU_ANTEIL * 120 * max(0.0, _potenzial_person(s, q, L, m)) / wb_
+            if q["typ"] == "Egoist": erwartet *= UEBERSCHAETZUNG   # v338 (Entscheidung 4.12.) der Egoist überschätzt sich
             # v338 (Entscheidung 4.12.) er geht nur, wenn er mit der neuen Partei mehr Sitze erwartet, als die alte mit ihm bekäme
             # (Umfrage, Schnitt der letzten 3), nicht aus Kränkung. Bennett 2018 rechnete so
             um_ = (getattr(s, "umfragen", None) or [])[-3:]

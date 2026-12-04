@@ -212,6 +212,7 @@ def setze_listen(listen):
     if not KAND_START: KAND_START.update(dict(kand))
     for L, ps in listen.items():
         kopf = max(ps, key=lambda p: (SCHLUESSEL.get(p, 0), PARTEI_ASC[p]))
+        _mm.LISTEN_KOPF[L] = kopf
         if L in _START_LISTEN and _START_LISTEN[L] == list(ps): basis = KAND_START.get(L, _CHEFS.get(kopf, ("?", 20, 50, "")))
         else: basis = _CHEFS.get(kopf, ("?", 20, 50, ""))
         kand[L] = _aktuell(kopf, basis)
@@ -312,6 +313,7 @@ def chefs_setzen(s, start=False):
         if not ch: continue
         km = _MIL_KURZ.get(ch["milieu"], ch["milieu"]) if "_MIL_KURZ" in globals() else ch["milieu"]
         CHEF_AKTUELL[p] = (ch["name"], ch["bek"], ch["bel"], ch["milieu"])
+        _mm.KAND_POS[p] = dict(ch["pos"])   # v338 (Befund 116b) Position des Chefs für „einer von uns“ nach Lage in den Spannen
         if start or p not in CHEF_BEIM_START: CHEF_BEIM_START[p] = CHEF_AKTUELL[p]
 
 def bindung_nach_wahl(listen):

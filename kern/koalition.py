@@ -483,6 +483,9 @@ def neuwahlanreiz(s):
             if rot_ and rot_.get("zweiter") == f and f != kopf: verlust += 4 * 5 * tg[1]   # v338 (Lücke 202) Posten des Wechsel-Ministerpräsidenten
             if mehrheit < 61: verlust = 0.0
             elif f == kopf and fest < 61: verlust *= 0.5
+        # v338 (Befund 119, Entscheidung vom 4. Dezember 2026) der Ministerpräsident will Neuwahlen nur, wenn er keine Mehrheit mehr hat.
+        # Er hat am meisten zu verlieren, auch gute Umfragen und unzufriedene Partner ändern daran nichts
+        if f == kopf and mehrheit >= 61: out[f] = min(0.0, (gewinn - verlust) * rest); continue
         out[f] = (gewinn - verlust) * rest
     return out
 

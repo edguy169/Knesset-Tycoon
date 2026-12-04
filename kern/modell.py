@@ -56,6 +56,8 @@ KURZ = dict(zip(["Likud", "Awoda", "Hatnua", "Hadash", "Ra'am", "Balad", "Ta'al"
 
 CHEF_STATT = {}   # v337 (62) Partei -> eigener Chef als Kandidat, wenn nicht Kopf einer neuen gemeinsamen Liste
 REL_MIL = {}   # v337 (56) Verhältnis Milieu zu Milieu, gesetzt vom Spielkern
+KAND_POS = {}     # v338 (Befund 116b) Position des Chefs je Partei
+LISTEN_KOPF = {}  # Partei an der Spitze jeder Liste
 # Vorläufige Spitzenkandidaten 2015: Bekanntheit, Beliebtheit (50 = neutral), Milieu
 KANDIDATEN = {
     "Likud": ("Netanyahu", 100, 60, "Säkulare Peripherie"),   # v338 (Entscheidung 4.12.) Milieu nach Herkunft wie in der Personentabelle
@@ -233,19 +235,25 @@ class Modell:
         tau = np.array([P["tau_" + a] for (m, a) in GRUPPEN])
         cw = np.array([P["cw_" + a] for (m, a) in GRUPPEN])
         cand = np.zeros((len(GRUPPEN), len(LN)))
-        # v338 (Befund 116, Entscheidung 4.12.) „einer von uns“ gilt in seinem Milieu und in jedem Zielmilieu der Liste, in dessen Spanne die
-        # Partei auf den Kernachsen des Milieus liegt. Bei einer Partei mehrerer Milieus zählt nicht, woher der Chef kommt, solange sie passt
-        def _passt(m, L):
-            for p in LISTEN.get(L, [L]):
-                if p not in D["positionen"] or m not in ZIELMILIEUS.get(p, []): continue
-                if all(D["spannen"][m][x][0] <= D["positionen"][p][x] <= D["spannen"][m][x][1] for x in ACH if D["gewichte"][m].get(x, 0) >= 30): return True
-            return False
+        # v338 (Befund 116b, Entscheidung 4.12.) „einer von uns“ gilt voll im Heimatmilieu des Kandidaten und in jedem anderen Milieu nach
+        # seiner Lage in dessen Spannen. Gemessen auf den Kern- und Nebenachsen des Milieus (Gewicht ab 20), 1 in der Mitte, 0 am Rand, das kleinste Maß zählt, unter
+        # 0,25 nichts (S, kein Bonus für Kleinkram). So zählt nicht, woher er kommt, sondern ob er politisch zu der Gruppe passt
+        def _lage(m, L):
+            pos = KAND_POS.get(LISTEN_KOPF.get(L, L))
+            if not pos: return 0.0
+            f = 1.0
+            for x in ACH:
+                if D["gewichte"][m].get(x, 0) < 20: continue   # Kern- und Nebenachsen (ab 20)
+                lo, hi = D["spannen"][m][x][:2]
+                if not lo <= pos[x] <= hi: return 0.0
+                f = min(f, min(pos[x] - lo, hi - pos[x]) / max(1e-9, (hi - lo) / 2))
+            return f if f >= 0.25 else 0.0
         for g, (m, a) in enumerate(GRUPPEN):
             for l, L in enumerate(LN):
                 nm, bek, bel, km = D.get("kandidaten", {}).get(L, KANDIDATEN[L])
                 chef = 0.0 if (m in P.get("ohne_chef", []) and L in LISTEN_MILIEU.get(m, [])) else 1.0
                 if P.get("bel_rel") and km and km in REL_MIL.get(m, {}): bel = bel + P["bel_rel"] * REL_MIL[m][km]   # v337 (56)
-                cand[g, l] = cw[g] * (chef * P["eta"] * (bel - 50) / 50 * bek / 100 + (P["zeta"] if (km == m or _passt(m, L)) else 0.0) + (P.get("xi", 0.0) * bek / 100 if (P.get("xi_spitze") and km == m) else 0.0)
+                cand[g, l] = cw[g] * (chef * P["eta"] * (bel - 50) / 50 * bek / 100 + P["zeta"] * (1.0 if km == m else _lage(m, L)) + (P.get("xi", 0.0) * bek / 100 if (P.get("xi_spitze") and km == m) else 0.0)
                                       + (P.get("xi", 0.0) if L in LISTEN_MILIEU.get(m, []) else 0.0))
         # v337 (62) Spitzenkandidat wirkt nur auf seine Partei, bei den übrigen Mitgliedern wirkt ihr eigener Chef
         cand_p = np.zeros((len(GRUPPEN), len(PARTEIEN)))
