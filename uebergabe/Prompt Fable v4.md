@@ -9,7 +9,7 @@ WAS DU ZUERST LIEST
 DER ANSPRUCH
 - Das Modell soll die echten Ergebnisse ohne Ausnahmeregeln widerspiegeln. Keine Sonderregel für eine bestimmte Partei, Person oder Wahl. Jede Lösung ist ein Mechanismus, der für alle gilt. Varianten je Milieu sind erlaubt, wenn jedes Milieu seine eigene Version hat. Pascal mag Sonderregeln nicht und merkt sie sofort.
 - Je weiter von 2015 weg, desto größer darf die Abweichung sein, aber im realistischen Rahmen. Das, was wirklich passiert ist, muss immer eine wahrscheinliche Möglichkeit unter den Läufen sein.
-- Vorschlag für die Toleranz (S, mit Pascal abstimmen, bevor du dich darauf festlegst)
+- Toleranz (S, nimm sie als Ziel, wenn du sie für unrealistisch hältst, sag es im Zwischenbericht)
 
 | Zeitraum | Anspruch |
 | --- | --- |
@@ -41,4 +41,4 @@ REGELN FÜR DIE ARBEIT
 VORGEHEN
 Wie du vorgehst, entscheidest du selbst, ob ein Problem nach dem anderen oder alles zusammen. Es zählt nur das Ergebnis. Hilfreich war bisher, erst zu messen und dann zu ändern (Zerlegung des Nutzens mit fenster4.py, Flüsse mit fluss.py, Bild ohne Ausgangswert), und jede Änderung auch an 2015 und im Verlaufstest gegen v49 zu prüfen. Prüfskripte legst du unter uebergabe/diag/ ab. Pflege die Problemliste weiter (neue Version, v2, v3) mit dem, was du lernst, auch mit dem, was nicht funktioniert hat.
 
-Fang damit an, die Unterlagen zu lesen, und gib Pascal dann in wenigen Zeilen deinen Plan.
+Lies die Unterlagen und leg dann direkt los. Pascal will keine Pläne bestätigen. Arbeite selbstständig an den Problemen, bis sie gelöst sind, und gib ihm Zwischenberichte (was gelöst ist, was du gerade machst, was du gelernt hast). Frag ihn nur, wenn etwas wirklich unklar ist und sich weder im Doc noch mit Messungen klären lässt, und arbeite währenddessen an anderen Problemen weiter.
