@@ -2,7 +2,7 @@
 Partei und Milieu (P neu), geeicht auf 2015 (Land, Städte, Sektoren, Wähleranteil der Listenpartner) und die Trennlinien.
 Aufruf: python3 m_eich.py beta prag_kern [prinz_kern kompr_kern] [tag]"""
 import sys, json, math, time
-sys.path.insert(0, "/home/claude/spiel")
+sys.path.insert(0, __import__("os").path.dirname(__import__("os").path.dirname(__import__("os").path.dirname(__import__("os").path.abspath(__file__)))))
 import numpy as np
 from scipy.optimize import least_squares
 from kern import waehler as W, modell as MM

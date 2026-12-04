@@ -1,4 +1,4 @@
-import sys, os, datetime, json; sys.path.insert(0,"/home/claude/spiel")
+import sys, os, datetime, json; sys.path.insert(0,__import__("os").path.dirname(__import__("os").path.dirname(__import__("os").path.dirname(__import__("os").path.abspath(__file__)))))
 exec(open("/tmp/diag/kipatch.py").read())
 exec(open("/tmp/diag/erwpatch.py").read())
 exec(open("/tmp/diag/sichtpatch.py").read())

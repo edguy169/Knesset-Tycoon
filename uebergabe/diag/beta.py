@@ -1,4 +1,4 @@
-import sys, math; sys.path.insert(0,"/home/claude/spiel")
+import sys, math; sys.path.insert(0,__import__("os").path.dirname(__import__("os").path.dirname(__import__("os").path.dirname(__import__("os").path.abspath(__file__)))))
 import numpy as np
 from kern import waehler as W, modell as MM, wahl
 ziel,_=W.anteile_land(asc=W.ASC_START)

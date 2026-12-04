@@ -1,4 +1,4 @@
-import sys,os; sys.path.insert(0,"/home/claude/spiel")
+import sys,os; sys.path.insert(0,__import__("os").path.dirname(__import__("os").path.dirname(__import__("os").path.dirname(__import__("os").path.abspath(__file__)))))
 from kern import spiel, waehler as W, politiker as PO
 s=spiel.neues_spiel(3)
 y=PO.person(s,"Eli Yishai"); import kern.modell as MM

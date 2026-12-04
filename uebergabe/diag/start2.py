@@ -1,4 +1,4 @@
-import sys; sys.path.insert(0,"/home/claude/spiel")
+import sys; sys.path.insert(0,__import__("os").path.dirname(__import__("os").path.dirname(__import__("os").path.dirname(__import__("os").path.abspath(__file__)))))
 import numpy as np
 from kern import spiel, waehler as W, modell as MM
 s=spiel.neues_spiel(0); spiel.umfrage(s)

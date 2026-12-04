@@ -1,4 +1,4 @@
-import sys, datetime, json; sys.path.insert(0,"/home/claude/spiel")
+import sys, datetime, json; sys.path.insert(0,__import__("os").path.dirname(__import__("os").path.dirname(__import__("os").path.dirname(__import__("os").path.abspath(__file__)))))
 from kern import spiel
 sd=int(sys.argv[1]); s=spiel.neues_spiel(sd); snaps={}; n=0
 ziele=["2015-02-15","2016-12-15"]

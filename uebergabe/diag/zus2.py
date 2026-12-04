@@ -1,4 +1,4 @@
-import sys, datetime; sys.path.insert(0,"/home/claude/spiel")
+import sys, datetime; sys.path.insert(0,__import__("os").path.dirname(__import__("os").path.dirname(__import__("os").path.dirname(__import__("os").path.abspath(__file__)))))
 from kern import spiel
 s=spiel.neues_spiel(int(sys.argv[1])); b=datetime.date.fromisoformat(sys.argv[2])
 while s.datum<b: spiel.woche(s)

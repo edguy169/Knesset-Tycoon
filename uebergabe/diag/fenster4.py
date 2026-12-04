@@ -1,5 +1,5 @@
 import sys, datetime, numpy as np
-sys.path.insert(0, "/home/claude/spiel")
+sys.path.insert(0, __import__("os").path.dirname(__import__("os").path.dirname(__import__("os").path.dirname(__import__("os").path.abspath(__file__)))))
 from kern import spiel, waehler as W
 import kern.modell as MM
 D = datetime.date

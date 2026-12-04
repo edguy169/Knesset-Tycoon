@@ -1,4 +1,4 @@
-import sys, math, itertools; sys.path.insert(0, "/home/claude/spiel")
+import sys, math, itertools; sys.path.insert(0, __import__("os").path.dirname(__import__("os").path.dirname(__import__("os").path.dirname(__import__("os").path.abspath(__file__)))))
 import numpy as np
 from kern import waehler as W, modell as MM
 LN = list(W.LN); NULL = {L: 0.0 for L in LN}; PART = list(MM.PARTEIEN); G = MM.GRUPPEN
