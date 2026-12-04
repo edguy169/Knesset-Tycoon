@@ -1097,6 +1097,8 @@ def eintritte(s):
     for f in _V.F:
         partei = _V.HAUPT.get(f)
         if not partei or not _V.SITZE.get(f) or partei not in A.POS: continue
+        from . import buendnis as _BUr
+        if partei in _BUr.RUHEND: continue   # v338 (Befund 107) eine angeschlossene oder aufgelöste Partei wirbt niemanden mehr
         # v338 (Abweichung 130, 39) auch mit genug Personal, wenn ein bekannter Politiker passt (S bekannt ab 60)
         nur_bekannte = len(aktive(s, partei)) >= _V.SITZE[f] / 2
         if s.geworben.get(partei) and s.datum < s.geworben[partei]: continue

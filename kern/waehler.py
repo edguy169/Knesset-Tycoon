@@ -127,31 +127,28 @@ ASC_AKTUELL = None   # Ausgangswerte der aktuellen Listen
 ZUSATZ = None   # Nutzen je Gruppe und Partei aus der Laune, gesetzt vom Modul milieus
 
 # v338 (Befund 106, Entscheidung vom 4. Dezember 2026) Wahl des Regierungschefs. Wähler stärken im eigenen Lager die Partei, die den
-# Ministerpräsidenten stellen kann (strategisches Wählen, Cox 1997, Israel 2015). Bewerber sind die beiden stärksten Listen der letzten
-# öffentlichen Umfrage, ihre Chance ist Sitze zum Quadrat durch die Summe der Quadrate (Ü). Jede Gruppe gibt den Bonus Beta mal Chance
-# dem Bewerber, den sie wählen würde (Vorauswahl, Verhältnis zum Milieu mindestens 0) und der ihr inhaltlich näher steht. Gebunden an
-# Lage und Position, nicht an eine Partei
-AMT_BETA = 0.8   # (S) geeicht an den Nationalreligiösen 2015, Jüdisches Heim 54 %, Likud 22 %
-AMT_KAND = []    # [(Partei, Chance), ...]
+# Ministerpräsidenten stellen kann (strategisches Wählen, Cox 1997, Israel 2015). Chance auf das Amt hat jede Liste der letzten öffentlichen
+# Umfrage, Sitze zum Quadrat durch die Summe der Quadrate (Ü). Jede Partei, die für eine Gruppe in Frage kommt, bekommt dort Beta mal
+# ihre Chance. Gebunden an Lage und Position, nicht an eine Partei
+AMT_BETA = 1.12  # (S) geeicht an den Nationalreligiösen 2015 (Jüdisches Heim 54 %, Likud 22 %), Likud bekommt 2015 wie zuvor 0,49
+AMT_KAND = []    # [(Partei, Chance), ...] je Liste, die Partei an der Spitze der Liste
 AMT_START = []
 def amt_setzen(sitze, listen=None):
     listen = listen or LISTEN
-    top = sorted(((k, L) for L, k in sitze.items() if L in listen and listen[L]), reverse=True)[:2]
-    if len(top) < 2 or top[0][0] <= 0: AMT_KAND[:] = []; return
-    q = sum(k * k for k, L in top) or 1.0
-    AMT_KAND[:] = [(listen[L][0], k * k / q) for k, L in top]
+    top = [(k, L) for L, k in sitze.items() if L in listen and listen[L] and k > 0]
+    q = sum(k * k for k, L in top)
+    if not q: AMT_KAND[:] = []; return
+    AMT_KAND[:] = sorted(((listen[L][0], k * k / q) for k, L in top), key=lambda x: -x[1])
 def amt_matrix():
+    # v338 (Entscheidung 4.12.) jede Partei, die für die Gruppe in Frage kommt (Vorauswahl, Verhältnis zum Milieu mindestens 0), bekommt
+    # Beta mal ihre Chance auf das Amt. Die stärkste zieht so am meisten, ohne Sprung, wenn zwei Bewerber den Platz tauschen
     Z = np.zeros((len(GRUPPEN), len(PARTEIEN)))
     if not AMT_KAND or AMT_BETA == 0: return Z
-    for g in range(len(GRUPPEN)):
-        best = None
-        for p, c in AMT_KAND:
-            if p not in PARTEIEN: continue
-            j = PARTEIEN.index(p); ok = V["ok"][g, j]; w = V["wts"][g]
-            if V["rel"][g, j] < 0 or not ok.any(): continue
-            nah = float((np.where(ok, V["issue"][g, j], 0.0) * w).sum() / max(1e-9, (w * ok).sum()))
-            if best is None or nah > best[0]: best = (nah, j, c)
-        if best: Z[g, best[1]] = AMT_BETA * best[2]
+    for p, c in AMT_KAND:
+        if p not in PARTEIEN: continue
+        j = PARTEIEN.index(p)
+        geht = (V["rel"][:, j] >= 0) & V["ok"][:, j].any(-1)
+        Z[:, j] = np.where(geht, AMT_BETA * c, 0.0)
     return Z
 
 
