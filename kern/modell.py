@@ -161,7 +161,7 @@ class Modell:
         # zwischengespeichert, solange sich diese Daten nicht ändern (gleiches Ergebnis wie vorher)
         key = repr((list(PARTEIEN), [[D["positionen"][p][x] for x in ACH] for p in PARTEIEN],
                     [(m, a) for (m, a) in GRUPPEN], {m: D["spannen"][m] for m in D["spannen"]}, {m: D["gewichte"][m] for m in D["gewichte"]},
-                    P["sd_rand"], P["sd_kern"], P["beta"], P.get("buendel"), [P.get("imp_" + x, 1.0) for x in ACH]))
+                    P["sd_rand"], P["sd_kern"], P["beta"], P.get("buendel"), [P.get("imp_" + x, 1.0) for x in ACH], repr(SCHMERZ)))
         c_ = _GEO.get(key)
         if c_ is None:
             c_ = self._geometrie(P)
