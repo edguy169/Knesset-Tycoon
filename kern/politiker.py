@@ -330,6 +330,7 @@ def woche(s, rnd):
         fa = {"prag": 2, "prinz": 1, "kompr": .5}[k[2]]
         s.gruppen_groll[k] = max(0.0, s.gruppen_groll[k] - 1.25 * fa)
     # v338 (Lücke 124) Prüfungen, die im Doc alle 4 Wochen stehen, laufen jede Woche mit umgerechneten Chancen
+    from . import parteien as _PAr; _PAr.richtung(s, rnd)   # v338 (Befund 113) Streit um das Zielmilieu vor den Austritten
     austritte(s); herausforderungen(s, rnd); fluegel_anfuehrer(s, rnd); fluegel(s, rnd); gruendungen(s, rnd); gruendung_luecke(s, rnd); eintritte(s)
     zugang(s, rnd)
 
@@ -622,75 +623,85 @@ def fluegel(s, rnd):
         wing = [(mm, aa, w) for mm, aa, w in grs if s.gruppen_groll.get((f, mm, aa), 0) >= 80 and passt_g(m, mm)]
         anteil = sum(w for _, _, w in wing) / ges
         wing_mil = {mm for mm, _, _ in wing}
-        n = s.sitze.get(L, 0); mit = round(anteil * n)
-        if mit < max(2, min(4, n / 3)): mit = 0      # darunter bleiben die Sitze bei der alten Partei, nur die Politiker gehen
-        mitgl = _V.MITGLIEDER.get(f, [_V.HAUPT[f]])
-        wing_gr = {(mm, aa) for mm, aa, _ in wing}   # v338 (Lücke 250) Anführer aus einer Gruppe des Flügels (Milieu und Anteil)
-        kand = [p for p in aktive(s) if p["partei"] in mitgl and (p["milieu"], ANT_KURZ.get(p["anteil"])) in wing_gr and p["typ"] in ("Egoist", "Überzeugter", "Volkstribun") and not p["chef"]]
-        fuehrer = next((p for p in aktive(s) if p.get("fluegel_anfuehrer") == f and p["partei"] in mitgl and not p["chef"]), None) \
-            or (max(kand, key=lambda p: p["bek"]) if kand else None)   # v338 (Lücke 264) der Anführer des Flügels
-        if fuehrer is None:
-            # ohne Anführer liefert der Bedarf einen Politiker aus einer Gruppe des Flügels (Doc Abspaltung)
-            # v338 (Lücke 127) Bedarf aus einer Gruppe des Flügels, Bekanntheit 30 bis 50, Beliebtheit 45 bis 65, Mindestalter 35
-            from . import personen
-            gm, ga, _ = max(wing, key=lambda x: x[2])
-            personen._neuer(s, rnd, gm, "Bedarf"); fuehrer = s.politiker[-1]
-            fuehrer["anteil"] = LANG[ga]; fuehrer["bek"] = rnd.randint(30, 50); fuehrer["bel"] = rnd.randint(45, 65)
-            fuehrer["max_bek"] = fuehrer["bek"]; fuehrer["ruhe"] = float(fuehrer["bel"])
-            fuehrer["jahrgang"] = min(fuehrer["jahrgang"], s.datum.year - 35)
-            fuehrer["typ"] = rnd.choice(["Egoist", "Überzeugter", "Volkstribun"]); fuehrer["partei"] = _V.HAUPT[f]
-        kopfname = fuehrer["name"].split()[-1] if fuehrer else m
-        name = f"Partei {kopfname}"; k_ = 2
-        while name in s.sitze or name in _V.F or name in W.PARTEIEN: name = f"Partei {kopfname} {k_}"; k_ += 1   # gleicher Nachname
-        s.sitze[L] = n - mit; s.sitze[name] = mit; s.abspaltungen.append((s.datum.isoformat(), name, mit))
-        fl = [(mm, aa) for mm, aa, w in wing]
-        for mm, aa in fl: s.gruppen_groll[(f, mm, aa)] = 0.0
-        neue_partei_anlegen(s, name, f, fl, fuehrer, gew={(mm, aa): w for mm, aa, w in wing})
-        if _V.HAUPT[f] in rat(s): s.rat.add(name); rat(s)   # v338 (Lücke 144) eine Abspaltung von einer Partei mit Rat bekommt ihn
-        alt_partei = fuehrer["partei"]
-        if fuehrer:
-            ch = chef(s, fuehrer["partei"])
-            fuehrer["partei"] = name; fuehrer["fraktion"] = name; fuehrer["chef"] = True; fuehrer["amt"] = None
-            if ch: groll_person(ch, fuehrer["name"], 30 * UEBERG[ch["typ"]] * ANTF[ch["anteil"]])   # v338 (Lücke 230)
-        # v338 (Lücke 37) Politiker der Flügelgruppen gehen nach Typ mit, Loyalisten nach dem Abstand (Flügelgruppe 20 Punkte näher)
-        pos_neu = A.POS.get(name) or {}
-        pos_alt = A.POS.get(alt_partei) or {}
-        zweit = 0
-        for q in aktive(s):
-            if q is fuehrer or q["partei"] not in mitgl or q.get("chef"): continue
-            gk = (q["milieu"], {"pragmatisch": "prag", "prinzipientreu": "prinz", "kompromisslos": "kompr"}[q["anteil"]])
-            if gk not in fl: continue
-            if q["typ"] == "Loyalist" and pos_neu and pos_alt:
-                # v338 (Lücke 250) gewichteter Abstand nach den Stufen seines Milieus
-                gw_ = {a: STUFE_W.get(_stufe_milieu(q["milieu"], a), 1) if q["milieu"] in W.M.D["gewichte"] else 1 for a in "SNRWF"}
-                sg_ = sum(gw_.values())
-                dn = sum(gw_[a] * abs(q["pos"][a] - pos_neu.get(a, 0)) for a in "SNRWF") / sg_ - 20
-                da = sum(gw_[a] * abs(q["pos"][a] - pos_alt.get(a, 0)) for a in "SNRWF") / sg_
-                if dn >= da: continue
-            # v338 (Abweichung 37, Doc Als Politiker unter dem Chef, Spalte Abspaltung) Egoist und Volkstribun führen an oder gründen
-            # allein, der Strippenzieher vermittelt und bleibt meist, der Karrierist geht nur, wenn ihm die neue Partei ein Amt bietet
-            # (Ü, sie bekommt eine eigene Fraktion und er wäre dort der Erste nach dem Anführer), der Überzeugte geht
-            if q["typ"] in ("Egoist", "Volkstribun", "Strippenzieher"): continue
-            if q["typ"] == "Karrierist" and (not mit or zweit >= q["bek"]): continue
-            q["partei"] = name; q["fraktion"] = name if mit else q["fraktion"]; q["amt"] = None; zweit = max(zweit, q["bek"])
-        # Typ nach Bekanntheitsabstand, ab doppelt so bekannt wie der Zweite eine Personenpartei
-        # v338 (Lücke 128) sonst Brücke, Klientel oder Programm nach der Reihenfolge unter Parteitypen
-        if fuehrer["bek"] >= 2 * max(1, zweit): A.D["TYP"][name] = "Personen"
-        else:
-            A.D["TYP"][name] = "Programm"; from . import parteien as _PA; _PA.typ_neu(s, name, "Abspaltung")
-        # Mitglieder der Flügelmilieus gehen mit (Ü je Milieu, Anteil der Flügelgruppen am Milieu)
-        fin = getattr(s, "fin", {})
-        from . import finanzen as FI
-        neu_f = FI._konto(name, s)
-        neu_f["konto"] += max(0.0, 4 * (52000 * s.preis - 100 * s.beitrag))   # v338 (Lücke 235) Startgeld wie jede neue Partei
-        if alt_partei in fin:
-            alt_f = fin[alt_partei]
-            for mm in wing_mil:
-                tot_m = sum(w for x, _, w in grs if x == mm) or 1; ant_m = sum(w for x, _, w in wing if x == mm) / tot_m
-                n_m = alt_f["mitglieder"].get(mm, 0) * ant_m
-                alt_f["mitglieder"][mm] = alt_f["mitglieder"].get(mm, 0) - n_m; neu_f["mitglieder"][mm] = neu_f["mitglieder"].get(mm, 0) + n_m
-        s.melde(f"{name} spaltet sich ab, {mit} Sitze")
-        if f in (s.regierung.get("koalition") or ()): s.melde("Koalition verliert Sitze durch die Abspaltung")
+        _spaltung(s, rnd, f, L, grs, wing)
+
+def _spaltung(s, rnd, f, L, grs, wing, fuehrer=None, ziel=None):
+    """Abspaltung eines Flügels als neue Partei (aus fluegel herausgelöst, v338 Befund 113). fuehrer und ziel setzt die Spaltung im
+    Streit um die Richtung (parteien.richtung), sonst wie bisher."""
+    ges = sum(w for _, _, w in grs) or 1
+    anteil = sum(w for _, _, w in wing) / ges
+    wing_mil = {mm for mm, _, _ in wing}
+    n = s.sitze.get(L, 0); mit = round(anteil * n)
+    if mit < max(2, min(4, n / 3)): mit = 0      # darunter bleiben die Sitze bei der alten Partei, nur die Politiker gehen
+    mitgl = _V.MITGLIEDER.get(f, [_V.HAUPT[f]])
+    wing_gr = {(mm, aa) for mm, aa, _ in wing}   # v338 (Lücke 250) Anführer aus einer Gruppe des Flügels (Milieu und Anteil)
+    kand = [p for p in aktive(s) if p["partei"] in mitgl and (p["milieu"], ANT_KURZ.get(p["anteil"])) in wing_gr and p["typ"] in ("Egoist", "Überzeugter", "Volkstribun") and not p["chef"]]
+    fuehrer = fuehrer or next((p for p in aktive(s) if p.get("fluegel_anfuehrer") == f and p["partei"] in mitgl and not p["chef"]), None) \
+        or (max(kand, key=lambda p: p["bek"]) if kand else None)   # v338 (Lücke 264) der Anführer des Flügels
+    if fuehrer is None:
+        # ohne Anführer liefert der Bedarf einen Politiker aus einer Gruppe des Flügels (Doc Abspaltung)
+        # v338 (Lücke 127) Bedarf aus einer Gruppe des Flügels, Bekanntheit 30 bis 50, Beliebtheit 45 bis 65, Mindestalter 35
+        from . import personen
+        gm, ga, _ = max(wing, key=lambda x: x[2])
+        personen._neuer(s, rnd, gm, "Bedarf"); fuehrer = s.politiker[-1]
+        fuehrer["anteil"] = LANG[ga]; fuehrer["bek"] = rnd.randint(30, 50); fuehrer["bel"] = rnd.randint(45, 65)
+        fuehrer["max_bek"] = fuehrer["bek"]; fuehrer["ruhe"] = float(fuehrer["bel"])
+        fuehrer["jahrgang"] = min(fuehrer["jahrgang"], s.datum.year - 35)
+        fuehrer["typ"] = rnd.choice(["Egoist", "Überzeugter", "Volkstribun"]); fuehrer["partei"] = _V.HAUPT[f]
+    kopfname = fuehrer["name"].split()[-1]
+    name = f"Partei {kopfname}"; k_ = 2
+    while name in s.sitze or name in _V.F or name in W.PARTEIEN: name = f"Partei {kopfname} {k_}"; k_ += 1   # gleicher Nachname
+    s.sitze[L] = n - mit; s.sitze[name] = mit; s.abspaltungen.append((s.datum.isoformat(), name, mit))
+    fl = [(mm, aa) for mm, aa, w in wing]
+    for mm, aa in fl: s.gruppen_groll[(f, mm, aa)] = 0.0
+    neue_partei_anlegen(s, name, f, fl, fuehrer, gew={(mm, aa): w for mm, aa, w in wing}, ziel=ziel)
+    if _V.HAUPT[f] in rat(s): s.rat.add(name); rat(s)   # v338 (Lücke 144) eine Abspaltung von einer Partei mit Rat bekommt ihn
+    alt_partei = fuehrer["partei"]
+    if fuehrer:
+        war_chef = bool(fuehrer.get("chef")) and fuehrer.get("partei") == alt_partei   # v338 (Befund 113) der Chef selbst geht mit
+        ch = None if war_chef else chef(s, fuehrer["partei"])
+        fuehrer["partei"] = name; fuehrer["fraktion"] = name; fuehrer["chef"] = True; fuehrer["amt"] = None
+        if war_chef: nachfolge(s, alt_partei, rnd, alt=fuehrer)
+        if ch: groll_person(ch, fuehrer["name"], 30 * UEBERG[ch["typ"]] * ANTF[ch["anteil"]])   # v338 (Lücke 230)
+    # v338 (Lücke 37) Politiker der Flügelgruppen gehen nach Typ mit, Loyalisten nach dem Abstand (Flügelgruppe 20 Punkte näher)
+    pos_neu = A.POS.get(name) or {}
+    pos_alt = A.POS.get(alt_partei) or {}
+    zweit = 0
+    for q in aktive(s):
+        if q is fuehrer or q["partei"] not in mitgl or q.get("chef"): continue
+        gk = (q["milieu"], {"pragmatisch": "prag", "prinzipientreu": "prinz", "kompromisslos": "kompr"}[q["anteil"]])
+        if gk not in fl: continue
+        if q["typ"] == "Loyalist" and pos_neu and pos_alt:
+            # v338 (Lücke 250) gewichteter Abstand nach den Stufen seines Milieus
+            gw_ = {a: STUFE_W.get(_stufe_milieu(q["milieu"], a), 1) if q["milieu"] in W.M.D["gewichte"] else 1 for a in "SNRWF"}
+            sg_ = sum(gw_.values())
+            dn = sum(gw_[a] * abs(q["pos"][a] - pos_neu.get(a, 0)) for a in "SNRWF") / sg_ - 20
+            da = sum(gw_[a] * abs(q["pos"][a] - pos_alt.get(a, 0)) for a in "SNRWF") / sg_
+            if dn >= da: continue
+        # v338 (Abweichung 37, Doc Als Politiker unter dem Chef, Spalte Abspaltung) Egoist und Volkstribun führen an oder gründen
+        # allein, der Strippenzieher vermittelt und bleibt meist, der Karrierist geht nur, wenn ihm die neue Partei ein Amt bietet
+        # (Ü, sie bekommt eine eigene Fraktion und er wäre dort der Erste nach dem Anführer), der Überzeugte geht
+        if q["typ"] in ("Egoist", "Volkstribun", "Strippenzieher"): continue
+        if q["typ"] == "Karrierist" and (not mit or zweit >= q["bek"]): continue
+        q["partei"] = name; q["fraktion"] = name if mit else q["fraktion"]; q["amt"] = None; zweit = max(zweit, q["bek"])
+    # Typ nach Bekanntheitsabstand, ab doppelt so bekannt wie der Zweite eine Personenpartei
+    # v338 (Lücke 128) sonst Brücke, Klientel oder Programm nach der Reihenfolge unter Parteitypen
+    if fuehrer["bek"] >= 2 * max(1, zweit): A.D["TYP"][name] = "Personen"
+    else:
+        A.D["TYP"][name] = "Programm"; from . import parteien as _PA; _PA.typ_neu(s, name, "Abspaltung")
+    # Mitglieder der Flügelmilieus gehen mit (Ü je Milieu, Anteil der Flügelgruppen am Milieu)
+    fin = getattr(s, "fin", {})
+    from . import finanzen as FI
+    neu_f = FI._konto(name, s)
+    neu_f["konto"] += max(0.0, 4 * (52000 * s.preis - 100 * s.beitrag))   # v338 (Lücke 235) Startgeld wie jede neue Partei
+    if alt_partei in fin:
+        alt_f = fin[alt_partei]
+        for mm in wing_mil:
+            tot_m = sum(w for x, _, w in grs if x == mm) or 1; ant_m = sum(w for x, _, w in wing if x == mm) / tot_m
+            n_m = alt_f["mitglieder"].get(mm, 0) * ant_m
+            alt_f["mitglieder"][mm] = alt_f["mitglieder"].get(mm, 0) - n_m; neu_f["mitglieder"][mm] = neu_f["mitglieder"].get(mm, 0) + n_m
+    s.melde(f"{name} spaltet sich ab, {mit} Sitze")
+    if f in (s.regierung.get("koalition") or ()): s.melde("Koalition verliert Sitze durch die Abspaltung")
 
 # ---- Zugang über die Partei (Zugang und Abgang) ----
 TYP_ANTEIL = {"pragmatisch": [("Loyalist", 30), ("Karrierist", 40), ("Egoist", 10), ("Überzeugter", 5), ("Volkstribun", 5), ("Strippenzieher", 10)],
@@ -731,14 +742,16 @@ def _gruppen_pos(m, a, ax):
     lo, hi = W.M.D["spannen"][m][ax][:2]; mid = (lo + hi) / 2; ende = hi if abs(hi) >= abs(lo) else lo
     return {"prag": mid, "prinz": (mid + ende) / 2, "kompr": ende}.get(a, mid)
 
-def neue_partei_anlegen(s, name, f, fluegel_gruppen, fuehrer, gew=None):
+def neue_partei_anlegen(s, name, f, fluegel_gruppen, fuehrer, gew=None, ziel=None):
     """Neue Partei aus dem Flügel (Abspaltung). v338 (Lücke 127) Position ist das gewichtete Mittel der Gruppen nach ihrem Gewicht
     unter den Mitgliedern, Zielmilieus sind ihre Milieus, Stufen und Kerninteressen wie die Mutter."""
     from . import regierung as R
     mutter = _V.HAUPT[f]; mils = sorted({m for m, a in fluegel_gruppen})
+    gr_mils = list(mils)
+    if ziel: mils = sorted(set(ziel))   # v338 (Befund 113, Entscheidung 4.12.) genau die Zielmilieus, um die gestritten wurde
     gw = {(m, a): (gew or {}).get((m, a), 1.0) for m, a in fluegel_gruppen}; tg = sum(gw.values()) or 1
     pos = {ax: sum(w * _gruppen_pos(m, a, ax) for (m, a), w in gw.items()) / tg for ax in "SNRWF"}
-    W.neue_partei(name, pos, mils, mutter=mutter, gruppen_milieus=mils)
+    W.neue_partei(name, pos, mils, mutter=mutter, gruppen_milieus=gr_mils)
     if fuehrer:
         import kern.modell as MM
         MM.KANDIDATEN[name] = (fuehrer["name"], fuehrer["bek"], fuehrer["bel"], fuehrer["milieu"])

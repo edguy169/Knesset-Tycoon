@@ -58,8 +58,12 @@ def programmwechsel(s, nur=None, nach_chefwechsel=False):
     from .politiker import chef
     from .regierung import _V
     from .politiker import FRAKTION_DER_PARTEI
+    # v338 (Befund 113, Entscheidung vom 4. Dezember 2026) der regelmäßige Druck der Mitglieder läuft über das Konto in richtung().
+    # Hier bleiben nur Fusion und Chefwechsel, der schnelle Tausch nach einem Chefwechsel nur bei jungen Parteien und Personenparteien
+    if nur is None: return
     for p, f in getattr(s, "fin", {}).items():
         if nur is not None and p != nur: continue   # v338 (Lücke 147) auch gleich nach einer Fusion und nach jedem Chefwechsel
+        if nach_chefwechsel and not (_jung(s, p) or _A().TYP.get(p) == "Personen"): continue
         mit = f.get("mitglieder") or {}
         ziel = list(MM.ZIELMILIEUS.get(p) or [])
         if not ziel or not mit: continue
@@ -68,9 +72,9 @@ def programmwechsel(s, nur=None, nach_chefwechsel=False):
         Lp = next((L for L, ps in (getattr(s, "listen", None) or W._START_LISTEN).items() if p in ps), p)
         wmil = getattr(s, "wahl_milieu", None) or {}
         def _stark(m): return bool(wmil) and wmil.get(Lp, {}).get(m, 0.0) > 0 and wmil.get(Lp, {}).get(m, 0.0) >= max(d.get(m, 0.0) for d in wmil.values())
-        tauschbar = [m for m in ziel if not _stark(m)]
+        tauschbar = [m for m in ziel if not _stark(m) and not _gesperrt(s, p, m)]
         schwach = min(tauschbar or ziel, key=lambda m: mit.get(m, 0.0))
-        kand = [m for m in mit if m not in ziel and mit[m] > mit.get(schwach, 0.0)
+        kand = [m for m in mit if m not in ziel and mit[m] > mit.get(schwach, 0.0) and not _gesperrt(s, p, m)
                 and all(A.REL[m].get(z, 0) > -1 for z in ziel)]
         ch0 = chef(s, p)
         if nach_chefwechsel and ch0 and ch0["typ"] in ("Egoist", "Volkstribun", "Karrierist"):
@@ -94,7 +98,132 @@ def programmwechsel(s, nur=None, nach_chefwechsel=False):
             for a in ("prag", "prinz", "kompr"):
                 if m not in ziel: _PO_.gruppen_groll_plus(s, fr, m, a, 15)   # v338 (Lücke 249)
         MM.ZIELMILIEUS[p] = ziel; A.D["ZIEL"][p] = list(ziel)
+        _sperren(s, p, m, schwach if schwach not in ziel else None)
         s.melde(f"{p} nimmt {m} als Zielmilieu auf" + (f" und gibt {schwach} auf" if schwach not in ziel else ""))
+
+
+# ---- v338 (Befund 113, Entscheidung vom 4. Dezember 2026) Druck und Gegendruck beim Zielmilieu ----
+POL_GEWICHT = 0.2      # (S) Zug eines Politikers, mal Bekanntheit durch 100
+SPERRE_JAHRE = 8       # (S) ein aufgegebenes Milieu kommt so lange nicht zurück, ein neues geht so lange nicht
+BLOCK_GROLL = 2.0      # (S) Groll je 4 Wochen mal (Gegendruck durch Druck), höchstens mal 3
+JUNG_JAHRE = 8         # (Ü) zwei Legislaturen
+TREUE = 0.25           # (S) Gegendruck aus dem eigenen Programm gegen jeden Wechsel, Parteien drehen sich nicht nur nach den Wählern
+NEU_ANTEIL = 0.25      # (S) Anteil der erreichbaren neuen Wähler, den eine Abspaltung erwarten kann
+MIN_SITZE = 4          # (S) erwartete Sitze, ab denen einer mit seinem Flügel geht, sonst tritt er nach den üblichen Regeln aus
+
+def _jung(s, p):
+    seit = getattr(s, "partei_seit", {}).get(p)
+    return seit is not None and (s.datum - seit).days < JUNG_JAHRE * 365
+
+def _gesperrt(s, p, m): return (getattr(s, "ziel_sperre", {}) or {}).get((p, m), s.datum) > s.datum
+
+def _sperren(s, p, neu_m, weg_m):
+    import datetime
+    sp = s.__dict__.setdefault("ziel_sperre", {}); bis = s.datum + datetime.timedelta(days=SPERRE_JAHRE * 365)
+    if neu_m: sp[(p, neu_m)] = bis
+    if weg_m: sp[(p, weg_m)] = bis
+
+def _potenzial(s, p, L, m):
+    """Wähler des Milieus, für die die Partei in Frage kommt (Vorauswahl), minus die, die sie schon wählen."""
+    V = W.V
+    if p not in W.PARTEIEN: return 0.0
+    j = W.PARTEIEN.index(p); pot = 0.0
+    for g, (mm, a) in enumerate(W.GRUPPEN):
+        if mm != m or not V["ok"][g, j].any(): continue
+        pot += sum(R["wb"] * R["anteile"].get(m, 0) for R in W.M.D["regionen"].values()) * W.M.D["anteile"][m][a]
+    return pot - ((getattr(s, "wahl_milieu", {}) or {}).get(L, {}).get(m, 0.0))
+
+def _potenzial_person(s, q, L, m):
+    """Wähler des Milieus, in dessen Spannen die Position des Politikers liegt (Ü), minus die, die die Partei schon wählen."""
+    if not all(W.M.D["spannen"][m][ax][0] <= q["pos"][ax] <= W.M.D["spannen"][m][ax][1] for ax in "SNRWF"): return 0.0
+    wb = sum(R["wb"] * R["anteile"].get(m, 0) for R in W.M.D["regionen"].values())
+    return wb - ((getattr(s, "wahl_milieu", {}) or {}).get(L, {}).get(m, 0.0))
+
+def richtung(s, rnd):
+    """Alle 4 Wochen. Druck auf ein neues Zielmilieu kommt von den Mitgliedern aus dem Milieu und von Politikern. Ein Egoist oder
+    Volkstribun ab Bekanntheit 40 zieht zu dem Milieu, das der Partei die meisten Wähler bringt, die anderen zu ihrem eigenen.
+    Gegendruck kommt von den Zielmilieus, die zum neuen bei −1 oder schlechter stehen, und vom Milieu, das wegfallen würde,
+    Überzeugte zählen doppelt. Druck minus Gegendruck läuft je Jahr auf ein Konto, bei 1 wechselt das Milieu, bei klarer Mehrheit
+    doppelt so schnell. Wer als Egoist oder Volkstribun am Gegendruck hängen bleibt, bekommt Groll gegen die Partei und geht ab
+    seiner Austrittsschwelle mit seinem Flügel, als neue Partei mit genau den Zielmilieus, die er wollte."""
+    if s.datum.toordinal() % 28 >= 7 or W.V is None: return
+    from .regierung import _V
+    from . import politiker as PO, buendnis as BU
+    A = _A()
+    s.__dict__.setdefault("partei_seit", {}); s.__dict__.setdefault("ziel_konto", {})
+    for p in list(A.POS):
+        if p not in s.partei_seit: s.partei_seit[p] = (s.datum.replace(year=1990) if s.datum.year < 2016 else s.datum)
+    for f in list(_V.F):
+        p = _V.HAUPT.get(f)
+        if not p or p in BU.RUHEND or p not in A.POS or p not in getattr(s, "fin", {}): continue
+        ziel = list(MM.ZIELMILIEUS.get(p) or [])
+        mit = s.fin[p].get("mitglieder") or {}; tot = sum(mit.values())
+        if not ziel or not tot: continue
+        anteil = {m: n / tot for m, n in mit.items()}
+        L = next((L for L, ps in (getattr(s, "listen", None) or W._START_LISTEN).items() if p in ps), p)
+        wmil = getattr(s, "wahl_milieu", None) or {}
+        stark = lambda m: bool(wmil) and wmil.get(L, {}).get(m, 0.0) > 0 and wmil.get(L, {}).get(m, 0.0) >= max(d.get(m, 0.0) for d in wmil.values())
+        platz = len(ziel) < PLATZ.get(A.TYP.get(p, "Programm"), 2)
+        tauschbar = [m for m in ziel if not stark(m) and not _gesperrt(s, p, m)]
+        weg = None if platz else (min(tauschbar, key=lambda m: anteil.get(m, 0.0)) if tauschbar else None)
+        pol = [q for q in PO.aktive(s, p)]
+        wunsch = {}
+        for q in pol:
+            if q["typ"] in ("Egoist", "Volkstribun") and q["bek"] >= 40:
+                if not platz and weg is None: continue   # kein Wechsel möglich, also auch kein Ziel
+                # er zieht dorthin, wo jemand mit seiner Position die meisten Wähler fände (Spannen des Milieus), nicht die alte Partei
+                kand = [(_potenzial_person(s, q, L, m), m) for m in W.MIL if m not in ziel and not _gesperrt(s, p, m)]
+                kand = [x for x in kand if x[0] > 0]
+                if kand: wunsch[q["name"]] = max(kand)[1]
+            elif q["milieu"] in W.MIL and q["milieu"] not in ziel: wunsch[q["name"]] = q["milieu"]
+        kandidaten = {m for m in anteil if m not in ziel and m in W.MIL} | set(wunsch.values())
+        def druck(m):
+            return anteil.get(m, 0.0) + sum(POL_GEWICHT * q["bek"] / 100 for q in pol if wunsch.get(q["name"]) == m)
+        def gegen(m):
+            if not platz and weg is None: return 99.0
+            geg = {z for z in ziel if A.REL[z].get(m, 0) <= -1} | ({weg} if weg else set())
+            return TREUE + sum(anteil.get(z, 0.0) for z in geg) + sum(POL_GEWICHT * q["bek"] / 100 * (2 if q["typ"] == "Überzeugter" else 1)
+                                                            for q in pol if q["milieu"] in geg and q["name"] not in wunsch)
+        for m in kandidaten:
+            if _gesperrt(s, p, m): continue
+            d_, g_ = druck(m), gegen(m)
+            k = (p, m); kt = s.ziel_konto.get(k, 0.0) + (d_ - g_) * (2 if d_ >= 2 * g_ else 1) * 28 / 365
+            s.ziel_konto[k] = max(0.0, kt)
+            if s.ziel_konto[k] >= 1.0:
+                neu = list(ziel) + [m] if platz else [x if x != weg else m for x in ziel]
+                fr = PO.FRAKTION_DER_PARTEI.get(p)
+                if fr and weg:
+                    for a in ("prag", "prinz", "kompr"): PO.gruppen_groll_plus(s, fr, weg, a, 15)
+                MM.ZIELMILIEUS[p] = neu; A.D["ZIEL"][p] = list(neu); _sperren(s, p, m, weg)
+                for x in list(s.ziel_konto):
+                    if x[0] == p: s.ziel_konto[x] = 0.0
+                s.melde(f"{p} nimmt {m} als Zielmilieu auf" + (f" und gibt {weg} auf" if weg else ""))
+                break
+        # blockierte Egoisten und Volkstribunen
+        for q in pol:
+            m = wunsch.get(q["name"])
+            if not m or q["typ"] not in ("Egoist", "Volkstribun"): continue
+            # dem Chef einer Personenpartei gehört die Partei, der Chef der stärksten Liste hat nichts zu gewinnen
+            if q.get("chef") and (A.TYP.get(p) == "Personen" or (s.sitze.get(L, 0) and s.sitze.get(L, 0) >= max(s.sitze.values()))): continue
+            d_, g_ = druck(m), gegen(m)
+            if g_ < d_: continue
+            PO.groll_partei(q, p, BLOCK_GROLL * min(3.0, g_ / max(d_, 0.01)))
+            if q["groll_partei"].get(p, 0.0) < PO.AUSTRITT[q["typ"]][0] or PO.zu_viele_parteien(): continue
+            neu_ziel = list(ziel) + [m] if platz else [x if x != weg else m for x in ziel]
+            if not platz and weg is None: neu_ziel = [q["milieu"], m] if q["milieu"] != m else [m]
+            grs = PO.gruppen(f)
+            # Flügel sind die pragmatischen Gruppen seines Milieus (offen für den Wechsel) und die Gruppen des umstrittenen Milieus
+            wing = [(mm, aa, w) for mm, aa, w in grs if (mm == q["milieu"] and aa == "prag") or mm == m]
+            Lf = next((Lx for Lx, x in PO.FRAKTION_DER_LISTE.items() if x == f), None)
+            if not wing or not Lf: continue
+            ges_ = sum(w for _, _, w in grs) or 1
+            wb_ = sum(R["wb"] for R in W.M.D["regionen"].values()) or 1
+            erwartet = sum(w for _, _, w in wing) / ges_ * s.sitze.get(Lf, 0) + NEU_ANTEIL * 120 * max(0.0, _potenzial_person(s, q, L, m)) / wb_
+            if erwartet < MIN_SITZE or round(sum(w for _, _, w in wing) / ges_ * s.sitze.get(Lf, 0)) < 2:
+                continue
+            s.melde(f"{q['name']} verlässt {p} im Streit um die Richtung ({m})")
+            PO._spaltung(s, rnd, f, Lf, grs, wing, fuehrer=q, ziel=neu_ziel)
+            break
 
 # ---- v338 (Lücke 16) Haltung ändern beim Computer, nach Gewinn und Kosten ----
 ACHSE_AERGER = {"kern": 7.5, "neben": 2.5, "rand": 1.0}
