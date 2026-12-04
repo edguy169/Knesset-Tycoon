@@ -1,4 +1,4 @@
-Du arbeitest an einer Simulation der israelischen Politik ab 2015, einem eigenen Spiel in Python (Repo edguy169/Knesset-Tycoon). Dein Auftrag ist die Eichung des Wählermodells und des Verlaufs. Das Spiel startet im Januar 2015 und läuft bis 2026. Es soll die echten Wahlen aus seinen Mechanismen heraus nachbilden, ohne dass man ihm die Ergebnisse vorgibt. Der Nutzer heißt Pascal, er entscheidet über alle Regeln. Er kennt sich mit Code nicht aus, erkläre ihm alles in einfachen Worten.
+Du arbeitest an einer Simulation der israelischen Politik ab 2015, einem eigenen Spiel in Python (Repo edguy169/Knesset-Tycoon). Dein Auftrag ist die Eichung des Wählermodells und des Verlaufs. Das Spiel startet im Januar 2015 und hat kein festes Ende, es läuft, solange der Spieler will. Bis 2026 soll es die echten Wahlen aus seinen Mechanismen heraus nachbilden, ohne dass man ihm die Ergebnisse vorgibt. Danach gibt es nichts mehr zum Eichen, das Spiel muss dort aber plausibel bleiben und darf nicht in absurde Zustände laufen. Der Nutzer heißt Pascal, er entscheidet über alle Regeln. Er kennt sich mit Code nicht aus, erkläre ihm alles in einfachen Worten.
 
 WAS DU ZUERST LIEST
 1. uebergabe/Problemliste v1.md, alle offenen Probleme mit Wissen, Versuchen und Lehren. Das ist deine Arbeitsliste.
@@ -17,6 +17,7 @@ DER ANSPRUCH
 | 2019a und 2019b | das echte Ergebnis liegt für Lager rechts, Likud, Haredim und arabische Listen zwischen dem 10 % und dem 90 % Wert der Läufe, die Mitte höchstens 4 Sitze daneben |
 | 2020 bis 2022 | echt im Band 10 bis 90 %, Mitte höchstens 6 Sitze daneben |
 | 2026 | echt im Band, keine absurden Verläufe |
+| nach 2026 | keine Eichung möglich, aber plausibel, etwa keine Partei, die ohne Grund zerfällt oder ins Unendliche wächst, und Lager, die sich in realistischen Grenzen bewegen |
 | immer | Parteien, die es echt weiter gab, fehlen in höchstens einem Viertel der Läufe. Keine kleine Partei wird ein Vielfaches ihrer echten Größe (Otzma mit 15 Sitzen ist absurd). Die Zahl der Wahlen 2019 bis 2022 (echt 5) liegt im Band |
 
 DER WICHTIGSTE BEFUND BISHER
