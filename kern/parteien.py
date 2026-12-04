@@ -105,13 +105,13 @@ def programmwechsel(s, nur=None, nach_chefwechsel=False):
 # ---- v338 (Befund 113, Entscheidung vom 4. Dezember 2026) Druck und Gegendruck beim Zielmilieu ----
 POL_GEWICHT = 0.2      # (S) Zug eines Politikers, mal Bekanntheit durch 100
 SPERRE_JAHRE = 8       # (S) ein aufgegebenes Milieu kommt so lange nicht zurück, ein neues geht so lange nicht
-BLOCK_GROLL = 1.0      # (S) Groll je 4 Wochen mal (Gegendruck durch Druck), höchstens mal 3
+BLOCK_GROLL = 2.0      # (S) Groll je 4 Wochen mal (Gegendruck durch Druck), höchstens mal 3
 FUEHRUNG_BEK = 60      # (S) nur bekannte Köpfe ziehen eine Partei in eine Richtung und gehen deswegen
 POT_SITZE = 2.0        # (S) ein Milieu lohnt als Ziel erst, wenn es erreichbar mindestens so viele Sitze bringt
 CHEF_MAX_SITZE = 20    # (S) der Chef einer Partei ab so vielen Sitzen geht nicht, er hat zu viel zu verlieren
 JUNG_JAHRE = 8         # (Ü) zwei Legislaturen
 NEU_ANTEIL = 0.25      # (S) Anteil der erreichbaren neuen Wähler, den eine Abspaltung erwarten kann
-UEBERSCHAETZUNG = 1.5  # (S) ein Egoist rechnet seine neue Partei um die Hälfte stärker
+UEBERSCHAETZUNG = 2.0  # (S) ein Egoist rechnet seine neue Partei doppelt so stark (Bennett erwartete 2018 etwa das Doppelte)
 MIN_SITZE = 4          # (S) erwartete Sitze, ab denen einer mit seinem Flügel geht, sonst tritt er nach den üblichen Regeln aus
 
 def _jung(s, p):
@@ -231,6 +231,7 @@ def richtung(s, rnd):
             d_, g_ = druck(m), gegen(m)
             if g_ < d_: continue
             PO.groll_partei(q, p, BLOCK_GROLL * min(3.0, g_ / max(d_, 0.01)))
+            if _os.environ.get("KT_DBG") and q["name"] == _os.environ.get("KT_DBG") and s.datum.month == 1 and s.datum.day <= 28: print("DBG-GROLL", s.datum, m, "Druck", round(d_, 2), "Gegen", round(g_, 2), "Groll", round(q["groll_partei"].get(p, 0)))
             if q["groll_partei"].get(p, 0.0) < PO.AUSTRITT[q["typ"]][0] or PO.zu_viele_parteien(): continue
             neu_ziel = list(ziel) + [m] if platz else [x if x != weg else m for x in ziel]
             if not platz and weg is None: neu_ziel = [q["milieu"], m] if q["milieu"] != m else [m]
@@ -245,9 +246,18 @@ def richtung(s, rnd):
             if q["typ"] == "Egoist": erwartet *= UEBERSCHAETZUNG   # v338 (Entscheidung 4.12.) der Egoist überschätzt sich
             # v338 (Entscheidung 4.12.) er geht nur, wenn er mit der neuen Partei mehr Sitze erwartet, als die alte mit ihm bekäme
             # (Umfrage, Schnitt der letzten 3), nicht aus Kränkung. Bennett 2018 rechnete so
+            # Sitze der Liste, auf der die Partei steht, bei einer gemeinsamen Liste nur ihr Teil nach den Sitzen der Fraktion (Ü)
             um_ = (getattr(s, "umfragen", None) or [])[-3:]
-            alt_erw = (sum(x[1].get(Lf, 0) for x in um_) / len(um_)) if um_ else s.sitze.get(Lf, 0)
-            if erwartet <= alt_erw or erwartet < MIN_SITZE or round(sum(w for _, _, w in wing) / ges_ * s.sitze.get(Lf, 0)) < 2:
+            teil_ = 1.0
+            ps_L = (getattr(s, "listen", None) or W._START_LISTEN).get(L, [p])
+            if len(ps_L) > 1:
+                fr_ = [PO.FRAKTION_DER_PARTEI.get(x) for x in ps_L]; sz_ = [s.sitze.get(next((Lx for Lx, y in PO.FRAKTION_DER_LISTE.items() if y == fx), ""), 0) for fx in fr_]
+                teil_ = (sz_[ps_L.index(p)] / sum(sz_)) if sum(sz_) else 1.0 / len(ps_L)
+            alt_erw = ((sum(x[1].get(L, 0) for x in um_) / len(um_)) if um_ else s.sitze.get(Lf, 0)) * teil_
+            if _os.environ.get("KT_DBG") and q["name"] == _os.environ.get("KT_DBG"): print("DBG", s.datum, q["name"], p, m, "erwartet", round(erwartet, 1), "alt", round(alt_erw, 1), "Fluegel", round(sum(w for _, _, w in wing) / ges_, 2), "Groll", round(q["groll_partei"].get(p, 0)))
+            # mindestens 2 Sitze gehen mit, beim Chef zählt er selbst schon als einer (S)
+            mit_ = round(sum(w for _, _, w in wing) / ges_ * s.sitze.get(Lf, 0)) + (1 if q.get("chef") else 0)
+            if erwartet <= alt_erw or erwartet < MIN_SITZE or mit_ < 2:
                 continue
             s.melde(f"{q['name']} verlässt {p} im Streit um die Richtung ({m})")
             PO._spaltung(s, rnd, f, Lf, grs, wing, fuehrer=q, ziel=neu_ziel)

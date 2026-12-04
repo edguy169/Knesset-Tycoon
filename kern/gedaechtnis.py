@@ -8,6 +8,8 @@ def neu(s):
     s.gedaechtnis = {}
     # Start 2015, abgeklungen bis zum Start (Rauswurf Dezember 2014 je −20 gegen Likud, Regierung 2013 bis 2014 +5, ZU +10)
     for f in ("YA", "ZU"): aendern(s, f, "Likud", -20 * 0.5 ** (1 / 24))
+    # v338 (Befund 120, Entscheidung 4.12.) der Bruch vom Dezember 2014 gilt in beide Richtungen
+    for f in ("YA", "ZU"): aendern(s, "Likud", f, -20 * 0.5 ** (1 / 24))
     reg = ["Likud", "YB", "YA", "JH", "ZU"]
     for a in reg:
         for b in reg:
