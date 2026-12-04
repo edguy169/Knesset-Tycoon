@@ -100,7 +100,7 @@ def setze(f, asc):
     if WIRK: Q["wirk"] = [WIRK.get(p, 0.0) for p in PARTEIEN]   # v337 (C) Wirksamkeit
     if AKT: Q["zusatz"] = (UT[0] * GOV + UT[1] * TOP).tolist()
     if ZUSATZ is not None: Q["zusatz"] = ZUSATZ.tolist()   # Laune bei der Wahl (Spielkern)
-    if AMT_KAND and "amt" not in _os_aus():   # v338 (Befund 106) Wahl des Regierungschefs
+    if AMT_KAND and AMT_AKTIV[0] and "amt" not in _os_aus():   # v338 (Befund 106) Wahl des Regierungschefs, nur im Wahlkampf (Befund 117)
         Q["zusatz"] = (np.array(Q["zusatz"]) if Q.get("zusatz") is not None else 0.0) + amt_matrix()
     R1 = M.gleichgewicht(Q, V)
     if V2 is not None:
@@ -133,6 +133,7 @@ ZUSATZ = None   # Nutzen je Gruppe und Partei aus der Laune, gesetzt vom Modul m
 AMT_BETA = 1.18  # (S) geeicht an den Nationalreligiösen 2015 (Jüdisches Heim 54 %, Likud 22 %), Likud bekommt 2015 wie zuvor 0,49
 AMT_KNAPP = [1.0]; AMT_KNAPP_START = [1.0]   # v338 (Befund 112) 4 mal a mal (1 minus a), a Anteil der Ersten an den Quadraten der beiden Stärksten
 AMT_KAND = []    # [(Partei, Chance), ...] je Liste, die Partei an der Spitze der Liste
+AMT_AKTIV = [True]   # v338 (Befund 117, Entscheidung 4.12.) strategisch gewählt wird nur im Wahlkampf, vom Spielkern gesetzt
 AMT_START = []
 def amt_setzen(sitze, listen=None):
     listen = listen or LISTEN
@@ -283,7 +284,10 @@ def _teilung():
             sp = R["share_P"]
             for g in range(G):
                 for i in range(Pn):
-                    f = 1.0 + sum(aehn[i, k] for k in range(Pn) if aehn[i, k] > 0 and ok[g, k] and sp[g, k] >= sp[g, i])
+                    # v338 (Befund 118) weich statt hart. Eine ähnliche Partei zählt mit ihrer Stärke im Verhältnis, höchstens voll. Die harte
+                    # Schwelle „mindestens so stark“ kippte zwei fast gleich starke Parteien (Shas und UTJ) in den Wochen vor der Wahl 2015
+                    # um, die knapp schwächere bekam die volle Teilung, die stärkere keine
+                    f = 1.0 + sum(aehn[i, k] * min(1.0, sp[g, k] / max(sp[g, i], 1e-9)) for k in range(Pn) if aehn[i, k] > 0 and ok[g, k])
                     if f > 1: out[g, i] -= np.log(f); hat = True
     return out if hat else None
 def _aktuell(partei, basis):

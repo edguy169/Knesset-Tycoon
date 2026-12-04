@@ -30,6 +30,7 @@ def neues_spiel(startwert=0):
     from . import gedaechtnis; gedaechtnis.neu(s)
     from . import wichtigkeit; wichtigkeit.neu(s)
     from . import beliebtheit; beliebtheit.neu(s); waehler.chefs_setzen(s, start=True); s.sitze_vor_wahl = dict(finanzen.STICHTAG_2015)
+    waehler.AMT_AKTIV[0] = True   # v338 (Befund 117) die Startwahl 2015 liegt im Wahlkampf
     from . import wahlkampf; wahlkampf.kalibrieren(s)
     waehler.AMT_KAND[:] = list(waehler.AMT_START); waehler.AMT_KNAPP[0] = waehler.AMT_KNAPP_START[0]   # v338 (Befund 106) Bewerber zum Start wie bei der Eichung
     # v338 (Lücke 271, Doc 4806) 2015 bekam Livni in der Zionistischen Union die Rotation im Amt des Ministerpräsidenten mit Herzog
@@ -67,7 +68,10 @@ def umfrage(s, befragte=500):
     t = sum(roh.values()); roh = {L: a / t for L, a in roh.items()}
     sitze = wahl.knessetwahl(roh, waehler.ANDERE_ANTEIL, waehler.ABKOMMEN)
     s.umfragen.append((s.datum.isoformat(), sitze)); s.umfrage_anteile = roh
-    waehler.amt_setzen(sitze, listen or waehler._START_LISTEN)   # v338 (Befund 106) Bewerber um das Amt nach der Umfrage
+    # v338 (Befund 117, Entscheidung 4.12.) Chance aus dem Schnitt der letzten 3 Umfragen, für die Listen von heute
+    um3 = s.umfragen[-3:]; ls_ = listen or waehler._START_LISTEN
+    schnitt = {L: sum(u[1].get(L, 0) for u in um3) / len(um3) for L in ls_}
+    waehler.amt_setzen(schnitt, ls_)
     # v338 (neue Lücke 107) Sitze je Partei in der letzten Umfrage, für Kreditrahmen neuer Listen und Kosten gemeinsamer Listen.
     # Listensitze nach den Knessetsitzen der Partner geteilt, plus ein halber je Partner (Ü)
     from . import finanzen as _FI
@@ -279,6 +283,7 @@ def woche(s):
         from . import buendnis; buendnis.pruefen(s)   # v338 (Lücke 9) Anschluss und Fusion
     politiker.woche(s, s.zufall)
     # Öffentliche Umfrage alle 4 Wochen, in der Wahlkampffrist jede Woche (v337 F)
+    waehler.AMT_AKTIV[0] = bool(getattr(s, "wk", None))   # v338 (Befund 117) Bonus für das Amt nur im Wahlkampf
     if (s.datum.toordinal() % 28 < 7 or getattr(s, "wk", None)): umfrage(s)   # v338 (Lücke 239) auch vor der Wahl 2015
     if True:   # v338 (Lücke 124) wöchentlich statt alle 4 Wochen
         land.haltung_wirkung(s)   # v338 Haltung aus Wirkung und Eigennutz
