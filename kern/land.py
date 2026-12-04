@@ -237,6 +237,45 @@ def quartal(s):
     if L["inflation"] > 3: L["leitzins"] += 0.25
     elif L["inflation"] < 1: L["leitzins"] = max(0.1, L["leitzins"] - 0.25)
 
+def defizit_laufend(s, mehr=0.0):
+    """Defizit des laufenden Jahres in Prozent des BIP nach dem heutigen Stand der Gesetze, gerechnet wie am Jahresende, ohne
+    etwas zu verändern. mehr sind zusätzliche Ausgaben oder fehlende Einnahmen in Mrd. Schekel im Jahr."""
+    L = s.land; wl = L["wlage"] / 66.3; bev = _bev_faktor(s)
+    steuern = 268.5 * wl * bev + sum(v * (verhaeltnis(s, g) - 1) * wl * bev for g, v in STEUER.items() if g in A.G)
+    hilfe = 10.0 * (1.0 if beziehung(s, "USA") >= 40 else beziehung(s, "USA") / 40)
+    reg_ = W.M.D["regionen"]; mt = {m: sum(R["wb"] * R["anteile"].get(m, 0) for R in reg_.values()) for m in MIL}
+    erw = sum(mt[m] * (PROFIL[m]["an"] + PROFIL[m]["se"]) for m in MIL) / max(1.0, sum(mt.values()))
+    steuern += 60.0 * wl * bev * (erw / getattr(s, "_erwerb0", erw) - 1)
+    ein = steuern + hilfe + 0.019 * 1140.0 * wl * bev
+    aus = (325.7 - 30.6) * bev + sum(v * (verhaeltnis(s, g) - 1) for g, v in BUDGET.items() if g in A.G)
+    if s.erledigt.get("Berufsarmee") == 1: aus += 8.0 * bev
+    if "Budget der Nachrichtendienste" in A.G: aus += ([3.5, 7.0, 14.0][_opt_index(s, "Budget der Nachrichtendienste")] - 7.0) * bev
+    aus += L.get("kzk_kosten", 0.0)
+    for g, mrd in STUFEN_AUSGABEN.items():
+        if g in A.G: aus += mrd * stufen(s, g) * bev
+    if opt_name(s, "Kernfächer an ultraorthodoxen Schulen") == "volle Förderung": aus += 0.5 * bev
+    if getattr(s, "cannabis_ab", None) and s.datum >= s.cannabis_ab: ein += 1.0 * bev
+    if gas_foerdert(s): ein += 2.0 * bev
+    schuld_mrd = L["schuld"] / 100 * L["bip"]
+    aus += schuld_mrd * (L["zins_schnitt"] if schuld_mrd > 0 else 2.0) / 100
+    return (aus + mehr - ein) / (1140.0 * wl * bev) * 100
+
+def kosten_schritt(s, g, d):
+    """Was ein Schritt des Gesetzes g in Richtung d den Haushalt im Jahr kostet, in Mrd. Schekel (0, wenn er nichts kostet oder
+    Geld bringt). Budgets und Steuern ein Zehntel ihres Betrags je Schritt, das Budget der Nachrichtendienste nach seinen Stufen."""
+    if g in BUDGET: return 0.1 * BUDGET[g] if d > 0 else 0.0
+    if g in STEUER: return 0.1 * STEUER[g] * (s.land["wlage"] / 66.3) * _bev_faktor(s) if d < 0 else 0.0
+    if g == "Budget der Nachrichtendienste" and g in A.G:
+        st = [3.5, 7.0, 14.0]; i = _opt_index(s, g); j = max(0, min(2, i + (1 if d > 0 else -1)))
+        return max(0.0, st[j] - st[i]) * _bev_faktor(s)
+    return 0.0
+
+def bezahlt(s, g, d):
+    """Ein Schritt, der den Haushalt belastet, ist bezahlt, wenn das Defizit des laufenden Jahres mit ihm unter 3 % bleibt. Die
+    Regierung rechnet mit dem laufenden Haushalt und nicht mit dem Abschluss des Vorjahrs."""
+    k = kosten_schritt(s, g, d)
+    return k <= 0 or defizit_laufend(s, k) < 3.0
+
 def jahresende(s):
     """Haushalt, Schuld, Rating und Folge des Defizits."""
     L = s.land

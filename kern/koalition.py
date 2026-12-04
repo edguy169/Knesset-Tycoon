@@ -189,7 +189,7 @@ def einbringen(s):
         # v334: ein Gesetz unter Druck höchstens einmal im Jahr, Erhöhungen von Budgets nur, wenn sie bezahlt sind (Defizit unter 3 %) (S)
         zuletzt = getattr(s, "druck_zuletzt", {})
         druck = [(g, d) for g, d in druck if not (g in zuletzt and s.datum < zuletzt[g])
-                 and not (d > 0 and g in LD.BUDGET and s.land["defizit"] >= 3)]
+                 and LD.bezahlt(s, g, d)]
         sperre = getattr(s, "druck_sperre", {})
         def gesperrt_(g, d):
             return (g in sperre and d == -sperre[g][1]
@@ -202,14 +202,16 @@ def einbringen(s):
         will_wahl = anreiz.get(f, 0) > 0   # v338 (Lücke 101) will die Partei wählen, fällt die Prüfung weg
         for partei, person in innen:
             normal = [(g, _richtung_p(s, partei, g)) for g in reihenfolge(s, partei, ress)]
-            normal = [(g, d) for g, d in normal if d and not gesperrt_(g, d)]
+            # auch aus eigenem Antrieb bringt eine Regierungspartei nur ein, was bezahlt ist (Defizit des laufenden Jahres mit dem
+            # Schritt unter 3 %). Ein Defizit über 3 % kostet am Jahresende jeden Partner 20 Punkte Zufriedenheit und alle Wähler
+            normal = [(g, d) for g, d in normal if d and not gesperrt_(g, d) and LD.bezahlt(s, g, d)]
             # v338 (Befund 122, Entscheidung 4.12.) ein Partner darf auch ein Gesetz aus einem fremden Ressort einbringen, mit Zustimmung
             # dessen, der es hält, des Ministerpräsidenten und eines zweiten Ressorts. Eigene zuerst
             fremd_ok = ress != "alle"   # v338 (Entscheidung 4.12.) ohne Grenze je halbes Jahr, kleine Parteien sind ohnehin selten dran
             if fremd_ok:
                 fr_r = sorted({r for r, h in halter.items() if h not in (None, f) and r != "Amt des Ministerpräsidenten"})
                 fr_ = [(g, _richtung_p(s, partei, g)) for g in reihenfolge(s, partei, fr_r)]
-                normal += [(g, d) for g, d in fr_ if d and not gesperrt_(g, d) and (g, d) not in normal]
+                normal += [(g, d) for g, d in fr_ if d and not gesperrt_(g, d) and (g, d) not in normal and LD.bezahlt(s, g, d)]
             # v335: unter einer neuen Regierung in Washington darf sie zurück bis zur Stufe vor dem Druck, den auslösenden Schritt
             # erst mit einer neuen eigenen Koalition (Ü: über die Koalition als Sperre, da der Schritt die Rücknahme umkehrt)
             kand = (druck if person is None else []) + normal
@@ -727,7 +729,7 @@ def woche(s, neuwahl):
                 if g_ not in GZ.A.G or (s.laufend and s.laufend[1] == g_) or not GZ.bedingung_ok(s, g_, r_): continue
                 # v338 (Befund 93) auch im Notfall dasselbe Gesetz unter Druck höchstens einmal im Jahr, ein Budget nur bei Defizit unter 3 %
                 if g_ in getattr(s, "druck_zuletzt", {}) and s.datum < s.druck_zuletzt[g_]: continue
-                if r_ > 0 and g_ in _LDN.BUDGET and s.land["defizit"] >= 3: continue
+                if not _LDN.bezahlt(s, g_, r_): continue
                 if GZ.A.G[g_]["ressort"] in halter_ and halter_[GZ.A.G[g_]["ressort"]] is None: continue   # v338 (Abweichung 120)
                 h_ = halter_.get(GZ.A.G[g_]["ressort"]) or koal_[0]
                 if h_ not in koal_: continue
