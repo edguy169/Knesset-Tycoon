@@ -53,6 +53,8 @@ def main(sw):
     unr = [x[1].split(" (")[0][8:] for x in s.chronik if x[1].startswith("Unruhen ") and not x[1].endswith("enden")]
     res["unruhen"] = len(unr); res["unruhen_milieu"] = {m: unr.count(m) for m in set(unr)}
     res["abspaltungen"] = sum(1 for x in s.chronik if "spaltet sich ab" in x[1])
+    res["likud_pos"] = {k: round(v) for k, v in (sys.modules["abgeleitet"].POS.get("Likud") or {}).items()}
+    res["haltungen"] = sum(1 for x in s.chronik if "ändert die Haltung" in x[1])
     res["wechsel"] = sum(1 for x in s.chronik if " wechselt von " in x[1])
     res["haltung_likud"] = sum(1 for x in s.chronik if x[1].startswith("Likud ändert die Haltung"))
     res["ziel_tausch"] = [x[0] + " " + x[1] for x in s.chronik if "als Zielmilieu auf" in x[1]]
