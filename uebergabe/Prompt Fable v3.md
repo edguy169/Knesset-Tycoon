@@ -24,11 +24,11 @@ DER WICHTIGSTE BEFUND BISHER
 Der Ausgangswert gleicht 2015 aus, was das Modell nicht selbst erklärt, und halbiert sich bei jeder Wahl. Danach entscheidet nur der Rest des Modells. Ohne Ausgangswert erklärt das Modell die Zionistische Union nur zur Hälfte und macht Kulanu zu stark (Tabelle in der Problemliste). Höheres Gewicht der Positionen und engere Schmerzgrenzen machen Kulanu dort stärker, nicht schwächer. Das betrifft die Probleme 1, 3, 5 und 6. Ein guter Weg ist, Änderungen immer auch am Bild ohne Ausgangswert zu messen (uebergabe/diag/m_null.py).
 
 OFFEN BEI PASCAL
-Zu P neu (Ausgangswert je Partei und Milieu statt je Liste), Gewicht der Positionen, M2 (engere Schmerzgrenze der Pragmatischen) und Bindung liegt ein Vorschlag bei ihm (P neu einbauen, Gewicht bleibt 2,6, M2 nicht, Bindung 1,5 testen). Frag ihn nach seiner Entscheidung, bevor du daran arbeitest. Ebenso offen ist, ob eine Protestpartei der Ultraorthodoxen einen Rat oder einen Rabbiner bekommt.
+Zu P neu (Ausgangswert je Partei und Milieu statt je Liste), Gewicht der Positionen, M2 (engere Schmerzgrenze der Pragmatischen) und Bindung liegt ein Vorschlag bei ihm (P neu einbauen, Gewicht bleibt 2,6, M2 nicht, Bindung 1,5 testen). Du darfst davon abweichen, wenn deine Messungen etwas Besseres zeigen. Ebenso offen ist, ob eine Protestpartei der Ultraorthodoxen einen Rat oder einen Rabbiner bekommt.
 
 REGELN FÜR DIE ARBEIT
-1. Der Code muss das Konzeptdoc 1 zu 1 widerspiegeln. Jede Änderung einer Regel, Formel oder Zahl braucht eine passende Änderung im Doc. Das Doc ändert nur Pascal oder der andere Claude, der es pflegt. Schreib jede vorgeschlagene Doc-Änderung als Suchen und Ersetzen (alter Text, neuer Text, Abschnitt) in uebergabe/doc_aenderungen.md.
-2. Regeln werden erst nach Pascals Entscheidung geändert. Vorher darfst du alles messen, in Prüfskripten ausprobieren und vorschlagen. Prüfskripte legst du unter uebergabe/diag/ ab.
+1. Keine Sonderwege. Das ist die einzige harte Grenze für deine Lösungen. Keine Regel, die nur für eine bestimmte Partei, Person, Wahl oder ein bestimmtes Datum gilt, und kein Wert, der eine Partei gezielt an einen Platz schiebt. Alles andere darfst du ändern, wenn es dem Ergebnis dient, auch Formeln, Zahlen und ganze Mechanismen.
+2. Der Code muss am Ende das Konzeptdoc 1 zu 1 widerspiegeln. Das Doc ändert nur Pascal oder der andere Claude, der es pflegt. Schreib deshalb jede Änderung einer Regel, Formel oder Zahl als Suchen und Ersetzen (alter Text, neuer Text, Abschnitt) in uebergabe/doc_aenderungen.md, mit einem Satz in einfachen Worten, warum. Auf deinem Branch darfst du frei ändern, Pascal entscheidet beim Übernehmen nach main.
 3. 100 % Improvisierverbot. Bevor du etwas über das Konzept oder den Code behauptest, schau im Doc und im Code nach. Nichts behaupten, was nur sinnvoll klingt.
 4. Kritisches Feedback zuerst. Wenn eine Idee von Pascal oder aus der Problemliste nach deinen Messungen nicht trägt, sag das mit Zahlen und mach einen Gegenvorschlag. Keine Ausreden, keine Erklärungen zu eigenen Fehlern, einfach korrigieren.
 5. Entscheidungen erklärst du in einfachen Worten, worum es im Spiel geht, immer mit einem Vorschlag. Keine Fragen, deren Antwort im Doc steht oder die mit gesundem Menschenverstand klar sind.
@@ -39,9 +39,6 @@ REGELN FÜR DIE ARBEIT
 10. Etwa stündlich ein kurzer Zwischenstand, wenn es den Ablauf nicht unterbricht. Berichte mit Versionsnummer im Namen (v1, v2) unter uebergabe/berichte/ ablegen.
 
 VORGEHEN
-- Ein Problem nach dem anderen, Reihenfolge nach Vorrang in der Problemliste. Probleme, die an derselben Ursache hängen (Ausgangswert), zusammen ansehen.
-- Erst messen (Zerlegung des Nutzens mit fenster4.py, Flüsse mit fluss.py, Bild ohne Ausgangswert), dann Ursache benennen, dann Mechanismus vorschlagen, dann im Prüfskript zeigen, was er bewirkt, auch an 2015 und ohne Ausgangswert. Erst nach Pascals Zustimmung in den Code und den Vorschlag für das Doc.
-- Nach jeder eingebauten Änderung Verlaufstest und Vergleich mit v49.
-- Pflege die Problemliste weiter (neue Version, v2, v3) mit dem, was du lernst, auch mit dem, was nicht funktioniert hat.
+Wie du vorgehst, entscheidest du selbst, ob ein Problem nach dem anderen oder alles zusammen. Es zählt nur das Ergebnis. Hilfreich war bisher, erst zu messen und dann zu ändern (Zerlegung des Nutzens mit fenster4.py, Flüsse mit fluss.py, Bild ohne Ausgangswert), und jede Änderung auch an 2015 und im Verlaufstest gegen v49 zu prüfen. Prüfskripte legst du unter uebergabe/diag/ ab. Pflege die Problemliste weiter (neue Version, v2, v3) mit dem, was du lernst, auch mit dem, was nicht funktioniert hat.
 
-Fang damit an, die Unterlagen zu lesen, und gib Pascal dann in wenigen Zeilen deinen Plan für die ersten Probleme, mit dem, was du zuerst messen willst.
+Fang damit an, die Unterlagen zu lesen, und gib Pascal dann in wenigen Zeilen deinen Plan.
