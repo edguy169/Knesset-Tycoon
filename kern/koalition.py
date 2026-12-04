@@ -450,6 +450,11 @@ def neuwahlanreiz(s):
         for L, k in sitze_l.items():
             if L in FRAKTION_DER_LISTE: out_[FRAKTION_DER_LISTE[L]] = out_.get(FRAKTION_DER_LISTE[L], 0) + k
         return out_
+    nach_wahl_ = [_frak(x) for d, x in s.umfragen if d > wahl0]
+    # Bezug sind die ersten drei öffentlichen Umfragen nach der Wahl. Gibt es noch keine sechs Umfragen seit der Wahl, wartet jede Partei
+    basis = None
+    if len(nach_wahl_) >= 6:
+        b3 = nach_wahl_[:3]; basis = {g: sum(r.get(g, 0) for r in b3) / 3 for g in set().union(*b3)}
     def eigene(f):
         """v338 (Lücke 32) jede Partei rechnet mit ihrer eigenen Umfrage, sonst mit der öffentlichen. v338 (Befund 101) mit dem Mittel
         der letzten drei Umfragen seit der letzten Wahl, eigene vor öffentlichen. Gibt es noch keine drei, rechnet sie mit den
@@ -463,14 +468,25 @@ def neuwahlanreiz(s):
             for d, sitze_l in reversed(s.umfragen):
                 if len(reihe) >= 3 or d <= wahl0: break
                 reihe.append(_frak(sitze_l))
-        if len(reihe) < 3: return dict(sz)
+        if len(reihe) < 3 or basis is None: return dict(sz)
         alle_f = set().union(*reihe)
-        return {g: sum(r.get(g, 0) for r in reihe) / len(reihe) for g in alle_f}
+        pf_ = {g: sum(r.get(g, 0) for r in reihe) / len(reihe) for g in alle_f}
+        # Erwartete Sitze sind die jetzigen Sitze plus die Veränderung der Umfragen seit den ersten drei Umfragen nach der Wahl.
+        # Zwischen den Wahlen zeigen die Umfragen die aufrichtige Wahl, am Wahltag stärken die Wähler die Bewerber um das Amt
+        # (Wahl des Regierungschefs). Die große Partei steht deshalb in jeder Umfrage unter ihren Sitzen und die kleinen darüber,
+        # ohne dass sich etwas bewegt hat. Wer Umfrage gegen Sitze rechnet, sieht einen Gewinn, den es am Wahltag nicht gibt.
+        # Eine Fraktion, die es bei den ersten Umfragen noch nicht gab, rechnet mit der Umfrage selbst
+        return {g: (max(0.0, sz.get(g, 0) + pf_[g] - basis[g]) if g in basis else pf_[g]) for g in alle_f}
+    # Lager des Ministerpräsidenten in erwarteten Sitzen, dieselbe Rechnung mit den letzten drei öffentlichen Umfragen
+    lager_erw = sum(n_ for f_, n_ in sz.items() if f_ == kopf or _V.LAGER.get((f_, kopf)))
+    if basis is not None:
+        l3 = nach_wahl_[-3:]; jetzt_ = {g: sum(r.get(g, 0) for r in l3) / 3 for g in set().union(*l3)}
+        lager_erw = sum((max(0.0, sz.get(g, 0) + v - basis[g]) if g in basis else v) for g, v in jetzt_.items() if g == kopf or _V.LAGER.get((g, kopf)))
     for f, n in sz.items():
         if not n: continue
         tg = TG[_V.CH[f]["typ"]]
         im_lager = f == kopf or _V.LAGER.get((f, kopf))
-        chance = (1.0 if lager_poll >= 61 else 0.5) if im_lager else 0.2
+        chance = (1.0 if lager_erw >= 61 else 0.5) if im_lager else 0.2
         pf = eigene(f); neu_s = pf.get(f, 0)
         if f in koal and f != kopf: chance *= 0.5   # v337 (67) wer bricht, weiß nicht, ob man ihn danach noch nimmt (S)
         # v338 (Befund 101, Entscheidung vom 3. Dezember 2026) der Kopf hat am meisten zu verlieren, er rechnet wie ein brechender Partner nur mit der halben
