@@ -395,7 +395,7 @@ def sicherheit(s, rnd):
     zwischenfaelle(s, rnd)
     einsatz(s, rnd); einheit_pruefen(s)
 
-def _anlass(s, staerke, ziel, rakete=False):
+def _anlass(s, staerke, ziel, rakete=False, welle=False):
     if staerke >= 20 and ziel == "Judäa und Samaria":
         from . import themen; themen.setze_thema(s, "Todesstrafe", "Anschlag", 4 * (1 if staerke < 50 else 2))
     # v338 (Lücke 258, Doc Sicherheitslage) jeder Zwischenfall setzt seine Stärke als Reiz, Raketen über die Abwehr. Die Regel
@@ -403,7 +403,7 @@ def _anlass(s, staerke, ziel, rakete=False):
     if staerke > 0: lage_reiz(s, ziel, staerke, rakete=rakete)
     """Zwischenfall auf der Skala des Anlasses merken (Stärke 0 bis 100, letzte 4 Wochen) und die Stimmung auf Sicherheit
     Richtung harte Linie schieben (Strömungen und Ereignisse). Ärger gegen die Regierung gibt es nur über ihre Antwort (v325)."""
-    s.anlaesse.append([s.datum, ziel, staerke])
+    s.anlaesse.append([s.datum, ziel, staerke, welle])
     k = ("stimmung", ziel)
     if staerke >= 20 and not (s.sperre.get(k) and s.datum < s.sperre[k]):
         s.sperre[k] = s.datum + datetime.timedelta(weeks=4)
@@ -416,20 +416,23 @@ def anlass_seit(s, ziel, wochen):
     return max([a[2] for a in s.anlaesse if a[1] == ziel and a[0] > grenze] or [0.0])
 
 def anlass(s, ziel):
-    """Höchste Stärke der letzten vier Wochen plus 5 je weiterem Zwischenfall ab Stärke 20, höchstens 100."""
+    """Höchste Stärke der letzten vier Wochen plus 5 je weiterem Zwischenfall ab Stärke 20, höchstens 100.
+    v338 (Entscheidung vom 4. Dezember 2026) eine Anschlagswelle stapelt sich nicht. Die Stärke einer Woche kleiner Anschläge
+    enthält ihre Zahl schon über den Logarithmus, weitere Wochen derselben Welle zählen deshalb nicht noch einmal +5. Das +5 gilt
+    für eigene Ereignisse (großer Anschlag, Raketenrunde)."""
     grenze = s.datum - datetime.timedelta(weeks=4)
-    st = sorted([a[2] for a in s.anlaesse if a[1] == ziel and a[0] > grenze], reverse=True)
-    if not st: return 0.0
-    return min(100.0, st[0] + 5 * len([x for x in st[1:] if x >= 20]))
+    al = sorted([a for a in s.anlaesse if a[1] == ziel and a[0] > grenze], key=lambda a: -a[2])
+    if not al: return 0.0
+    return min(100.0, al[0][2] + 5 * len([a for a in al[1:] if a[2] >= 20 and not (len(a) > 3 and a[3])]))
 
 def _wichtig(s, a, w):
     try:
         from . import wichtigkeit; wichtigkeit.anlass(s, a, w)
     except AttributeError: pass
 
-def _anschlag_aerger(s, staerke, ort, rakete=False):
+def _anschlag_aerger(s, staerke, ort, rakete=False, welle=False):
     _wichtig(s, "S", 0.004 * staerke)   # v337 (Lücke 6) Anschlag oder Rakete, Stärke 100 hebt Sicherheit um 0,4 (S)
-    return _anlass(s, staerke, ort, rakete)
+    return _anlass(s, staerke, ort, rakete, welle)
 
 def _alt_aerger(s, staerke, ort):
     """Ärger gegen die Regierung nach Stärke des Ereignisses, 2,5 bis 15 (Laune und Tempo).
@@ -454,7 +457,7 @@ def zwischenfaelle(s, rnd):
                 x = 0.006 * q * q * (1 - aufk / 2) + 4 * 0.0004 * q * q * (1 - 0.8 * aufk)
                 st = 10 if x < 1 else min(30, 10 * (1 + math.log2(x)))
                 if x >= 1 or rnd.random() < x:
-                    s.monatsbilanz["anschlaege"] += 1; _anschlag_aerger(s, st, e)
+                    s.monatsbilanz["anschlaege"] += 1; _anschlag_aerger(s, st, e, welle=True)
                     if st > 10: s.melde(f"Anschlagswelle {e}, Stärke {st:.0f}")
         if True:
             gross = s.sperre.get(("gross", e))

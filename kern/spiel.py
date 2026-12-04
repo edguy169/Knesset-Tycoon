@@ -31,6 +31,7 @@ def neues_spiel(startwert=0):
     from . import wichtigkeit; wichtigkeit.neu(s)
     from . import beliebtheit; beliebtheit.neu(s); waehler.chefs_setzen(s, start=True); s.sitze_vor_wahl = dict(finanzen.STICHTAG_2015)
     from . import wahlkampf; wahlkampf.kalibrieren(s)
+    waehler.AMT_KAND[:] = list(waehler.AMT_START)   # v338 (Befund 106) Bewerber zum Start wie bei der Eichung
     # v338 (Lücke 271, Doc 4806) 2015 bekam Livni in der Zionistischen Union die Rotation im Amt des Ministerpräsidenten mit Herzog
     s.listen_rotation = [(("Awoda", "Hatnua"), "Awoda", "Hatnua", "rot_mp")]
     return s
@@ -66,6 +67,7 @@ def umfrage(s, befragte=500):
     t = sum(roh.values()); roh = {L: a / t for L, a in roh.items()}
     sitze = wahl.knessetwahl(roh, waehler.ANDERE_ANTEIL, waehler.ABKOMMEN)
     s.umfragen.append((s.datum.isoformat(), sitze)); s.umfrage_anteile = roh
+    waehler.amt_setzen(sitze, listen or waehler._START_LISTEN)   # v338 (Befund 106) Bewerber um das Amt nach der Umfrage
     # v338 (neue Lücke 107) Sitze je Partei in der letzten Umfrage, für Kreditrahmen neuer Listen und Kosten gemeinsamer Listen.
     # Listensitze nach den Knessetsitzen der Partner geteilt, plus ein halber je Partner (Ü)
     from . import finanzen as _FI
@@ -139,7 +141,7 @@ def _nach_wahl(s, anteile):
     from . import beliebtheit
     beliebtheit.wahl(s, getattr(s, "sitze_vor_wahl", {}) or {}, s.sitze_parteien); s.sitze_vor_wahl = dict(s.sitze_parteien)
     waehler.bindung_nach_wahl(getattr(s, "listen", None) if getattr(s, "listen_neu", False) else waehler._START_LISTEN)
-    if getattr(s, "wahlen_gezaehlt", 0) >= 1: waehler.ausgangswert_halbieren()
+    if getattr(s, "wahlen_gezaehlt", 0) >= 1 and "asc_halb" not in AUS: waehler.ausgangswert_halbieren()   # Testschalter asc_halb
     # v338 (Lücke 9) Sitze je Partei für den Bedeutungsverlust, gescheitert ist, wer allein mit mindestens 1,5 % antrat (S)
     from . import buendnis
     s.sitze_hist = getattr(s, "sitze_hist", []) + [dict(s.sitze_parteien)]   # (S) Bezug sind nur Wahlen im Spiel, 2013 zählt nicht

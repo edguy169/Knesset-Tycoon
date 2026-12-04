@@ -100,6 +100,8 @@ def setze(f, asc):
     if WIRK: Q["wirk"] = [WIRK.get(p, 0.0) for p in PARTEIEN]   # v337 (C) Wirksamkeit
     if AKT: Q["zusatz"] = (UT[0] * GOV + UT[1] * TOP).tolist()
     if ZUSATZ is not None: Q["zusatz"] = ZUSATZ.tolist()   # Laune bei der Wahl (Spielkern)
+    if AMT_KAND and "amt" not in _os_aus():   # v338 (Befund 106) Wahl des Regierungschefs
+        Q["zusatz"] = (np.array(Q["zusatz"]) if Q.get("zusatz") is not None else 0.0) + amt_matrix()
     R1 = M.gleichgewicht(Q, V)
     if V2 is not None:
         if AUSN_FREI == "patronage3":
@@ -123,6 +125,35 @@ ASC_START = {L: X["P"]["asc"][L] for L in LN}
 
 ASC_AKTUELL = None   # Ausgangswerte der aktuellen Listen
 ZUSATZ = None   # Nutzen je Gruppe und Partei aus der Laune, gesetzt vom Modul milieus
+
+# v338 (Befund 106, Entscheidung vom 4. Dezember 2026) Wahl des Regierungschefs. Wähler stärken im eigenen Lager die Partei, die den
+# Ministerpräsidenten stellen kann (strategisches Wählen, Cox 1997, Israel 2015). Bewerber sind die beiden stärksten Listen der letzten
+# öffentlichen Umfrage, ihre Chance ist Sitze zum Quadrat durch die Summe der Quadrate (Ü). Jede Gruppe gibt den Bonus Beta mal Chance
+# dem Bewerber, den sie wählen würde (Vorauswahl, Verhältnis zum Milieu mindestens 0) und der ihr inhaltlich näher steht. Gebunden an
+# Lage und Position, nicht an eine Partei
+AMT_BETA = 0.8   # (S) geeicht an den Nationalreligiösen 2015, Jüdisches Heim 54 %, Likud 22 %
+AMT_KAND = []    # [(Partei, Chance), ...]
+AMT_START = []
+def amt_setzen(sitze, listen=None):
+    listen = listen or LISTEN
+    top = sorted(((k, L) for L, k in sitze.items() if L in listen and listen[L]), reverse=True)[:2]
+    if len(top) < 2 or top[0][0] <= 0: AMT_KAND[:] = []; return
+    q = sum(k * k for k, L in top) or 1.0
+    AMT_KAND[:] = [(listen[L][0], k * k / q) for k, L in top]
+def amt_matrix():
+    Z = np.zeros((len(GRUPPEN), len(PARTEIEN)))
+    if not AMT_KAND or AMT_BETA == 0: return Z
+    for g in range(len(GRUPPEN)):
+        best = None
+        for p, c in AMT_KAND:
+            if p not in PARTEIEN: continue
+            j = PARTEIEN.index(p); ok = V["ok"][g, j]; w = V["wts"][g]
+            if V["rel"][g, j] < 0 or not ok.any(): continue
+            nah = float((np.where(ok, V["issue"][g, j], 0.0) * w).sum() / max(1e-9, (w * ok).sum()))
+            if best is None or nah > best[0]: best = (nah, j, c)
+        if best: Z[g, best[1]] = AMT_BETA * best[2]
+    return Z
+
 
 def anteile_land(asc=None, vg=None):
     """Stimmenanteile je Liste (Summe 1, ohne andere Listen) für das ganze Land."""

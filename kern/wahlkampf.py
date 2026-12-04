@@ -221,6 +221,9 @@ def kalibrieren(s):
         sicht = dict(W.SICHT); W.SICHT.clear(); R = W.M.R; W.M.R = None
         ziel, _ = W.anteile_land(asc=W.ASC_START); W.ZIEL_2015 = ziel
         W.SICHT.update(sicht)
+    # v338 (Befund 106) Bewerber um das Amt zum Start aus dem Ziel 2015, danach wird mit ihnen geeicht
+    from . import wahl as _wa
+    W.amt_setzen(_wa.knessetwahl(ziel, W.ANDERE_ANTEIL, []), W._START_LISTEN); W.AMT_START[:] = list(W.AMT_KAND)
     t = s.termine["knesset"]
     start(s, W._START_LISTEN, t)
     tag = s.datum
@@ -228,7 +231,7 @@ def kalibrieren(s):
     while s.datum <= t:
         woche(s); s.datum += datetime.timedelta(days=7)
     s.datum = tag
-    for _ in range(14):
+    for _ in range(30):   # v338 (Befund 106) mehr Schritte, der Bonus für das Amt verschiebt die Ausgangswerte stärker
         jetzt, _b = W.anteile_land(asc=W.ASC_START)
         for L in W.LN: W.ASC_START[L] += 0.7 * _m.log(max(float(ziel[L]), 1e-9) / max(float(jetzt[L]), 1e-9))
     W.PARTEI_ASC.clear(); W.PARTEI_ASC.update(W._partei_asc())
