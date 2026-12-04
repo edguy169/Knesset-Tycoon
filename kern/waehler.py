@@ -207,8 +207,17 @@ def _rel_setzen():
     for _ in range(8):
         jetzt, _ = anteile_land(asc=ASC_START)
         for L in LN: ASC_START[L] += 0.7 * _math.log(max(float(ziel[L]), 1e-9) / max(float(jetzt[L]), 1e-9))
-    _partner_binden(); _partner_eichen(ziel, runden=0)
+    _chef_statt_start(); V = vorb(P); _partner_binden(); _partner_eichen(ziel, runden=0)
     PARTEI_ASC.clear(); PARTEI_ASC.update(_partei_asc())
+
+def _chef_statt_start():
+    """v338 (Entscheidung vom 4. Dezember 2026) die Eichung rechnet wie das Spiel. Auf den Listen von 2015 wirkt für jeden Partner außer
+    dem Kopf sein eigener Chef als Kandidat (wie in setze_listen). Vorher fehlte das in der Eichung, im Spiel zog Uri Ariel Tkuma um 0,67 herunter"""
+    for L, ps in _START_LISTEN.items():
+        if len(ps) < 2: continue
+        kopf = max(ps, key=lambda p: (SCHLUESSEL.get(p, 0), PARTEI_ASC.get(p, 0.0)))
+        for p in ps:
+            if p != kopf and p in _CHEFS: _mm.CHEF_STATT[p] = _CHEFS[p]
 
 def _partner_binden():
     """v338 (Entscheidung vom 4. Dezember 2026) Wer 2015 an eine gemeinsame Liste gebunden war, hing an der Liste, nicht an einem

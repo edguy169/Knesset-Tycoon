@@ -71,14 +71,22 @@ def obergrenze(p):
     # v338 (Entscheidung vom 4. Dezember 2026, O2) der Parteichef ohne Amt wächst nach der Stärke seiner Partei (Sitze in der Knesset),
     # ab 15 bis 80, ab 10 bis 70, ab 7 bis 60, ab 4 bis 50, mit 1 bis 3 bis 40, ohne Sitz wie ohne Amt bis 30 (S). Vorher wuchs jeder
     # Parteichef bis 70, auch Marzel als Chef von Otzma ohne Sitz
-    if p["chef"]:
-        s_ = _SPIEL[0]; pt = p.get("partei")
-        n = ((getattr(s_, "sitze_vor_wahl", None) or {}).get(pt) or (getattr(s_, "sitze", None) or {}).get(pt) or 0.0) if s_ is not None else 0.0
-        return 80 if n >= 15 else 70 if n >= 10 else 60 if n >= 7 else 50 if n >= 4 else 40 if n >= 1 else 30
+    if p["chef"]: return grenze_partei(p.get("partei"))
     if a == "Bürgermeister": return 70 if p.get("heimat") in ("Jerusalem", "Tel Aviv-Jaffa", "Haifa") else 55   # v338 (Lücke 65, Abweichung) übrige Städte 55
     if a == "Vorsitz Regionalrat": return 45
     if a == "Vize-Bürgermeister": return 35
-    return 30
+    # v338 (Entscheidung vom 4. Dezember 2026) ohne Amt 30 unter der Grenze des Chefs nach Parteistärke, mindestens 30. In einer Partei
+    # ohne Sitz und ohne Partei bis 20 (Prominente liegen ohnehin darüber und sinken nur langsam)
+    if not p.get("partei"): return 20
+    g = grenze_partei(p["partei"])
+    return 20 if g <= 30 else max(30, g - 30)
+
+def grenze_partei(pt):
+    """v338 (Entscheidung vom 4. Dezember 2026, O2) Grenze des Parteichefs ohne Amt nach Sitzen der Partei in der Knesset, ab 15 bis 80,
+    ab 10 bis 70, ab 7 bis 60, ab 4 bis 50, mit 1 bis 3 bis 40, ohne Sitz bis 30 (S)"""
+    s_ = _SPIEL[0]
+    n = ((getattr(s_, "sitze_vor_wahl", None) or {}).get(pt) or (getattr(s_, "sitze", None) or {}).get(pt) or 0.0) if s_ is not None else 0.0
+    return 80 if n >= 15 else 70 if n >= 10 else 60 if n >= 7 else 50 if n >= 4 else 40 if n >= 1 else 30
 
 # ---- Ämter nach einer Regierungsbildung (Übergangen, Anspruch nach Erwartung, v316) ----
 def aemter(s):
@@ -436,11 +444,9 @@ def abstimmung(s, partei, a, b, rnd, abzug=True):
 
 def rat(s):
     """v338 (Lücke 41) Parteien mit religiösem Rat, zum Start Shas, UTJ und als Ausnahme Ra'am."""
+    # v338 (Entscheidung vom 4. Dezember 2026) Yachad hat als Abspaltung von Shas (2014) einen Rat (Meir Mazuz), nach der Regel für
+    # Abspaltungen von Parteien mit Rat. Wie viele ihm folgen, trägt die Bindung
     if not hasattr(s, "rat"): s.rat = {"Shas", "UTJ", "Ra'am", "Yachad"}
-    # v338 (Entscheidung vom 4. Dezember 2026) der Rat von Yachad (Meir Mazuz) hängt an Yishai. Ist er nicht mehr Chef, ist der Rat weg
-    if "Yachad" in s.rat:
-        ch_ = next((p for p in getattr(s, "politiker", []) if p.get("partei") == "Yachad" and p.get("chef") and p.get("status") == "aktiv"), None)
-        if ch_ is not None and ch_.get("name") != "Eli Yishai": s.rat.discard("Yachad"); s.melde("Yachad verliert mit Yishai den Rat von Meir Mazuz")
     import kern.modell as _MM
     if _MM.RAT != s.rat: _MM.RAT.clear(); _MM.RAT.update(s.rat)
     return s.rat
