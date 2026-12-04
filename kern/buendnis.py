@@ -62,6 +62,8 @@ def pruefen(s):
     if not vl: return
     LE.einstellen(s, {p: v for p, v in V.items() if v >= 0.3})
     um = _sitze_umfrage(s, V); gr = lambda x: (um.get(x, 0.0), V.get(x, 0.0))   # Größe nach den öffentlichen Umfragen
+    from . import politiker as _POr
+    _rat = set(_POr.rat(s))
     for p in sorted(vl, key=lambda x: V[x]):
         if p in RUHEND or p not in B.V: continue
         best = None
@@ -69,6 +71,11 @@ def pruefen(s):
             if q == p or q in RUHEND: continue
             art = "fusion" if q in vl else "anschluss"
             if art == "anschluss" and gr(q) <= gr(p): continue
+            # v338 (Entscheidung vom 4. Dezember 2026) Klientelparteien gehen nur mit Klientelparteien desselben Milieus zusammen,
+            # Parteien mit einem Rat gar nicht, sie halten ihre Wähler über Rat und Milieu
+            if p in _rat or q in _rat: continue
+            kp, kq = A.TYP.get(p) == "Klientel", A.TYP.get(q) == "Klientel"
+            if (kp or kq) and not (kp and kq and set(A.ZIEL.get(p) or []) & set(A.ZIEL.get(q) or [])): continue
             # v338 (Abweichung 9) keine Beschränkung auf das eigene Lager (steht nicht im Doc), das Lager zählt in der Summe
             s.verdeckt_paar = getattr(s, "verdeckt_paar", {}); k = tuple(sorted((p, q)))
             if k not in s.verdeckt_paar: s.verdeckt_paar[k] = 0.5 * (s.zufall.uniform(-10, 10) + s.zufall.uniform(-10, 10))
