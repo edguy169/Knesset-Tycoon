@@ -198,8 +198,25 @@ def _rel_setzen():
     for _ in range(8):
         jetzt, _ = anteile_land(asc=ASC_START)
         for L in LN: ASC_START[L] += 0.7 * _math.log(max(float(ziel[L]), 1e-9) / max(float(jetzt[L]), 1e-9))
-    _partner_eichen(ziel)
+    _partner_binden(); _partner_eichen(ziel, runden=0)
     PARTEI_ASC.clear(); PARTEI_ASC.update(_partei_asc())
+
+def _partner_binden():
+    """v338 (Entscheidung vom 4. Dezember 2026) Wer 2015 an eine gemeinsame Liste gebunden war, hing an der Liste, nicht an einem
+    Partner. In jedem Zielmilieu, das mehrere Partner ansprechen, bekommen sie deshalb dieselbe Bindung wie der stärkste von ihnen.
+    Wen der Wähler auf der Liste nimmt, entscheiden Position, Kandidat und der Listenschlüssel (INNEN)."""
+    global VG
+    vg = np.array(VG, float)
+    for L0, ps in _START_LISTEN.items():
+        if len(ps) < 2: continue
+        tot = sum(SCHLUESSEL.get(q, 1) for q in ps)
+        for q in ps: _mm.INNEN[q] = SCHLUESSEL.get(q, 1) / tot
+        for m in {m for q in ps for m in _mm.ZIELMILIEUS.get(q, [])}:
+            mit = [q for q in ps if m in _mm.ZIELMILIEUS.get(q, []) and (m, q) in PAARE]
+            if len(mit) < 2: continue
+            hoch = max(vg[PAARE.index((m, q))] for q in mit)
+            for q in mit: vg[PAARE.index((m, q))] = hoch
+    VG = vg; globals()["VG"] = VG
 
 def _partner_eichen(ziel, runden=40):
     """v338 (Entscheidung vom 4. Dezember 2026) Partner einer Liste von 2015 bekommen ihre eigenen Wähler. Die Bindung jedes Partners

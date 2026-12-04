@@ -139,6 +139,7 @@ def verhaeltnis(m, a, p, anpassen=True):
 
 _WTS_CACHE = []
 _GEO = {}
+INNEN = {}   # v338 (Entscheidung vom 4. Dezember 2026) Anteil am Listenschlüssel der Partner auf einer unveränderten Liste von 2015, gewichtet die Wahl innerhalb der Liste
 KI_HALTUNG = None   # v338 (Befund 105) im Spiel gesetzt, Zustimmung (Partei, Kerninteresse) aus der aktuellen Haltung
 def _WTS():
     if not _WTS_CACHE: _WTS_CACHE.append(np.array([np.prod(z) for z in itertools.product(*([GH_W] * 5))]))
@@ -332,6 +333,7 @@ class Modell:
             if P.get("asc_ziel"):
                 Z = np.array([[1.0 if any(m in ZIELMILIEUS[p] for p in LISTEN[L]) else 0.0 for L in LN] for (m, a) in GRUPPEN])
                 ascv = ascv * Z
+            Umax = U.copy()
             U = U + V["cand"][:, :, None] + ascv[:, :, None]
             fin = np.isfinite(U)
             avail = fin.any(1)  # (G,N)
@@ -341,9 +343,20 @@ class Modell:
             Pr = np.where(S > 0, E / np.where(S > 0, S, 1), 0.0)  # (G,L,N)
             share_L = (Pr * V["wts"][:, None, :]).sum(-1)  # (G,L) Anteil an allen Punkten
             share_P = np.zeros((G, Pn))
+            # v338 (Entscheidung vom 4. Dezember 2026) auch innerhalb einer gemeinsamen Liste wählt jeder mit derselben Streuung wie
+            # zwischen Listen. Der Wert der Liste bleibt der ihrer besten Partei, nur die Aufteilung auf die Partner ist weich. Vorher
+            # bekam jeder Wähler ganz den nächsten Partner, Tkuma hatte bei den gemäßigten Nationalreligiösen 0 % und Otzma als eigene
+            # Liste über die Streuung 11 %, Teil einer Liste zu sein war ein Nachteil
+            tau_ = V["tau"][:, None]
+            ex = np.zeros_like(u); sum_l = np.zeros((G, len(LN), u.shape[2]))
             for j in range(Pn):
                 l = P_LISTE[j]
-                share_P[:, j] = (Pr[:, l] * (best[:, l] == j) * V["wts"]).sum(-1)
+                ex[:, j] = np.where(np.isfinite(u[:, j]), np.exp(np.clip(tau_ * (u[:, j] - np.where(np.isfinite(Umax[:, l]), Umax[:, l], 0.0)), -50, 0)), 0.0) * INNEN.get(PARTEIEN[j], 1.0)
+                sum_l[:, l] += ex[:, j]
+            for j in range(Pn):
+                l = P_LISTE[j]
+                anteil_j = np.where(sum_l[:, l] > 0, ex[:, j] / np.where(sum_l[:, l] > 0, sum_l[:, l], 1.0), 0.0)
+                share_P[:, j] = (Pr[:, l] * anteil_j * V["wts"]).sum(-1)
             if fest:
                 break
             top = share_P.max(1, keepdims=True)
