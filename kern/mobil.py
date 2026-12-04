@@ -58,16 +58,25 @@ def wirksamkeit(s, anteile):
         pf = 0.5 * (1 + math.erf((_SZ.HUERDE * 100 - a) / (1.0 * math.sqrt(2))))
         for p in ps: W.WIRK[p] = -0.4 * pf
 
+UMFRAGE_JAN_2015 = {"Kulanu": 8}   # v338 Sitze in den Umfragen vom Januar 2015 für Parteien ohne Sitz (Globes 28.1.2015, Yachad 0)
+
 def sichtbarkeit(s):
     """v337 (Lücke 5) Eine Partei ohne Sitz in der Knesset zählt nur zum Anteil v, Bekanntheit ihres bekanntesten Politikers
     durch 85 mal (0,5 plus 0,5 mal W durch W plus 50), höchstens 1. W ist ihr Wahlkampfwert im Feld, gemittelt über ihre
-    Zielmilieus (Ü). Sitze sind die der laufenden Knesset."""
+    Zielmilieus (Ü). Sitze sind die der laufenden Knesset.
+    v338 (Entscheidung vom 4. Dezember 2026) sichtbar ist auch, wer in der letzten öffentlichen Umfrage über der Hürde liegt,
+    über solche Parteien berichten die Medien. Beim Start gelten die Umfragen vom Januar 2015 (Kulanu 8 bis 9 Sitze, Globes)."""
     import math
     sitze = getattr(s, "sitze_vor_wahl", None) or {}
     wk = getattr(s, "wk", None)
     W.SICHT.clear()
+    um = s.umfragen[-1][1] if getattr(s, "umfragen", None) else None
+    listen = getattr(s, "listen", None) or W._START_LISTEN
     for p in W.PARTEIEN:
         if sitze.get(p, 0) > 0: continue
+        if um is None:
+            if UMFRAGE_JAN_2015.get(p, 0) > 0: continue
+        elif um.get(next((L for L, ps in listen.items() if p in ps), p), 0) > 0: continue
         bek = max([q.get("bek", 0) for q in s.politiker if q.get("partei") == p and q.get("status") == "aktiv"] or [0])
         w = 0.0
         if wk:

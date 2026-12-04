@@ -58,11 +58,22 @@ def woche(s):
             d = min(p["abnutzung"], 1 / 13); p["abnutzung"] -= d; p["ruhe"] = min(80.0, p["ruhe"] + d)
 
 def wahl(s, alt, neu):
-    """Spitzenkandidat, +1 je gewonnenem Sitz, −1 je verlorenem, höchstens 10."""
+    """Spitzenkandidat, +1 je Sitz über der Erwartung, −1 je Sitz darunter, höchstens 10. v338 (Entscheidung vom 4. Dezember 2026)
+    Erwartung ist der Schnitt der letzten 3 öffentlichen Umfragen, ein erwarteter Verlust ist schon in der Beliebtheit (Lapid 2015).
+    Bei gemeinsamen Listen nach dem Anteil der Partei an den Sitzen der Liste. Ohne Umfrage zu ihrer Liste gelten die alten Sitze."""
     from .politiker import chef
+    um = (getattr(s, "umfragen", None) or [])[-3:]
+    listen = getattr(s, "listen", None) or W._START_LISTEN
+    erw = {}
+    for p in set(alt) | set(neu):
+        L = next((L for L, ps in listen.items() if p in ps), p); ps = listen.get(L, [p])
+        werte = [u[1][L] for u in um if L in u[1]]
+        if not werte: erw[p] = alt.get(p, 0); continue
+        tl = sum(neu.get(q, 0) for q in ps)
+        erw[p] = sum(werte) / len(werte) * (neu.get(p, 0) / tl if tl > 0 else 1 / len(ps))
     for partei in set(alt) | set(neu):
         ch = chef(s, partei)
-        if ch: stoss(ch, max(-10, min(10, round(neu.get(partei, 0) - alt.get(partei, 0)))))
+        if ch: stoss(ch, max(-10, min(10, round(neu.get(partei, 0) - erw.get(partei, 0)))))
 
 def gesetz(s, g, reize_vorher):
     """Minister des Ressorts +2, wenn das Gesetz die Zufriedenheit im Schnitt hebt, −2, wenn es sie senkt."""

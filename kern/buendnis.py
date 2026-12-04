@@ -49,7 +49,7 @@ def _wert(p, q, art, voll=False):
         L = (p, q) if B.V[p] >= B.V[q] else (q, p)
         v = B.summe(p, L, True, None, voll=voll)
         if v <= -900: return v
-        if art == "anschluss" and B.V[p] < B.V[q]: v += 20 * (B.chance_reg(L) if B.BLOCKCHANCE else B.pregier(L)) + 10   # v338 (Abweichung 9) Chance aus Block und Empfehlung
+        if art == "anschluss" and B.V[p] < B.V[q]: v += (20 * (B.chance_reg(L) if B.BLOCKCHANCE else B.pregier(L)) + 10) * B.tg(p, 1)   # v338 (Abweichung 9) Chance aus Block und Empfehlung, mal Ämtergewicht des Typs (Doc Gewichte, Entscheidung vom 4. Dezember 2026)
         return v
     finally: sys.argv = alt; B.INH_FAKTOR = 1.0
 
