@@ -232,7 +232,7 @@ def einbringen(s):
                     if h not in koal: continue
                     c, v = GZ.farbe(h, g, d, s.erledigt, stufe(s.zufrieden.get(h, 60), _V.CH[h]["typ"]))
                     if c in ("rot", "schwarz"): abzug = None; break
-                    if c == "orange": abzug[h] = v
+                    if c == "orange": abzug[h] = v * (2 if (fremd_g and h == halter.get(r_g)) else 1)   # v338 (Befund 122b) Übergriff eines Partners zählt doppelt
                 if abzug is None: continue          # blockiert, der Computer versucht es nicht
                 fa, dafuer, dagegen = schaetzung(s, f, g, d, koal, sz)   # v338 (Lücke 11) mit Enthaltungen von außen
                 # v338 (Lücke 211) 61 in der Anzeige, kein Partner schwarz, den die Mehrheit der Koalition braucht

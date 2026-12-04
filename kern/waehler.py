@@ -302,18 +302,28 @@ def _teilung():
         aehn = np.zeros((Pn, Pn))
         for i, p in enumerate(PARTEIEN):
             for k, q in enumerate(PARTEIEN):
+                # v338 (Befund 125) zwei Parteien mit eigenem Rat sind keine Ersatzparteien füreinander, ihre Wähler folgen verschiedenen
+                # Rabbinern (Shas und UTJ)
+                if p in _mm.RAT and q in _mm.RAT: continue
                 if i != k and p in pos and q in pos and P_LISTE[i] != P_LISTE[k]:
                     d = sum(abs(pos[p][a] - pos[q][a]) for a in ACH) / len(ACH)
                     aehn[i, k] = max(0.0, 1 - d / 30)
         if aehn.any():
             sp = R["share_P"]
+            # v338 (Befund 125) Wähler, die an eine Partei gebunden sind, teilen sich nicht. Die Teilung trifft nur den ungebundenen Teil
+            # (1 minus Bindung durch Obergrenze). Shas und UTJ haben je eigene feste Wähler (sefardisch und aschkenasisch, eigene Räte),
+            # ohne das zog die stärkere die schwächere über die Jahre ganz zu sich
+            try:
+                Bg = B_aus(np.array(VG, float)); capg = np.array(V["cap"], float)[:, None]
+                frei = np.clip(1.0 - Bg / np.where(capg > 0, capg, 1.0), 0.0, 1.0)
+            except Exception: frei = np.ones((G, Pn))
             for g in range(G):
                 for i in range(Pn):
                     # v338 (Befund 118) weich statt hart. Eine ähnliche Partei zählt mit ihrer Stärke im Verhältnis, höchstens voll. Die harte
                     # Schwelle „mindestens so stark“ kippte zwei fast gleich starke Parteien (Shas und UTJ) in den Wochen vor der Wahl 2015
                     # um, die knapp schwächere bekam die volle Teilung, die stärkere keine
                     f = 1.0 + sum(aehn[i, k] * min(1.0, sp[g, k] / max(sp[g, i], 1e-9)) for k in range(Pn) if aehn[i, k] > 0 and ok[g, k])
-                    if f > 1: out[g, i] -= np.log(f); hat = True
+                    if f > 1: out[g, i] -= np.log(f) * (frei[g, i] if frei.shape == (G, Pn) else 1.0); hat = True
     return out if hat else None
 def _aktuell(partei, basis):
     """v337 (Lücke 3) Spitzenkandidat ist der aktuelle Chef. Bleibt der Chef von 2015, gilt der geeichte Wert plus die Änderung
