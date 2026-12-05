@@ -505,7 +505,10 @@ def minderheit_kombis(kopf):
         for pc in itertools.combinations(rest, n):
             P = (kopf,) + pc; sp = sum(SITZE[x] for x in P)
             if sp >= 61: continue
-            andere = [f for f in rest if f not in pc]
+            # Wer selbst Kandidat für das Amt ist, toleriert keine Minderheitsregierung eines anderen Kandidaten (S). Er kann als
+            # Partner eintreten oder auf die Neuwahl setzen. Vorher ließ der Likud mit 31 Sitzen eine Regierung der Zionistischen
+            # Union allein mit 28 Sitzen durch (9 von 36 Läufen bei der Regierungsbildung 2015)
+            andere = [f for f in rest if f not in pc and not (f in KANDIDAT and f != kopf)]
             for k in range(1, min(len(andere), 5) + 1):   # v338 (Lücke 282) begrenzt nur über überzählig (Ü höchstens 5 für die Rechenzeit)
                 for tc in itertools.combinations(andere, k):
                     ges = sp + sum(SITZE[x] for x in tc)

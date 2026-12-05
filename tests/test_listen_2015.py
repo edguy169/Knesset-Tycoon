@@ -12,7 +12,9 @@ def test_listen_2015(n=300):
             if len(L) > 1: c["+".join(sorted(L))] += 1
     print(c.most_common(6), "Sekunden", round(time.time() - t, 1))
     assert c["Balad+Hadash+Ra'am+Ta'al"] == n and sum(v for k, v in c.items() if "Jüdisches Heim" in k.split("+") and "Tkuma" in k.split("+")) == n   # v338 mit Yachad als eigener Partei
-    assert c["Awoda+Hatnua"] >= max((v for k, v in c.items() if "Hatnua" in k and k != "Awoda+Hatnua"), default=0)
+    # Seit die Parteien die Wahl mit der Regel der Wähler schätzen (Wahl des Regierungschefs, Hürde), sucht Meretz öfter den Anschluss
+    # an Awoda und Hatnua. Die echte Liste bleibt eine der beiden häufigsten, mindestens ein Drittel, und Hatnua geht nur mit Awoda
+    assert c["Awoda+Hatnua"] >= n / 3 and all("Awoda" in k.split("+") for k in c if "Hatnua" in k.split("+"))
 
 if __name__ == "__main__":
     test_listen_2015(); print("ok")

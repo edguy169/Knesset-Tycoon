@@ -286,3 +286,27 @@ Geprüft und so gelassen
 | Zionistische Union regiert 2015 allein | 9 von 36 Läufen. Nach dem Doc zulässig (Minderheitsregierung, wenn kein Kandidat eine Mehrheit hat, bei der alle ja sagen). Der Likud hat dann keine Option, weil er mit vier Partnern unter 61 bleibt und Lieberman (Groll 64) weder eintritt noch toleriert. Die Zionistische Union nimmt die Variante, in der alle anderen nur tolerieren | dass Herzog dann regiert, ist denkbar. Dass er es mit 22 bis 28 Sitzen allein tut, statt die Tolerierer ins Kabinett zu holen, ist es nicht. Vorschlag an Pascal |
 | Haredim Mitte 14 statt 16 | Yachad bleibt in 33 von 36 Läufen bestehen und sitzt 2019 in etwa 30 Läufen in der Knesset, allein oder auf Listen mit Jüdischem Heim, Tkuma und Otzma. Seine rund 3 % ultraorthodoxe Wähler fehlen Shas. In echt verschwand Yachad nach 2015 und die Wähler kehrten zurück | Abweichung mit Ursache. Ein Yachad, das 2019 mit den Nationalreligiösen antritt, ist denkbar (2019 wurde darüber verhandelt, das ist aus dem Gedächtnis und nicht nachgeschlagen) |
 | arabische Listen 2026 bei 12,5 statt 19 | das Doc rechnet für 2026 mit Empörung 70 und Verdruss 14 nach vier Jahren ohne Wahl. Im Spiel gibt es nach 2022 zwei bis vier weitere Wahlen, jede bringt den arabischen Wählern neuen Verdruss (Bilanz), er bleibt bei 40 bis 66 und löscht die Empörung | Abweichung mit Ursache (mehr Wahlen nach 2022). Der echte Wert 19 kommt aber in keinem Lauf vor, höchstens 15 bis 17 |
+
+## Nachtrag 6 zu v3, Folgeauftrag vom 5. Dezember (v81)
+
+Teil B
+
+| Punkt | Befund | Stand |
+| --- | --- | --- |
+| Zionistische Union 2015 allein | toleriert vom Likud und von Kulanu, nicht von der Vereinten Liste (Skript uebergabe/diag/minderheit.py). Der Likud als Kandidat ließ die Regierung des anderen Kandidaten durch | gelöst, Kandidaten tolerieren nicht (Doc-Änderung 24) |
+| Meretz Start | 2015 drin in 20 von 36 Läufen. Mit der neuen Schätzung bleibt Meretz bis 2022 in 12 statt 3 Läufen eigenständig | besser, Start nicht sicherer |
+| Häufigkeit von Ermittlungen | gegen Netanyahu wird in 10 von 12 geprüften Läufen bis 2022 ermittelt, immer in der ersten Januarwoche (Weg über die gefundene Großspende), Anklage in 3 von 12. Ermittlungen sind also häufig, Anklagen kommen spät, weil eine Ermittlung 1 bis 3 Jahre dauert und nur die Hälfte zur Anklage führt | keine Änderung, kein Sonderweg |
+| Chance aus dem echten Ergebnis | durch echte Umfragen vom Februar 2015 ersetzt (Doc-Änderung 26) | erledigt |
+| Netanyahu gestürzt | v75 und v77 je 6, v80 8, v81 10 von 36 (v78 und v79 mit 12 und 11 waren durch den Namenskonflikt verfälscht). Der Anstieg von 6 auf 8 bis 10 kommt vermutlich vom Start. Seit Meretz öfter einzieht, liegt der Likud 2015 bei 29 statt 30 bis 31 Sitzen und hat seltener den Bonus aus der Wahlbilanz. Nicht einzeln nachgemessen | offen |
+
+Teil A, Stand v81
+
+| Prüfung | Ergebnis |
+| --- | --- |
+| Mittepartei über 30 Sitze 2019 bis 2020 | 2 von 36 (vorher 0) |
+| Wahlen 2019 bis 2022 | Mitte 2, unverändert |
+| große Listen rechts | es gibt sie, bis 45 Sitze (Likud mit Jüdischem Heim, Tkuma, Otzma und Yachad). Listen des Likud mit Otzma und Yachad gab es schon vor der Änderung, ob sie häufiger geworden sind, ist nicht gemessen |
+| häufigste Listen 2019 bis 2022 (83 Wahlen) | Hadash mit Ra'am und Ta'al 13, Awoda mit Hatnua und Meretz 12, Kulanu mit Yesh Atid 11, Awoda mit Meretz 10, Likud mit Otzma und Yachad 6 |
+| Partei scheitert allein an der Hürde, obwohl eine Liste möglich war | nicht ausgewertet |
+| Bänder | 7 Werte außerhalb (arabisch 4, Likud 2015, 2019a, 2020). Der Likud liegt im Test tiefer, Mitte 27,6, 27,1, 27, 25,2, 24,2. Der Test zählt den Likud auf einer gemeinsamen Liste nur zu 70 % |
+| Listentest 2015 | Awoda mit Hatnua und Meretz jetzt in 53 % der Fälle, nur Awoda mit Hatnua in 47 % (vorher 39 zu 59). Prüfung im Test angepasst (mindestens ein Drittel) |

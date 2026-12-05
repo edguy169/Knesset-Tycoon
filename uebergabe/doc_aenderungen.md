@@ -311,3 +311,33 @@ Neuer Text
 Geeicht wird auch mit dem Abzug an der Hürde (siehe Wirksamkeit), die Chance zu scheitern kommt dabei aus dem echten Ergebnis 2015. Bis zur ersten Wahl gilt im Spiel dieselbe Chance, erst danach die aus den Umfragen (S). Das echte Ergebnis enthält schon, wer eine Liste an der Hürde verlassen hat.
 
 Warum. Zwei Fehler im Code. Erstens war das Ziel der Eichung im Spiel nicht das echte Ergebnis, sondern das Startbild neu gerechnet ohne Sichtbarkeit, mit Meretz bei 4,34 statt 3,99 % und Yachad bei 3,62 statt 3,02 %, also über der Hürde. Zweitens rechnete die Eichung ohne den Abzug, das Spiel mit ihm, und die Umfragen des Spiels schaukelten sich an der Hürde auf. Vorher zog Meretz 2015 in etwa einem Fünftel der Läufe ein (echt 5 Sitze), jetzt in 20 von 36, Yachad in 8 von 36 (echt knapp gescheitert). Das echte Ergebnis (Meretz drin, Yachad draußen) ist mit 16 von 36 Läufen das häufigste. Der Likud liegt bei der ersten Wahl in der Mitte bei 29 Sitzen (25 bis 35), die echte Koalition entsteht in 16 von 36 Läufen und ist die häufigste.
+
+## 24 Kandidaten tolerieren keine Minderheitsregierung eines anderen Kandidaten
+
+Abschnitt Minderheitsregierung, Tabelle, Zeile Tolerierer, neuer Satz am Ende.
+
+Neuer Text
+
+Wer selbst Kandidat für das Amt des Ministerpräsidenten ist, toleriert keine Minderheitsregierung eines anderen Kandidaten. Er kann als Partner eintreten oder auf die Neuwahl setzen (S, 5. Dezember 2026).
+
+Warum. Bei der Regierungsbildung 2015 regierte in 9 von 36 Läufen die Zionistische Union allein mit 22 bis 28 Sitzen. Toleriert wurde sie vom Likud (in Lauf 10 mit 31 Sitzen) und von Kulanu, nicht von der Vereinten Liste. Der Likud hatte in diesen Läufen mit vier Partnern unter 61 Sitzen, Lieberman fällt wegen seines Grolls aus. Mit der Regel entstehen dort große Koalitionen aus Likud, Zionistischer Union und Kulanu oder eine Neuwahl (18 Läufe: echte Koalition 9, große Koalition 5, andere 4, Zionistische Union allein 0).
+
+## 25 Parteien schätzen die Wahl beim Ereignis Listen mit der Regel der Wähler, neuer Auslöser Platz 1
+
+Abschnitt Summe eines Bündnisses, Zeile Sitze, neuer Satz nach „aus der letzten eigenen Umfrage mit Messfehler".
+
+Neuer Text
+
+Beide Seiten, mit Bündnis und allein, werden mit der Regel der Wähler hochgerechnet, weil 16 Wochen vor der Wahl noch aufrichtig geantwortet wird. Jede Liste über der Hürde bekommt 1,18 mal ihre Chance auf das Amt (Stimmen zum Quadrat durch die Summe der Quadrate) mal die Knappheit, an der Hürde gehen 0,4 mal die Chance zu scheitern ab (siehe Wahl des Regierungschefs und Wirksamkeit). Umgerechnet wird über eine mittlere Streuung von 1,8 (S), die Stimmen bleiben im Lager der beiden stärksten Listen. Für den Chef einer Liste zählt die Chance, unter die beiden größten Listen zu kommen und damit Kandidat zu werden, mal die Chance zu regieren, mal dem Amt (+50, beim Egoisten dreifach). Ein Partner, der nicht Chef wird, rechnet seine erwarteten Ämter (Sitzanteil an 61 mal Gesamtgewicht 20, je Punkt 5 mal Ämtergewicht) mal dem Zuwachs der Chance zu regieren.
+
+Abschnitt Auslöser, neue Zeile nach Nähe.
+
+Neuer Text
+
+| Platz 1 | Partner im eigenen Lager, mit denen die Liste nach der eigenen Umfrage wahrscheinlich die größte wird (Chance über 50 %), während die Partei allein es nicht wäre. Für Klientelparteien gilt er nicht. Ob es sich lohnt, zeigt die Summe. Vorbilder sind die Zionistische Union 2015 und Blau-Weiß 2019 |
+
+Warum. Die Parteien sahen beim Verhandeln weder den Zulauf zu einer großen Liste noch den Abfluss von kleinen. Eine Liste brachte ohne Not an der Hürde kaum Sitze, kostete den Kleineren aber die Spitze. Gemessen v81 gegen v80. Eine Mittepartei über 30 Sitze gibt es 2019 bis 2020 in 2 statt 0 von 36 Läufen, Meretz bleibt bis 2022 in 12 statt 3 Läufen eigenständig und ist 2019 in 18 statt 27 Läufen aufgegangen. Die Zahl der Wahlen 2019 bis 2022 bleibt bei Mitte 2. Der Zweig für die Rangchance im Code (20 und 10 Punkte für Platz 1 und 2) wurde wegen der Reihenfolge nie erreicht, im Doc steht nur der Wert der Fraktion (der Chef zählt die Sitze der Partner halb). Er bleibt unerreicht, die Chance auf Platz 1 und 2 steckt jetzt in der Chance, Kandidat zu werden.
+
+## 26 Startwert der Hürdenchance aus echten Umfragen (nur Code)
+
+Zu Punkt 23. Bis zur ersten Wahl kommt die Chance zu scheitern für Meretz und Yachad aus den Umfragen vom Februar 2015 (Meretz etwa 4,1 %, Yachad etwa 3,5 %, nach Times of Israel vom 16. Februar 2015 und Americans for Peace Now vom 20. Februar 2015), für alle anderen aus dem Ergebnis. Am Ausgang der Startwahl ändert das nichts, weil die Eichung den Abzug ausgleicht.

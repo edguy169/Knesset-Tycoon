@@ -208,6 +208,7 @@ def ende(s):
     s.wk = None; W.WAHLKAMPF.clear(); MM.MOB_WK.clear()
 
 KALIBRIERT = [False]
+START_UMFRAGE = {"Meretz": 4.1, "Yachad": 3.5}   # Prozent, Umfragen vom Februar 2015 (Times of Israel 16.2.2015, Americans for Peace Now 20.2.2015)
 def kalibrieren(s):
     """Die Startwahl ist mit dem Wahlkampf aller Computerparteien geeicht (Doc, Ausgangswert). Einmal je Prozess wird der
     Wahlkampf 2015 vom Start bis zur Wahl durchgerechnet und die Ausgangswerte der Listen so nachgezogen, dass die Wahl 2015
@@ -238,7 +239,10 @@ def kalibrieren(s):
     from . import sitze as _SZe
     W.WIRK.clear()
     for L, ps in W._START_LISTEN.items():
-        pf = 0.5 * (1 + _m.erf((_SZe.HUERDE * 100 - 100 * float(ziel.get(L, 0.0))) / (1.0 * _m.sqrt(2))))
+        # Die Wähler kennen im Januar nicht das Ergebnis vom März. Für die beiden Listen an der Hürde zählen die echten Umfragen
+        # vom Februar 2015 (Ü, Meretz 4 bis 6 Sitze, Yachad 4 bis 5, also etwa 4,1 und 3,5 %), sonst das Ergebnis
+        a_ = START_UMFRAGE.get(L, 100 * float(ziel.get(L, 0.0)))
+        pf = 0.5 * (1 + _m.erf((_SZe.HUERDE * 100 - a_) / (1.0 * _m.sqrt(2))))
         for q in ps: W.WIRK[q] = -0.4 * pf
     W.WIRK_START = dict(W.WIRK)   # gilt im Spiel bis zur ersten Wahl
     for _ in range(30):   # v338 (Befund 106) mehr Schritte, der Bonus für das Amt verschiebt die Ausgangswerte stärker

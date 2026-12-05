@@ -101,6 +101,38 @@ def listenstimmen(L):
     ges = sum(eig.values()) * _verdruss_faktor(L)
     return ges, eig
 
+TAU_S = K('TAU_S', 1.8)   # (S) mittlere Streuung der Wähler (pragmatisch 1, prinzipientreu 2,5, kompromisslos 3)
+STRATEGISCH = "--ohnestrategie" not in sys.argv
+
+def strategisch(st):
+    """Die Parteien schätzen die Wahl mit derselben Regel wie die Wähler (Doc Wahl des Regierungschefs und Wirksamkeit). Verhandelt
+    wird 16 Wochen vor der Wahl mit aufrichtigen Umfragen, strategisch gewählt wird erst danach. Jede Liste über der Hürde hat eine
+    Chance auf das Amt, Stimmen zum Quadrat durch die Summe der Quadrate, ihr Nutzen steigt um 1,18 mal Chance mal Knappheit.
+    An der Hürde sinkt er um 0,4 mal die Chance zu scheitern. Umgerechnet über die mittlere Streuung, die Stimmen bleiben im Lager
+    (Lager der beiden stärksten Listen), Listen in keinem der beiden Lager gewinnen nichts dazu."""
+    if not STRATEGISCH or len(st) < 2: return dict(st)
+    drin = {L: v for L, v in st.items() if v >= HUERDE}
+    if len(drin) < 2: return dict(st)
+    top = sorted(drin, key=lambda L: -drin[L])[:2]
+    q = sum(v * v for v in drin.values()) or 1.0
+    a = drin[top[0]] ** 2 / (drin[top[0]] ** 2 + drin[top[1]] ** 2)
+    knapp = 4 * a * (1 - a)
+    kopf = {L: max(L, key=lambda x: V[x]) for L in st}
+    def lager(L):
+        if L in top: return top.index(L)
+        in0, in1 = LAGER[(kopf[L], kopf[top[0]])], LAGER[(kopf[L], kopf[top[1]])]
+        if in0 and in1: return 0 if BW[(kopf[L], kopf[top[0]])] >= BW[(kopf[L], kopf[top[1]])] else 1
+        return 0 if in0 else (1 if in1 else None)
+    lg = {L: lager(L) for L in st}
+    roh = {L: v * math.exp(((1.18 * knapp * (v * v / q) if L in drin and lg[L] is not None else 0.0) - 0.4 * pfall(v)) / TAU_S) for L, v in st.items()}
+    out = dict(roh)
+    for g in (0, 1):
+        alt = sum(st[L] for L in st if lg[L] == g); neu = sum(roh[L] for L in st if lg[L] == g)
+        if neu > 0:
+            for L in st:
+                if lg[L] == g: out[L] = roh[L] * alt / neu
+    return out
+
 def _dhondt(st, n=120):
     import heapq
     alloc = {k: 0 for k in st}; h = [(-v, k) for k, v in st.items() if v > 0]; heapq.heapify(h)
@@ -111,7 +143,7 @@ def _dhondt(st, n=120):
 def sitze(listen):
     """Erwartete Sitze je Liste. v338 (Lücke 273) Listen über der Hürde nach Bader-Ofer (d'Hondt, Restsitze), darunter anteilig,
     jeweils mal der Chance, die Hürde zu schaffen."""
-    st = {tuple(L): listenstimmen(L)[0] for L in listen}
+    st = strategisch({tuple(L): listenstimmen(L)[0] for L in listen})
     ok = sum(v for v in st.values() if v >= HUERDE) or 1.0
     bo = _dhondt({L: v for L, v in st.items() if v >= HUERDE})
     return {L: (bo[L] if L in bo else 120 * v / ok) * (1 - pfall(v)) for L, v in st.items()}, st
@@ -135,10 +167,23 @@ def summe(p, L, fraktion, listen_rest, spitze=None, voll=False):
     ges, eig = listenstimmen(L)
     anteil = eig[p] / sum(eig.values())
     s = (mit[tuple(L)] * anteil - seats_allein) * K('SITZ', 5) * tg(p, 2)
-    if BLOCKCHANCE and p in CAND:
-        s += (bchance(L, p) - bchance((p,), p)) * K('MP', 50) * (3 if CH[p]["typ"] == "Egoist" else tg(p, 1))
-    # Spitze
     leiter = spitze or max(L, key=lambda x: V[x])
+    if BLOCKCHANCE:
+        # Kandidat für das Amt wird der Chef einer der beiden größten Listen (Doc gemeinsame Liste mit Fraktion). Für den Chef der
+        # Liste zählt deshalb die Chance, unter die beiden Größten zu kommen, mal die Chance zu regieren, mit Liste gegen allein.
+        # Für die beiden heute größten Parteien ist das wie bisher. Ein Partner, der nicht Chef wird, rechnet die erwarteten Ämter,
+        # Sitzanteil an 61 mal Gesamtgewicht 20, je Punkt 5 (Doc Gewinn durch die Neuwahl), mal dem Zuwachs der Chance zu regieren
+        def _kand(Lx):
+            vx = listenstimmen(list(Lx))[0]
+            return prang(vx, [V[x] for x in P if x not in Lx])[1]
+        if p == leiter:
+            s += (_kand(L) * bchance(L, p) - _kand((p,)) * bchance((p,), p)) * K('MP', 50) * (3 if CH[p]["typ"] == "Egoist" else tg(p, 1))
+        elif p in CAND:
+            s += (bchance(L, p) - bchance((p,), p)) * K('MP', 50) * (3 if CH[p]["typ"] == "Egoist" else tg(p, 1))
+        else:
+            ohne = max([_kand((c,)) * bchance((c,), c) for c in CAND if LAGER[(p, c)]] + [0.0])
+            s += (_kand(L) * bchance(L, leiter) - ohne) * (mit[tuple(L)] * anteil / 61 * 20) * 5 * tg(p, 1)
+    # Spitze
     if leiter != p:
         s -= K('SPITZE', 20) * (1 - pfall(v_allein)) * (3 if CH[p]["typ"] == "Egoist" else tg(p, 1))
     elif fraktion and FRAKTIONSWERT:
@@ -257,6 +302,12 @@ def ausloeser(p, partner):
     if konflikt([p] + list(partner)): return None
     if V[p] >= max(V.values(), default=0): return None   # v337 (54) Platz 1 hat kein Eigeninteresse an einer gemeinsamen Liste
     if pfall(V[p]) > K('AUSL_HUERDE', 0.20) and all(LAGER[(p, q)] for q in partner): return "Hürde"   # v337 (48) Hürdennot, Lager reicht
+    # Auslöser Platz 1 (Entscheidung vom 5. Dezember 2026). Partner im eigenen Lager, mit denen die Liste wahrscheinlich die größte
+    # wird, während die Partei allein es nicht wäre. Vorbilder Zionistische Union 2015 und Blau-Weiß 2019. Klientelparteien bündeln
+    # keine Kraft (Doc Auslöser Nähe). Ob es sich lohnt, zeigt die Summe
+    if TYP[p] != "Klientel" and partner and all(LAGER[(p, q)] for q in partner):
+        Lp = [p] + list(partner)
+        if prang(listenstimmen(Lp)[0], [V[x] for x in P if x not in Lp])[0] > 0.5 and prang(V[p], [V[x] for x in P if x != p])[0] <= 0.5: return "Platz 1"
     if not all(redet(p, q) for q in partner): return None
     if TYP[p] == "Klientel": return None   # v337 (48) Klientelparteien nur wegen der Hürde
     if V[p] >= max(V.values(), default=0): return None   # v337 (54) wer Platz 1 erwartet, teilt seine Macht nicht ohne Not
