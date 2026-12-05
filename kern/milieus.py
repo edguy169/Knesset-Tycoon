@@ -69,6 +69,8 @@ def beschluss(s, g, vorher):
         if abs(reiz) > 0.05: s.reize.append([m, reiz, "regierung", 0.0, None, "beschluss"])   # v337 Herkunft für Proteste
         if reiz < 0: s.__dict__.setdefault("_beschluss_aerger", {})[m] = -reiz   # v338 (Lücke 43) für die Enttäuschung
 
+LAUNE_WAHL = 0.015   # (S) Nutzen je Punkt Laune bei der Partei des Regierungschefs, geeicht an den Kosten des Regierens
+
 def laune(s):
     """Laune je Gruppe (Milieu, Anteil) mit Abklingen nach Anteil, aus den Reizen mit ihrem Alter."""
     L = {}
@@ -155,8 +157,8 @@ def woche(s):
                 j = W.PARTEIEN.index(p)
                 for g, (m, a) in enumerate(W.GRUPPEN):
                     partner = any(m in ziel[x] for x in koal[1:])
-                    if i == 0: fak = 0.0075 if partner else 0.03
-                    else: fak = 0.03 if m in ziel[f] else 0.0075
+                    if i == 0: fak = LAUNE_WAHL / 4 if partner else LAUNE_WAHL
+                    else: fak = LAUNE_WAHL if m in ziel[f] else LAUNE_WAHL / 4
                     Z[g, j] = fak * L[(m, a)]
     # Stimmung auf Sicherheit Richtung harte Linie nach Anschlägen (Strömungen und Ereignisse), klingt in einem Jahr zur Hälfte ab.
     # Wirkung wie eine Verschiebung des Idealpunkts um delta auf der Achse S, genähert über den Nutzen der Sachfragen.
@@ -208,7 +210,7 @@ def woche(s):
             if p not in W.PARTEIEN: continue
             j = W.PARTEIEN.index(p)
             for g, (m, a) in enumerate(W.GRUPPEN):
-                if m == r[0]: Z[g, j] += 0.03 * wert
+                if m == r[0]: Z[g, j] += LAUNE_WAHL * wert
     Z = Z + koalitionsaerger(s)                                # v338 (Lücke 88) Ärger über Koalitionspartner
     from . import themen as TH
     Z = Z + TH.nutzen(s)                                       # aktuelle Themen

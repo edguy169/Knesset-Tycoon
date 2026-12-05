@@ -134,3 +134,25 @@ Warum. Nach den Auslösern des Docs war die Empörung der arabischen Bürger 201
 ## 9 Rechenzeit der Minderheitsregierungen (nur Code)
 
 Bei mehr als 8 möglichen Partnern zählen für die Aufzählung der Minderheitsregierungen nur die 8 größten Fraktionen (Ü). Mit 13 Fraktionen brauchte eine einzige Nachverhandlung über 4 Minuten, ein Lauf des Verlaufstests hing über 15 Minuten. Ob das Doc dazu einen Satz braucht, entscheidet Pascal.
+
+## 10 Laune bei der Wahl, Faktor 0,015 statt 0,03
+
+Abschnitt Laune bei der Wahl. Die Zahl 0,03 steht in vier Zeilen, jede ist zu ersetzen.
+
+Alter Text (Partei des Regierungschefs)
+
+ihr Nutzen ändert sich bei jeder Teilgruppe um 0,03 mal deren Laune gegenüber der Regierung (S, siehe Laune und Tempo).
+
+Neuer Text
+
+ihr Nutzen ändert sich bei jeder Teilgruppe um 0,015 mal deren Laune gegenüber der Regierung (S, geeicht im Verlaufstest an den Kosten des Regierens, siehe Laune und Tempo).
+
+Alter Text (Umrechnung)
+
+Eine Laune von minus 4 am Wahltag kostet die Regierung so gut 2 Punkte (Codereife 8b Wählermodell v3)
+
+Neuer Text
+
+Eine Laune von minus 4 am Wahltag kostet die Regierung so gut 1 Punkt. Im Verlauf liegt die Laune der Wähler der Regierung nach einigen Jahren meist bei −5 bis −20, bei Kompromisslosen bei −30 bis −60 (Verlaufstest v66)
+
+Warum. Das Doc eicht die Laune an den Kosten des Regierens, 2 bis 3 Punkte je Legislatur. Gemessen über 36 Läufe und 197 Wahlen verlor die Partei des Regierungschefs mit 0,03 in der Mitte 6 Sitze, mit 0,015 in der Mitte 3 (Skript uebergabe/diag/regierkosten.py). Der Likud liegt 2019 bis 2021 in der Mitte bei 26 bis 28 statt 23,5 bis 25 Sitzen und fehlt 2026 in 4 statt 9 von 36 Läufen. Die Zahl 0,03 war mit einer Laune um −4 gerechnet, im Verlauf ist der Ärger durch Unruhen und Militäreinsätze drei- bis zehnmal so groß.
