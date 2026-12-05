@@ -276,3 +276,38 @@ Neuer Text
 Hat die Partei bei der letzten Wahl Sitze gewonnen, bekommt der Chef je Sitz 1 Punkt Zustimmung dazu, höchstens 15 (S). Verlorene Sitze ziehen nichts ab, sie machen ihn schon schwach und laden zur Herausforderung ein (siehe Gegen den Chef).
 
 Warum. Mit Abzug entschied die Bilanz die Abstimmung allein. Netanyahu (Zustimmung 78) verlor nach 7 bis 15 verlorenen Sitzen gegen Nachrücker mit 71 bis 74, in echt blieb er nach den Verlusten vom September 2019 und 2021 Chef. Netanyahu wird in 6 statt 13 bis 19 von 36 Läufen gestürzt (v75), der Test wertet das als im Rahmen.
+
+## 21 Anklage gegen den Chef des Verhandlers
+
+Abschnitt Summe eines Partners in der Koalitionsverhandlung (Block 1), Zeile Regierungswille, neuer Satz am Ende.
+
+Neuer Text
+
+Steht der Chef des Verhandlers unter Anklage, zieht jede Partei außerhalb seines Lagers 30 ab, wie bei einem verletzten Kerninteresse. Sein Lager bleibt (S, Entscheidung vom 5. Dezember 2026). Vorbild sind 2019 bis 2021.
+
+Warum. Die echte Blockade 2019 bis 2021 kam daher, dass Parteien außerhalb des Lagers nicht unter einem angeklagten Regierungschef regieren wollten. Im Spiel wird gegen Netanyahu in 10 von 12 geprüften Läufen ermittelt, Anklage gibt es in 3 von 12 (November 2019 bis Februar 2021). Die Wirkung auf die Zahl der Wahlen ist deshalb klein, v77 gegen v75 ist die Verteilung fast gleich (Mitte 3, echt 5).
+
+## 22 Daten, Ansehen von sechs Politikern
+
+Abschnitt Personen zum Start. Entscheidung vom 5. Dezember 2026, das Ansehen wird bei den Wählern gemessen, für die die Partei in Frage kommt.
+
+| Politiker | alt (Bekanntheit, Ansehen) | neu |
+| --- | --- | --- |
+| Haneen Zoabi | 60, 25 | 60, 40 |
+| Raed Salah | 55, 15 | 55, 45 |
+| Baruch Marzel | 35, 15 | 35, 40 |
+| Itamar Ben-Gvir | 30, 20 | 30, 45 |
+| Benzi Gopstein | 20, 10 | 20, 30 |
+| Miri Regev | 70, 40 | 70, 55 |
+
+Wirkung im Test (v78, v79) nicht von der Streuung zu trennen. Otzma bleibt in 19 von 36 Läufen bis 2022 eigenständig und schließt sich in 9 dem Jüdischen Heim an.
+
+## 23 Eichung der Startwahl, echtes Ergebnis als Ziel und Abzug an der Hürde (nur Code und ein Satz)
+
+Abschnitt Ausgangswert. Neuer Satz nach „Geeicht wird er mit dem Wahlkampf, den alle Computerparteien nach ihrem Plan führen".
+
+Neuer Text
+
+Geeicht wird auch mit dem Abzug an der Hürde (siehe Wirksamkeit), die Chance zu scheitern kommt dabei aus dem echten Ergebnis 2015. Bis zur ersten Wahl gilt im Spiel dieselbe Chance, erst danach die aus den Umfragen (S). Das echte Ergebnis enthält schon, wer eine Liste an der Hürde verlassen hat.
+
+Warum. Zwei Fehler im Code. Erstens war das Ziel der Eichung im Spiel nicht das echte Ergebnis, sondern das Startbild neu gerechnet ohne Sichtbarkeit, mit Meretz bei 4,34 statt 3,99 % und Yachad bei 3,62 statt 3,02 %, also über der Hürde. Zweitens rechnete die Eichung ohne den Abzug, das Spiel mit ihm, und die Umfragen des Spiels schaukelten sich an der Hürde auf. Vorher zog Meretz 2015 in etwa einem Fünftel der Läufe ein (echt 5 Sitze), jetzt in 20 von 36, Yachad in 8 von 36 (echt knapp gescheitert). Das echte Ergebnis (Meretz drin, Yachad draußen) ist mit 16 von 36 Läufen das häufigste. Der Likud liegt bei der ersten Wahl in der Mitte bei 29 Sitzen (25 bis 35), die echte Koalition entsteht in 16 von 36 Läufen und ist die häufigste.

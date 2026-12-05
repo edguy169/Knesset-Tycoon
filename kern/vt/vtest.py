@@ -247,6 +247,13 @@ def grollkosten(kopf, halter, combo=None):
     return g / 4 * (2 if CH[kopf]["typ"] == "Loyalist" else 1)
 KOPFG = next((float(a.split('=')[1]) for a in sys.argv if a.startswith('--kopfg=')), None)
 HALB = float(next((a.split("=")[1] for a in sys.argv if a.startswith("--tolhalb=")), 0.5))
+def angeklagt(f):
+    """Steht der Chef der Fraktion f unter Anklage (Doc Skandale, Stufe Anklage bis zum Urteil oder Vergleich)."""
+    _PE = sys.modules.get("kern.personen"); sp = _PE._SPIEL[0] if _PE else None
+    if sp is None: return False
+    name = (CH.get(f) or {}).get("name")
+    return any(v[0] == name and v[1] == "Anklage" for v in getattr(sp, "verfahren", []))
+
 def summe(f, kopf, combo, halter, gesetz, tol=(), tolq=()):
     set_reich(combo)
     """Summe für Partner f (oder den Verhandler, wenn f == kopf)."""
@@ -257,6 +264,9 @@ def summe(f, kopf, combo, halter, gesetz, tol=(), tolq=()):
     if TYP[p] == "Protest" and SITZE[f] >= 15: rw = 0
     rw += {"Karrierist": 10, "Strippenzieher": 5, "Loyalist": 0, "Egoist": 0, "Überzeugter": -5, "Volkstribun": -10}[typ]
     rw += 10 if (f == kopf or LAGER[(f, kopf)]) else -10
+    # Anklage gegen den Chef des Verhandlers. Parteien außerhalb seines Lagers wollen nicht unter einem Angeklagten regieren, −30
+    # wie ein verletztes Kerninteresse (S, Entscheidung vom 5. Dezember 2026). Sein Lager bleibt. Vorbild 2019 bis 2021
+    if f != kopf and not LAGER[(f, kopf)] and angeklagt(kopf): rw -= 30
     # v338 (Lücke 35) Umfrage, je Sitz mehr als jetzt −2, je Sitz weniger +2. Unmut über die alte Regierung, ab Empörung 50 je Punkt +1, höchstens 30
     if f != kopf and f in UMFRAGE_SITZE: rw += -2 * (UMFRAGE_SITZE[f] - SITZE.get(f, 0)) * (2 if LETZTER[0] else 1)   # v338 (Lücke 171) im letzten Versuch doppelt
     if f != kopf and kopf != ALTER_KOPF[0]: rw += UNMUT.get(f, 0.0)

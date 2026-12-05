@@ -86,6 +86,10 @@ def umfrage(s, befragte=500):
         # verrauschte Umfrage kippt sonst Wähler einer Partei knapp über der Hürde (Shas 2017 zwischen 16 und 27 % der Haredim)
         s.roh3 = (getattr(s, "roh3", []) + [dict(roh)])[-3:]
         mobil.wirksamkeit(s, {k: sum(r.get(k, 0) for r in s.roh3 if k in r) / sum(1 for r in s.roh3 if k in r) for k in roh})
+        # Bis zur ersten Wahl gilt die Chance aus der Eichung. Das echte Ergebnis 2015 enthält den Abzug an der Hürde schon, mit den
+        # Umfragen des Spiels schaukelten sich Messfehler auf, Yachad zog in 18 von 36 Läufen ein und Meretz nur in 19
+        if getattr(s, "wahlen_gezaehlt", 0) < 1 and getattr(waehler, "WIRK_START", None):
+            waehler.WIRK.clear(); waehler.WIRK.update(waehler.WIRK_START)
 
 def _wahltag(s, listen):
     """v338 (Lücke 15, Doc Zufall am Wahltag) drei Würfe. Je Liste 0,1 auf den Nutzen, je Milieu 5 % auf die Beteiligung,

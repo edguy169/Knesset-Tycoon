@@ -218,9 +218,10 @@ def kalibrieren(s):
     fin = copy.deepcopy(s.fin)
     ziel = W.ZIEL_2015
     if ziel is None:
-        sicht = dict(W.SICHT); W.SICHT.clear(); R = W.M.R; W.M.R = None
-        ziel, _ = W.anteile_start(); W.ZIEL_2015 = ziel
-        W.SICHT.update(sicht)
+        # Ziel ist das echte Ergebnis 2015. Vorher war es das Startbild, zu diesem Zeitpunkt neu gerechnet, und das lag für die
+        # Listen an der Hürde daneben (Meretz 4,34 statt 3,99 %, Yachad 3,62 statt 3,02 % und damit über der Hürde)
+        import kern.modell as _MMz
+        ziel = {L: float(v) for L, v in zip(W.LN, _MMz.ECHT_V)}; W.ZIEL_2015 = ziel
     # v338 (Befund 106) Bewerber um das Amt zum Start aus dem Ziel 2015, danach wird mit ihnen geeicht
     from . import wahl as _wa
     W.amt_setzen(_wa.knessetwahl(ziel, W.ANDERE_ANTEIL, []), W._START_LISTEN); W.AMT_START[:] = list(W.AMT_KAND); W.AMT_KNAPP_START[0] = W.AMT_KNAPP[0]
@@ -231,6 +232,15 @@ def kalibrieren(s):
     while s.datum <= t:
         woche(s); s.datum += datetime.timedelta(days=7)
     s.datum = tag
+    # Die Eichung rechnet wie das Spiel, also mit dem Abzug an der Hürde (Doc Wirksamkeit). Das echte Ergebnis 2015 enthält schon,
+    # dass Wähler eine Liste an der Hürde verlassen haben. Ohne den Abzug in der Eichung startete Meretz bei 3,9 % und fiel bis zur
+    # Wahl von selbst auf 3,2 %. Die Chance zu scheitern kommt hier aus dem Ziel 2015, im Spiel aus den Umfragen
+    from . import sitze as _SZe
+    W.WIRK.clear()
+    for L, ps in W._START_LISTEN.items():
+        pf = 0.5 * (1 + _m.erf((_SZe.HUERDE * 100 - 100 * float(ziel.get(L, 0.0))) / (1.0 * _m.sqrt(2))))
+        for q in ps: W.WIRK[q] = -0.4 * pf
+    W.WIRK_START = dict(W.WIRK)   # gilt im Spiel bis zur ersten Wahl
     for _ in range(30):   # v338 (Befund 106) mehr Schritte, der Bonus für das Amt verschiebt die Ausgangswerte stärker
         if W.eich_schritt(ziel) <= W.EICH_TOLERANZ: break
     W.PARTEI_ASC.clear(); W.PARTEI_ASC.update(W._partei_asc())

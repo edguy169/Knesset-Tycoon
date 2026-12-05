@@ -87,6 +87,8 @@ def main(sw):
     res["tode_chef"] = [x[0] + " " + x[1][:60] for x in s.chronik if " stirbt mit " in x[1] and any(k in x[1] for k in ("Netanyahu", "Lapid", "Kahlon", "Lieberman", "Herzog", "Bennett", "Deri"))]
     res["haltung_likud"] = sum(1 for x in s.chronik if x[1].startswith("Likud ändert die Haltung"))
     res["ziel_tausch"] = [x[0] + " " + x[1] for x in s.chronik if "als Zielmilieu auf" in x[1]]
+    # Ende von Parteien, Anschluss, Fusion, Verzicht gegen Zusage, Auflösung
+    res["schicksal"] = [x[0] + " " + x[1] for x in s.chronik if "schließt sich" in x[1] or "fusioniert mit" in x[1] or "verzichtet auf die Wahl" in x[1] or "löst sich auf" in x[1]]
     res["spaltungen"] = [x[0] + " " + x[1] for x in s.chronik if "spaltet sich ab" in x[1] or "gründet" in x[1] or "Streit um die Richtung" in x[1]]
     res["likud_struktur"] = [x[0] + " " + x[1][:90] for x in s.chronik if "Likud" in x[1] and any(k in x[1] for k in ("schließt sich", "fusioniert", "verzichtet", "löst sich auf", "stürzt", "Richtung"))]
     res["milieu_listen"] = {m: sorted(((L, round(d.get(m, 0) / 1000)) for L, d in (getattr(s, "wahl_milieu", {}) or {}).items()), key=lambda z: -z[1])[:4]

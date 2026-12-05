@@ -45,6 +45,23 @@ print("Stürze von Parteichefs je Lauf:", sorted(w))
 n = sum(1 for r in R if any("stürzt Benjamin Netanyahu" in x for x in r.get("stuerze", [])))
 print(f"Netanyahu gestürzt: {n} von {len(R)}", "ok" if n <= 0.25 * len(R) else "NEIN")
 FEHLT = ("Likud", "Yesh Atid", "Awoda", "Shas", "UTJ", "Yisrael Beiteinu", "Meretz", "Tkuma", "Otzma", "Hadash", "Ra'am")
+# Eine Partei, die sich einer anderen angeschlossen, mit ihr fusioniert oder gegen eine Zusage auf die Wahl verzichtet hat, ist nicht
+# verschwunden, sie ist in der anderen aufgegangen (echt Kulanu 2019 im Likud, Meretz 2024 in den Demokraten). Sie zählt eigens
+_TAG = {"2019a": "2019-04-09", "2022": "2022-11-01", "2026": "2026-10-27"}
+def _auf(r, p, tag):
+    return any(z[11:].startswith(p + " ") and z[:10] <= tag and "löst sich auf" not in z for z in r.get("schicksal", []))
 for t in ("2019a", "2022", "2026"):
-    f = {p: sum(1 for r in R if t in r and not any(p in k.split("+") for k in r[t].get("wahl", r[t])["listen"])) for p in FEHLT}
+    ohne = {p: [r for r in R if t in r and not any(p in k.split("+") for k in r[t].get("wahl", r[t])["listen"])] for p in FEHLT}
+    f = {p: sum(1 for r in rs if not _auf(r, p, _TAG[t])) for p, rs in ohne.items()}
+    a = {p: sum(1 for r in rs if _auf(r, p, _TAG[t])) for p, rs in ohne.items()}
     print(f"ohne Sitz {t} (höchstens ein Viertel der Läufe):", " ".join(f"{p} {n}{'' if n <= 0.25 * len(R) else '!'}" for p, n in f.items()))
+    print(f"   davor in einer anderen Partei aufgegangen {t}:", " ".join(f"{p} {n}" for p, n in a.items() if n))
+
+# Was aus den Parteien wurde, die 2022 fehlen (erste Meldung je Partei bis Ende 2022)
+import collections as _co
+for _p in ("Meretz", "Yesh Atid", "Tkuma", "Otzma", "Kulanu", "Hatnua"):
+    _c = _co.Counter()
+    for r in R:
+        _x = next((z for z in r.get("schicksal", []) if z[11:].startswith(_p + " ") and z[:4] < "2023"), None)
+        _c["bleibt eigenständig" if _x is None else _x[11:].replace(_p + " ", "")[:44]] += 1
+    print(f"Weg von {_p} bis 2022:", dict(_c.most_common(5)))

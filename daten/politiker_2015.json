@@ -150,7 +150,7 @@
   "anteil": "kompromisslos",
   "nachtragend": "nachtragend",
   "bek": 70,
-  "bel": 40,
+  "bel": 55,
   "pos": {
    "S": 70.0,
    "N": 75.0,
@@ -1310,7 +1310,7 @@
   "anteil": "kompromisslos",
   "nachtragend": "nachtragend",
   "bek": 60,
-  "bel": 25,
+  "bel": 40,
   "pos": {
    "S": -95.0,
    "N": -80.0,
@@ -1411,7 +1411,7 @@
   "anteil": "kompromisslos",
   "nachtragend": "nachtragend",
   "bek": 30,
-  "bel": 20,
+  "bel": 45,
   "pos": {
    "S": 100.0,
    "N": 100.0,
@@ -1431,7 +1431,7 @@
   "anteil": "kompromisslos",
   "nachtragend": "nachtragend",
   "bek": 20,
-  "bel": 10,
+  "bel": 30,
   "pos": {
    "S": 100.0,
    "N": 100.0,
@@ -1451,7 +1451,7 @@
   "anteil": "kompromisslos",
   "nachtragend": "nachtragend",
   "bek": 35,
-  "bel": 15,
+  "bel": 40,
   "pos": {
    "S": 100.0,
    "N": 100.0,
@@ -1592,7 +1592,7 @@
   "anteil": "kompromisslos",
   "nachtragend": "nachtragend",
   "bek": 55,
-  "bel": 15,
+  "bel": 45,
   "pos": {
    "S": -100.0,
    "N": -100.0,
