@@ -754,3 +754,121 @@ Gemessen v100 gegen v99. Ultraorthodoxe Stimmen für Listen mit Yachad am Ende d
 Zu Punkt 25. In v99 hat von 1.380 Auslösern keiner den Grund Platz 1 (Hürde 1.140, Nähe 240). Versuch, die Parteien prüfen „die Liste würde die größte" mit ihrer Hochrechnung statt mit der rohen Umfrage. Ergebnis v101, wieder kein einziger Fall (Hürde 1.150, Nähe 229), alle Bänder wie v100, dazu 0,6 Minuten mehr Laufzeit. Zurückgenommen.
 
 Stand der Mitte. Die größte Mitteliste 2019 bis 2020 ist fast immer Awoda mit Hatnua (75 von 108 Fällen in v99), Mitte 22 bis 23 Sitze, über 25 Sitze in 26 bis 28 von 108 Fällen, über 30 in 5 von 108. In echt entstand Blau-Weiß aus drei Parteien, deren Summe in den ersten gemeinsamen Umfragen vor dem Likud lag. Im Spiel wird paarweise geprüft, und ein Paar aus der Mitte liegt fast nie vor dem Likud. Vorschlag (nicht gebaut, Entscheidung offen), der Auslöser Platz 1 gilt auch für eine Liste aus drei Parteien, die zusammen vorn läge.
+
+
+## 47 Wert der Eigenständigkeit, Abwägung statt fester Auflösung (von Pascal entschieden, Zahlen S)
+
+Abschnitt Ebenen der Listen, Zeile Knesset.
+
+Alter Text
+
+Liegt eine Computerpartei dagegen klar unter der Hürde (Chance zu scheitern ab 80 %, S) und hat nach den 3 Runden weder Liste noch Anschluss, Fusion oder Verzicht gegen Zusage, löst sie sich auf, statt anzutreten (siehe Dynamisches Parteiensystem).
+
+Neuer Text
+
+Liegt eine Computerpartei dagegen klar unter der Hürde (Chance zu scheitern ab 80 %, S) und hat nach den 3 Runden weder Liste noch Anschluss, Fusion oder Verzicht gegen Zusage, wägt sie ab. Antreten bringt die Chance über die Hürde (20 mal Chance mal Ämtergewicht) plus den Wert der Eigenständigkeit, dagegen stehen die Kosten des Wahlkampfs (15 Punkte, doppelt, wenn die Kasse im Minus ist, S). Ist das über 0, tritt sie an, sonst löst sie sich auf. Vorbilder sind Otzma im September 2019 und das Jüdische Heim 2022.
+
+Abschnitt Dynamisches Parteiensystem, Anschluss und Fusion, neuer Satz.
+
+Neuer Text
+
+Wer sich anschließt, fusioniert oder auflöst, zahlt den Wert der Eigenständigkeit, 10 plus 40 mal die stärkste Bindung eines Milieus an die Partei, mal dem Typ des Chefs (Egoist, Volkstribun und Überzeugter 1,5, Karrierist 0,5, sonst 1, S). Beim Anschluss zahlt ihn die Partei, die sich anschließt, bei der Fusion die kleinere ganz und die größere, die ihren Namen behält, zur Hälfte (S). Gemeinsame Liste und Verzicht für eine Wahl kosten ihn nicht.
+
+Befund des anderen Claude nachgeprüft, er stimmt. Die Summe für Anschluss und Fusion ist die einer gemeinsamen Liste plus Zusage, allein antreten war beim Verzicht nur 20 mal die Chance über die Hürde wert.
+
+Meretz. Eine Version, ab der es schlechter wurde, gibt es nicht. Eigenständig blieb Meretz bis 2022 schon vorher nur in 5 bis 12 von 36 Läufen (v80 5, v81 12, v88 8, v94 1, v100 0), der Rest war Verzicht (14 bis 28) und Anschluss an Hatnua oder Awoda (6 bis 18). In Lauf 0 zieht Meretz 2015 ein, fällt nach einer zweiten Wahl im Oktober 2015 von 4,1 auf 2,4 % und schließt sich Anfang 2016 Hatnua an.
+
+Gemessen v102 und v104 gegen v100.
+
+| | v100 | v102 | v104 |
+| --- | --- | --- | --- |
+| Meretz schließt sich an oder fusioniert bis 2022 | 18 | 0 | 2 |
+| Meretz verzichtet mindestens einmal gegen eine Zusage | 18 | 29 | 31 |
+| Meretz bleibt ganz eigenständig | 0 | 7 | 3 |
+| allein gescheitert mit 1,5 bis 3,25 % je Wahl | 0,13 | 0,09 | 0,06 |
+| Stimmen unter der Hürde je Wahl 2016 bis 2022 | 2,6 % | 2,7 % | 2,8 % |
+
+Meretz verschwindet nicht mehr, steht aber meist klar unter der Hürde und verzichtet dann gegen eine Zusage von Awoda (Ministeramt und sichere Plätze auf deren Liste, die Partei besteht weiter). Das entspricht in echt am ehesten den gemeinsamen Listen von 2019 und 2020. Der Test zählt den Verzicht als „aufgegangen" (2019a 21 bis 25 von 36). Meretz sinkt, weil sein Ausgangswert (+1,0, der höchste aller Parteien) sich je Wahl halbiert und das Modell ohne ihn nur etwa die Hälfte der Stimmen erklärt (Problemliste Punkt 25 aus v3). Entscheidung offen, ob der Verzicht mit sicheren Plätzen im Test als gemeinsame Liste zählen soll.
+
+Die beiden anderen Ziele werden nicht erreicht. Wer klar unter der Hürde liegt, bekommt meist ein Angebot zum Verzicht und nimmt es.
+
+## 48 Zufall am Wahltag, Wurf je Liste 0,08 statt 0,1 und Wurf auf die Beteiligung berichtigt (Entscheidung offen)
+
+Abschnitt Zufall am Wahltag, Tabelle.
+
+Alter Text
+
+| je Liste auf den Nutzen | Streuung 0,1 (S) | etwa 1 Sitz je Liste |
+
+Neuer Text
+
+| je Liste auf den Nutzen | Streuung 0,08 (S) | zusammen mit den beiden anderen Würfen etwa 0,6 Punkte bei einer Liste von 4 %. Die Abweichung echter Umfragen vom Ergebnis (etwa 1 Sitz) enthält auch den Fehler der Umfragen, im Spiel ist die wahre Wahlabsicht bekannt |
+
+Gemessen (Skript uebergabe/diag/wahltag_wuerfe.py, Stand vor der Wahl 2015, je Variante 150 Zählungen, Streuung in Punkten).
+
+| Liste | Anteil | alle Würfe vorher | nur Liste 0,1 | nur Sicherheit | alle Würfe jetzt | nur Liste 0,08 | nur Beteiligung |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Likud | 22,9 % | 1,84 | 1,59 | 1,12 | 1,68 | 1,27 | 0,46 |
+| Zionistische Union | 19,7 % | 1,85 | 1,22 | 0,93 | 1,64 | 0,98 | 0,36 |
+| Vereinte Liste | 10,7 % | 0,06 | 0,05 | 0,03 | 0,40 | 0,04 | 0,37 |
+| Yesh Atid | 8,1 % | 1,07 | 1,05 | 0,07 | 0,86 | 0,84 | 0,11 |
+| Kulanu | 7,7 % | 1,03 | 1,00 | 0,28 | 0,84 | 0,80 | 0,09 |
+| Jüdisches Heim | 6,9 % | 0,63 | 0,61 | 0,14 | 0,56 | 0,49 | 0,24 |
+| Shas | 5,8 % | 0,56 | 0,50 | 0,13 | 0,48 | 0,40 | 0,10 |
+| Yisrael Beiteinu | 5,2 % | 0,53 | 0,32 | 0,36 | 0,53 | 0,26 | 0,17 |
+| UTJ | 4,9 % | 0,03 | 0,03 | 0,01 | 0,15 | 0,02 | 0,14 |
+| Meretz | 3,8 % | 0,68 | 0,57 | 0,35 | 0,59 | 0,45 | 0,11 |
+| Yachad | 2,6 % | 0,34 | 0,32 | 0,14 | 0,30 | 0,26 | 0,06 |
+
+Befunde. Der Verdacht stimmt für die mittleren Listen, Yesh Atid und Kulanu lagen bei gut 1 Punkt. Der Wurf auf der Achse Sicherheit trifft die großen Listen und Meretz, Otzma ist in dieser Messung nicht eigens ausgewiesen. Im Verlauf (v102, alle Wahlen) lag die Streuung durch den Wahltag bei 0,69 Punkten für Listen von 2 bis 5 %, 0,77 für 5 bis 9 %, 1,23 für 9 bis 15 % und 1,52 darüber.
+
+Fehler im Code. Der Wurf auf die Beteiligung (5 % je Milieu) lief ins Leere, seit die Beteiligung ohne den alten Faktor gerechnet wird (v338, Lücke 229), Streuung 0,00 bei allen Listen. Berichtigt, er wirkt jetzt direkt auf die Beteiligung des Milieus. Ohne ihn konnte es keine Überraschung wie die arabische Beteiligung 2026 geben.
+
+## 49 Listen der Wahl 2013 im Listentest 2015 (nur Code), Rettung weiter nicht eingerechnet (zu Punkt 44, Entscheidung offen)
+
+Auftrag war, die Liste zu finden, die 2015 falsch herauskommt, wenn die Parteien die Rettung einrechnen. Es ist Jüdisches Heim mit Tkuma. Tkuma steht im Test bei 3,6 % (die 18 Sitze des Jüdischen Heims in den Umfragen 6 zu 2 geteilt, S), erwartet mit der Rettung 4,5 % und rechnet mit 21 % Chance zu scheitern, knapp an der Schwelle des Auslösers Hürde (20 %). In 48 von 120 Läufen blieb Tkuma allein.
+
+Ursache 1, berichtigt. Der Test bildete die Listen 2015 aus dem Nichts, ohne die Listen der Wahl 2013 als erstes Angebot (Doc Ereignis Listen). Das Jüdische Heim trat 2013 mit Tkuma an, Ra'am mit Ta'al. Jetzt gehen beide als alte Listen in die Listenbildung 2015 (kern/listen.py).
+
+Ursache 2, nicht berichtigt. Auch als alte Liste verlässt Tkuma das Jüdische Heim mit eingerechneter Rettung in 9 von 60 Läufen. Seine Summe für die Liste ist dann −4 (allein käme es durch, auf der Liste gibt es die Spitze ab), der verdeckte Wert entscheidet. Der Test verlangt 300 von 300. Ich habe ihn nicht gelockert und die Rettung deshalb weiter nicht eingerechnet. Die Parteien schätzen mittleres Risiko damit weiter zu hoch (Punkt 44). Entscheidung offen. Entweder der Test verlangt die Liste nur meistens (Tkuma verhandelte im Dezember 2014 auch mit Yishai, Ü fehlt, aus dem Gedächtnis), oder Tkumas Wert im Test wird belegt statt gesetzt.
+
+## 50 Lager im Regierungswillen (Entscheidung offen)
+
+Abschnitt Koalitionsverhandlungen, Tabelle Regierungswille, Zeile Lager.
+
+Alter Text
+
+Verhandler im eigenen Lager +10, sonst −10
+
+Neuer Text
+
+Verhandler im eigenen Lager +10, sonst −10. Nicht im eigenen Lager steht der Verhandler auch für eine Partei, die selbst der andere Kandidat ist oder dem anderen Kandidaten näher steht als ihm (Beziehungswert)
+
+Punkt 41 (Anklage) nutzt dieselbe Abgrenzung.
+
+Messung der Ursache (v101, Regierungen 2019 bis 2022). Von 64 Regierungen des Likud enthalten 40 Zionistische Union, Awoda, Yesh Atid, Hatnua oder Meretz. In allen 40 hatte das rechte Lager mit Kulanu und Yisrael Beiteinu zusammen 61 Sitze, der Likud nahm also Mitte-links, obwohl er sie nicht brauchte. In 9 der 40 war der Partner die zweitgrößte Liste. Im Doc kostet eine Regierung über die Lagergrenze 20 Punkte Regierungswillen (+10 gegen −10) und den Ärger der Wähler über Partner, dazu Empörung nur bei verhassten Parteien. Der Code setzt das um, rechnet das Lager aber nach den Milieus, und danach zählen Zionistische Union (+0,31) und Yesh Atid zum Lager des Likud. Sie bekamen +10. Eine Strafe der Wähler für den Eintritt in die Regierung des Gegners (Blau-Weiß nach 2020) sieht das Doc nicht vor.
+
+Die Zerlegung der Summe in Ämter, Inhalte, Beziehung und Groll je Verhandlung habe ich nicht gemacht, nur die Messung oben und das Lesen von Doc und Code.
+
+Gemessen v104 gegen v101.
+
+| | v101 | v104 |
+| --- | --- | --- |
+| Regierungsbildungen 2019 bis 2022 | 94 | 118 |
+| davon ohne Ergebnis, Neuwahl | 9 | 21 |
+| im ersten Versuch (von den gelungenen) | 61 von 85 | 63 von 97 |
+| Likud mit Mitte-links (von den Regierungen des Likud) | 40 von 64 | 34 von 85 |
+| Wahlen 2019 bis 2022, Mitte | 2 | 3, im Band (neun Läufe mit 5 bis 8) |
+| Wahlen 2015 bis 2026, Mitte | 8 | 10 (echt 7) |
+
+Die Häufung 2019 bis 2022 ist erstmals im Band, dafür gibt es über den ganzen Zeitraum zu viele Wahlen. Entscheidung offen.
+
+## 51 Ohne Änderung, Auslöser Platz 1 für drei Parteien (getestet v103, zurückgenommen)
+
+Gebaut wie beauftragt (ein Paar hat den Auslöser auch, wenn es mit einem Dritten im Lager aller die größte Liste würde). In v103 hat von 1.924 Auslösern keiner den Grund Platz 1, ein Lauf mit Zähler bestätigt, dass er auch bei nicht zustande gekommenen Listen nie greift (9.137 mal kein Auslöser, 1.278 Hürde, 261 Nähe). Ursache ist die Bedingung des Gesprächs. An einem Listenereignis (Lauf 3, Januar 2019, Likud 22,6 %, Awoda 12,8 %) lägen Awoda, Kulanu und Hatnua zusammen mit 63 % Chance vorn, sie reden aber nicht miteinander (Abstand auf einer Kernachse über 25). Dasselbe gilt für alle geprüften Dreier der Mitte. Blau-Weiß (Gantz, Lapid, Ya'alon) wäre im Spiel am selben Fenster gescheitert. Mittepartei über 30 Sitze 2 von 36, rechts keine Liste über Platz 1 (die großen rechten Listen entstehen über Nähe und Hürde, Likud mit Jüdischem Heim und Tkuma bis 40 Sitze).
+
+Zurückgenommen, weil wirkungslos und der Lauf damit über 20 Minuten lag. Vorschlag (nicht gebaut, Entscheidung offen), für den Auslöser Platz 1 gilt ein weiteres Fenster für das Gespräch (50 statt 25 Punkte) oder gar keines, die Kosten der Inhalte stehen ohnehin in der Summe.
+
+## 52 Geprüft, Rotation (ohne Änderung, Vorschlag)
+
+Rotation im Amt des Ministerpräsidenten 1 bis 3 von 36 Läufen. Im Code (kern/vt/vtest.py, zugestehen) kommt sie nur als Gegenangebot in Frage, also wenn die Summe des Partners zwischen −15 und 0 liegt, als vierte Möglichkeit nach Ressort, Koalitionsgesetz und Gewicht, nur für Karrieristen, Egoisten und Strippenzieher und nur, wenn es ohne den Partner keine Mehrheit gibt. In echt verlangten sie der andere Kandidat (Gantz 2020) und der Königsmacher (Bennett 2021) als Preis für den Eintritt. Vorschlag (nicht gebaut, Entscheidung offen), der andere Kandidat verlangt die Rotation zuerst und nicht zuletzt, und für ihn gilt das Fenster des Gegenangebots wie bei den Listen (wenn es die Lücke schließen kann).
