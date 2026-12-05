@@ -887,7 +887,7 @@ def gruend_wert(p):
     huerde = max(0.0, min(1.0, (pw(p) - 250) / 150))             # (S) 3×60+2×35=250 kaum, 3×80+2×55=350 sicher
     return (10 + spitze) * huerde * NEIGUNG.get(p["typ"], 1.0)
 
-def kann_gruenden(p):
+def parteilos_gruendbar(p):
     """Bedingung der Gründung durch Parteilose, Bekanntheit ab 60, kein Loyalist, eine Wählergruppe, in deren Spanne er liegt."""
     if p["partei"] is not None or p["bek"] < 60 or p["typ"] == "Loyalist": return False
     return any(all(W.M.D["spannen"][m][ax][0] <= p["pos"][ax] <= W.M.D["spannen"][m][ax][1] for ax in "SNRWF") for m in W.M.D["spannen"])
@@ -1265,7 +1265,7 @@ def eintritte(s):
             # Doc Gründung durch Parteilose, Abwägung. Wer selbst gründen kann, nimmt ein Angebot nur an, wenn es mehr wert ist als
             # die eigene Partei. So geht ein Star mit eigenem Ego nicht unter einen anderen (Doc Anwerben), er wartet auf das
             # letzte Jahr vor der Wahl und gründet
-            if kann_gruenden(p) and gruend_wert(p) > 20 and gruend_wert(p) >= neu: continue
+            if parteilos_gruendbar(p) and gruend_wert(p) > 20 and gruend_wert(p) >= neu: continue
             alt = summe_beitritt(s, p, p["partei"]) if p["partei"] else 0.0
             alt = alt if alt is not None else -99
             v = neu + hv(p, partei) - alt

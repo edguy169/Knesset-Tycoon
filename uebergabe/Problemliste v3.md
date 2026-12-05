@@ -263,3 +263,17 @@ Gelernt
 - 2015 bildet in 9 von 36 Läufen die Zionistische Union allein eine Minderheitsregierung. Das passiert, wenn Likud, Kulanu, Jüdisches Heim, Shas und UTJ zusammen unter 61 Sitzen bleiben. Yisrael Beiteinu fällt aus, weil Liebermans Groll gegen Netanyahu zum Start bei 64 liegt (in echt trat er im Mai 2015 auch nicht ein).
 
 Stand v79, 8 Werte außerhalb (arabisch 4, Likud 2015 und 2019a, Haredim 2019b und 2022).
+
+## Nachtrag 4 zu v3 (v80)
+
+Eigener Fehler aus v72, behoben. Die neue Funktion für „wer selbst gründen kann" hieß wie eine vorhandene und ersetzte sie. Seit v72 trat deshalb kein Parteimitglied mehr aus, weil es gründen könnte (nach verlorener Herausforderung und beim Austritt aus Groll). Die Tests v72 bis v79 sind an dieser Stelle verfälscht. v80 ist der erste saubere Test mit allen Änderungen.
+
+Stand v80, 6 Werte außerhalb (arabisch 2019a, 2021, 2022, 2026, Likud 2015, Haredim 2019b). Likud 2019a bis 2026 im Band, Mitte 30, 30, 30, 28,5, 30, 23,5. Netanyahu in 8 von 36 Läufen gestürzt. Alle elf Einzeltests grün (gelaufen nach v79).
+
+Geprüft und so gelassen
+
+| Punkt | Befund |
+| --- | --- |
+| arabische Parteien einzeln | Hadash 3,9, Balad 2,8, Ra'am 2,4, Ta'al 1,6 %. Hadash mit Ta'al 51 %, Ra'am mit Balad 49 % der arabischen Stimmen, echt im April 2019 57 zu 43. Passt. Ra'am wuchs in echt erst 2021 mit dem neuen Kurs unter Abbas auf 3,8 % |
+| Zufall bei der Wahl 2015 | Likud in 22 von 36 Läufen bei 28 bis 32 Sitzen (Doc 2 von 3), Yachad in 8 von 36 drin (Doc 35 %), Meretz in 20 von 36 (Doc 85 %). Meretz schwankt schon vor dem Wahltag zwischen 3,4 und 4,3 % |
+| Meretz und Hatnua | eine gemeinsame Liste Hatnua mit Meretz holt 4 bis 8 Sitze. Livni und Meretz haben 2019 in echt über ein Bündnis gesprochen, ich lasse es |
