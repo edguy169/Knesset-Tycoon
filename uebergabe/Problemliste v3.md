@@ -276,4 +276,4 @@ Geprüft und so gelassen
 | --- | --- |
 | arabische Parteien einzeln | Hadash 3,9, Balad 2,8, Ra'am 2,4, Ta'al 1,6 %. Hadash mit Ta'al 51 %, Ra'am mit Balad 49 % der arabischen Stimmen, echt im April 2019 57 zu 43. Passt. Ra'am wuchs in echt erst 2021 mit dem neuen Kurs unter Abbas auf 3,8 % |
 | Zufall bei der Wahl 2015 | Likud in 22 von 36 Läufen bei 28 bis 32 Sitzen (Doc 2 von 3), Yachad in 8 von 36 drin (Doc 35 %), Meretz in 20 von 36 (Doc 85 %). Meretz schwankt schon vor dem Wahltag zwischen 3,4 und 4,3 % |
-| Meretz und Hatnua | eine gemeinsame Liste Hatnua mit Meretz holt 4 bis 8 Sitze. Livni und Meretz haben 2019 in echt über ein Bündnis gesprochen, ich lasse es |
+| Meretz und Hatnua | eine gemeinsame Liste Hatnua mit Meretz holt 4 bis 8 Sitze. In echt gab es sie nicht, als Bündnis zweier kleiner linker Parteien ist sie denkbar (2019 traten Meretz, Barak und Shaffir gemeinsam an). Bleibt so, der Anschluss von Meretz an Hatnua als Partei wirkt weniger glaubhaft |
