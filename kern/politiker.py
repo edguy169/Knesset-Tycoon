@@ -415,6 +415,9 @@ def austritte(s):
             if q == p["partei"] or not FRAKTION_DER_PARTEI.get(q) or q in rat(s): continue
             v = summe_beitritt(s, p, q)
             if v is not None and v >= (5 if p["typ"] == "Strippenzieher" else 0) and _nimmt(s, q, p): werte.append((v, q))
+        # Wer selbst gründen kann, wägt die beste Alternative gegen die eigene Partei ab, wie beim Anwerben (Vorschlag, Entscheidung
+        # offen, 5. Dezember 2026). Vorher ging jeder mit einer Alternative dorthin, auch wer eine eigene Partei tragen könnte
+        if werte and kann_gruenden(p) and gruend_wert(p) >= max(werte)[0]: werte = []
         if werte:
             ziel = max(werte)[1]
             s.melde(f"{p['name']} wechselt von {p['partei']} zu {ziel} (Groll {round(g)})")
