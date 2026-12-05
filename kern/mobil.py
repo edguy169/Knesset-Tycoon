@@ -55,7 +55,7 @@ def wirksamkeit(s, anteile):
     for L, ps in _listen(s).items():
         a = 100 * anteile.get(L, 0.0)
         from . import sitze as _SZ
-        pf = 0.5 * (1 + math.erf((_SZ.HUERDE * 100 - a) / (1.0 * math.sqrt(2))))
+        pf = 0.5 * (1 + math.erf((_SZ.HUERDE * 100 - a) / (W.WIRK_SD * math.sqrt(2))))
         for p in ps: W.WIRK[p] = -0.4 * pf
 
 def sichtbarkeit(s):

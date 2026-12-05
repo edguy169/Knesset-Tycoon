@@ -458,3 +458,120 @@ Dazu ein Fehler im Code berichtigt (ohne Doc-Änderung). In der Hochrechnung aus
 Offen. Die Hochrechnung der Partei liegt bei kleinen Parteien 0,8 bis 1,4 Punkte unter dem Ergebnis (v88, 3,25 bis 5 %). Bei den erwarteten Sitzen rechnet die Partei deshalb mit 39 und 21 % Chance zu scheitern, es scheitern 18 und 11 %. Mein Vorschlag, bei den erwarteten Sitzen die Chance aus der eigenen Umfrage nehmen, nicht gebaut.
 
 Folgen im Verlauf v88 (zur Einordnung). Likud auf einer Liste in 13 von 90 Wahlen 2019 bis 2022 (v83 32 von 87, in echt 1 von 5). Allein Gescheiterte 72 in 216 Wahlen (v86 105 in 217). 8 Werte außerhalb des Bands.
+
+
+## 32 Alte Listen zuerst mit dem Schlüssel der letzten Wahl (von Pascal entschieden)
+
+Abschnitt Ereignis Listen, Tabelle, Zeile Angebote.
+
+Alter Text
+
+In Runde 1 ist eine Liste der letzten Wahl das erste Angebot an ihre Mitglieder, mit dem Listenschlüssel nach den neuen Umfragen. Jedes Mitglied prüft sie mit derselben Summe wie eine neue Liste, sagt es nein, geht es
+
+Neuer Text
+
+In Runde 1 ist eine Liste der letzten Wahl das erste Angebot an ihre Mitglieder, mit dem Listenschlüssel der letzten Wahl. Jedes Mitglied prüft sie mit derselben Summe wie eine neue Liste. Wer nach seiner eigenen Umfrage mindestens einen Sitz mehr verdient oder unter seiner Schwelle liegt, verlangt die fehlenden Plätze über das Gegenangebot. Geber sind die Mitglieder, die nach dem alten Schlüssel mehr haben als nach der Umfrage, sonst der Kopf. Fiele ein Geber dadurch unter 0, bleibt die Lücke, und der Fordernde geht. Hält die Liste, gilt ihr Schlüssel samt Zugeständnissen bei der Wahl und als alter Schlüssel beim nächsten Mal
+
+Im Code. Der Schlüssel 2015 kommt aus den Startdaten (Awoda 19 und Hatnua 5, Hadash 5, Ra'am 3, Balad 3, Ta'al 2, Jüdisches Heim 6 und Tkuma 2). Die Sitze je Partei nach der Wahl folgen jetzt dem Schlüssel der Liste, vorher immer der Stärke beim Abschluss.
+
+Gemessen v90 und v91 (je 36 Läufe, Ereignisse Listen 2019 bis 2022). In echt zerbrach in diesen Jahren bei fast jeder Wahl mindestens eine Liste.
+
+| | v90 | v91 |
+| --- | --- | --- |
+| Ereignisse mit alten Listen | 94 | 92 |
+| davon mit mindestens einer zerbrochenen Liste | 57 | 60 |
+| Vereinte Liste gehalten, zerbrochen | 92, 2 | 84, 3 |
+| Awoda mit Hatnua | 63, 15 | 55, 17 |
+| Jüdisches Heim mit Tkuma | 28, 1 | 20, 3 |
+| Jüdisches Heim, Otzma, Tkuma, Yachad | 16, 9 | 15, 13 |
+
+Insgesamt passt das Muster (in rund 60 % der Ereignisse zerbricht eine Liste), bei der arabischen Liste und bei Jüdisches Heim mit Tkuma ist es zu ruhig (echt zerbrach die arabische Liste in 3 von 5 Wahlen).
+
+Ursache und Vorschlag (nicht gebaut, Entscheidung offen). Jede Partei vergleicht die Liste mit allein antreten. Die vier arabischen Parteien liegen allein an oder unter der Hürde (Hadash 3,9, Balad 2,8, Ra'am 2,4, Ta'al 1,6 %). Die Liste ist deshalb für jede viel wert, jeder Geber kann zahlen, und wer mehr verlangt, bekommt es. Aus demselben Grund verlangt nie einer die Spitze, ihr Wert wird mit der Chance gerechnet, allein über die Hürde zu kommen, bei Ta'al also mit fast 0. In echt verglichen sie nicht mit allein, sondern mit dem Paar (Hadash mit Ta'al, Ra'am mit Balad), das die Hürde auch schafft. Vorschlag, die Rückfallposition eines Mitglieds einer alten Liste ist die beste Teilliste der alten Partner, die die Hürde sicher schafft, nicht allein antreten. Das gilt dann für Summe, Wert der Spitze und die Prüfung der Geber. Erst damit können Egos (Typ des Chefs dreifach bei der Spitze) und Pokern greifen. Der Vergleich mit Teillisten allein war ohne den alten Schlüssel wirkungslos (v85).
+
+## 33 Bonus für das Amt zwischen den Wahlen zur Hälfte (Entscheidung offen)
+
+Abschnitt Wahl des Regierungschefs.
+
+Alter Text
+
+Strategisch gewählt wird nur im Wahlkampf (die 14 Wochen vor der Wahl), zwischen den Wahlen zeigen die Umfragen die aufrichtige Wahl.
+
+Neuer Text
+
+Im Wahlkampf (die 14 Wochen vor der Wahl) gilt der Bonus für das Amt voll, zwischen den Wahlen zur Hälfte (S). Echte Umfragen zeigen einen Teil des Zuschlags schon vorher. Beim Ereignis Listen rechnen die Parteien deshalb nur noch die andere Hälfte hoch.
+
+Warum und Eichung. Der Likud lag zwischen den Wahlen etwa 8 Punkte unter seinem Wahlergebnis und war beim Ereignis Listen in 33 von 87 Fällen nicht Erster (v83). Echte Umfragen 2016 bis 2018 für den Likud, 15 Umfragen von September 2016 bis Januar 2018, 22 bis 31 Sitze, Mittel 25,7 (Ü Times of Israel, Globes, Jerusalem Post, Israel Hayom, Liste der Umfragen bei Wikipedia), bei 30 Sitzen in der Wahl 2015. Yesh Atid lag von September 2016 bis Ende 2017 in vielen davon vorn. Im Spiel mit der Hälfte (v91) liegt der Likud in den öffentlichen Umfragen von 2016 bis Mitte 2018 im Mittel bei 26,8 Sitzen (Zehntel 22,4 und 31,3) und führt in 67 % der Umfragen. Die Hälfte passt, ein zweiter Wert wurde nicht probiert.
+
+Folgen v91 gegen v90. Likud beim Ereignis Listen nicht Erster in 19 von 92 Fällen (v83 33 von 87), Likud auf einer Liste in 15 von 92 Wahlen 2019 bis 2022.
+
+## 34 Austritt, wer gründen kann, wägt die Alternative gegen die eigene Partei ab (Entscheidung offen)
+
+Abschnitt Typen, Tabelle Austritt mit Alternative. Neuer Satz.
+
+Neuer Text
+
+Wer selbst gründen kann, wägt die beste Alternative gegen die eigene Partei ab wie beim Anwerben (Punkt 16). Ist ihm die eigene Partei mehr wert, tritt er aus, um zu gründen, und wechselt nicht.
+
+Warum. Gesucht war, warum es kaum neue Parteien gibt. Die Änderung O2 ist nicht die Ursache.
+
+| Prüfung | Ergebnis |
+| --- | --- |
+| Abspaltungen je Lauf in den gespeicherten Tests | v62 bis v67 Mitte 3 bis 5, ab v68 Mitte 0 bis 1. Der Bruch ist v68 (Druck gegen Kosten bei den eigenen Gruppen, gewollt, damit der Likud nicht zerfällt), nicht O2 (4. Dezember, vor v62) |
+| v75 gegen v88 bis April 2019 | Abspaltungen 3 gegen 3, Gründungen 20 gegen 17 (je 36 Läufe). Kein Unterschied |
+| Parteilose ohne Amt Ende 2018 (2 Läufe) | 4 und 12, davon Bekanntheit ab 60 je 2 (Barak, Gantz, Erdan), ab 40 je 4 und 5 |
+| Schwelle 40 statt 60 | bringt in beiden Läufen keinen zusätzlichen Gründer. Der Wert einer eigenen Partei hängt an der Chance auf die Hürde aus Bekanntheit und Ansehen (3 mal Bekanntheit plus 2 mal Ansehen, unter 250 gleich 0), wer unter 60 liegt, kommt dort auf 0 |
+| Groll gegen die eigene Partei | reicht. In einem Lauf erreichen bis Ende 2018 8 von 74 Politikern ihre Schwelle für den Austritt, 4 davon ohne Amt |
+| Was die Bekannten dann tun | sie wechseln. Sa'ar (Bekanntheit 79 bis 86, eigene Partei 129 bis 156 wert) geht in 3 von 4 Läufen vom Likud zu Kulanu, Barkat zu Yisrael Beiteinu, Peretz zu Kulanu. Die Regel prüfte erst die Alternative und die Gründung nur, wenn es keine gab |
+
+Mein früherer Satz „Abspaltungen stehen bei 0" war falsch gelesen, das Feld ist eine Zahl und steht im Mittel bei 0 bis 1 je Lauf.
+
+Gemessen v89 gegen v86 (je 36 Läufe, ganzer Zeitraum). Gründungen 78 statt 57, Wechsel 913 statt 1.324. Neue Parteien, die allein mit mindestens 1,5 % antreten, weiter 0,08 je Wahl (vorher 0,05).
+
+Zweite Ursache, nicht behoben (Entscheidung offen). Neue Parteien sind zu schwach. Von 94 Gründungen und Abspaltungen in v89 zieht 1 allein in die Knesset ein, 16 über eine gemeinsame Liste, 11 scheitern allein, 62 treten bei der nächsten Wahl nicht an (aufgelöst, verzichtet, angeschlossen). Die Partei Sa'ar startet in Lauf 11 bei 1,7 % und fällt in vier Wochen auf 0,7 %. Eine neue Partei hat weder Ausgangswert noch Bindung, und der Abzug an der Hürde drückt sie weiter. Der Gründer rechnet dagegen mit sicherem Einzug (Chance aus Bekanntheit und Ansehen). In echt holten neue Parteien bekannter Gründer 1,7 bis 14 % (Gesher 1,73, Zehut 2,73, Neue Rechte 3,22, Neue Hoffnung 4,7, Kulanu 7,5, Yesh Atid 2013 14,3 %). Vorschlag. Erstens rechnet der Gründer seine Chance mit der Probeumfrage, die es im Code schon gibt, statt aus Bekanntheit und Ansehen. Zweitens bekommt eine neue Partei einen Ausgangswert aus Bekanntheit und Ansehen ihres Gründers, geeicht an den sechs echten Fällen. Die Schwelle 60 kann dann fallen, weil die Abwägung entscheidet. Nicht gebaut, weil der Ausgangswert neuer Parteien eine neue Regel ist.
+
+Nebenbefund. 25 bis 37 Parteiwechsel je Lauf in zwölf Jahren, darunter viele Quereinsteiger. In echt sind es deutlich weniger. Nicht untersucht.
+
+## 35 Unsicherheit der Wähler an der Hürde 1,6 statt 1 Punkt (Entscheidung offen)
+
+Abschnitt Wirksamkeit.
+
+Alter Text
+
+und ihrem Messfehler (S, im Test 1 Punkt)
+
+Neuer Text
+
+und einer Unsicherheit von 1,6 Punkten (S). Wie bei den Parteien steckt darin die Bewegung bis zur Wahl, nicht nur der Messfehler
+
+Warum. Auftrag war, die Bewegung von Meretz vor der Startwahl 2015 in ihre Quellen zu zerlegen (36 Läufe je Zeile, Quelle abgeschaltet, Wahlabsicht in der Woche der Wahl).
+
+| abgeschaltet | Meretz Mittel | Streuung | über der Hürde | Yachad über der Hürde |
+| --- | --- | --- | --- | --- |
+| nichts | 3,48 | 0,49 | 21 | 0 |
+| Wirksamkeit an der Hürde | 4,25 | 0,22 | 36 | 34 |
+| Bonus für das Amt | 3,53 | 0,41 | 25 | 0 |
+| Wahlkampf und Werbung | 4,91 | 0,44 | 36 | 5 |
+| Politiker (Personen) | 3,59 | 0,49 | 27 | 0 |
+| Mobilisierung durch Politiker | 3,48 | 0,49 | 21 | 0 |
+| alle sechs | 4,50 | 0,16 | 36 | 0 |
+
+Die Streuung kommt fast ganz aus dem Abzug an der Hürde (0,49 mit, 0,22 ohne). Der Wahlkampf verschiebt das Mittel, das gleicht die Eichung aus, er streut aber kaum. Der Zufall am Wahltag steckt in dieser Messung nicht (siehe unten). Der Abzug mit 1 Punkt Unsicherheit ist bei 4 % so steil, dass eine Partei nicht bei 4 % stehen bleibt. Sinkt die Umfrage, steigt der Abzug, die Partei sinkt weiter. Meretz steht Mitte Februar bei 4,0 bis 4,3 % und landet in den verfolgten Läufen bei 3,2 bis 3,6 %. Das echte Ergebnis 3,93 % liegt genau auf der Kippe.
+
+| Unsicherheit der Wähler | Meretz Mittel | Streuung | über der Hürde | Yachad über der Hürde |
+| --- | --- | --- | --- | --- |
+| 1,0 | 3,48 | 0,49 | 21 von 36 | 0 |
+| 1,4 | 3,56 | 0,40 | 28 | 0 |
+| 1,8 | 3,64 | 0,35 | 32 | 0 |
+
+Gesetzt ist 1,6, der Wert, mit dem auch die Parteien bei 4 % rechnen (Punkt 30).
+
+Messfehler meiner Auswertung, bitte beachten. Die Felder „Umfrage gegen Ergebnis" und „an der Hürde gescheitert" im Verlaufstest nehmen als Ergebnis die Wahlabsicht in der Woche der Wahl, ohne den Zufall am Wahltag. Die Eichung in Punkt 30 und 31 unterschätzt die Bewegung deshalb etwas. Offen, die Felder auf das gezählte Ergebnis umstellen.
+
+## 36 Anzeige, alle drei Institute und ihr Schnitt (nur Oberfläche)
+
+Zu Punkt 29, von Pascal entschieden. Im Umfragefenster werden alle drei Institute und ihr Schnitt angezeigt. Nichts gebaut, Punkt für die UI-Liste.
+
+## 37 Geprüft, Messfehler bei der Bewegung je Partei nicht doppelt gezählt
+
+Zu Punkt 31. Aus der Streuung der öffentlichen Umfragen wird deren eigener Messfehler abgezogen (Schnitt von 3 Instituten mit je 500 Befragten, bei 5 % etwa 0,8 Punkte), übrig bleibt die Bewegung. Der Messfehler der eigenen Umfrage der Partei (1.000 Befragte) kommt danach einmal dazu. Doppelt gezählt wird nichts. Ungenau bleibt der Abzug bei wenigen Terminen, deshalb gilt unter 8 Terminen der allgemeine Wert.

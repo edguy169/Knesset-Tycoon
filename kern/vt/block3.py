@@ -57,7 +57,8 @@ BW = {(p, q): bw(p, q) for p in P for q in P}
 LAGER = {(p, q): lagerwert(p, q) >= K('LAGERGRENZE', 0) for p in P for q in P}
 def groll(p, q): return D["GROLL"].get(f"{CH[p]['name']}|{CH[q]['name']}", 0.0)
 def pfall(v, p=None): return 0.5 * (1 + math.erf((HUERDE - v) / (sd(v, p) * math.sqrt(2))))
-def pfall_w(v): return 0.5 * (1 + math.erf((HUERDE - v) / (1.0 * math.sqrt(2))))   # Wähler, Wirksamkeit mit 1 Punkt (Doc)
+WIRK_SD = K('WIRK_SD', 1.6)
+def pfall_w(v): return 0.5 * (1 + math.erf((HUERDE - v) / (WIRK_SD * math.sqrt(2))))   # Wähler, Wirksamkeit wie in kern/waehler.py WIRK_SD
 
 def abneigung(p, andere):
     """Anteil der Wähler von p, die die Milieus der anderen nicht mögen (wie Ärger der Wähler, als Anteil)."""

@@ -126,6 +126,7 @@ def knessetwahl(s):
     listen = getattr(s, "listen", None)
     if listen:
         anteile, bet = _wahltag(s, listen)
+        s.wahl_anteile = dict(anteile)   # nur Messung, gezähltes Ergebnis je Liste
         abk = getattr(s, "abkommen", None)
         if abk is None: abk = [(a, b) for a, b in waehler.ABKOMMEN if a in listen and b in listen]
         roh = wahl.knessetwahl(anteile, waehler.ANDERE_ANTEIL, abk)
@@ -138,6 +139,7 @@ def knessetwahl(s):
             if f: regierung._V.SITZE[f] = n
         return _regierung_bilden(s)
     anteile, bet = _wahltag(s, {L: list(ps) for L, ps in waehler._START_LISTEN.items()})
+    s.wahl_anteile = dict(anteile)
     abk = getattr(s, "abkommen", None)   # v338 (Lücke 83) Abkommen aus dem Ereignis 2 Wochen vor der Wahl
     s.sitze = wahl.knessetwahl(anteile, waehler.ANDERE_ANTEIL, abk if abk is not None else waehler.ABKOMMEN)
     s.melde("Knessetwahl " + ", ".join(f"{L} {n}" for L, n in s.sitze.items() if n))

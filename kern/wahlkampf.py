@@ -107,7 +107,7 @@ def woche(s):
         import math as _ma
         from . import sitze as _SZ
         a_l = 100 * float((getattr(s, "umfrage_anteile", {}) or {}).get(L, 0.05))
-        pf = 0.5 * (1 + _ma.erf((_SZ.HUERDE * 100 - a_l) / (1.0 * _ma.sqrt(2))))
+        pf = 0.5 * (1 + _ma.erf((_SZ.HUERDE * 100 - a_l) / (W.WIRK_SD * _ma.sqrt(2))))
         huerdenwert = 1 + 2 * 4 * pf * (1 - pf)
         # der Egoist überschätzt die Zugkraft seiner Großveranstaltungen (S, ×1,3)
         from . import politiker as _PO
@@ -242,7 +242,7 @@ def kalibrieren(s):
         # Die Wähler kennen im Januar nicht das Ergebnis vom März. Für die beiden Listen an der Hürde zählen die echten Umfragen
         # vom Februar 2015 (Ü, Meretz 4 bis 6 Sitze, Yachad 4 bis 5, also etwa 4,1 und 3,5 %), sonst das Ergebnis
         a_ = START_UMFRAGE.get(L, 100 * float(ziel.get(L, 0.0)))
-        pf = 0.5 * (1 + _m.erf((_SZe.HUERDE * 100 - a_) / (1.0 * _m.sqrt(2))))
+        pf = 0.5 * (1 + _m.erf((_SZe.HUERDE * 100 - a_) / (W.WIRK_SD * _m.sqrt(2))))
         for q in ps: W.WIRK[q] = -0.4 * pf
     for _ in range(30):   # v338 (Befund 106) mehr Schritte, der Bonus für das Amt verschiebt die Ausgangswerte stärker
         if W.eich_schritt(ziel) <= W.EICH_TOLERANZ: break

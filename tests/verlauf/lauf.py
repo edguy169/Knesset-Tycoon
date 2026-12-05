@@ -58,7 +58,7 @@ def _zaehlen(a, listen, A):
 
 def main(sw):
     s = spiel.neues_spiel(sw); res = {}
-    gescheitert = []; bilanz = []; gruende = []; paare = []; staerke = []; nw = 0
+    gescheitert = []; unter = []; bilanz = []; gruende = []; paare = []; staerke = []; nw = 0
     while s.datum < D(2026, 12, 28):
         spiel.woche(s)
         # Listen, die bei einer Wahl mit 1,5 bis 3,25 % an der Hürde scheitern, mit Umfrage beim Ereignis Listen
@@ -67,10 +67,10 @@ def main(sw):
             gruende.append([str(s.datum), dict(getattr(s, 'listen_grund', None) or {})])
             bilanz.append([str(s.datum), list(getattr(s, 'listen_bilanz', None) or [])])
             staerke.append([str(s.datum), sorted(((k, round(v, 1)) for k, v in (getattr(s, 'listen_staerke', None) or {}).items()), key=lambda z: -z[1])[:4]])
-            nw = wz; wm = getattr(s, "wahl_milieu", None) or {}
-            tot = sum(sum(d.values()) for d in wm.values()) or 1.0
+            nw = wz; wm = getattr(s, "wahl_anteile", None) or {}   # gezähltes Ergebnis mit dem Zufall am Wahltag
+            unter.append([str(s.datum), round(100 * (W.ANDERE_ANTEIL + sum(v * (1 - W.ANDERE_ANTEIL) for v in wm.values() if 100 * v * (1 - W.ANDERE_ANTEIL) < 3.25)), 2)])
             for L, d in wm.items():
-                a_ = 100 * sum(d.values()) / tot * (1 - W.ANDERE_ANTEIL)
+                a_ = 100 * d * (1 - W.ANDERE_ANTEIL)
                 if len((getattr(s, 'listen', None) or {}).get(L, [L])) == 1 and L in (getattr(s, 'valle_wahl', None) or {}): paare.append([str(s.datum), L, round(s.valle_wahl[L], 2), round(a_, 2), round((getattr(s, 'listen_staerke', None) or {}).get(L, 0), 2), round((getattr(s, 'listen_hochrechnung', None) or {}).get(L, 0), 2), (getattr(s, 'listen_pfall', None) or {}).get(L)])
                 if 1.5 <= a_ < 3.25:
                     ps = (getattr(s, "listen", None) or {}).get(L, [L])
@@ -82,6 +82,7 @@ def main(sw):
     res["wahlen"] = wahlen
     res["gescheitert"] = gescheitert
     res["listen_grund"] = gruende
+    res["unter_huerde"] = unter
     _lu = [u[1].get("Likud") for u in s.umfragen if "2016-01" <= u[0] < "2018-07" and u[1].get("Likud") is not None]
     res["likud_umfrage_1618"] = round(sum(_lu) / len(_lu), 1) if _lu else None
     _er = [max(u[1], key=u[1].get) == "Likud" for u in s.umfragen if "2016-01" <= u[0] < "2018-07" and u[1]]

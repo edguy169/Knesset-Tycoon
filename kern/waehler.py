@@ -141,6 +141,10 @@ ZUSATZ = None   # Nutzen je Gruppe und Partei aus der Laune, gesetzt vom Modul m
 AMT_BETA = 1.18  # (S) geeicht an den Nationalreligiösen 2015 (Jüdisches Heim 54 %, Likud 22 %), Likud bekommt 2015 wie zuvor 0,49
 AMT_KNAPP = [1.0]; AMT_KNAPP_START = [1.0]   # v338 (Befund 112) 4 mal a mal (1 minus a), a Anteil der Ersten an den Quadraten der beiden Stärksten
 AMT_KAND = []    # [(Partei, Chance), ...] je Liste, die Partei an der Spitze der Liste
+import os as _osw
+WIRK_SD = float(_osw.environ.get("KT_WIRK_SD", "1.6"))   # Unsicherheit der Wähler an der Hürde in Punkten (S, Vorschlag vom 5. Dezember 2026,
+# Entscheidung offen, vorher 1 Punkt). Wie bei den Parteien die Bewegung bis zur Wahl, nicht nur der Messfehler. Mit 1 Punkt kippt eine
+# Partei bei 4 % von selbst auf 3,5 oder 4,3 %, Meretz scheiterte 2015 in 15 von 36 Läufen
 AMT_ZWISCHEN = 0.5   # (S, Entscheidung vom 5. Dezember 2026) zwischen den Wahlen gilt der Bonus für das Amt zur Hälfte, im Wahlkampf voll.
                      # Geeicht an den Umfragen 2016 bis 2018, Likud im Mittel etwa 26 Sitze bei 30 Sitzen in der Wahl 2015 (Ü)
 AMT_AKTIV = [True]   # v338 (Befund 117, Entscheidung 4.12.) strategisch gewählt wird nur im Wahlkampf, vom Spielkern gesetzt
@@ -392,6 +396,7 @@ def probeumfrage(position, ziel, kand, mutter, gruppen_milieus, listen):
     try:
         neue_partei(name, position, ziel, mutter=mutter, gruppen_milieus=gruppen_milieus)
         _mm.KANDIDATEN[name] = kand; _mm.KAND_POS[name] = dict(position)
+        CHEF_AKTUELL[name] = tuple(kand)   # der Kandidat der Probepartei zählt mit seinen eigenen Werten
         L2 = {L: list(ps) for L, ps in listen.items()}; L2[name] = [name]
         a, _ = anteile_land(asc=setze_listen(L2))
         return 120 * a.get(name, 0.0) * (1 - ANDERE_ANTEIL)   # Sitze nach Anteil, ohne die Hürde (Ü, wie eine Sitzschätzung)
@@ -401,6 +406,7 @@ def probeumfrage(position, ziel, kand, mutter, gruppen_milieus, listen):
         for k in M.D["kerninteressen"]: k["parteien"].pop(name, None)
         _mm.KLIENTEL.discard(name); _mm.NEUE_PARTEIEN.discard(name); PARTEI_ASC.pop(name, None)
         _mm.KANDIDATEN.pop(name, None); _mm.KAND_POS.pop(name, None); _mm.LISTEN_KOPF.pop(name, None)
+        CHEF_AKTUELL.pop(name, None); CHEF_BEIM_START.pop(name, None)
         PAARE = alt["PAARE"]; VG = alt["VG"]; globals()["PAARE"] = PAARE; globals()["VG"] = VG
         _mm.P_LISTE = np.zeros(len(PARTEIEN), int); globals()["P_LISTE"] = _mm.P_LISTE
         setze_listen({L: list(ps) for L, ps in listen.items()})
@@ -455,7 +461,9 @@ def _aktuell(partei, basis):
     c = CHEF_AKTUELL.get(partei)
     if not c: return basis
     s0 = CHEF_BEIM_START.get(partei)
-    if s0 and s0[0] == c[0]: return (basis[0], max(1, basis[1] + c[1] - s0[1]), max(1, basis[2] + c[2] - s0[2]), basis[3])
+    # Der geeichte Wert gilt nur für Parteien, die es 2015 gab. Bei einer neuen Partei galt ihr Gründer als „Chef von 2015" mit dem
+    # Ersatzwert (Bekanntheit 20, Ansehen 50, kein Milieu), seine Bekanntheit, sein Ansehen und „einer von uns" zählten nicht
+    if s0 and s0[0] == c[0] and partei in _CHEFS: return (basis[0], max(1, basis[1] + c[1] - s0[1]), max(1, basis[2] + c[2] - s0[2]), basis[3])
     return c
 
 def chefs_setzen(s, start=False):
