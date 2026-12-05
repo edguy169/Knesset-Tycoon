@@ -233,3 +233,15 @@ Mein Vorschlag aus v3, den Ärger über eine schlechte Kennzahl dem Minister des
 Messung. Der Verlaufstest misst die Wahlabsicht an den echten Wahltagen, auch wenn im Lauf gerade keine Wahl ist. Bei den tatsächlichen Wahlen der Läufe (Skript uebergabe/diag/wahlen_echt.py, v73) liegen die arabischen Listen 2019 bis 2022 bei 12 bis 16 Sitzen (Mitte 14), der Likud allein 2019 bis 2021 in der Mitte bei 31 bis 32, 2022 bei 25,5, Kulanu bei 8 bis 9, eine Liste mit Yesh Atid ab 2021 in der Mitte bei 0.
 
 Stand v73, 9 Werte außerhalb (arabisch 5, Likud 2019a und 2020 obere Grenze 34 und 33, rechts 2021 und 2022).
+
+## Nachtrag 2 zu v3 (v74 bis v76)
+
+| Test | Änderung | Wirkung |
+| --- | --- | --- |
+| v74 | Tibi Ansehen 65. Dazu Trennung einer Klientelpartei ab Beziehungswert −25 | die Trennung feuert zur falschen Zeit und ohne Folgen, zurückgenommen (Ra'am allein 2,4 %, unter der Hürde) |
+| v75 | Wahlbilanz bei der Herausforderung nur als Bonus | Netanyahu in 6 statt 13 bis 19 von 36 Läufen gestürzt |
+| v76 | Abzug an der Hürde erst ab überwiegender Gefahr | Meretz 2015 in 24 von 36 Läufen drin, Yachad in 12, Likud 2015 bei 28, Meretz 2019 trotzdem weg. Zurückgenommen |
+
+Gelernt zu Meretz. Die Hürde ist nicht die Ursache. Ohne Ausgangswert gibt das Modell Meretz 2,8 %, und der Ausgangswert halbiert sich je Wahl. Auch eine andere Position bei Wirtschaft (−40 oder −25 statt −55) ändert daran nichts (2,7 %).
+
+Stand v75, 9 Werte außerhalb (arabisch 4, Likud obere Grenze 2019a und 2020, Haredim obere Grenze 2019a, 2021 und 2022).
