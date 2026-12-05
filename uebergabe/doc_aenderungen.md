@@ -575,3 +575,63 @@ Zu Punkt 29, von Pascal entschieden. Im Umfragefenster werden alle drei Institut
 ## 37 Geprüft, Messfehler bei der Bewegung je Partei nicht doppelt gezählt
 
 Zu Punkt 31. Aus der Streuung der öffentlichen Umfragen wird deren eigener Messfehler abgezogen (Schnitt von 3 Instituten mit je 500 Befragten, bei 5 % etwa 0,8 Punkte), übrig bleibt die Bewegung. Der Messfehler der eigenen Umfrage der Partei (1.000 Befragte) kommt danach einmal dazu. Doppelt gezählt wird nichts. Ungenau bleibt der Abzug bei wenigen Terminen, deshalb gilt unter 8 Terminen der allgemeine Wert.
+
+
+## 38 Fehler im Code, der Gründer einer neuen Partei zählte bei den Wählern nicht (nur Code)
+
+Auftrag war, den Nutzen einer neuen Partei gegen den einer alten zu zerlegen (Skript uebergabe/diag/neue_partei_nutzen.py, Stand Ende 2018, Probepartei von Sa'ar mit Bekanntheit 65 und Ansehen 55).
+
+| Größe | Stärke der neuen Partei |
+| --- | --- |
+| wie im Spiel vor der Berichtigung (Ausgangswert 0, keine Bindung, kein Abzug) | 4,58 % |
+| Bekanntheit und Ansehen des Gründers geändert (30 und 30 bis 99 und 90) | immer 4,58 % |
+| mit vollem Abzug an der Hürde (0,4) | 2,56 % |
+| mit halbem Abzug (0,2) | 3,40 % |
+| Ausgangswert 0,5, 1,0, 1,5 | 9,7, 18,8, 28,6 % |
+| als Abspaltung mit halber Bindung der Mutterpartei in den Zielmilieus | 12,1 % |
+
+Zum Vergleich die Ausgangswerte der alten Parteien Ende 2018 (seit 2015 einmal halbiert), von Meretz +1,0 und Awoda +0,6 bis UTJ −1,1, der Likud bei −0,6. Der Ausgangswert ist also nicht der Grund, die meisten alten Parteien liegen unter 0.
+
+Ursache war ein Fehler. Der Spitzenkandidat einer Partei zählt mit dem für 2015 geeichten Wert plus seiner Veränderung seit dem Start, solange der Chef derselbe ist. Bei einer Partei, die erst im Spiel entsteht, galt ihr Gründer als Chef von 2015, mit dem Ersatzwert Bekanntheit 20, Ansehen 50 und ohne Milieu. Seine Bekanntheit, sein Ansehen und „einer von uns" zählten bei keiner neuen Partei. Berichtigt (kern/waehler.py, _aktuell), der geeichte Wert gilt nur für Parteien von 2015. Dieselbe Lücke hatte die Probeumfrage.
+
+| Gründer nach der Berichtigung | Stärke ohne Abzug |
+| --- | --- |
+| Bekanntheit 30, Ansehen 30 | 4,3 % |
+| 65 und 30 | 3,9 % |
+| 65 und 55 (Sa'ar in diesem Lauf) | 5,4 % |
+| 65 und 90 | 8,2 % |
+| 99 und 90 | 11,0 % |
+
+Das deckt die echten Fälle (1,7 bis 14 %) in der Größenordnung. Zweite Bremse bleibt der Abzug an der Hürde, mit vollem Abzug fällt Sa'ar von 5,4 auf 3,0 %.
+
+Gemessen v93 gegen v89 (je 36 Läufe). Von den neuen Parteien ziehen bei der nächsten Wahl 4 allein ein (4 bis 7 Sitze, vorher 1), 23 über eine gemeinsame Liste (vorher 16), 8 scheitern allein, 57 treten nicht an (vorher 62). Bänder 6 Werte außerhalb.
+
+## 39 Gründung, Chance auf die Hürde aus einer eigenen Umfrage, Schwelle 40 (Schwelle Entscheidung offen)
+
+Abschnitt Gründung durch Parteilose, Zeile Bedingung.
+
+Alter Text
+
+Bekanntheit ab 60 (Startwert)
+
+Neuer Text
+
+Bekanntheit ab 40 (S)
+
+Zeile Abwägung, ohne Änderung im Doc. Der Code folgt ihr jetzt. Die Chance auf die Hürde kam aus einer Übergangsformel (3 mal Bekanntheit plus 2 mal Ansehen, minus 250, durch 150), unter Bekanntheit 60 und Ansehen 35 immer 0. Jetzt rechnet der mögliche Gründer eine Probeumfrage (das Wählermodell kurz mit seiner Partei an seiner Position und ihm als Kandidaten, danach zurück), mit dem Messfehler seiner eigenen Umfrage (1.000 Befragte) und der Unsicherheit der Parteien (Messfehler und 1,3 Punkte Bewegung). Je Politiker höchstens alle 8 Wochen neu (Ü). Dasselbe gilt für „kann gründen" beim Austritt, beim Anwerben und beim Eintritt.
+
+Zahlen dazu in der Problemliste, Nachtrag 9 (v94).
+
+## 40 Geprüft, Nebenwirkung der Unsicherheit der Wähler von 1,6 Punkten (zu Punkt 35)
+
+Anteil der Stimmen für Listen unter der Hürde je Wahl, 2016 bis 2022, mit den sonstigen Listen.
+
+| | Mittel | Mitte | Zehntel |
+| --- | --- | --- | --- |
+| Spiel mit 1,0 Punkt (Vergleichslauf zu v93, 117 Wahlen) | 2,6 % | 2,0 % | 1,6 bis 4,8 % |
+| Spiel mit 1,6 Punkten (v93, 131 Wahlen) | 2,9 % | 2,0 % | 1,6 bis 5,2 % |
+| echt | etwa 4,5 % | | April 2019 etwa 8,5 %, September 2019 etwa 2,9 %, 2020 und 2021 niedrig, 2022 8,8 % (Ü Taub Center, IDI, Israel Hayom) |
+
+Für 2015 liegt das Spiel bei 5,1 % (echt gut 5,5 %, Ü Times of Israel). Der flachere Abzug lässt kaum mehr Stimmen unter der Hürde, das Spiel bleibt in beiden Fällen unter den echten Werten. Grund sind die fehlenden kleinen Parteien, nicht der Abzug.
+
+Berichtigung zu Punkt 35. Im vollen Verlaufstest zieht Meretz 2015 mit 1,6 Punkten in 18 von 36 Läufen ein, mit 1,0 in 17. Der Gewinn aus der kurzen Messung (28 bis 32 von 36) hat sich nicht bestätigt, sie rechnete ohne den Zufall am Wahltag und mehrere Läufe in einem Prozess. 1,6 bleibt gesetzt, weil es zu den Parteien passt und nicht schadet. Entscheidung offen.

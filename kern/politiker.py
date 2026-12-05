@@ -605,10 +605,8 @@ def _sitz_bilanz(s, partei):
     return h[-1].get(partei, 0) - h[-2].get(partei, 0)
 
 def kann_gruenden(p):
-    """Wie bei der Gründung durch Parteilose, Wert aus Spitze mal Hürde mal Neigung über 20 (siehe gruendungen)."""
-    spitze = 20 * AEMTERGEWICHT.get(p["typ"], 1.0) * (3 if p["typ"] == "Egoist" else 1)
-    huerde = max(0.0, min(1.0, (pw(p) - 250) / 150))
-    return (10 + spitze) * huerde * NEIGUNG.get(p["typ"], 1.0) > 20
+    """Wie bei der Gründung durch Parteilose, Wert der eigenen Partei über 20 (siehe gruend_wert)."""
+    return gruend_wert(p) > 20
 
 def herausforderungen(s, rnd):
     """v338 (Lücke 40, Doc Gegen den Chef und Sperren). Ruhe ein Jahr nach jeder Herausforderung, der Verlierer wartet bis zur
@@ -883,16 +881,43 @@ def zu_viele_parteien():
     from . import buendnis
     return len([p for p in W.PARTEIEN if p not in buendnis.RUHEND]) >= 20
 
+GRUEND_BEK = 40   # (S, Vorschlag vom 5. Dezember 2026, Entscheidung offen, vorher 60) Bekanntheit, ab der ein Parteiloser gründen kann
+_PROBE_HUERDE = {}
+def huerden_chance(p):
+    """Chance, mit einer eigenen Partei über die Hürde zu kommen (Doc Gründung durch Parteilose, Abwägung, geschätzte Stärke aus
+    eigenen Umfragen). Probeumfrage mit seiner Partei an seiner Position und ihm als Kandidaten, dazu der Messfehler der eigenen
+    Umfrage (1.000 Befragte). Unsicherheit wie bei den Parteien, Messfehler und Bewegung bis zur Wahl (1,3 Punkte, S). Je Politiker
+    höchstens alle 8 Wochen neu (Ü). Vorher stand hier eine Übergangsformel aus Bekanntheit und Ansehen."""
+    import math
+    s = _SPIEL[0]
+    if s is None: return max(0.0, min(1.0, (pw(p) - 250) / 150))
+    c = _PROBE_HUERDE.get(p["name"])
+    if c and c[0] <= s.datum and (s.datum - c[0]).days < 56: return c[1]
+    sp = W.M.D["spannen"]
+    mils = ziele_aus_chef(p) if p["milieu"] in sp else sorted(m for m in sp if all(sp[m][ax][0] <= p["pos"][ax] <= sp[m][ax][1] for ax in "SNRWF"))
+    ch = 0.0
+    if mils:
+        ls_ = getattr(s, "listen", None) or W._START_LISTEN
+        try: a = W.probeumfrage(p["pos"], mils, (p["name"], p["bek"], p["bel"], p["milieu"]), None, (), ls_) / 120.0
+        except AssertionError: a = 0.0
+        mess = 1.4 * math.sqrt(max(a * (1 - a), 1e-6) / 1000)
+        a_m = max(0.0, a + s.zufall.gauss(0, mess))
+        sd = math.hypot(100 * mess, 1.3)
+        ch = 1 - 0.5 * (1 + math.erf((3.25 - 100 * a_m) / (sd * math.sqrt(2))))
+    _PROBE_HUERDE[p["name"]] = (s.datum, ch)
+    return ch
+
 def gruend_wert(p):
     """Wert einer eigenen Partei für einen Parteilosen (Doc Gründung durch Parteilose, Abwägung). Milieu 10 plus Spitze 20 mal
     Ämtergewicht, beim Egoisten dreifach, mal Chance auf die Hürde, mal Gründungsneigung."""
+    nei = NEIGUNG.get(p["typ"], 1.0)
+    if nei <= 0 or p["bek"] < GRUEND_BEK: return 0.0
     spitze = 20 * AEMTERGEWICHT.get(p["typ"], 1.0) * (3 if p["typ"] == "Egoist" else 1)
-    huerde = max(0.0, min(1.0, (pw(p) - 250) / 150))             # (S) 3×60+2×35=250 kaum, 3×80+2×55=350 sicher
-    return (10 + spitze) * huerde * NEIGUNG.get(p["typ"], 1.0)
+    return (10 + spitze) * huerden_chance(p) * nei
 
 def parteilos_gruendbar(p):
     """Bedingung der Gründung durch Parteilose, Bekanntheit ab 60, kein Loyalist, eine Wählergruppe, in deren Spanne er liegt."""
-    if p["partei"] is not None or p["bek"] < 60 or p["typ"] == "Loyalist": return False
+    if p["partei"] is not None or p["bek"] < GRUEND_BEK or p["typ"] == "Loyalist": return False
     return any(all(W.M.D["spannen"][m][ax][0] <= p["pos"][ax] <= W.M.D["spannen"][m][ax][1] for ax in "SNRWF") for m in W.M.D["spannen"])
 
 def gruendungen(s, rnd):
@@ -903,7 +928,7 @@ def gruendungen(s, rnd):
     if not t or (t - s.datum).days > 365: return                     # letztes Jahr vor einer Wahl oder vorgezogene Neuwahl
     if getattr(s, "gruendung_termin", None) != t: s.gruendung_termin = t; s.gruendungen = 0
     if getattr(s, "gruendungen", 0) >= 2 or zu_viele_parteien(): return
-    for p in sorted([p for p in aktive(s) if p["partei"] is None and p["bek"] >= 60 and p["typ"] != "Loyalist" and p["amt"] is None], key=lambda p: -p["bek"]):
+    for p in sorted([p for p in aktive(s) if p["partei"] is None and p["bek"] >= GRUEND_BEK and p["typ"] != "Loyalist" and p["amt"] is None], key=lambda p: -p["bek"]):
         drin = [m for m in W.M.D["spannen"] if all(W.M.D["spannen"][m][ax][0] <= p["pos"][ax] <= W.M.D["spannen"][m][ax][1] for ax in "SNRWF")]
         if not drin: continue
         if p.get("abkuehlung") and str(s.datum) < p["abkuehlung"]: continue   # 3 Jahre Abkühlung nach Armee (Doc Quereinsteiger)
@@ -1230,7 +1255,7 @@ def eintritte(s):
         for p in aktive(s):
             if p["partei"] is not None or p["amt"] == "Staatspräsident": continue
             if p.get("abkuehlung") and str(s.datum) < p["abkuehlung"]: continue
-            if p["typ"] in ("Egoist", "Volkstribun") and p["bek"] >= 60: continue   # ohne Angebot nur, wenn er nicht gründen kann
+            if p["typ"] in ("Egoist", "Volkstribun") and kann_gruenden(p): continue   # ohne Angebot nur, wenn er nicht gründen kann
             werte = []
             for q in A.POS:
                 if not FRAKTION_DER_PARTEI.get(q) or (q in rat(s) and p.get("ex")): continue   # Rat nimmt niemanden aus einer anderen Partei
