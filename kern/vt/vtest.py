@@ -488,6 +488,9 @@ def teile(c):
 def minderheit_kombis(kopf):
     out = []
     rest = [f for f in F if f != kopf and SITZE.get(f, 0) > 0]   # v337 nur Fraktionen mit Sitzen, sonst wächst die Rechnung mit jeder neuen Liste
+    # Rechenzeit (Ü). Bei mehr als 8 möglichen Partnern zählen für Minderheitsregierungen nur die 8 größten Fraktionen. Mit 13
+    # Partnern brauchte eine einzige Nachverhandlung über 4 Minuten, ein Lauf des Verlaufstests hing so über 15 Minuten
+    if len(rest) > 8: rest = sorted(rest, key=lambda f: -SITZE.get(f, 0))[:8]
     for n in range(0, len(rest) + 1):
         for pc in itertools.combinations(rest, n):
             P = (kopf,) + pc; sp = sum(SITZE[x] for x in P)

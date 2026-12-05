@@ -108,3 +108,29 @@ Warum. In einem geprüften Lauf bekamen die Politiker des Likud in vier Jahren R
 | Listenschlüssel und Spitzenkandidat | Spitze einer neuen Liste war die Partei mit dem höchsten Ausgangswert, nicht die stärkste | jetzt die erste Partei der Liste, so wie das Ereignis Listen sie aufstellt |
 | Ausgangswert („sorgt dafür, dass die Startwahl genau die Sitze von 2015 ergibt“) | die Eichung lief beim Laden ohne die Teilung ähnlicher Parteien, die Startwahl ohne Spiel lag bei Yesh Atid, Meretz und Yachad etwa einen halben Punkt zu tief, zwei Starttests waren auch auf main rot | Eichung am Ende des Moduls, von null aus und mit Toleranz 0,05 Punkte, Starttests grün |
 | Abspaltung | Absturz des Programms, wenn kein passender Flügel übrig blieb | abgefangen |
+
+## 8 Gegenreaktion, Wirkung der Empörung auf die Beteiligung
+
+Abschnitt Gegenreaktion, Tabelle der Wirkungen, Zeile Wahlbeteiligung, und Abschnitt Verdruss, Punkt „Empörung überdeckt Verdruss“.
+
+Alter Text (Gegenreaktion)
+
+| Wahlbeteiligung | Abstand zur Obergrenze (95 %, für alle gleich) mal Empörung durch 100. Wer viel Luft nach oben hat, legt viel zu, wer schon fast vollzählig wählt, kaum |
+
+Neuer Text
+
+| Wahlbeteiligung | Abstand zur Obergrenze (95 %, für alle gleich) mal Empörung durch 100 mal (1 minus Verdruss durch 100). Wer viel Luft nach oben hat, legt viel zu, wer schon fast vollzählig wählt, kaum. Verdruss dämpft die Empörung, wer empört ist und zugleich glaubt, dass seine Stimme nichts bringt, bleibt zu Hause. Dasselbe gilt für die Boykottierer, die mitwählen (S) |
+
+Alter Text (Verdruss)
+
+- Empörung überdeckt Verdruss, weil sie danach rechnet und den Abstand zur Obergrenze schließt. 2026 bleibt nach vier Jahren Abbau ein Verdruss von etwa 14. Ohne Empörung wählten so rund 61 %, mit Empörung 70 wie in der Beispielrechnung rund 82 % auf Basis der Großstädte, die Boykottierer eingerechnet, echt waren es etwa 80 %.
+
+Neuer Text
+
+- Verdruss dämpft die Empörung (mal 1 minus Verdruss durch 100). 2026 bleibt nach vier Jahren Abbau ein Verdruss von etwa 14. Ohne Empörung wählten so rund 61 %, mit Empörung 70 rund 76 %, die Boykottierer eingerechnet, echt waren es etwa 80 %. Im April 2019 (Empörung etwa 40 nach dem Nationalstaatsgesetz, Verdruss etwa 55 nach der Spaltung der Vereinten Liste) ergibt die alte Regel 64 %, die neue 54 %, echt waren es 49,2 %.
+
+Warum. Nach den Auslösern des Docs war die Empörung der arabischen Bürger 2018 und 2019 hoch (Nationalstaatsgesetz, Kaminitz-Gesetz), die Beteiligung fiel trotzdem auf 49 %. Mit der alten Regel lag sie im Spiel dauerhaft bei 60 bis 80 %, die arabischen Listen bei 15 bis 17 Sitzen. Gemessen in v60 gegen v58, Mitte 15 statt 16, untere Grenze 12,6 bis 14 statt 14.
+
+## 9 Rechenzeit der Minderheitsregierungen (nur Code)
+
+Bei mehr als 8 möglichen Partnern zählen für die Aufzählung der Minderheitsregierungen nur die 8 größten Fraktionen (Ü). Mit 13 Fraktionen brauchte eine einzige Nachverhandlung über 4 Minuten, ein Lauf des Verlaufstests hing über 15 Minuten. Ob das Doc dazu einen Satz braucht, entscheidet Pascal.

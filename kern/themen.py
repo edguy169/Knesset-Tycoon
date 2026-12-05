@@ -280,8 +280,13 @@ def beteiligung(s):
             if hasattr(s, "profil0"):
                 from . import land as LD
                 b += (0.15 * (LD.PROFIL[m]["re"] - s.profil0[m]["re"]) - 0.15 * (LD.PROFIL[m]["st"] - s.profil0[m]["st"])) / 100
-            b += max(0.0, 0.95 - b) * s.empoerung[m] / 100
+            # Verdruss dämpft die Empörung. Wer empört ist und zugleich glaubt, dass seine Stimme nichts bringt, bleibt trotzdem zu
+            # Hause, die Empörung wirkt mit (1 minus Verdruss durch 100). Vorher überdeckte sie den Verdruss ganz. Probe mit den
+            # arabischen Bürgern, April 2019 nach Nationalstaatsgesetz und Spaltung der Liste echt 49 %, mit der alten Regel
+            # (Empörung 40, Verdruss 55) 64 %, mit der neuen 54 %. 2026 (Empörung 70, Verdruss 14) alt 80 %, neu 76 %, echt etwa 80 %
+            emp_w = s.empoerung[m] / 100 * (1.0 - min(100.0, s.verdruss[m]) / 100)
+            b += max(0.0, 0.95 - b) * emp_w
             # v337 (C) Boykott, die Hälfte des Boykottanteils mal Empörung wählt mit, verteilt auf die Gruppen des Milieus (Ü)
             boy = W.M.D["anteile"][m].get("boykott", 0.0)
-            if boy < 1: b += 0.5 * boy * s.empoerung[m] / 100 / (1 - boy)
+            if boy < 1: b += 0.5 * boy * emp_w / (1 - boy)
             W.M.D["beteiligung"][m][a] = min(0.95, b)
