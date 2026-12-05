@@ -156,9 +156,11 @@ def woche(s):
                 if p not in W.PARTEIEN: continue
                 j = W.PARTEIEN.index(p)
                 for g, (m, a) in enumerate(W.GRUPPEN):
-                    partner = any(m in ziel[x] for x in koal[1:])
+                    # Umgekehrt nur bei Freude. Den Erfolg schreiben die Wähler der Klientelpartei zu, die ihn heimgebracht hat,
+                    # den Ärger über die Lage dem Regierungschef (S)
+                    partner = L[(m, a)] > 0 and any(m in ziel[x] for x in koal[1:])
                     if i == 0: fak = LAUNE_WAHL / 4 if partner else LAUNE_WAHL
-                    else: fak = LAUNE_WAHL if m in ziel[f] else LAUNE_WAHL / 4
+                    else: fak = LAUNE_WAHL if (m in ziel[f] and L[(m, a)] > 0) else LAUNE_WAHL / 4
                     Z[g, j] = fak * L[(m, a)]
     # Stimmung auf Sicherheit Richtung harte Linie nach Anschlägen (Strömungen und Ereignisse), klingt in einem Jahr zur Hälfte ab.
     # Wirkung wie eine Verschiebung des Idealpunkts um delta auf der Achse S, genähert über den Nutzen der Sachfragen.

@@ -188,3 +188,17 @@ Neuer Text
 Kosten sind der Ärger der Partner in der Koalition, Geld aus dem Haushalt und Reize über rote Linien, etwa beim Siedlungsbau gegenüber USA und EU. Das gilt für jedes Gesetz, nicht nur für Beträge. Löst ein Schritt eine rote Linie neu aus, zählt ihr stärkster verschärfender Reiz als Kosten, Punkte durch 10, also 3 bei Stärke 3, 1,5 bei Stärke 2 und 0,5 bei Stärke 1. Eine Partei bringt den Schritt nur ein, wenn ihr das Gesetz mindestens so viel wert ist (Gewicht des Gesetzes mal Gewicht der Inhalte nach dem Typ des Chefs). Wer zu dem Gesetz keine Haltung hat, rechnet die Kosten beim Abstimmen als Abzug, 10 je Punkt, Stärke 3 zählt so 30 wie ein verletztes Kerninteresse und ist rot (S).
 
 Warum. Ohne diese Kosten beschlossen rechte Regierungen in vielen Läufen das jüdische Gebet auf dem Tempelberg, die vollständige Abriegelung von Gaza oder den Entzug der Staatsbürgerschaft, weil der Likud ohne eigene Haltung zustimmte. Die Bremse war bisher allein der Druck aus Washington danach. Seit der Abwägung unter 12 blieben die Gesetze stehen, die Unruhen stiegen von 3 auf 12 je Lauf in der Mitte (v68). Mit den Kosten vorab sind es 7 (v69), der Likud liegt bei 34, 32,5, 31, 31, 30,5 und 25 Sitzen (echt 35, 32, 36, 30, 32, 27).
+
+## 14 Laune bei der Wahl, Umkehr für Klientelparteien nur bei Freude
+
+Abschnitt Laune bei der Wahl, Zeile Partei des Regierungschefs.
+
+Alter Text
+
+In den Zielmilieus einer Klientelpartei in der Koalition ist es umgekehrt, sie bekommt den vollen Wert und der Regierungschef ein Viertel, weil ihre Wähler den Erfolg der Partei zuschreiben, die ihn heimgebracht hat (Entscheidung vom 2. Dezember 2026)
+
+Neuer Text
+
+In den Zielmilieus einer Klientelpartei in der Koalition ist es bei Freude umgekehrt, sie bekommt den vollen Wert und der Regierungschef ein Viertel, weil ihre Wähler den Erfolg der Partei zuschreiben, die ihn heimgebracht hat (Entscheidung vom 2. Dezember 2026). Bei Ärger bleibt es beim Regierungschef, den Ärger über die Lage schreiben die Wähler ihm zu (S)
+
+Warum. Die Begründung im Doc nennt nur den Erfolg. Im Verlauf ist die Laune der Traditionellen meist negativ (Unruhen, Militäreinsätze). Mit der alten Regel trug Shas diesen Ärger voll und der Likud nur zu einem Viertel, Shas fiel bei den Traditionellen von 103.000 auf 48.000 Stimmen (Lauf 3, 2015 bis 2018). Mit der neuen Regel liegen die Haredim in allen Wahlen im Band (obere Grenze 16 bis 18, echt 16 bis 18), v69 hatte drei Werte darunter.
