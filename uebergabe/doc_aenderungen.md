@@ -156,3 +156,35 @@ Neuer Text
 Eine Laune von minus 4 am Wahltag kostet die Regierung so gut 1 Punkt. Im Verlauf liegt die Laune der Wähler der Regierung nach einigen Jahren meist bei −5 bis −20, bei Kompromisslosen bei −30 bis −60 (Verlaufstest v66)
 
 Warum. Das Doc eicht die Laune an den Kosten des Regierens, 2 bis 3 Punkte je Legislatur. Gemessen über 36 Läufe und 197 Wahlen verlor die Partei des Regierungschefs mit 0,03 in der Mitte 6 Sitze, mit 0,015 in der Mitte 3 (Skript uebergabe/diag/regierkosten.py). Der Likud liegt 2019 bis 2021 in der Mitte bei 26 bis 28 statt 23,5 bis 25 Sitzen und fehlt 2026 in 4 statt 9 von 36 Läufen. Die Zahl 0,03 war mit einer Laune um −4 gerechnet, im Verlauf ist der Ärger durch Unruhen und Militäreinsätze drei- bis zehnmal so groß.
+
+## 11 Druck aus Washington, nur das auslösende Gesetz (nur Code)
+
+Abschnitt Rote Linien und Kipppunkte. Das Doc sagt „bekommt die Rücknahme des auslösenden Gesetzes beim Einbringen Druck". Der Code nahm bei der roten Linie Siedlungsausbau immer die Außenposten zurück, auch wenn das Baubudget oder das Abzugsgesetz der Auslöser war, und räumte so geduldete Außenposten. Jetzt zählt je roter Linie nur das Gesetz, das gerade im auslösenden Zustand steht. Keine Änderung am Doc nötig.
+
+## 12 Druck gegen Kosten bei den eigenen Gruppen
+
+Abschnitt Druck durch schlechte Kennzahlen, Tabelle, Zeile Regierung.
+
+Alter Text
+
+So handelt ein Minister auch ohne passende Haltung, und sogar gegen die eigene, wenn ihm Lage und Amt mehr wert sind als die Kosten bei den eigenen Wählern |
+
+Neuer Text
+
+So handelt ein Minister auch ohne passende Haltung, und sogar gegen die eigene, wenn ihm Lage und Amt mehr wert sind als die Kosten bei den eigenen Wählern. Gerechnet wird Druck gegen Groll. Der Druck zählt 6 mal Druck, die Kosten sind der größte Groll, den der Schritt bei einer eigenen Gruppe ab 10 % der Mitglieder auslöst, durch 10. Eine Kernachse zählt so 3, bei Kompromisslosen 6. Deckt der Druck die Kosten nicht, bringt die Partei das Gesetz nicht ein. Bei Druck aus Washington ist der Druck die Stärke der roten Linie durch 30 Punkte, voll also erst bei Stärke 3. Die Rücknahme für Protestierende und die Pflicht beim Defizit bleiben ohne diese Prüfung (S) |
+
+Warum. Die Zeile nennt die Abwägung, der Code hatte sie nicht. In fast jedem Lauf beschloss eine rechte Regierung die Todesstrafe für Terroristen, ab 2021 drückte Washington unter den Demokraten mit Stärke 1, der Likud nahm das Gesetz zurück und bekam bei seinen kompromisslosen Gruppen 62,5 Groll. Mit dem nächsten Zugeständnis spaltete er sich. In 16 von 19 Läufen mit einem Likud unter 20 Sitzen im Jahr 2022 gab es 2021 oder 2022 eine solche Abspaltung (v67). Mit der Abwägung liegt der Likud in allen sechs Wahlen im Band (v68).
+
+## 13 Rote Linien als Kosten vor der Entscheidung
+
+Abschnitt Kerninteressen mit Betrag, Tabelle, Zeile Computer. Die Zeile steht bei den Beträgen, die Regel gilt jetzt für jedes Gesetz, das eine rote Linie auslöst.
+
+Alter Text
+
+Kosten sind der Ärger der Partner in der Koalition, Geld aus dem Haushalt und Reize über rote Linien, etwa beim Siedlungsbau gegenüber USA und EU.
+
+Neuer Text
+
+Kosten sind der Ärger der Partner in der Koalition, Geld aus dem Haushalt und Reize über rote Linien, etwa beim Siedlungsbau gegenüber USA und EU. Das gilt für jedes Gesetz, nicht nur für Beträge. Löst ein Schritt eine rote Linie neu aus, zählt ihr stärkster verschärfender Reiz als Kosten, Punkte durch 10, also 3 bei Stärke 3, 1,5 bei Stärke 2 und 0,5 bei Stärke 1. Eine Partei bringt den Schritt nur ein, wenn ihr das Gesetz mindestens so viel wert ist (Gewicht des Gesetzes mal Gewicht der Inhalte nach dem Typ des Chefs). Wer zu dem Gesetz keine Haltung hat, rechnet die Kosten beim Abstimmen als Abzug, 10 je Punkt, Stärke 3 zählt so 30 wie ein verletztes Kerninteresse und ist rot (S).
+
+Warum. Ohne diese Kosten beschlossen rechte Regierungen in vielen Läufen das jüdische Gebet auf dem Tempelberg, die vollständige Abriegelung von Gaza oder den Entzug der Staatsbürgerschaft, weil der Likud ohne eigene Haltung zustimmte. Die Bremse war bisher allein der Druck aus Washington danach. Seit der Abwägung unter 12 blieben die Gesetze stehen, die Unruhen stiegen von 3 auf 12 je Lauf in der Mitte (v68). Mit den Kosten vorab sind es 7 (v69), der Likud liegt bei 34, 32,5, 31, 31, 30,5 und 25 Sitzen (echt 35, 32, 36, 30, 32, 27).

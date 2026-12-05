@@ -194,3 +194,50 @@ def un_rede(s):
         if mitte >= 40: (LD.freude if scharf else LD.aerger)(s, m, 5)
         elif mitte < -10: (LD.aerger if scharf else LD.freude)(s, m, 5)
     s.melde(("Scharfe" if scharf else "Gemäßigte") + " Rede des Ministerpräsidenten vor der UN")
+
+
+# ---- Kosten roter Linien vor der Entscheidung (Doc Kerninteressen, Zeile Computer: Kosten sind auch Reize über rote Linien) ----
+ROT_GESETZE = {"Zukunft von Judäa und Samaria", "Außenposten", "Baubudget für Gemeinden in Judäa und Samaria", "Abzugsgesetz von 2005",
+               "Jüdisches Gebet auf dem Tempelberg", "Gelder der Autonomiebehörde", "Nationalstaatsgesetz",
+               "Befugnisse von Polizei und Sicherheitsdienst", "Familienzusammenführung und Staatsbürgerschaft",
+               "Staatliche Aufsicht über öffentliche Medien", "Konversion", "Rückkehrgesetz", "Ausreise der Palästinenser",
+               "Abriegelung von Gaza", "Todesstrafe"}
+
+def kosten(s, g, d):
+    """Kosten eines Schritts d beim Gesetz g über rote Linien, auf der Skala des Gewichts eines Gesetzes (Kernachse voll etwa 1,5
+    bis 2,4). Löst der Schritt eine rote Linie neu aus, zählt ihr stärkster verschärfender Reiz, Punkte durch 10 (S), also 3 bei
+    Stärke 3, 1,5 bei Stärke 2 und 0,5 bei Stärke 1. Einsätze zählen hier nicht, sie haben ihre eigene Entscheidung."""
+    A = LD.A
+    if g not in ROT_GESETZE or g not in A.G or not A.G[g]["achsen"] or s is None or not hasattr(s, "status"): return 0.0
+    ax = A.G[g]["achsen"]
+    key = (g, d, tuple((e["start"], e.get("n", 0)) for e in ax.values()), s.status.get("washington"), s.datum)
+    c = s.__dict__.setdefault("_rot_kosten", {})
+    if key in c: return c[key]
+    if len(c) > 400: c.clear()
+    from . import gesetze as GZ
+    lin = [k for k in AUSLOESER if not k.startswith("Einsatz")]
+    def an():
+        out = set()
+        for k in lin:
+            try:
+                if AUSLOESER[k][0](s): out.add(k)
+            except Exception: pass
+        return out
+    vor = an(); alt = {a: (e["start"], e.get("n"), e.get("start0")) for a, e in ax.items()}
+    try:
+        for a, e in ax.items():
+            if e["betrag"]:
+                e.setdefault("start0", e["start"]); e["start"] = GZ.betrag_nach(g, a, e, d); e["n"] = e.get("n", 0) + d
+            else: e["start"] = max(0, min(len(e["opts"]) - 1, e["start"] + d))
+        nach = an()
+    finally:
+        for a, e in ax.items():
+            st, n, s0 = alt[a]; e["start"] = st
+            for kk, v in (("n", n), ("start0", s0)):
+                if v is None: e.pop(kk, None)
+                else: e[kk] = v
+    k_ = 0.0
+    for k in nach - vor:
+        k_ = max([k_] + [_staerke(s, w) for w in AUSLOESER[k][1].values()])
+    c[key] = k_ / 10.0
+    return c[key]

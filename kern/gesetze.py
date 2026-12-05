@@ -46,7 +46,14 @@ def richtung(f, g, erledigt):
 def wert(f, g, d, erledigt):
     """Wert eines Gesetzes in Richtung d für f (Farben der Partner). Rückgabe (Wert, schwarz)."""
     p = _V.HAUPT[f]; h = richtung(f, g, erledigt)
-    if h == 0 or h == d: return 0.0, False
+    if h == d: return 0.0, False
+    if h == 0:
+        # Wer das Gesetz nicht selbst will, rechnet die Reize über rote Linien als Kosten (Doc Kerninteressen, Zeile Computer),
+        # 10 je Punkt auf der Skala des Gewichts, Stärke 3 zählt so 30 wie ein verletztes Kerninteresse
+        try:
+            from . import personen as _PE, rotelinien as _RL
+            return -10.0 * _RL.kosten(_PE._SPIEL[0], g, d), False
+        except Exception: return 0.0, False
     if A.ki_eigen(p, g):
         # v338 (Lücke 179) bei Kerninteressen mit Stufen nach dem Abstand zur Wunschstufe, schwarz erst beim vollen Abstand
         ax_ = A.G[g]["achsen"]

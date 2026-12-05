@@ -1,0 +1,45 @@
+36 Läufe
+2015   rechts    echt  51  Lauf 10 %  49.0  Mitte  51.5  90 %  53.0  ok   Umfrage  52.0
+2015   arabisch  echt  13  Lauf 10 %  13.0  Mitte  13.0  90 %  14.0  ok   Umfrage  14.0
+2015   likud     echt  30  Lauf 10 %  27.5  Mitte  29.0  90 %  31.0  ok   Umfrage  31.0
+2015   haredim   echt  13  Lauf 10 %  12.0  Mitte  12.0  90 %  13.0  ok   Umfrage  13.0
+2019a  rechts    echt  56  Lauf 10 %  53.5  Mitte  61.0  90 %  64.0  ok   Umfrage  57.0
+2019a  arabisch  echt  10  Lauf 10 %  13.0  Mitte  15.0  90 %  17.5  NEIN   Umfrage  15.0
+2019a  likud     echt  35  Lauf 10 %  27.5  Mitte  34.0  90 %  36.0  ok   Umfrage  27.0
+2019a  haredim   echt  16  Lauf 10 %  12.0  Mitte  13.5  90 %  15.0  NEIN   Umfrage  15.0
+2019b  rechts    echt  55  Lauf 10 %  53.5  Mitte  59.5  90 %  63.5  ok   Umfrage  58.0
+2019b  arabisch  echt  13  Lauf 10 %  13.0  Mitte  15.0  90 %  18.0  ok   Umfrage  15.0
+2019b  likud     echt  32  Lauf 10 %  27.0  Mitte  32.5  90 %  38.0  ok   Umfrage  27.0
+2019b  haredim   echt  16  Lauf 10 %  12.0  Mitte  13.0  90 %  15.0  NEIN   Umfrage  14.0
+2020   rechts    echt  58  Lauf 10 %  55.0  Mitte  59.0  90 %  66.0  ok   Umfrage  56.0
+2020   arabisch  echt  15  Lauf 10 %  13.0  Mitte  15.0  90 %  18.0  ok   Umfrage  15.0
+2020   likud     echt  36  Lauf 10 %  26.0  Mitte  31.0  90 %  38.5  ok   Umfrage  27.0
+2020   haredim   echt  16  Lauf 10 %  13.0  Mitte  14.0  90 %  15.0  NEIN   Umfrage  15.0
+2021   rechts    echt  52  Lauf 10 %  57.0  Mitte  60.5  90 %  64.0  NEIN   Umfrage  57.0
+2021   arabisch  echt  10  Lauf 10 %  12.0  Mitte  15.0  90 %  17.0  NEIN   Umfrage  15.0
+2021   likud     echt  30  Lauf 10 %  26.0  Mitte  31.0  90 %  36.5  ok   Umfrage  26.0
+2021   haredim   echt  16  Lauf 10 %  12.0  Mitte  14.0  90 %  16.0  ok   Umfrage  15.0
+2022   rechts    echt  64  Lauf 10 %  56.0  Mitte  60.5  90 %  65.5  ok   Umfrage  59.0
+2022   arabisch  echt  10  Lauf 10 %  12.0  Mitte  15.0  90 %  16.5  NEIN   Umfrage  15.0
+2022   likud     echt  32  Lauf 10 %  18.0  Mitte  30.5  90 %  38.0  ok   Umfrage  28.0
+2022   haredim   echt  18  Lauf 10 %  13.0  Mitte  14.0  90 %  18.0  ok   Umfrage  15.0
+2026   rechts    echt  53  Lauf 10 %  50.0  Mitte  62.5  90 %  69.0  ok   Umfrage  60.0
+2026   arabisch  echt  19  Lauf 10 %  11.0  Mitte  13.5  90 %  16.0  NEIN   Umfrage  13.5
+2026   likud     echt  27  Lauf 10 %  10.1  Mitte  25.1  90 %  37.0  ok   Umfrage  22.0
+nicht im Band: 8
+Wahlen 2019 bis 2022, echt 5: [1, 1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 4, 4, 4, 5, 6] NEIN
+Wahlen 2016 bis 2018, echt 0: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 2, 3, 3] ok
+Wahlen 2015 bis 2026, echt 7: [5, 5, 5, 5, 5, 6, 6, 6, 6, 7, 7, 7, 7, 7, 7, 7, 7, 7, 8, 8, 8, 8, 8, 8, 8, 8, 9, 9, 9, 9, 10, 10, 10, 12, 12, 12] ok
+Rotation: 0 von 36 NEIN
+Regierung ohne Likud: 16 von 36 ok
+Mittepartei über 30 Sitze 2019 bis 2020: 0 von 36 NEIN
+Abspaltungen je Lauf: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 2, 3, 3, 4, 4]
+Sitze, die sich bis 2026 vom Likud abspalten, je Lauf (echt 2020 Sa'ar mit 5 Abgeordneten): [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 4, 4, 4, 6, 6, 10, 18]
+Ministerpräsident 2022: ['Awoda', 'Jüdisches Heim', 'Likud', 'Likud', 'Likud', 'Likud', 'Likud', 'Likud', 'Likud', 'Likud', 'Likud', 'Likud', 'Likud', 'Likud', 'Likud', 'Likud', 'Likud', 'Likud', 'Likud', 'Likud', 'Likud', 'Likud', 'Likud', 'Likud', 'Likud', 'Likud', 'Likud', 'Likud', 'Likud', 'Likud', 'Likud', 'Likud', 'Likud', 'Likud', 'Likud', 'Likud+Tkuma']
+Unruhen je Lauf 2015 bis 2026: [1, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 4, 5, 6, 7, 7, 7, 7, 8, 8, 8, 9, 9, 10, 10, 11, 13, 14, 14, 15, 16, 19, 19, 27]
+Unruhen je Milieu, Summe aller Läufe: {'Arabische Bürger': 202, 'Nationalreligiöse': 51, 'Säkulare Peripherie': 13, 'Traditionelle': 10, 'Ultraorthodoxe': 1, 'Drusen': 1}
+Stürze von Parteichefs je Lauf: [0, 1, 1, 1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4, 5, 5, 5, 5, 6, 6, 6]
+Netanyahu gestürzt: 16 von 36 NEIN
+ohne Sitz 2019a (höchstens ein Viertel der Läufe): Likud 0 Yesh Atid 8 Awoda 0 Shas 0 UTJ 0 Yisrael Beiteinu 0 Meretz 34! Tkuma 3 Otzma 3 Hadash 0 Ra'am 3
+ohne Sitz 2022 (höchstens ein Viertel der Läufe): Likud 0 Yesh Atid 24! Awoda 0 Shas 0 UTJ 0 Yisrael Beiteinu 2 Meretz 35! Tkuma 11! Otzma 15! Hadash 2 Ra'am 5
+ohne Sitz 2026 (höchstens ein Viertel der Läufe): Likud 1 Yesh Atid 27! Awoda 0 Shas 1 UTJ 0 Yisrael Beiteinu 3 Meretz 36! Tkuma 22! Otzma 27! Hadash 12! Ra'am 6

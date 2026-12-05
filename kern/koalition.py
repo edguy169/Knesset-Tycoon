@@ -211,13 +211,20 @@ def einbringen(s):
             # auch aus eigenem Antrieb bringt eine Regierungspartei nur ein, was bezahlt ist (Defizit des laufenden Jahres mit dem
             # Schritt unter 3 %). Ein Defizit über 3 % kostet am Jahresende jeden Partner 20 Punkte Zufriedenheit und alle Wähler
             normal = [(g, d) for g, d in normal if d and not gesperrt_(g, d) and LD.bezahlt(s, g, d)]
+            # Gewinn gegen Kosten (Doc Kerninteressen, Zeile Computer). Löst der Schritt eine rote Linie neu aus, bringt die Partei
+            # ihn nur ein, wenn ihr das Gesetz mindestens so viel wert ist wie der Reiz kostet, Inhalte nach dem Typ des Chefs
+            from . import rotelinien as _RLk
+            def rot_ok(g, d):
+                k = _RLk.kosten(s, g, d)
+                return k <= 0 or GZ.A.gewicht_gesetz(partei, g) * TG.get(_V.CH[f]["typ"], (1, 1, 1))[0] >= k
+            normal = [(g, d) for g, d in normal if rot_ok(g, d)]
             # v338 (Befund 122, Entscheidung 4.12.) ein Partner darf auch ein Gesetz aus einem fremden Ressort einbringen, mit Zustimmung
             # dessen, der es hält, des Ministerpräsidenten und eines zweiten Ressorts. Eigene zuerst
             fremd_ok = ress != "alle"   # v338 (Entscheidung 4.12.) ohne Grenze je halbes Jahr, kleine Parteien sind ohnehin selten dran
             if fremd_ok:
                 fr_r = sorted({r for r, h in halter.items() if h not in (None, f) and r != "Amt des Ministerpräsidenten"})
                 fr_ = [(g, _richtung_p(s, partei, g)) for g in reihenfolge(s, partei, fr_r)]
-                normal += [(g, d) for g, d in fr_ if d and not gesperrt_(g, d) and (g, d) not in normal and LD.bezahlt(s, g, d)]
+                normal += [(g, d) for g, d in fr_ if d and not gesperrt_(g, d) and (g, d) not in normal and LD.bezahlt(s, g, d) and rot_ok(g, d)]
             # v335: unter einer neuen Regierung in Washington darf sie zurück bis zur Stufe vor dem Druck, den auslösenden Schritt
             # erst mit einer neuen eigenen Koalition (Ü: über die Koalition als Sperre, da der Schritt die Rücknahme umkehrt)
             kand = (druck if person is None else []) + normal
