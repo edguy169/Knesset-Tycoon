@@ -30,6 +30,10 @@ for k, txt in (("rotation", "Rotation"), ("ohne_likud", "Regierung ohne Likud"))
     n = sum(1 for r in R if r[k]); print(f"{txt}: {n} von {len(R)}", "ok" if n >= 0.1 * len(R) else "NEIN")
 n = sum(1 for r in R if any(r[t]["mitte_max"] > 30 for t in ("2019a", "2019b", "2020") if t in r)); print(f"Mittepartei über 30 Sitze 2019 bis 2020: {n} von {len(R)}", "ok" if n >= 0.1 * len(R) else "NEIN")
 print("Abspaltungen je Lauf:", sorted(r["abspaltungen"] for r in R))
+import re as _re
+def _vom_likud(r):
+    return sum(int(_re.search(r", (\d+) Sitze", x).group(1)) for x in r.get("spaltungen", []) if "spaltet sich ab von Likud" in x and x[:4] < "2027")
+print("Sitze, die sich bis 2026 vom Likud abspalten, je Lauf (echt 2020 Sa'ar mit 5 Abgeordneten):", sorted(_vom_likud(r) for r in R))
 print("Ministerpräsident 2022:", sorted(r["2022"]["mp"] for r in R if "2022" in r))
 print("Unruhen je Lauf 2015 bis 2026:", sorted(r.get("unruhen", 0) for r in R))
 um = {}

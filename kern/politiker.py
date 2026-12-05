@@ -768,7 +768,7 @@ def _spaltung(s, rnd, f, L, grs, wing, fuehrer=None, ziel=None):
             tot_m = sum(w for x, _, w in grs if x == mm) or 1; ant_m = sum(w for x, _, w in wing if x == mm) / tot_m
             n_m = alt_f["mitglieder"].get(mm, 0) * ant_m
             alt_f["mitglieder"][mm] = alt_f["mitglieder"].get(mm, 0) - n_m; neu_f["mitglieder"][mm] = neu_f["mitglieder"].get(mm, 0) + n_m
-    s.melde(f"{name} spaltet sich ab, {mit} Sitze")
+    s.melde(f"{name} spaltet sich ab von {_V.HAUPT.get(f, f)}, {mit} Sitze")
     if f in (s.regierung.get("koalition") or ()): s.melde("Koalition verliert Sitze durch die Abspaltung")
 
 # ---- Zugang über die Partei (Zugang und Abgang) ----

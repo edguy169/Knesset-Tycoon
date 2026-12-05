@@ -824,14 +824,24 @@ def druck_gesetze(s, ressorts, f=None):
         # Druck aus dem Ausland (v332): fällt die Beziehung zu den USA wegen einer roten Linie unter 45, bekommt die Rücknahme
         # des auslösenden Gesetzes Druck wie eine schlechte Kennzahl (S)
         from . import rotelinien as RL
-        RUECK = {"Gelder einbehalten": ("Gelder der Autonomiebehörde", -1), "Siedlungsausbau": ("Außenposten", -1),
-                 "Tempelberg": ("Jüdisches Gebet auf dem Tempelberg", 1), "Todesstrafe": ("Todesstrafe", -1),
-                 "Abriegelung vollständig": ("Abriegelung von Gaza", -1), "Konversion und Enkelklausel": ("Rückkehrgesetz", -1),
-                 "Gesetze gegen arabische Bürger": ("Befugnisse von Polizei und Sicherheitsdienst", -1)}
+        # Rücknahme des auslösenden Gesetzes (Doc Zustandsdaten 2015, rote Linien). Hat eine rote Linie mehrere Auslöser, zählt nur
+        # das Gesetz, das gerade im auslösenden Zustand steht. Vorher räumte der Druck wegen des Baubudgets die Außenposten
+        RUECK = {"Gelder einbehalten": [("Gelder der Autonomiebehörde", -1, lambda: RL._opt(s, "Gelder der Autonomiebehörde") == 2)],
+                 "Siedlungsausbau": [("Außenposten", -1, lambda: RL._opt(s, "Außenposten") == 2),
+                                     ("Baubudget für Gemeinden in Judäa und Samaria", -1, lambda: verhaeltnis(s, "Baubudget für Gemeinden in Judäa und Samaria") >= 1.5),
+                                     ("Abzugsgesetz von 2005", -1, lambda: RL._opt(s, "Abzugsgesetz von 2005") == 1)],
+                 "Tempelberg": [("Jüdisches Gebet auf dem Tempelberg", 1, lambda: RL._opt(s, "Jüdisches Gebet auf dem Tempelberg") == 0)],
+                 "Todesstrafe": [("Todesstrafe", -1, lambda: RL._opt(s, "Todesstrafe") == 2)],
+                 "Abriegelung vollständig": [("Abriegelung von Gaza", -1, lambda: RL._opt(s, "Abriegelung von Gaza") == 2)],
+                 "Konversion und Enkelklausel": [("Konversion", -1, lambda: RL._opt(s, "Konversion") == 3),
+                                                 ("Rückkehrgesetz", -1, lambda: RL._opt(s, "Rückkehrgesetz") == 2)],
+                 "Gesetze gegen arabische Bürger": [("Nationalstaatsgesetz", 1, lambda: RL._opt(s, "Nationalstaatsgesetz") == 0),
+                                                    ("Befugnisse von Polizei und Sicherheitsdienst", -1, lambda: RL._opt(s, "Befugnisse von Polizei und Sicherheitsdienst") == 2),
+                                                    ("Familienzusammenführung und Staatsbürgerschaft", -1, lambda: RL._opt(s, "Familienzusammenführung und Staatsbürgerschaft") == 2)]}
         for k in getattr(s, "rot_aktiv", {}):
             if k in RUECK and RL._staerke(s, RL.AUSLOESER[k][1].get("USA", 0)) >= 5:   # v333: drückt die USA um mindestens 5 (S)
-                g, r = RUECK[k]
-                if g in A.G and (ressorts == "alle" or A.G[g]["ressort"] in ressorts): out.append((g, r))
+                for g, r, steht in RUECK[k]:
+                    if g in A.G and steht() and (ressorts == "alle" or A.G[g]["ressort"] in ressorts): out.append((g, r))
     if f is not None and s.land["defizit"] < 1.5 and s.datum.year > 2015:
         # Spielraum (v330, S): unter 1,5 % Defizit senkt eine Partei mit Marktlinie die Steuern, eine mit Sozialstaatslinie
         # erhöht Budgets, wie Kahlon mit den Überschüssen 2015

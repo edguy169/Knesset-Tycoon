@@ -137,7 +137,7 @@ Bei mehr als 8 möglichen Partnern zählen für die Aufzählung der Minderheitsr
 
 ## 10 Laune bei der Wahl, Faktor 0,015 statt 0,03
 
-Abschnitt Laune bei der Wahl. Die Zahl 0,03 steht in vier Zeilen, jede ist zu ersetzen.
+Abschnitt Laune bei der Wahl. Die Zahl 0,03 steht in zwei Zeilen.
 
 Alter Text (Partei des Regierungschefs)
 
