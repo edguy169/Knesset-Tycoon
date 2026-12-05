@@ -160,3 +160,16 @@ Gelernt. Eine Liste nahe der Hürde ist im Spiel fast immer ganz drin oder ganz 
 Wissen. Bis etwa 2021 holt der Likud in den Wahlen des Spiels meist 26 bis 41 Sitze. Danach bricht er in einzelnen Läufen plötzlich ein (38 auf 19 auf 5), 2026 fehlt er in 9 von 36 Läufen. Der Ablauf ist immer ähnlich. Schwere Niederlage oder Tod des Chefs, Sturz, Austritte bekannter Politiker (oft zu Kulanu oder zum Jüdischen Heim), der neue Chef hat wenig Bekanntheit, Kulanu übernimmt Peripherie und Traditionelle, der Likud fällt an die Hürde und schließt sich Kulanu an.
 
 Offen. Die Bindung der Stammwähler hält das nicht auf (0,45 bis 0,9 im Nutzen). Zu prüfen sind eine stärkere Bindung (1,5), ob ein Anschluss der größeren an die kleinere Partei erlaubt sein soll, und warum Netanyahu selbst die Partei wechselt.
+
+## Bindung 1,5 im Verlauf (v64, 36 Läufe), verworfen
+
+| Größe | Bindung 0,9 (v62) | Bindung 1,5 (v64) |
+| --- | --- | --- |
+| Likud Mitte 2019a, 2019b, 2020, 2021, 2022 | 23,5 / 25 / 23,5 / 23,5 / 17 | 30 / 31 / 26,5 / 31 / 25 (echt 35 / 32 / 36 / 30 / 32) |
+| Werte außerhalb des Bands | 6 | 5 |
+| Shas ohne Sitz 2022 und 2026 | 0 und 0 | 6 und 15 von 36 |
+| UTJ Sitze 2026 | 8,7 | 11,8 |
+| Yesh Atid ohne Sitz 2022 | 24 | 33 von 36 |
+| Awoda Sitze 2022 | 20 | 23 |
+
+Gelernt. Die stärkere Bindung hält den Likud bis 2022 nah am echten Wert, lässt aber Shas bei den Ultraorthodoxen gegen UTJ verschwinden und Yesh Atid noch schneller. Sie hilft der jeweils stärksten Partei eines Milieus und schadet der zweiten. Der Vorschlag aus v1 (1,5 testen) trägt so nicht. Denkbar ist eine Bindung, die nur die Stammwähler (prinzipientreu, kompromisslos) stärker hält, das ist nicht getestet. Der Wert bleibt bei 0,9.
