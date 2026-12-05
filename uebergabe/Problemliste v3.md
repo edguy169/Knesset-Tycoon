@@ -322,4 +322,4 @@ Warum große Listen der Mitte trotzdem selten bleiben (Lauf 0, Ereignis Listen v
 | woran es scheitert | Lapid ist Egoist, die abgegebene Spitze kostet ihn 60 (20 mal 3). Ein Gegenangebot (Rotation, Plätze) gibt es nur von −15 bis 0, er steht bei −20 und sagt nein. Hatnua steht als Mitglied der alten Liste knapp unter 0, deshalb macht die Zionistische Union in Runde 2 kein Angebot mehr |
 | Kulanu | −63 mit Awoda, Kahlon sitzt in der Regierung des Likud |
 
-Die neue Schätzung bringt Yesh Atid in dieser Lage etwa 5 bis 10 Punkte. Es fehlen wenige Punkte bis zum Fenster für das Gegenangebot, in dem Lapid die Rotation bekäme wie 2019 von Gantz.
+Yesh Atid fehlen in dieser Lage 5 Punkte bis zum Fenster für das Gegenangebot, in dem Lapid die Rotation bekäme wie 2019 von Gantz. Wie viel die neue Schätzung dazu beiträgt, ist nicht einzeln gemessen.
