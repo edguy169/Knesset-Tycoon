@@ -129,7 +129,7 @@ if AKT and FIX_UT is not None: UT[:] = FIX_UT
 
 X = json.load(open(os.path.join(_DATEN, "exakt_ar2.json"), encoding="utf-8"))
 VG = np.array([X["vg"].get(m, {}).get(p, 0.0) for m, p in PAARE])
-ASC_START = {L: X["P"]["asc"][L] for L in LN}
+ASC_START = {L: 0.0 for L in LN}   # von null aus geeicht (kleinster Wert, der 2015 trifft), nicht mehr vom alten Stand aus
 
 ASC_AKTUELL = None   # Ausgangswerte der aktuellen Listen
 ZUSATZ = None   # Nutzen je Gruppe und Partei aus der Laune, gesetzt vom Modul milieus
@@ -220,10 +220,24 @@ def _rel_setzen():
     P["bel_rel"] = 10.0   # v337 (56) Beliebtheit je Milieu, 10 je Stufe (S)
     V = vorb(P)
     for _ in range(8):
-        jetzt, _ = anteile_land(asc=ASC_START)
-        for L in LN: ASC_START[L] += 0.7 * _math.log(max(float(ziel[L]), 1e-9) / max(float(jetzt[L]), 1e-9))
+        eich_schritt(ziel, lambda: anteile_land(asc=ASC_START))
     _chef_statt_start(); V = vorb(P); _partner_binden(); _partner_eichen(ziel, runden=0)
+    for _ in range(40):
+        if eich_schritt(ziel, lambda: anteile_land(asc=ASC_START)) <= EICH_TOLERANZ: break
     PARTEI_ASC.clear(); PARTEI_ASC.update(_partei_asc())
+
+EICH_TOLERANZ = 0.0005   # (S) 0,05 Punkte der Stimmen
+def eich_schritt(ziel, rechne=None):
+    """Ein Schritt der Eichung des Ausgangswerts je Liste auf die Stimmen von 2015. Eine Liste, die schon auf 0,05 Punkte genau liegt,
+    bleibt, wie sie ist. Ohne diese Toleranz lief der Wert von Listen, die kaum auf ihn reagieren (Vereinte Liste, UTJ), mit jedem
+    Schritt weiter weg (+1,4 und −1,6), ohne dass sich ihr Ergebnis änderte. Solche Werte wirken später trotzdem, bei den wenigen
+    Wählern, die reagieren, und wenn sich Listen teilen. Gibt die größte Abweichung zurück."""
+    jetzt, _ = (rechne or anteile_start)()
+    gr = 0.0
+    for L in LN:
+        d = float(ziel[L]) - float(jetzt[L]); gr = max(gr, abs(d))
+        if abs(d) > EICH_TOLERANZ: ASC_START[L] += 0.7 * _math.log(max(float(ziel[L]), 1e-9) / max(float(jetzt[L]), 1e-9))
+    return gr
 
 def _chef_statt_start():
     """v338 (Entscheidung vom 4. Dezember 2026) die Eichung rechnet wie das Spiel. Auf den Listen von 2015 wirkt für jeden Partner außer
@@ -279,8 +293,7 @@ def _partner_eichen(ziel, runden=40):
             # so normiert, dass die Summe von e hoch Versatz 1 ist. Dann ergibt die Liste wieder genau ihren Wert (ln der Summe der Parteiwerte)
             lse = _math.log(sum(_math.exp(ASC_VERSATZ[q]) for q in ps))
             for q in ps: ASC_VERSATZ[q] -= lse; START_VERSATZ[q] = ASC_VERSATZ[q]
-        jetzt, _ = anteile_land(asc=ASC_START)
-        for L in LN: ASC_START[L] += 0.7 * _math.log(max(float(ziel[L]), 1e-9) / max(float(jetzt[L]), 1e-9))
+        eich_schritt(ziel, lambda: anteile_land(asc=ASC_START))
     if not ziele: return
     vg = np.array(VG, float)
     for _ in range(runden):
@@ -292,12 +305,10 @@ def _partner_eichen(ziel, runden=40):
             ist = float((sp[gi, PARTEIEN.index(p)] * w).sum()) / max(liste, 1e-9)
             i = PAARE.index((m, p)); vg[i] = min(1.0, max(0.0, vg[i] + 0.25 * (t - ist)))
         VG = vg.copy(); globals()["VG"] = VG
-        jetzt, _ = anteile_land(asc=ASC_START)
-        for L in LN: ASC_START[L] += 0.7 * _math.log(max(float(ziel[L]), 1e-9) / max(float(jetzt[L]), 1e-9))
+        eich_schritt(ziel, lambda: anteile_land(asc=ASC_START))
     for _ in range(10):
-        jetzt, _ = anteile_land(asc=ASC_START)
-        for L in LN: ASC_START[L] += 0.7 * _math.log(max(float(ziel[L]), 1e-9) / max(float(jetzt[L]), 1e-9))
-_rel_setzen()
+        eich_schritt(ziel, lambda: anteile_land(asc=ASC_START))
+# die Eichung des Starts läuft am Ende des Moduls, wenn alle Teile des Modells (Teilung ähnlicher Parteien) definiert sind
 ZIEL_2015 = None   # v337 Zielanteile der Startwahl, einmal ohne Spielzusätze gerechnet (für die Eichung)
 def setze_listen(listen):
     """listen: Name -> Parteien. Jede Partei des Modells muss genau einmal vorkommen.
@@ -311,7 +322,10 @@ def setze_listen(listen):
     kand = _mm.KANDIDATEN; _mm.CHEF_STATT.clear()
     if not KAND_START: KAND_START.update(dict(kand))
     for L, ps in listen.items():
-        kopf = max(ps, key=lambda p: (SCHLUESSEL.get(p, 0), PARTEI_ASC[p]))
+        # An der Spitze steht die erste Partei der Liste (die stärkste oder die, der die Spitze zugesagt wurde, so stellt das Ereignis
+        # Listen sie auf). Vorher entschied der Listenschlüssel von 2015 und danach der Ausgangswert, auf einer neuen Liste aus
+        # einer großen und einer kleinen Partei konnte so der Chef der kleinen Spitzenkandidat sein
+        kopf = ps[0]
         _mm.LISTEN_KOPF[L] = kopf
         if L in _START_LISTEN and _START_LISTEN[L] == list(ps): basis = KAND_START.get(L, _CHEFS.get(kopf, ("?", 20, 50, "")))
         else: basis = _CHEFS.get(kopf, ("?", 20, 50, ""))
@@ -505,3 +519,7 @@ def setze_listen(listen):
     ASC_AKTUELL = _alt_setze_listen(listen)
     if ZUSATZ is not None and ZUSATZ.shape[1] != len(PARTEIEN): ZUSATZ = None
     return ASC_AKTUELL
+
+# Eichung des Starts 2015. Sie stand früher weiter oben im Modul und lief deshalb ohne die Teilung ähnlicher Parteien, die erst
+# danach definiert wurde. Die Startwahl lag so ohne Spiel bei Yesh Atid, Meretz und Yachad je etwa einen halben Punkt zu tief
+_rel_setzen()

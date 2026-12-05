@@ -292,7 +292,19 @@ class Modell:
         if P.get("rel_grenze_anteil"):
             thr = np.array([P["rel_grenze_anteil"][a] for (m, a) in GRUPPEN])[:, None]
         if thr is not None:
-            ok = ok & (rel > thr)[:, :, None]
+            geht = rel > thr
+            # Doc (Vom Wähler zur Partei, Vorauswahl): eine gemeinsame Liste sehen die Wähler als Ganzes, die Vorauswahl gilt gegen
+            # jede Partei auf ihr. Fällt ein Partner für eine Gruppe aus der Vorauswahl, fällt die ganze Liste. Wer einer geistigen
+            # Führung folgt (prinzipientreue und kompromisslose Ultraorthodoxe), wählt die Liste seiner Partei mit Rat trotzdem
+            for l in range(len(LN)):
+                js = [j for j in range(len(PARTEIEN)) if P_LISTE[j] == l]
+                if len(js) < 2: continue
+                alle = geht[:, js].all(1)
+                for g, (m, a) in enumerate(GRUPPEN):
+                    if alle[g]: continue
+                    if RAT and m == "Ultraorthodoxe" and a in ("prinz", "kompr") and any(PARTEIEN[j] in RAT for j in js): continue
+                    geht[g, js] = False
+            ok = ok & geht[:, :, None]
         return dict(issue=issue, ok=ok, ki=ki, tau=tau, cand=cand, wts=wts, cap=cap, neu=neu, rel=rel, cand_p=cand_p)
 
     def gleichgewicht(self, P, V, it_max=200, tol=0.02):

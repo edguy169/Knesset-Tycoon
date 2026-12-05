@@ -75,9 +75,29 @@ def _verdruss_faktor(L):
     if any((Ls & a) and not (a <= Ls) for a in alt): f *= 1 - 0.30 * VERDRUSS_WIRK
     return f
 
+def ausschluss(p, andere):
+    """Anteil der Wähler von p, für die eine gemeinsame Liste mit den anderen aus der Vorauswahl fällt (Doc, Vom Wähler zur Partei:
+    die Vorauswahl gilt gegen jede Partei auf der Liste). Prinzipientreue und Kompromisslose eines Milieus fallen weg, wenn das
+    Verhältnis ihres Milieus zu den Zielmilieus eines Partners im Mittel unter 0 liegt, die Pragmatischen ab −2. Wer einer
+    geistigen Führung folgt, bleibt bei seiner Partei mit Rat. So rechnen die Parteien mit dem, was das Wählermodell danach tut."""
+    try:
+        import kern.waehler as _W, kern.modell as _MM
+        ant = _W.M.D["anteile"]; rat = _MM.RAT
+    except Exception: return 0.0
+    zs = WZ.get(WZK.get(p, p)) or {}; out = 0.0
+    for m in MIL:
+        if not zs.get(m): continue
+        r = min((sum((2 if z == m else REL[m].get(z, 0)) for z in ZIEL.get(q) or [m]) / max(1, len(ZIEL.get(q) or [m]))) for q in andere)
+        a = ant.get(m, {}); tot = sum(a.get(k, 0) for k in ("prag", "prinz", "kompr")) or 1.0
+        weg = 0.0
+        if r < 0 and not (m == "Ultraorthodoxe" and p in rat): weg += (a.get("prinz", 0) + a.get("kompr", 0)) / tot
+        if r <= -1.99: weg += a.get("prag", 0) / tot
+        out += zs[m] * weg
+    return min(1.0, out / (sum(zs.values()) or 1.0))
+
 def listenstimmen(L):
     if len(L) == 1: v = V[L[0]] * _verdruss_faktor(L); return v, {L[0]: v}
-    eig = {p: V[p] * (1 - K('LISTE_AERGER', 2) * abneigung(p, [q for q in L if q != p])) for p in L}   # auf einer Liste doppelt (S)
+    eig = {p: V[p] * (1 - K('LISTE_AERGER', 2) * abneigung(p, [q for q in L if q != p])) * (1 - ausschluss(p, [q for q in L if q != p])) for p in L}   # auf einer Liste doppelt (S)
     ges = sum(eig.values()) * _verdruss_faktor(L)
     return ges, eig
 

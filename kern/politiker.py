@@ -440,7 +440,10 @@ def abstimmung(s, partei, a, b, rnd, abzug=True):
     f = FRAKTION_DER_PARTEI.get(partei); stb = 0.0; ges = 0.0
     for m, an, w in gruppen(f):
         gg = s.gruppen_groll.get((f, m, an), 0.0) if abzug else 0.0
-        za = zustimmung(a, m, an, gg) + rnd.uniform(-5, 5); zb = zustimmung(b, m, an, 0, b["typ"] == "Strippenzieher") + rnd.uniform(-5, 5)
+        # Wahlbilanz des Chefs. Wer bei der letzten Wahl Sitze gewonnen hat, hat die Partei hinter sich, wer verloren hat, steht
+        # schwächer da, je Sitz 1 Punkt Zustimmung, höchstens 15 (S). Nur bei einer Herausforderung, nicht bei der Nachfolge
+        bil = max(-15.0, min(15.0, _sitz_bilanz(s, partei))) if abzug else 0.0
+        za = zustimmung(a, m, an, gg) + bil + rnd.uniform(-5, 5); zb = zustimmung(b, m, an, 0, b["typ"] == "Strippenzieher") + rnd.uniform(-5, 5)
         ges += w; stb += w if zb > za else 0
     return stb > ges / 2
 
@@ -558,7 +561,12 @@ def rat_ablegen(s, rnd):
 
 def _sitz_bilanz(s, partei):
     h = getattr(s, "sitze_hist", None) or []
-    if len(h) < 2: return 0.0
+    if not h: return 0.0
+    if len(h) < 2:
+        # nach der ersten Wahl im Spiel sind die Sitze vom Stichtag Januar 2015 der Bezug. Vorher galt jede Partei nach der Wahl 2015
+        # als unverändert, auch der Wahlsieger hatte keine Schonfrist
+        from . import finanzen as _FI
+        return h[-1].get(partei, 0) - _FI.STICHTAG_2015.get(partei, 0)
     return h[-1].get(partei, 0) - h[-2].get(partei, 0)
 
 def kann_gruenden(p):

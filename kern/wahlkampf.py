@@ -232,8 +232,7 @@ def kalibrieren(s):
         woche(s); s.datum += datetime.timedelta(days=7)
     s.datum = tag
     for _ in range(30):   # v338 (Befund 106) mehr Schritte, der Bonus für das Amt verschiebt die Ausgangswerte stärker
-        jetzt, _b = W.anteile_start()
-        for L in W.LN: W.ASC_START[L] += 0.7 * _m.log(max(float(ziel[L]), 1e-9) / max(float(jetzt[L]), 1e-9))
+        if W.eich_schritt(ziel) <= W.EICH_TOLERANZ: break
     W.PARTEI_ASC.clear(); W.PARTEI_ASC.update(W._partei_asc())
     if reset._SNAP is not None:
         reset._SNAP[0][("W", "PARTEI_ASC")] = copy.deepcopy(W.PARTEI_ASC); reset._SNAP[0][("W", "ASC_START")] = copy.deepcopy(W.ASC_START)
