@@ -248,3 +248,21 @@ Neuer Text
 beim Ereignis Listen einer Knesset-Wahl plus 30 mal den Stimmenanteil des Milieus, der an Parteien ging, die bei der letzten Wahl Sitze gewonnen haben und danach nicht in der Regierung saßen, je Partei mal 1 minus ihrer Chance zu regieren (siehe Summe beim Beitritt, Kandidat für das Amt oder sein Lager 0,5, sonst 0,2) (S).
 
 Warum. Das Doc nennt das Risiko selbst („Die Bilanz gilt für alle Milieus, also auch für Wähler einer Oppositionspartei"). Im Verlauf sammelte das Säkulare Zentrum mit der Arbeitspartei in der Opposition bei jeder Wahl 29 Punkte, der Verdruss stand 2021 bei 76, die Beteiligung fiel von 75 auf 64 % und die Summe aller Stimmen blieb von 2015 bis 2022 bei 4,1 Millionen (echt 4,2 auf 4,8). In echt blieben Wähler der Opposition mit Aussicht aufs Amt an der Urne, zu Hause blieben die arabischen Wähler in den Jahren, in denen ihre Listen zu keinem Lager gehörten (2019a, 2021, 2022), und sie kamen, als die Liste Gantz empfahl (September 2019 und 2020). Mit der Änderung steigt die Summe der Stimmen auf 4,65 Millionen 2021 und 4,84 Millionen 2022.
+
+## 19 Daten, Ansehen von Ahmad Tibi 65 statt 40
+
+Abschnitt Personen zum Start, Zeile Ahmad Tibi.
+
+Alter Text
+
+| Volkstribun, pragmatisch, normal | 80, 40 |
+
+Neuer Text
+
+| Volkstribun, pragmatisch, normal | 80, 65 |
+
+Warum. Entscheidung vom 5. Dezember 2026. Das Ansehen wird laut Doc bei den Wählern gemessen, für die seine Partei in Frage kommt. Dort ist Tibi sehr angesehen, 40 war aus Sicht des ganzen Landes gesetzt.
+
+## Ohne Änderung, Trennung einer Klientelpartei ab Beziehungswert −25 (getestet v74, zurückgenommen)
+
+Mit der Grenze −25 und „blockiert" auch bei einem Beziehungswert des Listenkopfs bis −50 verlässt Ra'am die Fraktion der Vereinten Liste in jedem geprüften Lauf, aber zur falschen Zeit (eine Woche nach dem Ereignis Listen und gleich nach der Wahl) und ohne Folgen. Die Liste tritt trotzdem gemeinsam an, die Regierung nimmt Ra'am nicht auf, es bleibt eine Nachverhandlung der Koalition je Fall. Der Grund liegt davor. Ra'am steht allein bei 2,4 % und käme nicht über die Hürde (echt 3,3 bis 3,8 %), ein Alleingang lohnt sich im Spiel deshalb nie. Die Regel ist wieder wie im Doc.
