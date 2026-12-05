@@ -112,6 +112,7 @@ def listenstimmen(L):
     ges = sum(eig.values()) * _verdruss_faktor(L)
     return ges, eig
 
+AMT_REST = K('AMT_REST', 0.5)   # die Umfrage beim Ereignis Listen zeigt den Bonus für das Amt schon zur Hälfte, hochgerechnet wird der Rest
 TAU_S = K('TAU_S', 1.8)   # (S) mittlere Streuung der Wähler (pragmatisch 1, prinzipientreu 2,5, kompromisslos 3)
 STRATEGISCH = "--ohnestrategie" not in sys.argv
 
@@ -135,7 +136,7 @@ def strategisch(st):
         if in0 and in1: return 0 if BW[(kopf[L], kopf[top[0]])] >= BW[(kopf[L], kopf[top[1]])] else 1
         return 0 if in0 else (1 if in1 else None)
     lg = {L: lager(L) for L in st}
-    roh = {L: v * math.exp(((1.18 * knapp * (v * v / q) if L in drin and lg[L] is not None else 0.0) - 0.4 * pfall_w(v)) / TAU_S) for L, v in st.items()}
+    roh = {L: v * math.exp(((AMT_REST * 1.18 * knapp * (v * v / q) if L in drin and lg[L] is not None else 0.0) - 0.4 * pfall_w(v)) / TAU_S) for L, v in st.items()}
     out = dict(roh)
     for g in (0, 1):
         alt = sum(st[L] for L in st if lg[L] == g); neu = sum(roh[L] for L in st if lg[L] == g)

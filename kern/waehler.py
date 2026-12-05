@@ -109,7 +109,7 @@ def setze(f, asc):
     if AKT: Q["zusatz"] = (UT[0] * GOV + UT[1] * TOP).tolist()
     if ZUSATZ is not None: Q["zusatz"] = ZUSATZ.tolist()   # Laune bei der Wahl (Spielkern)
     if AMT_KAND and AMT_AKTIV[0] and "amt" not in _os_aus():   # v338 (Befund 106) Wahl des Regierungschefs, nur im Wahlkampf (Befund 117)
-        Q["zusatz"] = (np.array(Q["zusatz"]) if Q.get("zusatz") is not None else 0.0) + amt_matrix()
+        Q["zusatz"] = (np.array(Q["zusatz"]) if Q.get("zusatz") is not None else 0.0) + float(AMT_AKTIV[0]) * amt_matrix()
     R1 = M.gleichgewicht(Q, V)
     if V2 is not None:
         if AUSN_FREI == "patronage3":
@@ -141,6 +141,8 @@ ZUSATZ = None   # Nutzen je Gruppe und Partei aus der Laune, gesetzt vom Modul m
 AMT_BETA = 1.18  # (S) geeicht an den Nationalreligiösen 2015 (Jüdisches Heim 54 %, Likud 22 %), Likud bekommt 2015 wie zuvor 0,49
 AMT_KNAPP = [1.0]; AMT_KNAPP_START = [1.0]   # v338 (Befund 112) 4 mal a mal (1 minus a), a Anteil der Ersten an den Quadraten der beiden Stärksten
 AMT_KAND = []    # [(Partei, Chance), ...] je Liste, die Partei an der Spitze der Liste
+AMT_ZWISCHEN = 0.5   # (S, Entscheidung vom 5. Dezember 2026) zwischen den Wahlen gilt der Bonus für das Amt zur Hälfte, im Wahlkampf voll.
+                     # Geeicht an den Umfragen 2016 bis 2018, Likud im Mittel etwa 26 Sitze bei 30 Sitzen in der Wahl 2015 (Ü)
 AMT_AKTIV = [True]   # v338 (Befund 117, Entscheidung 4.12.) strategisch gewählt wird nur im Wahlkampf, vom Spielkern gesetzt
 AMT_START = []
 def amt_setzen(sitze, listen=None):

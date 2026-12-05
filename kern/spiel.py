@@ -301,7 +301,7 @@ def woche(s):
         from . import buendnis; buendnis.pruefen(s)   # v338 (Lücke 9) Anschluss und Fusion
     politiker.woche(s, s.zufall)
     # Öffentliche Umfrage alle 4 Wochen, in der Wahlkampffrist jede Woche (v337 F)
-    waehler.AMT_AKTIV[0] = bool(getattr(s, "wk", None))   # v338 (Befund 117) Bonus für das Amt nur im Wahlkampf
+    waehler.AMT_AKTIV[0] = 1.0 if getattr(s, "wk", None) else waehler.AMT_ZWISCHEN   # v338 (Befund 117) Bonus für das Amt nur im Wahlkampf
     if (s.datum.toordinal() % 28 < 7 or getattr(s, "wk", None)): umfrage(s)   # v338 (Lücke 239) auch vor der Wahl 2015
     if True:   # v338 (Lücke 124) wöchentlich statt alle 4 Wochen
         land.haltung_wirkung(s)   # v338 Haltung aus Wirkung und Eigennutz

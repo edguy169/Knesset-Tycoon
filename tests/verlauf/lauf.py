@@ -82,6 +82,10 @@ def main(sw):
     res["wahlen"] = wahlen
     res["gescheitert"] = gescheitert
     res["listen_grund"] = gruende
+    _lu = [u[1].get("Likud") for u in s.umfragen if "2016-01" <= u[0] < "2018-07" and u[1].get("Likud") is not None]
+    res["likud_umfrage_1618"] = round(sum(_lu) / len(_lu), 1) if _lu else None
+    _er = [max(u[1], key=u[1].get) == "Likud" for u in s.umfragen if "2016-01" <= u[0] < "2018-07" and u[1]]
+    res["likud_erster_1618"] = round(sum(_er) / len(_er), 2) if _er else None
     res["listen_bilanz"] = bilanz
     res["umfrage_ergebnis"] = paare
     res["staerke_ereignis"] = staerke
