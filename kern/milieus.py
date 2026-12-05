@@ -189,7 +189,10 @@ def woche(s):
     for lst in list(sa.values()) + list(po.values()):
         for r in lst: r[1] += 1 / 52
         lst[:] = [r for r in lst if abs(r[0]) * 0.5 ** r[1] > 0.1]
-    dax = {a: sum(r[0] * 0.5 ** r[1] for r in sa.get(a, [])) for a in "SNRWF"}
+    # Strömungen stapeln sich nicht (wie die Stimmung auf Sicherheit, Entscheidung vom 3. Dezember 2026). Je Achse und Richtung
+    # zählt der stärkste Reiz voll und jeder weitere ein Viertel, sonst treiben Proteste wegen der Sicherheit alle Spannen in zwei
+    # Jahren um 25 Punkte nach rechts (Verlaufstest v70)
+    dax = {a: stroemung_wert(sa.get(a, [])) for a in "SNRWF"}
     pax = {a: sum(r[0] * 0.5 ** r[1] for r in po.get(a, [])) for a in "SNRWF"}
     sig = (round(delta), round(delta_a), tuple(round(dax[a]) for a in "SNRWF"), tuple(round(pax[a]) for a in "SNRWF"))
     if s.datum.day <= 7 and sig != getattr(s, "stroemung_gerechnet", None):
@@ -329,6 +332,14 @@ def unter_bezug(s, g, partei, d=0):
 
 
 # ---- v338 (Lücke 27, Doc Strömungen und Ereignisse) ----
+def stroemung_wert(lst):
+    """Strömung einer Achse ohne Stapeln. Je Richtung zählt der stärkste Reiz voll und jeder weitere ein Viertel."""
+    out = 0.0
+    for vz in (1, -1):
+        w = sorted((vz * r[0] * 0.5 ** r[1] for r in lst if vz * r[0] > 0), reverse=True)
+        if w: out += vz * (w[0] + 0.25 * sum(w[1:]))
+    return out
+
 def stroemung(s, achse, d):
     """Stimmung auf einer Achse verschiebt die Lage aller Milieus um d Punkte, Halbwertszeit ein Jahr (S)."""
     s.stroemung = getattr(s, "stroemung", {}); s.stroemung.setdefault(achse, []).append([float(d), 0.0])

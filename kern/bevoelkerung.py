@@ -121,7 +121,7 @@ def praegung(s):
     sa = getattr(s, "stroemung", {}); s0 = getattr(s, "spannen0", None)
     if not s0: return
     for a in "SNRWF":
-        dax = sum(r[0] * 0.5 ** r[1] for r in sa.get(a, []))
+        dax = MI.stroemung_wert(sa.get(a, []))
         if abs(dax) < 0.1: continue
         for m in LD.MIL:
             q = getattr(s, "erst_anteil", {}).get(m, 0.0)

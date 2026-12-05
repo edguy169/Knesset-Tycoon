@@ -202,3 +202,15 @@ Neuer Text
 In den Zielmilieus einer Klientelpartei in der Koalition ist es bei Freude umgekehrt, sie bekommt den vollen Wert und der Regierungschef ein Viertel, weil ihre Wähler den Erfolg der Partei zuschreiben, die ihn heimgebracht hat (Entscheidung vom 2. Dezember 2026). Bei Ärger bleibt es beim Regierungschef, den Ärger über die Lage schreiben die Wähler ihm zu (S)
 
 Warum. Die Begründung im Doc nennt nur den Erfolg. Im Verlauf ist die Laune der Traditionellen meist negativ (Unruhen, Militäreinsätze). Mit der alten Regel trug Shas diesen Ärger voll und der Likud nur zu einem Viertel, Shas fiel bei den Traditionellen von 103.000 auf 48.000 Stimmen (Lauf 3, 2015 bis 2018). Mit der neuen Regel liegen die Haredim in allen Wahlen im Band (obere Grenze 16 bis 18, echt 16 bis 18), v69 hatte drei Werte darunter.
+
+## 15 Strömungen stapeln sich nicht
+
+Abschnitt Strömungen und Ereignisse, neuer Satz nach der Tabelle der Ereignisse (vor „Ereignisse kommen teils zufällig").
+
+Neuer Text
+
+Strömungen stapeln sich nicht. Je Achse und Richtung zählt der stärkste Reiz voll und jeder weitere ein Viertel, wie bei der Stimmung auf Sicherheit (Entscheidung vom 3. Dezember 2026). Das gilt auch für die Prägung der Erstwähler (S).
+
+Warum. Der Code gibt bei jedem Protest wegen der Sicherheitslage eine Strömung von 3 Punkten Richtung harte Linie und zählte alle zusammen. Mit den Anschlagswellen ab Herbst 2015 standen so nach zwei Jahren 25 Punkte, die Spanne des Säkularen Zentrums auf Sicherheit lag bei −43 bis 72 statt −70 bis 40. Die Arbeitspartei folgte ihren Wählern nach rechts (Sicherheit von −30 auf −3, Haltung für Außenposten und Baubudget), nahm Yesh Atid den Platz und Yesh Atid verschwand. Gemessen v71 gegen v70, Yesh Atid fehlt 2019a in 2 statt 6 und 2022 in 13 statt 21 von 36 Läufen, rechts liegt 2019 bis 2021 in der Mitte bei 56 bis 58 statt 59 bis 62 (echt 52 bis 58), Unruhen 5,5 statt 6 je Lauf.
+
+Preis. Der Likud verliert den Rückenwind, Mitte 28, 28, 27, 25,5 und 28 statt 32, 31,5, 30,5, 32,5 und 30 (echt 35, 32, 36, 30, 32). 2019a und 2020 liegt die obere Grenze mit 32,5 und 33 wieder unter dem echten Wert. Insgesamt 8 statt 5 Werte außerhalb. Der Protest wegen der Sicherheit als Auslöser einer Strömung steht nicht im Doc (Tabelle der Ereignisse), Pascal entscheidet, ob er hinein soll.
