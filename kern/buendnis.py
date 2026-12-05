@@ -65,6 +65,14 @@ def eigenstaendigkeit(s, p):
     ch = PO.chef(s, p)
     return (10 + 40 * b) * (EIGEN_TYP.get(ch["typ"], 1.0) if ch else 1.0)
 
+def _liste_wert(q, p):
+    """Summe von q für eine gemeinsame Liste mit p (Block 3), ohne die doppelten Inhalte von Anschluss und Fusion."""
+    alt = sys.argv; sys.argv = ["block3.py", "1"] + LI.REGELN
+    try:
+        L = (q, p) if B.V[q] >= B.V[p] else (p, q)
+        return B.summe(q, L, True, None)
+    finally: sys.argv = alt
+
 def pruefen(s):
     """Alle 4 Wochen. Wer an Bedeutung verloren hat, sucht den Anschluss an eine größere Partei, verlieren beide, fusionieren sie.
     Die angefragte Partei braucht keinen Auslöser, nur einen Vorteil. Ein verdeckter Wert je Paar wie beim Ereignis Listen."""
@@ -222,8 +230,8 @@ def verzicht_oder_aufloesung(s, Valle, listen):
     """Ereignis Listen. Wer allein und klar unter der Hürde steht (Chance zu scheitern ab 80 %, S), verzichtet gegen eine Zusage, wenn
     ihm ein Partner aus dem eigenen Lager ein Angebot macht, sonst löst er sich auf. Angebot macht der größte Partner im Lager,
     dem die Wähler der Partei Sitze bringen, mit Beziehungswert ab 0 (S)."""
-    from . import politiker as PO
-    raus = []
+    from . import politiker as PO, listenereignis as LE_
+    raus = []; _zuw = {}
     for L in listen:
         if len(L) != 1: continue
         p = L[0]
@@ -241,7 +249,20 @@ def verzicht_oder_aufloesung(s, Valle, listen):
             if k_ not in s.verdeckt_paar: s.verdeckt_paar[k_] = 0.5 * (s.zufall.uniform(-10, 10) + s.zufall.uniform(-10, 10))
             v_p = 20 * (B.chance_reg((q, p)) if B.BLOCKCHANCE else B.pregier((q, p))) + 10 + s.verdeckt_paar[k_] - 20 * (1 - B.pfall(Valle[p], p))
             if v_p < 0 and v_p >= -15: v_p += 10; s.__dict__.setdefault("verzicht_gesetz", {})[p] = q
-            if v_p >= 0: kand2.append(q); break
+            if v_p < 0: continue
+            # Der Gebende rechnet mit (Vorschlag, Entscheidung offen, 5. Dezember 2026). Vorher gab jeder Partner im Lager, ohne
+            # Rechnung. Er gibt nur, wenn er über 0 bleibt
+            # Was der Verzicht dem Gebenden bringt, misst er mit dem Wählermodell, den Zuwachs seiner Partei, wenn die andere fehlt
+            # (gemessen Ende 2018 geht etwa die Hälfte der Wähler zum größten Nachbarn, Hatnua zu Awoda 58 %, Tkuma zum Jüdischen
+            # Heim 49 %). Dagegen stehen die sicheren Plätze nach der Stärke der verzichtenden Partei und das zugesagte Amt
+            if p not in _zuw:
+                alt_asc = W.PARTEI_ASC.get(p, 0.0); W.PARTEI_ASC[p] = AUS
+                try: V1_ = LE_.partei_anteile(s)
+                finally: W.PARTEI_ASC[p] = alt_asc
+                _zuw[p] = {x: V1_.get(x, 0.0) - Valle.get(x, 0.0) for x in Valle}
+            v_q = (_zuw[p].get(q, 0.0) - Valle.get(p, 0.0)) * 1.2 * 5 * B.tg(q, 2) \
+                - 20 * (B.chance_reg((q, p)) if B.BLOCKCHANCE else B.pregier((q, p))) * B.tg(q, 1) + s.verdeckt_paar[k_]
+            if v_q >= 0: kand2.append(q); break
         if kand2:
             q = kand2[0]
             s.zusagen = getattr(s, "zusagen", []) + [{"partei": p, "partner": q, "person": ch["name"] if ch else p, "art": "Ministeramt", "seit": s.datum}]
