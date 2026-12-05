@@ -54,6 +54,14 @@ def ereignis_listen(s):
     s.listen_staerke = dict(Vm)   # v338 (Abweichung 51) Stärke beim Abschluss für den Listenschlüssel
     alt = sys.argv; sys.argv = ["block3.py", "1"] + LI.REGELN
     vorher = getattr(s, "listen", None) or W._START_LISTEN
+    # Schlüssel der letzten Wahl je Liste (Entscheidung vom 5. Dezember 2026). Zum Start der Schlüssel 2015 aus den Startdaten
+    sk_alt = getattr(s, "listen_schluessel", None)
+    if sk_alt is None:
+        sk_alt = {}
+        for ps in W._START_LISTEN.values():
+            if len(ps) > 1 and all(p in W.SCHLUESSEL for p in ps):
+                t_ = sum(W.SCHLUESSEL[p] for p in ps); sk_alt["+".join(sorted(ps))] = {p: W.SCHLUESSEL[p] / t_ for p in ps}
+    B.ALT_KEY.clear(); B.ALT_KEY.update({tuple(k.split("+")): dict(v) for k, v in sk_alt.items()})
     B.ALT_LISTEN[:] = [list(ps) for ps in vorher.values() if len(ps) > 1]; B.ALT_FORM.clear(); B.ALT_FORM.update(getattr(s, "listen_form", None) or {})
     # Bewegung je Partei (Vorschlag, Entscheidung offen, 5. Dezember 2026). Die Partei schätzt sie aus der Streuung ihrer öffentlichen
     # Umfragen der letzten 2 Jahre (Schnitt der 3 Institute je Termin), abzüglich deren Messfehler, plus den Zufall am Wahltag
@@ -72,6 +80,16 @@ def ereignis_listen(s):
         listen, form = B.ereignis(s.zufall.randrange(10 ** 9))
         s.listen_hochrechnung = {"+".join(sorted(L)): v for L, v in B.sitze(listen)[1].items()}   # nur Messung
     finally: sys.argv = alt
+    # Schlüssel für die nächste Wahl. Alte Listen, die gehalten haben, behalten ihren Schlüssel samt Zugeständnissen, neue Listen
+    # teilen nach der Stärke beim Abschluss
+    sk_neu = {}
+    for L in listen:
+        if len(L) < 2: continue
+        k_ = tuple(sorted(L))
+        if k_ in B.SCHL_NEU: sk_neu["+".join(k_)] = dict(B.SCHL_NEU[k_])
+        else:
+            t_ = sum(Vm.get(p, 0.0) for p in L) or 1.0; sk_neu["+".join(k_)] = {p: Vm.get(p, 0.0) / t_ for p in L}
+    s.listen_schluessel = sk_neu; s.listen_bilanz = list(B.ALT_BILANZ)   # Bilanz nur Messung
     s.listen_grund = {"+".join(sorted(L)): dict(B.GRUND.get(tuple(sorted(L)), {})) for L in listen if len(L) > 1}   # nur Messung
     neu = {}
     from . import buendnis   # v338 (Lücke 9) Verzicht gegen Zusage oder Auflösung, klar unter der Hürde und allein
@@ -195,6 +213,8 @@ def sitze_an_fraktionen(s, sitze_listen):
     for L, n in sitze_listen.items():
         ps = s.listen.get(L, [L])
         Vk = V_ab if all(p in V_ab for p in ps) and len(ps) > 1 else V
+        sk_ = (getattr(s, "listen_schluessel", None) or {}).get("+".join(sorted(ps)))
+        if sk_ and all(p in sk_ for p in ps): Vk = sk_   # alte Liste mit dem Schlüssel der letzten Wahl
         tot = sum(Vk.get(p, 0) for p in ps) or 1
         roh = {p: n * Vk.get(p, 0) / tot for p in ps}
         fest = {p: int(x) for p, x in roh.items()}

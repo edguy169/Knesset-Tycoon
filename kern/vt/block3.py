@@ -177,6 +177,8 @@ def summe(p, L, fraktion, listen_rest, spitze=None, voll=False):
     mit, st = sitze([[x] for x in P if x not in L] + [list(L)])
     ges, eig = listenstimmen(L)
     anteil = eig[p] / sum(eig.values())
+    _sk = SCHL_AKTIV.get(tuple(sorted(L)))
+    if _sk and p in _sk: anteil = _sk[p]   # alte Liste, zuerst mit dem Schlüssel der letzten Wahl
     s = (mit[tuple(L)] * anteil - seats_allein) * K('SITZ', 5) * tg(p, 2)
     leiter = spitze or max(L, key=lambda x: V[x])
     if BLOCKCHANCE:
@@ -310,6 +312,10 @@ def konflikt(L):
                 if not any(abs(POS[x][a] - POS[p][a]) <= 50 and abs(POS[x][a] - POS[q][a]) <= 50 for x in L if x not in (p, q)): return True
     return False
 GRUND = {}
+ALT_KEY = {}      # Schlüssel der letzten Wahl je alter Liste, {Partei: Anteil} (kern/listenereignis.py)
+SCHL_AKTIV = {}   # gilt nur, während eine alte Liste geprüft wird
+SCHL_NEU = {}     # Schlüssel der alten Listen, die gehalten haben, nach den Zugeständnissen
+ALT_BILANZ = []   # nur Messung, (alte Liste, gehalten, wer ging)
 def ausloeser(p, partner):
     if konflikt([p] + list(partner)): return None
     if V[p] >= max(V.values(), default=0): return None   # v337 (54) Platz 1 hat kein Eigeninteresse an einer gemeinsamen Liste
@@ -346,31 +352,56 @@ def ereignis(seed, log=False):
     versucht = set(); PLATZ_EXTRA.clear(); POKER_GROLL.clear(); ZUGESTAENDNIS.clear()
     # v338 (Lücke 30) In Runde 1 ist eine Liste der letzten Wahl das erste Angebot an ihre Mitglieder, mit dem Listenschlüssel
     # nach den neuen Umfragen. Jedes Mitglied prüft sie mit derselben Summe wie eine neue Liste, sagt es nein, geht es.
+    SCHL_NEU.clear(); del ALT_BILANZ[:]
     for alt in ALT_LISTEN:
-        L = [x for x in alt if x in P]
+        L = [x for x in alt if x in P]; weg = []
+        key0 = ALT_KEY.get(tuple(sorted(alt)))
         while len(L) > 1:
             fr = ALT_FORM.get("+".join(sorted(L)), True)
-            # v338 (Lücke 288) jedes Mitglied antwortet wie bei einer neuen Liste, ja ab 0 (Strippenzieher 5), Gegenangebot von −15
-            # bis dahin. Ü als Gegenangebot zählt hier ein zusätzlicher Platz, solange der Kopf nicht unter 0 fällt
+            # Die alte Liste wird zuerst mit dem Schlüssel der letzten Wahl angeboten (Entscheidung vom 5. Dezember 2026), unter den
+            # verbliebenen Mitgliedern neu auf 1 gerechnet. Wer nach seiner eigenen Umfrage mindestens einen Sitz mehr verdient oder
+            # unter seiner Schwelle liegt, verlangt die fehlenden Plätze über das Gegenangebot. Geber sind die Mitglieder, die nach dem
+            # alten Schlüssel mehr haben als nach der Umfrage, sonst der Kopf. Fällt ein Geber dadurch unter 0, bleibt die Lücke, und
+            # der Fordernde geht (Vorbild Ta'al 2019)
+            kL = tuple(sorted(L)); key = None
+            if key0 and all(x in key0 for x in L):
+                t0 = sum(key0[x] for x in L) or 1.0; key = {x: key0[x] / t0 for x in L}
+            SCHL_AKTIV.clear()
+            if key: SCHL_AKTIV[kL] = key
             kopf_a = max(L, key=lambda y: V[y]); nein = []
-            w_k = summe(kopf_a, tuple(L), fr, None)
-            for x in L:
-                if x == kopf_a and len(L) > 1:
-                    if w_k + hv(kopf_a, x) < 0: nein.append(x)
-                    continue
+            erw = sitze([[x] for x in P if x not in L] + [list(L)])[0][tuple(L)]
+            _, eig_ = listenstimmen(L); te_ = sum(eig_.values()) or 1.0
+            w = {x: summe(x, tuple(L), fr, None) for x in L}
+            if w[kopf_a] + hv(kopf_a, kopf_a) < 0: nein.append(kopf_a)
+            for x in sorted((y for y in L if y != kopf_a), key=lambda y: -(eig_[y] / te_ - (key[y] if key else eig_[y] / te_))):
+                if nein: break
                 schw = 5 if CH[x]["typ"] == "Strippenzieher" else 0
-                v_ = summe(x, tuple(L), fr, None) + hv(kopf_a, x)
-                if v_ >= schw: continue
-                if v_ >= schw - 15 and v_ + 5 * tg(x, 1) >= schw and w_k - 5 * tg(kopf_a, 1) >= 0:
-                    w_k -= 5 * tg(kopf_a, 1); k_ = tuple(sorted(L)); PLATZ_EXTRA[(k_, x)] = PLATZ_EXTRA.get((k_, x), 0) + 1
-                    ZUGESTAENDNIS.setdefault((k_, x), []).append(("platz", kopf_a)); continue
-                nein.append(x)
+                v_ = w[x] + hv(kopf_a, x)
+                fehlt = int(erw * (eig_[x] / te_ - key[x]) + 0.5) if key else 0
+                n_ = max(fehlt, int(math.ceil((schw - v_) / (5 * tg(x, 1)))) if v_ < schw else 0)
+                if n_ <= 0: continue
+                geber = sorted((y for y in L if y != x and key and key[y] > eig_[y] / te_), key=lambda y: -(key[y] - eig_[y] / te_)) or [kopf_a]
+                plan = {}; rest = n_
+                for y in geber:
+                    kann = int(max(0.0, w[y] + (hv(kopf_a, y) if y != kopf_a else 0)) / (5 * tg(y, 1)))
+                    if key: kann = min(kann, int(erw * key[y]))
+                    g_ = min(rest, kann)
+                    if g_ > 0: plan[y] = g_; rest -= g_
+                    if rest == 0: break
+                if rest > 0: nein.append(x); break
+                for y, g_ in plan.items():
+                    w[y] -= 5 * tg(y, 1) * g_; w[x] += 5 * tg(x, 1) * g_
+                    PLATZ_EXTRA[(kL, x)] = PLATZ_EXTRA.get((kL, x), 0) + g_; ZUGESTAENDNIS.setdefault((kL, x), []).append(("platz", y))
+                    if key and erw > 0: key[y] -= g_ / erw; key[x] += g_ / erw
+            SCHL_AKTIV.clear()
             if not nein:
                 for x in L: listen.remove([x])
                 listen.append(list(L)); form[tuple(sorted(L))] = fr; versucht.add(tuple(sorted(L)))
+                if key: SCHL_NEU[kL] = dict(key)
                 if log: print("alte Liste bleibt", "+".join(L))
                 break
-            L = [x for x in L if x not in nein[:1]]   # der mit der schlechtesten Summe geht zuerst, die übrigen prüfen neu (Ü)
+            weg.append(nein[0]); L = [x for x in L if x not in nein[:1]]   # wer nein sagt, geht, die übrigen prüfen neu (Ü)
+        ALT_BILANZ.append(("+".join(sorted(alt)), len(L) > 1 and not weg, list(weg), [x for x in alt if x not in P]))
     for runde in range(3):
         angebote = []
         for L in listen:
