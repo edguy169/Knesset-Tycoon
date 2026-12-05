@@ -15,3 +15,9 @@ for name, i in (("wahre Umfrage", 2), ("eigene Umfrage", 4), ("Hochrechnung", 5)
         if len(D) < 3: continue
         d = [x[3] - x[i] for x in D]
         print(f"  {lo:5} bis {hi:5}  n {len(D):4d}  Ergebnis minus Wert  Mittel {st.mean(d):+.2f}  Streuung {st.pstdev(d):.2f}  gescheitert {sum(1 for x in D if x[3] < 3.25):3d} ({100 * sum(1 for x in D if x[3] < 3.25) / len(D):3.0f} %)  gerechnet {100 * st.mean(pf(x[i]) for x in D):3.0f} %")
+if P and len(P[0]) > 6:
+    print("Chance zu scheitern, wie die Partei selbst sie rechnet (eigene Umfrage, eigene Bewegung)")
+    Q = [x for x in P if x[6] is not None]
+    for lo, hi in ((0.02, 0.1), (0.1, 0.2), (0.2, 0.35), (0.35, 0.6), (0.6, 0.9)):
+        D = [x for x in Q if lo <= x[6] < hi]
+        if D: print(f"  gerechnet {100 * lo:3.0f} bis {100 * hi:3.0f} %  n {len(D):4d}  Mittel gerechnet {100 * st.mean(x[6] for x in D):3.0f} %  gescheitert {100 * sum(1 for x in D if x[3] < 3.25) / len(D):3.0f} %")

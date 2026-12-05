@@ -431,3 +431,30 @@ Warum. Im Code stand ein fester Wert von 0,8 Punkten (S), das ist nur der Messfe
 Der mittlere Abfluss steckt schon in der Hochrechnung aus Teil A. Das Ergebnis liegt im Mittel nicht unter der eigenen Umfrage (+0,43, +0,23, −0,07 Punkte in den drei Spannen) und über der Hochrechnung (+1,0, +0,6, +0,3). Die Hochrechnung ist also eher zu vorsichtig. Wo die Partei die Chance zu scheitern aus der Hochrechnung nimmt (bei den erwarteten Sitzen), rechnet sie mit 40, 21 und 6 %, es scheitern 24, 14 und 2 %. Entscheidung offen. Mein Vorschlag, dort die Chance aus der eigenen Umfrage nehmen wie beim Auslöser, noch nicht gebaut.
 
 Folgen im Verlauf (v87 gegen v86, zur Einordnung, kein Maßstab). Likud auf einer Liste in 13 von 96 Wahlen 2019 bis 2022 (v83 32 von 87), Mittepartei über 30 Sitze in 5 von 36 Läufen (vorher 2 bis 3), allein Gescheiterte 85 in 247 Wahlen (v86 105 in 217).
+
+
+## 31 Bewegung je Partei aus ihren öffentlichen Umfragen, Entscheidung offen
+
+Zu Punkt 30, Abschnitt Summe eines Bündnisses und Auslöser Hürde. Ersetzt in Punkt 30 den Satz „zweitens die Bewegung bis zur Wahl samt Wahltag, 1,3 Punkte (S, aus der Messung abgeleitet)".
+
+Neuer Text
+
+zweitens die Bewegung bis zur Wahl. Die Partei schätzt sie aus der Streuung ihrer öffentlichen Umfragen der letzten 2 Jahre (Schnitt der 3 Institute je Termin, 26 Termine), abzüglich des Messfehlers dieser Umfragen, plus 0,35 Punkte für den Zufall am Wahltag (S, gemessen an der ruhigsten Partei). Hat sie weniger als 8 Termine oder stand sie auf einer gemeinsamen Liste, gilt 1,3 Punkte (S, aus der Messung v86).
+
+Warum. Eine Zahl für alle passt nicht. Gemessen v87, Bewegung von der wahren Umfrage beim Ereignis Listen bis zum Ergebnis, UTJ 0,35 Punkte (211 Fälle, 0 gescheitert), Yisrael Beiteinu 1,1, Shas 1,4, Jüdisches Heim 1,6, Kulanu 2,6. Mit 1,3 Punkten für alle bekam UTJ Hürdennot und stand in 34 von 96 Wahlen 2019 bis 2022 mit Otzma oder Yachad auf einer Liste. Mit der eigenen Bewegung (v88) kommt das unter den häufigsten Listen nicht mehr vor.
+
+Eichung v88, Chance zu scheitern, wie die Partei sie selbst rechnet, gegen das, was geschah (allein antretende Parteien 2016 bis 2026).
+
+| gerechnet | Fälle | Mittel gerechnet | gescheitert |
+| --- | --- | --- | --- |
+| 2 bis 10 % | 197 | 5 % | 8 % |
+| 10 bis 20 % | 92 | 14 % | 13 % |
+| 20 bis 35 % | 31 | 27 % | 26 % |
+| 35 bis 60 % | 18 | 47 % | 56 % |
+| 60 bis 90 % | 23 | 76 % | 83 % |
+
+Dazu ein Fehler im Code berichtigt (ohne Doc-Änderung). In der Hochrechnung aus Punkt 25 rechneten die Parteien den Abzug der Wähler an der Hürde mit ihrer eigenen Unsicherheit statt mit 1 Punkt wie im Doc (Wirksamkeit).
+
+Offen. Die Hochrechnung der Partei liegt bei kleinen Parteien 0,8 bis 1,4 Punkte unter dem Ergebnis (v88, 3,25 bis 5 %). Bei den erwarteten Sitzen rechnet die Partei deshalb mit 39 und 21 % Chance zu scheitern, es scheitern 18 und 11 %. Mein Vorschlag, bei den erwarteten Sitzen die Chance aus der eigenen Umfrage nehmen, nicht gebaut.
+
+Folgen im Verlauf v88 (zur Einordnung). Likud auf einer Liste in 13 von 90 Wahlen 2019 bis 2022 (v83 32 von 87, in echt 1 von 5). Allein Gescheiterte 72 in 216 Wahlen (v86 105 in 217). 8 Werte außerhalb des Bands.

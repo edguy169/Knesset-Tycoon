@@ -70,11 +70,11 @@ def pruefen(s):
         # v338 (Befund 115) Anschluss und Fusion nur, wenn die Partei an der Hürde zu scheitern droht (Chance ab 10 %, S). Vorbilder
         # im Doc sind Kulanu 2019 und Awoda mit Meretz 2024, beide an der Hürde. Eine große Partei mit Bindung, Mitgliedern und
         # Gebäuden gibt sich nach einem Einbruch nicht auf
-        if B.pfall(V[p]) < GEFAHR: continue
+        if B.pfall(V[p], p) < GEFAHR: continue
         best = None
         for q in B.P:
             if q == p or q in RUHEND: continue
-            art = "fusion" if (q in vl and B.pfall(V.get(q, 0.0)) >= GEFAHR) else "anschluss"
+            art = "fusion" if (q in vl and B.pfall(V.get(q, 0.0), q) >= GEFAHR) else "anschluss"
             if art == "anschluss" and gr(q) <= gr(p): continue
             # v338 (Entscheidung vom 4. Dezember 2026) Klientelparteien gehen nur mit Klientelparteien desselben Milieus zusammen,
             # Parteien mit einem Rat gar nicht, sie halten ihre Wähler über Rat und Milieu
@@ -209,9 +209,9 @@ def verzicht_oder_aufloesung(s, Valle, listen):
         if len(L) != 1: continue
         p = L[0]
         if p in RUHEND or Valle.get(p, 0) < 0.3 or p not in B.V: continue
-        if B.pfall(Valle[p]) < 0.8: continue
+        if B.pfall(Valle[p], p) < 0.8: continue
         kand = [q for q in B.P if q != p and q not in RUHEND and B.LAGER.get((q, p)) and B.BW.get((q, p), 0) >= 0
-                and B.pfall(B.V[q]) < 0.2]
+                and B.pfall(B.V[q], q) < 0.2]
         ch = PO.chef(s, p)
         # v338 (Abweichung 9) Verzicht als Angebot mit Antwort und verdecktem Wert wie in Block 1. Angebot ist die Zusage (Ministeramt
         # +20 mal Chance zu regieren) und sichere Plätze (+10), die Partei nimmt an ab 0, Gegenangebot von −15 bis 0 verlangt dazu
@@ -220,7 +220,7 @@ def verzicht_oder_aufloesung(s, Valle, listen):
         for q in sorted(kand, key=lambda x: -B.V[x]):
             s.verdeckt_paar = getattr(s, "verdeckt_paar", {}); k_ = tuple(sorted((p, q)))
             if k_ not in s.verdeckt_paar: s.verdeckt_paar[k_] = 0.5 * (s.zufall.uniform(-10, 10) + s.zufall.uniform(-10, 10))
-            v_p = 20 * (B.chance_reg((q, p)) if B.BLOCKCHANCE else B.pregier((q, p))) + 10 + s.verdeckt_paar[k_] - 20 * (1 - B.pfall(Valle[p]))
+            v_p = 20 * (B.chance_reg((q, p)) if B.BLOCKCHANCE else B.pregier((q, p))) + 10 + s.verdeckt_paar[k_] - 20 * (1 - B.pfall(Valle[p], p))
             if v_p < 0 and v_p >= -15: v_p += 10; s.__dict__.setdefault("verzicht_gesetz", {})[p] = q
             if v_p >= 0: kand2.append(q); break
         if kand2:

@@ -35,12 +35,13 @@ SD = K('SD', 0.8)            # nur noch für alte Aufrufe, gerechnet wird mit sd
 BEFRAGTE = 1000              # eigene Umfrage beim Ereignis Listen (kern/listenereignis.py)
 BEWEGUNG = K('BEWEGUNG', 1.3)   # Bewegung von der Umfrage beim Ereignis Listen bis zum Ergebnis samt Wahltag, in Punkten (S, aus der
                                 # Messung v86 abgeleitet, zusammen etwa 1,6 Punkte bei Parteien von 3,25 bis 6,5 %)
-def sd(v):
+BEWEG_P = {}   # Bewegung je Partei aus der Streuung ihrer öffentlichen Umfragen der letzten 2 Jahre (kern/listenereignis.py)
+def sd(v, p=None):
     """Unsicherheit der Partei über ihr Ergebnis (Entscheidung vom 5. Dezember 2026). Zwei Teile, der Messfehler der eigenen Umfrage
     nach der Zahl der Befragten (wie fehler in kern/umfragen.py, 1,4 mal Stichprobenfehler) und die Bewegung bis zur Wahl,
     zusammen als Wurzel aus der Summe der Quadrate."""
     a = min(0.99, max(0.0005, v / 100))
-    return math.hypot(140 * math.sqrt(a * (1 - a) / BEFRAGTE), BEWEGUNG)
+    return math.hypot(140 * math.sqrt(a * (1 - a) / BEFRAGTE), BEWEG_P.get(p, BEWEGUNG))
 HUERDE = 3.25
 ALPHA = K('ALPHA', 0.05); MOBIL = K('MOBIL', 0.03)
 
@@ -55,7 +56,8 @@ def bw(p, q):
 BW = {(p, q): bw(p, q) for p in P for q in P}
 LAGER = {(p, q): lagerwert(p, q) >= K('LAGERGRENZE', 0) for p in P for q in P}
 def groll(p, q): return D["GROLL"].get(f"{CH[p]['name']}|{CH[q]['name']}", 0.0)
-def pfall(v): return 0.5 * (1 + math.erf((HUERDE - v) / (sd(v) * math.sqrt(2))))
+def pfall(v, p=None): return 0.5 * (1 + math.erf((HUERDE - v) / (sd(v, p) * math.sqrt(2))))
+def pfall_w(v): return 0.5 * (1 + math.erf((HUERDE - v) / (1.0 * math.sqrt(2))))   # Wähler, Wirksamkeit mit 1 Punkt (Doc)
 
 def abneigung(p, andere):
     """Anteil der Wähler von p, die die Milieus der anderen nicht mögen (wie Ärger der Wähler, als Anteil)."""
@@ -133,7 +135,7 @@ def strategisch(st):
         if in0 and in1: return 0 if BW[(kopf[L], kopf[top[0]])] >= BW[(kopf[L], kopf[top[1]])] else 1
         return 0 if in0 else (1 if in1 else None)
     lg = {L: lager(L) for L in st}
-    roh = {L: v * math.exp(((1.18 * knapp * (v * v / q) if L in drin and lg[L] is not None else 0.0) - 0.4 * pfall(v)) / TAU_S) for L, v in st.items()}
+    roh = {L: v * math.exp(((1.18 * knapp * (v * v / q) if L in drin and lg[L] is not None else 0.0) - 0.4 * pfall_w(v)) / TAU_S) for L, v in st.items()}
     out = dict(roh)
     for g in (0, 1):
         alt = sum(st[L] for L in st if lg[L] == g); neu = sum(roh[L] for L in st if lg[L] == g)
@@ -171,7 +173,7 @@ def summe(p, L, fraktion, listen_rest, spitze=None, voll=False):
     # Sitze
     allein, _ = sitze([[x] for x in P if x not in L] + [[x] for x in L])
     seats_allein = allein[(p,)]; v_allein = V[p]
-    seats_allein -= K('HUERDE_EXTRA', 1) * pfall(v_allein) * 120 * v_allein / 100   # drohender Verlust zählt doppelt
+    seats_allein -= K('HUERDE_EXTRA', 1) * pfall(v_allein, p) * 120 * v_allein / 100   # drohender Verlust zählt doppelt
     mit, st = sitze([[x] for x in P if x not in L] + [list(L)])
     ges, eig = listenstimmen(L)
     anteil = eig[p] / sum(eig.values())
@@ -194,7 +196,7 @@ def summe(p, L, fraktion, listen_rest, spitze=None, voll=False):
             s += (_kand(L) * bchance(L, leiter) - ohne) * (mit[tuple(L)] * anteil / 61 * 20) * 5 * tg(p, 1)
     # Spitze
     if leiter != p:
-        s -= K('SPITZE', 20) * (1 - pfall(v_allein)) * (3 if CH[p]["typ"] == "Egoist" else tg(p, 1))
+        s -= K('SPITZE', 20) * (1 - pfall(v_allein, p)) * (3 if CH[p]["typ"] == "Egoist" else tg(p, 1))
     elif fraktion and FRAKTIONSWERT:
         # Vorschlag v11, kein Rang, der Chef zählt die Sitze der Partner in seiner Fraktion halb (S),
         # mit --nurnaehe nur bei Nähe zu allen Partnern (Kraft bündeln wie beim Auslöser Nähe)
@@ -311,7 +313,7 @@ GRUND = {}
 def ausloeser(p, partner):
     if konflikt([p] + list(partner)): return None
     if V[p] >= max(V.values(), default=0): return None   # v337 (54) Platz 1 hat kein Eigeninteresse an einer gemeinsamen Liste
-    if pfall(V[p]) > K('AUSL_HUERDE', 0.20) and all(LAGER[(p, q)] for q in partner): return "Hürde"   # v337 (48) Hürdennot, Lager reicht
+    if pfall(V[p], p) > K('AUSL_HUERDE', 0.20) and all(LAGER[(p, q)] for q in partner): return "Hürde"   # v337 (48) Hürdennot, Lager reicht
     if not all(redet(p, q) for q in partner): return None
     if TYP[p] == "Klientel": return None   # v337 (48) Klientelparteien nur wegen der Hürde
     if V[p] >= max(V.values(), default=0): return None   # v337 (54) wer Platz 1 erwartet, teilt seine Macht nicht ohne Not
@@ -416,9 +418,9 @@ def ereignis(seed, log=False):
                             # Rotation im Amt des Ministerpräsidenten, wer sie gibt, verliert dasselbe
                             opts.append((20 * chance_r * gw(x), "rot_mp", leiter, 20 * chance_r * gw(leiter)))
                         if x != leiter and "spitze" not in erhalten:
-                            k_sp = 20 * (1 - pfall(V[leiter])) * gw(leiter)
-                            opts.append((K('SPITZE', 20) * (1 - pfall(V[x])) * gw(x), "spitze", leiter, k_sp))
-                            if "rot_spitze" not in erhalten: opts.append((0.4 * K('SPITZE', 20) * (1 - pfall(V[x])) * gw(x), "rot_spitze", leiter, 0.4 * k_sp))
+                            k_sp = 20 * (1 - pfall(V[leiter], leiter)) * gw(leiter)
+                            opts.append((K('SPITZE', 20) * (1 - pfall(V[x], x)) * gw(x), "spitze", leiter, k_sp))
+                            if "rot_spitze" not in erhalten: opts.append((0.4 * K('SPITZE', 20) * (1 - pfall(V[x], x)) * gw(x), "rot_spitze", leiter, 0.4 * k_sp))
                         if "form" not in erhalten:
                             d_x = summe(x, neu, not fr, None) - summe(x, neu, fr, None); d_k = summe(kopf, neu, not fr, None) - summe(kopf, neu, fr, None)
                             if d_x > 0: opts.append((d_x, "form", kopf, max(0.0, -d_k)))
@@ -517,7 +519,7 @@ def stimmteilung(listen):
 
 if __name__ == "__main__":
     N = int(sys.argv[1]) if len(sys.argv) > 1 else 300
-    print({p: round(pfall(V[p]), 2) for p in P if pfall(V[p]) > 0.01})
+    print({p: round(pfall(V[p], p), 2) for p in P if pfall(V[p], p) > 0.01})
     ereignis(0, log=True)
     erg = Counter(); formen = Counter(); stl = Counter(); aufl = Counter()
     for i in range(N):
@@ -526,7 +528,7 @@ if __name__ == "__main__":
             if len(L) > 1:
                 k = "+".join(sorted(L)); erg[k] += 1; formen[(k, "mit" if form[tuple(sorted(L))] else "ohne")] += 1
         # Auflösung (v196), allein und klar unter der Hürde, Chance zu scheitern ab 80 % (S)
-        weg = [L for L in listen if len(L) == 1 and pfall(V[L[0]]) >= 0.8]
+        weg = [L for L in listen if len(L) == 1 and pfall(V[L[0]], L[0]) >= 0.8]
         for L in weg: aufl[L[0]] += 1
         listen = [L for L in listen if L not in weg]
         for A, B in stimmteilung(listen): stl["+".join(A) + " / " + "+".join(B)] += 1

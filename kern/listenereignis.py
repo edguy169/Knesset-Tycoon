@@ -55,6 +55,18 @@ def ereignis_listen(s):
     alt = sys.argv; sys.argv = ["block3.py", "1"] + LI.REGELN
     vorher = getattr(s, "listen", None) or W._START_LISTEN
     B.ALT_LISTEN[:] = [list(ps) for ps in vorher.values() if len(ps) > 1]; B.ALT_FORM.clear(); B.ALT_FORM.update(getattr(s, "listen_form", None) or {})
+    # Bewegung je Partei (Vorschlag, Entscheidung offen, 5. Dezember 2026). Die Partei schätzt sie aus der Streuung ihrer öffentlichen
+    # Umfragen der letzten 2 Jahre (Schnitt der 3 Institute je Termin), abzüglich deren Messfehler, plus den Zufall am Wahltag
+    # (0,35 Punkte, S, gemessen an der ruhigsten Partei). Unter 8 Terminen oder auf einer gemeinsamen Liste gilt der allgemeine Wert
+    B.BEWEG_P.clear()
+    import math as _mb
+    for p in V:
+        r = [100 * x[p] for _, x in (getattr(s, "umfrage_termine", None) or []) if p in x]
+        if len(r) < 8: continue
+        m_ = sum(r) / len(r); var = sum((y - m_) ** 2 for y in r) / (len(r) - 1)
+        a_ = min(0.99, max(0.0005, m_ / 100)); mess = 140 * _mb.sqrt(a_ * (1 - a_) / 500) / _mb.sqrt(3)
+        B.BEWEG_P[p] = _mb.sqrt(max(0.0, var - mess ** 2) + 0.35 ** 2)
+    s.listen_pfall = {p: round(B.pfall(V[p], p), 3) for p in V}   # nur Messung
     B.GRUND.clear()
     try:
         listen, form = B.ereignis(s.zufall.randrange(10 ** 9))

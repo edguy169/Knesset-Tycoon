@@ -81,6 +81,7 @@ def umfrage(s, befragte=500):
     for r in inst:
         for L, n in (wahl.knessetwahl(r, waehler.ANDERE_ANTEIL, waehler.ABKOMMEN) if r is not roh else sitze).items(): sitze_m[L] = sitze_m.get(L, 0.0) + n / len(inst)
     s.umfragen_schnitt = (getattr(s, "umfragen_schnitt", []) + [sitze_m])[-3:]
+    s.umfrage_termine = (getattr(s, "umfrage_termine", []) + [(s.datum, roh_m)])[-26:]   # 2 Jahre, für die Bewegung je Partei
     # v338 (Befund 117, Entscheidung 4.12.) Chance aus dem Schnitt der letzten 3 Umfragen, für die Listen von heute
     um3 = s.umfragen_schnitt; ls_ = listen or waehler._START_LISTEN
     schnitt = {L: sum(u.get(L, 0) for u in um3) / len(um3) for L in ls_}
