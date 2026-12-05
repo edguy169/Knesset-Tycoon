@@ -186,20 +186,31 @@ def programm_gesetze(f, halter, kopf):
     return v
 
 SPAN = json.load(open(_DATEN + "/spannen.json", encoding="utf-8"))
+_AQ = {}   # Laufzeit: Ärger je Partner und Milieu, hängt nicht an der eigenen Fraktion. Schlüssel sind alle Eingaben, das Ergebnis ist gleich
 def aerger_sitze(f, andere):
     """Identität (Verhältnis der Milieus) und Sache (Partner außerhalb der Spanne auf Kern- und Nebenachsen des Milieus)."""
     zs = WZ[FRAKTIONEN[f][2]]; s = 0.0
+    abst_ = "--aergerabstand" in sys.argv; relfp_ = tuple(tuple(REL[m][n] for n in MIL) for m in MIL)
     for q in andere:
         zq = WZ[FRAKTIONEN[q][2]]; pq = POS[HAUPT[q]]
-        for m in MIL:
-            r = sum(zq[n] * REL[m][n] for n in MIL)
+        hq_ = tuple(haltung(HAUPT[q], g_) == -hm_ for g_, (mils_, hm_) in KI_MIL.items())
+        key_ = (tuple(zq[n] for n in MIL), tuple(sorted(pq.items())), hq_, abst_, relfp_)
+        vec = _AQ.get(key_)
+        if vec is None:
+            vec = []
+            for m in MIL:
+                r = sum(zq[n] * REL[m][n] for n in MIL)
+                def aus(a, lo, hi):
+                    d = max(lo - pq[a], pq[a] - hi, 0)
+                    return min(1.0, d / 50) if abst_ else (1.0 if d > 0 else 0.0)
+                sach = sum(lvl * aus(a, lo, hi) for a, (lo, hi, lvl) in SPAN[m].items() if lvl)
+                # v338 (Lücke 285) dazu je Kerninteresse des Milieus, dem die Haltung des Partners entgegensteht, eine Stufe Sache
+                sach += sum(1 for (g_, (mils_, hm_)), gegen_ in zip(KI_MIL.items(), hq_) if gegen_ and m in mils_)
+                vec.append((r, sach))
+            if len(_AQ) > 5000: _AQ.clear()
+            _AQ[key_] = vec
+        for m, (r, sach) in zip(MIL, vec):
             if r < 0: s += zs[m] * (-r) * PAR["ALPHA"] * SITZE[f]
-            def aus(a, lo, hi):
-                d = max(lo - pq[a], pq[a] - hi, 0)
-                return min(1.0, d / 50) if "--aergerabstand" in sys.argv else (1.0 if d > 0 else 0.0)
-            sach = sum(lvl * aus(a, lo, hi) for a, (lo, hi, lvl) in SPAN[m].items() if lvl)
-            # v338 (Lücke 285) dazu je Kerninteresse des Milieus, dem die Haltung des Partners entgegensteht, eine Stufe Sache
-            sach += sum(1 for g_, (mils_, hm_) in KI_MIL.items() if m in mils_ and haltung(HAUPT[q], g_) == -hm_)
             s += zs[m] * sach * PAR["ALPHA"] * SITZE[f]
     # v338 (Lücke 284) Wähler einer Klientelpartei ärgern sich nur halb, solange kein Partner mit seinen Prioritäten ein Kerninteresse
     # ihrer Partei verletzt

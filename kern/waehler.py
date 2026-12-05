@@ -354,8 +354,11 @@ def setze_listen(listen):
         kand[L] = _aktuell(kopf, basis)
         for p in ps:
             if p != kopf and p in _CHEFS: _mm.CHEF_STATT[p] = _aktuell(p, _CHEFS[p])
-    V = vorb(P)
-    V2 = vorb({k: v for k, v in P.items() if k not in ("rel_grenze", "klientel", "rel_grenze_anteil")}) if AUSN else None
+    _mm._TEIL[0] = {"ki": M._ki()}   # Zwischenspeicher nur für diesen Aufruf (Laufzeit, gleiches Ergebnis)
+    try:
+        V = vorb(P)
+        V2 = vorb({k: v for k, v in P.items() if k not in ("rel_grenze", "klientel", "rel_grenze_anteil")}) if AUSN else None
+    finally: _mm._TEIL[0] = None
     if V2 is not None and AUSN_FREI: V2["ok"] = np.ones_like(V2["ok"], dtype=bool)
     if V2 is not None and AUSN_FREI in ("patronage", "patronage2", "patronage3"): V2["issue"] = np.zeros_like(V2["issue"])
     globals()["cap"] = V["cap"]

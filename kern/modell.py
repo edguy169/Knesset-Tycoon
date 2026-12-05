@@ -146,6 +146,8 @@ def _WTS():
     if not _WTS_CACHE: _WTS_CACHE.append(np.array([np.prod(z) for z in itertools.product(*([GH_W] * 5))]))
     return _WTS_CACHE[0]
 
+_TEIL = [None]
+
 class Modell:
     def __init__(self, D=None):
         self.D = copy.deepcopy(D or D0)
@@ -155,20 +157,28 @@ class Modell:
         return "kern" if w >= 30 else ("neben" if w >= 20 else "rand")
 
     def vorbereiten(self, P):
+        # Laufzeit: _TEIL[0] ist ein Zwischenspeicher für einen einzigen Aufruf von waehler.setze_listen. Darin wird das Modell bis zu
+        # sechsmal mit denselben Listen und Daten vorbereitet (je Streuung, mit und ohne Ausnahme), Kerninteressen, Kandidaten und
+        # Verhältnis sind dabei jedes Mal gleich
         D = self.D
         for a_, b_, v_ in P.get("rel_mod", []):
             VERHAELTNIS[(a_, b_)] = v_; VERHAELTNIS[(b_, a_)] = v_
         # Laufzeit: der Teil aus Positionen, Spannen, Gewichten und Kerninteressen hängt nicht an den Listen und wird
         # zwischengespeichert, solange sich diese Daten nicht ändern (gleiches Ergebnis wie vorher)
-        key = repr((list(PARTEIEN), [[D["positionen"][p][x] for x in ACH] for p in PARTEIEN],
-                    [(m, a) for (m, a) in GRUPPEN], {m: D["spannen"][m] for m in D["spannen"]}, {m: D["gewichte"][m] for m in D["gewichte"]},
-                    P["sd_rand"], P["sd_kern"], P["beta"], P.get("buendel"), [P.get("imp_" + x, 1.0) for x in ACH], repr(SCHMERZ), repr(LAGE), W_MITTE[0]))
+        _m = _TEIL[0]
+        gross = _m.get("geo") if _m is not None else None
+        if gross is None:
+            gross = repr((list(PARTEIEN), [[D["positionen"][p][x] for x in ACH] for p in PARTEIEN],
+                          [(m, a) for (m, a) in GRUPPEN], {m: D["spannen"][m] for m in D["spannen"]}, {m: D["gewichte"][m] for m in D["gewichte"]},
+                          repr(SCHMERZ), repr(LAGE), W_MITTE[0]))
+            if _m is not None: _m["geo"] = gross   # der große Teil des Schlüssels ist innerhalb eines Aufrufs von setze_listen gleich
+        key = (gross, P["sd_rand"], P["sd_kern"], P["beta"], repr(P.get("buendel")), tuple(P.get("imp_" + x, 1.0) for x in ACH))
         c_ = _GEO.get(key)
         if c_ is None:
             c_ = self._geometrie(P)
             if len(_GEO) > 32: _GEO.clear()
             _GEO[key] = c_
-        issue, ok, ki, wts = c_[0], c_[1].copy(), self._ki(), c_[3].copy()
+        issue, ok, ki, wts = c_[0], c_[1].copy(), (_TEIL[0]["ki"].copy() if (_TEIL[0] is not None and "ki" in _TEIL[0]) else self._ki()), c_[3].copy()
         return self._rest(P, issue, ok, ki, wts)
 
     def _geometrie(self, P):
@@ -252,13 +262,18 @@ class Modell:
                 if not lo <= pos[x] <= hi: return 0.0
                 f = min(f, min(pos[x] - lo, hi - pos[x]) / max(1e-9, (hi - lo) / 2))
             return f if f >= 0.25 else 0.0
-        for g, (m, a) in enumerate(GRUPPEN):
-            for l, L in enumerate(LN):
-                nm, bek, bel, km = D.get("kandidaten", {}).get(L, KANDIDATEN[L])
-                chef = 0.0 if (m in P.get("ohne_chef", []) and L in LISTEN_MILIEU.get(m, [])) else 1.0
-                if P.get("bel_rel") and km and km in REL_MIL.get(m, {}): bel = bel + P["bel_rel"] * REL_MIL[m][km]   # v337 (56)
-                cand[g, l] = cw[g] * (chef * P["eta"] * (bel - 50) / 50 * bek / 100 + P["zeta"] * (1.0 if km == m else _lage(m, L)) + (P.get("xi", 0.0) * bek / 100 if (P.get("xi_spitze") and km == m) else 0.0)
-                                      + (P.get("xi", 0.0) if L in LISTEN_MILIEU.get(m, []) else 0.0))
+        _mk = (P["eta"], P["zeta"], P.get("xi"), P.get("xi_spitze"), P.get("bel_rel"), tuple(P.get("ohne_chef", [])), tuple(cw))
+        _memo = _TEIL[0]
+        if _memo is not None and ("cand", _mk) in _memo: cand = _memo[("cand", _mk)].copy()
+        else:
+            for g, (m, a) in enumerate(GRUPPEN):
+                for l, L in enumerate(LN):
+                    nm, bek, bel, km = D.get("kandidaten", {}).get(L, KANDIDATEN[L])
+                    chef = 0.0 if (m in P.get("ohne_chef", []) and L in LISTEN_MILIEU.get(m, [])) else 1.0
+                    if P.get("bel_rel") and km and km in REL_MIL.get(m, {}): bel = bel + P["bel_rel"] * REL_MIL[m][km]   # v337 (56)
+                    cand[g, l] = cw[g] * (chef * P["eta"] * (bel - 50) / 50 * bek / 100 + P["zeta"] * (1.0 if km == m else _lage(m, L)) + (P.get("xi", 0.0) * bek / 100 if (P.get("xi_spitze") and km == m) else 0.0)
+                                          + (P.get("xi", 0.0) if L in LISTEN_MILIEU.get(m, []) else 0.0))
+            if _memo is not None: _memo[("cand", _mk)] = cand.copy()
         # v337 (62) Spitzenkandidat wirkt nur auf seine Partei, bei den übrigen Mitgliedern wirkt ihr eigener Chef
         cand_p = np.zeros((len(GRUPPEN), len(PARTEIEN)))
         for j, p in enumerate(PARTEIEN):
@@ -287,7 +302,11 @@ class Modell:
                 for j, p in enumerate(PARTEIEN):
                     if LN[P_LISTE[j]] in LISTEN_MILIEU.get(m, []):
                         ok[g, j, :] = True
-        rel = np.array([[verhaeltnis(m, a, p, P.get("rel_anpassen", True)) for p in PARTEIEN] for (m, a) in GRUPPEN])
+        _rk = ("rel", P.get("rel_anpassen", True))
+        if _memo is not None and _rk in _memo: rel = _memo[_rk].copy()
+        else:
+            rel = np.array([[verhaeltnis(m, a, p, P.get("rel_anpassen", True)) for p in PARTEIEN] for (m, a) in GRUPPEN])
+            if _memo is not None: _memo[_rk] = rel.copy()
         thr = P.get("rel_grenze")
         if P.get("rel_grenze_anteil"):
             thr = np.array([P["rel_grenze_anteil"][a] for (m, a) in GRUPPEN])[:, None]
