@@ -259,7 +259,11 @@ def verdruss_listen(s, alte_listen, neue_listen, letzte_wahl, regierung_parteien
     for m in W.MIL:
         v = 0.0
         if letzte_wahl and (s.datum - letzte_wahl).days >= 182:
-            v += 30 * sum(ma[m][idx[p]] for p in sitz_parteien if p in idx and p not in regierung_parteien)
+            # Enttäuschte Hoffnung nur, soweit die Partei keine Aussicht aufs Regieren hat (S). Mal 1 minus Chance zu regieren (Summe
+            # beim Beitritt, Kandidat oder sein Lager 0,5, sonst 0,2). Vorher sammelte das Säkulare Zentrum mit der Arbeitspartei in
+            # der Opposition bei jeder Wahl 29 Punkte, der Verdruss stand 2021 bei 76 und die Beteiligung fiel von 75 auf 64 %
+            from . import politiker as _POv
+            v += 30 * sum(ma[m][idx[p]] * (1.0 - _POv._chance_reg(s, p)) for p in sitz_parteien if p in idx and p not in regierung_parteien)
         alt = [tuple(sorted(ps)) for ps in alte_listen.values() if len(ps) > 1]
         neu = [tuple(sorted(ps)) for ps in neue_listen.values()]
         for L in alt:
@@ -284,7 +288,10 @@ def beteiligung(s):
             # Hause, die Empörung wirkt mit (1 minus Verdruss durch 100). Vorher überdeckte sie den Verdruss ganz. Probe mit den
             # arabischen Bürgern, April 2019 nach Nationalstaatsgesetz und Spaltung der Liste echt 49 %, mit der alten Regel
             # (Empörung 40, Verdruss 55) 64 %, mit der neuen 54 %. 2026 (Empörung 70, Verdruss 14) alt 80 %, neu 76 %, echt etwa 80 %
-            emp_w = s.empoerung[m] / 100 * (1.0 - min(100.0, s.verdruss[m]) / 100)
+            # Verdruss löscht die Empörung, ab 50 ganz (S). Geeicht an den arabischen Bürgern im April 2019. Neun Monate nach dem
+            # Nationalstaatsgesetz (Empörung rund 35) und mit Verdruss rund 51 aus Bilanz und Zerfall der Liste wählten 49,2 %,
+            # die Rechnung des Docs ohne Empörung gibt 52,4 %
+            emp_w = s.empoerung[m] / 100 * max(0.0, 1.0 - s.verdruss[m] / 50.0)
             b += max(0.0, 0.95 - b) * emp_w
             # v337 (C) Boykott, die Hälfte des Boykottanteils mal Empörung wählt mit, verteilt auf die Gruppen des Milieus (Ü)
             boy = W.M.D["anteile"][m].get("boykott", 0.0)

@@ -878,6 +878,18 @@ def zu_viele_parteien():
     from . import buendnis
     return len([p for p in W.PARTEIEN if p not in buendnis.RUHEND]) >= 20
 
+def gruend_wert(p):
+    """Wert einer eigenen Partei für einen Parteilosen (Doc Gründung durch Parteilose, Abwägung). Milieu 10 plus Spitze 20 mal
+    Ämtergewicht, beim Egoisten dreifach, mal Chance auf die Hürde, mal Gründungsneigung."""
+    spitze = 20 * AEMTERGEWICHT.get(p["typ"], 1.0) * (3 if p["typ"] == "Egoist" else 1)
+    huerde = max(0.0, min(1.0, (pw(p) - 250) / 150))             # (S) 3×60+2×35=250 kaum, 3×80+2×55=350 sicher
+    return (10 + spitze) * huerde * NEIGUNG.get(p["typ"], 1.0)
+
+def kann_gruenden(p):
+    """Bedingung der Gründung durch Parteilose, Bekanntheit ab 60, kein Loyalist, eine Wählergruppe, in deren Spanne er liegt."""
+    if p["partei"] is not None or p["bek"] < 60 or p["typ"] == "Loyalist": return False
+    return any(all(W.M.D["spannen"][m][ax][0] <= p["pos"][ax] <= W.M.D["spannen"][m][ax][1] for ax in "SNRWF") for m in W.M.D["spannen"])
+
 def gruendungen(s, rnd):
     """Gründung durch Parteilose. Eine Personenpartei braucht keine Lücke, die Lücke ist die Person selbst (v324).
     Abwägung (Übergang, S): eigene Partei = (10 Milieu + 20 Spitze mal Ämtergewicht, Egoist dreifach) mal Hürdenchance mal Neigung,
@@ -894,9 +906,7 @@ def gruendungen(s, rnd):
             # v338 (Lücke 38) ein Überzeugter gründet nur, wenn keine Partei seine Kernachsen vertritt (innerhalb 20 Punkten, S)
             kern = [a for a, g in W.M.D["gewichte"].get(p["milieu"], {}).items() if g >= 30] or ["S"]
             if any(all(abs(A.POS[_V.HAUPT[f]][a] - p["pos"][a]) <= 20 for a in kern) for f in _V.F if _V.SITZE.get(f) and _V.HAUPT.get(f) in A.POS): continue
-        spitze = 20 * AEMTERGEWICHT.get(p["typ"], 1.0) * (3 if p["typ"] == "Egoist" else 1)
-        huerde = max(0.0, min(1.0, (pw(p) - 250) / 150))             # (S) 3×60+2×35=250 kaum, 3×80+2×55=350 sicher
-        wert = (10 + spitze) * huerde * NEIGUNG.get(p["typ"], 1.0)
+        wert = gruend_wert(p)
         if wert <= 20 or rnd.random() > wochen_chance(0.5): continue   # (S) Entschluss verteilt über das Jahr
         mils = ziele_aus_chef(p) if p["milieu"] in W.M.D["spannen"] else (sorted(drin) if p["milieu"] not in drin else [p["milieu"]])   # v338 (Lücke 90)
         name = f"Partei {p['name'].split()[-1]}"
@@ -1250,6 +1260,10 @@ def eintritte(s):
             ang_p = angebot if _kostet(s, partei, p) == 0 else 0.0
             neu = summe_beitritt(s, p, partei, ang_p)
             if neu is None: continue
+            # Doc Gründung durch Parteilose, Abwägung. Wer selbst gründen kann, nimmt ein Angebot nur an, wenn es mehr wert ist als
+            # die eigene Partei. So geht ein Star mit eigenem Ego nicht unter einen anderen (Doc Anwerben), er wartet auf das
+            # letzte Jahr vor der Wahl und gründet
+            if kann_gruenden(p) and gruend_wert(p) > 20 and gruend_wert(p) >= neu: continue
             alt = summe_beitritt(s, p, p["partei"]) if p["partei"] else 0.0
             alt = alt if alt is not None else -99
             v = neu + hv(p, partei) - alt

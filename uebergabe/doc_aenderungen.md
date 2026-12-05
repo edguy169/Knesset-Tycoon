@@ -214,3 +214,37 @@ Strömungen stapeln sich nicht. Je Achse und Richtung zählt der stärkste Reiz 
 Warum. Der Code gibt bei jedem Protest wegen der Sicherheitslage eine Strömung von 3 Punkten Richtung harte Linie und zählte alle zusammen. Mit den Anschlagswellen ab Herbst 2015 standen so nach zwei Jahren 25 Punkte, die Spanne des Säkularen Zentrums auf Sicherheit lag bei −43 bis 72 statt −70 bis 40. Die Arbeitspartei folgte ihren Wählern nach rechts (Sicherheit von −30 auf −3, Haltung für Außenposten und Baubudget), nahm Yesh Atid den Platz und Yesh Atid verschwand. Gemessen v71 gegen v70, Yesh Atid fehlt 2019a in 2 statt 6 und 2022 in 13 statt 21 von 36 Läufen, rechts liegt 2019 bis 2021 in der Mitte bei 56 bis 58 statt 59 bis 62 (echt 52 bis 58), Unruhen 5,5 statt 6 je Lauf.
 
 Preis. Der Likud verliert den Rückenwind, Mitte 28, 28, 27, 25,5 und 28 statt 32, 31,5, 30,5, 32,5 und 30 (echt 35, 32, 36, 30, 32). 2019a und 2020 liegt die obere Grenze mit 32,5 und 33 wieder unter dem echten Wert. Insgesamt 8 statt 5 Werte außerhalb. Der Protest wegen der Sicherheit als Auslöser einer Strömung steht nicht im Doc (Tabelle der Ereignisse), Pascal entscheidet, ob er hinein soll.
+
+## 16 Anwerben, wer selbst gründen kann, wägt das Angebot gegen die eigene Partei (nur Code)
+
+Abschnitt Gründung durch Parteilose, Zeile Abwägung („Er gründet, wenn das mehr ist als das beste Angebot") und Abschnitt Anwerben („Stars mit eigenem Ego gehen nicht unter einen anderen"). Der Code ließ einen Parteilosen jedes Angebot annehmen, sobald es über 0 lag, weil er nur im letzten Jahr vor einer Wahl gründen darf. Gantz wurde so am Tag nach seiner Abkühlung (19. Februar 2018) in 7 von 8 Läufen von Yisrael Beiteinu, der Arbeitspartei oder Yesh Atid geworben, verlangte Wochen später den Vorsitz und trat wieder aus. Jetzt nimmt, wer selbst gründen kann (Bekanntheit ab 60, kein Loyalist, in einer Spanne) und dessen Gründungswert über 20 liegt, ein Angebot nur an, wenn es mehr wert ist als die eigene Partei. Gantz gründet in 8 statt 3 von 36 Läufen bis 2022. Keine Änderung am Doc nötig.
+
+## 17 Verdruss löscht die Empörung, ab 50 ganz
+
+Abschnitt Verdruss, Tabelle, Zeile Wirkung.
+
+Alter Text
+
+Beteiligung = Grundwert minus (Grundwert minus Untergrenze) mal Verdruss durch 100, danach Empörung, Politiker und Wahlkampf von diesem Wert aus.
+
+Neuer Text
+
+Beteiligung = Grundwert minus (Grundwert minus Untergrenze) mal Verdruss durch 100, danach Empörung, Politiker und Wahlkampf von diesem Wert aus. Die Empörung zählt dabei nur mit 1 minus Verdruss durch 50, ab Verdruss 50 gar nicht mehr (S). Wer glaubt, dass seine Stimme nichts bringt, bleibt auch empört zu Hause.
+
+Dazu im selben Abschnitt den Satz „Empörung überdeckt Verdruss, weil sie danach rechnet und den Abstand zur Obergrenze schließt." streichen.
+
+Warum. Eichfall sind die arabischen Bürger im April 2019. Neun Monate nach dem Nationalstaatsgesetz stand die Empörung nach den Regeln des Docs bei rund 35, der Verdruss aus Bilanz und Zerfall der Liste bei rund 51. Gewählt haben 49,2 %. Die Probe im Doc trifft das nur ohne Empörung (52,4 %), mit ihr wären es über 60 %. 2026 (Empörung 70, Verdruss 14) bleibt die Rechnung bei rund 77 % (echt etwa 80 %). Ersetzt die Regel 1 minus Verdruss durch 100 aus der Runde davor.
+
+## 18 Bilanz des Verdrusses nach Aussicht aufs Regieren
+
+Abschnitt Verdruss, Tabelle, Zeile Bilanz.
+
+Alter Text
+
+beim Ereignis Listen einer Knesset-Wahl plus 30 mal den Stimmenanteil des Milieus, der an Parteien ging, die bei der letzten Wahl Sitze gewonnen haben und danach nicht in der Regierung saßen.
+
+Neuer Text
+
+beim Ereignis Listen einer Knesset-Wahl plus 30 mal den Stimmenanteil des Milieus, der an Parteien ging, die bei der letzten Wahl Sitze gewonnen haben und danach nicht in der Regierung saßen, je Partei mal 1 minus ihrer Chance zu regieren (siehe Summe beim Beitritt, Kandidat für das Amt oder sein Lager 0,5, sonst 0,2) (S).
+
+Warum. Das Doc nennt das Risiko selbst („Die Bilanz gilt für alle Milieus, also auch für Wähler einer Oppositionspartei"). Im Verlauf sammelte das Säkulare Zentrum mit der Arbeitspartei in der Opposition bei jeder Wahl 29 Punkte, der Verdruss stand 2021 bei 76, die Beteiligung fiel von 75 auf 64 % und die Summe aller Stimmen blieb von 2015 bis 2022 bei 4,1 Millionen (echt 4,2 auf 4,8). In echt blieben Wähler der Opposition mit Aussicht aufs Amt an der Urne, zu Hause blieben die arabischen Wähler in den Jahren, in denen ihre Listen zu keinem Lager gehörten (2019a, 2021, 2022), und sie kamen, als die Liste Gantz empfahl (September 2019 und 2020). Mit der Änderung steigt die Summe der Stimmen auf 4,65 Millionen 2021 und 4,84 Millionen 2022.

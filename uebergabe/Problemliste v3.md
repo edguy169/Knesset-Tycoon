@@ -217,3 +217,19 @@ Offen. Die Bindung der Stammwähler hält das nicht auf (0,45 bis 0,9 im Nutzen)
 | Awoda Sitze 2022 | 20 | 23 |
 
 Gelernt. Die stärkere Bindung hält den Likud bis 2022 nah am echten Wert, lässt aber Shas bei den Ultraorthodoxen gegen UTJ verschwinden und Yesh Atid noch schneller. Sie hilft der jeweils stärksten Partei eines Milieus und schadet der zweiten. Der Vorschlag aus v1 (1,5 testen) trägt so nicht. Denkbar ist eine Bindung, die nur die Stammwähler (prinzipientreu, kompromisslos) stärker hält, das ist nicht getestet. Der Wert bleibt bei 0,9.
+
+## Nachtrag zu v3, arabische Listen und Kulanu, woran es in echt lag (v72 und v73)
+
+| Frage | In echt | Im Spiel | Stand |
+| --- | --- | --- | --- |
+| Vereinte Liste, April 2019 (10 Sitze) | Streit um die Plätze (Ta'al wollte nach seinen Umfragen mehr), zwei Listen, Beteiligung 49 % statt 63,5 % | die Liste hält in 34 von 36 Läufen, weil die Rechnung des Bündnisses (Hürde zählt doppelt) immer aufgeht. Verdruss nur 26 bis 29 statt 51 | offen |
+| Vereinte Liste, 2021 (10 Sitze) | Ra'am wollte mit der Regierung arbeiten und frei gegen LGBT-Gesetze stimmen, die anderen lehnten ab | die Regel „will in eine Koalition, die der Partner blockiert" gibt es, sie verlangt aber einen Beziehungswert von mindestens 0 zwischen Ra'am und der Partei des Regierungschefs, den es nie gibt | offen |
+| Beteiligung der arabischen Bürger | Verdruss, wenn die Listen zu keinem Lager gehören, Empörung erst mit Aussicht auf Wirkung | Empörung 65 bis 86 überdeckte den Verdruss, Beteiligung 65 bis 69 % | gelöst (17), jetzt 48 bis 55 % |
+| alle anderen Milieus | Wähler der Opposition blieben an der Urne | Verdruss bis 82, Summe der Stimmen wuchs nicht, der arabische Anteil stieg dadurch | gelöst (18) |
+| Kulanu 2019 (4 Sitze) | Wirtschaft war kein Thema der Wahl, die Wohnpreise waren gestoppt. Die Wähler gingen zur Hälfte zu Blau-Weiß, also zu einem neuen großen Herausforderer | einen Herausforderer gibt es (Arbeitspartei mit 21 bis 26 Sitzen), aber keine neue Liste um Gantz. Gantz wurde geworben statt zu gründen | zum Teil (16), Gantz gründet in 8 von 36 Läufen, seine Listen holen 4 bis 13 Sitze, Kulanu bleibt bei 8 bis 9 |
+
+Mein Vorschlag aus v3, den Ärger über eine schlechte Kennzahl dem Minister des Ressorts zu geben, ist damit vom Tisch. Die Wohnpreise waren 2019 nicht der Grund.
+
+Messung. Der Verlaufstest misst die Wahlabsicht an den echten Wahltagen, auch wenn im Lauf gerade keine Wahl ist. Bei den tatsächlichen Wahlen der Läufe (Skript uebergabe/diag/wahlen_echt.py, v73) liegen die arabischen Listen 2019 bis 2022 bei 12 bis 16 Sitzen (Mitte 14), der Likud allein 2019 bis 2021 in der Mitte bei 31 bis 32, 2022 bei 25,5, Kulanu bei 8 bis 9, eine Liste mit Yesh Atid ab 2021 in der Mitte bei 0.
+
+Stand v73, 9 Werte außerhalb (arabisch 5, Likud 2019a und 2020 obere Grenze 34 und 33, rechts 2021 und 2022).
