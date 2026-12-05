@@ -31,7 +31,16 @@ TYPGEW = {"Loyalist": (1, 1, 1), "Karrierist": (0.5, 2, 1), "Egoist": (0.5, 1.5,
 def tg(p, i): return TYPGEW[CH[p]["typ"]][i]
 NUR_KOSTEN = "--alt" not in sys.argv
 RANG_VOLL = "--rangkosten" not in sys.argv   # Nähe entscheidet, mit wem, aber nicht, ob (Vorschlag)   # Nähe macht nur billiger, ein Plus gibt es dort nicht (Vorschlag)
-SD = K('SD', 0.8)            # Messfehler der Umfrage in Prozentpunkten (S)
+SD = K('SD', 0.8)            # nur noch für alte Aufrufe, gerechnet wird mit sd(v)
+BEFRAGTE = 1000              # eigene Umfrage beim Ereignis Listen (kern/listenereignis.py)
+BEWEGUNG = K('BEWEGUNG', 1.3)   # Bewegung von der Umfrage beim Ereignis Listen bis zum Ergebnis samt Wahltag, in Punkten (S, aus der
+                                # Messung v86 abgeleitet, zusammen etwa 1,6 Punkte bei Parteien von 3,25 bis 6,5 %)
+def sd(v):
+    """Unsicherheit der Partei über ihr Ergebnis (Entscheidung vom 5. Dezember 2026). Zwei Teile, der Messfehler der eigenen Umfrage
+    nach der Zahl der Befragten (wie fehler in kern/umfragen.py, 1,4 mal Stichprobenfehler) und die Bewegung bis zur Wahl,
+    zusammen als Wurzel aus der Summe der Quadrate."""
+    a = min(0.99, max(0.0005, v / 100))
+    return math.hypot(140 * math.sqrt(a * (1 - a) / BEFRAGTE), BEWEGUNG)
 HUERDE = 3.25
 ALPHA = K('ALPHA', 0.05); MOBIL = K('MOBIL', 0.03)
 
@@ -46,7 +55,7 @@ def bw(p, q):
 BW = {(p, q): bw(p, q) for p in P for q in P}
 LAGER = {(p, q): lagerwert(p, q) >= K('LAGERGRENZE', 0) for p in P for q in P}
 def groll(p, q): return D["GROLL"].get(f"{CH[p]['name']}|{CH[q]['name']}", 0.0)
-def pfall(v): return 0.5 * (1 + math.erf((HUERDE - v) / (SD * math.sqrt(2))))
+def pfall(v): return 0.5 * (1 + math.erf((HUERDE - v) / (sd(v) * math.sqrt(2))))
 
 def abneigung(p, andere):
     """Anteil der Wähler von p, die die Milieus der anderen nicht mögen (wie Ärger der Wähler, als Anteil)."""
@@ -230,7 +239,7 @@ RANGCHANCE = "--rangchance" in sys.argv
 FRAKTIONSWERT = "--fraktionswert" in sys.argv
 def prang(v, andere):
     """Chance, größte und unter den zwei größten zu sein, aus derselben Streuung wie bei der Hürde."""
-    ph = [0.5 * (1 + math.erf((v - o) / (2 * SD))) for o in andere]
+    ph = [0.5 * (1 + math.erf((v - o) / (math.sqrt(2) * math.hypot(sd(v), sd(o))))) for o in andere]
     p1 = math.prod(ph)
     p2 = p1 + sum((1 - ph[j]) * math.prod(ph[k] for k in range(len(ph)) if k != j) for j in range(len(ph)))
     return p1, p2
@@ -271,7 +280,7 @@ def bchance(L, c, n=600):
     basis = [listenstimmen(M) for M in listen]
     pe = {q: p_empf(q, c) for q in P}
     for _ in range(n):
-        st = [max(0.0, g + r.gauss(0, SD)) for g, _ in basis]
+        st = [max(0.0, g + r.gauss(0, sd(g))) for g, _ in basis]
         tot = sum(x for x in st if x >= HUERDE); sz = 0.0
         for M, (g, eig), x in zip(listen, basis, st):
             if x < HUERDE: continue

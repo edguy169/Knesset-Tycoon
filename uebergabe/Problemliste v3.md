@@ -337,3 +337,17 @@ Yesh Atid fehlen in dieser Lage 5 Punkte bis zum Fenster für das Gegenangebot, 
 | Netanyahu gestürzt | 9 von 36. Nicht am Start, gestürzt in 3 von 20 Läufen mit Likud bis 29 Sitzen 2015 und in 6 von 16 mit 30 und mehr. 5 der 9 Stürze 2024 und 2025, bis 2022 nur 4 (v75 5) | Vermutung widerlegt, Ursache je Sturz offen |
 
 Messfehler der neuen Zählung. Von 158 als gescheitert gezählten Listen hatten 15 doch Sitze (Anteil der sonstigen Parteien grob abgezogen), die Zählung liegt etwa 10 % zu hoch.
+
+
+## Nachtrag 8 zu v3, Folgeauftrag Umfragen und Unsicherheit (v85 bis v87)
+
+| Punkt | Ergebnis | Stand |
+| --- | --- | --- |
+| 3 Institute je Termin | gebaut (Doc-Änderung 29). Die Bewegung kleiner Parteien zwischen Ereignis Listen und Wahl ist dadurch nicht kleiner geworden (Streuung 1,1 bis 1,65 Punkte vorher wie nachher) | erledigt, Vermutung Rückkopplung nicht bestätigt |
+| Umgehung bis zur ersten Wahl | entfernt. Startwahl 2015, Yachad zieht in 0 von 36 ein, Meretz in 17 von 36 | hält knapp, Entscheidung offen |
+| Unsicherheit der Parteien | zwei Teile, Messfehler und Bewegung 1,3 (Doc-Änderung 30). Gerechnete und eingetretene Chance zu scheitern stimmen überein (39 zu 39, 19 zu 19, 6 zu 6 %) | erledigt |
+| Abfluss in der Hochrechnung | steckt schon drin, die Hochrechnung ist eher zu vorsichtig (Ergebnis 0,3 bis 1,0 Punkte darüber) | Vorschlag offen |
+| Warum so wenige Parteien knapp über der Hürde stehen | Bei der ersten Wahl 2019 treten im Mittel 7,5 Parteien allein an, davon 0,46 mit 3,25 bis 5 % und 1,85 mit 5 bis 6,5 %. Neue Parteien, die allein antreten, gibt es außer Zehut in 0 von 26 Läufen. In echt traten im April 2019 fünf neue Parteien an (Neue Rechte, Gesher, Zehut, Hosen, Telem), drei davon scheiterten. Es fehlen also die Neugründungen und Abspaltungen, nicht die Bewegung | Ursache gefunden, offen. Abspaltungen stehen in den geprüften Läufen bei 0 |
+| Teilliste (alte Liste gegen ihre Teillisten prüfen) | getestet v85, ohne Wirkung (Bänder und Listen wie v83), nicht übernommen. Die arabischen Parteien haben im Spiel keinen Grund zu gehen, weil der Schlüssel den neuen Umfragen folgt. In echt ging Ta'al 2019 im Streit um einen Schlüssel, der seiner Umfrage nicht folgte | offen, Vorschlag alter Schlüssel als erstes Angebot, nicht gebaut |
+
+Stand v87, 10 Werte außerhalb (arabisch 2019a, 2021, 2022, 2026, Likud 2019a und 2020, Haredim 2019a, 2019b, 2022, rechts 2022). Netanyahu gestürzt 10 von 36, Rotation 0, Wahlen 2019 bis 2022 Mitte 2 bis 3. Neu auffällig, Liste aus Otzma, UTJ und Yachad in 10 von 96 Wahlen.

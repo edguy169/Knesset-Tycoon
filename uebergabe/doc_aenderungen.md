@@ -360,7 +360,7 @@ ja ab 0, mit einem verdeckten Wert je Paar (siehe Wissen und Zufall). Darunter m
 Warum. Das Fenster von −15 bis 0 schnitt Fälle ab, in denen ein Platz an der Spitze oder eine Rotation viel wert ist. Block 1 und das Anwerben behalten ihr Fenster von −15 bis 0. Gemessen v82 gegen v81, eine Mittepartei über 30 Sitze 2019 bis 2020 in 3 statt 2 von 36 Läufen, Rotation weiter in 0 von 36.
 
 
-## 28 Ohne Änderung, Unsicherheit der Parteien an der Hürde 1,4 statt 0,8 Punkte (getestet v84, zurückgenommen), Entscheidung offen
+## 28 (ersetzt durch Punkt 30) Unsicherheit der Parteien an der Hürde 1,4 statt 0,8 Punkte (getestet v84, zurückgenommen)
 
 Abschnitt Summe eines Bündnisses und Auslöser Hürde. Im Code rechnen die Parteien beim Ereignis Listen mit 0,8 Punkten Unsicherheit ihrer Umfrage (S), die Wähler bei der Wirksamkeit mit 1 Punkt (S, Doc). Gemessen (v83, 14 Läufe, 1.019 allein angetretene Parteien) liegt das Ergebnis 16 Wochen später bei Parteien bis 6,5 % im Mittel 0,2 bis 0,75 Punkte tiefer, mit einer Streuung von 1,2 bis 1,6 Punkten.
 
@@ -375,3 +375,59 @@ Mein Vorschlag war 1,4 Punkte (gemessen statt frei gesetzt). Getestet v84, zurü
 Wichtiger. Allein an der Hürde zu scheitern ist im Spiel seltener als in echt, nicht häufiger. Bis 2022 scheitern im Spiel 35 Parteien allein mit 1,5 bis 3,25 % in 118 Wahlen (0,3 je Wahl). In echt waren es 2019 bis 2022 sechs in fünf Wahlen (1,2 je Wahl, Neue Rechte 3,22 %, Zehut 2,73 %, Gesher 1,73 % im April 2019, Otzma im September 2019, Meretz 3,16 % und Balad 2,91 % 2022, Ü Times of Israel vom April 2019 und JNS). Eine Korrektur, die das Scheitern seltener macht, ginge also in die falsche Richtung.
 
 Entscheidung offen. Mein Vorschlag, 0,8 bleibt. Wer die Parteien vorsichtiger haben will, nimmt 1,4 (eine Zahl in kern/vt/block3.py, Zeile SD).
+
+
+## 29 Umfragen von 3 Instituten je Termin, Wähler richten sich nach 9 Umfragen
+
+Abschnitt Wahl des Regierungschefs.
+
+Alter Text
+
+Die Chance kommt aus dem Schnitt der letzten 3 Umfragen (Entscheidung vom 4. Dezember 2026).
+
+Neuer Text
+
+Zu jedem Termin der öffentlichen Umfrage erscheinen Umfragen von 3 Instituten mit je 500 Befragten, jede mit eigenem Fehler (S). Die Chance kommt aus dem Schnitt der letzten 3 Termine, also aus 9 Umfragen (Entscheidung vom 5. Dezember 2026).
+
+Abschnitt Wirksamkeit.
+
+Alter Text
+
+nach dem Schnitt der letzten 3 öffentlichen Umfragen und ihrem Messfehler (S, im Test 1 Punkt)
+
+Neuer Text
+
+nach dem Schnitt der Umfragen der letzten 3 Termine (3 Institute je Termin, also 9 Umfragen) und ihrem Messfehler (S, im Test 1 Punkt)
+
+Warum. Ein einzelner Messfehler wurde über die Hürde und den Bonus für das Amt zu echter Bewegung. Im Code gilt für Anzeige, Sitze der Umfrage und alles andere weiter das erste Institut, nur die Wähler sehen den Schnitt. Entscheidung offen, ob die Anzeige alle drei zeigen soll. Die Umgehung bis zur ersten Wahl (feste Chance aus der Eichung) ist entfernt. Punkt 23 verliert damit den Satz „Bis zur ersten Wahl gilt im Spiel dieselbe Chance, erst danach die aus den Umfragen", Punkt 26 gilt nur noch für die Eichung.
+
+Gemessen v86 gegen v83 (allein antretende Parteien 2016 bis 2026, wahre Umfrage beim Ereignis Listen gegen Ergebnis).
+
+| Umfrage | Streuung vorher (v83, 14 Läufe) | nachher (v86, 36 Läufe) | Mittel vorher | nachher |
+| --- | --- | --- | --- | --- |
+| 3,25 bis 4 % | 1,25 | 1,54 | −0,75 | −0,83 |
+| 4 bis 5 % | 1,61 | 1,65 | −0,30 | −0,40 |
+| 5 bis 6,5 % | 1,15 | 1,11 | −0,21 | −0,35 |
+
+Die Bewegung ist nicht kleiner geworden, sie kam also nicht aus der Rückkopplung des Messfehlers. Startwahl 2015 ohne Umgehung (v86 und v87 je 36 Läufe). Yachad zieht in 0 Läufen ein (mit Umgehung 8, vor der Umgehung 18), Meretz in 17 (mit Umgehung 20, davor 19). Das echte Ergebnis (Meretz drin, Yachad draußen) kommt in 17 von 36 vor, Meretz draußen in 19. Knapp, Entscheidung offen, ob das reicht.
+
+## 30 Unsicherheit der Parteien aus Messfehler und Bewegung bis zur Wahl
+
+Abschnitt Summe eines Bündnisses, Zeile Sitze, und Auslöser Hürde. Neuer Satz.
+
+Neuer Text
+
+Die Unsicherheit, mit der eine Partei ihr Ergebnis schätzt, hat zwei Teile. Erstens den Messfehler ihrer eigenen Umfrage nach der Zahl der Befragten (bei 4 % und 1.000 Befragten 0,87 Punkte), zweitens die Bewegung bis zur Wahl samt Wahltag, 1,3 Punkte (S, aus der Messung abgeleitet). Zusammen die Wurzel aus der Summe der Quadrate, bei 4 % etwa 1,6 Punkte. Damit rechnet sie die Chance, an der Hürde zu scheitern, und die Chance auf Platz 1 und 2.
+
+Warum. Im Code stand ein fester Wert von 0,8 Punkten (S), das ist nur der Messfehler. Die Parteien unterschätzten ihr Risiko in eine Richtung. Eichung, Chance zu scheitern nach der eigenen Umfrage der Partei gegen das, was dann geschah (allein antretende Parteien 2016 bis 2026).
+
+| eigene Umfrage | vorher gerechnet (0,8) | vorher gescheitert (v86) | nachher gerechnet | nachher gescheitert (v87) |
+| --- | --- | --- | --- | --- |
+| 2,5 bis 3,25 % | 69 % | 83 % (10 von 12) | 59 % | 67 % (12 von 18) |
+| 3,25 bis 4 % | 29 % | 41 % (12 von 29) | 39 % | 39 % (14 von 36) |
+| 4 bis 5 % | 7 % | 27 % (46 von 172) | 19 % | 19 % (18 von 96) |
+| 5 bis 6,5 % | 0 % | 11 % (33 von 314) | 6 % | 6 % (22 von 360) |
+
+Der mittlere Abfluss steckt schon in der Hochrechnung aus Teil A. Das Ergebnis liegt im Mittel nicht unter der eigenen Umfrage (+0,43, +0,23, −0,07 Punkte in den drei Spannen) und über der Hochrechnung (+1,0, +0,6, +0,3). Die Hochrechnung ist also eher zu vorsichtig. Wo die Partei die Chance zu scheitern aus der Hochrechnung nimmt (bei den erwarteten Sitzen), rechnet sie mit 40, 21 und 6 %, es scheitern 24, 14 und 2 %. Entscheidung offen. Mein Vorschlag, dort die Chance aus der eigenen Umfrage nehmen wie beim Auslöser, noch nicht gebaut.
+
+Folgen im Verlauf (v87 gegen v86, zur Einordnung, kein Maßstab). Likud auf einer Liste in 13 von 96 Wahlen 2019 bis 2022 (v83 32 von 87), Mittepartei über 30 Sitze in 5 von 36 Läufen (vorher 2 bis 3), allein Gescheiterte 85 in 247 Wahlen (v86 105 in 217).
