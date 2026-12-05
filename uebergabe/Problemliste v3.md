@@ -245,3 +245,21 @@ Stand v73, 9 Werte außerhalb (arabisch 5, Likud 2019a und 2020 obere Grenze 34 
 Gelernt zu Meretz. Die Hürde ist nicht die Ursache. Ohne Ausgangswert gibt das Modell Meretz 2,8 %, und der Ausgangswert halbiert sich je Wahl. Auch eine andere Position bei Wirtschaft (−40 oder −25 statt −55) ändert daran nichts (2,7 %).
 
 Stand v75, 9 Werte außerhalb (arabisch 4, Likud obere Grenze 2019a und 2020, Haredim obere Grenze 2019a, 2021 und 2022).
+
+## Nachtrag 3 zu v3 (v77 bis v79)
+
+| Test | Änderung | Wirkung |
+| --- | --- | --- |
+| v77 | Anklage gegen den Chef des Verhandlers senkt den Regierungswillen fremder Lager um 30 | fast keine, Anklage gegen Netanyahu gibt es nur in etwa einem Viertel der Läufe. Wahlen 2019 bis 2022 weiter Mitte 3 |
+| v78 | Ansehen von sechs Politikern, Eichung mit Abzug an der Hürde (Chance aus Umfragen) | Meretz 2015 in 19, Yachad in 18 von 36 Läufen. Die Umfragen schaukeln sich an der Hürde auf |
+| v79 | Ziel der Eichung ist das echte Ergebnis, bis zur ersten Wahl gilt die Chance aus der Eichung | Meretz in 20, Yachad in 8 von 36, das echte Ergebnis ist mit 16 von 36 das häufigste. Starttests grün |
+
+Gelernt
+
+- Das Ziel der Eichung im Spiel war nicht das echte Ergebnis. Es wurde im Spiel neu gerechnet, ohne Sichtbarkeit, und lag für Meretz bei 4,34 statt 3,99 % und für Yachad bei 3,62 statt 3,02 %. Dass Yachad trotzdem draußen blieb, lag nur am Abzug an der Hürde, der auch Meretz hinauswarf.
+- Der Abzug an der Hürde nach Umfragen macht aus jeder Liste zwischen 2,7 und 4 % einen Münzwurf. Eine Liste, die in den Umfragen über die Hürde rutscht, verliert den Abzug und steigt weiter, und umgekehrt.
+- Meretz schwankt im Spiel bis zur Wahl 2015 zwischen 3,4 und 4,3 %, auch ohne Zufall am Wahltag. Das kommt aus dem Rennen um das Amt, die Zionistische Union zieht bei guten Umfragen Wähler von Meretz ab.
+- Parteien verschwinden im Spiel fast nie, sie gehen in anderen auf. Der Test zählt das jetzt getrennt. Bis 2022 ist Meretz in 33 von 36 Läufen aufgegangen (13 Verzicht gegen eine Zusage der Arbeitspartei, 12 Anschluss an Hatnua, 7 an die Arbeitspartei), Yesh Atid in 14, Otzma in 16, Tkuma in 11. Wirklich ohne Sitz und ohne Nachfolger sind 2022 Otzma in 4, Yesh Atid in 2, Meretz in 1 Lauf.
+- 2015 bildet in 9 von 36 Läufen die Zionistische Union allein eine Minderheitsregierung. Das passiert, wenn Likud, Kulanu, Jüdisches Heim, Shas und UTJ zusammen unter 61 Sitzen bleiben. Yisrael Beiteinu fällt aus, weil Liebermans Groll gegen Netanyahu zum Start bei 64 liegt (in echt trat er im Mai 2015 auch nicht ein).
+
+Stand v79, 8 Werte außerhalb (arabisch 4, Likud 2015 und 2019a, Haredim 2019b und 2022).
