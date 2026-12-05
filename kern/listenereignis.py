@@ -56,7 +56,9 @@ def ereignis_listen(s):
     vorher = getattr(s, "listen", None) or W._START_LISTEN
     B.ALT_LISTEN[:] = [list(ps) for ps in vorher.values() if len(ps) > 1]; B.ALT_FORM.clear(); B.ALT_FORM.update(getattr(s, "listen_form", None) or {})
     B.GRUND.clear()
-    try: listen, form = B.ereignis(s.zufall.randrange(10 ** 9))
+    try:
+        listen, form = B.ereignis(s.zufall.randrange(10 ** 9))
+        s.listen_hochrechnung = {"+".join(sorted(L)): v for L, v in B.sitze(listen)[1].items()}   # nur Messung
     finally: sys.argv = alt
     s.listen_grund = {"+".join(sorted(L)): dict(B.GRUND.get(tuple(sorted(L)), {})) for L in listen if len(L) > 1}   # nur Messung
     neu = {}

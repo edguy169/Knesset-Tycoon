@@ -70,7 +70,7 @@ def main(sw):
             tot = sum(sum(d.values()) for d in wm.values()) or 1.0
             for L, d in wm.items():
                 a_ = 100 * sum(d.values()) / tot * (1 - W.ANDERE_ANTEIL)
-                if len((getattr(s, 'listen', None) or {}).get(L, [L])) == 1 and L in (getattr(s, 'valle_wahl', None) or {}): paare.append([str(s.datum), L, round(s.valle_wahl[L], 2), round(a_, 2)])
+                if len((getattr(s, 'listen', None) or {}).get(L, [L])) == 1 and L in (getattr(s, 'valle_wahl', None) or {}): paare.append([str(s.datum), L, round(s.valle_wahl[L], 2), round(a_, 2), round((getattr(s, 'listen_staerke', None) or {}).get(L, 0), 2), round((getattr(s, 'listen_hochrechnung', None) or {}).get(L, 0), 2)])
                 if 1.5 <= a_ < 3.25:
                     ps = (getattr(s, "listen", None) or {}).get(L, [L])
                     gescheitert.append([str(s.datum), "+".join(ps), round(a_, 2), round(sum((getattr(s, "valle_wahl", None) or {}).get(q, 0.0) for q in ps), 2)])

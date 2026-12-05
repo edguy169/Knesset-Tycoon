@@ -244,7 +244,6 @@ def kalibrieren(s):
         a_ = START_UMFRAGE.get(L, 100 * float(ziel.get(L, 0.0)))
         pf = 0.5 * (1 + _m.erf((_SZe.HUERDE * 100 - a_) / (1.0 * _m.sqrt(2))))
         for q in ps: W.WIRK[q] = -0.4 * pf
-    W.WIRK_START = dict(W.WIRK)   # gilt im Spiel bis zur ersten Wahl
     for _ in range(30):   # v338 (Befund 106) mehr Schritte, der Bonus für das Amt verschiebt die Ausgangswerte stärker
         if W.eich_schritt(ziel) <= W.EICH_TOLERANZ: break
     W.PARTEI_ASC.clear(); W.PARTEI_ASC.update(W._partei_asc())

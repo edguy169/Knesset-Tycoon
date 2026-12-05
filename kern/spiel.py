@@ -52,6 +52,8 @@ def _lager_neu(s):
             try: V.LAGER[(f, g)] = V.lagerwert(f, g) >= 0
             except Exception: pass
 
+INSTITUTE = 3
+
 def umfrage(s, befragte=500):
     """Öffentliche Umfrage alle 4 Wochen (Umfragen), Messfehler 1,4 mal Stichprobenfehler."""
     listen = getattr(s, "listen", None)
@@ -64,13 +66,24 @@ def umfrage(s, befragte=500):
         n = sum(R["wb"] * R["anteile"][m] for R in waehler.M.D["regionen"].values())
         for L, a in wa.items(): s.wahl_milieu.setdefault(L, {})[m] = a * n * bet
     _lager_neu(s)   # v338 (Lücke 267)
-    roh = {L: max(0.0, a + s.zufall.gauss(0, 1.4 * (a * (1 - a) / befragte) ** 0.5)) for L, a in anteile.items()}
-    t = sum(roh.values()); roh = {L: a / t for L, a in roh.items()}
+    # Zu jedem Termin erscheinen Umfragen von 3 Instituten mit je 500 Befragten, jede mit eigenem Fehler (S, Entscheidung vom
+    # 5. Dezember 2026). Die Wähler richten sich nach dem Schnitt der letzten 3 Termine, also aus 9 Umfragen. Ein einzelner
+    # Messfehler wurde sonst über Hürde und Bonus für das Amt zu echter Bewegung. Angezeigt und für alles andere gilt das erste Institut
+    inst = []
+    for _i in range(INSTITUTE):
+        r_ = {L: max(0.0, a + s.zufall.gauss(0, 1.4 * (a * (1 - a) / befragte) ** 0.5)) for L, a in anteile.items()}
+        t = sum(r_.values()); inst.append({L: a / t for L, a in r_.items()})
+    roh = inst[0]
     sitze = wahl.knessetwahl(roh, waehler.ANDERE_ANTEIL, waehler.ABKOMMEN)
     s.umfragen.append((s.datum.isoformat(), sitze)); s.umfrage_anteile = roh
+    roh_m = {L: sum(r[L] for r in inst) / len(inst) for L in roh}
+    sitze_m = {}
+    for r in inst:
+        for L, n in (wahl.knessetwahl(r, waehler.ANDERE_ANTEIL, waehler.ABKOMMEN) if r is not roh else sitze).items(): sitze_m[L] = sitze_m.get(L, 0.0) + n / len(inst)
+    s.umfragen_schnitt = (getattr(s, "umfragen_schnitt", []) + [sitze_m])[-3:]
     # v338 (Befund 117, Entscheidung 4.12.) Chance aus dem Schnitt der letzten 3 Umfragen, für die Listen von heute
-    um3 = s.umfragen[-3:]; ls_ = listen or waehler._START_LISTEN
-    schnitt = {L: sum(u[1].get(L, 0) for u in um3) / len(um3) for L in ls_}
+    um3 = s.umfragen_schnitt; ls_ = listen or waehler._START_LISTEN
+    schnitt = {L: sum(u.get(L, 0) for u in um3) / len(um3) for L in ls_}
     waehler.amt_setzen(schnitt, ls_)
     # v338 (neue Lücke 107) Sitze je Partei in der letzten Umfrage, für Kreditrahmen neuer Listen und Kosten gemeinsamer Listen.
     # Listensitze nach den Knessetsitzen der Partner geteilt, plus ein halber je Partner (Ü)
@@ -84,12 +97,8 @@ def umfrage(s, befragte=500):
     if "wirk" not in AUS:
         # v338 (Entscheidung vom 4. Dezember 2026) Schnitt der letzten 3 öffentlichen Umfragen wie beim Regierungschef, eine einzelne
         # verrauschte Umfrage kippt sonst Wähler einer Partei knapp über der Hürde (Shas 2017 zwischen 16 und 27 % der Haredim)
-        s.roh3 = (getattr(s, "roh3", []) + [dict(roh)])[-3:]
+        s.roh3 = (getattr(s, "roh3", []) + [dict(roh_m)])[-3:]
         mobil.wirksamkeit(s, {k: sum(r.get(k, 0) for r in s.roh3 if k in r) / sum(1 for r in s.roh3 if k in r) for k in roh})
-        # Bis zur ersten Wahl gilt die Chance aus der Eichung. Das echte Ergebnis 2015 enthält den Abzug an der Hürde schon, mit den
-        # Umfragen des Spiels schaukelten sich Messfehler auf, Yachad zog in 18 von 36 Läufen ein und Meretz nur in 19
-        if getattr(s, "wahlen_gezaehlt", 0) < 1 and getattr(waehler, "WIRK_START", None):
-            waehler.WIRK.clear(); waehler.WIRK.update(waehler.WIRK_START)
 
 def _wahltag(s, listen):
     """v338 (Lücke 15, Doc Zufall am Wahltag) drei Würfe. Je Liste 0,1 auf den Nutzen, je Milieu 5 % auf die Beteiligung,
