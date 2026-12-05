@@ -820,6 +820,7 @@ def druck_gesetze(s, ressorts, f=None):
     Dazu der Anreiz, Protestierende zufriedenzustellen (v329): protestiert ein Zielmilieu der Partei, steht die Rücknahme
     des Beschlusses, über den es sich ärgert, ganz vorn, auch gegen die eigene Haltung, weil es um das eigene Überleben geht."""
     out = []
+    wert = s.__dict__.setdefault("_druck_wert", {}); wert.clear()   # Gewicht des Drucks je Schritt, 6 mal Druck (Doc, Zeile Regierung)
     if f is not None:
         # Druck aus dem Ausland (v332): fällt die Beziehung zu den USA wegen einer roten Linie unter 45, bekommt die Rücknahme
         # des auslösenden Gesetzes Druck wie eine schlechte Kennzahl (S)
@@ -841,7 +842,10 @@ def druck_gesetze(s, ressorts, f=None):
         for k in getattr(s, "rot_aktiv", {}):
             if k in RUECK and RL._staerke(s, RL.AUSLOESER[k][1].get("USA", 0)) >= 5:   # v333: drückt die USA um mindestens 5 (S)
                 for g, r, steht in RUECK[k]:
-                    if g in A.G and steht() and (ressorts == "alle" or A.G[g]["ressort"] in ressorts): out.append((g, r))
+                    if g in A.G and steht() and (ressorts == "alle" or A.G[g]["ressort"] in ressorts):
+                        out.append((g, r))
+                        # voller Druck bei 30 Punkten (Stärke 3), wie eine Kennzahl am vollen Wert (S)
+                        wert[(g, r)] = max(wert.get((g, r), 0.0), 6 * min(1.0, RL._staerke(s, RL.AUSLOESER[k][1].get("USA", 0)) / 30.0))
     if f is not None and s.land["defizit"] < 1.5 and s.datum.year > 2015:
         # Spielraum (v330, S): unter 1,5 % Defizit senkt eine Partei mit Marktlinie die Steuern, eine mit Sozialstaatslinie
         # erhöht Budgets, wie Kahlon mit den Überschüssen 2015
@@ -862,7 +866,8 @@ def druck_gesetze(s, ressorts, f=None):
     for k, d in sorted(druck(s).items(), key=lambda x: -x[1]):
         if 6 * d < 3: continue
         for g, r in VERBESSERT[k]:
-            if g in A.G and (ressorts == "alle" or A.G[g]["ressort"] in ressorts): out.append((g, r))
+            if g in A.G and (ressorts == "alle" or A.G[g]["ressort"] in ressorts):
+                out.append((g, r)); wert[(g, r)] = max(wert.get((g, r), 0.0), 6 * min(1.0, d))
     return out
 
 # ---- Einheitsregierung im Krieg (v328) ----

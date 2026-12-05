@@ -190,6 +190,12 @@ def einbringen(s):
         zuletzt = getattr(s, "druck_zuletzt", {})
         druck = [(g, d) for g, d in druck if not (g in zuletzt and s.datum < zuletzt[g])
                  and LD.bezahlt(s, g, d)]
+        # Gewinn gegen Kosten (Doc Druck durch schlechte Kennzahlen, Zeilen Parteien und Regierung). Unter Druck einer Kennzahl oder
+        # aus Washington bringt eine Partei ein Gesetz nur ein, wenn der Druck (6 mal Druck) die Kosten bei den eigenen Gruppen
+        # deckt (Kernachse 3, bei Kompromisslosen doppelt). Rücknahme für Protestierende und Pflicht beim Defizit bleiben ohne Prüfung
+        from . import politiker as _POk
+        dw = dict(getattr(s, "_druck_wert", {}) or {})
+        druck = [(g, d) for g, d in druck if (g, d) not in dw or dw[(g, d)] >= _POk.gruppen_kosten(s, f, g, d)]
         sperre = getattr(s, "druck_sperre", {})
         def gesperrt_(g, d):
             return (g in sperre and d == -sperre[g][1]

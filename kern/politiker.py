@@ -297,22 +297,45 @@ def entscheidung(s, g, vorher, dafuer):
                 ch = chef(s, _V.HAUPT[f])
                 if ch and ch is not p: groll_person(p, ch["name"], 15 * UEBERG[p["typ"]] * ANTF[p["anteil"]])   # v338 (Lücke 230)
     for f in dafuer:
-        for m, w in mitglieder_milieu(f).items():   # v337 (68) Gruppen der Mitglieder statt der Wähler
-            if w < 0.05 or m not in W.M.D["spannen"]: continue
-            plus, minus = [], []
-            for a in ax:
-                lo, hi = W.M.D["spannen"][m][a][:2]; c = (lo + hi) / 2
-                aus = abs(nach[a] - c) - abs(vorher[a] - c)
-                if aus == 0: continue
-                # nach Ausschlag wie die Laune der Wähler (Doc), ein Schritt zurück zur Gruppe baut Groll ab, halb so stark wie Freude
-                # halb so groß ist wie Ärger (v337, 68b)
-                st = _stufe_milieu(m, a) * min(1.0, abs(aus) / VOLLER_AUSSCHLAG) * (lage_bremse(s, g, m) if aus > 0 else 0.5)
-                if _V.HAUPT.get(f) in rat(s): st *= 0.5   # v338 (Lücke 96) mit Rat zählt der Groll der Gruppen halb
-                (plus if aus > 0 else minus).append(st)
-            netto = _stapel(plus) - _stapel(minus)   # v338 (Befund 110) je Gesetz ohne Stapeln über die Achsen
-            if netto == 0: continue
+        for m, netto in _gruppen_netto(s, f, g, vorher, nach).items():
             for an, kurz in ANT_KURZ.items():
                 k = (f, m, kurz); s.gruppen_groll[k] = max(0.0, min(100.0, s.gruppen_groll.get(k, 0.0) + netto * ANTF[an]))
+
+def _gruppen_netto(s, f, g, vorher, nach):
+    """Groll der Gruppen von f je Milieu, wenn das Gesetz g von vorher nach nach geht (vor dem Faktor des Anteils)."""
+    out = {}
+    for m, w in mitglieder_milieu(f).items():   # v337 (68) Gruppen der Mitglieder statt der Wähler
+        if w < 0.05 or m not in W.M.D["spannen"]: continue
+        plus, minus = [], []
+        for a in vorher:
+            lo, hi = W.M.D["spannen"][m][a][:2]; c = (lo + hi) / 2
+            aus = abs(nach[a] - c) - abs(vorher[a] - c)
+            if aus == 0: continue
+            # nach Ausschlag wie die Laune der Wähler (Doc), ein Schritt zurück zur Gruppe baut Groll ab, halb so stark wie Freude
+            # halb so groß ist wie Ärger (v337, 68b)
+            st = _stufe_milieu(m, a) * min(1.0, abs(aus) / VOLLER_AUSSCHLAG) * (lage_bremse(s, g, m) if aus > 0 else 0.5)
+            if _V.HAUPT.get(f) in rat(s): st *= 0.5   # v338 (Lücke 96) mit Rat zählt der Groll der Gruppen halb
+            (plus if aus > 0 else minus).append(st)
+        netto = _stapel(plus) - _stapel(minus)   # v338 (Befund 110) je Gesetz ohne Stapeln über die Achsen
+        if netto != 0: out[m] = netto
+    return out
+
+def gruppen_kosten(s, f, g, d):
+    """Kosten eines Schritts d beim Gesetz g bei den eigenen Gruppen, auf der Skala des Einbringens (eine Kernachse zählt 3, Doc
+    Druck durch schlechte Kennzahlen, Zeile Regierung). Größter Groll einer Gruppe ab 10 % der Mitglieder durch 10. Gruppen
+    unter 10 % bilden keinen Flügel und zählen nicht."""
+    from . import gesetze as GZ
+    ax = A.G[g]["achsen"]
+    if not ax: return 0.0
+    vorher, nach = {}, {}
+    for a, e in ax.items():
+        if e["betrag"]: vorher[a], nach[a] = e["start"], GZ.betrag_nach(g, a, e, d)
+        else:
+            i = max(0, min(len(e["opts"]) - 1, e["start"] + d)); vorher[a], nach[a] = e["opts"][e["start"]][1], e["opts"][i][1]
+    netto = _gruppen_netto(s, f, g, vorher, nach)
+    grs = gruppen(f); ges = sum(w for _, _, w in grs) or 1
+    lang = {v: k for k, v in ANT_KURZ.items()}
+    return max([netto.get(m, 0.0) * ANTF[lang[a]] for m, a, w in grs if w / ges >= 0.10] + [0.0]) / 10.0
 
 # ---- Woche ----
 def woche(s, rnd):
