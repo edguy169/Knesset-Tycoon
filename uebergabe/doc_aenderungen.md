@@ -336,7 +336,7 @@ Neuer Text
 
 | Platz 1 | Partner im eigenen Lager, mit denen die Liste nach der eigenen Umfrage wahrscheinlich die größte wird (Chance über 50 %), während keine Partei der Liste es allein wäre. Wer auf den Ersten aufspringt, ist kein Fall dafür. Der Auslöser steht hinter dem Gespräch wie die Nähe (wer nicht miteinander redet, hat ihn nicht), nur die Not an der Hürde überspringt das Gespräch. Für Klientelparteien gilt er nicht. Ob es sich lohnt, zeigt die Summe. Vorbilder sind die Zionistische Union 2015 und Blau-Weiß 2019 |
 
-Berichtigt am 5. Dezember 2026 (v82). In der ersten Fassung reichte es, dass die Partei selbst allein nicht Erste wäre, und der Auslöser stand vor dem Gespräch. Gemessen v83 (87 Wahlen 2019 bis 2022, Auslöser je Liste mitgeschrieben). Der Auslöser Platz 1 kommt in der berichtigten Fassung bei keiner einzigen Liste vor. Die Listen des Likud (32 von 87 Wahlen, v75 8 von 91, mit Otzma oder Yachad 10, v75 3) haben beim Likud alle den Auslöser Nähe, beim Partner Nähe (Kulanu 11, Yisrael Beiteinu 3) oder Hürde (Yachad, Abspaltungen). Sie entstehen nur, wenn der Likud in der eigenen Umfrage nicht Erster ist. Mehr geworden sind sie durch die neue Schätzung der Sitze (Zulauf zur großen Liste), nicht durch den Auslöser. Vorbild gibt es (Kulanu trat im September 2019 auf der Liste des Likud an), 32 von 87 ist aber mehr als in echt (1 von 5). Entscheidung offen, siehe Punkt 28.
+Berichtigt am 5. Dezember 2026 (v82). In der ersten Fassung reichte es, dass die Partei selbst allein nicht Erste wäre, und der Auslöser stand vor dem Gespräch. Gemessen v83 (87 Wahlen 2019 bis 2022, Auslöser je Liste mitgeschrieben). Der Auslöser Platz 1 kommt in der berichtigten Fassung bei keiner einzigen Liste vor. Die Listen des Likud (32 von 87 Wahlen, v75 8 von 91, mit Otzma oder Yachad 10, v75 3) haben beim Likud alle den Auslöser Nähe, beim Partner Nähe (Kulanu 11, Yisrael Beiteinu 3) oder Hürde (Yachad, Abspaltungen). Sie entstehen nur, wenn der Likud in der eigenen Umfrage nicht Erster ist. Mehr geworden sind sie durch die neue Schätzung der Sitze (Zulauf zur großen Liste), nicht durch den Auslöser. Vorbild gibt es (Kulanu trat im September 2019 auf der Liste des Likud an), 32 von 87 ist aber mehr als in echt (1 von 5). Entscheidung offen, siehe Punkt 28 und Problemliste Nachtrag 7.
 
 Warum. Die Parteien sahen beim Verhandeln weder den Zulauf zu einer großen Liste noch den Abfluss von kleinen. Eine Liste brachte ohne Not an der Hürde kaum Sitze, kostete den Kleineren aber die Spitze. Gemessen v81 gegen v80. Eine Mittepartei über 30 Sitze gibt es 2019 bis 2020 in 2 statt 0 von 36 Läufen, Meretz bleibt bis 2022 in 12 statt 3 Läufen eigenständig und ist 2019 in 18 statt 27 Läufen aufgegangen. Die Zahl der Wahlen 2019 bis 2022 bleibt bei Mitte 2. Der Zweig für die Rangchance im Code (20 und 10 Punkte für Platz 1 und 2) wurde wegen der Reihenfolge nie erreicht, im Doc steht nur der Wert der Fraktion (der Chef zählt die Sitze der Partner halb). Er bleibt unerreicht, die Chance auf Platz 1 und 2 steckt jetzt in der Chance, Kandidat zu werden.
 
@@ -358,3 +358,20 @@ Neuer Text
 ja ab 0, mit einem verdeckten Wert je Paar (siehe Wissen und Zufall). Darunter macht der Gefragte ein Gegenangebot, wenn es die Lücke schließen kann, also wenn die Zugeständnisse seine Summe über 0 heben und die des Gebers nicht unter 0 drücken. Schließen sie die Lücke nicht, bleibt es beim Nein und nichts wird gebucht. Das gilt für alle Listen und Lager (Entscheidung vom 5. Dezember 2026). Der Strippenzieher sagt weiter erst ab +5 ja (so steht es im Code).
 
 Warum. Das Fenster von −15 bis 0 schnitt Fälle ab, in denen ein Platz an der Spitze oder eine Rotation viel wert ist. Block 1 und das Anwerben behalten ihr Fenster von −15 bis 0. Gemessen v82 gegen v81, eine Mittepartei über 30 Sitze 2019 bis 2020 in 3 statt 2 von 36 Läufen, Rotation weiter in 0 von 36.
+
+
+## 28 Ohne Änderung, Unsicherheit der Parteien an der Hürde 1,4 statt 0,8 Punkte (getestet v84, zurückgenommen), Entscheidung offen
+
+Abschnitt Summe eines Bündnisses und Auslöser Hürde. Im Code rechnen die Parteien beim Ereignis Listen mit 0,8 Punkten Unsicherheit ihrer Umfrage (S), die Wähler bei der Wirksamkeit mit 1 Punkt (S, Doc). Gemessen (v83, 14 Läufe, 1.019 allein angetretene Parteien) liegt das Ergebnis 16 Wochen später bei Parteien bis 6,5 % im Mittel 0,2 bis 0,75 Punkte tiefer, mit einer Streuung von 1,2 bis 1,6 Punkten.
+
+| Umfrage beim Ereignis Listen | Fälle | gescheitert | Chance zu scheitern, mit der die Partei rechnet (0,8) |
+| --- | --- | --- | --- |
+| 3,25 bis 4 % | 22 | 16 | 50 bis 17 % |
+| 4 bis 5 % | 44 | 10 | 17 bis 1 % |
+| 5 bis 6,5 % | 190 | 5 | unter 1 % |
+
+Mein Vorschlag war 1,4 Punkte (gemessen statt frei gesetzt). Getestet v84, zurückgenommen. Außerhalb des Bands 10 statt 7 Werte (neu rechts 2022, Haredim 2022, arabisch 2019b), allein Gescheiterte 87 statt 97, also kaum weniger. Besser wurden Likud 2019a und 2020 (Mitte 31 und 30 statt 29 und 28), Listen des Likud 22 von 95 statt 32 von 87, Rotation 2 statt 0 von 36.
+
+Wichtiger. Allein an der Hürde zu scheitern ist im Spiel seltener als in echt, nicht häufiger. Bis 2022 scheitern im Spiel 35 Parteien allein mit 1,5 bis 3,25 % in 118 Wahlen (0,3 je Wahl). In echt waren es 2019 bis 2022 sechs in fünf Wahlen (1,2 je Wahl, Neue Rechte 3,22 %, Zehut 2,73 %, Gesher 1,73 % im April 2019, Otzma im September 2019, Meretz 3,16 % und Balad 2,91 % 2022, Ü Times of Israel vom April 2019 und JNS). Eine Korrektur, die das Scheitern seltener macht, ginge also in die falsche Richtung.
+
+Entscheidung offen. Mein Vorschlag, 0,8 bleibt. Wer die Parteien vorsichtiger haben will, nimmt 1,4 (eine Zahl in kern/vt/block3.py, Zeile SD).

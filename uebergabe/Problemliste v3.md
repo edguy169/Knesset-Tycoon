@@ -323,3 +323,17 @@ Warum große Listen der Mitte trotzdem selten bleiben (Lauf 0, Ereignis Listen v
 | Kulanu | −63 mit Awoda, Kahlon sitzt in der Regierung des Likud |
 
 Yesh Atid fehlen in dieser Lage 5 Punkte bis zum Fenster für das Gegenangebot, in dem Lapid die Rotation bekäme wie 2019 von Gantz. Wie viel die neue Schätzung dazu beiträgt, ist nicht einzeln gemessen.
+
+
+## Nachtrag 7 zu v3, Folgeauftrag Teil 1 bis 4 (v82 bis v84)
+
+| Punkt | Ergebnis | Stand |
+| --- | --- | --- |
+| Auslöser Platz 1 berichtigt | feuert in 87 Wahlen 2019 bis 2022 bei keiner Liste (v83, Auslöser je Liste mitgeschrieben) | erledigt, aber wirkungslos. Offen, ob er so gemeint ist |
+| Rechte Großlisten | nicht verschwunden. Likud auf einer Liste in 32 von 87 Wahlen (v75 8 von 91), mit Otzma oder Yachad 10 (v75 3). Auslöser beim Likud immer Nähe, nur wenn er in der eigenen Umfrage nicht Erster ist. Ursache ist die Schätzung der Sitze aus Teil A (Zulauf zur großen Liste) | offen, Vorrang 1 |
+| Listentest 2015 | wieder streng, grün (Awoda+Hatnua 300 von 300). Meretz geht nicht mehr mit | erledigt |
+| Gegenangebot allgemein | gebaut (Doc-Änderung 27) | erledigt |
+| Allein an der Hürde gescheitert | 0,3 je Wahl bis 2022, in echt 1,2 je Wahl. Kein Fehler, eher zu selten. Parteien unterschätzen ihr Risiko zwar (0,8 gegen gemessen 1,2 bis 1,6 Punkte), die Korrektur auf 1,4 hat die Bänder verschlechtert (Doc-Änderung 28) | geprüft, ohne Änderung |
+| Netanyahu gestürzt | 9 von 36. Nicht am Start, gestürzt in 3 von 20 Läufen mit Likud bis 29 Sitzen 2015 und in 6 von 16 mit 30 und mehr. 5 der 9 Stürze 2024 und 2025, bis 2022 nur 4 (v75 5) | Vermutung widerlegt, Ursache je Sturz offen |
+
+Messfehler der neuen Zählung. Von 158 als gescheitert gezählten Listen hatten 15 doch Sitze (Anteil der sonstigen Parteien grob abgezogen), die Zählung liegt etwa 10 % zu hoch.
