@@ -36,3 +36,11 @@ um = {}
 for r in R:
     for m, n in r.get("unruhen_milieu", {}).items(): um[m] = um.get(m, 0) + n
 print("Unruhen je Milieu, Summe aller Läufe:", dict(sorted(um.items(), key=lambda x: -x[1])))
+w = [len(r.get("stuerze", [])) for r in R]
+print("Stürze von Parteichefs je Lauf:", sorted(w))
+n = sum(1 for r in R if any("stürzt Benjamin Netanyahu" in x for x in r.get("stuerze", [])))
+print(f"Netanyahu gestürzt: {n} von {len(R)}", "ok" if n <= 0.25 * len(R) else "NEIN")
+FEHLT = ("Likud", "Yesh Atid", "Awoda", "Shas", "UTJ", "Yisrael Beiteinu", "Meretz", "Tkuma", "Otzma", "Hadash", "Ra'am")
+for t in ("2019a", "2022", "2026"):
+    f = {p: sum(1 for r in R if t in r and not any(p in k.split("+") for k in r[t].get("wahl", r[t])["listen"])) for p in FEHLT}
+    print(f"ohne Sitz {t} (höchstens ein Viertel der Läufe):", " ".join(f"{p} {n}{'' if n <= 0.25 * len(R) else '!'}" for p, n in f.items()))

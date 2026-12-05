@@ -192,6 +192,10 @@ def _merk(samm, p, art, gegen, wert):
     samm[k].append(wert)
 
 # ---- Entscheidung gegen die eigene Position (Abstimmung) ----
+# Groll gegen die eigene Partei aus ihren Entscheidungen zählt halb (S). Wer in der Partei bleibt, trägt ihre Linie mit, gegen fremde
+# Parteien bleibt es beim vollen Wert. Mit dem vollen Wert bekam ein Politiker des Likud in der Regierung im Schnitt etwa 70 Punkte
+# im Jahr, bei einem Abbau von 65 (prinzipientreu), der Likud verlor in vier Jahren 15 bis 20 Politiker (echt 1 bis 2)
+EIGENE_PARTEI = 0.5
 VOLLER_AUSSCHLAG = 25.0   # (S) Schritt auf der Achse, der vollen Groll bringt, wie das Inhaltsfenster
 
 def _stufe_milieu(m, a):
@@ -225,7 +229,7 @@ def einbringen_groll(s, g, d, f):
             if abs(nach[a] - p["pos"][a]) <= abs(vorher[a] - p["pos"][a]): continue
             st = (_stufe_milieu(m, a) if m else 15) * lage_bremse(s, g, m)
             ziel = [p["partei"]] if p["fraktion"] == f else [x for x in einbringer if x]
-            for x in ziel: _merk(samm, p, "partei", x, st * ENTSCH[p["typ"]] * ANTF[p["anteil"]])
+            for x in ziel: _merk(samm, p, "partei", x, (EIGENE_PARTEI if x == p["partei"] else 1.0) * st * ENTSCH[p["typ"]] * ANTF[p["anteil"]])
     _gesammelt(samm)
 
 def groll_gegen(s, g, d, parteien):
@@ -245,7 +249,7 @@ def groll_gegen(s, g, d, parteien):
             if abs(nach[a] - p["pos"][a]) <= abs(vorher[a] - p["pos"][a]): continue
             st = (_stufe_milieu(m, a) if m else 15) * lage_bremse(s, g, m)
             for x in parteien:
-                if x: _merk(samm, p, "partei", x, st * ENTSCH[p["typ"]] * ANTF[p["anteil"]])
+                if x: _merk(samm, p, "partei", x, (EIGENE_PARTEI if x == p["partei"] else 1.0) * st * ENTSCH[p["typ"]] * ANTF[p["anteil"]])
     _gesammelt(samm)
 
 def koalition_groll(s):
@@ -276,7 +280,7 @@ def entscheidung(s, g, vorher, dafuer):
                 # v338 (Lücke 118) Groll gegen die fremden Parteien, die dafür stimmten
                 for x in dafuer_p: _merk(samm, p, "partei", x, st * ENTSCH[p["typ"]] * ANTF[p["anteil"]])
                 continue
-            _merk(samm, p, "partei", p["partei"], st * ENTSCH[p["typ"]] * ANTF[p["anteil"]])
+            _merk(samm, p, "partei", p["partei"], EIGENE_PARTEI * st * ENTSCH[p["typ"]] * ANTF[p["anteil"]])
             if st == 30:
                 ch = chef(s, p["partei"])
                 if ch and ch is not p: _merk(samm, p, "person", ch["name"], 15 * UEBERG[p["typ"]] * ANTF[p["anteil"]])
@@ -399,7 +403,10 @@ def austritte(s):
             s.melde(f"{p['name']} tritt aus {p['partei']} aus (Groll {round(g)})"); p["ex_partei"] = p["partei"]; p["partei"] = None; p["fraktion"] = None; p["ex"] = True
 
 def zustimmung(p, m, a_kurz, groll=0.0, stripp=False):
-    z = pw(p) / 10 + (20 if p["milieu"] == m else 0) + (10 if ANT_KURZ.get(p["anteil"]) == a_kurz else 0) - groll / 2
+    # Politikerwert durch 5 (S, vorher durch 10). Bekanntheit und Ansehen zählen so mehr als Milieu und Anteil. Mit durch 10 lagen
+    # der Ministerpräsident (Wert 411) und ein Minister (362) nur 5 Punkte auseinander, bei ±5 Zufall je Gruppe, der Chef des Likud
+    # wurde im Mittel 1,6 mal je Lauf gestürzt, Netanyahu in 12 von 18 Läufen (echt nie)
+    z = pw(p) / 5 + (20 if p["milieu"] == m else 0) + (10 if ANT_KURZ.get(p["anteil"]) == a_kurz else 0) - groll / 2
     return z + (10 if stripp else 0)
 
 GEW_MITGL = {"prag": 0.7, "prinz": 1.0, "kompr": 1.5}   # Aktive sind ideologischer als Wähler (Doc Mitglieder)
@@ -679,6 +686,7 @@ def fluegel(s, rnd):
         wing = [(mm, aa, w) for mm, aa, w in grs if s.gruppen_groll.get((f, mm, aa), 0) >= 80 and passt_g(m, mm)]
         anteil = sum(w for _, _, w in wing) / ges
         wing_mil = {mm for mm, _, _ in wing}
+        if not wing: continue   # keine passende Gruppe, kein Flügel (vorher Absturz mit leerem Flügel, Verlaufstest v57 Startwert 2)
         _spaltung(s, rnd, f, L, grs, wing)
 
 def _spaltung(s, rnd, f, L, grs, wing, fuehrer=None, ziel=None):

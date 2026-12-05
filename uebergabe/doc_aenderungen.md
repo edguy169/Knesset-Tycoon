@@ -51,3 +51,60 @@ Neuer Text
 und was den Haushalt belastet (Budget erhöhen, Steuer senken), bringt eine Regierungspartei nur ein, wenn es bezahlt ist. Bezahlt heißt, das Defizit des laufenden Jahres bleibt mit dem Schritt unter 3 %. Gerechnet wird der laufende Haushalt nach dem heutigen Stand der Gesetze wie am Jahresende und nicht der Abschluss des Vorjahrs. Das gilt unter Druck, im Notfall und für eigene Vorhaben (Ü).
 
 Warum. Die Regel schaute auf das Defizit des Vorjahrs (Start 2,15 %). In allen geprüften Läufen hob die Regierung 2015 das Verteidigungsbudget (5,6 Mrd.) und das Budget der Nachrichtendienste (7 Mrd.) an, das Defizit lag Ende 2015 bei 3,0 bis 3,2 % (echt 2,15 %), und jeder Partner verlor 20 Punkte Zufriedenheit. Das war der Hauptgrund für zerfallende Koalitionen 2016 und 2017. Echte Defizite 2015 bis 2018 lagen bei 2,1, 2,1, 1,9 und 2,9 %.
+
+## 4 Ausgangswert je Partei
+
+Abschnitt Parteiidentifikation, Absatz zum Ausgangswert.
+
+Alter Text
+
+Der Ausgangswert gilt je Partei und nicht je Liste. Wer eine neue gemeinsame Liste wählt, bekommt den Wert der Partei auf der Liste, die er wählt, die Listen von 2015 bleiben wie geeicht. Tritt eine Partei aus einer Liste von 2015 allein oder anders an, behält sie in ihren Zielmilieus den Wert der alten Liste, anderswo nur ihren eigenen. Sprechen mehrere Parteien der alten Liste dasselbe Milieu an, teilen sie sich den Wert dort nach dem Wähleranteil, zusammen also nie mehr als die Liste.
+
+Neuer Text
+
+Der Ausgangswert gilt je Partei und nicht je Liste. Jede Partei hat genau einen Wert, den Wert ihrer Liste von 2015 plus ihren geeichten Versatz, und er gilt überall gleich, egal ob sie allein, auf der alten oder auf einer neuen Liste antritt. Eine Liste hat keinen eigenen Wert. Eine Sonderrechnung für Zielmilieus gibt es nicht mehr (Ü).
+
+Warum. Ein Teil des Werts hing im Code an der Liste und ein Teil an der Partei. Stellten dieselben Partner ihre Liste in anderer Reihenfolge neu auf (Otzma vor Yachad), galt sie als neue Liste. Otzma verlor seinen Abzug (−0,34) und bekam bei den Nationalreligiösen den vollen Wert der Liste (+0,56). In einem geprüften Lauf wählten ein Jahr nach der Wahl 2015 65 % der Nationalreligiösen die Liste von Otzma und Yachad. Danach liegt Otzma 2019 im Mittel bei 3,4 statt 6,9 Sitzen.
+
+## 5 Kandidatengewicht
+
+Die Zahl steht nicht im Doc, sondern in daten/einstellungen_ar2.json (eta). Geändert von 2,3 auf 1,0 (S).
+
+Warum. Ohne Ausgangswert und mit dem Bonus für das Amt liegt der Fehler im Land mit 2,3 bei 97 und mit 1,0 bei 45, der Likud bei 31,9 und 28,3 % (echt 23,8). Mit 2,3 hing fast die ganze Stärke des Likud an einer Person. Achtung, im Verlauf ist das noch nicht abschließend bewertet, siehe Problemliste v2.
+
+## 6 Chef, Ausgang einer Herausforderung
+
+Abschnitt Chef, Zeile Ausgang einer Herausforderung.
+
+Alter Text
+
+Zustimmung ist Politikerwert durch 10, dazu +20 für dasselbe Milieu und +10 für denselben Anteil wie die Gruppe.
+
+Neuer Text
+
+Zustimmung ist Politikerwert durch 5, dazu +20 für dasselbe Milieu und +10 für denselben Anteil wie die Gruppe. Der Chef bekommt bei einer Herausforderung dazu seine Wahlbilanz, 1 Punkt je Sitz, den die Partei bei der letzten Wahl gewonnen hat, und −1 je verlorenem Sitz, höchstens 15 (S). Nach der ersten Wahl im Spiel sind die Sitze vom Januar 2015 der Bezug, auch für die Schonfrist nach einem Wahlsieg.
+
+Warum. Mit durch 10 lagen Ministerpräsident (411) und ein Minister (362) nur 5 Punkte auseinander, bei ±5 Zufall je Gruppe und dem halben Groll der Gruppen gegen die Partei. Der Chef des Likud wurde im Mittel 1,6 mal je Lauf gestürzt, Netanyahu in 12 von 18 Läufen, schon 2016 (echt nie). Nach der Wahl 2015 fehlte außerdem jeder Bezug, der Wahlsieger hatte keine Schonfrist.
+
+## 7 Groll gegen die eigene Partei
+
+Abschnitt Personal, Anwerben und Austritt, Zeile Groll.
+
+Alter Text
+
+Eine Entscheidung einer Partei gegen seine Position (Abstimmung, Zugeständnis in einer Verhandlung, neue Haltung) bringt Groll gegen diese Partei, +30 auf einer Kernachse seines Milieus, +15 auf einer Nebenachse und +5 auf einer Randachse.
+
+Neuer Text
+
+Eine Entscheidung einer Partei gegen seine Position (Abstimmung, Zugeständnis in einer Verhandlung, neue Haltung) bringt Groll gegen diese Partei, +30 auf einer Kernachse seines Milieus, +15 auf einer Nebenachse und +5 auf einer Randachse. Gegen die eigene Partei zählt das halb (S), wer bleibt, trägt ihre Linie mit.
+
+Warum. In einem geprüften Lauf bekamen die Politiker des Likud in vier Jahren Regierung 4.800 Punkte Groll, davon 2.600 aus Abstimmungen und 860 aus eingebrachten Gesetzen. Das sind im Schnitt etwa 70 Punkte je Politiker und Jahr bei einem Abbau von 65. Der Likud verlor so 15 bis 20 Politiker in vier Jahren (echt 1 bis 2), die meisten gingen zu Kulanu. Wirkung wird mit v58 gemessen.
+
+## Ohne Änderung am Doc (der Code wich ab), Fortsetzung
+
+| Stelle im Doc | Was der Code falsch machte | Wirkung |
+| --- | --- | --- |
+| Vom Wähler zur Partei, Vorauswahl („Eine gemeinsame Liste sehen die Wähler als Ganzes, die Vorauswahl gilt gegen jede Partei auf ihr“) | fehlte im Wählermodell und in der Listenverhandlung. Eine Liste aus Likud und UTJ verlor zusammen nur 1,5 Punkte, der Likud trat in mehreren Läufen mit UTJ an | jetzt verliert sie 7 Punkte, und die Parteien rechnen beim Ereignis Listen damit. Wer einer geistigen Führung folgt, wählt die Liste seiner Partei mit Rat trotzdem (Ü, sonst fiele Yachad mit Otzma 2015 bei den Ultraorthodoxen weg) |
+| Listenschlüssel und Spitzenkandidat | Spitze einer neuen Liste war die Partei mit dem höchsten Ausgangswert, nicht die stärkste | jetzt die erste Partei der Liste, so wie das Ereignis Listen sie aufstellt |
+| Ausgangswert („sorgt dafür, dass die Startwahl genau die Sitze von 2015 ergibt“) | die Eichung lief beim Laden ohne die Teilung ähnlicher Parteien, die Startwahl ohne Spiel lag bei Yesh Atid, Meretz und Yachad etwa einen halben Punkt zu tief, zwei Starttests waren auch auf main rot | Eichung am Ende des Moduls, von null aus und mit Toleranz 0,05 Punkte, Starttests grün |
+| Abspaltung | Absturz des Programms, wenn kein passender Flügel übrig blieb | abgefangen |

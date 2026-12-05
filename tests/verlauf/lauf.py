@@ -83,6 +83,8 @@ def main(sw):
             ursachen.append(next((y for y in reversed(vor) if any(k in y for k in ("löst", "Auflösung", "Misstrauen", "Bestätigung", "Regierung keine", "platzen", "verlässt die Koalition", "Haushalt"))), vor[-1] if vor else "?")[:80])
     res["neuwahl_ursachen"] = ursachen
     res["wechsel"] = sum(1 for x in s.chronik if " wechselt von " in x[1])
+    res["stuerze"] = [x[0] + " " + x[1][:90] for x in s.chronik if " stürzt " in x[1] and " als Chef von " in x[1]]
+    res["tode_chef"] = [x[0] + " " + x[1][:60] for x in s.chronik if " stirbt mit " in x[1] and any(k in x[1] for k in ("Netanyahu", "Lapid", "Kahlon", "Lieberman", "Herzog", "Bennett", "Deri"))]
     res["haltung_likud"] = sum(1 for x in s.chronik if x[1].startswith("Likud ändert die Haltung"))
     res["ziel_tausch"] = [x[0] + " " + x[1] for x in s.chronik if "als Zielmilieu auf" in x[1]]
     res["spaltungen"] = [x[0] + " " + x[1] for x in s.chronik if "spaltet sich ab" in x[1] or "gründet" in x[1] or "Streit um die Richtung" in x[1]]
