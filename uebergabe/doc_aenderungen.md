@@ -652,3 +652,105 @@ zieht jede Partei 30 ab, die nach den Milieus nicht zu seinem Lager gehört, die
 Warum. Gemessen v95 (36 Läufe). Gegen Netanyahu wird in 33 Läufen ermittelt, Anklage in 23, vor 2022 in 14. In den drei Jahren nach der Anklage gibt es 1 bis 4 Wahlen, Mitte 2 (echt 4 bis 5). Der Likud führt 25 von 28 Regierungen dieser Zeit, 20 davon mit Zionistischer Union, Awoda oder Yesh Atid. Der Abzug griff bei ihnen nie. Das Lager wird nach den Milieus gerechnet, und danach zählen Zionistische Union (+0,31) und Yesh Atid zum Lager des Likud, außerhalb stehen nur Meretz und die Vereinte Liste.
 
 Gemessen v96. Der Likud führt nach einer Anklage noch 17 Regierungen, 8 davon mit Mitte-links (vorher 20), 9 führt eine andere Partei (vorher 3), 3 mal kommt keine Regierung zustande (vorher 0). Die Zahl der Wahlen in den drei Jahren danach bleibt bei Mitte 2. Die Regel wirkt jetzt, wie sie gemeint war, die Häufung der Wahlen erklärt sie aber nicht. Im Spiel entsteht dann eine Regierung ohne den Likud (wie in echt erst 2021).
+
+
+## 42 Alte Listen, Rückfallposition ist die beste Teilliste (zu Punkt 32, von Pascal entschieden)
+
+Abschnitt Ereignis Listen, Zeile Angebote, neuer Satz nach Punkt 32.
+
+Neuer Text
+
+Ein Mitglied einer alten Liste vergleicht sie nicht mit allein antreten, sondern mit der besten Teilliste der alten Partner. Eine Teilliste zählt, wenn sie die Hürde sicher schafft (Chance zu scheitern bis 5 %), keines ihrer Mitglieder gegen allein antreten verliert und jedes ihrer Mitglieder mit ihr mindestens so gut fährt wie mit der alten Liste. Wer die Teilliste anführen würde, auf der alten Liste aber nicht vorn steht, rechnet den Wert der Spitze dazu (20 mal Chance der Teilliste auf die Hürde, beim Egoisten dreifach). Das gilt für alle alten Listen.
+
+Gemessen v98 (36 Läufe, Ereignisse Listen 2019 bis 2022).
+
+| alte Liste | gehalten | zerbrochen |
+| --- | --- | --- |
+| Vereinte Liste (alle vier) | 1 | 42 |
+| Balad, Ra'am, Ta'al | 12 | 19 |
+| Awoda mit Hatnua | 51 | 11 |
+| Jüdisches Heim mit Tkuma | 36 | 0 |
+| Jüdisches Heim, Otzma, Tkuma, Yachad | 0 | 25 |
+| Otzma mit Yachad | 17 | 3 |
+| Kulanu mit Likud | 8 | 0 |
+
+Die Zählung zeigt nur die erste Prüfung der alten Liste. In den Runden danach finden die Parteien oft wieder zusammen. Am Wahltag stehen die vier arabischen Parteien 2019a in 14, 2021 in 13 und 2022 in 12 von 36 Läufen auf einer Liste (in echt in 2 von 5 Wahlen). Getrennt tritt meist Hadash allein gegen Balad, Ra'am und Ta'al an, nicht wie in echt in zwei Paaren. Arabische Sitze 2019a Mitte 13 statt 15 (echt 10), 2022 im Band. Die Liste aus Jüdischem Heim, Otzma, Tkuma und Yachad zerbricht bei jeder Prüfung, das ist zu oft (in echt verließ Otzma sie 2019 einmal). Entscheidung offen, ob eine Liste, die gerade erst entstanden ist, einen Bonus fürs Halten bekommen soll.
+
+Ohne die Bedingung, dass alle Mitglieder der Teilliste mitgehen (v97), war das Bild fast gleich (47 zu 1).
+
+## 43 Rettung an der Hürde (Vorschlag von Pascal und dem anderen Claude, Entscheidung offen)
+
+Abschnitt Wirksamkeit, neue Zeile.
+
+Neuer Text
+
+| Rettung | Wähler, für die die Partei in Frage kommt (Vorauswahl, Verhältnis zum Milieu mindestens 0), geben einer Partei an der Hürde einen Bonus von 1,2 mal Chance zu scheitern mal (1 minus Chance zu scheitern) (S). Am größten bei 50 %, klein bei sicher drin oder hoffnungslos. Der Abzug bleibt. Die Chance zu scheitern rechnen die Wähler über die öffentlichen Umfragen der letzten 4 Termine, zwischen den Wahlen sind das 4 Monate, im Wahlkampf 4 Wochen (S) |
+
+Im Code. Die Eichung der Startwahl rechnet die Rettung mit. Der Bonus für das Amt bleibt bei 3 Terminen.
+
+Eichung an der Startwahl 2015 (36 Läufe je Zeile, gezähltes Ergebnis mit Zufall am Wahltag).
+
+| Stärke k, Unsicherheit der Wähler | Meretz Mittel | Streuung | Meretz drin | Yachad drin |
+| --- | --- | --- | --- | --- |
+| 0 und 1,6 | 3,33 | 0,83 | 18 | 3 |
+| 1,0 und 1,6 | 3,65 | 0,88 | 22 | 2 |
+| 1,6 und 1,6 | 3,74 | 0,84 | 23 | 2 |
+| 1,2 und 1,0 | 3,74 | 0,89 | 21 | 0 |
+
+Die Streuung von 0,8 bis 0,9 Punkten kommt jetzt vom Zufall am Wahltag (Doc, je Liste 0,1 auf den Nutzen, gemeinsamer Wurf auf der Achse Sicherheit). Ohne ihn lag sie bei 0,5. Mehr als etwa zwei Drittel der Läufe kann Meretz mit 3,93 % bei dieser Streuung nicht schaffen.
+
+Voller Test v99 (k 1,2, Wähler 1,6) gegen v94 bis v98.
+
+| Ziel | vorher | v99 | echt |
+| --- | --- | --- | --- |
+| Meretz 2015 mit Sitzen | 17 bis 18 von 36 | 22 | drin |
+| allein gescheitert mit 1,5 bis 3,25 % je Wahl 2016 bis 2022 | 0,13 bis 0,17 | 0,13 | 1,2 |
+| Stimmen unter der Hürde je Wahl 2016 bis 2022 | 2,6 bis 3,0 % | 2,6 % | etwa 4,5 % |
+| neue Parteien, die allein einziehen | 7 | 11 (allein gescheitert 2) | |
+
+Das erste Ziel wird erreicht, die beiden anderen nicht. Die Rettung senkt das Scheitern, sie kann es nicht erhöhen. Dass im Spiel zu wenige Parteien knapp scheitern, liegt weiter daran, dass zu wenige kleine Parteien antreten (Punkt 46).
+
+Unsicherheit der Wähler. Bleibt bei 1,6 (Entscheidung offen). Mit 1,0 ist das Bild bei der Startwahl fast gleich (Meretz 21 statt 22 bis 23).
+
+## 44 Bewegung bis zur Wahl mit dem gezählten Ergebnis, ohne Änderung (zu Punkt 30 und 31, Entscheidung offen)
+
+Mit dem gezählten Ergebnis und der Rettung (v99) schätzen die Parteien ihr Risiko im mittleren Bereich zu hoch und ganz oben zu niedrig.
+
+| gerechnet | Fälle | gescheitert |
+| --- | --- | --- |
+| 2 bis 10 % (Mittel 5) | 346 | 2 % |
+| 10 bis 20 % (Mittel 14) | 126 | 6 % |
+| 20 bis 35 % (Mittel 26) | 39 | 13 % |
+| 35 bis 60 % (Mittel 46) | 39 | 38 % |
+| 60 bis 90 % (Mittel 76) | 35 | 91 % |
+
+Grund ist die Rettung. Parteien mit einer eigenen Umfrage von 3,25 bis 5 % landen im Mittel 0,9 Punkte höher, unter 3,25 % 0,3 Punkte tiefer. Die Streuung selbst passt (1,2 bis 1,8 Punkte gegen die eigene Umfrage, 1,5 gegen die wahre bei 3,25 bis 5 %).
+
+Versuch, die Parteien rechnen die Rettung in ihr erwartetes Ergebnis ein (aus v99 abgeleitet). Zurückgenommen, der Listentest 2015 wurde rot. Mit der eingerechneten Rettung bilden die arabischen Parteien oder Jüdisches Heim und Tkuma 2015 nicht mehr in allen 300 Läufen eine Liste. In echt taten sie es, obwohl die Hürde gerade erst angehoben war. Die Parteien bleiben also vorsichtiger, als es im Nachhinein nötig war. Entscheidung offen, ob das so bleiben soll. Mein Vorschlag, ja.
+
+## 45 Stimmen für eine gescheiterte Liste bauen keine Bindung auf (Entscheidung offen)
+
+Abschnitt Parteiidentifikation, Regel für die Bindung nach der Wahl. Neuer Satz.
+
+Neuer Text
+
+Scheitert eine Liste an der Hürde, zählen ihre Stimmen bei ihren Parteien nicht für die Bindung, ihr Ziel ist dann 0.
+
+Warum. Auftrag war, Yachads Anteil bei den Ultraorthodoxen zu zerlegen (Skript uebergabe/diag/yachad_haredim.py, Lauf 4).
+
+| Zeitpunkt | Bindung Yachad, Shas, UTJ | Stimmen der Ultraorthodoxen in Tausend | Abzug an der Hürde Yachad |
+| --- | --- | --- | --- |
+| Wahl 2015 | 0,21, 0,69, 1,00 | 50, 136, 211 | −0,28 |
+| Ende 2016 | 0,20, 0,67, 0,98 | 58, 139, 223 | −0,25 |
+| Ende 2018 | 0,20, 0,64, 0,93 | 65, 151, 235 | −0,12 |
+| Wahl 2019 (Yachad auf der Liste des Jüdischen Heims) | 0,22, 0,63, 0,93 | 67, 158, 240 | 0 |
+
+Yachad hält etwa 13 bis 15 % der ultraorthodoxen Stimmen (nicht ein Viertel, das stand in einem späteren Jahr eines anderen Laufs). Sein Anteil besteht aus der Bindung von 0,2, die nach dem Scheitern 2015 nicht sinkt. Die Regel rückt die Bindung ein Viertel auf den Stimmenanteil zu, gleich ob die Liste einzieht. Der Abzug an der Hürde fällt weg, sobald Yachad auf einer sicheren Liste steht. Die Rabbiner-Regel hält die Wähler nicht fest, sie macht Yachad nur wählbar. Mit einem Ausgangswert von −1,05 liegt Yachad unter Shas (−0,56).
+
+Gemessen v100 gegen v99. Ultraorthodoxe Stimmen für Listen mit Yachad am Ende des Laufs Mitte 70 statt 85 Tausend, Haredim 2019a Mitte 14,5 statt 14 (im Band), 2022 weiter 15 (echt 18). Die Wirkung ist klein, weil die Bindung je Wahl nur ein Viertel nachgibt und Yachad danach meist auf einer Liste mit Sitzen steht. Der Rest der Lücke bei den Haredim 2022 ist damit nicht erklärt.
+
+## 46 Ohne Änderung, Auslöser Platz 1 mit der Hochrechnung (getestet v101, zurückgenommen)
+
+Zu Punkt 25. In v99 hat von 1.380 Auslösern keiner den Grund Platz 1 (Hürde 1.140, Nähe 240). Versuch, die Parteien prüfen „die Liste würde die größte" mit ihrer Hochrechnung statt mit der rohen Umfrage. Ergebnis v101, wieder kein einziger Fall (Hürde 1.150, Nähe 229), alle Bänder wie v100, dazu 0,6 Minuten mehr Laufzeit. Zurückgenommen.
+
+Stand der Mitte. Die größte Mitteliste 2019 bis 2020 ist fast immer Awoda mit Hatnua (75 von 108 Fällen in v99), Mitte 22 bis 23 Sitze, über 25 Sitze in 26 bis 28 von 108 Fällen, über 30 in 5 von 108. In echt entstand Blau-Weiß aus drei Parteien, deren Summe in den ersten gemeinsamen Umfragen vor dem Likud lag. Im Spiel wird paarweise geprüft, und ein Paar aus der Mitte liegt fast nie vor dem Likud. Vorschlag (nicht gebaut, Entscheidung offen), der Auslöser Platz 1 gilt auch für eine Liste aus drei Parteien, die zusammen vorn läge.

@@ -82,6 +82,8 @@ def main(sw):
     res["wahlen"] = wahlen
     res["gescheitert"] = gescheitert
     res["listen_grund"] = gruende
+    _neu = [x[1].split(" gründet ")[1].strip() for x in s.chronik if " gründet " in x[1]] + [x[1].split(" spaltet sich ab")[0] for x in s.chronik if " spaltet sich ab" in x[1]]
+    res["neue_parteien_weg"] = {n: [x[0] + " " + x[1][:110] for x in s.chronik if n in x[1] and any(k in x[1] for k in ("verzichtet", "löst sich auf", "schließt sich", "fusioniert", "tritt", "Ereignis Listen"))][:4] for n in _neu}
     res["verfahren"] = [x[0] + " " + x[1][:80] for x in s.chronik if "Anklage gegen" in x[1] or "Ermittlung" in x[1] or "Urteil" in x[1] or "Vergleich" in x[1]]
     res["regierung_scheitert"] = [x[0] + " " + x[1][:120] for x in s.chronik if "verlässt die Koalition" in x[1] or "Misstrauen" in x[1] or "Haushalt" in x[1] and "scheitert" in x[1] or "löst sich auf" in x[1] and "Knesset" in x[1] or "Neuwahl" in x[1]]
     res["unter_huerde"] = unter
