@@ -110,6 +110,8 @@ def setze(f, asc):
     if ZUSATZ is not None: Q["zusatz"] = ZUSATZ.tolist()   # Laune bei der Wahl (Spielkern)
     if AMT_KAND and AMT_AKTIV[0] and "amt" not in _os_aus():   # v338 (Befund 106) Wahl des Regierungschefs, nur im Wahlkampf (Befund 117)
         Q["zusatz"] = (np.array(Q["zusatz"]) if Q.get("zusatz") is not None else 0.0) + float(AMT_AKTIV[0]) * amt_matrix()
+    if RETT and RETT_K and "rettung" not in _os_aus():   # Rettung an der Hürde (Vorschlag, Entscheidung offen)
+        Q["zusatz"] = (np.array(Q["zusatz"]) if Q.get("zusatz") is not None else 0.0) + rett_matrix()
     R1 = M.gleichgewicht(Q, V)
     if V2 is not None:
         if AUSN_FREI == "patronage3":
@@ -158,6 +160,20 @@ def amt_setzen(sitze, listen=None):
     zwei = sorted((k for k, L in top), reverse=True)[:2]
     a_ = zwei[0] ** 2 / (zwei[0] ** 2 + zwei[1] ** 2) if len(zwei) == 2 else 1.0
     AMT_KNAPP[0] = 1.0 if "knapp" in _os_aus() else 4.0 * a_ * (1.0 - a_)
+RETT = {}   # Partei -> Chance zu scheitern mal (1 minus Chance zu scheitern), vom Spielkern mit dem Abzug gesetzt
+RETT_K = float(_osw.environ.get("KT_RETT_K", "1.2"))   # (S, geeicht, Entscheidung offen)
+def rett_matrix():
+    """Rettung an der Hürde (Vorschlag vom 5. Dezember 2026). Wähler, für die die Partei in Frage kommt (Vorauswahl, Verhältnis zum
+    Milieu mindestens 0, wie beim Bonus für das Amt), geben ihr k mal Chance zu scheitern mal (1 minus Chance zu scheitern). Am größten
+    bei 50 %, klein bei sicher drin oder hoffnungslos. Der Abzug (0,4 mal Chance zu scheitern, bei allen Wählern) bleibt."""
+    Z = np.zeros((len(GRUPPEN), len(PARTEIEN)))
+    for p, r in RETT.items():
+        if p not in PARTEIEN or not r: continue
+        j = PARTEIEN.index(p)
+        geht = (V["rel"][:, j] >= 0) & V["ok"][:, j].any(-1)
+        Z[:, j] = np.where(geht, RETT_K * r, 0.0)
+    return Z
+
 def amt_matrix():
     # v338 (Entscheidung 4.12.) jede Partei, die für die Gruppe in Frage kommt (Vorauswahl, Verhältnis zum Milieu mindestens 0), bekommt
     # Beta mal ihre Chance auf das Amt. Die stärkste zieht so am meisten, ohne Sprung, wenn zwei Bewerber den Platz tauschen

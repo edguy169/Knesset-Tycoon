@@ -51,12 +51,12 @@ def politiker(s):
 def wirksamkeit(s, anteile):
     """Nutzen sinkt bei allen Wählern um 0,4 mal die Chance, an der Hürde zu scheitern, nach der letzten öffentlichen Umfrage
     und einem Messfehler von 1 Punkt (S)."""
-    W.WIRK.clear()
+    W.WIRK.clear(); W.RETT.clear()
     for L, ps in _listen(s).items():
         a = 100 * anteile.get(L, 0.0)
         from . import sitze as _SZ
         pf = 0.5 * (1 + math.erf((_SZ.HUERDE * 100 - a) / (W.WIRK_SD * math.sqrt(2))))
-        for p in ps: W.WIRK[p] = -0.4 * pf
+        for p in ps: W.WIRK[p] = -0.4 * pf; W.RETT[p] = pf * (1 - pf)
 
 def sichtbarkeit(s):
     """v337 (Lücke 5) Eine Partei ohne Sitz in der Knesset zählt nur zum Anteil v, Bekanntheit ihres bekanntesten Politikers

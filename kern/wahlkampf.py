@@ -237,13 +237,13 @@ def kalibrieren(s):
     # dass Wähler eine Liste an der Hürde verlassen haben. Ohne den Abzug in der Eichung startete Meretz bei 3,9 % und fiel bis zur
     # Wahl von selbst auf 3,2 %. Die Chance zu scheitern kommt hier aus dem Ziel 2015, im Spiel aus den Umfragen
     from . import sitze as _SZe
-    W.WIRK.clear()
+    W.WIRK.clear(); W.RETT.clear()
     for L, ps in W._START_LISTEN.items():
         # Die Wähler kennen im Januar nicht das Ergebnis vom März. Für die beiden Listen an der Hürde zählen die echten Umfragen
         # vom Februar 2015 (Ü, Meretz 4 bis 6 Sitze, Yachad 4 bis 5, also etwa 4,1 und 3,5 %), sonst das Ergebnis
         a_ = START_UMFRAGE.get(L, 100 * float(ziel.get(L, 0.0)))
         pf = 0.5 * (1 + _m.erf((_SZe.HUERDE * 100 - a_) / (W.WIRK_SD * _m.sqrt(2))))
-        for q in ps: W.WIRK[q] = -0.4 * pf
+        for q in ps: W.WIRK[q] = -0.4 * pf; W.RETT[q] = pf * (1 - pf)
     for _ in range(30):   # v338 (Befund 106) mehr Schritte, der Bonus für das Amt verschiebt die Ausgangswerte stärker
         if W.eich_schritt(ziel) <= W.EICH_TOLERANZ: break
     W.PARTEI_ASC.clear(); W.PARTEI_ASC.update(W._partei_asc())

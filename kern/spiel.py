@@ -98,7 +98,7 @@ def umfrage(s, befragte=500):
     if "wirk" not in AUS:
         # v338 (Entscheidung vom 4. Dezember 2026) Schnitt der letzten 3 öffentlichen Umfragen wie beim Regierungschef, eine einzelne
         # verrauschte Umfrage kippt sonst Wähler einer Partei knapp über der Hürde (Shas 2017 zwischen 16 und 27 % der Haredim)
-        s.roh3 = (getattr(s, "roh3", []) + [dict(roh_m)])[-3:]
+        s.roh3 = (getattr(s, "roh3", []) + [dict(roh_m)])[-4:]   # letzte 4 Termine, zwischen den Wahlen 4 Monate, im Wahlkampf 4 Wochen (S)
         mobil.wirksamkeit(s, {k: sum(r.get(k, 0) for r in s.roh3 if k in r) / sum(1 for r in s.roh3 if k in r) for k in roh})
 
 def _wahltag(s, listen):

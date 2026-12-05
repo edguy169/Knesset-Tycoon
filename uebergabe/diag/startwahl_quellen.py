@@ -8,6 +8,5 @@ out = {}
 for sw in range(int(sys.argv[1]), int(sys.argv[2])):
     s = spiel.neues_spiel(sw)
     while not any(x[1].startswith("Knessetwahl") for x in s.chronik) and s.datum < datetime.date(2015, 6, 1): spiel.woche(s)
-    wm = s.wahl_milieu; tot = sum(sum(d.values()) for d in wm.values()) or 1.0
-    out[sw] = {L: round(100 * sum(d.values()) / tot * (1 - W.ANDERE_ANTEIL), 2) for L, d in wm.items()}
+    out[sw] = {L: round(100 * a * (1 - W.ANDERE_ANTEIL), 2) for L, a in s.wahl_anteile.items()}   # gezähltes Ergebnis
 print(json.dumps(out))
