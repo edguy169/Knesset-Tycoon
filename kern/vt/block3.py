@@ -285,8 +285,9 @@ def bchance(L, c, n=600):
     listen = [list(L)] + [[x] for x in P if x not in L]
     basis = [listenstimmen(M) for M in listen]
     pe = {q: p_empf(q, c) for q in P}
+    sds = [sd(g) for g, _ in basis]   # je Liste einmal, nicht je Wurf
     for _ in range(n):
-        st = [max(0.0, g + r.gauss(0, sd(g))) for g, _ in basis]
+        st = [max(0.0, g + r.gauss(0, s_)) for (g, _), s_ in zip(basis, sds)]
         tot = sum(x for x in st if x >= HUERDE); sz = 0.0
         for M, (g, eig), x in zip(listen, basis, st):
             if x < HUERDE: continue

@@ -101,6 +101,8 @@ def umfrage(s, befragte=500):
         s.roh3 = (getattr(s, "roh3", []) + [dict(roh_m)])[-4:]   # letzte 4 Termine, zwischen den Wahlen 4 Monate, im Wahlkampf 4 Wochen (S)
         mobil.wirksamkeit(s, {k: sum(r.get(k, 0) for r in s.roh3 if k in r) / sum(1 for r in s.roh3 if k in r) for k in roh})
 
+WT_LISTE = float(os.environ.get("KT_WT_LISTE", "0.08")); WT_BET = float(os.environ.get("KT_WT_BET", "0.05")); WT_SICH = float(os.environ.get("KT_WT_SICH", "5"))   # Würfe am Wahltag (Doc Zufall am Wahltag)
+
 def _wahltag(s, listen):
     """v338 (Lücke 15, Doc Zufall am Wahltag) drei Würfe. Je Liste 0,1 auf den Nutzen, je Milieu 5 % auf die Beteiligung,
     ein gemeinsamer Wurf von 5 Punkten auf die Lage aller Milieus auf der Achse Sicherheit."""
@@ -108,16 +110,25 @@ def _wahltag(s, listen):
     tf = MM.WBET.setdefault("tfak", {}); tf_alt = dict(tf)
     sp_alt = {m: list(waehler.M.D["spannen"][m]["S"]) for m in waehler.M.D["spannen"]}
     z = s.zufall
+    bt_alt = {m: dict(d) for m, d in waehler.M.D["beteiligung"].items()}
     try:
         if "wahltag" not in AUS:
-            for m in waehler.MIL: tf[m] = tf_alt.get(m, 1.0) * max(0.5, 1 + z.gauss(0, 0.05))
-            d = z.gauss(0, 5)
-            for m, v in sp_alt.items(): waehler.M.D["spannen"][m]["S"] = [max(-100.0, min(100.0, v[0] + d)), max(-100.0, min(100.0, v[1] + d))] + v[2:]
+            if "wt_bet" not in AUS:
+                # Der Wurf auf die Beteiligung lief seit v338 (Lücke 229) ins Leere, der Faktor tfak wird nicht mehr gelesen. Jetzt
+                # direkt auf die Beteiligung des Milieus, nach der Zählung wieder zurück
+                for m in waehler.MIL:
+                    if m in bt_alt:
+                        fz = max(0.5, 1 + z.gauss(0, WT_BET))
+                        for a_ in bt_alt[m]: waehler.M.D["beteiligung"][m][a_] = min(1.0, bt_alt[m][a_] * fz)
+            if "wt_sich" not in AUS:
+                d = z.gauss(0, WT_SICH)
+                for m, v in sp_alt.items(): waehler.M.D["spannen"][m]["S"] = [max(-100.0, min(100.0, v[0] + d)), max(-100.0, min(100.0, v[1] + d))] + v[2:]
         asc = waehler.setze_listen(listen)
-        if "wahltag" not in AUS: asc = {L: a + z.gauss(0, 0.1) for L, a in asc.items()}
+        if "wahltag" not in AUS and "wt_liste" not in AUS: asc = {L: a + z.gauss(0, WT_LISTE) for L, a in asc.items()}
         return waehler.anteile_land(asc=asc)
     finally:
         tf.clear(); tf.update(tf_alt)
+        for m, d in bt_alt.items(): waehler.M.D["beteiligung"][m].update(d)
         for m, v in sp_alt.items(): waehler.M.D["spannen"][m]["S"] = v
         waehler.setze_listen(listen)
 

@@ -263,15 +263,18 @@ def summe(f, kopf, combo, halter, gesetz, tol=(), tolq=()):
     rw = {"Klientel": 20, "Brücke": 20, "Programm": 0, "Personen": 0, "Protest": -20}[TYP[p]]
     if TYP[p] == "Protest" and SITZE[f] >= 15: rw = 0
     rw += {"Karrierist": 10, "Strippenzieher": 5, "Loyalist": 0, "Egoist": 0, "Überzeugter": -5, "Volkstribun": -10}[typ]
-    rw += 10 if (f == kopf or LAGER[(f, kopf)]) else -10
+    # Lager im Regierungswillen (Vorschlag, Entscheidung offen, 5. Dezember 2026). Nicht im Lager des Verhandlers steht auch, wer
+    # selbst der andere Kandidat ist oder dem anderen Kandidaten näher steht als ihm (Beziehungswert). Mit dem Lager nach Milieus
+    # allein zählten Zionistische Union und Yesh Atid zum Lager des Likud und bekamen +10 statt −10
+    _and = [k for k in KANDIDAT if k != kopf]
+    _fremd = f != kopf and (not LAGER[(f, kopf)] or f in _and or any(BW.get((f, k), 0) > BW.get((f, kopf), 0) for k in _and))
+    rw += -10 if _fremd else 10
     # Anklage gegen den Chef des Verhandlers. Parteien außerhalb seines Lagers wollen nicht unter einem Angeklagten regieren, −30
     # wie ein verletztes Kerninteresse (S, Entscheidung vom 5. Dezember 2026). Sein Lager bleibt. Vorbild 2019 bis 2021
     # Außerhalb seines Lagers steht hier, wer nach den Milieus nicht zu ihm passt, wer selbst der andere Kandidat ist oder wer dem
     # anderen Kandidaten näher steht als ihm (Beziehungswert). Mit dem Lager nach Milieus allein zählten Zionistische Union und
     # Yesh Atid zum Lager des Likud, der Abzug griff nur bei Meretz und der Vereinten Liste (Vorschlag, Entscheidung offen)
-    if f != kopf and angeklagt(kopf):
-        _and = [k for k in KANDIDAT if k != kopf]
-        if not LAGER[(f, kopf)] or f in _and or any(BW.get((f, k), 0) > BW.get((f, kopf), 0) for k in _and): rw -= 30
+    if _fremd and angeklagt(kopf): rw -= 30
     # v338 (Lücke 35) Umfrage, je Sitz mehr als jetzt −2, je Sitz weniger +2. Unmut über die alte Regierung, ab Empörung 50 je Punkt +1, höchstens 30
     if f != kopf and f in UMFRAGE_SITZE: rw += -2 * (UMFRAGE_SITZE[f] - SITZE.get(f, 0)) * (2 if LETZTER[0] else 1)   # v338 (Lücke 171) im letzten Versuch doppelt
     if f != kopf and kopf != ALTER_KOPF[0]: rw += UNMUT.get(f, 0.0)

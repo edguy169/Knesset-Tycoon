@@ -892,7 +892,7 @@ def huerden_chance(p):
     s = _SPIEL[0]
     if s is None: return max(0.0, min(1.0, (pw(p) - 250) / 150))
     c = _PROBE_HUERDE.get(p["name"])
-    if c and c[0] <= s.datum and (s.datum - c[0]).days < 56: return c[1]
+    if c and c[0] <= s.datum and (s.datum - c[0]).days < 84: return c[1]
     sp = W.M.D["spannen"]
     mils = ziele_aus_chef(p) if p["milieu"] in sp else sorted(m for m in sp if all(sp[m][ax][0] <= p["pos"][ax] <= sp[m][ax][1] for ax in "SNRWF"))
     ch = 0.0

@@ -53,6 +53,18 @@ def _wert(p, q, art, voll=False):
         return v
     finally: sys.argv = alt; B.INH_FAKTOR = 1.0
 
+EIGEN_TYP = {"Egoist": 1.5, "Volkstribun": 1.5, "Überzeugter": 1.5, "Karrierist": 0.5}   # übrige Typen 1,0 (S)
+WAHLKAMPF_KOSTEN = 15   # Kosten, allein klar unter der Hürde anzutreten, in Punkten der Summe (S), doppelt, wenn die Kasse im Minus ist
+def eigenstaendigkeit(s, p):
+    """Wert der Eigenständigkeit (von Pascal entschieden, 5. Dezember 2026). Wer sich anschließt, fusioniert oder auflöst, gibt Name,
+    Bindung der Wähler, Mitglieder und spätere Chancen auf. 10 plus 40 mal die stärkste Bindung eines Milieus an die Partei, mal dem
+    Typ des Chefs (Egoist, Volkstribun und Überzeugter 1,5, Karrierist 0,5, sonst 1, S). Gemeinsame Liste und Verzicht für eine
+    Wahl kosten ihn nicht."""
+    from . import politiker as PO
+    b = max([float(W.VG[i]) for i, (m, x) in enumerate(W.PAARE) if x == p] or [0.0])
+    ch = PO.chef(s, p)
+    return (10 + 40 * b) * (EIGEN_TYP.get(ch["typ"], 1.0) if ch else 1.0)
+
 def pruefen(s):
     """Alle 4 Wochen. Wer an Bedeutung verloren hat, sucht den Anschluss an eine größere Partei, verlieren beide, fusionieren sie.
     Die angefragte Partei braucht keinen Auslöser, nur einen Vorteil. Ein verdeckter Wert je Paar wie beim Ereignis Listen."""
@@ -85,7 +97,14 @@ def pruefen(s):
             s.verdeckt_paar = getattr(s, "verdeckt_paar", {}); k = tuple(sorted((p, q)))
             if k not in s.verdeckt_paar: s.verdeckt_paar[k] = 0.5 * (s.zufall.uniform(-10, 10) + s.zufall.uniform(-10, 10))
             hv = s.verdeckt_paar[k]   # verdeckter Wert je Paar, einmal gezogen (Doc Wissen und Zufall)
-            a, b = _wert(p, q, art) + hv, _wert(q, p, art) + hv
+            # Wert der Eigenständigkeit. Beim Anschluss zahlt ihn, wer sich anschließt, bei der Fusion die kleinere Partei ganz
+            # und die größere, die ihren Namen behält, zur Hälfte (S)
+            if art == "anschluss": ea, eb = eigenstaendigkeit(s, p), 0.0
+            elif gr(q) >= gr(p): ea, eb = eigenstaendigkeit(s, p), 0.5 * eigenstaendigkeit(s, q)
+            else: ea, eb = 0.5 * eigenstaendigkeit(s, p), eigenstaendigkeit(s, q)
+            a = _wert(p, q, art) + hv - ea
+            if a < -15: continue   # unter −15 gibt es weder Ja noch Gegenangebot, die Summe der anderen Seite ändert daran nichts
+            b = _wert(q, p, art) + hv - eb
             # v338 (Abweichung 9) Antwort wie in Block 1, ja ab 0, Gegenangebot von −15 bis 0. Das Gegenangebot verlangt mehr Plätze,
             # den Chef, eine Zusage oder das Gesetz (Ü als Wert 10 mal Ämtergewicht, den die andere Seite gibt, solange sie über 0 bleibt)
             if a > 0 and -15 <= b <= 0 and a - 10 * B.tg(p, 1) > 0: b += 10 * B.tg(q, 1); a -= 10 * B.tg(p, 1); s.__dict__.setdefault("buendnis_zug", {})[k] = q
@@ -234,6 +253,13 @@ def verzicht_oder_aufloesung(s, Valle, listen):
             s.verzicht_asc = getattr(s, "verzicht_asc", {}); s.verzicht_asc[p] = W.PARTEI_ASC[p]
             s.melde(f"{p} verzichtet auf die Wahl gegen eine Zusage von {q}")
         else:
+            # Statt der festen Auflösung wägt die Partei ab (von Pascal entschieden, 5. Dezember 2026). Antreten bringt die Chance
+            # über die Hürde (20 mal Chance mal Ämtergewicht) plus den Wert der Eigenständigkeit, dagegen stehen die Kosten des
+            # Wahlkampfs. Vorbilder Otzma im September 2019 und das Jüdische Heim 2022, beide klar unter der Hürde angetreten
+            f_ = (getattr(s, "fin", None) or {}).get(p) or {}
+            kosten = WAHLKAMPF_KOSTEN * (2 if f_.get("konto", 0.0) - f_.get("schuld", 0.0) < 0 else 1)
+            if 20 * (1 - B.pfall(Valle[p], p)) * B.tg(p, 1) + eigenstaendigkeit(s, p) - kosten > 0:
+                s.melde(f"{p} tritt klar unter der Hürde allein an"); continue
             for x in PO.aktive(s, p): x["ex_partei"] = x["partei"]; x["partei"] = None; x["fraktion"] = None; x["chef"] = False; x["ex"] = True   # v338 (Lücke 231)
             _ruhen(p)
             # Bindung fällt weg (Doc Parteiidentifikation)

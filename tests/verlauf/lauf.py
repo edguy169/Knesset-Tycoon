@@ -58,7 +58,7 @@ def _zaehlen(a, listen, A):
 
 def main(sw):
     s = spiel.neues_spiel(sw); res = {}
-    gescheitert = []; unter = []; bilanz = []; gruende = []; paare = []; staerke = []; nw = 0
+    gescheitert = []; wtag = []; unter = []; bilanz = []; gruende = []; paare = []; staerke = []; nw = 0
     while s.datum < D(2026, 12, 28):
         spiel.woche(s)
         # Listen, die bei einer Wahl mit 1,5 bis 3,25 % an der Hürde scheitern, mit Umfrage beim Ereignis Listen
@@ -67,6 +67,9 @@ def main(sw):
             gruende.append([str(s.datum), dict(getattr(s, 'listen_grund', None) or {})])
             bilanz.append([str(s.datum), list(getattr(s, 'listen_bilanz', None) or [])])
             staerke.append([str(s.datum), sorted(((k, round(v, 1)) for k, v in (getattr(s, 'listen_staerke', None) or {}).items()), key=lambda z: -z[1])[:4]])
+            _wm0 = getattr(s, "wahl_milieu", None) or {}; _t0 = sum(sum(d.values()) for d in _wm0.values()) or 1.0
+            for L_, d_ in _wm0.items():
+                if L_ in (getattr(s, "wahl_anteile", None) or {}): wtag.append([str(s.datum), L_, round(100 * sum(d_.values()) / _t0 * (1 - W.ANDERE_ANTEIL), 2), round(100 * s.wahl_anteile[L_] * (1 - W.ANDERE_ANTEIL), 2)])
             nw = wz; wm = getattr(s, "wahl_anteile", None) or {}   # gezähltes Ergebnis mit dem Zufall am Wahltag
             unter.append([str(s.datum), round(100 * (W.ANDERE_ANTEIL + sum(v * (1 - W.ANDERE_ANTEIL) for v in wm.values() if 100 * v * (1 - W.ANDERE_ANTEIL) < 3.25)), 2)])
             for L, d in wm.items():
@@ -82,6 +85,7 @@ def main(sw):
     res["wahlen"] = wahlen
     res["gescheitert"] = gescheitert
     res["listen_grund"] = gruende
+    res["wahltag"] = [[x[0], x[1], x[2], x[3]] for x in wtag]
     _neu = [x[1].split(" gründet ")[1].strip() for x in s.chronik if " gründet " in x[1]] + [x[1].split(" spaltet sich ab")[0] for x in s.chronik if " spaltet sich ab" in x[1]]
     res["neue_parteien_weg"] = {n: [x[0] + " " + x[1][:110] for x in s.chronik if n in x[1] and any(k in x[1] for k in ("verzichtet", "löst sich auf", "schließt sich", "fusioniert", "tritt", "Ereignis Listen"))][:4] for n in _neu}
     res["verfahren"] = [x[0] + " " + x[1][:80] for x in s.chronik if "Anklage gegen" in x[1] or "Ermittlung" in x[1] or "Urteil" in x[1] or "Vergleich" in x[1]]
