@@ -58,13 +58,14 @@ def _zaehlen(a, listen, A):
 
 def main(sw):
     s = spiel.neues_spiel(sw); res = {}
-    gescheitert = []; gruende = []; paare = []; nw = 0
+    gescheitert = []; gruende = []; paare = []; staerke = []; nw = 0
     while s.datum < D(2026, 12, 28):
         spiel.woche(s)
         # Listen, die bei einer Wahl mit 1,5 bis 3,25 % an der Hürde scheitern, mit Umfrage beim Ereignis Listen
         wz = sum(1 for x in s.chronik if x[1].startswith("Knessetwahl"))
         if wz > nw:
             gruende.append([str(s.datum), dict(getattr(s, 'listen_grund', None) or {})])
+            staerke.append([str(s.datum), sorted(((k, round(v, 1)) for k, v in (getattr(s, 'listen_staerke', None) or {}).items()), key=lambda z: -z[1])[:4]])
             nw = wz; wm = getattr(s, "wahl_milieu", None) or {}
             tot = sum(sum(d.values()) for d in wm.values()) or 1.0
             for L, d in wm.items():
@@ -81,6 +82,7 @@ def main(sw):
     res["gescheitert"] = gescheitert
     res["listen_grund"] = gruende
     res["umfrage_ergebnis"] = paare
+    res["staerke_ereignis"] = staerke
     res["wahlen_2016_2018"] = sum(1 for d in wahlen if "2016-01-01" <= d <= "2018-12-31")
     res["wahl_ergebnisse"] = [x[0] + " " + x[1] for x in s.chronik if x[1].startswith("Knessetwahl")]
     res["regierungen"] = [x[0] + " " + x[1][:120] for x in s.chronik if x[1].startswith("Regierung ")]
