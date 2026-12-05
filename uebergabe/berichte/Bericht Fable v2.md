@@ -16,7 +16,7 @@ Fortsetzung von Bericht v1. Stand ist der Verlaufstest v75 mit 36 Läufen auf de
 
 | Problem | Ursache | Lösung | Messung |
 | --- | --- | --- | --- |
-| Likud zerfällt ab 2021 | Druck aus Washington ließ ihn die Todesstrafe zurücknehmen, 62,5 Groll bei seinen Kompromisslosen, Abspaltung | Partei wägt Druck gegen Groll der eigenen Gruppen (S) | Abspaltungen vom Likud in 6 statt 28 von 36 Läufen, Likud fehlt 2026 in 1 statt 9 |
+| Likud zerfällt ab 2021 | Druck aus Washington ließ ihn die Todesstrafe zurücknehmen, 62,5 Groll bei seinen Kompromisslosen, Abspaltung | Partei wägt Druck gegen Groll der eigenen Gruppen (S) | Abspaltungen vom Likud in 9 statt 28 von 36 Läufen, Likud fehlt 2026 in 1 statt 9 |
 | Regieren kostet 6 Sitze je Wahl | Laune im Verlauf drei- bis zehnmal so groß wie im Doc angenommen | Faktor 0,015 statt 0,03 (S) | im Mittel 2,2 Sitze (Doc 2 bis 3 Punkte) |
 | harte Gesetze gehen durch (Tempelberg, Abriegelung) | Likud ohne eigene Haltung stimmte zu | rote Linien zählen vorab als Kosten (S, Doc nennt sie bei Beträgen) | Unruhen 5 statt 12,5 je Lauf |
 | Druck räumt Außenposten wegen des Baubudgets | Code nahm nicht das auslösende Gesetz zurück | wie im Doc | |
