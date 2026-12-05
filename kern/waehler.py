@@ -498,7 +498,7 @@ def chefs_setzen(s, start=False):
         _mm.KAND_POS[p] = dict(ch["pos"])   # v338 (Befund 116b) Position des Chefs für „einer von uns“ nach Lage in den Spannen
         if start or p not in CHEF_BEIM_START: CHEF_BEIM_START[p] = CHEF_AKTUELL[p]
 
-def bindung_nach_wahl(listen):
+def bindung_nach_wahl(listen, ohne_sitz=()):
     """v337 (Lücke 1) Nach jeder Wahl rückt jede Bindung ein Viertel des Abstands auf ihr Ziel zu. Die stärkste Partei der
     Gruppe bekommt die Obergrenze, eine Partei mit halb so vielen Stimmen die Hälfte. Wer eine gemeinsame Liste wählt, zählt bei
     allen Parteien der Liste. Ü: je Milieu statt je Milieu und Anteil, die Obergrenze je Anteil steckt schon in cap."""
@@ -518,7 +518,7 @@ def bindung_nach_wahl(listen):
         top = max(anrechnung.values()) if anrechnung else 0.0
         if top <= 0: continue
         for p, v in anrechnung.items():
-            ziel = v / top
+            ziel = 0.0 if p in ohne_sitz else v / top   # Stimmen für eine gescheiterte Liste binden nicht
             alt = vg.get((m, p))
             k = 0.5 if BINDUNG_SCHNELL.get((m, p), 0) > 0 else 0.25   # v338 (Lücke 103) unvertretenes Milieu, die ersten zwei Wahlen die Hälfte
             if alt is None:

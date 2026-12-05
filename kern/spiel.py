@@ -164,7 +164,9 @@ def _nach_wahl(s, anteile):
     # v337 Lücken 1, 2, 4: Bindung rückt nach, Ausgangswert halbiert sich nach jeder Wahl außer der Startwahl, Spitzenkandidaten
     from . import beliebtheit
     beliebtheit.wahl(s, getattr(s, "sitze_vor_wahl", {}) or {}, s.sitze_parteien); s.sitze_vor_wahl = dict(s.sitze_parteien)
-    waehler.bindung_nach_wahl(getattr(s, "listen", None) if getattr(s, "listen_neu", False) else waehler._START_LISTEN)
+    _ls = getattr(s, "listen", None) if getattr(s, "listen_neu", False) else waehler._START_LISTEN
+    # Wer eine Liste wählt, die an der Hürde scheitert, baut keine Bindung auf (Vorschlag, Entscheidung offen, 5. Dezember 2026)
+    waehler.bindung_nach_wahl(_ls, ohne_sitz={p for L, ps in _ls.items() for p in ps if not (s.sitze_parteien or {}).get(p)} if "bindung_huerde" not in AUS else ())
     if getattr(s, "wahlen_gezaehlt", 0) >= 1 and "asc_halb" not in AUS: waehler.ausgangswert_halbieren()   # Testschalter asc_halb
     # v338 (Lücke 9) Sitze je Partei für den Bedeutungsverlust, gescheitert ist, wer allein mit mindestens 1,5 % antrat (S)
     from . import buendnis
