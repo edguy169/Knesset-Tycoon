@@ -65,3 +65,10 @@ for _p in ("Meretz", "Yesh Atid", "Tkuma", "Otzma", "Kulanu", "Hatnua"):
         _x = next((z for z in r.get("schicksal", []) if z[11:].startswith(_p + " ") and z[:4] < "2023"), None)
         _c["bleibt eigenständig" if _x is None else _x[11:].replace(_p + " ", "")[:44]] += 1
     print(f"Weg von {_p} bis 2022:", dict(_c.most_common(5)))
+
+# Listen, die an der Hürde scheitern (1,5 bis 3,25 % der Stimmen), allein oder gemeinsam, 2016 bis 2026
+_g = [x for r in R for x in r.get("gescheitert", []) if x[0] >= "2016"]
+_w = sum(len([d for d in r.get("wahlen", []) if d >= "2016"]) for r in R)
+_al = [x for x in _g if "+" not in x[1]]
+print(f"An der Hürde gescheitert 2016 bis 2026: {len(_g)} Listen in {_w} Wahlen, davon allein angetreten {len(_al)}, darunter mit Umfrage über der Hürde beim Ereignis Listen {sum(1 for x in _al if x[3] >= 3.25)}")
+print("   je Partei allein:", dict(_co.Counter(x[1] for x in _al).most_common(8)))

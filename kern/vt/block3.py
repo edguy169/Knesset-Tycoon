@@ -298,21 +298,23 @@ def konflikt(L):
             if w(p, a) == 3 and w(q, a) == 3 and abs(POS[p][a] - POS[q][a]) > 50:
                 if not any(abs(POS[x][a] - POS[p][a]) <= 50 and abs(POS[x][a] - POS[q][a]) <= 50 for x in L if x not in (p, q)): return True
     return False
+GRUND = {}
 def ausloeser(p, partner):
     if konflikt([p] + list(partner)): return None
     if V[p] >= max(V.values(), default=0): return None   # v337 (54) Platz 1 hat kein Eigeninteresse an einer gemeinsamen Liste
     if pfall(V[p]) > K('AUSL_HUERDE', 0.20) and all(LAGER[(p, q)] for q in partner): return "Hürde"   # v337 (48) Hürdennot, Lager reicht
-    # Auslöser Platz 1 (Entscheidung vom 5. Dezember 2026). Partner im eigenen Lager, mit denen die Liste wahrscheinlich die größte
-    # wird, während die Partei allein es nicht wäre. Vorbilder Zionistische Union 2015 und Blau-Weiß 2019. Klientelparteien bündeln
-    # keine Kraft (Doc Auslöser Nähe). Ob es sich lohnt, zeigt die Summe
-    if TYP[p] != "Klientel" and partner and all(LAGER[(p, q)] for q in partner):
-        Lp = [p] + list(partner)
-        if prang(listenstimmen(Lp)[0], [V[x] for x in P if x not in Lp])[0] > 0.5 and prang(V[p], [V[x] for x in P if x != p])[0] <= 0.5: return "Platz 1"
     if not all(redet(p, q) for q in partner): return None
     if TYP[p] == "Klientel": return None   # v337 (48) Klientelparteien nur wegen der Hürde
     if V[p] >= max(V.values(), default=0): return None   # v337 (54) wer Platz 1 erwartet, teilt seine Macht nicht ohne Not
     if KLIENTEL and TYP[p] == "Klientel": return None
     if all(LAGER[(p, q)] and BW[(p, q)] >= K('AUSL_NAEHE', 60) for q in partner): return "Nähe"
+    # Auslöser Platz 1 (Entscheidung vom 5. Dezember 2026). Partner im eigenen Lager, mit denen die Liste wahrscheinlich die größte
+    # wird, während keine Partei der Liste es allein wäre. Wer auf den Ersten aufspringt, ist kein Fall dafür. Er steht hinter redet
+    # wie die Nähe, nur die Not an der Hürde überspringt das Gespräch. Vorbilder Zionistische Union 2015 und Blau-Weiß 2019
+    if partner and all(LAGER[(p, q)] for q in partner):
+        Lp = [p] + list(partner)
+        if prang(listenstimmen(Lp)[0], [V[x] for x in P if x not in Lp])[0] > 0.5 \
+                and all(prang(V[y], [V[x] for x in P if x != y])[0] <= 0.5 for y in Lp): return "Platz 1"
     return None
 
 def dreieck_cdf(x):
@@ -368,6 +370,7 @@ def ereignis(seed, log=False):
                 if tuple(sorted(neu)) in versucht: continue
                 if not any(ausloeser(x, [y for y in neu if y != x]) for x in neu): continue
                 if not all(ausloeser(x, [y for y in neu if y != x]) for x in neu): continue   # v337 (61) jede Partei braucht einen eigenen Grund
+                GRUND[tuple(sorted(neu))] = {x: ausloeser(x, [y for y in neu if y != x]) for x in neu}   # nur Messung, für den Verlaufstest
                 for fr in (True, False):
                     werte = {x: summe(x, neu, fr, None) for x in neu}
                     own = min(werte[x] for x in L)
@@ -386,7 +389,10 @@ def ereignis(seed, log=False):
             for x in M:
                 v = werte[x] + hv(kopf, x)
                 schwelle = 5 if CH[x]["typ"] == "Strippenzieher" else 0
-                if schwelle - 15 <= v < schwelle:
+                if v < schwelle:
+                    # Ein Gegenangebot wird gemacht, wenn es die Lücke schließen kann (Entscheidung vom 5. Dezember 2026). Vorher gab
+                    # es eins nur von −15 bis 0. Schließen die Zugeständnisse die Lücke nicht, bleibt es beim Nein und nichts wird gebucht
+                    v0_ = v; fr0_ = fr; zug_ = []
                     # v338 (Lücke 270, Doc Antwort) das Gegenangebot verlangt mehr Plätze, die Spitze, eine Rotation an der Spitze der
                     # Liste oder im Amt des Ministerpräsidenten, eine Liste ohne statt mit Fraktion oder eine Zusage, bis zu 2 Runden wie
                     # in Block 1. Je Runde das Zugeständnis, das x am meisten bringt, solange der Geber nicht unter 0 fällt
@@ -413,10 +419,14 @@ def ereignis(seed, log=False):
                         g_, art, geber, kost = max(opts)
                         v += g_; erhalten.add(art)
                         if geber in w_: w_[geber] -= kost
-                        ZUGESTAENDNIS.setdefault((kneu, x), []).append((art, geber))
-                        if art == "platz": PLATZ_EXTRA[(kneu, x)] = PLATZ_EXTRA.get((kneu, x), 0) + 1   # v338 (Lücke 51) gesicherter Platz
+                        zug_.append((art, geber))
                         if art == "form": fr = not fr
-                    werte = w_
+                    if v >= schwelle:
+                        for art, geber in zug_:
+                            ZUGESTAENDNIS.setdefault((kneu, x), []).append((art, geber))
+                            if art == "platz": PLATZ_EXTRA[(kneu, x)] = PLATZ_EXTRA.get((kneu, x), 0) + 1   # v338 (Lücke 51) gesicherter Platz
+                        werte = w_
+                    else: v = v0_; fr = fr0_
                 elif "--poker" in sys.argv and v >= schwelle and tg(x, 1) >= 1.5 and min(werte[y] for y in L) > 0 \
                         and pfall(listenstimmen(L)[0]) > 0.05:   # v338 (Lücke 272) nur, wenn ohne ihn die Hürde der Liste nicht sicher ist
                     # Pokern (S): L braucht x für die Hürde, x verlangt Platz oder Rotation, der Kopf rechnet Erwartungswert

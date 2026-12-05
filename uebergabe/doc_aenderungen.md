@@ -334,10 +334,27 @@ Abschnitt Auslöser, neue Zeile nach Nähe.
 
 Neuer Text
 
-| Platz 1 | Partner im eigenen Lager, mit denen die Liste nach der eigenen Umfrage wahrscheinlich die größte wird (Chance über 50 %), während die Partei allein es nicht wäre. Für Klientelparteien gilt er nicht. Ob es sich lohnt, zeigt die Summe. Vorbilder sind die Zionistische Union 2015 und Blau-Weiß 2019 |
+| Platz 1 | Partner im eigenen Lager, mit denen die Liste nach der eigenen Umfrage wahrscheinlich die größte wird (Chance über 50 %), während keine Partei der Liste es allein wäre. Wer auf den Ersten aufspringt, ist kein Fall dafür. Der Auslöser steht hinter dem Gespräch wie die Nähe (wer nicht miteinander redet, hat ihn nicht), nur die Not an der Hürde überspringt das Gespräch. Für Klientelparteien gilt er nicht. Ob es sich lohnt, zeigt die Summe. Vorbilder sind die Zionistische Union 2015 und Blau-Weiß 2019 |
+
+Berichtigt am 5. Dezember 2026 (v82). In der ersten Fassung reichte es, dass die Partei selbst allein nicht Erste wäre, und der Auslöser stand vor dem Gespräch. Gemessen v83 (87 Wahlen 2019 bis 2022, Auslöser je Liste mitgeschrieben). Der Auslöser Platz 1 kommt in der berichtigten Fassung bei keiner einzigen Liste vor. Die Listen des Likud (32 von 87 Wahlen, v75 8 von 91, mit Otzma oder Yachad 10, v75 3) haben beim Likud alle den Auslöser Nähe, beim Partner Nähe (Kulanu 11, Yisrael Beiteinu 3) oder Hürde (Yachad, Abspaltungen). Sie entstehen nur, wenn der Likud in der eigenen Umfrage nicht Erster ist. Mehr geworden sind sie durch die neue Schätzung der Sitze (Zulauf zur großen Liste), nicht durch den Auslöser. Vorbild gibt es (Kulanu trat im September 2019 auf der Liste des Likud an), 32 von 87 ist aber mehr als in echt (1 von 5). Entscheidung offen, siehe Punkt 28.
 
 Warum. Die Parteien sahen beim Verhandeln weder den Zulauf zu einer großen Liste noch den Abfluss von kleinen. Eine Liste brachte ohne Not an der Hürde kaum Sitze, kostete den Kleineren aber die Spitze. Gemessen v81 gegen v80. Eine Mittepartei über 30 Sitze gibt es 2019 bis 2020 in 2 statt 0 von 36 Läufen, Meretz bleibt bis 2022 in 12 statt 3 Läufen eigenständig und ist 2019 in 18 statt 27 Läufen aufgegangen. Die Zahl der Wahlen 2019 bis 2022 bleibt bei Mitte 2. Der Zweig für die Rangchance im Code (20 und 10 Punkte für Platz 1 und 2) wurde wegen der Reihenfolge nie erreicht, im Doc steht nur der Wert der Fraktion (der Chef zählt die Sitze der Partner halb). Er bleibt unerreicht, die Chance auf Platz 1 und 2 steckt jetzt in der Chance, Kandidat zu werden.
 
 ## 26 Startwert der Hürdenchance aus echten Umfragen (nur Code)
 
 Zu Punkt 23. Bis zur ersten Wahl kommt die Chance zu scheitern für Meretz und Yachad aus den Umfragen vom Februar 2015 (Meretz etwa 4,1 %, Yachad etwa 3,5 %, nach Times of Israel vom 16. Februar 2015 und Americans for Peace Now vom 20. Februar 2015), für alle anderen aus dem Ergebnis. Am Ausgang der Startwahl ändert das nichts, weil die Eichung den Abzug ausgleicht.
+
+
+## 27 Gegenangebot, wenn es die Lücke schließen kann
+
+Abschnitt gemeinsame Listen (Block 3), Tabelle, Zeile Antwort.
+
+Alter Text
+
+wie in Block 1, ja ab 0, Gegenangebot von −15 bis 0, sonst nein, mit einem verdeckten Wert je Paar (siehe Wissen und Zufall).
+
+Neuer Text
+
+ja ab 0, mit einem verdeckten Wert je Paar (siehe Wissen und Zufall). Darunter macht der Gefragte ein Gegenangebot, wenn es die Lücke schließen kann, also wenn die Zugeständnisse seine Summe über 0 heben und die des Gebers nicht unter 0 drücken. Schließen sie die Lücke nicht, bleibt es beim Nein und nichts wird gebucht. Das gilt für alle Listen und Lager (Entscheidung vom 5. Dezember 2026). Der Strippenzieher sagt weiter erst ab +5 ja (so steht es im Code).
+
+Warum. Das Fenster von −15 bis 0 schnitt Fälle ab, in denen ein Platz an der Spitze oder eine Rotation viel wert ist. Block 1 und das Anwerben behalten ihr Fenster von −15 bis 0. Gemessen v82 gegen v81, eine Mittepartei über 30 Sitze 2019 bis 2020 in 3 statt 2 von 36 Läufen, Rotation weiter in 0 von 36.
