@@ -310,3 +310,16 @@ Teil A, Stand v81
 | Partei scheitert allein an der Hürde, obwohl eine Liste möglich war | nicht ausgewertet |
 | Bänder | 7 Werte außerhalb (arabisch 4, Likud 2015, 2019a, 2020). Der Likud liegt im Test tiefer, Mitte 27,6, 27,1, 27, 25,2, 24,2. Der Test zählt den Likud auf einer gemeinsamen Liste nur zu 70 % |
 | Listentest 2015 | Awoda mit Hatnua und Meretz jetzt in 53 % der Fälle, nur Awoda mit Hatnua in 47 % (vorher 39 zu 59). Prüfung im Test angepasst (mindestens ein Drittel) |
+
+Warum große Listen der Mitte trotzdem selten bleiben (Lauf 0, Ereignis Listen vom 19. November 2018, Skript uebergabe/diag/listen_mitte.py)
+
+| Schritt | Befund |
+| --- | --- |
+| Umfrage | Likud 20,1 %, Awoda 14,3, Kulanu 10,2, Yesh Atid 10,0, Hatnua 4,1 |
+| Auslöser | Platz 1 greift für Awoda mit Yesh Atid (22,6 %), mit Yesh Atid und Hatnua (28,6 %) und mit Yesh Atid und Kulanu (30,7 %) |
+| Summe mit allen Teilen | Awoda 85, Hatnua 33, Yesh Atid 15, alle im Plus |
+| Summe, wie verhandelt wird (Nähe, Lager und Inhalte zählen nur als Kosten) | Awoda 56, Hatnua −2, Yesh Atid −20 |
+| woran es scheitert | Lapid ist Egoist, die abgegebene Spitze kostet ihn 60 (20 mal 3). Ein Gegenangebot (Rotation, Plätze) gibt es nur von −15 bis 0, er steht bei −20 und sagt nein. Hatnua steht als Mitglied der alten Liste knapp unter 0, deshalb macht die Zionistische Union in Runde 2 kein Angebot mehr |
+| Kulanu | −63 mit Awoda, Kahlon sitzt in der Regierung des Likud |
+
+Die neue Schätzung bringt Yesh Atid in dieser Lage etwa 5 bis 10 Punkte. Es fehlen wenige Punkte bis zum Fenster für das Gegenangebot, in dem Lapid die Rotation bekäme wie 2019 von Gantz.
