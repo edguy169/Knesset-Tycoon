@@ -374,6 +374,28 @@ def ereignis(seed, log=False):
             erw = sitze([[x] for x in P if x not in L] + [list(L)])[0][tuple(L)]
             _, eig_ = listenstimmen(L); te_ = sum(eig_.values()) or 1.0
             w = {x: summe(x, tuple(L), fr, None) for x in L}
+            # Rückfallposition ist die beste Teilliste der alten Partner, die die Hürde schafft, nicht allein antreten (Entscheidung vom
+            # 5. Dezember 2026, für alle alten Listen). Eine Teilliste zählt, wenn sie die Hürde sicher schafft (Chance zu scheitern
+            # bis 5 %) und keines ihrer Mitglieder gegen allein antreten verliert. Wer die Teilliste anführen würde, auf der alten Liste
+            # aber nicht vorn steht, zieht den Wert der Spitze ab, gerechnet mit der Chance der Teilliste, beim Egoisten dreifach
+            SCHL_AKTIV.clear()
+            if len(L) > 2:
+                teil = {}
+                for n_ in range(2, len(L)):
+                    for S in itertools.combinations(L, n_):
+                        gs = listenstimmen(list(S))[0]
+                        if pfall(gs) > 0.05: continue
+                        ws = {x: summe(x, S, fr, None, voll=True) for x in S}
+                        if min(ws.values()) < 0: continue
+                        fu = max(S, key=lambda y: V[y])
+                        sp_ = {x: (K('SPITZE', 20) * (1 - pfall(gs)) * (3 if CH[x]["typ"] == "Egoist" else tg(x, 1)) if (x == fu and x != kopf_a) else 0.0) for x in S}
+                        # Die Teilliste ist nur dann eine Rückfallposition, wenn jedes ihrer Mitglieder mit ihr mindestens so gut
+                        # fährt wie mit der alten Liste, sonst kommt sie nicht zustande (v97 ohne diese Bedingung, fast jede Liste zerbrach)
+                        if any(ws[x] + sp_[x] < w[x] for x in S): continue
+                        for x in S:
+                            if x not in teil or ws[x] + sp_[x] > teil[x]: teil[x] = ws[x] + sp_[x]
+                w = {x: w[x] - max(0.0, teil.get(x, 0.0)) for x in L}
+            if key: SCHL_AKTIV[kL] = key
             if w[kopf_a] + hv(kopf_a, kopf_a) < 0: nein.append(kopf_a)
             for x in sorted((y for y in L if y != kopf_a), key=lambda y: -(eig_[y] / te_ - (key[y] if key else eig_[y] / te_))):
                 if nein: break
