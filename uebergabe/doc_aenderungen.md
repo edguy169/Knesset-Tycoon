@@ -635,3 +635,20 @@ Anteil der Stimmen für Listen unter der Hürde je Wahl, 2016 bis 2022, mit den 
 Für 2015 liegt das Spiel bei 5,1 % (echt gut 5,5 %, Ü Times of Israel). Der flachere Abzug lässt kaum mehr Stimmen unter der Hürde, das Spiel bleibt in beiden Fällen unter den echten Werten. Grund sind die fehlenden kleinen Parteien, nicht der Abzug.
 
 Berichtigung zu Punkt 35. Im vollen Verlaufstest zieht Meretz 2015 mit 1,6 Punkten in 18 von 36 Läufen ein, mit 1,0 in 17. Der Gewinn aus der kurzen Messung (28 bis 32 von 36) hat sich nicht bestätigt, sie rechnete ohne den Zufall am Wahltag und mehrere Läufe in einem Prozess. 1,6 bleibt gesetzt, weil es zu den Parteien passt und nicht schadet. Entscheidung offen.
+
+
+## 41 Anklage gegen den Chef des Verhandlers, wer außerhalb seines Lagers steht (zu Punkt 21, Entscheidung offen)
+
+Abschnitt wie Punkt 21.
+
+Alter Text (aus Punkt 21)
+
+zieht jede Partei außerhalb seines Lagers 30 ab
+
+Neuer Text
+
+zieht jede Partei 30 ab, die nach den Milieus nicht zu seinem Lager gehört, die selbst der andere Kandidat ist oder die dem anderen Kandidaten näher steht als ihm (Beziehungswert)
+
+Warum. Gemessen v95 (36 Läufe). Gegen Netanyahu wird in 33 Läufen ermittelt, Anklage in 23, vor 2022 in 14. In den drei Jahren nach der Anklage gibt es 1 bis 4 Wahlen, Mitte 2 (echt 4 bis 5). Der Likud führt 25 von 28 Regierungen dieser Zeit, 20 davon mit Zionistischer Union, Awoda oder Yesh Atid. Der Abzug griff bei ihnen nie. Das Lager wird nach den Milieus gerechnet, und danach zählen Zionistische Union (+0,31) und Yesh Atid zum Lager des Likud, außerhalb stehen nur Meretz und die Vereinte Liste.
+
+Gemessen v96. Der Likud führt nach einer Anklage noch 17 Regierungen, 8 davon mit Mitte-links (vorher 20), 9 führt eine andere Partei (vorher 3), 3 mal kommt keine Regierung zustande (vorher 0). Die Zahl der Wahlen in den drei Jahren danach bleibt bei Mitte 2. Die Regel wirkt jetzt, wie sie gemeint war, die Häufung der Wahlen erklärt sie aber nicht. Im Spiel entsteht dann eine Regierung ohne den Likud (wie in echt erst 2021).

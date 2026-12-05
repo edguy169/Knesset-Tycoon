@@ -82,6 +82,8 @@ def main(sw):
     res["wahlen"] = wahlen
     res["gescheitert"] = gescheitert
     res["listen_grund"] = gruende
+    res["verfahren"] = [x[0] + " " + x[1][:80] for x in s.chronik if "Anklage gegen" in x[1] or "Ermittlung" in x[1] or "Urteil" in x[1] or "Vergleich" in x[1]]
+    res["regierung_scheitert"] = [x[0] + " " + x[1][:120] for x in s.chronik if "verlässt die Koalition" in x[1] or "Misstrauen" in x[1] or "Haushalt" in x[1] and "scheitert" in x[1] or "löst sich auf" in x[1] and "Knesset" in x[1] or "Neuwahl" in x[1]]
     res["unter_huerde"] = unter
     _lu = [u[1].get("Likud") for u in s.umfragen if "2016-01" <= u[0] < "2018-07" and u[1].get("Likud") is not None]
     res["likud_umfrage_1618"] = round(sum(_lu) / len(_lu), 1) if _lu else None

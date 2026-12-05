@@ -353,3 +353,24 @@ Messfehler der neuen Zählung. Von 158 als gescheitert gezählten Listen hatten 
 Stand v87, 10 Werte außerhalb (arabisch 2019a, 2021, 2022, 2026, Likud 2019a und 2020, Haredim 2019a, 2019b, 2022, rechts 2022). Netanyahu gestürzt 10 von 36, Rotation 0, Wahlen 2019 bis 2022 Mitte 2 bis 3. Neu auffällig, Liste aus Otzma, UTJ und Yachad in 10 von 96 Wahlen.
 
 Nachtrag 8, Stand v88. Bewegung je Partei aus ihren öffentlichen Umfragen (Doc-Änderung 31, Entscheidung offen), die Listen von UTJ mit Otzma oder Yachad sind weg. Listen des Likud 13 von 90 Wahlen (in echt 1 von 5), Vorrang 1 damit erledigt, ohne dass an den Listen des Likud selbst etwas geändert wurde. 8 Werte außerhalb (arabisch 2019a, 2021, 2022, 2026, Haredim 2019a und 2019b, Likud 2020, rechts 2022). Wahlen 2019 bis 2022 Mitte 2 bis 3, Rotation 2 von 36, Mittepartei über 30 Sitze 1 von 36, Netanyahu gestürzt 9 von 36. Alle elf Einzeltests grün.
+
+
+## Nachtrag 9 zu v3, Folgeaufträge vom 5. Dezember abends (v89 bis v96)
+
+| Punkt | Ergebnis | Stand |
+| --- | --- | --- |
+| Neugründungen, O2 | nicht die Ursache (Doc-Änderung 34). Schwelle 40 allein bringt nichts | geklärt |
+| Bekannte wechseln statt zu gründen | behoben, wer gründen kann, wägt ab (Doc-Änderung 34) | Entscheidung offen |
+| Gründer zählte bei den Wählern nicht | Fehler im Code behoben (Doc-Änderung 38). Neue Partei je nach Gründer 4 bis 11 % statt immer 4,6 % | erledigt |
+| Gründung nach dem Doc | Chance auf die Hürde aus einer Probeumfrage, Schwelle 40 (Doc-Änderung 39). Gründungen bis April 2019 31 je 36 Läufe (vorher 17 bis 22), Barak 3 statt 12. Von 110 neuen Parteien ziehen 7 allein ein, 27 über eine Liste, 11 scheitern allein, 57 treten nicht an | gebaut, offen warum 57 nicht antreten |
+| Alter Schlüssel | gebaut (Doc-Änderung 32). In rund 60 % der Ereignisse zerbricht eine alte Liste, die arabische fast nie (84 zu 3) | Vorschlag Teilliste als Rückfallposition, nicht gebaut |
+| Bonus für das Amt zur Hälfte | gebaut (Doc-Änderung 33), Likud in Umfragen 2016 bis 2018 26,8 Sitze (echt 25,7) | Entscheidung offen |
+| Unsicherheit der Wähler 1,6 | gebaut (Doc-Änderungen 35 und 40). Kein Schaden, aber Meretz 2015 weiter in 17 bis 18 von 36 | Entscheidung offen |
+| Verlaufstest | nimmt jetzt das gezählte Ergebnis. Danach unterschätzen die Parteien hohes Risiko etwas (gerechnet 26, 46, 79 %, gescheitert 36, 58, 92 %, v93) | offen, Bewegung 1,3 neu ableiten |
+| Wahlen 2019 bis 2022 | Zahl aller Wahlen 2015 bis 2026 stimmt (Mitte 8, echt 7), die Häufung fehlt. Abzug bei Anklage griff nicht, berichtigt (Doc-Änderung 41), Wahlen danach weiter Mitte 2 | Ursache der fehlenden Häufung offen |
+| Haredim | Shas 7 und UTJ 7. Yachad hält rund ein Viertel der ultraorthodoxen Stimmen dauerhaft (138 Tausend gegen Shas 129 und UTJ 294 in Lauf 4, v93), in echt kehrten sie nach 2015 zu Shas zurück. Das Doc legt Yachad und Otzma zu einer Partei zusammen, im Code sind es zwei | gemessen, nichts geändert |
+| Parteiwechsel | 25 bis 37 je Lauf | nicht untersucht |
+| Rotation, Mittepartei über 30 Sitze | 1 und 2 von 36 | nicht untersucht |
+| Laufzeit Verlaufstest | etwa 18 Minuten seit der Probeumfrage | nah an der Grenze |
+
+Stand v96, 9 Werte außerhalb (arabisch 2019a, 2019b, 2021, 2022, 2026, Haredim 2019a und 2022, Likud 2020, rechts 2021). Netanyahu gestürzt 7 von 36. Alle elf Einzeltests grün.
