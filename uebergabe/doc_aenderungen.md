@@ -266,3 +266,13 @@ Warum. Entscheidung vom 5. Dezember 2026. Das Ansehen wird laut Doc bei den Wäh
 ## Ohne Änderung, Trennung einer Klientelpartei ab Beziehungswert −25 (getestet v74, zurückgenommen)
 
 Mit der Grenze −25 und „blockiert" auch bei einem Beziehungswert des Listenkopfs bis −50 verlässt Ra'am die Fraktion der Vereinten Liste in jedem geprüften Lauf, aber zur falschen Zeit (eine Woche nach dem Ereignis Listen und gleich nach der Wahl) und ohne Folgen. Die Liste tritt trotzdem gemeinsam an, die Regierung nimmt Ra'am nicht auf, es bleibt eine Nachverhandlung der Koalition je Fall. Der Grund liegt davor. Ra'am steht allein bei 2,4 % und käme nicht über die Hürde (echt 3,3 bis 3,8 %), ein Alleingang lohnt sich im Spiel deshalb nie. Die Regel ist wieder wie im Doc.
+
+## 20 Wahlbilanz bei der Herausforderung nur als Bonus
+
+Abschnitt Chef, Zeile Ausgang einer Herausforderung. Die Zeile bekam in der Runde davor den Zusatz zur Wahlbilanz (je Sitz ±1, höchstens 15). Er lautet jetzt
+
+Neuer Text
+
+Hat die Partei bei der letzten Wahl Sitze gewonnen, bekommt der Chef je Sitz 1 Punkt Zustimmung dazu, höchstens 15 (S). Verlorene Sitze ziehen nichts ab, sie machen ihn schon schwach und laden zur Herausforderung ein (siehe Gegen den Chef).
+
+Warum. Mit Abzug entschied die Bilanz die Abstimmung allein. Netanyahu (Zustimmung 78) verlor nach 7 bis 15 verlorenen Sitzen gegen Nachrücker mit 71 bis 74, in echt blieb er nach den Verlusten vom September 2019 und 2021 Chef. Netanyahu wird in 6 statt 13 bis 19 von 36 Läufen gestürzt (v75), der Test wertet das als im Rahmen.

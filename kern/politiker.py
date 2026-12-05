@@ -470,9 +470,11 @@ def abstimmung(s, partei, a, b, rnd, abzug=True):
     f = FRAKTION_DER_PARTEI.get(partei); stb = 0.0; ges = 0.0
     for m, an, w in gruppen(f):
         gg = s.gruppen_groll.get((f, m, an), 0.0) if abzug else 0.0
-        # Wahlbilanz des Chefs. Wer bei der letzten Wahl Sitze gewonnen hat, hat die Partei hinter sich, wer verloren hat, steht
-        # schwächer da, je Sitz 1 Punkt Zustimmung, höchstens 15 (S). Nur bei einer Herausforderung, nicht bei der Nachfolge
-        bil = max(-15.0, min(15.0, _sitz_bilanz(s, partei))) if abzug else 0.0
+        # Wahlbilanz des Chefs. Wer bei der letzten Wahl Sitze gewonnen hat, hat die Partei hinter sich, je Sitz 1 Punkt Zustimmung,
+        # höchstens 15 (S). Verlorene Sitze ziehen nichts ab, sie machen den Chef schon schwach und laden so zur Herausforderung
+        # ein (Doc Gegen den Chef). Mit Abzug entschied die Bilanz die Abstimmung allein, Netanyahu (Wert 78) verlor nach 7 bis 15
+        # verlorenen Sitzen gegen Nachrücker mit Wert 71. Nur bei einer Herausforderung, nicht bei der Nachfolge
+        bil = max(0.0, min(15.0, _sitz_bilanz(s, partei))) if abzug else 0.0
         za = zustimmung(a, m, an, gg) + bil + rnd.uniform(-5, 5); zb = zustimmung(b, m, an, 0, b["typ"] == "Strippenzieher") + rnd.uniform(-5, 5)
         ges += w; stb += w if zb > za else 0
     return stb > ges / 2
