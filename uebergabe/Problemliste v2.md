@@ -1,6 +1,6 @@
 # Problemliste v2 (Stand 5. Dezember 2026, Branch fable)
 
-Fortschreibung der Problemliste v1. Grundlage sind die Verlaufstests v50 bis v57 auf dem Branch fable (je 18 Läufe, Dateien unter uebergabe/berichte/) und die Prüfskripte unter uebergabe/diag/. Ü heißt belegt oder gemessen, S heißt frei gesetzt. Jede Änderung an Regeln steht als Suchen und Ersetzen in uebergabe/doc_aenderungen.md.
+Fortschreibung der Problemliste v1. Grundlage sind die Verlaufstests v50 bis v63 auf dem Branch fable (je 18 Läufe, v62 und v63 mit 36, Dateien unter uebergabe/berichte/) und die Prüfskripte unter uebergabe/diag/. Ü heißt belegt oder gemessen, S heißt frei gesetzt. Jede Änderung an Regeln steht als Suchen und Ersetzen in uebergabe/doc_aenderungen.md.
 
 ## Das Kritische zuerst
 
@@ -35,6 +35,8 @@ Fortschreibung der Problemliste v1. Grundlage sind die Verlaufstests v50 bis v57
 | 23 | neu, Haushalt über 3 % Defizit in fast jedem Jahr | gelöst | prüfen |
 | 24 | neu, Start-Eichung lief ohne die Teilung ähnlicher Parteien | gelöst | erledigt |
 | 25 | neu, Mitte-links fehlt nach dem Abklingen des Ausgangswerts | offen | hoch |
+| 26 | neu, Meretz scheitert schon 2015 an der Hürde | offen, zwei Varianten verworfen | hoch |
+| 27 | neu, der Likud zerfällt auf lange Sicht | offen | hoch |
 
 ## Was geändert wurde und was es brachte
 
@@ -49,7 +51,10 @@ Fortschreibung der Problemliste v1. Grundlage sind die Verlaufstests v50 bis v57
 | Kandidatengewicht 1,0 statt 2,3 (S) | ohne Ausgangswert mit Amtsbonus Fehler 97, Likud 31,9 % | Fehler 45, Likud 28,3 % |
 | Vorauswahl gegen jede Partei einer gemeinsamen Liste (Code wich vom Doc ab) | Likud mit UTJ verliert zusammen 1,5 Punkte | verliert 7 Punkte, die Verhandlung rechnet damit |
 | Start-Eichung am Ende des Moduls und mit Toleranz | Starttests test_wahl_2015 und test_listen_frei rot (auch auf main) | grün |
-| Wahlbilanz des Chefs und Politikerwert durch 5 bei der Chefwahl (S) | Netanyahu in 12 von 18 Läufen gestürzt | wird mit v57 gemessen |
+| Wahlbilanz des Chefs und Politikerwert durch 5 bei der Chefwahl (S) | Netanyahu vor 2019 in 4 bis 5 von 18 Läufen gestürzt, bis 2026 in 12 bis 15 | vor 2019 in 2, bis 2026 weiter in 10 von 18, jetzt aber fast nur nach schweren Wahlniederlagen |
+| Groll gegen die eigene Partei aus ihren Entscheidungen halb (S) | Likud ohne Sitz 2026 in 5 bis 7 von 18 Läufen | in 1 bis 5 von 18, Parteiwechsel je Lauf 42 bis 157 statt 68 bis 132 (kaum weniger) |
+| Verdruss dämpft die Empörung | arabische Listen Mitte 16, untere Grenze 14 | Mitte 15, untere Grenze 12 bis 13 |
+| Aufzählung der Minderheitsregierungen auf die 8 größten Partner begrenzt | ein Lauf mit 14 Fraktionen hing über 15 Minuten | 36 Läufe in 16,5 Minuten |
 
 ## 1 Kulanu
 
@@ -125,3 +130,33 @@ Offen. Der fehlende Teil sitzt bei den Pragmatischen der Traditionellen, der Per
 | uebergabe/diag/zufrieden.py | Zufriedenheit der Koalitionspartner mit den Meldungen der Woche |
 | uebergabe/diag/chefs.py, groll.py | Beliebtheit der Chefs, Quellen des Grolls |
 | uebergabe/diag/gegenprobe.py | Teile des Modells im laufenden Spiel abschalten |
+
+## Stand der Bänder im letzten Test (v62, 36 Läufe, Kandidatengewicht 1,0)
+
+| Größe | im Band | nicht im Band |
+| --- | --- | --- |
+| Lager rechts | alle 7 Wahlen | |
+| Likud | 2015, 2019b, 2021, 2022, 2026 | 2019a (obere Grenze 32,5 bei echt 35), 2020 (33 bei echt 36) |
+| Haredim | alle 6 Wahlen | |
+| arabische Listen | 2015, 2019b, 2020 | 2019a, 2021, 2022 (untere Grenze 12 bis 13 bei echt 10), 2026 (obere Grenze 16,5 bei echt 19) |
+| Wahlen 2016 bis 2018 und 2015 bis 2026 | ja | |
+| Wahlen 2019 bis 2022 | | Mitte 2, obere Grenze 4 bei echt 5 |
+| Rotation | | 2 von 36 |
+| Mittepartei über 30 Sitze | | 1 von 36 |
+| Parteien ohne Sitz | Likud bis 2022, Awoda, Shas, UTJ, Yisrael Beiteinu, Hadash und Ra'am bis 2022 | Yesh Atid (2019a 15, 2022 24, 2026 31 von 36), Meretz (fast immer), Tkuma und Otzma ab 2022, Likud 2026 (9 von 36) |
+
+Vergleich mit Kandidatengewicht 1,6 (v63, 36 Läufe). 8 statt 6 Werte außerhalb, Likud 2026 in der Mitte 8,7 statt 20. Das Gewicht bleibt bei 1,0.
+
+## 26 Meretz scheitert 2015 (neu)
+
+Wissen. Bei der Wahl 2015 im Spiel kommt Meretz nur in 4 von 18 Läufen in die Knesset (echt 5 Sitze, Ziel im Doc 85 %). In den Wochen vor der Wahl fällt Meretz von 3,9 auf 2,4 bis 3,2 %. Zwei Dinge wirken zusammen. Der Abzug an der Hürde (0,4 mal Chance zu scheitern) steht im Nutzen und wird bei Prinzipientreuen mit der Streuung 2,5 und bei Kompromisslosen mit 3 verstärkt. Und die Zionistische Union zieht im Rennen um das Amt, ihre Chance liegt in den Umfragen des Spiels bei 0,31 bis 0,38 statt 0,28 wie in der Eichung. Die Kompromisslosen des säkularen Zentrums können Meretz außerdem nicht wählen, weil Meretz bei Wirtschaft (−55) für sie jenseits der Schmerzgrenze liegt.
+
+Probiert. Abzug durch die Streuung geteilt (Meretz drin in 7 von 18, Yachad aber in 10 von 18 statt 1). Dazu die Eichung mit dem Abzug (Meretz 8 von 18, Yachad 15 von 18). Beides verworfen, weil Yachad dann zu oft hineinkommt und die Bänder schlechter wurden (v59).
+
+Gelernt. Eine Liste nahe der Hürde ist im Spiel fast immer ganz drin oder ganz draußen. Einmal draußen, kommt Meretz nie zurück (Sichtbarkeit, Abzug, Geld).
+
+## 27 Der Likud zerfällt auf lange Sicht (neu)
+
+Wissen. Bis etwa 2021 holt der Likud in den Wahlen des Spiels meist 26 bis 41 Sitze. Danach bricht er in einzelnen Läufen plötzlich ein (38 auf 19 auf 5), 2026 fehlt er in 9 von 36 Läufen. Der Ablauf ist immer ähnlich. Schwere Niederlage oder Tod des Chefs, Sturz, Austritte bekannter Politiker (oft zu Kulanu oder zum Jüdischen Heim), der neue Chef hat wenig Bekanntheit, Kulanu übernimmt Peripherie und Traditionelle, der Likud fällt an die Hürde und schließt sich Kulanu an.
+
+Offen. Die Bindung der Stammwähler hält das nicht auf (0,45 bis 0,9 im Nutzen). Zu prüfen sind eine stärkere Bindung (1,5), ob ein Anschluss der größeren an die kleinere Partei erlaubt sein soll, und warum Netanyahu selbst die Partei wechselt.
