@@ -650,6 +650,13 @@ def nachverhandlung(s, erweitern=False):
         """Ressorts in der Reihenfolge, in der sie abgegeben werden."""
         frei = [r for r, h in halter0.items() if h is None or h not in koal]
         schutz = V.wichtig(kopf)[0] if kopf in V.F else None
+        # Folgeauftrag zu v14, Punkt 3. Ausnahme aus dem Doc (Nachverhandlung), ein harter Chef gibt auch sein wichtigstes Ressort ab,
+        # wenn er so einen Rivalen los wird. Hart ist der Egoist, Rivale wie bei der Vergabe (führt einen Flügel an oder hat 80 % vom
+        # Politikerwert des Chefs und ist kein Loyalist). Vorbild Mai 2016, Verteidigung von Ya'alon an Lieberman. Schalter rivale_ressort
+        if schutz and "rivale_ressort" not in _MIb_aus():
+            from . import politiker as _POr
+            ch_ = _POr.chef(s, V.HAUPT.get(kopf)); inh_ = next((q for q in s.politiker if q.get("amt") == schutz and q.get("partei") == V.HAUPT.get(kopf) and q.get("status") == "aktiv"), None)
+            if ch_ and inh_ and inh_ is not ch_ and ch_["typ"] == "Egoist" and inh_["typ"] != "Loyalist" and (inh_.get("fluegel_anfuehrer") or _POr.pw(inh_) >= 0.8 * _POr.pw(ch_)): schutz = None
         pm = [r for r, h in halter0.items() if h == kopf and r != schutz and r not in frei]
         andere = sorted([x for x in koal[1:]], key=lambda x: -sum(1 for h in halter0.values() if h == x) / max(1, sz.get(x, 1)))
         rest = [r for x in andere for r, h in halter0.items() if h == x and r not in (V.BEDS.get(x) or [])]
