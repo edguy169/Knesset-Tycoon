@@ -436,7 +436,10 @@ def zustimmung(p, m, a_kurz, groll=0.0, stripp=False, partei=None):
     # Politikerwert durch 5 (S, vorher durch 10). Bekanntheit und Ansehen zählen so mehr als Milieu und Anteil. Mit durch 10 lagen
     # der Ministerpräsident (Wert 411) und ein Minister (362) nur 5 Punkte auseinander, bei ±5 Zufall je Gruppe, der Chef des Likud
     # wurde im Mittel 1,6 mal je Lauf gestürzt, Netanyahu in 12 von 18 Läufen (echt nie)
-    z = pw(p) / 5 + (20 if p["milieu"] == m else 0) + (10 if ANT_KURZ.get(p["anteil"]) == a_kurz else 0) - groll / 2
+    # Entscheidung W (Folgeauftrag zu v14). In der Abstimmung über den Vorsitz zählt Bekanntheit einfach und Beliebtheit dreifach (S),
+    # statt des Politikerwerts (3 mal Bekanntheit plus 2 mal Beliebtheit). Unter Parteimitgliedern kennt man alle. Schalter vorsitz_wert
+    wert_ = pw(p) if "vorsitz_wert" in W._os_aus() else (p["bek"] + 3 * p["bel"]) * 5 / 4
+    z = wert_ / 5 + (20 if p["milieu"] == m else 0) + (10 if ANT_KURZ.get(p["anteil"]) == a_kurz else 0) - groll / 2
     return z + (10 if stripp else 0) + naehe_gruppe(p, m, partei)
 
 def naehe_gruppe(p, m, partei):

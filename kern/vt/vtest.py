@@ -270,6 +270,10 @@ def angeklagt(f):
     name = (CH.get(f) or {}).get("name")
     return any(v[0] == name and v[1] == "Anklage" for v in getattr(sp, "verfahren", []))
 
+RESSORT_WERT = 5.0; MINDERHEIT_KOSTEN = 5.0   # (S) Entscheidung V
+RESSORT_AN = "ressort_wert" in (_os.environ.get("KT_AN") or "").split(",")   # V a nur mit KT_AN=ressort_wert, weil Yisrael Beiteinu damit 2015 eintritt (Gegenprobe rot)
+BODEN_AMT = "boden_amt" in (_os.environ.get("KT_AN") or "").split(",")   # Boden „nie schlechter als kein Amt“, nur mit KT_AN=boden_amt (bricht die Bildung 2015)
+RESSORT_ALT = "ressort_wert" in (_os.environ.get("KT_AUS") or "").split(",")
 def summe(f, kopf, combo, halter, gesetz, tol=(), tolq=()):
     set_reich(combo)
     """Summe für Partner f (oder den Verhandler, wenn f == kopf)."""
@@ -298,6 +302,7 @@ def summe(f, kopf, combo, halter, gesetz, tol=(), tolq=()):
     s = rw
     # Ressorts
     meine = [r for r, h in halter.items() if h == f]
+    _s_vor_amt = s
     if not tolerierer:
         rang = wichtig(f)
         if "--wunschabzug" in sys.argv and not (SOND[0] and "--sondohnewunsch" in sys.argv):
@@ -336,6 +341,15 @@ def summe(f, kopf, combo, halter, gesetz, tol=(), tolq=()):
             # Verhandler (S): auch er hat eine Erwartung, das Amt des Ministerpräsidenten zählt dabei als Gewicht KOPFG
             s += K('GEWICHT', 5) * (gew + KOPFG - sitzanteil * 20) * tg(f, 1)
     # Koalitionsgesetz
+    # Entscheidung V a (Folgeauftrag zu v14). Ein Ressort hat einen eigenen Wert, sein Gewicht mal RESSORT_WERT mal Ämtergewicht des Chefs
+    # (S). Der Block aus Wünschen, Anteil und Wert macht den Eintritt nie schlechter als kein Amt. Vorher zählte nur der Abstand zum
+    # gerechten Anteil, Tolerieren war für jede Partei besser als Eintreten. Schalter KT_AUS=ressort_wert
+    if not tolerierer and f != kopf and RESSORT_AN:
+        s += RESSORT_WERT * sum(GEWICHT[r] for r in meine if r in GEWICHT) * tg(f, 1)
+        if s < _s_vor_amt and BODEN_AMT: s = _s_vor_amt
+    # Entscheidung V b. Eine Minderheit kostet den Ministerpräsidenten, jedes Gesetz und jede Bestätigung hängt an Tolerierern, je Sitz,
+    # der zur Mehrheit fehlt (S)
+    if f == kopf and tolq and not RESSORT_ALT: s -= MINDERHEIT_KOSTEN * max(0, 61 - sum(SITZE[x] for x in combo))
     if gesetz:
         empf, g = gesetz
         if empf == f:
@@ -969,7 +983,7 @@ def formation_tol(seed, log=False):
                     antw[f] = "ja" if s >= ja else ("gegen" if s >= -15 else "nein")
                 for t in T:
                     s = s_tol(t, kopf, P, T, halter, gesetz) + hv(t, kopf); aufgedeckt.add((t, kopf))
-                    antw["~" + t] = "ja" if s >= 0 else ("ent" if s >= -15 else "nein")
+                    antw["~" + t] = "ja" if s >= 0 else ("ent" if (s >= -15 and RESSORT_ALT) else "nein")   # V b, eine Enthaltung trägt keine Minderheit mehr (S), Vorbild Lieberman Mai 2019
                 ja_s = sum(SITZE[x] for x in P) + sum(SITZE[t] for t in T if antw["~" + t] == "ja")
                 nein_s = 120 - sum(SITZE[x] for x in P) - sum(SITZE[t] for t in T) + sum(SITZE[t] for t in T if antw["~" + t] == "nein")
                 stimmen = (ja_s, nein_s)
