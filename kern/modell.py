@@ -266,15 +266,15 @@ class Modell:
         aus der Starttabelle."""
         D = self.D
         ki = np.zeros((len(GRUPPEN), len(PARTEIEN)))
-        for g, (m, a) in enumerate(GRUPPEN):
+        # Laufzeit: die Haltung einer Partei zu einem Kerninteresse ist für alle Gruppen dieselbe, sie wird je Kerninteresse und Partei
+        # einmal geholt und in derselben Reihenfolge wie vorher aufgezählt (gleiches Ergebnis)
+        for k in D["kerninteressen"]:
+            gi = np.array([g for g, (m, a) in enumerate(GRUPPEN) if m in k["milieus"]], dtype=int)
+            if not len(gi): continue
             for j, p in enumerate(PARTEIEN):
-                v = 0.0
-                for k in D["kerninteressen"]:
-                    if m not in k["milieus"]: continue
-                    h = KI_HALTUNG(k["gesetz"], p) if KI_HALTUNG else None
-                    if h is None: h = k["parteien"].get(KURZ.get(p), 0) * k["haltung_milieu"]
-                    v += h
-                ki[g, j] = v
+                h = KI_HALTUNG(k["gesetz"], p) if KI_HALTUNG else None
+                if h is None: h = k["parteien"].get(KURZ.get(p), 0) * k["haltung_milieu"]
+                ki[gi, j] += h
         return ki
 
     def _rest(self, P, issue, ok, ki, wts, okany=None, ohne_punkte=False):

@@ -33,7 +33,14 @@ def _chef(p):
     return A.D["CHEFS"].get(p) or CHEFS.get(p) or D["CHEFS"].get(p) or {"typ": "Loyalist", "anteil": "prinzipientreu"}
 def lagerwert(p, q):
     a, b = _wz(p), _wz(q)
-    return sum(a[m] * b[n] * REL[m][n] for m in MIL for n in MIL)
+    # Laufzeit: Glieder mit Anteil 0 tragen genau 0 bei und werden übersprungen, Reihenfolge und Ergebnis bleiben gleich
+    s = 0.0; bl = [(n, b[n]) for n in MIL if b[n]]
+    for m in MIL:
+        am = a[m]
+        if not am: continue
+        r = REL[m]
+        for n, bn in bl: s += am * bn * r[n]
+    return s
 def bw(p, q):
     if p == q: return 100
     d, k = A.achsabstand(p, q)
