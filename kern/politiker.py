@@ -468,6 +468,7 @@ def gruppen(f):
                 if y: y[2] += x[2]; x[2] = 0.0; break
     return [(m, a, w) for m, a, w in roh if w > 0]
 
+MP_BONUS = 15.0   # (S)
 def abstimmung(s, partei, a, b, rnd, abzug=True):
     """Gruppen stimmen ab (Chef). a ist der Amtsinhaber, b der Herausforderer. True, wenn b gewinnt."""
     f = FRAKTION_DER_PARTEI.get(partei); stb = 0.0; ges = 0.0
@@ -478,7 +479,10 @@ def abstimmung(s, partei, a, b, rnd, abzug=True):
         # ein (Doc Gegen den Chef). Mit Abzug entschied die Bilanz die Abstimmung allein, Netanyahu (Wert 78) verlor nach 7 bis 15
         # verlorenen Sitzen gegen Nachrücker mit Wert 71. Nur bei einer Herausforderung, nicht bei der Nachfolge
         bil = max(0.0, min(15.0, _sitz_bilanz(s, partei))) if abzug else 0.0
-        za = zustimmung(a, m, an, gg) + bil + rnd.uniform(-5, 5); zb = zustimmung(b, m, an, 0, b["typ"] == "Strippenzieher") + rnd.uniform(-5, 5)
+        # Bonus für den amtierenden Ministerpräsidenten (von Pascal entschieden, Folgeauftrag zu v7, Punkt 8, Wert S). Mit ihm verlöre
+        # die Partei das Amt, er bekommt so viel wie nach einem Wahlsieg höchstens (15 Punkte). Gilt für jeden, der das Amt hält
+        mp = MP_BONUS if (abzug and a.get("amt") == "Ministerpräsident" and "mp_bonus" not in W._os_aus()) else 0.0
+        za = zustimmung(a, m, an, gg) + bil + mp + rnd.uniform(-5, 5); zb = zustimmung(b, m, an, 0, b["typ"] == "Strippenzieher") + rnd.uniform(-5, 5)
         ges += w; stb += w if zb > za else 0
     return stb > ges / 2
 

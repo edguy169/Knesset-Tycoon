@@ -265,6 +265,7 @@ def woche(s):
     dax = {a: stroemung_wert(sa.get(a, [])) for a in "SNRWF"}
     pax = {a: sum(r[0] * 0.5 ** r[1] for r in po.get(a, [])) for a in "SNRWF"}
     sig = (round(delta), round(delta_a), tuple(round(dax[a]) for a in "SNRWF"), tuple(round(pax[a]) for a in "SNRWF"))
+    fluegel_verschieben(s, delta, dax)   # Flügel verschieben sich mit den Stimmungen (Punkt 5)
     if s.datum.day <= 7 and sig != getattr(s, "stroemung_gerechnet", None):
         for a in "SNRWF":
             mitte_alle = sum((s.spannen0[m][a][0] + s.spannen0[m][a][1]) / 2 for m in W.MIL) / len(W.MIL)
@@ -286,6 +287,7 @@ def woche(s):
             j = W.PARTEIEN.index(p)
             Z[_gruppen_von(r[0]), j] += LAUNE_WAHL * wert   # Laufzeit: alle Gruppen des Milieus auf einmal (gleiches Ergebnis)
     Z = Z + koalitionsaerger(s)                                # v338 (Lücke 88) Ärger über Koalitionspartner
+    Z = Z + ressort_haftung(s)                                 # Haftung für das Ressort (Punkt 7)
     Z = Z + koalitionserwartung(s)                             # erwartete Koalition bei der Wahlentscheidung (Entscheidung offen)
     from . import themen as TH
     Z = Z + TH.nutzen(s)                                       # aktuelle Themen
@@ -319,6 +321,77 @@ def regionales_personal(s):
             if mm == m: Z[g, j] += W.P["cw_" + a] * wert
     return Z
 
+
+# ---- Flügel verschieben sich (von Pascal gewünscht, Folgeauftrag zu v7, Punkt 5, Ausgestaltung Entscheidung offen, Werte S) ----
+# Muster und Tempo wie bei den Anteilen pragmatisch bis kompromisslos (Doc Laune und Tempo). Jede Woche wechselt der Bruchteil 0,4 %
+# je Punkt und Jahr vom verlierenden zum gewinnenden Flügel, die Anteile laufen zur Ruhelage zurück (Lücke halbiert sich in 4 Jahren),
+# die Ruhelage folgt den Erstwählern (2,5 % je Jahr). Die Punkte kommen aus den Stimmungen je Achse, die es schon gibt (Stimmung auf
+# Sicherheit nach Anschlägen und Krieg, Strömungen auf allen Achsen, etwa Richtung Verhandlungslösung nach einem Friedensprozess),
+# dazu drücken schlechte Lebenslagen (Wohnen, Inflation, Arbeitslosigkeit, Armut) auf der Achse Wirtschaft Richtung Sozialstaat.
+# Ein Flügel gewinnt, wenn er auf der Achse in der Richtung der Stimmung liegt: Punkte = Summe über die Achsen aus Gewicht der Achse
+# im Milieu mal Stimmung mal Lage des Flügels (Mitte seines Teils der Spanne gegen die Mitte der Spanne, −1 bis 1). Für alle Milieus
+# mit mehreren Flügeln gleich gerechnet, kein Flügel ist einzeln eingetragen
+LEBEN_W = 5.0   # (S) Punkte Stimmung Richtung Sozialstaat je voller Stufe Druck einer Lebenslage, wie die Strömung nach einer Krise
+def fluegel_verschieben(s, delta, dax):
+    if "fluegel_fluss" in W._os_aus(): return
+    D = W.M.D
+    if not hasattr(s, "fl_ruhe"): s.fl_ruhe = {m: [f["anteil"] for f in D["fluegel"][m]] for m in W.MIL}; s.fl_stand = {m: list(v) for m, v in s.fl_ruhe.items()}
+    from . import land as LD
+    neu = False
+    for m in W.MIL:
+        FL = D["fluegel"][m]
+        if len(FL) < 2: continue
+        try: dr = LD.druck_milieu(s, m); leben = sum(dr.get(k, 0.0) for k in ("wohnen", "inflation", "arbeitslos", "armut"))
+        except Exception: leben = 0.0
+        stimmung = {a: dax.get(a, 0.0) for a in "SNRWF"}; stimmung["S"] += delta; stimmung["W"] -= LEBEN_W * leben
+        z = []
+        for fl in FL:
+            x = 0.0
+            for a in "SNRWF":
+                lo, hi = s.spannen0[m][a] if hasattr(s, "spannen0") else D["spannen"][m][a][:2]
+                t0, t1 = fl.get("teil", {}).get(a, (0.0, 1.0))
+                x += D["gewichte"][m][a] / 100 * stimmung[a] * ((t0 + t1) - 1.0)   # Mitte des Teils gegen Mitte der Spanne, −1 bis 1
+            z.append(x)
+        for i in range(len(FL)):
+            for j in range(i + 1, len(FL)):
+                d = z[i] - z[j]; gew, verl = (i, j) if d > 0 else (j, i)
+                fluss = FL[verl]["anteil"] * 0.004 * abs(d) / 52
+                FL[verl]["anteil"] -= fluss; FL[gew]["anteil"] += fluss
+        f = 1 - 0.5 ** (1 / (4 * 52))
+        for i, fl in enumerate(FL): fl["anteil"] += f * (s.fl_ruhe[m][i] - fl["anteil"])
+        if max(abs(fl["anteil"] - s.fl_stand[m][i]) for i, fl in enumerate(FL)) >= 0.005:
+            s.fl_stand[m] = [fl["anteil"] for fl in FL]; neu = True
+    if neu: W.setze_listen(getattr(s, "listen", None) or W._START_LISTEN)
+
+# ---- Haftung für das Ressort (von Pascal entschieden, Folgeauftrag zu v7, Punkt 7, Werte S) ----
+# Die Partei, die das zuständige Ressort führt, haftet bei den Wählern für eine schlechte Kennzahl in ihrem Bereich. Zuständig sind die
+# Ressorts der Gesetze, mit denen sich die Kennzahl verbessern lässt (land.VERBESSERT), zu gleichen Teilen je Gesetz. Größe: 15 Punkte
+# Ärger bei vollem Druck der Kennzahl im Milieu (land.druck_milieu, 0 bis 1) mal Gewicht der Kennzahl im Milieu (land.KZ_GEWICHT),
+# bei der Wahl mal Nutzen je Punkt Laune wie bei der Partei des Regierungschefs. Ein Ressort ohne Halter führt der Regierungschef
+HAFT_PUNKTE = 15.0   # (S)
+def ressort_haftung(s):
+    Z = np.zeros((len(W.GRUPPEN), len(W.PARTEIEN)))
+    koal = tuple(s.regierung.get("koalition") or ())
+    if "haftung" in W._os_aus() or not koal or s.regierung.get("uebergang"): return Z
+    from . import land as LD
+    halter = s.regierung.get("ressorts") or {}
+    log = {}
+    for m in W.MIL:
+        try: d = LD.druck_milieu(s, m)
+        except Exception: continue
+        gi = _gruppen_von(m)
+        for k, x in d.items():
+            gew = LD.KZ_GEWICHT.get(k, {}).get(m, 0.0)
+            if x <= 0 or gew <= 0: continue
+            ress = [A.G[g]["ressort"] for g, _ in LD.VERBESSERT.get(k, []) if g in A.G]
+            for r in ress:
+                f = halter.get(r) or koal[0]
+                for p in _V.MITGLIEDER.get(f, [_V.HAUPT.get(f)]):
+                    if p in W.PARTEIEN:
+                        w = HAFT_PUNKTE * x * gew / len(ress)
+                        Z[gi, W.PARTEIEN.index(p)] -= LAUNE_WAHL * w; log[(p, k)] = log.get((p, k), 0.0) + w
+    s.haftung_stand = {f"{p}|{k}": round(v, 2) for (p, k), v in log.items()}
+    return Z
 
 # ---- Bindung mit Bedingung (Folgeauftrag zu v7, Punkt 3, von Pascal gewünscht, Werte S, Entscheidung offen) ----
 # Doc (Pragmatisch, prinzipientreu und kompromisslos): Pragmatische nehmen Zugeständnisse hin, Prinzipientreue bestrafen Koalitionen mit
@@ -484,3 +557,5 @@ def ruhelage_jahr(s):
     for m in W.MIL:
         an = W.M.D["anteile"][m]; rl = s.ruhelage[m]
         for a in ANT: rl[a] += 0.025 * (an[a] - rl[a])
+        if hasattr(s, "fl_ruhe"):   # die Ruhelage der Flügel folgt den Erstwählern genauso (Punkt 5)
+            for i, fl in enumerate(W.M.D["fluegel"][m]): s.fl_ruhe[m][i] += 0.025 * (fl["anteil"] - s.fl_ruhe[m][i])
