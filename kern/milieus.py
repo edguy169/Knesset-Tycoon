@@ -369,27 +369,39 @@ def fluegel_verschieben(s, delta, dax):
 # Ärger bei vollem Druck der Kennzahl im Milieu (land.druck_milieu, 0 bis 1) mal Gewicht der Kennzahl im Milieu (land.KZ_GEWICHT),
 # bei der Wahl mal Nutzen je Punkt Laune wie bei der Partei des Regierungschefs. Ein Ressort ohne Halter führt der Regierungschef
 HAFT_PUNKTE = 15.0   # (S)
-def ressort_haftung(s):
-    Z = np.zeros((len(W.GRUPPEN), len(W.PARTEIEN)))
-    koal = tuple(s.regierung.get("koalition") or ())
-    if "haftung" in W._os_aus() or not koal or s.regierung.get("uebergang"): return Z
+def ressort_druck(s):
+    """Druck schlechter Kennzahlen je Ressort und Milieu (0 bis etwa 1 je Kennzahl, mal Gewicht der Kennzahl im Milieu, mal Anteil
+    des Ressorts an den Gesetzen, mit denen sich die Kennzahl verbessern lässt). Rückgabe {(Ressort, Milieu, Kennzahl): Wert}."""
     from . import land as LD
-    halter = s.regierung.get("ressorts") or {}
-    log = {}
+    out = {}
     for m in W.MIL:
         try: d = LD.druck_milieu(s, m)
         except Exception: continue
-        gi = _gruppen_von(m)
         for k, x in d.items():
             gew = LD.KZ_GEWICHT.get(k, {}).get(m, 0.0)
-            if x <= 0 or gew <= 0: continue
+            if gew <= 0: continue
             ress = [A.G[g]["ressort"] for g, _ in LD.VERBESSERT.get(k, []) if g in A.G]
-            for r in ress:
-                f = halter.get(r) or koal[0]
-                for p in _V.MITGLIEDER.get(f, [_V.HAUPT.get(f)]):
-                    if p in W.PARTEIEN:
-                        w = HAFT_PUNKTE * x * gew / len(ress)
-                        Z[gi, W.PARTEIEN.index(p)] -= LAUNE_WAHL * w; log[(p, k)] = log.get((p, k), 0.0) + w
+            for r in ress: out[(r, m, k)] = out.get((r, m, k), 0.0) + x * gew / len(ress)
+    return out
+
+def ressort_haftung(s):
+    """Entscheidung von Pascal vom 6. Dezember 2026 (zu Bericht v8): gehaftet wird nur für die Verschlechterung seit Amtsantritt. Der
+    Stand der Kennzahl an dem Tag, an dem die Fraktion das Ressort übernimmt, ist ihr Bezugswert (KT_AUS=haft_stand: ohne Bezugswert)."""
+    Z = np.zeros((len(W.GRUPPEN), len(W.PARTEIEN)))
+    koal = tuple(s.regierung.get("koalition") or ())
+    if "haftung" in W._os_aus() or not koal or s.regierung.get("uebergang"): return Z
+    halter = s.regierung.get("ressorts") or {}
+    basis = s.__dict__.setdefault("haft_basis", {}); log = {}
+    for (r, m, k), x in ressort_druck(s).items():
+        f = halter.get(r) or koal[0]
+        b = basis.get((r, m, k))
+        if b is None or b[0] != f: b = basis[(r, m, k)] = (f, x)
+        d = x if "haft_stand" in W._os_aus() else max(0.0, x - b[1])
+        if d <= 0: continue
+        gi = _gruppen_von(m)
+        for p in _V.MITGLIEDER.get(f, [_V.HAUPT.get(f)]):
+            if p in W.PARTEIEN:
+                Z[gi, W.PARTEIEN.index(p)] -= LAUNE_WAHL * HAFT_PUNKTE * d; log[(p, k)] = log.get((p, k), 0.0) + HAFT_PUNKTE * d
     s.haftung_stand = {f"{p}|{k}": round(v, 2) for (p, k), v in log.items()}
     return Z
 

@@ -71,13 +71,15 @@ def wer_waehlt_wen(W, MM, R):
     Z, NR = "Säkulares Zentrum", "Nationalreligiöse"
     d = zelle(Z, "Friedenslager", "prag"); pruef("Friedenslager pragmatisch, Arbeitspartei vorn", max(d, key=d.get) == "Awoda", kurz(d, ["Awoda", "Meretz", "Hatnua", "Yesh Atid"]))
     d = zelle(Z, "Friedenslager", "kompr"); pruef("Friedenslager kompromisslos, Meretz vorn", max(d, key=d.get) == "Meretz", kurz(d, ["Meretz", "Awoda", "Hatnua"]))
-    d = fluegel(Z, "Liberale Mitte"); vorn = sorted(d, key=d.get, reverse=True)[:3]
-    pruef("Liberale Mitte, Yesh Atid, Kulanu und Hatnua vorn", set(vorn) == {"Yesh Atid", "Kulanu", "Hatnua"}, kurz(d, ["Yesh Atid", "Kulanu", "Hatnua", "Awoda", "Meretz", "Likud"]))
+    # Entscheidung von Pascal vom 6. Dezember 2026 (zu Bericht v8): Yesh Atid vorn, Hatnua vor Meretz und Likud. Kulanu ist dort nicht zu Hause
+    d = fluegel(Z, "Liberale Mitte")
+    pruef("Liberale Mitte, Yesh Atid vorn, Hatnua vor Meretz und Likud", max(d, key=d.get) == "Yesh Atid" and d["Hatnua"] > max(d["Meretz"], d["Likud"]), kurz(d, ["Yesh Atid", "Hatnua", "Meretz", "Likud", "Awoda", "Kulanu"]))
     JH, TK, LI, OT = "Jüdisches Heim", "Tkuma", "Likud", "Otzma"
     d = gruppe(NR, "prag"); pruef("Nationalreligiöse pragmatisch", d[JH] > d[LI] > d[TK] and d[OT] <= 0.5 * d[TK], kurz(d, [JH, LI, TK, OT]))
     d = gruppe(NR, "prinz"); pruef("Nationalreligiöse prinzipientreu", d[JH] > d[TK] and d[TK] >= d[LI] - 2.0 and d[OT] <= 0.75 * min(d[TK], d[LI]), kurz(d, [JH, TK, LI, OT]))
     d = gruppe(NR, "kompr"); pruef("Nationalreligiöse kompromisslos", abs(d[TK] - d[JH]) <= 10.0 and min(d[TK], d[JH]) > d[OT] > d[LI] and d[LI] <= 10.0, kurz(d, [TK, JH, OT, LI]))
-    d = fluegel(NR, "Kahanisten"); pruef("Kahanisten, Otzma vorn", max(d, key=d.get) == OT, kurz(d, [OT, JH, TK, LI]))
+    # Entscheidung von Pascal vom 6. Dezember 2026 (zu Bericht v8): gemessen wird bei den kompromisslosen Kahanisten
+    d = zelle(NR, "Kahanisten", "kompr"); pruef("Kahanisten kompromisslos, Otzma vorn", max(d, key=d.get) == OT, kurz(d, [OT, JH, TK, LI]))
     return z, f_
 if __name__ == "__main__":
     z, f, land = pruefen("-v" in sys.argv)

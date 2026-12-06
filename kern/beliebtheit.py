@@ -49,6 +49,7 @@ def woche(s):
         if l - s.laune_vorher >= 2: stoss(mp, 1)
         elif l - s.laune_vorher <= -2: stoss(mp, -1)
     s.laune_vorher = l
+    ministerbilanz(s)
     # Abnutzung, je volles Jahr im Amt −1 im Ruhewert, höchstens 10, ohne Amt +1 im Jahr zurück
     for p in aktive(s):
         if p.get("amt") == "Ministerpräsident":
@@ -98,3 +99,27 @@ def koalition_verhasst(s):
             if q == f: continue
             if any(A.REL[m].get(z, 0) <= -2 for m in A.ZIEL.get(p, []) for z in A.ZIEL.get(_V.HAUPT[q], [])):
                 stoss(ch, -10); break
+
+MINISTER_STOSS = 20.0   # (S) Punkte Ansehen je voller Stufe Druck einer Kennzahl seines Ressorts
+def ministerbilanz(s):
+    """Entscheidung von Pascal vom 6. Dezember 2026 (zu Bericht v8, Entscheidung 9). Das Ansehen eines Ministers reagiert auf die
+    Kennzahlen seines Ressorts, gezählt wird nur die Veränderung seit seinem Amtsantritt, Monat für Monat. Verschlechtert sich der Druck
+    (Mittel über die Milieus nach Größe, mit dem Gewicht der Kennzahl im Milieu), bekommt er einen Stoß von minus 20 Punkten je voller
+    Stufe (S), verbessert er sich, die Hälfte davon nach oben (Freude halb wie bei der Laune), aber nie über den Stand beim Amtsantritt
+    hinaus. Gilt für alle Minister, über den Kandidaten wirkt es auf die Partei, wenn der Minister ihr Chef ist."""
+    if "ministerbilanz" in W._os_aus(): return
+    from . import milieus as MI
+    from .politiker import aktive
+    A = sys.modules["abgeleitet"]
+    gm = {m: sum(R["wb"] * R["anteile"][m] for R in W.M.D["regionen"].values()) for m in W.MIL}; tot = sum(gm.values()) or 1.0
+    dr = {}
+    for (r, m, k), x in MI.ressort_druck(s).items(): dr[r] = dr.get(r, 0.0) + gm[m] / tot * x
+    for p in aktive(s):
+        r = p.get("amt")
+        if r not in A.RESSORTS: p.pop("amt_druck", None); continue
+        x = dr.get(r, 0.0); st = p.get("amt_druck")
+        if not st or st[0] != r: p["amt_druck"] = [r, x, x]; continue   # Ressort, Stand beim Amtsantritt, letzter Stand
+        alt = max(st[2], st[1]); neu = max(x, st[1])                    # nur der Teil über dem Stand beim Amtsantritt
+        d = neu - alt
+        if abs(d) > 1e-9: stoss(p, -MINISTER_STOSS * d if d > 0 else -0.5 * MINISTER_STOSS * d)
+        st[2] = x

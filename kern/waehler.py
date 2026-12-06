@@ -433,6 +433,7 @@ def neue_partei(name, position, zielmilieus, mutter=None, gruppen_milieus=(), bi
     PARTEI_ASC[name] = asc
     _mm.P_LISTE = np.zeros(len(PARTEIEN), int); globals()["P_LISTE"] = _mm.P_LISTE
 
+PROBE_AN = [None]; PROBE_AUS = [None]   # vom Modul politiker gesetzt
 def probeumfrage(position, ziel, kand, mutter, gruppen_milieus, listen):
     """v338 (Befund 121, Entscheidung 4.12.) Probeumfrage für eine Partei, die es noch nicht gibt, mit Position, Zielmilieus und
     Spitzenkandidat. Sie wird nur für die Rechnung eingefügt und danach ganz entfernt. Gibt ihre Sitze zurück."""
@@ -442,12 +443,17 @@ def probeumfrage(position, ziel, kand, mutter, gruppen_milieus, listen):
     alt = dict(PAARE=list(PAARE), VG=np.array(VG, float), ZUSATZ=ZUSATZ, ASC=ASC_AKTUELL, R=getattr(M, "R", None), FL={k: v.copy() for k, v in BIND_FL.items()})
     try:
         neue_partei(name, position, ziel, mutter=mutter, gruppen_milieus=gruppen_milieus)
+        # Die Probepartei bekommt ihre Haltung zu den Kerninteressen nach derselben Regel wie eine gegründete Partei (Haltung neuer
+        # Parteien). Vorher stand sie bei allen Kerninteressen auf 0 und lag damit in jedem Milieu 0,30 bis 0,45 Nutzen hinter jeder
+        # bestehenden Partei, die Probeumfrage zeigte Gantz bei 6 Sitzen (Folgeauftrag zu v8, Punkt 2)
+        if PROBE_AN[0] and "probe_ki" not in _os_aus(): PROBE_AN[0](name, position, ziel, mutter)
         _mm.KANDIDATEN[name] = kand; _mm.KAND_POS[name] = dict(position)
         CHEF_AKTUELL[name] = tuple(kand)   # der Kandidat der Probepartei zählt mit seinen eigenen Werten
         L2 = {L: list(ps) for L, ps in listen.items()}; L2[name] = [name]
         a, _ = anteile_land(asc=setze_listen(L2))
         return 120 * a.get(name, 0.0) * (1 - ANDERE_ANTEIL)   # Sitze nach Anteil, ohne die Hürde (Ü, wie eine Sitzschätzung)
     finally:
+        if PROBE_AUS[0]: PROBE_AUS[0](name)
         if name in PARTEIEN: PARTEIEN.remove(name)
         M.D["positionen"].pop(name, None); _mm.ZIELMILIEUS.pop(name, None); _mm.KURZ.pop(name, None)
         for k in M.D["kerninteressen"]: k["parteien"].pop(name, None)
@@ -558,7 +564,10 @@ def bindung_nach_wahl(listen, ohne_sitz=()):
             ps_ = PARTEIEN[:R["share_PF"].shape[2]]; lv = [liste_von.get(p, p) for p in ps_]
             gl = np.array([[1.0 if lv[i] == lv[j] else 0.0 for i in range(len(ps_))] for j in range(len(ps_))])
             sh = np.array([R["share_PF"][GRUPPEN.index((m, a)), :nf, :] for a in ANT])   # (3, F, P)
-            anr = sh @ gl.T; top = anr.max(-1)   # Stimmen der Liste zählen bei jeder Partei der Liste
+            # Entscheidung von Pascal vom 6. Dezember 2026 (zu Bericht v8). Stimmen für eine gemeinsame Liste stärken nur die Bindung an
+            # den Partner, den der Wähler auf der Liste nimmt (das Modell kennt den Anteil je Partner). Vorher zählten sie bei allen
+            # Partnern, die Liste war dann in jeder Zelle die stärkste und drückte das Ziel aller anderen Parteien
+            anr = (sh @ gl.T) if "liste_alle" in _os_aus() else sh; top = anr.max(-1)
             for j, p in enumerate(ps_):
                 ziel = np.where(top > 0, anr[:, :, j] / np.where(top > 0, top, 1.0), 0.0)
                 if p in ohne_sitz: ziel = np.zeros_like(ziel)

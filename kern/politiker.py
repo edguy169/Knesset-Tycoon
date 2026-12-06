@@ -865,6 +865,19 @@ def neue_partei_anlegen(s, name, f, fluegel_gruppen, fuehrer, gew=None, ziel=Non
     W.setze_listen(s.listen)
 
 # ---- Gründung durch Parteilose und aus einem Milieu (Dynamisches Parteiensystem) ----
+def _probe_an(name, position, ziel, mutter=None):
+    """Meldet die Probepartei für die Dauer der Probeumfrage mit Position, Zielmilieus und Stufen an und setzt ihre Haltung zu den
+    Kerninteressen wie bei einer Gründung (parteien.haltung_neu)."""
+    from . import parteien as PA
+    A.POS[name] = {a: float(position[a]) for a in "SNRWF"}; A.ZIEL[name] = list(ziel)
+    A.D["ST"][name] = stufen_neu(A.POS[name], list(ziel), None)
+    PA.haltung_neu(name, mutter)
+def _probe_aus(name):
+    A.POS.pop(name, None); A.ZIEL.pop(name, None); A.D["ST"].pop(name, None)
+    for g in A.KI: A.KI[g].pop(name, None)
+    A.wr_leeren()
+W.PROBE_AN[0] = _probe_an; W.PROBE_AUS[0] = _probe_aus
+
 def luecke(s):
     """Je Gruppe der Anteil der Wähler, für den keine Partei in den Schmerzgrenzen liegt, in Sitzen (Übergang: Gewicht der Gruppe im Land)."""
     V = W.V; ok = V["ok"]; wts = V["wts"]; out = {}
