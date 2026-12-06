@@ -244,8 +244,16 @@ def kalibrieren(s):
         a_ = START_UMFRAGE.get(L, 100 * float(ziel.get(L, 0.0)))
         pf = 0.5 * (1 + _m.erf((_SZe.HUERDE * 100 - a_) / (W.WIRK_SD * _m.sqrt(2))))
         for q in ps: W.WIRK[q] = -0.4 * pf; W.RETT[q] = pf * (1 - pf)
+    # Die erwartete Koalition (milieus.koalitionserwartung) wirkt schon bei der Startwahl und gehört deshalb in die Eichung. Der übrige
+    # Zusatznutzen (Laune, Themen) ist beim Start noch nicht gerechnet
+    _zus_alt = W.ZUSATZ
+    if W.ZUSATZ is None:
+        try:
+            from . import milieus as _MIk; W.ZUSATZ = _MIk.koalitionserwartung(s)
+        except Exception: W.ZUSATZ = None
     for _ in range(30):   # v338 (Befund 106) mehr Schritte, der Bonus für das Amt verschiebt die Ausgangswerte stärker
         if W.eich_schritt(ziel) <= W.EICH_TOLERANZ: break
+    W.ZUSATZ = _zus_alt
     W.PARTEI_ASC.clear(); W.PARTEI_ASC.update(W._partei_asc())
     if reset._SNAP is not None:
         reset._SNAP[0][("W", "PARTEI_ASC")] = copy.deepcopy(W.PARTEI_ASC); reset._SNAP[0][("W", "ASC_START")] = copy.deepcopy(W.ASC_START)
