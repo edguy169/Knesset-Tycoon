@@ -1990,7 +1990,7 @@ Messung v127. Alle Listen innerhalb 1 Sitz in 28 von 36 Läufen (v126 24), Likud
 
 ## 113 Gemessen, Ursache der Parteiwechsel (Rückfrage zu v13, ohne Doc-Text)
 
-Zahl. Benannte Politiker wechseln in v127 28 bis 87 mal je Lauf die Partei, Mitte 45, also knapp 4 im Jahr. 716 von 1054 Personen je Lauf wechseln einmal, 290 zwei- bis dreimal, 48 viermal oder öfter. 17 % der Wechsel nehmen den vorigen zurück. Häufigstes Paar Likud und Kulanu (355 von 1602).
+Zahl. Benannte Politiker wechseln in v127 28 bis 87 mal je Lauf die Partei, Mitte 45, also knapp 4 im Jahr. Von 1054 Fällen (Person in einem Lauf, alle 36 Läufe zusammen) wechseln 716 einmal, 290 zwei- bis dreimal, 48 viermal oder öfter. 17 % der Wechsel nehmen den vorigen zurück. Häufigstes Paar Likud und Kulanu (355 von 1602).
 
 Weg der Wechsel benannter Politiker (Läufe 3 und 19, uebergabe/diag/parteiwechsel.py).
 
