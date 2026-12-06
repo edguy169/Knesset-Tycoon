@@ -1165,7 +1165,7 @@
   "Säkulares Zentrum": [
    {
     "name": "Friedenslager",
-    "anteil": 0.5,
+    "anteil": 0.4,
     "richtung": {
      "W": -1,
      "R": -1,
@@ -1198,7 +1198,7 @@
    },
    {
     "name": "Liberale Mitte",
-    "anteil": 0.5,
+    "anteil": 0.6,
     "richtung": {
      "W": 1,
      "R": -1,

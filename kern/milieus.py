@@ -69,6 +69,69 @@ def beschluss(s, g, vorher):
         if abs(reiz) > 0.05: s.reize.append([m, reiz, "regierung", 0.0, None, "beschluss"])   # v337 Herkunft für Proteste
         if reiz < 0: s.__dict__.setdefault("_beschluss_aerger", {})[m] = -reiz   # v338 (Lücke 43) für die Enttäuschung
 
+# ---- Erwartete Koalition bei der Wahlentscheidung (Idee von Pascal, Ausgestaltung Entscheidung offen, Werte S, 6. Dezember 2026) ----
+# Doc (Teilung pragmatisch bis kompromisslos): Prinzipientreue bestrafen Koalitionen mit Gegnern, Kompromisslose lehnen sie ab. Der
+# Wähler rechnet das schon vor der Wahl ein. Loswerden will eine Gruppe den Kandidaten, zu dessen Partei ihr Verhältnis schlechter
+# ist. Für jede Partei schätzt sie aus öffentlich Bekanntem, wie wahrscheinlich die in eine Regierung dieses Kandidaten geht, und
+# zieht das vom Nutzen ab, Prinzipientreue halb, Kompromisslose ganz, Pragmatische gar nicht. Gerechnet wird zu den Terminen der
+# öffentlichen Umfragen.
+KOAL_ERW = 0.6          # Abzug im Nutzen bei sicherer Koalition mit dem Kandidaten des anderen Lagers, für Kompromisslose (S)
+KOAL_ERW_ANT = {"prag": 0.0, "prinz": 0.5, "kompr": 1.0}
+KOAL_ERW_SKALA = 15.0   # Punkte der öffentlichen Summe je Schritt der Wahrscheinlichkeit (S)
+# Wer bis 2015 unter welchem Lager regiert hat (öffentlich, S aus der Geschichte): unter dem Likud Arbeitspartei (2009), Hatnua und
+# Yesh Atid (2013), dazu die rechten und religiösen Partner. Unter der Arbeitspartei (1992, 1999) Meretz, Shas und UTJ. Meretz nie unter dem Likud
+KOAL_GESCHICHTE_2015 = {("ZU", "Likud"), ("YA", "Likud"), ("Shas", "Likud"), ("UTJ", "Likud"), ("JH", "Likud"), ("YB", "Likud"),
+                        ("Meretz", "ZU"), ("Shas", "ZU"), ("UTJ", "ZU")}
+
+def koalition_wahrscheinlich(s, f, k):
+    """Öffentliche Schätzung, dass Fraktion f in eine Regierung des Kandidaten k geht. Regierungswille (Parteityp, Typ des Chefs,
+    Lager, Anklage), Beziehungswert und Groll wie in der Koalitionssumme, ohne verdeckten Wert, dazu die Geschichte (+20 wer gerade
+    unter ihm regiert, +10 wer es früher tat)."""
+    if f == k: return 1.0
+    if f not in _V.F or k not in _V.F: return 0.0
+    p = _V.HAUPT[f]; typ = _V.CH[f]["typ"]
+    x = {"Klientel": 20, "Brücke": 20, "Programm": 0, "Personen": 0, "Protest": -20}[_V.TYP[p]]
+    x += {"Karrierist": 10, "Strippenzieher": 5, "Loyalist": 0, "Egoist": 0, "Überzeugter": -5, "Volkstribun": -10}[typ]
+    andere = [c for c in _V.KANDIDAT if c != k]
+    fremd = (not _V.LAGER.get((f, k), False)) or f in andere or any(_V.BW.get((f, c), 0) > _V.BW.get((f, k), 0) for c in andere)
+    x += -10 if fremd else 10
+    if fremd and _V.angeklagt(k): x -= 30
+    x += (_V.BW.get((f, k), 0) - _V.BWMITTE) / 5 - _V.groll(f, k) / 4
+    koal = tuple(s.regierung.get("koalition") or ())
+    if koal and koal[0] == k and f in koal: x += 20
+    elif (f, k) in s.koal_geschichte: x += 10
+    return 1.0 / (1.0 + np.exp(-x / KOAL_ERW_SKALA))
+
+def koalitionserwartung(s):
+    G_, Pn = len(W.GRUPPEN), len(W.PARTEIEN)
+    if "koal_erw" in W._os_aus() or len(_V.KANDIDAT) < 2: return np.zeros((G_, Pn))
+    if not hasattr(s, "koal_geschichte"): s.koal_geschichte = set(KOAL_GESCHICHTE_2015)
+    koal = tuple(s.regierung.get("koalition") or ())
+    for f in koal[1:]: s.koal_geschichte.add((f, koal[0]))
+    ut = getattr(s, "umfrage_termine", None) or []
+    marke = (ut[-1][0] if ut else None, Pn, tuple(sorted(_V.KANDIDAT)))
+    alt = getattr(s, "koal_erw_stand", None)
+    if alt is not None and alt[0] == marke and alt[1].shape == (G_, Pn): return alt[1]
+    rel = np.asarray(W.V["rel"]); kand = list(_V.KANDIDAT)
+    jk = {k: W.PARTEIEN.index(_V.HAUPT[k]) for k in kand if _V.HAUPT.get(k) in W.PARTEIEN}
+    Z = np.zeros((G_, Pn))
+    if len(jk) == 2 and rel.shape == (G_, Pn):
+        q = {k: {} for k in kand}
+        for k in kand:
+            for f in _V.F:
+                w_ = koalition_wahrscheinlich(s, f, k)
+                for p in _V.MITGLIEDER.get(f, [_V.HAUPT.get(f, f)]): q[k][p] = w_
+        for g, (m, a) in enumerate(W.GRUPPEN):
+            fa = KOAL_ERW_ANT[a]
+            if fa == 0: continue
+            r0, r1 = rel[g, jk[kand[0]]], rel[g, jk[kand[1]]]
+            if r0 == r1: continue                     # kein Lager, kein Abzug
+            weg = kand[0] if r0 < r1 else kand[1]     # den will die Gruppe loswerden
+            staerke = 1.0 + (min(100.0, s.empoerung.get(m, 0.0)) / 100.0 if (koal and koal[0] == weg) else 0.0)
+            for j, p in enumerate(W.PARTEIEN): Z[g, j] = -KOAL_ERW * fa * staerke * q[weg].get(p, 0.0)
+    s.koal_erw_stand = (marke, Z)
+    return Z
+
 LAUNE_WAHL = 0.015   # (S) Nutzen je Punkt Laune bei der Partei des Regierungschefs, geeicht an den Kosten des Regierens
 
 def laune(s):
@@ -217,6 +280,7 @@ def woche(s):
             for g, (m, a) in enumerate(W.GRUPPEN):
                 if m == r[0]: Z[g, j] += LAUNE_WAHL * wert
     Z = Z + koalitionsaerger(s)                                # v338 (Lücke 88) Ärger über Koalitionspartner
+    Z = Z + koalitionserwartung(s)                             # erwartete Koalition bei der Wahlentscheidung (Entscheidung offen)
     from . import themen as TH
     Z = Z + TH.nutzen(s)                                       # aktuelle Themen
     Z = Z + regionales_personal(s)                             # v338 (Abweichung 66)

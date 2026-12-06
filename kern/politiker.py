@@ -915,10 +915,14 @@ def gruend_wert(p):
     spitze = 20 * AEMTERGEWICHT.get(p["typ"], 1.0) * (3 if p["typ"] == "Egoist" else 1)
     return (10 + spitze) * huerden_chance(p) * nei
 
+# Entscheidung offen (6. Dezember 2026). Spielraum 10 Punkte (S) an den Rändern der Spanne bei der Gründung durch Parteilose. Gemessen
+# steht Gantz bei der Religion mit −40 genau am Rand des Säkularen Zentrums (−100 bis −40). Wandert die Spanne mit der Stimmung um
+# 2 Punkte, gilt er nicht mehr als gründungsfähig und lässt sich trotz Wert 130 für die eigene Partei anwerben
+SPANNE_TOL = 10.0
 def parteilos_gruendbar(p):
     """Bedingung der Gründung durch Parteilose, Bekanntheit ab 60, kein Loyalist, eine Wählergruppe, in deren Spanne er liegt."""
     if p["partei"] is not None or p["bek"] < GRUEND_BEK or p["typ"] == "Loyalist": return False
-    return any(all(W.M.D["spannen"][m][ax][0] <= p["pos"][ax] <= W.M.D["spannen"][m][ax][1] for ax in "SNRWF") for m in W.M.D["spannen"])
+    return any(all(W.M.D["spannen"][m][ax][0] - SPANNE_TOL <= p["pos"][ax] <= W.M.D["spannen"][m][ax][1] + SPANNE_TOL for ax in "SNRWF") for m in W.M.D["spannen"])
 
 def gruendungen(s, rnd):
     """Gründung durch Parteilose. Eine Personenpartei braucht keine Lücke, die Lücke ist die Person selbst (v324).
@@ -929,7 +933,7 @@ def gruendungen(s, rnd):
     if getattr(s, "gruendung_termin", None) != t: s.gruendung_termin = t; s.gruendungen = 0
     if getattr(s, "gruendungen", 0) >= 2 or zu_viele_parteien(): return
     for p in sorted([p for p in aktive(s) if p["partei"] is None and p["bek"] >= GRUEND_BEK and p["typ"] != "Loyalist" and p["amt"] is None], key=lambda p: -p["bek"]):
-        drin = [m for m in W.M.D["spannen"] if all(W.M.D["spannen"][m][ax][0] <= p["pos"][ax] <= W.M.D["spannen"][m][ax][1] for ax in "SNRWF")]
+        drin = [m for m in W.M.D["spannen"] if all(W.M.D["spannen"][m][ax][0] - SPANNE_TOL <= p["pos"][ax] <= W.M.D["spannen"][m][ax][1] + SPANNE_TOL for ax in "SNRWF")]
         if not drin: continue
         if p.get("abkuehlung") and str(s.datum) < p["abkuehlung"]: continue   # 3 Jahre Abkühlung nach Armee (Doc Quereinsteiger)
         if p["typ"] == "Überzeugter":
@@ -957,6 +961,7 @@ def gruendungen(s, rnd):
         # v338 (Lücke 38) Gründung als Gruppe, Parteilose aus denselben Milieus in der Nähe (Abstand im Mittel unter 20, S) gehen mit
         for q in aktive(s):
             if q is p or q["partei"] is not None or q["milieu"] not in mils: continue
+            if q.get("abkuehlung") and str(s.datum) < q["abkuehlung"]: continue   # die Abkühlung nach der Armee gilt auch für Mitgründer (Gantz ging sonst 2015 mit)
             if sum(abs(q["pos"][a] - p["pos"][a]) for a in "SNRWF") / 5 < 20: q["partei"] = name; q["fraktion"] = name
         from . import finanzen as _FI; _FI.gruender(s, name, p["milieu"])   # v338 (Lücke 43)
         s.gruendungen = getattr(s, "gruendungen", 0) + 1; s.melde(f"{p['name']} gründet {name}"); return
