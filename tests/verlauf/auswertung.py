@@ -49,9 +49,12 @@ FEHLT = ("Likud", "Yesh Atid", "Awoda", "Shas", "UTJ", "Yisrael Beiteinu", "Mere
 # verschwunden, sie ist in der anderen aufgegangen (echt Kulanu 2019 im Likud, Meretz 2024 in den Demokraten). Sie zählt eigens
 _TAG = {"2019a": "2019-04-09", "2022": "2022-11-01", "2026": "2026-10-27"}
 def _auf(r, p, tag):
-    return any(z[11:].startswith(p + " ") and z[:10] <= tag and "löst sich auf" not in z for z in r.get("schicksal", []))
+    # Ein Verzicht gilt nur für die eine Wahl, er steht am Stichtag im Feld verzicht und zählt dort wie eine gemeinsame Liste
+    return any(z[11:].startswith(p + " ") and z[:10] <= tag and "löst sich auf" not in z and "verzichtet" not in z for z in r.get("schicksal", []))
 for t in ("2019a", "2022", "2026"):
-    ohne = {p: [r for r in R if t in r and not any(p in k.split("+") for k in r[t].get("wahl", r[t])["listen"])] for p in FEHLT}
+    ohne = {p: [r for r in R if t in r and not any(p in k.split("+") for k in r[t].get("wahl", r[t])["listen"]) and p not in r[t].get("verzicht", [])] for p in FEHLT}
+    vz = {p: sum(1 for r in R if t in r and p in r[t].get("verzicht", [])) for p in FEHLT}
+    if any(vz.values()): print(f"   Verzicht mit sicheren Plätzen am Stichtag {t} (zählt wie eine gemeinsame Liste):", " ".join(f"{p} {n}" for p, n in vz.items() if n))
     f = {p: sum(1 for r in rs if not _auf(r, p, _TAG[t])) for p, rs in ohne.items()}
     a = {p: sum(1 for r in rs if _auf(r, p, _TAG[t])) for p, rs in ohne.items()}
     print(f"ohne Sitz {t} (höchstens ein Viertel der Läufe):", " ".join(f"{p} {n}{'' if n <= 0.25 * len(R) else '!'}" for p, n in f.items()))
@@ -72,3 +75,12 @@ _w = sum(len([d for d in r.get("wahlen", []) if d >= "2016"]) for r in R)
 _al = [x for x in _g if "+" not in x[1]]
 print(f"An der Hürde gescheitert 2016 bis 2026: {len(_g)} Listen in {_w} Wahlen, davon allein angetreten {len(_al)}, darunter mit Umfrage über der Hürde beim Ereignis Listen {sum(1 for x in _al if x[3] >= 3.25)}")
 print("   je Partei allein:", dict(_co.Counter(x[1] for x in _al).most_common(8)))
+
+# Rotation je Regierung, Austritte, Proteste, Sicherheitslage (Messung, keine Prüfung)
+_rg = sum(1 for r in R for x in r.get("regierungen", []) if "keine" not in x[11:27]); _ro = sum(len(r.get("rotationen", [])) for r in R)
+print(f"Rotation vereinbart {_ro} mal in {_rg} Regierungen (echt 2 von 4 bis 2022), davon in der Startregierung 2015: {sum(1 for r in R for x in r.get('rotationen', []) if x[:7] <= '2015-06')} von {len(R)} Läufen (echt keine)")
+print("Austritte und Rauswürfe von Partnern je Lauf:", round(sum(len(r.get("partner_weg", [])) for r in R) / max(1, len(R)), 1), "| Proteste wegen Kennzahlen je Lauf:", {k: round(sum(r.get("proteste_kennzahl", {}).get(k, 0) for r in R) / len(R), 1) for k in sorted({k for r in R for k in r.get("proteste_kennzahl", {})})}, "| wegen Beschlüssen:", round(sum(r.get("proteste_beschluss", 0) for r in R) / len(R), 1))
+print("Sicherheitslage im Mittel der Regionen (0 ruhig, 100 Krieg), Mitte der Läufe:", {t: q([r[t]["lage"] for r in R if t in r and r[t].get("lage") is not None] or [0], .5) for t in ECHT})
+for t in ("2019a", "2022"):
+    rr = [r[t].get("wahl", r[t]) for r in R if t in r and "anteil" in r[t].get("wahl", r[t])]
+    if rr: print(f"Stimmen {t}, Mitte der Läufe in %: rechts {q([x['anteil']['rechts'] for x in rr], .5):.1f}, Haredim {q([x['anteil']['haredim'] for x in rr], .5):.1f}, unter der Hürde rechts {q([x['unter']['rechts'] for x in rr], .5):.1f}, Mitte-links {q([x['unter']['mitte'] for x in rr], .5):.1f}, arabisch {q([x['unter']['arabisch'] for x in rr], .5):.1f}, übrige {rr[0]['unter']['andere']:.1f}")

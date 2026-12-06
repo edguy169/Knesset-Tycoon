@@ -29,6 +29,9 @@ def stand(s):
     if not a: a, _ = W.anteile_land()
     out = _zaehlen(a, listen, A)
     out["mp"] = (s.regierung.get("koalition") or ("keine",))[0]
+    # Verzicht gegen Zusage mit sicheren Plätzen zählt wie eine gemeinsame Liste (Entscheidung vom 6. Dezember 2026)
+    out["verzicht"] = sorted(getattr(s, "verzicht", None) or [])
+    out["lage"] = round(sum(s.lage.values()) / max(1, len(s.lage)), 1) if getattr(s, "lage", None) else None
     # Wahlabsicht, als wäre heute Wahl. Zwischen den Wahlen zeigt die Umfrage die aufrichtige Wahl ohne den Bonus für das Amt des
     # Regierungschefs (Doc, Wahl des Regierungschefs), die echten Vergleichswerte sind aber Wahlergebnisse. Deshalb wird zusätzlich
     # einmal mit dem Bonus gerechnet. Der Zustand des Modells (letzte Rechnung, Schalter) wird danach zurückgesetzt, der Lauf
@@ -54,6 +57,16 @@ def _zaehlen(a, listen, A):
         if set(ps) & HAREDI: out["haredim"] += n
         if lg == "mitte": out["mitte_max"] = max(out["mitte_max"], n)
     out["listen"] = {"+".join(listen.get(L, [L])): n for L, n in sitze.items() if n}
+    # Stimmenanteile je Lager in % aller Stimmen und der Teil davon unter der Hürde (für die Zerlegung Haredim und rechtes Lager 2022)
+    ant = {"rechts": 0.0, "mitte": 0.0, "arabisch": 0.0, "haredim": 0.0}; unt = {"rechts": 0.0, "mitte": 0.0, "arabisch": 0.0, "haredim": 0.0, "andere": 100 * W.ANDERE_ANTEIL}
+    for L, v in a.items():
+        ps = listen.get(L, [L]); pr = 100 * v * (1 - W.ANDERE_ANTEIL); lg = lager(ps[0], A)
+        ant[lg] += pr
+        if set(ps) & HAREDI: ant["haredim"] += pr
+        if not sitze.get(L):
+            unt[lg] += pr
+            if set(ps) & HAREDI: unt["haredim"] += pr
+    out["anteil"] = {k: round(v, 2) for k, v in ant.items()}; out["unter"] = {k: round(v, 2) for k, v in unt.items()}
     return out
 
 def main(sw):
@@ -102,6 +115,11 @@ def main(sw):
     res["wahl_ergebnisse"] = [x[0] + " " + x[1] for x in s.chronik if x[1].startswith("Knessetwahl")]
     res["regierungen"] = [x[0] + " " + x[1][:120] for x in s.chronik if x[1].startswith("Regierung ")]
     res["rotation"] = any("Rotation vereinbart" in x[1] for x in s.chronik)
+    res["rotationen"] = [x[0] + " " + x[1][:90] for x in s.chronik if "Rotation vereinbart" in x[1]]
+    res["partner_weg"] = [x[0] + " " + x[1][:90] for x in s.chronik if "verlässt die Koalition" in x[1] or (" wirft " in x[1] and "aus der Regierung" in x[1])]
+    _pk = [x[1].split(" wegen ")[1].split(" (")[0] for x in s.chronik if x[1].startswith("Protest ") and "(Druck" in x[1]]
+    res["proteste_kennzahl"] = {k: _pk.count(k) for k in set(_pk)}
+    res["proteste_beschluss"] = sum(1 for x in s.chronik if x[1].startswith("Protest ") and "(Ärger" in x[1])
     res["ohne_likud"] = any(x[1].startswith("Regierung ") and "Likud" not in x[1] and "keine" not in x[1] for x in s.chronik)
     unr = [x[1].split(" (")[0][8:] for x in s.chronik if x[1].startswith("Unruhen ") and not x[1].endswith("enden")]
     res["unruhen"] = len(unr); res["unruhen_milieu"] = {m: unr.count(m) for m in set(unr)}

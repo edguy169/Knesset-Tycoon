@@ -872,3 +872,39 @@ Zurückgenommen, weil wirkungslos und der Lauf damit über 20 Minuten lag. Vorsc
 ## 52 Geprüft, Rotation (ohne Änderung, Vorschlag)
 
 Rotation im Amt des Ministerpräsidenten 1 bis 3 von 36 Läufen. Im Code (kern/vt/vtest.py, zugestehen) kommt sie nur als Gegenangebot in Frage, also wenn die Summe des Partners zwischen −15 und 0 liegt, als vierte Möglichkeit nach Ressort, Koalitionsgesetz und Gewicht, nur für Karrieristen, Egoisten und Strippenzieher und nur, wenn es ohne den Partner keine Mehrheit gibt. In echt verlangten sie der andere Kandidat (Gantz 2020) und der Königsmacher (Bennett 2021) als Preis für den Eintritt. Vorschlag (nicht gebaut, Entscheidung offen), der andere Kandidat verlangt die Rotation zuerst und nicht zuletzt, und für ihn gilt das Fenster des Gegenangebots wie bei den Listen (wenn es die Lücke schließen kann).
+
+## 53 Ohne Änderung am Doc, Laufzeit des Verlaufstests (nur Code, v105)
+
+Vier Stellen rechnen dasselbe schneller, das Ergebnis bleibt gleich (36 von 36 Läufen in v105 Zeichen für Zeichen wie v104). Anschluss und Fusion brechen ab, sobald die Summe der ersten Seite unter −15 liegt (kern/buendnis.py, pruefen). Die Unsicherheit je Liste wird beim Ereignis Listen einmal je Liste gerechnet statt je Vergleich (kern/vt/block3.py, bchance). Das Wählermodell merkt sich innerhalb eines Aufrufs von setze_listen Kandidaten, Verhältnisse und Geometrie (kern/modell.py, _TEIL). Der Ärger der Wähler eines Partners über eine Koalition wird je Lage einmal gerechnet (kern/vt/vtest.py, _AQ). Laufzeit 36 Läufe v103 21 Minuten, v105 15,5, v107 15,4.
+
+## 54 Gemessen, Wahlen je Zeitraum und ihre Ursachen (ohne Änderung)
+
+Stand v104, 36 Läufe.
+
+| | 2015 bis 2018 | 2019 bis 2022 | 2023 bis 2026 | echt |
+| --- | --- | --- | --- | --- |
+| Wahlen je Lauf v101 | 1,28 | 2,39 | 3,25 | 1, 5, 1 |
+| Wahlen je Lauf v104 | 0,9 | 3,3 | 4,0 | 1, 5, 1 |
+| Austritte von Partnern je Lauf v104 | 0,7 | 2,7 | 3,3 | |
+
+Ursachen der vorgezogenen Wahlen in v104 (alle Jahre, 277 Fälle). Auflösungsgesetz 170, keine Regierung nach der Wahl 62, Bestätigung der Regierung gescheitert 30, Auflösung durch den Ministerpräsidenten 8, Partner lässt die Koalition platzen 7. Am häufigsten treten Awoda, Shas und Jüdisches Heim aus. In 4 nachgerechneten Läufen stehen 2023 bis 2026 11 von 29 Regierungsständen ohne eigene Mehrheit da. Nach dem Doc zählt ohne Mehrheit der erwartete Verlust an Sitzen für keinen, der Anreiz zur Neuwahl ist dann beim Likud 100 bis 233, obwohl er Sitze verlieren würde. Die Zerlegung der Austritte steht in Punkt 60.
+
+## 55 Gemessen, Abspaltungen (ohne Änderung)
+
+Der Flügel spaltet sich ab, wenn der Groll einer Gruppe gegen die eigene Partei 80 erreicht. In zwei nachgerechneten Läufen (je 625 Wochen) liegt der höchste Gruppengroll irgendeiner Partei in 9 und 14 Wochen ab 80, in 145 und 223 Wochen ab 50. Der Abgang im Streit um die Richtung verlangt, dass die neue Partei mehr Sitze erwarten lässt als die alte. Im Spiel je Lauf etwa 1,3 bis 2 Gründungen nach einem Austritt, 0,3 Abspaltungen eines Flügels, 0,1 bis 0,2 Abgänge im Streit um die Richtung. Echt 2015 bis 2026 zähle ich 8 Gründungen durch Politiker, die eine bestehende Partei verließen (Zehut 2015 aus dem Likud, Gesher aus Yisrael Beiteinu, Neue Rechte 2018 aus dem Jüdischen Heim, Telem 2019 aus dem Likud, Derech Eretz 2020 aus Telem, Neue Hoffnung 2020 aus dem Likud, Tnufa 2020 aus Yesh Atid, Yashar 2025 aus dem Lager von Gantz). Die Liste ist von Hand gezählt und nicht an Quellen nachgeschlagen (S), zerbrochene gemeinsame Listen und Wechsel einzelner Abgeordneter zählen nicht mit. Das Spiel liegt mit zusammen etwa 2 bis 2,5 je Lauf bei einem Viertel bis einem Drittel davon. Die enge Stelle ist die Schwelle 80 beim Gruppengroll, nicht die Bedingung der Sitze. Vorschlag (nicht gebaut, Entscheidung offen), erst die Quellen des Gruppengrolls gegen die echten Fälle halten (Punkt 60 misst dieselben Größen für die Koalition), dann über die Schwelle reden.
+
+## 56 Verzicht gegen Zusage, der Gebende rechnet mit (Entscheidung offen, v107)
+
+Abschnitt Antreten oder verzichten, Zeile Knesset, und Abschnitt Verhandlungen zwischen Parteien, Zeile Zusage.
+
+Alter Text
+
+Liegt eine Partei klar unter der Hürde und macht ihr ein Partner aus dem eigenen Lager beim Ereignis Listen ein Angebot (Ministeramt, sichere Plätze für ihre Gruppen auf der Liste des Partners bei der nächsten Wahl, ein Gesetz), darf sie verzichten und besteht weiter.
+
+Neuer Text
+
+Liegt eine Partei klar unter der Hürde und macht ihr ein Partner aus dem eigenen Lager beim Ereignis Listen ein Angebot (Ministeramt, sichere Plätze für ihre Gruppen auf der Liste des Partners bei der nächsten Wahl, ein Gesetz), darf sie verzichten und besteht weiter. Der Partner bietet nur an, wenn seine eigene Rechnung über 0 bleibt. Er gewinnt die Wähler, die ohne die verzichtende Partei zu ihm kommen (Probeumfrage ohne sie), er gibt die sicheren Plätze nach der Stärke der verzichtenden Partei und das Ministeramt (20 mal Chance zu regieren mal sein Ämtergewicht), dazu der verdeckte Wert des Paars. Sitze zählen 5 je Sitz mal Inhaltsgewicht, 1,2 Sitze je Prozentpunkt.
+
+Warum. Vorher gab im Code jeder Partner im Lager ohne eigene Rechnung, der Verzicht kostete nichts. Gemessen Ende 2018 geht ohne eine Partei etwa die Hälfte ihrer Wähler zum größten Nachbarn (Hatnua zu Awoda 58 %, Balad zu Hadash 50 %, Tkuma zum Jüdischen Heim 49 %, Otzma zu Tkuma 40 %). Der Gebende bekommt also die halbe Stärke und gibt Plätze für die ganze, er gibt nur noch bei gutem verdecktem Wert.
+
+Gemessen v107 gegen v104. Listen, die allein mit 1 bis 3,25 % scheitern, 0,25 je Wahl (echt etwa 1,2). Stimmen für gescheiterte Listen ab 1 % 0,9 % je Wahl, echt im Mittel etwa 3,4 % (April 2019 7,7, September 2019 1,9, 2020 und 2021 0, 2022 7,3). Kritisch. Meretz steht im April 2019 in 21 von 36 Läufen ohne Sitz da (Grenze 9), davon der größte Teil über Verzicht. Nach der Entscheidung vom 6. Dezember zählt ein Verzicht mit sicheren Plätzen im Test als gemeinsame Liste, die Zahl wird in v109 neu gezählt.

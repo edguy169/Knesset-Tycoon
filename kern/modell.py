@@ -147,6 +147,7 @@ def _WTS():
     return _WTS_CACHE[0]
 
 _TEIL = [None]
+W_SCHMERZ_MITTE = [True]
 
 class Modell:
     def __init__(self, D=None):
@@ -170,7 +171,7 @@ class Modell:
         if gross is None:
             gross = repr((list(PARTEIEN), [[D["positionen"][p][x] for x in ACH] for p in PARTEIEN],
                           [(m, a) for (m, a) in GRUPPEN], {m: D["spannen"][m] for m in D["spannen"]}, {m: D["gewichte"][m] for m in D["gewichte"]},
-                          repr(SCHMERZ), repr(LAGE), W_MITTE[0]))
+                          repr(SCHMERZ), repr(LAGE), W_MITTE[0], W_SCHMERZ_MITTE[0]))
             if _m is not None: _m["geo"] = gross   # der große Teil des Schlüssels ist innerhalb eines Aufrufs von setze_listen gleich
         key = (gross, P["sd_rand"], P["sd_kern"], P["beta"], repr(P.get("buendel")), tuple(P.get("imp_" + x, 1.0) for x in ACH))
         c_ = _GEO.get(key)
@@ -217,6 +218,11 @@ class Modell:
                                     c = mod + (out - mod) * LAGE[a]
                     sd = w * P["sd_kern"]
                     lim[g, i] = SCHMERZ[st][a]
+                    # Vorschlag (Entscheidung offen, 6. Dezember 2026). Auf der Wirtschaft stehen nach der Bündelregel alle Anteile in
+                    # der Mitte der Spanne, die Kompromisslosen sind dort nicht härter als die Pragmatischen. Die Schmerzgrenze nach
+                    # Anteil schloss trotzdem aus (Meretz bei zwei Dritteln der Kompromisslosen und einem Drittel der Prinzipientreuen
+                    # des Säkularen Zentrums). Steht die Gruppe auf der Wirtschaft in der Mitte, gilt für alle die Grenze der Pragmatischen
+                    if x == "W" and st != "kern" and abs(c - (lo + hi) / 2) < 1e-9 and W_SCHMERZ_MITTE[0]: lim[g, i] = SCHMERZ[st]["prag"]
                 axes.append(np.clip(c + sd * GH_X, -100, 100))
                 wvec[g, i] = D["gewichte"][m][x] / 100 * P.get("imp_" + x, 1.0)
             pts[g] = np.array(list(itertools.product(*axes)))

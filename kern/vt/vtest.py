@@ -568,7 +568,13 @@ def dreieck_cdf(x):
     if x >= w: return 1.0
     return (x + w) ** 2 / (2 * w * w) if x <= 0 else 1 - (w - x) ** 2 / (2 * w * w)
 
+import os as _os
+GEGEN_ART = _os.environ.get("KT_GEGEN", "noetig")   # fest, wert oder noetig (Testschalter)
 def zugestehen(kopf, c, f, benannt, anzahl, gesetz, halter):
+    # Gegenangebote nach ihrem Wert für den Fragenden statt in fester Reihenfolge (Empfehlung vom 6. Dezember 2026, gilt allgemein). Jede
+    # mögliche Forderung wird gerechnet, der Verhandler muss mit ihr über 0 bleiben, gewählt wird die, die dem Fragenden am meisten
+    # bringt. Für einen Kandidaten auf das Amt ist das die Rotation (Gantz 2020, Bennett 2021)
+    _moeglich = []
     for art in ("ressort", "gesetz", "gewicht", "rotation", "rotation_zuerst"):
         nb, nan, nges = dict(benannt), dict(anzahl), gesetz
         # v338 (Abweichung 56, Doc Rotation und Pokern) die Rotation ist Gegenangebot und Pokerziel machtbewusster Chefs (Karrierist,
@@ -622,8 +628,18 @@ def zugestehen(kopf, c, f, benannt, anzahl, gesetz, halter):
                 if o > best[0]: best = (o, nb2, na2, nh2)
             _, nb, nan, nh = best
         if summe(kopf, kopf, c, nh, nges)[0] >= 0:
-            return nb, nan, nges, nh
-    return None
+            _moeglich.append((summe(f, kopf, c, nh, nges)[0], len(_moeglich), summe(kopf, kopf, c, nh, nges)[0], (nb, nan, nges, nh)))
+    if not _moeglich: return None
+    if GEGEN_ART == "fest": return _moeglich[0][3]   # alte feste Reihenfolge (Ressort, Gesetz, Gewicht, Rotation)
+    if GEGEN_ART == "wert": return max(_moeglich, key=lambda z: (z[0], -z[1]))[3]   # was dem Fragenden am meisten bringt (v108)
+    # Gegenvorschlag (Entscheidung offen). Der Verhandler zahlt nicht mehr als nötig. Unter den Forderungen, die den Fragenden auf seine
+    # Ja-Grenze bringen (öffentliche Summe, den verdeckten Wert kennt er nicht), gibt er die, die ihn selbst am wenigsten kostet.
+    # Reicht keine, bekommt der Fragende die, die ihm am meisten bringt. Die Rotation kommt so, wenn Ressort, Gesetz und Gewicht die
+    # Lücke nicht schließen (Gantz 2020 mit dem anderen Kandidaten und der Anklage, Bennett 2021 im fremden Lager)
+    ja_ = 5 if CH[f]["typ"] == "Strippenzieher" else 0
+    reicht = [z for z in _moeglich if z[0] >= ja_]
+    if reicht: return max(reicht, key=lambda z: (z[2], -z[1]))[3]
+    return max(_moeglich, key=lambda z: (z[0], -z[1]))[3]
 
 def nachbessern(kopf, c, ang, verdeckt, aufgedeckt):
     benannt, anzahl, gesetz, halter = dict(ang["benannt"]), dict(ang["anzahl"]), ang["gesetz"], ang["halter"]

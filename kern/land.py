@@ -439,7 +439,7 @@ def _anlass(s, staerke, ziel, rakete=False, welle=False):
         from . import themen; themen.setze_thema(s, "Todesstrafe", "Anschlag", 4 * (1 if staerke < 50 else 2))
     # v338 (Lücke 258, Doc Sicherheitslage) jeder Zwischenfall setzt seine Stärke als Reiz, Raketen über die Abwehr. Die Regel
     # stärkster Reiz voll, jeder weitere ein Viertel (regionen) verhindert das Stapeln
-    if staerke > 0: lage_reiz(s, ziel, staerke, rakete=rakete)
+    if staerke > 0: lage_reiz(s, ziel, staerke, rakete=rakete, welle=welle)
     """Zwischenfall auf der Skala des Anlasses merken (Stärke 0 bis 100, letzte 4 Wochen) und die Stimmung auf Sicherheit
     Richtung harte Linie schieben (Strömungen und Ereignisse). Ärger gegen die Regierung gibt es nur über ihre Antwort (v325)."""
     s.anlaesse.append([s.datum, ziel, staerke, welle])
@@ -1043,16 +1043,27 @@ def regionen(s):
         # v332: der stärkste Reiz zählt voll, jeder weitere nur zu einem Viertel (S)
         s.lage[r] = max(0.0, min(100.0, v + (rz[0] + 0.25 * sum(rz[1:]) if rz else 0.0)))
 
-def lage_reiz(s, einheit, staerke, rakete=False):
+def _reiz_setzen(reize, wert, marke):
+    """Vorschlag (Entscheidung offen, 6. Dezember 2026). Eine Anschlagswelle stapelt sich auch in der Sicherheitslage nicht (beim Anlass
+    seit der Entscheidung vom 4. Dezember). Die Wochen einer Welle derselben Einheit teilen sich einen Reiz, jede weitere Woche frischt
+    ihn auf ihre Stärke auf, statt einen neuen zu setzen. Gemessen stand die Lage sonst ab 2016 in allen Regionen bei 100 (Krieg),
+    weil Judäa und Samaria bei Bedrohung um 45 jede Woche einen Reiz der Stärke 19 setzt und jeder weitere zu einem Viertel zählt."""
+    if marke is None: reize.append([wert]); return
+    for x in reize:
+        if len(x) > 1 and x[1] == marke: x[0] = max(x[0], wert); return
+    reize.append([wert, marke])
+
+def lage_reiz(s, einheit, staerke, rakete=False, welle=False):
     if not hasattr(s, "lage_reize"): return
+    marke = ("welle", einheit) if (welle and "welle_lage" not in W._os_aus()) else None
     voll, teil = REICHWEITE.get(einheit, (set(), set()))
     wirk = min(0.9, 0.6 * verhaeltnis(s, "Verteidigungsbudget") ** 0.25)
     E_ = getattr(s, "einsatz", None)
     usa_hilfe = einheit == "Iran" and bool(E_) and E_.get("ziel") == "Iran" and E_.get("usa")   # v338 (Lücke 169) nur mit Hilfe der USA
     if rakete and staerke > 60 and not usa_hilfe: wirk *= 0.5   # v338 (Lücke 47) Überlastung
     abw = (1 - wirk * 0.58) if rakete else 1.0
-    for r in voll: s.lage_reize[r].append([staerke * abw])
-    for r in teil: s.lage_reize[r].append([staerke * 0.5 * abw])
+    for r in voll: _reiz_setzen(s.lage_reize[r], staerke * abw, marke)
+    for r in teil: _reiz_setzen(s.lage_reize[r], staerke * 0.5 * abw, marke)
 
 DIENST = ("Wehrdienstdauer", "Wehrdienst für Ultraorthodoxe", "Zivildienst für arabische Bürger")
 def berufsarmee(s): return (getattr(s, "erledigt", {}) or {}).get("Berufsarmee") == 1
