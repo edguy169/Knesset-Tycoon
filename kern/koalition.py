@@ -21,7 +21,7 @@ def start(s, r):
         from . import politiker as _POg
         for f_ in r["combo"]:
             if f_ not in _V.FRAKTIONEN: continue
-            for m_, a_, w_ in _POg.gruppen(f_):
+            for m_, a_, w_ in _MIb.gruppen_gross(f_):
                 x_ = _MIb._groll_regierung(m_, [q for q in r["combo"] if q != f_]) - (s.__dict__.setdefault("gespraech_groll", {})).pop((f_, m_, a_), 0.0)
                 if x_ > 0: _POg.gruppen_groll_plus(s, f_, m_, a_, x_)
     # v338 (Abweichung 59) Groll aus dem Pokern in der Regierungsbildung, +15 vom Verhandler gegen den Pokernden und +15 vom
@@ -583,6 +583,7 @@ def erweiterung(s):
     t = s.termine.get("knesset")
     if t is not None and s.datum >= t - datetime.timedelta(weeks=16): return
     if s.datum < getattr(s, "erw_naechster", s.datum): return
+    if s.datum < s.regierung.get("ab", s.datum) + datetime.timedelta(weeks=26): return   # der erste Versuch ein halbes Jahr nach Amtsantritt
     sz = sitze_f(s); ks = sum(sz.get(x, 0) for x in koal)
     if ks < 61: return
     wackelt = any(ks - sz.get(x, 0) < 61 and x in getattr(s, "zufrieden", {}) and stufe(s.zufrieden[x], _V.CH[x]["typ"]) >= 3 for x in koal[1:])

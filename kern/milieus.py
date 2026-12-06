@@ -459,13 +459,20 @@ def bruch_gesetz(s, parteien, g, d, grund):
 GESPRAECH_ANTEIL = 0.5   # (S)
 def _groll_regierung(m, partner):
     return 15.0 * sum(max(0.0, _stufen_gegen(m, q) - 1.0) for q in partner if q in _V.FRAKTIONEN and m in _V.SPAN)
+def gruppen_gross(f):
+    """Gruppen der Partei ab 5 % der Mitglieder. Kleinere zählen hier nicht, sonst entscheidet eine Handvoll Mitglieder aus einem
+    fremden Milieu (gemessen, UTJ verließ die Regierung 2015 am ersten Tag, weil ihre Mitglieder aus dem Säkularen Zentrum, Gewicht
+    unter 1 %, Groll 80 erreichten)."""
+    from . import politiker as PO
+    gr = PO.gruppen(f); tot = sum(w for _, _, w in gr) or 1.0
+    return [(m, a, w) for m, a, w in gr if w >= 0.05 * tot]
 def gespraech(s, f, partner):
     if "gespraech" in W._os_aus() or f not in _V.FRAKTIONEN: return
     from . import politiker as PO
     g = s.__dict__.setdefault("gespraeche", {})
     g[f] = {"partner": tuple(partner), "alter": 0.0}
     schon = s.__dict__.setdefault("gespraech_groll", {})
-    for m, a, w in PO.gruppen(f):
+    for m, a, w in gruppen_gross(f):
         voll = _groll_regierung(m, partner); soll = GESPRAECH_ANTEIL * voll; hat = schon.get((f, m, a), 0.0)
         if soll > hat: PO.gruppen_groll_plus(s, f, m, a, soll - hat); schon[(f, m, a)] = soll
     s.__dict__.setdefault("gespraech_log", []).append((s.datum.isoformat(), f, "+".join(partner)))
@@ -477,7 +484,7 @@ def eintritt(s, f, partner):
     (s.__dict__.setdefault("gespraeche", {})).pop(f, None)
     if "gespraech" not in W._os_aus():
         schon = s.__dict__.setdefault("gespraech_groll", {})
-        for m, a, w in PO.gruppen(f):
+        for m, a, w in gruppen_gross(f):
             voll = _groll_regierung(m, partner); hat = schon.pop((f, m, a), 0.0)
             if voll > hat: PO.gruppen_groll_plus(s, f, m, a, voll - hat)
     bruch_regierung(s, (f,) + tuple(partner), (), nur=f)
