@@ -148,6 +148,7 @@ def _WTS():
 
 _TEIL = [None]
 import os as _os_t
+BIND_K = float(_os_t.environ.get("KT_BIND_K", "10"))   # Schärfe, mit der sich die Bindung auf den nächsten Flügel sammelt (S)
 W_SCHMERZ_MITTE = [_os_t.environ.get("KT_W_SCHMERZ") == "1"]
 SD_W = [float(_os_t.environ.get("KT_SD_W", "0"))]
 
@@ -173,7 +174,7 @@ class Modell:
         if gross is None:
             gross = repr((list(PARTEIEN), [[D["positionen"][p][x] for x in ACH] for p in PARTEIEN],
                           [(m, a) for (m, a) in GRUPPEN], {m: D["spannen"][m] for m in D["spannen"]}, {m: D["gewichte"][m] for m in D["gewichte"]},
-                          repr(SCHMERZ), repr(LAGE), W_MITTE[0], W_SCHMERZ_MITTE[0], SD_W[0]))
+                          repr(SCHMERZ), repr(LAGE), repr(D["fluegel"]), BIND_K, W_SCHMERZ_MITTE[0], SD_W[0]))
             if _m is not None: _m["geo"] = gross   # der große Teil des Schlüssels ist innerhalb eines Aufrufs von setze_listen gleich
         key = (gross, P["sd_rand"], P["sd_kern"], P["beta"], repr(P.get("buendel")), tuple(P.get("imp_" + x, 1.0) for x in ACH))
         c_ = _GEO.get(key)
@@ -182,57 +183,65 @@ class Modell:
             if len(_GEO) > 32: _GEO.clear()
             _GEO[key] = c_
         issue, ok, ki, wts = c_[0], c_[1].copy(), (_TEIL[0]["ki"].copy() if (_TEIL[0] is not None and "ki" in _TEIL[0]) else self._ki()), c_[3].copy()
-        return self._rest(P, issue, ok, ki, wts)
+        V_ = self._rest(P, issue, ok, ki, wts); V_["konz"] = c_[2]
+        return V_
 
     def _geometrie(self, P):
+        """Flügel je Milieu (Entscheidung offen, 6. Dezember 2026, Daten fluegel). Jeder Flügel hat einen Anteil, je Achse eine Richtung
+        (welches Ende für ihn das harte ist, 0 heißt alle Anteile in der Mitte) und wahlweise einen Teil der Spanne des Milieus
+        (teil, als Bruchteile, damit er mit der Spanne wandert). Pragmatisch, prinzipientreu und kompromisslos liegen innerhalb des
+        Flügels auf der Linie vom gemäßigten zum harten Ende (LAGE). Die Wähler einer Gruppe sind die Mischung ihrer Flügel, jeder
+        Flügel hat 243 Stützstellen. Die Richtung steht je Milieu in den Daten und wird nicht mehr aus dem Abstand zu 0 geraten."""
         D = self.D
-        G, N = len(GRUPPEN), 243
+        FL = D["fluegel"]; F = max(len(v) for v in FL.values())
+        G, N = len(GRUPPEN), 243 * F
         pts = np.zeros((G, N, 5)); wts = np.zeros((G, N))
         lim = np.full((G, 5), np.inf)
         wvec = np.zeros((G, 5))
         for g, (m, a) in enumerate(GRUPPEN):
-            axes = []
-            for i, x in enumerate(ACH):
-                lo, hi = D["spannen"][m][x]
-                w = hi - lo
-                st = self.stufe(m, x)
-                if st == "rand":
-                    c, sd = (lo + hi) / 2, w * P["sd_rand"]
-                else:
-                    mod, out = (lo, hi) if abs(lo) <= abs(hi) else (hi, lo)
-                    c = mod + (out - mod) * LAGE[a]
-                    if P.get("buendel") and st == "neben":
-                        kern = [y for y in ACH if self.stufe(m, y) == "kern"]
-                        if x == "W" and W_MITTE[0]:
-                            c = (lo + hi) / 2   # Doc (Vom Wähler zur Partei): bei der Wirtschaft stehen alle Anteile in der Mitte, auch in einem Milieu ohne Kernachse
-                        elif kern:
-                            if x == "W":
-                                c = (lo + hi) / 2
-                            else:
-                                ri = set()
-                                for y in kern:
-                                    if y == "W": continue
-                                    l2, h2 = D["spannen"][m][y]
-                                    ri.add(1 if abs(h2) > abs(l2) else -1)
-                                if len(ri) == 1:
-                                    d_ = ri.pop()
-                                    out, mod = (hi, lo) if d_ > 0 else (lo, hi)
-                                    c = mod + (out - mod) * LAGE[a]
-                    sd = w * P["sd_kern"]
-                    lim[g, i] = SCHMERZ[st][a]
-                    # Testschalter für die Messung (uebergabe/diag/schmerz_w.py, zentrum_stufe.py), im Spiel aus. Schmerzgrenze der Pragmatischen
-                    # für alle, die auf der Wirtschaft in der Mitte stehen, und breitere Streuung auf der Wirtschaft
-                    if x == "W" and st != "kern" and abs(c - (lo + hi) / 2) < 1e-9 and W_SCHMERZ_MITTE[0]: lim[g, i] = SCHMERZ[st]["prag"]
-                    if x == "W" and SD_W[0]: sd = w * SD_W[0]
-                axes.append(np.clip(c + sd * GH_X, -100, 100))
-                wvec[g, i] = D["gewichte"][m][x] / 100 * P.get("imp_" + x, 1.0)
-            pts[g] = np.array(list(itertools.product(*axes)))
-            wts[g] = _WTS()   # Gewichte der Stützstellen sind für alle Gruppen gleich, einmal gerechnet (Laufzeit)
+            for f in range(F):
+                fl = FL[m][f] if f < len(FL[m]) else FL[m][0]
+                axes = []
+                for i, x in enumerate(ACH):
+                    lo0, hi0 = D["spannen"][m][x][:2]
+                    t0, t1 = fl.get("teil", {}).get(x, (0.0, 1.0))
+                    lo, hi = lo0 + (hi0 - lo0) * t0, lo0 + (hi0 - lo0) * t1
+                    w = hi - lo
+                    st = self.stufe(m, x)
+                    r = fl["richtung"][x]
+                    if r == 0: c = (lo + hi) / 2
+                    else:
+                        out, mod = (hi, lo) if r > 0 else (lo, hi)
+                        c = mod + (out - mod) * LAGE[a]
+                    if st == "rand": sd = w * P["sd_rand"]
+                    else:
+                        sd = w * P["sd_kern"]
+                        lim[g, i] = SCHMERZ[st][a]
+                        # Testschalter für die Messung (uebergabe/diag/schmerz_w.py, zentrum_stufe.py), im Spiel aus
+                        if x == "W" and st != "kern" and r == 0 and W_SCHMERZ_MITTE[0]: lim[g, i] = SCHMERZ[st]["prag"]
+                        if x == "W" and SD_W[0]: sd = w * SD_W[0]
+                    axes.append(np.clip(c + sd * GH_X, -100, 100))
+                    wvec[g, i] = D["gewichte"][m][x] / 100 * P.get("imp_" + x, 1.0)
+                pts[g, 243 * f:243 * (f + 1)] = np.array(list(itertools.product(*axes)))
+                wts[g, 243 * f:243 * (f + 1)] = _WTS() * (fl["anteil"] if f < len(FL[m]) else 0.0)
         pos = np.array([[D["positionen"][p][x] for x in ACH] for p in PARTEIEN])  # (P,5)
         d = np.abs(pts[:, None, :, :] - pos[None, :, None, :])  # (G,P,N,5)
         issue = -P["beta"] * ((d / 100) ** 2 * wvec[:, None, None, :]).sum(-1)  # (G,P,N)
         ok = (d <= lim[:, None, None, :]).all(-1)
-        return issue, ok, None, wts
+        # Bindung je Flügel (Entscheidung offen). Die Bindung eines Milieus an eine Partei (ein Wert je Milieu und Partei) sammelt sich
+        # in dem Flügel, dem die Partei am nächsten steht. Nähe ist die mittlere Nähe der Partei zu den Stützstellen des Flügels,
+        # das Gewicht des Flügels exp(BIND_K mal Nähe), geteilt durch das mit den Anteilen gewogene Mittel über die Flügel. Über das
+        # Milieu gemittelt bleibt die Bindung gleich, in einem Milieu mit einem Flügel ändert sich nichts. Gedeckelt wird bei der
+        # Obergrenze des Anteils (in gleichgewicht)
+        konz = np.ones((G, len(PARTEIEN), N))
+        if F > 1:
+            for g, (m, a) in enumerate(GRUPPEN):
+                nf = len(FL[m])
+                if nf < 2: continue
+                af = np.array([np.exp(BIND_K * (issue[g, :, 243 * f:243 * (f + 1)] * _WTS()[None, :]).sum(-1)) for f in range(nf)])   # (nf, P)
+                mittel = sum(FL[m][f]["anteil"] * af[f] for f in range(nf))
+                for f in range(nf): konz[g, :, 243 * f:243 * (f + 1)] = (af[f] / np.where(mittel > 0, mittel, 1.0))[:, None]
+        return issue, ok, konz, wts
 
     def _ki(self):
         """Zustimmung jeder Partei zu den Kerninteressen der Gruppe. v338 (Befund 105, Entscheidung vom 4. Dezember 2026) die Haltung
@@ -346,7 +355,9 @@ class Modell:
                 for p, f in VORGESCHICHTE.get(m, {}).items():
                     B[g, PARTEIEN.index(p)] = V["cap"][g] * f
         for it in range(it_max):
-            u = V["issue"] + (P["gamma"] * V["ki"] + P["delta"] * B / 100 + P.get("lam_rel", 0.0) * V["rel"]
+            _kz = V.get("konz")
+            _bind = P["delta"] * (np.minimum(V["cap"][:, None, None], B[:, :, None] * _kz) if _kz is not None else B[:, :, None]) / 100   # (G,P,N)
+            u = V["issue"] + _bind + (P["gamma"] * V["ki"] + P.get("lam_rel", 0.0) * V["rel"]
                               + (np.array(P["zusatz"]) if P.get("zusatz") is not None else 0.0)
                               + P.get("lam_neg", 0.0) * np.minimum(V["rel"], 0.0) + V.get("cand_p", 0.0)
                               + (np.array(P["wk"]) if P.get("wk") is not None else 0.0)
@@ -419,7 +430,14 @@ class Modell:
             if np.abs(dB).max() < tol:
                 break
         verf = (avail * V["wts"]).sum(-1)  # (G,)
-        return dict(share_L=share_L, share_P=share_P, verf=verf, B=B, it=it + 1)
+        # Anteil je Partei in jedem Flügel der Gruppe (für die Prüfung der Richtung), auf den Flügel bezogen
+        Fz = u.shape[2] // 243; share_PF = np.zeros((G, Fz, Pn))
+        for j in range(Pn):
+            l = P_LISTE[j]
+            anteil_j = np.where(sum_l[:, l] > 0, ex[:, j] / np.where(sum_l[:, l] > 0, sum_l[:, l], 1.0), 0.0)
+            x_ = (Pr[:, l] * anteil_j * V["wts"]).reshape(G, Fz, 243).sum(-1); wf = V["wts"].reshape(G, Fz, 243).sum(-1)
+            share_PF[:, :, j] = np.where(wf > 0, x_ / np.where(wf > 0, wf, 1.0), 0.0)
+        return dict(share_L=share_L, share_P=share_P, verf=verf, B=B, it=it + 1, share_PF=share_PF)
 
     def rechne(self, P):
         V = self.vorbereiten(P)

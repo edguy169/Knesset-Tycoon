@@ -35,7 +35,7 @@ def vorb(PP):
     V = {k: (v.copy() if isinstance(v, np.ndarray) else v) for k, v in Vs[1.0].items()}
     for g, (m, a) in enumerate(GRUPPEN):
         f = SDF.get(m, 1.0)
-        for k in ("issue", "ok", "wts"):
+        for k in ("issue", "ok", "wts", "konz"):
             V[k][g] = Vs[f][k][g]
     return V
 AKT = bool(EXTRA.pop("aktuell", False)); P.pop("aktuell", None)

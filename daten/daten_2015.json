@@ -1160,5 +1160,222 @@
     "Yac": 1
    }
   }
- ]
+ ],
+ "fluegel": {
+  "Säkulares Zentrum": [
+   {
+    "name": "Friedenslager",
+    "anteil": 0.5,
+    "richtung": {
+     "W": -1,
+     "R": -1,
+     "S": -1,
+     "F": -1,
+     "N": -1
+    },
+    "teil": {
+     "W": [
+      0.0,
+      0.3
+     ],
+     "R": [
+      0.0,
+      0.6
+     ],
+     "S": [
+      0.0,
+      0.45
+     ],
+     "F": [
+      0.0,
+      0.6
+     ],
+     "N": [
+      0.0,
+      0.35
+     ]
+    }
+   },
+   {
+    "name": "Liberale Mitte",
+    "anteil": 0.5,
+    "richtung": {
+     "W": 1,
+     "R": -1,
+     "S": 1,
+     "F": -1,
+     "N": 0
+    },
+    "teil": {
+     "W": [
+      0.3,
+      1.0
+     ],
+     "S": [
+      0.35,
+      1.0
+     ],
+     "N": [
+      0.3,
+      1.0
+     ]
+    }
+   }
+  ],
+  "Säkulare Peripherie": [
+   {
+    "name": "einziger",
+    "anteil": 1.0,
+    "richtung": {
+     "W": 0,
+     "R": 1,
+     "S": 1,
+     "F": 0,
+     "N": 1
+    }
+   }
+  ],
+  "Traditionelle": [
+   {
+    "name": "Nationaler Flügel",
+    "anteil": 0.78,
+    "richtung": {
+     "W": 0,
+     "R": 1,
+     "S": 1,
+     "F": 0,
+     "N": 1
+    }
+   },
+   {
+    "name": "Sozialer Flügel",
+    "anteil": 0.22,
+    "richtung": {
+     "W": -1,
+     "R": 1,
+     "S": 1,
+     "F": 0,
+     "N": 1
+    },
+    "teil": {
+     "W": [
+      0.0,
+      0.5
+     ],
+     "R": [
+      0.4,
+      1.0
+     ],
+     "S": [
+      0.0,
+      0.7
+     ]
+    }
+   }
+  ],
+  "Nationalreligiöse": [
+   {
+    "name": "Religiöser Zionismus",
+    "anteil": 0.88,
+    "richtung": {
+     "W": 0,
+     "R": 1,
+     "S": 1,
+     "F": 0,
+     "N": 1
+    },
+    "teil": {
+     "S": [
+      0.0,
+      0.8
+     ],
+     "N": [
+      0.0,
+      0.8
+     ]
+    }
+   },
+   {
+    "name": "Radikale Rechte",
+    "anteil": 0.12,
+    "richtung": {
+     "W": 0,
+     "R": 0,
+     "S": 1,
+     "F": 1,
+     "N": 1
+    },
+    "teil": {
+     "S": [
+      0.8,
+      1.0
+     ],
+     "N": [
+      0.7,
+      1.0
+     ],
+     "F": [
+      0.6,
+      1.0
+     ],
+     "R": [
+      0.0,
+      0.6
+     ]
+    }
+   }
+  ],
+  "Ultraorthodoxe": [
+   {
+    "name": "einziger",
+    "anteil": 1.0,
+    "richtung": {
+     "W": 0,
+     "R": 1,
+     "S": 0,
+     "F": 0,
+     "N": 0
+    }
+   }
+  ],
+  "Russischsprachige": [
+   {
+    "name": "einziger",
+    "anteil": 1.0,
+    "richtung": {
+     "W": 0,
+     "R": -1,
+     "S": 1,
+     "F": 0,
+     "N": 0
+    }
+   }
+  ],
+  "Arabische Bürger": [
+   {
+    "name": "einziger",
+    "anteil": 1.0,
+    "richtung": {
+     "W": 0,
+     "R": -1,
+     "S": -1,
+     "F": 0,
+     "N": -1
+    }
+   }
+  ],
+  "Drusen": [
+   {
+    "name": "einziger",
+    "anteil": 1.0,
+    "richtung": {
+     "W": -1,
+     "R": 0,
+     "S": 1,
+     "F": 0,
+     "N": 1
+    }
+   }
+  ]
+ }
 }
