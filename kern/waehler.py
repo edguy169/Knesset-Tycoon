@@ -28,15 +28,9 @@ P.pop("ausnahme", None); P.pop("sd_faktor", None)
 M = Modell(aendern(D0, E["A"]))
 def vorb(PP):
     if not SDF: return M.vorbereiten(PP)
-    # Streuung je Milieu: Gruppen einzeln mit eigenem sd vorbereiten
-    Vs = {}
-    for f in set(SDF.values()) | {1.0}:
-        Vs[f] = M.vorbereiten(dict(PP, sd_kern=PP["sd_kern"] * f, sd_rand=PP["sd_rand"] * f))
-    V = {k: (v.copy() if isinstance(v, np.ndarray) else v) for k, v in Vs[1.0].items()}
-    for g, (m, a) in enumerate(GRUPPEN):
-        f = SDF.get(m, 1.0)
-        for k in ("issue", "ok", "wts", "konz"):
-            V[k][g] = Vs[f][k][g]
+    # Streuung je Milieu. Laufzeit: die Geometrie rechnet jede Gruppe gleich mit ihrem Faktor (vorher das ganze Modell je Faktor)
+    V = M.vorbereiten(PP, sdf=SDF)
+    for k in ("issue", "wts"): V[k] = V[k].copy()   # die Geometrie liegt im Zwischenspeicher, Aufrufer bekommen eigene Felder
     return V
 AKT = bool(EXTRA.pop("aktuell", False)); P.pop("aktuell", None)
 FIX_UT = EXTRA.pop("fix_ut", None); P.pop("fix_ut", None)
