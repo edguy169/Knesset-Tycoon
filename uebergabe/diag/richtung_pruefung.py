@@ -1,8 +1,11 @@
 """Feste Prüfung der Richtung (Grundregel vom 6. Dezember 2026). Ohne Ausgangswert muss in jedem Milieu und jedem Flügel die Partei, die
 in der Richtung des Flügels am weitesten außen steht, bei den Kompromisslosen stärker sein als bei den Pragmatischen, und die
 gemäßigteste umgekehrt. Außen heißt, Summe über die Achsen mit Richtung aus Richtung mal Gewicht mal Position. Verglichen werden die
-Parteien, die in dem Flügel bei irgendeinem Anteil mindestens 3 % haben. Jede Partei tritt für die Prüfung allein an, sonst
-schließt die Vorauswahl gegen einen Listenpartner ganze Listen aus (2015 Otzma über Yachad) und verdeckt die Richtung.
+Parteien, die in dem Flügel bei irgendeinem Anteil mindestens 3 % haben und dort zu Hause sind. Zu Hause ist eine Partei in jedem
+ihrer Zielmilieus, und zwar in dem Flügel, dem sie am nächsten steht (mittlere Nähe zu den Stützstellen, für alle gleich gerechnet,
+Entscheidung von Pascal zum Bericht v7). Jede Partei tritt für die Prüfung allein an, sonst schließt die Vorauswahl gegen einen
+Listenpartner ganze Listen aus (2015 Otzma über Yachad) und verdeckt die Richtung.
+Zweiter Teil, wer wählt wen (Erwartung von Pascal, Folgeauftrag zu v7, Punkt 4), siehe wer_waehlt_wen unten.
 Aufruf: PYTHONHASHSEED=0 python3 uebergabe/diag/richtung_pruefung.py [-v]   (Rückgabewert 1 bei einer Umkehrung)"""
 import sys, os
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", ".."))
@@ -19,11 +22,21 @@ def pruefen(laut=False):
     finally:
         W.PARTEI_ASC.update(alt); W.anteile_land(asc=W.setze_listen(start))
     D = W.M.D; fehler = []; zeilen = []
+    # zu Hause: Zielmilieu, und dort der Flügel, dem die Partei am nächsten steht
+    import numpy as np
+    heim = {}
+    for p in W.PARTEIEN:
+        for m in MM.ZIELMILIEUS.get(p, []):
+            if m not in D["fluegel"]: continue
+            nf = len(D["fluegel"][m]); j = W.PARTEIEN.index(p)
+            nah = [sum(D["anteile"][m][an] * float((W.V["issue"][MM.GRUPPEN.index((m, an)), j, 243 * f:243 * (f + 1)] * W.V["wts"][MM.GRUPPEN.index((m, an)), 243 * f:243 * (f + 1)]).sum()
+                                                   / max(1e-12, W.V["wts"][MM.GRUPPEN.index((m, an)), 243 * f:243 * (f + 1)].sum())) for an in MM.ANT) for f in range(nf)]
+            heim[(m, p)] = int(np.argmax(nah))
     for m in MM.MIL:
         gi = {an: MM.GRUPPEN.index((m, an)) for an in MM.ANT}
         for f, fl in enumerate(D["fluegel"][m]):
             sh = {p: {an: 100 * float(R["share_PF"][gi[an], f, j]) for an in MM.ANT} for j, p in enumerate(W.PARTEIEN)}
-            da = [p for p in sh if max(sh[p].values()) >= 3.0]
+            da = [p for p in sh if max(sh[p].values()) >= 3.0 and heim.get((m, p)) == f]
             sc = {p: sum(fl["richtung"][x] * D["gewichte"][m][x] * D["positionen"][p][x] for x in MM.ACH) / 100 for p in da}
             if len(da) < 2 or not any(fl["richtung"].values()): continue
             aus, gem = max(da, key=sc.get), min(da, key=sc.get)
@@ -33,7 +46,39 @@ def pruefen(laut=False):
             if laut: zeilen.append("        alle: " + "  ".join(f"{p[:8]} {sh[p]['prag']:.0f}/{sh[p]['prinz']:.0f}/{sh[p]['kompr']:.0f} ({sc[p]:+.0f})" for p in sorted(da, key=sc.get)))
             if not ok_a: fehler.append((m, fl["name"], aus, "außen"))
             if not ok_g: fehler.append((m, fl["name"], gem, "gemäßigt"))
-    return zeilen, fehler, land
+    zeilen2, fehler2 = wer_waehlt_wen(W, MM, R)
+    return zeilen + zeilen2, fehler + fehler2, land
+
+def wer_waehlt_wen(W, MM, R):
+    """Erwartung von Pascal (Folgeauftrag zu v7, Punkt 4), ohne Ausgangswert, jede Partei allein. S sind die Schwellen für „viel
+    Abstand“ (höchstens die Hälfte), „mit Abstand“ (höchstens drei Viertel), „knapp vor oder gleich“ (höchstens 2 Punkte dahinter),
+    „ähnlich“ (höchstens 10 Punkte auseinander) und „kaum“ (höchstens 10 %)."""
+    D = W.M.D; z = []; f_ = []
+    def zelle(m, fl, an):
+        f = [x["name"] for x in D["fluegel"][m]].index(fl); g = MM.GRUPPEN.index((m, an))
+        return {p: 100 * float(R["share_PF"][g, f, j]) for j, p in enumerate(W.PARTEIEN)}
+    def fluegel(m, fl):   # alle Anteile des Flügels, nach Anteil gewogen
+        out = {}
+        for an in MM.ANT:
+            for p, v in zelle(m, fl, an).items(): out[p] = out.get(p, 0.0) + D["anteile"][m][an] * v
+        t = sum(D["anteile"][m][an] for an in MM.ANT); return {p: v / t for p, v in out.items()}
+    def gruppe(m, an):    # alle Flügel der Gruppe
+        g = MM.GRUPPEN.index((m, an)); return {p: 100 * float(R["share_P"][g, j]) for j, p in enumerate(W.PARTEIEN)}
+    def pruef(name, ok, text):
+        z.append(f"{name:58s} {'ok       ' if ok else 'ABWEICHUNG'} {text}")
+        if not ok: f_.append(("wer wählt wen", name))
+    def kurz(d, ps): return "  ".join(f"{p[:9]} {d.get(p, 0.0):.1f}" for p in ps)
+    Z, NR = "Säkulares Zentrum", "Nationalreligiöse"
+    d = zelle(Z, "Friedenslager", "prag"); pruef("Friedenslager pragmatisch, Arbeitspartei vorn", max(d, key=d.get) == "Awoda", kurz(d, ["Awoda", "Meretz", "Hatnua", "Yesh Atid"]))
+    d = zelle(Z, "Friedenslager", "kompr"); pruef("Friedenslager kompromisslos, Meretz vorn", max(d, key=d.get) == "Meretz", kurz(d, ["Meretz", "Awoda", "Hatnua"]))
+    d = fluegel(Z, "Liberale Mitte"); vorn = sorted(d, key=d.get, reverse=True)[:3]
+    pruef("Liberale Mitte, Yesh Atid, Kulanu und Hatnua vorn", set(vorn) == {"Yesh Atid", "Kulanu", "Hatnua"}, kurz(d, ["Yesh Atid", "Kulanu", "Hatnua", "Awoda", "Meretz", "Likud"]))
+    JH, TK, LI, OT = "Jüdisches Heim", "Tkuma", "Likud", "Otzma"
+    d = gruppe(NR, "prag"); pruef("Nationalreligiöse pragmatisch", d[JH] > d[LI] > d[TK] and d[OT] <= 0.5 * d[TK], kurz(d, [JH, LI, TK, OT]))
+    d = gruppe(NR, "prinz"); pruef("Nationalreligiöse prinzipientreu", d[JH] > d[TK] and d[TK] >= d[LI] - 2.0 and d[OT] <= 0.75 * min(d[TK], d[LI]), kurz(d, [JH, TK, LI, OT]))
+    d = gruppe(NR, "kompr"); pruef("Nationalreligiöse kompromisslos", abs(d[TK] - d[JH]) <= 10.0 and min(d[TK], d[JH]) > d[OT] > d[LI] and d[LI] <= 10.0, kurz(d, [TK, JH, OT, LI]))
+    d = fluegel(NR, "Radikale Rechte"); pruef("Radikale Rechte, Otzma vorn", max(d, key=d.get) == OT, kurz(d, [OT, JH, TK, LI]))
+    return z, f_
 if __name__ == "__main__":
     z, f, land = pruefen("-v" in sys.argv)
     print("\n".join(z)); print("ohne Ausgangswert im Land:", {k: round(v, 2) for k, v in land.items()}); print("Umkehrungen:", len(f), f)
