@@ -1244,3 +1244,27 @@ Ursache je Fall ist dieselbe Kette. Nach einer Wahl mit Verlusten gilt der Chef 
 ## 72 Laufzeit des Verlaufstests auf dem heutigen Rechner
 
 Die Flügel verdoppeln die Stützstellen. Gemessen an vier gleichen Läufen kostet das 7 % (176 gegen 164 Sekunden). Der Rechner dieser Sitzung ist seit dem Neustart am Morgen etwa 1,7 mal langsamer als in der Nacht, der Stand v111 braucht hier für vier Läufe 164 Sekunden, hochgerechnet 24,6 Minuten für 36 Läufe statt 14. v112 lief 21,4 Minuten, v113 23,6. Auf dem Rechner der Nacht wären das etwa 15 Minuten. Die Grenze von 20 Minuten ist heute also überschritten, die Ursache liegt zum größten Teil nicht im Code. Zwei Stellen sind schneller gerechnet (gleiches Ergebnis), mehr habe ich nicht herausgeholt.
+
+## 73 Laufzeit des Verlaufstests (Folgeauftrag zu v7, Punkt 1, ohne Änderung an Regeln)
+
+Keine Regel, keine Formel und keine Zahl geändert. Alle 36 Läufe liefern Zeichen für Zeichen dasselbe Ergebnis wie v113 (Vergleich der Ausgabedateien mit cmp, 0 von 36 ungleich).
+
+| Stand | 36 Läufe auf dem langsamen Rechner | Rechenzeit Lauf 3 |
+| --- | --- | --- |
+| v113 | 23,6 Minuten | 64 Sekunden |
+| v114 | 19,1 Minuten | 45 Sekunden |
+| v115 | 14,4 Minuten | 37 Sekunden |
+
+Auf dem schnellen Rechner der Nacht (Faktor 1,7) wären 14,4 Minuten etwa 8,5 Minuten (Ü, hochgerechnet, nicht gemessen).
+
+| Wo die Zeit hinging | Was geändert ist |
+| --- | --- |
+| Nähe jeder Partei zu jeder Stützstelle | je Achse getrennt gerechnet, dann zusammengezählt |
+| Streuung je Milieu | in einem Durchgang statt in drei Vorbereitungen |
+| Wahlentscheidung | ohne Schleifen über Stützstellen und Parteien, Bindung je Flügel statt je Stützstelle |
+| Ausnahme-Wähler (Patronage) | ihr Nutzen ist an jeder Stützstelle gleich, sie werden einmal gerechnet statt 486 mal |
+| Vorauswahl | in einem Durchgang, keine Kopien der großen Felder |
+| Sitzverteilung | Vorrangliste statt in jeder Runde alle Listen zu vergleichen |
+| Kerninteressen, Laune, Lagerwert der Kommunen | je Partei oder Milieu einmal statt je Gruppe |
+
+Befund am Rand. Zwei Läufe gleichzeitig brauchen auf diesem Rechner je 63 statt 42 Sekunden, er hat also weniger als zwei volle Kerne. Messung der Stellen mit uebergabe/diag/stichprobe.py.
