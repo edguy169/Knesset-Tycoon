@@ -24,6 +24,7 @@ for _f, _ps in {**{f: [_V.HAUPT[f]] for f in _V.F}, **_V.MITGLIEDER}.items():
     for _p in _ps: FRAKTION_DER_PARTEI[_p] = _f
 
 def wochen_chance(p_jahr): return 1 - (1 - p_jahr) ** (1 / 52)
+import os as _os_; _AN = set(filter(None, _os_.environ.get("KT_AN", "").split(",")))
 def pw(p): return 3 * p["bek"] + 2 * p["bel"]
 def alter(s, p): return s.datum.year - p["jahrgang"]
 
@@ -91,6 +92,10 @@ def grenze_partei(pt):
 
 # ---- Ämter nach einer Regierungsbildung (Übergangen, Anspruch nach Erwartung, v316) ----
 def aemter(s):
+    # Folgeauftrag zu v16, AB (Vorschlag, Entscheidung offen). Fortführung, wer ein Ressort hält, behält es, solange seine Fraktion es
+    # hält. Das Doc sagt, Minister werden nie entlassen, umgebildet wird nur bei einer Nachverhandlung. Vorher verteilte jede
+    # Regierungsbildung alle Ämter neu, Ya'alon verlor 2015 die Verteidigung an Sa'ar oder Shalom. Nur mit KT_AN=fortfuehrung
+    _vorher = {} if "fortfuehrung" not in _AN else {p["amt"]: p for p in s.politiker if p.get("amt") and p.get("status") == "aktiv"}
     for p in s.politiker:
         if p["amt"] not in ("Bürgermeister", "Staatspräsident", "Vize-Bürgermeister", "Vorsitz Regionalrat"): p["amt"] = None
     koal = s.regierung.get("koalition") or (); halter = s.regierung.get("ressorts") or {}
@@ -127,6 +132,9 @@ def aemter(s):
                 if p["typ"] != "Loyalist" or not pp: return False
                 return sum(abs(p["pos"][a] - ch["pos"][a]) for a in "SNRWF") < sum(abs(p["pos"][a] - pp.get(a, 0)) for a in "SNRWF")
             rang.sort(key=lambda p: (1 if (p.get("fluegel_anfuehrer") or pw(p) >= 0.8 * pw(ch)) and not _loyal(p) else 0))
+        for r_ in list(ress):
+            q_ = _vorher.get(r_)
+            if q_ is not None and q_ in rang and q_.get("fraktion") == f: q_["amt"] = r_; ress.remove(r_); rang.remove(q_)
         # für Karrieristen und Egoisten zuerst die großen drei
         gross3 = [r for r in ress if r in ("Verteidigung", "Finanzen", "Außen")]
         if gross3:
@@ -440,7 +448,10 @@ def zustimmung(p, m, a_kurz, groll=0.0, stripp=False, partei=None):
     # statt des Politikerwerts (3 mal Bekanntheit plus 2 mal Beliebtheit). Unter Parteimitgliedern kennt man alle. Schalter vorsitz_wert
     # Entscheidung Z a (Folgeauftrag zu v15). Die Beliebtheit zählt nur so weit, wie einer bekannt ist, Unbekannte sind weder beliebt
     # noch verhasst. Ansehen = 50 + (Beliebtheit − 50) mal Bekanntheit durch 100 (S), Bekanntheit einfach, Ansehen dreifach
-    ans_ = 50 + (p["bel"] - 50) * p["bek"] / 100 if "ansehen_bek" not in W._os_aus() else p["bel"]
+    # Folgeauftrag zu v16, Z b (Vorschlag, Entscheidung offen, nur mit KT_AN). In der Abstimmung der eigenen Partei zählen Ermittlung
+    # und Anklage nicht (partei_recht) und die Abnutzung im Amt nicht (partei_abnutzung). Vorbild Likud 2019, Netanyahu 72 % trotz Anklage
+    bel_ = p["bel"] - (p.get("ruhe_recht", 0.0) if "partei_recht" in _AN else 0.0) + (p.get("abnutzung", 0.0) if "partei_abnutzung" in _AN else 0.0)
+    ans_ = 50 + (bel_ - 50) * p["bek"] / 100 if "ansehen_bek" not in W._os_aus() else bel_
     wert_ = pw(p) if "vorsitz_wert" in W._os_aus() else (p["bek"] + 3 * ans_) * 5 / 4
     # Entscheidung AE (Folgeauftrag zu v16). Gleiches Milieu 10 und gleicher Anteil 5 Punkte statt 20 und 10 (S), seit 106 zählt die
     # Nähe zur Partei, die Herkunft soll nicht doppelt zählen. Schalter KT_AUS=herkunft_halb

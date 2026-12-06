@@ -38,6 +38,10 @@ def _bel(p, d):
     if d < 0 and s is not None and _in_regierung(s, p): d *= _LD.daempfung_medien(s)
     beliebtheit.stoss(p, d)
 _SPIEL = [None]
+def _bel_recht(p, d):
+    """Folgeauftrag zu v16, Z b (Vorschlag, Entscheidung offen). Stöße aus Ermittlung, Anklage, Einstellung und Freispruch werden
+    zusätzlich in p["ruhe_recht"] verbucht (Teil im Ruhewert), damit die Abstimmung der eigenen Partei sie weglassen kann."""
+    r0 = p.get("ruhe", p["bel"]); _bel(p, d); p["ruhe_recht"] = p.get("ruhe_recht", 0.0) + p.get("ruhe", p["bel"]) - r0
 
 def _in_regierung(s, p):
     from .regierung import _V as _V_
@@ -75,11 +79,11 @@ def skandale(s, rnd):
         if s.datum.isoformat() < v[2]: continue
         if v[1] == "Ermittlung":
             if rnd.random() < .5:
-                _bel(p, 5); s.verfahren.remove(v); s.melde(f"Ermittlung gegen {p['name']} eingestellt"); lauf(s, p, "Ermittlung eingestellt")
+                _bel_recht(p, 5); s.verfahren.remove(v); s.melde(f"Ermittlung gegen {p['name']} eingestellt"); lauf(s, p, "Ermittlung eingestellt")
             else: anklage(s, p, v, rnd)
         elif v[1] == "Anklage":
             if rnd.random() < .3:
-                _bel(p, 10); s.verfahren.remove(v); s.melde(f"Freispruch für {p['name']}"); lauf(s, p, "Freispruch")
+                _bel_recht(p, 10); s.verfahren.remove(v); s.melde(f"Freispruch für {p['name']}"); lauf(s, p, "Freispruch")
                 tribun(s, p)   # v338 (Lücke 201) beim Volkstribun auch beim Urteil Freispruch
             else:
                 sperre(s, p, 7, "Verurteilung"); s.verfahren.remove(v)
@@ -92,7 +96,7 @@ def skandale(s, rnd):
 def ermittlung(s, p, rnd):
     bis = s.datum + datetime.timedelta(days=rnd.randint(365, 3 * 365))
     s.verfahren.append([p["name"], "Ermittlung", bis.isoformat()])
-    _bel(p, -5); s.melde(f"Ermittlung gegen {p['name']} ({p['partei']})"); lauf(s, p, "Ermittlung")
+    _bel_recht(p, -5); s.melde(f"Ermittlung gegen {p['name']} ({p['partei']})"); lauf(s, p, "Ermittlung")
     if MINISTER(p):
         from . import land as LD; LD._wichtig(s, "F", 0.15)   # v337 (Lücke 6) Korruptionsskandal in der Regierung (S)
         from . import milieus as _MI; _MI.stroemung(s, "F", -3)   # v338 (Lücke 27) Richtung liberal (S)
@@ -100,7 +104,7 @@ def ermittlung(s, p, rnd):
 
 def anklage(s, p, v, rnd):
     v[1] = "Anklage"; v[2] = (s.datum + datetime.timedelta(days=rnd.randint(2 * 365, 4 * 365))).isoformat()
-    _bel(p, -10 * (0.5 if p["typ"] == "Volkstribun" else 1)); s.melde(f"Anklage gegen {p['name']}"); lauf(s, p, "Anklage")
+    _bel_recht(p, -10 * (0.5 if p["typ"] == "Volkstribun" else 1)); s.melde(f"Anklage gegen {p['name']}"); lauf(s, p, "Anklage")
     if p.get("partei"): _partner_zufriedenheit(s, p["partei"], -10)
     if MINISTER(p) and p["amt"] != "Ministerpräsident":
         s.melde(f"{p['name']} muss als {p['amt']} gehen (Deri-Regel)"); lauf(s, p, f"Rücktritt als {p['amt']}"); p["amt"] = None

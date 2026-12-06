@@ -273,6 +273,8 @@ def angeklagt(f):
 RESSORT_WERT = 5.0; MINDERHEIT_KOSTEN = 5.0   # (S) Entscheidung V
 RESSORT_AN = "ressort_wert" in (_os.environ.get("KT_AN") or "").split(",")   # V a nur mit KT_AN=ressort_wert, weil Yisrael Beiteinu damit 2015 eintritt (Gegenprobe rot)
 BODEN_AMT = "boden_amt" in (_os.environ.get("KT_AN") or "").split(",")   # Boden „nie schlechter als kein Amt“, nur mit KT_AN=boden_amt (bricht die Bildung 2015)
+RESSORT_WUNSCH = "ressort_wunsch" in (_os.environ.get("KT_AN") or "").split(",")
+UNENTBEHRLICH_AN = "unentbehrlich" in (_os.environ.get("KT_AN") or "").split(",")
 RESSORT_ALT = "ressort_wert" in (_os.environ.get("KT_AUS") or "").split(",")
 def summe(f, kopf, combo, halter, gesetz, tol=(), tolq=()):
     set_reich(combo)
@@ -345,7 +347,12 @@ def summe(f, kopf, combo, halter, gesetz, tol=(), tolq=()):
     # (S). Der Block aus Wünschen, Anteil und Wert macht den Eintritt nie schlechter als kein Amt. Vorher zählte nur der Abstand zum
     # gerechten Anteil, Tolerieren war für jede Partei besser als Eintreten. Schalter KT_AUS=ressort_wert
     if not tolerierer and f != kopf and RESSORT_AN:
-        s += RESSORT_WERT * sum(GEWICHT[r] for r in meine if r in GEWICHT) * tg(f, 1)
+        if RESSORT_WUNSCH and f in WR:
+            # Folgeauftrag zu v16, AA zweite Fassung (nur mit KT_AN=ressort_wunsch). Der Wert eines Ressorts richtet sich nach dem
+            # Wunsch der Partei, das erste Wunschressort ist so viel wert wie eines der großen drei, die anderen im Verhältnis (S)
+            mx_ = max(WR[f][1].values()) or 1.0
+            s += RESSORT_WERT * 3 * sum(WR[f][1].get(r, 0.0) for r in meine) / mx_ * tg(f, 1)
+        else: s += RESSORT_WERT * sum(GEWICHT[r] for r in meine if r in GEWICHT) * tg(f, 1)
         if s < _s_vor_amt and BODEN_AMT: s = _s_vor_amt
     # Entscheidung V b. Eine Minderheit kostet den Ministerpräsidenten, jedes Gesetz und jede Bestätigung hängt an Tolerierern, je Sitz,
     # der zur Mehrheit fehlt (S)
@@ -446,6 +453,12 @@ def standardangebot(kopf, combo, mit_gesetz=True):
             if r and r not in BEDS[f] and r == wichtig(kopf)[0]: continue
             if r and r not in benannt and sum(1 for x in benannt.values() if x == f) < anzahl[f]:
                 benannt[r] = f
+    # Folgeauftrag zu v16, AA (nur mit KT_AN=unentbehrlich). Ein Partner, ohne den die Koalition keine 61 Sitze hat, bekommt sein
+    # erstes Wunschressort benannt, wenn es noch frei ist, der größere zuerst. Vorbilder Bennett 2015, Lieberman 2016
+    if UNENTBEHRLICH_AN:
+        for f in sorted(partner, key=lambda x: -SITZE[x]):
+            r = wichtig(f)[0] if wichtig(f) else None
+            if ges - SITZE[f] < 61 and r and r not in benannt and sum(1 for x in benannt.values() if x == f) < anzahl[f]: benannt[r] = f
     halter = verteilen(kopf, partner, anzahl, benannt)
     gesetz = None
     if mit_gesetz:
@@ -559,6 +572,7 @@ def minderheit_kombis(kopf):
                     ueber = sum(1 for x in pc + tc if ges - SITZE[x] >= 61)
                     if ueber > MAX_UEBER: continue
                     out.append(P + tuple("~" + t for t in tc))
+    if ("min", kopf, kopf) in NICHT: return []   # V b zweiter Teil, dieser Kopf zieht die Neuwahl jeder Minderheit vor
     return [c for c in out if not any(("min", x.lstrip("~"), kopf) in NICHT for x in c[1:])]
 
 def mark_ok(f, s, kopf, P, halter, T, als_tol):

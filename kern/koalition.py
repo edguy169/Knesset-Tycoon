@@ -473,7 +473,11 @@ def wuerde_sprengen(s, r):
     sz = sitze_f(s); wollen = [f for f, n in sz.items() if n and a.get(f, 0) > 10]
     if sum(sz[f] for f in wollen) >= 61: return [f for f in wollen if f in koal or f in tol] or wollen
     ges = sum(sz.get(x, 0) for x in koal + tol)   # die Mehrheit, auf die sich die Regierung stützt, mit den Tolerierern
-    return [q for q in koal[1:] + tol if a.get(q, 0) > 10 and ges - sz.get(q, 0) < 61]
+    wer = [q for q in koal[1:] + tol if a.get(q, 0) > 10 and ges - sz.get(q, 0) < 61]
+    # Entscheidung V b, zweiter Teil (Folgeauftrag zu v16, Punkt 5). Im Notfall vergleicht der Ministerpräsident die Minderheit mit
+    # einer Neuwahl nach seinem Neuwahlanreiz, über 10 zieht er die Neuwahl vor. Vorbild Mai 2019. Schalter KT_AUS=minderheit_neuwahl
+    if tol and not wer and a.get(koal[0], 0) > 10 and "minderheit_neuwahl" not in _W._os_aus(): wer = [koal[0]]
+    return wer
 
 def neuwahlanreiz(s):
     """Neuwahlanreiz je Fraktion nach dem Doc (v337, 67). Gewinn sind die Sitze nach der letzten Umfrage minus die jetzigen
