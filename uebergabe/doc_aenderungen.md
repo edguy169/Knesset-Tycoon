@@ -1912,3 +1912,78 @@ Die Arbeitspartei gewinnt mit der Liste 0,8 Sitze. Der Zerfall kostet in der Rec
 Regierung ohne Likud. In v123 waren 3 der 5 Läufe Minderheitsregierungen der Union von 2015, die nach 210 bis 266 Tagen in die Neuwahl gingen. B hat sie entfernt, deshalb 3 in v124. In v126 5 von 36, Prüfung grün.
 
 Shas. In den Umfragen des Spiels 8,3 auf 9,6, echt 7 auf 4. Bei der Wahl im April 2019 bekam Shas echt 8 Sitze (aus dem Gedächtnis, nicht nachgeschlagen), die echten Umfragen lagen dann etwa 4 Sitze zu niedrig. Das Spiel zeigt den wahren Stand plus Messfehler, der Wert passt zum Ergebnis, nicht zu den Umfragen. Kein Eingriff.
+
+## 108 Erwarteter Ärger der Wähler gleich der Wirkung (von Pascal entschieden, Folgeauftrag zu v12, J)
+
+Abschnitt Verhandlungen, Zeile „erwarteter Ärger der Wähler“. Ergänzen „Die Stufen der Abneigung sind dieselben wie beim Ärger über Koalitionen im Wählermodell (Identität und Sache), ohne zusätzliche Stufe je Kerninteresse“.
+
+Wo die Verdopplung entstand. Die Erwartung in der Verhandlung zählte zusätzlich eine volle Stufe je Kerninteresse eines Milieus, dem die Haltung des Partners entgegensteht (v338, Lücke 285). Im Wählermodell gibt es diese Stufe nicht. Gerechnet am Start 2015 für den Eintritt in die Regierung von 2015.
+
+| Partei | Stufen in der Erwartung vorher | Stufen in der Wirkung | Erwartung jetzt |
+| --- | --- | --- | --- |
+| Union | 13,2 | 5,6 | 5,6 |
+| Yesh Atid | 11,7 | 5,2 | 5,2 |
+| Yisrael Beiteinu | 10,1 | 5,7 | 5,7 |
+| Kulanu | 4,9 | 2,9 | 2,9 |
+| Jüdisches Heim | 3,8 | 3,7 | 3,7 |
+
+Schalter KT_AUS=aerger_gleich stellt die alte Erwartung her.
+
+Messung v127 (36 Läufe). Ernsthafte Gespräche 2016 bis 2018, Union in 2 Läufen, Yesh Atid 5, Yisrael Beiteinu 2, eine rechte Liste 1. Eintritt der Union in eine Regierung Netanyahus 2016 bis 2018 in 0 Läufen (wie echt), in den Jahren 2022 bis 2026 gibt es 14 Regierungen mit Likud und Union oder Arbeitspartei. Die Union liegt also auch mit der richtigen Erwartung meist unter der Schwelle. Minderheitsregierungen bis 2026, 56 in 17 Läufen (v126 71 in 19), 32 davon entstehen bei der Bildung nach einer Wahl, 15 halten länger als ein Jahr.
+
+## 109 Verdruss beim Bruch einer Liste nur, wenn beide Teile antreten (von Pascal entschieden, K)
+
+Abschnitt Verdruss, Zeile Zerfall einer alten gemeinsamen Liste. Ergänzen „nur wenn danach mindestens zwei Teile der alten Liste antreten. Wer bricht, rechnet mit der Entscheidung des Partners an der Hürde, ab 80 % Chance zu scheitern tritt der nicht allein an (Schwelle wie beim Verzicht)“. Gilt in der Erwartung beim Ereignis Listen und im Wählermodell. Vorbild Vereinte Liste 2019, Gegenprobe Union 2019. Schalter KT_AUS=verdruss_bruch.
+
+Befund. In Lauf 1 lag Hatnua bei 73 % Chance zu scheitern, also unter der Schwelle von 80 %, sie träte nach der Regel an und der Verdruss bliebe. Messung v127, die Arbeitspartei steht vor April 2019 in 7 von 36 Läufen nicht mehr auf der Liste der Union (v126 4).
+
+## 110 Grenzen für den Wechsel von Politikern (von Pascal entschieden, M, Werte S)
+
+Abschnitt Personal, Summe beim Beitritt, Vorauswahl. Neuer Satz. „Für den Wechsel in eine andere Partei gelten für Politiker engere Grenzen als für Wähler, Pragmatische 60 auf Kernachsen und 70 auf Nebenachsen, Prinzipientreue 40 und 50 (S), Kompromisslose nur, wenn die Partei auf diesen Achsen in der Spanne ihres Milieus liegt. Für die eigene Partei und für Wähler bleibt es bei den Schmerzgrenzen.“ Die 10 Punkte mehr auf Nebenachsen sind von mir (wie bei den Schmerzgrenzen), Entscheidung offen. Schalter KT_AUS=grenze_politiker.
+
+Gegenproben am Start 2015.
+
+| Person | Ziel | Abstand auf Kern- und Nebenachsen | Ergebnis |
+| --- | --- | --- | --- |
+| Shalom (Likud, pragmatisch) | Arbeitspartei | S 80, N 40, R 70 | ausgeschlossen |
+| Gabbay (Kulanu, pragmatisch) | Arbeitspartei | R 20, W 40, F 10 | möglich |
+| Kahlon (Kulanu, pragmatisch) | Likud | S 35, N 15, R 30 | möglich |
+| Herzog | Likud | R 70, W 60, F 90 | ausgeschlossen |
+| Huldai | Likud | R 90, F 90 | ausgeschlossen |
+| Erdan (prinzipientreu) | Arbeitspartei | S 100 | ausgeschlossen |
+| Ya'alon (Likud, prinzipientreu) | Kulanu, Yesh Atid | S 45, S 70 | ausgeschlossen |
+
+Ya'alon zu einer Mittepartei ist mit 40 für Prinzipientreue nicht möglich (gerechnet gegen Kulanu und Yesh Atid, die Partei von Gantz gibt es am Start nicht). Diese Gegenprobe besteht nicht, Frage im Bericht.
+
+Messung, 6 Läufe mit und ohne die Regel, Wechsel benannter Politiker bis 2026 je Lauf.
+
+| | ohne | mit |
+| --- | --- | --- |
+| alle Wechsel | 47,2 | 43,2 |
+| über die Lagergrenze | 10,0 | 5,3 |
+| davon ohne Kulanu | 5,5 | 1,2 |
+
+Chefs aus einer Partei des anderen Lagers in v127, 2 in 36 Läufen (Peretz bei Kulanu, Kahlon bei der Arbeitspartei).
+
+## 111 Volkstribun fordert einen schwachen Chef heraus (von Pascal entschieden, N)
+
+Abschnitt Gegen den Chef, Zeile Volkstribun. Ergänzen „ist der Chef schwach (nach Wahl oder Umfragen), reicht es, dass er beliebter ist als der Chef“. Schalter KT_AUS=tribun_schwach.
+
+Messung v127. Der Chef der Arbeitspartei wird bis April 2019 in 0 von 36 Läufen gestürzt, Stürze je Lauf 0,25. Ob Peretz antritt und verliert, steht nicht in den Laufdateien, nicht gemessen.
+
+Weg von Yachimovich (v126, 16 Läufe). In 15 Fällen wird sie am Wahltag Nachfolgerin, nachdem Herzog nach einer Wahlniederlage zurückgetreten ist (Nachfolge, die beiden mit dem höchsten Politikerwert, die Gruppen stimmen ab). Sie fordert also nicht heraus, das passt zur Regel des Überzeugten.
+
+## 112 Eichung des Ausgangswerts auf den Wahltag (Folgeauftrag zu v12, Punkt 1)
+
+Abschnitt Wählermodell, Absatz „Was das Modell für 2015 nicht erklärt“. Ergänzen „Geeicht wird der Stand vom Januar. Was Wahlkampf, Ereignisse und gemessene Umfragen bis zum Wahltag im Mittel verschieben, gleicht ein gemessener Versatz je Liste aus (daten/eich_wahltag.json, zwei Runden mit je 12 Läufen).“ Schalter KT_AUS=eich_wahltag.
+
+| Liste | echt % | Mittel vorher | Mittel nach Runde 1 |
+| --- | --- | --- | --- |
+| Likud | 23,76 | 23,86 | 23,74 |
+| Zionistische Union | 18,96 | 19,28 | 18,57 |
+| Yesh Atid | 8,96 | 8,75 | 9,07 |
+| Kulanu | 7,61 | 7,53 | 7,65 |
+| Meretz | 3,99 | 3,76 | 4,09 |
+| Yachad | 3,02 | 2,68 | 2,99 |
+
+Messung v127. Alle Listen innerhalb 1 Sitz in 28 von 36 Läufen (v126 24), Likud in der Mitte 30 (v126 31). Der rechte Block hat 60 Sitze in 16 Läufen, 61 in 18, mehr in 2. Der Mittelwert stimmt jetzt, die Streuung von Lauf zu Lauf bleibt (Likud 28 bis 33), und weil echt genau 61 war, landet etwa die Hälfte der Läufe darunter. Die Prüfung früher Wahlen wird dadurch schlechter, 24 von 36 (v126 15), 12 mit zweiter Wahl 2015.
