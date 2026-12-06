@@ -1638,3 +1638,97 @@ Im Spiel ist Ta'al allein chancenlos, echt war Tibi der beliebteste arabische Po
 | Kahanisten | Otzma vorn bei den Kompromisslosen | passt (58,0 gegen 19,7) |
 
 Rot bleiben die Arbeitspartei im Friedenslager (31,5, 44,6, 39,8 %), das Jüdische Heim bei den Traditionellen (3,7, 0,8, 0,6 %) und die kompromisslosen Nationalreligiösen (Jüdisches Heim 46,6, Tkuma 34,4, Likud 9,5, Otzma 9,1). Otzma allein im Land 1,76 % (Hauptmaßstab etwa 1,9 %).
+
+## 89 Nachfolge ohne den Zurückgetretenen (Fehler, Folgeauftrag zu v9, Punkt 1)
+
+Abschnitt Chef, Zeile Nachfolge. Suchen „treten die beiden mit dem höchsten Politikerwert an“, ersetzen durch „treten die beiden mit dem höchsten Politikerwert an, der bisherige Chef ist nicht dabei“. Im Code schloss nachfolge den alten Chef nicht aus, Herzog trat zurück und wurde sein eigener Nachfolger. Messung v123, 38 Rücktritte, in keinem wird der Zurückgetretene sein eigener Nachfolger.
+
+## 90 Feste Prüfung früher Wahlen (Prüfskript, kein Doc-Text)
+
+Neue Zeile in tests/verlauf/auswertung.py, Läufe mit Knessetwahl zwischen 17.03.2015 und 30.06.2018, echt 0, grün bei höchstens einem Viertel der Läufe (S). Die Prüfung 2016 bis 2018 bleibt. Messung, v120 23 von 36, v121 27, v122 24, v123 20 (davon 17 mit zweiter Wahl 2015). Die Prüfung ist rot, Ursache und Vorschlag stehen in der Problemliste v10, Punkt 1.
+
+## 91 Beliebtheit des Chefs folgt den Umfragen (von Pascal vorgegeben, Werte S, Punkt 5)
+
+Abschnitt Beliebtheit, neue Zeile nach „neuer Chef“.
+
+Neuer Text. | Umfragen | an jedem Umfragetermin bekommt der Chef jeder Partei 0,5 je Sitz, um den sich der Umfrageschnitt seiner Liste (Mittel der letzten 3 Termine) seit dem letzten Termin geändert hat, höchstens 3 je Termin (S). Bei gemeinsamen Listen nach dem Anteil der Partei an den Sitzen der Liste. Gilt für alle Chefs. Am Wahltag zählt nur noch die Überraschung gegen die letzten Umfragen, der Vergleich beginnt danach neu |
+
+Vorbild, Herzog fiel mit den Umfragen der Union 2016. Die Beliebtheit steht nicht in den Laufdateien, eine Messung über 36 Läufe fehlt deshalb. Mittelbar gemessen ist die Folge, siehe 92.
+
+## 92 Schwacher Chef auch nach Umfragen (von Pascal vorgegeben, Wert S, Punkt 6)
+
+Abschnitt Gegen den Chef. Neuer Satz nach der Bedingung zur Bilanz. „Schwach ist ein Chef auch, wenn der Umfrageschnitt seiner Liste mindestens ein Viertel unter ihrem letzten Wahlergebnis liegt (S). Die Sperren gelten weiter.“
+
+Vorbild, Vorsitzwahl der Arbeitspartei im Juli 2017. Messung v123, Chefwechsel bei der Arbeitspartei bis April 2019 in 29 von 36 Läufen (v120 0), davon 8 zwischen 2016 und 2018, 15 in den Monaten vor der Wahl 2019, 7 nach einer zweiten Wahl 2015.
+
+## 93 Bonus für das Amt je Lager und nach Anteil (von Pascal freigegeben, Werte S, Punkt 7)
+
+Abschnitt Wählermodell, Absatz zum Bonus für das Amt (zuletzt Doc-Änderung 33).
+
+Neuer Text. Den Bonus bekommen nur Listen der beiden Lager, die den Ministerpräsidenten stellen können. Lager A steht um die stärkste Liste, Lager B um die stärkste Liste, die ihr fern steht (Verhältnis ihrer Wähler zu denen der stärksten Liste unter der Hälfte des Verhältnisses der stärksten zu sich selbst, S) und zu der mindestens eine weitere Liste kein negatives Verhältnis hat. Klientelparteien und Listen mit negativem Verhältnis zu beiden bekommen keinen Bonus. Im Lager teilt sich der Bonus nach Stimmen², geteilt durch die Summe der Quadrate. Zwischen den Lagern gilt die Knappheit 4 mal a mal (1 − a), a ist der Stimmenanteil des Lagers an beiden. Die Stärke ist 1,0 (S) und wirkt je Anteil mit seinem Gewicht für den Kandidaten, bei Kompromisslosen also kaum.
+
+Vorbild, 2015 sammelten sich Wähler des Friedenslagers hinter der Union, Meretz hielt die Kompromisslosen. Messung, Meretz ohne Ausgangswert 3,31 % (über der Hürde), im Friedenslager kompromisslos Meretz 47 % vor der Arbeitspartei 34 %. Der Ausgangswert der Union sinkt nur von 1,43 auf 1,27. Die 7 Punkte der Union wandern also nicht in den Bonus, siehe Punkt 96.
+
+## 94 Erweiterung bei knapper Mehrheit (von Pascal vorgegeben, Werte S, Punkt 3)
+
+Abschnitt Verhandlungen, neuer Absatz nach Nachverhandlung.
+
+Neuer Text. Eine Regierung mit Mehrheit versucht, sich zu verbreitern, wenn sie höchstens 62 Sitze hat oder ein Partner, ohne den die Mehrheit fehlt, unzufrieden ist (Stufe 3 oder schlechter). Es gilt das Verfahren der Nachverhandlung, je Versuch eine Partei, auch aus dem anderen Lager. Der erste Versuch frühestens 26 Wochen nach Amtsantritt, dann alle 26 Wochen (S), nach ernsthaften Gesprächen der nächste nach 2 Wochen mit der nächstbesten Partei. Nicht in den 16 Wochen vor einer Wahl. Die Ressorts der Neuen gehen von den bisherigen Ministern ab, wer eines verliert, zählt es als gebrochene Zusage.
+
+Vorbild Mai 2016. Messung v123, Versuch bis April 2019 in 25 von 36 Läufen, gelungen in 13, fast immer mit Yisrael Beiteinu wie echt.
+
+## 95 Kosten von Gesprächen und Eintritt (von Pascal vorgegeben, Werte S, Punkt 4)
+
+Abschnitt Ärger über Koalitionen, neuer Absatz.
+
+Neuer Text. Maß ist die ganze Regierung mit jedem Partner. Ernsthafte Gespräche über einen Eintritt (die Partei lehnt nicht sofort ab, ihre Summe liegt im Bereich eines Gegenangebots) kosten bei den Wählern die Hälfte (S) des Ärgers, den der Eintritt brächte, und klingen mit Halbwertszeit ein Jahr ab. Beim Eintritt gilt der volle Wert, zusammen nie mehr als der Eintritt. Bei den Gruppen der Partei wächst der Groll gegen Partei und Chef um 15 je Stufe Abneigung über der ersten, für Gespräche die Hälfte, beim Eintritt der Rest. Es zählen Gruppen ab 5 % der Mitglieder (S).
+
+Gegenproben (gerechnet am Start 2015).
+
+| Fall | Groll der Gruppen Mittel | höchster | Nutzen der eigenen Wähler |
+| --- | --- | --- | --- |
+| Kulanu 2015 | 4 | 7 | −0,20 |
+| Jüdisches Heim 2015 | 9 | 17 | −0,26 |
+| Shas 2015 | 8 | 16 | −0,19 |
+| UTJ 2015 | 16 | 16 | −0,29 |
+| Yisrael Beiteinu 2016 | 28 | 28 | −0,40 |
+| Zionistische Union, Gespräche 2016 (voller Wert) | 23 | 37 | −0,39 |
+| Mitteliste in Likud, Shas, UTJ, Jüdisches Heim (wie Blau Weiß 2020, gerechnet mit Yesh Atid) | 37 | 37 | −0,35 |
+| Jüdisches Heim in eine Regierung mit Yesh Atid, Union, Meretz, Yisrael Beiteinu und arabischer Liste (wie Yamina 2021) | 97 | 136 | −0,89 |
+
+Die vier Partner von 2015 und Yamina 2021 passen. Nicht passt, dass Yisrael Beiteinu 2016 mehr kostet als die Union (Abneigung seiner Wähler gegen Shas und UTJ) und dass Blau Weiß 2020 nicht bricht. Das Maß trennt also nicht, was echt den Unterschied machte, nämlich der Eintritt unter dem Kandidaten des anderen Lagers. Das leistet weiter die Bindung mit Bedingung (75). Teil c, die 75 auf dasselbe Maß umzustellen, habe ich nicht gebaut, weil Shas und UTJ dann bei jeder Regierung des Likud Bindung verlören (Ultraorthodoxe gegen Likud 1,5 Stufen).
+
+Fehler dabei behoben. Mit Gruppen jeder Größe verließ UTJ die Regierung 2015 am ersten Tag (Mitglieder aus dem Säkularen Zentrum, unter 1 % der Partei, Groll 80).
+
+## 96 Ausgangswert klingt mit der Zeit ab (Vorschlag, Entscheidung offen, Wert S, Punkt 8)
+
+Abschnitt Wählermodell, Absatz „Was das Modell für 2015 nicht erklärt“.
+
+Suchen „und halbiert sich mit jeder Knessetwahl, Kommunalwahlen rechnen mit dem aktuellen Wert (gleicher Faktor wie beim Erbe der Bindung), danach übernimmt das Modell“
+
+Ersetzen durch „und klingt nach der Startwahl mit der Zeit ab, Halbwertszeit ein Jahr (S), alle Wahlen rechnen mit dem aktuellen Wert, danach übernimmt das Modell“
+
+Warum. Der Ausgangswert der Union ist mit 1,27 der größte (Likud −0,37, Yesh Atid −0,03, Meretz 0,57, UTJ −1,29). Er steht für die Sammlung hinter Herzog und Livni im Wahlkampf 2015. Mit Halbierung je Wahl blieb er bis 2019 voll, die Union stand in den Umfragen 2016 bis 2018 bei 22 statt echt 12 bis 17. Vorbild, die Union fiel ohne Wahl binnen eines Jahres von 24 auf etwa 15 Sitze. Gilt für alle Listen. Schalter KT_AUS=asc_zeit stellt die alte Regel her.
+
+Messung, Umfragen je Halbjahr 2016 H1 bis 2018 H2, Mitte der 36 Läufe (10 % bis 90 %).
+
+| Liste | v122 Halbierung je Wahl | v123 Abklingen | echt |
+| --- | --- | --- | --- |
+| mit Arbeitspartei | 22, 23, 23, 21, 22, 20 | 15,7 (12 bis 22), 15,0, 13,0, 12,1, 12,0, 12,0 (9 bis 17) | 15, 11, 12, 17,5, 12,5, 12 |
+| Yesh Atid | 11,5, 11, 11, 11,5, 11, 11 | 13,0 (11 bis 16), 13,5, 13,5, 15,0, 14,0, 14,1 | 19, 24, 26, 21, 21, 18 |
+| Likud | 28, 28, 28, 26, 26, 26 | 28, 29, 28, 27,5, 27, 28 | 27, 24, 25, 27, 31, 31 |
+
+Gegenproben. Likud und Kulanu bleiben stabil (Kulanu Ausgangswert 0,02). Meretz ohne Sitz April 2019 in 4 statt 15 Läufen, 2022 in 1 statt 12. Schlechter, Wahlen 2019 bis 2022 Mitte 2 statt 3 (Prüfung rot), Otzma 2026 ohne Sitz in 18 Läufen (vorher 7), rechts 2021 außerhalb.
+
+## 97 Gemessen, die Kette bis April 2019 (Punkt 9, ohne Doc-Text)
+
+| Glied | v120 | v122 | v123 | echt |
+| --- | --- | --- | --- | --- |
+| Erweiterungsversuch | 0 | 24 | 25 | ja |
+| Erweiterung gelungen | 0 | 16 | 13 | ja, Yisrael Beiteinu |
+| ernsthafte Gespräche einer Partei | 0 | 4 | 1 | ja, Union |
+| Chefwechsel Arbeitspartei | 0 | 8 | 29 | ja, Juli 2017 |
+| Arbeitspartei nicht mehr auf der Liste der Union | 0 | 11 | 2 | ja, Januar 2019 |
+| stärkste Mitte-Liste bei der ersten Wahl ab 2019 ohne Arbeitspartei | 6 | 8 | 27 | ja |
+| Stürze von Parteichefs je Lauf bis April 2019 | 0,28 | 0,31 | 0,19 | etwa 2 |
+| Stürze je Lauf bis 2026 | 2,17 | 2,56 | 2,58 | |
