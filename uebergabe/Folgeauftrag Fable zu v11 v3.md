@@ -1,4 +1,4 @@
-FOLGEAUFTRAG zu Bericht Fable v11 (Test v124, Stand a55ca90). Ersetzt den Folgeauftrag zu v11 v1 vollständig. Alles aus dem ersten Auftrag und den früheren Folgeaufträgen gilt weiter, auch der Folgeauftrag zu v10, soweit er nicht erledigt ist. Hier steht nur das Neue.
+FOLGEAUFTRAG zu Bericht Fable v11 (Test v124, Stand a55ca90). Ersetzt die Folgeaufträge zu v11 v1 und v2 vollständig. Alles aus dem ersten Auftrag und den früheren Folgeaufträgen gilt weiter, auch der Folgeauftrag zu v10, soweit er nicht erledigt ist. Hier steht nur das Neue.
 
 Vorweg. Du hast angehalten, obwohl D (Zeilen messen), Punkt 3 (Yesh Atid), Punkt 4 (Nebenwirkungen von A) und Punkt 6 (Mittepartei, test_richtung) keine Entscheidung brauchten. Künftig Fragen stellen und parallel an allem weiterarbeiten, was nicht an der Frage hängt.
 
