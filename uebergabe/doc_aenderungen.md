@@ -2022,3 +2022,47 @@ Drei Befunde, die ich für Fehler halte (nichts geändert, Fragen im Bericht).
 3. Abwerben gleich nach der Wahl. Kulanu wirbt Peretz in 26 von 36 Läufen von der Arbeitspartei ab, meist zwei Wochen nach der Wahl 2015. Seine Summe ist bei der Arbeitspartei 27,4 und bei Kulanu 24,2 plus 5 für die Zusage eines Amts, dazu der verdeckte Wert. In den Startdaten steht Peretz Kulanu fast so nah wie der eigenen Partei. Je Lauf werden 32 bis 41 Politiker abgeworben, 15 bis 24 davon aus einer anderen Partei (jede Partei darf einmal im Jahr).
 
 Dazu aus derselben Messung. Von 5 bis 19 Herausforderungen je Lauf gewinnt der Herausforderer 2 bis 3.
+
+## 114 Startgroll Liebermans gegen Netanyahu 58 (von Pascal entschieden, O, Wert S)
+
+Abschnitt Startdaten Personen, Zeile Lieberman. Suchen „Ende der gemeinsamen Liste 2014, 65 statt 40, Lieberman blieb 2015 draußen und trat 2016 bei, als der Groll abgebaut war (Entscheidung vom 4. Dezember 2026)“. Ersetzen durch „Ende der gemeinsamen Liste 2014, 58 statt 40, knapp unter der roten Linie von 60 (S). Ob Yisrael Beiteinu 2015 eintritt, entscheidet seine Summe (Entscheidung vom 6. Dezember 2026, vorher 65)“.
+
+Messung v128. Zweite Wahl 2015 in 0 von 36 Läufen (v127 12). Mit Block ab 61 entsteht in allen 18 Läufen die echte Koalition ohne Yisrael Beiteinu. Mit Block unter 61 tritt Yisrael Beiteinu aber nicht ein (Summe als Partner −33,8 in Lauf 0, Grenze −15), es toleriert (Summe −1,3). In allen 18 Läufen entsteht eine Minderheitsregierung des Likud mit zwei Partnern, toleriert von den übrigen Parteien des Blocks und Yisrael Beiteinu. Die Gegenprobe „mit Block 60 darf er eintreten“ besteht also nicht. Die Gegenproben 2016, 2018 und 2019 habe ich nicht gemessen.
+
+## 115 Wechsel zwischen den Wahlen nach echtem Recht (von Pascal entschieden, R, Wert S)
+
+Abschnitt Personal, neuer Absatz „Bindung an den Sitz“.
+
+Neuer Text. Gebunden ist jeder Politiker, der bei der letzten Knessetwahl Mitglied einer Partei war, die Sitze gewonnen hat, und kein kommunales Amt hat. Wer erst nach der Wahl in eine Partei kam oder parteilos ist, ist frei. Wechselt ein Gebundener allein in eine Partei mit Sitzen, muss er dafür seinen Sitz aufgeben, das kostet in seiner Summe 0,2 je Punkt Bekanntheit (S). Der Weg in eine Partei ohne Sitze (eigene Gründung, neue Partei), die Abspaltung eines Flügels und die gemeinsame Liste bleiben frei. Ein Angebot beim Abwerben rechnet mit denselben Kosten. Quellen im Auftrag (Knessetgesetz 1994, Grundgesetz Knesset). Schalter KT_AUS=sitz_recht.
+
+Vereinfachung (Ü). Den Fall „bleibt allein, bekommt bis zur Wahl kein Amt und darf nicht für eine Partei mit Sitzen antreten“ gibt es nicht als eigenen Zustand. Wer in eine Partei mit Sitzen will, gibt im Modell immer den Sitz auf.
+
+Beispiele am Start. Peretz zu Kulanu 9,2 statt 24,2 (eigene Partei 27,4). Gabbay zur Arbeitspartei 7,5 statt 14,5 (bleibt möglich). Shaffir zu Meretz 24,8 statt 33,8.
+
+Messung v128. Wechsel benannter Politiker je Lauf in der Mitte 24,5 (v127 45), hin und zurück 14 % (17 %). Peretz bleibt bis Juli 2017 in allen 36 Läufen bei der Arbeitspartei (v127 wechselte er in 26 Läufen zu Kulanu). Häufigstes Paar weiter Likud und Kulanu, 209 Wechsel (v127 355).
+
+## 116 Keine Herausforderung nach dem Ereignis Listen, Niederlage allein kein Austritt (U von Pascal entschieden, T Vorschlag von Pascal, gebaut und markiert)
+
+Abschnitt Sperren für Herausforderungen. Neue Zeile. „Zwischen dem Ereignis Listen (16 Wochen vor der Wahl) und der Wahl gibt es keine Herausforderung.“ Schalter KT_AUS=sperre_listen.
+
+Zu T. Der vermutete Fehler besteht nicht. Die Sperre des Verlierers gilt im Code für die Person in jeder Partei. Shaffir verlor in Lauf 19 am 2. März 2015, zwei Wochen vor der Wahl, die Sperre endete mit dieser Wahl. Mit U entfällt der Fall.
+
+Abschnitt Austritt, neuer Satz (Entscheidung offen). „Groll gegen den Chef nach einer verlorenen Herausforderung führt allein nicht zum Austritt, nur zusammen mit Groll gegen die Partei.“ Vorbilder Shaffir, Peretz 2017, Sa'ar. Schalter KT_AUS=niederlage_bleibt.
+
+## 117 Groll der Gruppen gegen Tolerierer (Folgeauftrag zu v13, Punkt 2, Wert S, Entscheidung offen)
+
+Abschnitt Ärger über Koalitionen, Absatz aus 95. Ergänzen „Wer sich tolerieren lässt, bekommt den Groll seiner Gruppen gegen die Tolerierer zur Hälfte.“ Vorher zählten Tolerierer hier nicht. Vorbild März 2020. Schalter KT_AUS=groll_tolerierer.
+
+## 118 Gemessen, Minderheitsregierungen, Wahlen 2019 bis 2022, Herausforderungen, Ya'alon, frühe Wahlen (ohne Doc-Text)
+
+Minderheitsregierungen bei der Bildung (v127, 32 Fälle). 27 führt der Likud, 5 die Union. Tolerierer sind fast nur Parteien des eigenen Blocks, Kulanu 26, Tkuma 17, Otzma 16, UTJ 15, Jüdisches Heim 21, Yachad 14, Shas 17, Yisrael Beiteinu 11. Es ist also nicht der Fall Gantz und Vereinte Liste. In v128 sind es 76 in 27 Läufen, 28 halten über ein Jahr.
+
+Ursache, gemessen in Lauf 0 (v128, uebergabe/diag/tolerieren_summe.py). Shas hat als Tolerierer die Summe 29,9 und als Partner 9,5, das Jüdische Heim 9,2 und 2,1, Yisrael Beiteinu −1,3 und −33,8. Tolerieren ist für jede dieser Parteien besser als Eintreten. In der Summe haben Ressorts keinen eigenen Wert, die Zeile Ressorts misst nur den Abstand zum Sitzanteil (−0,9 bis −3,2), dazu kommen als Partner der volle Ärger und der Abzug für unerfüllte Wünsche. Der Verhandler zieht Tolerierer vor, weil er dann weniger Ressorts abgibt.
+
+Wahlen 2019 bis 2022 (v127). In 20 Läufen gibt es genau eine Wahl. Nur in 1 Lauf steht in diesen Jahren eine Minderheitsregierung, daran liegt es nicht. Der rechte Block ohne Yisrael Beiteinu hat bei der ersten Wahl ab 2019 in der Mitte 67 Sitze (60 bis 76, echt 60), der Likud 33 (35), Kulanu 7 (4). In 29 von 36 Läufen bildet der Likud danach eine Mehrheitsregierung. Es fehlen dem Block die 7 Sitze Abstand zur Mehrheit, die echt die Mitte hatte, Gantz gründet bis 2019 in 10 Läufen, seine Liste mit Yesh Atid kommt auf 17 bis 24 Sitze (echt 35).
+
+Herausforderungen (v128). 13,1 je Lauf, der Herausforderer gewinnt 55 von 471. Bei der Arbeitspartei bis April 2019 fordert Peretz den schwachen Herzog 15 mal heraus und verliert 15 mal, Shaffir 18 mal und verliert 18 mal, Ashkenazi 17 mal und gewinnt 3 mal. Die Regel N löst die Herausforderung aus, die Abstimmung gewinnt der Chef. In der Zustimmung liegt Herzog am Start gerechnet mit 103 vor Peretz mit 81 (Politikerwert durch 5 69 gegen 66, Nähe 17,9 gegen 8,8, dazu Milieu und Anteil), die Umfragebilanz zieht ihm höchstens 15 ab.
+
+Ya'alon (v128). Er bleibt in 35 von 36 Läufen im Likud, in 1 Lauf tritt er 2026 aus. Die Glieder Verlust des Ressorts bei der Erweiterung und Austritt entstehen nicht, nicht weiter untersucht.
+
+Frühe Wahlen trotz echter Koalition (v128, 7 Läufe). In 5 wirft der Likud einen Partner aus der Regierung (Kulanu zweimal, Shas, UTJ, Jüdisches Heim) und löst danach die Knesset auf, in 2 verlässt das Jüdische Heim die Koalition. Warum der Ministerpräsident einen Partner entlässt, den er für die Mehrheit braucht, ist nicht untersucht.
