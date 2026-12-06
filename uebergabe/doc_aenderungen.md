@@ -908,3 +908,127 @@ Liegt eine Partei klar unter der Hürde und macht ihr ein Partner aus dem eigene
 Warum. Vorher gab im Code jeder Partner im Lager ohne eigene Rechnung, der Verzicht kostete nichts. Gemessen Ende 2018 geht ohne eine Partei etwa die Hälfte ihrer Wähler zum größten Nachbarn (Hatnua zu Awoda 58 %, Balad zu Hadash 50 %, Tkuma zum Jüdischen Heim 49 %, Otzma zu Tkuma 40 %). Der Gebende bekommt also die halbe Stärke und gibt Plätze für die ganze, er gibt nur noch bei gutem verdecktem Wert.
 
 Gemessen v107 gegen v104. Listen, die allein mit 1 bis 3,25 % scheitern, 0,25 je Wahl (echt etwa 1,2). Stimmen für gescheiterte Listen ab 1 % 0,9 % je Wahl, echt im Mittel etwa 3,4 % (April 2019 7,7, September 2019 1,9, 2020 und 2021 0, 2022 7,3). Kritisch. Meretz steht im April 2019 in 21 von 36 Läufen ohne Sitz da (Grenze 9), davon der größte Teil über Verzicht. Nach der Entscheidung vom 6. Dezember zählt ein Verzicht mit sicheren Plätzen im Test als gemeinsame Liste, die Zahl wird in v109 neu gezählt.
+
+## 57 Geprüft, Meretz hat im Modell keine Heimat (ohne Änderung, Vorschlag des anderen Claude gemessen und nicht übernommen)
+
+Befund nachgeprüft (Start 2015, uebergabe/diag/zentrum_sicherheit.py). Anteil von Meretz an den Stimmen der Gruppe im Säkularen Zentrum, mit und ohne Ausgangswert aller Parteien.
+
+| Gruppe | mit | ohne |
+| --- | --- | --- |
+| pragmatisch | 22,8 % | 16,1 % |
+| prinzipientreu | 14,2 % | 8,4 % |
+| kompromisslos | 3,0 % | 1,8 % |
+
+Der Befund stimmt. Nach dem Doc (Abschnitt Gewichte) folgt die Stufe einer Achse aus ihren Punkten, Nebenachse ist eine Achse mit 20 bis 29 Punkten. Eine Nebenachse mit 15 Punkten gibt es dort nicht, der Vorschlag wäre also zugleich eine Änderung dieser Regel. Im Land steht Meretz mit vollem Ausgangswert (0,78) bei 4,14 %, mit halbem bei 2,60, mit einem Viertel bei 2,07, ohne bei 1,67 % (die anderen Parteien behalten ihren). Nach der ersten Wahl ist Meretz also schon unter der Hürde.
+
+Gemessen, was helfen könnte (uebergabe/diag/zentrum_stufe.py, jeweils mit neu geeichter Startwahl, die Startwahl bleibt genau).
+
+| Versuch | Ausgangswert Meretz nach der Eichung | Meretz ohne Ausgangswert | Urteil |
+| --- | --- | --- | --- |
+| Stand | 0,78 | 1,67 % | |
+| Sicherheit im Zentrum Nebenachse, Gewicht 15 (Vorschlag) | 0,76 statt 0,68 im selben Vergleich | 1,45 statt 1,75 % | schlechter. Kompromisslose 12 auf 22 %, Pragmatische 21 auf 15,5 %, die Pragmatischen sind die größere Gruppe und rücken auf +12,5 |
+| dasselbe mit Gewicht 20 | nicht neu geeicht | 1,34 % | schlechter, das Gewicht 15 ist nicht die Ursache |
+| Schmerzgrenze der Wirtschaft für alle wie bei den Pragmatischen (mein Versuch, v109) | 0,68 | 1,75 % | ändert 3 Paare aus Gruppe und Partei, bringt 0,08 Punkte. Im Verlauf kein Gewinn (Meretz im April 2019 ohne Sitz v107 31, v109 32 von 36 nach gleicher Zählung). Zurückgenommen, bleibt als Testschalter |
+| breitere Streuung der Wähler auf der Wirtschaft (0,2 und 0,3 der Spanne statt 0,11) | 0,90 und 0,91 | 1,47 und 1,45 % | schlechter |
+| Meretz auf der Wirtschaft −40 oder −25 statt −55 (nur Messung) | 0,66 und 0,60 | 1,78 und 1,89 % | kaum besser |
+| Meretz auf Wirtschaft und Sicherheit −40, also am Platz der Arbeitspartei (nur Messung) | 0,45 | 2,35 % | reicht auch nicht |
+| Bindung von Meretz im Zentrum 1,0 statt 0,68 (nur Messung) | | 2,33 % | reicht auch nicht |
+
+Ursache in einfachen Worten. Meretz liegt bei jeder Gruppe des Zentrums weiter weg als die Arbeitspartei. Für die Kompromisslosen des Zentrums ist der gewichtete Abstand zu Meretz 132 Tausend Punkte, zur Arbeitspartei 78 Tausend, davon kommen bei Meretz 72 Tausend aus der Wirtschaft (Meretz −55, das Zentrum steht dort in der Mitte seiner Spanne bei +5). Dazu hat die Arbeitspartei die volle Bindung und den bekannteren Kandidaten. Selbst am Platz der Arbeitspartei bliebe Meretz ohne Ausgangswert bei 2,35 %. Keine Achse und keine Stufe gibt Meretz eine eigene Wählergruppe, die Partei lebt 2015 vom Ausgangswert, und der halbiert sich je Wahl.
+
+Entscheidung offen. Mein Vorschlag, die zurückgestellte Idee wieder aufnehmen und den Teil des Ausgangswerts, der bleibt (bei Meretz etwa 0,5 für 3,25 %), in Bindung umwandeln oder den Ausgangswert nicht bis 0 abklingen lassen. An Achsen, Stufen und Schmerzgrenzen liegt es nach dieser Messung nicht.
+
+## 58 Gemessen, Gantz und die Mittepartei über 30 Sitze (ohne Änderung)
+
+| Frage | Ergebnis |
+| --- | --- |
+| Gründet Gantz | v107 in 11 von 36 Läufen (2018 sechsmal, 2019 zweimal, später dreimal). In 12 nachgerechneten Läufen bis Ende 2019 (Stand v108) kein Mal, in 7 davon wirbt ihn 2018 eine Partei an (Arbeitspartei 3, Yesh Atid 3, Yisrael Beiteinu 1), in 4 bleibt er parteilos, in 1 stirbt er 2015 |
+| Warum nicht öfter | gegründet wird nur im letzten Jahr vor einer Wahl, mit Chance 50 % im Jahr (S), höchstens 2 Gründungen je Wahlperiode. Sein Wert der Gründung liegt weit über der Schwelle (Egoist, Probeumfrage 4 bis 7 Sitze), die Bremse ist die Chance je Woche und das Abwerben davor |
+| Wie stark | Probeumfrage 3,8 bis 7,0 Sitze, erste Wahl nach der Gründung Mitte 4,7 % (höchstens 8,0). Seine Bekanntheit sinkt ohne Amt von 80 auf 64 bis 75 |
+| Mit Yesh Atid | Ende 2018 in einem Lauf nachgerechnet, allein 5,8 Sitze, auf einer Liste mit Yesh Atid 11,3 (im Wahlkampf 10,1), mit Yesh Atid und Kulanu 17,6 (15,1). Die Zionistische Union bleibt bei 19 bis 22, der Likud bei 33 bis 39. Echt Blau-Weiß 35, Arbeitspartei 6 |
+| Abstand zu Yesh Atid | Sicherheit 25 (Gantz 30, Yesh Atid 5), Nation 5, Religion 25, Wirtschaft 10, Freiheit 0. Für das Gespräch zählt nur die Religion (Gewicht beider zusammen 6), der Abstand dort ist genau 25, also gerade noch im Fenster. Die beiden reden miteinander |
+
+Die Mittepartei über 30 Sitze scheitert also nicht am Fenster. Sie scheitert daran, dass die Stimmen der Arbeitspartei nicht zu Gantz gehen. Der Bonus für das Amt geht an die größte Liste des Lagers, das bleibt die Zionistische Union, im Wahlkampf verliert die Liste von Gantz sogar (11,3 auf 10,1). Nicht untersucht, warum die Arbeitspartei 2019 bei 19 bis 22 Sitzen bleibt.
+
+## 59 Gemessen, Haredim 2022 und rechtes Lager 2022 (ohne Änderung)
+
+Stand am 1. November 2022 in v109, 36 Läufe, Mittel (uebergabe/diag/rechts_2022.py, haredim_2022.py).
+
+| | Spiel | echt |
+| --- | --- | --- |
+| Sitze rechts | 58,0 (Mitte 59,5) | 64 |
+| Stimmen rechts | 47,6 % | 49,6 % mit dem Jüdischen Heim, 48,4 % über der Hürde |
+| Stimmen Haredim | 12,4 % (Mitte 11,7) | 14,1 % |
+| Stimmen rechts ohne Haredim | 35,2 % | 35,4 % |
+| Stimmen unter der Hürde, alle | 3,1 % | 8,8 % |
+| davon rechts | 0,8 % | 1,2 % |
+
+| Was fehlt dem rechten Lager auf 64 | Sitze |
+| --- | --- |
+| Stimmen unter der Hürde bei den anderen (echt Meretz 3,16 und Balad 2,91 %) | 3,7 |
+| Stimmenanteil der Haredim | 2,2 |
+| rechte Listen unter der Hürde | 1,1, davon steht Otzma in 13 Läufen ohne Sitz da |
+| zusammen | 7,0 (Lücke 6,0) |
+
+Haredim 2022. Es fehlen im Mittel 3 bis 4 Sitze auf 18. Aus den Stimmen unter der Hürde kommt davon 0,8 (v107, Wahl am nächsten zum November 2022) bis 1,0, der Rest ist der Stimmenanteil. Das rechte Lager ohne Haredim trifft den echten Anteil fast genau. Der größte Einzelposten sind die Stimmen, die in echt links und bei den arabischen Listen verloren gingen, also derselbe Mangel wie bei den knapp Gescheiterten (Punkt 56).
+
+## 60 Eine Anschlagswelle stapelt sich auch in der Sicherheitslage nicht (Entscheidung offen, v110), dazu die Messung der Austritte
+
+Abschnitt Armee, Zwischenfälle und Sicherheitslage, Zeile Sicherheitslage.
+
+Alter Text
+
+Der stärkste Reiz einer Region zählt voll, jeder weitere nur zu einem Viertel, sonst stapelt eine monatliche Welle die Lage bis 100 (S, Entscheidung vom 1. Dezember 2026)
+
+Neuer Text
+
+Der stärkste Reiz einer Region zählt voll, jeder weitere nur zu einem Viertel, sonst stapelt eine monatliche Welle die Lage bis 100 (S, Entscheidung vom 1. Dezember 2026). Die Wochen einer Anschlagswelle derselben Einheit teilen sich einen Reiz, jede weitere Woche frischt ihn auf ihre Stärke auf, statt einen neuen zu setzen, wie beim Anlass (Entscheidung vom 4. Dezember 2026)
+
+Warum, in der Reihenfolge der Messung (uebergabe/diag/austritte.py, austritte_auswertung.py, sicherheit_protest.py, 8 Läufe, Stand v108).
+
+1. Austritte wegen tiefer Zufriedenheit, 38 in 8 Läufen. Mitgeschrieben ist jede Änderung der Zufriedenheit mit ihrer Quelle. Startwert Mitte 79, in der Woche vor dem Austritt 18.
+
+| Quelle | Punkte je Austritt seit Regierungsbeginn | größter Abzug bei |
+| --- | --- | --- |
+| Protest im Zielmilieu wegen einer Kennzahl (2 je Woche) | −35,8 | 17 von 38 |
+| Haushalt mit Defizit über 3 % (20 je Jahr) | −13,8 | 3 |
+| Abstimmung gegen die eigene Position | −12,8 | 7 |
+| rote Linie | −10,9 | 6 |
+| Skandal oder Verfahren beim Partner | −7,4 | 0 |
+| Empörung der Zielmilieus | −7,2 | 0 |
+| Protest im Zielmilieu wegen eines Beschlusses | −3,7 | 2 |
+| Loyalist, Flügel mit Groll 80 | −3,2 | 2 |
+| eigenes Gesetz beschlossen | +6,1 | |
+| Erholung | +24,3 | |
+
+2. Von 752 Protesten wegen Kennzahlen (94 je Lauf) gehen 640 auf die Sicherheitslage, 93 auf Wohnen, 18 auf Inflation.
+3. Die Sicherheitslage steht in einem nachgerechneten Lauf beim Start bei 20 bis 40, Anfang 2016 bei 62 bis 100, ab Mitte 2017 in fast allen Regionen bei 100, der Druck aller Milieus bei 1,0. Im Verlaufstest v109 Mitte der Läufe im April 2019 96,8, 2022 99,9 (Mittel der Regionen). Im Doc ist 100 Krieg.
+4. Ursache. Judäa und Samaria steht bei Bedrohung 42 bis 47, damit kommt jede Woche ein Zwischenfall der Stärke 19 (195 Meldungen Anschlagswelle in 285 Wochen). Jeder setzt einen neuen Reiz, der sich in sechs Monaten halbiert. Der stärkste zählt voll, die anderen zu einem Viertel, im Dauerzustand sind das rund 37 mal 19 durch 4, also weit über 100. Die Regel gegen das Stapeln hält eine monatliche Welle auf, eine wöchentliche nicht.
+
+Gemessen v110 gegen v109 (36 Läufe, sonst gleich).
+
+| | v109 | v110 | echt |
+| --- | --- | --- | --- |
+| Sicherheitslage im Mittel der Regionen, April 2019 und 2022 | 96,8 und 99,9 | 51,8 und 47,7 | |
+| Proteste wegen der Sicherheitslage je Lauf | 75,1 | 29,1 | |
+| Austritte und Rauswürfe je Lauf | 9,0 | 4,2 | |
+| Wahlen 2015 bis 2026, Mitte | 9 | 7 | 7 |
+| Wahlen je Lauf 2015 bis 2018, 2019 bis 2022, 2023 bis 2026 | 2,1, 3,1, 4,1 | 1,9, 2,1, 3,3 | 1, 5, 1 |
+| Wahlen 2019 bis 2022, Band 10 bis 90 % | 1 bis 5 | 1 bis 4, echt 5 liegt außerhalb | 5 |
+| Otzma 2022 ohne Sitz | 9 von 36 | 2 von 36 | |
+
+Kritisch. Die Gesamtzahl der Wahlen stimmt jetzt, die Verteilung nicht. 2019 bis 2022 gibt es zu wenige (Mitte 2), 2023 bis 2026 weiter zu viele (3,3 statt 1). Die Häufung 2019 bis 2022 kam vorher zu einem guten Teil aus den Protesten und nicht aus dem Patt um Netanyahu.
+
+Ob es abklingt (Auftrag 8a). Verdruss und Empörung halbieren sich im Code in zwei Jahren, wie im Doc. Sie steigen trotzdem über den ganzen Lauf, weil mehr dazukommt als abklingt (8 Läufe, Stand v108, Mittel der Milieus).
+
+| Jahr | Verdruss | höchster Verdruss eines Milieus | Empörung | Zufriedenheit der Partner | Quartale ohne Mehrheit | höchster Gruppengroll |
+| --- | --- | --- | --- | --- | --- | --- |
+| 2015 | 0,3 | 1,6 | 6,0 | 73 | 3 von 32 | 10 |
+| 2018 | 9,2 | 28,5 | 21,4 | 58 | 8 von 32 | 35 |
+| 2021 | 16,8 | 45,5 | 28,9 | 59 | 13 von 32 | 49 |
+| 2024 | 19,0 | 43,1 | 42,2 | 47 | 16 von 32 | 56 |
+| 2026 | 27,6 | 61,0 | 48,3 | 50 | 15 von 32 | 64 |
+
+Kreislauf. Der Verdruss wirkt im Code nur auf die Beteiligung und dämpft die Empörung, einen Weg vom Verdruss zum Austritt gibt es nicht. In den 8 Läufen hängen die Austritte 2023 bis 2026 nicht an der Zahl der Wahlen davor (Läufe mit 3 bis 8 Wahlen bis 2022 haben danach 3 bis 7 Austritte, ohne Richtung). Ein Kreislauf über den Verdruss ist das nicht. Was über die Jahre wächst, sind Empörung und Gruppengroll, und ab 2021 liegt das Defizit in allen 8 Läufen jedes Jahr über 3 % (47 von 88 Haushalten, kein Überschuss), jeder Partner verliert dann 20 Punkte im Jahr (Doc, Zeile Haushaltsdefizit).
+
+Nicht untersucht. Warum die Bedrohung aus Judäa und Samaria bei 42 bis 47 steht (Doc, pendelt sich bei Aufklärung 70 bei 35 ein). Gelesen im Code, der Rückhalt steigt mit den Reizen der roten Linien bis 1, dann liegt das Gleichgewicht der Basis bei 42. In dem Lauf gab es in 5,5 Jahren 22 Einsätze, 17 mal die rote Linie Einsatz in Gaza.

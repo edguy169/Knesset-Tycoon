@@ -14,8 +14,11 @@ if "--wahl" not in sys.argv:
     # Umfragen vor der Listenbildung (Dezember 2014 und Januar 2015), Sitze mal 0,8 als Prozent, Hatnua und Otzma knapp unter der Hürde
     # Dezember 2014, die Woche der Listenbildung (Ereignis 16 Wochen vor der Wahl). Awoda 17 und Hatnua unter der Hürde aus der Frage
     # nach getrennten Listen, Shas, UTJ und arabische Listen aus der Umfrage von Israel Radio, Paare halbiert.
-    # Jüdisches Heim (18) geteilt wie 2015 zwischen Jüdischem Heim und Tkuma (6 zu 2)
-    VOR = {"Likud": 21, "Awoda": 17, "Jüdisches Heim": 13.5, "Tkuma": 4.5, "Yisrael Beiteinu": 9, "Yesh Atid": 12, "Kulanu": 10,
+    # Jüdisches Heim (18) geteilt nach dem Wähleranteil aus dem Doc (kern/waehler.py WAEHLER_ANTEIL, Jüdisches Heim 2,87 und Tkuma 2,65,
+    # Entscheidung vom 4. Dezember 2026), also 9,36 und 8,64. Vorher nach den Sitzen der Liste 6 zu 2 (13,5 und 4,5), das war der
+    # Listenschlüssel und nicht die Stärke bei den Wählern (Entscheidung vom 6. Dezember 2026)
+    _JH = float(_os.environ.get("KT_TKUMA_ALT", "0")) and (13.5, 4.5) or (round(18 * 2.87 / 5.52, 2), round(18 * 2.65 / 5.52, 2))
+    VOR = {"Likud": 21, "Awoda": 17, "Jüdisches Heim": _JH[0], "Tkuma": _JH[1], "Yisrael Beiteinu": 9, "Yesh Atid": 12, "Kulanu": 10,
            "Meretz": 7, "Shas": 8, "UTJ": 7, "Hadash": 4, "Ta'al": 2, "Balad": 2.5, "Ra'am": 2.5}
     V = {p: s * 0.8 for p, s in VOR.items()}; V["Hatnua"] = 2.9; V["Otzma"] = 1.7; V["Yachad"] = 1.2
 P = list(V)
