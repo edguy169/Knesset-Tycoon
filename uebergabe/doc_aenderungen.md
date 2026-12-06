@@ -1733,7 +1733,7 @@ Gegenproben. Likud und Kulanu bleiben stabil (Kulanu Ausgangswert 0,02). Meretz 
 | Stürze von Parteichefs je Lauf bis April 2019 | 0,28 | 0,31 | 0,19 | etwa 2 |
 | Stürze je Lauf bis 2026 | 2,17 | 2,56 | 2,58 | |
 
-## 98 Eintritt nur ohne Anreiz zur Neuwahl (von Pascal entschieden, Folgeauftrag zu v10, B)
+## 98 Eintritt nur ohne Anreiz zur Neuwahl (von Pascal freigegeben, Folgeauftrag zu v10, B)
 
 Abschnitt Verhandlungen, Block 1, neuer Absatz nach den Versuchen.
 
@@ -1750,7 +1750,7 @@ Vorbild, im Spiel trat der Likud im vierten Versuch unter der Union ein und verl
 
 Schalter KT_AUS=eintritt_anreiz.
 
-## 99 Umfragebilanz in der Abstimmung über den Vorsitz (Vorschlag, Entscheidung offen, Wert S, Folgeauftrag zu v10, Punkt 1)
+## 99 Umfragebilanz in der Abstimmung über den Vorsitz (von Pascal freigegeben am 6. Dezember 2026, Wert S, Folgeauftrag zu v10, Punkt 1)
 
 Abschnitt Chef, Abstimmung der Gruppen, nach dem Satz zur Wahlbilanz.
 
@@ -1786,3 +1786,129 @@ Beliebtheit der Chefs (neues Feld beliebtheit_chefs in den Laufdateien), Mitte d
 | Netanyahu | 60 | 60 | 60 | 59 | 58 | 57 |
 
 Herzog fällt um 2 Punkte, Lapid steigt um 1. Die Regel 91 wirkt, aber schwach. Der Stoß hängt an der Änderung der Umfragen je Termin, und die Beliebtheit kehrt alle 4 Wochen um 5 % zum Ruhewert zurück. Ein dauerhaft schlechter Stand drückt also nicht dauerhaft.
+
+## 101 Kein Wurf am Wahltag, gemeinsamer Fehler der Institute (von Pascal entschieden, Folgeauftrag zu v11, E, Werte S)
+
+Abschnitt Zufall am Wahltag, ganz ersetzen (Überschrift neu „Umfragefehler statt Zufall am Wahltag“).
+
+Neuer Text.
+
+Keine Wahl hat einen Wurf am Wahltag, auch die Startwahl nicht. Das Ergebnis ist der Stand des Modells am Wahltag. Die Überraschung entsteht, weil die Umfragen ihn falsch messen. Echte Umfragen lagen in den letzten Tagen je Liste meist etwa 1 Sitz neben dem Ergebnis, die Blöcke aber gemeinsam 2 bis 4 Sitze, 2022 bei Netanyahus Lager etwa 3 zu niedrig und im September 2019 etwa 4 zu hoch (Madad, Jewlicious). Ein Fehler je Institut gleicht sich beim Block aus, deshalb gibt es zusätzlich einen gemeinsamen Fehler aller Institute je Wahlperiode.
+
+| Fehler | Größe | Wirkung |
+| --- | --- | --- |
+| je Institut | Stichprobenfehler mal 1,4, 500 Befragte (wie bisher) | etwa 1 Sitz je Liste |
+| gemeinsam, Stimmung der Achse Sicherheit | alle Institute messen die Lage aller Milieus auf der Achse um denselben Betrag verschoben, Streuung 5 Punkte (S), nach jeder Wahl neu gezogen | die Blöcke liegen in den Umfragen 2 bis 4 Sitze neben dem Ergebnis |
+| gemeinsam, Beteiligung je Milieu | alle Institute messen die Beteiligung jedes Milieus um denselben Faktor daneben, Streuung 5 % (S), nach jeder Wahl neu | Überraschungen wie die arabische Beteiligung 2026 |
+
+Wähler und Parteien sehen nur die gemessenen Umfragen, auch die eigenen Umfragen der Parteien tragen den gemeinsamen Fehler. Schalter KT_AN=wahltag_wurf stellt die alten Würfe nur zum Vergleich her.
+
+Messung v126 (36 Läufe). Startwahl je Liste, kleinster, mittlerer und größter Wert, in Klammern die Läufe innerhalb 1 Sitz.
+
+| Liste | echt | Spiel |
+| --- | --- | --- |
+| Likud | 30 | 28, 31, 33 (27) |
+| Zionistische Union | 24 | 23, 24, 27 (32) |
+| Vereinte Liste | 13 | 13, 14, 14 (36) |
+| Yesh Atid | 11 | 9, 11, 12 (35) |
+| Kulanu | 10 | 8, 9, 11 (31) |
+| Jüdisches Heim | 8 | 8, 8, 9 (36) |
+| Shas | 7 | 7, 7, 7 (36) |
+| Yisrael Beiteinu | 6 | 6, 6, 7 (36) |
+| UTJ | 6 | 6, 6, 6 (36) |
+| Meretz | 5 | 0, 4, 5 (35) |
+
+Alle Listen innerhalb 1 Sitz in 24 von 36 Läufen. Der rechte Block hat 60 Sitze in 10 Läufen, 61 in 23, 62 oder 63 in 3. Die Startwahl streut also weiter, jetzt aus Wahlkampf, Ereignissen und der Wirkung der gemessenen Umfragen auf die Wähler (Hürde, Bonus für das Amt). Im Mittel liegt der Likud 1 über und Kulanu 1 unter dem echten Wert, der Ausgangswert war mit den Würfen geeicht und muss neu geeicht werden (nicht gemacht). Außerhalb des Bands liegen in v126 9 Werte (arabisch 2019a, 2021, 2022, 2026, Likud 2019a und 2020, rechts 2021, 2022, 2026), in v124 mit Würfen 8. Neu außerhalb ist rechts 2026, nicht mehr außerhalb nichts.
+
+## 102 Tolerierer und Ämter nach der Neuwahl (von Pascal entschieden, F, erster Teil gebaut, Ü)
+
+Abschnitt Neuwahlanreiz, neuer Satz. „Ein Tolerierer rechnet mit Ämtern nach einer Neuwahl und mit dem Amt des Ministerpräsidenten nur, wenn er dann auch eintreten würde. Solange sich seine erwarteten Sitze um höchstens einen ändern, gilt seine Ablehnung des Eintritts weiter (Ü, die Bildung nach der Neuwahl wird nicht durchgerechnet).“ Schalter KT_AUS=tol_aemter.
+
+Messung v126. Minderheitsregierungen bis 2026, 71 in 19 von 36 Läufen, Dauer in der Mitte 22 Wochen, 13 halten länger als ein Jahr. Das ist zu oft, die Gegenprobe (in Israel selten) ist nicht bestanden. Vor der Regel fiel jede Minderheitsregierung sofort.
+
+Zweiter Teil, Entwurf, nicht gebaut. Zu jeder jährlichen Bestätigung handelt die Regierung mit jedem Tolerierer nach dem Verfahren der Nachverhandlung ein neues Koalitionsgesetz oder eine Zusage für sein Kerninteresse aus. In der Summe des Tolerierers zählt dann nicht ein Gesetz, sondern eines je erwartetem Jahr bis zur regulären Wahl, jedes mit dem Wert des Koalitionsgesetzes mal Chance, dass die Regierung bis dahin hält (S). Lehnt er bei einer Bestätigung ab, stimmt er dagegen. Vorbild Rabin 1993 bis 1995. Entscheidung offen, weil schon der erste Teil Minderheitsregierungen zu häufig macht.
+
+## 103 Regierungsbildung rechnet nur mit Umfragen nach der Wahl (Fehler, Folgeauftrag zu v11, F zweiter Absatz)
+
+Abschnitt Verhandlungen, Regierungswille, Zeile Umfrage. Suchen „Umfrage“ in der Zeile zum Regierungswillen, ergänzen „es zählen nur Umfragen, die nach der letzten Wahl erhoben wurden, sonst entfällt die Zeile“.
+
+Warum. Gemessen in den Läufen 4 und 17 (v125). Kulanu lag in der Verhandlung bei −33 und −25 (Grenze −25) und wollte nur tolerieren. Die Kosten aus Doc-Änderung 95 stehen nicht in dieser Summe. Den Ausschlag gab die Zeile Umfrage, Kulanu verglich seine 9 Sitze mit einer Umfrage von vor der Wahl (14 Sitze) und rechnete mit Gewinn bei einer Neuwahl. Mit Entscheidung E wird dieser Vergleich zum reinen Messfehler. Messung v126, in allen 26 Läufen mit Block ab 61 entsteht die echte Koalition (v125 20 von 26). Schalter KT_AUS=umfrage_alt.
+
+## 104 Stand der Umfragen wirkt über den Ruhewert (von Pascal entschieden, H, ändert 91)
+
+Abschnitt Beliebtheit, Zeile Umfragen aus 91. Ergänzen „Der Stoß geht ganz in den Ruhewert (sonst ein Viertel). Die Summe der Stöße seit der Wahl ist so der Stand gegen das Ergebnis, ein zweiter Stoß daneben entfällt“. Schalter KT_AUS=umfrage_ruhe.
+
+Messung v126, Mitte der Läufe, in denen der Chef von 2015 im Amt ist.
+
+| Chef | 2015 H2 | 2016 H1 | 2016 H2 | 2017 H1 | 2017 H2 | 2018 H1 |
+| --- | --- | --- | --- | --- | --- | --- |
+| Herzog | 44 | 42 | 41 | 40 | 39 | 39 |
+| Lapid | 46 | 46 | 47 | 47 | 47 | 47 |
+
+Herzog fällt um 6, Lapid steigt um 2 (v124 Herzog 2, Lapid 1).
+
+## 105 Inhalt als Unterschied bei Erweiterung und Nachverhandlung (von Pascal entschieden, I)
+
+Abschnitt Nachverhandlung, neuer Satz. „Für eine Partei von außen zählt die Zeile Programm als Unterschied, Regierung mit ihr gegen die Regierung ohne sie.“ Schalter KT_AUS=inhalt_unterschied.
+
+Aufschlüsselung der Summe beim Erweiterungsversuch (vor der Änderung, Läufe 1, 2, 5, 6).
+
+| Partei | Summe | Ärger der Wähler | zweiter Kandidat | Programm | Verhältnis zum Kopf | zu den Partnern | Groll | Rest (Wille, Wünsche, Koalitionsgesetz) |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Union | −43 bis −71 | −69 bis −86 | −20 | −2,5 | +7 bis +9 | −6 bis −10 | 0 | +36 bis +56 |
+| Yesh Atid | −39 bis −47 | −40 bis −43 | 0 oder −20 | −7 bis −9 | +13 | −2 bis −8 | −11 bis −15 | +13 bis +33 |
+| Yisrael Beiteinu | +29 bis +33 | −17 bis −20 | 0 | +5 bis +7 | +18,5 | −11 | −16 | +48 bis +52 |
+| Meretz | −57 bis −73 | −17 bis −23 | 0 | −20 bis −25 | −6 bis −9 | −28 bis −44 | 0 | +18 bis +30 |
+
+Antwort auf die Frage, ob eingerechnet ist, dass die Partei als Teil der Mehrheit Politik macht. Ein Koalitionsgesetz für den Neuen ist eingerechnet (im Rest, bei der Union das Mietrecht). Die Zeile Programm zählte den Abstand zu fremden Ressorts auch dann, wenn die Partei draußen bleibt, das ist jetzt behoben. Die Wirkung ist klein, Union +7,6, Yesh Atid +5, Meretz +25, Yisrael Beiteinu −7 (Lauf 1). Den Ausschlag gibt bei der Union der erwartete Ärger der Wähler, 14 bis 17 von 24 Sitzen.
+
+Befund dazu, Entscheidung offen. Die Partei erwartet etwa doppelt so viel Verlust, wie das Wählermodell danach bringt. Gemessen in Lauf 1, März 2016, wahrer Stand 12 Wochen nach einem erzwungenen Eintritt.
+
+| Partei | Erwartung der Partei | im Wählermodell |
+| --- | --- | --- |
+| Union | −14,4 Sitze | −7 (19 auf 12) |
+| Yesh Atid | −8,1 | −5 (13 auf 8, ohne Eintritt 13) |
+| Yisrael Beiteinu | −4,0 | −2 (8 auf 6, ohne Eintritt 8) |
+
+Je ein Lauf, 12 Wochen. Ob bei der Regierungsbildung derselbe Fehler in der Zeile Programm steckt, habe ich nicht geprüft.
+
+Messung v126. Ernsthafte Gespräche der Union 2016 bis 2018 in 2 von 36 Läufen (v124 1). Bis 2026 führen Gespräche Union in 6 Läufen, Yisrael Beiteinu 3, UTJ 1, Shas 1, Likud 1. Es wird also nicht zur Gewohnheit, das zweite Glied der Kette entsteht aber weiter kaum.
+
+## 106 Nähe zur Partei in der Abstimmung über den Vorsitz (von Pascal vorgegeben, Punkt 0 b, Wert S)
+
+Abschnitt Chef, Abstimmung der Gruppen. Neuer Satz. „Jede Gruppe zählt dazu die Nähe des Kandidaten, 20 mal (1 − Abstand durch 50), zwischen −20 und +20 (S), dieselben Größen wie die Zeile Nähe beim Beitritt. Abstand ist der Abstand seiner Position zur Position der Partei, je Achse mit dem Gewicht des Milieus der Gruppe.“ Schalter KT_AUS=naehe_vorsitz.
+
+Mit der Mitte des Milieus statt der Position der Partei lag Zandberg bei den Gruppen von Meretz bei 0,9, deshalb die Position der Partei.
+
+| Partei | Kandidat | Wert durch 5 | Nähe | Zustimmung im Mittel der Gruppen |
+| --- | --- | --- | --- | --- |
+| Arbeitspartei | Herzog | 69 | 17,9 | 103 |
+| Arbeitspartei | Yachimovich | 67 | 15,1 | 100 |
+| Arbeitspartei | Barak | 69 | 9,4 | 95 |
+| Arbeitspartei | Ashkenazi | 69 | 3,5 | 89 |
+| Arbeitspartei | Peretz | 66 | 8,8 | 81 |
+| Arbeitspartei | Gabbay | 41 | 11,2 | 69 |
+| Arbeitspartei | Shalom | 66 | −8,3 | 64 |
+| Likud | Netanyahu | 83 | 16,4 | 109 |
+| Likud | Sa'ar | 67 | 16,6 | 93 |
+
+Vorbild Arbeitspartei 2017. Gegenprobe Likud 2019 passt (Netanyahu klar vorn). Gabbay hätte gegen Herzog und Peretz keine Chance, weil seine Bekanntheit zum Start bei 35 liegt. Messung v126, neue Chefs der Arbeitspartei bis April 2019, Yachimovich 16, Rosen (erzeugt) 11, Segal (erzeugt) 2, Ashkenazi 1, ein Quereinsteiger 1. Chefs aus einer Partei des anderen Lagers bis 2026, 3 in 36 Läufen (Gabbay von Kulanu zur Arbeitspartei zweimal, Huldai zum Likud einmal), in v125 ebenfalls 3 (darunter Erdan vom Likud zur Arbeitspartei).
+
+Nebenwirkung. Herzog wird nur noch in 1 von 36 Läufen gestürzt (v124 10), weil Ashkenazi der Partei fern steht. Stürze bis April 2019 0,28 je Lauf (v124 0,72).
+
+Zu 0 a, Abwerben, nichts geändert, Entscheidung offen. Die Bedingung „eine Partei, die er auch wählen würde“ steht schon in der Summe beim Beitritt und gilt für beide Richtungen (Schmerzgrenzen des Milieus, Kernachse 80, 60, 40). Shalom ist pragmatisch und liegt auf der Kernachse Sicherheit genau 80 von der Arbeitspartei, die Grenze greift erst über 80. Seine Summe ist 5,2. Herzog käme nach derselben Rechnung mit 16,2 beim Likud unter. Die Grenze für Pragmatische ist also zu weit, nicht die Bedingung fehlt.
+
+## 107 Gemessen, Listenereignis Arbeitspartei und Hatnua, Regierung ohne Likud, Shas (Punkte 1, 2, 3, ohne Doc-Text)
+
+Listenereignis November 2018, Lauf 1 (Chefin der Arbeitspartei Yachimovich).
+
+| Partei | eigene Umfrage | allein | Liste | Anteil nach altem Schlüssel und nach Stimmen | Summe |
+| --- | --- | --- | --- | --- | --- |
+| Arbeitspartei | 7,0 % | 8,7 Sitze | 12,0 Sitze mal 0,79 gleich 9,5 | 0,79 und 0,75 | +5,4 |
+| Hatnua | 2,3 % | 0,4 Sitze, Chance zu scheitern 73 % | 12,0 mal 0,21 gleich 2,5 | 0,21 und 0,25 | +5,7 |
+
+Die Arbeitspartei gewinnt mit der Liste 0,8 Sitze. Der Zerfall kostet in der Rechnung 8 % der Stimmen (Verdruss 30), ohne ihn wären es allein etwa 9,4 Sitze und die Liste brächte nichts. Die Zeile Plätze greift, der alte Schlüssel gibt der Arbeitspartei sogar mehr als ihr Stimmenanteil. Die Spitze liegt bei der Arbeitspartei, eine Zeile für die alte Rotation mit Livni gibt es beim neuen Chef nicht. Den Ausschlag gibt der Verdruss. Nichts geändert, Entscheidung offen (Frage im Bericht).
+
+Regierung ohne Likud. In v123 waren 3 der 5 Läufe Minderheitsregierungen der Union von 2015, die nach 210 bis 266 Tagen in die Neuwahl gingen. B hat sie entfernt, deshalb 3 in v124. In v126 5 von 36, Prüfung grün.
+
+Shas. In den Umfragen des Spiels 8,3 auf 9,6, echt 7 auf 4. Bei der Wahl im April 2019 bekam Shas echt 8 Sitze (aus dem Gedächtnis, nicht nachgeschlagen), die echten Umfragen lagen dann etwa 4 Sitze zu niedrig. Das Spiel zeigt den wahren Stand plus Messfehler, der Wert passt zum Ergebnis, nicht zu den Umfragen. Kein Eingriff.
