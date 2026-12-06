@@ -77,7 +77,7 @@ def wer_waehlt_wen(W, MM, R):
     d = gruppe(NR, "prag"); pruef("Nationalreligiöse pragmatisch", d[JH] > d[LI] > d[TK] and d[OT] <= 0.5 * d[TK], kurz(d, [JH, LI, TK, OT]))
     d = gruppe(NR, "prinz"); pruef("Nationalreligiöse prinzipientreu", d[JH] > d[TK] and d[TK] >= d[LI] - 2.0 and d[OT] <= 0.75 * min(d[TK], d[LI]), kurz(d, [JH, TK, LI, OT]))
     d = gruppe(NR, "kompr"); pruef("Nationalreligiöse kompromisslos", abs(d[TK] - d[JH]) <= 10.0 and min(d[TK], d[JH]) > d[OT] > d[LI] and d[LI] <= 10.0, kurz(d, [TK, JH, OT, LI]))
-    d = fluegel(NR, "Radikale Rechte"); pruef("Radikale Rechte, Otzma vorn", max(d, key=d.get) == OT, kurz(d, [OT, JH, TK, LI]))
+    d = fluegel(NR, "Kahanisten"); pruef("Kahanisten, Otzma vorn", max(d, key=d.get) == OT, kurz(d, [OT, JH, TK, LI]))
     return z, f_
 if __name__ == "__main__":
     z, f, land = pruefen("-v" in sys.argv)

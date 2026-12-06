@@ -634,7 +634,7 @@
   },
   "Otzma": {
    "W": 10.0,
-   "R": 55.0,
+   "R": 80.0,
    "S": 100.0,
    "F": 85.0,
    "N": 100.0
@@ -1275,7 +1275,7 @@
   ],
   "Nationalreligiöse": [
    {
-    "name": "Religiöser Zionismus",
+    "name": "Hauptströmung",
     "anteil": 0.88,
     "richtung": {
      "W": 0,
@@ -1296,11 +1296,11 @@
     }
    },
    {
-    "name": "Radikale Rechte",
+    "name": "Kahanisten",
     "anteil": 0.12,
     "richtung": {
      "W": 0,
-     "R": 0,
+     "R": 1,
      "S": 1,
      "F": 1,
      "N": 1
@@ -1317,10 +1317,6 @@
      "F": [
       0.6,
       1.0
-     ],
-     "R": [
-      0.0,
-      0.6
      ]
     }
    }
