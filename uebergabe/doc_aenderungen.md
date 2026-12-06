@@ -1700,7 +1700,7 @@ Die vier Partner von 2015 und Yamina 2021 passen. Nicht passt, dass Yisrael Beit
 
 Fehler dabei behoben. Mit Gruppen jeder Größe verließ UTJ die Regierung 2015 am ersten Tag (Mitglieder aus dem Säkularen Zentrum, unter 1 % der Partei, Groll 80).
 
-## 96 Ausgangswert klingt mit der Zeit ab (Vorschlag, Entscheidung offen, Wert S, Punkt 8)
+## 96 Ausgangswert klingt mit der Zeit ab (von Pascal freigegeben am 6. Dezember 2026, Wert S, Punkt 8)
 
 Abschnitt Wählermodell, Absatz „Was das Modell für 2015 nicht erklärt“.
 
@@ -1708,7 +1708,7 @@ Suchen „und halbiert sich mit jeder Knessetwahl, Kommunalwahlen rechnen mit de
 
 Ersetzen durch „und klingt nach der Startwahl mit der Zeit ab, Halbwertszeit ein Jahr (S), alle Wahlen rechnen mit dem aktuellen Wert, danach übernimmt das Modell“
 
-Warum. Der Ausgangswert der Union ist mit 1,27 der größte (Likud −0,37, Yesh Atid −0,03, Meretz 0,57, UTJ −1,29). Er steht für die Sammlung hinter Herzog und Livni im Wahlkampf 2015. Mit Halbierung je Wahl blieb er bis 2019 voll, die Union stand in den Umfragen 2016 bis 2018 bei 22 statt echt 12 bis 17. Vorbild, die Union fiel ohne Wahl binnen eines Jahres von 24 auf etwa 15 Sitze. Gilt für alle Listen. Schalter KT_AUS=asc_zeit stellt die alte Regel her.
+Warum. Der Ausgangswert der Union ist mit 1,27 der größte (Likud −0,37, Yesh Atid −0,03, Meretz 0,57, UTJ −1,29). Er steht für die Sammlung hinter Herzog und Livni im Wahlkampf 2015. Mit Halbierung je Wahl blieb er bis 2019 voll, die Union stand in den Umfragen 2016 bis 2018 bei 22 statt echt 12 bis 17. Vorbild, die Union fiel ohne Wahl binnen eines Jahres von 24 auf etwa 15 Sitze. Gilt für alle Listen. Im Doc steht nur diese Regel, der Schalter KT_AUS=asc_zeit dient allein dem Vergleich.
 
 Messung, Umfragen je Halbjahr 2016 H1 bis 2018 H2, Mitte der 36 Läufe (10 % bis 90 %).
 
@@ -1732,3 +1732,57 @@ Gegenproben. Likud und Kulanu bleiben stabil (Kulanu Ausgangswert 0,02). Meretz 
 | stärkste Mitte-Liste bei der ersten Wahl ab 2019 ohne Arbeitspartei | 6 | 8 | 27 | ja |
 | Stürze von Parteichefs je Lauf bis April 2019 | 0,28 | 0,31 | 0,19 | etwa 2 |
 | Stürze je Lauf bis 2026 | 2,17 | 2,56 | 2,58 | |
+
+## 98 Eintritt nur ohne Anreiz zur Neuwahl (von Pascal entschieden, Folgeauftrag zu v10, B)
+
+Abschnitt Verhandlungen, Block 1, neuer Absatz nach den Versuchen.
+
+Neuer Text. Wer in eine Regierung eintritt oder sie toleriert, rechnet vorher mit demselben Neuwahlanreiz, mit dem er sie später auflösen würde. Würde die Regierung gleich wieder fallen (61 Sitze wollen das Auflösungsgesetz, oder ein Partner oder Tolerierer, ohne den die Mehrheit fehlt, will Neuwahlen), kommt sie nicht zustande. Die Bildung läuft ohne diese Kombination weiter, bei Minderheitsregierungen ohne die Beteiligten, die sie sprengen würden. Höchstens 6 Wiederholungen (Ü, Rechenzeit).
+
+Abschnitt Neuwahlanreiz. Suchen „ohne Mehrheit für keinen“, ersetzen durch „ohne Mehrheit für keinen, Mehrheit heißt hier die Sitze der Partner und der Tolerierer zusammen“. Vorher verlor in einer tolerierten Minderheitsregierung niemand etwas, jeder Partner wollte sofort Neuwahlen.
+
+Vorbild, im Spiel trat der Likud im vierten Versuch unter der Union ein und verließ die Regierung eine Woche nach Amtsantritt, um Neuwahlen zu erzwingen. Messung v124, zweite Wahl 2015 in 16 von 36 Läufen (v123 17). Die Regel ändert den Weg, nicht das Ergebnis. Aufschlüsselung der 16 Läufe.
+
+| rechter Block ohne Yisrael Beiteinu | Läufe | warum keine Regierung |
+| --- | --- | --- |
+| 58 bis 60 Sitze | 11 | Mit Yisrael Beiteinu wären es 63 bis 66. Yisrael Beiteinu kann nicht eintreten, sein Groll gegen den Likud liegt zum Start bei 64, ab 60 gilt eine rote Linie. Union mit Likud scheitert am Neuwahlanreiz des Likud |
+| 61 bis 64 Sitze | 5 | Kulanu, Jüdisches Heim oder UTJ treten in der Verhandlung nicht ein, sie würden nur tolerieren. Ein Tolerierer verliert bei Neuwahlen nichts und will sie nach der Rechnung immer |
+
+Schalter KT_AUS=eintritt_anreiz.
+
+## 99 Umfragebilanz in der Abstimmung über den Vorsitz (Vorschlag, Entscheidung offen, Wert S, Folgeauftrag zu v10, Punkt 1)
+
+Abschnitt Chef, Abstimmung der Gruppen, nach dem Satz zur Wahlbilanz.
+
+Neuer Text. Ist der Chef nach den Umfragen schwach (Doc-Änderung 92), zieht jeder Sitz, den die Partei im Umfrageschnitt gegen ihr letztes Wahlergebnis verloren hat, 1 Punkt von seiner Zustimmung ab, höchstens 15 (S). Bei gemeinsamen Listen nach dem Anteil der Partei an den Sitzen der Liste.
+
+Warum. Gemessen in Lauf 3. Herzog war ab Juli 2016 schwach, im Juli 2017 trat Ashkenazi an (Karrierist, Favorit) und verlor. In der Abstimmung zählt Politikerwert durch 5 (Herzog 352, Ashkenazi 336), dazu Milieu, Anteil, Groll der Gruppen und die Wahlbilanz, die nur nach oben wirkt. Die Schwäche des Chefs kam in der Abstimmung nicht vor, der Bekannteste gewann immer. Die übrigen Bewerber scheiterten an den Bedingungen ihres Typs (Yachimovich, Überzeugte, Groll gegen die Partei 0 statt 60. Peretz, Volkstribun, nicht 10 beliebter. Huldai, Karrierist, nicht Favorit).
+
+Vorbild Juli 2017, Herzog schied mit 16,7 % in der ersten Runde aus. Gegenprobe Netanyahu, der Likud steht in den Umfragen 2016 bis 2018 in der Mitte bei 27 bis 29,5 Sitzen gegen 30 bei der Wahl, also weit über der Schwelle von einem Viertel, dazu der Bonus des Ministerpräsidenten. Messung v124, Stürze bis April 2019 je Lauf 0,72 (v123 0,19, echt etwa 2), Sturz des Chefs der Arbeitspartei in 10 von 36 Läufen (2016 sechsmal, 2017 dreimal, 2015 einmal), Netanyahu gestürzt in 3 von 36 (v123 2, erlaubt). Schalter KT_AUS=umfrage_bilanz.
+
+## 100 Gemessen, Umfragen aller Listen 2016 bis 2018 und Beliebtheit der Chefs (Folgeauftrag zu v10, A und Punkt 2, ohne Doc-Text)
+
+Mitte der 36 Läufe je Halbjahr 2016 H1 bis 2018 H2 (10 % bis 90 % im ersten und letzten Halbjahr), v124. Echt ist der Median der Umfragen je Halbjahr aus der Umfrageliste (Ü, von einem Hilfswerkzeug gerechnet, nicht nachgezählt, 2018 H2 nur Juli bis Oktober).
+
+| Liste | Ausgangswert | Spiel | echt | Urteil |
+| --- | --- | --- | --- | --- |
+| Likud | −0,37 | 29,5 (26 bis 32), 28,6, 27,8, 27,4, 27,1, 28,1 (25 bis 30) | 27, 23, 24,5, 26, 30, 33 | Mitte passt, der Anstieg 2018 fehlt |
+| Union | 1,27 | 15,7 (13 bis 19), 15,4, 13,8, 13,9, 12,8, 13,3 (9 bis 17) | 15, 10, 11, 18, 12, 12 | passt |
+| Yesh Atid | −0,03 | 13,8 (11 bis 15), 13,9, 14,0, 14,4, 14,6, 13,4 (11 bis 17) | 19, 25, 26, 21, 21, 18,5 | 5 bis 12 zu niedrig |
+| arabische Listen | 0,76 | 13,9 (12 bis 16), 13,9, 14,1, 13,9, 14,5, 14,4 (13 bis 16) | 13, 13, 13, 11, 12, 12 | 1 bis 3 zu hoch |
+| Jüdisches Heim | 0,32 | 10,2 (9 bis 12), 10,4, 10,4, 10,6, 10,8, 11,0 (9 bis 13) | 12, 13, 12,5, 12, 11, 10 | 1 bis 2 zu niedrig |
+| Kulanu | 0,02 | 10,3 (8 bis 13), 10,1, 10,2, 10,2, 9,3, 8,7 (7 bis 12) | 7, 6, 7, 7, 7, 6 | 3 zu hoch |
+| Yisrael Beiteinu | −0,72 | 7,2 (6 bis 9), 7,7, 7,8, 8,3, 7,8, 7,6 (6 bis 9) | 8, 9, 7, 6, 6, 6 | passt |
+| Shas | −0,69 | 8,1 (7 bis 10), 8,4, 9,2, 9,1, 9,2, 9,5 (8 bis 11) | 7, 7, 6,5, 4,5, 5, 4 | steigt statt zu fallen, zuletzt 5 zu hoch |
+| UTJ | −1,29 | 6,2 (5 bis 7), 6,3, 6,7, 6,2, 6,7, 6,6 (6 bis 8) | 7, 7, 7, 7, 7, 7 | passt |
+| Meretz | 0,57 | 5,0 (2 bis 7), 5,0, 5,2, 5,3, 5,3, 5,6 (0 bis 8) | 6, 6, 6, 5, 7, 5,5 | passt |
+
+Beliebtheit der Chefs (neues Feld beliebtheit_chefs in den Laufdateien), Mitte der Läufe, in denen der Chef von 2015 noch im Amt ist.
+
+| Chef | 2015 H2 | 2016 H1 | 2016 H2 | 2017 H1 | 2017 H2 | 2018 H1 |
+| --- | --- | --- | --- | --- | --- | --- |
+| Herzog | 45 | 44 | 43 | 43 | 44 | 44 |
+| Lapid | 45 | 46 | 46 | 46 | 46 | 46 |
+| Netanyahu | 60 | 60 | 60 | 59 | 58 | 57 |
+
+Herzog fällt um 2 Punkte, Lapid steigt um 1. Die Regel 91 wirkt, aber schwach. Der Stoß hängt an der Änderung der Umfragen je Termin, und die Beliebtheit kehrt alle 4 Wochen um 5 % zum Ruhewert zurück. Ein dauerhaft schlechter Stand drückt also nicht dauerhaft.
