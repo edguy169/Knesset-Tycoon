@@ -924,7 +924,10 @@ def woche(s, neuwahl):
             if not mehrheit and not gewollt:
                 # v338 (Lücke 57) braucht er ihn, nur wenn eine Nachverhandlung ohne ihn mindestens +10 mehr bringt (Ü: es gibt eine
                 # Mehrheitsoption ohne ihn mit dem Ministerpräsidenten als Kopf und seine Zufriedenheit ist tief, S)
-                besser = s.zufrieden.get(q, 60) < 20 and any(c[0] == koal[0] and q not in c for c in (_V._MARKS or {}) if sum(_V.SITZE.get(x, 0) for x in c) >= 61)
+                # Folgeauftrag zu v16, Punkt 8. Eine Mehrheitsoption ist nur eine, bei der in der Sondierung alle ja gesagt haben. Vorher
+                # reichte jede Kombination mit 61 Sitzen, auch eine, die niemand wollte. Schalter KT_AUS=rauswurf_option
+                _alle = "rauswurf_option" in _W._os_aus()
+                besser = s.zufrieden.get(q, 60) < 20 and any(c[0] == koal[0] and q not in c and (_alle or all(x[0] for x in m.values())) for c, m in (_V._MARKS or {}).items() if sum(_V.SITZE.get(x, 0) for x in c) >= 61)
             if mehrheit or gewollt or besser:
                 s.regierung["koalition"] = tuple(x for x in koal if x != q); del s.zufrieden[q]
                 ressorts_neu(s, q, sz)
