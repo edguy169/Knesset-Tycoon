@@ -26,12 +26,20 @@ AUSN = EXTRA.pop("ausnahme", {}) if "ausnahme" in EXTRA else {}
 SDF = EXTRA.pop("sd_faktor", {}) if "sd_faktor" in EXTRA else {}
 P.pop("ausnahme", None); P.pop("sd_faktor", None)
 M = Modell(aendern(D0, E["A"]))
-def vorb(PP):
-    if not SDF: return M.vorbereiten(PP)
-    # Streuung je Milieu. Laufzeit: die Geometrie rechnet jede Gruppe gleich mit ihrem Faktor (vorher das ganze Modell je Faktor)
-    V = M.vorbereiten(PP, sdf=SDF)
-    for k in ("issue", "wts"): V[k] = V[k].copy()   # die Geometrie liegt im Zwischenspeicher, Aufrufer bekommen eigene Felder
-    return V
+def vorb(PP, ohne_punkte=False):
+    # Streuung je Milieu. Laufzeit: die Geometrie rechnet jede Gruppe gleich mit ihrem Faktor (vorher das ganze Modell je Faktor).
+    # Die Felder der Geometrie liegen im Zwischenspeicher und sind schreibgeschützt
+    return M.vorbereiten(PP, sdf=SDF or None, ohne_punkte=ohne_punkte)
+def _v2_frei(V2):
+    """Ausnahme-Wähler (Patronage). Laufzeit: bei patronage3 zählen für sie weder Positionen noch Vorauswahl noch Bindung, ihr Nutzen
+    ist an jeder Stützstelle gleich. Die Felder haben deshalb nur eine Spalte, gezählt wird am Ende mit denselben Gewichten in
+    derselben Reihenfolge (gleiches Ergebnis)."""
+    if V2 is None or not AUSN_FREI: return
+    g_, p_ = V2["issue"].shape[:2]
+    if AUSN_FREI == "patronage3":
+        V2["ok"] = np.ones((g_, p_, 1), dtype=bool); V2["issue"] = np.zeros((g_, p_, 1)); V2["konz"] = None; return
+    V2["ok"] = np.ones(V2["issue"].shape, dtype=bool)
+    if AUSN_FREI in ("patronage", "patronage2"): V2["issue"] = np.zeros_like(V2["issue"])
 AKT = bool(EXTRA.pop("aktuell", False)); P.pop("aktuell", None)
 FIX_UT = EXTRA.pop("fix_ut", None); P.pop("fix_ut", None)
 REG = {"Likud", "Yisrael Beiteinu", "Jüdisches Heim", "Tkuma", "Yesh Atid", "Hatnua"}
@@ -56,9 +64,8 @@ for gz, (ax, hal) in THEMEN.items():
             TOP[g, j] += f * cwv[g] * hal[m] * k["parteien"][KURZ[p]]
 V = vorb(P)
 AUSN_FREI = EXTRA.pop("ausn_frei", False); P.pop("ausn_frei", None)
-V2 = vorb({k: v for k, v in P.items() if k not in ("rel_grenze", "klientel", "rel_grenze_anteil")}) if AUSN else None
-if V2 is not None and AUSN_FREI: V2["ok"] = np.ones_like(V2["ok"], dtype=bool)
-if V2 is not None and AUSN_FREI in ("patronage", "patronage2", "patronage3"): V2["issue"] = np.zeros_like(V2["issue"])
+V2 = vorb({k: v for k, v in P.items() if k not in ("rel_grenze", "klientel", "rel_grenze_anteil")}, ohne_punkte=bool(AUSN_FREI)) if AUSN else None
+_v2_frei(V2)
 s_g = np.array([AUSN.get(m + "|" + a, AUSN.get(m, 0.0)) for (m, a) in GRUPPEN])
 KAND = {"Säkulares Zentrum": ["Awoda", "Hatnua", "Yesh Atid", "Meretz", "Likud"],
         "Säkulare Peripherie": ["Likud", "Awoda", "Yisrael Beiteinu", "Yesh Atid", "Shas"],
@@ -164,7 +171,7 @@ def rett_matrix():
     for p, r in RETT.items():
         if p not in PARTEIEN or not r: continue
         j = PARTEIEN.index(p)
-        geht = (V["rel"][:, j] >= 0) & V["ok"][:, j].any(-1)
+        geht = (V["rel"][:, j] >= 0) & V["ok_any"][:, j]
         Z[:, j] = np.where(geht, RETT_K * r, 0.0)
     return Z
 
@@ -176,7 +183,7 @@ def amt_matrix():
     for p, c in AMT_KAND:
         if p not in PARTEIEN: continue
         j = PARTEIEN.index(p)
-        geht = (V["rel"][:, j] >= 0) & V["ok"][:, j].any(-1)
+        geht = (V["rel"][:, j] >= 0) & V["ok_any"][:, j]
         Z[:, j] = np.where(geht, AMT_BETA * AMT_KNAPP[0] * c, 0.0)   # v338 (Befund 112, Entscheidung 4.12.) mal Knappheit des Rennens
     return Z
 
@@ -351,10 +358,9 @@ def setze_listen(listen):
     _mm._TEIL[0] = {"ki": M._ki()}   # Zwischenspeicher nur für diesen Aufruf (Laufzeit, gleiches Ergebnis)
     try:
         V = vorb(P)
-        V2 = vorb({k: v for k, v in P.items() if k not in ("rel_grenze", "klientel", "rel_grenze_anteil")}) if AUSN else None
+        V2 = vorb({k: v for k, v in P.items() if k not in ("rel_grenze", "klientel", "rel_grenze_anteil")}, ohne_punkte=bool(AUSN_FREI)) if AUSN else None
     finally: _mm._TEIL[0] = None
-    if V2 is not None and AUSN_FREI: V2["ok"] = np.ones_like(V2["ok"], dtype=bool)
-    if V2 is not None and AUSN_FREI in ("patronage", "patronage2", "patronage3"): V2["issue"] = np.zeros_like(V2["issue"])
+    _v2_frei(V2)
     globals()["cap"] = V["cap"]
     # Ausgangswert je Partei. Die Liste selbst hat keinen Wert, jede Partei bringt ihren eigenen mit (Wert ihrer Liste von 2015 plus
     # geeichter Versatz, seit jeder Wahl halbiert). Wie die Partner ihre Liste aufstellen, ändert daran nichts
@@ -441,7 +447,7 @@ def _teilung():
         if SICHT.get(p): out[:, j] += SICHT[p]; hat = True
     R = getattr(M, "R", None)
     if R is not None and R["share_P"].shape == (G, Pn) and "ok" in (V or {}):
-        pos = M.D["positionen"]; ok = V["ok"].any(-1) if V["ok"].ndim == 3 else V["ok"]
+        pos = M.D["positionen"]; ok = V["ok_any"] if "ok_any" in V else (V["ok"].any(-1) if V["ok"].ndim == 3 else V["ok"])
         aehn = np.zeros((Pn, Pn))
         for i, p in enumerate(PARTEIEN):
             for k, q in enumerate(PARTEIEN):

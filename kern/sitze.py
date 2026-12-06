@@ -1,12 +1,17 @@
 """Sitzverteilung nach Bader-Ofer (d'Hondt) mit Hürde und Stimmteilungsabkommen."""
-
+import heapq
 
 def dhondt(votes, seats):
     alloc = {k: 0 for k in votes}
     if not votes: return alloc   # keine Liste über der Hürde
+    # Laufzeit: Vorrangliste statt in jeder Runde alle Listen zu vergleichen. Gleiche Reihenfolge wie vorher: höchster Quotient,
+    # bei Gleichstand mehr Stimmen, danach die zuerst genannte Liste
+    namen = list(votes); haufen = [(-votes[k], -votes[k], i) for i, k in enumerate(namen)]
+    heapq.heapify(haufen)
     for _ in range(seats):
-        best = max(votes, key=lambda k: (votes[k] / (alloc[k] + 1), votes[k]))
-        alloc[best] += 1
+        q, v, i = haufen[0]; k = namen[i]
+        alloc[k] += 1
+        heapq.heapreplace(haufen, (-(votes[k] / (alloc[k] + 1)), v, i))
     return alloc
 
 

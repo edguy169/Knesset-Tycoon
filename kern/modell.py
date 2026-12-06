@@ -160,7 +160,7 @@ class Modell:
         w = self.D["gewichte"][m][a]
         return "kern" if w >= 30 else ("neben" if w >= 20 else "rand")
 
-    def vorbereiten(self, P, sdf=None):
+    def vorbereiten(self, P, sdf=None, ohne_punkte=False):
         # sdf: Faktor auf die Streuung je Milieu (Laufzeit, vorher wurde das ganze Modell je Faktor einmal vorbereitet und danach
         # gruppenweise zusammengesetzt, jetzt rechnet die Geometrie jede Gruppe gleich mit ihrem Faktor)
         # Laufzeit: _TEIL[0] ist ein Zwischenspeicher für einen einzigen Aufruf von waehler.setze_listen. Darin wird das Modell bis zu
@@ -182,10 +182,14 @@ class Modell:
         c_ = _GEO.get(key)
         if c_ is None:
             c_ = self._geometrie(P, sdf)
+            c_ = tuple(c_) + (c_[1].any(-1),)
+            for x_ in c_: x_.flags.writeable = False
             if len(_GEO) > 32: _GEO.clear()
             _GEO[key] = c_
-        issue, ok, ki, wts = c_[0], c_[1].copy(), (_TEIL[0]["ki"].copy() if (_TEIL[0] is not None and "ki" in _TEIL[0]) else self._ki()), c_[3].copy()
-        V_ = self._rest(P, issue, ok, ki, wts); V_["konz"] = c_[2]
+        # Laufzeit: die Felder der Geometrie werden nicht mehr kopiert (sie sind schreibgeschützt, niemand ändert sie an Ort und Stelle),
+        # die Vorauswahl entsteht in _rest in einem Durchgang als neues Feld
+        issue, ok, ki, wts = c_[0], c_[1], (_TEIL[0]["ki"].copy() if (_TEIL[0] is not None and "ki" in _TEIL[0]) else self._ki()), c_[3]
+        V_ = self._rest(P, issue, ok, ki, wts, okany=c_[4], ohne_punkte=ohne_punkte); V_["konz"] = c_[2]
         return V_
 
     def _geometrie(self, P, sdf=None):
@@ -272,7 +276,7 @@ class Modell:
                 ki[g, j] = v
         return ki
 
-    def _rest(self, P, issue, ok, ki, wts):
+    def _rest(self, P, issue, ok, ki, wts, okany=None, ohne_punkte=False):
         D = self.D
         tau = np.array([P["tau_" + a] for (m, a) in GRUPPEN])
         cw = np.array([P["cw_" + a] for (m, a) in GRUPPEN])
@@ -361,10 +365,18 @@ class Modell:
                         geht[g, js] = False
                 geht_ = geht
             if _memo is not None: _memo[_rk2] = [x.copy() if isinstance(x, np.ndarray) else x for x in (cand_p, cap, neu, rel, aus_, auf_, geht_)]
-        if aus_.any(): ok[aus_] = False
-        if auf_.any(): ok[auf_] = True
-        if geht_ is not None: ok = ok & geht_[:, :, None]
-        return dict(issue=issue, ok=ok, ki=ki, tau=tau, cand=cand, wts=wts, cap=cap, neu=neu, rel=rel, cand_p=cand_p)
+        # Laufzeit: gleiche Reihenfolge wie vorher (erst ausschließen, dann öffnen, dann die Vorauswahl nach dem Verhältnis), aber als
+        # Maske je Gruppe und Partei und in einem Durchgang über die Stützstellen. ok_any sagt je Gruppe und Partei, ob die Partei an
+        # irgendeiner Stützstelle in Frage kommt (wird an mehreren Stellen gebraucht)
+        bleibt = ~aus_ & ~auf_; offen = auf_
+        if geht_ is not None: bleibt = bleibt & geht_; offen = offen & geht_
+        if okany is None: okany = ok.any(-1)
+        ok_any = (bleibt & okany) | offen
+        if ohne_punkte: ok = None   # der Aufrufer braucht die Stützstellen nicht (Ausnahme-Wähler, waehler.setze_listen)
+        else:
+            ok = ok & bleibt[:, :, None]
+            if offen.any(): ok[offen] = True
+        return dict(issue=issue, ok=ok, ki=ki, tau=tau, cand=cand, wts=wts, cap=cap, neu=neu, rel=rel, cand_p=cand_p, ok_any=ok_any)
 
     def gleichgewicht(self, P, V, it_max=200, tol=0.02):
         """Laufzeit: Gruppen aus Milieus mit weniger Flügeln haben in der zweiten Hälfte der Stützstellen nur Gewicht 0. Mit fester
@@ -464,7 +476,12 @@ class Modell:
             avail = fin.any(1)  # (G,N)
             mx = np.where(fin, U, -1e9).max(1, keepdims=True)
             E = np.where(fin, np.exp(V["tau"][:, None, None] * (U - mx)), 0.0)
-            S = E.sum(1, keepdims=True)
+            if E.shape[2] == 1:
+                # ohne Stützstellen (eine Spalte) zählt numpy über die Listen in anderer Reihenfolge zusammen als mit vielen Spalten.
+                # Hier der Reihe nach wie dort, damit das Ergebnis bis ins letzte Bit gleich bleibt
+                S = E[:, 0:1].copy()
+                for l_ in range(1, E.shape[1]): S = S + E[:, l_:l_ + 1]
+            else: S = E.sum(1, keepdims=True)
             Pr = np.where(S > 0, E / np.where(S > 0, S, 1), 0.0)  # (G,L,N)
             share_L = (Pr * V["wts"][:, None, :]).sum(-1)  # (G,L) Anteil an allen Punkten
             share_P = np.zeros((G, Pn))
@@ -477,7 +494,7 @@ class Modell:
             # sich selbst ist genau 1). Die weiche Aufteilung wird nur für gemeinsame Listen gerechnet (gleiches Ergebnis)
             innen_ = np.array([INNEN.get(PARTEIEN[j], 1.0) for j in range(Pn)])
             ein_ = np.array([j for j in einzel if innen_[j] > 0], dtype=int); mehr_ = np.array([j for j in range(Pn) if j not in set(ein_.tolist())], dtype=int)
-            pw_ = np.empty((G, Pn, u.shape[2]))
+            pw_ = np.empty((G, Pn, V["wts"].shape[1]))   # die Punkte können fehlen (u mit einer einzigen Spalte), die Gewichte nicht
             if len(ein_): pw_[:, ein_] = Pr[:, pl_[ein_]] * V["wts"][:, None, :]
             if len(mehr_):
                 um_ = u[:, mehr_]; Um_ = Umax[:, pl_[mehr_]]
@@ -497,7 +514,7 @@ class Modell:
                 break
         verf = (avail * V["wts"]).sum(-1)  # (G,)
         # Anteil je Partei in jedem Flügel der Gruppe (für die Prüfung der Richtung), auf den Flügel bezogen
-        Fz = u.shape[2] // 243
+        Fz = V["wts"].shape[1] // 243
         wf = V["wts"].reshape(G, Fz, 243).sum(-1)
         x_ = np.ascontiguousarray(pw_).reshape(G, Pn, Fz, 243).sum(-1).transpose(0, 2, 1)   # (G,F,P)
         share_PF = np.where(wf[:, :, None] > 0, x_ / np.where(wf > 0, wf, 1.0)[:, :, None], 0.0)
