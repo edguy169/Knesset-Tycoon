@@ -22,7 +22,6 @@ Alle acht Punkte sind bearbeitet. Gebaut sind die Entscheidungen 2, 5 und 9 und 
 | Likud April 2019 | Mitte 27 | Mitte 29,5 | 35 |
 | Gantz bei der Wahl April 2019 dabei | 7 von 36 | 11 von 36 | ja |
 | Meretz ohne Sitz 2022 | 15 | 6 | |
-| Netanyahu gestürzt | 1 | 2 | nie |
 
 ## Die Punkte der Reihe nach
 
