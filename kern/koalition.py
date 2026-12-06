@@ -538,10 +538,15 @@ def neuwahlanreiz(s):
         kopf_risiko = 0.5 if (f == kopf and fest >= 61) else 1.0
         chance *= kopf_risiko
         gewinn = (neu_s - n) * 5 * tg[2] + neu_s / 61 * 20 * chance * 5 * tg[1] + _wille(f, kopf) * chance
+        # Entscheidung F (Folgeauftrag zu v11). Ein Tolerierer rechnet mit Ämtern nach einer Neuwahl nur, wenn er dann auch eintreten
+        # würde. Er hat den Eintritt in diese Regierung gerade abgelehnt, solange sich seine erwarteten Sitze nicht um mehr als einen
+        # ändern, bleibt es dabei (Ü, ohne die Bildung nach der Neuwahl durchzurechnen)
+        ist_tol = f in (s.regierung.get("tolerierer") or ())
+        if ist_tol and abs(neu_s - n) <= 1 and "tol_aemter" not in _MIb_aus(): gewinn = (neu_s - n) * 5 * tg[2]
         # v338 (Lücke 32) für Kandidaten die Chance auf das Amt des Ministerpräsidenten mal 50, beim Egoisten dreifach.
         # Kandidat ist, wer in seiner eigenen Umfrage die größte Fraktion seines Lagers stellt (Ü), Chance wie oben
         lager_f = [g for g in pf if g == f or _V.LAGER.get((f, g))]
-        if lager_f and max(lager_f, key=lambda g: pf.get(g, 0)) == f and neu_s > 0:
+        if lager_f and max(lager_f, key=lambda g: pf.get(g, 0)) == f and neu_s > 0 and not (ist_tol and abs(neu_s - n) <= 1 and "tol_aemter" not in _MIb_aus()):
             lp = sum(pf.get(g, 0) for g in lager_f)
             gewinn += (1.0 if lp >= 61 else 0.3) * kopf_risiko * 50 * (3 if _V.CH[f]["typ"] == "Egoist" else tg[1])
         verlust = 0.0
@@ -610,6 +615,8 @@ def erweiterung(s):
     r = nachverhandlung(s, erweitern=True)
     s.erw_naechster = s.datum + datetime.timedelta(weeks=2 if r == "ernst" else 26)
 
+def _MIb_aus():
+    from . import waehler as _Wa; return _Wa._os_aus()
 def nachverhandlung(s, erweitern=False):
     """v338 (Abweichung 31, Doc Nachverhandlung) Hat die Koalition zu wenig Sitze, verhandelt der Ministerpräsident für die ganze
     Koalition mit Parteien außerhalb. Optionen sind die Koalition plus so wenige Parteien wie nötig, höchstens eine überzählig.
@@ -660,7 +667,9 @@ def nachverhandlung(s, erweitern=False):
                 alt_ok = all(V.summe(q, kopf, c, halter, None)[0] >= -15 for q in koal[1:])
                 if not alt_ok: continue
                 own = V.summe(kopf, kopf, c, halter, gesetz)[0]
-                sums = {f: V.summe(f, kopf, c, halter, gesetz)[0] for f in neu}
+                V.HALTER_OHNE[0] = dict(halter0) if "inhalt_unterschied" not in _MIb_aus() else None; V.HALTER_OHNE[1] = koal
+                try: sums = {f: V.summe(f, kopf, c, halter, gesetz)[0] for f in neu}
+                finally: V.HALTER_OHNE[0] = None
             except Exception: continue
             if alt_v and alt_v[0] == bool(vd and vd[0] == alt_v[2]) and all(sums[f] <= alt_v[1].get(f, -999) for f in neu): continue
             ch = 1.0

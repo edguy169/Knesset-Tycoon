@@ -148,7 +148,14 @@ def umfrage(s):
             ch = chef(s, q)
             if not ch: continue
             ant = (sp.get(q, 0) / tl) if tl > 0 else 1.0 / len(ps)
-            stoss(ch, max(-UMFRAGE_STOSS_MAX, min(UMFRAGE_STOSS_MAX, UMFRAGE_STOSS * d * ant)))
+            x = max(-UMFRAGE_STOSS_MAX, min(UMFRAGE_STOSS_MAX, UMFRAGE_STOSS * d * ant))
+            # Entscheidung H (Folgeauftrag zu v11). Der Stand der Umfragen drückt oder hebt die Beliebtheit dauerhaft. Der Stoß geht
+            # deshalb ganz in den Ruhewert statt zu einem Viertel, die Summe der Stöße seit der Wahl ist der Stand gegen das Ergebnis.
+            # Kein zweiter Stoß daneben, also nichts doppelt. Schalter umfrage_ruhe stellt das Viertel wieder her
+            if "umfrage_ruhe" in W._os_aus(): stoss(ch, x)
+            else:
+                ch.setdefault("ruhe", float(ch["bel"])); ch["ruhe"] = max(20.0, min(80.0, ch["ruhe"] + x))
+                ch["bel"] = max(1.0, min(99.0, max(ch["ruhe"] - 40, min(ch["ruhe"] + 40, ch["bel"] + x))))
     s.umfrage_stoss_stand = {L: (jetzt[L], tuple(ps)) for L, ps in listen.items()}
 
 def umfrage_verlust(s, partei):

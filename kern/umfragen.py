@@ -56,7 +56,7 @@ def woche(s):
         p = ps[0]
         arch = s.eigene_umfragen.setdefault(p, [])
         if monatlich and _kaufen(s, p, 1000, rest_monate):
-            arch.append((s.datum, "Wahlabsicht", {x: _mess(s, a, 1000) for x, a in s.umfrage_echt.items()}))
+            arch.append((s.datum, "Wahlabsicht", {x: _mess(s, a, 1000) for x, a in (getattr(s, "umfrage_gemessen", None) or s.umfrage_echt).items()}))
         if stichtag:   # v338 (Abweichung 44) Rang 2 am Stichtag, im Wahlkampf alle 4 Wochen läuft Rang 3
             ziele = MM.ZIELMILIEUS.get(p) or []
             if not ziele: continue

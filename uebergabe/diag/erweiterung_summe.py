@@ -7,7 +7,18 @@ l = int(sys.argv[1]); s = spiel.neues_spiel(l); alt = _V.summe; an = [False]; ge
 def su(f, kopf, combo, halter, gesetz, tol=(), tolq=()):
     r = alt(f, kopf, combo, halter, gesetz, tol, tolq)
     if an[0] and f not in s.regierung["koalition"] and f not in gesehen:
-        gesehen.add(f); print(f"## {s.datum} {f} unter {kopf} in {'+'.join(combo)} Summe {r[0]:.1f} | {str(r[1])[:600]}")
+        gesehen.add(f); V = _V
+        prog = V.programm(f, halter, kopf) * V.tg(f, 0)
+        ae = -5 * V.aerger_sitze(f, [q for q in combo if q != f]) * V.tg(f, 2)
+        bwk = (lambda b: b / 5 if (b < 0 or "--bwhalb" not in sys.argv) else b / 10)(V.BW[(f, kopf)] - V.BWMITTE)
+        bwp = sum(V.BW[(f, q)] / 5 for q in combo if q not in (f, kopf) and V.BW[(f, q)] < 0)
+        gr = -V.groll(f, kopf) / 4
+        kand = -20 if (f in V.KANDIDAT and f != kopf) else 0
+        meine = [x for x, h in halter.items() if h == f]
+        sa = V.SITZE[f] / (sum(V.SITZE[x] for x in combo) or 1); gew = sum(V.GEWICHT[x] for x in meine if x in V.GEWICHT)
+        res = V.K('GEWICHT', 5) * (gew - sa * 20) * V.tg(f, 1)
+        rest = r[0] - prog - ae - bwk - bwp - gr - kand - res
+        print(f"## {s.datum} {f} ({V.CH[f]['typ']}) unter {kopf} Summe {r[0]:.1f} | Programm {prog:.1f} | Ärger der Wähler {ae:.1f} | Verhältnis zum Kopf {bwk:.1f} | zu den Partnern {bwp:.1f} | Groll {gr:.1f} | zweiter Kandidat {kand} | Ressorts {meine} gegen Sitzanteil {res:.1f} | Rest (Regierungswille, Wünsche, Gesetz) {rest:.1f} | Gesetz {gesetz}")
     return r
 _V.summe = su
 alt_e = K.erweiterung

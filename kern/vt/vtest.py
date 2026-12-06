@@ -398,11 +398,16 @@ def summe(f, kopf, combo, halter, gesetz, tol=(), tolq=()):
     if "--kandidat" in sys.argv and f in KANDIDAT and f != kopf:
         s -= 20   # zweiter Kandidat als Juniorpartner ohne Rotation (S)
     # Programm je Ressort
-    s += programm(f, halter, kopf) * tg(f, 0)
+    # Folgeauftrag zu v11, I. Bei Erweiterung und Nachverhandlung zählt der Inhalt als Unterschied, Regierung mit der Partei gegen die
+    # Regierung ohne sie (HALTER_OHNE, von koalition.nachverhandlung gesetzt). Unter den Ressorts der anderen leidet sie auch draußen
+    if HALTER_OHNE[0] is not None and f != kopf and f not in HALTER_OHNE[1]:
+        s += (programm(f, halter, kopf) - programm(f, HALTER_OHNE[0], kopf)) * tg(f, 0)
+    else: s += programm(f, halter, kopf) * tg(f, 0)
     if f == kopf and "--polster" in sys.argv:
         s += min(12, 2 * max(0, sum(SITZE[x] for x in combo) - 61))   # Polster über 61 (S)
     return s, ""
 
+HALTER_OHNE = [None, ()]   # Ressorts der Regierung ohne den Neuen und ihre Partner (koalition.nachverhandlung)
 ROTATION = set()   # v337 (H) Fraktionen, denen die Rotation angeboten wird
 def standardangebot(kopf, combo, mit_gesetz=True):
     set_reich(combo)

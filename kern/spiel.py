@@ -1,5 +1,6 @@
 """Spielschleife (Konzept v322). Das Spiel läuft in Wochen, Wahlen sind der letzte Schritt der Woche."""
 import datetime, os
+AN = set(filter(None, os.environ.get("KT_AN", "").split(",")))   # Vergleichsschalter, z. B. KT_AN=wahltag_wurf (alte Würfe am Wahltag)
 AUS = set(filter(None, os.environ.get("KT_AUS", "").split(",")))   # Testschalter, z. B. KT_AUS=personen,wahlkampf
 from .zustand import Spielstand
 from . import waehler, wahl, regierung, koalition, milieus, politiker, land, ereignisse, bevoelkerung, kommunal, rotelinien, listenereignis, themen
@@ -60,6 +61,25 @@ def umfrage(s, befragte=500):
     if listen: anteile, bet = waehler.anteile_land(asc=waehler.setze_listen(listen))   # v337 Umfrage mit den aktuellen Listen
     else: anteile, bet = waehler.anteile_land()
     s.umfrage_echt = dict(anteile)
+    # Gemeinsamer Fehler aller Institute je Wahlperiode (Entscheidung E). Die Institute messen die Lage der Milieus auf der Achse
+    # Sicherheit um d Punkte verschoben und die Beteiligung je Milieu um einen Faktor daneben, Größe wie die früheren Würfe am
+    # Wahltag (5 Punkte, 5 %, S). Gezogen nach jeder Wahl neu. Die Wähler und Parteien sehen nur diese Messung
+    if "umfrage_gemeinsam" not in AUS and "wahltag_wurf" not in AN:
+        gf = getattr(s, "umfrage_fehler", None)
+        if gf is None:
+            gf = s.umfrage_fehler = {"sich": s.zufall.gauss(0, WT_SICH), "bet": {m: max(0.5, 1 + s.zufall.gauss(0, WT_BET)) for m in waehler.MIL}}
+        sp_alt = {m: list(waehler.M.D["spannen"][m]["S"]) for m in waehler.M.D["spannen"]}
+        bt_alt = {m: dict(d) for m, d in waehler.M.D["beteiligung"].items()}
+        try:
+            for m, v in sp_alt.items(): waehler.M.D["spannen"][m]["S"] = [max(-100.0, min(100.0, v[0] + gf["sich"])), max(-100.0, min(100.0, v[1] + gf["sich"]))] + v[2:]
+            for m in bt_alt:
+                for a_ in bt_alt[m]: waehler.M.D["beteiligung"][m][a_] = min(1.0, bt_alt[m][a_] * gf["bet"].get(m, 1.0))
+            anteile, _ = waehler.anteile_land(asc=waehler.setze_listen(listen)) if listen else waehler.anteile_land()
+        finally:
+            for m, d in bt_alt.items(): waehler.M.D["beteiligung"][m].update(d)
+            for m, v in sp_alt.items(): waehler.M.D["spannen"][m]["S"] = v
+            if listen: waehler.setze_listen(listen)
+    s.umfrage_gemessen = dict(anteile)
     from . import umfragen as _u   # v337 Anhänger je Milieu für Mitglieder und Gebäude
     mil = _u._anteile_milieu(); s.wahl_milieu = {}
     for m, (wa, bet) in mil.items():
@@ -113,7 +133,9 @@ def _wahltag(s, listen):
     z = s.zufall
     bt_alt = {m: dict(d) for m, d in waehler.M.D["beteiligung"].items()}
     try:
-        if "wahltag" not in AUS:
+        # Entscheidung E (Folgeauftrag zu v11). Keine Wahl hat einen Wurf am Wahltag, das Ergebnis ist der Stand des Modells. Die
+        # Überraschung entsteht, weil die Umfragen ihn falsch messen (gemeinsamer Fehler aller Institute, siehe umfrage)
+        if "wahltag_wurf" in AN and "wahltag" not in AUS:
             if "wt_bet" not in AUS:
                 # Der Wurf auf die Beteiligung lief seit v338 (Lücke 229) ins Leere, der Faktor tfak wird nicht mehr gelesen. Jetzt
                 # direkt auf die Beteiligung des Milieus, nach der Zählung wieder zurück
@@ -125,7 +147,7 @@ def _wahltag(s, listen):
                 d = z.gauss(0, WT_SICH)
                 for m, v in sp_alt.items(): waehler.M.D["spannen"][m]["S"] = [max(-100.0, min(100.0, v[0] + d)), max(-100.0, min(100.0, v[1] + d))] + v[2:]
         asc = waehler.setze_listen(listen)
-        if "wahltag" not in AUS and "wt_liste" not in AUS: asc = {L: a + z.gauss(0, WT_LISTE) for L, a in asc.items()}
+        if "wahltag_wurf" in AN and "wahltag" not in AUS and "wt_liste" not in AUS: asc = {L: a + z.gauss(0, WT_LISTE) for L, a in asc.items()}
         return waehler.anteile_land(asc=asc)
     finally:
         tf.clear(); tf.update(tf_alt)
@@ -177,6 +199,7 @@ def _nach_wahl(s, anteile):
     from . import beliebtheit
     beliebtheit.wahl(s, getattr(s, "sitze_vor_wahl", {}) or {}, s.sitze_parteien); s.sitze_vor_wahl = dict(s.sitze_parteien)
     s.umfrage_stoss_stand = {}   # nach der Wahl beginnt der Vergleich der Umfragen neu
+    s.umfrage_fehler = None       # neuer gemeinsamer Fehler der Institute für die neue Wahlperiode
     _ls = getattr(s, "listen", None) if getattr(s, "listen_neu", False) else waehler._START_LISTEN
     # Wer eine Liste wählt, die an der Hürde scheitert, baut keine Bindung auf (Vorschlag, Entscheidung offen, 5. Dezember 2026)
     waehler.bindung_nach_wahl(_ls, ohne_sitz={p for L, ps in _ls.items() for p in ps if not (s.sitze_parteien or {}).get(p)} if "bindung_huerde" not in AUS else ())

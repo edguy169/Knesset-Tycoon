@@ -73,7 +73,16 @@ def main(sw):
     s = spiel.neues_spiel(sw); res = {}
     gescheitert = []; wtag = []; unter = []; bilanz = []; gruende = []; paare = []; staerke = []; nw = 0
     bel = []
+    # Herkunft neuer Chefs und Minderheitsregierungen (Folgeauftrag zu v11, Punkte 0 und F)
+    from kern import politiker as _POh
+    herkunft0 = {p_["name"]: p_["partei"] for p_ in s.politiker}; chefs_alt = {p_["partei"]: p_["name"] for p_ in s.politiker if p_.get("chef") and p_["partei"]}
+    neue_chefs = []; mind = {}
     while s.datum < D(2026, 12, 28):
+        for p_ in s.politiker:
+            if p_.get("chef") and p_["partei"] and p_["status"] == "aktiv" and chefs_alt.get(p_["partei"]) != p_["name"]:
+                chefs_alt[p_["partei"]] = p_["name"]; neue_chefs.append([s.datum.isoformat(), p_["partei"], p_["name"], herkunft0.get(p_["name"])])
+        if s.regierung.get("koalition") and s.regierung.get("tolerierer") and not s.regierung.get("geschaeftsfuehrend"):
+            k_ = str(s.regierung.get("ab")) + " " + "+".join(s.regierung["koalition"]) + " ~" + "+".join(s.regierung["tolerierer"]); mind[k_] = mind.get(k_, 0) + 1
         if D(2015, 4, 1) <= s.datum <= D(2019, 4, 9) and (s.datum - D(2015, 1, 5)).days % 91 < 7:   # Beliebtheit der Chefs je Vierteljahr (Doc-Änderung 91 messbar)
             from kern import politiker as _POb
             bel.append([s.datum.isoformat()] + [(lambda c: [c["name"], round(c["bel"], 1)] if c else None)(_POb.chef(s, p_)) for p_ in ("Awoda", "Yesh Atid", "Likud")])
@@ -132,7 +141,7 @@ def main(sw):
                 L = [k for k in sitze if partei in k.split("+") or (partei == "Awoda" and k == "Zionistische Union")]
                 out.append([d, sitze[L[0]] if L else 0, L[0] if L else ""])
         return out[::3]   # jeder dritte Termin, etwa vierteljährlich
-    res["beliebtheit_chefs"] = bel
+    res["beliebtheit_chefs"] = bel; res["neue_chefs"] = neue_chefs; res["minderheit_wochen"] = mind
     # Umfragen aller Listen je Halbjahr 2016 bis 2018 (Folgeauftrag zu v10, A), Mittel der Termine, gemeinsame Listen unter ihrem Namen
     hj = {}
     for d, sitze in s.umfragen:

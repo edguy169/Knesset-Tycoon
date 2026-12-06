@@ -428,12 +428,23 @@ def austritte(s):
         elif ohne is not None and g >= ohne:
             s.melde(f"{p['name']} tritt aus {p['partei']} aus (Groll {round(g)})"); p["ex_partei"] = p["partei"]; p["partei"] = None; p["fraktion"] = None; p["ex"] = True
 
-def zustimmung(p, m, a_kurz, groll=0.0, stripp=False):
+def zustimmung(p, m, a_kurz, groll=0.0, stripp=False, partei=None):
     # Politikerwert durch 5 (S, vorher durch 10). Bekanntheit und Ansehen zählen so mehr als Milieu und Anteil. Mit durch 10 lagen
     # der Ministerpräsident (Wert 411) und ein Minister (362) nur 5 Punkte auseinander, bei ±5 Zufall je Gruppe, der Chef des Likud
     # wurde im Mittel 1,6 mal je Lauf gestürzt, Netanyahu in 12 von 18 Läufen (echt nie)
     z = pw(p) / 5 + (20 if p["milieu"] == m else 0) + (10 if ANT_KURZ.get(p["anteil"]) == a_kurz else 0) - groll / 2
-    return z + (10 if stripp else 0)
+    return z + (10 if stripp else 0) + naehe_gruppe(p, m, partei)
+
+def naehe_gruppe(p, m, partei):
+    """Folgeauftrag zu v11, Punkt 0 b. Die Gruppen einer Partei stimmen auch danach, wie nah ihnen der Kandidat in der Sache steht.
+    Dieselben Größen wie die Zeile Nähe beim Beitritt, 20 mal (1 − Abstand durch 50), zwischen −20 und +20 (S). Abstand ist der
+    Abstand seiner Position zur Position der Partei, je Achse mit dem Gewicht des Milieus der Gruppe (mit der Mitte des Milieus statt
+    der Partei lag Zandberg bei den Gruppen von Meretz bei 0,9, die Mitglieder einer Partei stehen nicht in der Mitte ihres Milieus). Vorher zählten nur Politikerwert,
+    gleiches Milieu und gleicher Anteil, ein bekannter Überläufer vom anderen Flügel gewann jede Vorsitzwahl."""
+    if "naehe_vorsitz" in W._os_aus() or partei not in A.POS or m not in W.M.D["gewichte"] or "pos" not in p: return 0.0
+    g = W.M.D["gewichte"][m]; tot = sum(g.get(a, 0) for a in "SNRWF") or 1.0
+    d = sum(g.get(a, 0) * abs(A.POS[partei][a] - p["pos"][a]) for a in "SNRWF") / tot
+    return max(-20.0, min(20.0, 20 * (1 - d / 50)))
 
 GEW_MITGL = {"prag": 0.7, "prinz": 1.0, "kompr": 1.5}   # Aktive sind ideologischer als Wähler (Doc Mitglieder)
 def mitglieder_milieu(f):
@@ -487,7 +498,7 @@ def abstimmung(s, partei, a, b, rnd, abzug=True):
         # entschied allein der Politikerwert, ein Chef mit Bekanntheit 90 gewann jede Abstimmung, auch nach 11 verlorenen Sitzen
         if abzug and "umfrage_bilanz" not in W._os_aus():
             from . import beliebtheit as _BLv; bil -= min(15.0, _BLv.umfrage_verlust(s, partei))
-        za = zustimmung(a, m, an, gg) + bil + mp + rnd.uniform(-5, 5); zb = zustimmung(b, m, an, 0, b["typ"] == "Strippenzieher") + rnd.uniform(-5, 5)
+        za = zustimmung(a, m, an, gg, partei=partei) + bil + mp + rnd.uniform(-5, 5); zb = zustimmung(b, m, an, 0, b["typ"] == "Strippenzieher", partei=partei) + rnd.uniform(-5, 5)
         ges += w; stb += w if zb > za else 0
     return stb > ges / 2
 
