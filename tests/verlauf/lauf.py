@@ -116,6 +116,7 @@ def main(sw):
     res["regierungen"] = [x[0] + " " + x[1][:120] for x in s.chronik if x[1].startswith("Regierung ")]
     res["rotation"] = any("Rotation vereinbart" in x[1] for x in s.chronik)
     res["rotationen"] = [x[0] + " " + x[1][:90] for x in s.chronik if "Rotation vereinbart" in x[1]]
+    res["bruch"] = [list(x) for x in getattr(s, "bruch_log", [])]   # Bindung mit Bedingung (Punkt 3): Datum, Partei, Milieu, Stärke, Grund
     res["partner_weg"] = [x[0] + " " + x[1][:90] for x in s.chronik if "verlässt die Koalition" in x[1] or (" wirft " in x[1] and "aus der Regierung" in x[1])]
     _pk = [x[1].split(" wegen ")[1].split(" (")[0] for x in s.chronik if x[1].startswith("Protest ") and "(Druck" in x[1]]
     res["proteste_kennzahl"] = {k: _pk.count(k) for k in set(_pk)}

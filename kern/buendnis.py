@@ -137,7 +137,7 @@ def zusammenlegen(s, klein, gross, art):
         if p != klein: continue
         w1 = W.fl_werte(m, klein); w2 = W.fl_werte(m, gross)
         W.fl_setzen(m, gross, np.minimum(1.0, w2 + w1 - w2 * w1))
-        W.fl_setzen(m, klein, np.zeros(len(w1)))
+        W.fl_setzen(m, klein, np.zeros_like(w1))
     if art == "fusion":
         # Profil als Mittelwert nach Stärke, Zielmilieus zusammen, Haltung nach der Regel für Fusionen
         va, vb = 1.0, 1.0

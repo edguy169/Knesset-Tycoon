@@ -356,6 +356,8 @@ def haltung_aendern(s):
                 for a in A.POS[p]:
                     if a in W.M.D["positionen"].get(p, {}): W.M.D["positionen"][p][a] += A.POS[p][a] - vorher[a]
             for m in alte: s.reize.append([m, -ACHSE_AERGER[stufen[m]] * weiter[m] - (15 if ki and m in ziel else 0), f])
+            for m in alte:   # Bindung mit Bedingung (Punkt 3), neue Haltung gegen ein Milieu auf dessen Kernachse
+                if stufen[m] == "kern": MI.bindung_bruch(s, p, m, weiter[m], "neue Haltung " + g)
             fr = FRAKTION_DER_PARTEI.get(p, f)
             for m in ziel:
                 if hm[m] == -neu and hm[m] != 0:

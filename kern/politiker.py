@@ -585,14 +585,12 @@ def rat_ablegen(s, rnd):
             for p in aktive(s, partei):
                 if p["milieu"] in (A.ZIEL.get(partei) or []): groll_partei(p, partei, 30 * ANTF[p["anteil"]])
             # v338 (Lücke 144) prinzipientreue und kompromisslose Wähler der Zielmilieus verlieren ein Viertel ihrer Bindung
-            # (Ü, die Bindung steht je Milieu, gekürzt um ein Viertel mal deren Anteil im Milieu)
-            vg = dict(zip(W.PAARE, W.VG))
-            for m in A.ZIEL.get(partei) or []:
-                if (m, partei) in vg:
-                    an = W.M.D["anteile"].get(m, {}); hart = an.get("prinz", 0) + an.get("kompr", 0)
-                    vg[(m, partei)] *= 1 - 0.25 * hart
+            # (seit der Bindung je Anteil und Flügel genau diese Gruppen, vorher Ü über den Wert des Milieus)
             import numpy as _np
-            W.VG = _np.array([vg[k] for k in W.PAARE])
+            for m in A.ZIEL.get(partei) or []:
+                if (m, partei) in W.PAARE:
+                    w = W.fl_werte(m, partei); w[[W.ANT.index("prinz"), W.ANT.index("kompr")]] *= 0.75
+                    W.fl_setzen(m, partei, w)
 
 def _sitz_bilanz(s, partei):
     h = getattr(s, "sitze_hist", None) or []

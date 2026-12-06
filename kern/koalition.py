@@ -16,6 +16,7 @@ def start(s, r):
     m = (r.get("marks") or {}).get(r["combo"], {})
     s.regierung["tolerierer"] = tuple(r.get("tolerierer") or ())
     from . import politiker as _PO; _PO.koalition_groll(s)   # v338 (Lücke 36)
+    from . import milieus as _MIb; _MIb.bruch_regierung(s, r["combo"], s.regierung["tolerierer"])   # Bindung mit Bedingung (Punkt 3)
     # v338 (Abweichung 59) Groll aus dem Pokern in der Regierungsbildung, +15 vom Verhandler gegen den Pokernden und +15 vom
     # Verlierer gegen den Verhandler, mit den Faktoren von Typ und Anteil
     for kopf_, pok_, verl_ in r.get("poker") or ():
@@ -47,6 +48,9 @@ def start(s, r):
         kgx = s.regierung["kgesetz"]; d_ = GZ.richtung(kgx["fuer"], kgx["gesetz"], s.erledigt)
         from . import politiker as _PO2
         _PO2.groll_gegen(s, kgx["gesetz"], d_, [x for f_ in r["combo"] if f_ != kgx["fuer"] for x in _V.MITGLIEDER.get(f_, [_V.HAUPT.get(f_)])])
+        # Bindung mit Bedingung (Punkt 3), das Zugeständnis trifft die Partner, die das Gesetz selbst nicht wollten
+        _MIb.bruch_gesetz(s, [x for f_ in r["combo"] if f_ != kgx["fuer"] for x in _V.MITGLIEDER.get(f_, [_V.HAUPT.get(f_)]) if x in GZ.A.POS and GZ.A.haltung(x, kgx["gesetz"]) != d_],
+                          kgx["gesetz"], d_, "Koalitionsgesetz " + kgx["gesetz"])
 
 def sitze_f(s):
     out = {f: 0 for f in FRAKTION_DER_LISTE.values()}

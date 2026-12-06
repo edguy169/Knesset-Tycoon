@@ -113,6 +113,7 @@ def setze(f, asc):
         Q["zusatz"] = (np.array(Q["zusatz"]) if Q.get("zusatz") is not None else 0.0) + float(AMT_AKTIV[0]) * amt_matrix()
     if RETT and RETT_K and "rettung" not in _os_aus():   # Rettung an der Hürde (Vorschlag, Entscheidung offen)
         Q["zusatz"] = (np.array(Q["zusatz"]) if Q.get("zusatz") is not None else 0.0) + rett_matrix()
+    V["konz_f"] = M._konz_f(V["issue"].shape[2] // 243)   # die Bindung je Zelle kann sich seit der Vorbereitung geändert haben
     R1 = M.gleichgewicht(Q, V)
     if V2 is not None:
         if AUSN_FREI == "patronage3":

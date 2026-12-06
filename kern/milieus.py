@@ -320,6 +320,49 @@ def regionales_personal(s):
     return Z
 
 
+# ---- Bindung mit Bedingung (Folgeauftrag zu v7, Punkt 3, von Pascal gewünscht, Werte S, Entscheidung offen) ----
+# Doc (Pragmatisch, prinzipientreu und kompromisslos): Pragmatische nehmen Zugeständnisse hin, Prinzipientreue bestrafen Koalitionen mit
+# Gegnern und Zugeständnisse bei Kernthemen, Kompromisslose lehnen beides grundsätzlich ab. Bei einem Zugeständnis auf einer Kernachse
+# des Milieus oder beim Eintritt in eine Regierung des anderen Lagers sinkt die Bindung an diese Partei sofort um den Anteil unten
+# (mal Stärke 0 bis 1). Die Obergrenzen 50, 80, 100 bleiben. Gilt für alle Parteien und Milieus
+BRUCH = {"prag": 0.05, "prinz": 0.25, "kompr": 0.5}   # (S)
+def bindung_bruch(s, partei, m, staerke=1.0, grund=""):
+    if "bruch" in W._os_aus() or staerke <= 0 or (m, partei) not in W.PAARE: return
+    w = W.fl_werte(m, partei)
+    if w.max() <= 0: return
+    f = np.array([1.0 - BRUCH[a] * min(1.0, staerke) for a in W.ANT])[:, None]
+    W.fl_setzen(m, partei, w * f)
+    s.__dict__.setdefault("bruch_log", []).append((s.datum.isoformat(), partei, m, round(float(min(1.0, staerke)), 2), grund))
+
+def bruch_regierung(s, combo, tolerierer=()):
+    """Eintritt in eine Regierung des anderen Lagers. Anderes Lager heißt, die Mehrheit der Sitze der übrigen Partner gehört nicht zum
+    Lager der Fraktion (Lager wie in der Verhandlung, regierung._V.LAGER). Tolerierer zählen halb."""
+    alle = [(f, 1.0) for f in combo] + [(f, 0.5) for f in tolerierer]
+    for f, wf in alle:
+        if f not in _V.F: continue
+        rest = [q for q, _ in alle if q != f and q in _V.F]
+        tot = sum(_V.SITZE.get(q, 0) for q in rest)
+        if tot <= 0: continue
+        fremd = sum(_V.SITZE.get(q, 0) for q in rest if not _V.LAGER.get((f, q), False)) / tot
+        if fremd <= 0.5: continue
+        for x in _V.MITGLIEDER.get(f, [_V.HAUPT.get(f)]):
+            for m in W.MIL:
+                bindung_bruch(s, x, m, wf, "Regierung des anderen Lagers")
+
+def bruch_gesetz(s, parteien, g, d, grund):
+    """Zugeständnis bei einem Gesetz. Trifft die Bindung jedes Milieus, für das die Achse des Gesetzes eine Kernachse ist und das die
+    andere Richtung will."""
+    if not d or g not in A.G: return
+    from . import themen as TH
+    ax = next(iter(A.G[g]["achsen"]), None)
+    for m in W.MIL:
+        if (_stufe(m, ax) if ax else "kern") != "kern": continue
+        try: hm = TH.haltung_milieu(m, g)
+        except Exception: hm = 0
+        if hm != -d: continue
+        for x in parteien:
+            if x: bindung_bruch(s, x, m, 1.0, grund)
+
 # ---- v338 (Lücke 88) Ärger über Koalitionen, solange die Regierung steht ----
 AERGER_STUFE = 0.07   # (S) Nutzen je Stufe Abneigung, etwa 5 % des Milieus (0,1 im Nutzen kosten den Likud etwa 1,7 von 25 Punkten)
 def _stufen_gegen(m, q):
