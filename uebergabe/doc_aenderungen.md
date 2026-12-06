@@ -2094,3 +2094,46 @@ Befund zu Ya'alon. Das Glied fehlt früher. Nach der Regierungsbildung 2015 hat 
 ## 122 Vorschlag Startdaten Peretz (Ü, nicht geändert, Entscheidung offen)
 
 Im Spiel steht Peretz bei Sicherheit 0, Nation +50, Religion −30, Wirtschaft −60, Freiheit −20, die Arbeitspartei bei −30, +20, −60, −40, −50, Kulanu bei +30, +50, −10, −15, −20. Quellen beschreiben ihn als Mitglied von Peace Now, klar für die Zweistaatenlösung und in der Sache links, mit sozialen Fragen an erster Stelle (PBS Frontline, Forward 2005, Jerusalem Post 2019). Vorschlag Sicherheit −40, Nation +20, Religion −40, Wirtschaft −60, Freiheit −40 (Ü).
+
+## 123 Gemessen, Gantz und die Mittepartei (Folgeauftrag zu v15, Punkt 1) und Chance der Gründung nach Wert (Vorschlag, Entscheidung offen, Wert S)
+
+Warum Gantz nicht gründet (8 Läufe, uebergabe/diag/gantz.py). In jeder Woche des Jahres vor der Wahl erfüllt er alle Bedingungen, die Abkühlung endet am 16. Februar 2018, er liegt in einer Spanne, der Wert der eigenen Partei liegt bei 180 bis 200 (Schwelle 20), die Chance auf die Hürde bei 0,90 bis 1,00. Es fehlt nur der Entschluss, der mit fester Chance 50 % im Jahr fällt (S). In den Läufen 1 und 7 hätte er 52 Wochen lang gründen können und tat es nicht. In Läufen mit zweiter Wahl 2015 liegt die reguläre Wahl erst im Oktober 2019, das Fenster beginnt dann im Oktober 2018.
+
+Abschnitt Gründung durch Parteilose, Zeile Entschluss. Suchen „50 %“ im Jahr, ersetzen durch „50 % an der Schwelle, steigend bis 100 % ab Wert 100 (S)“. Schalter KT_AUS=gruend_chance. Messung v130, Gantz gründet 2018 in 18 von 36 Läufen (v127 bis 2019 in 10), in 11 nie.
+
+Wie stark seine Liste wird (v130, 18 Läufe). Mit Yesh Atid 15 bis 21 Sitze (echt 35), mit Kulanu 10 bis 13, mit Meretz 7 bis 9, allein ohne Sitz in 2 Läufen. Mittepartei über 30 Sitze in 1 von 36 Läufen. Gantz steht in den Startdaten bei Sicherheit +30, Nation +40, Religion −40, Wirtschaft +10, Freiheit −30, also rechts der Mitte.
+
+Wohin die Wähler der Union gehen (Lauf 10, echte Koalition, keine frühe Wahl, April 2015 gegen Juni 2018, uebergabe/diag/union_fluesse.py).
+
+| Milieu, Flügel, Anteil | Union 2015 | Union 2018 | wer gewinnt |
+| --- | --- | --- | --- |
+| Säkulares Zentrum, Liberale Mitte, prinzipientreu | 47,0 | 10,3 | Yesh Atid +37,6 |
+| Säkulares Zentrum, Liberale Mitte, pragmatisch | 46,3 | 28,6 | Yesh Atid +20,0 |
+| Säkulare Peripherie, pragmatisch | 33,9 | 11,6 | Likud +13,0, Kulanu +9,3, Yisrael Beiteinu +6,7 |
+| Traditionelle, Sozialer Flügel, pragmatisch | 38,0 | 17,3 | Shas +9,4, Likud +5,7 |
+| Russischsprachige, pragmatisch | 29,1 | 9,4 | Yisrael Beiteinu +13,8, Likud +9,4, Kulanu +7,8 |
+| Traditionelle, Nationaler Flügel, pragmatisch | 26,6 | 11,0 | Likud +7,6, Shas +6,3 |
+| Säkulares Zentrum, Friedenslager, prinzipientreu | 63,8 | 49,8 | Meretz +12,4 |
+| Säkulares Zentrum, Friedenslager, kompromisslos | 35,5 | 22,5 | Meretz +13,0 |
+
+Die Wähler der Union kommen im Modell im April 2015 zu 61 % aus dem Säkularen Zentrum, zu 20 % aus den Traditionellen, zu 9 % aus den Russischsprachigen und zu 7 % aus der Säkularen Peripherie. Der Teil aus der Mitte geht zu Yesh Atid, wie echt. Das gute Drittel aus den anderen Milieus geht mit dem Abklingen des Ausgangswerts (96) zurück zu Likud, Kulanu, Shas und Yisrael Beiteinu. Der Ausgangswert hebt eine Liste in allen Milieus gleich, er unterscheidet nicht, wo ihr Überschuss von 2015 saß. So wächst der rechte Block bis 2019 auf 67 Sitze (echt 60), und Yesh Atid bekommt nur den Teil aus der Mitte.
+
+Warum die Stimmen gegen Netanyahu nicht der stärksten Herausforderin folgen. Der Bonus für das Amt teilt sich im Lager nach Stimmen² (93). Yesh Atid mit 14 und die Union mit 12 Sitzen teilen ihn fast gleich (etwa 0,54 und 0,39 bei Meretz 5), es entsteht kein Sog zu einer Liste. Erst eine gemeinsame Liste zieht ihn auf sich, die größte gemessene kommt auf 21 Sitze. Diese Rechnung ist aus der Formel abgeleitet, nicht im Lauf gemessen.
+
+## 124 Ansehen nach Bekanntheit in der Abstimmung über den Vorsitz (von Pascal entschieden, Z a, Wert S, ändert 120)
+
+Abschnitt Chef, Abstimmung der Gruppen. Suchen „Bekanntheit plus 3 mal Beliebtheit, durch 4 (S)“, ersetzen durch „Bekanntheit plus 3 mal Ansehen, durch 4. Ansehen ist 50 plus (Beliebtheit − 50) mal Bekanntheit durch 100 (S), Unbekannte sind weder beliebt noch verhasst“. Schalter KT_AUS=ansehen_bek.
+
+Gegenproben mit Startwerten. Netanyahu 95,2 gegen Sa'ar 84,9. Herzog 89,8, Yachimovich 91,8, Shaffir 78,8, Peretz 75,4 (mit den neuen Startdaten, Nähe 15,0 statt 8,8), Gabbay 73,7. Gal-On 92,1 gegen Zandberg 81,1. Eine erzeugte Person mit Bekanntheit 45 und Beliebtheit 60 an Netanyahus Position kommt auf 77,7, Netanyahu mit Beliebtheit 45 auf 84,1 und mit 35 auf 76,7, als Ministerpräsident je 15 mehr.
+
+Messung v130. Netanyahu gestürzt in 10 von 36 Läufen (v129 17, v128 4), Prüfung weiter rot, Sieger wieder erzeugte Personen. Herausforderer gewinnen 80 von 501. Bei der Arbeitspartei bis April 2019 verliert Peretz 15 von 15 Abstimmungen, Shaffir gewinnt 3 von 19, Ashkenazi 1 von 13, Herzog wird in 5 Läufen gestürzt.
+
+Zu Z b. Die Umfragebilanz (99) und der Stand der Umfragen in der Beliebtheit (104) überschneiden sich, aber wenig, 0,5 je Sitz in der Beliebtheit gegen 1 je Sitz in der Bilanz. Die Bilanz bleibt an. Woher Netanyahus Beliebtheit nach 2020 auf 31 bis 48 fällt, ist nicht aufgeschlüsselt.
+
+## 125 Startdaten Peretz (von Pascal freigegeben, AC, Werte Ü)
+
+Abschnitt Startdaten Personen 2015, Zeile Amir Peretz. Suchen die Werte Sicherheit 0, Nation +50, Religion −30, Wirtschaft −60, Freiheit −20, ersetzen durch Sicherheit −40, Nation +20, Religion −40, Wirtschaft −60, Freiheit −40. Quellenabschnitt ergänzen, PBS Frontline (Who's Who in Israeli Politics, Amir Peretz), Forward 2005 (New Labor Chief Upends Israeli Politics), Jerusalem Post 2019 (Amir Peretz, Labor-Gesher). Geändert in daten/politiker_2015.json.
+
+## 126 Zu AB, was das Doc sagt (ohne Änderung)
+
+Doc, Personal, Zeile Vergabe. „Minister werden wie im Original nie entlassen. Umgebildet wird nur bei einer Nachverhandlung.“ Eine Regel zur Fortführung über eine Regierungsbildung hinweg steht dort nicht. Wer 2015 im Spiel Verteidigungsminister wird, ist nicht gemessen.
