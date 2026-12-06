@@ -1489,3 +1489,152 @@ Die Zionistische Union liegt in der Mitte bei 24 (in v113 genauso, 16 von 36 Lä
 | Sitze 2026, Mitte | 14 | 19 (Ziel des Verlaufstests) |
 
 Warum die Liste hält. In den 22 Läufen mit einer Wahl zwischen 2016 und April 2019 steht bei der letzten Aufstellung davor in 7 Läufen die Liste zu viert, und alle vier nennen als Grund die Hürde. In 15 Läufen ist sie in Hadash und die drei anderen zerfallen. Die Teilung von 2019 (Ta'al verlangt mehr Plätze und geht, danach Hadash mit Ta'al und Ra'am mit Balad) kommt im Spiel nicht vor, es gibt nie zwei Listen zu zweit. Warum Ta'al nicht zu Hadash geht, ist nicht gemessen. 2026 ist nicht weiter untersucht.
+
+## 83 Stimmen für eine gemeinsame Liste binden nur an den gewählten Partner (von Pascal entschieden, Folgeauftrag zu v8, Punkt 1)
+
+Abschnitt Parteiidentifikation
+
+Alter Text
+
+Wer eine gemeinsame Liste wählt, zählt bei allen Parteien der Liste.
+
+Neuer Text
+
+Wer eine gemeinsame Liste wählt, stärkt nur die Bindung an den Partner, den er auf der Liste nimmt. Das Modell kennt den Anteil je Partner in jeder Zelle.
+
+Der alte Satz steht im Doc sinngemäß bei der Fortschreibung der Bindung nach Wahlen, im Code wörtlich (kern/waehler.py, bindung_nach_wahl). Schalter KT_AUS=liste_alle rechnet wie vorher.
+
+Gemessen. Die Entscheidung hilft Meretz kaum. Bindung im Friedenslager nach der Wahl 2015 0,86, 0,81, 0,86 (vorher 0,83, 0,80, 0,86), Anfang 2019 0,82, 0,78, 0,82 (vorher 0,67, 0,63, 0,75). Meretz ohne Sitz im April 2019 in 20 von 36 Läufen (v119 18, Ziel höchstens 9), 2022 in 6 (v119 15).
+
+Ursache, gemessen (uebergabe/diag/meretz_2019.py). Nicht die Liste drückt das Ziel, sondern die Arbeitspartei allein. Am Wahltag 2015 wählen die kompromisslosen Linken im Spiel zu 65 % die Arbeitspartei und zu 27 % Meretz, die prinzipientreuen 66 zu 24, obwohl Meretz ihnen näher steht (Nähe −0,02 gegen −0,19) und beide dieselbe Bindung haben. Den Unterschied macht der Ausgangswert (Arbeitspartei 0,95, Meretz 0,60), der Bonus für das Amt (0,31 gegen 0,26) und der Abzug an der Hürde (Meretz −0,12), bei den Kompromisslosen mal Streuung 3. Nach der Wahl halbiert sich der Ausgangswert von Meretz auf 0,30. In einem Lauf mit Neuwahl im Oktober 2015 fällt Meretz so von 3,99 auf 2,41 %, die Umfrage beim Ereignis Listen zeigte noch 4,25 %.
+
+Hadash. Die Bindung an Hadash bei den arabischen Bürgern steht nach der Wahl 2015 bei 0,95, 1,00, 0,99, Anfang 2019 bei 0,88, 0,93, 0,92. Ra'am 0,93, 0,83, 0,69, Balad 0,84, 0,82, 0,93, Ta'al 0,84, 0,76, 0,73. Hadash verliert nicht an Ra'am und Ta'al.
+
+## 84 Haftung nur für die Verschlechterung seit Amtsantritt (von Pascal entschieden, ersetzt in 78 den Satz zur Größe)
+
+Alter Text (aus 78)
+
+| schlechte Kennzahl im Bereich eines Ressorts | 15 mal Druck der Kennzahl im Milieu mal Gewicht der Kennzahl im Milieu | Ergebnis | die Partei, die das zuständige Ressort führt |
+
+Neuer Text
+
+| Kennzahl im Bereich eines Ressorts verschlechtert sich | 15 mal (Druck der Kennzahl im Milieu heute minus Druck an dem Tag, an dem die Partei das Ressort übernahm, mindestens 0) mal Gewicht der Kennzahl im Milieu | Ergebnis | die Partei, die das zuständige Ressort führt |
+
+Gemessen (6 Läufe, Januar 2019). Kulanu haftet für das Wohnen mit 0 bis 5,7 Punkten über alle Milieus (vorher 12,5 bis 14), der Likud für die Sicherheit je nach Lauf mit 11 bis 24. Likud April 2019 Mitte 29,5 (v119 27).
+
+## 85 Ansehen der Minister folgt den Kennzahlen ihres Ressorts (von Pascal entschieden, Wert S, Folgeauftrag zu v8, Punkt 3)
+
+Das Doc hatte die Regel nicht. Dort bewegt nur ein Gesetz das Ansehen des Ministers (plus oder minus 2) und die Regierungsbilanz das des Ministerpräsidenten.
+
+Abschnitt Bekanntheit und Beliebtheit, neue Zeile
+
+Neuer Text
+
+| Minister, Kennzahlen des Ressorts | jeden Monat. Steigt der Druck der Kennzahlen seines Ressorts über den Stand bei seinem Amtsantritt, bekommt er einen Stoß von minus 20 Punkten je voller Stufe Druck (S), sinkt er wieder, die Hälfte davon nach oben, nie über den Stand beim Amtsantritt hinaus. Druck ist das Mittel über die Milieus nach Größe, mit dem Gewicht der Kennzahl im Milieu und dem Anteil des Ressorts an den Gesetzen, die die Kennzahl verbessern. Gilt für alle Minister. Ist der Minister Chef seiner Partei, wirkt es über den Kandidaten auf die Partei |
+
+Gemessen (6 Läufe, Januar 2019). Kahlon hält in 3 von 6 Läufen noch die Finanzen, sein Ansehen steht bei 50 bis 57 (Start 55). Kulanu April 2019 Mitte 10,5 Sitze (v119 11, echt 4). Die Regel greift nicht, weil sich die Kennzahl im Spiel kaum verschlechtert. Die Wohnpreise liegen Anfang 2019 im Mittel der Regionen bei 1,02 bis 1,05 mal dem Stand von 2015, der Druck beginnt bei 0,9 und ist bei 1,2 voll. Die echte Entwicklung der Wohnpreise 2015 bis 2018 habe ich nicht nachgeschlagen.
+
+## 86 Probepartei mit Haltung zu den Kerninteressen (Folgeauftrag zu v8, Punkt 2, Berichtigung, kein neuer Doc-Text)
+
+Das Doc (Haltung neuer Parteien) gibt einer neuen Partei zu jedem Kerninteresse ihrer Zielmilieus die Haltung des Milieus. In der Probeumfrage vor der Gründung stand die Partei bei allen Kerninteressen auf 0. Sie lag damit in ihren Zielmilieus 0,30 Nutzen hinter dem, was sie nach der Gründung hat, und 0,30 bis 0,45 hinter jeder bestehenden Partei. Jetzt gilt die Regel auch in der Probeumfrage (Schalter KT_AUS=probe_ki rechnet wie vorher).
+
+Gemessen (uebergabe/diag/gantz_nutzen.py, Dezember 2018, ein Lauf, vorher und nachher mit etwas anderem Verlauf)
+
+| | vorher | nachher |
+| --- | --- | --- |
+| Probeumfrage Gantz | 6,2 Sitze | 7,1 Sitze |
+| Liberale Mitte prinzipientreu, Anteil Gantz | 7,7 % | 13,6 % |
+| Liberale Mitte pragmatisch | 15,4 % | 16,7 % |
+| Friedenslager pragmatisch | 11,7 % | 12,5 % |
+
+Nutzen von Gantz gegen die anderen (nach der Berichtigung, Liberale Mitte, pragmatisch und prinzipientreu)
+
+| Partei | Nähe | Bindung | Kerninteressen | Kandidat | Ausgangswert | Zusatz |
+| --- | --- | --- | --- | --- | --- | --- |
+| Gantz pragmatisch | −0,16 | 0 | 0,30 | 0,22 | 0 | 0 |
+| Arbeitspartei pragmatisch | −0,26 | 0,33 | 0,45 | −0,11 | 0,24 | 0,08 |
+| Yesh Atid pragmatisch | −0,05 | 0,28 | 0,45 | −0,15 | −0,01 | 0,03 |
+| Gantz prinzipientreu | −0,15 | 0 | 0,30 | 0,11 | 0 | 0 |
+| Arbeitspartei prinzipientreu | −0,57 | 0,44 | 0,45 | −0,06 | 0,24 | 0,08 |
+| Yesh Atid prinzipientreu | −0,17 | 0,57 | 0,45 | −0,08 | −0,01 | 0,03 |
+
+Kulanu im Startbild 2015 zum Vergleich. Kulanu hat ebenfalls keine Bindung und einen Kandidatenwert von 0,08 bis 0,40, steht aber bei den pragmatischen Traditionellen und in der Peripherie ohne nahen Gegner (Nähe −0,29 gegen Likud −0,99). Gantz tritt in ein besetztes Feld, Yesh Atid steht der liberalen Mitte näher und hat dort Bindung.
+
+Warum die Wähler der Arbeitspartei nicht kommen, gemessen.
+
+1. Die pragmatischen kommen zum Teil. Friedenslager pragmatisch Gantz 12,5 %, Arbeitspartei 21,9 %, liberale Mitte pragmatisch Gantz 16,7 %, Arbeitspartei 14,9 %.
+2. Die prinzipientreuen und kompromisslosen Linken kommen nicht, Gantz steht ihnen fern (Nähe −0,93 und −1,36, Sicherheit +30 gegen −45 und −58 im Friedenslager) und die Arbeitspartei hat dort die volle Bindung (0,70 und 0,88). Das passt zu echt, Arbeitspartei und Meretz hielten 2019 zusammen 10 Sitze, etwa die Größe des Friedenslagers.
+3. Der Überschuss der Arbeitspartei kommt aus der liberalen Mitte und den anderen Milieus. Dort ist ihre Bindung seit 2015 gewachsen (liberale Mitte beim Start 0,42 und 0,13, Anfang 2017 0,67 und 0,50), weil die Zionistische Union 2015 dort stark war, und sie bekommt als zweitstärkste Liste den Bonus für das Amt. Solange sie Zweite ist, bleibt sie es. Die Liste mit der Arbeitspartei hält im April 2019 in der Mitte 20 Sitze (echt 6).
+
+Nicht behoben. Die Wurzel ist, dass die 7 Punkte, die der Zionistischen Union 2015 ohne Ausgangswert fehlen (11,5 statt 18,7 %), im Ausgangswert stecken (1,42 je Liste) und von dort in die Bindung wandern, statt als Stimmen für die Herausforderin zu gelten, die zur nächsten Herausforderin wechseln. Der Bonus für das Amt gibt der Zweiten weniger als dem Ersten (2015 Chance 0,25 gegen 0,47, im Nutzen 0,27 gegen 0,50). Vorschlag, Entscheidung offen: der Bonus für das Amt geht in jedem Lager an die stärkste Liste des Lagers, gleich groß für Regierung und Herausforderin, mal Knappheit. Danach Start neu eichen. Das ändert die Eichung des ganzen Starts und ist nicht gebaut.
+
+Gemessen nach den Änderungen dieser Runde (v120 gegen v119)
+
+| | v119 | v120 | echt |
+| --- | --- | --- | --- |
+| Gantz bei der Wahl April 2019 dabei | 7 von 36 Läufen | 11 von 36 | ja |
+| Sitze der Liste mit Gantz (10 %, Mitte, 90 %) | 4, 8, 17 | 6, 11, 14 | 35 |
+| größte Liste der Mitte April 2019, Mitte | 19 | 20 | 35 |
+| Mittepartei über 30 Sitze 2019 bis 2020 | 1 von 36 | 2 von 36 | ja |
+| Likud April 2019, Mitte | 27 | 29,5 | 35 |
+| Wahlen 2019 bis 2022, Mitte | 2 (außerhalb) | 3 (im Band 1 bis 5) | 5 |
+
+## 87 Gemessen, sozialer Flügel je Region, Startwahl, Bindung mit Bedingung, Tibi (Folgeauftrag zu v8, Punkte 4 bis 7)
+
+### Sozialer Flügel je Region (Punkt 4, nicht gebaut)
+
+Die Daten des Spiels haben je Region nur Wahlberechtigte, Milieus, Wohnpreise und Sicherheitslage. Lebenslagen gibt es je Milieu, nicht je Region. Als einzige Annäherung habe ich die Wohnpreise 2015 geprüft, sie taugen nicht.
+
+| Stadt | Wohnpreis 2015 | Shas echt durch Shas Modell |
+| --- | --- | --- |
+| Tel Aviv-Jaffa | 2737 | 1,43 |
+| Jerusalem | 1902 | 0,96 |
+| Rischon LeZion | 1567 | 0,63 |
+| Petach Tikwa | 1470 | 0,98 |
+| Netanja | 1457 | 1,27 |
+| Aschdod | 1345 | 1,32 |
+| Haifa | 1337 | 0,58 |
+| Be'er Scheva | 932 | 1,03 |
+
+Die billigste Stadt liegt richtig, die teuerste braucht mehr Shas, Haifa weniger. Ein Flügelanteil nach Wohnpreis verschöbe Be'er Scheva (heute 6,3 gegen echt 6,5 %) und half den Entwicklungsstädten nur zum Teil, dort bräuchte der soziale Flügel etwa 80 % der Traditionellen (Ü), um Shas von 6,4 auf 14,9 % zu bringen. Entscheidung offen. Ich brauche von Pascal oder dem anderen Claude eine Kennzahl der Lebenslagen je Region (Arbeitslose und Rentner je Region wie im Profil der Milieus), dann baue ich es.
+
+### Startwahl 2015 (Punkt 5, Ursache nicht gefunden)
+
+uebergabe/diag/startwahl.py, Stimmen am Wahltag in %, Mittel über 6 Läufe, ohne den Zufall am Wahltag
+
+| Liste | echt | Spiel | Abweichung |
+| --- | --- | --- | --- |
+| Likud | 23,40 | 23,60 | +0,20 |
+| Zionistische Union | 18,67 | 18,86 | +0,19 |
+| Vereinte Liste | 10,61 | 10,76 | +0,16 |
+| Yesh Atid | 8,82 | 8,47 | −0,35 |
+| Kulanu | 7,49 | 7,32 | −0,17 |
+| Meretz | 3,93 | 3,79 | −0,14 |
+| Yachad | 2,97 | 2,75 | −0,22 |
+
+Die drei großen Listen liegen 0,16 bis 0,20 Punkte über dem Ziel, vier kleinere 0,14 bis 0,35 darunter. Das reicht, damit bei der Vereinten Liste, Kulanu und Meretz je ein Sitz kippt. Die Eichung selbst trifft auf 0,05 Punkte. Die Abweichung entsteht in den zehn Wochen bis zur Wahl. Sie bleibt, wenn ich erwartete Koalition, Haftung, Koalitionsärger, Mobilisierung oder Empörung abschalte. Welcher Teil sie erzeugt, habe ich nicht gefunden. In einem von 7 Läufen schließt sich Meretz vor der Wahl 2015 der Zionistischen Union an (29 Sitze).
+
+### Bindung mit Bedingung an echten Fällen (Punkt 6)
+
+v120, Einträge 2019 bis 2022 in 36 Läufen, je Milieu gezählt. Jüdisches Heim 17, Tkuma 15, Shas 12, Partei Danon 10, Partei Gantz 6, Yesh Atid 5, Otzma 3, UTJ 2. Gantz tritt also in einzelnen Läufen in eine Regierung des anderen Lagers ein und verliert Bindung. Die Arbeitspartei kommt nicht vor. Für eine Messung an Arbeitspartei 2020 und Yamina 2021 reicht das nicht, es gibt im Spiel weiter keine Mittepartei, die die Wahl 2019 bestimmt.
+
+### Wie Tibi die Hürde sieht (Punkt 7, uebergabe/diag/tibi_huerde.py, 6 Läufe, Januar 2019)
+
+| Aufstellung | Anteil im Land im Spiel | Chance zu scheitern im Spiel | echt Anfang 2019 |
+| --- | --- | --- | --- |
+| Ta'al allein | 1,0 bis 2,0 % | 81 bis 95 % | eine Umfrage nach dem Austritt gab Ta'al 43 % der arabischen Stimmen und 6 Sitze |
+| Hadash mit Ta'al | 4,9 bis 7,9 % | 0 bis 15 % | Umfragen 6 bis 7 Sitze, Ergebnis 6 Sitze |
+| Ra'am mit Balad | 4,0 bis 5,9 % | 5 bis 32 % | Umfragen um 4 Sitze oder darunter, Ergebnis 4 Sitze |
+| Hadash allein | 4,1 bis 6,1 % | 5 bis 30 % | |
+| alle vier | 8,8 bis 12,9 % | 0 % | 2015 10,6 % |
+
+Im Spiel ist Ta'al allein chancenlos, echt war Tibi der beliebteste arabische Politiker und ging mit dieser Umfrage in der Hand. Das Spiel gibt Ta'al auf einer Liste den Wähleranteil 1,46 % aus dem Schlüssel von 2013 (Ra'am und Ta'al 3 zu 2), Tibis Werte (Bekanntheit 80, Ansehen 65, Odeh 55 und 60) wiegen das nicht auf. Stark ist im Spiel Hadash allein, deshalb zerfällt die Liste in Hadash und die drei anderen statt in zwei Paare. Quellen: [Middle East Monitor](https://www.middleeastmonitor.com/?p=325865), [Israel Hayom](https://www.israelhayom.com/2019/02/25/israel-hayom-i24news-poll-predicts-62-seats-for-the-right), [Dayan Center](https://dayan.org/content/deck-titanic-arab-politics-israel-and-2019-elections). Nicht geändert. Vorschlag, Entscheidung offen: der Wähleranteil eines Partners auf der Liste folgt auch dem Kandidaten (Bekanntheit und Ansehen des Chefs im Milieu), nicht nur dem letzten getrennten Antritt.
+
+## 88 Feste Prüfung nach den Entscheidungen 6 und 7 (Prüfskript)
+
+| Zeile | neu | Ergebnis |
+| --- | --- | --- |
+| Liberale Mitte | Yesh Atid vorn, Hatnua vor Meretz und Likud | passt (60,1, Hatnua 8,5, Meretz 4,1, Likud 2,5) |
+| Kahanisten | Otzma vorn bei den Kompromisslosen | passt (58,0 gegen 19,7) |
+
+Rot bleiben die Arbeitspartei im Friedenslager (31,5, 44,6, 39,8 %), das Jüdische Heim bei den Traditionellen (3,7, 0,8, 0,6 %) und die kompromisslosen Nationalreligiösen (Jüdisches Heim 46,6, Tkuma 34,4, Likud 9,5, Otzma 9,1). Otzma allein im Land 1,76 % (Hauptmaßstab etwa 1,9 %).
