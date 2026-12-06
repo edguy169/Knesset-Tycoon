@@ -182,14 +182,14 @@ class Modell:
         c_ = _GEO.get(key)
         if c_ is None:
             c_ = self._geometrie(P, sdf)
-            c_ = tuple(c_) + (c_[1].any(-1),)
+            c_ = tuple(c_) + (c_[1].any(-1), np.ascontiguousarray(c_[2][:, :, ::243]))
             for x_ in c_: x_.flags.writeable = False
             if len(_GEO) > 32: _GEO.clear()
             _GEO[key] = c_
         # Laufzeit: die Felder der Geometrie werden nicht mehr kopiert (sie sind schreibgeschützt, niemand ändert sie an Ort und Stelle),
         # die Vorauswahl entsteht in _rest in einem Durchgang als neues Feld
         issue, ok, ki, wts = c_[0], c_[1], (_TEIL[0]["ki"].copy() if (_TEIL[0] is not None and "ki" in _TEIL[0]) else self._ki()), c_[3]
-        V_ = self._rest(P, issue, ok, ki, wts, okany=c_[4], ohne_punkte=ohne_punkte); V_["konz"] = c_[2]
+        V_ = self._rest(P, issue, ok, ki, wts, okany=c_[4], ohne_punkte=ohne_punkte); V_["konz"] = c_[2]; V_["konz_f"] = c_[5]
         return V_
 
     def _geometrie(self, P, sdf=None):
@@ -203,7 +203,7 @@ class Modell:
         G, N = len(GRUPPEN), 243 * F
         # Laufzeit: Nähe und Vorauswahl sind je Achse getrennt rechenbar. Statt jeden der 243 Punkte auf 5 Achsen mit jeder Partei
         # zu vergleichen, werden je Achse die 3 Stützstellen gerechnet und in derselben Reihenfolge zusammengezählt (gleiches Ergebnis)
-        ax = np.zeros((G, F, 5, 3)); wts = np.zeros((G, N))
+        ax = np.zeros((G, F, 5, 3)); wts = np.zeros((G, N)); c_ax = np.zeros((G, F, 5)); sd_ax = np.zeros((G, F, 5))
         lim = np.full((G, 5), np.inf)
         wvec = np.zeros((G, 5))
         for g, (m, a) in enumerate(GRUPPEN):
@@ -229,9 +229,10 @@ class Modell:
                         # Testschalter für die Messung (uebergabe/diag/schmerz_w.py, zentrum_stufe.py), im Spiel aus
                         if x == "W" and st != "kern" and r == 0 and W_SCHMERZ_MITTE[0]: lim[g, i] = SCHMERZ[st]["prag"]
                         if x == "W" and SD_W[0]: sd = w * SD_W[0]
-                    ax[g, f, i] = np.clip(c + sd * GH_X, -100, 100)
+                    c_ax[g, f, i] = c; sd_ax[g, f, i] = sd
                     wvec[g, i] = D["gewichte"][m][x] / 100 * P.get("imp_" + x, 1.0)
                 wts[g, 243 * f:243 * (f + 1)] = _WTS() * (fl["anteil"] if f < len(FL[m]) else 0.0)
+        ax = np.clip(c_ax[:, :, :, None] + sd_ax[:, :, :, None] * GH_X, -100, 100)   # Laufzeit: alle Stützstellen in einem Schritt
         pos = np.array([[D["positionen"][p][x] for x in ACH] for p in PARTEIEN])  # (P,5)
         Pn_ = len(PARTEIEN)
         d1 = np.abs(ax[:, :, None, :, :] - pos[None, None, :, :, None])  # (G,F,P,5,3)
@@ -359,10 +360,10 @@ class Modell:
                     js = [j for j in range(len(PARTEIEN)) if P_LISTE[j] == l]
                     if len(js) < 2: continue
                     alle = geht[:, js].all(1)
-                    for g, (m, a) in enumerate(GRUPPEN):
-                        if alle[g]: continue
-                        if RAT and m == "Ultraorthodoxe" and a in ("prinz", "kompr") and any(PARTEIEN[j] in RAT for j in js): continue
-                        geht[g, js] = False
+                    faellt = ~alle   # Laufzeit: je Liste alle Gruppen auf einmal (gleiches Ergebnis)
+                    if RAT and any(PARTEIEN[j] in RAT for j in js):
+                        faellt = faellt & ~np.array([m == "Ultraorthodoxe" and a in ("prinz", "kompr") for (m, a) in GRUPPEN])
+                    if faellt.any(): geht[np.ix_(faellt, js)] = False
                 geht_ = geht
             if _memo is not None: _memo[_rk2] = [x.copy() if isinstance(x, np.ndarray) else x for x in (cand_p, cap, neu, rel, aus_, auf_, geht_)]
         # Laufzeit: gleiche Reihenfolge wie vorher (erst ausschließen, dann öffnen, dann die Vorauswahl nach dem Verhältnis), aber als
@@ -423,8 +424,16 @@ class Modell:
                     B[g, PARTEIEN.index(p)] = V["cap"][g] * f
         for it in range(it_max):
             _kz = V.get("konz")
-            _bind = P["delta"] * (np.minimum(V["cap"][:, None, None], B[:, :, None] * _kz) if _kz is not None else B[:, :, None]) / 100   # (G,P,N)
-            u = V["issue"] + _bind + (P["gamma"] * V["ki"] + P.get("lam_rel", 0.0) * V["rel"]
+            _kf = V.get("konz_f")
+            if _kz is not None and _kf is not None and _kf.shape[0] == G and _kf.shape[2] * 243 == V["issue"].shape[2]:
+                # Laufzeit: die Bindung ist innerhalb eines Flügels an jeder Stützstelle gleich. Sie wird je Flügel gerechnet und in
+                # einem Schritt zu den Positionen gezählt (dieselben Rechenschritte je Stützstelle, gleiches Ergebnis)
+                _bf = P["delta"] * np.minimum(V["cap"][:, None, None], B[:, :, None] * _kf) / 100   # (G,P,F)
+                _ib = (V["issue"].reshape(G, Pn, _kf.shape[2], 243) + _bf[:, :, :, None]).reshape(G, Pn, V["issue"].shape[2])
+            else:
+                _bind = P["delta"] * (np.minimum(V["cap"][:, None, None], B[:, :, None] * _kz) if _kz is not None else B[:, :, None]) / 100   # (G,P,N)
+                _ib = V["issue"] + _bind
+            u = _ib + (P["gamma"] * V["ki"] + P.get("lam_rel", 0.0) * V["rel"]
                               + (np.array(P["zusatz"]) if P.get("zusatz") is not None else 0.0)
                               + P.get("lam_neg", 0.0) * np.minimum(V["rel"], 0.0) + V.get("cand_p", 0.0)
                               + (np.array(P["wk"]) if P.get("wk") is not None else 0.0)

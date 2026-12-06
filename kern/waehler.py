@@ -37,7 +37,7 @@ def _v2_frei(V2):
     if V2 is None or not AUSN_FREI: return
     g_, p_ = V2["issue"].shape[:2]
     if AUSN_FREI == "patronage3":
-        V2["ok"] = np.ones((g_, p_, 1), dtype=bool); V2["issue"] = np.zeros((g_, p_, 1)); V2["konz"] = None; return
+        V2["ok"] = np.ones((g_, p_, 1), dtype=bool); V2["issue"] = np.zeros((g_, p_, 1)); V2["konz"] = None; V2["konz_f"] = None; return
     V2["ok"] = np.ones(V2["issue"].shape, dtype=bool)
     if AUSN_FREI in ("patronage", "patronage2"): V2["issue"] = np.zeros_like(V2["issue"])
 AKT = bool(EXTRA.pop("aktuell", False)); P.pop("aktuell", None)

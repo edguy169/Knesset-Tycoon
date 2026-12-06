@@ -189,6 +189,13 @@ def dauerwirkung(s):
     if getattr(s, "dauer0", None) is None: s.dauer0 = dict(roh)
     return {m: roh[m] - s.dauer0.get(m, 0.0) for m in roh}
 
+_GV = {}
+def _gruppen_von(m):
+    """Nummern der Gruppen eines Milieus (Laufzeit)."""
+    k = (m, len(W.GRUPPEN))
+    if k not in _GV: _GV[k] = np.array([g for g, (mm, a) in enumerate(W.GRUPPEN) if mm == m], dtype=int)
+    return _GV[k]
+
 def woche(s):
     for r in s.reize:
         if len(r) < 4: r.append(0.0)
@@ -277,8 +284,7 @@ def woche(s):
         for p in _V.MITGLIEDER.get(f, [_V.HAUPT.get(f, f)]):
             if p not in W.PARTEIEN: continue
             j = W.PARTEIEN.index(p)
-            for g, (m, a) in enumerate(W.GRUPPEN):
-                if m == r[0]: Z[g, j] += LAUNE_WAHL * wert
+            Z[_gruppen_von(r[0]), j] += LAUNE_WAHL * wert   # Laufzeit: alle Gruppen des Milieus auf einmal (gleiches Ergebnis)
     Z = Z + koalitionsaerger(s)                                # v338 (Lücke 88) Ärger über Koalitionspartner
     Z = Z + koalitionserwartung(s)                             # erwartete Koalition bei der Wahlentscheidung (Entscheidung offen)
     from . import themen as TH
