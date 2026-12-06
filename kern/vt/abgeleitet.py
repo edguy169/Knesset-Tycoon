@@ -174,7 +174,14 @@ if "--2026" in _sys.argv:
     FRAKTIONEN = _S26.FRAKTIONEN
 def lagerwert(F1, F2):
     a, b = WZ[FRAKTIONEN[F1][2]], WZ[FRAKTIONEN[F2][2]]
-    return sum(a[m] * b[n] * REL[m][n] for m in MIL for n in MIL)
+    # Laufzeit: Glieder mit Anteil 0 tragen genau 0 bei und werden übersprungen, Reihenfolge und Ergebnis bleiben gleich
+    s = 0.0; bl = [(n, b[n]) for n in MIL if b[n]]
+    for m in MIL:
+        am = a[m]
+        if not am: continue
+        r = REL[m]
+        for n, bn in bl: s += am * bn * r[n]
+    return s
 def achsabstand(p, q):
     num = den = 0.0; kern_ueber = False
     for a in "WRSFN":

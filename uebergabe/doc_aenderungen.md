@@ -1095,3 +1095,61 @@ Von 54 Regierungen des Likud 2019 bis 2022 sitzt Kulanu in 36, Yisrael Beiteinu 
 tests/verlauf/lauf.py schreibt je Stichtag, welche Parteien gerade gegen eine Zusage verzichtet haben, tests/verlauf/auswertung.py zählt sie dort nicht als „ohne Sitz“. Ein früherer Verzicht zählt nicht mehr für alle späteren Stichtage als „in einer anderen Partei aufgegangen“, er gilt nur für die eine Wahl. Die Zählung wird dadurch strenger. Meretz im April 2019 ohne Sitz, alte Zählung v107 21 und 10 aufgegangen, neue Zählung v109 30 und 2 mit Verzicht am Stichtag, v111 26.
 
 Dazu neue Messfelder ohne Prüfung. Stimmenanteile je Lager und Stimmen unter der Hürde je Stichtag, Rotationen, Austritte und Rauswürfe, Proteste nach Anlass, Sicherheitslage.
+
+## 65 Flügel je Milieu (von Pascal gewünscht, Ausgestaltung Entscheidung offen, Werte S, v112)
+
+Betroffen sind die Abschnitte Teilgruppen in der Spanne, Gewichte und Schmerzgrenzen, Spannen je Milieu und Bindung.
+
+### 65a Abschnitt Vom Wähler zur Partei, Zeile Teilgruppen in der Spanne
+
+Alter Text
+
+auf den Kernachsen des Milieus liegen die Pragmatischen am gemäßigten Ende der Spanne (näher an der Mitte der Achse), die Kompromisslosen am äußeren Ende, die Prinzipientreuen dazwischen. Auf den Nebenachsen stehen die Kompromisslosen auf der Seite, zu der ihre Kernachsen sie ziehen (Bündelregel), denn harte Linie, Nation, Religion und Ordnung gehören in Israel zusammen. Bei der Wirtschaft, die nicht dazugehört, stehen alle Anteile in der Mitte. Ziehen die Kernachsen in keine oder in verschiedene Richtungen, gilt auf den übrigen Nebenachsen das äußere Ende. Auf den Randachsen gilt für alle die ganze Spanne
+
+Neuer Text
+
+Ein Milieu hat einen oder mehrere Flügel. Jeder Flügel hat einen Anteil am Milieu, je Achse eine Richtung (welches Ende für ihn das harte ist, oder keine, dann stehen alle Anteile in der Mitte) und wahlweise einen Teil der Spanne des Milieus. Die Richtung steht in der Tabelle der Flügel und wird nicht aus dem Abstand zu 0 abgeleitet. Innerhalb jedes Flügels liegen die Pragmatischen bei einem Viertel, die Prinzipientreuen bei der Hälfte, die Kompromisslosen bei drei Vierteln des Wegs vom gemäßigten zum harten Ende seiner Spanne, auch auf Randachsen, wenn der Flügel dort eine Richtung hat. Stufe, Streuung und Schmerzgrenze einer Achse gelten wie bisher für das ganze Milieu. Die Wähler einer Gruppe sind die Mischung ihrer Flügel
+
+### 65b Neue Tabelle Flügel (hinter Spannen je Milieu). Richtung − heißt das untere Ende ist hart, + das obere, 0 Mitte. Teil der Spanne in Bruchteilen von unten
+
+| Milieu | Flügel | Anteil | W | R | S | F | N | Teil der Spanne |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Säkulares Zentrum | Friedenslager | 0,5 (S) | − | − | − | − | − | W 0 bis 0,3, R 0 bis 0,6, S 0 bis 0,45, F 0 bis 0,6, N 0 bis 0,35 |
+| Säkulares Zentrum | Liberale Mitte | 0,5 | + | − | + | − | 0 | W 0,3 bis 1, S 0,35 bis 1, N 0,3 bis 1 |
+| Säkulare Peripherie | einer | 1 | 0 | + | + | 0 | + | |
+| Traditionelle | Nationaler Flügel | 0,78 | 0 | + | + | 0 | + | |
+| Traditionelle | Sozialer Flügel | 0,22 (Arbeitslose und Rentner im Profil der Lebenslagen, 5 und 17 %) | − | + | + | 0 | + | W 0 bis 0,5, R 0,4 bis 1, S 0 bis 0,7 |
+| Nationalreligiöse | Religiöser Zionismus | 0,88 | 0 | + | + | 0 | + | S 0 bis 0,8, N 0 bis 0,8 |
+| Nationalreligiöse | Radikale Rechte | 0,12 (S) | 0 | 0 | + | + | + | S 0,8 bis 1, N 0,7 bis 1, F 0,6 bis 1, R 0 bis 0,6 |
+| Ultraorthodoxe | einer | 1 | 0 | + | 0 | 0 | 0 | |
+| Russischsprachige | einer | 1 | 0 | − | + | 0 | 0 | |
+| Arabische Bürger | einer | 1 | 0 | − | − | 0 | − | |
+| Drusen | einer | 1 | − | 0 | + | 0 | + | |
+
+Die Richtungen der Milieus mit einem Flügel sind genau die, die der Code bisher geraten hat (Ergebnis Zeichen für Zeichen gleich). Auffällig und nicht geändert, die Kompromisslosen der Peripherie stehen bei der Religion am religiösen Ende (−10), die der Araber am säkularen (−50), beides kam aus der Bündelregel.
+
+### 65c Abschnitt Bindung, neuer Satz hinter „Die Bindung ist das Gedächtnis dafür, wie eine Gruppe bisher gewählt hat“
+
+Die Bindung wird je Milieu und Partei geführt. In einem Milieu mit mehreren Flügeln sammelt sie sich in dem Flügel, dem die Partei am nächsten steht. Jeder Flügel bekommt den Wert des Milieus mal exp(10 mal Nähe der Partei zum Flügel) (S), geteilt durch das mit den Anteilen gewogene Mittel über die Flügel, höchstens die Obergrenze des Anteils. Über das Milieu gemittelt bleibt der Wert gleich
+
+Warum 65c. Gemessen (uebergabe/diag, Zerlegung des Nutzens) entscheidet bei den Kompromisslosen nicht die Nähe, sondern die Bindung. Nähe unterscheidet Parteien um 0,04 bis 0,3, die Bindung um 0,6, und die Streuung der Kompromisslosen verdreifacht beides. Mit zwei Flügeln allein stand Meretz im Friedenslager bei 19, 19, 22 % (pragmatisch, prinzipientreu, kompromisslos), Otzma in einem eigenen radikalen Flügel bei 9, 5, 4 %. Erst wenn die Bindung dem Flügel folgt, dreht es sich, Meretz 22, 31, 41 %, Otzma 13, 24, 29 %.
+
+### Prüfung (ohne Ausgangswert, jede Partei allein, uebergabe/diag/richtung_pruefung.py, als Test tests/test_richtung.py)
+
+| Milieu, Flügel | außen | pragmatisch, prinzipientreu, kompromisslos | | gemäßigt | | |
+| --- | --- | --- | --- | --- | --- | --- |
+| Zentrum, Friedenslager | Meretz | 22,4, 30,7, 40,9 | gut | Kulanu | 7,2, 0,1, 0 | gut |
+| Zentrum, Liberale Mitte | Yesh Atid | 26,3, 75,5, 83,0 | gut | Likud | 5,5, 0, 0 | gut |
+| Peripherie | Likud | 33,5, 83,5, 80,5 | gut | Hatnua | 4,5, 0, 0 | gut |
+| Traditionelle, national | Jüdisches Heim | 3,6, 0,7, 0,5 | Umkehrung | Hatnua | 3,5, 0, 0 | gut |
+| Traditionelle, sozial | Shas | 25,8, 67,4, 83,6 | gut | Hatnua | 4,9, 0, 0 | gut |
+| Nationalreligiöse, Religiöser Zionismus | Otzma | 6,2, 2,9, 2,5 | Umkehrung | Kulanu | 11,1, 0,6, 0 | gut |
+| Nationalreligiöse, Radikale Rechte | Otzma | 12,6, 24,0, 29,3 | gut | Kulanu | 6,1, 0, 0 | gut |
+| Ultraorthodoxe | UTJ | 35,2, 55,0, 64,1 | gut | Likud | 9,1, 0, 0 | gut |
+| Russischsprachige | Yisrael Beiteinu | 23,4, 88,4, 100 | gut | Hatnua | 4,0, 0, 0 | gut |
+| Araber | Balad | 19,6, 21,8, 44,4 | gut | Ra'am | 26,8, 16,9, 0 | gut |
+| Drusen | Yisrael Beiteinu | 7,0, 8,5, 23,6 | gut | Ta'al | 5,3, 0,4, 0 | gut |
+
+Meretz ohne Ausgangswert im Land 3,97 % (echt 3,93), vorher 1,67 %. Die Startwahl 2015 bleibt genau (Tests grün).
+
+Zwei Umkehrungen sind offen, der Test ist deshalb rot. Beide Male steht eine Partei eines anderen Flügels oder Milieus jenseits des harten Endes und bekommt bei den Pragmatischen ein paar Prozent Streustimmen, bei den Kompromisslosen fast keine (Jüdisches Heim bei den Traditionellen, dort hält der Likud 98 % der Kompromisslosen. Otzma im Flügel Religiöser Zionismus, ihr eigener Flügel ist die Radikale Rechte). Ich habe dafür keine Änderung am Modell gefunden, die nicht nur die Prüfung umgeht, und die Prüfung nicht verändert. Zwei Festlegungen in der Prüfung sind von mir und stehen zur Entscheidung, verglichen werden Parteien ab 3 % in einem Anteil des Flügels, und jede Partei tritt allein an (mit den Listen von 2015 fällt Otzma bei den kompromisslosen Nationalreligiösen über die Vorauswahl gegen Yachad ganz heraus).

@@ -222,7 +222,7 @@ class Modell:
                         if x == "W" and SD_W[0]: sd = w * SD_W[0]
                     axes.append(np.clip(c + sd * GH_X, -100, 100))
                     wvec[g, i] = D["gewichte"][m][x] / 100 * P.get("imp_" + x, 1.0)
-                pts[g, 243 * f:243 * (f + 1)] = np.array(list(itertools.product(*axes)))
+                pts[g, 243 * f:243 * (f + 1)] = np.stack(np.meshgrid(*axes, indexing="ij"), -1).reshape(-1, 5)   # dieselbe Reihenfolge wie itertools.product
                 wts[g, 243 * f:243 * (f + 1)] = _WTS() * (fl["anteil"] if f < len(FL[m]) else 0.0)
         pos = np.array([[D["positionen"][p][x] for x in ACH] for p in PARTEIEN])  # (P,5)
         d = np.abs(pts[:, None, :, :] - pos[None, :, None, :])  # (G,P,N,5)
