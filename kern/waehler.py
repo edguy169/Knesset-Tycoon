@@ -103,6 +103,7 @@ def setze(f, asc):
                          for p in PARTEIEN] for (m, a) in _mm.GRUPPEN]
     t = globals()["_teilung"]() if "_teilung" in globals() and "teilung" not in _os_aus() else None
     if t is not None: Q["teilung"] = t.tolist()   # v337 (Lücke 5) ähnliche Parteien und Sichtbarkeit
+    if t is not None and TEILUNG_F[0] is not None: Q["teilung_f"] = TEILUNG_F[0]
     if WAHLKAMPF: Q["wk"] = [[WAHLKAMPF.get((m, p), 0.0) for p in PARTEIEN] for (m, a) in _mm.GRUPPEN]   # v337 (D) Zuspruch
     if WIRK: Q["wirk"] = [WIRK.get(p, 0.0) for p in PARTEIEN]   # v337 (C) Wirksamkeit
     if WIRK:   # v338 (Entscheidung vom 4. Dezember 2026) wer einem Rat folgt, wählt dessen Partei auch an der Hürde, sie ist für ihn die einzige in Reichweite
@@ -464,6 +465,7 @@ KAND_START = {}; CHEF_AKTUELL = {}; CHEF_BEIM_START = {}; SICHT = {}
 def _os_aus():
     import os; return set(filter(None, os.environ.get("KT_AUS", "").split(",")))
 
+TEILUNG_F = [None]   # Teilung je Gruppe, Partei und Flügel aus dem letzten Aufruf von _teilung
 def _teilung():
     """v337 (Lücke 5, Doc Neue und ähnliche Parteien). Das Gewicht einer Partei bei einer Teilgruppe wird geteilt durch 1 plus
     die Ähnlichkeit zu jeder Partei in Reichweite, die dort mindestens so stark ist (Anteile der letzten Rechnung, Ü).
@@ -486,21 +488,30 @@ def _teilung():
                     d = sum(abs(pos[p][a] - pos[q][a]) for a in ACH) / len(ACH)
                     aehn[i, k] = max(0.0, 1 - d / 30)
         if aehn.any():
-            sp = R["share_P"]
+            # Teilung je Flügel (Folgeauftrag zu v7, Punkt 4). Seit die Bindung je Anteil und Flügel geführt wird, gilt auch hier die Zelle:
+            # wie stark die ähnliche Partei ist, zählt im Flügel, und frei ist nur, wer in der Zelle nicht gebunden ist. Vorher zählte
+            # der Wert des Milieus, Otzma galt in der radikalen Rechten (dort Hauptpartei) zu 80 % als frei und verlor als kleinste der
+            # drei ähnlichen Parteien 0,89 Nutzen bei den Pragmatischen
             # v338 (Befund 125) Wähler, die an eine Partei gebunden sind, teilen sich nicht. Die Teilung trifft nur den ungebundenen Teil
-            # (1 minus Bindung durch Obergrenze). Shas und UTJ haben je eigene feste Wähler (sefardisch und aschkenasisch, eigene Räte),
-            # ohne das zog die stärkere die schwächere über die Jahre ganz zu sich
-            try:
-                Bg = B_aus(np.array(VG, float)); capg = np.array(V["cap"], float)[:, None]
-                frei = np.clip(1.0 - Bg / np.where(capg > 0, capg, 1.0), 0.0, 1.0)
-            except Exception: frei = np.ones((G, Pn))
-            for g in range(G):
-                for i in range(Pn):
-                    # v338 (Befund 118) weich statt hart. Eine ähnliche Partei zählt mit ihrer Stärke im Verhältnis, höchstens voll. Die harte
-                    # Schwelle „mindestens so stark“ kippte zwei fast gleich starke Parteien (Shas und UTJ) in den Wochen vor der Wahl 2015
-                    # um, die knapp schwächere bekam die volle Teilung, die stärkere keine
-                    f = 1.0 + sum(aehn[i, k] * min(1.0, sp[g, k] / max(sp[g, i], 1e-9)) for k in range(Pn) if aehn[i, k] > 0 and ok[g, k])
-                    if f > 1: out[g, i] -= np.log(f) * (frei[g, i] if frei.shape == (G, Pn) else 1.0); hat = True
+            # v338 (Befund 118) weich statt hart. Eine ähnliche Partei zählt mit ihrer Stärke im Verhältnis, höchstens voll
+            Fz = max(len(v) for v in M.D["fluegel"].values())
+            spf = R.get("share_PF")
+            if spf is None or spf.shape != (G, Fz, Pn): spf = np.repeat(np.asarray(R["share_P"])[:, None, :], Fz, axis=1)
+            frei = np.ones((G, Fz, Pn))
+            for (m, p) in PAARE:
+                if p not in PARTEIEN: continue
+                w = fl_werte(m, p)
+                for ai, a in enumerate(ANT):
+                    if (m, a) in GRUPPEN: frei[GRUPPEN.index((m, a)), :w.shape[1], PARTEIEN.index(p)] = 1.0 - w[ai]
+            verh = np.minimum(1.0, spf[:, :, None, :] / np.maximum(spf[:, :, :, None], 1e-9))   # (G,F,i,k) Stärke von k gegen i
+            fak = 1.0 + (aehn[None, None, :, :] * verh * np.asarray(ok, float)[:, None, None, :]).sum(-1)   # (G,F,P)
+            t3 = -np.log(fak) * np.clip(frei, 0.0, 1.0)
+            if (fak > 1).any(): hat = True
+            out3 = out[:, None, :] + t3
+            gf = np.array([[x["anteil"] for x in M.D["fluegel"][m]] + [0.0] * (Fz - len(M.D["fluegel"][m])) for (m, a) in GRUPPEN])   # (G,F)
+            TEILUNG_F[0] = out3.transpose(0, 2, 1)   # (G,P,F) für das Modell
+            return (out3 * gf[:, :, None]).sum(1)    # Mittel über die Flügel, für Aufrufer ohne Flügel
+    TEILUNG_F[0] = None
     return out if hat else None
 def _aktuell(partei, basis):
     """v337 (Lücke 3) Spitzenkandidat ist der aktuelle Chef. Bleibt der Chef von 2015, gilt der geeichte Wert plus die Änderung

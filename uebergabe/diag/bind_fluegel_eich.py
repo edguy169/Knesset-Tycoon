@@ -6,7 +6,10 @@ dieses Werts auf die Zellen des Milieus (Anteil mal Flügel), dafür gibt es kei
    geteilt durch das nach Anteil der Flügel gewogene Mittel, K = 10 (S, wie bisher im Spiel). Wert der Zelle = Wert des Milieus mal
    Faktor, höchstens 1. Über die Anteile hinweg wird nicht verteilt (gemessen, K = 10 über alle Zellen gäbe dem Likud bei den
    pragmatischen Traditionellen 0,007 und machte die Arbeitspartei dort zur Hauptpartei).
-2. In jeder Zelle steht die Partei mit dem höchsten Wert auf der Obergrenze (Hauptpartei je Zelle statt je Milieu).
+2. In jeder Zelle steht die Partei mit dem höchsten Wert auf der Obergrenze (Hauptpartei je Zelle statt je Milieu). Mehrere können
+   dort stehen. Geprüft und verworfen: genau eine je Zelle (die nächste, die anderen im Verhältnis exp(K mal Unterschied der Nähe)).
+   Damit fiel Meretz bei den pragmatischen Linken von 1,0 auf 0,19 und ohne Ausgangswert unter die Hürde (feste Prüfung rot), und
+   die Arbeitspartei blieb bei den kompromisslosen Linken trotzdem auf 0,98, weil Partner einer Liste den Wert des stärksten bekommen.
 Für alle Milieus und Parteien gleich gerechnet. Im Spiel gibt es die Formel nicht mehr, dort schreibt jede Wahl die Zellen fort.
 Aufruf: PYTHONHASHSEED=0 python3 uebergabe/diag/bind_fluegel_eich.py [schreiben] [nur_verteilen]"""
 import sys, os, json, math, time

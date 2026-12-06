@@ -428,11 +428,13 @@ class Modell:
                 for p, f in VORGESCHICHTE.get(m, {}).items():
                     B[g, PARTEIEN.index(p)] = V["cap"][g] * f
         for it in range(it_max):
-            _kf = V.get("konz_f")
+            _kf = V.get("konz_f"); _teil_f = False
             if _kf is not None and _kf.shape[0] == G and _kf.shape[2] * 243 == V["issue"].shape[2]:
                 # Laufzeit: die Bindung ist innerhalb eines Flügels an jeder Stützstelle gleich. Sie wird je Flügel gerechnet und in
                 # einem Schritt zu den Positionen gezählt. Gedeckelt bei der Obergrenze des Anteils
                 _bf = P["delta"] * np.minimum(V["cap"][:, None, None], B[:, :, None] * _kf) / 100   # (G,P,F)
+                _tf = P.get("teilung_f")
+                if _tf is not None and np.shape(_tf) == _bf.shape: _bf = _bf + np.asarray(_tf) / V["tau"][:, None, None]; _teil_f = True
                 _ib = (V["issue"].reshape(G, Pn, _kf.shape[2], 243) + _bf[:, :, :, None]).reshape(G, Pn, V["issue"].shape[2])
             else:
                 _ib = V["issue"] + (P["delta"] * B[:, :, None] / 100)
@@ -442,7 +444,7 @@ class Modell:
                               + (np.array(P["wk"]) if P.get("wk") is not None else 0.0)
                               + ((lambda _w: _w if _w.ndim == 2 else _w[None, :])(np.array(P["wirk"])) if P.get("wirk") is not None else 0.0)
                               + (np.array(P["asc_versatz"]) if P.get("asc_versatz") is not None else 0.0)
-                              + (np.array(P["teilung"]) / V["tau"][:, None] if P.get("teilung") is not None else 0.0))[:, :, None]
+                              + (np.array(P["teilung"]) / V["tau"][:, None] if (P.get("teilung") is not None and not _teil_f) else 0.0))[:, :, None]
             u = np.where(V["ok"], u, -np.inf)  # (G,P,N)
             # Liste = beste Partei der Liste
             U = np.full((G, len(LN), u.shape[2]), -np.inf)
