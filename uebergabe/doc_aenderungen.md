@@ -1987,3 +1987,38 @@ Abschnitt Wählermodell, Absatz „Was das Modell für 2015 nicht erklärt“. E
 | Yachad | 3,02 | 2,68 | 2,99 |
 
 Messung v127. Alle Listen innerhalb 1 Sitz in 28 von 36 Läufen (v126 24), Likud in der Mitte 30 (v126 31). Der rechte Block hat 60 Sitze in 16 Läufen, 61 in 18, mehr in 2. Der Mittelwert stimmt jetzt, die Streuung von Lauf zu Lauf bleibt (Likud 28 bis 33), und weil echt genau 61 war, landet etwa die Hälfte der Läufe darunter. Die Prüfung früher Wahlen wird dadurch schlechter, 24 von 36 (v126 15), 12 mit zweiter Wahl 2015.
+
+## 113 Gemessen, Ursache der Parteiwechsel (Rückfrage zu v13, ohne Doc-Text)
+
+Zahl. Benannte Politiker wechseln in v127 28 bis 87 mal je Lauf die Partei, Mitte 45, also knapp 4 im Jahr. 716 von 1054 Personen je Lauf wechseln einmal, 290 zwei- bis dreimal, 48 viermal oder öfter. 17 % der Wechsel nehmen den vorigen zurück. Häufigstes Paar Likud und Kulanu (355 von 1602).
+
+Weg der Wechsel benannter Politiker (Läufe 3 und 19, uebergabe/diag/parteiwechsel.py).
+
+| Weg | Lauf 3 | Lauf 19 |
+| --- | --- | --- |
+| abgeworben mit Zusage eines Amts | 24 | 20 |
+| wechselt selbst aus Groll | 8 | 18 |
+| Anschluss oder Fusion der ganzen Partei | 15 | 2 |
+| tritt als Parteiloser bei, nachdem er ausgetreten war | 6 | 5 |
+| gründet selbst oder folgt einer Gründung | 5 | 2 |
+
+Die 22 Wechsel von Ben-Gvir in Lauf 19 der Laufdatei sind fast alle Anschlüsse und Trennungen seiner Partei, kein eigener Wechsel (in der Chronik steht einer).
+
+Woher der Groll bei Wechseln und Austritten kommt (Lauf 3, alle Politiker, 77 Fälle, uebergabe/diag/groll_quelle.py, größte Quelle je Fall).
+
+| Quelle | Fälle |
+| --- | --- |
+| die eigene Partei stimmt in der Knesset gegen seine Position | 24 |
+| die eigene Partei ändert ihre Haltung zu einem Gesetz | 22 |
+| bei der Vergabe von Ämtern übergangen | 12 |
+| Herausforderung des Chefs verloren | 10 |
+| Koalition mit einer verhassten Partei | 5 |
+| Richtungswechsel der Partei, Einbringen eines Gesetzes | 4 |
+
+Drei Befunde, die ich für Fehler halte (nichts geändert, Fragen im Bericht).
+
+1. Wer eine Herausforderung verliert, bekommt 30 Groll gegen den Chef mal Typ mal Anteil. Bei einem kompromisslosen Volkstribun sind das 60, seine Schwelle für den Wechsel ist 50. Er wechselt in der Woche darauf und kann in der neuen Partei sofort wieder herausfordern. In Lauf 19 fordert Shaffir am 2. März 2015 Herzog heraus, wechselt am 9. März zu Meretz, fordert am 4. Mai Gal-On heraus und wechselt am 11. Mai zu Hatnua. In 4 Läufen folgen auf 46 verlorene Herausforderungen 13 Wechsel oder Austritte binnen 4 Wochen.
+2. Herausforderungen fallen auch in den Wahlkampf, 16 von 55 liegen in den 16 Wochen vor einer Knessetwahl (4 Läufe).
+3. Abwerben gleich nach der Wahl. Kulanu wirbt Peretz in 26 von 36 Läufen von der Arbeitspartei ab, meist zwei Wochen nach der Wahl 2015. Seine Summe ist bei der Arbeitspartei 27,4 und bei Kulanu 24,2 plus 5 für die Zusage eines Amts, dazu der verdeckte Wert. In den Startdaten steht Peretz Kulanu fast so nah wie der eigenen Partei. Je Lauf werden 32 bis 41 Politiker abgeworben, 15 bis 24 davon aus einer anderen Partei (jede Partei darf einmal im Jahr).
+
+Dazu aus derselben Messung. Von 5 bis 19 Herausforderungen je Lauf gewinnt der Herausforderer 2 bis 3.
