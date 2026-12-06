@@ -1268,3 +1268,224 @@ Auf dem schnellen Rechner der Nacht (Faktor 1,7) wären 14,4 Minuten etwa 8,5 Mi
 | Kerninteressen, Laune, Lagerwert der Kommunen | je Partei oder Milieu einmal statt je Gruppe |
 
 Befund am Rand. Zwei Läufe gleichzeitig brauchen auf diesem Rechner je 63 statt 42 Sekunden, er hat also weniger als zwei volle Kerne. Messung der Stellen mit uebergabe/diag/stichprobe.py.
+
+## 74 Bindung je Anteil und Flügel, Startbindung neu (Folgeauftrag zu v7, Punkt 2, Entscheidung offen, v116 bis v119)
+
+Ersetzt 65c (Bindung sammelt sich im nächsten Flügel). Die Formel gibt es im Spiel nicht mehr.
+
+### 74a Abschnitt Parteiidentifikation
+
+Alter Text
+
+Die Bindung wird für jede Gruppe aus Milieu und Anteil getrennt geführt (8 mal 4, Boykottierer haben per Definition keine).
+
+Neuer Text
+
+Die Bindung wird für jede Zelle aus Milieu, Flügel und Anteil getrennt geführt (Boykottierer haben per Definition keine). Nach jeder Wahl rückt jede Zelle für sich auf ihr Ziel zu, die in der Zelle stärkste Partei bekommt die Obergrenze, eine mit halb so vielen Stimmen die Hälfte.
+
+### 74b Abschnitt Parteiidentifikation, Startwert
+
+Alter Text
+
+Die Hauptpartei jedes Milieus steht dabei fest auf der Obergrenze, die übrigen Werte bleiben höchstens ein Viertel der Obergrenze neben der Wahlgeschichte (bei den Drusen die Hälfte).
+
+Neuer Text
+
+Geeicht wird wie bisher ein Wert je Milieu und Partei, die Hauptpartei des Milieus mit 1, die übrigen höchstens ein Viertel neben der Wahlgeschichte (bei den Drusen die Hälfte). In einem Milieu mit mehreren Flügeln wird dieser Wert vor dem Spiel einmal auf die Zellen verteilt, weil es je Flügel weder Wahlgeschichte noch Daten gibt. Je Anteil sammelt er sich in dem Flügel, dem die Partei am nächsten steht (Wert des Milieus mal exp(10 mal Nähe) (S), geteilt durch das nach Anteil der Flügel gewogene Mittel, höchstens 1). In jeder Zelle steht danach die Partei mit dem höchsten Wert auf der Obergrenze, das ist die Hauptpartei der Zelle. Mehrere Parteien können in einer Zelle auf der Obergrenze stehen.
+
+Warum. Mit einer Hauptpartei je Milieu hingen die kompromisslosen Linken mit 100 an der Arbeitspartei. Gemessen und verworfen sind drei andere Regeln. Erstens Hauptpartei je Flügel aus der Nähe allein (bei den pragmatischen Traditionellen wäre es Yesh Atid, bei den Drusen Shas). Zweitens die Werte je Flügel frei eichen (Land, 10 Städte und 5 Sektoren bewegen keinen der 9 freien Werte, Fehler 0,1360 vorher und nachher). Drittens genau eine Hauptpartei je Zelle (Meretz fiel bei den pragmatischen Linken auf 0,19 und ohne Ausgangswert auf 3,24 % unter die Hürde).
+
+Startwerte (Zeilen pragmatisch, prinzipientreu, kompromisslos, je Flügel)
+
+| Milieu, Flügel | Partei | pragmatisch | prinzipientreu | kompromisslos |
+| --- | --- | --- | --- | --- |
+| Zentrum, Friedenslager | Arbeitspartei und Hatnua | 1,00 | 1,00 | 1,00 |
+| Zentrum, Friedenslager | Meretz | 1,00 | 1,00 | 1,00 |
+| Zentrum, Friedenslager | Yesh Atid | 0,13 | 0,02 | 0,01 |
+| Zentrum, Liberale Mitte | Yesh Atid | 1,00 | 1,00 | 1,00 |
+| Zentrum, Liberale Mitte | Arbeitspartei und Hatnua | 0,42 | 0,13 | 0,01 |
+| Traditionelle, Nationaler Flügel | Likud | 1,00 | 1,00 | 1,00 |
+| Traditionelle, Nationaler Flügel | Shas | 0,66 | 0,59 | 0,19 |
+| Traditionelle, Sozialer Flügel | Shas | 1,00 | 1,00 | 1,00 |
+| Traditionelle, Sozialer Flügel | Likud | 0,15 | 0,04 | 0,05 |
+| Nationalreligiöse, Kahanisten | Otzma | 1,00 | 1,00 | 1,00 |
+| Nationalreligiöse, Hauptströmung | Otzma | 0,10 | 0,21 | 0,28 |
+
+Alle Werte stehen in daten/exakt_ar2.json (vg_fluegel), gerechnet mit uebergabe/diag/bind_fluegel_eich.py. Die Startwahl 2015 bleibt genau (Einzeltest grün).
+
+Befund, nicht behoben. Die Fortschreibung je Zelle trägt die Sammlung im Flügel wieder ab. Nach der Wahl 2015 steht Meretz im Friedenslager bei 0,83, 0,80, 0,86, im Januar 2019 bei 0,67, 0,63, 0,75, weil die Zionistische Union als Liste in jeder Zelle die stärkste ist und alle Stimmen der Liste bei beiden Partnern zählen. Shas fällt im sozialen Flügel von 1,00 auf 0,62 bis 0,81, der Likud steigt dort von 0,15 auf 0,20 bis 0,40. Meretz fehlt im April 2019 in 18 von 36 Läufen (v113 8, Grenze 9).
+
+## 75 Bindung mit Bedingung (von Pascal gewünscht, Werte S, Folgeauftrag zu v7, Punkt 3)
+
+Abschnitt Pragmatisch, prinzipientreu und kompromisslos, neuer Absatz vor „Die Teilung bestimmt auch die Wahlbeteiligung“
+
+Neuer Text
+
+Die Bindung gilt unter Bedingung. Macht eine Partei ein Zugeständnis auf einer Kernachse eines Milieus (ein Koalitionsgesetz der Partner in die Richtung, die das Milieu ablehnt und die sie selbst nicht wollte) oder tritt sie in eine Regierung des anderen Lagers ein, sinkt die Bindung an sie sofort, bei den Pragmatischen um 5 %, bei den Prinzipientreuen um 25 %, bei den Kompromisslosen um 50 % (S). Regierung des anderen Lagers heißt, die Mehrheit der Sitze der übrigen Partner gehört nicht zum Lager der Partei (Lager wie in der Verhandlung). Tolerierer zählen halb. Die Obergrenzen 50, 80 und 100 bleiben. Gilt für alle Parteien und Milieus.
+
+Warum so. Mit der Abneigung der Wähler als Maß für das andere Lager hätten Shas und UTJ in jeder Regierung des Likud Bindung verloren (Abneigung der Ultraorthodoxen gegen den Likud 1,5 Stufen). Ein Haltungswechsel aus eigenem Antrieb zählt nicht als Zugeständnis. Gemessen in v117, der Likud verlor so in 36 Läufen 259 mal Bindung in einem Milieu, Netanyahu wurde 17 statt 11 mal gestürzt.
+
+Gemessen (v119, 36 Läufe). Die Ausnahme beim Ablegen des Rats (prinzipientreue und kompromisslose Wähler verlieren ein Viertel) trifft jetzt genau diese Gruppen. Arbeitspartei 2020, Gantz 2020 und Yamina 2021 gibt es im Spiel so nicht (keine große Mittepartei, Gantz 4 bis 10 Sitze), der Bruch trifft vor allem 2024 bis 2026 das Jüdische Heim und Tkuma. Die Messung an den drei Vorbildern steht deshalb aus.
+
+## 76 Teilung ähnlicher Parteien je Zelle (Folgeauftrag zu v7, Punkt 4)
+
+Abschnitt Neue und ähnliche Parteien, Zeile Ähnliche Parteien, neuer Satz am Ende
+
+Neuer Text
+
+Gerechnet wird je Zelle aus Milieu, Flügel und Anteil. Wie stark die ähnliche Partei ist, zählt in der Zelle, und frei ist nur der Teil der Wähler, der in der Zelle nicht an die Partei gebunden ist.
+
+Warum. Gemessen (uebergabe/diag/nutzen_zelle.py). Mit dem Wert des Milieus galt Otzma bei den Kahanisten, wo sie Hauptpartei ist, zu 80 % als frei und verlor als kleinste von drei ähnlichen Parteien 0,89 Nutzen bei den Pragmatischen und 0,35 bei den Prinzipientreuen. Otzma lag dort hinter dem Jüdischen Heim.
+
+## 77 Flügel verschieben sich (von Pascal gewünscht, Ausgestaltung Entscheidung offen, Werte S, Folgeauftrag zu v7, Punkt 5)
+
+Abschnitt Wie sich die Anteile verschieben, neuer Absatz am Ende
+
+Neuer Text
+
+Auch die Anteile der Flügel eines Milieus bewegen sich, nach demselben Muster und Tempo. Jede Woche wechselt der Bruchteil 0,4 % je Punkt und Jahr vom verlierenden zum gewinnenden Flügel, die Anteile laufen zur Ruhelage zurück (die Lücke halbiert sich in 4 Jahren), die Ruhelage folgt den Erstwählern mit 2,5 % je Jahr. Die Punkte kommen aus den Stimmungen je Achse, die es schon gibt, also der Stimmung auf Sicherheit nach Anschlägen und Krieg und den Strömungen (etwa Richtung Verhandlungslösung nach einem Friedensprozess). Schlechte Lebenslagen (Wohnen, Inflation, Arbeitslosigkeit, Armut) drücken auf der Achse Wirtschaft Richtung Sozialstaat, 5 Punkte je voller Stufe Druck (S). Ein Flügel gewinnt, wenn er auf der Achse in der Richtung der Stimmung liegt. Punkte eines Flügels = Summe über die Achsen aus Gewicht der Achse im Milieu mal Stimmung mal Lage des Flügels (Mitte seines Teils der Spanne gegen die Mitte der Spanne, −1 bis 1). Kein Flügel ist einzeln eingetragen.
+
+Gemessen (ein Lauf). Kahanisten 0,120 beim Start, 0,128 Anfang 2017, 0,148 Anfang 2019, 0,157 Anfang 2022. Friedenslager 0,400, 0,397, 0,399. Sozialer Flügel 0,220, 0,218, 0,218, er wächst nicht, weil die Stimmung auf Sicherheit den nationalen Flügel stärker zieht als die Lebenslagen den sozialen.
+
+Startanteil der Kahanisten. Otzma allein im Land im Startbild 2015 bei Anteil 0,12 1,76 %, bei 0,15 1,91 %, bei 0,18 2,06 %, bei 0,20 2,17 %. Echt September 2019 1,88 %, das passt zu 0,15. Im Spiel steht der Flügel Anfang 2019 von selbst bei 0,148. Der Startwert 0,12 bleibt.
+
+## 78 Haftung für das Ressort (von Pascal entschieden, Werte S, Folgeauftrag zu v7, Punkt 7)
+
+Abschnitt Laune und Tempo, Tabelle der Auslöser, neue Zeile hinter „Lebenslagen und Kennzahlen“
+
+Neuer Text
+
+| schlechte Kennzahl im Bereich eines Ressorts | 15 mal Druck der Kennzahl im Milieu mal Gewicht der Kennzahl im Milieu | Ergebnis | die Partei, die das zuständige Ressort führt |
+
+Dazu ein Satz unter der Tabelle. Zuständig sind die Ressorts der Gesetze, mit denen sich die Kennzahl verbessern lässt, zu gleichen Teilen je Gesetz (Wohnen zu zwei Dritteln Bau, Verkehr und Infrastruktur, zu einem Drittel Finanzen, Sicherheit je zur Hälfte Verteidigung und Amt des Ministerpräsidenten). Ein Ressort ohne Halter führt der Regierungschef. Bei der Wahl zählt der Ärger mit dem Nutzen je Punkt Laune wie bei der Partei des Regierungschefs. Gilt für alle Ressorts und Parteien.
+
+Gemessen. Kulanu führt im Spiel nach der Wahl 2015 Finanzen und Bau, die Haftung für das Wohnen beträgt 12,5 bis 14 Punkte über alle Milieus, im Nutzen etwa 0,08 im Zentrum und in der Peripherie und 0,04 bei den Traditionellen. Kulanu im April 2019 Mitte 11 Sitze (v118 ohne Haftung 10, echt 4). Der Likud haftet für die Sicherheit mit 14 bis 30 Punkten, mehr als Kulanu für das Wohnen. Likud April 2019 Mitte 27 (v118 30), in v119 sind aber auch die Punkte 5 und 8 und die Änderung bei den Kahanisten neu, der Anteil der Haftung ist nicht einzeln gemessen (Schalter KT_AUS=haftung). Wahlen 2019 bis 2022 Mitte 2 wie vorher. Gegenvorschlag, Entscheidung offen: gehaftet wird nur für die Verschlechterung gegen den Stand beim Amtsantritt, nicht für den Stand selbst. Die Sicherheitslage steht im Spiel dauernd bei etwa 50, der Halter der Verteidigung haftet so immer.
+
+## 79 Bonus für den amtierenden Ministerpräsidenten (von Pascal entschieden, Wert S, Folgeauftrag zu v7, Punkt 8)
+
+Abschnitt Chef, Abstimmung über den Vorsitz, neuer Satz
+
+Neuer Text
+
+Ein amtierender Ministerpräsident bekommt in der Abstimmung über den Vorsitz 15 Punkte Zustimmung in jeder Gruppe (S, so viel wie nach einem Wahlsieg höchstens), weil die Partei mit ihm das Amt verlöre. Gilt für jeden, der das Amt hält.
+
+Gemessen. Netanyahu gestürzt in 1 von 36 Läufen (v118 ohne den Bonus 8, v113 9, echt keinmal).
+
+## 80 Kahanisten und Otzma (Folgeauftrag zum Zwischenbericht v8-1, Vorschlag von Pascal und dem anderen Claude, Entscheidung offen)
+
+### 80a Positionen der Parteien, Achse Religion, Zeile Otzma
+
+Alter Text
+
+| Otzma | +65 | seit der Trennung von Yachad +55, mehr Religion im Staat. Yishais ultraorthodoxe Wähler gehören jetzt zu Yachad (Religion +80) |
+
+Neuer Text
+
+| Otzma | +65 | seit dem 6. Dezember 2026 +80 (S), Staat nach der Halacha, mindestens so hoch wie Tkuma (+75). Von den Ultraorthodoxen trennen sie Nation (Otzma 100, UTJ 50, Shas 55) und Sicherheit, nicht die Religion |
+
+### 80b Tabelle Flügel aus 65b, Zeilen der Nationalreligiösen
+
+Alter Text
+
+| Nationalreligiöse | Religiöser Zionismus | 0,88 | 0 | + | + | 0 | + | S 0 bis 0,8, N 0 bis 0,8 |
+| Nationalreligiöse | Radikale Rechte | 0,12 (S) | 0 | 0 | + | + | + | S 0,8 bis 1, N 0,7 bis 1, F 0,6 bis 1, R 0 bis 0,6 |
+
+Neuer Text
+
+| Nationalreligiöse | Hauptströmung | 0,88 | 0 | + | + | 0 | + | S 0 bis 0,8, N 0 bis 0,8 |
+| Nationalreligiöse | Kahanisten | 0,12 (S) | 0 | + | + | + | + | S 0,8 bis 1, N 0,7 bis 1, F 0,6 bis 1 |
+
+In 65 bis 73 heißen die Flügel noch Religiöser Zionismus und Radikale Rechte, gemeint sind Hauptströmung und Kahanisten.
+
+Gemessen (Startbild, ohne Ausgangswert, jede Partei allein, Anteil von Otzma in %)
+
+| Gruppe | vorher | nachher |
+| --- | --- | --- |
+| Traditionelle, nationaler Flügel, pragmatisch | 0,2 | 0,2 |
+| Traditionelle, sozialer Flügel, pragmatisch | 0,0 | 0,0 |
+| Ultraorthodoxe, pragmatisch | 0,8 | 0,9 |
+| Kahanisten pragmatisch, prinzipientreu, kompromisslos | 18,6, 37,7, 62,9 | 17,3, 25,0, 58,0 |
+| Kahanisten zusammen, Otzma gegen Jüdisches Heim | 39,0 gegen 28,1 | 31,0 gegen 33,8 |
+| Otzma allein im Land mit Ausgangswert | 1,74 | 1,76 |
+
+Kritisch. Otzma gewinnt bei Traditionellen und Ultraorthodoxen nichts zurück, das Problem mit Marzel kommt nicht wieder. Aber bei den Kahanisten liegt Otzma jetzt knapp hinter dem Jüdischen Heim. Mit Religion als harter Achse rückt der Flügel an Tkuma (Religion +75) und das Jüdische Heim (+55), die Prinzipientreuen stehen bei Religion +55, Otzma bei +80. Die Bindung von Tkuma und dem Jüdischen Heim an die prinzipientreuen Kahanisten steigt von 0,76 auf 0,99. Gegenvorschlag geprüft, die Kahanisten in die obere Hälfte der Spanne bei der Religion setzen (Mitte 65, 70, 75), bringt 32,0 gegen 33,5 und ist nicht gebaut.
+
+## 81 Feste Prüfung, zu Hause und wer wählt wen (Folgeauftrag zu v7, Punkte 4 und 11, kein Doc-Text, Prüfskript)
+
+uebergabe/diag/richtung_pruefung.py, als Test tests/test_richtung.py. Der Test ist rot, das ist der Befund.
+
+Zu Hause (Entscheidung von Pascal). Eine Partei ist in jedem ihrer Zielmilieus zu Hause, und zwar in dem Flügel, dem sie am nächsten steht. Für alle gleich gerechnet.
+
+| Prüfung | Ergebnis | Wertung |
+| --- | --- | --- |
+| Otzma im Flügel Hauptströmung (alte Umkehrung) | entfällt, Otzma ist bei den Kahanisten zu Hause | erledigt |
+| Jüdisches Heim bei den Traditionellen, nationaler Flügel | 3,7, 0,8, 0,6 % | bleibt. Ursache ist nicht die Geometrie, das Jüdische Heim hat dort keine Wahlgeschichte und keine Bindung, der Likud steht bei den Kompromisslosen mit 100 bei 98 % |
+| Arbeitspartei im Friedenslager als gemäßigte Partei | 31,5, 44,6, 39,8 % | neu. Sie soll bei den Kompromisslosen schwächer sein als bei den Pragmatischen. Ursache ist die Bindung der Liste, Partner bekommen den Wert des stärksten, Hatnua steht bei den kompromisslosen Linken bei 0,98 |
+| Friedenslager pragmatisch, Arbeitspartei vorn | Arbeitspartei 31,5, Meretz 24,7, Hatnua 22,9 | passt |
+| Friedenslager kompromisslos, Meretz vorn | Meretz 42,9, Arbeitspartei 39,8 | passt knapp |
+| Liberale Mitte, Yesh Atid, Kulanu und Hatnua vorn | Yesh Atid 60,1, Arbeitspartei 14,0, Hatnua 8,5, Kulanu 7,1 | Abweichung |
+| Nationalreligiöse pragmatisch (ganzes Milieu) | Jüdisches Heim 32,7, Likud 29,6, Tkuma 20,8, Otzma 6,4 | passt |
+| Nationalreligiöse prinzipientreu | Jüdisches Heim 46,3, Tkuma 25,4, Likud 22,3, Otzma 5,1 | passt |
+| Nationalreligiöse kompromisslos | Jüdisches Heim 46,6, Tkuma 34,4, Likud 9,5, Otzma 9,1 | Abweichung, Abstand Tkuma zum Jüdischen Heim 12 Punkte (Schwelle 10, S), Otzma 0,4 Punkte hinter dem Likud |
+| Kahanisten, Otzma vorn | Otzma 31,0, Jüdisches Heim 33,8 | Abweichung seit 80, vorher 39,0 gegen 28,1 |
+
+Die Nationalreligiösen werden für das ganze Milieu gewertet, beide Flügel nach Anteil zusammen. Schwellen (S). Viel Abstand höchstens die Hälfte, mit Abstand höchstens drei Viertel, knapp vor oder gleich höchstens 2 Punkte dahinter, ähnlich höchstens 10 Punkte auseinander, kaum höchstens 10 %.
+
+Ursache der Abweichung in der liberalen Mitte, gemessen (Nutzen bei den Pragmatischen). Die Arbeitspartei bekommt als zweite Bewerberin um das Amt 0,31 (Wahl des Regierungschefs), Hatnua verliert allein angetreten 0,31 durch die Teilung mit der Arbeitspartei, und Kulanu steht bei Religion (−10 gegen −55) und Sicherheit (+30 gegen −14) weiter weg als die Arbeitspartei (Nähe −0,34 gegen −0,18). Das Zentrum ist kein Zielmilieu von Kulanu. Entscheidung offen, ob die Erwartung für diese Zeile so bleibt.
+
+## 82 Gemessen, Likud und Shas, Startwahl, arabische Listen (Folgeauftrag zu v7, Punkte 6, 9, 10, ohne Änderung)
+
+### Likud und Shas bei den Traditionellen am Startbild 2015 (uebergabe/diag/likud_shas.py)
+
+| Ort | Traditionelle | Likud echt | Likud Modell | Shas echt | Shas Modell | Likud durch Shas echt | Modell |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Sektor Entwicklungsstädte | 40 % | 38,3 | 40,3 | 14,9 | 6,4 | 2,6 | 6,3 |
+| Jerusalem | 23 % | 24,5 | 20,8 | 12,1 | 12,6 | 2,0 | 1,6 |
+| Tel Aviv-Jaffa | 22 % | 18,4 | 16,0 | 4,0 | 2,8 | 4,7 | 5,6 |
+| Rischon LeZion | 34 % | 30,5 | 25,7 | 3,0 | 4,8 | 10,1 | 5,4 |
+| Petach Tikwa | 34 % | 28,5 | 26,3 | 5,7 | 5,8 | 5,0 | 4,5 |
+| Netanja | 41 % | 34,0 | 32,8 | 8,0 | 6,3 | 4,3 | 5,2 |
+| Haifa | 27 % | 21,0 | 22,7 | 2,3 | 4,0 | 9,3 | 5,7 |
+| Aschdod | 34 % | 32,0 | 30,6 | 10,7 | 8,1 | 3,0 | 3,8 |
+| Be'er Scheva | 39 % | 38,3 | 35,0 | 6,5 | 6,3 | 5,9 | 5,5 |
+| Sektor Ultraorthodoxe | 0 % | 2,3 | 2,7 | 26,6 | 32,4 | | |
+
+In den Städten stimmt das Verhältnis (im Mittel echt 5,5, Modell 4,7, in vier Städten ist Shas im Modell zu stark, in vier zu schwach). Im Sektor Entwicklungsstädte fehlen Shas 8,5 Punkte, im Sektor Ultraorthodoxe hat sie 5,8 zu viel. Nicht berichtigt. Mehr sozialer Flügel im ganzen Land machte die Städte schlechter, die Flügel gelten landesweit. Gegenvorschlag, Anteil des sozialen Flügels je Region (Entscheidung offen).
+
+### Wohin der Likud bis 2019 verliert (uebergabe/diag/likud_weg.py, 6 Läufe, Umfragebild Juni 2015 und Januar 2019, Punkte aller Stimmen)
+
+| Milieu | Likud neu 2015 | 2019 | Likud v111 2015 | 2019 | Shas neu 2015 | 2019 |
+| --- | --- | --- | --- | --- | --- | --- |
+| Traditionelle | 13,10 | 13,63 | 12,70 | 12,58 | 2,61 | 2,85 |
+| Säkulare Peripherie | 3,18 | 4,10 | 2,62 | 2,49 | | |
+| Nationalreligiöse | 1,29 | 1,39 | 0,67 | 0,36 | | |
+| Russischsprachige | 0,73 | 1,09 | 0,36 | 0,47 | | |
+| Summe | 18,64 | 20,58 | 16,71 | 16,24 | 5,88 | 6,44 |
+
+Zwischen den Wahlen verliert der Likud im neuen Stand keine Wähler, er gewinnt 1,9 Punkte (v111 minus 0,5). Bei den Traditionellen bleibt das Verhältnis zu Shas (5,0 und 4,8). Der Abstand zum echten Wert entsteht am Wahltag und im Parteiensystem. In einem zerlegten Lauf sinkt der Zusatz des Likud (Amt, Laune, Haftung) vom Wahltag 2015 zum Wahltag 2019 um 0,15 bis 0,17, seine Chance auf das Amt von 0,47 auf 0,40. Und die Umgebung ist eine andere als echt. In den sechs Läufen hält Kulanu im April 2019 8 bis 15 Sitze (echt 4), die Arbeitspartei mit oder ohne Hatnua 13 bis 23 (echt 6), Gantz tritt in einem Lauf an und holt 5 (echt 35). Der Likud bleibt außerhalb des Bands, April 2019 Mitte 27, echt 35. Ursache nicht behoben.
+
+### Startwahl 2015 (36 Läufe v119)
+
+| Liste | echt | häufigster Wert | Läufe genau | Spanne |
+| --- | --- | --- | --- | --- |
+| Zionistische Union | 24 | 24 | 14 | 21 bis 29 |
+| Likud | 30 | 30 und 31 | 13 und 14 | 27 bis 36 |
+| Vereinte Liste | 13 | 14 | 1 | 13 bis 14 |
+| Kulanu | 10 | 9 | 5 | 8 bis 10 |
+| Meretz | 5 | 4 | 11 | 4 bis 5 |
+| Yesh Atid | 11 | 11 | 22 | 9 bis 13 |
+
+Die Zionistische Union liegt in der Mitte bei 24 (in v113 genauso, 16 von 36 Läufen genau), in 4 Läufen bei 22 oder weniger. Ohne Spiel trifft die Startwahl jede Liste genau (Einzeltest). Im Spiel liegen Vereinte Liste (+1), Kulanu (−1) und Meretz (−1) in den meisten Läufen einen Sitz daneben. Woher die Streuung der Zionistischen Union und die drei festen Abweichungen kommen, ist nicht gemessen.
+
+### Arabische Listen (36 Läufe v119)
+
+| | Spiel | echt |
+| --- | --- | --- |
+| April 2019, eine Liste zu viert | 18 von 36 | nein |
+| April 2019, Hadash allein und die anderen drei zusammen | 18 von 36 | nein |
+| April 2019, zwei Listen zu zweit | 0 von 36 | ja (Hadash mit Ta'al, Ra'am mit Balad) |
+| Sitze April 2019, Mitte | 14 | 10 |
+| 2026, eine Liste zu viert | 21 von 36 | |
+| Sitze 2026, Mitte | 14 | 19 (Ziel des Verlaufstests) |
+
+Warum die Liste hält. In den 22 Läufen mit einer Wahl zwischen 2016 und April 2019 steht bei der letzten Aufstellung davor in 7 Läufen die Liste zu viert, und alle vier nennen als Grund die Hürde. In 15 Läufen ist sie in Hadash und die drei anderen zerfallen. Die Teilung von 2019 (Ta'al verlangt mehr Plätze und geht, danach Hadash mit Ta'al und Ra'am mit Balad) kommt im Spiel nicht vor, es gibt nie zwei Listen zu zweit. Warum Ta'al nicht zu Hadash geht, ist nicht gemessen. 2026 ist nicht weiter untersucht.
