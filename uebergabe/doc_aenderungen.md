@@ -1520,7 +1520,7 @@ Neuer Text
 
 | Kennzahl im Bereich eines Ressorts verschlechtert sich | 15 mal (Druck der Kennzahl im Milieu heute minus Druck an dem Tag, an dem die Partei das Ressort übernahm, mindestens 0) mal Gewicht der Kennzahl im Milieu | Ergebnis | die Partei, die das zuständige Ressort führt |
 
-Gemessen (6 Läufe, Januar 2019). Kulanu haftet für das Wohnen mit 0 bis 5,7 Punkten über alle Milieus (vorher 12,5 bis 14), der Likud für die Sicherheit je nach Lauf mit 11 bis 24. Likud April 2019 Mitte 29,5 (v119 27).
+Gemessen (6 Läufe, Januar 2019). Kulanu haftet für das Wohnen mit 0 bis 5,7 Punkten über alle Milieus (vorher 12,5 bis 14), der Likud für die Sicherheit in einem verfolgten Lauf je nach Zeitpunkt mit 11 bis 24. Likud April 2019 Mitte 29,5 (v119 27).
 
 ## 85 Ansehen der Minister folgt den Kennzahlen ihres Ressorts (von Pascal entschieden, Wert S, Folgeauftrag zu v8, Punkt 3)
 
@@ -1562,7 +1562,7 @@ Kulanu im Startbild 2015 zum Vergleich. Kulanu hat ebenfalls keine Bindung und e
 
 Warum die Wähler der Arbeitspartei nicht kommen, gemessen.
 
-1. Die pragmatischen kommen zum Teil. Friedenslager pragmatisch Gantz 12,5 %, Arbeitspartei 21,9 %, liberale Mitte pragmatisch Gantz 16,7 %, Arbeitspartei 14,9 %.
+1. Die pragmatischen kommen zum Teil. Friedenslager pragmatisch Gantz 12,5 %, Arbeitspartei 21,9 %, liberale Mitte pragmatisch Gantz 16,7 %, Arbeitspartei 14,9 % (die Werte der Arbeitspartei aus der Messung vor der Berichtigung).
 2. Die prinzipientreuen und kompromisslosen Linken kommen nicht, Gantz steht ihnen fern (Nähe −0,93 und −1,36, Sicherheit +30 gegen −45 und −58 im Friedenslager) und die Arbeitspartei hat dort die volle Bindung (0,70 und 0,88). Das passt zu echt, Arbeitspartei und Meretz hielten 2019 zusammen 10 Sitze, etwa die Größe des Friedenslagers.
 3. Der Überschuss der Arbeitspartei kommt aus der liberalen Mitte und den anderen Milieus. Dort ist ihre Bindung seit 2015 gewachsen (liberale Mitte beim Start 0,42 und 0,13, Anfang 2017 0,67 und 0,50), weil die Zionistische Union 2015 dort stark war, und sie bekommt als zweitstärkste Liste den Bonus für das Amt. Solange sie Zweite ist, bleibt sie es. Die Liste mit der Arbeitspartei hält im April 2019 in der Mitte 20 Sitze (echt 6).
 
