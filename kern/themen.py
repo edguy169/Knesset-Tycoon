@@ -267,7 +267,11 @@ def verdruss_listen(s, alte_listen, neue_listen, letzte_wahl, regierung_parteien
         alt = [tuple(sorted(ps)) for ps in alte_listen.values() if len(ps) > 1]
         neu = [tuple(sorted(ps)) for ps in neue_listen.values()]
         for L in alt:
-            if L not in neu: v += 30 * sum(ma[m][idx[p]] for p in L if p in idx)
+            if L in neu: continue
+            # Entscheidung K (Folgeauftrag zu v12). Verdruss nur, wenn nach dem Zerfall mindestens zwei Teile der alten Liste antreten
+            aus_ = getattr(s, "verzicht", None) or ()
+            teile_ = {x for x in neu for p in L if p in x and p not in aus_}
+            if len(teile_) >= 2 or "verdruss_bruch" in W._os_aus(): v += 30 * sum(ma[m][idx[p]] for p in L if p in idx)
         for L in neu:
             if len(L) > 1 and L not in alt and all(any(p in x for x in alte_listen.values() if len(x) == 1) or True for p in L):
                 if not any(set(L) <= set(x) for x in alte_listen.values()): v -= 15 * sum(ma[m][idx[p]] for p in L if p in idx)

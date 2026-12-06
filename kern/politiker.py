@@ -655,7 +655,9 @@ def herausforderungen(s, rnd):
             if w is True or (isinstance(w, int) and w >= nw): continue       # wartet bis zur nächsten Wahl
             t = p["typ"]; q = 0.0
             if t == "Egoist" and p["bek"] >= 0.8 * ch["bek"] and (schwach or ch["bel"] < p["bel"]): q = .25
-            elif t == "Volkstribun" and p["bel"] >= ch["bel"] + 10: q = .10
+            # Entscheidung N (Folgeauftrag zu v12). Ist der Chef schwach, reicht dem Volkstribun wie Egoist und Karrierist, dass er
+            # beliebter ist als der Chef, sonst 10 Punkte über ihm. Vorbild Peretz 2017. Schalter KT_AUS=tribun_schwach
+            elif t == "Volkstribun" and (p["bel"] >= ch["bel"] + 10 or (schwach and p["bel"] > ch["bel"] and "tribun_schwach" not in W._os_aus())): q = .10
             elif t == "Überzeugter" and p["groll_partei"].get(partei, 0) >= 60 and p["bek"] >= 50: q = .10
             elif t == "Karrierist" and (schwach or ch["bel"] < p["bel"]) and p is favorit and pw(p) >= 0.8 * pw(ch): q = .15
             elif t == "Strippenzieher" and p["bek"] >= 40:
@@ -1194,6 +1196,7 @@ def _chance_reg(s, partei):
     if f and (f in _V.KANDIDAT or any(_V.LAGER.get((f, k)) for k in _V.KANDIDAT)): return 0.5
     return 0.2
 
+GRENZE_POLITIKER = {"kern": {"prag": 60, "prinz": 40}, "neben": {"prag": 70, "prinz": 50}}   # (S) Entscheidung M
 def summe_beitritt(s, p, partei, angebot=0.0):
     """v338 (Lücke 39, Doc Summe beim Beitritt). None heißt, er kommt nicht (Groll ab 30, Milieu −1 oder −2 außer Pragmatische)."""
     if partei not in A.POS or p["groll_partei"].get(partei, 0) >= 30: return None
@@ -1211,7 +1214,17 @@ def summe_beitritt(s, p, partei, angebot=0.0):
         ak = ANT_KURZ.get(p["anteil"], "prinz")
         for a in "SNRWF":
             gw_ = W.M.D["gewichte"][m].get(a, 0); st_ = "kern" if gw_ >= 30 else ("neben" if gw_ >= 20 else None)
-            if st_ and abs(A.POS[partei][a] - p["pos"][a]) > _MM.SCHMERZ[st_][ak]: return None
+            if not st_: continue
+            dist_ = abs(A.POS[partei][a] - p["pos"][a])
+            # Entscheidung M (Folgeauftrag zu v12). Für den Wechsel eines Politikers in eine andere Partei gelten engere Grenzen als
+            # für Wähler, Pragmatische 60, Prinzipientreue 40 auf Kernachsen, je 10 mehr auf Nebenachsen (S), Kompromisslose nur, wenn
+            # die Partei in der Spanne ihres Milieus liegt. Die eigene Partei und die Schmerzgrenzen der Wähler bleiben wie bisher
+            if partei != p.get("partei") and "grenze_politiker" not in W._os_aus():
+                if ak == "kompr":
+                    sp_ = W.M.D["spannen"].get(m, {}).get(a)
+                    if sp_ and not (sp_[0] <= A.POS[partei][a] <= sp_[1]): return None
+                elif dist_ > GRENZE_POLITIKER[st_][ak]: return None
+            elif dist_ > _MM.SCHMERZ[st_][ak]: return None
     naehe = max(-20.0, min(20.0, 20 * (1 - d / 50))) * INHALT_TYP.get(p["typ"], 1)
     s_ = naehe + 5 * rel
     f = FRAKTION_DER_PARTEI.get(partei); sitze = _V.SITZE.get(f, 0) if f else 0

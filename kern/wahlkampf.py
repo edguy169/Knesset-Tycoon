@@ -254,6 +254,15 @@ def kalibrieren(s):
     for _ in range(30):   # v338 (Befund 106) mehr Schritte, der Bonus für das Amt verschiebt die Ausgangswerte stärker
         if W.eich_schritt(ziel) <= W.EICH_TOLERANZ: break
     W.ZUSATZ = _zus_alt
+    # Folgeauftrag zu v12, Punkt 1. Die Eichung rechnet den Stand vom Januar, bis zur Wahl im März verschieben Wahlkampf, Ereignisse und
+    # die gemessenen Umfragen das Ergebnis. Der gemessene mittlere Versatz je Liste (daten/eich_wahltag.json, aus
+    # uebergabe/diag/eich_wahltag.py) kommt hier dazu, damit die Startwahl im Mittel das echte Ergebnis trifft. Schalter eich_wahltag
+    if "eich_wahltag" not in W._os_aus():
+        try:
+            import json as _je, os as _oe
+            for L_, v_ in _je.load(open(_oe.path.join(W._DATEN, "eich_wahltag.json"), encoding="utf-8")).items():
+                if L_ in W.ASC_START: W.ASC_START[L_] += v_
+        except FileNotFoundError: pass
     W.PARTEI_ASC.clear(); W.PARTEI_ASC.update(W._partei_asc())
     if reset._SNAP is not None:
         reset._SNAP[0][("W", "PARTEI_ASC")] = copy.deepcopy(W.PARTEI_ASC); reset._SNAP[0][("W", "ASC_START")] = copy.deepcopy(W.ASC_START)

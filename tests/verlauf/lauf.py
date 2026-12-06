@@ -76,9 +76,13 @@ def main(sw):
     # Herkunft neuer Chefs und Minderheitsregierungen (Folgeauftrag zu v11, Punkte 0 und F)
     from kern import politiker as _POh
     herkunft0 = {p_["name"]: p_["partei"] for p_ in s.politiker}; chefs_alt = {p_["partei"]: p_["name"] for p_ in s.politiker if p_.get("chef") and p_["partei"]}
-    neue_chefs = []; mind = {}
+    neue_chefs = []; mind = {}; letzte_partei = {p_["name"]: p_["partei"] for p_ in s.politiker if p_["partei"]}; wechsel = []
     while s.datum < D(2026, 12, 28):
         for p_ in s.politiker:
+            if p_["partei"] and p_["status"] == "aktiv":   # Parteiwechsel (Folgeauftrag zu v12, M), auch über eine Zeit ohne Partei
+                v_ = letzte_partei.get(p_["name"])
+                if v_ and v_ != p_["partei"]: wechsel.append([s.datum.isoformat(), p_["name"], v_, p_["partei"]])
+                letzte_partei[p_["name"]] = p_["partei"]
             if p_.get("chef") and p_["partei"] and p_["status"] == "aktiv" and chefs_alt.get(p_["partei"]) != p_["name"]:
                 chefs_alt[p_["partei"]] = p_["name"]; neue_chefs.append([s.datum.isoformat(), p_["partei"], p_["name"], herkunft0.get(p_["name"])])
         if s.regierung.get("koalition") and s.regierung.get("tolerierer") and not s.regierung.get("geschaeftsfuehrend"):
@@ -141,7 +145,7 @@ def main(sw):
                 L = [k for k in sitze if partei in k.split("+") or (partei == "Awoda" and k == "Zionistische Union")]
                 out.append([d, sitze[L[0]] if L else 0, L[0] if L else ""])
         return out[::3]   # jeder dritte Termin, etwa vierteljährlich
-    res["beliebtheit_chefs"] = bel; res["neue_chefs"] = neue_chefs; res["minderheit_wochen"] = mind
+    res["beliebtheit_chefs"] = bel; res["neue_chefs"] = neue_chefs; res["parteiwechsel"] = wechsel; res["minderheit_wochen"] = mind
     # Umfragen aller Listen je Halbjahr 2016 bis 2018 (Folgeauftrag zu v10, A), Mittel der Termine, gemeinsame Listen unter ihrem Namen
     hj = {}
     for d, sitze in s.umfragen:

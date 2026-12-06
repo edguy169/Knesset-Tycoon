@@ -188,6 +188,7 @@ def programm_gesetze(f, halter, kopf):
 
 SPAN = json.load(open(_DATEN + "/spannen.json", encoding="utf-8"))
 _AQ = {}   # Laufzeit: Ärger je Partner und Milieu, hängt nicht an der eigenen Fraktion. Schlüssel sind alle Eingaben, das Ergebnis ist gleich
+AERGER_KI = "aerger_gleich" in (_os.environ.get("KT_AUS") or "").split(",")
 def aerger_sitze(f, andere):
     """Identität (Verhältnis der Milieus) und Sache (Partner außerhalb der Spanne auf Kern- und Nebenachsen des Milieus)."""
     zs = WZ[FRAKTIONEN[f][2]]; s = 0.0
@@ -206,7 +207,10 @@ def aerger_sitze(f, andere):
                     return min(1.0, d / 50) if abst_ else (1.0 if d > 0 else 0.0)
                 sach = sum(lvl * aus(a, lo, hi) for a, (lo, hi, lvl) in SPAN[m].items() if lvl)
                 # v338 (Lücke 285) dazu je Kerninteresse des Milieus, dem die Haltung des Partners entgegensteht, eine Stufe Sache
-                sach += sum(1 for (g_, (mils_, hm_)), gegen_ in zip(KI_MIL.items(), hq_) if gegen_ and m in mils_)
+                # Entscheidung J (Folgeauftrag zu v12). Die Erwartung ist dieselbe Rechnung wie die Wirkung im Wählermodell
+                # (milieus._stufen_gegen). Dort gibt es diese Stufe je Kerninteresse nicht, sie hat die Erwartung etwa verdoppelt
+                # (Union 13,2 Stufen erwartet, 5,6 in der Wirkung). Schalter KT_AUS=aerger_gleich stellt die alte Erwartung her
+                if AERGER_KI: sach += sum(1 for (g_, (mils_, hm_)), gegen_ in zip(KI_MIL.items(), hq_) if gegen_ and m in mils_)
                 vec.append((r, sach))
             if len(_AQ) > 5000: _AQ.clear()
             _AQ[key_] = vec

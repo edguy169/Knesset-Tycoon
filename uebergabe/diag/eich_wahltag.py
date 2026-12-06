@@ -1,0 +1,20 @@
+"""Eichung des Ausgangswerts auf den Wahltag (Folgeauftrag zu v12, Punkt 1). Misst über mehrere Läufe das mittlere Ergebnis der Startwahl je
+Liste gegen das echte Ergebnis 2015 und schreibt den Versatz nach daten/eich_wahltag.json (wird auf den vorhandenen addiert).
+Aufruf je Lauf: PYTHONHASHSEED=0 python3 uebergabe/diag/eich_wahltag.py lauf N  (gibt die Anteile aus)
+Danach:         python3 uebergabe/diag/eich_wahltag.py sammeln DATEI           (liest die Ausgaben und schreibt die Datei)"""
+import sys, json, math, os, datetime
+if sys.argv[1] == "lauf":
+    sys.path.insert(0, '.')
+    from kern import spiel, waehler as W
+    s = spiel.neues_spiel(int(sys.argv[2]))
+    while s.datum < datetime.date(2015, 3, 23): spiel.woche(s)
+    print("##" + json.dumps({"a": s.wahl_anteile, "z": W.ZIEL_2015, "w": [x for d, x in s.chronik if x.startswith("Knessetwahl")][0]}))
+else:
+    R = [json.loads(l[2:]) for l in open(sys.argv[2]) if l.startswith("##")]
+    p = "daten/eich_wahltag.json"; alt = json.load(open(p)) if os.path.exists(p) else {}
+    neu = {}
+    for L, z in R[0]["z"].items():
+        m = sum(r["a"].get(L, 0.0) for r in R) / len(R)
+        d = 0.7 * math.log(max(z, 1e-9) / max(m, 1e-9)) if abs(z - m) > 0.0003 else 0.0
+        neu[L] = round(alt.get(L, 0.0) + d, 4); print(f"{L:20s} echt {100 * z:5.2f} Mittel {100 * m:5.2f} Versatz {neu[L]:+.3f}")
+    json.dump(neu, open(p, "w"), ensure_ascii=False, indent=1)

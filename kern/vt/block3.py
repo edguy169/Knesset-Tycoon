@@ -84,13 +84,21 @@ SACHE = "--ohnesache" not in sys.argv
 
 VERDRUSS_WIRK = 0.27   # (Ü) Anteil der Beteiligung über der Untergrenze im Mittel der Milieus, (b0 − Untergrenze) / b0
 
+import os as _osv
+VERDRUSS_ALT = "verdruss_bruch" in (_osv.environ.get("KT_AUS") or "").split(",")
 def _verdruss_faktor(L):
     """v338 (Lücke 273, Doc Verdruss) statt eines pauschalen Lagerbonus wirkt die Verdrussregel auf die Beteiligung. Vereinigung von
     Parteien, die zuletzt getrennt antraten, −15 Verdruss, Zerfall einer alten gemeinsamen Liste +30 (Ü als Faktor auf die Stimmen)."""
     f = 1.0; Ls = set(L)
     alt = [set(a) for a in ALT_LISTEN if len(a) > 1]
     if len(L) > 1 and not any(Ls <= a for a in alt): f *= 1 + 0.15 * VERDRUSS_WIRK
-    if any((Ls & a) and not (a <= Ls) for a in alt): f *= 1 - 0.30 * VERDRUSS_WIRK
+    # Entscheidung K (Folgeauftrag zu v12). Verdruss über den Zerfall nur, wenn danach beide Teile antreten. Wer bricht, rechnet mit der
+    # Entscheidung des Partners an der Hürde, ab 80 % Chance zu scheitern tritt der nicht allein an (dieselbe Schwelle wie beim Verzicht
+    # in kern/buendnis.py). Vorbild Vereinte Liste 2019, Gegenprobe Union 2019. Schalter KT_AUS=verdruss_bruch
+    def _tritt_an(q):
+        try: return pfall(V[q], q) < 0.80
+        except Exception: return True
+    if any((Ls & a) and not (a <= Ls) and (VERDRUSS_ALT or any(_tritt_an(q) for q in a - Ls if q in V)) for a in alt): f *= 1 - 0.30 * VERDRUSS_WIRK
     return f
 
 def ausschluss(p, andere):
