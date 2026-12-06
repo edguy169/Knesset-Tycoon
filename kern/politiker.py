@@ -438,7 +438,10 @@ def zustimmung(p, m, a_kurz, groll=0.0, stripp=False, partei=None):
     # wurde im Mittel 1,6 mal je Lauf gestürzt, Netanyahu in 12 von 18 Läufen (echt nie)
     # Entscheidung W (Folgeauftrag zu v14). In der Abstimmung über den Vorsitz zählt Bekanntheit einfach und Beliebtheit dreifach (S),
     # statt des Politikerwerts (3 mal Bekanntheit plus 2 mal Beliebtheit). Unter Parteimitgliedern kennt man alle. Schalter vorsitz_wert
-    wert_ = pw(p) if "vorsitz_wert" in W._os_aus() else (p["bek"] + 3 * p["bel"]) * 5 / 4
+    # Entscheidung Z a (Folgeauftrag zu v15). Die Beliebtheit zählt nur so weit, wie einer bekannt ist, Unbekannte sind weder beliebt
+    # noch verhasst. Ansehen = 50 + (Beliebtheit − 50) mal Bekanntheit durch 100 (S), Bekanntheit einfach, Ansehen dreifach
+    ans_ = 50 + (p["bel"] - 50) * p["bek"] / 100 if "ansehen_bek" not in W._os_aus() else p["bel"]
+    wert_ = pw(p) if "vorsitz_wert" in W._os_aus() else (p["bek"] + 3 * ans_) * 5 / 4
     z = wert_ / 5 + (20 if p["milieu"] == m else 0) + (10 if ANT_KURZ.get(p["anteil"]) == a_kurz else 0) - groll / 2
     return z + (10 if stripp else 0) + naehe_gruppe(p, m, partei)
 
@@ -503,6 +506,8 @@ def abstimmung(s, partei, a, b, rnd, abzug=True):
         # Umfragebilanz (Folgeauftrag zu v10, Punkt 1). Ist der Chef nach den Umfragen schwach (Schnitt ein Viertel unter dem letzten
         # Ergebnis), zieht jeder in den Umfragen verlorene Sitz 1 Punkt ab, höchstens 15 (S), Spiegelbild der Wahlbilanz. Vorher
         # entschied allein der Politikerwert, ein Chef mit Bekanntheit 90 gewann jede Abstimmung, auch nach 11 verlorenen Sitzen
+        # Z b geprüft (Folgeauftrag zu v15). Der Stand der Umfragen steht seit 104 auch in der Beliebtheit, dort aber nur mit 0,5 je
+        # Sitz. Die Überschneidung ist klein (etwa 3 von bis zu 15 Punkten), die Umfragebilanz bleibt deshalb an
         if abzug and "umfrage_bilanz" not in W._os_aus():
             from . import beliebtheit as _BLv; bil -= min(15.0, _BLv.umfrage_verlust(s, partei))
         za = zustimmung(a, m, an, gg, partei=partei) + bil + mp + rnd.uniform(-5, 5); zb = zustimmung(b, m, an, 0, b["typ"] == "Strippenzieher", partei=partei) + rnd.uniform(-5, 5)
@@ -992,7 +997,11 @@ def gruendungen(s, rnd):
             kern = [a for a, g in W.M.D["gewichte"].get(p["milieu"], {}).items() if g >= 30] or ["S"]
             if any(all(abs(A.POS[_V.HAUPT[f]][a] - p["pos"][a]) <= 20 for a in kern) for f in _V.F if _V.SITZE.get(f) and _V.HAUPT.get(f) in A.POS): continue
         wert = gruend_wert(p)
-        if wert <= 20 or rnd.random() > wochen_chance(0.5): continue   # (S) Entschluss verteilt über das Jahr
+        # Folgeauftrag zu v15, Punkt 1 (Vorschlag, Entscheidung offen). Die Chance auf den Entschluss im Jahr steigt mit dem Wert der
+        # eigenen Partei, 50 % an der Schwelle 20 bis 100 % ab Wert 100 (S). Vorher fest 50 %, Gantz gründete mit Wert 190 und 95 %
+        # Chance auf die Hürde in der Hälfte der Läufe nicht. Schalter KT_AUS=gruend_chance
+        ch_j = 0.5 if "gruend_chance" in W._os_aus() else min(1.0, 0.5 + 0.5 * max(0.0, wert - 20) / 80)
+        if wert <= 20 or rnd.random() > wochen_chance(ch_j): continue   # (S) Entschluss verteilt über das Jahr
         mils = ziele_aus_chef(p) if p["milieu"] in W.M.D["spannen"] else (sorted(drin) if p["milieu"] not in drin else [p["milieu"]])   # v338 (Lücke 90)
         name = f"Partei {p['name'].split()[-1]}"
         k_ = 2
