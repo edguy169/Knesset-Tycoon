@@ -132,6 +132,34 @@ if AKT and FIX_UT is not None: UT[:] = FIX_UT
 
 X = json.load(open(os.path.join(_DATEN, "exakt_ar2.json"), encoding="utf-8"))
 VG = np.array([X["vg"].get(m, {}).get(p, 0.0) for m, p in PAARE])
+# Bindung je Gruppe und Flügel (Folgeauftrag zu v7, Punkt 2, Entscheidung offen). VG bleibt die Bindung des Milieus an die Partei
+# (Mittel über Anteile und Flügel nach ihrem Gewicht), BIND_FL hält je Milieu und Partei den Faktor je Anteil und Flügel.
+# Wert in der Zelle = VG mal Faktor, höchstens 1 (Anteil an der Obergrenze 50, 80, 100)
+BIND_FL = _modell.BIND_FL
+def fl_gewicht(m):
+    """Gewicht jeder Zelle aus Anteil und Flügel im Milieu, Feld (3, Flügel), Summe 1."""
+    a = np.array([M.D["anteile"][m].get(x, 0.0) for x in ANT], float); f = np.array([x["anteil"] for x in M.D["fluegel"][m]], float)
+    g = a[:, None] * f[None, :]; return g / g.sum()
+def fl_werte(m, p):
+    """Bindung des Milieus m an die Partei p je Anteil und Flügel (Anteil an der Obergrenze, 0 bis 1), Feld (3, Flügel)."""
+    v = float(VG[PAARE.index((m, p))]) if (m, p) in PAARE else 0.0
+    k = BIND_FL.get((m, p))
+    return np.minimum(1.0, v * (np.array(k, float) if k is not None else np.ones((len(ANT), len(M.D["fluegel"][m])))))
+def fl_setzen(m, p, w):
+    """Setzt die Bindung je Anteil und Flügel. VG wird das gewogene Mittel, BIND_FL der Faktor je Zelle."""
+    global VG, PAARE
+    w = np.clip(np.array(w, float), 0.0, 1.0)
+    if w.ndim == 1: w = np.repeat(w[None, :], len(ANT), axis=0)
+    v = float((fl_gewicht(m) * w).sum())
+    if (m, p) in PAARE:
+        VG = np.array(VG, float); VG[PAARE.index((m, p))] = v
+    else:
+        PAARE = list(PAARE) + [(m, p)]; VG = np.concatenate([np.array(VG, float), [v]])
+    globals()["PAARE"] = PAARE; globals()["VG"] = VG
+    if v > 0 and not np.allclose(w, v): BIND_FL[(m, p)] = w / v
+    else: BIND_FL.pop((m, p), None)
+for _m, _d in X.get("vg_fluegel", {}).items():
+    for _p, _w in _d.items(): fl_setzen(_m, _p, _w)
 ASC_START = {L: 0.0 for L in LN}   # von null aus geeicht (kleinster Wert, der 2015 trifft), nicht mehr vom alten Stand aus
 
 ASC_AKTUELL = None   # Ausgangswerte der aktuellen Listen
@@ -275,8 +303,6 @@ def _partner_binden():
     """v338 (Entscheidung vom 4. Dezember 2026) Wer 2015 an eine gemeinsame Liste gebunden war, hing an der Liste, nicht an einem
     Partner. In jedem Zielmilieu, das mehrere Partner ansprechen, bekommen sie deshalb dieselbe Bindung wie der stärkste von ihnen.
     Wen der Wähler auf der Liste nimmt, entscheiden Position, Kandidat und der Ausgangswert je Partei nach Wähleranteil (WAEHLER_ANTEIL)."""
-    global VG
-    vg = np.array(VG, float)
     for L0, ps in _START_LISTEN.items():
         if len(ps) < 2: continue
         tot = sum(WAEHLER_ANTEIL.get(q, 1) for q in ps)
@@ -284,9 +310,8 @@ def _partner_binden():
         for m in {m for q in ps for m in _mm.ZIELMILIEUS.get(q, [])}:
             mit = [q for q in ps if m in _mm.ZIELMILIEUS.get(q, []) and (m, q) in PAARE]
             if len(mit) < 2: continue
-            hoch = max(vg[PAARE.index((m, q))] for q in mit)
-            for q in mit: vg[PAARE.index((m, q))] = hoch
-    VG = vg; globals()["VG"] = VG
+            hoch = np.max([fl_werte(m, q) for q in mit], axis=0)   # je Flügel der stärkste Partner
+            for q in mit: fl_setzen(m, q, hoch)
 
 def _partner_eichen(ziel, runden=40):
     """v338 (Entscheidung vom 4. Dezember 2026) Partner einer Liste von 2015 bekommen ihre eigenen Wähler. Die Bindung jedes Partners
@@ -400,6 +425,7 @@ def neue_partei(name, position, zielmilieus, mutter=None, gruppen_milieus=(), bi
         if mutter and (m, mutter) in PAARE:
             i = PAARE.index((m, mutter)); teil = VG[i] * bindung_anteil
             VG[i] -= teil; neu_paare.append((m, name)); neu_vg.append(teil)
+            if (m, mutter) in BIND_FL: BIND_FL[(m, name)] = BIND_FL[(m, mutter)].copy()   # dieselbe Verteilung auf die Flügel wie die Mutter
     PAARE = list(PAARE) + neu_paare; VG = np.concatenate([VG, np.array(neu_vg, float)])
     globals()["PAARE"] = PAARE; globals()["VG"] = VG
     PARTEI_ASC[name] = asc
@@ -411,7 +437,7 @@ def probeumfrage(position, ziel, kand, mutter, gruppen_milieus, listen):
     global VG, PAARE, ZUSATZ, ASC_AKTUELL
     from . import wahl as _wa
     name = "__probe__"
-    alt = dict(PAARE=list(PAARE), VG=np.array(VG, float), ZUSATZ=ZUSATZ, ASC=ASC_AKTUELL, R=getattr(M, "R", None))
+    alt = dict(PAARE=list(PAARE), VG=np.array(VG, float), ZUSATZ=ZUSATZ, ASC=ASC_AKTUELL, R=getattr(M, "R", None), FL={k: v.copy() for k, v in BIND_FL.items()})
     try:
         neue_partei(name, position, ziel, mutter=mutter, gruppen_milieus=gruppen_milieus)
         _mm.KANDIDATEN[name] = kand; _mm.KAND_POS[name] = dict(position)
@@ -427,6 +453,7 @@ def probeumfrage(position, ziel, kand, mutter, gruppen_milieus, listen):
         _mm.KANDIDATEN.pop(name, None); _mm.KAND_POS.pop(name, None); _mm.LISTEN_KOPF.pop(name, None)
         CHEF_AKTUELL.pop(name, None); CHEF_BEIM_START.pop(name, None)
         PAARE = alt["PAARE"]; VG = alt["VG"]; globals()["PAARE"] = PAARE; globals()["VG"] = VG
+        BIND_FL.clear(); BIND_FL.update(alt["FL"])
         _mm.P_LISTE = np.zeros(len(PARTEIEN), int); globals()["P_LISTE"] = _mm.P_LISTE
         setze_listen({L: list(ps) for L, ps in listen.items()})
         ZUSATZ = alt["ZUSATZ"]; ASC_AKTUELL = alt["ASC"]; M.R = alt["R"]
@@ -509,7 +536,27 @@ def bindung_nach_wahl(listen, ohne_sitz=()):
     R = M.R; liste_von = {p: L for L, ps in listen.items() for p in ps}
     neu_paare, neu_vg = [], []
     vg = dict(zip(PAARE, VG))
+    fl_neu = {}
     for m in MIL:
+        nf = len(M.D["fluegel"][m])
+        if R.get("share_PF") is not None and R["share_PF"].shape[1] >= nf and "zelle" not in _os_aus():
+            # Bindung je Gruppe und Flügel (Folgeauftrag zu v7, Punkt 2, Entscheidung offen, Doc Parteiidentifikation „für jede Gruppe
+            # aus Milieu und Anteil getrennt“). In jeder Zelle bekommt die dort stärkste Partei die Obergrenze als Ziel, eine mit halb
+            # so vielen Stimmen die Hälfte. Vorher (Ü) ein Wert je Milieu
+            ps_ = PARTEIEN[:R["share_PF"].shape[2]]; lv = [liste_von.get(p, p) for p in ps_]
+            gl = np.array([[1.0 if lv[i] == lv[j] else 0.0 for i in range(len(ps_))] for j in range(len(ps_))])
+            sh = np.array([R["share_PF"][GRUPPEN.index((m, a)), :nf, :] for a in ANT])   # (3, F, P)
+            anr = sh @ gl.T; top = anr.max(-1)   # Stimmen der Liste zählen bei jeder Partei der Liste
+            for j, p in enumerate(ps_):
+                ziel = np.where(top > 0, anr[:, :, j] / np.where(top > 0, top, 1.0), 0.0)
+                if p in ohne_sitz: ziel = np.zeros_like(ziel)
+                k = 0.5 if BINDUNG_SCHNELL.get((m, p), 0) > 0 else 0.25
+                if (m, p) not in vg:
+                    if ziel.max() < 0.02: continue
+                    fl_neu[(m, p)] = np.where(top > 0, k * ziel, 0.0)
+                else:
+                    alt = fl_werte(m, p); fl_neu[(m, p)] = np.where(top > 0, alt + k * (ziel - alt), alt)
+            continue
         st = {}
         for g, (mm, a) in enumerate(GRUPPEN):
             if mm != m: continue
@@ -533,6 +580,7 @@ def bindung_nach_wahl(listen, ohne_sitz=()):
         if BINDUNG_SCHNELL[key] <= 0: del BINDUNG_SCHNELL[key]
     PAARE = list(vg.keys()) + neu_paare; VG = np.array(list(vg.values()) + neu_vg, float)
     globals()["PAARE"] = PAARE; globals()["VG"] = VG
+    for (m, p), w in fl_neu.items(): fl_setzen(m, p, w)
 
 def ausgangswert_halbieren():
     """v337 (Lücke 2) Der Ausgangswert halbiert sich mit jeder Knessetwahl."""

@@ -132,16 +132,12 @@ def _ruhen(p):
 def zusammenlegen(s, klein, gross, art):
     from . import politiker as PO, gedaechtnis
     # Bindung, je Gruppe b1 plus b2 minus b1 mal b2 (Doc Parteiidentifikation, Anteile an der Obergrenze)
-    paare = list(W.PAARE); vg = np.array(W.VG, float)
-    for i, (m, p) in enumerate(paare):
+    # je Flügel gerechnet (Bindung je Flügel, Folgeauftrag zu v7, Punkt 2), in einem Milieu mit einem Flügel wie vorher
+    for (m, p) in list(W.PAARE):
         if p != klein: continue
-        f1 = vg[i]
-        if (m, gross) in paare:
-            j = paare.index((m, gross)); vg[j] = min(1.0, vg[j] + f1 - vg[j] * f1)
-        else:
-            paare.append((m, gross)); vg = np.concatenate([vg, [f1]])
-        vg[i] = 0.0
-    W.PAARE = paare; W.VG = vg
+        w1 = W.fl_werte(m, klein); w2 = W.fl_werte(m, gross)
+        W.fl_setzen(m, gross, np.minimum(1.0, w2 + w1 - w2 * w1))
+        W.fl_setzen(m, klein, np.zeros(len(w1)))
     if art == "fusion":
         # Profil als Mittelwert nach Stärke, Zielmilieus zusammen, Haltung nach der Regel für Fusionen
         va, vb = 1.0, 1.0

@@ -148,7 +148,11 @@ def _WTS():
 
 _TEIL = [None]
 import os as _os_t
-BIND_K = float(_os_t.environ.get("KT_BIND_K", "10"))   # Schärfe, mit der sich die Bindung auf den nächsten Flügel sammelt (S)
+# Bindung je Gruppe und Flügel (Folgeauftrag zu v7, Punkt 2, Entscheidung offen). Je Milieu und Partei ein Faktor je Anteil
+# (pragmatisch, prinzipientreu, kompromisslos) und Flügel auf die Bindung des Milieus, Feld (3, Flügel). Ohne Eintrag überall 1.
+# Startwerte aus der Eichung (waehler), danach schreibt jede Wahl sie je Gruppe und Flügel fort (waehler.bindung_nach_wahl).
+# Ersetzt im Spiel „die Bindung sammelt sich im nächsten Flügel“
+BIND_FL = {}
 W_SCHMERZ_MITTE = [_os_t.environ.get("KT_W_SCHMERZ") == "1"]
 SD_W = [float(_os_t.environ.get("KT_SD_W", "0"))]
 
@@ -176,20 +180,21 @@ class Modell:
         if gross is None:
             gross = repr((list(PARTEIEN), [[D["positionen"][p][x] for x in ACH] for p in PARTEIEN],
                           [(m, a) for (m, a) in GRUPPEN], {m: D["spannen"][m] for m in D["spannen"]}, {m: D["gewichte"][m] for m in D["gewichte"]},
-                          repr(SCHMERZ), repr(LAGE), repr(D["fluegel"]), BIND_K, W_SCHMERZ_MITTE[0], SD_W[0]))
+                          repr(SCHMERZ), repr(LAGE), repr(D["fluegel"]), W_SCHMERZ_MITTE[0], SD_W[0]))
             if _m is not None: _m["geo"] = gross   # der große Teil des Schlüssels ist innerhalb eines Aufrufs von setze_listen gleich
         key = (gross, P["sd_rand"], P["sd_kern"], P["beta"], repr(P.get("buendel")), tuple(P.get("imp_" + x, 1.0) for x in ACH), repr(sorted(sdf.items())) if sdf else None)
         c_ = _GEO.get(key)
         if c_ is None:
             c_ = self._geometrie(P, sdf)
-            c_ = tuple(c_) + (c_[1].any(-1), np.ascontiguousarray(c_[2][:, :, ::243]))
-            for x_ in c_: x_.flags.writeable = False
+            c_ = tuple(c_) + (c_[1].any(-1),)
+            for x_ in c_:
+                if x_ is not None: x_.flags.writeable = False
             if len(_GEO) > 32: _GEO.clear()
             _GEO[key] = c_
         # Laufzeit: die Felder der Geometrie werden nicht mehr kopiert (sie sind schreibgeschützt, niemand ändert sie an Ort und Stelle),
         # die Vorauswahl entsteht in _rest in einem Durchgang als neues Feld
         issue, ok, ki, wts = c_[0], c_[1], (_TEIL[0]["ki"].copy() if (_TEIL[0] is not None and "ki" in _TEIL[0]) else self._ki()), c_[3]
-        V_ = self._rest(P, issue, ok, ki, wts, okany=c_[4], ohne_punkte=ohne_punkte); V_["konz"] = c_[2]; V_["konz_f"] = c_[5]
+        V_ = self._rest(P, issue, ok, ki, wts, okany=c_[4], ohne_punkte=ohne_punkte); V_["konz_f"] = self._konz_f(issue.shape[2] // 243)
         return V_
 
     def _geometrie(self, P, sdf=None):
@@ -245,20 +250,19 @@ class Modell:
             summe_ = summe_ + t1_[:, :, :, i, :].reshape(form[i]); okk = okk & okx[:, :, :, i, :].reshape(form[i])
         issue = np.ascontiguousarray((-P["beta"] * summe_).reshape(G, F, Pn_, 243).transpose(0, 2, 1, 3)).reshape(G, Pn_, N)   # (G,P,N)
         ok = np.ascontiguousarray(okk.reshape(G, F, Pn_, 243).transpose(0, 2, 1, 3)).reshape(G, Pn_, N)
-        # Bindung je Flügel (Entscheidung offen). Die Bindung eines Milieus an eine Partei (ein Wert je Milieu und Partei) sammelt sich
-        # in dem Flügel, dem die Partei am nächsten steht. Nähe ist die mittlere Nähe der Partei zu den Stützstellen des Flügels,
-        # das Gewicht des Flügels exp(BIND_K mal Nähe), geteilt durch das mit den Anteilen gewogene Mittel über die Flügel. Über das
-        # Milieu gemittelt bleibt die Bindung gleich, in einem Milieu mit einem Flügel ändert sich nichts. Gedeckelt wird bei der
-        # Obergrenze des Anteils (in gleichgewicht)
-        konz = np.ones((G, len(PARTEIEN), N))
-        if F > 1:
-            for g, (m, a) in enumerate(GRUPPEN):
-                nf = len(FL[m])
-                if nf < 2: continue
-                af = np.array([np.exp(BIND_K * (issue[g, :, 243 * f:243 * (f + 1)] * _WTS()[None, :]).sum(-1)) for f in range(nf)])   # (nf, P)
-                mittel = sum(FL[m][f]["anteil"] * af[f] for f in range(nf))
-                for f in range(nf): konz[g, :, 243 * f:243 * (f + 1)] = (af[f] / np.where(mittel > 0, mittel, 1.0))[:, None]
-        return issue, ok, konz, wts
+        return issue, ok, None, wts
+
+    def _konz_f(self, F):
+        """Faktor je Gruppe, Partei und Flügel auf die Bindung (BIND_FL), 1 ohne Eintrag."""
+        k = np.ones((len(GRUPPEN), len(PARTEIEN), F))
+        if BIND_FL:
+            gm = {}
+            for g, (m, a) in enumerate(GRUPPEN): gm.setdefault(m, []).append((g, ANT.index(a)))
+            for (m, p), f in BIND_FL.items():
+                if p not in PARTEIEN or m not in gm: continue
+                j = PARTEIEN.index(p); n = min(F, f.shape[1])
+                for g, ai in gm[m]: k[g, j, :n] = f[ai, :n]
+        return k
 
     def _ki(self):
         """Zustimmung jeder Partei zu den Kerninteressen der Gruppe. v338 (Befund 105, Entscheidung vom 4. Dezember 2026) die Haltung
@@ -391,8 +395,9 @@ class Modell:
         for k in sorted(set(nf)):
             idx = [g for g in range(G) if nf[g] == k]; n = 243 * k
             Vb = dict(V)
-            for key in ("issue", "ok", "konz"):
+            for key in ("issue", "ok"):
                 if isinstance(V.get(key), np.ndarray): Vb[key] = V[key][idx][:, :, :n]
+            if isinstance(V.get("konz_f"), np.ndarray): Vb["konz_f"] = V["konz_f"][idx][:, :, :k]
             Vb["wts"] = V["wts"][idx][:, :n]
             for key in ("ki", "cand", "rel", "cand_p", "tau", "cap"):
                 if isinstance(V.get(key), np.ndarray) and V[key].ndim >= 1 and V[key].shape[0] == G: Vb[key] = V[key][idx]
@@ -423,16 +428,14 @@ class Modell:
                 for p, f in VORGESCHICHTE.get(m, {}).items():
                     B[g, PARTEIEN.index(p)] = V["cap"][g] * f
         for it in range(it_max):
-            _kz = V.get("konz")
             _kf = V.get("konz_f")
-            if _kz is not None and _kf is not None and _kf.shape[0] == G and _kf.shape[2] * 243 == V["issue"].shape[2]:
+            if _kf is not None and _kf.shape[0] == G and _kf.shape[2] * 243 == V["issue"].shape[2]:
                 # Laufzeit: die Bindung ist innerhalb eines Flügels an jeder Stützstelle gleich. Sie wird je Flügel gerechnet und in
-                # einem Schritt zu den Positionen gezählt (dieselben Rechenschritte je Stützstelle, gleiches Ergebnis)
+                # einem Schritt zu den Positionen gezählt. Gedeckelt bei der Obergrenze des Anteils
                 _bf = P["delta"] * np.minimum(V["cap"][:, None, None], B[:, :, None] * _kf) / 100   # (G,P,F)
                 _ib = (V["issue"].reshape(G, Pn, _kf.shape[2], 243) + _bf[:, :, :, None]).reshape(G, Pn, V["issue"].shape[2])
             else:
-                _bind = P["delta"] * (np.minimum(V["cap"][:, None, None], B[:, :, None] * _kz) if _kz is not None else B[:, :, None]) / 100   # (G,P,N)
-                _ib = V["issue"] + _bind
+                _ib = V["issue"] + (P["delta"] * B[:, :, None] / 100)
             u = _ib + (P["gamma"] * V["ki"] + P.get("lam_rel", 0.0) * V["rel"]
                               + (np.array(P["zusatz"]) if P.get("zusatz") is not None else 0.0)
                               + P.get("lam_neg", 0.0) * np.minimum(V["rel"], 0.0) + V.get("cand_p", 0.0)

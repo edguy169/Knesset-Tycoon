@@ -35,7 +35,7 @@ def merken():
     global _SNAP
     from . import waehler as W, modell as MM
     _SNAP = ({k: copy.deepcopy(v) for k, v in _ziele().items()},
-             dict(VG=W.VG.copy(), PAARE=list(W.PAARE), P_LISTE=MM.P_LISTE.copy()))
+             dict(VG=W.VG.copy(), PAARE=list(W.PAARE), P_LISTE=MM.P_LISTE.copy(), FL={k: v.copy() for k, v in MM.BIND_FL.items()}))
 
 def zuruecksetzen():
     sys.modules["abgeleitet"].wr_leeren()
@@ -43,6 +43,7 @@ def zuruecksetzen():
     from . import waehler as W, modell as MM, regierung as R
     for k, v in _ziele().items(): _setze(v, _SNAP[0][k])
     W.VG = _SNAP[1]["VG"].copy(); W.PAARE = list(_SNAP[1]["PAARE"])
+    MM.BIND_FL.clear(); MM.BIND_FL.update({k: v.copy() for k, v in _SNAP[1]["FL"].items()})
     MM.P_LISTE = _SNAP[1]["P_LISTE"].copy(); W.P_LISTE = MM.P_LISTE
     W.ASC_AKTUELL = None; W.ZUSATZ = None
     for a in "WRFN": W.P.pop("imp_" + a, None)
