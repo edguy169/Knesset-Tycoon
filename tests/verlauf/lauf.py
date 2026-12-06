@@ -116,6 +116,19 @@ def main(sw):
     res["regierungen"] = [x[0] + " " + x[1][:120] for x in s.chronik if x[1].startswith("Regierung ")]
     res["rotation"] = any("Rotation vereinbart" in x[1] for x in s.chronik)
     res["rotationen"] = [x[0] + " " + x[1][:90] for x in s.chronik if "Rotation vereinbart" in x[1]]
+    # Messung zur Kette 2015 bis 2019 (Folgeauftrag zu v9, Punkt 9, Diagnose)
+    res["erweiterung"] = [x[0] + " " + x[1][:110] for x in s.chronik if x[1].startswith("Erweiterung")]
+    res["erweiterung_versuche"] = [list(x) for x in getattr(s, "erw_log", [])]
+    res["gespraeche"] = [list(x) for x in getattr(s, "gespraech_log", [])]
+    res["chefwechsel"] = [x[0] + " " + x[1][:110] for x in s.chronik if " wird Chef von " in x[1] or (" stürzt " in x[1] and " als Chef von " in x[1]) or "tritt nach der Niederlage" in x[1]]
+    def _reihe(partei):
+        out = []
+        for d, sitze in s.umfragen:
+            if "2015-04-01" <= d <= "2019-04-09":
+                L = [k for k in sitze if partei in k.split("+") or (partei == "Awoda" and k == "Zionistische Union")]
+                out.append([d, sitze[L[0]] if L else 0, L[0] if L else ""])
+        return out[::3]   # jeder dritte Termin, etwa vierteljährlich
+    res["umfrage_awoda"] = _reihe("Awoda"); res["umfrage_ya"] = _reihe("Yesh Atid"); res["umfrage_likud"] = _reihe("Likud")
     res["bruch"] = [list(x) for x in getattr(s, "bruch_log", [])]   # Bindung mit Bedingung (Punkt 3): Datum, Partei, Milieu, Stärke, Grund
     res["partner_weg"] = [x[0] + " " + x[1][:90] for x in s.chronik if "verlässt die Koalition" in x[1] or (" wirft " in x[1] and "aus der Regierung" in x[1])]
     _pk = [x[1].split(" wegen ")[1].split(" (")[0] for x in s.chronik if x[1].startswith("Protest ") and "(Druck" in x[1]]

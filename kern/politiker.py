@@ -549,8 +549,12 @@ def chef_wechsel(s, partei, alt, neu_):
         from . import parteien; parteien.typ_neu(s, partei, "Chefwechsel")
 
 def nachfolge(s, partei, rnd, alt=None):
-    ps = sorted([p for p in aktive(s, partei) if not p["chef"] and not (p.get("sperre_bis") and s.datum.isoformat() < p["sperre_bis"])], key=lambda p: -pw(p))
-    if not ps: return
+    # Der Zurückgetretene oder Gestürzte tritt nicht zu seiner eigenen Nachfolge an. Vorher nahm die Nachfolge ihn wieder, weil er nicht
+    # mehr Chef war und den höchsten Politikerwert hatte („Herzog tritt nach der Niederlage zurück“, direkt danach „Herzog wird Chef“)
+    ps = sorted([p for p in aktive(s, partei) if not p["chef"] and p is not alt and not (p.get("sperre_bis") and s.datum.isoformat() < p["sperre_bis"])], key=lambda p: -pw(p))
+    if not ps:
+        if alt is not None and not alt.get("chef") and alt.get("status") == "aktiv" and alt.get("partei") == partei: alt["chef"] = True   # niemand sonst da, er bleibt
+        return
     alt = alt or next((x for x in s.politiker if x.get("partei") == partei and x.get("chef")), None)
     if partei in rat(s) or A.TYP.get(partei) == "Personen" or len(ps) == 1: neu_ = ps[0]   # v338 Rat oder Personenpartei, höchster Politikerwert
     else:
@@ -625,7 +629,8 @@ def herausforderungen(s, rnd):
         bil = _sitz_bilanz(s, partei)
         lw = getattr(s, "letzte_wahl", None)
         if bil > 0 and lw and s.datum < lw + datetime.timedelta(days=365): continue   # Schonfrist nach Wahlsieg
-        schwach = bil < 0
+        from . import beliebtheit as _BLs
+        schwach = bil < 0 or _BLs.umfrage_schwach(s, partei)   # auch nach Umfragen (Folgeauftrag zu v9, Punkt 6)
         kand = sorted([q for q in aktive(s, partei) if not _gesperrt(s, q) or q is ch], key=lambda p: -pw(p))   # v338 (Lücke 187) Gesperrte fordern nicht heraus
         favorit = next((p for p in kand if p is not ch), None)
         for p in kand:

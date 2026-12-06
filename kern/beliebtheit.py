@@ -123,3 +123,44 @@ def ministerbilanz(s):
         d = neu - alt
         if abs(d) > 1e-9: stoss(p, -MINISTER_STOSS * d if d > 0 else -0.5 * MINISTER_STOSS * d)
         st[2] = x
+
+UMFRAGE_STOSS = 0.5; UMFRAGE_STOSS_MAX = 3.0   # (S) je Sitz Änderung des Umfrageschnitts, höchstens je Termin
+def umfrage(s):
+    """Folgeauftrag zu v9, Punkt 5. Die Beliebtheit des Chefs folgt den Umfragen. An jedem Umfragetermin bekommt der Chef jeder Partei
+    einen Stoß nach der Änderung des Umfrageschnitts seiner Liste (Mittel der letzten 3 Termine) seit dem letzten Termin, 0,5 je Sitz,
+    höchstens 3 je Termin (S). Bei gemeinsamen Listen nach dem Anteil der Partei an den Knessetsitzen der Liste wie in wahl. Gilt für
+    alle Chefs, auch den Ministerpräsidenten. Am Wahltag belohnt wahl nur die Überraschung gegen die letzten Umfragen, der Schnitt
+    wird dort neu angesetzt, damit nichts doppelt zählt."""
+    if "umfrage_stoss" in W._os_aus(): return
+    from .politiker import chef
+    um = getattr(s, "umfragen_schnitt", None) or []
+    if not um: return
+    listen = getattr(s, "listen", None) or W._START_LISTEN
+    jetzt = {L: sum(u.get(L, 0.0) for u in um) / len(um) for L in listen}
+    alt = getattr(s, "umfrage_stoss_stand", None) or {}
+    sp = getattr(s, "sitze_parteien", None) or {}
+    for L, ps in listen.items():
+        if L not in alt or alt[L][1] != tuple(ps): continue   # neue oder umgebaute Liste, erst ab dem nächsten Termin
+        d = jetzt[L] - alt[L][0]
+        if abs(d) < 1e-9: continue
+        tl = sum(sp.get(q, 0) for q in ps)
+        for q in ps:
+            ch = chef(s, q)
+            if not ch: continue
+            ant = (sp.get(q, 0) / tl) if tl > 0 else 1.0 / len(ps)
+            stoss(ch, max(-UMFRAGE_STOSS_MAX, min(UMFRAGE_STOSS_MAX, UMFRAGE_STOSS * d * ant)))
+    s.umfrage_stoss_stand = {L: (jetzt[L], tuple(ps)) for L, ps in listen.items()}
+
+def umfrage_schwach(s, partei):
+    """Folgeauftrag zu v9, Punkt 6. Ein Chef gilt auch als schwach, wenn der Umfrageschnitt seiner Liste mindestens ein Viertel unter
+    ihrem letzten Wahlergebnis liegt (S). Gerechnet für die Liste, auf der die Partei heute steht, gegen die Sitze ihrer Parteien."""
+    if "umfrage_schwach" in W._os_aus(): return False
+    um = getattr(s, "umfragen_schnitt", None) or []
+    sp = getattr(s, "sitze_parteien", None) or {}
+    if len(um) < 3 or not sp: return False
+    listen = getattr(s, "listen", None) or W._START_LISTEN
+    L = next((L for L, ps in listen.items() if partei in ps), None)
+    if L is None: return False
+    wahl_ = sum(sp.get(q, 0) for q in listen[L])
+    if wahl_ < 3: return False
+    return sum(u.get(L, 0.0) for u in um) / len(um) <= 0.75 * wahl_

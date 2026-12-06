@@ -24,6 +24,11 @@ w = [r["wahlen_2019_2022"] for r in R]
 print("Wahlen 2019 bis 2022, echt 5:", sorted(w), "ok" if q(w, .1) <= 5 <= q(w, .9) else "NEIN")
 w = [r.get("wahlen_2016_2018", 0) for r in R]
 print("Wahlen 2016 bis 2018, echt 0:", sorted(w), "ok" if q(w, .1) <= 0 else "NEIN")
+# Feste Prüfung (Folgeauftrag zu v9, Punkt 2, Grenze S). Zwischen der Wahl am 17. März 2015 und dem 30. Juni 2018 gab es echt keine
+# Knessetwahl. Grün, wenn höchstens ein Viertel der Läufe dort eine hat. Eine zweite Wahl im Jahr 2015 ist absurd
+n = sum(1 for r in R if any("2015-03-24" <= str(d)[:10] <= "2018-06-30" for d in r["wahlen"]))
+n15 = sum(1 for r in R if any("2015-03-24" <= str(d)[:10] <= "2015-12-31" for d in r["wahlen"]))
+print(f"Läufe mit Knessetwahl zwischen 17.03.2015 und 30.06.2018, echt 0: {n} von {len(R)} (davon mit zweiter Wahl 2015: {n15})", "ok" if n <= 0.25 * len(R) else "NEIN")
 w = [len(r["wahlen"]) for r in R]
 print("Wahlen 2015 bis 2026, echt 7:", sorted(w), "ok" if q(w, .1) <= 7 <= q(w, .9) else "NEIN")
 for k, txt in (("rotation", "Rotation"), ("ohne_likud", "Regierung ohne Likud")):

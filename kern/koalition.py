@@ -17,6 +17,13 @@ def start(s, r):
     s.regierung["tolerierer"] = tuple(r.get("tolerierer") or ())
     from . import politiker as _PO; _PO.koalition_groll(s)   # v338 (Lücke 36)
     from . import milieus as _MIb; _MIb.bruch_regierung(s, r["combo"], s.regierung["tolerierer"])   # Bindung mit Bedingung (Punkt 3)
+    if "gespraech" not in _MIb.W._os_aus():   # Groll der Gruppen beim Eintritt, nach der ganzen Regierung (Folgeauftrag zu v9, Punkt 4)
+        from . import politiker as _POg
+        for f_ in r["combo"]:
+            if f_ not in _V.FRAKTIONEN: continue
+            for m_, a_, w_ in _POg.gruppen(f_):
+                x_ = _MIb._groll_regierung(m_, [q for q in r["combo"] if q != f_]) - (s.__dict__.setdefault("gespraech_groll", {})).pop((f_, m_, a_), 0.0)
+                if x_ > 0: _POg.gruppen_groll_plus(s, f_, m_, a_, x_)
     # v338 (Abweichung 59) Groll aus dem Pokern in der Regierungsbildung, +15 vom Verhandler gegen den Pokernden und +15 vom
     # Verlierer gegen den Verhandler, mit den Faktoren von Typ und Anteil
     for kopf_, pok_, verl_ in r.get("poker") or ():
@@ -561,7 +568,30 @@ def _bruch_folgen(s, brecher, treu):
         if w >= 0.5: (LD.aerger if lm > 0 else LD.freude)(s, m, w, brecher)
     s.melde(f"{brecher} lässt die Regierung platzen")
 
-def nachverhandlung(s):
+def erweiterung(s):
+    """Erweiterung bei knapper Mehrheit (Folgeauftrag zu v9, Punkt 3, Werte S, Vorbild Mai 2016). Eine Regierung mit Mehrheit, die an
+    einzelnen Abgeordneten oder an einem unzufriedenen Partner hängt, versucht, sich zu verbreitern, mit dem Verfahren der
+    Nachverhandlung (Angebot sind Ressorts und ein Koalitionsgesetz, Summen, verdeckter Wert, Gegenangebot), auch an Parteien des
+    anderen Lagers, je Versuch eine Partei. Knapp heißt, die Koalition hat höchstens 62 Sitze, oder ein Partner, ohne den die Mehrheit
+    fehlt, ist unzufrieden (Stufe 3 oder schlechter). Ein Versuch alle 26 Wochen. Scheitert er nach ernsthaften Gesprächen, folgt der
+    nächste mit der nächstbesten Partei nach 2 Wochen. Die Ressorts der Neuen gehen in der Reihenfolge der Nachverhandlung ab, wer
+    eines verliert, zählt es als gebrochene Zusage. Nicht in den 16 Wochen vor einer Wahl."""
+    from . import waehler as _Wk
+    if "erweiterung" in _Wk._os_aus(): return
+    koal = tuple(s.regierung.get("koalition") or ())
+    if not koal or s.regierung.get("minderheit") or s.regierung.get("tolerierer"): return
+    t = s.termine.get("knesset")
+    if t is not None and s.datum >= t - datetime.timedelta(weeks=16): return
+    if s.datum < getattr(s, "erw_naechster", s.datum): return
+    sz = sitze_f(s); ks = sum(sz.get(x, 0) for x in koal)
+    if ks < 61: return
+    wackelt = any(ks - sz.get(x, 0) < 61 and x in getattr(s, "zufrieden", {}) and stufe(s.zufrieden[x], _V.CH[x]["typ"]) >= 3 for x in koal[1:])
+    if ks > 62 and not wackelt: return
+    s.__dict__.setdefault("erw_log", []).append((s.datum.isoformat(), ks))
+    r = nachverhandlung(s, erweitern=True)
+    s.erw_naechster = s.datum + datetime.timedelta(weeks=2 if r == "ernst" else 26)
+
+def nachverhandlung(s, erweitern=False):
     """v338 (Abweichung 31, Doc Nachverhandlung) Hat die Koalition zu wenig Sitze, verhandelt der Ministerpräsident für die ganze
     Koalition mit Parteien außerhalb. Optionen sind die Koalition plus so wenige Parteien wie nötig, höchstens eine überzählig.
     Alte Partner stimmen nicht ab, rechnen ihre Summe aber neu, unter −15 wird die Option nicht versucht. Angebot sind Ressorts und
@@ -571,15 +601,16 @@ def nachverhandlung(s):
     Summen verbessert haben oder der verdeckte Wert neu ist (Ü nach 6 Monaten). Rückgabe True bei Erfolg."""
     import itertools as _it
     V = _V; koal = tuple(s.regierung["koalition"]); kopf = koal[0]; sz = sitze_f(s)
-    if s.datum < getattr(s, "nv_naechster", s.datum): return False
-    s.nv_naechster = s.datum + datetime.timedelta(weeks=2)
+    if not erweitern:
+        if s.datum < getattr(s, "nv_naechster", s.datum): return False
+        s.nv_naechster = s.datum + datetime.timedelta(weeks=2)
     tol = set(s.regierung.get("tolerierer") or ())
     halter0 = {r: h for r, h in (s.regierung.get("ressorts") or {}).items()}
     for r in GZ.A.RESSORTS: halter0.setdefault(r, kopf)
     aussen = [f for f in V.F if f not in koal and sz.get(f, 0) and f not in tol]
     ks = sum(sz.get(x, 0) for x in koal)
     vd = getattr(s, "verdeckt_regierung", None); fest = dict(vd[1]) if (vd and s.datum < vd[0] + datetime.timedelta(days=182)) else {}
-    versucht = s.__dict__.setdefault("nv_versucht", {})
+    versucht = s.__dict__.setdefault("erw_versucht" if erweitern else "nv_versucht", {})
     def hv(f):
         k3 = (f, kopf, V.CH[f].get("name"))
         if k3 not in fest: fest[k3] = 0.5 * (s.zufall.uniform(-10, 10) + s.zufall.uniform(-10, 10)); V.VERDECKT_NEU[k3] = fest[k3]
@@ -593,10 +624,10 @@ def nachverhandlung(s):
         rest = [r for x in andere for r, h in halter0.items() if h == x and r not in (V.BEDS.get(x) or [])]
         return frei + pm + rest
     beste = None
-    for n in (1, 2):
+    for n in ((1,) if erweitern else (1, 2)):
         for neu in _it.combinations(aussen, n):
             c = koal + neu; ges = ks + sum(sz[x] for x in neu)
-            if ges < 61 or sum(1 for x in c if ges - sz.get(x, 0) >= 61) > 1: continue
+            if ges < 61 or (not erweitern and sum(1 for x in c if ges - sz.get(x, 0) >= 61) > 1): continue
             alt_v = versucht.get(c)
             pool = pool_fuer(c, neu); halter = dict(halter0); verl = set()
             for f in neu:
@@ -629,8 +660,16 @@ def nachverhandlung(s):
             halter[r] = f
             if V.summe(kopf, kopf, c, halter, gesetz)[0] >= 0 and V.summe(f, kopf, c, halter, gesetz)[0] + hv(f) >= ja: continue
         ok = False
+    from . import milieus as _MIg
     if not ok:
-        versucht[c] = (False, dict(sums), vd[0] if vd else None); s.melde("Nachverhandlung mit " + "+".join(neu) + " scheitert"); return False
+        versucht[c] = (False, dict(sums), vd[0] if vd else None)
+        # Ernsthafte Gespräche (die Partei lehnt nicht sofort ab, ihre Summe liegt im Bereich eines Gegenangebots) kosten einen Teil
+        # dessen, was der Eintritt kosten würde (Folgeauftrag zu v9, Punkt 4)
+        ernst = [f for f in neu if sums[f] + hv(f) >= (5 if V.CH[f]["typ"] == "Strippenzieher" else 0) - 15]
+        for f in ernst: _MIg.gespraech(s, f, tuple(x for x in c if x != f))
+        s.melde(("Erweiterung der Regierung um " if erweitern else "Nachverhandlung mit ") + "+".join(neu) + " scheitert" + (" nach ernsthaften Gesprächen" if ernst else ""))
+        return "ernst" if (erweitern and ernst) else False
+    for f in neu: _MIg.eintritt(s, f, tuple(x for x in c if x != f))   # Kosten des Eintritts bei Gruppen und Bindung
     # Erfolg, die neuen Partner kommen dazu, die Ressorts wechseln, Verlierer zählen es wie eine gebrochene Zusage
     from . import gedaechtnis
     s.regierung["koalition"] = c; s.regierung["ressorts"] = {r: h for r, h in halter.items()}
@@ -643,7 +682,7 @@ def nachverhandlung(s):
         neu_kg = {"fuer": gesetz[0], "gesetz": gesetz[1], "frist": s.datum + datetime.timedelta(days=365)}
         if s.regierung.get("kgesetz"): s.regierung.setdefault("kgesetz_warten", []).append(neu_kg)   # ein weiteres, nicht statt
         else: s.regierung["kgesetz"] = neu_kg
-    s.melde("Nachverhandlung, Regierung " + "+".join(c))
+    s.melde(("Erweiterung, Regierung " if erweitern else "Nachverhandlung, Regierung ") + "+".join(c))
     from . import politiker; politiker.aemter(s)
     if getattr(s, "chroniken", None) is not None: s.chroniken["Regierungen"].append((s.datum.isoformat(), kopf, tuple(c)))
     return True
@@ -707,6 +746,7 @@ def woche(s, neuwahl):
     if s.datum < s.regierung.get("ab", s.datum): return   # v338 (Lücke 14) die Regierung steht erst nach ihrem Versuch
     t = s.termine.get("knesset")
     wahlpause = t is not None and s.datum >= t - datetime.timedelta(weeks=16)   # ab dem Ereignis Listen kein neues Gesetz
+    erweiterung(s)   # Erweiterung bei knapper Mehrheit (Folgeauftrag zu v9, Punkt 3)
     # v338 (Lücke 33) alle 4 Wochen +2 Richtung Startwert, Ärger der eigenen Basis −5 je Stufe Empörung der Zielmilieus
     for k_ in list(getattr(s, "frak_zufrieden", {})):   # Erholung wie bei der Koalition, 0,5 je Woche Richtung 60
         s.frak_zufrieden[k_] += max(-0.5, min(0.5, 60.0 - s.frak_zufrieden[k_]))

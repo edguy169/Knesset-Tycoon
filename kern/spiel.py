@@ -81,6 +81,7 @@ def umfrage(s, befragte=500):
     for r in inst:
         for L, n in (wahl.knessetwahl(r, waehler.ANDERE_ANTEIL, waehler.ABKOMMEN) if r is not roh else sitze).items(): sitze_m[L] = sitze_m.get(L, 0.0) + n / len(inst)
     s.umfragen_schnitt = (getattr(s, "umfragen_schnitt", []) + [sitze_m])[-3:]
+    from . import beliebtheit as _BLu; _BLu.umfrage(s)   # Beliebtheit des Chefs folgt den Umfragen (Folgeauftrag zu v9, Punkt 5)
     s.umfrage_termine = (getattr(s, "umfrage_termine", []) + [(s.datum, roh_m)])[-26:]   # 2 Jahre, für die Bewegung je Partei
     # v338 (Befund 117, Entscheidung 4.12.) Chance aus dem Schnitt der letzten 3 Umfragen, für die Listen von heute
     um3 = s.umfragen_schnitt; ls_ = listen or waehler._START_LISTEN
@@ -175,6 +176,7 @@ def _nach_wahl(s, anteile):
     # v337 Lücken 1, 2, 4: Bindung rückt nach, Ausgangswert halbiert sich nach jeder Wahl außer der Startwahl, Spitzenkandidaten
     from . import beliebtheit
     beliebtheit.wahl(s, getattr(s, "sitze_vor_wahl", {}) or {}, s.sitze_parteien); s.sitze_vor_wahl = dict(s.sitze_parteien)
+    s.umfrage_stoss_stand = {}   # nach der Wahl beginnt der Vergleich der Umfragen neu
     _ls = getattr(s, "listen", None) if getattr(s, "listen_neu", False) else waehler._START_LISTEN
     # Wer eine Liste wählt, die an der Hürde scheitert, baut keine Bindung auf (Vorschlag, Entscheidung offen, 5. Dezember 2026)
     waehler.bindung_nach_wahl(_ls, ohne_sitz={p for L, ps in _ls.items() for p in ps if not (s.sitze_parteien or {}).get(p)} if "bindung_huerde" not in AUS else ())

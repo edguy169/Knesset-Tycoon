@@ -171,7 +171,7 @@ ZUSATZ = None   # Nutzen je Gruppe und Partei aus der Laune, gesetzt vom Modul m
 # Ministerpräsidenten stellen kann (strategisches Wählen, Cox 1997, Israel 2015). Chance auf das Amt hat jede Liste der letzten öffentlichen
 # Umfrage, Sitze zum Quadrat durch die Summe der Quadrate (Ü). Jede Partei, die für eine Gruppe in Frage kommt, bekommt dort Beta mal
 # ihre Chance. Gebunden an Lage und Position, nicht an eine Partei
-AMT_BETA = 1.18  # (S) geeicht an den Nationalreligiösen 2015 (Jüdisches Heim 54 %, Likud 22 %), Likud bekommt 2015 wie zuvor 0,49
+AMT_BETA = 1.0  # (S) Folgeauftrag zu v9: mit dem Bonus je Lager und nach Anteil neu gesetzt. Abgetastet 0,8 bis 3, die Summe der Quadrate der Ausgangswerte ist bei 2 am kleinsten (4,98), ab 1,1 fällt Meretz ohne Ausgangswert unter die Hürde (feste Prüfung), bei 1,0 3,31 %. Vorher 1,18, geeicht an den Nationalreligiösen 2015
 AMT_KNAPP = [1.0]; AMT_KNAPP_START = [1.0]   # v338 (Befund 112) 4 mal a mal (1 minus a), a Anteil der Ersten an den Quadraten der beiden Stärksten
 AMT_KAND = []    # [(Partei, Chance), ...] je Liste, die Partei an der Spitze der Liste
 import os as _osw
@@ -182,11 +182,60 @@ AMT_ZWISCHEN = 0.5   # (S, Entscheidung vom 5. Dezember 2026) zwischen den Wahle
                      # Geeicht an den Umfragen 2016 bis 2018, Likud im Mittel etwa 26 Sitze bei 30 Sitzen in der Wahl 2015 (Ü)
 AMT_AKTIV = [True]   # v338 (Befund 117, Entscheidung 4.12.) strategisch gewählt wird nur im Wahlkampf, vom Spielkern gesetzt
 AMT_START = []
+AMT_LAGER = {}   # nur Messung: Liste -> Lager ("A", "B") nach dem letzten Aufruf
+AMT_FERN = 0.5   # (S) eine Liste führt ein eigenes Lager, wenn ihr Verhältnis zur stärksten Liste unter der Hälfte von deren Verhältnis zu sich selbst liegt
+def _lager_mix():
+    """Wählermischung je Liste nach Milieus aus der letzten Rechnung (Stimmen, nicht Anteile)."""
+    R = getattr(M, "R", None)
+    if R is None or R["share_L"].shape[1] != len(LN) or R["share_L"].shape[0] != len(GRUPPEN): return dict(_MIX_LETZT)   # letzte bekannte Mischung
+    reg = M.D["regionen"]; out = {L: {} for L in LN}
+    for g, (m, a) in enumerate(GRUPPEN):
+        x = sum(r["wb"] * r["anteile"][m] for r in reg.values()) * M.D["anteile"][m].get(a, 0.0) * M.D["beteiligung"][m].get(a, 1.0)
+        for l, L in enumerate(LN): out[L][m] = out[L].get(m, 0.0) + x * float(R["share_L"][g, l])
+    for L in out:
+        t = sum(out[L].values()); out[L] = {m: v / t for m, v in out[L].items()} if t > 0 else {}
+    _MIX_LETZT.update({L: v for L, v in out.items() if v})
+    return {L: (out.get(L) or _MIX_LETZT.get(L) or {}) for L in set(out) | set(_MIX_LETZT)}
+_MIX_LETZT = {}
 def amt_setzen(sitze, listen=None):
+    """Chance auf das Amt je Liste. Folgeauftrag zu v9, Punkt 7 (freigegeben von Pascal): der Bonus geht an die beiden Lager, die den
+    Ministerpräsidenten stellen können. Lager A sammelt sich um die stärkste Liste, Lager B um die stärkste Liste, die ihr fern
+    steht (Verhältnis der Wählermischungen zur stärksten Liste unter der Hälfte ihres Verhältnisses zu sich selbst, S). Jede andere
+    Liste gehört zu dem der beiden, dem ihre Wähler näher stehen, wenn das Verhältnis dorthin nicht negativ ist. Listen, deren Wähler
+    zu beiden ein negatives Verhältnis haben (2015 die Vereinte Liste), und Klientelparteien (Shas, UTJ) bekommen keinen Bonus, sie
+    stellen keinen Ministerpräsidenten. Innerhalb eines Lagers ist die Chance Sitze zum Quadrat durch die Summe der Quadrate im Lager
+    (kein harter Wechsel zwischen zwei fast gleich starken Listen). Die Knappheit gilt zwischen den beiden Lagern, 4 mal a mal
+    (1 minus a), a ist der Anteil von Lager A an den Quadraten der Sitze beider Lager. KT_AUS=amt_lager rechnet wie vorher."""
     listen = listen or LISTEN
     top = [(k, L) for L, k in sitze.items() if L in listen and listen[L] and k > 0]
     q = sum(k * k for k, L in top)
     if not q: AMT_KAND[:] = []; return
+    mix = _lager_mix() if "amt_lager" not in _os_aus() else {}
+    wahl = [(k, L) for k, L in top if listen[L][0] not in _mm.KLIENTEL and mix.get(L)]
+    def lw(a, b): return sum(mix[a].get(m, 0.0) * mix[b].get(n, 0.0) * (2.0 if m == n else _mm.REL_MIL.get(m, {}).get(n, 0.0)) for m in mix[a] for n in mix[b])   # zum eigenen Milieu 2 wie in der Verhandlung
+    AMT_LAGER.clear()
+    if len(wahl) >= 2 and _mm.REL_MIL:
+        L1 = max(wahl)[1]
+        # fern ist eine Liste, deren Verhältnis zur stärksten unter der Hälfte von deren Verhältnis zu sich selbst liegt. Gemessen am
+        # eigenen Verhältnis der zweiten Liste kippte die Einteilung im Wahlkampf 2015 von Woche zu Woche (ihre Wählermischung ändert
+        # sich mit dem Bonus selbst), dann galt die Vereinte Liste als zweites Lager und der Bonus fiel für alle fast weg. Ein Lager
+        # führen kann außerdem nur eine Liste, zu der wenigstens eine andere Liste kein negatives Verhältnis hat
+        eigen1 = lw(L1, L1)
+        fern = [(k, L) for k, L in wahl if L != L1 and lw(L, L1) < AMT_FERN * eigen1 and any(M_ != L and lw(M_, L) >= 0 for _, M_ in wahl)]
+        if fern:
+            L2 = max(fern)[1]; lager = {L1: "A", L2: "B"}
+            for k, L in wahl:
+                if L in lager: continue
+                a, b = lw(L, L1), lw(L, L2)
+                if max(a, b) < 0: continue
+                lager[L] = "A" if a >= b else "B"
+            sq = {"A": 0.0, "B": 0.0}; ss = {"A": 0.0, "B": 0.0}
+            for k, L in wahl:
+                if L in lager: sq[lager[L]] += k * k; ss[lager[L]] += k
+            AMT_KAND[:] = sorted(((listen[L][0], k * k / sq[lager[L]]) for k, L in wahl if L in lager), key=lambda x: -x[1])
+            a_ = ss["A"] ** 2 / (ss["A"] ** 2 + ss["B"] ** 2)
+            AMT_KNAPP[0] = 1.0 if "knapp" in _os_aus() else 4.0 * a_ * (1.0 - a_)
+            AMT_LAGER.update(lager); return
     AMT_KAND[:] = sorted(((listen[L][0], k * k / q) for k, L in top), key=lambda x: -x[1])
     zwei = sorted((k for k, L in top), reverse=True)[:2]
     a_ = zwei[0] ** 2 / (zwei[0] ** 2 + zwei[1] ** 2) if len(zwei) == 2 else 1.0
@@ -215,6 +264,11 @@ def amt_matrix():
         j = PARTEIEN.index(p)
         geht = (V["rel"][:, j] >= 0) & V["ok_any"][:, j]
         Z[:, j] = np.where(geht, AMT_BETA * AMT_KNAPP[0] * c, 0.0)   # v338 (Befund 112, Entscheidung 4.12.) mal Knappheit des Rennens
+        # Folgeauftrag zu v9 (Entscheidung offen). Strategisch wählen vor allem die Pragmatischen. Der Bonus zählt je Anteil mit
+        # demselben Gewicht wie der Kandidat (pragmatisch 1, prinzipientreu 0,5, kompromisslos 0,25). Nach dem Doc (Pragmatisch,
+        # prinzipientreu und kompromisslos) wechseln Kompromisslose nie Richtung Mitte, mit dem vollen Bonus mal Streuung 3 wählten
+        # die kompromisslosen Linken 2015 zu 65 % die Arbeitspartei und Meretz hing am Ausgangswert
+        if "amt_anteil" not in _os_aus(): Z[:, j] = Z[:, j] * cwv
     return Z
 
 

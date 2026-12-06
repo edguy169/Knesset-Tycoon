@@ -287,6 +287,7 @@ def woche(s):
             j = W.PARTEIEN.index(p)
             Z[_gruppen_von(r[0]), j] += LAUNE_WAHL * wert   # Laufzeit: alle Gruppen des Milieus auf einmal (gleiches Ergebnis)
     Z = Z + koalitionsaerger(s)                                # v338 (Lücke 88) Ärger über Koalitionspartner
+    Z = Z + gespraech_aerger(s)                                # Ärger über ernsthafte Gespräche (Folgeauftrag zu v9, Punkt 4)
     Z = Z + ressort_haftung(s)                                 # Haftung für das Ressort (Punkt 7)
     Z = Z + koalitionserwartung(s)                             # erwartete Koalition bei der Wahlentscheidung (Entscheidung offen)
     from . import themen as TH
@@ -419,12 +420,12 @@ def bindung_bruch(s, partei, m, staerke=1.0, grund=""):
     W.fl_setzen(m, partei, w * f)
     s.__dict__.setdefault("bruch_log", []).append((s.datum.isoformat(), partei, m, round(float(min(1.0, staerke)), 2), grund))
 
-def bruch_regierung(s, combo, tolerierer=()):
+def bruch_regierung(s, combo, tolerierer=(), nur=None):
     """Eintritt in eine Regierung des anderen Lagers. Anderes Lager heißt, die Mehrheit der Sitze der übrigen Partner gehört nicht zum
     Lager der Fraktion (Lager wie in der Verhandlung, regierung._V.LAGER). Tolerierer zählen halb."""
     alle = [(f, 1.0) for f in combo] + [(f, 0.5) for f in tolerierer]
     for f, wf in alle:
-        if f not in _V.F: continue
+        if f not in _V.F or (nur is not None and f != nur): continue
         rest = [q for q, _ in alle if q != f and q in _V.F]
         tot = sum(_V.SITZE.get(q, 0) for q in rest)
         if tot <= 0: continue
@@ -447,6 +448,58 @@ def bruch_gesetz(s, parteien, g, d, grund):
         if hm != -d: continue
         for x in parteien:
             if x: bindung_bruch(s, x, m, 1.0, grund)
+
+# ---- Kosten von Gesprächen über einen Regierungseintritt und des Eintritts (Folgeauftrag zu v9, Punkt 4, Werte S) ----
+# Maß ist die ganze Regierung, in die die Partei eintreten würde, mit jedem einzelnen Partner, gerechnet mit den Stufen der Abneigung
+# aus dem Ärger über Koalitionen (_stufen_gegen: Identität über die Verhältnisse der Milieus, Sache über den Abstand des Partners auf
+# Kern- und Nebenachsen). Wähler: wie der Ärger über Koalitionen, für ernsthafte Gespräche die Hälfte, er klingt mit einer
+# Halbwertszeit von einem Jahr ab und entfällt beim Eintritt (dann gilt der volle Ärger über die Koalition, nichts zählt doppelt).
+# Gruppen der Partei: Groll gegen die eigene Partei, je Partner 15 je Stufe Abneigung über der ersten (wie bei Bündnissen je Stufe
+# +15, eine Abneigung unter einer Stufe zählt nicht), beim Eintritt voll, für Gespräche die Hälfte, zusammen nicht mehr als der Eintritt
+GESPRAECH_ANTEIL = 0.5   # (S)
+def _groll_regierung(m, partner):
+    return 15.0 * sum(max(0.0, _stufen_gegen(m, q) - 1.0) for q in partner if q in _V.FRAKTIONEN and m in _V.SPAN)
+def gespraech(s, f, partner):
+    if "gespraech" in W._os_aus() or f not in _V.FRAKTIONEN: return
+    from . import politiker as PO
+    g = s.__dict__.setdefault("gespraeche", {})
+    g[f] = {"partner": tuple(partner), "alter": 0.0}
+    schon = s.__dict__.setdefault("gespraech_groll", {})
+    for m, a, w in PO.gruppen(f):
+        voll = _groll_regierung(m, partner); soll = GESPRAECH_ANTEIL * voll; hat = schon.get((f, m, a), 0.0)
+        if soll > hat: PO.gruppen_groll_plus(s, f, m, a, soll - hat); schon[(f, m, a)] = soll
+    s.__dict__.setdefault("gespraech_log", []).append((s.datum.isoformat(), f, "+".join(partner)))
+def eintritt(s, f, partner):
+    """Kosten des Eintritts bei den Gruppen der Partei (voll, abzüglich dessen, was die Gespräche schon gekostet haben) und bei der
+    Bindung (Bindung mit Bedingung)."""
+    if f not in _V.FRAKTIONEN: return
+    from . import politiker as PO
+    (s.__dict__.setdefault("gespraeche", {})).pop(f, None)
+    if "gespraech" not in W._os_aus():
+        schon = s.__dict__.setdefault("gespraech_groll", {})
+        for m, a, w in PO.gruppen(f):
+            voll = _groll_regierung(m, partner); hat = schon.pop((f, m, a), 0.0)
+            if voll > hat: PO.gruppen_groll_plus(s, f, m, a, voll - hat)
+    bruch_regierung(s, (f,) + tuple(partner), (), nur=f)
+def gespraech_aerger(s):
+    """Ärger der Wähler über ernsthafte Gespräche, die Hälfte des Ärgers über die Koalition, mit Abklingen."""
+    Z = np.zeros((len(W.GRUPPEN), len(W.PARTEIEN)))
+    g = getattr(s, "gespraeche", None)
+    if not g or "gespraech" in W._os_aus(): return Z
+    koal = tuple(s.regierung.get("koalition") or ())
+    for f in list(g):
+        d = g[f]; d["alter"] += 1 / 52
+        fak = GESPRAECH_ANTEIL * 0.5 ** d["alter"]
+        if f in koal or f not in _V.FRAKTIONEN or fak < 0.02: del g[f]; continue
+        for p in _V.MITGLIEDER.get(f, [_V.HAUPT[f]]):
+            if p not in W.PARTEIEN: continue
+            j = W.PARTEIEN.index(p)
+            kl = 0.5 if A.TYP.get(p) == "Klientel" else 1.0
+            for q in d["partner"]:
+                if q not in _V.FRAKTIONEN: continue
+                for m in W.MIL:
+                    if m in _V.SPAN: Z[_gruppen_von(m), j] -= AERGER_STUFE * fak * kl * _stufen_gegen(m, q)
+    return Z
 
 # ---- v338 (Lücke 88) Ärger über Koalitionen, solange die Regierung steht ----
 AERGER_STUFE = 0.07   # (S) Nutzen je Stufe Abneigung, etwa 5 % des Milieus (0,1 im Nutzen kosten den Likud etwa 1,7 von 25 Punkten)
