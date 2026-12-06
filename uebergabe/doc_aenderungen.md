@@ -1153,3 +1153,94 @@ Warum 65c. Gemessen (uebergabe/diag, Zerlegung des Nutzens) entscheidet bei den 
 Meretz ohne Ausgangswert im Land 3,97 % (echt 3,93), vorher 1,67 %. Die Startwahl 2015 bleibt genau (Tests grün).
 
 Zwei Umkehrungen sind offen, der Test ist deshalb rot. Beide Male steht eine Partei eines anderen Flügels oder Milieus jenseits des harten Endes und bekommt bei den Pragmatischen ein paar Prozent Streustimmen, bei den Kompromisslosen fast keine (Jüdisches Heim bei den Traditionellen, dort hält der Likud 98 % der Kompromisslosen. Otzma im Flügel Religiöser Zionismus, ihr eigener Flügel ist die Radikale Rechte). Ich habe dafür keine Änderung am Modell gefunden, die nicht nur die Prüfung umgeht, und die Prüfung nicht verändert. Zwei Festlegungen in der Prüfung sind von mir und stehen zur Entscheidung, verglichen werden Parteien ab 3 % in einem Anteil des Flügels, und jede Partei tritt allein an (mit den Listen von 2015 fällt Otzma bei den kompromisslosen Nationalreligiösen über die Vorauswahl gegen Yachad ganz heraus).
+
+## 66 Gemessen, Kulanu (ohne Änderung, Vorschlag Entscheidung offen)
+
+Ein Lauf bis April 2019 (uebergabe/diag/kulanu.py), Stand v112.
+
+| Frage | Ergebnis |
+| --- | --- |
+| Woher kommen die Wähler | Traditionelle 47 % (2019 39 %), Russischsprachige 18 bis 20 %, Säkulare Peripherie 17 %, Säkulares Zentrum 9 bis 12 % |
+| Warum bleiben sie | nicht wegen der Bindung (0,15 bis 0,19, Likud 0,97). Kulanu steht den Pragmatischen der Peripherie und der Traditionellen am nächsten (Nähe −0,16 und −0,28, Likud −0,56 und −0,84), und Kahlon zählt in der Peripherie als einer von uns (Kandidat +0,40, Netanyahu +0,13). Der Ausgangswert liegt bei 0, es klingt also nichts ab |
+| Verlauf | 7,9 % beim Start, 9 bis 10 % bis April 2019, in und außerhalb der Regierung gleich |
+| Lastet das Doc eine Kennzahl dem Ressort an | nein. Druck durch schlechte Kennzahlen wirkt bei den Wählern über die Haltung jeder Partei zu den Gesetzen, die die Kennzahl verbessern (0,1 mal Druck). Die Laune über die Lage geht an die Partei des Regierungschefs, Partner bekommen ein Viertel (Abschnitt Laune bei der Wahl). Dass der Finanzminister für die Wohnpreise haftet, steht nirgends |
+| Kommt es im Code an | der Druck Wohnen steigt in dem Lauf von 0,33 auf 0,46, bei Kulanu ändert das nichts (Laune und Themen zusammen +0,07 bis −0,14). Kulanu saß in dem Lauf nur 2016 und 2017 in der Regierung |
+| Abweichung Code gegen Doc | das Doc nennt 0,03 je Punkt Laune bei der Partei des Regierungschefs, im Code steht 0,015 (als geeicht vermerkt) |
+
+Der Verdacht stimmt also. Vorschlag (nicht gebaut, Entscheidung offen). Die Laune aus einer Kennzahl geht an die Partei, die das zuständige Ressort führt, wie heute an die Partei des Regierungschefs (voll, der Regierungschef ein Viertel), so wie es das Doc für Klientelparteien in ihren Zielmilieus schon umgekehrt regelt. Dann trägt Kulanu mit dem Finanzressort die Wohnpreise. Das Doc nennt Kulanu 2019 selbst als Eichfall für die Laune.
+
+## 67 Gemessen und zwei Berichtigungen, Gantz (Entscheidung offen, v113)
+
+| Frage | Ergebnis (Stand v112) |
+| --- | --- |
+| Woraus besteht sein Wert | Probeumfrage 5,7 Sitze. Bei den Pragmatischen 12 bis 15 % (Zentrum 13, Peripherie 15, Traditionelle 12), bei den Prinzipientreuen 3 bis 4 %, bei den Kompromisslosen 0 bis 1 % |
+| Warum | eine neue Partei hat Bindung 0, die anderen 0,26 bis 0,88 im Nutzen. Sein Kandidatenwert ist +0,22 bei Pragmatischen, +0,11 bei Prinzipientreuen, +0,06 bei Kompromisslosen. Bekanntheit 74 statt 80 ändert daran fast nichts. Die Nähe ist gut (Peripherie −0,13, Zentrum −0,29) |
+| Warum die Wähler der Arbeitspartei nicht kommen | Prinzipientreue und Kompromisslose des Zentrums hängen mit 0,70 und 0,88 an der Arbeitspartei, das wiegt der Kandidat nicht auf. Mit den Flügeln fällt die Arbeitspartei aber von selbst, April 2019 Mitte 15,5 Sitze statt 24 (echt 6) |
+| Abwerben und Chance | in 12 Läufen bis Ende 2019 gründet er nie. 8 mal wird er angeworben, 4 mal bleibt er parteilos, obwohl sein Wert der eigenen Partei 130 ist (Schwelle 20) |
+
+Zwei Ursachen gefunden und berichtigt (kern/politiker.py).
+
+1. Abschnitt Gründung durch Parteilose, Bedingung „eine Wählergruppe, in deren Spanne er liegt“. Neuer Text, „in deren Spanne er liegt, mit 10 Punkten Spielraum an jedem Rand (S)“. Warum, Gantz steht bei der Religion mit −40 genau am Rand des Säkularen Zentrums (−100 bis −40). Wandert die Spanne mit der Stimmung um 2 Punkte, gilt er nicht mehr als gründungsfähig, die Abwägung gegen ein Angebot entfällt und Yesh Atid wirbt ihn an.
+2. Abschnitt Quereinsteiger, Abkühlung nach der Armee. Neuer Satz, „Die Abkühlung gilt auch, wenn ein anderer gründet und Parteilose aus der Nähe mitnimmt“. Warum, in 2 von 12 Läufen ging Gantz im März 2015 als Mitgründer in eine Partei Barak, drei Jahre vor Ende seiner Abkühlung.
+
+Nicht geändert. Die Chance 50 % im Jahr und die Schwäche bei Prinzipientreuen und Kompromisslosen.
+
+## 68 Erwartete Koalition bei der Wahlentscheidung (Idee von Pascal, Ausgestaltung Entscheidung offen, Werte S, v113)
+
+Abschnitt Teilung pragmatisch bis kompromisslos und Abschnitt Wahlentscheidung, neuer Absatz.
+
+Neuer Text
+
+Erwartete Koalition. Jede Teilgruppe rechnet schon vor der Wahl ein, ob eine Partei mit dem Kandidaten zusammengehen würde, den sie loswerden will. Loswerden will sie den der beiden Kandidaten, zu dessen Partei ihr Verhältnis schlechter ist, bei gleichem Verhältnis keinen. Für jede Partei schätzt sie die Wahrscheinlichkeit, dass sie in eine Regierung dieses Kandidaten geht, aus dem, was öffentlich ist. Das sind die Teile der Koalitionssumme ohne den verdeckten Wert, also Regierungswille aus Parteityp und Typ des Chefs, Lager (plus oder minus 10), Anklage (minus 30), Beziehungswert durch 5 und Groll durch 4, dazu die Geschichte, plus 20, wenn die Partei gerade unter ihm regiert, plus 10, wenn sie es früher tat. Wahrscheinlichkeit gleich 1 durch (1 plus e hoch minus Summe durch 15) (S). Abzug im Nutzen 0,6 mal Wahrscheinlichkeit (S), für Kompromisslose ganz, für Prinzipientreue halb, für Pragmatische nicht. Führt der Kandidat gerade die Regierung, wächst der Abzug mit der Empörung des Milieus bis auf das Doppelte. Gerechnet wird zu den Terminen der öffentlichen Umfragen. Der Abzug gilt schon bei der Startwahl und geht in die Eichung der Ausgangswerte ein
+
+Geschichte bis 2015 (S). Unter dem Likud regierten Zionistische Union (Arbeitspartei 2009, Hatnua 2013), Yesh Atid, Shas, UTJ, Jüdisches Heim, Yisrael Beiteinu. Unter der Arbeitspartei Meretz, Shas, UTJ. Meretz nie unter dem Likud.
+
+Werte beim Start, Wahrscheinlichkeit einer Regierung unter dem Likud. Shas 0,99, UTJ 0,98, Jüdisches Heim 0,95, Yisrael Beiteinu 0,92, Kulanu 0,90, Zionistische Union 0,60, Yesh Atid 0,34, Meretz 0,17, Vereinte Liste 0,09. Unter der Zionistischen Union. Meretz 0,91, Shas 0,89, Yesh Atid 0,84, UTJ 0,82, Kulanu 0,77, Yisrael Beiteinu 0,46, Likud 0,44, Vereinte Liste 0,44, Jüdisches Heim 0,27.
+
+Gemessen im Prüfskript (uebergabe/diag/zentrum_koal.py, ohne Ausgangswert, Listen wie 2015, eine Woche nach dem Start, Friedenslager noch mit Anteil 0,5).
+
+| Flügel | erwartete Koalition | Meretz im Land | Zionistische Union | Meretz pragmatisch, prinzipientreu, kompromisslos | Arbeitspartei |
+| --- | --- | --- | --- | --- | --- |
+| nein | nein | 2,87 % | 13,4 % | 17,5, 9,9, 2,3 | 18,4, 30,7, 33,0 |
+| nein | ja | 3,15 % | 12,5 % | 17,5, 12,3, 3,9 | 18,4, 27,8, 28,5 |
+| ja | nein | 5,52 % | 9,6 % | 22,7, 23,1, 29,0 | 18,3, 17,8, 12,3 |
+| ja | ja | 6,20 % | 8,8 % | 22,7, 27,0, 37,3 | 18,3, 15,1, 7,4 |
+
+Die erwartete Koalition allein dreht die Richtung nicht um (Meretz 17,5, 12,3, 3,9), die Flügel tun es, beide zusammen verstärken sich. Weil Meretz mit beidem ohne Ausgangswert bei 6,2 % läge (echt 3,9), ist der Anteil des Friedenslagers auf 0,4 gesenkt (Meretz dann 5,3 %, in der festen Prüfung mit einzeln antretenden Parteien 3,4 %). Die feste Prüfung der Richtung hält wie in Punkt 65, mit denselben zwei offenen Umkehrungen.
+
+## 69 Listentest 2015, Tkumas Wert aus der Startumfrage des Spiels (Gegenvorschlag aus 62 gebaut, Entscheidung offen)
+
+Nur Code (kern/vt/block3.py). Jüdisches Heim und Tkuma stehen im Listentest mit der Stärke, die das Spiel beim Start für jede allein ausrechnet (4,05 und 3,33 %, mit dem Wähleranteil des Docs), statt mit der Umfrage vom Dezember 2014 (18 Sitze) mal Wähleranteil. Ergebnis 300 von 300 Läufen mit Jüdischem Heim und Tkuma auf einer Liste, der Test ist grün und unverändert. In allen 300 stehen auch Otzma und Yachad auf dieser Liste (echt traten die beiden getrennt an), das prüft der Test nicht. Die Rettung in der Schätzung der Parteien ist damit nicht neu geprüft.
+
+## 70 Gemessen, arabische Listen und Unruhen (ohne Änderung)
+
+Sechs Läufe (uebergabe/diag/araber.py), Stand v113, und die Stichtage aus v112.
+
+| | Spiel | echt |
+| --- | --- | --- |
+| Stimmen der arabischen Listen, April 2019 | 10,5 bis 13,7 % | 7,8 % |
+| Beteiligung der arabischen Bürger, April 2019 | 56 bis 78 % (Start 64,6) | 49 % |
+| Verdruss, April 2019 | 9 bis 46 | das Doc eicht mit rund 51 |
+| eine Liste zu viert, April 2019 | 20 von 36 Läufen | zwei Listen |
+| Sitze mit einer Liste, mit zwei Listen | 15 und 14 | 10 |
+
+Ursachen. Erstens zerbricht die Vereinte Liste im Spiel meist nicht, damit fehlt der Verdruss aus dem Zerfall (plus 30), die Empörung nach dem Nationalstaatsgesetz hebt die Beteiligung dann über den Stand von 2015 statt darunter. Zweitens bringt jeder Punkt Beteiligung im Spiel 2019 mehr Stimmenanteil als 2015 (10,5 % bei 55,6 % gegen 10,4 % bei 64,6 %), in echt blieb das Verhältnis gleich. Woher das kommt (Zuwachs der Wahlberechtigten oder sinkende Beteiligung der anderen), ist nicht untersucht. 2026 (Mitte 13, Ziel 19) ist nicht untersucht.
+
+Unruhen. In 36 Läufen 97 bei den arabischen Bürgern (in 25 Läufen, 2,7 je Lauf in zwölf Jahren) und 4 bei den Nationalreligiösen. In den sechs nachgerechneten Läufen keine. Die Spannung der arabischen Bürger steigt mit frischem Ärger über die Regierung und mit jedem Anstieg der Bedrohung aus Judäa und Samaria (0,5 je Punkt), die steht dauernd bei 41 bis 45 (Punkt 60). Nicht weiter zerlegt.
+
+## 71 Gemessen, Stürze von Netanyahu (ohne Änderung, Vorschlag Entscheidung offen)
+
+v113, 9 Stürze in 9 von 36 Läufen (Grenze 9, v112 11). uebergabe/diag/netanyahu_sturz.py.
+
+| Merkmal | Fälle |
+| --- | --- |
+| Der Likud führt beim Sturz die Regierung, Netanyahu ist Ministerpräsident | 7 von 9 |
+| Der Likud hat bei der letzten Wahl Stimmen verloren | 7 von 9 |
+| Herausforderer | Silvan Shalom 3, Miri Regev 2, Gideon Sa'ar 1, Ruvik Danilovich 1, zwei vom Spiel erzeugte Nachrücker |
+| Jahr | 2015 einmal, 2021 bis 2026 achtmal |
+
+Ursache je Fall ist dieselbe Kette. Nach einer Wahl mit Verlusten gilt der Chef als schwach, dann fordert ein Karrierist heraus (Chance 15 % je vier Wochen), und in der Abstimmung der Gruppen zählt nur Zustimmung gegen Zustimmung, der Bonus für gewonnene Sitze fehlt. Dass der Chef gerade Ministerpräsident ist, zählt in der Abstimmung nicht. Vorschlag (nicht gebaut). Ein amtierender Ministerpräsident bekommt in der Abstimmung über den Vorsitz den Bonus wie nach einem Wahlsieg, weil die Partei mit ihm das Amt verlöre.
+
+## 72 Laufzeit des Verlaufstests auf dem heutigen Rechner
+
+Die Flügel verdoppeln die Stützstellen. Gemessen an vier gleichen Läufen kostet das 7 % (176 gegen 164 Sekunden). Der Rechner dieser Sitzung ist seit dem Neustart am Morgen etwa 1,7 mal langsamer als in der Nacht, der Stand v111 braucht hier für vier Läufe 164 Sekunden, hochgerechnet 24,6 Minuten für 36 Läufe statt 14. v112 lief 21,4 Minuten, v113 23,6. Auf dem Rechner der Nacht wären das etwa 15 Minuten. Die Grenze von 20 Minuten ist heute also überschritten, die Ursache liegt zum größten Teil nicht im Code. Zwei Stellen sind schneller gerechnet (gleiches Ergebnis), mehr habe ich nicht herausgeholt.
