@@ -404,6 +404,10 @@ def austritte(s):
         g = p["groll_partei"].get(p["partei"], 0) + (p["groll_person"].get(ch["name"], 0) if ch else 0)
         mit, ohne = AUSTRITT[p["typ"]]
         if g < mit: continue
+        # Folgeauftrag zu v13, T (Vorschlag des Nutzers, Entscheidung offen). Groll gegen den Chef nach einer verlorenen Herausforderung
+        # führt allein nicht zum Austritt, nur zusammen mit Groll gegen die Partei. Vorbilder Shaffir (blieb bis 2019), Peretz 2017,
+        # Sa'ar (ging ein Jahr nach Dezember 2019). Schalter KT_AUS=niederlage_bleibt
+        if ch and p.get("niederlage_gegen") == ch["name"] and p["groll_partei"].get(p["partei"], 0) < 1 and "niederlage_bleibt" not in W._os_aus(): continue
         # v338 (Lücke 232) ein Überzeugter mit Bekanntheit ab 50 fordert heraus statt auszutreten, solange in seiner Partei keine
         # Ruhe nach einer Herausforderung gilt und er nicht auf die nächste Wahl wartet
         if p["typ"] == "Überzeugter" and p["bek"] >= 50 and not (s.ruhe_bis.get(p["partei"], s.datum) > s.datum) and not p.get("wartet") \
@@ -635,6 +639,10 @@ def herausforderungen(s, rnd):
     nächsten Knessetwahl, Schonfrist im ersten Jahr nach einem Wahlsieg, in einer Personenpartei keine Herausforderung."""
     # v338 (Lücke 124) wöchentlich, die Chance je 4 Wochen umgerechnet
     nw = getattr(s, "wahlen_gezaehlt", 0)
+    # Entscheidung U (Folgeauftrag zu v13). Zwischen dem Ereignis Listen (16 Wochen vor der Wahl) und der Wahl stehen Liste und Spitze
+    # fest, dann gibt es keine Herausforderung. Schalter KT_AUS=sperre_listen
+    t_ = s.termine.get("knesset")
+    if t_ and t_ - datetime.timedelta(weeks=16) <= s.datum <= t_ and "sperre_listen" not in W._os_aus(): return
     for partei in {p["partei"] for p in aktive(s) if p["partei"]}:
         if s.ruhe_bis.get(partei, s.datum) > s.datum: continue
         if partei in rat(s):
@@ -677,6 +685,8 @@ def herausforderungen(s, rnd):
                     s.melde(f"{p['name']} verlangt eine Wahl des Vorsitzes von {partei}, {ch['name']} lehnt ab")
                 break
             gew = abstimmung(s, partei, ch, p, rnd)
+            s.__dict__.setdefault("herausf_log", []).append((s.datum.isoformat(), partei, p["name"], t, ch["name"], bool(schwach), round(p["bel"]), round(ch["bel"]), bool(gew)))   # nur Messung
+            if not gew: p["niederlage_gegen"] = ch["name"]
             if gew:
                 ch["chef"] = False; p["chef"] = True; groll_person(ch, p["name"], 30 * UEBERG[ch["typ"]] * ANTF[ch["anteil"]])   # v338 (Lücke 230)
                 s.melde(f"{p['name']} stürzt {ch['name']} als Chef von {partei}"); chef_wechsel(s, partei, ch, p)
@@ -1196,6 +1206,18 @@ def _chance_reg(s, partei):
     if f and (f in _V.KANDIDAT or any(_V.LAGER.get((f, k)) for k in _V.KANDIDAT)): return 0.5
     return 0.2
 
+SITZ_AUFGABE = 0.2   # (S) Kosten der Aufgabe des Sitzes je Punkt Bekanntheit, Unbekannte wenig, Bekannte viel
+def sitz_binden(s, start=False):
+    """Entscheidung R (Folgeauftrag zu v13), Wechsel zwischen den Wahlen nach echtem Recht. Gebunden ist, wer bei der letzten
+    Knessetwahl Mitglied einer Partei war, die Sitze gewonnen hat, und kein kommunales Amt hat. Zum Start gelten die Startsitze."""
+    sp = getattr(s, "sitze_parteien", None) or {}
+    for p in getattr(s, "politiker", []):
+        pa = p.get("partei"); f = FRAKTION_DER_PARTEI.get(pa) if pa else None
+        hat = (sp.get(pa, 0) > 0) if (sp and not start) else bool(f and _V.SITZE.get(f, 0) > 0)
+        p["gebunden"] = pa if (pa and hat and p.get("amt") != "Bürgermeister") else None
+
+def gebunden(p): return bool(p.get("partei")) and p.get("gebunden") == p["partei"]
+
 GRENZE_POLITIKER = {"kern": {"prag": 60, "prinz": 40}, "neben": {"prag": 70, "prinz": 50}}   # (S) Entscheidung M
 def summe_beitritt(s, p, partei, angebot=0.0):
     """v338 (Lücke 39, Doc Summe beim Beitritt). None heißt, er kommt nicht (Groll ab 30, Milieu −1 oder −2 außer Pragmatische)."""
@@ -1227,6 +1249,13 @@ def summe_beitritt(s, p, partei, angebot=0.0):
             elif dist_ > _MM.SCHMERZ[st_][ak]: return None
     naehe = max(-20.0, min(20.0, 20 * (1 - d / 50))) * INHALT_TYP.get(p["typ"], 1)
     s_ = naehe + 5 * rel
+    # Entscheidung R. Wer gebunden ist und allein in eine Partei mit Sitzen wechselt, bekäme dort bis zur nächsten Wahl kein Amt und
+    # dürfte nicht für sie antreten. Er muss dafür seinen Sitz aufgeben, das kostet ihn nach seiner Bekanntheit (S). Der Weg in eine
+    # Partei ohne Sitze (eigene Gründung, neue Partei) bleibt frei, ebenso Abspaltung eines Flügels und gemeinsame Liste.
+    # Schalter KT_AUS=sitz_recht
+    if gebunden(p) and partei != p["partei"] and "sitz_recht" not in W._os_aus():
+        fz_ = FRAKTION_DER_PARTEI.get(partei)
+        if fz_ and _V.SITZE.get(fz_, 0) > 0: s_ -= SITZ_AUFGABE * p["bek"]
     f = FRAKTION_DER_PARTEI.get(partei); sitze = _V.SITZE.get(f, 0) if f else 0
     aemter = sitze / 61 * 10 * _chance_reg(s, partei)
     rang = sum(1 for q in aktive(s, partei) if q is not p and pw(q) > pw(p))

@@ -36,6 +36,7 @@ def neues_spiel(startwert=0):
     waehler.AMT_KAND[:] = list(waehler.AMT_START); waehler.AMT_KNAPP[0] = waehler.AMT_KNAPP_START[0]   # v338 (Befund 106) Bewerber zum Start wie bei der Eichung
     # v338 (Lücke 271, Doc 4806) 2015 bekam Livni in der Zionistischen Union die Rotation im Amt des Ministerpräsidenten mit Herzog
     s.listen_rotation = [(("Awoda", "Hatnua"), "Awoda", "Hatnua", "rot_mp")]
+    politiker.sitz_binden(s, start=True)
     return s
 
 def _lager_neu(s):
@@ -214,6 +215,7 @@ def _nach_wahl(s, anteile):
     buendnis.nach_wahl(s)
     politiker.chef_nach_wahl(s, s.zufall)   # v338 (Lücke 41)
     s.wahlen_gezaehlt = getattr(s, "wahlen_gezaehlt", 0) + 1
+    politiker.sitz_binden(s)   # Entscheidung R (Folgeauftrag zu v13), wer mit seiner Partei Sitze gewonnen hat, ist bis zur nächsten Wahl gebunden
     if s.wahlen_gezaehlt == 1: _zehut(s)   # v338 (Lücke 82) Zehut besteht ab Start und kann ab der nächsten Wahl antreten
 
 def _zehut(s):

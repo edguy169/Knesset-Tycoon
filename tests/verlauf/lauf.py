@@ -145,7 +145,9 @@ def main(sw):
                 L = [k for k in sitze if partei in k.split("+") or (partei == "Awoda" and k == "Zionistische Union")]
                 out.append([d, sitze[L[0]] if L else 0, L[0] if L else ""])
         return out[::3]   # jeder dritte Termin, etwa vierteljährlich
-    res["beliebtheit_chefs"] = bel; res["neue_chefs"] = neue_chefs; res["parteiwechsel"] = wechsel; res["minderheit_wochen"] = mind
+    res["beliebtheit_chefs"] = bel; res["herausforderungen"] = [list(x) for x in getattr(s, "herausf_log", [])]; res["yaalon"] = [x[0] + " " + x[1][:120] for x in s.chronik if "Ya'alon" in x[1]][:14]
+    res["aufloesung"] = [x[0] + " " + x[1][:110] for x in s.chronik if "Auflösungsgesetz" in x[1] or "löst die Knesset auf" in x[1] or "um Neuwahlen zu erzwingen" in x[1] or "verliert die Bestätigung" in x[1] or "Bestätigung" in x[1] and "scheitert" in x[1]]
+    res["neue_chefs"] = neue_chefs; res["parteiwechsel"] = wechsel; res["minderheit_wochen"] = mind
     # Umfragen aller Listen je Halbjahr 2016 bis 2018 (Folgeauftrag zu v10, A), Mittel der Termine, gemeinsame Listen unter ihrem Namen
     hj = {}
     for d, sitze in s.umfragen:

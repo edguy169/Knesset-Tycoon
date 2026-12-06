@@ -23,6 +23,11 @@ def start(s, r):
             if f_ not in _V.FRAKTIONEN: continue
             for m_, a_, w_ in _MIb.gruppen_gross(f_):
                 x_ = _MIb._groll_regierung(m_, [q for q in r["combo"] if q != f_]) - (s.__dict__.setdefault("gespraech_groll", {})).pop((f_, m_, a_), 0.0)
+                # Folgeauftrag zu v13, Punkt 2. Wer sich tolerieren lässt, bekommt den Groll seiner Gruppen gegen die Tolerierer zur
+                # Hälfte, wie die Wähler beim Ärger über Koalitionen (S). Vorher zählten Tolerierer hier gar nicht. Vorbild März 2020,
+                # Hendel, Hauser und Levy verweigerten eine Regierung mit Stütze der Vereinten Liste. Schalter KT_AUS=groll_tolerierer
+                if s.regierung.get("tolerierer") and "groll_tolerierer" not in _MIb.W._os_aus():
+                    x_ += 0.5 * _MIb._groll_regierung(m_, [q for q in s.regierung["tolerierer"] if q in _V.FRAKTIONEN])
                 if x_ > 0: _POg.gruppen_groll_plus(s, f_, m_, a_, x_)
     # v338 (Abweichung 59) Groll aus dem Pokern in der Regierungsbildung, +15 vom Verhandler gegen den Pokernden und +15 vom
     # Verlierer gegen den Verhandler, mit den Faktoren von Typ und Anteil
