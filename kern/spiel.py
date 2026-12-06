@@ -180,7 +180,8 @@ def _nach_wahl(s, anteile):
     _ls = getattr(s, "listen", None) if getattr(s, "listen_neu", False) else waehler._START_LISTEN
     # Wer eine Liste wählt, die an der Hürde scheitert, baut keine Bindung auf (Vorschlag, Entscheidung offen, 5. Dezember 2026)
     waehler.bindung_nach_wahl(_ls, ohne_sitz={p for L, ps in _ls.items() for p in ps if not (s.sitze_parteien or {}).get(p)} if "bindung_huerde" not in AUS else ())
-    if getattr(s, "wahlen_gezaehlt", 0) >= 1 and "asc_halb" not in AUS: waehler.ausgangswert_halbieren()   # Testschalter asc_halb
+    # Mit dem Schalter asc_zeit (aus) gilt wieder die alte Regel, Halbierung je Wahl. Sonst klingt der Ausgangswert in woche mit der Zeit ab
+    if getattr(s, "wahlen_gezaehlt", 0) >= 1 and "asc_halb" not in AUS and "asc_zeit" in AUS: waehler.ausgangswert_halbieren()   # Testschalter asc_halb
     # v338 (Lücke 9) Sitze je Partei für den Bedeutungsverlust, gescheitert ist, wer allein mit mindestens 1,5 % antrat (S)
     from . import buendnis
     s.sitze_hist = getattr(s, "sitze_hist", []) + [dict(s.sitze_parteien)]   # (S) Bezug sind nur Wahlen im Spiel, 2013 zählt nicht
@@ -289,6 +290,7 @@ def woche(s):
     land.woche(s, s.zufall)                          # 2 Land rechnet
     from . import verhaeltnisse as _VH; _VH.woche(s)   # v338 (Lücke 28) Verschiebungen klingen ab
     milieus.bezug_woche(s)                           # v338 (Lücke 23) Bezugswerte der Beträge
+    if getattr(s, "wahlen_gezaehlt", 0) >= 1 and "asc_halb" not in AUS and "asc_zeit" not in AUS: waehler.ausgangswert_zeit()   # Ausgangswert klingt mit der Zeit ab
     for fr_ in list(getattr(s, "fraktion_rotation", []) or []):   # v338 (Lücke 271) Wechsel an der Spitze der Fraktion zur Halbzeit
         f_, x_, tag_ = fr_
         if s.datum >= tag_ and f_ in regierung._V.HAUPT:

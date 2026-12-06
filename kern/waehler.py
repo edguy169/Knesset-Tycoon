@@ -663,6 +663,16 @@ def ausgangswert_halbieren():
     for k in ASC_START: ASC_START[k] *= 0.5
     for k in START_VERSATZ: START_VERSATZ[k] *= 0.5
 
+ASC_HALB_JAHRE = 1.0   # (S) Halbwertszeit des Ausgangswerts in Jahren
+def ausgangswert_zeit(wochen=1.0):
+    """Folgeauftrag zu v9, Punkt 8 (Vorschlag, Entscheidung offen). Der Ausgangswert ist der Rest der Startwahl, den das Modell nicht
+    erklärt (Stimmung und Sammlung der Wähler im Wahlkampf). Er klingt nach der Startwahl mit der Zeit ab, Halbwertszeit ein Jahr (S),
+    statt sich erst mit der nächsten Wahl zu halbieren. Vorbild, die Zionistische Union fiel in den Umfragen binnen eines Jahres nach
+    der Wahl 2015 von 24 auf etwa 15 Sitze und blieb dort, ohne dass eine Wahl dazwischen lag."""
+    f = 0.5 ** (wochen / 52.0 / ASC_HALB_JAHRE)
+    for d in (PARTEI_ASC, ASC_START, START_VERSATZ):
+        for k in d: d[k] *= f
+
 _alt_setze_listen = setze_listen
 def setze_listen(listen):
     if len(P_LISTE) != len(PARTEIEN) or _mm.P_LISTE is not P_LISTE:
