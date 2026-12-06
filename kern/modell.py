@@ -470,7 +470,7 @@ class Modell:
                                for l in range(len(LN))] for g, (m, a) in enumerate(GRUPPEN_)])
                 ascv = ascv * Z
             if P.get("asc_ziel"):
-                Z = np.array([[1.0 if any(m in ZIELMILIEUS[p] for p in LISTEN[L]) else 0.0 for L in LN] for (m, a) in GRUPPEN_])
+                Z = np.array([[1.0 if any(m in ZIELMILIEUS.get(p, ()) for p in LISTEN[L]) else 0.0 for L in LN] for (m, a) in GRUPPEN_])
                 ascv = ascv * Z
             Umax = U.copy()
             U = U + V["cand"][:, :, None] + ascv[:, :, None]

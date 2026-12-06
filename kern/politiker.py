@@ -442,7 +442,10 @@ def zustimmung(p, m, a_kurz, groll=0.0, stripp=False, partei=None):
     # noch verhasst. Ansehen = 50 + (Beliebtheit − 50) mal Bekanntheit durch 100 (S), Bekanntheit einfach, Ansehen dreifach
     ans_ = 50 + (p["bel"] - 50) * p["bek"] / 100 if "ansehen_bek" not in W._os_aus() else p["bel"]
     wert_ = pw(p) if "vorsitz_wert" in W._os_aus() else (p["bek"] + 3 * ans_) * 5 / 4
-    z = wert_ / 5 + (20 if p["milieu"] == m else 0) + (10 if ANT_KURZ.get(p["anteil"]) == a_kurz else 0) - groll / 2
+    # Entscheidung AE (Folgeauftrag zu v16). Gleiches Milieu 10 und gleicher Anteil 5 Punkte statt 20 und 10 (S), seit 106 zählt die
+    # Nähe zur Partei, die Herkunft soll nicht doppelt zählen. Schalter KT_AUS=herkunft_halb
+    hk_ = 1.0 if "herkunft_halb" in W._os_aus() else 0.5
+    z = wert_ / 5 + hk_ * (20 if p["milieu"] == m else 0) + hk_ * (10 if ANT_KURZ.get(p["anteil"]) == a_kurz else 0) - groll / 2
     return z + (10 if stripp else 0) + naehe_gruppe(p, m, partei)
 
 def naehe_gruppe(p, m, partei):

@@ -19,6 +19,10 @@ TAG = "spiel"
 if "A" in EXTRA: E["A"].update(EXTRA.pop("A"))
 setze_wbet(EXTRA.pop("wbet", {}))
 P = {k: v for k, v in E["P"].items() if k not in ("asc", "fix_B")}; P.update(EXTRA)
+# Entscheidung AD (Folgeauftrag zu v16). Der Ausgangswert wirkt nur in den Zielmilieus der Parteien einer Liste, nicht in allen Milieus
+# gleich. Vorher saß ein Drittel der Wähler der Union bei Gruppen außerhalb ihrer Zielmilieus und ging mit dem Abklingen nach rechts.
+# Schalter KT_AUS=asc_ziel
+ASC_NUR_ZIEL = "asc_ziel" not in (os.environ.get("KT_AUS") or "").split(",")
 BOX = float(EXTRA.pop("box", 1.0)); P.pop("box", None)
 GEW_LAND = float(EXTRA.pop("gew_land", 4.0)); ASC_STRAFE = float(EXTRA.pop("asc_strafe", 1.0))
 P.pop("gew_land", None); P.pop("asc_strafe", None)
@@ -99,7 +103,10 @@ def setze(f, asc):
     ascd = dict(zip(LN, asc)); lvon = {p: L for L in LN for p in LISTEN[L]}
     eig = {z for zs in _mm.ZIELMILIEUS.values() for z in zs}
     Q = dict(P, fix_B=B_aus(f).tolist(), asc={})
-    Q["asc_versatz"] = [[(float(ascd.get(lvon.get(p), 0.0)) + ASC_VERSATZ.get(p, 0.0)) if m in eig else 0.0
+    def _wirkt(m, p):
+        z = _mm.ZIELMILIEUS.get(p) if ASC_NUR_ZIEL else None
+        return (m in z) if z else (m in eig)
+    Q["asc_versatz"] = [[(float(ascd.get(lvon.get(p), 0.0)) + ASC_VERSATZ.get(p, 0.0)) if _wirkt(m, p) else 0.0
                          for p in PARTEIEN] for (m, a) in _mm.GRUPPEN]
     t = globals()["_teilung"]() if "_teilung" in globals() and "teilung" not in _os_aus() else None
     if t is not None: Q["teilung"] = t.tolist()   # v337 (Lücke 5) ähnliche Parteien und Sichtbarkeit
