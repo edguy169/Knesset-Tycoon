@@ -2066,3 +2066,31 @@ Herausforderungen (v128). 13,1 je Lauf, der Herausforderer gewinnt 55 von 471. B
 Ya'alon (v128). Er bleibt in 35 von 36 Läufen im Likud, in 1 Lauf tritt er 2026 aus. Die Glieder Verlust des Ressorts bei der Erweiterung und Austritt entstehen nicht, nicht weiter untersucht.
 
 Frühe Wahlen trotz echter Koalition (v128, 7 Läufe). In 5 wirft der Likud einen Partner aus der Regierung (Kulanu zweimal, Shas, UTJ, Jüdisches Heim) und löst danach die Knesset auf, in 2 verlässt das Jüdische Heim die Koalition. Warum der Ministerpräsident einen Partner entlässt, den er für die Mehrheit braucht, ist nicht untersucht.
+
+## 119 Minderheit nur als Notfall (von Pascal entschieden, V b, Werte S) und Wert der Ressorts (V a, nicht eingeschaltet)
+
+Abschnitt Minderheitsregierung. Neue Sätze. „Eine Minderheit kostet den Ministerpräsidenten in seiner Summe 5 je Sitz, der zur Mehrheit fehlt (S). Ein Tolerierer trägt die Regierung nur mit einem Ja (Summe ab 0), eine Enthaltung (−15 bis 0) reicht nicht mehr.“ Vorbild Mai 2019. Schalter KT_AUS=ressort_wert stellt beides zurück.
+
+V a, eigener Wert der Ressorts (Gewicht mal 5 mal Ämtergewicht, S) ist gebaut, aber nur mit KT_AN=ressort_wert an (Boden „nie schlechter als kein Amt“ mit KT_AN=boden_amt). Grund, die Gegenprobe Verhandlungstest 2015 wird rot. Mit dem Wert tritt Yisrael Beiteinu 2015 in Versuch 1 oder 2 in die Regierung ein (3 von 3 geprüften Läufen), tests/test_regierung_2015.py und tests/test_spiel_2015.py schlagen fehl, mit und ohne Boden. Der Abzug für unerfüllte Wünsche ist genau das, was Lieberman 2015 draußen hält. Nicht gemessen ist der Vergleich des Ministerpräsidenten mit einer Neuwahl nach dem Neuwahlanreiz, der Teil ist nicht gebaut.
+
+Messung v129 (V b an, V a aus). Minderheitsregierungen bis 2026, 46 in 13 Läufen (v128 76 in 27), 6 halten über ein Jahr (28). Mit Block unter 61 gibt es 2015 in 16 von 18 Läufen keine Regierung und eine zweite Wahl (wie Mai 2019), in 2 entsteht die echte Koalition. Prüfung früher Wahlen 18 von 36.
+
+## 120 Abstimmung über den Vorsitz mit Bekanntheit einfach und Beliebtheit dreifach (von Pascal entschieden, W, Wert S)
+
+Abschnitt Chef, Abstimmung der Gruppen. Suchen „Politikerwert durch 5“, ersetzen durch „Bekanntheit plus 3 mal Beliebtheit, durch 4 (S)“. Schalter KT_AUS=vorsitz_wert.
+
+Gegenproben am Start. Netanyahu 95,3 gegen Sa'ar 85,8 (hält). Herzog 89,2, Yachimovich 92,8, Shaffir 80,8, Gabbay 73,7, Peretz 68,4. Gal-On 92,1 gegen Zandberg 81,1.
+
+Messung v129. Herausforderer gewinnen 107 von 482 Abstimmungen (v128 55 von 471). Herzog wird bis April 2019 in 16 von 36 Läufen gestürzt (Ashkenazi 7, Shaffir 7), Stürze bis April 2019 0,75 je Lauf (v128 0,17).
+
+Gegenprobe rot. Netanyahu wird in 17 von 36 Läufen gestürzt (v128 4, Prüfung rot), alle ab 2020, wenn er nach verlorenen Wahlen schwach ist und seine Beliebtheit auf 31 bis 48 gefallen ist. Sieger sind fast nur erzeugte Personen mit Beliebtheit 51 bis 66 (eine davon siebenmal). Echt hielt er den Likud auch nach 2021.
+
+## 121 Harter Chef gibt sein wichtigstes Ressort ab, um einen Rivalen loszuwerden (Ausnahme aus dem Doc, jetzt gebaut)
+
+Abschnitt Nachverhandlung, die Ausnahme „außer ein harter Chef wird so einen Rivalen los“ war als Vereinfachung ausgelassen. Jetzt gilt sie, hart ist der Egoist, Rivale wie bei der Vergabe. Schalter KT_AUS=rivale_ressort.
+
+Befund zu Ya'alon. Das Glied fehlt früher. Nach der Regierungsbildung 2015 hat Ya'alon im Spiel kein Amt (Lauf 10 geprüft), weil der Egoist Rivalen bei der Vergabe ans Ende schiebt und Ya'alon mit Politikerwert 368 über 80 % von Netanyahu (417) liegt. Echt war er bis Mai 2016 Verteidigungsminister. Er kann sein Ressort also nicht verlieren. Yisrael Beiteinu bekommt bei der Erweiterung das Innenministerium, sein erster Wunsch ist Religionsangelegenheiten, der zweite Verteidigung. In v129 verlässt Ya'alon den Likud in keinem Lauf.
+
+## 122 Vorschlag Startdaten Peretz (Ü, nicht geändert, Entscheidung offen)
+
+Im Spiel steht Peretz bei Sicherheit 0, Nation +50, Religion −30, Wirtschaft −60, Freiheit −20, die Arbeitspartei bei −30, +20, −60, −40, −50, Kulanu bei +30, +50, −10, −15, −20. Quellen beschreiben ihn als Mitglied von Peace Now, klar für die Zweistaatenlösung und in der Sache links, mit sozialen Fragen an erster Stelle (PBS Frontline, Forward 2005, Jerusalem Post 2019). Vorschlag Sicherheit −40, Nation +20, Religion −40, Wirtschaft −60, Freiheit −40 (Ü).
