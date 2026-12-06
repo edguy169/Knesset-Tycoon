@@ -33,11 +33,19 @@ def _praes(s):
         return min(kand, key=lambda k: (groll(k), -zaehl.get(k, 0)))
     return wahl
 
+import os as _os0
+AUS_REG = set((_os0.environ.get("KT_AUS") or "").split(","))
 def _bewertung(s):
     """v338 (Lücke 35) Umfrage und Unmut über die alte Regierung für den Regierungswillen der Partner."""
     _V.UMFRAGE_SITZE.clear(); _V.UNMUT.clear(); _V.ALTER_KOPF[0] = None
     if s is None: return
+    # Folgeauftrag zu v11 (F, zweiter Teil). Nur Umfragen nach der letzten Wahl zählen. Vorher verglich eine Partei gleich nach der Wahl
+    # ihre Sitze mit einer Umfrage von vor der Wahl, also mit deren Messfehler. Kulanu (Umfrage 14, Ergebnis 9) rechnete so mit 5
+    # Sitzen Gewinn bei einer Neuwahl und trat 2015 nicht ein. Schalter umfrage_alt
+    wahl0 = max([str(d) for d, x in getattr(s, "chronik", []) if x.startswith("Knessetwahl")] or [""])
+    nur_neu = "umfrage_alt" not in AUS_REG
     um = (getattr(s, "umfragen", None) or [])[-1:]
+    if um and nur_neu and str(um[0][0]) <= wahl0: um = []
     if um:
         for L, n in um[0][1].items():
             f = FRAKTION_DER_LISTE.get(L)
@@ -47,6 +55,7 @@ def _bewertung(s):
     for f in list(_V.F):
         x = _UM.letzte(s, _V.HAUPT.get(f))
         if not x: continue
+        if nur_neu and str(x[0]) <= wahl0: continue
         roh = x[1]; t = sum(roh.values()) or 1
         try: sl = _WA.knessetwahl({L: a / t for L, a in roh.items()}, _W.ANDERE_ANTEIL, _W.ABKOMMEN)
         except Exception: continue
