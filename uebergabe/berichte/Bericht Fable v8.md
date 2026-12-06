@@ -6,7 +6,7 @@ Alle zwölf Punkte sind bearbeitet, dazu der Folgeauftrag zum Zwischenbericht v8
 
 | Nr. | Befund | Zahl | Gegenvorschlag |
 | --- | --- | --- | --- |
-| 1 | Punkt 2 macht Meretz kaputt | ohne Sitz April 2019 in 18 von 36 Läufen (v113 8, Grenze 9) | Stimmen einer gemeinsamen Liste nur bei dem Partner zählen, den der Wähler nimmt. Heute ist die Zionistische Union in jeder Zelle des Friedenslagers die stärkste, Meretz bekommt als Ziel 31 durch 60 statt 31 durch 39 |
+| 1 | Punkt 2 macht Meretz kaputt | ohne Sitz April 2019 in 18 von 36 Läufen (v113 8, Grenze 9) | Stimmen einer gemeinsamen Liste nur bei dem Partner zählen, den der Wähler nimmt. Heute ist die Zionistische Union in jeder Zelle des Friedenslagers die stärkste, Meretz bekommt bei den Pragmatischen als Ziel etwa 31 durch 60 (Ü) statt 31 durch 39 |
 | 2 | Die Daten sagen nichts über die Flügel | Eichung gegen Land, 10 Städte, 5 Sektoren bewegt keinen der 9 freien Werte | die Regel „sammelt sich im nächsten Flügel“ bleibt für den Start nötig, im Spiel ist sie weg |
 | 3 | Otzma +80 bei der Religion kostet die Erwartung „Otzma vorn“ | Kahanisten zusammen 31,0 gegen Jüdisches Heim 33,8, vorher 39,0 gegen 28,1 | die Erwartung an den kompromisslosen Kahanisten messen (58,0 gegen 19,7) oder zurücknehmen |
 | 4 | Haftung für das Ressort erklärt Kulanu nicht | Kulanu April 2019 Mitte 11 (echt 4), Haftung im Nutzen 0,04 bis 0,08 | nichts drehen. Der Likud haftet für die Sicherheit stärker als Kulanu für das Wohnen, deshalb nur für Verschlechterung haften |
