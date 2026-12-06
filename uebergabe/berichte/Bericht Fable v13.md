@@ -93,7 +93,7 @@ Umfragen 2016 bis 2018, Mitte je Halbjahr. Union 15,2, 12,9, 12,4, 11,9, 11,6, 1
 | Werte außerhalb des Bands | 9 | 7 |
 | Wahl bis Mitte 2018 | 15, rot | 24, rot |
 | Wahlen 2016 bis 2018 | ok | ok |
-| Wahlen 2019 bis 2022 | Mitte 2, rot | Mitte 1 bis 2, rot |
+| Wahlen 2019 bis 2022 | Mitte 2, rot | Mitte 1, rot |
 | Regierung ohne Likud | 5, ok | 7, ok |
 | Rotation | 8, ok | 10, ok |
 | Mittepartei über 30 Sitze | 0, rot | 0, rot |

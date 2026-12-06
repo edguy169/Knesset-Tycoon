@@ -10,7 +10,7 @@ S heißt frei gesetzt, Ü hochgerechnet oder vereinfacht.
 | 2 | Minderheitsregierungen zu häufig | 56 bis 2026 in 17 Läufen (v126 71 in 19), 32 entstehen bei der Bildung, 15 halten über ein Jahr | J hat wenig geändert | wie mit L entschieden als Nächstes, der Tolerierer prüft bei jeder Bestätigung neu (nicht gebaut) |
 | 3 | Schwacher Chef wird nicht gestürzt | Arbeitspartei 0 von 36 Läufen, Stürze bis April 2019 0,25 je Lauf (echt etwa 2) | N gebaut. Ob Peretz antritt und verliert, ist nicht gemessen (fehlt in den Laufdateien) | Herausforderungen mit Ausgang in die Laufdateien, dann Abstimmung prüfen |
 | 4 | Gespräche der Union | 2 von 36 Läufen 2016 bis 2018, Eintritt 0 | Auch mit der richtigen Erwartung (5,6 statt 13,2 Stufen) liegt die Union meist unter der Schwelle. Yesh Atid spricht in 5 Läufen | Summe der Union nach J neu aufschlüsseln (nicht gemacht) |
-| 5 | Wahlen 2019 bis 2022 | Mitte 1 bis 2 (echt 5), rot | nicht untersucht | offen |
+| 5 | Wahlen 2019 bis 2022 | Mitte 1 (echt 5), rot | nicht untersucht | offen |
 | 6 | Mittepartei über 30 Sitze | 0 von 36, rot | nicht untersucht | offen |
 | 7 | test_richtung rot | Jüdisches Heim bei den Traditionellen, Nationalreligiöse pragmatisch und kompromisslos | nicht bearbeitet | offen |
 
