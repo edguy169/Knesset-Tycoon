@@ -970,6 +970,8 @@ Stand am 1. November 2022 in v109, 36 Läufe, Mittel (uebergabe/diag/rechts_2022
 | rechte Listen unter der Hürde | 1,1, davon steht Otzma in 13 Läufen ohne Sitz da |
 | zusammen | 7,0 (Lücke 6,0) |
 
+Im Endstand v111 dieselbe Rechnung, Sitze rechts Mittel 57,2, Stimmen rechts 46,8 %, Haredim 12,0 %, unter der Hürde 2,6 %. Es fehlen 3,9 Sitze aus den Stimmen unter der Hürde bei den anderen, 2,7 aus dem Anteil der Haredim, 0,6 aus rechten Listen unter der Hürde (Otzma nur noch in 2 Läufen ohne Sitz).
+
 Haredim 2022. Es fehlen im Mittel 3 bis 4 Sitze auf 18. Aus den Stimmen unter der Hürde kommt davon 0,8 (v107, Wahl am nächsten zum November 2022) bis 1,0, der Rest ist der Stimmenanteil. Das rechte Lager ohne Haredim trifft den echten Anteil fast genau. Der größte Einzelposten sind die Stimmen, die in echt links und bei den arabischen Listen verloren gingen, also derselbe Mangel wie bei den knapp Gescheiterten (Punkt 56).
 
 ## 60 Eine Anschlagswelle stapelt sich auch in der Sicherheitslage nicht (Entscheidung offen, v110), dazu die Messung der Austritte
@@ -1017,6 +1019,8 @@ Gemessen v110 gegen v109 (36 Läufe, sonst gleich).
 | Wahlen 2019 bis 2022, Band 10 bis 90 % | 1 bis 5 | 1 bis 4, echt 5 liegt außerhalb | 5 |
 | Otzma 2022 ohne Sitz | 9 von 36 | 2 von 36 | |
 
+v111 (dazu die Gegenangebote aus Punkt 61) liegt gleich, Wahlen 2015 bis 2026 Mitte 7, je Zeitraum 2,0, 2,1, 3,1, Austritte und Rauswürfe 5,1 je Lauf, Sicherheitslage 52 und 50. In 8 nachgerechneten Läufen im neuen Stand gibt es noch 14 Austritte wegen tiefer Zufriedenheit (vorher 38), 34 Proteste wegen der Sicherheitslage je Lauf (vorher 80) und 22 von 88 Haushalten mit Defizit über 3 % (vorher 47).
+
 Kritisch. Die Gesamtzahl der Wahlen stimmt jetzt, die Verteilung nicht. 2019 bis 2022 gibt es zu wenige (Mitte 2), 2023 bis 2026 weiter zu viele (3,3 statt 1). Die Häufung 2019 bis 2022 kam vorher zu einem guten Teil aus den Protesten und nicht aus dem Patt um Netanyahu.
 
 Ob es abklingt (Auftrag 8a). Verdruss und Empörung halbieren sich im Code in zwei Jahren, wie im Doc. Sie steigen trotzdem über den ganzen Lauf, weil mehr dazukommt als abklingt (8 Läufe, Stand v108, Mittel der Milieus).
@@ -1032,3 +1036,62 @@ Ob es abklingt (Auftrag 8a). Verdruss und Empörung halbieren sich im Code in zw
 Kreislauf. Der Verdruss wirkt im Code nur auf die Beteiligung und dämpft die Empörung, einen Weg vom Verdruss zum Austritt gibt es nicht. In den 8 Läufen hängen die Austritte 2023 bis 2026 nicht an der Zahl der Wahlen davor (Läufe mit 3 bis 8 Wahlen bis 2022 haben danach 3 bis 7 Austritte, ohne Richtung). Ein Kreislauf über den Verdruss ist das nicht. Was über die Jahre wächst, sind Empörung und Gruppengroll, und ab 2021 liegt das Defizit in allen 8 Läufen jedes Jahr über 3 % (47 von 88 Haushalten, kein Überschuss), jeder Partner verliert dann 20 Punkte im Jahr (Doc, Zeile Haushaltsdefizit).
 
 Nicht untersucht. Warum die Bedrohung aus Judäa und Samaria bei 42 bis 47 steht (Doc, pendelt sich bei Aufklärung 70 bei 35 ein). Gelesen im Code, der Rückhalt steigt mit den Reizen der roten Linien bis 1, dann liegt das Gleichgewicht der Basis bei 42. In dem Lauf gab es in 5,5 Jahren 22 Einsätze, 17 mal die rote Linie Einsatz in Gaza.
+
+## 61 Gegenangebote, der Verhandler zahlt nicht mehr als nötig (Entscheidung offen, v111)
+
+Abschnitt Angebote und Antworten, Zeile −15 bis 0.
+
+Alter Text
+
+Gegenangebot. Er verlangt, was ihm am meisten fehlt, zuerst ein Wunschressort, dann das Koalitionsgesetz, dann mehr Gewicht
+
+Neuer Text (mein Gegenvorschlag, im Code)
+
+Gegenangebot. Er verlangt mehr, also ein Wunschressort, das Koalitionsgesetz, mehr Gewicht oder, wenn es ohne ihn keine Mehrheit gibt und sein Chef machtbewusst ist, die Rotation. Der Verhandler gibt von den Forderungen, die er selbst bezahlen kann (er bleibt über 0), die, die den Partner nach dessen öffentlicher Summe auf seine Ja-Grenze bringt und ihn selbst am wenigsten kostet. Reicht keine, gibt er die, die dem Partner am meisten bringt
+
+Neuer Text (wie beauftragt, gemessen in v108, als Schalter KT_GEGEN=wert im Code)
+
+Gegenangebot. Er verlangt von den Forderungen, die der Verhandler bezahlen kann, die, die ihm selbst am meisten bringt
+
+Warum der Gegenvorschlag. Gemessen sind alle drei Fassungen.
+
+| | feste Reihenfolge (v110) | nach dem Wert für den Fragenden (v108) | nicht mehr als nötig (v111) | echt |
+| --- | --- | --- | --- | --- |
+| Läufe mit Rotation | 2 von 36 | 35 von 36 | 10 von 36 | |
+| Rotationen je Regierung | 3 von 223 | 17 von 74 (8 Läufe) | 14 von 228 | 2 von 4 bis 2022 |
+| Rotation in der Startregierung 2015 | 0 | 5 von 8 Läufen, für Kulanu mit 10 Sitzen | 3 von 36, für das Jüdische Heim | keine |
+| wer bekommt sie | | Kulanu 9 von 17, Jüdisches Heim 3, Likud als Zweiter 3, Yisrael Beiteinu 1, Zionistische Union 1 | Jüdisches Heim 4, Likud als Zweiter hinter der Zionistischen Union 3, Yisrael Beiteinu 4, Kulanu 2, Gantz 1 | Gantz 2020, Bennett 2021 |
+
+Nach dem Wert für den Fragenden ist die Rotation für jeden machtbewussten Chef, ohne den es keine Mehrheit gibt, immer die beste Forderung, und der Ministerpräsident kann sie fast immer bezahlen, weil sein Amt 50 zählt (beim Egoisten 150) und die zweite Hälfte nur 20 (60). So bekam Kahlon 2015 die Rotation. In echt bekam sie nur, wem Ressorts nicht reichten, der andere Kandidat (Gantz 2020) und der Königsmacher aus dem anderen Lager (Bennett 2021). Das trifft die Fassung „nicht mehr als nötig“. v108 lief noch mit der alten Sicherheitslage, die Zahl der Regierungen ist deshalb nicht vergleichbar, der Anteil der Rotationen schon.
+
+## 62 Listentest 2015, Tkumas Wert nach dem Wähleranteil (Entscheidung vom 6. Dezember umgesetzt, der Test ist damit rot)
+
+Nur Code (kern/vt/block3.py, Startwerte des Tests). Die Umfrage vom Dezember 2014 gab dem Jüdischen Heim 18 Sitze. Vorher geteilt 6 zu 2 nach den Sitzen der Liste (13,5 und 4,5). Jetzt geteilt nach dem Wähleranteil aus dem Doc (2,87 zu 2,65), also 9,36 und 8,64 Sitze.
+
+Ergebnis, 300 Läufe. Jüdisches Heim und Tkuma bleiben in 140 Läufen zusammen (128 zu zweit, 12 mit Otzma und Yachad), in 160 geht das Jüdische Heim mit Otzma und Yachad und Tkuma tritt allein an. Der Test verlangt 300 von 300 und ist rot. Die Rettung ist dabei noch nicht eingerechnet, die Frage, ob sie in die Schätzung der Parteien kommt, ist damit beantwortet, nein, solange dieser Test so steht.
+
+Ursache. Mit 8,64 Sitzen (6,9 %) ist Tkuma allein sicher über der Hürde, auf der Liste bekäme sie dasselbe. Nichts hält sie, der verdeckte Wert entscheidet. Mit 4,5 Sitzen (3,6 %) stand sie an der Hürde und brauchte die Liste.
+
+Was dagegen spricht, den Wähleranteil hier zu nehmen. Im Spiel selbst steht Tkuma beim Start allein bei 3,39 % und das Jüdische Heim bei 4,12 % (Umfrage des Spiels, zusammen 7,5 %, echt 6,74 %), dort ist der Wähleranteil schon eingerechnet und Tkuma steht an der Hürde. Die 18 Sitze vom Dezember 2014 waren die Liste auf ihrem Hoch. In echt nahm Tkuma 2 von 8 Plätzen, das passt zu einer Partei an der Hürde und nicht zu einer mit 7 %.
+
+Entscheidung offen. Mein Vorschlag, im Listentest die Stärke nehmen, die das Spiel beim Start selbst ausrechnet (Jüdisches Heim 4,1, Tkuma 3,4 %, mit dem Wähleranteil des Docs), statt der Umfrage vom Dezember 2014 mal Wähleranteil. Dann ist der Wert belegt und Tkuma steht an der Hürde. Bis dahin bleibt der Test rot (Schalter KT_TKUMA_ALT=1 rechnet mit den alten Werten, dann 300 von 300).
+
+## 63 Gemessen, warum es 2019 bis 2022 kein Patt gibt (ohne Änderung)
+
+Stand v111, Wahlabsicht an den echten Wahltagen (uebergabe/diag/patt_2019.py).
+
+| Stichtag | rechts, Mitte (echt) | Kulanu (echt) | Yisrael Beiteinu (echt) | rechts mit Kulanu ab 61 Sitzen |
+| --- | --- | --- | --- | --- |
+| April 2019 | 57,5 (56) | 9 (4) | 7 (5) | 35 von 36 Läufen |
+| September 2019 | 57 (55) | 9 (0) | 7 (8) | 35 von 36 |
+| 2020 | 57 (58) | 9 (0) | 7 (7) | 35 von 36 |
+| 2021 | 58 (52) | 8 (0) | 7 (7) | 35 von 36 |
+| 2022 | 57 (64) | 8 (0) | 7 (6) | 34 von 36 |
+
+Von 54 Regierungen des Likud 2019 bis 2022 sitzt Kulanu in 36, Yisrael Beiteinu in 10, eine Partei von Mitte-links in 22. Von 74 Regierungsbildungen bleiben 8 ohne Ergebnis (echt 2 von 5). Kulanu bleibt im Spiel bis 2022 in allen 36 Läufen eigenständig bei 8 bis 9 Sitzen, in echt fiel die Partei im April 2019 auf 4 Sitze und ging im Likud auf. Mit Kulanu hat das rechte Lager fast immer 61, das Patt um Lieberman entsteht nicht. Der Ausgangswert von Kulanu liegt bei 0, die Partei hält sich also aus dem Modell heraus. Nicht untersucht, was Kulanu in echt die Wähler kostete und im Spiel fehlt.
+
+## 64 Verlaufstest, Verzicht zählt am Stichtag wie eine gemeinsame Liste (nur Test, Entscheidung vom 6. Dezember umgesetzt)
+
+tests/verlauf/lauf.py schreibt je Stichtag, welche Parteien gerade gegen eine Zusage verzichtet haben, tests/verlauf/auswertung.py zählt sie dort nicht als „ohne Sitz“. Ein früherer Verzicht zählt nicht mehr für alle späteren Stichtage als „in einer anderen Partei aufgegangen“, er gilt nur für die eine Wahl. Die Zählung wird dadurch strenger. Meretz im April 2019 ohne Sitz, alte Zählung v107 21 und 10 aufgegangen, neue Zählung v109 30 und 2 mit Verzicht am Stichtag, v111 26.
+
+Dazu neue Messfelder ohne Prüfung. Stimmenanteile je Lager und Stimmen unter der Hürde je Stichtag, Rotationen, Austritte und Rauswürfe, Proteste nach Anlass, Sicherheitslage.
