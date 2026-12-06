@@ -218,8 +218,26 @@ def _regierung_bilden(s):
     regierung._V._MARKS = None; regierung._V._ANG.clear()
     s.rotation = None
     regierung._V.VERDECKT_NEU.clear()
+    regierung._V.NICHT.clear()
     r = regierung.bilden(s.zufall.randrange(10**9), s)
-    if not r["combo"]:
+    # Entscheidung B (Folgeauftrag zu v10). Niemand tritt in eine Regierung ein, die er nach derselben Rechnung gleich wieder sprengen
+    # würde. Die Kombination fällt weg, und die Bildung läuft ohne sie weiter, höchstens 6 mal (Ü, Rechenzeit)
+    s.bildung_log = []
+    if "eintritt_anreiz" not in AUS:
+        for _ in range(6):
+            if not r["combo"]: break
+            wer = koalition.wuerde_sprengen(s, r)
+            if not wer: break
+            voll = tuple(r["combo"]) + tuple("~" + t for t in (r.get("tolerierer") or ()))
+            s.bildung_log.append(("+".join(voll), tuple(wer)))
+            s.melde("Keine Regierung " + "+".join(voll) + ", " + ", ".join(wer) + (" will" if len(wer) == 1 else " wollen") + " lieber Neuwahlen")
+            if r.get("tolerierer"): regierung._V.NICHT.update(("min", f, r["kopf"]) for f in wer)   # ohne Mehrheit verliert er in keiner Zusammensetzung etwas
+            else: regierung._V.NICHT.add(frozenset(voll))
+            regierung._V._MARKS = None; regierung._V._ANG.clear(); regierung._V._MIN.clear()
+            r = regierung.bilden(s.zufall.randrange(10**9), s)
+        else:
+            if r["combo"] and koalition.wuerde_sprengen(s, r): r = dict(r, combo=None, halter=None)
+    if not r["combo"] and not s.bildung_log:
         # v337 (H) Rotation unter Zwang, wenn ein Egoist ohne die Mehrheit fehlt, bietet der Größere den ersten Teil an
         ego = {f for f in regierung._V.F if regierung._V.SITZE.get(f) and regierung._V.CH[f]["typ"] in ("Egoist", "Strippenzieher", "Karrierist") and f in regierung._V.KANDIDAT}   # v338 (Lücke 56) auch andere machtbewusste Chefs
         if ego:
@@ -234,6 +252,7 @@ def _regierung_bilden(s):
                                   wechsel=s.datum + datetime.timedelta(days=2 * 365))
                 s.melde(f"Rotation vereinbart, {erster} zuerst, Wechsel am {s.rotation['wechsel'].isoformat()}")
     # v338 (Abweichung 56) Rotation aus der Verhandlung in Block 1, wer zuerst geht, wird Ministerpräsident, Wechsel zur Halbzeit
+    regierung._V.NICHT.clear()
     rv = r.get("rot") if r.get("combo") else None
     if rv and rv[0] in r["combo"] and rv[1] in r["combo"] and not getattr(s, "rotation", None):
         erster, zweiter = rv

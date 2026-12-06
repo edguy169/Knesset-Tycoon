@@ -452,6 +452,24 @@ def _wille(f, kopf):
     rw += 10 if (f == kopf or _V.LAGER.get((f, kopf))) else -10
     return rw
 
+def wuerde_sprengen(s, r):
+    """Folgeauftrag zu v10, Entscheidung B. Wer in eine Regierung eintritt oder sie toleriert, rechnet vorher mit demselben Anreiz zur
+    Neuwahl, mit dem er sie später auflösen würde. Gibt die Fraktionen zurück, die diese Regierung gleich wieder sprengen würden (über
+    das Auflösungsgesetz mit 61 Sitzen oder als Partner, ohne den die Mehrheit fehlt). Leer, wenn sie hält."""
+    alt_reg, alt_zuf, alt_t = s.regierung, getattr(s, "zufrieden", {}), s.termine.get("knesset")
+    tol = tuple(r.get("tolerierer") or ()); koal = tuple(r["combo"])
+    s.regierung = {"kopf": r["kopf"], "koalition": koal, "ressorts": r.get("halter"), "tolerierer": tol, "ab": s.datum}
+    s.zufrieden = {f: 60.0 for f in koal[1:]}; s.termine["knesset"] = s.datum + datetime.timedelta(days=4 * 365)
+    try: a = neuwahlanreiz(s)
+    finally:
+        s.regierung, s.zufrieden = alt_reg, alt_zuf
+        if alt_t is None: s.termine.pop("knesset", None)
+        else: s.termine["knesset"] = alt_t
+    sz = sitze_f(s); wollen = [f for f, n in sz.items() if n and a.get(f, 0) > 10]
+    if sum(sz[f] for f in wollen) >= 61: return [f for f in wollen if f in koal or f in tol] or wollen
+    ges = sum(sz.get(x, 0) for x in koal + tol)   # die Mehrheit, auf die sich die Regierung stützt, mit den Tolerierern
+    return [q for q in koal[1:] + tol if a.get(q, 0) > 10 and ges - sz.get(q, 0) < 61]
+
 def neuwahlanreiz(s):
     """Neuwahlanreiz je Fraktion nach dem Doc (v337, 67). Gewinn sind die Sitze nach der letzten Umfrage minus die jetzigen
     je Sitz 5 mal Stimmengewicht, dazu die erwarteten Ämter danach, also Sitzanteil an 61 mal 20 mal Chance zu regieren,
@@ -466,7 +484,7 @@ def neuwahlanreiz(s):
     sz = sitze_f(s); koal = s.regierung["koalition"]; kopf = koal[0]; halter = s.regierung.get("ressorts") or {}
     t = s.termine.get("knesset"); rest = max(0.0, (t - s.datum).days / (4 * 365)) if t else 0.0
     lager_poll = sum(n for f, n in poll.items() if f == kopf or _V.LAGER.get((f, kopf)))
-    mehrheit = sum(sz.get(x, 0) for x in koal)
+    mehrheit = sum(sz.get(x, 0) for x in koal + tuple(s.regierung.get("tolerierer") or ()))   # die Mehrheit, auf die sich die Regierung stützt
     fest = sum(sz.get(x, 0) for x in koal if x == kopf or x not in getattr(s, "zufrieden", {}) or stufe(s.zufrieden[x], _V.CH[x]["typ"]) < 3)
     out = {}
     from . import umfragen as _UM, wahl as _WA, waehler as _W

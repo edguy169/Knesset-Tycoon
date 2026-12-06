@@ -102,6 +102,7 @@ def rote_linie(combo):
             if "--ki_linie" in sys.argv and ki_verletzt(a, b): return True
     return False
 
+NICHT = set()   # Kombinationen, in die ein Beteiligter nicht eintritt, weil er sie gleich wieder sprengen würde (spiel._regierung_bilden)
 MAX_UEBER = int(next((a.split("=")[1] for a in sys.argv if a.startswith("--ueber=")), 1))
 def kombis(kopf):
     out = []
@@ -117,7 +118,7 @@ def kombis(kopf):
             ueber = sum(1 for x in c if s - SITZE[x] >= 61)
             if ueber > MAX_UEBER: continue
             out.append(combo)
-    return out
+    return [c for c in out if frozenset(c) not in NICHT]
 
 def verteilen(kopf, partner, anzahl, benannt):
     """Block 2. anzahl: Ressorts je Partei, benannt: {ressort: partei}."""
@@ -535,7 +536,7 @@ def minderheit_kombis(kopf):
                     ueber = sum(1 for x in pc + tc if ges - SITZE[x] >= 61)
                     if ueber > MAX_UEBER: continue
                     out.append(P + tuple("~" + t for t in tc))
-    return out
+    return [c for c in out if not any(("min", x.lstrip("~"), kopf) in NICHT for x in c[1:])]
 
 def mark_ok(f, s, kopf, P, halter, T, als_tol):
     ok = s >= GRENZE[CH[f]["anteil"]]

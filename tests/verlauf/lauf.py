@@ -72,7 +72,11 @@ def _zaehlen(a, listen, A):
 def main(sw):
     s = spiel.neues_spiel(sw); res = {}
     gescheitert = []; wtag = []; unter = []; bilanz = []; gruende = []; paare = []; staerke = []; nw = 0
+    bel = []
     while s.datum < D(2026, 12, 28):
+        if D(2015, 4, 1) <= s.datum <= D(2019, 4, 9) and (s.datum - D(2015, 1, 5)).days % 91 < 7:   # Beliebtheit der Chefs je Vierteljahr (Doc-Änderung 91 messbar)
+            from kern import politiker as _POb
+            bel.append([s.datum.isoformat()] + [(lambda c: [c["name"], round(c["bel"], 1)] if c else None)(_POb.chef(s, p_)) for p_ in ("Awoda", "Yesh Atid", "Likud")])
         spiel.woche(s)
         # Listen, die bei einer Wahl mit 1,5 bis 3,25 % an der Hürde scheitern, mit Umfrage beim Ereignis Listen
         wz = sum(1 for x in s.chronik if x[1].startswith("Knessetwahl"))
@@ -128,6 +132,16 @@ def main(sw):
                 L = [k for k in sitze if partei in k.split("+") or (partei == "Awoda" and k == "Zionistische Union")]
                 out.append([d, sitze[L[0]] if L else 0, L[0] if L else ""])
         return out[::3]   # jeder dritte Termin, etwa vierteljährlich
+    res["beliebtheit_chefs"] = bel
+    # Umfragen aller Listen je Halbjahr 2016 bis 2018 (Folgeauftrag zu v10, A), Mittel der Termine, gemeinsame Listen unter ihrem Namen
+    hj = {}
+    for d, sitze in s.umfragen:
+        if "2016-01-01" <= d < "2019-01-01":
+            h = d[:4] + (" H1" if d[5:7] < "07" else " H2")
+            for L, n in sitze.items(): hj.setdefault(h, {}).setdefault(L, []).append(n)
+            hj[h].setdefault("_n", []).append(1)
+    res["umfrage_halbjahr"] = {h: {L: round(sum(v) / len(x["_n"]), 2) for L, v in x.items() if L != "_n"} for h, x in hj.items()}
+    res["bildung"] = [x[0] + " " + x[1][:160] for x in s.chronik if x[1].startswith("Keine Regierung ")]
     res["umfrage_awoda"] = _reihe("Awoda"); res["umfrage_ya"] = _reihe("Yesh Atid"); res["umfrage_likud"] = _reihe("Likud")
     res["bruch"] = [list(x) for x in getattr(s, "bruch_log", [])]   # Bindung mit Bedingung (Punkt 3): Datum, Partei, Milieu, Stärke, Grund
     res["partner_weg"] = [x[0] + " " + x[1][:90] for x in s.chronik if "verlässt die Koalition" in x[1] or (" wirft " in x[1] and "aus der Regierung" in x[1])]

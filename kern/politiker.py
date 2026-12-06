@@ -482,6 +482,11 @@ def abstimmung(s, partei, a, b, rnd, abzug=True):
         # Bonus für den amtierenden Ministerpräsidenten (von Pascal entschieden, Folgeauftrag zu v7, Punkt 8, Wert S). Mit ihm verlöre
         # die Partei das Amt, er bekommt so viel wie nach einem Wahlsieg höchstens (15 Punkte). Gilt für jeden, der das Amt hält
         mp = MP_BONUS if (abzug and a.get("amt") == "Ministerpräsident" and "mp_bonus" not in W._os_aus()) else 0.0
+        # Umfragebilanz (Folgeauftrag zu v10, Punkt 1). Ist der Chef nach den Umfragen schwach (Schnitt ein Viertel unter dem letzten
+        # Ergebnis), zieht jeder in den Umfragen verlorene Sitz 1 Punkt ab, höchstens 15 (S), Spiegelbild der Wahlbilanz. Vorher
+        # entschied allein der Politikerwert, ein Chef mit Bekanntheit 90 gewann jede Abstimmung, auch nach 11 verlorenen Sitzen
+        if abzug and "umfrage_bilanz" not in W._os_aus():
+            from . import beliebtheit as _BLv; bil -= min(15.0, _BLv.umfrage_verlust(s, partei))
         za = zustimmung(a, m, an, gg) + bil + mp + rnd.uniform(-5, 5); zb = zustimmung(b, m, an, 0, b["typ"] == "Strippenzieher") + rnd.uniform(-5, 5)
         ges += w; stb += w if zb > za else 0
     return stb > ges / 2

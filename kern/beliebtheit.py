@@ -151,6 +151,17 @@ def umfrage(s):
             stoss(ch, max(-UMFRAGE_STOSS_MAX, min(UMFRAGE_STOSS_MAX, UMFRAGE_STOSS * d * ant)))
     s.umfrage_stoss_stand = {L: (jetzt[L], tuple(ps)) for L, ps in listen.items()}
 
+def umfrage_verlust(s, partei):
+    """Folgeauftrag zu v10, Punkt 1. Sitze, die die Partei nach dem Umfrageschnitt gegen ihr letztes Wahlergebnis verloren hat, nur
+    wenn ihr Chef nach den Umfragen schwach ist (umfrage_schwach). Bei gemeinsamen Listen nach dem Anteil der Partei an den Sitzen
+    der Liste. Spiegelbild der Wahlbilanz in der Abstimmung über den Vorsitz."""
+    if not umfrage_schwach(s, partei): return 0.0
+    um = s.umfragen_schnitt; sp = s.sitze_parteien
+    listen = getattr(s, "listen", None) or W._START_LISTEN
+    L = next((L for L, ps in listen.items() if partei in ps), None)
+    wahl_ = sum(sp.get(q, 0) for q in listen[L])
+    return max(0.0, wahl_ - sum(u.get(L, 0.0) for u in um) / len(um)) * sp.get(partei, 0) / wahl_
+
 def umfrage_schwach(s, partei):
     """Folgeauftrag zu v9, Punkt 6. Ein Chef gilt auch als schwach, wenn der Umfrageschnitt seiner Liste mindestens ein Viertel unter
     ihrem letzten Wahlergebnis liegt (S). Gerechnet für die Liste, auf der die Partei heute steht, gegen die Sitze ihrer Parteien."""
