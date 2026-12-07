@@ -34,7 +34,7 @@ Ich halte an, weil der Platz dieses Gesprächs zu Ende geht (Kontext). Fertig si
 | --- | --- | --- |
 | AG Ressortwert nach Wunsch | gilt, dazu 138 | echte Koalition 2015 in 19 Läufen, Justiz beim Likud |
 | AH Rotation mal Chance | 136, Chance aus dem Neuwahlanreiz des Ersten nach dem Wechsel, 1 bis Anreiz 0, 0 ab Anreiz 20 (S) | Rotation 2015 in 4 von 36, insgesamt 8 in 169 Regierungen |
-| AI Fortführung | gilt | Ya'alon behält 2015 die Verteidigung, verlässt den Likud in 1 Lauf |
+| AI Fortführung | gilt | Ya'alon verlässt den Likud in 1 Lauf. Dass er 2015 die Verteidigung behält, stammt aus der Messung in v17 und ist hier nicht neu gemessen |
 | AJ Abstimmung der Partei | gilt | Netanyahu gestürzt in 4 von 36 (grün), 4 von 121 Abstimmungen verloren |
 | AK Gantz Religion −50 | Startdaten geändert | Gantz gründet in 27 Läufen |
 | AL Sondierung vor Rauswurf | 137, wie im Doc | 36 Rauswürfe in 19 Läufen (v133 62 in 24) |
@@ -59,7 +59,7 @@ Was bleibt. Likud 28 bis 32, Union 22 bis 26, Kulanu in 25 Läufen 9 statt 10. O
 | Gantz allein | 13 bis 15 Sitze in Umfragen (Ü) | 4 bis 7 Sitze am Stichtag (11 Läufe) |
 | Liste mit Yesh Atid | Februar 2019 | 7 von 22 Läufen |
 | Größe der gemeinsamen Liste | 35 | 11 bis 19 |
-| Arbeitspartei fällt beim Zusammenschluss | von etwa 10 auf 6 Sitze | bleibt bei 9 bis 12 |
+| Arbeitspartei neben der gemeinsamen Liste | 6 Sitze | 11 bis 16 (7 Läufe) |
 | Lager am Stichtag April 2019 | Mitte und links 41, rechts vom Likud 5, arabisch 10, Kulanu 4 | 30,5, 12, 15, 6,5 |
 
 Die 10,5 Sitze, die der Mitte fehlen, liegen bei den Listen rechts vom Likud (7, dort scheitert im Spiel keine Liste an der Hürde), bei den arabischen Listen (5, Spaltung und niedrige Beteiligung von 2019 fehlen), bei Kulanu (2,5) und Yisrael Beiteinu (2). Der Likud selbst hat 5 zu wenig.

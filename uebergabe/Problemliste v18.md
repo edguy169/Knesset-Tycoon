@@ -25,7 +25,7 @@ S heißt frei gesetzt, Ü hochgerechnet oder vereinfacht.
 | 12 | arabische Listen dauerhaft bei 14 bis 16 | Umfragen 2016 bis 2018 14,2 bis 14,8 (echt 11 bis 13) | Spaltung der Vereinten Liste und Einbruch der Beteiligung fehlen, der Versatz der Startwahl (−0,6) klingt ab |
 | 13 | Rotation in der Startregierung 2015 | 4 von 36 (echt keine) | Chance 0,64, wenn das Lager des Likud unter 61 liegt |
 | 14 | Yisrael Beiteinu, Gegenproben | Eintritt über Erweiterung bis 2017 in 3 Läufen, Austritt 2017 bis 2019 in 0, erste Regierung ab 2019 ohne Yisrael Beiteinu in 23, mit in 11 | Austritt fehlt |
-| 15 | Ya'alon | behält 2015 die Verteidigung, verlässt den Likud in 1 Lauf, wird in 6 Läufen später Chef des Likud | Glied Erweiterung 2016 fehlt, weil Yisrael Beiteinu selten über die Erweiterung eintritt |
+| 15 | Ya'alon | verlässt den Likud in 1 Lauf, wird in 6 Läufen später Chef des Likud | Glied Erweiterung 2016 fehlt, weil Yisrael Beiteinu selten über die Erweiterung eintritt |
 | 16 | Herzog | gestürzt bis April 2019 in 14 von 36, Peretz gewinnt 6 von 21 | unverändert |
 | 17 | Justiz 2015 beim Likud statt beim Jüdischen Heim | folgt aus AG, das Jüdische Heim ist mit der Bildung zufrieden | offen |
 | 18 | Meretz ohne Sitz April 2019 | 2 von 36 | grün |
@@ -35,7 +35,7 @@ S heißt frei gesetzt, Ü hochgerechnet oder vereinfacht.
 
 | Punkt | Ergebnis |
 | --- | --- |
-| AG bis AL eingebaut (135 bis 137) | Netanyahu gestürzt 4 von 36 (grün), Rauswürfe 36 in 19 Läufen statt 62 in 24, Minderheitsregierungen in 5 Läufen |
+| AG bis AL eingebaut (135 bis 137) | Netanyahu gestürzt 4 von 36 (grün), Rauswürfe 36 in 19 Läufen statt 62 in 24, Minderheitsregierungen in 5 Läufen (v133 4) |
 | Folge von AG behoben (138) | Jüdisches Heim sprengt die echte Koalition nicht mehr wegen einer Umfrage (7 von 12 auf 0 von 7) |
 | Startwahl (139 bis 141) | alle Listen innerhalb eines Sitzes in 30 von 36 Läufen statt 19, keine fremden Parteien mehr bei der Startwahl, Vereinte Liste 13 Sitze in 31 Läufen statt 14 in 33 |
 | Zerlegung April 2019 und Umfragen (142) | siehe Kritisch 4 und 5 |
