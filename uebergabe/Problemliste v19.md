@@ -35,5 +35,5 @@ S heißt frei gesetzt, Ü hochgerechnet oder vereinfacht.
 | AP (144) | Block 61 in 23 statt 14 Läufen, frühe Wahlen 5 statt 14 |
 | AQ (146) | Prüfung getrennt nach Block, beide Teile grün |
 | AR (145) | test_richtung grün, 12 von 12 Einzeltests |
-| AS (147) | Gantz allein Mitte 7 statt 5,5, Liste mit Yesh Atid in 12 statt 7 Läufen, Startwahl unverändert |
+| AS (147) | Gantz allein 5, 7, 11 statt 4 bis 7, Liste mit Yesh Atid in 12 statt 7 Läufen, Startwahl unverändert |
 | Mitstreiter im Streit um die Richtung (148, markiert) | Bennett kann die Partei verlassen, 3 Läufe |

@@ -6,10 +6,10 @@ Ich halte an, weil vier Entscheidungen fehlen und der Platz dieses Gesprächs zu
 
 ## Kritisches
 
-1. AS trägt allein nicht. Gantz allein kommt jetzt auf 5 bis 11 Sitze (Mitte 7, vorher 4 bis 7, echt 13 bis 15). Der Hebel ist begrenzt, selbst mit 80 % der ganzen Aussicht seines Lagers käme er nur auf 9 Sitze (Lauf 1, uebergabe/diag/as_probe.py). Was ihm vor allem fehlt, ist die Bindung der Wähler. In der Liberalen Mitte hat Yesh Atid 0,36 bis 0,87, die Arbeitspartei 0,24 bis 0,25, eine neue Partei 0 (uebergabe/diag/gantz_nutzen.py). Mittepartei über 30 weiter in 0 von 36 Läufen.
+1. AS trägt allein nicht. Gantz allein kommt jetzt auf 5 bis 11 Sitze (Mitte 7, vorher 4 bis 7, echt 13 bis 15). Der Hebel ist begrenzt, selbst mit 80 % der ganzen Aussicht seines Lagers käme er nur auf 9 Sitze (Lauf 1, uebergabe/diag/as_probe.py). Was ihm vor allem fehlt, ist die Bindung der Wähler. In der Liberalen Mitte hat Yesh Atid 0,36 bis 0,87, die Arbeitspartei bis 0,25, eine neue Partei 0 (uebergabe/diag/gantz_nutzen.py). Mittepartei über 30 weiter in 0 von 36 Läufen.
 2. AS brauchte zwei Zusätze, sonst zeigte es falsches Verhalten. Erstens die Antwort „keiner von ihnen“. Ohne sie bekam ein Kandidat mit Ansehen 51 die ganze Eignung seines Lagers, die Union verlor 2015 so 2,5 Punkte an Meretz. Zweitens zählen Partner in der Regierung eines anderen nicht als Bewerber. Ohne das hatte Kahlon als beliebter Finanzminister 2018 mehr Aussicht auf das Amt als Netanyahu (Eignungsanteil 0,53 bis 0,63 gegen 0). Der zweite Zusatz ist ohne deine Entscheidung gebaut und markiert, Frage AU.
 3. Die Laufzeit kam nicht aus dem Code. Auf derselben Maschine braucht der Stand v137 695 Sekunden, der Stand v133 762. Zurückzubauen war nichts, siehe Punkt 1.
-4. Rechts scheitert weiter keine Liste an der Hürde. Die Stimmen rechts vom Likud stimmen, sie sitzen im Spiel aber auf gemeinsamen Listen (Jüdisches Heim mit Tkuma in 17 Läufen, dazu Yachad, Otzma und Neue in 11). Die Neue Rechte entstand nie, weil Bennett wegen einer Sperre gar keinen Wunsch haben konnte. Die Sperre ist gelockert (148, markiert, Frage AV). Er geht jetzt in 3 von 36 Läufen, in einem vor April 2019, und holt dort 10 Sitze. Zehut bekommt in keinem Lauf einen Sitz und praktisch keine Stimmen.
+4. Rechts scheitert weiter keine Liste an der Hürde. Die Stimmen rechts vom Likud stimmen, sie sitzen im Spiel aber auf gemeinsamen Listen (Jüdisches Heim mit Tkuma in 17 Läufen, in 13 weiteren dazu Yachad, Otzma oder eine neue Partei, gezählt in v139). Die Neue Rechte entstand nie, weil Bennett wegen einer Sperre gar keinen Wunsch haben konnte. Die Sperre ist gelockert (148, markiert, Frage AV). Er geht jetzt in 3 von 36 Läufen, in einem vor April 2019, und holt dort 10 Sitze. Zehut bekommt in keinem Lauf einen Sitz und praktisch keine Stimmen.
 5. test_richtung ist grün, die Zelle der Kompromisslosen aber nur um 0,2 Punkte (Tkuma 37,9, Jüdisches Heim 47,7, Grenze 10). Tkuma liegt weiter hinter dem Jüdischen Heim. Die Nähe ist für beide gleich (−0,04), es entscheiden Bennett als Kandidat und der Bonus für das Amt. Das ist nicht behoben.
 6. Der Aufruf sh tests/verlauf/start.sh 18 rechnet 18 Läufe, nicht 36. Die gültigen Läufe sind mit start.sh 36 gerechnet.
 
@@ -20,7 +20,7 @@ Ich halte an, weil vier Entscheidungen fehlen und der Platz dieses Gesprächs zu
 | AU | Wenn Wähler überlegen, wer Ministerpräsident werden kann, soll dann ein Parteichef zählen, der gerade als Minister in der Regierung eines anderen sitzt | Nein, er zählt nicht als Bewerber gegen seinen eigenen Regierungschef. Vorbilder Lapid 2013 bis 2014 und Gantz 2020 bis 2021 unter Netanyahu, Bennett stieg 2020 erst in der Opposition (diese drei aus dem Gedächtnis, nicht nachgeschlagen). Gebaut und markiert (147) |
 | AV | Ein ehrgeiziger Chef will seine Partei für ein neues Milieu öffnen. Bisher ging das nur, wenn er selbst in dieses Milieu passt (deine Entscheidung vom 4. Dezember wegen Marzel). Soll es auch reichen, wenn ein bekannter Mitstreiter aus diesem Milieu in der Partei ist | Ja. Vorbild Bennett mit Shaked Ende 2018, er religiös, sie säkular. Otzma bleibt gesperrt, dort gibt es keinen solchen Mitstreiter. Gebaut und markiert (148) |
 | AW | Welches Ministerium will Yisrael Beiteinu am meisten. Im Spiel steht die Religion vorn (Stärke 21,0), dann Verteidigung (16,8) und Inneres (9,3), ausgerechnet aus den Gesetzen | Verteidigung als festes erstes Wunschressort, so wie beim Jüdischen Heim die Bildung (Ü). Belege unten. Lieberman verlangte nie das Religionsministerium, seine Forderungen zu Religion und Staat waren Gesetze. Nicht geändert |
-| AX | Wann verlässt ein Chef die eigene Partei, um eine breitere zu gründen. Heute erst, wenn sich über Jahre genug Ärger angesammelt hat, und der baut sich fast so schnell ab, wie er entsteht (5,2 Punkte in 4 Wochen dazu, 5 weg) | Den Schritt an die Wahl binden. Hat er den Wunsch, wird er blockiert und verspricht ihm die Probeumfrage mehr Sitze als die alte Partei, geht er im Jahr vor der Wahl bis zum Stichtag der Listen, so wie Parteilose in diesem Fenster gründen. Vorbild Bennett im Dezember 2018 direkt nach dem Beschluss der Neuwahl. Nicht gebaut |
+| AX | Wann verlässt ein Chef die eigene Partei, um eine breitere zu gründen. Heute erst, wenn sich über Jahre genug Ärger angesammelt hat, und der baut sich fast so schnell ab, wie er entsteht (etwa 5 Punkte in 4 Wochen dazu und etwa 5 weg, in drei von vier verfolgten Läufen blieb er unter 25, die Schwelle ist 50) | Den Schritt an die Wahl binden. Hat er den Wunsch, wird er blockiert und verspricht ihm die Probeumfrage mehr Sitze als die alte Partei, geht er im Jahr vor der Wahl bis zum Stichtag der Listen, so wie Parteilose in diesem Fenster gründen. Vorbild Bennett im Dezember 2018 direkt nach dem Beschluss der Neuwahl. Nicht gebaut |
 
 Belege zu AW. 2015 wurden ihm das Außenministerium und ein zweites Ressort angeboten, er lehnte wegen des Inhalts ab (Nationalstaatsgesetz, Zugeständnisse an die Ultraorthodoxen bei Konversion und Wehrdienst). 2016 nannte er drei Bedingungen, Verteidigung, Rentenreform für Einwanderer und Todesstrafe für Terroristen, und bekam Verteidigung und Einwanderung. 2019 verlangte er wieder Verteidigung und Einwanderung, dazu das Wehrdienstgesetz ohne Änderung. Quellen am Ende.
 
@@ -88,7 +88,7 @@ Sitze im April 2019 13, 14, 16 (echt 10), zwei Listen mit Sitz in 3 von 36 Läuf
 | Yesh Atid in Umfragen 2016 bis 2018 | 13,1 bis 14,8 | 13,5 bis 15,5, im zweiten Halbjahr 2018 10,2 (echt 19 bis 26) |
 | Herzog gestürzt bis April 2019 | 14 | 20 |
 | Regierung ohne Likud | 2, rot | 3, rot |
-| Wahlen 2019 bis 2022 | Mitte 1, höchstens 5 | Mitte 1, höchstens 5, über 2 in 8 Läufen (v137 5), rot |
+| Wahlen 2019 bis 2022 | Mitte 1, höchstens 5 | Mitte 1, höchstens 5, über 2 in 8 Läufen (v137 7), rot |
 
 ## Feste Prüfungen
 
@@ -99,7 +99,7 @@ Sitze im April 2019 13, 14, 16 (echt 10), zwei Listen mit Sitz in 3 von 36 Läuf
 | davon zweite Wahl 2015 | 8 | 3 | 2 (beide mit Block 59) |
 | Block ab 61, Wahl bis Mitte 2018 | 2 von 19 | 1 von 27 | 2 von 29, grün |
 | Block 60, zweite Wahl 2015 | 8 von 17 | 1 von 7 | 0 von 5, grün |
-| Startwahl, Block 60 bis 62 | 29 von 36 | 33 | 32, Band 60 bis 62, grün |
+| Startwahl, Block 60 bis 62 | 61 in 14, 60 in 15 | 33 von 36 | 32 von 36, Band 60 bis 62, grün |
 | Wahlen 2019 bis 2022 | Mitte 1, rot | Mitte 1, rot | Mitte 1, rot |
 | Regierung ohne Likud | 2, rot | 1, rot | 3, rot |
 | Mittepartei über 30 Sitze | 0, rot | 0, rot | 0, rot |
