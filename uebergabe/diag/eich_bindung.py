@@ -93,6 +93,8 @@ def bild():
     try:
         W.AMT_AKTIV[0] = 0; a0, _ = W.anteile_land(asc=NULL)
         r = [3.0 * np.array([float(a0[L]) - AUFR[L] for L in LN])]; t = {"Wahlabsicht": float(sum((float(a0[L]) - AUFR[L]) ** 2 for L in LN))}
+        # feste Prüfung test_richtung: Meretz bleibt ohne Ausgangswert über der Hürde (hier mit Abstand, 5,5 % der Listenstimmen)
+        r.append(np.array([20.0 * max(0.0, 0.055 - float(a0["Meretz"]))]))
         W.amt_setzen(_wahl.knessetwahl({L: float(a0[L]) for L in LN}, W.ANDERE_ANTEIL, []), W._START_LISTEN)
         W.AMT_AKTIV[0] = True
         a, _ = W.anteile_land(asc=NULL); r.append(3.0 * np.array([float(a[L]) - ZIEL[L] for L in LN])); t["Land"] = float(sum((float(a[L]) - ZIEL[L]) ** 2 for L in LN))

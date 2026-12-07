@@ -133,7 +133,7 @@
  },
  "Nationalreligiöse": {
   "name": "Moderate",
-  "anteil": 0.1,
+  "anteil": 0.05,
   "richtung": {
    "W": 0,
    "R": -1,
