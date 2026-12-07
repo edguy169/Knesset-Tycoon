@@ -46,7 +46,10 @@ if FLUEGEL_GEGEN:
     for _m, _n in json.load(open(os.path.join(_DATEN, "fluegel_gegen.json"), encoding="utf-8")).items():
         if _m.startswith("_"): continue
         _alt = _cp.deepcopy(E["A"].get("fluegel/" + _m) or D0["fluegel"][_m])
-        for _f in _alt: _f["anteil"] = _f["anteil"] * (1.0 - _n["anteil"])
+        _aus = _n.get("aus")   # nennt der Entwurf einen Flügel, kommt der Anteil nur aus diesem, sonst aus allen im Verhältnis
+        for _f in _alt:
+            if _aus is None: _f["anteil"] = _f["anteil"] * (1.0 - _n["anteil"])
+            elif _f["name"] == _aus: _f["anteil"] = _f["anteil"] - _n["anteil"]
         E["A"]["fluegel/" + _m] = _alt + [dict(_n)]
 M = Modell(aendern(D0, E["A"]))
 def vorb(PP, ohne_punkte=False):

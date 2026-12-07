@@ -262,7 +262,7 @@ def kalibrieren(s):
     if "eich_wahltag" not in W._os_aus():
         try:
             import json as _je, os as _oe
-            for L_, v_ in _je.load(open(_oe.path.join(W._DATEN, "eich_wahltag.json"), encoding="utf-8")).items():
+            for L_, v_ in _je.load(open(_oe.path.join(W._DATEN, "eich_wahltag_gegen.json" if (W.FLUEGEL_GEGEN and _oe.path.exists(_oe.path.join(W._DATEN, "eich_wahltag_gegen.json"))) else "eich_wahltag.json"), encoding="utf-8")).items():
                 if L_ in W.ASC_START: W.ASC_START[L_] += v_
         except FileNotFoundError: pass
     W.PARTEI_ASC.clear(); W.PARTEI_ASC.update(W._partei_asc())

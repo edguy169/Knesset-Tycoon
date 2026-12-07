@@ -11,7 +11,7 @@ if sys.argv[1] == "lauf":
     print("##" + json.dumps({"a": s.wahl_anteile, "z": W.ZIEL_2015, "w": [x for d, x in s.chronik if x.startswith("Knessetwahl")][0]}))
 else:
     R = [json.loads(l[2:]) for l in open(sys.argv[2]) if l.startswith("##")]
-    p = "daten/eich_wahltag.json"; alt = json.load(open(p)) if os.path.exists(p) else {}
+    p = "daten/eich_wahltag_gegen.json" if "fluegel_gegen" in os.environ.get("KT_AN", "") else "daten/eich_wahltag.json"; alt = json.load(open(p)) if os.path.exists(p) else {}
     neu = {}
     for L, z in R[0]["z"].items():
         m = sum(r["a"].get(L, 0.0) for r in R) / len(R)

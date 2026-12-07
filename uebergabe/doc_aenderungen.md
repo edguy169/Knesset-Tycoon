@@ -2531,7 +2531,7 @@ Abschnitt Ereignis Listen, Zeile Ausschluss (aus 160). Neuer Satz. „Mäßigung
 
 Abschnitt Startdaten, Personen. Baruch Marzel und Benzi Gopstein, suchen „Volkstribun“, ersetzen „Überzeugter“ (Vorschlag, im Bericht v23 als Frage).
 
-Warum. Entscheidung BR, Ben-Gvir bleibt kompromisslos. Geprüft, die Typen trugen den Unterschied nicht, Marzel, Gopstein und Ben-Gvir standen alle als kompromisslose Volkstribune in den Daten, Ben-Ari fehlt. Mit Marzel und Gopstein als Überzeugte liegt das Risiko je Wahl bei 25 % für sie und 5 % für Ben-Gvir. Schalter KT_AUS=maessigung_7a.
+Warum. Entscheidung BR, Ben-Gvir bleibt kompromisslos. Geprüft, die Typen trugen den Unterschied nicht, Marzel, Gopstein und Ben-Gvir standen alle als kompromisslose Volkstribune in den Daten, Ben-Ari fehlt. Mit Marzel und Gopstein als Überzeugte liegt das Risiko je Wahl bei 25 % für sie und 5 % für Ben-Gvir. Begründung (S aus belegtem Verhalten): das Höchstgericht schloss am 17. März 2019 Ben-Ari aus und ließ Ben-Gvir zu, am 25. August 2019 schloss es Marzel und Gopstein wegen Hetze zum Rassismus aus und wies den Antrag gegen Ben-Gvir ab (Times of Israel, Jerusalem Post, Israel Hayom). Schalter KT_AUS=maessigung_7a.
 
 ## 170 Chance auf das Amt aus der Wahlabsicht ohne Bonus (von Pascal entschieden am 7. Dezember 2026, BX)
 

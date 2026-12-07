@@ -25,6 +25,7 @@ if "beta_fest" in sys.argv: pass
 K = float(next((a.split("=")[1] for a in sys.argv if a.startswith("K=")), 8.0))   # (S) gemessen 2 bis 10, ab 7 bleibt die feste Prüfung der Richtung grün, siehe Bericht v23
 D = W.M.D; LN = list(W.LN); MIL = list(MM.MIL); ANT = list(MM.ANT)
 NAE = naehe(); GESCH = W.E["vg"]; VG0 = {m: dict(v) for m, v in W.X["vg"].items()}
+GEGEN = {k for k in json.load(open(os.path.join(os.path.dirname(__file__), "..", "..", "daten", "fluegel_gegen.json"), encoding="utf-8")) if not k.startswith("_")}
 FEST = ("Ultraorthodoxe",)   # dort gilt 161 (Rat nach Flügel) mit eigener Regel, bleibt wie es ist
 def alter(p): return 1.0 - 0.75 ** W.WAHLEN_VOR_2015[p] if p in W.WAHLEN_VOR_2015 else 1.0
 def gebunden(m, p):
@@ -45,6 +46,11 @@ def verteilen(werte):
     for m in MIL:
         if m in FEST: continue
         nf = len(D["fluegel"][m]); g = W.fl_gewicht(m); gf = g / g.sum(1, keepdims=True); w = {}
+        # 173, ein Gegenflügel (letzter Flügel des Entwurfs) ändert die Verteilung auf die alten Flügel nicht. Das Mittel, an dem die
+        # Nähe gemessen wird, bleibt das der alten Flügel, die alten Zellen und ihre Prüfung bleiben damit gleich
+        neu_f = nf - 1 if (W.FLUEGEL_GEGEN and m in GEGEN) else None
+        if neu_f is not None:
+            gf = gf.copy(); gf[:, neu_f] = 0.0; gf = gf / gf.sum(1, keepdims=True)
         for p in W.KAND[m]:
             e = np.exp(K * np.array([[NAE[(m, f, a)][p] for f in range(nf)] for a in ANT])) if nf > 1 else np.ones((len(ANT), 1))
             w[p] = np.minimum(1.0, roh(m, p, werte) * e / (gf * e).sum(1, keepdims=True))
