@@ -2,7 +2,7 @@ Du arbeitest an einer Simulation der israelischen Politik ab 2015, einem eigenen
 
 WAS DU ZUERST LIEST (alles auf dem Branch fable, außer wo main steht)
 1. uebergabe/berichte/Bericht Fable v18.md mit dem Abschnitt „Für den Nachfolger“, und uebergabe/Problemliste v18.md.
-2. uebergabe/doc_aenderungen.md, alle Änderungen 1 bis 143 mit Begründung und Messung. Sie stehen noch nicht im Konzeptdoc, sie sind dein Stand der Regeln. Bei jeder steht, ob Pascal sie entschieden hat oder ob sie offen ist.
+2. uebergabe/doc_aenderungen.md NICHT ganz lesen, die Datei hat 228 KB und füllt allein einen großen Teil deines Gesprächs. Lies nur die Überschriften (grep "^## ") und dann gezielt die Einträge, die du für einen Punkt brauchst. Die Änderungen 1 bis 143 stehen noch nicht im Konzeptdoc, sie sind dein Stand der Regeln, bei jeder steht, ob Pascal sie entschieden hat.
 3. uebergabe/Prompt Fable v5.md auf main, der Auftrag deines Vorgängers. Was dort steht und nicht erledigt ist, gilt weiter, soweit dieser Auftrag nichts anderes sagt.
 4. Das Konzeptdoc als Kopie auf main (git show origin/main:"uebergabe/Konzept v338 Stand 2026-12-07.md"). Es ist sehr lang, lies gezielt mit grep.
 5. Den letzten gültigen Verlaufstest uebergabe/berichte/verlauf_v137.txt und die Prüfskripte unter uebergabe/diag/.
@@ -48,6 +48,6 @@ REGELN FÜR DIE ARBEIT
 8. Tests. Der Verlaufstest (sh tests/verlauf/start.sh 18, 36 Läufe) im Hintergrund starten. Über etwa 20 Minuten gilt ein Test allein wegen der Dauer als rot. Keine GitHub Actions und keine Workflows. Sonst nur die betroffenen Tests.
 9. Den Code eines Originalspiels oder dekompilierten Code suchst, lädst und startest du nie.
 10. Sprache Deutsch. Keine Gedankenstriche und keine Doppelpunkte im Fließtext. Kompakte Tabellen, das Kritische zuerst, frei gesetzte Werte mit S, belegte mit Ü. Im Modell gibt es keine einzelnen Abgeordneten, die Listenplätze bleiben namenlos.
-11. Dein Gesprächsplatz ist begrenzt, deine Vorgänger kamen je Sitzung durch zwei bis drei Punkte. Lies gezielt statt ganzer Dateien, lass lange Ausgaben in Dateien schreiben und lies nur Auszüge. Bericht als Bericht Fable v19 mit Problemliste v19 unter uebergabe, wenn die Liste fertig ist, eine Entscheidung fehlt oder der Platz zur Neige geht, dann rechtzeitig und mit allem, was ein Nachfolger braucht. Steht im Bericht, dass etwas nicht fertig ist, schreibst du in einem Satz, warum.
+11. Dein Gesprächsplatz ist begrenzt. Lies gezielt statt ganzer Dateien (auch Konzeptdoc, Verlaufstests und Prüfskripte nur mit grep, head oder Zeilenbereichen), lass lange Ausgaben in Dateien schreiben und lies nur Auszüge. Wird dein Gespräch automatisch zusammengefasst, arbeite danach einfach weiter, halte nicht vorsorglich an. Bericht als Bericht Fable v19 mit Problemliste v19 unter uebergabe, wenn die Liste fertig ist, eine Entscheidung fehlt oder der Platz zur Neige geht, dann rechtzeitig und mit allem, was ein Nachfolger braucht. Steht im Bericht, dass etwas nicht fertig ist, schreibst du in einem Satz, warum.
 
 Lies die Unterlagen und leg direkt los. Pascal will keine Pläne bestätigen.
