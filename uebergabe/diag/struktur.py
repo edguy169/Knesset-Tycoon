@@ -4,7 +4,7 @@ Aufruf: python3 uebergabe/diag/struktur.py"""
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 import numpy as np
 from kern import spiel, waehler as W
-s = spiel.neues_spiel(0); W.AMT_AKTIV[0] = False
+s = spiel.neues_spiel(0); W.AMT_AKTIV[0] = "amt" in sys.argv   # mit amt zählt der Bonus für das Amt wie im Wahlkampf
 ML = ("Zionistische Union", "Yesh Atid", "Meretz")
 def bild(asc):
     a, _ = W.anteile_land(asc=asc); R = W.M.R; reg = W.M.D["regionen"]; out = {}; tot = 0.0
@@ -14,7 +14,10 @@ def bild(asc):
         for l, L in enumerate(W.LN): out.setdefault(m, {}).setdefault(L, 0.0); out[m][L] += x * float(R["share_L"][g, l])
         tot += x
     return {m: {L: 100 * v / tot for L, v in d.items()} for m, d in out.items()}
-A = bild(W.ASC_START); B = bild({L: 0.0 for L in W.LN})
+A = bild(W.ASC_START)
+_v = dict(W.ASC_VERSATZ)
+for _p in list(W.ASC_VERSATZ): W.ASC_VERSATZ[_p] = 0.0   # ohne heißt auch ohne Versatz auf der Liste (er gehört zum Ausgangswert der Partei)
+B = bild({L: 0.0 for L in W.LN}); W.ASC_VERSATZ.update(_v)
 print("Anteil an allen Stimmen in %, mit Ausgangswert / ohne. Mitte-links ist Union, Yesh Atid und Meretz")
 print(f"{'Milieu':22} {'Größe':>6} {'Mitte-links':>13}   " + "  ".join(f"{L[:9]:>11}" for L in W.LN))
 sa = sb = 0

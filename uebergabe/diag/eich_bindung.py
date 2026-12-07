@@ -1,0 +1,109 @@
+"""Folgeauftrag zu v22, BK mit BM. Neue Eichung der Startbindung je Milieu und Partei. Ziel: das Modell erklärt 2015 selbst, der
+Ausgangswert je Partei wird klein. Unterschied zum alten Werkzeug (bind_fluegel_eich.py):
+1. Gemessen wird das Startbild OHNE Ausgangswert und ohne Versatz auf der Liste gegen das echte Ergebnis im Land, dazu wie bisher
+   10 Städte und 5 Sektoren. Vorher glich der Ausgangswert in jedem Schritt alles aus, die Bindung musste nichts erklären.
+2. Die Verteilung auf die Flügel bleibt (Hauptpartei je Zelle, feste Prüfung test_richtung verlangt Yesh Atid vorn in der Liberalen
+   Mitte und Otzma vorn bei den kompromisslosen Kahanisten). K ist wählbar, kleiner heißt flacher verteilt.
+   Geprüft und verworfen: Hauptpartei des Milieus in jeder Zelle auf der Obergrenze und keine Hauptpartei je Zelle. Erklärt mehr
+   (Union ohne Ausgangswert 15,6 statt 8,3 %), macht aber drei feste Prüfungen rot (Arbeitspartei vor Yesh Atid in der Liberalen Mitte).
+3. Alter der Partei (Doc, Bindung wächst ein Viertel je Wahl). Höchstwert 1 minus 0,75 hoch Zahl der Wahlen vor 2015, Yesh Atid 0,25,
+   Kulanu 0 (waehler.WAHLEN_VOR_2015, Ü).
+Wie bisher: die übrigen Werte höchstens ein Viertel neben der Wahlgeschichte (Drusen die Hälfte), Verteilung auf die Flügel nach Nähe
+mit K (S). 5. Gemessen wird im Spiel am Starttag mit dem Bonus für das Amt (strategisches Wählen), denn die Startwahl enthält ihn.
+Aufruf: PYTHONHASHSEED=0 python3 uebergabe/diag/eich_bindung.py [K=8] [schreiben]"""
+import sys, os, json, time
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", ".."))
+import numpy as np
+from scipy.optimize import least_squares
+from kern import waehler as W, modell as MM
+sys.path.insert(0, os.path.dirname(__file__))
+from hauptpartei_zelle import naehe
+# Gemessen wird im Spiel am Starttag, mit dem Bonus für das Amt wie im Wahlkampf (er gehört zum Modell, die Startwahl enthält ihn)
+from kern import spiel as _spiel
+_s = _spiel.neues_spiel(0); W.AMT_AKTIV[0] = True
+K = float(next((a.split("=")[1] for a in sys.argv if a.startswith("K=")), 8.0))   # (S) gemessen 2 bis 10, ab 7 bleibt die feste Prüfung der Richtung grün, siehe Bericht v23
+D = W.M.D; LN = list(W.LN); MIL = list(MM.MIL); ANT = list(MM.ANT)
+NAE = naehe(); GESCH = W.E["vg"]; VG0 = {m: dict(v) for m, v in W.X["vg"].items()}
+FEST = ("Ultraorthodoxe",)   # dort gilt 161 (Rat nach Flügel) mit eigener Regel, bleibt wie es ist
+def alter(p): return 1.0 - 0.75 ** W.WAHLEN_VOR_2015[p] if p in W.WAHLEN_VOR_2015 else 1.0
+def gebunden(m, p):
+    for L0, ps in W._START_LISTEN.items():
+        if p in ps and len(ps) > 1:
+            mit = [q for q in ps if m in MM.ZIELMILIEUS.get(q, []) and (m, q) in W.PAARE]
+            if p in mit and len(mit) > 1 and p != W.ANKER.get(m): return True
+    return False
+def roh(m, p, werte):
+    """Wert vor der Altersgrenze. Bei einer jungen Partei die Wahlgeschichte selbst (sie bestimmt, in welcher Zelle die Partei vorn
+    liegt), der geeichte Wert liegt unter der Altersgrenze und trüge das nicht."""
+    return max(werte[m].get(p, 0.0), GESCH.get(m, {}).get(p, 0.0)) if alter(p) < 1.0 else werte[m].get(p, 0.0)
+def verteilen(werte):
+    """Wert des Milieus je Partei auf die Zellen (Anteil mal Flügel). Je Anteil sammelt er sich im Flügel, dem die Partei am nächsten
+    steht (Faktor exp(K mal Nähe), geteilt durch das gewogene Mittel). In jeder Zelle steht die Partei mit dem höchsten Wert auf der
+    Obergrenze (Hauptpartei je Zelle, feste Prüfung test_richtung), aber nie über dem Höchstwert aus ihrem Alter."""
+    out = {}
+    for m in MIL:
+        if m in FEST: continue
+        nf = len(D["fluegel"][m]); g = W.fl_gewicht(m); gf = g / g.sum(1, keepdims=True); w = {}
+        for p in W.KAND[m]:
+            e = np.exp(K * np.array([[NAE[(m, f, a)][p] for f in range(nf)] for a in ANT])) if nf > 1 else np.ones((len(ANT), 1))
+            w[p] = np.minimum(1.0, roh(m, p, werte) * e / (gf * e).sum(1, keepdims=True))
+        if nf > 1:
+            for ai in range(len(ANT)):
+                for f in range(nf):
+                    top = max(W.KAND[m], key=lambda p: w[p][ai, f])   # Hauptpartei der Zelle nach dem Wert ohne Altersgrenze
+                    if w[top][ai, f] > 0: w[top][ai, f] = 1.0
+        for p in W.KAND[m]: out[(m, p)] = np.minimum(alter(p), w[p])
+    return out
+FREI = [(m, p) for m in MIL if m not in FEST for p in W.KAND[m] if p != W.ANKER.get(m) and not gebunden(m, p)]
+def grenzen(m, p):
+    h = GESCH.get(m, {}).get(p, 0.0); s = 0.5 if m == "Drusen" else 0.25
+    hi = max(2e-3, min(1.0, h + s, alter(p)))   # das Alter geht vor der Wahlgeschichte
+    return min(max(0.0, h - s), hi - 1e-3), hi
+LO = np.array([grenzen(m, p)[0] for m, p in FREI]); HI = np.array([grenzen(m, p)[1] for m, p in FREI])
+_t = sum(MM.ECHT_STIMMEN[L] for L in LN); ZIEL = {L: MM.ECHT_STIMMEN[L] / _t for L in LN}
+NULL = {L: 0.0 for L in LN}
+def setzen(x):
+    werte = {m: dict(VG0[m]) for m in MIL}
+    for (m, p), v in zip(FREI, x): werte[m][p] = float(v)
+    w = verteilen(werte)
+    for (m, p), v in w.items(): W.fl_setzen(m, p, v)
+    W._partner_binden()
+    return werte, w
+def bild():
+    alt = dict(W.ASC_VERSATZ)
+    for p in list(W.ASC_VERSATZ): W.ASC_VERSATZ[p] = 0.0
+    try:
+        a, _ = W.anteile_land(asc=NULL); r = [3.0 * np.array([float(a[L]) - ZIEL[L] for L in LN])]; t = {"Land": float(sum((float(a[L]) - ZIEL[L]) ** 2 for L in LN))}
+        for c, R in MM.STAEDTE.items():
+            mix = {m: R["wb"] * D["regionen"][c]["anteile"][m] for m in MIL}
+            s, _ = W.M.region(mix, ort=c); d = MM.anteile(s) - MM.anteile(np.array([R[L] for L in LN], float)); r.append(d); t["Stadt " + c] = float((d ** 2).sum())
+        for k, R in MM.SEKTOREN.items():
+            mix = {m: R["wb"] * f for m, f in MM.SEKTOR_MIX[k].items()}
+            s, _ = W.M.region(mix, ort=k); d = MM.anteile(s) - MM.anteile(np.array([R[L] for L in LN], float)); r.append(d); t["Sektor " + k] = float((d ** 2).sum())
+        return a, r, t
+    finally:
+        W.ASC_VERSATZ.clear(); W.ASC_VERSATZ.update(alt)
+def residuen(x): setzen(x); return np.concatenate(bild()[1])
+def zeige(n, a): print(f"{n:22}", " ".join(f"{L[:6]} {100 * float(a[L]):4.1f}" for L in LN), flush=True)
+zeige("echt", ZIEL); a0, r0, t0 = bild(); zeige("heute ohne Ausgangsw.", a0)
+x0 = np.clip(np.array([VG0[m].get(p, 0.0) for m, p in FREI]), LO, HI)
+setzen(x0); a1, r1, t1 = bild(); zeige("neue Regeln, alte Werte", a1)
+z0 = time.time(); res = least_squares(residuen, x0, bounds=(LO, HI), method="trf", diff_step=0.03, max_nfev=40, xtol=1e-4, ftol=1e-5)
+x = res.x; werte, w = setzen(x); a2, r2, t2 = bild(); zeige("geeicht", a2)
+print(f"K {K}, {len(FREI)} freie Werte, Fehler {sum(float((q ** 2).sum()) for q in r0):.4f} -> {sum(float((q ** 2).sum()) for q in r1):.4f} -> {sum(float((q ** 2).sum()) for q in r2):.4f}, {res.nfev} Schritte, {time.time() - z0:.0f} s")
+for k in t0: print(f"  {k:28s} {t0[k]:.5f} -> {t2[k]:.5f}")
+print("Wert je Milieu und Partei (Wahlgeschichte, vorher, nachher, Grenzen)")
+for (m, p), v, lo, hi in zip(FREI, x, LO, HI): print(f"  {m[:20]:20} {p[:16]:16} {GESCH.get(m, {}).get(p, 0.0):4.2f} {VG0[m].get(p, 0.0):5.2f} {v:5.2f}  [{lo:.2f}, {hi:.2f}]" + (" an der Grenze" if min(v - lo, hi - v) < 0.005 else ""))
+# Ausgangswert danach, wie beim Import geeicht
+for L in LN: W.ASC_START[L] = 0.0
+W._partner_binden(); W._partner_eichen(ZIEL, runden=0)
+for _ in range(60):
+    if W.eich_schritt(ZIEL, lambda: W.anteile_land(asc=W.ASC_START)) <= W.EICH_TOLERANZ: break
+print("Ausgangswert je Partei nach der Eichung (Liste plus Versatz):", {p: round(W.ASC_START[L] + W.START_VERSATZ.get(p, 0.0), 2) for L in LN for p in MM.LISTEN[L]})
+if "schreiben" in sys.argv:
+    pf = os.path.join(os.path.dirname(__file__), "..", "..", "daten", "exakt_ar2.json"); X = json.load(open(pf, encoding="utf-8"))
+    for (m, p), v in zip(FREI, x): X["vg"].setdefault(m, {})[p] = round(float(v), 3)
+    fl = X.get("vg_fluegel", {})
+    for (m, p), v in w.items():
+        if len(D["fluegel"][m]) > 1: fl.setdefault(m, {})[p] = [[round(float(y), 3) for y in z] for z in v]
+    X["vg_fluegel"] = fl; json.dump(X, open(pf, "w", encoding="utf-8"), ensure_ascii=False); print("geschrieben")

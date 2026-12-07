@@ -34,7 +34,7 @@ Noch keine neuen.
 
 ## Quellen
 
-- Salah und die nördliche Islamische Bewegung, [Times of Israel](https://www.timesofisrael.com/israel-bans-radical-northern-branch-of-islamic-movement/)
+- Salah und die nördliche Islamische Bewegung, Times of Israel, ECFR, Brookings (Websuche vom 7. Dezember 2026, Links folgen mit dem nächsten Stand)
 
 ## Dateien
 
