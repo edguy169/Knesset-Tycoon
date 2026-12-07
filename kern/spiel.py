@@ -107,10 +107,10 @@ def umfrage(s, befragte=500):
     # v338 (Befund 117, Entscheidung 4.12.) Chance aus dem Schnitt der letzten 3 Umfragen, für die Listen von heute
     um3 = s.umfragen_schnitt; ls_ = listen or waehler._START_LISTEN
     schnitt = {L: sum(u.get(L, 0) for u in um3) / len(um3) for L in ls_}
-    # Nur Messung, Frage BX im Bericht v23 (KT_AN=amt_aufrichtig, Standard aus). Die Chance auf das Amt kommt aus der aufrichtigen
-    # Wahlabsicht (ohne den Bonus selbst), nicht aus den Umfragen, die ihn schon enthalten. Ohne diese Rückkopplung bleibt die
-    # Startwahl auch bei doppelter Stärke des Bonus stabil
-    if "amt_aufrichtig" in AN and waehler.AMT_AKTIV[0]:
+    # 170 (BX, von Pascal entschieden am 7. Dezember 2026). Die Wähler schätzen die Chance auf das Amt aus der Wahlabsicht ohne den
+    # Bonus, nicht aus den Umfragen, die ihn im Wahlkampf schon enthalten (das schaukelte sich auf). Die Umfragen, die der Spieler
+    # sieht, bleiben unverändert. Schalter KT_AUS=amt_aufrichtig
+    if "amt_aufrichtig" not in AUS and waehler.AMT_AKTIV[0]:
         _akt = waehler.AMT_AKTIV[0]; waehler.AMT_AKTIV[0] = 0
         try: _a0, _ = waehler.anteile_land(asc=waehler.setze_listen(listen)) if listen else waehler.anteile_land()
         finally: waehler.AMT_AKTIV[0] = _akt

@@ -176,6 +176,7 @@ def ereignis_listen(s):
 
 P_HETZE = 0.25       # (S) Ü, das Höchstgericht schloss Ben-Ari (April 2019), Marzel und Gopstein (September 2019) aus, ließ aber Marzel 2003, 2015 und April 2019, Ben-Ari 2009 und 2013 und Ben-Gvir seit 2019 jedes Mal zu, etwa 3 von 13 Prüfungen
 P_ABLEHNUNG = 0.05   # (S) Ü, Bishara und Tibi 2003, Zoabi 2013 und 2015, Cassif 2019, alle wieder zugelassen
+MAESSIGUNG = 0.2   # (S)
 def ausschluss_7a(s):
     """160 (BI, von Pascal entschieden). Paragraf 7A Grundgesetz, die Knesset. Vor jeder Knessetwahl, beim Ereignis Listen, wird der
     Ausschluss von Listen und Kandidaten beantragt, wenn ein Grund vorliegt (Hetze zum Rassismus, Ablehnung Israels als jüdischer und
@@ -196,6 +197,14 @@ def ausschluss_7a(s):
         if p["pos"]["N"] >= 95 and p["pos"]["S"] >= 95: grund, q = "Hetze zum Rassismus", P_HETZE
         elif p["pos"]["N"] <= -80: grund, q = "Ablehnung Israels als jüdischer und demokratischer Staat", P_ABLEHNUNG
         else: continue
+        # 169 (BR, von Pascal entschieden, Faktor S). Mäßigung vor der Wahl ist eine Wahl des Politikers. Wem Stimmen oder Ämter mehr
+        # zählen als Inhalte (Typ, alle außer dem Überzeugten), der mäßigt vor der Wahl seinen Auftritt, das Risiko sinkt auf ein
+        # Fünftel. Der Überzeugte tut das nicht. Seine Position ändert sich dadurch nicht. Vorbild Ben-Gvir, nie ausgeschlossen,
+        # Gegenprobe Marzel, Gopstein und Ben-Ari, 2019 ausgeschlossen. Schalter KT_AUS=maessigung_7a
+        tg = _V.TYPGEW.get(p.get("typ"), (1, 1, 1))
+        if tg[0] < max(tg[1], tg[2]) and "maessigung_7a" not in os.environ.get("KT_AUS", ""):
+            q *= MAESSIGUNG
+            if not p.get("maessigt"): p["maessigt"] = True; s.melde(f"{p['name']} ({p['partei']}) mäßigt vor der Wahl seinen Auftritt")
         if rnd.random() < q:
             s.melde(f"Höchstgericht schließt {p['name']} ({p['partei']}) von der Wahl aus ({grund})")
             p["sperre_bis"] = (t + datetime.timedelta(days=1)).isoformat(); p["ausschluss_7a"] = p.get("ausschluss_7a", 0) + 1

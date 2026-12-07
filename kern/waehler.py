@@ -734,10 +734,20 @@ def bindung_nach_wahl(listen, ohne_sitz=()):
     globals()["PAARE"] = PAARE; globals()["VG"] = VG
     for (m, p), w in fl_neu.items(): fl_setzen(m, p, w)
 
+# 171 (BZ, von Pascal entschieden am 7. Dezember 2026). Was vor dem Start geschah und eine Partei bewegte, steht als Altlast in den
+# Startdaten und ist kein Startbonus. Der Wert der Altlast ist der Abzug, mit dem die Partei 2015 ihr Ergebnis trifft (S, geeicht),
+# er klingt mit der Zeit ab wie jede Wirkung eines Skandals (Halbwertszeit ein Jahr) und halbiert sich nicht zusätzlich mit der Wahl.
+# (Ü) Yisrael Beiteinu, Korruptionsfall vom 24. Dezember 2014 (Kirshenbaum, Misezhnikov), in den Umfragen von 10,7 auf 5,5 Sitze.
+# Shas, Abspaltung Yishais (Yachad, 15. Dezember 2014), Video von Rabbi Ovadia Yosef gegen Deri (22. Dezember) und Deris Rücktritt
+# (29. Dezember, vom Rat abgelehnt), in den Umfragen bis auf 5 Sitze. Schalter KT_AUS=startlast
+STARTLAST = {"Yisrael Beiteinu": "Korruptionsfall vom 24. Dezember 2014", "Shas": "Abspaltung Yishais, Video und Rücktritt Deris im Dezember 2014"}
 def ausgangswert_halbieren():
-    """v337 (Lücke 2) Der Ausgangswert halbiert sich mit jeder Knessetwahl."""
-    for k in PARTEI_ASC: PARTEI_ASC[k] *= 0.5
-    for k in ASC_START: ASC_START[k] *= 0.5
+    """v337 (Lücke 2) Der Ausgangswert halbiert sich mit jeder Knessetwahl. 171, eine Altlast aus den Startdaten nicht."""
+    frei = set() if "startlast" in _os_aus() else set(STARTLAST)
+    for k in PARTEI_ASC:
+        if k not in frei: PARTEI_ASC[k] *= 0.5
+    for k in ASC_START:
+        if k not in frei: ASC_START[k] *= 0.5
     for k in START_VERSATZ: START_VERSATZ[k] *= 0.5
 
 ASC_HALB_JAHRE = 1.0   # (S) Halbwertszeit des Ausgangswerts in Jahren
