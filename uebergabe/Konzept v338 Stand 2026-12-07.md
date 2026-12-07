@@ -14,6 +14,7 @@ Das Konzept ist nach Bereichen auf Tabs verteilt, jeder Tab hat Platz bis 20.000
 | Zustandsdaten 2015 | Zustandsdaten 2015 (Entwurf) |
 | Gesetze und Ressorts | Gesetze und Ressorts |
 | Koalitionen | Koalitionsverhandlungen und Beziehungen, Koalitionszufriedenheit, Neuwahlen und Präsidentenwahl |
+| Bildschirme | Übersicht und Wege, Rahmen, Spielfenster, Eigene Partei, Land und Wähler, Knesset und Regierung, Ereignisse vor und nach Wahlen, Archiv und Editor, Bilder und Sonderfälle, Offene Fragen |
 | Theorie | Theoretischer Unterbau |
 | Startdaten Personen 2015 | Spitzenkandidaten, Regierung, Bürgermeister und Präsident zum Start |
 | Quellen | alle Quellen als Liste |
@@ -107,72 +108,7 @@ Die Schritte bauen aufeinander auf. Schritt 3 prüft das Wählermodell, bevor Ge
 
 ## UI-To-do
 
-Alle Punkte, die neue oder geänderte Fenster, Knöpfe oder Bilder brauchen.
-
-- [ ] Israel-Karte mit Stadtpunkten statt Bundesländern
-- [ ] Flaggen, Parteilogos und Porträts für Israel
-- [ ] Ergebnisbildschirm je Kommunalwahl, bei der Option „an einem Tag“ gemeinsam für alle
-- [ ] Nachricht mit den automatisch gebildeten Ratskoalitionen und lokalen Bündnissen
-- [ ] Fenster für Bürgermeisterwahl und Stichwahl
-- [ ] Fenster für Stimmteilungsabkommen
-- [ ] Fenster für gemeinsame Listen mit Wahl und Verhandlung des Listenschlüssels
-- [ ] Regierungsbildung über den Präsidenten mit Auftrag und Fristen
-- [ ] Verhandlungsfenster in drei Fassungen (nicht beteiligt, Partner, Verhandler) und die Sondierungsliste aus dem Original für alle Parteien (siehe Sondierung)
-- [ ] Anzeige von Phase und Versuch bei der Regierungsbildung (z. B. Kandidat 1, Versuch 2 von 3)
-- [ ] Ressortknöpfe und Menübilder umbenennen, neues Ressort Religionsangelegenheiten
-- [ ] Wahlkampfaktion mit Werbeart, Region oder ganzem Land, beim Internet ein Milieu oder alle, und Dauer, dazu die Kampagnenagentur mit Stufe. Buchbar nur in der Frist vom Stichtag bis zur Wahl, vorher zeigt das Menü, wann sie beginnt. Großveranstaltungen mit Gebiet, Zeitraum und Anzahl je Region, dazu eine Übersicht der Termine. Eine Aktion über der Ausgabengrenze ist grau, mit dem Betrag, der noch frei ist. Auf einer gemeinsamen Liste plant der Spieler für die ganze Liste und sieht, was jeder Partner zahlt
-- [ ] Option Kommunalwahlen verteilt nach Bezirk oder an einem Tag
-- [ ] Bildschirm für das Ereignis Listen 16 Wochen vor jeder Wahl, mit den Angeboten an den Spieler und seinen eigenen in bis zu 3 Runden, je Partner Farbe und Erfolgschance wie bei Koalitionen, Wahl der Form (Liste ohne oder mit Fraktion, Verzicht gegen Zusage), Listenschlüssel, Spitze, Rotation an der Spitze der Liste oder im Amt des Ministerpräsidenten und Zusage, dazu eine Vorschau der erwarteten Sitze und des Grolls der eigenen Gruppen. Am Ende stehen alle Listen fest (siehe Verhandlungen zwischen Parteien)
-- [ ] Bildschirm für das Ereignis Stimmteilungsabkommen 2 Wochen vor jeder Wahl, mit den möglichen Partnern nach gegenseitigem Beziehungswert und einer Vorschau, ob das Abkommen einen Restsitz bringt
-- [ ] Vize-Bürgermeister im Verhandlungsfenster der Stadträte. Beim Pokern ein Gegenangebot mit dem Hinweis „pokert“ ohne echte Farbe, beim Verhandler die Wahl nachgeben, ablehnen oder andere Option
-- [ ] Stufe je Parteienpaar in der Sondierung, koalieren, tolerieren lassen oder nichts
-- [ ] Editor mit der Startstufe der Sperrklausel
-- [ ] Editor-Felder für Heimatstadt, Parteityp, Wunschressorts, Beziehungen, Wählergruppen und Gesetze
-- [ ] Nachrichten für Angebote zu Listen, Abkommen und Fusionen an den Spieler, dazu eine Meldung, wenn sich eine Partei beim Ereignis Listen auflöst. Anschluss und Fusion kommen ohne Stichtag als Nachricht und öffnen das Verhandlungsfenster, unter Computerparteien nur als Meldung. Bei einer Versteigerung zeigt das Fenster, dass ein anderer mitbietet, und einen Knopf zum Nachbessern
-- [ ] Knopf Anschluss oder Fusion anbieten in der Parteizentrale, mit sofortiger Farbe, ob die Partei reden will, und einem Verhandlungsfenster mit Plätzen, Chef, Zusage und Gesetz (siehe Verhandlungen zwischen Parteien)
-- [ ] Beziehungen im Außenministerium, Bedrohungen im Verteidigungsressort
-- [ ] Staatsname und Flagge änderbar, wenn der gemeinsame Staat beschlossen ist (Name eingeben, Flagge aus wenigen Entwürfen wählen)
-
-* [ ] Kandidatenprofil mit Bekanntheit, Beliebtheit, Typ, Milieu und Anteil
-* [ ] Prüfbericht des Staatskontrolleurs und Großspenden im Finanzfenster, erst mit Schritt 9
-* [ ] Anzeige der Koalitionszufriedenheit je Partner mit Ultimaten, zusammen mit einem Abstimmungsbildschirm, der Haltung und Sitze jeder Fraktion und die erwartete Mehrheit zeigt. Dazu im Verhandlungsfenster je Partner eine Farbe wie bei Abstimmungen und für den Oppositionsführer ein Knopf für die Alternativregierung (siehe Angebote und Antworten). Farben und Erfolgschance stehen unter Wissen und Zufall
-* [ ] Fenster für Auflösungsgesetz, Misstrauensvotum und die jährliche Bestätigung der Regierung. Den Knopf für das Auflösungsgesetz hat jede Partei, auch in der Opposition. Er ist nur aktiv, wenn die Anzeige 61 Stimmen dafür zeigt, sonst grau mit der Zahl der fehlenden Stimmen. Dazu ein Knopf für die Auflösung durch den Ministerpräsidenten, nur bei wackelnder Mehrheit aktiv, beim Wechsel-Ministerpräsidenten mit der Anzeige, ob der Ministerpräsident ein Veto einlegt
-* [ ] Fenster für die Präsidentenwahl in der Knesset
-* [ ] Flügelanzeige in der Parteizentrale und Listenaufstellung nach Flügeln
-* [ ] Einnahmegebäude aus dem Baumenü entfernen
-
-- [ ] Lebenslauf im Politikerprofil
-- [ ] Chroniken für Parteien, Regierungen und Ämterlisten im Statistikarchiv
-- [ ] Zeitungsmeldungen und Anzeige für Ereignisse und die Wichtigkeit der Achsen
-- [ ] Zweiter Stimmzettel für die Direktwahl des Ministerpräsidenten, erst mit der zurückgestellten Idee
-
-* [ ] Szenarioauswahl im Hauptmenü, dazu Partei übernehmen oder neu gründen, mit einem Gründungsfenster für Name, Logo, Farbe, Positionen, Stufen, Typ, Zielmilieus und Chef mit Alter und Bekanntheit (siehe Eigene Partei des Spielers)
-* [ ] Option für historische Ereignisse (historisch, locker, aus)
-* [ ] Rotationsvereinbarung im Verhandlungsfenster, dazu der Posten Wechsel-Ministerpräsident im Kabinett mit der Anzeige, wann gewechselt wird
-* [ ] Knopf Partner rauswerfen im Kabinett, nur aktiv bei Partnern auf Stufe 3 (Blockade), nicht beim Partner des Wechsel-Ministerpräsidenten
-* [ ] Gesetz vormerken im Reiter Politik, jederzeit änderbar, wird in der eigenen Runde eingebracht, Nachfrage nur bei neuem Schwarz eines nötigen Partners oder ohne 61. In der Wahlpause grau, mit dem Hinweis, dass erst die neue Regierung wieder einbringt
-* [ ] Anzeige der Runden im Reiter Politik, wer als Nächstes dran ist und in welcher Woche, mit Knopf Passen
-* [ ] Finanzfenster mit Konto, Einnahmen nach Staatsgeld und Beiträgen, beiden Ausgabengrenzen mit dem, was davon noch frei ist, Kredit vom Staat mit Feld für den Betrag, Rahmen, Schuld, Zins und Monatsrate, Rücklage mit Ein- und Auszahlen, dazu der Leitzins in der Anzeige der Wirtschaft
-* [ ] Anwerben mit Angebot (Amt sofort, Zusage oder Kandidatur bei einer Kommunalwahl) und Farbe grün, gelb oder rot, dazu Bewerbungen von Politikern, die selbst kommen wollen
-
-- [ ] Wahlbeteiligung je Gruppe in Umfragen und Wahlergebnissen. Beim Start im Januar 2015 zeigt das Parlamentsfenster bis zur Wahl keine Sitzverteilung, nur den Wahltermin, danach das Ergebnis mit Gewinn und Verlust je Liste und die neue Sitzverteilung
-- [ ] Wählerkarte mit den Spannen der Milieus und den Positionen der Parteien je Achse
-- [ ] Umfragemenü mit Stufen und Ergebnisfenster mit Messfehler und Verlauf
-- [ ] Anzeige der Anteile pragmatisch, prinzipientreu, kompromisslos und Boykott je Milieu mit Verlauf
-- [ ] Vorschau des erwarteten Wählerärgers im Verhandlungsfenster bei Koalitionen über Lagergrenzen
-- [ ] Editor-Felder für Milieu-Verhältnisse und Kerninteressen
-- [ ] Gesetzesfenster mit den Milieus, Lebenslagen und Parteien, die besonders stark reagieren (siehe Was der Spieler sieht)
-- [ ] Politikbildschirm mit einem Reiter je Ressort, der Haltung jeder Partei zu jedem Gesetz und dem Profil der anderen Parteien
-- [ ] Milieubildschirm, der Wählerkarte, Anteile, Wahlbeteiligung, Kerninteressen und Kennzahlen bündelt
-- [ ] Zeile Militäreinsatz im Verteidigungsressort mit Einsatzfenster (Ziel, Umfang, Hilfe der USA, Beenden) und den Knöpfen Einsatz und Zurückhaltung in der Meldung zu einem Angriff
-- [ ] Auswahlfeld mit Namen statt Zahlen bei Gesetzen mit Auswahl, auch die Startstufe heißt nach ihrem Inhalt und nicht nach dem Jahr, „entfällt“ bei Gesetzen, die ein anderes gegenstandslos macht (z. B. Wehrdienst für Ultraorthodoxe bei einer Berufsarmee), ausgegraut mit Grund bei Gesetzen, die erst ein Ereignis freischaltet (z. B. Haltung zum Atomabkommen)
-- [ ] Zeile USA im Außenministerium mit der Regierung in Washington (Partei, Ende der Amtszeit, nächste Wahl) und eine Meldung bei Wahl und Amtswechsel
-- [ ] Meldung zu Protesten mit Milieu, Anlass und Größe
-- [ ] Empörung je Milieu im Milieubildschirm mit Verlauf und den letzten Auslösern
-- [ ] Gründungsfenster mit Startpunkt je Achse nach den Stufenbeschreibungen und vorgeschlagenen Kern-, Neben- und Randachsen
-- [ ] Mitgliederfenster ohne Beitragsregler, mit der Zahl je Milieu und Anteil, den Eintritten und Austritten nach Grund und dem Verlauf
-- [ ] Gebäudefenster mit Stufen, Bau, Unterhalt, Bauzeit, Aufrüsten, der Größe der Partei aus den Anhängern der letzten eigenen Umfrage (Wahlabsicht mal Wahlberechtigte, mit Datum und Messfehler) und den genauen Mitgliedern, dazu Kapazität und Faktor der Überlast der Parteizentrale und die Obergrenze der Mitglieder. Ein Bau über der Grenze für laufende Ausgaben ist grau, mit dem fehlenden Betrag
-- [ ] Kampagnenagentur je Wahl einmal buchen, kommunal mit dem Preis nach dem Anteil der Wahlberechtigten und den Schwellen im selben Verhältnis
+Die Liste ist seit dem 6. Dezember 2026 im Tab Bildschirme aufgegangen. Dort stehen alle Bildschirme des eigenen Spiels mit Zweck, Inhalt, Aktionen des Spielers und Quelle, dazu die offenen Fragen zur Anzeige. Neue Punkte für die Oberfläche kommen dorthin.
 
 ## Reihenfolge der Umsetzung
 
@@ -235,7 +171,7 @@ Mehrere Knesset-Listen von 2015 waren Bündnisse eigenständiger Parteien, die s
 | Jewish Home | zwei Parteien, ein Tkuma-Gegenstück als Vorläufer der RZP und ein Jewish-Home-Gegenstück mit einem Flügel, der sich später als New Right abspalten kann. Tkuma lief 2015 auf der Liste mit den Plätzen 2, 8, 13 und 17 ([Wikipedia](https://en.wikipedia.org/wiki/National_Union%E2%80%93Tkuma)) |
 | United Torah Judaism | eine Partei mit zwei Flügeln, Dauerstreit, aber sehr geringe Trennungsneigung |
 | Joint List | vier Parteien (Gegenstücke zu Hadash, Ra'am, Balad, Ta'al) |
-| Yachad (ohne Sitze) | eine Partei, ein Otzma-Gegenstück, das 2015 die Liste stellt und auch die Wähler von Yishais Yachad abdeckt. Die Liste scheiterte 2015 mit etwa 2,97 % ([Israel National News](https://www.israelnationalnews.com/news/236450)) |
+| Yachad (ohne Sitze) | gemeinsame Liste aus zwei Parteien, Yachad mit Eli Yishai und Otzma Yehudit mit Baruch Marzel (Entscheidung vom 4. Dezember 2026). Die Liste scheiterte 2015 mit etwa 2,97 % ([Israel National News](https://www.israelnationalnews.com/news/236450)) |
 
 Das ergibt 16 Parteien aus den Listen von 2015. Dazu kommt Zehut, also 17 Parteien zum Start.
 
@@ -271,7 +207,7 @@ Vorerst mit echten Namen, die fiktiven stehen unter Fiktive Namen der Startparte
 | Drusen | für keine Partei Zielmilieu. Sie wählen Personen, ein bekannter drusischer Kandidat öffnet seine Liste für sie auch jenseits der Schmerzgrenze (siehe Kandidaten aus dem Milieu). Dazu kommen breite Kampagnen |
 | Protestpartei | gibt es zum Start nicht, sie soll durch die Dynamik entstehen |
 | Awoda und Hatnua | Amir Peretz saß formal auf einem Hatnua-Platz und wechselte später zur Awoda, er zählt gleich zur Awoda, die Grüne Bewegung zu Hatnua. Das ergibt 19 zu 5 |
-| Yachad und Otzma | zu einer Partei zusammengelegt, weil Yachad nach 2015 bedeutungslos wird. Haredische Wähler holt sie über die Streuung (siehe Prioritäten, Lager und Streuung) |
+| Yachad und Otzma | zwei Parteien mit gemeinsamer Liste (Entscheidung vom 4. Dezember 2026). Yachad ist Klientelpartei der Ultraorthodoxen und Traditionellen, Otzma die radikale Randgruppe der Nationalreligiösen |
 | Yisrael Beiteinu | Personenpartei mit klarem Fokus auf die Russischsprachigen. Direkte Umfragen zu den Gründen der Wähler gibt es nicht, aber die Unterstützung folgt Liebermans Beliebtheit (Times of Israel 2014, Jerusalem Post 2024), das IDI nennt sie als Beispiel einer auf den Anführer zugeschnittenen Partei, und die Sitze schwanken stark (15 im Jahr 2009, 6 im Jahr 2015). Tritt Lieberman ab, wird sie über Stufe 4 zur Klientelpartei, ob sie das überlebt, zeigt ihre Bindung |
 | Jüdisches Heim | Partei und Liste bekommen bei den fiktiven Namen verschiedene Namen |
 | Zehut | Feiglin verließ den Likud im Januar 2015, schaffte die Gründung aber nicht mehr zur Wahl. Mit dem Start im Januar 2015 ist es schon gegründet (kreativer Freiraum) und tritt 2015 nicht an, außer ein Spieler spielt es. Füllt den freien Platz rechts auf der Wirtschaft und ist eine der seltenen Parteien mit ungewöhnlicher Kombination der Achsen |
@@ -5165,6 +5101,120 @@ Alle 7 Jahre wählt die Knesset geheim den Präsidenten, nötig ist die absolute
 | Aufgaben | er beauftragt den Regierungsbildner (siehe Ablauf der Regierungsbildung) und entscheidet über Begnadigungen (siehe Skandale unter Originalspiel und Politiker) |
 
 Meist ist das Amt ein Lohn für alte Größen wie Peres 2007, Rivlin 2014 und Herzog 2021. Wegloben ist in Israel selten, 2014 versuchte Netanyahu sogar, seinen Parteirivalen Rivlin zu verhindern.
+
+---
+
+<!-- Seite Bildschirme -->
+# Bildschirme
+
+Sammlung aller Bildschirme des eigenen Spiels mit dem, was darauf stehen muss (Stand 6. Dezember 2026). Sie ersetzt die UI-To-do-Liste im Überblick. Je Bildschirm stehen Zweck, Inhalt, was der Spieler dort tut, und der Abschnitt, aus dem es kommt. Einträge aus Doc-Änderungen, die bisher nur auf dem Zweig fable stehen, tragen deren Nummer (fable 36). Was das Doc nicht festlegt und hier nur vorgeschlagen wird, ist mit Vorschlag markiert.
+
+Grundsätze. Die Oberfläche läuft mit HTML und CSS in einem eigenen Programmfenster (siehe Ausgangslage und Technik). Spiellogik und Fenster sind getrennt, Computerparteien rufen dieselben Funktionen auf wie die Knöpfe des Spielers (siehe Gleiche Regeln für alle). Erfolgschancen zeigt das Spiel nie als Zahl, sondern als Farbe, grün, gelb oder orange, rot und schwarz wie bei Abstimmungen (siehe Farben der Partner).
+
+## Übersicht und Wege
+
+| Bereich | Bildschirme | Erreichbar über (Vorschlag) |
+| --- | --- | --- |
+| Rahmen | Hauptmenü, Spielstart, Gründungsfenster, Optionen, Laden und Speichern | Programmstart und Menü |
+| Spielfenster | Hauptansicht, Nachrichten und Zeitung, Karte | immer sichtbar |
+| Eigene Partei | Parteizentrale, Politiker, Politikerprofil, Anwerben, Mitglieder, Gebäude, Finanzen, Wahlkampf, Umfragen | Leiste der Hauptansicht |
+| Land und Wähler | Milieus | Leiste der Hauptansicht |
+| Knesset und Regierung | Parlament, Politik, Gesetzesfenster, Abstimmung, Kabinett, Ressorts, Neuwahl und Vertrauen | Leiste der Hauptansicht |
+| Ereignisse | Listen, Stimmteilungsabkommen, Wahlabend, Regierungsbildung, Nachverhandlung und Erweiterung, Verhandlungen zwischen Parteien, Präsidentenwahl, Kommunalwahl | öffnen sich zum Termin von selbst, vorher in den Nachrichten angekündigt |
+| Archiv | Statistik und Chroniken | Leiste der Hauptansicht |
+| Editor | Editor | Hauptmenü |
+
+## Rahmen
+
+| Bildschirm | Zweck | Inhalt | Was der Spieler tut | Quelle |
+| --- | --- | --- | --- | --- |
+| Hauptmenü | Einstieg | Szenarioauswahl, Laden, Speichern, Optionen, Editor | Szenario wählen, Spielstand laden | UI-To-do, Original (Vormenü) |
+| Spielstart | Partei festlegen | die 17 Parteien des Szenarios, Knopf neue Partei, Zahl der Spieler (bis 4 an einem Rechner, jede Partei höchstens ein Spieler, Zehut tritt 2015 an, wenn ein Spieler sie spielt) | Partei übernehmen oder gründen, später im Spiel gründet er nicht neu | Eigene Partei des Spielers, Mehrere Spieler |
+| Gründungsfenster | eigene Partei anlegen | Name, Logo und Farbe frei, Position je Achse mit Startpunkt nach den Stufenbeschreibungen, Stufen der Achsen mit vorgeschlagenen Kern-, Neben- und Randachsen, Typ mit denselben Bedingungen wie beim Computer, Zielmilieus je Typ, Chef mit Name, Milieu, Anteil, Heimatregion, Typ, Alter 30 bis 70 und Bekanntheit als Schwierigkeit (30, 50 oder 70). Startwerte (100 Gründer, Geld, Parteizentrale Stufe 1) nur als Anzeige | alles festlegen | Eigene Partei des Spielers, UI-To-do |
+| Optionen | Spielweise | historische Ereignisse (historisch, locker, aus), Kommunalwahlen verteilt nach Bezirk oder an einem Tag, Geschwindigkeit, mit der Verhandlungen ohne den Spieler ablaufen | einstellen | Historische Ereignisse, Kommunalwahlen und Regionen, Ablauf der Regierungsbildung |
+| Laden und Speichern | Spielstände | Liste der Spielstände mit Datum im Spiel | laden, speichern | Original |
+
+## Spielfenster
+
+| Bildschirm | Zweck | Inhalt | Was der Spieler tut | Quelle |
+| --- | --- | --- | --- | --- |
+| Hauptansicht | Rahmen für alles | Datum und Woche, nächster Wahltermin, Kontostand, Wege zu allen Bereichen. In der Wahlwoche ein Hinweis, dass Entscheidungen dieser Woche noch wirken. Bei mehreren Spielern, wer am Zug ist | Woche beenden, bei mehreren Spielern Zug beenden | Wöchentliche Ereignisse (Entscheidung vom 1. Dezember 2026), Mehrere Spieler |
+| Nachrichten und Zeitung | was passiert ist | Meldungen zu Austritten mit Grund (Entscheidung oder Posten), Protesten mit Milieu, Anlass und Größe, vereitelten und geglückten Anschlägen ab mittlerer Stärke, Ermittlungen und Skandalen, guten Taten, PR-Aktionen ab Bekanntheit 60 und immer bei der eigenen Partei, historischen Ereignissen (schwere nüchtern, ohne Punkte für irgendwen), Rosch ha-Schana ohne Wirkung, Wahl und Amtswechsel in den USA, automatisch gebildeten Ratskoalitionen und lokalen Bündnissen, Auflösung einer Partei beim Ereignis Listen. Angebote an den Spieler zu Listen, Abkommen, Anschluss und Fusion, Abfragen an ihn (Herausforderung des Chefs, Nominierungen, Zustimmungen, Vetos). Kleineres steht in der Monatsbilanz. Zeitungsmeldungen zur Wichtigkeit der Achsen. Umfragen und Nachrichten zählen Lager nach den Empfehlungen an den Präsidenten („61 für das rechte Lager“) | Meldung öffnen, auf Angebote und Abfragen antworten, ein Angebot öffnet das Verhandlungsfenster | Personal, Anwerben und Austritt, Proteste und Unruhen, Zwischenfälle, Skandale, Gute Taten und PR-Aktionen, Historische Ereignisse, Wöchentliche Ereignisse, Ressorts, Lager und Unvereinbarkeiten, Mehrere Spieler, UI-To-do |
+| Karte | Land auf einen Blick | Israel mit den 17 Regionen und den 10 Großstädten als Punkten statt Bundesländern. Vorschlag, je Region Ergebnis der letzten Wahl, Bürgermeister und nächster Wahltermin | Region anklicken | UI-To-do, Landesaufbau |
+
+## Eigene Partei
+
+| Bildschirm | Zweck | Inhalt | Was der Spieler tut | Quelle |
+| --- | --- | --- | --- | --- |
+| Parteizentrale | Überblick über die eigene Partei | Chef, Typ, Position und Stufen der Achsen, Sitze. Raster aus Milieus und Anteilen mit Größe und Groll jeder Gruppe, bei anderen Parteien geschätzt, dazu die Flügel | Anschluss oder Fusion anbieten (sofort mit Farbe, ob die Partei reden will, dann Verhandlungsfenster), Listenaufstellung nach Flügeln | Flügel und Listenaufstellung, UI-To-do |
+| Politiker | Personal aller Parteien | je Partei jeder Politiker mit Typ, Amt, Anspruch, Bekanntheit und Beliebtheit. Groll gegen die eigene Partei und den eigenen Chef als Farbe von grün bis schwarz. Nach einem Skandal „gesperrt, noch N Wochen“. Wie nachtragend einer ist, bleibt verborgen | Profil öffnen | Was der Spieler sieht, Skandale |
+| Politikerprofil | eine Person | Bild, Name, Milieu, Anteil, Typ, Heimatstadt, Bekanntheit, Beliebtheit. Lebenslauf mit Ämtern, Spitzenkandidaturen, Parteiwechseln mit Grund, Skandalen und guten Taten, Flügel und Karriereende. Einfache Abgeordnete gibt es nicht, die Listenplätze bleiben namenlos | ansehen | UI-To-do (Kandidatenprofil, Lebenslauf), Lebenslauf eines Politikers |
+| Anwerben | Politiker holen | Politiker anderer Parteien und Parteilose, dazu Bewerbungen von Politikern, die selbst kommen wollen. Je Politiker vorher eine Farbe, grün heißt beste Wahl für ihn, gelb, er käme, ginge aber lieber woandershin, rot, er kommt nicht | Angebot machen (Amt sofort, Zusage für nach der Wahl, Kandidatur bei einer Kommunalwahl), je Politiker einmal pro Woche | Personal, Anwerben und Austritt, UI-To-do |
+| Mitglieder | wer zahlt | Zahl je Milieu und Anteil, Eintritte und Austritte nach Grund, Verlauf. Kein Beitragsregler | ansehen | Mitglieder, UI-To-do |
+| Gebäude | Ausbau der Partei | Parteizentrale, Anwerbebüro und Propaganda Center mit Stufen, Bau, Unterhalt, Bauzeit und Aufrüsten. Größe der Partei aus den Anhängern der letzten eigenen Umfrage (Wahlabsicht mal Wahlberechtigte, mit Datum und Messfehler), genaue Mitglieder, Kapazität und Überlast der Parteizentrale, Obergrenze der Mitglieder. Keine Einnahmegebäude | bauen und aufrüsten, über der Grenze für laufende Ausgaben grau mit dem fehlenden Betrag | Gebäude, Parteienfinanzierung, UI-To-do |
+| Finanzen | Geld der Partei | Konto, Einnahmen nach Staatsgeld und Beiträgen, beide Ausgabengrenzen mit dem, was noch frei ist, Kredit vom Staat mit Rahmen, Schuld, Zins und Monatsrate, Rücklage, Hinweis bei gesperrtem Konto. Ab Schritt 9 Prüfbericht des Staatskontrolleurs und Großspenden | Kredit mit Betrag im Feld aufnehmen, Rücklage ein- und auszahlen | Finanzfenster, UI-To-do |
+| Wahlkampf | Werbung buchen | Werbeart (Flyer, Plakate, Internet, Großveranstaltung), Ziel (Region oder ganzes Land, beim Internet ein Milieu oder alle), Dauer, Preis, Kampagnenagentur mit Stufe (einmal je Wahl, ab dem Stichtag bis zur Wahl), Übersicht der Termine der Großveranstaltungen. Vor dem Stichtag zeigt das Menü, wann die Frist beginnt. Auf einer gemeinsamen Liste plant der Spieler für die ganze Liste und sieht, was jeder Partner zahlt, bei zwei Spielern plant der mit der größeren Partei. Kommunal Preis nach dem Anteil der Wahlberechtigten | Aktion buchen, über der Ausgabengrenze grau mit dem freien Betrag | Wahlkampf nach Regionen, Kampagnenagentur, Wahlkampf gemeinsamer Listen, UI-To-do |
+| Umfragen | Wissen kaufen | Menü mit den Stufen Wahlabsicht, Milieu, Milieu im Detail und Gesetz, je Stufe Befragte, Gebiet (landesweit oder Region) und Preis. Ergebnisfenster mit Datum, Messfehler und Verlauf, alles im Archiv. Die öffentliche Umfrage alle 4 Wochen, in der Wahlkampffrist jede Woche, mit allen drei Instituten und ihrem Schnitt (fable 29 und 36). Wahlbeteiligung je Gruppe | Umfrage bestellen | Umfragen, UI-To-do |
+
+## Land und Wähler
+
+| Bildschirm | Zweck | Inhalt | Was der Spieler tut | Quelle |
+| --- | --- | --- | --- | --- |
+| Milieus | Wählerschaft verstehen | Wählerkarte mit den Spannen der Milieus und den Positionen der Parteien je Achse. Frei sichtbar sind Größe, Kernachsen, Kerninteressen mit Wunsch und Stand, Verhältnisse zu anderen Milieus und Kennzahlen wie Gewalt, Armut und Wohnpreise. Zufriedenheit je Lebenslage, Wichtigkeit und Stimmung der Achsen, Laune, Empörung mit Verlauf und den letzten Auslösern, Verdruss, Anteile von pragmatisch bis Boykott mit Verlauf, Wahlbeteiligung und die Parteien im Milieu kommen aus der letzten Umfrage, mit Alter und Messfehler | Umfrage zum Milieu bestellen | Was der Spieler sieht, UI-To-do |
+
+## Knesset und Regierung
+
+| Bildschirm | Zweck | Inhalt | Was der Spieler tut | Quelle |
+| --- | --- | --- | --- | --- |
+| Parlament | Sitze | Sitzverteilung nach Fraktionen und Wahltermin. Beim Start im Januar 2015 bis zur Wahl keine Sitzverteilung, nur der Wahltermin | ansehen | UI-To-do |
+| Politik | Gesetze und Haltungen | ein Reiter je Ressort, je Gesetz aktueller Stand, Haltung und Markierungen (Kerninteresse mit Milieu und Wunsch, aktuelles Thema, Priorität, rote Linie eines Koalitionspartners). Oben die Partei wählen, die eigene ist änderbar, andere nur zu sehen. Im Kopf ihre Kernachsen, Prioritäten und roten Linien. Ohne eigene Festlegung grau die Haltung aus der Position. Gesetze mit Auswahl zeigen Namen statt Zahlen, auch die Startstufe heißt nach ihrem Inhalt, „entfällt“ bei Gesetzen, die ein anderes gegenstandslos macht, ausgegraut mit Grund bei Gesetzen, die erst ein Ereignis freischaltet. Anzeige der Runden, wer als Nächstes dran ist und in welcher Woche | Haltung ändern, Gesetz vormerken (jederzeit änderbar, in der eigenen Runde eingebracht, in der Wahlpause grau mit Hinweis), Passen | Was der Spieler sieht, Aktuelle Themen, UI-To-do |
+| Gesetzesfenster | wer auf ein Gesetz reagiert | Kerninteressen (etwa „Ultraorthodoxe wollen Freistellung, sehr stark dagegen“), Milieus mit dem Gesetz auf einer Kernachse („geteilt“ bei gespaltenen), Lebenslagen, die es spüren, Parteien mit Priorität, roter Linie oder Kerninteresse ihrer Zielmilieus, Einheiten aus Sicherheit und Außen mit roter Linie, erwartete Wirkung auf die Zufriedenheit jedes Partners, Haltung jeder Fraktion mit Sitzen, nötige Zustimmung eines zweiten Ressorts mit Inhaber und Blockade. Stärke in Worten, bei den eigenen Zielmilieus genauer | Umfrage zum Gesetz bestellen | Was der Spieler sieht, Umfragen |
+| Abstimmung | Mehrheit vor dem Einbringen | Haltung und Sitze jeder Fraktion, erwartete Mehrheit, je Partner eine Farbe (grün stimmt zu, orange mit Abzug bei der Zufriedenheit, rot und schwarz blockieren). Blockiert der Minister des Ressorts, bleibt der Knopf grau mit dem Hinweis, wer blockiert | einbringen | Farben der Partner, Gesetze je Ressort, UI-To-do |
+| Kabinett | Regierung | Minister je Ressort, Wechsel-Ministerpräsident mit der Anzeige, wann gewechselt wird, Koalitionszufriedenheit je Partner mit Stufe und Ultimaten | Partner rauswerfen (nur bei Stufe 3, nicht beim Partner des Wechsel-Ministerpräsidenten), als Spieler in einer Koalition Austritt | Rauswurf, Mehrere Spieler, UI-To-do |
+| Ressorts | Fenster je Ressort | 11 Ressorts mit neuen Namen und Menübildern, neu Religionsangelegenheiten, je Ressort seine Gesetze. Außen zeigt Beziehungen zu USA, EU, Russland, Golfstaaten, Ägypten und Jordanien und die Zusammenarbeit der Autonomiebehörde statt der Ansehensregionen, dazu die Zeile USA mit der Regierung in Washington (Partei, Ende der Amtszeit, nächste Wahl). Verteidigung zeigt die Bedrohungen und die Zeile Militäreinsatz | Einsatzfenster mit Ziel, Umfang, Hilfe der USA (nur wenn möglich) und Beenden, in der Meldung zu einem Angriff die Knöpfe Einsatz und Zurückhaltung | Ressorts, Verteidigung, UI-To-do |
+| Neuwahl und Vertrauen | Regierung stürzen oder halten | Auflösungsgesetz für jede Partei, aktiv nur, wenn die Anzeige 61 Stimmen zeigt, sonst grau mit den fehlenden Stimmen. Auflösung durch den Ministerpräsidenten nur bei wackelnder Mehrheit, beim Wechsel-Ministerpräsidenten mit der Anzeige, ob ein Veto kommt. Misstrauensvotum mit Alternativregierung, Knopf für den Oppositionsführer, sobald die Regierung keine Mehrheit hat oder ein Partner im Ultimatum steht, nach einem Fehlschlag erst nach 6 Monaten wieder. Jährliche Bestätigung der Regierung | Gesetz einbringen, auflösen, Misstrauensvotum stellen | Wege zur vorgezogenen Neuwahl, Angebote und Antworten, UI-To-do |
+
+## Ereignisse vor und nach Wahlen
+
+| Bildschirm | Zweck | Inhalt | Was der Spieler tut | Quelle |
+| --- | --- | --- | --- | --- |
+| Ereignis Listen | 16 Wochen vor jeder Wahl, Knesset und kommunal, bei zwei Wahlen kurz nacheinander ein gemeinsamer Bildschirm | Angebote an den Spieler und seine eigenen in bis zu 3 Runden, je Partner Farbe und Erfolgschance, Form (Liste ohne oder mit Fraktion, Verzicht gegen Zusage), Listenschlüssel, Spitze, Rotation an der Spitze der Liste oder im Amt des Ministerpräsidenten, Zusage, Vorschau der erwarteten Sitze und des Grolls der eigenen Gruppen, kommunal je Bezirk antreten oder verzichten. Bei einer Versteigerung der Hinweis, dass ein anderer mitbietet. Am Ende stehen alle Listen fest | anbieten, annehmen, Gegenangebot, nachbessern | Ablauf vor jeder Wahl, Verhandlungen zwischen Parteien, UI-To-do |
+| Ereignis Stimmteilungsabkommen | 2 Wochen vor jeder Wahl | mögliche Partner nach gegenseitigem Beziehungswert, Vorschau, ob das Abkommen einen Restsitz bringt | Abkommen schließen | Ablauf vor jeder Wahl, UI-To-do |
+| Wahlabend | Ergebnis der Knessetwahl | Ergebnis je Liste mit Gewinn und Verlust, Wahlbeteiligung je Gruppe, neue Sitzverteilung | ansehen | Original (Wahl, neue Sitzverteilung), UI-To-do |
+| Regierungsbildung | 3 bis 4 Wochen nach der Wahl | Sondierung, jede Partei markiert jede Kombination mit 61 Sitzen mit ja oder nein, Tolerierer mit tolerieren oder nein, alle Markierungen öffentlich, dazu die Stufe je Parteienpaar (koalieren, tolerieren lassen, nichts). Empfehlungen an den Präsidenten, Auftrag und Fristen, Phase und Versuch (Kandidat 1, Versuch 2 von 3) | Markierungen vor jedem Versuch umstellen, empfehlen | Ablauf der Regierungsbildung, UI-To-do |
+| Verhandlungsfenster | Koalition verhandeln, in drei Fassungen | nicht beteiligt sieht die Liste mit allen Markierungen, wer verhandelt, welche Kombination er versucht und was herauskommt. Partner sieht je Versuch das Angebot an die eigene Partei. Verhandler sieht die übrigen Optionen mit Farbe und Erfolgschance und je Partner die Antwort, höchstens 2 Runden Gegenangebote je Versuch. Für alle die Vorschau der Verteilung der übrigen Ressorts und des erwarteten Ärgers der Wähler, keine Zahlen beim Angebot, nur Farben | annehmen, Gegenangebot (Wunschressort, Koalitionsgesetz oder mehr Gewicht), ablehnen, als Verhandler Angebot je Partner bauen, Rotation vereinbaren | Ablauf der Regierungsbildung, Angebote und Antworten, Verteilung der übrigen Ressorts, Lager und Unvereinbarkeiten, UI-To-do |
+| Nachverhandlung und Erweiterung | Koalition ergänzen | wie bei der Regierungsbildung. Der Ministerpräsident sieht die Optionen mit Farbe und Erfolgschance, eine Partei außerhalb das Angebot, ein alter Partner die Vorschau seiner neuen Summe. Knopf für den Ministerpräsidenten, solange die Mehrheit fehlt, und bei knapper Mehrheit für die Erweiterung (fable 94). Gespräche über einen Eintritt kosten schon vorher (fable 95), der Inhalt zählt als Unterschied mit und ohne die Partei (fable 105) | verhandeln | Angebote und Antworten, UI-To-do |
+| Verhandlungen zwischen Parteien | Anschluss und Fusion | kommen ohne Stichtag als Nachricht und öffnen das Verhandlungsfenster mit Plätzen, Chef, Zusage und Gesetz. Unter Computerparteien nur als Meldung | anbieten, antworten | Verhandlungen zwischen Parteien, UI-To-do |
+| Präsidentenwahl | alle 7 Jahre in der Knesset | erst die Nominierung (Parteien ab 10 Sitzen), 4 Wochen später die Wahl. Dazwischen wie bei Abstimmungen, wer voraussichtlich wen wählt | Kandidaten nominieren | Präsidentenwahl, UI-To-do |
+| Kommunalwahl | Wahlen in Städten und Regionalräten | Ergebnisbildschirm je Wahl, bei der Option „an einem Tag“ gemeinsam für alle. Bürgermeisterwahl und Stichwahl. Verhandlungsfenster der Stadträte mit Vize-Bürgermeister, nur wo der Spieler den Bürgermeister stellt, die Mehrheit entscheidet oder ein lokales Bündnis eingehen will, sonst eine Nachricht mit den Ratskoalitionen. Beim Pokern ein Gegenangebot mit dem Hinweis „pokert“ ohne echte Farbe | als Verhandler nachgeben, ablehnen oder andere Option | Kommunalwahlen und Regionen, UI-To-do |
+
+## Archiv und Editor
+
+| Bildschirm | Zweck | Inhalt | Was der Spieler tut | Quelle |
+| --- | --- | --- | --- | --- |
+| Statistik und Chroniken | Geschichte des Spiels | Chronik je Partei (Gründung, Vorsitzende, Wahlergebnisse, Regierungsbeteiligungen, Fusionen, Abspaltungen, Auflösung), Regierungen (Kabinett, Ministerpräsident, Parteien, Minister, Dauer, Art des Endes), Ämterlisten (Präsidenten, Ministerpräsidenten, Bürgermeister je Stadt), Wahlen mit Abkommen und gemeinsamen Listen, Archiv der Umfragen mit Verläufen | ansehen | Chroniken, Umfragen, UI-To-do |
+| Editor | Startdaten ändern | Startstufe der Sperrklausel, Felder für Heimatstadt, Parteityp, Wunschressorts, Beziehungen, Wählergruppen, Gesetze, Milieu-Verhältnisse und Kerninteressen | bearbeiten | UI-To-do |
+
+## Bilder und Sonderfälle
+
+| Punkt | Inhalt | Quelle |
+| --- | --- | --- |
+| Grafiken | Flaggen, Parteilogos und Porträts für Israel, Menübilder der Ressorts | UI-To-do |
+| gemeinsamer Staat | Staatsname und Flagge änderbar, wenn der gemeinsame Staat beschlossen ist (Name eingeben, Flagge aus wenigen Entwürfen wählen) | UI-To-do |
+| zurückgestellt | zweiter Stimmzettel für die Direktwahl des Ministerpräsidenten, erst mit der zurückgestellten Idee | UI-To-do |
+
+## Offene Fragen
+
+Das Doc legt bei diesen Punkten nicht fest, ob und wo sie angezeigt werden.
+
+| Frage | Vorschlag |
+| --- | --- |
+| Kennzahlen des Landes (Wirtschaft mit Leitzins, Staatshaushalt, Sicherheitslage je Region, Wohnpreise, Bevölkerung). Das UI-To-do nennt nur „Anzeige der Wirtschaft“ | im Ressort, das sie bewegt, und gesammelt in einem Bildschirm Lage des Landes |
+| Rat oder Rabbiner einer Partei | in der Parteizentrale, der Rabbiner auch im Politikerprofil des Politikers, an dem er hängt |
+| Flügel je Milieu und ihre Verschiebung (fable 65 und 77) | im Milieubildschirm mit Anteil und Verlauf |
+| Beliebtheit der Chefs folgt den Umfragen (fable 91 und 104) | Verlauf der Beliebtheit im Politikerprofil |
+| Terminübersicht | Kalender mit Knessetwahl, Kommunalwahlen je Bezirk, Stichtag, Ereignis Listen, Stimmteilungsabkommen, jährlicher Bestätigung und Präsidentenwahl |
+| Tolerieren mit Gegenleistung je jährlicher Bestätigung (Folgeauftrag zu v11, noch nicht gebaut) | im Fenster der jährlichen Bestätigung, sobald gebaut |
 
 ---
 
