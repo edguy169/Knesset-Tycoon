@@ -12,16 +12,17 @@ V = [v for r in R for v in r["okt7"] if "fehler" not in v]
 gr = collections.Counter()
 for v in V:
     if v["kam"]: gr["kam"] += 1
-    else: gr[("Bedrohung unter 55" if v["bedrohung"] < 55 else "") + (" und " if v["bedrohung"] < 55 and v["aufklaerung"] >= 75 else "") + ("Aufklärung ab 75" if v["aufklaerung"] >= 75 else "")] += 1
+    else: gr["vereitelt" if v.get("vereitelt") else "Bedrohung unter 55"] += 1
 print("Versuche", len(V), dict(gr))
 print("beim ersten Versuch (Oktober 2023): Bedrohung", band([r["okt7"][0]["bedrohung"] for r in R if r["okt7"]]), "| Aufklärung", band([r["okt7"][0]["aufklaerung"] for r in R if r["okt7"]]),
-      "| Budgetstufe (0 niedrig, 1 Standard, 2 Höchstwert)", dict(collections.Counter(r["okt7"][0]["budget"] for r in R if r["okt7"])))
+      "| Budget der Nachrichtendienste in Schritten von 10 % seit dem Start", dict(sorted(collections.Counter(r["okt7"][0]["budget"] for r in R if r["okt7"]).items())),
+      "| Chance der Überraschung", band([r["okt7"][0].get("chance") for r in R if r["okt7"]]))
 for k, n in (("wellen", "Anschlagswellen"), ("runden", "Raketenrunden"), ("gross", "große Anschläge"), ("vereitelt", "vereitelte große Anschläge"), ("einsatz", "Meldungen zu Einsätzen gegen die Hamas (Beginn und Ende)")):
     print(f"   in den 12 Monaten vor dem ersten Versuch, {n}: Mittel {sum(r['okt7'][0][k] for r in R if r['okt7']) / max(1, len(R)):.1f}, Läufe mit mindestens einem {sum(1 for r in R if r['okt7'] and r['okt7'][0][k])}")
-print("Verlauf je Jahr (Mitte der Läufe, jeweils erstes Vierteljahr): Jahr, Bedrohung Hamas, Basis, Aufklärung, Läufe mit Höchstbudget")
+print("Verlauf je Jahr (Mitte der Läufe, jeweils erstes Vierteljahr): Jahr, Bedrohung Hamas, Basis, Aufklärung, Läufe mit Budget über plus 20 %")
 for j in range(2019, 2027):
     z = [next((x for x in r["okt7_reihe"] if x[0][:4] == str(j)), None) for r in R]; z = [x for x in z if x]
-    print(f"   {j}  {med([x[1] for x in z])}  {med([x[2] for x in z])}  {med([x[3] for x in z])}  {sum(1 for x in z if x[4] == 2)} von {len(z)} | Bedrohung ab 55 in {sum(1 for x in z if x[1] >= 55)}, Aufklärung unter 75 in {sum(1 for x in z if x[3] < 75)}, beides in {sum(1 for x in z if x[1] >= 55 and x[3] < 75)}")
+    print(f"   {j}  {med([x[1] for x in z])}  {med([x[2] for x in z])}  {med([x[3] for x in z])}  {sum(1 for x in z if (x[4] or 0) > 2)} von {len(z)} | Bedrohung ab 55 in {sum(1 for x in z if x[1] >= 55)}, Aufklärung unter 75 in {sum(1 for x in z if x[3] < 75)}, beides in {sum(1 for x in z if x[1] >= 55 and x[3] < 75)}")
 # Punkt D
 def otzma(r): return ((r.get("2026") or {}).get("wahl") or (r.get("2026") or {})).get("listen", {})
 def hat(r): return any("Otzma" in k and n for k, n in otzma(r).items())

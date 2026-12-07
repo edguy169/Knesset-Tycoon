@@ -96,12 +96,12 @@ def main(sw):
         # Folgeauftrag zu v19, Punkte A und D messen. Jeder Versuch des Überfalls mit den Werten der Bedingung, Verlauf je Vierteljahr
         try:
             from kern import land as _LDm, waehler as _Wm
-            _bud = lambda: (_LDm._opt_index(s, "Budget der Nachrichtendienste") if "Budget der Nachrichtendienste" in _LDm.A.G else None)
-            if s.status.get("okt7_versuche", 0) != _v0 or bool(s.status.get("okt7")) != _k0:
+            _bud = lambda: (round(_LDm.stufen(s, "Budget der Nachrichtendienste"), 1) if "Budget der Nachrichtendienste" in _LDm.A.G else None)   # Schritte von 10 % seit dem Start
+            if s.status.get("okt7_versuche", 0) != _v0 or bool(s.status.get("okt7")) != _k0 or (s.status.get("okt7_vereitelt") and not any(v_.get("vereitelt") for v_ in messA)):
                 _ab = (s.datum - datetime.timedelta(days=365)).isoformat()
                 _z = lambda *w: sum(1 for x in s.chronik if str(x[0])[:10] >= _ab and all(y in x[1] for y in w))
-                messA.append(dict(datum=s.datum.isoformat(), kam=bool(s.status.get("okt7")) and not _k0, bedrohung=round(_LDm.bedrohung(s, "Hamas"), 1), basis=round(s.bedrohung["Hamas"]["basis"], 1),
-                                  aufklaerung=round(s.land["aufklaerung"], 1), budget=_bud(), wellen=_z("Anschlagswelle Hamas"), runden=_z("Raketenrunde Hamas"), gross=_z("Großer Anschlag (Hamas)"),
+                messA.append(dict(datum=s.datum.isoformat(), kam=bool(s.status.get("okt7")) and not _k0, vereitelt=bool(s.status.get("okt7_vereitelt")), bedrohung=round(_LDm.bedrohung(s, "Hamas"), 1), basis=round(s.bedrohung["Hamas"]["basis"], 1),
+                                  aufklaerung=round(s.land["aufklaerung"], 1), chance=s.status.get("okt7_p"), budget=_bud(), wellen=_z("Anschlagswelle Hamas"), runden=_z("Raketenrunde Hamas"), gross=_z("Großer Anschlag (Hamas)"),
                                   vereitelt=_z("Großer Anschlag vereitelt (Hamas)"), einsatz=_z("Einsatz gegen Hamas"), mp=(s.regierung.get("koalition") or ["-"])[0]))
             if s.datum.year >= 2019 and (s.datum - D(2015, 1, 5)).days % 91 < 7:
                 _bg = next((q_ for q_ in s.politiker if q_["name"] == "Itamar Ben-Gvir"), None)

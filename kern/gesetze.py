@@ -146,6 +146,7 @@ def ressortwert_in(f, combo):
         if d and partner: fak = 0.0 if g in rot_ else (1.0 if g in org_ else RESSORT_GRUEN)
         if e["ressort"] in v: v[e["ressort"]] += w * fak
         if g in A.ZUSTIMMUNG: v[A.ZUSTIMMUNG[g]] += w * fak
+        if A.finanz_zustimmung(g, d): v["Finanzen"] += w * fak   # Änderung 152 (AZ Schritt 1)
     if A.WR_AUSNAHME.get(p) in v: v[A.WR_AUSNAHME[p]] = max(v.values()) + 0.01
     if not any(v.values()): return A.wunschressorts(p)   # alles blockiert, dann zählt der alte Wert (die Partei will trotzdem ein Amt)
     # dritter Eintrag, der höchste Wert ohne Zusammenhang. Daran wird der Wert eines Ressorts gemessen, ein gesperrtes Gesetz macht

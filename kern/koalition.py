@@ -259,6 +259,7 @@ def einbringen(s):
                 if fremd_g: noetig.add(halter[r_g]); noetig.add(koal[0])   # v338 (Befund 122) fremdes Ressort
                 r2 = GZ.A.ZUSTIMMUNG.get(g)
                 if r2 and halter.get(r2) not in (None, f): noetig.add(halter[r2])
+                if GZ.A.finanz_zustimmung(g, d) and halter.get("Finanzen") not in (None, f): noetig.add(halter["Finanzen"])   # Änderung 152 (AZ Schritt 1)
                 abzug = {}
                 for h in noetig:
                     if h not in koal: continue

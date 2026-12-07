@@ -51,7 +51,8 @@ ARMUT = [("Kindergeld", -1, "el", None), ("Altersrente", -1, "re", None), ("Arbe
 GEWALT_STUFEN = [("Strafmaß", -0.05), ("Befugnisse von Polizei und Sicherheitsdienst", -0.025),
                  ("Mindestalter für Haft", -0.025), ("Cannabis", 0.05)]
 # Budgets in Mrd. Schekel 2015 (Doc, sonst (S))
-BUDGET = {"Verteidigungsbudget": 56.1, "Schulbudget": 50.0, "Gesundheitsbudget": 29.0, "Hochschulbudget": 9.2,
+BUDGET = {"Verteidigungsbudget": 56.1, "Budget der Nachrichtendienste": 7.0,   # Änderung 151 (Entscheidung AY 1), Betrag in Schritten von 10 %
+ "Schulbudget": 50.0, "Gesundheitsbudget": 29.0, "Hochschulbudget": 9.2,
           "Altersrente": 25.0, "Arbeitslosengeld und Grundsicherung": 10.0, "Kindergeld": 6.0, "Wohnungsbau": 5.0,
           "Subventionen": 5.0, "Kinderbetreuung": 3.0, "Mutterschaftsurlaub": 3.0, "Förderung religiöser Einrichtungen": 1.0,   # v338 (Lücke 227) Doc etwa 1 Mrd.
           "Baubudget für Gemeinden in Judäa und Samaria": 1.0, "Eingliederungshilfe für Einwanderer": 1.5,
@@ -90,6 +91,7 @@ def neu(s):
     s.anlaesse = []; s.stimmung = []; s.einsatz = None; s.armee = 70.8
 
 # ---- Hilfen ----
+A.BUDGETGESETZE.update(BUDGET)   # Änderung 152, Budgetgesetze brauchen für Schritte nach oben die Zustimmung der Finanzen
 def stufen(s, g):
     """Schritte seit dem Start. Bei Beträgen zählt ein Zehntel des Betrags als Schritt, bei Kerninteressen ohne Achse das Ergebnis.
     v338 (Abweichung 77, Doc Inkrafttreten) bis zum Inkrafttreten wirkt aufs Land noch der alte Stand."""
@@ -138,7 +140,7 @@ def verhaeltnis(s, g):
     """unter 10 % zählt als 10 %. v338 (Lücke 105) Beträge zählen je Einwohner, das Verteidigungsbudget ganz, weil die Bedrohung
     nicht mit der Bevölkerung wächst. Die Beträge stehen schon in Schekel von 2015 (Achsenschritte, Ü)."""
     v = 1 + 0.1 * stufen(s, g)
-    if g in A.G and any(e["betrag"] for e in A.G[g]["achsen"].values()) and g != "Verteidigungsbudget": v /= _bev_faktor(s)
+    if g in A.G and any(e["betrag"] for e in A.G[g]["achsen"].values()) and g not in ("Verteidigungsbudget", "Budget der Nachrichtendienste"): v /= _bev_faktor(s)
     return max(0.1, v)
 
 def faktor(s, g, rtg, wort):
@@ -249,7 +251,6 @@ def defizit_laufend(s, mehr=0.0):
     ein = steuern + hilfe + 0.019 * 1140.0 * wl * bev
     aus = (325.7 - 30.6) * bev + sum(v * (verhaeltnis(s, g) - 1) for g, v in BUDGET.items() if g in A.G)
     if s.erledigt.get("Berufsarmee") == 1: aus += 8.0 * bev
-    if "Budget der Nachrichtendienste" in A.G: aus += ([3.5, 7.0, 14.0][_opt_index(s, "Budget der Nachrichtendienste")] - 7.0) * bev
     aus += L.get("kzk_kosten", 0.0)
     for g, mrd in STUFEN_AUSGABEN.items():
         if g in A.G: aus += mrd * stufen(s, g) * bev
@@ -265,9 +266,6 @@ def kosten_schritt(s, g, d):
     Geld bringt). Budgets und Steuern ein Zehntel ihres Betrags je Schritt, das Budget der Nachrichtendienste nach seinen Stufen."""
     if g in BUDGET: return 0.1 * BUDGET[g] if d > 0 else 0.0
     if g in STEUER: return 0.1 * STEUER[g] * (s.land["wlage"] / 66.3) * _bev_faktor(s) if d < 0 else 0.0
-    if g == "Budget der Nachrichtendienste" and g in A.G:
-        st = [3.5, 7.0, 14.0]; i = _opt_index(s, g); j = max(0, min(2, i + (1 if d > 0 else -1)))
-        return max(0.0, st[j] - st[i]) * _bev_faktor(s)
     return 0.0
 
 def bezahlt(s, g, d):
@@ -296,7 +294,6 @@ def jahresende(s):
     L["steuern"], L["hilfe_usa"], L["sonstige"] = steuern, hilfe, sonst
     aus = (325.7 - 30.6) * bev + sum(v * (verhaeltnis(s, g) - 1) for g, v in BUDGET.items() if g in A.G)
     if s.erledigt.get("Berufsarmee") == 1: aus += 8.0 * bev   # v338 Sold der Berufsarmee (S)
-    if "Budget der Nachrichtendienste" in A.G: aus += ([3.5, 7.0, 14.0][_opt_index(s, "Budget der Nachrichtendienste")] - 7.0) * bev   # v338 (Lücke 46)
     aus += L.pop("kzk_kosten", 0.0)   # v338 (Lücke 79)
     # v338 (Abweichung 48, Doc Wirkungen je Gesetz) Pfeile auf Ausgaben und Einnahmen bei Gesetzen mit Stufen (Mrd. je Stufe, S)
     for g, mrd in STUFEN_AUSGABEN.items():
@@ -370,8 +367,7 @@ def soziales(s):
     # Budget durch 7 Mrd. (S)
     g = "Budget der Nachrichtendienste"
     if g in A.G:
-        mrd = [3.5, 7.0, 14.0][_opt_index(s, g)]
-        za = 70 * (mrd / 7) ** 0.5
+        za = 70 * verhaeltnis(s, g) ** 0.5   # Änderung 151, Betrag statt drei Stufen (echt 7,5 Mrd. 2016, 8,6 Mrd. geplant für 2018)
         # v338 (Abweichung 48) Befugnisse ohne Erlaubnis heben die Aufklärung leicht (je Stufe 2,5 %, Hebelregel)
         if "Befugnisse von Polizei und Sicherheitsdienst" in A.G: za *= faktor(s, "Befugnisse von Polizei und Sicherheitsdienst", 1, "leicht")
         za = min(100.0, za); L["aufklaerung"] += _h(2) * (za - L["aufklaerung"])
@@ -486,23 +482,47 @@ def _alt_aerger(s, staerke, ort):
         if m == "Arabische Bürger": continue
         aerger(s, m, w)
 
+# ---- Änderung 151 (Entscheidung AY 3 von Pascal, 7. Dezember 2026) Zurückhalten ----
+# Was eine Einheit aufbaut (Fähigkeit, die Basis der Bedrohung), ist getrennt von dem, was sie sichtbar tut (Aktivität, also Wellen,
+# Raketen und eigene Raketenrunden). Wer einen großen Schlag vorbereitet, fährt die sichtbare Aktivität zurück. Das senkt die
+# Aufmerksamkeit Israels und damit die Wirkung der Aufklärung gegen genau diese Einheit. Gilt für alle Einheiten gleich. Vorbild, die
+# Hamas hielt sich im August 2022 und im Mai 2023 aus den Runden des Islamischen Dschihad heraus, Israel hielt sie für abgeschreckt.
+# Es entsteht dadurch kein zusätzlicher Schlag, vorbereitet wird nur, was ohnehin kommt (Gegenprobe Hisbollah 2015 bis 2023).
+AKT_ZURUECK = 0.25   # (S) Anteil der sichtbaren Aktivität während der Vorbereitung
+TARNUNG = 0.75       # (S) Wirkung der Aufklärung gegen eine Einheit, die sich zurückhält
+VORB_WOCHEN = 26     # (S) Vorbereitung eines großen Anschlags
+def haelt_zurueck(s, e):
+    import os
+    b = s.bedrohung.get(e) or {}
+    if "zurueckhalten" in os.environ.get("KT_AUS", ""): return False
+    return bool(b.get("vorb")) or bool(b.get("vorb_bis") and s.datum < b["vorb_bis"])
+def aufklaerung_gegen(s, e): return s.land["aufklaerung"] * (TARNUNG if haelt_zurueck(s, e) else 1.0)
+
 def zwischenfaelle(s, rnd):
+    import os
     aufk = s.land["aufklaerung"] / 100
+    _zur = "zurueckhalten" not in os.environ.get("KT_AUS", "")
     for e in ("Judäa und Samaria", "Hamas", "Hisbollah"):
-        B = bedrohung(s, e)
+        B = bedrohung(s, e); akt = AKT_ZURUECK if haelt_zurueck(s, e) else 1.0
         if e == "Judäa und Samaria" or B >= 55:
             q = (B - 25) if e == "Judäa und Samaria" else (B - 55)
             if q > 0:
-                x = 0.006 * q * q * (1 - aufk / 2) + 4 * 0.0004 * q * q * (1 - 0.8 * aufk)
+                x = (0.006 * q * q * (1 - aufk / 2) + 4 * 0.0004 * q * q * (1 - 0.8 * aufk)) * akt
                 st = 10 if x < 1 else min(30, 10 * (1 + math.log2(x)))
                 if x >= 1 or rnd.random() < x:
                     s.monatsbilanz["anschlaege"] += 1; _anschlag_aerger(s, st, e, welle=True)
                     if st > 10: s.melde(f"Anschlagswelle {e}, Stärke {st:.0f}")
         if True:
-            gross = s.sperre.get(("gross", e))
-            if (not gross or s.datum >= gross) and B > 40 and rnd.random() < 0.01 * (B - 40) / 52:
+            gross = s.sperre.get(("gross", e)); be = s.bedrohung[e]; jetzt = False
+            if be.get("geplant"):
+                if s.datum >= be["vorb_bis"]: jetzt = True; be.pop("geplant", None); be.pop("vorb_bis", None)
+            elif (not gross or s.datum >= gross) and B > 40 and rnd.random() < 0.01 * (B - 40) / 52:
+                # der Entschluss fällt wie bisher, der Schlag kommt nach der Vorbereitung, in der sich die Einheit zurückhält
+                if _zur: be["geplant"] = True; be["vorb_bis"] = s.datum + datetime.timedelta(weeks=VORB_WOCHEN)
+                else: jetzt = True
+            if jetzt:
                 st = 50 + 50 * min(1.0, max(0.0, (B - 40) / 60)) * rnd.random()
-                durch = max(0.0, min(0.9, (s.land["aufklaerung"] - (B - 55)) / 100))
+                durch = max(0.0, min(0.9, (s.land["aufklaerung"] * (TARNUNG if _zur else 1.0) - (B - 55)) / 100))
                 if rnd.random() < durch:
                     # v338 (Lücke 149) Freude 0,1 mal Stärke, halbiert in 3 Wochen
                     s.melde(f"Großer Anschlag vereitelt ({e})"); [s.reize.append([m, 0.1 * st, "regierung", 0.0, 3 / 52]) for m in MIL if m != "Arabische Bürger"]
@@ -518,10 +538,10 @@ def zwischenfaelle(s, rnd):
     E = getattr(s, "einsatz", None)
     for e, schw in (("Hamas", 45), ("Hisbollah", 65)):
         if E and E["umfang"] == "Kontrolle" and E["ziel"] == e: s.runde[e] = 0; continue   # v338 (Lücke 115) unter Kontrolle keine Raketen
-        B = bedrohung(s, e)
+        B = bedrohung(s, e); akt = AKT_ZURUECK if haelt_zurueck(s, e) else 1.0
         # v338 (Lücke 200) je Woche höchstens eine Rakete je Einheit, eine laufende Runde oder zweite Front ersetzt die leichte
         if (B >= 55 or e == "Hamas") and not s.runde.get(e) and not (e == "Hisbollah" and s.status.get("zweite_front")):
-            if rnd.random() < 0.006 * B:   # v338 (Abweichung 47) leichte Rakete mit Stärke 5
+            if rnd.random() < 0.006 * B * akt:   # v338 (Abweichung 47) leichte Rakete mit Stärke 5
                 s.monatsbilanz["raketen"] = s.monatsbilanz.get("raketen", 0) + 1; _anschlag_aerger(s, 5, e, rakete=True); continue
         # v338 (Lücke 47) eine Runde hält mit Chance 50 % je Woche an, höchstens 4 Wochen, außer Israel antwortet. Die zweite Front
         # der Hisbollah nach dem Überfall hat keine Grenze, sie endet erst mit einem Angriff auf die Hisbollah oder dem Ende in Gaza
@@ -536,7 +556,7 @@ def zwischenfaelle(s, rnd):
             if (E and E["ziel"] == e) or r >= 4 or rnd.random() >= 0.5: s.runde[e] = 0
             else: s.runde[e] = r + 1; _anschlag_aerger(s, 0.6 * B, e, rakete=True)
             continue
-        if B > schw and rnd.random() < 0.4 * (B - schw) / 52:
+        if B > schw and rnd.random() < 0.4 * (B - schw) / 52 * akt:
             s.melde(f"Raketenrunde {e}, Stärke {0.6 * B:.0f}"); _anschlag_aerger(s, 0.6 * B, e, rakete=True); s.runde[e] = 1
     # Huthis, leichte Raketen 0,5 je Woche, solange ein großer Einsatz in Gaza oder gegen den Iran läuft, zählen beim Iran
     if E and E["umfang"] in ("groß", "Kontrolle") and E["ziel"] in ("Hamas", "Iran") and s.status.get("okt7") and rnd.random() < 0.5:
@@ -668,6 +688,10 @@ def einsatz(s, rnd):
             s.wiederaufbau = [z for z in getattr(s, "wiederaufbau", []) if z[0] != E["ziel"]]
         else:
             ab = min((15 if E["umfang"] == "begrenzt" else 30) * usa * s.armee / 70.8 * b["basis"] / 100, max(0.0, b["basis"] - grenze))   # bis zu 30 von 100 je Woche (v330)
+        # Änderung 151 (AY 3). Ein begrenzter Einsatz gegen eine Einheit, die sich zurückhält, trifft vor allem die kleinen Gruppen,
+        # die an ihrer Stelle schießen, ihre eigene Fähigkeit leidet nur zu einem Viertel (S). Vorbild August 2022 und Mai 2023,
+        # Israel griff den Islamischen Dschihad an, die Hamas war nicht das Ziel
+        if E["umfang"] == "begrenzt" and haelt_zurueck(s, E["ziel"]): ab *= AKT_ZURUECK
         b["basis"] -= ab; E["zerstoert"] += ab; E["wochen"] += 1
         s.land["einsatz"] = {"groß": "gross", "Kontrolle": "kontrolle"}.get(E["umfang"], "begrenzt")   # v338 (Lücke 114) Kontrolle eigener Wert
         # v338 (Lücke 45) Verluste je Woche nach Ziel und Umfang, Erwartungswert mit dem Zustand der Armee und der Bedrohung, gewürfelt

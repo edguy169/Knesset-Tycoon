@@ -766,22 +766,8 @@
   "ressortname": "Budget der Nachrichtendienste",
   "achsen": {
    "S": {
-    "betrag": false,
-    "opts": [
-     [
-      "3,5 Mrd.",
-      0.0
-     ],
-     [
-      "7 Mrd.",
-      20.0
-     ],
-     [
-      "14 Mrd.",
-      40.0
-     ]
-    ],
-    "start": 1
+    "betrag": true,
+    "start": 20.0
    }
   }
  },

@@ -32,6 +32,12 @@ print("Wahlen 2016 bis 2018, echt 0:", sorted(w), "ok" if q(w, .1) <= 0 else "NE
 # Knessetwahl. Grün, wenn höchstens ein Viertel der Läufe dort eine hat. Eine zweite Wahl im Jahr 2015 ist absurd
 n = sum(1 for r in R if any("2015-03-24" <= str(d)[:10] <= "2018-06-30" for d in r["wahlen"]))
 n15 = sum(1 for r in R if any("2015-03-24" <= str(d)[:10] <= "2015-12-31" for d in r["wahlen"]))
+# Feste Prüfung zum Überfall (Folgeauftrag zu v20, Entscheidung AY). Ziel ist die Mehrheit der Läufe, etwa 2 von 3, und dann meist
+# um Oktober 2023 (hier bis Ende 2023), nicht 2024 oder 2025
+if all("okt7" in r for r in R):
+    _k = [next((v["datum"] for v in r["okt7"] if v.get("kam")), None) for r in R]
+    _n = sum(1 for x in _k if x and x[:4] <= "2025"); _fr = sum(1 for x in _k if x and x[:4] <= "2023")
+    print(f"Überfall der Hamas bis Ende 2025: {_n} von {len(R)} Läufen (Ziel Mehrheit, etwa 2 von 3), davon bis Ende 2023: {_fr}", f"vereitelt: {sum(1 for r in R if any(v.get('vereitelt') for v in r['okt7']))}", "ok" if _n > len(R) / 2 and _fr > _n / 2 else "NEIN")
 print(f"Läufe mit Knessetwahl zwischen 17.03.2015 und 30.06.2018, echt 0: {n} von {len(R)} (davon mit zweiter Wahl 2015: {n15})", "(nur zur Auskunft, geprüft wird getrennt nach Block)" if all("block_2015" in r for r in R) else ("ok" if n <= 0.25 * len(R) else "NEIN"))
 # Entscheidung AQ von Pascal (7. Dezember 2026, Änderung 146). Anspruch an den Block der Startwahl 60 bis 62. Die Prüfung früher Wahlen
 # wird getrennt ausgewiesen. Läufe mit Block ab 61, höchstens ein Viertel mit einer Wahl bis Mitte 2018. Läufe mit Block 60, eine

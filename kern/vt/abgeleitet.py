@@ -32,6 +32,14 @@ GEWICHT = {"Verteidigung":3,"Finanzen":3,"Außen":3,"Justiz":2,"Bildung":2,"Inne
 GROSSE3 = ["Verteidigung","Finanzen","Außen"]
 ZUSTIMMUNG = {"Baubudget für Gemeinden in Judäa und Samaria":"Verteidigung","Außenposten":"Verteidigung","Abzugsgesetz von 2005":"Verteidigung",
               "Gelder der Autonomiebehörde":"Verteidigung","Konversion":"Inneres","Wehrdienst für Ultraorthodoxe":"Religionsangelegenheiten"}
+# Änderung 152 (Entscheidung AZ Schritt 1 von Pascal, 7. Dezember 2026). Jeder Schritt eines Budgetgesetzes, der Geld kostet, braucht die
+# Zustimmung des Finanzministers (wie ZUSTIMMUNG, zweites Ressort). Kürzungen brauchen sie nicht. Vorbild im Doc, 2016 lehnten Kulanu
+# und das Finanzministerium Liebermans Rentenzuschlag nur für Einwanderer ab. Die Liste der Budgetgesetze setzt land.py (BUDGET).
+# Schalter KT_AUS=finanz_veto
+BUDGETGESETZE = set()
+def finanz_zustimmung(g, d):
+    import os
+    return d > 0 and g in BUDGETGESETZE and G[g]["ressort"] != "Finanzen" and "finanz_veto" not in os.environ.get("KT_AUS", "")
 # Kerninteressen ohne Achse
 NUR_KI = {"Rentenzuschlag für Einwanderer":"Wirtschaft und Soziales","Zuweisungen an die Städte":"Inneres",
           "Förderprogramm für arabische und drusische Gemeinden":"Inneres","Bebauungspläne für arabische und drusische Orte":"Bau, Verkehr und Infrastruktur"}
@@ -141,6 +149,7 @@ def ressortwert(p):
     for g, e in G.items():
         if e["ressort"] in v: v[e["ressort"]] += gewicht_gesetz(p, g)
         if g in ZUSTIMMUNG: v[ZUSTIMMUNG[g]] += gewicht_gesetz(p, g)
+        if finanz_zustimmung(g, haltung(p, g)): v["Finanzen"] += gewicht_gesetz(p, g)   # Änderung 152 (AZ Schritt 1)
     return v
 
 _WR_CACHE = {}

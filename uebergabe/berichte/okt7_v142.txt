@@ -1,0 +1,22 @@
+36 Läufe. Überfall bis Ende 2025 in 34 Läufen, Daten ['2023-10-09', '2023-10-09', '2023-10-09', '2023-10-09', '2023-10-09', '2023-10-09', '2023-10-09', '2023-10-09', '2023-10-09', '2023-10-09', '2023-10-09', '2023-10-09', '2023-10-09', '2023-10-09', '2023-10-09', '2023-10-09', '2023-10-09', '2024-04-08', '2024-04-08', '2024-04-08', '2024-04-08', '2024-04-08', '2024-04-08', '2024-04-08', '2024-04-08', '2024-10-07', '2024-10-07', '2024-10-07', '2024-10-07', '2024-10-07', '2024-10-07', '2025-04-07', '2025-10-06', '2025-10-06']
+Versuche 75 {'Bedrohung reicht, nicht überrascht': 4, 'kam': 34, 'Bedrohung unter 55': 37}
+beim ersten Versuch (Oktober 2023): Bedrohung 37.9, 56.2, 70.4 | Aufklärung 74.2, 78.4, 80.2 | Budget der Nachrichtendienste in Schritten von 10 % seit dem Start {1.0: 2, 2.0: 6, 3.0: 13, 4.0: 11, 5.0: 4} | Chance der Überraschung 0.87, 0.91, 0.98
+   in den 12 Monaten vor dem ersten Versuch, Anschlagswellen: Mittel 0.1, Läufe mit mindestens einem 3
+   in den 12 Monaten vor dem ersten Versuch, Raketenrunden: Mittel 0.8, Läufe mit mindestens einem 24
+   in den 12 Monaten vor dem ersten Versuch, große Anschläge: Mittel 0.0, Läufe mit mindestens einem 1
+   in den 12 Monaten vor dem ersten Versuch, vereitelte große Anschläge: Mittel 0.1, Läufe mit mindestens einem 5
+   in den 12 Monaten vor dem ersten Versuch, Meldungen zu Einsätzen gegen die Hamas (Beginn und Ende): Mittel 3.9, Läufe mit mindestens einem 28
+Verlauf je Jahr (Mitte der Läufe, jeweils erstes Vierteljahr): Jahr, Bedrohung Hamas, Basis, Aufklärung, Läufe mit Budget über plus 20 %
+   2019  49.3  38.8  72.4  4 von 36 | Bedrohung ab 55 in 8, Aufklärung unter 75 in 35, beides in 7
+   2020  50.1  40.1  73.9  15 von 36 | Bedrohung ab 55 in 12, Aufklärung unter 75 in 29, beides in 9
+   2021  46.9  38.9  75.6  20 von 36 | Bedrohung ab 55 in 8, Aufklärung unter 75 in 18, beides in 4
+   2022  55.1  50.7  76.7  22 von 36 | Bedrohung ab 55 in 18, Aufklärung unter 75 in 13, beides in 5
+   2023  54.9  47.7  77.7  26 von 36 | Bedrohung ab 55 in 17, Aufklärung unter 75 in 10, beides in 5
+   2024  32.4  32.2  78.6  28 von 36 | Bedrohung ab 55 in 8, Aufklärung unter 75 in 5, beides in 0
+   2025  16.6  10.0  79.0  29 von 36 | Bedrohung ab 55 in 3, Aufklärung unter 75 in 2, beides in 0
+   2026  16.8  10.0  79.5  30 von 36 | Bedrohung ab 55 in 2, Aufklärung unter 75 in 1, beides in 0
+Otzma 2026 mit Sitz 22, ohne 14
+   mit Sitz: Überfall in 21 von 22, Bekanntheit Ben-Gvir Ende 2026 24, 30, 50, Partei {'Otzma': 13, 'None': 6, 'Jüdisches Heim': 3} Anteil Kahanisten 0.216, 0.238, 0.275 | Regierung ohne Likud bis Ende 2022 in 0
+   ohne Sitz: Überfall in 13 von 14, Bekanntheit Ben-Gvir Ende 2026 24, 29, 40, Partei {'Otzma': 11, 'Likud': 1, 'Jüdisches Heim': 1, 'Tkuma': 1} Anteil Kahanisten 0.208, 0.243, 0.267 | Regierung ohne Likud bis Ende 2022 in 0
+Bekanntheit Ben-Gvir je Jahr (Mitte): [(2019, 24), (2020, 30), (2021, 30), (2022, 30), (2023, 30), (2024, 30), (2025, 30), (2026, 30)]
+Anteil der Kahanisten je Jahr (Mitte): [(2019, 0.151), (2020, 0.162), (2021, 0.168), (2022, 0.171), (2023, 0.179), (2024, 0.19), (2025, 0.213), (2026, 0.235)]

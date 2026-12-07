@@ -141,11 +141,34 @@ def zoelle(s): s.land["welt"] += -0.5; s.melde("Zölle der USA, Weltwirtschaft T
 def sweida(s): s.melde("Kämpfe in Sweida")   # Ü, das Gesetz Schutz der Drusen und die Entscheidung Eingreifen fehlen in den Daten
 def plan_2025(s): friedensinitiative(s, "Plan der USA für Gaza")
 
+OKT7_VORB = 104   # (S) Wochen Vorbereitung vor dem Überfall
+OKT7_REST = 0.1   # (S) Rest an Überraschung, auch bei höchster Aufklärung
+def okt7_chance(s):
+    """Änderung 151 (Entscheidung AY 2). Chance, dass der Überfall die Aufklärung überrascht. Voll bis Aufklärung 45, fällt bis 81
+    auf den Rest von 10 % (S). Es zählt die Aufklärung gegen die Hamas, also gemindert, solange sie sich zurückhält. Doc, Aufklärung
+    ist keine Garantie, ein Rest an Überraschung bleibt immer."""
+    import os
+    if "okt7_chance" in os.environ.get("KT_AUS", ""): return 1.0 if s.land["aufklaerung"] < 75 else 0.0
+    return max(OKT7_REST, min(1.0, (85.0 - LD.aufklaerung_gegen(s, "Hamas")) / 40.0))
+def hamas_vorbereitung(s):
+    """Änderung 151 (Entscheidung AY 3). Zwei Jahre vor dem frühesten Tag des Überfalls beginnt die Hamas mit der Vorbereitung und
+    hält sich zurück (S), bis der Überfall kommt oder das Fenster endet."""
+    if not s.status.get("okt7_erledigt"): s.bedrohung["Hamas"]["vorb"] = True
 def oktober7(s):
-    """Kommt, wenn die Bedrohung durch die Hamas mindestens 55 und die Aufklärung unter 75 liegt (S), sonst je 6 Monate
-    später, höchstens 2 Jahre."""
+    """Kommt, wenn die Bedrohung durch die Hamas mindestens 55 liegt (S) und die Aufklärung überrascht wird (okt7_chance), sonst
+    je 6 Monate später, höchstens 2 Jahre."""
     if s.status.get("okt7_erledigt"): return
-    if LD.bedrohung(s, "Hamas") >= 55 and s.land["aufklaerung"] < 75:
+    s.status["okt7_p"] = round(okt7_chance(s), 2)
+    bereit = LD.bedrohung(s, "Hamas") >= 55
+    if bereit and not s.zufall.random() < okt7_chance(s) and "okt7_chance" not in _os.environ.get("KT_AUS", ""):
+        # die Aufklärung deckt den Plan auf, der Überfall ist vereitelt und kommt nicht wieder (wie ein vereitelter großer Anschlag,
+        # Freude 0,1 mal Stärke, halbiert in 3 Wochen). Ist die Hamas nur noch nicht so weit, wartet sie wie bisher 6 Monate
+        s.melde("Überfall der Hamas vereitelt"); s.status["okt7_erledigt"] = True; s.status["okt7_vereitelt"] = s.datum; s.bedrohung["Hamas"].pop("vorb", None)
+        for m in LD.MIL:
+            if m != "Arabische Bürger": s.reize.append([m, 10.0, "regierung", 0.0, 3 / 52])
+        return
+    if bereit and (s.status.get("okt7_p", 0) > 0):
+        s.bedrohung["Hamas"].pop("vorb", None)
         st = 100.0
         s.melde("Überfall der Hamas, Stärke 100, Entführungen"); LD._anschlag_aerger(s, st, "Hamas")
         for m in LD.MIL:
@@ -155,9 +178,9 @@ def oktober7(s):
             LD.reiz_bedrohung(s, "Hisbollah", 15); s.status["zweite_front"] = True; s.melde("Hisbollah eröffnet eine zweite Front")
     else:
         n = s.status.get("okt7_versuche", 0) + 1; s.status["okt7_versuche"] = n
-        if MODUS == "locker" and s.datum + datetime.timedelta(days=182) > D(2025, 12, 31): s.status["okt7_erledigt"] = True; return   # Fenster zu Ende
+        if MODUS == "locker" and s.datum + datetime.timedelta(days=182) > D(2025, 12, 31): s.status["okt7_erledigt"] = True; s.bedrohung["Hamas"].pop("vorb", None); return   # Fenster zu Ende
         if n <= 4: s.__dict__.setdefault("extra_ereignisse", []).append((s.datum + datetime.timedelta(days=182), lambda s: True, oktober7))   # v338 je Spiel, nicht in der Modulliste
-        else: s.status["okt7_erledigt"] = True
+        else: s.status["okt7_erledigt"] = True; s.bedrohung["Hamas"].pop("vorb", None)
 
 LISTE += [
     (D(2020, 1, 3), _republikaner, soleimani),
@@ -205,6 +228,8 @@ def woche(s, rnd):
                     s.ereignis_versatz[i] = (D(2022, 1, 1) + datetime.timedelta(days=rnd.randint(0, 4 * 365 - 1)) - d).days // 7
                 else: s.ereignis_versatz[i] = rnd.randint(-12, 12)
             d = d + datetime.timedelta(weeks=s.ereignis_versatz[i])
+        # Änderung 151 (AY 3), zwei Jahre vor dem Tag des Überfalls beginnt die Vorbereitung (S), in jedem Modus am verschobenen Termin
+        if wirk is oktober7 and MODUS != "aus" and d - datetime.timedelta(weeks=OKT7_VORB) <= s.datum <= d and "vorb" not in s.bedrohung["Hamas"]: hamas_vorbereitung(s)
         if s.datum <= d <= ende and bed(s): wirk(s)
     # Ausstieg der USA aus dem Atomabkommen über die Zufallsregel, nur unter Republikanern
     if s.status["atomabkommen"] and _republikaner(s):
