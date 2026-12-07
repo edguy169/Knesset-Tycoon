@@ -2137,3 +2137,69 @@ Abschnitt Startdaten Personen 2015, Zeile Amir Peretz. Suchen die Werte Sicherhe
 ## 126 Zu AB, was das Doc sagt (ohne Änderung)
 
 Doc, Personal, Zeile Vergabe. „Minister werden wie im Original nie entlassen. Umgebildet wird nur bei einer Nachverhandlung.“ Eine Regel zur Fortführung über eine Regierungsbildung hinweg steht dort nicht. Wer 2015 im Spiel Verteidigungsminister wird, ist nicht gemessen.
+
+## 127 Ausgangswert nur in den Zielmilieus der Partei, Startwahl neu geeicht (von Pascal entschieden, AD, ändert 112)
+
+Abschnitt Wählermodell, Absatz „Was das Modell für 2015 nicht erklärt“.
+
+Suchen „In Milieus ohne eigene Partei wirkt er nicht, dort zählt nur die Person.“
+
+Ersetzen durch „Er wirkt nur in den Zielmilieus der Partei, anderswo zählt nur die Person. Parteien ohne Zielmilieus in den Daten behalten die alte Regel (Milieus mit eigener Partei).“
+
+Warum. Der Ausgangswert hob eine Liste in allen Milieus gleich. Klang er ab (96), verlor die Union auch in der Peripherie und bei den Traditionellen, wo ihr Überschuss von 2015 nicht saß, und die Stimmen gingen nach rechts. Vorbild, der Überschuss der Union 2015 saß im Säkularen Zentrum. Gegenprobe, die Startwahl trifft im Mittel weiter alle Listen (Likud 30, Union 24, Yesh Atid 11, Kulanu 9, alle anderen genau). Schalter KT_AUS=asc_ziel nur zum Vergleich.
+
+Neue Eichung auf den Wahltag (daten/eich_wahltag.json, zwei Runden mit uebergabe/diag/eich_wahltag.py). Versatz je Liste Likud +0,036, Union +0,017, Vereinte Liste −0,022, Yesh Atid +0,090, Kulanu −0,031, Jüdisches Heim +0,010, Shas −0,016, Yisrael Beiteinu −0,034, UTJ +0,005, Meretz +0,033, Yachad +0,056.
+
+Gemessen (v131 und v133, 36 Läufe). Wähler der Union im April 2015 zu 66 % Säkulares Zentrum (vorher 61), 13 % Traditionelle (20), 11 % Säkulare Peripherie (7), 6 % Russischsprachige (9). Umfragen der Union 2016 bis 2018 je Halbjahr 16,1, 14,7, 12,6, 11,8, 12,3, 12,2 (echt 15, 10, 11, 18, 12, 12, Ü). Yesh Atid 12,8 bis 14,3 (echt 19 bis 26), steigt also nicht. Rechter Block ohne Yisrael Beiteinu bei der ersten Wahl ab 2019 Mitte 66 (v130 67, echt 60). Startwahl, alle Listen innerhalb eines Sitzes in 19 von 36 Läufen (v127 28), Block unter 61 in 14 Läufen. Das ist schlechter als vorher und offen.
+
+## 128 Herkunft zählt in der Abstimmung über den Vorsitz halb (von Pascal entschieden, AE, Werte S, ändert 120 und 124)
+
+Abschnitt Personal, Zeile „Ausgang einer Herausforderung“.
+
+Suchen „dazu +20 für dasselbe Milieu und +10 für denselben Anteil wie die Gruppe“
+
+Ersetzen durch „dazu +10 für dasselbe Milieu und +5 für denselben Anteil wie die Gruppe (S)“
+
+Warum. Peretz verlor jede Abstimmung gegen Herzog, weil die Gruppen des Säkularen Zentrums Herzog 30 Punkte Vorsprung aus der Herkunft gaben. Vorbild Peretz 2005 und 2019. Gemessen (v133). Peretz gewinnt gegen Herzog 4 von 16 Abstimmungen (v130 0 von 15). Herzog wird bis April 2019 in 14 von 36 Läufen gestürzt (echt gestürzt 2017). Gegenproben. Netanyahu hält den Likud, 6 von 151 Herausforderungen gewonnen, Prüfung grün. Gabbay tritt in keinem Lauf in der Arbeitspartei an, er steht in den Startdaten bei Kulanu, diese Gegenprobe ist so nicht messbar. Meretz bis 2019 eine Herausforderung in 36 Läufen, verloren, echt trat Gal-On 2018 ohne Abstimmung zurück. Schalter KT_AUS=herkunft_halb.
+
+## 129 Minderheit oder Neuwahl, der Ministerpräsident wägt ab (von Pascal entschieden, V b zweiter Teil)
+
+Abschnitt Verhandlungen, Tabelle Sondierung, Zeile „Minderheit“.
+
+Suchen „Die Tolerierer markieren tolerieren oder nein, gerechnet wie beim Tolerierer“
+
+Ersetzen durch „Die Tolerierer markieren tolerieren oder nein, gerechnet wie beim Tolerierer. Der Kandidat selbst vergleicht die Minderheit mit einer Neuwahl nach seinem Neuwahlanreiz, gerechnet ohne die Deckelung bei 0. Liegt er über 10, bildet er keine Minderheitsregierung“
+
+Warum. Vorbild Mai 2019, Netanyahu ließ die Knesset auflösen, statt mit 60 Sitzen zu regieren. Gemessen (v131 gegen v133). Minderheitsregierungen in 4 statt 13 Läufen, zusammen 228 statt 1030 Wochen. In vier nachgerechneten Bildungen lag der Anreiz des Likud bei 100 bis 121, er zog jedes Mal die Neuwahl vor. Zweite Wahl 2015 in 13 statt 11 Läufen. Schalter KT_AUS=minderheit_neuwahl.
+
+## 130 Rauswurf eines gebrauchten Partners nur bei einer Option, der alle zugestimmt haben (Berichtigung, Wert Ü bleibt)
+
+Abschnitt Rauswurf, Zeile „wann der Computer es tut“. Der Text bleibt („wenn eine Nachverhandlung ohne ihn nach Wert mal Erfolgschance mindestens +10 (S) mehr bringt“). Der Code nahm dafür jede Kombination mit 61 Sitzen aus der letzten Sondierung, auch eine, die niemand wollte. Jetzt zählt nur eine, bei der alle ja gesagt haben. Fall dazu, Lauf 18, die UTJ fiel nach dem Gesetz zur Konversion von 61 auf 21 und flog aus einer Regierung mit 66 Sitzen, die danach 60 hatte. Schalter KT_AUS=rauswurf_option.
+
+Gemessen (v133). 62 Rauswürfe in 24 Läufen (v131 73 in 27). In 14 Fällen (11 Läufe) löst der Likud binnen 26 Wochen danach auf. Sieben Fälle einzeln nachgerechnet (uebergabe/diag/rauswurf.py), fünf mal hatte die Regierung auch ohne den Partner 61 Sitze, keine Auflösung als Folge. Zwei mal brauchte er ihn (54 und 55 Sitze ohne ihn), warf ihn wegen einer Option aus der letzten Sondierung hinaus, die es dann nicht mehr gab, und löste auf. Offen, siehe Vorschlag im Bericht v17 (frische Sondierung vor dem Rauswurf).
+
+## 131 Wert der Ressorts nach dem Wunsch der Partei (Vorschlag statt AA, Entscheidung offen, nur mit KT_AN=ressort_wert,ressort_wunsch, Wert S)
+
+Betrifft Entscheidung V a (119). AA wie entschieden gebaut (KT_AN=unentbehrlich) und gemessen. Bei Block 61 ist jeder Partner unentbehrlich, das Jüdische Heim bekäme sein erstes Wunschressort, nach den Daten die Verteidigung, die Summe des Likud fällt auf −18, am Ergebnis ändert sich nichts. V a allein lässt Yisrael Beiteinu bei Block 61 statt der UTJ eintreten (40 von 40), weil das Innenministerium seine Summe von −20 auf −5 hebt.
+
+Vorschlag. Ein Ressort ist einer Partei so viel wert, wie sie es sich wünscht. Wert gleich 5 mal 3 mal Wunschwert des Ressorts durch den höchsten Wunschwert der Partei mal Ämtergewicht des Chefs (S). Das erste Wunschressort zählt 15 wie eines der großen drei, das Innenministerium für Yisrael Beiteinu 6,6 statt 10.
+
+Gemessen. Verhandlungstest 2015, 100 von 100 die echte Koalition. Block 61, Yisrael Beiteinu bleibt draußen (40 von 40). Block 60, Yisrael Beiteinu tritt ein (40 von 40). Rot bleibt, die Justiz hält dann der Likud und nicht das Jüdische Heim, das mit der Bildung schon zufrieden ist. Verlauf v134 gegen v133. Zweite Wahl 2015 in 3 statt 13 Läufen, dafür Wahl 2016 bis Mitte 2018 in 14 statt 3, zusammen 17 statt 16. Die Regierung mit sechs Parteien hält in keinem von 10 Läufen. Ursache in zwei nachgerechneten Läufen, sie entsteht mit einer Rotation (Likud zuerst, Yisrael Beiteinu ab März 2017), bei der Übergabe stimmt der Likud gegen die Regierung (Anreiz 49). Netanyahu gestürzt 11 statt 6.
+
+## 132 Fortführung der Ämter über eine Regierungsbildung hinweg (Vorschlag zu AB, Entscheidung offen, nur mit KT_AN=fortfuehrung)
+
+Abschnitt Personal, Zeile „Vergabe“. Vorschlag, hinter „Umgebildet wird nur bei einer Nachverhandlung.“ einfügen „Bei einer neuen Regierung behält ein Minister sein Ressort, solange seine Fraktion es hält.“
+
+Gemessen. Ohne die Regel verteilt jede Regierungsbildung alle Ämter neu. In drei Läufen wird 2015 Gideon Sa'ar (2) oder Silvan Shalom (1) Verteidigungsminister, Ya'alon bleibt mit dem höchsten Wert nach Netanyahu (365 bis 374) ohne Amt, weil Netanyahu als Egoist hart vergibt und Rivalen ans Ende schiebt. Mit der Regel behält Ya'alon die Verteidigung, in zwei Läufen bis Ende 2016. Verlauf mit der Regel siehe Bericht v17 (v135).
+
+## 133 Was in der Abstimmung der eigenen Partei nicht zählt (Vorschlag zu Z b, Entscheidung offen, nur mit KT_AN=partei_recht und partei_abnutzung)
+
+Abschnitt Personal, Zeile „Ausgang einer Herausforderung“. Vorschlag, anfügen „Stöße aus Ermittlung, Anklage, Einstellung und Freispruch und die Abnutzung im Amt zählen in dieser Abstimmung nicht.“
+
+Gemessen (uebergabe/diag/beliebtheit_quellen.py, 8 Läufe, Ruhewert von 60 auf den Tiefpunkt 40 bis 50). Abnutzung im Amt −2,5 bis −10,1 (in 6 von 8 Läufen die größte Quelle). Umfragen nach 91 und 104 −1,2 bis −10,1. Ermittlung und Anklage zusammen −1,2 bis −4,7 (in 7 von 8 Läufen). Fehltritte 0 bis −5,2. Wahlergebnis gegen Erwartung −1,8 bis +2,2. Stimmung im Land als Ministerpräsident −2,5 bis +0,8. Der Verlust des Amts hat keinen eigenen Stoß. Vorbild, der Likud bestätigte Netanyahu im Dezember 2019 nach der Anklage mit 72 % gegen Sa'ar.
+
+## 134 Startdaten Gantz geprüft (Vorschlag, Werte Ü, nicht geändert)
+
+Heute Sicherheit +30, Nation +40, Religion −40, Wirtschaft +10, Freiheit −30. Programm von Blau-Weiß im März 2019. Kein einseitiger Rückzug, Siedlungsblöcke, Jordantal, Golan und ganz Jerusalem bleiben, dazu Trennung von den Palästinensern über eine regionale Konferenz, kein Wort zu einem palästinensischen Staat. Das Nationalstaatsgesetz bleibt und wird um ein Grundgesetz zur Gleichheit ergänzt. Öffentlicher Verkehr am Schabbat nach Entscheidung der Gemeinde, Aufhebung des Ladengesetzes, eingetragene Partnerschaften, Wehrpflicht für Jeschiwa-Schüler, der Teil zu Religion und Staat stammt aus dem Programm von Yesh Atid.
+
+Vorschlag. Sicherheit +30 und Nation +40 bleiben (zwischen Lapid +10 und +40 und Ashkenazi +40 und +45, passt zum Programm). Religion von −40 auf −50 (Lapid −65). Wirtschaft und Freiheit bleiben. Quellen Ynet und Jerusalem Post vom März 2019, Israel Hayom vom 5. und 7. März 2019, Jewish Virtual Library.
