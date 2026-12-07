@@ -13,10 +13,62 @@
 
 | Nr | Frage in einfachen Worten | Mein Vorschlag |
 | --- | --- | --- |
-| BX | Woraus schätzen die Wähler, wer Ministerpräsident werden kann. Heute aus den Umfragen. Im Wahlkampf enthalten die Umfragen das strategische Wählen aber schon selbst, das schaukelt sich auf (bei doppelter Stärke Union 19,5 bis 24,2 % und die Eichung findet keinen festen Wert) | Die Chance kommt aus der Wahlabsicht ohne den Bonus. Dann bleibt die Union bei doppelter Stärke in 18,5 bis 21,4 %, bei einfacher in 18,3 bis 20,0 % (heute 17,9 bis 20,7 %). Gebaut hinter KT_AN=amt_aufrichtig, aus. Im Verlauf damit (v153a, Stärke 2) liegt der Likud zum ersten Mal in allen Wahlen im Band (2019 Mitte 29) |
-| BY | Warum wählen ohne Startbonus so wenige die Union (9 bis 10 %, die Umfragen vor dem Wahlkampf zeigen 14 % getrennt und 17 % als Liste, 2013 holten Arbeitspartei und Hatnua zusammen 16,4 %). In der Liberalen Mitte (60 % des Säkularen Zentrums) liegt Yesh Atid näher, deine Prüfung verlangt das auch. Bei den Traditionellen holen Union und Yesh Atid zusammen 10 %, bei den Russischsprachigen 18 % | Noch kein Vorschlag, der hält. Gemessen und verworfen: die Liberale Mitte bei Wirtschaft ohne Richtung ändert nichts (Union 10,0 auf 10,1 %). Als Nächstes messe ich je Milieu gegen Umfragen nach Religiosität (IDI, Pew), wo die Union fehlt, und lege dir das Ergebnis vor, bevor ich etwas ändere |
-| BZ | Shas bekommt ohne Startbonus 26 % der Traditionellen (echt etwa 9 %), Yisrael Beiteinu 58 % der Russischsprachigen (echt etwa 35 bis 40 %). Der Startbonus drückt beide (−1,35 und −1,15) und klingt dann ab, beide wachsen bis 2017 | Bei Yisrael Beiteinu ein Startdatum, der Korruptionsfall vom Dezember 2014 halbierte die Partei in den Umfragen (10,7 auf 5,5 Sitze), das ist ein Skandal und kein Strukturfehler. Bei Shas die Bindung der Traditionellen von 0,5 auf 0,25 (untere Grenze der Wahlgeschichte), das Werkzeug wählt das von selbst. Messe ich als Nächstes |
-| CA | Die Antwort auf Raketenrunden (BL) trifft 2012 nicht mehr (damals begrenzter Einsatz bei Anlass 30) | So lassen. Dieselbe Regierung antwortete 2012 mit einem Einsatz und 2018 auf stärkere Runden mit einer Waffenruhe, eine Tabelle kann nur eines davon |
+| CB | Gegenflügel. In jedem Milieu fehlt eine Minderheit auf der anderen Seite der Lagergrenze. Entwurf gebaut hinter KT_AN=fluegel_gegen, aus. Zahlen im Abschnitt „Entwurf Gegenflügel“ | Noch nicht anschalten. Der Entwurf macht den Startbonus kleiner (Arbeitspartei 1,51 auf 0,61), aber drei Punkte der festen Prüfung der Richtung werden rot und im Säkularen Zentrum liegt Yesh Atid ohne Startbonus weiter vor der Union. Ich brauche deine Entscheidung zu CC |
+| CC | Wem gehören die Wähler von Hatnua. 2013 holten Arbeitspartei und Meretz zusammen 21 Sitze, Yesh Atid, Hatnua und Kadima 27. Das passt zu deinen Flügeln 40 zu 60, wenn Hatnua zur Liberalen Mitte zählt. Im Modell steht Hatnua aber im Friedenslager (Sicherheit −40) und hat in der Liberalen Mitte fast keine eigene Bindung | Hatnua bekommt in der Liberalen Mitte eine eigene Bindung aus dem Erbe von Kadima (Regel des Docs für Abspaltungen, die Hälfte der Mutter). Dann kann die Liste Union dort vor Yesh Atid liegen, ohne dass die Arbeitspartei allein es tut, deine Prüfung bleibt grün. Nicht gebaut, weil es die Startwahl verschiebt |
+| CD | Die Eignung des Spitzenkandidaten kippt die Startwahl in 2 von 12 Läufen. Ein Stoß von 15 Punkten Beliebtheit vor der Wahl (gute Tat Lapids, Netanyahus) verschiebt 5 bis 8 Sitze | Das ist dieselbe Regel, die 2019 Gantz tragen soll, ich würde sie lassen. Wenn dir die Startwahl wichtiger ist, das Gewicht der Eignung von 0,5 auf 0,25 senken (S). Gemessen wird beides, wenn du es willst |
+| CE | Marzel und Gopstein führe ich jetzt als Überzeugte statt als Volkstribune, sonst mäßigen sie sich wie Ben-Gvir | So lassen, Quelle fehlt mir, deshalb als Frage |
+| CF | Die Größe der Altlast von Shas und Yisrael Beiteinu ist geeicht und nicht aus einer Regel abgeleitet. Über die Beliebtheit des Chefs geht es nicht, 30 Punkte Beliebtheit bewegen eine Partei um einen halben Prozentpunkt | Wenn Skandale eine Partei im Spiel allgemein so treffen sollen wie Yisrael Beiteinu 2014, braucht es eine Regel für Affären einer Partei. Vorschlag kommt, sobald die Gegenflügel entschieden sind |
+
+## Deine Antworten vom 7. Dezember, Stand
+
+| Punkt | Stand |
+| --- | --- |
+| 1 Chance auf das Amt aus der Wahlabsicht | an (170). Startwahl im Mittel genau, 10 von 12 Läufen eng (Union 18,8 bis 20,0 %), 2 Ausreißer durch die Eignung, Frage CD |
+| 2 Altlast statt Startbonus | gebaut (171), Deri und Yishai mit Quelle geprüft. Die Stimmen, die Shas und Yisrael Beiteinu verlieren (7,6 Punkte), gehen an Likud 2,7, Kulanu 2,6, Yesh Atid 1,8, Yachad 0,4, Union 0,1 |
+| 3 Union neu messen | gemessen je Stadt (uebergabe/diag/staedte_bild.py). In Städten fast ohne Säkulares Zentrum holte die Union echt 9 bis 12 % (Be'er Scheva 12, Aschdod 9), im Modell ohne Startbonus 5 %. In Tel Aviv echt 35 %, im Modell 20 % |
+| 4 BL und 2012 | Anlass 40 und damit über der Schwelle 34. Die Runde zählt 30, dazu je 5 für die Runde vom 22. bis 24. Oktober und die Panzerabwehrrakete vom 10. November. Meine Aussage im letzten Stand, 2012 werde nicht mehr getroffen, war falsch, in 166 berichtigt |
+
+## Entwurf Gegenflügel (Frage CB, aus)
+
+Gemessen, mit Quelle.
+
+| Gruppe | Minderheit jenseits der Lagergrenze | Quelle |
+| --- | --- | --- |
+| Juden insgesamt | links 8 %, Mitte 55 %, rechts 37 % | Pew 2016, Text |
+| Säkulare im Norden Tel Avivs | Likud 22 %, Kulanu 9 %, Union 35 %, Yesh Atid 15 %, Meretz 7 % | Jerusalem Post, Window on Israel |
+| Russischsprachige | 60 % rechts, 30 % Mitte (vor allem Yesh Atid), 10 % Arbeitspartei und Meretz | Bronfman in Ynet, 2015 |
+| Städte fast ohne Säkulares Zentrum | Union 9 bis 12 %, Yesh Atid 8 %, Entwicklungsstädte 7 und 4 % | Ergebnisse 2015 in den Daten des Spiels |
+| Nationalreligiöse | 23 % wählten 2021 Likud | IDI |
+| Selbsteinordnung je Religiosität 2015 | nicht gefunden, die Zahlen von Pew stehen nur in einer Grafik. Israeli Election Study 2015 nicht erreicht | offen |
+
+Entwurf (daten/fluegel_gegen.json, alle Anteile und Lagen S).
+
+| Milieu | neuer Flügel | Anteil | Sicherheit | Nation | Begründung des Anteils |
+| --- | --- | --- | --- | --- | --- |
+| Säkulares Zentrum | Falken | 15 % | 20 bis 60 | 45 bis 70 | zwischen Selbsteinordnung und den 22 % Likud im Norden Tel Avivs |
+| Säkulare Peripherie | Tauben | 12 % | −30 bis 20 | 25 bis 60 | Union 9 bis 12 % in Städten ohne Zentrum |
+| Traditionelle | Tauben | 10 % | −30 bis 20 | 25 bis 60 | wie oben, Entwicklungsstädte 7 % |
+| Russischsprachige | Säkular-liberale Mitte | 35 % | −20 bis 35 | 25 bis 60 | Bronfman, 30 % Mitte und 10 % links |
+| Nationalreligiöse | Moderate | 10 % | 15 bis 55 | 45 bis 75 | S, keine Quelle |
+
+Erste Messung, Bindung mit dem Werkzeug neu geeicht (eigene Datei daten/vg_fluegel_gegen.json).
+
+| Größe | heute | Entwurf | Ziel |
+| --- | --- | --- | --- |
+| Startbonus Arbeitspartei | 1,51 | 0,61 | klein |
+| Startbonus Yesh Atid | 0,31 | −0,66 | klein |
+| Altlast Yisrael Beiteinu | −1,14 | −0,25 | |
+| Wahlabsicht ohne alles, Union | 9,4 % | 11,4 % | 14 getrennt, 17 als Liste |
+| Yesh Atid | 10,2 % | 12,0 % | 12,5 |
+| Likud | 19,7 % | 19,4 % | 18,3 |
+| Shas | 10,4 % | 9,3 % | 6,1 |
+| Union bei Säkularer Peripherie, Traditionellen | 5,8 und 4,6 % | 11,2 und 9,2 % | 9 bis 12 |
+| Likud im Säkularen Zentrum | 1,4 % | 2,5 % | etwa 20 |
+| Feste Prüfung der Richtung | grün | rot (Tkuma bei den kompromisslosen Nationalreligiösen, Meretz ohne Startbonus 2,99 %) | grün |
+
+Was fehlt. Die Falken im Säkularen Zentrum wählen Kulanu und Yesh Atid statt Likud (Religion und Freiheit halten den Likud fern). Die Union liegt ohne Startbonus weiter hinter Yesh Atid, der Bonus für das Amt geht deshalb an Yesh Atid. Startwahl, Umfragen 2017 und die erste Wahl 2019 sind mit dem Entwurf noch nicht gemessen, dafür braucht er eine eigene Eichung des Wahltags.
+
+Laufzeit. Gruppen rechnen schon heute nur ihre eigenen Flügel (modell.gleichgewicht trennt nach Zahl der Flügel). Mit dem Entwurf steigen die Flügel von 12 auf 17. Die Chance aus der Wahlabsicht kostete 190 Sekunden (v156 954 Sekunden), die zweite Rechnung je Umfrage ist jetzt gestrichen, v157 misst das.
 
 ## Stand der Reihenfolge
 
@@ -25,8 +77,10 @@
 | 1 | BN, BQ, BT, BU, BO, BP | fertig |
 | 2 | BK mit BM | gebaut (165), Ziel verfehlt, Ursache gemessen, Fragen BX bis BZ |
 | 2 | BL | gebaut (166), Überfall 19 von 36 (Ziel 2 von 3, Prüfung grün) |
-| 2 | BS | offen, als Nächstes |
-| 3 | BV, BR, BW | offen |
+| 2 | BS | gebaut (167), kein Krieg mit der Hisbollah in 12 von 12 Läufen, Überfall der Hamas 28 von 36 |
+| 3 | BV | gebaut (168), ohne Rat wählen 1,2 bis 5,1 % der Ultraorthodoxen (Ziel 4 bis 7) |
+| 3 | BR | gebaut (169), noch nicht im Verlauf gemessen |
+| 3 | BW | gebaut (172), noch nicht im Verlauf gemessen |
 | 4 | Arabische Listen, Tkuma, Laufzeit | offen |
 
 ## Schritt 1

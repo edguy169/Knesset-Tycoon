@@ -232,6 +232,7 @@ class Modell:
                     lo0, hi0 = D["spannen"][m][x][:2]
                     t0, t1 = fl.get("teil", {}).get(x, (0.0, 1.0))
                     lo, hi = lo0 + (hi0 - lo0) * t0, lo0 + (hi0 - lo0) * t1
+                    if x in fl.get("bereich", {}): lo, hi = fl["bereich"][x]   # 173, Lage des Flügels in Punkten der Achse
                     w = hi - lo
                     st = self.stufe(m, x)
                     r = fl["richtung"][x]

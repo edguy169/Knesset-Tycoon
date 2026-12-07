@@ -121,9 +121,17 @@ for _ in range(60):
     if W.eich_schritt(ZIEL, lambda: W.anteile_land(asc=W.ASC_START)) <= W.EICH_TOLERANZ: break
 print("Ausgangswert je Partei nach der Eichung (Liste plus Versatz):", {p: round(W.ASC_START[L] + W.START_VERSATZ.get(p, 0.0), 2) for L in LN for p in MM.LISTEN[L]})
 if "schreiben" in sys.argv:
-    pf = os.path.join(os.path.dirname(__file__), "..", "..", "daten", "exakt_ar2.json"); X = json.load(open(pf, encoding="utf-8"))
-    for (m, p), v in zip(FREI, x): X["vg"].setdefault(m, {})[p] = round(float(v), 3)
-    fl = X.get("vg_fluegel", {})
+    fl = {}
     for (m, p), v in w.items():
         if len(D["fluegel"][m]) > 1: fl.setdefault(m, {})[p] = [[round(float(y), 3) for y in z] for z in v]
-    X["vg_fluegel"] = fl; json.dump(X, open(pf, "w", encoding="utf-8"), ensure_ascii=False); print("geschrieben")
+    if W.FLUEGEL_GEGEN:   # 173, der Entwurf der Gegenflügel hat eine eigene Datei, die Daten des Spiels bleiben
+        pf = os.path.join(os.path.dirname(__file__), "..", "..", "daten", "vg_fluegel_gegen.json")
+        alt_fl = dict(W.X.get("vg_fluegel", {})); alt_fl.update(fl)
+        vg = {}
+        for (m, p), v in zip(FREI, x): vg.setdefault(m, {})[p] = round(float(v), 3)
+        json.dump({"vg": vg, "vg_fluegel": alt_fl, "beta": round(float(W.AMT_BETA), 3)}, open(pf, "w", encoding="utf-8"), ensure_ascii=False); print("geschrieben", pf)
+    else:
+        pf = os.path.join(os.path.dirname(__file__), "..", "..", "daten", "exakt_ar2.json"); X = json.load(open(pf, encoding="utf-8"))
+        for (m, p), v in zip(FREI, x): X["vg"].setdefault(m, {})[p] = round(float(v), 3)
+        f0 = X.get("vg_fluegel", {}); f0.update(fl); X["vg_fluegel"] = f0
+        json.dump(X, open(pf, "w", encoding="utf-8"), ensure_ascii=False); print("geschrieben")

@@ -111,14 +111,13 @@ def umfrage(s, befragte=500):
     # Bonus, nicht aus den Umfragen, die ihn im Wahlkampf schon enthalten (das schaukelte sich auf). Die Umfragen, die der Spieler
     # sieht, bleiben unverändert. Schalter KT_AUS=amt_aufrichtig
     if "amt_aufrichtig" not in AUS and waehler.AMT_AKTIV[0]:
-        _akt = waehler.AMT_AKTIV[0]; waehler.AMT_AKTIV[0] = 0
-        try: _a0, _ = waehler.anteile_land(asc=waehler.setze_listen(listen)) if listen else waehler.anteile_land()
-        finally: waehler.AMT_AKTIV[0] = _akt
+        _akt = waehler.AMT_AKTIV[0]; _R_alt = waehler.M.R; waehler.AMT_AKTIV[0] = 0
+        # Laufzeit: die letzte Rechnung mit Bonus wird zurückgelegt statt neu gerechnet (wie in tests/verlauf/lauf.py)
+        try: _a0, _ = waehler.anteile_land()
+        finally: waehler.AMT_AKTIV[0] = _akt; waehler.M.R = _R_alt
         _s0 = wahl.knessetwahl(_a0, waehler.ANDERE_ANTEIL, waehler.ABKOMMEN)
         s.umfragen_aufrichtig = (getattr(s, "umfragen_aufrichtig", []) + [_s0])[-3:]
         schnitt = {L: sum(u.get(L, 0) for u in s.umfragen_aufrichtig) / len(s.umfragen_aufrichtig) for L in ls_}
-        if listen: waehler.anteile_land(asc=waehler.setze_listen(listen))
-        else: waehler.anteile_land()
     waehler.AMT_PARTNER.clear(); waehler.AMT_PARTNER.update(koalition.amt_partner(s))   # Änderung 147, Entscheidung AU
     waehler.amt_setzen(schnitt, ls_)
     # v338 (neue Lücke 107) Sitze je Partei in der letzten Umfrage, für Kreditrahmen neuer Listen und Kosten gemeinsamer Listen.

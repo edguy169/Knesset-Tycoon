@@ -38,6 +38,16 @@ if RAT_FLUEGEL_AN:
     E["A"]["fluegel/Ultraorthodoxe"] = [
         {"name": "Hauptströmung", "anteil": 0.95, "richtung": {"W": 0, "R": 1, "S": 0, "F": 0, "N": 0}, "teil": {"S": [0.0, 0.75], "N": [0.0, 0.75]}},
         {"name": "Nationaler Rand", "anteil": 0.05, "richtung": {"W": 0, "R": 1, "S": 1, "F": 0, "N": 1}, "teil": {"S": [0.75, 1.0], "N": [0.75, 1.0]}, "verwandt": "Nationalreligiöse"}]
+# 173 (Entwurf, Frage CB im Bericht v23, von Pascal am 7. Dezember 2026 als Entwurf hinter Schalter verlangt, Standard aus). Je Milieu
+# ein kleiner Flügel jenseits der Lagergrenze (daten/fluegel_gegen.json). Nur mit KT_AN=fluegel_gegen
+FLUEGEL_GEGEN = "fluegel_gegen" in (os.environ.get("KT_AN") or "").split(",")
+if FLUEGEL_GEGEN:
+    import copy as _cp
+    for _m, _n in json.load(open(os.path.join(_DATEN, "fluegel_gegen.json"), encoding="utf-8")).items():
+        if _m.startswith("_"): continue
+        _alt = _cp.deepcopy(E["A"].get("fluegel/" + _m) or D0["fluegel"][_m])
+        for _f in _alt: _f["anteil"] = _f["anteil"] * (1.0 - _n["anteil"])
+        E["A"]["fluegel/" + _m] = _alt + [dict(_n)]
 M = Modell(aendern(D0, E["A"]))
 def vorb(PP, ohne_punkte=False):
     # Streuung je Milieu. Laufzeit: die Geometrie rechnet jede Gruppe gleich mit ihrem Faktor (vorher das ganze Modell je Faktor).
@@ -182,8 +192,17 @@ def fl_setzen(m, p, w):
     globals()["PAARE"] = PAARE; globals()["VG"] = VG
     if v > 0 and not np.allclose(w, v): BIND_FL[(m, p)] = w / v
     else: BIND_FL.pop((m, p), None)
+if FLUEGEL_GEGEN and os.path.exists(os.path.join(_DATEN, "vg_fluegel_gegen.json")):
+    _xg = json.load(open(os.path.join(_DATEN, "vg_fluegel_gegen.json"), encoding="utf-8")); X["vg_fluegel"] = _xg["vg_fluegel"]
+    for _m, _d in _xg.get("vg", {}).items():
+        for _p, _v in _d.items():
+            if (_m, _p) in PAARE: VG[PAARE.index((_m, _p))] = _v
 for _m, _d in X.get("vg_fluegel", {}).items():
-    for _p, _w in _d.items(): fl_setzen(_m, _p, _w)
+    for _p, _w in _d.items():
+        _w = np.array(_w, float); _nf = len(M.D["fluegel"][_m])
+        # 173, hat das Milieu mehr Flügel als die gespeicherte Bindung, bekommt ein neuer Flügel den kleinsten Wert der vorhandenen
+        if _w.ndim == 2 and _w.shape[1] < _nf: _w = np.concatenate([_w] + [_w.min(1, keepdims=True)] * (_nf - _w.shape[1]), axis=1)
+        fl_setzen(_m, _p, _w)
 if RAT_FLUEGEL_AN:
     # 161 (C 1) im nationalen Flügel ist die Bindung an die Parteien mit Rat halb so stark (S), er folgt dem Rat nicht
     for _p in ("UTJ", "Shas", "Yachad"):
