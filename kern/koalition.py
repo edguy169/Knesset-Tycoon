@@ -481,6 +481,34 @@ def wuerde_sprengen(s, r):
     if tol and not wer and roh_ > 10 and "minderheit_neuwahl" not in _W._os_aus(): wer = [koal[0]]
     return wer
 
+_ROT_CACHE = {}
+def rotation_chance(erster, zweiter, combo, halter):
+    """Entscheidung AH (7. Dezember 2026). Chance, dass der Erste einer Rotation die Regierung bei der Übergabe nicht sprengt. Gerechnet
+    wird sein Neuwahlanreiz in der Lage nach dem Wechsel (der Zweite ist Ministerpräsident, er selbst Wechsel-Ministerpräsident mit
+    seinen Ressorts, die halbe Wahlperiode ist um) mit den heutigen Umfragen. Bis Anreiz 0 ist die Chance 1, ab 20 ist sie 0, dazwischen
+    gerade, an der Schwelle 10 also 0,5 (S). Schalter KT_AUS=rot_chance."""
+    from . import personen as _PEr
+    s = _PEr._SPIEL[0] if getattr(_PEr, "_SPIEL", None) else None
+    if s is None or "rot_chance" in _MIb_aus() or erster not in combo or zweiter not in combo: return 1.0
+    key = (id(s), s.datum, erster, zweiter, tuple(combo), tuple(sorted(r for r, h in halter.items() if h == erster)))
+    if key in _ROT_CACHE: return _ROT_CACHE[key]
+    if len(_ROT_CACHE) > 5000: _ROT_CACHE.clear()
+    alt = (s.regierung, getattr(s, "zufrieden", {}), s.termine.get("knesset"), getattr(s, "rotation", None), getattr(s, "anreiz_kopf_roh", 0.0))
+    koal = (zweiter, erster) + tuple(x for x in combo if x not in (erster, zweiter))
+    s.regierung = {"kopf": zweiter, "koalition": koal, "ressorts": {r: h for r, h in halter.items() if not str(r).startswith("_")}, "tolerierer": (), "ab": s.datum}
+    s.zufrieden = {f: 60.0 for f in koal[1:]}; s.termine["knesset"] = s.datum + datetime.timedelta(days=2 * 365)
+    s.rotation = dict(erster=zweiter, zweiter=erster, wechsel=datetime.date(9999, 1, 1), getauscht=True)
+    try: a = (neuwahlanreiz(s) or {}).get(erster, 0.0)
+    except Exception: a = 0.0
+    finally:
+        s.regierung, s.zufrieden, s.rotation, s.anreiz_kopf_roh = alt[0], alt[1], alt[3], alt[4]
+        if alt[2] is None: s.termine.pop("knesset", None)
+        else: s.termine["knesset"] = alt[2]
+    ch = max(0.0, min(1.0, 1.0 - a / 20.0))
+    _ROT_CACHE[key] = ch
+    return ch
+_V.ROT_CHANCE[0] = rotation_chance
+
 def neuwahlanreiz(s):
     """Neuwahlanreiz je Fraktion nach dem Doc (v337, 67). Gewinn sind die Sitze nach der letzten Umfrage minus die jetzigen
     je Sitz 5 mal Stimmengewicht, dazu die erwarteten Ämter danach, also Sitzanteil an 61 mal 20 mal Chance zu regieren,
@@ -629,7 +657,7 @@ def erweiterung(s):
 
 def _MIb_aus():
     from . import waehler as _Wa; return _Wa._os_aus()
-def nachverhandlung(s, erweitern=False):
+def nachverhandlung(s, erweitern=False, ohne=None):
     """v338 (Abweichung 31, Doc Nachverhandlung) Hat die Koalition zu wenig Sitze, verhandelt der Ministerpräsident für die ganze
     Koalition mit Parteien außerhalb. Optionen sind die Koalition plus so wenige Parteien wie nötig, höchstens eine überzählig.
     Alte Partner stimmen nicht ab, rechnen ihre Summe aber neu, unter −15 wird die Option nicht versucht. Angebot sind Ressorts und
@@ -639,13 +667,14 @@ def nachverhandlung(s, erweitern=False):
     Summen verbessert haben oder der verdeckte Wert neu ist (Ü nach 6 Monaten). Rückgabe True bei Erfolg."""
     import itertools as _it
     V = _V; koal = tuple(s.regierung["koalition"]); kopf = koal[0]; sz = sitze_f(s)
-    if not erweitern:
+    if ohne is not None: koal = tuple(x for x in koal if x != ohne)   # Entscheidung AL, Probe ohne Folgen
+    elif not erweitern:
         if s.datum < getattr(s, "nv_naechster", s.datum): return False
         s.nv_naechster = s.datum + datetime.timedelta(weeks=2)
     tol = set(s.regierung.get("tolerierer") or ())
-    halter0 = {r: h for r, h in (s.regierung.get("ressorts") or {}).items()}
+    halter0 = {r: (h if h != ohne or ohne is None else None) for r, h in (s.regierung.get("ressorts") or {}).items()}
     for r in GZ.A.RESSORTS: halter0.setdefault(r, kopf)
-    aussen = [f for f in V.F if f not in koal and sz.get(f, 0) and f not in tol]
+    aussen = [f for f in V.F if f not in koal and sz.get(f, 0) and f not in tol and f != ohne]
     ks = sum(sz.get(x, 0) for x in koal)
     vd = getattr(s, "verdeckt_regierung", None); fest = dict(vd[1]) if (vd and s.datum < vd[0] + datetime.timedelta(days=182)) else {}
     versucht = s.__dict__.setdefault("erw_versucht" if erweitern else "nv_versucht", {})
@@ -690,11 +719,12 @@ def nachverhandlung(s, erweitern=False):
                 try: sums = {f: V.summe(f, kopf, c, halter, gesetz)[0] for f in neu}
                 finally: V.HALTER_OHNE[0] = None
             except Exception: continue
-            if alt_v and alt_v[0] == bool(vd and vd[0] == alt_v[2]) and all(sums[f] <= alt_v[1].get(f, -999) for f in neu): continue
+            if ohne is None and alt_v and alt_v[0] == bool(vd and vd[0] == alt_v[2]) and all(sums[f] <= alt_v[1].get(f, -999) for f in neu): continue
             ch = 1.0
             for f in neu: ch *= 1 - V.dreieck_cdf(-15 - sums[f])
             w = max(own, 0.1) * ch
             if own >= 0 and (beste is None or w > beste[0]): beste = (w, c, neu, halter, gesetz, sums, verl, pool)
+    if ohne is not None: return beste[0] if beste else None
     if not beste: return False
     _, c, neu, halter, gesetz, sums, verl, pool = beste
     ok = True
@@ -930,7 +960,20 @@ def woche(s, neuwahl):
                 # Folgeauftrag zu v16, Punkt 8. Eine Mehrheitsoption ist nur eine, bei der in der Sondierung alle ja gesagt haben. Vorher
                 # reichte jede Kombination mit 61 Sitzen, auch eine, die niemand wollte. Schalter KT_AUS=rauswurf_option
                 _alle = "rauswurf_option" in _W._os_aus()
-                besser = s.zufrieden.get(q, 60) < 20 and any(c[0] == koal[0] and q not in c and (_alle or all(x[0] for x in m.values())) for c, m in (_V._MARKS or {}).items() if sum(_V.SITZE.get(x, 0) for x in c) >= 61)
+                if "rauswurf_sondierung" in _W._os_aus():
+                    besser = s.zufrieden.get(q, 60) < 20 and any(c[0] == koal[0] and q not in c and (_alle or all(x[0] for x in m.values())) for c, m in (_V._MARKS or {}).items() if sum(_V.SITZE.get(x, 0) for x in c) >= 61)
+                else:
+                    # Entscheidung AL (7. Dezember 2026). Der Ministerpräsident sondiert neu, bevor er einen Partner hinauswirft, den er
+                    # braucht. Wie im Doc (Rauswurf), eine Nachverhandlung ohne ihn muss nach Wert mal Erfolgschance mindestens +10 (S)
+                    # mehr bringen als die jetzige Koalition. Vorher galt die Sondierung der letzten Regierungsbildung, deren Optionen es
+                    # oft nicht mehr gab. Vorbild November 2018, Netanyahu behielt Bennett. Schalter KT_AUS=rauswurf_sondierung
+                    try:
+                        _h0 = dict(s.regierung.get("ressorts") or {})
+                        for _r in GZ.A.RESSORTS: _h0.setdefault(_r, koal[0])
+                        _jetzt = _V.summe(koal[0], koal[0], tuple(koal), _h0, None)[0]
+                        _neu = nachverhandlung(s, ohne=q)
+                        besser = _neu is not None and _neu >= _jetzt + 10
+                    except Exception: besser = False
             if mehrheit or gewollt or besser:
                 s.regierung["koalition"] = tuple(x for x in koal if x != q); del s.zufrieden[q]
                 ressorts_neu(s, q, sz)

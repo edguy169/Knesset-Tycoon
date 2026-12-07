@@ -271,9 +271,11 @@ def angeklagt(f):
     return any(v[0] == name and v[1] == "Anklage" for v in getattr(sp, "verfahren", []))
 
 RESSORT_WERT = 5.0; MINDERHEIT_KOSTEN = 5.0   # (S) Entscheidung V
-RESSORT_AN = "ressort_wert" in (_os.environ.get("KT_AN") or "").split(",")   # V a nur mit KT_AN=ressort_wert, weil Yisrael Beiteinu damit 2015 eintritt (Gegenprobe rot)
+# Entscheidung AG (7. Dezember 2026). Der Wert eines Ressorts nach dem Wunsch der Partei gilt, Schalter KT_AUS=ressort_wunsch stellt
+# zum Vergleich den Stand ohne eigenen Wert her, KT_AN=ressort_gewicht den Wert nach Gewicht (V a erste Fassung, Gegenprobe 2015 rot)
+RESSORT_AN = "ressort_wunsch" not in (_os.environ.get("KT_AUS") or "").split(",")
 BODEN_AMT = "boden_amt" in (_os.environ.get("KT_AN") or "").split(",")   # Boden „nie schlechter als kein Amt“, nur mit KT_AN=boden_amt (bricht die Bildung 2015)
-RESSORT_WUNSCH = "ressort_wunsch" in (_os.environ.get("KT_AN") or "").split(",")
+RESSORT_WUNSCH = "ressort_gewicht" not in (_os.environ.get("KT_AN") or "").split(",")
 UNENTBEHRLICH_AN = "unentbehrlich" in (_os.environ.get("KT_AN") or "").split(",")
 RESSORT_ALT = "ressort_wert" in (_os.environ.get("KT_AUS") or "").split(",")
 def summe(f, kopf, combo, halter, gesetz, tol=(), tolq=()):
@@ -348,7 +350,7 @@ def summe(f, kopf, combo, halter, gesetz, tol=(), tolq=()):
     # gerechten Anteil, Tolerieren war für jede Partei besser als Eintreten. Schalter KT_AUS=ressort_wert
     if not tolerierer and f != kopf and RESSORT_AN:
         if RESSORT_WUNSCH and f in WR:
-            # Folgeauftrag zu v16, AA zweite Fassung (nur mit KT_AN=ressort_wunsch). Der Wert eines Ressorts richtet sich nach dem
+            # Folgeauftrag zu v16, AA zweite Fassung (von Pascal entschieden, AG). Der Wert eines Ressorts richtet sich nach dem
             # Wunsch der Partei, das erste Wunschressort ist so viel wert wie eines der großen drei, die anderen im Verhältnis (S)
             mx_ = max(WR[f][1].values()) or 1.0
             s += RESSORT_WERT * 3 * sum(WR[f][1].get(r, 0.0) for r in meine) / mx_ * tg(f, 1)
@@ -416,8 +418,12 @@ def summe(f, kopf, combo, halter, gesetz, tol=(), tolq=()):
     rot_ = halter.get("_rot") if isinstance(halter, dict) else None
     if rot_ and f in rot_:
         wf = 3 if CH[f]["typ"] == "Egoist" else tg(f, 1)
-        if f == kopf: s -= (50 - (30 if rot_[0] == f else 20)) * wf
-        else: s += (30 if rot_[0] == f else 20) * wf
+        # Entscheidung AH (7. Dezember 2026). Wer als Zweiter drankommt, rechnet seinen Teil mal der Chance, dass der Erste die Regierung
+        # bei der Übergabe nach seinem Neuwahlanreiz nicht sprengt (S). Vorbilder, Gantz nahm 2020 eine Rotation an, die Netanyahu
+        # brach, Lapid bekam sein Jahr 2022 von Bennett. Schalter KT_AUS=rot_chance
+        ch_ = ROT_CHANCE[0](rot_[0], rot_[1], combo, halter) if ROT_CHANCE[0] else 1.0
+        if f == kopf: s -= (50 - (30 if rot_[0] == f else 20 * ch_)) * wf
+        else: s += (30 if rot_[0] == f else 20 * ch_) * wf
     if f == kopf and ROTATION and any(q in ROTATION and sum(SITZE[x] for x in combo) - SITZE[q] < 61 for q in combo if q != f):
         s -= 30 * (3 if CH[f]["typ"] == "Egoist" else 1)   # v337 (H) gibt den ersten Teil ab, nur unter Zwang
     if "--kandidat" in sys.argv and f in KANDIDAT and f != kopf:
@@ -434,6 +440,7 @@ def summe(f, kopf, combo, halter, gesetz, tol=(), tolq=()):
 
 HALTER_OHNE = [None, ()]   # Ressorts der Regierung ohne den Neuen und ihre Partner (koalition.nachverhandlung)
 ROTATION = set()   # v337 (H) Fraktionen, denen die Rotation angeboten wird
+ROT_CHANCE = [None]   # Entscheidung AH, von kern.koalition gesetzt (Erster, Zweiter, Kombination, Ressorts) -> Chance 0 bis 1
 def standardangebot(kopf, combo, mit_gesetz=True):
     set_reich(combo)
     partner = [f for f in combo if f != kopf]
