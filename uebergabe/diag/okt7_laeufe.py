@@ -12,7 +12,7 @@ V = [v for r in R for v in r["okt7"] if "fehler" not in v]
 gr = collections.Counter()
 for v in V:
     if v["kam"]: gr["kam"] += 1
-    else: gr["vereitelt" if v.get("vereitelt") else "Bedrohung unter 55"] += 1
+    else: gr["aufgedeckt und vereitelt" if v.get("aufgedeckt") else "Bedrohung unter 55"] += 1
 print("Versuche", len(V), dict(gr))
 print("beim ersten Versuch (Oktober 2023): Bedrohung", band([r["okt7"][0]["bedrohung"] for r in R if r["okt7"]]), "| Aufklärung", band([r["okt7"][0]["aufklaerung"] for r in R if r["okt7"]]),
       "| Budget der Nachrichtendienste in Schritten von 10 % seit dem Start", dict(sorted(collections.Counter(r["okt7"][0]["budget"] for r in R if r["okt7"]).items())),

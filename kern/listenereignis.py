@@ -78,6 +78,24 @@ def ereignis_listen(s):
     B.GRUND.clear()
     try:
         listen, form = B.ereignis(s.zufall.randrange(10 ** 9))
+        # Änderung 153 (Entscheidung BB von Pascal, 7. Dezember 2026). Der Egoist, der seine Partei für diese Wahl verlassen hat, rechnet
+        # seine neue Partei auch hier doppelt so stark (parteien.UEBERSCHAETZUNG, bisher nur beim Gehen). Sieht er sie damit über der
+        # Hürde, tritt er allein an. Die übrigen Parteien der Liste bleiben zusammen (Ü, ohne neue Verhandlung). Vorbild April 2019,
+        # die Neue Rechte trat allein an. Gilt nur für diese eine Wahl (September 2019 trat Bennett wieder mit dem Jüdischen Heim
+        # an). Schalter KT_AUS=allein_nach_abgang
+        import os as _osb
+        from . import parteien as _PAb, sitze as _SZb
+        geg = getattr(s, "gegangen_fuer_wahl", None) or {}
+        if geg and "allein_nach_abgang" not in _osb.environ.get("KT_AUS", ""):
+            neu_l = []
+            for L in listen:
+                raus = [p for p in L if p in geg and len(L) > 1 and Vm.get(p, 0.0) * _PAb.UEBERSCHAETZUNG >= 100 * _SZb.HUERDE]
+                for p in raus: s.melde(f"{p} tritt allein an")
+                rest = [p for p in L if p not in raus]
+                if rest: neu_l.append(rest)
+                neu_l += [[p] for p in raus]
+            listen = neu_l
+        s.gegangen_fuer_wahl = {}
         s.listen_hochrechnung = {"+".join(sorted(L)): v for L, v in B.sitze(listen)[1].items()}   # nur Messung
     finally: sys.argv = alt
     # Schlüssel für die nächste Wahl. Alte Listen, die gehalten haben, behalten ihren Schlüssel samt Zugeständnissen, neue Listen

@@ -97,17 +97,20 @@ def main(sw):
         try:
             from kern import land as _LDm, waehler as _Wm
             _bud = lambda: (round(_LDm.stufen(s, "Budget der Nachrichtendienste"), 1) if "Budget der Nachrichtendienste" in _LDm.A.G else None)   # Schritte von 10 % seit dem Start
-            if s.status.get("okt7_versuche", 0) != _v0 or bool(s.status.get("okt7")) != _k0 or (s.status.get("okt7_vereitelt") and not any(v_.get("vereitelt") for v_ in messA)):
+            if s.status.get("okt7_versuche", 0) != _v0 or bool(s.status.get("okt7")) != _k0 or (s.status.get("okt7_vereitelt") and not any(v_.get("aufgedeckt") for v_ in messA)):
                 _ab = (s.datum - datetime.timedelta(days=365)).isoformat()
                 _z = lambda *w: sum(1 for x in s.chronik if str(x[0])[:10] >= _ab and all(y in x[1] for y in w))
-                messA.append(dict(datum=s.datum.isoformat(), kam=bool(s.status.get("okt7")) and not _k0, vereitelt=bool(s.status.get("okt7_vereitelt")), bedrohung=round(_LDm.bedrohung(s, "Hamas"), 1), basis=round(s.bedrohung["Hamas"]["basis"], 1),
+                messA.append(dict(datum=s.datum.isoformat(), kam=bool(s.status.get("okt7")) and not _k0, aufgedeckt=bool(s.status.get("okt7_vereitelt")), bedrohung=round(_LDm.bedrohung(s, "Hamas"), 1), basis=round(s.bedrohung["Hamas"]["basis"], 1),
                                   aufklaerung=round(s.land["aufklaerung"], 1), chance=s.status.get("okt7_p"), budget=_bud(), wellen=_z("Anschlagswelle Hamas"), runden=_z("Raketenrunde Hamas"), gross=_z("Großer Anschlag (Hamas)"),
                                   vereitelt=_z("Großer Anschlag vereitelt (Hamas)"), einsatz=_z("Einsatz gegen Hamas"), mp=(s.regierung.get("koalition") or ["-"])[0]))
             if s.datum.year >= 2019 and (s.datum - D(2015, 1, 5)).days % 91 < 7:
                 _bg = next((q_ for q_ in s.politiker if q_["name"] == "Itamar Ben-Gvir"), None)
                 _kh = next((f_.get("anteil") for f_ in _Wm.M.D["fluegel"].get("Nationalreligiöse", []) if "Kahan" in str(f_.get("name"))), None)
                 reiheA.append([s.datum.isoformat(), round(_LDm.bedrohung(s, "Hamas"), 1), round(s.bedrohung["Hamas"]["basis"], 1), round(s.land["aufklaerung"], 1), _bud(),
-                               _bg and round(_bg["bek"]), _bg and _bg.get("partei"), _kh and round(_kh, 3)])
+                               _bg and round(_bg["bek"]), _bg and _bg.get("partei"), _kh and round(_kh, 3),
+                               (getattr(s, "sitze_parteien", None) or {}).get("Otzma", 0), bool(_bg and _bg.get("chef")),
+                               next((q_["name"] for q_ in s.politiker if q_.get("partei") == "Ra'am" and q_.get("chef")), None),
+                               next(("+".join(ps_) for ps_ in (getattr(s, "listen", None) or {}).values() if "Otzma" in ps_), None)])
         except Exception as _e: messA.append(dict(fehler=repr(_e)[:200]))
         # Listen, die bei einer Wahl mit 1,5 bis 3,25 % an der Hürde scheitern, mit Umfrage beim Ereignis Listen
         wz = sum(1 for x in s.chronik if x[1].startswith("Knessetwahl"))
@@ -211,6 +214,8 @@ def main(sw):
     # Ende von Parteien, Anschluss, Fusion, Verzicht gegen Zusage, Auflösung
     res["schicksal"] = [x[0] + " " + x[1] for x in s.chronik if "schließt sich" in x[1] or "fusioniert mit" in x[1] or "verzichtet auf die Wahl" in x[1] or "löst sich auf" in x[1]]
     res["okt7"] = messA; res["okt7_reihe"] = reiheA
+    res["ermittlungen"] = [x[0] + " " + x[1][:80] for x in s.chronik if x[1].startswith("Ermittlung gegen Benjamin Netanyahu")]
+    res["allein"] = [x[0] + " " + x[1][:80] for x in s.chronik if x[1].endswith("tritt allein an")]
     res["anklagen"] = [x[0] + " " + x[1] for x in s.chronik if x[1].startswith("Anklage gegen")]
     res["wahl_ergebnisse"] = [x[0] + " " + x[1][:400] for x in s.chronik if x[1].startswith("Knessetwahl ")]
     res["spaltungen"] = [x[0] + " " + x[1] for x in s.chronik if "spaltet sich ab" in x[1] or "gründet" in x[1] or "Streit um die Richtung" in x[1]]

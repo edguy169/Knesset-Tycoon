@@ -296,6 +296,9 @@ def richtung(s, rnd):
                 continue
             s.melde(f"{q['name']} verlässt {p} im Streit um die Richtung ({m})")
             PO._spaltung(s, rnd, f, Lf, grs, wing, fuehrer=q, ziel=neu_ziel)
+            # Änderung 153 (Entscheidung BB von Pascal). Merken, für welche Wahl er gegangen ist, beim Ereignis Listen dieser Wahl
+            # rechnet der Egoist seine neue Partei ebenfalls doppelt so stark
+            if q["typ"] == "Egoist" and q.get("partei") and q["partei"] != p: s.__dict__.setdefault("gegangen_fuer_wahl", {})[q["partei"]] = p
             break
 
 # ---- v338 (Lücke 16) Haltung ändern beim Computer, nach Gewinn und Kosten ----
