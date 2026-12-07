@@ -21,6 +21,7 @@ from hauptpartei_zelle import naehe
 # Gemessen wird im Spiel am Starttag, mit dem Bonus für das Amt wie im Wahlkampf (er gehört zum Modell, die Startwahl enthält ihn)
 from kern import spiel as _spiel
 _s = _spiel.neues_spiel(0); W.AMT_AKTIV[0] = True
+if "beta_fest" in sys.argv: pass
 K = float(next((a.split("=")[1] for a in sys.argv if a.startswith("K=")), 8.0))   # (S) gemessen 2 bis 10, ab 7 bleibt die feste Prüfung der Richtung grün, siehe Bericht v23
 D = W.M.D; LN = list(W.LN); MIL = list(MM.MIL); ANT = list(MM.ANT)
 NAE = naehe(); GESCH = W.E["vg"]; VG0 = {m: dict(v) for m, v in W.X["vg"].items()}
@@ -69,27 +70,46 @@ def setzen(x):
     for (m, p), v in w.items(): W.fl_setzen(m, p, v)
     W._partner_binden()
     return werte, w
+# Wahlabsicht ohne strategisches Wählen (S aus Ü). Schnitt der 11 Umfragen der letzten Woche (6. bis 12. März 2015, Tabelle bei
+# Wikipedia, Opinion polling for the 2015 Israeli legislative election), berichtigt um die Wirkung der gemeinsamen Liste vom
+# 10. Dezember 2014, die dieselben Umfragen mit und ohne Liste zeigen (Panels 8. Dezember, Times of Israel 9. Dezember): Union plus 6,
+# davon etwa 2,5 Stimmen von Hatnua unter der Hürde, Yesh Atid minus 3, Meretz minus 1. Also Union 23,7 minus 3,5, Yesh Atid 12,5
+# plus 2,5, Meretz 5,2 plus 1. Sitze von 120
+AUFR = {"Likud": 21.9, "Zionistische Union": 20.2, "Vereinte Liste": 12.6, "Yesh Atid": 15.0, "Kulanu": 8.6, "Jüdisches Heim": 12.2,
+        "Shas": 7.3, "Yisrael Beiteinu": 5.5, "UTJ": 6.5, "Meretz": 6.2, "Yachad": 3.9}
+_ta = sum(AUFR.values()); AUFR = {L: v / _ta for L, v in AUFR.items()}
+from kern import wahl as _wahl
 def bild():
-    alt = dict(W.ASC_VERSATZ)
+    """Zwei Bilder ohne Ausgangswert. Erst die Wahlabsicht ohne Bonus für das Amt gegen AUFR, dann mit dem Bonus (Chance aus der
+    Wahlabsicht ohne Bonus) gegen das Ergebnis im Land, in 10 Städten und 5 Sektoren."""
+    alt = dict(W.ASC_VERSATZ); akt = W.AMT_AKTIV[0]
     for p in list(W.ASC_VERSATZ): W.ASC_VERSATZ[p] = 0.0
     try:
-        a, _ = W.anteile_land(asc=NULL); r = [3.0 * np.array([float(a[L]) - ZIEL[L] for L in LN])]; t = {"Land": float(sum((float(a[L]) - ZIEL[L]) ** 2 for L in LN))}
+        W.AMT_AKTIV[0] = 0; a0, _ = W.anteile_land(asc=NULL)
+        r = [3.0 * np.array([float(a0[L]) - AUFR[L] for L in LN])]; t = {"Wahlabsicht": float(sum((float(a0[L]) - AUFR[L]) ** 2 for L in LN))}
+        W.amt_setzen(_wahl.knessetwahl({L: float(a0[L]) for L in LN}, W.ANDERE_ANTEIL, []), W._START_LISTEN)
+        W.AMT_AKTIV[0] = True
+        a, _ = W.anteile_land(asc=NULL); r.append(3.0 * np.array([float(a[L]) - ZIEL[L] for L in LN])); t["Land"] = float(sum((float(a[L]) - ZIEL[L]) ** 2 for L in LN))
         for c, R in MM.STAEDTE.items():
             mix = {m: R["wb"] * D["regionen"][c]["anteile"][m] for m in MIL}
             s, _ = W.M.region(mix, ort=c); d = MM.anteile(s) - MM.anteile(np.array([R[L] for L in LN], float)); r.append(d); t["Stadt " + c] = float((d ** 2).sum())
         for k, R in MM.SEKTOREN.items():
             mix = {m: R["wb"] * f for m, f in MM.SEKTOR_MIX[k].items()}
             s, _ = W.M.region(mix, ort=k); d = MM.anteile(s) - MM.anteile(np.array([R[L] for L in LN], float)); r.append(d); t["Sektor " + k] = float((d ** 2).sum())
-        return a, r, t
+        return a, r, t, a0
     finally:
-        W.ASC_VERSATZ.clear(); W.ASC_VERSATZ.update(alt)
-def residuen(x): setzen(x); return np.concatenate(bild()[1])
-def zeige(n, a): print(f"{n:22}", " ".join(f"{L[:6]} {100 * float(a[L]):4.1f}" for L in LN), flush=True)
-zeige("echt", ZIEL); a0, r0, t0 = bild(); zeige("heute ohne Ausgangsw.", a0)
-x0 = np.clip(np.array([VG0[m].get(p, 0.0) for m, p in FREI]), LO, HI)
-setzen(x0); a1, r1, t1 = bild(); zeige("neue Regeln, alte Werte", a1)
-z0 = time.time(); res = least_squares(residuen, x0, bounds=(LO, HI), method="trf", diff_step=0.03, max_nfev=40, xtol=1e-4, ftol=1e-5)
-x = res.x; werte, w = setzen(x); a2, r2, t2 = bild(); zeige("geeicht", a2)
+        W.ASC_VERSATZ.clear(); W.ASC_VERSATZ.update(alt); W.AMT_AKTIV[0] = akt
+def residuen(x): setzen(x[:-1]); W.AMT_BETA = float(x[-1]); return np.concatenate(bild()[1])
+def zeige(n, a): print(f"{n:24}", " ".join(f"{L[:6]} {100 * float(a[L]):4.1f}" for L in LN), flush=True)
+zeige("echt", ZIEL); zeige("Wahlabsicht echt", AUFR); a0, r0, t0, w0 = bild(); zeige("heute Wahlabsicht", w0); zeige("heute mit Bonus", a0)
+BETA0 = float(W.AMT_BETA)
+x0 = np.concatenate([np.clip(np.array([VG0[m].get(p, 0.0) for m, p in FREI]), LO, HI), [BETA0]])
+LO = np.concatenate([LO, [0.5]]); HI = np.concatenate([HI, [4.0]])
+r1, t1 = np.concatenate(r0), t0
+z0 = time.time(); res = least_squares(residuen, x0, bounds=(LO, HI), method="trf", diff_step=0.03, max_nfev=60, xtol=1e-4, ftol=1e-5)
+xb = res.x; x = xb[:-1]; W.AMT_BETA = float(xb[-1]); werte, w = setzen(x); a2, r2, t2, w2 = bild(); zeige("geeicht Wahlabsicht", w2); zeige("geeicht mit Bonus", a2)
+r0 = [np.concatenate(r0)]; r1 = [r1]
+print("Stärke des strategischen Wählens", BETA0, "->", round(float(xb[-1]), 2))
 print(f"K {K}, {len(FREI)} freie Werte, Fehler {sum(float((q ** 2).sum()) for q in r0):.4f} -> {sum(float((q ** 2).sum()) for q in r1):.4f} -> {sum(float((q ** 2).sum()) for q in r2):.4f}, {res.nfev} Schritte, {time.time() - z0:.0f} s")
 for k in t0: print(f"  {k:28s} {t0[k]:.5f} -> {t2[k]:.5f}")
 print("Wert je Milieu und Partei (Wahlgeschichte, vorher, nachher, Grenzen)")
