@@ -1,0 +1,77 @@
+36 Läufe
+Dauer 764 s auf der Uhr, Rechenzeit aller Läufe zusammen 1505 s (bei 2 Prozessen ohne fremde Last etwa das Doppelte der Uhr), längster Lauf 78 s
+2015   rechts    echt  51  Lauf 10 %  48.0  Mitte  49.0  90 %  50.0  ok   Umfrage  52.0
+2015   arabisch  echt  13  Lauf 10 %  13.0  Mitte  13.0  90 %  13.0  ok   Umfrage  13.0
+2015   likud     echt  30  Lauf 10 %  27.0  Mitte  28.0  90 %  29.0  ok   Umfrage  30.0
+2015   haredim   echt  13  Lauf 10 %  13.0  Mitte  13.0  90 %  13.0  ok   Umfrage  13.0
+2019a  rechts    echt  56  Lauf 10 %  54.0  Mitte  58.0  90 %  62.5  ok   Umfrage  58.0
+2019a  arabisch  echt  10  Lauf 10 %  14.0  Mitte  14.0  90 %  15.0  NEIN   Umfrage  14.0
+2019a  likud     echt  35  Lauf 10 %  26.0  Mitte  32.0  90 %  37.0  ok   Umfrage  30.0
+2019a  haredim   echt  16  Lauf 10 %  14.0  Mitte  15.0  90 %  16.0  ok   Umfrage  15.0
+2019b  rechts    echt  55  Lauf 10 %  54.0  Mitte  57.0  90 %  61.5  ok   Umfrage  57.0
+2019b  arabisch  echt  13  Lauf 10 %  13.5  Mitte  14.0  90 %  15.0  NEIN   Umfrage  14.0
+2019b  likud     echt  32  Lauf 10 %  25.5  Mitte  30.0  90 %  34.5  ok   Umfrage  29.0
+2019b  haredim   echt  16  Lauf 10 %  14.0  Mitte  15.0  90 %  17.0  ok   Umfrage  15.5
+2020   rechts    echt  58  Lauf 10 %  53.0  Mitte  57.0  90 %  60.5  ok   Umfrage  56.0
+2020   arabisch  echt  15  Lauf 10 %  14.0  Mitte  15.0  90 %  15.0  ok   Umfrage  15.0
+2020   likud     echt  36  Lauf 10 %  22.0  Mitte  30.0  90 %  33.0  NEIN   Umfrage  27.5
+2020   haredim   echt  16  Lauf 10 %  14.5  Mitte  16.0  90 %  17.0  ok   Umfrage  16.0
+2021   rechts    echt  52  Lauf 10 %  51.0  Mitte  57.0  90 %  61.5  ok   Umfrage  56.0
+2021   arabisch  echt  10  Lauf 10 %  14.0  Mitte  15.0  90 %  17.0  NEIN   Umfrage  15.0
+2021   likud     echt  30  Lauf 10 %  21.5  Mitte  26.0  90 %  32.5  ok   Umfrage  25.0
+2021   haredim   echt  16  Lauf 10 %  15.0  Mitte  16.0  90 %  18.0  ok   Umfrage  17.0
+2022   rechts    echt  64  Lauf 10 %  52.5  Mitte  57.0  90 %  64.5  ok   Umfrage  57.0
+2022   arabisch  echt  10  Lauf 10 %  14.0  Mitte  15.0  90 %  17.0  NEIN   Umfrage  16.0
+2022   likud     echt  32  Lauf 10 %  18.5  Mitte  25.0  90 %  34.0  ok   Umfrage  23.5
+2022   haredim   echt  18  Lauf 10 %  15.0  Mitte  16.0  90 %  19.0  ok   Umfrage  17.0
+2026   rechts    echt  53  Lauf 10 %  50.5  Mitte  58.5  90 %  65.5  ok   Umfrage  57.0
+2026   arabisch  echt  19  Lauf 10 %  12.0  Mitte  15.0  90 %  17.0  NEIN   Umfrage  15.0
+2026   likud     echt  27  Lauf 10 %  15.5  Mitte  25.5  90 %  33.0  ok   Umfrage  23.0
+nicht im Band: 6
+Wahlen 2019 bis 2022, echt 5: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 4] NEIN
+Wahlen 2016 bis 2018, echt 0: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 3] ok
+Überfall der Hamas bis Ende 2025: 20 von 36 Läufen (Ziel Mehrheit, etwa 2 von 3), davon bis Ende 2023: 20 vereitelt: 16 ok
+Läufe mit Knessetwahl zwischen 17.03.2015 und 30.06.2018, echt 0: 12 von 36 (davon mit zweiter Wahl 2015: 1) (nur zur Auskunft, geprüft wird getrennt nach Block)
+Block der Startwahl (echt 61, Anspruch 60 bis 62): {58: 1, 59: 1, 60: 8, 61: 22, 62: 2, 63: 2} ok
+Block ab 61: Wahl bis Mitte 2018 in 9 von 26 Läufen (davon zweite Wahl 2015: 0) NEIN
+Block 60: zweite Wahl 2015 in 0 von 8 Läufen (Grenze ein Drittel), Wahl bis Mitte 2018 in 1, erste Regierung mit Yisrael Beiteinu in 0 ok
+Block unter 60: 2 Läufe, Wahl bis Mitte 2018 in 2
+   Block 60, erste Regierung: Regierung Likud+ZU+Kulanu (Versuch 1, im Amt ab 2015-03-30) 
+   Block 60, erste Regierung: Regierung Likud+ZU+Kulanu (Versuch 1, im Amt ab 2015-03-30) 
+   Block 60, erste Regierung: Regierung Likud+ZU+Kulanu (Versuch 2, im Amt ab 2015-04-13) 
+   Block 60, erste Regierung: Regierung Likud+ZU+Kulanu (Versuch 1, im Amt ab 2015-03-30) 
+   Block 60, erste Regierung: Regierung Likud+ZU+Kulanu (Versuch 2, im Amt ab 2015-04-13) 
+   Block 60, erste Regierung: Regierung Likud+ZU+Kulanu (Versuch 1, im Amt ab 2015-03-30) 
+   Block 60, erste Regierung: Regierung Likud+ZU+Kulanu (Versuch 2, im Amt ab 2015-04-13) 
+   Block 60, erste Regierung: Regierung Likud+ZU+Kulanu (Versuch 1, im Amt ab 2015-03-30) 
+Wahlen 2015 bis 2026, echt 7: [3, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 6, 6, 6, 6, 6, 6, 6, 6, 6, 7, 7, 8, 8, 9, 9] ok
+Rotation: 17 von 36 ok
+Regierung ohne Likud: 1 von 36 NEIN
+Mittepartei über 30 Sitze 2019 bis 2020: 0 von 36 NEIN
+Abspaltungen je Lauf: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2]
+Sitze, die sich bis 2026 vom Likud abspalten, je Lauf (echt 2020 Sa'ar mit 5 Abgeordneten): [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 5]
+Ministerpräsident 2022: ['Likud', 'Likud', 'Likud', 'Likud', 'Likud', 'Likud', 'Likud', 'Likud', 'Likud', 'Likud', 'Likud', 'Likud', 'Likud', 'Likud', 'Likud', 'Likud', 'Likud', 'Likud', 'Likud', 'Likud', 'Likud', 'Likud', 'Likud', 'Likud', 'Likud', 'Likud', 'Likud', 'Likud', 'Likud', 'Likud', 'Likud', 'Likud', 'Likud', 'Likud', 'Shas', 'YB']
+Unruhen je Lauf 2015 bis 2026: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 3, 3, 3, 4, 5, 6, 8]
+Unruhen je Milieu, Summe aller Läufe: {'Arabische Bürger': 54, 'Nationalreligiöse': 1}
+Stürze von Parteichefs je Lauf: [0, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4, 4, 4, 4, 5, 6, 7, 12]
+Netanyahu gestürzt: 5 von 36 ok
+ohne Sitz 2019a (höchstens ein Viertel der Läufe): Likud 0 Yesh Atid 0 Awoda 0 Shas 0 UTJ 0 Yisrael Beiteinu 1 Meretz 1 Tkuma 0 Otzma 13! Hadash 0 Ra'am 0
+   davor in einer anderen Partei aufgegangen 2019a: 
+ohne Sitz 2022 (höchstens ein Viertel der Läufe): Likud 0 Yesh Atid 0 Awoda 0 Shas 0 UTJ 0 Yisrael Beiteinu 0 Meretz 1 Tkuma 1 Otzma 1 Hadash 0 Ra'am 0
+   davor in einer anderen Partei aufgegangen 2022: Yisrael Beiteinu 1 Meretz 2
+ohne Sitz 2026 (höchstens ein Viertel der Läufe): Likud 0 Yesh Atid 0 Awoda 0 Shas 0 UTJ 0 Yisrael Beiteinu 2 Meretz 1 Tkuma 0 Otzma 4 Hadash 0 Ra'am 3
+   davor in einer anderen Partei aufgegangen 2026: Yesh Atid 1 Awoda 1 Yisrael Beiteinu 6 Meretz 3 Tkuma 1 Otzma 4 Hadash 1
+Weg von Meretz bis 2022: {'bleibt eigenständig': 34, 'schließt sich Hatnua an': 1, 'schließt sich Yesh Atid an': 1}
+Weg von Yesh Atid bis 2022: {'bleibt eigenständig': 35, 'schließt sich Likud an': 1}
+Weg von Tkuma bis 2022: {'bleibt eigenständig': 36}
+Weg von Otzma bis 2022: {'bleibt eigenständig': 36}
+Weg von Kulanu bis 2022: {'bleibt eigenständig': 26, 'schließt sich Likud an': 9, 'schließt sich Yisrael Beiteinu an': 1}
+Weg von Hatnua bis 2022: {'bleibt eigenständig': 36}
+An der Hürde gescheitert 2016 bis 2026: 53 Listen in 158 Wahlen, davon allein angetreten 24, darunter mit Umfrage über der Hürde beim Ereignis Listen 7
+   je Partei allein: {'Partei Bennett': 11, 'Meretz': 4, 'Yachad': 2, 'Otzma': 1, "Ra'am": 1, 'Partei Danon': 1, 'Kulanu': 1, 'Yisrael Beiteinu': 1}
+Rotation vereinbart 22 mal in 174 Regierungen (echt 2 von 4 bis 2022), davon in der Startregierung 2015: 4 von 36 Läufen (echt keine)
+Austritte und Rauswürfe von Partnern je Lauf: 6.8 | Proteste wegen Kennzahlen je Lauf: {'arbeitslos': 0.1, 'inflation': 2.2, 'sicherheit': 37.9, 'wohnen': 10.4} | wegen Beschlüssen: 12.7
+Sicherheitslage im Mittel der Regionen (0 ruhig, 100 Krieg), Mitte der Läufe: {'2015': 33.4, '2019a': 53.95, '2019b': 52.15, '2020': 52.7, '2021': 54.900000000000006, '2022': 64.35, '2026': 60.7}
+Stimmen 2019a, Mitte der Läufe in %: rechts 48.4, Haredim 12.2, unter der Hürde rechts 0.0, Mitte-links 0.3, arabisch 0.0, übrige 1.5
+Stimmen 2022, Mitte der Läufe in %: rechts 46.7, Haredim 13.2, unter der Hürde rechts 0.0, Mitte-links 0.3, arabisch 0.0, übrige 1.5
+Stichtag 2019a, erste Knessetwahl 2019 in 26 von 36 Läufen, davon vor dem 1. Juli: 2 (echt 9. April, vorgezogen)

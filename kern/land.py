@@ -498,6 +498,10 @@ def _alt_aerger(s, staerke, ort):
 # sie still auf (Doc, 2015 hielt die Hamas still und rüstete auf), darüber bereitet sie zwei Jahre vor und schlägt zu, sobald sie stark
 # genug ist. Kein Datum. Zum Start nur die Hamas (Ü, Aufbau nach dem Krieg 2014, Plan nach dem Mai 2021, Überfall Oktober 2023)
 UEB_SOLL = {"Hamas": float(os.environ.get("KT_SOLL", "52"))}
+# 167 (BS, von Pascal entschieden, Wert S). Auch die Hisbollah hat eine Sollstärke und bereitet darüber einen Überfall vor (Vorbild der
+# Plan der Radwan-Einheit zur Eroberung Galiläas, die Tunnel dafür deckte Israel im Dezember 2018 auf). Darunter hält sie still, wie
+# an der Nordgrenze 2006 bis 2023. Gegenprobe kein Krieg mit der Hisbollah 2015 bis 2023. Schalter KT_AUS=soll_hisbollah
+if "soll_hisbollah" not in os.environ.get("KT_AUS", ""): UEB_SOLL["Hisbollah"] = float(os.environ.get("KT_SOLL_H", "70"))
 UEB_VERLUST = 0.3    # (S) Anteil der Fähigkeit, den ein aufgedeckter Plan kostet
 AKT_ZURUECK = 0.25   # (S) Anteil der sichtbaren Aktivität während der Vorbereitung
 TARNUNG = 0.75       # (S) Wirkung der Aufklärung gegen eine Einheit, die sich zurückhält
@@ -529,6 +533,8 @@ def zwischenfaelle(s, rnd):
             gross = s.sperre.get(("gross", e)); be = s.bedrohung[e]; jetzt = False
             if be.get("geplant"):
                 if s.datum >= be["vorb_bis"]: jetzt = True; be.pop("geplant", None); be.pop("vorb_bis", None)
+            elif e in UEB_SOLL and haelt_zurueck(s, e) and "soll_hisbollah" not in os.environ.get("KT_AUS", ""):
+                pass   # 167 (BS). Eine Einheit mit Sollstärke, die stillhält (Aufbau oder Vorbereitung des Überfalls), beschließt keinen großen Anschlag
             elif (not gross or s.datum >= gross) and B > 40 and rnd.random() < 0.01 * (B - 40) / 52:
                 # der Entschluss fällt wie bisher, der Schlag kommt nach der Vorbereitung, in der sich die Einheit zurückhält
                 if _zur: be["geplant"] = True; be["vorb_bis"] = s.datum + datetime.timedelta(weeks=VORB_WOCHEN)

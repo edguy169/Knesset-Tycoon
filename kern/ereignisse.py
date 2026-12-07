@@ -143,13 +143,13 @@ def plan_2025(s): friedensinitiative(s, "Plan der USA für Gaza")
 
 OKT7_VORB = 104   # (S) Wochen Vorbereitung vor dem Überfall
 OKT7_REST = 0.1   # (S) Rest an Überraschung, auch bei höchster Aufklärung
-def okt7_chance(s):
+def okt7_chance(s, e="Hamas"):
     """Änderung 151 (Entscheidung AY 2). Chance, dass der Überfall die Aufklärung überrascht. Voll bis Aufklärung 45, fällt bis 81
     auf den Rest von 10 % (S). Es zählt die Aufklärung gegen die Hamas, also gemindert, solange sie sich zurückhält. Doc, Aufklärung
     ist keine Garantie, ein Rest an Überraschung bleibt immer."""
     import os
     if "okt7_chance" in os.environ.get("KT_AUS", ""): return 1.0 if s.land["aufklaerung"] < 75 else 0.0
-    return max(OKT7_REST, min(1.0, (85.0 - LD.aufklaerung_gegen(s, "Hamas")) / 40.0))
+    return max(OKT7_REST, min(1.0, (85.0 - LD.aufklaerung_gegen(s, e)) / 40.0))
 def ueberfall_woche(s):
     """159 (BC und BD, von Pascal entschieden). Der Überfall hat kein Datum mehr. Jede Woche geprüft. Eine Einheit mit Sollstärke
     (land.UEB_SOLL) beginnt die Vorbereitung, sobald ihre Fähigkeit die Sollstärke erreicht, und hält sich dabei zurück. Nach zwei
@@ -164,20 +164,24 @@ def ueberfall_woche(s):
             continue
         if not b.get("vorb_seit"): b["vorb_seit"] = s.datum
         if (s.datum - b["vorb_seit"]).days < 7 * OKT7_VORB or LD.bedrohung(s, e) < 55 or (E and E["ziel"] == e): continue
-        p_ = okt7_chance(s); s.status["okt7_p"] = round(p_, 2)   # vor dem Ende des Zurückhaltens gerechnet
+        p_ = okt7_chance(s, e)   # vor dem Ende des Zurückhaltens gerechnet
+        if e == "Hamas": s.status["okt7_p"] = round(p_, 2)
         b.pop("vorb", None); b.pop("vorb_seit", None)
         if s.zufall.random() < p_:
             st = 100.0
             s.melde(f"Überfall der {e}, Stärke 100, Entführungen"); LD._anschlag_aerger(s, st, e)
             for m in LD.MIL:
                 if m != "Arabische Bürger": s.reize.append([m, -0.15 * st, "regierung", 0.0, 1.0])
-            s.versagen_bis = s.datum + datetime.timedelta(days=365); s.status["okt7"] = s.datum
-            if LD.bedrohung(s, "Hisbollah") >= 50:
+            s.versagen_bis = s.datum + datetime.timedelta(days=365)
+            if e == "Hamas": s.status["okt7"] = s.datum
+            else: s.status["ueberfall_" + e] = s.datum   # 167 (BS)
+            if e == "Hamas" and LD.bedrohung(s, "Hisbollah") >= 50:
                 LD.reiz_bedrohung(s, "Hisbollah", 15); s.status["zweite_front"] = True; s.melde("Hisbollah eröffnet eine zweite Front")
         else:
             # aufgedeckt, wie ein vereitelter großer Anschlag (Freude 0,1 mal Stärke, halbiert in 3 Wochen), dazu der Verlust an Fähigkeit
             b["basis"] *= 1.0 - LD.UEB_VERLUST
-            s.melde(f"Überfall der {e} vereitelt"); s.status["okt7_vereitelt"] = s.datum; s.status["okt7_versuche"] = s.status.get("okt7_versuche", 0) + 1
+            s.melde(f"Überfall der {e} vereitelt")
+            if e == "Hamas": s.status["okt7_vereitelt"] = s.datum; s.status["okt7_versuche"] = s.status.get("okt7_versuche", 0) + 1
             for m in LD.MIL:
                 if m != "Arabische Bürger": s.reize.append([m, 10.0, "regierung", 0.0, 3 / 52])
 

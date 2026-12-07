@@ -132,6 +132,12 @@ _VM = [[2, 0, 0, -1, -1, 0, -1, 1], [0, 2, 2, 0, -1, 0, -2, 1], [0, 2, 2, 1, 1, 
 VERHAELTNIS = {(a, b): _VM[i][j] for i, a in enumerate(_MK) for j, b in enumerate(_MK)}
 
 
+def _verwandt(D, m, f):
+    """168 (BV) verwandtes Milieu eines Flügels oder None."""
+    import os
+    if "fluegel_verwandt" in os.environ.get("KT_AUS", ""): return None
+    fl = D["fluegel"][m]
+    return fl[f].get("verwandt") if f < len(fl) else None
 def verhaeltnis(m, a, p, anpassen=True):
     """Verhältnis einer Wählergruppe zu einer Partei, Mittel über deren Zielmilieus, angepasst nach Anteil."""
     w = []
@@ -216,7 +222,7 @@ class Modell:
         # zu vergleichen, werden je Achse die 3 Stützstellen gerechnet und in derselben Reihenfolge zusammengezählt (gleiches Ergebnis)
         ax = np.zeros((G, F, 5, 3)); wts = np.zeros((G, N)); c_ax = np.zeros((G, F, 5)); sd_ax = np.zeros((G, F, 5))
         lim = np.full((G, 5), np.inf)
-        wvec = np.zeros((G, 5))
+        wvec = np.zeros((G, 5)); wvf = np.zeros((G, F, 5))
         for g, (m, a) in enumerate(GRUPPEN):
             _sf = (sdf or {}).get(m, 1.0)
             sd_rand_, sd_kern_ = (P["sd_rand"] * _sf, P["sd_kern"] * _sf) if sdf else (P["sd_rand"], P["sd_kern"])
@@ -242,12 +248,14 @@ class Modell:
                         if x == "W" and SD_W[0]: sd = w * SD_W[0]
                     c_ax[g, f, i] = c; sd_ax[g, f, i] = sd
                     wvec[g, i] = D["gewichte"][m][x] / 100 * P.get("imp_" + x, 1.0)
+                    # 168 (BV) ein Flügel mit verwandtem Milieu gewichtet die Achsen wie dieses
+                    wvf[g, f, i] = D["gewichte"][_verwandt(D, m, f) or m][x] / 100 * P.get("imp_" + x, 1.0)
                 wts[g, 243 * f:243 * (f + 1)] = _WTS() * (fl["anteil"] if f < len(FL[m]) else 0.0)
         ax = np.clip(c_ax[:, :, :, None] + sd_ax[:, :, :, None] * GH_X, -100, 100)   # Laufzeit: alle Stützstellen in einem Schritt
         pos = np.array([[D["positionen"][p][x] for x in ACH] for p in PARTEIEN])  # (P,5)
         Pn_ = len(PARTEIEN)
         d1 = np.abs(ax[:, :, None, :, :] - pos[None, None, :, :, None])  # (G,F,P,5,3)
-        t1_ = (d1 / 100) ** 2 * wvec[:, None, None, :, None]
+        t1_ = (d1 / 100) ** 2 * wvf[:, :, None, :, None]
         okx = d1 <= lim[:, None, None, :, None]
         form = [(G, F, Pn_, 3, 1, 1, 1, 1), (G, F, Pn_, 1, 3, 1, 1, 1), (G, F, Pn_, 1, 1, 3, 1, 1), (G, F, Pn_, 1, 1, 1, 3, 1), (G, F, Pn_, 1, 1, 1, 1, 3)]
         summe_ = t1_[:, :, :, 0, :].reshape(form[0]) + t1_[:, :, :, 1, :].reshape(form[1])
@@ -288,6 +296,7 @@ class Modell:
         return ki
 
     def _rest(self, P, issue, ok, ki, wts, okany=None, ohne_punkte=False):
+        issue_arg = issue
         D = self.D
         tau = np.array([P["tau_" + a] for (m, a) in GRUPPEN])
         cw = np.array([P["cw_" + a] for (m, a) in GRUPPEN])
@@ -385,8 +394,31 @@ class Modell:
         ok_any = (bleibt & okany) | offen
         if ohne_punkte: ok = None   # der Aufrufer braucht die Stützstellen nicht (Ausnahme-Wähler, waehler.setze_listen)
         else:
+            ok_geo = ok
             ok = ok & bleibt[:, :, None]
             if offen.any(): ok[offen] = True
+            # 168 (BV, von Pascal entschieden). Ein Flügel kann ein verwandtes Milieu nennen. Seine Wähler haben dann zu den Parteien
+            # das Verhältnis dieses Milieus (Vorauswahl und Abzug bei negativem Verhältnis) und gewichten die Achsen wie dieses.
+            # Bindung, Kerninteressen, Kandidat und Rat bleiben die des eigenen Milieus. Allgemein, zum Start nennt nur der nationale
+            # Rand der Ultraorthodoxen die Nationalreligiösen. Schalter KT_AUS=fluegel_verwandt
+            for g, (m, a) in enumerate(GRUPPEN):
+                for f_ in range(min(len(self.D["fluegel"][m]), ok.shape[2] // 243)):
+                    m2 = _verwandt(self.D, m, f_)
+                    if not m2: continue
+                    r2 = np.array([verhaeltnis(m2, a, p, P.get("rel_anpassen", True)) for p in PARTEIEN])
+                    th = (P["rel_grenze_anteil"][a] if P.get("rel_grenze_anteil") else P.get("rel_grenze"))
+                    g2 = (r2 > th) if th is not None else np.ones(len(PARTEIEN), bool)
+                    for l in range(len(LN)):   # eine gemeinsame Liste fällt, wenn ein Partner aus der Vorauswahl fällt
+                        js = [j for j in range(len(PARTEIEN)) if P_LISTE[j] == l]
+                        if len(js) > 1 and not g2[js].all(): g2[js] = False
+                    sl = slice(243 * f_, 243 * (f_ + 1))
+                    ok[g, :, sl] = ok_geo[g, :, sl] & (~aus_[g] & ~auf_[g] & g2)[:, None]
+                    if auf_[g].any(): ok[g, auf_[g] & g2, sl] = True
+                    d_ = (P.get("lam_rel", 0.0) or 0.0) * (r2 - rel[g]) + (P.get("lam_neg", 0.0) or 0.0) * (np.minimum(r2, 0.0) - np.minimum(rel[g], 0.0))
+                    if np.abs(d_).max() > 0:
+                        if issue is issue_arg: issue = issue.copy()
+                        issue[g, :, sl] = issue[g, :, sl] + d_[:, None]
+                    ok_any[g] = ok_any[g] | ok[g].any(-1)
             # 161 (C 1) im Flügel, der dem Rat folgt, kommen nur Parteien mit Rat in Frage (Ra'am wirkt nicht auf diese Wähler)
             if RAT:
                 for g, (m, a) in enumerate(GRUPPEN):

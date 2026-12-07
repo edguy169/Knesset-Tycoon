@@ -37,7 +37,7 @@ RAT_FLUEGEL_AN = "rat_fluegel" not in (os.environ.get("KT_AUS") or "").split(","
 if RAT_FLUEGEL_AN:
     E["A"]["fluegel/Ultraorthodoxe"] = [
         {"name": "Hauptströmung", "anteil": 0.95, "richtung": {"W": 0, "R": 1, "S": 0, "F": 0, "N": 0}, "teil": {"S": [0.0, 0.75], "N": [0.0, 0.75]}},
-        {"name": "Nationaler Rand", "anteil": 0.05, "richtung": {"W": 0, "R": 1, "S": 1, "F": 0, "N": 1}, "teil": {"S": [0.75, 1.0], "N": [0.75, 1.0]}}]
+        {"name": "Nationaler Rand", "anteil": 0.05, "richtung": {"W": 0, "R": 1, "S": 1, "F": 0, "N": 1}, "teil": {"S": [0.75, 1.0], "N": [0.75, 1.0]}, "verwandt": "Nationalreligiöse"}]
 M = Modell(aendern(D0, E["A"]))
 def vorb(PP, ohne_punkte=False):
     # Streuung je Milieu. Laufzeit: die Geometrie rechnet jede Gruppe gleich mit ihrem Faktor (vorher das ganze Modell je Faktor).
