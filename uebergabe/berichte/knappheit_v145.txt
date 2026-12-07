@@ -1,0 +1,44 @@
+Lauf Knappheit  Bewerber 1 und 2 (Chance)                  Lager A / B Sitze   Likud ohne / mit Bonus   kleine Rechte ohne / mit   rechts unter der Hürde ohne / mit   größte Mitte
+  0    0.90    Likud 0.72, Partei Gantz 0.69                  52 / 39           25.0 / 30.0             24 / 22                 0.0 / 0.0                    17
+  1    0.72    Likud 0.88, Awoda 0.39                         53 / 35           26.0 / 32.0             21 / 19                 0.0 / 0.0                    12
+  2    0.83    Likud 0.64, Awoda 0.39                         55 / 34           21.0 / 25.0             25 / 23                 0.0 / 0.0                    13
+  3    0.71    Likud 0.73, Yesh Atid 0.57                     57 / 33           26.0 / 30.0             12 / 11                 0.0 / 0.0                    16
+  4    0.80    Partei Gantz 0.72, Likud 0.62                  54 / 35           26.0 / 29.0             11 / 10                 0.0 / 0.0                    17
+  5    0.94    Likud 0.88, Awoda 0.44                         35 / 43           22.0 / 28.0             14 / 13                 2.7 / 2.2                    17
+  6    0.65    Yesh Atid 0.50, Awoda 0.45                     61 / 28           19.0 / 21.0             25 / 24                 0.0 / 0.0                    12
+  7    0.85    Yesh Atid 0.49, Likud 0.48                     56 / 34           21.0 / 24.0             11 / 11                 2.9 / 2.7                    15
+  8    0.63    Likud 0.79, Yesh Atid 0.47                     58 / 33           21.0 / 26.0             18 / 16                 0.0 / 0.0                    15
+  9    0.76    Likud 0.92, Partei Gantz 0.59                  58 / 35           30.0 / 37.0             10 / 9                  0.0 / 0.0                    12
+ 10    0.70    Likud 0.56, Partei Gantz 0.43                  56 / 32           21.0 / 24.0             14 / 14                 3.1 / 2.8                    11
+ 11    0.59    Likud 0.79, Awoda 0.78                         59 / 33           28.0 / 32.0             12 / 11                 0.0 / 0.0                    20
+ 12    0.86    Likud 0.79, Awoda 0.65                         54 / 34           24.0 / 30.0             21 / 19                 0.0 / 0.0                    19
+ 13    0.63    Likud 0.84, Yesh Atid 0.64                     57 / 29           25.0 / 31.0             16 / 15                 0.0 / 0.0                    14
+ 14    0.70    Likud 0.68, Partei Gantz 0.41                  53 / 34           23.0 / 27.0             13 / 12                 0.0 / 0.0                    11
+ 15    0.97    Likud 0.78, Partei Gantz 0.68                  48 / 40           24.0 / 31.0             22 / 19                 0.0 / 0.0                    18
+ 16    0.82    Likud 0.76, Awoda 0.43                         55 / 35           23.0 / 28.0             24 / 21                 0.0 / 0.0                    13
+ 17    0.80    Awoda 0.90, Likud 0.81                         56 / 35           25.0 / 31.0             10 / 9                  0.0 / 0.0                    25
+ 18    0.90    Partei Gantz 0.70, Likud 0.66                  53 / 35           22.0 / 26.0             17 / 16                 0.0 / 0.0                    18
+ 19    0.91    Yesh Atid 0.76, Yisrael Beitei 0.57            49 / 33           13.3 / 12.6             21 / 21                 0.0 / 0.0                    19
+ 20    0.78    Likud 0.79, Yesh Atid 0.50                     57 / 32           25.0 / 30.0             14 / 12                 0.0 / 0.0                    14
+ 21    0.71    Likud 0.86, Awoda 0.47                         58 / 32           25.0 / 31.0             15 / 13                 0.0 / 0.0                    13
+ 22    0.54    Awoda 0.67, Likud 0.60                         61 / 25           17.0 / 21.0             22 / 17                 0.0 / 3.2                    15
+ 23    0.78    Likud 0.88, Yesh Atid 0.64                     51 / 36           23.0 / 29.0             16 / 14                 0.0 / 0.0                    17
+ 24    0.79    Likud 0.88, Partei Gantz 0.45                  55 / 34           27.0 / 34.0             12 / 10                 0.0 / 0.0                    11
+ 25    0.68    Likud 0.68, Yesh Atid 0.51                     58 / 32           25.0 / 29.0             17 / 16                 0.0 / 0.0                    14
+ 26    0.55    Likud 0.78, Awoda 0.66                         60 / 31           23.0 / 27.0             14 / 13                 0.0 / 0.0                    18
+ 27    0.75    Yesh Atid 0.58, Likud 0.47                     56 / 33           22.0 / 24.0             12 / 12                 0.0 / 0.0                    16
+ 28    0.23    Yisrael Beitei 1.00, Likud 0.46                72 / 18           17.0 / 18.0             16 / 16                 0.0 / 0.0                    18
+ 29    0.55    Likud 0.69, Yesh Atid 0.60                     60 / 30           25.0 / 29.0             18 / 16                 0.0 / 0.0                    14
+ 30    0.28    Jüdisches Heim 1.00, Partei Gantz 0.43         71 / 12           23.0 / 24.0             17 / 18                 0.0 / 0.0                    16
+ 31    0.65    Likud 0.85, Yesh Atid 0.72                     59 / 30           28.0 / 34.0             12 / 11                 0.0 / 0.0                    17
+ 32    1.00    Likud 0.85, Yesh Atid 0.74                     49 / 43           23.0 / 30.0             15 / 13                 0.0 / 0.0                    21
+ 33    0.99    Jüdisches Heim 0.70, Partei Gantz 0.68         39 / 43           18.2 / 17.5             18 / 20                 0.0 / 0.0                    19
+ 34    0.97    Likud 0.79, Partei Gantz 0.49                  50 / 41           27.0 / 35.0             10 / 8                  3.3 / 2.7                    14
+ 35    0.80    Likud 0.88, Partei Gantz 0.55                  54 / 35           26.0 / 31.0             11 / 9                  0.0 / 0.0                    16
+
+36 Läufe, unten, Mitte, oben. Knappheit 0.548, 0.775, 0.97 | Chance des Ersten 0.583, 0.785, 0.897 | Lager A 49, 56, 61 | Lager B 28, 34, 41
+Likud ohne Bonus 18.2, 24, 27 | mit Bonus 21, 29, 34 | Bonus in Sitzen 1, 5, 7
+kleine Rechte ohne Bonus 11, 16, 24 | mit Bonus 9, 14, 21 | rechts unter der Hürde in % ohne 0.0, 0.0, 2.66 | mit 0.0, 0.0, 2.67
+   Knappheit 0 bis 0.5: 2 Läufe, Bonus des Likud Mitte 1, Likud mit Bonus Mitte 24, größte Liste der Mitte 18
+   Knappheit 0.5 bis 0.8: 21 Läufe, Bonus des Likud Mitte 4, Likud mit Bonus Mitte 29, größte Liste der Mitte 14
+   Knappheit 0.8 bis 1.01: 13 Läufe, Bonus des Likud Mitte 5, Likud mit Bonus Mitte 28, größte Liste der Mitte 17

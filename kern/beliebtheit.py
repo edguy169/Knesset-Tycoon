@@ -4,7 +4,11 @@ Grenzen 1 bis 99 und höchstens 40 vom Ruhewert. Alle Werte (S) wie im Doc."""
 import sys
 from . import waehler as W
 
-RUHE_START = {"Avigdor Lieberman": 65.0}   # v338 (Lücke 98) eigener Ruhewert neben dem Startwert (Doc)
+import os as _os_r
+# 155 (Folgeauftrag zu v21, Punkt 2 b, Wert S, gebaut und markiert). Lapids Beliebtheit 45 vom Januar 2015 ist der Tiefpunkt nach
+# 21 Monaten als Finanzminister, sein Ruhewert liegt höher (60). In der Opposition erholt er sich wie echt 2016 und 2017. Vorher
+# blieb er bei 45, sein Ansehen lag unter 50 und Yesh Atid in den Umfragen 2016 bis 2018 bei 12 bis 14 Sitzen (echt 21 bis 23)
+RUHE_START = {"Avigdor Lieberman": 65.0, "Yair Lapid": float(_os_r.environ.get("KT_LAPID", "60"))}   # v338 (Lücke 98) eigener Ruhewert neben dem Startwert (Doc)
 
 def neu(s):
     for p in s.politiker:

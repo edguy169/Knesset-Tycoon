@@ -141,6 +141,12 @@ if AKT and FIX_UT is not None: UT[:] = FIX_UT
 
 X = json.load(open(os.path.join(_DATEN, "exakt_ar2.json"), encoding="utf-8"))
 VG = np.array([X["vg"].get(m, {}).get(p, 0.0) for m, p in PAARE])
+# Versuch zu 155 (Folgeauftrag zu v21, Punkt 2 b, hinter dem Schalter KT_AN=bindung_alter, gilt nicht). Die Bindung wächst nach der Regel des Docs ein Viertel
+# des Wegs je Wahl. Eine Partei, die vor 2015 erst n Knessetwahlen mit Sitzen hinter sich hat, kann zum Start höchstens 1 − 0,75 hoch n
+# ihrer Obergrenze haben. Die Eichung der Startbindung setzte dagegen in jeder Zelle die stärkste Partei auf die Obergrenze, Yesh Atid
+# (gegründet 2012, eine Wahl) stand in der Liberalen Mitte bei allen drei Anteilen auf 100 %. Eine neue Partei der Mitte hatte dort
+# deshalb fast keine Chance, obwohl gerade diese Wähler seit 2003 von Shinui zu Kadima zu Yesh Atid gewandert sind (Ü)
+WAHLEN_VOR_2015 = {"Yesh Atid": 1, "Kulanu": 0}   # (Ü) gegründet 2012 und 2014. Angewandt nach dem Laden der Bindung je Zelle
 # Bindung je Gruppe und Flügel (Folgeauftrag zu v7, Punkt 2, Entscheidung offen). VG bleibt die Bindung des Milieus an die Partei
 # (Mittel über Anteile und Flügel nach ihrem Gewicht), BIND_FL hält je Milieu und Partei den Faktor je Anteil und Flügel.
 # Wert in der Zelle = VG mal Faktor, höchstens 1 (Anteil an der Obergrenze 50, 80, 100)
@@ -169,6 +175,9 @@ def fl_setzen(m, p, w):
     else: BIND_FL.pop((m, p), None)
 for _m, _d in X.get("vg_fluegel", {}).items():
     for _p, _w in _d.items(): fl_setzen(_m, _p, _w)
+if "bindung_alter" in (os.environ.get("KT_AN") or "").split(","):   # nur zum Vergleich, gilt nicht (Frage BK im Bericht v22)
+    for _m, _p in list(PAARE):
+        if _p in WAHLEN_VOR_2015: fl_setzen(_m, _p, fl_werte(_m, _p) * (1.0 - 0.75 ** WAHLEN_VOR_2015[_p]))
 ASC_START = {L: 0.0 for L in LN}   # von null aus geeicht (kleinster Wert, der 2015 trifft), nicht mehr vom alten Stand aus
 
 ASC_AKTUELL = None   # Ausgangswerte der aktuellen Listen
@@ -178,7 +187,8 @@ ZUSATZ = None   # Nutzen je Gruppe und Partei aus der Laune, gesetzt vom Modul m
 # Ministerpräsidenten stellen kann (strategisches Wählen, Cox 1997, Israel 2015). Chance auf das Amt hat jede Liste der letzten öffentlichen
 # Umfrage, Sitze zum Quadrat durch die Summe der Quadrate (Ü). Jede Partei, die für eine Gruppe in Frage kommt, bekommt dort Beta mal
 # ihre Chance. Gebunden an Lage und Position, nicht an eine Partei
-AMT_BETA = 1.0  # (S) Folgeauftrag zu v9: mit dem Bonus je Lager und nach Anteil neu gesetzt. Abgetastet 0,8 bis 3, die Summe der Quadrate der Ausgangswerte ist bei 2 am kleinsten (4,98), ab 1,1 fällt Meretz ohne Ausgangswert unter die Hürde (feste Prüfung), bei 1,0 3,31 %. Vorher 1,18, geeicht an den Nationalreligiösen 2015
+import os as _os_beta
+AMT_BETA = float(_os_beta.environ.get("KT_AMT_BETA", "1.0"))  # (S, KT_AMT_BETA nur für Messungen) Folgeauftrag zu v9: mit dem Bonus je Lager und nach Anteil neu gesetzt. Abgetastet 0,8 bis 3, die Summe der Quadrate der Ausgangswerte ist bei 2 am kleinsten (4,98), ab 1,1 fällt Meretz ohne Ausgangswert unter die Hürde (feste Prüfung), bei 1,0 3,31 %. Vorher 1,18, geeicht an den Nationalreligiösen 2015
 AMT_KNAPP = [1.0]; AMT_KNAPP_START = [1.0]   # v338 (Befund 112) 4 mal a mal (1 minus a), a Anteil der Ersten an den Quadraten der beiden Stärksten
 AMT_KAND = []    # [(Partei, Chance), ...] je Liste, die Partei an der Spitze der Liste
 import os as _osw

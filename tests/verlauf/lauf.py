@@ -41,6 +41,14 @@ def stand(s):
         try:
             W.AMT_AKTIV[0] = True; aw, _ = W.anteile_land()
             out["wahl"] = _zaehlen(dict(aw), listen, A)
+            # Folgeauftrag zu v21, Punkt 2 a. Knappheit, Chance der Bewerber, Lager und die Wahlabsicht ganz ohne den Bonus für das Amt
+            out["amt"] = {"knapp": round(float(W.AMT_KNAPP[0]), 3), "kand": [(p, round(float(c), 3)) for p, c in W.AMT_KAND[:5]],
+                          "lager": {"+".join(listen.get(L, [L])): x for L, x in W.AMT_LAGER.items()}}
+            beta = W.AMT_BETA
+            try:
+                W.AMT_BETA = 0.0; a0, _ = W.anteile_land()
+                out["amt"]["ohne"] = _zaehlen(dict(a0), listen, A)
+            finally: W.AMT_BETA = beta
         finally:
             W.AMT_AKTIV[0] = akt; W.M.R = R_alt
     else: out["wahl"] = {k: v for k, v in out.items() if k != "mp"}
@@ -78,7 +86,9 @@ def main(sw):
     herkunft0 = {p_["name"]: p_["partei"] for p_ in s.politiker}; chefs_alt = {p_["partei"]: p_["name"] for p_ in s.politiker if p_.get("chef") and p_["partei"]}
     neue_chefs = []; mind = {}; letzte_partei = {p_["name"]: p_["partei"] for p_ in s.politiker if p_["partei"]}; wechsel = []
     messA = []; reiheA = []
-    while s.datum < D(2026, 12, 28):
+    # nur für Messungen, VERLAUF_BIS=2019-04-16 beendet den Lauf früher (die Auswertung des ganzen Verlaufs gilt dann nicht)
+    ende_ = D(*map(int, os.environ["VERLAUF_BIS"].split("-"))) if os.environ.get("VERLAUF_BIS") else D(2026, 12, 28)
+    while s.datum < ende_:
         for p_ in s.politiker:
             if p_["partei"] and p_["status"] == "aktiv":   # Parteiwechsel (Folgeauftrag zu v12, M), auch über eine Zeit ohne Partei
                 v_ = letzte_partei.get(p_["name"])
