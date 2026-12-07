@@ -2318,3 +2318,23 @@ Im ersten Halbjahr 2017 fehlen Yesh Atid 11 Sitze, zu viel haben Likud 3, Kulanu
 | Nationalreligiöse, kompromisslos | Tkuma vor Jüdischem Heim | Jüdisches Heim 48,0, Tkuma 37,7 | IDI zur Wahl 2021, Nationalharedim wählten Religiösen Zionismus zu 42 % und Yamina zu 4 %, die übrigen Nationalreligiösen Yamina 31, Religiösen Zionismus 28, Likud 23 | Erwartung belegt, Fehler im Modell, offen |
 | Nationalreligiöse, pragmatisch | Jüdisches Heim vor Likud | Likud 37,0, Jüdisches Heim 29,5 | 2015 wechselten rechte Wähler in den letzten Tagen strategisch zum Likud (FiveThirtyEight, Uvdot-Studie in der Jerusalem Post), in den Siedlungen lag das Jüdische Heim nur noch knapp vor dem Likud (Jerusalem Post), 2021 wählten 23 % aller Nationalreligiösen Likud | Erwartung nicht belegt. Vorschlag, die Zelle verlangt nur, dass beide zusammen vorn liegen und höchstens 15 Punkte auseinander |
 | Traditionelle, Nationaler Flügel | Jüdisches Heim wächst zum harten Ende | 3,2, 0,9, 1,2 %, Likud 95 % der Kompromisslosen | JPPI, 47 % der wenig religiösen und 55 % der religiösen Traditionellen wählten Likud. IDI 2021, bei den religiösen Traditionellen Shas 10 % und Religiöser Zionismus 7 % | Erwartung nicht belegt. Vorschlag, das harte Ende dieses Flügels ist der Likud selbst, geprüft wird Likud gegen Kulanu |
+
+## 144 Stimmteilungsabkommen der Startwahl 2015 sind Startdaten (von Pascal entschieden, AP)
+
+Abschnitt Startszenario, Zeile „Listen“.
+
+Suchen „Stimmteilungsabkommen kommen wie immer beim Ereignis 2 Wochen vor der Wahl.“
+
+Ersetzen durch „Die Stimmteilungsabkommen der Startwahl sind Startdaten wie die Listen (Likud mit Jüdischem Heim, Yisrael Beiteinu mit Kulanu, Zionistische Union mit Meretz, Shas mit UTJ, ohne Abkommen bleiben die Vereinte Liste und Yesh Atid). Computerparteien schließen sie beim Ereignis 2 Wochen vor der Wahl genau so ab. Eine Partei des Spielers entscheidet selbst, ihr echtes Paar ist dann frei.“
+
+Abschnitt Startdaten, Zeile „Stimmteilungsabkommen der Startwahl“.
+
+Suchen „nur für den Rechentest, damit die Restsitze stimmen. 2015 Likud mit Jüdischem Heim“
+
+Ersetzen durch „Startdaten, sie gelten im Spiel für die Startwahl (siehe Startszenario, Listen). 2015 Likud mit Jüdischem Heim“
+
+Warum. Nach der Regel schlossen die Parteien 2015 andere Paare als echt (Likud mit Kulanu in 26 von 36 Läufen, Union mit Yesh Atid in 30), das kostete den Block in einem Teil der Läufe den 61. Sitz. Die echten Paare sind belegt wie die Listen. Schalter KT_AUS=abkommen_start.
+
+## 145 test_richtung nach Entscheidung AR (von Pascal entschieden, ohne Doc-Text)
+
+Der Test ist geändert, die Belege aus 143 stehen im Kopf von tests/test_richtung.py. Pragmatische Nationalreligiöse, verlangt wird nur, dass Likud und Jüdisches Heim die beiden stärksten sind. Traditionelle im Nationalen Flügel, das harte Ende ist der Likud, geprüft wird Likud bei den Kompromisslosen stärker als bei den Pragmatischen. Kompromisslose Nationalreligiöse bleibt wie bisher (Tkuma und Jüdisches Heim höchstens 10 Punkte auseinander, beide vor Otzma, Otzma vor Likud).

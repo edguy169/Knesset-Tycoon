@@ -9,6 +9,7 @@ Zweiter Teil, wer wählt wen (Erwartung von Pascal, Folgeauftrag zu v7, Punkt 4)
 Aufruf: PYTHONHASHSEED=0 python3 uebergabe/diag/richtung_pruefung.py [-v]   (Rückgabewert 1 bei einer Umkehrung)"""
 import sys, os
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", ".."))
+AUSSEN_FEST = {("Traditionelle", "Nationaler Flügel"): "Likud"}
 def pruefen(laut=False):
     from kern import waehler as W, spiel
     import kern.modell as MM
@@ -40,6 +41,9 @@ def pruefen(laut=False):
             sc = {p: sum(fl["richtung"][x] * D["gewichte"][m][x] * D["positionen"][p][x] for x in MM.ACH) / 100 for p in da}
             if len(da) < 2 or not any(fl["richtung"].values()): continue
             aus, gem = max(da, key=sc.get), min(da, key=sc.get)
+            # Entscheidung AR von Pascal (7. Dezember 2026, Belege in Änderung 143 und im Kopf von tests/test_richtung.py): das harte Ende
+            # der Traditionellen im Nationalen Flügel ist der Likud selbst, nicht eine religiöse Partei
+            if AUSSEN_FEST.get((m, fl["name"])) in da: aus = AUSSEN_FEST[(m, fl["name"])]
             ok_a = sh[aus]["kompr"] > sh[aus]["prag"]; ok_g = sh[gem]["prag"] > sh[gem]["kompr"]
             z = f"{m:20s} {fl['name']:16s} außen {aus:16s} prag {sh[aus]['prag']:5.1f} prinz {sh[aus]['prinz']:5.1f} kompr {sh[aus]['kompr']:5.1f} {'ok  ' if ok_a else 'UMKEHRUNG'} | gemäßigt {gem:16s} prag {sh[gem]['prag']:5.1f} prinz {sh[gem]['prinz']:5.1f} kompr {sh[gem]['kompr']:5.1f} {'ok' if ok_g else 'UMKEHRUNG'}"
             zeilen.append(z)
@@ -75,7 +79,8 @@ def wer_waehlt_wen(W, MM, R):
     d = fluegel(Z, "Liberale Mitte")
     pruef("Liberale Mitte, Yesh Atid vorn, Hatnua vor Meretz und Likud", max(d, key=d.get) == "Yesh Atid" and d["Hatnua"] > max(d["Meretz"], d["Likud"]), kurz(d, ["Yesh Atid", "Hatnua", "Meretz", "Likud", "Awoda", "Kulanu"]))
     JH, TK, LI, OT = "Jüdisches Heim", "Tkuma", "Likud", "Otzma"
-    d = gruppe(NR, "prag"); pruef("Nationalreligiöse pragmatisch", d[JH] > d[LI] > d[TK] and d[OT] <= 0.5 * d[TK], kurz(d, [JH, LI, TK, OT]))
+    # Entscheidung AR von Pascal (7. Dezember 2026): die Zelle verlangt nur, dass Likud und Jüdisches Heim beide vorn liegen
+    d = gruppe(NR, "prag"); pruef("Nationalreligiöse pragmatisch, Likud und Jüdisches Heim vorn", set(sorted(d, key=d.get)[-2:]) == {JH, LI}, kurz(d, [JH, LI, TK, OT]))
     d = gruppe(NR, "prinz"); pruef("Nationalreligiöse prinzipientreu", d[JH] > d[TK] and d[TK] >= d[LI] - 2.0 and d[OT] <= 0.75 * min(d[TK], d[LI]), kurz(d, [JH, TK, LI, OT]))
     d = gruppe(NR, "kompr"); pruef("Nationalreligiöse kompromisslos", abs(d[TK] - d[JH]) <= 10.0 and min(d[TK], d[JH]) > d[OT] > d[LI] and d[LI] <= 10.0, kurz(d, [TK, JH, OT, LI]))
     # Entscheidung von Pascal vom 6. Dezember 2026 (zu Bericht v8): gemessen wird bei den kompromisslosen Kahanisten

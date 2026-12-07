@@ -187,6 +187,7 @@ def main(sw):
     res["likud_struktur"] = [x[0] + " " + x[1][:90] for x in s.chronik if "Likud" in x[1] and any(k in x[1] for k in ("schließt sich", "fusioniert", "verzichtet", "löst sich auf", "stürzt", "Richtung"))]
     res["milieu_listen"] = {m: sorted(((L, round(d.get(m, 0) / 1000)) for L, d in (getattr(s, "wahl_milieu", {}) or {}).items()), key=lambda z: -z[1])[:4]
                             for m in ("Säkulares Zentrum", "Säkulare Peripherie", "Traditionelle", "Nationalreligiöse", "Ultraorthodoxe", "Russischsprachige", "Arabische Bürger")}
+    import time as _t; res["rechenzeit"] = round(_t.process_time(), 1)   # Rechenzeit des Laufs ohne Wartezeit, trennt den Code von der Last der Maschine
     json.dump(res, open(f"/tmp/verlauf/{sw}.json", "w"), ensure_ascii=False)
 
 if __name__ == "__main__":

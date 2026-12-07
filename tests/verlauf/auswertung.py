@@ -8,6 +8,10 @@ R = [json.load(open(f)) for f in sorted(glob.glob("/tmp/verlauf/*.json"))]
 def q(v, p):
     v = sorted(v); i = (len(v) - 1) * p; lo = int(i); return v[lo] + (v[min(lo + 1, len(v) - 1)] - v[lo]) * (i - lo)
 print(f"{len(R)} Läufe")
+if all("rechenzeit" in r for r in R):
+    import os
+    dauer = open("/tmp/verlauf/dauer.txt").read().strip() if os.path.exists("/tmp/verlauf/dauer.txt") else "?"
+    print(f"Dauer {dauer} s auf der Uhr, Rechenzeit aller Läufe zusammen {sum(r['rechenzeit'] for r in R):.0f} s (bei 2 Prozessen ohne fremde Last etwa das Doppelte der Uhr), längster Lauf {max(r['rechenzeit'] for r in R):.0f} s")
 # Verglichen wird die Wahlabsicht, als wäre am echten Wahltag Wahl (mit dem Bonus für das Amt des Regierungschefs). Die Spalte
 # Umfrage zeigt daneben die Mitte der aufrichtigen Umfrage zwischen den Wahlen
 nein = 0

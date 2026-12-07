@@ -171,6 +171,15 @@ def ereignis_stimmteilung(s):
     paare = B.stimmteilung([list(ps) for ps in listen.values() if all(p in V for p in ps)])
     name = {tuple(ps): n for n, ps in listen.items()}
     s.abkommen = [(name.get(tuple(A_)), name.get(tuple(B_))) for A_, B_ in paare if tuple(A_) in name and tuple(B_) in name]
+    # Änderung 144 (Entscheidung AP von Pascal, 7. Dezember 2026): vor der Startwahl 2015 sind die echten Abkommen Startdaten wie die
+    # Listen. Computerparteien schließen sie beim Ereignis so ab, eine Partei des Spielers kann abweichen (ihr Paar bleibt dann frei,
+    # sie entscheidet selbst). Schalter KT_AUS=abkommen_start
+    import os as _os
+    if not getattr(s, "listen", None) and "abkommen_start" not in _os.environ.get("KT_AUS", ""):
+        sp = getattr(s, "spieler_partei", None)
+        fest = [(a, b) for a, b in W.ABKOMMEN if a in listen and b in listen and sp not in listen[a] and sp not in listen[b]]
+        belegt = {x for ab in fest for x in ab}
+        s.abkommen = fest + [(a, b) for a, b in s.abkommen if sp is not None and a not in belegt and b not in belegt and (sp in listen[a] or sp in listen[b])]
     if s.abkommen: s.melde("Stimmteilungsabkommen: " + ", ".join(f"{a} und {b}" for a, b in s.abkommen))
 
 SPITZE = {}   # v338 (Lücke 270) Liste (sortiert) -> Partei, die die Spitze bekommt
