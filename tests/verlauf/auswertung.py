@@ -76,7 +76,7 @@ print(f"Netanyahu gestürzt: {n} von {len(R)}", "ok" if n <= 0.25 * len(R) else 
 FEHLT = ("Likud", "Yesh Atid", "Awoda", "Shas", "UTJ", "Yisrael Beiteinu", "Meretz", "Tkuma", "Otzma", "Hadash", "Ra'am")
 # Eine Partei, die sich einer anderen angeschlossen, mit ihr fusioniert oder gegen eine Zusage auf die Wahl verzichtet hat, ist nicht
 # verschwunden, sie ist in der anderen aufgegangen (echt Kulanu 2019 im Likud, Meretz 2024 in den Demokraten). Sie zählt eigens
-_TAG = {"2019a": "2019-04-09", "2022": "2022-11-01", "2026": "2026-10-27"}
+_TAG = {"2019a": "2019-12-31", "2022": "2022-11-01", "2026": "2026-10-27"}
 def _auf(r, p, tag):
     # Ein Verzicht gilt nur für die eine Wahl, er steht am Stichtag im Feld verzicht und zählt dort wie eine gemeinsame Liste
     return any(z[11:].startswith(p + " ") and z[:10] <= tag and "löst sich auf" not in z and "verzichtet" not in z for z in r.get("schicksal", []))
@@ -84,8 +84,8 @@ for t in ("2019a", "2022", "2026"):
     ohne = {p: [r for r in R if t in r and not any(p in k.split("+") for k in r[t].get("wahl", r[t])["listen"]) and p not in r[t].get("verzicht", [])] for p in FEHLT}
     vz = {p: sum(1 for r in R if t in r and p in r[t].get("verzicht", [])) for p in FEHLT}
     if any(vz.values()): print(f"   Verzicht mit sicheren Plätzen am Stichtag {t} (zählt wie eine gemeinsame Liste):", " ".join(f"{p} {n}" for p, n in vz.items() if n))
-    f = {p: sum(1 for r in rs if not _auf(r, p, _TAG[t])) for p, rs in ohne.items()}
-    a = {p: sum(1 for r in rs if _auf(r, p, _TAG[t])) for p, rs in ohne.items()}
+    f = {p: sum(1 for r in rs if not _auf(r, p, r[t].get("wahltag") or _TAG[t])) for p, rs in ohne.items()}
+    a = {p: sum(1 for r in rs if _auf(r, p, r[t].get("wahltag") or _TAG[t])) for p, rs in ohne.items()}
     print(f"ohne Sitz {t} (höchstens ein Viertel der Läufe):", " ".join(f"{p} {n}{'' if n <= 0.25 * len(R) else '!'}" for p, n in f.items()))
     print(f"   davor in einer anderen Partei aufgegangen {t}:", " ".join(f"{p} {n}" for p, n in a.items() if n))
 
@@ -113,3 +113,6 @@ print("Sicherheitslage im Mittel der Regionen (0 ruhig, 100 Krieg), Mitte der L�
 for t in ("2019a", "2022"):
     rr = [r[t].get("wahl", r[t]) for r in R if t in r and "anteil" in r[t].get("wahl", r[t])]
     if rr: print(f"Stimmen {t}, Mitte der Läufe in %: rechts {q([x['anteil']['rechts'] for x in rr], .5):.1f}, Haredim {q([x['anteil']['haredim'] for x in rr], .5):.1f}, unter der Hürde rechts {q([x['unter']['rechts'] for x in rr], .5):.1f}, Mitte-links {q([x['unter']['mitte'] for x in rr], .5):.1f}, arabisch {q([x['unter']['arabisch'] for x in rr], .5):.1f}, übrige {rr[0]['unter']['andere']:.1f}")
+# Folgeauftrag zu v22. Der Stichtag 2019a ist die erste Knessetwahl 2019 (gezähltes Ergebnis), ohne Wahl 2019 die Wahlabsicht am Jahresende
+_wt = [r["2019a"].get("wahltag") for r in R if "2019a" in r]
+print("Stichtag 2019a, erste Knessetwahl 2019 in", sum(1 for x in _wt if x), "von", len(R), "Läufen, davon vor dem 1. Juli:", sum(1 for x in _wt if x and x < "2019-07-01"), "(echt 9. April, vorgezogen)")

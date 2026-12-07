@@ -3,7 +3,7 @@ import sys, os, json, datetime
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 from kern import spiel, waehler as W, wahl
 D = datetime.date
-TAGE = {"2015": D(2015, 3, 17), "2019a": D(2019, 4, 9), "2019b": D(2019, 9, 17), "2020": D(2020, 3, 2), "2021": D(2021, 3, 23),
+TAGE = {"2015": D(2015, 3, 17), "2019a": D(2019, 12, 31), "2019b": D(2019, 9, 17), "2020": D(2020, 3, 2), "2021": D(2021, 3, 23),
         "2022": D(2022, 11, 1), "2026": D(2026, 10, 27)}
 RECHTS = {"Likud", "Shas", "UTJ", "Jüdisches Heim", "Tkuma", "Otzma"}
 ARAB = {"Hadash", "Ra'am", "Balad", "Ta'al"}
@@ -132,6 +132,17 @@ def main(sw):
             for L_, d_ in _wm0.items():
                 if L_ in (getattr(s, "wahl_anteile", None) or {}): wtag.append([str(s.datum), L_, round(100 * sum(d_.values()) / _t0 * (1 - W.ANDERE_ANTEIL), 2), round(100 * s.wahl_anteile[L_] * (1 - W.ANDERE_ANTEIL), 2)])
             nw = wz; wm = getattr(s, "wahl_anteile", None) or {}   # gezähltes Ergebnis mit dem Zufall am Wahltag
+            # Folgeauftrag zu v22 (BL, von Pascal entschieden). Der Stichtag April 2019 wird an der ersten Knessetwahl 2019 gemessen, mit
+            # dem gezählten Ergebnis. Seit dem Wahltermin nach Gesetz (156) läuft im April 2019 meist kein Wahlkampf. Gibt es 2019
+            # keine Wahl, gilt die Wahlabsicht am Jahresende 2019
+            if "2019a" not in res and s.datum.year == 2019 and wm:
+                try:
+                    _A = sys.modules["abgeleitet"]; _o = _zaehlen(dict(wm), getattr(s, "listen", None) or W._START_LISTEN, _A)
+                    _o["wahl"] = dict(_o); _o["mp"] = (s.regierung.get("koalition") or ("keine",))[0]; _o["wahltag"] = str(s.datum)
+                    _o["verzicht"] = sorted(getattr(s, "verzicht", None) or [])
+                    _o["lage"] = round(sum(s.lage.values()) / max(1, len(s.lage)), 1) if getattr(s, "lage", None) else None
+                    res["2019a"] = _o
+                except Exception as _e: res["2019a_fehler"] = repr(_e)[:200]
             unter.append([str(s.datum), round(100 * (W.ANDERE_ANTEIL + sum(v * (1 - W.ANDERE_ANTEIL) for v in wm.values() if 100 * v * (1 - W.ANDERE_ANTEIL) < 3.25)), 2)])
             for L, d in wm.items():
                 a_ = 100 * d * (1 - W.ANDERE_ANTEIL)

@@ -662,6 +662,14 @@ def woche(s, rnd):
 # ---- Militäreinsatz (Verteidigung) ----
 WERTE = {"Zurückhaltung": (60, -10, -60, -85), "begrenzt": (100, 60, 40, -60), "groß": (140, 140, 65, -10),
          "Kontrolle": (180, 150, 110, 80)}   # v338 (Lücke 45) Kontrolle nur für Gaza und den Libanon
+# 166 (BL, von Pascal entschieden, Werte S). Eine rechte Regierung beantwortet eine Raketenrunde mittlerer Stärke mit einer Waffenruhe.
+# Der Likud (Sicherheit 65) hält bis etwa Anlass 34 zurück, wählt bis etwa 49 begrenzt und darüber groß. Dafür reichen die Werte der
+# Zurückhaltung allein nicht (jede Partei nimmt die nächstgelegene Option, bei 30 lag begrenzt mit 60 fast auf dem Likud), geändert
+# sind vier Werte: Zurückhaltung bei 30 und 50 von −10 und −60 auf 55 und −20, begrenzt bei 30 und 50 von 60 und 40 auf 100 und 60.
+# Vorbild 2018 und 2019, etwa zehn Runden endeten mit einer Waffenruhe. Yisrael Beiteinu (75) will ab Anlass 31 begrenzt und das
+# Jüdische Heim (80) immer, daher der Ärger aus 158. Schalter KT_AUS=waffenruhe_mitte
+if "waffenruhe_mitte" not in os.environ.get("KT_AUS", ""):
+    WERTE["Zurückhaltung"] = (60, 55, -20, -85); WERTE["begrenzt"] = (100, 100, 60, -60)
 # v338 (Lücke 45) Erwartete Verluste je Woche nach Ziel und Umfang (S, nach der Tabelle 2006 bis 2014), gewürfelt
 VERLUSTE = {("Hamas", "begrenzt"): 0.5, ("Hamas", "groß"): 10, ("Hamas", "Kontrolle"): 3, ("Hisbollah", "begrenzt"): 1,
             ("Hisbollah", "groß"): 25, ("Hisbollah", "Kontrolle"): 2, ("Judäa und Samaria", "begrenzt"): 0.3,

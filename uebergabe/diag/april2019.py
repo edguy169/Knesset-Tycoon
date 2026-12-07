@@ -21,7 +21,7 @@ for r in R:
     unter_r.append((w.get("unter") or {}).get("rechts", 0.0))
     zehut.append(sum(n for k, n in L.items() if "Zehut" in k)); kulanu.append(sum(n for k, n in L.items() if k == "Kulanu")); yb.append(sum(n for k, n in L.items() if k == "Yisrael Beiteinu"))
     likud.append(sum(n for k, n in L.items() if k == "Likud")); ya_allein += [n for k, n in L.items() if k == "Yesh Atid"]
-print(f"{len(R)} Läufe, Stichtag 9. April 2019, unten, Mitte, oben (10, 50, 90 %)")
+print(f"{len(R)} Läufe, erste Knessetwahl 2019 (seit v153, vorher Wahlabsicht am 9. April 2019), unten, Mitte, oben (10, 50, 90 %)")
 print("Gantz allein, Sitze:", band(allein), "| auf Liste mit Yesh Atid:", band(mit_ya), "| andere Liste:", len(mit_and), sorted(mit_and, key=lambda x: -x[1])[:6], "| ohne Liste Gantz:", ohne)
 print("Arbeitspartei neben der Liste Gantz mit Yesh Atid:", band(awoda_neben), "| Yesh Atid allein:", band(ya_allein))
 print("Likud allein:", band(likud), "| Listen rechts vom Likud (Jüdisches Heim, Tkuma, Otzma, Yachad, Zehut):", band(rechts_l), "| davon Zehut mit Sitz in", sum(1 for z in zehut if z), "Läufen")
