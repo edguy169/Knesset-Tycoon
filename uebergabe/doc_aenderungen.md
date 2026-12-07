@@ -2474,3 +2474,23 @@ Abschnitt Milieus, Flügel, Ultraorthodoxe. Neuer Text. Die Ultraorthodoxen habe
 Abschnitt Vom Wähler zur Partei, Rat. Suchen „prinzipientreue und kompromisslose Ultraorthodoxe wählen nur Parteien mit Rat“. Ersetzen „die Hauptströmung der Ultraorthodoxen wählt mit allen drei Anteilen nur Parteien mit Rat, der nationale Rand folgt dem Rat nicht. Ob ein Wähler einem Rat folgt, hängt am Flügel, die Anteile regeln nur Schmerzgrenze, Gewicht des Kandidaten und Abbau des Grolls“. Dasselbe gilt für den Wechsel zwischen Räten nur über die Bindung und für die gemeinsame Liste. Im nationalen Rand ist die Bindung an Parteien mit Rat halb so stark (S).
 
 Warum. Entscheidung aus dem Folgeauftrag zu v19, Vorbild der Anteil für Religiösen Zionismus und Otzma unter den Haredim, 2021 4 % und 2022 7 %. Gemessen. Die Startwahl bleibt genau (36 Läufe, alle Listen im Mittel auf 0,15 Punkte). Der nationale Rand wächst bis 2025 von 5 auf 7 bis 10 %. Das Vorbild erreicht der Bau aber nicht, ohne Rat wählen 0,4 bis 0,7 % der Ultraorthodoxen statt 4 bis 7 %. Im nationalen Rand wählen nur die Pragmatischen frei (Likud 37 %, Jüdisches Heim 9 %, Tkuma 6 %, Otzma 4 %), Prinzipientreue und Kompromisslose bleiben bei Shas und UTJ. Zwei Dinge sperren sie. Das Verhältnis zu den Parteien wird je Milieu geführt (Ultraorthodoxe zu Tkuma und Otzma −1 bis −2), und die Schmerzgrenze rechnet mit den Gewichten des Milieus (Wirtschaft 25, Sicherheit 10, Nation 15), an der Wirtschaft scheitern Likud und Otzma. Frage BV im Bericht v22. Schalter KT_AUS=rat_fluegel.
+
+## 162 Gewicht der Ressorts, Amt des Ministerpräsidenten und Wunsch (von Pascal entschieden, BN, Umrechnung S)
+
+Abschnitt Koalition, Erwartung. Suchen „Jeder Partner erwartet seinen Sitzanteil an der Koalition mal das Gesamtgewicht von 20.“ Ersetzen „Jeder Partner erwartet seinen Sitzanteil an der Koalition mal das Gesamtgewicht von 24 (20 für die Ressorts, 4 für das Amt des Ministerpräsidenten). Das Amt zählt beim Kopf der Regierung mit 4 zu dem, was er hält. Der Kopf gibt in der Verhandlung kein Ressort mehr ab, wenn er damit mehr als 1 unter seine Erwartung fiele.“
+
+Abschnitt Wunschressorts. Neuer Satz am Ende. „Im Wunsch zählt auch das Gewicht des Ressorts, je Gewichtspunkt 3 Punkte (S) mal das Gewicht der Ämter beim Typ des Chefs (Karrierist 2, Egoist und Strippenzieher 1,5, Loyalist 1, Überzeugter und Volkstribun 0,5).“
+
+Warum. Vorher bezahlte der Kopf das Amt aus dem Topf der Ressorts, die große Koalition wurde dadurch für die Union zu billig. Im Wunsch gewann ein Ressort mit Gewicht 2 und vielen Gesetzen gegen Verteidigung mit 3. Gemessen am Ergebnis (36 Läufe bis Juli 2018). Startregierung 2015 echte Koalition in 23 Läufen, darin Finanzen 23 mal bei Kulanu, Bildung 23 mal beim Jüdischen Heim, Verteidigung 23 mal beim Likud. Yisrael Beiteinu trat in 2 Läufen über eine Erweiterung ein und bekam beide Male Verteidigung (echt Mai 2016). Der Fall 2021 (Finanzen bei Yisrael Beiteinu) kam in den kurzen Läufen nicht vor. Schalter KT_AUS=kopf_mp, kopf_topf, kopf_grenze, wunsch_gewicht.
+
+## 163 Wer Wahlen zur Knesset ablehnt (von Pascal entschieden, BT)
+
+Abschnitt Startdaten, Personen. Neue Eigenschaft „lehnt Wahlen zur Knesset ab“. Wer sie trägt, tritt keiner Partei bei, lässt sich nicht anwerben und gründet keine Partei. Zum Start trägt sie Raed Salah (Ü).
+
+Warum. Salah wurde in 2 bis 6 Läufen Chef von Ra'am. Er führt den nördlichen Zweig der Islamischen Bewegung, der die Wahlen zur Knesset seit der Spaltung 1996 boykottiert und im November 2015 verboten wurde. Schalter KT_AUS=knesset_nein.
+
+## 164 Ermittlung gegen den Ministerpräsidenten, Abzug bei den Partnern (von Pascal entschieden, BQ, Wert S)
+
+Abschnitt Skandale, Ermittlung. Suchen „die Partner verlieren 10 Zufriedenheit“. Ersetzen „die Partner verlieren 10 Zufriedenheit, bei einer Ermittlung gegen den Ministerpräsidenten 5 (S)“.
+
+Warum. Gegenprobe Februar 2018, die Polizei empfahl die Anklage, Kahlon und Bennett blieben. Gemessen in 36 Läufen bis Juli 2018, 28 davon mit Ermittlung gegen den Ministerpräsidenten. Binnen eines Jahres verlässt ein Partner die Koalition mit Abzug 10 in 3 Läufen, mit 5 in 2, mit 0 in 2. Läufe mit einer Wahl bis Mitte 2018 mit 10 7, mit 5 5, mit 0 5. Der Unterschied liegt im Zufall, alle drei Werte bestehen die Gegenprobe in etwa 9 von 10 Läufen. Gewählt 5, weil er die Regel erhält und nicht schlechter misst als 0. Messgröße KT_ERM_MP.

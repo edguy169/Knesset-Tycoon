@@ -275,10 +275,10 @@ def grollkosten(kopf, halter, combo=None):
         g += roh * UEBF[typ] * ANTF[ant]
     return g / 4 * (2 if CH[kopf]["typ"] == "Loyalist" else 1)
 KOPFG = next((float(a.split('=')[1]) for a in sys.argv if a.startswith('--kopfg=')), None)
-import os as _os_kg; KOPF_GRENZE = 'kopf_grenze' in (_os_kg.environ.get('KT_AN') or '').split(',')
+import os as _os_kg; KOPF_GRENZE = 'kopf_grenze' not in (_os_kg.environ.get('KT_AUS') or '').split(',')
 # Folgeauftrag zu v21, Punkt 4 (BE), Prüfung Schritt 2 d, nur mit KT_AN=kopf_mp,kopf_topf. Zählt das Amt des Ministerpräsidenten 4,
 # dann ist der Topf 24 und nicht 20, und jeder Anspruch ist Sitzanteil mal 24. Sonst zahlt der Kopf das Amt aus dem Topf der Ressorts
-TOPF = 20 + (KOPFG if (KOPFG is not None and 'kopf_topf' in (_os_kg.environ.get('KT_AN') or '').split(',')) else 0)
+TOPF = 20 + (KOPFG if (KOPFG is not None and 'kopf_topf' not in (_os_kg.environ.get('KT_AUS') or '').split(',')) else 0)
 HALB = float(next((a.split("=")[1] for a in sys.argv if a.startswith("--tolhalb=")), 0.5))
 def angeklagt(f):
     """Steht der Chef der Fraktion f unter Anklage (Doc Skandale, Stufe Anklage bis zum Urteil oder Vergleich)."""

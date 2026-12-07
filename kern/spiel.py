@@ -314,6 +314,7 @@ def _regierung_bilden(s):
     if r["combo"]: from . import buendnis; buendnis.zusagen_pruefen(s)   # v338 Zusagen aus Anschluss und Verzicht
     if r["combo"]: s.verdeckt_regierung = (s.datum, dict(regierung._V.VERDECKT_NEU))   # v338 (Lücke 172)
     if getattr(s, "chroniken", None) is not None and r["combo"]: s.chroniken["Regierungen"].append((s.datum.isoformat(), r["kopf"], tuple(r["combo"])))
+    if r["combo"]: s.__dict__.setdefault("ressort_log", []).append((s.datum.isoformat(), "Bildung", tuple(r["combo"]), (), dict(r.get("halter") or {})))   # nur Messung
     s.letzte_wahl = s.datum
     politiker.gruppen_sitze(s)   # v338 (Abweichung 92)
     if r["combo"]:

@@ -776,6 +776,7 @@ def nachverhandlung(s, erweitern=False, ohne=None):
         if s.regierung.get("kgesetz"): s.regierung.setdefault("kgesetz_warten", []).append(neu_kg)   # ein weiteres, nicht statt
         else: s.regierung["kgesetz"] = neu_kg
     s.melde(("Erweiterung, Regierung " if erweitern else "Nachverhandlung, Regierung ") + "+".join(c))
+    s.__dict__.setdefault("ressort_log", []).append((s.datum.isoformat(), "Erweiterung" if erweitern else "Nachverhandlung", tuple(c), tuple(neu), {r: h for r, h in halter.items()}))   # nur Messung
     from . import politiker; politiker.aemter(s)
     if getattr(s, "chroniken", None) is not None: s.chroniken["Regierungen"].append((s.datum.isoformat(), kopf, tuple(c)))
     return True

@@ -4,10 +4,11 @@ import sys, os, importlib
 REGELN = ["--zwei", "--wunschabzug", "--bwhalb", "--mp", "--aergerabstand", "--mitglieder", "--nachbessern", "--typgewichte",
           "--egoist", "--empf_alle", "--sondohnewunsch", "--typen_neu", "--gegner", "--einachse", "--schutz", "--reichweite",
           "--plan", "--uebel", "--hausgroll", "--schwesterbed", "--wunschanteil", "--kompromiss", "--poker"]
-# Folgeauftrag zu v20, AZ Schritt 2 a (Prüfung, noch nicht Regel). Das Amt des Ministerpräsidenten zählt mit Gewicht 4 gegen den Anteil
-# seiner Partei. Nur mit KT_AN=kopf_mp, Messung im Bericht v21
+# 162 (BN, von Pascal entschieden, Folgeauftrag zu v22). Das Amt des Ministerpräsidenten zählt mit Gewicht 4 gegen den Anteil seiner
+# Partei, alle Ansprüche zählen Sitzanteil mal 24 (Topf 20 plus das Amt), und der Kopf gibt in der Verhandlung nichts mehr ab, wenn
+# er damit mehr als 1 unter seinem Anspruch läge. Schalter KT_AUS=kopf_mp (alles), kopf_grenze, kopf_topf
 import os as _osr
-if "kopf_mp" in (_osr.environ.get("KT_AN") or "").split(","): REGELN = REGELN + ["--kopfg=4"]
+if "kopf_mp" not in (_osr.environ.get("KT_AUS") or "").split(","): REGELN = REGELN + ["--kopfg=4"]
 _alt = sys.argv
 sys.argv = ["vtest.py", "1"] + REGELN
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "vt"))

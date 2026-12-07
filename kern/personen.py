@@ -63,6 +63,7 @@ def _ziele(partei): return W._mm.ZIELMILIEUS.get(partei, []) if hasattr(W, "_mm"
 # Bezeq und Walla ab Dezember 2012 (Fall 4000), Ermittlung ab Dezember 2016. Deri, Ermittlung wegen Steuervergehen ab 2016, Vergleich 2022
 ALTLAST = ("Benjamin Netanyahu", "Aryeh Deri")
 ALTLAST_JAHR = 0.3   # (S)
+import os as _os_e; ERM_MP = float(_os_e.environ.get("KT_ERM_MP", "5"))   # (S)
 import os as _os_p; _AUS_P = set(filter(None, _os_p.environ.get("KT_AUS", "").split(",")))
 def skandale(s, rnd):
     from . import land as LD
@@ -110,7 +111,9 @@ def ermittlung(s, p, rnd):
     if MINISTER(p):
         from . import land as LD; LD._wichtig(s, "F", 0.15)   # v337 (Lücke 6) Korruptionsskandal in der Regierung (S)
         from . import milieus as _MI; _MI.stroemung(s, "F", -3)   # v338 (Lücke 27) Richtung liberal (S)
-    if p.get("partei"): _partner_zufriedenheit(s, p["partei"], -10)
+    # 164 (BQ, Folgeauftrag zu v22). Bei der Ermittlung gegen den Ministerpräsidenten verlieren die Partner ERM_MP statt 10 (S,
+    # gemessen mit 10, 5 und 0). Gegenprobe Februar 2018, die Polizei empfahl die Anklage, Kahlon und Bennett blieben
+    if p.get("partei"): _partner_zufriedenheit(s, p["partei"], -(ERM_MP if p.get("amt") == "Ministerpräsident" else 10))
 
 def anklage(s, p, v, rnd):
     v[1] = "Anklage"; v[2] = (s.datum + datetime.timedelta(days=rnd.randint(2 * 365, 4 * 365))).isoformat()

@@ -13,6 +13,10 @@ def fall(titel, kopf, combo):
         je = {}
         for res, h in halter.items(): je.setdefault(h, []).append(res)
         print(titel); print("   " + " | ".join(f"{f}: {', '.join(sorted(je.get(f, [])))}" for f in combo))
+        from kern import gesetze as GZ
+        for f in combo:
+            if f in ("YB", "JH", "Kulanu"):
+                w = GZ.ressortwert_in(f, tuple(combo))[1]; print("      Wunsch", f, V.CH[f]["typ"], ", ".join(f"{r[:8]} {x:.1f}" for r, x in sorted(w.items(), key=lambda z: -z[1])[:5]))
     except Exception as e: print(titel, "Fehler", repr(e)[:200])
 print("Schalter", os.environ.get("KT_AN", "keine"))
 fall("2016, Likud mit Kulanu, Jüdischem Heim, Shas, UTJ und Yisrael Beiteinu", "Likud", ["Likud", "Kulanu", "JH", "Shas", "UTJ", "YB"])

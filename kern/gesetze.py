@@ -108,6 +108,8 @@ def _rw_stand():
         from . import personen as _PE; _RW_PE[0] = _PE
     s = _RW_PE[0]._SPIEL[0] if getattr(_RW_PE[0], "_SPIEL", None) else None
     return s, (id(s), getattr(s, "datum", None), len(getattr(s, "erledigt", None) or {}))
+import os as _os_wg
+WUNSCH_GEW = float(_os_wg.environ.get("KT_WUNSCH_GEW", "3"))   # (S)
 def ressortwert_in(f, combo):
     """Ein Gesetz gibt einem Ressort nur Wert, wenn die Koalition es durchlassen würde (kein Partner rot oder schwarz), ein Ressort
     bricht kein Veto der Partner. Hat ein Partner Bedenken (orange), zählt es voll, dort braucht es das eigene Ressort (aus einem
@@ -147,8 +149,15 @@ def ressortwert_in(f, combo):
         if e["ressort"] in v: v[e["ressort"]] += w * fak
         if g in A.ZUSTIMMUNG: v[A.ZUSTIMMUNG[g]] += w * fak
         if A.finanz_zustimmung(g, d): v["Finanzen"] += w * fak   # Änderung 152 (AZ Schritt 1)
-    if A.WR_AUSNAHME.get(p) in v: v[A.WR_AUSNAHME[p]] = max(v.values()) + 0.01
     if not any(v.values()): return A.wunschressorts(p)   # alles blockiert, dann zählt der alte Wert (die Partei will trotzdem ein Amt)
+    # 162 (BN zweiter Teil, von Pascal entschieden, Umrechnung S). Das Gewicht des Ressorts zählt auch im Wunsch, WUNSCH_GEW Punkte je
+    # Gewichtspunkt mal Ämtergewicht des Chefs (Karrierist 2, Egoist und Strippenzieher 1,5, Loyalist 1, Überzeugter und Volkstribun
+    # 0,5). Vorher gewann ein Ressort mit Gewicht 2 und vielen Gesetzen gegen Verteidigung mit 3. Schalter KT_AUS=wunsch_gewicht
+    if WUNSCH_GEW and "wunsch_gewicht" not in os.environ.get("KT_AUS", ""):
+        try: ag = _V.TYPGEW[_V.CH[f]["typ"]][1]
+        except Exception: ag = 1.0
+        for r in v: v[r] += WUNSCH_GEW * A.GEWICHT.get(r, 1) * ag
+    if A.WR_AUSNAHME.get(p) in v: v[A.WR_AUSNAHME[p]] = max(v.values()) + 0.01
     # dritter Eintrag, der höchste Wert ohne Zusammenhang. Daran wird der Wert eines Ressorts gemessen, ein gesperrtes Gesetz macht
     # sein Ressort weniger wert und die anderen nicht wertvoller (sonst trat Yisrael Beiteinu 2015 in 4 von 6 Läufen statt UTJ ein)
     _RW_WERT[key] = (sorted(A.RESSORTS, key=lambda r: -v[r])[:3], v, _RW_GEW[p][1])

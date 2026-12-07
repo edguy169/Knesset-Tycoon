@@ -40,6 +40,7 @@ def gruend_fenster(s):
     if ab and ab[1] == t: return max(1, round(((t - datetime.timedelta(weeks=LISTEN_WOCHEN)) - ab[0]).days / 7))
     return 52 - LISTEN_WOCHEN
 import os as _os_; _AN = set(filter(None, _os_.environ.get("KT_AN", "").split(","))); _AUS = set(filter(None, _os_.environ.get("KT_AUS", "").split(",")))
+KNESSET_NEIN = ("Raed Salah",)
 def pw(p): return 3 * p["bek"] + 2 * p["bel"]
 def alter(s, p): return s.datum.year - p["jahrgang"]
 
@@ -49,6 +50,10 @@ def neu(s):
     for p in s.politiker:
         p["status"] = "ruhestand" if "Ruhestand" in p["name"] else "aktiv"; p["amt"] = None; p["chef"] = "Chef" in p["posten"] or "Ministerpräsident" in p["posten"]
         p["max_bek"] = p["bek"]; p["groll_partei"] = {}; p["groll_person"] = {}; p["fraktion"] = FRAKTION_DER_PARTEI.get(p["partei"])
+        # 163 (BT, von Pascal entschieden). Wer Wahlen zur Knesset ablehnt, tritt keiner Partei bei, lässt sich nicht anwerben und
+        # gründet keine. Zum Start Raed Salah (Ü, nördliche Islamische Bewegung, sie boykottiert die Wahlen seit der Spaltung 1996
+        # und ist seit November 2015 verboten). Schalter KT_AUS=knesset_nein
+        if p["name"] in KNESSET_NEIN: p["knesset_nein"] = True
         if "Bürgermeister" in p["posten"]: p["amt"] = "Bürgermeister"
         if "Staatspräsident" in p["posten"]: p["amt"] = "Staatspräsident"
         # v338 (Lücke 109) Startämter Januar 2015 aus der Personentabelle, Ministerpräsident, Minister und Oppositionsführer
@@ -160,7 +165,7 @@ def aemter(s):
             ress = gross3[:len(ke)] + [r for r in ress if r not in gross3[:len(ke)]] if ke else ress
             rang = ke + [p for p in rang if p not in ke] if ke else rang
         n_erw = round(sz.get(f, 0) / ges * 10) - (0 if f == koal[0] else 1)
-        if f == koal[0] and _V.KOPFG is not None: n_erw = max(1, round((sz.get(f, 0) / ges * 20 - _V.KOPFG) / 2))   # AZ 2 a (Prüfung, KT_AN=kopf_mp)
+        if f == koal[0] and _V.KOPFG is not None: n_erw = max(1, round((sz.get(f, 0) / ges * _V.TOPF - _V.KOPFG) / 2))   # AZ 2 a (Prüfung, KT_AN=kopf_mp)
         # v338 (Abweichung 62) Zusagen aus der Anwerbung werden zuerst erfüllt, wer dafür nach hinten rückt, kann übergangen sein
         zus0 = {z["person"] for z in getattr(s, "zusagen", []) if z.get("art") in ("Amt", "Ministeramt") and z.get("partner") == _V.HAUPT.get(f)}
         if zus0: rang = [p for p in rang if p["name"] in zus0] + [p for p in rang if p["name"] not in zus0]
@@ -794,6 +799,7 @@ def _sitz_bilanz(s, partei):
 
 def kann_gruenden(p):
     """Wie bei der Gründung durch Parteilose, Wert der eigenen Partei über 20 (siehe gruend_wert)."""
+    if p.get("knesset_nein") and "knesset_nein" not in _AUS: return False   # 163 (BT)
     return gruend_wert(p) > 20
 
 def herausforderungen(s, rnd):
@@ -853,7 +859,7 @@ def herausforderungen(s, rnd):
             if "chefwahl_alle" in _AUS:
                 feld = [ch, p]; sieger = p if abstimmung(s, partei, ch, p, rnd) else ch
             else:
-                # 154 (BJ) kommt es zur Wahl, treten alle an, die es nach ihrem Typ wollen (gebaut und markiert, Entscheidung offen).
+                # 154 (BJ) kommt es zur Wahl, treten alle an, die es nach ihrem Typ wollen (von Pascal entschieden, BO).
                 # Vorbild Arbeitspartei 2017, fünf Kandidaten, der Amtsinhaber Herzog schied in der ersten Runde aus
                 feld = [ch, p] + [x for x in kand if x is not ch and x is not p and _will(x) > 0]
                 sieger, _ant = vorsitzwahl(s, partei, feld, rnd, amt=ch)
@@ -1159,6 +1165,7 @@ SPANNE_TOL = 10.0
 def parteilos_gruendbar(p):
     """Bedingung der Gründung durch Parteilose, Bekanntheit ab 60, kein Loyalist, eine Wählergruppe, in deren Spanne er liegt."""
     if p["partei"] is not None or p["bek"] < GRUEND_BEK or p["typ"] == "Loyalist": return False
+    if p.get("knesset_nein") and "knesset_nein" not in _AUS: return False   # 163 (BT)
     return any(all(W.M.D["spannen"][m][ax][0] - SPANNE_TOL <= p["pos"][ax] <= W.M.D["spannen"][m][ax][1] + SPANNE_TOL for ax in "SNRWF") for m in W.M.D["spannen"])
 
 def gruendungen(s, rnd):
@@ -1415,6 +1422,9 @@ def gebunden(p): return bool(p.get("partei")) and p.get("gebunden") == p["partei
 
 GRENZE_POLITIKER = {"kern": {"prag": 60, "prinz": 40}, "neben": {"prag": 70, "prinz": 50}}   # (S) Entscheidung M
 def summe_beitritt(s, p, partei, angebot=0.0):
+    if p.get("knesset_nein") and "knesset_nein" not in _AUS: return None   # 163 (BT)
+    return _summe_beitritt(s, p, partei, angebot)
+def _summe_beitritt(s, p, partei, angebot=0.0):
     """v338 (Lücke 39, Doc Summe beim Beitritt). None heißt, er kommt nicht (Groll ab 30, Milieu −1 oder −2 außer Pragmatische)."""
     if partei not in A.POS or p["groll_partei"].get(partei, 0) >= 30: return None
     m = p["milieu"]; ziel = A.ZIEL.get(partei) or []
