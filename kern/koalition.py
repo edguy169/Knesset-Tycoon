@@ -3,6 +3,7 @@
 import datetime
 from .regierung import _V, FRAKTION_DER_LISTE
 from . import gesetze as GZ
+from . import waehler as _W
 
 def stufe(z, typ):
     if z >= 50: return 1
@@ -465,7 +466,7 @@ def wuerde_sprengen(s, r):
     tol = tuple(r.get("tolerierer") or ()); koal = tuple(r["combo"])
     s.regierung = {"kopf": r["kopf"], "koalition": koal, "ressorts": r.get("halter"), "tolerierer": tol, "ab": s.datum}
     s.zufrieden = {f: 60.0 for f in koal[1:]}; s.termine["knesset"] = s.datum + datetime.timedelta(days=4 * 365)
-    try: a = neuwahlanreiz(s)
+    try: a = neuwahlanreiz(s); roh_ = getattr(s, "anreiz_kopf_roh", 0.0)
     finally:
         s.regierung, s.zufrieden = alt_reg, alt_zuf
         if alt_t is None: s.termine.pop("knesset", None)
@@ -476,7 +477,8 @@ def wuerde_sprengen(s, r):
     wer = [q for q in koal[1:] + tol if a.get(q, 0) > 10 and ges - sz.get(q, 0) < 61]
     # Entscheidung V b, zweiter Teil (Folgeauftrag zu v16, Punkt 5). Im Notfall vergleicht der Ministerpräsident die Minderheit mit
     # einer Neuwahl nach seinem Neuwahlanreiz, über 10 zieht er die Neuwahl vor. Vorbild Mai 2019. Schalter KT_AUS=minderheit_neuwahl
-    if tol and not wer and a.get(koal[0], 0) > 10 and "minderheit_neuwahl" not in _W._os_aus(): wer = [koal[0]]
+    # Der Anreiz des Ministerpräsidenten ist mit Mehrheit bei 0 gedeckelt (Befund 119), hier zählt der Wert ohne Deckel
+    if tol and not wer and roh_ > 10 and "minderheit_neuwahl" not in _W._os_aus(): wer = [koal[0]]
     return wer
 
 def neuwahlanreiz(s):
@@ -571,6 +573,7 @@ def neuwahlanreiz(s):
         # v338 (Befund 124, Entscheidung 4.12.) ohne Mehrheit sucht er zuerst neue Partner, erst nach 12 Wochen erfolgloser
         # Nachverhandlung will er Neuwahlen (S)
         seit_ = s.regierung.get("minderheit_seit") or s.datum
+        if f == kopf: s.anreiz_kopf_roh = (gewinn - verlust) * rest   # ohne die Deckelung, für V b zweiter Teil in wuerde_sprengen
         if f == kopf and (mehrheit >= 61 or (s.datum - seit_).days < 84): out[f] = min(0.0, (gewinn - verlust) * rest); continue
         out[f] = (gewinn - verlust) * rest
     return out
