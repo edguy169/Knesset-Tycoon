@@ -1,0 +1,34 @@
+36 Läufe. Überfall bis Ende 2025 in 21 Läufen, Daten ['2023-10-09', '2023-10-09', '2023-10-09', '2023-10-09', '2023-10-09', '2023-10-09', '2023-10-09', '2023-10-09', '2023-10-09', '2023-10-09', '2023-10-09', '2023-10-09', '2024-04-08', '2024-04-08', '2024-04-08', '2024-04-08', '2024-10-07', '2024-10-07', '2025-04-07', '2025-10-06', '2025-10-06']
+Versuche 94 {'kam': 21, 'Bedrohung unter 55': 64, 'aufgedeckt und vereitelt': 9}
+beim ersten Versuch (Oktober 2023): Bedrohung 33.6, 54.5, 71.8 | Aufklärung 71.8, 78.2, 81.1 | Budget der Nachrichtendienste in Schritten von 10 % seit dem Start {0.0: 3, 1.0: 5, 2.0: 8, 3.0: 3, 4.0: 8, 5.0: 9} | Chance der Überraschung 0.6, 0.66, 0.78
+   in den 12 Monaten vor dem ersten Versuch, Anschlagswellen: Mittel 0.1, Läufe mit mindestens einem 2
+   in den 12 Monaten vor dem ersten Versuch, Raketenrunden: Mittel 0.7, Läufe mit mindestens einem 18
+   in den 12 Monaten vor dem ersten Versuch, große Anschläge: Mittel 0.1, Läufe mit mindestens einem 3
+   in den 12 Monaten vor dem ersten Versuch, vereitelte große Anschläge: Mittel 0.0, Läufe mit mindestens einem 1
+   in den 12 Monaten vor dem ersten Versuch, Meldungen zu Einsätzen gegen die Hamas (Beginn und Ende): Mittel 3.7, Läufe mit mindestens einem 31
+Verlauf je Jahr (Mitte der Läufe, jeweils erstes Vierteljahr): Jahr, Bedrohung Hamas, Basis, Aufklärung, Läufe mit Budget über plus 20 %
+   2019  49.6  40.4  72.7  3 von 36 | Bedrohung ab 55 in 8, Aufklärung unter 75 in 36, beides in 8
+   2020  48.2  37.9  73.9  13 von 36 | Bedrohung ab 55 in 7, Aufklärung unter 75 in 28, beides in 6
+   2021  47.8  44.0  75.4  20 von 36 | Bedrohung ab 55 in 10, Aufklärung unter 75 in 15, beides in 5
+   2022  53.5  47.7  76.7  20 von 36 | Bedrohung ab 55 in 15, Aufklärung unter 75 in 14, beides in 6
+   2023  49.1  45.1  77.7  20 von 36 | Bedrohung ab 55 in 12, Aufklärung unter 75 in 13, beides in 6
+   2024  44.6  41.3  78.4  20 von 36 | Bedrohung ab 55 in 9, Aufklärung unter 75 in 11, beides in 2
+   2025  41.7  32.8  78.8  21 von 36 | Bedrohung ab 55 in 5, Aufklärung unter 75 in 10, beides in 2
+   2026  30.6  24.7  79.1  21 von 36 | Bedrohung ab 55 in 5, Aufklärung unter 75 in 9, beides in 1
+Otzma 2026 mit Sitz 15, ohne 21
+   mit Sitz: Überfall in 8 von 15, Bekanntheit Ben-Gvir Ende 2026 30, 30, 63, Partei {'Otzma': 13, 'Tkuma': 2} Anteil Kahanisten 0.189, 0.244, 0.262 | Regierung ohne Likud bis Ende 2022 in 0
+   ohne Sitz: Überfall in 13 von 21, Bekanntheit Ben-Gvir Ende 2026 24, 29, 41, Partei {'Jüdisches Heim': 3, 'Otzma': 13, 'Partei Bennett': 2, 'Partei 2025-05-19': 1, 'None': 2} Anteil Kahanisten 0.21, 0.243, 0.29 | Regierung ohne Likud bis Ende 2022 in 1
+Bekanntheit Ben-Gvir je Jahr (Mitte): [(2019, 24), (2020, 30), (2021, 30), (2022, 30), (2023, 30), (2024, 30), (2025, 30), (2026, 30)]
+Anteil der Kahanisten je Jahr (Mitte): [(2019, 0.152), (2020, 0.162), (2021, 0.172), (2022, 0.179), (2023, 0.192), (2024, 0.208), (2025, 0.224), (2026, 0.24)]
+Punkt D. Je Jahr (erstes Vierteljahr): Läufe mit Otzma auf gemeinsamer Liste, Läufe mit Sitzen für Otzma, Ben-Gvir Chef, Bekanntheit Ben-Gvir (Mitte) mit und ohne Sitz
+   2019  gemeinsame Liste 36, Sitze 30, Chef 0, Bekanntheit mit Sitz 24 (n 30), ohne 24 (n 6)
+   2020  gemeinsame Liste 36, Sitze 30, Chef 3, Bekanntheit mit Sitz 30 (n 30), ohne 24 (n 6)
+   2021  gemeinsame Liste 35, Sitze 26, Chef 4, Bekanntheit mit Sitz 30 (n 26), ohne 24 (n 10)
+   2022  gemeinsame Liste 33, Sitze 26, Chef 7, Bekanntheit mit Sitz 30 (n 26), ohne 24 (n 10)
+   2023  gemeinsame Liste 30, Sitze 25, Chef 6, Bekanntheit mit Sitz 30 (n 25), ohne 25 (n 11)
+   2024  gemeinsame Liste 30, Sitze 22, Chef 6, Bekanntheit mit Sitz 30 (n 22), ohne 30 (n 14)
+   2025  gemeinsame Liste 26, Sitze 20, Chef 6, Bekanntheit mit Sitz 30 (n 20), ohne 30 (n 16)
+   2026  gemeinsame Liste 22, Sitze 16, Chef 6, Bekanntheit mit Sitz 30 (n 16), ohne 30 (n 20)
+Punkt B 3. Chef von Ra'am je Jahr: [(2019, {'Ali Sallam': 33, 'Mansour Abbas': 1, 'Masud Ghnaim': 1, 'Quereinsteiger Arabische Bürger 2015-04-20': 1}), (2021, {'Ali Sallam': 31, 'Mansour Abbas': 1, 'Quereinsteiger Arabische Bürger 2018-11-19': 1, 'Quereinsteiger Arabische Bürger 2020-07-06': 1, 'Masud Ghnaim': 1, 'Quereinsteiger Arabische Bürger 2015-04-20': 1}), (2023, {'Ali Sallam': 27, 'Masud Ghnaim': 2, 'Mansour Abbas': 2, 'Quereinsteiger Arabische Bürger 2018-11-19': 1, 'Quereinsteiger Arabische Bürger 2020-07-06': 1, 'Quereinsteiger Arabische Bürger 2019-08-19': 1, "Bedarf Ra'am 2021-03-15 148": 1, 'Quereinsteiger Arabische Bürger 2015-04-20': 1}), (2026, {'Ali Sallam': 24, 'Masud Ghnaim': 2, 'Mansour Abbas': 4, 'Quereinsteiger Arabische Bürger 2018-11-19': 1, 'Quereinsteiger Arabische Bürger 2022-05-30': 1, 'Quereinsteiger Arabische Bürger 2020-07-06': 1, 'Quereinsteiger Arabische Bürger 2019-08-19': 1, "Bedarf Ra'am 2021-03-15 148": 1, 'Quereinsteiger Arabische Bürger 2015-04-20': 1})]
+Ermittlung gegen Netanyahu, Jahr des Beginns: {'2016': 9, '2017': 5, '2018': 16, '2019': 7, '2020': 11, '2021': 5, '2022': 4, '2023': 2, '2024': 2, '2025': 6, '2026': 8} | Läufe ohne Ermittlung 3
+tritt allein an (BB): ['2016-04-18 Partei Bennett tritt allein an', '2018-11-19 Partei Bennett tritt allein an', '2018-11-19 Partei Bennett tritt allein an', '2018-11-19 Partei Bennett tritt allein an', '2018-11-19 Partei Bennett tritt allein an', '2018-11-19 Partei Bennett tritt allein an', '2018-11-19 Partei Bennett tritt allein an', '2026-03-30 Partei Bennett 2 tritt allein an', "2026-05-25 Partei Sa'ar 2 tritt allein an"]

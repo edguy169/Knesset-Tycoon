@@ -4,6 +4,10 @@ import sys, os, importlib
 REGELN = ["--zwei", "--wunschabzug", "--bwhalb", "--mp", "--aergerabstand", "--mitglieder", "--nachbessern", "--typgewichte",
           "--egoist", "--empf_alle", "--sondohnewunsch", "--typen_neu", "--gegner", "--einachse", "--schutz", "--reichweite",
           "--plan", "--uebel", "--hausgroll", "--schwesterbed", "--wunschanteil", "--kompromiss", "--poker"]
+# Folgeauftrag zu v20, AZ Schritt 2 a (Prüfung, noch nicht Regel). Das Amt des Ministerpräsidenten zählt mit Gewicht 4 gegen den Anteil
+# seiner Partei. Nur mit KT_AN=kopf_mp, Messung im Bericht v21
+import os as _osr
+if "kopf_mp" in (_osr.environ.get("KT_AN") or "").split(","): REGELN = REGELN + ["--kopfg=4"]
 _alt = sys.argv
 sys.argv = ["vtest.py", "1"] + REGELN
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "vt"))

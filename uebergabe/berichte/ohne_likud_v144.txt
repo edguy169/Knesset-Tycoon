@@ -1,0 +1,6 @@
+36 Läufe. Regierung ohne Likud bis Ende 2022 in 1 Läufen
+    2019-03-11 Regierung Kulanu+Yesh Atid+Partei Gantz+JH+Shas+YB (Versuch 4, im Amt ab 2019-05-06)
+Anklage gegen Netanyahu in 23 Läufen, Jahr {'2018': 6, '2021': 3, '2019': 2, '2020': 7, '2024': 1, '2022': 2, '2026': 1, '2017': 1} (echt November 2019)
+Wahlen 2019 bis 2022 in allen Läufen 76, davon mit mindestens zwei arabischen Listen im Parlament 16, mit Ra'am als eigener Liste 0
+Regierungsbildungen ohne Ergebnis 2019 bis 2022 je Lauf (Patt): {0: 28, 1: 4, 3: 2, 4: 2}
+Likud bei diesen Wahlen (unten, Mitte, oben): 0 28 36

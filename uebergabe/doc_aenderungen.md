@@ -2398,3 +2398,11 @@ Warum. Gemessen v141, mit Standardbudget kam der Überfall in 8 von 12 Läufen, 
 Abschnitt Gesetze, Zustimmung eines zweiten Ressorts. Neuer Text. Jeder Schritt eines Budgetgesetzes nach oben, also jeder, der Geld kostet, braucht die Zustimmung des Finanzministers, wenn das Gesetz nicht selbst bei den Finanzen liegt. Kürzungen brauchen sie nicht. Zögert er (orange), kostet das seine Zufriedenheit, rot und schwarz blockieren. Im Ressortwert zählt ein solches Gesetz für die Partei, die mehr Geld will, auch bei den Finanzen.
 
 Warum. Vorbild im Doc, 2016 lehnten Kulanu und das Finanzministerium Liebermans Rentenzuschlag nur für Einwanderer ab. Messung für Yisrael Beiteinu (uebergabe/diag/ressort_kontext.py). Ohne Ultraorthodoxe (Yesh Atid, Jüdisches Heim, Union, Meretz) Religion 15,6, Finanzen 5,1 (vorher 3,2 und vierte Stelle), Verteidigung 4,0. Finanzen liegt damit vor Verteidigung, die Religion bleibt vorn. Mit Likud, Kulanu, Jüdischem Heim, Shas und UTJ Finanzen 6,5, Verteidigung 4,5, Inneres 2,9, Finanzen liegt jetzt vor Verteidigung (für Kulanu sind die Finanzen dort 11,6 wert). Startregierung 2015 in 16 von 20 Läufen die echte (vorher 15). Schalter KT_AUS=finanz_veto.
+
+## 153 Allein antreten nach dem Abgang (von Pascal entschieden, BB, Vereinfachung Ü)
+
+Abschnitt Zielmilieus ändern (Streit um die Richtung), hinter dem Text aus 149 einfügen.
+
+Neuer Text. Der Egoist rechnet seine neue Partei doppelt so stark, nicht nur beim Gehen, sondern auch beim Ereignis Listen der Wahl, für die er gegangen ist. Liegt sie mit dem doppelten Wert über der Sperrklausel, tritt sie allein an. Die übrigen Parteien einer Liste, die er dadurch verlässt, bleiben zusammen (Ü, ohne neue Verhandlung). Ab der Wahl danach gilt das nicht mehr.
+
+Warum. In 5 von 7 Läufen stand Bennetts neue Partei zur selben Wahl wieder mit dem Jüdischen Heim auf einer Liste (v141). Vorbild April 2019, die Neue Rechte trat allein an, Gegenprobe September 2019, da trat Bennett wieder mit dem Jüdischen Heim an. Gemessen v144, die Partei tritt in allen 6 Läufen allein an und holt 5 bis 8 Sitze, bei der Wahl danach steht sie wieder auf gemeinsamen Listen. Schalter KT_AUS=allein_nach_abgang.

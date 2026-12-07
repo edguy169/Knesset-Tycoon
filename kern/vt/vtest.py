@@ -266,6 +266,7 @@ def grollkosten(kopf, halter, combo=None):
     n = sum(1 for h in halter.values() if h == kopf); g = 0.0
     # Anspruch nach der Erwartung der Partei (Sitzanteil an der Koalition mal 10 Ressorts), nicht nach dem, was sie bekommt
     n_erw = round(SITZE[kopf] / (sum(SITZE[x] for x in combo) or 1) * 10) if combo else n
+    if combo and KOPFG is not None: n_erw = max(1, round((SITZE[kopf] / (sum(SITZE[x] for x in combo) or 1) * 20 - KOPFG) / 2))   # AZ 2 a, der Kopf hat das Amt schon
     for i, x in enumerate(leute):
         typ, ant = [t.strip() for t in x[6].split(",")[:2]]
         anspr = i + TOLR[typ]
@@ -475,6 +476,26 @@ def standardangebot(kopf, combo, mit_gesetz=True):
     while sum(anzahl.values()) > 9:
         g = max(anzahl, key=lambda x: anzahl[x]); anzahl[g] -= 1
     anzahl[kopf] = 10 - sum(anzahl[f] for f in partner)
+    if KOPFG is not None and partner:
+        # Folgeauftrag zu v20, AZ Schritt 2 a und b (Prüfung mit KT_AN=kopf_mp). Der Anspruch zählt nach Gewicht (Sitzanteil mal 20,
+        # Doc), und das Amt des Ministerpräsidenten zählt mit 4 gegen den Anteil des Kopfs. Er nimmt nach seiner Rangfolge so viele
+        # Ressorts, bis sein Anspruch gedeckt ist, den Rest teilen die Partner nach ihren Sitzen
+        ziel_k = SITZE[kopf] / ges * 20 - KOPFG; nk = 0; gw_ = 0.0
+        for r in wichtig(kopf):
+            if gw_ >= ziel_k - 0.5 and nk >= 1: break
+            gw_ += GEWICHT.get(r, 1); nk += 1
+        nk = max(1, min(nk, anzahl[kopf]))
+        if nk < anzahl[kopf]:
+            frei = 10 - nk; gp = sum(SITZE[f] for f in partner) or 1
+            mind = {f: max(1, len(eigene(f)) if "--schwesterbed" in sys.argv else len(BEDS[f])) for f in partner}
+            anzahl = {f: max(mind[f], round(SITZE[f] / gp * frei)) for f in partner}
+            while sum(anzahl.values()) > frei:
+                g = max((f for f in partner if anzahl[f] > mind[f]), key=lambda x: anzahl[x] - SITZE[x] / gp * frei, default=None)
+                if g is None: break
+                anzahl[g] -= 1
+            while sum(anzahl.values()) < frei:
+                g = min(partner, key=lambda x: anzahl[x] - SITZE[x] / gp * frei); anzahl[g] += 1
+            anzahl[kopf] = 10 - sum(anzahl[f] for f in partner)
     benannt = {}
     for f in sorted(partner, key=lambda x: -SITZE[x]):
         for r in (BEDS[f] + [wichtig(f)[0]] if "--wunsch" in sys.argv else BEDS[f]):

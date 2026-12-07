@@ -35,3 +35,13 @@ for nm, G in (("mit Sitz", mit), ("ohne Sitz", ohne)):
           "Anteil Kahanisten", band([x[7] for x in le]), "| Regierung ohne Likud bis Ende 2022 in", sum(1 for r in G if any(x[:10] < "2023-01-01" and "keine" not in x and "Likud" not in x.split(" (")[0] for x in r["regierungen"])))
 print("Bekanntheit Ben-Gvir je Jahr (Mitte):", [(j, med([next((x[5] for x in r["okt7_reihe"] if x[0][:4] == str(j)), None) for r in R])) for j in range(2019, 2027)])
 print("Anteil der Kahanisten je Jahr (Mitte):", [(j, med([next((x[7] for x in r["okt7_reihe"] if x[0][:4] == str(j)), None) for r in R])) for j in range(2019, 2027)])
+# Folgeauftrag zu v20, Punkt D und B 3. Otzma auf gemeinsamer Liste, Sitze, Ben-Gvir als Chef, Chef von Ra'am
+if R and R[0]["okt7_reihe"] and len(R[0]["okt7_reihe"][0]) >= 12:
+    print("Punkt D. Je Jahr (erstes Vierteljahr): Läufe mit Otzma auf gemeinsamer Liste, Läufe mit Sitzen für Otzma, Ben-Gvir Chef, Bekanntheit Ben-Gvir (Mitte) mit und ohne Sitz")
+    for j in range(2019, 2027):
+        z = [next((x for x in r["okt7_reihe"] if x[0][:4] == str(j)), None) for r in R]; z = [x for x in z if x]
+        ms = [x[5] for x in z if x[8]]; os_ = [x[5] for x in z if not x[8]]
+        print(f"   {j}  gemeinsame Liste {sum(1 for x in z if x[11] and '+' in x[11])}, Sitze {sum(1 for x in z if x[8])}, Chef {sum(1 for x in z if x[9])}, Bekanntheit mit Sitz {med(ms)} (n {len(ms)}), ohne {med(os_)} (n {len(os_)})")
+    print("Punkt B 3. Chef von Ra'am je Jahr:", [(j, dict(collections.Counter(str(next((x[10] for x in r["okt7_reihe"] if x[0][:4] == str(j)), None)) for r in R))) for j in (2019, 2021, 2023, 2026)])
+    print("Ermittlung gegen Netanyahu, Jahr des Beginns:", dict(sorted(collections.Counter(x[:4] for r in R for x in r.get("ermittlungen", [])).items())), "| Läufe ohne Ermittlung", sum(1 for r in R if not r.get("ermittlungen")))
+    print("tritt allein an (BB):", sorted(x[:10] + x[10:45] for r in R for x in r.get("allein", [])))
