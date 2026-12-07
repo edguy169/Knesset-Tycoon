@@ -1,0 +1,10 @@
+Schalter keine
+2016, Likud mit Kulanu, Jüdischem Heim, Shas, UTJ und Yisrael Beiteinu
+   Likud: Außen, Bau, Verkehr und Infrastruktur, Inneres, Verteidigung | Kulanu: Finanzen | JH: Bildung | Shas: Religionsangelegenheiten, Wirtschaft und Soziales | UTJ: Gesundheit | YB: Justiz
+2021, Yesh Atid mit Union, Yisrael Beiteinu, Jüdischem Heim und Meretz (ohne Ultraorthodoxe, ohne Kulanu, das es 2021 nicht mehr gab)
+   YA: Bildung, Gesundheit, Wirtschaft und Soziales | ZU: Bau, Verkehr und Infrastruktur, Finanzen, Religionsangelegenheiten, Verteidigung | YB: Inneres | JH: Außen | Meretz: Justiz
+Schalter kopf_mp,kopf_grenze,kopf_topf
+2016, Likud mit Kulanu, Jüdischem Heim, Shas, UTJ und Yisrael Beiteinu
+   Likud: Außen, Bau, Verkehr und Infrastruktur, Verteidigung | Kulanu: Finanzen, Justiz | JH: Bildung | Shas: Religionsangelegenheiten, Wirtschaft und Soziales | UTJ: Gesundheit | YB: Inneres
+2021, Yesh Atid mit Union, Yisrael Beiteinu, Jüdischem Heim und Meretz (ohne Ultraorthodoxe, ohne Kulanu, das es 2021 nicht mehr gab)
+   YA: Bildung | ZU: Bau, Verkehr und Infrastruktur, Finanzen, Gesundheit, Religionsangelegenheiten, Verteidigung | YB: Inneres | JH: Außen, Wirtschaft und Soziales | Meretz: Justiz

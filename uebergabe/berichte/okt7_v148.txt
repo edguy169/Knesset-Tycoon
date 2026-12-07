@@ -1,0 +1,34 @@
+36 Läufe. Überfall bis Ende 2025 in 6 Läufen, Daten ['2022-11-21', '2022-11-21', '2022-11-21', '2022-12-26', '2023-02-27', '2024-07-08']
+Versuche 10 {'kam': 6, 'aufgedeckt und vereitelt': 4}
+beim ersten Versuch (Oktober 2023): Bedrohung 40.4, 56.9, 60.7 | Aufklärung 70.0, 75.4, 79.7 | Budget der Nachrichtendienste in Schritten von 10 % seit dem Start {0.0: 2, 1.0: 2, 2.0: 3, 3.0: 1, 4.0: 2} | Chance der Überraschung 0.65, 0.71, 0.81
+   in den 12 Monaten vor dem ersten Versuch, Anschlagswellen: Mittel 0.0, Läufe mit mindestens einem 0
+   in den 12 Monaten vor dem ersten Versuch, Raketenrunden: Mittel 0.4, Läufe mit mindestens einem 9
+   in den 12 Monaten vor dem ersten Versuch, große Anschläge: Mittel 0.0, Läufe mit mindestens einem 0
+   in den 12 Monaten vor dem ersten Versuch, vereitelte große Anschläge: Mittel 0.0, Läufe mit mindestens einem 0
+   in den 12 Monaten vor dem ersten Versuch, Meldungen zu Einsätzen gegen die Hamas (Beginn und Ende): Mittel 0.7, Läufe mit mindestens einem 9
+Verlauf je Jahr (Mitte der Läufe, jeweils erstes Vierteljahr): Jahr, Bedrohung Hamas, Basis, Aufklärung, Läufe mit Budget über plus 20 %
+   2019  57.9  47.6  72.2  5 von 36 | Bedrohung ab 55 in 24, Aufklärung unter 75 in 36, beides in 24
+   2020  55.1  46.0  73.0  8 von 36 | Bedrohung ab 55 in 18, Aufklärung unter 75 in 31, beides in 14
+   2021  53.7  47.1  74.5  10 von 36 | Bedrohung ab 55 in 17, Aufklärung unter 75 in 26, beides in 10
+   2022  53.2  48.2  75.1  13 von 36 | Bedrohung ab 55 in 13, Aufklärung unter 75 in 17, beides in 8
+   2023  50.7  47.8  75.6  15 von 36 | Bedrohung ab 55 in 7, Aufklärung unter 75 in 13, beides in 3
+   2024  51.5  48.9  76.0  15 von 36 | Bedrohung ab 55 in 7, Aufklärung unter 75 in 10, beides in 2
+   2025  51.3  46.6  76.2  15 von 36 | Bedrohung ab 55 in 12, Aufklärung unter 75 in 9, beides in 2
+   2026  51.8  47.6  76.3  14 von 36 | Bedrohung ab 55 in 12, Aufklärung unter 75 in 9, beides in 3
+Otzma 2026 mit Sitz 17, ohne 19
+   mit Sitz: Überfall in 2 von 17, Bekanntheit Ben-Gvir Ende 2026 24, 37, 40, Partei {'None': 4, 'Otzma': 11, 'Partei Bennett': 1, 'Tkuma': 1} Anteil Kahanisten 0.15, 0.187, 0.251 | Regierung ohne Likud bis Ende 2022 in 0
+   ohne Sitz: Überfall in 4 von 19, Bekanntheit Ben-Gvir Ende 2026 24, 30, 38, Partei {'Otzma': 12, 'Partei Hotovely': 1, 'Partei 0': 1, 'Tkuma': 1, 'None': 3, 'Partei Bennett': 1} Anteil Kahanisten 0.134, 0.188, 0.268 | Regierung ohne Likud bis Ende 2022 in 0
+Bekanntheit Ben-Gvir je Jahr (Mitte): [(2019, 24), (2020, 30), (2021, 30), (2022, 30), (2023, 30), (2024, 30), (2025, 32), (2026, 32)]
+Anteil der Kahanisten je Jahr (Mitte): [(2019, 0.153), (2020, 0.16), (2021, 0.162), (2022, 0.169), (2023, 0.175), (2024, 0.181), (2025, 0.183), (2026, 0.187)]
+Punkt D. Je Jahr (erstes Vierteljahr): Läufe mit Otzma auf gemeinsamer Liste, Läufe mit Sitzen für Otzma, Ben-Gvir Chef, Bekanntheit Ben-Gvir (Mitte) mit und ohne Sitz
+   2019  gemeinsame Liste 36, Sitze 8, Chef 4, Bekanntheit mit Sitz 30 (n 8), ohne 24 (n 28)
+   2020  gemeinsame Liste 36, Sitze 30, Chef 11, Bekanntheit mit Sitz 30 (n 30), ohne 24 (n 6)
+   2021  gemeinsame Liste 34, Sitze 30, Chef 11, Bekanntheit mit Sitz 30 (n 30), ohne 30 (n 6)
+   2022  gemeinsame Liste 33, Sitze 27, Chef 11, Bekanntheit mit Sitz 30 (n 27), ohne 30 (n 9)
+   2023  gemeinsame Liste 29, Sitze 26, Chef 13, Bekanntheit mit Sitz 32 (n 26), ohne 30 (n 10)
+   2024  gemeinsame Liste 26, Sitze 19, Chef 12, Bekanntheit mit Sitz 40 (n 19), ohne 30 (n 17)
+   2025  gemeinsame Liste 24, Sitze 19, Chef 13, Bekanntheit mit Sitz 40 (n 19), ohne 28 (n 17)
+   2026  gemeinsame Liste 26, Sitze 18, Chef 11, Bekanntheit mit Sitz 40 (n 18), ohne 30 (n 18)
+Punkt B 3. Chef von Ra'am je Jahr: [(2019, {'Mansour Abbas': 27, 'Ali Sallam': 5, 'Raed Salah': 2, 'Masud Ghnaim': 1, 'Quereinsteiger Arabische Bürger 2016-01-25': 1}), (2021, {'Mansour Abbas': 28, 'Ali Sallam': 4, 'Masud Ghnaim': 1, 'Raed Salah': 1, "Bürgermeister Ra'am Nazareth 2018": 1, 'Quereinsteiger Arabische Bürger 2016-01-25': 1}), (2023, {'Mansour Abbas': 28, "Bürgermeister Ra'am Nazareth 2019": 1, 'Masud Ghnaim': 1, 'Ali Sallam': 3, 'Raed Salah': 1, "Bürgermeister Ra'am Nazareth 2018": 1, 'Quereinsteiger Arabische Bürger 2016-01-25': 1}), (2026, {'Mansour Abbas': 27, "Bürgermeister Ra'am Nazareth 2019": 1, 'Ali Sallam': 4, 'Raed Salah': 1, 'Neu Arabische Bürger 2016-12-19': 1, "Bürgermeister Ra'am Nazareth 2018": 1, 'Quereinsteiger Arabische Bürger 2016-01-25': 1})]
+Ermittlung gegen Netanyahu, Jahr des Beginns: {'2015': 10, '2016': 14, '2017': 9, '2018': 19, '2019': 10, '2020': 6, '2021': 5, '2022': 4, '2023': 4, '2024': 8, '2025': 2, '2026': 5} | Läufe ohne Ermittlung 1
+tritt allein an (BB): ['2015-12-28 Partei Bennett tritt allein an', '2016-04-18 Partei Bennett tritt allein an', '2016-04-18 Partei Bennett tritt allein an', '2016-07-11 Partei Bennett tritt allein an', '2017-04-17 Partei Bennett tritt allein an', '2019-07-15 Partei Bennett tritt allein an', '2019-07-15 Partei Bennett tritt allein an', '2019-07-15 Partei Bennett tritt allein an']

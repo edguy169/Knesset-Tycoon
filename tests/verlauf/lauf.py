@@ -224,6 +224,9 @@ def main(sw):
     # Ende von Parteien, Anschluss, Fusion, Verzicht gegen Zusage, Auflösung
     res["schicksal"] = [x[0] + " " + x[1] for x in s.chronik if "schließt sich" in x[1] or "fusioniert mit" in x[1] or "verzichtet auf die Wahl" in x[1] or "löst sich auf" in x[1]]
     res["okt7"] = messA; res["okt7_reihe"] = reiheA
+    # Folgeauftrag zu v21, Punkte 3 und 5. Ärger über zu weiche Antworten, Ausschlüsse nach Paragraf 7A, Meldungen zu Einsätzen und Überfall
+    res["einsatz_groll"] = [list(x) for x in getattr(s, "einsatz_groll_log", [])]
+    res["meldungen_v22"] = [(d, x[:140]) for d, x in s.chronik if any(k in x for k in ("Höchstgericht schließt", "Einsatz gegen Hamas", "en Einsatz gegen Hamas", "Überfall der", "Yisrael Beiteinu verlässt", "YB verlässt", "Ermittlung gegen Benjamin", "Anklage gegen Benjamin", "Ermittlung gegen Aryeh", "Anklage gegen Aryeh", "Bürgermeisteramt", "Satzung"))]
     res["ermittlungen"] = [x[0] + " " + x[1][:80] for x in s.chronik if x[1].startswith("Ermittlung gegen Benjamin Netanyahu")]
     res["allein"] = [x[0] + " " + x[1][:80] for x in s.chronik if x[1].endswith("tritt allein an")]
     res["anklagen"] = [x[0] + " " + x[1] for x in s.chronik if x[1].startswith("Anklage gegen")]

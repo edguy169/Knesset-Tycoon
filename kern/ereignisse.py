@@ -164,9 +164,9 @@ def ueberfall_woche(s):
             continue
         if not b.get("vorb_seit"): b["vorb_seit"] = s.datum
         if (s.datum - b["vorb_seit"]).days < 7 * OKT7_VORB or LD.bedrohung(s, e) < 55 or (E and E["ziel"] == e): continue
-        s.status["okt7_p"] = round(okt7_chance(s), 2)
+        p_ = okt7_chance(s); s.status["okt7_p"] = round(p_, 2)   # vor dem Ende des Zurückhaltens gerechnet
         b.pop("vorb", None); b.pop("vorb_seit", None)
-        if s.zufall.random() < okt7_chance(s):
+        if s.zufall.random() < p_:
             st = 100.0
             s.melde(f"Überfall der {e}, Stärke 100, Entführungen"); LD._anschlag_aerger(s, st, e)
             for m in LD.MIL:

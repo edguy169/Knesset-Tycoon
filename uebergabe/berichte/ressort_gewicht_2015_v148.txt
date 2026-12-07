@@ -1,0 +1,268 @@
+## ohne Schalter | Lauf 0 | Sitze {'JH': 8, 'Kulanu': 9, 'Likud': 31, 'Shas': 7, 'UTJ': 6, 'ZU': 24} | ['Regierung Likud+Kulanu+JH+Shas+UTJ (Versuch 1, im Amt ab 2015-03-30)']
+## echte Koalition        Likud   Summe  115.1 Grenze -15.0 | Programm    0.7 | Ressorts 4 Gewicht 10.0 gegen Anspruch 10.2 macht   -1.2 | Außen, Bau, V, Innere, Vertei
+## echte Koalition        Kulanu  Summe   38.2 Grenze -25.0 | Programm    2.7 | Ressorts 1 Gewicht  3.0 gegen Anspruch  3.0 macht    0.5 | Finanz
+## echte Koalition        JH      Summe   14.8 Grenze  -5.0 | Programm    6.2 | Ressorts 1 Gewicht  2.0 gegen Anspruch  2.6 macht   -4.7 | Bildun
+## echte Koalition        Shas    Summe   23.3 Grenze -25.0 | Programm    3.5 | Ressorts 2 Gewicht  2.0 gegen Anspruch  2.3 macht   -2.2 | Religi, Wirtsc
+## echte Koalition        UTJ     Summe   92.6 Grenze -15.0 | Programm    3.0 | Ressorts 1 Gewicht  1.0 gegen Anspruch  2.0 macht   -4.8 | Gesund
+## Likud, Union, Kulanu   Likud   Summe  120.0 Grenze -15.0 | Programm   -6.6 | Ressorts 5 Gewicht 10.0 gegen Anspruch  9.7 macht    2.3 | Außen, Bildun, Gesund, Innere, Justiz
+## Likud, Union, Kulanu   ZU      Summe    0.7 Grenze -15.0 | Programm   -9.6 | Ressorts 4 Gewicht  7.0 gegen Anspruch  7.5 macht   -2.5 | Bau, V, Religi, Vertei, Wirtsc
+## Likud, Union, Kulanu   Kulanu  Summe    1.6 Grenze -25.0 | Programm    2.1 | Ressorts 1 Gewicht  3.0 gegen Anspruch  2.8 macht    1.9 | Finanz
+## mit kopf_mp | Lauf 0 | Sitze {'JH': 8, 'Kulanu': 9, 'Likud': 31, 'Shas': 7, 'UTJ': 6, 'ZU': 24} | ['Regierung Likud+ZU+Kulanu (Versuch 1, im Amt ab 2015-03-30)']
+## echte Koalition        Likud   Summe   99.9 Grenze -15.0 | Programm    2.4 | Ressorts 2 Gewicht  6.0 gegen Anspruch 10.2 macht  -31.2 | Außen, Vertei
+## echte Koalition        Kulanu  Summe   62.0 Grenze -25.0 | Programm    2.3 | Ressorts 2 Gewicht  5.0 gegen Anspruch  3.0 macht   20.5 | Bau, V, Finanz
+## echte Koalition        JH      Summe   34.1 Grenze  -5.0 | Programm    3.8 | Ressorts 2 Gewicht  4.0 gegen Anspruch  2.6 macht   10.3 | Bildun, Innere
+## echte Koalition        Shas    Summe   23.3 Grenze -25.0 | Programm    3.6 | Ressorts 2 Gewicht  2.0 gegen Anspruch  2.3 macht   -2.2 | Religi, Wirtsc
+## echte Koalition        UTJ     Summe  102.8 Grenze -15.0 | Programm    2.8 | Ressorts 2 Gewicht  3.0 gegen Anspruch  2.0 macht    5.2 | Gesund, Justiz
+## Likud, Union, Kulanu   Likud   Summe   74.9 Grenze -15.0 | Programm   -8.5 | Ressorts 1 Gewicht  3.0 gegen Anspruch  9.7 macht  -50.2 | Außen
+## Likud, Union, Kulanu   ZU      Summe   17.2 Grenze -15.0 | Programm    0.5 | Ressorts 7 Gewicht 13.0 gegen Anspruch  7.5 macht   27.5 | Bau, V, Bildun, Innere, Justiz, Religi, Vertei, Wirtsc
+## Likud, Union, Kulanu   Kulanu  Summe   45.7 Grenze -25.0 | Programm    2.9 | Ressorts 2 Gewicht  4.0 gegen Anspruch  2.8 macht   11.9 | Finanz, Gesund
+## ohne Schalter | Lauf 1 | Sitze {'JH': 9, 'Kulanu': 10, 'Likud': 28, 'Shas': 8, 'UTJ': 6, 'ZU': 25} | ['Regierung Likud+Kulanu+JH+Shas+UTJ (Versuch 1, im Amt ab 2015-03-30)']
+## echte Koalition        Likud   Summe   88.9 Grenze -15.0 | Programm    1.8 | Ressorts 3 Gewicht  8.0 gegen Anspruch  9.2 macht   -8.9 | Außen, Bau, V, Vertei
+## echte Koalition        Kulanu  Summe   55.0 Grenze -25.0 | Programm    2.9 | Ressorts 2 Gewicht  5.0 gegen Anspruch  3.3 macht   17.2 | Finanz, Justiz
+## echte Koalition        JH      Summe   10.1 Grenze  -5.0 | Programm    5.0 | Ressorts 1 Gewicht  2.0 gegen Anspruch  3.0 macht   -7.1 | Bildun
+## echte Koalition        Shas    Summe   70.0 Grenze -25.0 | Programm    3.0 | Ressorts 2 Gewicht  2.0 gegen Anspruch  2.6 macht   -4.7 | Religi, Wirtsc
+## echte Koalition        UTJ     Summe   42.1 Grenze -15.0 | Programm    2.4 | Ressorts 1 Gewicht  1.0 gegen Anspruch  2.0 macht   -4.8 | Gesund
+## Likud, Union, Kulanu   Likud   Summe  113.4 Grenze -15.0 | Programm   -6.4 | Ressorts 4 Gewicht  8.0 gegen Anspruch  8.9 macht   -6.7 | Außen, Gesund, Innere, Justiz
+## Likud, Union, Kulanu   ZU      Summe  -26.3 Grenze -15.0 | Programm   -4.2 | Ressorts 4 Gewicht  7.0 gegen Anspruch  7.9 macht   -4.7 | Bau, V, Religi, Vertei, Wirtsc
+## Likud, Union, Kulanu   Kulanu  Summe   70.6 Grenze -25.0 | Programm    2.0 | Ressorts 2 Gewicht  5.0 gegen Anspruch  3.2 macht   18.3 | Bildun, Finanz
+## mit kopf_mp | Lauf 1 | Sitze {'JH': 9, 'Kulanu': 10, 'Likud': 28, 'Shas': 8, 'UTJ': 6, 'ZU': 25} | ['Regierung Likud+ZU+Kulanu (Versuch 1, im Amt ab 2015-03-30)']
+## echte Koalition        Likud   Summe  110.1 Grenze -15.0 | Programm    2.4 | Ressorts 2 Gewicht  6.0 gegen Anspruch  9.2 macht  -23.9 | Außen, Vertei
+## echte Koalition        Kulanu  Summe   58.1 Grenze -25.0 | Programm    2.3 | Ressorts 2 Gewicht  5.0 gegen Anspruch  3.3 macht   17.2 | Bau, V, Finanz
+## echte Koalition        JH      Summe   30.5 Grenze  -5.0 | Programm    3.8 | Ressorts 2 Gewicht  4.0 gegen Anspruch  3.0 macht    7.9 | Bildun, Innere
+## echte Koalition        Shas    Summe   70.7 Grenze -25.0 | Programm    3.6 | Ressorts 2 Gewicht  2.0 gegen Anspruch  2.6 macht   -4.7 | Religi, Wirtsc
+## echte Koalition        UTJ     Summe   52.8 Grenze -15.0 | Programm    2.8 | Ressorts 2 Gewicht  3.0 gegen Anspruch  2.0 macht    5.2 | Gesund, Justiz
+## Likud, Union, Kulanu   Likud   Summe  123.0 Grenze -15.0 | Programm   -4.3 | Ressorts 2 Gewicht  5.0 gegen Anspruch  8.9 macht  -29.2 | Außen, Justiz
+## Likud, Union, Kulanu   ZU      Summe    3.2 Grenze -15.0 | Programm   -6.4 | Ressorts 6 Gewicht  9.0 gegen Anspruch  7.9 macht    5.3 | Bau, V, Bildun, Gesund, Innere, Religi, Wirtsc
+## Likud, Union, Kulanu   Kulanu  Summe   52.3 Grenze -25.0 | Programm    3.2 | Ressorts 2 Gewicht  6.0 gegen Anspruch  3.2 macht   28.3 | Finanz, Vertei
+## ohne Schalter | Lauf 2 | Sitze {'JH': 8, 'Kulanu': 10, 'Likud': 30, 'Shas': 7, 'UTJ': 6, 'ZU': 23} | ['Regierung Likud+Kulanu+JH+Shas+UTJ (Versuch 1, im Amt ab 2015-03-30)']
+## echte Koalition        Likud   Summe   82.2 Grenze -15.0 | Programm    1.8 | Ressorts 3 Gewicht  8.0 gegen Anspruch  9.8 macht  -13.8 | Außen, Bau, V, Vertei
+## echte Koalition        Kulanu  Summe   54.9 Grenze -25.0 | Programm    2.9 | Ressorts 2 Gewicht  5.0 gegen Anspruch  3.3 macht   17.2 | Finanz, Justiz
+## echte Koalition        JH      Summe   13.6 Grenze  -5.0 | Programm    5.0 | Ressorts 1 Gewicht  2.0 gegen Anspruch  2.6 macht   -4.7 | Bildun
+## echte Koalition        Shas    Summe   22.7 Grenze -25.0 | Programm    3.0 | Ressorts 2 Gewicht  2.0 gegen Anspruch  2.3 macht   -2.2 | Religi, Wirtsc
+## echte Koalition        UTJ     Summe   92.1 Grenze -15.0 | Programm    2.4 | Ressorts 1 Gewicht  1.0 gegen Anspruch  2.0 macht   -4.8 | Gesund
+## Likud, Union, Kulanu   Likud   Summe   96.3 Grenze -15.0 | Programm   -6.4 | Ressorts 4 Gewicht  8.0 gegen Anspruch  9.5 macht  -11.4 | Außen, Gesund, Innere, Justiz
+## Likud, Union, Kulanu   ZU      Summe  -22.4 Grenze -15.0 | Programm   -4.2 | Ressorts 4 Gewicht  7.0 gegen Anspruch  7.3 macht   -1.5 | Bau, V, Religi, Vertei, Wirtsc
+## Likud, Union, Kulanu   Kulanu  Summe   70.6 Grenze -25.0 | Programm    2.0 | Ressorts 2 Gewicht  5.0 gegen Anspruch  3.2 macht   18.3 | Bildun, Finanz
+## mit kopf_mp | Lauf 2 | Sitze {'JH': 8, 'Kulanu': 10, 'Likud': 30, 'Shas': 7, 'UTJ': 6, 'ZU': 23} | ['Regierung Likud+ZU+Kulanu (Versuch 1, im Amt ab 2015-03-30)']
+## echte Koalition        Likud   Summe  102.3 Grenze -15.0 | Programm    1.3 | Ressorts 2 Gewicht  6.0 gegen Anspruch  9.8 macht  -28.8 | Außen, Vertei
+## echte Koalition        Kulanu  Summe   78.7 Grenze -25.0 | Programm    2.4 | Ressorts 3 Gewicht  7.0 gegen Anspruch  3.3 macht   37.2 | Bau, V, Finanz, Justiz
+## echte Koalition        JH      Summe   33.0 Grenze  -5.0 | Programm    2.7 | Ressorts 2 Gewicht  4.0 gegen Anspruch  2.6 macht   10.3 | Bildun, Innere
+## echte Koalition        Shas    Summe   22.8 Grenze -25.0 | Programm    3.0 | Ressorts 2 Gewicht  2.0 gegen Anspruch  2.3 macht   -2.2 | Religi, Wirtsc
+## echte Koalition        UTJ     Summe   92.3 Grenze -15.0 | Programm    2.7 | Ressorts 1 Gewicht  1.0 gegen Anspruch  2.0 macht   -4.8 | Gesund
+## Likud, Union, Kulanu   Likud   Summe   78.1 Grenze -15.0 | Programm   -7.7 | Ressorts 1 Gewicht  3.0 gegen Anspruch  9.5 macht  -48.9 | Außen
+## Likud, Union, Kulanu   ZU      Summe   12.5 Grenze -15.0 | Programm   -0.4 | Ressorts 7 Gewicht 12.0 gegen Anspruch  7.3 macht   23.5 | Bau, V, Bildun, Gesund, Justiz, Religi, Vertei, Wirtsc
+## Likud, Union, Kulanu   Kulanu  Summe   72.4 Grenze -25.0 | Programm    3.2 | Ressorts 2 Gewicht  5.0 gegen Anspruch  3.2 macht   18.3 | Finanz, Innere
+## ohne Schalter | Lauf 3 | Sitze {'JH': 8, 'Kulanu': 9, 'Likud': 29, 'Shas': 7, 'UTJ': 6, 'ZU': 26} | ['Regierung Likud+ZU+Kulanu (Versuch 1, im Amt ab 2015-03-30)']
+## Likud, Union, Kulanu   Likud   Summe  106.9 Grenze -15.0 | Programm   -6.4 | Ressorts 4 Gewicht  9.0 gegen Anspruch  9.1 macht   -0.5 | Außen, Bildun, Innere, Justiz
+## Likud, Union, Kulanu   ZU      Summe    1.2 Grenze -15.0 | Programm   -4.2 | Ressorts 4 Gewicht  7.0 gegen Anspruch  8.1 macht   -5.6 | Bau, V, Gesund, Religi, Vertei
+## Likud, Union, Kulanu   Kulanu  Summe   56.8 Grenze -25.0 | Programm    2.0 | Ressorts 2 Gewicht  4.0 gegen Anspruch  2.8 macht   11.9 | Finanz, Wirtsc
+## mit kopf_mp | Lauf 3 | Sitze {'JH': 8, 'Kulanu': 9, 'Likud': 29, 'Shas': 7, 'UTJ': 6, 'ZU': 26} | ['Regierung Likud+ZU+Kulanu (Versuch 1, im Amt ab 2015-03-30)']
+## Likud, Union, Kulanu   Likud   Summe  112.0 Grenze -15.0 | Programm   -6.9 | Ressorts 2 Gewicht  5.0 gegen Anspruch  9.1 macht  -30.5 | Außen, Justiz
+## Likud, Union, Kulanu   ZU      Summe   -2.4 Grenze -15.0 | Programm   -2.2 | Ressorts 6 Gewicht 11.0 gegen Anspruch  8.1 macht   14.4 | Bau, V, Bildun, Gesund, Innere, Religi, Vertei
+## Likud, Union, Kulanu   Kulanu  Summe   87.1 Grenze -25.0 | Programm    2.3 | Ressorts 2 Gewicht  4.0 gegen Anspruch  2.8 macht   11.9 | Finanz, Wirtsc
+## ohne Schalter | Lauf 4 | Sitze {'JH': 8, 'Kulanu': 10, 'Likud': 31, 'Shas': 8, 'UTJ': 6, 'ZU': 22} | ['Regierung Likud+Kulanu+JH+Shas+UTJ (Versuch 1, im Amt ab 2015-03-30)']
+## echte Koalition        Likud   Summe   81.5 Grenze -15.0 | Programm    1.8 | Ressorts 3 Gewicht  8.0 gegen Anspruch  9.8 macht  -13.8 | Außen, Bau, V, Vertei
+## echte Koalition        Kulanu  Summe   55.8 Grenze -25.0 | Programm    2.9 | Ressorts 2 Gewicht  5.0 gegen Anspruch  3.2 macht   18.3 | Finanz, Justiz
+## echte Koalition        Shas    Summe   70.6 Grenze -25.0 | Programm    3.0 | Ressorts 2 Gewicht  2.0 gegen Anspruch  2.5 macht   -4.0 | Religi, Wirtsc
+## echte Koalition        JH      Summe   14.4 Grenze  -5.0 | Programm    5.0 | Ressorts 1 Gewicht  2.0 gegen Anspruch  2.5 macht   -4.0 | Bildun
+## echte Koalition        UTJ     Summe   42.4 Grenze -15.0 | Programm    2.4 | Ressorts 1 Gewicht  1.0 gegen Anspruch  1.9 macht   -4.5 | Gesund
+## Likud, Union, Kulanu   Likud   Summe  113.0 Grenze -15.0 | Programm   -5.6 | Ressorts 5 Gewicht  9.0 gegen Anspruch  9.8 macht   -6.3 | Außen, Gesund, Innere, Justiz, Wirtsc
+## Likud, Union, Kulanu   ZU      Summe  -31.9 Grenze -15.0 | Programm   -6.6 | Ressorts 3 Gewicht  6.0 gegen Anspruch  7.0 macht   -4.9 | Bau, V, Religi, Vertei
+## Likud, Union, Kulanu   Kulanu  Summe   70.0 Grenze -25.0 | Programm    1.4 | Ressorts 2 Gewicht  5.0 gegen Anspruch  3.2 macht   18.3 | Bildun, Finanz
+## mit kopf_mp | Lauf 4 | Sitze {'JH': 8, 'Kulanu': 10, 'Likud': 31, 'Shas': 8, 'UTJ': 6, 'ZU': 22} | ['Regierung Likud+Kulanu+JH+Shas+YB (Versuch 1, im Amt ab 2015-03-30)']
+## echte Koalition        Likud   Summe  102.8 Grenze -15.0 | Programm    2.4 | Ressorts 2 Gewicht  6.0 gegen Anspruch  9.8 macht  -28.8 | Außen, Vertei
+## echte Koalition        Kulanu  Summe   58.9 Grenze -25.0 | Programm    2.3 | Ressorts 2 Gewicht  5.0 gegen Anspruch  3.2 macht   18.3 | Bau, V, Finanz
+## echte Koalition        Shas    Summe   21.3 Grenze -25.0 | Programm    3.6 | Ressorts 2 Gewicht  2.0 gegen Anspruch  2.5 macht   -4.0 | Religi, Wirtsc
+## echte Koalition        JH      Summe   34.8 Grenze  -5.0 | Programm    3.8 | Ressorts 2 Gewicht  4.0 gegen Anspruch  2.5 macht   11.0 | Bildun, Innere
+## echte Koalition        UTJ     Summe  103.1 Grenze -15.0 | Programm    2.8 | Ressorts 2 Gewicht  3.0 gegen Anspruch  1.9 macht    5.5 | Gesund, Justiz
+## Likud, Union, Kulanu   Likud   Summe  106.9 Grenze -15.0 | Programm   -6.1 | Ressorts 2 Gewicht  5.0 gegen Anspruch  9.8 macht  -36.3 | Außen, Justiz
+## Likud, Union, Kulanu   ZU      Summe   -1.1 Grenze -15.0 | Programm   -3.6 | Ressorts 6 Gewicht 10.0 gegen Anspruch  7.0 macht   15.1 | Bau, V, Bildun, Gesund, Religi, Vertei, Wirtsc
+## Likud, Union, Kulanu   Kulanu  Summe   71.7 Grenze -25.0 | Programm    2.7 | Ressorts 2 Gewicht  5.0 gegen Anspruch  3.2 macht   18.3 | Finanz, Innere
+## ohne Schalter | Lauf 5 | Sitze {'JH': 8, 'Kulanu': 9, 'Likud': 30, 'Shas': 8, 'UTJ': 6, 'ZU': 23} | ['Regierung Likud+Kulanu+JH+Shas+UTJ (Versuch 1, im Amt ab 2015-03-30)']
+## echte Koalition        Likud   Summe  118.7 Grenze -15.0 | Programm    0.7 | Ressorts 4 Gewicht 10.0 gegen Anspruch  9.8 macht    1.2 | Außen, Bau, V, Innere, Vertei
+## echte Koalition        Kulanu  Summe   38.3 Grenze -25.0 | Programm    2.7 | Ressorts 1 Gewicht  3.0 gegen Anspruch  3.0 macht    0.5 | Finanz
+## echte Koalition        Shas    Summe   70.6 Grenze -25.0 | Programm    3.5 | Ressorts 2 Gewicht  2.0 gegen Anspruch  2.6 macht   -4.7 | Religi, Wirtsc
+## echte Koalition        JH      Summe   15.0 Grenze  -5.0 | Programm    6.2 | Ressorts 1 Gewicht  2.0 gegen Anspruch  2.6 macht   -4.7 | Bildun
+## echte Koalition        UTJ     Summe   42.6 Grenze -15.0 | Programm    3.0 | Ressorts 1 Gewicht  1.0 gegen Anspruch  2.0 macht   -4.8 | Gesund
+## Likud, Union, Kulanu   Likud   Summe  120.9 Grenze -15.0 | Programm   -6.6 | Ressorts 5 Gewicht 10.0 gegen Anspruch  9.7 macht    2.4 | Außen, Bildun, Gesund, Innere, Justiz
+## Likud, Union, Kulanu   ZU      Summe    1.5 Grenze -15.0 | Programm   -9.6 | Ressorts 4 Gewicht  7.0 gegen Anspruch  7.4 macht   -2.1 | Bau, V, Religi, Vertei, Wirtsc
+## Likud, Union, Kulanu   Kulanu  Summe    0.7 Grenze -25.0 | Programm    2.1 | Ressorts 1 Gewicht  3.0 gegen Anspruch  2.9 macht    1.0 | Finanz
+## mit kopf_mp | Lauf 5 | Sitze {'JH': 8, 'Kulanu': 9, 'Likud': 30, 'Shas': 8, 'UTJ': 6, 'ZU': 23} | ['Regierung Likud+Kulanu+JH+Shas+YB (Versuch 1, im Amt ab 2015-03-30)']
+## echte Koalition        Likud   Summe  103.5 Grenze -15.0 | Programm    2.4 | Ressorts 2 Gewicht  6.0 gegen Anspruch  9.8 macht  -28.8 | Außen, Vertei
+## echte Koalition        Kulanu  Summe   62.2 Grenze -25.0 | Programm    2.3 | Ressorts 2 Gewicht  5.0 gegen Anspruch  3.0 macht   20.5 | Bau, V, Finanz
+## echte Koalition        Shas    Summe   70.6 Grenze -25.0 | Programm    3.6 | Ressorts 2 Gewicht  2.0 gegen Anspruch  2.6 macht   -4.7 | Religi, Wirtsc
+## echte Koalition        JH      Summe   34.2 Grenze  -5.0 | Programm    3.8 | Ressorts 2 Gewicht  4.0 gegen Anspruch  2.6 macht   10.3 | Bildun, Innere
+## echte Koalition        UTJ     Summe   52.8 Grenze -15.0 | Programm    2.8 | Ressorts 2 Gewicht  3.0 gegen Anspruch  2.0 macht    5.2 | Gesund, Justiz
+## Likud, Union, Kulanu   Likud   Summe  107.5 Grenze -15.0 | Programm   -6.9 | Ressorts 2 Gewicht  5.0 gegen Anspruch  9.7 macht  -35.1 | Außen, Justiz
+## Likud, Union, Kulanu   ZU      Summe   33.2 Grenze -15.0 | Programm   -2.2 | Ressorts 6 Gewicht 11.0 gegen Anspruch  7.4 macht   17.9 | Bau, V, Bildun, Innere, Religi, Vertei, Wirtsc
+## Likud, Union, Kulanu   Kulanu  Summe   14.2 Grenze -25.0 | Programm    2.3 | Ressorts 2 Gewicht  4.0 gegen Anspruch  2.9 macht   11.0 | Finanz, Gesund
+## mit kopf_mp | Lauf 0 | Sitze {'JH': 8, 'Kulanu': 9, 'Likud': 31, 'Shas': 7, 'UTJ': 6, 'ZU': 24} | ['Regierung Likud+ZU+YB (Versuch 3, im Amt ab 2015-04-27)']
+## echte Koalition        Likud   Summe   99.9 Grenze -15.0 | Programm    2.4 | Ressorts 2 Gewicht  6.0 gegen Anspruch 10.2 macht  -31.2 | Außen, Vertei
+## echte Koalition        Kulanu  Summe   62.0 Grenze -25.0 | Programm    2.3 | Ressorts 2 Gewicht  5.0 gegen Anspruch  3.0 macht   20.5 | Bau, V, Finanz
+## echte Koalition        JH      Summe   34.1 Grenze  -5.0 | Programm    3.8 | Ressorts 2 Gewicht  4.0 gegen Anspruch  2.6 macht   10.3 | Bildun, Innere
+## echte Koalition        Shas    Summe   23.3 Grenze -25.0 | Programm    3.6 | Ressorts 2 Gewicht  2.0 gegen Anspruch  2.3 macht   -2.2 | Religi, Wirtsc
+## echte Koalition        UTJ     Summe  102.8 Grenze -15.0 | Programm    2.8 | Ressorts 2 Gewicht  3.0 gegen Anspruch  2.0 macht    5.2 | Gesund, Justiz
+## Likud, Union, Kulanu   Likud   Summe  106.5 Grenze -15.0 | Programm   -6.9 | Ressorts 2 Gewicht  5.0 gegen Anspruch  9.7 macht  -35.2 | Außen, Justiz
+## Likud, Union, Kulanu   ZU      Summe    2.5 Grenze -15.0 | Programm   -2.2 | Ressorts 6 Gewicht 11.0 gegen Anspruch  7.5 macht   17.5 | Bau, V, Bildun, Innere, Religi, Vertei, Wirtsc
+## Likud, Union, Kulanu   Kulanu  Summe   45.1 Grenze -25.0 | Programm    2.3 | Ressorts 2 Gewicht  4.0 gegen Anspruch  2.8 macht   11.9 | Finanz, Gesund
+## mit kopf_mp | Lauf 1 | Sitze {'JH': 9, 'Kulanu': 10, 'Likud': 28, 'Shas': 8, 'UTJ': 6, 'ZU': 25} | ['Regierung Likud+ZU+Kulanu (Versuch 1, im Amt ab 2015-03-30)']
+## echte Koalition        Likud   Summe  110.1 Grenze -15.0 | Programm    2.4 | Ressorts 2 Gewicht  6.0 gegen Anspruch  9.2 macht  -23.9 | Außen, Vertei
+## echte Koalition        Kulanu  Summe   58.1 Grenze -25.0 | Programm    2.3 | Ressorts 2 Gewicht  5.0 gegen Anspruch  3.3 macht   17.2 | Bau, V, Finanz
+## echte Koalition        JH      Summe   30.5 Grenze  -5.0 | Programm    3.8 | Ressorts 2 Gewicht  4.0 gegen Anspruch  3.0 macht    7.9 | Bildun, Innere
+## echte Koalition        Shas    Summe   70.7 Grenze -25.0 | Programm    3.6 | Ressorts 2 Gewicht  2.0 gegen Anspruch  2.6 macht   -4.7 | Religi, Wirtsc
+## echte Koalition        UTJ     Summe   52.8 Grenze -15.0 | Programm    2.8 | Ressorts 2 Gewicht  3.0 gegen Anspruch  2.0 macht    5.2 | Gesund, Justiz
+## Likud, Union, Kulanu   Likud   Summe  123.0 Grenze -15.0 | Programm   -4.3 | Ressorts 2 Gewicht  5.0 gegen Anspruch  8.9 macht  -29.2 | Außen, Justiz
+## Likud, Union, Kulanu   ZU      Summe    3.2 Grenze -15.0 | Programm   -6.4 | Ressorts 6 Gewicht  9.0 gegen Anspruch  7.9 macht    5.3 | Bau, V, Bildun, Gesund, Innere, Religi, Wirtsc
+## Likud, Union, Kulanu   Kulanu  Summe   52.3 Grenze -25.0 | Programm    3.2 | Ressorts 2 Gewicht  6.0 gegen Anspruch  3.2 macht   28.3 | Finanz, Vertei
+## mit kopf_mp | Lauf 2 | Sitze {'JH': 8, 'Kulanu': 10, 'Likud': 30, 'Shas': 7, 'UTJ': 6, 'ZU': 23} | ['Regierung Likud+Kulanu+JH+Shas+UTJ (Versuch 2, im Amt ab 2015-04-13)']
+## echte Koalition        Likud   Summe   42.3 Grenze -15.0 | Programm    1.3 | Ressorts 2 Gewicht  6.0 gegen Anspruch  9.8 macht  -28.8 | Außen, Vertei
+## echte Koalition        Kulanu  Summe   88.0 Grenze -25.0 | Programm    2.4 | Ressorts 3 Gewicht  8.0 gegen Anspruch  3.3 macht   47.2 | Finanz, Justiz, Vertei
+## echte Koalition        JH      Summe   33.0 Grenze  -5.0 | Programm    2.7 | Ressorts 2 Gewicht  4.0 gegen Anspruch  2.6 macht   10.3 | Bildun, Innere
+## echte Koalition        Shas    Summe   22.8 Grenze -25.0 | Programm    3.0 | Ressorts 2 Gewicht  2.0 gegen Anspruch  2.3 macht   -2.2 | Religi, Wirtsc
+## echte Koalition        UTJ     Summe   92.3 Grenze -15.0 | Programm    2.7 | Ressorts 1 Gewicht  1.0 gegen Anspruch  2.0 macht   -4.8 | Gesund
+## Likud, Union, Kulanu   Likud   Summe  109.7 Grenze -15.0 | Programm   -6.1 | Ressorts 2 Gewicht  5.0 gegen Anspruch  9.5 macht  -33.9 | Außen, Justiz
+## Likud, Union, Kulanu   ZU      Summe   -2.8 Grenze -15.0 | Programm   -3.6 | Ressorts 6 Gewicht 10.0 gegen Anspruch  7.3 macht   13.5 | Bau, V, Bildun, Gesund, Religi, Vertei, Wirtsc
+## Likud, Union, Kulanu   Kulanu  Summe   71.8 Grenze -25.0 | Programm    2.7 | Ressorts 2 Gewicht  5.0 gegen Anspruch  3.2 macht   18.3 | Finanz, Innere
+## mit kopf_mp | Lauf 3 | Sitze {'JH': 8, 'Kulanu': 9, 'Likud': 29, 'Shas': 7, 'UTJ': 6, 'ZU': 26} | ['Regierung Likud+ZU+Kulanu (Versuch 1, im Amt ab 2015-03-30)']
+## Likud, Union, Kulanu   Likud   Summe  112.0 Grenze -15.0 | Programm   -6.9 | Ressorts 2 Gewicht  5.0 gegen Anspruch  9.1 macht  -30.5 | Außen, Justiz
+## Likud, Union, Kulanu   ZU      Summe   -2.4 Grenze -15.0 | Programm   -2.2 | Ressorts 6 Gewicht 11.0 gegen Anspruch  8.1 macht   14.4 | Bau, V, Bildun, Gesund, Innere, Religi, Vertei
+## Likud, Union, Kulanu   Kulanu  Summe   87.1 Grenze -25.0 | Programm    2.3 | Ressorts 2 Gewicht  4.0 gegen Anspruch  2.8 macht   11.9 | Finanz, Wirtsc
+## mit kopf_mp | Lauf 4 | Sitze {'JH': 8, 'Kulanu': 10, 'Likud': 31, 'Shas': 8, 'UTJ': 6, 'ZU': 22} | ['Regierung Likud+ZU+Kulanu+YB (Versuch 2, im Amt ab 2015-04-13)']
+## echte Koalition        Likud   Summe  102.8 Grenze -15.0 | Programm    2.4 | Ressorts 2 Gewicht  6.0 gegen Anspruch  9.8 macht  -28.8 | Außen, Vertei
+## echte Koalition        Kulanu  Summe   58.9 Grenze -25.0 | Programm    2.3 | Ressorts 2 Gewicht  5.0 gegen Anspruch  3.2 macht   18.3 | Bau, V, Finanz
+## echte Koalition        Shas    Summe   21.3 Grenze -25.0 | Programm    3.6 | Ressorts 2 Gewicht  2.0 gegen Anspruch  2.5 macht   -4.0 | Religi, Wirtsc
+## echte Koalition        JH      Summe   34.8 Grenze  -5.0 | Programm    3.8 | Ressorts 2 Gewicht  4.0 gegen Anspruch  2.5 macht   11.0 | Bildun, Innere
+## echte Koalition        UTJ     Summe  103.1 Grenze -15.0 | Programm    2.8 | Ressorts 2 Gewicht  3.0 gegen Anspruch  1.9 macht    5.5 | Gesund, Justiz
+## Likud, Union, Kulanu   Likud   Summe  106.9 Grenze -15.0 | Programm   -6.1 | Ressorts 2 Gewicht  5.0 gegen Anspruch  9.8 macht  -36.3 | Außen, Justiz
+## Likud, Union, Kulanu   ZU      Summe   -1.1 Grenze -15.0 | Programm   -3.6 | Ressorts 6 Gewicht 10.0 gegen Anspruch  7.0 macht   15.1 | Bau, V, Bildun, Gesund, Religi, Vertei, Wirtsc
+## Likud, Union, Kulanu   Kulanu  Summe   71.7 Grenze -25.0 | Programm    2.7 | Ressorts 2 Gewicht  5.0 gegen Anspruch  3.2 macht   18.3 | Finanz, Innere
+## mit kopf_mp | Lauf 5 | Sitze {'JH': 8, 'Kulanu': 9, 'Likud': 30, 'Shas': 8, 'UTJ': 6, 'ZU': 23} | ['Regierung Likud+ZU+Kulanu+YB (Versuch 2, im Amt ab 2015-04-13)']
+## echte Koalition        Likud   Summe  103.5 Grenze -15.0 | Programm    2.4 | Ressorts 2 Gewicht  6.0 gegen Anspruch  9.8 macht  -28.8 | Außen, Vertei
+## echte Koalition        Kulanu  Summe   62.2 Grenze -25.0 | Programm    2.3 | Ressorts 2 Gewicht  5.0 gegen Anspruch  3.0 macht   20.5 | Bau, V, Finanz
+## echte Koalition        Shas    Summe   70.6 Grenze -25.0 | Programm    3.6 | Ressorts 2 Gewicht  2.0 gegen Anspruch  2.6 macht   -4.7 | Religi, Wirtsc
+## echte Koalition        JH      Summe   34.2 Grenze  -5.0 | Programm    3.8 | Ressorts 2 Gewicht  4.0 gegen Anspruch  2.6 macht   10.3 | Bildun, Innere
+## echte Koalition        UTJ     Summe   52.8 Grenze -15.0 | Programm    2.8 | Ressorts 2 Gewicht  3.0 gegen Anspruch  2.0 macht    5.2 | Gesund, Justiz
+## Likud, Union, Kulanu   Likud   Summe  107.5 Grenze -15.0 | Programm   -6.9 | Ressorts 2 Gewicht  5.0 gegen Anspruch  9.7 macht  -35.1 | Außen, Justiz
+## Likud, Union, Kulanu   ZU      Summe   33.2 Grenze -15.0 | Programm   -2.2 | Ressorts 6 Gewicht 11.0 gegen Anspruch  7.4 macht   17.9 | Bau, V, Bildun, Innere, Religi, Vertei, Wirtsc
+## Likud, Union, Kulanu   Kulanu  Summe   14.2 Grenze -25.0 | Programm    2.3 | Ressorts 2 Gewicht  4.0 gegen Anspruch  2.9 macht   11.0 | Finanz, Gesund
+## mit kopf_mp | Lauf 6 | Sitze {'JH': 8, 'Kulanu': 10, 'Likud': 30, 'Shas': 7, 'UTJ': 6, 'ZU': 23} | ['Regierung Likud+Kulanu+JH+Shas+UTJ (Versuch 2, im Amt ab 2015-04-13)']
+## echte Koalition        Likud   Summe   42.3 Grenze -15.0 | Programm    1.3 | Ressorts 2 Gewicht  6.0 gegen Anspruch  9.8 macht  -28.8 | Außen, Vertei
+## echte Koalition        Kulanu  Summe   88.1 Grenze -25.0 | Programm    2.4 | Ressorts 3 Gewicht  8.0 gegen Anspruch  3.3 macht   47.2 | Finanz, Justiz, Vertei
+## echte Koalition        JH      Summe   33.0 Grenze  -5.0 | Programm    2.7 | Ressorts 2 Gewicht  4.0 gegen Anspruch  2.6 macht   10.3 | Bildun, Innere
+## echte Koalition        Shas    Summe   22.8 Grenze -25.0 | Programm    3.0 | Ressorts 2 Gewicht  2.0 gegen Anspruch  2.3 macht   -2.2 | Religi, Wirtsc
+## echte Koalition        UTJ     Summe   92.3 Grenze -15.0 | Programm    2.7 | Ressorts 1 Gewicht  1.0 gegen Anspruch  2.0 macht   -4.8 | Gesund
+## Likud, Union, Kulanu   Likud   Summe  109.3 Grenze -15.0 | Programm   -6.1 | Ressorts 2 Gewicht  5.0 gegen Anspruch  9.5 macht  -33.9 | Außen, Justiz
+## Likud, Union, Kulanu   ZU      Summe   -2.9 Grenze -15.0 | Programm   -3.6 | Ressorts 6 Gewicht 10.0 gegen Anspruch  7.3 macht   13.5 | Bau, V, Bildun, Gesund, Religi, Vertei, Wirtsc
+## Likud, Union, Kulanu   Kulanu  Summe   71.8 Grenze -25.0 | Programm    2.7 | Ressorts 2 Gewicht  5.0 gegen Anspruch  3.2 macht   18.3 | Finanz, Innere
+## mit kopf_mp | Lauf 7 | Sitze {'JH': 8, 'Kulanu': 9, 'Likud': 31, 'Shas': 7, 'UTJ': 6, 'ZU': 24} | ['Regierung Likud+ZU+Kulanu (Versuch 1, im Amt ab 2015-03-30)']
+## echte Koalition        Likud   Summe   94.4 Grenze -15.0 | Programm    2.4 | Ressorts 2 Gewicht  6.0 gegen Anspruch 10.2 macht  -31.2 | Außen, Vertei
+## echte Koalition        Kulanu  Summe   62.0 Grenze -25.0 | Programm    2.3 | Ressorts 2 Gewicht  5.0 gegen Anspruch  3.0 macht   20.5 | Bau, V, Finanz
+## echte Koalition        JH      Summe   34.1 Grenze  -5.0 | Programm    3.8 | Ressorts 2 Gewicht  4.0 gegen Anspruch  2.6 macht   10.3 | Bildun, Innere
+## echte Koalition        Shas    Summe   23.3 Grenze -25.0 | Programm    3.6 | Ressorts 2 Gewicht  2.0 gegen Anspruch  2.3 macht   -2.2 | Religi, Wirtsc
+## echte Koalition        UTJ     Summe  102.8 Grenze -15.0 | Programm    2.8 | Ressorts 2 Gewicht  3.0 gegen Anspruch  2.0 macht    5.2 | Gesund, Justiz
+## Likud, Union, Kulanu   Likud   Summe  100.9 Grenze -15.0 | Programm   -6.9 | Ressorts 2 Gewicht  5.0 gegen Anspruch  9.7 macht  -35.2 | Außen, Justiz
+## Likud, Union, Kulanu   ZU      Summe    1.0 Grenze -15.0 | Programm   -2.2 | Ressorts 6 Gewicht 11.0 gegen Anspruch  7.5 macht   17.5 | Bau, V, Bildun, Gesund, Innere, Religi, Vertei
+## Likud, Union, Kulanu   Kulanu  Summe   87.0 Grenze -25.0 | Programm    2.3 | Ressorts 2 Gewicht  4.0 gegen Anspruch  2.8 macht   11.9 | Finanz, Wirtsc
+## mit kopf_mp | Lauf 8 | Sitze {'JH': 8, 'Kulanu': 10, 'Likud': 30, 'Shas': 7, 'UTJ': 6, 'ZU': 25} | ['Regierung Likud+ZU+Kulanu (Versuch 1, im Amt ab 2015-03-30)']
+## echte Koalition        Likud   Summe  102.4 Grenze -15.0 | Programm    1.3 | Ressorts 2 Gewicht  6.0 gegen Anspruch  9.8 macht  -28.8 | Außen, Vertei
+## echte Koalition        Kulanu  Summe   78.8 Grenze -25.0 | Programm    2.4 | Ressorts 3 Gewicht  7.0 gegen Anspruch  3.3 macht   37.2 | Bau, V, Finanz, Justiz
+## echte Koalition        JH      Summe   33.0 Grenze  -5.0 | Programm    2.7 | Ressorts 2 Gewicht  4.0 gegen Anspruch  2.6 macht   10.3 | Bildun, Innere
+## echte Koalition        Shas    Summe   22.8 Grenze -25.0 | Programm    3.0 | Ressorts 2 Gewicht  2.0 gegen Anspruch  2.3 macht   -2.2 | Religi, Wirtsc
+## echte Koalition        UTJ     Summe   92.3 Grenze -15.0 | Programm    2.7 | Ressorts 1 Gewicht  1.0 gegen Anspruch  2.0 macht   -4.8 | Gesund
+## Likud, Union, Kulanu   Likud   Summe  113.4 Grenze -15.0 | Programm   -4.3 | Ressorts 2 Gewicht  5.0 gegen Anspruch  9.2 macht  -31.7 | Außen, Justiz
+## Likud, Union, Kulanu   ZU      Summe    4.5 Grenze -15.0 | Programm   -6.4 | Ressorts 6 Gewicht  9.0 gegen Anspruch  7.7 macht    6.5 | Bau, V, Bildun, Gesund, Innere, Religi, Wirtsc
+## Likud, Union, Kulanu   Kulanu  Summe   53.3 Grenze -25.0 | Programm    3.2 | Ressorts 2 Gewicht  6.0 gegen Anspruch  3.1 macht   29.2 | Finanz, Vertei
+## mit kopf_mp | Lauf 9 | Sitze {'JH': 9, 'Kulanu': 10, 'Likud': 29, 'Shas': 7, 'UTJ': 6, 'ZU': 23} | ['Regierung keine, Neuwahl']
+## echte Koalition        Likud   Summe  106.6 Grenze -15.0 | Programm    2.4 | Ressorts 2 Gewicht  6.0 gegen Anspruch  9.5 macht  -26.3 | Außen, Vertei
+## echte Koalition        Kulanu  Summe   57.9 Grenze -25.0 | Programm    2.3 | Ressorts 2 Gewicht  5.0 gegen Anspruch  3.3 macht   17.2 | Bau, V, Finanz
+## echte Koalition        JH      Summe   30.3 Grenze  -5.0 | Programm    3.8 | Ressorts 2 Gewicht  4.0 gegen Anspruch  3.0 macht    7.9 | Bildun, Innere
+## echte Koalition        Shas    Summe   23.3 Grenze -25.0 | Programm    3.6 | Ressorts 2 Gewicht  2.0 gegen Anspruch  2.3 macht   -2.2 | Religi, Wirtsc
+## echte Koalition        UTJ     Summe  102.8 Grenze -15.0 | Programm    2.8 | Ressorts 2 Gewicht  3.0 gegen Anspruch  2.0 macht    5.2 | Gesund, Justiz
+## Likud, Union, Kulanu   Likud   Summe  111.4 Grenze -15.0 | Programm   -6.1 | Ressorts 2 Gewicht  5.0 gegen Anspruch  9.4 macht  -32.7 | Außen, Justiz
+## Likud, Union, Kulanu   ZU      Summe   -3.5 Grenze -15.0 | Programm   -3.6 | Ressorts 6 Gewicht 10.0 gegen Anspruch  7.4 macht   12.9 | Bau, V, Bildun, Gesund, Religi, Vertei, Wirtsc
+## Likud, Union, Kulanu   Kulanu  Summe   71.2 Grenze -25.0 | Programm    2.7 | Ressorts 2 Gewicht  5.0 gegen Anspruch  3.2 macht   17.7 | Finanz, Innere
+## mit kopf_mp | Lauf 0 | Sitze {'JH': 8, 'Kulanu': 9, 'Likud': 31, 'Shas': 7, 'UTJ': 6, 'ZU': 24} | ['Regierung Likud+Kulanu+JH+Shas+UTJ (Versuch 1, im Amt ab 2015-03-30)']
+## echte Koalition        Likud   Summe   44.4 Grenze -15.0 | Programm    1.5 | Ressorts 3 Gewicht  8.0 gegen Anspruch 10.2 macht  -16.2 | Außen, Bau, V, Vertei
+## echte Koalition        Kulanu  Summe   54.8 Grenze -25.0 | Programm    1.7 | Ressorts 2 Gewicht  5.0 gegen Anspruch  3.0 macht   20.5 | Finanz, Innere
+## echte Koalition        JH      Summe   26.2 Grenze  -5.0 | Programm    5.0 | Ressorts 2 Gewicht  4.0 gegen Anspruch  2.6 macht   10.3 | Bildun, Justiz
+## echte Koalition        Shas    Summe   69.9 Grenze -25.0 | Programm    3.6 | Ressorts 2 Gewicht  2.0 gegen Anspruch  2.3 macht   -2.2 | Religi, Wirtsc
+## echte Koalition        UTJ     Summe   40.6 Grenze -15.0 | Programm    2.9 | Ressorts 1 Gewicht  1.0 gegen Anspruch  2.0 macht   -4.8 | Gesund
+## Likud, Union, Kulanu   Likud   Summe   97.3 Grenze -15.0 | Programm   -7.2 | Ressorts 3 Gewicht  7.0 gegen Anspruch  9.7 macht  -20.2 | Außen, Innere, Justiz
+## Likud, Union, Kulanu   ZU      Summe    8.2 Grenze -15.0 | Programm   -1.8 | Ressorts 5 Gewicht  8.0 gegen Anspruch  7.5 macht    2.5 | Bau, V, Gesund, Religi, Vertei, Wirtsc
+## Likud, Union, Kulanu   Kulanu  Summe   19.5 Grenze -25.0 | Programm    2.6 | Ressorts 2 Gewicht  5.0 gegen Anspruch  2.8 macht   21.9 | Bildun, Finanz
+## mit kopf_mp | Lauf 1 | Sitze {'JH': 9, 'Kulanu': 10, 'Likud': 28, 'Shas': 8, 'UTJ': 6, 'ZU': 25} | ['Regierung Likud+ZU+Kulanu (Versuch 1, im Amt ab 2015-03-30)']
+## echte Koalition        Likud   Summe  116.2 Grenze -15.0 | Programm    1.5 | Ressorts 3 Gewicht  8.0 gegen Anspruch  9.2 macht   -8.9 | Außen, Bau, V, Vertei
+## echte Koalition        Kulanu  Summe   50.3 Grenze -25.0 | Programm    1.7 | Ressorts 2 Gewicht  5.0 gegen Anspruch  3.3 macht   17.2 | Finanz, Innere
+## echte Koalition        JH      Summe   22.2 Grenze  -5.0 | Programm    5.0 | Ressorts 2 Gewicht  4.0 gegen Anspruch  3.0 macht    7.9 | Bildun, Justiz
+## echte Koalition        Shas    Summe   66.7 Grenze -25.0 | Programm    3.6 | Ressorts 2 Gewicht  2.0 gegen Anspruch  2.6 macht   -4.7 | Religi, Wirtsc
+## echte Koalition        UTJ     Summe   40.6 Grenze -15.0 | Programm    2.9 | Ressorts 1 Gewicht  1.0 gegen Anspruch  2.0 macht   -4.8 | Gesund
+## Likud, Union, Kulanu   Likud   Summe  124.4 Grenze -15.0 | Programm   -4.6 | Ressorts 3 Gewicht  7.0 gegen Anspruch  8.9 macht  -14.2 | Außen, Innere, Justiz
+## Likud, Union, Kulanu   ZU      Summe    5.3 Grenze -15.0 | Programm   -1.8 | Ressorts 5 Gewicht  8.0 gegen Anspruch  7.9 macht    0.3 | Bau, V, Gesund, Religi, Vertei, Wirtsc
+## Likud, Union, Kulanu   Kulanu  Summe   34.8 Grenze -25.0 | Programm    2.6 | Ressorts 2 Gewicht  5.0 gegen Anspruch  3.2 macht   18.3 | Bildun, Finanz
+## mit kopf_mp | Lauf 2 | Sitze {'JH': 8, 'Kulanu': 10, 'Likud': 30, 'Shas': 7, 'UTJ': 6, 'ZU': 23} | ['Regierung Likud+Kulanu+JH+Shas+UTJ (Versuch 1, im Amt ab 2015-03-30)']
+## echte Koalition        Likud   Summe   48.5 Grenze -15.0 | Programm    1.5 | Ressorts 3 Gewicht  8.0 gegen Anspruch  9.8 macht  -13.8 | Außen, Bau, V, Vertei
+## echte Koalition        Kulanu  Summe   50.2 Grenze -25.0 | Programm    1.7 | Ressorts 2 Gewicht  5.0 gegen Anspruch  3.3 macht   17.2 | Finanz, Innere
+## echte Koalition        JH      Summe   26.2 Grenze  -5.0 | Programm    5.0 | Ressorts 2 Gewicht  4.0 gegen Anspruch  2.6 macht   10.3 | Bildun, Justiz
+## echte Koalition        Shas    Summe   19.9 Grenze -25.0 | Programm    3.6 | Ressorts 2 Gewicht  2.0 gegen Anspruch  2.3 macht   -2.2 | Religi, Wirtsc
+## echte Koalition        UTJ     Summe   90.6 Grenze -15.0 | Programm    2.9 | Ressorts 1 Gewicht  1.0 gegen Anspruch  2.0 macht   -4.8 | Gesund
+## Likud, Union, Kulanu   Likud   Summe   99.9 Grenze -15.0 | Programm   -7.2 | Ressorts 3 Gewicht  7.0 gegen Anspruch  9.5 macht  -18.9 | Außen, Innere, Justiz
+## Likud, Union, Kulanu   ZU      Summe   14.5 Grenze -15.0 | Programm   -1.8 | Ressorts 5 Gewicht  9.0 gegen Anspruch  7.3 macht    8.5 | Bau, V, Bildun, Religi, Vertei, Wirtsc
+## Likud, Union, Kulanu   Kulanu  Summe   25.1 Grenze -25.0 | Programm    2.6 | Ressorts 2 Gewicht  4.0 gegen Anspruch  3.2 macht    8.3 | Finanz, Gesund
+## mit kopf_mp | Lauf 3 | Sitze {'JH': 8, 'Kulanu': 9, 'Likud': 29, 'Shas': 7, 'UTJ': 6, 'ZU': 26} | ['Regierung Likud+ZU+Kulanu (Versuch 1, im Amt ab 2015-03-30)']
+## Likud, Union, Kulanu   Likud   Summe  118.7 Grenze -15.0 | Programm   -7.2 | Ressorts 3 Gewicht  7.0 gegen Anspruch  9.1 macht  -15.5 | Außen, Innere, Justiz
+## Likud, Union, Kulanu   ZU      Summe    7.4 Grenze -15.0 | Programm   -1.8 | Ressorts 5 Gewicht  9.0 gegen Anspruch  8.1 macht    4.4 | Bau, V, Bildun, Gesund, Religi, Vertei
+## Likud, Union, Kulanu   Kulanu  Summe   51.7 Grenze -25.0 | Programm    2.6 | Ressorts 2 Gewicht  4.0 gegen Anspruch  2.8 macht   11.9 | Finanz, Wirtsc
+## mit kopf_mp | Lauf 4 | Sitze {'JH': 8, 'Kulanu': 10, 'Likud': 31, 'Shas': 8, 'UTJ': 6, 'ZU': 22} | ['Regierung Likud+Kulanu+JH+Shas+UTJ (Versuch 1, im Amt ab 2015-03-30)']
+## echte Koalition        Likud   Summe   47.8 Grenze -15.0 | Programm    1.5 | Ressorts 3 Gewicht  8.0 gegen Anspruch  9.8 macht  -13.8 | Außen, Bau, V, Vertei
+## echte Koalition        Kulanu  Summe   51.3 Grenze -25.0 | Programm    1.7 | Ressorts 2 Gewicht  5.0 gegen Anspruch  3.2 macht   18.3 | Finanz, Innere
+## echte Koalition        Shas    Summe   67.5 Grenze -25.0 | Programm    3.6 | Ressorts 2 Gewicht  2.0 gegen Anspruch  2.5 macht   -4.0 | Religi, Wirtsc
+## echte Koalition        JH      Summe   27.0 Grenze  -5.0 | Programm    5.0 | Ressorts 2 Gewicht  4.0 gegen Anspruch  2.5 macht   11.0 | Bildun, Justiz
+## echte Koalition        UTJ     Summe   41.0 Grenze -15.0 | Programm    2.9 | Ressorts 1 Gewicht  1.0 gegen Anspruch  1.9 macht   -4.5 | Gesund
+## Likud, Union, Kulanu   Likud   Summe   96.7 Grenze -15.0 | Programm   -7.2 | Ressorts 3 Gewicht  7.0 gegen Anspruch  9.8 macht  -21.3 | Außen, Innere, Justiz
+## Likud, Union, Kulanu   ZU      Summe   16.5 Grenze -15.0 | Programm   -1.8 | Ressorts 5 Gewicht  9.0 gegen Anspruch  7.0 macht   10.1 | Bau, V, Bildun, Religi, Vertei, Wirtsc
+## Likud, Union, Kulanu   Kulanu  Summe   25.1 Grenze -25.0 | Programm    2.6 | Ressorts 2 Gewicht  4.0 gegen Anspruch  3.2 macht    8.3 | Finanz, Gesund
+## mit kopf_mp | Lauf 5 | Sitze {'JH': 8, 'Kulanu': 9, 'Likud': 30, 'Shas': 8, 'UTJ': 6, 'ZU': 23} | ['Regierung Likud+Kulanu+JH+Shas+UTJ (Versuch 1, im Amt ab 2015-03-30)']
+## echte Koalition        Likud   Summe   48.6 Grenze -15.0 | Programm    1.5 | Ressorts 3 Gewicht  8.0 gegen Anspruch  9.8 macht  -13.8 | Außen, Bau, V, Vertei
+## echte Koalition        Kulanu  Summe   55.0 Grenze -25.0 | Programm    1.7 | Ressorts 2 Gewicht  5.0 gegen Anspruch  3.0 macht   20.5 | Finanz, Innere
+## echte Koalition        Shas    Summe   66.7 Grenze -25.0 | Programm    3.6 | Ressorts 2 Gewicht  2.0 gegen Anspruch  2.6 macht   -4.7 | Religi, Wirtsc
+## echte Koalition        JH      Summe   26.3 Grenze  -5.0 | Programm    5.0 | Ressorts 2 Gewicht  4.0 gegen Anspruch  2.6 macht   10.3 | Bildun, Justiz
+## echte Koalition        UTJ     Summe   40.6 Grenze -15.0 | Programm    2.9 | Ressorts 1 Gewicht  1.0 gegen Anspruch  2.0 macht   -4.8 | Gesund
+## Likud, Union, Kulanu   Likud   Summe   98.3 Grenze -15.0 | Programm   -7.2 | Ressorts 3 Gewicht  7.0 gegen Anspruch  9.7 macht  -20.1 | Außen, Innere, Justiz
+## Likud, Union, Kulanu   ZU      Summe    9.0 Grenze -15.0 | Programm   -1.8 | Ressorts 5 Gewicht  8.0 gegen Anspruch  7.4 macht    2.9 | Bau, V, Gesund, Religi, Vertei, Wirtsc
+## Likud, Union, Kulanu   Kulanu  Summe   18.4 Grenze -25.0 | Programm    2.6 | Ressorts 2 Gewicht  5.0 gegen Anspruch  2.9 macht   21.0 | Bildun, Finanz
+## mit kopf_mp | Lauf 6 | Sitze {'JH': 8, 'Kulanu': 10, 'Likud': 30, 'Shas': 7, 'UTJ': 6, 'ZU': 23} | ['Regierung Likud+Kulanu+JH+Shas+UTJ (Versuch 1, im Amt ab 2015-03-30)']
+## echte Koalition        Likud   Summe   48.5 Grenze -15.0 | Programm    1.5 | Ressorts 3 Gewicht  8.0 gegen Anspruch  9.8 macht  -13.8 | Außen, Bau, V, Vertei
+## echte Koalition        Kulanu  Summe   50.3 Grenze -25.0 | Programm    1.7 | Ressorts 2 Gewicht  5.0 gegen Anspruch  3.3 macht   17.2 | Finanz, Innere
+## echte Koalition        JH      Summe   26.2 Grenze  -5.0 | Programm    5.0 | Ressorts 2 Gewicht  4.0 gegen Anspruch  2.6 macht   10.3 | Bildun, Justiz
+## echte Koalition        Shas    Summe   19.9 Grenze -25.0 | Programm    3.6 | Ressorts 2 Gewicht  2.0 gegen Anspruch  2.3 macht   -2.2 | Religi, Wirtsc
+## echte Koalition        UTJ     Summe   90.6 Grenze -15.0 | Programm    2.9 | Ressorts 1 Gewicht  1.0 gegen Anspruch  2.0 macht   -4.8 | Gesund
+## Likud, Union, Kulanu   Likud   Summe   99.6 Grenze -15.0 | Programm   -7.2 | Ressorts 3 Gewicht  7.0 gegen Anspruch  9.5 macht  -18.9 | Außen, Innere, Justiz
+## Likud, Union, Kulanu   ZU      Summe   14.4 Grenze -15.0 | Programm   -1.8 | Ressorts 5 Gewicht  9.0 gegen Anspruch  7.3 macht    8.5 | Bau, V, Bildun, Religi, Vertei, Wirtsc
+## Likud, Union, Kulanu   Kulanu  Summe   25.1 Grenze -25.0 | Programm    2.6 | Ressorts 2 Gewicht  4.0 gegen Anspruch  3.2 macht    8.3 | Finanz, Gesund
+## mit kopf_mp | Lauf 7 | Sitze {'JH': 8, 'Kulanu': 9, 'Likud': 31, 'Shas': 7, 'UTJ': 6, 'ZU': 24} | ['Regierung Likud+Kulanu+JH+Shas+UTJ (Versuch 1, im Amt ab 2015-03-30)']
+## echte Koalition        Likud   Summe   53.9 Grenze -15.0 | Programm    1.5 | Ressorts 3 Gewicht  8.0 gegen Anspruch 10.2 macht  -16.2 | Außen, Bau, V, Vertei
+## echte Koalition        Kulanu  Summe   54.8 Grenze -25.0 | Programm    1.7 | Ressorts 2 Gewicht  5.0 gegen Anspruch  3.0 macht   20.5 | Finanz, Innere
+## echte Koalition        JH      Summe   26.2 Grenze  -5.0 | Programm    5.0 | Ressorts 2 Gewicht  4.0 gegen Anspruch  2.6 macht   10.3 | Bildun, Justiz
+## echte Koalition        Shas    Summe   69.9 Grenze -25.0 | Programm    3.6 | Ressorts 2 Gewicht  2.0 gegen Anspruch  2.3 macht   -2.2 | Religi, Wirtsc
+## echte Koalition        UTJ     Summe   40.6 Grenze -15.0 | Programm    2.9 | Ressorts 1 Gewicht  1.0 gegen Anspruch  2.0 macht   -4.8 | Gesund
+## Likud, Union, Kulanu   Likud   Summe  106.7 Grenze -15.0 | Programm   -7.2 | Ressorts 3 Gewicht  7.0 gegen Anspruch  9.7 macht  -20.2 | Außen, Innere, Justiz
+## Likud, Union, Kulanu   ZU      Summe    8.2 Grenze -15.0 | Programm   -1.8 | Ressorts 5 Gewicht  8.0 gegen Anspruch  7.5 macht    2.5 | Bau, V, Gesund, Religi, Vertei, Wirtsc
+## Likud, Union, Kulanu   Kulanu  Summe   19.5 Grenze -25.0 | Programm    2.6 | Ressorts 2 Gewicht  5.0 gegen Anspruch  2.8 macht   21.9 | Bildun, Finanz
+## mit kopf_mp | Lauf 8 | Sitze {'JH': 8, 'Kulanu': 10, 'Likud': 30, 'Shas': 7, 'UTJ': 6, 'ZU': 25} | ['Regierung Likud+Kulanu+JH+Shas+UTJ (Versuch 1, im Amt ab 2015-03-30)']
+## echte Koalition        Likud   Summe   48.5 Grenze -15.0 | Programm    1.5 | Ressorts 3 Gewicht  8.0 gegen Anspruch  9.8 macht  -13.8 | Außen, Bau, V, Vertei
+## echte Koalition        Kulanu  Summe   50.2 Grenze -25.0 | Programm    1.7 | Ressorts 2 Gewicht  5.0 gegen Anspruch  3.3 macht   17.2 | Finanz, Innere
+## echte Koalition        JH      Summe   26.2 Grenze  -5.0 | Programm    5.0 | Ressorts 2 Gewicht  4.0 gegen Anspruch  2.6 macht   10.3 | Bildun, Justiz
+## echte Koalition        Shas    Summe   19.9 Grenze -25.0 | Programm    3.6 | Ressorts 2 Gewicht  2.0 gegen Anspruch  2.3 macht   -2.2 | Religi, Wirtsc
+## echte Koalition        UTJ     Summe   90.6 Grenze -15.0 | Programm    2.9 | Ressorts 1 Gewicht  1.0 gegen Anspruch  2.0 macht   -4.8 | Gesund
+## Likud, Union, Kulanu   Likud   Summe  102.3 Grenze -15.0 | Programm   -7.2 | Ressorts 3 Gewicht  7.0 gegen Anspruch  9.2 macht  -16.7 | Außen, Innere, Justiz
+## Likud, Union, Kulanu   ZU      Summe    6.9 Grenze -15.0 | Programm   -1.8 | Ressorts 5 Gewicht  8.0 gegen Anspruch  7.7 macht    1.5 | Bau, V, Gesund, Religi, Vertei, Wirtsc
+## Likud, Union, Kulanu   Kulanu  Summe   36.0 Grenze -25.0 | Programm    2.6 | Ressorts 2 Gewicht  5.0 gegen Anspruch  3.1 macht   19.2 | Bildun, Finanz
+## mit kopf_mp | Lauf 9 | Sitze {'JH': 9, 'Kulanu': 10, 'Likud': 29, 'Shas': 7, 'UTJ': 6, 'ZU': 23} | ['Regierung Likud+Kulanu+JH+Shas+UTJ (Versuch 1, im Amt ab 2015-03-30)']
+## echte Koalition        Likud   Summe   52.1 Grenze -15.0 | Programm    1.5 | Ressorts 3 Gewicht  8.0 gegen Anspruch  9.5 macht  -11.3 | Außen, Bau, V, Vertei
+## echte Koalition        Kulanu  Summe   50.1 Grenze -25.0 | Programm    1.7 | Ressorts 2 Gewicht  5.0 gegen Anspruch  3.3 macht   17.2 | Finanz, Innere
+## echte Koalition        JH      Summe   21.9 Grenze  -5.0 | Programm    5.0 | Ressorts 2 Gewicht  4.0 gegen Anspruch  3.0 macht    7.9 | Bildun, Justiz
+## echte Koalition        Shas    Summe   69.9 Grenze -25.0 | Programm    3.6 | Ressorts 2 Gewicht  2.0 gegen Anspruch  2.3 macht   -2.2 | Religi, Wirtsc
+## echte Koalition        UTJ     Summe   40.6 Grenze -15.0 | Programm    2.9 | Ressorts 1 Gewicht  1.0 gegen Anspruch  2.0 macht   -4.8 | Gesund
+## Likud, Union, Kulanu   Likud   Summe  101.9 Grenze -15.0 | Programm   -7.2 | Ressorts 3 Gewicht  7.0 gegen Anspruch  9.4 macht  -17.7 | Außen, Innere, Justiz
+## Likud, Union, Kulanu   ZU      Summe   13.7 Grenze -15.0 | Programm   -1.8 | Ressorts 5 Gewicht  9.0 gegen Anspruch  7.4 macht    7.9 | Bau, V, Bildun, Religi, Vertei, Wirtsc
+## Likud, Union, Kulanu   Kulanu  Summe   24.5 Grenze -25.0 | Programm    2.6 | Ressorts 2 Gewicht  4.0 gegen Anspruch  3.2 macht    7.7 | Finanz, Gesund

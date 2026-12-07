@@ -266,7 +266,7 @@ def grollkosten(kopf, halter, combo=None):
     n = sum(1 for h in halter.values() if h == kopf); g = 0.0
     # Anspruch nach der Erwartung der Partei (Sitzanteil an der Koalition mal 10 Ressorts), nicht nach dem, was sie bekommt
     n_erw = round(SITZE[kopf] / (sum(SITZE[x] for x in combo) or 1) * 10) if combo else n
-    if combo and KOPFG is not None: n_erw = max(1, round((SITZE[kopf] / (sum(SITZE[x] for x in combo) or 1) * 20 - KOPFG) / 2))   # AZ 2 a, der Kopf hat das Amt schon
+    if combo and KOPFG is not None: n_erw = max(1, round((SITZE[kopf] / (sum(SITZE[x] for x in combo) or 1) * TOPF - KOPFG) / 2))   # AZ 2 a, der Kopf hat das Amt schon
     for i, x in enumerate(leute):
         typ, ant = [t.strip() for t in x[6].split(",")[:2]]
         anspr = i + TOLR[typ]
@@ -275,6 +275,10 @@ def grollkosten(kopf, halter, combo=None):
         g += roh * UEBF[typ] * ANTF[ant]
     return g / 4 * (2 if CH[kopf]["typ"] == "Loyalist" else 1)
 KOPFG = next((float(a.split('=')[1]) for a in sys.argv if a.startswith('--kopfg=')), None)
+import os as _os_kg; KOPF_GRENZE = 'kopf_grenze' in (_os_kg.environ.get('KT_AN') or '').split(',')
+# Folgeauftrag zu v21, Punkt 4 (BE), Prüfung Schritt 2 d, nur mit KT_AN=kopf_mp,kopf_topf. Zählt das Amt des Ministerpräsidenten 4,
+# dann ist der Topf 24 und nicht 20, und jeder Anspruch ist Sitzanteil mal 24. Sonst zahlt der Kopf das Amt aus dem Topf der Ressorts
+TOPF = 20 + (KOPFG if (KOPFG is not None and 'kopf_topf' in (_os_kg.environ.get('KT_AN') or '').split(',')) else 0)
 HALB = float(next((a.split("=")[1] for a in sys.argv if a.startswith("--tolhalb=")), 0.5))
 def angeklagt(f):
     """Steht der Chef der Fraktion f unter Anklage (Doc Skandale, Stufe Anklage bis zum Urteil oder Vergleich)."""
@@ -361,11 +365,11 @@ def summe(f, kopf, combo, halter, gesetz, tol=(), tolq=()):
         if rot_ and f == rot_[1] and f != kopf: gew += 4 * (ROT_CHANCE[0](rot_[0], rot_[1], combo, halter) if ROT_CHANCE[0] else 1.0)
         # v338 (Lücke 265, Doc Schritt 4) der Verhandler rechnet dieselbe Summe, seine Kosten sind das Gewicht, das er abgibt (Ü ohne
         # eigenes Gewicht für das Amt des Ministerpräsidenten, außer der Testschalter --kopfg setzt eins)
-        s += K('GEWICHT', 5) * (gew - sitzanteil * 20) * tg(f, 1) if (f != kopf or KOPFG is None) else 0
+        s += K('GEWICHT', 5) * (gew - sitzanteil * TOPF) * tg(f, 1) if (f != kopf or KOPFG is None) else 0
         if f == kopf and "--hausgroll" in sys.argv: s -= grollkosten(kopf, halter, combo)
         if f == kopf and KOPFG is not None:
             # Verhandler (S): auch er hat eine Erwartung, das Amt des Ministerpräsidenten zählt dabei als Gewicht KOPFG
-            s += K('GEWICHT', 5) * (gew + KOPFG - sitzanteil * 20) * tg(f, 1)
+            s += K('GEWICHT', 5) * (gew + KOPFG - sitzanteil * TOPF) * tg(f, 1)
     # Koalitionsgesetz
     # Entscheidung V a (Folgeauftrag zu v14). Ein Ressort hat einen eigenen Wert, sein Gewicht mal RESSORT_WERT mal Ämtergewicht des Chefs
     # (S). Der Block aus Wünschen, Anteil und Wert macht den Eintritt nie schlechter als kein Amt. Vorher zählte nur der Abstand zum
@@ -480,7 +484,7 @@ def standardangebot(kopf, combo, mit_gesetz=True):
         # Folgeauftrag zu v20, AZ Schritt 2 a und b (Prüfung mit KT_AN=kopf_mp). Der Anspruch zählt nach Gewicht (Sitzanteil mal 20,
         # Doc), und das Amt des Ministerpräsidenten zählt mit 4 gegen den Anteil des Kopfs. Er nimmt nach seiner Rangfolge so viele
         # Ressorts, bis sein Anspruch gedeckt ist, den Rest teilen die Partner nach ihren Sitzen
-        ziel_k = SITZE[kopf] / ges * 20 - KOPFG; nk = 0; gw_ = 0.0
+        ziel_k = SITZE[kopf] / ges * TOPF - KOPFG; nk = 0; gw_ = 0.0
         for r in wichtig(kopf):
             if gw_ >= ziel_k - 0.5 and nk >= 1: break
             gw_ += GEWICHT.get(r, 1); nk += 1
@@ -699,6 +703,12 @@ def zugestehen(kopf, c, f, benannt, anzahl, gesetz, halter):
             nan[f] += 1; nan[kopf] -= 1
         if nan[kopf] < 1: continue
         nh = verteilen(kopf, c[1:], nan, nb)
+        # Folgeauftrag zu v21, Punkt 4 (BE), Prüfung Schritt 2 c, nur mit KT_AN=kopf_mp und KT_AN=kopf_grenze. Der Kopf gibt in der
+        # Verhandlung kein Ressort mehr ab, wenn das Gewicht seiner Ressorts plus 4 für das Amt dadurch mehr als 1 unter seinem
+        # Anspruch läge. Vorher zählte das Nachgeben nur die Zahl, der Likud behielt in der großen Koalition ein einziges Ressort
+        if KOPFG is not None and KOPF_GRENZE and art in ("ressort", "gewicht"):
+            _gk = sum(GEWICHT.get(r_, 1) for r_, h_ in nh.items() if h_ == kopf) + KOPFG
+            if _gk < SITZE[kopf] / max(1, sum(SITZE[x] for x in c)) * TOPF - 1.0: continue
         if "--umverteilen" in sys.argv and art != "gesetz" and nan[kopf] < anzahl[kopf]:
             # Umverteilen (S): statt selbst abzugeben, nimmt der Verhandler einem Partner, der deutlich im Grünen liegt, ein Ressort.
             # Ohne Alternative beim anderen Kandidaten muss der Partner mit weniger Abstand zufrieden sein

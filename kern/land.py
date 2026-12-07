@@ -412,7 +412,8 @@ def sicherheit(s, rnd):
     for e in s.bedrohung.values(): _abkling(e["reize"])
     for e in s.beziehung.values(): _abkling(e["reize"])
     ab = s.status["atomabkommen"]; bez_aj = beziehung(s, "Ägypten und Jordanien")
-    for e, a in (("Hamas", 0.12), ("Hisbollah", 0.12), ("Iran", 0.54), ("Judäa und Samaria", 0.6)):
+    # 159 (BD) Aufbau der Hamas geeicht, 0,065 statt 0,12 je Woche (S), damit sie die Sollstärke 52 meist um 2021 erreicht
+    for e, a in (("Hamas", 0.12 if "ueberfall_zustand" in os.environ.get("KT_AUS", "") else float(os.environ.get("KT_HAMAS_A", "0.065"))), ("Hisbollah", 0.12), ("Iran", 0.54), ("Judäa und Samaria", 0.6)):
         b = s.bedrohung[e]
         if e == "Iran" and ab and s.datum < datetime.date(2025, 10, 18): continue   # v338 (Lücke 47) Stillstand bis Oktober 2025
         E_k = getattr(s, "einsatz", None)
@@ -456,6 +457,11 @@ def anlass(s, ziel):
     enthält ihre Zahl schon über den Logarithmus, weitere Wochen derselben Welle zählen deshalb nicht noch einmal +5. Das +5 gilt
     für eigene Ereignisse (großer Anschlag, Raketenrunde)."""
     grenze = s.datum - datetime.timedelta(weeks=4)
+    # 159 (Berichtigung). Was während eines Einsatzes gegen dieses Ziel geschah (seine Vergeltung), ist nach dessen Ende kein Anlass
+    # für den nächsten Einsatz. Vorher begann eine Woche nach dem Ende eines Einsatzes der nächste, der Anlass waren die Raketen
+    # der Vergeltung (Lauf 0, 2018, vier Einsätze in Folge bis zum großen). Schalter KT_AUS=anlass_ende
+    ab = (getattr(s, "anlass_ab", None) or {}).get(ziel) if "anlass_ende" not in os.environ.get("KT_AUS", "") else None
+    if ab and ab > grenze: grenze = ab
     al = sorted([a for a in s.anlaesse if a[1] == ziel and a[0] > grenze], key=lambda a: -a[2])
     if not al: return 0.0
     return min(100.0, al[0][2] + 5 * len([a for a in al[1:] if a[2] >= 20 and not (len(a) > 3 and a[3])]))
@@ -491,7 +497,7 @@ def _alt_aerger(s, staerke, ort):
 # 159 (BC und BD, von Pascal entschieden, Werte S). Sollstärke, ab der eine Einheit einen großen Überfall vorbereitet. Darunter baut
 # sie still auf (Doc, 2015 hielt die Hamas still und rüstete auf), darüber bereitet sie zwei Jahre vor und schlägt zu, sobald sie stark
 # genug ist. Kein Datum. Zum Start nur die Hamas (Ü, Aufbau nach dem Krieg 2014, Plan nach dem Mai 2021, Überfall Oktober 2023)
-UEB_SOLL = {"Hamas": 60.0}
+UEB_SOLL = {"Hamas": float(os.environ.get("KT_SOLL", "52"))}
 UEB_VERLUST = 0.3    # (S) Anteil der Fähigkeit, den ein aufgedeckter Plan kostet
 AKT_ZURUECK = 0.25   # (S) Anteil der sichtbaren Aktivität während der Vorbereitung
 TARNUNG = 0.75       # (S) Wirkung der Aufklärung gegen eine Einheit, die sich zurückhält
@@ -686,6 +692,10 @@ def einsatz(s, rnd):
     E = s.einsatz
     if E:                                                   # laufender Einsatz
         b = s.bedrohung[E["ziel"]]; grenze = E["start"] * (0.75 if E["umfang"] == "begrenzt" else 0.4)
+        # 159 (BC). Trifft ein begrenzter Einsatz eine Einheit, die sich zurückhält, nur zu einem Viertel, dann gilt das auch für das
+        # Ganze, er endet nach einem Viertel des Schadens (Grenze 93,75 % statt 75 % der Fähigkeit beim Beginn). Vorher lief er
+        # viermal so lange, bis dieselben 25 % zerstört waren, im Lauf 0 dauerten begrenzte Einsätze 14 Wochen
+        if E["umfang"] == "begrenzt" and haelt_zurueck(s, E["ziel"]) and "ueberfall_zustand" not in os.environ.get("KT_AUS", ""): grenze = E["start"] * (1 - 0.25 * AKT_ZURUECK)
         usa = 1.5 if E.get("usa") else 1.0                  # v338 (Lücke 45) mit den USA sinkt die Bedrohung durch den Iran stärker
         if E["umfang"] == "Kontrolle":
             # v338 (Lücke 114, Doc Wiederaufbau) unter Kontrolle bleibt die Basis bei höchstens 10, ohne Aufrüsten und Wiederaufbau.
@@ -724,6 +734,7 @@ def einsatz(s, rnd):
         if bedrohung(s, E["ziel"]) <= ziel or b["basis"] <= grenze + 0.5 or (ps < 0 and ruhe and E["wochen"] >= 2):
             s.melde(f"Einsatz gegen {E['ziel']} endet nach {E['wochen']} Wochen, Bedrohung {bedrohung(s, E['ziel']):.0f}")
             s.wiederaufbau.append([E["ziel"], E["zerstoert"]]); s.einsatz = None; s.land["einsatz"] = None
+            s.__dict__.setdefault("anlass_ab", {})[E["ziel"]] = s.datum   # 159, die Vergeltung dieses Einsatzes ist kein neuer Anlass
         return
     for z in getattr(s, "wiederaufbau", []):                # das Zerstörte kommt zurück, die Hälfte in vier Monaten
         x = min(z[1], z[1] * (1 - 0.5 ** (1 / 17)) * _bremse(s, z[0]))   # v338 (Lücke 168) mal denselben Bremsen
