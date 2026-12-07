@@ -57,8 +57,12 @@ def verteilen(werte):
         if nf > 1:
             for ai in range(len(ANT)):
                 for f in range(nf):
+                    if f == neu_f: continue   # 173, ein Gegenflügel hat keine Hauptpartei, seine Wähler sind im Milieu die Minderheit ohne Heimat
                     top = max(W.KAND[m], key=lambda p: w[p][ai, f])   # Hauptpartei der Zelle nach dem Wert ohne Altersgrenze
                     if w[top][ai, f] > 0: w[top][ai, f] = 1.0
+        if neu_f is not None:   # 173, im Gegenflügel liegt keine Bindung über dem, was die Wahlgeschichte des Milieus hergibt (plus ein Viertel)
+            for p in W.KAND[m]:
+                if p != W.ANKER.get(m): w[p][:, neu_f] = np.minimum(w[p][:, neu_f], grenzen(m, p)[1])
         for p in W.KAND[m]: out[(m, p)] = np.minimum(alter(p), w[p])
     return out
 FREI = [(m, p) for m in MIL if m not in FEST for p in W.KAND[m] if p != W.ANKER.get(m) and not gebunden(m, p)]
@@ -71,7 +75,7 @@ LO = np.array([grenzen(m, p)[0] for m, p in FREI]); HI = np.array([grenzen(m, p)
 # ohne Ausgangswert unter die Hürde (feste Prüfung test_richtung)
 if W.FLUEGEL_GEGEN:
     for _i, (_m, _p) in enumerate(FREI):
-        if (_m, _p) == ("Säkulares Zentrum", "Meretz"): LO[_i] = max(LO[_i], GESCH[_m][_p]); HI[_i] = max(HI[_i], LO[_i] + 0.05)
+        if (_m, _p) == ("Säkulares Zentrum", "Meretz"): LO[_i] = max(LO[_i], GESCH[_m][_p] + 0.2); HI[_i] = max(HI[_i], LO[_i] + 0.05)   # 0,9, noch im Viertel neben der Wahlgeschichte
 _t = sum(MM.ECHT_STIMMEN[L] for L in LN); ZIEL = {L: MM.ECHT_STIMMEN[L] / _t for L in LN}
 NULL = {L: 0.0 for L in LN}
 def setzen(x):

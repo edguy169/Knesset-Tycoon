@@ -39,8 +39,8 @@ if RAT_FLUEGEL_AN:
         {"name": "Hauptströmung", "anteil": 0.95, "richtung": {"W": 0, "R": 1, "S": 0, "F": 0, "N": 0}, "teil": {"S": [0.0, 0.75], "N": [0.0, 0.75]}},
         {"name": "Nationaler Rand", "anteil": 0.05, "richtung": {"W": 0, "R": 1, "S": 1, "F": 0, "N": 1}, "teil": {"S": [0.75, 1.0], "N": [0.75, 1.0]}, "verwandt": "Nationalreligiöse"}]
 # 173 (Entwurf, Frage CB im Bericht v23, von Pascal am 7. Dezember 2026 als Entwurf hinter Schalter verlangt, Standard aus). Je Milieu
-# ein kleiner Flügel jenseits der Lagergrenze (daten/fluegel_gegen.json). Nur mit KT_AN=fluegel_gegen
-FLUEGEL_GEGEN = "fluegel_gegen" in (os.environ.get("KT_AN") or "").split(",")
+# ein kleiner Flügel jenseits der Lagergrenze (daten/fluegel_gegen.json). Schalter KT_AUS=fluegel_gegen
+FLUEGEL_GEGEN = "fluegel_gegen" not in (os.environ.get("KT_AUS") or "").split(",")   # seit 8. Dezember 2026 an (von Pascal entschieden)
 if FLUEGEL_GEGEN:
     import copy as _cp
     for _m, _n in json.load(open(os.path.join(_DATEN, "fluegel_gegen.json"), encoding="utf-8")).items():
@@ -237,6 +237,7 @@ AMT_ZWISCHEN = 0.5   # (S, Entscheidung vom 5. Dezember 2026) zwischen den Wahle
 AMT_AKTIV = [True]   # v338 (Befund 117, Entscheidung 4.12.) strategisch gewählt wird nur im Wahlkampf, vom Spielkern gesetzt
 AMT_START = []
 AMT_LAGER = {}   # nur Messung: Liste -> Lager ("A", "B") nach dem letzten Aufruf
+AMT_KOORD = float(os.environ.get("KT_AMT_KOORD", "3"))   # (S) 2 ist die alte Regel
 AMT_FERN = 0.5   # (S) eine Liste führt ein eigenes Lager, wenn ihr Verhältnis zur stärksten Liste unter der Hälfte von deren Verhältnis zu sich selbst liegt
 def _lager_mix():
     """Wählermischung je Liste nach Milieus aus der letzten Rechnung (Stimmen, nicht Anteile)."""
@@ -285,8 +286,10 @@ def amt_setzen(sitze, listen=None):
                 lager[L] = "A" if a >= b else "B"
             sq = {"A": 0.0, "B": 0.0}; ss = {"A": 0.0, "B": 0.0}
             for k, L in wahl:
-                if L in lager: sq[lager[L]] += k * k; ss[lager[L]] += k
-            ch = {L: k * k / sq[lager[L]] for k, L in wahl if L in lager}
+                if L in lager: sq[lager[L]] += k ** AMT_KOORD; ss[lager[L]] += k
+            # 176 (von Pascal entschieden am 8. Dezember 2026, Stärke S). Koordination im Lager. Der Effekt des Herausforderers geht
+            # überproportional an die führende Liste des eigenen Lagers, Sitze hoch AMT_KOORD statt zum Quadrat. Gilt für beide Lager
+            ch = {L: k ** AMT_KOORD / sq[lager[L]] for k, L in wahl if L in lager}
             AMT_EIGNUNG.clear()
             for X in ("A", "B"):   # Änderung 147, Aussicht je Lager halb nach Sitzen, halb nach Eignung des Spitzenkandidaten (S)
                 E = _eignung([L for L in ch if lager[L] == X], listen)

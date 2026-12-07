@@ -85,6 +85,28 @@ def wer_waehlt_wen(W, MM, R):
     d = gruppe(NR, "kompr"); pruef("Nationalreligiöse kompromisslos", abs(d[TK] - d[JH]) <= 10.0 and min(d[TK], d[JH]) > d[OT] > d[LI] and d[LI] <= 10.0, kurz(d, [TK, JH, OT, LI]))
     # Entscheidung von Pascal vom 6. Dezember 2026 (zu Bericht v8): gemessen wird bei den kompromisslosen Kahanisten
     d = zelle(NR, "Kahanisten", "kompr"); pruef("Kahanisten kompromisslos, Otzma vorn", max(d, key=d.get) == OT, kurz(d, [OT, JH, TK, LI]))
+    # Erweiterung vom 8. Dezember 2026 (173, Gegenflügel, von Pascal entschieden). Jeder neue Flügel hat eine eigene Erwartung, die
+    # alten Zellen oben bleiben unverändert. Belege:
+    # Falken im Säkularen Zentrum, Likud vorn. Im Norden Tel Avivs holte der Likud 2015 22 %, Kulanu 9 %, Yesh Atid 15 % (Jerusalem
+    #   Post, Window on Israel, https://m.jpost.com/blogs/window-on-israel/ethnicity-religiosity-and-israeli-politics-395157).
+    # Tauben der Säkularen Peripherie und der Traditionellen, Arbeitspartei vorn und vor Yesh Atid. In Städten fast ohne Säkulares
+    #   Zentrum lag die Union 2015 vor Yesh Atid (Be'er Scheva 12 zu 8 %, Aschdod 9 zu 8 %, Entwicklungsstädte 7 zu 4 %, Ergebnisse
+    #   2015 in den Daten des Spiels).
+    # Säkular-liberale Mitte der Russischsprachigen, Yesh Atid vorn. 30 % der Russischsprachigen stehen in der Mitte und wählen vor
+    #   allem Yesh Atid, 10 % Arbeitspartei und Meretz (Bronfman, https://www.ynetnews.com/articles/0,7340,L-4638074,00.html).
+    # Moderate der Nationalreligiösen, Likud vorn. 2021 wählten 23 % der Nationalreligiösen Likud (IDI,
+    #   https://en.idi.org.il/articles/39417). Ihr Anteil (7 %) ist an der Zelle „Nationalreligiöse kompromisslos“ oben geeicht,
+    #   mit 8 % wird sie rot, er ist kein Datenwert.
+    def hat(m, fl): return fl in [x["name"] for x in D["fluegel"][m]]
+    if hat(Z, "Falken"):
+        d = fluegel(Z, "Falken"); pruef("Falken im Säkularen Zentrum, Likud vorn", max(d, key=d.get) == LI, kurz(d, [LI, "Yesh Atid", "Kulanu", "Awoda"]))
+    for m_ in ("Säkulare Peripherie", "Traditionelle"):
+        if hat(m_, "Tauben"):
+            d = fluegel(m_, "Tauben"); pruef(f"Tauben, {m_}, Arbeitspartei vorn", max(d, key=d.get) == "Awoda" and d["Awoda"] > d["Yesh Atid"], kurz(d, ["Awoda", "Yesh Atid", "Kulanu", LI]))
+    if hat("Russischsprachige", "Säkular-liberale Mitte"):
+        d = fluegel("Russischsprachige", "Säkular-liberale Mitte"); pruef("Säkular-liberale Mitte der Russischsprachigen, Yesh Atid vorn", max(d, key=d.get) == "Yesh Atid", kurz(d, ["Yesh Atid", "Awoda", "Kulanu", "Yisrael Beiteinu"]))
+    if hat(NR, "Moderate"):
+        d = fluegel(NR, "Moderate"); pruef("Moderate der Nationalreligiösen, Likud vorn", max(d, key=d.get) == LI, kurz(d, [LI, "Kulanu", JH, TK]))
     return z, f_
 if __name__ == "__main__":
     z, f, land = pruefen("-v" in sys.argv)

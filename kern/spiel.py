@@ -215,7 +215,17 @@ def _nach_wahl(s, anteile):
     s.umfrage_fehler = None       # neuer gemeinsamer Fehler der Institute für die neue Wahlperiode
     _ls = getattr(s, "listen", None) if getattr(s, "listen_neu", False) else waehler._START_LISTEN
     # Wer eine Liste wählt, die an der Hürde scheitert, baut keine Bindung auf (Vorschlag, Entscheidung offen, 5. Dezember 2026)
+    # 175 (von Pascal entschieden am 8. Dezember 2026). Die Bindung wächst aus der Wahlabsicht ohne den Bonus für das Amt. Taktische
+    # Stimmen schaffen keine Parteiidentifikation. Vorher schrieb die Bindung fest, was die Union 2015 nur über das strategische
+    # Wählen bekam (Arbeitspartei in der Liberalen Mitte 0,52 auf 0,64, Yesh Atid blieb bei 0,25). Schalter KT_AUS=bindung_aufrichtig
+    _akt_b = waehler.AMT_AKTIV[0]; _R_b = waehler.M.R
+    if "bindung_aufrichtig" not in AUS and _akt_b:
+        waehler.AMT_AKTIV[0] = 0
+        try: waehler.anteile_land()
+        except Exception: waehler.M.R = _R_b
+        finally: waehler.AMT_AKTIV[0] = _akt_b
     waehler.bindung_nach_wahl(_ls, ohne_sitz={p for L, ps in _ls.items() for p in ps if not (s.sitze_parteien or {}).get(p)} if "bindung_huerde" not in AUS else ())
+    waehler.M.R = _R_b
     # Mit dem Schalter asc_zeit (aus) gilt wieder die alte Regel, Halbierung je Wahl. Sonst klingt der Ausgangswert in woche mit der Zeit ab
     if getattr(s, "wahlen_gezaehlt", 0) >= 1 and "asc_halb" not in AUS and "asc_zeit" in AUS: waehler.ausgangswert_halbieren()   # Testschalter asc_halb
     # v338 (Lücke 9) Sitze je Partei für den Bedeutungsverlust, gescheitert ist, wer allein mit mindestens 1,5 % antrat (S)

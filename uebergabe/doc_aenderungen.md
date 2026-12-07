@@ -2562,3 +2562,21 @@ Warum. Auftrag vom 7. Dezember 2026. Mitte-links kann außerhalb des Säkularen 
 Abschnitt Parteiidentifikation, Wahl des Regierungschefs, Eignung (aus 147). Suchen „ihn für fähig hält (Ansehen über 50, 50 ist neutral)“. Ersetzen „ihn für fähig hält. Die Eignung wächst gleichmäßig von Ansehen 40 bis 60 (von 0 auf 0,2), darüber mit Ansehen minus 50 durch 50“.
 
 Warum. Unter 50 zählte die Eignung null. Herzog und Lapid starten bei 45, wer als Einziger im Lager über 50 sprang, bekam die ganze Eignung. Gemessen in 12 Läufen bis zur Startwahl, Wahltag neu geeicht. Die beiden Ausreißer bleiben (Lauf 1 Yesh Atid 18 Sitze, Union 20, Lauf 8 Likud 37), die Union liegt in den übrigen 10 Läufen bei 23 bis 25 Sitzen. Ursache der Ausreißer ist nicht die Eignung. Auch ganz ohne Bonus für das Amt bringt die gute Tat mit plus 15 dem Likud 6 Sitze und Yesh Atid 2, über die Wirkung des Kandidaten selbst. Das Ziel, jeder Lauf auf einen Sitz, ist mit der guten Tat, wie sie ist, nicht erreichbar. Schalter KT_AUS=eignung_rampe.
+
+## 173 Gegenflügel, jetzt entschieden und an (von Pascal entschieden am 8. Dezember 2026, Anteile und Lagen S)
+
+Ersetzt den Entwurf oben. Abschnitt Milieus, Flügel. Neuer Absatz. „Jedes Milieu hat einen kleinen Flügel jenseits der Lagergrenze. Säkulares Zentrum, Falken 22 % (aus der Liberalen Mitte, mit den Gewichten der Säkularen Peripherie). Säkulare Peripherie, Tauben 15 %. Traditionelle, Tauben 15 % (aus dem Nationalen Flügel). Russischsprachige, säkular-liberale Mitte 40 %. Nationalreligiöse, Moderate 7 % (aus der Hauptströmung, an der Prüfung der Richtung geeicht, kein Datenwert). Die Lage eines Flügels kann in Punkten der Achse stehen. Ein Gegenflügel hat keine Hauptpartei, die Bindung dort liegt nicht über der Wahlgeschichte des Milieus plus ein Viertel. Die Bindung der alten Flügel ändert sich nicht.“
+
+Warum. Schritt von der Selbsteinordnung zum Flügel und Messung im Bericht v23. Die feste Prüfung der Richtung hat fünf neue Erwartungen mit Beleg (Falken Likud vorn, Tauben Arbeitspartei vorn, Mitte der Russischsprachigen Yesh Atid vorn, Moderate Likud vorn), alle alten Zellen sind unverändert und grün. Meretz ohne Ausgangswert 3,56 %. Schalter KT_AUS=fluegel_gegen.
+
+## 175 Bindung wächst aus der Wahlabsicht ohne Bonus für das Amt (von Pascal entschieden am 8. Dezember 2026)
+
+Abschnitt Parteiidentifikation, Absatz „Die Bindung ist das Gedächtnis dafür, wie eine Gruppe bisher gewählt hat“. Neuer Satz. „Gezählt wird die Wahlabsicht ohne den Bonus für die Wahl des Regierungschefs. Taktische Stimmen schaffen keine Parteiidentifikation.“
+
+Warum. Nach der Wahl 2015 stieg die Bindung der Arbeitspartei in der Liberalen Mitte von 0,52 auf 0,64 und von 0,21 auf 0,41, Yesh Atid blieb bei 0,25. Die Bindung schrieb fest, was die Union nur über das strategische Wählen bekam. Schalter KT_AUS=bindung_aufrichtig.
+
+## 176 Koordination im Lager (von Pascal entschieden am 8. Dezember 2026, Stärke S)
+
+Abschnitt Parteiidentifikation, Wahl des Regierungschefs. Suchen „Innerhalb eines Lagers ist die Chance Sitze zum Quadrat durch die Summe der Quadrate im Lager“. Ersetzen „Innerhalb eines Lagers ist die Chance Sitze hoch 3 durch die Summe im Lager (S, vorher zum Quadrat). Der Effekt des Herausforderers geht überproportional an die führende Liste des eigenen Lagers, gemessen an der Wahlabsicht ohne Bonus, in beiden Lagern gleich“.
+
+Warum. Zwischen den Wahlen teilte sich der Effekt fast gleich zwischen Yesh Atid und der Union (Juni 2017 Chance 0,51 und 0,42). Startwahl gemessen mit 2, 3 und 4, im Mittel jedes Mal genau, 10 von 12 Läufen eng. Messgröße KT_AMT_KOORD.
