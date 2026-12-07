@@ -239,14 +239,59 @@ def amt_setzen(sitze, listen=None):
             sq = {"A": 0.0, "B": 0.0}; ss = {"A": 0.0, "B": 0.0}
             for k, L in wahl:
                 if L in lager: sq[lager[L]] += k * k; ss[lager[L]] += k
-            AMT_KAND[:] = sorted(((listen[L][0], k * k / sq[lager[L]]) for k, L in wahl if L in lager), key=lambda x: -x[1])
+            ch = {L: k * k / sq[lager[L]] for k, L in wahl if L in lager}
+            AMT_EIGNUNG.clear()
+            for X in ("A", "B"):   # Änderung 147, Aussicht je Lager halb nach Sitzen, halb nach Eignung des Spitzenkandidaten (S)
+                E = _eignung([L for L in ch if lager[L] == X], listen)
+                if E:
+                    AMT_EIGNUNG.update(E)
+                    se = sum(E.values())
+                    for L in E: ch[L] = (1.0 - AMT_ANSEHEN * se) * ch[L] + AMT_ANSEHEN * E[L]
+            AMT_KAND[:] = sorted(((listen[L][0], c) for L, c in ch.items()), key=lambda x: -x[1])
             a_ = ss["A"] ** 2 / (ss["A"] ** 2 + ss["B"] ** 2)
             AMT_KNAPP[0] = 1.0 if "knapp" in _os_aus() else 4.0 * a_ * (1.0 - a_)
             AMT_LAGER.update(lager); return
-    AMT_KAND[:] = sorted(((listen[L][0], k * k / q) for k, L in top), key=lambda x: -x[1])
+    ch = {L: k * k / q for k, L in top}; AMT_EIGNUNG.clear()
+    E = _eignung(list(ch), listen)
+    if E:
+        AMT_EIGNUNG.update(E)
+        se = sum(E.values())
+        for L in E: ch[L] = (1.0 - AMT_ANSEHEN * se) * ch[L] + AMT_ANSEHEN * E[L]
+    AMT_KAND[:] = sorted(((listen[L][0], c) for L, c in ch.items()), key=lambda x: -x[1])
     zwei = sorted((k for k, L in top), reverse=True)[:2]
     a_ = zwei[0] ** 2 / (zwei[0] ** 2 + zwei[1] ** 2) if len(zwei) == 2 else 1.0
     AMT_KNAPP[0] = 1.0 if "knapp" in _os_aus() else 4.0 * a_ * (1.0 - a_)
+AMT_ANSEHEN = 0.5   # (S, Änderung 147, Entscheidung AS von Pascal) Gewicht der Eignung des Spitzenkandidaten in der Aussicht auf das Amt
+AMT_KEINER = 0.1    # (S) Eignung der Antwort „keiner“, etwa die eines bekannten Kandidaten mit Ansehen 58, dessen Partei für zwei Drittel in Frage kommt
+AMT_PARTNER = set() # Parteien an der Spitze der Fraktionen, die als Partner in der Regierung sitzen (nicht die des Ministerpräsidenten), vom Spielkern gesetzt
+AMT_EIGNUNG = {}    # nur Messung: Liste -> Anteil an der Eignung im Lager nach dem letzten Aufruf
+def _eignung(Ls, listen):
+    """Änderung 147 (Entscheidung AS). Echte Umfragen fragen, wen die Leute für geeignet halten, Ministerpräsident zu sein. Geeignet
+    findet einen Spitzenkandidaten, wer ihn kennt, ihn für fähig hält (Ansehen über 50, 50 ist neutral) und für wen seine Partei in
+    Frage kommt (das Ansehen wird im Doc bei diesen Wählern gemessen). Eignung = Bekanntheit mal (Ansehen minus 50) durch 50 mal
+    Anteil der Wähler, für die die Partei in Frage kommt. Geteilt wird im Lager nach dem Quadrat wie bei den Sitzen. Hat im Lager
+    niemand ein Ansehen über 50, gibt es keine Eignung und es zählen nur die Sitze. Gibt Liste -> Anteil zurück oder None."""
+    if "amt_ansehen" in _os_aus() or not Ls: return None
+    try:
+        reg = M.D["regionen"]
+        gw = np.array([sum(r["wb"] * r["anteile"][m] for r in reg.values()) * M.D["anteile"][m].get(a, 0.0) * M.D["beteiligung"][m].get(a, 1.0) for m, a in GRUPPEN])
+        gw = gw / gw.sum(); e = {}
+        for L in Ls:
+            kopf = listen[L][0]; k = _mm.KANDIDATEN.get(L) or CHEF_AKTUELL.get(kopf)
+            if not k or kopf not in PARTEIEN or V["rel"].shape[1] != len(PARTEIEN): e[L] = 0.0; continue
+            # (ohne Entscheidung von Pascal, markiert, Frage im Bericht v19) Wer als Partner in der Regierung eines anderen sitzt, gilt
+            # nicht als Bewerber gegen ihn, seine Eignung zählt nicht. Vorbilder Lapid 2013 bis 2014 und Gantz 2020 bis 2021 (als
+            # Minister unter Netanyahu brach ihre Eignung in den Umfragen ein), Bennett 2020 (stieg erst in der Opposition). Ohne die
+            # Regel bekam Kahlon als beliebter Finanzminister 2018 mehr Aussicht auf das Amt als Netanyahu. Schalter KT_AUS=amt_partner
+            if kopf in AMT_PARTNER and "amt_partner" not in _os_aus(): e[L] = 0.0; continue
+            j = PARTEIEN.index(kopf); geht = (V["rel"][:, j] >= 0) & V["ok_any"][:, j]
+            e[L] = k[1] / 100.0 * max(0.0, k[2] - 50.0) / 50.0 * float((gw * geht).sum())
+    except Exception: return None
+    # Die Antwort „keiner von ihnen“ zählt mit einer festen Eignung mit (AMT_KEINER, S). Ohne sie bekäme ein Kandidat mit Ansehen 51
+    # die ganze Eignung seines Lagers, sobald alle anderen bei 50 oder darunter liegen (gemessen im Wahlkampf 2015, die Union verlor
+    # so 2,5 Punkte an Meretz)
+    q = sum(v * v for v in e.values()) + AMT_KEINER ** 2
+    return {L: v * v / q for L, v in e.items()} if any(e.values()) else None
 RETT = {}   # Partei -> Chance zu scheitern mal (1 minus Chance zu scheitern), vom Spielkern mit dem Abzug gesetzt
 RETT_K = float(_osw.environ.get("KT_RETT_K", "1.2"))   # (S, geeicht, Entscheidung offen)
 def rett_matrix():

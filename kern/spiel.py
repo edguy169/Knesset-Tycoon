@@ -107,6 +107,8 @@ def umfrage(s, befragte=500):
     # v338 (Befund 117, Entscheidung 4.12.) Chance aus dem Schnitt der letzten 3 Umfragen, für die Listen von heute
     um3 = s.umfragen_schnitt; ls_ = listen or waehler._START_LISTEN
     schnitt = {L: sum(u.get(L, 0) for u in um3) / len(um3) for L in ls_}
+    _ko = (getattr(s, "regierung", None) or {}).get("koalition") or ()
+    waehler.AMT_PARTNER.clear(); waehler.AMT_PARTNER.update(regierung._V.HAUPT.get(f) for f in _ko[1:])   # Änderung 147, Partner sind keine Bewerber
     waehler.amt_setzen(schnitt, ls_)
     # v338 (neue Lücke 107) Sitze je Partei in der letzten Umfrage, für Kreditrahmen neuer Listen und Kosten gemeinsamer Listen.
     # Listensitze nach den Knessetsitzen der Partner geteilt, plus ein halber je Partner (Ü)
