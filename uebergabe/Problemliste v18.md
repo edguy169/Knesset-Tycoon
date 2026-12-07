@@ -21,7 +21,7 @@ S heißt frei gesetzt, Ü hochgerechnet oder vereinfacht.
 
 | Nr | Problem | Zahl | Stand |
 | --- | --- | --- | --- |
-| 11 | Werte außerhalb des Bands | 7 (arabisch 2019a, 2021, 2022, 2026, Likud 2019a und 2020, rechts 2021 oder 2022) | offen |
+| 11 | Werte außerhalb des Bands | 7 (arabisch 2019a, 2021, 2022, 2026, Likud 2019a und 2020, rechts 2022) | offen |
 | 12 | arabische Listen dauerhaft bei 14 bis 16 | Umfragen 2016 bis 2018 14,2 bis 14,8 (echt 11 bis 13) | Spaltung der Vereinten Liste und Einbruch der Beteiligung fehlen, der Versatz der Startwahl (−0,6) klingt ab |
 | 13 | Rotation in der Startregierung 2015 | 4 von 36 (echt keine) | Chance 0,64, wenn das Lager des Likud unter 61 liegt |
 | 14 | Yisrael Beiteinu, Gegenproben | Eintritt über Erweiterung bis 2017 in 3 Läufen, Austritt 2017 bis 2019 in 0, erste Regierung ab 2019 ohne Yisrael Beiteinu in 23, mit in 11 | Austritt fehlt |
