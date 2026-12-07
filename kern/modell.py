@@ -113,6 +113,12 @@ SEKTOR_MIX = {
 
 KLIENTEL = {"Ra'am", "Shas", "UTJ", "Yachad"}   # v338 (Lücke 93) Tkuma ist Programmpartei
 RAT = {"Shas", "UTJ", "Ra'am", "Yachad"}   # v338 geistige Führung für die Wähler, Rat (Shas, UTJ, Ra'am) oder Rabbiner (Mazuz bei Yishai, Yachad)
+# 161 (Folgeauftrag zu v19, C 1, von Pascal entschieden). Ob ein Wähler einem Rat folgt, hängt am Flügel und nicht am Anteil. In einem
+# Milieu mit Flügeln folgt der hier genannte Flügel (Index) dem Rat, mit allen drei Anteilen, die übrigen Flügel folgen ihm nicht.
+# Hat das Milieu nur einen Flügel oder ist der Schalter KT_AUS=rat_fluegel gesetzt, gilt die alte Regel nach Anteil
+RAT_FLUEGEL = {"Ultraorthodoxe": 0}
+def _rat_nach_fluegel(D, m):
+    return m in RAT_FLUEGEL and len(D["fluegel"].get(m, [])) > 1 and "rat_fluegel" not in (os.environ.get("KT_AUS") or "").split(",")
 REL_FAKTOR = {}   # v338 (Lücke 67) Partei -> Faktor der Milieu-Verhältnisse (Volkstribun als Chef 1,5)   # v338 (Lücke 68) Parteien mit religiösem Rat, vom Spiel gepflegt
 ZIELMILIEUS = {"Likud": ["Säkulare Peripherie", "Traditionelle"], "Awoda": ["Säkulares Zentrum", "Säkulare Peripherie"],
     "Hatnua": ["Säkulares Zentrum"], "Hadash": ["Arabische Bürger"], "Ra'am": ["Arabische Bürger"], "Balad": ["Arabische Bürger"],
@@ -339,7 +345,7 @@ class Modell:
             # v338 (Lücke 68) prinzipientreue und kompromisslose Ultraorthodoxe wählen nur Parteien mit Rat (Ra'am wirkt nicht auf Wähler)
             if RAT:
                 for g, (m, a) in enumerate(GRUPPEN):
-                    if m == "Ultraorthodoxe" and a in ("prinz", "kompr"):
+                    if m == "Ultraorthodoxe" and a in ("prinz", "kompr") and not _rat_nach_fluegel(self.D, m):
                         for j, p in enumerate(PARTEIEN):
                             if p not in RAT or p == "Ra'am": aus_[g, j] = True; auf_[g, j] = False
             if P.get("kand_oeffnet"):
@@ -366,7 +372,7 @@ class Modell:
                     alle = geht[:, js].all(1)
                     faellt = ~alle   # Laufzeit: je Liste alle Gruppen auf einmal (gleiches Ergebnis)
                     if RAT and any(PARTEIEN[j] in RAT for j in js):
-                        faellt = faellt & ~np.array([m == "Ultraorthodoxe" and a in ("prinz", "kompr") for (m, a) in GRUPPEN])
+                        faellt = faellt & ~np.array([m == "Ultraorthodoxe" and (a in ("prinz", "kompr") or _rat_nach_fluegel(self.D, m)) for (m, a) in GRUPPEN])
                     if faellt.any(): geht[np.ix_(faellt, js)] = False
                 geht_ = geht
             if _memo is not None: _memo[_rk2] = [x.copy() if isinstance(x, np.ndarray) else x for x in (cand_p, cap, neu, rel, aus_, auf_, geht_)]
@@ -381,6 +387,14 @@ class Modell:
         else:
             ok = ok & bleibt[:, :, None]
             if offen.any(): ok[offen] = True
+            # 161 (C 1) im Flügel, der dem Rat folgt, kommen nur Parteien mit Rat in Frage (Ra'am wirkt nicht auf diese Wähler)
+            if RAT:
+                for g, (m, a) in enumerate(GRUPPEN):
+                    if not _rat_nach_fluegel(self.D, m) or ok.shape[2] < 243 * 2: continue
+                    f0 = RAT_FLUEGEL[m]
+                    for j, p in enumerate(PARTEIEN):
+                        if p not in RAT or p == "Ra'am": ok[g, j, 243 * f0:243 * (f0 + 1)] = False
+                    ok_any[g] = ok_any[g] & ok[g].any(-1)
         return dict(issue=issue, ok=ok, ki=ki, tau=tau, cand=cand, wts=wts, cap=cap, neu=neu, rel=rel, cand_p=cand_p, ok_any=ok_any)
 
     def gleichgewicht(self, P, V, it_max=200, tol=0.02):
@@ -479,13 +493,17 @@ class Modell:
             # Bindung gleich (ihr Mittel). Laune, Kandidat, Wahlkampf und Ausgangswert verschieben sie nicht von einem Rat zum anderen
             if RAT:
                 for g, (m, a) in enumerate(GRUPPEN_):
-                    if m != "Ultraorthodoxe" or a not in ("prinz", "kompr"): continue
+                    _nf = _rat_nach_fluegel(self.D, m)
+                    if m != "Ultraorthodoxe" or (a not in ("prinz", "kompr") and not _nf): continue
                     lr = [l for l in range(len(LN)) if np.isfinite(U[g, l]).any() and PARTEIEN[int(best[g, l, 0])] in RAT and PARTEIEN[int(best[g, l, 0])] != "Ra'am"]
                     if len(lr) < 2: continue
                     bl = P["delta"] * B[g][best[g, lr]] / 100   # Laufzeit: wie vorher je Liste und Stützstelle die Bindung der besten Partei, ohne Schleife
                     rest = np.where(np.isfinite(U[g, lr]), U[g, lr] - bl, np.nan)
                     mitte = np.nanmean(rest, axis=0)
-                    U[g, lr] = np.where(np.isfinite(U[g, lr]), mitte[None, :] + bl, U[g, lr])
+                    neu_u = np.where(np.isfinite(U[g, lr]), mitte[None, :] + bl, U[g, lr])
+                    if _nf and U.shape[2] >= 243 * 2:   # 161 (C 1) nur an den Stützstellen des Flügels, der dem Rat folgt
+                        f0 = RAT_FLUEGEL[m]; alt_u = U[g, lr].copy(); alt_u[:, 243 * f0:243 * (f0 + 1)] = neu_u[:, 243 * f0:243 * (f0 + 1)]; neu_u = alt_u
+                    U[g, lr] = neu_u
             fin = np.isfinite(U)
             avail = fin.any(1)  # (G,N)
             mx = np.where(fin, U, -1e9).max(1, keepdims=True)

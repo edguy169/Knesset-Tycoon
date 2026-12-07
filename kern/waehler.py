@@ -29,6 +29,15 @@ P.pop("gew_land", None); P.pop("asc_strafe", None)
 AUSN = EXTRA.pop("ausnahme", {}) if "ausnahme" in EXTRA else {}
 SDF = EXTRA.pop("sd_faktor", {}) if "sd_faktor" in EXTRA else {}
 P.pop("ausnahme", None); P.pop("sd_faktor", None)
+# 161 (Folgeauftrag zu v19, C 1, von Pascal entschieden, Anteil und Lage S). Die Ultraorthodoxen bekommen einen zweiten, kleinen
+# nationalen Flügel am oberen Rand von Sicherheit und Nation, der dem Rat nicht folgt. Startanteil 5 % (S), er wächst mit der Stimmung
+# zur Sicherheit über das Verschieben der Flügel. Vorbild, unter den Haredim stieg der Anteil für Religiösen Zionismus und Otzma von
+# 2021 auf 2022 von 4 auf 7 % (IDI). Schalter KT_AUS=rat_fluegel
+RAT_FLUEGEL_AN = "rat_fluegel" not in (os.environ.get("KT_AUS") or "").split(",")
+if RAT_FLUEGEL_AN:
+    E["A"]["fluegel/Ultraorthodoxe"] = [
+        {"name": "Hauptströmung", "anteil": 0.95, "richtung": {"W": 0, "R": 1, "S": 0, "F": 0, "N": 0}, "teil": {"S": [0.0, 0.75], "N": [0.0, 0.75]}},
+        {"name": "Nationaler Rand", "anteil": 0.05, "richtung": {"W": 0, "R": 1, "S": 1, "F": 0, "N": 1}, "teil": {"S": [0.75, 1.0], "N": [0.75, 1.0]}}]
 M = Modell(aendern(D0, E["A"]))
 def vorb(PP, ohne_punkte=False):
     # Streuung je Milieu. Laufzeit: die Geometrie rechnet jede Gruppe gleich mit ihrem Faktor (vorher das ganze Modell je Faktor).
@@ -114,7 +123,7 @@ def setze(f, asc):
     if WAHLKAMPF: Q["wk"] = [[WAHLKAMPF.get((m, p), 0.0) for p in PARTEIEN] for (m, a) in _mm.GRUPPEN]   # v337 (D) Zuspruch
     if WIRK: Q["wirk"] = [WIRK.get(p, 0.0) for p in PARTEIEN]   # v337 (C) Wirksamkeit
     if WIRK:   # v338 (Entscheidung vom 4. Dezember 2026) wer einem Rat folgt, wählt dessen Partei auch an der Hürde, sie ist für ihn die einzige in Reichweite
-        Q["wirk"] = [[0.0 if (m == "Ultraorthodoxe" and an in ("prinz", "kompr") and p in _mm.RAT) else WIRK.get(p, 0.0) for p in PARTEIEN] for (m, an) in _mm.GRUPPEN]
+        Q["wirk"] = [[0.0 if (m == "Ultraorthodoxe" and (an in ("prinz", "kompr") or _mm._rat_nach_fluegel(M.D, m)) and p in _mm.RAT) else WIRK.get(p, 0.0) for p in PARTEIEN] for (m, an) in _mm.GRUPPEN]   # 161 (C 1) mit Flügeln alle Anteile (Ü, auch der kleine nationale Flügel)
     if AKT: Q["zusatz"] = (UT[0] * GOV + UT[1] * TOP).tolist()
     if ZUSATZ is not None: Q["zusatz"] = ZUSATZ.tolist()   # Laune bei der Wahl (Spielkern)
     if AMT_KAND and AMT_AKTIV[0] and "amt" not in _os_aus():   # v338 (Befund 106) Wahl des Regierungschefs, nur im Wahlkampf (Befund 117)
@@ -175,6 +184,12 @@ def fl_setzen(m, p, w):
     else: BIND_FL.pop((m, p), None)
 for _m, _d in X.get("vg_fluegel", {}).items():
     for _p, _w in _d.items(): fl_setzen(_m, _p, _w)
+if RAT_FLUEGEL_AN:
+    # 161 (C 1) im nationalen Flügel ist die Bindung an die Parteien mit Rat halb so stark (S), er folgt dem Rat nicht
+    for _p in ("UTJ", "Shas", "Yachad"):
+        if ("Ultraorthodoxe", _p) in PAARE:
+            _w = fl_werte("Ultraorthodoxe", _p)
+            if _w.shape[1] == 2: _w = _w.copy(); _w[:, 1] *= 0.5; fl_setzen("Ultraorthodoxe", _p, _w)
 if "bindung_alter" in (os.environ.get("KT_AN") or "").split(","):   # nur zum Vergleich, gilt nicht (Frage BK im Bericht v22)
     for _m, _p in list(PAARE):
         if _p in WAHLEN_VOR_2015: fl_setzen(_m, _p, fl_werte(_m, _p) * (1.0 - 0.75 ** WAHLEN_VOR_2015[_p]))
