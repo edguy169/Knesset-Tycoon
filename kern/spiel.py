@@ -300,7 +300,10 @@ def _regierung_bilden(s):
                 s.rotation = dict(erster=fg, zweiter=fx, wechsel=halb); s.melde(f"Rotation aus der gemeinsamen Liste, {fx} übernimmt am {halb.isoformat()}")
             elif fx == fg: s.fraktion_rotation.append((fg, x, halb))
         elif art == "rot_spitze" and fx == fg: s.fraktion_rotation.append((fg, x, halb))
-    s.termine["knesset"] = s.datum + datetime.timedelta(days=4 * 365)   # (S) reguläre Wahl nach 4 Jahren, Lücke im Doc
+    # 156 (BF, von Pascal entschieden) regulärer Termin nach dem Grundgesetz, die Knesset (Paragrafen 9 und 36), im Cheschwan nach vier
+    # Jahren. Vorher 4 Jahre nach der Wahl, für 2015 also März 2019 statt echt 5. November 2019. Schalter KT_AUS=termin_cheschwan
+    from . import kalender as _KA
+    s.termine["knesset"] = (s.datum + datetime.timedelta(days=4 * 365)) if "termin_cheschwan" in AUS else _KA.regulaerer_termin(s.datum)
     alt_reg = s.regierung
     s.regierung = {"kopf": r["kopf"], "koalition": r["combo"], "ressorts": r.get("halter"), "versuch": r["versuch"],
                    "ab": s.datum + datetime.timedelta(weeks=2 * max(1, r.get("versuch") or 1))}   # v338 (Lücke 14) alle 2 Wochen ein Versuch

@@ -1,6 +1,6 @@
 """Lage im Land (Zustandsdaten 2015, Wirkungen je Gesetz, Zwischenfälle, Proteste). Konzept v324.
 Stand Stufe 4a. Alle Zahlen aus dem Doc, Übergänge sind mit (Ü) markiert und stehen in der Befundliste."""
-import math, datetime
+import math, datetime, os
 from . import waehler as W
 from .regierung import _V
 import sys
@@ -488,6 +488,11 @@ def _alt_aerger(s, staerke, ort):
 # Aufmerksamkeit Israels und damit die Wirkung der Aufklärung gegen genau diese Einheit. Gilt für alle Einheiten gleich. Vorbild, die
 # Hamas hielt sich im August 2022 und im Mai 2023 aus den Runden des Islamischen Dschihad heraus, Israel hielt sie für abgeschreckt.
 # Es entsteht dadurch kein zusätzlicher Schlag, vorbereitet wird nur, was ohnehin kommt (Gegenprobe Hisbollah 2015 bis 2023).
+# 159 (BC und BD, von Pascal entschieden, Werte S). Sollstärke, ab der eine Einheit einen großen Überfall vorbereitet. Darunter baut
+# sie still auf (Doc, 2015 hielt die Hamas still und rüstete auf), darüber bereitet sie zwei Jahre vor und schlägt zu, sobald sie stark
+# genug ist. Kein Datum. Zum Start nur die Hamas (Ü, Aufbau nach dem Krieg 2014, Plan nach dem Mai 2021, Überfall Oktober 2023)
+UEB_SOLL = {"Hamas": 60.0}
+UEB_VERLUST = 0.3    # (S) Anteil der Fähigkeit, den ein aufgedeckter Plan kostet
 AKT_ZURUECK = 0.25   # (S) Anteil der sichtbaren Aktivität während der Vorbereitung
 TARNUNG = 0.75       # (S) Wirkung der Aufklärung gegen eine Einheit, die sich zurückhält
 VORB_WOCHEN = 26     # (S) Vorbereitung eines großen Anschlags
@@ -495,6 +500,8 @@ def haelt_zurueck(s, e):
     import os
     b = s.bedrohung.get(e) or {}
     if "zurueckhalten" in os.environ.get("KT_AUS", ""): return False
+    # 159 (BD). Eine Einheit mit Sollstärke hält auch still, solange sie darunter liegt und neu aufbaut
+    if e in UEB_SOLL and b.get("basis", 0.0) < UEB_SOLL[e] and "ueberfall_zustand" not in os.environ.get("KT_AUS", ""): return True
     return bool(b.get("vorb")) or bool(b.get("vorb_bis") and s.datum < b["vorb_bis"])
 def aufklaerung_gegen(s, e): return s.land["aufklaerung"] * (TARNUNG if haelt_zurueck(s, e) else 1.0)
 
@@ -746,10 +753,24 @@ def einsatz(s, rnd):
                 tol = {"pragmatisch": 20, "prinzipientreu": 10, "kompromisslos": 0}[_V.CH[f]["anteil"]]
                 mehr = abs(wert_option(wmp, a) - ps) - abs(wert_option(wahl, a) - ps)
                 if mehr <= tol:
-                    if mehr > 0 and f in getattr(s, "zufrieden", {}): s.zufrieden[f] -= 5
+                    _weicher = list(WERTE).index(wmp) < list(WERTE).index(wahl) and "einsatz_groll" not in os.environ.get("KT_AUS", "")   # dann zählt 158
+                    if mehr > 0 and f in getattr(s, "zufrieden", {}) and not _weicher: s.zufrieden[f] -= 5
                     s.melde(f"Ministerpräsident ({kopf}) setzt {wmp} statt {wahl} durch, {f} stimmt zu"); wahl = wmp
                 else:
                     s.melde(f"{f} blockiert {wmp}, den der Ministerpräsident will")
+        # 158 (BH, von Pascal entschieden). Ein Partner, der eine härtere Antwort wollte als die beschlossene, verliert Zufriedenheit
+        # wie bei einem widerwillig getragenen Gesetz, 5 je Stufe (S). Gilt für alle Partner außer der Partei des Ministerpräsidenten.
+        # Vorbild November 2018, Lieberman trat wegen der Waffenruhe zurück. Gegenprobe Bennett, er forderte die Verteidigung und
+        # blieb. Schalter KT_AUS=einsatz_groll
+        if "einsatz_groll" not in os.environ.get("KT_AUS", ""):
+            _rang = list(WERTE)
+            for q in (s.regierung.get("koalition") or ())[1:]:
+                if q not in getattr(s, "zufrieden", {}): continue
+                pq = A.POS[_V.HAUPT[q]]["S"]; wq = min(opts, key=lambda o: abs(wert_option(o, a) - pq))
+                dq = _rang.index(wq) - _rang.index(wahl)
+                if dq > 0:
+                    s.zufrieden[q] = max(0.0, s.zufrieden[q] - 5 * dq)
+                    s.__dict__.setdefault("einsatz_groll_log", []).append((s.datum.isoformat(), q, wq, wahl, ziel, round(s.zufrieden[q], 1)))   # nur Messung
         bewerten(s, a, wahl)
         if wahl == "Zurückhaltung":
             s.melde(f"{f} hält sich nach dem Angriff ({ziel}, Anlass {a:.0f}) zurück")

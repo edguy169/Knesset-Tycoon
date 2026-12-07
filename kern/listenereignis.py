@@ -172,6 +172,34 @@ def ereignis_listen(s):
     W.setze_listen(s.listen)
     s.melde("Ereignis Listen: " + ", ".join(n for n, ps in neu.items() if len(ps) > 1) + " (gemeinsame Listen)")
     s.abkommen = None
+    ausschluss_7a(s)
+
+P_HETZE = 0.25       # (S) Ü, das Höchstgericht schloss Ben-Ari (April 2019), Marzel und Gopstein (September 2019) aus, ließ aber Marzel 2003, 2015 und April 2019, Ben-Ari 2009 und 2013 und Ben-Gvir seit 2019 jedes Mal zu, etwa 3 von 13 Prüfungen
+P_ABLEHNUNG = 0.05   # (S) Ü, Bishara und Tibi 2003, Zoabi 2013 und 2015, Cassif 2019, alle wieder zugelassen
+def ausschluss_7a(s):
+    """160 (BI, von Pascal entschieden). Paragraf 7A Grundgesetz, die Knesset. Vor jeder Knessetwahl, beim Ereignis Listen, wird der
+    Ausschluss von Listen und Kandidaten beantragt, wenn ein Grund vorliegt (Hetze zum Rassismus, Ablehnung Israels als jüdischer und
+    demokratischer Staat, Unterstützung bewaffneten Kampfs). Am Ende entscheidet das Höchstgericht. Listen lässt es immer wieder zu
+    (Ü, seit Kach 1992 hat kein Ausschluss einer Liste gehalten, Balad 2003, 2009, 2019 und 2022). Kandidaten schließt es mit
+    P_HETZE oder P_ABLEHNUNG aus. Der Grund kommt aus Position und Anteil, kompromisslos mit Nation und Sicherheit ab 95 (Hetze) oder
+    Nation bis −80 (Ablehnung, S). Wer ausgeschlossen ist, tritt bei dieser Wahl nicht an, ein Chef gibt den Vorsitz ab.
+    Gilt für alle. Schalter KT_AUS=ausschluss_7a"""
+    import os, datetime
+    if "ausschluss_7a" in os.environ.get("KT_AUS", ""): return
+    from . import politiker as PO
+    t = s.termine.get("knesset") or s.datum; rnd = s.zufall
+    for L, ps in (getattr(s, "listen", None) or {}).items():
+        if any(A.POS.get(x, {}).get("N", 0) <= -70 for x in ps):
+            s.melde(f"Wahlausschuss schließt {L} aus, das Höchstgericht lässt die Liste wieder zu")
+    for p in list(PO.aktive(s)):
+        if not p.get("partei") or p.get("anteil") != "kompromisslos" or "pos" not in p or p.get("amt") in ("Bürgermeister", "Vize-Bürgermeister", "Vorsitz Regionalrat"): continue
+        if p["pos"]["N"] >= 95 and p["pos"]["S"] >= 95: grund, q = "Hetze zum Rassismus", P_HETZE
+        elif p["pos"]["N"] <= -80: grund, q = "Ablehnung Israels als jüdischer und demokratischer Staat", P_ABLEHNUNG
+        else: continue
+        if rnd.random() < q:
+            s.melde(f"Höchstgericht schließt {p['name']} ({p['partei']}) von der Wahl aus ({grund})")
+            p["sperre_bis"] = (t + datetime.timedelta(days=1)).isoformat(); p["ausschluss_7a"] = p.get("ausschluss_7a", 0) + 1
+            if p.get("chef"): p["chef"] = False; PO.nachfolge(s, p["partei"], rnd, alt=p)
 
 def ereignis_stimmteilung(s):
     """2 Wochen vor der Wahl nach den letzten Umfragen. Nur zwischen Listen, die die Hürde sicher schaffen."""

@@ -59,6 +59,11 @@ def _partner_zufriedenheit(s, partei, d):
 
 def _ziele(partei): return W._mm.ZIELMILIEUS.get(partei, []) if hasattr(W, "_mm") else []
 
+# (Ü) Netanyahu, Geschenke von Milchan und Packer über Jahre bis 2016 (Fall 1000), Gespräche mit Mozes 2008 bis 2014 (Fall 2000),
+# Bezeq und Walla ab Dezember 2012 (Fall 4000), Ermittlung ab Dezember 2016. Deri, Ermittlung wegen Steuervergehen ab 2016, Vergleich 2022
+ALTLAST = ("Benjamin Netanyahu", "Aryeh Deri")
+ALTLAST_JAHR = 0.3   # (S)
+import os as _os_p; _AUS_P = set(filter(None, _os_p.environ.get("KT_AUS", "").split(",")))
 def skandale(s, rnd):
     from . import land as LD
     for p in aktive(s):
@@ -70,6 +75,11 @@ def skandale(s, rnd):
             d = rnd.randint(5, 15) * (1.5 if p["typ"] == "Volkstribun" else 1); _bel(p, d); lauf(s, p, f"gute Tat, Beliebtheit +{d:g}")
         # Ermittlung
         if any(v[0] == p["name"] for v in s.verfahren): continue
+        # 157 (BG, von Pascal entschieden) Altlast aus den Startdaten. Die Taten liegen vor 2015, offen ist nur, wann sie auffallen.
+        # Chance 30 % im Jahr (S), danach läuft das Verfahren nach den normalen Regeln. Schalter KT_AUS=altlast
+        if p.get("altlast", p["name"] in ALTLAST) and "altlast" not in _AUS_P:
+            if rnd.random() < wochen_chance(ALTLAST_JAHR): p["altlast"] = False; ermittlung(s, p, rnd)
+            continue
         amt = 4 if MINISTER(p) else (2 if p.get("amt") == "Bürgermeister" else 1)
         if rnd.random() < wochen_chance(0.005 * amt * r): ermittlung(s, p, rnd)
     # Verfahren weiterführen

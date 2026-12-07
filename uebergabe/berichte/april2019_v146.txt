@@ -1,0 +1,7 @@
+36 Läufe, Stichtag 9. April 2019, unten, Mitte, oben (10, 50, 90 %)
+Gantz allein, Sitze: 4, 7, 8 (n 5) | auf Liste mit Yesh Atid: 15, 19, 26 (n 14) | andere Liste: 6 [('Yisrael Beiteinu+Partei Gantz+Partei Danon', 18), ('Partei Gantz+Meretz+Partei Barak', 11), ('Partei Gantz+Kulanu', 10), ('Partei Gantz+Partei Barak+Zehut', 10), ('Partei Gantz+Meretz', 9), ('Partei Gantz+Partei Barak', 4)] | ohne Liste Gantz: 11
+Arbeitspartei neben der Liste Gantz mit Yesh Atid: 8, 10, 14 (n 14) | Yesh Atid allein: 10, 14, 17 (n 16)
+Likud allein: 15, 27, 34 (n 36) | Listen rechts vom Likud (Jüdisches Heim, Tkuma, Otzma, Yachad, Zehut): 8, 11, 22 (n 36) | davon Zehut mit Sitz in 1 Läufen
+rechts unter der Hürde in % der Stimmen: 0.0, 0.0, 0.0 (n 36) | Läufe mit mehr als 2 %: 2
+arabische Listen, Sitze: 14, 15, 15 (n 36) | Zahl der arabischen Listen mit Sitz: {1: 32, 2: 4}
+Kulanu: 0, 6, 10 (n 36) | Yisrael Beiteinu: 0, 7, 9 (n 36) | größte Liste der Mitte: 12, 17, 24 (n 36)

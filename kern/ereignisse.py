@@ -150,6 +150,37 @@ def okt7_chance(s):
     import os
     if "okt7_chance" in os.environ.get("KT_AUS", ""): return 1.0 if s.land["aufklaerung"] < 75 else 0.0
     return max(OKT7_REST, min(1.0, (85.0 - LD.aufklaerung_gegen(s, "Hamas")) / 40.0))
+def ueberfall_woche(s):
+    """159 (BC und BD, von Pascal entschieden). Der Überfall hat kein Datum mehr. Jede Woche geprüft. Eine Einheit mit Sollstärke
+    (land.UEB_SOLL) beginnt die Vorbereitung, sobald ihre Fähigkeit die Sollstärke erreicht, und hält sich dabei zurück. Nach zwei
+    Jahren (OKT7_VORB) schlägt sie zu, sobald die Bedrohung mindestens 55 beträgt. Überrascht sie die Aufklärung nicht, ist der Plan
+    aufgedeckt, sie verliert 30 % ihrer Fähigkeit (S), fällt damit unter die Sollstärke und muss neu wachsen. Eine Regel „kommt nie
+    wieder“ gibt es nicht mehr."""
+    for e in LD.UEB_SOLL:
+        b = s.bedrohung[e]; E = getattr(s, "einsatz", None)
+        if E and E["ziel"] == e and E["umfang"] in ("groß", "Kontrolle"): b.pop("vorb", None); b.pop("vorb_seit", None); continue
+        if not b.get("vorb"):
+            if b["basis"] >= LD.UEB_SOLL[e] and not (E and E["ziel"] == e): b["vorb"] = True; b["vorb_seit"] = s.datum
+            continue
+        if not b.get("vorb_seit"): b["vorb_seit"] = s.datum
+        if (s.datum - b["vorb_seit"]).days < 7 * OKT7_VORB or LD.bedrohung(s, e) < 55 or (E and E["ziel"] == e): continue
+        s.status["okt7_p"] = round(okt7_chance(s), 2)
+        b.pop("vorb", None); b.pop("vorb_seit", None)
+        if s.zufall.random() < okt7_chance(s):
+            st = 100.0
+            s.melde(f"Überfall der {e}, Stärke 100, Entführungen"); LD._anschlag_aerger(s, st, e)
+            for m in LD.MIL:
+                if m != "Arabische Bürger": s.reize.append([m, -0.15 * st, "regierung", 0.0, 1.0])
+            s.versagen_bis = s.datum + datetime.timedelta(days=365); s.status["okt7"] = s.datum
+            if LD.bedrohung(s, "Hisbollah") >= 50:
+                LD.reiz_bedrohung(s, "Hisbollah", 15); s.status["zweite_front"] = True; s.melde("Hisbollah eröffnet eine zweite Front")
+        else:
+            # aufgedeckt, wie ein vereitelter großer Anschlag (Freude 0,1 mal Stärke, halbiert in 3 Wochen), dazu der Verlust an Fähigkeit
+            b["basis"] *= 1.0 - LD.UEB_VERLUST
+            s.melde(f"Überfall der {e} vereitelt"); s.status["okt7_vereitelt"] = s.datum; s.status["okt7_versuche"] = s.status.get("okt7_versuche", 0) + 1
+            for m in LD.MIL:
+                if m != "Arabische Bürger": s.reize.append([m, 10.0, "regierung", 0.0, 3 / 52])
+
 def hamas_vorbereitung(s):
     """Änderung 151 (Entscheidung AY 3). Zwei Jahre vor dem frühesten Tag des Überfalls beginnt die Hamas mit der Vorbereitung und
     hält sich zurück (S), bis der Überfall kommt oder das Fenster endet."""
@@ -215,6 +246,7 @@ WELLE_HERKUNFT = {   # Anteil, Milieus (Doc Herkunft der Welle)
 
 def woche(s, rnd):
     zufall(s, rnd)
+    if "ueberfall_zustand" not in _os.environ.get("KT_AUS", ""): ueberfall_woche(s)   # 159
     ende = s.datum + datetime.timedelta(days=6)
     # v338 (Lücke 81) Modus aus, nur die Wahlen in den USA, locker, Termin im Zeitfenster von ±12 Wochen (S, einmal gezogen)
     s.__dict__.setdefault("ereignis_versatz", {})
@@ -229,6 +261,7 @@ def woche(s, rnd):
                 else: s.ereignis_versatz[i] = rnd.randint(-12, 12)
             d = d + datetime.timedelta(weeks=s.ereignis_versatz[i])
         # Änderung 151 (AY 3), zwei Jahre vor dem Tag des Überfalls beginnt die Vorbereitung (S), in jedem Modus am verschobenen Termin
+        if wirk is oktober7 and "ueberfall_zustand" not in _os.environ.get("KT_AUS", ""): continue   # 159, der Überfall kommt aus dem Zustand (ueberfall_woche)
         if wirk is oktober7 and MODUS != "aus" and d - datetime.timedelta(weeks=OKT7_VORB) <= s.datum <= d and "vorb" not in s.bedrohung["Hamas"]: hamas_vorbereitung(s)
         if s.datum <= d <= ende and bed(s): wirk(s)
     # Ausstieg der USA aus dem Atomabkommen über die Zufallsregel, nur unter Republikanern
