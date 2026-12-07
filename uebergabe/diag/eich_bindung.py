@@ -67,6 +67,11 @@ def grenzen(m, p):
     hi = max(2e-3, min(1.0, h + s, alter(p)))   # das Alter geht vor der Wahlgeschichte
     return min(max(0.0, h - s), hi - 1e-3), hi
 LO = np.array([grenzen(m, p)[0] for m, p in FREI]); HI = np.array([grenzen(m, p)[1] for m, p in FREI])
+# 173, mit den Gegenflügeln bleibt Meretz im Säkularen Zentrum mindestens auf dem Wert der Wahlgeschichte (0,7), sonst fällt die Partei
+# ohne Ausgangswert unter die Hürde (feste Prüfung test_richtung)
+if W.FLUEGEL_GEGEN:
+    for _i, (_m, _p) in enumerate(FREI):
+        if (_m, _p) == ("Säkulares Zentrum", "Meretz"): LO[_i] = max(LO[_i], GESCH[_m][_p]); HI[_i] = max(HI[_i], LO[_i] + 0.05)
 _t = sum(MM.ECHT_STIMMEN[L] for L in LN); ZIEL = {L: MM.ECHT_STIMMEN[L] / _t for L in LN}
 NULL = {L: 0.0 for L in LN}
 def setzen(x):

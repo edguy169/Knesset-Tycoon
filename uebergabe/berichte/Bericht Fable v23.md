@@ -28,44 +28,48 @@
 | 3 Union neu messen | gemessen je Stadt (uebergabe/diag/staedte_bild.py). In Städten fast ohne Säkulares Zentrum holte die Union echt 9 bis 12 % (Be'er Scheva 12, Aschdod 9), im Modell ohne Startbonus 5 %. In Tel Aviv echt 35 %, im Modell 20 % |
 | 4 BL und 2012 | Anlass 40 und damit über der Schwelle 34. Die Runde zählt 30, dazu je 5 für die Runde vom 22. bis 24. Oktober und die Panzerabwehrrakete vom 10. November. Meine Aussage im letzten Stand, 2012 werde nicht mehr getroffen, war falsch, in 166 berichtigt |
 
-## Entwurf Gegenflügel (Frage CB, aus), Stand nach deinen Antworten vom Abend
+## Deine Antworten von 23:30 Uhr, Stand
 
-Quellen. Pew 2016 nennt im Text nur die Summe (links 8 %, Mitte 55 %, rechts 37 % der Juden), die Aufteilung nach Religiosität habe ich weder auf den Seiten des Berichts noch im Democracy Index 2015 des IDI gefunden (zwei Abrufe, 191.000 Zeichen). Den Anhang von Pew als PDF und den Israeli Voice Index habe ich nicht ausgewertet. Alle Anteile bleiben S.
+| Punkt | Ergebnis |
+| --- | --- |
+| 3 Rampe bei der Eignung (174) | gebaut. Die beiden Ausreißer der Startwahl bleiben (Lauf 1 Yesh Atid 18, Lauf 8 Likud 37 Sitze), die übrigen 10 Läufe liegen bei Union 23 bis 25. Ursache ist nicht die Eignung. Auch ganz ohne Bonus für das Amt bringt plus 15 Ansehen dem Likud 6 Sitze und Yesh Atid 2, über die Wirkung des Kandidaten selbst. Mit der guten Tat, wie sie ist, ist „jeder Lauf auf einen Sitz“ nicht erreichbar |
+| 4 a Bindung von Yesh Atid | wächst nach der Wahl 2015 nicht auf die Hälfte. Die Regel des Docs rückt ein Viertel zum Ziel, und das Ziel ist der eigene Anteil gemessen an der stärksten Partei der Gruppe. 2015 war das in der Liberalen Mitte die Union. Yesh Atid dort nach der Wahl 0,25, 0,27, 0,44 (pragmatisch, prinzipientreu, kompromisslos), die Arbeitspartei stieg von 0,52 auf 0,64 und von 0,21 auf 0,41. Die Bindung schreibt also Stimmen fest, die die Union nur über Startbonus und strategisches Wählen bekam |
+| 4 b Herausforderer zwischen den Wahlen | wirkt, mit halber Stärke (Entscheidung vom 5. Dezember). Im Juni 2017 (Lauf 0) Chance Likud 0,70, Yesh Atid 0,51, Arbeitspartei 0,42. Der Effekt teilt sich also fast gleich zwischen Yesh Atid und der Union, Lapid gilt nicht als der eine Herausforderer |
+| 4 Ruhewert Lapid | im Lauf 0 fiel er bis Juni 2017 von 61 auf 54 (Ansehen 54, Herzog 41, Netanyahu 60). Nicht geeicht |
 
-| Milieu | neuer Flügel | Anteil (S) | kommt aus | Sicherheit | Gewichte | wählt ohne Startbonus |
-| --- | --- | --- | --- | --- | --- | --- |
-| Säkulares Zentrum | Falken | 20 % | Liberale Mitte | 35 bis 70 | Säkulare Peripherie (verwandt) | Likud 42, Yesh Atid 24, Kulanu 24 |
-| Säkulare Peripherie | Tauben | 12 % | allen | −30 bis 20 | eigene | Arbeitspartei 52, Kulanu 20, Yesh Atid 12 |
-| Traditionelle | Tauben | 10 % | Nationaler Flügel | −30 bis 20 | eigene | Arbeitspartei 46, Kulanu 15, Likud 11 |
-| Russischsprachige | Säkular-liberale Mitte | 35 % | allen | −20 bis 35 | eigene | Yesh Atid 37, Arbeitspartei 30, Kulanu 12 |
-| Nationalreligiöse | Moderate | 5 % | Hauptströmung | 15 bis 55 | eigene | Likud 73, Kulanu 15 |
+## Entwurf Gegenflügel (Frage CB, aus), dritter Stand
 
-Verwandtes Milieu geprüft. Nur die Falken brauchen es. Mit den Gewichten des Zentrums wählen sie Yesh Atid 52, Kulanu 23, Likud 10, mit denen der Säkularen Peripherie und der Lage oben Likud 42. Bei den vier anderen ändert ein verwandtes Milieu das Bild um höchstens 4 Punkte, sie behalten die eigenen Gewichte.
+Schritt von der Selbsteinordnung zum Flügel. „Mitte“ sagen 55 % aller Juden, das ist kein Lager. Ein Gegenflügel sind die Wähler, die über die Lagergrenze wählen. Die Einordnung gibt die Obergrenze (wer sich rechts nennt, wählt im Zentrum nicht links), die Größe kommt aus Ergebnissen 2015 in Orten, die fast nur aus einem Milieu bestehen.
 
-Feste Prüfung der Richtung. Im ersten Entwurf wurden drei Zellen rot: Kahanisten, Tkuma über die Anteile (21,7, 28,9, 22,1 statt steigend), Nationalreligiöse kompromisslos (Tkuma 33,7 gegen Jüdisches Heim 42,3, verlangt höchstens 10 Abstand) und Meretz ohne Startbonus (2,99 %). Ursache war, dass der neue Flügel die Verteilung der Bindung auf die alten Flügel verschob. Jetzt bleibt die Bindung der alten Flügel unverändert, und der Anteil kommt aus einem benannten Flügel. Alle alten Zellen sind grün. Rot bleibt eine Bedingung, Meretz ohne Startbonus 3,249 % bei Hürde 3,25 %. Eigene Erwartungen für die neuen Flügel sind noch nicht in der Prüfung, ohne Quelle für die Anteile wären sie erfunden.
+| Milieu | Flügel | Anteil (S) | Anker (Pew 2016, von dir genannt) | Schritt zum Anteil |
+| --- | --- | --- | --- | --- |
+| Säkulares Zentrum | Falken | 22 % | Hilonim 62 % Mitte, 14 % links, etwa 24 % rechts | die Rechten unter den Säkularen sitzen rechnerisch in Peripherie und bei den Russischsprachigen (60 % von ihnen rechts). Die Falken des Zentrums nennen sich Mitte und wählen rechts, Größe aus dem Norden Tel Avivs (Likud 22 %, Kulanu 9 %) |
+| Säkulare Peripherie | Tauben | 15 % | wie oben | Union, Yesh Atid und Meretz holten in Be'er Scheva 21 %, in Aschdod 18 %. Etwa 7 Punkte davon erklärt die Mitte der Russischsprachigen, 14 % wählen heute schon so, der Rest braucht den Flügel |
+| Traditionelle | Tauben | 15 % | Masortim etwa gleich oft Mitte wie rechts | wie Peripherie, Entwicklungsstädte 12 % |
+| Russischsprachige | Säkular-liberale Mitte | 40 % | | 30 % Mitte und 10 % links (Bronfman, Ynet 2015), passt zur Rechnung aus Pew (40 % nicht rechts) |
+| Nationalreligiöse | Moderate | 7 % | Datiim 56 % rechts, 41 % Mitte | die Mitte der Datiim wählt meist trotzdem Jüdisches Heim. Mit 8 % wird deine Zelle „Nationalreligiöse kompromisslos“ rot (Likud 10,3 statt höchstens 10), deshalb 7 |
 
-| Größe | Standard | Entwurf | Ziel |
+Feste Prüfung der Richtung mit dem Entwurf grün, alle alten Zellen unverändert. Meretz ohne Startbonus 3,41 % (Standard 3,36). Dafür bleibt Meretz im Säkularen Zentrum auf dem Wert der Wahlgeschichte (0,7), sonst nimmt der Falkenflügel der Partei Wähler der Liberalen Mitte. Eigene Erwartungen für die neuen Flügel stehen noch nicht in der Prüfung.
+
+| Größe | Standard (v161) | Entwurf (v160g) | Ziel |
 | --- | --- | --- | --- |
-| Startbonus Arbeitspartei | 1,51 | 1,00 | klein |
-| Startbonus Yesh Atid | 0,31 | −0,10 | klein |
-| Altlast Shas, Yisrael Beiteinu | −0,96, −1,14 | −1,15, −0,86 | |
-| Wahlabsicht ohne alles, Union | 9,4 % | 11,1 % | 14 getrennt |
+| Startbonus Arbeitspartei | 1,51 | 0,76 | klein |
+| Startbonus Yesh Atid, Meretz | 0,31, 0,95 | −0,12, 0,40 | klein |
+| Altlast Shas, Yisrael Beiteinu | −0,96, −1,14 | −0,94, −0,72 | |
+| Wahlabsicht ohne alles, Union | 9,4 % | 12,1 % | 14 getrennt |
+| Likud im Säkularen Zentrum ohne alles | 1,4 % | 10,5 % | etwa 20 |
+| Union bei Peripherie, Traditionellen | 5,8, 4,6 % | 13,8, 12,4 % | 9 bis 12 |
 | Startwahl im Mittel | genau | genau | |
-| Startwahl, Union kleinster bis größter Wert (12 Läufe) | 15,0 bis 20,0 % | 14,0 bis 20,0 % | 1 Sitz |
-| Umfragen 2017, Union | 13 | 16 | etwa 16 |
-| Umfragen 2017, Yesh Atid | 11 | 13 bis 14 | etwa 23 |
-| Umfragen 2017, Likud | 27 | 28 | 22 bis 26 |
-| Erste Wahl 2019, Likud Mitte | 29 | 27 bis 30 | 35 |
-| Gantz allein | 5 bis 7 | 8 bis 11 | 12 bis 15 |
-| Mittepartei über 30 | 0 | 0 | ab 4 von 36 |
-| Werte außerhalb des Bands | 9 (v157) | 6 und 10 (v158g, v159g) | 0 |
-| Dauer | 867 s | 948 s | unter 1200 |
+| Union in 12 Läufen | 15,5 bis 19,8 % | 14,8 bis 19,9 % | 1 Sitz |
+| Umfragen 2017 Union, Yesh Atid, Likud | 15, 12, 28 | 16, 14, 27 | 16, 23, 22 bis 26 |
+| Erste Wahl 2019, Likud Mitte | im Band | 27, nicht im Band | 35 |
+| Gantz allein | 5 bis 7 | 6 bis 8 | 12 bis 15 |
+| Mittepartei über 30 | 1 von 36 | 0 von 36 | ab 4 |
+| Frühe Wahlen bis Mitte 2018, Block ab 61 | 8 von 30, rot | 6 von 31, grün | |
+| Werte außerhalb des Bands | 8 | 10 | 0 |
+| Dauer | 878 s | 954 s | unter 1200 |
 
-Urteil. Der Entwurf trifft die Union 2017 und hebt Gantz, löst aber weder Yesh Atid 2017 noch die Mittepartei über 30. Zwischen zwei Verläufen desselben Stands liegen etwa 3 Werte Zufall, v158g und v159g unterscheiden sich außerdem im Entwurf selbst.
-
-Hatnua (deine Antwort 4). Gemessen, nicht gebaut. Nach den Regeln des Docs kommt Hatnua in der Liberalen Mitte auf etwa 0,25 (Kadima zwei Wahlen stärkste Kraft 0,44, nach 2013 0,35, die Hälfte bei der Abspaltung, eine eigene Wahl), also so viel wie Yesh Atid. Selbst mit 0,7 gewinnt die Union ohne Startbonus nur 0,4 Punkte. Die Prüfung in der Liberalen Mitte bleibt in allen Fällen grün. Das löst die Lücke nicht.
-
-Stoß vor der Startwahl (deine Antwort 5). Beide Ausreißer sind gute Taten nach der Regel des Docs (plus 5 bis 15, beim Volkstribun anderthalbfach, also bis 22,5). Lapid und Netanyahu sind Volkstribune und bekamen je plus 15 in einer Woche. Die Häufigkeit stimmt mit dem Doc (1,7 gute Taten im Jahr im ganzen Spiel). Unplausibel ist nicht die Häufigkeit, sondern die Wirkung. Herzog und Lapid stehen beide bei 45, unter 50 zählt die Eignung null. Wer als Einziger im Lager über 50 springt, bekommt die ganze Eignung. Vorschlag als Frage CD, nicht gebaut.
+Urteil. Der Entwurf halbiert den Startbonus der Arbeitspartei und trifft die Union 2017. Er löst nicht Yesh Atid 2017, nicht die Mittepartei über 30 und macht den Likud ab 2019 eher schwächer (die Falken wählen nach dem Abklingen zum Teil Mitte). Zwischen zwei Verläufen liegen etwa 3 Werte Zufall.
 
 ## Stand der Reihenfolge
 
@@ -151,6 +155,8 @@ Der Stichtag 2019a ist jetzt die erste Knessetwahl 2019 mit dem gezählten Ergeb
 | v155 | dazu BV | 8 | 25 | 1 | 0 | 771 s |
 | v156 | dazu BR, Chance aus der Wahlabsicht, Altlast | 9 | 28 | 1 | 0 | 954 s |
 | v157 | dazu BW, Rechenzeit | 9 | 26 | 1 | 0 | 867 s |
+| v158g, v159g, v160g | Entwurf Gegenflügel, drei Stände | 6, 10, 10 | 26, 24, 26 | 1 | 0 | 949 bis 954 s |
+| v161 | Standard mit Rampe (174) | 8 | 26 | 1 | 1 | 878 s |
 
 Feste Einzeltests alle 12 grün, nichts gelockert.
 

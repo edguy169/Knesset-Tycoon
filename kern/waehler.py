@@ -312,6 +312,12 @@ AMT_ANSEHEN = 0.5   # (S, Änderung 147, Entscheidung AS von Pascal) Gewicht der
 AMT_KEINER = 0.1    # (S) Eignung der Antwort „keiner“, etwa die eines bekannten Kandidaten mit Ansehen 58, dessen Partei für zwei Drittel in Frage kommt
 AMT_PARTNER = {}    # Partei an der Spitze einer Partnerfraktion der Regierung -> Faktor auf ihre Eignung (0, als Zweiter einer Rotation die Chance der Übergabe), vom Spielkern gesetzt
 AMT_EIGNUNG = {}    # nur Messung: Liste -> Anteil an der Eignung im Lager nach dem letzten Aufruf
+def _eign_ansehen(a):
+    """174 (von Pascal entschieden am 7. Dezember 2026, Werte S). Rampe statt Stufe. Vorher zählte die Eignung unter Ansehen 50 null,
+    wer als Einziger im Lager darüber sprang, bekam sie ganz (eine gute Tat mit plus 15 kippte die Startwahl um 5 bis 8 Sitze). Jetzt
+    wächst sie gleichmäßig von 40 bis 60 (von 0 auf 0,2), darüber wie bisher (Ansehen minus 50 durch 50). Schalter KT_AUS=eignung_rampe"""
+    if "eignung_rampe" in _os_aus(): return max(0.0, a - 50.0) / 50.0
+    return 0.0 if a <= 40.0 else ((a - 40.0) / 100.0 if a <= 60.0 else (a - 50.0) / 50.0)
 def _eignung(Ls, listen):
     """Änderung 147 (Entscheidung AS). Echte Umfragen fragen, wen die Leute für geeignet halten, Ministerpräsident zu sein. Geeignet
     findet einen Spitzenkandidaten, wer ihn kennt, ihn für fähig hält (Ansehen über 50, 50 ist neutral) und für wen seine Partei in
@@ -332,7 +338,7 @@ def _eignung(Ls, listen):
             fak = AMT_PARTNER.get(kopf, 1.0) if "amt_partner" not in _os_aus() else 1.0
             if fak <= 0.0: e[L] = 0.0; continue
             j = PARTEIEN.index(kopf); geht = (V["rel"][:, j] >= 0) & V["ok_any"][:, j]
-            e[L] = k[1] / 100.0 * max(0.0, k[2] - 50.0) / 50.0 * float((gw * geht).sum()) * fak
+            e[L] = k[1] / 100.0 * _eign_ansehen(k[2]) * float((gw * geht).sum()) * fak
     except Exception: return None
     # Die Antwort „keiner von ihnen“ zählt mit einer festen Eignung mit (AMT_KEINER, S). Ohne sie bekäme ein Kandidat mit Ansehen 51
     # die ganze Eignung seines Lagers, sobald alle anderen bei 50 oder darunter liegen (gemessen im Wahlkampf 2015, die Union verlor
