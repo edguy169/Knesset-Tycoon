@@ -572,7 +572,12 @@ def ereignis(seed, log=False):
 def stimmteilung(listen):
     """Nur, wenn beide die Hürde sicher schaffen, nach höchstem gegenseitigem Beziehungswert, höchstens ein Partner."""
     ges = {tuple(L): listenstimmen(L)[0] for L in listen}
-    sicher = [L for L in ges if pfall(ges[L]) < 0.05]
+    # Arbeitsliste v18, Punkt 2 (Doc-Änderung 138). Das Doc verlangt nur, dass beide die Hürde schaffen, das entscheidet sich bei der
+    # Zählung (ein Abkommen mit einer gescheiterten Liste gilt nicht). Der Code ließ nur Listen zu, die zu 95 % sicher über der Hürde
+    # lagen, also ab etwa 5,9 %. Shas, UTJ, Yisrael Beiteinu und Meretz hatten so 2015 nie ein Abkommen, echt hatten alle vier eines.
+    # Jetzt reicht es, dass eine Liste die Hürde eher schafft als nicht. Schalter KT_AUS=abkommen_sicher
+    import os as _osb
+    sicher = [L for L in ges if pfall(ges[L]) < (0.05 if "abkommen_sicher" in _osb.environ.get("KT_AUS", "").split(",") else 0.5)]
     def bwl(A, B): return sum(V[a] * V[b] * BW[(a, b)] for a in A for b in B) / (sum(V[a] for a in A) * sum(V[b] for b in B))
     paare = []; frei = set(sicher)
     while True:

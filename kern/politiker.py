@@ -23,7 +23,22 @@ FRAKTION_DER_PARTEI = {}
 for _f, _ps in {**{f: [_V.HAUPT[f]] for f in _V.F}, **_V.MITGLIEDER}.items():
     for _p in _ps: FRAKTION_DER_PARTEI[_p] = _f
 
-def wochen_chance(p_jahr): return 1 - (1 - p_jahr) ** (1 / 52)
+def wochen_chance(p_jahr, wochen=52): return 1 - (1 - p_jahr) ** (1 / max(1, wochen))
+LISTEN_WOCHEN = 16   # Ereignis Listen, Wochen vor der Wahl (Doc Ablauf vor jeder Wahl)
+def listen_fest(s):
+    """Nach dem Ereignis Listen stehen die Listen fest (Doc Ablauf vor jeder Wahl, zum Start „das Ereignis Listen ist vorbei“). Wer danach
+    gründet, könnte bei dieser Wahl nicht mehr antreten, gegründet wird deshalb vorher oder nach der Wahl. Der Code ließ Gründungen bis
+    zum Wahltag zu, in 2 bis 4 von 36 Läufen trat so bei der Startwahl 2015 eine Partei an, die es im Januar noch nicht gab.
+    Schalter KT_AUS=listen_fest"""
+    t = s.termine.get("knesset")
+    return bool(t) and "listen_fest" not in _AUS and (t - s.datum).days < LISTEN_WOCHEN * 7
+def gruend_fenster(s):
+    """Wochen, in denen vor dieser Wahl gegründet werden kann. Regulär das letzte Jahr bis zum Ereignis Listen, bei einer vorgezogenen
+    Neuwahl die Zeit von der Auflösung bis zum Ereignis Listen (Doc, sofort, wenn eine vorgezogene Neuwahl ansteht)."""
+    t = s.termine.get("knesset"); ab = getattr(s, "neuwahl_ab", None)
+    if "listen_fest" in _AUS or not t: return 52
+    if ab and ab[1] == t: return max(1, round(((t - datetime.timedelta(weeks=LISTEN_WOCHEN)) - ab[0]).days / 7))
+    return 52 - LISTEN_WOCHEN
 import os as _os_; _AN = set(filter(None, _os_.environ.get("KT_AN", "").split(","))); _AUS = set(filter(None, _os_.environ.get("KT_AUS", "").split(",")))
 def pw(p): return 3 * p["bek"] + 2 * p["bel"]
 def alter(s, p): return s.datum.year - p["jahrgang"]
@@ -1004,6 +1019,7 @@ def gruendungen(s, rnd):
     if not t or (t - s.datum).days > 365: return                     # letztes Jahr vor einer Wahl oder vorgezogene Neuwahl
     if getattr(s, "gruendung_termin", None) != t: s.gruendung_termin = t; s.gruendungen = 0
     if getattr(s, "gruendungen", 0) >= 2 or zu_viele_parteien(): return
+    if listen_fest(s): return
     for p in sorted([p for p in aktive(s) if p["partei"] is None and p["bek"] >= GRUEND_BEK and p["typ"] != "Loyalist" and p["amt"] is None], key=lambda p: -p["bek"]):
         drin = [m for m in W.M.D["spannen"] if all(W.M.D["spannen"][m][ax][0] - SPANNE_TOL <= p["pos"][ax] <= W.M.D["spannen"][m][ax][1] + SPANNE_TOL for ax in "SNRWF")]
         if not drin: continue
@@ -1017,7 +1033,7 @@ def gruendungen(s, rnd):
         # eigenen Partei, 50 % an der Schwelle 20 bis 100 % ab Wert 100 (S). Vorher fest 50 %, Gantz gründete mit Wert 190 und 95 %
         # Chance auf die Hürde in der Hälfte der Läufe nicht. Schalter KT_AUS=gruend_chance
         ch_j = 0.5 if "gruend_chance" in W._os_aus() else min(1.0, 0.5 + 0.5 * max(0.0, wert - 20) / 80)
-        if wert <= 20 or rnd.random() > wochen_chance(ch_j): continue   # (S) Entschluss verteilt über das Jahr
+        if wert <= 20 or rnd.random() > wochen_chance(ch_j, gruend_fenster(s)): continue   # (S) Entschluss verteilt über die Zeit bis zum Ereignis Listen
         mils = ziele_aus_chef(p) if p["milieu"] in W.M.D["spannen"] else (sorted(drin) if p["milieu"] not in drin else [p["milieu"]])   # v338 (Lücke 90)
         name = f"Partei {p['name'].split()[-1]}"
         k_ = 2
@@ -1057,6 +1073,7 @@ def gruendung_luecke(s, rnd):
     if not t or (t - s.datum).days > 365: return
     if getattr(s, "gruendung_termin", None) != t: s.gruendung_termin = t; s.gruendungen = 0
     if getattr(s, "gruendungen", 0) >= 2 or zu_viele_parteien(): return
+    if listen_fest(s): return
     lu = {k: v for k, v in luecke(s).items() if k[1] in ("prag", "prinz", "kompr")}
     if not lu: return
     m0, a0 = max(lu, key=lambda k: lu[k])
