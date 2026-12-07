@@ -101,7 +101,13 @@ def _gruppe_groll(f, g, d, erledigt):
 # ---- Änderung 150 (Entscheidung AW von Pascal, 7. Dezember 2026) Wert eines Ressorts im Zusammenhang der Koalition ----
 RESSORT_GRUEN = 0.5   # (S) Anteil des Gewichts, den ein Gesetz dem Ressort gibt, wenn kein Partner etwas dagegen hat (es käme auch
                       # in der Verhandlung oder aus einem fremden Ressort, das eigene Ressort bleibt der sichere und schnellere Weg)
-_RW_STAND = [None]; _RW_FARBE = {}; _RW_WERT = {}
+_RW_STAND = [None]; _RW_FARBE = {}; _RW_WERT = {}; _RW_SCHNELL = {}; _RW_GEW = {}
+_RW_PE = [None]
+def _rw_stand():
+    if _RW_PE[0] is None:
+        from . import personen as _PE; _RW_PE[0] = _PE
+    s = _RW_PE[0]._SPIEL[0] if getattr(_RW_PE[0], "_SPIEL", None) else None
+    return s, (id(s), getattr(s, "datum", None), len(getattr(s, "erledigt", None) or {}))
 def ressortwert_in(f, combo):
     """Ein Gesetz gibt einem Ressort nur Wert, wenn die Koalition es durchlassen würde (kein Partner rot oder schwarz), ein Ressort
     bricht kein Veto der Partner. Hat ein Partner Bedenken (orange), zählt es voll, dort braucht es das eigene Ressort (aus einem
@@ -111,37 +117,43 @@ def ressortwert_in(f, combo):
     import os
     p = _V.HAUPT.get(f)
     if p is None or "ressort_kontext" in os.environ.get("KT_AUS", ""): return A.wunschressorts(p) if p else ([], {})
-    from . import personen as _PE
-    s = _PE._SPIEL[0] if getattr(_PE, "_SPIEL", None) else None
-    stand = (id(s), getattr(s, "datum", None), len(getattr(s, "erledigt", None) or {}))
-    if _RW_STAND[0] != stand: _RW_STAND[0] = stand; _RW_FARBE.clear(); _RW_WERT.clear()
+    s, stand = _rw_stand()
+    if _RW_STAND[0] != stand: _RW_STAND[0] = stand; _RW_FARBE.clear(); _RW_WERT.clear(); _RW_SCHNELL.clear(); _RW_GEW.clear()
+    k0 = (f, p, combo if isinstance(combo, tuple) else tuple(combo))   # schneller Weg, die Funktion läuft in jeder Koalitionssumme
+    if k0 in _RW_SCHNELL: return _RW_SCHNELL[k0]
     partner = tuple(sorted(h for h in combo if h != f and h in _V.HAUPT))
     key = (f, p, tuple(_V.HAUPT[h] for h in partner))
-    if key in _RW_WERT: return _RW_WERT[key]
+    if key in _RW_WERT: _RW_SCHNELL[k0] = _RW_WERT[key]; return _RW_WERT[key]
     erl = (getattr(s, "erledigt", None) or {}) if s is not None else {}
     v = {r: 0.0 for r in A.RESSORTS}
-    for g, e in A.G.items():
-        w = A.gewicht_gesetz(p, g)
-        if w <= 0: continue
-        d = A.haltung(p, g); fak = 1.0
-        if d and partner:
-            cols = []
-            for h in partner:
-                k2 = (h, _V.HAUPT[h], g, d)
-                if k2 not in _RW_FARBE:
-                    try: _RW_FARBE[k2] = farbe(h, g, d, erl, 1)[0]
-                    except Exception: _RW_FARBE[k2] = "grün"
-                cols.append(_RW_FARBE[k2])
-            fak = 0.0 if any(c in ("rot", "schwarz") for c in cols) else (RESSORT_GRUEN if all(c == "grün" for c in cols) else 1.0)
+    if p not in _RW_GEW:   # Gewicht und Richtung je Gesetz und der höchste Wert ohne Zusammenhang, je Partei einmal je Stand
+        _RW_GEW[p] = ([(g, e, w_, A.haltung(p, g)) for g, e in A.G.items() for w_ in [A.gewicht_gesetz(p, g)] if w_ > 0], max(A.ressortwert(p).values()) or 1.0)
+    rot_, org_ = set(), set()
+    for h in partner:
+        k2 = (p, h, _V.HAUPT[h])
+        if k2 not in _RW_FARBE:   # je Paar einmal, welche Gesetze der Partei dieser Partner sperrt und bei welchen er Bedenken hat
+            r1, o1 = set(), set()
+            for g, e, w, d in _RW_GEW[p][0]:
+                if not d: continue
+                try: c = farbe(h, g, d, erl, 1)[0]
+                except Exception: c = "grün"
+                if c in ("rot", "schwarz"): r1.add(g)
+                elif c == "orange": o1.add(g)
+            _RW_FARBE[k2] = (r1, o1)
+        rot_ |= _RW_FARBE[k2][0]; org_ |= _RW_FARBE[k2][1]
+    for g, e, w, d in _RW_GEW[p][0]:
+        fak = 1.0
+        if d and partner: fak = 0.0 if g in rot_ else (1.0 if g in org_ else RESSORT_GRUEN)
         if e["ressort"] in v: v[e["ressort"]] += w * fak
         if g in A.ZUSTIMMUNG: v[A.ZUSTIMMUNG[g]] += w * fak
     if A.WR_AUSNAHME.get(p) in v: v[A.WR_AUSNAHME[p]] = max(v.values()) + 0.01
     if not any(v.values()): return A.wunschressorts(p)   # alles blockiert, dann zählt der alte Wert (die Partei will trotzdem ein Amt)
     # dritter Eintrag, der höchste Wert ohne Zusammenhang. Daran wird der Wert eines Ressorts gemessen, ein gesperrtes Gesetz macht
     # sein Ressort weniger wert und die anderen nicht wertvoller (sonst trat Yisrael Beiteinu 2015 in 4 von 6 Läufen statt UTJ ein)
-    _RW_WERT[key] = (sorted(A.RESSORTS, key=lambda r: -v[r])[:3], v, max(A.ressortwert(p).values()) or 1.0)
+    _RW_WERT[key] = (sorted(A.RESSORTS, key=lambda r: -v[r])[:3], v, _RW_GEW[p][1])
+    _RW_SCHNELL[k0] = _RW_WERT[key]
     return _RW_WERT[key]
-_V.WR_KONTEXT[0] = ressortwert_in
+_V.WR_KONTEXT[0] = ressortwert_in; _V.WR_STAND[0] = lambda: _rw_stand()[1]
 
 def _huerde(g, d):
     if g in A.GRUND61: return True

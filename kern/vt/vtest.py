@@ -72,13 +72,19 @@ def schwester(f, g):
     return TYP[pg] == "Klientel" and bool(set(ZIEL[pf]) & set(ZIEL[pg]))
 
 REICH = {}
+WR_STAND = [None]; _WRK = {}; _WRK_ST = [None]
 WR_KONTEXT = [None]   # Änderung 150 (Entscheidung AW), vom Spielkern gesetzt: Wert der Ressorts je Fraktion im Zusammenhang der Koalition
 def set_reich(combo):
     if WR_KONTEXT[0]:
-        for x in combo:
-            if x in WR:
-                try: WR[x] = WR_KONTEXT[0](x, combo); RANG[x] = sorted(RESSORTS, key=lambda r: -WR[x][1][r])
-                except Exception: pass
+        try:
+            st_ = WR_STAND[0]() if WR_STAND[0] else None
+            if st_ != _WRK_ST[0]: _WRK_ST[0] = st_; _WRK.clear()
+            k_ = (combo if isinstance(combo, tuple) else tuple(combo), tuple(HAUPT.get(x) for x in combo))
+            e_ = _WRK.get(k_)
+            if e_ is None:
+                e_ = _WRK[k_] = [(x, w_, sorted(RESSORTS, key=lambda r: -w_[1][r])) for x in combo if x in WR for w_ in [WR_KONTEXT[0](x, k_[0])]]
+            for x, w_, rg_ in e_: WR[x] = w_; RANG[x] = rg_
+        except Exception: pass
     ges = sum(SITZE[x] for x in combo) or 1   # ohne Sitze (Kandidat einer neuen Partei)
     REICH.clear()
     for x in combo: REICH[x] = SITZE[x] / ges * 20 >= 3
