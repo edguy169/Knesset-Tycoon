@@ -2,7 +2,7 @@
 
 ## Kritisches
 
-1. Die Abschlussbedingung ist nicht erfüllt. Rot bleiben Mittepartei über 30 Sitze (0 von 36), Wahlen 2019 bis 2022 (Mitte 1, echt 5), Regierung ohne Likud (2 von 36), arabische Listen (15 statt 10), Otzma ohne Sitz.
+1. Die Abschlussbedingung ist nicht erfüllt. Stand v157: 9 Werte außerhalb des Bands (v153 6). Rot bleiben Mittepartei über 30 Sitze (0 von 36), Wahlen 2019 bis 2022 (Mitte 1, echt 5), Regierung ohne Likud (2 von 36), arabische Listen (15 statt 10), Otzma ohne Sitz, frühe Wahlen bis Mitte 2018 (13 von 30). Seit der Chance aus der Wahlabsicht und der Altlast (v156) liegt der Likud 2019, 2020 und 2022 wieder knapp unter dem Band und Yesh Atid 2017 bei 11 statt 15 Sitzen. Zehut holt weiter keinen Sitz und bleibt damit wie echt unter der Hürde, der Stimmenanteil ist noch nicht ausgewertet.
 2. BK hat das Ziel verfehlt. Die neue Startbindung macht den Startbonus nicht klein. Am Wahltag 2015 ohne Startbonus kommt die Union von 11,2 auf 13,0 % (echt 19,0), Yesh Atid von 11,1 auf 8,9 % (echt 9,0), Mitte-links zusammen bleibt bei 26,2 % (echt 31,9).
 3. Der eigentliche Fehler liegt tiefer und ist jetzt gemessen. Ohne Startbonus und ohne strategisches Wählen wählen im Modell 9,3 % die Union. Die Umfragen vor dem Wahlkampf zeigen etwa 14 % (Arbeitspartei 14 Sitze, Hatnua 3), mit der gemeinsamen Liste etwa 17 %. Dem Modell fehlen bei der Union also 5 bis 7 Punkte schon in der aufrichtigen Wahlabsicht. Zu viel haben Shas (10,4 statt etwa 6 %) und Yisrael Beiteinu (7,7 statt etwa 4,6 %).
 4. Deshalb hilft der Union auch das strategische Wählen nicht. Der Bonus geht im Lager an die stärkste Liste. Ohne Startbonus ist das Yesh Atid (10,2 %) und nicht die Union (9,3 %). Gemessen: mit Bonus Likud plus 4 Punkte, Union plus 0,2.
@@ -150,6 +150,10 @@ Der Stichtag 2019a ist jetzt die erste Knessetwahl 2019 mit dem gezählten Ergeb
 | v152 | dazu BK mit BM | 6 | 13 | 1 | 0 | 807 s |
 | v153 | dazu BL | 6 | 19 | 1 | 0 | 824 s |
 | v153a | Messung BX, Stärke 2 | 6 | 17 | 1 | 0 | 779 s |
+| v154 | dazu BS | 6 | 20 | 1 | 0 | 764 s |
+| v155 | dazu BV | 8 | 25 | 1 | 0 | 771 s |
+| v156 | dazu BR, Chance aus der Wahlabsicht, Altlast | 9 | 28 | 1 | 0 | 954 s |
+| v157 | dazu BW, Rechenzeit | 9 | 26 | 1 | 0 | 867 s |
 
 Feste Einzeltests alle 12 grün, nichts gelockert.
 

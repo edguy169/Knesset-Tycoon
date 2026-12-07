@@ -2550,3 +2550,9 @@ Warum. Entscheidung BZ. Gemessen, ohne Altlast und ohne Bonus Shas 10,4 % und Yi
 Abschnitt Parteienlandschaft, Zehut. Zielmilieus, suchen „Nationalreligiöse“, ersetzen „Säkulare Peripherie, Nationalreligiöse“. Neuer Satz im Abschnitt Aktuelle Themen. „Eine Partei kann ein eigenes Thema haben. Im Wahlkampf setzt sie es einmal als aktuelles Thema, für 8 Wochen (S), wenn sie selbst zur Wahl steht. Zum Start hat nur Zehut eines, die Freigabe von Cannabis.“
 
 Warum. Entscheidung BW. Zehut bekam 0,2 bis 0,3 % (echt 2,74 % im April 2019). Die Partei wurde 2019 vor allem von jungen, rechten und überwiegend säkularen Wählern getragen, in den Umfragen 4 bis 8 Sitze, zweitstärkste Partei unter Studenten, ihr Thema war Cannabis (Bloomberg, Jerusalem Post, Wikipedia, Websuche vom 7. Dezember 2026). Wirkung noch nicht gemessen, der erste Verlauf damit ist v157. Schalter KT_AUS=partei_thema.
+
+## 173 Entwurf, Gegenflügel je Milieu (Frage CB, nicht entschieden, hinter Schalter und aus)
+
+Abschnitt Milieus, Flügel. Entwurf eines neuen Absatzes. „Jedes Milieu hat einen kleinen Flügel jenseits der Lagergrenze. Säkulares Zentrum, Falken 15 %. Säkulare Peripherie, Tauben 12 %. Traditionelle, Tauben 10 %. Russischsprachige, säkular-liberale Mitte 35 %. Nationalreligiöse, Moderate 10 %. Die Lage eines Flügels kann in Punkten der Achse stehen statt als Teil der Spanne, wo er über die Spanne hinausreicht, ist das die ganze Erweiterung.“ Alle Anteile und Lagen S, Lagen in daten/fluegel_gegen.json.
+
+Warum. Auftrag vom 7. Dezember 2026. Mitte-links kann außerhalb des Säkularen Zentrums nur über Bindung gewinnen, das ersetzte der Startbonus. Quellen und erste Messung im Bericht v23, Abschnitt Entwurf Gegenflügel. Nicht übernommen, weil die feste Prüfung der Richtung damit rot wird und Startwahl, Umfragen 2017 und die erste Wahl 2019 noch nicht gemessen sind. Schalter KT_AN=fluegel_gegen.
