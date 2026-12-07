@@ -2203,3 +2203,118 @@ Gemessen (uebergabe/diag/beliebtheit_quellen.py, 8 Läufe, Ruhewert von 60 auf d
 Heute Sicherheit +30, Nation +40, Religion −40, Wirtschaft +10, Freiheit −30. Programm von Blau-Weiß im März 2019. Kein einseitiger Rückzug, Siedlungsblöcke, Jordantal, Golan und ganz Jerusalem bleiben, dazu Trennung von den Palästinensern über eine regionale Konferenz, kein Wort zu einem palästinensischen Staat. Das Nationalstaatsgesetz bleibt und wird um ein Grundgesetz zur Gleichheit ergänzt. Öffentlicher Verkehr am Schabbat nach Entscheidung der Gemeinde, Aufhebung des Ladengesetzes, eingetragene Partnerschaften, Wehrpflicht für Jeschiwa-Schüler, der Teil zu Religion und Staat stammt aus dem Programm von Yesh Atid.
 
 Vorschlag. Sicherheit +30 und Nation +40 bleiben (zwischen Lapid +10 und +40 und Ashkenazi +40 und +45, passt zum Programm). Religion von −40 auf −50 (Lapid −65). Wirtschaft und Freiheit bleiben. Quellen Ynet und Jerusalem Post vom März 2019, Israel Hayom vom 5. und 7. März 2019, Jewish Virtual Library.
+
+## 135 Entscheidungen AG, AI, AJ und AK eingeschaltet (von Pascal entschieden am 7. Dezember 2026)
+
+Die Vorschläge 131 (Wert der Ressorts nach dem Wunsch der Partei), 132 (Fortführung der Ämter) und 133 (Ermittlung, Anklage und Abnutzung zählen in der Abstimmung der eigenen Partei nicht) gelten jetzt ohne Schalter, ihr Doc-Text steht dort. 134, Startdaten Personen 2015, Zeile Benny Gantz, suchen „Religion −40“, ersetzen durch „Religion −50“ (Ü), Sicherheit +30 und Nation +40 bleiben. Schalter nur zum Vergleich KT_AUS=ressort_wunsch, fortfuehrung, partei_recht, partei_abnutzung.
+
+## 136 Rotation zählt beim Zweiten mal der Chance auf die Übergabe (von Pascal entschieden, AH, Werte S)
+
+Abschnitt Summe, Zeile „Rotation“.
+
+Suchen „zuerst Ministerpräsident +30, als Zweiter +20, zusammen so viel wie das ganze Amt.“
+
+Ersetzen durch „zuerst Ministerpräsident +30, als Zweiter +20 mal der Chance, dass es zur Übergabe kommt, zusammen höchstens so viel wie das ganze Amt. Die Chance rechnet der Zweite aus dem Neuwahlanreiz des Ersten in der Lage nach dem Wechsel (der Zweite ist Ministerpräsident, der Erste Wechsel-Ministerpräsident mit seinen Ressorts, die halbe Wahlperiode ist um), mit den heutigen Umfragen. Bis Anreiz 0 ist sie 1, ab 20 ist sie 0, dazwischen gerade (S). Auch das Gewicht 4 des Postens Wechsel-Ministerpräsident zählt mal dieser Chance.“
+
+Warum. Bei Block 60 bekam Yisrael Beiteinu mit 6 Sitzen eine Rotation und der Likud sprengte sie bei der Übergabe. Vorbilder Gantz 2020 (nahm an, Netanyahu brach) und Lapid 2022 (bekam sein Jahr). Die gleiche Rechnung steht im Doc schon bei gemeinsamen Listen („als Zweiter +20, mal der Chance zu regieren“). Der Satz zum Posten ist von mir ergänzt, ohne ihn nahm der Kleine die Rotation allein für das Gewicht des Postens (v136, Rotation in der Startregierung in 11 von 36 Läufen bei Chance 0). Gemessen v137, Rotation in der Startregierung 2015 in 4 von 36 Läufen (echt keine), dort lag die Chance bei 0,64, weil das Lager des Likud unter 61 lag. Schalter KT_AUS=rot_chance.
+
+## 137 Vor dem Rauswurf sondiert der Ministerpräsident neu (von Pascal entschieden, AL, ohne Änderung am Doc, der Code wich ab)
+
+Abschnitt Rauswurf, Zeile „wann der Computer es tut“. Der Text bleibt. Der Code nahm die Optionen der letzten Regierungsbildung, jetzt rechnet er eine Nachverhandlung ohne den Partner mit den heutigen Sitzen und Summen (Wert des Ministerpräsidenten mal Erfolgschance) und vergleicht sie mit seiner Summe in der jetzigen Koalition, Schwelle +10 wie im Doc. Die Bedingung Zufriedenheit unter 20 aus dem Übergang entfällt. Gemessen v137, 36 Rauswürfe in 19 Läufen (v133 62 in 24). Schalter KT_AUS=rauswurf_sondierung.
+
+## 138 Verlust im Neuwahlanreiz mit dem Wunschwert der Ressorts (Folge aus AG, gebaut und markiert, Entscheidung offen)
+
+Abschnitt Neuwahlanreiz, Zeile „Verlust“.
+
+Suchen „also ihre Ressorts je Punkt Gewicht +5 mal Ämtergewicht“
+
+Ersetzen durch „also ihre Ressorts je Punkt Gewicht +5 mal Ämtergewicht, dazu für Partner der eigene Wert ihrer Ressorts nach ihrem Wunsch wie in der Verhandlung (131)“
+
+Warum. Seit AG ist einem Partner sein Ressort beim Eintritt bis zu 15 Punkte wert, beim Bruch zählte es weiter nur nach Gewicht. Das Jüdische Heim ist mit AG schon mit der Bildung zufrieden, bekommt die Justiz nicht mehr und hielt dann so wenig, dass eine einzelne gute Umfrage zum Austritt reichte. Gemessen an 12 Läufen mit der echten Koalition bis Juni 2016, Austritt des Jüdischen Heims in 7 von 12, ohne AG in 1, ohne Fortführung in 1, mit dieser Änderung in 0 von 7 nachgerechneten. Vorbild November 2018, Bennett drohte und blieb. Gegenprobe Lieberman November 2018, sein Austritt läuft über die Zufriedenheit und bleibt möglich (in v137 0 Läufe, siehe Bericht). Schalter KT_AUS=verlust_wunsch.
+
+## 139 Keine Gründung nach dem Ereignis Listen (Klarstellung, der Code wich ab, Entscheidung offen für den zweiten Satz)
+
+Abschnitt Gründung durch Parteilose, Zeile „Zeitpunkt“, und Neugründung aus einem Milieu, Zeile „Grenzen“.
+
+Suchen „im letzten Jahr vor einer Wahl oder sofort, wenn eine vorgezogene Neuwahl ansteht“
+
+Ersetzen durch „im letzten Jahr vor einer Wahl bis zum Ereignis Listen oder sofort, wenn eine vorgezogene Neuwahl ansteht, dann von der Auflösung bis zum Ereignis Listen. Der Entschluss verteilt sich auf diese Wochen. Danach stehen die Listen fest, gegründet wird erst wieder nach der Wahl“
+
+Warum. Das Doc sagt, nach dem Ereignis Listen stehen die Listen fest und zum Start ist es vorbei. Der Code ließ Gründungen bis zum Wahltag zu. Im Januar und Februar 2015 gründeten Ehud Barak und erzeugte Quereinsteiger Parteien, die bei der Startwahl antraten (bis 4,8 % und 6 Sitze, Yisrael Beiteinu fiel in einem Lauf unter die Hürde). Das war die größte einzelne Quelle der Streuung der Startwahl. Gemessen (36 Läufe, uebergabe/diag/startwahl_streuung.py), alle Listen innerhalb eines Sitzes in 27 statt 19 Läufen, Streuung der Stimmen der Union 0,70 statt 1,05 Punkte, Yesh Atid 0,41 statt 0,85. Schalter KT_AUS=listen_fest.
+
+## 140 Stimmteilungsabkommen auch für Listen nahe der Hürde (der Code wich ab, ein Satz zur Klarheit)
+
+Abschnitt Wahlsystem, Zeile „Stimmteilungsabkommen“. Hinter „Gilt nur, wenn beide die Hürde allein schaffen.“ einfügen „Das entscheidet sich bei der Zählung. Abschließen kann, wer die Hürde nach den Umfragen eher schafft als nicht.“
+
+Warum. Der Code ließ nur Listen zu, die zu 95 % sicher über der Hürde lagen, also ab etwa 5,9 %. Shas, UTJ, Yisrael Beiteinu und Meretz schlossen 2015 nie ein Abkommen, echt hatten alle vier eines. Gemessen, alle Listen innerhalb eines Sitzes in 30 statt 26 Läufen, Shas mit UTJ jetzt in 36 von 36 Läufen wie echt. Die übrigen Paare folgen dem Beziehungswert und weichen von 2015 ab (Likud mit Kulanu in 26 Läufen und mit dem Jüdischen Heim wie echt in 10, Zionistische Union mit Yesh Atid in 30 und mit Meretz wie echt in 6, Kulanu mit Yisrael Beiteinu wie echt in 8, Vereinte Liste mit Meretz in 29, echt ohne Abkommen). Schalter KT_AUS=abkommen_sicher.
+
+## 141 Eichung auf den Wahltag neu (ändert die Werte aus 127)
+
+daten/eich_wahltag.json, vier Runden mit je 36 Läufen. Versatz je Liste Likud +0,045, Union +0,031, Vereinte Liste −0,600, Yesh Atid +0,034, Kulanu +0,005, Jüdisches Heim +0,013, Shas −0,006, Yisrael Beiteinu −0,046, UTJ +0,005, Meretz +0,068, Yachad +0,080.
+
+Die Vereinte Liste lag am Wahltag im Mittel bei 11,00 statt 10,77 % und bekam in 33 von 36 Läufen 14 statt 13 Sitze, der Sitz fehlte meist Kulanu. Ihr Anteil reagiert kaum auf den Ausgangswert (0,4 Punkte je 1,0), deshalb der große Wert. Ursache ist der Wahlkampf, er hebt den Anteil der arabischen Bürger an allen Stimmen von 11,2 auf 11,6 %. Ein Faktor auf die Beteiligung half nicht, die Eichung des Januarstands gleicht ihn wieder aus (gemessen mit 0,977 und 0,954, zurückgenommen).
+
+| Liste | echt Sitze | kleinster, mittlerer, größter Wert | Läufe genau | Stimmen Mittel | echt |
+| --- | --- | --- | --- | --- | --- |
+| Likud | 30 | 28, 30, 32 | 20 | 23,38 | 23,40 |
+| Zionistische Union | 24 | 22, 24, 26 | 15 | 18,75 | 18,67 |
+| Vereinte Liste | 13 | 13, 13, 14 | 31 | 10,60 | 10,61 |
+| Yesh Atid | 11 | 9, 11, 12 | 23 | 8,86 | 8,82 |
+| Kulanu | 10 | 9, 9, 10 | 11 | 7,46 | 7,49 |
+| Jüdisches Heim | 8 | 7, 8, 9 | 28 | 6,71 | 6,74 |
+| Shas | 7 | 7, 7, 8 | 33 | 5,71 | 5,73 |
+| Yisrael Beiteinu | 6 | 6, 6, 7 | 34 | 5,12 | 5,10 |
+| UTJ | 6 | 6, 6, 6 | 36 | 4,96 | 4,99 |
+| Meretz | 5 | 4, 5, 5 | 32 | 3,98 | 3,93 |
+
+Alle Listen innerhalb eines Sitzes in 30 von 36 Läufen (v133 19). Block aus Likud, Kulanu, Jüdischem Heim, Shas und UTJ 59 in 2, 60 in 15, 61 in 14, 62 oder 63 in 5 Läufen. Rechnerisch lag der echte Block bei 60,8 Sitzen (48,35 % von den Stimmen über der Hürde), im Spiel im Mittel bei 60,5 mit einer Streuung von 0,8. Die Reststreuung bleibt auch mit fehlerfreien Umfragen und ohne Personalschritt (33 von 36, Likud 0,48 Punkte), sie kommt aus Wahlkampf und Ereignissen der zehn Wochen.
+
+## 142 Gemessen, Lager am Stichtag April 2019 und Umfragen 2016 bis 2018 (v137, ohne Doc-Text)
+
+Sitze am 9. April 2019, als wäre Wahl (36 Läufe, unten, Mitte, oben ohne die äußeren drei).
+
+| Lager | echt | Spiel | Mitte gegen echt |
+| --- | --- | --- | --- |
+| Mitte und links ohne Meretz (Yesh Atid, Arbeitspartei, Gantz) | 41 | 21, 30,5, 36 | −10,5 |
+| Likud | 35 | 25, 30, 33 | −5 |
+| Listen rechts vom Likud | 5 | 9, 12, 21 | +7 |
+| arabische Listen | 10 | 12, 15, 16 | +5 |
+| Kulanu | 4 | 0, 6,5, 9 | +2,5 |
+| Yisrael Beiteinu | 5 | 5, 7, 14 | +2 |
+| Haredim | 16 | 13, 15, 16 | −1 |
+| Meretz | 4 | 0, 4,5, 6 | +0,5 |
+
+Der Stimmenanteil des rechten Lagers stimmt (Spiel 45,7 %, echt 41,9 % mit Sitz und 6,0 % unter der Hürde bei Neuer Rechter und Zehut, Quelle IDI und Times of Israel). Im Spiel scheitert rechts keine Liste (0,0 %), die 7 Sitze bleiben rechts vom Likud. Bei den arabischen Listen fehlen die Spaltung der Vereinten Liste und der Einbruch der Beteiligung von 2019. Gantz steht am Stichtag in 22 Läufen auf einer Liste, allein in 11 Läufen mit 4 bis 7 Sitzen (echt allein 13 bis 15, Wert aus dem Folgeauftrag zu v14), mit Yesh Atid in 7 Läufen mit 11 bis 19 (echt 35).
+
+Umfragen je Halbjahr, Mitte der Läufe, darunter echt (Ü aus Bericht v17).
+
+| Liste | 2016 I | 2016 II | 2017 I | 2017 II | 2018 I | 2018 II |
+| --- | --- | --- | --- | --- | --- | --- |
+| Likud | 26,3 | 27,1 | 27,3 | 26,6 | 26,8 | 27,6 |
+| echt | 27 | 23 | 24,5 | 26 | 30 | 33 |
+| Union | 14,9 | 13,5 | 12,3 | 11,6 | 12,0 | 11,5 |
+| echt | 15 | 10 | 11 | 18 | 12 | 12 |
+| Yesh Atid | 13,4 | 13,1 | 14,8 | 14,4 | 13,7 | 10,5 |
+| echt | 19 | 25 | 26 | 21 | 21 | 18,5 |
+| arabisch | 14,7 | 14,7 | 14,2 | 14,6 | 14,8 | 14,7 |
+| echt | 13 | 13 | 13 | 11 | 12 | 12 |
+| Jüdisches Heim | 9,5 | 9,7 | 9,6 | 9,7 | 9,8 | 6,9 |
+| echt | 12 | 13 | 12,5 | 12 | 11 | 10 |
+| Kulanu | 10,8 | 10,1 | 9,9 | 9,4 | 8,8 | 7,2 |
+| echt | 7 | 6 | 7 | 7 | 7 | 6 |
+| Yisrael Beiteinu | 7,2 | 7,4 | 7,9 | 7,4 | 7,6 | 6,6 |
+| echt | 8 | 9 | 7 | 6 | 6 | 6 |
+| Shas | 8,8 | 9,1 | 9,4 | 9,6 | 10,0 | 9,3 |
+| echt | 7 | 7 | 6,5 | 4,5 | 5 | 4 |
+| Meretz | 5,8 | 5,9 | 5,8 | 5,6 | 5,9 | 4,8 |
+| echt | 6 | 6 | 6 | 5 | 7 | 5,5 |
+
+Im ersten Halbjahr 2017 fehlen Yesh Atid 11 Sitze, zu viel haben Likud 3, Kulanu 3, Shas 3, arabische Listen 1 und Yisrael Beiteinu 1. Zu Shas ist die Vergleichsgröße schief, die Umfragen sahen Shas vor der Wahl 2019 bei 4 Sitzen, gewählt wurden 8 (Jerusalem Post, Israel Hayom vom 12. April 2019). Am Ergebnis gemessen liegt Shas im Spiel 1 bis 2 Sitze zu hoch, nicht 5.
+
+## 143 test_richtung, Belege zu den drei Abweichungen (ohne Änderung, Vorschlag an Pascal)
+
+| Zelle | Erwartung im Test | Spiel | Beleg | Vorschlag |
+| --- | --- | --- | --- | --- |
+| Nationalreligiöse, kompromisslos | Tkuma vor Jüdischem Heim | Jüdisches Heim 48,0, Tkuma 37,7 | IDI zur Wahl 2021, Nationalharedim wählten Religiösen Zionismus zu 42 % und Yamina zu 4 %, die übrigen Nationalreligiösen Yamina 31, Religiösen Zionismus 28, Likud 23 | Erwartung belegt, Fehler im Modell, offen |
+| Nationalreligiöse, pragmatisch | Jüdisches Heim vor Likud | Likud 37,0, Jüdisches Heim 29,5 | 2015 wechselten rechte Wähler in den letzten Tagen strategisch zum Likud (FiveThirtyEight, Uvdot-Studie in der Jerusalem Post), in den Siedlungen lag das Jüdische Heim nur noch knapp vor dem Likud (Jerusalem Post), 2021 wählten 23 % aller Nationalreligiösen Likud | Erwartung nicht belegt. Vorschlag, die Zelle verlangt nur, dass beide zusammen vorn liegen und höchstens 15 Punkte auseinander |
+| Traditionelle, Nationaler Flügel | Jüdisches Heim wächst zum harten Ende | 3,2, 0,9, 1,2 %, Likud 95 % der Kompromisslosen | JPPI, 47 % der wenig religiösen und 55 % der religiösen Traditionellen wählten Likud. IDI 2021, bei den religiösen Traditionellen Shas 10 % und Religiöser Zionismus 7 % | Erwartung nicht belegt. Vorschlag, das harte Ende dieses Flügels ist der Likud selbst, geprüft wird Likud gegen Kulanu |
