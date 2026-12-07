@@ -263,7 +263,7 @@ def amt_setzen(sitze, listen=None):
     AMT_KNAPP[0] = 1.0 if "knapp" in _os_aus() else 4.0 * a_ * (1.0 - a_)
 AMT_ANSEHEN = 0.5   # (S, Änderung 147, Entscheidung AS von Pascal) Gewicht der Eignung des Spitzenkandidaten in der Aussicht auf das Amt
 AMT_KEINER = 0.1    # (S) Eignung der Antwort „keiner“, etwa die eines bekannten Kandidaten mit Ansehen 58, dessen Partei für zwei Drittel in Frage kommt
-AMT_PARTNER = set() # Parteien an der Spitze der Fraktionen, die als Partner in der Regierung sitzen (nicht die des Ministerpräsidenten), vom Spielkern gesetzt
+AMT_PARTNER = {}    # Partei an der Spitze einer Partnerfraktion der Regierung -> Faktor auf ihre Eignung (0, als Zweiter einer Rotation die Chance der Übergabe), vom Spielkern gesetzt
 AMT_EIGNUNG = {}    # nur Messung: Liste -> Anteil an der Eignung im Lager nach dem letzten Aufruf
 def _eignung(Ls, listen):
     """Änderung 147 (Entscheidung AS). Echte Umfragen fragen, wen die Leute für geeignet halten, Ministerpräsident zu sein. Geeignet
@@ -279,13 +279,13 @@ def _eignung(Ls, listen):
         for L in Ls:
             kopf = listen[L][0]; k = _mm.KANDIDATEN.get(L) or CHEF_AKTUELL.get(kopf)
             if not k or kopf not in PARTEIEN or V["rel"].shape[1] != len(PARTEIEN): e[L] = 0.0; continue
-            # (ohne Entscheidung von Pascal, markiert, Frage im Bericht v19) Wer als Partner in der Regierung eines anderen sitzt, gilt
-            # nicht als Bewerber gegen ihn, seine Eignung zählt nicht. Vorbilder Lapid 2013 bis 2014 und Gantz 2020 bis 2021 (als
-            # Minister unter Netanyahu brach ihre Eignung in den Umfragen ein), Bennett 2020 (stieg erst in der Opposition). Ohne die
-            # Regel bekam Kahlon als beliebter Finanzminister 2018 mehr Aussicht auf das Amt als Netanyahu. Schalter KT_AUS=amt_partner
-            if kopf in AMT_PARTNER and "amt_partner" not in _os_aus(): e[L] = 0.0; continue
+            # Entscheidung AU von Pascal (7. Dezember 2026). Ein Parteichef, der Minister unter einem anderen Regierungschef ist, zählt
+            # nicht als Bewerber um das Amt. Ausnahme ist eine vereinbarte Rotation, dann zählt der Zweite mit der Chance, dass sie
+            # hält (wie AH, Änderung 136, Vorbild Gantz 2020). Schalter KT_AUS=amt_partner
+            fak = AMT_PARTNER.get(kopf, 1.0) if "amt_partner" not in _os_aus() else 1.0
+            if fak <= 0.0: e[L] = 0.0; continue
             j = PARTEIEN.index(kopf); geht = (V["rel"][:, j] >= 0) & V["ok_any"][:, j]
-            e[L] = k[1] / 100.0 * max(0.0, k[2] - 50.0) / 50.0 * float((gw * geht).sum())
+            e[L] = k[1] / 100.0 * max(0.0, k[2] - 50.0) / 50.0 * float((gw * geht).sum()) * fak
     except Exception: return None
     # Die Antwort „keiner von ihnen“ zählt mit einer festen Eignung mit (AMT_KEINER, S). Ohne sie bekäme ein Kandidat mit Ansehen 51
     # die ganze Eignung seines Lagers, sobald alle anderen bei 50 oder darunter liegen (gemessen im Wahlkampf 2015, die Union verlor

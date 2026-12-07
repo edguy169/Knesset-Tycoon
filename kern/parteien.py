@@ -192,10 +192,10 @@ def richtung(s, rnd):
                 # er zieht dorthin, wo jemand mit seiner Position die meisten Wähler fände (Spannen des Milieus), nicht die alte Partei
                 kand = [(_potenzial_person(s, q, L, m), m) for m in W.MIL if m not in ziel and not _gesperrt(s, p, m)]
                 wb_all = sum(R["wb"] for R in W.M.D["regionen"].values()) or 1
-                # (Änderung 148, ohne Entscheidung von Pascal, markiert, Frage im Bericht v19) Er passt auch, wenn ein bekannter Mitstreiter
-                # aus diesem Milieu in der Partei ist, der selbst in dessen Spannen liegt (Bekanntheit ab FUEHRUNG_BEK). Vorbild Bennett mit
-                # Shaked Ende 2018, er religiös, sie säkular, zusammen warben sie um die säkulare Rechte. Gegenprobe Marzel, Otzma hat
-                # keinen bekannten Traditionellen und bleibt gesperrt. Schalter KT_AUS=richtung_mitstreiter
+                # Änderung 148 (Entscheidung AV von Pascal, 7. Dezember 2026). Er passt auch, wenn ein bekannter Mitstreiter aus diesem
+                # Milieu in der Partei ist, der selbst in dessen Spannen liegt (Bekanntheit ab FUEHRUNG_BEK) und der selbst mitgeht (nach
+                # den Regeln der Abspaltung für seinen Typ). Ein Name, der in der alten Partei bleibt, öffnet nichts. Vorbild Bennett mit
+                # Shaked Ende 2018. Gegenprobe Marzel, Otzma hat keinen bekannten Traditionellen. Schalter KT_AUS=richtung_mitstreiter
                 def _passt2(m_):
                     if _passt(q, m_): return True
                     if "richtung_mitstreiter" in os.environ.get("KT_AUS", ""): return False
@@ -203,7 +203,7 @@ def richtung(s, rnd):
                     # lag ab 2016 um 2 bis 3 Punkte außerhalb der Säkularen Peripherie (bis −12,9)
                     sp_ = W.M.D["spannen"].get(m_); gw_ = W.M.D["gewichte"].get(m_) or {}
                     drin = lambda r: bool(sp_) and all(sp_[ax][0] - PO.SPANNE_TOL <= r["pos"][ax] <= sp_[ax][1] + PO.SPANNE_TOL for ax in "WRSFN" if gw_.get(ax, 0) >= 20)
-                    return any(r is not q and r["milieu"] == m_ and r["bek"] >= FUEHRUNG_BEK and r.get("pos") and drin(r) for r in pol)
+                    return any(r is not q and r["milieu"] == m_ and r["bek"] >= FUEHRUNG_BEK and r.get("pos") and drin(r) and PO.geht_mit(r, q, p) for r in pol)
                 kand = [x for x in kand if NEU_ANTEIL * 120 * x[0] / wb_all >= POT_SITZE and A.REL.get(q["milieu"], {}).get(x[1], 0) >= 0
                         and _passt2(x[1])]
                 if kand: wunsch[q["name"]] = max(kand)[1]
@@ -253,7 +253,13 @@ def richtung(s, rnd):
             if g_ < d_: continue
             PO.groll_partei(q, p, BLOCK_GROLL * min(3.0, g_ / max(d_, 0.01)))
             if _os.environ.get("KT_DBG") and q["name"] == _os.environ.get("KT_DBG") and ((s.datum.month == 1 and s.datum.day <= 28) or _os.environ.get("KT_DBG_ALLE")): print("DBG-GROLL", s.datum, m, "Druck", round(d_, 2), "Gegen", round(g_, 2), "Groll", round(q["groll_partei"].get(p, 0)))
-            if q["groll_partei"].get(p, 0.0) < PO.AUSTRITT[q["typ"]][0] or PO.zu_viele_parteien(): continue
+            # Änderung 149 (Entscheidung AX von Pascal, 7. Dezember 2026). Er geht aus Rechnung, nicht aus Kränkung. Im Jahr vor der Wahl
+            # bis zum Stichtag der Listen (das Fenster, in dem auch Parteilose gründen) braucht es den Groll nicht, es genügen Wunsch,
+            # Blockade und die Probeumfrage. Vorbilder Bennett Dezember 2018 und Sa'ar Dezember 2020. Außerhalb des Fensters bleibt der
+            # Weg über den Groll (Abgang aus Kränkung, Gegenprobe Ya'alon 2016). Schalter KT_AUS=abgang_wahl
+            t_ = s.termine.get("knesset")
+            fenster_ = bool(t_) and (t_ - s.datum).days <= 365 and not PO.listen_fest(s) and "abgang_wahl" not in _os.environ.get("KT_AUS", "")
+            if (q["groll_partei"].get(p, 0.0) < PO.AUSTRITT[q["typ"]][0] and not fenster_) or PO.zu_viele_parteien(): continue
             neu_ziel = list(ziel) + [m] if platz else [x if x != weg else m for x in ziel]
             if not platz and weg is None: neu_ziel = [q["milieu"], m] if q["milieu"] != m else [m]
             grs = PO.gruppen(f)

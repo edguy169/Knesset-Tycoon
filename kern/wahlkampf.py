@@ -225,9 +225,8 @@ def kalibrieren(s):
         ziel = {L: float(v) for L, v in zip(W.LN, _MMz.ECHT_V)}; W.ZIEL_2015 = ziel
     # v338 (Befund 106) Bewerber um das Amt zum Start aus dem Ziel 2015, danach wird mit ihnen geeicht
     from . import wahl as _wa
-    from . import regierung as _rg
-    _ko = (getattr(s, "regierung", None) or {}).get("koalition") or ()
-    W.AMT_PARTNER.clear(); W.AMT_PARTNER.update(_rg._V.HAUPT.get(f) for f in _ko[1:])   # Änderung 147, Partner sind keine Bewerber
+    from . import koalition as _ko_
+    W.AMT_PARTNER.clear(); W.AMT_PARTNER.update(_ko_.amt_partner(s))   # Änderung 147, Entscheidung AU
     W.amt_setzen(_wa.knessetwahl(ziel, W.ANDERE_ANTEIL, []), W._START_LISTEN); W.AMT_START[:] = list(W.AMT_KAND); W.AMT_KNAPP_START[0] = W.AMT_KNAPP[0]
     t = s.termine["knesset"]
     start(s, W._START_LISTEN, t)

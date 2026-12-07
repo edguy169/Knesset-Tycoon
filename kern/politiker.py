@@ -789,6 +789,20 @@ def fluegel(s, rnd):
         if not wing: continue   # keine passende Gruppe, kein Flügel (vorher Absturz mit leerem Flügel, Verlaufstest v57 Startwert 2)
         _spaltung(s, rnd, f, L, grs, wing)
 
+def geht_mit(q, fuehrer, alt_partei):
+    """Entscheidung AV. Ginge dieser Politiker mit, wenn der Anführer mit seinem Flügel geht. Dieselben Regeln nach Typ wie in
+    _spaltung (Doc Als Politiker unter dem Chef, Spalte Abspaltung). Die neue Partei steht dabei auf der Position des Anführers, der
+    Karrierist wäre als bekannter Mitstreiter der Erste nach ihm (Ü)."""
+    if q["typ"] in ("Egoist", "Volkstribun", "Strippenzieher"): return False
+    if q["typ"] == "Loyalist":
+        pos_alt = A.POS.get(alt_partei) or {}
+        if not pos_alt: return False
+        gw_ = {a: STUFE_W.get(_stufe_milieu(q["milieu"], a), 1) if q["milieu"] in W.M.D["gewichte"] else 1 for a in "SNRWF"}
+        sg_ = sum(gw_.values())
+        dn = sum(gw_[a] * abs(q["pos"][a] - fuehrer["pos"].get(a, 0)) for a in "SNRWF") / sg_ - 20
+        da = sum(gw_[a] * abs(q["pos"][a] - pos_alt.get(a, 0)) for a in "SNRWF") / sg_
+        return dn < da
+    return True
 def _spaltung(s, rnd, f, L, grs, wing, fuehrer=None, ziel=None):
     """Abspaltung eines Flügels als neue Partei (aus fluegel herausgelöst, v338 Befund 113). fuehrer und ziel setzt die Spaltung im
     Streit um die Richtung (parteien.richtung), sonst wie bisher."""

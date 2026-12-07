@@ -77,6 +77,7 @@ def main(sw):
     from kern import politiker as _POh
     herkunft0 = {p_["name"]: p_["partei"] for p_ in s.politiker}; chefs_alt = {p_["partei"]: p_["name"] for p_ in s.politiker if p_.get("chef") and p_["partei"]}
     neue_chefs = []; mind = {}; letzte_partei = {p_["name"]: p_["partei"] for p_ in s.politiker if p_["partei"]}; wechsel = []
+    messA = []; reiheA = []
     while s.datum < D(2026, 12, 28):
         for p_ in s.politiker:
             if p_["partei"] and p_["status"] == "aktiv":   # Parteiwechsel (Folgeauftrag zu v12, M), auch über eine Zeit ohne Partei
@@ -90,7 +91,24 @@ def main(sw):
         if D(2015, 4, 1) <= s.datum <= D(2019, 4, 9) and (s.datum - D(2015, 1, 5)).days % 91 < 7:   # Beliebtheit der Chefs je Vierteljahr (Doc-Änderung 91 messbar)
             from kern import politiker as _POb
             bel.append([s.datum.isoformat()] + [(lambda c: [c["name"], round(c["bel"], 1)] if c else None)(_POb.chef(s, p_)) for p_ in ("Awoda", "Yesh Atid", "Likud")])
+        _v0 = s.status.get("okt7_versuche", 0); _k0 = bool(s.status.get("okt7"))
         spiel.woche(s)
+        # Folgeauftrag zu v19, Punkte A und D messen. Jeder Versuch des Überfalls mit den Werten der Bedingung, Verlauf je Vierteljahr
+        try:
+            from kern import land as _LDm, waehler as _Wm
+            _bud = lambda: (_LDm._opt_index(s, "Budget der Nachrichtendienste") if "Budget der Nachrichtendienste" in _LDm.A.G else None)
+            if s.status.get("okt7_versuche", 0) != _v0 or bool(s.status.get("okt7")) != _k0:
+                _ab = (s.datum - datetime.timedelta(days=365)).isoformat()
+                _z = lambda *w: sum(1 for x in s.chronik if str(x[0])[:10] >= _ab and all(y in x[1] for y in w))
+                messA.append(dict(datum=s.datum.isoformat(), kam=bool(s.status.get("okt7")) and not _k0, bedrohung=round(_LDm.bedrohung(s, "Hamas"), 1), basis=round(s.bedrohung["Hamas"]["basis"], 1),
+                                  aufklaerung=round(s.land["aufklaerung"], 1), budget=_bud(), wellen=_z("Anschlagswelle Hamas"), runden=_z("Raketenrunde Hamas"), gross=_z("Großer Anschlag (Hamas)"),
+                                  vereitelt=_z("Großer Anschlag vereitelt (Hamas)"), einsatz=_z("Einsatz gegen Hamas"), mp=(s.regierung.get("koalition") or ["-"])[0]))
+            if s.datum.year >= 2019 and (s.datum - D(2015, 1, 5)).days % 91 < 7:
+                _bg = next((q_ for q_ in s.politiker if q_["name"] == "Itamar Ben-Gvir"), None)
+                _kh = next((f_.get("anteil") for f_ in _Wm.M.D["fluegel"].get("Nationalreligiöse", []) if "Kahan" in str(f_.get("name"))), None)
+                reiheA.append([s.datum.isoformat(), round(_LDm.bedrohung(s, "Hamas"), 1), round(s.bedrohung["Hamas"]["basis"], 1), round(s.land["aufklaerung"], 1), _bud(),
+                               _bg and round(_bg["bek"]), _bg and _bg.get("partei"), _kh and round(_kh, 3)])
+        except Exception as _e: messA.append(dict(fehler=repr(_e)[:200]))
         # Listen, die bei einer Wahl mit 1,5 bis 3,25 % an der Hürde scheitern, mit Umfrage beim Ereignis Listen
         wz = sum(1 for x in s.chronik if x[1].startswith("Knessetwahl"))
         if wz > nw:
@@ -192,6 +210,9 @@ def main(sw):
     res["ziel_tausch"] = [x[0] + " " + x[1] for x in s.chronik if "als Zielmilieu auf" in x[1]]
     # Ende von Parteien, Anschluss, Fusion, Verzicht gegen Zusage, Auflösung
     res["schicksal"] = [x[0] + " " + x[1] for x in s.chronik if "schließt sich" in x[1] or "fusioniert mit" in x[1] or "verzichtet auf die Wahl" in x[1] or "löst sich auf" in x[1]]
+    res["okt7"] = messA; res["okt7_reihe"] = reiheA
+    res["anklagen"] = [x[0] + " " + x[1] for x in s.chronik if x[1].startswith("Anklage gegen")]
+    res["wahl_ergebnisse"] = [x[0] + " " + x[1][:400] for x in s.chronik if x[1].startswith("Knessetwahl ")]
     res["spaltungen"] = [x[0] + " " + x[1] for x in s.chronik if "spaltet sich ab" in x[1] or "gründet" in x[1] or "Streit um die Richtung" in x[1]]
     res["likud_struktur"] = [x[0] + " " + x[1][:90] for x in s.chronik if "Likud" in x[1] and any(k in x[1] for k in ("schließt sich", "fusioniert", "verzichtet", "löst sich auf", "stürzt", "Richtung"))]
     res["milieu_listen"] = {m: sorted(((L, round(d.get(m, 0) / 1000)) for L, d in (getattr(s, "wahl_milieu", {}) or {}).items()), key=lambda z: -z[1])[:4]

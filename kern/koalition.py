@@ -481,6 +481,16 @@ def wuerde_sprengen(s, r):
     if tol and not wer and roh_ > 10 and "minderheit_neuwahl" not in _W._os_aus(): wer = [koal[0]]
     return wer
 
+def amt_partner(s):
+    """Entscheidung AU. Partner der Regierung sind keine Bewerber um das Amt (Faktor 0), der Zweite einer vereinbarten, noch nicht
+    vollzogenen Rotation zählt mit der Chance auf die Übergabe (AH)."""
+    reg = getattr(s, "regierung", None) or {}; ko = reg.get("koalition") or ()
+    aus = {_V.HAUPT.get(f): 0.0 for f in ko[1:]}
+    rot = getattr(s, "rotation", None)
+    if rot and not rot.get("getauscht") and ko and rot.get("erster") == ko[0] and rot.get("zweiter") in ko[1:]:
+        try: aus[_V.HAUPT.get(rot["zweiter"])] = float(rotation_chance(rot["erster"], rot["zweiter"], tuple(ko), dict(reg.get("ressorts") or {})))
+        except Exception: aus[_V.HAUPT.get(rot["zweiter"])] = 1.0
+    return aus
 _ROT_CACHE = {}
 def rotation_chance(erster, zweiter, combo, halter):
     """Entscheidung AH (7. Dezember 2026). Chance, dass der Erste einer Rotation die Regierung bei der Übergabe nicht sprengt. Gerechnet

@@ -72,7 +72,13 @@ def schwester(f, g):
     return TYP[pg] == "Klientel" and bool(set(ZIEL[pf]) & set(ZIEL[pg]))
 
 REICH = {}
+WR_KONTEXT = [None]   # Änderung 150 (Entscheidung AW), vom Spielkern gesetzt: Wert der Ressorts je Fraktion im Zusammenhang der Koalition
 def set_reich(combo):
+    if WR_KONTEXT[0]:
+        for x in combo:
+            if x in WR:
+                try: WR[x] = WR_KONTEXT[0](x, combo); RANG[x] = sorted(RESSORTS, key=lambda r: -WR[x][1][r])
+                except Exception: pass
     ges = sum(SITZE[x] for x in combo) or 1   # ohne Sitze (Kandidat einer neuen Partei)
     REICH.clear()
     for x in combo: REICH[x] = SITZE[x] / ges * 20 >= 3
@@ -282,7 +288,7 @@ def ressort_eigenwert(f, meine):
     """Eigener Wert der Ressorts einer Fraktion nach ihrem Wunsch (Entscheidung AG), ohne das Ämtergewicht des Chefs."""
     if not RESSORT_AN or f not in WR: return 0.0
     if RESSORT_WUNSCH:
-        mx_ = max(WR[f][1].values()) or 1.0
+        mx_ = (WR[f][2] if len(WR[f]) > 2 else max(WR[f][1].values())) or 1.0   # Änderung 150, Maß ist der höchste Wert ohne Zusammenhang
         return RESSORT_WERT * 3 * sum(WR[f][1].get(r, 0.0) for r in meine) / mx_
     return RESSORT_WERT * sum(GEWICHT[r] for r in meine if r in GEWICHT)
 def summe(f, kopf, combo, halter, gesetz, tol=(), tolq=()):
@@ -361,7 +367,7 @@ def summe(f, kopf, combo, halter, gesetz, tol=(), tolq=()):
         if RESSORT_WUNSCH and f in WR:
             # Folgeauftrag zu v16, AA zweite Fassung (von Pascal entschieden, AG). Der Wert eines Ressorts richtet sich nach dem
             # Wunsch der Partei, das erste Wunschressort ist so viel wert wie eines der großen drei, die anderen im Verhältnis (S)
-            mx_ = max(WR[f][1].values()) or 1.0
+            mx_ = (WR[f][2] if len(WR[f]) > 2 else max(WR[f][1].values())) or 1.0   # Änderung 150
             s += RESSORT_WERT * 3 * sum(WR[f][1].get(r, 0.0) for r in meine) / mx_ * tg(f, 1)
         else: s += RESSORT_WERT * sum(GEWICHT[r] for r in meine if r in GEWICHT) * tg(f, 1)
         if s < _s_vor_amt and BODEN_AMT: s = _s_vor_amt
