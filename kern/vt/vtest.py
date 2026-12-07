@@ -278,6 +278,13 @@ BODEN_AMT = "boden_amt" in (_os.environ.get("KT_AN") or "").split(",")   # Boden
 RESSORT_WUNSCH = "ressort_gewicht" not in (_os.environ.get("KT_AN") or "").split(",")
 UNENTBEHRLICH_AN = "unentbehrlich" in (_os.environ.get("KT_AN") or "").split(",")
 RESSORT_ALT = "ressort_wert" in (_os.environ.get("KT_AUS") or "").split(",")
+def ressort_eigenwert(f, meine):
+    """Eigener Wert der Ressorts einer Fraktion nach ihrem Wunsch (Entscheidung AG), ohne das Ämtergewicht des Chefs."""
+    if not RESSORT_AN or f not in WR: return 0.0
+    if RESSORT_WUNSCH:
+        mx_ = max(WR[f][1].values()) or 1.0
+        return RESSORT_WERT * 3 * sum(WR[f][1].get(r, 0.0) for r in meine) / mx_
+    return RESSORT_WERT * sum(GEWICHT[r] for r in meine if r in GEWICHT)
 def summe(f, kopf, combo, halter, gesetz, tol=(), tolq=()):
     set_reich(combo)
     """Summe für Partner f (oder den Verhandler, wenn f == kopf)."""
@@ -336,7 +343,9 @@ def summe(f, kopf, combo, halter, gesetz, tol=(), tolq=()):
         sitzanteil = SITZE[f] / (sum(SITZE[x] for x in combo) or 1)
         gew = sum(GEWICHT[r] for r in meine if r in GEWICHT)
         rot_ = halter.get("_rot")
-        if rot_ and f == rot_[1] and f != kopf: gew += 4   # v338 (Abweichung 56) Wechsel-Ministerpräsident Gewicht 4 gegen den Ressortanteil
+        # v338 (Abweichung 56) Wechsel-Ministerpräsident Gewicht 4 gegen den Ressortanteil. Entscheidung AH, auch der Posten zählt mal
+        # der Chance, dass es zur Übergabe kommt, sonst nahm ein kleiner Partner die Rotation allein für den Posten
+        if rot_ and f == rot_[1] and f != kopf: gew += 4 * (ROT_CHANCE[0](rot_[0], rot_[1], combo, halter) if ROT_CHANCE[0] else 1.0)
         # v338 (Lücke 265, Doc Schritt 4) der Verhandler rechnet dieselbe Summe, seine Kosten sind das Gewicht, das er abgibt (Ü ohne
         # eigenes Gewicht für das Amt des Ministerpräsidenten, außer der Testschalter --kopfg setzt eins)
         s += K('GEWICHT', 5) * (gew - sitzanteil * 20) * tg(f, 1) if (f != kopf or KOPFG is None) else 0

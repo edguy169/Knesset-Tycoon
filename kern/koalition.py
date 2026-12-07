@@ -591,6 +591,11 @@ def neuwahlanreiz(s):
         verlust = 0.0
         if f in koal:
             verlust = sum(GEWICHT_R[r] for r, h in halter.items() if h == f) * 5 * tg[1] + _wille(f, kopf)
+            # Zu Entscheidung AG (Doc-Änderung 135, Entscheidung offen). Der Verlust zählt nach denselben Werten wie in der Verhandlung,
+            # also mit dem eigenen Wert der Ressorts nach dem Wunsch der Partei. Sonst war dem Partner sein Ressort beim Eintritt viel
+            # wert und beim Bruch nichts, das Jüdische Heim verließ die Regierung 2015 wegen einer einzelnen Umfrage. Vorbild November
+            # 2018, Bennett drohte und blieb. Schalter KT_AUS=verlust_wunsch
+            if f != kopf and "verlust_wunsch" not in _W._os_aus(): verlust += _V.ressort_eigenwert(f, [r for r, h in halter.items() if h == f]) * tg[1]
             if f == kopf: verlust += 50 * (3 if _V.CH[f]["typ"] == "Egoist" else tg[1])
             rot_ = getattr(s, "rotation", None)
             if rot_ and rot_.get("zweiter") == f and f != kopf: verlust += 4 * 5 * tg[1]   # v338 (Lücke 202) Posten des Wechsel-Ministerpräsidenten
