@@ -113,6 +113,15 @@ def main(sw):
     wahlen = [x[0] for x in s.chronik if x[1].startswith("Knessetwahl")]
     res["wahlen_2019_2022"] = sum(1 for d in wahlen if "2019-01-01" <= d <= "2022-12-31")
     res["wahlen"] = wahlen
+    # Entscheidung AQ: rechter Block der Startwahl (Likud, Jüdisches Heim, Shas, UTJ, Kulanu, echt 61) und die erste Regierung danach
+    _kw = next((x[1] for x in s.chronik if x[1].startswith("Knessetwahl ")), "")
+    _sz = {}
+    for teil in _kw[len("Knessetwahl "):].split(", "):
+        if " " in teil: _sz[teil.rsplit(" ", 1)[0]] = int(teil.rsplit(" ", 1)[1])
+    res["block_2015"] = sum(_sz.get(L, 0) for L in ("Likud", "Jüdisches Heim", "Shas", "UTJ", "Kulanu"))
+    res["sitze_2015"] = _sz
+    _i0 = next((i for i, x in enumerate(s.chronik) if x[1].startswith("Knessetwahl ")), 0)
+    res["regierung_2015"] = next((x[1][:160] for x in s.chronik[_i0:] if x[1].startswith("Regierung ") and not x[1].startswith("Regierung keine")), "")
     res["gescheitert"] = gescheitert
     res["listen_grund"] = gruende
     res["wahltag"] = [[x[0], x[1], x[2], x[3]] for x in wtag]

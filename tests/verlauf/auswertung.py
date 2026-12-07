@@ -32,7 +32,21 @@ print("Wahlen 2016 bis 2018, echt 0:", sorted(w), "ok" if q(w, .1) <= 0 else "NE
 # Knessetwahl. Grün, wenn höchstens ein Viertel der Läufe dort eine hat. Eine zweite Wahl im Jahr 2015 ist absurd
 n = sum(1 for r in R if any("2015-03-24" <= str(d)[:10] <= "2018-06-30" for d in r["wahlen"]))
 n15 = sum(1 for r in R if any("2015-03-24" <= str(d)[:10] <= "2015-12-31" for d in r["wahlen"]))
-print(f"Läufe mit Knessetwahl zwischen 17.03.2015 und 30.06.2018, echt 0: {n} von {len(R)} (davon mit zweiter Wahl 2015: {n15})", "ok" if n <= 0.25 * len(R) else "NEIN")
+print(f"Läufe mit Knessetwahl zwischen 17.03.2015 und 30.06.2018, echt 0: {n} von {len(R)} (davon mit zweiter Wahl 2015: {n15})", "(nur zur Auskunft, geprüft wird getrennt nach Block)" if all("block_2015" in r for r in R) else ("ok" if n <= 0.25 * len(R) else "NEIN"))
+# Entscheidung AQ von Pascal (7. Dezember 2026, Änderung 146). Anspruch an den Block der Startwahl 60 bis 62. Die Prüfung früher Wahlen
+# wird getrennt ausgewiesen. Läufe mit Block ab 61, höchstens ein Viertel mit einer Wahl bis Mitte 2018. Läufe mit Block 60, eine
+# zweite Wahl 2015 in höchstens einem Drittel (S), sonst soll eine Regierung entstehen, mit Yisrael Beiteinu oder breiter
+if all("block_2015" in r for r in R):
+    fr = lambda r: any("2015-03-24" <= str(d)[:10] <= "2018-06-30" for d in r["wahlen"])
+    z15 = lambda r: any("2015-03-24" <= str(d)[:10] <= "2015-12-31" for d in r["wahlen"])
+    bl = sorted(r["block_2015"] for r in R)
+    print("Block der Startwahl (echt 61, Anspruch 60 bis 62):", {b: bl.count(b) for b in sorted(set(bl))}, "ok" if sum(1 for b in bl if 60 <= b <= 62) >= 0.9 * len(R) else "NEIN")
+    A61 = [r for r in R if r["block_2015"] >= 61]; A60 = [r for r in R if r["block_2015"] == 60]; A59 = [r for r in R if r["block_2015"] < 60]
+    print(f"Block ab 61: Wahl bis Mitte 2018 in {sum(map(fr, A61))} von {len(A61)} Läufen (davon zweite Wahl 2015: {sum(map(z15, A61))})", "ok" if sum(map(fr, A61)) <= 0.25 * len(A61) else "NEIN")
+    mit_yb = sum(1 for r in A60 if "Yisrael Beiteinu" in r.get("regierung_2015", "") and not z15(r))
+    print(f"Block 60: zweite Wahl 2015 in {sum(map(z15, A60))} von {len(A60)} Läufen (Grenze ein Drittel), Wahl bis Mitte 2018 in {sum(map(fr, A60))}, erste Regierung mit Yisrael Beiteinu in {mit_yb}", "ok" if sum(map(z15, A60)) <= len(A60) / 3 else "NEIN")
+    if A59: print(f"Block unter 60: {len(A59)} Läufe, Wahl bis Mitte 2018 in {sum(map(fr, A59))}")
+    for r in A60: print("   Block 60, erste Regierung:", r.get("regierung_2015", "")[:110], "| zweite Wahl 2015" if z15(r) else "")
 w = [len(r["wahlen"]) for r in R]
 print("Wahlen 2015 bis 2026, echt 7:", sorted(w), "ok" if q(w, .1) <= 7 <= q(w, .9) else "NEIN")
 for k, txt in (("rotation", "Rotation"), ("ohne_likud", "Regierung ohne Likud")):
