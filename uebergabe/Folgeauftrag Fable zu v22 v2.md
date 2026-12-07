@@ -2,11 +2,12 @@ FOLGEAUFTRAG zu Bericht Fable v22. Gilt zusätzlich zu deinem Auftrag zu v21 (Fo
 
 WANN DU DEINEN ZUG BEENDEST
 Du hast mit 13 offenen Fragen angehalten, obwohl du selbst schreibst, dass arabische Listen und Tkuma an keiner Frage hängen. Das widerspricht dem Auftrag. Ab jetzt gilt:
-1. Bevor du deinen Zug beendest, ist alles erledigt, was nicht an einer Entscheidung von mir hängt. Offene Fragen allein sind kein Grund aufzuhören, solange es Arbeit gibt, die nicht daran hängt.
-2. Zwischenstände und Fragen schreibst du in Bericht und Problemliste unter uebergabe, committet und gepusht. Eine kurze Statusnachricht an mich ist jederzeit erlaubt.
-3. Willst du für einen Punkt mit deinem eigenen Vorschlag weitermessen, baust du ihn wie bisher klar markiert hinter einem Schalter ein, standardmäßig aus, und legst ihn im Bericht als Frage vor. Übernommen wird er erst nach meiner Entscheidung.
-4. Du beendest deinen Zug, wenn die Abschlussbedingung erfüllt ist oder wenn alles, was noch offen ist, an einer Entscheidung von mir hängt. Dann sagst du in einem Satz, welche Entscheidung fehlt.
+1. Fragen stellst du, während du weiterarbeitest. Schreib die Frage in Bericht und Problemliste und, wenn sie eilt, als kurze Nachricht zwischen zwei Arbeitsschritten, und mach im selben Zug weiter. Eine Frage ist nie ein Grund, den Zug zu beenden.
+2. Hängt ein Punkt an einer Entscheidung, arbeitest du an allem anderen weiter. Hängt alles Übrige an Entscheidungen, baust du deinen eigenen Vorschlag ein und arbeitest damit weiter. Er ist klar markiert, liegt hinter einem Schalter, mit dem ich ihn abschalten kann, und steht im Bericht als Frage mit Begründung. Alle Regeln aus dem Auftrag gelten auch für deine Vorschläge (keine Sonderwege, Vorbild, Gegenprobe, Quelle, Doc und Code gleich).
+3. Lehne ich einen deiner Vorschläge später ab, schaltest du ihn ab und misst neu, was darauf aufbaut.
+4. Du beendest deinen Zug erst, wenn die Abschlussbedingung erfüllt ist.
 5. Der Gesprächsplatz ist weiter kein Grund, siehe Grundregel im Auftrag zu v21.
+6. Bericht Fable v23 und Problemliste v23 schreibst du nach jedem Schritt fort, committet und gepusht, damit ich jederzeit sehe, was du gebaut hast.
 
 ENTSCHEIDUNGEN ZU BK BIS BW
 BK. Ja, die Startbindung neu eichen, so dass der Startbonus klein wird. Vorher die Lage der Union in beiden Flügeln des Säkularen Zentrums prüfen. Dein Befund, dass die Union in keinem Flügel die nächste Partei ist, sondern zwischen Meretz und Yesh Atid steht, deutet auf einen Fehler in ihrer Lage. Eine Partei, die nirgends die nächste ist, lebt nur von Bindung, und die bröckelt. Das Eichwerkzeug für die Werte je Milieu und Partei baust du neu und legst es unter uebergabe/diag ab (es gibt nur bind_fluegel_eich.py für die Verteilung auf Flügel). Die Stärke des strategischen Wählens erst danach anfassen. Die Startwahl 2015 bleibt Gegenprobe.
@@ -28,4 +29,4 @@ REIHENFOLGE
 2. BK mit BM, dann BL, dann BS.
 3. BV, BR, BW.
 4. Arabische Listen, Tkuma, Laufzeit.
-Nach jedem Schritt Bericht Fable v23 und Problemliste v23 fortschreiben, committen, pushen und mit dem nächsten Schritt weitermachen.
+Nach jedem Schritt Bericht Fable v23 und Problemliste v23 fortschreiben, committen, pushen und mit dem nächsten Schritt weitermachen, bis die Abschlussbedingung erfüllt ist.
