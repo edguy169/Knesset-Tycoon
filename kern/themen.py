@@ -79,7 +79,21 @@ def setze_thema(s, g, quelle, wochen):
         s.themen.remove(weg); s.themen.append(neu_t)
     s.melde(f"Aktuelles Thema: {g} ({quelle})")
 
+# 172 (BW, von Pascal entschieden). Thema der Partei. Eine Partei kann ein Thema haben, mit dem sie antritt. Im Wahlkampf setzt sie es
+# einmal als aktuelles Thema, für 8 Wochen (S), wenn sie selbst zur Wahl steht. (Ü) Zehut trat 2019 mit der Freigabe von Cannabis an
+# (Bloomberg, Jerusalem Post). Schalter KT_AUS=partei_thema
+PARTEI_THEMA = {"Zehut": "Cannabis"}
+def partei_thema(s):
+    import os
+    wk = getattr(s, "wk", None)
+    if not wk or "partei_thema" in os.environ.get("KT_AUS", ""): return
+    dran = {p for ps in (getattr(s, "listen", None) or {}).values() for p in ps}
+    for p, g in PARTEI_THEMA.items():
+        if p not in dran or g not in A.G or wk.get("partei_thema_" + p): continue
+        wk["partei_thema_" + p] = True; setze_thema(s, g, "Partei", 8); s.melde(f"{p} macht {g} zum Thema des Wahlkampfs")
+
 def woche(s, rnd):
+    partei_thema(s)
     # eingebrachte Gesetze auf einer Kernachse oder mit Kerninteresse sind Thema bis zur Abstimmung
     lauf = getattr(s, "laufend", None)
     if lauf:
