@@ -1,4 +1,4 @@
-# Problemliste v22 (Stand 7. Dezember 2026, Verlauf v149, 36 Läufe, 15,1 Minuten)
+# Problemliste v22 (Stand 7. Dezember 2026, Verlauf v150, 36 Läufe, 15,1 Minuten)
 
 ## Kritisch
 
@@ -7,7 +7,7 @@
 | 1 | Mitte-links trägt sich nicht selbst | Startbild ohne Ausgangswert 25,3 % statt 31,9 %, Union 6,2 % | der Ausgangswert (Union +1,9) klingt ab, die Struktur erklärt die Wähler nicht | Frage BK, Startbindung neu eichen |
 | 2 | Mittepartei über 30 Sitze | 0 von 36 | folgt aus 1, dazu das strategische Wählen (2,0 trifft 2019, kippt 2015) | Frage BK |
 | 3 | Likud unter dem Band | April 2019 Mitte 27,5 (echt 35), auch 2020 und 2022 | Knappheit 0,78 und Bonus 5 Sitze sind da, es fehlen das Scheitern rechts und die Stimmen von Kulanu und Yisrael Beiteinu | hängt an 1 |
-| 4 | Überfall zu selten | 11 von 36 (Ziel 2 von 3), Termine richtig (9 von 11 zwischen 2022 und 2024) | Israel führt in der Mitte 6 begrenzte Einsätze je Lauf gegen die Hamas, sie erreicht die Sollstärke in der Hälfte der Läufe nicht | Frage BL |
+| 4 | Überfall zu selten | 10 bis 11 von 36 (Ziel 2 von 3), Termine in v149 richtig (9 von 11 zwischen 2022 und 2024), in v150 früher (6 von 10 schon 2020 bis 2022) | Israel führt in der Mitte 6 begrenzte Einsätze je Lauf gegen die Hamas, sie erreicht die Sollstärke in der Hälfte der Läufe nicht | Frage BL |
 | 5 | Regierung ohne Likud bis Ende 2022 | 3 von 36, Ziel die Hälfte | hängt an 1 bis 3 | offen |
 | 6 | Wahlen 2019 bis 2022 | Mitte 2, echt 5 | hängt an 5 | offen |
 | 7 | Gewicht der Ressorts (AZ Schritt 2) | Ursache gefunden, mit Topf 24 und Untergrenze echte Koalition 8 von 10 | das Amt wurde aus dem Topf der Ressorts bezahlt | Frage BN |
@@ -25,7 +25,9 @@
 | 14 | Gegenproben der Ressorts am Ergebnis | 2016 Justiz oder Inneres statt Verteidigung, 2021 Inneres statt Finanzen | Frage BN |
 | 15 | Gabbay 2017 | gewinnt nur mit Bekanntheit 60, in den Läufen meist Peretz | offen |
 | 16 | Laufzeit | 15,1 Minuten | nicht zurückgeholt |
-| 17 | C 1, Zehut, Tkuma | | nicht bearbeitet |
+| 17 | Nationaler Flügel der Ultraorthodoxen (161) | ohne Rat wählen 0,5 % statt 4 bis 7 % | Verhältnis und Gewichte gelten je Milieu, nicht je Flügel, Frage BV |
+| 18 | Zehut | 0,2 bis 0,3 % statt 2,74 % | kein passendes Milieu, Frage BW |
+| 19 | Tkuma, arabische Listen | | nicht bearbeitet |
 
 ## Erledigt in dieser Runde
 

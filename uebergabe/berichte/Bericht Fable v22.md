@@ -1,6 +1,6 @@
 # Bericht Fable v22 (7. Dezember 2026, Folgeauftrag zu Bericht v21, Zwischenbericht)
 
-Stand Verlauf v149 (36 Läufe, 15,1 Minuten). Jeder Bericht ist ein Zwischenbericht, ich arbeite an den offenen Punkten weiter. Gebaut sind 154 bis 160 in uebergabe/doc_aenderungen.md. Werte mit S sind frei gesetzt, mit Ü belegt.
+Stand Verlauf v150 (36 Läufe, 15,1 Minuten, mit 161), die Zahlen zu den Punkten 1 bis 5 stammen aus v149. Jeder Bericht ist ein Zwischenbericht, ich arbeite an den offenen Punkten weiter. Gebaut sind 154 bis 161 in uebergabe/doc_aenderungen.md. Werte mit S sind frei gesetzt, mit Ü belegt.
 
 ## Kritisches
 
@@ -24,10 +24,12 @@ Stand Verlauf v149 (36 Läufe, 15,1 Minuten). Jeder Bericht ist ein Zwischenberi
 | BN | Der Ministerpräsident soll bei den Ministerien mit Gewicht 4 zählen. Die Ursache für die große Koalition ist gefunden (siehe Kritisches 9) | Mit zwei Berichtigungen übernehmen. Alle Ansprüche zählen Sitzanteil mal 24, und der Kopf gibt in der Verhandlung nichts mehr ab, wenn er damit mehr als 1 unter seinem Anspruch läge. Vorher 20 Läufe der Startregierung und die Gegenproben messen. Am Ergebnis bestehen die Gegenproben heute nicht, 2016 bekommt Yisrael Beiteinu Justiz oder Inneres statt Verteidigung, 2021 Inneres statt Finanzen, die Religion geht an die Union |
 | BO | Bei einer Herausforderung treten jetzt außer dem Chef und dem Herausforderer alle an, die es nach ihrem Typ auch wollten | So lassen. Vorbild Arbeitspartei 2017 mit fünf Kandidaten. Gebaut und markiert |
 | BP | Ein Bürgermeister als Parteichef bleibt bis zum Einzug in die Knesset Bürgermeister, nicht nur bis zum Stichtag der Listen | So lassen, das ist die echte Rechtslage. Vorbild Halevi, Bürgermeister von Eilat bis 2021. Scheitert seine Partei, bleibt er Bürgermeister |
-| BQ | Seit den neuen Regeln gibt es bis Mitte 2018 doppelt so oft eine vorgezogene Wahl | Als nächstes je zwei Regeln zusammen abschalten. Mein Verdacht ist der Abzug von 10 bei allen Partnern schon bei der Ermittlung gegen den Ministerpräsidenten, mit der Altlast kommt sie jetzt in 25 von 36 Läufen bis Ende 2017. Echt warteten Kahlon und Bennett auf die Anklage. Vorschlag, bei der Ermittlung 5 statt 10 |
+| BQ | Seit den neuen Regeln gibt es bis Mitte 2018 öfter eine vorgezogene Wahl (10 bis 14 statt 6 Läufe) | Keine einzelne Regel ist schuld. Je zwei oder drei der neuen Regeln abgeschaltet bleiben 8 bis 10 Läufe, alle aus 6. Bei 36 Läufen liegt das nah am Zufall (etwa ±2,5). Mein Vorschlag, den Abzug von 10 bei allen Partnern schon bei der Ermittlung gegen den Ministerpräsidenten auf 5 senken, mit der Altlast kommt sie jetzt in 27 von 36 Läufen bis Ende 2017, echt warteten Kahlon und Bennett auf die Anklage |
 | BR | Das Höchstgericht schließt Ben-Gvir im Spiel so oft aus wie Marzel (je 26 von 36 Läufen), echt nie | Annehmen oder ein Startdatum ergänzen. Das Modell sieht keinen Unterschied (gleiche Position, gleicher Anteil). Vorschlag, Ben-Gvir prinzipientreu statt kompromisslos führen, er trat als Anwalt gemäßigter auf, dann trifft ihn der Ausschluss nicht |
 | BS | Soll auch die Hisbollah eine Sollstärke bekommen und einen Überfall vorbereiten können | Ja, mit eigenem Wert, wenn BL entschieden ist. Vorbild ist der Plan der Radwan-Einheit (aus dem Gedächtnis, nicht nachgeschlagen) |
 | BT | Raed Salah wird in 2 bis 6 Läufen Chef von Ra'am, weil der Chef ihm die Spitze anbietet | Im Startdatum festhalten, dass er Wahlen zur Knesset ablehnt (nördliche Islamische Bewegung, Ü). Dann wird er nicht angeworben. Nicht gebaut, gehört zu den arabischen Listen |
+| BV | Der neue nationale Flügel der Ultraorthodoxen folgt dem Rat nicht mehr, wählt aber trotzdem fast nur Shas und UTJ (ohne Rat 0,5 % statt echt 4 bis 7 %). Das Spiel führt das Verhältnis zu den Parteien und die Gewichte der Achsen je Milieu, nicht je Flügel | Ein Flügel kann ein verwandtes Milieu nennen, von dem er Verhältnis und Gewichte nimmt, der nationale Rand der Ultraorthodoxen die Nationalreligiösen. Dieselbe Lösung trägt dann den islamisch-konservativen Flügel der arabischen Bürger (C 2). Nicht gebaut |
+| BW | Zehut bekommt keine Stimmen (0,2 bis 0,3 %, echt 2,74 % im April 2019). Die Partei hat kein Milieu, in das sie passt. Ihr Zielmilieu sind die Nationalreligiösen, dort liegt ihre Position bei Religion (−40) außerhalb der Spanne, nur die Pragmatischen erreichen sie (5 %). Feiglins Beliebtheit 35 zieht zusätzlich ab | Zielmilieus Säkulare Peripherie und Russischsprachige statt Nationalreligiöse (echt wählten vor allem junge Säkulare, aus dem Gedächtnis, nicht nachgeschlagen), dazu das Thema Cannabis als aktuelles Thema, das der Partei gehört. Nicht gebaut |
 | BU | Startwerte von Mansour Abbas, Bekanntheit 25 und Beliebtheit 60 statt 10 und 50 | So lassen (S). Mit 10 und 50 läge er hinter Sallam |
 
 ## Was gebaut ist
@@ -42,6 +44,7 @@ Stand Verlauf v149 (36 Läufe, 15,1 Minuten). Jeder Bericht ist ein Zwischenberi
 | Altlast (BG) | 157 | gebaut | Ermittlung gegen Netanyahu bis Ende 2017 in 27 von 36 Läufen (echt Dezember 2016, vorher höchstens 14), Anklage bis Ende 2019 in 12 (echt November 2019), überhaupt in 27 |
 | Ärger über zu weiche Antwort (BH) | 158 | gebaut | in der Mitte 3 bis 4 Fälle je Lauf, meist Kulanu. Austritt von Yisrael Beiteinu 2017 bis April 2019 in 2 Läufen, die Partei sitzt nur in 5 bis 9 Läufen in der Regierung |
 | Überfall ohne Datum (BC, BD) | 159 | gebaut, zu selten | siehe Kritisches 4 |
+| Rat nach Flügel, nationaler Flügel der Ultraorthodoxen (C 1) | 161 | gebaut, Vorbild nicht erreicht | Startwahl bleibt genau, der Flügel wächst bis 2025 von 5 auf 7 bis 10 %, ohne Rat wählen 0,5 % statt 4 bis 7 %, Frage BV |
 | Paragraf 7A (BI) | 160 | gebaut | Ben-Gvir Chef von Otzma 2022 in 17 Läufen, 2026 in 12 (v144 0 bis 7), Bekanntheit mit Sitz 33 bis 37 (ohne 30). Ausgeschlossen wird er selbst in 29 Läufen, Marzel in 24. Balad tritt immer an. Otzma ohne Sitz 2026 in 9 Läufen (v146 13) |
 
 ## Punkt 1, Chefwahl
@@ -87,6 +90,7 @@ c) Neu gemessen (v149). Likud April 2019 20, 27,5, 31 (echt 35), Regierung ohne 
 | Sollstärke 55, Aufbau 0,08 (v148) | 6 von 36 | 5 | 4 | 1 bis 14, Mitte 7 |
 | Sollstärke 52, Aufbau 0,065 (Eichung, 24 Läufe) | 9 von 24 | 3, zwischen 2022 und 2024 8 | 2 | wie oben |
 | v149, Sollstärke 52, Aufbau 0,065 | 11 von 36 | 5, zwischen 2022 und 2024 9 | 3 | 1 bis 11, Mitte 6 |
+| v150, dazu 161 | 10 von 36 | 9, davon 6 schon 2020 bis 2022 | 3 | |
 
 Ein aufgedeckter Plan kostet 30 % der Fähigkeit (S), die Einheit fällt unter die Sollstärke und baut neu auf. Die Regel „kommt nie wieder“ ist weg, die Markierung am Viertel auch. Quelle zum Aufbau. Nach dem Mai 2021 begann die Planung, im Dezember 2022 stand der Plan, geübt wurde jedes Jahr.
 
@@ -110,8 +114,9 @@ Die Grenze der Union ist −15. Es kippt also die Union, nicht Kulanu. Mit Topf 
 | Mitte über 30, Likud im Band, Patt | die Ursache liegt in der Startbindung, das braucht eine neue Eichung und deine Entscheidung BK |
 | B 3 a | gebaut wird es laut Auftrag erst, wenn es ein Patt gibt |
 | Überfall 2 von 3 | hängt an BL |
-| C 1, Zehut, arabische Listen, Tkuma | noch nicht begonnen, die Punkte 1 bis 5 gingen vor |
-| Laufzeit | unverändert bei 15 Minuten, nicht zurückgeholt |
+| Zehut | Ursache gemessen, Frage BW |
+| arabische Listen, Tkuma | noch nicht begonnen, die Punkte 1 bis 5 und C 1 gingen vor |
+| Laufzeit | unverändert bei 15 Minuten. Im Profil eines Laufs bis 2020 liegen 24 % bei der Regierungsbildung, 20 % bei der Koalitionssumme, 13 % bei den Umfragen, der Wert der Ressorts im Zusammenhang ist schon zwischengespeichert, einen schnellen Gewinn habe ich nicht gefunden |
 | Feste Prüfungen | rot sind Überfall, Netanyahu gestürzt, Wahlen 2019 bis 2022, Mittepartei über 30, Otzma ohne Sitz und die Bänder aus der Problemliste |
 
 ## Für den Nachfolger
@@ -120,7 +125,7 @@ Neue Schalter. KT_AUS=chefwahl_alle, amtszeit_grenze, termin_cheschwan, altlast,
 
 Neue Prüfskripte unter uebergabe/diag. chefwahl.py, chefwahl_gegenproben.py, knappheit.py, umfragen_halbjahr.py, struktur.py, hamas_verlauf.py, ressort_gewicht_2015.py, ressort_ergebnis.py. Der Verlaufstest schreibt jetzt je Stichtag Knappheit, Bewerber, Lager und die Wahlabsicht ohne Bonus mit (Schlüssel amt), dazu einsatz_groll und meldungen_v22.
 
-Nächste Schritte. Entscheidungen BK bis BU. Frühe Wahlen eingrenzen (je zwei Regeln aus). Dann C 1, Zehut, arabische Listen, Tkuma, Laufzeit.
+Nächste Schritte. Entscheidungen BK bis BW. Dann Zehut, arabische Listen, Tkuma, Laufzeit. KT_AUS=rat_fluegel schaltet 161 ab, uebergabe/diag/haredim_fluegel.py misst den Flügel.
 
 ## Quellen
 
@@ -136,4 +141,4 @@ Nächste Schritte. Entscheidungen BK bis BU. Frühe Wahlen eingrenzen (je zwei R
 
 ## Dateien
 
-uebergabe/doc_aenderungen.md (154 bis 160), uebergabe/Problemliste v22.md, uebergabe/berichte/verlauf_v145.txt bis verlauf_v149.txt, knappheit_v145.txt, knappheit_v146.txt, april2019_v146.txt, okt7_v145.txt, okt7_v148.txt, ressort_gewicht_2015_v148.txt, ressort_ergebnis_v148.txt, kern/politiker.py, kern/spiel.py, kern/kommunal.py, kern/kalender.py (neu), kern/personen.py, kern/land.py, kern/ereignisse.py, kern/listenereignis.py, kern/beliebtheit.py, kern/waehler.py, kern/vt/vtest.py, daten/personen2015.json, daten/politiker_2015.json, daten/eich_wahltag.json, tests/verlauf/lauf.py.
+uebergabe/doc_aenderungen.md (154 bis 161), uebergabe/Problemliste v22.md, uebergabe/berichte/verlauf_v145.txt bis verlauf_v150.txt, knappheit_v145.txt, knappheit_v146.txt, april2019_v146.txt, okt7_v145.txt, okt7_v148.txt, ressort_gewicht_2015_v148.txt, ressort_ergebnis_v148.txt, kern/politiker.py, kern/spiel.py, kern/kommunal.py, kern/kalender.py (neu), kern/personen.py, kern/land.py, kern/ereignisse.py, kern/listenereignis.py, kern/beliebtheit.py, kern/waehler.py, kern/modell.py, kern/vt/vtest.py, daten/personen2015.json, daten/politiker_2015.json, daten/eich_wahltag.json, tests/verlauf/lauf.py.
