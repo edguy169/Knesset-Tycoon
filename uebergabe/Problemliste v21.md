@@ -5,7 +5,7 @@
 | Nr | Problem | Zahl | Ursache, gemessen | Vorschlag |
 | --- | --- | --- | --- | --- |
 | 1 | Mittepartei über 30 Sitze | 1 von 36 | Bindung fehlt der neuen Partei (v19), nicht weiter bearbeitet | offen |
-| 2 | Rechts scheitert keine Liste an der Hürde | über 2 % unter der Hürde in 2 Läufen (echt 6,0 %) | Bennetts Partei tritt allein an, holt aber 5 bis 8 Sitze | offen, die neue Partei ist zu stark |
+| 2 | Rechts scheitert keine Liste an der Hürde | über 2 % unter der Hürde in 2 Läufen (echt 6,0 %) | Bennetts Partei tritt allein an, hat aber 4 bis 8 Sitze | offen, die neue Partei ist zu stark |
 | 3 | Regierung ohne Likud bis Ende 2022 | 1 von 36, Ziel die Hälfte | Rechts ohne Yisrael Beiteinu ab 61 in 28 Läufen | hängt an 1 und 2 |
 | 4 | Gewicht der Ressorts (AZ Schritt 2) | mit KT_AN=kopf_mp 2015 Likud mit Union und Kulanu in 18 von 20 | Ursache nicht gefunden | Frage BE |
 | 5 | Arabische Listen | April 2019 12, 15, 16 (echt 10), Ra'am nie allein | Abbas wird nicht Chef, sonst wie v19 | Frage BJ |
