@@ -3,8 +3,11 @@ FOLGEAUFTRAG zu Bericht Fable v22. Gilt zusätzlich zu deinem Auftrag zu v21 (Fo
 WANN DU DEINEN ZUG BEENDEST
 Du hast mit 13 offenen Fragen angehalten, obwohl du selbst schreibst, dass arabische Listen und Tkuma an keiner Frage hängen. Das widerspricht dem Auftrag. Ab jetzt gilt:
 1. Fragen stellst du, während du weiterarbeitest. Schreib die Frage in Bericht und Problemliste und, wenn sie eilt, als kurze Nachricht zwischen zwei Arbeitsschritten, und mach im selben Zug weiter. Eine Frage ist nie ein Grund, den Zug zu beenden.
-2. Hängt ein Punkt an einer Entscheidung, arbeitest du an allem anderen weiter. Hängt alles Übrige an Entscheidungen, baust du deinen eigenen Vorschlag ein und arbeitest damit weiter. Er ist klar markiert, liegt hinter einem Schalter, mit dem ich ihn abschalten kann, und steht im Bericht als Frage mit Begründung. Alle Regeln aus dem Auftrag gelten auch für deine Vorschläge (keine Sonderwege, Vorbild, Gegenprobe, Quelle, Doc und Code gleich).
-3. Lehne ich einen deiner Vorschläge später ab, schaltest du ihn ab und misst neu, was darauf aufbaut.
+2. Hängt ein Punkt an einer Entscheidung, arbeitest du an allem anderen weiter. Hängt alles Übrige an Entscheidungen, baust du deinen eigenen Vorschlag ein. Dabei unterscheidest du zwei Arten.
+a) Unkritisch ist ein Vorschlag, der nur einen Wert innerhalb eines vorhandenen Mechanismus eicht. Den baust du ein, schaltest ihn an und arbeitest damit weiter. Er ist klar markiert, liegt hinter einem Schalter und steht im Bericht als Frage mit Begründung.
+b) Kritisch ist ein Vorschlag, der eine meiner Entscheidungen oder eine Regel des Docs ändert, einen neuen Mechanismus einführt, die Startwahl 2015 verschiebt oder mehr als eine feste Prüfung berührt. Den legst du im Bericht als Frage vor, baust ihn höchstens hinter einem Schalter, der standardmäßig aus ist, und baust nichts weiter darauf auf, bis ich entschieden habe.
+Alle Regeln aus dem Auftrag gelten auch für deine Vorschläge (keine Sonderwege, Vorbild, Gegenprobe, Quelle, Doc und Code gleich).
+3. Lehne ich einen unkritischen Vorschlag später ab, schaltest du ihn ab und misst neu, was darauf aufbaut.
 4. Du beendest deinen Zug erst, wenn die Abschlussbedingung erfüllt ist.
 5. Der Gesprächsplatz ist weiter kein Grund, siehe Grundregel im Auftrag zu v21.
 6. Bericht Fable v23 und Problemliste v23 schreibst du nach jedem Schritt fort, committet und gepusht, damit ich jederzeit sehe, was du gebaut hast.
