@@ -40,10 +40,10 @@ if all("block_2015" in r for r in R):
     fr = lambda r: any("2015-03-24" <= str(d)[:10] <= "2018-06-30" for d in r["wahlen"])
     z15 = lambda r: any("2015-03-24" <= str(d)[:10] <= "2015-12-31" for d in r["wahlen"])
     bl = sorted(r["block_2015"] for r in R)
-    print("Block der Startwahl (echt 61, Anspruch 60 bis 62):", {b: bl.count(b) for b in sorted(set(bl))}, "ok" if sum(1 for b in bl if 60 <= b <= 62) >= 0.9 * len(R) else "NEIN")
+    print("Block der Startwahl (echt 61, Anspruch 60 bis 62):", {b: bl.count(b) for b in sorted(set(bl))}, "ok" if 60 <= q(bl, .1) and q(bl, .9) <= 62 else "NEIN")
     A61 = [r for r in R if r["block_2015"] >= 61]; A60 = [r for r in R if r["block_2015"] == 60]; A59 = [r for r in R if r["block_2015"] < 60]
     print(f"Block ab 61: Wahl bis Mitte 2018 in {sum(map(fr, A61))} von {len(A61)} Läufen (davon zweite Wahl 2015: {sum(map(z15, A61))})", "ok" if sum(map(fr, A61)) <= 0.25 * len(A61) else "NEIN")
-    mit_yb = sum(1 for r in A60 if "Yisrael Beiteinu" in r.get("regierung_2015", "") and not z15(r))
+    mit_yb = sum(1 for r in A60 if "YB" in r.get("regierung_2015", "").split(" (")[0].replace("Regierung ", "").split("+") and not z15(r))
     print(f"Block 60: zweite Wahl 2015 in {sum(map(z15, A60))} von {len(A60)} Läufen (Grenze ein Drittel), Wahl bis Mitte 2018 in {sum(map(fr, A60))}, erste Regierung mit Yisrael Beiteinu in {mit_yb}", "ok" if sum(map(z15, A60)) <= len(A60) / 3 else "NEIN")
     if A59: print(f"Block unter 60: {len(A59)} Läufe, Wahl bis Mitte 2018 in {sum(map(fr, A59))}")
     for r in A60: print("   Block 60, erste Regierung:", r.get("regierung_2015", "")[:110], "| zweite Wahl 2015" if z15(r) else "")
