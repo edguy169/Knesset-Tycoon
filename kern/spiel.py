@@ -214,6 +214,8 @@ def _nach_wahl(s, anteile):
     s.gescheitert = {p for p, v in va.items() if v >= 1.5 and not s.sitze_parteien.get(p) and p not in buendnis.RUHEND
                      and p not in getattr(s, "verzicht", set())}
     buendnis.nach_wahl(s)
+    politiker.buergermeister_in_knesset(s)   # 154 (BJ)
+    politiker.perioden_zaehlen(s)   # 154 (BJ) vor dem neuen Datum der letzten Wahl
     politiker.chef_nach_wahl(s, s.zufall)   # v338 (Lücke 41)
     s.wahlen_gezaehlt = getattr(s, "wahlen_gezaehlt", 0) + 1
     politiker.sitz_binden(s)   # Entscheidung R (Folgeauftrag zu v13), wer mit seiner Partei Sitze gewonnen hat, ist bis zur nächsten Wahl gebunden

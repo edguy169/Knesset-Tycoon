@@ -1249,8 +1249,8 @@
   "typ": "Strippenzieher",
   "anteil": "pragmatisch",
   "nachtragend": "versöhnlich",
-  "bek": 10,
-  "bel": 50,
+  "bek": 25,
+  "bel": 60,
   "pos": {
    "S": -60.0,
    "N": -40.0,

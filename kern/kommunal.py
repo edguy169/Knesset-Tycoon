@@ -578,7 +578,7 @@ def _poker_groll(s, r, rat):
             w_ = 15 * _PO.UEBERG[vh["typ"]] * _PO.ANTF[vh["anteil"]]; _PO.groll_person(vh, cp["name"], w_)
             vh.setdefault("groll_kommunal", {})[cp["name"]] = min(100.0, vh.get("groll_kommunal", {}).get(cp["name"], 0.0) + w_)
         pa = rat.H.get(anspr)
-        lok = [q for q in _PO.aktive(s, pa) if q.get("heimat") == r and not q.get("amt") and not q.get("chef") and q["bek"] <= 50] if pa else []
+        lok = [q for q in _PO.aktive(s, pa) if q.get("heimat") == r and not q.get("amt") and not q.get("chef") and not q.get("kein_kommunal") and q["bek"] <= 50] if pa else []
         if lok and vh:
             q = max(lok, key=_PO.pw)
             if q is not vh:

@@ -125,6 +125,7 @@ def aemter(s):
         rot_ = getattr(s, "rotation", None)
         if ch and rot_ and f == rot_.get("zweiter") and f != koal[0]:
             ch["amt"] = "Wechsel-Ministerpräsident"   # v338 (Lücke 56) Posten mit Gewicht 4
+        elif ch and ch.get("amt") == "Bürgermeister": pass   # 154 (BJ) erst nach dem Einzug in die Knesset
         elif ch:
             if f == koal[0]: ch["amt"] = "Ministerpräsident"
             elif ress:
@@ -400,6 +401,7 @@ def woche(s, rnd):
         s.gruppen_groll[k] = max(0.0, s.gruppen_groll[k] - 1.25 * fa)
     # v338 (Lücke 124) Prüfungen, die im Doc alle 4 Wochen stehen, laufen jede Woche mit umgerechneten Chancen
     from . import parteien as _PAr; _PAr.richtung(s, rnd)   # v338 (Befund 113) Streit um das Zielmilieu vor den Austritten
+    amtszeit_pruefen(s, rnd)
     austritte(s); herausforderungen(s, rnd); fluegel_anfuehrer(s, rnd); fluegel(s, rnd); gruendungen(s, rnd); gruendung_luecke(s, rnd); eintritte(s)
     rabbiner(s)   # v338 der Rabbiner folgt seinem Politiker
     zugang(s, rnd)
@@ -546,6 +548,110 @@ def abstimmung(s, partei, a, b, rnd, abzug=True):
         ges += w; stb += w if zb > za else 0
     return stb > ges / 2
 
+STICHWAHL_AB = 0.40   # (Ü) Satzung der Arbeitspartei, 2011 und 2017 gewann niemand 40 %, die beiden Besten gingen in die Stichwahl
+AMTSZEIT_GRENZE = {"Ra'am": 3}   # (Ü) Satzung, höchstens drei Wahlperioden in der Knesset. Jede Partei kann eine Grenze haben
+PERIODEN_START = {"Masud Ghnaim": 1}   # (Ü) abgeschlossen die 18. Knesset, die 19. läuft im Januar 2015 und zählt mit der Wahl 2015. Nur für Parteien mit Grenze nötig
+RAT_VORSPRUNG = 5.0   # (S)
+PERIODE_ZAEHLT_AB = 730   # (S) Tage, eine Wahlperiode zählt ab der Hälfte der regulären Dauer
+
+def rat_wert(s, partei, p):
+    """154, BJ. Der Rat wertet nach demselben Maß wie die Mitglieder (Bekanntheit einfach, Ansehen dreifach, Nähe zur Partei),
+    gemittelt über die Gruppen der Partei, ohne Zufall. Er stimmt nicht ab, er setzt den mit dem höchsten Wert an die Spitze."""
+    f = FRAKTION_DER_PARTEI.get(partei); grs = gruppen(f) if f else []
+    ges = sum(w for _, _, w in grs)
+    if not ges: return zustimmung(p, None, None, partei=partei)
+    return sum(w * zustimmung(p, m, an, partei=partei) for m, an, w in grs) / ges
+
+def vorsitzwahl(s, partei, kand, rnd, amt=None):
+    """154, von Pascal entschieden (BJ). Eine Regel für alle Parteien. Antreten dürfen alle aktiven Politiker der Partei, auch ein
+    Bürgermeister. Gewertet wird nach AJ. Bei einer Partei mit Rat entscheidet der Rat nach demselben Maß. Sonst stimmen die Gruppen
+    der Mitglieder ab, jede für den Kandidaten mit der höchsten Zustimmung. Wer 40 % erreicht und vorn liegt, ist gewählt, sonst
+    Stichwahl der beiden Besten (Ü, Vorbild Arbeitspartei 2017, Peretz 32,7, Gabbay 27,0, Herzog 16,7, Stichwahl Gabbay 52,2).
+    amt ist der amtierende Chef, wenn er herausgefordert wird, er trägt Bilanz, Groll der Gruppen und den Bonus des
+    Ministerpräsidenten wie bisher. Gibt den Sieger und die Anteile der ersten Runde zurück."""
+    kand = list(kand)
+    if len(kand) == 1: return kand[0], {kand[0]["name"]: 1.0}
+    if partei in rat(s):
+        w_ = {p["name"]: rat_wert(s, partei, p) for p in kand}
+        return max(kand, key=lambda p: w_[p["name"]]), w_
+    f = FRAKTION_DER_PARTEI.get(partei); grs = gruppen(f) if f else []
+    if not grs: return max(kand, key=lambda p: zustimmung(p, None, None, partei=partei)), {}
+    bil = 0.0; mp = 0.0
+    if amt is not None:
+        bil = max(0.0, min(15.0, _sitz_bilanz(s, partei)))
+        mp = MP_BONUS if (amt.get("amt") == "Ministerpräsident" and "mp_bonus" not in W._os_aus()) else 0.0
+        if "umfrage_bilanz" not in W._os_aus():
+            from . import beliebtheit as _BLv; bil -= min(15.0, _BLv.umfrage_verlust(s, partei))
+    def runde(feld):
+        st = {p["name"]: 0.0 for p in feld}; ges = 0.0
+        for m, an, w in grs:
+            best = None; bz = None
+            for p in feld:
+                if p is amt: z = zustimmung(p, m, an, s.gruppen_groll.get((f, m, an), 0.0), partei=partei) + bil + mp
+                else: z = zustimmung(p, m, an, 0, p["typ"] == "Strippenzieher", partei=partei)
+                z += rnd.uniform(-5, 5)
+                if bz is None or z > bz: best, bz = p, z
+            st[best["name"]] += w; ges += w
+        return {k: v / (ges or 1) for k, v in st.items()}
+    a1 = runde(kand); rang = sorted(kand, key=lambda p: -a1[p["name"]])
+    if a1[rang[0]["name"]] >= STICHWAHL_AB or len(kand) == 2:
+        # bei zweien entscheidet die Mehrheit, bei Gleichstand bleibt der Amtsinhaber
+        if len(kand) == 2 and a1[rang[0]["name"]] == a1[rang[1]["name"]] and amt in kand: return amt, a1
+        return rang[0], a1
+    a2 = runde(rang[:2])
+    return (rang[1] if a2[rang[1]["name"]] > a2[rang[0]["name"]] else rang[0]), a1
+
+def _im_haus(p): return p.get("im_haus", p["name"] in PERIODEN_START)
+def amtszeit_voll(s, p):
+    """154 (BJ). Begrenzung der Amtszeit als Eigenschaft der Partei (Ü Ra'am, Satzung, drei Wahlperioden). Wer die Grenze mit der
+    laufenden Wahlperiode erreicht, tritt bei der nächsten Wahl nicht mehr an. Eine Wahlperiode zählt ab 2 Jahren (S), sonst
+    hätte Abbas nach den kurzen Wahlperioden 2019 und 2020 schon 2021 nicht mehr antreten dürfen (er trat an). Weil es im Modell
+    keine einzelnen Abgeordneten gibt, zählt nur, wer die Partei als Chef in die Wahl geführt hat, dazu die Startdaten (Ü)."""
+    g = AMTSZEIT_GRENZE.get(p.get("partei"))
+    if not g or "amtszeit_grenze" in _AUS: return False
+    n = p.get("perioden", PERIODEN_START.get(p["name"], 0))
+    lw = getattr(s, "letzte_wahl", None) or datetime.date(2013, 1, 22)
+    lauf = 1 if ((s.termine.get("knesset") or s.datum) - lw).days >= PERIODE_ZAEHLT_AB and _im_haus(p) else 0
+    return n + lauf >= g
+
+def perioden_zaehlen(s):
+    """154 Nach der Auszählung einer Knessetwahl, vor dem neuen Datum der letzten Wahl. Wer die Partei als Chef in die abgelaufene
+    Wahlperiode geführt hat, hat eine Periode mehr. Wer nicht mehr antreten durfte, scheidet aus."""
+    lw = getattr(s, "letzte_wahl", None) or datetime.date(2013, 1, 22)
+    sp = getattr(s, "sitze_parteien", None) or {}
+    for p in aktive(s):
+        if p.get("partei") not in AMTSZEIT_GRENZE: continue
+        if _im_haus(p) and (s.datum - lw).days >= PERIODE_ZAEHLT_AB: p["perioden"] = p.get("perioden", PERIODEN_START.get(p["name"], 0)) + 1
+        p["im_haus"] = bool(p.get("chef")) and sp.get(p["partei"], 0) > 0
+        if p.get("tritt_nicht_an") and not p.get("chef"):
+            p["status"] = "ruhestand"; p["amt"] = None; s.melde(f"{p['name']} scheidet nach der Satzung von {p['partei']} aus der Knesset aus")
+
+def amtszeit_pruefen(s, rnd):
+    """154 Im Jahr vor der Wahl. Ein Chef, der nicht mehr antreten darf, gibt den Vorsitz ab, die Partei bestimmt den Nachfolger.
+    Er bleibt Mitglied, nach der Wahl hat er keinen Sitz mehr (Ghnaim blieb im Schura-Rat)."""
+    t = s.termine.get("knesset")
+    if not t or (t - s.datum).days > 365 or "amtszeit_grenze" in _AUS: return
+    for p in aktive(s):
+        if p.get("partei") in AMTSZEIT_GRENZE and not p.get("tritt_nicht_an") and amtszeit_voll(s, p):
+            p["tritt_nicht_an"] = True
+            if p.get("chef"):
+                p["chef"] = False; s.melde(f"{p['name']} darf nach der Satzung von {p['partei']} nicht mehr antreten und gibt den Vorsitz ab")
+                nachfolge(s, p["partei"], rnd, alt=p)
+
+def buergermeister_in_knesset(s):
+    """154 (BJ). Ein Bürgermeister, der Chef seiner Partei wird, bleibt beides, bis er in die Knesset einzieht. Eine Frist für den
+    Rücktritt vor der Kandidatur gibt es für Bürgermeister nicht, verboten ist seit 1996 nur, beide Ämter zugleich zu halten (Ü).
+    Zieht seine Partei in die Knesset ein, gibt er das Amt ab und geht in die nationale Politik. Danach kandidiert er nicht mehr
+    für ein kommunales Amt."""
+    sp = getattr(s, "sitze_parteien", None) or {}
+    for p in aktive(s):
+        if p.get("chef") and p.get("amt") == "Bürgermeister" and sp.get(p["partei"], 0) > 0:
+            p["amt"] = None; p["kein_kommunal"] = True
+            s.melde(f"{p['name']} gibt das Bürgermeisteramt ab und geht in die nationale Politik")
+            from . import kommunal as _KO
+            r = next((r_ for r_, b in (getattr(s, "buergermeister", {}) or {}).items() if b and b.get("name") == p["name"]), None)
+            if r: _KO.neuer_buergermeister(s, r, p["partei"])
+
 def rat(s):
     """v338 (Lücke 41) Parteien mit religiösem Rat, zum Start Shas, UTJ und als Ausnahme Ra'am. Der Rat hängt an der Partei.
     Für die Wähler zählt dazu jede Partei, in der ein Politiker mit eigenem Rabbiner ist (geistige Führung, siehe rabbiner)."""
@@ -592,8 +698,10 @@ def chef_wechsel(s, partei, alt, neu_):
     """v338 (Lücke 41) Der neue Chef übernimmt das Amt des alten. Gruppen, die weder Milieu noch Anteil des Neuen teilen, +15 Groll.
     Wechsel beim Ministerpräsidenten löst eine Nachverhandlung aus."""
     if alt and alt.get("amt") and alt["amt"] not in ("Staatspräsident",):
-        if neu_.get("amt") == "Bürgermeister": s.melde(f"{neu_['name']} gibt das Bürgermeisteramt ab und geht in die nationale Politik")
-        neu_["amt"], alt["amt"] = alt["amt"], None
+        if neu_.get("amt") == "Bürgermeister" and "chefwahl_alle" not in _AUS: pass   # 154 (BJ) er bleibt Bürgermeister bis zum Einzug in die Knesset, der Alte behält sein Amt (S)
+        else:
+            if neu_.get("amt") == "Bürgermeister": s.melde(f"{neu_['name']} gibt das Bürgermeisteramt ab und geht in die nationale Politik")
+            neu_["amt"], alt["amt"] = alt["amt"], None
     f = FRAKTION_DER_PARTEI.get(partei)
     if f:
         kurz = {"pragmatisch": "prag", "prinzipientreu": "prinz", "kompromisslos": "kompr"}[neu_["anteil"]]
@@ -611,15 +719,24 @@ def chef_wechsel(s, partei, alt, neu_):
 def nachfolge(s, partei, rnd, alt=None):
     # Der Zurückgetretene oder Gestürzte tritt nicht zu seiner eigenen Nachfolge an. Vorher nahm die Nachfolge ihn wieder, weil er nicht
     # mehr Chef war und den höchsten Politikerwert hatte („Herzog tritt nach der Niederlage zurück“, direkt danach „Herzog wird Chef“)
-    ps = sorted([p for p in aktive(s, partei) if not p["chef"] and p is not alt and not (p.get("sperre_bis") and s.datum.isoformat() < p["sperre_bis"])], key=lambda p: -pw(p))
+    ps = sorted([p for p in aktive(s, partei) if not p["chef"] and p is not alt and not (p.get("sperre_bis") and s.datum.isoformat() < p["sperre_bis"])
+                 and not p.get("tritt_nicht_an")], key=lambda p: -pw(p))
     if not ps:
         if alt is not None and not alt.get("chef") and alt.get("status") == "aktiv" and alt.get("partei") == partei: alt["chef"] = True   # niemand sonst da, er bleibt
         return
     alt = alt or next((x for x in s.politiker if x.get("partei") == partei and x.get("chef")), None)
-    if partei in rat(s) or A.TYP.get(partei) == "Personen" or len(ps) == 1: neu_ = ps[0]   # v338 Rat oder Personenpartei, höchster Politikerwert
+    if "chefwahl_alle" in _AUS:   # alte Regel zum Vergleich, die zwei mit dem höchsten Politikerwert, mit Rat der höchste
+        if partei in rat(s) or A.TYP.get(partei) == "Personen" or len(ps) == 1: neu_ = ps[0]
+        else:
+            neu_ = ps[1] if abstimmung(s, partei, ps[0], ps[1], rnd, abzug=False) else ps[0]
+            _v_ = ps[0] if neu_ is ps[1] else ps[1]; groll_person(_v_, neu_["name"], 15 * UEBERG[_v_["typ"]] * ANTF[_v_["anteil"]])
+    elif A.TYP.get(partei) == "Personen": neu_ = max(ps, key=lambda p: zustimmung(p, None, None, partei=partei))   # der Gründer ist weg, der Angesehenste folgt
     else:
-        neu_ = ps[1] if abstimmung(s, partei, ps[0], ps[1], rnd, abzug=False) else ps[0]
-        _v_ = ps[0] if neu_ is ps[1] else ps[1]; groll_person(_v_, neu_["name"], 15 * UEBERG[_v_["typ"]] * ANTF[_v_["anteil"]])   # v338 (Lücke 230)
+        # 154 (BJ) alle treten an, gewertet nach AJ, mit Rat entscheidet der Rat nach demselben Maß
+        neu_, ant_ = vorsitzwahl(s, partei, ps, rnd)
+        if partei not in rat(s) and len(ps) > 1:
+            _v_ = max((p for p in ps if p is not neu_), key=lambda p: ant_.get(p["name"], 0.0))   # der Zweite der ersten Runde (Lücke 230)
+            groll_person(_v_, neu_["name"], 15 * UEBERG[_v_["typ"]] * ANTF[_v_["anteil"]])
     if alt: alt["chef"] = False
     neu_["chef"] = True; s.melde(f"{neu_['name']} wird Chef von {partei}")
     chef_wechsel(s, partei, alt, neu_)
@@ -634,6 +751,11 @@ def chef_nach_wahl(s, rnd):
         ch = chef(s, partei)
         if partei in rat(s):
             ps = sorted([q for q in aktive(s, partei) if not _gesperrt(s, q)], key=lambda p: -pw(p))   # v338 (Lücke 187)
+            if "chefwahl_alle" not in _AUS and ps:   # 154 (BJ) der Rat wertet nach AJ und Nähe, nicht nach dem Politikerwert
+                ps = [q for q in ps if not q.get("tritt_nicht_an")] or ps
+                ps.sort(key=lambda p: -rat_wert(s, partei, p))
+                # der Rat tauscht einen Chef nur gegen einen, der klar vorn liegt, mehr als 5 Punkte (S, die Spanne des Zufalls bei den Mitgliedern)
+                if ch in ps and rat_wert(s, partei, ps[0]) <= rat_wert(s, partei, ch) + RAT_VORSPRUNG: ps.remove(ch); ps.insert(0, ch)
             if ps and ch is not ps[0]:
                 if ch: ch["chef"] = False
                 ps[0]["chef"] = True; s.melde(f"Der Rat setzt {ps[0]['name']} an die Spitze von {partei}"); chef_wechsel(s, partei, ch, ps[0])
@@ -697,21 +819,25 @@ def herausforderungen(s, rnd):
         schwach = bil < 0 or _BLs.umfrage_schwach(s, partei)   # auch nach Umfragen (Folgeauftrag zu v9, Punkt 6)
         kand = sorted([q for q in aktive(s, partei) if not _gesperrt(s, q) or q is ch], key=lambda p: -pw(p))   # v338 (Lücke 187) Gesperrte fordern nicht heraus
         favorit = next((p for p in kand if p is not ch), None)
-        for p in kand:
-            if p is ch: continue
+        def _will(p):
+            """Chance je 4 Wochen, mit der dieser Politiker den Chef herausfordert, 0, wenn er nicht will oder wartet."""
             w = p.get("wartet")
-            if w is True or (isinstance(w, int) and w >= nw): continue       # wartet bis zur nächsten Wahl
-            t = p["typ"]; q = 0.0
-            if t == "Egoist" and p["bek"] >= 0.8 * ch["bek"] and (schwach or ch["bel"] < p["bel"]): q = .25
+            if p is ch or w is True or (isinstance(w, int) and w >= nw) or p.get("tritt_nicht_an"): return 0.0
+            t = p["typ"]
+            if t == "Egoist" and p["bek"] >= 0.8 * ch["bek"] and (schwach or ch["bel"] < p["bel"]): return .25
             # Entscheidung N (Folgeauftrag zu v12). Ist der Chef schwach, reicht dem Volkstribun wie Egoist und Karrierist, dass er
             # beliebter ist als der Chef, sonst 10 Punkte über ihm. Vorbild Peretz 2017. Schalter KT_AUS=tribun_schwach
-            elif t == "Volkstribun" and (p["bel"] >= ch["bel"] + 10 or (schwach and p["bel"] > ch["bel"] and "tribun_schwach" not in W._os_aus())): q = .10
-            elif t == "Überzeugter" and p["groll_partei"].get(partei, 0) >= 60 and p["bek"] >= 50: q = .10
-            elif t == "Karrierist" and (schwach or ch["bel"] < p["bel"]) and p is favorit and pw(p) >= 0.8 * pw(ch): q = .15
-            elif t == "Strippenzieher" and p["bek"] >= 40:
+            if t == "Volkstribun" and (p["bel"] >= ch["bel"] + 10 or (schwach and p["bel"] > ch["bel"] and "tribun_schwach" not in W._os_aus())): return .10
+            if t == "Überzeugter" and p["groll_partei"].get(partei, 0) >= 60 and p["bek"] >= 50: return .10
+            if t == "Karrierist" and (schwach or ch["bel"] < p["bel"]) and p is favorit and pw(p) >= 0.8 * pw(ch): return .15
+            if t == "Strippenzieher" and p["bek"] >= 40:
                 f = FRAKTION_DER_PARTEI.get(partei); grs = gruppen(f) if f else []
                 ges = sum(w_ for _, _, w_ in grs) or 1
-                if sum(w_ for m, a, w_ in grs if s.gruppen_groll.get((f, m, a), 0) >= 40) >= ges / 2: q = .15
+                if sum(w_ for m, a, w_ in grs if s.gruppen_groll.get((f, m, a), 0) >= 40) >= ges / 2: return .15
+            return 0.0
+        for p in kand:
+            if p is ch: continue
+            t = p["typ"]; q = _will(p)
             if not (q and rnd.random() < 1 - (1 - q) ** 0.25): continue   # v338 (Lücke 124) je Woche
             s.ruhe_bis[partei] = s.datum + datetime.timedelta(days=365)
             if A.TYP.get(partei) == "Personen" or partei in rat(s):
@@ -724,15 +850,24 @@ def herausforderungen(s, rnd):
                     groll_person(p, ch["name"], 30 * UEBERG[p["typ"]] * ANTF[p["anteil"]])   # v338 (Lücke 139) mit seinen Faktoren
                     s.melde(f"{p['name']} verlangt eine Wahl des Vorsitzes von {partei}, {ch['name']} lehnt ab")
                 break
-            gew = abstimmung(s, partei, ch, p, rnd)
-            s.__dict__.setdefault("herausf_log", []).append((s.datum.isoformat(), partei, p["name"], t, ch["name"], bool(schwach), round(p["bel"]), round(ch["bel"]), bool(gew)))   # nur Messung
-            if not gew: p["niederlage_gegen"] = ch["name"]
+            if "chefwahl_alle" in _AUS:
+                feld = [ch, p]; sieger = p if abstimmung(s, partei, ch, p, rnd) else ch
+            else:
+                # 154 (BJ) kommt es zur Wahl, treten alle an, die es nach ihrem Typ wollen (gebaut und markiert, Entscheidung offen).
+                # Vorbild Arbeitspartei 2017, fünf Kandidaten, der Amtsinhaber Herzog schied in der ersten Runde aus
+                feld = [ch, p] + [x for x in kand if x is not ch and x is not p and _will(x) > 0]
+                sieger, _ant = vorsitzwahl(s, partei, feld, rnd, amt=ch)
+            gew = sieger is not ch
+            s.__dict__.setdefault("herausf_log", []).append((s.datum.isoformat(), partei, p["name"], t, ch["name"], bool(schwach), round(p["bel"]), round(ch["bel"]), bool(gew), sieger["name"], len(feld)))   # nur Messung
+            for x in feld:
+                if x is ch or x is sieger: continue
+                x["wartet"] = nw; groll_person(x, sieger["name"], 30 * UEBERG[x["typ"]] * ANTF[x["anteil"]])   # v338 (Lücke 230)
+                if not gew: x["niederlage_gegen"] = ch["name"]; groll_person(ch, x["name"], 30 * UEBERG[ch["typ"]] * ANTF[ch["anteil"]])
             if gew:
-                ch["chef"] = False; p["chef"] = True; groll_person(ch, p["name"], 30 * UEBERG[ch["typ"]] * ANTF[ch["anteil"]])   # v338 (Lücke 230)
-                s.melde(f"{p['name']} stürzt {ch['name']} als Chef von {partei}"); chef_wechsel(s, partei, ch, p)
+                ch["chef"] = False; sieger["chef"] = True; groll_person(ch, sieger["name"], 30 * UEBERG[ch["typ"]] * ANTF[ch["anteil"]])   # v338 (Lücke 230)
+                s.melde(f"{sieger['name']} stürzt {ch['name']} als Chef von {partei}" + (f" (herausgefordert von {p['name']})" if sieger is not p else "")); chef_wechsel(s, partei, ch, sieger)
                 ch["wartet"] = nw
             else:
-                groll_person(p, ch["name"], 30 * UEBERG[p["typ"]] * ANTF[p["anteil"]]); groll_person(ch, p["name"], 30 * UEBERG[ch["typ"]] * ANTF[ch["anteil"]]); p["wartet"] = nw   # v338 (Lücke 230)
                 s.melde(f"{p['name']} fordert {ch['name']} heraus und verliert")
             break
 
