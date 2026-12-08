@@ -21,7 +21,7 @@
 | 10 | Umfragen 2017 | Yesh Atid 15 bis 17, Union 13 bis 14, Likud 25 bis 26 (echt 24 bis 27, 10 bis 13, 22 bis 26) | Yesh Atid zu niedrig, Union zu hoch |
 | 11 | Tkuma bei den Kompromisslosen | 35,6 zu 43,8 gegen das Jüdische Heim, Prüfung grün (Grenze 10) | Nähe und Bindung gleich, es entscheidet der Kandidat (Bennett gegen Ariel 0,07), belassen |
 | 12 | Nationaler Rand der Ultraorthodoxen (168) | ohne Rat wählen 1,2 bis 5,1 % (echt 4 bis 7 %) | zur Hälfte erreicht |
-| 13 | Zehut (172) | kein Sitz in 35 von 36 Läufen | offen |
+| 13 | Zehut (172) | 0,25 bis 0,35 % im ganzen Lauf, auch im Wahlkampf (echt 2,74 %). Das Thema wirkt nicht, Zehut fällt bei fast allen Gruppen aus der Vorauswahl | Frage CL |
 | 14 | Mäßigung vor der Wahl (169) | im Verlauf nicht ausgewertet | offen |
 | 15 | Altlast (171) | Größe geeicht, nicht aus einer Regel | Frage CF |
 | 16 | Erste Wahl 2019 | in 28 von 36 Läufen, nie vor dem 1. Juli (echt 9. April, vorgezogen) | Lieberman Austritt 2018 nicht untersucht |
