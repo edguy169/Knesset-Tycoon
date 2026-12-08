@@ -475,7 +475,10 @@ def zustimmung(p, m, a_kurz, groll=0.0, stripp=False, partei=None):
     # Folgeauftrag zu v16, Z b (von Pascal entschieden, AJ, 7. Dezember 2026). In der Abstimmung der eigenen Partei zählen Ermittlung
     # und Anklage nicht und die Abnutzung im Amt nicht. Vorbild Likud 2019, Netanyahu 72 % trotz Anklage. Schalter zum Vergleich
     # KT_AUS=partei_recht und KT_AUS=partei_abnutzung
-    bel_ = p["bel"] - (p.get("ruhe_recht", 0.0) if "partei_recht" not in _AUS else 0.0) + (p.get("abnutzung", 0.0) if "partei_abnutzung" not in _AUS else 0.0)
+    # 194 (Berichtigung zu 133, 8. Dezember 2026). 133 nimmt die Stöße aus Ermittlung, Anklage, Einstellung und Freispruch aus dieser
+    # Abstimmung aus. Abgezogen wurde nur das Viertel, das in den Ruhewert geht, die übrigen drei Viertel zählten weiter, bis sie
+    # abgeklungen waren (nach einer Anklage 7,5 Punkte). Jetzt zählt der ganze Stoß nicht. Schalter KT_AUS=partei_recht_stoss
+    bel_ = p["bel"] - ((p.get("ruhe_recht", 0.0) + (p.get("stoss_recht", 0.0) if "partei_recht_stoss" not in _AUS else 0.0)) if "partei_recht" not in _AUS else 0.0) + (p.get("abnutzung", 0.0) if "partei_abnutzung" not in _AUS else 0.0)
     ans_ = 50 + (bel_ - 50) * p["bek"] / 100 if "ansehen_bek" not in W._os_aus() else bel_
     wert_ = pw(p) if "vorsitz_wert" in W._os_aus() else (p["bek"] + 3 * ans_) * 5 / 4
     # Entscheidung AE (Folgeauftrag zu v16). Gleiches Milieu 10 und gleicher Anteil 5 Punkte statt 20 und 10 (S), seit 106 zählt die

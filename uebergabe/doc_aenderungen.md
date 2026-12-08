@@ -2696,3 +2696,15 @@ Warum. Aufgeschlüsselt (v183, 36 Läufe, uebergabe/diag/cs_cv_auswertung.py). N
 
 Keine Änderung am Doc. Die Zuordnung Partei zu Wählermischung beim Ereignis Listen blieb über das Spielende hinaus stehen, die Mischungen selbst werden für jedes neue Spiel zurückgesetzt. Im zweiten Spiel eines Prozesses stürzte das Ereignis Listen ab, sobald eine neue Partei gleichen Namens vor ihrer ersten Wahl verhandelte (tests/test_groll_quelle.py, Partei Barak, sichtbar geworden, seit neue Parteien erst kurz vor dem Ereignis Listen entstehen). Der Verlaufstest war nicht betroffen (ein Spiel je Prozess).
 
+## 194 In der Abstimmung der eigenen Partei zählt der ganze Stoß aus einem Verfahren nicht (Berichtigung zu 133, 8. Dezember 2026)
+
+Keine Änderung am Text von 133 („Stöße aus Ermittlung, Anklage, Einstellung und Freispruch und die Abnutzung im Amt zählen in dieser Abstimmung nicht“). Der Code zog nur das Viertel des Stoßes ab, das in den Ruhewert geht. Die übrigen drei Viertel zählten weiter, bis sie abgeklungen waren, nach einer Anklage 7,5 Punkte Beliebtheit. Jetzt wird der ganze Stoß verbucht und klingt mit der Rückkehr zum Ruhewert ab.
+
+Warum. Gemessen (uebergabe/diag/netanyahu_beliebtheit.py, Lauf 4). Anklage am 25. April 2022, Beliebtheit 45 auf 35, Sturz am 27. Juni 2022. Von den 11 Stürzen in v184 fallen 8 in die Zeit unter Ankündigung oder Anklage. Vorbild wie in 133, Vorwahl des Likud am 26. Dezember 2019, einen Monat nach der Anklage, Netanyahu 72,5 %. Schalter KT_AUS=partei_recht_stoss.
+
+## Nachtrag zu 183, Halbwertszeit des Neuheitsbonus sechs Monate (Vorgabe von Pascal zu CP vom 8. Dezember 2026, 11:01 Uhr)
+
+In 183 Suchen „Halbwertszeit drei Monate“. Ersetzen „Halbwertszeit sechs Monate“.
+
+Warum. Pascals Vorgabe war, fällt Gantz bis zur Wahl deutlich ab, sechs Monate. Gemessen v184 mit drei Monaten (20 Läufe mit Partei Gantz). Beim Ereignis Listen 9 bis 16 % der Stimmen, roh 13 bis 23 Sitze (Mitte 18), an der Wahl allein 6 bis 19 Sitze (Mitte 11). Yesh Atid erholt sich in derselben Zeit, die Sammlung hinter dem Herausforderer teilt sich auf Gantz, Yesh Atid und die Arbeitspartei. Seit 192 liegen zwischen Gründung und Wahl 17 bis 18 Wochen, vom Bonus bleiben mit drei Monaten 38 %, mit sechs Monaten 62 %. Offen bleibt die Gegenprobe Neue Hoffnung (15 bis 21 Sitze im Dezember 2020, 6 an der Wahl im März 2021), die mit sechs Monaten nicht aus dem Verfall allein kommt. Messgröße KT_NEU_HALB.
+

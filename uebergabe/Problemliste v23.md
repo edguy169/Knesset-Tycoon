@@ -1,6 +1,23 @@
-# Problemliste v23 (Stand 8. Dezember 2026, 12:30 Uhr, letzter Verlauf im Standard v177, 36 Läufe, 1195 Sekunden, Variante v179 mit Sperre und Vorschlag CR 1260 Sekunden)
+# Problemliste v23 (Stand 8. Dezember 2026, 15:40 Uhr, letzter Verlauf im Standard v186, 36 Läufe, 1182 Sekunden bei laufender Nebenmessung, Varianten v185 und v187 mit Vorschlag CX)
 
-## Kritisch (Stand 12:30 Uhr)
+## Kritisch (Stand 15:40 Uhr)
+
+| Nr | Problem | Zahl (v186) | Ursache, gemessen | Stand |
+| --- | --- | --- | --- | --- |
+| 1 | Fünf Wahlen 2019 bis 2022 | 1 Lauf mit 5, 1 mit 4 | Das Patt entsteht fast nur, wenn Netanyahu an der Wahl unter Ankündigung oder Anklage steht (7 von 27 Läufen). Ohne tritt die Mitte in 15 von 20 Läufen in seine Regierung ein. In 9 Läufen ist die Ermittlung bis dahin eingestellt (Regel 157, die Hälfte) | Frage CY, hinter Schalter, Messung folgt |
+| 2 | Mittepartei über 30 Sitze | 3 von 36 | Gantz ist beim Ereignis Listen in 15 von 21 Läufen um mindestens 30 % größer als Yesh Atid, die Liste entsteht in 7. Lapid verliert die Spitze (minus 10) und gewinnt 1 bis 2 Sitze, die Chance zu regieren steigt kaum (6 auf 8 %). Bis zur Wahl verliert Yesh Atid allein 3,3 Sitze, die Schätzung der Parteien sieht das nicht | Frage CX, Variante v187 läuft |
+| 3 | Likud ab 2019 | Mitte 26, 25, 24, 23, 22 (echt 35, 32, 36, 30, 32), alle fünf außerhalb des Bands | Mit sechs Monaten Halbwertszeit bleiben Gantz (allein 17), Bennett (5 bis 20) und Sa'ar (5 bis 22) groß. Mit drei Monaten (v184) war nur 2020 außerhalb. Echt fielen Bennett und Zehut 2019 unter die Hürde, im Spiel nie | offen, Abwägung im Bericht |
+| 4 | Netanyahu gestürzt | 8 von 36 (ok), v184 11 (rot) | Nicht das Urteil. Sturz nach einer Wahl ohne Amt oder unter Anklage. 133 galt nur für ein Viertel des Stoßes, berichtigt (194). Die Zahl schwankt zwischen den Ständen um die Grenze 9 | beobachten |
+| 5 | Arabische Listen | 2019a 12, 2020 12, 2021 14, 2022 15, 2026 14 (echt 10, 15, 10, 10, 19) | wie bisher | offen |
+| 6 | Laufzeit | 1182 Sekunden mit Nebenmessung, 1154 ohne (v183) | knapp unter der Grenze | saubere Messung mit dem nächsten Stand |
+| 7 | Startwahl | Block 60 bis 62 in 33 von 36 | unverändert | Eichung der Listen nach dem letzten Stand prüfen |
+| 8 | Frühe Wahl bis Mitte 2018 | 7 von 31 | wie bisher (Shas und UTJ fliegen, Bestätigung scheitert 2016) | offen |
+| 9 | Union 2019 | 11 Sitze (echt 6) | wie bisher | offen |
+| 10 | Rechter Block 2022 | Mitte 54,5 (echt 64) | folgt aus 3 | offen |
+| 11 | Barak mit Yisrael Beiteinu auf einer Liste | 12 Läufe | Russischsprachige als zweites Zielmilieu von Barak, das Gespräch prüft bei den beiden nur die Achse Religion, der Egoist rechnet die Spitze dreifach | noch kein Vorschlag |
+| 12 | Gegenprobe Neue Hoffnung | Sa'ar allein 5 bis 22 Sitze | echt 15 bis 21 in Umfragen, 6 an der Wahl. Mit sechs Monaten kommt der Absturz nicht aus dem Verfall | offen |
+
+## Kritisch (Stand 12:30 Uhr, zum Vergleich)
 
 | Nr | Problem | Zahl | Ursache, gemessen | Stand |
 | --- | --- | --- | --- | --- |

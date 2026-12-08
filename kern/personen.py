@@ -41,7 +41,10 @@ _SPIEL = [None]
 def _bel_recht(p, d):
     """Folgeauftrag zu v16, Z b (Vorschlag, Entscheidung offen). Stöße aus Ermittlung, Anklage, Einstellung und Freispruch werden
     zusätzlich in p["ruhe_recht"] verbucht (Teil im Ruhewert), damit die Abstimmung der eigenen Partei sie weglassen kann."""
-    r0 = p.get("ruhe", p["bel"]); _bel(p, d); p["ruhe_recht"] = p.get("ruhe_recht", 0.0) + p.get("ruhe", p["bel"]) - r0
+    r0 = p.get("ruhe", p["bel"]); b0 = p["bel"]; _bel(p, d); p["ruhe_recht"] = p.get("ruhe_recht", 0.0) + p.get("ruhe", p["bel"]) - r0
+    # 194 (Berichtigung zu 133). Der Stoß selbst wird auch verbucht, nicht nur sein Viertel im Ruhewert. Dieser Teil klingt mit der
+    # Rückkehr zum Ruhewert ab (kern/beliebtheit.py)
+    p["stoss_recht"] = p.get("stoss_recht", 0.0) + (p["bel"] - b0) - (p.get("ruhe", p["bel"]) - r0)
 
 def _in_regierung(s, p):
     from .regierung import _V as _V_
@@ -64,7 +67,8 @@ def _ziele(partei): return W._mm.ZIELMILIEUS.get(partei, []) if hasattr(W, "_mm"
 ALTLAST = ("Benjamin Netanyahu", "Aryeh Deri")
 ALTLAST_JAHR = 0.3   # (S)
 import os as _os_e; ERM_MP = float(_os_e.environ.get("KT_ERM_MP", "5"))   # (S)
-import os as _os_p; _AUS_P = set(filter(None, _os_p.environ.get("KT_AUS", "").split(",")))
+import os as _os_p; _AUS_P = set(filter(None, _os_p.environ.get("KT_AUS", "").split(","))); _AN_P = set(filter(None, _os_p.environ.get("KT_AN", "").split(",")))
+ALTLAST_EINGESTELLT = 0.2   # (S) nur mit KT_AN=altlast_anklage
 def skandale(s, rnd):
     from . import land as LD
     for p in aktive(s):
@@ -79,7 +83,7 @@ def skandale(s, rnd):
         # 157 (BG, von Pascal entschieden) Altlast aus den Startdaten. Die Taten liegen vor 2015, offen ist nur, wann sie auffallen.
         # Chance 30 % im Jahr (S), danach läuft das Verfahren nach den normalen Regeln. Schalter KT_AUS=altlast
         if p.get("altlast", p["name"] in ALTLAST) and "altlast" not in _AUS_P:
-            if rnd.random() < wochen_chance(ALTLAST_JAHR): p["altlast"] = False; ermittlung(s, p, rnd)
+            if rnd.random() < wochen_chance(ALTLAST_JAHR): p["altlast"] = False; p["altlast_verfahren"] = True; ermittlung(s, p, rnd)
             continue
         amt = 4 if MINISTER(p) else (2 if p.get("amt") == "Bürgermeister" else 1)
         if rnd.random() < wochen_chance(0.005 * amt * r): ermittlung(s, p, rnd)
@@ -89,7 +93,11 @@ def skandale(s, rnd):
         if not p: s.verfahren.remove(v); continue
         if s.datum.isoformat() < v[2]: continue
         if v[1] == "Ermittlung":
-            if rnd.random() < .5:
+            # Frage CY (Vorschlag, Entscheidung offen, Standard aus, KT_AN=altlast_anklage). Eine Altlast sind echte Taten aus den
+            # Startdaten. Ihre Ermittlung wird nur zu einem Fünftel eingestellt (S) statt zur Hälfte wie eine gewöhnliche
+            ein_ = ALTLAST_EINGESTELLT if (p.get("altlast_verfahren") and "altlast_anklage" in _AN_P) else .5
+            if rnd.random() < ein_:
+                p["altlast_verfahren"] = False
                 _bel_recht(p, 5); s.verfahren.remove(v); s.melde(f"Ermittlung gegen {p['name']} eingestellt"); lauf(s, p, "Ermittlung eingestellt")
             elif "ankuendigung" in _AUS_P: anklage(s, p, v, rnd)
             else:

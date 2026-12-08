@@ -1,5 +1,73 @@
 # Bericht Fable v23 (7. Dezember 2026, Folgeauftrag zu Bericht v22, Zwischenbericht, wird nach jedem Schritt fortgeschrieben)
 
+## Stand 8. Dezember, 15:40 Uhr (deine Antworten von 13:53 Uhr)
+
+Standard ist jetzt v186 (36 Läufe, 1182 Sekunden bei laufender Nebenmessung). Feste Tests grün. Der Zwischenstand, den ich mit „15:10 Uhr“ überschrieben habe, ging gegen 14:45 Uhr raus.
+
+### Das Kritische zuerst
+
+1. Der Likud liegt ab 2019 in allen fünf Wahlen unter dem Band (Mitte 26, 25, 24, 23, 22, echt 35, 32, 36, 30, 32). Mit drei Monaten Halbwertszeit (v184) war es nur 2020. Die sechs Monate folgen deiner Vorgabe zu CP und halten Gantz bis zur Wahl (allein Mitte 17 statt 10,5 Sitze), sie halten aber auch Bennett (5 bis 20) und Sa'ar (5 bis 22) groß, und das kostet den Likud.
+2. Die gemeinsame Liste von Gantz und Yesh Atid entsteht in 7 von 21 Läufen, obwohl Gantz beim Ereignis Listen in 15 Läufen um mindestens 30 % größer ist. Lapids Rechnung in drei Läufen zerlegt. Er verliert die Spitze (minus 10), gewinnt 1 bis 2 Sitze (plus 3 bis 4) und fast nichts beim Amt, weil die Liste die Chance zu regieren kaum hebt (6 auf 8 %). Bis zur Wahl verliert Yesh Atid dann im Mittel 3,3 Sitze, das sieht die Schätzung der Parteien nicht (Frage CX, Variante läuft).
+3. An der ersten Wahl 2019 steht Netanyahu nur in 7 von 27 Läufen unter Ankündigung oder Anklage, in 9 ist die Ermittlung eingestellt, in 7 läuft sie noch, in 3 hat sie nicht begonnen. Ohne Anklage tritt die Mitte in 15 von 20 Läufen in seine Regierung ein, mit Anklage in 2 von 7. Das Patt entsteht fast nur mit Anklage (Lauf 32, fünf Wahlen von September 2019 bis Dezember 2021, dreimal keine Regierung). Dazu Frage CY.
+4. Barak steht in 12 Läufen irgendwann auf einer Liste mit Yisrael Beiteinu, zum Teil an der Spitze. Ursache gemessen (Lauf 30). Barak bekommt nach der Regel für Personenparteien die Russischsprachigen als zweites Zielmilieu, das Gespräch prüft nur Achsen mit Gewicht zusammen ab 5, bei den beiden nur Religion (minus 60 und minus 70). Sicherheit (10 gegen 75) und Freiheit (minus 40 gegen 60) werden nicht geprüft. Der Egoist Barak rechnet die Spitze dreifach (44 Punkte), der Strippenzieher Lieberman gibt sie ab. Noch kein Vorschlag.
+5. Beim Bauen gefunden und behoben. Im zweiten Spiel desselben Prozesses stürzte das Ereignis Listen ab, wenn eine neue Partei gleichen Namens vor ihrer ersten Wahl verhandelte (ein fester Test wurde rot). Der Verlaufstest war nicht betroffen.
+
+### Vergleich
+
+| Größe | v181 | v183 (CR, CV, CS) | v184 (dazu Dauer bis zum Urteil) | v185 (v184 mit CX) | v186 (v184, sechs Monate, 194) |
+|---|---|---|---|---|---|
+| Werte außerhalb des Bands | 9 | 10 | 6 | 9 | 11 |
+| Dauer in Sekunden | 1222 | 1154 | 1244 (Tests nebenher) | 1321 (Messungen nebenher) | 1182 (Messung nebenher) |
+| Likud erste Wahl 2019, Mitte (echt 35) | 24 | 27 | 29 | 28,5 | 26 |
+| Netanyahu gestürzt (Grenze 9) | 8 | 8 | 11 | 9 | 8 |
+| Mittepartei über 30 (Läufe) | 0 | 1 | 0 | 3 | 3 |
+| Läufe mit 4, mit 5 oder mehr Wahlen 2019 bis 2022 | 0, 1 | 0, 0 | 0, 1 | 0, 1 | 1, 1 |
+| Gantz allein an der Wahl, Mitte | 8 | 9 | 10,5 | 11 | 17 |
+| Liste Gantz mit Yesh Atid (Läufe) | 9 | 8 | 7 | 7 | 7 |
+| Regierung ohne Likud | 8 | 11 | 9 | 9 | 10 |
+| Frühe Wahl bis Mitte 2018, Block ab 61 | 7 von 31 | 7 von 31 | 7 von 31 | 7 von 31 | 7 von 31 |
+| Startwahl, Block 60 bis 62 | 33 von 36 | 33 von 36 | 33 von 36 | 33 von 36 | 33 von 36 |
+
+Außerhalb des Bands in v186. Arabische Listen 2019a, 2020, 2021, 2022, 2026, Likud 2019a, 2019b, 2020, 2021, 2022, rechter Block 2022.
+
+### Stand je Punkt
+
+| Punkt | Stand |
+|---|---|
+| 1 CR | im Standard (190). Überstimmter Minister im eigenen Ressort, minus 30 |
+| 2 CU | als deine Entscheidung eingetragen (189) |
+| 3 CS | gebaut (192). Die Probeumfrage rechnet mit dem Rest des Neuheitsbonus am Wahltag. Wer einen Bonus hätte und rechnet, gründet oder geht erst in den letzten 2 Wochen vor dem Ereignis Listen (S), Überzeugte und Abgänge aus Kränkung warten nicht. Gemessen, Gantz gründet in allen Läufen 7 oder 14 Tage vor dem Ereignis Listen, Bennett geht in den Läufen mit vorgezogener Wahl in den zwei Wochen nach dem Beschluss |
+| 4 CV | gebaut (191), Ankündigung 6 bis 12 Monate (S), Abzug 60 ab der Ankündigung. Unter Ankündigung oder Anklage tritt die Mitte an der ersten Wahl 2019 in 5 von 27 Läufen in eine Regierung Netanyahu ein (v183, v184, v186 zusammen), ohne in 44 von 60 |
+| 5 CT | Bennett allein 5 bis 20 Sitze (Mitte 7), in 1 von 23 Läufen nicht im Ergebnis. Offen, hängt an der Mitte und am Likud |
+| 6 | aufgeschlüsselt, Dauer bis zum Urteil geeicht (193), Abstimmung der eigenen Partei berichtigt (194) |
+
+### Punkt 6, wie Netanyahu als Chef des Likud endet (36 Läufe je Stand)
+
+| Ende | v183 (Urteil nach 2 bis 4 Jahren) | v184 (1 bis 10 Jahre) | v186 (dazu 194, sechs Monate) |
+|---|---|---|---|
+| Verurteilung | 15 | 6 | 10 |
+| Tod | 6 | 1 | 7 |
+| Sturz | 6 | 11 | 8 |
+| bleibt bis 2026 | 9 | 18 | 11 |
+
+Die Prüfung zählt nur Stürze, das Urteil nahm ihn aber in 15 Läufen aus dem Spiel, meist 2020 bis 2024, echt gibt es sieben Jahre nach der Anklage keins. Deshalb die Eichung (Frage CW). Die Zahlen schwanken zwischen den Ständen stark, weil jede Änderung die Würfel verschiebt (Tod 1 bis 7). Von den 11 Stürzen in v184 kamen 6 direkt nach einer Wahl, nach der der Likud das Amt verlor, 8 unter Ankündigung oder Anklage. Beim Nachmessen an Lauf 4 fiel auf, dass 133 („Stöße aus Ermittlung und Anklage zählen in der Abstimmung der eigenen Partei nicht“) nur für das Viertel des Stoßes galt, das in den Ruhewert geht. Berichtigt (194).
+
+### Kampagne der Mitte, vom Ereignis Listen bis zur Wahl (Läufe, in denen Gantz und Yesh Atid getrennt antreten)
+
+| Stand | Gantz | Yesh Atid | Arbeitspartei oder Union | Likud |
+|---|---|---|---|---|
+| v184, drei Monate | minus 5,5 Sitze | minus 2,8 | plus 2,9 | plus 6 bis 13 |
+| v186, sechs Monate | minus 0,3 | minus 3,3 | plus 1,8 | plus 4,7 |
+
+Mit drei Monaten verlor Gantz im Wahlkampf ein Drittel, das war der Anlass für die sechs Monate. Die Sammlung hinter dem Regierungschef kommt beim Likud an, die hinter dem Herausforderer gleicht bei Gantz gerade den Verfall des Bonus aus.
+
+### Fragen an dich (ich arbeite weiter)
+
+- **CW (eingebaut, an, dein Auftrag aus Punkt 6).** Von der Anklage bis zum Urteil 1 bis 10 Jahre statt 2 bis 4, kurze Verfahren häufiger, die Hälfte unter 3,2 Jahren. Echte Fälle Lieberman etwa 1 Jahr, Katsav knapp 2, Olmert 2,2 und knapp 3, Deri etwa 6, Netanyahu über 7 ohne Urteil. Vorschlag ja.
+- **CX (hinter Schalter, aus).** Beim Ereignis Listen schätzen die Parteien die Wahl laut Doc (25) mit der Regel der Wähler. Die Wähler rechnen seit 176 mit der Koordination im Lager, die Schätzung der Parteien noch mit der alten Regel. Mit drei Monaten Halbwertszeit änderte die Umstellung nichts an der Liste (v185, 7 Läufe). In Lauf 17 mit sechs Monaten hebt sie Lapids Summe von minus 13,2 auf minus 9,5 und die Liste entsteht. Variante mit sechs Monaten läuft (v187). Vorschlag folgt mit der Messung.
+- **CY (hinter Schalter, aus).** Eine Altlast sind echte Taten aus den Startdaten. Nach 157 wird ihre Ermittlung wie jede zur Hälfte eingestellt, bei Netanyahu bis zur ersten Wahl 2019 in 9 von 27 Läufen. Vorschlag, die Ermittlung einer Altlast wird nur zu einem Fünftel eingestellt (S). Vorbilder Netanyahu (alle drei Fälle angeklagt) und Deri (Vergleich 2022). Messung folgt.
+- **Halbwertszeit sechs Monate.** Nach deiner Vorgabe eingebaut. Der Preis steht oben unter 1. Wenn dir der Likud wichtiger ist als Gantz allein, sind drei Monate der bessere Stand, die Liste entsteht in beiden gleich selten.
+
 ## Stand 8. Dezember, 11:45 Uhr (deine Antworten von 8:49 und 11:01 Uhr)
 
 Das Kritische zuerst.

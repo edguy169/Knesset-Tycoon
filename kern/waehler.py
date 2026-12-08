@@ -611,7 +611,10 @@ NEU_BONUS = float(os.environ.get("KT_NEU_BONUS", "1.0"))
 # CQ (Entscheidung von Pascal vom 8. Dezember 2026). Bonus mal Ansehen, null bei 30, voll ab 60. Gegenprobe Barak 2019 mit wenigen
 # Sitzen. CP (als Messung entschieden). Halbwertszeit drei Monate statt ein Jahr, fällt Gantz bis zur Wahl deutlich ab, sechs Monate.
 # KT_NEU_HALB ist die Halbwertszeit des Neuheitsbonus in Jahren, KT_NEU_ANSEHEN=0 schaltet den Faktor Ansehen ab
-NEU_HALB = float(os.environ.get("KT_NEU_HALB", "0.25")); NEU_ANSEHEN = os.environ.get("KT_NEU_ANSEHEN", "1") == "1"
+# Nachtrag 8. Dezember 2026 (nach der Vorgabe von Pascal zu CP, „fällt Gantz bis zur Wahl deutlich ab, nimm sechs Monate“). Gemessen
+# v184 mit drei Monaten, Gantz beim Ereignis Listen 9 bis 17 % (Mitte 12 %, etwa 17 Sitze), an der Wahl allein Mitte 10,5 Sitze.
+# Seit 192 gründet er erst kurz vor dem Ereignis Listen, bis zur Wahl sind es dann 17 bis 18 Wochen. Standard jetzt 0,5 Jahre
+NEU_HALB = float(os.environ.get("KT_NEU_HALB", "0.5")); NEU_ANSEHEN = os.environ.get("KT_NEU_ANSEHEN", "1") == "1"
 NEU_REST = {}   # Partei -> Teil ihres Ausgangswerts, der Neuheitsbonus ist (für eine eigene Halbwertszeit)
 def neuheitsbonus(bek, bel=None):
     if "neuheit" in _os_aus(): return 0.0

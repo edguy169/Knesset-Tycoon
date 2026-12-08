@@ -45,6 +45,7 @@ def woche(s):
         if p["bel"] < r and getattr(s, "fin", None) and p.get("partei") in s.fin:
             q = {0: 0.05, 1: 0.075, 2: 0.10}[s.fin[p["partei"]]["center"]]
         p["bel"] += (r - p["bel"]) * (1 - (1 - q) ** 0.25)
+        if p.get("stoss_recht"): p["stoss_recht"] *= (1 - q) ** 0.25   # 194, der Rest der Stöße aus Verfahren klingt mit ab
     if s.datum.toordinal() % 28 >= 7: return   # die Regierungsbilanz vergleicht Monat mit Monat
     # Regierungsbilanz für den Ministerpräsidenten
     mp = next((p for p in aktive(s) if p.get("amt") == "Ministerpräsident"), None)
