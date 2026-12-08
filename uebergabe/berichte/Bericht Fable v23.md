@@ -1,5 +1,79 @@
 # Bericht Fable v23 (7. Dezember 2026, Folgeauftrag zu Bericht v22, Zwischenbericht, wird nach jedem Schritt fortgeschrieben)
 
+## Für den Nachfolger (Stand 8. Dezember, 23:30 Uhr nach der Uhr der Maschine, Nachtrag von Pascal von 23:13 Uhr)
+
+**Das Kritische zuerst.** Die Abschlussbedingung ist nicht erreicht. Der Standard im Branch fable ist wieder genau der Stand v200 (Chronik der Läufe 5 und 23 gleich, feste Tests an diesem Stand um 23:35 Uhr alle grün). Alles, was seit 22:39 Uhr gebaut wurde (211 bis 215), liegt hinter Schaltern und ist im Standard aus. Nichts davon ist halb im Standard. Die Einzelmessung von 213 (v203) bringt keine klare Verbesserung, und Listen von UTJ mit Parteien ohne Rat entstehen weiter, deshalb steht unten die Frage DM.
+
+### Stand je offenem Punkt
+
+| Punkt | Stand | Was fehlt |
+| --- | --- | --- |
+| 213, Parteien rechnen gemeinsame Listen mit dem Wählermodell (Punkt 1 c) | gebaut, Schalter KT_AN=liste_modell, einzeln gemessen (v203) | Werte außerhalb des Bands 14 wie v200, frühe Wahlen 8 von 28 wie v200, Regierung ohne Likud 17 statt 9, Mittepartei über 30 in 7 statt 4 Läufen, Likud auf gemeinsamer Liste 53 statt 38 mal, Listen ab 4 Parteien 79 statt 89. Dauer ungültig (2276 s, die Eichungen liefen nebenher). Vor dem Einschalten feste Tests mit dem Schalter und ein Lauf ohne fremde Last. Warum der Likud öfter auf einer Liste landet, ist nicht gemessen |
+| 211, Ra'am ohne Rat (Punkt 1 a) | gebaut, zurückgestellt, Schalter KT_AUS=raam_rat | wartet auf die Antwort zu DM |
+| 212, Rat nur mit Rat auf einer Liste (Punkt 1 b) | gebaut, zurückgestellt, Schalter KT_AN=rat_liste | wartet auf die Antwort zu DM |
+| 214, Gewichte der Russischsprachigen (DK) | gebaut, Schalter KT_AN=russ_gewichte, Eichung gerechnet (uebergabe/berichte/eich_wahltag_fuer_214_v1.json, mit 211 bis 213 an) | Eichung für den Stand ohne 211 und 212 neu rechnen, feste Tests, Einzelmessung, Gegenproben Likud etwa 27 % und Blau-Weiß etwa 15 % der Russischsprachigen, Yisrael Beiteinu im September 2019 etwa 8 Sitze über das aktuelle Thema |
+| 215, Bindung der Traditionellen (Punkt 3, Shas) | gebaut, Schalter KT_AN=trad_bindung, nur am Grundwert gemessen (Shas im Land 10,1 auf 7,8 %, Traditionelle wählen Shas 25 auf 16 %, Likud 39 auf 46 %), Eichung gerechnet (eich_wahltag_fuer_215_v1.json, mit 211 bis 213 an) | Eichung neu, feste Tests, Einzelmessung im Verlauf. Danach Abzug für Shas nur noch an der Startwahl |
+| Kulanu von selbst bei 4 bis 5 % (Punkt 3) | nur gemessen. Grundwert 10,5 %, Kerninteressen, Kandidat und Wichtigkeit Sicherheit ändern nichts, Bindung mal 1,5 senkt auf 8,6, 215 ändert nichts (10,7) | Hebel fehlt noch. Kulanu holt 23 % der Säkularen Peripherie, 30 % der Falken des Zentrums und 23 % der Tauben unter den Traditionellen (grundwert_milieu.py). Echt 2015 in Orten 5 bis 16 %, 2019 2 bis 8 %. Als Nächstes Lage oder Bindung von Kulanu in diesen drei Zellen gegen Ortsdaten prüfen |
+| Likud je Milieu an Ortsdaten (Punkt 3) | gemessen (Entwicklungsstädte echt 37,8 auf 44,0 %), 215 hebt den Likud bei den Traditionellen | nach 215 und Kulanu neu messen |
+| DL, Abzug bei Verfahren einmal je Fall und erst bei der Anklage (Nachtrag Punkt 2, entschieden ja) | nicht gebaut | bauen mit Nummer 216, gilt für jeden Politiker der Koalition einschließlich des Ministerpräsidenten, der Wert 5 bei Ermittlung gegen den Ministerpräsidenten (BQ) entfällt. Messen mit zufriedenheit_quellen.py über 36 Läufe, Zahl der Partner auf Stufe 3 bis Mitte 2018. Bisher kosten Verfahren je Lauf 116 Punkte in 13 Fällen |
+| Patt, rote Linie (Nachtrag Punkt 3) | nur die Ausgangsmessung. Nach der ersten Wahl 2019 regiert der Likud in 19 von 29 Läufen mit Mitte-links, 13 davon unter Anklage oder Ankündigung, die Zugeständnisse (etwa 70 Punkte) überbrücken den Abzug 60 | erst messen (bildung_2019.py, KT_ANKLAGE=100 als Probe), dann als Frage mit Vorschlag. Im Doc nachschlagen, ob es den Zustand Notlage schon gibt, bevor ein Vorschlag steht |
+| Frühe Wahl bis Mitte 2018 | 8 von 28 (rot). Die Variante rauswurf_gewollt war ohne Wirkung | hängt an DL |
+| Stärke 1,5 mit Prinzipientreue 0,25 (DD) | nicht begonnen | Variante mit eigener Eichung, Meretz-Prüfung bleibt |
+| Auffälliges | Urteil nach dem Tod, Netanyahu als Chef von Yisrael Beiteinu, Kulanu als Partei des Ministerpräsidenten mit 39 Sitzen | nicht gemessen |
+| DJ | abgelehnt | Variante rest_wahl kann aus dem Code entfernt werden |
+
+### Frage DM (Rat und gemeinsame Listen, laut Nachtrag vorher als Frage)
+
+Auch wenn die Parteien die Listen mit dem Wählermodell rechnen, tritt UTJ in 6 von 36 Läufen mit Parteien ohne Rat an (v203, Beispiele Likud mit Otzma, UTJ und Yachad, Kulanu mit UTJ und Yachad, Partei Sa'ar mit Tkuma und UTJ). Im Standard waren es 7 Listen in 6 Läufen. Shas ging in keinem der beiden Stände eine solche Liste ein. Vorschlag, die Regel b einschalten (eine Partei mit Rat geht nur mit Rat oder Rabbiner auf eine Liste, 212 ist fertig gebaut) und a getrennt entscheiden, weil a nichts mit diesen Listen zu tun hat. Einwand gegen meinen eigenen Vorschlag, 6 Listen in 161 Wahlen sind selten, und die Regel ist ein Verbot statt einer Ursache. Die Ursache (warum UTJ eine solche Liste für besser hält) ist nicht gemessen.
+
+### Schalter (Umgebungsvariablen, durch Komma getrennt)
+
+| Schalter | Wirkung | Standard |
+| --- | --- | --- |
+| KT_AN=liste_modell | 213 an | aus |
+| KT_AN=rat_liste | 212 an | aus |
+| KT_AUS=raam_rat | 211 an (Ra'am verliert den Rat) | Ra'am hat den Rat |
+| KT_AN=russ_gewichte | 214 an | aus |
+| KT_AN=trad_bindung | 215 an | aus |
+| KT_AN=rest_wahl | Variante DJ (abgelehnt) | aus |
+| KT_AN=rauswurf_gewollt | Variante zum Rauswurf (ohne Wirkung) | aus |
+| KT_ANKLAGE=100 | Abzug in der Regierungsbildung unter Anklage, nur als Messgröße | 60 |
+| KT_AUS=lager_zweiter, lager_regbildung, schaetzung_altbonus, kz_achse, lager_stadt, lager_regierung | schalten 206, 207, 208, 202, 210, 203 ab | alle an |
+
+### Letzte gültige Verläufe (36 Läufe)
+
+| Lauf | Inhalt | Ergebnis | Text |
+| --- | --- | --- | --- |
+| v200 | **Standard** (202 neu, 206 bis 210) | 14 Werte außerhalb des Bands, frühe Wahlen 8 von 28 (rot), Likud erste Wahl 2019 Mitte 23, kein Lauf mit 5 Wahlen, 1225 s (rot, über 1200) | uebergabe/berichte, Datei verlauf_v200 |
+| v201 | Variante DJ | abgelehnt | Datei verlauf_v201 |
+| v202 | DJ mit rauswurf_gewollt | frühe Wahlen 10 von 28, ohne Wirkung | Datei verlauf_v202 |
+| v203 | nur 213 | siehe Tabelle oben, Dauer ungültig | verlauf_v203_nur_213.txt |
+
+Die Rohdaten der Läufe lagen nur in /tmp (v200, v203) und sind in einer neuen Sitzung weg. Für Vergleiche mit familien_2019.py, bildung_2019.py oder listen_zaehlen.py den Standard einmal neu laufen lassen. Das ist ohnehin nötig, weil die Dauer von v200 knapp rot war und tests/verlauf/dauern.json noch von einem älteren Lauf stammt. Auch die amtlichen Wahldaten (/tmp/wahl_echt) sind weg, Quelle und Weg stehen in uebergabe/quellen_antworten_8_dezember.md. Heruntergeladene Dateien nur mit python3 -I und Skripten aus einem anderen Ordner lesen.
+
+### Nächste Reihenfolge
+
+1. Standard neu laufen lassen (ohne Arbeit nebenher), Dauer prüfen, als Bezug sichern.
+2. 213 einschalten, feste Tests, sauberer Lauf, dann Standard. Antwort zu DM abwarten, 211 und 212 bleiben aus.
+3. DL bauen (216) und einzeln messen.
+4. 214 und 215 je mit eigener Eichung (6 Runden eich_wahltag.py), festen Tests und Einzelmessung. Dann den Hebel für Kulanu, danach die Abzüge für Kulanu ganz und für Shas außer an der Startwahl entfernen.
+5. Patt messen und als Frage mit Vorschlag vorlegen.
+6. Alles Angenommene zusammen messen, dann Stärke 1,5 mit Prinzipientreue 0,25.
+7. Weiter bis zur Abschlussbedingung. Jede Änderung zuerst einzeln gegen den Standard, dann zusammen.
+
+### Befehle
+
+| Zweck | Befehl |
+| --- | --- |
+| Verlauf 36 Läufe | `rm -rf /tmp/snap && mkdir /tmp/snap && cp -r kern daten tests /tmp/snap/ && (cd /tmp/snap && KT_AN=... nohup sh tests/verlauf/start.sh 36 > /tmp/verlauf_NNN.txt 2>&1 &)`, Ergebnis in /tmp/verlauf, 18 bis 21 Minuten, nichts nebenher rechnen |
+| Feste Tests | alle Dateien tests/test_*.py einzeln mit `PYTHONHASHSEED=0 python3 DATEI` starten, rot ist ein Rückgabewert ungleich 0 oder ein Traceback oder AssertionError in der Ausgabe, etwa 5 Minuten |
+| Eichung Wahltag, 6 Runden | je Runde die Läufe 0 bis 35 mit `PYTHONHASHSEED=0 python3 uebergabe/diag/eich_wahltag.py lauf NR` starten (zwei zugleich), die Zeilen mit ## am Anfang in eine Datei sammeln, dann `python3 uebergabe/diag/eich_wahltag.py sammeln DATEI mitte` (schreibt daten/eich_wahltag_gegen.json), am besten in einer Kopie des Repos |
+| Vergleich zweier Stände | `python3 uebergabe/diag/vergleich_staende.py "NAME=ORDNER,TEXT" ...`, dazu familien_2019.py, bildung_2019.py, listen_zaehlen.py je mit den Ordnern |
+| Grundwerte | grundwert_milieu.py, grundwert_zerlegung.py, shas_bindung_probe.py (alle in uebergabe/diag) |
+| Push | `git -c push.negotiate=true push -q` (die Meldung zum Umzug des Repos ist harmlos) |
+
+Nächste Nummer in doc_aenderungen 216, nächster Fragenbuchstabe DN.
+
 ## Stand 8. Dezember, 21:45 Uhr (Antworten von 20:46 Uhr, v199 gemessen, v200 läuft)
 
 Gebaut und im Standard sind 206 (DH in deiner Fassung), 207 (Lager in der Regierungsbildung politisch), 208 (DE), 209 (DI), 202 in der neuen Fassung (DG) und 210 (Lager in den Städten politisch). Feste Tests grün. v199 misst 206 bis 209, v200 läuft mit 202 neu und 210 dazu.

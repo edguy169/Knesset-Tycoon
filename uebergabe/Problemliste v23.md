@@ -1,6 +1,23 @@
-# Problemliste v23 (Stand 8. Dezember 2026, 21:45 Uhr, letzter gemessener Stand v199, 36 Läufe, 1311 Sekunden mit fremder Last, v200 läuft)
+# Problemliste v23 (Stand 8. Dezember 2026, 23:30 Uhr, Standard v200, 36 Läufe, 1225 Sekunden, Übergabe an den Nachfolger, siehe Bericht v23 ganz oben)
 
-## Kritisch (Stand 21:45 Uhr)
+## Kritisch (Stand 23:30 Uhr, Zahlen aus v200)
+
+| Nr | Problem | Zahl (v200) | Ursache, gemessen | Stand |
+| --- | --- | --- | --- | --- |
+| 1 | Likud ab 2019 | erste Wahl 2019 Mitte 23 (echt 35) | Grundwerte, Shas 10,1 % und Kulanu 10,5 % ohne Abzug (echt 6 bis 8 und 3,5), Shas holt 60 % im Sozialen Flügel der Traditionellen | 215 gebaut hinter Schalter (Shas 7,8 %), Kulanu Hebel offen, DJ abgelehnt |
+| 2 | Russischsprachige | Likud 11 bis 15 % (echt 27 bis 29), Mitte-links rund 40 % | Gewicht der Religion | 214 (DK) gebaut hinter Schalter, Eichung gerechnet, Einzelmessung offen |
+| 3 | Fünf Wahlen 2019 bis 2022 | 0 Läufe | kein Patt, Likud regiert in 19 von 29 Läufen mit Mitte-links, 13 unter Anklage | Entscheidung rote Linie (23:13 Uhr), erst messen, dann Frage |
+| 4 | Mittepartei über 30 | 4 von 36 | hängt an 1 und 2 | offen |
+| 5 | Frühe Wahl bis Mitte 2018 | 8 von 28 (rot) | Abzüge der Partnerzufriedenheit, Verfahren 116 Punkte je Lauf in 13 Fällen | DL entschieden ja, noch nicht gebaut |
+| 6 | Arabische Listen | erste Wahl 2019 Mitte 12 (echt 10) | wie bisher | offen |
+| 7 | Absurde Listen | Likud auf gemeinsamer Liste 38 mal in 158 Wahlen, Listen ab 4 Parteien 89, UTJ mit Parteien ohne Rat 7 | 213 allein hilft nicht (v203, Likud 53, ab 4 Parteien 79, UTJ 6) | 213 hinter Schalter, Frage DM zu 211 und 212 |
+| 8 | Regierung ohne Likud | 9 von 36 (v203 17) | nicht gemessen | offen |
+| 9 | Dauer | 1225 s (rot, Grenze 1200) | Läufe wurden langsamer, Memo in druck_milieu eingebaut | Standard neu messen |
+| 10 | Startwahl | Block 60 bis 62 in 34 von 36 | | ok |
+| 11 | Auffälliges aus einzelnen Läufen | Urteil nach dem Tod, Netanyahu als Chef von Yisrael Beiteinu, Kulanu 39 Sitze | nicht gemessen | prüfen |
+| 12 | Otzma ohne Sitz | 2019 in 14, 2022 in 10, 2026 in 12 Läufen, Ra'am 2026 in 17 (Zahlen v203) | nicht gemessen | prüfen |
+
+## Kritisch (Stand 21:45 Uhr, zum Vergleich)
 
 | Nr | Problem | Zahl (v199) | Ursache, gemessen | Stand |
 | --- | --- | --- | --- | --- |
