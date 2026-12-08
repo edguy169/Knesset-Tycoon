@@ -634,6 +634,7 @@ def _os_aus():
     import os; return set(filter(None, os.environ.get("KT_AUS", "").split(",")))
 
 TEILUNG_F = [None]   # Teilung je Gruppe, Partei und Flügel aus dem letzten Aufruf von _teilung
+_AEHN = {}   # Laufzeit: letzte Ähnlichkeit der Parteien mit ihrem Schlüssel
 def _teilung():
     """v337 (Lücke 5, Doc Neue und ähnliche Parteien). Das Gewicht einer Partei bei einer Teilgruppe wird geteilt durch 1 plus
     die Ähnlichkeit zu jeder Partei in Reichweite, die dort mindestens so stark ist (Anteile der letzten Rechnung, Ü).
@@ -646,15 +647,20 @@ def _teilung():
     R = getattr(M, "R", None)
     if R is not None and R["share_P"].shape == (G, Pn) and "ok" in (V or {}):
         pos = M.D["positionen"]; ok = V["ok_any"] if "ok_any" in V else (V["ok"].any(-1) if V["ok"].ndim == 3 else V["ok"])
-        aehn = np.zeros((Pn, Pn))
-        for i, p in enumerate(PARTEIEN):
-            for k, q in enumerate(PARTEIEN):
-                # v338 (Befund 125) zwei Parteien mit eigenem Rat sind keine Ersatzparteien füreinander, ihre Wähler folgen verschiedenen
-                # Rabbinern (Shas und UTJ)
-                if p in _mm.RAT and q in _mm.RAT: continue
-                if i != k and p in pos and q in pos and P_LISTE[i] != P_LISTE[k]:
-                    d = sum(abs(pos[p][a] - pos[q][a]) for a in ACH) / len(ACH)
-                    aehn[i, k] = max(0.0, 1 - d / 30)
+        # Laufzeit: die Ähnlichkeit hängt nur an Parteien, Positionen, Listen und Räten. Solange die gleich sind, gilt das letzte Feld
+        _ak = (tuple(PARTEIEN), tuple(tuple(pos[p][a] for a in ACH) if p in pos else None for p in PARTEIEN), tuple(int(x) for x in P_LISTE[:Pn]), tuple(sorted(_mm.RAT)))
+        if _AEHN.get("k") == _ak: aehn = _AEHN["v"]
+        else:
+            aehn = np.zeros((Pn, Pn))
+            for i, p in enumerate(PARTEIEN):
+                for k, q in enumerate(PARTEIEN):
+                    # v338 (Befund 125) zwei Parteien mit eigenem Rat sind keine Ersatzparteien füreinander, ihre Wähler folgen verschiedenen
+                    # Rabbinern (Shas und UTJ)
+                    if p in _mm.RAT and q in _mm.RAT: continue
+                    if i != k and p in pos and q in pos and P_LISTE[i] != P_LISTE[k]:
+                        d = sum(abs(pos[p][a] - pos[q][a]) for a in ACH) / len(ACH)
+                        aehn[i, k] = max(0.0, 1 - d / 30)
+            aehn.flags.writeable = False; _AEHN["k"] = _ak; _AEHN["v"] = aehn
         if aehn.any():
             # Teilung je Flügel (Folgeauftrag zu v7, Punkt 4). Seit die Bindung je Anteil und Flügel geführt wird, gilt auch hier die Zelle:
             # wie stark die ähnliche Partei ist, zählt im Flügel, und frei ist nur, wer in der Zelle nicht gebunden ist. Vorher zählte

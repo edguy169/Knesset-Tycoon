@@ -152,6 +152,7 @@ def verhaeltnis(m, a, p, anpassen=True):
 _WTS_CACHE = []
 W_MITTE = [True]
 _GEO = {}
+_GEO_WTS = {}   # Laufzeit: Gewichte der Stützstellen je Geometrie, mit den Anteilen der Flügel als Schlüssel
 INNEN = {}   # v338 (Entscheidung vom 4. Dezember 2026) Anteil am Listenschlüssel der Partner auf einer unveränderten Liste von 2015, gewichtet die Wahl innerhalb der Liste
 KI_HALTUNG = None   # v338 (Befund 105) im Spiel gesetzt, Zustimmung (Partei, Kerninteresse) aus der aktuellen Haltung
 def _WTS():
@@ -192,8 +193,12 @@ class Modell:
         if gross is None:
             gross = repr((list(PARTEIEN), [[D["positionen"][p][x] for x in ACH] for p in PARTEIEN],
                           [(m, a) for (m, a) in GRUPPEN], {m: D["spannen"][m] for m in D["spannen"]}, {m: D["gewichte"][m] for m in D["gewichte"]},
-                          repr(SCHMERZ), repr(LAGE), repr(D["fluegel"]), W_SCHMERZ_MITTE[0], SD_W[0]))
+                          repr(SCHMERZ), repr(LAGE), repr({m_: [{k_: v_ for k_, v_ in fl_.items() if k_ != "anteil"} for fl_ in fls_] for m_, fls_ in D["fluegel"].items()}),
+                          W_SCHMERZ_MITTE[0], SD_W[0]))
             if _m is not None: _m["geo"] = gross   # der große Teil des Schlüssels ist innerhalb eines Aufrufs von setze_listen gleich
+        # Laufzeit: der Anteil der Flügel wandert jede Woche, er geht aber nur in die Gewichte der Stützstellen ein, nicht in Nähe und
+        # Vorauswahl. Er steht deshalb nicht mehr im Schlüssel der Geometrie, die Gewichte werden mit derselben Formel neu gesetzt
+        _antk = tuple((m_, tuple(fl_["anteil"] for fl_ in fls_)) for m_, fls_ in D["fluegel"].items())
         key = (gross, P["sd_rand"], P["sd_kern"], P["beta"], repr(P.get("buendel")), tuple(P.get("imp_" + x, 1.0) for x in ACH), repr(sorted(sdf.items())) if sdf else None)
         c_ = _GEO.get(key)
         if c_ is None:
@@ -201,8 +206,17 @@ class Modell:
             c_ = tuple(c_) + (c_[1].any(-1),)
             for x_ in c_:
                 if x_ is not None: x_.flags.writeable = False
-            if len(_GEO) > 32: _GEO.clear()
-            _GEO[key] = c_
+            if len(_GEO) > 32: _GEO.clear(); _GEO_WTS.clear()
+            _GEO[key] = c_; _GEO_WTS[key] = (_antk, c_[3])
+        _wk = _GEO_WTS.get(key)
+        if _wk is None or _wk[0] != _antk:
+            FL_ = D["fluegel"]; F_ = max(len(v) for v in FL_.values()); wts_ = np.zeros((len(GRUPPEN), 243 * F_))
+            for g_, (m_, a_) in enumerate(GRUPPEN):
+                for f_ in range(F_):
+                    fl_ = FL_[m_][f_] if f_ < len(FL_[m_]) else FL_[m_][0]
+                    wts_[g_, 243 * f_:243 * (f_ + 1)] = _WTS() * (fl_["anteil"] if f_ < len(FL_[m_]) else 0.0)
+            wts_.flags.writeable = False; _wk = _GEO_WTS[key] = (_antk, wts_)
+        c_ = c_[:3] + (_wk[1],) + c_[4:]
         # Laufzeit: die Felder der Geometrie werden nicht mehr kopiert (sie sind schreibgeschützt, niemand ändert sie an Ort und Stelle),
         # die Vorauswahl entsteht in _rest in einem Durchgang als neues Feld
         issue, ok, ki, wts = c_[0], c_[1], (_TEIL[0]["ki"].copy() if (_TEIL[0] is not None and "ki" in _TEIL[0]) else self._ki()), c_[3]
@@ -485,28 +499,35 @@ class Modell:
                 _ib = (V["issue"].reshape(G, Pn, _kf.shape[2], 243) + _bf[:, :, :, None]).reshape(G, Pn, V["issue"].shape[2])
             else:
                 _ib = V["issue"] + (P["delta"] * B[:, :, None] / 100)
-            u = _ib + (P["gamma"] * V["ki"] + P.get("lam_rel", 0.0) * V["rel"]
+            _klein = (P["gamma"] * V["ki"] + P.get("lam_rel", 0.0) * V["rel"]
                               + (np.array(P["zusatz"]) if P.get("zusatz") is not None else 0.0)
                               + P.get("lam_neg", 0.0) * np.minimum(V["rel"], 0.0) + V.get("cand_p", 0.0)
                               + (np.array(P["wk"]) if P.get("wk") is not None else 0.0)
                               + ((lambda _w: _w if _w.ndim == 2 else _w[None, :])(np.array(P["wirk"])) if P.get("wirk") is not None else 0.0)
                               + (np.array(P["asc_versatz"]) if P.get("asc_versatz") is not None else 0.0)
                               + (np.array(P["teilung"]) / V["tau"][:, None] if (P.get("teilung") is not None and not _teil_f) else 0.0))[:, :, None]
-            u = np.where(V["ok"], u, -np.inf)  # (G,P,N)
+            # Laufzeit: an Ort und Stelle statt über zwei neue Felder (gleiche Rechnung in gleicher Reihenfolge, gleiches Ergebnis)
+            if _ib is V["issue"] or not _ib.flags.writeable or _ib.shape != np.broadcast_shapes(_ib.shape, np.shape(_klein)): u = _ib + _klein
+            else: u = _ib; u += _klein
+            if V["ok"].shape == u.shape: u[~V["ok"]] = -np.inf  # (G,P,N)
+            else: u = np.where(V["ok"], u, -np.inf)
             # Liste = beste Partei der Liste
             U = np.full((G, len(LN), u.shape[2]), -np.inf)
             best = np.zeros((G, len(LN), u.shape[2]), int)
+            # Laufzeit: die beste Partei je Liste braucht nur die Regel zum Rat weiter unten, also nur die Gruppen der Ultraorthodoxen.
+            # Für alle anderen Gruppen bleibt das Feld ungefüllt (es wird dort nie gelesen)
+            _gb = [g for g, (m, a) in enumerate(GRUPPEN_) if RAT and m == "Ultraorthodoxe"]
             # Laufzeit: Listen mit einer einzigen Partei in einem Schritt, gemeinsame Listen wie bisher der Reihe nach (gleiches Ergebnis)
             pl_ = np.asarray(P_LISTE[:Pn]); cnt_ = np.bincount(pl_, minlength=len(LN))
             einzel = np.array([j for j in range(Pn) if cnt_[pl_[j]] == 1], dtype=int); mehr = [j for j in range(Pn) if cnt_[pl_[j]] != 1]
             if len(einzel):
                 U[:, pl_[einzel]] = u[:, einzel]
-                best[:, pl_[einzel]] = np.where(u[:, einzel] > -np.inf, einzel[None, :, None], 0)
+                if _gb: best[np.ix_(_gb, pl_[einzel])] = np.where(u[_gb][:, einzel] > -np.inf, einzel[None, :, None], 0)
             for j in mehr:
                 l = P_LISTE[j]
                 bett = u[:, j] > U[:, l]
                 U[:, l] = np.where(bett, u[:, j], U[:, l])
-                best[:, l] = np.where(bett, j, best[:, l])
+                if _gb: best[_gb, l] = np.where(bett[_gb], j, best[_gb, l])
             ascv = np.array([P.get("asc", {}).get(L, 0.0) for L in LN])[None, :]
             if P.get("asc_maske") == "ohne_partei":
                 eigene = set(z for zs in ZIELMILIEUS.values() for z in zs)
@@ -520,7 +541,7 @@ class Modell:
                 Z = np.array([[1.0 if any(m in ZIELMILIEUS.get(p, ()) for p in LISTEN[L]) else 0.0 for L in LN] for (m, a) in GRUPPEN_])
                 ascv = ascv * Z
             Umax = U.copy()
-            U = U + V["cand"][:, :, None] + ascv[:, :, None]
+            U = U + V["cand"][:, :, None]; U += ascv[:, :, None]   # Laufzeit: ein Feld weniger, gleiche Reihenfolge
             # v338 (Entscheidung vom 4. Dezember 2026, N) wer einem Rat folgt, wechselt zwischen Räten nur über die Bindung. Bei
             # prinzipientreuen und kompromisslosen Ultraorthodoxen zählt unter den Listen, deren beste Partei einen Rat hat, alles außer der
             # Bindung gleich (ihr Mittel). Laune, Kandidat, Wahlkampf und Ausgangswert verschieben sie nicht von einem Rat zum anderen
@@ -540,15 +561,21 @@ class Modell:
             fin = np.isfinite(U)
             avail = fin.any(1)  # (G,N)
             mx = np.where(fin, U, -1e9).max(1, keepdims=True)
-            E = np.where(fin, np.exp(V["tau"][:, None, None] * (U - mx)), 0.0)
+            # Laufzeit: dieselben Schritte an Ort und Stelle (Abstand zum Besten, mal Streuung, e hoch), dann 0 wo keine Liste wählbar ist
+            E = U - mx; E *= V["tau"][:, None, None]
+            np.exp(E, out=E); E[~fin] = 0.0
             if E.shape[2] == 1:
                 # ohne Stützstellen (eine Spalte) zählt numpy über die Listen in anderer Reihenfolge zusammen als mit vielen Spalten.
                 # Hier der Reihe nach wie dort, damit das Ergebnis bis ins letzte Bit gleich bleibt
                 S = E[:, 0:1].copy()
                 for l_ in range(1, E.shape[1]): S = S + E[:, l_:l_ + 1]
             else: S = E.sum(1, keepdims=True)
-            Pr = np.where(S > 0, E / np.where(S > 0, S, 1), 0.0)  # (G,L,N)
-            share_L = (Pr * V["wts"][:, None, :]).sum(-1)  # (G,L) Anteil an allen Punkten
+            # Laufzeit: wo die Summe 0 ist, sind alle E genau 0 (sie sind nie negativ), E durch 1 ist dort schon 0. Das frühere äußere
+            # where änderte nichts. Das Produkt mit den Gewichten wird einmal gerechnet und unten für Parteien mit eigener Liste benutzt
+            if (S >= 0).all(): Pr = E; Pr /= np.where(S > 0, S, 1)  # (G,L,N)
+            else: Pr = np.where(S > 0, E / np.where(S > 0, S, 1), 0.0)
+            PW_ = Pr * V["wts"][:, None, :]
+            share_L = PW_.sum(-1)  # (G,L) Anteil an allen Punkten
             share_P = np.zeros((G, Pn))
             # v338 (Entscheidung vom 4. Dezember 2026) auch innerhalb einer gemeinsamen Liste wählt jeder mit derselben Streuung wie
             # zwischen Listen. Der Wert der Liste bleibt der ihrer besten Partei, nur die Aufteilung auf die Partner ist weich. Vorher
@@ -560,14 +587,22 @@ class Modell:
             innen_ = np.array([INNEN.get(PARTEIEN[j], 1.0) for j in range(Pn)])
             ein_ = np.array([j for j in einzel if innen_[j] > 0], dtype=int); mehr_ = np.array([j for j in range(Pn) if j not in set(ein_.tolist())], dtype=int)
             pw_ = np.empty((G, Pn, V["wts"].shape[1]))   # die Punkte können fehlen (u mit einer einzigen Spalte), die Gewichte nicht
-            if len(ein_): pw_[:, ein_] = Pr[:, pl_[ein_]] * V["wts"][:, None, :]
+            if len(ein_): pw_[:, ein_] = PW_[:, pl_[ein_]]   # dasselbe Produkt wie oben für share_L
             if len(mehr_):
                 um_ = u[:, mehr_]; Um_ = Umax[:, pl_[mehr_]]
-                exm = np.where(np.isfinite(um_), np.exp(np.clip(V["tau"][:, None, None] * (um_ - np.where(np.isfinite(Um_), Um_, 0.0)), -50, 0)), 0.0) * innen_[mehr_][None, :, None]
+                # Laufzeit: dieselben Schritte an Ort und Stelle (um_ und Um_ sind Kopien)
+                _fu = np.isfinite(um_); Um_[~np.isfinite(Um_)] = 0.0
+                exm = um_ - Um_; exm *= V["tau"][:, None, None]; np.clip(exm, -50, 0, out=exm); np.exp(exm, out=exm); exm[~_fu] = 0.0
+                exm *= innen_[mehr_][None, :, None]
                 sum_l = np.zeros((G, len(LN), u.shape[2]))
                 for k_, j in enumerate(mehr_): sum_l[:, P_LISTE[j]] += exm[:, k_]
                 S_ = sum_l[:, pl_[mehr_]]
-                pw_[:, mehr_] = Pr[:, pl_[mehr_]] * np.where(S_ > 0, exm / np.where(S_ > 0, S_, 1.0), 0.0) * V["wts"][:, None, :]
+                # Laufzeit: an Ort und Stelle, Reihenfolge wie vorher (Anteil der Liste mal Anteil in der Liste, dann mal Gewicht). Wo die
+                # Summe der Liste 0 ist, wird wie vorher 0 gesetzt
+                _q = exm / np.where(S_ > 0, S_, 1.0); _q[~(S_ > 0)] = 0.0
+                _pm = Pr[:, pl_[mehr_]]; _pm *= _q
+                if _pm.shape[2] == V["wts"].shape[1]: _pm *= V["wts"][:, None, :]; pw_[:, mehr_] = _pm
+                else: pw_[:, mehr_] = _pm * V["wts"][:, None, :]   # ohne Stützstellen (eine Spalte)
             share_P = pw_.sum(-1)
             if fest:
                 break
@@ -601,7 +636,16 @@ class Modell:
         ausl = 0.0
         if WBET.get("ausland") and n:
             ausl = sum(x * WBET["ausland"].get(m, 0.0) for m, x in mix_abs.items()) / n
-        for g, (m, a) in enumerate(GRUPPEN):
+        # Laufzeit: nur die Gruppen der Milieus im Mix, in derselben Reihenfolge wie vorher (gleiches Ergebnis)
+        if len(mix_abs) == 1:
+            _m1 = next(iter(mix_abs)); _gi = _GRUPPEN_VON.get(_m1)
+            if _gi is None or _GRUPPEN_VON.get(None) is not GRUPPEN or _GRUPPEN_VON.get(0) != len(GRUPPEN):
+                _GRUPPEN_VON.clear(); _GRUPPEN_VON[None] = GRUPPEN; _GRUPPEN_VON[0] = len(GRUPPEN)
+                for g_, (m_, a_) in enumerate(GRUPPEN): _GRUPPEN_VON.setdefault(m_, []).append((g_, (m_, a_)))
+                _gi = _GRUPPEN_VON.get(_m1, [])
+        else: _gi = list(enumerate(GRUPPEN))
+        _mobc = {}
+        for g, (m, a) in _gi:
             if m not in mix_abs: continue
             ant = D["anteile"][m][a]
             if m == "Ultraorthodoxe" and WBET.get("boykott") and ort is not None:
@@ -613,10 +657,14 @@ class Modell:
             bet = min(0.95, bet)   # v338 (Lücke 238) Obergrenze 95 % für alle, auch außerhalb der Großstädte
             st += k * bet * R["share_L"][g]
             w += k * bet * R["verf"][g]
-            mob = dict(MOB.get((m, ort)) or MOB.get((m, None)) or {})
-            for L_, x_ in (MOB_WK.get((m, ort)) or {}).items(): mob[L_] = min(1.0, mob.get(L_, 0.0) + x_)
-            if mob:   # Anhänger der Liste gehen öfter wählen, Abstand zur Obergrenze 95 %
-                ex = np.array([mob.get(L, 0.0) for L in LN]) * max(0.0, 0.95 - bet) * R["share_L"][g]
+            # Laufzeit: die Mobilisierung hängt nur an Milieu und Ort, sie wird je Aufruf einmal je Milieu gebaut (gleiches Ergebnis)
+            _mo = _mobc.get(m)
+            if _mo is None:
+                mob = dict(MOB.get((m, ort)) or MOB.get((m, None)) or {})
+                for L_, x_ in (MOB_WK.get((m, ort)) or {}).items(): mob[L_] = min(1.0, mob.get(L_, 0.0) + x_)
+                _mo = _mobc[m] = (mob, np.array([mob.get(L, 0.0) for L in LN]) if mob else None)
+            if _mo[0]:   # Anhänger der Liste gehen öfter wählen, Abstand zur Obergrenze 95 %
+                ex = _mo[1] * max(0.0, 0.95 - bet) * R["share_L"][g]
                 st += k * ex; w += k * ex.sum()
         return st, (w / n if n else 0)
 
@@ -638,6 +686,7 @@ class Modell:
         return st, w / n, mil_st
 
 
+_GRUPPEN_VON = {}   # Laufzeit: Gruppen je Milieu für region
 WBET = {}
 MOB_WK = {}   # v337 (D) Mobilisierung durch Wahlkampf je (Milieu, Region) -> Liste
 MOB = {}   # v337 (C) Zusatzbeteiligung der Anhänger je (Milieu, Ort oder None) -> Liste -> Anteil der Lücke zur Obergrenze
