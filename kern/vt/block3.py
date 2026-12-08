@@ -161,10 +161,10 @@ def strategisch(st):
                 if lg[L] == g: out[L] = roh[L] * alt / neu
     return out
 
-# Frage CX (Vorschlag, Entscheidung offen, Standard aus, KT_AN=schaetzung_lager). Doc-Änderung 25 lässt die Parteien die Wahl mit der
-# Regel der Wähler schätzen, seit 176 ist deren Regel die Koordination im Lager (Chance Stimmen hoch 3 durch die Summe im Lager,
-# Knappheit aus den Summen der beiden Lager). Die Schätzung der Parteien rechnet noch mit der alten Regel, Quadrat über alle Listen
-_SCHAETZ_LAGER = "schaetzung_lager" in (_os.environ.get("KT_AN") or "").split(",")
+# 195 (CX, Entscheidung von Pascal vom 8. Dezember 2026, 16:07 Uhr). Die Parteien schätzen die Wahl mit derselben Regel wie die
+# Wähler (25), auch mit der Koordination im Lager (176). Chance Stimmen hoch 3 durch die Summe im Lager, Knappheit aus den Summen
+# der beiden Lager. Vorher Quadrat über alle Listen. Schalter KT_AUS=schaetzung_lager
+_SCHAETZ_LAGER = "schaetzung_lager" not in (_os.environ.get("KT_AUS") or "").split(",")
 _KOORD = float(_os.environ.get("KT_AMT_KOORD", "3"))
 def _strategisch_lager(st, drin, top):
     kopf = {L: max(L, key=lambda x: V[x]) for L in st}

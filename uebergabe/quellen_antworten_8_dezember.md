@@ -109,3 +109,23 @@ Nachtrag zu Punkt 6, weitere Fälle und Stand des Verfahrens gegen Netanyahu (na
 | Lieberman | Ende 2012 | Freispruch (November 2013, Monat aus dem Gedächtnis) | etwa 1 Jahr | CNN, Jerusalem Post |
 | Katsav | 2009 (aus dem Gedächtnis, nicht belegt) | 30. Dezember 2010 | knapp 2 Jahre | Jerusalem Post, Wikipedia |
 | Netanyahu | 21. November 2019, eingereicht am 28. Januar 2020, Prozess seit Mai 2020 | keins. Am 25. November 2026 empfahlen die Richter, den Fall 4000 fallen zu lassen, ausdrücklich kein Urteil | über 7 Jahre | Al Jazeera, Times of Israel, Ynet, IBTimes, 25. und 26. November 2026 |
+
+## CY, Stärke der Beweise (Antworten von 16:07 Uhr, nachgeschlagen am 8. Dezember 2026)
+
+| Fall | Was | Quelle |
+|---|---|---|
+| Netanyahu, Kronzeugen | Ari Harow, früherer Stabschef, als Erster (er hatte die Gespräche mit Mozes aufgenommen, Fall 2000). Shlomo Filber, Generaldirektor des Kommunikationsministeriums, im Februar 2018 (Fall 4000). Nir Hefetz, früherer Sprecher, 2018 (Fall 4000) | Ynet (Zeitleiste und „Filber, Hefetz testimonies make up complete picture of Case 4000“), Israel Hayom 21. Februar 2018, Jerusalem Post (Liste der Beteiligten, April 2021) |
+| Netanyahu, Empfehlung der Polizei | 13. Februar 2018 (Fälle 1000 und 2000), Empfehlung des Staatsanwalts 19. Dezember 2018, Anklage in allen drei Fällen am 21. November 2019 | Ynet, Wikipedia „Trial of Benjamin Netanyahu“ |
+| Lieberman, Gegenprobe | Generalstaatsanwalt Weinstein stellt am 13. Dezember 2012 nach zwölf Jahren Ermittlung den großen Fall (Scheinfirmen, Geldwäsche) mangels Beweisen ein, Bericht von 95 Seiten, und klagt nur im Fall des Botschafters Ben-Aryeh wegen Betrugs und Untreue an | Jewish Journal und JTA 13. und 27. Dezember 2012, Jerusalem Post, Jerusalem Report („The Liberman file“), UPI |
+| Deri | Rücktritt aus der Knesset im Zuge eines Vergleichs wegen Steuervergehen, gemeldet im Dezember 2021 | Wikipedia Aryeh Deri |
+
+## CW, Stand des Prozesses gegen Netanyahu am 25. November 2026
+
+Am 25. November 2026 empfahlen die drei Richter des Bezirksgerichts Jerusalem (Friedman-Feldman, Bar-Am, Shaham) der Generalstaatsanwältin, den Fall 4000 fallen zu lassen und den Fall 2000 zu überdenken, für den Fall 1000 regten sie eine Einigung an. Sie betonten, das sei kein Urteil. Die Generalstaatsanwältin sagte, das Verfahren könne nur mit einem Urteil oder einem angemessenen Vergleich enden. Der Prozess läuft seit Mai 2020, die Anklage wurde am 28. Januar 2020 eingereicht.
+
+- Al Jazeera, 25. November 2026, https://aljazeera.com/news/2026/11/25/netanyahu-says-corruption-trial-must-end-as-court-suggests-dropping-case
+- Al Jazeera, 26. November 2026, https://www.aljazeera.com/news/2026/11/26/netanyahus-corruption-trial-is-it-really-all-over
+- Ynet, https://www.ynetnews.com/article/hjhsf5vy7l
+- IBTimes UK, https://www.ibtimes.co.uk/netanyahu-corruption-trial-judges-recommend-case-review-1835029
+- Fox News nach Jerusalem Post, https://www.foxnews.com/world/netanyahu-declares-corruption-trial-fallen-apart-judges-question-key-charges.print
+

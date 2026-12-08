@@ -65,10 +65,15 @@ def _ziele(partei): return W._mm.ZIELMILIEUS.get(partei, []) if hasattr(W, "_mm"
 # (Ü) Netanyahu, Geschenke von Milchan und Packer über Jahre bis 2016 (Fall 1000), Gespräche mit Mozes 2008 bis 2014 (Fall 2000),
 # Bezeq und Walla ab Dezember 2012 (Fall 4000), Ermittlung ab Dezember 2016. Deri, Ermittlung wegen Steuervergehen ab 2016, Vergleich 2022
 ALTLAST = ("Benjamin Netanyahu", "Aryeh Deri")
+# 196 (CY, Entscheidung von Pascal vom 8. Dezember 2026, 16:07 Uhr, Werte S). Eine Altlast bringt ihre eigene Stärke der Beweise mit,
+# die Chance auf Einstellung der Ermittlung ist 1 minus diese Stärke statt der allgemeinen Hälfte. Netanyahu 0,8 (drei Kronzeugen bis
+# 2018, Harow, Filber, Hefetz, Empfehlung der Polizei in allen drei Fällen), Deri 0,5 (die schweren Vorwürfe fielen weg, übrig blieb
+# der Vergleich wegen Steuervergehen). Gegenprobe ohne Altlast Lieberman, der große Fall wurde im Dezember 2012 mangels Beweisen
+# eingestellt, der kleine kam zur Anklage. Schalter KT_AUS=altlast_beweise
+ALTLAST_BEWEISE = {"Benjamin Netanyahu": 0.8, "Aryeh Deri": 0.5}
 ALTLAST_JAHR = 0.3   # (S)
 import os as _os_e; ERM_MP = float(_os_e.environ.get("KT_ERM_MP", "5"))   # (S)
 import os as _os_p; _AUS_P = set(filter(None, _os_p.environ.get("KT_AUS", "").split(","))); _AN_P = set(filter(None, _os_p.environ.get("KT_AN", "").split(",")))
-ALTLAST_EINGESTELLT = 0.2   # (S) nur mit KT_AN=altlast_anklage
 def skandale(s, rnd):
     from . import land as LD
     for p in aktive(s):
@@ -93,9 +98,8 @@ def skandale(s, rnd):
         if not p: s.verfahren.remove(v); continue
         if s.datum.isoformat() < v[2]: continue
         if v[1] == "Ermittlung":
-            # Frage CY (Vorschlag, Entscheidung offen, Standard aus, KT_AN=altlast_anklage). Eine Altlast sind echte Taten aus den
-            # Startdaten. Ihre Ermittlung wird nur zu einem Fünftel eingestellt (S) statt zur Hälfte wie eine gewöhnliche
-            ein_ = ALTLAST_EINGESTELLT if (p.get("altlast_verfahren") and "altlast_anklage" in _AN_P) else .5
+            # 196 (CY), bei einer Altlast nach der Stärke ihrer Beweise, sonst die Hälfte
+            ein_ = (1.0 - ALTLAST_BEWEISE.get(p["name"], 0.5)) if (p.get("altlast_verfahren") and "altlast_beweise" not in _AUS_P) else .5
             if rnd.random() < ein_:
                 p["altlast_verfahren"] = False
                 _bel_recht(p, 5); s.verfahren.remove(v); s.melde(f"Ermittlung gegen {p['name']} eingestellt"); lauf(s, p, "Ermittlung eingestellt")
