@@ -288,6 +288,7 @@ def p_empf(q, c):
     if ino and not inc: return 0.0
     if not inc and not ino: return 0.0
     return dreieck_cdf((BW[(q, c)] - BW[(q, o)]) / EMPF_SKALA)
+from math import tau as _TWOPI, sqrt as _sqrt, log as _log, cos as _cos, sin as _sin
 _BC = {}
 def bchance(L, c, n=600):
     """Chance, dass die Parteien, die c empfehlen würden, mit dem Messfehler der Umfrage auf 61 Sitze kommen.
@@ -300,14 +301,27 @@ def bchance(L, c, n=600):
     basis = [listenstimmen(M) for M in listen]
     pe = {q: p_empf(q, c) for q in P}
     sds = [sd(g) for g, _ in basis]   # je Liste einmal, nicht je Wurf
+    # Laufzeit: dieselben Würfe in derselben Reihenfolge wie r.gauss und r.random, nur ohne den Funktionsaufruf je Wurf (die Formel
+    # von random.gauss steht hier aus, mit ihrem zweiten Wert für den nächsten Aufruf). Die Summe der Wähler einer Liste wird einmal
+    # gerechnet statt je Wurf. Gleiches Ergebnis
+    rnd_ = r.random; nxt_ = None; hu_ = HUERDE
+    gs_ = [(g, s_) for (g, _), s_ in zip(basis, sds)]
+    le_ = [(M, eig, sum(eig.values()), [(pe[q], eig[q]) for q in M]) for M, (g, eig) in zip(listen, basis)]
     for _ in range(n):
-        st = [max(0.0, g + r.gauss(0, s_)) for (g, _), s_ in zip(basis, sds)]
-        tot = sum(x for x in st if x >= HUERDE); sz = 0.0
-        for M, (g, eig), x in zip(listen, basis, st):
-            if x < HUERDE: continue
-            seats = 120 * x / tot; ges = sum(eig.values())
-            for q in M:
-                if r.random() < pe[q]: sz += seats * eig[q] / ges
+        st = []
+        for g, s_ in gs_:
+            z = nxt_; nxt_ = None
+            if z is None:
+                x2pi = rnd_() * _TWOPI; g2rad = _sqrt(-2.0 * _log(1.0 - rnd_()))
+                z = _cos(x2pi) * g2rad; nxt_ = _sin(x2pi) * g2rad
+            v = g + (0 + z * s_)
+            st.append(v if v > 0.0 else 0.0)
+        tot = sum([x for x in st if x >= hu_]); sz = 0.0
+        for (M, eig, ges, pq_), x in zip(le_, st):
+            if x < hu_: continue
+            seats = 120 * x / tot
+            for pe_q, eig_q in pq_:
+                if rnd_() < pe_q: sz += seats * eig_q / ges
         if sz >= 61: hit += 1
     _BC[k] = hit / n
     return _BC[k]

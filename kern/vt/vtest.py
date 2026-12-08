@@ -201,14 +201,20 @@ def programm_gesetze(f, halter, kopf):
 SPAN = json.load(open(_DATEN + "/spannen.json", encoding="utf-8"))
 _AQ = {}   # Laufzeit: Ärger je Partner und Milieu, hängt nicht an der eigenen Fraktion. Schlüssel sind alle Eingaben, das Ergebnis ist gleich
 AERGER_KI = "aerger_gleich" in (_os.environ.get("KT_AUS") or "").split(",")
+import operator as _operator
+_IGM = [None, 0]
 def aerger_sitze(f, andere):
     """Identität (Verhältnis der Milieus) und Sache (Partner außerhalb der Spanne auf Kern- und Nebenachsen des Milieus)."""
     zs = WZ[FRAKTIONEN[f][2]]; s = 0.0
-    abst_ = "--aergerabstand" in sys.argv; relfp_ = tuple(tuple(REL[m][n] for n in MIL) for m in MIL)
+    # Laufzeit: der Schlüssel wird mit einem Griff je Milieu gebaut statt Wert für Wert, und die Haltung des Partners zu den
+    # Kerninteressen steht nur im Schlüssel, wenn die alte Erwartung (KT_AUS=aerger_gleich) sie auch benutzt. Gleiches Ergebnis
+    _ig = _IGM[0]
+    if _ig is None or _IGM[1] != len(MIL): _ig = _IGM[0] = _operator.itemgetter(*MIL); _IGM[1] = len(MIL)
+    abst_ = "--aergerabstand" in sys.argv; relfp_ = tuple([_ig(REL[m]) for m in MIL])
     for q in andere:
         zq = WZ[FRAKTIONEN[q][2]]; pq = POS[HAUPT[q]]
-        hq_ = tuple(haltung(HAUPT[q], g_) == -hm_ for g_, (mils_, hm_) in KI_MIL.items())
-        key_ = (tuple(zq[n] for n in MIL), tuple(sorted(pq.items())), hq_, abst_, relfp_)
+        hq_ = tuple(haltung(HAUPT[q], g_) == -hm_ for g_, (mils_, hm_) in KI_MIL.items()) if AERGER_KI else None
+        key_ = (_ig(zq), tuple(sorted(pq.items())), hq_, abst_, relfp_)
         vec = _AQ.get(key_)
         if vec is None:
             vec = []
