@@ -387,6 +387,11 @@ def rett_matrix():
         Z[:, j] = np.where(geht, RETT_K * r, 0.0)
     return Z
 
+# nur für Messungen (Frage DD). KT_AMT_PRINZ und KT_AMT_KOMPR setzen das Gewicht des Bonus für das Amt bei Prinzipientreuen und
+# Kompromisslosen (Standard wie beim Kandidaten, 0,5 und 0,25)
+_AMT_CW = None
+if os.environ.get("KT_AMT_PRINZ") or os.environ.get("KT_AMT_KOMPR"):
+    _AMT_CW = np.array([{"prag": P["cw_prag"], "prinz": float(os.environ.get("KT_AMT_PRINZ", P["cw_prinz"])), "kompr": float(os.environ.get("KT_AMT_KOMPR", P["cw_kompr"]))}[a] for (m, a) in GRUPPEN])
 def amt_matrix():
     # v338 (Entscheidung 4.12.) jede Partei, die für die Gruppe in Frage kommt (Vorauswahl, Verhältnis zum Milieu mindestens 0), bekommt
     # Beta mal ihre Chance auf das Amt. Die stärkste zieht so am meisten, ohne Sprung, wenn zwei Bewerber den Platz tauschen
@@ -401,7 +406,7 @@ def amt_matrix():
         # demselben Gewicht wie der Kandidat (pragmatisch 1, prinzipientreu 0,5, kompromisslos 0,25). Nach dem Doc (Pragmatisch,
         # prinzipientreu und kompromisslos) wechseln Kompromisslose nie Richtung Mitte, mit dem vollen Bonus mal Streuung 3 wählten
         # die kompromisslosen Linken 2015 zu 65 % die Arbeitspartei und Meretz hing am Ausgangswert
-        if "amt_anteil" not in _os_aus(): Z[:, j] = Z[:, j] * cwv
+        if "amt_anteil" not in _os_aus(): Z[:, j] = Z[:, j] * (_AMT_CW if _AMT_CW is not None else cwv)
     return Z
 
 

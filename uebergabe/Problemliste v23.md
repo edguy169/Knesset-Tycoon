@@ -1,6 +1,20 @@
-# Problemliste v23 (Stand 8. Dezember 2026, 18:20 Uhr, letzter Verlauf im Standard v191, 36 Läufe, 1010 Sekunden, Variante v192 mit Stärke 2, Standard v193 mit Lagerbedingung in der Not läuft)
+# Problemliste v23 (Stand 8. Dezember 2026, 19:45 Uhr, Standard v193, 36 Läufe, 1112 Sekunden, Varianten v194 DE, v196 DB und DE, v197 Stärke 1,25 läuft)
 
-## Kritisch (Stand 18:20 Uhr)
+## Kritisch (Stand 19:45 Uhr)
+
+| Nr | Problem | Zahl (v193) | Ursache, gemessen | Stand |
+| --- | --- | --- | --- | --- |
+| 1 | Likud ab 2019 | Mitte 25, 24, 23, 2022 18 | Sammlung zu schwach, die feste Prüfung der Richtungen erlaubt höchstens Stärke 1,25 (Kahanisten, Meretz) | Frage DD, v197 läuft |
+| 2 | Frühe Wahl bis Mitte 2018 | 10 von 28 (rot) | keine einzelne Ursache. Ermittlungen (je −10), Ärger der Basis (−5 je Stufe und Woche), Konversion, Anklage. Abzug 5 statt 10 bei Ermittlungen gemessen, ohne Wirkung | Ärger der Ultraorthodoxen wegen Sicherheit messen |
+| 3 | Fünf Wahlen 2019 bis 2022 | höchstens 4 | wie bisher | offen |
+| 4 | Mittepartei über 30 | 2 von 36 | Liste entsteht mit DE in 9 bis 11 Läufen, bleibt bei 22 bis 30 Sitzen | Frage DE, dann 1 |
+| 5 | Arabische Listen | 2019a 12, 2020 12, 2021 14, 2022 14,5, 2026 14 | wie bisher | offen |
+| 6 | Barak mit Yisrael Beiteinu | 6 Läufe | über den Auslöser Nähe. Mit DB 0 Läufe | Frage DB |
+| 7 | Startwahl | 28 von 36 genau (Ziel 30) | neu geeicht nach 198 | nachziehen |
+| 8 | Kulanu im Lager | neben Gantz im Lager B | Abstand zum Likud 0,16, zu Gantz 0,05 | Frage |
+| 9 | Union 2019 | 11 Sitze (echt 6) | hängt an 1 | offen |
+
+## Kritisch (Stand 18:20 Uhr, zum Vergleich)
 
 | Nr | Problem | Zahl (v191) | Ursache, gemessen | Stand |
 | --- | --- | --- | --- | --- |

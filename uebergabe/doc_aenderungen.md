@@ -2746,7 +2746,7 @@ Warum. Barak stand in 10 Läufen auf einer Liste mit Yisrael Beiteinu (197). Vor
 
 Umsetzung des Lagers. Dieselbe Einteilung wie in 198, übertragen auf die Parteien beim Ereignis Listen. Führend sind die stärkste Partei und die stärkste, deren Positionen ihr fern stehen (Abstand ab 0,2), jede Partei steht bei dem der beiden, dem ihre Positionen näher sind. Das Lager nach der Wählermischung gilt daneben weiter. Gemessen. Lauf 0, Januar 2018, Barak und Danon (Sicherheit −20 gegen 80) hatten vorher beide den Auslöser Hürde, jetzt keinen, Barak mit Meretz bleibt möglich. Über 36 Läufe (v192) bleiben 14 Listen von Barak mit Yisrael Beiteinu in 5 Läufen, sie entstehen über den Auslöser Nähe. Die Gegenprobe ist damit noch nicht erfüllt, Vorschlag DB (auch die Nähe verlangt dasselbe politische Lager, hinter Schalter, aus, KT_AN=naehe_lager).
 
-## 201 Ermittlung gegen einen Politiker der Koalition, Partner verlieren 5 statt 10 (unkritisch, Wert S, gebaut und markiert, als Frage DF vorgelegt)
+## 201 Ermittlung gegen einen Politiker der Koalition, Partner verlieren 5 statt 10 (gemessen, ohne Wirkung, zurückgenommen, keine Änderung am Doc)
 
 Abschnitt Skandale (Schritt 9d), Tabelle der Stufen, Zeile Ermittlung. Suchen „Koalitionszufriedenheit der Partner −10“. Ersetzen „Koalitionszufriedenheit der Partner −5 (S, vorher −10)“. Die Zeile Anklage bleibt bei −10.
 
@@ -2757,4 +2757,16 @@ Warum. Frühe Wahlen bis Mitte 2018 in 10 von 28 Läufen mit Block ab 61 (v193, 
 Zu 25 und 195. Vorschlag, anfügen „Die Stärken beim Ereignis Listen enthalten den halben Bonus für das Amt schon, verteilt nach den Chancen, mit denen die Wähler gerade rechnen (aus den letzten Umfragen). Die Schätzung zieht diesen halben Bonus je Partei ab und rechnet den vollen nach den Chancen dazu, die sich aus den Stärken beim Ereignis Listen ergeben. Sind alte und neue Chancen gleich, ändert sich nichts“.
 
 Warum. Gantz gründet ein bis zwei Wochen vor dem Ereignis Listen (192). Die Wähler rechnen dann noch mit den Umfragen von vorher, in denen Yesh Atid das Lager führt (Chance 0,8, Gantz 0,1). Die Stärke von Yesh Atid enthält diesen alten Bonus, die Schätzung rechnete ihn weiter. Gemessen (Läufe 4 und 20). Yesh Atid allein geschätzt 12 bis 13 Sitze, an der Wahl verliert Yesh Atid neben Gantz im Mittel 3,9 Sitze (v191). Lapids Summe für die Liste minus 7,7 und minus 9,9. Variante v194 gegen v193. Die gemeinsame Liste entsteht am ersten Ereignis Listen in 9 statt 3 von 17 Läufen, an der Wahl in 9 Läufen (8 mit Gantz vorn) statt 4 (2), mit 22 bis 30 Sitzen. Mittepartei über 30 bleibt bei 2 Läufen, Likud und Bänder unverändert.
+
+Nachtrag zu 201 (8. Dezember 2026, 19:25 Uhr). Gemessen v195 gegen v193. Frühe Wahlen bis Mitte 2018 in 12 statt 10 von 28 Läufen, keine Besserung. Der Wert steht wieder auf 10 (Messgröße KT_ERM_PARTNER bleibt). An acht Läufen einzeln nachgemessen (Verlauf der Zufriedenheit des ersten Partners, der geht oder fliegt). Es gibt keine einzelne Ursache. Es summieren sich Ermittlungen (je minus 10), Ärger der eigenen Basis (minus 5 je Stufe und Woche, in Reihen von sechs bis sieben Wochen oder als Sprung von minus 16 bei einem Protest der Ultraorthodoxen), Gesetze (Konversion minus 15) und die Anklage gegen den Ministerpräsidenten (minus 10 bis 12). Ein Partner fällt so in anderthalb Jahren von 75 bis 95 auf unter 35.
+
+## Vorschlag DB, Auslöser Nähe nur im selben politischen Lager (Entscheidung offen, hinter Schalter, aus, KT_AN=naehe_lager)
+
+Abschnitt Auslöser, Zeile Nähe. Vorschlag, anfügen „Beide Parteien stehen politisch im selben Lager (Einteilung wie in 198 und 200)“.
+
+Warum. Die Liste von Barak mit Yisrael Beiteinu entsteht nach 200 noch über die Nähe (v193, 13 Listen in 6 Läufen). Die Nähe verlangt ein Lager nach der Wählermischung (Säkulares Zentrum und Russischsprachige haben Verhältnis 0), Beziehungswert ab 60 (69) und das Gespräch, und das prüft nur Achsen mit Gewicht zusammen ab 5, bei den beiden nur Religion. Gemessen v196 (zusammen mit DE). Keine Liste von Barak mit Yisrael Beiteinu mehr, Barak mit Meretz 15 Listen, mit Gantz oder Yesh Atid 18. Likud und Kulanu auf einer Liste in 7 von 154 Wahlen ab 2016 (vorher 12 von 155, echt eine von fünf).
+
+## Messung zur Stärke der Sammlung (Frage DD, keine Änderung am Doc)
+
+Die feste Prüfung der Richtungen (tests/test_richtung.py) über Stärke und Gewichte abgetastet, Messgrößen KT_AMT_BETA, KT_AMT_PRINZ, KT_AMT_KOMPR. Grün bei 1,0 mit 0,5 und 0,25 (Standard, Meretz ohne Ausgangswert 3,76 %) und bei 1,25 mit 0,25 und 0,1 (4,01 %). Rot bei 1,25 mit 0,5 und 0,25 (Umkehrung bei prinzipientreuen Nationalreligiösen), ab 1,3 mit jedem Gewicht (Kahanisten wählen gemäßigt vor Tkuma), bei 1,5 und 2 mit den Standardgewichten zusätzlich Meretz (3,09 und 2,49 %). Variante v192 mit Stärke 2 und Standardgewichten im Bericht v23.
 

@@ -73,7 +73,7 @@ ALTLAST = ("Benjamin Netanyahu", "Aryeh Deri")
 ALTLAST_BEWEISE = {"Benjamin Netanyahu": 0.8, "Aryeh Deri": 0.5}
 ALTLAST_JAHR = 0.3   # (S)
 import os as _os_e; ERM_MP = float(_os_e.environ.get("KT_ERM_MP", "5"))   # (S)
-ERM_PARTNER = float(_os_e.environ.get("KT_ERM_PARTNER", "5"))   # (S, 201, vorher 10)
+ERM_PARTNER = float(_os_e.environ.get("KT_ERM_PARTNER", "10"))   # (S) 201 gemessen mit 5 (v195), ohne Wirkung auf die frühen Wahlen, zurückgenommen
 import os as _os_p; _AUS_P = set(filter(None, _os_p.environ.get("KT_AUS", "").split(","))); _AN_P = set(filter(None, _os_p.environ.get("KT_AN", "").split(",")))
 def skandale(s, rnd):
     from . import land as LD

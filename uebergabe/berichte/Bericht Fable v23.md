@@ -1,5 +1,73 @@
 # Bericht Fable v23 (7. Dezember 2026, Folgeauftrag zu Bericht v22, Zwischenbericht, wird nach jedem Schritt fortgeschrieben)
 
+## Stand 8. Dezember, 19:45 Uhr (Messungen zu den offenen Fragen)
+
+Standard ist v193 (36 Läufe, 1112 Sekunden, feste Tests grün), gleich v191 plus die Bedingung, dass Listen in Not nur im selben politischen Lager entstehen. Seit 18:20 Uhr ist nichts Neues in den Standard gegangen. Gemessen wurden drei Varianten und ein Wert, den ich wieder zurückgenommen habe.
+
+### Das Kritische zuerst
+
+1. Die feste Prüfung der Richtungen setzt der Stärke der Sammlung eine enge Grenze. Ab 1,3 wählen im Flügel der Kahanisten die Pragmatischen eine gemäßigte Partei vor Tkuma (Umkehrung, rot), auch wenn Prinzipientreue und Kompromisslose gar nicht mehr mitziehen. Grün bleibt die Prüfung nur bis etwa 1,25, und nur mit kleineren Gewichten für Prinzipientreue und Kompromisslose. Tabelle unten, Frage DD.
+2. Frühe Wahlen bis Mitte 2018 bleiben bei 10 von 28 Läufen (rot). Mein Versuch, den Abzug bei Ermittlungen von 10 auf 5 zu senken (201), brachte nichts (12 von 28) und ist zurückgenommen. An acht Läufen einzeln gemessen, es gibt keine einzelne Ursache.
+3. Likud und arabische Listen wie bisher außerhalb des Bands.
+
+### Varianten
+
+| Größe | v193 Standard | v194 (DE) | v196 (DB und DE) |
+|---|---|---|---|
+| Werte außerhalb des Bands | 10 | 11 | 11 |
+| Liste Gantz mit Yesh Atid, Läufe (davon Gantz vorn) | 4 (2) | 9 (8) | 11 (9) |
+| Gantz allein, Läufe | 13 | 6 | 6 |
+| Mittepartei über 30 (Läufe) | 2 | 2 | 2 |
+| Listen von Barak mit Yisrael Beiteinu (Läufe) | 13 (6) | nicht gezählt | 0 (0) |
+| Listen von Barak mit Meretz, mit Gantz oder Yesh Atid | 15, 18 | | 15, 18 |
+| Wahlen ab 2016 mit Likud und Kulanu auf einer Liste | 12 von 155 | | 7 von 154 |
+| Regierung ohne Likud | 13 | 14 | 7 |
+| Netanyahu gestürzt | 1 | 0 | 0 |
+| Frühe Wahl bis Mitte 2018 | 10 von 28 | 10 von 28 | 10 von 28 |
+| Dauer in Sekunden | 1112 | 1075 | 990 |
+
+DE, warum die Liste der Mitte nicht entstand. Gantz gründet ein bis zwei Wochen vor dem Ereignis Listen. Die Wähler rechnen dann noch mit den Umfragen von vorher, in denen Yesh Atid das Lager führt (Chance 0,8, Gantz 0,1). Die Stärke von Yesh Atid enthält diesen alten halben Bonus, und die Schätzung der Parteien rechnete ihn weiter. Lapid sah sich allein bei 12 bis 13 Sitzen, an der Wahl verliert Yesh Atid neben Gantz im Mittel 3,9 Sitze. Der Vorschlag zieht den alten halben Bonus je Partei ab und rechnet den vollen nach den neuen Chancen dazu. Die Liste entsteht dann in 9 statt 4 Läufen, in 8 mit Gantz vorn, mit 22 bis 30 Sitzen.
+
+DB, Nähe nur im selben politischen Lager. Keine Liste von Barak mit Yisrael Beiteinu mehr, deine Gegenprobe ist damit erfüllt. Barak geht mit Meretz (15 Listen) oder mit Gantz und Yesh Atid (18). Likud und Kulanu stehen noch in 7 von 154 Wahlen auf einer Liste (vorher 12, echt einmal in fünf Wahlen).
+
+### Stärke der Sammlung und die feste Prüfung der Richtungen
+
+| Stärke | Gewicht prinzipientreu | Gewicht kompromisslos | Meretz ohne Ausgangswert (Grenze 3,25 %) | Prüfung |
+|---|---|---|---|---|
+| 1,0 | 0,5 | 0,25 | 3,76 | grün (Standard) |
+| 1,25 | 0,5 | 0,25 | 3,42 | rot, Umkehrung bei prinzipientreuen Nationalreligiösen |
+| 1,25 | 0,25 | 0,1 | 4,01 | grün |
+| 1,3 bis 1,45 | 0,25 | 0,1 | 3,96 bis 3,83 | rot, Kahanisten wählen gemäßigt vor Tkuma |
+| 1,5 | 0,5 | 0,25 | 3,09 | rot |
+| 1,5 | 0,25 | 0 | 3,89 | rot, Kahanisten |
+| 2 | 0,5 | 0,25 | 2,49 | rot |
+| 2 | 0,125 | 0 | 3,85 | rot, Kahanisten |
+| 2 | 0 | 0 | 4,21 | rot, Kahanisten |
+
+Meretz lässt sich über die Gewichte schützen, die Umkehrung bei den Kahanisten nicht, sie kommt von den Pragmatischen dieses Flügels. Die Variante mit 1,25, 0,25 und 0,1 läuft als v197 mit eigener Eichung (die Eichung ist dort stabil, kein Kippen).
+
+### Frühe Wahlen, einzeln gemessen (acht Läufe, erster Partner, der geht oder fliegt)
+
+| Lauf | Wer, wann | Verlauf der Zufriedenheit |
+|---|---|---|
+| 0 | UTJ fliegt Januar 2018 | Ermittlung Netanyahu −5, Ermittlung Deri −15, sechs Wochen je −4 (Ärger der Basis, Herbst 2016), −16 im November 2017, Anklage Netanyahu −12 |
+| 15 | UTJ fliegt Januar 2018 | Ermittlung Deri −10, Urteil zum Wehrdienst und Anklage Netanyahu −10, Stand 25 |
+| 21 | UTJ fliegt August 2016 | Ermittlung Bennett −10, Protest der Ultraorthodoxen −16, dann je −4 |
+| 31 | UTJ fliegt September 2016 | −16 im August 2016 (Ärger der Basis) |
+| 35 | Shas fliegt Januar 2017 | Ermittlung −10, sieben Wochen je −4 im Frühjahr 2016, Ermittlungen Netanyahu und Barkat −6 und −12 |
+| 2 | Shas fliegt Juli 2016 | Ermittlungen Shalom und Netanyahu −10 und −4 |
+| 8 | Shas geht Dezember 2016 | Ermittlungen Bennett und Netanyahu −14, −10, Konversion −10 |
+| 32 | Yisrael Beiteinu fliegt Januar 2017 | −10 im August 2016 |
+
+Der Ärger der eigenen Basis (minus 5 je Stufe und Woche, wenn die Empörung eines Zielmilieus steigt) und die Ermittlungen tragen etwa gleich viel. Bei den Ultraorthodoxen steigt die Empörung auch wegen der Sicherheitslage (Protest der Ultraorthodoxen wegen Sicherheit, Stufe 2, während der Anschlagswelle 2015 und 2016), echt haben Shas und UTJ die Koalition darüber nicht belastet. Das wäre der nächste Punkt zum Messen.
+
+### Fragen an dich (ich arbeite weiter)
+
+- **DB, Nähe nur im selben politischen Lager.** Gemessen, Gegenprobe erfüllt, Nebenwirkung klein. Vorschlag ja.
+- **DE, die Schätzung der Parteien zieht den schon enthaltenen Bonus ab.** Gemessen, die Liste mit Gantz vorn entsteht in 8 bis 9 statt 2 Läufen. Vorschlag ja. Die Liste bleibt bei 22 bis 30 Sitzen, die 35 hängen an der Stärke der Sammlung.
+- **DD, Stärke der Sammlung.** Mit der festen Prüfung geht höchstens 1,25 mit kleineren Gewichten. Für mehr müsstest du entscheiden, ob die Pragmatischen im Flügel der Kahanisten in einem knappen Rennen den Likud vor Tkuma wählen dürfen. Echt gewann der Likud 2015 und 2019 in den letzten Tagen genau solche Wähler (Belege stehen in deiner Entscheidung AR zu den Nationalreligiösen). Mein Vorschlag, die Zelle so prüfen wie bei den pragmatischen Nationalreligiösen (Likud und die Partei des Flügels beide vorn), dann wäre Stärke 1,5 bis 2 mit kleinen Gewichten für Prinzipientreue und Kompromisslose prüfbar. Das ist deine Prüfung, ich ändere sie nicht.
+- **Kulanu im Lager** wie um 18:20 Uhr gefragt.
+
 ## Stand 8. Dezember, 18:20 Uhr (deine Antworten von 17:00 Uhr)
 
 Standard ist v191 (36 Läufe, 1010 Sekunden ohne Nebenlast, feste Tests grün). Darin die politischen Lager (198), der Rückhalt in der eigenen Partei (199), die gelockerte Inhaltsprüfung in der Not (200) und Barak bei Sicherheit −20 (197). Danach kam noch die Bedingung dazu, dass Listen in Not nur innerhalb eines politischen Lagers entstehen (Teil von 200), der Standard damit läuft als v193.
