@@ -662,7 +662,12 @@ def rat(s):
     Für die Wähler zählt dazu jede Partei, in der ein Politiker mit eigenem Rabbiner ist (geistige Führung, siehe rabbiner)."""
     if not hasattr(s, "rat"): s.rat = {"Shas", "UTJ", "Ra'am"}
     import kern.modell as _MM
-    ziel = set(s.rat) | {p["rabbiner_bei"] for p in getattr(s, "politiker", []) if p.get("rabbiner") and p.get("rabbiner_bei")}
+    # Laufzeit: nur die Politiker mit Rabbiner durchsehen (gleiches Ergebnis). Die Auswahl gilt, solange die Zahl der Politiker gleich
+    # bleibt, wer einen Rabbiner neu bekommt (Gründung mit Rat), setzt sie zurück
+    pol_ = getattr(s, "politiker", [])
+    c_ = getattr(s, "_rabb_pol", None)
+    if c_ is None or c_[0] != len(pol_) or c_[2] is not pol_: c_ = s._rabb_pol = (len(pol_), [p for p in pol_ if p.get("rabbiner")], pol_)
+    ziel = set(s.rat) | {p["rabbiner_bei"] for p in c_[1] if p.get("rabbiner") and p.get("rabbiner_bei")}
     if _MM.RAT != ziel: _MM.RAT.clear(); _MM.RAT.update(ziel)
     return s.rat
 
@@ -978,7 +983,7 @@ def _spaltung(s, rnd, f, L, grs, wing, fuehrer=None, ziel=None):
     # v338 (Entscheidung vom 4. Dezember 2026) der Rat bleibt bei der Mutter. Wer sich von einer Partei mit Rat abspaltet, bringt
     # einen eigenen Rabbiner mit, dessen Anhänger die Bindung sind, die zur neuen Partei gewandert ist (siehe rabbiner)
     if _V.HAUPT[f] in rat(s) and fuehrer:
-        fuehrer["rabbiner"] = f"Rabbiner von {fuehrer['name']}"; fuehrer["rabbiner_bei"] = name
+        fuehrer["rabbiner"] = f"Rabbiner von {fuehrer['name']}"; fuehrer["rabbiner_bei"] = name; s._rabb_pol = None
         fuehrer["rabbiner_vg"] = {m: W.bindung_menge(m, name) for m in {mm for mm, aa in fl}}
     alt_partei = fuehrer["partei"]
     if fuehrer:

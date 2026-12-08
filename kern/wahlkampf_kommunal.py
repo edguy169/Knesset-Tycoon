@@ -52,6 +52,10 @@ def stichwahl_start(s, r, paar, tag):
         else: wk[(r, p)] = dict(wahltag=tag, budget=geld, agentur=WK.AGENTUR[0][0], agentur_kosten=0.0, anteil=anteil, feld={}, rest={})
 
 def woche(s):
+    WK._ZK_IDX[0] = WK._zk_index(s)   # Laufzeit, in woche ändert sich kein Politiker
+    try: return _woche(s)
+    finally: WK._ZK_IDX[0] = None
+def _woche(s):
     from . import kommunal as KO, politiker as PO
     from .kommunal import BEZIRK
     for b, (regs, _) in BEZIRK.items():

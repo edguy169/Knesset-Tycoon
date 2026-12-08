@@ -28,13 +28,20 @@ def _ziele(ps):
             if m not in z: z.append(m)
     return z
 
+_ZK_IDX = [None]   # Laufzeit: aktive, nicht gesperrte Politiker je Partei, gilt nur während eines Aufrufs von woche (gleiches Ergebnis)
+def _zk_index(s):
+    d = {}; heute = s.datum.isoformat()
+    for q in s.politiker:
+        if q.get("status") != "aktiv": continue
+        if q.get("sperre_bis") and heute < q["sperre_bis"]: continue   # v338 (Lücke 163) Gesperrte ziehen nicht
+        d.setdefault(q.get("partei"), []).append(q)
+    return d
 def zugkraft(s, ps, r, m):
     """Politiker der Liste, sortiert, der stärkste voll, jeder weitere halb so viel, höchstens das Doppelte des stärksten."""
     rel = MM.REL_MIL
     werte = []
-    for q in s.politiker:
-        if q.get("status") != "aktiv" or q.get("partei") not in ps: continue
-        if q.get("sperre_bis") and s.datum.isoformat() < q["sperre_bis"]: continue   # v338 (Lücke 163) Gesperrte ziehen nicht
+    idx = _ZK_IDX[0] if _ZK_IDX[0] is not None else _zk_index(s)
+    for q in (x for p_ in dict.fromkeys(ps) for x in idx.get(p_, ())):
         km = q["milieu"]
         if km == m: mf = 1.75 if q.get("typ") == "Volkstribun" else 1.5
         else:
@@ -84,6 +91,10 @@ def _bezahlen(s, ps, betrag):
 def woche(s):
     wk = getattr(s, "wk", None)
     if not wk: return
+    _ZK_IDX[0] = _zk_index(s)   # Laufzeit, in woche ändert sich kein Politiker
+    try: return _woche(s, wk)
+    finally: _ZK_IDX[0] = None
+def _woche(s, wk):
     rest_w = max(1, (wk["wahltag"] - s.datum).days // 7 + 1)
     regionen = list(W.M.D["regionen"]); wb = _wb()
     for L, d in wk["listen"].items():
