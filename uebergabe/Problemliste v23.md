@@ -1,32 +1,32 @@
-# Problemliste v23 (Stand 7. Dezember 2026 abends, letzter Verlauf im Standard v157, 36 Läufe, 867 Sekunden)
+# Problemliste v23 (Stand 8. Dezember 2026, 2:30 Uhr, letzter Verlauf im Standard v165, 36 Läufe, 1002 Sekunden)
 
 ## Kritisch
 
 | Nr | Problem | Zahl | Ursache, gemessen | Stand |
 | --- | --- | --- | --- | --- |
-| 1 | Mitte-links trägt sich nicht selbst | ohne Startbonus und ohne Bonus Union 9,4 % (Umfragen vor dem Wahlkampf 14 % getrennt, 17 % als Liste) | jedes Milieu hat nur Wähler auf seiner Seite der Lagergrenze, in Städten fast ohne Säkulares Zentrum holte die Union echt 9 bis 12 %, im Modell 5 % | Entwurf Gegenflügel (173, aus), Frage CB |
-| 2 | Mittepartei über 30 Sitze | 0 von 36 | der Bonus geht im Lager an die stärkste Liste, ohne Startbonus ist das Yesh Atid. Gantz allein 5 bis 7, Liste mit Yesh Atid in 6 Läufen mit 15 bis 18 | hängt an 1 |
-| 3 | Likud knapp unter dem Band | erste Wahl 2019 Mitte 29 (Band bis 34, echt 35), 2020 Mitte 25, 2022 Mitte 25 | seit der Chance aus der Wahlabsicht (170) und der Altlast (171) wieder schlechter als v153 | offen |
-| 4 | Wahlen 2019 bis 2022 | Mitte 1, echt 5 | hängt an 2 und 5 | offen |
-| 5 | Regierung ohne Likud bis Ende 2022 | 2 von 36 | hängt an 1 und 2 | offen |
-| 6 | Arabische Listen | 15 Sitze an der ersten Wahl 2019 (echt 10), 2021 und 2022 ebenso | nicht bearbeitet | Schritt 4 |
-| 7 | Frühe Wahlen bis Mitte 2018 | 13 von 30 Läufen mit Block ab 61 (v151 3 von 26) | steigt seit BL und BS, nicht untersucht | offen |
-| 8 | Startwahl in einzelnen Läufen | 2 von 12 Läufen kippen um 5 bis 8 Sitze | gute Tat eines Volkstribuns (plus 15) hebt ihn als Einzigen im Lager über Ansehen 50, dann bekommt er die ganze Eignung | Frage CD, Gewicht bleibt 0,5 |
+| 1 | Mittepartei über 30 Sitze | 0 von 36 | Im Lager der Mitte stehen drei gleich große Listen (Wahlabsicht ohne Bonus Yesh Atid 12, Union 13, Gantz 9 Sitze). Die Chance auf das Amt teilt sich zu je einem Drittel, der Likud hat in seinem Lager 0,85 bis 0,97 und gewinnt im Wahlkampf 8 bis 10 Sitze, die Mitte zusammen keinen. Gantz allein holt 6 bis 9 Sitze (echt 12 bis 15 vor der Rede, 21 bis 24 danach) | offen |
+| 2 | Likud 2020 und 2022 unter dem Band | 2020 Mitte 24 (echt 36), 2022 Mitte 22,5 (echt 32), erste Wahl 2019 Mitte 28,5 (echt 35, Band bis 33,5) | Kein Verlust an Bindung. Die Stichtage 2020 und 2022 liegen im Spiel meist zwischen zwei Wahlen. Dort gilt der halbe Bonus für das Amt (Lauf 20, Likud ohne Bonus 16,5 %, zwischen den Wahlen 18 %, im Wahlkampf 24 %). Echt waren es Wahltage | hängt an 1 und 4 |
+| 3 | Rechtes Lager 2020 und 2022 | 2020 Mitte 53,5 (echt 58), 2022 Mitte 53 (echt 64) | wie 2, dazu scheitert links im Spiel fast nie eine Liste an der Hürde (echt 2022 Meretz und Balad) | offen |
+| 4 | Wahlen 2019 bis 2022 | **grün seit v165**, 5 Läufe mit 5 oder 6 Wahlen (v162 einer), Mitte weiter 1 | Der Abzug unter einem angeklagten Verhandler war kleiner als der Gewinn aus Ressorts und Beziehungswert | 178, Frage CH |
+| 5 | Arabische Listen | erste Wahl 2019 Mitte 14 (echt 10), 2021 15, 2022 16, 2026 16 (echt 19) | Die alte Vereinte Liste bricht in 131 von 143 Verhandlungen und steht in 86 davon eine Runde später wieder. Mit Vorschlag CG 12 bis 14,5. Der Rest sind Stimmen für andere Parteien (echt April 2019 28,4 % aus arabischen und drusischen Orten, im Spiel 4 %), dafür fehlt ein Mechanismus | 177 hinter Schalter, Frage CG |
+| 6 | Otzma ohne Sitz | erste Wahl 2019 15, 2022 10, 2026 12 von 36 (Grenze 9) | Otzma erbt die Wählermischung der Liste mit Yachad (64 % ultraorthodox), der Lagerwert zu Tkuma und zum Jüdischen Heim liegt bei −0,01. Ohne Lager kein Auslöser Hürde, die Liste mit Yachad scheitert 12 mal mit 2,2 bis 3,2 % | 179 hinter Schalter, Frage CI, Messung läuft |
+| 7 | Mitte-links trägt sich nicht selbst | Wahlabsicht ohne alles Union 9,9 % (Umfragen vor dem Wahlkampf 14 % getrennt, 17 % als Liste) | Gegenflügel (173) an, Lücke kleiner, nicht geschlossen | offen |
 
 ## Mittel
 
 | Nr | Problem | Zahl | Stand |
 | --- | --- | --- | --- |
-| 9 | Otzma ohne Sitz | erste Wahl 2019 14, 2022 9, 2026 10 von 36 (Grenze 9) | schwankt um die Grenze |
-| 10 | Umfragen 2017 | Yesh Atid 11, Union 13, Likud 27 (echt 24 bis 27, 10 bis 13, 22 bis 26) | Yesh Atid fällt seit v153 von 15 auf 11 |
-| 11 | Nationaler Rand der Ultraorthodoxen (168) | ohne Rat wählen 1,2 bis 5,1 % (echt 4 bis 7 %) | zur Hälfte erreicht |
-| 12 | Zehut (172) | kein Sitz in 35 von 36 Läufen, Stimmenanteil nicht ausgewertet | offen |
-| 13 | Mäßigung vor der Wahl (169) | im Verlauf nicht ausgewertet | offen |
-| 14 | Altlast (171) | Größe geeicht, nicht aus einer Regel | Frage CF |
-| 15 | Gabbay 2017 | gewinnt nur mit Bekanntheit 60 | offen |
-| 16 | Tkuma | | nicht bearbeitet |
-| 17 | Laufzeit | 867 Sekunden (v155 771), Grenze 1200 | die Chance aus der Wahlabsicht kostet etwa 100 Sekunden |
-| 18 | Fall 2021 der Ressorts | nicht vergleichbar, in allen Regierungen ohne Likud sitzt Kulanu und bekommt die Finanzen | offen |
+| 8 | Startregierung 2015 | echte Koalition in 22 von 36 Läufen, Likud mit Union und Kulanu in 11 | nicht untersucht |
+| 9 | Netanyahu verliert den Vorsitz bis Ende 2022 | 16 von 36 Läufen (Tod 5, Urteil nach der Regel 2 bis 4 Jahre nach der Anklage 8, Sturz 3), echt nie | Regeln wie im Doc, kein Eingriff |
+| 10 | Umfragen 2017 | Yesh Atid 15 bis 17, Union 13 bis 14, Likud 25 bis 26 (echt 24 bis 27, 10 bis 13, 22 bis 26) | Yesh Atid zu niedrig, Union zu hoch |
+| 11 | Tkuma bei den Kompromisslosen | 35,6 zu 43,8 gegen das Jüdische Heim, Prüfung grün (Grenze 10) | Nähe und Bindung gleich, es entscheidet der Kandidat (Bennett gegen Ariel 0,07), belassen |
+| 12 | Nationaler Rand der Ultraorthodoxen (168) | ohne Rat wählen 1,2 bis 5,1 % (echt 4 bis 7 %) | zur Hälfte erreicht |
+| 13 | Zehut (172) | kein Sitz in 35 von 36 Läufen | offen |
+| 14 | Mäßigung vor der Wahl (169) | im Verlauf nicht ausgewertet | offen |
+| 15 | Altlast (171) | Größe geeicht, nicht aus einer Regel | Frage CF |
+| 16 | Erste Wahl 2019 | in 28 von 36 Läufen, nie vor dem 1. Juli (echt 9. April, vorgezogen) | Lieberman Austritt 2018 nicht untersucht |
+| 17 | Laufzeit | 1002 Sekunden, Grenze 1200 | im Blick |
+| 18 | Fall 2021 der Ressorts | nicht vergleichbar | offen |
 
 ## Erledigt in dieser Runde
 
@@ -41,3 +41,7 @@
 | BX (170) | Chance auf das Amt aus der Wahlabsicht ohne Bonus |
 | BZ (171) | Altlast statt Startbonus bei Yisrael Beiteinu und Shas |
 | Stichtag 2019 | erste Knessetwahl 2019 statt 9. April |
+| Arabische Listen (177) | Ursache gemessen, Vorschlag CG hinter Schalter, Messung v164 |
+| Abzug unter Anklage (178) | 60 statt 30, Wahlen 2019 bis 2022 grün (v165) |
+| Frühe Wahlen bis Mitte 2018 | 6 von 33 Läufen mit Block ab 61, Prüfung grün |
+| Tkuma | gemessen, Prüfung grün, belassen |

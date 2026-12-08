@@ -1,6 +1,36 @@
 # Bericht Fable v23 (7. Dezember 2026, Folgeauftrag zu Bericht v22, Zwischenbericht, wird nach jedem Schritt fortgeschrieben)
 
-## Kritisches
+## Stand 8. Dezember, 2:45 Uhr (arabische Listen, Tkuma, Patt, Otzma)
+
+Das Kritische zuerst.
+
+1. Die Abschlussbedingung ist nicht erfüllt. Stand v165, 9 Werte außerhalb des Bands (arabisch 2019, 2021, 2022, 2026, Likud 2019, 2020, 2022, rechts 2020, 2022), Mittepartei über 30 in 0 von 36, Otzma ohne Sitz 15, 10 und 12 (Grenze 9).
+2. „Wahlen 2019 bis 2022“ ist in v165 grün, aber nicht sicher. Es hängt an 5 von 36 Läufen. In der Messung v166 (anderer Zufall durch Vorschlag CI) sind es 0 Läufe mit 5 Wahlen, höchstens 4. Die Regierungsbildung ohne Ergebnis fällt von 17 auf 8, die Zahl der Läufe mit Anklage bis 2020 von 21 auf 17.
+3. Die Laufzeit liegt seit einem Neustart der Umgebung um 2:20 Uhr bei 1200 Sekunden (vorher derselbe Code 1002). Die festen Tests laufen auf der Maschine jetzt 14,5 statt 10,7 und 12,3 Sekunden. Der Code ist nicht langsamer geworden, die Grenze von 20 Minuten ist auf dieser Maschine aber erreicht.
+
+| Punkt | Gemessen | Gebaut | Ergebnis |
+| --- | --- | --- | --- |
+| Arabische Listen | v162, 143 Verhandlungen mit der alten Vereinten Liste. Sie bricht 131 mal (zuerst geht Hadash 76, Balad 66, Ta'al 27, Ra'am 4 mal), in 86 Fällen steht dieselbe Viererliste eine Runde später wieder. Der Verdruss über den Zerfall (Doc plus 30) greift so nie | 177, Vorschlag CG, hinter KT_AN=alte_liste_einmal, aus | v164 mit Schalter, erste Wahl 2019 12 bis 14,5 Sitze statt 13 bis 15 (echt 10), Beteiligung 53 % statt 63,5 % (echt 49,2 %). Zur nächsten Wahl entsteht die Liste wieder (Lauf 13) |
+| Rest bei den arabischen Listen | Im Spiel wählen 96 % der arabischen Bürger arabische Listen, auch nach der Spaltung. Echt gingen im April 2019 28,4 % der Stimmen aus arabischen und drusischen Orten an jüdische Parteien (Meretz 8,7 %, Blau-Weiß 8,1 %), 2015 16,8 %, im September 2019 18,4 %, 2020 12,4 % (Israel Democracy Institute, Dayan Center) | nichts | Im Doc gibt es dafür keinen Mechanismus. Der Verdruss senkt nur die Beteiligung, und der Herkunftsbonus für Kandidaten gilt in Milieus mit eigener Partei nicht (Doc Kandidaten aus dem Milieu). Frage CJ |
+| Tkuma | Kompromisslose Nationalreligiöse, Tkuma 35,6, Jüdisches Heim 43,8, Prüfung grün (Grenze 10). Nähe (−0,04) und Bindung (0,90) sind gleich, es entscheidet der Kandidat (Ariel −0,07 gegen Bennett 0,00). Auf der gemeinsamen Liste von 2015 führt Tkuma dort 39 zu 31 | nichts | belassen |
+| Frühe Wahlen bis Mitte 2018 | 6 von 33 Läufen mit Block ab 61 | nichts | Prüfung grün |
+| Patt, Eintritt unter Anklage | v162, der Likud führt 2019 bis 2022 unter Anklage 17 Regierungen, 12 davon mit Mitte oder Linken, 13 im ersten Versuch. Lauf 8, November 2019, die Liste Gantz mit Yesh Atid tritt mit Summe plus 30,6 ein (Abzug 40, Beziehungswert plus 18, Ressorts Religion, Inneres, Bildung). Netanyahus eigene Summe ist mit ihr 138, mit Shas und UTJ 123 (Ärger seiner Wähler über die Ultraorthodoxen 24 gegen 11,5) | 178, Abzug 60 statt 30, eingebaut und markiert, Frage CH | v165, Eintritt in 3 von 9 Regierungen unter Anklage (echt in einer von vier Regierungsbildungen), Regierungsbildung ohne Ergebnis 17 statt 7, 5 Läufe mit 5 oder 6 Wahlen |
+| Likud 2020 und 2022 | Lauf 20, Netanyahu bleibt im Amt. Likud ohne Bonus 16,5 % (2019 bis 2021), mit halbem Bonus 18 %, im Wahlkampf 24 %. Die Bindung ist seit dem Start fast unverändert (Traditionelle 0,72, Peripherie 0,79). 2022 kostet die Laune 3,5 Punkte | nichts | Die Stichtage 2020 und 2022 sind im Spiel meist keine Wahltage. Der Unterschied zum echten Wert ist der Wahlkampf, kein Verfall |
+| Otzma ohne Sitz | Lauf 4, Juli 2019. Otzma erbt die Wählermischung der Liste mit Yachad (64 % ultraorthodox, 23 % nationalreligiös). Lagerwert zu Tkuma und zum Jüdischen Heim −0,01, also kein Lager, also kein Auslöser Hürde. Die Liste mit Yachad scheitert in 12 Läufen mit 2,2 bis 3,2 % | 179, Vorschlag CI, hinter KT_AN=lager_partei, aus | v166 mit Schalter, Otzma ohne Sitz 7, 4 und 3 statt 15, 10 und 12 (grün). Otzmas eigene Wähler sind zu 94 % nationalreligiös, die von Yachad zu 84 % ultraorthodox. Lauf 4, Otzma steht auf der Liste des Jüdischen Heims mit Tkuma (echt April 2019) |
+| Mittepartei über 30 | 4 Läufe im Wahlkampf 2019. Im Lager der Mitte teilen sich Yesh Atid (ohne Bonus 12 Sitze), Union (13) und Gantz (9) die Chance auf das Amt zu je etwa einem Drittel. Der Likud hat in seinem Lager 0,85 bis 0,97 und gewinnt im Wahlkampf 8 bis 11 Sitze, die Listen der Mitte zusammen keinen | nichts | offen, siehe unten |
+
+Wo die Mittepartei hängt. Echt holte Gantz allein vor seiner Rede 12 bis 15 Sitze und danach 21 bis 24, Yesh Atid 9 bis 12, die Arbeitspartei 5 bis 8. Die gemeinsame Liste lag sofort vor dem Likud, das ist im Spiel der Auslöser Platz 1. Im Spiel kommen Gantz (8,8 %) und Yesh Atid (11,1 %) zusammen auf 19,9 % gegen 21,9 % für den Likud (Lauf 0), der Auslöser greift nicht. Es fehlen etwa 10 Sitze bei Gantz allein, und die Union hält 12 bis 13 Sitze, wo die Arbeitspartei echt bei 6 lag.
+
+Fragen an dich (ich arbeite weiter).
+
+| Nr | Frage in einfachen Worten | Mein Vorschlag |
+| --- | --- | --- |
+| CG | Wenn bei einer alten gemeinsamen Liste ein Partner nein sagt, darf dieselbe Liste in derselben Verhandlung dann noch einmal entstehen? Heute ja, deshalb bleibt die Vereinte Liste fast immer zusammen | Nein, wie bei jeder abgelehnten neuen Liste. Echt fanden die vier 2019, 2021 und 2022 nach dem Bruch nicht mehr zusammen, zur nächsten Wahl schon |
+| CH | Wie stark weigern sich Parteien außerhalb des Lagers, unter einem angeklagten Regierungschef zu regieren? Mit 30 traten sie in 12 von 17 Fällen ein | 60, eingebaut und markiert. KT_ANKLAGE=30 stellt den alten Stand her |
+| CI | Beim Aushandeln der Listen zählt für jede Partei die Wählerschaft der Liste, auf der sie zuletzt stand. Otzma gilt dadurch als ultraorthodoxe Partei und findet keinen Partner im eigenen Lager | Jede Partei mit ihren eigenen Wählern rechnen. Gilt nur beim Aushandeln der Listen und bei Anschluss und Fusion, bei der Regierungsbildung bleibt die Liste |
+| CJ | Sollen arabische Bürger nach einem Zerfall der gemeinsamen Liste öfter jüdische Parteien wählen (echt 2019 fast jeder Dritte statt jeder Sechste)? | Ja, aber erst nach deiner Entscheidung, wie. Naheliegend wäre, dass der Verdruss über den Zerfall die Parteien der alten Liste trifft (weniger Nutzen bei ihren bisherigen Wählern) und nicht nur die Beteiligung. Das ist ein neuer Mechanismus |
+
+## Kritisches (Stand 7. Dezember)
 
 1. Die Abschlussbedingung ist nicht erfüllt. Stand v157: 9 Werte außerhalb des Bands (v153 6). Rot bleiben Mittepartei über 30 Sitze (0 von 36), Wahlen 2019 bis 2022 (Mitte 1, echt 5), Regierung ohne Likud (2 von 36), arabische Listen (15 statt 10), Otzma ohne Sitz, frühe Wahlen bis Mitte 2018 (13 von 30). Seit der Chance aus der Wahlabsicht und der Altlast (v156) liegt der Likud 2019, 2020 und 2022 wieder knapp unter dem Band und Yesh Atid 2017 bei 11 statt 15 Sitzen. Zehut holt weiter keinen Sitz und bleibt damit wie echt unter der Hürde, der Stimmenanteil ist noch nicht ausgewertet.
 2. BK hat das Ziel verfehlt. Die neue Startbindung macht den Startbonus nicht klein. Am Wahltag 2015 ohne Startbonus kommt die Union von 11,2 auf 13,0 % (echt 19,0), Yesh Atid von 11,1 auf 8,9 % (echt 9,0), Mitte-links zusammen bleibt bei 26,2 % (echt 31,9).
