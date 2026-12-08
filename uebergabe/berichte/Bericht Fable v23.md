@@ -1,5 +1,78 @@
 # Bericht Fable v23 (7. Dezember 2026, Folgeauftrag zu Bericht v22, Zwischenbericht, wird nach jedem Schritt fortgeschrieben)
 
+## Stand 8. Dezember, 18:20 Uhr (deine Antworten von 17:00 Uhr)
+
+Standard ist v191 (36 Läufe, 1010 Sekunden ohne Nebenlast, feste Tests grün). Darin die politischen Lager (198), der Rückhalt in der eigenen Partei (199), die gelockerte Inhaltsprüfung in der Not (200) und Barak bei Sicherheit −20 (197). Danach kam noch die Bedingung dazu, dass Listen in Not nur innerhalb eines politischen Lagers entstehen (Teil von 200), der Standard damit läuft als v193.
+
+### Das Kritische zuerst
+
+1. Die neue Lagerregel hat die Startwahl verschoben (Likud 23 statt 30 Sitze), weil die alte Regel Yesh Atid zum Start ins Lager des Likud stellte und die Eichung darauf stand. Der Wahltag ist neu geeicht (6 Runden), 28 von 36 Läufen treffen jede Liste auf einen Sitz (vorher 29, Ziel 30), Block 60 bis 62 in 32 von 36.
+2. Frühe Wahlen bis Mitte 2018 jetzt in 10 von 28 Läufen mit Block ab 61 (rot, vorher 7 von 31). Ursachen wie bisher (der Likud wirft UTJ und Shas hinaus, in 3 Läufen verlässt die Union die erste Regierung). Noch nicht einzeln gemessen, ob die neue Lagerregel dazu beiträgt.
+3. Der Likud bleibt mit Stärke 1 unter dem Band (25, 24, 23, 2022 18). Mit Stärke 2 kommt er ins Band (Mitte 30, 29, 23,5), aber die feste Prüfung zu Meretz wird rot und die Startwahl wird instabil. Einzelheiten unten, Frage DD.
+4. Barak steht weiter mit Yisrael Beiteinu auf Listen (v191 7 Läufe, mit der Lagerbedingung in der Not noch 5). Der Weg läuft jetzt über den Auslöser Nähe, nicht mehr über die Not. Frage DB.
+5. Die gemeinsame Liste von Gantz und Yesh Atid entsteht nur noch in 4 Läufen (v189 8). Noch nicht gemessen, warum.
+
+### Vergleich
+
+| Größe | v189 | v191 (Lager, Rückhalt, Not, Barak) | v192 (dazu Stärke 2, eigene Eichung) |
+|---|---|---|---|
+| Werte außerhalb des Bands | 11 | 10 | 7 (5 arabische Listen, 2 Startwahl) |
+| Dauer in Sekunden | 1153 | 1010 | 1123 |
+| Likud erste Wahl 2019, Mitte (echt 35) | 24 | 24 | 29 |
+| Netanyahu gestürzt (Grenze 9) | 10 | 1 | 1 |
+| Mittepartei über 30 (Läufe) | 3 | 2 | 4 |
+| Läufe mit 4, mit 5 oder mehr Wahlen 2019 bis 2022 | 1, 0 | 1, 0 | 2, 0 |
+| Liste Gantz mit Yesh Atid (Läufe) | 8 | 4 | 4 |
+| Gantz allein an der Wahl, Mitte | 15,5 | 17 | 18 |
+| Regierung ohne Likud | 10 | 15 | 13 |
+| Frühe Wahl bis Mitte 2018, Block ab 61 | 7 von 31 | 10 von 28 (rot) | 10 von 19 (rot) |
+| Startwahl, Block 60 bis 62 | 33 von 36 | 32 von 36 | 31 von 36 (rot, Likud Mitte 27) |
+
+### Sitze nach Familien, erste Wahl 2019 (Mittel)
+
+| Familie | v189 | v191 | v192 (Stärke 2) | echt April 2019 |
+|---|---|---|---|---|
+| Likud | 27,1 | 27,0 | 31,4 | 35 |
+| Mitte | 22,9 | 25,4 | 25,5 | 35 |
+| Links | 17,1 | 17,5 | 15,4 | 10 |
+| Ultraorthodoxe | 16,9 | 16,7 | 15,9 | 16 |
+| Nationalreligiöse | 12,1 | 10,5 | 10,7 | 5 (dazu 6 % unter der Hürde) |
+| Arabische Listen | 11,4 | 11,7 | 11,9 | 10 |
+| Kulanu | 8,2 | 7,7 | 6,6 | 4 |
+| Yisrael Beiteinu | 3,3 | 2,2 | 1,9 | 5 |
+
+### Punkt 1, Lager nach der politischen Lage (198)
+
+Gebaut wie entschieden. Das zweite Lager führt die stärkste Liste, deren Positionen der stärksten fern stehen (Abstand ab 0,2, S), jede andere Liste geht zu dem Führenden, dem ihre Positionen näher stehen. Abstand wie in der Verhandlung, gemessen an der Partei an der Spitze der Liste. Die Ausnahme für Listen, deren Wähler beide ablehnen, bleibt. Gegenproben erfüllt (2015 Union, Yesh Atid, Meretz im Lager B, Kulanu, Jüdisches Heim, Yisrael Beiteinu im Lager A, Knappheit zum Start 0,92 statt 0,57). Zwei Grenzfälle. Kulanu liegt 2015 nur knapp näher am Likud (0,16 gegen 0,17 zur Arbeitspartei) und fällt neben Gantz (0,05) oder Yesh Atid (0,11) als Führendem ins andere Lager, echt stand Kahlon 2019 bei Netanyahu. Die Schwelle 0,2 trennt Gantz (0,24) nur knapp von Kulanu und Yisrael Beiteinu (0,16).
+
+### Punkt 2, Sammlung nach Anteil und Stärke 2
+
+Die Sammlung wirkt schon nach Anteil. Der Bonus für das Amt zählt bei Pragmatischen voll, bei Prinzipientreuen halb, bei Kompromisslosen zu einem Viertel (kern/waehler.py, amt_matrix, dieselben Gewichte wie beim Kandidaten, im Standard an).
+
+Stärke 2 als Variante (v192). Die Eichung des Wahltags schwingt mit der üblichen Schrittweite (Union 8, 27, 10, 26, 14, 23 % von Runde zu Runde, Meretz 6, 1, 8, 2, 7, 3 %), das Lager B kippt zwischen der Union und Yesh Atid mit Meretz. Mit einem Drittel der Schrittweite läuft sie ein (12 Runden), ein Lauf von 36 kippt trotzdem (Union 10,6 %, Yesh Atid 18,1 %). Ergebnis. Likud ab 2019 im Band (erste Wahl Mitte 30, 2020 29, 2022 23,5), rechter Block 2022 im Band, Links 15 statt 17,5, Meretz fehlt 2019 bis 2022 in 2 von 58 Wahlen (Standard 3 von 54). Die Mitte gewinnt nichts (25,5), weil sie auf Gantz und Yesh Atid verteilt bleibt. Die feste Prüfung zu Meretz wird rot (ohne Ausgangswert 2,49 %, Grenze 3,25, im Standard 3,76), dazu zwei Abweichungen im selben Test (bei den Kompromisslosen des Friedenslagers liegt die Arbeitspartei vor Meretz, 51,9 zu 46,5 %, in der liberalen Mitte liegt die Arbeitspartei vor Yesh Atid). Die Startwahl ist nach meiner Eichung noch nicht genau (Likud Mitte 27).
+
+### Punkt 3, Rückhalt in der eigenen Partei (199)
+
+Gebaut. Der Rückhalt ist die Beliebtheit ohne Verfahren und Abnutzung plus der Abstand aus den Startdaten (Netanyahu 80, sonst gleich der Beliebtheit). Gegen einen Chef mit Rückhalt ab 70 (S) zählt die Herkunft eines Herausforderers nicht. Gemessen v191. Netanyahu wird in 36 Läufen 148 mal herausgefordert und hält 147 mal, gestürzt in 1 Lauf. Herzog wird in 24 von 36 Läufen gestürzt (21 davon 2016, echt Juli 2017). Offen an der Gegenprobe „unangefochten 2021 bis 2022“. In diesen beiden Jahren gibt es 26 Herausforderungen in 36 Läufen, er gewinnt sie, aber sie finden statt. Echt gab es 2012, 2014 und 2019 aussichtslose Herausforderer, danach keinen.
+
+### Punkt 4, Barak und die Not an der Hürde (197, 200)
+
+Barak bei Sicherheit −20, er bekommt die Russischsprachigen nicht mehr als Zielmilieu. In der Not gilt für das Gespräch das doppelte Fenster, und die Liste entsteht nur innerhalb eines politischen Lagers (dieselbe Einteilung wie in 198, die Partei steht bei dem der beiden Führenden, dem ihre Positionen näher sind). Gemessen an Lauf 0. Barak und Danon (Sicherheit −20 gegen 80) hatten vorher beide den Auslöser Hürde und eine gemeinsame Liste, jetzt keinen. Barak mit Meretz bleibt in der Not möglich. Listen mit Barak über alle Läufe.
+
+| Partner | v189 | v191 | v192 (mit Lagerbedingung) |
+|---|---|---|---|
+| Yisrael Beiteinu | 30 Listen, 10 Läufe | 16, 7 Läufe | 14, 5 Läufe |
+| Gantz oder Yesh Atid | 13 | 19 | 9 |
+| Meretz | 9 | 14 | 1 |
+
+Die Gegenprobe ist nicht erfüllt. Die Liste mit Yisrael Beiteinu entsteht jetzt über den Auslöser Nähe. Der verlangt ein gemeinsames Lager nach der Wählermischung (Säkulares Zentrum und Russischsprachige haben Verhältnis 0, das reicht), Beziehungswert ab 60 (hier 69) und das Gespräch, und das Gespräch prüft nur Achsen mit Gewicht zusammen ab 5. Baraks Partei hat bei Sicherheit Gewicht 1, Yisrael Beiteinu 3, geprüft wird nur Religion.
+
+### Fragen an dich (ich arbeite weiter)
+
+- **DB, Nähe nur im selben politischen Lager (hinter Schalter, aus, Messung folgt mit v194).** Auch der Auslöser Nähe verlangt, dass beide Parteien politisch im selben Lager stehen, wie jetzt in der Not. Das beendet Barak mit Yisrael Beiteinu. Nebenwirkung, Kulanu steht neben Gantz oder Yesh Atid politisch im anderen Lager als der Likud, die Liste Likud mit Kulanu über die Nähe fiele dann weg (im Spiel bisher in etwa jeder dritten Wahl, echt einmal, September 2019). Vorschlag ja.
+- **DD, Stärke der Sammlung.** Mit 2 kommt der Likud ins Band, die Prüfung zu Meretz wird rot und der Start wird kippelig. Du hast gesagt, die Prüfung bleibt. Dann geht 2 so nicht. Mein Vorschlag, ich messe als Nächstes 1,5 und dazu die Variante, in der die Sammlung bei Prinzipientreuen nur ein Viertel statt die Hälfte zählt (dann halten Ideologieparteien ihre Stammwähler, und die Prüfung könnte grün bleiben). Sag, wenn du es anders willst.
+- **Kulanu im Lager.** Nach den Positionen steht Kulanu fast in der Mitte zwischen Likud und Arbeitspartei. Soll für Parteien, die mit einem der beiden Führenden regieren, die Koalition den Ausschlag geben (für oder gegen den Kandidaten im wörtlichen Sinn)? Vorschlag ja, als Zusatz zu 198, noch nicht gebaut.
+
 ## Stand 8. Dezember, 17:00 Uhr (deine Antworten von 16:07 Uhr)
 
 Standard ist v189 (36 Läufe, 1153 Sekunden, ohne Nebenlast gemessen, feste Tests grün). Darin CX (195), CW (193), die Stärke der Beweise einer Altlast (196), sechs Monate Halbwertszeit und die Berichtigung 194.

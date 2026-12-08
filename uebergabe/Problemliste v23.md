@@ -1,6 +1,22 @@
-# Problemliste v23 (Stand 8. Dezember 2026, 17:00 Uhr, letzter Verlauf im Standard v189, 36 Läufe, 1153 Sekunden ohne Nebenlast, Varianten v187 CX, v188 Altlast, v190 Stärke der Sammlung läuft)
+# Problemliste v23 (Stand 8. Dezember 2026, 18:20 Uhr, letzter Verlauf im Standard v191, 36 Läufe, 1010 Sekunden, Variante v192 mit Stärke 2, Standard v193 mit Lagerbedingung in der Not läuft)
 
-## Kritisch (Stand 17:00 Uhr)
+## Kritisch (Stand 18:20 Uhr)
+
+| Nr | Problem | Zahl (v191) | Ursache, gemessen | Stand |
+| --- | --- | --- | --- | --- |
+| 1 | Likud ab 2019 | Mitte 25, 24, 23, 2022 18 (echt 35, 32, 36, 32) | Sammlung zu schwach. Mit Stärke 2 (v192) Mitte 30, 29, 23,5 und im Band, aber feste Prüfung Meretz rot (2,49 %) und Start kippelig | Frage DD, als Nächstes 1,5 und Viertel für Prinzipientreue messen |
+| 2 | Frühe Wahl bis Mitte 2018 | 10 von 28 (rot) | Likud wirft UTJ und Shas hinaus, Union verlässt die erste Regierung. Seit der Lagerregel 3 Läufe mehr | messen |
+| 3 | Fünf Wahlen 2019 bis 2022 | höchstens 4 | wie bisher | offen |
+| 4 | Mittepartei über 30 | 2 von 36, mit Stärke 2 4 | Liste Gantz mit Yesh Atid nur noch in 4 Läufen | messen |
+| 5 | Arabische Listen | 2019a 12, 2020 12, 2021 13, 2022 14, 2026 14 | wie bisher | offen |
+| 6 | Barak mit Yisrael Beiteinu | 7 Läufe, mit Lagerbedingung 5 | jetzt über den Auslöser Nähe (Lager nach Wählermischung, Gespräch prüft nur Religion) | Frage DB, Variante v194 |
+| 7 | Startwahl | 28 von 36 genau (Ziel 30), Block 32 von 36 | neu geeicht nach 198 | nachziehen |
+| 8 | Kulanu im Lager | neben Gantz oder Yesh Atid im Lager B | Abstand zum Likud 0,16, zu Gantz 0,05 | Frage |
+| 9 | Netanyahu gestürzt | 1 von 36 (ok) | Rückhalt 80 (199) | erledigt, Herausforderungen 2021 bis 2022 bleiben (26 in 36 Läufen) |
+| 10 | Union 2019 | 11 Sitze (echt 6) | wie bisher | offen |
+| 11 | Laufzeit | 1010 Sekunden | grün | |
+
+## Kritisch (Stand 17:00 Uhr, zum Vergleich)
 
 | Nr | Problem | Zahl (v189) | Ursache, gemessen | Stand |
 | --- | --- | --- | --- | --- |
