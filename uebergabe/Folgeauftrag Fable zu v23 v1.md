@@ -1,0 +1,13 @@
+FOLGEAUFTRAG zu deinem Zwischenstand von 21:45 Uhr (Bericht Fable v23). Gilt zusätzlich zu den bisherigen Aufträgen, nichts davon ersetzt er.
+
+1. Rat und gemeinsame Listen.
+a) Ra'am verliert den Rat. Laut Doc ist er eine Ausnahme, ein neuer Rat entsteht nur bei einer ultraorthodoxen Protestpartei, eine islamische Partei könnte im Spiel nie einen bekommen. Prüfe alle Stellen, die daran hängen. Chefwahl nach AJ wie bei allen Parteien (Gegenprobe Abbas wird 2018 Chef, über die Begrenzung der Amtszeit), Aufnahme von Politikern aus anderen Parteien wieder möglich, Wähler folgen keinem Rat mehr (Gegenprobe Ra'am 2021 und 2022 knapp über der Hürde), der Satz zum Schura-Rat im Folgeauftrag zu v19 fällt weg. Ra'am bleibt Klientelpartei.
+b) Eine Partei mit Rat geht eine gemeinsame Liste nur mit einer anderen Partei mit Rat oder einer ultraorthodoxen Partei mit Rabbiner ein. Grund ist die Rolle des Rats laut Doc, er setzt Chef und Liste ein und teilt das nicht mit einer Partei ohne Rat. Gegenproben UTJ nie mit dem Jüdischen Heim oder dem Likud, Shas mit UTJ möglich.
+c) Prüfe außerdem, ob die Parteien beim Aushandeln der Listen damit rechnen, dass ihre Wähler die ganze Liste prüfen (Doc, die Vorauswahl gilt gegen jede Partei auf ihr). Wenn nicht, gleichziehen wie bei CX und DE. Das gilt für alle Parteien.
+Alles als meine Entscheidung in doc_aenderungen und im Doc-Text zum Rat.
+2. Kulanu mit Yesh Atid oder Gantz bleibt erlaubt.
+3. DJ nein. Ein Abzug, der sich je Wahl halbiert, versteckt nur, dass die Grundwerte nicht stimmen (Shas ohne Abzug 10,1 %, echt 2015 bis 2022 zwischen 6 und 8, Kulanu 10,6 %). Behebe die Grundwerte mit deinen Ortsdaten wie bei Mitte-links. Vergleiche Shas, Likud und Kulanu je Milieu (Entwicklungsstädte, Be'er Scheva und weitere Orte, die fast nur aus einem Milieu bestehen) und richte Lage, Bindung oder Gewichte. Kulanus Glanz von 2015 trägt der Neuheitsbonus, danach muss Kulanu von selbst bei etwa 4 bis 5 % landen (echt April 2019 3,5 %). Der Abzug für Kulanu fällt weg, sobald das stimmt. Für Shas gilt dasselbe, der Abzug aus der Altlast vom Dezember 2014 bleibt nur für die Startwahl.
+4. DK ja, Russischsprachige Sicherheit 40, Nation 20, Religion 15 (S). Gegenprobe Yisrael Beiteinu im September 2019 bei etwa 8 Sitzen über das säkulare Thema gegen die Ultraorthodoxen, das muss über das aktuelle Thema weiter gehen. Dazu Likud bei den Russischsprachigen etwa 27 %, Blau-Weiß etwa 15 %.
+5. Messen. Jede Änderung zuerst einzeln gegen den Standard, dann zusammen. v199 hat vier Änderungen in einem Lauf vermischt.
+6. Rauswurf und Neuwahl einen Monat später, dein Vorschlag nach v200 wie angekündigt.
+Dann weiter bis zur Abschlussbedingung.
