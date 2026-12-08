@@ -280,6 +280,11 @@ import os as _os_kg; KOPF_GRENZE = 'kopf_grenze' not in (_os_kg.environ.get('KT_
 # dann ist der Topf 24 und nicht 20, und jeder Anspruch ist Sitzanteil mal 24. Sonst zahlt der Kopf das Amt aus dem Topf der Ressorts
 TOPF = 20 + (KOPFG if (KOPFG is not None and 'kopf_topf' not in (_os_kg.environ.get('KT_AUS') or '').split(',')) else 0)
 HALB = float(next((a.split("=")[1] for a in sys.argv if a.startswith("--tolhalb=")), 0.5))
+# Änderung 178 (Frage CH, Wert S, markiert, nicht von Pascal entschieden). Abzug im Regierungswillen unter einem angeklagten Verhandler,
+# nur außerhalb seines Lagers, 60 statt 30. Mit 30 traten Parteien der Mitte in 12 von 17 Regierungen des Likud unter Anklage ein
+# (v162), echt in einer von vier Regierungsbildungen 2019 bis 2021 (Gantz 2020 nach der dritten Wahl, mit Rotation). Mit 60 in 3 von 9
+# (v165). Messgröße KT_ANKLAGE
+ANKLAGE_ABZUG = float(_os_kg.environ.get("KT_ANKLAGE", "60"))
 def angeklagt(f):
     """Steht der Chef der Fraktion f unter Anklage (Doc Skandale, Stufe Anklage bis zum Urteil oder Vergleich)."""
     _PE = sys.modules.get("kern.personen"); sp = _PE._SPIEL[0] if _PE else None
@@ -322,7 +327,7 @@ def summe(f, kopf, combo, halter, gesetz, tol=(), tolq=()):
     # Außerhalb seines Lagers steht hier, wer nach den Milieus nicht zu ihm passt, wer selbst der andere Kandidat ist oder wer dem
     # anderen Kandidaten näher steht als ihm (Beziehungswert). Mit dem Lager nach Milieus allein zählten Zionistische Union und
     # Yesh Atid zum Lager des Likud, der Abzug griff nur bei Meretz und der Vereinten Liste (Vorschlag, Entscheidung offen)
-    if _fremd and angeklagt(kopf): rw -= 30
+    if _fremd and angeklagt(kopf): rw -= ANKLAGE_ABZUG   # Änderung 178, Messgröße KT_ANKLAGE
     # v338 (Lücke 35) Umfrage, je Sitz mehr als jetzt −2, je Sitz weniger +2. Unmut über die alte Regierung, ab Empörung 50 je Punkt +1, höchstens 30
     if f != kopf and f in UMFRAGE_SITZE: rw += -2 * (UMFRAGE_SITZE[f] - SITZE.get(f, 0)) * (2 if LETZTER[0] else 1)   # v338 (Lücke 171) im letzten Versuch doppelt
     if f != kopf and kopf != ALTER_KOPF[0]: rw += UNMUT.get(f, 0.0)
