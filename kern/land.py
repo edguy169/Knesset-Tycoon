@@ -794,6 +794,14 @@ def einsatz(s, rnd):
                 pq = A.POS[_V.HAUPT[q]]["S"]; wq = min(opts, key=lambda o: abs(wert_option(o, a) - pq))
                 dq = _rang.index(wq) - _rang.index(wahl)
                 if dq > 0:
+                    # Änderung 181 (Vorschlag CM, kritisch, gilt nur mit KT_AN=einsatz_groll_welle). Dieselbe Welle zählt einmal. Folgt
+                    # die nächste Entscheidung gegen dasselbe Ziel innerhalb von vier Wochen (das Fenster des Anlasses), ist es dieselbe
+                    # Welle und der Partner verliert nicht noch einmal, wie beim Anlass (Entscheidung vom 4. Dezember 2026, eine
+                    # Anschlagswelle stapelt sich nicht). Gemessen Lauf 4, neun Entscheidungen in sechs Monaten, das Jüdische Heim fällt
+                    # von 60 auf 20 und stimmt im April 2016 gegen die Bestätigung. Gegenprobe Bennett 2015 und 2016, er blieb
+                    if "einsatz_groll_welle" in (os.environ.get("KT_AN") or "").split(","):
+                        _lw = s.__dict__.setdefault("einsatz_groll_zuletzt", {}); _vor = _lw.get((q, ziel)); _lw[(q, ziel)] = s.datum
+                        if _vor is not None and (s.datum - _vor).days <= 28: continue
                     s.zufrieden[q] = max(0.0, s.zufrieden[q] - 5 * dq)
                     s.__dict__.setdefault("einsatz_groll_log", []).append((s.datum.isoformat(), q, wq, wahl, ziel, round(s.zufrieden[q], 1)))   # nur Messung
         bewerten(s, a, wahl)
