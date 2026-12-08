@@ -595,6 +595,16 @@ def neue_partei(name, position, zielmilieus, mutter=None, gruppen_milieus=(), bi
     PARTEI_ASC[name] = asc
     _mm.P_LISTE = np.zeros(len(PARTEIEN), int); globals()["P_LISTE"] = _mm.P_LISTE
 
+# Neuheitsbonus (Entscheidung von Pascal vom 8. Dezember 2026, Werte S). Jede neue Partei mit bekannter Spitze bekommt zum Start einen
+# Ausgangswert, der wie jeder Ausgangswert mit der Zeit abklingt (Halbwertszeit ein Jahr, ausgangswert_zeit). Voll ab Bekanntheit 80,
+# nichts bis 40 (die Schwelle, ab der ein Parteiloser gründen kann). Gemessen trug eine neue Partei um eine bekannte Person ohne ihn
+# höchstens 6 bis 7 %, echt 10 bis 20 % aus dem Stand (Gantz 12 bis 15 Sitze vor und 19 bis 24 nach der ersten Rede, Neue Hoffnung
+# 15 bis 21 im Dezember 2020, Yesh Atid 19 Sitze 2013). Schalter KT_AUS=neuheit, Messgröße KT_NEU_BONUS
+NEU_BONUS = float(os.environ.get("KT_NEU_BONUS", "1.2"))
+def neuheitsbonus(bek):
+    if "neuheit" in _os_aus(): return 0.0
+    return NEU_BONUS * max(0.0, min(1.0, (float(bek) - 40.0) / 40.0))
+
 PROBE_AN = [None]; PROBE_AUS = [None]   # vom Modul politiker gesetzt
 def probeumfrage(position, ziel, kand, mutter, gruppen_milieus, listen):
     """v338 (Befund 121, Entscheidung 4.12.) Probeumfrage für eine Partei, die es noch nicht gibt, mit Position, Zielmilieus und
@@ -604,7 +614,7 @@ def probeumfrage(position, ziel, kand, mutter, gruppen_milieus, listen):
     name = "__probe__"
     alt = dict(PAARE=list(PAARE), VG=np.array(VG, float), ZUSATZ=ZUSATZ, ASC=ASC_AKTUELL, R=getattr(M, "R", None), FL={k: v.copy() for k, v in BIND_FL.items()})
     try:
-        neue_partei(name, position, ziel, mutter=mutter, gruppen_milieus=gruppen_milieus)
+        neue_partei(name, position, ziel, mutter=mutter, gruppen_milieus=gruppen_milieus, asc=neuheitsbonus(kand[1]) if kand else 0.0)
         # Die Probepartei bekommt ihre Haltung zu den Kerninteressen nach derselben Regel wie eine gegründete Partei (Haltung neuer
         # Parteien). Vorher stand sie bei allen Kerninteressen auf 0 und lag damit in jedem Milieu 0,30 bis 0,45 Nutzen hinter jeder
         # bestehenden Partei, die Probeumfrage zeigte Gantz bei 6 Sitzen (Folgeauftrag zu v8, Punkt 2)

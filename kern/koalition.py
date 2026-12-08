@@ -1,6 +1,6 @@
 """Koalitionszufriedenheit, Abstimmungen im Takt, jährliche Bestätigung (Konzept v322).
 Übergang: Neuwahlanreiz und Rauswurf fehlen noch, Nachverhandlung über eine neue Regierungsbildung."""
-import datetime
+import datetime, os
 from .regierung import _V, FRAKTION_DER_LISTE
 from . import gesetze as GZ
 from . import waehler as _W
@@ -673,6 +673,7 @@ def erweiterung(s):
 
 def _MIb_aus():
     from . import waehler as _Wa; return _Wa._os_aus()
+ERW_SITZE = float(os.environ.get("KT_ERW_SITZE", "6"))   # (S) Entscheidung CN, so viele Sitze des Neuen zählen für den Regierungschef
 def nachverhandlung(s, erweitern=False, ohne=None):
     """v338 (Abweichung 31, Doc Nachverhandlung) Hat die Koalition zu wenig Sitze, verhandelt der Ministerpräsident für die ganze
     Koalition mit Parteien außerhalb. Optionen sind die Koalition plus so wenige Parteien wie nötig, höchstens eine überzählig.
@@ -713,7 +714,7 @@ def nachverhandlung(s, erweitern=False, ohne=None):
         andere = sorted([x for x in koal[1:]], key=lambda x: -sum(1 for h in halter0.values() if h == x) / max(1, sz.get(x, 1)))
         rest = [r for x in andere for r, h in halter0.items() if h == x and r not in (V.BEDS.get(x) or [])]
         return frei + pm + rest
-    beste = None
+    beste = None; _CN = "erw_gesetz" not in _MIb_aus()
     for n in ((1,) if erweitern else (1, 2)):
         for neu in _it.combinations(aussen, n):
             c = koal + neu; ges = ks + sum(sz[x] for x in neu)
@@ -728,9 +729,21 @@ def nachverhandlung(s, erweitern=False, ohne=None):
                     halter[r] = f; pool.remove(r)
             gesetz = (neu[0], V.PRIO[neu[0]][0]) if V.PRIO.get(neu[0]) else None
             try:
-                alt_ok = all(V.summe(q, kopf, c, halter, None)[0] >= -15 for q in koal[1:])
+                if _CN:
+                    # Entscheidung CN (Pascal, 8. Dezember 2026). Der Neue bekommt als Koalitionsgesetz seine höchste Priorität, die kein
+                    # alter Partner ablehnen muss. Die alten Partner rechnen ihre Summe mit diesem Gesetz, unter −15 (oder gegen ein
+                    # Kerninteresse) scheidet es aus, dann die nächste Priorität, zuletzt kein Gesetz. Schalter KT_AUS=erw_gesetz
+                    gesetz = None
+                    for g_ in (V.PRIO.get(neu[0]) or []):
+                        if all(V.summe(q, kopf, c, halter, (neu[0], g_))[0] >= -15 for q in koal[1:]): gesetz = (neu[0], g_); break
+                    alt_ok = gesetz is not None or all(V.summe(q, kopf, c, halter, None)[0] >= -15 for q in koal[1:])
+                else: alt_ok = all(V.summe(q, kopf, c, halter, None)[0] >= -15 for q in koal[1:])
                 if not alt_ok: continue
                 own = V.summe(kopf, kopf, c, halter, gesetz)[0]
+                # Entscheidung CN. Eine breitere Mehrheit hat für den Regierungschef einen eigenen Wert, solange seine Koalition
+                # höchstens 62 Sitze hat. Je Sitz des Neuen so viel, wie ein fehlender Sitz die Minderheit kostet (5, Entscheidung V),
+                # höchstens für 6 Sitze (S). Schalter KT_AUS=erw_wert
+                if erweitern and ks <= 62 and "erw_wert" not in _MIb_aus(): own += V.MINDERHEIT_KOSTEN * min(ERW_SITZE, sum(sz[x] for x in neu))
                 V.HALTER_OHNE[0] = dict(halter0) if "inhalt_unterschied" not in _MIb_aus() else None; V.HALTER_OHNE[1] = koal
                 try: sums = {f: V.summe(f, kopf, c, halter, gesetz)[0] for f in neu}
                 finally: V.HALTER_OHNE[0] = None
@@ -743,6 +756,7 @@ def nachverhandlung(s, erweitern=False, ohne=None):
     if ohne is not None: return beste[0] if beste else None
     if not beste: return False
     _, c, neu, halter, gesetz, sums, verl, pool = beste
+    _erw_w = V.MINDERHEIT_KOSTEN * min(ERW_SITZE, sum(sz[x] for x in neu)) if (erweitern and ks <= 62 and "erw_wert" not in _MIb_aus()) else 0.0
     ok = True
     for f in neu:
         v = sums[f] + hv(f); ja = 5 if V.CH[f]["typ"] == "Strippenzieher" else 0
@@ -751,7 +765,7 @@ def nachverhandlung(s, erweitern=False, ohne=None):
             r = pool.pop(0)
             if halter.get(r) in koal[1:]: verl.add(halter[r])
             halter[r] = f
-            if V.summe(kopf, kopf, c, halter, gesetz)[0] >= 0 and V.summe(f, kopf, c, halter, gesetz)[0] + hv(f) >= ja: continue
+            if V.summe(kopf, kopf, c, halter, gesetz)[0] + _erw_w >= 0 and V.summe(f, kopf, c, halter, gesetz)[0] + hv(f) >= ja: continue
         ok = False
     from . import milieus as _MIg
     if not ok:
