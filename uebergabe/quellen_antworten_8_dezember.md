@@ -58,3 +58,9 @@ Gegenprobe Zehut April 2019: 2,74 % (118.031 Stimmen), unter der Hürde (schon i
 Lesart. Der Schub aus dem Stand trägt 15 bis 24 Sitze, er hält bei Yesh Atid und Kulanu über die erste Wahl (die Wahl kam weniger als ein Jahr
 nach der Gründung), bei der Neuen Hoffnung zerfiel er in drei Monaten Wahlkampf auf ein Drittel. Nach einem Jahr im Amt war Yesh Atid in Umfragen
 bei der Hälfte. Der Verfall ist also schneller als eine Halbierung je Wahl.
+
+## CN und Frage CO, Austritt 2018 und vorgezogene Wahl
+
+- 13. November 2018, das Sicherheitskabinett beschließt nach sieben Stunden die Waffenruhe mit der Hamas, auf Empfehlung der Armee. Mindestens vier Minister waren dagegen, darunter Lieberman, Bennett und Shaked (Kanal 10 nach JNS, Christian Science Monitor, JTA).
+- 14. November 2018, Lieberman tritt als Verteidigungsminister zurück („Kapitulation vor dem Terror“), Yisrael Beiteinu verlässt die Koalition, sie hat noch 61 von 120 Sitzen, ein Jahr vor der regulären Wahl. Netanyahu übernimmt die Verteidigung selbst. Das Jüdische Heim fordert das Ressort für Bennett und droht mit Austritt (Reuters, Bloomberg, Times of Israel).
+- 24. Dezember 2018, die Chefs der Koalitionsparteien beschließen einstimmig die Auflösung der Knesset und die Wahl am 9. April 2019, sieben Monate vor dem Termin im November 2019. Anlass war das vom Gericht verlangte Gesetz zum Wehrdienst der Ultraorthodoxen, für das die Koalition mit 61 Sitzen jede Stimme gebraucht hätte. Als weiterer Grund wird die erwartete Entscheidung über eine Anklage gegen Netanyahu genannt (CNN, Al Jazeera, JTA, Ynet, PTI).

@@ -777,10 +777,23 @@ def einsatz(s, rnd):
             if wmp != wahl:
                 tol = {"pragmatisch": 20, "prinzipientreu": 10, "kompromisslos": 0}[_V.CH[f]["anteil"]]
                 mehr = abs(wert_option(wmp, a) - ps) - abs(wert_option(wahl, a) - ps)
-                if mehr <= tol:
+                # 185 (CO a, Entscheidung von Pascal vom 8. Dezember 2026). Eine weichere Antwort setzt der Ministerpräsident auch gegen
+                # den Verteidigungsminister durch, der Minister hat sein Veto nur gegen eine härtere. Er verliert dann Zufriedenheit
+                # nach 158 (Groll über die Antwort). Vorbild 13. November 2018, das Kabinett beschloss die Waffenruhe gegen
+                # Lieberman, er trat zurück. Gegenprobe Bennett blieb. Schalter KT_AUS=mp_weicher
+                _co_a = "mp_weicher" not in (os.environ.get("KT_AUS") or "").split(",") and list(WERTE).index(wmp) < list(WERTE).index(wahl)
+                if mehr <= tol or _co_a:
                     _weicher = list(WERTE).index(wmp) < list(WERTE).index(wahl) and "einsatz_groll" not in os.environ.get("KT_AUS", "")   # dann zählt 158
                     if mehr > 0 and f in getattr(s, "zufrieden", {}) and not _weicher: s.zufrieden[f] -= 5
-                    s.melde(f"Ministerpräsident ({kopf}) setzt {wmp} statt {wahl} durch, {f} stimmt zu"); wahl = wmp
+                    if _co_a and mehr > tol:
+                        # Frage CR (Vorschlag, Entscheidung offen, Standard aus, KT_AN=minister_ueberstimmt). Wird der Minister gegen
+                        # sein Veto in seinem eigenen Ressort überstimmt, zählt es für seine Partei wie eine gebrochene Zusage,
+                        # minus 30 (S), zusätzlich zu 158. Mit 158 allein (5 je Stufe) fällt Yisrael Beiteinu von 60 auf 50 und bleibt
+                        if "minister_ueberstimmt" in (os.environ.get("KT_AN") or "").split(",") and f in getattr(s, "zufrieden", {}):
+                            s.zufrieden[f] = max(0.0, s.zufrieden[f] - 30)
+                        s.melde(f"Ministerpräsident ({kopf}) setzt {wmp} statt {wahl} gegen den Verteidigungsminister ({f}) durch"); wahl = wmp
+                    else:
+                        s.melde(f"Ministerpräsident ({kopf}) setzt {wmp} statt {wahl} durch, {f} stimmt zu"); wahl = wmp
                 else:
                     s.melde(f"{f} blockiert {wmp}, den der Ministerpräsident will")
         # 158 (BH, von Pascal entschieden). Ein Partner, der eine härtere Antwort wollte als die beschlossene, verliert Zufriedenheit

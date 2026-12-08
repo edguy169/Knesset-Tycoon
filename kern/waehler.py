@@ -463,6 +463,7 @@ def _chef_statt_start():
         for p in ps:
             if p != kopf and p in _CHEFS: _mm.CHEF_STATT[p] = _CHEFS[p]
 
+PARTNER_WAHLEN = {"Hatnua": 1}   # (Ü) gegründet Ende 2012, eine Wahl (2013) vor dem Start
 def _partner_binden():
     """v338 (Entscheidung vom 4. Dezember 2026) Wer 2015 an eine gemeinsame Liste gebunden war, hing an der Liste, nicht an einem
     Partner. In jedem Zielmilieu, das mehrere Partner ansprechen, bekommen sie deshalb dieselbe Bindung wie der stärkste von ihnen.
@@ -475,7 +476,12 @@ def _partner_binden():
             mit = [q for q in ps if m in _mm.ZIELMILIEUS.get(q, []) and (m, q) in PAARE]
             if len(mit) < 2: continue
             hoch = np.max([fl_werte(m, q) for q in mit], axis=0)   # je Flügel der stärkste Partner
-            for q in mit: fl_setzen(m, q, hoch)
+            for q in mit:
+                # Berichtigung der Startdaten (Entscheidung von Pascal vom 8. Dezember 2026). Ein Partner, der 2015 erst eine Wahl alt
+                # war, hat höchstens die Bindung einer Partei dieses Alters (Doc, ein Viertel je Wahl). Hatnua trat 2013 zum ersten
+                # Mal an, vorher stand sie über die Liste auf dem Wert der Arbeitspartei (0,50). Schalter KT_AUS=partner_alter
+                n_ = PARTNER_WAHLEN.get(q) if "partner_alter" not in _os_aus() else None
+                fl_setzen(m, q, hoch if n_ is None else np.minimum(hoch, 1.0 - 0.75 ** n_))
 
 def _partner_eichen(ziel, runden=40):
     """v338 (Entscheidung vom 4. Dezember 2026) Partner einer Liste von 2015 bekommen ihre eigenen Wähler. Die Bindung jedes Partners
@@ -593,6 +599,7 @@ def neue_partei(name, position, zielmilieus, mutter=None, gruppen_milieus=(), bi
     PAARE = list(PAARE) + neu_paare; VG = np.concatenate([VG, np.array(neu_vg, float)])
     globals()["PAARE"] = PAARE; globals()["VG"] = VG
     PARTEI_ASC[name] = asc
+    if asc and name != "__probe__": NEU_REST[name] = asc
     _mm.P_LISTE = np.zeros(len(PARTEIEN), int); globals()["P_LISTE"] = _mm.P_LISTE
 
 # Neuheitsbonus (Entscheidung von Pascal vom 8. Dezember 2026, Werte S). Jede neue Partei mit bekannter Spitze bekommt zum Start einen
@@ -600,10 +607,17 @@ def neue_partei(name, position, zielmilieus, mutter=None, gruppen_milieus=(), bi
 # nichts bis 40 (die Schwelle, ab der ein Parteiloser gründen kann). Gemessen trug eine neue Partei um eine bekannte Person ohne ihn
 # höchstens 6 bis 7 %, echt 10 bis 20 % aus dem Stand (Gantz 12 bis 15 Sitze vor und 19 bis 24 nach der ersten Rede, Neue Hoffnung
 # 15 bis 21 im Dezember 2020, Yesh Atid 19 Sitze 2013). Schalter KT_AUS=neuheit, Messgröße KT_NEU_BONUS
-NEU_BONUS = float(os.environ.get("KT_NEU_BONUS", "1.2"))
-def neuheitsbonus(bek):
+NEU_BONUS = float(os.environ.get("KT_NEU_BONUS", "1.0"))
+# CQ (Entscheidung von Pascal vom 8. Dezember 2026). Bonus mal Ansehen, null bei 30, voll ab 60. Gegenprobe Barak 2019 mit wenigen
+# Sitzen. CP (als Messung entschieden). Halbwertszeit drei Monate statt ein Jahr, fällt Gantz bis zur Wahl deutlich ab, sechs Monate.
+# KT_NEU_HALB ist die Halbwertszeit des Neuheitsbonus in Jahren, KT_NEU_ANSEHEN=0 schaltet den Faktor Ansehen ab
+NEU_HALB = float(os.environ.get("KT_NEU_HALB", "0.25")); NEU_ANSEHEN = os.environ.get("KT_NEU_ANSEHEN", "1") == "1"
+NEU_REST = {}   # Partei -> Teil ihres Ausgangswerts, der Neuheitsbonus ist (für eine eigene Halbwertszeit)
+def neuheitsbonus(bek, bel=None):
     if "neuheit" in _os_aus(): return 0.0
-    return NEU_BONUS * max(0.0, min(1.0, (float(bek) - 40.0) / 40.0))
+    x = NEU_BONUS * max(0.0, min(1.0, (float(bek) - 40.0) / 40.0))
+    if NEU_ANSEHEN and bel is not None: x *= max(0.0, min(1.0, (float(bel) - 30.0) / 30.0))
+    return x
 
 PROBE_AN = [None]; PROBE_AUS = [None]   # vom Modul politiker gesetzt
 def probeumfrage(position, ziel, kand, mutter, gruppen_milieus, listen):
@@ -614,7 +628,7 @@ def probeumfrage(position, ziel, kand, mutter, gruppen_milieus, listen):
     name = "__probe__"
     alt = dict(PAARE=list(PAARE), VG=np.array(VG, float), ZUSATZ=ZUSATZ, ASC=ASC_AKTUELL, R=getattr(M, "R", None), FL={k: v.copy() for k, v in BIND_FL.items()})
     try:
-        neue_partei(name, position, ziel, mutter=mutter, gruppen_milieus=gruppen_milieus, asc=neuheitsbonus(kand[1]) if kand else 0.0)
+        neue_partei(name, position, ziel, mutter=mutter, gruppen_milieus=gruppen_milieus, asc=neuheitsbonus(kand[1], kand[2]) if kand else 0.0)
         # Die Probepartei bekommt ihre Haltung zu den Kerninteressen nach derselben Regel wie eine gegründete Partei (Haltung neuer
         # Parteien). Vorher stand sie bei allen Kerninteressen auf 0 und lag damit in jedem Milieu 0,30 bis 0,45 Nutzen hinter jeder
         # bestehenden Partei, die Probeumfrage zeigte Gantz bei 6 Sitzen (Folgeauftrag zu v8, Punkt 2)
@@ -806,6 +820,13 @@ def ausgangswert_zeit(wochen=1.0):
     f = 0.5 ** (wochen / 52.0 / ASC_HALB_JAHRE)
     for d in (PARTEI_ASC, ASC_START, START_VERSATZ):
         for k in d: d[k] *= f
+    if NEU_REST:
+        # der Neuheitsbonus klingt mit seiner eigenen Halbwertszeit ab (im Standard dieselbe, dann ändert sich nichts)
+        fn = 0.5 ** (wochen / 52.0 / NEU_HALB)
+        for k in list(NEU_REST):
+            if k not in PARTEI_ASC: NEU_REST.pop(k); continue
+            if fn != f: PARTEI_ASC[k] += NEU_REST[k] * (fn - f)
+            NEU_REST[k] *= fn
 
 _alt_setze_listen = setze_listen
 def setze_listen(listen):

@@ -83,14 +83,40 @@ def setze_thema(s, g, quelle, wochen):
 # einmal als aktuelles Thema, für 8 Wochen (S), wenn sie selbst zur Wahl steht. (Ü) Zehut trat 2019 mit der Freigabe von Cannabis an
 # (Bloomberg, Jerusalem Post). Schalter KT_AUS=partei_thema
 PARTEI_THEMA = {"Zehut": "Cannabis"}
+# CL (Entscheidung von Pascal vom 8. Dezember 2026, Wert S). Themenpartei. Solange ihr Thema im Wahlkampf aktuell ist, wählt ein Teil jeder
+# Gruppe, deren Milieu die Haltung der Partei zum Thema teilt, sie wegen des Themas, ohne Rücksicht auf Lage und Vorauswahl.
+# Pragmatische 20 % (S), Prinzipientreue halb so viel, Kompromisslose ein Viertel (Anteilsfaktor wie bei jedem Thema). Vorbilder Gil 2006
+# (5,9 % und 7 Sitze, 1996 und 2009 ohne Welle 0,5 %) und Ale Yarok (1,0 bis 1,3 %, 1999 bis 2006). Gegenprobe Zehut April 2019,
+# 2,74 % und unter der Hürde. Das Thema setzt die Partei in den letzten 8 Wochen vor der Wahl (vorher zu Beginn des Wahlkampfs, es
+# lief dann vier Wochen vor der Wahl aus), und sie setzt es wieder, wenn ein anderes Thema es verdrängt. Schalter KT_AUS=thema_waehler, Messgröße KT_THEMA_ANTEIL
+import os as _os
+THEMA_ANTEIL = float(_os.environ.get("KT_THEMA_ANTEIL", "0.20"))
 def partei_thema(s):
     import os
+    from . import modell as _MM
     wk = getattr(s, "wk", None)
+    if _MM.THEMA_WAEHLER: _MM.THEMA_WAEHLER.clear()
     if not wk or "partei_thema" in os.environ.get("KT_AUS", ""): return
     dran = {p for ps in (getattr(s, "listen", None) or {}).values() for p in ps}
+    t_ = s.termine.get("knesset"); neu_regel = "thema_waehler" not in os.environ.get("KT_AUS", "")
     for p, g in PARTEI_THEMA.items():
-        if p not in dran or g not in A.G or wk.get("partei_thema_" + p): continue
-        wk["partei_thema_" + p] = True; setze_thema(s, g, "Partei", 8); s.melde(f"{p} macht {g} zum Thema des Wahlkampfs")
+        if p not in dran or g not in A.G: continue
+        if neu_regel:
+            # in den letzten 8 Wochen vor der Wahl, verdrängt ein anderes Thema ihres, setzt die Partei es wieder (sie hat nur dieses)
+            if t_ is None or (t_ - s.datum).days > 8 * 7: continue
+            if not any(t[0] == g for t in s.themen):
+                erst = not wk.get("partei_thema_" + p); wk["partei_thema_" + p] = True; setze_thema(s, g, "Partei", 8)
+                if erst: s.melde(f"{p} macht {g} zum Thema des Wahlkampfs")
+        elif not wk.get("partei_thema_" + p):
+            wk["partei_thema_" + p] = True; setze_thema(s, g, "Partei", 8); s.melde(f"{p} macht {g} zum Thema des Wahlkampfs")
+        if neu_regel and any(t[0] == g for t in s.themen) and p in A.POS:
+            hp = A.haltung(p, g)
+            if hp:
+                # nur Milieus, für deren Pragmatische die Partei in Frage kommt (Verhältnis mindestens 0, wie beim Bonus für das Amt).
+                # Das Thema überbrückt die Lage, nicht das Verhältnis der Milieus. Ohne diese Grenze holte Zehut 4,8 % bei den
+                # arabischen Bürgern (gemessen Lauf 0)
+                _mok = {m for m in W.MIL if haltung_milieu(m, g) == hp and _MM.verhaeltnis(m, "prag", p, W.P.get("rel_anpassen", True)) >= 0}
+                _MM.THEMA_WAEHLER[p] = {(m, a): THEMA_ANTEIL * ANTF[a] for (m, a) in W.GRUPPEN if m in _mok}
 
 def woche(s, rnd):
     partei_thema(s)
@@ -130,6 +156,16 @@ def nutzen(s):
             hm = haltung_milieu(m, g)
             if hm: Z[i] += gewicht_milieu(m, g) * hm * hp * ANTF[a]
     Z += druck_nutzen(s)   # v338 (Lücke 26)
+    # CJ b (Entscheidung von Pascal vom 8. Dezember 2026). Der Verdruss über den Zerfall einer gemeinsamen Liste senkt den Nutzen ihrer
+    # Parteien bei ihren bisherigen Wählern, nicht nur die Beteiligung
+    za = getattr(s, "zerfall_nutzen", None)
+    if za:
+        for p_, dm_ in za.items():
+            if p_ not in W.PARTEIEN: continue
+            j_ = W.PARTEIEN.index(p_)
+            for i, (m, a) in enumerate(W.GRUPPEN):
+                x_ = dm_.get(m)
+                if x_: Z[i, j_] -= x_ * ANTF[a]
     return Z
 
 def druck_nutzen(s):
@@ -257,6 +293,8 @@ def abbau(s):
     f = 0.5 ** (1 / (2 * 52))
     for m in W.MIL:
         s.empoerung[m] *= f; s.verdruss[m] *= f
+    for dm_ in (getattr(s, "zerfall_nutzen", None) or {}).values():   # CJ b, klingt ab wie der Verdruss
+        for m in dm_: dm_[m] *= f
 
 # ---- Verdruss beim Ereignis Listen ----
 def milieu_anteile():
@@ -268,8 +306,14 @@ def milieu_anteile():
         out[m] += W.M.D["anteile"][m][a] * W.M.D["beteiligung"][m][a] * sp
     return {m: v / v.sum() if v.sum() else v for m, v in out.items()}
 
+ZERFALL_NUTZEN = float(_os.environ.get("KT_ZERFALL_NUTZEN", "4.0"))   # (S) CJ b
 def verdruss_listen(s, alte_listen, neue_listen, letzte_wahl, regierung_parteien, sitz_parteien):
     ma = milieu_anteile(); idx = {p: i for i, p in enumerate(W.PARTEIEN)}
+    # CJ b. Wer sich neu zu einer gemeinsamen Liste zusammentut, ist den Abzug aus dem Zerfall los
+    alt0_ = {tuple(sorted(ps)) for ps in alte_listen.values()}
+    for ps_ in neue_listen.values():
+        if len(ps_) > 1 and tuple(sorted(ps_)) not in alt0_:
+            for p_ in ps_: (getattr(s, "zerfall_nutzen", None) or {}).pop(p_, None)
     for m in W.MIL:
         v = 0.0
         if letzte_wahl and (s.datum - letzte_wahl).days >= 182:
@@ -285,7 +329,15 @@ def verdruss_listen(s, alte_listen, neue_listen, letzte_wahl, regierung_parteien
             # Entscheidung K (Folgeauftrag zu v12). Verdruss nur, wenn nach dem Zerfall mindestens zwei Teile der alten Liste antreten
             aus_ = getattr(s, "verzicht", None) or ()
             teile_ = {x for x in neu for p in L if p in x and p not in aus_}
-            if len(teile_) >= 2 or "verdruss_bruch" in W._os_aus(): v += 30 * sum(ma[m][idx[p]] for p in L if p in idx)
+            if len(teile_) >= 2 or "verdruss_bruch" in W._os_aus():
+                v += 30 * sum(ma[m][idx[p]] for p in L if p in idx)
+                # CJ b. Derselbe Maßstab wie beim Verdruss, Anteil der alten Liste im Milieu, mal ZERFALL_NUTZEN (S). Trifft jede
+                # Partei der alten Liste, die antritt. Schalter KT_AUS=zerfall_nutzen, Messgröße KT_ZERFALL_NUTZEN
+                if "zerfall_nutzen" not in W._os_aus():
+                    zn_ = s.__dict__.setdefault("zerfall_nutzen", {})
+                    ant_ = sum(ma[m][idx[p]] for p in L if p in idx)
+                    for p in L:
+                        if p in idx and p not in aus_ and ant_ > 0.02: zn_.setdefault(p, {})[m] = ZERFALL_NUTZEN * ant_
         for L in neu:
             if len(L) > 1 and L not in alt and all(any(p in x for x in alte_listen.values() if len(x) == 1) or True for p in L):
                 if not any(set(L) <= set(x) for x in alte_listen.values()): v -= 15 * sum(ma[m][idx[p]] for p in L if p in idx)

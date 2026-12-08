@@ -117,6 +117,7 @@ RAT = {"Shas", "UTJ", "Ra'am", "Yachad"}   # v338 geistige Führung für die Wä
 # Milieu mit Flügeln folgt der hier genannte Flügel (Index) dem Rat, mit allen drei Anteilen, die übrigen Flügel folgen ihm nicht.
 # Hat das Milieu nur einen Flügel oder ist der Schalter KT_AUS=rat_fluegel gesetzt, gilt die alte Regel nach Anteil
 RAT_FLUEGEL = {"Ultraorthodoxe": 0}
+THEMA_WAEHLER = {}   # CL, Themenwähler je Partei, vom Modul themen gesetzt
 def _rat_nach_fluegel(D, m):
     return m in RAT_FLUEGEL and len(D["fluegel"].get(m, [])) > 1 and "rat_fluegel" not in (os.environ.get("KT_AUS") or "").split(",")
 REL_FAKTOR = {}   # v338 (Lücke 67) Partei -> Faktor der Milieu-Verhältnisse (Volkstribun als Chef 1,5)   # v338 (Lücke 68) Parteien mit religiösem Rat, vom Spiel gepflegt
@@ -574,6 +575,16 @@ class Modell:
             # where änderte nichts. Das Produkt mit den Gewichten wird einmal gerechnet und unten für Parteien mit eigener Liste benutzt
             if (S >= 0).all(): Pr = E; Pr /= np.where(S > 0, S, 1)  # (G,L,N)
             else: Pr = np.where(S > 0, E / np.where(S > 0, S, 1), 0.0)
+            # Themenpartei (CL, Entscheidung von Pascal vom 8. Dezember 2026). Solange ihr Thema im Wahlkampf aktuell ist, wählt ein
+            # Teil jeder Gruppe, deren Milieu ihre Haltung zum Thema teilt, die Partei wegen des Themas, ohne Rücksicht auf Lage und
+            # Vorauswahl (wie die Ausnahmewähler). THEMA_WAEHLER wird vom Modul themen gesetzt, {Partei: {(Milieu, Anteil): Teil}}
+            if THEMA_WAEHLER:
+                for _tp, _tx in THEMA_WAEHLER.items():
+                    if _tp not in PARTEIEN[:Pn]: continue
+                    _tl = P_LISTE[PARTEIEN.index(_tp)]
+                    for _tg, _tma in enumerate(GRUPPEN_):
+                        _x = _tx.get(tuple(_tma))
+                        if _x: Pr[_tg] *= (1.0 - _x); Pr[_tg, _tl] += _x * avail[_tg]
             PW_ = Pr * V["wts"][:, None, :]
             share_L = PW_.sum(-1)  # (G,L) Anteil an allen Punkten
             share_P = np.zeros((G, Pn))

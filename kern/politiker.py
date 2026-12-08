@@ -1086,7 +1086,8 @@ def neue_partei_anlegen(s, name, f, fluegel_gruppen, fuehrer, gew=None, ziel=Non
     if fuehrer:
         import kern.modell as MM
         MM.KANDIDATEN[name] = (fuehrer["name"], fuehrer["bek"], fuehrer["bel"], fuehrer["milieu"])
-        W.PARTEI_ASC[name] = W.neuheitsbonus(fuehrer["bek"])   # Neuheitsbonus (Entscheidung vom 8. Dezember 2026)
+        W.PARTEI_ASC[name] = W.neuheitsbonus(fuehrer["bek"], fuehrer["bel"])   # Neuheitsbonus (Entscheidung vom 8. Dezember 2026)
+        if W.PARTEI_ASC[name]: W.NEU_REST[name] = W.PARTEI_ASC[name]
         chefd = {"name": fuehrer["name"], "typ": fuehrer["typ"], "anteil": fuehrer["anteil"], "nachtragend": fuehrer["nachtragend"]}
     else:
         chefd = dict(_V.CH[f])
@@ -1201,7 +1202,7 @@ def gruendungen(s, rnd):
         name = f"Partei {p['name'].split()[-1]}"
         k_ = 2
         while name in W.PARTEIEN or name in _V.F: name = f"Partei {p['name'].split()[-1]} {k_}"; k_ += 1   # gleicher Nachname
-        W.neue_partei(name, p["pos"], mils, asc=W.neuheitsbonus(p["bek"]))   # Neuheitsbonus (Entscheidung vom 8. Dezember 2026)
+        W.neue_partei(name, p["pos"], mils, asc=W.neuheitsbonus(p["bek"], p["bel"]))   # Neuheitsbonus (Entscheidung vom 8. Dezember 2026)
         import kern.modell as MM
         MM.KANDIDATEN[name] = (p["name"], p["bek"], p["bel"], p["milieu"])
         from . import regierung as R
@@ -1265,7 +1266,7 @@ def gruendung_luecke(s, rnd):
     name = f"Partei {g['name'].split()[-1]}"
     if name in W.PARTEIEN: name = f"Partei {m0} {s.datum.year}"
     if name in W.PARTEIEN: return
-    W.neue_partei(name, pos, mils, asc=W.neuheitsbonus(g["bek"]))   # Neuheitsbonus (Entscheidung vom 8. Dezember 2026)
+    W.neue_partei(name, pos, mils, asc=W.neuheitsbonus(g["bek"], g["bel"]))   # Neuheitsbonus (Entscheidung vom 8. Dezember 2026)
     import kern.modell as MM
     MM.KANDIDATEN[name] = (g["name"], g["bek"], g["bel"], g["milieu"])
     from . import regierung as R

@@ -528,6 +528,7 @@ def neuwahlanreiz(s):
     halb, ohne Mehrheit für keinen. Ü: die Chance zu regieren ist 1, wenn das Lager des Ministerpräsidenten in der Umfrage
     61 Sitze hat und die Partei dazugehört, sonst 0,5 im eigenen Lager und 0,2 außerhalb (S)."""
     if not s.umfragen or not s.regierung.get("koalition"): return {}
+    s.anreiz_breiter = None   # 186 (CO b)
     poll = {}
     for L, n in s.umfragen[-1][1].items():
         if L in FRAKTION_DER_LISTE: poll[FRAKTION_DER_LISTE[L]] = poll.get(FRAKTION_DER_LISTE[L], 0) + n
@@ -618,6 +619,16 @@ def neuwahlanreiz(s):
         # Nachverhandlung will er Neuwahlen (S)
         seit_ = s.regierung.get("minderheit_seit") or s.datum
         if f == kopf: s.anreiz_kopf_roh = (gewinn - verlust) * rest   # ohne die Deckelung, für V b zweiter Teil in wuerde_sprengen
+        # 186 (CO b, Entscheidung von Pascal vom 8. Dezember 2026, Ausnahme zur Entscheidung vom 4. Dezember). Der Ministerpräsident
+        # will Neuwahlen, wenn seine Koalition höchstens 62 Sitze hat, die Erweiterung gescheitert ist und die Umfragen seinem Lager
+        # eine breitere Mehrheit versprechen. Derselbe Wert wie bei CN (5 je Sitz, den das Lager in den Umfragen über der Koalition
+        # liegt, höchstens für 6). Der Wert gilt für die nächste Wahlperiode und schrumpft deshalb nicht mit der Restzeit, der
+        # Verlust schon. Im ersten Jahr überwiegt der Verlust, im letzten nicht mehr. Schalter KT_AUS=neuwahl_breiter
+        if f == kopf and mehrheit >= 61 and "neuwahl_breiter" not in _MIb_aus():
+            ks_ = sum(sz.get(x, 0) for x in koal)
+            if ks_ <= 62 and s.regierung.get("erw_gescheitert") and lager_erw > ks_ and not s.regierung.get("minderheit"):
+                out[f] = (gewinn - verlust) * rest + _V.MINDERHEIT_KOSTEN * min(ERW_SITZE, lager_erw - ks_)
+                s.anreiz_breiter = out[f]; continue
         if f == kopf and (mehrheit >= 61 or (s.datum - seit_).days < 84): out[f] = min(0.0, (gewinn - verlust) * rest); continue
         out[f] = (gewinn - verlust) * rest
     return out
@@ -670,6 +681,9 @@ def erweiterung(s):
     s.__dict__.setdefault("erw_log", []).append((s.datum.isoformat(), ks))
     r = nachverhandlung(s, erweitern=True)
     s.erw_naechster = s.datum + datetime.timedelta(weeks=2 if r == "ernst" else 26)
+    # 186 (CO b). Die gescheiterte Erweiterung merkt sich die Regierung, sie zählt im Neuwahlanreiz des Ministerpräsidenten
+    if r is not True: s.regierung["erw_gescheitert"] = s.datum
+    else: s.regierung.pop("erw_gescheitert", None)
 
 def _MIb_aus():
     from . import waehler as _Wa; return _Wa._os_aus()
@@ -1037,7 +1051,8 @@ def woche(s, neuwahl):
         # v337 (H) Auflösung durch den Ministerpräsidenten bei wackelnder Mehrheit
         # wackelnd heißt, ohne die Partner auf Stufe 3 oder 4 gibt es keine Mehrheit mehr (Doc Neuwahlanreiz)
         wackelt = sum(sz.get(x, 0) for x in koal if x == koal[0] or x not in s.zufrieden or stufe(s.zufrieden[x], _V.CH[x]["typ"]) < 3) < 61
-        if wackelt and s.anreiz.get(koal[0], 0) > 10:
+        _breiter = s.anreiz.get(koal[0], 0) > 10 and getattr(s, "anreiz_breiter", None) == s.anreiz.get(koal[0]) and "neuwahl_breiter" not in _MIb_aus()   # 186 (CO b)
+        if (wackelt or _breiter) and s.anreiz.get(koal[0], 0) > 10:
             rot = getattr(s, "rotation", None)
             if not (rot and rot["erster"] != koal[0] and rot["zweiter"] == koal[0] and s.anreiz.get(rot["erster"], 0) <= 10):   # Veto des Ministerpräsidenten
                 s.melde(f"{koal[0]} löst die Knesset auf"); _aufloesung(s, koal[0]); neuwahl(s); return
