@@ -6,7 +6,7 @@
 | --- | --- | --- | --- | --- |
 | 1 | Likud ab 2019 | Mitte 26,5, 25, 23, 24, 2022 21 (echt 35, 32, 36, 30, 32) | Grundwert beim Ereignis Listen nur 14 %, die Sammlung am Wahltag bringt 6 Punkte. Bei den Russischsprachigen 8 bis 12 % (echt etwa ein Viertel) | Fragen DD, DI |
 | 2 | Fünf Wahlen 2019 bis 2022 | 1 Lauf, sonst meist 1 Wahl | kein Patt, Regierungen nach 2019 halten | offen, nach 1 und 4 |
-| 3 | Mittepartei über 30 | 3 von 36 | Liste Gantz mit Yesh Atid in 10 von 17 Läufen mit Gantz. In den 7 anderen ist Gantz der Stärkste und hat keinen Auslöser. Gantz gründet in 11 von 28 Läufen nicht | Fragen DE, DH, hängt an 1 |
+| 3 | Mittepartei über 30 | 3 von 36 | Liste Gantz mit Yesh Atid an der ersten Wahl in 9 von 16 Läufen mit Gantz. In den 7 anderen ist Gantz der Stärkste und hat keinen Auslöser. Gantz gründet in 12 von 28 Läufen nicht | Fragen DE, DH, hängt an 1 |
 | 4 | Arabische Listen | 12, 11, 12, 13, 14, 2026 14 (echt 10, 13, 15, 10, 10, 19) | wie bisher | offen |
 | 5 | Yisrael Beiteinu 2019 | 8 von 28 Läufen unter der Hürde | Gantz holt 40 % der Russischsprachigen (Gegenflügel 40 %) | Frage DI |
 | 6 | Frühe Wahl bis Mitte 2018 | 7 von 28 (grün) | in 5 Läufen wirft der Likud einen Partner hinaus | messen, warum |

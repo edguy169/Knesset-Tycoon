@@ -8,7 +8,7 @@ Standard ist jetzt v198 (36 Läufe, 1170 Sekunden, feste Tests grün, Commit a03
 
 1. Die Abschlussbedingung ist nicht erreicht. 11 Werte liegen außerhalb des Bands (Likud 2019 bis 2022, arabische Listen, rechts 2022), 5 Wahlen 2019 bis 2022 gibt es in 1 Lauf, die Mittepartei kommt in 3 Läufen über 30.
 2. Der Likud steht beim Ereignis Listen der ersten Wahl 2019 im Mittel bei 14 % (etwa 17 Sitze), am Wahltag bei 21 % (Mitte 26,5 Sitze, echt 35). Die Sammlung am Wahltag bringt 6 Punkte, es fehlt am Grundwert. Das ist auch der Grund für Punkt 3.
-3. Die Liste Gantz mit Yesh Atid scheitert in allen 7 Läufen, in denen Gantz antritt und allein bleibt, an derselben Stelle. Gantz ist beim Ereignis Listen die stärkste Partei (12 bis 16 %, Likud 10 bis 15 %), und der Erste hat nach der Regel aus v337 (54) kein eigenes Interesse an einer gemeinsamen Liste. In allen 10 Läufen mit der Liste lag der Likud vorn. Einzelheiten unten.
+3. Die Liste Gantz mit Yesh Atid scheitert in allen 7 Läufen, in denen Gantz antritt und allein bleibt, an derselben Stelle. Gantz ist beim Ereignis Listen die stärkste Partei (12 bis 16 %, Likud 10 bis 15 %), und der Erste hat nach der Regel aus v337 (54) kein eigenes Interesse an einer gemeinsamen Liste. In allen 9 Läufen, in denen die Liste an der ersten Wahl entsteht, lag der Likud vorn. Einzelheiten unten.
 4. Yisrael Beiteinu verliert an die Partei von Gantz. Dahinter steht der Gegenflügel der Russischsprachigen (säkular-liberale Mitte, 40 % des Milieus, S aus der Selbsteinordnung). Vorschlag DI unten, er würde die Startwahl verschieben und ist deshalb nur eine Frage.
 
 ### v198 gegen v193
@@ -67,8 +67,8 @@ Gemessen an den Läufen 0, 27 und 35 (uebergabe/diag/gantz_yesh_atid_liste.py, p
 
 | Lage an der ersten Wahl | Läufe | Stärke beim Ereignis Listen |
 |---|---|---|
-| Gantz gründet nicht | 11 | Yesh Atid 11 bis 19 % |
-| Liste Gantz mit Yesh Atid | 10 | Likud vor Gantz in allen 10 |
+| Gantz gründet nicht | 12 | Yesh Atid 11 bis 19 % |
+| Liste Gantz mit Yesh Atid | 9 (dazu 1 Lauf an einer späteren Wahl) | Likud vor Gantz in allen 9 |
 | Gantz allein, Yesh Atid allein | 7 | Gantz vor dem Likud in allen 7 |
 
 Wer führt das Lager B. Bei den Wählern noch Yesh Atid (sie rechnen mit den Umfragen vor der Gründung, Chance Yesh Atid 0,6 bis 0,9, das ist Frage DE). In der Verhandlung ist Gantz der Stärkste, also Führender des ersten Lagers. Der zweite Führende war in Lauf 35 der Likud, in Lauf 0 das Jüdische Heim und in Lauf 27 die Partei Bennett. Ursache. Der Abstand der Positionen zwischen Likud und Gantz liegt bei 0,16 bis 0,19, die Schwelle für fern bei 0,2 (S). Zum Vergleich 2015, Likud zu Kulanu 0,16, zu Yisrael Beiteinu 0,16, zu Yesh Atid 0,31, zur Arbeitspartei 0,61. Der Abstand allein trennt Gantz also nicht von Kulanu, was sie trennt, ist, dass Kulanu mit Netanyahu regiert. Frage DH unten.
