@@ -22,6 +22,19 @@ Das Kritische zuerst.
 | Netanyahu gestürzt | 7 | 9 |
 | Dauer | 1002 s | 1352 s (neue Maschine) |
 
+Messung v170 mit Vorschlag CM (dieselbe Welle zählt einmal).
+
+| Größe | v169 (Standard) | v170 (mit CM) |
+| --- | --- | --- |
+| Frühe Wahl bis Mitte 2018, Block ab 61 | 10 von 32 (rot) | 3 von 32 (grün) |
+| Echte Startkoalition, das Jüdische Heim geht als Erster | 8 von 27 | 0 von 27 |
+| Echte Startkoalition, Wahl vor Mitte 2018 | 7 von 27 | 0 von 27 |
+| Werte außerhalb des Bands | 11 | 10 |
+| Läufe mit 5 oder mehr Wahlen 2019 bis 2022 | 3 | 0 (höchstens 4) |
+| Mittepartei über 30 | 0 | 1 |
+| Otzma ohne Sitz | 18, 10, 13 | 19, 12, 12 |
+| Dauer | 1352 s | 1192 s |
+
 | Nr | Frage in einfachen Worten | Mein Vorschlag |
 | --- | --- | --- |
 | CM | Während einer Anschlagswelle entscheidet die Regierung alle paar Wochen neu, und jedes Mal verliert ein Partner, der härter antworten wollte, Zufriedenheit. Soll dieselbe Welle nur einmal zählen? | Ja. Folgt die nächste Entscheidung gegen dasselbe Ziel innerhalb von vier Wochen, ist es dieselbe Welle. So stapelt sich auch der Anlass nicht (deine Entscheidung vom 4. Dezember). Gebaut hinter KT_AN=einsatz_groll_welle |
