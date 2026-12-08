@@ -121,7 +121,8 @@ def zeige(n, a): print(f"{n:24}", " ".join(f"{L[:6]} {100 * float(a[L]):4.1f}" f
 zeige("echt", ZIEL); zeige("Wahlabsicht echt", AUFR); a0, r0, t0, w0 = bild(); zeige("heute Wahlabsicht", w0); zeige("heute mit Bonus", a0)
 BETA0 = float(W.AMT_BETA)
 x0 = np.concatenate([np.clip(np.array([VG0[m].get(p, 0.0) for m, p in FREI]), LO, HI), [BETA0]])
-LO = np.concatenate([LO, [0.5]]); HI = np.concatenate([HI, [4.0]])
+if "beta_fest" in sys.argv: LO = np.concatenate([LO, [BETA0 - 1e-6]]); HI = np.concatenate([HI, [BETA0 + 1e-6]])   # Stärke der Sammlung bleibt, wie sie im Code steht
+else: LO = np.concatenate([LO, [0.5]]); HI = np.concatenate([HI, [4.0]])
 r1, t1 = np.concatenate(r0), t0
 z0 = time.time(); res = least_squares(residuen, x0, bounds=(LO, HI), method="trf", diff_step=0.03, max_nfev=60, xtol=1e-4, ftol=1e-5)
 xb = res.x; x = xb[:-1]; W.AMT_BETA = float(xb[-1]); werte, w = setzen(x); a2, r2, t2, w2 = bild(); zeige("geeicht Wahlabsicht", w2); zeige("geeicht mit Bonus", a2)
