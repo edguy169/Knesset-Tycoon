@@ -167,9 +167,11 @@ def strategisch(st):
 _SCHAETZ_LAGER = "schaetzung_lager" not in (_os.environ.get("KT_AUS") or "").split(",")
 _KOORD = float(_os.environ.get("KT_AMT_KOORD", "3"))
 _SCHAETZ_ALTBONUS = "schaetzung_altbonus" in (_os.environ.get("KT_AN") or "").split(",")
+_LAGER_POL = "lager_listen" not in (_os.environ.get("KT_AUS") or "").split(",")   # 204, Lager beim Ereignis Listen politisch
 def _strategisch_lager(st, drin, top):
     kopf = {L: max(L, key=lambda x: V[x]) for L in st}
     def lager(L):
+        if _LAGER_POL: return pol_lager(kopf[L])   # 204, dieselbe Einteilung wie bei den Wählern (198)
         if L in top: return top.index(L)
         in0, in1 = LAGER[(kopf[L], kopf[top[0]])], LAGER[(kopf[L], kopf[top[1]])]
         if in0 and in1: return 0 if BW[(kopf[L], kopf[top[0]])] >= BW[(kopf[L], kopf[top[1]])] else 1
@@ -389,11 +391,28 @@ def pol_lager(x):
     if k not in _BC:
         fuehr = [q for q in sorted(P, key=lambda y: -V[y]) if TYP.get(q) != "Klientel"]
         c1 = fuehr[0] if fuehr else None
-        c2 = next((q for q in fuehr[1:] if achsabstand(q, c1)[0] >= POL_FERN), None) if c1 else None
-        _BC[k] = (c1, c2)
-    c1, c2 = _BC[k]
+        # führen kann nur eine Partei, deren Wähler die des Stärksten nicht rundweg ablehnen (Verhältnis ab −1, S)
+        c2 = next((q for q in fuehr[1:] if achsabstand(q, c1)[0] >= POL_FERN and lagerwert(q, c1) >= -1.0), None) if c1 else None
+        Wm = sys.modules.get("kern.waehler")
+        ko = set(getattr(Wm, "AMT_KOAL", None) or []) if (Wm is not None and "lager_regierung" not in (_os.environ.get("KT_AUS") or "").split(",")) else set()
+        _BC[k] = (c1, c2, ko)
+    c1, c2, ko = _BC[k]
     if c1 is None or c2 is None: return 0
+    if x == c1: return 0
+    if x == c2: return 1
+    # Ausnahme wie in 198, Parteien, deren Wähler beide Führenden ablehnen, gehören zu keinem Lager
+    if lagerwert(x, c1) < 0 and lagerwert(x, c2) < 0: return None
+    # 203, wer mit genau einem der beiden Führenden regiert, gehört zu dessen Lager
+    if x in ko and (c1 in ko) != (c2 in ko): return 0 if c1 in ko else 1
     return 0 if achsabstand(x, c1)[0] <= achsabstand(x, c2)[0] else 1
+def pol_gleich(p, q):
+    """204 (DB und Auftrag vom 8. Dezember 2026, 19:56 Uhr). Zwei Parteien stehen im selben Lager, wenn sie politisch im selben
+    Lager stehen (pol_lager). Zwei Parteien ohne Lager (ihre Wähler lehnen beide Führenden ab) gelten untereinander nach der
+    Wählermischung wie bisher."""
+    if p == q: return True
+    a, b = pol_lager(p), pol_lager(q)
+    if a is None or b is None: return (a is None and b is None) and lagerwert(p, q) >= 0
+    return a == b
 _NOT_INHALT = "not_inhalt" not in (_os.environ.get("KT_AUS") or "").split(",")
 def konflikt(L):
     """v337 (60) Zwei Parteien mit derselben Kernachse (beide Gewicht 3) liegen dort mehr als 50 auseinander,

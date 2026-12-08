@@ -583,6 +583,25 @@ def rat_wert(s, partei, p):
     if not ges: return zustimmung(p, None, None, partei=partei)
     return sum(w * zustimmung(p, m, an, partei=partei) for m, an, w in grs) / ges
 
+CHANCE_MIN = 0.4   # (S) erwarteter Anteil der Mitglieder, ab dem ein Herausforderer antritt (wie die Schwelle für die erste Runde)
+def aussicht(s, partei, ch, p):
+    """205. Erwarteter Anteil der Mitglieder für den Herausforderer p gegen den Chef ch, mit denselben Größen wie die Wahl des
+    Vorsitzes. Je Gruppe die Chance, dass sein Wert mit den beiden Würfen (je −5 bis +5) über dem des Chefs liegt."""
+    f = FRAKTION_DER_PARTEI.get(partei); grs = gruppen(f) if f else []
+    if not grs: return 1.0
+    bil = max(0.0, min(15.0, _sitz_bilanz(s, partei)))
+    mp = MP_BONUS if (ch.get("amt") == "Ministerpräsident" and "mp_bonus" not in W._os_aus()) else 0.0
+    if "umfrage_bilanz" not in W._os_aus():
+        from . import beliebtheit as _BLv; bil -= min(15.0, _BLv.umfrage_verlust(s, partei))
+    hoch = "rueckhalt" not in _AUS and rueckhalt(ch) >= RUECKHALT_HOCH
+    tot = ges = 0.0
+    for m, an, w in grs:
+        zc = zustimmung(ch, m, an, s.gruppen_groll.get((f, m, an), 0.0), partei=partei) + bil + mp
+        zp = zustimmung(p, m, an, 0, p["typ"] == "Strippenzieher", partei=partei, ohne_herkunft=hoch)
+        x = max(-10.0, min(10.0, zp - zc))
+        tot += w * ((x + 10) ** 2 / 200 if x <= 0 else 1 - (10 - x) ** 2 / 200); ges += w
+    return tot / ges if ges else 1.0
+
 def vorsitzwahl(s, partei, kand, rnd, amt=None):
     """154, von Pascal entschieden (BJ). Eine Regel für alle Parteien. Antreten dürfen alle aktiven Politiker der Partei, auch ein
     Bürgermeister. Gewertet wird nach AJ. Bei einer Partei mit Rat entscheidet der Rat nach demselben Maß. Sonst stimmen die Gruppen
@@ -867,6 +886,9 @@ def herausforderungen(s, rnd):
             if p is ch: continue
             t = p["typ"]; q = _will(p)
             if not (q and rnd.random() < 1 - (1 - q) ** 0.25): continue   # v338 (Lücke 124) je Woche
+            # 205 (Entscheidung von Pascal vom 8. Dezember 2026, 19:56 Uhr, Schwelle S). Ein Herausforderer tritt nur an, wenn er eine
+            # echte Chance hat, in allen Parteien mit einer Wahl des Vorsitzes. Er rechnet die Abstimmung vorher durch
+            if "herausf_chance" not in _AUS and A.TYP.get(partei) != "Personen" and partei not in rat(s) and aussicht(s, partei, ch, p) < CHANCE_MIN: continue
             s.ruhe_bis[partei] = s.datum + datetime.timedelta(days=365)
             if A.TYP.get(partei) == "Personen" or partei in rat(s):
                 # der Chef lehnt eine Wahl des Vorsitzes ab, mit Alternative tritt der Herausforderer aus, sonst Groll

@@ -238,6 +238,7 @@ AMT_AKTIV = [True]   # v338 (Befund 117, Entscheidung 4.12.) strategisch gewähl
 AMT_START = []
 AMT_LAGER = {}   # nur Messung: Liste -> Lager ("A", "B") nach dem letzten Aufruf
 AMT_LISTEN = {}  # Listen beim letzten Aufruf von amt_setzen
+AMT_KOAL = []    # 203, Parteien der Regierung (zuerst die des Ministerpräsidenten), vom Spielkern gesetzt
 AMT_KOORD = float(os.environ.get("KT_AMT_KOORD", "3"))   # (S) 2 ist die alte Regel
 AMT_FERN = 0.5   # (S) eine Liste führt ein eigenes Lager, wenn ihr Verhältnis zur stärksten Liste unter der Hälfte von deren Verhältnis zu sich selbst liegt
 AMT_FERN_POL = 0.2   # (S) Abstand der Positionen, ab dem eine Liste der stärksten fern steht (2015 Union 0,61, Yesh Atid 0,31, Gantz 0,24, Kulanu und Yisrael Beiteinu 0,16)
@@ -307,7 +308,13 @@ def amt_setzen(sitze, listen=None):
                 if L in lager: continue
                 a, b = lw(L, L1), lw(L, L2)
                 if max(a, b) < 0: continue
-                if _pol: lager[L] = "A" if pa(L, L1) <= pa(L, L2) else "B"
+                # 203 (Zusatz zu 198, Entscheidung von Pascal vom 8. Dezember 2026, 19:56 Uhr). Eine Partei, die mit genau einem
+                # der beiden Führenden regiert, gehört zu dessen Lager (Kulanu 2019 bei Netanyahu). Regiert sie mit beiden oder
+                # mit keinem, entscheiden die Positionen (Arbeitspartei 2020). Schalter KT_AUS=lager_regierung
+                _ko = set(AMT_KOAL) if "lager_regierung" not in _os_aus() else set()
+                _r1, _r2 = listen[L1][0] in _ko, listen[L2][0] in _ko
+                if _pol and listen[L][0] in _ko and _r1 != _r2: lager[L] = "A" if _r1 else "B"
+                elif _pol: lager[L] = "A" if pa(L, L1) <= pa(L, L2) else "B"
                 else: lager[L] = "A" if a >= b else "B"
             sq = {"A": 0.0, "B": 0.0}; ss = {"A": 0.0, "B": 0.0}
             for k, L in wahl:

@@ -1183,7 +1183,11 @@ KZ_GEWICHT = {"wohnen": {"Säkulares Zentrum": 1, "Säkulare Peripherie": 1, "Tr
               "arbeitslos": {"Säkulare Peripherie": 1, "Arabische Bürger": 0.5, "Säkulares Zentrum": 0.5},
               "armut": {"Säkulare Peripherie": 1, "Traditionelle": 0.5, "Arabische Bürger": 0.5},
               "gewalt": {"Arabische Bürger": 1, "Drusen": 0.5},
-              "sicherheit": {m: 0.5 for m in MIL},
+              # 202 (unkritisch, Wert S, gebaut und markiert, als Frage DG vorgelegt). Ultraorthodoxe protestieren nicht wegen der
+              # Sicherheitslage (vorher 0,5 wie alle). Gemessen in 8 Läufen 2015 bis 2018, 15 Proteste der Ultraorthodoxen wegen
+              # Sicherheit, je Protest verlieren Shas und UTJ bis zu 16 Punkte Zufriedenheit. Echt galten ihre Proteste 2017 und 2018
+              # dem Wehrdienst, wegen der Sicherheitslage protestierten Anwohner im Süden (Sderot, November 2018). KT_AUS=uo_sicherheit
+              "sicherheit": {m: (0.0 if (m == "Ultraorthodoxe" and "uo_sicherheit" not in (os.environ.get("KT_AUS") or "").split(",")) else 0.5) for m in MIL},
               "versorgung": {"Säkulares Zentrum": 0.5},
               "uni": {"Säkulares Zentrum": 0.5}}   # v338 (Lücke 255) Protest wegen der Universitäten
 def druck_milieu(s, m):

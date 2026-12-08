@@ -2760,7 +2760,7 @@ Warum. Gantz gründet ein bis zwei Wochen vor dem Ereignis Listen (192). Die Wä
 
 Nachtrag zu 201 (8. Dezember 2026, 19:25 Uhr). Gemessen v195 gegen v193. Frühe Wahlen bis Mitte 2018 in 12 statt 10 von 28 Läufen, keine Besserung. Der Wert steht wieder auf 10 (Messgröße KT_ERM_PARTNER bleibt). An acht Läufen einzeln nachgemessen (Verlauf der Zufriedenheit des ersten Partners, der geht oder fliegt). Es gibt keine einzelne Ursache. Es summieren sich Ermittlungen (je minus 10), Ärger der eigenen Basis (minus 5 je Stufe und Woche, in Reihen von sechs bis sieben Wochen oder als Sprung von minus 16 bei einem Protest der Ultraorthodoxen), Gesetze (Konversion minus 15) und die Anklage gegen den Ministerpräsidenten (minus 10 bis 12). Ein Partner fällt so in anderthalb Jahren von 75 bis 95 auf unter 35.
 
-## Vorschlag DB, Auslöser Nähe nur im selben politischen Lager (Entscheidung offen, hinter Schalter, aus, KT_AN=naehe_lager)
+## Vorschlag DB, Auslöser Nähe nur im selben politischen Lager (entschieden am 8. Dezember 2026, 19:56 Uhr, aufgegangen in 204)
 
 Abschnitt Auslöser, Zeile Nähe. Vorschlag, anfügen „Beide Parteien stehen politisch im selben Lager (Einteilung wie in 198 und 200)“.
 
@@ -2769,4 +2769,28 @@ Warum. Die Liste von Barak mit Yisrael Beiteinu entsteht nach 200 noch über die
 ## Messung zur Stärke der Sammlung (Frage DD, keine Änderung am Doc)
 
 Die feste Prüfung der Richtungen (tests/test_richtung.py) über Stärke und Gewichte abgetastet, Messgrößen KT_AMT_BETA, KT_AMT_PRINZ, KT_AMT_KOMPR. Grün bei 1,0 mit 0,5 und 0,25 (Standard, Meretz ohne Ausgangswert 3,76 %) und bei 1,25 mit 0,25 und 0,1 (4,01 %). Rot bei 1,25 mit 0,5 und 0,25 (Umkehrung bei prinzipientreuen Nationalreligiösen), ab 1,3 mit jedem Gewicht (Kahanisten wählen gemäßigt vor Tkuma), bei 1,5 und 2 mit den Standardgewichten zusätzlich Meretz (3,09 und 2,49 %). Variante v192 mit Stärke 2 und Standardgewichten im Bericht v23.
+
+## 202 Ultraorthodoxe protestieren nicht wegen der Sicherheitslage (unkritisch, Wert S, gebaut und markiert, als Frage DG vorgelegt)
+
+Abschnitt Proteste wegen Kennzahlen (Schritt 9b), Gewichte der Milieus, Kennzahl Sicherheit. Suchen „Sicherheit alle Milieus 0,5“ (im Code KZ_GEWICHT). Ersetzen „Sicherheit alle Milieus 0,5, Ultraorthodoxe 0 (S)“.
+
+Warum. Frühe Wahlen bis Mitte 2018 in 10 von 28 Läufen (rot), meist fliegen oder gehen UTJ und Shas. Gemessen in 8 Läufen 2015 bis 2018 (uebergabe/diag/proteste_sicherheit.py). Proteste wegen der Sicherheitslage, Nationalreligiöse 17, Ultraorthodoxe 15, Säkulares Zentrum 7, Traditionelle 3, Säkulare Peripherie 1, Arabische Bürger 1. Die Ultraorthodoxen haben den höchsten Druck der Sicherheitslage (0,34 bis 0,55, sie wohnen in Jerusalem) und sind voll organisiert. Solange der Protest läuft, verliert jede Koalitionspartei mit diesem Zielmilieu 2 Punkte Zufriedenheit je Woche, bis zu 8 Wochen. Echt galten die Proteste der Ultraorthodoxen 2017 und 2018 dem Wehrdienst (Jerusalemer Fraktion, Straßensperren in Jerusalem und Bnei Brak, Quellen Times of Israel, Jerusalem Post, Ynet), wegen der Sicherheitslage protestierten Anwohner im Süden (Sderot, 13. November 2018, Times of Israel). Schalter KT_AUS=uo_sicherheit. Wirkung über 36 Läufe im nächsten Stand.
+
+## 203 Wer mit einem der beiden Führenden regiert, gehört zu dessen Lager (Zusatz zu 198, Entscheidung von Pascal vom 8. Dezember 2026, 19:56 Uhr)
+
+Zu 198. Anfügen „Eine Partei, die mit genau einem der beiden Führenden regiert, gehört zu dessen Lager, unabhängig von ihren Positionen. Regiert sie mit beiden oder mit keinem, entscheiden die Positionen“.
+
+Warum. Kulanu liegt nach den Positionen fast in der Mitte (Abstand zum Likud 0,16, zur Arbeitspartei 0,17, zu Gantz 0,05) und fiel neben Gantz ins andere Lager, echt stand Kahlon 2019 bei Netanyahu. Gegenproben Kulanu 2019 im Lager Netanyahus (regiert seit 2015 mit dem Likud), die Arbeitspartei 2020 in der Regierung mit Netanyahu und Gantz (regiert mit beiden, es entscheiden die Positionen, Lager von Gantz). Gilt gleich für die Einteilung beim Ereignis Listen (200, 204). Schalter KT_AUS=lager_regierung.
+
+## 204 Beim Ereignis Listen ist das Lager politisch (DB, Entscheidung von Pascal vom 8. Dezember 2026, 19:56 Uhr)
+
+Abschnitt Verhandlungen zwischen Parteien, überall, wo beim Ereignis Listen vom Lager die Rede ist (Auslöser Hürde, Nähe und Platz 1, Zeile Lager der Summe mit plus und minus 10, Empfehlung für den Kandidaten, Schätzung der Wahl). Suchen „im eigenen Lager (Verhältnis der Wählerschaften mindestens 0)“. Ersetzen „im eigenen Lager (politisch wie in 198, dieselben beiden Führenden, Abstand der Positionen, Zusatz 203)“. Anfügen „Parteien, deren Wähler beide Führenden ablehnen, gehören zu keinem Lager, untereinander gilt für sie weiter das Verhältnis der Wählerschaften“.
+
+Warum. Auftrag, alle Stellen aufzulisten, an denen ein Lager aus der Wählermischung bestimmt wird, und dort das politische Lager zu nehmen. Die Liste mit Einteilung steht im Bericht v23 (Stand 20:30 Uhr). Gebaut ist der Teil Ereignis Listen (kern/listenereignis.py, kern/vt/block3.py), die Stellen in der Regierungsbildung und im Kommunalen sind aufgelistet und noch nicht umgestellt. Die Wählermischung bleibt im Beziehungswert, bei den Wählern, die den Partner nicht mögen, und beim Groll der eigenen Gruppen. Gegenprobe keine Liste von Barak mit Yisrael Beiteinu (v196 mit der Vorstufe, 0 Läufe). Schalter KT_AUS=lager_listen.
+
+## 205 Ein Herausforderer tritt nur mit echter Chance an (Entscheidung von Pascal vom 8. Dezember 2026, 19:56 Uhr, Schwelle S)
+
+Abschnitt Personal, Gegen den Chef. Anfügen „Wer den Chef herausfordern will, rechnet die Abstimmung vorher durch, mit denselben Größen wie die Wahl des Vorsitzes. Er tritt nur an, wenn er mindestens 40 % der Mitglieder erwartet (S). Gilt in allen Parteien mit einer Wahl des Vorsitzes, nicht in Personenparteien und Parteien mit Rat, dort gibt es keine Abstimmung“.
+
+Warum. Gemessen v191. Netanyahu wurde in 36 Läufen 148 mal herausgefordert und hielt 147 mal, 26 Herausforderungen fielen in die Jahre 2021 und 2022 (echt keine). Gegenproben Netanyahu 2021 bis 2022 ohne Herausforderung, Herzog 2017 herausgefordert und abgewählt. Schalter KT_AUS=herausf_chance.
 

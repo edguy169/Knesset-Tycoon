@@ -482,6 +482,10 @@ def wuerde_sprengen(s, r):
     if tol and not wer and roh_ > 10 and "minderheit_neuwahl" not in _W._os_aus(): wer = [koal[0]]
     return wer
 
+def amt_koalition(s):
+    """203 (Zusatz zu 198). Parteien der Regierung, zuerst die des Ministerpräsidenten, für das Lager beim Bonus des Amts."""
+    reg = getattr(s, "regierung", None) or {}; ko = reg.get("koalition") or ()
+    return [q for f in ko for q in (_V.MITGLIEDER.get(f) or [_V.HAUPT.get(f)]) if q]
 def amt_partner(s):
     """Entscheidung AU. Partner der Regierung sind keine Bewerber um das Amt (Faktor 0), der Zweite einer vereinbarten, noch nicht
     vollzogenen Rotation zählt mit der Chance auf die Übergabe (AH)."""

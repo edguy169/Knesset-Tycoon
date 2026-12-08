@@ -131,6 +131,7 @@ def umfrage(s, befragte=500):
         s.umfragen_aufrichtig = (getattr(s, "umfragen_aufrichtig", []) + [_s0])[-3:]
         schnitt = {L: sum(u.get(L, 0) for u in s.umfragen_aufrichtig) / len(s.umfragen_aufrichtig) for L in ls_}
     waehler.AMT_PARTNER.clear(); waehler.AMT_PARTNER.update(koalition.amt_partner(s))   # Änderung 147, Entscheidung AU
+    waehler.AMT_KOAL[:] = koalition.amt_koalition(s)   # 203, wer mit einem der beiden Führenden regiert
     waehler.amt_setzen(schnitt, ls_)
     # v338 (neue Lücke 107) Sitze je Partei in der letzten Umfrage, für Kreditrahmen neuer Listen und Kosten gemeinsamer Listen.
     # Listensitze nach den Knessetsitzen der Partner geteilt, plus ein halber je Partner (Ü)

@@ -8,6 +8,11 @@ def neu(sd, log=False):
         P = B.P; G = "Partei Gantz"; Y = "Yesh Atid"
         print(seed, s.datum, "Stärke", {p: round(B.V[p], 1) for p in P if B.V[p] >= 3.0}, "| Ergebnis", ["+".join(L) for L in r[0] if len(L) > 1], flush=True)
         if G not in P: print("   keine Partei Gantz"); return r
+        # wer führt das Lager B, bei den Wählern (letzte Umfragen) und in der Verhandlung (Stärken beim Ereignis Listen)
+        try:
+            B.pol_lager(G); c1, c2, ko = B._BC[("__pol__",)]
+            print("   Wähler rechnen mit Lagern", dict(W.AMT_LAGER), "| Chance", [(k, round(c, 2)) for k, c in W.AMT_KAND[:5]], "| Verhandlung, Führende", c1, c2, "| Lager", {x: B.pol_lager(x) for x in P if B.V[x] >= 3}, flush=True)
+        except Exception as e: print("   Lager Fehler", repr(e)[:150])
         for c in ([G, Y], [Y, G], [G, Y, "Awoda"], [G, "Awoda"], [G, "Kulanu"]):
             if not all(x in P for x in c): continue
             t = tuple(c)

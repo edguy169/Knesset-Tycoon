@@ -49,7 +49,12 @@ def einstellen(s, V):
     for (p, q) in list(B.BW):
         fp, fq = _FPg.get(p), _FPg.get(q)
         if p != q and fp and fq and fp != fq and (fp, fq) in gd: B.BW[(p, q)] = max(-100.0, min(100.0, B.BW[(p, q)] + gd[(fp, fq)]))
-    B.LAGER.clear(); B.LAGER.update({(p, q): B.lagerwert(p, q) >= 0 for p in B.P for q in B.P})
+    # 204 (DB, Entscheidung von Pascal vom 8. Dezember 2026, 19:56 Uhr). Beim Ereignis Listen ist das Lager politisch wie in 198
+    # (B.pol_gleich), vorher nach der Wählermischung (Verhältnis der Wählerschaften mindestens 0). Die Wählermischung bleibt, wo es
+    # um passende Wählerschaften geht (Beziehungswert, Wähler, die den Partner nicht mögen, Groll der Gruppen). KT_AUS=lager_listen
+    B._BC.clear(); B.LAGER.clear()
+    if B._LAGER_POL: B.LAGER.update({(p, q): B.pol_gleich(p, q) for p in B.P for q in B.P})
+    else: B.LAGER.update({(p, q): B.lagerwert(p, q) >= 0 for p in B.P for q in B.P})
     B.CAND[:] = sorted(B.P, key=lambda x: -V[x])[:2]; B._BC.clear()
 
 def ereignis_listen(s):

@@ -238,6 +238,7 @@ def kalibrieren(s):
     from . import wahl as _wa
     from . import koalition as _ko_
     W.AMT_PARTNER.clear(); W.AMT_PARTNER.update(_ko_.amt_partner(s))   # Änderung 147, Entscheidung AU
+    W.AMT_KOAL[:] = _ko_.amt_koalition(s)   # 203
     W.amt_setzen(_wa.knessetwahl(ziel, W.ANDERE_ANTEIL, []), W._START_LISTEN); W.AMT_START[:] = list(W.AMT_KAND); W.AMT_KNAPP_START[0] = W.AMT_KNAPP[0]
     t = s.termine["knesset"]
     start(s, W._START_LISTEN, t)
