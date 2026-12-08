@@ -329,6 +329,7 @@ def konflikt(L):
                 if not any(abs(POS[x][a] - POS[p][a]) <= 50 and abs(POS[x][a] - POS[q][a]) <= 50 for x in L if x not in (p, q)): return True
     return False
 GRUND = {}
+import os as _os3; ALTE_LISTE_EINMAL = "alte_liste_einmal" in (_os3.environ.get("KT_AN") or "").split(",")
 ALT_KEY = {}      # Schlüssel der letzten Wahl je alter Liste, {Partei: Anteil} (kern/listenereignis.py)
 SCHL_AKTIV = {}   # gilt nur, während eine alte Liste geprüft wird
 SCHL_NEU = {}     # Schlüssel der alten Listen, die gehalten haben, nach den Zugeständnissen
@@ -441,6 +442,12 @@ def ereignis(seed, log=False):
                 break
             weg.append(nein[0]); L = [x for x in L if x not in nein[:1]]   # wer nein sagt, geht, die übrigen prüfen neu (Ü)
         ALT_BILANZ.append(("+".join(sorted(alt)), len(L) > 1 and not weg, list(weg), [x for x in alt if x not in P]))
+        # Änderung 177 (Vorschlag CG, kritisch, gilt nur mit KT_AN=alte_liste_einmal). Eine alte Liste, bei der ein Mitglied nein gesagt
+        # hat, ist in dieser Verhandlung gescheitert und wird in den offenen Runden nicht noch einmal in derselben Zusammensetzung
+        # versucht, wie jede neue Liste, die abgelehnt wurde (versucht). Teillisten und Listen mit anderen Partnern bleiben möglich.
+        # Vorbild Vereinte Liste 2019 (Ta'al ging im Streit um die Plätze, die vier fanden bis zum Stichtag nicht mehr zusammen), 2021
+        # (Ra'am) und 2022 (Balad). Gegenprobe September 2019, zur nächsten Wahl ist die Viererliste eine neue Liste und entsteht wieder
+        if weg and ALTE_LISTE_EINMAL: versucht.add(tuple(sorted(x for x in alt if x in P)))
     for runde in range(3):
         angebote = []
         for L in listen:
@@ -550,7 +557,7 @@ def ereignis(seed, log=False):
             gebote.sort(key=lambda g: -g[0])
             (g1, v1, L1, M1, fr1), (g2, v2, L2, M2, fr2) = gebote[0], gebote[1]
             drei = tuple(L1 + L2 + M1)
-            if len(drei) <= 4 and all(summe(y, drei, fr1, None) >= 0 for y in drei):
+            if len(drei) <= 4 and not (ALTE_LISTE_EINMAL and tuple(sorted(drei)) in versucht) and all(summe(y, drei, fr1, None) >= 0 for y in drei):
                 zu_dritt.append((L1, L2, M1, fr1)); continue
             preis = max(0.0, g2 - v1)
             n_pl = int(round(preis / (5 * tg(xm, 1)))) if preis > 0 else 0
