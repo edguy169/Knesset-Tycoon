@@ -25,7 +25,7 @@
 | 13 | Zehut (172) | 0,25 bis 0,35 % im ganzen Lauf, auch im Wahlkampf (echt 2,74 %). Das Thema wirkt nicht, Zehut fällt bei fast allen Gruppen aus der Vorauswahl | Frage CL |
 | 14 | Mäßigung vor der Wahl (169) | im Verlauf nicht ausgewertet | offen |
 | 15 | Altlast (171) | Größe geeicht, nicht aus einer Regel | Frage CF |
-| 16 | Erste Wahl 2019 | in 28 von 36 Läufen, nie vor dem 1. Juli (echt 9. April, vorgezogen) | Lieberman Austritt 2018 nicht untersucht |
+| 16 | Erste Wahl 2019 und Lieberman | erste Wahl 2019 nie vor Juli (echt 9. April). Yisrael Beiteinu tritt nur in 2 von 36 Läufen in die Regierung von 2015 ein (echt Mai 2016) und verlässt sie nie (echt November 2018). Der Likud lehnt die Erweiterung ab, seine Summe ist −15, genau der Preis der Verteidigung, ein Wert für die breitere Mehrheit fehlt | Frage CN |
 | 17 | Laufzeit | **rot.** 1200 bis 1309 Sekunden seit dem Neustart der Umgebung (derselbe Code vorher 1002), ein Lauf 73 statt 54 Sekunden | 4 % geholt (Zugkraft, Rat), mehr nicht gefunden |
 | 18 | Fall 2021 der Ressorts | nicht vergleichbar | offen |
 

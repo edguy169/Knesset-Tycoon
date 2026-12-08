@@ -58,6 +58,22 @@ Messung v171, alle drei Vorschläge hinter Schaltern zusammen an (CG alte Liste 
 
 Lesart. Die drei Vorschläge machen frühe Wahlen und Otzma grün und die arabischen Listen 2019 besser. Sie nehmen das Patt weg, weil das rechte Lager dann kaum noch Stimmen verschwendet und mit Kulanu fast immer 61 Sitze hat (unter 61 in 5 statt 11 Läufen). Offen bleiben in beiden Ständen Mittepartei, Likud und rechtes Lager ab 2020, arabische Listen und die Zahl der Wahlen. Sie hängen an denselben zwei Dingen, der Sammlung der Mitte hinter einer Liste (Frage CK) und den verschwendeten Stimmen rechts (Zehut, Frage CL, und Bennetts Partei, die nur in jedem vierten Lauf entsteht).
 
+Lieberman 2016 und 2018, Bennett 2018 (v169, uebergabe/diag/erweiterung_versuche.py).
+
+| Ereignis | Echt | Im Spiel (36 Läufe) |
+| --- | --- | --- |
+| Yisrael Beiteinu tritt in die Regierung von 2015 ein | Mai 2016, mit Verteidigung | 2 Läufe (2018 und 2019) |
+| Yisrael Beiteinu verlässt sie wieder | November 2018 | nie |
+| Bennett verlässt das Jüdische Heim vor der ersten Wahl 2019 | Dezember 2018 | 24 Läufe, 18 davon 2018 |
+| Bennetts Partei an der ersten Wahl 2019 | 3,22 %, gescheitert | eigene Liste mit Sitzen 11, gemeinsame Liste 4, allein gescheitert 3 |
+| Erste Wahl 2019 vor Juli | 9. April | 0 bis 1 Lauf |
+
+Warum die Erweiterung nicht kommt (Lauf 0, fünf Versuche von September 2015 bis September 2017). Yisrael Beiteinu will (Summe plus 50 bis 62), die alten Partner tragen es (Kulanu 95, Jüdisches Heim 60, Shas 36, UTJ 42). Der Likud lehnt jedes Mal ab, seine eigene Summe ist −15 bis −16,5, und zwar mit jedem Koalitionsgesetz und auch ohne. Das sind genau die 15 Punkte für die Verteidigung, die er abgibt (Gewicht 3 mal 5). Ein Wert für die breitere Mehrheit steht in seiner Summe nicht. Die Regel aus dem Doc (eine knappe Regierung versucht, sich zu verbreitern) läuft so ins Leere. Nebenbefund, als Koalitionsgesetz verlangt der Neue immer seine erste Priorität (bei Yisrael Beiteinu der Wehrdienst für Ultraorthodoxe, bei dem Shas und UTJ sofort aussteigen müssten), die alten Partner werden zum Gesetz nicht gefragt. Frage CN.
+
+| Nr | Frage in einfachen Worten | Mein Vorschlag |
+| --- | --- | --- |
+| CN | Die Regierung von 2015 holt Lieberman fast nie dazu (2 von 36 Läufen), weil Netanyahu nur rechnet, was er abgibt. Soll eine breitere Mehrheit für den Regierungschef einen eigenen Wert haben, wenn seine Koalition an einem einzelnen Partner hängt? | Ja. Der Wert sollte am Amt hängen (wer mit 61 Sitzen regiert, kann es jede Woche verlieren) und nur gelten, solange die Koalition höchstens 62 Sitze hat. Dazu sollte der Neue als Koalitionsgesetz seine höchste Priorität bekommen, die kein alter Partner ablehnen muss. Ohne Lieberman in der Regierung gibt es auch seinen Austritt 2018 nicht und keine vorgezogene Wahl im April 2019 |
+
 | Nr | Frage in einfachen Worten | Mein Vorschlag |
 | --- | --- | --- |
 | CM | Während einer Anschlagswelle entscheidet die Regierung alle paar Wochen neu, und jedes Mal verliert ein Partner, der härter antworten wollte, Zufriedenheit. Soll dieselbe Welle nur einmal zählen? | Ja. Folgt die nächste Entscheidung gegen dasselbe Ziel innerhalb von vier Wochen, ist es dieselbe Welle. So stapelt sich auch der Anlass nicht (deine Entscheidung vom 4. Dezember). Gebaut hinter KT_AN=einsatz_groll_welle |
