@@ -11,6 +11,7 @@ def dreieck_cdf(x):
     return (x + w) ** 2 / (2 * w * w) if x <= 0 else 1 - (w - x) ** 2 / (2 * w * w)
 D = A.D; POS, ST, TYP, REL, MIL = A.POS, A.ST, A.TYP, A.REL, A.MIL
 WZ = A.WZ; SPAN = json.load(open(os.path.join(os.path.dirname(__file__), "..", "daten", "spannen.json"), encoding="utf-8"))
+if "russ_gewichte" in (os.environ.get("KT_AUS") or "").split(","): SPAN["Russischsprachige"]["R"][2] = 1.0; SPAN["Russischsprachige"]["N"][2] = 0.0   # 214, alte Stufen
 LISTE = {"Likud": "Likud", "Awoda": "Zionistische Union", "Hatnua": "Zionistische Union", "Hadash": "Vereinte Liste", "Ra'am": "Vereinte Liste",
          "Balad": "Vereinte Liste", "Ta'al": "Vereinte Liste", "Yesh Atid": "Yesh Atid", "Kulanu": "Kulanu", "Jüdisches Heim": "Jüdisches Heim",
          "Tkuma": "Jüdisches Heim", "Shas": "Shas", "Yisrael Beiteinu": "Yisrael Beiteinu", "UTJ": "UTJ", "Meretz": "Meretz", "Otzma": "Yachad", "Yachad": "Yachad"}

@@ -80,6 +80,7 @@ def abneigung(p, andere):
                 s += zs[m] * V[q] / tot * sach * ALPHA
     return s
 SPAN = json.load(open(_DATEN + "/spannen.json", encoding="utf-8"))
+if "russ_gewichte" in (_os.environ.get("KT_AUS") or "").split(","): SPAN["Russischsprachige"]["R"][2] = 1.0; SPAN["Russischsprachige"]["N"][2] = 0.0   # 214, alte Stufen
 SACHE = "--ohnesache" not in sys.argv
 
 VERDRUSS_WIRK = 0.27   # (Ü) Anteil der Beteiligung über der Untergrenze im Mittel der Milieus, (b0 − Untergrenze) / b0
@@ -121,9 +122,28 @@ def ausschluss(p, andere):
         out += zs[m] * weg
     return min(1.0, out / (sum(zs.values()) or 1.0))
 
+# 213 (Entscheidung von Pascal vom 8. Dezember 2026, 22:39 Uhr, Punkt 1 c, gleichziehen wie bei CX und DE). Die Parteien rechnen die
+# Stimmen einer gemeinsamen Liste mit dem Wählermodell selbst, also so, wie die Wähler die ganze Liste danach prüfen. Gemessen
+# (uebergabe/diag/liste_vorauswahl.py, Läufe 3 und 6). Die Vorauswahl gegen jede Partei der Liste rechneten die Parteien schon mit
+# (UTJ mit Jüdischem Heim, Schätzung 0,53 bis 0,59 der getrennten Stimmen, Modell 0,63 bis 0,65). Die Stimmen gewöhnlicher Listen
+# schätzten sie aber 5 bis 20 % zu hoch (Likud mit Kulanu Schätzung 1,02, Modell 0,81 bis 0,87, Arbeitspartei mit Hatnua 0,95 gegen
+# 0,85, Gantz mit Yesh Atid 1,03 gegen 0,94 bis 0,96). MODELL_FAKTOR setzt kern/listenereignis.py, er gibt für eine Liste das
+# Verhältnis ihrer Stimmen im Wählermodell zur Summe der Partner getrennt. Wie sich der Verlust auf die Partner verteilt, folgt
+# weiter Abneigung und Ausschluss. Der Verdruss kommt wie bisher dazu. Schalter KT_AUS=liste_modell
+MODELL_FAKTOR = None; _MF = {}
+_LISTE_MODELL = "liste_modell" not in (_os.environ.get("KT_AUS") or "").split(",")
 def listenstimmen(L):
     if len(L) == 1: v = V[L[0]] * _verdruss_faktor(L); return v, {L[0]: v}
     eig = {p: V[p] * (1 - K('LISTE_AERGER', 2) * abneigung(p, [q for q in L if q != p])) * (1 - ausschluss(p, [q for q in L if q != p])) for p in L}   # auf einer Liste doppelt (S)
+    if _LISTE_MODELL and MODELL_FAKTOR is not None:
+        k_ = tuple(sorted(L))
+        if k_ not in _MF:
+            try: _MF[k_] = MODELL_FAKTOR(k_)
+            except Exception: _MF[k_] = None
+        r_ = _MF[k_]; se = sum(eig.values())
+        if r_ is not None and se > 0:
+            f_ = r_ * sum(V[p] for p in L) / se
+            eig = {p: e * f_ for p, e in eig.items()}
     ges = sum(eig.values()) * _verdruss_faktor(L)
     return ges, eig
 
@@ -233,6 +253,7 @@ def summe(p, L, fraktion, listen_rest, spitze=None, voll=False):
     andere = [q for q in L if q != p]
     for q in andere:
         if groll(p, q) >= 60 or BW[(p, q)] < -60: return -999
+    if rat_konflikt(L): return -999   # 212, Partei mit Rat nur mit Rat oder Rabbiner
     # Sitze
     allein, _ = sitze([[x] for x in P if x not in L] + [[x] for x in L])
     seats_allein = allein[(p,)]; v_allein = V[p]
@@ -425,7 +446,18 @@ def pol_gleich(p, q):
     if a is None or b is None: return (a is None and b is None) and lagerwert(p, q) >= 0
     return a == b
 _NOT_INHALT = "not_inhalt" not in (_os.environ.get("KT_AUS") or "").split(",")
+# 212 (Entscheidung von Pascal vom 8. Dezember 2026, 22:39 Uhr). Eine Partei mit Rat geht eine gemeinsame Liste nur mit einer anderen
+# Partei mit Rat oder mit einer ultraorthodoxen Partei mit Rabbiner ein. Der Rat setzt Chef und Liste ein und teilt das nicht mit
+# einer Partei ohne Rat. Gegenproben UTJ nie mit dem Jüdischen Heim oder dem Likud, Shas mit UTJ möglich. Gilt für neue Listen
+# (Auslöser) und für alte Listen (Summe). Die Mengen setzt kern/listenereignis.py aus dem Spiel. Schalter KT_AUS=rat_liste
+RAT_STRENG = set()     # Parteien mit Rat
+RAT_FUEHRUNG = set()   # Parteien mit Rat oder mit einem Politiker, der einen eigenen Rabbiner hat
+_RAT_LISTE = "rat_liste" not in (_os.environ.get("KT_AUS") or "").split(",")
+def rat_konflikt(L):
+    if not _RAT_LISTE or not RAT_STRENG: return False
+    return any(p in RAT_STRENG for p in L) and any(q not in RAT_FUEHRUNG and q not in RAT_STRENG for q in L)
 def konflikt(L):
+    if rat_konflikt(L): return True
     """v337 (60) Zwei Parteien mit derselben Kernachse (beide Gewicht 3) liegen dort mehr als 50 auseinander,
     und keine dritte Partei der Liste liegt zu beiden höchstens 50 entfernt (Bindeglied wie die Nationale Union)."""
     for p, q in itertools.combinations(L, 2):

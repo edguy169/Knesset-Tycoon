@@ -10,6 +10,12 @@ from .sitze import bader_ofer
 import os
 BASIS = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "daten") + "/"
 D0 = json.load(open(BASIS + "daten_2015.json", encoding="utf-8"))
+# 214 (DK, Entscheidung von Pascal vom 8. Dezember 2026, 22:39 Uhr, Werte S). Russischsprachige gewichten Sicherheit 40, Nation 20,
+# Religion 15 (vorher 30, 15, 30), Wirtschaft 20 und Freiheit 5 bleiben. Anker aus Wahldaten (Hanin nach Times of Israel), 2015 wählten
+# sie zu 42 % Yisrael Beiteinu und zu 29 % den Likud, im April 2019 zu 40 %, 27 % und 15 % Blau-Weiß. Im Spiel wählten sie zu 11 bis
+# 15 % den Likud, weil er bei Religion außerhalb ihrer Spanne liegt und Religion Kernachse war. KT_AUS=russ_gewichte (alte Werte)
+RUSS_ALT = "russ_gewichte" in (os.environ.get("KT_AUS") or "").split(",")
+if RUSS_ALT: D0["gewichte"]["Russischsprachige"] = {"W": 20.0, "R": 30.0, "S": 30.0, "F": 5.0, "N": 15.0}
 # v338 (Lücke 229, Doc Wahlbeteiligung 2015) Grundwerte je Milieu und Anteil aus der Doc-Tabelle, schon mit dem Wahlkampf aller
 # Computerparteien geeicht und mit dem Faktor je Milieu angepasst. Der Faktor tfak aus wbet2.json fällt deshalb weg
 BETEILIGUNG_DOC = {"Säkulares Zentrum": (75.4, 88.0, 80.3), "Säkulare Peripherie": (56.9, 66.1, 59.6), "Traditionelle": (69.9, 80.5, 73.8),
@@ -112,7 +118,8 @@ SEKTOR_MIX = {
 
 
 KLIENTEL = {"Ra'am", "Shas", "UTJ", "Yachad"}   # v338 (Lücke 93) Tkuma ist Programmpartei
-RAT = {"Shas", "UTJ", "Ra'am", "Yachad"}   # v338 geistige Führung für die Wähler, Rat (Shas, UTJ, Ra'am) oder Rabbiner (Mazuz bei Yishai, Yachad)
+RAAM_RAT = "raam_rat" in (os.environ.get("KT_AN") or "").split(",")   # 211, nur für Messungen, stellt den Rat von Ra'am wieder her
+RAT = {"Shas", "UTJ", "Yachad"} | ({"Ra'am"} if RAAM_RAT else set())   # v338 geistige Führung für die Wähler, Rat (Shas, UTJ) oder Rabbiner (Mazuz bei Yishai, Yachad). 211, Ra'am hat keinen Rat mehr
 # 161 (Folgeauftrag zu v19, C 1, von Pascal entschieden). Ob ein Wähler einem Rat folgt, hängt am Flügel und nicht am Anteil. In einem
 # Milieu mit Flügeln folgt der hier genannte Flügel (Index) dem Rat, mit allen drei Anteilen, die übrigen Flügel folgen ihm nicht.
 # Hat das Milieu nur einen Flügel oder ist der Schalter KT_AUS=rat_fluegel gesetzt, gilt die alte Regel nach Anteil

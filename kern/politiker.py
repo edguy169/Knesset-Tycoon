@@ -669,7 +669,7 @@ def perioden_zaehlen(s):
 
 def amtszeit_pruefen(s, rnd):
     """154 Im Jahr vor der Wahl. Ein Chef, der nicht mehr antreten darf, gibt den Vorsitz ab, die Partei bestimmt den Nachfolger.
-    Er bleibt Mitglied, nach der Wahl hat er keinen Sitz mehr (Ghnaim blieb im Schura-Rat)."""
+    Er bleibt Mitglied, nach der Wahl hat er keinen Sitz mehr (Ghnaim blieb in der Islamischen Bewegung aktiv)."""
     t = s.termine.get("knesset")
     if not t or (t - s.datum).days > 365 or "amtszeit_grenze" in _AUS: return
     for p in aktive(s):
@@ -694,9 +694,12 @@ def buergermeister_in_knesset(s):
             if r: _KO.neuer_buergermeister(s, r, p["partei"])
 
 def rat(s):
-    """v338 (Lücke 41) Parteien mit religiösem Rat, zum Start Shas, UTJ und als Ausnahme Ra'am. Der Rat hängt an der Partei.
+    """v338 (Lücke 41) Parteien mit religiösem Rat, zum Start Shas und UTJ. Der Rat hängt an der Partei. 211 (Entscheidung von Pascal
+    vom 8. Dezember 2026, 22:39 Uhr), Ra'am hat keinen Rat mehr. Die Ausnahme passte nicht zum Doc, ein neuer Rat entsteht nur bei
+    einer ultraorthodoxen Protestpartei, eine islamische Partei könnte im Spiel nie einen bekommen. Ra'am wählt den Chef wie alle
+    Parteien (AJ), nimmt Politiker aus anderen Parteien auf und bleibt Klientelpartei. Die Begrenzung der Amtszeit (154) bleibt.
     Für die Wähler zählt dazu jede Partei, in der ein Politiker mit eigenem Rabbiner ist (geistige Führung, siehe rabbiner)."""
-    if not hasattr(s, "rat"): s.rat = {"Shas", "UTJ", "Ra'am"}
+    if not hasattr(s, "rat"): s.rat = {"Shas", "UTJ"} | ({"Ra'am"} if W._mm.RAAM_RAT else set())
     import kern.modell as _MM
     # Laufzeit: nur die Politiker mit Rabbiner durchsehen (gleiches Ergebnis). Die Auswahl gilt, solange die Zahl der Politiker gleich
     # bleibt, wer einen Rabbiner neu bekommt (Gründung mit Rat), setzt sie zurück

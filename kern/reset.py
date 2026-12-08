@@ -54,7 +54,7 @@ def zuruecksetzen():
     from . import sitze as SZ; SZ.HUERDE = 0.0325                     # v338 Sperrklausel
     from . import buendnis; buendnis.RUHEND.clear()
     W.NEU_REST.clear(); W.NEU_START_GESETZT[0] = False; MM.THEMA_WAEHLER.clear()   # Neuheitsbonus und Themenwähler (8. Dezember 2026)
-    W.BINDUNG_SCHNELL.clear(); MM.RAT.clear(); MM.RAT.update({"Shas", "UTJ", "Ra'am", "Yachad"})
+    W.BINDUNG_SCHNELL.clear(); MM.RAT.clear(); MM.RAT.update({"Shas", "UTJ", "Yachad"} | ({"Ra'am"} if MM.RAAM_RAT else set()))
     if "block3" in sys.modules:
         sys.modules["block3"].HUERDE = 3.25
         # Berichtigung (8. Dezember 2026). Die Zuordnung Partei zu Wählermischung blieb über das Spielende hinaus stehen, die

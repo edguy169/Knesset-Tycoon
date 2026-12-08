@@ -15,7 +15,24 @@ def partei_anteile(s=None):
     asc = W.setze_listen({p: [p] for p in W.PARTEIEN})
     a, _ = W.anteile_land(asc=asc)
     W.setze_listen(alt)
+    _ALLEIN.clear(); _ALLEIN.update({p: float(v) for p, v in a.items()}); _SP[0] = s
     return {p: float(v) * 100 * (1 - W.ANDERE_ANTEIL) for p, v in a.items()}
+
+_ALLEIN = {}; _SP = [None]
+def _modell_faktor(L):
+    """213. Stimmen der Liste L im Wählermodell (alle anderen Parteien allein) durch die Summe ihrer Partner getrennt. None, wenn
+    eine Partei im Wählermodell fehlt. Stellt die geltenden Listen danach wieder her, wie partei_anteile."""
+    s = _SP[0]
+    if not _ALLEIN or any(p not in _ALLEIN or p not in W.PARTEIEN for p in L): return None
+    getrennt = sum(_ALLEIN[p] for p in L)
+    if getrennt <= 0: return None
+    alt = {k: list(ps) for k, ps in (getattr(s, "listen", None) or W._START_LISTEN).items()} if s is not None else dict(W._START_LISTEN)
+    try:
+        neu = {p: [p] for p in W.PARTEIEN if p not in L}; name = "+".join(L); neu[name] = list(L)
+        asc = W.setze_listen(neu); a, _ = W.anteile_land(asc=asc)
+        return float(a[name]) / getrennt
+    finally: W.setze_listen(alt)
+B.MODELL_FAKTOR = _modell_faktor
 
 def _chef(s, p):
     from . import politiker as PO
@@ -26,7 +43,11 @@ def _chef(s, p):
 
 def einstellen(s, V):
     """Block 3 auf den Stand im Spiel setzen (Parteien, Umfrage, Chefs, Beziehungswerte, Lager)."""
-    B.V.clear(); B.V.update(V); B.P[:] = list(V)
+    B.V.clear(); B.V.update(V); B.P[:] = list(V); B._MF.clear()
+    try:   # 212, wer einen Rat hat und wer eine geistige Führung (Rat oder Rabbiner)
+        from . import politiker as _POr, modell as _MMr
+        B.RAT_STRENG.clear(); B.RAT_STRENG.update(_POr.rat(s)); B.RAT_FUEHRUNG.clear(); B.RAT_FUEHRUNG.update(_MMr.RAT)
+    except Exception: pass
     for p in B.P:
         if p not in B.WZK or B.WZK[p] not in A.WZ:   # auch wenn die Mischung fehlt (Zuordnung aus einem früheren Spiel)
             B.WZK[p] = p if p in A.WZ else None
