@@ -35,6 +35,29 @@ Messung v170 mit Vorschlag CM (dieselbe Welle zählt einmal).
 | Otzma ohne Sitz | 18, 10, 13 | 19, 12, 12 |
 | Dauer | 1352 s | 1192 s |
 
+Messung v171, alle drei Vorschläge hinter Schaltern zusammen an (CG alte Liste nur einmal, CI Otzma mit eigenen Wählern, CM dieselbe Welle einmal). So sähe der Stand aus, wenn du zu allen dreien ja sagst.
+
+| Prüfung | v169 (Standard) | v171 (CG, CI, CM an) | Ziel |
+| --- | --- | --- | --- |
+| Startwahl, jede Liste auf einen Sitz | 29 von 36 | 29 von 36 | 30 |
+| Frühe Wahl bis Mitte 2018, Block ab 61 | 10 von 32 (rot) | 3 von 32 (grün) | höchstens ein Viertel |
+| Otzma ohne Sitz 2019, 2022, 2026 | 18, 10, 13 (rot) | 4, 5, 8 (grün) | höchstens 9 |
+| Arabisch erste Wahl 2019 | 14 bis 15 | 12 bis 13 | 10 |
+| Arabisch 2020 | 14 bis 16 (grün) | 12 bis 14 (rot) | 15 |
+| Arabisch 2021, 2022, 2026 | rot | rot | 10, 10, 19 |
+| Likud erste Wahl 2019 | 20 bis 32 | 22 bis 34 | 35 |
+| Likud 2020, 2021, 2022 | rot | rot | 36, 30, 32 |
+| Rechts 2020, 2022 | rot | rot | 58, 64 |
+| Werte außerhalb des Bands | 11 | 11 | 0 |
+| Regierungsbildung ohne Ergebnis 2019 bis 2022 | 21 | 7 | |
+| Läufe mit 5 oder mehr Wahlen 2019 bis 2022 | 3 (rot) | 0, höchstens 4 (rot) | mindestens 4 |
+| Mittepartei über 30 | 0 (rot) | 2 (rot), größte Listen 25 bis 32 | mindestens 4 |
+| Regierung ohne Likud | 4 (grün) | 5 (grün) | mindestens 4 |
+| Netanyahu gestürzt | 9 (grün) | 6 (grün) | höchstens 9 |
+| Dauer | 1352 s (rot) | 1196 s | unter 1200 |
+
+Lesart. Die drei Vorschläge machen frühe Wahlen und Otzma grün und die arabischen Listen 2019 besser. Sie nehmen das Patt weg, weil das rechte Lager dann kaum noch Stimmen verschwendet und mit Kulanu fast immer 61 Sitze hat (unter 61 in 5 statt 11 Läufen). Offen bleiben in beiden Ständen Mittepartei, Likud und rechtes Lager ab 2020, arabische Listen und die Zahl der Wahlen. Sie hängen an denselben zwei Dingen, der Sammlung der Mitte hinter einer Liste (Frage CK) und den verschwendeten Stimmen rechts (Zehut, Frage CL, und Bennetts Partei, die nur in jedem vierten Lauf entsteht).
+
 | Nr | Frage in einfachen Worten | Mein Vorschlag |
 | --- | --- | --- |
 | CM | Während einer Anschlagswelle entscheidet die Regierung alle paar Wochen neu, und jedes Mal verliert ein Partner, der härter antworten wollte, Zufriedenheit. Soll dieselbe Welle nur einmal zählen? | Ja. Folgt die nächste Entscheidung gegen dasselbe Ziel innerhalb von vier Wochen, ist es dieselbe Welle. So stapelt sich auch der Anlass nicht (deine Entscheidung vom 4. Dezember). Gebaut hinter KT_AN=einsatz_groll_welle |
