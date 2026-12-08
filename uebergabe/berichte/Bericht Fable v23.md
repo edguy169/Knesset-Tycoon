@@ -19,6 +19,19 @@ Das Kritische zuerst.
 | Otzma ohne Sitz | Lauf 4, Juli 2019. Otzma erbt die Wählermischung der Liste mit Yachad (64 % ultraorthodox, 23 % nationalreligiös). Lagerwert zu Tkuma und zum Jüdischen Heim −0,01, also kein Lager, also kein Auslöser Hürde. Die Liste mit Yachad scheitert in 12 Läufen mit 2,2 bis 3,2 % | 179, Vorschlag CI, hinter KT_AN=lager_partei, aus | v166 mit Schalter, Otzma ohne Sitz 7, 4 und 3 statt 15, 10 und 12 (grün). Otzmas eigene Wähler sind zu 94 % nationalreligiös, die von Yachad zu 84 % ultraorthodox. Lauf 4, Otzma steht auf der Liste des Jüdischen Heims mit Tkuma (echt April 2019) |
 | Mittepartei über 30 | 4 Läufe im Wahlkampf 2019. Im Lager der Mitte teilen sich Yesh Atid (ohne Bonus 12 Sitze), Union (13) und Gantz (9) die Chance auf das Amt zu je etwa einem Drittel. Der Likud hat in seinem Lager 0,85 bis 0,97 und gewinnt im Wahlkampf 8 bis 11 Sitze, die Listen der Mitte zusammen keinen | nichts | offen, siehe unten |
 
+Das Patt hängt an zwei Fehlern (Messung v166 und v167). Sobald Otzma einen Partner findet und die arabischen Listen weniger Sitze holen, hat das rechte Lager mit Kulanu fast immer 61 Sitze und bildet sofort eine Regierung.
+
+| Verlauf | Regierungsbildung ohne Ergebnis 2019 bis 2022 | Läufe mit 5 oder mehr Wahlen | Rechts mit Kulanu unter 61 an der ersten Wahl 2019 | Otzma ohne Sitz 2019, 2022, 2026 (Grenze 9) | Arabisch erste Wahl 2019 (echt 10) | Dauer |
+| --- | --- | --- | --- | --- | --- | --- |
+| v162, Abzug unter Anklage 30 | 7 | 1 | 12 Läufe | 15, 10, 12 | 13 bis 15 | 983 s |
+| v165, Abzug 60 (Standard) | 17 | 5 (grün) | 11 | 15, 10, 12 | 12,5 bis 15 | 1002 s |
+| v166, dazu CI (Otzma mit eigenen Wählern) | 8 | 0 | 8 | 7, 4, 3 (grün) | 13 bis 15 | 1200 s, neue Maschine |
+| v167, dazu CG (alte Liste nur einmal) | 2 | 0 | 5 | 6, 9, 8 (grün) | 12 bis 15 | 1309 s, neue Maschine |
+
+Echt hatte rechts mit Kulanu im April 2019 nur 60 Sitze, weil Neue Rechte (3,22 %) und Zehut (2,74 %) unter der Hürde blieben, Kulanu nur 4 Sitze holte (im Spiel 7 bis 8) und Lieberman nicht eintrat. Im Spiel liegen rechts im Mittel 1,4 % unter der Hürde (v165), mit CI und CG 0,9 %.
+
+Laufzeit. Nach dem Neustart der Umgebung braucht derselbe Lauf 73 statt 54 Sekunden (Läufe 3 und 7). Gebaut, ohne Änderung am Ergebnis (4 Läufe mit v165 verglichen, bis auf die Rechenzeit gleich): Zugkraft und Rat sehen nicht mehr bei jedem Aufruf alle Politiker durch. Gewinn etwa 4 %. Der Rest der Rechenzeit liegt im Wählermodell (je Umfrage drei Rechnungen, echte Wahlabsicht, gemessene Wahlabsicht, Wahlabsicht ohne Bonus), in der Regierungsbildung und im Ereignis Listen. Dort habe ich nichts gefunden, das sich ohne Änderung am Ergebnis sparen lässt. Auf dieser Maschine bleibt der Verlauf über 20 Minuten und damit rot.
+
 Wo die Mittepartei hängt. Echt holte Gantz allein vor seiner Rede 12 bis 15 Sitze und danach 21 bis 24, Yesh Atid 9 bis 12, die Arbeitspartei 5 bis 8. Die gemeinsame Liste lag sofort vor dem Likud, das ist im Spiel der Auslöser Platz 1. Im Spiel kommen Gantz (8,8 %) und Yesh Atid (11,1 %) zusammen auf 19,9 % gegen 21,9 % für den Likud (Lauf 0), der Auslöser greift nicht. Es fehlen etwa 10 Sitze bei Gantz allein, und die Union hält 12 bis 13 Sitze, wo die Arbeitspartei echt bei 6 lag.
 
 Fragen an dich (ich arbeite weiter).

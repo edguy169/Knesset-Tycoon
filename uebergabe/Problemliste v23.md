@@ -7,7 +7,7 @@
 | 1 | Mittepartei über 30 Sitze | 0 von 36 | Im Lager der Mitte stehen drei gleich große Listen (Wahlabsicht ohne Bonus Yesh Atid 12, Union 13, Gantz 9 Sitze). Die Chance auf das Amt teilt sich zu je einem Drittel, der Likud hat in seinem Lager 0,85 bis 0,97 und gewinnt im Wahlkampf 8 bis 10 Sitze, die Mitte zusammen keinen. Gantz allein holt 6 bis 9 Sitze (echt 12 bis 15 vor der Rede, 21 bis 24 danach) | offen |
 | 2 | Likud 2020 und 2022 unter dem Band | 2020 Mitte 24 (echt 36), 2022 Mitte 22,5 (echt 32), erste Wahl 2019 Mitte 28,5 (echt 35, Band bis 33,5) | Kein Verlust an Bindung. Die Stichtage 2020 und 2022 liegen im Spiel meist zwischen zwei Wahlen. Dort gilt der halbe Bonus für das Amt (Lauf 20, Likud ohne Bonus 16,5 %, zwischen den Wahlen 18 %, im Wahlkampf 24 %). Echt waren es Wahltage | hängt an 1 und 4 |
 | 3 | Rechtes Lager 2020 und 2022 | 2020 Mitte 53,5 (echt 58), 2022 Mitte 53 (echt 64) | wie 2, dazu scheitert links im Spiel fast nie eine Liste an der Hürde (echt 2022 Meretz und Balad) | offen |
-| 4 | Wahlen 2019 bis 2022 | **grün seit v165**, 5 Läufe mit 5 oder 6 Wahlen (v162 einer), Mitte weiter 1 | Der Abzug unter einem angeklagten Verhandler war kleiner als der Gewinn aus Ressorts und Beziehungswert | 178, Frage CH |
+| 4 | Wahlen 2019 bis 2022 | grün in v165 (5 Läufe mit 5 oder 6 Wahlen), aber nicht sicher. Mit den Vorschlägen CI und CG 0 Läufe (v166, v167) | Der Abzug unter einem angeklagten Verhandler war kleiner als der Gewinn aus Ressorts und Beziehungswert | 178, Frage CH |
 | 5 | Arabische Listen | erste Wahl 2019 Mitte 14 (echt 10), 2021 15, 2022 16, 2026 16 (echt 19) | Die alte Vereinte Liste bricht in 131 von 143 Verhandlungen und steht in 86 davon eine Runde später wieder. Mit Vorschlag CG 12 bis 14,5. Der Rest sind Stimmen für andere Parteien (echt April 2019 28,4 % aus arabischen und drusischen Orten, im Spiel 4 %), dafür fehlt ein Mechanismus | 177 hinter Schalter, Frage CG |
 | 6 | Otzma ohne Sitz | erste Wahl 2019 15, 2022 10, 2026 12 von 36 (Grenze 9) | Otzma erbt die Wählermischung der Liste mit Yachad (64 % ultraorthodox), der Lagerwert zu Tkuma und zum Jüdischen Heim liegt bei −0,01. Ohne Lager kein Auslöser Hürde, die Liste mit Yachad scheitert 12 mal mit 2,2 bis 3,2 % | 179 hinter Schalter, Frage CI, Messung läuft |
 | 7 | Mitte-links trägt sich nicht selbst | Wahlabsicht ohne alles Union 9,9 % (Umfragen vor dem Wahlkampf 14 % getrennt, 17 % als Liste) | Gegenflügel (173) an, Lücke kleiner, nicht geschlossen | offen |
@@ -25,7 +25,7 @@
 | 14 | Mäßigung vor der Wahl (169) | im Verlauf nicht ausgewertet | offen |
 | 15 | Altlast (171) | Größe geeicht, nicht aus einer Regel | Frage CF |
 | 16 | Erste Wahl 2019 | in 28 von 36 Läufen, nie vor dem 1. Juli (echt 9. April, vorgezogen) | Lieberman Austritt 2018 nicht untersucht |
-| 17 | Laufzeit | 1002 Sekunden, Grenze 1200 | im Blick |
+| 17 | Laufzeit | **rot.** 1200 bis 1309 Sekunden seit dem Neustart der Umgebung (derselbe Code vorher 1002), ein Lauf 73 statt 54 Sekunden | 4 % geholt (Zugkraft, Rat), mehr nicht gefunden |
 | 18 | Fall 2021 der Ressorts | nicht vergleichbar | offen |
 
 ## Erledigt in dieser Runde
