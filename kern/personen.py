@@ -73,6 +73,7 @@ ALTLAST = ("Benjamin Netanyahu", "Aryeh Deri")
 ALTLAST_BEWEISE = {"Benjamin Netanyahu": 0.8, "Aryeh Deri": 0.5}
 ALTLAST_JAHR = 0.3   # (S)
 import os as _os_e; ERM_MP = float(_os_e.environ.get("KT_ERM_MP", "5"))   # (S)
+ERM_PARTNER = float(_os_e.environ.get("KT_ERM_PARTNER", "5"))   # (S, 201, vorher 10)
 import os as _os_p; _AUS_P = set(filter(None, _os_p.environ.get("KT_AUS", "").split(","))); _AN_P = set(filter(None, _os_p.environ.get("KT_AN", "").split(",")))
 def skandale(s, rnd):
     from . import land as LD
@@ -133,7 +134,11 @@ def ermittlung(s, p, rnd):
         from . import milieus as _MI; _MI.stroemung(s, "F", -3)   # v338 (Lücke 27) Richtung liberal (S)
     # 164 (BQ, Folgeauftrag zu v22). Bei der Ermittlung gegen den Ministerpräsidenten verlieren die Partner ERM_MP statt 10 (S,
     # gemessen mit 10, 5 und 0). Gegenprobe Februar 2018, die Polizei empfahl die Anklage, Kahlon und Bennett blieben
-    if p.get("partei"): _partner_zufriedenheit(s, p["partei"], -(ERM_MP if p.get("amt") == "Ministerpräsident" else 10))
+    # 201 (unkritisch, Wert S, gebaut und markiert, als Frage DF vorgelegt). Auch bei jeder anderen Ermittlung verlieren die Partner
+    # 5 statt 10, wie seit 164 beim Ministerpräsidenten. Gemessen Lauf 12, drei Ermittlungen in sieben Monaten (Bennett, Netanyahu,
+    # Elkin) drücken Shas und UTJ nach dem Gesetz Konversion von 73 auf 34, der Likud wirft sie hinaus. Echt blieb die Koalition
+    # bei den Ermittlungen gegen Deri (ab 2016) und gegen den Koalitionsvorsitzenden Bitan (Dezember 2017) zusammen. KT_ERM_PARTNER
+    if p.get("partei"): _partner_zufriedenheit(s, p["partei"], -(ERM_MP if p.get("amt") == "Ministerpräsident" else ERM_PARTNER))
 
 def anklage(s, p, v, rnd):
     # 193 (Punkt 6 der Antworten vom 8. Dezember 2026, Auftrag von Pascal, an echten Fällen geeicht, Werte S, als Frage CW vorgelegt).

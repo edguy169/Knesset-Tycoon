@@ -166,6 +166,7 @@ def strategisch(st):
 # der beiden Lager. Vorher Quadrat über alle Listen. Schalter KT_AUS=schaetzung_lager
 _SCHAETZ_LAGER = "schaetzung_lager" not in (_os.environ.get("KT_AUS") or "").split(",")
 _KOORD = float(_os.environ.get("KT_AMT_KOORD", "3"))
+_SCHAETZ_ALTBONUS = "schaetzung_altbonus" in (_os.environ.get("KT_AN") or "").split(",")
 def _strategisch_lager(st, drin, top):
     kopf = {L: max(L, key=lambda x: V[x]) for L in st}
     def lager(L):
@@ -177,7 +178,24 @@ def _strategisch_lager(st, drin, top):
     sk = [sum(v ** _KOORD for L, v in drin.items() if lg[L] == g) or 1.0 for g in (0, 1)]
     ss = [sum(v for L, v in drin.items() if lg[L] == g) for g in (0, 1)]
     a = ss[0] ** 2 / ((ss[0] ** 2 + ss[1] ** 2) or 1.0); knapp = 4 * a * (1 - a)
-    roh = {L: v * math.exp(((AMT_REST * 1.18 * knapp * (v ** _KOORD / sk[lg[L]]) if L in drin and lg[L] is not None else 0.0) - 0.4 * pfall_w(v)) / TAU_S) for L, v in st.items()}
+    if _SCHAETZ_ALTBONUS:
+        # Frage DE (Vorschlag, Entscheidung offen, Standard aus, KT_AN=schaetzung_altbonus). Die Stärken beim Ereignis Listen
+        # enthalten den halben Bonus für das Amt schon, aber verteilt nach den Chancen, mit denen die Wähler gerade rechnen (aus den
+        # letzten Umfragen). Führt inzwischen eine andere Liste das Lager (Gantz zwei Wochen nach der Gründung statt Yesh Atid), zieht
+        # die Schätzung den alten halben Bonus je Partei ab und rechnet den vollen nach den neuen Chancen dazu. Sind alte und neue
+        # Chancen gleich, ist es die bisherige Rechnung
+        Wm = sys.modules.get("kern.waehler"); alt_c = {}; kn_alt = 0.0
+        if Wm is not None and Wm.AMT_KAND:
+            kn_alt = float(Wm.AMT_KNAPP[0]); kopf_c = dict(Wm.AMT_KAND)
+            for Ln, ps in (getattr(Wm, "AMT_LISTEN", None) or {}).items():
+                c_ = kopf_c.get(ps[0], 0.0) if ps else 0.0
+                for q in ps: alt_c[q] = c_
+        def alt_faktor(L):
+            ges, eig = listenstimmen(list(L)); tot = sum(eig.values()) or 1.0
+            return sum(e * math.exp(-(1 - AMT_REST) * 1.18 * kn_alt * alt_c.get(q, 0.0) / TAU_S) for q, e in eig.items()) / tot
+        roh = {L: v * alt_faktor(L) * math.exp(((1.18 * knapp * (v ** _KOORD / sk[lg[L]]) if L in drin and lg[L] is not None else 0.0) - 0.4 * pfall_w(v)) / TAU_S) for L, v in st.items()}
+    else:
+        roh = {L: v * math.exp(((AMT_REST * 1.18 * knapp * (v ** _KOORD / sk[lg[L]]) if L in drin and lg[L] is not None else 0.0) - 0.4 * pfall_w(v)) / TAU_S) for L, v in st.items()}
     out = dict(roh)
     for g in (0, 1):
         alt = sum(st[L] for L in st if lg[L] == g); neu = sum(roh[L] for L in st if lg[L] == g)

@@ -237,6 +237,7 @@ AMT_ZWISCHEN = 0.5   # (S, Entscheidung vom 5. Dezember 2026) zwischen den Wahle
 AMT_AKTIV = [True]   # v338 (Befund 117, Entscheidung 4.12.) strategisch gewählt wird nur im Wahlkampf, vom Spielkern gesetzt
 AMT_START = []
 AMT_LAGER = {}   # nur Messung: Liste -> Lager ("A", "B") nach dem letzten Aufruf
+AMT_LISTEN = {}  # Listen beim letzten Aufruf von amt_setzen
 AMT_KOORD = float(os.environ.get("KT_AMT_KOORD", "3"))   # (S) 2 ist die alte Regel
 AMT_FERN = 0.5   # (S) eine Liste führt ein eigenes Lager, wenn ihr Verhältnis zur stärksten Liste unter der Hälfte von deren Verhältnis zu sich selbst liegt
 AMT_FERN_POL = 0.2   # (S) Abstand der Positionen, ab dem eine Liste der stärksten fern steht (2015 Union 0,61, Yesh Atid 0,31, Gantz 0,24, Kulanu und Yisrael Beiteinu 0,16)
@@ -274,6 +275,7 @@ def amt_setzen(sitze, listen=None):
     (kein harter Wechsel zwischen zwei fast gleich starken Listen). Die Knappheit gilt zwischen den beiden Lagern, 4 mal a mal
     (1 minus a), a ist der Anteil von Lager A an den Quadraten der Sitze beider Lager. KT_AUS=amt_lager rechnet wie vorher."""
     listen = listen or LISTEN
+    AMT_LISTEN.clear(); AMT_LISTEN.update({L: list(ps) for L, ps in listen.items()})   # nur gemerkt, für die Schätzung der Parteien (Frage DE)
     top = [(k, L) for L, k in sitze.items() if L in listen and listen[L] and k > 0]
     q = sum(k * k for k, L in top)
     if not q: AMT_KAND[:] = []; return
