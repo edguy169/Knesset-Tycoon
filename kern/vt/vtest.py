@@ -245,7 +245,7 @@ def programm_gesetze(f, halter, kopf):
     return v
 
 SPAN = json.load(open(_DATEN + "/spannen.json", encoding="utf-8"))
-if "russ_gewichte" in (_os.environ.get("KT_AUS") or "").split(","): SPAN["Russischsprachige"]["R"][2] = 1.0; SPAN["Russischsprachige"]["N"][2] = 0.0   # 214, alte Stufen
+if "russ_gewichte" not in (_os.environ.get("KT_AN") or "").split(","): SPAN["Russischsprachige"]["R"][2] = 1.0; SPAN["Russischsprachige"]["N"][2] = 0.0   # 214, alte Stufen
 _AQ = {}   # Laufzeit: Ärger je Partner und Milieu, hängt nicht an der eigenen Fraktion. Schlüssel sind alle Eingaben, das Ergebnis ist gleich
 AERGER_KI = "aerger_gleich" in (_os.environ.get("KT_AUS") or "").split(",")
 import operator as _operator

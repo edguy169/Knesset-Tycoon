@@ -197,6 +197,16 @@ def fl_setzen(m, p, w):
     else: BIND_FL.pop((m, p), None)
 if FLUEGEL_GEGEN and os.path.exists(os.path.join(_DATEN, "vg_fluegel_gegen.json")):
     _xg = json.load(open(os.path.join(_DATEN, "vg_fluegel_gegen.json"), encoding="utf-8")); X["vg_fluegel"] = _xg["vg_fluegel"]
+    # 215 (Folgeauftrag von Pascal vom 8. Dezember 2026, 22:39 Uhr, Punkt 3, Werte Ü aus Orts- und Umfragedaten), Standard aus, noch
+    # nicht im Verlauf gemessen, an mit KT_AN=trad_bindung. Bei den Traditionellen ist der Likud dann in jedem Flügel die Hauptpartei,
+    # auch im Sozialen Flügel (Standard dort Shas auf der Obergrenze und der Likud bei 0,09 bis 0,23). Shas hat im Sozialen Flügel den
+    # Wert der Wahlgeschichte (0,5), im Nationalen Flügel die Hälfte des alten Werts. Anker, JPPI 47 bis 55 % der Traditionellen wählten
+    # Likud, IDI 2021 Shas 10 % bei den religiösen Traditionellen, in Orten ohne große ultraorthodoxe Gemeinde holte Shas 2015 und 2019
+    # 6 bis 12 % (Dimona, Kiryat Shmona, Afula, Ashkelon). Im Grundwert (ohne Ausgangswert) wählen die Traditionellen im Standard zu
+    # 25 % Shas, Shas liegt im Land bei 10,1 %, mit 215 bei 16 % und 7,8 %. Braucht eine eigene Eichung des Wahltags
+    if "trad_bindung" in (os.environ.get("KT_AN") or "").split(","):
+        X["vg_fluegel"]["Traditionelle"]["Likud"] = [[1.0, 1.0, 0.933], [1.0, 1.0, 0.0], [1.0, 1.0, 0.0]]
+        X["vg_fluegel"]["Traditionelle"]["Shas"] = [[0.287, 0.5, 0.75], [0.262, 0.5, 0.011], [0.112, 0.5, 0.0]]
     for _m, _d in _xg.get("vg", {}).items():
         for _p, _v in _d.items():
             if (_m, _p) in PAARE: VG[PAARE.index((_m, _p))] = _v
