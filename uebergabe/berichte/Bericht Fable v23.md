@@ -1,5 +1,89 @@
 # Bericht Fable v23 (7. Dezember 2026, Folgeauftrag zu Bericht v22, Zwischenbericht, wird nach jedem Schritt fortgeschrieben)
 
+## Stand 8. Dezember, 17:00 Uhr (deine Antworten von 16:07 Uhr)
+
+Standard ist v189 (36 Läufe, 1153 Sekunden, ohne Nebenlast gemessen, feste Tests grün). Darin CX (195), CW (193), die Stärke der Beweise einer Altlast (196), sechs Monate Halbwertszeit und die Berichtigung 194.
+
+### Das Kritische zuerst
+
+1. Der Likud liegt ab 2019 in allen fünf Wahlen unter dem Band (Mitte 25, 23,5, 21, 21,5, 18, echt 35, 32, 36, 30, 32), der rechte Block 2022 bei 51,5 (echt 64). An der ersten Wahl 2019 fehlen beiden großen Listen je etwa 8 Sitze, die kleinen Parteien ihrer Lager halten sie (Tabelle unten). Das gilt auch in den Läufen mit gemeinsamer Liste der Mitte (Liste 27, Union 10, Meretz 6,5, Likud 27, Kulanu 7). Die Sammlung hinter den beiden Kandidaten ist zu schwach.
+2. Netanyahu gestürzt in 10 Läufen (rot, Grenze 9). Gemessen, siehe Punkt 3. Es liegt nicht mehr an der Beliebtheit.
+3. Die gemeinsame Liste entsteht in 8 von 21 Läufen (mit CX, vorher 7), mit 14 bis 35 Sitzen, Mitte 27. Deine Gegenprobe (Gantz an der Spitze, etwa 35) ist nicht erfüllt.
+4. Mehr Anklagen allein bringen kein Patt. In der Variante v188 stand Netanyahu an der ersten Wahl 2019 in 15 von 32 Läufen unter Ankündigung oder Anklage, die meisten Wahlen 2019 bis 2022 blieben 4. Unter Anklage hat rechts in 7 Läufen eine eigene Mehrheit, in 5 führt die Mitte eine Regierung mit dem Likud als Partner.
+5. Beobachtung. Im Wahlkampf 2019 zählt die Regel zur Wahl des Regierungschefs die Arbeitspartei zum Lager des Likud, sobald Gantz das andere Lager führt (Lauf 26). Die Regel 93 teilt nach der Wählermischung, die Union hat 2019 zu 38 % traditionelle Wähler (2015 21 %), ihr Verhältnis zur Mischung des Likud ist 0,83, zu der von Gantz 0,68. Folge, die Knappheit des Rennens fällt auf 0,5 bis 0,75. Noch kein Vorschlag.
+
+### Vergleich
+
+| Größe | v186 | v187 (mit CX) | v188 (Altlast, Einstellung ein Fünftel) | v189 (Standard, CX und 196) |
+|---|---|---|---|---|
+| Werte außerhalb des Bands | 11 | 11 | 8 | 11 |
+| Dauer in Sekunden | 1182 | 1273 | 1127 | 1153 |
+| Likud erste Wahl 2019, Mitte (echt 35) | 26 | 24 | 26 | 24 |
+| Netanyahu gestürzt (Grenze 9) | 8 | 9 | 8 | 10 |
+| Mittepartei über 30 (Läufe) | 3 | 3 | 4 | 3 |
+| Läufe mit 4, mit 5 oder mehr Wahlen 2019 bis 2022 | 1, 1 | 0, 0 | 1, 0 | 1, 0 |
+| Liste Gantz mit Yesh Atid (Läufe) | 7 | 9 | 5 | 8 |
+| Regierung ohne Likud | 10 | 9 | 14 | 10 |
+| Frühe Wahl bis Mitte 2018, Block ab 61 | 7 von 31 | 7 von 31 | 8 von 31 (rot) | 7 von 31 |
+
+### Sitze nach Familien an der ersten Wahl 2019 (Mittel über die Läufe, v189)
+
+| Familie | Spiel | echt April 2019 |
+|---|---|---|
+| Likud | 27 | 35 |
+| Mitte (Yesh Atid, Gantz, Barak) | 23 | 35 |
+| Links (Union, Meretz) | 17 | 10 |
+| Ultraorthodoxe | 17 | 16 |
+| Nationalreligiöse (mit Bennett, Zehut) | 12 | 5, dazu 6 % der Stimmen unter der Hürde |
+| Arabische Listen | 11 | 10 |
+| Kulanu | 8 | 4 |
+| Yisrael Beiteinu | 3 | 5 |
+
+Vom Ereignis Listen bis zur Wahl gewinnt der Likud im Spiel 4,7 Sitze, echt lagen die Umfragen acht Wochen vor der Wahl bei 28 bis 30 und das Ergebnis bei 35. Im Code steht dazu eine alte Messung. Die Stärke des Bonus für das Amt wurde von 0,8 bis 3 abgetastet, bei 2 erklärt das Modell die Wahl 2015 am besten (kleinste Ausgangswerte), sie steht auf 1,0, weil ab 1,1 Meretz ohne Ausgangswert unter die Hürde fällt (feste Prüfung). Variante mit 2 läuft (v190), als Messung für eine Frage an dich, nichts davon geht ohne dich in den Standard.
+
+### Punkt 3, Stürze Netanyahus (gemessen, Vorschlag unten)
+
+Gemessen an 6 Läufen mit Sturz (uebergabe/diag/netanyahu_stoesse.py, vorsitzwahl_teile.py), 20 Wahlen des Vorsitzes mit ihm als Amtsinhaber.
+
+Woher der Verfall der Beliebtheit kommt.
+
+| Anlass | Summe der Stöße je Lauf |
+|---|---|
+| Ermittlung und Anklage | −15 bis −20 |
+| Abnutzung im Amt | −3 bis −8 |
+| Fehltritt und gute Tat (Zufall) | −3 bis +18 |
+| Wahlergebnis gegen die Umfragen | −1 bis +5 |
+| Regierungsbilanz (Laune aller Milieus) | −1 bis +2 |
+
+Der Verfall von 60 auf 34 bis 53 kommt fast ganz aus Verfahren und Abnutzung. Beides zählt in der Abstimmung der eigenen Partei nicht (133, seit 194 auch der ganze Stoß). Sein Wert in der Abstimmung liegt bei allen 20 Wahlen bei 53 bis 67, also um den Startwert 60. Zu deiner Frage. Außer den Verfahren zählt nichts, was nur das andere Lager ihm vorwirft. Aber die Beliebtheit selbst ist ein landesweiter Wert. Ein Herausforderer mit landesweit 54 bis 59 steht bei den Mitgliedern fast gleichauf mit ihm, echt lag er unter Mitgliedern des Likud weit vorn (Umfragen im November 2019 81 bis 89 % gegen Sa'ar, Ergebnis am 26. Dezember 2019 72,5 zu 27,5 %).
+
+Woran er dann stürzt (Summen nach Mitgliedern gewichtet).
+
+| Wahl | Netanyahu | Herausforderer | Ergebnis | Was fehlt |
+|---|---|---|---|---|
+| Lauf 3, Mai 2016, Ministerpräsident nach Wahlsieg | 119,9 (Amt und Bilanz +26) | Sa'ar 86,6 | 100 zu 0 | |
+| Lauf 12, Oktober 2019, Ministerpräsident | 109,6 (Amt +15) | Sa'ar 86,9 | 100 zu 0 | |
+| Lauf 3, August 2022, Ministerpräsident, Umfragen schwach | 94,9 (Amt +15, Umfragen −13,6) | Minister aus dem Nachwuchs 86,5 | 48 zu 52, Sturz | Herkunft |
+| Lauf 9, Mai 2022, Ministerpräsident, Umfragen schwach | 87,8 (Umfragen −10,2, Groll −5,7) | Minister aus dem Nachwuchs 84,9 | 47 zu 53, Sturz | Herkunft |
+| Lauf 4, Juli 2021, ohne Amt | 80,7 (Umfragen −5,5, Groll −4) | 80,5 und 81,8 | 39 zu 50, Sturz | Amt |
+| Lauf 12, Oktober 2023, Oppositionsführer | 74,1 (Umfragen −7,9) | Galant 83,9 | 0 zu 100, Sturz | Amt |
+
+Drei Dinge entscheiden. Erstens der Bonus des Ministerpräsidenten (15) und die Bilanz der Sitze (bis 15) fallen weg, sobald er das Amt verliert oder die Wahl nicht gewinnt. Zweitens der Abzug für schwache Umfragen (bis 15), und der Likud ist im Spiel ab 2019 zu schwach (Punkt 1 oben), ein Teil der Stürze ist also Folge davon. Drittens die Herkunft. Netanyahu steht in den Startdaten im Milieu Säkulare Peripherie, 52 % der Mitglieder des Likud sind Traditionelle. Ein Herausforderer aus dem Milieu Traditionelle bekommt dort 10 Punkte, er nicht. Liegt er im Schnitt weniger als etwa 10 vorn, verliert er die traditionellen Gruppen und damit die Wahl. Die Zahl der Wahlen des Vorsitzes passt (3 bis 5 je Lauf in acht Jahren, echt 2012, 2014, 2019).
+
+### Punkt 5, Barak mit Yisrael Beiteinu
+
+In v189 in 10 Läufen (30 Listen), mit Gantz oder Yesh Atid 13 Listen, mit Meretz 9. Ursache gemessen (Läufe 9 und 30). Mit Sicherheit +10 liegt Barak im Gegenflügel der Russischsprachigen (säkular-liberale Mitte, Sicherheit 0 bis 40) und bekommt sie als zweites Zielmilieu. Seine Partei gilt damit zur Hälfte als russischsprachig und steht mit Yisrael Beiteinu in einem Lager. Sind beide in Not an der Hürde, überspringt das die Prüfung des Gesprächs, die Abstände bei Sicherheit (10 gegen 75) und Freiheit (−40 gegen 60) sieht niemand. Mit Meretz rechnet sich die Liste für Barak fast gleich (48,7 gegen 50,5), Yisrael Beiteinu bietet nur mehr (16,0 gegen 2,3). Gebaut und markiert (197). Baraks Sicherheit in den Startdaten −20 statt +10, zwischen Lapid und Herzog. Echt ging er am 25. Juli 2019 mit Meretz und Shaffir zur Demokratischen Union zusammen. Wirkung über 36 Läufe im nächsten Stand.
+
+### Punkt 6, Laufzeit
+
+1153 Sekunden ohne Nebenlast (v189), 1127 in der Variante v188.
+
+### Fragen an dich (ich arbeite weiter)
+
+- **DA, Rückhalt in der eigenen Partei (Vorschlag, noch nicht gebaut).** In der Abstimmung der eigenen Partei zählt nicht die landesweite Beliebtheit, sondern ein eigener Wert für das Ansehen bei den eigenen Leuten. Für die Chefs von 2015 kommt er aus den Startdaten, mit Quelle, für alle anderen ist er zum Start gleich der Beliebtheit. Er bewegt sich mit Wahlergebnis, Bilanz und Fehltritten, nicht mit Verfahren und Abnutzung. Netanyahu etwa 80 (S). Damit hätte er alle vier gemessenen Stürze überstanden (rund 15 Punkte mehr). Gegenprobe Herzog, der 2017 als Amtsinhaber in der ersten Runde ausschied (16,7 %), sein Wert bliebe niedrig. Die Alternative wäre, nur die Herkunft zu ändern (Netanyahu als Traditioneller führen), das träfe aber auch die Wähler.
+- **CZ, Baraks Sicherheit −20 (gebaut, markiert, 197).** Vorschlag ja, wenn die Messung im nächsten Stand die Listen mit Yisrael Beiteinu beendet.
+- **Stärke der Sammlung (Messung läuft).** Folgt mit v190.
+
 ## Stand 8. Dezember, 15:40 Uhr (deine Antworten von 13:53 Uhr)
 
 Standard ist jetzt v186 (36 Läufe, 1182 Sekunden bei laufender Nebenmessung). Feste Tests grün. Der Zwischenstand, den ich mit „15:10 Uhr“ überschrieben habe, ging gegen 14:45 Uhr raus.

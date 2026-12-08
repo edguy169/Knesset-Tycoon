@@ -129,3 +129,8 @@ Am 25. November 2026 empfahlen die drei Richter des Bezirksgerichts Jerusalem (F
 - IBTimes UK, https://www.ibtimes.co.uk/netanyahu-corruption-trial-judges-recommend-case-review-1835029
 - Fox News nach Jerusalem Post, https://www.foxnews.com/world/netanyahu-declares-corruption-trial-fallen-apart-judges-question-key-charges.print
 
+
+## Punkt 3 und 5 der Antworten von 16:07 Uhr
+
+- Vorwahl des Likud am 26. Dezember 2019. Netanyahu 41.792 Stimmen (72,5 %), Sa'ar 15.885 (27,5 %), Beteiligung knapp 50 % von 116.000 Mitgliedern. Umfragen unter Mitgliedern Ende November 2019 81 bis 89 % für Netanyahu (bnews, Walla, Kanal 12), eine mit 53 zu 40 (Kanal 13). Quellen Globes, Israel Hayom, JNS, Ynet, Wikipedia „2019 Likud leadership election“.
+- Barak. Partei Demokratisches Israel im Juni 2019, am 25. Juli 2019 gemeinsame Liste Demokratische Union mit Meretz (Horowitz auf Platz 1) und Stav Shaffir, Barak auf Platz 10, fünf Sitze im September 2019. Quellen Globes 25. Juli 2019, Times of Israel, Jewish Virtual Library, Wikipedia „Democratic Union (Israel)“.

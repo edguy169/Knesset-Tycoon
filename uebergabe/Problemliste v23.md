@@ -1,6 +1,23 @@
-# Problemliste v23 (Stand 8. Dezember 2026, 15:40 Uhr, letzter Verlauf im Standard v186, 36 Läufe, 1182 Sekunden bei laufender Nebenmessung, Varianten v185 und v187 mit Vorschlag CX)
+# Problemliste v23 (Stand 8. Dezember 2026, 17:00 Uhr, letzter Verlauf im Standard v189, 36 Läufe, 1153 Sekunden ohne Nebenlast, Varianten v187 CX, v188 Altlast, v190 Stärke der Sammlung läuft)
 
-## Kritisch (Stand 15:40 Uhr)
+## Kritisch (Stand 17:00 Uhr)
+
+| Nr | Problem | Zahl (v189) | Ursache, gemessen | Stand |
+| --- | --- | --- | --- | --- |
+| 1 | Likud ab 2019 | Mitte 25, 23,5, 21, 21,5, 18 (echt 35, 32, 36, 30, 32) | An der ersten Wahl 2019 Likud 27 und Mitte 23 (echt je 35), Links 17 (10), Nationalreligiöse 12 (5), Kulanu 8 (4). Die Sammlung hinter den beiden Kandidaten ist zu schwach, auch mit gemeinsamer Liste der Mitte. Die Stärke des Bonus für das Amt steht auf 1,0, die beste Erklärung für 2015 lag bei 2 (alte Abtastung, feste Prüfung Meretz) | Variante v190 läuft, danach Frage |
+| 2 | Fünf Wahlen 2019 bis 2022 | höchstens 4 (1 Lauf) | Anklage allein reicht nicht (v188). Rechts hat unter Anklage oft eine eigene Mehrheit, oder die Mitte führt eine Regierung mit dem Likud als Partner | offen |
+| 3 | Mittepartei über 30 Sitze | 3 von 36 | Liste in 8 von 21 Läufen, Mitte 27 Sitze, die Union hält daneben 10, Meretz 6,5 | hängt an 1 |
+| 4 | Netanyahu gestürzt | 10 von 36 (rot) | nicht die Beliebtheit (in der Abstimmung 53 bis 67). Bonus des Amts und Bilanz fallen weg, Abzug für schwache Umfragen bis 15, Herkunft (er Säkulare Peripherie, 52 % der Mitglieder Traditionelle) | Vorschlag DA |
+| 5 | Arabische Listen | 2019a 12, 2020 12, 2021 13, 2022 15, 2026 14 (echt 10, 15, 10, 10, 19) | wie bisher | offen |
+| 6 | Rechter Block 2022 | Mitte 51,5 (echt 64) | folgt aus 1 und aus Stürzen und Urteilen | offen |
+| 7 | Barak mit Yisrael Beiteinu | 10 Läufe | Gegenflügel der Russischsprachigen als zweites Zielmilieu, Not an der Hürde überspringt das Gespräch | gebaut 197 (Sicherheit −20), Messung im nächsten Stand |
+| 8 | Arbeitspartei im Lager des Likud | Lauf 26, Wahlkampf 2019 | Regel 93 teilt nach der Wählermischung, die Union hat 2019 zu 38 % traditionelle Wähler | Beobachtung |
+| 9 | Frühe Wahl bis Mitte 2018 | 7 von 31 (v188 8, rot) | wie bisher | offen |
+| 10 | Union 2019 | 11 Sitze (echt 6) | hängt an 1 | offen |
+| 11 | Gegenprobe Neue Hoffnung, Bennett unter der Hürde | Sa'ar allein 5 bis 22, Bennett 5 bis 20 | sechs Monate Halbwertszeit halten sie groß | hängt an 1 |
+| 12 | Laufzeit | 1153 Sekunden | grün, knapp | beobachten |
+
+## Kritisch (Stand 15:40 Uhr, zum Vergleich)
 
 | Nr | Problem | Zahl (v186) | Ursache, gemessen | Stand |
 | --- | --- | --- | --- | --- |
