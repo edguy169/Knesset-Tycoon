@@ -345,6 +345,26 @@ def angeklagt(f):
     name = (CH.get(f) or {}).get("name")
     return any(v[0] == name and v[1] in ("Anklage", "Ankündigung") for v in getattr(sp, "verfahren", []))   # 191 (CV), ab der Ankündigung
 
+# Frage DN (Vorschlag zum Patt, Nachtrag von Pascal vom 8. Dezember 2026, 23:13 Uhr, kritisch, hinter Schalter, Standard aus, an mit
+# KT_AN=rote_linie_anklage). Unter einem Verhandler mit angekündigter oder erhobener Anklage zu regieren, ist für Parteien außerhalb
+# seines Lagers eine rote Linie und nicht mit Ressorts oder Zugeständnissen abzukaufen (statt des Abzugs von 60). Nur eine Notlage
+# hebt sie auf, dann gilt wieder der Abzug. Notlage heißt, es gilt der Anlass für die Einheitsregierung im Krieg (Anlass ab 50 in
+# den letzten 4 Wochen oder eine Einheitsregierung im Amt) oder die Weltwirtschaft steckt in einer Krise (Wert welt höchstens −2,
+# S, nach dem Ereignis Weltwirtschaft Krise mit −4 und Halbierung in einem Jahr also etwa ein Jahr lang). Vorbild 2019 bis 2020,
+# Blau-Weiß regierte nach April und September 2019 nicht unter Netanyahu und trat im Mai 2020 in der Corona-Notlage ein
+ROTE_ANKLAGE = "rote_linie_anklage" in (_os.environ.get("KT_AN") or "").split(",")
+NOTLAGE_WELT = -2.0   # (S)
+def notlage():
+    _PE = sys.modules.get("kern.personen"); sp = _PE._SPIEL[0] if _PE else None
+    if sp is None: return False
+    if getattr(sp, "einheit", None): return True
+    import datetime as _dt
+    if any(x[2] >= 50 and x[0] > sp.datum - _dt.timedelta(weeks=4) for x in getattr(sp, "anlaesse", []) or []): return True
+    return (getattr(sp, "land", None) or {}).get("welt", 0.0) <= NOTLAGE_WELT
+def rote_linie_anklage(f, kopf, fremd):
+    """Frage DN. True, wenn f unter dem Verhandler kopf wegen einer Anklage nicht regiert (nur mit KT_AN=rote_linie_anklage)."""
+    return ROTE_ANKLAGE and fremd and f != kopf and angeklagt(kopf) and not notlage()
+
 RESSORT_WERT = 5.0; MINDERHEIT_KOSTEN = 5.0   # (S) Entscheidung V
 # Entscheidung AG (7. Dezember 2026). Der Wert eines Ressorts nach dem Wunsch der Partei gilt, Schalter KT_AUS=ressort_wunsch stellt
 # zum Vergleich den Stand ohne eigenen Wert her, KT_AN=ressort_gewicht den Wert nach Gewicht (V a erste Fassung, Gegenprobe 2015 rot)
@@ -380,7 +400,9 @@ def summe(f, kopf, combo, halter, gesetz, tol=(), tolq=()):
     # Außerhalb seines Lagers steht hier, wer nach den Milieus nicht zu ihm passt, wer selbst der andere Kandidat ist oder wer dem
     # anderen Kandidaten näher steht als ihm (Beziehungswert). Mit dem Lager nach Milieus allein zählten Zionistische Union und
     # Yesh Atid zum Lager des Likud, der Abzug griff nur bei Meretz und der Vereinten Liste (Vorschlag, Entscheidung offen)
-    if _fremd and angeklagt(kopf): rw -= ANKLAGE_ABZUG   # Änderung 178, Messgröße KT_ANKLAGE
+    if _fremd and angeklagt(kopf):
+        if rote_linie_anklage(f, kopf, _fremd) and not tolerierer: return -999, "rote Linie Anklage"   # Frage DN, Standard aus
+        rw -= ANKLAGE_ABZUG   # Änderung 178, Messgröße KT_ANKLAGE
     # v338 (Lücke 35) Umfrage, je Sitz mehr als jetzt −2, je Sitz weniger +2. Unmut über die alte Regierung, ab Empörung 50 je Punkt +1, höchstens 30
     if f != kopf and f in UMFRAGE_SITZE: rw += -2 * (UMFRAGE_SITZE[f] - SITZE.get(f, 0)) * (2 if LETZTER[0] else 1)   # v338 (Lücke 171) im letzten Versuch doppelt
     if f != kopf and kopf != ALTER_KOPF[0]: rw += UNMUT.get(f, 0.0)
