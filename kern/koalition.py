@@ -1008,6 +1008,12 @@ def woche(s, neuwahl):
             fest = [x for x in koal if x != q and x not in (getattr(s, "einheit", None) or [])]   # v337 (51b) Einheitsparteien zählen nicht
             gewollt = (getattr(s, "anreiz", None) or {}).get(koal[0], 0) > 10   # Neuwahl gewollt, dann darf die Mehrheit fallen
             mehrheit = sum(sz.get(x, 0) for x in fest) >= 61
+            # Frage DL (Vorschlag, Entscheidung offen, Standard aus, KT_AN=rauswurf_gewollt). Der Ministerpräsident wirft einen
+            # unzufriedenen Partner nicht schon deshalb hinaus, weil er ohne ihn noch 61 Sitze hat. Er tut es nur, wenn er die
+            # Neuwahl will oder eine bessere Koalition findet. Gemessen v199, bis 2018 wirft der Likud in 36 Läufen 21 mal einen
+            # Partner hinaus (echt 2015 bis 2018 nie, Lieberman ging im November 2018 selbst), in 5 der 7 frühen Wahlen von v198
+            # begann es damit. Gegenprobe Dezember 2014, Netanyahu entließ Lapid und Livni, weil er die Neuwahl wollte
+            if "rauswurf_gewollt" in (_W.os.environ.get("KT_AN") or "").split(","): mehrheit = False
             besser = False
             if not mehrheit and not gewollt:
                 # v338 (Lücke 57) braucht er ihn, nur wenn eine Nachverhandlung ohne ihn mindestens +10 mehr bringt (Ü: es gibt eine
