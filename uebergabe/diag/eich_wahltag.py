@@ -14,7 +14,10 @@ else:
     p = "daten/eich_wahltag.json" if "fluegel_gegen" in os.environ.get("KT_AUS", "") else "daten/eich_wahltag_gegen.json"; alt = json.load(open(p)) if os.path.exists(p) else {}
     neu = {}
     for L, z in R[0]["z"].items():
-        m = sum(r["a"].get(L, 0.0) for r in R) / len(R)
+        # 180: mit dem Zusatz „mitte“ wird auf die Mitte der Läufe geeicht statt auf das Mittel. Einzelne Ausreißer (gute Tat im Wahlkampf)
+        # verschieben das Mittel, die übrigen Läufe liegen dann daneben (36 Läufe, Union Mittel 19,33 %, Mitte 19,53 %, echt 18,96 %)
+        xs_ = sorted(r["a"].get(L, 0.0) for r in R)
+        m = ((xs_[(len(xs_) - 1) // 2] + xs_[len(xs_) // 2]) / 2) if "mitte" in sys.argv else sum(xs_) / len(xs_)
         d = 0.7 * math.log(max(z, 1e-9) / max(m, 1e-9)) if abs(z - m) > 0.0003 else 0.0
         neu[L] = round(alt.get(L, 0.0) + d, 4); print(f"{L:20s} echt {100 * z:5.2f} Mittel {100 * m:5.2f} Versatz {neu[L]:+.3f}")
     json.dump(neu, open(p, "w"), ensure_ascii=False, indent=1)
