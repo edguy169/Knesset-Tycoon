@@ -138,7 +138,11 @@ def ermittlung(s, p, rnd):
     # 5 statt 10, wie seit 164 beim Ministerpräsidenten. Gemessen Lauf 12, drei Ermittlungen in sieben Monaten (Bennett, Netanyahu,
     # Elkin) drücken Shas und UTJ nach dem Gesetz Konversion von 73 auf 34, der Likud wirft sie hinaus. Echt blieb die Koalition
     # bei den Ermittlungen gegen Deri (ab 2016) und gegen den Koalitionsvorsitzenden Bitan (Dezember 2017) zusammen. KT_ERM_PARTNER
-    if p.get("partei"): _partner_zufriedenheit(s, p["partei"], -(ERM_MP if p.get("amt") == "Ministerpräsident" else ERM_PARTNER))
+    # 216 (DL, Entscheidung von Pascal vom 8. Dezember 2026, 23:13 Uhr). Die Partner verlieren Zufriedenheit einmal je Fall und erst bei
+    # der Anklage, nicht schon bei der Ermittlung. Der Wert 5 bei einer Ermittlung gegen den Ministerpräsidenten (164, BQ) entfällt.
+    # Gegenprobe, die Koalition 2015 hielt bei den Ermittlungen gegen Deri (ab 2016), Bitan (Dezember 2017) und Netanyahu (ab Dezember
+    # 2016). Messschalter KT_AUS=anklage_einmal stellt den alten Abzug bei der Ermittlung her
+    if p.get("partei") and "anklage_einmal" in _AUS_P: _partner_zufriedenheit(s, p["partei"], -(ERM_MP if p.get("amt") == "Ministerpräsident" else ERM_PARTNER))
 
 def anklage(s, p, v, rnd):
     # 193 (Punkt 6 der Antworten vom 8. Dezember 2026, Auftrag von Pascal, an echten Fällen geeicht, Werte S, als Frage CW vorgelegt).
@@ -148,7 +152,7 @@ def anklage(s, p, v, rnd):
     tage_ = rnd.randint(2 * 365, 4 * 365) if "urteil_dauer" in _AUS_P else int(365 * 10 ** rnd.random())
     v[1] = "Anklage"; v[2] = (s.datum + datetime.timedelta(days=tage_)).isoformat()
     _bel_recht(p, -10 * (0.5 if p["typ"] == "Volkstribun" else 1)); s.melde(f"Anklage gegen {p['name']}"); lauf(s, p, "Anklage")
-    if p.get("partei"): _partner_zufriedenheit(s, p["partei"], -10)
+    if p.get("partei"): _partner_zufriedenheit(s, p["partei"], -10)   # 216, einmal je Fall, für jeden Politiker der Koalition einschließlich des Ministerpräsidenten
     if MINISTER(p) and p["amt"] != "Ministerpräsident":
         s.melde(f"{p['name']} muss als {p['amt']} gehen (Deri-Regel)"); lauf(s, p, f"Rücktritt als {p['amt']}"); p["amt"] = None
     tribun(s, p)

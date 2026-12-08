@@ -131,7 +131,7 @@ def ausschluss(p, andere):
 # Verhältnis ihrer Stimmen im Wählermodell zur Summe der Partner getrennt. Wie sich der Verlust auf die Partner verteilt, folgt
 # weiter Abneigung und Ausschluss. Der Verdruss kommt wie bisher dazu. Schalter KT_AUS=liste_modell
 MODELL_FAKTOR = None; _MF = {}
-_LISTE_MODELL = "liste_modell" in (_os.environ.get("KT_AN") or "").split(",")   # Standard aus bis zur Einzelmessung, an mit KT_AN=liste_modell
+_LISTE_MODELL = "liste_modell" not in (_os.environ.get("KT_AUS") or "").split(",")   # 213 im Standard (Entscheidung DM), aus nur mit KT_AUS=liste_modell
 def listenstimmen(L):
     if len(L) == 1: v = V[L[0]] * _verdruss_faktor(L); return v, {L[0]: v}
     eig = {p: V[p] * (1 - K('LISTE_AERGER', 2) * abneigung(p, [q for q in L if q != p])) * (1 - ausschluss(p, [q for q in L if q != p])) for p in L}   # auf einer Liste doppelt (S)
@@ -452,7 +452,7 @@ _NOT_INHALT = "not_inhalt" not in (_os.environ.get("KT_AUS") or "").split(",")
 # (Auslöser) und für alte Listen (Summe). Die Mengen setzt kern/listenereignis.py aus dem Spiel. Schalter KT_AUS=rat_liste
 RAT_STRENG = set()     # Parteien mit Rat
 RAT_FUEHRUNG = set()   # Parteien mit Rat oder mit einem Politiker, der einen eigenen Rabbiner hat
-_RAT_LISTE = "rat_liste" in (_os.environ.get("KT_AN") or "").split(",")   # Nachtrag 23:13 Uhr, zurückgestellt, erst als Frage, an nur mit KT_AN=rat_liste
+_RAT_LISTE = "rat_liste" not in (_os.environ.get("KT_AUS") or "").split(",")   # 212 im Standard (Entscheidung DM), aus nur mit KT_AUS=rat_liste
 def rat_konflikt(L):
     if not _RAT_LISTE or not RAT_STRENG: return False
     return any(p in RAT_STRENG for p in L) and any(q not in RAT_FUEHRUNG and q not in RAT_STRENG for q in L)

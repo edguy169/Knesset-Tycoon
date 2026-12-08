@@ -118,7 +118,7 @@ SEKTOR_MIX = {
 
 
 KLIENTEL = {"Ra'am", "Shas", "UTJ", "Yachad"}   # v338 (Lücke 93) Tkuma ist Programmpartei
-RAAM_RAT = "raam_rat" not in (os.environ.get("KT_AUS") or "").split(",")   # Nachtrag 23:13 Uhr, Ra'am behält vorerst den Rat, 211 nur mit KT_AUS=raam_rat   # 211, nur für Messungen, stellt den Rat von Ra'am wieder her
+RAAM_RAT = "raam_rat" in (os.environ.get("KT_AN") or "").split(",")   # 211 im Standard (Entscheidung DM, Auftrag 8. Dezember 2026), KT_AN=raam_rat stellt den Rat von Ra'am nur für Messungen wieder her
 RAT = {"Shas", "UTJ", "Yachad"} | ({"Ra'am"} if RAAM_RAT else set())   # v338 geistige Führung für die Wähler, Rat (Shas, UTJ) oder Rabbiner (Mazuz bei Yishai, Yachad). 211, Ra'am hat keinen Rat mehr
 # 161 (Folgeauftrag zu v19, C 1, von Pascal entschieden). Ob ein Wähler einem Rat folgt, hängt am Flügel und nicht am Anteil. In einem
 # Milieu mit Flügeln folgt der hier genannte Flügel (Index) dem Rat, mit allen drei Anteilen, die übrigen Flügel folgen ihm nicht.

@@ -1,7 +1,8 @@
 """Messskript zum Bericht v23 (8. Dezember 2026, Antworten von 20:46 Uhr, Punkt 2). Liest die amtlichen Ergebnisse je Ort (Zentrale
-Wahlkommission, Dateien expc der 20. und 21. Knesset, hier aus github.com/tamirgabgab/election-estimation, data/raw) nach /tmp/wahl_echt
-geladen. Aufruf: python3 -I uebergabe/diag/echt/wahl_echt_sektoren.py. Die Zuordnung der Stimmzettel ist an den Landesergebnissen geprüft."""
-import csv, io, json, sys
+Wahlkommission, Dateien expc der 20. und 21. Knesset, hier aus github.com/tamirgabgab/election-estimation, data/raw) nach uebergabe/daten/wahl_echt
+geladen (seit Bericht v24 im Repo). Aufruf: python3 -I uebergabe/diag/echt/wahl_echt_sektoren.py. Die Zuordnung der Stimmzettel ist an den Landesergebnissen geprüft."""
+import csv, io, json, sys, os
+_D = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'daten', 'wahl_echt')
 def lade(f):
     raw = open(f, 'rb').read()
     for enc in ('utf-8-sig', 'cp1255'):
@@ -31,7 +32,7 @@ def summe(daten, orte, karte):
         for k, p in karte.items(): s[p] = s.get(p, 0) + d.get(k, 0)
     return tot, s, fehlt
 if __name__ == '__main__':
-    k15, d15 = lade('/tmp/wahl_echt/k20_2015_settlements.csv'); k19, d19 = lade('/tmp/wahl_echt/k21_settlements.csv')
+    k15, d15 = lade(os.path.join(_D, 'knesset_20_2015_settlements.csv')); k19, d19 = lade(os.path.join(_D, 'knesset_21_2019_settlements.csv'))
     for n, d, K in (('2015', d15, K15), ('April 2019', d19, K19)):
         tot = sum(x['כשרים'] for x in d.values()); s = {}
         for x in d.values():

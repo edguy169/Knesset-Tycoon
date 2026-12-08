@@ -1,7 +1,7 @@
-import json, sys
+import json, sys, os
 sys.path.insert(0, __import__('os').path.dirname(__import__('os').path.abspath(__file__)))
-from wahl_echt_lesen import lade, summe, K15, K19
-k15, d15 = lade('/tmp/wahl_echt/k20_2015_settlements.csv'); k19, d19 = lade('/tmp/wahl_echt/k21_settlements.csv')
+from wahl_echt_lesen import lade, summe, K15, K19, _D
+k15, d15 = lade(os.path.join(_D, 'knesset_20_2015_settlements.csv')); k19, d19 = lade(os.path.join(_D, 'knesset_21_2019_settlements.csv'))
 sek = json.load(open('/home/claude/knesset-tycoon/daten/sektoren_2015.json', encoding='utf-8'))
 G = {k: v['orte'] for k, v in sek.items()}
 G['Säkulares Zentrum (Ramat HaSharon, Hod HaSharon, Givatayim, Kiryat Tivon)'] = ['רמת השרון', 'הוד השרון', 'גבעתיים', 'קרית טבעון']
