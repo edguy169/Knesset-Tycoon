@@ -1,6 +1,22 @@
-# Problemliste v23 (Stand 8. Dezember 2026, 19:45 Uhr, Standard v193, 36 Läufe, 1112 Sekunden, Varianten v194 DE, v196 DB und DE, v197 Stärke 1,25 läuft)
+# Problemliste v23 (Stand 8. Dezember 2026, 20:45 Uhr, Standard v198, 36 Läufe, 1170 Sekunden)
 
-## Kritisch (Stand 19:45 Uhr)
+## Kritisch (Stand 20:45 Uhr)
+
+| Nr | Problem | Zahl (v198) | Ursache, gemessen | Stand |
+| --- | --- | --- | --- | --- |
+| 1 | Likud ab 2019 | Mitte 26,5, 25, 23, 24, 2022 21 (echt 35, 32, 36, 30, 32) | Grundwert beim Ereignis Listen nur 14 %, die Sammlung am Wahltag bringt 6 Punkte. Bei den Russischsprachigen 8 bis 12 % (echt etwa ein Viertel) | Fragen DD, DI |
+| 2 | Fünf Wahlen 2019 bis 2022 | 1 Lauf, sonst meist 1 Wahl | kein Patt, Regierungen nach 2019 halten | offen, nach 1 und 4 |
+| 3 | Mittepartei über 30 | 3 von 36 | Liste Gantz mit Yesh Atid in 10 von 17 Läufen mit Gantz. In den 7 anderen ist Gantz der Stärkste und hat keinen Auslöser. Gantz gründet in 11 von 28 Läufen nicht | Fragen DE, DH, hängt an 1 |
+| 4 | Arabische Listen | 12, 11, 12, 13, 14, 2026 14 (echt 10, 13, 15, 10, 10, 19) | wie bisher | offen |
+| 5 | Yisrael Beiteinu 2019 | 8 von 28 Läufen unter der Hürde | Gantz holt 40 % der Russischsprachigen (Gegenflügel 40 %) | Frage DI |
+| 6 | Frühe Wahl bis Mitte 2018 | 7 von 28 (grün) | in 5 Läufen wirft der Likud einen Partner hinaus | messen, warum |
+| 7 | Lager in Regierungsbildung und Städten | noch nach Wählermischung | Liste der Stellen im Bericht, Stand 20:45 Uhr | umstellen (Auftrag Punkt 2) |
+| 8 | Startwahl | 28 von 36 genau (Ziel 30) | neu geeicht nach 198 | nachziehen |
+| 9 | Links 2019 | 17,4 Sitze (echt 10) | hängt an 3 | offen |
+| 10 | Auffälliges aus einzelnen Läufen | Urteil nach dem Tod (Lauf 17), Quereinsteiger aus dem arabischen Milieu führt einen Flügel im Jüdischen Heim, Yisrael Beiteinu schließt sich Tkuma an, Netanyahu verlässt den Likud | noch nicht gemessen | prüfen |
+
+
+## Kritisch (Stand 19:45 Uhr, zum Vergleich)
 
 | Nr | Problem | Zahl (v193) | Ursache, gemessen | Stand |
 | --- | --- | --- | --- | --- |

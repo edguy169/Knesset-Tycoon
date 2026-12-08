@@ -1,5 +1,123 @@
 # Bericht Fable v23 (7. Dezember 2026, Folgeauftrag zu Bericht v22, Zwischenbericht, wird nach jedem Schritt fortgeschrieben)
 
+## Stand 8. Dezember, 20:45 Uhr (Antworten von 19:56 Uhr, Standard v198)
+
+Standard ist jetzt v198 (36 Läufe, 1170 Sekunden, feste Tests grün, Commit a03d6aa). Neu darin sind 202 (Ultraorthodoxe protestieren nicht wegen der Sicherheitslage, Frage DG), 203 (Lager mit Regierung), 204 (Lager beim Ereignis Listen politisch) und 205 (Herausforderer nur mit echter Chance).
+
+### Das Kritische zuerst
+
+1. Die Abschlussbedingung ist nicht erreicht. 11 Werte liegen außerhalb des Bands (Likud 2019 bis 2022, arabische Listen, rechts 2022), 5 Wahlen 2019 bis 2022 gibt es in 1 Lauf, die Mittepartei kommt in 3 Läufen über 30.
+2. Der Likud steht beim Ereignis Listen der ersten Wahl 2019 im Mittel bei 14 % (etwa 17 Sitze), am Wahltag bei 21 % (Mitte 26,5 Sitze, echt 35). Die Sammlung am Wahltag bringt 6 Punkte, es fehlt am Grundwert. Das ist auch der Grund für Punkt 3.
+3. Die Liste Gantz mit Yesh Atid scheitert in allen 7 Läufen, in denen Gantz antritt und allein bleibt, an derselben Stelle. Gantz ist beim Ereignis Listen die stärkste Partei (12 bis 16 %, Likud 10 bis 15 %), und der Erste hat nach der Regel aus v337 (54) kein eigenes Interesse an einer gemeinsamen Liste. In allen 10 Läufen mit der Liste lag der Likud vorn. Einzelheiten unten.
+4. Yisrael Beiteinu verliert an die Partei von Gantz. Dahinter steht der Gegenflügel der Russischsprachigen (säkular-liberale Mitte, 40 % des Milieus, S aus der Selbsteinordnung). Vorschlag DI unten, er würde die Startwahl verschieben und ist deshalb nur eine Frage.
+
+### v198 gegen v193
+
+| Größe | v193 | v198 |
+|---|---|---|
+| Werte außerhalb des Bands | 10 | 11 |
+| Frühe Wahl bis Mitte 2018, Block ab 61 | 10 von 28 (rot) | 7 von 28 (grün) |
+| Liste Gantz mit Yesh Atid, Läufe (davon Gantz vorn) | 4 (2) | 10 (5) |
+| Gantz allein, Läufe | 13 | 7 |
+| Mittepartei über 30 (Läufe) | 2 | 3 |
+| Likud erste Wahl 2019, Mitte (echt 35) | 24 | 26,5 |
+| Netanyahu gestürzt | 1 | 0 |
+| Herausforderungen, alle Parteien | 484 | 140 |
+| davon gegen Netanyahu (2021 und 2022) | 148 (26) | 1 (0) |
+| Herzog bis 2018 herausgefordert, abgewählt (Läufe) | 32, 24 | 29, 22 |
+| Listen von Barak mit Yisrael Beiteinu | 13 in 6 Läufen | 0 |
+| Regierung ohne Likud | 13 | 10 |
+| Läufe mit 5 Wahlen 2019 bis 2022 | 0 | 1 |
+| Dauer in Sekunden | 1112 | 1170 |
+
+Sitze nach Familien an der ersten Wahl 2019 oder 2020 (28 Läufe, Mittel). Likud 28,5 (echt 35), Mitte 24,4 (35), Ultraorthodoxe 17,8 (16), links 17,4 (10), arabisch 11,8 (10), Nationalreligiöse 10,0 (5), Kulanu 6,4 (4), Yisrael Beiteinu 3,2 (5).
+
+### Punkt 1, Lager mit Regierung (203)
+
+Gebaut in kern/waehler.py (amt_setzen) und kern/vt/block3.py (pol_lager). Gegenprobe Kulanu 2019. In den Läufen 0 und 35 steht Kulanu im Lager des Likud, in Lauf 27 nicht, weil dort keiner der beiden Führenden regiert (der zweite Führende war fälschlich die Partei Bennett, siehe Punkt 3, Frage DH). Die Arbeitspartei 2020 ist durch die Regel gedeckt (regiert sie mit beiden Führenden, entscheiden die Positionen), in den Läufen kam der Fall nicht vor.
+
+### Punkt 2, alle Stellen, an denen ein Lager bestimmt wird
+
+| Stelle | Wozu | Einteilung | Stand |
+|---|---|---|---|
+| kern/waehler.py amt_setzen | Lager für den Bonus des Amts | Lager | politisch seit 198 und 203 |
+| kern/vt/block3.py Auslöser Hürde, Nähe, Platz 1 | gemeinsame Liste nur im eigenen Lager | Lager | politisch seit 204 |
+| kern/vt/block3.py Summe, Zeile Lager (plus 10, minus 10) | Liste im oder außerhalb des Lagers | Lager | politisch seit 204 |
+| kern/vt/block3.py Kandidat im Lager, Empfehlung (p_empf), Schätzung der Wahl | wer wen stützt | Lager | politisch seit 204 |
+| kern/buendnis.py 236 | Verzicht gegen Zusage, Angebot vom größten Partner im Lager | Lager | politisch seit 204 (nutzt dieselbe Tabelle) |
+| kern/vt/vtest.py 30, kern/regierung.py 136, kern/listenereignis.py 277, kern/spiel.py 54 | Aufbau der Lagertabelle der Regierungsbildung | Lager | noch Wählermischung, als Nächstes |
+| kern/vt/vtest.py 329, kern/koalition.py 459 | Regierungswille, plus 10 im Lager des Verhandlers, sonst minus 10 | Lager | noch Wählermischung |
+| kern/vt/vtest.py 796, 1004 | Empfehlung an den Präsidenten | Lager | noch Wählermischung |
+| kern/koalition.py 541, 580 bis 603 | Anreiz zur Neuwahl, Lager des Ministerpräsidenten in den Umfragen | Lager | noch Wählermischung |
+| kern/milieus.py 96, 432 | Ärger der Wähler beim Eintritt in eine Regierung des anderen Lagers | Lager | noch Wählermischung |
+| kern/themen.py 278, kern/politiker.py 1479 | Chance zu regieren oder auf ein Amt im Lager eines Kandidaten | Lager | noch Wählermischung |
+| kern/politiker.py 328 | Groll eines Abgeordneten gegen den Chef einer Lagerpartei nach einem Gesetz | Lager | noch Wählermischung |
+| kern/kommunal.py 75, 91 | Stadtrat, plus 10 im Lager des Verhandlers | Lager | noch Wählermischung |
+| kern/kommunal.py 463, 492 | gemeinsame Liste in der Stadt, gleiches Lager | Lager | noch Wählermischung |
+| kern/kommunal.py 679 | Parteien ohne Chance stützen den Bürgermeisterkandidaten des eigenen Lagers | Lager | noch Wählermischung |
+| kern/vt/block3.py 61, kern/vt/vtest.py 27, kern/kommunal.py 55 | Beziehungswert, Anteil aus dem Verhältnis der Wählerschaften | passende Wählerschaften | bleibt |
+| kern/vt/block3.py Summe, Groll der eigenen Gruppen | Wähler, die den Partner nicht mögen | passende Wählerschaften | bleibt |
+| kern/waehler.py amt_setzen und kern/vt/block3.py pol_lager, Ausnahme | Listen, deren Wähler beide Führenden ablehnen, gehören zu keinem Lager | passende Wählerschaften | bleibt (198) |
+
+Die Stellen der Regierungsbildung und der Städte stelle ich als Nächstes um, schrittweise mit den festen Tests, weil die erste Regierung 2015 daran hängt. Gegenprobe erfüllt, keine Liste von Barak mit Yisrael Beiteinu (v198, 0 Listen).
+
+### Punkt 3, Liste Gantz mit Yesh Atid
+
+Gemessen an den Läufen 0, 27 und 35 (uebergabe/diag/gantz_yesh_atid_liste.py, pol_abstaende.py) und an allen 28 Läufen mit erster Wahl 2019 oder 2020.
+
+| Lage an der ersten Wahl | Läufe | Stärke beim Ereignis Listen |
+|---|---|---|
+| Gantz gründet nicht | 11 | Yesh Atid 11 bis 19 % |
+| Liste Gantz mit Yesh Atid | 10 | Likud vor Gantz in allen 10 |
+| Gantz allein, Yesh Atid allein | 7 | Gantz vor dem Likud in allen 7 |
+
+Wer führt das Lager B. Bei den Wählern noch Yesh Atid (sie rechnen mit den Umfragen vor der Gründung, Chance Yesh Atid 0,6 bis 0,9, das ist Frage DE). In der Verhandlung ist Gantz der Stärkste, also Führender des ersten Lagers. Der zweite Führende war in Lauf 35 der Likud, in Lauf 0 das Jüdische Heim und in Lauf 27 die Partei Bennett. Ursache. Der Abstand der Positionen zwischen Likud und Gantz liegt bei 0,16 bis 0,19, die Schwelle für fern bei 0,2 (S). Zum Vergleich 2015, Likud zu Kulanu 0,16, zu Yisrael Beiteinu 0,16, zu Yesh Atid 0,31, zur Arbeitspartei 0,61. Der Abstand allein trennt Gantz also nicht von Kulanu, was sie trennt, ist, dass Kulanu mit Netanyahu regiert. Frage DH unten.
+
+Woran die Liste scheitert. Gantz hat als Erster keinen Auslöser (Regel aus v337, 54, der Erste teilt seine Macht nicht ohne Not), und jede Partei braucht einen eigenen Grund. Lapid allein hätte auch abgelehnt (Summe −1,5 bis −3,9, drei Sitze mehr wiegen den Verlust der Spitze nicht auf), das Gegenangebot mit Rotation im Amt (plus 5,6) hätte die Lücke aber geschlossen, wie echt. Es kommt nur nicht dazu.
+
+Dahinter steht der schwache Likud. In Lauf 0 lag der Likud Anfang 2019 bei 16,8 %, Yesh Atid bei 17,8 %. Nach der Gründung Gantz 14,9 %, Likud 13,8 %, Yesh Atid 9,7 %. Die Regel selbst halte ich für richtig. Falsch ist, dass der Likud hinter Gantz liegt.
+
+### Punkt 5, frühe Wahlen bis Mitte 2018
+
+7 von 28 Läufen, die Prüfung ist grün (vorher 10). Der Unterschied kommt von 202, vorher protestierten die Ultraorthodoxen in 8 Läufen wegen der Sicherheitslage und ihre Parteien gingen. Die 7 Läufe einzeln.
+
+| Lauf | Wahl | Ablauf |
+|---|---|---|
+| 2 | März 2017 | Likud wirft Shas hinaus, bringt das Auflösungsgesetz ein |
+| 21 | Dezember 2016 | Likud wirft Shas hinaus, bringt das Auflösungsgesetz ein |
+| 17 | Mai 2018 | Likud wirft UTJ hinaus, löst auf |
+| 31 | August 2017 | Likud wirft UTJ und Shas hinaus, holt die Union, die Bestätigung scheitert |
+| 32 | Mai 2018 | Likud wirft Yisrael Beiteinu hinaus, löst auf |
+| 8 | August 2017 | Bestätigung der Regierung scheitert (Block 65) |
+| 13 | April 2016 | die Union bringt das Auflösungsgesetz durch (Block 61) |
+
+In 5 von 7 Läufen beginnt es damit, dass der Likud einen Partner hinauswirft. Das messe ich als Nächstes an den Läufen 2 und 17 (warum er Shas oder UTJ hinauswirft, echt nie geschehen).
+
+### Punkt 6, Herausforderer nur mit echter Chance (205)
+
+Gebaut in kern/politiker.py (aussicht, CHANCE_MIN 0,4, S). Der Herausforderer rechnet die Abstimmung mit denselben Größen wie die Wahl des Vorsitzes durch und tritt nur an, wenn er mindestens 40 % erwartet. Gegenproben erfüllt. Netanyahu wird in 36 Läufen einmal herausgefordert (2023), 2021 und 2022 nie, und hält. Herzog wird bis 2018 in 29 Läufen herausgefordert und in 22 abgewählt.
+
+### Punkt 7, Yisrael Beiteinu
+
+| Lage an der ersten Wahl 2019 oder 2020 | Läufe |
+|---|---|
+| allein im Ergebnis (4 bis 8 Sitze, Mitte 5) | 12 |
+| allein unter der Hürde | 8 |
+| auf einer gemeinsamen Liste | 8 |
+
+Ursache gemessen. Mit einer Partei von Gantz liegt Yisrael Beiteinu beim Ereignis Listen bei 2,9 % und am Wahltag bei 2,7 %, ohne sie bei 4,1 % und 4,2 % (echt 4,0 %). In Lauf 0 wählten die Russischsprachigen vor der Gründung zu 37 % Yisrael Beiteinu, zu 37 % Yesh Atid und zu 8 % den Likud, danach zu 40 % Gantz, zu 23 % Yisrael Beiteinu, zu 16 % Yesh Atid und zu 7 % den Likud. Schon nach der Wahl 2015 wählen sie im Spiel zu 34 % Yisrael Beiteinu, zu 29 % Yesh Atid, zu 12 % den Likud und zu 11 % die Union.
+
+Echt (Quellen in uebergabe/quellen_antworten_8_dezember.md). Im April 2019 brachten die russischsprachigen Wähler dem Likud etwa 4 Sitze und Blau-Weiß 2 bis 3 von insgesamt bis zu 16. Im Spiel ist die Mitte bei ihnen also etwa doppelt so stark und der Likud höchstens ein Drittel so stark wie echt. Dahinter steht der Gegenflügel aus 173, säkular-liberale Mitte 40 % des Milieus (S, aus der Selbsteinordnung 30 % Mitte und 10 % links). Wer sich Mitte nennt, wählt dort aber oft rechts.
+
+### Fragen
+
+| Frage | Worum es im Spiel geht | Vorschlag |
+|---|---|---|
+| DG (202) | Ultraorthodoxe gingen wegen Raketen und Anschlägen auf die Straße und ihre Parteien verließen deshalb die Regierung | Sie protestieren nicht wegen der Sicherheitslage. Gebaut und markiert, frühe Wahlen 10 auf 7 |
+| DH | Wer das zweite Lager anführt. Mit Gantz vorn galt der Likud nicht als fern genug, dann führte eine kleine rechte Partei das zweite Lager | Das zweite Lager führt die stärkste Partei, die nicht mit dem Ersten regiert und deren Positionen ihm nicht ganz nah sind (Schwelle 0,1 statt 0,2, S). Ich baue es markiert und messe |
+| DE (offen seit 19:45 Uhr) | Die Parteien rechnen beim Ereignis Listen noch mit dem alten Bonus aus den Umfragen vor der Gründung von Gantz | wie vorgelegt, mit DE entsteht die Liste in 9 bis 11 Läufen |
+| DI | Russischsprachige wählen im Spiel zu rund 40 % die Mitte, echt deutlich weniger. Das kostet den Likud Sitze und drückt Yisrael Beiteinu unter die Hürde, sobald Gantz antritt | Gegenflügel der Russischsprachigen von 40 % auf 20 % (S). Verschiebt die Startwahl, deshalb erst nach deiner Antwort im Standard. Ich messe es als Variante mit eigener Eichung |
+
 ## Stand 8. Dezember, 19:45 Uhr (Messungen zu den offenen Fragen)
 
 Standard ist v193 (36 Läufe, 1112 Sekunden, feste Tests grün), gleich v191 plus die Bedingung, dass Listen in Not nur im selben politischen Lager entstehen. Seit 18:20 Uhr ist nichts Neues in den Standard gegangen. Gemessen wurden drei Varianten und ein Wert, den ich wieder zurückgenommen habe.

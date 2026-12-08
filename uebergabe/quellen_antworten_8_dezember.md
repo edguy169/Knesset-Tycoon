@@ -134,3 +134,10 @@ Am 25. November 2026 empfahlen die drei Richter des Bezirksgerichts Jerusalem (F
 
 - Vorwahl des Likud am 26. Dezember 2019. Netanyahu 41.792 Stimmen (72,5 %), Sa'ar 15.885 (27,5 %), Beteiligung knapp 50 % von 116.000 Mitgliedern. Umfragen unter Mitgliedern Ende November 2019 81 bis 89 % für Netanyahu (bnews, Walla, Kanal 12), eine mit 53 zu 40 (Kanal 13). Quellen Globes, Israel Hayom, JNS, Ynet, Wikipedia „2019 Likud leadership election“.
 - Barak. Partei Demokratisches Israel im Juni 2019, am 25. Juli 2019 gemeinsame Liste Demokratische Union mit Meretz (Horowitz auf Platz 1) und Stav Shaffir, Barak auf Platz 10, fünf Sitze im September 2019. Quellen Globes 25. Juli 2019, Times of Israel, Jewish Virtual Library, Wikipedia „Democratic Union (Israel)“.
+
+## Russischsprachige Wähler im April 2019 (Punkt 7 der Antworten von 19:56 Uhr)
+
+- Izabella Tabarovsky, Riddle (ridl.io), „Israel's Russian-speaking minority, political force in the Knesset". Der Likud bekam von den Russischsprachigen im April 2019 wie zuvor etwa vier Sitze, Blau-Weiß zwei. https://ridl.io/israel-s-russian-speaking-minority-political-force-in-the-knesset/
+- Israel Hayom, 30. Juli 2019, „Blue and White worried Russian voters might defect in September". Im April 2019 kamen 3 der 35 Sitze von Blau-Weiß von russischsprachigen Wählern. https://www.israelhayom.com/2019/07/30/blue-and-white-worried-russian-voters-might-defect-in-september
+- Israel Hayom, 31. Mai 2019, „The Russian vote will decide the next election". Das Potenzial der russischsprachigen Wähler liegt bei 16 Sitzen, Likud und Yisrael Beiteinu führen dort. https://www.israelhayom.com/2019/05/31/the-russian-vote-will-decide-the-next-election/
+- Times of Israel, „The Russian vote is disintegrating" (Umfrage vor der Wahl 2015). 30 % wollten Yisrael Beiteinu wählen, Likud und Yisrael Beiteinu zusammen 46 %, 32 % unentschieden, die Wähler russischer Herkunft sind überwiegend rechts. https://www.timesofisrael.com/the-russian-vote-is-disintegrating/
