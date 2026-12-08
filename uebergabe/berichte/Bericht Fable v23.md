@@ -26,6 +26,23 @@ Das Kritische zuerst.
 | Erste Wahl nach 2015 zwischen Januar und September 2019 | 0 | 0 | 0 | 5 |
 | Yisrael Beiteinu tritt vor der ersten Wahl ein | 0 | 28 | 28 | 27 |
 
+Messung v179 (12:20 Uhr), Standard mit der Sperre aus Frage CU und dem Vorschlag CR (Minister überstimmt, minus 30).
+
+| Größe | v177 (Standard) | v179 (Sperre und CR) |
+| --- | --- | --- |
+| Erste Wahl nach 2015 zwischen Dezember 2018 und September 2019 | 5 | 13 |
+| Erste Wahl regulär im November 2019 | 21 | 10 |
+| Erste Wahl vor Mitte 2018, Block ab 61 | 6 von 31 | 7 von 31 |
+| Läufe mit 5 oder mehr Wahlen 2019 bis 2022 | 1 | 1 |
+| Werte außerhalb des Bands | 8 | 10 |
+| Likud erste Wahl 2019, Mitte (echt 35) | 26 | 24 |
+| Regierung ohne Likud | 11 | 5 |
+| Netanyahu gestürzt | 11 | 9 |
+| Mittepartei über 30 Sitze | 0 | 0 |
+| Dauer in Sekunden | 1195 | 1260 |
+
+Lesart. Mit Sperre und CR kommt die vorgezogene Wahl in 13 Läufen, in zwei davon fast auf den Tag (Läufe 29 und 32, Auflösung am 17. Dezember 2018, Wahl am 22. April 2019). In diesen 13 Läufen gründet Gantz elfmal vor der Auflösung (am 5. November 2018) und zweimal danach, die gemeinsame Liste mit Yesh Atid entsteht dreimal (16 bis 29 Sitze), und danach folgen meist zwei oder drei Wahlen bis 2022, nicht fünf. Es fehlt jetzt das Patt nach der ersten Wahl 2019 (rechts ohne Yisrael Beiteinu liegt bei 48 bis 60 Sitzen, es bildet sich trotzdem eine Regierung) und die Sammlung der Mitte.
+
 Stand je Punkt.
 
 | Punkt | Gebaut | Gegenproben |

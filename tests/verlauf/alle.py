@@ -8,6 +8,13 @@ N = int(sys.argv[1]); K = int(sys.argv[2]) if len(sys.argv) > 2 else (os.cpu_cou
 LAUF = os.path.join("tests", "verlauf", "lauf.py")
 import kern.spiel   # einmal laden, die Kinder erben den Stand
 offen = list(range(N)); laufend = {}
+# Laufzeit: die längsten Läufe zuerst (Rechenzeit des letzten Verlaufs aus dauern.json), damit am Ende kein Kern leer läuft, während
+# der andere noch einen langen Lauf rechnet. Die Läufe hängen nicht aneinander, die Reihenfolge ändert kein Ergebnis
+try:
+    import json as _json
+    _d = _json.load(open(os.path.join("tests", "verlauf", "dauern.json")))
+    offen.sort(key=lambda i: -float(_d.get(str(i), 0.0)))
+except Exception: pass
 while offen or laufend:
     while offen and len(laufend) < K:
         i = offen.pop(0); pid = os.fork()
