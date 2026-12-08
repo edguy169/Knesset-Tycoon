@@ -28,6 +28,31 @@
 | 3 Union neu messen | gemessen je Stadt (uebergabe/diag/staedte_bild.py). In Städten fast ohne Säkulares Zentrum holte die Union echt 9 bis 12 % (Be'er Scheva 12, Aschdod 9), im Modell ohne Startbonus 5 %. In Tel Aviv echt 35 %, im Modell 20 % |
 | 4 BL und 2012 | Anlass 40 und damit über der Schwelle 34. Die Runde zählt 30, dazu je 5 für die Runde vom 22. bis 24. Oktober und die Panzerabwehrrakete vom 10. November. Meine Aussage im letzten Stand, 2012 werde nicht mehr getroffen, war falsch, in 166 berichtigt |
 
+## Stand 8. Dezember, nach deinen Antworten von 0:17 Uhr
+
+Gebaut und an: Gegenflügel (173) mit fünf eigenen Erwartungen in der Prüfung, Bindung aus der Wahlabsicht ohne Bonus (175), Koordination im Lager mit Sitzen hoch 3 (176). Alle 12 festen Tests grün, Meretz ohne Startbonus 3,56 %.
+
+| Größe | v161 (vorher) | v162 (Koordination 3, Standard) | v163 (Koordination 4, nur Messung) | Ziel |
+| --- | --- | --- | --- | --- |
+| Startwahl im Mittel | genau | genau | genau | |
+| Startwahl, enge Läufe | 10 von 12 | 10 von 12 (Union 23 bis 26 Sitze, Ausreißer 19) | 10 von 12 | erfüllt |
+| Umfragen 2017, Yesh Atid | 12 | 15 bis 16, Anfang 2018 17 | 16 | etwa 23 |
+| Umfragen 2017, Union | 15 | 13 bis 14 | 13 bis 14 | etwa 16 |
+| Umfragen 2017, Likud | 28 | 26, Anfang 2018 25 | 25, Anfang 2018 24 | 22 bis 26 |
+| Erste Wahl 2019, Likud | im Band | Mitte 28,5, Band 22 bis 33 (echt 35) | Mitte 28, Band bis 34 | im Band |
+| Liste Gantz mit Yesh Atid | 6 Läufe, 15 bis 18 Sitze | 9 Läufe, 11, 22, 27 | 8 Läufe, 9, 21, 23 | über 30 |
+| Mittepartei über 30 | 1 von 36 | 0 von 36 | 2 von 36 | ab 4 |
+| Regierung ohne Likud | 3, rot | 5, grün | 2, rot | |
+| Frühe Wahlen bis Mitte 2018 | 8 von 30, rot | 6 von 33, grün | 9 von 31, rot | |
+| Werte außerhalb des Bands | 8 | 9 | 11 | 0 |
+| Dauer | 878 s | 983 s | 938 s | unter 1200 |
+
+Gegenproben zu 4. Herzog 2015, die Union führt ihr Lager nur mit Startbonus, ohne ihn liegt Yesh Atid vorn (Wahlabsicht ohne alles 11,6 gegen 9,9 %). Lapid 2017, Yesh Atid führt das Lager und steigt bis Anfang 2018 auf 17, die Union fällt auf 13. Gantz 2019, die gemeinsame Liste kommt in 9 Läufen zustande und erreicht höchstens 27. Lapid 2021 nicht ausgewertet. Im rechten Lager bleibt der Likud in allen Läufen der Führende.
+
+Gute Tat (deine Antwort 1), Größe geprüft. Der größte belegte Sprung ist Gantz nach seiner ersten Rede Ende Januar 2019, bei „am besten geeignet als Ministerpräsident“ von 28 auf 35 % in zwei Wochen, seine Partei von 12 bis 15 auf 21 bis 24 Sitze (Times of Israel, Jerusalem Post, JNS). Im Modell bringt eine gute Tat mit plus 15 dem Likud 6 Sitze. Die Größe liegt am oberen Rand des Belegten, ich lasse sie, wie sie ist.
+
+Offen. Die Wahlabsicht ohne alles liegt für die Union jetzt bei 9,9 % (Ziel 14). Seit die Bindung im Gegenflügel nicht über der Wahlgeschichte liegen darf (nötig für die Erwartung „Yesh Atid vorn“ bei den Russischsprachigen), trägt der Startbonus der Arbeitspartei wieder mehr.
+
 ## Deine Antworten von 23:30 Uhr, Stand
 
 | Punkt | Ergebnis |
@@ -157,6 +182,8 @@ Der Stichtag 2019a ist jetzt die erste Knessetwahl 2019 mit dem gezählten Ergeb
 | v157 | dazu BW, Rechenzeit | 9 | 26 | 1 | 0 | 867 s |
 | v158g, v159g, v160g | Entwurf Gegenflügel, drei Stände | 6, 10, 10 | 26, 24, 26 | 1 | 0 | 949 bis 954 s |
 | v161 | Standard mit Rampe (174) | 8 | 26 | 1 | 1 | 878 s |
+| v162 | Gegenflügel an, 175, 176 | 9 | 29 | 1 | 0 | 983 s |
+| v163 | Messung Koordination 4 | 11 | | 1 | 2 | 938 s |
 
 Feste Einzeltests alle 12 grün, nichts gelockert.
 
