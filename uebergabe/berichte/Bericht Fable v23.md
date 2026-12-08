@@ -1,5 +1,66 @@
 # Bericht Fable v23 (7. Dezember 2026, Folgeauftrag zu Bericht v22, Zwischenbericht, wird nach jedem Schritt fortgeschrieben)
 
+## Stand 8. Dezember, 11:45 Uhr (deine Antworten von 8:49 und 11:01 Uhr)
+
+Das Kritische zuerst.
+
+1. Die Abschlussbedingung ist nicht erfüllt. Stand v177 (alles Entschiedene im Standard). 8 Werte außerhalb des Bands, Mittepartei über 30 Sitze in 0 Läufen, 5 Wahlen 2019 bis 2022 in 1 Lauf, Netanyahu gestürzt in 11 Läufen (rot, zu oft), Startwahl 29 von 36.
+2. Die Kette, die du beschreibst (Lieberman geht, Koalition mit 61 Sitzen löst auf, Gantz gründet danach, gemeinsame Liste vor dem Stichtag) entsteht nur in einzelnen Läufen. Die erste Wahl nach 2015 liegt in 5 Läufen zwischen Januar und September 2019 (vorher 0), in 21 Läufen weiter am regulären Termin. Grund, gemessen. Yisrael Beiteinu tritt mit CN in 27 Läufen ein und bleibt. Wird der Minister überstimmt (CO a), verliert die Partei nach deiner Regel 5 je Stufe, fällt von 60 auf etwa 50 und bleibt. In 15 Läufen wirft der Likud die Partei bis 2019 hinaus (Unzufriedenheit Stufe 3 aus anderen Gründen), holt sie aber über die Erweiterung zurück. Mit 67 Sitzen greift CO b nicht. Frage CR.
+3. Neuheitsbonus. Mit einem Jahr Halbwertszeit (v175) kostete er den Likud fünf Sitze, weil er auch Bennett (allein 6 bis 10 Sitze) und Barak (allein 5 bis 13) trug. Mit drei Monaten und Ansehen (v177) ist das weg, aber Gantz auch. Er gründet in fast jedem Lauf am 5. November 2018, in der ersten Woche des Fensters vor der regulären Wahl, ein Jahr später ist der Bonus verbraucht (allein 5 bis 12 Sitze, Mitte 8). Deine Lesart stimmt, was Gantz bis April trug, war die Sammlung, und die kommt im Spiel nicht, solange die Wahl nicht vorgezogen ist und die Liste nicht entsteht.
+4. Laufzeit 1195 Sekunden (v177), zu knapp. Die neuen Regeln kosten Rechenzeit (mehr Parteien, mehr Wahlen, 2255 statt 1915 Sekunden über alle Läufe). Ein Merkspeicher für die Summe in der Regierungsbildung war schneller, änderte aber das Ergebnis und ist verworfen.
+
+| Größe | v171 (Stand 4:20 Uhr) | v173 (nur CN) | v175 (Neuheit ein Jahr, CL) | v177 (alle Antworten) |
+| --- | --- | --- | --- | --- |
+| Werte außerhalb des Bands | 11 | 8 | 12 | 8 |
+| Dauer in Sekunden | 1196 | 1135 | 1303 | 1195 |
+| Regierung ohne Likud | 5 | 7 | 9 | 11 |
+| Netanyahu gestürzt | 6 | 4 | 8 | 11 (rot) |
+| Mittepartei über 30 Sitze (Läufe) | 2 | 1 | 2 | 0 |
+| Frühe Wahl bis Mitte 2018, Block ab 61 | 3 von 32 | 3 von 32 | 3 von 32 | 6 von 31 |
+| Läufe mit 5 oder mehr Wahlen 2019 bis 2022 | 0 | 0 | 1 | 1 |
+| Likud erste Wahl 2019, Mitte (echt 35) | 28 | 30,5 | 24 | 26 |
+| Arabische Listen erste Wahl 2019, Mitte (echt 10) | 12 | 12 | 13 | 12 |
+| Gantz allein, Läufe und Sitze (Mitte) | 12, 7 | 13, 7 | 11, 14 | 12, 8 |
+| Liste Gantz mit Yesh Atid, Läufe (davon Gantz vorn) | 12 (11) | 11 (9) | 10 (9) | 9 (6) |
+| Union oder Arbeitspartei erste Wahl 2019, Mitte (echt 6) | 11 | 12 | 11 | 12 |
+| Erste Wahl nach 2015 zwischen Januar und September 2019 | 0 | 0 | 0 | 5 |
+| Yisrael Beiteinu tritt vor der ersten Wahl ein | 0 | 28 | 28 | 27 |
+
+Stand je Punkt.
+
+| Punkt | Gebaut | Gegenproben |
+| --- | --- | --- |
+| CG, CH, CI, CM | im Standard, 177, 178, 179, 181 als deine Entscheidungen | wie v171 |
+| CN (182) | Wert der breiteren Mehrheit bei der Erweiterung (5 je Sitz des Neuen, höchstens 6), Gesetz des Neuen ist seine höchste Priorität, mit der kein alter Partner unter −15 fällt | Eintritt mit Verteidigung grün (27 Läufe, aber Herbst 2015 statt Mai 2016, der erste Versuch ist ein halbes Jahr nach Amtsantritt). Austritt November 2018 rot. Vorgezogene Wahl 2019 in 5 Läufen |
+| CO a (185) | weichere Antwort gegen den Minister | Bennett bleibt grün, Lieberman geht nicht (rot, Frage CR) |
+| CO b (186) | Neuwahl für eine breitere Mehrheit. Der Wert schrumpft nicht mit der Restzeit, sonst reichte er nie (gemessen Verlust 68 bis 89 vor der Restzeit) | Auflösung durch den Likud 2018 und 2019 in 8 Läufen. Keine Auflösung im ersten Jahr grün. Wahl bis Mitte 2018 in 6 von 31 Läufen (vorher 3), prüfe ich noch |
+| CL (184) | Themenwähler, 20 % der Pragmatischen in Milieus, die die Haltung teilen und für die die Partei in Frage kommt | Zehut 2,81 % und 1,69 % in zwei Läufen (echt 2,74 %), unter der Hürde. Ohne die Grenze beim Verhältnis holte Zehut 4,8 % bei arabischen Bürgern |
+| CJ (188) | erst getrennt (Tabelle unten), dann Flügel Integrationsorientierte 30 % und Abzug 4,0 nach dem Zerfall | nach einem Zerfall 9,9 % statt 3,3 % für jüdische Parteien, Meretz 7,0 % (echt 7,8 %). Die echten 20,5 % nicht erreicht. Arabische Listen 2019 weiter 12 Sitze (echt 10) |
+| CK | 175 und 176 sind gebaut und an | Bindung der Arbeitspartei im Säkularen Zentrum nach 2015 von 0,50 auf 0,54 (vorher auf 0,64) |
+| Hatnua (187) | Startbindung höchstens 0,25, im Mittel der Zellen 0,17 statt 0,50 | Union 2019 weiter 12 Sitze. Der Ausgangswert gleicht am Start aus (Hatnua 0,74), die Arbeitspartei selbst hält 0,46 |
+| Neuheitsbonus (183), CP, CQ | 1,0 mal Bekanntheit (ab 40, voll ab 80) mal Ansehen (ab 30, voll ab 60), Halbwertszeit drei Monate | Barak tritt allein nicht mehr an (grün). Bennett allein 4 bis 8 Sitze (rot, echt unter der Hürde). Gantz bei der Gründung in zwei Läufen 20 bis 26 Sitze mit Stärke 1,2, danach auf 1,0 gesenkt. Gemeinsame Liste 19 bis 26 Sitze (rot, echt 35) |
+| Laufzeit | 2 Kerne, beide genutzt. Wählermodell an Ort und Stelle, Starter lädt das Spiel einmal. 1196 auf 976 Sekunden bei gleichem Ergebnis (v172), mit den neuen Regeln 1195 | rot, weiter |
+
+Arabische Stimmen für jüdische Parteien, erst getrennt (Rechnung und Quellen in uebergabe/quellen_antworten_8_dezember.md).
+
+| Wahl | mit drusischen Orten | nur arabische Bürger | in % der Wahlberechtigten | im Spiel |
+| --- | --- | --- | --- | --- |
+| 2015 | 16,8 % | 9,4 % | 6,0 % | 10,7 % ohne Flügel, 10,9 % mit |
+| April 2019 | 28,4 % | 20,5 % | 9,9 % | 3,3 % ohne, 9,9 % mit Flügel und Abzug |
+| September 2019 | 17,8 % | 11,2 % | 6,7 % | etwa 3 % |
+| März 2020 | 12,4 % | 6,2 % | 4,1 % | etwa 3 % |
+
+Kritik an Teil a. Den Sockel von 2015 hat das Spiel am Start schon ohne Flügel (10,7 %, getragen vom Ausgangswert der Union, Hatnua 3,0 und Arbeitspartei 2,4). Bis 2019 fällt er auf 3 %, weil dieser Ausgangswert abklingt. Den Flügel habe ich deshalb nicht am Wert 2015 bemessen, sondern an Meretz im April 2019. Er ist nötig, damit Teil b überhaupt wirkt. Der Abzug allein bringt auch mit 6,0 nur 6 %, weil jüdische Parteien für die meisten arabischen Wähler nach ihrer Lage nicht wählbar sind. Der Zerfall ging echt zu fünf Sechsteln in die Enthaltung und zu einem Sechstel zu jüdischen Parteien.
+
+Fragen an dich (ich arbeite weiter).
+
+| | Worum es geht | Mein Vorschlag |
+| --- | --- | --- |
+| CR | Lieberman geht im Spiel nicht. Nach deiner Regel verliert seine Partei 5 je Stufe, wenn er überstimmt wird, sie steht danach bei etwa 50 und bleibt. | Wird der Minister in seinem eigenen Ressort gegen sein Veto überstimmt, zählt das für seine Partei wie eine gebrochene Zusage (minus 30). Dann fällt sie auf Stufe 3 und geht oder fliegt. Hinter Schalter und aus, Messung v178 läuft |
+| CS | Gantz gründet in der ersten Woche des Fensters, ein Jahr vor der regulären Wahl. Bei drei Monaten Halbwertszeit ist der Bonus an der Wahl weg. | Kein neuer Wert. Erst CR und CO b wirken lassen, dann messen. Kommt die Auflösung, gründet er nach Regel im Fenster danach |
+| CT | Bennetts Partei kommt allein auf 4 bis 8 Sitze (echt 3,22 % und kein Sitz). | Noch kein Vorschlag, ich messe zuerst, woher die Stimmen kommen |
+
+
 ## Stand 8. Dezember, 4:20 Uhr (Startwahl über 36 Läufe, frühe Wahlen)
 
 Das Kritische zuerst.
