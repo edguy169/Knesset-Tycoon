@@ -1197,6 +1197,11 @@ def gruendungen(s, rnd):
         # eigenen Partei, 50 % an der Schwelle 20 bis 100 % ab Wert 100 (S). Vorher fest 50 %, Gantz gründete mit Wert 190 und 95 %
         # Chance auf die Hürde in der Hälfte der Läufe nicht. Schalter KT_AUS=gruend_chance
         ch_j = 0.5 if "gruend_chance" in W._os_aus() else min(1.0, 0.5 + 0.5 * max(0.0, wert - 20) / 80)
+        # Vorschlag (8. Dezember 2026, Frage CS, Wert S). Höchstens 95 % im Fenster. Mit 100 % ist die Chance schon in der ersten Woche
+        # 100 %, der Entschluss verteilt sich dann nicht über die Zeit bis zum Ereignis Listen. Gemessen v177, Gantz gründet in 17 von
+        # 25 Fällen am 5. November 2018, in der ersten Woche des Fensters (echt am 27. Dezember 2018, drei Tage nach der Auflösung).
+        # Mit 95 % je Woche 8 % im regulären Fenster und 78 % in den zwei Wochen nach einer Auflösung. Schalter KT_AUS=gruend_verteilt
+        if "gruend_verteilt" not in W._os_aus(): ch_j = min(0.95, ch_j)
         if wert <= 20 or rnd.random() > wochen_chance(ch_j, gruend_fenster(s)): continue   # (S) Entschluss verteilt über die Zeit bis zum Ereignis Listen
         mils = ziele_aus_chef(p) if p["milieu"] in W.M.D["spannen"] else (sorted(drin) if p["milieu"] not in drin else [p["milieu"]])   # v338 (Lücke 90)
         name = f"Partei {p['name'].split()[-1]}"

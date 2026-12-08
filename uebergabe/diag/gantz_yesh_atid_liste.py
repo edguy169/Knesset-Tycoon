@@ -4,7 +4,7 @@ from kern import spiel, waehler as W, listenereignis as LE
 B = LE.B; seed = int(sys.argv[1]); s = spiel.neues_spiel(seed); alt = B.ereignis
 def neu(sd, log=False):
     r = alt(sd, log=False)
-    if s.datum.year >= 2019:
+    if s.datum >= datetime.date(2018, 7, 1):
         P = B.P; G = "Partei Gantz"; Y = "Yesh Atid"
         print(seed, s.datum, "Stärke", {p: round(B.V[p], 1) for p in P if B.V[p] >= 3.0}, "| Ergebnis", ["+".join(L) for L in r[0] if len(L) > 1], flush=True)
         if G not in P: print("   keine Partei Gantz"); return r

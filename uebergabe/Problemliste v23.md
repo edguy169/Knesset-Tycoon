@@ -1,6 +1,21 @@
-# Problemliste v23 (Stand 8. Dezember 2026, 4:20 Uhr, letzter Verlauf im Standard v169, 36 Läufe, 1352 Sekunden)
+# Problemliste v23 (Stand 8. Dezember 2026, 12:30 Uhr, letzter Verlauf im Standard v177, 36 Läufe, 1195 Sekunden, Variante v179 mit Sperre und Vorschlag CR 1260 Sekunden)
 
-## Kritisch
+## Kritisch (Stand 12:30 Uhr)
+
+| Nr | Problem | Zahl | Ursache, gemessen | Stand |
+| --- | --- | --- | --- | --- |
+| 1 | Fünf Wahlen 2019 bis 2022 | 1 von 36 Läufen (v177 und v179) | Die vorgezogene Wahl 2019 kommt mit CN, CO a, CO b, der Sperre (189) und Vorschlag CR in 13 Läufen (v179), ohne CR in 5 (v177). Danach folgt kein Patt, rechts ohne Yisrael Beiteinu liegt bei 48 bis 60 Sitzen und es bildet sich trotzdem eine Regierung, meist zwei oder drei Wahlen bis 2022 | offen, Frage CR |
+| 2 | Mittepartei über 30 Sitze | 0 von 36 | Gantz gründet am 5. November 2018, in der ersten Woche des Fensters. Mit drei Monaten Halbwertszeit ist er beim Ereignis Listen so groß wie Yesh Atid (Lauf 32, je etwa 9 %), Lapid sagt als Zweiter nein (Summe −7,7). Die Liste entsteht in 9 Läufen mit 16 bis 29 Sitzen, die Union hält daneben 11 bis 12 | Vorschlag CS (Entschluss verteilt, höchstens 95 %), Messung v180 läuft |
+| 3 | Likud ab 2019 | erste Wahl 2019 Mitte 26 (echt 35), 2020 Mitte 24 (echt 36) | wie bisher (halber Bonus für das Amt zwischen den Wahlen), dazu Bennetts Partei allein 4 bis 8 Sitze (echt unter der Hürde) | offen, Frage CT |
+| 4 | Netanyahu gestürzt | 11 von 36 (v177, rot), 9 (v179) | noch nicht gemessen | offen |
+| 5 | Arabische Listen | erste Wahl 2019 Mitte 12 (echt 10), 2021 13, 2022 15 | Flügel und Abzug nach dem Zerfall (188) bringen nach einem Zerfall 9,9 % für jüdische Parteien statt 3,3 % (echt 20,5 %). Es fehlen Stimmen für Blau-Weiß und für rechte und religiöse Parteien | offen |
+| 6 | Laufzeit | 1195 Sekunden (v177), 1260 (v179) | Die neuen Regeln kosten Rechenzeit (2255 bis 2474 Sekunden über alle Läufe, vorher 1915). Bitgleich gespart 1196 auf 976 Sekunden (v172). Ein Merkspeicher in der Regierungsbildung änderte das Ergebnis, verworfen. Der Starter rechnet jetzt die längsten Läufe zuerst (geschätzt 27 Sekunden) | rot, weiter |
+| 7 | Startwahl | 29 von 36 (Ziel 30) | neu geeicht nach Hatnua und Flügel | offen |
+| 8 | Frühe Wahl bis Mitte 2018 | 6 von 31 (v177), 7 von 31 (v179), vorher 3 von 32 | Mit Yisrael Beiteinu und dem Gesetz Konversion fallen Shas und UTJ öfter auf Stufe 3 und fliegen, dreimal scheitert die Bestätigung im April 2016 | offen, noch nicht einzeln gemessen |
+| 9 | Union 2019 | 12 Sitze (echt 6) | Hatnua berichtigt (187), ohne Wirkung auf die Summe. Die Arbeitspartei hält im Säkularen Zentrum 0,46, die Bindung sinkt nur an Wahlen | offen |
+
+## Kritisch (Stand 4:20 Uhr, zum Vergleich)
+
 
 | Nr | Problem | Zahl | Ursache, gemessen | Stand |
 | --- | --- | --- | --- | --- |
