@@ -35,7 +35,8 @@ def merken():
     global _SNAP
     from . import waehler as W, modell as MM
     _SNAP = ({k: copy.deepcopy(v) for k, v in _ziele().items()},
-             dict(VG=W.VG.copy(), PAARE=list(W.PAARE), P_LISTE=MM.P_LISTE.copy(), FL={k: v.copy() for k, v in MM.BIND_FL.items()}))
+             dict(VG=W.VG.copy(), PAARE=list(W.PAARE), P_LISTE=MM.P_LISTE.copy(), FL={k: v.copy() for k, v in MM.BIND_FL.items()},
+                  WZK=dict(sys.modules["block3"].WZK) if "block3" in sys.modules else None))
 
 def zuruecksetzen():
     sys.modules["abgeleitet"].wr_leeren()
@@ -54,5 +55,10 @@ def zuruecksetzen():
     from . import buendnis; buendnis.RUHEND.clear()
     W.NEU_REST.clear(); MM.THEMA_WAEHLER.clear()   # Neuheitsbonus und Themenwähler (8. Dezember 2026)
     W.BINDUNG_SCHNELL.clear(); MM.RAT.clear(); MM.RAT.update({"Shas", "UTJ", "Ra'am", "Yachad"})
-    if "block3" in sys.modules: sys.modules["block3"].HUERDE = 3.25
+    if "block3" in sys.modules:
+        sys.modules["block3"].HUERDE = 3.25
+        # Berichtigung (8. Dezember 2026). Die Zuordnung Partei zu Wählermischung blieb über das Spielende hinaus stehen, die
+        # Mischungen selbst werden zurückgesetzt. Im zweiten Spiel eines Prozesses stürzte das Ereignis Listen ab, sobald eine
+        # neue Partei gleichen Namens vor ihrer ersten Wahl verhandelte (tests/test_groll_quelle.py, Partei Barak)
+        if _SNAP[1].get("WZK") is not None: sys.modules["block3"].WZK.clear(); sys.modules["block3"].WZK.update(_SNAP[1]["WZK"])
     sys.modules["abgeleitet"].HALTUNG_DYN.clear(); sys.modules["abgeleitet"].SPERR_ROT = set()

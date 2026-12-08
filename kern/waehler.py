@@ -620,7 +620,7 @@ def neuheitsbonus(bek, bel=None):
     return x
 
 PROBE_AN = [None]; PROBE_AUS = [None]   # vom Modul politiker gesetzt
-def probeumfrage(position, ziel, kand, mutter, gruppen_milieus, listen):
+def probeumfrage(position, ziel, kand, mutter, gruppen_milieus, listen, bonus_faktor=1.0):
     """v338 (Befund 121, Entscheidung 4.12.) Probeumfrage für eine Partei, die es noch nicht gibt, mit Position, Zielmilieus und
     Spitzenkandidat. Sie wird nur für die Rechnung eingefügt und danach ganz entfernt. Gibt ihre Sitze zurück."""
     global VG, PAARE, ZUSATZ, ASC_AKTUELL
@@ -628,7 +628,8 @@ def probeumfrage(position, ziel, kand, mutter, gruppen_milieus, listen):
     name = "__probe__"
     alt = dict(PAARE=list(PAARE), VG=np.array(VG, float), ZUSATZ=ZUSATZ, ASC=ASC_AKTUELL, R=getattr(M, "R", None), FL={k: v.copy() for k, v in BIND_FL.items()})
     try:
-        neue_partei(name, position, ziel, mutter=mutter, gruppen_milieus=gruppen_milieus, asc=neuheitsbonus(kand[1], kand[2]) if kand else 0.0)
+        # 192 (CS). bonus_faktor ist der Teil des Neuheitsbonus, der am Wahltag noch übrig ist, wenn heute gegründet wird
+        neue_partei(name, position, ziel, mutter=mutter, gruppen_milieus=gruppen_milieus, asc=(neuheitsbonus(kand[1], kand[2]) * bonus_faktor) if kand else 0.0)
         # Die Probepartei bekommt ihre Haltung zu den Kerninteressen nach derselben Regel wie eine gegründete Partei (Haltung neuer
         # Parteien). Vorher stand sie bei allen Kerninteressen auf 0 und lag damit in jedem Milieu 0,30 bis 0,45 Nutzen hinter jeder
         # bestehenden Partei, die Probeumfrage zeigte Gantz bei 6 Sitzen (Folgeauftrag zu v8, Punkt 2)

@@ -64,3 +64,48 @@ bei der Hälfte. Der Verfall ist also schneller als eine Halbierung je Wahl.
 - 13. November 2018, das Sicherheitskabinett beschließt nach sieben Stunden die Waffenruhe mit der Hamas, auf Empfehlung der Armee. Mindestens vier Minister waren dagegen, darunter Lieberman, Bennett und Shaked (Kanal 10 nach JNS, Christian Science Monitor, JTA).
 - 14. November 2018, Lieberman tritt als Verteidigungsminister zurück („Kapitulation vor dem Terror“), Yisrael Beiteinu verlässt die Koalition, sie hat noch 61 von 120 Sitzen, ein Jahr vor der regulären Wahl. Netanyahu übernimmt die Verteidigung selbst. Das Jüdische Heim fordert das Ressort für Bennett und droht mit Austritt (Reuters, Bloomberg, Times of Israel).
 - 24. Dezember 2018, die Chefs der Koalitionsparteien beschließen einstimmig die Auflösung der Knesset und die Wahl am 9. April 2019, sieben Monate vor dem Termin im November 2019. Anlass war das vom Gericht verlangte Gesetz zum Wehrdienst der Ultraorthodoxen, für das die Koalition mit 61 Sitzen jede Stimme gebraucht hätte. Als weiterer Grund wird die erwartete Entscheidung über eine Anklage gegen Netanyahu genannt (CNN, Al Jazeera, JTA, Ynet, PTI).
+
+## CS, Gründung nah an der Wahl (Antworten von 13:53 Uhr)
+
+| Wer | Gründung | Wahl beschlossen | Wahl | Quelle |
+|---|---|---|---|---|
+| Gantz (Widerstandskraft für Israel) | Anmeldung der Partei am 27. Dezember 2018 | 24. Dezember 2018 | 9. April 2019 | Globes, Times of Israel |
+| Bennett und Shaked (Neue Rechte) | Bekanntgabe am 29. Dezember 2018 | 24. Dezember 2018 | 9. April 2019 | Globes, JNS, Wikipedia Neue Rechte |
+| Sa'ar (Neue Hoffnung) | Austritt aus dem Likud und Ankündigung am 8. Dezember 2020 | Knesset löst sich am 22. Dezember 2020 auf (Haushalt), absehbar seit Anfang Dezember | 23. März 2021 | Israel Hayom, Jewish Virtual Library |
+| Lapid (Yesh Atid), Gegenprobe | Ankündigung im Januar 2012, Anmeldung am 29. April 2012 | Oktober 2012 | 22. Januar 2013 | Wikipedia Yesh Atid |
+
+Lesart. Drei der vier gründeten in den Tagen um den Beschluss der Neuwahl. Lapid gründete neun Monate vor der Wahl und ein halbes Jahr vor
+dem Beschluss, im Spiel ist er ein Überzeugter und wartet nicht.
+
+## CV, Ankündigung der Anklage
+
+| Schritt | Netanyahu | Quelle |
+|---|---|---|
+| Erste Vernehmung als Verdächtiger | 2. Januar 2017 | Ynet, Zeitleiste |
+| Ankündigung der Anklage vorbehaltlich einer Anhörung | 28. Februar 2019 | Ynet, Jerusalem Post |
+| Anhörung | Oktober 2019 | Jerusalem Post |
+| Endgültige Anklage | 21. November 2019 | Ynet, Jerusalem Post |
+| Beginn des Prozesses | 24. Mai 2020 | Ynet |
+| Urteil | bis heute keins (nach Pascals Angabe vom 8. Dezember 2026, von mir nicht neu nachgeschlagen) | |
+
+Üblich nach der Jerusalem Post, die Anhörung 3 bis 6 Monate nach der Ankündigung, die Entscheidung 3 bis 6 Monate danach. Im Spiel 6 bis
+12 Monate (S).
+
+## Punkt 6, Dauer von der Anklage bis zum Urteil
+
+| Fall | Anklage | Urteil | Dauer | Quelle |
+|---|---|---|---|---|
+| Olmert, Talansky, Rishon Tours, Investitionszentrum | 2009 (Al Jazeera nennt September 2009, den Tag habe ich nicht belegt) | 10. Juli 2012, Bezirksgericht Jerusalem | knapp 3 Jahre | Globes, Times of Israel, JURIST („three-year trial“), Al Jazeera |
+| Olmert, Holyland | 5. Januar 2012 | 31. März 2014, Bezirksgericht Tel Aviv | 2 Jahre 3 Monate | Wikipedia Holyland Case, Globes, JTA |
+| Netanyahu | 21. November 2019 | keins | über 7 Jahre | wie oben |
+
+Im Spiel 2 bis 4 Jahre (Doc, Tabelle Skandale). Olmert liegt beide Male darin, Netanyahu weit darüber.
+
+Nachtrag zu Punkt 6, weitere Fälle und Stand des Verfahrens gegen Netanyahu (nachgeschlagen am 8. Dezember 2026).
+
+| Fall | Anklage | Urteil | Dauer | Quelle |
+|---|---|---|---|---|
+| Deri | 1993 (das Höchstgericht verlangte wegen der Anklage seinen Rücktritt) | 1999 | etwa 6 Jahre | CNN („dragged on through most of the 1990s“), Jewish Journal, Jerusalem Post |
+| Lieberman | Ende 2012 | Freispruch (November 2013, Monat aus dem Gedächtnis) | etwa 1 Jahr | CNN, Jerusalem Post |
+| Katsav | 2009 (aus dem Gedächtnis, nicht belegt) | 30. Dezember 2010 | knapp 2 Jahre | Jerusalem Post, Wikipedia |
+| Netanyahu | 21. November 2019, eingereicht am 28. Januar 2020, Prozess seit Mai 2020 | keins. Am 25. November 2026 empfahlen die Richter, den Fall 4000 fallen zu lassen, ausdrücklich kein Urteil | über 7 Jahre | Al Jazeera, Times of Israel, Ynet, IBTimes, 25. und 26. November 2026 |

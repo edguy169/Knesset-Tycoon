@@ -1133,6 +1133,22 @@ def zu_viele_parteien():
 
 GRUEND_BEK = 40   # (S, Vorschlag vom 5. Dezember 2026, Entscheidung offen, vorher 60) Bekanntheit, ab der ein Parteiloser gründen kann
 _PROBE_HUERDE = {}
+# 192 (CS, Entscheidung von Pascal vom 8. Dezember 2026, Werte S). Der Entschluss zur Gründung rechnet mit den erwarteten Sitzen am Wahltag,
+# einschließlich des Neuheitsbonus, der bis dahin verfällt. Wer heute gründet, hat am Wahltag noch 0,5 hoch (Wochen bis zur Wahl durch
+# Halbwertszeit) davon. Wer einen Bonus hätte und rechnet (jeder Typ außer dem Überzeugten), gründet deshalb erst, wenn Warten nichts
+# mehr bringt, höchstens 2 Wochen vor dem Ereignis Listen (dann kostet der frühere Tag höchstens 10 % des Bonus), bei einer
+# vorgezogenen Wahl also gleich nach dem Beschluss. Vorbilder Gantz (27. Dezember 2018), Bennett und Shaked (29. Dezember 2018), drei
+# und fünf Tage nach der Auflösung vom 24. Dezember, und Sa'ar (8. Dezember 2020, zwei Wochen vor der Auflösung, als sie absehbar war).
+# Gegenprobe Lapid, im Spiel ein Überzeugter, gründete im April 2012, neun Monate vor der Wahl. Schalter KT_AUS=gruend_wahltag
+GRUEND_SPAET = 2
+def neuheit_am_wahltag(s):
+    t = s.termine.get("knesset") if s is not None else None
+    if t is None or "gruend_wahltag" in _AUS: return 1.0
+    return 0.5 ** (max(0.0, (t - s.datum).days / 7.0) / (52.0 * W.NEU_HALB))
+def wochen_bis_listen(s):
+    t = s.termine.get("knesset")
+    return ((t - datetime.timedelta(weeks=LISTEN_WOCHEN)) - s.datum).days / 7.0 if t else 0.0
+
 def huerden_chance(p):
     """Chance, mit einer eigenen Partei über die Hürde zu kommen (Doc Gründung durch Parteilose, Abwägung, geschätzte Stärke aus
     eigenen Umfragen). Probeumfrage mit seiner Partei an seiner Position und ihm als Kandidaten, dazu der Messfehler der eigenen
@@ -1141,20 +1157,20 @@ def huerden_chance(p):
     import math
     s = _SPIEL[0]
     if s is None: return max(0.0, min(1.0, (pw(p) - 250) / 150))
-    c = _PROBE_HUERDE.get(p["name"])
-    if c and c[0] <= s.datum and (s.datum - c[0]).days < 84: return c[1]
+    c = _PROBE_HUERDE.get(p["name"]); _bf = neuheit_am_wahltag(s)
+    if c and c[0] <= s.datum and (s.datum - c[0]).days < 84 and (len(c) < 3 or abs(c[2] - _bf) <= 0.2 * max(c[2], 0.05)): return c[1]
     sp = W.M.D["spannen"]
     mils = ziele_aus_chef(p) if p["milieu"] in sp else sorted(m for m in sp if all(sp[m][ax][0] <= p["pos"][ax] <= sp[m][ax][1] for ax in "SNRWF"))
     ch = 0.0
     if mils:
         ls_ = getattr(s, "listen", None) or W._START_LISTEN
-        try: a = W.probeumfrage(p["pos"], mils, (p["name"], p["bek"], p["bel"], p["milieu"]), None, (), ls_) / 120.0
+        try: a = W.probeumfrage(p["pos"], mils, (p["name"], p["bek"], p["bel"], p["milieu"]), None, (), ls_, bonus_faktor=_bf) / 120.0
         except AssertionError: a = 0.0
         mess = 1.4 * math.sqrt(max(a * (1 - a), 1e-6) / 1000)
         a_m = max(0.0, a + s.zufall.gauss(0, mess))
         sd = math.hypot(100 * mess, 1.3)
         ch = 1 - 0.5 * (1 + math.erf((3.25 - 100 * a_m) / (sd * math.sqrt(2))))
-    _PROBE_HUERDE[p["name"]] = (s.datum, ch)
+    _PROBE_HUERDE[p["name"]] = (s.datum, ch, _bf)
     return ch
 
 def gruend_wert(p):
@@ -1192,6 +1208,9 @@ def gruendungen(s, rnd):
             # v338 (Lücke 38) ein Überzeugter gründet nur, wenn keine Partei seine Kernachsen vertritt (innerhalb 20 Punkten, S)
             kern = [a for a, g in W.M.D["gewichte"].get(p["milieu"], {}).items() if g >= 30] or ["S"]
             if any(all(abs(A.POS[_V.HAUPT[f]][a] - p["pos"][a]) <= 20 for a in kern) for f in _V.F if _V.SITZE.get(f) and _V.HAUPT.get(f) in A.POS): continue
+        # 192 (CS). Wer einen Neuheitsbonus hätte und kein Überzeugter ist, wartet bis kurz vor dem Ereignis Listen
+        _spaet = "gruend_wahltag" not in _AUS and p["typ"] != "Überzeugter" and W.neuheitsbonus(p["bek"], p["bel"]) > 0
+        if _spaet and wochen_bis_listen(s) > GRUEND_SPAET: continue
         wert = gruend_wert(p)
         # Folgeauftrag zu v15, Punkt 1 (Vorschlag, Entscheidung offen). Die Chance auf den Entschluss im Jahr steigt mit dem Wert der
         # eigenen Partei, 50 % an der Schwelle 20 bis 100 % ab Wert 100 (S). Vorher fest 50 %, Gantz gründete mit Wert 190 und 95 %
@@ -1203,7 +1222,7 @@ def gruendungen(s, rnd):
         # Mit 95 % je Woche 8 % im regulären Fenster und 78 % in den zwei Wochen nach einer Auflösung. Gemessen v180 (36 Läufe), kein
         # Gewinn (gemeinsame Liste in 3 von 11 Läufen mit vorgezogener Wahl, vorher 3 von 13). Deshalb aus, Schalter KT_AN=gruend_verteilt
         if "gruend_verteilt" in _AN: ch_j = min(0.95, ch_j)
-        if wert <= 20 or rnd.random() > wochen_chance(ch_j, gruend_fenster(s)): continue   # (S) Entschluss verteilt über die Zeit bis zum Ereignis Listen
+        if wert <= 20 or rnd.random() > wochen_chance(ch_j, min(gruend_fenster(s), GRUEND_SPAET) if _spaet else gruend_fenster(s)): continue   # (S) Entschluss verteilt über die Zeit bis zum Ereignis Listen
         mils = ziele_aus_chef(p) if p["milieu"] in W.M.D["spannen"] else (sorted(drin) if p["milieu"] not in drin else [p["milieu"]])   # v338 (Lücke 90)
         name = f"Partei {p['name'].split()[-1]}"
         k_ = 2

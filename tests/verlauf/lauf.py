@@ -79,6 +79,15 @@ def _zaehlen(a, listen, A):
 
 def main(sw):
     s = spiel.neues_spiel(sw); res = {}
+    # Messung zu 192 (CS), nur lesen. Stärke der Parteien beim Ereignis Listen und die gemeinsamen Listen danach
+    from kern import listenereignis as _LEm
+    _Bm = _LEm.B; _alt_er = _Bm.ereignis; listen_st = []
+    def _er_mess(*a_, **k_):
+        r_ = _alt_er(*a_, **k_)
+        try: listen_st.append([s.datum.isoformat(), {p_: round(_Bm.V[p_], 1) for p_ in _Bm.P if _Bm.V[p_] >= 3.0}, ["+".join(L_) for L_ in r_[0] if len(L_) > 1]])
+        except Exception: pass
+        return r_
+    _Bm.ereignis = _er_mess
     gescheitert = []; wtag = []; unter = []; bilanz = []; gruende = []; paare = []; staerke = []; nw = 0
     bel = []
     # Herkunft neuer Chefs und Minderheitsregierungen (Folgeauftrag zu v11, Punkte 0 und F)
@@ -242,6 +251,9 @@ def main(sw):
     res["ermittlungen"] = [x[0] + " " + x[1][:80] for x in s.chronik if x[1].startswith("Ermittlung gegen Benjamin Netanyahu")]
     res["allein"] = [x[0] + " " + x[1][:80] for x in s.chronik if x[1].endswith("tritt allein an")]
     res["anklagen"] = [x[0] + " " + x[1] for x in s.chronik if x[1].startswith("Anklage gegen")]
+    res["listen_staerke"] = listen_st
+    res["ankuendigungen"] = [x[0] + " " + x[1] for x in s.chronik if x[1].startswith("Ankündigung der Anklage")]
+    res["urteile"] = [x[0] + " " + x[1][:80] for x in s.chronik if x[1].startswith("Freispruch für") or "Jahre gesperrt" in x[1]]
     res["wahl_ergebnisse"] = [x[0] + " " + x[1][:400] for x in s.chronik if x[1].startswith("Knessetwahl ")]
     res["spaltungen"] = [x[0] + " " + x[1] for x in s.chronik if "spaltet sich ab" in x[1] or "gründet" in x[1] or "Streit um die Richtung" in x[1]]
     res["likud_struktur"] = [x[0] + " " + x[1][:90] for x in s.chronik if "Likud" in x[1] and any(k in x[1] for k in ("schließt sich", "fusioniert", "verzichtet", "löst sich auf", "stürzt", "Richtung"))]

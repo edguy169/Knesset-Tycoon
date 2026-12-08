@@ -91,7 +91,15 @@ def skandale(s, rnd):
         if v[1] == "Ermittlung":
             if rnd.random() < .5:
                 _bel_recht(p, 5); s.verfahren.remove(v); s.melde(f"Ermittlung gegen {p['name']} eingestellt"); lauf(s, p, "Ermittlung eingestellt")
-            else: anklage(s, p, v, rnd)
+            elif "ankuendigung" in _AUS_P: anklage(s, p, v, rnd)
+            else:
+                # 191 (CV, Entscheidung von Pascal vom 8. Dezember 2026, Dauer S). Zwischen Ermittlung und Anklage liegt die
+                # Ankündigung der Anklage, der Beschuldigte hat das Recht auf eine Anhörung. Sie dauert 6 bis 12 Monate (echt bei
+                # Netanyahu 28. Februar bis 21. November 2019, knapp 9 Monate). Der Abzug von 60 für Parteien außerhalb des Lagers
+                # (Punkt 21, 178) gilt ab hier. Schalter KT_AUS=ankuendigung
+                v[1] = "Ankündigung"; v[2] = (s.datum + datetime.timedelta(days=rnd.randint(180, 365))).isoformat()
+                s.melde(f"Ankündigung der Anklage gegen {p['name']} (Anhörung)"); lauf(s, p, "Ankündigung der Anklage")
+        elif v[1] == "Ankündigung": anklage(s, p, v, rnd)
         elif v[1] == "Anklage":
             if rnd.random() < .3:
                 _bel_recht(p, 10); s.verfahren.remove(v); s.melde(f"Freispruch für {p['name']}"); lauf(s, p, "Freispruch")
@@ -116,7 +124,12 @@ def ermittlung(s, p, rnd):
     if p.get("partei"): _partner_zufriedenheit(s, p["partei"], -(ERM_MP if p.get("amt") == "Ministerpräsident" else 10))
 
 def anklage(s, p, v, rnd):
-    v[1] = "Anklage"; v[2] = (s.datum + datetime.timedelta(days=rnd.randint(2 * 365, 4 * 365))).isoformat()
+    # 193 (Punkt 6 der Antworten vom 8. Dezember 2026, Auftrag von Pascal, an echten Fällen geeicht, Werte S, als Frage CW vorgelegt).
+    # Von der Anklage bis zum Urteil 1 bis 10 Jahre, kurze Verfahren häufiger (gleich verteilt im Logarithmus, die Hälfte unter 3,2
+    # Jahren), vorher 2 bis 4 Jahre. Echte Fälle Lieberman etwa 1 Jahr, Katsav knapp 2, Olmert 2,2 und knapp 3, Deri etwa 6, Netanyahu
+    # seit November 2019 über 7 Jahre ohne Urteil. Schalter KT_AUS=urteil_dauer
+    tage_ = rnd.randint(2 * 365, 4 * 365) if "urteil_dauer" in _AUS_P else int(365 * 10 ** rnd.random())
+    v[1] = "Anklage"; v[2] = (s.datum + datetime.timedelta(days=tage_)).isoformat()
     _bel_recht(p, -10 * (0.5 if p["typ"] == "Volkstribun" else 1)); s.melde(f"Anklage gegen {p['name']}"); lauf(s, p, "Anklage")
     if p.get("partei"): _partner_zufriedenheit(s, p["partei"], -10)
     if MINISTER(p) and p["amt"] != "Ministerpräsident":

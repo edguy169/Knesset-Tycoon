@@ -260,6 +260,10 @@ def richtung(s, rnd):
             t_ = s.termine.get("knesset")
             fenster_ = bool(t_) and (t_ - s.datum).days <= 365 and not PO.listen_fest(s) and "abgang_wahl" not in _os.environ.get("KT_AUS", "")
             if (q["groll_partei"].get(p, 0.0) < PO.AUSTRITT[q["typ"]][0] and not fenster_) or PO.zu_viele_parteien(): continue
+            # 192 (CS). Wer aus Rechnung geht (ohne den Groll) und einen Neuheitsbonus hätte, wartet wie der Parteilose bis kurz vor dem
+            # Ereignis Listen, bei einer vorgezogenen Wahl geht er also gleich nach dem Beschluss (Bennett 29. Dezember 2018)
+            if q["groll_partei"].get(p, 0.0) < PO.AUSTRITT[q["typ"]][0] and "gruend_wahltag" not in _os.environ.get("KT_AUS", "") \
+               and W.neuheitsbonus(q["bek"], q["bel"]) > 0 and PO.wochen_bis_listen(s) > PO.GRUEND_SPAET: continue
             neu_ziel = list(ziel) + [m] if platz else [x if x != weg else m for x in ziel]
             if not platz and weg is None: neu_ziel = [q["milieu"], m] if q["milieu"] != m else [m]
             grs = PO.gruppen(f)
@@ -271,13 +275,13 @@ def richtung(s, rnd):
             wb_ = sum(R["wb"] for R in W.M.D["regionen"].values()) or 1
             # v338 (Befund 121, Entscheidung 4.12.) Probeumfrage für die neue Partei mit seiner Position, seinen Wunschmilieus und ihm als
             # Spitzenkandidat, höchstens alle 6 Monate je Politiker (S). Der Egoist überschätzt sich
-            pr_ = q.get("probe")
-            if not pr_ or (s.datum - pr_[0]).days >= 182:
+            pr_ = q.get("probe"); _bf = PO.neuheit_am_wahltag(s)   # 192 (CS), erwartete Sitze am Wahltag mit dem Rest des Neuheitsbonus
+            if not pr_ or (s.datum - pr_[0]).days >= 182 or (len(pr_) > 2 and abs(pr_[2] - _bf) > 0.2 * max(pr_[2], 0.05)):
                 import kern.modell as _MMp
                 ls_ = getattr(s, "listen", None) or W._START_LISTEN
                 sitze_p = W.probeumfrage(q["pos"], neu_ziel, (q["name"], q["bek"], q["bel"], q["milieu"]), p,
-                                         sorted({mm for mm, _, _ in wing}), ls_)
-                q["probe"] = pr_ = (s.datum, sitze_p)
+                                         sorted({mm for mm, _, _ in wing}), ls_, bonus_faktor=_bf)
+                q["probe"] = pr_ = (s.datum, sitze_p, _bf)
             erwartet = pr_[1] * (UEBERSCHAETZUNG if q["typ"] == "Egoist" else 1.0)
             # v338 (Entscheidung 4.12.) er geht nur, wenn er mit der neuen Partei mehr Sitze erwartet, als die alte mit ihm bekäme
             # (Umfrage, Schnitt der letzten 3), nicht aus Kränkung. Bennett 2018 rechnete so

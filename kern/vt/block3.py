@@ -144,6 +144,7 @@ def strategisch(st):
     q = sum(v * v for v in drin.values()) or 1.0
     a = drin[top[0]] ** 2 / (drin[top[0]] ** 2 + drin[top[1]] ** 2)
     knapp = 4 * a * (1 - a)
+    if _SCHAETZ_LAGER: return _strategisch_lager(st, drin, top)
     kopf = {L: max(L, key=lambda x: V[x]) for L in st}
     def lager(L):
         if L in top: return top.index(L)
@@ -152,6 +153,31 @@ def strategisch(st):
         return 0 if in0 else (1 if in1 else None)
     lg = {L: lager(L) for L in st}
     roh = {L: v * math.exp(((AMT_REST * 1.18 * knapp * (v * v / q) if L in drin and lg[L] is not None else 0.0) - 0.4 * pfall_w(v)) / TAU_S) for L, v in st.items()}
+    out = dict(roh)
+    for g in (0, 1):
+        alt = sum(st[L] for L in st if lg[L] == g); neu = sum(roh[L] for L in st if lg[L] == g)
+        if neu > 0:
+            for L in st:
+                if lg[L] == g: out[L] = roh[L] * alt / neu
+    return out
+
+# Frage CX (Vorschlag, Entscheidung offen, Standard aus, KT_AN=schaetzung_lager). Doc-Änderung 25 lässt die Parteien die Wahl mit der
+# Regel der Wähler schätzen, seit 176 ist deren Regel die Koordination im Lager (Chance Stimmen hoch 3 durch die Summe im Lager,
+# Knappheit aus den Summen der beiden Lager). Die Schätzung der Parteien rechnet noch mit der alten Regel, Quadrat über alle Listen
+_SCHAETZ_LAGER = "schaetzung_lager" in (_os.environ.get("KT_AN") or "").split(",")
+_KOORD = float(_os.environ.get("KT_AMT_KOORD", "3"))
+def _strategisch_lager(st, drin, top):
+    kopf = {L: max(L, key=lambda x: V[x]) for L in st}
+    def lager(L):
+        if L in top: return top.index(L)
+        in0, in1 = LAGER[(kopf[L], kopf[top[0]])], LAGER[(kopf[L], kopf[top[1]])]
+        if in0 and in1: return 0 if BW[(kopf[L], kopf[top[0]])] >= BW[(kopf[L], kopf[top[1]])] else 1
+        return 0 if in0 else (1 if in1 else None)
+    lg = {L: lager(L) for L in st}
+    sk = [sum(v ** _KOORD for L, v in drin.items() if lg[L] == g) or 1.0 for g in (0, 1)]
+    ss = [sum(v for L, v in drin.items() if lg[L] == g) for g in (0, 1)]
+    a = ss[0] ** 2 / ((ss[0] ** 2 + ss[1] ** 2) or 1.0); knapp = 4 * a * (1 - a)
+    roh = {L: v * math.exp(((AMT_REST * 1.18 * knapp * (v ** _KOORD / sk[lg[L]]) if L in drin and lg[L] is not None else 0.0) - 0.4 * pfall_w(v)) / TAU_S) for L, v in st.items()}
     out = dict(roh)
     for g in (0, 1):
         alt = sum(st[L] for L in st if lg[L] == g); neu = sum(roh[L] for L in st if lg[L] == g)

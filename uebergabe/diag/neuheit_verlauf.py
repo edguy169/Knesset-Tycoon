@@ -10,7 +10,7 @@ while s.datum < datetime.date(2019, 12, 31):
     if neu and s.umfragen and s.datum.day <= 7:
         u = s.umfragen[-1][1]
         reihe.append((str(s.datum)[:7], {L: n for L, n in u.items() if any(k in L for k in ("Partei ", "Yesh Atid", "Zionistische", "Awoda", "Likud", "Jüdisches"))}))
-    if any(x.startswith("Knessetwahl") for d, x in s.chronik[-4:]) and s.datum.year >= 2016: break
+    if any(x.startswith("Knessetwahl") for d, x in s.chronik[-60:]) and s.datum.year >= 2016 and str(s.chronik[-1][0])[:4] >= "2016" and any(x.startswith("Knessetwahl") and str(d)[:4] >= "2016" for d, x in s.chronik[-60:]): break
 for m, u in reihe[-9:]: print("   ", seed, m, u)
 print("##", seed, "Listen", [L for L in (getattr(s, "listen", None) or {}) if "Partei " in L or "Yesh" in L or "Awoda" in L])
 print("##", seed, "Wahl", s.datum, {L: n for L, n in sorted((s.sitze or {}).items(), key=lambda x: -x[1])})

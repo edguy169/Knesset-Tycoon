@@ -296,7 +296,7 @@ def angeklagt(f):
     _PE = sys.modules.get("kern.personen"); sp = _PE._SPIEL[0] if _PE else None
     if sp is None: return False
     name = (CH.get(f) or {}).get("name")
-    return any(v[0] == name and v[1] == "Anklage" for v in getattr(sp, "verfahren", []))
+    return any(v[0] == name and v[1] in ("Anklage", "Ankündigung") for v in getattr(sp, "verfahren", []))   # 191 (CV), ab der Ankündigung
 
 RESSORT_WERT = 5.0; MINDERHEIT_KOSTEN = 5.0   # (S) Entscheidung V
 # Entscheidung AG (7. Dezember 2026). Der Wert eines Ressorts nach dem Wunsch der Partei gilt, Schalter KT_AUS=ressort_wunsch stellt

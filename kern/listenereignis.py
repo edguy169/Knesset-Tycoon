@@ -28,7 +28,7 @@ def einstellen(s, V):
     """Block 3 auf den Stand im Spiel setzen (Parteien, Umfrage, Chefs, Beziehungswerte, Lager)."""
     B.V.clear(); B.V.update(V); B.P[:] = list(V)
     for p in B.P:
-        if p not in B.WZK:
+        if p not in B.WZK or B.WZK[p] not in A.WZ:   # auch wenn die Mischung fehlt (Zuordnung aus einem früheren Spiel)
             B.WZK[p] = p if p in A.WZ else None
             if B.WZK[p] is None:
                 A.WZ[p] = {m: (1.0 / len(A.ZIEL.get(p, [m])) if m in A.ZIEL.get(p, []) else 0.0) for m in A.MIL}; B.WZK[p] = p
