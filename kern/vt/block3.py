@@ -329,7 +329,7 @@ def konflikt(L):
                 if not any(abs(POS[x][a] - POS[p][a]) <= 50 and abs(POS[x][a] - POS[q][a]) <= 50 for x in L if x not in (p, q)): return True
     return False
 GRUND = {}
-import os as _os3; ALTE_LISTE_EINMAL = "alte_liste_einmal" in (_os3.environ.get("KT_AN") or "").split(",")
+import os as _os3; ALTE_LISTE_EINMAL = "alte_liste_einmal" not in (_os3.environ.get("KT_AUS") or "").split(",")
 ALT_KEY = {}      # Schlüssel der letzten Wahl je alter Liste, {Partei: Anteil} (kern/listenereignis.py)
 SCHL_AKTIV = {}   # gilt nur, während eine alte Liste geprüft wird
 SCHL_NEU = {}     # Schlüssel der alten Listen, die gehalten haben, nach den Zugeständnissen
@@ -442,7 +442,7 @@ def ereignis(seed, log=False):
                 break
             weg.append(nein[0]); L = [x for x in L if x not in nein[:1]]   # wer nein sagt, geht, die übrigen prüfen neu (Ü)
         ALT_BILANZ.append(("+".join(sorted(alt)), len(L) > 1 and not weg, list(weg), [x for x in alt if x not in P]))
-        # Änderung 177 (Vorschlag CG, kritisch, gilt nur mit KT_AN=alte_liste_einmal). Eine alte Liste, bei der ein Mitglied nein gesagt
+        # Änderung 177 (CG, Entscheidung von Pascal vom 8. Dezember 2026, Schalter KT_AUS=alte_liste_einmal). Eine alte Liste, bei der ein Mitglied nein gesagt
         # hat, ist in dieser Verhandlung gescheitert und wird in den offenen Runden nicht noch einmal in derselben Zusammensetzung
         # versucht, wie jede neue Liste, die abgelehnt wurde (versucht). Teillisten und Listen mit anderen Partnern bleiben möglich.
         # Vorbild Vereinte Liste 2019 (Ta'al ging im Streit um die Plätze, die vier fanden bis zum Stichtag nicht mehr zusammen), 2021

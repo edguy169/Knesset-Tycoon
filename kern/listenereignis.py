@@ -33,11 +33,11 @@ def einstellen(s, V):
             if B.WZK[p] is None:
                 A.WZ[p] = {m: (1.0 / len(A.ZIEL.get(p, [m])) if m in A.ZIEL.get(p, []) else 0.0) for m in A.MIL}; B.WZK[p] = p
         B.CH[p] = _chef(s, p)
-    # Änderung 179 (Vorschlag CI, kritisch, nur mit KT_AN=lager_partei). Beim Ereignis Listen verhandeln Parteien. Lager, Ärger der
+    # Änderung 179 (CI, Entscheidung von Pascal vom 8. Dezember 2026, Schalter KT_AUS=lager_partei). Beim Ereignis Listen verhandeln Parteien. Lager, Ärger der
     # Wähler und Grundwert des Beziehungswerts folgen hier den Wählern der Partei selbst, nicht denen der Liste, auf der sie zuletzt
     # stand. Otzma galt über die Liste mit Yachad als zu 64 % ultraorthodox (Lagerwert zu Tkuma −0,01, kein Lager, kein Auslöser)
     import os as _osl
-    if "lager_partei" in (_osl.environ.get("KT_AN") or "").split(","):
+    if "lager_partei" not in (_osl.environ.get("KT_AUS") or "").split(","):
         wp = getattr(s, "wahl_milieu_partei", None) or {}
         for p in B.P:
             d = wp.get(p) or {}; t_ = sum(d.values())

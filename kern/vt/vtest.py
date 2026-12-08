@@ -280,7 +280,7 @@ import os as _os_kg; KOPF_GRENZE = 'kopf_grenze' not in (_os_kg.environ.get('KT_
 # dann ist der Topf 24 und nicht 20, und jeder Anspruch ist Sitzanteil mal 24. Sonst zahlt der Kopf das Amt aus dem Topf der Ressorts
 TOPF = 20 + (KOPFG if (KOPFG is not None and 'kopf_topf' not in (_os_kg.environ.get('KT_AUS') or '').split(',')) else 0)
 HALB = float(next((a.split("=")[1] for a in sys.argv if a.startswith("--tolhalb=")), 0.5))
-# Änderung 178 (Frage CH, Wert S, markiert, nicht von Pascal entschieden). Abzug im Regierungswillen unter einem angeklagten Verhandler,
+# Änderung 178 (CH, Entscheidung von Pascal vom 8. Dezember 2026, Wert S). Abzug im Regierungswillen unter einem angeklagten Verhandler,
 # nur außerhalb seines Lagers, 60 statt 30. Mit 30 traten Parteien der Mitte in 12 von 17 Regierungen des Likud unter Anklage ein
 # (v162), echt in einer von vier Regierungsbildungen 2019 bis 2021 (Gantz 2020 nach der dritten Wahl, mit Rotation). Mit 60 in 3 von 9
 # (v165). Messgröße KT_ANKLAGE

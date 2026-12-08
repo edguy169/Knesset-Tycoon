@@ -86,7 +86,7 @@ def umfrage(s, befragte=500):
     for m, (wa, bet) in mil.items():
         n = sum(R["wb"] * R["anteile"][m] for R in waehler.M.D["regionen"].values())
         for L, a in wa.items(): s.wahl_milieu.setdefault(L, {})[m] = a * n * bet
-    # Änderung 179 (Vorschlag CI, kritisch, wirkt nur mit KT_AN=lager_partei). Wählermischung je Partei, für das Ereignis Listen. Dort
+    # Änderung 179 (CI, Entscheidung von Pascal vom 8. Dezember 2026). Wählermischung je Partei, für das Ereignis Listen. Dort
     # verhandeln Parteien, bisher galt für jeden Partner einer gemeinsamen Liste die Mischung der ganzen Liste
     s.wahl_milieu_partei = {}
     try:
