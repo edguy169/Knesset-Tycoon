@@ -1,4 +1,4 @@
-# Problemliste v23 (Stand 8. Dezember 2026, 2:30 Uhr, letzter Verlauf im Standard v165, 36 Läufe, 1002 Sekunden)
+# Problemliste v23 (Stand 8. Dezember 2026, 4:20 Uhr, letzter Verlauf im Standard v169, 36 Läufe, 1352 Sekunden)
 
 ## Kritisch
 
@@ -16,7 +16,8 @@
 
 | Nr | Problem | Zahl | Stand |
 | --- | --- | --- | --- |
-| 8 | Startregierung 2015 | echte Koalition in 22 von 36 Läufen, Likud mit Union und Kulanu in 11 | nicht untersucht |
+| 8 | Startwahl und Startregierung | jede Liste auf einen Sitz in 29 von 36 Läufen (v165 25, Ziel 30), echte Koalition in 27 (v165 22) | 180, Wahltag mit 36 Läufen auf die Mitte geeicht |
+| 8a | Frühe Wahlen bis Mitte 2018 | **rot**, 10 von 32 Läufen mit Block ab 61 (v165 6 von 33). Das Jüdische Heim verliert in einer Anschlagswelle bei jeder Entscheidung zur Zurückhaltung 4 bis 5 Punkte (158 mit 166) und stimmt 2016 gegen die Bestätigung | 181 hinter Schalter, Frage CM, Messung v170 läuft |
 | 9 | Netanyahu verliert den Vorsitz bis Ende 2022 | 16 von 36 Läufen (Tod 5, Urteil nach der Regel 2 bis 4 Jahre nach der Anklage 8, Sturz 3), echt nie | Regeln wie im Doc, kein Eingriff |
 | 10 | Umfragen 2017 | Yesh Atid 15 bis 17, Union 13 bis 14, Likud 25 bis 26 (echt 24 bis 27, 10 bis 13, 22 bis 26) | Yesh Atid zu niedrig, Union zu hoch |
 | 11 | Tkuma bei den Kompromisslosen | 35,6 zu 43,8 gegen das Jüdische Heim, Prüfung grün (Grenze 10) | Nähe und Bindung gleich, es entscheidet der Kandidat (Bennett gegen Ariel 0,07), belassen |
@@ -43,5 +44,4 @@
 | Stichtag 2019 | erste Knessetwahl 2019 statt 9. April |
 | Arabische Listen (177) | Ursache gemessen, Vorschlag CG hinter Schalter, Messung v164 |
 | Abzug unter Anklage (178) | 60 statt 30, Wahlen 2019 bis 2022 grün (v165) |
-| Frühe Wahlen bis Mitte 2018 | 6 von 33 Läufen mit Block ab 61, Prüfung grün |
 | Tkuma | gemessen, Prüfung grün, belassen |

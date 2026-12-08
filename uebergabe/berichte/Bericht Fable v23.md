@@ -1,5 +1,31 @@
 # Bericht Fable v23 (7. Dezember 2026, Folgeauftrag zu Bericht v22, Zwischenbericht, wird nach jedem Schritt fortgeschrieben)
 
+## Stand 8. Dezember, 4:20 Uhr (Startwahl über 36 Läufe, frühe Wahlen)
+
+Das Kritische zuerst.
+
+1. Die Startwahl war über 36 Läufe nicht erfüllt. In v165 stimmte in 25 von 36 Läufen jede Liste auf einen Sitz. Meine Messung „10 von 12“ lief nur über die 12 Läufe der Eichung. Die Eichung ging auf das Mittel, einzelne Ausreißer verschoben es, die Union holte in 20 von 36 Läufen 25 oder 26 Sitze. Jetzt mit 36 Läufen auf die Mitte der Läufe geeicht (180). Ergebnis 29 von 36, es fehlt ein Lauf. Die 7 Läufe daneben, zwei mit großem Ausschlag (Yesh Atid 20 und Union 18, Likud 37), fünf mit genau 2 Sitzen (Likud 32, 32, 27, Yesh Atid 9, Union 22).
+2. Mit der genaueren Startwahl entsteht die echte Koalition in 27 statt 22 Läufen (große Koalition mit der Union 5 statt 11). Sie hat 61 Sitze, und frühe Wahlen sind damit wieder rot (10 von 32 Läufen mit Block ab 61, vorher 6 von 33).
+3. Ursache der frühen Wahlen, gemessen. In 8 von 27 Läufen mit der echten Koalition geht das Jüdische Heim als erster Partner, 6 mal zwischen Mai und August 2016. Lauf 4, Oktober 2015 bis April 2016, neun Entscheidungen „Likud hält sich nach dem Angriff zurück“ während einer Anschlagswelle in Judäa und Samaria (Anlass 22 bis 28, unter der Schwelle 34 aus 166). Jede kostet das Jüdische Heim 4 bis 5 Punkte Zufriedenheit (158), von 60 auf 20. Im April 2016 stimmt es gegen die jährliche Bestätigung, die scheitert mit 53 Stimmen. Echt blieb Bennett in der Welle 2015 und 2016. Vorschlag CM (181) hinter Schalter aus, Messung v170 läuft.
+4. v169 (Standard mit neuer Eichung) ist insgesamt schlechter als v165. 11 Werte außerhalb des Bands (9), Wahlen 2019 bis 2022 rot (3 Läufe mit 5 oder 6 Wahlen, nötig 4), Otzma ohne Sitz 18, 10, 13, Dauer 1352 Sekunden. Die Prüfungen liegen an ihren Grenzen, jeder neue Stand würfelt die 36 Läufe neu.
+
+| Größe | v165 | v169 (neue Eichung) |
+| --- | --- | --- |
+| Startwahl, jede Liste auf einen Sitz | 25 von 36 | 29 von 36 |
+| Startregierung, echte Koalition | 22 | 27 |
+| Startregierung, Likud mit Union und Kulanu | 11 | 5 |
+| Frühe Wahl bis Mitte 2018, Block ab 61 | 6 von 33 (grün) | 10 von 32 (rot) |
+| Werte außerhalb des Bands | 9 | 11 |
+| Läufe mit 5 oder mehr Wahlen 2019 bis 2022 | 5 (grün) | 3 (rot) |
+| Regierung ohne Likud | 6 | 4 |
+| Otzma ohne Sitz | 15, 10, 12 | 18, 10, 13 |
+| Netanyahu gestürzt | 7 | 9 |
+| Dauer | 1002 s | 1352 s (neue Maschine) |
+
+| Nr | Frage in einfachen Worten | Mein Vorschlag |
+| --- | --- | --- |
+| CM | Während einer Anschlagswelle entscheidet die Regierung alle paar Wochen neu, und jedes Mal verliert ein Partner, der härter antworten wollte, Zufriedenheit. Soll dieselbe Welle nur einmal zählen? | Ja. Folgt die nächste Entscheidung gegen dasselbe Ziel innerhalb von vier Wochen, ist es dieselbe Welle. So stapelt sich auch der Anlass nicht (deine Entscheidung vom 4. Dezember). Gebaut hinter KT_AN=einsatz_groll_welle |
+
 ## Stand 8. Dezember, 2:45 Uhr (arabische Listen, Tkuma, Patt, Otzma)
 
 Das Kritische zuerst.
