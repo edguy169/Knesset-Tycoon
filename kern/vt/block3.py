@@ -357,9 +357,26 @@ def chance_reg(L):
     return bchance(L, kopf) if kopf in CAND else 0.0
 
 KLIENTEL = "--klientel" in sys.argv   # Vorschlag, Klientelparteien bündeln keine Kraft, nur Hürde, kein Wert der Fraktion als Chef
-def redet(p, q):
-    """v337 (48) Gespräch nur, wenn auf jeder Kernachse (Gewicht zusammen mindestens 5) der Abstand höchstens INHFENSTER ist."""
-    return all(abs(POS[p][a] - POS[q][a]) <= K("INHFENSTER", 25) for a in "WRSFN" if w(p, a) + w(q, a) >= 5)
+def redet(p, q, weit=1.0):
+    """v337 (48) Gespräch nur, wenn auf jeder Kernachse (Gewicht zusammen mindestens 5) der Abstand höchstens INHFENSTER ist.
+    200 (Entscheidung von Pascal vom 8. Dezember 2026, 17:00 Uhr). In der Not an der Hürde gilt das doppelte Fenster (weit=2, S)."""
+    return all(abs(POS[p][a] - POS[q][a]) <= weit * K("INHFENSTER", 25) for a in "WRSFN" if w(p, a) + w(q, a) >= 5)
+NOT_FENSTER = 2.0   # (S)
+_NAEHE_POL = "naehe_lager" in (_os.environ.get("KT_AN") or "").split(",")
+POL_FERN = 0.2      # (S) wie AMT_FERN_POL bei den Wählern (198)
+def pol_lager(x):
+    """200 und 198. Politisches Lager einer Partei beim Ereignis Listen, 0 beim Stärksten, 1 beim Stärksten, dessen Positionen ihm
+    fern stehen (Abstand ab POL_FERN), je nachdem, wem die eigenen Positionen näher stehen. Klientelparteien führen kein Lager."""
+    k = ("__pol__",)
+    if k not in _BC:
+        fuehr = [q for q in sorted(P, key=lambda y: -V[y]) if TYP.get(q) != "Klientel"]
+        c1 = fuehr[0] if fuehr else None
+        c2 = next((q for q in fuehr[1:] if achsabstand(q, c1)[0] >= POL_FERN), None) if c1 else None
+        _BC[k] = (c1, c2)
+    c1, c2 = _BC[k]
+    if c1 is None or c2 is None: return 0
+    return 0 if achsabstand(x, c1)[0] <= achsabstand(x, c2)[0] else 1
+_NOT_INHALT = "not_inhalt" not in (_os.environ.get("KT_AUS") or "").split(",")
 def konflikt(L):
     """v337 (60) Zwei Parteien mit derselben Kernachse (beide Gewicht 3) liegen dort mehr als 50 auseinander,
     und keine dritte Partei der Liste liegt zu beiden höchstens 50 entfernt (Bindeglied wie die Nationale Union)."""
@@ -377,11 +394,17 @@ ALT_BILANZ = []   # nur Messung, (alte Liste, gehalten, wer ging)
 def ausloeser(p, partner):
     if konflikt([p] + list(partner)): return None
     if V[p] >= max(V.values(), default=0): return None   # v337 (54) Platz 1 hat kein Eigeninteresse an einer gemeinsamen Liste
-    if pfall(V[p], p) > K('AUSL_HUERDE', 0.20) and all(LAGER[(p, q)] for q in partner): return "Hürde"   # v337 (48) Hürdennot, Lager reicht
+    # 200. Die Not an der Hürde lockert die Prüfung der Inhalte (doppeltes Fenster), schaltet sie aber nicht ab. Vorher reichte das Lager
+    # und die Liste entsteht nur innerhalb eines politischen Lagers (pol_lager)
+    if pfall(V[p], p) > K('AUSL_HUERDE', 0.20) and all(LAGER[(p, q)] for q in partner) \
+            and (not _NOT_INHALT or (all(redet(p, q, NOT_FENSTER) for q in partner) and all(pol_lager(p) == pol_lager(q) for q in partner))): return "Hürde"
     if not all(redet(p, q) for q in partner): return None
     if TYP[p] == "Klientel": return None   # v337 (48) Klientelparteien nur wegen der Hürde
     if V[p] >= max(V.values(), default=0): return None   # v337 (54) wer Platz 1 erwartet, teilt seine Macht nicht ohne Not
     if KLIENTEL and TYP[p] == "Klientel": return None
+    # Frage DB (Vorschlag, Entscheidung offen, Standard aus, KT_AN=naehe_lager). Auch der Auslöser Nähe verlangt dasselbe politische
+    # Lager. Ohne das bleibt die Liste Barak mit Yisrael Beiteinu über die Nähe möglich (Beziehungswert 69, geprüft wird nur Religion)
+    if _NAEHE_POL and not all(pol_lager(p) == pol_lager(q) for q in partner): return None
     if all(LAGER[(p, q)] and BW[(p, q)] >= K('AUSL_NAEHE', 60) for q in partner): return "Nähe"
     # Auslöser Platz 1 (Entscheidung vom 5. Dezember 2026). Partner im eigenen Lager, mit denen die Liste wahrscheinlich die größte
     # wird, während keine Partei der Liste es allein wäre. Wer auf den Ersten aufspringt, ist kein Fall dafür. Er steht hinter redet

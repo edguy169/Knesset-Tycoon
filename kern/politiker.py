@@ -50,6 +50,7 @@ def neu(s):
     for p in s.politiker:
         p["status"] = "ruhestand" if "Ruhestand" in p["name"] else "aktiv"; p["amt"] = None; p["chef"] = "Chef" in p["posten"] or "Ministerpräsident" in p["posten"]
         p["max_bek"] = p["bek"]; p["groll_partei"] = {}; p["groll_person"] = {}; p["fraktion"] = FRAKTION_DER_PARTEI.get(p["partei"])
+        p["rueckhalt_plus"] = float(p.get("rueckhalt", p["bel"])) - float(p["bel"])   # 199 (DA), Abstand des Rückhalts in der eigenen Partei zur Beliebtheit
         # 163 (BT, von Pascal entschieden). Wer Wahlen zur Knesset ablehnt, tritt keiner Partei bei, lässt sich nicht anwerben und
         # gründet keine. Zum Start Raed Salah (Ü, nördliche Islamische Bewegung, sie boykottiert die Wahlen seit der Spaltung 1996
         # und ist seit November 2015 verboten). Schalter KT_AUS=knesset_nein
@@ -464,7 +465,19 @@ def austritte(s):
         elif ohne is not None and g >= ohne:
             s.melde(f"{p['name']} tritt aus {p['partei']} aus (Groll {round(g)})"); p["ex_partei"] = p["partei"]; p["partei"] = None; p["fraktion"] = None; p["ex"] = True
 
-def zustimmung(p, m, a_kurz, groll=0.0, stripp=False, partei=None):
+# 199 (DA, Entscheidung von Pascal vom 8. Dezember 2026, 17:00 Uhr, Werte S). Rückhalt in der eigenen Partei, ein eigener Wert für die
+# Abstimmung in der Partei. Er startet aus den Startdaten (Netanyahu 80, Umfragen unter Mitgliedern des Likud im November 2019 81 bis
+# 89 %, Vorwahl am 26. Dezember 2019 72,5 %), sonst gleich der Beliebtheit. Er bewegt sich mit allem, was die Beliebtheit bewegt
+# (Wahlergebnis gegen die Umfragen, Fehltritte), nur nicht mit Verfahren und Abnutzung (133, 194). Gegen einen Chef mit hohem
+# Rückhalt (ab RUECKHALT_HOCH) zählt die Herkunft eines Herausforderers nicht. Schalter KT_AUS=rueckhalt
+RUECKHALT_HOCH = 70.0
+def rueckhalt(p):
+    r = p["bel"] - (p.get("ruhe_recht", 0.0) + (p.get("stoss_recht", 0.0) if "partei_recht_stoss" not in _AUS else 0.0) if "partei_recht" not in _AUS else 0.0) \
+        + (p.get("abnutzung", 0.0) if "partei_abnutzung" not in _AUS else 0.0)
+    if "rueckhalt" not in _AUS: r = max(1.0, min(99.0, r + p.get("rueckhalt_plus", 0.0)))
+    return r
+
+def zustimmung(p, m, a_kurz, groll=0.0, stripp=False, partei=None, ohne_herkunft=False):
     # Politikerwert durch 5 (S, vorher durch 10). Bekanntheit und Ansehen zählen so mehr als Milieu und Anteil. Mit durch 10 lagen
     # der Ministerpräsident (Wert 411) und ein Minister (362) nur 5 Punkte auseinander, bei ±5 Zufall je Gruppe, der Chef des Likud
     # wurde im Mittel 1,6 mal je Lauf gestürzt, Netanyahu in 12 von 18 Läufen (echt nie)
@@ -478,12 +491,12 @@ def zustimmung(p, m, a_kurz, groll=0.0, stripp=False, partei=None):
     # 194 (Berichtigung zu 133, 8. Dezember 2026). 133 nimmt die Stöße aus Ermittlung, Anklage, Einstellung und Freispruch aus dieser
     # Abstimmung aus. Abgezogen wurde nur das Viertel, das in den Ruhewert geht, die übrigen drei Viertel zählten weiter, bis sie
     # abgeklungen waren (nach einer Anklage 7,5 Punkte). Jetzt zählt der ganze Stoß nicht. Schalter KT_AUS=partei_recht_stoss
-    bel_ = p["bel"] - ((p.get("ruhe_recht", 0.0) + (p.get("stoss_recht", 0.0) if "partei_recht_stoss" not in _AUS else 0.0)) if "partei_recht" not in _AUS else 0.0) + (p.get("abnutzung", 0.0) if "partei_abnutzung" not in _AUS else 0.0)
+    bel_ = rueckhalt(p)   # 199 (DA), vorher die Beliebtheit ohne Verfahren und Abnutzung
     ans_ = 50 + (bel_ - 50) * p["bek"] / 100 if "ansehen_bek" not in W._os_aus() else bel_
     wert_ = pw(p) if "vorsitz_wert" in W._os_aus() else (p["bek"] + 3 * ans_) * 5 / 4
     # Entscheidung AE (Folgeauftrag zu v16). Gleiches Milieu 10 und gleicher Anteil 5 Punkte statt 20 und 10 (S), seit 106 zählt die
     # Nähe zur Partei, die Herkunft soll nicht doppelt zählen. Schalter KT_AUS=herkunft_halb
-    hk_ = 1.0 if "herkunft_halb" in W._os_aus() else 0.5
+    hk_ = 0.0 if ohne_herkunft else (1.0 if "herkunft_halb" in W._os_aus() else 0.5)
     z = wert_ / 5 + hk_ * (20 if p["milieu"] == m else 0) + hk_ * (10 if ANT_KURZ.get(p["anteil"]) == a_kurz else 0) - groll / 2
     return z + (10 if stripp else 0) + naehe_gruppe(p, m, partei)
 
@@ -590,13 +603,14 @@ def vorsitzwahl(s, partei, kand, rnd, amt=None):
         mp = MP_BONUS if (amt.get("amt") == "Ministerpräsident" and "mp_bonus" not in W._os_aus()) else 0.0
         if "umfrage_bilanz" not in W._os_aus():
             from . import beliebtheit as _BLv; bil -= min(15.0, _BLv.umfrage_verlust(s, partei))
+    _hoch = amt is not None and "rueckhalt" not in _AUS and rueckhalt(amt) >= RUECKHALT_HOCH   # 199, Herkunft zählt nicht gegen ihn
     def runde(feld):
         st = {p["name"]: 0.0 for p in feld}; ges = 0.0
         for m, an, w in grs:
             best = None; bz = None
             for p in feld:
                 if p is amt: z = zustimmung(p, m, an, s.gruppen_groll.get((f, m, an), 0.0), partei=partei) + bil + mp
-                else: z = zustimmung(p, m, an, 0, p["typ"] == "Strippenzieher", partei=partei)
+                else: z = zustimmung(p, m, an, 0, p["typ"] == "Strippenzieher", partei=partei, ohne_herkunft=_hoch)
                 z += rnd.uniform(-5, 5)
                 if bz is None or z > bz: best, bz = p, z
             st[best["name"]] += w; ges += w

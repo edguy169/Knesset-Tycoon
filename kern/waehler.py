@@ -239,6 +239,18 @@ AMT_START = []
 AMT_LAGER = {}   # nur Messung: Liste -> Lager ("A", "B") nach dem letzten Aufruf
 AMT_KOORD = float(os.environ.get("KT_AMT_KOORD", "3"))   # (S) 2 ist die alte Regel
 AMT_FERN = 0.5   # (S) eine Liste führt ein eigenes Lager, wenn ihr Verhältnis zur stärksten Liste unter der Hälfte von deren Verhältnis zu sich selbst liegt
+AMT_FERN_POL = 0.2   # (S) Abstand der Positionen, ab dem eine Liste der stärksten fern steht (2015 Union 0,61, Yesh Atid 0,31, Gantz 0,24, Kulanu und Yisrael Beiteinu 0,16)
+def _pol_abstand(p, q):
+    """Abstand der Positionen zweier Parteien wie in der Verhandlung (abgeleitet.achsabstand). Fehlt eine Partei dort noch, das
+    Mittel der quadrierten Abstände über die fünf Achsen ohne Gewichte."""
+    import sys as _sys_w
+    A_ = _sys_w.modules.get("abgeleitet")
+    try:
+        if A_ is not None and p in A_.POS and q in A_.POS: return A_.achsabstand(p, q)[0]
+    except Exception: pass
+    pp, pq = M.D["positionen"].get(p), M.D["positionen"].get(q)
+    if not pp or not pq: return 0.0
+    return sum(((pp[a] - pq[a]) / 100.0) ** 2 for a in "SNRWF") / 5.0
 def _lager_mix():
     """Wählermischung je Liste nach Milieus aus der letzten Rechnung (Stimmen, nicht Anteile)."""
     R = getattr(M, "R", None)
@@ -276,14 +288,25 @@ def amt_setzen(sitze, listen=None):
         # sich mit dem Bonus selbst), dann galt die Vereinte Liste als zweites Lager und der Bonus fiel für alle fast weg. Ein Lager
         # führen kann außerdem nur eine Liste, zu der wenigstens eine andere Liste kein negatives Verhältnis hat
         eigen1 = lw(L1, L1)
-        fern = [(k, L) for k, L in wahl if L != L1 and lw(L, L1) < AMT_FERN * eigen1 and any(M_ != L and lw(M_, L) >= 0 for _, M_ in wahl)]
+        # 198 (Entscheidung von Pascal vom 8. Dezember 2026, 17:00 Uhr, Schwelle S). Lager sind politisch, nicht soziologisch. Das
+        # zweite Lager führt die stärkste Liste, deren Positionen der stärksten fern stehen (Abstand der Positionen ab AMT_FERN_POL),
+        # jede andere Liste gehört zu dem Führenden, dem ihre Positionen näher stehen. Abstand wie in der Verhandlung (achsabstand,
+        # nach den Achsgewichten beider Parteien), gemessen an der Partei an der Spitze der Liste. Die Ausnahme bleibt, Listen, deren
+        # Wähler zu beiden Führenden ein negatives Verhältnis haben, gehören zu keinem Lager, und führen kann nur eine Liste, zu der
+        # wenigstens eine andere kein negatives Verhältnis hat. Vorher nach der Wählermischung, 2019 stand so die Arbeitspartei im
+        # Lager des Likud (38 % traditionelle Wähler). Schalter KT_AUS=lager_politisch
+        _pol = "lager_politisch" not in _os_aus()
+        def pa(a, b): return _pol_abstand(listen[a][0], listen[b][0])
+        if _pol: fern = [(k, L) for k, L in wahl if L != L1 and pa(L, L1) >= AMT_FERN_POL and any(M_ != L and lw(M_, L) >= 0 for _, M_ in wahl)]
+        else: fern = [(k, L) for k, L in wahl if L != L1 and lw(L, L1) < AMT_FERN * eigen1 and any(M_ != L and lw(M_, L) >= 0 for _, M_ in wahl)]
         if fern:
             L2 = max(fern)[1]; lager = {L1: "A", L2: "B"}
             for k, L in wahl:
                 if L in lager: continue
                 a, b = lw(L, L1), lw(L, L2)
                 if max(a, b) < 0: continue
-                lager[L] = "A" if a >= b else "B"
+                if _pol: lager[L] = "A" if pa(L, L1) <= pa(L, L2) else "B"
+                else: lager[L] = "A" if a >= b else "B"
             sq = {"A": 0.0, "B": 0.0}; ss = {"A": 0.0, "B": 0.0}
             for k, L in wahl:
                 if L in lager: sq[lager[L]] += k ** AMT_KOORD; ss[lager[L]] += k
