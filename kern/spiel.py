@@ -49,10 +49,7 @@ def _lager_neu(s):
         t = sum(d.values())
         if t > 0 and L in A.WZ: A.WZ[L] = {m: d.get(m, 0.0) / t for m in A.MIL}
     V = regierung._V
-    for f in V.F:
-        for g in V.F:
-            try: V.LAGER[(f, g)] = V.lagerwert(f, g) >= 0
-            except Exception: pass
+    V.lager_neu()   # 207, Lager politisch (vorher Verhältnis der Wählerschaften mindestens 0)
 
 INSTITUTE = 3
 

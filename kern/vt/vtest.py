@@ -28,6 +28,52 @@ def bw(f, g):
     return max(-100, min(100, v))
 BW = {(f, g): bw(f, g) for f in F for g in F}
 LAGER = {(f, g): lagerwert(f, g) >= 0 for f in F for g in F}
+# 207 (Auftrag von Pascal vom 8. Dezember 2026, 19:56 Uhr, Punkt 2). Auch in der Regierungsbildung ist das Lager politisch wie in 198,
+# 203 und 206. Ein Lager führt die Fraktion des amtierenden Ministerpräsidenten, das andere die größte Fraktion außerhalb seiner
+# Koalition. Wo das nicht entscheidet, die größte Fraktion und die größte, deren Positionen ihr fern stehen (ab LAGER_FERN).
+# Klientelparteien führen kein Lager. Jede andere Fraktion steht bei dem Führenden, dem ihre Positionen näher sind, wer mit genau
+# einem der beiden regiert, bei diesem. Fraktionen, deren Wähler beide Führenden ablehnen, gehören zu keinem Lager (untereinander
+# gilt das Verhältnis der Wählerschaften). Gibt es keinen zweiten Führenden, gilt die alte Rechnung nach der Wählermischung.
+# Vorher überall Verhältnis der Wählerschaften mindestens 0. Schalter KT_AUS=lager_regbildung
+_LAGER_POL = "lager_regbildung" not in (_os.environ.get("KT_AUS") or "").split(",")
+LAGER_FERN = 0.2 if "lager_zweiter" in (_os.environ.get("KT_AUS") or "").split(",") else 0.1   # (S) wie AMT_FERN_POL (198, 206)
+LAGER_FUEHR = [None, None]   # nur Messung, die beiden Führenden nach dem letzten Aufruf
+def lager_pol():
+    """Fraktion -> 0, 1 oder None (kein Lager), oder None als Ganzes, wenn es keine zwei Führenden gibt."""
+    fr = sorted((f for f in F if SITZE.get(f, 0) > 0 and TYP.get(HAUPT[f]) != "Klientel"), key=lambda f: -SITZE[f])
+    if len(fr) < 2: return None
+    Wm = sys.modules.get("kern.waehler")
+    kol = list(getattr(Wm, "AMT_KOAL", None) or []) if (Wm is not None and "lager_regierung" not in (_os.environ.get("KT_AUS") or "").split(",")) else []
+    ko = set(kol)
+    def reg(f): return HAUPT[f] in ko
+    c1 = fr[0]; c2 = None
+    if kol and "lager_zweiter" not in (_os.environ.get("KT_AUS") or "").split(","):
+        mp = next((f for f in F if SITZE.get(f, 0) > 0 and (HAUPT[f] == kol[0] or kol[0] in (MITGLIEDER.get(f) or []))), None) if "MITGLIEDER" in globals() else next((f for f in F if SITZE.get(f, 0) > 0 and HAUPT[f] == kol[0]), None)
+        if mp is not None:
+            c2 = next((f for f in fr if f != mp and not reg(f) and lagerwert(f, mp) >= -1.0), None)
+            if c2 is not None: c1 = mp
+    if c2 is None: c2 = next((f for f in fr[1:] if achsabstand(HAUPT[f], HAUPT[c1])[0] >= LAGER_FERN and lagerwert(f, c1) >= -1.0), None)
+    LAGER_FUEHR[:] = [c1, c2]
+    if c2 is None: return None
+    out = {}
+    for f in F:
+        if f == c1: out[f] = 0
+        elif f == c2: out[f] = 1
+        elif lagerwert(f, c1) < 0 and lagerwert(f, c2) < 0: out[f] = None
+        elif reg(f) and reg(c1) != reg(c2): out[f] = 0 if reg(c1) else 1
+        else: out[f] = 0 if achsabstand(HAUPT[f], HAUPT[c1])[0] <= achsabstand(HAUPT[f], HAUPT[c2])[0] else 1
+    return out
+def lager_neu():
+    """Lagertabelle der Regierungsbildung neu rechnen (207), an Ort und Stelle."""
+    lp = lager_pol() if _LAGER_POL else None
+    for f in F:
+        for g in F:
+            try:
+                if lp is None or f == g: LAGER[(f, g)] = (f == g) or lagerwert(f, g) >= 0
+                elif lp[f] is None or lp[g] is None: LAGER[(f, g)] = lp[f] is None and lp[g] is None and lagerwert(f, g) >= 0
+                else: LAGER[(f, g)] = lp[f] == lp[g]
+            except Exception: pass
+lager_neu()
 NEU_GROLL = {"Aryeh Deri|Yair Lapid": 60.0, "Yaakov Litzman|Yair Lapid": 60.0} if "--grolllapid" in sys.argv else {}
 def groll(f, g):
     k = f"{CH[f]['name']}|{CH[g]['name']}"

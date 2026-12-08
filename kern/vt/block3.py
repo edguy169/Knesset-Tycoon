@@ -166,7 +166,7 @@ def strategisch(st):
 # der beiden Lager. Vorher Quadrat über alle Listen. Schalter KT_AUS=schaetzung_lager
 _SCHAETZ_LAGER = "schaetzung_lager" not in (_os.environ.get("KT_AUS") or "").split(",")
 _KOORD = float(_os.environ.get("KT_AMT_KOORD", "3"))
-_SCHAETZ_ALTBONUS = "schaetzung_altbonus" in (_os.environ.get("KT_AN") or "").split(",")
+_SCHAETZ_ALTBONUS = "schaetzung_altbonus" not in (_os.environ.get("KT_AUS") or "").split(",")   # DE, Entscheidung von Pascal vom 8. Dezember 2026, 20:46 Uhr, jetzt Standard
 _LAGER_POL = "lager_listen" not in (_os.environ.get("KT_AUS") or "").split(",")   # 204, Lager beim Ereignis Listen politisch
 def _strategisch_lager(st, drin, top):
     kopf = {L: max(L, key=lambda x: V[x]) for L in st}
@@ -181,7 +181,8 @@ def _strategisch_lager(st, drin, top):
     ss = [sum(v for L, v in drin.items() if lg[L] == g) for g in (0, 1)]
     a = ss[0] ** 2 / ((ss[0] ** 2 + ss[1] ** 2) or 1.0); knapp = 4 * a * (1 - a)
     if _SCHAETZ_ALTBONUS:
-        # Frage DE (Vorschlag, Entscheidung offen, Standard aus, KT_AN=schaetzung_altbonus). Die Stärken beim Ereignis Listen
+        # 208 (DE, Entscheidung von Pascal vom 8. Dezember 2026, 20:46 Uhr, Schalter KT_AUS=schaetzung_altbonus). Beim Ereignis Listen
+        # rechnen die Parteien mit dem heutigen Feld einschließlich neuer Parteien, wie bei CX. Die Stärken beim Ereignis Listen
         # enthalten den halben Bonus für das Amt schon, aber verteilt nach den Chancen, mit denen die Wähler gerade rechnen (aus den
         # letzten Umfragen). Führt inzwischen eine andere Liste das Lager (Gantz zwei Wochen nach der Gründung statt Yesh Atid), zieht
         # die Schätzung den alten halben Bonus je Partei ab und rechnet den vollen nach den neuen Chancen dazu. Sind alte und neue
@@ -383,18 +384,28 @@ def redet(p, q, weit=1.0):
     return all(abs(POS[p][a] - POS[q][a]) <= weit * K("INHFENSTER", 25) for a in "WRSFN" if w(p, a) + w(q, a) >= 5)
 NOT_FENSTER = 2.0   # (S)
 _NAEHE_POL = "naehe_lager" in (_os.environ.get("KT_AN") or "").split(",")
-POL_FERN = 0.2      # (S) wie AMT_FERN_POL bei den Wählern (198)
+_ZWEITER = "lager_zweiter" not in (_os.environ.get("KT_AUS") or "").split(",")   # 206 (Frage DH), wie bei den Wählern
+POL_FERN = 0.1 if _ZWEITER else 0.2      # (S) wie AMT_FERN_POL bei den Wählern (198, 206)
 def pol_lager(x):
-    """200 und 198. Politisches Lager einer Partei beim Ereignis Listen, 0 beim Stärksten, 1 beim Stärksten, dessen Positionen ihm
-    fern stehen (Abstand ab POL_FERN), je nachdem, wem die eigenen Positionen näher stehen. Klientelparteien führen kein Lager."""
+    """200, 198 und 206. Politisches Lager einer Partei beim Ereignis Listen, 0 bei der Partei des amtierenden Ministerpräsidenten,
+    1 bei der stärksten Partei außerhalb seiner Koalition (wo das nicht entscheidet, 0 beim Stärksten und 1 beim Stärksten, dessen
+    Positionen ihm fern stehen), je nachdem, wem die eigenen Positionen näher stehen. Klientelparteien führen kein Lager."""
     k = ("__pol__",)
     if k not in _BC:
         fuehr = [q for q in sorted(P, key=lambda y: -V[y]) if TYP.get(q) != "Klientel"]
         c1 = fuehr[0] if fuehr else None
         # führen kann nur eine Partei, deren Wähler die des Stärksten nicht rundweg ablehnen (Verhältnis ab −1, S)
-        c2 = next((q for q in fuehr[1:] if achsabstand(q, c1)[0] >= POL_FERN and lagerwert(q, c1) >= -1.0), None) if c1 else None
         Wm = sys.modules.get("kern.waehler")
-        ko = set(getattr(Wm, "AMT_KOAL", None) or []) if (Wm is not None and "lager_regierung" not in (_os.environ.get("KT_AUS") or "").split(",")) else set()
+        kol = list(getattr(Wm, "AMT_KOAL", None) or []) if (Wm is not None and "lager_regierung" not in (_os.environ.get("KT_AUS") or "").split(",")) else []
+        ko = set(kol); c2 = None
+        # 206 (DH, Entscheidung von Pascal vom 8. Dezember 2026, 20:46 Uhr). Ein Lager führt die Partei des amtierenden
+        # Ministerpräsidenten, das andere die stärkste Partei außerhalb seiner Koalition. Nur wo das nicht entscheidet, der Stärkste
+        # und der Stärkste, dessen Positionen ihm fern stehen (ab POL_FERN)
+        if _ZWEITER and kol and kol[0] in P:
+            c2 = next((q for q in fuehr if q != kol[0] and q not in ko and lagerwert(q, kol[0]) >= -1.0), None)
+            if c2 is not None: c1 = kol[0]
+        if c2 is None:
+            c2 = next((q for q in fuehr[1:] if achsabstand(q, c1)[0] >= POL_FERN and lagerwert(q, c1) >= -1.0), None) if c1 else None
         _BC[k] = (c1, c2, ko)
     c1, c2, ko = _BC[k]
     if c1 is None or c2 is None: return 0

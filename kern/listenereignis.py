@@ -275,6 +275,7 @@ def _fraktion_fuer(ps, V):
     for x in _V.F:
         _V.BW[(f, x)] = _V.bw(f, x); _V.BW[(x, f)] = _V.bw(x, f)
         _V.LAGER[(f, x)] = A.lagerwert(f, x) >= 0; _V.LAGER[(x, f)] = A.lagerwert(x, f) >= 0
+    _V.lager_neu()   # 207
     A.wr_leeren(); _V.WR[f] = A.wunschressorts(kopf); _V.RANG[f] = sorted(A.RESSORTS, key=lambda r: -_V.WR[f][1][r])
     _V.PRIO[f] = A.prioritaeten(kopf); _V.BED[f] = _V.bedingung(f); _V.BEDS[f] = _V.bedingungen(f)
     return f

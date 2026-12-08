@@ -24,6 +24,7 @@ def setze_sitze(sitze_listen):
     # v337 (50) Kandidaten für die Regierungsbildung sind die zwei größten Fraktionen nach dieser Wahl
     top = sorted((f for f in _V.F if _V.SITZE.get(f, 0)), key=lambda f: -_V.SITZE[f])[:2]
     if len(top) == 2: _V.KANDIDAT.clear(); _V.KANDIDAT.update({f: f for f in top})
+    _V.lager_neu()   # 207, die Führenden der Lager folgen den neuen Sitzen
     _V._MARKS = None; _V._ANG.clear(); _V._MIN.clear()
 
 def _praes(s):
@@ -134,6 +135,7 @@ def neue_fraktion(f, partei, liste, position, stufen, typ, ziel, chef, waehler_m
     for x in V.F:
         V.BW[(f, x)] = V.bw(f, x); V.BW[(x, f)] = V.bw(x, f)
         V.LAGER[(f, x)] = A.lagerwert(f, x) >= 0; V.LAGER[(x, f)] = A.lagerwert(x, f) >= 0
+    V.lager_neu()   # 207
     V.WR[f] = A.wunschressorts(partei); V.RANG[f] = sorted(A.RESSORTS, key=lambda r: -V.WR[f][1][r])
     V.PRIO[f] = A.prioritaeten(partei); V.BED[f] = V.bedingung(f); V.BEDS[f] = V.bedingungen(f)
     FRAKTION_DER_LISTE[liste] = f

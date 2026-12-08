@@ -241,7 +241,14 @@ AMT_LISTEN = {}  # Listen beim letzten Aufruf von amt_setzen
 AMT_KOAL = []    # 203, Parteien der Regierung (zuerst die des Ministerpräsidenten), vom Spielkern gesetzt
 AMT_KOORD = float(os.environ.get("KT_AMT_KOORD", "3"))   # (S) 2 ist die alte Regel
 AMT_FERN = 0.5   # (S) eine Liste führt ein eigenes Lager, wenn ihr Verhältnis zur stärksten Liste unter der Hälfte von deren Verhältnis zu sich selbst liegt
-AMT_FERN_POL = 0.2   # (S) Abstand der Positionen, ab dem eine Liste der stärksten fern steht (2015 Union 0,61, Yesh Atid 0,31, Gantz 0,24, Kulanu und Yisrael Beiteinu 0,16)
+# 206 (DH, Entscheidung von Pascal vom 8. Dezember 2026, 20:46 Uhr, Schwelle S). Ein Lager führt die Partei des amtierenden
+# Ministerpräsidenten, das andere die stärkste Liste außerhalb seiner Koalition. Nur wo das nicht entscheidet (kein amtierender
+# Ministerpräsident im Feld, keine Liste außerhalb der Koalition), führt die stärkste Liste das eine Lager und die stärkste, deren
+# Positionen ihr fern stehen (Abstand ab 0,1, vorher 0,2), das andere. Gemessen v198 (Läufe 0 und 27). Lag Gantz vorn, stand der
+# Likud bei 0,16 bis 0,19 und galt nicht als fern, das zweite Lager führte dann das Jüdische Heim oder die Partei Bennett.
+# Gegenproben 2015 Likud gegen Union, 2019 Likud gegen Gantz, 2021 Likud gegen Lapid. Schalter KT_AUS=lager_zweiter (alte Regel, 0,2)
+_ZWEITER = "lager_zweiter" not in (os.environ.get("KT_AUS") or "").split(",")
+AMT_FERN_POL = 0.1 if _ZWEITER else 0.2   # (S) Abstand der Positionen, ab dem eine Liste der stärksten fern steht (2015 Union 0,61, Yesh Atid 0,31, Kulanu und Yisrael Beiteinu 0,16, Tkuma 0,10, Jüdisches Heim 0,03)
 def _pol_abstand(p, q):
     """Abstand der Positionen zweier Parteien wie in der Verhandlung (abgeleitet.achsabstand). Fehlt eine Partei dort noch, das
     Mittel der quadrierten Abstände über die fünf Achsen ohne Gewichte."""
@@ -300,7 +307,14 @@ def amt_setzen(sitze, listen=None):
         # Lager des Likud (38 % traditionelle Wähler). Schalter KT_AUS=lager_politisch
         _pol = "lager_politisch" not in _os_aus()
         def pa(a, b): return _pol_abstand(listen[a][0], listen[b][0])
-        if _pol: fern = [(k, L) for k, L in wahl if L != L1 and pa(L, L1) >= AMT_FERN_POL and any(M_ != L and lw(M_, L) >= 0 for _, M_ in wahl)]
+        _kol = list(AMT_KOAL) if (_pol and _ZWEITER and "lager_regierung" not in _os_aus()) else []
+        _ko1 = set(_kol); fern = []
+        _Lmp = next((L for k, L in wahl if _kol and _kol[0] in listen[L]), None)   # 206, Liste des amtierenden Ministerpräsidenten
+        if _Lmp is not None:
+            fern = [(k, L) for k, L in wahl if L != _Lmp and listen[L][0] not in _ko1 and any(M_ != L and lw(M_, L) >= 0 for _, M_ in wahl)]
+            if fern: L1 = _Lmp; eigen1 = lw(L1, L1)
+        if fern: pass
+        elif _pol: fern = [(k, L) for k, L in wahl if L != L1 and pa(L, L1) >= AMT_FERN_POL and any(M_ != L and lw(M_, L) >= 0 for _, M_ in wahl)]
         else: fern = [(k, L) for k, L in wahl if L != L1 and lw(L, L1) < AMT_FERN * eigen1 and any(M_ != L and lw(M_, L) >= 0 for _, M_ in wahl)]
         if fern:
             L2 = max(fern)[1]; lager = {L1: "A", L2: "B"}
