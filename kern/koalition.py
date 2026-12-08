@@ -669,6 +669,11 @@ def erweiterung(s):
     from . import waehler as _Wk
     if "erweiterung" in _Wk._os_aus(): return
     koal = tuple(s.regierung.get("koalition") or ())
+    # Berichtigung (8. Dezember 2026, als Frage CU vorgelegt). Wer dieser Regierung schon angehört hat und gegangen ist oder
+    # hinausgeworfen wurde, wird bei der Erweiterung nicht wieder gefragt. Gemessen v178, Lauf 0, der Likud wirft Yisrael Beiteinu
+    # am 24. Dezember 2018 hinaus und nimmt die Partei am 31. Dezember über die Erweiterung wieder auf, im Februar und Juli 2019
+    # noch einmal. Schalter KT_AUS=erw_sperre
+    s.regierung.setdefault("alle_partner", set()).update(koal)
     if not koal or s.regierung.get("minderheit") or s.regierung.get("tolerierer"): return
     t = s.termine.get("knesset")
     if t is not None and s.datum >= t - datetime.timedelta(weeks=16): return
@@ -706,6 +711,7 @@ def nachverhandlung(s, erweitern=False, ohne=None):
     halter0 = {r: (h if h != ohne or ohne is None else None) for r, h in (s.regierung.get("ressorts") or {}).items()}
     for r in GZ.A.RESSORTS: halter0.setdefault(r, kopf)
     aussen = [f for f in V.F if f not in koal and sz.get(f, 0) and f not in tol and f != ohne]
+    if erweitern and "erw_sperre" not in _MIb_aus(): aussen = [f for f in aussen if f not in (s.regierung.get("alle_partner") or ())]
     ks = sum(sz.get(x, 0) for x in koal)
     vd = getattr(s, "verdeckt_regierung", None); fest = dict(vd[1]) if (vd and s.datum < vd[0] + datetime.timedelta(days=182)) else {}
     versucht = s.__dict__.setdefault("erw_versucht" if erweitern else "nv_versucht", {})
@@ -1051,7 +1057,8 @@ def woche(s, neuwahl):
         # v337 (H) Auflösung durch den Ministerpräsidenten bei wackelnder Mehrheit
         # wackelnd heißt, ohne die Partner auf Stufe 3 oder 4 gibt es keine Mehrheit mehr (Doc Neuwahlanreiz)
         wackelt = sum(sz.get(x, 0) for x in koal if x == koal[0] or x not in s.zufrieden or stufe(s.zufrieden[x], _V.CH[x]["typ"]) < 3) < 61
-        _breiter = s.anreiz.get(koal[0], 0) > 10 and getattr(s, "anreiz_breiter", None) == s.anreiz.get(koal[0]) and "neuwahl_breiter" not in _MIb_aus()   # 186 (CO b)
+        _schon = bool(getattr(s, "neuwahl_ab", None)) and s.neuwahl_ab[1] == s.termine.get("knesset")   # die Neuwahl ist schon beschlossen
+        _breiter = s.anreiz.get(koal[0], 0) > 10 and getattr(s, "anreiz_breiter", None) == s.anreiz.get(koal[0]) and "neuwahl_breiter" not in _MIb_aus() and not _schon   # 186 (CO b)
         if (wackelt or _breiter) and s.anreiz.get(koal[0], 0) > 10:
             rot = getattr(s, "rotation", None)
             if not (rot and rot["erster"] != koal[0] and rot["zweiter"] == koal[0] and s.anreiz.get(rot["erster"], 0) <= 10):   # Veto des Ministerpräsidenten
