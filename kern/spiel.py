@@ -86,6 +86,18 @@ def umfrage(s, befragte=500):
     for m, (wa, bet) in mil.items():
         n = sum(R["wb"] * R["anteile"][m] for R in waehler.M.D["regionen"].values())
         for L, a in wa.items(): s.wahl_milieu.setdefault(L, {})[m] = a * n * bet
+    # Änderung 179 (Vorschlag CI, kritisch, wirkt nur mit KT_AN=lager_partei). Wählermischung je Partei, für das Ereignis Listen. Dort
+    # verhandeln Parteien, bisher galt für jeden Partner einer gemeinsamen Liste die Mischung der ganzen Liste
+    s.wahl_milieu_partei = {}
+    try:
+        sp_ = waehler.M.R.get("share_P"); D_ = waehler.M.D
+        if sp_ is not None and sp_.shape[1] == len(waehler.PARTEIEN):
+            for g, (m, a_) in enumerate(waehler._mm.GRUPPEN):
+                x_ = D_["anteile"][m].get(a_, 0.0) * D_["beteiligung"][m].get(a_, 1.0) * sum(R["wb"] * R["anteile"][m] for R in D_["regionen"].values())
+                for j, q in enumerate(waehler.PARTEIEN):
+                    v_ = x_ * float(sp_[g, j])
+                    if v_ > 0: s.wahl_milieu_partei.setdefault(q, {})[m] = s.wahl_milieu_partei.get(q, {}).get(m, 0.0) + v_
+    except Exception: s.wahl_milieu_partei = {}
     _lager_neu(s)   # v338 (Lücke 267)
     # Zu jedem Termin erscheinen Umfragen von 3 Instituten mit je 500 Befragten, jede mit eigenem Fehler (S, Entscheidung vom
     # 5. Dezember 2026). Die Wähler richten sich nach dem Schnitt der letzten 3 Termine, also aus 9 Umfragen. Ein einzelner

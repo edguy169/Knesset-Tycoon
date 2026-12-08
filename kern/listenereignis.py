@@ -33,6 +33,15 @@ def einstellen(s, V):
             if B.WZK[p] is None:
                 A.WZ[p] = {m: (1.0 / len(A.ZIEL.get(p, [m])) if m in A.ZIEL.get(p, []) else 0.0) for m in A.MIL}; B.WZK[p] = p
         B.CH[p] = _chef(s, p)
+    # Änderung 179 (Vorschlag CI, kritisch, nur mit KT_AN=lager_partei). Beim Ereignis Listen verhandeln Parteien. Lager, Ärger der
+    # Wähler und Grundwert des Beziehungswerts folgen hier den Wählern der Partei selbst, nicht denen der Liste, auf der sie zuletzt
+    # stand. Otzma galt über die Liste mit Yachad als zu 64 % ultraorthodox (Lagerwert zu Tkuma −0,01, kein Lager, kein Auslöser)
+    import os as _osl
+    if "lager_partei" in (_osl.environ.get("KT_AN") or "").split(","):
+        wp = getattr(s, "wahl_milieu_partei", None) or {}
+        for p in B.P:
+            d = wp.get(p) or {}; t_ = sum(d.values())
+            if t_ > 0: A.WZ["P:" + p] = {m: d.get(m, 0.0) / t_ for m in A.MIL}; B.WZK[p] = "P:" + p
     B.BW.clear(); B.BW.update({(p, q): B.bw(p, q) for p in B.P for q in B.P})
     # v338 (Lücke 274) Beziehungswert ist Grundwert plus Gedächtnis, auch beim Ereignis Listen (Gedächtnis der Fraktionen)
     from .politiker import FRAKTION_DER_PARTEI as _FPg
