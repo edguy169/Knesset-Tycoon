@@ -1193,16 +1193,24 @@ KZ_GEWICHT = {"wohnen": {"Säkulares Zentrum": 1, "Säkulare Peripherie": 1, "Tr
               "sicherheit": {m: (0.5 if "kz_achse" in (os.environ.get("KT_AUS") or "").split(",") else (0.5 if W.M.D["gewichte"].get(m, {}).get("S", 0) >= 30 else (0.25 if W.M.D["gewichte"].get(m, {}).get("S", 0) >= 20 else 0.0))) for m in MIL},
               "versorgung": {"Säkulares Zentrum": 0.5},
               "uni": {"Säkulares Zentrum": 0.5}}   # v338 (Lücke 255) Protest wegen der Universitäten
+_DRUCK_MEMO = {}   # Laufzeit: gleiches Ergebnis, der Schlüssel enthält alle Eingangswerte der Rechnung
 def druck_milieu(s, m):
     L = s.land; reg = W.M.D["regionen"]
+    uni = _d(-60 * verhaeltnis(s, "Hochschulbudget") ** 0.5 * faktor(s, "Studiengebühren", 1, "leicht"), -50, -30)   # v338 (Lücke 255) wie in druck
+    hw, hl = hasattr(s, "wohnpreis"), hasattr(s, "lage")
+    key = (m, tuple([(v["wb"], v["anteile"][m]) for v in reg.values()]), tuple(s.wohnpreis.items()) if hw else None, L["inflation"], L["arbeitslos"], s.armut[m], s.gewalt[m], tuple(s.lage.items()) if hl else None, L["versorgung"], uni)
+    d = _DRUCK_MEMO.get(key)
+    if d is not None: return dict(d)
     def regdruck(werte, ab, voll):
         w = sum(reg[r]["wb"] * reg[r]["anteile"][m] for r in werte); 
         return sum(reg[r]["wb"] * reg[r]["anteile"][m] * _d(werte[r], ab, voll) for r in werte) / w if w else 0.0
-    wp = {r: s.wohnpreis[r] / WOHNPREIS0[r] for r in s.wohnpreis} if hasattr(s, "wohnpreis") else {}
-    return {"wohnen": regdruck(wp, 0.9, 1.2) if wp else 0.0, "inflation": _d(L["inflation"], 3, 8), "arbeitslos": _d(L["arbeitslos"], 6, 10),
-            "armut": _d(s.armut[m] - ARMUT0[m], 2, 8), "gewalt": _d(s.gewalt[m], 2, 7),
-            "sicherheit": regdruck(s.lage, 30, 70) if hasattr(s, "lage") else 0.0, "versorgung": _d(-L["versorgung"], -50, -30),
-            "uni": _d(-60 * verhaeltnis(s, "Hochschulbudget") ** 0.5 * faktor(s, "Studiengebühren", 1, "leicht"), -50, -30)}   # v338 (Lücke 255) wie in druck
+    wp = {r: s.wohnpreis[r] / WOHNPREIS0[r] for r in s.wohnpreis} if hw else {}
+    d = {"wohnen": regdruck(wp, 0.9, 1.2) if wp else 0.0, "inflation": _d(L["inflation"], 3, 8), "arbeitslos": _d(L["arbeitslos"], 6, 10),
+         "armut": _d(s.armut[m] - ARMUT0[m], 2, 8), "gewalt": _d(s.gewalt[m], 2, 7),
+         "sicherheit": regdruck(s.lage, 30, 70) if hl else 0.0, "versorgung": _d(-L["versorgung"], -50, -30), "uni": uni}
+    if len(_DRUCK_MEMO) > 4000: _DRUCK_MEMO.clear()
+    _DRUCK_MEMO[key] = d
+    return dict(d)
 
 def proteste_kennzahlen(s, rnd):
     for m in MIL:
