@@ -857,9 +857,21 @@ def bindung_nach_wahl(listen, ohne_sitz=()):
 # Shas, Abspaltung Yishais (Yachad, 15. Dezember 2014), Video von Rabbi Ovadia Yosef gegen Deri (22. Dezember) und Deris Rücktritt
 # (29. Dezember, vom Rat abgelehnt), in den Umfragen bis auf 5 Sitze. Schalter KT_AUS=startlast
 STARTLAST = {"Yisrael Beiteinu": "Korruptionsfall vom 24. Dezember 2014", "Shas": "Abspaltung Yishais, Video und Rücktritt Deris im Dezember 2014"}
+# Frage DJ (Vorschlag, Entscheidung offen, Standard aus, KT_AN=rest_wahl). Zwei Ausgangswerte sind kein Rest der Stimmung im Wahlkampf
+# und klingen deshalb nicht mit der Zeit ab, sie halbieren sich mit jeder Knessetwahl (Regel aus v337). Shas, die Ursache der Altlast
+# lebt im Spiel weiter (Yachad hält die Wähler Yishais, klingt der Abzug ab, holt Shas dafür Wähler des Likud). Kulanu, zum Start
+# vier Monate alt, der Abzug steht für das, was das Modell an einer neuen Partei nicht erklärt. Gemessen v198 gegen echte Umfragen
+# (2. Halbjahr 2018, 24 Läufe ohne Wahl), Shas 10,2 Sitze (echt 4), Kulanu 10,0 (echt 6), Likud 22,7 (echt 32)
+REST_WAHL = {"Shas", "Kulanu", "Yachad"} if "rest_wahl" in (os.environ.get("KT_AN") or "").split(",") else set()
+# Dazu (Frage DJ, derselbe Schalter). Eine Partei, die zum Start jünger als ein Jahr ist, trägt wie jede neue Partei den Rest ihres
+# Neuheitsbonus (Bekanntheit und Ansehen des Gründers, Halbwertszeit NEU_HALB). Er steckt im geeichten Ausgangswert und klingt ab,
+# der Abzug dahinter bleibt. (Ü) Kulanu, gegründet am 27. November 2014, Yachad am 15. Dezember 2014. Erwartung im Doc (Abschluss),
+# Absturz von Kulanu bis April 2019 (echt 7,5 auf 3,5 %, in Umfragen ab 2016 6 bis 7 Sitze)
+NEU_START = {"Kulanu": 110, "Yachad": 92}   # Alter in Tagen am Wahltag, 17. März 2015
+NEU_START_GESETZT = [False]
 def ausgangswert_halbieren():
     """v337 (Lücke 2) Der Ausgangswert halbiert sich mit jeder Knessetwahl. 171, eine Altlast aus den Startdaten nicht."""
-    frei = set() if "startlast" in _os_aus() else set(STARTLAST)
+    frei = (set() if "startlast" in _os_aus() else set(STARTLAST)) - REST_WAHL
     for k in PARTEI_ASC:
         if k not in frei: PARTEI_ASC[k] *= 0.5
     for k in ASC_START:
@@ -874,13 +886,22 @@ def ausgangswert_zeit(wochen=1.0):
     der Wahl 2015 von 24 auf etwa 15 Sitze und blieb dort, ohne dass eine Wahl dazwischen lag."""
     f = 0.5 ** (wochen / 52.0 / ASC_HALB_JAHRE)
     for d in (PARTEI_ASC, ASC_START, START_VERSATZ):
-        for k in d: d[k] *= f
+        for k in d:
+            if k not in REST_WAHL: d[k] *= f
+    if REST_WAHL and not NEU_START_GESETZT[0]:
+        NEU_START_GESETZT[0] = True
+        for k, tage in NEU_START.items():
+            c = CHEF_BEIM_START.get(k)
+            if k in REST_WAHL and k in PARTEI_ASC and c:
+                nb = neuheitsbonus(c[1], c[2]) * 0.5 ** (tage / 365.0 / NEU_HALB)
+                if nb > 0: NEU_REST[k] = nb
     if NEU_REST:
         # der Neuheitsbonus klingt mit seiner eigenen Halbwertszeit ab (im Standard dieselbe, dann ändert sich nichts)
         fn = 0.5 ** (wochen / 52.0 / NEU_HALB)
         for k in list(NEU_REST):
             if k not in PARTEI_ASC: NEU_REST.pop(k); continue
-            if fn != f: PARTEI_ASC[k] += NEU_REST[k] * (fn - f)
+            if k in REST_WAHL: PARTEI_ASC[k] += NEU_REST[k] * (fn - 1.0)   # Frage DJ, der Rest dahinter bleibt
+            elif fn != f: PARTEI_ASC[k] += NEU_REST[k] * (fn - f)
             NEU_REST[k] *= fn
 
 _alt_setze_listen = setze_listen

@@ -238,6 +238,10 @@ def _nach_wahl(s, anteile):
     waehler.M.R = _R_b
     # Mit dem Schalter asc_zeit (aus) gilt wieder die alte Regel, Halbierung je Wahl. Sonst klingt der Ausgangswert in woche mit der Zeit ab
     if getattr(s, "wahlen_gezaehlt", 0) >= 1 and "asc_halb" not in AUS and "asc_zeit" in AUS: waehler.ausgangswert_halbieren()   # Testschalter asc_halb
+    if getattr(s, "wahlen_gezaehlt", 0) >= 1 and waehler.REST_WAHL and "asc_zeit" not in AUS:   # Frage DJ (Variante, aus), diese Werte halbieren sich mit der Wahl statt mit der Zeit
+        for _d in (waehler.PARTEI_ASC, waehler.ASC_START, waehler.START_VERSATZ):
+            for _k in _d:
+                if _k in waehler.REST_WAHL: _d[_k] *= 0.5
     # v338 (Lücke 9) Sitze je Partei für den Bedeutungsverlust, gescheitert ist, wer allein mit mindestens 1,5 % antrat (S)
     from . import buendnis
     s.sitze_hist = getattr(s, "sitze_hist", []) + [dict(s.sitze_parteien)]   # (S) Bezug sind nur Wahlen im Spiel, 2013 zählt nicht

@@ -1,5 +1,87 @@
 # Bericht Fable v23 (7. Dezember 2026, Folgeauftrag zu Bericht v22, Zwischenbericht, wird nach jedem Schritt fortgeschrieben)
 
+## Stand 8. Dezember, 21:45 Uhr (Antworten von 20:46 Uhr, v199 gemessen, v200 läuft)
+
+Gebaut und im Standard sind 206 (DH in deiner Fassung), 207 (Lager in der Regierungsbildung politisch), 208 (DE), 209 (DI), 202 in der neuen Fassung (DG) und 210 (Lager in den Städten politisch). Feste Tests grün. v199 misst 206 bis 209, v200 läuft mit 202 neu und 210 dazu.
+
+### Das Kritische zuerst
+
+1. v199 ist in der Summe nicht besser als v198. 13 Werte außerhalb des Bands (vorher 11), frühe Wahlen wieder 10 von 28 (rot, vorher 7), Regierung ohne Likud 17 Läufe (vorher 10), Likud an der ersten Wahl 2019 Mitte 24,5 (vorher 26,5), Dauer 1311 Sekunden (über 20 Minuten, also rot, ich habe während des Laufs Messskripte laufen lassen, v200 läuft ohne). Besser sind die Liste Gantz mit Yesh Atid (16 Läufe, 15 mit Gantz vorn, vorher 10 und 5) und Yisrael Beiteinu. Ich habe vier Änderungen in einem Lauf gemessen, die Wirkung der einzelnen ist damit nicht getrennt. Zwischen zwei Verläufen liegen etwa 3 Werte Zufall.
+2. DI erfüllt die Gegenprobe nur halb. Yisrael Beiteinu holt allein jetzt 4 bis 8 Sitze (Mitte 5, wie echt) und steht in den Umfragen 2018 bei 6,5 Sitzen (vorher 5,6), fehlt aber weiter in 7 Läufen. Die Russischsprachigen wählen auch mit dem Flügel von 20 % zu rund 40 % Mitte-links, sobald Gantz antritt. Der Flügel war nicht die Ursache. Auch der Hauptflügel wählt Mitte, weil das Milieu Religion so schwer gewichtet wie Sicherheit (je 30) und der Likud bei Religion außerhalb seiner Spanne liegt. Frage DK unten.
+3. Punkt 2 ist gemessen, das Ergebnis ist klar. Dem Likud fehlen in den Umfragen 2018 rund 9 Sitze, sie stehen bei Shas (plus 6) und Kulanu (plus 4). Frage DJ unten.
+4. Neu aufgefallen, noch nicht behoben. Gemeinsame Listen von UTJ mit dem Jüdischen Heim oder dem Likud (22 Listen in 174 Wahlen, in v193 schon 25), Kulanu auf Listen mit Yesh Atid oder Gantz (30, in v198 7), Kulanu mit 39 Sitzen als Partei des Ministerpräsidenten (1 Lauf).
+
+### v199 gegen v198
+
+| Größe | v198 | v199 |
+|---|---|---|
+| Werte außerhalb des Bands | 11 | 13 |
+| Frühe Wahl bis Mitte 2018, Block ab 61 | 7 von 28 | 10 von 28 (rot) |
+| Liste Gantz mit Yesh Atid, Läufe (davon Gantz vorn) | 10 (5) | 16 (15) |
+| Gantz allein, Läufe | 7 | 5 |
+| Mittepartei über 30 (Läufe) | 3 | 4 |
+| Likud erste Wahl 2019, Mitte (echt 35) | 26,5 | 24,5 |
+| Yisrael Beiteinu allein, Sitze | 4 bis 8, Mitte 4 bis 5 | 4 bis 8, Mitte 5 |
+| Yisrael Beiteinu allein unter der Hürde (Läufe) | 8 | 7 |
+| Regierung ohne Likud | 10 | 17 |
+| Netanyahu gestürzt | 0 | 3 |
+| Läufe mit 4 oder mehr Wahlen 2019 bis 2022 | 1 | 3 |
+| Likud wirft Yisrael Beiteinu hinaus, bis 2018 (alle Läufe) | 5 | 12 |
+| Dauer in Sekunden | 1170 | 1311 |
+
+### Punkt 2, Grundwert des Likud gegen echte Wahldaten
+
+Quellen. Amtliche Ergebnisse je Ort 2015 und April 2019 (Zentrale Wahlkommission), Umfragen 2016 bis 2019 (Wikipedia), Links in uebergabe/quellen_antworten_8_dezember.md, Skripte in uebergabe/diag/echt.
+
+Echt, 2015 auf April 2019, Anteile an den gültigen Stimmen.
+
+| Ort | Likud | Kulanu | Nationalreligiöse Familie | Shas | Yisrael Beiteinu | Mitte-links |
+|---|---|---|---|---|---|---|
+| Land | 23,4 auf 26,5 | 7,5 auf 3,5 | 9,7 auf 9,7 | 5,7 auf 6,0 | 5,1 auf 4,0 | 31,4 auf 35,9 |
+| Entwicklungsstädte (9 Orte) | 37,8 auf 44,0 | 7,6 auf 4,2 | 14,2 auf 11,4 | 14,7 auf 14,8 | 9,2 auf 6,9 | 11,3 auf 12,7 |
+| Be'er Scheva | 37,7 auf 43,0 | 8,8 auf 3,9 | 11,0 auf 11,7 | 6,4 auf 6,0 | 12,1 auf 9,5 | 21,2 auf 23,3 |
+| Rischon, Petach Tikwa, Netanja | 30,4 auf 34,5 | 10,7 auf 4,9 | 9,9 auf 9,9 | 5,3 auf 5,6 | 7,1 auf 6,0 | 32,8 auf 35,6 |
+| Tel Aviv-Jaffa | 18,2 auf 19,3 | 6,9 auf 2,4 | 4,5 auf 5,1 | 3,9 auf 3,2 | 2,1 auf 1,4 | 58,9 auf 65,0 |
+| Siedlungen (7 Orte) | 18,2 auf 19,3 | 0,8 auf 0,4 | 76,6 auf 75,7 | 0,8 auf 1,2 | 1,5 auf 0,8 | 0,7 auf 1,5 |
+
+Deine Vermutung stimmt für Kulanu, nicht für die Nationalreligiösen. Kulanu verlor überall die Hälfte, der Likud gewann vor allem in der Peripherie. Die nationalreligiöse Familie hielt ihren Stimmenanteil genau, sie holte nur 5 Sitze, weil 6 Punkte unter der Hürde blieben (Neue Rechte 3,22 %, Zehut 2,74 %).
+
+Umfragen, Spiel (v198, Mittel aus 24 Läufen ohne Wahl bis Ende 2018) gegen echt, Sitze.
+
+| Halbjahr | | Likud | Yesh Atid | Union | Vereinte Liste | Kulanu | Jüdisches Heim | Shas | UTJ | Yisrael Beiteinu | Meretz |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| 2016, zweites | Spiel | 26,4 | 17,7 | 15,2 | 13,7 | 9,6 | 10,9 | 9,0 | 6,2 | 4,8 | 5,7 |
+| | echt | 24 | 25 | 10,5 | 13 | 7 | 11,5 | 6 | 7 | 9 | 6,5 |
+| 2017, erstes | Spiel | 25,0 | 18,6 | 14,3 | 13,5 | 9,4 | 10,7 | 9,6 | 6,2 | 5,4 | 6,5 |
+| | echt | 27 | 24 | 13 | 12 | 7 | 11 | 6 | 7 | 6 | 6 |
+| 2018, zweites | Spiel | 22,7 | 19,8 | 12,7 | 14,7 | 10,0 | 11,1 | 10,2 | 5,7 | 5,6 | 5,9 |
+| | echt | 32 | 18 | 12 | 12 | 6 | 10 | 4 | 7 | 6 | 6 |
+
+Echt stieg der Likud von 24 auf 32, im Spiel fällt er von 26 auf 23. Echt fiel Shas von 6 auf 4 und Kulanu von 7 auf 6, im Spiel steigt Shas von 9 auf 10 und Kulanu bleibt bei 10. Alle anderen Parteien liegen 2018 auf 1 bis 2 Sitze richtig (echt kommt Orly Levy mit 6 Sitzen dazu).
+
+Ursache gemessen (uebergabe/diag/eich_bindung.py). Ohne Ausgangswert gibt das Modell Shas 10,1 % (echte Wahlabsicht vor der Wahl 2015 6,1) und Kulanu 10,6 % (7,2). Beide treffen 2015 nur über einen Abzug (Shas minus 1,14, Kulanu minus 1,02). Seit der Ausgangswert in einem Jahr abklingt, stehen beide ab 2016 dort, wo das Modell sie sieht. Für die Union passt das Abklingen (echt von 24 auf 12 Sitze in den Umfragen), für Shas und Kulanu nicht.
+
+Geprüft und verworfen als Hauptursache. Das Ansehen Netanyahus kostet den Likud vor der Wahl 2019 0 bis 1,5 Punkte (uebergabe/diag/likud_ansehen_wirkung.py, 3 Läufe), der Teil aus den Verfahren höchstens 0,8. Die Sammlung am Wahltag ist so stark wie echt (im Spiel plus 6 Punkte, echt von 28,5 Sitzen in den letzten Umfragen auf 35).
+
+### Fragen
+
+| Frage | Worum es im Spiel geht | Vorschlag |
+|---|---|---|
+| DJ | Shas und Kulanu stehen ab 2016 in den Umfragen 4 bis 6 Sitze zu hoch, der Likud entsprechend zu tief. Beide trafen 2015 ihr Ergebnis nur über einen Abzug, der seit dem Abklingen des Ausgangswerts nach einem Jahr weg ist | Zwei Abzüge klingen nicht mit der Zeit ab, sie halbieren sich mit jeder Wahl. Bei Shas, weil die Ursache im Spiel weiterlebt (Yachad hält die Wähler Yishais). Bei Kulanu, weil die Partei zum Start vier Monate alt war. Sie bekommt wie jede neue Partei ihren Neuheitsbonus, der in sechs Monaten zur Hälfte weg ist, der Abzug dahinter bleibt. Rechnung für Kulanu, nach einem Jahr etwa 5 % statt 7,5 %, das ist der Absturz, den das Doc erwartet. Gebaut hinter Schalter, aus, ich messe es als Variante v201 |
+| DK | Russischsprachige wählen im Spiel zu 11 bis 15 % den Likud (echt 2015 29 %, April 2019 27 %) und zu rund 40 % Mitte-links (echt 15 % Blau-Weiß). Grund ist das Gewicht der Religion (30, so viel wie Sicherheit), der Likud fällt damit bei vielen aus der Vorauswahl | Gewichte des Milieus Sicherheit 40, Nation 20, Religion 15 (statt 30, 15, 30), Wirtschaft und Freiheit bleiben. In der Probe wählen sie dann zu 26 % den Likud, zu 25 % Yisrael Beiteinu, zu 20 % Yesh Atid, zu 15 % Kulanu. Mit Religion 20 ändert sich fast nichts (Likud 15 %), die Schwelle liegt bei der Nebenachse. Religion würde für das Milieu zur Randachse, Zivilehe und Konversion bleiben Kerninteressen. Ändert Startdaten, deshalb nur als Frage |
+
+### Punkt 5, DG
+
+Geprüft. Die Kennzahlen der Wirtschaft (Wohnen, Inflation, Arbeitslosigkeit, Armut) stehen schon nur bei Milieus, die Wirtschaft mindestens als Nebenachse gewichten. Nur die Sicherheit galt für alle Milieus gleich. Umgebaut. Das Gewicht folgt jetzt dem Gewicht der Achse Sicherheit im Milieu, Kernachse 0,5 (Säkulare Peripherie, Traditionelle, Nationalreligiöse, Russischsprachige), Nebenachse 0,25 (arabische Bürger, Drusen), Randachse 0 (Säkulares Zentrum, Ultraorthodoxe). Keine Ausnahme für ein Milieu mehr. Messung mit v200.
+
+### Punkt 3, DH, Gegenproben
+
+2015 Likud gegen Union erfüllt (Start, Lager Likud, Kulanu, Jüdisches Heim, Shas, Yisrael Beiteinu, UTJ gegen Union, Yesh Atid, Meretz, Vereinte Liste ohne Lager, erste Regierung wie echt). 2019 Likud gegen Gantz, in v199 entsteht die Liste Gantz mit Yesh Atid in 16 Läufen, 15 davon mit Gantz vorn. 2021 Likud gegen Lapid ist durch die Regel gedeckt (wer mit dem Ministerpräsidenten regiert, führt das andere Lager nicht), in den Läufen kam die Lage noch nicht so vor, dass ich sie zählen kann.
+
+### Rauswürfe (Punkt 6)
+
+Gemessen an Lauf 4 (uebergabe/diag/rauswurf.py). Der Likud wirft Yisrael Beiteinu im Juli 2017 hinaus, weil die Partei auf Stufe 3 unzufrieden ist und die Regierung ohne sie 61 Sitze behält (Regel Übergang, S). Die Abzüge davor. Ermittlung gegen Netanyahu minus 10, überstimmt minus 10, Ärger der Basis minus 5. Einen Monat später will der Likud selbst Neuwahlen (Anreiz 103, sein Lager steht in den Umfragen weit über den 61 Sitzen der Regierung) und wirft dafür auch UTJ hinaus. Das Muster gibt es echt (Lieberman geht im November 2018, die Regierung hat 61 Sitze, Auflösung im Dezember), im Spiel kommt es ein bis zwei Jahre zu früh, und echt ging der Partner selbst. Vorschlag folgt nach v200.
+
 ## Stand 8. Dezember, 20:45 Uhr (Antworten von 19:56 Uhr, Standard v198)
 
 Standard ist jetzt v198 (36 Läufe, 1170 Sekunden, feste Tests grün, Commit a03d6aa). Neu darin sind 202 (Ultraorthodoxe protestieren nicht wegen der Sicherheitslage, Frage DG), 203 (Lager mit Regierung), 204 (Lager beim Ereignis Listen politisch) und 205 (Herausforderer nur mit echter Chance).

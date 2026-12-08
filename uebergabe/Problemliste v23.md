@@ -1,6 +1,23 @@
-# Problemliste v23 (Stand 8. Dezember 2026, 20:45 Uhr, Standard v198, 36 Läufe, 1170 Sekunden)
+# Problemliste v23 (Stand 8. Dezember 2026, 21:45 Uhr, letzter gemessener Stand v199, 36 Läufe, 1311 Sekunden mit fremder Last, v200 läuft)
 
-## Kritisch (Stand 20:45 Uhr)
+## Kritisch (Stand 21:45 Uhr)
+
+| Nr | Problem | Zahl (v199) | Ursache, gemessen | Stand |
+| --- | --- | --- | --- | --- |
+| 1 | Likud ab 2019 | Mitte 24,5, 23, 18, 18,5, 2022 18 (echt 35, 32, 36, 30, 32) | in den Umfragen 2018 fehlen 9 Sitze, sie stehen bei Shas (plus 6) und Kulanu (plus 4). Beide treffen 2015 nur über einen Abzug, der in einem Jahr abklingt | Frage DJ, Variante v201 |
+| 2 | Russischsprachige | Likud 11 bis 15 % (echt 27 bis 29), Mitte-links rund 40 % (echt 15 bis 20) | Gewicht der Religion 30, Likud fällt aus der Vorauswahl. Der Flügel (DI) war nicht die Ursache | Frage DK |
+| 3 | Fünf Wahlen 2019 bis 2022 | 2 Läufe, sonst meist 1 bis 2 Wahlen | kein Patt | offen, nach 1 |
+| 4 | Mittepartei über 30 | 4 von 36 | Liste Gantz mit Yesh Atid jetzt in 16 Läufen, bleibt meist unter 30 | hängt an 1 und 2 |
+| 5 | Frühe Wahl bis Mitte 2018 | 10 von 28 (rot) | Likud wirft unzufriedene Partner hinaus (Yisrael Beiteinu 12 mal, UTJ 5, Shas 4), danach will er selbst Neuwahlen | v200 (DG neu), dann Vorschlag |
+| 6 | Arabische Listen | 12, 12, 13,5, 14, 2026 14 (echt 10, 15, 10, 10, 19) | wie bisher | offen |
+| 7 | Absurde Listen | UTJ mit Jüdischem Heim oder Likud 22, Kulanu mit Yesh Atid oder Gantz 30, Likud auf gemeinsamer Liste 68 von 174 Wahlen | noch nicht gemessen | als Nächstes |
+| 8 | Regierung ohne Likud | 17 von 36 | noch nicht gemessen (207 oder 206) | messen |
+| 9 | Dauer | 1311 s (rot) | Messskripte liefen nebenher | v200 läuft ohne |
+| 10 | Startwahl | Block 60 bis 62 in 34 von 36 | | ok |
+| 11 | Auffälliges aus einzelnen Läufen | Urteil nach dem Tod, Netanyahu als Chef von Yisrael Beiteinu, Kulanu 39 Sitze | noch nicht gemessen | prüfen |
+
+
+## Kritisch (Stand 20:45 Uhr, zum Vergleich)
 
 | Nr | Problem | Zahl (v198) | Ursache, gemessen | Stand |
 | --- | --- | --- | --- | --- |

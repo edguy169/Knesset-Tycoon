@@ -31,6 +31,20 @@ def _chef(p):
         ch = _PO.chef(s, p)
         if ch: return {"typ": ch["typ"], "anteil": ch["anteil"], "nachtragend": ch.get("nachtragend", "normal"), "name": ch["name"]}
     return A.D["CHEFS"].get(p) or CHEFS.get(p) or D["CHEFS"].get(p) or {"typ": "Loyalist", "anteil": "prinzipientreu"}
+def lager_gleich(p, q):
+    """210 (Auftrag von Pascal vom 8. Dezember 2026, 19:56 Uhr, Punkt 2). Auch in den Städten ist das Lager politisch, zwei
+    Parteien stehen im selben Lager, wenn ihre Fraktionen es in der Regierungsbildung tun (207, Tabelle der Lager im Land). Hat eine
+    der beiden keine Fraktion im Land (örtliche Liste), gilt das Verhältnis der Wählerschaften wie bisher. KT_AUS=lager_stadt"""
+    if p == q: return True
+    import os as _os_k
+    if "lager_stadt" not in (_os_k.environ.get("KT_AUS") or "").split(","):
+        try:
+            from .politiker import FRAKTION_DER_PARTEI as _FP
+            from .regierung import _V
+            fp, fq = _FP.get(p), _FP.get(q)
+            if fp is not None and fq is not None and (fp, fq) in _V.LAGER: return fp == fq or bool(_V.LAGER[(fp, fq)])
+        except Exception: pass
+    return lagerwert(p, q) >= 0
 def lagerwert(p, q):
     a, b = _wz(p), _wz(q)
     # Laufzeit: Glieder mit Anteil 0 tragen genau 0 bei und werden übersprungen, Reihenfolge und Ergebnis bleiben gleich
@@ -72,7 +86,7 @@ class Rat:
         self.H = {u: max(self.M[u], key=lambda p: sitze.get(p, 0)) for u in self.U}
         self.kopf = [u for u in self.U if kopf in self.M[u]][0] if kopf else None
     def BW(self, u, v): return bw(self.H[u], self.H[v])
-    def lager(self, u, v): return u == v or lagerwert(self.H[u], self.H[v]) >= 0
+    def lager(self, u, v): return u == v or lager_gleich(self.H[u], self.H[v])   # 210, Lager politisch
     def aerger(self, u, andere):
         zs = _wz(self.H[u]); s = 0.0
         for q in andere:
@@ -460,7 +474,7 @@ def listen_kommunal(s, r, v, n):
         akt = [ps for ps in (getattr(s, "listen", None) or W._START_LISTEN).values() if len(ps) > 1]
         nat = next((g for g in akt if p in g), [])
         def passt(q):   # (S) mit jedem Mitglied der Liste Beziehungswert ab 20 und dasselbe Lager, höchstens 3 Parteien
-            return len(listen[q]) < 3 and all(bw(p, x) >= 20 and lagerwert(p, x) >= 0 for x in listen[q])
+            return len(listen[q]) < 3 and all(bw(p, x) >= 20 and lager_gleich(p, x) for x in listen[q])
         kand = [q for q in nat if q != p and q in listen and len(listen[q]) + len(listen[p]) <= 3] + sorted([q for q in listen if q != p and q not in nat and passt(q)],
                                                                     key=lambda q: -bw(p, q))
         for q in kand:
@@ -489,7 +503,7 @@ def _mit_fraktion(l):
     from .politiker import FRAKTION_DER_PARTEI as _FP
     fr = {_FP.get(x) for x in l}
     if len(fr) == 1 and None not in fr: return True
-    return all(lagerwert(a, b) >= 0 and bw(a, b) >= 60 and bw(b, a) >= 60 for a, b in itertools.combinations(l, 2))
+    return all(lager_gleich(a, b) and bw(a, b) >= 60 and bw(b, a) >= 60 for a, b in itertools.combinations(l, 2))
 
 def stimmteilung_kommunal(s, r, rnd):
     """v338 (Abweichung 52) Ereignis Stimmteilungsabkommen 2 Wochen vor der Kommunalwahl, eigene Entscheidung je Region nach der
@@ -676,7 +690,7 @@ def _unterstuetzung(v, namen):
     hilfe = {}
     for p in v:
         if p in namen or p not in W.PARTEIEN: continue
-        lag = [q for q in namen if lagerwert(p, q) >= 0]
+        lag = [q for q in namen if lager_gleich(p, q)]
         if lag: hilfe[p] = max(lag, key=lambda q: bw(p, q))
     return hilfe
 

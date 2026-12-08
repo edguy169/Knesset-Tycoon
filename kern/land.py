@@ -1183,11 +1183,14 @@ KZ_GEWICHT = {"wohnen": {"Säkulares Zentrum": 1, "Säkulare Peripherie": 1, "Tr
               "arbeitslos": {"Säkulare Peripherie": 1, "Arabische Bürger": 0.5, "Säkulares Zentrum": 0.5},
               "armut": {"Säkulare Peripherie": 1, "Traditionelle": 0.5, "Arabische Bürger": 0.5},
               "gewalt": {"Arabische Bürger": 1, "Drusen": 0.5},
-              # 202 (unkritisch, Wert S, gebaut und markiert, als Frage DG vorgelegt). Ultraorthodoxe protestieren nicht wegen der
-              # Sicherheitslage (vorher 0,5 wie alle). Gemessen in 8 Läufen 2015 bis 2018, 15 Proteste der Ultraorthodoxen wegen
-              # Sicherheit, je Protest verlieren Shas und UTJ bis zu 16 Punkte Zufriedenheit. Echt galten ihre Proteste 2017 und 2018
-              # dem Wehrdienst, wegen der Sicherheitslage protestierten Anwohner im Süden (Sderot, November 2018). KT_AUS=uo_sicherheit
-              "sicherheit": {m: (0.0 if (m == "Ultraorthodoxe" and "uo_sicherheit" not in (os.environ.get("KT_AUS") or "").split(",")) else 0.5) for m in MIL},
+              # 202 (DG, Entscheidung von Pascal vom 8. Dezember 2026, 20:46 Uhr, Werte S). Wegen der Sicherheitslage protestiert ein
+              # Milieu nur, wenn es die Achse Sicherheit stark gewichtet, für alle Milieus dieselbe Regel. Kernachse (Gewicht ab 30)
+              # 0,5 wie bisher, Nebenachse (ab 20) 0,25, Randachse 0. Vorher alle Milieus 0,5. Damit Säkulare Peripherie, Traditionelle,
+              # Nationalreligiöse und Russischsprachige 0,5, arabische Bürger und Drusen 0,25, Säkulares Zentrum (15) und
+              # Ultraorthodoxe (10) 0. Gemessen in 8 Läufen 2015 bis 2018, 15 Proteste der Ultraorthodoxen wegen Sicherheit, je
+              # Protest verlieren Shas und UTJ bis zu 16 Punkte Zufriedenheit. Die übrigen Kennzahlen stehen schon nur bei Milieus,
+              # die Wirtschaft mindestens als Nebenachse gewichten. KT_AUS=kz_achse (alle 0,5)
+              "sicherheit": {m: (0.5 if "kz_achse" in (os.environ.get("KT_AUS") or "").split(",") else (0.5 if W.M.D["gewichte"].get(m, {}).get("S", 0) >= 30 else (0.25 if W.M.D["gewichte"].get(m, {}).get("S", 0) >= 20 else 0.0))) for m in MIL},
               "versorgung": {"Säkulares Zentrum": 0.5},
               "uni": {"Säkulares Zentrum": 0.5}}   # v338 (Lücke 255) Protest wegen der Universitäten
 def druck_milieu(s, m):
