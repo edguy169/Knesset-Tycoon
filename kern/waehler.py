@@ -443,6 +443,21 @@ def rett_matrix():
 _AMT_CW = None
 if os.environ.get("KT_AMT_PRINZ") or os.environ.get("KT_AMT_KOMPR"):
     _AMT_CW = np.array([{"prag": P["cw_prag"], "prinz": float(os.environ.get("KT_AMT_PRINZ", P["cw_prinz"])), "kompr": float(os.environ.get("KT_AMT_KOMPR", P["cw_kompr"]))}[a] for (m, a) in GRUPPEN])
+# Frage ED (Folgeauftrag 2 zu v25, Punkt 3, Themenhoheit bei Sicherheit, Vorschlag, Standard aus, an mit KT_AN=themenhoheit, Werte S).
+# Je größer die Bedrohung und je stärker ein Milieu Sicherheit gewichtet, desto mehr zählt dort die Frage, wer das Land führen soll.
+# Der Bonus für das Amt wächst je Gruppe um TH_K mal Bedrohung mal Gewicht der Sicherheit im Milieu durch 30. Bedrohung ist die
+# Sicherheitslage im Mittel der Regionen über dem Stand 2015 (33,7), auf 0 bis 1 gestreckt (bei 100 ist sie 1). Ohne Bedrohung kein
+# Gewinn. Kein Wert je Partei, es gewinnt, wem das Lager das Amt zutraut (Petrocik 1996 Themenhoheit, für Israel Berrebi und Klor
+# 2008, Getmansky und Zeitzoff 2014, Terror und Raketen verschieben Stimmen nach rechts)
+THEMENHOHEIT = "themenhoheit" in (os.environ.get("KT_AN") or "").split(",")
+TH_K = float(os.environ.get("KT_TH_K", "1.0")); TH_RUHE = 33.7
+def _th_faktor():
+    import sys as _sy
+    PE = _sy.modules.get("kern.personen"); s = PE._SPIEL[0] if PE and getattr(PE, "_SPIEL", None) else None
+    lage = getattr(s, "lage", None) if s is not None else None
+    if not lage: return np.ones(len(GRUPPEN))
+    b = max(0.0, min(1.0, (sum(lage.values()) / len(lage) - TH_RUHE) / (100.0 - TH_RUHE)))
+    return np.array([1.0 + TH_K * b * M.D["gewichte"][m].get("S", 0.0) / 30.0 for (m, a) in GRUPPEN])
 def amt_matrix():
     # v338 (Entscheidung 4.12.) jede Partei, die für die Gruppe in Frage kommt (Vorauswahl, Verhältnis zum Milieu mindestens 0), bekommt
     # Beta mal ihre Chance auf das Amt. Die stärkste zieht so am meisten, ohne Sprung, wenn zwei Bewerber den Platz tauschen
@@ -453,6 +468,7 @@ def amt_matrix():
         j = PARTEIEN.index(p)
         geht = (V["rel"][:, j] >= 0) & V["ok_any"][:, j]
         Z[:, j] = np.where(geht, AMT_BETA * AMT_KNAPP[0] * c, 0.0)   # v338 (Befund 112, Entscheidung 4.12.) mal Knappheit des Rennens
+        if THEMENHOHEIT: Z[:, j] = Z[:, j] * _th_faktor()
         # Folgeauftrag zu v9 (Entscheidung offen). Strategisch wählen vor allem die Pragmatischen. Der Bonus zählt je Anteil mit
         # demselben Gewicht wie der Kandidat (pragmatisch 1, prinzipientreu 0,5, kompromisslos 0,25). Nach dem Doc (Pragmatisch,
         # prinzipientreu und kompromisslos) wechseln Kompromisslose nie Richtung Mitte, mit dem vollen Bonus mal Streuung 3 wählten

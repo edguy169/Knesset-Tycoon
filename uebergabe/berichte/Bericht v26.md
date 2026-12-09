@@ -122,3 +122,20 @@ Frage EC, mein Vorschlag. Für den Bruch der Bindung zählt das Lager so, wie es
 ### c, Beliebtheit und Laune (v230, neue Aufzeichnung bis 2026)
 
 Netanyahu sinkt im Landeswert von 56 (2015) auf 45 (2022), in jedem Milieu gleich (Abnutzung und Regierungsbilanz im Landeswert). Die Laune mit der Regierung bricht 2022 in allen Milieus ein (Peripherie 1,1 auf −9,5, Traditionelle −2,4 auf −10,4, Nationalreligiöse −3,5 auf −17,1). Ursache ist der Überfall der Hamas, den das Spiel meist 2021 und 2022 auslöst (2020 1, 2021 11, 2022 16 Läufe, 8 nie, echt Oktober 2023). In den 27 Läufen mit dem Überfall vor der Wahl 2022 hat der Likud 2022 im Mittel 13 Sitze, in den 9 übrigen 20. Echt fiel der Likud nach dem 7. Oktober 2023 in den Umfragen ähnlich stark, die Wirkung ist also plausibel, der Zeitpunkt ist zu früh. Der Rest des Verlusts bis 2021 geht an Kulanu (siehe b).
+
+## Folgeauftrag 2 zu v25, Punkt 2, Polarisierung (230, im Standard)
+
+Gebaut nach deiner Entscheidung (kern/beliebtheit.py, kern/modell.py BEL_OFF, doc_aenderungen 230). Einzeln gemessen v236 gegen S1 (v229).
+
+| Prüfung | v229 (S1) | v236 (S1 und 230) | echt |
+| --- | --- | --- | --- |
+| Likud 2019a, 2019b | 29,0 und 27,5 | 31,0 und 30,0 | 35 und 32 |
+| Likud 2020, 2021 | 20,6 und 20,0 | 25,0 und 25,0 | 36 und 30 |
+| Likud 2022, 2026 | 16,5 und 16,0 | 19,0 und 21,0 | 32 und 27 |
+| Netanyahu, Landeswert 2015 und 2022 | 56 und 45 (v230) | 57 und 54 | |
+| nicht im Band | 11 | 8 | |
+| Block der Startwahl | ok | ok, Startwahl bleibt geeicht | |
+| Block ab 61, Wahl bis Mitte 2018 | 1 | 3 ok | höchstens 7 |
+| Dauer | 1058 s | 1165 s | unter 1200 |
+
+Netanyahu verliert seine Beliebtheit nicht mehr überall, der Likud gewinnt 2020 bis 2026 4 bis 5 Sitze. Bennett 2021 und 2022 ist in den Aufzeichnungen noch nicht getrennt erfasst (die Aufzeichnung je Milieu gilt dem Chef des Likud), Gegenprobe folgt.
