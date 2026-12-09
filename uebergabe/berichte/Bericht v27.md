@@ -12,3 +12,43 @@
 ## Schritt 1, Paket EC, 231, 227, EB
 
 Gebaut als Standard (Schalter KT_AUS=bruch_waehlerlager, verhasst_milieu, rel_eigen, Messwert KT_HAMAS_A). Neue Eichung des Wahltags für das ganze Paket in drei Runden, ausgehend von der Eichung für 227. Messung v249 läuft.
+
+## Schritt 2, Kulanu zerlegt
+
+Werkzeuge uebergabe/diag/kulanu_zerlegung.py (Wahlabsicht an einem Stichtag, je Mechanismus einzeln zurückgesetzt), uebergabe/diag/kulanu_mechanik.py (Verlauf je Halbjahr), echte Ortsdaten mit uebergabe/diag/echt/wahl_echt_sektoren.py. Gerechnet am neuen Standard (Paket aus Schritt 1), Läufe 0, 3, 5, 9.
+
+### a, Kulanu je Milieu, Spiel gegen echt
+
+| Milieu im Spiel | 2015 (Woche nach der Wahl) | April 2019 (Wahlabsicht) | echt, Orte dieser Art 2015 | echt April 2019 |
+| --- | --- | --- | --- | --- |
+| Säkulares Zentrum | 5,7 bis 5,9 | 5,5 bis 10,1 | 7,3 (Ramat HaSharon, Hod HaSharon, Givatayim, Kiryat Tivon) | 2,8 |
+| Säkulare Peripherie | 11,0 bis 11,7 | 14,3 bis 15,0 | 7,6 (Entwicklungsstädte) | 4,2 |
+| Traditionelle | 16,3 bis 18,2 | 7,8 bis 16,3 | 7,6 (Entwicklungsstädte), 10,7 (Rischon, Petach Tikwa, Netanja) | 4,2 und 4,9 |
+| Russischsprachige | 11,0 bis 11,7 | 7,8 bis 13,3 | 7,9 (Nazareth Illit, Karmiel, Ariel, Katzrin) | 3,9 |
+| Drusen | 27 bis 30 | 36 bis 42 | 18,8 | 9,2 |
+| Land | 8,4 bis 9,1 | 8,4 bis 9,7 | 7,5 | 3,5 |
+
+Echt verlor Kulanu überall etwa die Hälfte. Im Spiel steht Kulanu schon 2015 zu stark bei den Traditionellen (17 gegen 8) und den Drusen und zu schwach im Zentrum, und bis April 2019 wächst Kulanu in der Peripherie und bei den Drusen weiter. Umfragen im Spiel 2016 bis 2018 etwa 10 Sitze (v247, echt 2018 etwa 6).
+
+### b, was jeder Mechanismus Kulanu von 2015 bis Ende 2018 bringt oder kostet (Stichtag 31. Dezember 2018)
+
+| Mechanismus | Wirkung auf Kulanu im Land | Befund |
+| --- | --- | --- |
+| Ausgangswert klingt ab (96, 127) | +2,0 bis +2,7 Punkte | größter Teil. Der Ausgangswert von Kulanu (−0,47) wirkt nach 127 nur in den Zielmilieus Peripherie und Traditionelle und klingt mit einem Jahr Halbwertszeit ab. Danach steht Kulanu dort wieder auf dem Grundwert des Modells, Peripherie 8 auf 14, Traditionelle 9 auf 15 % |
+| Bonus für das Amt (Sammlung hinter dem Likud) | am Start −2,0, Ende 2018 nur noch −0,0 bis −0,65, also +1,4 bis +1,6 | die Sammlung hängt an der Chance aus der letzten Umfrage, mit dem schwächeren Likud wird sie kleiner |
+| Beliebtheit von Kahlon | 0 bis −0,2 | Kahlon bleibt bei 50 bis 61 (Start 55), Bekanntheit 80 auf 90. Die Ministerbilanz trifft ihn für das Wohnen nur mit einem Drittel (Finanzen), sein Ansehen ändert sich kaum. Mit 227 zählt er bei den Traditionellen (sein Milieu) +20 |
+| Haftung für das Ressort Wohnen | etwa −0,1 (Nutzen −0,013 bis −0,016, weniger als beim Likud mit −0,04) | Kulanu hält Bau in 0 von 34 Regierungen 2015 (meist Finanzen und Inneres, v247), haftet also nur zu einem Drittel und nur für die Verschlechterung seit dem Amtsantritt (Druck Wohnen 0,33 auf 0,56) |
+| Wohnen als aktuelles Thema | +0,02 bis +0,05 im Nutzen | Kulanu gewinnt durch die Wohnkosten, weil sie für alle drei Gesetze ist |
+| Laune mit der Regierung | Laune in Peripherie und bei den Traditionellen positiv (+2,7 bis +6,6 bei Pragmatischen und Prinzipientreuen), Partner ein Viertel | die Wohnkosten zählen nur als Änderung gegen den Bezugswert, nach der Gewöhnung kosten sie nichts |
+| Ärger über Koalitionspartner, erwartete Koalition | −0,1 bis −0,35 im Nutzen, gleich wie beim Likud | trennt Kulanu nicht vom Likud |
+| Bindung | 0,10 bis 0,16 | ohne Wirkung |
+| Neuheitsbonus von Blau-Weiß | vor April 2019 keiner | im Spiel gründet Gantz meist im Juli 2019, weil die erste Wahl erst im Herbst kommt. An der ersten Wahl 2019 (v247) hat Kulanu im Zentrum 2,3 % (echt 2,8), dort wirkt Gantz wie echt |
+| Hürde, verlorene Stimmen | keine | Kulanu steht nie nahe an der Hürde |
+
+Antwort auf die Frage, ob Kulanu für die Wohnkosten etwas verliert, praktisch nein. Etwa 0,1 Punkte über die Haftung, dafür +0,02 bis +0,05 im Nutzen über das Thema.
+
+### Schritt 1, Ergebnis des Pakets mit 227 (v249)
+
+Eichung für das Paket in drei Runden (uebergabe/daten/eich/eich_wahltag_fuer_paket_v27_v1.json). Ergebnis, der Block der Startwahl kippt wieder (63 in 3 Läufen, 90 % bei 63), und die feste Prüfung test_richtung wird rot. Bei den kompromisslosen Nationalreligiösen liegt das Jüdische Heim mit 46 % vor Tkuma mit 34 % (verlangt Tkuma vorn oder gleichauf, Entscheidung AR). Ursache ist 227, Bennett bekommt im eigenen Milieu +20. Ohne 227 ist test_richtung grün (geprüft). Die Prüfung rechnet ohne Ausgangswert, die Eichung kann das also nicht lösen. Nach deiner Regel bleibt 227 aus und steht mit Begründung in der Problemliste. Der Standard ist jetzt EC (232), 231 und EB (233) mit der Eichung 214/215, Messung v250 läuft, danach die festen Tests.
+
+Sonst im Paket v249. Likud 2019a 32, 2019b 31, 2020 25, 2021 25, 2022 26, 2026 21,9. Regierung ohne Likud 2 (NEIN), Rotation 3 (NEIN), Mittepartei über 30 1, Wahlen 2015 bis 2026 Mitte 4 (NEIN), Otzma 2026 ohne Sitz 17. Dauer 1013 s.

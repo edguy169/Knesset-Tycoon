@@ -460,6 +460,43 @@ def ressort_haftung(s):
             if p in W.PARTEIEN:
                 Z[gi, W.PARTEIEN.index(p)] -= LAUNE_WAHL * HAFT_PUNKTE * d; log[(p, k)] = log.get((p, k), 0.0) + HAFT_PUNKTE * d
     s.haftung_stand = {f"{p}|{k}": round(v, 2) for (p, k), v in log.items()}
+    if VERSPRECHEN_AN: Z = Z + versprechen_haftung(s, koal)
+    return Z
+
+# Frage EE (Folgeauftrag zu v26, Punkt 2 c, neuer Mechanismus, Standard aus, an mit KT_AN=versprechen_haftung, Stärke KT_VERS_PUNKTE,
+# Wert S, geeicht nach dem Doc an Kulanu 2019). Eine Partei in der Regierung haftet für eine Kennzahl, die sie zu ihrem Versprechen
+# gemacht hat, wie der Halter des ganzen Ressorts. Versprechen heißt, eines ihrer Prioritätsgesetze verbessert die Kennzahl. Gezählt
+# wird nur die Verschlechterung seit dem Eintritt in die Regierung (wie bei der Haftung für das Ressort). Vorbild Kahlon, Finanzminister
+# mit dem Versprechen, die Wohnkosten zu senken, Kulanu fiel von 7,5 auf 3,5 %, in den Entwicklungsstädten von 7,6 auf 4,2 %
+VERSPRECHEN_AN = "versprechen_haftung" in (os.environ.get("KT_AN") or "").split(",")
+VERS_PUNKTE = float(os.environ.get("KT_VERS_PUNKTE", "60"))   # (S)
+def versprechen_haftung(s, koal):
+    from . import land as LD
+    Z = np.zeros((len(W.GRUPPEN), len(W.PARTEIEN)))
+    basis = s.__dict__.setdefault("vers_basis", {}); log = {}
+    dk = {}
+    for m in W.MIL:
+        try: d = LD.druck_milieu(s, m)
+        except Exception: continue
+        for k, x in d.items():
+            gew = LD.KZ_GEWICHT.get(k, {}).get(m, 0.0)
+            if gew > 0: dk[(m, k)] = x * gew
+    for f in koal:
+        for p in _V.MITGLIEDER.get(f, [_V.HAUPT.get(f)]):
+            if p not in W.PARTEIEN: continue
+            try: prio = set(A.prioritaeten(p))
+            except Exception: continue
+            ks = {k for k, gs in LD.VERBESSERT.items() if any(g in prio for g, _ in gs)}
+            for (m, k), x in dk.items():
+                if k not in ks: continue
+                b = basis.get((p, m, k))
+                if b is None or b[0] != f: b = basis[(p, m, k)] = (f, x)
+                d = max(0.0, x - b[1])
+                if d <= 0: continue
+                Z[_gruppen_von(m), W.PARTEIEN.index(p)] -= LAUNE_WAHL * VERS_PUNKTE * d; log[(p, k)] = log.get((p, k), 0.0) + VERS_PUNKTE * d
+    # wer die Regierung verlässt, beginnt beim nächsten Eintritt neu
+    for key in [k_ for k_, v in basis.items() if v[0] not in koal]: basis.pop(key, None)
+    s.versprechen_stand = {f"{p}|{k}": round(v, 2) for (p, k), v in log.items()}
     return Z
 
 # ---- Bindung mit Bedingung (Folgeauftrag zu v7, Punkt 3, von Pascal gewünscht, Werte S, Entscheidung offen) ----
