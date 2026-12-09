@@ -145,3 +145,20 @@ Netanyahu verliert seine Beliebtheit nicht mehr überall, der Likud gewinnt 2020
 Messung uebergabe/diag/bildung_optionen.py, Lauf 10, Bildung im Juli 2020 (Stand mit DU und 225). Sitze Likud 27, Partei Gantz mit Yesh Atid 26, Jüdisches Heim mit Tkuma, Yachad und Otzma 13, Shas 8, Kulanu 6, UTJ 6, Yisrael Beiteinu 5. Von 124 Optionen sagen in 11 alle ja, darunter eine rein rechte Mehrheit mit Kulanu, Shas, Yisrael Beiteinu und UTJ (65 Sitze). Gebildet wird Likud mit Gantz und der Rechten ohne Rotation, Gantz sagt mit Summe 29 ja.
 
 Ursache. Nach dem Doc (Pokern) verlangt ein Partner die Rotation nur, wenn es ohne seine Partei keine Mehrheit gibt. Weil es fast immer eine rechte Mehrheit mit Kulanu oder Yisrael Beiteinu gibt, ist Gantz nicht unentbehrlich und pokert nicht. Echt fehlte 2020 die rechte Mehrheit (rechts mit Haredim 58, Kulanu im Likud aufgegangen, Yisrael Beiteinu außerhalb). Es ist also dieselbe Ursache wie beim fehlenden Patt, zu starkes Kulanu (Problemliste 2) und bisher zu viele Regierungen des Likud mit Yisrael Beiteinu und den Haredim. Kein Widerspruch zwischen Doc und Code gefunden. Die Rotation wird mit dem Patt wiederkommen, eine eigene Regel braucht es nicht.
+
+## Frage EC gemessen (v237, Bindungsbruch nach dem Lager der Wähler, KT_AN=bruch_waehlerlager, sonst wie v236)
+
+| Kennzahl | v236 (Standard) | v237 (EC) | echt |
+| --- | --- | --- | --- |
+| Likud 2019a, 2020, 2021, 2022, 2026 (Mitte) | 31, 25, 25, 19, 21 | 31, 26, 25, 25,5, 23 | 35, 36, 30, 32, 27 |
+| Likud 2022 und 2026, 10 % der Läufe | 11,6 und 7,8 | 15,5 und 12,6 | |
+| Bindungsbrüche je 36 Läufe, davon Likud | 2015, 413 | 325, 44 | |
+| Wahlen 2015 bis 2026 (Mitte, Band) | 6, ok | 4, NEIN | 7 |
+| Läufe mit 2 und mehr Wahlen 2019 bis 2022 | 9 | 8 | 5 Wahlen |
+| frühe Wahl bis 2018 | 5 | 5 | 0 |
+| Regierung ohne Likud | 5, ok | 2, NEIN | |
+| Rotation | 6 | 4 | |
+| nicht im Band | 8 | 9 | |
+| Dauer | 1165 s | 1100 s | |
+
+Ergebnis. EC hält den Likud nach 2019 deutlich stabiler, der untere Rand 2022 steigt von 11,6 auf 15,5 Sitze. Dafür werden die Regierungen zu stabil, weniger Wahlen, kaum noch Regierungen ohne Likud, zwei feste Kennzahlen kippen auf NEIN. EC bleibt aus. Frage EC bleibt offen, Vorschlag im Abschnitt Fragen am Ende.
