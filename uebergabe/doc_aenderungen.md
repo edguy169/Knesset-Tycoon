@@ -3061,3 +3061,7 @@ Abschnitt Laune und Tempo, Tabelle der Auslöser, neue Zeile hinter „schlechte
 ## 235 Abgang aus Rechnung bei der letzten Prüfung vor dem Ereignis Listen (Folgeauftrag zu v26, Punkt 3, Behebung eines Fehlers, IM STANDARD, Schalter KT_AUS=richtung_letzte)
 
 Kein neuer Text. Das Doc (192) sagt, wer einen Neuheitsbonus hätte und aus Rechnung geht, geht in den letzten 2 Wochen vor dem Ereignis Listen. Der Streit um die Richtung wird aber nur alle 4 Wochen geprüft (Abschnitt Abspaltung). Fiel eine Prüfung knapp vor die 2 Wochen, kam die nächste erst nach dem Ereignis Listen, und der Abgang fand nie statt. Gemessen Lauf 3, Prüfungen am 1. Juli 2019 (2,1 Wochen vor dem Ereignis Listen) und danach erst nach dem Stichtag, Bennett blieb im Jüdischen Heim. Im Verlaufstest v252 gab es die Partei Bennett an der ersten Wahl 2019 nur in 2 von 36 Läufen, das Doc nennt die Abspaltung der Neuen Rechten als erwartete Richtung (Abschluss). Jetzt geht er bei der letzten Prüfung vor dem Ereignis Listen, also höchstens 4 Wochen vorher. Code kern/parteien.py (richtung).
+
+## Frage EE Nachtrag (Entscheidung von Pascal im Folgeauftrag zu v27, nein, bleibt aus, Problemliste)
+
+Begründung von Pascal. Die Haftung für das Ressort rechnet mit 15, EE sollte wie der Halter des ganzen Ressorts wirken, rechnete aber mit 400. Das ist ein Drehknopf bis zum Treffer an Kulanu, keine gleiche Regel. Dazu verfehlt EE das Ziel, die Wähler von Kulanu gehen zum Likud, echt verlor Kulanu 2019 vor allem an Blau-Weiß.
