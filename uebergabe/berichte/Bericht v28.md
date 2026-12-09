@@ -60,3 +60,18 @@ Gantz ist überall zu schwach, am meisten bei den Russischsprachigen, den Drusen
 Warum Gantz in 14 von 36 Läufen fehlt (v253). Lauf 14 nachgespielt. Barak gründet im November 2018 die Partei Barak, Gantz geht mit, tritt nach einer Woche wieder aus (Barak lehnt eine Wahl des Vorsitzes ab). Am 1. Juli 2019, 2 Wochen vor dem Ereignis Listen, geht Bennett (235), danach gibt es 20 Parteien. Am 8. Juli, als Gantz nach 192 gründen will (Wert 200, Chance auf die Hürde 100 %), ist die Grenze erreicht (Doc, Dynamisches Parteiensystem, „Höchstens 20 Parteien gleichzeitig“), Gantz gründet nicht. In anderen Läufen gründen Barak, Regev oder Danon und belegen Plätze. Die Reihenfolge Abspaltung vor Neugründung steht so im Doc. Mitgezählt werden dabei auch Splitterparteien ohne Sitz wie Zehut, Yachad und Otzma und die vier arabischen Parteien einzeln. Echt traten im April 2019 39 Listen an.
 
 Das ist kein Widerspruch zwischen Doc und Code, aber eine harte Grenze mit großer Folge. Frage EF, gebaut als Messwert KT_PARTEIEN_MAX (Standard 20). Messung mit 24 läuft (v255).
+
+## Schritt 3, 227 ohne den Effekt bei Bennett
+
+Prüfung test_richtung, Zelle kompromisslose Nationalreligiöse, verlangt Tkuma und Jüdisches Heim höchstens 10 Punkte auseinander.
+
+| Stand | Tkuma | Jüdisches Heim | Abstand | Prüfung |
+| --- | --- | --- | --- | --- |
+| ohne 227 | 35,2 | 43,3 | 8,1 | ok |
+| mit 227 | 33,8 | 46,1 | 12,3 | rot |
+
+Warum nur Bennett profitiert. Auch Uri Ariel, Chef von Tkuma, kommt aus den Nationalreligiösen und bekommt mit 227 dieselben +20 Ansehen im eigenen Milieu. Der Kandidat wirkt im Nutzen aber mit (Ansehen minus 50) mal Bekanntheit (Doc Kandidatenorientierung). +20 Ansehen bringen Bennett (Bekanntheit 90) 0,36 mal eta, Ariel (Bekanntheit 55) nur 0,22 mal eta. Der Unterschied kommt aus der Formel, nicht aus einem falschen Wert. Die Werte habe ich gegen Quellen geprüft, soweit es welche gibt. Ariel war 2016 einer der Minister mit den schlechtesten Noten (Jerusalem Post, Umfrage zum Jahrestag der Wahl 2015), bei der Frage, wer die religiösen Zionisten vertritt, lag er 2016 mit 29,5 % auf Platz sechs, Bennett vorn (Jerusalem Post, 12. April 2016). Bekanntheit 55 und Ansehen 40 passen dazu, Bennett mit 90 und 60 ebenso.
+
+Dabei ist ein zweiter Befund herausgekommen, der 227 selbst betrifft. Das Doc hat für das eigene Milieu eine eigene Regel, „Einer von uns“ gilt voll im Heimatmilieu des Kandidaten (Kandidatenorientierung). Das leere Feld in der Tabelle der Verhältnisse ist deshalb kein Versehen. Das eigene Milieu läuft über „Einer von uns“, die Verhältnisse gelten für die anderen Milieus. Mit deiner Entscheidung zu EA (234) steht „Einer von uns“ auf 0, weil die Eichung es so will. 227 würde denselben Aufschlag durch die Hintertür wieder einführen, und zwar mit 20 Punkten Ansehen statt 0.
+
+Ergebnis. Eine Lösung ohne Sonderregel gibt es nicht, 227 bleibt aus. Meine Begründung von 227 als Versehen war falsch, das trage ich in doc_aenderungen nach. Problemliste 22 bekommt die Begründung.

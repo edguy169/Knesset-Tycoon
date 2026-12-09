@@ -36,7 +36,7 @@ Standard v253, 224 (DU), 225 (DS), 226 (DZ), 229 (Themenanteil 0,10), 230 (Polar
 | 14 | Stärke der Sammlung 1,5 bricht test_richtung | nicht bauen |
 | 18 | 223 (Flügel Nationalliberale bei Zehut) | aus, bricht test_richtung |
 | 19 | DT (koalitionsgerichtetes Wählen) | aus |
-| 22 | 227 (Kandidat im eigenen Milieu +2) | aus, bricht test_richtung (kompromisslose Nationalreligiöse, Jüdisches Heim vor Tkuma, weil Bennett im eigenen Milieu +20 bekommt) und kippt den Block der Startwahl um einen Restsitz, auch mit eigener Eichung (v249). Die Prüfung rechnet ohne Ausgangswert, die Eichung hilft nicht |
+| 22 | 227 (Kandidat im eigenen Milieu +2) | aus, kein Versehen (das eigene Milieu läuft im Doc über „Einer von uns“, nach 234 auf 0). Bennett profitiert mehr als Ariel, weil die Formel (Ansehen minus 50) mal Bekanntheit rechnet (90 gegen 55). Dazu bricht test_richtung (kompromisslose Nationalreligiöse, Jüdisches Heim vor Tkuma, weil Bennett im eigenen Milieu +20 bekommt) und kippt den Block der Startwahl um einen Restsitz, auch mit eigener Eichung (v249). Die Prüfung rechnet ohne Ausgangswert, die Eichung hilft nicht |
 | 25 | EE (Haftung für das eigene Versprechen) | nein (Entscheidung zu v27). Stärke 400 statt 15 wie bei der Haftung für das Ressort, also ein Drehknopf, kein gleicher Maßstab. Wähler von Kulanu gingen zum Likud, Block rechts ohne Kulanu 60 (echt 56), Rotation 1. Echt verlor Kulanu 2019 vor allem an Blau-Weiß. Bleibt aus (KT_AN=versprechen_haftung) |
 | 23 | ED (Themenhoheit bei Sicherheit) | nein (Entscheidung zu v26), Wirkung kleiner als die Streuung (v240) |
 

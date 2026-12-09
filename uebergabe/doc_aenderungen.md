@@ -3065,3 +3065,7 @@ Kein neuer Text. Das Doc (192) sagt, wer einen Neuheitsbonus hätte und aus Rech
 ## Frage EE Nachtrag (Entscheidung von Pascal im Folgeauftrag zu v27, nein, bleibt aus, Problemliste)
 
 Begründung von Pascal. Die Haftung für das Ressort rechnet mit 15, EE sollte wie der Halter des ganzen Ressorts wirken, rechnete aber mit 400. Das ist ein Drehknopf bis zum Treffer an Kulanu, keine gleiche Regel. Dazu verfehlt EE das Ziel, die Wähler von Kulanu gehen zum Likud, echt verlor Kulanu 2019 vor allem an Blau-Weiß.
+
+## 227 Nachtrag 2 (Folgeauftrag zu v27, Schritt 3, bleibt AUS)
+
+Die Begründung „Versehen“ war falsch. Das Doc hat für das eigene Milieu die Regel „Einer von uns“ (Kandidatenorientierung, gilt voll im Heimatmilieu), die Tabelle der Verhältnisse lässt das eigene Feld deshalb leer, und mit 234 steht „Einer von uns“ nach der Eichung auf 0. 227 würde den Aufschlag im eigenen Milieu über das Verhältnis wieder einführen. Warum Bennett mehr davon hat als Ariel, die Formel rechnet (Ansehen minus 50) mal Bekanntheit, Bennett hat 90, Ariel 55. Werte gegen Quellen geprüft (Jerusalem Post 2016). Kein Text im Doc, 227 bleibt aus.
