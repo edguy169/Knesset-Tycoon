@@ -362,7 +362,7 @@ def angeklagt(f):
 # den letzten 4 Wochen oder eine Einheitsregierung im Amt) oder die Weltwirtschaft steckt in einer Krise (Wert welt höchstens −2,
 # S, nach dem Ereignis Weltwirtschaft Krise mit −4 und Halbierung in einem Jahr also etwa ein Jahr lang). Vorbild 2019 bis 2020,
 # Blau-Weiß regierte nach April und September 2019 nicht unter Netanyahu und trat im Mai 2020 in der Corona-Notlage ein
-ROTE_ANKLAGE = "rote_linie_anklage" in (_os.environ.get("KT_AN") or "").split(",")
+ROTE_ANKLAGE = "rote_linie_anklage" not in (_os.environ.get("KT_AUS") or "").split(",")   # 218, im Standard (Entscheidung im Folgeauftrag zu v24), aus mit KT_AUS=rote_linie_anklage
 NOTLAGE_WELT = -2.0   # (S)
 def notlage():
     _PE = sys.modules.get("kern.personen"); sp = _PE._SPIEL[0] if _PE else None

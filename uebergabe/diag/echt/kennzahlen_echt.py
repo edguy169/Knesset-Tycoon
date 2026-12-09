@@ -5,7 +5,8 @@ Nur mit python3 -I aufrufen. Zuordnung der Buchstaben zu Listen und Bestandteile
 Regel für Fusionen und Spaltungen (gilt genauso im Spiel, uebergabe/diag/kennzahlen_spiel.py): Listen zweier aufeinanderfolgender
 Wahlen, die eine Partei gemeinsam haben, bilden mit allen so verbundenen Listen eine Einheit. Eine Abspaltung einer Partei zählt als
 Teil der alten Partei (Neue Rechte aus dem Jüdischen Heim), eine Gründung durch einzelne Übergetretene nicht (Telem, Neue Hoffnung,
-Gesher). Listen unter 1 % zählen zusammen als Andere. Pedersen ist die halbe Summe der Beträge der Veränderung aller Einheiten."""
+Gesher). Gesher 2021 stellte auf der Liste des Likud nur Orly Levy und ging im Likud auf, das verbindet nicht (sonst wären
+2020 auf 2021 Likud, Arbeitspartei und Meretz eine Einheit, Pedersen 11,5 statt 16,3). Listen unter 1 % zählen zusammen als Andere. Pedersen ist die halbe Summe der Beträge der Veränderung aller Einheiten."""
 import csv, io, os, sys
 D = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "daten", "wahl_echt")
 DATEI = {"2015": "knesset_20_2015_settlements.csv", "2019a": "knesset_21_2019_settlements.csv", "2019b": "knesset_22_2019_settlements.csv",
@@ -19,7 +20,7 @@ LISTEN = {
            "טב": "JH+Tkuma+NeueRechte", "אמת": "Awoda+Gesher", "מרצ": "Meretz+Barak", "כף": "Otzma"},
  "2020": {"מחל": "Likud", "פה": "Hosen+YeshAtid+Telem", "ודעם": "Hadash+Raam+Balad+Taal", "שס": "Shas", "ג": "UTJ", "אמת": "Awoda+Gesher+Meretz",
           "ל": "YB", "טב": "JH+Tkuma+NeueRechte"},
- "2021": {"מחל": "Likud+Gesher", "פה": "YeshAtid", "שס": "Shas", "כן": "Hosen", "ב": "NeueRechte+JH", "אמת": "Awoda", "ג": "UTJ", "ל": "YB",
+ "2021": {"מחל": "Likud", "פה": "YeshAtid", "שס": "Shas", "כן": "Hosen", "ב": "NeueRechte+JH", "אמת": "Awoda", "ג": "UTJ", "ל": "YB",
           "ט": "Tkuma+Otzma+Noam", "ודעם": "Hadash+Balad+Taal", "ת": "NeueHoffnung", "מרצ": "Meretz", "עם": "Raam"},
  "2022": {"מחל": "Likud", "פה": "YeshAtid", "ט": "Tkuma+Otzma+Noam", "כן": "Hosen+NeueHoffnung", "שס": "Shas", "ג": "UTJ", "ל": "YB", "עם": "Raam",
           "ום": "Hadash+Taal", "אמת": "Awoda", "מרצ": "Meretz", "ד": "Balad", "ב": "JH"},

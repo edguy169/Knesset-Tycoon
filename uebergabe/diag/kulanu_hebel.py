@@ -8,16 +8,19 @@ from kern import spiel as _spiel, waehler as W, modell as MM
 _s = _spiel.neues_spiel(0)
 A = sys.modules["abgeleitet"]
 KURZ_M = {"SP": "Säkulare Peripherie", "SZ": "Säkulares Zentrum", "TR": "Traditionelle", "RU": "Russischsprachige", "NR": "Nationalreligiöse", "DR": "Drusen"}
-for arg in sys.argv[1:]:
+for arg in [a for a in sys.argv[1:] if a != "amt=1"]:
     k, v = arg.split("=")
     if k in "WRSFN": W.M.D["positionen"]["Kulanu"][k] = float(v); A.POS["Kulanu"][k] = float(v)
     elif k.startswith("span:"):
         _, m, x = k.split(":"); m = KURZ_M.get(m, m); lo, hi = map(float, v.split(","))
         W.M.D["spannen"][m][x] = [lo, hi] + list(W.M.D["spannen"][m][x][2:])
+    elif k.startswith("fl:"):   # fl:MILIEU:NR:ACHSE=LO,HI setzt den Bereich eines Flügels
+        _, m, nr, x = k.split(":"); m = KURZ_M.get(m, m); lo, hi = map(float, v.split(","))
+        W.M.D["fluegel"][m][int(nr)].setdefault("bereich", {})[x] = [lo, hi]
     elif k.startswith("gew:"):
         _, m, x = k.split(":"); m = KURZ_M.get(m, m); W.M.D["gewichte"][m][x] = float(v)
 for p in list(W.ASC_VERSATZ): W.ASC_VERSATZ[p] = 0.0
-W.AMT_AKTIV[0] = 0
+W.AMT_AKTIV[0] = 1 if "amt=1" in sys.argv else 0
 W.setze_listen(W._START_LISTEN)
 for p in list(W.ASC_VERSATZ): W.ASC_VERSATZ[p] = 0.0
 a, _ = W.anteile_land(asc={L: 0.0 for L in W.LN})

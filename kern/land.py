@@ -624,7 +624,7 @@ def spannung(s, L):
         v += spannung_gesetze(s).get(m, 0.0)   # v338 (Lücke 48)
         s.spannung[m] = max(0.0, v)
 
-_PROTEST_DECKEL = "protest_deckel" in (os.environ.get("KT_AN") or "").split(","); PROTEST_DECKEL = 10.0   # Frage DQ (S)
+_PROTEST_DECKEL = "protest_deckel" not in (os.environ.get("KT_AUS") or "").split(","); PROTEST_DECKEL = 10.0   # 220 (DQ, Entscheidung im Folgeauftrag zu v24, im Standard nach Punkt A, S), aus mit KT_AUS=protest_deckel
 def proteste(s, rnd):
     for m in MIL:
         an = W.M.D["anteile"][m]; hart = an["prinz"] + an["kompr"]

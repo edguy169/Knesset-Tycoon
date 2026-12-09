@@ -16,6 +16,15 @@ D0 = json.load(open(BASIS + "daten_2015.json", encoding="utf-8"))
 # 15 % den Likud, weil er bei Religion außerhalb ihrer Spanne liegt und Religion Kernachse war. KT_AUS=russ_gewichte (alte Werte)
 RUSS_ALT = "russ_gewichte" in (os.environ.get("KT_AUS") or "").split(",")   # 214 im Standard (Bericht v24, v208), alte Werte mit KT_AUS=russ_gewichte
 if RUSS_ALT: D0["gewichte"]["Russischsprachige"] = {"W": 20.0, "R": 30.0, "S": 30.0, "F": 5.0, "N": 15.0}
+# 219 (Folgeauftrag zu v24, Punkt D3, unkritischer Vorschlag, eingeschaltet, Entscheidung offen, Messschalter KT_AUS=fluegel_s). In
+# der Peripherie und bei den Traditionellen gibt es die Tauben als eigenen Flügel (Sicherheit −30 bis 20). Der Hauptflügel lag trotzdem
+# auf der ganzen Spanne der Sicherheit, seine Pragmatischen bei 20 (Peripherie) und 7,5 (Traditionelle), also bei den Tauben. Der
+# Hauptflügel beginnt jetzt dort, wo die Tauben enden (Bereich 20 bis 80 und 20 bis 90), mit dem vorhandenen Mechanismus Bereich
+# eines Flügels (173). Gemessen, die Nähe des Likud für die pragmatische Peripherie lag zu 0,38 an der Sicherheit (Bericht v25)
+FLUEGEL_S = "fluegel_s" not in (os.environ.get("KT_AUS") or "").split(",")
+if FLUEGEL_S:
+    for _m_, _b_ in (("Säkulare Peripherie", [20.0, 80.0]), ("Traditionelle", [20.0, 90.0])):
+        if D0.get("fluegel", {}).get(_m_): D0["fluegel"][_m_][0].setdefault("bereich", {})["S"] = list(_b_)
 # v338 (Lücke 229, Doc Wahlbeteiligung 2015) Grundwerte je Milieu und Anteil aus der Doc-Tabelle, schon mit dem Wahlkampf aller
 # Computerparteien geeicht und mit dem Faktor je Milieu angepasst. Der Faktor tfak aus wbet2.json fällt deshalb weg
 BETEILIGUNG_DOC = {"Säkulares Zentrum": (75.4, 88.0, 80.3), "Säkulare Peripherie": (56.9, 66.1, 59.6), "Traditionelle": (69.9, 80.5, 73.8),
