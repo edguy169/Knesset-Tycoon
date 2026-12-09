@@ -122,6 +122,11 @@ def gewicht_gesetz(p, g):
     return d
 
 import sys as _sys
+# 225 (Entscheidung von Pascal im Folgeauftrag zu v25, DS). Die Regel Gegnerschaft aus dem Doc (Abschnitt Prioritäten) wirkte nur mit
+# dem Zusatz --gegner in der Kommandozeile. Die Prioritäten der Startfraktionen entstehen ohne ihn, im Spiel wirkte sie also nie.
+# Jetzt immer, Messschalter KT_AUS=gegnerschaft
+import os as _osg
+_GEGNER_AN = "gegnerschaft" not in (_osg.environ.get("KT_AUS") or "").split(",")
 def gegnerschaft(p, g):
     """Kerninteresse eines Milieus, das die eigenen Zielmilieus nicht mögen, und die Partei steht dagegen."""
     if g not in KI_MIL: return False
@@ -140,7 +145,7 @@ def prioritaeten(p):
         if h == 0: continue
         if a in kern or ki_eigen(p, g):
             wert = gewicht_gesetz(p, g)
-            if "--gegner" in _sys.argv and a in kern and gegnerschaft(p, g): wert += max(wert, 1.5) * 1.5
+            if (("--gegner" in _sys.argv) or _GEGNER_AN) and a in kern and gegnerschaft(p, g): wert += max(wert, 1.5) * 1.5
             if ki_eigen(p, g) and TYP[p] == "Klientel": wert += 100
             kand.append((wert, g))
     kand.sort(reverse=True)

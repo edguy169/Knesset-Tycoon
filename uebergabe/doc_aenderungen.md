@@ -2949,7 +2949,7 @@ Warum. Entscheidung von Pascal zu CL (Folgeauftrag 2 zu v24), das Modell soll di
 
 Gemessen v219 gegen v218. Kulanu 2019a Mitte 8 Sitze (v218 7, echt 4), frühe Wahlen bis Mitte 2018 bei Block ab 61 13 von 29 (v218 8), nicht im Band 12 (v218 8). Die Eichung gleicht die Änderung am Grundwert 2015 aus, der Ausgangswert klingt ab, Kulanu steht danach wieder bei etwa 10 %. 219 ist aus, an mit KT_AN=fluegel_s. Kein Doc-Text.
 
-## Frage DU, der Verhandler gibt nur zu, was ihn nicht unter seine beste andere Option bringt (Folgeauftrag zu v24, Punkt B, Vorschlag, Entscheidung offen, Standard aus, an mit KT_AN=gegen_alternative)
+## 224 (vorher Frage DU) Der Verhandler gibt nur zu, was ihn nicht unter seine beste andere Option bringt (Entscheidung von Pascal im Folgeauftrag zu v25, ja, IM STANDARD, Messschalter KT_AUS=gegen_alternative)
 
 Abschnitt Koalitionsverhandlung, nach der Tabelle Summe und Antwort. Anfügen „Der Computer als Verhandler gibt ein Gegenangebot nur zu, wenn seine eigene Summe danach nicht unter der seiner besten anderen Option liegt, bei der in der Sondierung alle ja gesagt haben (nachgeben, ablehnen oder andere Option). Vorher reichte eine Summe ab 0.“
 
@@ -2964,3 +2964,32 @@ Warum. Feiglin geht mit Bekanntheit 55 und Ansehen 35 in die Wahl, sein Beitrag 
 ## 223 Nachtrag, gemessen und wieder aus
 
 Gemessen v223 gegen v222. Zehut an der ersten Wahl 1,90 % (v222 1,95), die Flügel wählen am Wahltag überwiegend Likud und Jüdisches Heim. Die feste Prüfung test_richtung wird rot. Sie nimmt bei den Traditionellen den letzten Flügel als äußeren Flügel und findet dort das Jüdische Heim nicht vorn, dazu verschiebt sich bei den prinzipientreuen Nationalreligiösen die Reihenfolge (Jüdisches Heim 40,1, Likud 27,8, Tkuma 23,4). Feste Prüfungen werden nicht gelockert, 223 ist aus. Mit 223 aus gilt wieder die Eichung des Wahltags für 214 und 215 (uebergabe/daten/eich/eich_wahltag_fuer_214_215_v1.json). Feste Tests am Standard ohne 223 alle grün.
+
+## Entscheidungen von Pascal im Folgeauftrag zu v25 (9. Dezember 2026)
+
+- DU ja, in den Standard (Doc „der Computer nimmt die beste nach Wert“). Die wenigen Rotationen danach sind ein Folgefehler, zerlegen.
+- DS nicht als neues Kerninteresse. Die Regel Gegnerschaft im Abschnitt Prioritäten gilt im Spiel (225).
+- DR nein, Likud bleibt bei Religion und Staat bei +20. Stattdessen die Spanne der Säkularen Peripherie (−60 bis −10) an Umfragen prüfen.
+- DZ ja, in den Standard.
+- DY, Anteil der Themenwähler 0,10, ohne DX.
+- DX in dieser Form nicht. Fans des Chefs über Bekanntheit und Beliebtheit (REL_MIL zum eigenen Milieu, zeta) prüfen.
+- DT bleibt aus, Problemliste. Der Effekt bei Bargsted und Kedar ist nur als je nach Partei verschieden belegt.
+- Doc-Tabellen der Positionen, Otzma nach dem Text berichtigen, Yachad nachtragen.
+
+## 225 Gegnerschaft gilt im Spiel (DS, Entscheidung von Pascal im Folgeauftrag zu v25, Abgleich Code an Doc, IM STANDARD, Messschalter KT_AUS=gegnerschaft)
+
+Kein neuer Doc-Text, die Regel steht im Abschnitt Prioritäten („So kommt bei Yesh Atid und Yisrael Beiteinu der Wehrdienst nach vorn“). Im Code wirkte sie nur mit dem Zusatz --gegner in der Kommandozeile, die Prioritäten der Startfraktionen und die Aufrufe aus kern/gesetze.py liefen ohne ihn. Code kern/vt/abgeleitet.py (_GEGNER_AN). Mit 225 stehen bei Yisrael Beiteinu und Yesh Atid der Wehrdienst der Ultraorthodoxen an erster Stelle, bei Likud und Jüdischem Heim der Zivildienst für arabische Bürger an zweiter.
+
+## 228 Doc-Tabellen der Positionen nach dem Text berichtigt, Yachad nachgetragen (Entscheidung von Pascal im Folgeauftrag zu v25, Punkt 8, nur Doc, Code unverändert)
+
+Abschnitt Positionen auf der Achse Religion und Staat. Suchen „| Otzma | +65 | seit der Trennung von Yachad +55, mehr Religion im Staat. Yishais ultraorthodoxe Wähler gehören jetzt zu Yachad (Religion +80) |“. Ersetzen „| Otzma | +80 | Staat nach der Halacha, mindestens so hoch wie Tkuma (+75). Von den Ultraorthodoxen trennen sie Nation (Otzma 100, UTJ 50, Shas 55) und Sicherheit, nicht die Religion (seit 6. Dezember 2026, vorher +65, siehe 80a) |“. Dazu nach der Zeile Tkuma einfügen „| Yachad | +80 | Klientelpartei der Ultraorthodoxen und Traditionellen um Yishai, Haltungen wie Shas |“.
+
+Abschnitt Positionen auf der Achse Wirtschaft. Suchen „| Otzma | −20 | seit der Trennung von Yachad +10, Yishais soziales Profil gehört jetzt zu Yachad (Wirtschaft −40) |“. Ersetzen „| Otzma | +10 | seit der Trennung von Yachad, Yishais soziales Profil gehört jetzt zu Yachad (Wirtschaft −40), vorher −20 |“. Dazu an passender Stelle einfügen „| Yachad | −40 | soziales Profil Yishais wie Shas |“.
+
+Abschnitte Positionen auf den Achsen Sicherheit, Nation und Freiheit und Ordnung. Je eine Zeile Yachad einfügen, „| Yachad | +80 |“ (Sicherheit), „| Yachad | +75 |“ (Nation), „| Yachad | +55 |“ (Freiheit und Ordnung), Begründung jeweils „wie in der Liste der Parteien (gemeinsame Liste mit Otzma 2015, Werte S)“.
+
+Warum. Abgleich mit uebergabe/diag/positionen_abgleich.py (Bericht v25). Die Spalte Wert bei Otzma war veraltet, der Text daneben und die Daten (daten/daten_2015.json, daten/daten.json) stehen auf den neuen Werten. Yachad fehlte in den Tabellen, die Werte stehen in der Liste der Parteien des Docs und in den Daten.
+
+## 229 Anteil der Themenwähler 0,10 (DY, Entscheidung von Pascal im Folgeauftrag zu v25, IM STANDARD, Wert S)
+
+Abschnitt Themen, Themenpartei (CL). Suchen „20 % der Pragmatischen, 10 % der Prinzipientreuen und 5 % der Kompromisslosen“. Ersetzen „10 % der Pragmatischen, 5 % der Prinzipientreuen und 2,5 % der Kompromisslosen“. Warum, lieber 1 % richtig verteilt als 2,7 % falsch verteilt (Entscheidung). Kurze Läufe zeigten mit 0,10 Zehut bei etwa 1,1 % im Land und 5 % bei den Russischsprachigen und in der Peripherie. Code kern/themen.py (THEMA_ANTEIL, KT_THEMA_ANTEIL für Messungen).

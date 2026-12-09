@@ -12,8 +12,16 @@ def partei_anteile(s=None):
     """Stimmenanteil je Partei in Prozent, gefragt nach getrennten Listen (wie die Umfragen vor der Listenbildung 2015).
     Dafür rechnet das Wählermodell kurz mit jeder Partei allein und stellt danach die geltenden Listen wieder her."""
     alt = {L: list(ps) for L, ps in (getattr(s, "listen", None) or W._START_LISTEN).items()} if s is not None else dict(W._START_LISTEN)
+    _MA[0] = None
+    if s is not None: _SP[0] = s
+    if _DZ and s is not None:
+        try:
+            from . import themen as _THd
+            _MA[0] = (_THd.milieu_anteile(), {k: list(v) for k, v in alt.items()})
+        except Exception: _MA[0] = None
     asc = W.setze_listen({p: [p] for p in W.PARTEIEN})
-    a, _ = W.anteile_land(asc=asc)
+    with _beteiligung_wie({p: [p] for p in W.PARTEIEN}):
+        a, _ = W.anteile_land(asc=asc)
     W.setze_listen(alt); _EPOCHE[0] = None
     _ALLEIN.clear(); _ALLEIN.update({p: float(v) for p, v in a.items()}); _SP[0] = s
     return {p: float(v) * 100 * (1 - W.ANDERE_ANTEIL) for p, v in a.items()}
@@ -32,7 +40,9 @@ def _modell_faktor(L):
     # für dieselben Listen neu vorzubereiten. Dazwischen ändert sich am Wählermodell nichts. Schalter KT_AUS=mf_schnell
     try:
         neu = {p: [p] for p in W.PARTEIEN if p not in L}; name = "+".join(L); neu[name] = list(L)
-        asc = W.setze_listen(neu); a, _ = W.anteile_land(asc=asc)
+        asc = W.setze_listen(neu)
+        with _beteiligung_wie(neu):
+            a, _ = W.anteile_land(asc=asc)
         return float(a[name]) / getrennt
     finally:
         ep = _EPOCHE[0]
@@ -44,6 +54,49 @@ B.MODELL_FAKTOR = _modell_faktor
 import os as _osmf
 _MF_SCHNELL = "mf_schnell" not in (_osmf.environ.get("KT_AUS") or "").split(",")
 _EPOCHE = [None]   # (Listen, Stand) nach dem ersten frischen Zurücksetzen seit einstellen oder partei_anteile
+# 226 (DZ, Entscheidung von Pascal im Folgeauftrag zu v25, IM STANDARD, Messschalter KT_AUS=dz_verdruss). Grundsatz von 213, die
+# Parteien rechnen wie die Wähler, angewandt auf die Wahlbeteiligung. Beim Wert einer gemeinsamen Liste (Liste allein gegen alle
+# Parteien getrennt) zählt der Verdruss, den die Aufstellung nach dem Doc auslöst (Zerfall einer Liste der letzten Wahl plus 30 mal
+# ihr Anteil im Milieu, neue gemeinsame Liste minus 15 mal ihr Anteil), über die Beteiligung mit. Die Bilanz ist für jede Aufstellung
+# gleich und zählt nicht. Die Anteile je Milieu werden einmal je Rechnung von partei_anteile festgehalten
+_DZ = "dz_verdruss" not in (_osmf.environ.get("KT_AUS") or "").split(",")
+_MA = [None]   # (Anteile je Milieu und Partei, Listen der letzten Wahl)
+def _verdruss_delta(neu):
+    ma, alte = _MA[0]
+    idx = {p: i for i, p in enumerate(W.PARTEIEN)}
+    alt = [tuple(sorted(ps)) for ps in alte.values() if len(ps) > 1]
+    nl = [tuple(sorted(ps)) for ps in neu.values()]
+    s = _SP[0]; aus_ = getattr(s, "verzicht", None) or ()
+    out = {}
+    for m in W.MIL:
+        if m not in ma: continue
+        v = 0.0
+        for L in alt:
+            if L in nl: continue
+            teile_ = {x for x in nl for p in L if p in x and p not in aus_}
+            if len(teile_) >= 2: v += 30 * sum(ma[m][idx[p]] for p in L if p in idx and idx[p] < len(ma[m]))
+        for L in nl:
+            if len(L) > 1 and L not in alt and not any(set(L) <= set(x) for x in alte.values()):
+                v -= 15 * sum(ma[m][idx[p]] for p in L if p in idx and idx[p] < len(ma[m]))
+        if v: out[m] = v
+    return out
+import contextlib as _ctx
+@_ctx.contextmanager
+def _beteiligung_wie(neu):
+    """Beteiligung je Milieu so, wie sie mit dem Verdruss aus dieser Aufstellung wäre, danach zurück."""
+    s = _SP[0]
+    if not _DZ or _MA[0] is None or s is None or not hasattr(s, "verdruss"): yield; return
+    d = _verdruss_delta(neu)
+    if not d: yield; return
+    from . import themen as _THd
+    alt_v = dict(s.verdruss); alt_b = {m: dict(x) for m, x in W.M.D["beteiligung"].items()}
+    try:
+        for m, x in d.items(): s.verdruss[m] = max(0.0, min(100.0, s.verdruss[m] + x))
+        _THd.beteiligung(s)
+        yield
+    finally:
+        s.verdruss.clear(); s.verdruss.update(alt_v)
+        for m, x in alt_b.items(): W.M.D["beteiligung"][m].clear(); W.M.D["beteiligung"][m].update(x)
 def _stand():
     """Alles, was waehler.setze_listen setzt (Laufzeit, für _modell_faktor)."""
     mm = W._mm

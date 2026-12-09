@@ -90,7 +90,7 @@ def main(sw):
         return r_
     _Bm.ereignis = _er_mess
     gescheitert = []; wtag = []; unter = []; bilanz = []; gruende = []; paare = []; staerke = []; nw = 0; milieu_wahl = []; anteile_wahl = []; kennzahlen_wahl = []; _wander = [None]
-    bel = []
+    bel = []; bel_milieu = []; bel_chefs2 = []; laune_hj = []
     # Herkunft neuer Chefs und Minderheitsregierungen (Folgeauftrag zu v11, Punkte 0 und F)
     from kern import politiker as _POh
     herkunft0 = {p_["name"]: p_["partei"] for p_ in s.politiker}; chefs_alt = {p_["partei"]: p_["name"] for p_ in s.politiker if p_.get("chef") and p_["partei"]}
@@ -108,9 +108,25 @@ def main(sw):
                 chefs_alt[p_["partei"]] = p_["name"]; neue_chefs.append([s.datum.isoformat(), p_["partei"], p_["name"], herkunft0.get(p_["name"])])
         if s.regierung.get("koalition") and s.regierung.get("tolerierer") and not s.regierung.get("geschaeftsfuehrend"):
             k_ = str(s.regierung.get("ab")) + " " + "+".join(s.regierung["koalition"]) + " ~" + "+".join(s.regierung["tolerierer"]); mind[k_] = mind.get(k_, 0) + 1
-        if D(2015, 4, 1) <= s.datum <= D(2019, 4, 9) and (s.datum - D(2015, 1, 5)).days % 91 < 7:   # Beliebtheit der Chefs je Vierteljahr (Doc-Änderung 91 messbar)
+        if D(2015, 4, 1) <= s.datum <= D(2026, 12, 31) and (s.datum - D(2015, 1, 5)).days % 91 < 7:   # Beliebtheit der Chefs je Vierteljahr (Doc-Änderung 91 messbar), seit v26 bis 2026
             from kern import politiker as _POb
             bel.append([s.datum.isoformat()] + [(lambda c: [c["name"], round(c["bel"], 1)] if c else None)(_POb.chef(s, p_)) for p_ in ("Awoda", "Yesh Atid", "Likud")])
+            # Folgeauftrag 2 zu v25, Punkt 1 c. Beliebtheit des Likud-Chefs je Milieu (Beliebtheit plus 10 mal Verhältnis zum Milieu des
+            # Chefs, wie im Wählermodell) und weiterer Chefs, nur lesen
+            try:
+                import kern.modell as _MMb
+                _cl = _POb.chef(s, "Likud")
+                if _cl:
+                    _km = _cl.get("milieu")
+                    bel_milieu.append([s.datum.isoformat(), _cl["name"], {m_: round(_cl["bel"] + 10.0 * (_MMb._rel_kand(m_, _km) if _km in _MMb.REL_MIL.get(m_, {}) else 0.0), 1) for m_ in W.MIL}])
+                bel_chefs2.append([s.datum.isoformat()] + [(lambda c: [p_, c["name"], round(c["bel"], 1)] if c else None)(_POb.chef(s, p_)) for p_ in ("Kulanu", "Jüdisches Heim", "Yisrael Beiteinu", "Shas")])
+            except Exception as _e: bel_milieu.append([s.datum.isoformat(), "fehler", repr(_e)[:100]])
+        if (s.datum - D(2015, 1, 5)).days % 182 < 7 and s.datum >= D(2015, 4, 1):   # Laune je Milieu mit der Regierung je Halbjahr, nur lesen
+            try:
+                from kern import milieus as _MIl
+                _L = _MIl.laune(s); _an = W.M.D["anteile"]
+                laune_hj.append([s.datum.isoformat(), "+".join(s.regierung.get("koalition") or ()), {m_: round(sum(_an[m_].get(a_, 0) * _L.get((m_, a_), 0.0) for a_ in ("prag", "prinz", "kompr")) / (sum(_an[m_].get(a_, 0) for a_ in ("prag", "prinz", "kompr")) or 1), 2) for m_ in W.MIL}])
+            except Exception as _e: laune_hj.append([s.datum.isoformat(), "fehler", repr(_e)[:100]])
         _v0 = s.status.get("okt7_versuche", 0); _k0 = bool(s.status.get("okt7"))
         spiel.woche(s)
         # Folgeauftrag zu v19, Punkte A und D messen. Jeder Versuch des Überfalls mit den Werten der Bedingung, Verlauf je Vierteljahr
@@ -240,6 +256,7 @@ def main(sw):
                 L = [k for k in sitze if partei in k.split("+") or (partei == "Awoda" and k == "Zionistische Union")]
                 out.append([d, sitze[L[0]] if L else 0, L[0] if L else ""])
         return out[::3]   # jeder dritte Termin, etwa vierteljährlich
+    res["beliebtheit_likud_milieu"] = bel_milieu; res["beliebtheit_chefs2"] = bel_chefs2; res["laune_halbjahr"] = laune_hj
     res["beliebtheit_chefs"] = bel; res["herausforderungen"] = [list(x) for x in getattr(s, "herausf_log", [])]; res["yaalon"] = [x[0] + " " + x[1][:120] for x in s.chronik if "Ya'alon" in x[1]][:14]
     res["aufloesung"] = [x[0] + " " + x[1][:110] for x in s.chronik if "Auflösungsgesetz" in x[1] or "löst die Knesset auf" in x[1] or "um Neuwahlen zu erzwingen" in x[1] or "verliert die Bestätigung" in x[1] or "Bestätigung" in x[1] and "scheitert" in x[1]]
     res["neue_chefs"] = neue_chefs; res["parteiwechsel"] = wechsel; res["minderheit_wochen"] = mind

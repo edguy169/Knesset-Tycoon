@@ -762,7 +762,7 @@ GEGEN_ART = _os.environ.get("KT_GEGEN", "noetig")   # fest, wert oder noetig (Te
 # haben (Doc Verhandler „nachgeben, ablehnen oder andere Option“, der Computer nimmt die beste nach Wert). Vorher reichte eine Summe
 # über 0. Gemessen v217, der Likud gab 2015 in 12 von 36 Läufen Yisrael Beiteinu die Rotation (Summe 9 minus 60 für das halbe Amt beim
 # Egoisten), obwohl die Option mit UTJ ihm 1,9 brachte und alle ja sagten. Nach dem Wechsel 2017 platzt die Regierung
-GEGEN_ALT = "gegen_alternative" in (_os.environ.get("KT_AN") or "").split(",")
+GEGEN_ALT = "gegen_alternative" not in (_os.environ.get("KT_AUS") or "").split(",")   # 224 (DU), Entscheidung von Pascal im Folgeauftrag zu v25, IM STANDARD, Messschalter KT_AUS=gegen_alternative
 def _alt_wert(kopf, c):
     """Frage DU. Wert der besten anderen Option des Verhandlers, bei der in der Sondierung alle ja gesagt haben, mindestens 0."""
     best = 0.0

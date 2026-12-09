@@ -90,7 +90,7 @@ PARTEI_THEMA = {"Zehut": "Cannabis"}
 # 2,74 % und unter der Hürde. Das Thema setzt die Partei in den letzten 8 Wochen vor der Wahl (vorher zu Beginn des Wahlkampfs, es
 # lief dann vier Wochen vor der Wahl aus), und sie setzt es wieder, wenn ein anderes Thema es verdrängt. Schalter KT_AUS=thema_waehler, Messgröße KT_THEMA_ANTEIL
 import os as _os
-THEMA_ANTEIL = float(_os.environ.get("KT_THEMA_ANTEIL", "0.20"))
+THEMA_ANTEIL = float(_os.environ.get("KT_THEMA_ANTEIL", "0.10"))   # 229 (DY, Entscheidung von Pascal im Folgeauftrag zu v25), vorher 0,20
 def partei_thema(s):
     import os
     from . import modell as _MM

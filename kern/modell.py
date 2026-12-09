@@ -71,6 +71,14 @@ KURZ = dict(zip(["Likud", "Awoda", "Hatnua", "Hadash", "Ra'am", "Balad", "Ta'al"
 
 CHEF_STATT = {}   # v337 (62) Partei -> eigener Chef als Kandidat, wenn nicht Kopf einer neuen gemeinsamen Liste
 REL_MIL = {}   # v337 (56) Verhältnis Milieu zu Milieu, gesetzt vom Spielkern
+# 227 (DX a, Folgeauftrag zu v25). Beliebtheit des Kandidaten je Milieu plus 10 mal Verhältnis des Milieus zum Milieu des Kandidaten
+# (Doc Kandidatenorientierung). Die Tabelle REL_MIL (daten/daten.json, REL) hat zum eigenen Milieu 0, die Tabelle der Verhältnisse im
+# Doc lässt das Feld leer, und überall sonst zählt das eigene Milieu +2 (VERHAELTNIS hier, „zum eigenen Milieu 2 wie in der
+# Verhandlung“ in kern/waehler.py). Mit 0 hatte ein Kandidat im eigenen Milieu keinen Aufschlag. Schalter KT_AUS=rel_eigen
+_REL_EIGEN = "rel_eigen" not in (os.environ.get("KT_AUS") or "").split(",")
+def _rel_kand(m, km):
+    if _REL_EIGEN and m == km: return 2.0
+    return REL_MIL[m][km]
 KAND_POS = {}     # v338 (Befund 116b) Position des Chefs je Partei
 LISTEN_KOPF = {}  # Partei an der Spitze jeder Liste
 # Vorläufige Spitzenkandidaten 2015: Bekanntheit, Beliebtheit (50 = neutral), Milieu
@@ -358,7 +366,7 @@ class Modell:
                 for l, L in enumerate(LN):
                     nm, bek, bel, km = D.get("kandidaten", {}).get(L, KANDIDATEN[L])
                     chef = 0.0 if (m in P.get("ohne_chef", []) and L in LISTEN_MILIEU.get(m, [])) else 1.0
-                    if P.get("bel_rel") and km and km in REL_MIL.get(m, {}): bel = bel + P["bel_rel"] * REL_MIL[m][km]   # v337 (56)
+                    if P.get("bel_rel") and km and km in REL_MIL.get(m, {}): bel = bel + P["bel_rel"] * _rel_kand(m, km)   # v337 (56), 227
                     cand[g, l] = cw[g] * (chef * P["eta"] * (bel - 50) / 50 * bek / 100 + P["zeta"] * (1.0 if km == m else _lage(m, L)) + (P.get("xi", 0.0) * bek / 100 if (P.get("xi_spitze") and km == m) else 0.0)
                                           + (P.get("xi", 0.0) if L in LISTEN_MILIEU.get(m, []) else 0.0))
             if _memo is not None: _memo[("cand", _mk)] = cand.copy()
@@ -377,7 +385,7 @@ class Modell:
                 if not k: continue
                 nm, bek, bel0, km = k
                 for g, (m, a) in enumerate(GRUPPEN):
-                    bel = bel0 + (P.get("bel_rel", 0.0) * REL_MIL[m][km] if P.get("bel_rel") and km in REL_MIL.get(m, {}) else 0.0)
+                    bel = bel0 + (P.get("bel_rel", 0.0) * _rel_kand(m, km) if P.get("bel_rel") and km in REL_MIL.get(m, {}) else 0.0)
                     eig = cw[g] * (P["eta"] * (bel - 50) / 50 * bek / 100 + (P["zeta"] if km == m else 0.0))
                     cand_p[g, j] = eig - cand[g, P_LISTE[j]]
             cap = np.array([OBERGRENZE[a] for (m, a) in GRUPPEN])

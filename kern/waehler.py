@@ -19,6 +19,9 @@ TAG = "spiel"
 if "A" in EXTRA: E["A"].update(EXTRA.pop("A"))
 setze_wbet(EXTRA.pop("wbet", {}))
 P = {k: v for k, v in E["P"].items() if k not in ("asc", "fix_B")}; P.update(EXTRA)
+# Frage EA (DX b, Folgeauftrag zu v25, nur zur Messung). Das Doc (Kandidatenorientierung) gibt „Einer von uns“ +0,4, die Eichung
+# (daten/final_v2.json) steht auf 0. KT_ZETA setzt den Wert für eine Messung, Standard bleibt der Wert der Eichung
+if os.environ.get("KT_ZETA"): P["zeta"] = float(os.environ["KT_ZETA"])
 # Entscheidung AD (Folgeauftrag zu v16). Der Ausgangswert wirkt nur in den Zielmilieus der Parteien einer Liste, nicht in allen Milieus
 # gleich. Vorher saß ein Drittel der Wähler der Union bei Gruppen außerhalb ihrer Zielmilieus und ging mit dem Abklingen nach rechts.
 # Schalter KT_AUS=asc_ziel
