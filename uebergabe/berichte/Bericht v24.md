@@ -17,7 +17,7 @@ Die Dauer ist eine feste Prüfung und wird nicht gelockert. Bis der Umbau reicht
 | --- | --- |
 | 1 Standard neu (v204) | erledigt. Ergebnis gleich v200, 1460 s. Rohdaten uebergabe/daten/verlauf_v204, Text uebergabe/berichte/verlauf_v204.txt, amtliche Wahldaten uebergabe/daten/wahl_echt |
 | 2 211, 212, 213 im Standard | erledigt (v205), Gegenproben unten. Gemeinsame Listen des Likud gemessen, Frage DO |
-| 3 DL (216) | gebaut, im Standard, gemessen an der Zufriedenheit (unten), Verlauf v206 läuft |
+| 3 DL (216) | erledigt, im Standard, frühe Wahlen bis Mitte 2018 jetzt 7 von 28 (grün) |
 | 4 214, 215 | Eichungen für den neuen Standard geprüft (eine Runde mit 36 Läufen, Startwahl je Liste auf höchstens 0,1 Punkte am echten Ergebnis, die Eichungen von Fable gelten). Verläufe folgen |
 | 5 Kulanu | Ortsdaten im Repo, Hebel offen |
 | 6 Patt | gemessen an v204, Vorschlag DN gebaut hinter Schalter (aus), Messung folgt |
@@ -62,6 +62,8 @@ Gemessen mit uebergabe/diag/zufriedenheit_quellen.py über 36 Läufe bis Mitte 2
 | Austritte und Rauswürfe | 24 | 21 |
 | Läufe mit Wahl vor Juli 2018 | 14 | 12 |
 | Abzug aus Verfahren je Lauf | 110 Punkte (447 Fälle) | 17 Punkte (60 Fälle) |
+
+Im Verlauf (v206 gegen v205, 36 Läufe). Frühe Wahl bis Mitte 2018 bei Block ab 61 von 9 auf 7 von 28 (grün), Likud an der ersten Wahl 2019 Mitte 21 auf 23,1, Mittepartei über 30 in 5 Läufen, Liste Gantz mit Yesh Atid in 10 Läufen, Regierung ohne Likud 14, Werte außerhalb des Bands 14 wie vorher. Text uebergabe/berichte/verlauf_v206_mit_216.txt, Rohdaten uebergabe/daten/verlauf_v206.
 
 Gegenprobe. Mit 216 kostet eine Ermittlung die Partner nichts mehr, die Koalition 2015 hält bei den Ermittlungen gegen Deri, Bitan und Netanyahu. Echt kam die Anklage gegen Netanyahu erst im November 2019, da war die Regierung schon geschäftsführend. Der größte Abzug bis Mitte 2018 sind jetzt Proteste (89 Punkte je Lauf) und Abstimmungen in der Koalition.
 

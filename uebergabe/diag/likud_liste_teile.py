@@ -18,18 +18,17 @@ def tracer(frame, ev, arg):
     if ev == "call":
         L = loc.get("L"); p = loc.get("p")
         if not L or "Likud" not in L or len(L) < 2 or loc.get("voll"): return None
-        frame.f_trace_lines = True; aktuell[id(frame)] = [tuple(L), p, None, collections.OrderedDict()]
+        frame.f_trace_lines = True; aktuell[id(frame)] = [tuple(L), p, None, None, collections.OrderedDict()]
         return tracer
     st = aktuell.get(id(frame))
     if st is None: return tracer
+    sv = loc.get("s")
     if ev in ("line", "return"):
-        sv = loc.get("s")
-        if isinstance(sv, (int, float)) and st[2] is not None and sv != st[2][1]:
-            st[3][st[2][0]] = st[3].get(st[2][0], 0.0) + (sv - st[2][1])
-        if ev == "line": st[2] = (frame.f_lineno, sv if isinstance(sv, (int, float)) else (st[2][1] if st[2] else 0.0)) if isinstance(sv, (int, float)) or st[2] else None
-        if ev == "line" and st[2] is None and isinstance(sv, (int, float)): st[2] = (frame.f_lineno, sv)
-        if ev == "return":
-            ZEILEN[(st[0], st[1])] = (arg, dict(st[3])); aktuell.pop(id(frame), None)
+        if st[2] is not None and isinstance(sv, (int, float)) and sv != (st[3] if isinstance(st[3], (int, float)) else 0.0):
+            st[4][st[2]] = st[4].get(st[2], 0.0) + (sv - (st[3] if isinstance(st[3], (int, float)) else 0.0))
+        if ev == "line": st[2] = frame.f_lineno; st[3] = sv if isinstance(sv, (int, float)) else None
+        else:
+            ZEILEN[(st[0], st[1])] = (arg, dict(st[4])); aktuell.pop(id(frame), None)
     return tracer
 alt = B.ereignis
 def ereignis(*a, **k):
