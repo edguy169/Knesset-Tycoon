@@ -18,7 +18,7 @@ Die Dauer ist eine feste Prüfung und wird nicht gelockert. Bis der Umbau reicht
 | 1 Standard neu (v204) | erledigt. Ergebnis gleich v200, 1460 s. Rohdaten uebergabe/daten/verlauf_v204, Text uebergabe/berichte/verlauf_v204.txt, amtliche Wahldaten uebergabe/daten/wahl_echt |
 | 2 211, 212, 213 im Standard | erledigt (v205), Gegenproben unten. Gemeinsame Listen des Likud gemessen, Frage DO |
 | 3 DL (216) | erledigt, im Standard, frühe Wahlen bis Mitte 2018 jetzt 7 von 28 (grün) |
-| 4 214, 215 | Eichungen für den neuen Standard geprüft (eine Runde mit 36 Läufen, Startwahl je Liste auf höchstens 0,1 Punkte am echten Ergebnis, die Eichungen von Fable gelten). Verläufe folgen |
+| 4 214, 215 | Eichungen geprüft. 214 einzeln gemessen (v208, unten), 215 läuft (v209) |
 | 5 Kulanu | Ortsdaten im Repo, Hebel offen |
 | 6 Patt | gemessen an v204, Vorschlag DN gebaut hinter Schalter (aus), Messung folgt |
 | 7 alles zusammen, Stärke 1,5 | offen |
@@ -66,6 +66,21 @@ Gemessen mit uebergabe/diag/zufriedenheit_quellen.py über 36 Läufe bis Mitte 2
 Im Verlauf (v206 gegen v205, 36 Läufe). Frühe Wahl bis Mitte 2018 bei Block ab 61 von 9 auf 7 von 28 (grün), Likud an der ersten Wahl 2019 Mitte 21 auf 23,1, Mittepartei über 30 in 5 Läufen, Liste Gantz mit Yesh Atid in 10 Läufen, Regierung ohne Likud 14, Werte außerhalb des Bands 14 wie vorher. Text uebergabe/berichte/verlauf_v206_mit_216.txt, Rohdaten uebergabe/daten/verlauf_v206.
 
 Gegenprobe. Mit 216 kostet eine Ermittlung die Partner nichts mehr, die Koalition 2015 hält bei den Ermittlungen gegen Deri, Bitan und Netanyahu. Echt kam die Anklage gegen Netanyahu erst im November 2019, da war die Regierung schon geschäftsführend. Der größte Abzug bis Mitte 2018 sind jetzt Proteste (89 Punkte je Lauf) und Abstimmungen in der Koalition.
+
+## Punkt 4, 214 einzeln (v208 gegen v206)
+
+Eichung des Wahltags von Fable (mit 211 bis 213 gerechnet) geprüft, Startwahl je Liste auf höchstens 0,1 Punkte genau. Verlauf mit KT_AN=russ_gewichte, Text uebergabe/berichte/verlauf_v208_214.txt.
+
+| Größe | v206 | v208 (214) |
+| --- | --- | --- |
+| Werte außerhalb des Bands | 14 | 12 |
+| Likud erste Wahl 2019, Mitte | 23,1 | 24,0 (an der Wahl 25) |
+| Mittepartei über 30 | 5 von 36 (ok) | 1 von 36 (NEIN) |
+| Liste Gantz mit Yesh Atid | 10 Läufe | 5 Läufe |
+| frühe Wahl bis Mitte 2018 | 7 von 28 (ok) | 9 von 29 (NEIN) |
+| Regierung ohne Likud | 14 | 10 |
+
+Gegenproben (uebergabe/diag/gegenproben_214_215.py, Anteile je Milieu an der Wahl, neu im Verlaufstest). Russischsprachige an der ersten Wahl 2019, Liste Gantz 15,4 % (echt 15,1, ok), Likud Mitte 14,3 %, im Mittel 18,9 % (echt 26,7, verfehlt). An der Startwahl 2015 stimmt es (Likud 28,5 %, Yisrael Beiteinu 31,5 %, echt 29 und 42). Bis 2019 holt Zehut 10,7 % der Russischsprachigen (in 26 Läufen auf dem Stimmzettel, echt im Land 2,7 %), das fehlt dem Likud. Yisrael Beiteinu an der zweiten Wahl 2019 Mitte 6 Sitze (echt 8). Bewertung: 214 hilft dem Likud und dem Band, nimmt aber der Mitte die Sitze für die Liste über 30. Die frühe Wahl (9 statt 7) liegt im Zufall zwischen zwei Ständen (2 Läufe). Gemeinsam mit 215 messe ich weiter, Zehut bei den Russischsprachigen steht als neuer Punkt in der Problemliste.
 
 ## Punkt 6, Patt (Ausgangsmessung an v204)
 
