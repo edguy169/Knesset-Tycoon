@@ -88,7 +88,7 @@ def main(sw):
         except Exception: pass
         return r_
     _Bm.ereignis = _er_mess
-    gescheitert = []; wtag = []; unter = []; bilanz = []; gruende = []; paare = []; staerke = []; nw = 0
+    gescheitert = []; wtag = []; unter = []; bilanz = []; gruende = []; paare = []; staerke = []; nw = 0; milieu_wahl = []
     bel = []
     # Herkunft neuer Chefs und Minderheitsregierungen (Folgeauftrag zu v11, Punkte 0 und F)
     from kern import politiker as _POh
@@ -140,6 +140,12 @@ def main(sw):
             _wm0 = getattr(s, "wahl_milieu", None) or {}; _t0 = sum(sum(d.values()) for d in _wm0.values()) or 1.0
             for L_, d_ in _wm0.items():
                 if L_ in (getattr(s, "wahl_anteile", None) or {}): wtag.append([str(s.datum), L_, round(100 * sum(d_.values()) / _t0 * (1 - W.ANDERE_ANTEIL), 2), round(100 * s.wahl_anteile[L_] * (1 - W.ANDERE_ANTEIL), 2)])
+            # Bericht v24 (Gegenproben 214 und 215), Anteile der Listen je Milieu an jeder Wahl, nur lesen
+            _mw = {}
+            for _m in ("Russischsprachige", "Traditionelle", "Säkulare Peripherie", "Säkulares Zentrum", "Drusen"):
+                _tm = sum(d_.get(_m, 0.0) for d_ in _wm0.values()) or 1.0
+                _mw[_m] = {L_: round(100 * d_.get(_m, 0.0) / _tm, 1) for L_, d_ in _wm0.items() if d_.get(_m, 0.0) / _tm >= 0.01}
+            milieu_wahl.append([str(s.datum), _mw])
             nw = wz; wm = getattr(s, "wahl_anteile", None) or {}   # gezähltes Ergebnis mit dem Zufall am Wahltag
             # Folgeauftrag zu v22 (BL, von Pascal entschieden). Der Stichtag April 2019 wird an der ersten Knessetwahl 2019 gemessen, mit
             # dem gezählten Ergebnis. Seit dem Wahltermin nach Gesetz (156) läuft im April 2019 meist kein Wahlkampf. Gibt es 2019
@@ -257,6 +263,7 @@ def main(sw):
     res["wahl_ergebnisse"] = [x[0] + " " + x[1][:400] for x in s.chronik if x[1].startswith("Knessetwahl ")]
     res["spaltungen"] = [x[0] + " " + x[1] for x in s.chronik if "spaltet sich ab" in x[1] or "gründet" in x[1] or "Streit um die Richtung" in x[1]]
     res["likud_struktur"] = [x[0] + " " + x[1][:90] for x in s.chronik if "Likud" in x[1] and any(k in x[1] for k in ("schließt sich", "fusioniert", "verzichtet", "löst sich auf", "stürzt", "Richtung"))]
+    res["milieu_wahl"] = milieu_wahl
     res["milieu_listen"] = {m: sorted(((L, round(d.get(m, 0) / 1000)) for L, d in (getattr(s, "wahl_milieu", {}) or {}).items()), key=lambda z: -z[1])[:4]
                             for m in ("Säkulares Zentrum", "Säkulare Peripherie", "Traditionelle", "Nationalreligiöse", "Ultraorthodoxe", "Russischsprachige", "Arabische Bürger")}
     import time as _t; res["rechenzeit"] = round(_t.process_time(), 1)   # Rechenzeit des Laufs ohne Wartezeit, trennt den Code von der Last der Maschine
