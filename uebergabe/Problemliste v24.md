@@ -1,19 +1,19 @@
-# Problemliste v24 (Stand 9. Dezember 2026, 1:20 Uhr, Standard mit 211 bis 213 und 216, siehe Bericht v24)
+# Problemliste v24 (Stand 9. Dezember 2026, 3:20 Uhr, Standard v211 mit 211 bis 216, siehe Bericht v24)
 
-## Kritisch
+## Kritisch (Standard v211, 36 Läufe, 1079 s)
 
-| Nr | Problem | Zahl | Ursache, gemessen | Stand |
+| Nr | Problem | Zahl (v211) | Ursache, gemessen | Stand |
 | --- | --- | --- | --- | --- |
-| 1 | Dauer | v204 (Code wie v200) 1460 s, v205 Rechenzeit aller Läufe 3012 s statt 2843 s, sauber geschätzt etwa 1550 s (Grenze 1200) | Maschine etwa 20 % langsamer als vorher, 213 kostet etwa 6 % Rechenzeit | Umbau auf schnellere Rechnung mit gleichem Ergebnis läuft (bw in der Regierungsbildung, land, Umgebung einmal lesen, Verhältnisse der Gruppen) |
-| 2 | Likud ab 2019 | v205 erste Wahl 2019 Mitte 22,4 (echt 35) | Grundwerte Shas und Kulanu | 215 und Hebel Kulanu offen |
-| 3 | Russischsprachige | Likud 11 bis 15 % (echt 27) | Gewicht der Religion | 214 Eichung geprüft (Startwahl auf 0,1 Punkte genau), Verlauf offen |
-| 4 | Fünf Wahlen 2019 bis 2022 | v205 1 Lauf | kein Patt, in v204 regiert der Likud nach der ersten Wahl 2019 in 6 von 30 Läufen unter Anklage mit Mitte-links | Vorschlag DN gebaut hinter Schalter, Messung offen |
-| 5 | Frühe Wahl bis Mitte 2018 | v205 9 von 28 (rot) | Abzüge aus Verfahren 110 Punkte je Lauf | DL (216) im Standard, bis Mitte 2018 Partner auf Stufe 3 von 32 auf 25, Wahlen vor Juli 2018 von 14 auf 12 (zufriedenheit_quellen, 36 Läufe), Verlauf v206 läuft |
-| 6 | Likud auf gemeinsamen Listen | v205 54 Listen in 157 Wahlen (v204 61), Partner Yisrael Beiteinu 20, neue Parteien 17, Jüdisches Heim 14, Yachad 11, Tkuma 11, Kulanu 8 | Wert der Fraktion (der Chef zählt die Sitze der Partner halb, +42 bis +56) und Chance auf das Amt (+16 bis +58), Kosten für den Likud nur Groll. Auslöser beim Likud Nähe (30 von 54), bei den Partnern Hürde | Frage DO im Bericht |
-| 7 | Regierung ohne Likud | v205 15 von 36 (v204 9) | nicht gemessen | offen |
-| 8 | Mittepartei über 30 | 4 von 36 | hängt an 2 und 3 | offen |
-| 9 | Arabische Listen | erste Wahl 2019 Mitte 12 (echt 10) | wie bisher | offen |
-| 10 | Otzma ohne Sitz | v205 2019a 12, 2022 10 (Grenze 9) | nicht gemessen | offen |
+| 1 | Frühe Wahl bis Mitte 2018 | 11 von 29 (NEIN), v206 7 | Likud löst bei wackelnder Mehrheit und besseren Umfragen auf (Anreiz 150 statt Schwelle 10, Läufe 13 und 18) | Zerlegung der Abzüge der Partner nach 216 als Nächstes, dann Vorschlag |
+| 2 | Mittepartei über 30 | 0 von 36 (NEIN), v206 5 | 214 und 215 nehmen der Mitte Russischsprachige und Traditionelle, Liste Gantz mit Yesh Atid nur in 3 Läufen, Kulanu 10 Sitze | hängt an Kulanu (Frage DP) |
+| 3 | Kulanu | Grundwert 10,5 %, Umfragen 2018 10 Sitze (echt 6) | Partei der Mitte in fast jeder Vorauswahl, Lage, Spannen, Gewichte wirken kaum | Frage DP |
+| 4 | Fünf Wahlen 2019 bis 2022 | 0 Läufe | kein Patt, rechts ohne Yisrael Beiteinu selten unter 61. Rote Linie (DN) halbiert Regierungen mit Mitte-links unter Anklage, wiederholte Wahlen entstehen nicht | Frage DN |
+| 5 | Likud auf gemeinsamen Listen | v206 73 Listen in 161 Wahlen | Likud gewinnt über Fraktion und Amt, kleine Partner über Sitze an der Hürde, Eigenständigkeit kostet bei Listen nichts | Frage DO, Variante Fraktion 0,25 läuft (v212) |
+| 6 | Russischsprachige | Likud 21 % (echt 26,7), Zehut bis 10,7 % wo auf dem Stimmzettel | Themenwähler von Zehut | offen |
+| 7 | Likud nach 2019 | 2020 Mitte 25 (NEIN), 2022 24 (NEIN), 2026 16,8 | wie bisher, Stürze und Spaltungen | offen |
+| 8 | Arabische Listen | 2019 Mitte 12 (echt 10), 2021 und 2022 14 | wie bisher | offen |
+| 9 | Regierung ohne Likud | 7 von 36 | im Band | ok |
+| 10 | Stärke der Sammlung 1,5 | bricht die feste Prüfung der Richtungen | Kahanisten, kompromisslose Nationalreligiöse | 1,25 als Messung |
 
 ## Erledigt in dieser Runde
 
@@ -22,3 +22,5 @@
 | Standard neu (v204) | bis aufs Bit gleich v200, 1460 s, Rohdaten und amtliche Wahldaten im Repo |
 | 211, 212, 213 (DM) | im Standard. UTJ oder Shas mit Parteien ohne Rat 7 auf 0, Listen ab 4 Parteien 89 auf 70, Ra'am 2026 ohne Sitz 26 auf 12, Liste Ra'am mit Balad vor 2020 in allen Wahlen möglich, Abbas bis 2018 Chef in 26 von 36 Läufen |
 | DL (216) | im Standard, feste Tests grün |
+| Dauer | Umbau bitgleich (36 von 36 Läufen), 1435 auf 1060 s, mit 214 und 215 1079 s |
+| 214, 215 | im Standard, Werte außerhalb des Bands 14 auf 10, Likud 2019 im Band |
