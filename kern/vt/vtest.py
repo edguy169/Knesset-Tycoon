@@ -757,11 +757,25 @@ def dreieck_cdf(x):
 
 import os as _os
 GEGEN_ART = _os.environ.get("KT_GEGEN", "noetig")   # fest, wert oder noetig (Testschalter)
+# Frage DU (Folgeauftrag zu v24, Punkt B, Vorschlag, Entscheidung offen, Standard aus, an mit KT_AN=gegen_alternative). Der Verhandler
+# gibt ein Gegenangebot nur zu, wenn er danach nicht unter seiner besten anderen Option liegt, bei der in der Sondierung alle ja gesagt
+# haben (Doc Verhandler „nachgeben, ablehnen oder andere Option“, der Computer nimmt die beste nach Wert). Vorher reichte eine Summe
+# über 0. Gemessen v217, der Likud gab 2015 in 12 von 36 Läufen Yisrael Beiteinu die Rotation (Summe 9 minus 60 für das halbe Amt beim
+# Egoisten), obwohl die Option mit UTJ ihm 1,9 brachte und alle ja sagten. Nach dem Wechsel 2017 platzt die Regierung
+GEGEN_ALT = "gegen_alternative" in (_os.environ.get("KT_AN") or "").split(",")
+def _alt_wert(kopf, c):
+    """Frage DU. Wert der besten anderen Option des Verhandlers, bei der in der Sondierung alle ja gesagt haben, mindestens 0."""
+    best = 0.0
+    for c2, m in (_MARKS or {}).items():
+        if c2[0] != kopf or set(c2) == set(c) or kopf not in m: continue
+        if all(x[0] for x in m.values()): best = max(best, m[kopf][1])
+    return best
 def zugestehen(kopf, c, f, benannt, anzahl, gesetz, halter):
     # Gegenangebote nach ihrem Wert für den Fragenden statt in fester Reihenfolge (Empfehlung vom 6. Dezember 2026, gilt allgemein). Jede
     # mögliche Forderung wird gerechnet, der Verhandler muss mit ihr über 0 bleiben, gewählt wird die, die dem Fragenden am meisten
     # bringt. Für einen Kandidaten auf das Amt ist das die Rotation (Gantz 2020, Bennett 2021)
     _moeglich = []
+    _boden = _alt_wert(kopf, c) if GEGEN_ALT else 0.0   # Frage DU
     for art in ("ressort", "gesetz", "gewicht", "rotation", "rotation_zuerst"):
         nb, nan, nges = dict(benannt), dict(anzahl), gesetz
         # v338 (Abweichung 56, Doc Rotation und Pokern) die Rotation ist Gegenangebot und Pokerziel machtbewusster Chefs (Karrierist,
@@ -820,7 +834,7 @@ def zugestehen(kopf, c, f, benannt, anzahl, gesetz, halter):
                 o = summe(kopf, kopf, c, nh2, nges)[0]
                 if o > best[0]: best = (o, nb2, na2, nh2)
             _, nb, nan, nh = best
-        if summe(kopf, kopf, c, nh, nges)[0] >= 0:
+        if summe(kopf, kopf, c, nh, nges)[0] >= _boden:
             _moeglich.append((summe(f, kopf, c, nh, nges)[0], len(_moeglich), summe(kopf, kopf, c, nh, nges)[0], (nb, nan, nges, nh)))
     if not _moeglich: return None
     if GEGEN_ART == "fest": return _moeglich[0][3]   # alte feste Reihenfolge (Ressort, Gesetz, Gewicht, Rotation)

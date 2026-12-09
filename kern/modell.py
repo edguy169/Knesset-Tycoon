@@ -25,6 +25,13 @@ FLUEGEL_S = "fluegel_s" not in (os.environ.get("KT_AUS") or "").split(",")
 if FLUEGEL_S:
     for _m_, _b_ in (("Säkulare Peripherie", [20.0, 80.0]), ("Traditionelle", [20.0, 90.0])):
         if D0.get("fluegel", {}).get(_m_): D0["fluegel"][_m_][0].setdefault("bereich", {})["S"] = list(_b_)
+# 222 (Folgeauftrag 2 und 3 zu v24, Punkt 2 und 1, Wert aus dem Doc, eingeschaltet). Zehut auf der Achse Religion und Staat bei −40 wie
+# in der Tabelle Positionen auf der Achse Religion und Staat (Trennung von Religion und Staat, das Oberrabbinat verliert den Großteil
+# seiner Macht, die jüdische Identität zählt bei Nation +85). daten/daten_2015.json hatte seit dem ersten Stand 0, die Korrektur kam
+# nie im Code an (die Verhandlung in daten/daten.json hatte schon −40). Zehut tritt 2015 nicht an, die Startwahl bleibt unberührt.
+# Schalter KT_AUS=zehut_r
+if "zehut_r" not in (os.environ.get("KT_AUS") or "").split(",") and "Zehut" in D0.get("positionen", {}):
+    D0["positionen"]["Zehut"]["R"] = -40.0
 # v338 (Lücke 229, Doc Wahlbeteiligung 2015) Grundwerte je Milieu und Anteil aus der Doc-Tabelle, schon mit dem Wahlkampf aller
 # Computerparteien geeicht und mit dem Faktor je Milieu angepasst. Der Faktor tfak aus wbet2.json fällt deshalb weg
 BETEILIGUNG_DOC = {"Säkulares Zentrum": (75.4, 88.0, 80.3), "Säkulare Peripherie": (56.9, 66.1, 59.6), "Traditionelle": (69.9, 80.5, 73.8),
@@ -134,6 +141,7 @@ RAT = {"Shas", "UTJ", "Yachad"} | ({"Ra'am"} if RAAM_RAT else set())   # v338 ge
 # Hat das Milieu nur einen Flügel oder ist der Schalter KT_AUS=rat_fluegel gesetzt, gilt die alte Regel nach Anteil
 RAT_FLUEGEL = {"Ultraorthodoxe": 0}
 THEMA_WAEHLER = {}   # CL, Themenwähler je Partei, vom Modul themen gesetzt
+_THEMA_VA = "thema_vorauswahl" not in (os.environ.get("KT_AUS") or "").split(",")   # 221, Themenwähler nur aus der Vorauswahl
 _RAT_FLUEGEL_AUS = "rat_fluegel" in (os.environ.get("KT_AUS") or "").split(",")   # Laufzeit, einmal gelesen
 def _rat_nach_fluegel(D, m):
     return m in RAT_FLUEGEL and len(D["fluegel"].get(m, [])) > 1 and not _RAT_FLUEGEL_AUS
@@ -606,13 +614,19 @@ class Modell:
             # Themenpartei (CL, Entscheidung von Pascal vom 8. Dezember 2026). Solange ihr Thema im Wahlkampf aktuell ist, wählt ein
             # Teil jeder Gruppe, deren Milieu ihre Haltung zum Thema teilt, die Partei wegen des Themas, ohne Rücksicht auf Lage und
             # Vorauswahl (wie die Ausnahmewähler). THEMA_WAEHLER wird vom Modul themen gesetzt, {Partei: {(Milieu, Anteil): Teil}}
+            # 221 (Folgeauftrag 2 zu v24, Punkt 1, Entscheidung von Pascal). Themenwähler kommen nur aus Stützstellen, für die die Partei
+            # in der Vorauswahl steht. Ein Thema entscheidet zwischen Parteien, die ohnehin in Frage kommen. Schalter KT_AUS=thema_vorauswahl
             if THEMA_WAEHLER:
                 for _tp, _tx in THEMA_WAEHLER.items():
                     if _tp not in PARTEIEN[:Pn]: continue
                     _tl = P_LISTE[PARTEIEN.index(_tp)]
                     for _tg, _tma in enumerate(GRUPPEN_):
                         _x = _tx.get(tuple(_tma))
-                        if _x: Pr[_tg] *= (1.0 - _x); Pr[_tg, _tl] += _x * avail[_tg]
+                        if not _x: continue
+                        if _THEMA_VA:
+                            _xv = _x * fin[_tg, _tl]   # (N,) nur wo die Liste der Partei wählbar ist
+                            Pr[_tg] *= (1.0 - _xv)[None, :]; Pr[_tg, _tl] += _xv
+                        else: Pr[_tg] *= (1.0 - _x); Pr[_tg, _tl] += _x * avail[_tg]
             PW_ = Pr * V["wts"][:, None, :]
             share_L = PW_.sum(-1)  # (G,L) Anteil an allen Punkten
             share_P = np.zeros((G, Pn))

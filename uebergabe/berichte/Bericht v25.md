@@ -64,3 +64,44 @@ Einzeln gemessen, v216 gegen v211 (Rohdaten uebergabe/daten/verlauf_v216, Text u
 | nicht im Band | 10 | 9 | |
 
 Zerlegt. Die 9 frühen Wahlen in v216 beginnen alle mit dem Abgang von Shas oder UTJ (Austritt oder Rauswurf mit verbleibender Mehrheit) und einem späteren zweiten Abgang, danach fehlt die Mehrheit. Dann löst der Likud ohne Mehrheit auf (5) oder die jährliche Bestätigung scheitert (3), einmal bringt das Jüdische Heim nach dem Austritt der ZU das Gesetz ein. Das entspricht der Entscheidung vom 4. Dezember. Übrig bleibt die Unzufriedenheit der Haredim, daran setzt Punkt B an. Die Dauer von v216 (1318 s) ist nicht gültig, weil während des Laufs eine Probe lief, sie wird auf dem Gesamtstand ohne fremde Last neu gemessen.
+
+## Punkt B, DQ im Standard (220), gemessen gegen den Stand nach A
+
+v217 = v216 plus DQ (Rohdaten uebergabe/daten/verlauf_v217, Text uebergabe/berichte/verlauf_v217_B.txt).
+
+| Prüfung | v216 (A) | v217 (A, DQ) | Anspruch |
+| --- | --- | --- | --- |
+| Block ab 61, Wahl bis Mitte 2018 (feste Prüfung) | 9 von 29 | 8 von 29 | höchstens 7, NEIN |
+| Austritte und Rauswürfe je Lauf | 6,6 | 4,5 | |
+| Gründe der Auflösung bis Mitte 2018 | Bestätigung gescheitert 7, Likud bringt Gesetz ein 7 | Bestätigung gescheitert 12, sonst je 1 bis 2 | |
+| Wahlen 2019 bis 2022 mit 2 und mehr | 13 | 9 | |
+| Regierung ohne Likud | 8 | 14 | im Band |
+| Mittepartei über 30 | 0 | 1 | |
+| Rotation | 21 | 18 | |
+| nicht im Band | 9 | 9 | |
+| Dauer | ungültig | 1207 s, ebenfalls mit einer kurzen Probe nebenher, Neumessung auf dem Gesamtstand | unter 1200 |
+
+Zerlegt. DQ wirkt wie gedacht, die Austritte der Haredim fallen fast weg. Von den 8 frühen Wahlen kommen jetzt 7 aus derselben Lage. Die Startregierung 2015 ist Likud, Kulanu, Jüdisches Heim, Shas und Yisrael Beiteinu mit einer Rotation, Lieberman ab dem 15. März 2017 Ministerpräsident (in 12 von 36 Läufen, seit v211 unverändert, echt keine Rotation und UTJ statt Yisrael Beiteinu). Nach dem Wechsel ist der Likud Partner mit Neuwahlanreiz 30 und stimmt bei der jährlichen Bestätigung am 3. April 2017 mit Nein, die Regierung platzt. Lauf 0 im Einzelnen (uebergabe/diag/bildung_2015.py, Sondierung): Option mit UTJ, Likud 1,9, alle ja, Option mit Yisrael Beiteinu, Likud 9,0, alle ja. Der Likud nimmt die Option mit Yisrael Beiteinu und gibt in der Verhandlung die Rotation zu. Im Code reicht dafür, dass seine eigene Summe danach über 0 bleibt (kern/vt/vtest.py, zugestehen). Die Option mit UTJ, die ihn nichts kostet, wird dabei nicht mehr verglichen. Das Doc sagt beim Verhandler „nachgeben, ablehnen oder andere Option“ und „der Computer nimmt die beste nach Wert“. Frage DU mit Vorschlag, hinter Schalter gebaut (siehe unten).
+
+## Punkt C, Patt (DN im Standard als 218, gemessen gegen den Stand nach B)
+
+v218 = v217 plus DN (uebergabe/daten/verlauf_v218, uebergabe/berichte/verlauf_v218_DN.txt).
+
+| Prüfung | v217 | v218 (DN) | echt |
+| --- | --- | --- | --- |
+| Wahlen 2019 bis 2022, Läufe mit 2 und mehr | 9 | 16 (davon 3 Wahlen 6, 4 Wahlen 3) | 5 Wahlen |
+| Block ab 61, Wahl bis Mitte 2018 | 8 | 8 | höchstens 7 |
+| Regierungen des Likud 2019 bis 2022 mit Mitte-links | 11 | 13 | 1 (Mai 2020 in der Notlage) |
+| davon in 2019 | 15 | 9 | 0 |
+| mit Yisrael Beiteinu | 8 | 6 | 0 |
+| rechts mit Kulanu ab 61, 2019a | 32 (v216) | 28 | 60 Sitze, also nein |
+| nicht im Band | 9 | 8 | |
+| Dauer | 1207 | 1234 s (mit Lesearbeit nebenher, Neumessung folgt) | unter 1200 |
+
+Zerlegt.
+1. Rechts ohne Yisrael Beiteinu kommt im Spiel fast immer auf 61, weil Kulanu zu stark ist. 2019a Kulanu Mitte 7 Sitze (echt 4), 2020 11 (echt 0, im Likud aufgegangen). Ohne Kulanu läge rechts mit Haredim bei 56,5 (echt 56). Das ist der größte Teil des fehlenden Patts und gehört zu Punkt D.
+2. Die rote Linie wirkt, sobald die Anklage angekündigt ist. Von den 9 Regierungen des Likud mit Mitte-links 2019 entstehen 7 in Läufen, in denen die Ankündigung erst 2020 bis 2022 kommt. Der Zeitpunkt der Ankündigung ist im Spiel zufällig (echt 28. Februar 2019), das ist kein Fehler von DN.
+3. Yisrael Beiteinu tritt unter Anklage ein, weil die rote Linie nach der Entscheidung nur für Parteien außerhalb des Lagers gilt, und Yisrael Beiteinu gehört zum Lager des Likud. Echt verweigerte Lieberman 2019 den Eintritt nicht wegen der Anklage, sondern wegen des Gesetzes zum Wehrdienst der Ultraorthodoxen.
+4. Das Gesetz Wehrdienst für Ultraorthodoxe ist für Yisrael Beiteinu keine Bedingung und keine Priorität. Bedingungen haben nur Klientelparteien (kern/vt/vtest.py, bedingungen), Yisrael Beiteinu ist Personenpartei. Die Prioritäten werden aus den Gewichten abgeleitet und sind Konversion, Zivilehe und Gelder der Autonomiebehörde. Das Kerninteresse am Wehrdienst gehört im Doc nur den Ultraorthodoxen (Haltung −1), für Shas und UTJ ist das Gesetz in der Richtung Pflicht beim vollen Abstand schwarz. Die Feindschaft läuft also nur über die Achse Religion (165 Punkte Abstand), nicht über das Gesetz. Frage DS.
+
+Gegenproben. Keine Regierung mit Blau-Weiß nach April und September 2019, erfüllt in den Läufen mit angekündigter Anklage. Eintritt in der Notlage (Mai 2020) in 3 Läufen 2020 mit Partei Gantz oder Yesh Atid.

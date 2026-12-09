@@ -1,6 +1,6 @@
 """Laune der Teilgruppen, Reize aus Beschlüssen, Verschiebung der Anteile, Laune bei der Wahl (Konzept v322).
 Übergang: nur Reize aus Gesetzen (Haltung), Ergebnis und Ereignisse folgen in Stufe 4."""
-import math
+import math, os
 import numpy as np
 from . import waehler as W
 from .regierung import _V
@@ -132,6 +132,54 @@ def koalitionserwartung(s):
             staerke = 1.0 + (min(100.0, s.empoerung.get(m, 0.0)) / 100.0 if (koal and koal[0] == weg) else 0.0)
             for j, p in enumerate(W.PARTEIEN): Z[g, j] = -KOAL_ERW * fa * staerke * q[weg].get(p, 0.0)
     s.koal_erw_stand = (marke, Z)
+    return Z
+
+# ---- Koalitionsgerichtetes Wählen (Folgeauftrag zu v24, Punkt F, neuer Mechanismus, Entscheidung offen, Standard aus, an mit
+# KT_AN=koalitionswahl, Werte S) ----
+# Quellen. Bargsted und Kedar 2009 (AJPS 53, 307 bis 323, Wahl 2006): Wer seine Partei für unwahrscheinlich in der Koalition hält,
+# wählt oft das kleinere Übel unter den Parteien, die als Partner in Frage kommen, nachgewiesen für die Parteien, die die Koalition
+# bestimmen (Arbeitspartei, Likud), nicht für Meretz, Shas, Yisrael Beiteinu und Mafdal. Harsgor, Itzkovitch-Malka und Tuttnauer
+# 2023 (EPSR 15, 96 bis 115, Panel 2019 bis 2020): wer der zuletzt gewählten Partei 0 bis 2 von 10 für den Eintritt in die nächste
+# Koalition gibt, wechselt mit 47 bis 58 %, bei 10 von 10 mit etwa 13 %. Ein offenes Rennen der Bewerber um das Amt verstärkt das.
+# Mechanismus. Jede Gruppe will den Kandidaten, zu dessen Partei ihr Verhältnis besser ist (Gegenstück zu koalitionserwartung).
+# Für jede Partei aus dessen Lager schätzt sie öffentlich (koalition_wahrscheinlich), ob die in seine Regierung geht. Fehlt die
+# Aussicht, sinkt ihr Nutzen um KOAL_WAHL mal (1 minus Aussicht) mal Knappheit des Rennens um das Amt (AMT_KNAPP). Wohin die Wähler
+# gehen, folgt ihrem eigenen Nutzen, es gibt kein Ziel. Parteien außerhalb des Lagers des Kandidaten bleiben unberührt (sonst
+# verlören die arabischen Listen bei allen, die einen Kandidaten der Mitte wollen). Pragmatische ganz, Prinzipientreue halb,
+# Kompromisslose gar nicht (sie wählen nach Überzeugung, Teilung im Doc).
+KOAL_WAHL_AN = "koalitionswahl" in (os.environ.get("KT_AN") or "").split(",")
+KOAL_WAHL = float(os.environ.get("KT_KOAL_WAHL", "0.3"))   # (S) Abzug im Nutzen ohne jede Aussicht bei offenem Rennen, Pragmatische
+KOAL_WAHL_ANT = {"prag": 1.0, "prinz": 0.5, "kompr": 0.0}   # (S)
+
+def koalitionswahl(s):
+    G_, Pn = len(W.GRUPPEN), len(W.PARTEIEN)
+    if not KOAL_WAHL_AN or len(_V.KANDIDAT) < 2: return np.zeros((G_, Pn))
+    ut = getattr(s, "umfrage_termine", None) or []
+    marke = (ut[-1][0] if ut else None, Pn, tuple(sorted(_V.KANDIDAT)), round(float(W.AMT_KNAPP[0]), 3))
+    alt = getattr(s, "koal_wahl_stand", None)
+    if alt is not None and alt[0] == marke and alt[1].shape == (G_, Pn): return alt[1]
+    if not hasattr(s, "koal_geschichte"): s.koal_geschichte = set(KOAL_GESCHICHTE_2015)
+    rel = np.asarray(W.V["rel"]); kand = list(_V.KANDIDAT)
+    jk = {k: W.PARTEIEN.index(_V.HAUPT[k]) for k in kand if _V.HAUPT.get(k) in W.PARTEIEN}
+    Z = np.zeros((G_, Pn))
+    if len(jk) == 2 and rel.shape == (G_, Pn):
+        straf = {}
+        for k in kand:
+            straf[k] = np.zeros(Pn)
+            for f in _V.F:
+                if f != k and not _V.LAGER.get((f, k), False): continue
+                x = 1.0 - koalition_wahrscheinlich(s, f, k)
+                for p in _V.MITGLIEDER.get(f, [_V.HAUPT.get(f, f)]):
+                    if p in W.PARTEIEN: straf[k][W.PARTEIEN.index(p)] = x
+        st_ = KOAL_WAHL * float(W.AMT_KNAPP[0])
+        for g, (m, a) in enumerate(W.GRUPPEN):
+            fa = KOAL_WAHL_ANT[a]
+            if fa == 0: continue
+            r0, r1 = rel[g, jk[kand[0]]], rel[g, jk[kand[1]]]
+            if r0 == r1: continue
+            will = kand[0] if r0 > r1 else kand[1]
+            Z[g] = -st_ * fa * straf[will]
+    s.koal_wahl_stand = (marke, Z)
     return Z
 
 LAUNE_WAHL = 0.015   # (S) Nutzen je Punkt Laune bei der Partei des Regierungschefs, geeicht an den Kosten des Regierens
@@ -292,6 +340,7 @@ def woche(s):
     Z = Z + gespraech_aerger(s)                                # Ärger über ernsthafte Gespräche (Folgeauftrag zu v9, Punkt 4)
     Z = Z + ressort_haftung(s)                                 # Haftung für das Ressort (Punkt 7)
     Z = Z + koalitionserwartung(s)                             # erwartete Koalition bei der Wahlentscheidung (Entscheidung offen)
+    if KOAL_WAHL_AN: Z = Z + koalitionswahl(s)                 # Punkt F, koalitionsgerichtetes Wählen (Standard aus)
     from . import themen as TH
     Z = Z + TH.nutzen(s)                                       # aktuelle Themen
     Z = Z + regionales_personal(s)                             # v338 (Abweichung 66)
