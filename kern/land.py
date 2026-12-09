@@ -412,8 +412,11 @@ def sicherheit(s, rnd):
     for e in s.bedrohung.values(): _abkling(e["reize"])
     for e in s.beziehung.values(): _abkling(e["reize"])
     ab = s.status["atomabkommen"]; bez_aj = beziehung(s, "Ägypten und Jordanien")
-    # 159 (BD) Aufbau der Hamas geeicht, 0,065 statt 0,12 je Woche (S), damit sie die Sollstärke 52 meist um 2021 erreicht
-    for e, a in (("Hamas", 0.12 if "ueberfall_zustand" in os.environ.get("KT_AUS", "") else float(os.environ.get("KT_HAMAS_A", "0.065"))), ("Hisbollah", 0.12), ("Iran", 0.54), ("Judäa und Samaria", 0.6)):
+    # 159 (BD) Aufbau der Hamas geeicht, 0,065 statt 0,12 je Woche (S), damit sie die Sollstärke 52 meist um 2021 erreicht.
+    # 231 (Folgeauftrag zu v25, neu geeicht, unkritisch, eingeschaltet, Frage). Mit dem heutigen Stand erreichte sie die Sollstärke mit
+    # 0,065 schon 2019 und 2020, der Überfall kam 2021 und 2022. Proben bis Mitte 2024 mit je 16 Läufen, 0,055 Sollstärke meist 2020,
+    # Überfall 2022 und 2023, 0,045 Sollstärke 2021 bis 2022, Überfall erst ab 2023 und in 11 von 16 Läufen nicht bis Mitte 2024. Jetzt 0,05
+    for e, a in (("Hamas", 0.12 if "ueberfall_zustand" in os.environ.get("KT_AUS", "") else float(os.environ.get("KT_HAMAS_A", "0.05"))), ("Hisbollah", 0.12), ("Iran", 0.54), ("Judäa und Samaria", 0.6)):
         b = s.bedrohung[e]
         if e == "Iran" and ab and s.datum < datetime.date(2025, 10, 18): continue   # v338 (Lücke 47) Stillstand bis Oktober 2025
         E_k = getattr(s, "einsatz", None)

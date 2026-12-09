@@ -3023,3 +3023,7 @@ Abschnitt Verhältnisse der Milieus, Tabelle. Anfügen unter der Tabelle „Zum 
 ## Frage EA, Wert für „Einer von uns“ (DX b, Folgeauftrag zu v25, Standard bleibt der Wert der Eichung, Messung mit KT_ZETA)
 
 Das Doc (Kandidatenorientierung) nennt +0,4. In daten/final_v2.json steht zeta 0 aus dem frühen Rechentest, ohne Begründung in doc_aenderungen. Die Regel wirkt damit im Spiel nicht. Messung mit 0,4 und eigener Eichung folgt, Ergebnis im Bericht v26.
+
+## 231 Aufbau der Hamas 0,05 je Woche (Folgeauftrag zu v25, neue Eichung eines geeichten Werts, unkritisch, IM STANDARD, Frage, Wert S, Messwert KT_HAMAS_A)
+
+Abschnitt Zwischenfälle und Überfall (Text aus 159). Suchen „Die Hamas rüstet mit 0,065 je Woche auf statt mit 0,12 (S, geeicht)“. Ersetzen „Die Hamas rüstet mit 0,05 je Woche auf statt mit 0,12 (S, geeicht)“. Warum, der Wert war so geeicht, dass die Hamas die Sollstärke um 2021 erreicht und der Überfall um 2023 kommt. Mit dem heutigen Stand (v238) erreichte sie die Sollstärke 2019 und 2020, der Überfall kam in 27 von 29 Fällen 2021 und 2022. Proben mit je 16 Läufen bis Mitte 2024, mit 0,055 Sollstärke meist 2020 und Überfall 2022 und 2023, mit 0,045 Sollstärke 2021 bis 2022 und Überfall erst ab 2023. Echt begann die Planung nach dem Mai 2021, Überfall Oktober 2023. Rohdaten der Proben in uebergabe/daten/hamas_probe.
