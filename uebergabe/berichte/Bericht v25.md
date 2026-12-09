@@ -105,3 +105,53 @@ Zerlegt.
 4. Das Gesetz Wehrdienst für Ultraorthodoxe ist für Yisrael Beiteinu keine Bedingung und keine Priorität. Bedingungen haben nur Klientelparteien (kern/vt/vtest.py, bedingungen), Yisrael Beiteinu ist Personenpartei. Die Prioritäten werden aus den Gewichten abgeleitet und sind Konversion, Zivilehe und Gelder der Autonomiebehörde. Das Kerninteresse am Wehrdienst gehört im Doc nur den Ultraorthodoxen (Haltung −1), für Shas und UTJ ist das Gesetz in der Richtung Pflicht beim vollen Abstand schwarz. Die Feindschaft läuft also nur über die Achse Religion (165 Punkte Abstand), nicht über das Gesetz. Frage DS.
 
 Gegenproben. Keine Regierung mit Blau-Weiß nach April und September 2019, erfüllt in den Läufen mit angekündigter Anklage. Eintritt in der Notlage (Mai 2020) in 3 Läufen 2020 mit Partei Gantz oder Yesh Atid.
+
+## Folgeauftrag 3, Punkt 1 und 2, Positionen gegen das Doc
+
+Zehut. Die Position −40 steht jetzt auch in daten/daten_2015.json (222). Gemessen hatte das Spiel Zehut schon bei −40, denn Zehut kommt erst nach der Startwahl ins Wählermodell (kern/spiel.py, _zehut) und nimmt dort die Position aus den Daten der Verhandlung (daten/daten.json, R −40). Probe Lauf 0 nach der Startwahl, Zehut im Wählermodell bei R −40 mit und ohne die Änderung. Die 0 war ein totes Datum, die Einzelmessung ist deshalb bis aufs Bit gleich und braucht keinen Verlauf. Der veraltete Satz beim Gesetz Cannabis ist in doc_aenderungen 222 berichtigt.
+
+Abgleich aller Positionen (uebergabe/diag/positionen_abgleich.py, Tabellen „Positionen auf der Achse …“ gegen daten/daten_2015.json für das Wählermodell und daten/daten.json für die Verhandlung).
+
+| Partei, Achse | Doc, Spalte Wert | Wählermodell | Verhandlung | Befund | Was ich tue |
+| --- | --- | --- | --- | --- | --- |
+| Otzma, Religion | +65 | +80 | +80 | Text der Zeile nennt +55 seit der Trennung, doc_aenderungen 80a seit 6. Dezember +80 (S). Die Spalte Wert ist veraltet | nichts am Code, Doc-Tabelle nach 80a |
+| Otzma, Wirtschaft | −20 | +10 | +10 | Text der Zeile „seit der Trennung von Yachad +10“, die Spalte Wert ist veraltet | nichts am Code, Doc-Tabelle auf +10 |
+| Shas, Religion | +70 | +70 | +70 | daten/daten_2015.json hat +80, daten/final_v2.json setzt im Wählermodell +70 darüber (das Skript rechnet die Änderungen aus final_v2 mit) | nichts |
+| Yachad, alle Achsen | fehlt in den Tabellen | 80, 75, 80, −40, 55 | gleich | stimmt mit der Parteiliste im Doc überein (Sicherheit +80, Nation +75, Religion +80, Wirtschaft −40, Freiheit +55) | Doc-Tabellen um Yachad ergänzen |
+| alle übrigen | | gleich | gleich | | |
+
+## Punkt E mit Folgeauftrag 2 (Zehut, Themenpartei CL)
+
+| Teil | Stand |
+| --- | --- |
+| 1, Themenwähler nur aus der Vorauswahl (221) | gebaut, im Standard, Schalter KT_AUS=thema_vorauswahl. Je Stützstelle zählt der Themenwähler nur, wo die Liste der Partei wählbar ist. Gilt für jede Themenpartei. Messung folgt |
+| 2, Position Religion und Staat (222) | Daten auf −40 wie im Doc, im Spiel ohne Wirkung (siehe Folgeauftrag 3) |
+| 3, Fans des Programms (223) | Flügel Nationalliberale gebaut, im Standard, Schalter KT_AUS=zehut_fluegel, Größe aus den Ortsdaten (uebergabe/diag/echt/zehut_orte.py). Eichung und Messung folgen |
+| 4, Fans des Chefs | gemessen, Feiglin kostet Zehut in jedem Milieu Nutzen, siehe unten, Frage DX |
+| 5, Anteil der Themenwähler neu eichen | nach 1 und 3 |
+| 6, Säkulares Zentrum unter der alten Regel | geklärt, siehe unten |
+
+Echt je Ort (zehut_orte.py, April 2019, 744 jüdische Orte). Zehut je Wähler etwa 2,4 % bei den übrigen Juden, etwa 10 % bei Wählern der nationalreligiösen Listen, 0,7 % bei den Haredim. Gestaffelt nach dem Anteil der nationalreligiösen Listen 2,3 %, 3,5 %, 4,6 % und 6,0 %, nach dem Anteil von Yisrael Beiteinu nur 2,8 bis 3,2 %.
+
+Feiglin als Kandidat (Probe Lauf 0 nach der Startwahl, Nutzen des Kandidaten der Liste Zehut je Milieu, Pragmatische). Säkulares Zentrum −0,28, Peripherie −0,17, Traditionelle −0,06, Nationalreligiöse −0,17, Russischsprachige −0,17. Der Kandidat wirkt über Ansehen mal Bekanntheit (eta 1, (35 − 50) / 50 mal 0,55 = −0,17, mit dem Verhältnis der Milieus verschoben). Der Bonus für einen Kandidaten aus dem eigenen Milieu (zeta) steht auf 0 und der für die Liste des eigenen Milieus (xi) gilt nur für Listen, die einem Milieu gehören. Feiglin bringt Zehut also nirgends etwas, auch nicht bei den Nationalreligiösen. Das liegt nicht an der Vorauswahl, sondern daran, dass das Ansehen ein Mittel ist und seine Fans darin verschwinden. Vorschlag über vorhandene Mechanismen (Frage DX), Bindung der Wähler im Flügel Nationalliberale an Zehut als Fans des Chefs (Bindung je Milieu und Flügel wie bei 215, Wert S, etwa 0,5). Vorbild, Feiglin holte mit Manhigut Yehudit in den Vorwahlen des Likud 2012 etwa ein Viertel. Nicht gebaut, weil das Thema und der Flügel zuerst gemessen werden.
+
+Säkulares Zentrum. Nach der alten Regel zählte nur ein Milieu, für dessen Pragmatische Zehut in Frage kommt (Verhältnis zu den Zielmilieus mindestens 0). Die Zielmilieus von Zehut sind Peripherie und Nationalreligiöse, das Zentrum hat zu ihnen 0 und −1, im Mittel −0,5. Damit fiel das Zentrum heraus, obwohl es die Haltung zum Cannabis teilt. Russischsprachige (Verhältnis 0) und Peripherie (1,0) blieben drin, daher die hohen Werte dort. Mit 221 zählt zusätzlich die Vorauswahl je Stützstelle.
+
+## Punkt D, Kulanu und Peripherie
+
+Zerlegt (uebergabe/diag/naehe_achsen.py, Probe am Starttag). Für die pragmatische Peripherie liegt der Likud 0,68 fern, davon 0,38 über die Sicherheit und 0,24 über Religion und Staat, Kulanu 0,16. Ursache auf der Sicherheit, der Hauptflügel lag auf der ganzen Spanne, seine Pragmatischen bei 20 (Peripherie) und 7,5 (Traditionelle), also bei den Tauben, die es als eigenen Flügel schon gibt. Im Wahlkampf 2019 verliert Kulanu im Spiel 10,7 auf 7,8 % an die Sammlung (Likud plus 7,5), echt 7,5 auf 3,5 % und schon 2018 in den Umfragen bei etwa 6 Sitzen.
+
+Gebaut und gemessen (219, unkritisch, Bereich des Hauptflügels auf der Sicherheit 20 bis 80 und 20 bis 90). Probe am Starttag, Likud in den Entwicklungsstädten 34,6 auf 37,2 % (echt 37,8), Kulanu im Land 10,7 auf 10,0. Eichung des Wahltags neu (2 Runden, uebergabe/daten/eich/eich_wahltag_fuer_219_v1.json). Einzeln im Verlauf v219 gegen v218.
+
+| Prüfung | v218 | v219 (219) | echt |
+| --- | --- | --- | --- |
+| Kulanu 2019a, Mitte | 7 | 8 | 4 |
+| Kulanu 2020 | 11 | 11 | 0 |
+| Block ab 61, Wahl bis Mitte 2018 | 8 | 13 | höchstens 7 |
+| Startregierung mit Yisrael Beiteinu und Rotation | 13 und 12 | 16 und 14 | keine |
+| Wahlen 2019 bis 2022 mit 2 und mehr | 16 | 7 | 5 Wahlen |
+| nicht im Band | 8 | 12 | |
+
+Ergebnis, 219 bringt nichts und ist wieder aus (an mit KT_AN=fluegel_s). Warum. Die Eichung setzt das Ergebnis 2015 wieder auf das echte, der Ausgangswert von Kulanu wird nur etwas weniger negativ (Grundwert 10,0 statt 10,7 %, echt 7,5). Der Ausgangswert klingt mit einem Jahr Halbwertszeit ab, danach steht Kulanu dort, wo das Modell es sieht, also wieder bei etwa 10 %. Das war schon die Ursache in Frage DJ, die Pascal abgelehnt hat. Die Verschiebung bei der Startregierung (mehr Yisrael Beiteinu mit Rotation) kommt aus der neuen Eichung und macht die frühen Wahlen schlechter (Frage DU).
+
+Was übrig bleibt. Der Grundwert von Kulanu liegt mit jeder Spanne bei etwa 10 %, weil Kulanu bei den Pragmatischen von Peripherie und Traditionellen in der Mitte aller Achsen sitzt. Der zweite Teil des Abstands zum Likud liegt an seiner Position bei Religion und Staat (+20 gegen die Spanne der Peripherie −60 bis −10, das Doc nennt das ausdrücklich). Das ist eine Frage (DR). Vorbilder für den Verlust von Kulanu in der Wirklichkeit sind die Sammlung am Wahltag und der Verlust des Neuheitswerts von Kahlon, beides gibt es im Spiel als Mechanismus. Gegenproben echt, Kulanu in den Entwicklungsstädten 7,6 (2015) und 4,2 % (April 2019), dort Likud 37,8 und 44,0 %.

@@ -21,17 +21,10 @@ if RUSS_ALT: D0["gewichte"]["Russischsprachige"] = {"W": 20.0, "R": 30.0, "S": 3
 # auf der ganzen Spanne der Sicherheit, seine Pragmatischen bei 20 (Peripherie) und 7,5 (Traditionelle), also bei den Tauben. Der
 # Hauptflügel beginnt jetzt dort, wo die Tauben enden (Bereich 20 bis 80 und 20 bis 90), mit dem vorhandenen Mechanismus Bereich
 # eines Flügels (173). Gemessen, die Nähe des Likud für die pragmatische Peripherie lag zu 0,38 an der Sicherheit (Bericht v25)
-FLUEGEL_S = "fluegel_s" not in (os.environ.get("KT_AUS") or "").split(",")
+FLUEGEL_S = "fluegel_s" in (os.environ.get("KT_AN") or "").split(",")   # gemessen v219, ohne Wirkung auf Kulanu, aus (an mit KT_AN=fluegel_s)
 if FLUEGEL_S:
     for _m_, _b_ in (("Säkulare Peripherie", [20.0, 80.0]), ("Traditionelle", [20.0, 90.0])):
         if D0.get("fluegel", {}).get(_m_): D0["fluegel"][_m_][0].setdefault("bereich", {})["S"] = list(_b_)
-# 222 (Folgeauftrag 2 und 3 zu v24, Punkt 2 und 1, Wert aus dem Doc, eingeschaltet). Zehut auf der Achse Religion und Staat bei −40 wie
-# in der Tabelle Positionen auf der Achse Religion und Staat (Trennung von Religion und Staat, das Oberrabbinat verliert den Großteil
-# seiner Macht, die jüdische Identität zählt bei Nation +85). daten/daten_2015.json hatte seit dem ersten Stand 0, die Korrektur kam
-# nie im Code an (die Verhandlung in daten/daten.json hatte schon −40). Zehut tritt 2015 nicht an, die Startwahl bleibt unberührt.
-# Schalter KT_AUS=zehut_r
-if "zehut_r" not in (os.environ.get("KT_AUS") or "").split(",") and "Zehut" in D0.get("positionen", {}):
-    D0["positionen"]["Zehut"]["R"] = -40.0
 # v338 (Lücke 229, Doc Wahlbeteiligung 2015) Grundwerte je Milieu und Anteil aus der Doc-Tabelle, schon mit dem Wahlkampf aller
 # Computerparteien geeicht und mit dem Faktor je Milieu angepasst. Der Faktor tfak aus wbet2.json fällt deshalb weg
 BETEILIGUNG_DOC = {"Säkulares Zentrum": (75.4, 88.0, 80.3), "Säkulare Peripherie": (56.9, 66.1, 59.6), "Traditionelle": (69.9, 80.5, 73.8),

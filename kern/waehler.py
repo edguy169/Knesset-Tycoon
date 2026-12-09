@@ -51,6 +51,23 @@ if FLUEGEL_GEGEN:
             if _aus is None: _f["anteil"] = _f["anteil"] * (1.0 - _n["anteil"])
             elif _f["name"] == _aus: _f["anteil"] = _f["anteil"] - _n["anteil"]
         E["A"]["fluegel/" + _m] = _alt + [dict(_n)]
+# 223 (Folgeauftrag 2 zu v24, Punkt 3, unkritisch, eingeschaltet, Entscheidung offen, Werte S). Fans des Programms von Zehut, ein kleiner
+# Flügel „Nationalliberale“ nahe an Zehut (national, wirtschaftsliberal, gegen religiösen Zwang) in den jüdischen Milieus außer den
+# Ultraorthodoxen, bei den Nationalreligiösen größer. Größe aus den Ortsdaten April 2019 (uebergabe/diag/echt/zehut_orte.py, 744
+# jüdische Orte, Regression nach Stimmen gewogen): Zehut je Wähler etwa 2,4 % bei den übrigen Juden, etwa 10 % bei Wählern der
+# nationalreligiösen Listen, 0,7 % bei den Haredim, nach Orten gestaffelt 2,3 % (unter 5 % nationalreligiös) bis 6,0 % (ab 30 %), nach
+# dem Anteil von Yisrael Beiteinu nur 2,8 bis 3,2 %. Anteil 2 % je Milieu, Nationalreligiöse 6 %, die übrigen Flügel geben anteilig ab.
+# Lage in Punkten der Achse (Mechanismus 173), angehängt als letzter Flügel, die Bindung bekommt nach 173 den kleinsten Wert der
+# vorhandenen Flügel. Schalter KT_AUS=zehut_fluegel
+ZEHUT_FL = "zehut_fluegel" not in (os.environ.get("KT_AUS") or "").split(",")
+ZEHUT_FL_ANTEIL = {"Säkulares Zentrum": 0.02, "Säkulare Peripherie": 0.02, "Traditionelle": 0.02, "Russischsprachige": 0.02, "Nationalreligiöse": 0.06}
+if ZEHUT_FL:
+    import copy as _cp2
+    for _m, _x in ZEHUT_FL_ANTEIL.items():
+        _alt = _cp2.deepcopy(E["A"].get("fluegel/" + _m) or D0["fluegel"][_m])
+        for _f in _alt: _f["anteil"] = _f["anteil"] * (1.0 - _x)
+        E["A"]["fluegel/" + _m] = _alt + [{"name": "Nationalliberale", "anteil": _x, "richtung": {"W": 1, "R": -1, "S": 1, "F": -1, "N": 1},
+            "bereich": {"W": [60.0, 100.0], "R": [-60.0, -20.0], "S": [70.0, 100.0], "F": [-70.0, -30.0], "N": [70.0, 100.0]}}]
 M = Modell(aendern(D0, E["A"]))
 def vorb(PP, ohne_punkte=False):
     # Streuung je Milieu. Laufzeit: die Geometrie rechnet jede Gruppe gleich mit ihrem Faktor (vorher das ganze Modell je Faktor).
