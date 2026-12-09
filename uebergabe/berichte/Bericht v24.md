@@ -32,7 +32,7 @@ Die Dauer ist eine feste Prüfung und wird nicht gelockert. Bis der Umbau reicht
 | 4 214, 215 | erledigt, beide im Standard (v211). Likud 2019 im Band, aber frühe Wahlen und Mittepartei rot |
 | 5 Kulanu | gemessen, kein Hebel ohne neuen Mechanismus gefunden, Frage DP |
 | 6 Patt | DN gebaut (aus) und gemessen (v210). Halbiert die Regierungen mit Mitte-links unter Anklage, bringt aber keine wiederholten Wahlen |
-| 7 alles zusammen, Stärke 1,5 | Standard v211 gemessen. Stärke 1,5 mit Prinzipientreuen 0,25 bricht die feste Prüfung der Richtungen, 1,25 läuft als Messung |
+| 7 alles zusammen, Stärke 1,5 | Standard v211 gemessen. Stärke 1,5 mit Prinzipientreuen 0,25 bricht die feste Prüfung der Richtungen, 1,25 (v215) bringt keinen klaren Gewinn |
 
 ## Punkt 2, 211 bis 213 (v205 gegen v204)
 
@@ -217,7 +217,7 @@ Im Doc gibt es keinen Zustand Notlage. Es gibt die Einheitsregierung im Krieg (a
 
 ## Punkt 7, Stärke der Sammlung 1,5 mit Prinzipientreuen zu einem Viertel
 
-Feste Prüfung der Richtungen mit KT_AMT_BETA=1,5 und KT_AMT_PRINZ=0,25 rot (Umkehrung bei den Kahanisten, Tkuma als gemäßigte Partei, und bei den kompromisslosen Nationalreligiösen), mit Kompromisslosen zu 0,1 ebenso. Meretz ohne Ausgangswert bleibt mit 3,62 % über der Hürde. Die Variante ist damit nicht baubar, ohne eine feste Prüfung zu lockern. Grün ist 1,25 mit 0,25 und 0,1 (wie in DD gemessen), das messe ich als Verlauf mit eigener Eichung.
+Feste Prüfung der Richtungen mit KT_AMT_BETA=1,5 und KT_AMT_PRINZ=0,25 rot (Umkehrung bei den Kahanisten, Tkuma als gemäßigte Partei, und bei den kompromisslosen Nationalreligiösen), mit Kompromisslosen zu 0,1 ebenso. Meretz ohne Ausgangswert bleibt mit 3,62 % über der Hürde. Die Variante ist damit nicht baubar, ohne eine feste Prüfung zu lockern. Grün ist 1,25 mit 0,25 und 0,1 (wie in DD gemessen). Gemessen als v215 mit eigener Eichung (uebergabe/berichte/eich_wahltag_fuer_DD_125_v1.json, eine Runde), Werte außerhalb des Bands 10 auf 9, Likud an der ersten Wahl 2019 29,5 auf 27, Mittepartei über 30 0 auf 1, Liste Gantz mit Yesh Atid 3 auf 6, frühe Wahlen 11 von 32. Kein klarer Gewinn, ich empfehle, bei Stärke 1,0 zu bleiben.
 
 ## Fragen an dich (ich arbeite weiter)
 
