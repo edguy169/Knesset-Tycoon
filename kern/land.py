@@ -624,6 +624,7 @@ def spannung(s, L):
         v += spannung_gesetze(s).get(m, 0.0)   # v338 (Lücke 48)
         s.spannung[m] = max(0.0, v)
 
+_PROTEST_DECKEL = "protest_deckel" in (os.environ.get("KT_AN") or "").split(","); PROTEST_DECKEL = 10.0   # Frage DQ (S)
 def proteste(s, rnd):
     for m in MIL:
         an = W.M.D["anteile"][m]; hart = an["prinz"] + an["kompr"]
@@ -641,7 +642,15 @@ def proteste(s, rnd):
             if g_p in A.G: from . import themen as _THP; _THP.setze_thema(s, g_p, "Protest", 1)   # v338 (Lücke 72) Thema so lange wie der Protest
             # Partner mit dem Milieu als Zielmilieu werden unzufriedener, 2 je Woche (v329, S)
             for f in (s.regierung.get("koalition") or ())[1:]:
-                if m in A.ZIEL.get(_V.HAUPT[f], []) and f in getattr(s, "zufrieden", {}): s.zufrieden[f] -= 2
+                if m in A.ZIEL.get(_V.HAUPT[f], []) and f in getattr(s, "zufrieden", {}):
+                    # Frage DQ (Vorschlag, Standard aus, KT_AN=protest_deckel). Ein Protest kostet einen Partner höchstens
+                    # PROTEST_DECKEL Punkte (S), wie 216 einmal je Fall statt Woche für Woche
+                    if _PROTEST_DECKEL:
+                        pa_ = s.__dict__.setdefault("protest_abzug", {}); e_ = pa_.get((k, f))
+                        if e_ is None or e_[1] != s.proteste[k]: e_ = pa_[(k, f)] = [0.0, s.proteste[k]]
+                        if e_[0] >= PROTEST_DECKEL: continue
+                        e_[0] += 2
+                    s.zufrieden[f] -= 2
             continue
         if aerg > 5 and rnd.random() < 0.02 * (aerg - 5) * ORG[m] * hart / 0.4:
             st_ = 1 if aerg < 15 else (2 if aerg < 30 else 3)   # v338 (Lücke 79) Größe 1 bis 3 nach Ärger (S)
