@@ -112,7 +112,12 @@ Die Streuung zwischen Ständen ohne echte Änderung ist groß (v222 und v224 unt
 | v232 (S1 ohne 206, 207 und 208) | 25,0 | 23,5 | 21,0 | 23,5 |
 | v233 (S1 ohne 206, Führung der Lager) | 21,0 | 21,5 | 15,5 | 13,0 |
 
-218 und 213 sind es nicht, 206 allein auch nicht. Die Gruppe 206 bis 208 bringt dem Likud 4 bis 7 Sitze, es bleiben 207 (Lager in der Regierungsbildung) und 208 (Schätzung beim Ereignis Listen mit dem heutigen Feld). Messung läuft.
+| v234 (S1 ohne 208, Schätzung mit dem heutigen Feld) | 22,0 | 20,0 | 17,0 | 19,6 |
+| v235 (S1 ohne 207, Lager in der Regierungsbildung) | 23,0 | 23,0 | 23,5 | 22,5 |
+
+Ursache gefunden, 207. Ohne 207 hat der Likud 2022 und 2026 6 bis 7 Sitze mehr. Mechanismus (Rohdaten, Feld bruch). Tritt eine Partei in eine Regierung ein, in der die Mehrheit der Sitze der Partner nicht zu ihrem Lager gehört, bricht ihre Bindung in allen Milieus (Pragmatische 5 %, Prinzipientreue 25 %, Kompromisslose 50 %, dauerhaft, kern/milieus.py bruch_regierung). Seit 207 zählt dafür das politische Lager der Verhandlung. Je 36 Läufe bricht die Bindung des Likud so mit 207 61 mal (2019 15, 2023 14), ohne 207 3 mal. Auslöser sind zum Teil echte Regierungen über die Lager hinweg (Likud mit ZU und Kulanu 6 mal, mit Gantz und Yesh Atid 3 mal), zum Teil rein rechte Regierungen (etwa Likud, Kulanu, Shas, UTJ, Jüdisches Heim, Yachad, Tkuma, Otzma), in denen Partner beim Eintritt nach ihrer Position dem anderen Führenden zugerechnet werden, weil sie noch mit keinem der beiden regieren. 207 ist so gebaut, wie das Doc es sagt (der Ärger der Wähler beim Eintritt in eine Regierung des anderen Lagers ist dort ausdrücklich genannt). Deshalb Frage EC.
+
+Frage EC, mein Vorschlag. Für den Bruch der Bindung zählt das Lager so, wie es die Wähler sehen (Verhältnis der Wählerschaften, wie vor 207). Bindung ist eine Sache der Wähler, und Wähler des Likud sehen Shas oder Kulanu nicht als anderes Lager, nur weil deren Positionen in einer Rechnung näher an einem anderen Führenden liegen. Die Verhandlung behält das politische Lager. Gebaut hinter KT_AN=bruch_waehlerlager, Messung folgt.
 
 ### c, Beliebtheit und Laune (v230, neue Aufzeichnung bis 2026)
 

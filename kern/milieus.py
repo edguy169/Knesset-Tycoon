@@ -468,6 +468,7 @@ def ressort_haftung(s):
 # des Milieus oder beim Eintritt in eine Regierung des anderen Lagers sinkt die Bindung an diese Partei sofort um den Anteil unten
 # (mal Stärke 0 bis 1). Die Obergrenzen 50, 80, 100 bleiben. Gilt für alle Parteien und Milieus
 BRUCH = {"prag": 0.05, "prinz": 0.25, "kompr": 0.5}   # (S)
+_BRUCH_WL = "bruch_waehlerlager" in (os.environ.get("KT_AN") or "").split(",")
 def bindung_bruch(s, partei, m, staerke=1.0, grund=""):
     if "bruch" in W._os_aus() or staerke <= 0 or (m, partei) not in W.PAARE: return
     w = W.fl_werte(m, partei)
@@ -485,7 +486,11 @@ def bruch_regierung(s, combo, tolerierer=(), nur=None):
         rest = [q for q, _ in alle if q != f and q in _V.F]
         tot = sum(_V.SITZE.get(q, 0) for q in rest)
         if tot <= 0: continue
-        fremd = sum(_V.SITZE.get(q, 0) for q in rest if not _V.LAGER.get((f, q), False)) / tot
+        # Frage EC (Folgeauftrag 2 zu v25, Punkt 1, Vorschlag, Standard aus, an mit KT_AN=bruch_waehlerlager). Für den Bruch der
+        # Bindung zählt das Lager, wie es die Wähler sehen (Verhältnis der Wählerschaften mindestens 0, wie vor 207), nicht das
+        # politische Lager der Verhandlung. Gemessen, mit 207 bricht die Bindung des Likud je 36 Läufe 61 mal, ohne 207 3 mal
+        if _BRUCH_WL: fremd = sum(_V.SITZE.get(q, 0) for q in rest if not (A.lagerwert(f, q) >= 0)) / tot
+        else: fremd = sum(_V.SITZE.get(q, 0) for q in rest if not _V.LAGER.get((f, q), False)) / tot
         if fremd <= 0.5: continue
         for x in _V.MITGLIEDER.get(f, [_V.HAUPT.get(f)]):
             for m in W.MIL:
