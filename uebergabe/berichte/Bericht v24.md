@@ -134,6 +134,20 @@ Feste Tests mit 214 und 215 alle grün. Eichung des Wahltags für beide zusammen
 
 Das Kritische dazu. Der Likud steht 2019 im Band, dafür sind zwei Prüfungen rot. (1) Frühe Wahlen. In 10 der 11 Läufe löst der Likud selbst auf (5 mal als Ministerpräsident, 3 mal mit dem Auflösungsgesetz, 2 mal lässt er die Regierung platzen), vorher in 5 von 7. Mit 215 steigen seine Umfragen nach 2015 statt zu fallen, sein Neuwahlanreiz (Sitze nach Umfrage gegen die ersten Umfragen nach der Wahl) wird größer. Echt lag der Likud 2016 bis 2018 bei etwa 25 bis 31 Sitzen in den Umfragen, Netanyahu löste erst im Dezember 2018 auf. Gemessen (uebergabe/diag/anreiz_likud.py, Läufe 13 und 18): Vor der Auflösung steht der Anreiz des Likud bei 151 und 155 (Schwelle 10). In beiden Fällen wackelt die Mehrheit (ohne Partner auf Stufe 3 nur 55 und 54 Sitze), dann zählt der Verlust für den Kopf nur halb und seine Chance nicht mehr halbiert, und der Likud steht in den Umfragen bei 35 und 31 Sitzen gegen 32 und 31 jetzt. Die Ursache sind also unzufriedene Partner zusammen mit besseren Umfragen des Likud. Das ist der Mechanismus wie im Doc, echt stand Netanyahu im März 2018 in derselben Lage (Streit um das Wehrdienstgesetz, gute Umfragen) und löste nicht auf, erst im Dezember 2018 nach dem Austritt Liebermans. Ein Vorschlag folgt, wenn ich die Abzüge der Partner nach 216 zerlegt habe. (2) Die Mitte kommt nie über 30, die Liste Gantz mit Yesh Atid entsteht nur noch in 3 Läufen. Ein Teil davon hängt an Kulanu (10 Sitze in den Umfragen 2018, echt 6).
 
+### Frühe Wahlen, Abzüge der Partner und Vorschlag DQ (v213)
+
+Zerlegung bis Mitte 2018 im Standard v211 (zufriedenheit_quellen.py, 36 Läufe, Rohdaten uebergabe/daten/dl/zufriedenheit_v211.txt). Partner auf Stufe 3 oder schlechter 30 (v206 25), Austritte und Rauswürfe 27 (21), Läufe mit Wahl vor Juli 2018 16 (12). Größte Abzüge je Lauf Proteste der Zielmilieus 86 Punkte (2 je Woche, solange ein Protest dauert), Proteste wegen Kennzahlen 53, Empörung 42, Abstimmungen 19. Verfahren nur noch 17.
+
+Vorschlag DQ (hinter Schalter, aus, KT_AN=protest_deckel): Ein Protest kostet einen Partner höchstens 10 Punkte statt 2 je Woche ohne Ende, wie bei 216 einmal je Anlass. Gemessen v213 gegen v211.
+
+| Größe | v211 | v213 (DQ) |
+| --- | --- | --- |
+| frühe Wahl bis Mitte 2018 | 11 von 29 | 9 von 29 (noch NEIN, Grenze 7) |
+| Werte außerhalb des Bands | 10 | 8 |
+| Likud erste Wahl 2019, Mitte | 29,5 | 30,25 |
+| Regierung ohne Likud | 7 | 10 |
+| Mittepartei über 30 | 0 | 0 |
+
 ## Punkt 5, Kulanu (nur gemessen, Hebel nicht gefunden)
 
 Gemessen mit uebergabe/diag/kulanu_hebel.py (Grundwert am Starttag ohne Ausgangswert und ohne Bonus für das Amt, im Land, je Milieu und im Sektor Entwicklungsstädte gegen die amtlichen Ergebnisse je Ort).
@@ -188,6 +202,8 @@ Feste Prüfung der Richtungen mit KT_AMT_BETA=1,5 und KT_AMT_PRINZ=0,25 rot (Umk
 **DO, Likud auf gemeinsamen Listen.** Worum es geht: Der Likud tritt im Spiel oft gemeinsam mit kleinen Parteien an der Hürde an (v206 73 Listen in 161 Wahlen, 12 davon 2019), echt nach 2015 nur einmal mit Kulanu. Zerlegt (Lauf 16, Liste Likud mit Yisrael Beiteinu im Juli 2019): Der Likud gewinnt +48 (Chance auf das Amt +15, Sitze +11, Beziehung +10, Lager +10), in anderen Fällen vor allem über den Wert der Fraktion (+42 bis +56). Das ist realistisch, Netanyahu wollte im Februar 2019 eine gemeinsame Liste mit Kulanu, 2013 trat er mit Yisrael Beiteinu an. Unrealistisch ist die Seite der Kleinen. Yisrael Beiteinu gewinnt +25 (Sitze, weil die Hürde droht, +30, Beziehung und Lager +20, Spitze −18, Groll −11). Echt lehnte Kahlon im Februar 2019 ab, obwohl Kulanu an der Hürde stand, und ging erst nach der Wahl im Likud auf. Die Wähler der Kleinen rechnen die Parteien seit 213 schon richtig, es fehlt, dass eine Liste mit einem viel größeren Partner die Eigenständigkeit kostet (nach der Liste kommt meist das Aufgehen, Likud Beiteinu 2013, Kulanu 2019). Vorschlag (neuer Teil eines Mechanismus, deshalb erst als Frage, nicht gebaut): Auf einer Liste mit einem mindestens doppelt so großen Partner zahlt der kleinere Partner die Hälfte seines Werts der Eigenständigkeit (der Wert, den heute nur Anschluss und Fusion kosten). Gegenproben Kulanu lehnt im Februar 2019 ab, Jüdisches Heim und Tkuma bleiben 2019 unter sich (Union der Rechten), Yisrael Beiteinu nie mit dem Likud nach 2015.
 
 **DP, Kulanu.** Worum es geht: Kulanu landet ohne den Abzug zum Start bei 10,5 % statt bei 4 bis 5 %, weil eine Partei der Mitte im Modell für fast alle Wähler nah genug ist. Lage, Spannen und Gewichte bewegen das kaum (Tabelle oben). Vorschlag zum Messen, ohne ihn schon zu bauen: Eine Partei, die nur über die Nähe gewählt wird (keine Bindung, kein Kerninteresse, das nur sie vertritt), verliert diese Wähler an die Partei ihres Lagers, wenn die Wahl um das Amt geht. Das gibt es schon als Sammlung hinter den beiden Kandidaten (Bonus für das Amt). Ich würde zuerst messen, wie viel Kulanu dabei heute verliert (Zerlegung im Wahlkampf 2019), bevor ich etwas Neues vorschlage.
+
+**DQ, Proteste kosten die Partner höchstens 10 Punkte.** Worum es geht: Ein Partner verliert heute während eines Protests seiner Wähler jede Woche 2 Punkte Zufriedenheit, solange der Protest dauert. Das ist bis Mitte 2018 die größte Quelle der Unzufriedenheit, mit 214 und 215 löst der Likud deshalb bei wackelnder Mehrheit und guten Umfragen öfter auf (11 von 29 Läufen, rot). Vorschlag wie bei 216, einmal je Anlass, höchstens 10 Punkte je Protest (S). Gemessen v213, frühe Wahlen 11 auf 9, Werte außerhalb des Bands 10 auf 8. Es reicht allein nicht ganz bis 7.
 
 ## Ablage
 
