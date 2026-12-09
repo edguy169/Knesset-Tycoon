@@ -229,3 +229,13 @@ Eichung des Anteils der Themenwähler mit kurzen Läufen bis Ende 2019 (36 Läuf
 | --- | --- | --- | --- | --- | --- |
 | v223 | 0,20 | aus | 1,90 % | 8,8 % | 9,7 % |
 | A | 0,10 | 0,5 | 1,16 % | 5,0 % | 4,9 % |
+| B | 0,10 | 1,0 | 1,06 % | 5,0 % | 4,9 % |
+| C | 0,30 | 1,0 | 2,81 % | 13,0 % | 14,6 % |
+
+Ergebnis, Frage DY. Zehut erreicht 2,74 % nur über einen höheren Anteil der Themenwähler, und die kommen nach der Regel von CL nur aus der Peripherie und den Russischsprachigen (gleiche Haltung zum Cannabis und Verhältnis zu den Zielmilieus mindestens 0, das Säkulare Zentrum liegt bei −0,5). Mit 0,30 ist der Landeswert getroffen, die Gegenprobe der Russischsprachigen (höchstens etwa 4 %) aber klar verfehlt. Die Fans (Flügel und Bindung) bringen am Wahltag wenig, weil Zehut in den Umfragen unter der Hürde steht und Sammlung und Hürde die Fans zum Likud zurückholen. Echt stand Zehut im März 2019 in Umfragen über der Hürde und verlor erst am Wahltag. Den Kreis der Themenwähler habe ich nicht geöffnet. Der Anteil bleibt bis zur Entscheidung bei 0,20.
+
+| Weg | Folge |
+| --- | --- |
+| 1, Anteil 0,30 und DX an | Land 2,8 %, Russischsprachige 13 %, Peripherie 15 % |
+| 2, Anteil 0,10 und DX an (mein Vorschlag) | Land etwa 1,1 %, Russischsprachige 5 %, Verteilung je Ort näher an echt, Zehut zu klein |
+| 3, Kreis der Themenwähler über die Haltung allein (ohne Verhältnis zu den Zielmilieus) | würde das Zentrum öffnen, nach Folgeauftrag 2 ausgeschlossen, nicht gemessen |
