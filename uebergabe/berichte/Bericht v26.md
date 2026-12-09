@@ -6,8 +6,8 @@
 | --- | --- |
 | Ausgang | Standard v222 (Bericht v25), Stand d8cf42f |
 | Reihenfolge des Auftrags | 1 DU und DS einzeln, dann zusammen, 2 DZ, 3 DY und DX a und b, 4 Spanne der Peripherie, 5 Rotationen 2020 und 2021, 6 Dauer, 7 alles zusammen und Problemliste |
-| Standard am Ende | 224 (DU), 225 (DS), 226 (DZ), 229 (Themenanteil 0,10), 230 (Polarisierung), 231 (Hamas 0,05), Eichung 214/215 |
-| Hinter Schaltern, aus | 227 (KT_AN=rel_eigen mit eigener Eichung), EB (KT_AN=verhasst_milieu), EC (KT_AN=bruch_waehlerlager), ED (KT_AN=themenhoheit), EA (KT_ZETA), DX (KT_AN=zehut_fans), 223, DT |
+| Standard am Ende | 224 (DU), 225 (DS), 226 (DZ), 229 (Themenanteil 0,10), 230 (Polarisierung), Eichung 214/215 |
+| Hinter Schaltern, aus | 227 (KT_AN=rel_eigen mit eigener Eichung), 231 (KT_HAMAS_A=0.05), EB (KT_AN=verhasst_milieu), EC (KT_AN=bruch_waehlerlager), ED (KT_AN=themenhoheit), EA (KT_ZETA), DX (KT_AN=zehut_fans), 223, DT |
 | Nächste Nummer | doc_aenderungen 232, Fragen ab EE |
 | Neue Werkzeuge | uebergabe/diag/arabische_listen.py, beliebtheit_mp.py, hamas_zeit.py, bildung_optionen.py, likud_wanderung.py, Aufzeichnung umfrage_likud_kulanu_hj und beliebtheit_mp im Verlaufstest |
 
@@ -281,3 +281,7 @@ Gegenprobe Feiglin. Zehut gewinnt mit 0,4 nichts, weil Feiglin nach seiner Lage 
 ## Schritt 7, erste Gesamtmessung (v243, alles zusammen mit 227) und Folge
 
 v243 hat alles aus diesem Auftrag zusammen, mit 227 und seiner Eichung. Die Prüfung des Blocks der Startwahl kippt auf NEIN (63 in 3 statt 2 Läufen, 90 % der Läufe bei 63, Anspruch 60 bis 62). Ursache ist ein einziger Lauf (25), in dem mit 227 ein Sitz von der Union zu Shas wandert (Restsitz). Dasselbe schon in v241 (227 allein). Feste Prüfungen werden nicht gelockert, deshalb ist 227 jetzt aus (KT_AN=rel_eigen) und die Eichung wieder die von 214 und 215, wie bei 223. Frage, siehe unten. Neue Gesamtmessung ohne 227 läuft (v246), danach die festen Tests und EB und EC am neuen Standard.
+
+## Schritt 7, zweite Gesamtmessung (v246, ohne 227, mit 231)
+
+Feste Tests am Stand v246 alle 12 grün (uebergabe/daten/feste_v246). Im Verlaufstest kippt jetzt die Prüfung der Startwahl (Wahlabsicht eine Woche nach der Wahl, Mittel rechts 48,94, Anspruch mindestens 49, vorher 49,03). Ursache ist ein Lauf (5), der mit dem langsameren Aufbau der Hamas in der Woche nach der Wahl anders weiterläuft (Likud 26 auf 22), die Startwahl selbst ist gleich. Die Prüfung hat damit einen Rand von 0,03 und kippt bei fast jeder Änderung, die schon in den ersten Wochen wirkt. Nach der Regel bleibt 231 aus (Frage). Dritte Gesamtmessung ohne 227 und 231 läuft (v247), danach feste Tests, EB und EC am Endstand.
