@@ -77,7 +77,7 @@ for o in sys.argv[1:]:
     print(o)
     print("  Pedersen je Wahl gegen die vorige (Median über die Läufe, Zahl der Fälle):", {i: (m(v), len(v)) for i, v in sorted(ped.items())})
     allp = [x for v in ped.values() for x in v]
-    print("  Pedersen über alle Wahlen nach der Startwahl, Median", m(allp), "Mittel", round(st.mean(allp), 1) if allp else "-", "Fälle", len(allp), "| echt 25,9 (2015 auf April 2019), 9,2, 7,3, 11,5, 13,1, Mittel 13,4")
+    print("  Pedersen über alle Wahlen nach der Startwahl, Median", m(allp), "Mittel", round(st.mean(allp), 1) if allp else "-", "Fälle", len(allp), "| echt 25,9 (2015 auf April 2019), 9,2, 7,3, 16,3, 13,1, Mittel 14,4")
     print("  Untergrenze Wechsel einzelner Wähler je Stützstelle, Median je Wahl:", {i: (m(v), len(v)) for i, v in sorted(ub.items())})
     print(f"  neue Parteien mit zwei Wahlen danach {neu_alle}, davon weg {neu_weg} ({100 * neu_weg / max(1, neu_alle):.0f} %) | mit Sitzen an der ersten Wahl {neu_k}, davon weg {neu_k_weg} ({100 * neu_k_weg / max(1, neu_k):.0f} %) | echt seit 1996 6 von 12")
     print("  Beteiligung jüdisch je Wahl (Median):", {i: m(v) for i, v in sorted(bj.items())}, "arabisch:", {i: m(v) for i, v in sorted(ba.items())})

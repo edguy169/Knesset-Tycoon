@@ -16,3 +16,51 @@
 | 1 | In v24 habe ich die frühen Wahlen als Mechanismus wie im Doc beschrieben. Das war falsch. Nach der Entscheidung vom 4. Dezember will der Ministerpräsident Neuwahlen nur ohne Mehrheit, gute Umfragen und unzufriedene Partner ändern daran nichts. Der Code widersprach dem an drei Stellen (Bericht unten, Punkt A, 217) |
 | 2 | Der Likud trat nach 2015 nicht einmal, sondern zweimal gemeinsam an, im September 2019 mit Kulanu und 2021 mit Gesher (Orly Levy auf Platz 26 der Liste des Likud), also in 2 von 5 Wahlen. Die Häufigkeit im Standard ist kein Problem, falsch sind die Partner (Problemliste) |
 | 3 | Ich hatte den Zug wegen offener Fragen beendet. Fragen stehen jetzt im Bericht, die Arbeit läuft weiter |
+
+## Punkt 0, neue Kennzahlen im Verlaufstest (nur Kennzahl, keine feste Prüfung)
+
+Gemessen auf v216 (Standard v211 plus Punkt A), Skripte uebergabe/diag/kennzahlen_spiel.py (Spiel) und uebergabe/diag/echt/kennzahlen_echt.py (echt, amtliche Ergebnisse in uebergabe/daten/wahl_echt). Der Verlaufstest schreibt dafür je Wahl kennzahlen_wahl, anteile_wahl und milieu_wahl in die Rohdaten.
+
+Regel für den Pedersen-Index, im Spiel und echt gleich. Listen zweier aufeinanderfolgender Wahlen, die eine Partei gemeinsam haben, bilden eine Einheit. Eine Abspaltung zählt zur Mutterpartei, ein Aufgehen zur aufnehmenden Partei. Gründungen durch Einzelne zählen als neu. Listen unter 1 % zählen als Andere. Echt verbindet Gesher 2021 (nur Orly Levy, auf der Liste des Likud aufgegangen) nicht, sonst fielen Likud, Awoda und Meretz in eine Einheit.
+
+| Kennzahl | Spiel (Mitte der Läufe) | echt | Abweichung |
+| --- | --- | --- | --- |
+| Pedersen erste Wahl nach 2015 | 25,7 | 25,9 (2015 auf April 2019) | gering |
+| Pedersen zweite Wahl | 13,2 | 9,2 (April auf September 2019) | +43 %, Problemliste |
+| Pedersen dritte Wahl | 13,8 | 7,3 (2019 auf 2020) | +89 %, Problemliste |
+| Pedersen vierte Wahl | 13,1 | 16,3 (2020 auf 2021) | −20 % |
+| Pedersen fünfte Wahl | 11,0 | 13,1 (2021 auf 2022) | −16 % |
+| Pedersen über alle Wahlen | 17,6 | 14,4 | +22 % |
+| Untergrenze Wechsel einzelner Wähler je Stützstelle | 19,8, danach 12 bis 13 | echt nicht messbar, Bezug etwa ein Viertel wechselt je Wahl (LSE Blog 2013, Umfragen) | Kennzahl |
+| neue Parteien weg nach zwei Wahlen, alle Gründungen | 27 % (29 von 109) | 50 % (IDI, 6 von 12 seit 1996) | −46 %, Problemliste |
+| dasselbe, nur mit Sitzen an der ersten Wahl | 19 % (18 von 97) | 50 % | −62 %, Problemliste |
+| Wahlbeteiligung jüdisch und gemischt | 64,5 bis 66,3, flach | 70,6 bis 73,3 | −10 % |
+| Wahlbeteiligung arabisch | 57,2 (Start), dann 46,7 bis 51,0 | 64,5, 48,5, 59,9, 66,0, 44,5, 53,8 | 2020 −25 %, Verlauf fehlt |
+| Likud-Hochburgen 2020 auf 2021 | nicht getrennt gemessen | 63,4 auf 58,5 (−4,9), arabisch 66,0 auf 44,5 | |
+
+Ursachen der Abweichungen über einem Drittel.
+1. Pedersen der zweiten und dritten Wahl. Echt folgten September 2019 und März 2020 nach fünf und sechs Monaten mit fast denselben Listen. Im Spiel liegen zwischen zwei Wahlen meist Jahre, Gründungen, Abspaltungen und Ereignisse verschieben mehr. Die Zahl hängt also an der Folge der Wahlen und weniger am Wählermodell. Problemliste, Prüfung mit gleichem Abstand.
+2. Lebensdauer neuer Parteien. Zerlegt mit uebergabe/diag/lebensdauer_neue.py. Von 109 Gründungen bleiben 80, davon 62 mit 6 bis 14 Sitzen an der zweiten Wahl danach. Am häufigsten überleben Partei Gantz (22 Läufe), Partei Bennett (17), Partei Barak (10) und Partei Sa'ar (9). Gegenprobe Neuheitsbonus, er klingt mit einer Halbwertszeit von einem halben Jahr ab und ist an der zweiten Wahl nach der Gründung praktisch weg. Er erklärt das Überleben also nicht. Die neuen Parteien halten sich über Position und Spitze, und nichts im Spiel schwächt sie nach der ersten Legislatur (echt Zerfall durch Abgänge, Zusammenschlüsse, Rückkehr der Wähler). Problemliste.
+3. Wahlbeteiligung. Die Höhe liegt innerhalb eines Drittels, der Verlauf fehlt. Echt stieg die arabische Beteiligung 2020 mit der Vereinten Liste auf 66 % und fiel 2021 nach ihrer Spaltung auf 44,5 %, im Spiel bleibt sie zwischen 47 und 51. Problemliste.
+
+## Punkt A, Auflösung durch den Ministerpräsidenten nach der Entscheidung vom 4. Dezember (217, im Standard)
+
+Was gebaut ist (kern/koalition.py, Schalter KT_AUS=aufloesung_a). Der Kopf löst aus eigenem Recht nur noch ohne Mehrheit auf, unzufriedene Partner zählen für ihn nicht (weder beim Verlust noch bei der Chance noch bei der Auflösung). Die Ausnahme 186 gilt nur, wenn in dieser Legislatur ein Partner von sich aus gegangen ist, und ihr Wert der breiteren Mehrheit (5 je Sitz, höchstens 6) kommt zum gedeckelten Anreiz hinzu. Doc-Zeilen Kopf und wackelnde Mehrheit in doc_aenderungen 217.
+
+Rauswurf ohne Mehrheit geprüft. Er geht nur über die Nachverhandlung mit +10 oder wenn der Kopf die Neuwahl will (Anreiz über 10). Unter A kann der Kopf mit Mehrheit die Neuwahl nur noch im Fall 186 wollen, der Weg über den Anreiz ist also kein automatischer mehr. Ein Rauswurf, nach dem 61 Sitze bleiben, ist nach dem Doc erlaubt.
+
+Einzeln gemessen, v216 gegen v211 (Rohdaten uebergabe/daten/verlauf_v216, Text uebergabe/berichte/verlauf_v216_A.txt, Skript uebergabe/diag/aufloesung_zeitraum.py).
+
+| Prüfung | v211 | v216 (A) | Anspruch |
+| --- | --- | --- | --- |
+| Block ab 61, Wahl bis Mitte 2018 (feste Prüfung) | 11 von 29 | 9 von 29 | höchstens 7, NEIN |
+| Auflösungen bis Mitte 2018 nach Grund | Likud löst auf 6, YB löst auf 5, Bestätigung gescheitert 5, Likud bringt Gesetz ein 4 | Bestätigung gescheitert 7, Likud bringt Gesetz ein 7, keine Auflösung des Kopfs mit Mehrheit | |
+| Weg Dezember 2018 (Austritt, dann Auflösung) | 3 Läufe | 1 Lauf (Lauf mit Austritt von YB im März 2019, Likud löst auf) | bleibt möglich, ok |
+| erste Wahl 2019 vor dem 1. Juli | 5 | 1 | Auskunft |
+| Auflösungen 2022 (echt Juni) | 10 Läufe | 10 Läufe | unverändert, ok |
+| Bildung scheitert nach Wahl (Mai 2019) | 10 mal | 15 mal | nicht seltener, ok |
+| Wahlen 2019 bis 2022, Läufe mit 2 und mehr | 10 | 13 | nicht seltener, ok |
+| Austritte und Rauswürfe je Lauf | 5,2 | 6,6 | |
+| nicht im Band | 10 | 9 | |
+
+Zerlegt. Die 9 frühen Wahlen in v216 beginnen alle mit dem Abgang von Shas oder UTJ (Austritt oder Rauswurf mit verbleibender Mehrheit) und einem späteren zweiten Abgang, danach fehlt die Mehrheit. Dann löst der Likud ohne Mehrheit auf (5) oder die jährliche Bestätigung scheitert (3), einmal bringt das Jüdische Heim nach dem Austritt der ZU das Gesetz ein. Das entspricht der Entscheidung vom 4. Dezember. Übrig bleibt die Unzufriedenheit der Haredim, daran setzt Punkt B an. Die Dauer von v216 (1318 s) ist nicht gültig, weil während des Laufs eine Probe lief, sie wird auf dem Gesamtstand ohne fremde Last neu gemessen.
