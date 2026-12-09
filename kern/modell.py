@@ -77,7 +77,8 @@ REL_MIL = {}   # v337 (56) Verhältnis Milieu zu Milieu, gesetzt vom Spielkern
 # Verhandlung“ in kern/waehler.py). Mit 0 hatte ein Kandidat im eigenen Milieu keinen Aufschlag. Gemessen (v241, v243) kippt 227 mit
 # eigener Eichung die Prüfung des Blocks der Startwahl (ein Lauf 61 auf 63, ein Sitz von der Union zu Shas). Feste Prüfungen werden
 # nicht gelockert, deshalb AUS bis zur Entscheidung, an mit KT_AN=rel_eigen und der Eichung uebergabe/daten/eich/eich_wahltag_fuer_227_v1.json
-_REL_EIGEN = "rel_eigen" in (os.environ.get("KT_AN") or "").split(",")
+# Entscheidung von Pascal im Folgeauftrag zu v26, 227 ja, im Paket mit EC und 231, IM STANDARD, Messschalter KT_AUS=rel_eigen
+_REL_EIGEN = "rel_eigen" not in (os.environ.get("KT_AUS") or "").split(",")
 BEL_OFF = {}   # 230, Name -> Milieu -> Versatz der Beliebtheit (vom Modul beliebtheit gesetzt)
 def _rel_kand(m, km):
     if _REL_EIGEN and m == km: return 2.0

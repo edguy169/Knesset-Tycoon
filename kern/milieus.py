@@ -468,7 +468,7 @@ def ressort_haftung(s):
 # des Milieus oder beim Eintritt in eine Regierung des anderen Lagers sinkt die Bindung an diese Partei sofort um den Anteil unten
 # (mal Stärke 0 bis 1). Die Obergrenzen 50, 80, 100 bleiben. Gilt für alle Parteien und Milieus
 BRUCH = {"prag": 0.05, "prinz": 0.25, "kompr": 0.5}   # (S)
-_BRUCH_WL = "bruch_waehlerlager" in (os.environ.get("KT_AN") or "").split(",")
+_BRUCH_WL = "bruch_waehlerlager" not in (os.environ.get("KT_AUS") or "").split(",")   # EC, Entscheidung von Pascal im Folgeauftrag zu v26, IM STANDARD
 def bindung_bruch(s, partei, m, staerke=1.0, grund=""):
     if "bruch" in W._os_aus() or staerke <= 0 or (m, partei) not in W.PAARE: return
     w = W.fl_werte(m, partei)

@@ -38,7 +38,7 @@ def _laune_schnitt(s):
 # die regiert wird (Laune unter 0), ohne Amt kehrt sie zurück. Das Wählermodell liest den Versatz je Milieu (kern/modell.py, BEL_OFF).
 # Schalter KT_AUS=beliebtheit_milieu
 BEL_MILIEU_AN = "beliebtheit_milieu" not in (_os_r.environ.get("KT_AUS") or "").split(",")
-VERHASST_MILIEU = "verhasst_milieu" in (_os_r.environ.get("KT_AN") or "").split(",")   # Frage EB, Standard aus
+VERHASST_MILIEU = "verhasst_milieu" not in (_os_r.environ.get("KT_AUS") or "").split(",")   # EB, Entscheidung von Pascal im Folgeauftrag zu v26, IM STANDARD
 def _laune_milieu(s):
     from . import milieus
     L = milieus.laune(s); out = {}

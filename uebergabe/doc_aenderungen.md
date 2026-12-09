@@ -3027,3 +3027,25 @@ Das Doc (Kandidatenorientierung) nennt +0,4. In daten/final_v2.json steht zeta 0
 ## 231 Aufbau der Hamas 0,05 je Woche (Folgeauftrag zu v25, neue Eichung eines geeichten Werts, unkritisch, gemessen v246, kippt die Prüfung der Startwahl, deshalb AUS, Messwert KT_HAMAS_A=0.05, Frage)
 
 Abschnitt Zwischenfälle und Überfall (Text aus 159). Suchen „Die Hamas rüstet mit 0,065 je Woche auf statt mit 0,12 (S, geeicht)“. Ersetzen „Die Hamas rüstet mit 0,05 je Woche auf statt mit 0,12 (S, geeicht)“. Warum, der Wert war so geeicht, dass die Hamas die Sollstärke um 2021 erreicht und der Überfall um 2023 kommt. Mit dem heutigen Stand (v238) erreichte sie die Sollstärke 2019 und 2020, der Überfall kam in 27 von 29 Fällen 2021 und 2022. Proben mit je 16 Läufen bis Mitte 2024, mit 0,055 Sollstärke meist 2020 und Überfall 2022 und 2023, mit 0,045 Sollstärke 2021 bis 2022 und Überfall erst ab 2023. Echt begann die Planung nach dem Mai 2021, Überfall Oktober 2023. Rohdaten der Proben in uebergabe/daten/hamas_probe.
+
+## Entscheidungen von Pascal im Folgeauftrag zu v26 (9. Dezember 2026, 21:53 Uhr)
+
+EC ja (Bindungsbruch nach dem Lager der Wähler, Verhandlung behält das politische Lager). 231 ja (Hamas 0,05, zusammen mit EC). Rand nein, die Prüfung der Wahlabsicht bleibt eine Woche nach der Startwahl, feste Prüfungen werden nicht verschoben, umgemessen oder gelockert. 227 ja, im Paket mit EC und 231 zu messen, kippt der Block der Startwahl, über die Eichung lösen, sonst aus. EA, zeta bleibt 0, das Doc bekommt 0. EB ja, in den Standard. ED nein, in die Problemliste.
+
+## 232 (vorher Frage EC) Bruch der Bindung nach dem Lager der Wähler (Entscheidung von Pascal im Folgeauftrag zu v26, IM STANDARD, Messschalter KT_AUS=bruch_waehlerlager)
+
+Text wie unter Frage EC. Code kern/milieus.py (bruch_regierung, _BRUCH_WL).
+
+## 233 (vorher Frage EB) Abzug für eine Koalition mit einem verhassten Partner nur in den Milieus, die ihn hassen (Entscheidung von Pascal im Folgeauftrag zu v26, IM STANDARD, Messschalter KT_AUS=verhasst_milieu)
+
+Abschnitt Beliebtheit, Zeile zur Koalition mit einer verhassten Partei. Anfügen „Der Abzug von 10 gilt nur in den Milieus, die ein Zielmilieu des Partners mit −2 sehen, als Versatz der Beliebtheit je Milieu wie beim Regieren (230). Der Auslöser bleibt, ein Zielmilieu des Chefs sieht ein Zielmilieu des Partners mit −2.“ Code kern/beliebtheit.py (koalition_verhasst).
+
+## 234 (vorher Frage EA) „Einer von uns“ 0 statt +0,4 (Entscheidung von Pascal im Folgeauftrag zu v26, Doc an die Eichung)
+
+Abschnitt Wahlentscheidung, Zeile Kandidatenorientierung. Suchen „„Einer von uns“ (+0,4) gilt voll“. Ersetzen „„Einer von uns“ (0, geeicht, Wert der Eichung in daten/final_v2.json) gilt voll“. Warum, die Eichung ist der Maßstab. Gemessen mit 0,4 und eigener Eichung (v242), Feiglin gewinnt nichts, zwei Kennzahlen mehr außerhalb des Bands. Code unverändert (zeta 0), KT_ZETA bleibt als Messwert.
+
+## 227 und 231 Nachtrag (Entscheidung von Pascal im Folgeauftrag zu v26, ja, IM STANDARD, im Paket mit 232 neu geeicht)
+
+227 an (Messschalter KT_AUS=rel_eigen), 231 an (0,05, Messwert KT_HAMAS_A). Eichung des Wahltags für das Paket 227, 231, 232, 233 neu in drei Runden, abgelegt unter uebergabe/daten/eich/eich_wahltag_fuer_paket_v27_v1.json.
+
+## Frage ED Nachtrag (Entscheidung von Pascal im Folgeauftrag zu v26, nein, bleibt aus, Problemliste)

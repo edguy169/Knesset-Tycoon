@@ -417,8 +417,8 @@ def sicherheit(s, rnd):
     # 0,065 schon 2019 und 2020, der Überfall kam 2021 und 2022. Proben bis Mitte 2024 mit je 16 Läufen, 0,055 Sollstärke meist 2020,
     # Überfall 2022 und 2023, 0,045 Sollstärke 2021 bis 2022, Überfall erst ab 2023 und in 11 von 16 Läufen nicht bis Mitte 2024. Mit 0,05
     # gemessen (v246) kippt die Prüfung der Startwahl (Mittel rechts 48,94 statt 49,03, Anspruch ab 49, ein Lauf weicht eine Woche nach
-    # der Wahl ab). Feste Prüfungen werden nicht gelockert, deshalb bleibt 0,065 bis zur Entscheidung, Messwert KT_HAMAS_A=0.05
-    for e, a in (("Hamas", 0.12 if "ueberfall_zustand" in os.environ.get("KT_AUS", "") else float(os.environ.get("KT_HAMAS_A", "0.065"))), ("Hisbollah", 0.12), ("Iran", 0.54), ("Judäa und Samaria", 0.6)):
+    # der Wahl ab). Entscheidung von Pascal im Folgeauftrag zu v26, 231 ja, zusammen mit EC, IM STANDARD 0,05
+    for e, a in (("Hamas", 0.12 if "ueberfall_zustand" in os.environ.get("KT_AUS", "") else float(os.environ.get("KT_HAMAS_A", "0.05"))), ("Hisbollah", 0.12), ("Iran", 0.54), ("Judäa und Samaria", 0.6)):
         b = s.bedrohung[e]
         if e == "Iran" and ab and s.datum < datetime.date(2025, 10, 18): continue   # v338 (Lücke 47) Stillstand bis Oktober 2025
         E_k = getattr(s, "einsatz", None)
