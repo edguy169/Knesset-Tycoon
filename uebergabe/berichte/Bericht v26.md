@@ -1,4 +1,4 @@
-# Bericht v26 (9. Dezember 2026, Folgeauftrag zu Bericht v25, Zwischenbericht, wird nach jedem Schritt fortgeschrieben)
+# Bericht v26 (9. Dezember 2026, Folgeauftrag und Folgeauftrag 2 zu Bericht v25, Stand am Ende des Zugs, Endstand v247)
 
 ## Für den Nachfolger
 
