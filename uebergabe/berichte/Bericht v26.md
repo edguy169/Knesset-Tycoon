@@ -309,3 +309,7 @@ Feste Tests am Stand v246 alle 12 grün (uebergabe/daten/feste_v246). Im Verlauf
 Feste Tests am Endstand siehe unten. Die Messungen zwischen zwei Ständen streuen beim Likud um 2 bis 4 Sitze, Prüfungen am Rand kippen schon bei einer Änderung in einem einzigen Lauf (227 und 231). Das bleibt bei 36 Läufen so.
 
 Feste Tests am Endstand v247 alle 12 grün (uebergabe/daten/feste_v247).
+
+## Frage EB gemessen (v244, KT_AN=verhasst_milieu, gegen den Endstand v247)
+
+Bis 2025 in allen 36 Läufen gleich wie v247, erst 2026 kleine Unterschiede (Likud 14 auf 13,5, Regierung ohne Likud 6 auf 5). Der Auslöser (ein Zielmilieu des Chefs sieht ein Zielmilieu des Partners mit −2) kommt in den Regierungen der Läufe kaum vor. Eine Regierung mit Ra'am, das Vorbild der Frage, entsteht in keinem Lauf mit Bennett an der Spitze. Vorschlag, EB trotzdem übernehmen, weil es denselben Grundsatz wie 230 durchzieht und nichts verschlechtert, Schalter bleibt bis zur Entscheidung aus. Dauer 1161 s.
