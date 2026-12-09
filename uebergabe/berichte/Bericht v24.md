@@ -18,7 +18,7 @@ Die Dauer ist eine feste Prüfung und wird nicht gelockert. Bis der Umbau reicht
 | 1 Standard neu (v204) | erledigt. Ergebnis gleich v200, 1460 s. Rohdaten uebergabe/daten/verlauf_v204, Text uebergabe/berichte/verlauf_v204.txt, amtliche Wahldaten uebergabe/daten/wahl_echt |
 | 2 211, 212, 213 im Standard | erledigt (v205), Gegenproben unten. Gemeinsame Listen des Likud gemessen, Frage DO |
 | 3 DL (216) | erledigt, im Standard, frühe Wahlen bis Mitte 2018 jetzt 7 von 28 (grün) |
-| 4 214, 215 | Eichungen geprüft. 214 einzeln gemessen (v208, unten), 215 läuft (v209) |
+| 4 214, 215 | beide einzeln gemessen (v208, v209). 215 bringt den Likud 2019 ins Band, 214 hilft weniger. Beide zusammen folgen |
 | 5 Kulanu | Ortsdaten im Repo, Hebel offen |
 | 6 Patt | gemessen an v204, Vorschlag DN gebaut hinter Schalter (aus), Messung folgt |
 | 7 alles zusammen, Stärke 1,5 | offen |
@@ -81,6 +81,24 @@ Eichung des Wahltags von Fable (mit 211 bis 213 gerechnet) geprüft, Startwahl j
 | Regierung ohne Likud | 14 | 10 |
 
 Gegenproben (uebergabe/diag/gegenproben_214_215.py, Anteile je Milieu an der Wahl, neu im Verlaufstest). Russischsprachige an der ersten Wahl 2019, Liste Gantz 15,4 % (echt 15,1, ok), Likud Mitte 14,3 %, im Mittel 18,9 % (echt 26,7, verfehlt). An der Startwahl 2015 stimmt es (Likud 28,5 %, Yisrael Beiteinu 31,5 %, echt 29 und 42). Bis 2019 holt Zehut 10,7 % der Russischsprachigen (in 26 Läufen auf dem Stimmzettel, echt im Land 2,7 %), das fehlt dem Likud. Yisrael Beiteinu an der zweiten Wahl 2019 Mitte 6 Sitze (echt 8). Bewertung: 214 hilft dem Likud und dem Band, nimmt aber der Mitte die Sitze für die Liste über 30. Die frühe Wahl (9 statt 7) liegt im Zufall zwischen zwei Ständen (2 Läufe). Gemeinsam mit 215 messe ich weiter, Zehut bei den Russischsprachigen steht als neuer Punkt in der Problemliste.
+
+## Punkt 4, 215 einzeln (v209 gegen v206)
+
+Verlauf mit KT_AN=trad_bindung und der Eichung von Fable für 215, Text uebergabe/berichte/verlauf_v209_215.txt.
+
+| Größe | v206 | v209 (215) |
+| --- | --- | --- |
+| Werte außerhalb des Bands | 14 | 11 |
+| Likud erste Wahl 2019, Mitte (Band) | 23,1 (NEIN) | 28,5 (ok, Band 17,8 bis 35) |
+| Likud zweite Wahl 2019 | 21 (NEIN) | 26 (ok) |
+| Mittepartei über 30 | 5 (ok) | 1 (NEIN) |
+| Liste Gantz mit Yesh Atid | 10 Läufe | 17 Läufe |
+| frühe Wahl bis Mitte 2018 | 7 von 28 | 6 von 30 (ok) |
+| Regierung ohne Likud | 14 | 18 |
+
+Gegenproben. Umfragen 2018 Mitte Likud 25,0, Shas 8,3, Kulanu 9,8 Sitze (v206 22,4, 10,2, 10,2, echt Likud 29 bis 31, Shas 4 bis 6, Kulanu 6). Traditionelle an der ersten Wahl 2019 Likud 49,6 %, Shas 9,3 % (Anker JPPI 47 bis 55 % Likud, IDI 2021 Shas 10 % bei den religiösen Traditionellen). Shas bleibt in den Umfragen 2018 etwa 2 bis 3 Sitze zu hoch. Die Altlast von Shas (−0,96, Halbwertszeit ein Jahr) wirkt ohnehin nur um die Startwahl, der Versatz der Eichung für Shas ist mit 215 nur +0,04. Ohne 214 wählen die Russischsprachigen 2019 zu 7,9 % Likud und zu 34,7 % die Liste Gantz.
+
+Eichung für 214 und 215 zusammen gerechnet und geprüft (eine Runde mit 36 Läufen, jede Liste höchstens 0,1 Punkte neben dem echten Ergebnis), Datei uebergabe/berichte/eich_wahltag_fuer_214_215_v1.json.
 
 ## Punkt 6, Patt (Ausgangsmessung an v204)
 
