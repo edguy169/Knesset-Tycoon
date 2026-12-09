@@ -246,3 +246,31 @@ Neue Eichung des Wahltags mit 227 in drei Runden (uebergabe/daten/eich/eich_wahl
 | Dauer | 1165 s | 1010 s | |
 
 Ergebnis. 227 stärkt Kandidaten mit großem Heimatmilieu, vor allem Gantz (Säkulares Zentrum), um 2 bis 6 Sitze. Der Likud verliert 2020 und 2021 weitere 4 bis 5 Sitze, 2022 gleich. Die Richtung bei Gantz stimmt, beim Likud verschärft es Problem 6. Die Regel ist eine Behebung eines Versehens (das Doc lässt das Feld leer, der Code las 0). Vorschlag, 227 bleibt im Standard, weil sonst ein Kandidat zu Hause nicht besser dasteht als in einem fremden Milieu mit Verhältnis 0. Das Problem des Likud muss an seiner eigenen Ursache gelöst werden (Bindungsbruch, Frage EC, und der Absturz in einzelnen Läufen, siehe unten).
+
+## Neu gefunden, Absturz des Likud in einzelnen Läufen (nichts Absurdes)
+
+Neue Aufzeichnung umfrage_likud_kulanu_hj (Umfrage je Halbjahr 2019 bis 2026, Listen mit Likud und mit Kulanu), ausgewertet an v241.
+
+| Befund | Zahl |
+| --- | --- |
+| Läufe, in denen der Likud in einem Halbjahr unter 10 Sitzen steht | 15 von 36 |
+| davon im Halbjahr nach dem Überfall der Hamas | 11 |
+| Likud vor dem Überfall, Halbjahr danach, 1,5 Jahre danach (Mitte, 22 Läufe) | 20, 14,2, 23,2 |
+| echt (Umfragen vor dem 7. Oktober, Winter 2023/24, Ende 2024) | 32, 17 bis 18, 24 |
+| Likud schließt sich einer anderen Partei an (v239) | 5 Läufe, meist Kulanu |
+| Netanyahu verlässt den Likud im Streit um die Richtung (v241) | 4 Läufe, immer nach dem Sturz als Chef und bei tiefer Umfrage |
+
+Ursache. Der Einbruch nach dem Überfall ist mit −30 % eher kleiner als echt (−45 %), die Erholung danach stimmt. Absurd wird es, weil der Likud schon vorher zu tief steht (Mitte 20 statt 32). Von dort führt der Einbruch unter 10 Sitze, an die Hürde, und dann greifen Regeln, die für kleine Parteien gemacht sind (Anschluss bei Gefahr an der Hürde nach Befund 115, Abgang mit Probeumfrage). Keine eigene Regel nötig, die Ursache ist Problem 6 (Likud nach 2019). Der Überfall kommt außerdem zu früh (2021 und 2022 statt 2023), die Probe für das Aufrüsten der Hamas läuft.
+
+## Schritt 3, DX b (Frage EA, „Einer von uns“ 0,4 statt 0), eigene Eichung und Messung (v242 gegen v236, ohne 227)
+
+| Prüfung | v236 (zeta 0) | v242 (zeta 0,4) | Anspruch |
+| --- | --- | --- | --- |
+| Zehut im Land, bei den Russischsprachigen, in der Peripherie | 1,89, 8,35, 10,2 % | 1,94, 8,35, 9,9 % | Gegenprobe Feiglin |
+| Likud 2020, 2021, 2022, 2026 | 25, 25, 19, 21 | 23, 24,5, 21, 16,5 | 36, 30, 32, 27 |
+| Block rechts 2020 | 55 | 51,5 | 58 |
+| Mittepartei über 30 | 1 | 2 | ab 4 |
+| nicht im Band | 8 | 10 | |
+| Dauer | 1165 s | 1066 s | |
+
+Gegenprobe Feiglin. Zehut gewinnt mit 0,4 nichts, weil Feiglin nach seiner Lage in den Spannen der Milieus fast nirgends als einer von ihnen zählt (die Regel wirkt nur in der Mitte der Spannen). Sonst mehr Streuung, zwei Kennzahlen mehr außerhalb des Bands. Vorschlag, 0 bleibt, das Doc bekommt den Wert der Eichung (Zeile Kandidatenorientierung, „Einer von uns“ +0,4 ersetzen durch „Einer von uns“ 0, die Regel bleibt für später stehen, geeicht wirkt sie nicht). Eichung abgelegt unter uebergabe/daten/eich/eich_wahltag_fuer_zeta04_v1.json.
