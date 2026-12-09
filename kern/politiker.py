@@ -1171,7 +1171,10 @@ AEMTERGEWICHT = {"Karrierist": 1.5, "Egoist": 1.5, "Strippenzieher": 1.5}
 def zu_viele_parteien():
     """v338 (Lücke 104) höchstens 20 Parteien gleichzeitig (ruhende zählen nicht)."""
     from . import buendnis
-    return len([p for p in W.PARTEIEN if p not in buendnis.RUHEND]) >= 20
+    # Frage EF (Folgeauftrag zu v27, Schritt 2, Messwert KT_PARTEIEN_MAX, Standard 20 wie im Doc, Abschnitt Dynamisches Parteiensystem)
+    return len([p for p in W.PARTEIEN if p not in buendnis.RUHEND]) >= PARTEIEN_MAX
+import os as _os_pm
+PARTEIEN_MAX = int(_os_pm.environ.get("KT_PARTEIEN_MAX", "20"))
 
 GRUEND_BEK = 40   # (S, Vorschlag vom 5. Dezember 2026, Entscheidung offen, vorher 60) Bekanntheit, ab der ein Parteiloser gründen kann
 _PROBE_HUERDE = {}

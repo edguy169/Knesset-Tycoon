@@ -9,3 +9,54 @@
 | Reihenfolge | 1 Partei Bennett, 2 Blau-Weiß (a je Milieu, b Herkunft und Mechanismen, c erst dann Kulanu), 3 227 ohne den Effekt bei Bennett, 4 Problemliste, 5 Dauer und alles zusammen |
 | Arbeitsweise | Fragen kommen in den Bericht, gearbeitet wird ohne Halt weiter |
 | Nächste Nummer | doc_aenderungen 236, Fragen ab EF |
+
+## Schritt 1, Partei Bennett zerlegt
+
+Werkzeug uebergabe/diag/partei_zerlegung.py (Wahlabsicht eine Woche vor der ersten Wahl ab 2019, je Milieu und Entwicklungsstädte, je Mechanismus einzeln zurückgesetzt). Standard v253. Läufe 3 und 5 (in 0 und 9 gibt es die Partei Bennett an dieser Wahl nicht).
+
+| | Land | Nationalreligiöse | Russischsprachige | Entwicklungsstädte | Traditionelle |
+| --- | --- | --- | --- | --- | --- |
+| echt April 2019 (Neue Rechte, Orte dieser Art) | 3,22 | 14,6 (Union der Rechten 55,2, Likud 19,3) | 2,3 | 2,5 | |
+| Spiel Lauf 3 | 9,44 | 73,6 | 10,1 | 8,0 | 1,0 |
+| Spiel Lauf 5 | 5,79 | 42,7 | 7,6 | 5,1 | 0,8 |
+
+| Mechanismus | Lauf 3 | Lauf 5 | Befund |
+| --- | --- | --- | --- |
+| Neuheitsbonus (Ausgangswert +0,64 und +0,56) | −3,56 | −3,04 | größter Teil. Ohne ihn Lauf 5 bei 2,74 %, Nationalreligiöse 18,7, Entwicklungsstädte 2,5, fast wie echt. Bennett geht nach 192 und 235 kurz vor dem Ereignis Listen, vom Bonus (183, Halbwertszeit sechs Monate) bleiben am Wahltag etwa 62 % |
+| Beliebtheit von Bennett (65,6 und 58,6 statt 50) | −0,30 | −0,66 | klein |
+| Sammlung hinter dem Likud (Amt) | 0,0 | −0,07 | wirkt kaum, weil das Rennen um das Amt nicht knapp ist (Knappheit nach Befund 112, Gantz schwach) |
+| Zusatz (Laune, Themen) | +0,3 | +0,1 | klein |
+| Lage | | | die neue Partei steht nach dem Doc im gewichteten Mittel ihrer Gruppen (Pragmatische der Nationalreligiösen, dazu Russischsprachige mit kaum Mitgliedern), also fast auf der Lage des Jüdischen Heims (Religion 57 gegen 55). Bennett selbst steht bei Religion +20. Sie ist ein Doppel des Jüdischen Heims |
+| Bindung | | | nach dem Doc wandert in den Gruppen des Flügels die Hälfte, danach Jüdisches Heim und Partei Bennett je 0,42 bei den Nationalreligiösen |
+| Chef des Jüdischen Heims danach | | | Lauf 3 Shaked (Bekanntheit 80), echt ging sie mit Bennett. Ihr Milieu ist in den Daten die Säkulare Peripherie, ihre Gruppe gehört nicht zum Flügel |
+
+Ergebnis. Kein Widerspruch zwischen Doc und Code. Die Partei Bennett ist ein Doppel des Jüdischen Heims mit Neuheitsbonus und gewinnt den Wettlauf ähnlicher Parteien (der Schwächere wird nach dem Doc durch die Ähnlichkeit geteilt). Echt verlor die Neue Rechte in den Wochen vor der Wahl an den Likud, weil das Rennen zwischen Netanyahu und Gantz knapp war (Sammlung). Im Spiel ist Gantz zu schwach, das Rennen nicht knapp, die Sammlung bleibt aus. Der Hebel liegt also auch hier bei Blau-Weiß (Schritt 2).
+
+## Schritt 2, Blau-Weiß zerlegt
+
+### a, je Milieu (Lauf 3 Gantz allein, Lauf 5 Gantz mit Yesh Atid)
+
+| | Land | Zentrum | Peripherie | Traditionelle | Russischsprachige | Drusen | Entwicklungsstädte |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| echt April 2019, Blau-Weiß nach Art der Orte | 26,1 | 52,7 (wohlhabende Städte der Mitte), 45,7 Tel Aviv | | | 19,1 | 35,3 | 8,5 |
+| Lauf 3, Partei Gantz | 8,6 | 30,7 | 4,9 | 3,0 | 8,7 | 3,2 | 4,6 |
+| Lauf 5, Gantz mit Yesh Atid | 15,5 | 35,5 | 5,2 | 3,8 | 7,0 | 6,3 | 9,1 |
+
+Gantz ist überall zu schwach, am meisten bei den Russischsprachigen, den Drusen und im Zentrum.
+
+### b, warum
+
+| Befund | Zahl |
+| --- | --- |
+| Gantz an der ersten Wahl ab 2019 vorhanden | v247 und v250 29 von 36, v253 (mit 235) 22 von 36 |
+| Gantz mit Yesh Atid auf einer Liste | 8 von 22 (v253) |
+| Liste Gantz, Mitte | 10,3 %, mit Yesh Atid zusammen gezählt 16,5 % (echt 26,1) |
+| Arbeitspartei oder Union zur selben Wahl | 9,6 % (echt 4,4) |
+| Neuheitsbonus (+0,51 und +0,47) | −2,6 und −2,0 Punkte ohne ihn, wirkt nach 127 nur im Zielmilieu |
+| Zielmilieus der Partei Gantz | nur das Säkulare Zentrum. Nach Lücke 90 kommen weitere Milieus dazu, wenn seine Werte in deren Spannen liegen. Bei den Russischsprachigen liegt er bei Nation mit 40 genau auf dem Rand, die Spanne rückt bis 2019 mit der Stimmung leicht nach oben, er fällt heraus |
+| Sammlung hinter dem Kandidaten (Amt) | −0,7 und −1,3 Punkte ohne sie. Klein, weil Gantz in den Umfragen zu klein ist und das Rennen nicht knapp |
+| Beliebtheit von Gantz | −0,2 bis −0,4 Punkte bei neutralem Ansehen, klein |
+
+Warum Gantz in 14 von 36 Läufen fehlt (v253). Lauf 14 nachgespielt. Barak gründet im November 2018 die Partei Barak, Gantz geht mit, tritt nach einer Woche wieder aus (Barak lehnt eine Wahl des Vorsitzes ab). Am 1. Juli 2019, 2 Wochen vor dem Ereignis Listen, geht Bennett (235), danach gibt es 20 Parteien. Am 8. Juli, als Gantz nach 192 gründen will (Wert 200, Chance auf die Hürde 100 %), ist die Grenze erreicht (Doc, Dynamisches Parteiensystem, „Höchstens 20 Parteien gleichzeitig“), Gantz gründet nicht. In anderen Läufen gründen Barak, Regev oder Danon und belegen Plätze. Die Reihenfolge Abspaltung vor Neugründung steht so im Doc. Mitgezählt werden dabei auch Splitterparteien ohne Sitz wie Zehut, Yachad und Otzma und die vier arabischen Parteien einzeln. Echt traten im April 2019 39 Listen an.
+
+Das ist kein Widerspruch zwischen Doc und Code, aber eine harte Grenze mit großer Folge. Frage EF, gebaut als Messwert KT_PARTEIEN_MAX (Standard 20). Messung mit 24 läuft (v255).
