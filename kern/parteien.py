@@ -262,8 +262,12 @@ def richtung(s, rnd):
             if (q["groll_partei"].get(p, 0.0) < PO.AUSTRITT[q["typ"]][0] and not fenster_) or PO.zu_viele_parteien(): continue
             # 192 (CS). Wer aus Rechnung geht (ohne den Groll) und einen Neuheitsbonus hätte, wartet wie der Parteilose bis kurz vor dem
             # Ereignis Listen, bei einer vorgezogenen Wahl geht er also gleich nach dem Beschluss (Bennett 29. Dezember 2018)
+            # 235 (Folgeauftrag zu v26, Punkt 3, Behebung eines Fehlers, Schalter KT_AUS=richtung_letzte). Geprüft wird nur alle 4 Wochen,
+            # die Frist aus 192 ist 2 Wochen. Fiel eine Prüfung knapp davor (Lauf 3, 2,1 Wochen), kam die nächste erst nach dem Ereignis
+            # Listen, und Bennett ging nie. Jetzt geht er bei der letzten Prüfung vor dem Ereignis Listen
+            _frist = PO.GRUEND_SPAET if "richtung_letzte" in _os.environ.get("KT_AUS", "") else max(PO.GRUEND_SPAET, 4.0)
             if q["groll_partei"].get(p, 0.0) < PO.AUSTRITT[q["typ"]][0] and "gruend_wahltag" not in _os.environ.get("KT_AUS", "") \
-               and W.neuheitsbonus(q["bek"], q["bel"]) > 0 and PO.wochen_bis_listen(s) > PO.GRUEND_SPAET: continue
+               and W.neuheitsbonus(q["bek"], q["bel"]) > 0 and PO.wochen_bis_listen(s) > _frist: continue
             neu_ziel = list(ziel) + [m] if platz else [x if x != weg else m for x in ziel]
             if not platz and weg is None: neu_ziel = [q["milieu"], m] if q["milieu"] != m else [m]
             grs = PO.gruppen(f)

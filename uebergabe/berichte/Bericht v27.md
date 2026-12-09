@@ -7,7 +7,7 @@
 | Ausgang | Endstand v247 (Bericht v26), Stand 993a86d |
 | Entscheidungen | EC ja (232), 231 ja, Rand nein, 227 ja im Paket, EA 0 ins Doc (234), EB ja (233), ED nein |
 | Reihenfolge | 1 Paket EC, 231, 227, EB messen, feste Tests, Standard. 2 Kulanu zerlegen (a je Milieu gegen Ortsdaten, b je Mechanismus, c Doc gegen Code). 3 Problemliste. 4 Dauer. 5 alles zusammen |
-| Nächste Nummer | doc_aenderungen 235, Fragen ab EE |
+| Nächste Nummer | doc_aenderungen 236, Fragen ab EF |
 
 ## Schritt 1, Paket EC, 231, 227, EB
 
@@ -91,3 +91,30 @@ Ergebnis. Keine Stelle, an der der Code vom Doc abweicht. Es fehlt ein Weg, auf 
 | Dauer | 830 s | 913 s | |
 
 Die Richtung stimmt überall, Kulanu fällt, der Likud gewinnt, Gantz wird stärker. Die Stärke reicht noch nicht für 6 Sitze 2018 und 4 im Jahr 2019. Messung mit Stärke 400 läuft (v252).
+
+### Messung EE mit Stärke 400 (v252, gegen v250)
+
+| Prüfung | v250 | v251 (200) | v252 (400) | echt |
+| --- | --- | --- | --- | --- |
+| Kulanu in den Umfragen 2018 H2 | 9,4 | 7,9 | 6,4 | etwa 6 |
+| Kulanu an der ersten Wahl 2019 | 8,0 | 7,0 | 6,0 | 4 |
+| Kulanu Peripherie, Traditionelle | 11,6, 9,6 | 6,5, 7,8 | 4,0, 6,2 | Entwicklungsstädte 4,2 |
+| Likud in den Umfragen 2018 H2, erste Wahl 2019 | 26,9, 30,5 | 28,6, 32,5 | 31,1, 33,5 | 32, 35 |
+| Shas 2018 H2 | 8,3 | 6,9 | 6,6 | 4 bis 6 |
+| Block rechts ohne Kulanu, erste Wahl 2019 | 57 | | 60 | 56 |
+| Regierung ohne Likud | 4 | 5 | 5 ok | ab 4 |
+| Rotation | 3 NEIN | 6 | 1 NEIN | |
+| Läufe mit 2 und mehr Wahlen 2019 bis 2022 | 10 | 10 | 5 | 5 Wahlen |
+| Wahlen 2015 bis 2026 | NEIN | NEIN | ok | 7 |
+| Mittepartei über 30 | 2 | 0 | 0 | ab 4 |
+| Startwahl | ok | ok | ok | |
+| nicht im Band | 11 | 11 | 11 | |
+| Dauer | 830 s | 913 s | 862 s | |
+
+Mit 400 trifft Kulanu 2018 und den Wahlkreis der Entwicklungsstädte, der Likud steht 2018 und 2019 fast wie echt. Die Wähler von Kulanu gehen aber zum Likud und bleiben rechts, der Block rechts ohne Kulanu steigt auf 60. Ein Patt entsteht dadurch nicht, Rotation und Wahlen 2019 bis 2022 werden eher seltener. Vorschlag in den Fragen unten.
+
+## Schritt 3, Problemliste, warum es kein Patt gibt
+
+Echt kam das Patt im April 2019 auch daher, dass rechts rund 6 % der Stimmen an der Hürde verloren gingen (Neue Rechte 3,22 %, Zehut 2,74 %). Im Spiel gehen rechts an der ersten Wahl 2019 in der Mitte 0,0 % verloren (v250, v252). Zehut tritt in allen 36 Läufen allein an und bleibt unter der Hürde (etwa 1 %, nach DY so gewollt). Die Partei Bennett gibt es an der ersten Wahl 2019 nur in 2 von 36 Läufen (v252).
+
+Ursache gefunden, Fehler im Code (235). Bennett will das Jüdische Heim zu den Russischsprachigen öffnen, die Mitglieder blockieren, er wartet nach 192 mit dem Abgang bis in die letzten 2 Wochen vor dem Ereignis Listen. Der Streit um die Richtung wird aber nur alle 4 Wochen geprüft. In Lauf 3 kam die letzte Prüfung 2,1 Wochen vor dem Ereignis Listen, die nächste erst danach, er ging nie. Behoben, er geht jetzt bei der letzten Prüfung vor dem Ereignis Listen (doc_aenderungen 235, Schalter KT_AUS=richtung_letzte). Probe Lauf 3, Bennett geht am 1. Juli 2019, Partei Bennett holt an der Wahl 11 Sitze (echt 0, Neue Rechte 3,22 %). Messung des Standards mit 235 (v253) und mit EE 400 (v254) läuft.
