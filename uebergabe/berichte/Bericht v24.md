@@ -52,6 +52,20 @@ Gemessen mit uebergabe/diag/likud_listen.py (alle Wahlen) und uebergabe/diag/lik
 
 Der Likud verliert nichts, wenn er Partner an der Hürde aufnimmt. Er gewinnt über den Wert der Fraktion (der Chef zählt die erwarteten Sitze der Partner halb, Doc Block 3, Wert S) und über die Chance auf das Amt (sonst verlorene Stimmen rechts zählen). Echt trat der Likud nach 2015 nur einmal gemeinsam an, mit Kulanu im September 2019 nach der Fusion vom Mai 2019 (Quelle unten). Netanyahu drängte stattdessen die kleinen rechten Parteien, sich untereinander zu verbinden (2019 Union der Rechten mit Otzma, Yamina).
 
+### Likud auf gemeinsamen Listen im neuen Standard und mit halbem Wert der Fraktion (v212)
+
+Mit 214 und 215 sinkt die Zahl schon von selbst, der Likud ist stärker und braucht die Kleinen seltener. Variante v212 mit dem Wert der Fraktion 0,25 statt 0,5 (ROB=FRAKTION=0.25, gilt für alle Listen).
+
+| Größe | v206 | v211 (Standard) | v212 (Fraktion 0,25) |
+| --- | --- | --- | --- |
+| Likud auf einer gemeinsamen Liste (alle Wahlen ab 2016) | 73 in 161 | 32 in 132 | 23 in 133 |
+| Liste Gantz mit Yesh Atid | 10 Läufe | 3 | 0 |
+| Mittepartei über 30 | 5 | 0 | 2 |
+| Werte außerhalb des Bands | 14 | 10 | 9 |
+| Likud erste Wahl 2019, Mitte | 23,1 | 29,5 | 28,0 |
+
+Der halbe Wert der Fraktion nimmt dem Likud ein Viertel seiner Listen, aber auch die Liste Gantz mit Yesh Atid ganz. Ich empfehle ihn deshalb nicht und bleibe beim Vorschlag in DO (Eigenständigkeit bei einer Liste mit einem viel größeren Partner), der nur die kleinen Partner trifft.
+
 ## Punkt 3, DL (216)
 
 Gemessen mit uebergabe/diag/zufriedenheit_quellen.py über 36 Läufe bis Mitte 2018 oder bis zur ersten vorgezogenen Wahl, ausgewertet mit uebergabe/diag/dl_auswertung.py. Rohdaten uebergabe/daten/dl.
