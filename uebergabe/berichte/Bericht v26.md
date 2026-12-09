@@ -194,3 +194,38 @@ Gegenproben. Gemeinsame Listen mit Hadash kommen mehr als doppelt so oft zustand
 | 2026 | −13,8 | −2,2 | −5,2 | −3,5 | −6,5 | −2,4 | −16,1 |
 
 Netanyahu wird im Zentrum und bei den arabischen Bürgern unbeliebt, in Peripherie, Nationalreligiösen und Russischsprachigen hält er sich bis 2021, Gegenprobe erfüllt. Bei den Traditionellen liegt er leicht im Minus, weil deren Laune mit der Regierung meist unter 0 liegt (Teuerung, Wohnen). Ab 2022 sinkt er auch bei den eigenen Leuten, das ist der Überfall der Hamas, der im Spiel zu früh kommt (Problemliste). Bennett regiert nur in 2 von 36 Läufen, bei den Nationalreligiösen fällt sein Versatz von −0,9 auf −2,8, die Richtung stimmt, die Zahl ist zu klein für ein Urteil.
+
+## Schritt 3, DY (229, Themenanteil 0,10, im Standard), einzeln ohne DX (v239 gegen v236)
+
+| Prüfung | v236 (0,20) | v239 (0,10) | Anspruch |
+| --- | --- | --- | --- |
+| Zehut im Land, erste Wahl nach 2015 | 1,89 % | 1,09 % | echt 2019 2,7 % (April), danach Verzicht |
+| Zehut bei den Russischsprachigen | 8,35 % | 4,5 % | höchstens etwa 5 % |
+| Zehut in der Säkularen Peripherie | 10,2 % | 5,5 % | höchstens etwa 5 % |
+| Likud bei den Russischsprachigen | 20,1 % | 21,2 % | echt 26,7 % |
+| Likud 2020, 2021, 2022, 2026 (Mitte) | 25, 25, 19, 21 | 23, 25, 19,5, 17,5 | 36, 30, 32, 27 |
+| Likud 2026, 10 % der Läufe | 7,8 | 3,8 | nichts Absurdes |
+| Rotation, Regierung ohne Likud | 6, 5 | 2 NEIN, 9 | |
+| nicht im Band | 8 | 9 | |
+| Dauer | 1165 s | 1129 s | |
+
+Ergebnis. Der Anspruch bei Zehut ist bei den Russischsprachigen erfüllt, in der Peripherie knapp (5,5). Die übrigen Unterschiede liegen in der Streuung zwischen zwei Messungen, die Zehut selbst nicht erklärt (Zehut verliert 0,8 Punkte im Land, der Block rechts bleibt gleich). Auffällig ist der untere Rand des Likud 2026, in 4 von 36 Läufen unter 5 Sitzen. Das ist schon in v236 so (10 % bei 7,8) und steht als „nichts Absurdes“ in der Problemliste.
+
+## Folgeauftrag 2 zu v25, Punkt 3, Themenhoheit (Frage ED, KT_AN=themenhoheit, v240 gegen v236)
+
+| Prüfung | v236 | v240 (ED) | Anspruch |
+| --- | --- | --- | --- |
+| Likud 2019a, 2019b | 31, 30 | 33, 32,5 | 35, 32 |
+| Likud 2020, 2021 | 25, 25 | 22,5, 23 | 36, 30 |
+| Likud 2022, 2026 | 19, 21 | 19, 20,5 | 32, 27 |
+| Likud 2022, 10 % und 90 % der Läufe | 11,6 und 34 | 7 und 36 | |
+| Block rechts 2019a, 2022 | 57,5, 53 | 59, 55,5 | 56, 64 |
+| Startwahl 2015 | ok | gleich (Bedrohung 0 am Start) | unverändert |
+| Block ab 61, Wahl bis Mitte 2018 | 3 | 3 ok | höchstens 7 |
+| Mittepartei über 30 | 1 | 1 | ab 4 möglich |
+| nicht im Band | 8 | 8 | |
+| Dauer | 1165 s | 1057 s | |
+
+Gegenprobe „kein Gewinn des Likud ohne Bedrohung“ lässt sich über die Läufe nicht sauber prüfen. Die Sicherheitslage liegt 2019 in fast allen Läufen über dem Stand 2015 (Mitte 46 gegen 33,7), der Bonus wirkt also überall ein wenig. Läufe mit hoher Lage am Wahltag sind meist die nach dem Überfall der Hamas, in denen die Regierung ohnehin verliert. Am Start wirkt ED nicht, die Startwahl bleibt gleich.
+
+Ergebnis. ED hebt den Likud 2019 um 2 bis 2,5 Sitze, 2020 und 2021 liegt er 2 bis 2,5 Sitze tiefer, 2022 und 2026 gleich, die Streuung wird größer. Das liegt im Bereich der Streuung zwischen zwei Messungen. Blue-White über 30 wird nicht häufiger. Vorschlag, ED nicht übernehmen, der Gewinn ist zu klein für eine neue Regel im Doc. Schalter bleibt aus.

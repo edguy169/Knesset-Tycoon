@@ -269,6 +269,13 @@ def main(sw):
             h = d[:4] + (" H1" if d[5:7] < "07" else " H2")
             for L, n in sitze.items(): hj.setdefault(h, {}).setdefault(L, []).append(n)
             hj[h].setdefault("_n", []).append(1)
+    # Folgeauftrag zu v25, Diagnose Likud. Umfrage der Listen mit Likud und mit Kulanu je Halbjahr 2019 bis 2026 (Mittel der Termine, Sitze)
+    hj2 = {}
+    for d, sitze in s.umfragen:
+        if d >= "2019-01-01":
+            h = d[:4] + (" H1" if d[5:7] < "07" else " H2"); x_ = hj2.setdefault(h, [[], []])
+            x_[0].append(sum(n for L, n in sitze.items() if "Likud" in L.split("+"))); x_[1].append(sum(n for L, n in sitze.items() if "Kulanu" in L.split("+")))
+    res["umfrage_likud_kulanu_hj"] = {h: [round(sum(a_) / len(a_), 1), round(sum(b_) / len(b_), 1)] for h, (a_, b_) in hj2.items()}
     res["umfrage_halbjahr"] = {h: {L: round(sum(v) / len(x["_n"]), 2) for L, v in x.items() if L != "_n"} for h, x in hj.items()}
     res["bildung"] = [x[0] + " " + x[1][:160] for x in s.chronik if x[1].startswith("Keine Regierung ")]
     res["umfrage_awoda"] = _reihe("Awoda"); res["umfrage_ya"] = _reihe("Yesh Atid"); res["umfrage_likud"] = _reihe("Likud")
