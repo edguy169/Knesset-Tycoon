@@ -4,10 +4,13 @@
 
 | Was | Stand |
 | --- | --- |
-| Standard | v211 plus 217 (Punkt A), 218 (DN), 220 (DQ), 219 (Flügel Sicherheit, unkritischer Vorschlag) im Code an, Messung läuft schrittweise |
-| Schalter (Standard an, Messschalter zum Ausschalten) | KT_AUS=aufloesung_a (217), rote_linie_anklage (218), fluegel_s (219), protest_deckel (220), dazu wie bisher russ_gewichte, trad_bindung, anklage_einmal, liste_modell, rat_liste, KT_AN=raam_rat |
-| Schalter (aus) | KT_AN=liste_eigen (DO, abgelehnt), ROB=FRAKTION=0.25, KT_AMT_BETA, KT_AMT_PRINZ, KT_AMT_KOMPR |
-| Nächste Nummer | doc_aenderungen 221, Fragen ab DS |
+| Standard | v222, also v211 plus 217 (A), 218 (DN), 220 (DQ), 221 (Themenwähler aus der Vorauswahl), 222 (Daten Zehut wie Doc) und der Umbau mf_schnell (bis aufs Bit gleich). Feste Tests alle 12 grün |
+| Feste Prüfungen rot | frühe Wahl bis Mitte 2018 (8 von 29, Weg Frage DU), Mittepartei über 30 (0, hängt an Kulanu, Frage DR), Dauer 1268 s (mit DU 1152 s) |
+| Abschlussbedingung | nicht erreicht, 9 Werte außerhalb des Bands, siehe Problemliste v25 |
+| Schalter im Standard an, Messschalter KT_AUS | aufloesung_a, rote_linie_anklage, protest_deckel, thema_vorauswahl, mf_schnell, dazu wie bisher russ_gewichte, trad_bindung, anklage_einmal, liste_modell, rat_liste |
+| Schalter aus (Fragen oder gemessen ohne Gewinn) | KT_AN=gegen_alternative (DU), koalitionswahl (DT, F), zehut_fluegel (223), zehut_fans (DX), fluegel_s (219), liste_eigen (DO), KT_THEMA_ANTEIL (DY, Standard 0,20) |
+| Rohdaten | uebergabe/daten/verlauf_v216 bis verlauf_v226, kurze Läufe kurz_e5a bis kurz_e5c, Texte uebergabe/berichte/verlauf_v216 bis v226 |
+| Nächste Nummer | doc_aenderungen 224, Fragen ab DZ |
 
 ## Berichtigungen zu v24
 

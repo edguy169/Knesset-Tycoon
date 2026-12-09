@@ -18,7 +18,7 @@
 | --- | --- | --- | --- | --- | --- |
 | 8 | Pedersen zweite und dritte Wahl | 13,2 und 13,8 | 9,2 und 7,3 | echt Wiederholungswahlen nach fünf und sechs Monaten mit fast gleichen Listen, im Spiel meist Jahre dazwischen | offen, mit gleichem Abstand prüfen |
 | 9 | Lebensdauer neuer Parteien | 27 % weg (mit Sitzen 19 %) | 50 % (IDI) | Neuheitsbonus ist an der zweiten Wahl weg, Überlebende halten 6 bis 14 Sitze über Position und Spitze, kein Zerfall nach der ersten Legislatur | offen |
-| 10 | Wahlbeteiligung arabisch, Verlauf | 47 bis 51, flach | 2020 66, 2021 44,5 | Einheit und Spaltung der Vereinten Liste wirken nicht auf die Beteiligung | offen |
+| 10 | Wahlbeteiligung arabisch, Verlauf | 47 bis 51, flach | 2020 66, 2021 44,5 | Gemessen v222, der Verdruss wirkt wie im Doc (eine arabische Liste 57 %, zwei Listen 48 %, drei 43 %). Die Vereinte Liste zerfällt aber in fast allen Läufen nach 2015 in zwei Listen und kommt nie wieder zusammen (echt September 2019 und 2020 vereint). Die Höhe stimmt, der Verlauf fehlt, weil die Vereinigung beim Ereignis Listen fehlt. Daher auch arabische Listen 2021 und 2022 zu hoch (keine echte Spaltung in vier Listen mit Scheitern von Balad) | offen, Ursache im Ereignis Listen |
 
 ## Niedrige Stufe (nur Problemliste, nicht bauen)
 
