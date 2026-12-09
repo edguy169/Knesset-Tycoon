@@ -139,3 +139,9 @@ Gebaut nach deiner Entscheidung (kern/beliebtheit.py, kern/modell.py BEL_OFF, do
 | Dauer | 1058 s | 1165 s | unter 1200 |
 
 Netanyahu verliert seine Beliebtheit nicht mehr überall, der Likud gewinnt 2020 bis 2026 4 bis 5 Sitze. Bennett 2021 und 2022 ist in den Aufzeichnungen noch nicht getrennt erfasst (die Aufzeichnung je Milieu gilt dem Chef des Likud), Gegenprobe folgt.
+
+## Schritt 5, warum es 2020 und 2021 so oft eine Option ohne Rotation gibt
+
+Messung uebergabe/diag/bildung_optionen.py, Lauf 10, Bildung im Juli 2020 (Stand mit DU und 225). Sitze Likud 27, Partei Gantz mit Yesh Atid 26, Jüdisches Heim mit Tkuma, Yachad und Otzma 13, Shas 8, Kulanu 6, UTJ 6, Yisrael Beiteinu 5. Von 124 Optionen sagen in 11 alle ja, darunter eine rein rechte Mehrheit mit Kulanu, Shas, Yisrael Beiteinu und UTJ (65 Sitze). Gebildet wird Likud mit Gantz und der Rechten ohne Rotation, Gantz sagt mit Summe 29 ja.
+
+Ursache. Nach dem Doc (Pokern) verlangt ein Partner die Rotation nur, wenn es ohne seine Partei keine Mehrheit gibt. Weil es fast immer eine rechte Mehrheit mit Kulanu oder Yisrael Beiteinu gibt, ist Gantz nicht unentbehrlich und pokert nicht. Echt fehlte 2020 die rechte Mehrheit (rechts mit Haredim 58, Kulanu im Likud aufgegangen, Yisrael Beiteinu außerhalb). Es ist also dieselbe Ursache wie beim fehlenden Patt, zu starkes Kulanu (Problemliste 2) und bisher zu viele Regierungen des Likud mit Yisrael Beiteinu und den Haredim. Kein Widerspruch zwischen Doc und Code gefunden. Die Rotation wird mit dem Patt wiederkommen, eine eigene Regel braucht es nicht.

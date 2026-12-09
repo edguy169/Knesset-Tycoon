@@ -90,7 +90,7 @@ def main(sw):
         return r_
     _Bm.ereignis = _er_mess
     gescheitert = []; wtag = []; unter = []; bilanz = []; gruende = []; paare = []; staerke = []; nw = 0; milieu_wahl = []; anteile_wahl = []; kennzahlen_wahl = []; _wander = [None]
-    bel = []; bel_milieu = []; bel_chefs2 = []; laune_hj = []
+    bel = []; bel_milieu = []; bel_chefs2 = []; laune_hj = []; bel_mp = []
     # Herkunft neuer Chefs und Minderheitsregierungen (Folgeauftrag zu v11, Punkte 0 und F)
     from kern import politiker as _POh
     herkunft0 = {p_["name"]: p_["partei"] for p_ in s.politiker}; chefs_alt = {p_["partei"]: p_["name"] for p_ in s.politiker if p_.get("chef") and p_["partei"]}
@@ -120,6 +120,8 @@ def main(sw):
                     _km = _cl.get("milieu")
                     bel_milieu.append([s.datum.isoformat(), _cl["name"], {m_: round(_cl["bel"] + 10.0 * (_MMb._rel_kand(m_, _km) if _km in _MMb.REL_MIL.get(m_, {}) else 0.0), 1) for m_ in W.MIL}])
                 bel_chefs2.append([s.datum.isoformat()] + [(lambda c: [p_, c["name"], round(c["bel"], 1)] if c else None)(_POb.chef(s, p_)) for p_ in ("Kulanu", "Jüdisches Heim", "Yisrael Beiteinu", "Shas")])
+                _mp = next((q for q in _POb.aktive(s) if q.get("amt") == "Ministerpräsident"), None)
+                if _mp: bel_mp.append([s.datum.isoformat(), _mp["name"], _mp.get("partei"), round(_mp["bel"], 1), {m_: round(v_, 1) for m_, v_ in (_mp.get("bel_m") or {}).items()}])
             except Exception as _e: bel_milieu.append([s.datum.isoformat(), "fehler", repr(_e)[:100]])
         if (s.datum - D(2015, 1, 5)).days % 182 < 7 and s.datum >= D(2015, 4, 1):   # Laune je Milieu mit der Regierung je Halbjahr, nur lesen
             try:
@@ -256,7 +258,7 @@ def main(sw):
                 L = [k for k in sitze if partei in k.split("+") or (partei == "Awoda" and k == "Zionistische Union")]
                 out.append([d, sitze[L[0]] if L else 0, L[0] if L else ""])
         return out[::3]   # jeder dritte Termin, etwa vierteljährlich
-    res["beliebtheit_likud_milieu"] = bel_milieu; res["beliebtheit_chefs2"] = bel_chefs2; res["laune_halbjahr"] = laune_hj
+    res["beliebtheit_mp"] = bel_mp; res["beliebtheit_likud_milieu"] = bel_milieu; res["beliebtheit_chefs2"] = bel_chefs2; res["laune_halbjahr"] = laune_hj
     res["beliebtheit_chefs"] = bel; res["herausforderungen"] = [list(x) for x in getattr(s, "herausf_log", [])]; res["yaalon"] = [x[0] + " " + x[1][:120] for x in s.chronik if "Ya'alon" in x[1]][:14]
     res["aufloesung"] = [x[0] + " " + x[1][:110] for x in s.chronik if "Auflösungsgesetz" in x[1] or "löst die Knesset auf" in x[1] or "um Neuwahlen zu erzwingen" in x[1] or "verliert die Bestätigung" in x[1] or "Bestätigung" in x[1] and "scheitert" in x[1]]
     res["neue_chefs"] = neue_chefs; res["parteiwechsel"] = wechsel; res["minderheit_wochen"] = mind
