@@ -64,7 +64,20 @@ Mit 214 und 215 sinkt die Zahl schon von selbst, der Likud ist stärker und brau
 | Werte außerhalb des Bands | 14 | 10 | 9 |
 | Likud erste Wahl 2019, Mitte | 23,1 | 29,5 | 28,0 |
 
-Der halbe Wert der Fraktion nimmt dem Likud ein Viertel seiner Listen, aber auch die Liste Gantz mit Yesh Atid ganz. Ich empfehle ihn deshalb nicht und bleibe beim Vorschlag in DO (Eigenständigkeit bei einer Liste mit einem viel größeren Partner), der nur die kleinen Partner trifft.
+Der halbe Wert der Fraktion nimmt dem Likud ein Viertel seiner Listen, aber auch die Liste Gantz mit Yesh Atid ganz. Ich empfehle ihn deshalb nicht.
+
+### Vorschlag DO gemessen (v214, KT_AN=liste_eigen)
+
+| Größe | v211 | v214 (DO) |
+| --- | --- | --- |
+| Likud auf einer gemeinsamen Liste | 32 in 132 Wahlen | 40 in 138 |
+| davon mit neuen Parteien (meist Abspaltungen vom Likud) | 9 | 22 |
+| Listen ab 4 Parteien | 64 | 45 |
+| Liste Gantz mit Yesh Atid | 3 | 6 |
+| Werte außerhalb des Bands | 10 | 9 |
+| Rechenzeit aller Läufe | 2134 s | 2416 s (1248 s auf der Uhr, rot) |
+
+Der Vorschlag wirkt nicht wie gedacht. Die alten kleinen Partner des Likud gehen seltener mit ihm (Jüdisches Heim 7 auf 3, Otzma 4 auf 0, Kulanu 8 auf 4), dafür kehren Abspaltungen vom Likud öfter auf seine Liste zurück (9 auf 22), und die Rechnung des Werts der Eigenständigkeit bei jedem Einstellen kostet 13 % Rechenzeit. Ich empfehle DO in dieser Form nicht.
 
 ## Punkt 3, DL (216)
 
