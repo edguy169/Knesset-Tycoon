@@ -18,10 +18,10 @@ Die Dauer ist eine feste Prüfung und wird nicht gelockert. Bis der Umbau reicht
 | 1 Standard neu (v204) | erledigt. Ergebnis gleich v200, 1460 s. Rohdaten uebergabe/daten/verlauf_v204, Text uebergabe/berichte/verlauf_v204.txt, amtliche Wahldaten uebergabe/daten/wahl_echt |
 | 2 211, 212, 213 im Standard | erledigt (v205), Gegenproben unten. Gemeinsame Listen des Likud gemessen, Frage DO |
 | 3 DL (216) | erledigt, im Standard, frühe Wahlen bis Mitte 2018 jetzt 7 von 28 (grün) |
-| 4 214, 215 | beide einzeln gemessen (v208, v209). 215 bringt den Likud 2019 ins Band, 214 hilft weniger. Beide zusammen folgen |
+| 4 214, 215 | erledigt, beide im Standard (v211). Likud 2019 im Band, aber frühe Wahlen und Mittepartei rot |
 | 5 Kulanu | gemessen, kein Hebel ohne neuen Mechanismus gefunden, Frage DP |
 | 6 Patt | DN gebaut (aus) und gemessen (v210). Halbiert die Regierungen mit Mitte-links unter Anklage, bringt aber keine wiederholten Wahlen |
-| 7 alles zusammen, Stärke 1,5 | offen |
+| 7 alles zusammen, Stärke 1,5 | Standard v211 gemessen. Stärke 1,5 mit Prinzipientreuen 0,25 bricht die feste Prüfung der Richtungen, 1,25 läuft als Messung |
 
 ## Punkt 2, 211 bis 213 (v205 gegen v204)
 
@@ -100,6 +100,26 @@ Gegenproben. Umfragen 2018 Mitte Likud 25,0, Shas 8,3, Kulanu 9,8 Sitze (v206 22
 
 Eichung für 214 und 215 zusammen gerechnet und geprüft (eine Runde mit 36 Läufen, jede Liste höchstens 0,1 Punkte neben dem echten Ergebnis), Datei uebergabe/berichte/eich_wahltag_fuer_214_215_v1.json.
 
+## Neuer Standard mit 214 und 215 (v211 gegen v206)
+
+Feste Tests mit 214 und 215 alle grün. Eichung des Wahltags für beide zusammen in daten/eich_wahltag_gegen.json. Text uebergabe/berichte/verlauf_v211_standard_214_215.txt.
+
+| Größe | v206 | v211 |
+| --- | --- | --- |
+| Werte außerhalb des Bands | 14 | 10 |
+| Dauer | 1435 (unter Last) | 1079 s (grün) |
+| Likud erste Wahl 2019, Mitte | 23,1 | 29,5 |
+| Russischsprachige 2019, Likud und Liste Gantz | | 21,0 und 16,6 % (echt 26,7 und 15,1) |
+| Traditionelle 2019, Likud und Shas | | 52,3 und 10,2 % |
+| Umfragen 2018, Likud, Kulanu, Shas (Sitze) | 22,4, 10,2, 10,2 | 26,2, 10,0, 8,2 |
+| Yisrael Beiteinu zweite Wahl 2019 | | 5,5 (echt 8) |
+| frühe Wahl bis Mitte 2018 | 7 von 28 (ok) | 11 von 29 (NEIN) |
+| Mittepartei über 30 | 5 (ok) | 0 (NEIN) |
+| Regierung ohne Likud | 14 | 7 |
+| Läufe mit 5 Wahlen 2019 bis 2022 | 1 | 0 |
+
+Das Kritische dazu. Der Likud steht 2019 im Band, dafür sind zwei Prüfungen rot. (1) Frühe Wahlen. In 10 der 11 Läufe löst der Likud selbst auf (5 mal als Ministerpräsident, 3 mal mit dem Auflösungsgesetz, 2 mal lässt er die Regierung platzen), vorher in 5 von 7. Mit 215 steigen seine Umfragen nach 2015 statt zu fallen, sein Neuwahlanreiz (Sitze nach Umfrage gegen die ersten Umfragen nach der Wahl) wird größer. Echt lag der Likud 2016 bis 2018 bei etwa 25 bis 31 Sitzen in den Umfragen, Netanyahu löste erst im Dezember 2018 auf. Wo genau der Anreiz die Schwelle 10 überschreitet, messe ich als Nächstes. (2) Die Mitte kommt nie über 30, die Liste Gantz mit Yesh Atid entsteht nur noch in 3 Läufen. Ein Teil davon hängt an Kulanu (10 Sitze in den Umfragen 2018, echt 6).
+
 ## Punkt 5, Kulanu (nur gemessen, Hebel nicht gefunden)
 
 Gemessen mit uebergabe/diag/kulanu_hebel.py (Grundwert am Starttag ohne Ausgangswert und ohne Bonus für das Amt, im Land, je Milieu und im Sektor Entwicklungsstädte gegen die amtlichen Ergebnisse je Ort).
@@ -142,6 +162,10 @@ Messung des Vorschlags DN (v210 mit KT_AN=rote_linie_anklage gegen v206, Text ue
 Die rote Linie halbiert die Regierungen des Likud mit Mitte-links unter Anklage, ein Patt mit wiederholten Wahlen entsteht trotzdem nicht. Statt Mitte-links regiert dann meist rechts (8 statt 5), oft mit Yisrael Beiteinu. Die übrigen 4 Fälle sind Parteien, die schon mit dem Likud regieren und deshalb nach 203 in seinem Lager stehen (dort greift die rote Linie nicht), oder Eintritte in einer Notlage. Echt fehlte 2019 die Mehrheit rechts ohne Yisrael Beiteinu, und Lieberman verweigerte sich wegen des Gesetzes zum Wehrdienst der Ultraorthodoxen, nicht wegen der Anklage. Das Patt hängt also eher daran, dass rechts ohne Yisrael Beiteinu unter 61 bleibt (v206 in 5 von 31 Läufen, echt 2019 zweimal) und Yisrael Beiteinu dann nicht eintritt.
 
 Im Doc gibt es keinen Zustand Notlage. Es gibt die Einheitsregierung im Krieg (ab Anlass 50 treten Oppositionsparteien ohne Forderungen ein) und Corona als festes Ereignis ab Februar 2020, das nur die Weltwirtschaft trifft (Wert welt minus 4, halbiert sich in einem Jahr).
+
+## Punkt 7, Stärke der Sammlung 1,5 mit Prinzipientreuen zu einem Viertel
+
+Feste Prüfung der Richtungen mit KT_AMT_BETA=1,5 und KT_AMT_PRINZ=0,25 rot (Umkehrung bei den Kahanisten, Tkuma als gemäßigte Partei, und bei den kompromisslosen Nationalreligiösen), mit Kompromisslosen zu 0,1 ebenso. Meretz ohne Ausgangswert bleibt mit 3,62 % über der Hürde. Die Variante ist damit nicht baubar, ohne eine feste Prüfung zu lockern. Grün ist 1,25 mit 0,25 und 0,1 (wie in DD gemessen), das messe ich als Verlauf mit eigener Eichung.
 
 ## Fragen an dich (ich arbeite weiter)
 
