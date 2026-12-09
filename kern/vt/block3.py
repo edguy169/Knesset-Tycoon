@@ -89,7 +89,7 @@ def abneigung(p, andere):
                 s += zs[m] * V[q] / tot * sach * ALPHA
     return s
 SPAN = json.load(open(_DATEN + "/spannen.json", encoding="utf-8"))
-if "russ_gewichte" not in (_os.environ.get("KT_AN") or "").split(","): SPAN["Russischsprachige"]["R"][2] = 1.0; SPAN["Russischsprachige"]["N"][2] = 0.0   # 214, alte Stufen
+if "russ_gewichte" in (_os.environ.get("KT_AUS") or "").split(","): SPAN["Russischsprachige"]["R"][2] = 1.0; SPAN["Russischsprachige"]["N"][2] = 0.0   # 214, alte Stufen
 SACHE = "--ohnesache" not in sys.argv
 
 VERDRUSS_WIRK = 0.27   # (Ü) Anteil der Beteiligung über der Untergrenze im Mittel der Milieus, (b0 − Untergrenze) / b0

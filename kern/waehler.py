@@ -204,7 +204,7 @@ if FLUEGEL_GEGEN and os.path.exists(os.path.join(_DATEN, "vg_fluegel_gegen.json"
     # Likud, IDI 2021 Shas 10 % bei den religiösen Traditionellen, in Orten ohne große ultraorthodoxe Gemeinde holte Shas 2015 und 2019
     # 6 bis 12 % (Dimona, Kiryat Shmona, Afula, Ashkelon). Im Grundwert (ohne Ausgangswert) wählen die Traditionellen im Standard zu
     # 25 % Shas, Shas liegt im Land bei 10,1 %, mit 215 bei 16 % und 7,8 %. Braucht eine eigene Eichung des Wahltags
-    if "trad_bindung" in (os.environ.get("KT_AN") or "").split(","):
+    if "trad_bindung" not in (os.environ.get("KT_AUS") or "").split(","):   # 215 im Standard (Bericht v24, v209), alte Werte mit KT_AUS=trad_bindung
         X["vg_fluegel"]["Traditionelle"]["Likud"] = [[1.0, 1.0, 0.933], [1.0, 1.0, 0.0], [1.0, 1.0, 0.0]]
         X["vg_fluegel"]["Traditionelle"]["Shas"] = [[0.287, 0.5, 0.75], [0.262, 0.5, 0.011], [0.112, 0.5, 0.0]]
     for _m, _d in _xg.get("vg", {}).items():
