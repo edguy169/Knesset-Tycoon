@@ -331,3 +331,34 @@ Bis 2025 in allen 36 Läufen gleich wie v247, erst 2026 kleine Unterschiede (Lik
 | Dauer | 1047 s | 1079 s | |
 
 Ergebnis. EC behebt den größten Teil von Problem 6, der Likud liegt 2020 bis 2026 in jedem Jahr im Band und stürzt viel seltener ab. Dafür regiert er zu oft, eine Regierung ohne Likud gibt es nur in 3 Läufen (echt 2021 Bennett und Lapid). Das ist der Preis eines stärkeren Likud und liegt an Problem 2 und 3 (Kulanu und die immer vorhandene rechte Mehrheit), nicht an EC selbst.
+
+## Vorschlagspaket EC und 231 zusammen (v248, KT_AN=bruch_waehlerlager KT_HAMAS_A=0.05, gegen v247)
+
+| Prüfung | v247 (Endstand) | v248 (EC und 231) | Anspruch |
+| --- | --- | --- | --- |
+| Likud 2020, 2021, 2022, 2026 | 24, 24, 17, 14 | 25, 26, 26,5, 23,5 | 36, 30, 32, 27 |
+| Likud in einem Halbjahr unter 10, Anschluss an andere Partei | 17, 5 | 5, 2 | 0 |
+| Überfall der Hamas, Jahre | 2021 10, 2022 13 | 2023 10, 2024 8, 2022 4 | Oktober 2023 |
+| Wahlabsicht der Startwahl, Mittel rechts | 49,03 ok | 49,53 ok | ab 49 |
+| Block der Startwahl | ok | ok | |
+| Regierung ohne Likud | 6 | 4 ok | ab 4 |
+| Rotation | 5 | 3 NEIN | ab 4 |
+| Mittepartei über 30 | 0 | 2 | ab 4 |
+| nicht im Band | 8 (Likud 2020 und 2022 darunter) | 11 (Likud 2020, Haredim 2019a, 2019b, 2022, arabisch 2020 neu) | |
+| Dauer | 1047 s | 1019 s | |
+
+Mit EC zusammen hält 231 die Prüfung der Startwahl (49,53), allein kippte sie (48,94). Das zeigt, wie stark diese Prüfung an einem einzigen Lauf hängt. Der Überfall kommt mit 231 meist 2023 und 2024. Die Haredim liegen in v248 öfter unter dem Band (13 statt 16), das ist Streuung zwischen Messungen, sie wirken auf keine der beiden Regeln.
+
+## Fragen an dich (Stand Ende des Zugs)
+
+| Nr | Worum es im Spiel geht | Gemessen | Mein Vorschlag |
+| --- | --- | --- | --- |
+| EC | Wann verlieren Wähler die Bindung an ihre Partei, weil sie mit dem anderen Lager regiert? Heute zählt das Lager der Verhandlung, dann gelten etwa Shas oder Kulanu für den Likud manchmal als anderes Lager, und die Bindung bricht auch in rein rechten Regierungen | v245, Likud 2020 bis 2026 im Band, Abstürze 17 auf 6, Regierung ohne Likud 6 auf 3 | ja, für den Bruch der Bindung zählt das Lager, wie die Wähler es sehen. Die Verhandlung behält ihr Lager |
+| 231 | Wie schnell rüstet die Hamas auf? Heute erreicht sie ihre Stärke für den großen Überfall 2019, der Überfall kommt 2021 oder 2022 | v246 und v248, mit 0,05 meist 2023 und 2024. Allein kippt die Prüfung der Startwahl um einen Lauf, mit EC zusammen nicht | ja, 0,05, zusammen mit EC |
+| Rand | Die Prüfung der Wahlabsicht der Startwahl (Mittel rechts ab 49) liegt bei 49,03 und kippt, wenn ein einziger Lauf eine Woche nach der Wahl anders weiterläuft. Ebenso der Block der Startwahl (ein Restsitz in einem Lauf) | v241, v243, v246, v248 | Prüfung bleibt, wie sie ist. Ich schlage vor, sie am Tag der Wahl zu messen statt eine Woche danach, wie den Block. Nur mit deiner Entscheidung, weil es eine feste Prüfung ist |
+| 227 | Ein Kandidat bekommt in seinem eigenen Milieu den Aufschlag wie für ein befreundetes Milieu (+2). Heute zählt das eigene Milieu 0, weil das Feld in der Tabelle leer ist | v241, Gantz 2019 +6, Likud 2020 und 2021 −4, kippt den Block der Startwahl um einen Restsitz | ja, mit eigener Eichung, wenn du die Prüfung am Rand entscheidest |
+| EA | „Einer von uns“ gibt einem Kandidaten im passenden Milieu Rückenwind. Das Doc sagt +0,4, die Eichung hat 0 | v242, Feiglin gewinnt nichts, zwei Kennzahlen mehr außerhalb | 0 bleibt, das Doc bekommt 0 |
+| EB | Wer mit einer verhassten Partei regiert, verliert 10 Punkte Ansehen. Heute überall, mit EB nur in den Milieus, die den Partner hassen | v244, fast ohne Wirkung, der Fall kommt selten vor | ja, gleicher Grundsatz wie die Polarisierung |
+| ED | Bei Bedrohung zählt mehr, wer regiert (Themenhoheit bei Sicherheit) | v240, Wirkung kleiner als die Streuung | nein |
+
+Wenn du EC und 231 annimmst, ist der nächste Schritt eine Messung des Pakets mit EB und dann die Probleme 2 und 3 (Kulanu und die immer vorhandene rechte Mehrheit), die nach EC die Regierungen ohne Likud zu selten machen.
