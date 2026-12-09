@@ -87,3 +87,33 @@ Der Verlust des Likud nach 2019 ist fast ganz ein Verlust an Kulanu bei den Peri
 | v228 (225) | 29,5 | 21,0 | 20,5 | 16,0 | 17,2 |
 
 Die Streuung zwischen Ständen ohne echte Änderung ist groß (v222 und v224 unterscheiden sich 2026 um 4,3 Sitze bei sonst kleiner Änderung). Sichtbare Stufen sind 206 bis 209 (v199, 2020 minus 5) und 213 (v203). Die Einzelmessungen am heutigen Standard folgen.
+
+### Erster Schritt danach, DU und 225 zusammen (v229, Standard S1, Themenanteil zum Vergleich noch 0,20)
+
+| Prüfung | v222 | v229 (DU und 225) | Anspruch |
+| --- | --- | --- | --- |
+| Block ab 61, Wahl bis Mitte 2018 | 8 NEIN | 1 ok | höchstens 7 |
+| Rotation | 23 | 4 ok | ab 4 |
+| Wahlen 2019 bis 2022 mit 2 und mehr | 19 | 12 | 5 Wahlen |
+| Regierung ohne Likud | 13 | 4 ok | ab 4 |
+| Mittepartei über 30 | 0 | 1 | ab 4 |
+| nicht im Band | 9 | 11 | |
+| Dauer | 1268 s | 1058 s ok | unter 1200 |
+
+225 einzeln (v228 gegen v222). Läufe mit 2 und mehr Wahlen 2019 bis 2022 19 auf 18, darunter jetzt 3 Läufe mit 5 oder 6 Wahlen (vorher 0), frühe Wahlen 8 auf 10 (DU behebt das), Regierungen des Likud 2019 und 2020 mit Yisrael Beiteinu und Haredim 2 auf 5 von 20 und 24 (Gegenprobe verfehlt, kleine Zahlen). Echt scheiterte das an Lieberman und dem Wehrdienst, im Spiel steht der Wehrdienst jetzt bei Yisrael Beiteinu vorn, die Koalition mit den Haredim kommt trotzdem in einigen Läufen zustande. Das sehe ich mir mit den Rotationen (Schritt 5) an.
+
+### a, Einzelmessungen am Standard S1
+
+| Stand | 2020 | 2021 | 2022 | 2026 |
+| --- | --- | --- | --- | --- |
+| v229 (S1) | 20,6 | 20,0 | 16,5 | 16,0 |
+| v230 (S1 ohne 218, rote Linie) | 20,1 | 19,5 | 16,5 | 15,2 |
+| v231 (S1 ohne 213, Listen im Wählermodell) | 18,8 | 21,0 | 18,2 | 16,0 |
+| v232 (S1 ohne 206, 207 und 208) | 25,0 | 23,5 | 21,0 | 23,5 |
+| v233 (S1 ohne 206, Führung der Lager) | 21,0 | 21,5 | 15,5 | 13,0 |
+
+218 und 213 sind es nicht, 206 allein auch nicht. Die Gruppe 206 bis 208 bringt dem Likud 4 bis 7 Sitze, es bleiben 207 (Lager in der Regierungsbildung) und 208 (Schätzung beim Ereignis Listen mit dem heutigen Feld). Messung läuft.
+
+### c, Beliebtheit und Laune (v230, neue Aufzeichnung bis 2026)
+
+Netanyahu sinkt im Landeswert von 56 (2015) auf 45 (2022), in jedem Milieu gleich (Abnutzung und Regierungsbilanz im Landeswert). Die Laune mit der Regierung bricht 2022 in allen Milieus ein (Peripherie 1,1 auf −9,5, Traditionelle −2,4 auf −10,4, Nationalreligiöse −3,5 auf −17,1). Ursache ist der Überfall der Hamas, den das Spiel meist 2021 und 2022 auslöst (2020 1, 2021 11, 2022 16 Läufe, 8 nie, echt Oktober 2023). In den 27 Läufen mit dem Überfall vor der Wahl 2022 hat der Likud 2022 im Mittel 13 Sitze, in den 9 übrigen 20. Echt fiel der Likud nach dem 7. Oktober 2023 in den Umfragen ähnlich stark, die Wirkung ist also plausibel, der Zeitpunkt ist zu früh. Der Rest des Verlusts bis 2021 geht an Kulanu (siehe b).

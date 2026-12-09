@@ -31,6 +31,33 @@ def _laune_schnitt(s):
         tot += g * lm; n += g
     return tot / n if n else 0.0
 
+# 230 (Folgeauftrag 2 zu v25, Punkt 2, Entscheidung von Pascal, Werte S). Regieren polarisiert. Regierungsbilanz und Abnutzung
+# verschieben die Beliebtheit des Ministerpräsidenten in jedem Milieu nach dessen eigener Laune mit der Regierung, nicht mehr den
+# Landeswert. Je Milieu ein Versatz zur Beliebtheit (bel_m) mit eigenem Ruhewert (ruhe_m), dieselben Regeln wie beim Landeswert
+# (ein Viertel des Stoßes in den Ruhewert, Rückkehr 5 % je 4 Wochen, Abnutzung 1 je Jahr, höchstens 10). Abnutzung nur in Milieus, gegen
+# die regiert wird (Laune unter 0), ohne Amt kehrt sie zurück. Das Wählermodell liest den Versatz je Milieu (kern/modell.py, BEL_OFF).
+# Schalter KT_AUS=beliebtheit_milieu
+BEL_MILIEU_AN = "beliebtheit_milieu" not in (_os_r.environ.get("KT_AUS") or "").split(",")
+def _laune_milieu(s):
+    from . import milieus
+    L = milieus.laune(s); out = {}
+    for m in W.MIL:
+        an = W.M.D["anteile"][m]
+        out[m] = sum(an.get(a, 0) * L.get((m, a), 0.0) for a in ("prag", "prinz", "kompr")) / (sum(an.get(a, 0) for a in ("prag", "prinz", "kompr")) or 1)
+    return out
+def stoss_milieu(p, m, d):
+    bm = p.setdefault("bel_m", {}); rm = p.setdefault("ruhe_m", {})
+    rm[m] = max(-30.0, min(30.0, rm.get(m, 0.0) + d / 4))
+    bm[m] = max(rm[m] - 40, min(rm[m] + 40, bm.get(m, 0.0) + d))
+def _bel_off_setzen(s):
+    import kern.modell as _MMo
+    from .politiker import aktive
+    _MMo.BEL_OFF.clear()
+    if not BEL_MILIEU_AN: return
+    for p in aktive(s):
+        bm = p.get("bel_m")
+        if bm and any(abs(v) > 1e-9 for v in bm.values()): _MMo.BEL_OFF[p["name"]] = dict(bm)
+
 def woche(s):
     from .politiker import aktive, chef
     # neuer Chef +5
@@ -46,22 +73,44 @@ def woche(s):
             q = {0: 0.05, 1: 0.075, 2: 0.10}[s.fin[p["partei"]]["center"]]
         p["bel"] += (r - p["bel"]) * (1 - (1 - q) ** 0.25)
         if p.get("stoss_recht"): p["stoss_recht"] *= (1 - q) ** 0.25   # 194, der Rest der Stöße aus Verfahren klingt mit ab
-    if s.datum.toordinal() % 28 >= 7: return   # die Regierungsbilanz vergleicht Monat mit Monat
+        if BEL_MILIEU_AN and p.get("bel_m"):   # 230, der Versatz je Milieu kehrt genauso zu seinem Ruhewert zurück
+            rm = p.setdefault("ruhe_m", {})
+            for m in p["bel_m"]: p["bel_m"][m] += (rm.get(m, 0.0) - p["bel_m"][m]) * (1 - (1 - q) ** 0.25)
+    if s.datum.toordinal() % 28 >= 7: _bel_off_setzen(s); return   # die Regierungsbilanz vergleicht Monat mit Monat
     # Regierungsbilanz für den Ministerpräsidenten
     mp = next((p for p in aktive(s) if p.get("amt") == "Ministerpräsident"), None)
-    l = _laune_schnitt(s)
-    if mp and s.laune_vorher is not None:
-        if l - s.laune_vorher >= 2: stoss(mp, 1)
-        elif l - s.laune_vorher <= -2: stoss(mp, -1)
-    s.laune_vorher = l
+    if BEL_MILIEU_AN:
+        lm = _laune_milieu(s); alt_m = getattr(s, "laune_vorher_m", None)
+        if mp and alt_m is not None:
+            for m in W.MIL:
+                if lm[m] - alt_m.get(m, 0.0) >= 2: stoss_milieu(mp, m, 1)
+                elif lm[m] - alt_m.get(m, 0.0) <= -2: stoss_milieu(mp, m, -1)
+        s.laune_vorher_m = lm
+    else:
+        l = _laune_schnitt(s)
+        if mp and s.laune_vorher is not None:
+            if l - s.laune_vorher >= 2: stoss(mp, 1)
+            elif l - s.laune_vorher <= -2: stoss(mp, -1)
+        s.laune_vorher = l
     ministerbilanz(s)
     # Abnutzung, je volles Jahr im Amt −1 im Ruhewert, höchstens 10, ohne Amt +1 im Jahr zurück
     for p in aktive(s):
+        if BEL_MILIEU_AN:
+            # 230, je Milieu, nur wo gegen das Milieu regiert wird (Laune unter 0), ohne Amt zurück
+            ab = p.setdefault("abnutzung_m", {}); rm = p.setdefault("ruhe_m", {})
+            if p.get("amt") == "Ministerpräsident":
+                for m in W.MIL:
+                    if lm[m] < 0 and ab.get(m, 0.0) < 10: ab[m] = ab.get(m, 0.0) + 1 / 13; rm[m] = rm.get(m, 0.0) - 1 / 13; p.setdefault("bel_m", {}).setdefault(m, 0.0)
+            else:
+                for m in list(ab):
+                    if ab[m] > 0: d = min(ab[m], 1 / 13); ab[m] -= d; rm[m] = rm.get(m, 0.0) + d
+            continue
         if p.get("amt") == "Ministerpräsident":
             p.setdefault("abnutzung", 0.0); p.setdefault("ruhe", float(p["bel"]))   # v338 auch für später entstandene Politiker
             if p["abnutzung"] < 10: p["abnutzung"] += 1 / 13; p["ruhe"] = max(20.0, p["ruhe"] - 1 / 13)
         elif p.get("abnutzung", 0) > 0:
             d = min(p["abnutzung"], 1 / 13); p["abnutzung"] -= d; p["ruhe"] = min(80.0, p["ruhe"] + d)
+    _bel_off_setzen(s)
 
 def wahl(s, alt, neu):
     """Spitzenkandidat, +1 je Sitz über der Erwartung, −1 je Sitz darunter, höchstens 10. v338 (Entscheidung vom 4. Dezember 2026)

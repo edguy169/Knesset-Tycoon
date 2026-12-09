@@ -2993,3 +2993,13 @@ Warum. Abgleich mit uebergabe/diag/positionen_abgleich.py (Bericht v25). Die Spa
 ## 229 Anteil der Themenwähler 0,10 (DY, Entscheidung von Pascal im Folgeauftrag zu v25, IM STANDARD, Wert S)
 
 Abschnitt Themen, Themenpartei (CL). Suchen „20 % der Pragmatischen, 10 % der Prinzipientreuen und 5 % der Kompromisslosen“. Ersetzen „10 % der Pragmatischen, 5 % der Prinzipientreuen und 2,5 % der Kompromisslosen“. Warum, lieber 1 % richtig verteilt als 2,7 % falsch verteilt (Entscheidung). Kurze Läufe zeigten mit 0,10 Zehut bei etwa 1,1 % im Land und 5 % bei den Russischsprachigen und in der Peripherie. Code kern/themen.py (THEMA_ANTEIL, KT_THEMA_ANTEIL für Messungen).
+
+## 230 Regieren polarisiert, Beliebtheit des Regierungschefs je Milieu (Folgeauftrag 2 zu v25, Punkt 2, Entscheidung von Pascal, Werte S, Messschalter KT_AUS=beliebtheit_milieu, Einzelmessung folgt)
+
+Abschnitt Beliebtheit, Anlässe. Suchen „der Milieus im Schnitt (nach Größe gewichtet)“. Ersetzen „jedes Milieus für sich, die Beliebtheit des Ministerpräsidenten in diesem Milieu steigt um 1, wenn die Laune des Milieus mit der Regierung seit dem letzten Vergleich um 2 gestiegen ist, und sinkt um 1, wenn sie um 2 gefallen ist“. Zeile Abnutzung, ersetzen durch „je Milieu, in dem gegen das Milieu regiert wird (Laune unter 0), je volles Jahr im Amt −1 im Ruhewert dieses Milieus, höchstens 10. Wo die Regierung liefert, was das Milieu will, gibt es keine Abnutzung. Ohne Amt kehrt sie um 1 je Jahr zurück“. Anfügen „Die Beliebtheit je Milieu ist der Landeswert plus 10 mal Verhältnis zum Milieu des Kandidaten plus dieser Versatz. Für den Versatz gelten dieselben Regeln wie für den Landeswert (ein Viertel jedes Stoßes in den Ruhewert, Rückkehr 5 % je 4 Wochen).“
+
+Warum. Entscheidung von Pascal, Regieren wird weder belohnt noch bestraft, es polarisiert. Vorher verschoben Regierungsbilanz und Abnutzung den Landeswert, Netanyahu sank auch bei den Traditionellen, wenn sich das Säkulare Zentrum ärgerte, und verlor bis 2025 überall 10 Punkte. Keine Sonderregel für den Likud. Code kern/beliebtheit.py (stoss_milieu, _laune_milieu), kern/modell.py (BEL_OFF).
+
+## Frage EB, Abzug −10 bei einer Koalition mit einem verhassten Partner nur in den Milieus, die ihn hassen (Folgeauftrag 2 zu v25, Punkt 2, nicht gebaut)
+
+Heute (kern/beliebtheit.py, koalition_verhasst) verliert der Chef 10 Punkte im Landeswert, wenn eines seiner Zielmilieus ein Zielmilieu des Partners mit −2 sieht. Vorschlag, derselbe Grundsatz wie 230, der Abzug gilt nur in den Milieus, die den Partner mit −2 sehen (über den Versatz je Milieu), in den übrigen nicht. Vorbild Bennett 2021, er verlor bei den Nationalreligiösen und Traditionellen wegen Ra'am, nicht im Säkularen Zentrum.
