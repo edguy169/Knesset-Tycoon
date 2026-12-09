@@ -20,7 +20,7 @@ Die Dauer ist eine feste Prüfung und wird nicht gelockert. Bis der Umbau reicht
 | 3 DL (216) | erledigt, im Standard, frühe Wahlen bis Mitte 2018 jetzt 7 von 28 (grün) |
 | 4 214, 215 | beide einzeln gemessen (v208, v209). 215 bringt den Likud 2019 ins Band, 214 hilft weniger. Beide zusammen folgen |
 | 5 Kulanu | gemessen, kein Hebel ohne neuen Mechanismus gefunden, Frage DP |
-| 6 Patt | gemessen an v204, Vorschlag DN gebaut hinter Schalter (aus), Messung folgt |
+| 6 Patt | DN gebaut (aus) und gemessen (v210). Halbiert die Regierungen mit Mitte-links unter Anklage, bringt aber keine wiederholten Wahlen |
 | 7 alles zusammen, Stärke 1,5 | offen |
 
 ## Punkt 2, 211 bis 213 (v205 gegen v204)
@@ -126,6 +126,20 @@ uebergabe/diag/bildung_2019.py, erste Regierung nach der ersten Wahl 2019 oder 2
 | rechts ohne Yisrael Beiteinu | 6 | 2 |
 | Mitte-links ohne Likud | 0 | 1 |
 | keine Regierung | 1 | 1 |
+
+Messung des Vorschlags DN (v210 mit KT_AN=rote_linie_anklage gegen v206, Text uebergabe/berichte/verlauf_v210_DN.txt).
+
+| Größe | v206 | v210 (DN) |
+| --- | --- | --- |
+| Likud mit Mitte-links unter Anklage (erste Regierung nach der ersten Wahl 2019) | 8 | 4 |
+| rechts unter Anklage (mit oder ohne Yisrael Beiteinu) | 5 | 8 |
+| keine Regierung | 1 | 2 |
+| Läufe mit 5 Wahlen 2019 bis 2022 | 1 | 0 |
+| Läufe mit 4 Wahlen | 1 | 1 |
+| Mittepartei über 30 | 5 | 3 |
+| Werte außerhalb des Bands | 14 | 14 |
+
+Die rote Linie halbiert die Regierungen des Likud mit Mitte-links unter Anklage, ein Patt mit wiederholten Wahlen entsteht trotzdem nicht. Statt Mitte-links regiert dann meist rechts (8 statt 5), oft mit Yisrael Beiteinu. Die übrigen 4 Fälle sind Parteien, die schon mit dem Likud regieren und deshalb nach 203 in seinem Lager stehen (dort greift die rote Linie nicht), oder Eintritte in einer Notlage. Echt fehlte 2019 die Mehrheit rechts ohne Yisrael Beiteinu, und Lieberman verweigerte sich wegen des Gesetzes zum Wehrdienst der Ultraorthodoxen, nicht wegen der Anklage. Das Patt hängt also eher daran, dass rechts ohne Yisrael Beiteinu unter 61 bleibt (v206 in 5 von 31 Läufen, echt 2019 zweimal) und Yisrael Beiteinu dann nicht eintritt.
 
 Im Doc gibt es keinen Zustand Notlage. Es gibt die Einheitsregierung im Krieg (ab Anlass 50 treten Oppositionsparteien ohne Forderungen ein) und Corona als festes Ereignis ab Februar 2020, das nur die Weltwirtschaft trifft (Wert welt minus 4, halbiert sich in einem Jahr).
 
