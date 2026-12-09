@@ -6,11 +6,11 @@ Endstand v247, Standard 224 (DU), 225 (DS), 226 (DZ), 229 (Themenanteil 0,10), 2
 
 | Nr | Problem | Endstand v247 | Ursache (gemessen) | Weg |
 | --- | --- | --- | --- | --- |
-| 6 | Likud nach 2019 zu schwach, absurde Abstürze | Mitte 2020 24, 2021 24, 2022 17, 2026 14 (echt 36, 30, 32, 27). In 17 von 36 Läufen in einem Halbjahr unter 10 Sitzen, in 5 Läufen schließt er sich einer anderen Partei an (meist Kulanu), in 4 Läufen (v241) verlässt Netanyahu nach seinem Sturz den Likud | Hauptursache 207, die Bindung des Likud bricht je 36 Läufe 61 mal, ohne 207 3 mal (v229 gegen v235). Zweitens der Überfall der Hamas 2021 und 2022, danach −30 % (echt −45 %, aber von 32 aus). Von einem zu tiefen Stand führt der Einbruch an die Hürde, dort greifen Regeln für kleine Parteien (Anschluss nach Befund 115, Abgang mit Probeumfrage) | Frage EC (v237 und v245), Frage 231 (Zeitpunkt des Überfalls), Paket v248 |
+| 6 | Likud nach 2019 zu schwach, absurde Abstürze | Mitte 2020 24, 2021 24, 2022 17, 2026 14 (echt 36, 30, 32, 27). In 17 von 36 Läufen in einem Halbjahr unter 10 Sitzen, in 5 Läufen schließt er sich einer anderen Partei an (meist Kulanu), in 4 Läufen (v241) verlässt Netanyahu nach seinem Sturz den Likud | Hauptursache 207, die Bindung des Likud bricht je 36 Läufe 61 mal, ohne 207 3 mal (v229 gegen v235). Zweitens der Überfall der Hamas 2021 und 2022, danach −30 % (echt −45 %, aber von 32 aus). Von einem zu tiefen Stand führt der Einbruch an die Hürde, dort greifen Regeln für kleine Parteien (Anschluss nach Befund 115, Abgang mit Probeumfrage) | Frage EC gemessen (v245 Likud 2020 bis 2026 26, 27, 26,5, 23,2, Abstürze 17 auf 6, Regierung ohne Likud 3 NEIN), Paket EC und 231 (v248, Abstürze 5, Regierung ohne Likud 4 ok) |
 | 2 | Kulanu zu stark | 2019a 9, 2020 12, 2022 11,5 Sitze (echt 4, dann im Likud) | Grundwert etwa 10 %, nimmt dem Likud Wähler in Peripherie und bei den Traditionellen (Wanderung v222). DR abgelehnt, Likud bleibt bei Religion und Staat +20 | offen, Ursache liegt an Position und Spitze von Kulanu, kein Vorschlag ohne neue Regel |
 | 3 | Fünf Wahlen 2019 bis 2022, Patt | Läufe mit 2 und mehr Wahlen 6 (NEIN), Wahlen 2015 bis 2026 Mitte 4,5 (NEIN, echt 7) | Es gibt fast immer eine rechte Mehrheit mit Kulanu oder Yisrael Beiteinu (Schritt 5), der zweite Kandidat ist nicht unentbehrlich. DU hat frühe Wahlen und Rotationen behoben, dabei auch spätere Wahlen seltener gemacht | hängt an 2 |
 | 4 | Mittepartei über 30 | 0 von 36 (NEIN) | Partei Gantz 2019a 18,5, Yesh Atid getrennt 20,5, gemeinsame Liste selten. 227 hebt Gantz um 2 bis 6 (v241), ist aber aus | Frage 227 |
-| 15 | Überfall der Hamas zu früh | 2021 10, 2022 13 von 25 (echt Oktober 2023) | Die Hamas erreicht die Sollstärke 2019 und 2020 statt 2021. Neu geeicht 0,05 (231), kippt aber die Prüfung der Startwahl in einem Lauf (Rand 0,03) | Frage 231 |
+| 15 | Überfall der Hamas zu früh | 2021 10, 2022 13 von 25 (echt Oktober 2023) | Die Hamas erreicht die Sollstärke 2019 und 2020 statt 2021. Neu geeicht 0,05 (231), kippt aber die Prüfung der Startwahl in einem Lauf (Rand 0,03) | Frage 231 (mit EC zusammen v248, Überfall meist 2023 und 2024, Startwahl ok) |
 
 ## Kennzahlen, Abweichung über ein Drittel
 
@@ -22,7 +22,7 @@ Endstand v247, Standard 224 (DU), 225 (DS), 226 (DZ), 229 (Themenanteil 0,10), 2
 | 9 | Lebensdauer neuer Parteien | 27 % weg | 50 % (IDI) | Überlebende halten über Position und Spitze | offen |
 | 10 | Wahlbeteiligung arabisch, Verlauf | flach | 2020 66, 2021 44,5 | siehe 7 | offen |
 | 16 | Ra'am 2026 ohne Sitz | 5 von 21 (v236 14) | 2022 mit 5 Sitzen | mit 226 deutlich besser | beobachten |
-| 17 | Otzma ohne Sitz 2026 | 15 von 36 (Grenze ein Viertel) | 2022 Teil der Liste Religiöser Zionismus | Otzma tritt meist allein an | offen, neu |
+| 17 | Otzma ohne Sitz 2026 | 15 von 36 (Grenze ein Viertel) | 2022 Teil der Liste Religiöser Zionismus | Gezählt werden auch 15 Läufe ohne Wahl ab 2025. Bei der letzten Wahl ab 2025 allein unter der Hürde 8 von 21 (0,1 bis 0,5 %), gemeinsam über der Hürde 9. Echt allein 2019 bis 2021 ebenfalls unter der Hürde, der Aufstieg von Ben Gvir ab 2021 fehlt | offen, neu |
 
 ## Prüfungen am Rand
 
