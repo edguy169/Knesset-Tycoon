@@ -14,7 +14,7 @@ def partei_anteile(s=None):
     alt = {L: list(ps) for L, ps in (getattr(s, "listen", None) or W._START_LISTEN).items()} if s is not None else dict(W._START_LISTEN)
     asc = W.setze_listen({p: [p] for p in W.PARTEIEN})
     a, _ = W.anteile_land(asc=asc)
-    W.setze_listen(alt)
+    W.setze_listen(alt); _EPOCHE[0] = None
     _ALLEIN.clear(); _ALLEIN.update({p: float(v) for p, v in a.items()}); _SP[0] = s
     return {p: float(v) * 100 * (1 - W.ANDERE_ANTEIL) for p, v in a.items()}
 
@@ -27,19 +27,23 @@ def _modell_faktor(L):
     getrennt = sum(_ALLEIN[p] for p in L)
     if getrennt <= 0: return None
     alt = {k: list(ps) for k, ps in (getattr(s, "listen", None) or W._START_LISTEN).items()} if s is not None else dict(W._START_LISTEN)
-    # Laufzeit (9. Dezember 2026, gleiches Ergebnis). Stehen die Listen vor dem Aufruf schon auf alt, wird danach der gemerkte Stand
-    # zurückgesetzt, statt das Wählermodell für alt neu vorzubereiten. Schalter KT_AUS=mf_schnell
-    snap = _stand() if (_MF_SCHNELL and W.LISTEN == alt) else None
+    # Laufzeit (9. Dezember 2026, gleiches Ergebnis). Der erste Aufruf nach einstellen oder partei_anteile setzt die Listen danach wie
+    # bisher neu und merkt sich den Stand, jeder weitere Aufruf mit denselben Listen setzt diesen Stand zurück, statt das Wählermodell
+    # für dieselben Listen neu vorzubereiten. Dazwischen ändert sich am Wählermodell nichts. Schalter KT_AUS=mf_schnell
     try:
         neu = {p: [p] for p in W.PARTEIEN if p not in L}; name = "+".join(L); neu[name] = list(L)
         asc = W.setze_listen(neu); a, _ = W.anteile_land(asc=asc)
         return float(a[name]) / getrennt
     finally:
-        if snap is not None: _zurueck(snap)
-        else: W.setze_listen(alt)
+        ep = _EPOCHE[0]
+        if _MF_SCHNELL and ep is not None and ep[0] == alt: _zurueck(ep[1])
+        else:
+            W.setze_listen(alt)
+            if _MF_SCHNELL: _EPOCHE[0] = (alt, _stand())
 B.MODELL_FAKTOR = _modell_faktor
 import os as _osmf
 _MF_SCHNELL = "mf_schnell" not in (_osmf.environ.get("KT_AUS") or "").split(",")
+_EPOCHE = [None]   # (Listen, Stand) nach dem ersten frischen Zurücksetzen seit einstellen oder partei_anteile
 def _stand():
     """Alles, was waehler.setze_listen setzt (Laufzeit, für _modell_faktor)."""
     mm = W._mm
@@ -66,7 +70,7 @@ def _chef(s, p):
 
 def einstellen(s, V):
     """Block 3 auf den Stand im Spiel setzen (Parteien, Umfrage, Chefs, Beziehungswerte, Lager)."""
-    B.V.clear(); B.V.update(V); B.P[:] = list(V); B._MF.clear()
+    B.V.clear(); B.V.update(V); B.P[:] = list(V); B._MF.clear(); _EPOCHE[0] = None
     try:   # 212, wer einen Rat hat und wer eine geistige Führung (Rat oder Rabbiner)
         from . import politiker as _POr, modell as _MMr
         B.RAT_STRENG.clear(); B.RAT_STRENG.update(_POr.rat(s)); B.RAT_FUEHRUNG.clear(); B.RAT_FUEHRUNG.update(_MMr.RAT)

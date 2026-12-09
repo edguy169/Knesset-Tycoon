@@ -58,6 +58,8 @@ def umfrage(s, befragte=500):
     listen = getattr(s, "listen", None)
     if listen: anteile, bet = waehler.anteile_land(asc=waehler.setze_listen(listen))   # v337 Umfrage mit den aktuellen Listen
     else: anteile, bet = waehler.anteile_land()
+    from . import listenereignis as _LEu
+    _snap_u = _LEu._stand() if (listen and _LEu._MF_SCHNELL) else None   # Laufzeit, Stand nach setze_listen(listen), gleiches Ergebnis
     s.umfrage_echt = dict(anteile)
     # Gemeinsamer Fehler aller Institute je Wahlperiode (Entscheidung E). Die Institute messen die Lage der Milieus auf der Achse
     # Sicherheit um d Punkte verschoben und die Beteiligung je Milieu um einen Faktor daneben, Größe wie die früheren Würfe am
@@ -76,7 +78,8 @@ def umfrage(s, befragte=500):
         finally:
             for m, d in bt_alt.items(): waehler.M.D["beteiligung"][m].update(d)
             for m, v in sp_alt.items(): waehler.M.D["spannen"][m]["S"] = v
-            if listen: waehler.setze_listen(listen)
+            if listen and _snap_u is not None: _LEu._zurueck(_snap_u)
+            elif listen: waehler.setze_listen(listen)
     s.umfrage_gemessen = dict(anteile)
     from . import umfragen as _u   # v337 Anhänger je Milieu für Mitglieder und Gebäude
     mil = _u._anteile_milieu(); s.wahl_milieu = {}
@@ -262,6 +265,15 @@ def _zehut(s):
     A = _sy.modules["abgeleitet"]
     if "Zehut" in waehler.PARTEIEN or "Zehut" not in A.POS: return
     waehler.neue_partei("Zehut", A.POS["Zehut"], A.ZIEL.get("Zehut") or ["Nationalreligiöse"])
+    # Frage DX (Folgeauftrag 2 zu v24, Punkt 4, Vorschlag, Standard aus, an mit KT_AN=zehut_fans, Wert S über KT_ZEHUT_FANS). Fans
+    # des Chefs, die Wähler im Flügel Nationalliberale (223) sind an Zehut gebunden (Bindung je Milieu und Flügel wie 215). Feiglin
+    # holte in der Vorwahl um den Vorsitz des Likud 2012 etwa ein Viertel, sein Ansehen im Mittel (35) zeigt diese Fans nicht
+    import os as _osz
+    if "zehut_fans" in (_osz.environ.get("KT_AN") or "").split(",") and getattr(waehler, "ZEHUT_FL", False):
+        _x = float(_osz.environ.get("KT_ZEHUT_FANS", "0.5"))
+        for _m in waehler.ZEHUT_FL_ANTEIL:
+            _nf = len(waehler.M.D["fluegel"][_m]); _w = [[0.0] * (_nf - 1) + [_x] for _ in waehler.ANT]
+            waehler.fl_setzen(_m, "Zehut", _w)
     q = politiker.chef(s, "Zehut")
     import kern.modell as _MM
     if q: _MM.KANDIDATEN["Zehut"] = (q["name"], q["bek"], q["bel"], q["milieu"])

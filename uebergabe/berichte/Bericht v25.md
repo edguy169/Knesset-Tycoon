@@ -207,3 +207,25 @@ Die Vorauswahl nimmt Zehut bei den Russischsprachigen und in der Peripherie ein 
 Gemessen, je Spiel schwankt die Rechenzeit mit dem Verlauf stark. Zwei Läufe (5 und 23) brauchen im Stand v211 158 s und im neuen Stand 114 s, die Zeit für Bündnisse zwischen den Wahlen (buendnis.pruefen) schwankt dabei zwischen 18 und 54 s, je nachdem, wie viele Parteien an der Hürde stehen. Die neuen Regeln machen den Test also nicht grundsätzlich langsamer, mehr Wahlen und Patts kosten aber Zeit (v221 190 Wahlen gegen 169).
 
 Umbau ohne Änderung am Ergebnis (mf_schnell, kern/listenereignis.py). Beim Wert einer gemeinsamen Liste im Wählermodell (213) wird der Stand danach aus einem Schnappschuss zurückgesetzt, statt das Wählermodell für die geltenden Listen neu vorzubereiten. Geprüft bis aufs Bit, v222 gegen v221 in 36 von 36 Läufen gleich (alle Rohdaten außer der Rechenzeit). Rechenzeit minus 9 %. Der Stand ohne DU liegt damit noch über 20 Minuten. Mit DU (Frage DU) lag er bei 1152 s. Weitere Umbauten ohne Änderung am Ergebnis sind möglich, aber klein (Monte Carlo der Chance zu regieren in block3, Vorbereitung des Wählermodells), die großen Posten sind das Gleichgewicht des Wählermodells und die Umfragen.
+
+## Punkt E, Teil 3 gemessen (223, v223 gegen v222) und Teil 5 (Eichung des Anteils)
+
+Eichung des Wahltags für 223 (eine Runde reichte, alle Listen auf 0,1 Punkte, uebergabe/daten/eich/eich_wahltag_fuer_223_v1.json).
+
+| Kennzahl | v222 (ohne Flügel) | v223 (Flügel Nationalliberale) | echt |
+| --- | --- | --- | --- |
+| Zehut im Land an der ersten Wahl | 1,95 % | 1,90 % | 2,74 % |
+| Russischsprachige, Peripherie | 8,4 und 10,5 % | 8,8 und 9,7 % | höchstens 4 und etwa 2,4 % |
+| Block ab 61, Wahl bis Mitte 2018 | 8 | 6 (ok) | höchstens 7 |
+| Mittepartei über 30 | 0 (NEIN) | 4 (ok) | |
+| Block der Startwahl | ok | knapp NEIN (29 von 36 in 60 bis 62, vorher 30) | |
+| nicht im Band | 9 | 11 | |
+
+Probe am Jahresende 2015 (Lauf 5, ohne Wahlkampf). Die Flügel verdoppeln den Grundwert von Zehut (0,43 auf 0,95 %), die Nationalliberalen wählen aber auch an ihren eigenen Stützstellen überwiegend Likud und Jüdisches Heim, weil dort die Bindung an diese Parteien gilt und Feiglin Nutzen kostet. Im Wahlkampf gehen sie dann über Sammlung und Hürde zum Likud zurück. Die Flügel allein bringen Zehut also kaum Stimmen am Wahltag, Frage DX (Fans des Chefs als Bindung) ist dafür nötig.
+
+Eichung des Anteils der Themenwähler mit kurzen Läufen bis Ende 2019 (36 Läufe).
+
+| Lauf | Anteil Thema | Bindung Fans (DX) | Zehut Land | Russischsprachige | Peripherie |
+| --- | --- | --- | --- | --- | --- |
+| v223 | 0,20 | aus | 1,90 % | 8,8 % | 9,7 % |
+| A | 0,10 | 0,5 | 1,16 % | 5,0 % | 4,9 % |
