@@ -260,7 +260,7 @@ def main(sw):
     res["milieu_listen"] = {m: sorted(((L, round(d.get(m, 0) / 1000)) for L, d in (getattr(s, "wahl_milieu", {}) or {}).items()), key=lambda z: -z[1])[:4]
                             for m in ("Säkulares Zentrum", "Säkulare Peripherie", "Traditionelle", "Nationalreligiöse", "Ultraorthodoxe", "Russischsprachige", "Arabische Bürger")}
     import time as _t; res["rechenzeit"] = round(_t.process_time(), 1)   # Rechenzeit des Laufs ohne Wartezeit, trennt den Code von der Last der Maschine
-    json.dump(res, open(f"/tmp/verlauf/{sw}.json", "w"), ensure_ascii=False)
+    json.dump(res, open(os.path.join(os.environ.get("VERLAUF_ORDNER", "/tmp/verlauf"), f"{sw}.json"), "w"), ensure_ascii=False)
 
 if __name__ == "__main__":
-    os.makedirs("/tmp/verlauf", exist_ok=True); main(int(sys.argv[1]))
+    os.makedirs(os.environ.get("VERLAUF_ORDNER", "/tmp/verlauf"), exist_ok=True); main(int(sys.argv[1]))   # VERLAUF_ORDNER nur für Einzelläufe neben einem Verlaufstest

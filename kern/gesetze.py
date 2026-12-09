@@ -110,6 +110,7 @@ def _rw_stand():
     return s, (id(s), getattr(s, "datum", None), len(getattr(s, "erledigt", None) or {}))
 import os as _os_wg
 WUNSCH_GEW = float(_os_wg.environ.get("KT_WUNSCH_GEW", "3"))   # (S)
+_RK_AUS = "ressort_kontext" in _os_wg.environ.get("KT_AUS", ""); _WG_AUS = "wunsch_gewicht" in _os_wg.environ.get("KT_AUS", "")   # Laufzeit, einmal gelesen
 def ressortwert_in(f, combo):
     """Ein Gesetz gibt einem Ressort nur Wert, wenn die Koalition es durchlassen würde (kein Partner rot oder schwarz), ein Ressort
     bricht kein Veto der Partner. Hat ein Partner Bedenken (orange), zählt es voll, dort braucht es das eigene Ressort (aus einem
@@ -118,7 +119,7 @@ def ressortwert_in(f, combo):
     Gibt (die drei ersten Ressorts, Werte) zurück wie A.wunschressorts."""
     import os
     p = _V.HAUPT.get(f)
-    if p is None or "ressort_kontext" in os.environ.get("KT_AUS", ""): return A.wunschressorts(p) if p else ([], {})
+    if p is None or _RK_AUS: return A.wunschressorts(p) if p else ([], {})
     s, stand = _rw_stand()
     if _RW_STAND[0] != stand: _RW_STAND[0] = stand; _RW_FARBE.clear(); _RW_WERT.clear(); _RW_SCHNELL.clear(); _RW_GEW.clear()
     k0 = (f, p, combo if isinstance(combo, tuple) else tuple(combo))   # schneller Weg, die Funktion läuft in jeder Koalitionssumme
@@ -153,7 +154,7 @@ def ressortwert_in(f, combo):
     # 162 (BN zweiter Teil, von Pascal entschieden, Umrechnung S). Das Gewicht des Ressorts zählt auch im Wunsch, WUNSCH_GEW Punkte je
     # Gewichtspunkt mal Ämtergewicht des Chefs (Karrierist 2, Egoist und Strippenzieher 1,5, Loyalist 1, Überzeugter und Volkstribun
     # 0,5). Vorher gewann ein Ressort mit Gewicht 2 und vielen Gesetzen gegen Verteidigung mit 3. Schalter KT_AUS=wunsch_gewicht
-    if WUNSCH_GEW and "wunsch_gewicht" not in os.environ.get("KT_AUS", ""):
+    if WUNSCH_GEW and not _WG_AUS:
         try: ag = _V.TYPGEW[_V.CH[f]["typ"]][1]
         except Exception: ag = 1.0
         for r in v: v[r] += WUNSCH_GEW * A.GEWICHT.get(r, 1) * ag

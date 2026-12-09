@@ -719,8 +719,9 @@ def probeumfrage(position, ziel, kand, mutter, gruppen_milieus, listen, bonus_fa
 
 BINDUNG_SCHNELL = {}   # v338 (Lücke 103) (Milieu, Partei) -> verbleibende Wahlen
 KAND_START = {}; CHEF_AKTUELL = {}; CHEF_BEIM_START = {}; SICHT = {}
+_OS_AUS = frozenset(filter(None, os.environ.get("KT_AUS", "").split(",")))   # Laufzeit, die Umgebung wird einmal gelesen (gleiches Ergebnis)
 def _os_aus():
-    import os; return set(filter(None, os.environ.get("KT_AUS", "").split(",")))
+    return _OS_AUS
 
 TEILUNG_F = [None]   # Teilung je Gruppe, Partei und Flügel aus dem letzten Aufruf von _teilung
 _AEHN = {}   # Laufzeit: letzte Ähnlichkeit der Parteien mit ihrem Schlüssel

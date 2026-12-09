@@ -37,9 +37,10 @@ ZUSTIMMUNG = {"Baubudget für Gemeinden in Judäa und Samaria":"Verteidigung","A
 # und das Finanzministerium Liebermans Rentenzuschlag nur für Einwanderer ab. Die Liste der Budgetgesetze setzt land.py (BUDGET).
 # Schalter KT_AUS=finanz_veto
 BUDGETGESETZE = set()
+import os as _os_fz
+_FINANZ_VETO_AUS = "finanz_veto" in _os_fz.environ.get("KT_AUS", "")   # Laufzeit, die Umgebung wird einmal gelesen (gleiches Ergebnis)
 def finanz_zustimmung(g, d):
-    import os
-    return d > 0 and g in BUDGETGESETZE and G[g]["ressort"] != "Finanzen" and "finanz_veto" not in os.environ.get("KT_AUS", "")
+    return d > 0 and g in BUDGETGESETZE and G[g]["ressort"] != "Finanzen" and not _FINANZ_VETO_AUS
 # Kerninteressen ohne Achse
 NUR_KI = {"Rentenzuschlag für Einwanderer":"Wirtschaft und Soziales","Zuweisungen an die Städte":"Inneres",
           "Förderprogramm für arabische und drusische Gemeinden":"Inneres","Bebauungspläne für arabische und drusische Orte":"Bau, Verkehr und Infrastruktur"}

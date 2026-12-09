@@ -19,13 +19,23 @@ if "--2026" in sys.argv:
     import szenario2026 as S26
     KANDIDAT = dict(S26.KANDIDAT)
 
+# Laufzeit: Zwischenspeicher für bw während einer Regierungsbildung (regierung.bilden setzt ihn und leert ihn danach). Dort ändern sich
+# Positionen, Stufen, Wählermischung und Typen nicht, nur das Mitglied, mit dem eine Fraktion gerechnet wird (als_mitglied), deshalb
+# steht es im Schlüssel. Gleiches Ergebnis
+_BWC = [None]
 def bw(f, g):
     if f == g: return 100
     p, q = HAUPT[f], HAUPT[g]
+    c_ = _BWC[0]
+    if c_ is not None:
+        v_ = c_.get((f, g, p, q))
+        if v_ is not None: return v_
     d, k = achsabstand(p, q)
     fk = 2 / 3 if TYP[p] == "Klientel" else 1.0   # v338 (Lücke 123) Doc, Achsen aus Sicht der Klientelpartei zu 2/3
     v = 100 - fk * (PAR["BW_K"] * d + (PAR["BW_KERN"] if k else 0)) + PAR["BW_LAGER"] * lagerwert(f, g)
-    return max(-100, min(100, v))
+    v = max(-100, min(100, v))
+    if c_ is not None: c_[(f, g, p, q)] = v
+    return v
 BW = {(f, g): bw(f, g) for f in F for g in F}
 LAGER = {(f, g): lagerwert(f, g) >= 0 for f in F for g in F}
 # 207 (Auftrag von Pascal vom 8. Dezember 2026, 19:56 Uhr, Punkt 2). Auch in der Regierungsbildung ist das Lager politisch wie in 198,
@@ -637,10 +647,16 @@ def grenze(f):
     return max(GRENZE[D["CHEFS"][p]["anteil"]] for p in MITGLIEDER.get(f, [HAUPT[f]]))
 
 import contextlib
+_BWK = [None, {}]
 @contextlib.contextmanager
 def als_mitglied(f, p):
     """Rechnet die Fraktion f vorübergehend mit den Daten ihres Mitglieds p."""
-    alt = (HAUPT[f], CH[f], RANG[f], WR[f], BEDS[f], {k: v for k, v in BW.items() if f in k})
+    # Laufzeit: die Schlüssel von BW mit f werden je Größe von BW einmal gesucht statt bei jedem Aufruf (gleicher Inhalt)
+    if _BWK[0] != len(BW):
+        _BWK[0] = len(BW); _BWK[1] = {}
+        for k_ in BW:
+            for x_ in set(k_): _BWK[1].setdefault(x_, []).append(k_)
+    alt = (HAUPT[f], CH[f], RANG[f], WR[f], BEDS[f], {k: BW[k] for k in _BWK[1].get(f, ())})
     HAUPT[f] = p; CH[f] = D["CHEFS"][p]; WR[f] = wunschressorts(p)
     RANG[f] = sorted(RESSORTS, key=lambda r: -WR[f][1][r]); BEDS[f] = []  # Bedingung setzt die größte Partei, kleinere Mitglieder nur Wünsche
     for g in [x for x in F if SITZE.get(x, 0) or x == f]:   # v337 nur Fraktionen mit Sitzen

@@ -125,8 +125,9 @@ RAT = {"Shas", "UTJ", "Yachad"} | ({"Ra'am"} if RAAM_RAT else set())   # v338 ge
 # Hat das Milieu nur einen Flügel oder ist der Schalter KT_AUS=rat_fluegel gesetzt, gilt die alte Regel nach Anteil
 RAT_FLUEGEL = {"Ultraorthodoxe": 0}
 THEMA_WAEHLER = {}   # CL, Themenwähler je Partei, vom Modul themen gesetzt
+_RAT_FLUEGEL_AUS = "rat_fluegel" in (os.environ.get("KT_AUS") or "").split(",")   # Laufzeit, einmal gelesen
 def _rat_nach_fluegel(D, m):
-    return m in RAT_FLUEGEL and len(D["fluegel"].get(m, [])) > 1 and "rat_fluegel" not in (os.environ.get("KT_AUS") or "").split(",")
+    return m in RAT_FLUEGEL and len(D["fluegel"].get(m, [])) > 1 and not _RAT_FLUEGEL_AUS
 REL_FAKTOR = {}   # v338 (Lücke 67) Partei -> Faktor der Milieu-Verhältnisse (Volkstribun als Chef 1,5)   # v338 (Lücke 68) Parteien mit religiösem Rat, vom Spiel gepflegt
 ZIELMILIEUS = {"Likud": ["Säkulare Peripherie", "Traditionelle"], "Awoda": ["Säkulares Zentrum", "Säkulare Peripherie"],
     "Hatnua": ["Säkulares Zentrum"], "Hadash": ["Arabische Bürger"], "Ra'am": ["Arabische Bürger"], "Balad": ["Arabische Bürger"],
@@ -140,10 +141,10 @@ _VM = [[2, 0, 0, -1, -1, 0, -1, 1], [0, 2, 2, 0, -1, 0, -2, 1], [0, 2, 2, 1, 1, 
 VERHAELTNIS = {(a, b): _VM[i][j] for i, a in enumerate(_MK) for j, b in enumerate(_MK)}
 
 
+_VERWANDT_AUS = "fluegel_verwandt" in os.environ.get("KT_AUS", "")   # Laufzeit, einmal gelesen
 def _verwandt(D, m, f):
     """168 (BV) verwandtes Milieu eines Flügels oder None."""
-    import os
-    if "fluegel_verwandt" in os.environ.get("KT_AUS", ""): return None
+    if _VERWANDT_AUS: return None
     fl = D["fluegel"][m]
     return fl[f].get("verwandt") if f < len(fl) else None
 def verhaeltnis(m, a, p, anpassen=True):
@@ -157,6 +158,7 @@ def verhaeltnis(m, a, p, anpassen=True):
     return sum(w) / len(w) if w else 0.0   # Partei ohne Zielmilieu (Neugründung ohne Milieu)
 
 
+_REL_G = {}   # Laufzeit, Verhältnis der Gruppen zu den Parteien je Datenstand (siehe _rest)
 _WTS_CACHE = []
 W_MITTE = [True]
 _GEO = {}
@@ -388,7 +390,16 @@ class Modell:
             _rk = ("rel", P.get("rel_anpassen", True))
             if _memo is not None and _rk in _memo: rel = _memo[_rk].copy()
             else:
-                rel = np.array([[verhaeltnis(m, a, p, P.get("rel_anpassen", True)) for p in PARTEIEN] for (m, a) in GRUPPEN])
+                # Laufzeit: das Verhältnis jeder Gruppe zu jeder Partei hängt nur an den Zielmilieus der Parteien, ihrem Faktor und den
+                # Verhältnissen der Milieus. Es wird mit genau diesen Daten als Schlüssel über die Aufrufe hinweg aufbewahrt (gleiches Ergebnis)
+                _rg = (P.get("rel_anpassen", True), tuple(PARTEIEN), tuple(GRUPPEN), tuple(tuple(ZIELMILIEUS[p_]) if p_ in ZIELMILIEUS else None for p_ in PARTEIEN),
+                       tuple(REL_FAKTOR.get(p_, 1.0) for p_ in PARTEIEN), tuple(VERHAELTNIS.items()))
+                rel = _REL_G.get(_rg)
+                if rel is None:
+                    rel = np.array([[verhaeltnis(m, a, p, P.get("rel_anpassen", True)) for p in PARTEIEN] for (m, a) in GRUPPEN])
+                    if len(_REL_G) > 64: _REL_G.clear()
+                    _REL_G[_rg] = rel.copy()
+                else: rel = rel.copy()
                 if _memo is not None: _memo[_rk] = rel.copy()
             thr = P.get("rel_grenze")
             if P.get("rel_grenze_anteil"):
@@ -687,6 +698,79 @@ class Modell:
         return st, (w / n if n else 0)
 
     def land(self):
+        """Laufzeit: dieselbe Rechnung wie _land_alt (je Region und Milieu region), aber je Milieu für alle Regionen zugleich. Jeder
+        Wert entsteht mit denselben Rechenschritten in derselben Reihenfolge (Produkte je Region, Summen über die Gruppen der Reihe
+        nach, Summen über Regionen und Milieus der Reihe nach), das Ergebnis ist bis aufs Bit gleich. Mit KT_LAND_PRUEF=1 rechnet
+        jeder Aufruf beide Wege und bricht bei der kleinsten Abweichung ab."""
+        out = self._land_neu()
+        if _LAND_PRUEF:
+            alt = self._land_alt()
+            assert np.array_equal(out[0], alt[0]) and out[1] == alt[1] and all(np.array_equal(out[2][m], alt[2][m]) for m in alt[2]), "land weicht ab"
+        return out
+
+    def _land_neu(self):
+        D, R = self.D, self.R
+        reg = D["regionen"]; rn = list(reg); nR = len(rn); nL = len(LN)
+        aus_ = WBET.get("ausland"); boy_ = WBET.get("boykott"); ausser_ = WBET.get("ausserhalb", 1.0)
+        sL = R["share_L"]; vf = R["verf"]
+        if _GRUPPEN_VON.get(None) is not GRUPPEN or _GRUPPEN_VON.get(0) != len(GRUPPEN):
+            _GRUPPEN_VON.clear(); _GRUPPEN_VON[None] = GRUPPEN; _GRUPPEN_VON[0] = len(GRUPPEN)
+            for g_, (m_, a_) in enumerate(GRUPPEN): _GRUPPEN_VON.setdefault(m_, []).append((g_, (m_, a_)))
+        bedu = np.array([0.8 if r == "Restregion Süd" else 1.0 for r in rn])
+        qf = np.array([ausser_ if r not in STAEDTE else 1.0 for r in rn])
+        mixm = {m: np.array([reg[r]["wb"] * reg[r]["anteile"][m] for r in rn]) for m in MIL}
+        if aus_:
+            ausl_r = [sum(reg[r]["wb"] * reg[r]["anteile"][m] * aus_.get(m, 0.0) for m in MIL) / reg[r]["wb"] for r in rn]
+        S_m = {}; T_m = {}
+        for m in MIL:
+            x = mixm[m]
+            st = np.zeros((nR, nL)); w = np.zeros(nR)
+            if aus_:
+                am = aus_.get(m, 0.0)
+                ausl = np.array([(0 + x[i] * am) / x[i] if x[i] else 0.0 for i in range(nR)])
+            else: ausl = np.zeros(nR)
+            mob_ = None
+            for g, (m_, a) in _GRUPPEN_VON.get(m, []):
+                ant = np.full(nR, D["anteile"][m][a])
+                if m == "Ultraorthodoxe" and boy_:
+                    b0 = D["anteile"][m].get("boykott", 0.0)
+                    ant = np.array([D["anteile"][m][a] * (1 - boy_.get(r, boy_.get("_sonst", b0))) / (1 - b0) for r in rn])
+                k = x * (1 - ausl) * ant
+                bet = D["beteiligung"][m][a] * (bedu if m == "Arabische Bürger" else 1.0) * qf
+                bet = np.minimum(0.95, bet)
+                kb = k * bet
+                st += kb[:, None] * sL[g][None, :]
+                w += kb * vf[g]
+                if mob_ is None:
+                    rows_ = []; vecs_ = []
+                    for i, r in enumerate(rn):
+                        mob = dict(MOB.get((m, r)) or MOB.get((m, None)) or {})
+                        for L_, x_ in (MOB_WK.get((m, r)) or {}).items(): mob[L_] = min(1.0, mob.get(L_, 0.0) + x_)
+                        if mob: rows_.append(i); vecs_.append([mob.get(L, 0.0) for L in LN])
+                    mob_ = (np.array(rows_, dtype=int), np.array(vecs_, dtype=float).reshape(len(rows_), nL))
+                if len(mob_[0]):
+                    ri = mob_[0]
+                    ex = (mob_[1] * np.maximum(0.0, 0.95 - bet[ri])[:, None]) * sL[g][None, :]
+                    st[ri] += k[ri][:, None] * ex; w[ri] += k[ri] * ex.sum(axis=1)
+            t = np.where(x != 0, w / np.where(x != 0, x, 1.0), 0.0)
+            if aus_:
+                am = aus_.get(m, 0.0)
+                f = np.array([(1 - ausl_r[i]) / (1 - am) if am < 1 else 0 for i in range(nR)], dtype=float)
+                st = st * f[:, None]; t = t * f
+            S_m[m] = st; T_m[m] = t
+        # Summen der Reihe nach, zuerst Regionen, darin Milieus
+        st_all = np.stack([S_m[m][i] for i in range(nR) for m in MIL])
+        st = np.zeros(nL)
+        for row in st_all: st += row
+        mil_st = {m: np.zeros(nL) for m in MIL}
+        for i in range(nR):
+            for m in MIL: mil_st[m] += S_m[m][i]
+        w = 0.0; n = 0.0
+        for i in range(nR):
+            for m in MIL: w += float(T_m[m][i]) * float(mixm[m][i]); n += float(mixm[m][i])
+        return st, w / n, mil_st
+
+    def _land_alt(self):
         D = self.D
         st = np.zeros(len(LN)); w = 0.0; n = 0.0
         mil_st = {m: np.zeros(len(LN)) for m in MIL}
@@ -705,6 +789,7 @@ class Modell:
 
 
 _GRUPPEN_VON = {}   # Laufzeit: Gruppen je Milieu für region
+_LAND_PRUEF = os.environ.get("KT_LAND_PRUEF") == "1"   # Prüfung der schnellen Rechnung in land gegen die alte
 WBET = {}
 MOB_WK = {}   # v337 (D) Mobilisierung durch Wahlkampf je (Milieu, Region) -> Liste
 MOB = {}   # v337 (C) Zusatzbeteiligung der Anhänger je (Milieu, Ort oder None) -> Liste -> Anteil der Lücke zur Obergrenze

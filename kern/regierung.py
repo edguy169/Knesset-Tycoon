@@ -77,6 +77,7 @@ def _bewertung(s):
 def bilden(seed, s=None):
     """Eine Regierungsbildung mit den gesetzten Sitzen. Ergebnis mit Kopf, Koalition, Ressorts und Versuch."""
     alt = sys.argv; sys.argv = ["vtest.py", "1"] + REGELN   # der Test liest seine Schalter auch während der Rechnung
+    _V._BWC[0] = {}   # Laufzeit, Zwischenspeicher für bw nur während dieser Bildung
     _V.PRAES[0] = _praes(s) if s is not None else None
     if s is not None:
         from . import umfragen as _UM
@@ -115,7 +116,7 @@ def bilden(seed, s=None):
         rt["combo"] = P; rt["tolerierer"] = T; rt.setdefault("marks", {})
         rt["versuch"] = (rt.get("versuch") or 0) + (r.get("versuch") or 0)   # v338 (Abweichung 13) Versuche des ersten Laufs zählen mit
         return rt
-    finally: sys.argv = alt; _V.LETZTER[0] = False   # v338 (Lücke 171)
+    finally: sys.argv = alt; _V.LETZTER[0] = False; _V._BWC[0] = None   # v338 (Lücke 171)
 import os as _os
 AUS_REG = set((_os.environ.get("KT_AUS") or "").split(","))
 
