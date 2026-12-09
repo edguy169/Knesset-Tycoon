@@ -27,12 +27,35 @@ def _modell_faktor(L):
     getrennt = sum(_ALLEIN[p] for p in L)
     if getrennt <= 0: return None
     alt = {k: list(ps) for k, ps in (getattr(s, "listen", None) or W._START_LISTEN).items()} if s is not None else dict(W._START_LISTEN)
+    # Laufzeit (9. Dezember 2026, gleiches Ergebnis). Stehen die Listen vor dem Aufruf schon auf alt, wird danach der gemerkte Stand
+    # zurückgesetzt, statt das Wählermodell für alt neu vorzubereiten. Schalter KT_AUS=mf_schnell
+    snap = _stand() if (_MF_SCHNELL and W.LISTEN == alt) else None
     try:
         neu = {p: [p] for p in W.PARTEIEN if p not in L}; name = "+".join(L); neu[name] = list(L)
         asc = W.setze_listen(neu); a, _ = W.anteile_land(asc=asc)
         return float(a[name]) / getrennt
-    finally: W.setze_listen(alt)
+    finally:
+        if snap is not None: _zurueck(snap)
+        else: W.setze_listen(alt)
 B.MODELL_FAKTOR = _modell_faktor
+import os as _osmf
+_MF_SCHNELL = "mf_schnell" not in (_osmf.environ.get("KT_AUS") or "").split(",")
+def _stand():
+    """Alles, was waehler.setze_listen setzt (Laufzeit, für _modell_faktor)."""
+    mm = W._mm
+    return dict(V=W.V, V2=W.V2, LISTEN={k: list(v) for k, v in W.LISTEN.items()}, LN=list(W.LN), PL=mm.P_LISTE.copy(), PLid=mm.P_LISTE,
+                KAND=dict(mm.KANDIDATEN), CS=dict(mm.CHEF_STATT), LK=dict(mm.LISTEN_KOPF), cap=W.cap, AV=dict(W.ASC_VERSATZ),
+                AZ=dict(W.ASC_ZIEL), AA=W.ASC_AKTUELL, Z=W.ZUSATZ, KS=dict(W.KAND_START))
+def _zurueck(x):
+    mm = W._mm
+    W.V = x["V"]; W.V2 = x["V2"]
+    W.LISTEN.clear(); W.LISTEN.update(x["LISTEN"]); W.LN[:] = x["LN"]
+    if mm.P_LISTE is not x["PLid"]: mm.P_LISTE = x["PLid"]
+    mm.P_LISTE[:] = x["PL"]; W.P_LISTE = mm.P_LISTE
+    mm.KANDIDATEN.update(x["KAND"]); mm.CHEF_STATT.clear(); mm.CHEF_STATT.update(x["CS"]); mm.LISTEN_KOPF.update(x["LK"])
+    W.cap = x["cap"]; W.ASC_VERSATZ.clear(); W.ASC_VERSATZ.update(x["AV"]); W.ASC_ZIEL.clear(); W.ASC_ZIEL.update(x["AZ"])
+    W.ASC_AKTUELL = x["AA"]; W.ZUSATZ = x["Z"]
+    if not x["KS"]: W.KAND_START.clear()
 
 def _chef(s, p):
     from . import politiker as PO

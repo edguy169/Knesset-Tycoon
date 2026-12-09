@@ -155,3 +155,55 @@ Gebaut und gemessen (219, unkritisch, Bereich des Hauptflügels auf der Sicherhe
 Ergebnis, 219 bringt nichts und ist wieder aus (an mit KT_AN=fluegel_s). Warum. Die Eichung setzt das Ergebnis 2015 wieder auf das echte, der Ausgangswert von Kulanu wird nur etwas weniger negativ (Grundwert 10,0 statt 10,7 %, echt 7,5). Der Ausgangswert klingt mit einem Jahr Halbwertszeit ab, danach steht Kulanu dort, wo das Modell es sieht, also wieder bei etwa 10 %. Das war schon die Ursache in Frage DJ, die Pascal abgelehnt hat. Die Verschiebung bei der Startregierung (mehr Yisrael Beiteinu mit Rotation) kommt aus der neuen Eichung und macht die frühen Wahlen schlechter (Frage DU).
 
 Was übrig bleibt. Der Grundwert von Kulanu liegt mit jeder Spanne bei etwa 10 %, weil Kulanu bei den Pragmatischen von Peripherie und Traditionellen in der Mitte aller Achsen sitzt. Der zweite Teil des Abstands zum Likud liegt an seiner Position bei Religion und Staat (+20 gegen die Spanne der Peripherie −60 bis −10, das Doc nennt das ausdrücklich). Das ist eine Frage (DR). Vorbilder für den Verlust von Kulanu in der Wirklichkeit sind die Sammlung am Wahltag und der Verlust des Neuheitswerts von Kahlon, beides gibt es im Spiel als Mechanismus. Gegenproben echt, Kulanu in den Entwicklungsstädten 7,6 (2015) und 4,2 % (April 2019), dort Likud 37,8 und 44,0 %.
+
+## Fragen an Pascal (die Arbeit läuft weiter)
+
+| Nr | Worum es im Spiel geht | Vorschlag |
+| --- | --- | --- |
+| DR | Kulanu bleibt zwischen den Wahlen zu stark (2019 etwa 7 bis 8 Sitze statt 4), weil der Likud für die säkularen Wähler der Peripherie bei Religion und Staat zu religiös steht (+20, ihre Spanne −60 bis −10). Das Doc nennt diese Lage ausdrücklich und hält sie über die Bündelregel für tragbar | Likud bei Religion und Staat auf 0 bis +10 (Status quo, aber kein Partner der Haredim im Programm), nur mit neuer Eichung, Startwahl bleibt geeicht. Alternativ nichts ändern und Kulanu über den Wahlkampf verlieren lassen |
+| DS | Echt scheiterte 2019 jede Regierung des rechten Lagers daran, dass Lieberman das Gesetz zum Wehrdienst der Ultraorthodoxen unverändert wollte und Shas und UTJ es ablehnten. Im Spiel ist das Gesetz für Yisrael Beiteinu weder Bedingung noch Priorität, Yisrael Beiteinu tritt in 6 bis 8 Läufen 2019 bis 2022 unter dem Likud ein | Die Russischsprachigen bekommen das Gesetz als Kerninteresse dazu (Haltung +1, wie Zivilehe), dann steht es bei Yisrael Beiteinu unter den Prioritäten und ist für Shas und UTJ schwarz. Wert in einem vorhandenen Mechanismus, berührt aber die Wahl (Nutzen der Russischsprachigen), deshalb als Frage |
+| DT | Koalitionsgerichtetes Wählen (Punkt F), Wähler verlassen eine Partei ihres Lagers, die keine Aussicht auf die Regierung ihres Wunschkandidaten hat, stärker bei knappem Rennen | gebaut hinter Schalter (KT_AN=koalitionswahl), Messung folgt |
+| DU | Der Likud gibt 2015 Lieberman die Rotation, obwohl die Regierung mit UTJ ihm mehr bringt, 2017 platzt sie darüber (7 von 8 frühen Wahlen) | Der Verhandler gibt nur zu, was ihn nicht unter seine beste andere Option bringt (KT_AN=gegen_alternative), Messung v220 |
+| DX | Feiglin bringt Zehut nirgends Stimmen, weil sein Ansehen ein Mittel ist (35) und seine Fans darin verschwinden | Bindung der Wähler im neuen Flügel Nationalliberale an Zehut (etwa 0,5, Wert S), vorhandener Mechanismus Bindung je Flügel |
+
+## Frage DU gemessen (v220, Stand v218 plus KT_AN=gegen_alternative)
+
+| Prüfung | v218 | v220 (DU) | Anspruch |
+| --- | --- | --- | --- |
+| Block ab 61, Wahl bis Mitte 2018 (feste Prüfung) | 8 von 29 NEIN | 0 von 29 ok | höchstens 7 |
+| Startregierung 2015 | echte Koalition 18, mit Yisrael Beiteinu 13 | echte Koalition 26, mit Yisrael Beiteinu 2, Likud mit ZU und Kulanu 6 | Likud, Kulanu, Jüdisches Heim, Shas, UTJ |
+| Rotation in der Startregierung | 12 | 0 | keine |
+| Rotation überhaupt (Band ab 4 von 36) | 22 | 2 NEIN | echt 2 von 4 Regierungen bis 2022 |
+| Wahlen 2019 bis 2022, Läufe mit 2 und mehr | 16 | 11 | 5 Wahlen |
+| Wahlen 2015 bis 2026 (Band) | ok | knapp NEIN (90 %-Wert 6, echt 7) | |
+| nicht im Band | 8 | 11 | |
+| Dauer | 1234 | 1152 s ohne Last | unter 1200 |
+
+Ergebnis. DU behebt die frühen Wahlen ganz und bringt die echte Startregierung in 26 von 36 Läufe. Dafür fallen fast alle Rotationen weg, weil der Verhandler fast immer eine andere Option ohne Rotation hat, bei der alle ja sagen. Echt kamen die Rotationen 2020 (Gantz) und 2021 (Bennett) gerade dann, wenn es keine andere Mehrheit gab. Mein Vorschlag, DU einschalten und als zweiten Schritt prüfen, warum es im Spiel 2020 und 2021 so oft eine andere Option gibt (vor allem das zu starke Kulanu, Frage DR). DU bleibt bis zur Entscheidung aus, weil es mehr als eine feste Prüfung berührt.
+
+## Punkt E, Teil 1 gemessen (221, v221 gegen v218)
+
+| Kennzahl, erste Wahl nach 2015 | v218 | v221 (221) | echt April 2019 |
+| --- | --- | --- | --- |
+| Zehut im Land, Mitte | 2,87 % | 1,95 % | 2,74 % |
+| Zehut bei den Russischsprachigen | 14,7 % | 8,4 % | höchstens etwa 4 % |
+| Zehut in der Säkularen Peripherie | 13,8 % | 10,5 % | etwa 2,4 % |
+| Zehut im Säkularen Zentrum und bei den Traditionellen | 0 | 0 | etwa 2 bis 2,5 % |
+| Likud bei den Russischsprachigen | 16,7 % | 18,0 % | 26,7 % |
+| nicht im Band | 8 | 9 | |
+
+Die Vorauswahl nimmt Zehut bei den Russischsprachigen und in der Peripherie ein gutes Drittel, die Verteilung bleibt aber schief, weil das Thema nur in den Milieus mit derselben Haltung zum Cannabis und gutem Verhältnis wirkt. Teil 3 (Flügel) und Teil 5 (neue Eichung des Anteils) folgen. Dauer v221 1401 s ohne Last, siehe Abschnitt Dauer.
+
+## Dauer des Verlaufstests
+
+| Stand | Dauer | Rechenzeit aller Läufe | Wahlen | Last nebenher |
+| --- | --- | --- | --- | --- |
+| v211 | 1079 s | 2134 s | 169 | keine |
+| v218 (A, DQ, DN) | 1234 s | 2389 s | 182 | kurze Lesearbeit |
+| v220 (dazu DU) | 1152 s | 2253 s | 167 | keine |
+| v221 (dazu 221, ohne DU) | 1401 s | 2698 s | 190 | keine |
+| v222 (v221 mit Umbau mf_schnell) | 1268 s | 2445 s | 190 | keine |
+
+Gemessen, je Spiel schwankt die Rechenzeit mit dem Verlauf stark. Zwei Läufe (5 und 23) brauchen im Stand v211 158 s und im neuen Stand 114 s, die Zeit für Bündnisse zwischen den Wahlen (buendnis.pruefen) schwankt dabei zwischen 18 und 54 s, je nachdem, wie viele Parteien an der Hürde stehen. Die neuen Regeln machen den Test also nicht grundsätzlich langsamer, mehr Wahlen und Patts kosten aber Zeit (v221 190 Wahlen gegen 169).
+
+Umbau ohne Änderung am Ergebnis (mf_schnell, kern/listenereignis.py). Beim Wert einer gemeinsamen Liste im Wählermodell (213) wird der Stand danach aus einem Schnappschuss zurückgesetzt, statt das Wählermodell für die geltenden Listen neu vorzubereiten. Geprüft bis aufs Bit, v222 gegen v221 in 36 von 36 Läufen gleich (alle Rohdaten außer der Rechenzeit). Rechenzeit minus 9 %. Der Stand ohne DU liegt damit noch über 20 Minuten. Mit DU (Frage DU) lag er bei 1152 s. Weitere Umbauten ohne Änderung am Ergebnis sind möglich, aber klein (Monte Carlo der Chance zu regieren in block3, Vorbereitung des Wählermodells), die großen Posten sind das Gleichgewicht des Wählermodells und die Umfragen.

@@ -1,14 +1,14 @@
-# Problemliste v25 (Stand 9. Dezember 2026, Folgeauftrag zu v24, wird nach jedem Schritt fortgeschrieben, siehe Bericht v25)
+# Problemliste v25 (Stand 9. Dezember 2026, 10:30 Uhr, Folgeaufträge 1 bis 3 zu v24, wird nach jedem Schritt fortgeschrieben, siehe Bericht v25)
 
 ## Kritisch (Stand nach Punkt A, v216, 36 Läufe)
 
 | Nr | Problem | Zahl | Ursache, gemessen | Stand |
 | --- | --- | --- | --- | --- |
-| 1 | Frühe Wahl bis Mitte 2018 | v216 9 von 29 (NEIN, höchstens 7), v211 11 | Nach A löst der Kopf nur ohne Mehrheit auf. Alle 9 Fälle beginnen mit dem Abgang von Shas oder UTJ, nach einem zweiten Abgang fehlt die Mehrheit | Punkt B (DQ) in Messung, v217 |
-| 2 | Kulanu zu stark | 2019a Mitte 9 Sitze (echt 4), 2020 13, Umfragen 2018 etwa 10 (echt 6) | Hauptflügel der Peripherie und der Traditionellen auf der ganzen Spanne der Sicherheit (219 gebaut), Verlust an die Sammlung im Wahlkampf zu klein (10,7 auf 7,8 %, echt 2015 auf April 2019 von 7,5 auf 3,5 %) | Punkt D |
-| 3 | Fünf Wahlen 2019 bis 2022, Patt | rechts ohne YB, mit Kulanu ab 61 in 32 von 36 Läufen 2019a (echt 60) | Hauptursache Kulanu zu stark (+5 Sitze). Zweite Ursache, die Wehrpflicht der Ultraorthodoxen ist für Yisrael Beiteinu keine Bedingung und keine Priorität (Personenpartei, Prioritäten Konversion, Zivilehe, Gelder der Autonomiebehörde) | Punkt C, Frage DS |
+| 1 | Frühe Wahl bis Mitte 2018 | v211 11, v216 (A) 9, v217 (DQ) 8, v218 (DN) 8 von 29 (NEIN, höchstens 7) | Nach A und DQ kommen 7 von 8 aus der Startregierung mit Yisrael Beiteinu und Rotation (Lieberman ab März 2017), danach stimmt der Likud gegen die Bestätigung. Der Likud gibt die Rotation zu, obwohl die Option mit UTJ ihm mehr bringt | Frage DU, Messung v220 |
+| 2 | Kulanu zu stark | v218 2019a Mitte 7 Sitze (echt 4), 2020 11, Umfragen 2018 etwa 10 (echt 6) | Grundwert etwa 10 % (echt 7,5), der negative Ausgangswert 2015 klingt ab. 219 (Flügel Sicherheit) nach der Eichung ohne Wirkung, wieder aus. Rest liegt an der Position des Likud bei Religion und Staat | Frage DR |
+| 3 | Fünf Wahlen 2019 bis 2022, Patt | v218 Läufe mit 2 und mehr Wahlen 16 (v217 9), rechts ohne YB mit Kulanu ab 61 in 28 von 36 (echt 60) | Hauptursache Kulanu zu stark (+5 Sitze). Zweite Ursache, die Wehrpflicht der Ultraorthodoxen ist für Yisrael Beiteinu keine Bedingung und keine Priorität (Personenpartei, Prioritäten Konversion, Zivilehe, Gelder der Autonomiebehörde) | Punkt C, Frage DS |
 | 4 | Mittepartei über 30 | 0 von 36 (NEIN) | hängt an Kulanu und an der Liste Gantz mit Yesh Atid | nach D messen |
-| 5 | Russischsprachige, Zehut | Likud 21 % (echt 26,7), Zehut bis 10,7 % | Themenwähler von Zehut | Punkt E |
+| 5 | Russischsprachige, Zehut | Likud 21 % (echt 26,7), Zehut etwa 15 % bei den Russischsprachigen (echt höchstens etwa 4) | Themenwähler ohne Vorauswahl (CL) | 221 und 223 gebaut, Messung folgt, Frage DX (Fans Feiglin) |
 | 6 | Likud nach 2019 | 2020 Mitte 23 (NEIN), 2022 20 (NEIN) | Stürze, Spaltungen, Konkurrenz der neuen Parteien | offen |
 | 7 | Arabische Listen | 2021 Mitte 13,5 (echt 10), 2022 15 (echt 10) | Beteiligung ohne Verlauf (siehe 10) | offen |
 
@@ -35,4 +35,8 @@
 | --- | --- |
 | Kennzahlen (0) | im Verlaufstest, Tabelle im Bericht v25 |
 | A (217) | im Standard, frühe Wahl 11 auf 9, Auflösung des Kopfs mit Mehrheit fällt weg, Gegenproben ok |
-| DN (218), DQ (220) | im Standard (Entscheidung), Messung folgt |
+| DQ (220) | im Standard, Austritte 6,6 auf 4,5 je Lauf, frühe Wahl 9 auf 8 |
+| DN (218) | im Standard, Läufe mit 2 und mehr Wahlen 2019 bis 2022 9 auf 16, Regierungen des Likud mit Mitte-links 2019 15 auf 9 |
+| 219 | gemessen, ohne Wirkung, aus |
+| 222 | Daten wie im Doc, im Spiel schon −40 |
+| Positionsabgleich | Otzma und Yachad nur Doc-Tabellen veraltet oder unvollständig, Shas über final_v2 richtig |
