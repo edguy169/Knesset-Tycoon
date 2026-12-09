@@ -8,7 +8,7 @@
 | 2 | Kulanu zu stark | v218 2019a Mitte 7 Sitze (echt 4), 2020 11, Umfragen 2018 etwa 10 (echt 6) | Grundwert etwa 10 % (echt 7,5), der negative Ausgangswert 2015 klingt ab. 219 (Flügel Sicherheit) nach der Eichung ohne Wirkung, wieder aus. Rest liegt an der Position des Likud bei Religion und Staat | Frage DR |
 | 3 | Fünf Wahlen 2019 bis 2022, Patt | v218 Läufe mit 2 und mehr Wahlen 16 (v217 9), rechts ohne YB mit Kulanu ab 61 in 28 von 36 (echt 60) | Hauptursache Kulanu zu stark (+5 Sitze). Zweite Ursache, die Wehrpflicht der Ultraorthodoxen ist für Yisrael Beiteinu keine Bedingung und keine Priorität (Personenpartei, Prioritäten Konversion, Zivilehe, Gelder der Autonomiebehörde) | Punkt C, Frage DS |
 | 4 | Mittepartei über 30 | 0 von 36 (NEIN) | hängt an Kulanu und an der Liste Gantz mit Yesh Atid | nach D messen |
-| 5 | Russischsprachige, Zehut | Likud 21 % (echt 26,7), Zehut etwa 15 % bei den Russischsprachigen (echt höchstens etwa 4) | Themenwähler ohne Vorauswahl (CL) | 221 und 223 gebaut, Messung folgt, Frage DX (Fans Feiglin) |
+| 5 | Russischsprachige, Zehut | Likud 21 % (echt 26,7), Zehut etwa 15 % bei den Russischsprachigen (echt höchstens etwa 4) | Themenwähler ohne Vorauswahl (CL) | 221 im Standard (Russischsprachige 14,7 auf 8,4 %), 223 aus (bricht test_richtung, kaum Wirkung), Fragen DX und DY |
 | 6 | Likud nach 2019 | 2020 Mitte 23 (NEIN), 2022 20 (NEIN) | Stürze, Spaltungen, Konkurrenz der neuen Parteien | offen |
 | 7 | Arabische Listen | 2021 Mitte 13,5 (echt 10), 2022 15 (echt 10) | Beteiligung ohne Verlauf (siehe 10) | offen |
 
@@ -38,5 +38,17 @@
 | DQ (220) | im Standard, Austritte 6,6 auf 4,5 je Lauf, frühe Wahl 9 auf 8 |
 | DN (218) | im Standard, Läufe mit 2 und mehr Wahlen 2019 bis 2022 9 auf 16, Regierungen des Likud mit Mitte-links 2019 15 auf 9 |
 | 219 | gemessen, ohne Wirkung, aus |
+| DU | gemessen (v220), frühe Wahlen 8 auf 0, Rotationen 22 auf 2, Frage |
+| Dauer | Umbau mf_schnell bitgleich (v222 gegen v221), minus 9 % Rechenzeit |
 | 222 | Daten wie im Doc, im Spiel schon −40 |
 | Positionsabgleich | Otzma und Yachad nur Doc-Tabellen veraltet oder unvollständig, Shas über final_v2 richtig |
+| F (DT) | gemessen v225, mehr Wahlen 2019 bis 2022 (7 auf 15), aber frühe Wahlen 6 auf 12, aus |
+| Feste Tests | Standard ohne 223 alle 12 grün |
+
+## Offen nach dieser Runde (feste Prüfungen)
+
+| Prüfung | Stand v222 | Weg |
+| --- | --- | --- |
+| Block ab 61, frühe Wahl bis Mitte 2018 | 8 von 29 NEIN | Frage DU (0 von 29) |
+| Mittepartei über 30 | 0 NEIN | hängt an Kulanu (DR) |
+| Dauer | 1268 s NEIN | mit DU 1152 s, weiterer Umbau |

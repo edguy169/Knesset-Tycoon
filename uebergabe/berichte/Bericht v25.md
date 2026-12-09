@@ -164,6 +164,7 @@ Was übrig bleibt. Der Grundwert von Kulanu liegt mit jeder Spanne bei etwa 10 %
 | DS | Echt scheiterte 2019 jede Regierung des rechten Lagers daran, dass Lieberman das Gesetz zum Wehrdienst der Ultraorthodoxen unverändert wollte und Shas und UTJ es ablehnten. Im Spiel ist das Gesetz für Yisrael Beiteinu weder Bedingung noch Priorität, Yisrael Beiteinu tritt in 6 bis 8 Läufen 2019 bis 2022 unter dem Likud ein | Die Russischsprachigen bekommen das Gesetz als Kerninteresse dazu (Haltung +1, wie Zivilehe), dann steht es bei Yisrael Beiteinu unter den Prioritäten und ist für Shas und UTJ schwarz. Wert in einem vorhandenen Mechanismus, berührt aber die Wahl (Nutzen der Russischsprachigen), deshalb als Frage |
 | DT | Koalitionsgerichtetes Wählen (Punkt F), Wähler verlassen eine Partei ihres Lagers, die keine Aussicht auf die Regierung ihres Wunschkandidaten hat, stärker bei knappem Rennen | gebaut hinter Schalter (KT_AN=koalitionswahl), Messung folgt |
 | DU | Der Likud gibt 2015 Lieberman die Rotation, obwohl die Regierung mit UTJ ihm mehr bringt, 2017 platzt sie darüber (7 von 8 frühen Wahlen) | Der Verhandler gibt nur zu, was ihn nicht unter seine beste andere Option bringt (KT_AN=gegen_alternative), Messung v220 |
+| DY | Zehut erreicht den echten Landeswert (2,74 %) nur, wenn mehr Themenwähler aus Peripherie und Russischsprachigen kommen, dann wählen dort 13 bis 15 % Zehut (echt höchstens etwa 4) | Anteil 0,10 mit DX (Zehut etwa 1,1 %, aber richtig verteilt), der Rest fehlt, weil Zehut im Spiel schon vor dem Wahlkampf unter der Hürde steht. Bis zur Entscheidung bleibt 0,20 |
 | DX | Feiglin bringt Zehut nirgends Stimmen, weil sein Ansehen ein Mittel ist (35) und seine Fans darin verschwinden | Bindung der Wähler im neuen Flügel Nationalliberale an Zehut (etwa 0,5, Wert S), vorhandener Mechanismus Bindung je Flügel |
 
 ## Frage DU gemessen (v220, Stand v218 plus KT_AN=gegen_alternative)
@@ -239,3 +240,37 @@ Ergebnis, Frage DY. Zehut erreicht 2,74 % nur über einen höheren Anteil der Th
 | 1, Anteil 0,30 und DX an | Land 2,8 %, Russischsprachige 13 %, Peripherie 15 % |
 | 2, Anteil 0,10 und DX an (mein Vorschlag) | Land etwa 1,1 %, Russischsprachige 5 %, Verteilung je Ort näher an echt, Zehut zu klein |
 | 3, Kreis der Themenwähler über die Haltung allein (ohne Verhältnis zu den Zielmilieus) | würde das Zentrum öffnen, nach Folgeauftrag 2 ausgeschlossen, nicht gemessen |
+
+## Punkt G, alles Angenommene zusammen (v224 mit 223, danach 223 wieder aus)
+
+Standard v224 = v211 plus 217 (A), 218 (DN), 220 (DQ), 221 (Themenwähler aus der Vorauswahl), 222 (Daten Zehut), 223 (Flügel Nationalliberale mit Eichung), Umbau mf_schnell. Aus bis zur Entscheidung, DU, DT (F), DX, 219, DO. v224 ist bis aufs Bit gleich v223 (36 von 36 Läufen, der zweite Teil des Umbaus ändert nichts am Ergebnis).
+
+| Prüfung | v211 | v224 | Anspruch |
+| --- | --- | --- | --- |
+| nicht im Band | 10 | 11 | 0 |
+| Block ab 61, Wahl bis Mitte 2018 | 11 NEIN | 6 ok | höchstens 7 |
+| Block der Startwahl | ok | knapp NEIN (29 von 36 in 60 bis 62) | |
+| Wahlen 2019 bis 2022 mit 2 und mehr | 10 | 7 | 5 Wahlen |
+| Rotation | 18 | 16 | ab 4 |
+| Regierung ohne Likud | 7 | 11 | ab 4 |
+| Mittepartei über 30 | 0 NEIN | 4 ok | ab 4 |
+| Dauer | 1079 s | 1263 s ohne Last, NEIN | unter 1200 |
+
+Außerhalb des Bands. Likud 2019a, 2020, 2021, 2022 zu tief (Mitte 28, 22, 20, 17, echt 35, 36, 30, 32), rechts 2020 und 2022 zu tief, arabische Listen 2020 zu tief und 2021, 2022, 2026 zu hoch, Likud 2015 (Sitze nach der Bildung, wie bisher). Die Zahl der Läufe mit mehreren Wahlen 2019 bis 2022 schwankt zwischen den Ständen stark (v218 16, v224 7), 36 Läufe sind für diese Kennzahl wenig.
+
+Nachtrag zu G. Die festen Tests am Stand v224 zeigen test_richtung rot, Ursache 223 (siehe doc_aenderungen, Nachtrag zu 223). 223 ist deshalb aus, der Standard ist jetzt v222 (v211 plus 217, 218, 220, 221, 222 und der Umbau). Feste Tests an diesem Stand alle 12 grün. Werte von v222, nicht im Band 9, frühe Wahlen 8 von 29 (NEIN), Mittepartei über 30 0 (NEIN), Dauer 1268 s (NEIN).
+
+## Punkt F gemessen (v225, Standard v224 plus KT_AN=koalitionswahl)
+
+| Prüfung | v224 | v225 (F) | echt |
+| --- | --- | --- | --- |
+| nicht im Band | 11 | 9 | |
+| Wahlen 2019 bis 2022 mit 2 und mehr | 7 | 15 | 5 Wahlen |
+| Block ab 61, Wahl bis Mitte 2018 | 6 | 12 NEIN | höchstens 7 |
+| Kulanu 2019a | 9 | 8 | 4 |
+| rechts 2019a | 55 | 53 | 56 |
+| arabische Listen 2019a und 2020 | 12 und 12 | 12 und 12 | 10 und 15, Gegenprobe kein Einbruch, ok |
+| Mittepartei über 30 | 4 | 2 | |
+| Dauer | 1263 | 1405 | unter 1200 |
+
+Ergebnis. F wirkt, mehr Patts und mehr Wahlen 2019 bis 2022, Kulanu einen Sitz weniger, die arabischen Listen brechen nicht ein. Es verschiebt aber schon die Umfragen zwischen 2015 und 2018 und damit die Neuwahlanreize (frühe Wahlen 6 auf 12), weil der Mechanismus jede Woche wirkt und nicht nur im Wahlkampf. Vorschlag zu DT, F nur in den letzten 16 Wochen vor einer Wahl (ab dem Ereignis Listen) wirken lassen, wie in der Literatur die Erwartung vor der Wahl, dann neu messen. Bleibt aus bis zur Entscheidung.

@@ -59,7 +59,7 @@ if FLUEGEL_GEGEN:
 # dem Anteil von Yisrael Beiteinu nur 2,8 bis 3,2 %. Anteil 2 % je Milieu, Nationalreligiöse 6 %, die übrigen Flügel geben anteilig ab.
 # Lage in Punkten der Achse (Mechanismus 173), angehängt als letzter Flügel, die Bindung bekommt nach 173 den kleinsten Wert der
 # vorhandenen Flügel. Schalter KT_AUS=zehut_fluegel
-ZEHUT_FL = "zehut_fluegel" not in (os.environ.get("KT_AUS") or "").split(",")
+ZEHUT_FL = "zehut_fluegel" in (os.environ.get("KT_AN") or "").split(",")   # gemessen v223, bricht die feste Prüfung test_richtung, aus (an mit KT_AN=zehut_fluegel)
 ZEHUT_FL_ANTEIL = {"Säkulares Zentrum": 0.02, "Säkulare Peripherie": 0.02, "Traditionelle": 0.02, "Russischsprachige": 0.02, "Nationalreligiöse": 0.06}
 if ZEHUT_FL:
     import copy as _cp2
