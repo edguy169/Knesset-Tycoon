@@ -56,3 +56,38 @@ Sonst im Paket v249. Likud 2019a 32, 2019b 31, 2020 25, 2021 25, 2022 26, 2026 2
 ### Schritt 1, neuer Standard (v250, EC, 231, EB, Eichung 214/215)
 
 Feste Tests 12 von 12 grün (uebergabe/daten/feste_v250). Startwahl ok (Block ok, Wahlabsicht Mittel rechts 49,53). Likud 2019a 30, 2019b 29, 2020 25, 2021 26, 2022 26,5, 2026 23,5. Likud in einem Halbjahr unter 10 Sitzen in 5 Läufen, Anschluss an eine andere Partei in 2. Regierung ohne Likud 4 ok, Rotation 3 NEIN, Mittepartei über 30 2 NEIN, Wahlen 2019 bis 2022 mit 2 und mehr 10 Läufe, Wahlen 2015 bis 2026 Mitte 4 NEIN, Überfall der Hamas ok (bis 2023 15 von 24). Kulanu in den Umfragen 2016 bis 2018 9,4 bis 10, an der ersten Wahl 2019 8. nicht im Band 11. Dauer 830 s.
+
+### c, Doc gegen Code und was gebaut ist
+
+Geprüft wie bei 207, DU, DZ und der Gegnerschaft, alle Stellen, an denen Kulanu 2015 bis 2019 Stimmen verlieren könnte.
+
+| Stelle | Doc | Code | Befund |
+| --- | --- | --- | --- |
+| Ausgangswert | klingt mit der Zeit ab, ein Jahr Halbwertszeit (96), wirkt nur in den Zielmilieus (127) | so gebaut | kein Widerspruch. Folge für Kulanu, der negative Wert sitzt in Peripherie und Traditionellen, nach dem Abklingen steht Kulanu dort auf dem Grundwert des Modells (14 bis 16 %). DJ (Wert von Kulanu klingt nicht ab) hast du abgelehnt |
+| Haftung für das Ressort | Wohnen zu zwei Dritteln Bau, zu einem Drittel Finanzen (78), nur die Verschlechterung seit Amtsantritt (Entscheidung zu v8) | so gebaut | kein Widerspruch. Kulanu wählt Finanzen vor Bau (Wunschressorts Finanzen 20,5, Bau 5,8), Bau geht an Likud oder Union |
+| Ministerbilanz | Ansehen folgt den Kennzahlen des eigenen Ressorts | so gebaut, Finanzen trägt ein Drittel des Wohnens | kein Widerspruch |
+| Laune bei der Wahl, Partner | ein Viertel | so gebaut | kein Widerspruch, Laune in den Zielmilieus von Kulanu ist positiv |
+| Bonus für das Amt | mal Knappheit des Rennens (Befund 112) | so gebaut | kein Widerspruch, mit einem führenden Likud ist das Rennen nicht knapp, die Sammlung wird kleiner |
+| Eichung der Kosten des Regierens | „im Verlaufstest an den Kosten des Regierens, … dazu Kulanu 2019 und Yesh Atid 2015“ | geeicht nur an der Partei des Regierungschefs (10) | der Prüffall Kulanu ist nicht erfüllt. Mit den vorhandenen Werten lässt er sich nicht erreichen, weil Kulanu für das Wohnen kaum haftet und die Laune in seinen Milieus positiv ist |
+
+Ergebnis. Keine Stelle, an der der Code vom Doc abweicht. Es fehlt ein Weg, auf dem Kulanu für sein gebrochenes Hauptversprechen bezahlt. Deshalb neuer Mechanismus als Frage EE, gebaut hinter KT_AN=versprechen_haftung (kern/milieus.py, versprechen_haftung, doc_aenderungen Frage EE). Eine Regierungspartei haftet für eine Kennzahl, die eines ihrer Prioritätsgesetze verbessert, wie der Halter des ganzen Ressorts, für die Verschlechterung seit dem Eintritt in die Regierung. Stärke KT_VERS_PUNKTE (S), nach dem Doc an Kulanu 2019 geeicht.
+
+### Messung EE (v251, Stärke 200, gegen den Standard v250)
+
+| Prüfung | v250 | v251 (EE 200) | echt |
+| --- | --- | --- | --- |
+| Kulanu in den Umfragen 2016 H1, 2017 H1, 2018 H1, 2018 H2 | 10,0, 9,7, 9,8, 9,4 | 9,8, 8,3, 7,3, 7,9 | 2018 etwa 6 |
+| Kulanu an der ersten Wahl 2019 | 8,0 | 7,0 | 4 |
+| Kulanu in der Peripherie, bei den Traditionellen (erste Wahl 2019) | 11,6, 9,6 | 6,5, 7,8 | Entwicklungsstädte 4,2 |
+| Likud in den Umfragen 2018 H2, an der ersten Wahl 2019 | 26,9, 30,5 | 28,6, 32,5 | 32, 35 |
+| Partei Gantz an der ersten Wahl 2019 | 13,5 | 20,5 | Blau-Weiß 35 |
+| Shas 2018 H2 | 8,3 | 6,9 | 4 bis 6 |
+| Regierung ohne Likud | 4 | 5 ok | ab 4 |
+| Rotation | 3 NEIN | 6 ok | |
+| Mittepartei über 30 | 2 | 0 | ab 4 |
+| Läufe mit 2 und mehr Wahlen 2019 bis 2022 | 10 | 10 | 5 Wahlen |
+| Startwahl | ok | ok | |
+| nicht im Band | 11 | 11 | |
+| Dauer | 830 s | 913 s | |
+
+Die Richtung stimmt überall, Kulanu fällt, der Likud gewinnt, Gantz wird stärker. Die Stärke reicht noch nicht für 6 Sitze 2018 und 4 im Jahr 2019. Messung mit Stärke 400 läuft (v252).
