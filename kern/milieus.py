@@ -154,6 +154,11 @@ KOAL_WAHL_ANT = {"prag": 1.0, "prinz": 0.5, "kompr": 0.0}   # (S)
 def koalitionswahl(s):
     G_, Pn = len(W.GRUPPEN), len(W.PARTEIEN)
     if not KOAL_WAHL_AN or len(_V.KANDIDAT) < 2: return np.zeros((G_, Pn))
+    # Nachtrag nach v225, nur in den letzten 16 Wochen vor der Knessetwahl (ab dem Ereignis Listen), vorher verschob der Mechanismus
+    # schon die Umfragen zwischen den Wahlen und damit die Neuwahlanreize. Schalter KT_AUS=koalitionswahl_16 (dann jede Woche)
+    t_ = s.termine.get("knesset")
+    if "koalitionswahl_16" not in (os.environ.get("KT_AUS") or "").split(",") and (t_ is None or (t_ - s.datum).days > 16 * 7):
+        return np.zeros((G_, Pn))
     ut = getattr(s, "umfrage_termine", None) or []
     marke = (ut[-1][0] if ut else None, Pn, tuple(sorted(_V.KANDIDAT)), round(float(W.AMT_KNAPP[0]), 3))
     alt = getattr(s, "koal_wahl_stand", None)

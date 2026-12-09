@@ -274,3 +274,16 @@ Nachtrag zu G. Die festen Tests am Stand v224 zeigen test_richtung rot, Ursache 
 | Dauer | 1263 | 1405 | unter 1200 |
 
 Ergebnis. F wirkt, mehr Patts und mehr Wahlen 2019 bis 2022, Kulanu einen Sitz weniger, die arabischen Listen brechen nicht ein. Es verschiebt aber schon die Umfragen zwischen 2015 und 2018 und damit die Neuwahlanreize (frühe Wahlen 6 auf 12), weil der Mechanismus jede Woche wirkt und nicht nur im Wahlkampf. Vorschlag zu DT, F nur in den letzten 16 Wochen vor einer Wahl (ab dem Ereignis Listen) wirken lassen, wie in der Literatur die Erwartung vor der Wahl, dann neu messen. Bleibt aus bis zur Entscheidung.
+
+Nachtrag F, nur in den letzten 16 Wochen (v226 gegen den Standard v222, Schalter KT_AUS=koalitionswahl_16 stellt die Fassung jeder Woche her).
+
+| Prüfung | v222 | v226 (F, 16 Wochen) |
+| --- | --- | --- |
+| nicht im Band | 9 | 11 |
+| Block der Startwahl | ok | NEIN (F wirkt auch im Wahlkampf 2015, eine Eichung fehlt) |
+| Block ab 61, Wahl bis Mitte 2018 | 8 | 11 |
+| Wahlen 2019 bis 2022 mit 2 und mehr | 19 | 12 |
+| rechts mit Kulanu ab 61, 2019a | 28 (v218) | 34 |
+| Dauer | 1268 s | 1134 s |
+
+Ergebnis. Auch auf den Wahlkampf begrenzt hilft F dem Patt nicht, rechts mit Kulanu kommt öfter auf 61 (Kulanu verliert nichts, es gilt als sicherer Partner des Likud und bekommt eher Stimmen von Parteien ohne Aussicht). Die Literatur fand den Effekt nur bei den Parteien, die die Koalition bestimmen (Arbeitspartei, Likud), im Spiel wirkt er auf alle Parteien des Lagers. Mein Vorschlag zu DT, nicht einführen, solange Kulanu zu stark ist. F bleibt aus.
