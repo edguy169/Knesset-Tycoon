@@ -136,3 +136,31 @@ Feste Tests 12 von 12 grün (uebergabe/daten/feste_v253), test_neue_rechte einge
 | Dauer | 830 s | 886 s | |
 
 Die Abspaltung der Neuen Rechten kommt jetzt wie im Doc erwartet. Die Partei Bennett ist aber zu stark (Mitte 7,2 % statt 3,22 %), sie hat am Wahltag den vollen Neuheitsbonus, weil sie kurz vor dem Ereignis Listen gegründet wird. Echt stand die Neue Rechte nach der Gründung in den Umfragen bei 6 bis 8 Sitzen und fiel bis zur Wahl. 235 bleibt als Behebung eines Fehlers im Standard. Neuer Punkt 24 in der Problemliste.
+
+## Schritt 5, alles zusammen mit dem Vorschlag EE (v254, Standard mit 235 und EE 400, gegen v253)
+
+| Prüfung | v253 (Standard) | v254 (mit EE 400) | echt |
+| --- | --- | --- | --- |
+| Kulanu Umfragen 2018 H2, erste Wahl 2019 | 9,4, 8 | 6,4, 7 | etwa 6, 4 |
+| Kulanu Peripherie, Traditionelle | | 4,5, 7,2 | Entwicklungsstädte 4,2 |
+| Likud Umfragen 2018 H2 | 26,9 | 31,1 | 32 |
+| Likud 2019a, 2019b, 2020, 2021, 2022 | 29 NEIN, 26,5, 25,5, 27,6, 28 | 32, 30,5, 26 NEIN, 28, 25,5 | 35, 32, 36, 30, 32 |
+| Likud in einem Halbjahr unter 10 Sitzen | | 10 | |
+| Partei Bennett an der ersten Wahl 2019 | 7,2 % | 7,6 % | 3,22 % |
+| rechts unter der Hürde 2019a | 1,7 % | 2,0 % | etwa 6 % |
+| Wahlen 2015 bis 2026 | NEIN | ok | 7 |
+| Läufe mit 2 und mehr Wahlen 2019 bis 2022 | 7 | 9 | 5 Wahlen |
+| Regierung ohne Likud | 6 | 4 ok | ab 4 |
+| Rotation | 3 NEIN | 3 NEIN | ab 4 |
+| Mittepartei über 30 | 3 | 0 | ab 4 |
+| Startwahl | ok | ok | |
+| nicht im Band | 10 | 8 | |
+| Dauer | 886 s | 939 s | unter 1200 |
+
+## Fragen an dich
+
+| Nr | Worum es im Spiel geht | Gemessen | Mein Vorschlag |
+| --- | --- | --- | --- |
+| EE | Eine Regierungspartei, die eine Kennzahl zu ihrem Versprechen gemacht hat (Prioritätsgesetz), haftet für deren Verschlechterung seit dem Eintritt wie der Halter des ganzen Ressorts. Kulanu bezahlt so für die Wohnkosten | v251 (200), v252 (400), v254 (400 mit 235). Mit 400 Kulanu 2018 6,4 Sitze, Peripherie 4 bis 4,5 %, Likud 2018 31, nicht im Band 8. Die Wähler bleiben rechts, Rotation und Mittepartei über 30 werden nicht besser | ja, Stärke 400 (S), nach dem Doc am Prüffall Kulanu 2019 geeicht. Shas haftet mit (Wohnungsbau ist auch seine Priorität) und fällt 2018 von 8,3 auf 6,6, echt 4 bis 6 |
+
+Danach als nächster Hauptpunkt die Partei Bennett (Punkt 24). Sie entsteht jetzt, ist aber zu stark, und damit fehlen weiter die verlorenen Stimmen rechts, die echt im April 2019 das Patt brachten.
