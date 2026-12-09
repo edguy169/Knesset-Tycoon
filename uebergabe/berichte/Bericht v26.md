@@ -313,3 +313,21 @@ Feste Tests am Endstand v247 alle 12 grün (uebergabe/daten/feste_v247).
 ## Frage EB gemessen (v244, KT_AN=verhasst_milieu, gegen den Endstand v247)
 
 Bis 2025 in allen 36 Läufen gleich wie v247, erst 2026 kleine Unterschiede (Likud 14 auf 13,5, Regierung ohne Likud 6 auf 5). Der Auslöser (ein Zielmilieu des Chefs sieht ein Zielmilieu des Partners mit −2) kommt in den Regierungen der Läufe kaum vor. Eine Regierung mit Ra'am, das Vorbild der Frage, entsteht in keinem Lauf mit Bennett an der Spitze. Vorschlag, EB trotzdem übernehmen, weil es denselben Grundsatz wie 230 durchzieht und nichts verschlechtert, Schalter bleibt bis zur Entscheidung aus. Dauer 1161 s.
+
+## Frage EC am Endstand gemessen (v245, KT_AN=bruch_waehlerlager, gegen v247)
+
+| Prüfung | v247 (Endstand) | v245 (EC) | Anspruch |
+| --- | --- | --- | --- |
+| Likud 2020, 2021, 2022, 2026 (Mitte) | 24, 24, 17, 14 | 26, 27, 26,5, 23,2 | 36, 30, 32, 27 |
+| Likud 2022 und 2026, 10 % der Läufe | 10,8 und 5,8 | 13,5 und 11,9 | nichts Absurdes |
+| Likud 2020 und 2022 im Band | NEIN, NEIN | ok, ok | |
+| Likud in einem Halbjahr unter 10 Sitzen | 17 | 6 | |
+| Likud schließt sich einer anderen Partei an | 5 | 1 | 0 |
+| Regierung ohne Likud | 6 ok | 3 NEIN | ab 4 |
+| Wahlen 2015 bis 2026 (Mitte) | 4,5 NEIN | 4 NEIN | 7 |
+| Rotation | 5 | 6 | |
+| Startwahl, Block ab 61 und frühe Wahl | ok | ok | |
+| nicht im Band | 8 | 8 | |
+| Dauer | 1047 s | 1079 s | |
+
+Ergebnis. EC behebt den größten Teil von Problem 6, der Likud liegt 2020 bis 2026 in jedem Jahr im Band und stürzt viel seltener ab. Dafür regiert er zu oft, eine Regierung ohne Likud gibt es nur in 3 Läufen (echt 2021 Bennett und Lapid). Das ist der Preis eines stärkeren Likud und liegt an Problem 2 und 3 (Kulanu und die immer vorhandene rechte Mehrheit), nicht an EC selbst.
