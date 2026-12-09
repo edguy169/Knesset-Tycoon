@@ -229,3 +229,20 @@ Ergebnis. Der Anspruch bei Zehut ist bei den Russischsprachigen erfüllt, in der
 Gegenprobe „kein Gewinn des Likud ohne Bedrohung“ lässt sich über die Läufe nicht sauber prüfen. Die Sicherheitslage liegt 2019 in fast allen Läufen über dem Stand 2015 (Mitte 46 gegen 33,7), der Bonus wirkt also überall ein wenig. Läufe mit hoher Lage am Wahltag sind meist die nach dem Überfall der Hamas, in denen die Regierung ohnehin verliert. Am Start wirkt ED nicht, die Startwahl bleibt gleich.
 
 Ergebnis. ED hebt den Likud 2019 um 2 bis 2,5 Sitze, 2020 und 2021 liegt er 2 bis 2,5 Sitze tiefer, 2022 und 2026 gleich, die Streuung wird größer. Das liegt im Bereich der Streuung zwischen zwei Messungen. Blue-White über 30 wird nicht häufiger. Vorschlag, ED nicht übernehmen, der Gewinn ist zu klein für eine neue Regel im Doc. Schalter bleibt aus.
+
+## Schritt 3, DX a (227, Kandidat im eigenen Milieu +2, eingeschaltet, Frage), Eichung und Messung (v241 gegen v236)
+
+Neue Eichung des Wahltags mit 227 in drei Runden (uebergabe/daten/eich/eich_wahltag_fuer_227_v1.json), die Startwahl verschiebt sich kaum (Likud vor der ersten Runde 23,91 gegen echt 23,76 %), danach wie geeicht.
+
+| Prüfung | v236 | v241 (227) | echt |
+| --- | --- | --- | --- |
+| Partei Gantz 2019a, 2020 (Mitte, allein und auf Listen) | 14,5, 14,5 | 20,5, 16,5 | Blau-Weiß 35, 33 |
+| Likud 2019a, 2020, 2021, 2022, 2026 | 31, 25, 25, 19, 21 | 30,5, 21, 20, 20, 19,3 | 35, 36, 30, 32, 27 |
+| Kulanu 2019a, 2020 | 8, 12 | 7,5, 12,5 | 4, im Likud |
+| Block rechts 2020 | 55 ok | 53 NEIN | 58 |
+| Block ab 61, Wahl bis Mitte 2018 | 3 | 4 ok | höchstens 7 |
+| Mittepartei über 30 | 1 | 1 | ab 4 |
+| nicht im Band | 8 | 9 | |
+| Dauer | 1165 s | 1010 s | |
+
+Ergebnis. 227 stärkt Kandidaten mit großem Heimatmilieu, vor allem Gantz (Säkulares Zentrum), um 2 bis 6 Sitze. Der Likud verliert 2020 und 2021 weitere 4 bis 5 Sitze, 2022 gleich. Die Richtung bei Gantz stimmt, beim Likud verschärft es Problem 6. Die Regel ist eine Behebung eines Versehens (das Doc lässt das Feld leer, der Code las 0). Vorschlag, 227 bleibt im Standard, weil sonst ein Kandidat zu Hause nicht besser dasteht als in einem fremden Milieu mit Verhältnis 0. Das Problem des Likud muss an seiner eigenen Ursache gelöst werden (Bindungsbruch, Frage EC, und der Absturz in einzelnen Läufen, siehe unten).
