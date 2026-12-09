@@ -2896,3 +2896,9 @@ Neu im Doc ist der Begriff Notlage. Bisher gibt es nur die Einheitsregierung im 
 Abschnitt Proteste, Partner mit dem Milieu als Zielmilieu. Suchen „werden unzufriedener, 2 je Woche“. Ersetzen „werden unzufriedener, 2 je Woche, je Protest höchstens 10 (S)“.
 
 Warum. Gemessen mit zufriedenheit_quellen.py über 36 Läufe bis Mitte 2018 (Standard v211). Proteste sind die größte Quelle von Abzügen bei den Partnern (86 Punkte je Lauf), vor den Kennzahlen (53). Partner auf Stufe 3 oder schlechter 30 in 17 Läufen, vorgezogene Wahl bis Mitte 2018 in 11 von 29 Läufen (rot). Dieselbe Überlegung wie bei 216, ein Anlass kostet einmal und nicht Woche für Woche, solange er dauert. Code kern/land.py (proteste).
+
+## Vorschlag DO, Eigenständigkeit auf einer Liste mit einem viel größeren Partner (Entscheidung offen, gebaut hinter Schalter, Standard aus, an mit KT_AN=liste_eigen, Wert S)
+
+Abschnitt Block 3, Summe der gemeinsamen Liste. Neuer Satz. „Auf einer Liste mit einem mindestens doppelt so großen Partner zahlt der kleinere Partner die Hälfte seines Werts der Eigenständigkeit (S), weil nach einer solchen Liste meist das Aufgehen im Großen folgt (Likud Beiteinu 2013, Kulanu 2019). Bei Anschluss und Fusion zählt sie wie bisher ganz“.
+
+Warum. Gemessen (uebergabe/diag/likud_liste_teile.py, Lauf 16, Juli 2019), Yisrael Beiteinu gewinnt mit dem Likud +25, weil die Hürde droht, die Eigenständigkeit kostet bei Listen nichts. Echt lehnte Kahlon im Februar 2019 an der Hürde eine Liste mit dem Likud ab. Code kern/vt/block3.py (summe), kern/listenereignis.py (einstellen).

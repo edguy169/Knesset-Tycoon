@@ -141,6 +141,7 @@ def ausschluss(p, andere):
 # weiter Abneigung und Ausschluss. Der Verdruss kommt wie bisher dazu. Schalter KT_AUS=liste_modell
 MODELL_FAKTOR = None; _MF = {}
 _LISTE_MODELL = "liste_modell" not in (_os.environ.get("KT_AUS") or "").split(",")   # 213 im Standard (Entscheidung DM), aus nur mit KT_AUS=liste_modell
+_LISTE_EIGEN = "liste_eigen" in (_os.environ.get("KT_AN") or "").split(","); EIGEN = {}   # Frage DO, Wert der Eigenständigkeit je Partei (setzt kern/listenereignis.py)
 def listenstimmen(L):
     if len(L) == 1: v = V[L[0]] * _verdruss_faktor(L); return v, {L[0]: v}
     eig = {p: V[p] * (1 - K('LISTE_AERGER', 2) * abneigung(p, [q for q in L if q != p])) * (1 - ausschluss(p, [q for q in L if q != p])) for p in L}   # auf einer Liste doppelt (S)
@@ -289,6 +290,10 @@ def summe(p, L, fraktion, listen_rest, spitze=None, voll=False):
         else:
             ohne = max([_kand((c,)) * bchance((c,), c) for c in CAND if LAGER[(p, c)]] + [0.0])
             s += (_kand(L) * bchance(L, leiter) - ohne) * (mit[tuple(L)] * anteil / 61 * 20) * 5 * tg(p, 1)
+    # Frage DO (Vorschlag, Standard aus, KT_AN=liste_eigen). Auf einer Liste mit einem mindestens doppelt so großen Partner zahlt der
+    # kleinere Partner die Hälfte seines Werts der Eigenständigkeit (wie bei Anschluss und Fusion, S). Vorbild Kulanu lehnte im Februar
+    # 2019 an der Hürde ab und ging erst nach der Wahl im Likud auf, Likud Beiteinu 2013
+    if _LISTE_EIGEN and EIGEN and INH_FAKTOR == 1.0 and p != leiter and V[leiter] >= 2 * V[p]: s -= 0.5 * EIGEN.get(p, 0.0)   # nicht bei Anschluss und Fusion, dort zählt sie schon
     # Spitze
     if leiter != p:
         s -= K('SPITZE', 20) * (1 - pfall(v_allein, p)) * (3 if CH[p]["typ"] == "Egoist" else tg(p, 1))
