@@ -524,6 +524,17 @@ def rotation_chance(erster, zweiter, combo, halter):
     return ch
 _V.ROT_CHANCE[0] = rotation_chance
 
+# Folgeauftrag zu v24, Punkt A (Behebung eines Fehlers, Entscheidung vom 4. Dezember 2026 durchgesetzt). Für den Ministerpräsidenten
+# zählen unzufriedene Partner nicht, weder beim Verlust noch bei der Chance noch beim Auflösen aus eigenem Recht. Er löst nur ohne
+# Mehrheit auf (nach 12 Wochen erfolgloser Suche) oder in der Ausnahme 186, und die gilt nur, wenn in dieser Legislatur ein Partner
+# von sich aus gegangen ist. In der Ausnahme kommt der Wert der breiteren Mehrheit zum gedeckelten Anreiz hinzu. Vorbild 2015 bis
+# Mai 2016, Netanyahu regierte mit 61 Sitzen und guten Umfragen und löste nicht auf, Dezember 2018 nach dem Austritt Liebermans
+# schon. Messschalter KT_AUS=aufloesung_a stellt den alten Stand her
+_A_NEU = "aufloesung_a" not in (os.environ.get("KT_AUS") or "").split(",")
+def _wahl0(s): return max([str(d) for d, x in s.chronik if x.startswith("Knessetwahl")] or [""])
+def _austritt_frei(s):
+    """Punkt A. Ist in dieser Legislatur ein Partner von sich aus ausgetreten (Austritt oder Bruch, kein Rauswurf)?"""
+    return getattr(s, "austritt_legislatur", None) == _wahl0(s)
 def neuwahlanreiz(s):
     """Neuwahlanreiz je Fraktion nach dem Doc (v337, 67). Gewinn sind die Sitze nach der letzten Umfrage minus die jetzigen
     je Sitz 5 mal Stimmengewicht, dazu die erwarteten Ämter danach, also Sitzanteil an 61 mal 20 mal Chance zu regieren,
@@ -590,7 +601,7 @@ def neuwahlanreiz(s):
         if f in koal and f != kopf: chance *= 0.5   # v337 (67) wer bricht, weiß nicht, ob man ihn danach noch nimmt (S)
         # v338 (Befund 101, Entscheidung vom 3. Dezember 2026) der Kopf hat am meisten zu verlieren, er rechnet wie ein brechender Partner nur mit der halben
         # Chance, danach wieder zu regieren und Ministerpräsident zu werden, außer seine Mehrheit wackelt ohnehin
-        kopf_risiko = 0.5 if (f == kopf and fest >= 61) else 1.0
+        kopf_risiko = 0.5 if (f == kopf and (mehrheit if _A_NEU else fest) >= 61) else 1.0   # Punkt A, für den Kopf zählt die Mehrheit
         chance *= kopf_risiko
         gewinn = (neu_s - n) * 5 * tg[2] + neu_s / 61 * 20 * chance * 5 * tg[1] + _wille(f, kopf) * chance
         # Entscheidung F (Folgeauftrag zu v11). Ein Tolerierer rechnet mit Ämtern nach einer Neuwahl nur, wenn er dann auch eintreten
@@ -616,7 +627,7 @@ def neuwahlanreiz(s):
             rot_ = getattr(s, "rotation", None)
             if rot_ and rot_.get("zweiter") == f and f != kopf: verlust += 4 * 5 * tg[1]   # v338 (Lücke 202) Posten des Wechsel-Ministerpräsidenten
             if mehrheit < 61: verlust = 0.0
-            elif f == kopf and fest < 61: verlust *= 0.5
+            elif f == kopf and fest < 61 and not _A_NEU: verlust *= 0.5   # Punkt A, für den Kopf nicht mehr
         # v338 (Befund 119, Entscheidung vom 4. Dezember 2026) der Ministerpräsident will Neuwahlen nur, wenn er keine Mehrheit mehr hat.
         # Er hat am meisten zu verlieren, auch gute Umfragen und unzufriedene Partner ändern daran nichts
         # v338 (Befund 124, Entscheidung 4.12.) ohne Mehrheit sucht er zuerst neue Partner, erst nach 12 Wochen erfolgloser
@@ -630,8 +641,10 @@ def neuwahlanreiz(s):
         # Verlust schon. Im ersten Jahr überwiegt der Verlust, im letzten nicht mehr. Schalter KT_AUS=neuwahl_breiter
         if f == kopf and mehrheit >= 61 and "neuwahl_breiter" not in _MIb_aus():
             ks_ = sum(sz.get(x, 0) for x in koal)
-            if ks_ <= 62 and s.regierung.get("erw_gescheitert") and lager_erw > ks_ and not s.regierung.get("minderheit"):
-                out[f] = (gewinn - verlust) * rest + _V.MINDERHEIT_KOSTEN * min(ERW_SITZE, lager_erw - ks_)
+            if ks_ <= 62 and s.regierung.get("erw_gescheitert") and lager_erw > ks_ and not s.regierung.get("minderheit") and (not _A_NEU or _austritt_frei(s)):
+                # Punkt A, der Wert der breiteren Mehrheit kommt zum gedeckelten Anreiz hinzu und ersetzt den Deckel nicht
+                _roh = (gewinn - verlust) * rest
+                out[f] = (min(0.0, _roh) if _A_NEU else _roh) + _V.MINDERHEIT_KOSTEN * min(ERW_SITZE, lager_erw - ks_)
                 s.anreiz_breiter = out[f]; continue
         if f == kopf and (mehrheit >= 61 or (s.datum - seit_).days < 84): out[f] = min(0.0, (gewinn - verlust) * rest); continue
         out[f] = (gewinn - verlust) * rest
@@ -953,6 +966,7 @@ def woche(s, neuwahl):
     for q in list(s.zufrieden):
         if stufe(s.zufrieden[q], _V.CH[q]["typ"]) == 4:
             s.regierung["koalition"] = tuple(x for x in s.regierung["koalition"] if x != q); del s.zufrieden[q]
+            s.austritt_legislatur = _wahl0(s)   # Punkt A, ein Partner ist von sich aus gegangen
             s.melde(f"{q} verlässt die Koalition"); ressorts_neu(s, q, sz)   # v338 (Lücke 120)
             from . import politiker as _PO; _PO.aemter(s)
             if sum(sz[x] for x in s.regierung["koalition"]) < 61 and not wahlpause:
@@ -1060,13 +1074,14 @@ def woche(s, neuwahl):
             if s.anreiz.get(q, 0) > 10 and q in s.zufrieden and sum(sz.get(x, 0) for x in koal) >= 61 and sum(sz.get(x, 0) for x in koal if x != q) < 61:
                 treu = [x for x in koal if x != q and s.anreiz.get(x, 0) <= 10]
                 s.regierung["koalition"] = tuple(x for x in koal if x != q); del s.zufrieden[q]
-                s.melde(f"{q} verlässt die Koalition, um Neuwahlen zu erzwingen"); ressorts_neu(s, q, sz)
+                s.melde(f"{q} verlässt die Koalition, um Neuwahlen zu erzwingen"); ressorts_neu(s, q, sz); s.austritt_legislatur = _wahl0(s)
                 _bruch_folgen(s, q, treu)
                 from . import politiker as _PO; _PO.aemter(s)
                 koal = s.regierung["koalition"]; break
         # v337 (H) Auflösung durch den Ministerpräsidenten bei wackelnder Mehrheit
         # wackelnd heißt, ohne die Partner auf Stufe 3 oder 4 gibt es keine Mehrheit mehr (Doc Neuwahlanreiz)
         wackelt = sum(sz.get(x, 0) for x in koal if x == koal[0] or x not in s.zufrieden or stufe(s.zufrieden[x], _V.CH[x]["typ"]) < 3) < 61
+        if _A_NEU: wackelt = sum(sz.get(x, 0) for x in koal) < 61   # Punkt A, der Kopf löst aus eigenem Recht nur ohne Mehrheit auf
         _schon = bool(getattr(s, "neuwahl_ab", None)) and s.neuwahl_ab[1] == s.termine.get("knesset")   # die Neuwahl ist schon beschlossen
         _breiter = s.anreiz.get(koal[0], 0) > 10 and getattr(s, "anreiz_breiter", None) == s.anreiz.get(koal[0]) and "neuwahl_breiter" not in _MIb_aus() and not _schon   # 186 (CO b)
         if (wackelt or _breiter) and s.anreiz.get(koal[0], 0) > 10:
@@ -1098,6 +1113,7 @@ def woche(s, neuwahl):
             brecher = [x for x in koal[1:] if stufe(s.zufrieden.get(x, 60.0), _V.CH[x]["typ"]) < 3 and anreiz.get(x, 0) > 10]
             treu = [x for x in koal if x not in brecher and (x == koal[0] or anreiz.get(x, 0) <= 10)]
             for b in brecher: _bruch_folgen(s, b, treu)
+            if brecher: s.austritt_legislatur = _wahl0(s)   # Punkt A, Bruch zählt als Gehen aus eigenem Willen
             # v338 (Lücke 261) vor dem Wechsel wird der Zweite bis zur Wahl Ministerpräsident, außer die Ablehnung kommt von ihm
             rot_ = getattr(s, "rotation", None); nein_p = [x for x in koal[1:] if not (stufe(s.zufrieden.get(x, 60.0), _V.CH[x]["typ"]) < 3 and anreiz.get(x, 0) <= 10)]
             _aufloesung(s, rot_["zweiter"] if (rot_ and rot_["zweiter"] in nein_p) else (brecher[0] if brecher else None))

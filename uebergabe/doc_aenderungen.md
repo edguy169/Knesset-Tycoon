@@ -2902,3 +2902,15 @@ Warum. Gemessen mit zufriedenheit_quellen.py über 36 Läufe bis Mitte 2018 (Sta
 Abschnitt Block 3, Summe der gemeinsamen Liste. Neuer Satz. „Auf einer Liste mit einem mindestens doppelt so großen Partner zahlt der kleinere Partner die Hälfte seines Werts der Eigenständigkeit (S), weil nach einer solchen Liste meist das Aufgehen im Großen folgt (Likud Beiteinu 2013, Kulanu 2019). Bei Anschluss und Fusion zählt sie wie bisher ganz“.
 
 Warum. Gemessen (uebergabe/diag/likud_liste_teile.py, Lauf 16, Juli 2019), Yisrael Beiteinu gewinnt mit dem Likud +25, weil die Hürde droht, die Eigenständigkeit kostet bei Listen nichts. Echt lehnte Kahlon im Februar 2019 an der Hürde eine Liste mit dem Likud ab. Code kern/vt/block3.py (summe), kern/listenereignis.py (einstellen).
+
+## 217 Auflösung durch den Ministerpräsidenten nach der Entscheidung vom 4. Dezember (Folgeauftrag zu v24, Punkt A, Behebung eines Fehlers, im Standard, Messschalter KT_AUS=aufloesung_a)
+
+Der Code widersprach der Entscheidung vom 4. Dezember 2026. Unzufriedene Partner auf Stufe 3 halbierten für den Ministerpräsidenten den Verlust und hoben die halbe Chance auf, er löste bei wackelnder Mehrheit selbst auf, und die Ausnahme 186 galt schon nach einer gescheiterten Erweiterung mit 61 Sitzen (2015 ab Ende 2015), dort ohne Deckel. So entstanden Anreize von 151 und 155 bei einer Schwelle von 10 (Bericht v24, Läufe 13 und 18).
+
+Abschnitt Neuwahlanreiz. Zeile wackelnde Mehrheit, Suchen „zählt der Verlust für den Kopf nur halb (S), weil die Regierung dann wahrscheinlich ohnehin nicht bis zum Ende hält“. Ersetzen „zählt der Verlust für die Partner wie bisher, für den Kopf nicht anders als sonst, für ihn zählen unzufriedene Partner gar nicht (Entscheidung vom 4. Dezember 2026, durchgesetzt im Folgeauftrag zu v24)“.
+Zeile Schwelle, Suchen „außer seine Mehrheit wackelt ohnehin“. Ersetzen „außer seine Regierung hat keine Mehrheit mehr“.
+Zeile Kopf, Suchen „Bei wackelnder Mehrheit löst er auch selbst auf, mit Zustimmung des Präsidenten“. Ersetzen „Ohne Mehrheit (nach 12 Wochen erfolgloser Suche) und in der Ausnahme 186 löst er auch selbst auf, mit Zustimmung des Präsidenten“.
+Wege zur vorgezogenen Neuwahl, Zeile Auflösung durch den Ministerpräsidenten, Suchen „bei wackelnder Mehrheit (siehe Neuwahlanreiz)“. Ersetzen „ohne Mehrheit oder in der Ausnahme 186 (siehe Neuwahlanreiz)“.
+Zu 186 anfügen „Die Ausnahme gilt nur, wenn in dieser Legislatur ein Partner von sich aus gegangen ist (Austritt auf Stufe 4, Austritt, um Neuwahlen zu erzwingen, oder Bruch bei der Bestätigung, kein Rauswurf). Der Wert der breiteren Mehrheit kommt zum gedeckelten Anreiz hinzu, er ersetzt den Deckel nicht“.
+
+Ein Rauswurf, nach dem die Mehrheit fehlt, geht danach nur noch über die Nachverhandlung mit mindestens +10, weil der Anreiz des Ministerpräsidenten mit Mehrheit höchstens 0 ist und „Neuwahl gewollt“ damit nicht mehr greift (von selbst, kein eigener Code). Code kern/koalition.py (neuwahlanreiz, _austritt_frei, Austritte, Auflösung).

@@ -158,6 +158,7 @@ def verhaeltnis(m, a, p, anpassen=True):
     return sum(w) / len(w) if w else 0.0   # Partei ohne Zielmilieu (Neugründung ohne Milieu)
 
 
+_FANG = [None]   # Messung im Verlaufstest, dict setzen, dann hält _gleichgewicht die Anteile je Partei und Stützstelle fest
 _REL_G = {}   # Laufzeit, Verhältnis der Gruppen zu den Parteien je Datenstand (siehe _rest)
 _WTS_CACHE = []
 W_MITTE = [True]
@@ -647,6 +648,8 @@ class Modell:
         wf = V["wts"].reshape(G, Fz, 243).sum(-1)
         x_ = np.ascontiguousarray(pw_).reshape(G, Pn, Fz, 243).sum(-1).transpose(0, 2, 1)   # (G,F,P)
         share_PF = np.where(wf[:, :, None] > 0, x_ / np.where(wf > 0, wf, 1.0)[:, :, None], 0.0)
+        if _FANG[0] is not None and V["wts"].shape[1] > 1:   # nur Messung (Verlaufstest, Wählerwanderung je Stützstelle), sonst nichts
+            for g_, gr_ in enumerate(GRUPPEN_): _FANG[0][tuple(gr_)] = (pw_[g_].copy(), V["wts"][g_].copy(), list(PARTEIEN[:Pn]))
         return dict(share_L=share_L, share_P=share_P, verf=verf, B=B, it=it + 1, share_PF=share_PF)
 
     def rechne(self, P):

@@ -1,5 +1,6 @@
 """Verlaufstest, ein Lauf bis Ende 2026. Schreibt die Sitze nach Umfrage an den echten Wahltagen und Ereignisse als JSON."""
 import sys, os, json, datetime
+import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 from kern import spiel, waehler as W, wahl
 D = datetime.date
@@ -88,7 +89,7 @@ def main(sw):
         except Exception: pass
         return r_
     _Bm.ereignis = _er_mess
-    gescheitert = []; wtag = []; unter = []; bilanz = []; gruende = []; paare = []; staerke = []; nw = 0; milieu_wahl = []
+    gescheitert = []; wtag = []; unter = []; bilanz = []; gruende = []; paare = []; staerke = []; nw = 0; milieu_wahl = []; anteile_wahl = []; kennzahlen_wahl = []; _wander = [None]
     bel = []
     # Herkunft neuer Chefs und Minderheitsregierungen (Folgeauftrag zu v11, Punkte 0 und F)
     from kern import politiker as _POh
@@ -146,6 +147,34 @@ def main(sw):
                 _tm = sum(d_.get(_m, 0.0) for d_ in _wm0.values()) or 1.0
                 _mw[_m] = {L_: round(100 * d_.get(_m, 0.0) / _tm, 1) for L_, d_ in _wm0.items() if d_.get(_m, 0.0) / _tm >= 0.01}
             milieu_wahl.append([str(s.datum), _mw])
+            # Folgeauftrag zu v24, Punkt 0 (nur Kennzahlen). Anteile je Liste (für den Pedersen-Index), Wahlbeteiligung jüdisch und
+            # arabisch und als Untergrenze für Wechsel einzelner Wähler der Anteil, der sich je Stützstelle mindestens verschoben hat
+            try:
+                _MMk = sys.modules["kern.modell"]; _D = W.M.D
+                anteile_wahl.append([str(s.datum), {L_: round(100 * x_, 3) for L_, x_ in (getattr(s, "wahl_anteile", None) or {}).items()}])
+                _nat = {m_: sum(r_["wb"] * r_["anteile"][m_] for r_ in _D["regionen"].values()) for m_ in W.MIL}
+                _MMk._FANG[0] = {}; W.anteile_land(); _cap = _MMk._FANG[0]; _MMk._FANG[0] = None
+                _bj = W.M.region({m_: x_ for m_, x_ in _nat.items() if m_ not in ("Arabische Bürger", "Drusen")})[1]
+                _ba = W.M.region({"Arabische Bürger": _nat["Arabische Bürger"]})[1]
+                _gw = {tuple(g_): _nat[g_[0]] * _D["anteile"][g_[0]].get(g_[1], 0.0) * _D["beteiligung"][g_[0]].get(g_[1], 1.0) for g_ in _cap}
+                _vert = {}
+                for g_, (pw_, wts_, ps_) in _cap.items():
+                    tot_ = pw_.sum(0); _vert[g_] = (dict(zip(ps_, pw_ / np.where(tot_ > 0, tot_, 1.0))), wts_)
+                _ub = None
+                if _wander[0] is not None:
+                    num_ = den_ = 0.0
+                    for g_, (d1_, w1_) in _vert.items():
+                        if g_ not in _wander[0]: continue
+                        d0_, w0_ = _wander[0][g_]
+                        if len(w0_) != len(w1_): continue
+                        z_ = np.zeros(len(w1_))
+                        for p_ in set(d0_) | set(d1_): z_ += np.abs(d1_.get(p_, 0.0) - d0_.get(p_, 0.0))
+                        wg_ = _gw.get(g_, 0.0) * w1_ / max(w1_.sum(), 1e-12)
+                        num_ += float((0.5 * z_ * wg_).sum()); den_ += float(wg_.sum())
+                    _ub = round(100 * num_ / den_, 2) if den_ else None
+                _wander[0] = _vert
+                kennzahlen_wahl.append([str(s.datum), dict(beteiligung_juedisch=round(100 * _bj, 1), beteiligung_arabisch=round(100 * _ba, 1), untergrenze_wechsel=_ub)])
+            except Exception as _e: kennzahlen_wahl.append([str(s.datum), dict(fehler=repr(_e)[:200])])
             nw = wz; wm = getattr(s, "wahl_anteile", None) or {}   # gezähltes Ergebnis mit dem Zufall am Wahltag
             # Folgeauftrag zu v22 (BL, von Pascal entschieden). Der Stichtag April 2019 wird an der ersten Knessetwahl 2019 gemessen, mit
             # dem gezählten Ergebnis. Seit dem Wahltermin nach Gesetz (156) läuft im April 2019 meist kein Wahlkampf. Gibt es 2019
@@ -263,7 +292,7 @@ def main(sw):
     res["wahl_ergebnisse"] = [x[0] + " " + x[1][:400] for x in s.chronik if x[1].startswith("Knessetwahl ")]
     res["spaltungen"] = [x[0] + " " + x[1] for x in s.chronik if "spaltet sich ab" in x[1] or "gründet" in x[1] or "Streit um die Richtung" in x[1]]
     res["likud_struktur"] = [x[0] + " " + x[1][:90] for x in s.chronik if "Likud" in x[1] and any(k in x[1] for k in ("schließt sich", "fusioniert", "verzichtet", "löst sich auf", "stürzt", "Richtung"))]
-    res["milieu_wahl"] = milieu_wahl
+    res["milieu_wahl"] = milieu_wahl; res["anteile_wahl"] = anteile_wahl; res["kennzahlen_wahl"] = kennzahlen_wahl
     res["milieu_listen"] = {m: sorted(((L, round(d.get(m, 0) / 1000)) for L, d in (getattr(s, "wahl_milieu", {}) or {}).items()), key=lambda z: -z[1])[:4]
                             for m in ("Säkulares Zentrum", "Säkulare Peripherie", "Traditionelle", "Nationalreligiöse", "Ultraorthodoxe", "Russischsprachige", "Arabische Bürger")}
     import time as _t; res["rechenzeit"] = round(_t.process_time(), 1)   # Rechenzeit des Laufs ohne Wartezeit, trennt den Code von der Last der Maschine
