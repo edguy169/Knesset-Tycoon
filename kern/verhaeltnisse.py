@@ -25,7 +25,7 @@ def _anwenden(s):
             if MM.VERHAELTNIS[(m, n)] != v:
                 MM.VERHAELTNIS[(m, n)] = v; neu_ = True
                 if m in MM.REL_MIL and n in MM.REL_MIL[m]: MM.REL_MIL[m][n] = v
-                if m in A.REL and n in A.REL[m]: A.REL[m][n] = v
+                if m in A.REL and n in A.REL[m]: A.REL[m][n] = v; A.REL_GEN[0] += 1   # Laufzeit, Zwischenspeicher in block3 verfällt
     if neu_: W.setze_listen(getattr(s, "listen", None) or W._START_LISTEN); A.wr_leeren()
 
 def schieben(s, paare, d):

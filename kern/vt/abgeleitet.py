@@ -4,6 +4,7 @@ import json, math
 D = json.load(open(_DATEN + "/daten.json", encoding="utf-8"))
 G = json.load(open(_DATEN + "/gesetze.json", encoding="utf-8"))
 POS, ST, TYP, ZIEL, KI, KI_MIL, REL = D["POS"], D["ST"], D["TYP"], D["ZIEL"], D["KI"], D["KI_MIL"], D["REL"]
+REL_GEN = [0]   # Laufzeit, zählt jede Änderung an REL (kern/verhaeltnisse.py), damit Zwischenspeicher wissen, wann sie verfallen
 # v338 (Lücke 204, Doc Haltung der Parteien zu den Kerninteressen) das Doc schreibt + dafür und − dagegen. Bei Gesetzen mit Stufen
 # rechnet der Code mit der Richtung auf der Stufenleiter. Bei diesen sechs steht „dafür" (Pflicht, mehr Zivilehe, mehr Verkehr,
 # Aufsicht ja, Gesetz ja, Zivildienst ja) auf dem kleineren Index, die Vorzeichen werden beim Laden umgedreht. Das Wählermodell

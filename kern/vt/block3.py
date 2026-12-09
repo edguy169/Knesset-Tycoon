@@ -51,9 +51,18 @@ def sd(v, p=None):
 HUERDE = 3.25
 ALPHA = K('ALPHA', 0.05); MOBIL = K('MOBIL', 0.03)
 
+import abgeleitet as _Ab
+_LWC = {}
 def lagerwert(p, q):
     a, b = WZ[WZK[p]], WZ[WZK[q]]
-    return sum(a[m] * b[n] * REL[m][n] for m in MIL for n in MIL)
+    # Laufzeit: je Paar der Wählermischungen und Stand von REL einmal gerechnet. Die Mischungen werden im Spiel immer als neues
+    # Wörterbuch gesetzt, der Speicher hält sie fest und vergleicht sie mit is (gleiches Ergebnis)
+    k_ = (WZK[p], WZK[q]); e_ = _LWC.get(k_)
+    if e_ is not None and e_[0] is a and e_[1] is b and e_[2] == _Ab.REL_GEN[0]: return e_[3]
+    v_ = sum(a[m] * b[n] * REL[m][n] for m in MIL for n in MIL)
+    if len(_LWC) > 4000: _LWC.clear()
+    _LWC[k_] = (a, b, _Ab.REL_GEN[0], v_)
+    return v_
 def bw(p, q):
     if p == q: return 100
     d, k = achsabstand(p, q)
