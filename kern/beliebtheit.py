@@ -38,6 +38,7 @@ def _laune_schnitt(s):
 # die regiert wird (Laune unter 0), ohne Amt kehrt sie zurück. Das Wählermodell liest den Versatz je Milieu (kern/modell.py, BEL_OFF).
 # Schalter KT_AUS=beliebtheit_milieu
 BEL_MILIEU_AN = "beliebtheit_milieu" not in (_os_r.environ.get("KT_AUS") or "").split(",")
+VERHASST_MILIEU = "verhasst_milieu" in (_os_r.environ.get("KT_AN") or "").split(",")   # Frage EB, Standard aus
 def _laune_milieu(s):
     from . import milieus
     L = milieus.laune(s); out = {}
@@ -152,7 +153,13 @@ def koalition_verhasst(s):
         for q in koal:
             if q == f: continue
             if any(A.REL[m].get(z, 0) <= -2 for m in A.ZIEL.get(p, []) for z in A.ZIEL.get(_V.HAUPT[q], [])):
-                stoss(ch, -10); break
+                if VERHASST_MILIEU and BEL_MILIEU_AN:
+                    # Frage EB (Folgeauftrag 2 zu v25, Punkt 2, Vorschlag, Standard aus, an mit KT_AN=verhasst_milieu). Derselbe Grundsatz
+                    # wie 230, der Abzug von 10 gilt nur in den Milieus, die ein Zielmilieu des Partners mit −2 sehen, über den Versatz
+                    for m in W.MIL:
+                        if any(A.REL.get(m, {}).get(z, 0) <= -2 for z in A.ZIEL.get(_V.HAUPT[q], [])): stoss_milieu(ch, m, -10)
+                else: stoss(ch, -10)
+                break
 
 MINISTER_STOSS = 20.0   # (S) Punkte Ansehen je voller Stufe Druck einer Kennzahl seines Ressorts
 def ministerbilanz(s):

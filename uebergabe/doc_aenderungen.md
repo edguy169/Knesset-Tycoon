@@ -3000,7 +3000,7 @@ Abschnitt Beliebtheit, Anlässe. Suchen „der Milieus im Schnitt (nach Größe 
 
 Warum. Entscheidung von Pascal, Regieren wird weder belohnt noch bestraft, es polarisiert. Vorher verschoben Regierungsbilanz und Abnutzung den Landeswert, Netanyahu sank auch bei den Traditionellen, wenn sich das Säkulare Zentrum ärgerte, und verlor bis 2025 überall 10 Punkte. Keine Sonderregel für den Likud. Code kern/beliebtheit.py (stoss_milieu, _laune_milieu), kern/modell.py (BEL_OFF).
 
-## Frage EB, Abzug −10 bei einer Koalition mit einem verhassten Partner nur in den Milieus, die ihn hassen (Folgeauftrag 2 zu v25, Punkt 2, nicht gebaut)
+## Frage EB, Abzug −10 bei einer Koalition mit einem verhassten Partner nur in den Milieus, die ihn hassen (Folgeauftrag 2 zu v25, Punkt 2, gebaut hinter Schalter, Standard aus, an mit KT_AN=verhasst_milieu, Auslöser wie bisher, Code kern/beliebtheit.py koalition_verhasst)
 
 Heute (kern/beliebtheit.py, koalition_verhasst) verliert der Chef 10 Punkte im Landeswert, wenn eines seiner Zielmilieus ein Zielmilieu des Partners mit −2 sieht. Vorschlag, derselbe Grundsatz wie 230, der Abzug gilt nur in den Milieus, die den Partner mit −2 sehen (über den Versatz je Milieu), in den übrigen nicht. Vorbild Bennett 2021, er verlor bei den Nationalreligiösen und Traditionellen wegen Ra'am, nicht im Säkularen Zentrum.
 
