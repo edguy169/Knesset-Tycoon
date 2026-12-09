@@ -3044,8 +3044,16 @@ Abschnitt Beliebtheit, Zeile zur Koalition mit einer verhassten Partei. Anfügen
 
 Abschnitt Wahlentscheidung, Zeile Kandidatenorientierung. Suchen „„Einer von uns“ (+0,4) gilt voll“. Ersetzen „„Einer von uns“ (0, geeicht, Wert der Eichung in daten/final_v2.json) gilt voll“. Warum, die Eichung ist der Maßstab. Gemessen mit 0,4 und eigener Eichung (v242), Feiglin gewinnt nichts, zwei Kennzahlen mehr außerhalb des Bands. Code unverändert (zeta 0), KT_ZETA bleibt als Messwert.
 
-## 227 und 231 Nachtrag (Entscheidung von Pascal im Folgeauftrag zu v26, ja, IM STANDARD, im Paket mit 232 neu geeicht)
+## 231 Nachtrag (Entscheidung von Pascal im Folgeauftrag zu v26, ja, IM STANDARD 0,05, Messwert KT_HAMAS_A)
 
-227 an (Messschalter KT_AUS=rel_eigen), 231 an (0,05, Messwert KT_HAMAS_A). Eichung des Wahltags für das Paket 227, 231, 232, 233 neu in drei Runden, abgelegt unter uebergabe/daten/eich/eich_wahltag_fuer_paket_v27_v1.json.
+Text wie unter 231. Eichung des Wahltags bleibt die von 214 und 215.
+
+## 227 Nachtrag (Entscheidung von Pascal im Folgeauftrag zu v26, ja im Paket, gemessen v249, bleibt AUS, Problemliste)
+
+Im Paket mit 231, 232 und 233 und eigener Eichung (drei Runden, uebergabe/daten/eich/eich_wahltag_fuer_paket_v27_v1.json) kippt der Block der Startwahl wieder (63 in 3 Läufen) und die feste Prüfung test_richtung wird rot (kompromisslose Nationalreligiöse, Jüdisches Heim 46 vor Tkuma 34, Bennett bekommt im eigenen Milieu +20). Die Prüfung rechnet ohne Ausgangswert, die Eichung löst das nicht. Nach der Entscheidung bleibt 227 aus (an mit KT_AN=rel_eigen). Kein Doc-Text.
 
 ## Frage ED Nachtrag (Entscheidung von Pascal im Folgeauftrag zu v26, nein, bleibt aus, Problemliste)
+
+## Frage EE, Haftung für das eigene Versprechen (Folgeauftrag zu v26, Punkt 2 c, neuer Mechanismus, Standard aus, an mit KT_AN=versprechen_haftung, Stärke KT_VERS_PUNKTE, Wert S)
+
+Abschnitt Laune und Tempo, Tabelle der Auslöser, neue Zeile hinter „schlechte Kennzahl im Bereich eines Ressorts“. „schlechte Kennzahl, die eine Regierungspartei zu ihrem Versprechen gemacht hat (eines ihrer Prioritätsgesetze verbessert sie) | Stärke mal Verschlechterung des Drucks seit dem Eintritt in die Regierung mal Gewicht der Kennzahl im Milieu | Ergebnis | diese Partei, wie der Halter des ganzen Ressorts“. Warum, Kulanu verliert im Spiel für die Wohnkosten praktisch nichts (Haftung etwa 0,1 Punkte, weil Kulanu Bau nie hält und nur ein Drittel über Finanzen trägt), echt scheiterte Kahlon an seinem Hauptversprechen und Kulanu fiel von 7,5 auf 3,5 %. Code kern/milieus.py (versprechen_haftung).
