@@ -162,3 +162,35 @@ Ursache. Nach dem Doc (Pokern) verlangt ein Partner die Rotation nur, wenn es oh
 | Dauer | 1165 s | 1100 s | |
 
 Ergebnis. EC hält den Likud nach 2019 deutlich stabiler, der untere Rand 2022 steigt von 11,6 auf 15,5 Sitze. Dafür werden die Regierungen zu stabil, weniger Wahlen, kaum noch Regierungen ohne Likud, zwei feste Kennzahlen kippen auf NEIN. EC bleibt aus. Frage EC bleibt offen, Vorschlag im Abschnitt Fragen am Ende.
+
+## Schritt 2, DZ (226, Verdruss im Wert einer gemeinsamen Liste, im Standard)
+
+Kein neuer Doc-Text nötig. Das Doc verlangt es schon (Summe eines Bündnisses, Zeile Sitze, „zuzüglich der Wirkung auf den Verdruss“), der Code rechnete ohne. Eintrag doc_aenderungen 226. Einzeln gemessen v238 gegen v236 (beide Themenanteil 0,20, ohne 227).
+
+| Prüfung | v236 | v238 (226) | echt |
+| --- | --- | --- | --- |
+| Angebote Hadash mit mindestens zwei arabischen Parteien, davon zustande | 71, 14 | 75, 33 | |
+| Nein von Hadash bei solchen Angeboten | 32 | 25 | |
+| Vereinte Liste nach dem Zerfall wieder ganz zusammen (Läufe) | 5 | 1 | September 2019 und 2020 |
+| Arabische Listen je Wahl ab 2019 | 2,13 | 2,02 | 2019a 2, 2019b und 2020 1, 2021 2, 2022 3 |
+| Ra'am tritt 2020 bis 2022 ohne Hadash an (Läufe) | 8 | 8 | 2021 |
+| Ra'am ab 2019 einmal allein (Läufe) | 14 | 5 | 2021 und 2022 |
+| Ra'am bei der Wahl 2026 ohne Sitz | 14 | 5 | 2022 mit 5 Sitzen |
+| Arabische Sitze 2020, 2021, 2022 (Mitte) | 12, 13, 14 | 12, 13, 14 | 15, 10, 10 |
+| Likud 2020, 2021, 2022, 2026 | 25, 25, 19, 21 | 24, 24, 16,4, 16,5 | 36, 30, 32, 27 |
+| Rotation, Regierung ohne Likud | 6, 5 | 9, 6 | |
+| nicht im Band | 8 | 8 | |
+| Dauer | 1165 s | 1046 s | |
+
+Gegenproben. Gemeinsame Listen mit Hadash kommen mehr als doppelt so oft zustande, Ra'am 2026 ohne Sitz wird seltener (14 auf 5), ein Ra'am ohne Hadash 2021 bleibt möglich (8 Läufe). Verfehlt ist die volle Wiedervereinigung der vier Parteien, sie wird seltener (5 auf 1), weil jetzt meist eine Liste aus drei Parteien bestehen bleibt und Ra'am dann selten allein ist. Die arabischen Sitze ändern sich nicht. Der Likud 2022 und 2026 sinkt, das liegt nicht an den arabischen Listen (der Block rechts 2022 53 auf 52,5), ich sehe es als Streuung zwischen zwei Messungen mit 36 Läufen und prüfe es in der Gesamtmessung. 226 bleibt nach deiner Entscheidung im Standard.
+
+## Folgeauftrag 2 zu v25, Punkt 2, Gegenproben aus der neuen Aufzeichnung (v238, uebergabe/diag/beliebtheit_mp.py, Versatz je Milieu gegen den Landeswert)
+
+| Netanyahu | Zentrum | Peripherie | Traditionelle | Nationalreligiöse | Ultraorthodoxe | Russischsprachige | Arabische Bürger |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 2016 | −1,3 | +0,6 | −0,3 | +0,8 | −0,4 | +1,3 | −1,9 |
+| 2019 | −4,9 | +0,6 | −0,4 | +1,0 | −1,1 | +1,1 | −5,6 |
+| 2022 | −9,1 | −0,1 | −2,6 | −0,5 | −3,3 | +0,8 | −10,8 |
+| 2026 | −13,8 | −2,2 | −5,2 | −3,5 | −6,5 | −2,4 | −16,1 |
+
+Netanyahu wird im Zentrum und bei den arabischen Bürgern unbeliebt, in Peripherie, Nationalreligiösen und Russischsprachigen hält er sich bis 2021, Gegenprobe erfüllt. Bei den Traditionellen liegt er leicht im Minus, weil deren Laune mit der Regierung meist unter 0 liegt (Teuerung, Wohnen). Ab 2022 sinkt er auch bei den eigenen Leuten, das ist der Überfall der Hamas, der im Spiel zu früh kommt (Problemliste). Bennett regiert nur in 2 von 36 Läufen, bei den Nationalreligiösen fällt sein Versatz von −0,9 auf −2,8, die Richtung stimmt, die Zahl ist zu klein für ein Urteil.
