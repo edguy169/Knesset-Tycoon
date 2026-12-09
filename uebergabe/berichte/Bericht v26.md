@@ -285,3 +285,27 @@ v243 hat alles aus diesem Auftrag zusammen, mit 227 und seiner Eichung. Die Prü
 ## Schritt 7, zweite Gesamtmessung (v246, ohne 227, mit 231)
 
 Feste Tests am Stand v246 alle 12 grün (uebergabe/daten/feste_v246). Im Verlaufstest kippt jetzt die Prüfung der Startwahl (Wahlabsicht eine Woche nach der Wahl, Mittel rechts 48,94, Anspruch mindestens 49, vorher 49,03). Ursache ist ein Lauf (5), der mit dem langsameren Aufbau der Hamas in der Woche nach der Wahl anders weiterläuft (Likud 26 auf 22), die Startwahl selbst ist gleich. Die Prüfung hat damit einen Rand von 0,03 und kippt bei fast jeder Änderung, die schon in den ersten Wochen wirkt. Nach der Regel bleibt 231 aus (Frage). Dritte Gesamtmessung ohne 227 und 231 läuft (v247), danach feste Tests, EB und EC am Endstand.
+
+## Schritt 7, Endstand (v247, Standard 224, 225, 226, 229, 230, Eichung 214/215)
+
+| Prüfung | v222 (Ausgang) | v247 (Endstand) | Anspruch |
+| --- | --- | --- | --- |
+| Startwahl (Block, Wahlabsicht) | ok | ok, gleich | ok |
+| Block ab 61, Wahl bis Mitte 2018 | 8 von 29 NEIN | 3 von 29 ok | höchstens 7 |
+| Rotation | 23 | 5 ok | |
+| Regierung ohne Likud | 13 | 6 ok | |
+| Läufe mit 2 und mehr Wahlen 2019 bis 2022 | 19 | 6 NEIN | 5 Wahlen |
+| Wahlen 2015 bis 2026 (Mitte) | | 4,5 NEIN | 7 |
+| Mittepartei über 30 | 0 NEIN | 0 NEIN | ab 4 |
+| Likud 2019a, 2020, 2021, 2022, 2026 | | 31, 24, 24, 17, 14 | 35, 36, 30, 32, 27 |
+| Likud in einem Halbjahr unter 10 Sitzen | | 17 von 36 | nichts Absurdes |
+| Likud schließt sich einer anderen Partei an | | 5 von 36 | nichts Absurdes |
+| Zehut im Land, bei den Russischsprachigen, in der Peripherie | 1,89, 8,35, 10,2 % (Themenanteil 0,20, v236) | 1,06, 4,45, 5,4 % | höchstens etwa 5 % |
+| Arabische Listen je Wahl ab 2019, Ra'am 2026 ohne Sitz | | 2,02, 5 von 21 | |
+| Überfall der Hamas 2021 und 2022 | | 23 von 25 | echt Oktober 2023 |
+| nicht im Band | 9 | 8 | |
+| Dauer | 1268 s | 1047 s ok | unter 1200 |
+
+Feste Tests am Endstand siehe unten. Die Messungen zwischen zwei Ständen streuen beim Likud um 2 bis 4 Sitze, Prüfungen am Rand kippen schon bei einer Änderung in einem einzigen Lauf (227 und 231). Das bleibt bei 36 Läufen so.
+
+Feste Tests am Endstand v247 alle 12 grün (uebergabe/daten/feste_v247).
