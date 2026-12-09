@@ -118,3 +118,21 @@ Mit 400 trifft Kulanu 2018 und den Wahlkreis der Entwicklungsstädte, der Likud 
 Echt kam das Patt im April 2019 auch daher, dass rechts rund 6 % der Stimmen an der Hürde verloren gingen (Neue Rechte 3,22 %, Zehut 2,74 %). Im Spiel gehen rechts an der ersten Wahl 2019 in der Mitte 0,0 % verloren (v250, v252). Zehut tritt in allen 36 Läufen allein an und bleibt unter der Hürde (etwa 1 %, nach DY so gewollt). Die Partei Bennett gibt es an der ersten Wahl 2019 nur in 2 von 36 Läufen (v252).
 
 Ursache gefunden, Fehler im Code (235). Bennett will das Jüdische Heim zu den Russischsprachigen öffnen, die Mitglieder blockieren, er wartet nach 192 mit dem Abgang bis in die letzten 2 Wochen vor dem Ereignis Listen. Der Streit um die Richtung wird aber nur alle 4 Wochen geprüft. In Lauf 3 kam die letzte Prüfung 2,1 Wochen vor dem Ereignis Listen, die nächste erst danach, er ging nie. Behoben, er geht jetzt bei der letzten Prüfung vor dem Ereignis Listen (doc_aenderungen 235, Schalter KT_AUS=richtung_letzte). Probe Lauf 3, Bennett geht am 1. Juli 2019, Partei Bennett holt an der Wahl 11 Sitze (echt 0, Neue Rechte 3,22 %). Messung des Standards mit 235 (v253) und mit EE 400 (v254) läuft.
+
+### Messung 235 (v253, Standard mit 235, gegen v250)
+
+Feste Tests 12 von 12 grün (uebergabe/daten/feste_v253), test_neue_rechte eingeschlossen. Startwahl ok.
+
+| Prüfung | v250 | v253 (235) | echt |
+| --- | --- | --- | --- |
+| Partei Bennett an der ersten Wahl 2019 | 2 von 36 | 33 von 36, alle über der Hürde, Mitte 7,2 % | Neue Rechte 3,22 %, an der Hürde gescheitert |
+| rechts unter der Hürde (erste Wahl 2019) | 0,0 % | 1,7 % | etwa 6 % |
+| Likud 2019a, 2019b, 2020, 2021, 2022 | 30, 29, 25, 26, 26,5 | 29 NEIN, 26,5, 25,5, 27,6, 28 | 35, 32, 36, 30, 32 |
+| Mittepartei über 30 | 2 | 3 | ab 4 |
+| Regierung ohne Likud | 4 | 6 ok | |
+| Rotation | 3 NEIN | 3 NEIN | |
+| Läufe mit 2 und mehr Wahlen 2019 bis 2022 | 10 | 7 | |
+| nicht im Band | 11 | 10 | |
+| Dauer | 830 s | 886 s | |
+
+Die Abspaltung der Neuen Rechten kommt jetzt wie im Doc erwartet. Die Partei Bennett ist aber zu stark (Mitte 7,2 % statt 3,22 %), sie hat am Wahltag den vollen Neuheitsbonus, weil sie kurz vor dem Ereignis Listen gegründet wird. Echt stand die Neue Rechte nach der Gründung in den Umfragen bei 6 bis 8 Sitzen und fiel bis zur Wahl. 235 bleibt als Behebung eines Fehlers im Standard. Neuer Punkt 24 in der Problemliste.
