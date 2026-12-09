@@ -19,7 +19,7 @@ Die Dauer ist eine feste Prüfung und wird nicht gelockert. Bis der Umbau reicht
 | 2 211, 212, 213 im Standard | erledigt (v205), Gegenproben unten. Gemeinsame Listen des Likud gemessen, Frage DO |
 | 3 DL (216) | erledigt, im Standard, frühe Wahlen bis Mitte 2018 jetzt 7 von 28 (grün) |
 | 4 214, 215 | beide einzeln gemessen (v208, v209). 215 bringt den Likud 2019 ins Band, 214 hilft weniger. Beide zusammen folgen |
-| 5 Kulanu | Ortsdaten im Repo, Hebel offen |
+| 5 Kulanu | gemessen, kein Hebel ohne neuen Mechanismus gefunden, Frage DP |
 | 6 Patt | gemessen an v204, Vorschlag DN gebaut hinter Schalter (aus), Messung folgt |
 | 7 alles zusammen, Stärke 1,5 | offen |
 
@@ -100,6 +100,21 @@ Gegenproben. Umfragen 2018 Mitte Likud 25,0, Shas 8,3, Kulanu 9,8 Sitze (v206 22
 
 Eichung für 214 und 215 zusammen gerechnet und geprüft (eine Runde mit 36 Läufen, jede Liste höchstens 0,1 Punkte neben dem echten Ergebnis), Datei uebergabe/berichte/eich_wahltag_fuer_214_215_v1.json.
 
+## Punkt 5, Kulanu (nur gemessen, Hebel nicht gefunden)
+
+Gemessen mit uebergabe/diag/kulanu_hebel.py (Grundwert am Starttag ohne Ausgangswert und ohne Bonus für das Amt, im Land, je Milieu und im Sektor Entwicklungsstädte gegen die amtlichen Ergebnisse je Ort).
+
+| Variante | Kulanu im Land | Peripherie | Traditionelle | Entwicklungsstädte (echt 2015 7,6, 2019 4,2) | Likud im Land |
+| --- | --- | --- | --- | --- | --- |
+| Standard | 10,5 | 23,1 | 13,8 | 13,9 | 18,9 |
+| Kulanu Sicherheit 45 statt 30 | 10,0 | 22,7 | 11,6 | | 18,8 |
+| Kulanu Sicherheit 50, Nation 65 (Kulanu stimmte 2018 für das Nationalstaatsgesetz, Galant und Oren auf der Liste, aus dem Gedächtnis) | 9,7 | 22,6 | 10,7 | 12,5 | 18,8 |
+| dazu Peripherie Sicherheit 20 bis 100 und Traditionelle 0 bis 100 (Wähler härter) | 9,5 | 21,1 | 10,4 | 12,1 | 20,0 |
+| Gewichte Peripherie Wirtschaft 20, Sicherheit 40 | 10,6 | 24,6 | 13,8 | 14,2 | 18,8 |
+| Kulanu genau auf der Position des Likud | 3,9 | 8,0 | 3,6 | 4,6 | 19,8 |
+
+Befund. Der Grundwert von Kulanu hängt kaum an Lage, Spannen oder Gewichten. Kulanu steht auf allen Achsen in der Mitte und ist für fast alle jüdischen Wähler in der Vorauswahl, die Nähe ist in den meisten Zellen die beste (Peripherie pragmatisch, Nähe Kulanu −0,16 gegen Likud −0,68). Erst auf der Position des Likud fällt Kulanu auf 3,9 %, die Stimmen gehen dann aber an Yesh Atid und die Union, nicht an den Likud. Echt lag Kulanu 2015 in fast allen jüdischen Orten gleichmäßig bei 5 bis 9 %, das Modell gibt ohne Ausgangswert in der Peripherie das Dreifache. Ich habe keinen Hebel gefunden, der ohne neuen Mechanismus von 10,5 auf 4 bis 5 % führt. Frage DP unten.
+
 ## Punkt 6, Patt (Ausgangsmessung an v204)
 
 uebergabe/diag/bildung_2019.py, erste Regierung nach der ersten Wahl 2019 oder 2020, 30 Läufe mit Wahl.
@@ -119,6 +134,8 @@ Im Doc gibt es keinen Zustand Notlage. Es gibt die Einheitsregierung im Krieg (a
 **DN, rote Linie im Patt (kritisch, gebaut hinter Schalter, aus).** Worum es geht: Parteien außerhalb des Lagers des Ministerpräsidenten treten heute unter einer Anklage in seine Regierung ein, wenn Ressorts und Zugeständnisse den Abzug von 60 überwiegen. Vorschlag: Unter einem Verhandler mit angekündigter oder erhobener Anklage regieren sie gar nicht (wie eine fehlende Bedingung). Nur in einer Notlage gilt wieder der Abzug von 60. Notlage ist neu im Doc und soll aus zwei vorhandenen Dingen bestehen, dem Anlass für die Einheitsregierung im Krieg (Anlass ab 50 in den letzten 4 Wochen oder eine Einheitsregierung im Amt) und einer Krise der Weltwirtschaft (Wert welt höchstens minus 2, also etwa ein Jahr nach dem Ereignis Weltwirtschaft Krise, Corona eingeschlossen). Die öffentliche Schätzung, ob eine Partei unter ihm regiert, ist dann 0. Text in doc_aenderungen unter Vorschlag DN. Messung folgt.
 
 **DO, Likud auf gemeinsamen Listen.** Worum es geht: Der Likud tritt im Spiel oft gemeinsam mit kleinen Parteien an der Hürde an (v206 73 Listen in 161 Wahlen, 12 davon 2019), echt nach 2015 nur einmal mit Kulanu. Zerlegt (Lauf 16, Liste Likud mit Yisrael Beiteinu im Juli 2019): Der Likud gewinnt +48 (Chance auf das Amt +15, Sitze +11, Beziehung +10, Lager +10), in anderen Fällen vor allem über den Wert der Fraktion (+42 bis +56). Das ist realistisch, Netanyahu wollte im Februar 2019 eine gemeinsame Liste mit Kulanu, 2013 trat er mit Yisrael Beiteinu an. Unrealistisch ist die Seite der Kleinen. Yisrael Beiteinu gewinnt +25 (Sitze, weil die Hürde droht, +30, Beziehung und Lager +20, Spitze −18, Groll −11). Echt lehnte Kahlon im Februar 2019 ab, obwohl Kulanu an der Hürde stand, und ging erst nach der Wahl im Likud auf. Die Wähler der Kleinen rechnen die Parteien seit 213 schon richtig, es fehlt, dass eine Liste mit einem viel größeren Partner die Eigenständigkeit kostet (nach der Liste kommt meist das Aufgehen, Likud Beiteinu 2013, Kulanu 2019). Vorschlag (neuer Teil eines Mechanismus, deshalb erst als Frage, nicht gebaut): Auf einer Liste mit einem mindestens doppelt so großen Partner zahlt der kleinere Partner die Hälfte seines Werts der Eigenständigkeit (der Wert, den heute nur Anschluss und Fusion kosten). Gegenproben Kulanu lehnt im Februar 2019 ab, Jüdisches Heim und Tkuma bleiben 2019 unter sich (Union der Rechten), Yisrael Beiteinu nie mit dem Likud nach 2015.
+
+**DP, Kulanu.** Worum es geht: Kulanu landet ohne den Abzug zum Start bei 10,5 % statt bei 4 bis 5 %, weil eine Partei der Mitte im Modell für fast alle Wähler nah genug ist. Lage, Spannen und Gewichte bewegen das kaum (Tabelle oben). Vorschlag zum Messen, ohne ihn schon zu bauen: Eine Partei, die nur über die Nähe gewählt wird (keine Bindung, kein Kerninteresse, das nur sie vertritt), verliert diese Wähler an die Partei ihres Lagers, wenn die Wahl um das Amt geht. Das gibt es schon als Sammlung hinter den beiden Kandidaten (Bonus für das Amt). Ich würde zuerst messen, wie viel Kulanu dabei heute verliert (Zerlegung im Wahlkampf 2019), bevor ich etwas Neues vorschlage.
 
 ## Ablage
 
