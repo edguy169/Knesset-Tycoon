@@ -6,7 +6,10 @@
 | --- | --- |
 | Ausgang | Standard v222 (Bericht v25), Stand d8cf42f |
 | Reihenfolge des Auftrags | 1 DU und DS einzeln, dann zusammen, 2 DZ, 3 DY und DX a und b, 4 Spanne der Peripherie, 5 Rotationen 2020 und 2021, 6 Dauer, 7 alles zusammen und Problemliste |
-| Nächste Nummer | doc_aenderungen 225 (Gegnerschaft), Fragen ab EA |
+| Standard am Ende | 224 (DU), 225 (DS), 226 (DZ), 229 (Themenanteil 0,10), 230 (Polarisierung), 231 (Hamas 0,05), Eichung 214/215 |
+| Hinter Schaltern, aus | 227 (KT_AN=rel_eigen mit eigener Eichung), EB (KT_AN=verhasst_milieu), EC (KT_AN=bruch_waehlerlager), ED (KT_AN=themenhoheit), EA (KT_ZETA), DX (KT_AN=zehut_fans), 223, DT |
+| Nächste Nummer | doc_aenderungen 232, Fragen ab EE |
+| Neue Werkzeuge | uebergabe/diag/arabische_listen.py, beliebtheit_mp.py, hamas_zeit.py, bildung_optionen.py, likud_wanderung.py, Aufzeichnung umfrage_likud_kulanu_hj und beliebtheit_mp im Verlaufstest |
 
 ## Schritt 1, DU und DS (Gegnerschaft)
 
@@ -274,3 +277,7 @@ Ursache. Der Einbruch nach dem Überfall ist mit −30 % eher kleiner als echt (
 | Dauer | 1165 s | 1066 s | |
 
 Gegenprobe Feiglin. Zehut gewinnt mit 0,4 nichts, weil Feiglin nach seiner Lage in den Spannen der Milieus fast nirgends als einer von ihnen zählt (die Regel wirkt nur in der Mitte der Spannen). Sonst mehr Streuung, zwei Kennzahlen mehr außerhalb des Bands. Vorschlag, 0 bleibt, das Doc bekommt den Wert der Eichung (Zeile Kandidatenorientierung, „Einer von uns“ +0,4 ersetzen durch „Einer von uns“ 0, die Regel bleibt für später stehen, geeicht wirkt sie nicht). Eichung abgelegt unter uebergabe/daten/eich/eich_wahltag_fuer_zeta04_v1.json.
+
+## Schritt 7, erste Gesamtmessung (v243, alles zusammen mit 227) und Folge
+
+v243 hat alles aus diesem Auftrag zusammen, mit 227 und seiner Eichung. Die Prüfung des Blocks der Startwahl kippt auf NEIN (63 in 3 statt 2 Läufen, 90 % der Läufe bei 63, Anspruch 60 bis 62). Ursache ist ein einziger Lauf (25), in dem mit 227 ein Sitz von der Union zu Shas wandert (Restsitz). Dasselbe schon in v241 (227 allein). Feste Prüfungen werden nicht gelockert, deshalb ist 227 jetzt aus (KT_AN=rel_eigen) und die Eichung wieder die von 214 und 215, wie bei 223. Frage, siehe unten. Neue Gesamtmessung ohne 227 läuft (v246), danach die festen Tests und EB und EC am neuen Standard.

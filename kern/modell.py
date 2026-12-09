@@ -74,8 +74,10 @@ REL_MIL = {}   # v337 (56) Verhältnis Milieu zu Milieu, gesetzt vom Spielkern
 # 227 (DX a, Folgeauftrag zu v25). Beliebtheit des Kandidaten je Milieu plus 10 mal Verhältnis des Milieus zum Milieu des Kandidaten
 # (Doc Kandidatenorientierung). Die Tabelle REL_MIL (daten/daten.json, REL) hat zum eigenen Milieu 0, die Tabelle der Verhältnisse im
 # Doc lässt das Feld leer, und überall sonst zählt das eigene Milieu +2 (VERHAELTNIS hier, „zum eigenen Milieu 2 wie in der
-# Verhandlung“ in kern/waehler.py). Mit 0 hatte ein Kandidat im eigenen Milieu keinen Aufschlag. Schalter KT_AUS=rel_eigen
-_REL_EIGEN = "rel_eigen" not in (os.environ.get("KT_AUS") or "").split(",")
+# Verhandlung“ in kern/waehler.py). Mit 0 hatte ein Kandidat im eigenen Milieu keinen Aufschlag. Gemessen (v241, v243) kippt 227 mit
+# eigener Eichung die Prüfung des Blocks der Startwahl (ein Lauf 61 auf 63, ein Sitz von der Union zu Shas). Feste Prüfungen werden
+# nicht gelockert, deshalb AUS bis zur Entscheidung, an mit KT_AN=rel_eigen und der Eichung uebergabe/daten/eich/eich_wahltag_fuer_227_v1.json
+_REL_EIGEN = "rel_eigen" in (os.environ.get("KT_AN") or "").split(",")
 BEL_OFF = {}   # 230, Name -> Milieu -> Versatz der Beliebtheit (vom Modul beliebtheit gesetzt)
 def _rel_kand(m, km):
     if _REL_EIGEN and m == km: return 2.0

@@ -3016,7 +3016,7 @@ Abschnitt Sicherheit. Suchen „Eine eigene Kompetenz für Sicherheit gibt es we
 
 Kein neuer Text. Das Doc verlangt es schon, Abschnitt Summe eines Bündnisses, Zeile Sitze, „zuzüglich der Wirkung auf den Verdruss (siehe Verdruss)“. Der Code rechnete die Sitze einer gemeinsamen Liste ohne sie. Jetzt rechnet kern/listenereignis.py (_verdruss_delta, _beteiligung_wie) für jede geprüfte Aufstellung den Verdruss nach den Zeilen Zerfall (plus 30 mal Anteil der alten Liste im Milieu) und Vereinigung (minus 15 mal gemeinsamer Anteil) aus dem Abschnitt Verdruss, daraus die Beteiligung je Milieu, und danach die Stimmen. Der echte Verdruss entsteht weiter erst beim Ereignis Listen.
 
-## 227 Kandidat im eigenen Milieu, Verhältnis +2 (DX a, Folgeauftrag zu v25, Behebung eines Versehens, Messschalter KT_AUS=rel_eigen, Eichung offen)
+## 227 Kandidat im eigenen Milieu, Verhältnis +2 (DX a, Folgeauftrag zu v25, Behebung eines Versehens, gemessen v241 und v243, kippt die Prüfung des Blocks der Startwahl, deshalb AUS, an mit KT_AN=rel_eigen und der Eichung uebergabe/daten/eich/eich_wahltag_fuer_227_v1.json, Frage)
 
 Abschnitt Verhältnisse der Milieus, Tabelle. Anfügen unter der Tabelle „Zum eigenen Milieu gilt überall +2.“ Warum, die Regel Kandidatenorientierung rechnet plus 10 mal Verhältnis zum Milieu des Kandidaten, die Tabelle lässt das eigene Feld leer, der Code las dort 0 (daten/daten.json, REL). Die Verhandlung rechnet das eigene Milieu schon mit 2 (kern/waehler.py). Mit 0 hatte ein Kandidat zu Hause keinen Vorteil gegenüber einem Milieu mit Verhältnis 0. Code kern/modell.py (_rel_kand).
 
