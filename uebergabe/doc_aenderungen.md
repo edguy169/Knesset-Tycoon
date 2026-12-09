@@ -3011,3 +3011,15 @@ Zu 207. Suchen „der Ärger der Wähler beim Eintritt in eine Regierung des and
 ## Frage ED, Themenhoheit bei Sicherheit über den Bonus für das Amt (Folgeauftrag 2 zu v25, Punkt 3, Vorschlag, ändert den Satz „Eine eigene Kompetenz für Sicherheit gibt es weiterhin nicht“, Standard aus, an mit KT_AN=themenhoheit, Werte S)
 
 Abschnitt Sicherheit. Suchen „Eine eigene Kompetenz für Sicherheit gibt es weiterhin nicht“. Ersetzen „Eine eigene Kompetenz je Partei gibt es nicht. Je größer die Bedrohung und je stärker ein Milieu Sicherheit gewichtet, desto mehr zählt dort die Frage, wer das Land führen soll. Der Bonus für das Amt wächst je Gruppe um 1,0 mal Bedrohung mal Gewicht der Sicherheit durch 30, Bedrohung ist die Sicherheitslage über dem Stand 2015, auf 0 bis 1 gestreckt.“ Quellen Petrocik 1996 (American Journal of Political Science, Themenhoheit), Berrebi und Klor 2008 (American Political Science Review, Terror stärkt den rechten Block), Getmansky und Zeitzoff 2014 (American Political Science Review, Raketenreichweite und rechte Stimmen). Code kern/waehler.py (THEMENHOHEIT, _th_faktor).
+
+## 226 Verdruss im Wert einer gemeinsamen Liste (DZ, Entscheidung von Pascal im Folgeauftrag zu v25, ja, Abgleich Code an Doc, Messschalter KT_AUS=dz_verdruss)
+
+Kein neuer Text. Das Doc verlangt es schon, Abschnitt Summe eines Bündnisses, Zeile Sitze, „zuzüglich der Wirkung auf den Verdruss (siehe Verdruss)“. Der Code rechnete die Sitze einer gemeinsamen Liste ohne sie. Jetzt rechnet kern/listenereignis.py (_verdruss_delta, _beteiligung_wie) für jede geprüfte Aufstellung den Verdruss nach den Zeilen Zerfall (plus 30 mal Anteil der alten Liste im Milieu) und Vereinigung (minus 15 mal gemeinsamer Anteil) aus dem Abschnitt Verdruss, daraus die Beteiligung je Milieu, und danach die Stimmen. Der echte Verdruss entsteht weiter erst beim Ereignis Listen.
+
+## 227 Kandidat im eigenen Milieu, Verhältnis +2 (DX a, Folgeauftrag zu v25, Behebung eines Versehens, Messschalter KT_AUS=rel_eigen, Eichung offen)
+
+Abschnitt Verhältnisse der Milieus, Tabelle. Anfügen unter der Tabelle „Zum eigenen Milieu gilt überall +2.“ Warum, die Regel Kandidatenorientierung rechnet plus 10 mal Verhältnis zum Milieu des Kandidaten, die Tabelle lässt das eigene Feld leer, der Code las dort 0 (daten/daten.json, REL). Die Verhandlung rechnet das eigene Milieu schon mit 2 (kern/waehler.py). Mit 0 hatte ein Kandidat zu Hause keinen Vorteil gegenüber einem Milieu mit Verhältnis 0. Code kern/modell.py (_rel_kand).
+
+## Frage EA, Wert für „Einer von uns“ (DX b, Folgeauftrag zu v25, Standard bleibt der Wert der Eichung, Messung mit KT_ZETA)
+
+Das Doc (Kandidatenorientierung) nennt +0,4. In daten/final_v2.json steht zeta 0 aus dem frühen Rechentest, ohne Begründung in doc_aenderungen. Die Regel wirkt damit im Spiel nicht. Messung mit 0,4 und eigener Eichung folgt, Ergebnis im Bericht v26.

@@ -118,7 +118,7 @@ def main(sw):
                 _cl = _POb.chef(s, "Likud")
                 if _cl:
                     _km = _cl.get("milieu")
-                    bel_milieu.append([s.datum.isoformat(), _cl["name"], {m_: round(_cl["bel"] + 10.0 * (_MMb._rel_kand(m_, _km) if _km in _MMb.REL_MIL.get(m_, {}) else 0.0), 1) for m_ in W.MIL}])
+                    bel_milieu.append([s.datum.isoformat(), _cl["name"], {m_: round(_cl["bel"] + 10.0 * (_MMb._rel_kand(m_, _km) if _km in _MMb.REL_MIL.get(m_, {}) else 0.0) + (_MMb.BEL_OFF.get(_cl["name"]) or {}).get(m_, 0.0), 1) for m_ in W.MIL}])
                 bel_chefs2.append([s.datum.isoformat()] + [(lambda c: [p_, c["name"], round(c["bel"], 1)] if c else None)(_POb.chef(s, p_)) for p_ in ("Kulanu", "Jüdisches Heim", "Yisrael Beiteinu", "Shas")])
                 _mp = next((q for q in _POb.aktive(s) if q.get("amt") == "Ministerpräsident"), None)
                 if _mp: bel_mp.append([s.datum.isoformat(), _mp["name"], _mp.get("partei"), round(_mp["bel"], 1), {m_: round(v_, 1) for m_, v_ in (_mp.get("bel_m") or {}).items()}])
