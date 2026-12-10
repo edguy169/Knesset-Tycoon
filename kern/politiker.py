@@ -173,9 +173,10 @@ def aemter(s, neu=False):
                 if p["typ"] != "Loyalist" or not pp: return False
                 return sum(abs(p["pos"][a] - ch["pos"][a]) for a in "SNRWF") < sum(abs(p["pos"][a] - pp.get(a, 0)) for a in "SNRWF")
             rang.sort(key=lambda p: (1 if (p.get("fluegel_anfuehrer") or pw(p) >= 0.8 * pw(ch)) and not _loyal(p) else 0))
+        _behalten = 0
         for r_ in list(ress):
             q_ = _vorher.get(r_)
-            if q_ is not None and q_ in rang and q_.get("fraktion") == f: q_["amt"] = r_; ress.remove(r_); rang.remove(q_)
+            if q_ is not None and q_ in rang and q_.get("fraktion") == f: q_["amt"] = r_; ress.remove(r_); rang.remove(q_); _behalten += 1
         # für Karrieristen und Egoisten zuerst die großen drei
         gross3 = [r for r in ress if r in ("Verteidigung", "Finanzen", "Außen")]
         if gross3:
@@ -185,6 +186,9 @@ def aemter(s, neu=False):
             rang = ke + [p for p in rang if p not in ke] if ke else rang
         n_erw = round(sz.get(f, 0) / ges * 10) - (0 if f == koal[0] else 1)
         if f == koal[0] and _V.KOPFG is not None: n_erw = max(1, round((sz.get(f, 0) / ges * _V.TOPF - _V.KOPFG) / 2))   # AZ 2 a (Prüfung, KT_AN=kopf_mp)
+        # Vorschlag ES b (10. Dezember 2026, Entscheidung offen, KT_AN=platz_fortf). Wer sein Ressort nach der Fortführung behält, besetzt
+        # einen der erwarteten Plätze. Der Rang der übrigen zählt ab dem ersten freien Platz, die Erwartung deshalb ohne die behaltenen
+        if "platz_fortf" in _AN: n_erw -= _behalten
         # v338 (Abweichung 62) Zusagen aus der Anwerbung werden zuerst erfüllt, wer dafür nach hinten rückt, kann übergangen sein
         zus0 = {z["person"] for z in getattr(s, "zusagen", []) if z.get("art") in ("Amt", "Ministeramt") and z.get("partner") == _V.HAUPT.get(f)}
         if zus0: rang = [p for p in rang if p["name"] in zus0] + [p for p in rang if p["name"] not in zus0]
@@ -195,6 +199,11 @@ def aemter(s, neu=False):
         zus = {z["person"] for z in getattr(s, "zusagen", []) if z.get("art") in ("Amt", "Ministeramt") and z.get("partner") == _V.HAUPT.get(f)}
         for i, p in enumerate(rang):
             if i < len(ress): p["amt"] = ress[i]
+            # Vorschlag ES a (10. Dezember 2026, Entscheidung offen, KT_AN=minister_rest). Bekommt die Partei weniger Ressorts, als sie
+            # Plätze erwartet, besetzt sie die leeren Plätze mit Ministern ohne eines der 10 Ressorts im Spiel (echt kleine Ministerien,
+            # Regev 2015 Kultur und Sport, der Likud hatte 12 Minister bei 3 der 10 Ressorts). Dann gilt kein Amt trotz Anspruch nicht,
+            # wer hinter seinem Anspruch landet, bekommt die +10 je Platz wie bei den Ressorts
+            elif "minister_rest" in _AN and ch and i < n_erw: p["amt"] = "Minister"
             anspr = i + TOLR[p["typ"]]
             # v338 (Abweichung 62, Doc 1198) beim Karrieristen halbiert ein Amt über seinem Anspruch den Groll gegen den Chef sofort,
             # hatte er nach Rang keinen Anspruch, reicht jedes Amt. Anspruch ist sein Platz nach Politikerwert (Ü)
@@ -203,7 +212,7 @@ def aemter(s, neu=False):
                 if platz >= max(0, n_erw) or i < platz:
                     p["groll_person"][ch["name"]] = p["groll_person"].get(ch["name"], 0.0) / 2
             if anspr < max(0, n_erw):
-                roh = 30 if i >= len(ress) else (min(20, 10 * (i - anspr)) if i > anspr else 0)
+                roh = 30 if (i >= len(ress) and not p["amt"]) else (min(20, 10 * (i - anspr)) if i > anspr else 0)
                 if _UEBERG_NEU and not neu and not (_amt_alt.get(p["name"]) and not p["amt"]): roh = 0   # 241
                 if roh and ch: groll_person(p, ch["name"], roh * UEBERG[p["typ"]] * ANTF[p["anteil"]])
             if p["name"] in zus and not p["amt"] and ress and ch:
