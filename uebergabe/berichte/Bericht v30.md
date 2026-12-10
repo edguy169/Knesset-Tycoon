@@ -162,3 +162,14 @@ Weiterer Umbau ohne Änderung des Ergebnisses, ein Zwischenspeicher für die Sit
 Überschneidung. 68 und DT nutzen dieselbe Schätzung und schauen von zwei Seiten auf dieselbe Partei. Für eine prinzipientreue Gruppe zählt eine Partei, die eher zum Gegner geht, in beiden Regeln als schlecht, einmal als Verräter (68), einmal als aussichtslos (DT). Mit beiden an würde das doppelt zählen, deshalb ist es richtig, dass DT aus ist. Mit dem Bonus für das Amt überschneidet sich 68 kaum, der Bonus belohnt die größte Liste, 68 bestraft eine Partei für einen möglichen Partner.
 
 Was 68 heute bewirkt, misst v279 (ohne 68). Vorschlag nach der Messung im Abschnitt Fragen.
+
+### Messung v284 (Standard mit Speicher für die Sitze, ohne Fremdlast)
+
+Alle 36 Läufe genau gleich v283, der Speicher ändert nichts am Ergebnis. Summe der Rechenzeiten 2.315 s (v283 2.493), Dauer 1210 s. Die Reihenfolge der Läufe (längste zuerst) kam noch aus den Rechenzeiten vom 9. Dezember (tests/verlauf/dauern.json). Mit den Rechenzeiten aus v284 ergibt die Verteilung auf zwei Kerne nachgerechnet 1160 statt 1197 s reine Rechenzeit, die Datei ist erneuert. Die Reihenfolge ändert kein Ergebnis. Erwartete Dauer damit etwa 1175 s, gemessen wird sie im nächsten Standardlauf.
+
+| Stand | Dauer | Summe Rechenzeit |
+| --- | --- | --- |
+| v267 (vor 239 und 240) | 1179 | |
+| v272 (239 und 240) | 1492 | 2.894 |
+| v283 (C, Vorprüfung) | 1297 | 2.493 |
+| v284 (dazu Speicher für die Sitze) | 1210 | 2.315 |
