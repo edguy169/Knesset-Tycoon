@@ -120,3 +120,28 @@ Beim Ereignis Listen im Juli 2019 hat Yesh Atid die Stärke 10,5, Gantz 10,0. Di
 ### Ergebnis Schritt 2
 
 Kein Widerspruch zwischen Doc und Code gefunden. Blau-Weiß bleibt klein, weil (1) Gantz in 14 von 36 Läufen nicht gründen kann (Grenze 20 Parteien, v255 ohne Gewinn), (2) die Liste mit Yesh Atid am knappen Vorsprung von Yesh Atid beim Ereignis Listen scheitert, (3) die Sammlung hinter Gantz erst ab einer Größe wirkt, die er ohne die Liste nicht erreicht, und (4) der Neuheitsbonus nur im Zentrum wirkt. EF und EG gemessen, beide ohne Gewinn, beide aus. Kulanu bleibt nach deinem Auftrag unangetastet (c).
+
+### Nachtrag, warum auch ein Gegenangebot um die Spitze nicht hilft (Lauf 3, kern/vt/block3.py)
+
+Das Gegenangebot darf die Spitze verlangen (Lücke 270). Gantz gewinnt damit 60, Lapid verliert 10 (Überzeugter), Gantz bleibt aber bei etwa −13 und der Versuch endet. Der Rest steckt in zwei Teilen. Erstens die Sitze, allein 18, mit Yesh Atid zusammen 33 bei einem Anteil von 0,49, also 16,2, ein Verlust von 1,8 Sitzen, mal 5 mal 1,5. Zweitens die Chance zu regieren, für die Liste 0,00, weil Mitte-links ohne die arabischen Parteien nie auf 61 kommt. Der Wert, Platz 1 zu werden (Auslöser Platz 1 mit Blau-Weiß 2019 als Vorbild), zählt im Doc nur über die Chance zu regieren und bringt deshalb nichts. Echt war Platz 1 das Ziel des Zusammenschlusses, mit dem Auftrag zur Regierungsbildung als erstem Zug. Das ist der nächste Ansatzpunkt für Blau-Weiß (Problemliste 27).
+
+## Schritt 4, Problemliste
+
+| Punkt | Stand nach Schritt 1 bis 3 |
+| --- | --- |
+| Rotation, Wahlen 2019 bis 2022 | hängen an Blau-Weiß, solange Gantz klein bleibt, gibt es fast immer eine rechte Mehrheit (Standard v253, Rotation 3, Läufe mit 2 und mehr Wahlen 7) |
+| Otzma 2026 | in 9 von 14 Fällen am Stichtag ohne gemeinsame Liste unter der Hürde, der Aufstieg Ben Gvirs ab 2021 fehlt (Problemliste 17) |
+| Partei Bennett | zu stark durch den Neuheitsbonus (Problemliste 24), die Sammlung beim Likud, die sie echt drückte, fehlt, weil das Rennen nicht knapp ist |
+
+## Schritt 5, Stand
+
+Der Standard bleibt v253 (keine Änderung in dieser Runde übernommen), Dauer 886 s, feste Tests 12 von 12 grün (uebergabe/daten/feste_v253). Gemessen und nicht übernommen, EF (Grenze 24 Parteien, v255) und EG (Zielmilieus mit Spielraum, v256).
+
+## Fragen an dich
+
+| Nr | Worum es geht | Mein Vorschlag |
+| --- | --- | --- |
+| EF | Grenze von 20 Parteien. Mit 24 gründet Gantz öfter, wird aber nicht größer, der Test braucht 1205 s | Grenze bleibt 20, kein Doc-Text |
+| EG | Zielmilieus neuer Parteien mit 10 Punkten Spielraum wie bei der Bedingung der Gründung | nicht übernehmen, die Liste mit Yesh Atid entsteht dann nie |
+
+Nächster Ansatz ohne deine Entscheidung ist der Wert von Platz 1 bei einer gemeinsamen Liste, wenn die Chance zu regieren 0 ist. Ich prüfe zuerst im Doc, ob Platz 1 (Auftrag zur Regierungsbildung) dort einen eigenen Wert hat.
