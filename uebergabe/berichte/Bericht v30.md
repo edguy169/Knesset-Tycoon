@@ -139,3 +139,11 @@ Messung des Standards mit beiden Umbauten läuft (v283, danach feste Tests).
 | Regierungen bis 2019 im Mittel | 1,31 | 1,25 |
 
 Mit den Regeln in der Nachverhandlung verdoppeln sich die Abgänge aus dem Likud. Ursache wird nachgerechnet, sobald die Messung der Dauer durch ist (keine Fremdlast bis dahin). Vermutung, Groll im eigenen Haus (--hausgroll) und das Amt des Ministerpräsidenten in jeder Nachverhandlung ändern, wer bei einer Erweiterung Ressorts verliert, und 241 (Groll der Übergangenen nur bei Verlust) gehört dazu.
+
+### Messung v283 (Standard mit C und Vorprüfung, ohne Fremdlast)
+
+Dauer 1297 s (v272 1492), Summe der Rechenzeiten 2.493 s (v272 2.894). Feste Tests 12 von 12 grün (uebergabe/daten/feste_v283). Werte außerhalb des Bands 12, Rotation 5 ok, Mittepartei 2 NEIN, Wahlen 2015 bis 2026 NEIN (v272 ok, Grenzfall), Likud 2019a 28,5, 2022 24,5, 2026 20,1.
+
+Die Läufe sind nicht mehr gleich v272 (34 von 36 verschieden), obwohl die Vorprüfung kein Paar überspringt, das zählen würde. Nachgerechnet, mit KT_AUS=buendnis_vorpruefung ist Lauf 3 wieder genau gleich v272, die C-Fassung von bchance ändert nichts. Ursache ist ein Befund im Wählermodell. Jede Rechnung mit einer gedachten gemeinsamen Liste verändert den Stand des Modells für die nächste echte Umfrage (Probe Lauf 2, September 2016, nach 10 gedachten Listen Anteile bis 0,2 Punkte anders, nach partei_anteile 0,25). Schon zwei Umfragen hintereinander ohne Änderung weichen um 0,007 Punkte ab, das Modell trägt einen Teil seines Stands von Aufruf zu Aufruf weiter (Amt, Knappheit und mehr). Wie viele Listen das Spiel durchrechnet, verschiebt damit den Verlauf. Das ist kein Fehler der Vorprüfung, es macht die Läufe nur empfindlich für jede Änderung an der Zahl der Rechnungen. Problemliste v30, Punkt 35.
+
+Weiterer Umbau ohne Änderung des Ergebnisses, ein Zwischenspeicher für die Sitze in Block 3 (block3.sitze, Schlüssel sind die Listen in ihrer Reihenfolge und alle Eingaben, Lauf 3 mit und ohne gleich, 47 % der Aufrufe aus dem Speicher, Schalter KT_AUS=sitze_speicher). Messung v284.

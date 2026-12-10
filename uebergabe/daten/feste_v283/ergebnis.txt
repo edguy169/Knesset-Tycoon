@@ -1,0 +1,12 @@
+grün test_abspaltung
+grün test_groll_quelle
+grün test_land
+grün test_listen_2015
+grün test_listen_frei
+grün test_neue_rechte
+grün test_regierung_2015
+grün test_richtung
+grün test_spiel_2015
+grün test_verlauf_kurz
+grün test_versagen
+grün test_wahl_2015
