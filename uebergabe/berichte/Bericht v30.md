@@ -147,3 +147,18 @@ Dauer 1297 s (v272 1492), Summe der Rechenzeiten 2.493 s (v272 2.894). Feste Tes
 Die Läufe sind nicht mehr gleich v272 (34 von 36 verschieden), obwohl die Vorprüfung kein Paar überspringt, das zählen würde. Nachgerechnet, mit KT_AUS=buendnis_vorpruefung ist Lauf 3 wieder genau gleich v272, die C-Fassung von bchance ändert nichts. Ursache ist ein Befund im Wählermodell. Jede Rechnung mit einer gedachten gemeinsamen Liste verändert den Stand des Modells für die nächste echte Umfrage (Probe Lauf 2, September 2016, nach 10 gedachten Listen Anteile bis 0,2 Punkte anders, nach partei_anteile 0,25). Schon zwei Umfragen hintereinander ohne Änderung weichen um 0,007 Punkte ab, das Modell trägt einen Teil seines Stands von Aufruf zu Aufruf weiter (Amt, Knappheit und mehr). Wie viele Listen das Spiel durchrechnet, verschiebt damit den Verlauf. Das ist kein Fehler der Vorprüfung, es macht die Läufe nur empfindlich für jede Änderung an der Zahl der Rechnungen. Problemliste v30, Punkt 35.
 
 Weiterer Umbau ohne Änderung des Ergebnisses, ein Zwischenspeicher für die Sitze in Block 3 (block3.sitze, Schlüssel sind die Listen in ihrer Reihenfolge und alle Eingaben, Lauf 3 mit und ohne gleich, 47 % der Aufrufe aus dem Speicher, Schalter KT_AUS=sitze_speicher). Messung v284.
+
+### 3b Eintrag 68 zerlegt (erwartete Koalition bei der Wahlentscheidung)
+
+| Teil | 68 (im Standard) | DT koalitionsgerichtetes Wählen (aus) | Sammlung hinter dem Kandidaten (Bonus für das Amt, im Standard) |
+| --- | --- | --- | --- |
+| Frage der Gruppe | geht diese Partei mit dem Kandidaten, den ich loswerden will | kommt diese Partei in die Regierung meines Kandidaten | wer wird Ministerpräsident, welche Liste trägt meinen Kandidaten |
+| Richtung | Abzug für den Verdacht der Zusammenarbeit mit dem Gegner | Abzug für fehlende Aussicht beim eigenen Kandidaten | Zuschlag für die stärkste Liste im eigenen Lager |
+| wer | Kompromisslose ganz, Prinzipientreue halb, Pragmatische nicht | Pragmatische ganz, Prinzipientreue halb, Kompromisslose nicht | nach Anteil (93) |
+| Stärke | 0,6 mal Wahrscheinlichkeit, bis doppelt mit der Empörung, wenn der Gegner regiert | 0,3 mal (1 minus Aussicht) mal Knappheit des Rennens | 1,18 mal Chance mal Knappheit |
+| Wahrscheinlichkeit | öffentliche Schätzung (koalition_wahrscheinlich, Regierungswille, Lager, Anklage, Beziehung, Groll, Geschichte, logistisch durch 15) | dieselbe Schätzung | Umfrage |
+| gerechnet | zu den Terminen der öffentlichen Umfragen, auch zur Startwahl, steckt in der Eichung | wie 68, nur in den letzten 16 Wochen | jede Umfrage, zwischen den Wahlen halb |
+
+Überschneidung. 68 und DT nutzen dieselbe Schätzung und schauen von zwei Seiten auf dieselbe Partei. Für eine prinzipientreue Gruppe zählt eine Partei, die eher zum Gegner geht, in beiden Regeln als schlecht, einmal als Verräter (68), einmal als aussichtslos (DT). Mit beiden an würde das doppelt zählen, deshalb ist es richtig, dass DT aus ist. Mit dem Bonus für das Amt überschneidet sich 68 kaum, der Bonus belohnt die größte Liste, 68 bestraft eine Partei für einen möglichen Partner.
+
+Was 68 heute bewirkt, misst v279 (ohne 68). Vorschlag nach der Messung im Abschnitt Fragen.
