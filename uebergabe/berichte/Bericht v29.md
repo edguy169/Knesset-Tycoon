@@ -231,3 +231,21 @@ Auffällig in v261 und v262, Yesh Atid steht beim Ereignis Listen nur bei 5,5 %,
 Die Schwelle 60 ist der Wert im Doc (Abschnitt Gründung durch Parteilose, Zeile Bedingung). 40 kam mit Änderung 39 als Vorschlag, die Entscheidung ist seit dem 5. Dezember offen. Mit 60 fällt Danon (55) weg, der Likud steht an den Wahlen 2019 und 2020 im Band, später nicht. Regev (70), Sa'ar (75) und Netanyahu bleiben, ihre Gründungen hängen nicht an der Schwelle. Echt hätte die Schwelle 60 auch Levy-Abekasis (55, Gesher 2018) und Shelah (35, Tnufa 2020) ausgeschlossen, beide scheiterten an der Hürde oder kamen nur über eine Liste hinein. Frage EJ.
 
 Nächste Messung v264, beide Werte zusammen (Gründung bis 8 Wochen vor dem Ereignis Listen und Schwelle 60).
+
+## Messung v264 (Gründung bis 8 Wochen vor den Listen und Schwelle 60 zusammen, gegen v260)
+
+| Größe | v260 | v262 nur 8 Wochen | v263 nur Schwelle 60 | v264 beide |
+| --- | --- | --- | --- | --- |
+| Werte außerhalb des Bands | 15 | 9 | 11 | 10 |
+| Likud 2019a, 10 % und Mitte | 18 / 27 | 18 / 27 | 23 / 28 | 23 / 29 |
+| Likud 2022, 10 % und Mitte | 12,4 / 21,5 | 12,3 / 23 | 13,6 / 23,1 | 14,5 / 24,5 |
+| Likud 2026, 10 % und Mitte | 4,2 / 14,8 | 1,8 / 16,9 | 4,9 / 16,1 | 0 / 14,5 |
+| Gantz an der ersten Wahl ab 2019 da | 36 | 36 | 32 von 35 | 32 |
+| davon mit Yesh Atid | 24 | 27 | 16 | 23 |
+| Liste von Gantz, Mitte in % | 16,3 | 17,8 | 15,5 | 17,5 |
+| Rotation | 3 NEIN | 2 NEIN | 3 NEIN | 6 ok |
+| Mittepartei über 30 | 0 NEIN | 1 NEIN | 1 NEIN | 0 NEIN |
+| Wahlen 2015 bis 2026 | ok | ok | ok | NEIN |
+| Dauer | 1159 | 1122 | 1116 | 1084 |
+
+Wo Gantz mit der Schwelle 60 fehlt (v264, 4 Läufe), gründet er erst 2022 oder 2023. Nachgerechnet in Lauf 1 (Einzellauf mit Ausgabe, Schalter KT_DBG_GRUEND). Am 27. Mai 2019, eine Woche bevor sein Fenster aufgeht, wirbt ihn die Partei Barak an. Mit weniger Gründungen ist die Partei Barak größer und ihr Angebot besser als die eigene Partei, die er erst später gründen dürfte. Echt warben Arbeitspartei und Yesh Atid um Gantz, er gründete trotzdem selbst.

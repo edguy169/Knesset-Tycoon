@@ -1257,6 +1257,9 @@ def gruendungen(s, rnd):
     if getattr(s, "gruendung_termin", None) != t: s.gruendung_termin = t; s.gruendungen = 0
     if (PARTEI_GRENZE and getattr(s, "gruendungen", 0) >= 2) or zu_viele_parteien(): return   # 236, Grenze je Legislatur nur mit KT_AN=partei_grenze
     if listen_fest(s): return
+    if _os_pm.environ.get("KT_DBG_GRUEND"):
+        _q = next((q for q in s.politiker if q["name"] == _os_pm.environ["KT_DBG_GRUEND"]), None)
+        if _q: print("DBG-G0", s.datum, "partei", _q["partei"], "amt", _q["amt"], "bek", _q["bek"], "aktiv", _q in aktive(s), "Wochen", round(wochen_bis_listen(s), 1), flush=True)
     for p in sorted([p for p in aktive(s) if p["partei"] is None and p["bek"] >= GRUEND_BEK and p["typ"] != "Loyalist" and p["amt"] is None], key=lambda p: -p["bek"]):
         drin = [m for m in W.M.D["spannen"] if all(W.M.D["spannen"][m][ax][0] - SPANNE_TOL <= p["pos"][ax] <= W.M.D["spannen"][m][ax][1] + SPANNE_TOL for ax in "SNRWF")]
         if not drin: continue
@@ -1269,6 +1272,7 @@ def gruendungen(s, rnd):
         _spaet = "gruend_wahltag" not in _AUS and p["typ"] != "Überzeugter" and W.neuheitsbonus(p["bek"], p["bel"]) > 0
         if _spaet and wochen_bis_listen(s) > GRUEND_SPAET: continue
         wert = gruend_wert(p)
+        if _os_pm.environ.get("KT_DBG_GRUEND") == p["name"]: print("DBG-GRUEND", s.datum, "Wochen bis Listen", round(wochen_bis_listen(s), 1), "Wert", round(wert, 1), "Hürde", round(huerden_chance(p), 2), "bek", p["bek"], "bel", p["bel"], flush=True)
         # Folgeauftrag zu v15, Punkt 1 (Vorschlag, Entscheidung offen). Die Chance auf den Entschluss im Jahr steigt mit dem Wert der
         # eigenen Partei, 50 % an der Schwelle 20 bis 100 % ab Wert 100 (S). Vorher fest 50 %, Gantz gründete mit Wert 190 und 95 %
         # Chance auf die Hürde in der Hälfte der Läufe nicht. Schalter KT_AUS=gruend_chance
