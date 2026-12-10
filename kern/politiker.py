@@ -128,7 +128,7 @@ def grenze_partei(pt):
 # gab bei jeder Vergabe (Erweiterung, Nachverhandlung, Austritt eines Partners, Rotation) allen ohne Amt mit Anspruch erneut +30, so
 # summierte sich der Groll (Lauf 1, Erweiterung Oktober 2015, Regev und Danon Groll 100). Jetzt gilt der volle Groll nur bei der
 # Bildung einer Regierung, sonst nur für den, der sein Amt verliert. Schalter KT_AN=uebergangen_neu (nach Messung Standard)
-_UEBERG_NEU = "uebergangen_neu" in _AN
+_UEBERG_NEU = "uebergangen_neu" not in _AUS   # Standard seit Bericht v30, Messschalter KT_AUS=uebergangen_neu
 def aemter(s, neu=False):
     _amt_alt = {p["name"]: p.get("amt") for p in s.politiker if p.get("amt") and p.get("status") == "aktiv"}
     # Folgeauftrag zu v16, AB (Vorschlag, Entscheidung offen). Fortführung, wer ein Ressort hält, behält es, solange seine Fraktion es
@@ -1200,7 +1200,7 @@ W.PROBE_AN[0] = _probe_an; W.PROBE_AUS[0] = _probe_aus
 # und Milieus mit Verhältnis +1 oder +2, wenn ihre Mitten in den Schmerzgrenzen der jeweils anderen Gruppe liegen (Kern- und
 # Nebenachsen nach Anteil, Randachse ohne Grenze). Vorher Gewicht der Gruppe an allen Wahlberechtigten und Spannen statt Schmerzgrenzen.
 # Schalter KT_AN=luecke_doc (nach Messung Standard)
-LUECKE_DOC = "luecke_doc" in _AN
+LUECKE_DOC = "luecke_doc" not in _AUS   # Standard seit Bericht v30, Messschalter KT_AUS=luecke_doc
 def _in_schmerz(m, a, pos):
     import kern.modell as _MMl
     mi = _mitte(m)
@@ -1626,7 +1626,7 @@ STUFE_W = {30: 3, 15: 2, 5: 1}
 # letzten öffentlichen Umfrage, nach einer Wahl bis zur Regierung aus dem Ergebnis. Dieselbe Rechnung gilt beim Anwerben, beim
 # Beitritt, bei Gründungen (Aussicht als Chef, 239) und im Neuwahlanreiz (dort mit den eigenen erwarteten Sitzen). Vorher feste
 # Stufen 1, 0,5 und 0,2. Schalter KT_AN=chance_umfrage (nach Messung Standard)
-CHANCE_UMFRAGE = "chance_umfrage" in _AN
+CHANCE_UMFRAGE = "chance_umfrage" not in _AUS   # Standard seit Bericht v30, Messschalter KT_AUS=chance_umfrage
 _CR_CACHE = {}
 def sitze_fraktionen(s):
     """Sitze je Fraktion aus der letzten öffentlichen Umfrage, nach einer Wahl bis zur Regierung aus dem Ergebnis."""

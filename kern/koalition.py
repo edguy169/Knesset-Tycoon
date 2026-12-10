@@ -9,7 +9,7 @@ from . import waehler as _W
 # liest der Verhandlungstest aus der Kommandozeile, gesetzt wurde sie nur bei der Regierungsbildung. Jetzt gelten sie auch bei
 # Nachverhandlung, Erweiterung, Rauswurf, Misstrauen und Neuwahlanreiz. Schalter KT_AN=regeln_immer (nach Messung Standard)
 import functools as _ft
-_REGELN_IMMER = "regeln_immer" in (os.environ.get("KT_AN") or "").split(",")
+_REGELN_IMMER = "regeln_immer" not in (os.environ.get("KT_AUS") or "").split(",")   # Standard seit Bericht v30, Messschalter KT_AUS=regeln_immer
 def _mit_regeln(fn):
     @_ft.wraps(fn)
     def w(*a, **k):
