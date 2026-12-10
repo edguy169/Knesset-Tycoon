@@ -1,0 +1,79 @@
+/tmp/s287/kern/modell.py:603: RuntimeWarning: Mean of empty slice
+  mitte = np.nanmean(rest, axis=0)
+2018-11-05 Likud beginnt einen begrenzten Einsatz gegen Hamas (Anlass 46)
+2018-11-05 Protest Säkulare Peripherie wegen wohnen endet
+2018-11-05 Masud Ghnaim darf nach der Satzung von Ra'am nicht mehr antreten und gibt den Vorsitz ab
+2018-11-05 Mansour Abbas wird Chef von Ra'am
+2018-11-05 Aktuelles Thema: Gelder der Autonomiebehörde (PR)
+2018-11-05 PR-Aktion von Miri Regev
+2018-11-05 Kommunalwahl Tel Aviv-Jaffa: Yesh Atid 9, Likud 8, Awoda 6, Kulanu 2, Meretz 2, Hatnua 1, Balad+Ta'al 1, Jüdisches Heim 1, Shas 1. Stichwahl Yesh Atid gegen Likud am 2018-11-19 (Beteiligung 0,88)
+2018-11-05 Kommunalwahl Bnei Brak: UTJ 13, Shas 9, Yachad 2, Likud 1. Bürgermeister Hanoch Zeibert (UTJ, 62 %)
+2018-11-05 Rat Bnei Brak: UTJ, Vize UTJ
+2018-11-05 Kommunalwahl Restregion Tel Aviv: Likud 11, Awoda 6, Yesh Atid 5, Kulanu 2, Shas 2, Jüdisches Heim 1, Tkuma 1, Yisrael Beiteinu 1, UTJ 1, Meretz 1
+2018-11-05 Rat Restregion Tel Aviv: Likud+Kulanu+Jüdisches Heim+Shas
+2018-11-12 Rote Linie: Einsatz in Gaza
+2018-11-19 Yisrael Beiteinu ändert die Haltung zu Wohnungsbau auf dagegen
+2018-11-19 Stichwahl Tel Aviv-Jaffa: Bürgermeister Ron Huldai (Yesh Atid, 67 %)
+2018-11-19 Rat Tel Aviv-Jaffa: keine Koalition
+2018-11-26 Bezalel Smotrich führt einen Flügel in Jüdisches Heim an
+2018-11-26 Partei Smotrich wird Klientelpartei (Abspaltung)
+2018-11-26 Partei Smotrich spaltet sich ab von Jüdisches Heim, 4 Sitze
+2018-11-26 Koalition verliert Sitze durch die Abspaltung
+2018-12-03 Protest Säkulare Peripherie wegen sicherheit (Druck 0.46, Stufe 1)
+2018-12-03 Aktuelles Thema: Verteidigungsbudget (Protest)
+2018-12-03 Aktuelles Thema: Budget der Nachrichtendienste (Protest)
+2018-12-03 Koalition ohne Mehrheit
+2018-12-03 Nachverhandlung, Regierung Likud+Kulanu+JH+Shas+UTJ+Partei Smotrich
+2018-12-03 Ahmad Tibi (Ta'al) stirbt mit 60
+2018-12-24 Einsatz gegen Hamas endet nach 7 Wochen, Bedrohung 56
+2018-12-24 Aktuelles Thema: Förderung religiöser Einrichtungen (eingebracht)
+2018-12-31 Haushalt 2018: Defizit 1.3 %, Schuld 63.7 %, Rating AA, Wachstum 4.6 %, Inflation 0.9 %, Arbeitslos 5.2 %
+2018-12-31 Bevölkerung Säkul 19.3, Säkul 8.2, Tradi 25.6, Natio 10.1, Ultra 9.2, Russi 12.1, Arabi 14.3, Druse 1.3, Abwanderung 13437, Tote 44378
+2019-01-07 Aktuelles Thema: Gelder der Autonomiebehörde (PR)
+2019-01-07 PR-Aktion von Miri Regev
+2019-01-07 Staatskontrolleur findet eine Großspende bei Likud
+2019-01-07 Staatskontrolleur findet eine Großspende bei Yisrael Beiteinu
+2019-01-14 Ankündigung der Anklage gegen Moshe Kahlon (Anhörung)
+2019-01-21 Neuer Quereinsteiger aus Generalstab (Traditionelle)
+2019-01-28 Protest Säkulare Peripherie wegen sicherheit endet
+2019-02-18 Aktuelles Thema: Grunderwerbsteuer für Investoren (eingebracht)
+2019-03-04 Urteil des Höchstgerichts
+2019-03-04 Aktuelles Thema: Sperrklausel (Urteil)
+2019-03-11 Kulanu ändert die Haltung zu Grunderwerbsteuer für Investoren auf dagegen
+2019-03-25 USA erkennen den Golan als israelisch an
+2019-03-25 Daphni Leef tritt Meretz bei
+2019-03-25 Neu Säkulare Peripherie 2015-01-19 tritt Zehut bei
+2019-03-25 Neu Säkulares Zentrum 2015-03-16 tritt Hatnua bei
+2019-03-25 Neu Ultraorthodoxe 2015-03-30 tritt UTJ bei
+2019-03-25 Neu Säkulares Zentrum 2015-09-14 tritt Yesh Atid bei
+2019-03-25 Quereinsteiger Säkulares Zentrum 2015-11-02 tritt Hatnua bei
+2019-03-25 Neu Säkulares Zentrum 2016-10-03 tritt Awoda bei
+2019-03-25 Neu Arabische Bürger 2017-07-10 tritt Balad bei
+2019-03-25 Neu Traditionelle 2017-07-31 tritt Likud bei
+2019-03-25 Neu Säkulares Zentrum 2017-11-06 tritt Meretz bei
+2019-03-25 Neu Traditionelle 2018-04-16 tritt Likud bei
+2019-03-25 Neu Traditionelle 2019-03-18 tritt Kulanu bei
+2019-03-25 UTJ ändert die Haltung zu Preisaufsicht für Grundprodukte auf dafür
+2019-04-15 Weltwirtschaft Aufwind
+2019-04-15 Aktuelles Thema: Mehrwertsteuer (eingebracht)
+2019-04-15 Erweiterung der Regierung um ZU scheitert
+2019-04-15 Anklage gegen Benjamin Netanyahu
+2019-04-15 Präsident Reuven Rivlin begnadigt Benjamin Netanyahu
+2019-04-15 Aktuelles Thema: Gelder der Autonomiebehörde (PR)
+2019-04-15 PR-Aktion von Hagit Ben-David
+2019-04-29 jährliche Bestätigung 62 dafür
+2019-05-06 Hadash ändert die Haltung zu Mehrwertsteuer auf dagegen
+2019-06-10 Aktuelles Thema: Kindergeld (eingebracht)
+2019-06-10 Likud ändert die Haltung zu Kindergeld auf dafür
+2019-06-10 Awoda ändert die Haltung zu Kindergeld auf dagegen
+2019-06-10 Jüdisches Heim ändert die Haltung zu Kindergeld auf dafür
+2019-06-10 Meretz ändert die Haltung zu Kindergeld auf dagegen
+2019-07-15 Likud ändert die Haltung zu Konversion auf dagegen
+2019-07-15 Hadash ändert die Haltung zu Konversion auf dagegen
+2019-07-15 Kulanu ändert die Haltung zu Konversion auf dagegen
+2019-07-15 Jüdisches Heim ändert die Haltung zu Konversion auf dafür
+2019-07-22 Protest Traditionelle wegen wohnen (Druck 0.42, Stufe 1)
+2019-07-22 Aktuelles Thema: Wohnungsbau (Protest)
+2019-07-22 Aktuelles Thema: Grunderwerbsteuer für Investoren (Protest)
+2019-07-22 Aktuelles Thema: Mietrecht (Protest)
+2019-07-29 Benny Gantz gründet Partei Gantz

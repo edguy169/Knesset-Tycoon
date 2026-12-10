@@ -7,7 +7,8 @@
 | Ausgang | Standard v267 (236, 237, 238), Stand a35af2e. Ende der Runde Standard v287 (239 bis 243, Umbau für die Laufzeit), 1178 s, feste Tests grün |
 | Entscheidungen | 1 Abwägung bei Gründungen nach dem Doc (239). 2 Ereignis Listen 7 Wochen vor der Wahl, Gründung bis 8 Wochen davor (240). 3 EI aus, EK in die Problemliste, Prüfung über ziele_aus_chef nach 1 und 2 |
 | Parallel | ein zweiter Agent legt uebergabe/Pruefung Doc gegen Code v1.md ab, die Datei fasse ich nicht an, vor jedem Push git pull --rebase |
-| Nächste Nummer | doc_aenderungen 244, Fragen ab ES |
+| Nächste Nummer | doc_aenderungen 245, Fragen ab ES |
+| Letzte Messungen | v288 bis v290 (Vorschläge EJ, EP, EO auf dem Standard v287) |
 
 ## Schritt 1, Abwägung bei Gründungen (239), Bau
 
@@ -249,16 +250,46 @@ Im Standard 239, 240, 241, 242 a bis d, 243 und der Umbau für die Laufzeit (bch
 | Listen mit Sitzen je Wahl, Mitte (Spanne) | 11 (9 bis 13) | 11 (8 bis 14) | 11 (8 bis 14) | 10 bis 13 |
 | Gründungen von Regev, Danon, Sa'ar, Netanyahu | 23, 18, 21, 10 (v260) | 33, 34, 7, 6 | 32, 21, 10, 4 | echt nur Sa'ar |
 
+## Vorschläge auf dem neuen Standard (v288 bis v290, je einzeln gegen v287)
+
+Gleicher Stand wie v287, je ein Schalter. v288 Schwelle 60 für Gründungen durch Parteilose (EJ), v289 Bonus für das Amt zwischen den Wahlen 0,25 (EP), v290 ohne Rettung an der Hürde (EO). Rohdaten in uebergabe/daten/verlauf_v288 bis v290, feste Tests für v290 in uebergabe/daten/feste_v290.
+
+| Größe | v287 Standard | v288 Schwelle 60 | v289 Amt 0,25 | v290 ohne Rettung |
+| --- | --- | --- | --- | --- |
+| Dauer | 1178 | 937 | 1140 | 1144 |
+| feste Tests | 12 grün | nicht berührt | nicht berührt | test_richtung ROT |
+| Werte außerhalb des Bands | 7 | 12 | 11 | 6 |
+| Wahlen 2015 bis 2026 | ok | ok | ok | ok |
+| Rotation | 2 NEIN | 7 ok | 4 ok | 4 ok |
+| Mittepartei über 30 | 0 NEIN | 0 NEIN | 1 NEIN | 5 ok |
+| Likud 2019a (10 % / Mitte) | 18,2 / 27,5 | 21 / 26 | 17,5 / 27 | 19,9 / 29 |
+| Likud 2021 | 12,2 / 29 | 16,8 / 24 | 7,5 / 24 | 19,6 / 31 |
+| Likud 2022 | 11,6 / 24,5 | 13 / 25,5 | 5,8 / 22,5 | 16,5 / 24,5 |
+| Likud 2026 | 4,4 / 20,5 | 3,1 / 17,2 | 0 / 17,5 | 8,5 / 23,5 |
+| Likud in den Umfragen 2016 bis 2018 (echt 25,7) | 27,3 | 27,3 | 25,7 | 28,4 |
+| Gantz da (mit Lapid) | 36 (26) | 34 (19) | 35 (21) | 36 (23) |
+| Liste von Gantz an der ersten Wahl ab 2019 | 18,8 | 17,7 | 17,6 | 20,1 |
+| Arbeitspartei, Kulanu, Partei Bennett | 6,6, 6,2, 9 | 7,6, 6,3, 8,5 | 7,9, 6,6, 9 | 6, 8,5, 9,8 |
+| Listen mit Sitzen je Wahl, Mitte (Spanne) | 11 (8 bis 14) | 11 (8 bis 14) | 11 (8 bis 14) | 9 (7 bis 12) |
+| Gründungen Regev, Danon, Sa'ar, Netanyahu | 32, 21, 10, 4 | 26, 0, 10, höchstens 2 | 33, 27, 8, 9 | 31, 34, 11, höchstens 5 |
+| neue Parteien in 36 Läufen (davon Salah) | 340 (32) | 246 (0) | 378 (30) | 354 (31) |
+
+Befund EJ (v288). Mit 60 gründet Danon nie, Netanyahu kaum. Der Likud steht trotzdem schlechter (12 statt 7 Werte außerhalb, 2026 Mitte 17,2), weil Regev weiter in 26 Läufen gründet. Regev ist Abgeordnete und fällt nicht unter die Schwelle für Parteilose. Die Schwelle löst also nur den Fall Danon, nicht Eintrag 36. Mit 60 fällt auch die Partei Salah weg (32 Gründungen in v287, 0 in v288), siehe Eintrag 38 der Problemliste. Rotation 7 statt 2 liegt in der Streuung (v278 2, v286 9). Vorschlag bleibt 60, weil das Doc es so sagt, mit dem Hinweis, dass der Verlauf dadurch nicht besser wird.
+
+Befund EP (v289). Mit 0,25 trifft der Likud in den Umfragen 2016 bis 2018 genau den echten Wert (25,7). Dafür steigt die Zahl der neuen Parteien von 340 auf 378, Danon 27, Netanyahu 9, und der Likud fällt 2021 bis 2026 aus dem Band (2026 Mitte 17,5, 10 % bei 0). Der schwächere Amtsbonus macht die Regierenden zwischen den Wahlen schwächer, die Gründer sehen mehr Aussicht. Vorschlag 0,5 bleibt (Umfragen 1,6 Sitze über echt, Verlauf deutlich besser).
+
+Befund EO (v290). Ohne Rettung ist der Verlauf auf dem neuen Standard am besten (6 Werte außerhalb, Mittepartei über 30 in 5 Läufen ok, Wahlen 2015 bis 2026 jetzt ok, anders als in v280 auf dem alten Stand). Aber die feste Prüfung test_richtung wird rot, Meretz kommt ohne Ausgangswert nur auf 2,74 % statt mindestens 3,25 %. Dazu sinkt die Zahl der Listen mit Sitzen auf 9 (Ziel 10 bis 13). Feste Prüfungen werden nicht gelockert, die Rettung bleibt deshalb im Standard. Frage an Pascal, ob die Prüfung für Meretz mit oder ohne Rettung gemeint war.
+
 ## Fragen an Pascal
 
 | Nr | Worum es im Spiel geht | Gemessen | Vorschlag |
 | --- | --- | --- | --- |
-| EJ (239 d, Prüfung Zeile 3) | Ab welcher Bekanntheit ein Parteiloser überhaupt gründen darf. Mit der Abwägung nach dem Doc gründet Danon bei 40 weiter (Spitze und Neigung des Egoisten gegen kein Angebot), bei 60 nie | v269 und v270 | 60 wie im Doc, die Schwelle ist dann nur die Bedingung, bekannt genug zu sein |
+| EJ (239 d, Prüfung Zeile 3) | Ab welcher Bekanntheit ein Parteiloser überhaupt gründen darf. Mit der Abwägung nach dem Doc gründet Danon bei 40 weiter (Spitze und Neigung des Egoisten gegen kein Angebot), bei 60 nie | v269, v270, auf dem neuen Standard v288 (Danon 0, aber 12 statt 7 außerhalb, Regev gründet weiter als Abgeordnete) | 60 wie im Doc, die Schwelle ist dann nur die Bedingung, bekannt genug zu sein. Der Verlauf wird dadurch nicht besser |
 | Prüfung Zeile 4 | Chance auf den Entschluss im Jahr steigt mit dem Wert der eigenen Partei. Seit 239 gemessen am Abstand zum Gegenwert (bestes Angebot, jetzige Partei) statt zu 20 | in v272 und v287 | so lassen, es ist dieselbe Abwägung |
 | EM | Levy-Abekasis und Shelah gründeten echt als Abgeordnete, Ya'alon nach dem Austritt. Im Spiel sind alle drei Überzeugte, die nur gründen, wenn ihre Kernachse sonst niemand vertritt. Dazu ist die Bekanntheit von Levy zu niedrig (55, ihre Partei ohne Namen lag 2018 bei 5 bis 8 Sitzen) | | Levy 65 (Ü, Wert). Ob Überzeugte auch gründen dürfen, wenn ihr Anliegen (Levy Lebenshaltungskosten, Ya'alon Sicherheit und Anstand) in keiner Partei Platz hat, ist eine Regelfrage |
 | EN (169) | Marzel und Gopstein sind in den Daten Überzeugte, im Konzept Volkstribune. Als Überzeugte mäßigen sie sich vor der Wahl nicht, Ausschluss 25 % statt 5 % (echt 2019 ausgeschlossen, Ben-Gvir zugelassen) | | Überzeugte, Doc anpassen |
-| EO (43) | Rettung an der Hürde. Sie rettet vor allem Tkuma, das Jüdische Heim und Otzma, der Partei Bennett und Zehut bringt sie nichts | v280, 5 statt 12 Werte außerhalb des Bands, Mittepartei über 30 ok, aber Wahlen 2015 bis 2026 NEIN | aus, wenn Pascal die weniger häufigen Wahlen als eigenen Punkt der Problemliste annimmt, sonst bleibt sie |
-| EP (33) | Bonus für das Amt zwischen den Wahlen. Eine Entscheidung von Pascal ist nicht belegt | v281, 9 statt 12 außerhalb, Rotation 7, Likud in den Umfragen 2016 bis 2018 24 Sitze (mit 0,5 28,1, echt 25,7) | beide Werte liegen gleich weit daneben. Vorschlag 0,25 messen, sonst 0 wie im alten Doc-Text |
+| EO (43) | Rettung an der Hürde. Sie rettet vor allem Tkuma, das Jüdische Heim und Otzma, der Partei Bennett und Zehut bringt sie nichts | v280, auf dem neuen Standard v290 (6 statt 7 außerhalb, alle Prüfungen des Verlaufs ok, Listen mit Sitzen 9), aber feste Prüfung test_richtung ROT (Meretz ohne Ausgangswert 2,74 %) | bleibt, weil die feste Prüfung sonst rot wird. Frage, ob die Prüfung für Meretz die Rettung voraussetzen darf |
+| EP (33) | Bonus für das Amt zwischen den Wahlen. Eine Entscheidung von Pascal ist nicht belegt | v281, 9 statt 12 außerhalb, Rotation 7, Likud in den Umfragen 2016 bis 2018 24 Sitze (mit 0,5 28,1, echt 25,7) | 0,25 gemessen (v289), Umfragen genau echt, aber 378 neue Parteien und Likud ab 2021 aus dem Band. Vorschlag 0,5 bleibt und kommt ins Doc |
 | 68 | Erwartete Koalition bei der Wahlentscheidung (Zerlegung oben) | v279 ohne 68, 8 statt 12 außerhalb, Gantz mit Lapid nur noch in 16 statt 24 Läufen | 68 bleibt. Es trägt die Liste von Gantz und Lapid, und mit DT zusammen würde es doppelt zählen, DT bleibt aus |
 | EQ (3a) | Tkuma 62 ist entschieden, macht aber die feste Prüfung test_listen_2015 rot (Tkuma in 60 von 300 Fällen ohne das Jüdische Heim). Eine Eichung, die das behebt, gibt es nicht | v282 | Entweder der Wähleranteil von Tkuma (2,65, Schätzung 80 % der Nationalen Union 2009) ist zu hoch, oder die Prüfung muss sagen, warum Tkuma 2015 nicht allein antrat (gemeinsame Fraktion seit 2013). Bis zur Antwort 69 im Standard, 62 mit KT_TKUMA_62=1 |
 | ER | Das Ereignis Listen kommunal bleibt bei 16 Wochen, die Entscheidung galt für die Knesset | | kommunal ebenfalls nach der echten Frist, wenn Pascal das will |
