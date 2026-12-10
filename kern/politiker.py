@@ -1188,7 +1188,7 @@ SPITZEN_BEK = "spitzen_bek" not in (_os_pm.environ.get("KT_AUS") or "").split(",
 SPITZENAEMTER = ("Ministerpräsident", "Wechsel-Ministerpräsident", "Staatspräsident", "Verteidigung", "Finanzen", "Außen")
 _ZIELE_TOL = "ziele_toleranz" in (_os_pm.environ.get("KT_AN") or "").split(",")
 
-GRUEND_BEK = 40   # (S, Vorschlag vom 5. Dezember 2026, Entscheidung offen, vorher 60) Bekanntheit, ab der ein Parteiloser gründen kann
+GRUEND_BEK = int(__import__("os").environ.get("KT_GRUEND_BEK", "40"))   # Messwert KT_GRUEND_BEK (Bericht v29). (S, Vorschlag vom 5. Dezember 2026, Entscheidung offen, vorher 60) Bekanntheit, ab der ein Parteiloser gründen kann
 _PROBE_HUERDE = {}
 # 192 (CS, Entscheidung von Pascal vom 8. Dezember 2026, Werte S). Der Entschluss zur Gründung rechnet mit den erwarteten Sitzen am Wahltag,
 # einschließlich des Neuheitsbonus, der bis dahin verfällt. Wer heute gründet, hat am Wahltag noch 0,5 hoch (Wochen bis zur Wahl durch

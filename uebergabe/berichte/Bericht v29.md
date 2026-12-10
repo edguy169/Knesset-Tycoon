@@ -101,3 +101,44 @@ Die Zahl der Parteien bleibt ohne Grenze im Rahmen, die Knesset hat je Wahl 8 bi
 | Block der Startwahl | ok | ok |
 
 Mit der höheren Bekanntheit ist Gantz stärker, die Liste mit Yesh Atid entsteht öfter (aus der Stärke, ohne eigene Regel), und die Rotation kommt in 7 Läufen. Leichtere Gründungen von Personenparteien zeigen sich nicht, die Zahl der Gründungen sinkt sogar (57 statt 71, mit der Grenze). Otzma 2026 ohne Sitz 13 ist Streuung zwischen Messungen um die Grenze (v258 9, v253 10), es hängt an Punkt 17 der Problemliste.
+
+## Schritt 1, Messung v260 (236 und 237 zusammen, neuer Standard)
+
+Feste Tests 12 von 12 grün (uebergabe/daten/feste_v260). Dauer 1159 s.
+
+| Größe | v253 | v258 nur 236 | v259 nur 237 | v260 beide | Ziel |
+| --- | --- | --- | --- | --- | --- |
+| Dauer | 886 | 1119 | 996 | 1159 | unter 1200 |
+| Gantz an der ersten Wahl ab 2019 da | 22 | 29 | 23 | 36 | fast alle |
+| davon mit Yesh Atid auf einer Liste | 8 | 8 | 13 | 24 | |
+| Liste von Gantz, Mitte in % | 10,3 | 9,5 | 16,7 | 16,3 | echt 26,1 |
+| Mittepartei über 30 | 3 NEIN | 1 NEIN | 1 NEIN | 0 NEIN | fest |
+| Rotation | 3 NEIN | 3 NEIN | 7 ok | 3 NEIN | fest |
+| Likud 2019a, 10 % der Läufe und Mitte | 22,5 / 29 | 20 / 27 | 24,5 / 29 | 18 / 27 | echt 35 |
+| Likud 2022, 10 % und Mitte | 19,6 / 28 | 13,8 / 23,5 | 16,7 / 27 | 12,4 / 21,5 | echt 32 |
+| Likud 2026, 10 % und Mitte | 4,9 / 22,2 | 5,3 / 17,4 | 9,9 / 20 | 4,2 / 14,8 | echt 27 |
+| Werte außerhalb des Bands | 10 | 10 | 11 | 15 | |
+| Listen mit Sitzen je Wahl, Mitte (Spanne) | 11 (8 bis 13) | 11 (8 bis 14) | 11 (8 bis 14) | 11 (8 bis 15) | etwa 10 bis 13 |
+| neue Parteien je Lauf (Gründung und Abspaltung) | 3,1 | 5,6 | 2,7 | 5,5 | echt 2015 bis 2026 etwa 15 |
+| gegründete, nach der zweiten Wahl weg | 28 % | 23 % | 26 % | 23 % | etwa die Hälfte |
+| Abspaltungen, nach der zweiten Wahl weg | 12 % | 37 % | 22 % | 51 % | etwa die Hälfte |
+| Block der Startwahl | ok | ok | ok | ok | fest |
+
+Gegenproben zu Schritt 1. Gantz gründet jetzt in allen Läufen (ok). Die Knesset hat je Wahl 8 bis 15 Listen (ok, eine Wahl mit 15). Es entstehen nicht zu viele Parteien, 5,5 je Lauf sind weniger als echt (Gesher, Hosen L'Yisrael, Neue Rechte, Telem, Demokratisches Israel, Derech Eretz, Neue Hoffnung, Tnufa, die Israelis, Neue Wirtschaftspartei, Yashar, die Reservisten und weitere, etwa 15). Abspaltungen verschwinden zur Hälfte (ok), Gründungen nur zu einem Viertel. Die Startwahl ist unverändert. Gantz behält seine Bekanntheit bis 2019 (Probe Lauf 3, 90). Personenparteien entstehen nicht übermäßig, aber an falscher Stelle, siehe unten.
+
+Befund, der Likud verliert an Personenparteien aus dem Likud. Likud und diese Parteien zusammen bleiben fast gleich (2022 Mitte 27 in v253, 24 in v260), der Likud allein fällt (26 auf 19,5).
+
+| Personenparteien aus dem Likud, 36 Läufe | v253 | v260 |
+| --- | --- | --- |
+| Partei Regev | 8 | 23 |
+| Partei Sa'ar | 9 | 21 |
+| Partei Danon | 8 | 18 |
+| Partei Netanyahu | 4 | 10 |
+| Abspaltungen vom Likud | 6 | 36 |
+| Netanyahu verlässt den Likud im Streit um die Richtung | 0 | 7 |
+
+Nachgerechnet in Lauf 0 und 1 (Einzelläufe, Chronik). Danon tritt im Juni 2015 mit Groll 53 aus dem Likud aus, „um zu gründen“, und gründet nach 192 im Juli 2019. Echt blieb er im Likud. In Lauf 0 steht der Likud im Frühjahr 2019 in den Umfragen bei 10 Sitzen, Netanyahu erwartet mit einer eigenen Partei 11,5 und geht (Chef mit unter 20 Sitzen, CHEF_MAX_SITZE, S). Der Abgang des Chefs folgt also aus der Schwäche des Likud, er ist nicht ihre Ursache. Vorher hielt die Grenze von 20 Parteien diese Gründungen auf.
+
+Eichung an den Gründungsbedingungen (Auftrag, Punkt 1). Die Zahl ist nicht zu hoch, die Gründungen treffen aber die falschen Köpfe. Echt gründeten Gantz (90), Barak (95), Ya'alon (85), Levy-Abekasis (55), Huldai (65), Shelah (35), echt nicht Danon (55), Regev (70), Barkat (65), Hotovely (55). An der Bekanntheit allein lässt sich das nicht trennen, Levy-Abekasis und Danon stehen beide bei 55. Gemessen wird trotzdem die alte Schwelle 60 (GRUEND_BEK, S, Entscheidung offen seit 5. Dezember), Messwert KT_GRUEND_BEK, v263.
+
+Neue Frage EJ (Folge von 236). Personenparteien aus dem Likud ziehen den Likud 2022 und 2026 aus dem Band. Vorschlag, wie zuvor nur messen (v263), danach je nach Ergebnis Eichung an der Schwelle oder an der Neigung zur Gründung je Typ (NEIGUNG, S).

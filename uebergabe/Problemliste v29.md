@@ -53,3 +53,10 @@ Standard v253 (unverändert in Runde v28), 224 (DU), 225 (DS), 226 (DZ), 229 (Th
 | EA (234) | Doc bekommt 0 |
 | 235 | Fehler behoben, Bennett verpasste die Frist aus 192, weil nur alle 4 Wochen geprüft wird. Partei Bennett an der ersten Wahl 2019 in 33 statt 2 von 36 Läufen |
 | Feste Tests | Standard v253 12 von 12 grün |
+
+## Neu in v29
+
+| Nr | Problem | Stand | Befund | Weiter |
+| --- | --- | --- | --- | --- |
+| 29 | Likud verliert an Personenparteien aus dem Likud (Folge von 236) | Likud 2022 Mitte 21,5, 2026 14,8, außerhalb des Bands 15 statt 10 (v260) | Regev 23, Sa'ar 21, Danon 18, Netanyahu 10 Gründungen in 36 Läufen, Danon tritt 2015 mit Groll 53 aus, um zu gründen. Gesamtzahl der neuen Parteien unter echt | Messung v263 (Schwelle 60), Frage EJ |
+| 30 | Gantz zu schwach beim Ereignis Listen | mit 236 und 237 da in 36 von 36 Läufen, mit Yesh Atid in 24, Liste 16,3 % (echt 26,1) | Position nach Quellen richtig, Neuheitsbonus wirkt nur im Säkularen Zentrum (Zielmilieus), echt Sprung nach der ersten Rede, die im Spiel kein Gegenstück hat | Messung v261 (EI), v262 (Gründung 8 Wochen vor den Listen) |
