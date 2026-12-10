@@ -365,7 +365,7 @@ def _regierung_bilden(s):
     s.letzte_wahl = s.datum
     politiker.gruppen_sitze(s)   # v338 (Abweichung 92)
     if r["combo"]:
-        koalition.start(s, r); politiker.aemter(s); themen.empoerung_regierung(s); s.regierung_seit = s.datum
+        koalition.start(s, r); politiker.aemter(s, neu=True); themen.empoerung_regierung(s); s.regierung_seit = s.datum
         from . import beliebtheit; beliebtheit.koalition_verhasst(s)
     else: neuwahl(s, nach_versuchen=True)
 

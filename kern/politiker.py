@@ -123,7 +123,14 @@ def grenze_partei(pt):
     return 80 if n >= 15 else 70 if n >= 10 else 60 if n >= 7 else 50 if n >= 4 else 40 if n >= 1 else 30
 
 # ---- Ämter nach einer Regierungsbildung (Übergangen, Anspruch nach Erwartung, v316) ----
-def aemter(s):
+# 241 (Berichtigung, Widerspruch zwischen Doc und Code, Doc Übergangen, Zeile Vergabe). Minister werden nie entlassen, umgebildet wird
+# nur bei einer Nachverhandlung, und übergangen ist dabei nur, wer sein Amt verliert, obwohl er nach Rang noch Anspruch hätte. Der Code
+# gab bei jeder Vergabe (Erweiterung, Nachverhandlung, Austritt eines Partners, Rotation) allen ohne Amt mit Anspruch erneut +30, so
+# summierte sich der Groll (Lauf 1, Erweiterung Oktober 2015, Regev und Danon Groll 100). Jetzt gilt der volle Groll nur bei der
+# Bildung einer Regierung, sonst nur für den, der sein Amt verliert. Schalter KT_AN=uebergangen_neu (nach Messung Standard)
+_UEBERG_NEU = "uebergangen_neu" in _AN
+def aemter(s, neu=False):
+    _amt_alt = {p["name"]: p.get("amt") for p in s.politiker if p.get("amt") and p.get("status") == "aktiv"}
     # Folgeauftrag zu v16, AB (Vorschlag, Entscheidung offen). Fortführung, wer ein Ressort hält, behält es, solange seine Fraktion es
     # hält. Das Doc sagt, Minister werden nie entlassen, umgebildet wird nur bei einer Nachverhandlung. Vorher verteilte jede
     # Regierungsbildung alle Ämter neu, Ya'alon verlor 2015 die Verteidigung an Sa'ar oder Shalom. Von Pascal entschieden (AI,
@@ -197,6 +204,7 @@ def aemter(s):
                     p["groll_person"][ch["name"]] = p["groll_person"].get(ch["name"], 0.0) / 2
             if anspr < max(0, n_erw):
                 roh = 30 if i >= len(ress) else (min(20, 10 * (i - anspr)) if i > anspr else 0)
+                if _UEBERG_NEU and not neu and not (_amt_alt.get(p["name"]) and not p["amt"]): roh = 0   # 241
                 if roh and ch: groll_person(p, ch["name"], roh * UEBERG[p["typ"]] * ANTF[p["anteil"]])
             if p["name"] in zus and not p["amt"] and ress and ch:
                 groll_person(p, ch["name"], 60 * UEBERG[p["typ"]] * ANTF[p["anteil"]])   # v338 (Lücke 62) gebrochene Zusage +60
