@@ -35,3 +35,28 @@ Nachgerechnet in Lauf 1 (Einzellauf).
 Auch mit der Abwägung nach dem Doc gründet Danon. Den Ausschlag gibt die Spitze, beim Egoisten 20 mal Ämtergewicht 1,5 mal 3 = 90, zusammen mit der Neigung 2, gegen eine Summe in seiner Partei von 19. Mit dem Gründungsfenster tritt er 2015 nicht mehr aus, um zu gründen. In Lauf 1 treten Regev und Danon im Oktober 2015 trotzdem aus, mit Groll 100 ohne Alternative, als die Regierung um Yisrael Beiteinu erweitert wird (Groll der Übergangenen, Erdan wechselt zur gleichen Zeit mit Groll 86 zu Kulanu). Das ist ein eigener Befund, siehe Problemliste v30, Punkt 33.
 
 Messungen laufen, v269 (239) und v270 (239 mit Schwelle 60).
+
+## Schritt 1, Messung 239 (v269 Schwelle 40, v270 Schwelle 60, gegen v267)
+
+| Größe | v267 Standard | v269 239, Schwelle 40 | v270 239, Schwelle 60 | Ziel |
+| --- | --- | --- | --- | --- |
+| Werte außerhalb des Bands | 10 | 8 | 10 | |
+| Likud 2019a, 10 % und Mitte | 20,5 / 27,5 | 21 / 30 | 22,7 / 29,5 | 35 |
+| Likud 2022, 10 % und Mitte | 9 / 19,8 | 17,2 / 26,5 | 13,2 / 23,5 | 32 |
+| Likud 2026, 10 % und Mitte | 0 / 15,5 | 4,2 / 17,8 | 2,1 / 16,4 | 27 |
+| Gantz da (mit Yesh Atid) | 36 (24) | 36 (20) | 35 (20) | fast alle |
+| Liste von Gantz, Mitte in % | 17,1 | 16,7 | 17 | 26,1 |
+| Rotation | 4 ok | 5 ok | 4 ok | fest |
+| Mittepartei über 30 | 0 NEIN | 0 NEIN | 1 NEIN | fest |
+| Wahlen 2015 bis 2026 | ok | NEIN | ok | fest |
+| Listen mit Sitzen je Wahl, Mitte (Spanne) | 11 (9 bis 13) | 11 (8 bis 14) | 11 (8 bis 14) | 10 bis 13 |
+| Gründungen (36 Läufe), davon nach der zweiten Wahl weg | 115, 23 % | 178, 29 % | 115, 24 % | |
+| Partei Regev, Danon, Sa'ar, Netanyahu | 23, 18, 21, 10 (v260) | 32, 28, 11, 8 | 21, 0, 17, 11 | echt nur Sa'ar 2020 |
+| Partei Barak (echt 2019) | 12 | 16 | 12 | möglich |
+| Dauer | 1179 | 1361 (Fremdlast) | 1184 (Fremdlast) | unter 1200 |
+
+Die Abwägung nach dem Doc bremst die Gründungen nicht, sie öffnet sie. Vorher stand ein festes Angebot von 20 dagegen, jetzt das beste echte Angebot, und das ist für einen Parteilosen oft 0 (kaum eine Partei nimmt jemanden, der mit Groll ausgetreten ist). Der Likud steht trotzdem besser, weil die Personenparteien aus dem Likud jetzt erst im Gründungsfenster entstehen und in der Mehrzahl an der Hürde scheitern, statt Jahre vorher auszutreten.
+
+Ya'alon (Telem 2019) gründet in keinem Lauf, Barak in 12 bis 16. Ya'alon ist Überzeugter, und der gründet nach dem Doc nur, wenn seine Kernachse sonst niemand vertritt. Levy-Abekasis und Shelah gründen ebenfalls nie. Beide sind in den Daten Überzeugte (Levy pragmatisch mit Bekanntheit 55, Shelah prinzipientreu mit 35) und Abgeordnete. Sie müssten erst austreten (Groll ab 60 mit Alternative, ab 80 ohne) und dann an derselben Regel vorbei. Zur Bekanntheit von Levy. Ihre noch namenlose Partei lag im März 2018 in einer Umfrage bei 5 Sitzen und im April 2018 bei 8 (Times of Israel, Al-Monitor), nach der Gründung im Dezember 2018 bei 4 bis 5 (Israel Hayom). Wer ohne Liste und Namen 5 bis 8 Sitze holt, ist breit bekannt, 55 ist eher zu niedrig, Vorschlag 65 (Ü). Gesher scheiterte im April 2019 mit 1,73 %. Shelah (früher Journalist, Abgeordneter seit 2013) passt zu 35, Tnufa zog 2021 vor der Wahl zurück. Die Schwelle anzupassen löst das nicht, die Sperre ist die Regel für Überzeugte. Frage EM.
+
+Zu 239 d. Danon gründet mit der Abwägung nach dem Doc bei 40 weiter (28 von 36), bei 60 nie. Den Ausschlag gibt beim Egoisten die Spitze (90) mal Neigung 2, und als Parteiloser hat er kein Angebot dagegen. Ausgetreten ist er vorher wegen Groll 100 aus der Erweiterung der Regierung (siehe 241). Vorschlag für das Doc. Schwelle 60 bleibt, wie im Doc (Gründung durch Parteilose, Bedingung „Bekanntheit ab 60“), 40 fällt weg. Frage EJ ist damit beantwortet, wenn Pascal zustimmt. Bis dahin bleibt 40 im Standard, weil v269 mit 40 nicht schlechter ist als v270 und die Entscheidung bei Pascal liegt.
