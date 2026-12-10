@@ -82,3 +82,22 @@ Berichtigung ohne Nummer. In 192 steht „Halbwertszeit drei Monate, 183“, sei
 Wo Gantz fehlt (7 Läufe). In 3 Läufen gibt es 2019 keine Wahl (vorgezogen 2016, nächste November 2020). In 3 Läufen gründet er, steht aber an der ersten Wahl 2019 auf keiner Liste. In 3 Läufen (15, 24, 35) gründet er gar nicht. Ursache wird nach dem Ende der Messkette nachgerechnet (Lauf 15 einzeln), um die Messung der Dauer nicht zu stören.
 
 Die Zahl der Parteien bleibt ohne Grenze im Rahmen, die Knesset hat je Wahl 8 bis 14 Listen. Es entstehen fast doppelt so viele Gründungen, und weniger davon verschwinden wieder (gegründete 23 %, echt etwa die Hälfte). Die Dauer steigt um ein Viertel, liegt aber unter 1200.
+
+## Schritt 1, Messung v259 (nur 237, KT_AN=partei_grenze)
+
+| Größe | v253 | v259 nur 237 |
+| --- | --- | --- |
+| Dauer | 886 s | 996 s |
+| Gantz an der ersten Wahl ab 2019 da | 22 | 23 |
+| davon gemeinsame Liste mit Yesh Atid | 8 | 13 |
+| Liste von Gantz, Mitte in % | 10,3 | 16,7 |
+| Rotation | 3 NEIN | 7 ok |
+| Mittepartei über 30 | 3 NEIN | 1 NEIN |
+| Likud 2019a Mitte | 29 | 29 |
+| Werte außerhalb des Bands | 10 | 11 |
+| Listen mit Sitzen je Wahl, Mitte (Spanne) | 11 (8 bis 13) | 11 (8 bis 14) |
+| gegründete Parteien, davon nach der zweiten Wahl weg | 71, 20 | 57, 15 |
+| Otzma 2026 ohne Sitz | 10 | 13 (Grenze 9) |
+| Block der Startwahl | ok | ok |
+
+Mit der höheren Bekanntheit ist Gantz stärker, die Liste mit Yesh Atid entsteht öfter (aus der Stärke, ohne eigene Regel), und die Rotation kommt in 7 Läufen. Leichtere Gründungen von Personenparteien zeigen sich nicht, die Zahl der Gründungen sinkt sogar (57 statt 71, mit der Grenze). Otzma 2026 ohne Sitz 13 ist Streuung zwischen Messungen um die Grenze (v258 9, v253 10), es hängt an Punkt 17 der Problemliste.
