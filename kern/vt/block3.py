@@ -382,6 +382,34 @@ def p_empf(q, c):
     return dreieck_cdf((BW[(q, c)] - BW[(q, o)]) / EMPF_SKALA)
 from math import tau as _TWOPI, sqrt as _sqrt, log as _log, cos as _cos, sin as _sin
 _BC = {}
+# Laufzeit (Bericht v30, Schritt 3, gleiches Ergebnis). Die Würfe von bchance laufen in C (kern/vt/c/bchance.c), mit denselben
+# Zufallszahlen aus random.Random(7) in derselben Reihenfolge (als Feld, numpy RandomState([7]) liefert dieselbe Folge) und denselben
+# Rechenschritten, auch der Summe nach Neumaier wie sum() in Python. Geprüft an 300 zufälligen Fällen ohne Abweichung. Ohne Compiler
+# oder mit KT_AUS=bchance_c rechnet Python wie vorher
+_BC_C = [None]
+def _bc_lib():
+    if _BC_C[0] is not None: return _BC_C[0] or None
+    _BC_C[0] = False
+    if "bchance_c" in (_os.environ.get("KT_AUS") or "").split(","): return None
+    try:
+        import ctypes, hashlib, tempfile, subprocess, numpy as _np
+        src = _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "c", "bchance.c")
+        h = hashlib.sha1(open(src, "rb").read()).hexdigest()[:12]
+        ziel = _os.path.join(tempfile.gettempdir(), f"kt_bchance_{h}.so")
+        if not _os.path.exists(ziel):
+            tmp = f"{ziel}.{_os.getpid()}"
+            subprocess.run(["gcc", "-O2", "-ffp-contract=off", "-shared", "-fPIC", "-o", tmp, src, "-lm"], check=True, capture_output=True)
+            _os.replace(tmp, ziel)
+        lib = ctypes.CDLL(ziel)
+        D = ctypes.POINTER(ctypes.c_double); I = ctypes.POINTER(ctypes.c_int)
+        lib.bchance.restype = ctypes.c_int
+        lib.bchance.argtypes = [ctypes.c_int, ctypes.c_int, D, D, I, D, D, D, ctypes.c_double, D, ctypes.c_long]
+        buf = _np.random.RandomState([7]).random_sample(400000)
+        _BC_C[0] = (lib, buf, D, I, _np)
+    except Exception:
+        _BC_C[0] = False
+    return _BC_C[0] or None
+
 def bchance(L, c, n=600):
     """Chance, dass die Parteien, die c empfehlen würden, mit dem Messfehler der Umfrage auf 61 Sitze kommen.
     L ist eine gemeinsame Liste, alle anderen treten allein an. Parteien einer Liste empfehlen jede für sich."""
@@ -393,6 +421,18 @@ def bchance(L, c, n=600):
     basis = [listenstimmen(M) for M in listen]
     pe = {q: p_empf(q, c) for q in P}
     sds = [sd(g) for g, _ in basis]   # je Liste einmal, nicht je Wurf
+    _cl = _bc_lib()
+    if _cl is not None and len(listen) <= 512:
+        lib, buf, D, I, _np = _cl
+        g_ = _np.array([float(g) for g, _ in basis]); s_a = _np.array([float(x) for x in sds])
+        npl = _np.array([len(M) for M in listen], dtype=_np.int32)
+        pe_a = _np.array([float(pe[q]) for M in listen for q in M]); eig_a = _np.array([float(basis[i][1][q]) for i, M in enumerate(listen) for q in M])
+        ges_a = _np.array([float(sum(eig.values())) for g, eig in basis])
+        h_ = lib.bchance(n, len(listen), g_.ctypes.data_as(D), s_a.ctypes.data_as(D), npl.ctypes.data_as(I), pe_a.ctypes.data_as(D),
+                         eig_a.ctypes.data_as(D), ges_a.ctypes.data_as(D), float(HUERDE), buf.ctypes.data_as(D), len(buf))
+        if h_ >= 0:
+            _BC[k] = h_ / n
+            return _BC[k]
     # Laufzeit: dieselben Würfe in derselben Reihenfolge wie r.gauss und r.random, nur ohne den Funktionsaufruf je Wurf (die Formel
     # von random.gauss steht hier aus, mit ihrem zweiten Wert für den nächsten Aufruf). Die Summe der Wähler einer Liste wird einmal
     # gerechnet statt je Wurf. Gleiches Ergebnis

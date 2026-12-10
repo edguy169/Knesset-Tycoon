@@ -74,6 +74,8 @@ def _liste_wert(q, p):
     finally: sys.argv = alt
 
 _DBG_B = bool(__import__("os").environ.get("KT_DBG_BUEND"))
+_VORPRUEF = "buendnis_vorpruefung" not in (__import__("os").environ.get("KT_AUS") or "").split(",")
+VORPRUEF_MARGE = 30.0
 def pruefen(s):
     """Alle 4 Wochen. Wer an Bedeutung verloren hat, sucht den Anschluss an eine größere Partei, verlieren beide, fusionieren sie.
     Die angefragte Partei braucht keinen Auslöser, nur einen Vorteil. Ein verdeckter Wert je Paar wie beim Ereignis Listen."""
@@ -111,10 +113,17 @@ def pruefen(s):
             if art == "anschluss": ea, eb = eigenstaendigkeit(s, p), 0.0
             elif gr(q) >= gr(p): ea, eb = eigenstaendigkeit(s, p), 0.5 * eigenstaendigkeit(s, q)
             else: ea, eb = 0.5 * eigenstaendigkeit(s, p), eigenstaendigkeit(s, q)
-            if _DBG_B:
-                _lm = B._LISTE_MODELL; B._LISTE_MODELL = False
+            if _DBG_B or _VORPRUEF:
+                # Laufzeit (Bericht v30, Schritt 3). Vorprüfung ohne Wählermodell der gemeinsamen Liste (Stimmen der Partner wie getrennt).
+                # Liegt die Summe so mehr als 30 Punkte unter der Schwelle von −15, wird das Paar übersprungen. Gemessen an 1.234 Paaren
+                # (Lauf 2 und 5) weicht die Summe mit Wählermodell um höchstens 20,4 Punkte ab, kein übersprungenes Paar hätte −15
+                # erreicht. Schalter KT_AUS=buendnis_vorpruefung
+                _lm = B._LISTE_MODELL; B._LISTE_MODELL = False; _bk = set(B._BC)
                 try: a_ap = _wert(p, q, art) + hv - ea
-                finally: B._LISTE_MODELL = _lm
+                finally:
+                    B._LISTE_MODELL = _lm
+                    for _k in [k_ for k_ in B._BC if k_ not in _bk]: del B._BC[_k]   # Chancen aus der Näherung nicht behalten
+                if _VORPRUEF and not _DBG_B and a_ap < -15 - VORPRUEF_MARGE: continue
             a = _wert(p, q, art) + hv - ea
             if _DBG_B: print("DBG-BUEND", s.datum, p, q, art, round(a_ap, 2), round(a, 2), flush=True)
             if a < -15: continue   # unter −15 gibt es weder Ja noch Gegenangebot, die Summe der anderen Seite ändert daran nichts
