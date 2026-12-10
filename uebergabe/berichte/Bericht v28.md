@@ -98,3 +98,25 @@ Yesh Atid +3,35, Union +1,29, Likud +1,07, Kulanu mit Yachad +0,39, Meretz +0,32
 Mechanismus dahinter, die Sammlung. Nach dem Doc (Wahl des Regierungschefs) bekommt jede Partei, die für eine Gruppe in Frage kommt, 1,18 mal ihre Chance (Sitze zum Quadrat durch die Summe der Quadrate) mal die Knappheit. Mit Likud 30 und Gantz 12 Sitzen in den Umfragen hat Gantz eine Chance um 0,12, die Arbeitspartei um 0,08. Für Wähler der Arbeitspartei lohnt der Wechsel dann kaum. Echt stand Blau-Weiß nach dem Zusammenschluss mit Yesh Atid in den Umfragen gleichauf mit dem Likud. Im Spiel entsteht diese Liste in 8 von 22 Läufen mit Gantz. Ohne sie kommt Gantz nicht in die Größe, ab der die Sammlung wirkt.
 
 Zweiter Mechanismus, die Zielmilieus. Die Partei Gantz hat nur das Säkulare Zentrum, der Neuheitsbonus wirkt nach 127 nur dort. Bei den Russischsprachigen fällt Gantz um Bruchteile eines Punkts aus der Spanne (Nation 40, Spanne ab 40,3 nach der Stimmung). Echt holte Blau-Weiß in den Orten mit vielen Russischsprachigen 19,1 %. Frage EG, derselbe Spielraum von 10 Punkten an den Rändern wie bei der Bedingung der Gründung (SPANNE_TOL), gebaut hinter KT_AN=ziele_toleranz. Gantz bekommt damit Zentrum und Russischsprachige. Messung läuft (v256).
+
+### Messung Frage EG, Zielmilieus mit Spielraum (v256, gegen v253)
+
+| Prüfung | v253 | v256 (EG) |
+| --- | --- | --- |
+| Gantz an der ersten Wahl ab 2019 | 22 | 23 |
+| Gantz mit Yesh Atid auf einer Liste | 8 | 0 |
+| Liste Gantz, Mitte | 10,3 % | 11,4 % |
+| Yesh Atid, Mitte | 15,1 % (mit Gantz) | 6,9 % |
+| Mittepartei über 30 | 3 | 3 |
+| Likud 2019a, 2020 | 29 NEIN, 25,5 NEIN | 29 NEIN, 24,2 NEIN |
+| Dauer | 886 s | 886 s |
+
+Mit EG wird Gantz stärker als Yesh Atid und würde die Liste führen (Lauf 3, Gantz 12,0 gegen Yesh Atid 9,8 beim Ereignis Listen, Summe Gantz +37, Yesh Atid −2). Die Liste kommt aber nie mehr zustande, die beiden reden nicht mehr miteinander (Doc, Gespräch nur, wenn auf jeder Kernachse der Abstand höchstens 25 ist, Gantz Sicherheit 30, Lapid 5, genau auf der Grenze, mit dem neuen Zielmilieu zählt eine Achse mehr). Vorschlag, EG nicht übernehmen, Schalter bleibt aus.
+
+### Warum die Liste Gantz mit Yesh Atid so selten entsteht (Lauf 3, Standard, uebergabe/diag/gantz_yesh_atid_liste.py)
+
+Beim Ereignis Listen im Juli 2019 hat Yesh Atid die Stärke 10,5, Gantz 10,0. Die Spitze bekommt der Stärkere, also Lapid. Gantz verliert als Egoist für das Abgeben der Spitze dreifach (Doc Summe eines Bündnisses, Zeile Spitze), seine Summe ist −72,6 (Yesh Atid +24,6). Unter −15 gibt es nach dem Doc auch kein Gegenangebot, er kann die Spitze also nicht verlangen. Ob die Liste entsteht, hängt damit fast nur daran, wer beim Ereignis Listen knapp vorn liegt. Echt lag Gantz nach seiner ersten Rede im Januar 2019 bei 19 bis 24 Sitzen, Lapid bei etwa 10, und Lapid gab die Spitze mit Rotation ab. Im Spiel kommt Gantz nicht über die Stärke vor der Rede hinaus (Doc 183, Gegenprobe Gantz 12 bis 15 Sitze vor, 19 bis 24 nach der Rede).
+
+### Ergebnis Schritt 2
+
+Kein Widerspruch zwischen Doc und Code gefunden. Blau-Weiß bleibt klein, weil (1) Gantz in 14 von 36 Läufen nicht gründen kann (Grenze 20 Parteien, v255 ohne Gewinn), (2) die Liste mit Yesh Atid am knappen Vorsprung von Yesh Atid beim Ereignis Listen scheitert, (3) die Sammlung hinter Gantz erst ab einer Größe wirkt, die er ohne die Liste nicht erreicht, und (4) der Neuheitsbonus nur im Zentrum wirkt. EF und EG gemessen, beide ohne Gewinn, beide aus. Kulanu bleibt nach deinem Auftrag unangetastet (c).
