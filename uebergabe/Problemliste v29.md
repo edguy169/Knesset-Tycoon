@@ -1,19 +1,19 @@
 # Problemliste v29 (Stand 10. Dezember 2026, Folgeauftrag zu v28, wird nach jedem Schritt fortgeschrieben, siehe Bericht v29)
 
-Standard v253 (unverändert in Runde v28), 224 (DU), 225 (DS), 226 (DZ), 229 (Themenanteil 0,10), 230 (Polarisierung), 231 (Hamas 0,05), 232 (EC), 233 (EB), 235 (Abgang bei der letzten Prüfung vor dem Ereignis Listen), Eichung 214/215. Feste Tests 12 von 12 grün, Dauer 886 s.
+Standard v260 (Runde v29, 236 und 237 dazu), vorher v253, 224 (DU), 225 (DS), 226 (DZ), 229 (Themenanteil 0,10), 230 (Polarisierung), 231 (Hamas 0,05), 232 (EC), 233 (EB), 235 (Abgang bei der letzten Prüfung vor dem Ereignis Listen), Eichung 214/215. Feste Tests 12 von 12 grün, Dauer 886 s.
 
 ## Kritisch
 
 | Nr | Problem | Stand v250 | Ursache (gemessen) | Weg |
 | --- | --- | --- | --- | --- |
 | 2 | Kulanu zu stark | Umfragen 2016 bis 2018 9,4 bis 10 Sitze (echt 2018 etwa 6), erste Wahl 2019 8 (echt 4), Peripherie 11,6 und Traditionelle 9,6 % (echt Entwicklungsstädte 4,2) | Zerlegt in Bericht v27, Schritt 2. Größter Teil ist das Abklingen des negativen Ausgangswerts (+2,0 bis +2,7 Punkte, nur in Peripherie und Traditionellen nach 127), dazu die kleinere Sammlung hinter dem Likud (+1,4 bis +1,6). Kulanu zahlt nichts für die Wohnkosten (Haftung etwa 0,1 Punkte, Kahlon bleibt beliebt, das Thema bringt sogar +0,02 bis +0,05). Kein Widerspruch zwischen Doc und Code. Der Prüffall Kulanu 2019 aus der Eichung der Kosten des Regierens ist nicht erfüllt | Frage EE (Haftung für das eigene Versprechen), gemessen v251 (200) und v252 (400) |
-| 3 | Zu wenige Wahlen 2019 bis 2022, Patt | Läufe mit 2 und mehr Wahlen 7 (NEIN), Wahlen 2015 bis 2026 Mitte 4 (NEIN, echt 7) | rechte Mehrheit mit Kulanu fast immer vorhanden (Bericht v26, Schritt 5). Echt gingen im April 2019 rechts etwa 6 % an der Hürde verloren (Neue Rechte, Zehut), im Spiel 0,0 %, mit 235 1,7 % | 235 behoben, Rest hängt an 2 und 24 |
-| 26 | Gantz fehlt an der ersten Wahl 2019 | v253 in 14 von 36 Läufen | meist erreicht die Zahl der Parteien vorher die Grenze 20 (Doc), Abspaltung vor Neugründung. Grenze 24 gemessen (v255), mehr Gantz, aber kein Gewinn und Dauer 1205 s | Grenze bleibt |
-| 27 | Liste Gantz mit Yesh Atid selten | 8 von 22 Läufen mit Gantz (v253) | die Spitze bekommt der Stärkere beim Ereignis Listen, liegt Yesh Atid knapp vorn, verliert Gantz als Egoist dreifach und kann nach dem Doc kein Gegenangebot machen. Echt lag Gantz nach seiner ersten Rede deutlich vorn | offen. Auch ein Gegenangebot um die Spitze reicht nicht, die Liste bringt Gantz 1,8 Sitze weniger als allein und die Chance zu regieren ist 0, Platz 1 hat sonst keinen Wert. EG (Zielmilieus mit Spielraum) gemessen v256, macht Gantz stärker, bricht aber das Gespräch mit Lapid (Sicherheit genau 25 auseinander), aus |
+| 3 | Zu wenige Wahlen 2019 bis 2022, Patt | v260 Läufe mit 2 und mehr Wahlen 8 (NEIN), Wahlen 2015 bis 2026 ok | rechts bleibt zu viel übrig (Lauf 5, 67 Sitze rechts ohne Yisrael Beiteinu, Bericht v29 Schritt 3). Regierung nach der ersten Wahl 2019 in 23 von 30 Läufen beim ersten Versuch | hängt an 2 und 24 |
+| 26 | Gantz fehlt an der ersten Wahl 2019 | erledigt mit 236 und 237 (v260 da in 36 von 36 Läufen) | die Grenze von 20 Parteien hielt ihn auf | erledigt |
+| 27 | Liste Gantz mit Yesh Atid | v260 in 24 von 36 Läufen (v253 8) | entsteht aus der Stärke, ohne eigene Regel (237, Gantz mit Bekanntheit 90 beim Ereignis Listen vor Yesh Atid) | erledigt, Liste aber zu schwach, siehe 30 |
 | 4 | Mittepartei über 30 | 2 von 36 (NEIN) | Partei Gantz an der ersten Wahl 2019 13,5, Yesh Atid getrennt 20 | mit EE 200 Gantz 20,5, Mittepartei aber 0, siehe 2 |
-| 20 | Rotation | 3 (NEIN) | siehe 3 | mit EE 200 6 (ok) |
+| 20 | Rotation | v260 3 (NEIN), mit EI 8 (ok, v261) | ohne Patt kein Zwang, siehe 3 | offen |
 | 6 | Likud nach 2019 | 2020 25 (NEIN), 2021 26, 2022 26,5, 2026 23,5, unter 10 Sitzen in 5 Läufen, Anschluss in 2 | mit EC deutlich besser | beobachten |
-| 17 | Otzma 2026 ohne Sitz | 10 von 36 (Grenze ein Viertel) | Gemessen v250, in 9 von 14 Fällen stand Otzma bei der letzten Wahl auf einer gemeinsamen Liste, am Stichtag 2026 tritt es nach den dann geltenden Listen allein an und bleibt unter der Hürde. Allein holt Otzma meist 0,1 bis 0,5 %. Echt steht Otzma 2026 mit Ben Gvir bei 8 bis 9 Sitzen, sein Aufstieg ab 2021 (Unruhen im Mai 2021, Medien) fehlt im Spiel | offen, eigener Punkt nach Kulanu |
+| 17 | Otzma und Ben Gvir | 2026 ohne Sitz 10 von 36 (v260), Sitze im Mittel 2019a 0,7, 2022 1,7, 2026 2,4 (echt 0, 6, 8 bis 9) | bis 2021 wie echt, der Aufstieg ab 2021 fehlt. Ben Gvir bleibt wenig bekannt, Unruhen treffen im Spiel fast nur arabische Bürger und wirken nicht auf einen Volkstribun | Frage EK |
 
 | 24 | Partei Bennett zu stark | an der ersten Wahl 2019 Mitte 7,2 % (v253), immer über der Hürde | echt 3,22 %, an der Hürde gescheitert. Im Spiel geht Bennett kurz vor dem Ereignis Listen und hat am Wahltag den vollen Neuheitsbonus. Echt stand die Neue Rechte nach der Gründung bei 6 bis 8 Sitzen und fiel bis zur Wahl (Zehut als Konkurrenz um rechtsliberale Wähler, Sammlung beim Likud) | offen |
 
@@ -24,7 +24,7 @@ Standard v253 (unverändert in Runde v28), 224 (DU), 225 (DS), 226 (DZ), 229 (Th
 | 5 | Zehut | 1,06 % im Land, Russischsprachige 4,45 %, Peripherie 5,4 % | 2019 2,7 % | erledigt bis auf die Peripherie | |
 | 7 | Arabische Listen | 2021 13, 2022 15 Sitze (echt 10, 10) | Beteiligung ohne Verlauf | offen |
 | 8 | Pedersen zweite und dritte Wahl | 13,2 und 13,8 | 9,2 und 7,3 | Jahre statt Monate zwischen den Wahlen | offen |
-| 9 | Lebensdauer neuer Parteien | 27 % weg | 50 % | | offen |
+| 9 | Lebensdauer neuer Parteien | v260 Gründungen 23 % weg, Abspaltungen 50 % | 50 % | Gründungen bleiben zu oft, meist Personenparteien aus dem Likud | siehe 29 |
 | 10 | Wahlbeteiligung arabisch, Verlauf | flach | 2020 66, 2021 44,5 | siehe 7 | offen |
 | 21 | Kulanu bei den Drusen | 27 % (erste Wahl 2019) | 2015 18,8, April 2019 9,2 | Kulanu hat den drusischen Abgeordneten, Blau-Weiß holte echt 35 % der Drusen | offen |
 
