@@ -287,3 +287,62 @@ Feste Tests 12 von 12 grün (uebergabe/daten/feste_v267). Dauer 1179 s ohne Frem
 | Dauer | 886 | 1146 | 1179 | unter 1200 |
 
 238 bringt die Werte außerhalb des Bands von 15 auf 10 zurück, die Rotation in den Bereich, die Knesset bleibt bei 9 bis 13 Listen. Offen bleibt der Likud ab 2020 (Punkt 29, Frage EJ).
+
+## Messung v268 (Gründung bis 8 Wochen vor den Listen und Schwelle 60, mit 238, gegen v267)
+
+| Größe | v267 Standard | v268 |
+| --- | --- | --- |
+| Werte außerhalb des Bands | 10 | 11 |
+| Likud 2019a, 10 % und Mitte | 20,5 / 27,5 | 22,2 / 29 |
+| Likud 2020, 10 % und Mitte | 15,7 / 21,5 | 20 / 23,5 |
+| Likud 2022, 10 % und Mitte | 9 / 19,8 | 14,3 / 25 |
+| Likud 2026, 10 % und Mitte | 0 / 15,5 | 2,1 / 17 |
+| Gantz da, davon mit Yesh Atid | 36, 24 | 36, 24 |
+| Liste von Gantz, Mitte in % | 17,1 | 16,6 |
+| Rotation | 4 ok | 2 NEIN |
+| Mittepartei über 30 | 0 NEIN | 0 NEIN |
+| Dauer | 1179 | 1038 |
+
+Mit 238 verliert Gantz durch die Schwelle 60 keine Läufe mehr (36 von 36). Der Likud steht 2020 bis 2022 deutlich besser, 2026 bleibt er zu schwach. Die Rotation fällt dafür unter die Grenze. Beide Werte brauchen eine Entscheidung (EJ, EL), deshalb nicht im Standard.
+
+## Fragen an Pascal
+
+| Nr | Worum es im Spiel geht | Gemessen | Vorschlag |
+| --- | --- | --- | --- |
+| EI | Der Neuheitsbonus einer neuen Partei wirkt nur in ihren Zielmilieus. Bei Gantz ist das nur das Säkulare Zentrum, echt wählten ihn auch Russischsprachige und Traditionelle | v261, Mittepartei über 30 in 16 Läufen und Rotation 8, aber Yesh Atid fällt auf 5,7 %, die Liste mit Lapid entsteht kaum noch, der Likud verliert an alle neuen Parteien | nein, bleibt aus (KT_AN=neuheit_breit) |
+| EJ | Ab welcher Bekanntheit ein Parteiloser gründen darf. Im Doc steht 60, seit Änderung 39 läuft 40 als offener Vorschlag. Mit 40 gründen Likud-Leute wie Danon (55) eigene Parteien und ziehen den Likud nach unten | v263 und v268, mit 60 Likud 2022 Mitte 25 statt 19,8, Danon gründet nicht mehr, Gantz unverändert da | ja zu 60 (Doc-Wert), zusammen mit EL messen ist geschehen (v268). Nachteil, echt gründeten auch Levy-Abekasis (55) und Shelah (35) |
+| EL | Wie lange vor dem Ereignis Listen ein Gründer mit Neuheitsbonus losgehen darf (192, jetzt 2 Wochen). Echt gründeten Gantz, Bennett und Sa'ar etwa 8 Wochen vor der Frist für die Listen, aber 15 Wochen vor der Wahl, das Ereignis Listen liegt im Spiel schon 16 Wochen vor der Wahl | v262, 9 statt 15 Werte außerhalb des Bands, Liste mit Lapid etwas öfter, feste Prüfungen unverändert | offen. Nach dem Abstand zur Wahl passt 2, nach dem Abstand zu den Listen 8. Vorschlag 8 zusammen mit EJ (v268), wenn der Likud wichtiger ist als die Rotation |
+| EK | Aufstieg von Ben Gvir. Echt wuchs Otzma 2022 vor allem bei jungen Traditionellen und in der Peripherie. Im Spiel ist Otzma nur Partei der Nationalreligiösen, die Lage auf den Achsen (Religion 80) liegt außerhalb der Spanne der Traditionellen | v265, mehr Bekanntheit in unruhigen Zeiten bringt nichts (aus) | Frage, ob Otzma unter einem Chef wie Ben Gvir die Traditionellen als Zielmilieu aufnehmen darf, obwohl seine Religion außerhalb ihrer Spanne liegt. Ohne Entscheidung kein Bau |
+
+## Stand der Gegenproben
+
+| Gegenprobe | Stand v267 | |
+| --- | --- | --- |
+| Gantz gründet in fast allen Läufen | 36 von 36 | ok |
+| Parteien in der Knesset je Wahl etwa 10 bis 13 | Mitte 11, Spanne 9 bis 13 | ok |
+| Lebensdauer neuer Parteien, etwa die Hälfte weg nach 1 bis 2 Legislaturen | Abspaltungen 50 %, Gründungen 23 % | teils |
+| Startwahl unverändert | Block gleich, feste Tests grün | ok |
+| Gantz behält die Bekanntheit bis 2019 | 90 | ok |
+| Personenparteien nicht übermäßig | 5,5 neue Parteien je Lauf, echt etwa 15 in elf Jahren, aber zu viele aus dem Likud | teils, EJ |
+| Gantz kurz nach der Gründung klar vor Yesh Atid | beim Ereignis Listen in allen Läufen | ok |
+| Blau-Weiß im April 2019 etwa 35 Sitze | Liste von Gantz 17,1 % (etwa 21) | nein |
+| Mittepartei über 30 (fest) | 0 | nein |
+| Arbeitspartei April 2019 etwa 4,4 % | 9,1 % | nein |
+| Neue Rechte unter oder nahe der Hürde | Partei Bennett 7,1 % | nein |
+| Kulanu etwa 4 Sitze | 6,5 % (etwa 8) | nein |
+| Block rechts ohne Kulanu etwa 56 | Mitte 54 | ok |
+| Likud 2019 bis 2026 im Band | 2019a 27,5, 2022 19,8, 2026 15,5 | nein, EJ |
+| Dauer unter 1200 | 1179 | ok, knapp |
+
+Die Schwäche der Mitte an der Wahl 2019 hängt weiter an der Arbeitspartei, Kulanu und der Partei Bennett, die alle zu stark bleiben (Problemliste 2, 24). Die Arbeitspartei hält 2019 bei den Traditionellen 11 % und in der Säkularen Peripherie 13 % (v262), echt ging sie landesweit auf 4,4 %.
+
+## Für den Nachfolger, Stand am Ende der Runde
+
+| Was | Stand |
+| --- | --- |
+| Standard | v267, 236, 237 und 238, feste Tests grün, Dauer 1179 s |
+| Schalter aus | EI (neuheit_breit), EK (tribun_buehne), Messwerte KT_GRUEND_SPAET, KT_GRUEND_BEK, KT_PARTEIEN_MAX mit KT_AN=partei_grenze |
+| Ausgaben | KT_DBG_GRUEND=Name (Gründung und Anwerbung), KT_CHRONIK=1 (Chronik im Einzellauf, VERLAUF_ORDNER) |
+| Neue Skripte | uebergabe/diag/listen_je_wahl.py |
+| Dauer | knapp unter 1200. Teuer sind die Listenwerte (block3.summe, Wählermodell je Liste) und die Prüfung der Bündnisse (buendnis.pruefen), beide wachsen mit der Zahl der Parteien |
+| Nächste Nummer | doc_aenderungen 239, Fragen ab EM |

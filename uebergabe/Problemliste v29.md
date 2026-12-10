@@ -60,3 +60,5 @@ Standard v267 (Runde v29, 236, 237 und 238 dazu, Dauer 1179 s, feste Tests grün
 | --- | --- | --- | --- | --- |
 | 29 | Likud verliert an Personenparteien aus dem Likud (Folge von 236) | Likud 2022 Mitte 21,5, 2026 14,8, außerhalb des Bands 15 statt 10 (v260) | Regev 23, Sa'ar 21, Danon 18, Netanyahu 10 Gründungen in 36 Läufen, Danon tritt 2015 mit Groll 53 aus, um zu gründen. Gesamtzahl der neuen Parteien unter echt | Messung v263 (Schwelle 60), Frage EJ |
 | 30 | Gantz zu schwach beim Ereignis Listen | mit 236 und 237 da in 36 von 36 Läufen, mit Yesh Atid in 24, Liste 16,3 % (echt 26,1) | Position nach Quellen richtig, Neuheitsbonus wirkt nur im Säkularen Zentrum (Zielmilieus), echt Sprung nach der ersten Rede, die im Spiel kein Gegenstück hat | Messung v261 (EI), v262 (Gründung 8 Wochen vor den Listen) |
+| 31 | Dauer knapp | v267 1179 s | Zahl der Parteien treibt block3.summe und buendnis.pruefen | beobachten, mit EJ 1038 s |
+| 32 | Otzma bei den Traditionellen | Otzma nur Partei der Nationalreligiösen | echt 2022 viele junge Traditionelle und Peripherie (IDI) | Frage EK |
