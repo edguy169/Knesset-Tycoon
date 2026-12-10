@@ -265,3 +265,25 @@ Quellen zu den Wählern von Otzma 2022. Nach dem Israel Democracy Institute wuch
 ## Schritt 4, Standard ohne Fremdlast, v266 (236 und 237, Stand vor 238)
 
 Dauer 1146 s ohne Fremdlast, Ergebnisse gleich wie v260 (15 außerhalb des Bands, Startwahl gleich, Rotation 3, Mittepartei 0). Feste Tests 12 von 12 grün (uebergabe/daten/feste_v266). Die Läufe sind wiederholbar, die Messungen v261 und v265 mit Fremdlast gelten in den Werten, nur ihre Dauer nicht.
+
+## Schritt 4, neuer Standard v267 (236, 237 und 238)
+
+Feste Tests 12 von 12 grün (uebergabe/daten/feste_v267). Dauer 1179 s ohne Fremdlast, unter 1200, aber knapp.
+
+| Größe | v253 (Ausgang) | v266 (236, 237) | v267 (dazu 238) | Ziel |
+| --- | --- | --- | --- | --- |
+| Werte außerhalb des Bands | 10 | 15 | 10 | |
+| Gantz an der ersten Wahl ab 2019 da | 22 | 36 | 36 | fast alle |
+| davon mit Yesh Atid | 8 | 24 | 24 | |
+| Liste von Gantz, Mitte in % | 10,3 | 16,3 | 17,1 | 26,1 |
+| Rotation | 3 NEIN | 3 NEIN | 4 ok | fest |
+| Mittepartei über 30 | 3 NEIN | 0 NEIN | 0 NEIN | fest |
+| Wahlen 2015 bis 2026 | ok | ok | ok | fest |
+| Likud 2019a, 10 % und Mitte | 22,5 / 29 | 18 / 27 | 20,5 / 27,5 | 35 |
+| Likud 2022, 10 % und Mitte | 19,6 / 28 | 12,4 / 21,5 | 9 / 19,8 | 32 |
+| Likud 2026, 10 % und Mitte | 4,9 / 22,2 | 4,2 / 14,8 | 0 / 15,5 | 27 |
+| Listen mit Sitzen je Wahl, Mitte (Spanne) | 11 (8 bis 13) | 11 (8 bis 15) | 11 (9 bis 13) | etwa 10 bis 13 |
+| Block der Startwahl | ok | ok | ok | fest |
+| Dauer | 886 | 1146 | 1179 | unter 1200 |
+
+238 bringt die Werte außerhalb des Bands von 15 auf 10 zurück, die Rotation in den Bereich, die Knesset bleibt bei 9 bis 13 Listen. Offen bleibt der Likud ab 2020 (Punkt 29, Frage EJ).

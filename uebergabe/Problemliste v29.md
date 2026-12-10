@@ -1,6 +1,6 @@
 # Problemliste v29 (Stand 10. Dezember 2026, Folgeauftrag zu v28, wird nach jedem Schritt fortgeschrieben, siehe Bericht v29)
 
-Standard v260 (Runde v29, 236 und 237 dazu), vorher v253, 224 (DU), 225 (DS), 226 (DZ), 229 (Themenanteil 0,10), 230 (Polarisierung), 231 (Hamas 0,05), 232 (EC), 233 (EB), 235 (Abgang bei der letzten Prüfung vor dem Ereignis Listen), Eichung 214/215. Feste Tests 12 von 12 grün, Dauer 886 s.
+Standard v267 (Runde v29, 236, 237 und 238 dazu, Dauer 1179 s, feste Tests grün), vorher v253, 224 (DU), 225 (DS), 226 (DZ), 229 (Themenanteil 0,10), 230 (Polarisierung), 231 (Hamas 0,05), 232 (EC), 233 (EB), 235 (Abgang bei der letzten Prüfung vor dem Ereignis Listen), Eichung 214/215. Feste Tests 12 von 12 grün, Dauer 886 s.
 
 ## Kritisch
 
@@ -11,7 +11,7 @@ Standard v260 (Runde v29, 236 und 237 dazu), vorher v253, 224 (DU), 225 (DS), 22
 | 26 | Gantz fehlt an der ersten Wahl 2019 | erledigt mit 236 und 237 (v260 da in 36 von 36 Läufen) | die Grenze von 20 Parteien hielt ihn auf | erledigt |
 | 27 | Liste Gantz mit Yesh Atid | v260 in 24 von 36 Läufen (v253 8) | entsteht aus der Stärke, ohne eigene Regel (237, Gantz mit Bekanntheit 90 beim Ereignis Listen vor Yesh Atid) | erledigt, Liste aber zu schwach, siehe 30 |
 | 4 | Mittepartei über 30 | 2 von 36 (NEIN) | Partei Gantz an der ersten Wahl 2019 13,5, Yesh Atid getrennt 20 | mit EE 200 Gantz 20,5, Mittepartei aber 0, siehe 2 |
-| 20 | Rotation | v260 3 (NEIN), mit EI 8 (ok, v261) | ohne Patt kein Zwang, siehe 3 | offen |
+| 20 | Rotation | v267 4 (ok), mit EI 8 (v261) | ohne Patt kein Zwang, siehe 3 | beobachten |
 | 6 | Likud nach 2019 | 2020 25 (NEIN), 2021 26, 2022 26,5, 2026 23,5, unter 10 Sitzen in 5 Läufen, Anschluss in 2 | mit EC deutlich besser | beobachten |
 | 17 | Otzma und Ben Gvir | 2026 ohne Sitz 10 von 36 (v260), Sitze im Mittel 2019a 0,7, 2022 1,7, 2026 2,4 (echt 0, 6, 8 bis 9) | bis 2021 wie echt, der Aufstieg ab 2021 fehlt. Ben Gvir bleibt wenig bekannt, Unruhen treffen im Spiel fast nur arabische Bürger und wirken nicht auf einen Volkstribun | Frage EK |
 
