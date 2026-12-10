@@ -3173,3 +3173,25 @@ Kein neuer Doc-Text, der Code folgt 163 („tritt keiner Partei bei, lässt sich
 Kein Doc-Text. Die Rechnung für die Kennzahlen an jeder Wahl (tests/verlauf/lauf.py) rief das Wählermodell auf und ließ den Stand der letzten Rechnung (M.R, TEILUNG_F) verändert zurück, wie bei 243. Der Lauf im Test war deshalb ab der ersten Wahl ein anderer als das Spiel ohne Test (Lauf 6 ab 4. Mai 2015). Jetzt wird der Stand danach zurückgesetzt. Lauf 6 ist bis August 2019 gleich dem Spiel ohne Test. Gemessen v295, Standard v296 mit dem Umbau für die Laufzeit (gleiches Ergebnis, Reihenfolge der Läufe, Schlüssel im Speicher für den Ärger, KT_AUS=aerger_griff), 1183 s, feste Tests grün.
 
 Vorschlag ES (Bericht v30, Entscheidung offen, nicht im Standard). a KT_AN=minister_rest, leere Plätze bis zur Erwartung mit Ministern ohne Spiel-Ressort. b KT_AN=platz_fortf, behaltene Ressorts zählen gegen die Erwartung. Code kern/politiker.py (aemter).
+
+## 246 Entscheidungen zum Bericht v30 (Folgeauftrag zu v30, von Pascal entschieden, 11. Dezember 2026)
+
+EJ. Gründung durch Parteilose ab Bekanntheit 60, wie im Doc (Bedingung „Bekanntheit ab 60“). Die Schwelle ist nur die Bedingung, bekannt genug zu sein. Gebremst wird über die Abwägung. Code kern/politiker.py GRUEND_BEK 60, Messwert KT_GRUEND_BEK.
+
+ES b. Abschnitt Übergangen, Zeile Anspruch. Neuer Satz am Ende. „Wer sein Ressort nach der Fortführung behält, sitzt auf einem der erwarteten Plätze und ist nicht übergangen. Der Rang der übrigen zählt ab dem ersten freien Platz.“ Warum. Die Erwartung zählte die behaltenen Ressorts doppelt, Regev war 2015 nach jeder Regierungsbildung übergangen (Groll 60). Code kern/politiker.py (aemter), Schalter KT_AUS=platz_fortf. EJ und ES b gelten zusammen, auch wenn die Prüfung Regierung ohne Likud dann NEIN zeigt (v300). Die fehlenden Regierungen ohne Likud gehören zur Baustelle Patt.
+
+EM. Startdaten, Personen. Orly Levy, Bekanntheit 55 durch 65 ersetzen (Ü, ihre Partei ohne Namen lag 2018 in Umfragen bei 5 bis 8 Sitzen). Ob Überzeugte gründen dürfen, wenn ihr Anliegen in keiner Partei Platz hat, steht als Regelfrage in der Problemliste.
+
+EN. Startdaten, Personen. Baruch Marzel und Benzi Gopstein bleiben Überzeugte wie in den Daten, im Konzept suchen „Volkstribun, kompromisslos, nachtragend“ in ihren beiden Zeilen (Abschnitt Startdaten und Yachad und Otzma Yehudit), ersetzen „Überzeugter, kompromisslos, nachtragend“ (169 entschieden). daten/personen2015.json führte sie noch als Volkstribune und ist angeglichen.
+
+EO. Die Rettung an der Hürde bleibt im Standard. Die feste Prüfung test_richtung darf sie voraussetzen, sie prüft das ganze Modell.
+
+EP (33). Abschnitt Wahl des Regierungschefs. Suchen „zwischen den Wahlen zeigen die Umfragen die aufrichtige Wahl“, ersetzen „zwischen den Wahlen gilt der Bonus für das Amt zur Hälfte (S)“. Warum. Mit 0 lag der Likud in den Umfragen 2016 bis 2018 bei 24 Sitzen, mit 0,5 bei 27 bis 28, echt 25,7. Mit 0,25 traf er den echten Wert, dafür stieg die Zahl der Neugründungen von 340 auf 378, und der Likud fiel ab 2021 aus dem Band (v289). Wähler, die zwischen den Wahlen nach der Regierung gefragt werden, denken teilweise schon an die Wahl des Regierungschefs.
+
+68. Die erwartete Koalition bei der Wahlentscheidung bleibt, DT bleibt aus.
+
+EQ (Tkuma). Die Startdaten kennen die gemeinsame Fraktion von Jüdischem Heim und Tkuma seit 2013 (Fraktion JH mit beiden Parteien, Listen 2013 in kern/listen.py LISTEN_2013). Mit 62 bleibt test_listen_2015 rot (geprüft 11. Dezember 2026). Deshalb bleibt 69. Der Wert 62 (Umfrage Dezember 2014 mal Wähleranteil, entschieden am 6. Dezember 2026) ist überholt. Begründung. Mit 62 tritt Tkuma in 60 von 300 Listenbildungen 2015 ohne das Jüdische Heim an, echt traten beide wie seit 2013 gemeinsam an.
+
+## 247 Ereignis Listen kommunal an der echten Frist (ER, von Pascal entschieden, IM STANDARD, Schalter KT_AUS=listen_kommunal_frist)
+
+Abschnitt Ablauf vor jeder Wahl, Kommunalwahl. Suchen „16 Wochen“ beim Ereignis Listen kommunal, ersetzen „34 Tage“. Warum. Die Listen für die Kommunalwahl am 31. Oktober 2023 waren am 27. und 28. September 2023 einzureichen (Wikipedia, 2024 Israeli municipal elections). Code kern/kommunal.py (LISTEN_FRIST_K).

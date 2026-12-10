@@ -1,0 +1,22 @@
+/tmp/s301/tests/../uebergabe/diag/../../kern/modell.py:603: RuntimeWarning: Mean of empty slice
+  mitte = np.nanmean(rest, axis=0)
+Säkulares Zentrum    Friedenslager    außen Meretz           prag  23.9 prinz  36.9 kompr  59.2 ok   | gemäßigt Awoda            prag  46.3 prinz  58.0 kompr  38.7 ok
+Säkulare Peripherie  einziger         außen Likud            prag  36.9 prinz  80.1 kompr  76.9 ok   | gemäßigt Kulanu           prag  22.0 prinz  11.3 kompr   6.7 ok
+Traditionelle        Nationaler Flügel außen Likud            prag  42.7 prinz  88.5 kompr  95.4 ok   | gemäßigt Kulanu           prag  12.9 prinz   4.5 kompr   1.0 ok
+Nationalreligiöse    Kahanisten       außen Otzma            prag  15.4 prinz  30.2 kompr  60.3 ok   | gemäßigt Tkuma            prag  21.5 prinz  26.5 kompr  19.8 ok
+Ultraorthodoxe       Hauptströmung    außen UTJ              prag  38.7 prinz  54.5 kompr  63.5 ok   | gemäßigt Shas             prag  34.0 prinz  32.2 kompr  28.8 ok
+Arabische Bürger     einziger         außen Balad            prag  20.0 prinz  23.1 kompr  46.7 ok   | gemäßigt Ra'am            prag  27.3 prinz  17.6 kompr   0.0 ok
+Friedenslager pragmatisch, Arbeitspartei vorn              ok        Awoda 46.3  Meretz 23.9  Hatnua 9.4  Yesh Atid 9.9
+Friedenslager kompromisslos, Meretz vorn                   ok        Meretz 59.2  Awoda 38.7  Hatnua 2.0
+Liberale Mitte, Yesh Atid vorn, Hatnua vor Meretz und Likud ok        Yesh Atid 40.2  Hatnua 11.3  Meretz 4.2  Likud 3.5  Awoda 28.1  Kulanu 9.1
+Nationalreligiöse pragmatisch, Likud und Jüdisches Heim vorn ok        Jüdisches 27.0  Likud 39.4  Tkuma 17.5  Otzma 5.8
+Nationalreligiöse prinzipientreu                           ok        Jüdisches 42.6  Tkuma 24.9  Likud 24.8  Otzma 6.0
+Nationalreligiöse kompromisslos                            ok        Tkuma 35.2  Jüdisches 43.3  Otzma 9.8  Likud 8.9
+Kahanisten kompromisslos, Otzma vorn                       ok        Otzma 60.3  Jüdisches 18.4  Tkuma 19.8  Likud 1.6
+Falken im Säkularen Zentrum, Likud vorn                    ok        Likud 46.2  Yesh Atid 18.7  Kulanu 21.4  Awoda 6.1
+Tauben, Säkulare Peripherie, Arbeitspartei vorn            ok        Awoda 56.3  Yesh Atid 11.3  Kulanu 16.2  Likud 8.3
+Tauben, Traditionelle, Arbeitspartei vorn                  ok        Awoda 40.2  Yesh Atid 12.4  Kulanu 15.5  Likud 17.0
+Säkular-liberale Mitte der Russischsprachigen, Yesh Atid vorn ok        Yesh Atid 40.8  Awoda 15.0  Kulanu 13.8  Yisrael B 10.3
+Moderate der Nationalreligiösen, Likud vorn                ok        Likud 67.8  Kulanu 19.3  Jüdisches 8.4  Tkuma 3.3
+Meretz ohne Ausgangswert 3.77 %
+ok

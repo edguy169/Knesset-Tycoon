@@ -485,7 +485,7 @@ def listen_kommunal(s, r, v, n):
     return [l for l in listen.values()]
 
 def ereignis_listen_kommunal(s, r, rnd):
-    """v338 (Lücke 182, Doc Ablauf vor jeder Wahl) 16 Wochen vor der Kommunalwahl entscheiden die Parteien nach ihrer Umfrage über
+    """v338 (Lücke 182, Doc Ablauf vor jeder Wahl) An der Frist für die Listen (247, 34 Tage) vor der Kommunalwahl entscheiden die Parteien nach ihrer Umfrage über
     Antreten, Verzicht und gemeinsame Listen (Ü Umfrage mit Messfehler wie die öffentliche Umfrage, 1.000 Befragte je Region).
     Wer verzichtet, wirbt nicht und gibt nichts aus."""
     n = RATSGROESSE.get(r, 31)
@@ -754,12 +754,16 @@ def buergermeisterwahl(s, r, v, tot, nur=None):
         if q_: _BE.stoss(q_, 5 if p_ == sieger else -3)
     return sieger, ant[sieger], None
 
+# 247 (ER, von Pascal entschieden, Folgeauftrag zu v30). Das Ereignis Listen kommunal liegt wie bei der Knesset an der echten Frist.
+# Die Listen für die Kommunalwahl am 31. Oktober 2023 waren am 27. und 28. September 2023 einzureichen (Wikipedia, 2024 Israeli
+# municipal elections), also 34 Tage vor der Wahl. Vorher 16 Wochen. Schalter KT_AUS=listen_kommunal_frist
+LISTEN_FRIST_K = datetime.timedelta(weeks=16) if "listen_kommunal_frist" in (__import__("os").environ.get("KT_AUS") or "").split(",") else datetime.timedelta(days=34)
 def woche(s, rnd):
     stichwahl_woche(s, rnd)
     ende = s.datum + datetime.timedelta(days=6)
     for b, (regs, _) in BEZIRK.items():
         t = s.termine.get("kommunal " + b)
-        if t and s.datum <= t - datetime.timedelta(weeks=16) <= ende:   # v338 (Lücke 182) Ereignis Listen kommunal
+        if t and s.datum <= t - LISTEN_FRIST_K <= ende:   # v338 (Lücke 182) Ereignis Listen kommunal, 247 nach der echten Frist
             for r in regs: ereignis_listen_kommunal(s, r, rnd)
         if t and s.datum <= t - datetime.timedelta(weeks=2) <= ende:   # v338 (Abweichung 52) Ereignis Stimmteilungsabkommen
             for r in regs: stimmteilung_kommunal(s, r, rnd)

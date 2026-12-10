@@ -1,0 +1,4 @@
+/tmp/s301/kern/modell.py:603: RuntimeWarning: Mean of empty slice
+  mitte = np.nanmean(rest, axis=0)
+Sitze {'Likud': 30, 'Zionistische Union': 24, 'Vereinte Liste': 13, 'Yesh Atid': 11, 'Kulanu': 10, 'Jüdisches Heim': 8, 'Shas': 7, 'Yisrael Beiteinu': 6, 'UTJ': 6, 'Meretz': 5, 'Yachad': 0} Beteiligung 0.674 Sekunden 0.0
+ok

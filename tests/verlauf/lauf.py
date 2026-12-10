@@ -201,6 +201,12 @@ def main(sw):
                 kennzahlen_wahl.append([str(s.datum), dict(beteiligung_juedisch=round(100 * _bj, 1), beteiligung_arabisch=round(100 * _ba, 1), untergrenze_wechsel=_ub)])
             except Exception as _e: kennzahlen_wahl.append([str(s.datum), dict(fehler=repr(_e)[:200])])
             nw = wz; wm = getattr(s, "wahl_anteile", None) or {}   # gezähltes Ergebnis mit dem Zufall am Wahltag
+            # 249 (Folgeauftrag zu v30, Punkt B, Berichtigung der Messung). Die Startwahl wird am gezählten Ergebnis gemessen, wie April
+            # 2019. Vorher galt die Wahlabsicht eine Woche nach der Wahl, neu gerechnet mit dem Bonus für das Amt im Zustand nach der Wahl
+            # (Likud Mitte 27, gezählt 30). Die Wahlabsicht bleibt als wahlabsicht im Ergebnis. Schalter KT_AUS=wahl2015_gezaehlt
+            if nw == 1 and wm and "wahl2015_gezaehlt" not in W._os_aus():
+                try: res["_2015_gezaehlt"] = _zaehlen(dict(wm), getattr(s, "listen", None) or W._START_LISTEN, sys.modules["abgeleitet"])
+                except Exception as _e: res["_2015_fehler"] = repr(_e)[:200]
             # Folgeauftrag zu v22 (BL, von Pascal entschieden). Der Stichtag April 2019 wird an der ersten Knessetwahl 2019 gemessen, mit
             # dem gezählten Ergebnis. Seit dem Wahltermin nach Gesetz (156) läuft im April 2019 meist kein Wahlkampf. Gibt es 2019
             # keine Wahl, gilt die Wahlabsicht am Jahresende 2019
@@ -222,6 +228,8 @@ def main(sw):
         for k, t in TAGE.items():
             if k not in res and s.datum > t: res[k] = stand(s)
     wahlen = [x[0] for x in s.chronik if x[1].startswith("Knessetwahl")]
+    if "_2015_gezaehlt" in res and "2015" in res:
+        res["2015"]["wahlabsicht"] = res["2015"].get("wahl"); res["2015"]["wahl"] = res.pop("_2015_gezaehlt")
     res["wahlen_2019_2022"] = sum(1 for d in wahlen if "2019-01-01" <= d <= "2022-12-31")
     res["wahlen"] = wahlen
     # Entscheidung AQ: rechter Block der Startwahl (Likud, Jüdisches Heim, Shas, UTJ, Kulanu, echt 61) und die erste Regierung danach

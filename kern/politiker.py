@@ -186,9 +186,10 @@ def aemter(s, neu=False):
             rang = ke + [p for p in rang if p not in ke] if ke else rang
         n_erw = round(sz.get(f, 0) / ges * 10) - (0 if f == koal[0] else 1)
         if f == koal[0] and _V.KOPFG is not None: n_erw = max(1, round((sz.get(f, 0) / ges * _V.TOPF - _V.KOPFG) / 2))   # AZ 2 a (Prüfung, KT_AN=kopf_mp)
-        # Vorschlag ES b (10. Dezember 2026, Entscheidung offen, KT_AN=platz_fortf). Wer sein Ressort nach der Fortführung behält, besetzt
-        # einen der erwarteten Plätze. Der Rang der übrigen zählt ab dem ersten freien Platz, die Erwartung deshalb ohne die behaltenen
-        if "platz_fortf" in _AN: n_erw -= _behalten
+        # 246 (ES b, von Pascal entschieden, Folgeauftrag zu v30). Wer sein Ressort nach der Fortführung behält, besetzt einen der
+        # erwarteten Plätze und ist nicht übergangen. Der Rang der übrigen zählt ab dem ersten freien Platz, die Erwartung deshalb ohne
+        # die behaltenen. Schalter KT_AUS=platz_fortf
+        if "platz_fortf" not in _AUS: n_erw -= _behalten
         # v338 (Abweichung 62) Zusagen aus der Anwerbung werden zuerst erfüllt, wer dafür nach hinten rückt, kann übergangen sein
         zus0 = {z["person"] for z in getattr(s, "zusagen", []) if z.get("art") in ("Amt", "Ministeramt") and z.get("partner") == _V.HAUPT.get(f)}
         if zus0: rang = [p for p in rang if p["name"] in zus0] + [p for p in rang if p["name"] not in zus0]
@@ -1261,7 +1262,7 @@ SPITZEN_BEK = "spitzen_bek" not in (_os_pm.environ.get("KT_AUS") or "").split(",
 SPITZENAEMTER = ("Ministerpräsident", "Wechsel-Ministerpräsident", "Staatspräsident", "Verteidigung", "Finanzen", "Außen")
 _ZIELE_TOL = "ziele_toleranz" in (_os_pm.environ.get("KT_AN") or "").split(",")
 
-GRUEND_BEK = int(__import__("os").environ.get("KT_GRUEND_BEK", "40"))   # Messwert KT_GRUEND_BEK (Bericht v29). (S, Vorschlag vom 5. Dezember 2026, Entscheidung offen, vorher 60) Bekanntheit, ab der ein Parteiloser gründen kann
+GRUEND_BEK = int(__import__("os").environ.get("KT_GRUEND_BEK", "60"))   # EJ (von Pascal entschieden, Folgeauftrag zu v30). 60 wie im Doc, nur die Bedingung, bekannt genug zu sein. Gebremst wird über die Abwägung. Messwert KT_GRUEND_BEK
 _PROBE_HUERDE = {}
 # 192 (CS, Entscheidung von Pascal vom 8. Dezember 2026, Werte S). Der Entschluss zur Gründung rechnet mit den erwarteten Sitzen am Wahltag,
 # einschließlich des Neuheitsbonus, der bis dahin verfällt. Wer heute gründet, hat am Wahltag noch 0,5 hoch (Wochen bis zur Wahl durch
@@ -1342,7 +1343,40 @@ def gruend_wert(p):
     if s is None: return (20 * INHALT_TYP.get(p["typ"], 1) + 10 + spitze) * h * nei
     aemter = erwartete_sitze(p) / 61 * 10 * _chance_reg_neu(s, p)
     aussicht = 20 * AMT_TYP.get(p["typ"], 1) * min(1.0, aemter)
+    if AUFSTIEG: spitze = spitze_wert(p, aemter)   # 248 a
     return (20 * INHALT_TYP.get(p["typ"], 1) + 10 + aussicht + spitze) * h * nei
+
+# 248 (Folgeauftrag zu v30, Punkt A, von Pascal entschieden, Formen S). Abnehmender Ertrag der Spitze und Aufstiegsaussicht.
+# a. Der Wert der Spitze wächst wie die Aussicht als Chef mit den erwarteten Ämtern der Partei (Sitzanteil an 61 mal 10 mal Chance
+#    zu regieren, aus derselben Probeumfrage), voll ab einem erwarteten Ressort. Wer realistisch mitregiert, hat den vollen Wert, Chef
+#    einer Partei mit 4 Sitzen und geringer Chance zu regieren ist weniger wert als Chef einer mit 30.
+# b. Die Chance, Chef zu werden. Rang unter den möglichen Nachfolgern, 1 durch (1 plus Zahl der Mitglieder mit höherem Politikerwert),
+#    mal (Abgang des Chefs plus (1 minus Abgang) mal Sieg in einer Wahl des Vorsitzes). Abgang nach dem Alter des Chefs, ab 65 je Jahr
+#    1/30, höchstens 0,5. Sieg aus dem erwarteten Anteil der Mitglieder (aussicht, 205), 0 bei 30 %, 1 bei 70 %, linear. Eine
+#    verlorene Wahl gegen diesen Chef viertelt die Chance. In einer Personenpartei, einer Partei mit Rat und für eine Partei, der er
+#    erst beitreten würde, zählt nur der Abgang.
+AUFSTIEG = "aufstieg" in _AN   # Einzelmessung, danach Standard mit Schalter KT_AUS=aufstieg
+_CC = {}
+def spitze_wert(p, aemter):
+    return 20 * AEMTERGEWICHT.get(p["typ"], 1.0) * (3 if p["typ"] == "Egoist" else 1) * min(1.0, max(0.0, aemter))
+
+def chef_chance(s, p, partei):
+    k = (s.datum, p["name"], partei)
+    if k in _CC: return _CC[k]
+    if len(_CC) > 20000: _CC.clear()
+    ch = chef(s, partei)
+    if ch is p: _CC[k] = 0.0; return 0.0
+    hoeher = sum(1 for q in aktive(s, partei) if q is not p and q is not ch and pw(q) > pw(p))
+    c = 1.0 / (1 + hoeher)
+    if ch is not None:
+        abgang = min(0.5, max(0.0, alter(s, ch) - 65) / 30)
+        sieg = 0.0
+        if A.TYP.get(partei) != "Personen" and partei not in rat(s) and p.get("partei") == partei:
+            sieg = min(1.0, max(0.0, (aussicht(s, partei, ch, p) - 0.3) / 0.4))
+        c *= abgang + (1 - abgang) * sieg
+        if p.get("niederlage_gegen") == ch["name"]: c *= 0.25
+    _CC[k] = c
+    return c
 
 def bestes_angebot(s, p):
     """239. Das beste echte Angebot einer Partei an ihn, Summe beim Beitritt mit der Zusage, die ihm die Partei beim Anwerben gäbe
@@ -1745,10 +1779,16 @@ def _summe_beitritt(s, p, partei, angebot=0.0):
     aemter = sitze / 61 * 10 * _chance_reg(s, partei)
     rang = sum(1 for q in aktive(s, partei) if q is not p and pw(q) > pw(p))
     aussicht = 20 * AMT_TYP.get(p["typ"], 1) if rang + 1 < aemter else 0.0
+    # 248 b (Folgeauftrag zu v30, Punkt A, von Pascal entschieden, Form S). Aussicht auf ein Amt abgestuft nach Rang statt ganz oder
+    # gar nicht, aemter durch (Rang plus 1), höchstens 1. Wer knapp hinter den erwarteten Ämtern steht, rückt bei der nächsten Wahl
+    # oder einer Umbildung nach. Schalter KT_AUS=aufstieg
+    if AUFSTIEG and not aussicht and aemter > 0: aussicht = 20 * AMT_TYP.get(p["typ"], 1) * min(1.0, aemter / (rang + 1))
     # v338 (Lücke 126/141, Doc Aussicht) eine Kandidatur bei einer Kommunalwahl zählt +10, wenn er dort der stärkste Kandidat wäre
     if not aussicht and p["bek"] <= 50 and p.get("heimat") and not any(q is not p and q.get("heimat") == p["heimat"] and pw(q) > pw(p) and q["bek"] <= 50 and not q.get("amt") for q in aktive(s, partei)):
         aussicht = 10 * AMT_TYP.get(p["typ"], 1)
     s_ += max(aussicht, angebot * AMT_TYP.get(p["typ"], 1))
+    # 248 b zweiter Teil. Chance, später Chef dieser Partei zu werden, mal dem Wert der Spitze dieser Partei nach 248 a
+    if AUFSTIEG and not p.get("chef"): s_ += chef_chance(s, p, partei) * spitze_wert(p, aemter)
     if partei == p["partei"]: s_ += 10 * BINDUNG_TYP.get(p["typ"], 1)
     # v338 (Lücke 141) Parteizentrale, kleiner Bonus (S, +1 je Stufe über 1)
     fz = (getattr(s, "fin", {}) or {}).get(partei)

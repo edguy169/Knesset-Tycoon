@@ -1,0 +1,82 @@
+/tmp/s301/kern/modell.py:603: RuntimeWarning: Mean of empty slice
+  mitte = np.nanmean(rest, axis=0)
+2018-11-05 Masud Ghnaim darf nach der Satzung von Ra'am nicht mehr antreten und gibt den Vorsitz ab
+2018-11-05 Mansour Abbas wird Chef von Ra'am
+2018-11-05 Kommunalwahl Tel Aviv-Jaffa: Likud 8, Yesh Atid 8, Awoda 5, Meretz 4, Jüdisches Heim+Tkuma+UTJ 2, Hatnua 1, Balad 1, Kulanu 1, Shas 1. Stichwahl Yesh Atid gegen Likud am 2018-11-19 (Beteiligung 0,88)
+2018-11-05 Kommunalwahl Bnei Brak: UTJ 14, Shas 9, Yachad 2. Bürgermeister Hanoch Zeibert (UTJ, 66 %)
+2018-11-05 Rat Bnei Brak: UTJ, Vize UTJ
+2018-11-05 Kommunalwahl Restregion Tel Aviv: Likud 10, Awoda 5, Yesh Atid 5, Kulanu 2, Jüdisches Heim+Tkuma 2, Shas 2, Meretz 2, Hatnua 1, Yisrael Beiteinu 1, UTJ+Yachad 1
+2018-11-05 Rat Restregion Tel Aviv: Likud+Jüdisches Heim+Tkuma+Kulanu+Shas
+2018-11-12 Urteil des Höchstgerichts
+2018-11-12 Aktuelles Thema: Wehrdienst für Ultraorthodoxe (Urteil)
+2018-11-19 Stichwahl Tel Aviv-Jaffa: Bürgermeister Ron Huldai (Yesh Atid, 68 %)
+2018-11-19 Rat Tel Aviv-Jaffa: keine Koalition
+2018-11-26 Neu Nationalreligiöse 2016-08-22 führt einen Flügel in Jüdisches Heim an
+2018-12-03 Partei 2016-08-22 wird Klientelpartei (Abspaltung)
+2018-12-03 Partei 2016-08-22 spaltet sich ab von Jüdisches Heim, 5 Sitze
+2018-12-03 Koalition verliert Sitze durch die Abspaltung
+2018-12-03 Jüdisches Heim wirbt Neu Traditionelle 2016-09-19 mit der Zusage eines Amts
+2018-12-17 Protest Säkulares Zentrum wegen wohnen endet
+2018-12-24 Aktuelles Thema: Zuweisungen an die Städte (eingebracht)
+2018-12-31 Haushalt 2018: Defizit 2.2 %, Schuld 66.1 %, Rating AA, Wachstum 2.1 %, Inflation 0.9 %, Arbeitslos 5.5 %
+2018-12-31 Bevölkerung Säkul 19.3, Säkul 8.3, Tradi 25.6, Natio 10.1, Ultra 9.2, Russi 12.0, Arabi 14.3, Druse 1.3, Abwanderung 14025, Tote 44379
+2019-01-07 Staatskontrolleur findet eine Großspende bei Shas
+2019-01-07 Staatskontrolleur findet eine Großspende bei Shas
+2019-01-07 Staatskontrolleur findet eine Großspende bei Shas
+2019-01-07 Staatskontrolleur findet eine Großspende bei Yachad
+2019-01-07 Ermittlung gegen Eli Yishai (Yachad)
+2019-01-07 Staatskontrolleur findet eine Großspende bei Yisrael Beiteinu
+2019-01-07 Ermittlung gegen Avigdor Lieberman (Yisrael Beiteinu)
+2019-02-11 Protest Ultraorthodoxe (Ärger 8, Stufe 1)
+2019-02-11 Aktuelles Thema: Verteidigungsbudget (Protest)
+2019-02-18 Aktuelles Thema: Förderung religiöser Einrichtungen (eingebracht)
+2019-02-18 Ron Huldai verlangt eine Wahl des Vorsitzes von Yesh Atid, Yair Lapid lehnt ab, Ron Huldai tritt aus
+2019-02-18 Yesh Atid wirbt Dov Tzur von Kulanu mit der Zusage eines Amts
+2019-03-11 Aktuelles Thema: Gelder der Autonomiebehörde (PR)
+2019-03-11 PR-Aktion von Hagit Ben-David
+2019-03-18 PR-Aktion von Miri Regev
+2019-03-25 USA erkennen den Golan als israelisch an
+2019-03-25 Ron Huldai tritt Hatnua bei
+2019-03-25 Ruvik Danilovich tritt Kulanu bei
+2019-03-25 Daphni Leef tritt Meretz bei
+2019-03-25 Neu Säkulare Peripherie 2015-01-19 tritt Kulanu bei
+2019-03-25 Neu Säkulares Zentrum 2015-03-16 tritt Meretz bei
+2019-03-25 Neu Traditionelle 2015-12-28 tritt Kulanu bei
+2019-03-25 Neu Säkulares Zentrum 2016-01-25 tritt Zehut bei
+2019-03-25 Neu Traditionelle 2016-02-01 tritt Likud bei
+2019-03-25 Quereinsteiger Säkulares Zentrum 2016-08-01 tritt Hatnua bei
+2019-03-25 Neu Ultraorthodoxe 2016-09-19 tritt UTJ bei
+2019-03-25 Quereinsteiger Arabische Bürger 2017-04-24 tritt Hadash bei
+2019-03-25 Quereinsteiger Russischsprachige 2017-06-05 tritt Yisrael Beiteinu bei
+2019-03-25 Neu Traditionelle 2017-10-30 tritt Kulanu bei
+2019-03-25 Neu Säkulares Zentrum 2018-02-05 tritt Meretz bei
+2019-03-25 Neu Säkulare Peripherie 2018-09-03 tritt Likud bei
+2019-03-25 Neu Säkulares Zentrum 2018-10-08 tritt Yesh Atid bei
+2019-04-01 Neu Säkulares Zentrum 2019-03-25 tritt Hatnua bei
+2019-04-01 Anklage gegen Yoel Hasson
+2019-04-08 Protest Nationalreligiöse (Ärger 9, Stufe 1)
+2019-04-08 Ermittlung gegen Ayoob Kara (Yisrael Beiteinu)
+2019-04-15 Urteil des Höchstgerichts
+2019-04-15 Aktuelles Thema: Religiöse Gerichte (Urteil)
+2019-04-15 Aktuelles Thema: Wohnungsbau (eingebracht)
+2019-04-15 Likud ändert die Haltung zu Religiöse Gerichte auf dagegen
+2019-04-29 jährliche Bestätigung 63 dafür
+2019-05-27 Ron Huldai verlangt eine Wahl des Vorsitzes von Hatnua, Tzipi Livni lehnt ab, Ron Huldai tritt aus
+2019-05-27 Ron Huldai tritt Hatnua bei
+2019-05-27 Likud ändert die Haltung zu Schulbudget auf dafür
+2019-05-27 Jüdisches Heim ändert die Haltung zu Schulbudget auf dafür
+2019-05-27 Yisrael Beiteinu ändert die Haltung zu Schulbudget auf dafür
+2019-06-03 Protest Nationalreligiöse wegen sicherheit (Druck 0.33, Stufe 1)
+2019-06-03 Aktuelles Thema: Budget der Nachrichtendienste (Protest)
+2019-06-03 Ermittlung gegen Neu Russischsprachige 2015-09-14 (Jüdisches Heim)
+2019-06-10 Aktuelles Thema: Grunderwerbsteuer für Investoren (eingebracht)
+2019-06-17 Protest Nationalreligiöse endet
+2019-06-17 Protest Ultraorthodoxe endet
+2019-06-17 Neu Traditionelle 2019-06-10 tritt Shas bei
+2019-07-01 Kulanu ändert die Haltung zu Grunderwerbsteuer für Investoren auf dagegen
+2019-07-15 Urteil des Höchstgerichts
+2019-07-15 Aktuelles Thema: Befugnisse von Polizei und Sicherheitsdienst (Urteil)
+2019-07-15 Protest Nationalreligiöse wegen sicherheit endet
+2019-07-15 Yesh Atid ändert die Haltung zu Befugnisse von Polizei und Sicherheitsdienst auf dagegen
+2019-07-29 Bedarf Likud 2018-11-05 134 (Likud) stirbt mit 45
+2019-07-29 Benny Gantz gründet Partei Gantz
