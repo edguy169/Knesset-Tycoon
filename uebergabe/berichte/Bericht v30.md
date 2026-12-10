@@ -115,3 +115,27 @@ Die Stimmteilungsabkommen bleiben beim Ereignis 2 Wochen vor der Wahl, unveränd
 239 und 240 sind Entscheidungen von Pascal und damit Standard (v272). Die festen Tests sind grün, die Dauer liegt mit 1492 s über 1200. Umbau läuft (Schritt 3), ohne Grenze für Parteien.
 
 Wo die Zeit hingeht (Profil Lauf 1, v272 gegen v263). Der Zuwachs kommt fast ganz aus der Prüfung der Bündnisse alle 4 Wochen (buendnis.pruefen, 40 auf 69 s im Profil). Mit 239 gibt es mehr kleine, an der Hürde gescheiterte Parteien, und jede prüft Anschluss und Fusion mit jeder größeren Partei, je Paar einmal das ganze Wählermodell mit der gemeinsamen Liste (_wert, 1.001 auf 1.813 Aufrufe).
+
+## Schritt 3, Umbau für die Laufzeit (gleiches Ergebnis oder belegt ohne Wirkung)
+
+| Umbau | Ergebnis | Prüfung |
+| --- | --- | --- |
+| Würfe der Chance auf 61 Sitze (block3.bchance) in C (kern/vt/c/bchance.c, beim ersten Aufruf übersetzt, ohne Compiler Python wie vorher, Schalter KT_AUS=bchance_c) | gleich | dieselben Zufallszahlen aus random.Random(7) als Feld (numpy RandomState([7]) liefert dieselbe Folge), dieselben Rechenschritte, auch die Summe nach Neumaier wie sum() in Python 3.13. 300 zufällige Fälle ohne Abweichung, Lauf 3 ganz gleich bis auf die Rechenzeit. Je Aufruf 6,5 ms auf 0,45 ms |
+| Vorprüfung der Bündnisse (buendnis.pruefen) ohne Wählermodell der gemeinsamen Liste, ein Paar fällt weg, wenn seine Summe dort mehr als 30 Punkte unter −15 liegt (Schalter KT_AUS=buendnis_vorpruefung) | spart 57 % der Rechnungen mit Wählermodell | 4.077 Paare aus 4 Läufen (2, 5, 7, 11), die Summe mit Wählermodell liegt höchstens 20,4 Punkte über der ohne, kein übersprungenes Paar hätte −15 erreicht. Die Chancen aus der Vorprüfung werden nicht behalten |
+
+Messung des Standards mit beiden Umbauten läuft (v283, danach feste Tests).
+
+## Folgeauftrag 2, Messung 1a (v273, Regeln in jeder Verhandlung, gegen v272)
+
+| Größe | v272 | v273 |
+| --- | --- | --- |
+| Werte außerhalb des Bands | 12 | 12 |
+| Likud 2019a, 10 % und Mitte | 21,5 / 28,5 | 14 / 26 |
+| Likud 2022, 10 % und Mitte | 16,5 / 24 | 6,3 / 20,5 |
+| Abgänge aus dem Likud (Abspaltung, Streit um die Richtung) | 25 | 49 |
+| Rotation | 6 ok | 7 ok |
+| Mittepartei über 30 | 2 NEIN | 3 NEIN |
+| Wahlen 2015 bis 2026 | ok | ok |
+| Regierungen bis 2019 im Mittel | 1,31 | 1,25 |
+
+Mit den Regeln in der Nachverhandlung verdoppeln sich die Abgänge aus dem Likud. Ursache wird nachgerechnet, sobald die Messung der Dauer durch ist (keine Fremdlast bis dahin). Vermutung, Groll im eigenen Haus (--hausgroll) und das Amt des Ministerpräsidenten in jeder Nachverhandlung ändern, wer bei einer Erweiterung Ressorts verliert, und 241 (Groll der Übergangenen nur bei Verlust) gehört dazu.
