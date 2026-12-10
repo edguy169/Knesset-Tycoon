@@ -249,3 +249,13 @@ Nächste Messung v264, beide Werte zusammen (Gründung bis 8 Wochen vor dem Erei
 | Dauer | 1159 | 1122 | 1116 | 1084 |
 
 Wo Gantz mit der Schwelle 60 fehlt (v264, 4 Läufe), gründet er erst 2022 oder 2023. Nachgerechnet in Lauf 1 (Einzellauf mit Ausgabe, Schalter KT_DBG_GRUEND). In der Woche vom 20. Mai 2019, eine Woche bevor sein Fenster aufgeht (8,1 Wochen vor dem Ereignis Listen), wirbt ihn die Partei Barak an. Mit weniger Gründungen ist die Partei Barak größer und ihr Angebot besser als die eigene Partei, die er erst später gründen dürfte. Echt warben Arbeitspartei und Yesh Atid um Gantz, er gründete trotzdem selbst.
+
+## Schritt 3, Messung v265 (Frage EK, Bühne für Volkstribune der harten Linie, KT_AN=tribun_buehne, gegen v260)
+
+| Sitze von Otzma, Mittel (Läufe mit 4 und mehr) | 2019a | 2021 | 2022 | 2026 |
+| --- | --- | --- | --- | --- |
+| v260 | 0,7 (0) | 1,1 (1) | 1,7 (5) | 2,4 (8) |
+| v265 EK | 0,8 (0) | 1,0 (2) | 1,6 (4) | 2,2 (6) |
+| echt | 0 | 1 | 6 | 8 bis 9 |
+
+Ohne Wirkung, die Unterschiede liegen in der Streuung. Werte außerhalb des Bands 13, Rotation 2, Mittepartei 1, Startwahl gleich. Die Dauer (1469 s) ist nicht gültig, nebenher liefen Einzelläufe. Die Bekanntheit von Ben Gvir ist also nicht der Engpass. Wahrscheinlicher ist es die Lage von Otzma auf den Achsen (Religion 80, außerhalb der Spanne der Traditionellen, −10 bis 40), echt holte Ben Gvir 2022 viele Stimmen bei jungen Traditionellen. EK bleibt aus, Punkt 17 offen.
