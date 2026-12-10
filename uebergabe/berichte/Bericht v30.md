@@ -60,3 +60,28 @@ Die Abwägung nach dem Doc bremst die Gründungen nicht, sie öffnet sie. Vorher
 Ya'alon (Telem 2019) gründet in keinem Lauf, Barak in 12 bis 16. Ya'alon ist Überzeugter, und der gründet nach dem Doc nur, wenn seine Kernachse sonst niemand vertritt. Levy-Abekasis und Shelah gründen ebenfalls nie. Beide sind in den Daten Überzeugte (Levy pragmatisch mit Bekanntheit 55, Shelah prinzipientreu mit 35) und Abgeordnete. Sie müssten erst austreten (Groll ab 60 mit Alternative, ab 80 ohne) und dann an derselben Regel vorbei. Zur Bekanntheit von Levy. Ihre noch namenlose Partei lag im März 2018 in einer Umfrage bei 5 Sitzen und im April 2018 bei 8 (Times of Israel, Al-Monitor), nach der Gründung im Dezember 2018 bei 4 bis 5 (Israel Hayom). Wer ohne Liste und Namen 5 bis 8 Sitze holt, ist breit bekannt, 55 ist eher zu niedrig, Vorschlag 65 (Ü). Gesher scheiterte im April 2019 mit 1,73 %. Shelah (früher Journalist, Abgeordneter seit 2013) passt zu 35, Tnufa zog 2021 vor der Wahl zurück. Die Schwelle anzupassen löst das nicht, die Sperre ist die Regel für Überzeugte. Frage EM.
 
 Zu 239 d. Danon gründet mit der Abwägung nach dem Doc bei 40 weiter (28 von 36), bei 60 nie. Den Ausschlag gibt beim Egoisten die Spitze (90) mal Neigung 2, und als Parteiloser hat er kein Angebot dagegen. Ausgetreten ist er vorher wegen Groll 100 aus der Erweiterung der Regierung (siehe 241). Vorschlag für das Doc. Schwelle 60 bleibt, wie im Doc (Gründung durch Parteilose, Bedingung „Bekanntheit ab 60“), 40 fällt weg. Frage EJ ist damit beantwortet, wenn Pascal zustimmt. Bis dahin bleibt 40 im Standard, weil v269 mit 40 nicht schlechter ist als v270 und die Entscheidung bei Pascal liegt.
+
+## Folgeauftrag 2 zu v29
+
+| Punkt | Stand |
+| --- | --- |
+| 1a Regeln in jeder Verhandlung (242 a) | gebaut, Schalter KT_AN=regeln_immer, Messung v273. Die Wochenschritte der Koalition (Nachverhandlung, Erweiterung, Rauswurf, Misstrauen, Neuwahlanreiz) und die Prüfung „würde sprengen“ laufen mit der Kommandozeile REGELN wie die Regierungsbildung |
+| 1b Chance zu regieren aus der Umfrage (242 b) | gebaut, KT_AN=chance_umfrage, Messung v274. Chance, dass die Parteien in der ersten Wahl eines Kandidaten nach der Umfrage mit Messfehler auf 61 kommen (Messfehler und Bewegung wie bei der Hürde). Erste Wahl (Ü) heißt, nach der öffentlichen Schätzung aus 68 geht die Partei eher in seine Regierung als nicht. Wer in beiden ersten Wahlen steht, zählt beide (höchstens 1). Gilt beim Anwerben, Beitritt, Gründen (Aussicht als Chef aus 239) und im Neuwahlanreiz, dort mit den eigenen erwarteten Sitzen der Partei |
+| 1c zwei Bedingungen für neue Fraktionen (242 c) | gebaut, KT_AN=bed_zwei, Messung v275 |
+| 1d Lücke je Milieu und Anteil (242 d) | gebaut, KT_AN=luecke_doc, Messung v276. Wähler mit ihrer Beteiligung gegen alle Wähler in Sitze, nahe Gruppen je Milieu und Anteil über die Schmerzgrenzen (Kern und Neben nach Anteil), statt Spannen. Der Boykott war schon draußen (er ist keine Gruppe im Wählermodell), der Prüfbericht irrt dort |
+| 1 zusammen | Messung v277 |
+| 2 Sammelentscheidung | in doc_aenderungen eingetragen, Ruhewert Lapid (60) und Lieberman (65) in den Startdaten (Feld ruhe), im Code nur noch der Messwert KT_LAPID |
+| 3a Tkuma 62 | gebaut (Gegenvorschlag 69 nur noch mit KT_TKUMA_69=1), Messung v282 mit festen Tests, damit die Listenbildung 2015 geprüft ist |
+| 3b Eintrag 68 | Zerlegung unten, Messung ohne 68 v279 |
+| 3c Rettung an der Hürde | Messung ohne Rettung v280 |
+| 3d Bonus für das Amt zwischen den Wahlen | Herkunft unten, Messung mit 0 (Doc ohne 33) v281 |
+| 3e Marzel und Gopstein | Frage EN unten |
+| dazu 241 | Übergangen nur bei Bildung oder Verlust des Amts, Messung v278 |
+
+### 3d Herkunft der „Entscheidung vom 5. Dezember 2026“ (Eintrag 33)
+
+Gesucht in allen Berichten, Problemlisten und im Prompt. Eintrag 33 entstand mit v91 (Bericht Fable v10 bis v11). In der Problemliste v4 (Stand 5. Dezember 2026 abends) steht 33 unter „Entscheidungen offen“ mit meinem Vorschlag „bleibt“. Eine Antwort von Pascal dazu steht nirgends, auch in keinem Folgeauftrag. Das Datum im Code ist das Datum des Vorschlags, keine Entscheidung. Frage bleibt offen, gemessen wird mit 0 (der alte Doc-Text, zwischen den Wahlen zeigen die Umfragen die aufrichtige Wahl).
+
+### 3e Marzel und Gopstein (Eintrag 169), Frage EN
+
+Im Konzept stehen beide als Volkstribune, in den Daten als Überzeugte. 169 hat den Typ als Vorschlag umgestellt, damit die Regel zur Mäßigung vor der Wahl (BR, entschieden) belegtes Verhalten abbildet. Am 17. März 2019 schloss das Höchstgericht Ben-Ari aus und ließ Ben-Gvir zu, am 25. August 2019 schloss es Marzel und Gopstein wegen Hetze zum Rassismus aus und wies den Antrag gegen Ben-Gvir ab (Times of Israel, Jerusalem Post, Israel Hayom, wie in 169). Ben-Gvir mäßigte seinen Auftritt (er nahm das Bild von Goldstein aus seinem Wohnzimmer), Marzel und Gopstein taten das nicht. Als Überzeugte tragen sie das Risiko 25 % je Wahl, als Volkstribune 5 %. Vorschlag, Überzeugte bleiben in den Daten, das Doc wird angepasst. Das ist eine Frage an Pascal, weil sich damit der Typ zweier Personen aus dem Konzept ändert.
