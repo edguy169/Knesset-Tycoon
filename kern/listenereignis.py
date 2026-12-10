@@ -19,10 +19,13 @@ def partei_anteile(s=None):
             from . import themen as _THd
             _MA[0] = (_THd.milieu_anteile(), {k: list(v) for k, v in alt.items()})
         except Exception: _MA[0] = None
+    _rein = "teilung_rein" not in W._os_aus()   # 243, die Rechnung mit getrennten Listen lässt den Stand der letzten echten Rechnung stehen
+    _R0, _TF0 = (getattr(W.M, "R", None), W.TEILUNG_F[0]) if _rein else (None, None)
     asc = W.setze_listen({p: [p] for p in W.PARTEIEN})
     with _beteiligung_wie({p: [p] for p in W.PARTEIEN}):
         a, _ = W.anteile_land(asc=asc)
     W.setze_listen(alt); _EPOCHE[0] = None
+    if _rein: W.M.R = _R0; W.TEILUNG_F[0] = _TF0
     _ALLEIN.clear(); _ALLEIN.update({p: float(v) for p, v in a.items()}); _SP[0] = s
     return {p: float(v) * 100 * (1 - W.ANDERE_ANTEIL) for p, v in a.items()}
 
@@ -38,6 +41,12 @@ def _modell_faktor(L):
     # Laufzeit (9. Dezember 2026, gleiches Ergebnis). Der erste Aufruf nach einstellen oder partei_anteile setzt die Listen danach wie
     # bisher neu und merkt sich den Stand, jeder weitere Aufruf mit denselben Listen setzt diesen Stand zurück, statt das Wählermodell
     # für dieselben Listen neu vorzubereiten. Dazwischen ändert sich am Wählermodell nichts. Schalter KT_AUS=mf_schnell
+    # 243 (Berichtigung, Bericht v30, Problemliste 35). Die Teilung ähnlicher Parteien rechnet mit den Anteilen der letzten Rechnung
+    # des Modells (M.R, TEILUNG_F). Eine gedachte Liste überschrieb sie, die nächste echte Umfrage rechnete dann mit den Anteilen der
+    # gedachten Liste (Probe Lauf 2, September 2016, bis 0,2 Punkte). Jetzt bleibt der Stand der letzten echten Rechnung erhalten.
+    # Schalter KT_AUS=teilung_rein
+    _rein = "teilung_rein" not in W._os_aus()
+    _R0, _TF0 = (getattr(W.M, "R", None), W.TEILUNG_F[0]) if _rein else (None, None)
     try:
         neu = {p: [p] for p in W.PARTEIEN if p not in L}; name = "+".join(L); neu[name] = list(L)
         asc = W.setze_listen(neu)
@@ -45,6 +54,7 @@ def _modell_faktor(L):
             a, _ = W.anteile_land(asc=asc)
         return float(a[name]) / getrennt
     finally:
+        if _rein: W.M.R = _R0; W.TEILUNG_F[0] = _TF0
         ep = _EPOCHE[0]
         if _MF_SCHNELL and ep is not None and ep[0] == alt: _zurueck(ep[1])
         else:

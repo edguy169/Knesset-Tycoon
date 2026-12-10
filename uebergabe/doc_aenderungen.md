@@ -3143,3 +3143,7 @@ Nach der Prüfung Doc gegen Code v1 (uebergabe/Pruefung Doc gegen Code v1.md, St
 | 32 | 75, 232 | Tolerierer brechen mit halber Stärke, ihre Sitze zählen in der Mehrheit der übrigen Partner voll |
 
 Ausgenommen und eigens behandelt (Folgeauftrag 2 zu v29, Punkt 3). Zeile 27 (Tkuma, 62 gilt), Zeile 8 (68, wird zerlegt), Zeile 6 (43, Rettung an der Hürde, wird gemessen), Zeile 5 (33, Bonus für das Amt zwischen den Wahlen), Zeile 31 (169, Typ von Marzel und Gopstein), Zeilen 3 und 4 (Schwelle der Bekanntheit, Chance der Gründung nach Wert, Eintrag 39 und 123, entschieden in 239 d).
+
+## 243 Gedachte Listen verändern das Wählermodell nicht (Berichtigung ohne Doc-Text, IM STANDARD nach Messung, Schalter KT_AUS=teilung_rein)
+
+Kein Doc-Text. Die Teilung ähnlicher Parteien (Doc Neue und ähnliche Parteien) rechnet mit den Anteilen der letzten Rechnung des Wählermodells. Rechnungen mit gedachten Listen (Wert einer gemeinsamen Liste beim Ereignis Listen und bei Bündnissen, Stärke der Parteien mit getrennten Listen) überschrieben diesen Stand, die nächste echte Umfrage rechnete dann mit den Anteilen einer Liste, die es nicht gab (Probe Lauf 2, September 2016, bis 0,2 Punkte). Damit hing der Verlauf davon ab, wie viele Listen gedacht wurden. Jetzt bleibt nach jeder gedachten Rechnung der Stand der letzten echten. Geprüft, Lauf 3 mit und ohne Vorprüfung der Bündnisse genau gleich. Code kern/listenereignis.py (_modell_faktor, partei_anteile).
