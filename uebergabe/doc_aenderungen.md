@@ -3093,3 +3093,7 @@ In 192 suchen „(Halbwertszeit drei Monate, 183)“, ersetzen „(Halbwertszeit
 ## Berichtigung ohne Nummer, Division durch 0 bei der Summe einer Liste (10. Dezember 2026)
 
 Kein Doc-Text. Im Code (kern/vt/block3.py, summe) teilte der Anteil einer Partei an ihrer Liste durch die Stimmen aller Partner. In v263 (Lauf 9) hatten alle Partner im Wählermodell 0 Stimmen, der Lauf brach ab. Jetzt zählt in diesem Fall jeder Partner gleich (1 durch Zahl der Partner).
+
+## 238 Mitgründer nur, wer nicht selbst gründen kann (Berichtigung, Widerspruch zwischen Doc und Code, IM STANDARD, Schalter KT_AUS=mitgruender_wert)
+
+Abschnitt Gründung durch Parteilose, Zeile Bedingung, hinter „allein oder als Gruppe zusammen“ anfügen „Ein Egoist oder Volkstribun, der selbst gründen kann, geht nicht als Mitgründer mit, er wägt wie bei einem Angebot ab“. Warum. Die Abwägung gilt nach dem Doc für jede Neugründung, und beim Eintritt ohne Angebot hält der Code das schon so (ein Egoist oder Volkstribun, der gründen kann, tritt ohne Angebot nirgends ein). Bei der Gründung als Gruppe (Lücke 38) gingen dagegen alle Parteilosen aus denselben Milieus in der Nähe ohne Abwägung mit. Gemessen v264, Lauf 1 (Einzellauf mit KT_DBG_GRUEND), Barak gründet am 20. Mai 2019 und nimmt Gantz mit, der eine Woche später selbst hätte gründen dürfen (Wert der eigenen Partei 200). Echt gründeten Barak (Demokratisches Israel) und Gantz (Hosen L'Yisrael) 2019 getrennt. Code kern/politiker.py (gruendungen, Mitgründer).

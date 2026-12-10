@@ -248,4 +248,4 @@ Nächste Messung v264, beide Werte zusammen (Gründung bis 8 Wochen vor dem Erei
 | Wahlen 2015 bis 2026 | ok | ok | ok | NEIN |
 | Dauer | 1159 | 1122 | 1116 | 1084 |
 
-Wo Gantz mit der Schwelle 60 fehlt (v264, 4 Läufe), gründet er erst 2022 oder 2023. Nachgerechnet in Lauf 1 (Einzellauf mit Ausgabe, Schalter KT_DBG_GRUEND). Am 27. Mai 2019, eine Woche bevor sein Fenster aufgeht, wirbt ihn die Partei Barak an. Mit weniger Gründungen ist die Partei Barak größer und ihr Angebot besser als die eigene Partei, die er erst später gründen dürfte. Echt warben Arbeitspartei und Yesh Atid um Gantz, er gründete trotzdem selbst.
+Wo Gantz mit der Schwelle 60 fehlt (v264, 4 Läufe), gründet er erst 2022 oder 2023. Nachgerechnet in Lauf 1 (Einzellauf mit Ausgabe, Schalter KT_DBG_GRUEND). In der Woche vom 20. Mai 2019, eine Woche bevor sein Fenster aufgeht (8,1 Wochen vor dem Ereignis Listen), wirbt ihn die Partei Barak an. Mit weniger Gründungen ist die Partei Barak größer und ihr Angebot besser als die eigene Partei, die er erst später gründen dürfte. Echt warben Arbeitspartei und Yesh Atid um Gantz, er gründete trotzdem selbst.

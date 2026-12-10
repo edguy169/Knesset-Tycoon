@@ -1304,6 +1304,10 @@ def gruendungen(s, rnd):
         for q in aktive(s):
             if q is p or q["partei"] is not None or q["milieu"] not in mils: continue
             if q.get("abkuehlung") and str(s.datum) < q["abkuehlung"]: continue   # die Abkühlung nach der Armee gilt auch für Mitgründer (Gantz ging sonst 2015 mit)
+            # 238 (Berichtigung, Doc Gründung durch Parteilose, Abwägung, „Das gilt für jede Neugründung“). Ein Egoist oder Volkstribun, der
+            # selbst gründen kann, geht nicht als Mitgründer unter einen anderen, wie beim Eintritt ohne Angebot (eintritte). Gemessen v264,
+            # Lauf 1, Gantz ging im Mai 2019 mit Barak, eine Woche bevor er selbst gründen durfte. Schalter KT_AUS=mitgruender_wert
+            if "mitgruender_wert" not in _AUS and q["typ"] in ("Egoist", "Volkstribun") and kann_gruenden(q): continue
             if sum(abs(q["pos"][a] - p["pos"][a]) for a in "SNRWF") / 5 < 20: q["partei"] = name; q["fraktion"] = name
         from . import finanzen as _FI; _FI.gruender(s, name, p["milieu"])   # v338 (Lücke 43)
         s.gruendungen = getattr(s, "gruendungen", 0) + 1; s.melde(f"{p['name']} gründet {name}"); return
@@ -1678,6 +1682,7 @@ def eintritte(s):
             # Doc Gründung durch Parteilose, Abwägung. Wer selbst gründen kann, nimmt ein Angebot nur an, wenn es mehr wert ist als
             # die eigene Partei. So geht ein Star mit eigenem Ego nicht unter einen anderen (Doc Anwerben), er wartet auf das
             # letzte Jahr vor der Wahl und gründet
+            if _os_pm.environ.get("KT_DBG_GRUEND") == p["name"]: print("DBG-ANWERB", s.datum, partei, "neu", round(neu, 1), "gruendbar", parteilos_gruendbar(p), "Wert", round(gruend_wert(p), 1), flush=True)
             if parteilos_gruendbar(p) and gruend_wert(p) > 20 and gruend_wert(p) >= neu: continue
             alt = summe_beitritt(s, p, p["partei"]) if p["partei"] else 0.0
             alt = alt if alt is not None else -99
