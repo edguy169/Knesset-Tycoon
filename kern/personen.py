@@ -194,6 +194,7 @@ def begnadigung(s, p, rnd, nach_urteil):
 
 def _lager(p): return "rechts" if p["pos"]["S"] >= 50 else "links"
 
+_BUEHNE = "tribun_buehne" in (__import__("os").environ.get("KT_AN") or "").split(",")   # Frage EK
 def pr_aktionen(s, rnd):
     from . import land as LD
     t = s.termine.get("knesset")
@@ -203,7 +204,14 @@ def pr_aktionen(s, rnd):
         if rnd.random() >= (4 if vorwahl else 2) / 52: continue   # v337 (66, Vorschlag) halb so oft wie im Doc (S)
         # v338 (Entscheidung vom 4. Dezember 2026, O1) Bekanntheit nur bis zur Grenze seines Postens, darüber wirkt sie nur als Thema
         from .politiker import obergrenze as _og
-        if p["bek"] < _og(p): p["bek"] = min(_og(p), p["bek"] + (2 if p["bek"] >= 60 else 3))
+        og_ = _og(p)
+        # Frage EK (Folgeauftrag zu v28, Schritt 3, Standard aus, an mit KT_AN=tribun_buehne). In unruhigen Zeiten (Unruhen eines Milieus
+        # oder Sicherheitslage im Mittel ab 50, S) bekommt ein Volkstribun der harten Linie (Sicherheit ab 80) Bühne in den Medien über
+        # die Grenze seines Postens hinaus, bis 60 (S). Vorbild Ben Gvir, ohne Sitz in der Knesset landesweit bekannt, nach den Unruhen
+        # in den gemischten Städten im Mai 2021 erst recht. Gegen die Entscheidung O2 (Marzel ohne Sitz nicht über 30), deshalb Frage
+        if _BUEHNE and p["pos"].get("S", 0) >= 80 and (getattr(s, "unruhen", None) or (getattr(s, "lage", None) and sum(s.lage.values()) / len(s.lage) >= 50)):
+            og_ = max(og_, 60)
+        if p["bek"] < og_: p["bek"] = min(og_, p["bek"] + (2 if p["bek"] >= 60 else 3))
         import os
         aus = os.environ.get("KT_AUS", "")
         g = _gegen(p.get("partei") or ""); feinde = set()
