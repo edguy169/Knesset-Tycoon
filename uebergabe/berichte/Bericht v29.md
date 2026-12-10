@@ -149,10 +149,10 @@ Neue Frage EJ (Folge von 236). Personenparteien aus dem Likud ziehen den Likud 2
 
 Nachgerechnet in Lauf 5 (Einzellauf mit Chronik). An der Wahl im November 2019 hat der Likud 29 Sitze, Kulanu und Yachad 15, die Liste von Bennett mit Tkuma, Jüdischem Heim und Otzma 10, Shas 7, UTJ 6. Das sind 67 Sitze rechts, ohne Yisrael Beiteinu. Gebildet wird beim ersten Versuch eine Regierung Likud, Kulanu, Yachad, Gantz und Yesh Atid (64). Gantz ist dort nötig, verlangt aber keine Rotation, weil der Likud genug andere Wege zur Mehrheit hat. Echt hatte das rechte Lager im April 2019 ohne Yisrael Beiteinu 60 Sitze, weil die Neue Rechte (3,22 %) und Zehut (2,74 %) an der Hürde scheiterten und Kulanu auf 4 Sitze fiel.
 
-| Lage nach der ersten Wahl 2019 (v260, 33 Läufe mit Wahl 2019) | Läufe |
+| Lage nach der ersten Wahl 2019 (v260, 30 Läufe mit Wahl 2019) | Läufe |
 | --- | --- |
 | Regierung beim ersten Versuch | 23 |
-| Regierung erst nach mehreren Versuchen | 9 |
+| Regierung erst nach mehreren Versuchen | 6 |
 | keine Regierung bis zur nächsten Wahl | 1 |
 
 Ursache wie in Bericht v26, das Patt fehlt, weil rechts zu viel übrig bleibt. Die Teile davon stehen schon in der Problemliste, Kulanu zu stark (2, an der ersten Wahl 2019 Mitte 6,7 % statt 3,5 %) und Partei Bennett zu stark (24, 7,7 % statt 3,22 %). Ohne Patt keine Rotation, beide Punkte hängen daran. Kein Widerspruch zwischen Doc und Code gefunden, die Rotation wird angeboten, wenn der Partner ohne sie nicht verzichtbar ist (vtest.zugestehen), und das ist er selten.
@@ -167,3 +167,24 @@ Ursache wie in Bericht v26, das Patt fehlt, weil rechts zu viel übrig bleibt. D
 | echt | 0 | 1 (Ben Gvir auf der Liste des Religiösen Zionismus) | 6 | 8 bis 9 in Umfragen |
 
 Bis 2021 stimmt das Spiel mit echt überein, der Aufstieg danach fehlt. Echt wuchs Otzma aus zwei Gründen. Erstens vermittelte Netanyahu 2019 und 2021 gemeinsame Listen, damit keine rechten Stimmen an der Hürde verfallen (im Spiel gibt es dafür den Verzicht gegen eine Zusage, in Lauf 1 verzichtet Otzma 2019 gegen eine Zusage des Likud). Zweitens wurde Ben Gvir nach den Unruhen in den gemischten Städten im Mai 2021 und durch seine Auftritte in den Medien landesweit bekannt. Im Spiel bleibt seine Bekanntheit niedrig, in Lauf 1 macht er erst 2025 PR-Aktionen, in Lauf 5 wechselt er 2020 im Groll zum Jüdischen Heim. Die Unruhen im Spiel treffen fast nur arabische Bürger (68 von 72 in 36 Läufen) und wirken nicht auf die Bekanntheit eines Volkstribuns. Frage EK im Abschnitt Fragen.
+
+## Schritt 2, Messung v261 (Frage EI, Neuheitsbonus in jedem Milieu mit eigener Partei, KT_AN=neuheit_breit, gegen v260)
+
+| Größe | v260 | v261 EI | echt |
+| --- | --- | --- | --- |
+| Gantz beim Ereignis Listen, Mitte in % | (noch nicht erfasst) | 17,9 | Januar 2019 etwa 11 bis 12 |
+| Yesh Atid beim Ereignis Listen, Mitte in % | | 5,7 | etwa 9 bis 11 |
+| Gantz vor Yesh Atid beim Ereignis Listen | | 31 von 31 | ja |
+| Liste mit Yesh Atid | 24 | 3 | ja |
+| Liste von Gantz an der ersten Wahl ab 2019, Mitte in % | 16,3 | 19,6 | 26,1 (mit Yesh Atid) |
+| Mittepartei über 30 | 0 NEIN | 16 ok | fest |
+| Rotation | 3 NEIN | 8 ok | fest |
+| Kulanu, Mitte in % | 6,7 | 4,6 | 3,5 |
+| Partei Bennett, Mitte in % | 7,7 | 6,7 | 3,22 |
+| Likud 2019a, 10 % und Mitte | 18 / 27 | 17,5 / 22,4 | 35 |
+| Likud 2022, 10 % und Mitte | 12,4 / 21,5 | 0 / 15,5 | 32 |
+| Regierung ohne Likud | 8 | 19 | echt 1 von 6 Regierungen |
+| Werte außerhalb des Bands | 15 | 14 | |
+| Dauer | 1159 | 1412, mit Fremdlast (Einzelläufe nebenher), nicht gültig | |
+
+EI macht Gantz stark genug für die Mittepartei und die Rotation, trifft aber jede neue Partei. Yesh Atid bricht auf 5,7 % ein, sodass die Liste mit Lapid kaum noch entsteht, und der Likud verliert an die Personenparteien aus dem Likud noch mehr. In dieser Form kein Vorschlag für den Standard. Bleibt aus. Die Richtung stimmt, Gantz braucht Wähler außerhalb des Säkularen Zentrums, aber nicht auf Kosten des Likud über die Abspaltungen.
