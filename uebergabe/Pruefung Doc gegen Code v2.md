@@ -1,19 +1,35 @@
 # Prüfung Doc gegen Code v2
 
-Stand 10. Dezember 2026, Branch fable bis 240. Diese Fassung enthält v1 vollständig und ergänzt sie (v1 bleibt unverändert liegen). Am Code und an den Daten ist nichts geändert. Zeilen aus v1, die neu geprüft wurden, stehen in der Spalte Art mit „neu geprüft“, neue Zeilen mit „neu“.
-
-ZWISCHENSTAND. Art G ist für das Wählermodell geprüft, Listen und Regierungsbildung sind begonnen, Verhandlung, Personal und Regieren folgen. Der Anhang mit allen Schaltern, Konstanten und Personen steht am Ende (Anhänge A bis E). Eingearbeitet sind die Sammelentscheidung vom 10. Dezember 2026 und die Änderungen 241 und 242 (Stand 9322264).
+Stand 10. Dezember 2026, Branch fable bis 9322264 (mit 239 bis 242 und der Sammelentscheidung vom 10. Dezember 2026). Diese Fassung enthält v1 vollständig und ergänzt sie, v1 bleibt unverändert liegen. Am Code und an den Daten ist nichts geändert. In der Spalte Art steht „neu“ für neue Zeilen und „neu geprüft“ für Zeilen aus v1, die sich durch die Änderungen seit v1 verschoben haben.
 
 Urteil 1 heißt gebaut wie im Doc, nichts zu tun. Urteil 2 heißt Abweichung ohne Entscheidung von Pascal, nach dem Doc zu bauen. Urteil 3 heißt offener Vorschlag oder Wert, der als Standard läuft, Pascal muss entscheiden oder der Doc-Wert wird gesetzt.
 
-## Neue Funde mit Urteil 2 (Auftrag für den anderen Agenten)
+## Was in v2 geprüft ist
 
-1. Die Drohung gegen ein Kerninteresse erzeugt Ärger für die Anteile nur mit einem Zehntel der Empörungspunkte, das Doc verlangt die Hälfte (kern/themen.py, drohung).
-2. Die Macht hinter einer Drohung rechnet mit eigenen Stufen (Lager 0,3, sonst 0), nicht mit der Chance zu regieren wie überall sonst (Lager 0,5, sonst 0,2) (kern/themen.py, _macht).
+| Bereich | Stand |
+| --- | --- |
+| G a, Wählermodell | Nutzen (Lage, Kandidat mit Beliebtheit je Milieu und „Einer von uns“, Bonus für das Amt, Laune, Haftung, Themen, Neuheitsbonus, Bindung, Hürde und Wirksamkeit), Beteiligung, Lebenslage, Mobilisierung, Empörung, Drohung, Verdruss, Boykott der Empörten geprüft |
+| G b, Listen | Ereignis Listen (240), Verzicht und Auflösung schwacher Parteien, Lager beim Ereignis Listen (204) geprüft. Listenschlüssel, Fusion, Anschluss und Stimmteilungsabkommen im Einzelnen noch nicht |
+| G c, Regierungsbildung | Auftrag durch den Präsidenten, Vorsprung, Lager (207), Regierungswille geprüft. Fristen, Auftrag an die Knesset, Minderheit und Neuwahl nach gescheiterter Bildung noch nicht im Einzelnen |
+| G d, Verhandlung | Summe in jeder Verhandlung (242 a), Bedingungen (242 c), Koalitionsgesetz, Rotation, beste andere Option (224) geprüft. Verteilung der übrigen Ressorts noch nicht |
+| G e, Personal | Austritt, Werte je Typ, Herausforderung, Gründung (239), Abspaltung, Summe beim Beitritt geprüft. Anwerben, Nachfolge und Vorwahlen im Einzelnen noch nicht |
+| G f, Regieren | Haftung, Proteste (220), Skandale, Ermittlung und Anklage, Beliebtheit je Milieu (230, 233) geprüft. Laune der Milieus aus Gesetzen, Kosten des Regierens, Abstimmungen und gebrochene Zusagen noch nicht |
+| Anhang | jeder Schalter (191 aus KT_AN und KT_AUS, 55 aus der Kommandozeile), jeder KT-Wert (64), jede benannte Konstante (90) und jede Person (82) einzeln |
 
-3. Die Berichtigung zu Übergangen (241) ist gebaut, läuft aber nur mit KT_AN=uebergangen_neu.
-4. Die Berichtigungen 242 a bis d (Verhandlungsregeln in jeder Verhandlung, Chance zu regieren aus der Umfrage, zwei Bedingungen für neue Fraktionen, Lücke je Milieu und Anteil) sind gebaut, laufen aber nur mit ihren Schaltern. Im Standard bleiben die Abweichungen aus v1 bestehen.
-5. Die Sammelentscheidung sagt für Tkuma „62 gilt“, der Standard ist weiter der Gegenvorschlag 69 (kern/vt/block3.py).
+## Die wichtigsten Funde
+
+1. Die Verhandlungsregeln aus dem Doc fehlen weiter in Nachverhandlung, Erweiterung und Rauswurf. Die Berichtigung 242 a ist gebaut, läuft aber nur mit KT_AN=regeln_immer (Urteil 2).
+2. Die Chance zu regieren ist im Standard weiter eine feste Stufe. Die Rechnung aus der Umfrage (242 b) läuft nur mit KT_AN=chance_umfrage. Dazu ist doc_aenderungen 18 zu berichtigen, dort stehen noch die festen Stufen (Urteil 2).
+3. Neue Fraktionen bekommen weiter nur eine Bedingung, die Berichtigung 242 c läuft nur mit KT_AN=bed_zwei (Urteil 2).
+4. Übergangen nach dem Doc (241) ist gebaut, läuft aber nur mit KT_AN=uebergangen_neu. Im Standard bekommt bei jeder Vergabe jeder ohne Amt mit Anspruch erneut Groll (Urteil 2).
+5. Die Macht hinter einer Drohung rechnet mit eigenen Stufen (Lager 0,3, sonst 0) statt mit der Chance zu regieren (Urteil 2, neu).
+6. Die Drohung gegen ein Kerninteresse gibt den Anteilen nur ein Zehntel der Empörungspunkte als Ärger, das Doc verlangt die Hälfte (Urteil 2, neu).
+7. Für Tkuma sagt die Sammelentscheidung „62 gilt“, im Standard läuft weiter der Gegenvorschlag 69 (Urteil 2).
+8. Die Lücke je Milieu und Anteil nach dem Doc (242 d) läuft nur mit KT_AN=luecke_doc (Urteil 2).
+9. Offen bleiben die Schwelle 40 für Gründungen und die Chance auf den Entschluss nach Wert. Die Sammelentscheidung verweist auf „239 d“, dieser Text steht nicht in doc_aenderungen (Urteil 3).
+10. Von der Sammelentscheidung ausgenommen und weiter offen sind der halbe Bonus für das Amt zwischen den Wahlen (33), die Rettung an der Hürde (43), die erwartete Koalition (68) und der Typ von Marzel und Gopstein (169) (Urteil 3).
+
+Durch die Sammelentscheidung sind 21 Zeilen aus v1 von Urteil 3 auf Urteil 1 gegangen. Im Anhang tragen Urteil 2 die fünf Schalter aus 241 und 242, die die Doc-Regel nur auf Wunsch einschalten, und zehn Schalter der Kommandozeile, neun fehlen in Nachverhandlung, Erweiterung und Rauswurf, dazu --zwei bei neuen Fraktionen.
 
 ## Treffer je Art und Urteil
 
@@ -25,8 +41,8 @@ Urteil 1 heißt gebaut wie im Doc, nichts zu tun. Urteil 2 heißt Abweichung ohn
 | D | 4 | 0 | 0 | 4 |
 | E | 2 | 0 | 0 | 2 |
 | F | 5 | 0 | 1 | 6 |
-| G | 13 | 4 | 2 | 19 |
-| alle | 68 | 8 | 8 | 84 |
+| G | 17 | 4 | 2 | 23 |
+| alle | 72 | 8 | 8 | 88 |
 
 ## Tabelle
 
@@ -116,6 +132,10 @@ Urteil 1 heißt gebaut wie im Doc, nichts zu tun. Urteil 2 heißt Abweichung ohn
 | 82 | G neu | kern/modell.py Zeile 712-735 (Beteiligung je Region), kern/mobil.py (politiker) | Konzept, Wahlbeteiligung, Obergrenze 95 nach dem Faktor außerhalb der Großstädte; Politiker der Partei (0,015 mal Zugkraft, Heimat 1,2, stärkster voll, jeder weitere halb, höchstens das Doppelte); Zugkraft bei Großveranstaltungen (Milieufaktor 1,5 und 1,75 beim Volkstribun) | wie im Doc | 1 |  |
 | 83 | G neu | kern/milieus.py (laune, LAUNE_WAHL, Umkehr bei Klientelparteien, ressort_haftung) | doc_aenderungen 10 (0,015), 14 (Umkehr für Klientelparteien nur bei Freude), 78 und 84 (Haftung 15 je Stufe seit Amtsantritt) | wie im Doc | 1 |  |
 | 84 | G neu | kern/modell.py Zeile 368-382 (Kandidatenwert), kern/waehler.py (neuheitsbonus) | Konzept, Kandidatenorientierung (Beliebtheit je Milieu plus 10 mal Verhältnis, „Einer von uns“), doc_aenderungen 5 (eta 1,0), 230 (Versatz je Milieu), 234 (zeta 0), 183 mit Nachtrag (Neuheitsbonus, Halbwertszeit sechs Monate) | bel_rel 10, eta 1,0 und zeta 0 im laufenden Modell geprüft, Versatz je Milieu, Neuheitsbonus mit Bekanntheit und Ansehen wie im Doc. Bonus 1,0 für ein Milieu ohne eigene Partei (xi) wie im Doc | 1 |  |
+| 85 | G neu | kern/spiel.py Zeile 326-347 (Rotation), kern/koalition.py Zeile 518-533 (rotation_chance) | Konzept, Rotation („Wechsel immer zur Halbzeit nach 2 Jahren“, Tod des Ersten, der Zweite fällt weg), doc_aenderungen 136 (AH) | Wechsel nach 2 Jahren, Wechsel-Ministerpräsident, Folgen beim Wegfall und Chance auf die Übergabe nach 136 wie im Doc | 1 |  |
+| 86 | G neu | kern/politiker.py Zeile 888-930 (herausforderungen) | Konzept, Gegen den Chef (Egoist 80 % der Bekanntheit und schwacher Chef 25 %, Volkstribun 10 Punkte beliebter 10 %, Überzeugter Groll 60 und Bekanntheit 50 10 %, Karrierist Favorit mit 80 % des Politikerwerts 15 %, Strippenzieher Hälfte der Gruppen mit Groll 40 und Bekanntheit 40 15 %), doc_aenderungen 111 (N), 205 | Zahlen und Bedingungen wie im Doc, je Woche umgerechnet | 1 |  |
+| 87 | G neu | kern/personen.py Zeile 78-160 (skandale, ermittlung, Anklage, Urteil) | Konzept, Skandale (Fehltritt 2 % mal Bekanntheit durch 50 mal Risiko, Ermittlung 0,5 % mal Amt 4 oder 2, Ende nach 1 bis 3 Jahren), doc_aenderungen 157, 191, 193, 216 | wie im Doc, Dauer bis zum Urteil nach 193 | 1 |  |
+| 88 | G neu | kern/vt/vtest.py Zeile 600-620 (standardangebot, Koalitionsgesetz) | Konzept, Ablauf Block 1, Punkt 2 „Das Koalitionsgesetz bekommt der Partner, bei dem es die Summe am meisten hebt, wenn es den Verhandler weniger als 20 kostet“ | wie im Doc | 1 |  |
 
 ## Anhang A, Schalter
 
