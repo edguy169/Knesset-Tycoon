@@ -4,10 +4,10 @@
 
 | Was | Stand |
 | --- | --- |
-| Ausgang | Standard v267 (236, 237, 238), Stand a35af2e |
+| Ausgang | Standard v267 (236, 237, 238), Stand a35af2e. Ende der Runde Standard v287 (239 bis 243, Umbau für die Laufzeit), 1178 s, feste Tests grün |
 | Entscheidungen | 1 Abwägung bei Gründungen nach dem Doc (239). 2 Ereignis Listen 7 Wochen vor der Wahl, Gründung bis 8 Wochen davor (240). 3 EI aus, EK in die Problemliste, Prüfung über ziele_aus_chef nach 1 und 2 |
 | Parallel | ein zweiter Agent legt uebergabe/Pruefung Doc gegen Code v1.md ab, die Datei fasse ich nicht an, vor jedem Push git pull --rebase |
-| Nächste Nummer | doc_aenderungen 241, Fragen ab EM |
+| Nächste Nummer | doc_aenderungen 244, Fragen ab ES |
 
 ## Schritt 1, Abwägung bei Gründungen (239), Bau
 
@@ -261,4 +261,4 @@ Im Standard 239, 240, 241, 242 a bis d, 243 und der Umbau für die Laufzeit (bch
 | EP (33) | Bonus für das Amt zwischen den Wahlen. Eine Entscheidung von Pascal ist nicht belegt | v281, 9 statt 12 außerhalb, Rotation 7, Likud in den Umfragen 2016 bis 2018 24 Sitze (mit 0,5 28,1, echt 25,7) | beide Werte liegen gleich weit daneben. Vorschlag 0,25 messen, sonst 0 wie im alten Doc-Text |
 | 68 | Erwartete Koalition bei der Wahlentscheidung (Zerlegung oben) | v279 ohne 68, 8 statt 12 außerhalb, Gantz mit Lapid nur noch in 16 statt 24 Läufen | 68 bleibt. Es trägt die Liste von Gantz und Lapid, und mit DT zusammen würde es doppelt zählen, DT bleibt aus |
 | EQ (3a) | Tkuma 62 ist entschieden, macht aber die feste Prüfung test_listen_2015 rot (Tkuma in 60 von 300 Fällen ohne das Jüdische Heim). Eine Eichung, die das behebt, gibt es nicht | v282 | Entweder der Wähleranteil von Tkuma (2,65, Schätzung 80 % der Nationalen Union 2009) ist zu hoch, oder die Prüfung muss sagen, warum Tkuma 2015 nicht allein antrat (gemeinsame Fraktion seit 2013). Bis zur Antwort 69 im Standard, 62 mit KT_TKUMA_62=1 |
-| EM kommunal | Das Ereignis Listen kommunal bleibt bei 16 Wochen, die Entscheidung galt für die Knesset | | kommunal ebenfalls nach der echten Frist, wenn Pascal das will |
+| ER | Das Ereignis Listen kommunal bleibt bei 16 Wochen, die Entscheidung galt für die Knesset | | kommunal ebenfalls nach der echten Frist, wenn Pascal das will |
