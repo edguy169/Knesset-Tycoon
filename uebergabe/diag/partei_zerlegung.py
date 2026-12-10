@@ -41,6 +41,12 @@ for sw in sys.argv[2:]:
     a0 = W.AMT_AKTIV[0]; W.AMT_AKTIV[0] = 0; out["ohne Amt"] = anteil(s); W.AMT_AKTIV[0] = a0
     if W.ZUSATZ is not None and partei in W.PARTEIEN:
         j = W.PARTEIEN.index(partei); z = W.ZUSATZ[:, j].copy(); W.ZUSATZ[:, j] = 0.0; out["Zusatz 0"] = anteil(s); W.ZUSATZ[:, j] = z
+    # woher die Stimmen kommen, die Partei praktisch aus der Wahl genommen (Ausgangswert −20), Änderung der übrigen Listen im Land
+    a0_, _ = W.anteile_land(); f0_ = 100 * (1 - W.ANDERE_ANTEIL)
+    W.PARTEI_ASC[partei] = -20.0; W.setze_listen(ls); a1_, _ = W.anteile_land(); f1_ = 100 * (1 - W.ANDERE_ANTEIL)
+    W.PARTEI_ASC[partei] = alt; W.setze_listen(ls)
+    woher = sorted(((L_, f1_ * a1_.get(L_, 0) - f0_ * a0_.get(L_, 0)) for L_ in a0_ if L_ != basis[0]), key=lambda x: -x[1])
+    print(f"Lauf {sw} {s.datum} woher (Gewinn der anderen ohne die Partei, Punkte):", ", ".join(f"{L_} {x:+.2f}" for L_, x in woher if abs(x) >= 0.1))
     print(f"Lauf {sw} {s.datum} Wahl {s.termine.get('knesset')} Liste {L} Ausgangswert {alt:+.2f} Kandidat {k} Ziel {MM.ZIELMILIEUS.get(partei)} Position {W.M.D['positionen'].get(partei)}")
     b = basis[1]
     for t_, x in out.items():

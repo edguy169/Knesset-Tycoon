@@ -75,3 +75,26 @@ Warum nur Bennett profitiert. Auch Uri Ariel, Chef von Tkuma, kommt aus den Nati
 Dabei ist ein zweiter Befund herausgekommen, der 227 selbst betrifft. Das Doc hat für das eigene Milieu eine eigene Regel, „Einer von uns“ gilt voll im Heimatmilieu des Kandidaten (Kandidatenorientierung). Das leere Feld in der Tabelle der Verhältnisse ist deshalb kein Versehen. Das eigene Milieu läuft über „Einer von uns“, die Verhältnisse gelten für die anderen Milieus. Mit deiner Entscheidung zu EA (234) steht „Einer von uns“ auf 0, weil die Eichung es so will. 227 würde denselben Aufschlag durch die Hintertür wieder einführen, und zwar mit 20 Punkten Ansehen statt 0.
 
 Ergebnis. Eine Lösung ohne Sonderregel gibt es nicht, 227 bleibt aus. Meine Begründung von 227 als Versehen war falsch, das trage ich in doc_aenderungen nach. Problemliste 22 bekommt die Begründung.
+
+### Messung Frage EF, Grenze 24 statt 20 Parteien (v255, gegen v253)
+
+| Prüfung | v253 | v255 (24) |
+| --- | --- | --- |
+| Gantz an der ersten Wahl ab 2019 | 22 von 36 | 27 von 36 |
+| Liste Gantz, Mitte | 10,3 % | 9,4 % |
+| Partei Bennett, Mitte | 7,3 % | 8,1 % |
+| Arbeitspartei oder Union | 9,0 % | 9,8 % |
+| Likud 2019a, 2019b, 2020 | 29 NEIN, 26,5, 25,5 NEIN | 27 NEIN, 25 NEIN, 24,5 NEIN |
+| Mittepartei über 30 | 3 | 1 |
+| Regierung ohne Likud | 6 | 9 |
+| Dauer | 886 s | 1205 s NEIN |
+
+Mehr Läufe mit Gantz, aber Gantz bleibt klein, und mit mehr Parteien läuft der Test zu lange. Die Grenze ist nicht der Hebel. Vorschlag, die Grenze bleibt 20 wie im Doc, EF zurückgezogen. Messwert KT_PARTEIEN_MAX bleibt.
+
+### b, woher die Stimmen von Gantz kommen (Lauf 3, Partei Gantz aus der Wahl genommen, Gewinn der anderen)
+
+Yesh Atid +3,35, Union +1,29, Likud +1,07, Kulanu mit Yachad +0,39, Meretz +0,32 Punkte. Gantz zieht fast nur aus der eigenen Ecke im Säkularen Zentrum. Echt kam der größte Teil von Blau-Weiß aus dem Einbruch der Arbeitspartei (18,7 % mit der Union 2015, 4,4 % im April 2019), dazu Yesh Atid und Kulanu. Im Spiel hält die Arbeitspartei 9 bis 10 %.
+
+Mechanismus dahinter, die Sammlung. Nach dem Doc (Wahl des Regierungschefs) bekommt jede Partei, die für eine Gruppe in Frage kommt, 1,18 mal ihre Chance (Sitze zum Quadrat durch die Summe der Quadrate) mal die Knappheit. Mit Likud 30 und Gantz 12 Sitzen in den Umfragen hat Gantz eine Chance um 0,12, die Arbeitspartei um 0,08. Für Wähler der Arbeitspartei lohnt der Wechsel dann kaum. Echt stand Blau-Weiß nach dem Zusammenschluss mit Yesh Atid in den Umfragen gleichauf mit dem Likud. Im Spiel entsteht diese Liste in 8 von 22 Läufen mit Gantz. Ohne sie kommt Gantz nicht in die Größe, ab der die Sammlung wirkt.
+
+Zweiter Mechanismus, die Zielmilieus. Die Partei Gantz hat nur das Säkulare Zentrum, der Neuheitsbonus wirkt nach 127 nur dort. Bei den Russischsprachigen fällt Gantz um Bruchteile eines Punkts aus der Spanne (Nation 40, Spanne ab 40,3 nach der Stimmung). Echt holte Blau-Weiß in den Orten mit vielen Russischsprachigen 19,1 %. Frage EG, derselbe Spielraum von 10 Punkten an den Rändern wie bei der Bedingung der Gründung (SPANNE_TOL), gebaut hinter KT_AN=ziele_toleranz. Gantz bekommt damit Zentrum und Russischsprachige. Messung läuft (v256).

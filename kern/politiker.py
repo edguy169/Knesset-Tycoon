@@ -1175,6 +1175,7 @@ def zu_viele_parteien():
     return len([p for p in W.PARTEIEN if p not in buendnis.RUHEND]) >= PARTEIEN_MAX
 import os as _os_pm
 PARTEIEN_MAX = int(_os_pm.environ.get("KT_PARTEIEN_MAX", "20"))
+_ZIELE_TOL = "ziele_toleranz" in (_os_pm.environ.get("KT_AN") or "").split(",")
 
 GRUEND_BEK = 40   # (S, Vorschlag vom 5. Dezember 2026, Entscheidung offen, vorher 60) Bekanntheit, ab der ein Parteiloser gründen kann
 _PROBE_HUERDE = {}
@@ -1372,7 +1373,11 @@ def ziele_aus_chef(q):
     for m in kand:
         if len(out) >= 3: break
         wichtig = [a for a, g in W.M.D["gewichte"][m].items() if g >= 20]
-        if all(W.M.D["spannen"][m][a][0] <= q["pos"][a] <= W.M.D["spannen"][m][a][1] for a in wichtig): out.append(m)
+        # Frage EG (Folgeauftrag zu v27, Schritt 2, Standard aus, an mit KT_AN=ziele_toleranz). Derselbe Spielraum an den Rändern der
+        # Spanne wie bei der Bedingung der Gründung (SPANNE_TOL, 10). Gantz liegt bei den Russischsprachigen mit Nation 40 auf dem Rand,
+        # die Spanne rückt bis 2019 mit der Stimmung leicht nach oben, und er verliert das Milieu um Bruchteile eines Punkts
+        tol_ = SPANNE_TOL if _ZIELE_TOL else 0.0
+        if all(W.M.D["spannen"][m][a][0] - tol_ <= q["pos"][a] <= W.M.D["spannen"][m][a][1] + tol_ for a in wichtig): out.append(m)
     return out
 
 def milieu_kandidaten(s):
