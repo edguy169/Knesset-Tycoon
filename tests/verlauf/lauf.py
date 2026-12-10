@@ -172,7 +172,13 @@ def main(sw):
                 _MMk = sys.modules["kern.modell"]; _D = W.M.D
                 anteile_wahl.append([str(s.datum), {L_: round(100 * x_, 3) for L_, x_ in (getattr(s, "wahl_anteile", None) or {}).items()}])
                 _nat = {m_: sum(r_["wb"] * r_["anteile"][m_] for r_ in _D["regionen"].values()) for m_ in W.MIL}
+                # 245 (Berichtigung, Bericht v30, Problemliste 39). Die Rechnung für die Kennzahlen überschrieb den Stand der letzten echten
+                # Rechnung des Wählermodells (M.R, TEILUNG_F, wie bei 243). Die nächste Umfrage im Spiel rechnete damit weiter, der Lauf im
+                # Test war ein anderer als im Spiel ohne Test (Lauf 6 ab 4. Mai 2015). Jetzt bleibt der Stand erhalten, Lauf 6 ist bis
+                # August 2019 gleich dem Spiel ohne Messung. Schalter KT_AUS=mess_rein
+                _R0m, _TF0m = getattr(W.M, 'R', None), W.TEILUNG_F[0]
                 _MMk._FANG[0] = {}; W.anteile_land(); _cap = _MMk._FANG[0]; _MMk._FANG[0] = None
+                if 'mess_rein' not in W._os_aus(): W.M.R = _R0m; W.TEILUNG_F[0] = _TF0m
                 _bj = W.M.region({m_: x_ for m_, x_ in _nat.items() if m_ not in ("Arabische Bürger", "Drusen")})[1]
                 _ba = W.M.region({"Arabische Bürger": _nat["Arabische Bürger"]})[1]
                 _gw = {tuple(g_): _nat[g_[0]] * _D["anteile"][g_[0]].get(g_[1], 0.0) * _D["beteiligung"][g_[0]].get(g_[1], 1.0) for g_ in _cap}

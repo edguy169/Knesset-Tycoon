@@ -4,11 +4,11 @@
 
 | Was | Stand |
 | --- | --- |
-| Ausgang | Standard v267 (236, 237, 238), Stand a35af2e. Ende der Runde Standard v291 (239 bis 244, Umbau für die Laufzeit), 1158 s, feste Tests grün |
+| Ausgang | Standard v267 (236, 237, 238), Stand a35af2e. Ende der Runde Standard v296 (239 bis 245, Umbau für die Laufzeit), 1183 s, feste Tests grün. Seit 245 ist der Verlaufstest gleich dem Spiel ohne Messung |
 | Entscheidungen | 1 Abwägung bei Gründungen nach dem Doc (239). 2 Ereignis Listen 7 Wochen vor der Wahl, Gründung bis 8 Wochen davor (240). 3 EI aus, EK in die Problemliste, Prüfung über ziele_aus_chef nach 1 und 2 |
 | Parallel | ein zweiter Agent legt uebergabe/Pruefung Doc gegen Code v1.md ab, die Datei fasse ich nicht an, vor jedem Push git pull --rebase |
-| Nächste Nummer | doc_aenderungen 245, Fragen ab ES |
-| Letzte Messungen | v288 bis v290 (Vorschläge EJ, EP, EO auf dem Standard v287), v291 neuer Standard mit 244 |
+| Nächste Nummer | doc_aenderungen 246, Fragen ab ET |
+| Letzte Messungen | v288 bis v290 (Vorschläge EJ, EP, EO auf dem Standard v287), v291 neuer Standard mit 244, v292 bis v294 Vorschlag ES, v295 und v296 Standard mit 245 |
 
 ## Schritt 1, Abwägung bei Gründungen (239), Bau
 
@@ -301,6 +301,50 @@ Beim Zählen der neuen Parteien für v288 fiel die Partei Salah auf, 32 Gründun
 
 Die zwei neuen Werte außerhalb des Bands sind die arabischen Listen 2021 und 2022, um einen halben Sitz über echt an der unteren Grenze, weil keine Stimmen mehr an eine Partei Salah unter der Hürde gehen. Rotation springt bei fast gleichem Stand zwischen 2 und 10 (v278 2, v286 9, v287 2, v288 7, v291 10), die Prüfung misst bei 36 Läufen vor allem die Streuung (Eintrag 37).
 
+## Eintrag 36, Regev nach der Regierungsbildung übergangen, Vorschlag ES (v292 bis v294, gegen v291)
+
+Spur Lauf 0 (v291). Regev hat ab dem 23. März 2015 Groll 60 gegen Netanyahu. Nach dem Doc (Übergangen) erwartet der Likud 4 Plätze (Sitzanteil an der Koalition mal 24 minus 4 für das Amt des Ministerpräsidenten, durch 2, nach 162), hat aber nur 3 der 10 Ressorts. Ya'alon und Katz behalten ihre Ressorts (Fortführung), Shalom bekommt Außen, Regev steht auf Platz 4 ohne Ressort, kein Amt trotz Anspruch +30, mal Volkstribun und kompromisslos 60. Ab 80 tritt sie ohne Alternative aus und gründet 2019. Echt bekam sie Kultur und Sport, der Likud hatte 2015 zwölf Minister. Zwei Vorschläge hinter Schaltern.
+
+a (KT_AN=minister_rest). Fehlen der Partei Ressorts bis zu ihrer Erwartung, besetzt sie die leeren Plätze mit Ministern ohne eines der 10 Ressorts im Spiel (das Amt „Minister“ gibt es schon für Zusagen). Wer hinter seinem Anspruch landet, bekommt +10 je Platz wie bei den Ressorts.
+b (KT_AN=platz_fortf). Wer sein Ressort nach der Fortführung behält, besetzt einen der erwarteten Plätze, die Erwartung der übrigen zählt ohne ihn. Vorher zählte der Rang ab dem ersten freien Ressort, die Erwartung aber mit allen Plätzen. Mit a allein bekam der Likud 2015 deshalb 6 Ämter statt 4.
+
+| Größe | v291 | v292 a | v293 b | v294 a und b |
+| --- | --- | --- | --- | --- |
+| Dauer (Rechner seit 20:20 Uhr langsamer, siehe unten) | 1158 | 1228 | 1233 | 1214 |
+| Werte außerhalb des Bands | 9 | 9 | 7 | 9 |
+| Rotation | 10 | 7 | 9 | 4 |
+| Likud 2019a, 2022, 2026 (10 % / Mitte) | 18,2 / 27, 10,1 / 24,4, 5,9 / 17 | 10,5 / 26, 6,3 / 24, 2,4 / 18,3 | 17,9 / 25, 12,5 / 24,5, 5,6 / 18 | 17,1 / 29, 15,8 / 26,5, 7 / 19,5 |
+| Gantz mit Lapid | 23 | 13 | 24 | 20 |
+| Gründungen Regev, Danon | 28, 23 | 27, 31 | 26, 26 | 27, 31 |
+
+Befund. Keiner der beiden Vorschläge senkt die Gründungen von Regev. Der Groll aus der Regierungsbildung ist nicht der Hauptweg. Bei der Spur fiel auf, dass Regev in Lauf 6 im Spiel ohne Test bis August 2019 im Likud bleibt (Groll 31), im Verlaufstest aber im November 2018 mit Groll 60 austritt. Daraus folgt 245.
+
+## 245, die Messung im Verlaufstest veränderte den Lauf (Berichtigung, Problemliste 39), Standard v295 und v296
+
+Der Verlaufstest ist seit 245 gleich dem Spiel ohne Messung. Vorher wich Lauf 6 ab dem 4. Mai 2015 ab. Ursache ist die Rechnung für die Kennzahlen an jeder Wahl (Wahlbeteiligung, Wählerwanderung). Sie rief das Wählermodell auf und ließ dessen Stand der letzten Rechnung (M.R, TEILUNG_F) verändert zurück, wie die gedachten Listen vor 243. Gefunden durch Halbieren der Messungen. Jetzt wird der Stand danach zurückgesetzt (tests/verlauf/lauf.py, Schalter KT_AUS=mess_rein). Lauf 6 ist danach bis August 2019 gleich dem Spiel ohne Test. Alle früheren Messungen sind Läufe eines leicht gestörten Spiels. Als Vergleich untereinander bleiben sie gültig, die absoluten Werte gelten ab v295 neu.
+
+Rechner. Nach dem Neustart der Umgebung um 20:20 Uhr rechnet derselbe Lauf langsamer (Lauf 3 mit dem Stand v291 allein 60,8 s, vorher im Verlaufstest 54,2 s, Ergebnis gleich). v295 lag deshalb bei 1218 s. Umbau für die Laufzeit mit gleichem Ergebnis. Reihenfolge der Läufe aus den Rechenzeiten von v295 (tests/verlauf/dauern.json), Schlüssel im Speicher für den Ärger der Partner mit einem Griff über die Achsen (kern/vt/vtest.py, Schalter KT_AUS=aerger_griff). v296 ist in allen 36 Läufen gleich v295, Dauer 1183 s, feste Tests 12 von 12 grün.
+
+| Größe | v291 (mit Störung) | v296 (Standard, rein) | Ziel |
+| --- | --- | --- | --- |
+| Dauer | 1158 (alter Rechner) | 1183 | unter 1200 |
+| feste Tests | 12 grün | 12 grün | |
+| Werte außerhalb des Bands | 9 | 11 | |
+| Block der Startwahl, Wahlen 2015 bis 2026 | ok, ok | ok, ok | fest |
+| Rotation | 10 ok | 2 NEIN | fest |
+| Mittepartei über 30 | 0 NEIN | 1 NEIN | fest |
+| Likud 2019a (10 % / Mitte) | 18,2 / 27 | 22 / 27 | 35 |
+| Likud 2021 | 12,6 / 24 | 19,5 / 26,5 | 30 |
+| Likud 2022 | 10,1 / 24,4 | 13 / 26,5 | 32 |
+| Likud 2026 | 5,9 / 17 | 6,3 / 21,7 | 27 |
+| Likud in den Umfragen 2016 bis 2018 (echt 25,7) | 27,7 | 28,1 | |
+| Gantz da (mit Lapid) | 36 (23) | 36 (23) | |
+| Liste von Gantz an der ersten Wahl ab 2019 | 18,2 | 18,7 | 26,1 |
+| Wahlen in 36 Läufen | 162 | 149 | |
+| neue Parteien (Regev, Danon) | 315 (28, 23) | 335 (32, 26) | |
+
+Der Likud steht im reinen Spiel an den Wahlen besser (10 % 2019a 22 statt 18,2, 2021 19,5 statt 12,6), dafür neu außerhalb des Bands der rechte Block 2015 und die Ultraorthodoxen 2022. Rotation fällt auf 2 (Streuung, Eintrag 37).
+
 ## Fragen an Pascal
 
 | Nr | Worum es im Spiel geht | Gemessen | Vorschlag |
@@ -313,4 +357,5 @@ Die zwei neuen Werte außerhalb des Bands sind die arabischen Listen 2021 und 20
 | EP (33) | Bonus für das Amt zwischen den Wahlen. Eine Entscheidung von Pascal ist nicht belegt | v281, 9 statt 12 außerhalb, Rotation 7, Likud in den Umfragen 2016 bis 2018 24 Sitze (mit 0,5 28,1, echt 25,7) | 0,25 gemessen (v289), Umfragen genau echt, aber 378 neue Parteien und Likud ab 2021 aus dem Band. Vorschlag 0,5 bleibt und kommt ins Doc |
 | 68 | Erwartete Koalition bei der Wahlentscheidung (Zerlegung oben) | v279 ohne 68, 8 statt 12 außerhalb, Gantz mit Lapid nur noch in 16 statt 24 Läufen | 68 bleibt. Es trägt die Liste von Gantz und Lapid, und mit DT zusammen würde es doppelt zählen, DT bleibt aus |
 | EQ (3a) | Tkuma 62 ist entschieden, macht aber die feste Prüfung test_listen_2015 rot (Tkuma in 60 von 300 Fällen ohne das Jüdische Heim). Eine Eichung, die das behebt, gibt es nicht | v282 | Entweder der Wähleranteil von Tkuma (2,65, Schätzung 80 % der Nationalen Union 2009) ist zu hoch, oder die Prüfung muss sagen, warum Tkuma 2015 nicht allein antrat (gemeinsame Fraktion seit 2013). Bis zur Antwort 69 im Standard, 62 mit KT_TKUMA_62=1 |
+| ES (Eintrag 36) | Nach der Regierungsbildung ist im Likud übergangen, wer nach Rang einen Platz erwartet, für den die Partei kein Ressort hat (10 Ressorts im Spiel, echt 12 Likud-Minister 2015). a leere Plätze mit Ministern ohne Spiel-Ressort besetzen, b behaltene Ressorts zählen gegen die Erwartung | v292 bis v294 auf dem gestörten Stand, beide ohne Wirkung auf Regev | b ist eine Klarstellung (die Erwartung zählt sonst die behaltenen Ressorts doppelt), Messung auf dem reinen Stand folgt. a nicht, wenn die Messung auf dem reinen Stand gleich bleibt |
 | ER | Das Ereignis Listen kommunal bleibt bei 16 Wochen, die Entscheidung galt für die Knesset | | kommunal ebenfalls nach der echten Frist, wenn Pascal das will |

@@ -1,0 +1,31 @@
+/tmp/s295/kern/modell.py:603: RuntimeWarning: Mean of empty slice
+  mitte = np.nanmean(rest, axis=0)
+Beschlüsse mit Likud dafür (5 Läufe): {'Zuweisungen an die Städte': 21, 'Wohnungsbau': 20, 'Budget der Nachrichtendienste': 8, 'Wehrdienstdauer': 8, 'Verteidigungsbudget': 7, 'Gesundheitssteuer untere Stufe': 7, 'Förderung religiöser Einrichtungen': 7, 'Gelder der Autonomiebehörde': 6, 'Kernfächer an ultraorthodoxen Schulen': 6, 'Zivildienst für arabische Bürger': 5, 'Förderprogramm für arabische und drusische Gemeinden': 5, 'Mietrecht': 5, 'Strafmaß': 4, 'Mindestalter für Haft': 4, 'Grunderwerbsteuer für Investoren': 3, 'Gesundheitsbudget': 3, 'Todesstrafe': 2, 'Einkommensteuer niedrig und mittel': 2, 'Mehrwertsteuer': 1, 'Unternehmenssteuer': 1, 'Kaufsteuer auf Autos': 1}
+Groll je Gesetz und Gruppe, Summe über 5 Läufe:
+      101  Förderung religiöser Einrichtungen | Traditionelle kompr
+      101  Förderung religiöser Einrichtungen | Säkulare Peripherie kompr
+       90  Kernfächer an ultraorthodoxen Schulen | Säkulare Peripherie kompr
+       90  Kernfächer an ultraorthodoxen Schulen | Traditionelle kompr
+       50  Förderung religiöser Einrichtungen | Traditionelle prinz
+       50  Förderung religiöser Einrichtungen | Säkulare Peripherie prinz
+       45  Kernfächer an ultraorthodoxen Schulen | Säkulare Peripherie prinz
+       45  Kernfächer an ultraorthodoxen Schulen | Traditionelle prinz
+       40  Verteidigungsbudget | Traditionelle kompr
+       28  Verteidigungsbudget | Säkulare Peripherie kompr
+       25  Förderung religiöser Einrichtungen | Traditionelle prag
+       25  Förderung religiöser Einrichtungen | Säkulare Peripherie prag
+       22  Kernfächer an ultraorthodoxen Schulen | Säkulare Peripherie prag
+       22  Kernfächer an ultraorthodoxen Schulen | Traditionelle prag
+       21  Todesstrafe | Traditionelle kompr
+       20  Verteidigungsbudget | Traditionelle prinz
+       14  Verteidigungsbudget | Säkulare Peripherie prinz
+       11  Todesstrafe | Traditionelle prinz
+       10  Verteidigungsbudget | Traditionelle prag
+        7  Verteidigungsbudget | Säkulare Peripherie prag
+        5  Todesstrafe | Traditionelle prag
+        5  Grunderwerbsteuer für Investoren | Traditionelle kompr
+        4  Grunderwerbsteuer für Investoren | Säkulare Peripherie kompr
+        2  Grunderwerbsteuer für Investoren | Traditionelle prinz
+        2  Grunderwerbsteuer für Investoren | Säkulare Peripherie prinz
+Summe je Gesetz: {'Förderung religiöser Einrichtungen': 353, 'Kernfächer an ultraorthodoxen Schulen': 315, 'Verteidigungsbudget': 119, 'Todesstrafe': 37, 'Grunderwerbsteuer für Investoren': 16, 'Budget der Nachrichtendienste': 3, 'Wohnungsbau': 1}
+Abspaltungen: 0

@@ -1,0 +1,22 @@
+Counter({'Likud+Kulanu+JH+Shas+UTJ': 15, 'Likud+ZU+Kulanu': 3, 'Likud+YB+JH': 1, 'Likud+Kulanu+Shas+YB+UTJ': 1}) Sekunden 47.0
+0 Likud+Kulanu+JH+Shas+UTJ | Knessetwahl Likud 30, Zionistische Union 24, Vereinte Liste 13, Yesh Atid 11, Kulanu 10, Jüdisches Heim 9, Sha
+1 Likud+Kulanu+JH+Shas+UTJ | Knessetwahl Likud 32, Zionistische Union 24, Vereinte Liste 13, Yesh Atid 10, Kulanu 9, Jüdisches Heim 8, Shas
+2 Likud+Kulanu+JH+Shas+UTJ | Knessetwahl Likud 30, Zionistische Union 24, Vereinte Liste 13, Yesh Atid 11, Kulanu 10, Jüdisches Heim 8, Sha
+3 Likud+ZU+Kulanu | Knessetwahl Likud 30, Zionistische Union 23, Vereinte Liste 13, Yesh Atid 12, Kulanu 9, Jüdisches Heim 8, Shas
+4 Likud+Kulanu+JH+Shas+UTJ | Knessetwahl Likud 32, Zionistische Union 23, Vereinte Liste 13, Yesh Atid 11, Kulanu 9, Jüdisches Heim 8, Shas
+5 Likud+YB+JH | Knessetwahl Likud 28, Zionistische Union 22, Vereinte Liste 13, Yesh Atid 11, Kulanu 10, Jüdisches Heim 8, Sha
+6 Likud+Kulanu+JH+Shas+UTJ | Knessetwahl Likud 31, Zionistische Union 24, Vereinte Liste 13, Yesh Atid 11, Kulanu 9, Jüdisches Heim 8, Shas
+7 Likud+Kulanu+JH+Shas+UTJ | Knessetwahl Likud 34, Zionistische Union 23, Vereinte Liste 13, Yesh Atid 10, Kulanu 8, Jüdisches Heim 8, Shas
+8 Likud+Kulanu+JH+Shas+UTJ | Knessetwahl Likud 28, Zionistische Union 23, Vereinte Liste 13, Yesh Atid 11, Kulanu 11, Jüdisches Heim 9, Sha
+9 Likud+ZU+Kulanu | Knessetwahl Likud 28, Zionistische Union 25, Vereinte Liste 13, Yesh Atid 11, Kulanu 10, Jüdisches Heim 8, Sha
+10 Likud+Kulanu+JH+Shas+UTJ | Knessetwahl Likud 27, Zionistische Union 24, Vereinte Liste 13, Yesh Atid 11, Kulanu 11, Jüdisches Heim 9, Sha
+11 Likud+Kulanu+JH+Shas+UTJ | Knessetwahl Likud 30, Zionistische Union 24, Vereinte Liste 13, Yesh Atid 11, Kulanu 10, Jüdisches Heim 8, Sha
+12 Likud+Kulanu+JH+Shas+UTJ | Knessetwahl Likud 31, Zionistische Union 24, Vereinte Liste 13, Yesh Atid 10, Kulanu 9, Jüdisches Heim 8, Shas
+13 Likud+Kulanu+JH+Shas+UTJ | Knessetwahl Likud 30, Zionistische Union 23, Vereinte Liste 13, Yesh Atid 12, Kulanu 10, Jüdisches Heim 8, Sha
+14 Likud+Kulanu+Shas+YB+UTJ | Knessetwahl Likud 32, Zionistische Union 23, Vereinte Liste 13, Yesh Atid 10, Kulanu 9, Jüdisches Heim 8, Shas
+15 Likud+Kulanu+JH+Shas+UTJ | Knessetwahl Likud 31, Zionistische Union 23, Vereinte Liste 13, Yesh Atid 11, Kulanu 9, Jüdisches Heim 8, Shas
+16 Likud+ZU+Kulanu | Knessetwahl Likud 30, Zionistische Union 26, Vereinte Liste 13, Yesh Atid 10, Kulanu 10, Jüdisches Heim 8, Sha
+17 Likud+Kulanu+JH+Shas+UTJ | Knessetwahl Likud 30, Zionistische Union 25, Vereinte Liste 13, Yesh Atid 11, Kulanu 9, Jüdisches Heim 9, Shas
+18 Likud+Kulanu+JH+Shas+UTJ | Knessetwahl Likud 31, Zionistische Union 23, Vereinte Liste 13, Yesh Atid 11, Kulanu 10, Jüdisches Heim 8, Sha
+19 Likud+Kulanu+JH+Shas+UTJ | Knessetwahl Likud 29, Zionistische Union 25, Vereinte Liste 13, Yesh Atid 11, Kulanu 10, Jüdisches Heim 9, Sha
+ok

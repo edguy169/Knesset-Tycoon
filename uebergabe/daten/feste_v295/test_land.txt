@@ -1,0 +1,467 @@
+/tmp/s295/kern/modell.py:603: RuntimeWarning: Mean of empty slice
+  mitte = np.nanmean(rest, axis=0)
+2015-01-05 Anschlag auf Naftali Bennett als Vergeltung, er stirbt
+2015-01-05 Ayelet Shaked wird Chef von Jüdisches Heim
+2015-01-05 Ehud Barak (None) stirbt mit 73
+2015-01-12 Likud hält sich nach dem Angriff (Hamas, Anlass 20) zurück
+2015-03-02 Weltwirtschaft Talfahrt
+2015-03-02 Stimmteilungsabkommen: Likud und Jüdisches Heim, Yisrael Beiteinu und Kulanu, Zionistische Union und Meretz, Shas und UTJ
+2015-03-09 Meir Cohen (Yesh Atid) stirbt mit 60
+2015-03-16 Knessetwahl Likud 30, Zionistische Union 24, Vereinte Liste 13, Yesh Atid 11, Kulanu 10, Jüdisches Heim 9, Shas 7, Yisrael Beiteinu 6, UTJ 6, Meretz 4
+2015-03-16 Regierung Likud+Kulanu+JH+Shas+UTJ (Versuch 3, im Amt ab 2015-04-27)
+2015-03-23 Awoda wirbt Gabi Ashkenazi mit der Zusage eines Amts
+2015-03-23 Hadash wirbt Avi Nissenkorn mit der Zusage eines Amts
+2015-03-23 Jüdisches Heim wirbt Hamad Amar von Yisrael Beiteinu mit der Zusage eines Amts
+2015-03-23 Yisrael Beiteinu wirbt Ayoob Kara von Likud mit der Zusage eines Amts
+2015-04-06 Urteil des Höchstgerichts
+2015-04-06 Aktuelles Thema: Durchsetzung gegen illegales Bauen (Urteil)
+2015-04-06 Likud ändert die Haltung zu Gesundheitsbudget auf dafür
+2015-04-06 Jüdisches Heim ändert die Haltung zu Gesundheitsbudget auf dafür
+2015-04-06 Yisrael Beiteinu ändert die Haltung zu Gesundheitsbudget auf dafür
+2015-04-06 Yesh Atid ändert die Haltung zu Durchsetzung gegen illegales Bauen auf dagegen
+2015-04-06 Kulanu ändert die Haltung zu Durchsetzung gegen illegales Bauen auf dafür
+2015-04-13 Aktuelles Thema: Wehrdienst für Ultraorthodoxe (PR)
+2015-04-13 PR-Aktion von Ahmad Tibi
+2015-04-20 Hadash ändert die Haltung zu Wehrdienst für Ultraorthodoxe auf dagegen
+2015-04-20 PR-Aktion von Amir Peretz
+2015-05-04 Urteil des Höchstgerichts
+2015-05-04 Aktuelles Thema: Befugnisse von Polizei und Sicherheitsdienst (Urteil)
+2015-05-04 Yesh Atid ändert die Haltung zu Befugnisse von Polizei und Sicherheitsdienst auf dagegen
+2015-05-04 Shas ändert die Haltung zu Befugnisse von Polizei und Sicherheitsdienst auf dafür
+2015-05-04 UTJ ändert die Haltung zu Befugnisse von Polizei und Sicherheitsdienst auf dafür
+2015-05-11 Aktuelles Thema: Zuweisungen an die Städte (eingebracht)
+2015-05-25 Protest Säkulares Zentrum wegen wohnen (Druck 0.33, Stufe 1)
+2015-05-25 Aktuelles Thema: Wohnungsbau (Protest)
+2015-05-25 Aktuelles Thema: Grunderwerbsteuer für Investoren (Protest)
+2015-05-25 Aktuelles Thema: Mietrecht (Protest)
+2015-05-25 Aktuelles Thema: Zuweisungen an die Städte (eingebracht)
+2015-07-06 Aktuelles Thema: Gelder der Autonomiebehörde (eingebracht)
+2015-07-06 Meretz ändert die Haltung zu Gelder der Autonomiebehörde auf dafür
+2015-07-13 Haltung zum Atomabkommen: bekämpfen
+2015-07-13 Atomabkommen mit dem Iran
+2015-07-13 Rote Linie: Atomabkommen bekämpfen
+2015-07-20 Urteil des Höchstgerichts
+2015-07-20 Aktuelles Thema: Wehrdienst für Ultraorthodoxe (Urteil)
+2015-07-20 Protest Säkulares Zentrum wegen wohnen endet
+2015-07-20 PR-Aktion von Ahmad Tibi
+2015-07-27 Awoda ändert die Haltung zu Gelder der Autonomiebehörde auf dafür
+2015-07-27 Kulanu ändert die Haltung zu Gelder der Autonomiebehörde auf dafür
+2015-07-27 UTJ ändert die Haltung zu Gelder der Autonomiebehörde auf dafür
+2015-08-24 PR-Aktion von Ahmad Tibi
+2015-08-31 Aktuelles Thema: Zivildienst für arabische Bürger (eingebracht)
+2015-08-31 Yesh Atid wirbt Ron Huldai mit der Zusage eines Amts
+2015-08-31 Awoda ändert die Haltung zu Zivildienst für arabische Bürger auf dafür
+2015-08-31 Yesh Atid ändert die Haltung zu Zivildienst für arabische Bürger auf dafür
+2015-08-31 Kulanu ändert die Haltung zu Zivildienst für arabische Bürger auf dafür
+2015-08-31 Shas ändert die Haltung zu Zivildienst für arabische Bürger auf dafür
+2015-08-31 UTJ ändert die Haltung zu Zivildienst für arabische Bürger auf dafür
+2015-08-31 Meretz ändert die Haltung zu Zivildienst für arabische Bürger auf dafür
+2015-09-28 Russland greift in Syrien ein
+2015-09-28 Welle von Messer- und Autoangriffen, Thema Todesstrafe für Terroristen
+2015-09-28 Aktuelles Thema: Todesstrafe (Ereignis)
+2015-09-28 Scharfe Rede des Ministerpräsidenten vor der UN
+2015-09-28 Anschlagswelle Judäa und Samaria, Stärke 30
+2015-09-28 Likud hält sich nach dem Angriff (Judäa und Samaria, Anlass 30) zurück
+2015-09-28 Yesh Atid ändert die Haltung zu Todesstrafe auf dagegen
+2015-10-05 Anschlagswelle Judäa und Samaria, Stärke 30
+2015-10-05 Aktuelles Thema: Förderprogramm für arabische und drusische Gemeinden (eingebracht)
+2015-10-12 Anschlagswelle Judäa und Samaria, Stärke 30
+2015-10-12 Raketenrunde Hamas, Stärke 28
+2015-10-12 Likud hält sich nach dem Angriff (Hamas, Anlass 28) zurück
+2015-10-12 Protest Arabische Bürger (Ärger 28, Stufe 2)
+2015-10-19 Anschlagswelle Judäa und Samaria, Stärke 30
+2015-10-19 Kulanu wirbt Gilad Erdan von Likud mit der Zusage eines Amts
+2015-10-26 Anschlagswelle Judäa und Samaria, Stärke 30
+2015-10-26 Likud hält sich nach dem Angriff (Judäa und Samaria, Anlass 30) zurück
+2015-10-26 Protest Nationalreligiöse wegen sicherheit (Druck 0.62, Stufe 2)
+2015-10-26 Aktuelles Thema: Verteidigungsbudget (Protest)
+2015-10-26 Aktuelles Thema: Budget der Nachrichtendienste (Protest)
+2015-10-26 Aktuelles Thema: Zivildienst für arabische Bürger (Protest)
+2015-10-26 Aktuelles Thema: Förderprogramm für arabische und drusische Gemeinden (eingebracht)
+2015-10-26 Erweiterung der Regierung um YB scheitert
+2015-11-02 Aktuelles Thema: Todesstrafe (Anschlag)
+2015-11-02 Anschlagswelle Judäa und Samaria, Stärke 30
+2015-11-02 Kulanu ändert die Haltung zu Todesstrafe auf dafür
+2015-11-02 Aktuelles Thema: Haltung zum Atomabkommen (PR)
+2015-11-02 PR-Aktion von Amir Peretz
+2015-11-09 EU kennzeichnet Siedlungswaren
+2015-11-09 Anschlagswelle Judäa und Samaria, Stärke 30
+2015-11-09 Aktuelles Thema: Zivildienst für arabische Bürger (Protest)
+2015-11-16 Anschlagswelle Judäa und Samaria, Stärke 29
+2015-11-23 Anschlagswelle Judäa und Samaria, Stärke 29
+2015-11-23 Likud hält sich nach dem Angriff (Judäa und Samaria, Anlass 30) zurück
+2015-11-30 Anschlagswelle Judäa und Samaria, Stärke 29
+2015-11-30 Aktuelles Thema: Verteidigungsbudget (eingebracht)
+2015-11-30 PR-Aktion von Ahmad Tibi
+2015-12-07 Aktuelles Thema: Todesstrafe (Anschlag)
+2015-12-07 Anschlagswelle Judäa und Samaria, Stärke 28
+2015-12-07 Neuer Quereinsteiger aus Medien (Nationalreligiöse)
+2015-12-14 Anschlagswelle Judäa und Samaria, Stärke 28
+2015-12-21 Anschlagswelle Judäa und Samaria, Stärke 28
+2015-12-21 Likud hält sich nach dem Angriff (Judäa und Samaria, Anlass 29) zurück
+2015-12-21 Protest Nationalreligiöse wegen sicherheit endet
+2015-12-21 Likud ändert die Haltung zu Verteidigungsbudget auf dagegen
+2015-12-28 Anschlagswelle Judäa und Samaria, Stärke 27
+2015-12-28 Protest Arabische Bürger endet
+2015-12-28 Haushalt 2015: Defizit 1.9 %, Schuld 65.0 %, Rating A+, Wachstum 2.9 %, Inflation -0.5 %, Arbeitslos 5.4 %
+2015-12-28 Bevölkerung Säkul 19.4, Säkul 8.2, Tradi 26.1, Natio 9.8, Ultra 8.9, Russi 12.7, Arabi 13.6, Druse 1.3, Abwanderung 12679, Tote 45229
+2015-12-28 Neuer Quereinsteiger aus Medien (Säkulares Zentrum)
+2016-01-04 Anschlagswelle Judäa und Samaria, Stärke 27
+2016-01-04 Meretz wirbt Quereinsteiger Säkulares Zentrum 2015-12-28 mit der Zusage eines Amts
+2016-01-04 Staatskontrolleur findet eine Großspende bei Likud
+2016-01-04 Ermittlung gegen Benjamin Netanyahu (Likud)
+2016-01-04 Staatskontrolleur findet eine Großspende bei Yachad
+2016-01-04 Ermittlung gegen Eli Yishai (Yachad)
+2016-01-11 Anschlagswelle Judäa und Samaria, Stärke 27
+2016-01-18 Urteil des Höchstgerichts
+2016-01-18 Aktuelles Thema: Wahlen verschieben (Urteil)
+2016-01-18 Anschlagswelle Judäa und Samaria, Stärke 26
+2016-01-18 Likud hält sich nach dem Angriff (Judäa und Samaria, Anlass 27) zurück
+2016-01-25 Anschlagswelle Judäa und Samaria, Stärke 26
+2016-02-01 Anschlagswelle Judäa und Samaria, Stärke 25
+2016-02-08 Anschlagswelle Judäa und Samaria, Stärke 25
+2016-02-08 Aktuelles Thema: Gelder der Autonomiebehörde (PR)
+2016-02-08 PR-Aktion von Miri Regev
+2016-02-15 Anschlagswelle Judäa und Samaria, Stärke 25
+2016-02-15 Likud hält sich nach dem Angriff (Judäa und Samaria, Anlass 26) zurück
+2016-02-15 Likud ändert die Haltung zu Todesstrafe auf dagegen
+2016-02-15 Jüdisches Heim ändert die Haltung zu Todesstrafe auf dagegen
+2016-02-15 Shas ändert die Haltung zu Todesstrafe auf dagegen
+2016-02-15 Stimmteilung Haifa: Jüdisches Heim und Likud, Awoda und Yesh Atid, Balad und Hadash+Ta'al+Ra'am, Kulanu und Yisrael Beiteinu
+2016-02-15 Stimmteilung Restregion Haifa: Ra'am und Ta'al, Kulanu und Likud, Balad und Hadash, Awoda+Hatnua und Yesh Atid, Shas und UTJ+Jüdisches Heim+Tkuma
+2016-02-15 Stimmteilung Nazareth: Hadash und Ta'al, Balad und Ra'am
+2016-02-15 Stimmteilung Restregion Nord: Ra'am und Ta'al, Kulanu und Likud, Balad und Hadash, Awoda+Hatnua und Yesh Atid
+2016-02-22 Rote Linie: Todesstrafe
+2016-02-22 Die EU setzt die Handelsvorteile aus dem Assoziierungsabkommen aus
+2016-02-22 Anschlagswelle Judäa und Samaria, Stärke 24
+2016-02-29 Anschlagswelle Judäa und Samaria, Stärke 24
+2016-02-29 Kommunalwahl Haifa: Likud 8, Yesh Atid 5, Awoda 4, Hadash+Ta'al+Ra'am 4, Yisrael Beiteinu 3, Kulanu 2, Balad 1, Jüdisches Heim 1, Shas 1, UTJ 1, Meretz 1. Bürgermeister Bürgermeister Likud Haifa 2016 (Likud, 51 %)
+2016-02-29 Rat Haifa: Likud+Kulanu+Jüdisches Heim+Shas+Yisrael Beiteinu+UTJ, Vize Yisrael Beiteinu
+2016-02-29 Kommunalwahl Restregion Haifa: Likud 8, Hadash 4, Awoda+Hatnua 3, Balad 3, Yesh Atid 3, UTJ+Jüdisches Heim+Tkuma 3, Ra'am 2, Kulanu 2, Ta'al 1, Shas 1, Yisrael Beiteinu 1
+2016-02-29 Rat Restregion Haifa: Likud+UTJ+Jüdisches Heim+Tkuma+Ra'am+Kulanu+Shas
+2016-02-29 Kommunalwahl Nazareth: Hadash 7, Ra'am 5, Balad 5, Ta'al 2. Stichwahl Ra'am gegen Hadash am 2016-03-14 (Beteiligung 0,88)
+2016-02-29 Kommunalwahl Restregion Nord: Likud 7, Hadash 6, Ra'am 4, Balad 4, Awoda+Hatnua 3, Ta'al 2, Kulanu 2, Yesh Atid 1, Shas 1, Yisrael Beiteinu 1
+2016-02-29 Rat Restregion Nord: Hadash+Ra'am+Balad+Ta'al
+2016-03-07 Anschlagswelle Judäa und Samaria, Stärke 24
+2016-03-14 Anschlagswelle Judäa und Samaria, Stärke 23
+2016-03-14 Likud hält sich nach dem Angriff (Judäa und Samaria, Anlass 24) zurück
+2016-03-14 Vergeltung für den Kampf zwischen den Kriegen
+2016-03-14 Stichwahl Nazareth: Bürgermeister Ali Sallam (Ra'am, 78 %)
+2016-03-14 Rat Nazareth: Ra'am+Hadash, Vize Hadash
+2016-03-21 Anschlagswelle Judäa und Samaria, Stärke 23
+2016-03-21 Vergeltung für den Kampf zwischen den Kriegen
+2016-03-21 Aktuelles Thema: Budget der Nachrichtendienste (eingebracht)
+2016-03-28 Anschlagswelle Judäa und Samaria, Stärke 23
+2016-03-28 Hadash wirbt Neu Arabische Bürger 2015-10-12 mit der Zusage eines Amts
+2016-04-04 Anschlagswelle Judäa und Samaria, Stärke 22
+2016-04-11 Anschlagswelle Judäa und Samaria, Stärke 22
+2016-04-11 Likud hält sich nach dem Angriff (Judäa und Samaria, Anlass 23) zurück
+2016-04-11 Shas ändert die Haltung zu Budget der Nachrichtendienste auf dafür
+2016-04-11 UTJ ändert die Haltung zu Budget der Nachrichtendienste auf dafür
+2016-04-18 Anschlagswelle Judäa und Samaria, Stärke 22
+2016-04-25 Anschlagswelle Judäa und Samaria, Stärke 21
+2016-04-25 Erweiterung, Regierung Likud+Kulanu+JH+Shas+UTJ+YB
+2016-05-02 Anschlagswelle Judäa und Samaria, Stärke 21
+2016-05-02 jährliche Bestätigung 68 dafür
+2016-05-09 Anschlagswelle Judäa und Samaria, Stärke 21
+2016-05-09 YB hält sich nach dem Angriff (Judäa und Samaria, Anlass 22) zurück
+2016-05-09 Likud ändert die Haltung zu Hochschulbudget auf dafür
+2016-05-09 Jüdisches Heim ändert die Haltung zu Hochschulbudget auf dafür
+2016-05-09 Yisrael Beiteinu ändert die Haltung zu Hochschulbudget auf dafür
+2016-05-16 Anschlagswelle Judäa und Samaria, Stärke 20
+2016-05-16 Vergeltung für den Kampf zwischen den Kriegen
+2016-05-16 Aktuelles Thema: Wohnungsbau (eingebracht)
+2016-05-23 Anschlagswelle Judäa und Samaria, Stärke 20
+2016-05-30 Anschlagswelle Judäa und Samaria, Stärke 19
+2016-05-30 Protest Säkulare Peripherie wegen wohnen (Druck 0.37, Stufe 1)
+2016-05-30 Aktuelles Thema: Grunderwerbsteuer für Investoren (Protest)
+2016-05-30 Aktuelles Thema: Mietrecht (Protest)
+2016-06-06 Anschlagswelle Judäa und Samaria, Stärke 19
+2016-06-06 YB hält sich nach dem Angriff (Judäa und Samaria, Anlass 20) zurück
+2016-06-06 Vergeltung für den Kampf zwischen den Kriegen
+2016-06-06 Gabi Ashkenazi stürzt Isaac Herzog als Chef von Awoda
+2016-06-13 Anschlagswelle Judäa und Samaria, Stärke 19
+2016-06-20 Anschlagswelle Judäa und Samaria, Stärke 18
+2016-06-27 Anschlagswelle Judäa und Samaria, Stärke 18
+2016-07-04 Weltwirtschaft Talfahrt
+2016-07-04 Anschlagswelle Judäa und Samaria, Stärke 18
+2016-07-11 Anschlagswelle Judäa und Samaria, Stärke 17
+2016-07-11 Protest Säkulares Zentrum wegen wohnen (Druck 0.37, Stufe 1)
+2016-07-11 Aktuelles Thema: Gesundheitssteuer untere Stufe (eingebracht)
+2016-07-18 Anschlagswelle Judäa und Samaria, Stärke 17
+2016-07-25 Anschlagswelle Judäa und Samaria, Stärke 17
+2016-07-25 Protest Säkulare Peripherie wegen wohnen endet
+2016-08-01 Anschlagswelle Judäa und Samaria, Stärke 16
+2016-08-01 Jüdisches Heim wirbt Quereinsteiger Nationalreligiöse 2015-12-07 mit der Zusage eines Amts
+2016-08-01 Hadash ändert die Haltung zu Gesundheitssteuer untere Stufe auf dagegen
+2016-08-08 Anschlagswelle Judäa und Samaria, Stärke 16
+2016-08-15 Anschlagswelle Judäa und Samaria, Stärke 16
+2016-08-22 Anschlagswelle Judäa und Samaria, Stärke 15
+2016-08-22 Aktuelles Thema: Todesstrafe (PR)
+2016-08-22 PR-Aktion von Amir Peretz
+2016-08-29 Anschlagswelle Judäa und Samaria, Stärke 15
+2016-08-29 PR-Aktion von Ahmad Tibi
+2016-09-05 Anschlagswelle Judäa und Samaria, Stärke 14
+2016-09-05 Protest Säkulares Zentrum wegen wohnen endet
+2016-09-05 Aktuelles Thema: Wehrdienstdauer (eingebracht)
+2016-09-05 Kulanu ändert die Haltung zu Wehrdienstdauer auf dafür
+2016-09-12 Anschlagswelle Judäa und Samaria, Stärke 14
+2016-09-19 Anschlagswelle Judäa und Samaria, Stärke 14
+2016-09-19 Vergeltung für den Kampf zwischen den Kriegen
+2016-09-26 Urteil des Höchstgerichts
+2016-09-26 Aktuelles Thema: Wehrdienst für Ultraorthodoxe (Urteil)
+2016-09-26 Scharfe Rede des Ministerpräsidenten vor der UN
+2016-09-26 Anschlagswelle Judäa und Samaria, Stärke 13
+2016-09-26 Protest Nationalreligiöse wegen sicherheit (Druck 0.36, Stufe 1)
+2016-09-26 Aktuelles Thema: Verteidigungsbudget (Protest)
+2016-09-26 Aktuelles Thema: Budget der Nachrichtendienste (Protest)
+2016-09-26 Aktuelles Thema: Wehrdienstdauer (eingebracht)
+2016-09-26 Itamar Ben-Gvir stürzt Baruch Marzel als Chef von Otzma
+2016-10-03 Anschlagswelle Judäa und Samaria, Stärke 13
+2016-10-10 Anschlagswelle Judäa und Samaria, Stärke 13
+2016-10-17 Anschlagswelle Judäa und Samaria, Stärke 12
+2016-10-17 Aktuelles Thema: Gelder der Autonomiebehörde (PR)
+2016-10-17 PR-Aktion von Miri Regev
+2016-10-24 Anschlagswelle Judäa und Samaria, Stärke 12
+2016-10-31 Anschlagswelle Judäa und Samaria, Stärke 12
+2016-10-31 Protest Nationalreligiöse wegen sicherheit endet
+2016-10-31 Aktuelles Thema: Wohnungsbau (eingebracht)
+2016-11-07 Wahl in den USA, Sieger Republikaner
+2016-11-07 Anschlagswelle Judäa und Samaria, Stärke 11
+2016-11-07 PR-Aktion von Ahmad Tibi
+2016-11-14 Anschlagswelle Judäa und Samaria, Stärke 11
+2016-11-21 Anschlagswelle Judäa und Samaria, Stärke 11
+2016-11-28 Anschlagswelle Judäa und Samaria, Stärke 10
+2016-12-05 Aktuelles Thema: Todesstrafe (PR)
+2016-12-05 PR-Aktion von Amir Peretz
+2016-12-12 Kulanu ändert die Haltung zu Todesstrafe auf dagegen
+2016-12-19 Resolution 2334 im Sicherheitsrat, Thema Siedlungen
+2016-12-19 Aktuelles Thema: Baubudget für Gemeinden in Judäa und Samaria (Ereignis)
+2016-12-19 Kulanu ändert die Haltung zu Baubudget für Gemeinden in Judäa und Samaria auf dafür
+2016-12-26 Haushalt 2016: Defizit 2.4 %, Schuld 65.5 %, Rating AA-, Wachstum 3.0 %, Inflation -0.1 %, Arbeitslos 5.5 %
+2016-12-26 Bevölkerung Säkul 19.4, Säkul 8.2, Tradi 25.9, Natio 9.9, Ultra 9.0, Russi 12.4, Arabi 13.9, Druse 1.3, Abwanderung 12399, Tote 45030
+2016-12-26 Aktuelles Thema: Zuweisungen an die Städte (eingebracht)
+2017-01-02 Urteil des Höchstgerichts
+2017-01-02 Aktuelles Thema: Wehrdienst für Ultraorthodoxe (Urteil)
+2017-01-02 Staatskontrolleur findet eine Großspende bei Shas
+2017-01-02 Ermittlung gegen Aryeh Deri (Shas)
+2017-01-02 Staatskontrolleur findet eine Großspende bei Shas
+2017-01-02 Staatskontrolleur findet eine Großspende bei Shas
+2017-01-16 Aktuelles Thema: Zivildienst für arabische Bürger (PR)
+2017-01-16 PR-Aktion von Ahmad Tibi
+2017-01-23 PR-Aktion von Miri Regev
+2017-02-06 Urteil des Höchstgerichts
+2017-02-06 Aktuelles Thema: Gebetsbereich an der Klagemauer (Urteil)
+2017-02-06 Likud ändert die Haltung zu Gebetsbereich an der Klagemauer auf dagegen
+2017-03-20 Protest Säkulares Zentrum wegen wohnen (Druck 0.42, Stufe 1)
+2017-03-20 Aktuelles Thema: Wohnungsbau (Protest)
+2017-03-20 Aktuelles Thema: Grunderwerbsteuer für Investoren (Protest)
+2017-03-20 Aktuelles Thema: Mietrecht (Protest)
+2017-04-03 Hadash wirbt Neu Arabische Bürger 2016-12-05 mit der Zusage eines Amts
+2017-04-17 Weltwirtschaft Boom
+2017-04-24 Aktuelles Thema: Gelder der Autonomiebehörde (PR)
+2017-04-24 PR-Aktion von Miri Regev
+2017-05-01 Aktuelles Thema: Wohnungsbau (eingebracht)
+2017-05-01 jährliche Bestätigung 68 dafür
+2017-05-08 PR-Aktion von Amir Peretz
+2017-05-15 Protest Säkulares Zentrum wegen wohnen endet
+2017-05-15 Kulanu wirbt Yoav Galant mit der Zusage eines Amts
+2017-05-22 Urteil des Höchstgerichts
+2017-05-22 Aktuelles Thema: Cannabis (Urteil)
+2017-05-22 Likud ändert die Haltung zu Cannabis auf dagegen
+2017-05-22 PR-Aktion von Hagit Ben-David
+2017-05-22 Stimmteilung Jerusalem: Shas und UTJ, Tkuma und Yachad, Kulanu und Likud, Awoda und Yesh Atid
+2017-05-22 Stimmteilung Restregion Jerusalem: Jüdisches Heim und Likud, UTJ und Yachad, Awoda und Yesh Atid, Shas und Tkuma
+2017-05-29 Urteil des Höchstgerichts
+2017-05-29 Aktuelles Thema: Strafmaß (Urteil)
+2017-06-05 Kommunalwahl Jerusalem: UTJ 8, Likud 7, Shas 6, Yesh Atid 2, Jüdisches Heim 2, Tkuma 2, Yachad 2, Awoda 1, Kulanu 1. Bürgermeister Nir Barkat (Likud, 57 %)
+2017-06-05 Rat Jerusalem: Likud+Kulanu+Jüdisches Heim+Shas, Vize Shas
+2017-06-05 Kommunalwahl Restregion Jerusalem: Likud 8, UTJ 4, Shas 3, Awoda 2, Yesh Atid 2, Jüdisches Heim 2, Tkuma 2, Hadash 1, Balad 1, Kulanu 1, Yachad 1
+2017-06-05 Rat Restregion Jerusalem: Likud+Kulanu+Jüdisches Heim+Shas
+2017-06-12 Aktuelles Thema: Gelder der Autonomiebehörde (PR)
+2017-06-12 PR-Aktion von Miri Regev
+2017-06-19 Aktuelles Thema: Wohnungsbau (eingebracht)
+2017-06-19 PR-Aktion von Miri Regev
+2017-06-19 PR-Aktion von Hagit Ben-David
+2017-06-26 PR-Aktion von Amir Peretz
+2017-07-10 Aktuelles Thema: Todesstrafe (Anschlag)
+2017-07-10 Krise um Metalldetektoren am Tempelberg, die Regierung baut sie ab
+2017-07-10 YB hält sich nach dem Angriff (Judäa und Samaria, Anlass 20) zurück
+2017-07-17 USA steigen aus dem Atomabkommen aus
+2017-07-17 Haltung zum Atomabkommen neu: bekämpfen
+2017-07-24 PR-Aktion von Miri Regev
+2017-07-31 PR-Aktion von Hagit Ben-David
+2017-08-07 Aktuelles Thema: Förderung religiöser Einrichtungen (eingebracht)
+2017-08-07 Jüdisches Heim wirbt Akram Hasson von Kulanu mit der Zusage eines Amts
+2017-08-07 PR-Aktion von Amir Peretz
+2017-08-14 Urteil des Höchstgerichts
+2017-08-14 Aktuelles Thema: Wehrdienst für Ultraorthodoxe (Urteil)
+2017-09-04 Awoda wirbt Ron Huldai von Yesh Atid mit der Zusage eines Amts
+2017-09-11 Protest Säkulare Peripherie wegen wohnen (Druck 0.49, Stufe 1)
+2017-09-11 Aktuelles Thema: Wohnungsbau (Protest)
+2017-09-11 Aktuelles Thema: Grunderwerbsteuer für Investoren (Protest)
+2017-09-11 Aktuelles Thema: Mietrecht (Protest)
+2017-09-25 Scharfe Rede des Ministerpräsidenten vor der UN
+2017-09-25 Protest Ultraorthodoxe (Ärger 9, Stufe 1)
+2017-09-25 Neuer Quereinsteiger aus Medien (Russischsprachige)
+2017-10-16 Yaakov Peri geht in den Ruhestand
+2017-10-16 Yesh Atid wirbt Daphni Leef mit der Zusage eines Amts
+2017-10-16 Aktuelles Thema: Gelder der Autonomiebehörde (PR)
+2017-10-16 PR-Aktion von Hagit Ben-David
+2017-10-23 Aktuelles Thema: Wohnungsbau (eingebracht)
+2017-10-23 Likud wirbt Gilad Erdan von Kulanu mit der Zusage eines Amts
+2017-10-23 Ermittlung gegen Eli Yishai eingestellt
+2017-10-30 PR-Aktion von Miri Regev
+2017-11-06 Protest Säkulare Peripherie wegen wohnen endet
+2017-11-06 Protest Nationalreligiöse (Ärger 6, Stufe 1)
+2017-11-06 Yael German geht in den Ruhestand
+2017-11-13 Protest Nationalreligiöse endet
+2017-11-13 PR-Aktion von Miri Regev
+2017-11-20 Awoda ändert die Haltung zu Abzugsgesetz von 2005 auf dafür
+2017-11-20 Shas ändert die Haltung zu Abzugsgesetz von 2005 auf dafür
+2017-11-20 UTJ ändert die Haltung zu Abzugsgesetz von 2005 auf dafür
+2017-11-27 Protest Ultraorthodoxe endet
+2017-11-27 Aktuelles Thema: Grunderwerbsteuer für Investoren (eingebracht)
+2017-12-04 USA erkennen Jerusalem als Hauptstadt an
+2017-12-11 Aktuelles Thema: Zivildienst für arabische Bürger (PR)
+2017-12-11 PR-Aktion von Ahmad Tibi
+2017-12-18 Awoda ändert die Haltung zu Grunderwerbsteuer für Investoren auf dagegen
+2017-12-18 Meretz ändert die Haltung zu Grunderwerbsteuer für Investoren auf dagegen
+2017-12-18 PR-Aktion von Amir Peretz
+2017-12-25 Haushalt 2017: Defizit 1.8 %, Schuld 65.2 %, Rating AA, Wachstum 3.8 %, Inflation 0.4 %, Arbeitslos 5.4 %
+2017-12-25 Bevölkerung Säkul 19.3, Säkul 8.2, Tradi 25.7, Natio 10.0, Ultra 9.1, Russi 12.2, Arabi 14.1, Druse 1.3, Abwanderung 12612, Tote 44743
+2017-12-25 Likud ändert die Haltung zu Studiengebühren auf dagegen
+2017-12-25 Jüdisches Heim ändert die Haltung zu Studiengebühren auf dagegen
+2017-12-25 Yisrael Beiteinu ändert die Haltung zu Studiengebühren auf dagegen
+2018-01-01 Staatskontrolleur findet eine Großspende bei Shas
+2018-01-01 Staatskontrolleur findet eine Großspende bei Likud
+2018-01-01 Staatskontrolleur findet eine Großspende bei Shas
+2018-01-01 Staatskontrolleur findet eine Großspende bei Yachad
+2018-01-01 Staatskontrolleur findet eine Großspende bei Likud
+2018-01-08 Aktuelles Thema: Gelder der Autonomiebehörde (PR)
+2018-01-08 PR-Aktion von Hagit Ben-David
+2018-01-15 PR-Aktion von Amir Peretz
+2018-01-22 Aktuelles Thema: Mietrecht (eingebracht)
+2018-01-22 PR-Aktion von Amir Peretz
+2018-01-22 Stimmteilung Aschdod: Shas und UTJ, Likud und Tkuma, Awoda und Yesh Atid, Jüdisches Heim und Kulanu
+2018-01-22 Stimmteilung Be'er Scheva: Likud und Tkuma, Awoda und Yesh Atid, Jüdisches Heim und Kulanu
+2018-01-22 Stimmteilung Restregion Süd: Ra'am und Ta'al, Kulanu und Likud, Balad und Hadash, Awoda und Yesh Atid, Jüdisches Heim+Tkuma+UTJ und Shas
+2018-02-05 Kommunalwahl Aschdod: Likud 10, UTJ 4, Shas 3, Awoda 2, Kulanu 2, Jüdisches Heim 2, Yisrael Beiteinu 2, Yesh Atid 1, Tkuma 1. Bürgermeister Bürgermeister Likud Aschdod 2018 (Likud, 54 %)
+2018-02-05 Rat Aschdod: Likud+Kulanu+Jüdisches Heim, Vize Kulanu
+2018-02-05 Kommunalwahl Be'er Scheva: Likud 11, Kulanu 4, Awoda 2, Yesh Atid 2, Jüdisches Heim 2, Shas 2, Yisrael Beiteinu 2, Tkuma 1, UTJ 1. Bürgermeister Bürgermeister Likud Be'er Scheva 2018 (Likud, 67 %)
+2018-02-05 Rat Be'er Scheva: Likud+Kulanu+Jüdisches Heim, Vize Kulanu
+2018-02-05 Kommunalwahl Restregion Süd: Likud 11, Hadash 3, Balad 3, Ta'al 3, Jüdisches Heim+Tkuma+UTJ 3, Awoda 2, Shas 2, Ra'am 1, Yesh Atid 1, Kulanu 1, Yisrael Beiteinu 1
+2018-02-05 Rat Restregion Süd: Likud+Awoda+Kulanu+Shas
+2018-02-12 Neuer Quereinsteiger aus Medien (Säkulares Zentrum)
+2018-03-26 Marsch der Rückkehr an der Grenze zu Gaza
+2018-04-30 Weltwirtschaft Aufwind
+2018-04-30 jährliche Bestätigung 68 dafür
+2018-05-14 US-Botschaft zieht nach Jerusalem
+2018-05-14 YB hält sich nach dem Angriff (Hamas, Anlass 20) zurück
+2018-05-14 Aktuelles Thema: Gesundheitssteuer untere Stufe (eingebracht)
+2018-05-21 Friedensinitiative von außen, die Regierung lehnt ab
+2018-06-04 Aktuelles Thema: Todesstrafe (PR)
+2018-06-04 PR-Aktion von Amir Peretz
+2018-06-25 PR-Aktion von Hagit Ben-David
+2018-07-09 Aktuelles Thema: Wehrdienstdauer (eingebracht)
+2018-08-06 Aktuelles Thema: Todesstrafe (PR)
+2018-08-06 PR-Aktion von Amir Peretz
+2018-08-13 Raed Salah (None) stirbt mit 60
+2018-08-20 Weltwirtschaft Krise
+2018-08-20 Stimmteilung Rischon LeZion: Jüdisches Heim+Tkuma und Likud, Shas und UTJ, Awoda+Hatnua und Yesh Atid, Kulanu und Meretz
+2018-08-20 Stimmteilung Petach Tikwa: Likud und Yisrael Beiteinu, Jüdisches Heim und Tkuma, Awoda und Yesh Atid, Kulanu und Shas
+2018-08-20 Stimmteilung Netanja: Shas und UTJ, Kulanu und Likud, Awoda+Hatnua und Yesh Atid
+2018-08-20 Stimmteilung Restregion Zentrum: Shas und UTJ, Kulanu und Likud, Hadash+Ra'am und Ta'al, Awoda und Yesh Atid
+2018-08-27 Neuer Quereinsteiger aus Medien (Traditionelle)
+2018-09-03 Aktuelles Thema: Wohnungsbau (eingebracht)
+2018-09-03 Jüdisches Heim wirbt Quereinsteiger Traditionelle 2018-08-27 mit der Zusage eines Amts
+2018-09-03 PR-Aktion von Amir Peretz
+2018-09-03 Kommunalwahl Rischon LeZion: Likud 9, Awoda+Hatnua 4, Yesh Atid 4, Kulanu 3, Jüdisches Heim+Tkuma 2, Shas 2, Yisrael Beiteinu 1, UTJ 1, Meretz 1. Bürgermeister Bürgermeister Likud Rischon LeZion 2018 (Likud, 51 %)
+2018-09-03 Rat Rischon LeZion: Likud+Jüdisches Heim+Tkuma+Kulanu, Vize Kulanu
+2018-09-03 Kommunalwahl Petach Tikwa: Likud 9, Yesh Atid 4, Jüdisches Heim 3, Shas 3, Awoda 2, Kulanu 2, Tkuma 1, Yisrael Beiteinu 1, UTJ 1, Meretz 1. Bürgermeister Bürgermeister Likud Petach Tikwa 2018 (Likud, 59 %)
+2018-09-03 Rat Petach Tikwa: Likud+Kulanu+Jüdisches Heim, Vize Kulanu
+2018-09-03 Kommunalwahl Netanja: Likud 12, Awoda+Hatnua 2, Yesh Atid 2, Kulanu 2, Jüdisches Heim 2, Shas 2, Tkuma 1, Yisrael Beiteinu 1, UTJ 1. Bürgermeister Miriam Feirberg (Likud, 100 %)
+2018-09-03 Rat Netanja: Likud+Kulanu, Vize Kulanu
+2018-09-03 Kommunalwahl Restregion Zentrum: Likud 10, Awoda 4, Yesh Atid 4, Hadash+Ra'am 2, Kulanu 2, Jüdisches Heim 2, Shas 2, Balad 1, Ta'al 1, Tkuma 1, UTJ 1, Meretz 1
+2018-09-03 Rat Restregion Zentrum: Likud+Kulanu+Jüdisches Heim+Shas
+2018-09-10 Awoda wirbt Hila Eldar von Yesh Atid mit der Zusage eines Amts
+2018-09-17 Russisches Flugzeug über Syrien abgeschossen
+2018-09-24 Scharfe Rede des Ministerpräsidenten vor der UN
+2018-10-15 Urteil des Höchstgerichts
+2018-10-15 Aktuelles Thema: Wehrdienst für Ultraorthodoxe (Urteil)
+2018-10-22 Yesh Atid wirbt Dov Tzur von Kulanu mit der Zusage eines Amts
+2018-10-22 Stimmteilung Tel Aviv-Jaffa: Likud und Shas, Hatnua und Yesh Atid, Awoda und Meretz
+2018-10-22 Stimmteilung Bnei Brak: UTJ und Yachad
+2018-10-22 Stimmteilung Restregion Tel Aviv: Likud und Yisrael Beiteinu, Hatnua und Yesh Atid, Awoda und Meretz, Shas und UTJ+Yachad, Jüdisches Heim und Kulanu
+2018-10-29 Ermittlung gegen Benjamin Netanyahu eingestellt
+2018-11-05 Masud Ghnaim darf nach der Satzung von Ra'am nicht mehr antreten und gibt den Vorsitz ab
+2018-11-05 Ali Sallam wird Chef von Ra'am
+2018-11-05 Kommunalwahl Tel Aviv-Jaffa: Yesh Atid 8, Likud 7, Awoda 6, Meretz 3, Kulanu 2, Shas 2, Hatnua 1, Jüdisches Heim 1, Yisrael Beiteinu 1. Stichwahl Likud gegen Yesh Atid am 2018-11-19 (Beteiligung 0,88)
+2018-11-05 Kommunalwahl Bnei Brak: UTJ 15, Shas 8, Yachad 2. Bürgermeister Hanoch Zeibert (UTJ, 66 %)
+2018-11-05 Rat Bnei Brak: UTJ, Vize UTJ
+2018-11-05 Kommunalwahl Restregion Tel Aviv: Likud 10, Awoda 6, Yesh Atid 4, Kulanu 2, Shas 2, Meretz 2, Hatnua 1, Jüdisches Heim 1, Tkuma 1, Yisrael Beiteinu 1, UTJ+Yachad 1
+2018-11-05 Rat Restregion Tel Aviv: Likud+Kulanu+Jüdisches Heim+Tkuma+Shas
+2018-11-12 Likud ändert die Haltung zu Jüdisches Gebet auf dem Tempelberg auf dagegen
+2018-11-12 Awoda ändert die Haltung zu Jüdisches Gebet auf dem Tempelberg auf dagegen
+2018-11-12 Kulanu ändert die Haltung zu Jüdisches Gebet auf dem Tempelberg auf dagegen
+2018-11-12 Shas ändert die Haltung zu Jüdisches Gebet auf dem Tempelberg auf dagegen
+2018-11-12 UTJ ändert die Haltung zu Jüdisches Gebet auf dem Tempelberg auf dagegen
+2018-11-12 Aktuelles Thema: Zivildienst für arabische Bürger (PR)
+2018-11-12 PR-Aktion von Ahmad Tibi
+2018-11-19 Aktuelles Thema: Wohnungsbau (eingebracht)
+2018-11-19 Yesh Atid ändert die Haltung zu Wohnungsbau auf dagegen
+2018-11-19 Meretz ändert die Haltung zu Wohnungsbau auf dagegen
+2018-11-19 Likud ändert die Haltung zu Konversion auf dagegen
+2018-11-19 Hadash ändert die Haltung zu Konversion auf dagegen
+2018-11-19 Kulanu ändert die Haltung zu Konversion auf dagegen
+2018-11-19 Stichwahl Tel Aviv-Jaffa: Bürgermeister Ron Huldai (Yesh Atid, 66 %)
+2018-11-19 Rat Tel Aviv-Jaffa: Yesh Atid+Hatnua+Kulanu+Shas+Meretz, Vize Meretz
+2018-12-24 Aktuelles Thema: Zuweisungen an die Städte (eingebracht)
+2018-12-31 Haushalt 2018: Defizit 1.4 %, Schuld 64.0 %, Rating AA, Wachstum 3.4 %, Inflation 0.9 %, Arbeitslos 5.3 %
+2018-12-31 Bevölkerung Säkul 19.3, Säkul 8.3, Tradi 25.6, Natio 10.1, Ultra 9.3, Russi 12.0, Arabi 14.3, Druse 1.3, Abwanderung 12937, Tote 44381
+2019-01-07 Staatskontrolleur findet eine Großspende bei Yisrael Beiteinu
+2019-01-07 Ermittlung gegen Avigdor Lieberman (Yisrael Beiteinu)
+2019-01-07 Staatskontrolleur findet eine Großspende bei Shas
+2019-01-07 Staatskontrolleur findet eine Großspende bei Shas
+2019-01-21 Aktuelles Thema: Todesstrafe (PR)
+2019-01-21 PR-Aktion von Amir Peretz
+2019-02-04 PR-Aktion von Miri Regev
+2019-02-04 PR-Aktion von Hagit Ben-David
+2019-02-18 Aktuelles Thema: Altersrente (eingebracht)
+2019-02-18 Aktuelles Thema: Gelder der Autonomiebehörde (PR)
+2019-02-18 PR-Aktion von Hagit Ben-David
+2019-03-11 Awoda ändert die Haltung zu Altersrente auf dagegen
+2019-03-11 Meretz ändert die Haltung zu Altersrente auf dagegen
+2019-03-11 PR-Aktion von Hagit Ben-David
+2019-03-25 USA erkennen den Golan als israelisch an
+2019-04-15 Raketenrunde Hamas, Stärke 34
+2019-04-15 Ministerpräsident (Likud) setzt Zurückhaltung statt begrenzt gegen den Verteidigungsminister (YB) durch
+2019-04-15 YB hält sich nach dem Angriff (Hamas, Anlass 34) zurück
+2019-04-15 Aktuelles Thema: Mehrwertsteuer (eingebracht)
+2019-04-15 Likud übernimmt die freien Ressorts Verteidigung, Außen
+2019-04-15 Likud wirft YB aus der Regierung
+2019-04-15 Likud wirbt Ayoob Kara von Yisrael Beiteinu mit der Zusage eines Amts
+2019-04-15 Aktuelles Thema: Zivildienst für arabische Bürger (PR)
+2019-04-15 PR-Aktion von Ahmad Tibi
+2019-04-22 Erweiterung, Regierung Likud+Kulanu+JH+Shas+UTJ+ZU
+2019-04-22 Merav Michaeli führt einen Flügel in Awoda an
+2019-04-29 jährliche Bestätigung 86 dafür
+2019-05-06 Hadash ändert die Haltung zu Mehrwertsteuer auf dagegen
+2019-05-13 Urteil des Höchstgerichts
+2019-05-13 Aktuelles Thema: Wehrdienst für Ultraorthodoxe (Urteil)
+2019-05-13 ZU blockiert begrenzt, den der Ministerpräsident will
+2019-05-13 ZU hält sich nach dem Angriff (Hamas, Anlass 44) zurück
+2019-05-13 Awoda ändert die Haltung zu Nationalstaatsgesetz auf dafür
+2019-05-13 Kulanu ändert die Haltung zu Nationalstaatsgesetz auf dafür
+2019-05-13 Shas ändert die Haltung zu Nationalstaatsgesetz auf dafür
+2019-05-13 UTJ ändert die Haltung zu Nationalstaatsgesetz auf dafür
+2019-05-20 Protest Säkulares Zentrum wegen wohnen (Druck 0.42, Stufe 1)
+2019-05-20 Aktuelles Thema: Wohnungsbau (Protest)
+2019-05-20 Aktuelles Thema: Grunderwerbsteuer für Investoren (Protest)
+2019-05-20 Aktuelles Thema: Mietrecht (Protest)
+2019-05-20 Yisrael Beiteinu wirbt Yoav Galant von Kulanu mit der Zusage eines Amts
+2019-05-20 Yisrael Beiteinu ändert die Haltung zu Wohnungsbau auf dagegen
+Land {'wachstum': 2.95, 'wlage': 70.96, 'arbeitslos': 5.29, 'inflation': 1.06, 'leitzins': 0.1, 'defizit': 1.38, 'schuld': 64.02, 'bip': 1297.95, 'rating': 'AA', 'zins_schnitt': 2.77, 'versorgung': 59.59, 'welt': -1.63, 'aufklaerung': 72.28, 'trend': 0.86, 'ausgaben': 341.05, 'einnahmen': 323.13, 'einsatz': None, 'eu_abzug': 0.1, 'al_gesetze': -0.09, 'infra': 60.0, 'erneuerbar': 2.37, 'ausstoss': 105.65, 'hasbara': -0.22, 'steuern': 288.47, 'hilfe_usa': 10.0, 'sonstige': 24.66, 'infl_schock': -0.07, 'kzk_kosten': 0.24}
+Bedrohung {'Iran': 53, 'Hamas': 56, 'Hisbollah': 50, 'Judäa und Samaria': 32} Beziehung {'USA': 57, 'EU': 19, 'Russland': 31, 'Golfstaaten': 30, 'Ägypten und Jordanien': 54, 'Autonomiebehörde': 46}
+Armut {'Säkula': 15.1, 'Tradit': 9.9, 'Nation': 9.8, 'Ultrao': 47.8, 'Russis': 17.7, 'Arabis': 51.4, 'Drusen': 28.9} Spannung {'Säkula': 15, 'Tradit': 13, 'Nation': 31, 'Ultrao': 21, 'Russis': 16, 'Arabis': 40, 'Drusen': 5}
+Anschläge {'tote': 0, 'anschlaege': 148, 'raketen': 26} Sekunden 11.5

@@ -260,6 +260,7 @@ _AQ = {}   # Laufzeit: Ärger je Partner und Milieu, hängt nicht an der eigenen
 AERGER_KI = "aerger_gleich" in (_os.environ.get("KT_AUS") or "").split(",")
 import operator as _operator
 _IGM = [None, 0]
+_AXG = None if "aerger_griff" in (_os.environ.get("KT_AUS") or "").split(",") else _operator.itemgetter("F", "N", "R", "S", "W")
 def aerger_sitze(f, andere):
     """Identität (Verhältnis der Milieus) und Sache (Partner außerhalb der Spanne auf Kern- und Nebenachsen des Milieus)."""
     zs = WZ[FRAKTIONEN[f][2]]; s = 0.0
@@ -271,7 +272,13 @@ def aerger_sitze(f, andere):
     for q in andere:
         zq = WZ[FRAKTIONEN[q][2]]; pq = POS[HAUPT[q]]
         hq_ = tuple(haltung(HAUPT[q], g_) == -hm_ for g_, (mils_, hm_) in KI_MIL.items()) if AERGER_KI else None
-        key_ = (_ig(zq), tuple(sorted(pq.items())), hq_, abst_, relfp_)
+        # Laufzeit (10. Dezember 2026, gleiches Ergebnis). Die Position des Partners im Schlüssel mit einem Griff über die fünf
+        # Achsen statt sortierter Paare, bei anderen Schlüsseln wie bisher. Schalter KT_AUS=aerger_griff
+        if _AXG is not None and len(pq) == 5:
+            try: pk_ = _AXG(pq)
+            except KeyError: pk_ = tuple(sorted(pq.items()))
+        else: pk_ = tuple(sorted(pq.items()))
+        key_ = (_ig(zq), pk_, hq_, abst_, relfp_)
         vec = _AQ.get(key_)
         if vec is None:
             vec = []
