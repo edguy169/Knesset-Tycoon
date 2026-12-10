@@ -3069,3 +3069,7 @@ Begründung von Pascal. Die Haftung für das Ressort rechnet mit 15, EE sollte w
 ## 227 Nachtrag 2 (Folgeauftrag zu v27, Schritt 3, bleibt AUS)
 
 Die Begründung „Versehen“ war falsch. Das Doc hat für das eigene Milieu die Regel „Einer von uns“ (Kandidatenorientierung, gilt voll im Heimatmilieu), die Tabelle der Verhältnisse lässt das eigene Feld deshalb leer, und mit 234 steht „Einer von uns“ nach der Eichung auf 0. 227 würde den Aufschlag im eigenen Milieu über das Verhältnis wieder einführen. Warum Bennett mehr davon hat als Ariel, die Formel rechnet (Ansehen minus 50) mal Bekanntheit, Bennett hat 90, Ariel 55. Werte gegen Quellen geprüft (Jerusalem Post 2016). Kein Text im Doc, 227 bleibt aus.
+
+## Frage EH, Platz 1 hat einen eigenen Wert für den Chef einer gemeinsamen Liste (Folgeauftrag zu v27, Schritt 2, neuer Mechanismus, Standard aus, an mit KT_AN=platz1_wert, Wert S)
+
+Abschnitt Summe eines Bündnisses, Zeile Spitze. Anfügen „Wer die Liste führt, rechnet dazu den Zuwachs seiner Chance, mit der Liste die größte zu werden, gegen allein, mal 20 mal Ämtergewicht, beim Egoisten dreifach. Beim Gegenangebot um die Spitze wechselt dieser Wert mit.“ Warum, die Liste Gantz mit Yesh Atid scheitert, weil für Gantz nur die Chance zu regieren zählt und die ist für Mitte-links ohne die arabischen Parteien 0. Das Doc nennt Blau-Weiß 2019 als Liste, die die größte werden wollte (Ereignis Listen, gemeinsame Liste mit Fraktion). Code kern/vt/block3.py (summe, Gegenangebot).

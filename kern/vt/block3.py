@@ -285,6 +285,13 @@ def summe(p, L, fraktion, listen_rest, spitze=None, voll=False):
             return prang(vx, [V[x] for x in P if x not in Lx])[1]
         if p == leiter:
             s += (_kand(L) * bchance(L, p) - _kand((p,)) * bchance((p,), p)) * K('MP', 50) * (3 if CH[p]["typ"] == "Egoist" else tg(p, 1))
+            # Frage EH (Folgeauftrag zu v27, Schritt 2, neuer Mechanismus, Standard aus, an mit KT_AN=platz1_wert, Wert S). Platz 1 hat einen
+            # eigenen Wert für den Chef der Liste, wie die Spitze 20 mal Ämtergewicht (Egoist dreifach), mal dem Zuwachs der Chance, die
+            # größte Liste zu werden. Doc nennt Blau-Weiß 2019 als Liste, die die größte werden wollte, die Chance zu regieren war 0
+            if _PLATZ1:
+                vx_ = listenstimmen(list(L))[0]
+                c1_l = prang(vx_, [V[x] for x in P if x not in L])[0]; c1_a = prang(V[p], [V[x] for x in P if x != p])[0]
+                s += max(0.0, c1_l - c1_a) * K('SPITZE', 20) * (3 if CH[p]["typ"] == "Egoist" else tg(p, 1))
         elif p in CAND:
             s += (bchance(L, p) - bchance((p,), p)) * K('MP', 50) * (3 if CH[p]["typ"] == "Egoist" else tg(p, 1))
         else:
@@ -419,6 +426,7 @@ def redet(p, q, weit=1.0):
     return all(abs(POS[p][a] - POS[q][a]) <= weit * K("INHFENSTER", 25) for a in "WRSFN" if w(p, a) + w(q, a) >= 5)
 NOT_FENSTER = 2.0   # (S)
 _NAEHE_POL = "naehe_lager" in (_os.environ.get("KT_AN") or "").split(",")
+_PLATZ1 = "platz1_wert" in (_os.environ.get("KT_AN") or "").split(",")   # Frage EH, Standard aus
 _ZWEITER = "lager_zweiter" not in (_os.environ.get("KT_AUS") or "").split(",")   # 206 (Frage DH), wie bei den Wählern
 POL_FERN = 0.1 if _ZWEITER else 0.2      # (S) wie AMT_FERN_POL bei den Wählern (198, 206)
 def pol_lager(x):
@@ -653,7 +661,12 @@ def ereignis(seed, log=False):
                             opts.append((20 * chance_r * gw(x), "rot_mp", leiter, 20 * chance_r * gw(leiter)))
                         if x != leiter and "spitze" not in erhalten:
                             k_sp = 20 * (1 - pfall(V[leiter], leiter)) * gw(leiter)
-                            opts.append((K('SPITZE', 20) * (1 - pfall(V[x], x)) * gw(x), "spitze", leiter, k_sp))
+                            g_sp = K('SPITZE', 20) * (1 - pfall(V[x], x)) * gw(x)
+                            if _PLATZ1:   # Frage EH, mit der Spitze wechselt auch der Wert von Platz 1
+                                vx_ = listenstimmen(list(neu))[0]; c1_l = prang(vx_, [V[z] for z in P if z not in neu])[0]
+                                g_sp += max(0.0, c1_l - prang(V[x], [V[z] for z in P if z != x])[0]) * K('SPITZE', 20) * gw(x)
+                                k_sp += max(0.0, c1_l - prang(V[leiter], [V[z] for z in P if z != leiter])[0]) * K('SPITZE', 20) * gw(leiter)
+                            opts.append((g_sp, "spitze", leiter, k_sp))
                             if "rot_spitze" not in erhalten: opts.append((0.4 * K('SPITZE', 20) * (1 - pfall(V[x], x)) * gw(x), "rot_spitze", leiter, 0.4 * k_sp))
                         if "form" not in erhalten:
                             d_x = summe(x, neu, not fr, None) - summe(x, neu, fr, None); d_k = summe(kopf, neu, not fr, None) - summe(kopf, neu, fr, None)
