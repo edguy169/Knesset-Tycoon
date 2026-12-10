@@ -188,3 +188,24 @@ Bis 2021 stimmt das Spiel mit echt überein, der Aufstieg danach fehlt. Echt wuc
 | Dauer | 1159 | 1412, mit Fremdlast (Einzelläufe nebenher), nicht gültig | |
 
 EI macht Gantz stark genug für die Mittepartei und die Rotation, trifft aber jede neue Partei. Yesh Atid bricht auf 5,7 % ein, sodass die Liste mit Lapid kaum noch entsteht, und der Likud verliert an die Personenparteien aus dem Likud noch mehr. In dieser Form kein Vorschlag für den Standard. Bleibt aus. Die Richtung stimmt, Gantz braucht Wähler außerhalb des Säkularen Zentrums, aber nicht auf Kosten des Likud über die Abspaltungen.
+
+## Schritt 2b, Messung v262 (Gründung bis 8 Wochen vor dem Ereignis Listen, KT_GRUEND_SPAET=8, gegen v260)
+
+| Größe | v260 | v262 | echt |
+| --- | --- | --- | --- |
+| Gantz beim Ereignis Listen, Mitte in % | | 11,4 | etwa 11 bis 12 |
+| Yesh Atid beim Ereignis Listen, Mitte in % | | 5,5 | etwa 9 bis 11 |
+| Gantz vor Yesh Atid beim Ereignis Listen | | 31 von 31 | ja |
+| Liste mit Yesh Atid | 24 | 27 | ja |
+| Liste von Gantz, Mitte in % | 16,3 | 17,8 | 26,1 |
+| Mittepartei über 30 | 0 NEIN | 1 NEIN | fest |
+| Rotation | 3 NEIN | 2 NEIN | fest |
+| Likud 2019a, 10 % und Mitte | 18 / 27 | 18 / 27 | 35 |
+| Likud 2022, 10 % und Mitte | 12,4 / 21,5 | 12,3 / 23 | 32 |
+| Likud 2026, 10 % und Mitte | 4,2 / 14,8 | 1,8 / 16,9 | 27 |
+| Werte außerhalb des Bands | 15 | 9 | |
+| Dauer | 1159 | 1122 | unter 1200 |
+
+Früher gründen schadet Gantz nicht, die Liste mit Lapid kommt etwas öfter, und es fallen weniger Werte aus dem Band (Likud 2021 und 2022, Haredim 2019, Wahlen 2015 bis 2026). Die festen Prüfungen zu Gantz (Mittepartei, Rotation) ändern sich nicht. Ein Teil der 6 Werte kann Streuung sein. Echt lagen alle drei Vorbilder von 192 etwa 8 Wochen vor der Frist für die Listen (Gantz 27. Dezember 2018 und Bennett 29. Dezember 2018 vor dem 21. Februar 2019, Sa'ar 8. Dezember 2020 vor dem 4. Februar 2021), aber 14 bis 15 Wochen vor der Wahl. Das Ereignis Listen liegt im Spiel 16 Wochen vor der Wahl, also früher als die echte Frist. Ob sich der Wert am Abstand zu den Listen oder am Abstand zur Wahl messen soll, ist Frage EL. Kein Widerspruch zwischen Doc und Code, deshalb nicht im Standard.
+
+Auffällig in v261 und v262, Yesh Atid steht beim Ereignis Listen nur bei 5,5 %, an der Wahl allein aber bei 15 bis 18 %. Der Wert beim Ereignis kommt aus der eigenen Umfrage der Parteien (partei_anteile mit Messfehler). Wird nachgerechnet.
