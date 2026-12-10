@@ -173,3 +173,39 @@ Alle 36 Läufe genau gleich v283, der Speicher ändert nichts am Ergebnis. Summe
 | v272 (239 und 240) | 1492 | 2.894 |
 | v283 (C, Vorprüfung) | 1297 | 2.493 |
 | v284 (dazu Speicher für die Sitze) | 1210 | 2.315 |
+
+## Folgeauftrag 2, Messungen gegen v284 (Standard mit 239, 240 und Umbau, vor 243)
+
+| Messung | außerhalb Band | Likud 2019a (10 % / Mitte) | Likud 2022 | Likud 2026 | Rotation | Mittepartei über 30 | Wahlen 2015 bis 2026 | Gantz mit Lapid |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| v284 Standard | 12 | 21,5 / 28,5 | 18 / 24,5 | 11,2 / 20,1 | 5 ok | 2 NEIN | NEIN | 24 |
+| v273 1a Regeln immer | 12 | 14 / 26 | 6,3 / 20,5 | 0 / 18,6 | 7 ok | 3 NEIN | ok | 21 |
+| v274 1b Chance aus der Umfrage | 10 | 20,5 / 29 | 13,1 / 24 | 4,8 / 18,4 | 4 ok | 1 NEIN | ok | 23 |
+| v275 1c zwei Bedingungen | 12 | gleich | gleich | 11,2 / 20,6 | 5 ok | 2 NEIN | NEIN | 24 |
+| v276 1d Lücke nach dem Doc | 12 | gleich | gleich | gleich | 5 ok | 2 NEIN | NEIN | 24 |
+| v277 1a bis 1d | 11 | 14,5 / 26,5 | 7,8 / 24,2 | 3,8 / 18 | 9 ok | 1 NEIN | ok | 22 |
+| v278 241 Übergangen | 7 | 20,5 / 26,5 | 11,1 / 23,5 | 0 / 17,5 | 2 NEIN | 2 NEIN | ok | 26 |
+| v279 ohne 68 | 8 | 19,5 / 27 | 13,5 / 22 | 1,4 / 19 | 4 ok | 2 NEIN | ok | 16 |
+| v280 ohne Rettung an der Hürde | 5 | 24 / 32 | 19,5 / 29 | 6,6 / 22,5 | 4 ok | 6 ok | NEIN | 25 |
+| v281 Amt zwischen den Wahlen 0 | 9 | 19,5 / 26,5 | 12,2 / 23 | 1,8 / 17,9 | 7 ok | 1 NEIN | ok | 26 |
+
+1c verändert 4 von 36 Läufen (v275), 1d keinen (v276). Die Lücke erreicht in keinem Lauf die 4 Sitze, die eine Gründung aus einem Milieu braucht, weder mit der alten noch mit der neuen Rechnung. 1a verdoppelt in v273 die Abgänge aus dem Likud und lässt ihn in einzelnen Läufen einbrechen (Lauf 28, Erweiterung im Oktober 2015 mit der Zionistischen Union, Regev mit Groll 100 aus dem Likud, 2016 Rauswurf der Union, Danon mit Groll 115 zu Kulanu, danach Regierung unter Yesh Atid mit dem Likud als Juniorpartner). Gemessen wird 1a zusammen mit 241 (v285) und alles zusammen mit 241 (v286).
+
+### 3c Rettung an der Hürde (Eintrag 43), Sitze an der ersten Wahl ab 2019
+
+| Partei | mit Rettung, Mitte (Läufe ohne Sitz) | ohne Rettung |
+| --- | --- | --- |
+| Partei Bennett | 10 (2) | 12 (3) |
+| Zehut | 0 (31) | 0 (34) |
+| Meretz | 6 (1) | 8 (4) |
+| Kulanu | 9 (0) | 9 (2) |
+| Otzma | 0 (20) | 0 (29) |
+| Yachad | 6 (13) | 6 (15) |
+| Tkuma | 5 (12) | 0 (25) |
+| Jüdisches Heim | 4,5 (14) | 0 (25) |
+
+Der Partei Bennett bringt die Rettung nichts, sie liegt in der Regel klar über der Hürde (8,4 % im Mittel). Zehut scheitert so oder so fast immer. Gerettet werden vor allem Tkuma, das Jüdische Heim und Otzma, also die kleinen Parteien rechts von Bennett. Ohne Rettung stehen der Likud und die Mitte besser im Band (5 statt 12 Werte außerhalb, Mittepartei über 30 in 6 Läufen und damit ok), dafür fällt die Zahl der Wahlen 2015 bis 2026 unter die Prüfung (Läufe mit 3 Wahlen 10 statt 3). Echt scheiterten im April 2019 die Neue Rechte und Zehut, das Jüdische Heim und Tkuma kamen nur auf einer Liste mit Otzma hinein. Vorschlag in den Fragen (EO).
+
+### 3d Bonus für das Amt zwischen den Wahlen
+
+Mit 0 (v281) 9 statt 12 Werte außerhalb des Bands, Rotation 7, der Likud an den Wahlen etwas schwächer. Wie stark der Likud in den Umfragen zwischen den Wahlen steht (der Grund für 33, echt 2016 bis 2018 im Mittel 25,7 Sitze), wird nachgerechnet. Frage EP.
