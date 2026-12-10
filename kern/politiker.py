@@ -460,13 +460,18 @@ def austritte(s):
             if v is not None and v >= (5 if p["typ"] == "Strippenzieher" else 0) and _nimmt(s, q, p): werte.append((v, q))
         # Wer selbst gründen kann, wägt die beste Alternative gegen die eigene Partei ab, wie beim Anwerben (Vorschlag, Entscheidung
         # offen, 5. Dezember 2026). Vorher ging jeder mit einer Alternative dorthin, auch wer eine eigene Partei tragen könnte
-        if werte and kann_gruenden(p) and gruend_wert(p) >= max(werte)[0]: werte = []
+        if _os_pm.environ.get("KT_DBG_GRUEND") == p["name"]: print("DBG-AUSTRITT", s.datum, p["partei"], "Groll", round(g), "Wert", round(gruend_wert(p), 1), "Hürde", round(huerden_chance(p), 2), "Sitze", round(erwartete_sitze(p), 1), "jetzige", summe_beitritt(s, p, p["partei"]), "Angebot", round(bestes_angebot(s, p), 1), "Alternativen", werte[:3], flush=True)
+        # 239 c (Doc Gründung durch Parteilose, Zeitpunkt). Gründen kann er nur im letzten Jahr vor einer Wahl. Davor ist die eigene
+        # Partei keine Alternative beim Austritt, er geht mit einer anderen Partei oder ab dem Groll ohne Alternative. Vorher traten
+        # Danon und Regev im Frühjahr 2015 aus, um 2019 zu gründen. Schalter KT_AUS=austritt_fenster
+        _fenster = "austritt_fenster" in _AUS or not _ABWAEGUNG or (s.termine.get("knesset") and (s.termine["knesset"] - s.datum).days <= 365)
+        if werte and _fenster and kann_gruenden(p) and gruend_wert(p) >= max(werte)[0]: werte = []   # 239, kann_gruenden vergleicht mit der jetzigen Partei
         if werte:
             ziel = max(werte)[1]
             s.melde(f"{p['name']} wechselt von {p['partei']} zu {ziel} (Groll {round(g)})")
             p["ex_partei"] = p["partei"]; p["ex"] = True
             p["partei"] = ziel; p["fraktion"] = FRAKTION_DER_PARTEI.get(ziel)
-        elif kann_gruenden(p):
+        elif _fenster and kann_gruenden(p):
             s.melde(f"{p['name']} tritt aus {p['partei']} aus, um zu gründen (Groll {round(g)})"); p["ex_partei"] = p["partei"]; p["partei"] = None; p["fraktion"] = None; p["ex"] = True
         elif ohne is not None and g >= ohne:
             s.melde(f"{p['name']} tritt aus {p['partei']} aus (Groll {round(g)})"); p["ex_partei"] = p["partei"]; p["partei"] = None; p["fraktion"] = None; p["ex"] = True
@@ -847,10 +852,22 @@ def _sitz_bilanz(s, partei):
         return h[-1].get(partei, 0) - _FI.STICHTAG_2015.get(partei, 0)
     return h[-1].get(partei, 0) - h[-2].get(partei, 0)
 
+def gegenwert(p):
+    """239. Womit er eine Gründung vergleicht, das beste echte Angebot und seine jetzige Partei (Doc Gründung durch Parteilose,
+    Abwägung). Ohne Abwägung (KT_AUS=gruend_abwaegung) das feste Angebot 20 wie vorher."""
+    s = _SPIEL[0]
+    if not _ABWAEGUNG or s is None: return 20.0
+    ref = bestes_angebot(s, p)
+    if p.get("partei"):
+        v = summe_beitritt(s, p, p["partei"])
+        if v is not None: ref = max(ref, v)
+    return ref
+
 def kann_gruenden(p):
-    """Wie bei der Gründung durch Parteilose, Wert der eigenen Partei über 20 (siehe gruend_wert)."""
+    """Wie bei der Gründung durch Parteilose, Wert der eigenen Partei über dem besten Angebot und der jetzigen Partei (239)."""
     if p.get("knesset_nein") and "knesset_nein" not in _AUS: return False   # 163 (BT)
-    return gruend_wert(p) > 20
+    w = gruend_wert(p)
+    return w > 0 and w > gegenwert(p)
 
 def herausforderungen(s, rnd):
     """v338 (Lücke 40, Doc Gegen den Chef und Sperren). Ruhe ein Jahr nach jeder Herausforderung, der Verlierer wartet bis zur
@@ -1227,16 +1244,64 @@ def huerden_chance(p):
         a_m = max(0.0, a + s.zufall.gauss(0, mess))
         sd = math.hypot(100 * mess, 1.3)
         ch = 1 - 0.5 * (1 + math.erf((3.25 - 100 * a_m) / (sd * math.sqrt(2))))
-    _PROBE_HUERDE[p["name"]] = (s.datum, ch, _bf)
+    else: a_m = 0.0
+    _PROBE_HUERDE[p["name"]] = (s.datum, ch, _bf, 120.0 * a_m)
     return ch
 
+def erwartete_sitze(p):
+    """239. Sitze, die er mit einer eigenen Partei am Wahltag erwartet, aus derselben Probeumfrage wie die Hürdenchance (mit allen
+    anderen Parteien, Messfehler der eigenen Umfrage). Ist das Lager voll, bleiben ihm wenige."""
+    huerden_chance(p)
+    c = _PROBE_HUERDE.get(p["name"])
+    return c[3] if c and len(c) > 3 else 0.0
+
+# 239 (Entscheidung von Pascal im Folgeauftrag zu v29, Punkt 1, Widerspruch zwischen Doc und Code). Abwägung bei Gründungen nach dem Doc
+# (Gründung durch Parteilose, Abwägung). Den Wert der eigenen Partei rechnet er wie die Summe beim Beitritt, Nähe voll (+20 mal
+# Inhaltegewicht), Milieu +10 und die Aussicht als Chef, dazu die Spitze, alles mal der Chance über die Hürde, mal Gründungsneigung.
+# Die Aussicht als Chef wächst mit den erwarteten Sitzen am Wahltag und der Chance aufs Mitregieren, wie in der Summe beim Beitritt
+# (Sitze an 61 mal 10 Ressorts mal Chance zu regieren, der Chef nimmt eines). Er gründet, wenn das mehr ist als das beste echte Angebot
+# einer Partei und seine jetzige Partei. Vorher Übergang, Milieu 10 plus Spitze mal Hürdenchance gegen ein festes Angebot von 20.
+# Schalter KT_AUS=gruend_abwaegung
+_ABWAEGUNG = "gruend_abwaegung" not in _AUS
+def _chance_reg_neu(s, p):
+    """239 (Ü). Chance zu regieren einer neuen Partei an seiner Position, wie die nächste Partei mit Sitzen (gleicher Kandidat), als
+    Partner höchstens 0,5, Partei des Ministerpräsidenten wird sie nicht."""
+    best = None
+    for q in A.POS:
+        f = FRAKTION_DER_PARTEI.get(q)
+        if not f or not _V.SITZE.get(f) or q == p.get("partei"): continue
+        d = sum(abs(A.POS[q][a] - p["pos"][a]) for a in "SNRWF")
+        if best is None or d < best[0]: best = (d, q)
+    return min(0.5, _chance_reg(s, best[1])) if best else 0.2
+
 def gruend_wert(p):
-    """Wert einer eigenen Partei für einen Parteilosen (Doc Gründung durch Parteilose, Abwägung). Milieu 10 plus Spitze 20 mal
-    Ämtergewicht, beim Egoisten dreifach, mal Chance auf die Hürde, mal Gründungsneigung."""
+    """Wert einer eigenen Partei (Doc Gründung durch Parteilose, Abwägung), siehe 239."""
     nei = NEIGUNG.get(p["typ"], 1.0)
     if nei <= 0 or p["bek"] < GRUEND_BEK: return 0.0
     spitze = 20 * AEMTERGEWICHT.get(p["typ"], 1.0) * (3 if p["typ"] == "Egoist" else 1)
-    return (10 + spitze) * huerden_chance(p) * nei
+    if not _ABWAEGUNG: return (10 + spitze) * huerden_chance(p) * nei
+    s = _SPIEL[0]
+    h = huerden_chance(p)
+    if s is None: return (20 * INHALT_TYP.get(p["typ"], 1) + 10 + spitze) * h * nei
+    aemter = erwartete_sitze(p) / 61 * 10 * _chance_reg_neu(s, p)
+    aussicht = 20 * AMT_TYP.get(p["typ"], 1) * min(1.0, aemter)
+    return (20 * INHALT_TYP.get(p["typ"], 1) + 10 + aussicht + spitze) * h * nei
+
+def bestes_angebot(s, p):
+    """239. Das beste echte Angebot einer Partei an ihn, Summe beim Beitritt mit der Zusage, die ihm die Partei beim Anwerben gäbe
+    (Amt nach der Wahl, 20 mal Chance zu regieren, wenn keiner ihrer Leute Anspruch auf den Posten hat). Nur Parteien, die ihn nehmen
+    würden (Vorauswahl, Chef und Rivalen, Rat nimmt niemanden aus einer anderen Partei). Ohne Angebot 0, er bleibt draußen."""
+    from . import buendnis as _BUr
+    best = 0.0
+    for f in _V.F:
+        partei = _V.HAUPT.get(f)
+        if not partei or partei == p.get("partei") or not _V.SITZE.get(f) or partei not in A.POS or partei in _BUr.RUHEND: continue
+        if (p.get("partei") or p.get("ex")) and partei in rat(s): continue
+        ang = 20 * _chance_reg(s, partei) if _kostet(s, partei, p) == 0 else 0.0
+        v = summe_beitritt(s, p, partei, ang)
+        if v is None or v <= best or not _nimmt(s, partei, p): continue
+        best = v
+    return best
 
 # Entscheidung offen (6. Dezember 2026). Spielraum 10 Punkte (S) an den Rändern der Spanne bei der Gründung durch Parteilose. Gemessen
 # steht Gantz bei der Religion mit −40 genau am Rand des Säkularen Zentrums (−100 bis −40). Wandert die Spanne mit der Stimmung um
@@ -1250,8 +1315,7 @@ def parteilos_gruendbar(p):
 
 def gruendungen(s, rnd):
     """Gründung durch Parteilose. Eine Personenpartei braucht keine Lücke, die Lücke ist die Person selbst (v324).
-    Abwägung (Übergang, S): eigene Partei = (10 Milieu + 20 Spitze mal Ämtergewicht, Egoist dreifach) mal Hürdenchance mal Neigung,
-    gegen das beste Angebot (20). Hürdenchance aus Bekanntheit und Beliebtheit."""
+    Abwägung nach dem Doc (239), Wert der eigenen Partei (gruend_wert) gegen das beste echte Angebot und die jetzige Partei (gegenwert)."""
     t = s.termine.get("knesset")
     if not t or (t - s.datum).days > 365: return                     # letztes Jahr vor einer Wahl oder vorgezogene Neuwahl
     if getattr(s, "gruendung_termin", None) != t: s.gruendung_termin = t; s.gruendungen = 0
@@ -1272,7 +1336,7 @@ def gruendungen(s, rnd):
         _spaet = "gruend_wahltag" not in _AUS and p["typ"] != "Überzeugter" and W.neuheitsbonus(p["bek"], p["bel"]) > 0
         if _spaet and wochen_bis_listen(s) > GRUEND_SPAET: continue
         wert = gruend_wert(p)
-        if _os_pm.environ.get("KT_DBG_GRUEND") == p["name"]: print("DBG-GRUEND", s.datum, "Wochen bis Listen", round(wochen_bis_listen(s), 1), "Wert", round(wert, 1), "Hürde", round(huerden_chance(p), 2), "bek", p["bek"], "bel", p["bel"], flush=True)
+        if _os_pm.environ.get("KT_DBG_GRUEND") == p["name"]: print("DBG-GRUEND", s.datum, "Wochen bis Listen", round(wochen_bis_listen(s), 1), "Wert", round(wert, 1), "Hürde", round(huerden_chance(p), 2), "Sitze", round(erwartete_sitze(p), 1), "Gegenwert", round(gegenwert(p), 1), "bek", p["bek"], "bel", p["bel"], flush=True)
         # Folgeauftrag zu v15, Punkt 1 (Vorschlag, Entscheidung offen). Die Chance auf den Entschluss im Jahr steigt mit dem Wert der
         # eigenen Partei, 50 % an der Schwelle 20 bis 100 % ab Wert 100 (S). Vorher fest 50 %, Gantz gründete mit Wert 190 und 95 %
         # Chance auf die Hürde in der Hälfte der Läufe nicht. Schalter KT_AUS=gruend_chance
@@ -1283,7 +1347,9 @@ def gruendungen(s, rnd):
         # Mit 95 % je Woche 8 % im regulären Fenster und 78 % in den zwei Wochen nach einer Auflösung. Gemessen v180 (36 Läufe), kein
         # Gewinn (gemeinsame Liste in 3 von 11 Läufen mit vorgezogener Wahl, vorher 3 von 13). Deshalb aus, Schalter KT_AN=gruend_verteilt
         if "gruend_verteilt" in _AN: ch_j = min(0.95, ch_j)
-        if wert <= 20 or rnd.random() > wochen_chance(ch_j, min(gruend_fenster(s), GRUEND_SPAET) if _spaet else gruend_fenster(s)): continue   # (S) Entschluss verteilt über die Zeit bis zum Ereignis Listen
+        ref_ = gegenwert(p)
+        if _ABWAEGUNG and "gruend_chance" not in W._os_aus(): ch_j = min(1.0, 0.5 + 0.5 * max(0.0, wert - ref_) / 80)   # 239, Abstand zum Gegenwert statt zu 20
+        if wert <= ref_ or rnd.random() > wochen_chance(ch_j, min(gruend_fenster(s), GRUEND_SPAET) if _spaet else gruend_fenster(s)): continue   # (S) Entschluss verteilt über die Zeit bis zum Ereignis Listen
         mils = ziele_aus_chef(p) if p["milieu"] in W.M.D["spannen"] else (sorted(drin) if p["milieu"] not in drin else [p["milieu"]])   # v338 (Lücke 90)
         name = f"Partei {p['name'].split()[-1]}"
         k_ = 2
@@ -1683,7 +1749,7 @@ def eintritte(s):
             # die eigene Partei. So geht ein Star mit eigenem Ego nicht unter einen anderen (Doc Anwerben), er wartet auf das
             # letzte Jahr vor der Wahl und gründet
             if _os_pm.environ.get("KT_DBG_GRUEND") == p["name"]: print("DBG-ANWERB", s.datum, partei, "neu", round(neu, 1), "gruendbar", parteilos_gruendbar(p), "Wert", round(gruend_wert(p), 1), flush=True)
-            if parteilos_gruendbar(p) and gruend_wert(p) > 20 and gruend_wert(p) >= neu: continue
+            if parteilos_gruendbar(p) and gruend_wert(p) > (0 if _ABWAEGUNG else 20) and gruend_wert(p) >= neu: continue   # 239
             alt = summe_beitritt(s, p, p["partei"]) if p["partei"] else 0.0
             alt = alt if alt is not None else -99
             v = neu + hv(p, partei) - alt
