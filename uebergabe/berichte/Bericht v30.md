@@ -209,3 +209,56 @@ Der Partei Bennett bringt die Rettung nichts, sie liegt in der Regel klar über 
 ### 3d Bonus für das Amt zwischen den Wahlen
 
 Mit 0 (v281) 9 statt 12 Werte außerhalb des Bands, Rotation 7, der Likud an den Wahlen etwas schwächer. Wie stark der Likud in den Umfragen zwischen den Wahlen steht (der Grund für 33, echt 2016 bis 2018 im Mittel 25,7 Sitze), wird nachgerechnet. Frage EP.
+
+### Zusammen mit 241 (v285 1a und 241, v286 1a bis 1d und 241, gegen v284)
+
+| Größe | v284 | v273 1a | v285 1a und 241 | v277 1a bis 1d | v286 1a bis 1d und 241 |
+| --- | --- | --- | --- | --- | --- |
+| außerhalb Band | 12 | 12 | 9 | 11 | 9 |
+| Likud 2019a (10 % / Mitte) | 21,5 / 28,5 | 14 / 26 | 19,5 / 26 | 14,5 / 26,5 | 23 / 27 |
+| Likud 2022 | 18 / 24,5 | 6,3 / 20,5 | 14,5 / 23 | 7,8 / 24,2 | 16,9 / 26 |
+| Likud 2026 | 11,2 / 20,1 | 0 / 18,6 | 7,3 / 20,5 | 3,8 / 18 | 10,1 / 23 |
+| Rotation | 5 ok | 7 ok | 2 NEIN | 9 ok | 4 ok |
+| Wahlen 2015 bis 2026 | NEIN | ok | NEIN | ok | NEIN |
+
+241 fängt die Einbrüche des Likud aus 1a ab. Beides gehört zusammen in den Standard.
+
+## Schritt 3 und Folgeauftrag 2, neuer Standard v287
+
+Im Standard 239, 240, 241, 242 a bis d, 243 und der Umbau für die Laufzeit (bchance in C, Vorprüfung der Bündnisse, Speicher für die Sitze, Reihenfolge der Läufe). Tkuma bleibt bei 69 (Frage EQ). Feste Tests 12 von 12 grün (uebergabe/daten/feste_v287). Dauer 1178 s ohne Fremdlast, Summe der Rechenzeiten 2.330 s.
+
+| Größe | v267 (Ausgang) | v272 (239, 240) | v287 (Standard v30) | Ziel |
+| --- | --- | --- | --- | --- |
+| Dauer | 1179 | 1492 | 1178 | unter 1200 |
+| feste Tests | 12 grün | 12 grün | 12 grün | |
+| Werte außerhalb des Bands | 10 | 12 | 7 | |
+| Block der Startwahl | ok | ok | ok | fest |
+| Wahlen 2015 bis 2026 | ok | ok | ok | fest |
+| Rotation | 4 ok | 6 ok | 2 NEIN | fest |
+| Mittepartei über 30 | 0 NEIN | 2 NEIN | 0 NEIN | fest |
+| Likud 2019a (10 % / Mitte) | 20,5 / 27,5 | 21,5 / 28,5 | 18,2 / 27,5 | 35 |
+| Likud 2021 | | 18 / 24 | 12,2 / 29 | 30 |
+| Likud 2022 | 9 / 19,8 | 16,5 / 24 | 11,6 / 24,5 | 32 |
+| Likud 2026 | 0 / 15,5 | 5,6 / 19,5 | 4,4 / 20,5 | 27 |
+| Gantz da (mit Lapid, Gantz auf Platz 1) | 36 (24) | 36 (28, 28) | 36 (26, 25) | |
+| Gantz beim Ereignis Listen, Mitte in % (Lapid) | 11,6 (7,1) | 13,5 (4,5) | 13,4 (4,2) | Gantz klar vor Lapid |
+| Liste von Gantz an der ersten Wahl ab 2019 | 17,1 | 18,7 | 18,8 | 26,1 |
+| Arbeitspartei | 9,1 | 8,6 | 6,6 | 4,4 |
+| Kulanu | 6,5 | 7,1 | 6,2 | 3,5 |
+| Partei Bennett | 7,1 | 8,4 | 9 | 3,22 |
+| Listen mit Sitzen je Wahl, Mitte (Spanne) | 11 (9 bis 13) | 11 (8 bis 14) | 11 (8 bis 14) | 10 bis 13 |
+| Gründungen von Regev, Danon, Sa'ar, Netanyahu | 23, 18, 21, 10 (v260) | 33, 34, 7, 6 | 32, 21, 10, 4 | echt nur Sa'ar |
+
+## Fragen an Pascal
+
+| Nr | Worum es im Spiel geht | Gemessen | Vorschlag |
+| --- | --- | --- | --- |
+| EJ (239 d, Prüfung Zeile 3) | Ab welcher Bekanntheit ein Parteiloser überhaupt gründen darf. Mit der Abwägung nach dem Doc gründet Danon bei 40 weiter (Spitze und Neigung des Egoisten gegen kein Angebot), bei 60 nie | v269 und v270 | 60 wie im Doc, die Schwelle ist dann nur die Bedingung, bekannt genug zu sein |
+| Prüfung Zeile 4 | Chance auf den Entschluss im Jahr steigt mit dem Wert der eigenen Partei. Seit 239 gemessen am Abstand zum Gegenwert (bestes Angebot, jetzige Partei) statt zu 20 | in v272 und v287 | so lassen, es ist dieselbe Abwägung |
+| EM | Levy-Abekasis und Shelah gründeten echt als Abgeordnete, Ya'alon nach dem Austritt. Im Spiel sind alle drei Überzeugte, die nur gründen, wenn ihre Kernachse sonst niemand vertritt. Dazu ist die Bekanntheit von Levy zu niedrig (55, ihre Partei ohne Namen lag 2018 bei 5 bis 8 Sitzen) | | Levy 65 (Ü, Wert). Ob Überzeugte auch gründen dürfen, wenn ihr Anliegen (Levy Lebenshaltungskosten, Ya'alon Sicherheit und Anstand) in keiner Partei Platz hat, ist eine Regelfrage |
+| EN (169) | Marzel und Gopstein sind in den Daten Überzeugte, im Konzept Volkstribune. Als Überzeugte mäßigen sie sich vor der Wahl nicht, Ausschluss 25 % statt 5 % (echt 2019 ausgeschlossen, Ben-Gvir zugelassen) | | Überzeugte, Doc anpassen |
+| EO (43) | Rettung an der Hürde. Sie rettet vor allem Tkuma, das Jüdische Heim und Otzma, der Partei Bennett und Zehut bringt sie nichts | v280, 5 statt 12 Werte außerhalb des Bands, Mittepartei über 30 ok, aber Wahlen 2015 bis 2026 NEIN | aus, wenn Pascal die weniger häufigen Wahlen als eigenen Punkt der Problemliste annimmt, sonst bleibt sie |
+| EP (33) | Bonus für das Amt zwischen den Wahlen. Eine Entscheidung von Pascal ist nicht belegt | v281, 9 statt 12 außerhalb, Rotation 7, Likud in den Umfragen 2016 bis 2018 24 Sitze (mit 0,5 28,1, echt 25,7) | beide Werte liegen gleich weit daneben. Vorschlag 0,25 messen, sonst 0 wie im alten Doc-Text |
+| 68 | Erwartete Koalition bei der Wahlentscheidung (Zerlegung oben) | v279 ohne 68, 8 statt 12 außerhalb, Gantz mit Lapid nur noch in 16 statt 24 Läufen | 68 bleibt. Es trägt die Liste von Gantz und Lapid, und mit DT zusammen würde es doppelt zählen, DT bleibt aus |
+| EQ (3a) | Tkuma 62 ist entschieden, macht aber die feste Prüfung test_listen_2015 rot (Tkuma in 60 von 300 Fällen ohne das Jüdische Heim). Eine Eichung, die das behebt, gibt es nicht | v282 | Entweder der Wähleranteil von Tkuma (2,65, Schätzung 80 % der Nationalen Union 2009) ist zu hoch, oder die Prüfung muss sagen, warum Tkuma 2015 nicht allein antrat (gemeinsame Fraktion seit 2013). Bis zur Antwort 69 im Standard, 62 mit KT_TKUMA_62=1 |
+| EM kommunal | Das Ereignis Listen kommunal bleibt bei 16 Wochen, die Entscheidung galt für die Knesset | | kommunal ebenfalls nach der echten Frist, wenn Pascal das will |

@@ -1,6 +1,6 @@
 # Problemliste v30 (Stand 10. Dezember 2026, Folgeauftrag zu v29, wird nach jedem Schritt fortgeschrieben, siehe Bericht v30)
 
-Standard v267 (Runde v29, 236, 237 und 238 dazu, Dauer 1179 s, feste Tests grün), vorher v253, 224 (DU), 225 (DS), 226 (DZ), 229 (Themenanteil 0,10), 230 (Polarisierung), 231 (Hamas 0,05), 232 (EC), 233 (EB), 235 (Abgang bei der letzten Prüfung vor dem Ereignis Listen), Eichung 214/215. Feste Tests 12 von 12 grün, Dauer 886 s.
+Standard v287 (Runde v30, 239 bis 243 und Umbau für die Laufzeit dazu, Dauer 1178 s, feste Tests grün), vorher v267, 224 (DU), 225 (DS), 226 (DZ), 229 (Themenanteil 0,10), 230 (Polarisierung), 231 (Hamas 0,05), 232 (EC), 233 (EB), 235 (Abgang bei der letzten Prüfung vor dem Ereignis Listen), Eichung 214/215. Feste Tests 12 von 12 grün, Dauer 886 s.
 
 ## Kritisch
 
@@ -65,3 +65,5 @@ Standard v267 (Runde v29, 236, 237 und 238 dazu, Dauer 1179 s, feste Tests grün
 | 33 | Groll der Übergangenen bei einer Erweiterung der Regierung | Lauf 1 (v269), Oktober 2015, Erweiterung um Yisrael Beiteinu, Regev und Danon Groll 100, Erdan 86, alle drei verlassen den Likud | echt ging 2016 nur Ya'alon, der sein Ressort an Lieberman verlor | offen, nach Schritt 1 und 2 |
 | 34 | EK Otzma und die Traditionellen | geprüft ohne neuen Mechanismus (Bericht v30) | Über die Zielmilieus aus dem Chef (ziele_aus_chef) geht es nicht. Die Regel gilt nur für Personenparteien beim Chefwechsel, Otzma ist Programmpartei. Selbst als Personenpartei wäre sein Milieu gesetzt, Ben-Gvir steht in den Daten bei den Nationalreligiösen (er lebt in Kiryat Arba, religiös seit der Jugend), kompromisslos nimmt er nur Milieus mit Verhältnis +2 dazu, die Traditionellen stehen bei +1. Mit dem Milieu der Herkunft (traditionell) läge er mit Religion 60 außerhalb ihrer Spanne (−10 bis 40), ebenso Otzma mit 80. Der einzige vorhandene Weg ist der Druck der Mitglieder (Streit um die Richtung), der setzt aber Wähler oder Mitglieder aus dem Milieu voraus, die die Vorauswahl wegen der Religion verhindert | offen, ohne Entscheidung kein Bau |
 | 35 | Wählermodell trägt Stand von Aufruf zu Aufruf weiter | Ursache gefunden, die Teilung ähnlicher Parteien rechnet mit den Anteilen der letzten Rechnung (M.R, TEILUNG_F), gedachte Listen überschrieben sie | berichtigt mit 243, danach Lauf 3 mit und ohne Vorprüfung genau gleich | erledigt, Messung im nächsten Standard |
+| 36 | Personenparteien aus dem Likud weiter häufig | v287 Regev 32, Danon 21 Gründungen in 36 Läufen | Wege über Austritt mit Groll ohne Alternative (Übergangen bei der Regierungsbildung bleibt nach Doc), danach Gründung ohne Gegenangebot | an EJ (Schwelle 60) |
+| 37 | Rotation unter der Grenze | v287 2 | wie 3 und 20, ohne Patt keine Rotation | offen |
