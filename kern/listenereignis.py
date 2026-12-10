@@ -123,7 +123,7 @@ def _chef(s, p):
 
 def einstellen(s, V):
     """Block 3 auf den Stand im Spiel setzen (Parteien, Umfrage, Chefs, Beziehungswerte, Lager)."""
-    B.V.clear(); B.V.update(V); B.P[:] = list(V); B._MF.clear(); _EPOCHE[0] = None
+    B.V.clear(); B.V.update(V); B.P[:] = list(V); B._MF.clear(); _EPOCHE[0] = None; B._SITZE_SP.clear()
     try:   # 212, wer einen Rat hat und wer eine geistige Führung (Rat oder Rabbiner)
         from . import politiker as _POr, modell as _MMr
         B.RAT_STRENG.clear(); B.RAT_STRENG.update(_POr.rat(s)); B.RAT_FUEHRUNG.clear(); B.RAT_FUEHRUNG.update(_MMr.RAT)

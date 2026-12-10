@@ -246,7 +246,24 @@ def _dhondt(st, n=120):
         q, k = heapq.heappop(h); alloc[k] += 1; heapq.heappush(h, (-st[k] / (alloc[k] + 1), k))
     return alloc
 
+# Laufzeit (Bericht v30, Schritt 3). Zwischenspeicher für sitze, Schlüssel sind die Listen in ihrer Reihenfolge und alles, woraus
+# listenstimmen und strategisch rechnen (Stimmen der Parteien, alte Listen, Verdruss, Wählermodell an oder aus, Faktoren des Modells).
+# Gleiche Eingabe, gleiches Ergebnis. Schalter KT_AUS=sitze_speicher
+_SITZE_SP = {}; _SITZE_Z = [0, 0]
+import atexit as _ae
+if _os.environ.get("KT_DBG_SITZE"): _ae.register(lambda: print("DBG-SITZE neu", _SITZE_Z[0], "gespeichert", _SITZE_Z[1], flush=True))
+_SITZE_AN = "sitze_speicher" not in (_os.environ.get("KT_AUS") or "").split(",")
 def sitze(listen):
+    if not _SITZE_AN: return _sitze(listen)
+    key = (tuple(tuple(L) for L in listen), _LISTE_MODELL, tuple(sorted(V.items())), tuple(tuple(a) for a in ALT_LISTEN),
+           VERDRUSS_WIRK, INH_FAKTOR)
+    r = _SITZE_SP.get(key)
+    _SITZE_Z[0 if r is None else 1] += 1
+    if r is None:
+        if len(_SITZE_SP) > 4000: _SITZE_SP.clear()
+        r = _SITZE_SP[key] = _sitze(listen)
+    return dict(r[0]), dict(r[1])
+def _sitze(listen):
     """Erwartete Sitze je Liste. v338 (Lücke 273) Listen über der Hürde nach Bader-Ofer (d'Hondt, Restsitze), darunter anteilig,
     jeweils mal der Chance, die Hürde zu schaffen."""
     st = strategisch({tuple(L): listenstimmen(L)[0] for L in listen})
