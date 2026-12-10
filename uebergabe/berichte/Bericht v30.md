@@ -8,7 +8,7 @@
 | Entscheidungen | 1 Abwägung bei Gründungen nach dem Doc (239). 2 Ereignis Listen 7 Wochen vor der Wahl, Gründung bis 8 Wochen davor (240). 3 EI aus, EK in die Problemliste, Prüfung über ziele_aus_chef nach 1 und 2 |
 | Parallel | ein zweiter Agent legt uebergabe/Pruefung Doc gegen Code v1.md ab, die Datei fasse ich nicht an, vor jedem Push git pull --rebase |
 | Nächste Nummer | doc_aenderungen 246, Fragen ab ET |
-| Letzte Messungen | v288 bis v290 (Vorschläge EJ, EP, EO auf dem Standard v287), v291 neuer Standard mit 244, v292 bis v294 Vorschlag ES, v295 und v296 Standard mit 245 |
+| Letzte Messungen | v288 bis v290 (Vorschläge EJ, EP, EO auf dem Standard v287), v291 neuer Standard mit 244, v292 bis v294 Vorschlag ES, v295 und v296 Standard mit 245, v297 und v298 Vorschlag ES auf dem reinen Stand |
 
 ## Schritt 1, Abwägung bei Gründungen (239), Bau
 
@@ -345,6 +345,23 @@ Rechner. Nach dem Neustart der Umgebung um 20:20 Uhr rechnet derselbe Lauf langs
 
 Der Likud steht im reinen Spiel an den Wahlen besser (10 % 2019a 22 statt 18,2, 2021 19,5 statt 12,6), dafür neu außerhalb des Bands der rechte Block 2015 und die Ultraorthodoxen 2022. Rotation fällt auf 2 (Streuung, Eintrag 37).
 
+## Vorschlag ES auf dem reinen Standard (v297 b, v298 a, je gegen v296)
+
+| Größe | v296 Standard | v297 b (platz_fortf) | v298 a (minister_rest) |
+| --- | --- | --- | --- |
+| Dauer | 1183 | 1140 | 1089 |
+| Werte außerhalb des Bands | 11 | 9 | 13 |
+| Rotation | 2 NEIN | 4 ok | 3 NEIN |
+| Mittepartei über 30 | 1 NEIN | 2 NEIN | 1 NEIN |
+| Wahlen 2015 bis 2026 | ok | ok | ok |
+| Likud 2019a, 2021, 2022, 2026 (10 % / Mitte) | 22 / 27, 19,5 / 26,5, 13 / 26,5, 6,3 / 21,7 | 23 / 27,5, 17,5 / 24,5, 12,4 / 24, 3,8 / 24 | 19 / 26, 13,1 / 25, 8,7 / 23, 8,2 / 18,1 |
+| Gantz mit Lapid | 23 | 23 | 25 |
+| Liste von Gantz an der ersten Wahl ab 2019 | 18,7 | 19,7 | 20,2 |
+| Gründungen Regev, Danon | 32, 26 | 24, 29 | 26, 30 |
+| neue Parteien | 335 | 289 | 317 |
+
+Befund. b senkt die Gründungen von Regev (32 auf 24) und die Zahl der neuen Parteien (335 auf 289), 2 Werte weniger außerhalb des Bands, Rotation wieder ok. Danon gründet etwas öfter (26 auf 29), sein Weg ist EJ (Schwelle 60). a ist schlechter (13 außerhalb). Vorschlag b in den Standard, wenn Pascal zustimmt. Es ist eine Klarstellung des Docs (die Plätze sind die Ressorts der Partei, wer sein Ressort behält, sitzt schon auf einem), aber nicht eindeutig genug, um es ohne Frage als Berichtigung einzubauen. a nicht.
+
 ## Fragen an Pascal
 
 | Nr | Worum es im Spiel geht | Gemessen | Vorschlag |
@@ -357,5 +374,5 @@ Der Likud steht im reinen Spiel an den Wahlen besser (10 % 2019a 22 statt 18,2, 
 | EP (33) | Bonus für das Amt zwischen den Wahlen. Eine Entscheidung von Pascal ist nicht belegt | v281, 9 statt 12 außerhalb, Rotation 7, Likud in den Umfragen 2016 bis 2018 24 Sitze (mit 0,5 28,1, echt 25,7) | 0,25 gemessen (v289), Umfragen genau echt, aber 378 neue Parteien und Likud ab 2021 aus dem Band. Vorschlag 0,5 bleibt und kommt ins Doc |
 | 68 | Erwartete Koalition bei der Wahlentscheidung (Zerlegung oben) | v279 ohne 68, 8 statt 12 außerhalb, Gantz mit Lapid nur noch in 16 statt 24 Läufen | 68 bleibt. Es trägt die Liste von Gantz und Lapid, und mit DT zusammen würde es doppelt zählen, DT bleibt aus |
 | EQ (3a) | Tkuma 62 ist entschieden, macht aber die feste Prüfung test_listen_2015 rot (Tkuma in 60 von 300 Fällen ohne das Jüdische Heim). Eine Eichung, die das behebt, gibt es nicht | v282 | Entweder der Wähleranteil von Tkuma (2,65, Schätzung 80 % der Nationalen Union 2009) ist zu hoch, oder die Prüfung muss sagen, warum Tkuma 2015 nicht allein antrat (gemeinsame Fraktion seit 2013). Bis zur Antwort 69 im Standard, 62 mit KT_TKUMA_62=1 |
-| ES (Eintrag 36) | Nach der Regierungsbildung ist im Likud übergangen, wer nach Rang einen Platz erwartet, für den die Partei kein Ressort hat (10 Ressorts im Spiel, echt 12 Likud-Minister 2015). a leere Plätze mit Ministern ohne Spiel-Ressort besetzen, b behaltene Ressorts zählen gegen die Erwartung | v292 bis v294 auf dem gestörten Stand, beide ohne Wirkung auf Regev | b ist eine Klarstellung (die Erwartung zählt sonst die behaltenen Ressorts doppelt), Messung auf dem reinen Stand folgt. a nicht, wenn die Messung auf dem reinen Stand gleich bleibt |
+| ES (Eintrag 36) | Nach der Regierungsbildung ist im Likud übergangen, wer nach Rang einen Platz erwartet, für den die Partei kein Ressort hat (10 Ressorts im Spiel, echt 12 Likud-Minister 2015). a leere Plätze mit Ministern ohne Spiel-Ressort besetzen, b behaltene Ressorts zählen gegen die Erwartung | v292 bis v294 auf dem gestörten Stand ohne Wirkung, auf dem reinen Stand v297 b Regev 24 statt 32, 9 statt 11 außerhalb, Rotation ok, v298 a 13 außerhalb | b in den Standard (Klarstellung, die Erwartung zählt sonst die behaltenen Ressorts doppelt), a nicht |
 | ER | Das Ereignis Listen kommunal bleibt bei 16 Wochen, die Entscheidung galt für die Knesset | | kommunal ebenfalls nach der echten Frist, wenn Pascal das will |
