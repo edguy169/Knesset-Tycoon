@@ -358,6 +358,9 @@ def ereignis_stimmteilung(s):
 SPITZE = {}   # v338 (Lücke 270) Liste (sortiert) -> Partei, die die Spitze bekommt
 
 def _fraktion_fuer(ps, V):
+    from . import regierung as _Rg
+    with _Rg.mit_regeln(_Rg.BED_ZWEI): return __fraktion_fuer(ps, V)   # 242 c
+def __fraktion_fuer(ps, V):
     """v337 (50) Fraktion zu einer Liste. Gleiche Mitglieder wie eine bestehende Fraktion, dann diese, sonst eine neue."""
     menge = set(ps)
     for p in ps:

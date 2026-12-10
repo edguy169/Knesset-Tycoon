@@ -4,6 +4,23 @@ import datetime, os
 from .regierung import _V, FRAKTION_DER_LISTE
 from . import gesetze as GZ
 from . import waehler as _W
+# 242 a (Folgeauftrag 2 zu v29, Punkt 1a, Prüfung Doc gegen Code v1 Zeile 1, Widerspruch zwischen Doc und Code). Die Verhandlungsregeln
+# aus dem Doc (REGELN in kern/regierung.py, Amt des Ministerpräsidenten, Gewichte nach Typ, Wunschressorts, Groll im eigenen Haus u. a.)
+# liest der Verhandlungstest aus der Kommandozeile, gesetzt wurde sie nur bei der Regierungsbildung. Jetzt gelten sie auch bei
+# Nachverhandlung, Erweiterung, Rauswurf, Misstrauen und Neuwahlanreiz. Schalter KT_AN=regeln_immer (nach Messung Standard)
+import functools as _ft
+_REGELN_IMMER = "regeln_immer" in (os.environ.get("KT_AN") or "").split(",")
+def _mit_regeln(fn):
+    @_ft.wraps(fn)
+    def w(*a, **k):
+        if not _REGELN_IMMER: return fn(*a, **k)
+        import sys as _sy
+        from . import regierung as _Rg
+        alt = _sy.argv; _sy.argv = ["vtest.py", "1"] + _Rg.REGELN
+        try: return fn(*a, **k)
+        finally: _sy.argv = alt
+    return w
+
 
 def stufe(z, typ):
     if z >= 50: return 1
@@ -459,6 +476,7 @@ def _wille(f, kopf):
     rw += 10 if (f == kopf or _V.LAGER.get((f, kopf))) else -10
     return rw
 
+@_mit_regeln
 def wuerde_sprengen(s, r):
     """Folgeauftrag zu v10, Entscheidung B. Wer in eine Regierung eintritt oder sie toleriert, rechnet vorher mit demselben Anreiz zur
     Neuwahl, mit dem er sie später auflösen würde. Gibt die Fraktionen zurück, die diese Regierung gleich wieder sprengen würden (über
@@ -598,6 +616,8 @@ def neuwahlanreiz(s):
         im_lager = f == kopf or _V.LAGER.get((f, kopf))
         chance = (1.0 if lager_erw >= 61 else 0.5) if im_lager else 0.2
         pf = eigene(f); neu_s = pf.get(f, 0)
+        from . import politiker as _POc
+        if _POc.CHANCE_UMFRAGE: chance = _POc.chance_regieren(s, f, sitze_f={g: round(v, 1) for g, v in pf.items()})   # 242 b, mit den eigenen erwarteten Sitzen
         if f in koal and f != kopf: chance *= 0.5   # v337 (67) wer bricht, weiß nicht, ob man ihn danach noch nimmt (S)
         # v338 (Befund 101, Entscheidung vom 3. Dezember 2026) der Kopf hat am meisten zu verlieren, er rechnet wie ein brechender Partner nur mit der halben
         # Chance, danach wieder zu regieren und Ministerpräsident zu werden, außer seine Mehrheit wackelt ohnehin
@@ -614,7 +634,8 @@ def neuwahlanreiz(s):
         lager_f = [g for g in pf if g == f or _V.LAGER.get((f, g))]
         if lager_f and max(lager_f, key=lambda g: pf.get(g, 0)) == f and neu_s > 0 and not (ist_tol and abs(neu_s - n) <= 1 and "tol_aemter" not in _MIb_aus()):
             lp = sum(pf.get(g, 0) for g in lager_f)
-            gewinn += (1.0 if lp >= 61 else 0.3) * kopf_risiko * 50 * (3 if _V.CH[f]["typ"] == "Egoist" else tg[1])
+            _ch_amt = _POc.chance_kandidat(s, f, {g: round(v, 1) for g, v in pf.items()}) if (_POc.CHANCE_UMFRAGE and f in _V.F) else (1.0 if lp >= 61 else 0.3)   # 242 b
+            gewinn += _ch_amt * kopf_risiko * 50 * (3 if _V.CH[f]["typ"] == "Egoist" else tg[1])
         verlust = 0.0
         if f in koal:
             verlust = sum(GEWICHT_R[r] for r, h in halter.items() if h == f) * 5 * tg[1] + _wille(f, kopf)
@@ -887,6 +908,7 @@ def misstrauen(s):
     if getattr(s, "chroniken", None) is not None: s.chroniken["Regierungen"].append((s.datum.isoformat(), r["kopf"], tuple(r["combo"])))
     return True
 
+@_mit_regeln
 def woche(s, neuwahl):
     """Takt, Abstimmung, Erholung, Austritt, Bestätigung. neuwahl(s) wird bei Scheitern aufgerufen."""
     if not s.regierung.get("koalition") or s.regierung.get("uebergang") or s.regierung.get("geschaeftsfuehrend"): return

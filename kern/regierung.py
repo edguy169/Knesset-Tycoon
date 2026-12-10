@@ -120,7 +120,21 @@ def bilden(seed, s=None):
 import os as _os
 AUS_REG = set((_os.environ.get("KT_AUS") or "").split(","))
 
-def neue_fraktion(f, partei, liste, position, stufen, typ, ziel, chef, waehler_mix, mutter=None, streit=None):
+# 242 c (Folgeauftrag 2 zu v29, Punkt 1c, Prüfung Doc gegen Code v1 Zeile 10). Neue Fraktionen bekommen ihre Bedingungen, Wünsche und
+# Prioritäten mit denselben Regeln wie die Fraktionen zum Start (REGELN, darin --zwei, zwei Bedingungen). Vorher lief das zur Laufzeit
+# ohne die Kommandozeile, also höchstens eine Bedingung. Schalter KT_AN=bed_zwei (nach Messung Standard)
+BED_ZWEI = "bed_zwei" in (_osr.environ.get("KT_AN") or "").split(",")
+class mit_regeln:
+    """Setzt die Kommandozeile des Verhandlungstests für die Dauer eines Blocks auf die Regeln (wie in bilden)."""
+    def __init__(self, an=True): self.an = an
+    def __enter__(self):
+        self.alt = sys.argv
+        if self.an: sys.argv = ["vtest.py", "1"] + REGELN
+    def __exit__(self, *x): sys.argv = self.alt
+
+def neue_fraktion(*a, **k):
+    with mit_regeln(BED_ZWEI): return _neue_fraktion(*a, **k)
+def _neue_fraktion(f, partei, liste, position, stufen, typ, ziel, chef, waehler_mix, mutter=None, streit=None):
     """Eine neue Partei kommt in die Verhandlungen (Dynamisches Parteiensystem). waehler_mix: Milieu -> Anteil an ihren Wählern."""
     A = sys.modules["abgeleitet"]; V = _V
     A.D["POS"][partei] = dict(position); A.D["ST"][partei] = dict(stufen); A.D["TYP"][partei] = typ; A.D["ZIEL"][partei] = list(ziel)

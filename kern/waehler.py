@@ -266,7 +266,7 @@ import os as _osw
 WIRK_SD = float(_osw.environ.get("KT_WIRK_SD", "1.6"))   # Unsicherheit der Wähler an der Hürde in Punkten (S, Vorschlag vom 5. Dezember 2026,
 # Entscheidung offen, vorher 1 Punkt). Wie bei den Parteien die Bewegung bis zur Wahl, nicht nur der Messfehler. Mit 1 Punkt kippt eine
 # Partei bei 4 % von selbst auf 3,5 oder 4,3 %, Meretz scheiterte 2015 in 15 von 36 Läufen
-AMT_ZWISCHEN = 0.5   # (S, Entscheidung vom 5. Dezember 2026) zwischen den Wahlen gilt der Bonus für das Amt zur Hälfte, im Wahlkampf voll.
+AMT_ZWISCHEN = float(os.environ.get("KT_AMT_ZWISCHEN", "0.5"))   # Messwert KT_AMT_ZWISCHEN (Folgeauftrag 2 zu v29, 3d, Doc ohne 33 ist 0). (S, Vorschlag vom 5. Dezember 2026, Eintrag 33, eine Entscheidung von Pascal ist nicht belegt) zwischen den Wahlen gilt der Bonus für das Amt zur Hälfte, im Wahlkampf voll.
                      # Geeicht an den Umfragen 2016 bis 2018, Likud im Mittel etwa 26 Sitze bei 30 Sitzen in der Wahl 2015 (Ü)
 AMT_AKTIV = [True]   # v338 (Befund 117, Entscheidung 4.12.) strategisch gewählt wird nur im Wahlkampf, vom Spielkern gesetzt
 AMT_START = []

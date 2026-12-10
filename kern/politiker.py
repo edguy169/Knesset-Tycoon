@@ -1194,10 +1194,41 @@ def _probe_aus(name):
     A.wr_leeren()
 W.PROBE_AN[0] = _probe_an; W.PROBE_AUS[0] = _probe_aus
 
+# 242 d (Folgeauftrag 2 zu v29, Punkt 1d, Prüfung Doc gegen Code v1 Zeile 24, Widerspruch zwischen Doc und Code). Lücke nach dem Doc
+# (Neugründung aus einem Milieu). Je Milieu und Anteil die Wähler ohne Partei in ihren Schmerzgrenzen, die deshalb zu Hause bleiben,
+# umgerechnet in Sitze (Wähler mit ihrer Beteiligung gegen alle Wähler), nahe Gruppen zählen zusammen, andere Anteile desselben Milieus
+# und Milieus mit Verhältnis +1 oder +2, wenn ihre Mitten in den Schmerzgrenzen der jeweils anderen Gruppe liegen (Kern- und
+# Nebenachsen nach Anteil, Randachse ohne Grenze). Vorher Gewicht der Gruppe an allen Wahlberechtigten und Spannen statt Schmerzgrenzen.
+# Schalter KT_AN=luecke_doc (nach Messung Standard)
+LUECKE_DOC = "luecke_doc" in _AN
+def _in_schmerz(m, a, pos):
+    import kern.modell as _MMl
+    mi = _mitte(m)
+    for ax in "SNRWF":
+        st = _stufe_milieu(m, ax); st_ = "kern" if st == 30 else ("neben" if st == 15 else None)
+        if st_ and abs(pos[ax] - mi[ax]) > _MMl.SCHMERZ[st_][a]: return False
+    return True
+def nahe_gruppen(g0):
+    m0, a0 = g0
+    out = []
+    for (m, a) in W.GRUPPEN:
+        if m == m0: out.append((m, a)); continue
+        if A.REL[m0].get(m, 0) < 1: continue
+        if _in_schmerz(m0, a0, _mitte(m)) and _in_schmerz(m, a, _mitte(m0)): out.append((m, a))
+    return out
+
 def luecke(s):
     """Je Gruppe der Anteil der Wähler, für den keine Partei in den Schmerzgrenzen liegt, in Sitzen (Übergang: Gewicht der Gruppe im Land)."""
     V = W.V; ok = V["ok"]; wts = V["wts"]; out = {}
     tot = sum(R["wb"] for R in W.M.D["regionen"].values())
+    if LUECKE_DOC:
+        D = W.M.D; bet = D["beteiligung"]
+        gw = {(m, a): sum(R["wb"] * R["anteile"][m] for R in D["regionen"].values()) * D["anteile"][m][a] for (m, a) in W.GRUPPEN}
+        waehler = sum(gw[g] * bet[g[0]].get(g[1], 1.0) for g in gw) or 1.0
+        for g, (m, a) in enumerate(W.GRUPPEN):
+            keiner = float(((~ok[g].any(0)) * wts[g]).sum())
+            out[(m, a)] = keiner * gw[(m, a)] * bet[m].get(a, 1.0) / waehler * 120
+        return out
     for g, (m, a) in enumerate(W.GRUPPEN):
         keiner = float(((~ok[g].any(0)) * wts[g]).sum())
         wb = sum(R["wb"] * R["anteile"][m] for R in W.M.D["regionen"].values()) * W.M.D["anteile"][m][a]
@@ -1288,6 +1319,7 @@ def _chance_reg_neu(s, p):
         if not f or not _V.SITZE.get(f) or q == p.get("partei"): continue
         d = sum(abs(A.POS[q][a] - p["pos"][a]) for a in "SNRWF")
         if best is None or d < best[0]: best = (d, q)
+    if best and CHANCE_UMFRAGE: return _chance_reg(s, best[1])   # 242 b, wie die nächste Partei, ohne Deckel
     return min(0.5, _chance_reg(s, best[1])) if best else 0.2
 
 def gruend_wert(p):
@@ -1415,10 +1447,13 @@ def gruendung_luecke(s, rnd):
     m0, a0 = max(lu, key=lambda k: lu[k])
     nah = [m for m in W.M.D["spannen"] if m == m0 or (A.REL[m0].get(m, 0) >= 1 and _in_spanne(m0, _mitte(m)) and _in_spanne(m, _mitte(m0)))]
     sitze = sum(v for (m, a), v in lu.items() if m in nah)
+    if LUECKE_DOC:   # 242 d, nahe Gruppen je Milieu und Anteil
+        ng = nahe_gruppen((m0, a0)); nah = sorted({m for m, a in ng})
+        sitze = sum(lu.get(g, 0.0) for g in ng)
     if sitze < 4: return
     p_jahr = min(0.75, 0.25 * sitze / 4)
     if rnd.random() >= 1 - (1 - p_jahr) ** (1 / 52): return   # v338 (Lücke 124) je Woche
-    w = {m: sum(v for (x, a), v in lu.items() if x == m) for m in nah}; tot = sum(w.values()) or 1
+    w = {m: sum(v for (x, a), v in lu.items() if x == m and (not LUECKE_DOC or (x, a) in ng)) for m in nah}; tot = sum(w.values()) or 1
     pos = {ax: sum(w[m] * _mitte(m)[ax] for m in nah) / tot for ax in "SNRWF"}
     kand = [q for q in aktive(s) if q["partei"] is None and q["bek"] >= 40 and q["milieu"] in nah]
     if not kand:
@@ -1583,9 +1618,57 @@ INHALT_TYP = {"Loyalist": 1, "Karrierist": 0.5, "Egoist": 0.5, "Überzeugter": 2
 AMT_TYP = {"Loyalist": 1, "Karrierist": 2, "Egoist": 1.5, "Überzeugter": 0.5, "Volkstribun": 0.5, "Strippenzieher": 1.5}
 STUFE_W = {30: 3, 15: 2, 5: 1}
 
+# 242 b (Folgeauftrag 2 zu v29, Punkt 1b, Prüfung Doc gegen Code v1 Zeile 2, Widerspruch zwischen Doc und Code). Chance zu regieren
+# nach dem Doc (Summe beim Beitritt, Zeile Chance zu regieren). Die Chance aus dem Messfehler der Umfrage wie bei der Hürde, dass die
+# Parteien in der ersten Wahl eines Kandidaten zusammen auf 61 Sitze kommen. Sie gilt für seine eigene Partei und jede Partei in seiner
+# ersten Wahl, wer in beiden steht, zählt beide zusammen (höchstens 1). Erste Wahl (Ü) heißt, nach der öffentlichen Schätzung
+# (milieus.koalition_wahrscheinlich, wie bei der erwarteten Koalition 68) geht sie eher in seine Regierung als nicht. Sitze aus der
+# letzten öffentlichen Umfrage, nach einer Wahl bis zur Regierung aus dem Ergebnis. Dieselbe Rechnung gilt beim Anwerben, beim
+# Beitritt, bei Gründungen (Aussicht als Chef, 239) und im Neuwahlanreiz (dort mit den eigenen erwarteten Sitzen). Vorher feste
+# Stufen 1, 0,5 und 0,2. Schalter KT_AN=chance_umfrage (nach Messung Standard)
+CHANCE_UMFRAGE = "chance_umfrage" in _AN
+_CR_CACHE = {}
+def sitze_fraktionen(s):
+    """Sitze je Fraktion aus der letzten öffentlichen Umfrage, nach einer Wahl bis zur Regierung aus dem Ergebnis."""
+    if not s.regierung.get("koalition") and getattr(s, "sitze", None):
+        out = {}
+        for L, n in s.sitze.items():
+            f = FRAKTION_DER_LISTE.get(L)
+            if f: out[f] = out.get(f, 0) + n
+        if out: return out
+    out = {}
+    for p, n in (getattr(s, "umfrage_partei_sitze", None) or {}).items():
+        f = FRAKTION_DER_PARTEI.get(p)
+        if f: out[f] = out.get(f, 0) + n
+    return out
+def _erste_wahl(s, f, k):
+    if f == k: return True
+    from . import milieus as _MIc
+    return _MIc.koalition_wahrscheinlich(s, f, k) > 0.5
+def chance_kandidat(s, k, sitze_f=None):
+    """Chance, dass die Parteien in der ersten Wahl des Kandidaten k auf 61 Sitze kommen (Messfehler wie bei der Hürde, 1.000 Befragte,
+    Bewegung bis zur Wahl 1,3 Punkte)."""
+    import math
+    sitze_f = sitze_fraktionen(s) if sitze_f is None else sitze_f
+    S = sum(n for f, n in sitze_f.items() if f in _V.F and _erste_wahl(s, f, k))
+    P = max(1e-6, min(1 - 1e-6, S / 120.0))
+    sd = 1.2 * math.hypot(100 * 1.4 * math.sqrt(P * (1 - P) / 1000), 1.3)
+    return 0.5 * (1 + math.erf((S - 60.5) / (sd * math.sqrt(2))))
+def chance_regieren(s, f, sitze_f=None):
+    """Chance der Fraktion f zu regieren, Summe über die Kandidaten, in deren erster Wahl sie steht, höchstens 1."""
+    if f is None or not _V.KANDIDAT: return 0.2
+    key = (s.datum, f, None if sitze_f is None else tuple(sorted(sitze_f.items())))
+    if key in _CR_CACHE: return _CR_CACHE[key]
+    if len(_CR_CACHE) > 5000: _CR_CACHE.clear()
+    sf = sitze_fraktionen(s) if sitze_f is None else sitze_f
+    x = min(1.0, sum(chance_kandidat(s, k, sf) for k in _V.KANDIDAT if f in _V.F and _erste_wahl(s, f, k)))
+    _CR_CACHE[key] = x
+    return x
+
 def _chance_reg(s, partei):
-    """Ü: Partei des Ministerpräsidenten 1, Kandidat oder sein Lager 0,5, sonst 0,2 (S)."""
+    """Ü: Partei des Ministerpräsidenten 1, Kandidat oder sein Lager 0,5, sonst 0,2 (S). Mit 242 b aus der Umfrage."""
     f = FRAKTION_DER_PARTEI.get(partei)
+    if CHANCE_UMFRAGE and f in _V.F: return chance_regieren(s, f)
     koal = s.regierung.get("koalition") or ()
     if f and koal and f == koal[0]: return 1.0
     if f and (f in _V.KANDIDAT or any(_V.LAGER.get((f, k)) for k in _V.KANDIDAT)): return 0.5
