@@ -121,7 +121,7 @@ Feste Tests 12 von 12 grün (uebergabe/daten/feste_v260). Dauer 1159 s.
 | Listen mit Sitzen je Wahl, Mitte (Spanne) | 11 (8 bis 13) | 11 (8 bis 14) | 11 (8 bis 14) | 11 (8 bis 15) | etwa 10 bis 13 |
 | neue Parteien je Lauf (Gründung und Abspaltung) | 3,1 | 5,6 | 2,7 | 5,5 | echt 2015 bis 2026 etwa 15 |
 | gegründete, nach der zweiten Wahl weg | 28 % | 23 % | 26 % | 23 % | etwa die Hälfte |
-| Abspaltungen, nach der zweiten Wahl weg | 12 % | 37 % | 22 % | 51 % | etwa die Hälfte |
+| Abspaltungen, nach der zweiten Wahl weg | 12 % | 37 % | 20 % | 50 % | etwa die Hälfte |
 | Block der Startwahl | ok | ok | ok | ok | fest |
 
 Gegenproben zu Schritt 1. Gantz gründet jetzt in allen Läufen (ok). Die Knesset hat je Wahl 8 bis 15 Listen (ok, eine Wahl mit 15). Es entstehen nicht zu viele Parteien, 5,5 je Lauf sind weniger als echt (Gesher, Hosen L'Yisrael, Neue Rechte, Telem, Demokratisches Israel, Derech Eretz, Neue Hoffnung, Tnufa, die Israelis, Neue Wirtschaftspartei, Yashar, die Reservisten und weitere, etwa 15). Abspaltungen verschwinden zur Hälfte (ok), Gründungen nur zu einem Viertel. Die Startwahl ist unverändert. Gantz behält seine Bekanntheit bis 2019 (Probe Lauf 3, 90). Personenparteien entstehen nicht übermäßig, aber an falscher Stelle, siehe unten.
@@ -142,3 +142,28 @@ Nachgerechnet in Lauf 0 und 1 (Einzelläufe, Chronik). Danon tritt im Juni 2015 
 Eichung an den Gründungsbedingungen (Auftrag, Punkt 1). Die Zahl ist nicht zu hoch, die Gründungen treffen aber die falschen Köpfe. Echt gründeten Gantz (90), Barak (95), Ya'alon (85), Levy-Abekasis (55), Huldai (65), Shelah (35), echt nicht Danon (55), Regev (70), Barkat (65), Hotovely (55). An der Bekanntheit allein lässt sich das nicht trennen, Levy-Abekasis und Danon stehen beide bei 55. Gemessen wird trotzdem die alte Schwelle 60 (GRUEND_BEK, S, Entscheidung offen seit 5. Dezember), Messwert KT_GRUEND_BEK, v263.
 
 Neue Frage EJ (Folge von 236). Personenparteien aus dem Likud ziehen den Likud 2022 und 2026 aus dem Band. Vorschlag, wie zuvor nur messen (v263), danach je nach Ergebnis Eichung an der Schwelle oder an der Neigung zur Gründung je Typ (NEIGUNG, S).
+
+## Schritt 3, Problemliste (Rotation, Wahlen 2019 bis 2022, Ben Gvir), Stand v260
+
+### Rotation und Wahlen 2019 bis 2022
+
+Nachgerechnet in Lauf 5 (Einzellauf mit Chronik). An der Wahl im November 2019 hat der Likud 29 Sitze, Kulanu und Yachad 15, die Liste von Bennett mit Tkuma, Jüdischem Heim und Otzma 10, Shas 7, UTJ 6. Das sind 67 Sitze rechts, ohne Yisrael Beiteinu. Gebildet wird beim ersten Versuch eine Regierung Likud, Kulanu, Yachad, Gantz und Yesh Atid (64). Gantz ist dort nötig, verlangt aber keine Rotation, weil der Likud genug andere Wege zur Mehrheit hat. Echt hatte das rechte Lager im April 2019 ohne Yisrael Beiteinu 60 Sitze, weil die Neue Rechte (3,22 %) und Zehut (2,74 %) an der Hürde scheiterten und Kulanu auf 4 Sitze fiel.
+
+| Lage nach der ersten Wahl 2019 (v260, 33 Läufe mit Wahl 2019) | Läufe |
+| --- | --- |
+| Regierung beim ersten Versuch | 23 |
+| Regierung erst nach mehreren Versuchen | 9 |
+| keine Regierung bis zur nächsten Wahl | 1 |
+
+Ursache wie in Bericht v26, das Patt fehlt, weil rechts zu viel übrig bleibt. Die Teile davon stehen schon in der Problemliste, Kulanu zu stark (2, an der ersten Wahl 2019 Mitte 6,7 % statt 3,5 %) und Partei Bennett zu stark (24, 7,7 % statt 3,22 %). Ohne Patt keine Rotation, beide Punkte hängen daran. Kein Widerspruch zwischen Doc und Code gefunden, die Rotation wird angeboten, wenn der Partner ohne sie nicht verzichtbar ist (vtest.zugestehen), und das ist er selten.
+
+### Aufstieg von Ben Gvir und Otzma
+
+| Sitze von Otzma (Anteil auf gemeinsamen Listen nach Köpfen) | 2019a | 2021 | 2022 | 2026 |
+| --- | --- | --- | --- | --- |
+| v253, Mittel | 0,9 | 1,8 | 2,0 | 3,1 |
+| v260, Mittel | 0,7 | 1,1 | 1,7 | 2,4 |
+| v260, Läufe mit 4 und mehr | 0 | 1 | 5 | 8 |
+| echt | 0 | 1 (Ben Gvir auf der Liste des Religiösen Zionismus) | 6 | 8 bis 9 in Umfragen |
+
+Bis 2021 stimmt das Spiel mit echt überein, der Aufstieg danach fehlt. Echt wuchs Otzma aus zwei Gründen. Erstens vermittelte Netanyahu 2019 und 2021 gemeinsame Listen, damit keine rechten Stimmen an der Hürde verfallen (im Spiel gibt es dafür den Verzicht gegen eine Zusage, in Lauf 1 verzichtet Otzma 2019 gegen eine Zusage des Likud). Zweitens wurde Ben Gvir nach den Unruhen in den gemischten Städten im Mai 2021 und durch seine Auftritte in den Medien landesweit bekannt. Im Spiel bleibt seine Bekanntheit niedrig, in Lauf 1 macht er erst 2025 PR-Aktionen, in Lauf 5 wechselt er 2020 im Groll zum Jüdischen Heim. Die Unruhen im Spiel treffen fast nur arabische Bürger (68 von 72 in 36 Läufen) und wirken nicht auf die Bekanntheit eines Volkstribuns. Frage EK im Abschnitt Fragen.
