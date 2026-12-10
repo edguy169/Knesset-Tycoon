@@ -544,7 +544,8 @@
    "W": 25.0,
    "F": -30.0
   },
-  "spitzenamt": "Finanzen"
+  "spitzenamt": "Finanzen",
+  "ruhe": 60.0
  },
  {
   "name": "Ofer Shelah",
@@ -985,7 +986,8 @@
    "W": 25.0,
    "F": 60.0
   },
-  "spitzenamt": "Außen"
+  "spitzenamt": "Außen",
+  "ruhe": 65.0
  },
  {
   "name": "Orly Levy",

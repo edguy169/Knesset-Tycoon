@@ -3113,3 +3113,33 @@ Abschnitt Ablauf vor jeder Wahl, Tabelle. Zeile „16 Wochen vor der Wahl | Erei
 In 192 „bis 2 Wochen vor dem Ereignis Listen“ ersetzen durch „bis 8 Wochen vor dem Ereignis Listen, etwa 15 Wochen vor der Wahl, wie Gantz (27. Dezember 2018), Bennett (29. Dezember 2018) und Sa'ar (8. Dezember 2020)“.
 
 Mitgezogen. Was am Ereignis Listen hängt, bleibt dort (Auflösung schwacher Parteien, Abrechnung des Verdrusses, Liste und Spitze fest, keine Herausforderung danach, Anwerben in den 26 Wochen davor, Gründungsfenster bis dahin). Erweiterung der Regierung und neue Gesetze enden jetzt am Stichtag (14 Wochen) statt am Ereignis Listen (vorher 16 Wochen). Grund, sonst liefe die Gesetzgebung 9 Wochen länger in den Wahlkampf, und der Stichtag ist echt der Beginn des Wahlkampfs. Die Hochrechnung beim Ereignis Listen rechnet keinen Rest des Bonus für das Amt mehr hoch (AMT_REST 0 statt 0,5), weil die Umfrage im Wahlkampf den Bonus schon voll zeigt. Kommunal bleibt das Ereignis Listen bei 16 Wochen, die Entscheidung gilt für die Knesset (Frage EM). Code kern/politiker.py (LISTEN_WOCHEN, STICHTAG_WOCHEN, GRUEND_SPAET, listen_fest, Herausforderung, Anwerben), kern/spiel.py, kern/wahlkampf.py (listen_abgleichen), kern/koalition.py, kern/vt/block3.py (AMT_REST).
+
+## Sammelentscheidung vom 10. Dezember 2026 (Folgeauftrag 2 zu v29, Punkt 2, Pascal)
+
+Nach der Prüfung Doc gegen Code v1 (uebergabe/Pruefung Doc gegen Code v1.md, Stand 7587381) gilt alles mit Urteil 3, was an diesem Tag im Standard läuft, als entschieden. Die offenen Überschriften der folgenden Einträge lauten damit „entschieden (Sammelentscheidung vom 10. Dezember 2026)“, Werte und Regeln bleiben wie im Standard.
+
+| Zeile der Prüfung | Eintrag in doc_aenderungen | Inhalt |
+| --- | --- | --- |
+| 7 | 41, 50 | fremd ist auch, wer der andere Kandidat ist oder ihm nach Beziehungswert näher steht (Regierungswille, Abzug bei Anklage) |
+| 9 | 65, 74 | Flügel je Milieu, Bindung je Anteil und Flügel (Zelle) |
+| 11 | 67 Punkt 1 | 10 Punkte Spielraum an den Rändern der Spanne bei der Gründung durch Parteilose |
+| 12 | ohne Eintrag (Befund 98) | Innere Spannung nur aus frischem Ärger der letzten 3 Monate, bei arabischen Bürgern der Anstieg der Bedrohung (0,5 je Punkt). Doc-Text, Abschnitt Innere Spannung, „Bei arabischen Bürgern kommt die Bedrohung aus Judäa und Samaria minus 35 dazu“ ersetzen durch „Es zählt der Ärger der letzten 3 Monate. Bei arabischen Bürgern kommt der Anstieg der Bedrohung aus Judäa und Samaria dazu, 0,5 je Punkt (S)“ |
+| 13 | 60 | eine Anschlagswelle stapelt sich auch in der Sicherheitslage nicht |
+| 14 | 45 | Stimmen für eine gescheiterte Liste bauen keine Bindung auf |
+| 15 | 35 | Messfehler der Wirksamkeit 1,6 statt 1 Punkt |
+| 16 | 31 | Bewegung je Partei aus ihren öffentlichen Umfragen |
+| 17 | 61 | Gegenangebote nur so hoch wie nötig |
+| 18 | 56 | beim Verzicht gegen Zusage rechnet der Gebende mit |
+| 19 | 138 | Verlust im Neuwahlanreiz mit dem Wunschwert der Ressorts |
+| 20 | 117 | Groll der Gruppen gegen Tolerierer |
+| 21 | 77 | Flügel verschieben sich |
+| 22 | 34 | Austritt, wer gründen kann, wägt die Alternative gegen die eigene Partei ab (seit 239 gegen den Wert der eigenen Partei nach dem Doc) |
+| 23 | 155 | Ruhewert Lapid 60. Steht jetzt in den Startdaten (daten/politiker_2015.json, Feld ruhe, ebenso Lieberman 65), im Code nur noch der Messwert KT_LAPID. Doc-Text, Startdaten Personen 2015, Spalte Ruhewert, Lapid 60, Lieberman 65 |
+| 25 | ohne Eintrag (Lücke 124) | Rauswurf jede Woche geprüft, die Chance je 4 Wochen umgerechnet |
+| 26 | ohne Eintrag | Neugründung aus einem Milieu, Typ Personen nur ab Bekanntheit 60, sonst Protest (S) |
+| 28 | 116 Punkt T | Groll gegen den Chef nach einer verlorenen Herausforderung führt allein nicht zum Austritt |
+| 29 | 139 zweiter Satz | der Entschluss zur Gründung verteilt sich auf die Wochen bis zum Ereignis Listen |
+| 30 | ohne Eintrag | Werte aus dem Verhandlungstest, 5 % je Stufe Abneigung (ALPHA), Konsensgesetze ab 75 % der Sitze, Groll der Übergangenen im Test |
+| 32 | 75, 232 | Tolerierer brechen mit halber Stärke, ihre Sitze zählen in der Mehrheit der übrigen Partner voll |
+
+Ausgenommen und eigens behandelt (Folgeauftrag 2 zu v29, Punkt 3). Zeile 27 (Tkuma, 62 gilt), Zeile 8 (68, wird zerlegt), Zeile 6 (43, Rettung an der Hürde, wird gemessen), Zeile 5 (33, Bonus für das Amt zwischen den Wahlen), Zeile 31 (169, Typ von Marzel und Gopstein), Zeilen 3 und 4 (Schwelle der Bekanntheit, Chance der Gründung nach Wert, Eintrag 39 und 123, entschieden in 239 d).
