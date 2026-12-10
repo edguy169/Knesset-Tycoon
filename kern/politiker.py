@@ -49,6 +49,9 @@ def neu(s):
     s.politiker = json.load(open(os.path.join(_DATEN, "politiker_2015.json"), encoding="utf-8"))
     for p in s.politiker:
         p["status"] = "ruhestand" if "Ruhestand" in p["name"] else "aktiv"; p["amt"] = None; p["chef"] = "Chef" in p["posten"] or "Ministerpräsident" in p["posten"]
+        # 237 frühere Generalstabschefs mit Bekanntheit mindestens 90 (Ü, Gantz lag im November 2015 im Zweikampf mit Netanyahu bei 44 %,
+        # im Dezember 2018 nannten ihn 39 % der jüdischen Israelis als Wunsch für das Amt, Quellen im Bericht v29)
+        if SPITZEN_BEK and "Generalstabschef" in (p.get("spitzenamt") or ""): p["bek"] = max(p["bek"], 90)
         p["max_bek"] = p["bek"]; p["groll_partei"] = {}; p["groll_person"] = {}; p["fraktion"] = FRAKTION_DER_PARTEI.get(p["partei"])
         p["rueckhalt_plus"] = float(p.get("rueckhalt", p["bel"])) - float(p["bel"])   # 199 (DA), Abstand des Rückhalts in der eigenen Partei zur Beliebtheit
         # 163 (BT, von Pascal entschieden). Wer Wahlen zur Knesset ablehnt, tritt keiner Partei bei, lässt sich nicht anwerben und
@@ -391,7 +394,10 @@ def woche(s, rnd):
         og = obergrenze(p); b = p["bek"]
         cen = (getattr(s, "fin", {}).get(p["partei"]) or {}).get("center", 0) if p["partei"] else 0
         bek_wochen(p, 1 + 0.25 * cen, rnd)   # v338 (Lücken 65, 143, 161) Center, jede Woche zählt wie 1,25 oder 1,5 Wochen
-        if b > og and rnd.random() < 2 / 52 and b - 1 >= 0.8 * p["max_bek"]: p["bek"] -= 1
+        # 237 (Entscheidung von Pascal im Folgeauftrag zu v28, Punkt 2). Wer eines der höchsten Ämter innehatte (Ministerpräsident, Präsident,
+        # Generalstabschef, Verteidigung, Finanzen, Äußeres), behält seinen Höchstwert der Bekanntheit. Messschalter KT_AUS=spitzen_bek
+        if p.get("amt") in SPITZENAEMTER or p.get("herkunft") == "Generalstab": p["spitzenamt"] = p.get("spitzenamt") or p.get("amt") or "Generalstabschef"
+        if b > og and rnd.random() < 2 / 52 and b - 1 >= 0.8 * p["max_bek"] and not (SPITZEN_BEK and p.get("spitzenamt")): p["bek"] -= 1
         p["max_bek"] = max(p["max_bek"], p["bek"])
         # Abbau: Partei −5 je 4 Wochen (pragmatisch doppelt, kompromisslos halb), Personen −0,5 nach nachtragend
         fa = {"pragmatisch": 2, "prinzipientreu": 1, "kompromisslos": .5}[p["anteil"]]
@@ -1171,10 +1177,15 @@ AEMTERGEWICHT = {"Karrierist": 1.5, "Egoist": 1.5, "Strippenzieher": 1.5}
 def zu_viele_parteien():
     """v338 (Lücke 104) höchstens 20 Parteien gleichzeitig (ruhende zählen nicht)."""
     from . import buendnis
-    # Frage EF (Folgeauftrag zu v27, Schritt 2, Messwert KT_PARTEIEN_MAX, Standard 20 wie im Doc, Abschnitt Dynamisches Parteiensystem)
+    # 236 (Entscheidung von Pascal im Folgeauftrag zu v28, Punkt 1). Keine Grenze mehr, schwache Parteien lösen sich über den vorhandenen
+    # Mechanismus auf. Die alte Grenze von 20 nur noch zum Messen mit KT_AN=partei_grenze (Messwert KT_PARTEIEN_MAX)
+    if not PARTEI_GRENZE: return False
     return len([p for p in W.PARTEIEN if p not in buendnis.RUHEND]) >= PARTEIEN_MAX
 import os as _os_pm
 PARTEIEN_MAX = int(_os_pm.environ.get("KT_PARTEIEN_MAX", "20"))
+PARTEI_GRENZE = "partei_grenze" in (_os_pm.environ.get("KT_AN") or "").split(",")
+SPITZEN_BEK = "spitzen_bek" not in (_os_pm.environ.get("KT_AUS") or "").split(",")   # 237
+SPITZENAEMTER = ("Ministerpräsident", "Wechsel-Ministerpräsident", "Staatspräsident", "Verteidigung", "Finanzen", "Außen")
 _ZIELE_TOL = "ziele_toleranz" in (_os_pm.environ.get("KT_AN") or "").split(",")
 
 GRUEND_BEK = 40   # (S, Vorschlag vom 5. Dezember 2026, Entscheidung offen, vorher 60) Bekanntheit, ab der ein Parteiloser gründen kann
@@ -1244,7 +1255,7 @@ def gruendungen(s, rnd):
     t = s.termine.get("knesset")
     if not t or (t - s.datum).days > 365: return                     # letztes Jahr vor einer Wahl oder vorgezogene Neuwahl
     if getattr(s, "gruendung_termin", None) != t: s.gruendung_termin = t; s.gruendungen = 0
-    if getattr(s, "gruendungen", 0) >= 2 or zu_viele_parteien(): return
+    if (PARTEI_GRENZE and getattr(s, "gruendungen", 0) >= 2) or zu_viele_parteien(): return   # 236, Grenze je Legislatur nur mit KT_AN=partei_grenze
     if listen_fest(s): return
     for p in sorted([p for p in aktive(s) if p["partei"] is None and p["bek"] >= GRUEND_BEK and p["typ"] != "Loyalist" and p["amt"] is None], key=lambda p: -p["bek"]):
         drin = [m for m in W.M.D["spannen"] if all(W.M.D["spannen"][m][ax][0] - SPANNE_TOL <= p["pos"][ax] <= W.M.D["spannen"][m][ax][1] + SPANNE_TOL for ax in "SNRWF")]
@@ -1307,7 +1318,7 @@ def gruendung_luecke(s, rnd):
     t = s.termine.get("knesset")
     if not t or (t - s.datum).days > 365: return
     if getattr(s, "gruendung_termin", None) != t: s.gruendung_termin = t; s.gruendungen = 0
-    if getattr(s, "gruendungen", 0) >= 2 or zu_viele_parteien(): return
+    if (PARTEI_GRENZE and getattr(s, "gruendungen", 0) >= 2) or zu_viele_parteien(): return   # 236, Grenze je Legislatur nur mit KT_AN=partei_grenze
     if listen_fest(s): return
     lu = {k: v for k, v in luecke(s).items() if k[1] in ("prag", "prinz", "kompr")}
     if not lu: return

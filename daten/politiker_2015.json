@@ -18,7 +18,8 @@
    "R": 10.0,
    "W": 55.0,
    "F": 45.0
-  }
+  },
+  "spitzenamt": "Ministerpräsident"
  },
  {
   "name": "Moshe Ya'alon",
@@ -38,7 +39,8 @@
    "R": -30.0,
    "W": 35.0,
    "F": -20.0
-  }
+  },
+  "spitzenamt": "Generalstabschef, Verteidigung"
  },
  {
   "name": "Tzipi Hotovely",
@@ -78,7 +80,8 @@
    "R": 10.0,
    "W": 40.0,
    "F": 30.0
-  }
+  },
+  "spitzenamt": "Finanzen, Außen"
  },
  {
   "name": "Gilad Erdan",
@@ -138,7 +141,8 @@
    "R": -20.0,
    "W": 60.0,
    "F": 20.0
-  }
+  },
+  "spitzenamt": "Finanzen"
  },
  {
   "name": "Miri Regev",
@@ -378,7 +382,8 @@
    "R": -40.0,
    "W": -60.0,
    "F": -40.0
-  }
+  },
+  "spitzenamt": "Verteidigung"
  },
  {
   "name": "Eitan Cabel",
@@ -538,7 +543,8 @@
    "R": -65.0,
    "W": 25.0,
    "F": -30.0
-  }
+  },
+  "spitzenamt": "Finanzen"
  },
  {
   "name": "Ofer Shelah",
@@ -978,7 +984,8 @@
    "R": -70.0,
    "W": 25.0,
    "F": 60.0
-  }
+  },
+  "spitzenamt": "Außen"
  },
  {
   "name": "Orly Levy",
@@ -1098,7 +1105,8 @@
    "R": -60.0,
    "W": -10.0,
    "F": -65.0
-  }
+  },
+  "spitzenamt": "Außen"
  },
  {
   "name": "Yoel Hasson",
@@ -1499,7 +1507,8 @@
    "R": 10.0,
    "W": 20.0,
    "F": 0.0
-  }
+  },
+  "spitzenamt": "Staatspräsident"
  },
  {
   "name": "Gabi Ashkenazi",
@@ -1519,7 +1528,8 @@
    "R": -40.0,
    "W": 20.0,
    "F": -20.0
-  }
+  },
+  "spitzenamt": "Generalstabschef"
  },
  {
   "name": "Benny Gantz",
@@ -1540,7 +1550,8 @@
    "W": 10.0,
    "F": -30.0
   },
-  "abkuehlung": "2018-02-16"
+  "abkuehlung": "2018-02-16",
+  "spitzenamt": "Generalstabschef"
  },
  {
   "name": "Ehud Barak",
@@ -1560,7 +1571,8 @@
    "R": -60.0,
    "W": 30.0,
    "F": -40.0
-  }
+  },
+  "spitzenamt": "Ministerpräsident, Generalstabschef, Verteidigung, Außen"
  },
  {
   "name": "Avi Nissenkorn",
@@ -1640,6 +1652,7 @@
    "R": -50.0,
    "W": 0.0,
    "F": -40.0
-  }
+  },
+  "spitzenamt": "Ministerpräsident, Staatspräsident"
  }
 ]

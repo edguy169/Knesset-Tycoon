@@ -265,7 +265,8 @@ def quereinsteiger(s, rnd):
         if rnd.random() < 2 / 3: _neuer(s, rnd, rnd.choice(["Säkulares Zentrum", "Säkulare Peripherie", "Traditionelle"]), "Generalstab")
 
 MIND = {"Armee": 50, "Medien": 35, "Wirtschaft": 40, "Generalstab": 55, None: 21, "Bedarf": 18}
-BEK = {"Armee": (30, 60), "Medien": (40, 80), "Wirtschaft": (20, 50), "Generalstab": (70, 80), None: (1, 10), "Bedarf": (1, 10)}
+# 237 Generalstabschef Bekanntheit 85 bis 95 statt 70 bis 80 (Ü, Folgeauftrag zu v28, Quelle im Bericht v29)
+BEK = {"Armee": (30, 60), "Medien": (40, 80), "Wirtschaft": (20, 50), "Generalstab": (85, 95), None: (1, 10), "Bedarf": (1, 10)}
 
 def _neuer(s, rnd, m, herkunft):
     from .politiker import TYP_ANTEIL, NACHTR_TYP, LANG
