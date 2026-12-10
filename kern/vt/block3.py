@@ -17,9 +17,10 @@ if "--wahl" not in sys.argv:
     # Jüdisches Heim (18) geteilt nach dem Wähleranteil aus dem Doc (kern/waehler.py WAEHLER_ANTEIL, Jüdisches Heim 2,87 und Tkuma 2,65,
     # Entscheidung vom 4. Dezember 2026), also 9,36 und 8,64. Vorher nach den Sitzen der Liste 6 zu 2 (13,5 und 4,5), das war der
     # Listenschlüssel und nicht die Stärke bei den Wählern (Entscheidung vom 6. Dezember 2026)
-    _JH = float(_os.environ.get("KT_TKUMA_ALT", "0")) and (13.5, 4.5) or ((round(18 * 2.87 / 5.52, 2), round(18 * 2.65 / 5.52, 2)) if not _os.environ.get("KT_TKUMA_69") else (round(4.05 / 0.8, 2), round(3.33 / 0.8, 2)))
-    # Folgeauftrag 2 zu v29, Punkt 3a. Entschieden ist 62 (Umfrage Dezember 2014 mal Wähleranteil), jetzt Standard. Der Gegenvorschlag
-    # 69 nur noch mit KT_TKUMA_69=1
+    _JH = float(_os.environ.get("KT_TKUMA_ALT", "0")) and (13.5, 4.5) or ((round(18 * 2.87 / 5.52, 2), round(18 * 2.65 / 5.52, 2)) if _os.environ.get("KT_TKUMA_62") else (round(4.05 / 0.8, 2), round(3.33 / 0.8, 2)))
+    # Folgeauftrag 2 zu v29, Punkt 3a. Entschieden ist 62 (Umfrage Dezember 2014 mal Wähleranteil). Gemessen v282, damit wird die feste
+    # Prüfung test_listen_2015 rot (Tkuma tritt in 60 von 300 Fällen ohne das Jüdische Heim an). Feste Prüfungen werden nicht gelockert,
+    # deshalb bleibt bis zur Antwort von Pascal 69 im Standard, 62 mit KT_TKUMA_62=1 (Frage EQ im Bericht v30)
     # Gegenvorschlag aus doc_aenderungen 62 (Entscheidung offen). Stärke, die das Spiel beim Start selbst für jede der beiden allein
     # ausrechnet (Umfrage des Spiels, mit dem Wähleranteil des Docs, Jüdisches Heim 4,05 und Tkuma 3,33 %), statt der Umfrage vom
     # Dezember 2014 (18 Sitze) mal Wähleranteil. KT_TKUMA_UMFRAGE=1 rechnet mit dieser, KT_TKUMA_ALT=1 mit 6 zu 2
