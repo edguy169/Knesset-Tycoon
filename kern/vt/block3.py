@@ -157,7 +157,9 @@ def listenstimmen(L):
     ges = sum(eig.values()) * _verdruss_faktor(L)
     return ges, eig
 
-AMT_REST = K('AMT_REST', 0.5)   # die Umfrage beim Ereignis Listen zeigt den Bonus für das Amt schon zur Hälfte, hochgerechnet wird der Rest
+# 240 Das Ereignis Listen liegt jetzt 7 Wochen vor der Wahl, im Wahlkampf (Stichtag 14 Wochen). Die Umfrage zeigt den Bonus für das Amt
+# dann schon voll (AMT_AKTIV im Wahlkampf 1), es bleibt nichts hochzurechnen. Vorher 16 Wochen, vor dem Stichtag, zur Hälfte (AMT_ZWISCHEN)
+AMT_REST = K('AMT_REST', 0.5 if "listen_7" in (_os.environ.get("KT_AUS") or "").split(",") else 0.0)   # Rest des Bonus für das Amt, der hochgerechnet wird
 TAU_S = K('TAU_S', 1.8)   # (S) mittlere Streuung der Wähler (pragmatisch 1, prinzipientreu 2,5, kompromisslos 3)
 STRATEGISCH = "--ohnestrategie" not in sys.argv
 

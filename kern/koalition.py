@@ -693,7 +693,9 @@ def erweiterung(s):
     s.regierung.setdefault("alle_partner", set()).update(koal)
     if not koal or s.regierung.get("minderheit") or s.regierung.get("tolerierer"): return
     t = s.termine.get("knesset")
-    if t is not None and s.datum >= t - datetime.timedelta(weeks=16): return
+    # 240 Erweiterung und neue Gesetze enden mit dem Wahlkampf am Stichtag (14 Wochen), vorher am Ereignis Listen (16 Wochen)
+    from . import politiker as _POk
+    if t is not None and s.datum >= t - datetime.timedelta(weeks=(16 if _POk._LISTEN_ALT else _POk.STICHTAG_WOCHEN)): return
     if s.datum < getattr(s, "erw_naechster", s.datum): return
     if s.datum < s.regierung.get("ab", s.datum) + datetime.timedelta(weeks=26): return   # der erste Versuch ein halbes Jahr nach Amtsantritt
     sz = sitze_f(s); ks = sum(sz.get(x, 0) for x in koal)
@@ -890,7 +892,8 @@ def woche(s, neuwahl):
     if not s.regierung.get("koalition") or s.regierung.get("uebergang") or s.regierung.get("geschaeftsfuehrend"): return
     if s.datum < s.regierung.get("ab", s.datum): return   # v338 (Lücke 14) die Regierung steht erst nach ihrem Versuch
     t = s.termine.get("knesset")
-    wahlpause = t is not None and s.datum >= t - datetime.timedelta(weeks=16)   # ab dem Ereignis Listen kein neues Gesetz
+    from . import politiker as _POk
+    wahlpause = t is not None and s.datum >= t - datetime.timedelta(weeks=(16 if _POk._LISTEN_ALT else _POk.STICHTAG_WOCHEN))   # 240 ab dem Stichtag kein neues Gesetz (vorher ab dem Ereignis Listen, 16 Wochen)
     erweiterung(s)   # Erweiterung bei knapper Mehrheit (Folgeauftrag zu v9, Punkt 3)
     # v338 (Lücke 33) alle 4 Wochen +2 Richtung Startwert, Ärger der eigenen Basis −5 je Stufe Empörung der Zielmilieus
     for k_ in list(getattr(s, "frak_zufrieden", {})):   # Erholung wie bei der Koalition, 0,5 je Woche Richtung 60

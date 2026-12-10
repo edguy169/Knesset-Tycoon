@@ -432,14 +432,19 @@ def woche(s):
         from . import personen; personen.woche(s, s.zufall)   # v337 (G, I)
     t = s.termine.get("knesset")
     if t:
-        if s.datum <= t - datetime.timedelta(weeks=16) <= ende: from . import parteien; parteien.programmwechsel(s); listenereignis.ereignis_listen(s); s.listen_neu = True; _boykott_aufruf(s); politiker.listenaufstellung(s); politiker.milieu_kandidaten(s); waehler.setze_listen(s.listen)
+        if s.datum <= t - datetime.timedelta(weeks=politiker.LISTEN_WOCHEN) <= ende and (politiker._LISTEN_ALT or getattr(s, "wahlen_gezaehlt", 0) >= 1):   # 240 nicht vor der Startwahl
+            from . import parteien; parteien.programmwechsel(s); listenereignis.ereignis_listen(s); s.listen_neu = True; _boykott_aufruf(s); politiker.listenaufstellung(s); politiker.milieu_kandidaten(s); waehler.setze_listen(s.listen)
         if s.datum <= t - datetime.timedelta(weeks=2) <= ende: listenereignis.ereignis_stimmteilung(s)
     # v337 (D, E) Wahlkampf in der Frist vom Stichtag 14 Wochen vor der Wahl, Finanzen jede Woche
     from . import wahlkampf, finanzen
     t = s.termine.get("knesset")
     if t and t - s.datum <= datetime.timedelta(weeks=14) and "wahlkampf" not in AUS:
         if not getattr(s, "wk", None) or s.wk["wahltag"] != t:
-            wahlkampf.start(s, (getattr(s, "listen", None) if getattr(s, "listen_neu", False) else None) or waehler._START_LISTEN, t)
+            # 240 der Stichtag liegt vor dem Ereignis Listen, der Wahlkampf beginnt mit den Listen, die gerade gelten (der letzten Wahl
+            # mit allen Gründungen seither), vorher mit den Listen vom Ereignis Listen
+            _ls0 = (getattr(s, "listen", None) if (getattr(s, "listen_neu", False) or not politiker._LISTEN_ALT) else None) or waehler._START_LISTEN
+            wahlkampf.start(s, _ls0, t)
+        if not politiker._LISTEN_ALT: wahlkampf.listen_abgleichen(s, getattr(s, "listen", None) or waehler._START_LISTEN)   # 240
         wahlkampf.woche(s)
     finanzen.woche(s)
     from . import gedaechtnis; gedaechtnis.woche(s)

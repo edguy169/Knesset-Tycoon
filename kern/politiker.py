@@ -24,13 +24,21 @@ for _f, _ps in {**{f: [_V.HAUPT[f]] for f in _V.F}, **_V.MITGLIEDER}.items():
     for _p in _ps: FRAKTION_DER_PARTEI[_p] = _f
 
 def wochen_chance(p_jahr, wochen=52): return 1 - (1 - p_jahr) ** (1 / max(1, wochen))
-LISTEN_WOCHEN = 16   # Ereignis Listen, Wochen vor der Wahl (Doc Ablauf vor jeder Wahl)
+# 240 (Entscheidung von Pascal im Folgeauftrag zu v29, Punkt 2). Ereignis Listen 7 Wochen vor der Wahl wie die echte Frist für die
+# Listen (47 Tage, im April 2019 am 21. Februar), vorher 16. Der Stichtag bleibt 14 Wochen vor der Wahl (STICHTAG_WOCHEN), der Wahlkampf
+# beginnt also vor dem Ereignis Listen. Schalter KT_AUS=listen_7 (16 Wochen, Gründung 2 Wochen davor wie vorher)
+_LISTEN_ALT = "listen_7" in (__import__("os").environ.get("KT_AUS") or "").split(",")
+LISTEN_WOCHEN = 16 if _LISTEN_ALT else 7   # Ereignis Listen, Wochen vor der Wahl (Doc Ablauf vor jeder Wahl)
+STICHTAG_WOCHEN = 14   # Stichtag, der Wahlkampf beginnt (Doc, echt der 101. Tag vor der Wahl)
 def listen_fest(s):
     """Nach dem Ereignis Listen stehen die Listen fest (Doc Ablauf vor jeder Wahl, zum Start „das Ereignis Listen ist vorbei“). Wer danach
     gründet, könnte bei dieser Wahl nicht mehr antreten, gegründet wird deshalb vorher oder nach der Wahl. Der Code ließ Gründungen bis
     zum Wahltag zu, in 2 bis 4 von 36 Läufen trat so bei der Startwahl 2015 eine Partei an, die es im Januar noch nicht gab.
     Schalter KT_AUS=listen_fest"""
     t = s.termine.get("knesset")
+    # 240 zum Start ist das Ereignis Listen der Wahl 2015 vorbei (echt Frist am 29. Januar 2015, die Startdaten sind die fertigen Listen).
+    # Mit 7 Wochen läge es sonst nach dem Start am 5. Januar 2015
+    if t and "listen_fest" not in _AUS and not _LISTEN_ALT and getattr(s, "wahlen_gezaehlt", 0) < 1: return True
     return bool(t) and "listen_fest" not in _AUS and (t - s.datum).days < LISTEN_WOCHEN * 7
 def gruend_fenster(s):
     """Wochen, in denen vor dieser Wahl gegründet werden kann. Regulär das letzte Jahr bis zum Ereignis Listen, bei einer vorgezogenen
@@ -877,7 +885,7 @@ def herausforderungen(s, rnd):
     # Entscheidung U (Folgeauftrag zu v13). Zwischen dem Ereignis Listen (16 Wochen vor der Wahl) und der Wahl stehen Liste und Spitze
     # fest, dann gibt es keine Herausforderung. Schalter KT_AUS=sperre_listen
     t_ = s.termine.get("knesset")
-    if t_ and t_ - datetime.timedelta(weeks=16) <= s.datum <= t_ and "sperre_listen" not in W._os_aus(): return
+    if t_ and (t_ - datetime.timedelta(weeks=LISTEN_WOCHEN) <= s.datum or listen_fest(s)) and s.datum <= t_ and "sperre_listen" not in W._os_aus(): return   # 240, zum Start fest
     for partei in {p["partei"] for p in aktive(s) if p["partei"]}:
         if s.ruhe_bis.get(partei, s.datum) > s.datum: continue
         if partei in rat(s):
@@ -1214,7 +1222,7 @@ _PROBE_HUERDE = {}
 # vorgezogenen Wahl also gleich nach dem Beschluss. Vorbilder Gantz (27. Dezember 2018), Bennett und Shaked (29. Dezember 2018), drei
 # und fünf Tage nach der Auflösung vom 24. Dezember, und Sa'ar (8. Dezember 2020, zwei Wochen vor der Auflösung, als sie absehbar war).
 # Gegenprobe Lapid, im Spiel ein Überzeugter, gründete im April 2012, neun Monate vor der Wahl. Schalter KT_AUS=gruend_wahltag
-GRUEND_SPAET = float(_os_pm.environ.get("KT_GRUEND_SPAET", "2"))   # Messwert KT_GRUEND_SPAET (Folgeauftrag zu v28, Schritt 2b)
+GRUEND_SPAET = float(_os_pm.environ.get("KT_GRUEND_SPAET", "2" if _LISTEN_ALT else "8"))   # 240, bis 8 Wochen vor dem Ereignis Listen, etwa 15 vor der Wahl   # Messwert KT_GRUEND_SPAET (Folgeauftrag zu v28, Schritt 2b)
 def neuheit_am_wahltag(s):
     t = s.termine.get("knesset") if s is not None else None
     if t is None or "gruend_wahltag" in _AUS: return 1.0
@@ -1704,8 +1712,8 @@ def eintritte(s):
         return vd[k]
     fenster = False
     if t:
-        listen_ev = t - datetime.timedelta(weeks=16)
-        fenster = listen_ev - datetime.timedelta(weeks=26) <= s.datum <= listen_ev
+        listen_ev = t - datetime.timedelta(weeks=LISTEN_WOCHEN)   # 240, Anwerben in den 26 Wochen vor dem Ereignis Listen
+        fenster = listen_ev - datetime.timedelta(weeks=26) <= s.datum <= listen_ev and not listen_fest(s)   # 240, zum Start fest
     if fenster:
         for p in aktive(s):
             if p["partei"] is not None or p["amt"] == "Staatspräsident": continue

@@ -56,7 +56,7 @@ def start(s, listen, wahltag):
     """Am Stichtag (oder sofort, wenn die Wahl näher ist). Grenzen, Agentur, leere Wahlkampfwerte."""
     grenze = FI.stichtag(s, listen)
     wochen = max(1, min(WOCHEN, (wahltag - s.datum).days // 7))
-    s.wk = {"wahltag": wahltag, "listen": {}, "w": {}}
+    s.wk = {"wahltag": wahltag, "listen": {}, "w": {}, "start": s.datum}
     for L, ps in listen.items():
         g = grenze[L]
         # Agentur, höchste Stufe, deren Schwelle das geplante Werbegeld je Woche erreicht
@@ -68,6 +68,45 @@ def start(s, listen, wahltag):
         s.wk["listen"][L] = dict(ps=list(ps), budget=g - kost * wochen, agentur=mult, agentur_kosten=kost, kopf=kopf,
                                  ziele=_ziele(ps), zug={})
         s.wk["w"][L] = dict(feld={}, feld_rest={}, netz={}, netz_rest={})
+
+def _agentur(g, wochen):
+    stufe = 0
+    for i, (mult, kost, ab) in enumerate(AGENTUR):
+        if i and (g - kost * wochen) / wochen >= ab: stufe = i
+    return AGENTUR[stufe]
+
+def listen_abgleichen(s, listen):
+    """240 (Folgeauftrag zu v29, Punkt 2). Der Stichtag liegt jetzt vor dem Ereignis Listen. Ändern sich die Listen im Wahlkampf
+    (Ereignis Listen, Gründung nach dem Stichtag, Auflösung), bekommt jede neue Liste ihre Ausgabengrenze aus den Sitzen ihrer Parteien
+    am Stichtag (neue Parteien wie neue Listen, Doc Ausgabengrenze), abzüglich dessen, was ihre Parteien seit dem Stichtag schon
+    ausgegeben haben. Der Wahlkampfwert der alten Listen geht anteilig nach der Zahl ihrer Parteien mit. Einen Vorschuss bekommt nur,
+    wer am Stichtag Sitze hatte (gezahlt am Stichtag). Echt gaben 2019 auch neue Listen Wahlkampfgeld aus."""
+    wk = getattr(s, "wk", None)
+    if not wk: return
+    alt = wk["listen"]
+    if {L: tuple(d["ps"]) for L, d in alt.items()} == {L: tuple(ps) for L, ps in listen.items()}: return
+    wochen = max(1, (wk["wahltag"] - s.datum).days // 7)
+    start = wk.get("start", s.datum)
+    neu_l = {}; neu_w = {}
+    for L, ps in listen.items():
+        if L in alt and tuple(alt[L]["ps"]) == tuple(ps):
+            neu_l[L] = alt[L]; neu_w[L] = wk["w"][L]; continue
+        sitze = 0; neu = True; ausgegeben = 0.0
+        for p in ps:
+            f = FI._konto(p, s)
+            sitze += f.get("sitze_stichtag", 0); neu = neu and f.get("neu", True)
+            ausgegeben += sum(y for d_, y in f.get("werbung", []) if d_ >= start)
+        g = max(0.0, FI.grenze_einheiten(round(sitze), neu) * s.fin_einheit - ausgegeben)
+        mult, kost, _ = _agentur(g, wochen)
+        neu_l[L] = dict(ps=list(ps), budget=g - kost * wochen, agentur=mult, agentur_kosten=kost, kopf=ps[0], ziele=_ziele(ps), zug={})
+        Wd = dict(feld={}, feld_rest={}, netz={}, netz_rest={})
+        for Lo, d in alt.items():
+            anteil = len(set(d["ps"]) & set(ps)) / max(1, len(d["ps"]))
+            if anteil <= 0: continue
+            for key in Wd:
+                for k, v in wk["w"][Lo][key].items(): Wd[key][k] = Wd[key].get(k, 0.0) + anteil * v
+        neu_w[L] = Wd
+    wk["listen"] = neu_l; wk["w"] = neu_w
 
 def _bezahlen(s, ps, betrag):
     """v338 (Lücke 85) Die Partner zahlen nach ihrem Anteil an den sicheren Plätzen der Liste, angenähert über ihre Sitze in der
