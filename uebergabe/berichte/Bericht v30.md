@@ -8,7 +8,7 @@
 | Entscheidungen | 1 Abwägung bei Gründungen nach dem Doc (239). 2 Ereignis Listen 7 Wochen vor der Wahl, Gründung bis 8 Wochen davor (240). 3 EI aus, EK in die Problemliste, Prüfung über ziele_aus_chef nach 1 und 2 |
 | Parallel | ein zweiter Agent legt uebergabe/Pruefung Doc gegen Code v1.md ab, die Datei fasse ich nicht an, vor jedem Push git pull --rebase |
 | Nächste Nummer | doc_aenderungen 246, Fragen ab ET |
-| Letzte Messungen | v288 bis v290 (Vorschläge EJ, EP, EO auf dem Standard v287), v291 neuer Standard mit 244, v292 bis v294 Vorschlag ES, v295 und v296 Standard mit 245, v297 und v298 Vorschlag ES auf dem reinen Stand |
+| Letzte Messungen | v288 bis v290 (Vorschläge EJ, EP, EO auf dem Standard v287), v291 neuer Standard mit 244, v292 bis v294 Vorschlag ES, v295 und v296 Standard mit 245, v297 und v298 Vorschlag ES auf dem reinen Stand, v299 und v300 EJ allein und mit ES b |
 
 ## Schritt 1, Abwägung bei Gründungen (239), Bau
 
@@ -362,11 +362,28 @@ Der Likud steht im reinen Spiel an den Wahlen besser (10 % 2019a 22 statt 18,2, 
 
 Befund. b senkt die Gründungen von Regev (32 auf 24) und die Zahl der neuen Parteien (335 auf 289), 2 Werte weniger außerhalb des Bands, Rotation wieder ok. Danon gründet etwas öfter (26 auf 29), sein Weg ist EJ (Schwelle 60). a ist schlechter (13 außerhalb). Vorschlag b in den Standard, wenn Pascal zustimmt. Es ist eine Klarstellung des Docs (die Plätze sind die Ressorts der Partei, wer sein Ressort behält, sitzt schon auf einem), aber nicht eindeutig genug, um es ohne Frage als Berichtigung einzubauen. a nicht.
 
+## EJ auf dem reinen Standard und zusammen mit ES b (v299, v300, gegen v296)
+
+| Größe | v296 | v297 ES b | v299 Schwelle 60 | v300 Schwelle 60 und ES b |
+| --- | --- | --- | --- | --- |
+| Dauer | 1183 | 1140 | 1092 | 1095 |
+| Werte außerhalb des Bands | 11 | 9 | 10 | 10 |
+| Rotation | 2 NEIN | 4 ok | 11 ok | 10 ok |
+| Regierung ohne Likud | 9 ok | 7 ok | 6 ok | 2 NEIN |
+| Mittepartei über 30 | 1 NEIN | 2 NEIN | 1 NEIN | 1 NEIN |
+| Likud 2019a, 2021, 2022, 2026 (10 % / Mitte) | 22 / 27, 19,5 / 26,5, 13 / 26,5, 6,3 / 21,7 | 23 / 27,5, 17,5 / 24,5, 12,4 / 24, 3,8 / 24 | 21 / 28, 19,5 / 25, 14,5 / 27, 8,4 / 21 | 22 / 29, 19,5 / 27,5, 16 / 27, 6,2 / 19,2 |
+| Likud in den Umfragen 2016 bis 2018 (echt 25,7) | 28,1 | 27,8 | 27,1 | 27,5 |
+| Gantz mit Lapid | 23 | 23 | 24 | 20 |
+| Gründungen Regev, Danon | 32, 26 | 24, 29 | 22, 0 | 21, 0 |
+| neue Parteien | 335 | 289 | 247 | 248 |
+
+Befund. Auf dem reinen Stand ist die Schwelle 60 eine Verbesserung (anders als v288 auf dem gestörten Stand). Danon gründet nie, Regev seltener (22), 88 neue Parteien weniger, Rotation ok, alle anderen Prüfungen wie v296. Zusammen mit ES b steht der Likud im Mittel am besten (2019a 29, 2021 27,5), aber die Regierung ohne Likud kommt nur noch in 2 Läufen vor, die Prüfung wird NEIN. Vorschlag EJ (60) in den Standard, wenn Pascal zustimmt, ES b einzeln wie oben. Beide zusammen nicht, solange die Prüfung der Regierung ohne Likud daran scheitert.
+
 ## Fragen an Pascal
 
 | Nr | Worum es im Spiel geht | Gemessen | Vorschlag |
 | --- | --- | --- | --- |
-| EJ (239 d, Prüfung Zeile 3) | Ab welcher Bekanntheit ein Parteiloser überhaupt gründen darf. Mit der Abwägung nach dem Doc gründet Danon bei 40 weiter (Spitze und Neigung des Egoisten gegen kein Angebot), bei 60 nie | v269, v270, auf dem neuen Standard v288 (Danon 0, aber 12 statt 7 außerhalb, Regev gründet weiter als Abgeordnete) | 60 wie im Doc, die Schwelle ist dann nur die Bedingung, bekannt genug zu sein. Der Verlauf wird dadurch nicht besser |
+| EJ (239 d, Prüfung Zeile 3) | Ab welcher Bekanntheit ein Parteiloser überhaupt gründen darf. Mit der Abwägung nach dem Doc gründet Danon bei 40 weiter (Spitze und Neigung des Egoisten gegen kein Angebot), bei 60 nie | v269, v270, v288 (gestörter Stand, 12 statt 7 außerhalb), auf dem reinen Stand v299 10 statt 11 außerhalb, Danon 0, Regev 22, Rotation ok | 60 wie im Doc. Zusammen mit ES b (v300) scheitert die Prüfung Regierung ohne Likud (2), deshalb nur eins von beiden oder beide mit neuer Messung |
 | Prüfung Zeile 4 | Chance auf den Entschluss im Jahr steigt mit dem Wert der eigenen Partei. Seit 239 gemessen am Abstand zum Gegenwert (bestes Angebot, jetzige Partei) statt zu 20 | in v272 und v287 | so lassen, es ist dieselbe Abwägung |
 | EM | Levy-Abekasis und Shelah gründeten echt als Abgeordnete, Ya'alon nach dem Austritt. Im Spiel sind alle drei Überzeugte, die nur gründen, wenn ihre Kernachse sonst niemand vertritt. Dazu ist die Bekanntheit von Levy zu niedrig (55, ihre Partei ohne Namen lag 2018 bei 5 bis 8 Sitzen) | | Levy 65 (Ü, Wert). Ob Überzeugte auch gründen dürfen, wenn ihr Anliegen (Levy Lebenshaltungskosten, Ya'alon Sicherheit und Anstand) in keiner Partei Platz hat, ist eine Regelfrage |
 | EN (169) | Marzel und Gopstein sind in den Daten Überzeugte, im Konzept Volkstribune. Als Überzeugte mäßigen sie sich vor der Wahl nicht, Ausschluss 25 % statt 5 % (echt 2019 ausgeschlossen, Ben-Gvir zugelassen) | | Überzeugte, Doc anpassen |
