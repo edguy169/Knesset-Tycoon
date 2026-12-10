@@ -26,6 +26,7 @@ if os.environ.get("KT_ZETA"): P["zeta"] = float(os.environ["KT_ZETA"])
 # gleich. Vorher saß ein Drittel der Wähler der Union bei Gruppen außerhalb ihrer Zielmilieus und ging mit dem Abklingen nach rechts.
 # Schalter KT_AUS=asc_ziel
 ASC_NUR_ZIEL = "asc_ziel" not in (os.environ.get("KT_AUS") or "").split(",")
+NEU_BREIT = "neuheit_breit" in (os.environ.get("KT_AN") or "").split(",")   # Frage EI
 BOX = float(EXTRA.pop("box", 1.0)); P.pop("box", None)
 GEW_LAND = float(EXTRA.pop("gew_land", 4.0)); ASC_STRAFE = float(EXTRA.pop("asc_strafe", 1.0))
 P.pop("gew_land", None); P.pop("asc_strafe", None)
@@ -148,7 +149,10 @@ def setze(f, asc):
     def _wirkt(m, p):
         z = _mm.ZIELMILIEUS.get(p) if ASC_NUR_ZIEL else None
         return (m in z) if z else (m in eig)
-    Q["asc_versatz"] = [[(float(ascd.get(lvon.get(p), 0.0)) + ASC_VERSATZ.get(p, 0.0)) if _wirkt(m, p) else 0.0
+    # Frage EI (Folgeauftrag zu v28, Schritt 2a, Standard aus, an mit KT_AN=neuheit_breit). Der Neuheitsbonus wirkt in jedem Milieu
+    # mit eigener Partei, nicht nur in den Zielmilieus der neuen Partei. Ob sie dort gewählt wird, entscheidet wie immer die Vorauswahl
+    Q["asc_versatz"] = [[(float(ascd.get(lvon.get(p), 0.0)) + ASC_VERSATZ.get(p, 0.0)) if _wirkt(m, p)
+                         else (NEU_REST.get(p, 0.0) if NEU_BREIT and m in eig else 0.0)
                          for p in PARTEIEN] for (m, a) in _mm.GRUPPEN]
     t = globals()["_teilung"]() if "_teilung" in globals() and "teilung" not in _os_aus() else None
     if t is not None: Q["teilung"] = t.tolist()   # v337 (Lücke 5) ähnliche Parteien und Sichtbarkeit

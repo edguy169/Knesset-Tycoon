@@ -1193,11 +1193,11 @@ _PROBE_HUERDE = {}
 # 192 (CS, Entscheidung von Pascal vom 8. Dezember 2026, Werte S). Der Entschluss zur Gründung rechnet mit den erwarteten Sitzen am Wahltag,
 # einschließlich des Neuheitsbonus, der bis dahin verfällt. Wer heute gründet, hat am Wahltag noch 0,5 hoch (Wochen bis zur Wahl durch
 # Halbwertszeit) davon. Wer einen Bonus hätte und rechnet (jeder Typ außer dem Überzeugten), gründet deshalb erst, wenn Warten nichts
-# mehr bringt, höchstens 2 Wochen vor dem Ereignis Listen (dann kostet der frühere Tag höchstens 10 % des Bonus), bei einer
+# mehr bringt, höchstens 2 Wochen vor dem Ereignis Listen (dann kostet der frühere Tag höchstens 5 % des Bonus, Halbwertszeit sechs Monate), bei einer
 # vorgezogenen Wahl also gleich nach dem Beschluss. Vorbilder Gantz (27. Dezember 2018), Bennett und Shaked (29. Dezember 2018), drei
 # und fünf Tage nach der Auflösung vom 24. Dezember, und Sa'ar (8. Dezember 2020, zwei Wochen vor der Auflösung, als sie absehbar war).
 # Gegenprobe Lapid, im Spiel ein Überzeugter, gründete im April 2012, neun Monate vor der Wahl. Schalter KT_AUS=gruend_wahltag
-GRUEND_SPAET = 2
+GRUEND_SPAET = float(_os_pm.environ.get("KT_GRUEND_SPAET", "2"))   # Messwert KT_GRUEND_SPAET (Folgeauftrag zu v28, Schritt 2b)
 def neuheit_am_wahltag(s):
     t = s.termine.get("knesset") if s is not None else None
     if t is None or "gruend_wahltag" in _AUS: return 1.0
