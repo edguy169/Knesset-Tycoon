@@ -85,3 +85,33 @@ Gesucht in allen Berichten, Problemlisten und im Prompt. Eintrag 33 entstand mit
 ### 3e Marzel und Gopstein (Eintrag 169), Frage EN
 
 Im Konzept stehen beide als Volkstribune, in den Daten als Überzeugte. 169 hat den Typ als Vorschlag umgestellt, damit die Regel zur Mäßigung vor der Wahl (BR, entschieden) belegtes Verhalten abbildet. Am 17. März 2019 schloss das Höchstgericht Ben-Ari aus und ließ Ben-Gvir zu, am 25. August 2019 schloss es Marzel und Gopstein wegen Hetze zum Rassismus aus und wies den Antrag gegen Ben-Gvir ab (Times of Israel, Jerusalem Post, Israel Hayom, wie in 169). Ben-Gvir mäßigte seinen Auftritt (Anfang 2020 nahm er auch das Bild von Goldstein in seinem Wohnzimmer ab), Marzel und Gopstein taten das nicht. Als Überzeugte tragen sie das Risiko 25 % je Wahl, als Volkstribune 5 %. Vorschlag, Überzeugte bleiben in den Daten, das Doc wird angepasst. Das ist eine Frage an Pascal, weil sich damit der Typ zweier Personen aus dem Konzept ändert.
+
+## Schritt 2 und 3, Messung 240 allein (v271) und 239 mit 240 (v272, neuer Standard)
+
+| Größe | v267 | v271 nur 240 | v272 239 und 240 | Ziel |
+| --- | --- | --- | --- | --- |
+| Werte außerhalb des Bands | 10 | 11 | 12 | |
+| Gantz beim Ereignis Listen, Mitte in % | 11,6 | 14,1 | 13,5 | echt Januar 2019 etwa 11 bis 12, nach der Rede im Februar 16 bis 19 |
+| Yesh Atid beim Ereignis Listen, Mitte in % | 7,1 | 4,6 | 4,5 | etwa 8 bis 10 |
+| Gantz vor Lapid beim Ereignis Listen | 36 von 36 | 36 von 36 | 36 von 36 | ja |
+| Gantz auf Platz 1 der gemeinsamen Liste | 24 von 24 | 22 von 22 | 28 von 28 | ja |
+| Liste von Gantz an der ersten Wahl ab 2019, Mitte in % | 17,1 | 19 | 18,7 | 26,1 (35 Sitze) |
+| Arbeitspartei, Mitte in % | 9,1 | 7,9 | 8,6 | 4,4 |
+| Kulanu, Mitte in % | 6,5 | 6,7 | 7,1 | 3,5 (4 Sitze) |
+| Partei Bennett, Mitte in % | 7,1 | 7,5 | 8,4 | 3,22 |
+| Mittepartei über 30 | 0 NEIN | 0 NEIN | 2 NEIN | fest |
+| Rotation | 4 ok | 1 NEIN | 6 ok | fest |
+| Wahlen 2015 bis 2026 | ok | NEIN | ok | fest |
+| Likud 2019a, 10 % und Mitte | 20,5 / 27,5 | 21,5 / 28 | 21,5 / 28,5 | 35 |
+| Likud 2022, 10 % und Mitte | 9 / 19,8 | 13 / 23,5 | 16,5 / 24 | 32 |
+| Likud 2026, 10 % und Mitte | 0 / 15,5 | 6,3 / 18,4 | 5,6 / 19,5 | 27 |
+| Listen mit Sitzen je Wahl, Mitte (Spanne) | 11 (9 bis 13) | 11 (9 bis 13) | 11 (8 bis 14) | 10 bis 13 |
+| Block der Startwahl | ok | ok | ok | fest |
+| feste Tests | 12 grün | | 12 grün | |
+| Dauer ohne Fremdlast | 1179 | 1403 | 1492 | unter 1200 |
+
+Die Stimmteilungsabkommen bleiben beim Ereignis 2 Wochen vor der Wahl, unverändert. Der Wahlkampf beginnt am Stichtag mit den geltenden Listen, beim Ereignis Listen werden Grenzen und Wahlkampfwert umgelegt (Gantz gründet im Mittel 15 Wochen vor der Wahl, also gut eine Woche vor dem Stichtag, und zählt dort als neue Liste mit der Grenze für neue Listen).
+
+239 und 240 sind Entscheidungen von Pascal und damit Standard (v272). Die festen Tests sind grün, die Dauer liegt mit 1492 s über 1200. Umbau läuft (Schritt 3), ohne Grenze für Parteien.
+
+Wo die Zeit hingeht (Profil Lauf 1, v272 gegen v263). Der Zuwachs kommt fast ganz aus der Prüfung der Bündnisse alle 4 Wochen (buendnis.pruefen, 40 auf 69 s im Profil). Mit 239 gibt es mehr kleine, an der Hürde gescheiterte Parteien, und jede prüft Anschluss und Fusion mit jeder größeren Partei, je Paar einmal das ganze Wählermodell mit der gemeinsamen Liste (_wert, 1.001 auf 1.813 Aufrufe).
