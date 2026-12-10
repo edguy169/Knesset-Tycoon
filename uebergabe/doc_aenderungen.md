@@ -3089,3 +3089,7 @@ Abschnitt Bekanntheit und Beliebtheit, hinter „Ein früherer Ministerpräsiden
 ## Berichtigung ohne Nummer zu 192 (10. Dezember 2026)
 
 In 192 suchen „(Halbwertszeit drei Monate, 183)“, ersetzen „(Halbwertszeit sechs Monate, 183 mit Nachtrag)“. Im Code (kern/politiker.py, Kommentar zu 192) „höchstens 10 % des Bonus“ ersetzt durch „höchstens 5 %“, mit sechs Monaten kosten zwei Wochen 0,5 hoch (2 durch 26), also 5 %.
+
+## Berichtigung ohne Nummer, Division durch 0 bei der Summe einer Liste (10. Dezember 2026)
+
+Kein Doc-Text. Im Code (kern/vt/block3.py, summe) teilte der Anteil einer Partei an ihrer Liste durch die Stimmen aller Partner. In v263 (Lauf 9) hatten alle Partner im Wählermodell 0 Stimmen, der Lauf brach ab. Jetzt zählt in diesem Fall jeder Partner gleich (1 durch Zahl der Partner).

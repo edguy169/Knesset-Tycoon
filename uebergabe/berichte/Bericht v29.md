@@ -209,3 +209,25 @@ EI macht Gantz stark genug für die Mittepartei und die Rotation, trifft aber je
 Früher gründen schadet Gantz nicht, die Liste mit Lapid kommt etwas öfter, und es fallen weniger Werte aus dem Band (Likud 2021 und 2022, Haredim 2019, Wahlen 2015 bis 2026). Die festen Prüfungen zu Gantz (Mittepartei, Rotation) ändern sich nicht. Ein Teil der 6 Werte kann Streuung sein. Echt lagen alle drei Vorbilder von 192 etwa 8 Wochen vor der Frist für die Listen (Gantz 27. Dezember 2018 und Bennett 29. Dezember 2018 vor dem 21. Februar 2019, Sa'ar 8. Dezember 2020 vor dem 4. Februar 2021), aber 14 bis 15 Wochen vor der Wahl. Das Ereignis Listen liegt im Spiel 16 Wochen vor der Wahl, also früher als die echte Frist. Ob sich der Wert am Abstand zu den Listen oder am Abstand zur Wahl messen soll, ist Frage EL. Kein Widerspruch zwischen Doc und Code, deshalb nicht im Standard.
 
 Auffällig in v261 und v262, Yesh Atid steht beim Ereignis Listen nur bei 5,5 %, an der Wahl allein aber bei 15 bis 18 %. Der Wert beim Ereignis kommt aus der eigenen Umfrage der Parteien (partei_anteile mit Messfehler). Wird nachgerechnet.
+
+## Schritt 1, Eichung an den Gründungsbedingungen, Messung v263 (Schwelle der Bekanntheit 60, KT_GRUEND_BEK=60, gegen v260)
+
+| Größe | v260 | v263 Schwelle 60 |
+| --- | --- | --- |
+| Läufe | 36 | 35 (Lauf 9 brach ab, Division durch 0 in block3.summe, berichtigt, siehe doc_aenderungen) |
+| Likud 2019a, 10 % und Mitte | 18 / 27 | 23 / 28 |
+| Likud 2020, 10 % und Mitte | 14,8 / 22 | 20 / 24 |
+| Likud 2022, 10 % und Mitte | 12,4 / 21,5 | 13,6 / 23,1 |
+| Likud 2026, 10 % und Mitte | 4,2 / 14,8 | 4,9 / 16,1 |
+| Werte außerhalb des Bands | 15 | 11 |
+| Gantz an der ersten Wahl ab 2019 da | 36 | 32 von 35 |
+| davon mit Yesh Atid | 24 | 16 |
+| Mittepartei über 30, Rotation | 0 NEIN, 3 NEIN | 1 NEIN, 3 NEIN |
+| Partei Danon, Regev, Sa'ar, Netanyahu (Gründungen in allen Läufen) | 18, 23, 21, 10 | 0, 16, 25, 7 |
+| neue Parteien je Lauf | 5,5 | 5,3 |
+| Listen mit Sitzen je Wahl, Mitte (Spanne) | 11 (8 bis 15) | 11 (8 bis 14) |
+| Dauer | 1159 | 1116 |
+
+Die Schwelle 60 ist der Wert im Doc (Abschnitt Gründung durch Parteilose, Zeile Bedingung). 40 kam mit Änderung 39 als Vorschlag, die Entscheidung ist seit dem 5. Dezember offen. Mit 60 fällt Danon (55) weg, der Likud steht an den Wahlen 2019 und 2020 im Band, später nicht. Regev (70), Sa'ar (75) und Netanyahu bleiben, ihre Gründungen hängen nicht an der Schwelle. Echt hätte die Schwelle 60 auch Levy-Abekasis (55, Gesher 2018) und Shelah (35, Tnufa 2020) ausgeschlossen, beide scheiterten an der Hürde oder kamen nur über eine Liste hinein. Frage EJ.
+
+Nächste Messung v264, beide Werte zusammen (Gründung bis 8 Wochen vor dem Ereignis Listen und Schwelle 60).

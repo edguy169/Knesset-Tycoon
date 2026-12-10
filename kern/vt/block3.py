@@ -270,7 +270,8 @@ def summe(p, L, fraktion, listen_rest, spitze=None, voll=False):
     seats_allein -= K('HUERDE_EXTRA', 1) * pfall(v_allein, p) * 120 * v_allein / 100   # drohender Verlust zählt doppelt
     mit, st = sitze([[x] for x in P if x not in L] + [list(L)])
     ges, eig = listenstimmen(L)
-    anteil = eig[p] / sum(eig.values())
+    # Berichtigung (Bericht v29). Haben alle Partner im Wählermodell 0 Stimmen (v263, Lauf 9, Division durch 0), zählt jeder gleich
+    anteil = eig[p] / sum(eig.values()) if sum(eig.values()) > 0 else 1.0 / len(L)
     _sk = SCHL_AKTIV.get(tuple(sorted(L)))
     if _sk and p in _sk: anteil = _sk[p]   # alte Liste, zuerst mit dem Schlüssel der letzten Wahl
     s = (mit[tuple(L)] * anteil - seats_allein) * K('SITZ', 5) * tg(p, 2)
