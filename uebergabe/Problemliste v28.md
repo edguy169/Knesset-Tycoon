@@ -1,6 +1,6 @@
 # Problemliste v28 (Stand 10. Dezember 2026, Folgeauftrag zu v27, wird nach jedem Schritt fortgeschrieben, siehe Bericht v28)
 
-Standard v253, 224 (DU), 225 (DS), 226 (DZ), 229 (Themenanteil 0,10), 230 (Polarisierung), 231 (Hamas 0,05), 232 (EC), 233 (EB), 235 (Abgang bei der letzten Prüfung vor dem Ereignis Listen), Eichung 214/215. Feste Tests 12 von 12 grün, Dauer 886 s.
+Standard v253 (unverändert in Runde v28), 224 (DU), 225 (DS), 226 (DZ), 229 (Themenanteil 0,10), 230 (Polarisierung), 231 (Hamas 0,05), 232 (EC), 233 (EB), 235 (Abgang bei der letzten Prüfung vor dem Ereignis Listen), Eichung 214/215. Feste Tests 12 von 12 grün, Dauer 886 s.
 
 ## Kritisch
 
@@ -40,6 +40,7 @@ Standard v253, 224 (DU), 225 (DS), 226 (DZ), 229 (Themenanteil 0,10), 230 (Polar
 | 19 | DT (koalitionsgerichtetes Wählen) | aus |
 | 22 | 227 (Kandidat im eigenen Milieu +2) | aus, kein Versehen (das eigene Milieu läuft im Doc über „Einer von uns“, nach 234 auf 0). Bennett profitiert mehr als Ariel, weil die Formel (Ansehen minus 50) mal Bekanntheit rechnet (90 gegen 55). Dazu bricht test_richtung (kompromisslose Nationalreligiöse, Jüdisches Heim vor Tkuma, weil Bennett im eigenen Milieu +20 bekommt) und kippt den Block der Startwahl um einen Restsitz, auch mit eigener Eichung (v249). Die Prüfung rechnet ohne Ausgangswert, die Eichung hilft nicht |
 | 25 | EE (Haftung für das eigene Versprechen) | nein (Entscheidung zu v27). Stärke 400 statt 15 wie bei der Haftung für das Ressort, also ein Drehknopf, kein gleicher Maßstab. Wähler von Kulanu gingen zum Likud, Block rechts ohne Kulanu 60 (echt 56), Rotation 1. Echt verlor Kulanu 2019 vor allem an Blau-Weiß. Bleibt aus (KT_AN=versprechen_haftung) |
+| 28 | EF, EG, EH | gemessen v255, v256, v257, jeweils ohne Gewinn für Blau-Weiß, aus. EF Grenze 24 Parteien (Dauer 1205 s), EG Zielmilieus mit Spielraum (Liste mit Yesh Atid entsteht nie), EH Wert von Platz 1 (Liste nicht öfter, Rotation 4 ok) |
 | 23 | ED (Themenhoheit bei Sicherheit) | nein (Entscheidung zu v26), Wirkung kleiner als die Streuung (v240) |
 
 ## Erledigt in dieser Runde

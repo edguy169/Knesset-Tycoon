@@ -145,3 +145,24 @@ Der Standard bleibt v253 (keine Änderung in dieser Runde übernommen), Dauer 88
 | EG | Zielmilieus neuer Parteien mit 10 Punkten Spielraum wie bei der Bedingung der Gründung | nicht übernehmen, die Liste mit Yesh Atid entsteht dann nie |
 
 Nächster Ansatz ohne deine Entscheidung ist der Wert von Platz 1 bei einer gemeinsamen Liste, wenn die Chance zu regieren 0 ist. Ich prüfe zuerst im Doc, ob Platz 1 (Auftrag zur Regierungsbildung) dort einen eigenen Wert hat.
+
+### Messung Frage EH, Wert von Platz 1 (v257, gegen v253)
+
+| Prüfung | v253 | v257 (EH) |
+| --- | --- | --- |
+| Gantz an der ersten Wahl ab 2019, davon mit Yesh Atid | 22, 8 | 21, 8 |
+| Liste Gantz, Mitte | 10,3 % | 10,7 % |
+| Arbeitspartei oder Union | 9,0 % | 8,7 % |
+| Mittepartei über 30 | 3 | 3 |
+| Rotation | 3 NEIN | 4 ok |
+| Regierung ohne Likud | 6 | 4 |
+| Likud 2019a, 2020 | 29 NEIN, 25,5 NEIN | 28,5 NEIN, 25 NEIN |
+| Startwahl | ok | ok |
+| nicht im Band | 10 | 9 |
+| Dauer | 886 s | 977 s |
+
+In Lauf 3 entsteht die Liste jetzt, über alle Läufe nicht öfter. Wo Yesh Atid beim Ereignis Listen weit vor Gantz liegt, reicht auch die Spitze mit dem Wert von Platz 1 nicht. Vorschlag, EH nicht übernehmen, die Wirkung ist zu klein für eine neue Regel. Schalter bleibt aus.
+
+### Stand Schritt 2 und Übergabe
+
+Blau-Weiß bleibt der Hebel für Patt, Rotation, Wahlen 2019 bis 2022 und die Partei Bennett (über die Sammlung). Gemessen ohne Gewinn sind die Grenze der Parteien (EF), die Zielmilieus mit Spielraum (EG) und der Wert von Platz 1 (EH). Was bleibt, ist die Stärke von Gantz beim Ereignis Listen. Er gründet nach 192 zwei Wochen vorher und steht dann bei etwa 10 %, gleichauf mit Yesh Atid. Echt lag er nach seiner ersten Rede bei 19 bis 24 Sitzen und weit vor Lapid. Der nächste Schritt ist zu prüfen, warum die Umfragen von Gantz zwischen Gründung und Ereignis Listen im Spiel nicht steigen (Neuheitsbonus mit voller Höhe ab der Gründung, Bekanntheit 70 bis 80, Wahlkampf erst danach) und ob das Doc dazu etwas sagt (183, Gegenprobe Gantz vor und nach der Rede).
