@@ -57,3 +57,28 @@ Regel 192 gilt nach dem Doc ausdrücklich auch für die Gründung durch Parteilo
 Gemessen an der Wahl gründet Gantz im Spiel also früher als echt, nicht später. Was im Spiel fehlt, ist die Zeit zwischen Gründung und Entscheidung über die Liste. Echt lag dazwischen der Sprung nach der ersten Rede, und Lapid verhandelte erst danach. Im Spiel entscheidet das Ereignis Listen mit dem Stand zwei Wochen nach der Gründung, das entspricht echt dem Gleichstand mit Yesh Atid im Januar. Früher gründen hilft im Spiel nicht von selbst, der Neuheitsbonus klingt ab der Gründung ab und wächst nicht. Gemessen wird trotzdem wie beauftragt, Messwert KT_GRUEND_SPAET (Wochen vor dem Ereignis Listen, Standard 2, Messung mit 8).
 
 Berichtigung ohne Nummer. In 192 steht „Halbwertszeit drei Monate, 183“, seit dem Nachtrag zu 183 gilt sechs Monate. Eintrag in doc_aenderungen.
+
+## Schritt 1, Messung v258 (nur 236, KT_AUS=spitzen_bek)
+
+| Größe | v253 (Standard) | v258 nur 236 | Ziel |
+| --- | --- | --- | --- |
+| Dauer | 886 s | 1119 s | unter 1200 |
+| Gantz an der ersten Wahl ab 2019 da | 22 von 36 | 29 von 36 | fast alle |
+| davon gemeinsame Liste mit Yesh Atid | 8 | 8 | |
+| Liste von Gantz an dieser Wahl, Mitte in % | 10,3 | 9,5 | echt Blau-Weiß 26,1 |
+| Yesh Atid allein, Mitte in % | 15,1 | 8,3 | |
+| Listen mit Sitzen je Wahl ab 2016, Mitte (Spanne) | 11 (8 bis 13) | 11 (8 bis 14) | etwa 10 bis 13 |
+| Parteien mit Sitzen je Wahl, Mitte | 17 | 17 | |
+| gegründete Parteien im Spiel (36 Läufe) | 71 | 132 | |
+| davon nach der zweiten Wahl verschwunden | 20 (28 %) | 30 (23 %) | etwa die Hälfte |
+| Abspaltungen | 42 | 68 | |
+| davon nach der zweiten Wahl verschwunden | 5 (12 %) | 25 (37 %) | etwa die Hälfte |
+| Werte außerhalb des Bands | 10 | 10 | |
+| Likud 2019a Mitte | 29 | 27 | 35 |
+| Mittepartei über 30 | 3 NEIN | 1 NEIN | fest |
+| Rotation | 3 NEIN | 3 NEIN | fest |
+| Block der Startwahl | ok | ok, gleich | fest |
+
+Wo Gantz fehlt (7 Läufe). In 3 Läufen gibt es 2019 keine Wahl (vorgezogen 2016, nächste November 2020). In 3 Läufen gründet er, steht aber an der ersten Wahl 2019 auf keiner Liste. In 3 Läufen (15, 24, 35) gründet er gar nicht. Ursache wird nach dem Ende der Messkette nachgerechnet (Lauf 15 einzeln), um die Messung der Dauer nicht zu stören.
+
+Die Zahl der Parteien bleibt ohne Grenze im Rahmen, die Knesset hat je Wahl 8 bis 14 Listen. Es entstehen fast doppelt so viele Gründungen, und weniger davon verschwinden wieder (gegründete 23 %, echt etwa die Hälfte). Die Dauer steigt um ein Viertel, liegt aber unter 1200.

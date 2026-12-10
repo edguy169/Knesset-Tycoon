@@ -89,7 +89,7 @@ def main(sw):
         except Exception: pass
         return r_
     _Bm.ereignis = _er_mess
-    gescheitert = []; wtag = []; unter = []; bilanz = []; gruende = []; paare = []; staerke = []; nw = 0; milieu_wahl = []; anteile_wahl = []; kennzahlen_wahl = []; _wander = [None]
+    gescheitert = []; wtag = []; unter = []; bilanz = []; gruende = []; paare = []; staerke = []; staerke_voll = []; nw = 0; milieu_wahl = []; anteile_wahl = []; kennzahlen_wahl = []; _wander = [None]
     bel = []; bel_milieu = []; bel_chefs2 = []; laune_hj = []; bel_mp = []
     # Herkunft neuer Chefs und Minderheitsregierungen (Folgeauftrag zu v11, Punkte 0 und F)
     from kern import politiker as _POh
@@ -156,6 +156,7 @@ def main(sw):
             gruende.append([str(s.datum), dict(getattr(s, 'listen_grund', None) or {})])
             bilanz.append([str(s.datum), list(getattr(s, 'listen_bilanz', None) or [])])
             staerke.append([str(s.datum), sorted(((k, round(v, 1)) for k, v in (getattr(s, 'listen_staerke', None) or {}).items()), key=lambda z: -z[1])[:4]])
+            staerke_voll.append([str(s.datum), {k: round(v, 1) for k, v in (getattr(s, 'listen_staerke', None) or {}).items()}])   # Bericht v29, Schritt 2
             _wm0 = getattr(s, "wahl_milieu", None) or {}; _t0 = sum(sum(d.values()) for d in _wm0.values()) or 1.0
             for L_, d_ in _wm0.items():
                 if L_ in (getattr(s, "wahl_anteile", None) or {}): wtag.append([str(s.datum), L_, round(100 * sum(d_.values()) / _t0 * (1 - W.ANDERE_ANTEIL), 2), round(100 * s.wahl_anteile[L_] * (1 - W.ANDERE_ANTEIL), 2)])
@@ -241,6 +242,7 @@ def main(sw):
     res["listen_bilanz"] = bilanz
     res["umfrage_ergebnis"] = paare
     res["staerke_ereignis"] = staerke
+    res["staerke_voll"] = staerke_voll
     res["wahlen_2016_2018"] = sum(1 for d in wahlen if "2016-01-01" <= d <= "2018-12-31")
     res["wahl_ergebnisse"] = [x[0] + " " + x[1] for x in s.chronik if x[1].startswith("Knessetwahl")]
     res["regierungen"] = [x[0] + " " + x[1][:120] for x in s.chronik if x[1].startswith("Regierung ")]
