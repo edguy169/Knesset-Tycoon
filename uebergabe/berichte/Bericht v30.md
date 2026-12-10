@@ -4,11 +4,11 @@
 
 | Was | Stand |
 | --- | --- |
-| Ausgang | Standard v267 (236, 237, 238), Stand a35af2e. Ende der Runde Standard v287 (239 bis 243, Umbau für die Laufzeit), 1178 s, feste Tests grün |
+| Ausgang | Standard v267 (236, 237, 238), Stand a35af2e. Ende der Runde Standard v291 (239 bis 244, Umbau für die Laufzeit), 1158 s, feste Tests grün |
 | Entscheidungen | 1 Abwägung bei Gründungen nach dem Doc (239). 2 Ereignis Listen 7 Wochen vor der Wahl, Gründung bis 8 Wochen davor (240). 3 EI aus, EK in die Problemliste, Prüfung über ziele_aus_chef nach 1 und 2 |
 | Parallel | ein zweiter Agent legt uebergabe/Pruefung Doc gegen Code v1.md ab, die Datei fasse ich nicht an, vor jedem Push git pull --rebase |
 | Nächste Nummer | doc_aenderungen 245, Fragen ab ES |
-| Letzte Messungen | v288 bis v290 (Vorschläge EJ, EP, EO auf dem Standard v287) |
+| Letzte Messungen | v288 bis v290 (Vorschläge EJ, EP, EO auf dem Standard v287), v291 neuer Standard mit 244 |
 
 ## Schritt 1, Abwägung bei Gründungen (239), Bau
 
@@ -279,6 +279,27 @@ Befund EJ (v288). Mit 60 gründet Danon nie, Netanyahu kaum. Der Likud steht tro
 Befund EP (v289). Mit 0,25 trifft der Likud in den Umfragen 2016 bis 2018 genau den echten Wert (25,7). Dafür steigt die Zahl der neuen Parteien von 340 auf 378, Danon 27, Netanyahu 9, und der Likud fällt 2021 bis 2026 aus dem Band (2026 Mitte 17,5, 10 % bei 0). Der schwächere Amtsbonus macht die Regierenden zwischen den Wahlen schwächer, die Gründer sehen mehr Aussicht. Vorschlag 0,5 bleibt (Umfragen 1,6 Sitze über echt, Verlauf deutlich besser).
 
 Befund EO (v290). Ohne Rettung ist der Verlauf auf dem neuen Standard am besten (6 Werte außerhalb, Mittepartei über 30 in 5 Läufen ok, Wahlen 2015 bis 2026 jetzt ok, anders als in v280 auf dem alten Stand). Aber die feste Prüfung test_richtung wird rot, Meretz kommt ohne Ausgangswert nur auf 2,74 % statt mindestens 3,25 %. Dazu sinkt die Zahl der Listen mit Sitzen auf 9 (Ziel 10 bis 13). Feste Prüfungen werden nicht gelockert, die Rettung bleibt deshalb im Standard. Frage an Pascal, ob die Prüfung für Meretz mit oder ohne Rettung gemeint war.
+
+## 244, Raed Salah gründet nicht mehr (Berichtigung nach 163), neuer Standard v291
+
+Beim Zählen der neuen Parteien für v288 fiel die Partei Salah auf, 32 Gründungen in 36 Läufen (v287), mit Schwelle 60 keine. Raed Salah lehnt nach 163 Wahlen zur Knesset ab (Doc, Startdaten, „boykottiert Wahlen, verboten ab November 2015“) und darf keine Partei gründen. Die Sperre fehlte in drei Wegen der Gründung (Gründung durch Parteilose, Gründung für eine Lücke, Mitgründer). Vor 239 war das verdeckt, sein Wert lag unter dem alten Bezugswert (v267 0, v269 28, v272 32 Läufe mit Partei Salah). Berichtigt ohne Frage, Eintrag 244, Schalter wie bei 163 (KT_AUS=knesset_nein).
+
+| Größe | v287 | v291 (mit 244) |
+| --- | --- | --- |
+| Dauer | 1178 | 1158 |
+| feste Tests | 12 grün | 12 grün (uebergabe/daten/feste_v291) |
+| Werte außerhalb des Bands | 7 | 9 |
+| Rotation | 2 NEIN | 10 ok |
+| Mittepartei über 30 | 0 NEIN | 0 NEIN |
+| Wahlen 2015 bis 2026 | ok | ok |
+| Arabische Listen 2021, 2022 (10 % / Mitte / 90 %, echt 10) | 10 / 12 / 14 ok, 10 / 13,5 / 15 ok | 10,5 / 12 / 15 NEIN, 10,5 / 13,5 / 14,5 NEIN |
+| Likud 2019a, 2022, 2026 (10 % / Mitte) | 18,2 / 27,5, 11,6 / 24,5, 4,4 / 20,5 | 18,2 / 27, 10,1 / 24,4, 5,9 / 17 |
+| Likud in den Umfragen 2016 bis 2018 (echt 25,7) | 27,3 | 27,7 |
+| Gantz da (mit Lapid) | 36 (26) | 36 (23) |
+| Liste von Gantz an der ersten Wahl ab 2019 | 18,8 | 18,2 |
+| neue Parteien (Regev, Danon, Sa'ar, Netanyahu, Salah) | 340 (32, 21, 10, 4, 32) | 315 (28, 23, 11, 7, 0) |
+
+Die zwei neuen Werte außerhalb des Bands sind die arabischen Listen 2021 und 2022, um einen halben Sitz über echt an der unteren Grenze, weil keine Stimmen mehr an eine Partei Salah unter der Hürde gehen. Rotation springt bei fast gleichem Stand zwischen 2 und 10 (v278 2, v286 9, v287 2, v288 7, v291 10), die Prüfung misst bei 36 Läufen vor allem die Streuung (Eintrag 37).
 
 ## Fragen an Pascal
 

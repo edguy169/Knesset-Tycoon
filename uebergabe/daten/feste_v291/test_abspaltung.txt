@@ -1,0 +1,78 @@
+/tmp/s291/kern/modell.py:603: RuntimeWarning: Mean of empty slice
+  mitte = np.nanmean(rest, axis=0)
+2018-11-05 Masud Ghnaim darf nach der Satzung von Ra'am nicht mehr antreten und gibt den Vorsitz ab
+2018-11-05 Ali Sallam wird Chef von Ra'am
+2018-11-05 Kommunalwahl Tel Aviv-Jaffa: Yesh Atid 8, Likud 7, Awoda 6, Meretz 3, Kulanu 2, Shas 2, Hatnua 1, Jüdisches Heim 1, Yisrael Beiteinu 1. Stichwahl Likud gegen Yesh Atid am 2018-11-19 (Beteiligung 0,88)
+2018-11-05 Kommunalwahl Bnei Brak: UTJ 15, Shas 8, Yachad 2. Bürgermeister Hanoch Zeibert (UTJ, 66 %)
+2018-11-05 Rat Bnei Brak: UTJ, Vize UTJ
+2018-11-05 Kommunalwahl Restregion Tel Aviv: Likud 10, Awoda 6, Yesh Atid 4, Kulanu 2, Shas 2, Meretz 2, Hatnua 1, Jüdisches Heim 1, Tkuma 1, Yisrael Beiteinu 1, UTJ+Yachad 1
+2018-11-05 Rat Restregion Tel Aviv: Likud+Kulanu+Jüdisches Heim+Tkuma+Shas
+2018-11-12 Likud ändert die Haltung zu Jüdisches Gebet auf dem Tempelberg auf dagegen
+2018-11-12 Awoda ändert die Haltung zu Jüdisches Gebet auf dem Tempelberg auf dagegen
+2018-11-12 Kulanu ändert die Haltung zu Jüdisches Gebet auf dem Tempelberg auf dagegen
+2018-11-12 Shas ändert die Haltung zu Jüdisches Gebet auf dem Tempelberg auf dagegen
+2018-11-12 UTJ ändert die Haltung zu Jüdisches Gebet auf dem Tempelberg auf dagegen
+2018-11-12 Aktuelles Thema: Zivildienst für arabische Bürger (PR)
+2018-11-12 PR-Aktion von Ahmad Tibi
+2018-11-19 Aktuelles Thema: Wohnungsbau (eingebracht)
+2018-11-19 Yesh Atid ändert die Haltung zu Wohnungsbau auf dagegen
+2018-11-19 Meretz ändert die Haltung zu Wohnungsbau auf dagegen
+2018-11-19 Likud ändert die Haltung zu Konversion auf dagegen
+2018-11-19 Hadash ändert die Haltung zu Konversion auf dagegen
+2018-11-19 Kulanu ändert die Haltung zu Konversion auf dagegen
+2018-11-19 Stichwahl Tel Aviv-Jaffa: Bürgermeister Ron Huldai (Yesh Atid, 66 %)
+2018-11-19 Rat Tel Aviv-Jaffa: Yesh Atid+Hatnua+Kulanu+Shas+Meretz, Vize Meretz
+2018-11-26 Quereinsteiger Nationalreligiöse 2015-12-07 führt einen Flügel in Jüdisches Heim an
+2018-11-26 Partei 2015-12-07 wird Klientelpartei (Abspaltung)
+2018-11-26 Partei 2015-12-07 spaltet sich ab von Jüdisches Heim, 5 Sitze
+2018-11-26 Koalition verliert Sitze durch die Abspaltung
+2018-12-03 Yehuda Glick (Likud) stirbt mit 53
+2018-12-24 Aktuelles Thema: Zuweisungen an die Städte (eingebracht)
+2018-12-31 Haushalt 2018: Defizit 1.4 %, Schuld 64.0 %, Rating AA, Wachstum 3.4 %, Inflation 0.9 %, Arbeitslos 5.3 %
+2018-12-31 Bevölkerung Säkul 19.3, Säkul 8.3, Tradi 25.6, Natio 10.1, Ultra 9.3, Russi 12.0, Arabi 14.3, Druse 1.3, Abwanderung 12937, Tote 44381
+2018-12-31 Neuer Quereinsteiger aus Medien (Traditionelle)
+2019-01-07 Likud ändert die Haltung zu Zuzahlungen auf dagegen
+2019-01-07 Jüdisches Heim ändert die Haltung zu Zuzahlungen auf dagegen
+2019-01-07 Yisrael Beiteinu ändert die Haltung zu Zuzahlungen auf dagegen
+2019-01-07 Staatskontrolleur findet eine Großspende bei Yisrael Beiteinu
+2019-01-07 Staatskontrolleur findet eine Großspende bei Likud
+2019-01-28 Protest Säkulare Peripherie wegen wohnen (Druck 0.48, Stufe 1)
+2019-01-28 Aktuelles Thema: Wohnungsbau (Protest)
+2019-01-28 Aktuelles Thema: Grunderwerbsteuer für Investoren (Protest)
+2019-01-28 Aktuelles Thema: Mietrecht (Protest)
+2019-02-18 Aktuelles Thema: Altersrente (eingebracht)
+2019-03-11 Awoda ändert die Haltung zu Altersrente auf dagegen
+2019-03-11 Meretz ändert die Haltung zu Altersrente auf dagegen
+2019-03-25 USA erkennen den Golan als israelisch an
+2019-03-25 Protest Säkulare Peripherie wegen wohnen endet
+2019-03-25 Neu Säkulare Peripherie 2015-01-19 tritt Kulanu bei
+2019-03-25 Neu Säkulares Zentrum 2015-03-16 tritt Meretz bei
+2019-03-25 Neu Ultraorthodoxe 2015-03-30 tritt UTJ bei
+2019-03-25 Neu Ultraorthodoxe 2016-09-26 tritt Shas bei
+2019-03-25 Quereinsteiger Russischsprachige 2017-09-25 tritt Yisrael Beiteinu bei
+2019-03-25 Neu Traditionelle 2017-11-06 tritt Likud bei
+2019-03-25 Neu Ultraorthodoxe 2017-12-11 tritt UTJ bei
+2019-03-25 Neu Traditionelle 2017-12-25 tritt Kulanu bei
+2019-03-25 Quereinsteiger Säkulares Zentrum 2018-02-12 tritt Yesh Atid bei
+2019-03-25 Neu Nationalreligiöse 2018-11-05 tritt Jüdisches Heim bei
+2019-03-25 Quereinsteiger Traditionelle 2018-12-31 tritt Kulanu bei
+2019-03-25 Aktuelles Thema: Todesstrafe (PR)
+2019-03-25 PR-Aktion von Amir Peretz
+2019-04-15 Aktuelles Thema: Mehrwertsteuer (eingebracht)
+2019-04-29 jährliche Bestätigung 63 dafür
+2019-05-06 Hadash ändert die Haltung zu Mehrwertsteuer auf dagegen
+2019-05-06 Aktuelles Thema: Zivildienst für arabische Bürger (PR)
+2019-05-06 PR-Aktion von Ahmad Tibi
+2019-05-06 PR-Aktion von Hagit Ben-David
+2019-05-20 Likud wirbt Yoav Galant von Kulanu mit der Zusage eines Amts
+2019-06-10 Aktuelles Thema: Einkommensteuer niedrig und mittel (eingebracht)
+2019-07-01 Protest Säkulares Zentrum wegen wohnen (Druck 0.42, Stufe 1)
+2019-07-01 Aktuelles Thema: Wohnungsbau (Protest)
+2019-07-01 Aktuelles Thema: Grunderwerbsteuer für Investoren (Protest)
+2019-07-01 Aktuelles Thema: Mietrecht (Protest)
+2019-07-01 Aktuelles Thema: Einkommensteuer niedrig und mittel (eingebracht)
+2019-07-01 Neu Traditionelle 2019-06-24 tritt Awoda bei
+2019-07-01 Hadash ändert die Haltung zu Einkommensteuer niedrig und mittel auf dagegen
+2019-07-15 Neu Säkulares Zentrum 2019-07-08 tritt Hatnua bei
+2019-07-29 Benny Gantz gründet Partei Gantz
+2019-07-29 Neu Traditionelle 2016-03-14 tritt Partei Gantz bei
