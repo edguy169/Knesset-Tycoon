@@ -67,6 +67,13 @@ STEUER = {"Mehrwertsteuer": 76.0, "Einkommensteuer niedrig und mittel": 45.0, "E
           "Kaufsteuer auf Autos": 8.0, "Kraftstoffsteuer": 17.2,   # v338 (Lücke 227) Doc 17,2 Mrd.
            "Grunderwerbsteuer für Investoren": 2.0, "Zuzahlungen": 2.0,
           "Studiengebühren": 0.0}
+# Nachtrag 4, Punkt B3 (Paket kleine Ministerien, KT_AN=kleine_ministerien). Haushalt 2015 in Mrd. Schekel. Landwirtschaft 1,65 (CBS,
+# ordentlicher Haushalt des Landwirtschaftsministeriums 2015, 1.649 Mio.), Tourismus 0,36 (CBS, 2016 363,8 Mio.), Wissenschaft 0,4 (S,
+# kleines Ministerium ohne Innovationsbehörde, die steht unter Forschung und Innovation), Kultur und Sport 1,0 (S, Regev erhielt 2015 und
+# 2016 zusätzlich 309 Mio. für Kultur und 127 Mio. für Sport, Globes, Staat und nationale Einrichtungen gaben 2021 etwa 1,5 Mrd. aus)
+if A.KLEINE_MIN:
+    BUDGET.update({"Landwirtschaftsbudget": 1.65, "Tourismusbudget": 0.36, "Wissenschaftsbudget": 0.4, "Kultur- und Sportbudget": 1.0})
+    WACHSTUM.append(("Landwirtschaftsbudget", 1, "leicht", 1))   # Tourismus und Forschung eigens unten (Sicherheitslage, Bestand)
 RATING = ["BB", "BB+", "BBB-", "BBB", "BBB+", "A-", "A", "A+", "AA-", "AA"]
 RZINS = {"AA": 3, "AA-": 3.5, "A+": 4, "A": 4.5, "A-": 5, "BBB+": 6, "BBB": 7.5, "BBB-": 9, "BB+": 10.5, "BB": 12}   # v338 (Lücke 196) darunter je Stufe 1,5 mehr
 
@@ -183,6 +190,14 @@ def wirtschaft(s):
         if g == "Gasrahmen" and not gas_foerdert(s): continue   # v338 (Befund 105, Doc 4331) Wachstum erst ab Förderbeginn
         x = math.log2(verhaeltnis(s, g)) if ist_betrag(g) else stufen(s, g)
         ziel += r * PP[w] * x
+    if A.KLEINE_MIN:
+        # Nachtrag 4, B3 b. Tourismus hebt das Wachstum leicht (0,1 je Verdopplung), mal einem Faktor der Sicherheitslage, voll bis
+        # Lage 30, nichts ab 80, dazwischen linear (S, Faktor statt Schwelle)
+        if "Tourismusbudget" in A.G:
+            lm = sum(s.lage.values()) / max(1, len(s.lage)) if getattr(s, "lage", None) else 30.0
+            ziel += PP["leicht"] * math.log2(verhaeltnis(s, "Tourismusbudget")) * max(0.0, min(1.0, (80.0 - lm) / 50.0))
+        # B3 c. Der Bestand Forschung (Start 60, S) hebt das Wachstum, 0,25 je Verdopplung gegen den Start (Hebelregel mittel)
+        ziel += PP[""] * math.log2(max(1.0, L.get("forschung", 60.0)) / 60.0)
     if max(s.spannung.values()) > 60: ziel -= 0.5
     ziel -= L.get("eu_abzug", 0.0)
     if (getattr(s, "kipp", {}) or {}).get("golf_abkommen"): ziel += 0.1   # v338 (Lücke 212) Handel mit den Golfstaaten (S)
@@ -233,6 +248,7 @@ def gas_foerdert(s):
     return s.datum >= seit.replace(year=seit.year + 4)
 
 INFLATION = [("Mehrwertsteuer", 1), ("Kraftstoffsteuer", 1), ("Kaufsteuer auf Autos", 1), ("Mindestlohn", 1), ("Preisaufsicht für Grundprodukte", -1)]
+if A.KLEINE_MIN: INFLATION.append(("Landwirtschaftsbudget", -0.5))   # Nachtrag 4, B3 a, Lebensmittelpreise leicht ↓ (S, halbe Hebelregel)
 
 def quartal(s):
     L = s.land
@@ -354,6 +370,8 @@ def soziales(s):
     # v338 Zustand von Straßen und Bahn (Start 60, S), Anteil der Erneuerbaren (Start 2 %) und Ausstoß (Start 100, S)
     L.setdefault("infra", 60.0); L.setdefault("erneuerbar", 2.0); L.setdefault("ausstoss", 100.0)
     zi = min(100.0, 60 * verhaeltnis(s, "Straßen und Bahn") ** 0.5); L["infra"] += _h(2) * (zi - L["infra"])
+    if A.KLEINE_MIN and "Wissenschaftsbudget" in A.G:   # Nachtrag 4, B3 c, Bestand Forschung wie Straßen und Bahn (wächst und verfällt)
+        L.setdefault("forschung", 60.0); zf = min(100.0, 60 * verhaeltnis(s, "Wissenschaftsbudget") ** 0.5); L["forschung"] += _h(2) * (zf - L["forschung"])
     ze = min(60.0, 2.0 * verhaeltnis(s, "Förderung erneuerbarer Energien") ** 1.5 * (1 + 0.1 * (s.datum.year - 2015)))
     L["erneuerbar"] += _h(2) * (ze - L["erneuerbar"])
     za = 100 * (L["wlage"] / 66.3) * (100 - L["erneuerbar"]) / 98
@@ -1311,6 +1329,7 @@ def haltung_wirkung(s):
     Ab Signal 1 will sie mehr (S). Über 4 % Defizit will niemand mehr, Parteien mit Marktlinie wollen dann weniger (S)."""
     L = s.land; H = A.HALTUNG_DYN
     for g in A.WIRKUNG: H[g] = {}
+    if A.KLEINE_MIN: H[A.KULTUR_VERTEILUNG] = {p: kultur_richtung(s, p) for p in A.POS}   # Nachtrag 4, B3 e
     for p in A.POS:
         z = A.ZIEL.get(p) or []
         if not z: continue
@@ -1390,6 +1409,9 @@ def spannung_gesetze(s):
     for (g, o), d in SPANNUNG_G.items():
         if opt_name(s, g) == o:
             for m, x in d.items(): out[m] = out.get(m, 0.0) + x
+    if A.KLEINE_MIN and "Kultur- und Sportbudget" in A.G:   # Nachtrag 4, B3 d, Spannung leicht ↓, 2 Punkte je Verdopplung (S)
+        x_ = 2.0 * math.log2(verhaeltnis(s, "Kultur- und Sportbudget"))
+        for m in MIL: out[m] = out.get(m, 0.0) - x_
     for g, d in SPANNUNG_BETRAG.items():
         if g in A.G and stufen(s, g) > 0:
             for m, x in d.items(): out[m] = out.get(m, 0.0) + x
@@ -1524,6 +1546,7 @@ def obergrenze_abzug(s):
     if "Kraftstoffsteuer" in A.G: a += 1.0 * max(0.0, verhaeltnis(s, "Kraftstoffsteuer") - 1) * 10
     a += max(0.0, 80 - L.get("infra", 60.0)) / 20
     a += min(4.6, max(0.0, (L.get("ausstoss", 100.0) - 100) / 10 * 4.6 / 3))
+    if A.KLEINE_MIN and "Kultur- und Sportbudget" in A.G: a -= 0.5 * math.log2(verhaeltnis(s, "Kultur- und Sportbudget"))   # B3 d (S)
     if not hasattr(s, "_obergrenze0"): s._obergrenze0 = a
     return -(a - s._obergrenze0)
 
@@ -1543,3 +1566,40 @@ def kzk_kosten(s, rnd):
     s.land["kzk_kosten"] = s.land.get("kzk_kosten", 0.0) + 0.5 / 52          # 0,5 Mrd. im Jahr (S)
     reiz_bedrohung(s, "Hisbollah", 0.25, rot=True); s.beziehung["Russland"]["reize"].append([-0.25])
     if rnd.random() < 1 - 0.95 ** 0.25: _anschlag_aerger(s, 10, "Hisbollah"); s.melde("Vergeltung für den Kampf zwischen den Kriegen")
+
+
+# ---- Nachtrag 4, B3 e (KT_AN=kleine_ministerien). Verteilung der Kulturförderung, Stufen 1 (ganz Peripherie) bis 5 (ganz Zentrum),
+# 3 neutral, Start 4 (2015 ging der Großteil an die großen Häuser im Zentrum, Regev legte im Finanzausschuss die Karte der Verteilung
+# 2015 vor und verschob die Förderung Richtung Peripherie, Israel National News). Seiten, Säkulares Zentrum für Zentrum voll, Säkulare
+# Peripherie für Peripherie voll, Traditionelle für Peripherie halb, übrige egal. Die begünstigte Seite hat Freude d (Abstand zu 3),
+# die andere Ärger 1,5 mal d² (Verlustaversion, S), beides mal Kulturbudget gegen 2015. Die Wunschstufe einer Partei ist die Stufe
+# mit der größten Summe ihrer Zielmilieus, nach deren Größe gewichtet ----
+KV_START = 4
+KV_SEITE = {"Säkulares Zentrum": 1.0, "Säkulare Peripherie": -1.0, "Traditionelle": -0.5}
+def kultur_stufe(s):
+    return int(max(1, min(5, KV_START + round(float(s.erledigt.get(A.KULTUR_VERTEILUNG, 0))))))
+def kultur_wert(m, stufe):
+    f = KV_SEITE.get(m, 0.0); d = abs(stufe - 3)
+    if not f or not d: return 0.0
+    guenstig = (stufe > 3) == (f > 0)
+    return abs(f) * (d if guenstig else -1.5 * d * d)
+def _milieu_groesse(m):
+    return sum(R["wb"] * R["anteile"].get(m, 0.0) for R in W.M.D["regionen"].values())
+def kultur_wunsch(p):
+    z = [m for m in (A.ZIEL.get(p) or []) if m in KV_SEITE]
+    if not z: return None
+    return max(range(1, 6), key=lambda st: (round(sum(_milieu_groesse(m) * kultur_wert(m, st) for m in z), 9), -abs(st - 3)))
+def kultur_richtung(s, p):
+    w = kultur_wunsch(p)
+    if w is None: return 0
+    st = kultur_stufe(s)
+    return 0 if w == st else (1 if w > st else -1)
+def kultur_beschluss(s, alt):
+    """Nach einem Beschluss, Freude und Ärger je Milieu aus dem Unterschied der Werte, mal Kulturbudget gegen 2015."""
+    neu = kultur_stufe(s)
+    if neu == alt: return
+    f = verhaeltnis(s, "Kultur- und Sportbudget") if "Kultur- und Sportbudget" in A.G else 1.0
+    for m in KV_SEITE:
+        dv = (kultur_wert(m, neu) - kultur_wert(m, alt)) * f
+        if dv > 0: freude(s, m, dv)
+        elif dv < 0: aerger(s, m, -dv)

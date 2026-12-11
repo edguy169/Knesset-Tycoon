@@ -380,7 +380,9 @@ def abstimmen(s):
         vorher = {a: (e["start"] if e["betrag"] else e["opts"][e["start"]][1]) for a, e in ax.items()}
         from . import land as _LDV; s._betrag_vorher = {g: _LDV.verhaeltnis(s, g)}   # v338 (Lücke 23) Betrag vor dem Beschluss
         _LDV.inkraft_merken(s, g)   # v338 (Abweichung 77) die Wirkung aufs Land beginnt mit dem Inkrafttreten
+        _kv_alt = _LDV.kultur_stufe(s) if (KLEINE_MIN_K and g == "Verteilung der Kulturförderung") else None   # Nachtrag 4, B3 e
         GZ.anwenden(g, d, s.erledigt)
+        if _kv_alt is not None: _LDV.kultur_beschluss(s, _kv_alt)
         if g == "Sperrklausel": from . import land as _LD; _LD.huerde_setzen(s)
         from . import land as _LD2; _LD2.einmalig(s, g, d)   # v338 (Lücke 48)
         if g == "Wahlen verschieben" and GZ.A.G[g]["achsen"]["F"]["opts"][GZ.A.G[g]["achsen"]["F"]["start"]][0] == "ja" and s.termine.get("knesset"):
@@ -473,6 +475,8 @@ TG = {"Loyalist": (1, 1, 1), "Karrierist": (0.5, 2, 1), "Egoist": (0.5, 1.5, 1.5
       "Volkstribun": (1, 0.5, 2), "Strippenzieher": (1, 1.5, 1)}
 GEWICHT_R = {"Verteidigung": 3, "Finanzen": 3, "Außen": 3, "Justiz": 2, "Bildung": 2, "Inneres": 2, "Bau, Verkehr und Infrastruktur": 2,
              "Gesundheit": 1, "Wirtschaft und Soziales": 1, "Religionsangelegenheiten": 1}
+KLEINE_MIN_K = "kleine_ministerien" in os.environ.get("KT_AN", "").split(",")   # Nachtrag 4, Punkt B, wie abgeleitet.KLEINE_MIN
+if KLEINE_MIN_K: GEWICHT_R.update({r_: 0.5 for r_ in ("Kultur und Sport", "Wissenschaft und Technologie", "Tourismus", "Landwirtschaft", "Aliyah und Integration", "Energie")})
 
 def _wille(f, kopf):
     """Regierungswille aus Block 1 (Parteityp, Typ des Chefs, Lager), wie in der Summe der Verhandlung."""
@@ -790,8 +794,14 @@ def nachverhandlung(s, erweitern=False, ohne=None):
             alt_v = versucht.get(c)
             pool = pool_fuer(c, neu); halter = dict(halter0); verl = set()
             for f in neu:
-                erw = max(1, round(sz[f] / ges * 10))
                 wunsch = [r for r in V.wichtig(f) if r in pool] if f in V.F else []
+                erw = max(1, round(sz[f] / ges * 10)) if not KLEINE_MIN_K else None
+                if erw is None:   # Nachtrag 4, B1 b, Erwartung nach Gewicht (Gamson mit gewichteten Ressorts), Ressorts bis zum Anspruch
+                    _ziel = sz[f] / ges * sum(GEWICHT_R.values()); _wl = (wunsch + [x for x in pool if x not in wunsch]); erw = 0; _gs = 0.0
+                    for _r in _wl:
+                        if _gs >= _ziel - 0.25: break
+                        _gs += GEWICHT_R.get(_r, 1); erw += 1
+                    erw = max(1, erw)
                 for r in (wunsch + [x for x in pool if x not in wunsch])[:erw]:
                     if halter.get(r) in koal[1:]: verl.add(halter[r])
                     halter[r] = f; pool.remove(r)

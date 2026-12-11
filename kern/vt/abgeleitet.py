@@ -68,6 +68,25 @@ WIRKUNG = {"Forschung und Innovation": "Wirtschaft und Soziales",   # v338 (Lüc
             "Polizeibudget": "Inneres", "Straßen und Bahn": "Bau, Verkehr und Infrastruktur",
            "Förderung erneuerbarer Energien": "Bau, Verkehr und Infrastruktur"}
 for g, r in WIRKUNG.items(): G[g] = {"ressort": r, "achsen": {}}
+# Nachtrag 4 zum Folgeauftrag zu v32, Punkt B (Paket hinter Schalter KT_AN=kleine_ministerien, ES a in neuer Form, von Pascal
+# entschieden, Werte S wo ohne Quelle). Sechs kleine Ressorts mit Gewicht 0,5 (S, für Israel gibt es keine Expertenbefragung zur
+# Bedeutung der Ressorts, Druckman und Warwick 2005 decken nur Westeuropa ab), zusammen 16 Ressorts und Gewicht 23. Vorbilder 2015
+# Regev (Kultur und Sport), Akunis (Wissenschaft), Levin (Tourismus), Ariel (Landwirtschaft), Landver (Aliyah), Steinitz (Energie).
+# B2 Eingliederungshilfe wandert von Inneres zu Aliyah und Integration, der Gasrahmen von Bau zu Energie. B3 neue Budgets mit Betrag
+# auf der Achse Wirtschaft (Start 35 wie die übrigen Budgets für Leistungen, S) und die Verteilung der Kulturförderung (Stufen 1 bis 5)
+KLEINE_MIN = "kleine_ministerien" in _os_fz.environ.get("KT_AN", "").split(",")
+KLEINE = ["Kultur und Sport", "Wissenschaft und Technologie", "Tourismus", "Landwirtschaft", "Aliyah und Integration", "Energie"]
+KULTUR_VERTEILUNG = "Verteilung der Kulturförderung"
+if KLEINE_MIN:
+    for _r in KLEINE: RESSORTS.append(_r); GEWICHT[_r] = 0.5
+    if "Eingliederungshilfe für Einwanderer" in G: G["Eingliederungshilfe für Einwanderer"]["ressort"] = "Aliyah und Integration"
+    if "Gasrahmen" in G: G["Gasrahmen"]["ressort"] = "Energie"
+    G["Landwirtschaftsbudget"] = {"ressort": "Landwirtschaft", "achsen": {"W": {"betrag": True, "start": 35.0}}}
+    G["Tourismusbudget"] = {"ressort": "Tourismus", "achsen": {"W": {"betrag": True, "start": 35.0}}}
+    G["Wissenschaftsbudget"] = {"ressort": "Wissenschaft und Technologie", "achsen": {"W": {"betrag": True, "start": 35.0}}}
+    G["Kultur- und Sportbudget"] = {"ressort": "Kultur und Sport", "achsen": {"W": {"betrag": True, "start": 35.0}}}
+    G[KULTUR_VERTEILUNG] = {"ressort": "Kultur und Sport", "achsen": {}}
+    WIRKUNG[KULTUR_VERTEILUNG] = "Kultur und Sport"   # Stufen zählen weiter wie bei Beträgen ohne Achse, Haltung monatlich aus land.kultur_richtung
 HALTUNG_DYN = {}                       # Gesetz -> Partei -> Richtung, monatlich aus dem Land (Wirkung, Eigennutz)
 # v338 (Lücke 208, Doc 4110) zwei feste Wunschstufen, Yisrael Beiteinu der Staat mit den Siedlungsblöcken (Liebermans Plan),
 # Hatnua die Abriegelung mit Hilfsgütern. Die Haltung ergibt sich als Richtung zu dieser Stufe
@@ -191,6 +210,11 @@ def wunschressorts(p):
     v = ressortwert(p)
     # v338 (Lücke 208) Ausnahme im Editor, das Ressort steht vorn (Doc nennt es als erstes Wunschressort)
     if WR_AUSNAHME.get(p) in v: v[WR_AUSNAHME[p]] = max(v.values()) + 0.01
+    # Nachtrag 4, B1 c (von Pascal entschieden). Kein kleines Ministerium vor einem großen Wunschressort, Ausnahme Aliyah und Integration
+    # für Yisrael Beiteinu, das war echt ihr Wunsch (Landver 2009 bis 2019). Es steht bei ihr gleich hinter den zwei ersten Wünschen (S)
+    if KLEINE_MIN and p == "Yisrael Beiteinu" and "Aliyah und Integration" in v:
+        gr_ = sorted((v[r] for r in RESSORTS if r not in KLEINE), reverse=True)
+        if len(gr_) >= 3: v["Aliyah und Integration"] = max(v["Aliyah und Integration"], gr_[2] + 0.01)
     _WR_CACHE[p] = (sorted(RESSORTS, key=lambda r: -v[r])[:3], v)
     return _WR_CACHE[p]
 def wr_leeren(): _WR_CACHE.clear()

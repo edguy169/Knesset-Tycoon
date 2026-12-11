@@ -335,7 +335,7 @@ def grollkosten(kopf, halter, combo=None):
     leute.sort(key=lambda x: -(3 * x[7] + 2 * x[8]))
     n = sum(1 for h in halter.values() if h == kopf); g = 0.0
     # Anspruch nach der Erwartung der Partei (Sitzanteil an der Koalition mal 10 Ressorts), nicht nach dem, was sie bekommt
-    n_erw = round(SITZE[kopf] / (sum(SITZE[x] for x in combo) or 1) * 10) if combo else n
+    n_erw = round(SITZE[kopf] / (sum(SITZE[x] for x in combo) or 1) * len(RESSORTS)) if combo else n
     if combo and KOPFG is not None: n_erw = max(1, round((SITZE[kopf] / (sum(SITZE[x] for x in combo) or 1) * TOPF - KOPFG) / 2))   # AZ 2 a, der Kopf hat das Amt schon
     for i, x in enumerate(leute):
         typ, ant = [t.strip() for t in x[6].split(",")[:2]]
@@ -348,7 +348,7 @@ KOPFG = next((float(a.split('=')[1]) for a in sys.argv if a.startswith('--kopfg=
 import os as _os_kg; KOPF_GRENZE = 'kopf_grenze' not in (_os_kg.environ.get('KT_AUS') or '').split(',')
 # Folgeauftrag zu v21, Punkt 4 (BE), Prüfung Schritt 2 d, nur mit KT_AN=kopf_mp,kopf_topf. Zählt das Amt des Ministerpräsidenten 4,
 # dann ist der Topf 24 und nicht 20, und jeder Anspruch ist Sitzanteil mal 24. Sonst zahlt der Kopf das Amt aus dem Topf der Ressorts
-TOPF = 20 + (KOPFG if (KOPFG is not None and 'kopf_topf' not in (_os_kg.environ.get('KT_AUS') or '').split(',')) else 0)
+TOPF = sum(GEWICHT.values()) + (KOPFG if (KOPFG is not None and 'kopf_topf' not in (_os_kg.environ.get('KT_AUS') or '').split(',')) else 0)
 HALB = float(next((a.split("=")[1] for a in sys.argv if a.startswith("--tolhalb=")), 0.5))
 # Änderung 178 (CH, Entscheidung von Pascal vom 8. Dezember 2026, Wert S). Abzug im Regierungswillen unter einem angeklagten Verhandler,
 # nur außerhalb seines Lagers, 60 statt 30. Mit 30 traten Parteien der Mitte in 12 von 17 Regierungen des Likud unter Anklage ein
@@ -584,9 +584,21 @@ def standardangebot(kopf, combo, mit_gesetz=True):
         anzahl = {f: max(1, round(SITZE[f] / ges * 10), len(eigene(f))) for f in partner}
     else:
         anzahl = {f: max(1, round(SITZE[f] / ges * 10), len(BEDS[f])) for f in partner}
-    while sum(anzahl.values()) > 9:
+    _N = len(RESSORTS)   # 10, mit kleinen Ministerien 16
+    if KLEINE_MIN:
+        # Nachtrag 4, B1 b (von Pascal entschieden). Erwartung nach Gewicht (Gamson mit gewichteten Ressorts, Warwick und Druckman 2006),
+        # Sitzanteil an der Koalition mal Summe der Gewichte. Der Partner bekommt so viele Ressorts, wie er in der Reihenfolge seiner
+        # Wunschressorts braucht, um den Anspruch zu decken (S, bis auf 0,25), mindestens seine Bedingungen
+        def _n_gew(f):
+            ziel = SITZE[f] / ges * TOPF; n = 0; gw = 0.0
+            for r in wichtig(f):
+                if gw >= ziel - 0.25 and n >= 1: break
+                gw += GEWICHT.get(r, 1); n += 1
+            return max(1, n, len(BEDS[f]))
+        anzahl = {f: _n_gew(f) for f in partner}
+    while sum(anzahl.values()) > _N - 1:
         g = max(anzahl, key=lambda x: anzahl[x]); anzahl[g] -= 1
-    anzahl[kopf] = 10 - sum(anzahl[f] for f in partner)
+    anzahl[kopf] = _N - sum(anzahl[f] for f in partner)
     if KOPFG is not None and partner:
         # Folgeauftrag zu v20, AZ Schritt 2 a und b (Prüfung mit KT_AN=kopf_mp). Der Anspruch zählt nach Gewicht (Sitzanteil mal 20,
         # Doc), und das Amt des Ministerpräsidenten zählt mit 4 gegen den Anteil des Kopfs. Er nimmt nach seiner Rangfolge so viele
@@ -597,7 +609,7 @@ def standardangebot(kopf, combo, mit_gesetz=True):
             gw_ += GEWICHT.get(r, 1); nk += 1
         nk = max(1, min(nk, anzahl[kopf]))
         if nk < anzahl[kopf]:
-            frei = 10 - nk; gp = sum(SITZE[f] for f in partner) or 1
+            frei = _N - nk; gp = sum(SITZE[f] for f in partner) or 1
             mind = {f: max(1, len(eigene(f)) if "--schwesterbed" in sys.argv else len(BEDS[f])) for f in partner}
             anzahl = {f: max(mind[f], round(SITZE[f] / gp * frei)) for f in partner}
             while sum(anzahl.values()) > frei:
@@ -606,7 +618,7 @@ def standardangebot(kopf, combo, mit_gesetz=True):
                 anzahl[g] -= 1
             while sum(anzahl.values()) < frei:
                 g = min(partner, key=lambda x: anzahl[x] - SITZE[x] / gp * frei); anzahl[g] += 1
-            anzahl[kopf] = 10 - sum(anzahl[f] for f in partner)
+            anzahl[kopf] = _N - sum(anzahl[f] for f in partner)
     benannt = {}
     for f in sorted(partner, key=lambda x: -SITZE[x]):
         for r in (BEDS[f] + [wichtig(f)[0]] if "--wunsch" in sys.argv else BEDS[f]):

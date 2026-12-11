@@ -195,7 +195,7 @@ def aemter(s, neu=False):
             andere = [r for r in ress if r not in gross3]
             ress = gross3[:len(ke)] + [r for r in ress if r not in gross3[:len(ke)]] if ke else ress
             rang = ke + [p for p in rang if p not in ke] if ke else rang
-        n_erw = round(sz.get(f, 0) / ges * 10) - (0 if f == koal[0] else 1)
+        n_erw = round(sz.get(f, 0) / ges * len(A.RESSORTS)) - (0 if f == koal[0] else 1)   # Nachtrag 4, B1 b, Plätze Sitzanteil mal Zahl der Posten (10, mit kleinen Ministerien 16)
         if f == koal[0] and _V.KOPFG is not None: n_erw = max(1, round((sz.get(f, 0) / ges * _V.TOPF - _V.KOPFG) / 2))   # AZ 2 a (Prüfung, KT_AN=kopf_mp)
         # 246 (ES b, von Pascal entschieden, Folgeauftrag zu v30). Wer sein Ressort nach der Fortführung behält, besetzt einen der
         # erwarteten Plätze und ist nicht übergangen. Der Rang der übrigen zählt ab dem ersten freien Platz, die Erwartung deshalb ohne
