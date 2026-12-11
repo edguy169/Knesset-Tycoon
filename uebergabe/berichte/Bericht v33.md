@@ -288,6 +288,35 @@ Vorschlag (nicht gebaut, Frage FH). Jede Partei bekommt einen Wert Streit 0 bis 
 
 Besser als v260 (2022 1,7 Sitze), weil Otzma jetzt auf gemeinsamen Listen sitzt. Der eigene Aufstieg Ben Gvirs fehlt weiter (1,5 statt rund 5 %). Ursache wie in 17 (Bekanntheit, Unruhen wirken nicht auf den Volkstribun), Frage EK ist noch offen, deshalb hier nichts gebaut.
 
+## Nachtrag 3 (EK, FK, FG)
+
+| Nr | Was | Stand |
+| --- | --- | --- |
+| 264 | Otzma Religion +55 nach dem Doc (daten.json und daten_2015.json hatten +80) | Schalter KT_AUS=otzma_r |
+| 265 | Gantz Religion −40 nach dem Doc (Daten −50). Berichtigung zu Punkt D, −50 lag nicht außerhalb der Spanne der Peripherie (−60 bis −10), es fehlen Nation (+40 gegen +50 bis +100) und Freiheit (−30 gegen −20 bis +60) | Schalter KT_AUS=gantz_r |
+| 266 | dritter arabischer Flügel, Islamisch-Konservative 30 % aus der Hauptströmung, Religion +10 bis +50, Richtung Ordnung, Hauptströmung bei Religion −50 bis +10 | Schalter KT_AUS=arab_konservativ, Messwert KT_ARAB_KONS |
+| 267 | Namen neuer Politiker eindeutig (Problemliste 58) | Schalter KT_AUS=namen_eindeutig |
+| 268 | Groll aus Zugeständnissen an Partner halb | Messwert KT_PARTNER_GROLL |
+| FM | Unruhen zwischen arabischen und jüdischen Milieus wirken wie ein mittlerer Anschlag auf die Stimmung (Sicherheit +15 Richtung harte Linie, Ordnung +5, Wichtigkeit Sicherheit +0,2, ohne Anlass für einen Einsatz) | Vorschlag, KT_AN=unruhen_anschlag |
+
+EK b, Doc geprüft. Unruhen wirken nach dem Doc nur über Diskriminierung beim anderen Milieu, Verhältnis −1, Sicherheitslage +20 in den Regionen und Ärger der Gegner (5). Die Tabelle der Ereignisse für Stimmung und Wichtigkeit kennt Unruhen nicht. Im Code genau so, also kein Widerspruch, sondern eine Lücke, deshalb FM hinter Schalter. Unruhen kommen im Spiel 1,8 mal je Lauf vor (v341, 64 von 67 bei den arabischen Bürgern). Die Bühne für Ben Gvir (tribun_buehne, Frage EK aus v28) wird mit FM zusammen gemessen (v345).
+
+FK, Gegenprobe am Start ohne Versatz der Partner (alle gleich, uebergabe/diag/arab_ohne_versatz.py), Ta'al 38,0 auf 36,4 % der vier, Ra'am 14,9 auf 19,8 %. Ta'al nimmt nicht mehr zwei Drittel (die Zahl in Punkt E a war mit Ausgangswert 0 nur für Ta'al gerechnet, die übrigen behielten ihren negativen Wert).
+
+Messung v342 (v341 plus 264, 265, 266, ohne 267 und 268)
+
+| Wert | v341 | v342 |
+| --- | --- | --- |
+| nicht im Band | 8 | 11 |
+| Ra'am, Anteil an den vier 2019 / 2021 / 2022 | 16 / 13 / 13 % | 22 / 23 / 23 % |
+| Ta'al, Anteil an den vier 2019 / 2021 | 26 / 29 % | 25 / 27 % |
+| Vereinte Liste bricht | 1 von 36 | 0 |
+| Listen mit Otzma 2021 / 2022 / 2026, Sitze (ohne Sitz) | 4,9 / 4,4 / 6,3 (14, 14, 10) | 5,5 / 6,2 / 9,1 (12, 13, 9) |
+| Otzma eigene Stärke 2022 | 0,8 % | 1,1 % |
+| Likud Mitte 2019b / 2020 (10 %) | 27,0 / 25,0 (17,5 / 16,0) | 27,0 / 26,0 (21,5 / 18,5) |
+
+Neu außerhalb sind 2019a und 2019b likud (10 %-Wert zu hoch oder Mitte zu tief), 2022 rechts (58 statt 64) und haredim. Ra'am bleibt jetzt bei etwa 22 % statt auf 13 zu fallen, Ta'al wird nicht stärker (Ziel um 43 % Anfang 2019), der Bruch kommt nicht von selbst. Otzma wächst über die Listen, die eigene Stärke kaum. Einzelmessungen v343 (ohne 264) und v344 (ohne 266) laufen, ebenso v346 (alles zusammen mit 267, 268) und v345 (dazu FM und Bühne).
+
 ## Fragen an Pascal
 
 | Nr | Frage | Worum es im Spiel geht | Vorschlag |
@@ -299,6 +328,7 @@ Besser als v260 (2022 1,7 Sitze), weil Otzma jetzt auf gemeinsamen Listen sitzt.
 | FJ | Levy auf prinzipientreu (Typ Überzeugter und normal bleiben)? | sie ging 2016 aus Inhalt (soziale Forderungen beim Beitritt aufgegeben), im Spiel halbiert pragmatisch ihren Groll | ja, erst nach 56 messen, weil sie als Außenministerin sonst gar keinen Anlass hat |
 | FK | Wie sollen religiös konservative arabische Wähler (Ra'am) abgebildet werden? | ein arabisches Milieu, Ra'am am Rand der Spanne bei Religion, ohne Startwert nähme Ta'al zwei Drittel | Anteile des Milieus (pragmatisch, prinzipientreu, kompromisslos) und ihre Lage auf Religion mit Umfragen zur Religiosität arabischer Muslime prüfen und nach dem Doc eichen, kein neues Milieu |
 | FL | Pause von der Politik als Sperre bis zur Rückkehr (Sa'ar bis 3. April 2017)? | ohne sie geht Sa'ar nach 262 schon 2015, echt war er nicht auf der Liste | ja, im Kandidaten v341, Schalter KT_AUS=pause |
+| FM | Sollen Unruhen zwischen arabischen und jüdischen Milieus auf die Stimmung wirken wie ein mittlerer Anschlag? | Doc kennt bei Unruhen keine Wirkung auf Stimmung und Wichtigkeit, Mai 2021 verschob die Rechte | Vorschlag hinter KT_AN=unruhen_anschlag, Messung v345 |
 | FG | Woran soll Kulanu bis April 2019 auf 4 Sitze fallen? | Haftung und Ministerbilanz sind nach dem Doc klein, die Wähler finden bei Gantz kein Kerninteresse der Peripherie | beantwortet (Nachtrag 3), siehe 265. Berichtigung, Religion −50 lag nicht außerhalb der Spanne der Peripherie (−60 bis −10), es fehlen Nation und Freiheit |
 | FH | Soll innerer Streit Wähler kosten (Problemliste 52)? | Doc kennt nur den Verdruss beim Zerfall einer Liste, Belege zeigen deutliche Verluste geteilter Parteien | Wert Streit je Partei wie in Punkt E c, erst bauen, wenn der Likud nicht mehr zu viele Leute verliert |
 | FF | Levin und Hotovely auf prinzipientreu? | Beide sind kompromisslos in den Daten, ohne Beleg für einen Austritt oder eine Abstimmung gegen die Partei | Ja |
