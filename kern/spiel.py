@@ -15,7 +15,7 @@ MODELL_KI = {"Richterwahl durch die Mehrheit, Überstimmung von Urteilen": "Rich
 # Kerninteressen. Das Abstimmungsverhalten zählt anfangs ganz und klingt wie das Gedächtnis zwischen den Parteien mit einer
 # Halbwertszeit von 2 Jahren zur Haltung aus der Position zurück (kern/gedaechtnis.py, Doc Gedächtnis). Vorbild Kulanu und das
 # Nationalstaatsgesetz 2018, bei den Drusen von 18,8 auf 7,8 %. Gesetzt in kern/koalition.py beim Beschluss. Schalter KT_AUS=ki_stimme
-KI_STIMME = "ki_stimme" in AN   # Einzelmessung, danach Standard mit KT_AUS=ki_stimme
+KI_STIMME = "ki_stimme" not in AUS   # 254 im Standard ab v325, Schalter KT_AUS=ki_stimme
 KI_STIMMEN = {}   # (Gesetz, Partei) -> (Stimme −1 oder +1, Datum)
 _S_AKT = [None]
 def _ki_haltung(name, p):
