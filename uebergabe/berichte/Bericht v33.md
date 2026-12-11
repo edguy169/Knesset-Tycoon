@@ -192,6 +192,19 @@ Nebenwirkung von 262. Sa'ar ist zum Start Rivale ohne Amt, nach 262 übergangen 
 
 Auch mit beiden bleibt Ya'alon, 15 Groll reichen nicht für 60. Das Doc nennt Ya'alon in der Nachverhandlung als Beispiel dafür, dass er geht (Zeile Schutz), gibt ihm aber nur die Werte für übergangen. Frage FI mit Vorschlag hinter Schalter KT_AN=amt_entzug, wer sein Ressort in einer Nachverhandlung verliert, bekommt +60 gegen den Chef wie bei einer gebrochenen Zusage, ohne den Faktor des Typs. Spur Lauf 0 damit, Ya'alon verliert die Verteidigung Ende 2015, tritt im Januar 2016 aus (Groll 74) und geht im September 2016 zu Kulanu. Messung v341 (262, 263, Pause) und v340 (dazu FI) laufen.
 
+## FI gemessen (v340, Standard v341 plus KT_AN=amt_entzug)
+
+| Wert | v341 | v340 |
+| --- | --- | --- |
+| Ya'alon geht 2016 / 2017 | 0 / 0 | 7 / 9 Läufe |
+| nicht im Band | 8 | 10 (neu 2019a likud, 2019a haredim, 2022 rechts) |
+| Likud Mitte 2020 (10 %) | 25,0 (16,0) | 23,5 (17,0) |
+| Likud Mitte 2026 (10 %) | 26,0 (14,0) | 24,0 (10,0) |
+| Regev, Danon gehen | 17, 11 | 22, 10 |
+| Rotation | 4 | 9 |
+
+Ya'alon geht jetzt in 16 von 36 Läufen 2016 oder 2017 (echt Mai 2016). Der Preis sind mehr Abgänge auch bei anderen, die in Nachverhandlungen ein Ressort verlieren, und zwei Werte mehr außerhalb des Bands. Dauer 1055 s unter fremder Last (feste Tests liefen parallel), nicht entscheidend. Empfehlung FI ja, aber nur zusammen mit der Eichung an der Quelle, damit der Likud nicht wieder Leute verliert.
+
 ## Punkt E b, Levy 2016 (Problemliste 48)
 
 Spur Lauf 0 (Stand nach 262 und 263). Yisrael Beiteinu tritt bei und bekommt Verteidigung und Außen (so in 20 von 36 Läufen in v331, in 5 nur Verteidigung). Levy ist dort die Zweite und wird Außenministerin, ihr Groll bleibt bei 0 bis 2. Echt bekam Yisrael Beiteinu Verteidigung und Aliyah (Landver), das Außenamt behielt Netanyahu. Levy ging im Mai 2016, weil die Partei für den Beitritt ihre sozialen Forderungen aufgab (Jerusalem Post, Times of Israel). Im Spiel fehlt der Anlass also an zwei Stellen, Yisrael Beiteinu bekommt ein Ressort zu viel, und Levy ist pragmatisch (Groll aus Entscheidungen mal 0,5). Vorschlag ohne Änderung (Frage FJ), Levy auf prinzipientreu, weil sie aus Inhalt ging und danach eine eigene soziale Partei gründete (Gesher). Das zweite Ressort ist Problemliste 56.
