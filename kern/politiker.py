@@ -497,6 +497,16 @@ def _dbg_ruhig(s, fn):
     try: fn()
     finally: s.zufall.setstate(z); _PROBE_HUERDE.clear(); _PROBE_HUERDE.update(ph); W.M.R = R0; W.TEILUNG_F[0] = TF0
 
+# Frage FE (Bericht v33, neuer Mechanismus, Vorschlag, Entscheidung offen, nur mit KT_AN=ueberlaeufer). Gesetz gegen Überläufer
+# (Grundgesetz Knesset 6A, Grundgesetz Regierung 6). Wer allein eine Fraktion mit Sitzen verlässt, kann in dieser Legislatur nicht Minister
+# werden und bei der nächsten Wahl nicht auf der Liste einer Partei antreten, die in der Knesset sitzt. Genähert, weil das Spiel keine
+# einzelnen Abgeordneten kennt (S). Ein Mitglied einer Partei mit Sitzen wird nicht von einer anderen Partei mit Sitzen abgeworben und
+# wechselt nicht zu ihr, es bleibt, tritt aus oder gründet. Abspaltungen mit Fraktion (Mindestgröße) sind davon nicht berührt
+UEBERLAEUFER = "ueberlaeufer" in _AN
+def _mit_sitzen(partei):
+    f = FRAKTION_DER_PARTEI.get(partei) if partei else None
+    return bool(f and _V.SITZE.get(f))
+
 def _austritt_log(s, p, ch, g, art):
     """Bericht v33, Punkt B, nur Messung. Jeder Austritt mit den Quellen seines Grolls gegen Partei und Chef (brutto, vor dem Abbau)."""
     q = {k: round(v, 1) for k, v in (p.get("groll_q") or {}).items() if k.split("|")[1] in (p["partei"], ch["name"] if ch else None)}
@@ -538,6 +548,7 @@ def austritte(s):
         if AUFSTIEG and werte:
             wj_ = wert_jetzige(s, p)
             if wj_ is not None: werte = [x for x in werte if x[0] > wj_]
+        if UEBERLAEUFER and _mit_sitzen(p["partei"]): werte = [x for x in werte if not _mit_sitzen(x[1])]   # Frage FE
         if werte and _fenster and kann_gruenden(p) and gruend_wert(p) >= max(werte)[0]: werte = []   # 239, kann_gruenden vergleicht mit der jetzigen Partei
         if werte:
             ziel = max(werte)[1]
@@ -2011,6 +2022,7 @@ def eintritte(s):
             if p.get("abkuehlung") and str(s.datum) < p["abkuehlung"]: continue   # 3 Jahre Abkühlung nach der Armee
             # v338 (Abweichung 37, Spalte Abwerben) Loyalist und Überzeugter lassen sich kaum abwerben, der Egoist nur für das Spitzenamt
             if p["partei"] and p["typ"] in ("Loyalist", "Überzeugter", "Egoist"): continue
+            if UEBERLAEUFER and _mit_sitzen(p["partei"]): continue   # Frage FE, ein Abgeordneter einer Fraktion kann nicht in eine andere Partei mit Sitzen
             # v338 (Lücke 263) eine Zusage nur für einen Posten, auf den keiner seiner Leute Anspruch hat
             ang_p = angebot if _kostet(s, partei, p) == 0 else 0.0
             neu = summe_beitritt(s, p, partei, ang_p)
