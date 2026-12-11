@@ -196,7 +196,15 @@ Anteil an der Stärke der vier arabischen Parteien bei Listenereignissen (Median
 
 Echt (Quellen im Netz, Januar 2019). Nach dem Austritt sahen Umfragen Ta'al allein bei etwa sechs Sitzen, rund 43 % der arabischen Stimmen gegen 38 % für den Rest der Liste (Middle East Monitor nach Umfrage), 47 % wollten Tibi an der Spitze, nur 20 % Odeh (Jerusalem Post). Ra'am kam 2021 allein auf 4 Sitze, 2022 auf 5, also etwa 40 % der arabischen Sitze.
 
-Befund. Tibi wächst in die richtige Richtung (15 auf 26 %), bleibt aber bei gut der Hälfte des echten Gewichts. Das reicht im Streit um die Plätze nicht für den Bruch. Ra'am schrumpft im Spiel von 18 auf 10 %, echt stieg es. Ra'am 2021 hängt damit nicht nur am Patt, sondern auch an seiner eigenen Stärke. Ursache noch nicht zerlegt (nächster Schritt mit partei_zerlegung.py für Ta'al und Ra'am 2015 bis 2019, Milieu Arabische Muslime konservativ und Beduinen).
+Befund. Tibi wächst in die richtige Richtung (15 auf 26 %), bleibt aber bei gut der Hälfte des echten Gewichts. Das reicht im Streit um die Plätze nicht für den Bruch. Ra'am schrumpft im Spiel von 18 auf 10 %, echt stieg es. Ra'am 2021 hängt damit nicht nur am Patt, sondern auch an seiner eigenen Stärke. Zerlegt mit partei_zerlegung.py, Lauf 1, Anteil im Milieu Arabische Bürger (es gibt nur dieses eine arabische Milieu).
+
+| | Ra'am 2015 | Ra'am 2019 | Ta'al 2015 | Ta'al 2019 |
+| --- | --- | --- | --- | --- |
+| Stand | 22,1 % | 13,1 % | 13,6 % | 24,7 % |
+| Ausgangswert der Partei | −0,71 | −0,03 | −1,47 | −0,06 |
+| mit Ausgangswert 0 | 38,6 % | 13,6 % | 68,1 % | 27,1 % |
+
+Ursache. Ohne Ausgangswert gäbe das Wählermodell Ta'al schon 2015 rund zwei Drittel der arabischen Bürger. Der Ausgangswert hält Ta'al 2015 auf dem Ergebnis, halbiert sich mit jeder Wahl (Doc), und Ta'al wächst auf Kosten von Ra'am. Ra'am liegt mit Religion +50 am Rand der Spanne des Milieus (Doc −50 bis +50), seine religiös konservativen Wähler sind keine eigene Gruppe. Das Wachstum Tibis ist damit kein Abbild seiner Beliebtheit, sondern das Abklingen des Startwerts, und Ra'ams Schrumpfen folgt daraus. Problemliste 57, Frage FK.
 
 ## Punkt E c, Streit kostet Wähler (Problemliste 52)
 
@@ -226,6 +234,7 @@ Besser als v260 (2022 1,7 Sitze), weil Otzma jetzt auf gemeinsamen Listen sitzt.
 | FE | Soll das Spiel das Gesetz gegen Überläufer kennen? | Wer als Abgeordneter allein seine Fraktion verlässt (nicht mit einem Drittel), darf in der Legislatur nicht Minister werden und bei der nächsten Wahl nicht auf der Liste einer Partei mit Sitzen antreten. Im Spiel werben andere Parteien Likud-Leute mit einem sofortigen Amt ab, 2015 schon 43 mal in 36 Läufen, echt nie | Ja, als neue Regel hinter Schalter. Ein Angebot Amt sofort an ein Mitglied einer anderen Fraktion entfällt, Eintritt in eine Partei mit Sitzen erst nach der nächsten Wahl, Gründung einer eigenen Partei bleibt möglich |
 | FI | Soll der Verlust des eigenen Ressorts in einer Nachverhandlung wie eine gebrochene Zusage zählen (+60 gegen den Chef, ohne Faktor des Typs)? | Ya'alon 2016 kann nach den Werten im Doc nicht gehen (15 statt 60), obwohl das Doc ihn als Beispiel nennt | ja, Messung v340 |
 | FJ | Levy auf prinzipientreu (Typ Überzeugter und normal bleiben)? | sie ging 2016 aus Inhalt (soziale Forderungen beim Beitritt aufgegeben), im Spiel halbiert pragmatisch ihren Groll | ja, erst nach 56 messen, weil sie als Außenministerin sonst gar keinen Anlass hat |
+| FK | Wie sollen religiös konservative arabische Wähler (Ra'am) abgebildet werden? | ein arabisches Milieu, Ra'am am Rand der Spanne bei Religion, ohne Startwert nähme Ta'al zwei Drittel | Anteile des Milieus (pragmatisch, prinzipientreu, kompromisslos) und ihre Lage auf Religion mit Umfragen zur Religiosität arabischer Muslime prüfen und nach dem Doc eichen, kein neues Milieu |
 | FG | Woran soll Kulanu bis April 2019 auf 4 Sitze fallen? | Haftung und Ministerbilanz sind nach dem Doc klein, die Wähler finden bei Gantz kein Kerninteresse der Peripherie | Die Lage von Gantz auf den Achsen prüfen (Religion −50 liegt außerhalb der Spanne der Peripherie, deshalb nur ein Zielmilieu). Steht er echt näher an der Mitte, ist das eine Datenfrage. Kein neuer Mechanismus |
 | FH | Soll innerer Streit Wähler kosten (Problemliste 52)? | Doc kennt nur den Verdruss beim Zerfall einer Liste, Belege zeigen deutliche Verluste geteilter Parteien | Wert Streit je Partei wie in Punkt E c, erst bauen, wenn der Likud nicht mehr zu viele Leute verliert |
 | FF | Levin und Hotovely auf prinzipientreu? | Beide sind kompromisslos in den Daten, ohne Beleg für einen Austritt oder eine Abstimmung gegen die Partei | Ja |
