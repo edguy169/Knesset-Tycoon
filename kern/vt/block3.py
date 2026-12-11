@@ -595,14 +595,32 @@ ALT_KEY = {}      # Schlüssel der letzten Wahl je alter Liste, {Partei: Anteil}
 SCHL_AKTIV = {}   # gilt nur, während eine alte Liste geprüft wird
 SCHL_NEU = {}     # Schlüssel der alten Listen, die gehalten haben, nach den Zugeständnissen
 ALT_BILANZ = []   # nur Messung, (alte Liste, gehalten, wer ging)
+AUSL_SITZE = "ausl_sitze" in (_os.environ.get("KT_AN") or "").split(",")
+AUSL_OHNE_HUERDE = "ausl_ohne_huerde" in (_os.environ.get("KT_AN") or "").split(",")   # Prüfung, ob die Hürde als eigener Auslöser noch nötig ist
+SITZ_AUSL = float(_os.environ.get("KT_SITZ_AUSL", "0.5"))   # (S) halber Sitz, gerundet einer mehr
+_SG = {}
+def sitz_gewinn(p, partner):
+    """Erwartete Sitze von p auf der gemeinsamen Liste (Anteil an den Stimmen der Liste) minus allein, alle übrigen Parteien allein."""
+    L = [p] + list(partner); k = (tuple(sorted(L)), p, tuple(sorted(V.items())), tuple(tuple(a) for a in ALT_LISTEN))
+    if k in _SG: return _SG[k]
+    if len(_SG) > 20000: _SG.clear()
+    allein, _ = sitze([[x] for x in P])
+    mit, _ = sitze([[x] for x in P if x not in L] + [list(L)])
+    _, eig = listenstimmen(L); te = sum(eig.values()) or 1.0
+    r = _SG[k] = mit[tuple(L)] * eig.get(p, 0.0) / te - allein.get((p,), 0.0)
+    return r
 def ausloeser(p, partner):
     if konflikt([p] + list(partner)): return None
     if V[p] >= max(V.values(), default=0): return None   # v337 (54) Platz 1 hat kein Eigeninteresse an einer gemeinsamen Liste
     # 200. Die Not an der Hürde lockert die Prüfung der Inhalte (doppeltes Fenster), schaltet sie aber nicht ab. Vorher reichte das Lager
     # und die Liste entsteht nur innerhalb eines politischen Lagers (pol_lager)
-    if pfall(V[p], p) > K('AUSL_HUERDE', 0.20) and all(LAGER[(p, q)] for q in partner) \
+    if not (AUSL_SITZE and AUSL_OHNE_HUERDE) and pfall(V[p], p) > K('AUSL_HUERDE', 0.20) and all(LAGER[(p, q)] for q in partner) \
             and (not _NOT_INHALT or (all(redet(p, q, NOT_FENSTER) for q in partner) and all(pol_lager(p) == pol_lager(q) for q in partner))): return "Hürde"
     if not all(redet(p, q) for q in partner): return None
+    # 261 (Folgeauftrag zu v32, Punkt C, von Pascal entschieden). Auslöser ist auch, wenn die Partei gemeinsam laut Wählermodell (mit
+    # Verdruss) mehr Sitze erwartet als allein, mindestens SITZ_AUSL (S). Die Hürde ist ein Sonderfall davon. Gilt auch für
+    # Klientelparteien, wie die Hürde. Einzelmessung KT_AN=ausl_sitze
+    if AUSL_SITZE and sitz_gewinn(p, partner) >= SITZ_AUSL: return "Sitze"
     if TYP[p] == "Klientel": return None   # v337 (48) Klientelparteien nur wegen der Hürde
     if V[p] >= max(V.values(), default=0): return None   # v337 (54) wer Platz 1 erwartet, teilt seine Macht nicht ohne Not
     if KLIENTEL and TYP[p] == "Klientel": return None
