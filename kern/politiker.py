@@ -128,6 +128,8 @@ def grenze_partei(pt):
 # gab bei jeder Vergabe (Erweiterung, Nachverhandlung, Austritt eines Partners, Rotation) allen ohne Amt mit Anspruch erneut +30, so
 # summierte sich der Groll (Lauf 1, Erweiterung Oktober 2015, Regev und Danon Groll 100). Jetzt gilt der volle Groll nur bei der
 # Bildung einer Regierung, sonst nur für den, der sein Amt verliert. Schalter KT_AN=uebergangen_neu (nach Messung Standard)
+ANSPRUCH_RANG = "anspruch_rang" not in _AUS   # 262
+AMT_ENTZUG = "amt_entzug" in _AN   # Frage FI
 _UEBERG_NEU = "uebergangen_neu" not in _AUS   # Standard seit Bericht v30, Messschalter KT_AUS=uebergangen_neu
 PLAETZE_GEWICHT = "plaetze_gewicht" in _AN   # Vorschlag EW (Bericht v32)
 def aemter(s, neu=False):
@@ -207,6 +209,11 @@ def aemter(s, neu=False):
             q = bedarf(s, _V.HAUPT[f], regierung=True)   # v338 (Lücke 247) ohne Mindestbekanntheit
             q["name"] = f"Bedarf {_V.HAUPT[f]} {s.datum.isoformat()} {len(rang)}"; rang.append(q)
         zus = {z["person"] for z in getattr(s, "zusagen", []) if z.get("art") in ("Amt", "Ministeramt") and z.get("partner") == _V.HAUPT.get(f)}
+        # 262 (Berichtigung, Widerspruch zwischen Doc und Code, Doc Übergangen, Zeilen Rang, Anspruch, Vergabe, Groll). Der Anspruch
+        # folgt dem Rang nach Politikerwert, der Führungsstil ändert nur die Vergabe. Wen ein harter Chef als Rivalen ans Ende schiebt,
+        # der landet hinter seinem Anspruch und ist übergangen. Der Code nahm den Platz nach der Vergabe als Anspruch, ein Rivale war so
+        # nie übergangen (Ya'alon 2016, Lauf 0, Platz 8 nach der Vergabe). Schalter KT_AUS=anspruch_rang nur zum Vergleich
+        _pw_rang = sorted(rang, key=lambda x: -pw(x)) if ANSPRUCH_RANG else None
         for i, p in enumerate(rang):
             if i < len(ress): p["amt"] = ress[i]
             # Vorschlag ES a (10. Dezember 2026, Entscheidung offen, KT_AN=minister_rest). Bekommt die Partei weniger Ressorts, als sie
@@ -214,7 +221,7 @@ def aemter(s, neu=False):
             # Regev 2015 Kultur und Sport, der Likud hatte 12 Minister bei 3 der 10 Ressorts). Dann gilt kein Amt trotz Anspruch nicht,
             # wer hinter seinem Anspruch landet, bekommt die +10 je Platz wie bei den Ressorts
             elif "minister_rest" in _AN and ch and i < n_erw: p["amt"] = "Minister"
-            anspr = i + TOLR[p["typ"]]
+            anspr = (_pw_rang.index(p) if ANSPRUCH_RANG else i) + TOLR[p["typ"]]
             # v338 (Abweichung 62, Doc 1198) beim Karrieristen halbiert ein Amt über seinem Anspruch den Groll gegen den Chef sofort,
             # hatte er nach Rang keinen Anspruch, reicht jedes Amt. Anspruch ist sein Platz nach Politikerwert (Ü)
             if p["typ"] == "Karrierist" and i < len(ress) and ch and p is not ch:
@@ -225,6 +232,11 @@ def aemter(s, neu=False):
                 roh = 30 if (i >= len(ress) and not p["amt"]) else (min(20, 10 * (i - anspr)) if i > anspr else 0)
                 if _UEBERG_NEU and not neu and not (_amt_alt.get(p["name"]) and not p["amt"]): roh = 0   # 241
                 if roh and ch: groll_person(p, ch["name"], roh * UEBERG[p["typ"]] * ANTF[p["anteil"]])
+            # Frage FI (Bericht v33, Vorschlag, Entscheidung offen, KT_AN=amt_entzug). Wer in einer Nachverhandlung sein Ressort verliert,
+            # obwohl er Anspruch hätte, bekommt Groll wie bei einer gebrochenen Zusage (+60) gegen den Chef, ohne den Faktor des Typs für
+            # übergangen, weil ihm etwas genommen wird, das er hatte. Vorbild Ya'alon 2016 (Doc Nachverhandlung, Zeile Schutz)
+            if AMT_ENTZUG and not neu and ch and p is not ch and _amt_alt.get(p["name"]) and not p["amt"] and anspr < max(0, n_erw):
+                groll_person(p, ch["name"], 60 * ANTF[p["anteil"]])
             if p["name"] in zus and not p["amt"] and ress and ch:
                 groll_person(p, ch["name"], 60 * UEBERG[p["typ"]] * ANTF[p["anteil"]])   # v338 (Lücke 62) gebrochene Zusage +60
                 s.zusagen = [z for z in s.zusagen if z["person"] != p["name"]]
@@ -283,6 +295,11 @@ def _merk(samm, p, art, gegen, wert):
 # Parteien bleibt es beim vollen Wert. Mit dem vollen Wert bekam ein Politiker des Likud in der Regierung im Schnitt etwa 70 Punkte
 # im Jahr, bei einem Abbau von 65 (prinzipientreu), der Likud verlor in vier Jahren 15 bis 20 Politiker (echt 1 bis 2)
 EIGENE_PARTEI = 0.5
+# Nachtrag 1 Punkt 2 zu Bericht v32 (Bericht v33, Eichung in vorhandenem Mechanismus, markiert (S)). Groll gegen die eigene Partei,
+# wenn sie als Regierungspartei ein Zugeständnis an die Partner mitträgt (Koalitionsgesetz eines Partners, Gesetz eines Partners),
+# zählt mit diesem Faktor. Das Doc unterscheidet hier nicht zwischen eigenem Antrieb und Zugeständnis, die Messung v335 zeigt aber,
+# dass diese Quelle gut die Hälfte des Grolls der Likud-Abgänge liefert. Standard 1,0 bis zur Messung
+PARTNER_GROLL = float(os.environ.get("KT_PARTNER_GROLL", "1.0"))
 VOLLER_AUSSCHLAG = 25.0   # (S) Schritt auf der Achse, der vollen Groll bringt, wie das Inhaltsfenster
 
 def _stufe_milieu(m, a):
@@ -336,7 +353,7 @@ def groll_gegen(s, g, d, parteien):
             if abs(nach[a] - p["pos"][a]) <= abs(vorher[a] - p["pos"][a]): continue
             st = (_stufe_milieu(m, a) if m else 15) * lage_bremse(s, g, m)
             for x in parteien:
-                if x: _merk(samm, p, "partei", x, (EIGENE_PARTEI if x == p["partei"] else 1.0) * st * ENTSCH[p["typ"]] * ANTF[p["anteil"]])
+                if x: _merk(samm, p, "partei", x, (EIGENE_PARTEI * PARTNER_GROLL if x == p["partei"] else 1.0) * st * ENTSCH[p["typ"]] * ANTF[p["anteil"]])
     _gesammelt(samm)
 
 def koalition_groll(s):
@@ -367,8 +384,9 @@ def entscheidung(s, g, vorher, dafuer):
                 # v338 (Lücke 118) Groll gegen die fremden Parteien, die dafür stimmten
                 for x in dafuer_p: _merk(samm, p, "partei", x, st * ENTSCH[p["typ"]] * ANTF[p["anteil"]])
                 continue
-            _merk(samm, p, "partei", p["partei"], EIGENE_PARTEI * st * ENTSCH[p["typ"]] * ANTF[p["anteil"]])
-            _ENT_TAG[(id(p), p["partei"])] = "eigen" if dafuer and p["fraktion"] == dafuer[0] else "partner"   # nur Messung
+            _eig = bool(dafuer and p["fraktion"] == dafuer[0])
+            _merk(samm, p, "partei", p["partei"], EIGENE_PARTEI * (1.0 if _eig else PARTNER_GROLL) * st * ENTSCH[p["typ"]] * ANTF[p["anteil"]])
+            _ENT_TAG[(id(p), p["partei"])] = "eigen" if _eig else "partner"   # nur Messung
             if st == 30:
                 ch = chef(s, p["partei"])
                 if ch and ch is not p: _merk(samm, p, "person", ch["name"], 15 * UEBERG[p["typ"]] * ANTF[p["anteil"]])
@@ -527,8 +545,13 @@ def austritte(s):
         if ch and p.get("niederlage_gegen") == ch["name"] and p["groll_partei"].get(p["partei"], 0) < 1 and "niederlage_bleibt" not in W._os_aus(): continue
         # v338 (Lücke 232) ein Überzeugter mit Bekanntheit ab 50 fordert heraus statt auszutreten, solange in seiner Partei keine
         # Ruhe nach einer Herausforderung gilt und er nicht auf die nächste Wahl wartet
+        # 263 (Berichtigung, Widerspruch zwischen Doc und Code, Doc Gegen den Chef, Zeile Überzeugter). Er fordert heraus statt
+        # auszutreten, wenn sein Groll gegen die eigene Partei mindestens 60 ist, so steht die Bedingung im Doc und in herausforderungen.
+        # Der Code sperrte den Austritt schon, wenn Groll gegen Partei und Chef zusammen 60 erreichten. Lag der Groll vor allem beim Chef,
+        # kam weder Herausforderung noch Austritt (Ya'alon 2016 mit Groll 74 gegen Netanyahu). Schalter KT_AUS=ueberz_heraus nur zum Vergleich
         if p["typ"] == "Überzeugter" and p["bek"] >= 50 and not (s.ruhe_bis.get(p["partei"], s.datum) > s.datum) and not p.get("wartet") \
-                and A.TYP.get(p["partei"]) != "Personen" and p["partei"] not in rat(s): continue
+                and A.TYP.get(p["partei"]) != "Personen" and p["partei"] not in rat(s) \
+                and ("ueberz_heraus" in _AUS or p["groll_partei"].get(p["partei"], 0) >= 60): continue
         # v338 (Lücke 231) Alternative nach den Regeln für den Eintritt, Summe beim Beitritt ab 0 (Strippenzieher 5), die Partei nimmt
         # ihn, eine Partei mit Rat nimmt niemanden aus einer anderen Partei. Oder er kann gründen
         werte = []

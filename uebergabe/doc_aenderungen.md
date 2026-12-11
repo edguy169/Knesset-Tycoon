@@ -3255,3 +3255,11 @@ Abschnitt Lage im Land, Wohnpreise. Ersetzen „Der Bestand beim Start ist Einwo
 ## 261 Auslöser für Listen über Sitze (Folgeauftrag zu v32, Punkt C, von Pascal entschieden, Wert S, IM STANDARD v331, Schalter KT_AUS=ausl_sitze)
 
 Abschnitt Verhandlungen zwischen Parteien (Block 3), Tabelle der Auslöser, neue Zeile vor Nähe. „Sitze | die Partei erwartet auf der gemeinsamen Liste laut Wählermodell (mit Verdruss) mindestens einen halben Sitz mehr als allein (S), nach ihrem Anteil an den Stimmen der Liste. Gilt auch für Klientelparteien. Wie die Nähe erst, wenn die Parteien miteinander reden“. Die Hürde bleibt als eigener Auslöser, weil sie das Gespräch auch bei weiterem Abstand erlaubt. Ohne sie zerfällt die Vereinte Liste schon 2015 in Ra'am mit Ta'al und Balad mit Hadash (Prüfung mit KT_AN=ausl_ohne_huerde, 100 Würfe). Gemessen v331 (auf v329), Listen mit Sitzen je Wahl unverändert (Mitte 10), nicht im Band 8 statt 9, erste Liste Gantz mit Yesh Atid in 31 statt 27 Läufen. Code kern/vt/block3.py (ausloeser, sitz_gewinn).
+
+## 262 Anspruch nach Rang, nicht nach Vergabe (Berichtigung, Widerspruch zwischen Doc und Code, Bericht v33 Punkt E b, Messung v339, Schalter KT_AUS=anspruch_rang)
+
+Doc unverändert, der Code folgt jetzt dem Doc (Abschnitt Übergangen, Zeilen Rang, Anspruch, Vergabe, Groll). Der Anspruch ergibt sich aus dem Rang nach Politikerwert, der Führungsstil ändert nur die Reihenfolge der Vergabe. Wen ein harter Chef als Rivalen ans Ende schiebt, der landet hinter seinem Anspruch und ist übergangen. Der Code hatte den Platz nach der Vergabe als Anspruch genommen, ein Rivale war dadurch nie übergangen (Ya'alon 2016, Lauf 0, Platz 8 nach der Vergabe, Groll 0).
+
+## 263 Überzeugter fordert nur heraus, wenn er es nach der Regel kann (Berichtigung, Widerspruch zwischen Doc und Code, Bericht v33 Punkt E b, Messung v339, Schalter KT_AUS=ueberz_heraus)
+
+Doc unverändert, der Code folgt jetzt dem Doc (Abschnitt Gegen den Chef, Zeile Überzeugter). Er fordert heraus statt auszutreten, wenn sein Groll gegen die eigene Partei mindestens 60 ist. Der Code sperrte den Austritt schon, wenn Groll gegen Partei und Chef zusammen 60 erreichten. Lag der Groll vor allem beim Chef, kam weder eine Herausforderung noch ein Austritt.
