@@ -190,7 +190,7 @@ Eichung an dieser Quelle in vorhandenem Mechanismus, markiert (S), Faktor für G
 | nicht im Band | 8 | 8 | 7 |
 | Regierung ohne Likud | 8 | 2 (NEIN) | 3 (NEIN) |
 
-Standard 0,5. Mit 0,25 geht Sa'ar nur noch in 8 Läufen, die Gegenprobe Sa'ar 2020 soll erhalten bleiben. Kritisch, mit beiden Werten gibt es kaum noch Regierungen ohne Likud (echt 2021 eine). Regev und Danon gehen auch mit 0,5 noch in je 9 von 36 Läufen (echt nie), der Rest kommt aus der Verurteilung Netanyahus und dem Zerfall danach (Problemliste 53), nicht aus Zugeständnissen.
+Standard 0,5. Mit 0,25 geht Sa'ar nur noch in 8 Läufen, die Gegenprobe Sa'ar 2020 soll erhalten bleiben. Kritisch, mit beiden Werten gibt es kaum noch Regierungen ohne Likud (echt 2021 eine). Regev und Danon gehen auch mit 0,5 noch in je 9 von 36 Läufen (echt nie), verteilt auf 2015 bis 2025, nur je zwei davon nach einer Verurteilung Netanyahus, wohin meist parteilos oder zum Jüdischen Heim, Zehut und Kulanu. Die Quelle dieses Rests ist noch nicht zerlegt.
 
 ## Punkt E b, Ya'alon 2016 (Problemliste 48)
 
