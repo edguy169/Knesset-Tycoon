@@ -66,6 +66,11 @@ def neu(s):
         # gründet keine. Zum Start Raed Salah (Ü, nördliche Islamische Bewegung, sie boykottiert die Wahlen seit der Spaltung 1996
         # und ist seit November 2015 verboten). Schalter KT_AUS=knesset_nein
         if p["name"] in KNESSET_NEIN: p["knesset_nein"] = True
+        # Frage FL (Bericht v33, Vorschlag, Daten nach dem Doc, Personentabelle „2014 Pause von der Politik“). Wer zum Start eine Pause von
+        # der Politik macht, ist bis zu ihrem Ende gesperrt wie nach einer Sperre, ohne Amt, ohne Anspruch, ohne Kandidatur. Sa'ar bis zur
+        # Rückkehr am 3. April 2017 (Ynet, Israel Hayom). Ohne die Pause ist er nach 262 zum Start ein übergangener Rivale und geht 2015.
+        # Schalter KT_AUS=pause
+        if p.get("pause_bis") and "pause" not in _AUS: p["sperre_bis"] = p["pause_bis"]
         if "Bürgermeister" in p["posten"]: p["amt"] = "Bürgermeister"
         if "Staatspräsident" in p["posten"]: p["amt"] = "Staatspräsident"
         # v338 (Lücke 109) Startämter Januar 2015 aus der Personentabelle, Ministerpräsident, Minister und Oppositionsführer
