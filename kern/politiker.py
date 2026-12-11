@@ -98,6 +98,7 @@ def aktive(s, partei=None): return [p for p in s.politiker if p["status"] == "ak
 _SPIEL = [None]   # v338 (O2) laufendes Spiel für die Sitze je Partei
 def obergrenze(p):
     a = p["amt"] or ""
+    if a in POSTEN and "posten_bek" not in _AUS: a = ""   # Vorschlag ET, Posten außerhalb des Kabinetts heben die Bekanntheit nicht (Schalter KT_AUS=posten_bek)
     if a in ("Ministerpräsident", "Wechsel-Ministerpräsident"): return 99   # v338 (Lücke 156) wie beim Ministerpräsidenten bis 99
     if a == "Staatspräsident": return 95
     if a in GROSSE3 or a == "Oppositionsführer": return 90

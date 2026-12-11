@@ -157,3 +157,18 @@ ET wirkt bei Danon. Mit einem Posten bleibt er in 26 statt 5 Läufen, in 10 grü
 | EU (Problemliste 46) | Sa'ar fordert Netanyahu nicht heraus. Der Egoist fordert nur heraus, wenn er mindestens 80 % der Bekanntheit des Chefs hat (Sa'ar 75 gegen 79,2), und tritt nur an, wenn er mindestens 40 % der Mitglieder erwartet (205). Echt trat Sa'ar im Dezember 2019 mit 27,5 % an, nach zwei gescheiterten Regierungsbildungen und der Anklage | v307, 1 Herausforderung gegen Netanyahu in 36 Läufen | Gebaut (KT_AN=herausf_angeschlagen, v309), ohne Wirkung. Sa'ar erwartet gegen Netanyahu 0 % der Mitglieder, weil die Wahl des Vorsitzes jede Gruppe sicher dem Chef gibt, sobald dessen Wert mehr als 10 Punkte höher ist. Echt 27,5 %. Frage, ob die Würfe der Gruppen in der Wahl des Vorsitzes breiter werden sollen (etwa je −15 bis +15), damit ein klar Unterlegener 20 bis 30 % holt wie Sa'ar 2019 und Peretz 2017 |
 | EV (Problemliste 44) | Die Vereinte Liste findet nach dem Zerfall nicht wieder zusammen, die Teilliste ist für drei von vier Parteien mehr wert als die ganze Liste. Echt kam sie im September 2019 und 2020 zusammen, weil die Wähler die Spaltung im April bestraft hatten (Beteiligung 49,2 %) | v308, Lauf 10 mit KT_AN=einheit | Die Bestrafung durch die Wähler als Lehre. Hat eine Spaltung an der letzten Wahl die Beteiligung im Milieu gesenkt, rechnet jede Partei der alten Liste beim nächsten Ereignis Listen den Verdruss aus dem Zerfall wie einen eigenen Verlust (auf ihre Stimmen und die der ganzen alten Liste), nicht nur als Faktor auf die eigenen Stimmen. Hinter Schalter bauen und messen |
 | 42 | Dürfen Überzeugte gründen, wenn ihr Anliegen (Levy Lebenshaltungskosten, Ya'alon Sicherheit und Anstand) in keiner Partei Platz hat? Jetzt nur, wenn keine Partei ihre Kernachsen vertritt | | Ja, wenn ihr Kerninteresse in keiner Partei mit Sitzen Vorrang hat (Priorität 1 oder 2), unabhängig von den Achsen |
+
+## Schritt 5, Baustelle Patt, Stand auf dem Standard v307
+
+| Größe | v307 | echt |
+| --- | --- | --- |
+| Liste von Gantz an der ersten Wahl ab 2019, Stimmen | 19,4 % | 26,1 % (April 2019) |
+| Mittepartei über 30 Sitze 2019 bis 2020 | 0 von 36 | Blau-Weiß 35 |
+| Kulanu, Partei Bennett, Arbeitspartei an der ersten Wahl ab 2019 | 6,6, 8,7, 7,2 % | 3,5, 3,2, 4,4 % |
+| Likud an der ersten Wahl ab 2019 | 23,1 % | 26,5 % |
+| Arabische Listen 2020 | Mitte 11 Sitze | 15 |
+| Regierung ohne Likud | 3 von 36 | 2021 |
+
+Wählerschaft der Liste von Gantz je Milieu an der ersten Wahl ab 2019 (v307, Mitte der Läufe, Anteil im Milieu). Säkulares Zentrum 58,5 %, Russischsprachige 29,4 %, Säkulare Peripherie 13,9 %, Drusen 13,3 %, Traditionelle 9,0 %. Kulanu hält in der Peripherie 10,8 % und bei den Traditionellen 10,2 %, bei den Drusen 23,7 %. Die Partei Bennett holt bei den Russischsprachigen 7,5 %. Die fehlenden Stimmen von Gantz stehen also vor allem bei Kulanu (Problemliste 2, Abklingen des negativen Ausgangswerts) und bei der Partei Bennett (Problemliste 24, voller Neuheitsbonus am Wahltag). Die echten Anteile je Milieu (Entwicklungsstädte, Drusen, Russischsprachige) suche ich als Nächstes mit Quelle, ohne sie geht kein Wert.
+
+Otzma ab 2021 (v307). Die Liste mit Otzma hat 2021 Mitte 4,5 Sitze, 2022 4,5 (echt 2021 Religiöser Zionismus mit Otzma 6, 2022 14). Der rechte Block 2022 Mitte 56,5 (echt 64).
