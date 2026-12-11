@@ -1,0 +1,91 @@
+# Problemliste v33 (Stand 11. Dezember 2026, Folgeauftrag zu Bericht v32 mit Nachtrag 1 und 2, wird nach jedem Schritt fortgeschrieben, siehe Bericht v33)
+
+Ausgang Standard v307 (Runde v31, 246 bis 250, 248 Aufstieg, Dauer 1085 s, feste Tests grün, 6 Werte außerhalb des Bands).
+
+Jetzt Standard v327 (251 bis 257, Dauer 1177 s, feste Tests grün, 11 Werte außerhalb des Bands, vor allem arabische Sitze, weil die Vereinte Liste nach 256 immer hält).
+
+## Kritisch
+
+| Nr | Problem | Stand v250 | Ursache (gemessen) | Weg |
+| --- | --- | --- | --- | --- |
+| 2 | Kulanu zu stark | Umfragen 2016 bis 2018 9,4 bis 10 Sitze (echt 2018 etwa 6), erste Wahl 2019 8 (echt 4), Peripherie 11,6 und Traditionelle 9,6 % (echt Entwicklungsstädte 4,2) | Zerlegt in Bericht v27, Schritt 2. Größter Teil ist das Abklingen des negativen Ausgangswerts (+2,0 bis +2,7 Punkte, nur in Peripherie und Traditionellen nach 127), dazu die kleinere Sammlung hinter dem Likud (+1,4 bis +1,6). Kulanu zahlt nichts für die Wohnkosten (Haftung etwa 0,1 Punkte, Kahlon bleibt beliebt, das Thema bringt sogar +0,02 bis +0,05). Kein Widerspruch zwischen Doc und Code. Der Prüffall Kulanu 2019 aus der Eichung der Kosten des Regierens ist nicht erfüllt | Frage EE (Haftung für das eigene Versprechen), gemessen v251 (200) und v252 (400) |
+| 3 | Zu wenige Wahlen 2019 bis 2022, Patt | v260 Läufe mit 2 und mehr Wahlen 8 (NEIN), Wahlen 2015 bis 2026 ok | rechts bleibt zu viel übrig (Lauf 5, 67 Sitze rechts ohne Yisrael Beiteinu, Bericht v29 Schritt 3). Regierung nach der ersten Wahl 2019 in 23 von 30 Läufen beim ersten Versuch | hängt an 2 und 24 |
+| 26 | Gantz fehlt an der ersten Wahl 2019 | erledigt mit 236 und 237 (v260 da in 36 von 36 Läufen) | die Grenze von 20 Parteien hielt ihn auf | erledigt |
+| 27 | Liste Gantz mit Yesh Atid | v260 in 24 von 36 Läufen (v253 8) | entsteht aus der Stärke, ohne eigene Regel (237, Gantz mit Bekanntheit 90 beim Ereignis Listen vor Yesh Atid) | erledigt, Liste aber zu schwach, siehe 30 |
+| 4 | Mittepartei über 30 | 2 von 36 (NEIN) | Partei Gantz an der ersten Wahl 2019 13,5, Yesh Atid getrennt 20 | mit EE 200 Gantz 20,5, Mittepartei aber 0, siehe 2 |
+| 20 | Rotation | v267 4 (ok), mit EI 8 (v261) | ohne Patt kein Zwang, siehe 3 | beobachten |
+| 6 | Likud nach 2019 | 2020 25 (NEIN), 2021 26, 2022 26,5, 2026 23,5, unter 10 Sitzen in 5 Läufen, Anschluss in 2 | mit EC deutlich besser | beobachten |
+| 17 | Otzma und Ben Gvir | 2026 ohne Sitz 10 von 36 (v260), Sitze im Mittel 2019a 0,7, 2022 1,7, 2026 2,4 (echt 0, 6, 8 bis 9) | bis 2021 wie echt, der Aufstieg ab 2021 fehlt. Ben Gvir bleibt wenig bekannt, Unruhen treffen im Spiel fast nur arabische Bürger und wirken nicht auf einen Volkstribun | Frage EK |
+
+| 24 | Partei Bennett zu stark | an der ersten Wahl 2019 Mitte 7,2 % (v253), immer über der Hürde | echt 3,22 %, an der Hürde gescheitert. Im Spiel geht Bennett kurz vor dem Ereignis Listen und hat am Wahltag den vollen Neuheitsbonus. Echt stand die Neue Rechte nach der Gründung bei 6 bis 8 Sitzen und fiel bis zur Wahl (Zehut als Konkurrenz um rechtsliberale Wähler, Sammlung beim Likud) | offen |
+
+## Kennzahlen, Abweichung über ein Drittel
+
+| Nr | Kennzahl | Spiel | echt | Ursache | Weg |
+| --- | --- | --- | --- | --- | --- |
+| 5 | Zehut | 1,06 % im Land, Russischsprachige 4,45 %, Peripherie 5,4 % | 2019 2,7 % | erledigt bis auf die Peripherie | |
+| 7 | Arabische Listen | 2021 13, 2022 15 Sitze (echt 10, 10) | Beteiligung ohne Verlauf | offen |
+| 8 | Pedersen zweite und dritte Wahl | 13,2 und 13,8 | 9,2 und 7,3 | Jahre statt Monate zwischen den Wahlen | offen |
+| 9 | Lebensdauer neuer Parteien | v260 Gründungen 23 % weg, Abspaltungen 50 % | 50 % | Gründungen bleiben zu oft, meist Personenparteien aus dem Likud | siehe 29 |
+| 10 | Wahlbeteiligung arabisch, Verlauf | flach | 2020 66, 2021 44,5 | siehe 7 | offen |
+| 21 | Kulanu bei den Drusen | 27 % (erste Wahl 2019) | 2015 18,8, April 2019 9,2 | Kulanu hat den drusischen Abgeordneten, Blau-Weiß holte echt 35 % der Drusen | offen |
+
+## Niedrige Stufe (nur Problemliste, nicht bauen)
+
+| Nr | Punkt | Stand |
+| --- | --- | --- |
+| 11 | Partner des Likud auf gemeinsamen Listen | nicht bauen |
+| 12 | Ausgleichswahl (Kedar 2005) | nicht bauen |
+| 13 | Verschiebung der Konfliktlinie 2019 bis 2021 | nicht bauen |
+| 14 | Stärke der Sammlung 1,5 bricht test_richtung | nicht bauen |
+| 18 | 223 (Flügel Nationalliberale bei Zehut) | aus, bricht test_richtung |
+| 19 | DT (koalitionsgerichtetes Wählen) | aus |
+| 22 | 227 (Kandidat im eigenen Milieu +2) | aus, kein Versehen (das eigene Milieu läuft im Doc über „Einer von uns“, nach 234 auf 0). Bennett profitiert mehr als Ariel, weil die Formel (Ansehen minus 50) mal Bekanntheit rechnet (90 gegen 55). Dazu bricht test_richtung (kompromisslose Nationalreligiöse, Jüdisches Heim vor Tkuma, weil Bennett im eigenen Milieu +20 bekommt) und kippt den Block der Startwahl um einen Restsitz, auch mit eigener Eichung (v249). Die Prüfung rechnet ohne Ausgangswert, die Eichung hilft nicht |
+| 25 | EE (Haftung für das eigene Versprechen) | nein (Entscheidung zu v27). Stärke 400 statt 15 wie bei der Haftung für das Ressort, also ein Drehknopf, kein gleicher Maßstab. Wähler von Kulanu gingen zum Likud, Block rechts ohne Kulanu 60 (echt 56), Rotation 1. Echt verlor Kulanu 2019 vor allem an Blau-Weiß. Bleibt aus (KT_AN=versprechen_haftung) |
+| 28 | EF, EG, EH | gemessen v255, v256, v257, jeweils ohne Gewinn für Blau-Weiß, aus. EF Grenze 24 Parteien (Dauer 1205 s), EG Zielmilieus mit Spielraum (Liste mit Yesh Atid entsteht nie), EH Wert von Platz 1 (Liste nicht öfter, Rotation 4 ok) |
+| 23 | ED (Themenhoheit bei Sicherheit) | nein (Entscheidung zu v26), Wirkung kleiner als die Streuung (v240) |
+
+## Erledigt in dieser Runde
+
+| Punkt | Ergebnis |
+| --- | --- |
+| EC (232) | im Standard, Likud 2020 bis 2026 im Band außer 2020 |
+| 231 | im Standard, Überfall meist 2023 und 2024 |
+| EB (233) | im Standard, fast ohne Wirkung |
+| EA (234) | Doc bekommt 0 |
+| 235 | Fehler behoben, Bennett verpasste die Frist aus 192, weil nur alle 4 Wochen geprüft wird. Partei Bennett an der ersten Wahl 2019 in 33 statt 2 von 36 Läufen |
+| Feste Tests | Standard v253 12 von 12 grün |
+
+## Neu in v29
+
+| Nr | Problem | Stand | Befund | Weiter |
+| --- | --- | --- | --- | --- |
+| 29 | Likud verliert an Personenparteien aus dem Likud (Folge von 236) | Likud 2022 Mitte 21,5, 2026 14,8, außerhalb des Bands 15 statt 10 (v260) | Regev 23, Sa'ar 21, Danon 18, Netanyahu 10 Gründungen in 36 Läufen, Danon tritt 2015 mit Groll 53 aus, um zu gründen. Gesamtzahl der neuen Parteien unter echt | Messung v263 (Schwelle 60), Frage EJ |
+| 30 | Gantz zu schwach beim Ereignis Listen | mit 236 und 237 da in 36 von 36 Läufen, mit Yesh Atid in 24, Liste 16,3 % (echt 26,1) | Position nach Quellen richtig, Neuheitsbonus wirkt nur im Säkularen Zentrum (Zielmilieus), echt Sprung nach der ersten Rede, die im Spiel kein Gegenstück hat | Messung v261 (EI), v262 (Gründung 8 Wochen vor den Listen) |
+| 31 | Dauer knapp | v267 1179 s | Zahl der Parteien treibt block3.summe und buendnis.pruefen | beobachten, mit EJ 1038 s |
+| 32 | Otzma bei den Traditionellen | Otzma nur Partei der Nationalreligiösen | echt 2022 viele junge Traditionelle und Peripherie (IDI) | Frage EK |
+| 33 | Groll der Übergangenen bei einer Erweiterung der Regierung | Lauf 1 (v269), Oktober 2015, Erweiterung um Yisrael Beiteinu, Regev und Danon Groll 100, Erdan 86, alle drei verlassen den Likud | echt ging 2016 nur Ya'alon, der sein Ressort an Lieberman verlor | offen, nach Schritt 1 und 2 |
+| 34 | EK Otzma und die Traditionellen | geprüft ohne neuen Mechanismus (Bericht v30) | Über die Zielmilieus aus dem Chef (ziele_aus_chef) geht es nicht. Die Regel gilt nur für Personenparteien beim Chefwechsel, Otzma ist Programmpartei. Selbst als Personenpartei wäre sein Milieu gesetzt, Ben-Gvir steht in den Daten bei den Nationalreligiösen (er lebt in Kiryat Arba, religiös seit der Jugend), kompromisslos nimmt er nur Milieus mit Verhältnis +2 dazu, die Traditionellen stehen bei +1. Mit dem Milieu der Herkunft (traditionell) läge er mit Religion 60 außerhalb ihrer Spanne (−10 bis 40), ebenso Otzma mit 80. Der einzige vorhandene Weg ist der Druck der Mitglieder (Streit um die Richtung), der setzt aber Wähler oder Mitglieder aus dem Milieu voraus, die die Vorauswahl wegen der Religion verhindert | offen, ohne Entscheidung kein Bau |
+| 35 | Wählermodell trägt Stand von Aufruf zu Aufruf weiter | Ursache gefunden, die Teilung ähnlicher Parteien rechnet mit den Anteilen der letzten Rechnung (M.R, TEILUNG_F), gedachte Listen überschrieben sie | berichtigt mit 243, danach Lauf 3 mit und ohne Vorprüfung genau gleich | erledigt, Messung im nächsten Standard |
+| 36 | Personenparteien aus dem Likud weiter häufig | v287 Regev 32, Danon 21, v296 (rein) Regev 32, Danon 26 Gründungen in 36 Läufen. Mit ES b (v297) Regev 24 | Wege über Austritt mit Groll ohne Alternative (Übergangen bei der Regierungsbildung bleibt nach Doc), danach Gründung ohne Gegenangebot | an EJ (Schwelle 60) |
+| 37 | Rotation unter der Grenze | v287 2, v291 10 | bei fast gleichem Stand 2 bis 10, die Prüfung misst bei 36 Läufen vor allem die Streuung | beobachten |
+| 38 | Raed Salah gründet die Partei Salah | v287 in 32 von 36 Läufen, seit 239 (v269 28, v272 32, vorher 0) | Sperre aus 163 fehlte in drei Wegen der Gründung (gruendungen, Lücke, Mitgründer), vor 239 verdeckt durch den niedrigen Wert | erledigt mit 244, v291 Salah 0, feste Tests grün |
+| 39 | Messung im Verlaufstest veränderte den Lauf | Lauf 6 wich ab 4. Mai 2015 vom Spiel ohne Test ab | Rechnung für die Kennzahlen an jeder Wahl ließ den Stand des Wählermodells verändert zurück | erledigt mit 245, v295 und v296 rein |
+| 40 | Rechner langsamer seit dem Neustart um 20:20 Uhr | gleicher Lauf etwa 10 % langsamer, v295 1218 s | Umbau mit gleichem Ergebnis (Reihenfolge, Speicher Ärger), v296 1183 s | beobachten, Abstand zur Grenze 17 s |
+| 41 | Arabische Beteiligung schwankt kaum (zerlegt in Bericht v31, Schritt C, an 44) | v296 Mitte je Wahljahr 43 bis 48 % (2019 44,8, 2020 46,1, 2021 46,8, 2022 43,4), echt 63,5 (2015), 49,2 und 59,2 (2019), 64,8 (2020), 44,6 (2021), 53,2 (2022) nach INSS und dem Wahlausschuss. Arabische Listen 2020 Mitte 11 (echt 15), 2021 und 2022 an der unteren Grenze darüber | Doc Beteiligung, Einigkeit des eigenen Lagers über den Verdruss. Vermutung, ungeprüft: die enttäuschte Hoffnung (30 mal Anteil mal 1 minus Chance zu regieren) trifft die arabischen Parteien an jeder Wahl, der Verdruss bleibt hoch, die neue gemeinsame Liste baut nur 15 ab | Spur Läufe 0 und 1 (v296, nur lesen): Verdruss 2015 0, an der Wahl 2019 54 (Vereinte Liste zerfallen), 2021 40. Damit passt April 2019 (echt 49 %), aber nichts hebt die Beteiligung 2019b und 2020 wieder (echt 59 und 65 %). Die Kennzahl der ersten Wahl 2015 fällt im Test mit einem Fehler aus (Form 12 gegen 11 Parteien), nur Messung | offen, Regelfrage, wie schnell Verdruss nach einer neuen gemeinsamen Liste abgebaut wird (jetzt −15 mal Anteil) |
+
+## Neu in v31
+
+| Nr | Problem | Stand | Befund | Weiter |
+| --- | --- | --- | --- | --- |
+| 42 | Regelfrage aus EM. Dürfen Überzeugte gründen, wenn ihr Anliegen in keiner Partei Platz hat (Levy Lebenshaltungskosten, Ya'alon Sicherheit und Anstand)? Jetzt gründet ein Überzeugter nur, wenn keine Partei seine Kernachsen innerhalb von 20 Punkten vertritt | offen | Levy-Abekasis und Shelah gründeten echt als Abgeordnete, Ya'alon nach dem Austritt | entschieden (252), gebaut |
+| 37 | Rotation | Beobachtung (Entscheidung zu v30) | bei fast gleichem Stand 2 bis 11 Läufe | kein Bau |
+| 43 | Neue Parteien verschwinden zu schnell, BERICHTIGT, Lesefehler im Bericht v31 | v307 von 76 gegründeten Parteien mit Sitzen an ihrer ersten Wahl haben 71 an der zweiten wieder Sitze (allein oder auf einer Liste), 5 nicht, bei Abspaltungen 45 von 50 | Der Bericht v31 las die dritte Spalte der Auswertung (weg) verkehrt herum. Echt 8 von 11. Das Spiel liegt mit 93 % darüber | erledigt, kein Bau |
+| 44 | Vereinte Liste findet nach dem Zerfall nicht wieder zusammen | v307 vereint an 8 von 163 Wahlen ab 2019, Balad bleibt allein | trägt die flache arabische Beteiligung (Bericht v31, Schritt C) | 256 behebt den Rechenfehler, seitdem hält die Liste immer (v325, eine Liste an Wahl 2 bis 4 in 36, 36, 33 Läufen). Offen bleiben die echten Brüche, siehe 51 |
+| 45 | Danon ohne Posten außerhalb des Kabinetts | Austritt aus Kränkung in 31 von 36 Läufen | ET von Pascal abgelehnt, Code entfernt | weiter über die Verteilung der Ressorts (E) |
+| 46 | Sa'ar fordert Netanyahu nicht heraus (EU entschieden, 251) | 1 von 36 Läufen (2024) | Egoist braucht 80 % der Bekanntheit des Chefs (75 gegen 79,2) und 40 % erwartete Mitglieder (echt 27,5 %) | Frage EU |
+| 47 | Likud wählt 2015 Bau statt Inneres | v307 Likud Verteidigung, Außen, Bau, Kulanu Inneres | Doc-Prüffall und echt Likud Inneres, Kulanu Bau. Rangfolge aus den Gesetzen, Likud Bau 9,0, Inneres 3,0 | offen, Daten der Gesetze |
+| 48 | Austritte 2016 fehlen (Ya'alon, Levy) | v314, Ya'alon bleibt im Likud 35 von 36, Levy bei Yisrael Beiteinu 15 von 36, sonst meist 2019 zum Likud | Ya'alon ging im Mai 2016 nach dem Verlust der Verteidigung an Lieberman, Levy im selben Monat, als Yisrael Beiteinu in die Regierung ging | offen, Gegenproben zu 252 hängen daran |
+| 49 | Gegenangebote nur bei einem Nein | Listenbildung 2015 (200 Würfe), Hatnua tritt Awoda ohne Zugeständnis bei, keine Rotation mit Livni | Livni bekam Platz 2 und die Rotation im Amt des Ministerpräsidenten | offen. Pokern gibt es nach Doc nur, wenn die Liste ohne ihn die Hürde nicht sicher schafft und sein Chef machtbewusst ist (Karrierist, Egoist, Strippenzieher). Livni ist Überzeugte und Awoda schafft die Hürde allein, beides schließt die Rotation nach Doc aus. Ein Weg wäre Pokern auch dann, wenn die Liste erst mit ihm die größte wird (Auslöser Platz 1), das ist eine Regelfrage |
+| 50 | Prioritäten weichen von der Prüfliste im Doc ab | Modell 2015 Likud Gelder der Autonomiebehörde, Zivildienst für arabische Bürger, Zuweisungen an die Städte, Jüdisches Heim dieselben drei, Kulanu Mietrecht, Zuweisungen, Wohnungsbau | Prüfliste Likud Nationalstaatsgesetz und Baubudget Judäa und Samaria, Jüdisches Heim Baubudget und Richterwahl, Kulanu Wohnungsbau und Mehrwertsteuer. Doc, „Rechnet das Modell deutlich anderes aus, stimmt etwas nicht“. Folgen, das Nationalstaatsgesetz kommt selten zur Abstimmung (Punkt C, Drusen), die Rangfolge der Ressorts des Likud (47) | offen. Spur 2015, Gewicht der Gesetze für den Likud (Kernachsen S und N) Gelder der Autonomiebehörde 3,9, Zuweisungen 3,0 (Kerninteresse eines Zielmilieus), Wohnungsbau 2,1, Todesstrafe 2,1, Nationalstaatsgesetz 1,5, Baubudget Judäa und Samaria 0,9. Woher der Unterschied im Gewicht kommt, ist noch nicht zerlegt |
+| 51 | Gründe für den Bruch der Vereinten Liste fehlen | mit gleichem Maß (v322, v323) hält die Viererliste in 178 bis 180 von 180 Fällen | echt April 2019 Ta'al im Streit um die Plätze, 2021 Ra'am (Inhalt, Chance zu regieren), 2022 Balad. Im Spiel liegt Ta'al in der Umfrage beim alten Schlüssel, für Ra'am gibt es keinen Anlass | offen, hängt an EZ |
