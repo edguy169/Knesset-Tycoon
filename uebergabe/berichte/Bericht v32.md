@@ -115,6 +115,8 @@ Ein Unterschied in der Wahl. Das Doc nennt für den Likud Verteidigung, Außen u
 
 Warum Regev trotzdem übergangen ist. Nach Gewicht ist der Likud versorgt, Verteidigung 3, Außen 3, Bau 2 und das Amt des Ministerpräsidenten (4) ergeben 12 bei erwarteten 11,8 (Sitzanteil an der Koalition mal Topf 24). Nach der Zahl erwartet er 4 Plätze (162 und 246 ziehen das Amt und die behaltenen Ressorts ab), hat aber nur 3 Ressorts. Die Regel Übergangen zählt Plätze, das Standardangebot in Block 1 zählt Gewicht. Echt (Gamson) hielt der Likud mit 49 % der Sitze der Koalition 12 von 20 Ministern, das Spiel bildet mit 10 Ressorts die schweren ab. Vorschlag EW hinter Schalter (KT_AN=plaetze_gewicht). Leere Plätze zählen nur, wenn die Partei weniger Gewicht bekommen hat, als ihr nach Sitzanteil zusteht (Toleranz ein Punkt, S). Messung v318.
 
+Messung v318 (Standard v314 plus EW). Ohne Wirkung auf die Gegenprobe. Regev bleibt 9 von 36 (v314 10), Danon 8 (12), die Ressorts der ersten Regierung sind gleich (Likud im Mittel 2,92, Verteidigung, Außen und Bau in 27 Läufen). Regev geht meist erst 2019 oder 2023, also nicht wegen der Bildung 2015. EW bringt nichts und bleibt aus. Was Regev und Danon später treibt, spure ich mit dem neuen Standard (255 ändert den Wert der eigenen Partei für Regev als Volkstribunin von 20 auf 10).
+
 ## Fragen an Pascal
 
 | Nr | Frage | Worum es im Spiel geht | Vorschlag |
