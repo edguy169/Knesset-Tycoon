@@ -1753,6 +1753,7 @@ STUFE_W = {30: 3, 15: 2, 5: 1}
 # Stufen 1, 0,5 und 0,2. Schalter KT_AN=chance_umfrage (nach Messung Standard)
 CHANCE_UMFRAGE = "chance_umfrage" not in _AUS   # Standard seit Bericht v30, Messschalter KT_AUS=chance_umfrage
 _CR_CACHE = {}
+_CK_CACHE = {}
 def sitze_fraktionen(s):
     """Sitze je Fraktion aus der letzten öffentlichen Umfrage, nach einer Wahl bis zur Regierung aus dem Ergebnis."""
     if not s.regierung.get("koalition") and getattr(s, "sitze", None):
@@ -1775,10 +1776,16 @@ def chance_kandidat(s, k, sitze_f=None):
     Bewegung bis zur Wahl 1,3 Punkte)."""
     import math
     sitze_f = sitze_fraktionen(s) if sitze_f is None else sitze_f
+    # Laufzeit (Bericht v32, Schritt 8): je Woche, Kandidat, Sitzen, Regierung und Beziehungen gemerkt, wie chance_regieren
+    ck_ = (id(s), s.datum, k, tuple(sorted(sitze_f.items())), tuple(s.regierung.get("koalition") or ()), len(getattr(s, "koal_geschichte", ()) or ()))
+    if ck_ in _CK_CACHE: return _CK_CACHE[ck_]
+    if len(_CK_CACHE) > 5000: _CK_CACHE.clear()
     S = sum(n for f, n in sitze_f.items() if f in _V.F and _erste_wahl(s, f, k))
     P = max(1e-6, min(1 - 1e-6, S / 120.0))
     sd = 1.2 * math.hypot(100 * 1.4 * math.sqrt(P * (1 - P) / 1000), 1.3)
-    return 0.5 * (1 + math.erf((S - 60.5) / (sd * math.sqrt(2))))
+    r_ = 0.5 * (1 + math.erf((S - 60.5) / (sd * math.sqrt(2))))
+    _CK_CACHE[ck_] = r_
+    return r_
 def chance_regieren(s, f, sitze_f=None):
     """Chance der Fraktion f zu regieren, Summe über die Kandidaten, in deren erster Wahl sie steht, höchstens 1."""
     if f is None or not _V.KANDIDAT: return 0.2

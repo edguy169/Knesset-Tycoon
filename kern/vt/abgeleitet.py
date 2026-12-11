@@ -77,7 +77,23 @@ TYP["Tkuma"] = "Programm"   # v338 (Lücke 93) Doc Parteien zum Start, Tkuma ist
 
 def w(p, a): return ST[p].get(a, 1)
 
+_WU = {}
 def wunsch(p, g):
+    """Laufzeit (Bericht v32, Schritt 8): gemerkt nach allem, wovon das Ergebnis abhängt (Stand und Positionen auf den Achsen des
+    Gesetzes, Stufen, Kerninteresse, feste Wunschstufe), gleiches Ergebnis."""
+    ax = G[g]["achsen"]
+    if not ax: return 0, 0.0, None
+    try:
+        P_ = POS[p]; S_ = ST[p]
+        k = (p, g, id(ax), tuple((a, ax[a]["start"], P_[a], S_.get(a, 1)) for a in ax), KI[g].get(p, 0) if g in KI else None, FEST_ZIEL.get(g, {}).get(p))
+    except (KeyError, TypeError): return _wunsch(p, g)
+    r = _WU.get(k)
+    if r is None:
+        if len(_WU) > 200000: _WU.clear()
+        r = _WU[k] = _wunsch(p, g)
+    return r
+
+def _wunsch(p, g):
     """Gibt (Richtung, Verschiebung gewichtet, Achse mit größter Wirkung) zurück."""
     ax = G[g]["achsen"]
     if not ax: return 0, 0.0, None

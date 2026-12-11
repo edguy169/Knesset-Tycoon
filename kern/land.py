@@ -1004,7 +1004,8 @@ def einheitsregierung(s, a):
 
 def einheit_pruefen(s):
     if not getattr(s, "einheit", None): return
-    if any(x[2] >= 50 and x[0] > s.datum - datetime.timedelta(weeks=4) for x in s.anlaesse):
+    _gr = s.datum - datetime.timedelta(weeks=4)   # Laufzeit, Stichtag einmal gerechnet (gleiches Ergebnis)
+    if any(x[2] >= 50 and x[0] > _gr for x in s.anlaesse):
         s.einheit_bis = s.datum + datetime.timedelta(weeks=EINHEIT_DAUER); return
     if s.datum >= s.einheit_bis:
         from . import koalition as KO

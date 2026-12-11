@@ -371,12 +371,22 @@ def angeklagt(f):
 # Blau-Weiß regierte nach April und September 2019 nicht unter Netanyahu und trat im Mai 2020 in der Corona-Notlage ein
 ROTE_ANKLAGE = "rote_linie_anklage" not in (_os.environ.get("KT_AUS") or "").split(",")   # 218, im Standard (Entscheidung im Folgeauftrag zu v24), aus mit KT_AUS=rote_linie_anklage
 NOTLAGE_WELT = -2.0   # (S)
+_NOT_CACHE = {}
 def notlage():
     _PE = sys.modules.get("kern.personen"); sp = _PE._SPIEL[0] if _PE else None
     if sp is None: return False
     if getattr(sp, "einheit", None): return True
     import datetime as _dt
-    if any(x[2] >= 50 and x[0] > sp.datum - _dt.timedelta(weeks=4) for x in getattr(sp, "anlaesse", []) or []): return True
+    # Laufzeit (Bericht v32, Schritt 8): Stichtag einmal gerechnet, Ergebnis je Datum und Stand der Anlässe gemerkt (gleiches Ergebnis)
+    anl = getattr(sp, "anlaesse", []) or []
+    k_ = (id(sp), sp.datum, len(anl), id(anl[-1]) if anl else None)
+    a_ = _NOT_CACHE.get(k_)
+    if a_ is None:
+        grenze = sp.datum - _dt.timedelta(weeks=4)
+        a_ = any(x[2] >= 50 and x[0] > grenze for x in anl)
+        if len(_NOT_CACHE) > 1000: _NOT_CACHE.clear()
+        _NOT_CACHE[k_] = a_
+    if a_: return True
     return (getattr(sp, "land", None) or {}).get("welt", 0.0) <= NOTLAGE_WELT
 def rote_linie_anklage(f, kopf, fremd):
     """Frage DN. True, wenn f unter dem Verhandler kopf wegen einer Anklage nicht regiert (nur mit KT_AN=rote_linie_anklage)."""
