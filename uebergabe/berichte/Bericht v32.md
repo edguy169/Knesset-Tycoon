@@ -1,0 +1,61 @@
+# Bericht v32 (11. Dezember 2026, Folgeauftrag zu Bericht v31, wird nach jedem Schritt fortgeschrieben)
+
+## Für den Nachfolger
+
+| Was | Stand |
+| --- | --- |
+| Ausgang | Standard v307, Stand b180ffe |
+| Jetzt | Standard v314 (251 und 252 im Standard, feste Tests grün) |
+| Parallel | Prüfung Doc gegen Code durch einen zweiten Agenten, die Datei fasse ich nicht an, vor jedem Push git pull --rebase |
+| Nächste Nummer | doc_aenderungen 255, Fragen ab EX |
+
+## Schritt 1, Entscheidungen 1, 2 und 4
+
+| Nr | Entscheidung | Umsetzung |
+| --- | --- | --- |
+| ET | nein | Code ganz entfernt (Posten, Vergabe, Grenze der Bekanntheit), nichts im Doc. Auch der Vorschlag zu EU aus v31 (leichtere Herausforderung bei angeschlagenem Chef) ist entfernt, EU ist jetzt 251 |
+| EU (251) | Wahl des Vorsitzes in Anteilen | Jede Gruppe teilt ihre Stimmen nach Logit über die Zustimmung (mit den Würfen je −5 bis +5), Breite 60 (S). Geeicht an Sa'ar Dezember 2019. Im Spiel liegt der Abstand der Zustimmung zu Netanyahu je Gruppe bei −49 bis −70 (Spur Lauf 0, Dezember 2019, Netanyahu mit Bilanz 9 und Bonus des Ministerpräsidenten 15), das ergibt etwa 27 %. Die Aussicht des Herausforderers ist derselbe Anteil am erwarteten Abstand. Schalter KT_AUS=vorsitz_anteile |
+| 42 (252) | Überzeugte nach Vorrang | Sein Anliegen ist die Achse, auf der er am weitesten von der Mitte der Spanne seines Milieus abweicht (Levy W −50, Lebenshaltungskosten, Ya'alon F −40, Anstand). Eine Partei mit Sitzen hat es vorn, wenn die Achse ihre Kernachse ist oder eines ihrer drei Gesetze mit Vorrang darauf liegt, sie dort auf seiner Seite steht und er ihr beitreten würde. Formen S. Schalter KT_AUS=ueberz_vorrang |
+
+Was 252 für die Gegenproben heißt, schon vor der Messung aus den Daten. Ya'alon (F) findet keine Partei, die F vorn hat und für ihn in Frage kommt (Hatnua, Meretz, Arbeitspartei liegen weit links), er kann gründen. Levy (W) findet Kulanu, das W als Kernachse hat (Stellenwert 3) und mit W −15 auf ihrer Seite steht. Sie gründet nach dieser Regel nicht, solange Kulanu Sitze hat und sie Kulanu beitreten würde. Echt war Kulanu 2018 schon geschwächt, die Wohnkosten galten als gescheitert.
+
+Zu EU vorab. Mit Anteilen erwartet Sa'ar etwa 27 %, er tritt aber nach 205 erst ab 40 % erwarteter Mitglieder an (CHANCE_MIN). Die Gegenprobe Sa'ar 2019 braucht deshalb auch eine niedrigere Schwelle. Gemessen als v315 (KT_CHANCE_MIN=0,25), Frage EX.
+
+## Schritt 1, Messung
+
+| Lauf | Inhalt | Dauer s | nicht im Band | Regierung ohne Likud | Mittepartei über 30 | Likud 2019a Mitte | Herausforderungen alle (gewonnen) | im Likud (gewonnen) | Sa'ar gegen Netanyahu | neue Parteien |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| v307 | alter Standard | 1085 | 6 | 3 NEIN | 0 NEIN | 27,5 | 152 (116) | 12 (4) | 1 | 225 |
+| v312 | nur 251 | 1283 | 11 | 11 ok | 1 NEIN | 27,5 | | 56 (7) | 8 | 189 |
+| v313 | nur 252 | 1252 | 6 | 3 NEIN | 0 NEIN | 27,5 | | 12 (4) | 0 | 224 |
+| v314 | 251 und 252, neuer Standard | 1229 | 11 | 8 ok | 1 NEIN | 27,5 | 341 (127) | 60 (9) | 8 | 209 |
+
+Feste Tests mit v314 grün (12 von 12). Die Dauer liegt über 1200 s. Die Rechenzeit aller Läufe stieg von 2105 auf 2408 s schon mit v313 und v312 je allein, beide Läufe sind inhaltlich verschieden, die Ursache klärt Schritt 8 (Umbau für die Laufzeit mit gleichem Ergebnis).
+
+Die fünf zusätzlichen Werte außerhalb des Bands in v314 liegen am Rand (arabisch 2019a echt 10, Lauf 10 % 10,5, Ultraorthodoxe 2019b 13 statt 16, 2022 15 statt 18). 251 berührt sie nicht unmittelbar, die Läufe verlaufen nur anders.
+
+Fälle (v314, 36 Läufe). Sa'ar bleibt 18, eigene Partei 12 (v307 4). Netanyahu bleibt 34. Regev eigene Partei 21, bleibt 10. Danon neue Partei 22, bleibt 12. Gantz bleibt 33. Bennett eigene Partei 33, davon 30 im Jahr 2019.
+
+Sa'ar fordert Netanyahu achtmal heraus, aber nie 2019, sondern 2020 bis 2025, Netanyahu gewinnt jedes Mal. Die Anteile der ersten Runde stehen erst ab v316 im Protokoll (nur Messung, ohne Wirkung).
+
+Was 251 an der Zahl der Herausforderungen ändert. Mit dem Anteil statt „alles oder nichts“ heißt 40 % erwartet (205) jetzt etwa 24 Punkte Abstand der Zustimmung, vorher etwa einen Punkt. Deshalb treten mehr an, gewonnen wird kaum öfter. Echt gab es im Likud von 2015 bis 2026 eine Herausforderung (Sa'ar 2019), im Spiel jetzt im Mittel 1,7 je Lauf. Das gehört zu Frage EX.
+
+Gegenproben zu 252. Levy und Ya'alon verlassen im Spiel ihre Partei 2016 nicht (v314, Levy bleibt in 15 von 36 Läufen bei Yisrael Beiteinu, sonst Wechsel meist 2019 zum Likud, 13 Läufe, Ya'alon bleibt 35 von 36, geht in 11 Läufen in den Ruhestand). Echt gingen beide 2016, Ya'alon nach dem Verlust der Verteidigung an Lieberman, Levy, als Lieberman in die Regierung ging. Damit kommt 252 bei ihnen gar nicht zum Tragen. Neu als Problemliste 48. Bei Levy steht 252 zudem gegen die Gegenprobe, solange Kulanu Sitze hat (siehe oben), Frage EY.
+
+## Punkt D, neue Parteien (Problemliste 43), Lesefehler im Bericht v31
+
+Der Befund in v31 war falsch. Die Auswertung (uebergabe/diag/lebensdauer_neue.py) zählt (Art, Sitze an der ersten Wahl, weg an der zweiten). Ich habe die dritte Spalte als „hat Sitze“ gelesen, sie heißt „weg“. Richtig ist (v307) von 76 gegründeten Parteien mit Sitzen an ihrer ersten Wahl haben 71 an der zweiten wieder Sitze, allein oder auf einer Liste, 5 nicht (ohne Sitze oder aufgelöst und angeschlossen). Bei Abspaltungen 45 von 50. Echt kommen nach deiner Reihe 8 von 11 wieder hinein. Das Spiel liegt mit 93 % darüber. Es gibt nichts zu beheben, der Auftrag D entfällt. Geprüft habe ich deine Reihe an Gil (IDI nach den Daten des Wahlausschusses, 2006 7 Sitze mit 5,9 %, 2009 0,5 % ohne Sitz), die übrigen Zahlen entsprechen den bekannten Ergebnissen, ein Abgleich mit dem Wahlausschuss Zeile für Zeile steht aus.
+
+## Punkt E, Verteilung der Ressorts (Block 2) gegen das Doc
+
+Die Zahl stimmt mit dem Doc. Der Prüffall im Doc selbst (Abschnitt Verteilung der übrigen Ressorts) gibt 2015 Kulanu 2, Jüdischem Heim 2, Shas 2, UTJ 1 und dem Likud den Rest, also 3 der 10 Ressorts. Kein Widerspruch in der Zahl.
+
+Ein Unterschied in der Wahl. Das Doc nennt für den Likud Verteidigung, Außen und Inneres, Kulanu danach Bau. Im Spiel (v307, 22 von 36 Läufen mit der Regierung von 2015) wählt der Likud Verteidigung, Außen und Bau, Kulanu bekommt Inneres. Grund ist die Rangfolge der Wunschressorts aus den Gesetzen (Likud Bau 9,0, Inneres 3,0). Echt bekam der Likud 2015 Inneres (Shalom), Kulanu Bau (Galant). Das ist ein Wert in den Daten der Gesetze, kein Mechanismus, offen als Problemliste 47.
+
+Warum Regev trotzdem übergangen ist. Nach Gewicht ist der Likud versorgt, Verteidigung 3, Außen 3, Bau 2 und das Amt des Ministerpräsidenten (4) ergeben 12 bei erwarteten 11,8 (Sitzanteil an der Koalition mal Topf 24). Nach der Zahl erwartet er 4 Plätze (162 und 246 ziehen das Amt und die behaltenen Ressorts ab), hat aber nur 3 Ressorts. Die Regel Übergangen zählt Plätze, das Standardangebot in Block 1 zählt Gewicht. Echt (Gamson) hielt der Likud mit 49 % der Sitze der Koalition 12 von 20 Ministern, das Spiel bildet mit 10 Ressorts die schweren ab. Vorschlag EW hinter Schalter (KT_AN=plaetze_gewicht). Leere Plätze zählen nur, wenn die Partei weniger Gewicht bekommen hat, als ihr nach Sitzanteil zusteht (Toleranz ein Punkt, S). Messung v318.
+
+## Fragen an Pascal
+
+| Nr | Frage | Worum es im Spiel geht | Vorschlag |
+| --- | --- | --- | --- |
+| EY | Gilt 252 auch, wenn die Partei, die das Anliegen vorn hat, damit gescheitert ist? | Levy hat das Anliegen Lebenshaltungskosten. Kulanu hat es als Kernachse und hat Sitze, also darf sie nach 252 nicht gründen. Echt gründete sie Gesher im Januar 2019, als Kulanu mit den Wohnkosten als gescheitert galt | Erst Problemliste 48 lösen (sie muss 2016 überhaupt gehen). Danach messen, ob Kulanu 2018 im Spiel noch stark ist. Ist es das, liegt der Fehler bei Kulanu, nicht bei 252. Bis dahin bleibt 252 wie entschieden |

@@ -993,14 +993,14 @@ def herausforderungen(s, rnd):
                     s.melde(f"{p['name']} verlangt eine Wahl des Vorsitzes von {partei}, {ch['name']} lehnt ab")
                 break
             if "chefwahl_alle" in _AUS:
-                feld = [ch, p]; sieger = p if abstimmung(s, partei, ch, p, rnd) else ch
+                feld = [ch, p]; _ant = {}; sieger = p if abstimmung(s, partei, ch, p, rnd) else ch
             else:
                 # 154 (BJ) kommt es zur Wahl, treten alle an, die es nach ihrem Typ wollen (von Pascal entschieden, BO).
                 # Vorbild Arbeitspartei 2017, fünf Kandidaten, der Amtsinhaber Herzog schied in der ersten Runde aus
                 feld = [ch, p] + [x for x in kand if x is not ch and x is not p and _will(x) > 0]
                 sieger, _ant = vorsitzwahl(s, partei, feld, rnd, amt=ch)
             gew = sieger is not ch
-            s.__dict__.setdefault("herausf_log", []).append((s.datum.isoformat(), partei, p["name"], t, ch["name"], bool(schwach), round(p["bel"]), round(ch["bel"]), bool(gew), sieger["name"], len(feld)))   # nur Messung
+            s.__dict__.setdefault("herausf_log", []).append((s.datum.isoformat(), partei, p["name"], t, ch["name"], bool(schwach), round(p["bel"]), round(ch["bel"]), bool(gew), sieger["name"], len(feld), round(100 * _ant.get(p["name"], 0.0), 1), round(100 * _ant.get(ch["name"], 0.0), 1)))   # nur Messung, mit den Anteilen der ersten Runde (251)
             for x in feld:
                 if x is ch or x is sieger: continue
                 x["wartet"] = nw; groll_person(x, sieger["name"], 30 * UEBERG[x["typ"]] * ANTF[x["anteil"]])   # v338 (Lücke 230)
