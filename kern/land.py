@@ -1104,10 +1104,14 @@ def _lage0(r):
     if r in ("Haifa", "Nazareth", "Restregion Haifa", "Restregion Nord"): return 25.0
     return 20.0
 
+# Bericht v33, Frage FB (Eichung eines vorhandenen Werts, unkritisch, markiert). Fehlbestand an Wohnungen beim Start. Schätzungen 2015/16
+# 30.000 bis 40.000 (Bank of Israel, Braude, nur jüdischer Sektor) bis über 100.000 (Galant, Itzchaky). Bestand beim Start Einwohner durch
+# 3,3, etwa 2,44 Millionen Wohnungen, 100.000 sind gut 4 %. Messwert KT_BESTAND0
+BESTAND0 = float(os.environ.get("KT_BESTAND0", "0.96"))   # 260, 100.000 Wohnungen Fehlbestand (Galant 2016), Messwert
 def regionen_neu(s):
     reg = W.M.D["regionen"]
     s.wohnpreis = dict(WOHNPREIS0); s.ew0 = {r: reg[r]["wb"] for r in reg}
-    s.bestand = {r: 1.0 for r in reg}                 # Wohnungsbestand im Verhältnis zu 2015
+    s.bestand = {r: BESTAND0 for r in reg}            # Wohnungsbestand im Verhältnis zum Bedarf 2015 (Bericht v33, FB)
     s.bau_pipeline = []                               # (fertig ab, Anteil am Bestand je Region)
     s.lage = {r: _lage0(r) for r in reg}; s.lage_reize = {r: [] for r in reg}; s.lage_start = dict(s.lage)
 

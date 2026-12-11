@@ -237,11 +237,25 @@ def aemter(s, neu=False):
         f = max(opp, key=lambda x: sz[x]); ch = chef(s, _V.MITGLIEDER.get(f, [_V.HAUPT[f]])[0])
         if ch and ch["amt"] is None: ch["amt"] = "Oppositionsführer"
 
+# Bericht v33, Punkt B, nur Messung. Woher der Groll kommt, aufsummiert je (Art, gegen, Quelle). Quelle ist die aufrufende Regel, bei
+# Entscheidungen dazu, ob die eigene Partei das Gesetz eingebracht hat oder ein Partner. Ohne Wirkung auf das Spiel
+_QTAG = [None]
+def _quelle():
+    import sys as _sq
+    f = _sq._getframe(2); n = f.f_code.co_name
+    if n == "_gesammelt": n = f.f_back.f_code.co_name
+    return n + (":" + _QTAG[0] if _QTAG[0] and n == "entscheidung" else "")
+def _q_merk(p, art, gegen, wert):
+    if wert > 0:
+        k = f"{art}|{gegen}|{_quelle()}"; d = p.setdefault("groll_q", {}); d[k] = d.get(k, 0.0) + wert
 def groll_person(p, gegen, wert):
+    _q_merk(p, "person", gegen, wert)
     p["groll_person"][gegen] = min(100.0, p["groll_person"].get(gegen, 0.0) + wert)
     p.setdefault("groll_max", {})[gegen] = max(p.get("groll_max", {}).get(gegen, 0.0), p["groll_person"][gegen])
 
-def groll_partei(p, partei, wert): p["groll_partei"][partei] = min(100.0, p["groll_partei"].get(partei, 0.0) + wert)
+def groll_partei(p, partei, wert):
+    _q_merk(p, "partei", partei, wert)
+    p["groll_partei"][partei] = min(100.0, p["groll_partei"].get(partei, 0.0) + wert)
 
 def _stapel(werte):
     """v338 (Befund 110, Entscheidung vom 4. Dezember 2026) Groll aus einem Gesetz stapelt sich nicht über die Achsen. Die stärkste
@@ -249,12 +263,15 @@ def _stapel(werte):
     w = sorted((x for x in werte if x > 0), reverse=True)
     return (w[0] + 0.25 * sum(w[1:])) if w else 0.0
 
+_ENT_TAG = {}
 def _gesammelt(samm):
     for (pid, art, gegen), werte in samm.items():
         p_, wert = werte[0], _stapel(werte[1:])
+        _QTAG[0] = _ENT_TAG.get((pid, gegen)) if art == "partei" else None   # nur Messung
         if wert <= 0: continue
         if art == "partei": groll_partei(p_, gegen, wert)
         else: groll_person(p_, gegen, wert)
+    _QTAG[0] = None; _ENT_TAG.clear()
 
 def _merk(samm, p, art, gegen, wert):
     k = (id(p), art, gegen)
@@ -351,6 +368,7 @@ def entscheidung(s, g, vorher, dafuer):
                 for x in dafuer_p: _merk(samm, p, "partei", x, st * ENTSCH[p["typ"]] * ANTF[p["anteil"]])
                 continue
             _merk(samm, p, "partei", p["partei"], EIGENE_PARTEI * st * ENTSCH[p["typ"]] * ANTF[p["anteil"]])
+            _ENT_TAG[(id(p), p["partei"])] = "eigen" if dafuer and p["fraktion"] == dafuer[0] else "partner"   # nur Messung
             if st == 30:
                 ch = chef(s, p["partei"])
                 if ch and ch is not p: _merk(samm, p, "person", ch["name"], 15 * UEBERG[p["typ"]] * ANTF[p["anteil"]])
@@ -479,6 +497,12 @@ def _dbg_ruhig(s, fn):
     try: fn()
     finally: s.zufall.setstate(z); _PROBE_HUERDE.clear(); _PROBE_HUERDE.update(ph); W.M.R = R0; W.TEILUNG_F[0] = TF0
 
+def _austritt_log(s, p, ch, g, art):
+    """Bericht v33, Punkt B, nur Messung. Jeder Austritt mit den Quellen seines Grolls gegen Partei und Chef (brutto, vor dem Abbau)."""
+    q = {k: round(v, 1) for k, v in (p.get("groll_q") or {}).items() if k.split("|")[1] in (p["partei"], ch["name"] if ch else None)}
+    s.__dict__.setdefault("austritt_log", []).append([s.datum.isoformat(), p["name"], p["partei"], p["typ"], p["anteil"], round(g), art,
+        round(p["groll_partei"].get(p["partei"], 0), 1), round(p["groll_person"].get(ch["name"], 0), 1) if ch else 0.0, q])
+
 def austritte(s):
     for p in aktive(s):
         if not p["partei"] or p["chef"] or p["amt"] in (None,) and False: pass
@@ -517,12 +541,15 @@ def austritte(s):
         if werte and _fenster and kann_gruenden(p) and gruend_wert(p) >= max(werte)[0]: werte = []   # 239, kann_gruenden vergleicht mit der jetzigen Partei
         if werte:
             ziel = max(werte)[1]
+            _austritt_log(s, p, ch, g, "wechsel")
             s.melde(f"{p['name']} wechselt von {p['partei']} zu {ziel} (Groll {round(g)})")
             p["ex_partei"] = p["partei"]; p["ex"] = True
             p["partei"] = ziel; p["fraktion"] = FRAKTION_DER_PARTEI.get(ziel)
         elif _fenster and kann_gruenden(p):
+            _austritt_log(s, p, ch, g, "gruenden")
             s.melde(f"{p['name']} tritt aus {p['partei']} aus, um zu gründen (Groll {round(g)})"); p["ex_partei"] = p["partei"]; p["partei"] = None; p["fraktion"] = None; p["ex"] = True
         elif ohne is not None and g >= ohne:
+            _austritt_log(s, p, ch, g, "ohne")
             s.melde(f"{p['name']} tritt aus {p['partei']} aus (Groll {round(g)})"); p["ex_partei"] = p["partei"]; p["partei"] = None; p["fraktion"] = None; p["ex"] = True
 
 # 199 (DA, Entscheidung von Pascal vom 8. Dezember 2026, 17:00 Uhr, Werte S). Rückhalt in der eigenen Partei, ein eigener Wert für die

@@ -167,7 +167,7 @@ _LISTE_EIGEN = "liste_eigen" in (_os.environ.get("KT_AN") or "").split(","); EIG
 # Vorschlag zu Punkt B a (Bericht v32, Entscheidung offen, KT_AN=verdruss_einfach). Seit 226 rechnet das Spiel den Verdruss einer
 # Aufstellung im Wählermodell (kern/listenereignis.py _beteiligung_wie, auch in der Umfrage aller Parteien getrennt). Der alte Faktor
 # auf die Stimmen (Lücke 273) kommt hier noch einmal oben drauf, der Verdruss zählt doppelt. Mit dem Schalter nur noch einmal, im Modell
-_VERDRUSS_EINFACH = "verdruss_einfach" in (_osv.environ.get("KT_AN") or "").split(",")
+_VERDRUSS_EINFACH = "verdruss_einfach" not in (_osv.environ.get("KT_AUS") or "").split(",")   # 258 im Standard (FA, von Pascal entschieden)
 def _vf(L):
     if _VERDRUSS_EINFACH and _LISTE_MODELL and MODELL_FAKTOR is not None: return 1.0
     return _verdruss_faktor(L)

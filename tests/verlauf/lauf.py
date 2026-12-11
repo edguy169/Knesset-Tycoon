@@ -95,11 +95,19 @@ def main(sw):
     # Herkunft neuer Chefs und Minderheitsregierungen (Folgeauftrag zu v11, Punkte 0 und F)
     from kern import politiker as _POh
     herkunft0 = {p_["name"]: p_["partei"] for p_ in s.politiker}; chefs_alt = {p_["partei"]: p_["name"] for p_ in s.politiker if p_.get("chef") and p_["partei"]}
-    neue_chefs = []; mind = {}; letzte_partei = {p_["name"]: p_["partei"] for p_ in s.politiker if p_["partei"]}; wechsel = []
+    neue_chefs = []; mind = {}; letzte_partei = {p_["name"]: p_["partei"] for p_ in s.politiker if p_["partei"]}; wechsel = []; likud_weg = []; likud_vor = {}
     messA = []; reiheA = []
     # nur für Messungen, VERLAUF_BIS=2019-04-16 beendet den Lauf früher (die Auswertung des ganzen Verlaufs gilt dann nicht)
     ende_ = D(*map(int, os.environ["VERLAUF_BIS"].split("-"))) if os.environ.get("VERLAUF_BIS") else D(2026, 12, 28)
     while s.datum < ende_:
+        for p_ in s.politiker:   # Bericht v33, Punkt B, nur Messung. Jeder Abgang aus dem Likud mit Anlass und Quellen des Grolls
+            if likud_vor.get(p_["name"]) == "Likud" and p_.get("partei") != "Likud":
+                _ch = next((q_["name"] for q_ in s.politiker if q_.get("partei") == "Likud" and q_.get("chef") and q_["status"] == "aktiv"), None)
+                likud_weg.append([s.datum.isoformat(), p_["name"], p_["typ"], p_["anteil"], round(p_["bek"]), p_.get("partei"), p_["status"],
+                                  [x[1][:120] for x in s.chronik[-60:] if p_["name"] in x[1] and str(x[0]) >= str(s.datum - datetime.timedelta(days=7))][:3],
+                                  round(p_["groll_partei"].get("Likud", 0), 1), round(p_["groll_person"].get(_ch, 0), 1) if _ch else 0.0,
+                                  {k: round(v, 1) for k, v in (p_.get("groll_q") or {}).items() if k.split("|")[1] in ("Likud", _ch)}])
+            likud_vor[p_["name"]] = p_.get("partei") if p_["status"] == "aktiv" else None
         for p_ in s.politiker:
             if p_["partei"] and p_["status"] == "aktiv":   # Parteiwechsel (Folgeauftrag zu v12, M), auch über eine Zeit ohne Partei
                 v_ = letzte_partei.get(p_["name"])
@@ -258,6 +266,8 @@ def main(sw):
     res["listen_bilanz"] = bilanz
     res["listen_zug"] = listen_zug
     res["ki_beschluesse"] = list(getattr(s, "ki_beschluesse", []))
+    res["austritt_log"] = list(getattr(s, "austritt_log", []))
+    res["likud_weg"] = likud_weg
     res["umfrage_ergebnis"] = paare
     res["staerke_ereignis"] = staerke
     res["staerke_voll"] = staerke_voll
