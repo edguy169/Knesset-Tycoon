@@ -123,3 +123,18 @@ Echt verhindert das ein Gesetz, das im Doc fehlt. Wer als Abgeordneter seine Fra
 | Regev bleibt, Danon bleibt | 22, 20 | 25, 26 |
 
 Mit FD wird das Gesetz doppelt so oft beschlossen, aber selten um 2018 und ohne Wirkung bei den Drusen. Der zweite Teil der Kette fehlt also noch. Ob Kulanu bei der Abstimmung in der Regierung sitzt und mit Ja stimmt, prüfe ich mit dem Protokoll der Beschlüsse in der nächsten Runde.
+
+## Punkt C, Auslöser über Sitze (261)
+
+| Kennzahl | v329 | v331 (mit 261) |
+| --- | --- | --- |
+| Dauer s | 1153 | 935 |
+| nicht im Band | 9 | 8 |
+| Listen mit Sitzen je Wahl (Mitte, Mittel) | 10, 9,9 | 10, 9,8 |
+| Parteien mit Sitzen je Wahl (Mitte) | 14 | 15 |
+| erste Liste Gantz mit Yesh Atid | 27 | 31 |
+| Rotation | 3 | 7 |
+
+Gegenproben ohne Spiel (Listenbildung 2015, 100 Würfe) Vereinte Liste, Jüdisches Heim mit Tkuma und Zionistische Union in allen Würfen, wie ohne 261. Die Hürde als eigener Auslöser ist weiter nötig. Ohne sie zerfällt die Vereinte Liste schon 2015 in Ra'am mit Ta'al und Balad mit Hadash, weil die Hürde das Gespräch auch bei größerem Abstand der Inhalte erlaubt, die Sitze nicht. Es entstehen keine zusätzlichen Listen. Feste Tests grün, im Standard ab v331.
+
+Die Wiedervereinigung nach einem Bruch lässt sich im Standard nicht prüfen, weil die Vereinte Liste seit 256 nicht mehr bricht. Geprüft wird sie mit der alten Rechnung der Rückfallposition (KT_TEIL_MASS=alt, dort bricht sie), einmal mit und einmal ohne 261 (v333, v334).

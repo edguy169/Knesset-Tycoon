@@ -3239,3 +3239,19 @@ Abschnitt Vom Wähler zur Partei, Zeile Kerninteressen, neuer Satz. „Wer für 
 ## 257 Umbau für die Laufzeit mit gleichem Ergebnis (Bericht v32, Schritt 8, kein Doc-Text, IM STANDARD v327)
 
 Kein Doc-Text. Gemerkt werden die Notlage (Stichtag einmal gerechnet, je Datum und Stand der Anlässe), die Chance eines Kandidaten auf die erste Wahl (je Woche, Sitzen und Regierung, wie schon die Chance zu regieren) und der Wunsch einer Partei zu einem Gesetz (nach Stand und Positionen auf den Achsen, Stufen, Kerninteresse, fester Wunschstufe). Im Wählermodell wird das Feld der besten Partei je Liste nur noch angelegt, wenn es gelesen wird. Die Reihenfolge der Läufe im Verlaufstest kommt aus den Rechenzeiten von v326 (längste zuerst). v326 und v327 sind in allen 36 Läufen gleich v325. Dauer v327 1177 s ohne fremde Last, feste Tests grün. Zum Vergleich der alte Standard v307 heute auf dieser Maschine 1316 s (damals 1085 s, gleiche Ergebnisse in 36 von 36 Läufen), die Maschine ist also etwa ein Fünftel langsamer als zur Zeit von v307. Code kern/vt/vtest.py (notlage), kern/land.py (einheit_pruefen), kern/politiker.py (chance_kandidat), kern/vt/abgeleitet.py (wunsch), kern/modell.py (_gleichgewicht), tests/verlauf/dauern.json.
+
+## 258 Kein eigener Faktor für Verdruss in Block 3 (FA, von Pascal entschieden im Folgeauftrag zu v32, IM STANDARD v329, Schalter KT_AUS=verdruss_einfach)
+
+Kein neuer Doc-Text. Das Wählermodell enthält den Verdruss bei Vereinigung und Zerfall schon (226), Block 3 rechnet beim Ereignis Listen mit dem Wählermodell. Der zusätzliche Faktor in Block 3 (Vereinigung −15, Zerfall +30, als Faktor auf die Stimmen) entfällt, sonst zählt der Verdruss doppelt. Gemessen v328 (auf v327), nicht im Band 10 statt 11. Code kern/vt/block3.py (_vf, listenstimmen).
+
+## 259 Bekanntheit von Sa'ar beim Start 80 (EX, von Pascal entschieden, Datenfrage)
+
+Abschnitt Startdaten, Zeile Gideon Sa'ar, Bekanntheit 75 durch 80. Quelle ist die Regel des Docs (übrige Minister wachsen bis 80, wer über der Grenze seines Postens liegt, verliert 2 im Jahr) mit seiner Laufbahn, Innenminister bis November 2014. Daten daten/politiker_2015.json, daten/personen2015.json.
+
+## 260 Fehlbestand an Wohnungen beim Start (FB, Eichung eines vorhandenen Werts, unkritisch, markiert, IM STANDARD v329, Messwert KT_BESTAND0)
+
+Abschnitt Lage im Land, Wohnpreise. Ersetzen „Der Bestand beim Start ist Einwohner durch 3,3 (S)“ durch „Der Bestand beim Start ist Einwohner durch 3,3 mal 0,96 (S). 2015 fehlten Wohnungen, Schätzungen von 30.000 bis 40.000 (Bank of Israel, Braude) bis über 100.000 (Galant, Itzchaky 2016), 100.000 sind gut 4 % des Bestands“. Ohne Fehlbestand stiegen die Preise im Spiel 2015 bis 2019 um knapp 3 %, echt um etwa 14 % (Index der Wohnungspreise, Statistikamt). Der private Bau, den das Doc für die Eichung vorsieht, kann die Preise nur senken. Mit 0,96 steigen sie bis 2017 um knapp 9 % und flachen 2018 ab. Code kern/land.py (BESTAND0, regionen_neu).
+
+## 261 Auslöser für Listen über Sitze (Folgeauftrag zu v32, Punkt C, von Pascal entschieden, Wert S, IM STANDARD v331, Schalter KT_AUS=ausl_sitze)
+
+Abschnitt Verhandlungen zwischen Parteien (Block 3), Tabelle der Auslöser, neue Zeile vor Nähe. „Sitze | die Partei erwartet auf der gemeinsamen Liste laut Wählermodell (mit Verdruss) mindestens einen halben Sitz mehr als allein (S), nach ihrem Anteil an den Stimmen der Liste. Gilt auch für Klientelparteien. Wie die Nähe erst, wenn die Parteien miteinander reden“. Die Hürde bleibt als eigener Auslöser, weil sie das Gespräch auch bei weiterem Abstand erlaubt. Ohne sie zerfällt die Vereinte Liste schon 2015 in Ra'am mit Ta'al und Balad mit Hadash (Prüfung mit KT_AN=ausl_ohne_huerde, 100 Würfe). Gemessen v331 (auf v329), Listen mit Sitzen je Wahl unverändert (Mitte 10), nicht im Band 8 statt 9, Blau-Weiß 27 statt 26. Code kern/vt/block3.py (ausloeser, sitz_gewinn).

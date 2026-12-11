@@ -595,7 +595,7 @@ ALT_KEY = {}      # Schlüssel der letzten Wahl je alter Liste, {Partei: Anteil}
 SCHL_AKTIV = {}   # gilt nur, während eine alte Liste geprüft wird
 SCHL_NEU = {}     # Schlüssel der alten Listen, die gehalten haben, nach den Zugeständnissen
 ALT_BILANZ = []   # nur Messung, (alte Liste, gehalten, wer ging)
-AUSL_SITZE = "ausl_sitze" in (_os.environ.get("KT_AN") or "").split(",")
+AUSL_SITZE = "ausl_sitze" not in (_os.environ.get("KT_AUS") or "").split(",")   # 261 im Standard ab v331, Schalter KT_AUS=ausl_sitze
 AUSL_OHNE_HUERDE = "ausl_ohne_huerde" in (_os.environ.get("KT_AN") or "").split(",")   # Prüfung, ob die Hürde als eigener Auslöser noch nötig ist
 SITZ_AUSL = float(_os.environ.get("KT_SITZ_AUSL", "0.5"))   # (S) halber Sitz, gerundet einer mehr
 _SG = {}
@@ -619,7 +619,7 @@ def ausloeser(p, partner):
     if not all(redet(p, q) for q in partner): return None
     # 261 (Folgeauftrag zu v32, Punkt C, von Pascal entschieden). Auslöser ist auch, wenn die Partei gemeinsam laut Wählermodell (mit
     # Verdruss) mehr Sitze erwartet als allein, mindestens SITZ_AUSL (S). Die Hürde ist ein Sonderfall davon. Gilt auch für
-    # Klientelparteien, wie die Hürde. Einzelmessung KT_AN=ausl_sitze
+    # Klientelparteien, wie die Hürde. Schalter KT_AUS=ausl_sitze
     if AUSL_SITZE and sitz_gewinn(p, partner) >= SITZ_AUSL: return "Sitze"
     if TYP[p] == "Klientel": return None   # v337 (48) Klientelparteien nur wegen der Hürde
     if V[p] >= max(V.values(), default=0): return None   # v337 (54) wer Platz 1 erwartet, teilt seine Macht nicht ohne Not
