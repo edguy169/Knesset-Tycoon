@@ -380,6 +380,14 @@ Messung v346 (neuer Standard, v341 plus 264 bis 268)
 
 Feste Tests grün (12). Außerhalb 2019a, 2019b, 2021, 2022, 2026 arabisch, 2019a und 2020 likud, 2019b und 2022 haredim. Kritisch, mit 268 regiert der Likud fast immer (Regierung ohne Likud 1 von 36, echt 2021 eine). Das kam vorher vor allem aus dem Zerfall des Likud, nicht aus einem Patt (Punkt D). Regev geht weiter in 19 Läufen, beim Abgang liegt ihr Groll beim Chef (57 bis 100), 31 % davon aus Ämtern (übergangen). Sie bekommt keines der 10 Ressorts, echt war sie Kulturministerin. Messung mit dem Vorschlag ES a (Minister ohne eines der 10 Ressorts, KT_AN=minister_rest) eingereiht (v347).
 
+## Nachtrag 4, Entscheidungen umgesetzt
+
+| Nr | Entscheidung | Umsetzung |
+| --- | --- | --- |
+| FN | nein, Otzma bleibt bei Sicherheit +100 | Schalter otzma_s90 bleibt nur zur Diagnose, Messung v349 abgebrochen |
+| ES a | ja, als kleine Ministerien mit eigenen Gesetzen (Punkt B) | v347 (alte Form, Minister ohne Ressort) zur Einordnung, Regev geht in 17 statt 19 Läufen, Startleute des Likud vor 2019 54 statt 72, 8 außerhalb des Bands, Regierung ohne Likud 3 |
+| Übergangen | bleibt wie im Doc | keine Änderung |
+
 ## Fragen an Pascal
 
 | Nr | Frage | Worum es im Spiel geht | Vorschlag |
@@ -392,7 +400,7 @@ Feste Tests grün (12). Außerhalb 2019a, 2019b, 2021, 2022, 2026 arabisch, 2019
 | FK | Wie sollen religiös konservative arabische Wähler (Ra'am) abgebildet werden? | ein arabisches Milieu, Ra'am am Rand der Spanne bei Religion, ohne Startwert nähme Ta'al zwei Drittel | Anteile des Milieus (pragmatisch, prinzipientreu, kompromisslos) und ihre Lage auf Religion mit Umfragen zur Religiosität arabischer Muslime prüfen und nach dem Doc eichen, kein neues Milieu |
 | FL | Pause von der Politik als Sperre bis zur Rückkehr (Sa'ar bis 3. April 2017)? | ohne sie geht Sa'ar nach 262 schon 2015, echt war er nicht auf der Liste | ja, im Kandidaten v341, Schalter KT_AUS=pause |
 | FM | Sollen Unruhen zwischen arabischen und jüdischen Milieus auf die Stimmung wirken wie ein mittlerer Anschlag? | Doc kennt bei Unruhen keine Wirkung auf Stimmung und Wichtigkeit, Mai 2021 verschob die Rechte | gemessen v345, keine Wirkung auf Otzma, Empfehlung nein |
-| FN | Soll Otzma bei Sicherheit von +100 abrücken oder die Spanne der Traditionellen bei Sicherheit wachsen können, damit Otzma dort mehr als die Kompromisslosen am Rand erreicht? | Religion bremst nach 264 kaum, Unruhen und Bühne wirken nicht (v345), das Doc hält Otzma mit +100 bewusst knapp außerhalb der Spanne | Gegenprobe zuerst als Messung, Otzma bei Sicherheit +90 hinter Schalter, entscheiden danach |
+| FN (entschieden nein) | Soll Otzma bei Sicherheit von +100 abrücken oder die Spanne der Traditionellen bei Sicherheit wachsen können, damit Otzma dort mehr als die Kompromisslosen am Rand erreicht? | Religion bremst nach 264 kaum, Unruhen und Bühne wirken nicht (v345), das Doc hält Otzma mit +100 bewusst knapp außerhalb der Spanne | Gegenprobe zuerst als Messung, Otzma bei Sicherheit +90 hinter Schalter, entscheiden danach |
 | FG | Woran soll Kulanu bis April 2019 auf 4 Sitze fallen? | Haftung und Ministerbilanz sind nach dem Doc klein, die Wähler finden bei Gantz kein Kerninteresse der Peripherie | beantwortet (Nachtrag 3), siehe 265. Berichtigung, Religion −50 lag nicht außerhalb der Spanne der Peripherie (−60 bis −10), es fehlen Nation und Freiheit |
 | FH | Soll innerer Streit Wähler kosten (Problemliste 52)? | Doc kennt nur den Verdruss beim Zerfall einer Liste, Belege zeigen deutliche Verluste geteilter Parteien | Wert Streit je Partei wie in Punkt E c, erst bauen, wenn der Likud nicht mehr zu viele Leute verliert |
 | FF | Levin und Hotovely auf prinzipientreu? | Beide sind kompromisslos in den Daten, ohne Beleg für einen Austritt oder eine Abstimmung gegen die Partei | Ja |
