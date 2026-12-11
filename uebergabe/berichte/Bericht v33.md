@@ -111,3 +111,15 @@ Kompromisslos sind danach im Likud nur noch Levin und Hotovely, für beide gibt 
 168 der Abgänge sind Abwerben durch eine andere Partei, 43 davon schon 2015 (echt keiner). Betroffen sind vor allem Karrieristen (167 von 214 abgeworbenen Likud-Politikern jeder Bekanntheit), die nach Doc beim Abwerben nur halb gebunden sind und ein sofortiges Amt mit Ämtergewicht 2 bewerten (Angebot 20 mal 2 = 40). Ziele (alle 214) sind Kulanu (63), Jüdisches Heim (39), Partei Bennett (35), Partei Gantz (22).
 
 Echt verhindert das ein Gesetz, das im Doc fehlt. Wer als Abgeordneter seine Fraktion verlässt, ohne mit mindestens einem Drittel der Fraktion zu gehen, darf in dieser Legislatur nicht Minister werden (Grundgesetz Regierung, Artikel 6) und bei der nächsten Wahl nicht auf der Liste einer Partei antreten, die in der Knesset saß (Grundgesetz Knesset, Paragraph 6A). Das Doc kennt nur die Regel für die Fraktion (Sitze bleiben unter der Mindestgröße bei der alten Partei). Ein Angebot „Amt sofort“ an einen Abgeordneten einer anderen Fraktion ist also echt nicht möglich. Frage FE, neuer Mechanismus, nicht gebaut.
+
+### FD gemessen (v330, v329 plus KT_AN=ki_nation_arab)
+
+| Kennzahl | v329 | v330 |
+| --- | --- | --- |
+| Nationalstaatsgesetz beschlossen | 11 Läufe, erst ab 2021 | 22 Läufe, 7 davon 2015 bis 2017, sonst ab 2020 |
+| Kulanu bei den Drusen (erste Wahl ab 2019) | 25,0 | 25,7 |
+| nicht im Band | 9 | 9 |
+| Rotation | 3 (NEIN) | 6 |
+| Regev bleibt, Danon bleibt | 22, 20 | 25, 26 |
+
+Mit FD wird das Gesetz doppelt so oft beschlossen, aber selten um 2018 und ohne Wirkung bei den Drusen. Der zweite Teil der Kette fehlt also noch. Ob Kulanu bei der Abstimmung in der Regierung sitzt und mit Ja stimmt, prüfe ich mit dem Protokoll der Beschlüsse in der nächsten Runde.
