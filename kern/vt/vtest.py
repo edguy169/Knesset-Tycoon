@@ -190,6 +190,7 @@ def kombis(kopf):
 
 def verteilen(kopf, partner, anzahl, benannt):
     """Block 2. anzahl: Ressorts je Partei, benannt: {ressort: partei}."""
+    if KLEINE_MIN and "klein_zahl" not in (_os.environ.get("KT_AUS") or "").split(","): return _verteilen_gew(kopf, partner, benannt)
     halter = dict(benannt)
     erhalten = Counter(halter.values()); erhalten[kopf] += 1  # Amt des MP zählt
     frei = [r for r in RESSORTS if r not in halter]
@@ -205,6 +206,27 @@ def verteilen(kopf, partner, anzahl, benannt):
             if not gesperrt: wahl = r; break
         if wahl is None: wahl = frei[0]
         halter[wahl] = f; frei.remove(wahl); erhalten[f] += 1
+    return halter
+
+def _verteilen_gew(kopf, partner, benannt):
+    """Nachtrag 4, B1 b (von Pascal entschieden). Mit den kleinen Ministerien wird nach Gewicht verteilt (Gamson mit gewichteten
+    Ressorts). Anspruch jeder Partei ist ihr Sitzanteil an der Koalition mal die Summe der Gewichte. Reihum wählt die Partei mit dem
+    größten offenen Anspruch ihr nächstes freies Wunschressort, gesperrte Bedingungen anderer bleiben frei (wie in verteilen). Der Kopf
+    zählt das Amt nicht (wie ohne Schalter kopf_mp). Schalter KT_AUS=klein_zahl für die alte Verteilung nach Zahl"""
+    halter = dict(benannt); combo = (kopf,) + tuple(partner)
+    ges = sum(SITZE[x] for x in combo) or 1
+    ziel = {f: SITZE[f] / ges * TOPF for f in combo}
+    got = {f: sum(GEWICHT.get(r, 1) for r, h in halter.items() if h == f) for f in combo}
+    frei = [r for r in RESSORTS if r not in halter]
+    while frei:
+        f = max(combo, key=lambda x: (ziel[x] - got[x], SITZE[x]))
+        wahl = None
+        for r in wichtig(f):
+            if r not in frei: continue
+            if any(r in BEDS[g] and not schwester(g, f) for g in combo if g != f): continue
+            wahl = r; break
+        if wahl is None: wahl = frei[0]
+        halter[wahl] = f; frei.remove(wahl); got[f] += GEWICHT.get(wahl, 1)
     return halter
 
 def _konsens():
