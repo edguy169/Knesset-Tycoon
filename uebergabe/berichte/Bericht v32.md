@@ -89,7 +89,7 @@ v321 (255 und A, damit neuer Standard v321, feste Tests grün, Lauf 3 gleich v32
 | Regev bleibt, Danon bleibt | 7, 7 | 6, 8 |
 | Likud 2026 Mitte | 16,9 | 19,5 |
 
-A ist entschieden und jetzt im Standard (253). Die Gegenproben im Spiel werden mit A eher schlechter, mit A nach dem Doc (255) aber weniger als in v316. Die Zahlen liegen innerhalb der Streuung von 36 Läufen außer der Liste Gantz.
+A ist entschieden und jetzt im Standard (253). Die Gegenproben im Spiel werden mit A eher schlechter, mit A nach dem Doc (255) aber weniger als in v316.
 
 ## Schritt 3, Punkt B, Vereinte Liste
 
