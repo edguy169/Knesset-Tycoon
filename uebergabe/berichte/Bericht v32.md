@@ -29,6 +29,7 @@ Zu EU vorab. Mit Anteilen erwartet Sa'ar etwa 27 %, er tritt aber nach 205 erst 
 | v312 | nur 251 | 1283 | 11 | 11 ok | 1 NEIN | 27,5 | | 56 (7) | 8 | 189 |
 | v313 | nur 252 | 1252 | 6 | 3 NEIN | 0 NEIN | 27,5 | | 12 (4) | 0 | 224 |
 | v314 | 251 und 252, neuer Standard | 1229 | 11 | 8 ok | 1 NEIN | 27,5 | 341 (127) | 60 (9) | 8 | 209 |
+| v315 | v314 mit Schwelle 205 bei 25 % (KT_CHANCE_MIN=0.25) | 1405 (fremde Last) | 9 | 4 ok | 1 NEIN | 27,0 | 463 (118) | 139 (3) | 17, davon 2019 eine | |
 
 Feste Tests mit v314 grün (12 von 12). Die Dauer liegt über 1200 s. Die Rechenzeit aller Läufe stieg von 2105 auf 2408 s schon mit v313 und v312 je allein, beide Läufe sind inhaltlich verschieden, die Ursache klärt Schritt 8 (Umbau für die Laufzeit mit gleichem Ergebnis).
 
@@ -58,4 +59,5 @@ Warum Regev trotzdem übergangen ist. Nach Gewicht ist der Likud versorgt, Verte
 
 | Nr | Frage | Worum es im Spiel geht | Vorschlag |
 | --- | --- | --- | --- |
+| EX | Bleibt die Schwelle von 205 bei 40 %? | Mit 25 % fordern im Likud 139 mal Leute Netanyahu heraus (v314 60, echt seit 2015 einmal), gewonnen nur 3. Sa'ar tritt trotzdem fast nie im Dezember 2019 an. Was ihn dort hält, ist nicht die Schwelle, sondern die Regel des Egoisten, Bekanntheit mindestens 80 % der des Chefs (Sa'ar Start 75, Netanyahu 99, nötig 79,2) | Schwelle 40 % lassen. Für Sa'ar 2019 seinen Startwert der Bekanntheit prüfen (im Doc ohne Quelle), das ist eine Datenfrage, kein Mechanismus |
 | EY | Gilt 252 auch, wenn die Partei, die das Anliegen vorn hat, damit gescheitert ist? | Levy hat das Anliegen Lebenshaltungskosten. Kulanu hat es als Kernachse und hat Sitze, also darf sie nach 252 nicht gründen. Echt gründete sie Gesher im Januar 2019, als Kulanu mit den Wohnkosten als gescheitert galt | Erst Problemliste 48 lösen (sie muss 2016 überhaupt gehen). Danach messen, ob Kulanu 2018 im Spiel noch stark ist. Ist es das, liegt der Fehler bei Kulanu, nicht bei 252. Bis dahin bleibt 252 wie entschieden |

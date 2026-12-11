@@ -90,7 +90,7 @@ def main(sw):
         except Exception: pass
         return r_
     _Bm.ereignis = _er_mess
-    gescheitert = []; wtag = []; unter = []; bilanz = []; gruende = []; paare = []; staerke = []; staerke_voll = []; nw = 0; milieu_wahl = []; anteile_wahl = []; kennzahlen_wahl = []; _wander = [None]
+    gescheitert = []; wtag = []; unter = []; bilanz = []; listen_zug = []; gruende = []; paare = []; staerke = []; staerke_voll = []; nw = 0; milieu_wahl = []; anteile_wahl = []; kennzahlen_wahl = []; _wander = [None]
     bel = []; bel_milieu = []; bel_chefs2 = []; laune_hj = []; bel_mp = []
     # Herkunft neuer Chefs und Minderheitsregierungen (Folgeauftrag zu v11, Punkte 0 und F)
     from kern import politiker as _POh
@@ -156,6 +156,7 @@ def main(sw):
         if wz > nw:
             gruende.append([str(s.datum), dict(getattr(s, 'listen_grund', None) or {})])
             bilanz.append([str(s.datum), list(getattr(s, 'listen_bilanz', None) or [])])
+            listen_zug.append([str(s.datum), [["+".join(k), g, x, a_] for k, g, x, a_ in (getattr(s, 'listen_rotation', None) or [])], list((getattr(s, 'listen', None) or {}).keys())])   # Bericht v32, Punkt A, nur Messung
             staerke.append([str(s.datum), sorted(((k, round(v, 1)) for k, v in (getattr(s, 'listen_staerke', None) or {}).items()), key=lambda z: -z[1])[:4]])
             staerke_voll.append([str(s.datum), {k: round(v, 1) for k, v in (getattr(s, 'listen_staerke', None) or {}).items()}])   # Bericht v29, Schritt 2
             _wm0 = getattr(s, "wahl_milieu", None) or {}; _t0 = sum(sum(d.values()) for d in _wm0.values()) or 1.0
@@ -255,6 +256,7 @@ def main(sw):
     _er = [max(u[1], key=u[1].get) == "Likud" for u in s.umfragen if "2016-01" <= u[0] < "2018-07" and u[1]]
     res["likud_erster_1618"] = round(sum(_er) / len(_er), 2) if _er else None
     res["listen_bilanz"] = bilanz
+    res["listen_zug"] = listen_zug
     res["umfrage_ergebnis"] = paare
     res["staerke_ereignis"] = staerke
     res["staerke_voll"] = staerke_voll
