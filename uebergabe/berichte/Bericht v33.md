@@ -154,12 +154,14 @@ Dauer 885 s ohne fremde Last, nicht im Band 8 (2019a arabisch, likud, 2019b arab
 | Likud Mitte 2019a (10 %) | 27,5 (16,9) | 28,0 (20,0) |
 | Likud Mitte 2020 (10 %) | 25,0 (16,4) | 25,0 (16,0) |
 | Likud Mitte 2026 (10 %) | 19,3 (6,3) | 26,0 (14,0) |
-| Abgänge bekannter Likud-Leute | 386 | 345 |
-| Regev, Danon, Ya'alon, Sa'ar gehen | 14, 14, 10, 21 | 17, 11, 12, 22 |
+| Startleute des Likud, die gehen, je Lauf | 6,75 | 6,42 |
+| Regev, Danon, Ya'alon, Sa'ar gehen (Läufe) | 12, 13, 10, 20 | 17, 10, 12, 21 |
 | Likud-Abspaltung mit 10 und mehr Sitzen | 11 Läufe (eine mit 52) | 7 Läufe |
 | Rotation | 7 | 4 |
 
 Außerhalb des Bands 2019a, 2019b, 2021, 2022, 2026 arabisch, 2019b und 2022 haredim, 2020 likud. Likud 2019a und 2026 sind wieder im Band, haredim ist neu außerhalb. Feste Tests grün (12). Dauer ohne fremde Last.
+
+Berichtigung der Zählung. likud_weg zählte Anführer eines Flügels im Likud, die in einer anderen Partei sitzen, jede Woche neu als Abgang (bis zu 454 Einträge für eine Person, Messprotokoll in tests/verlauf/lauf.py, kein Spielfehler). Alle Zahlen zu Abgängen in diesem Bericht sind jetzt je Lauf und Person gezählt, nur die Startleute des Likud (werkzeug likud_kopf.py).
 
 ## Nachtrag 1 Punkt 2, Groll an der Quelle (v335, 386 Abgänge bekannter Likud-Leute)
 
@@ -215,13 +217,14 @@ Ein Mitglied einer Partei mit Sitzen wird nicht von einer anderen Partei mit Sit
 
 | Wert | v335 | v336 |
 | --- | --- | --- |
-| Abgänge bekannter Likud-Leute | 386 | 257 |
-| davon Abwerben | 179 | 0 |
+| Startleute des Likud, die gehen, je Lauf | 6,75 | 3,94 |
+| davon vor 2019 (36 Läufe) | 77 | 8 |
+| Abwerben (Ereignisse) | 179 | 0 |
 | Likud Mitte 2019a (10 %) | 27,5 (16,9) | 26,0 (21,5) |
 | Likud Mitte 2026 (10 %) | 19,3 (6,3) | 23,5 (8,5) |
 | nicht im Band | 8 | 10 |
 | Rotation | 7 | 11 |
-| Regev, Danon gehen | 14, 14 | 13, 13 |
+| Regev, Danon gehen (Läufe) | 12, 13 | 13, 12 |
 
 Der Likud verliert deutlich weniger Leute, die schwachen Läufe werden seltener. Neu außerhalb sind 2019b likud, 2020 rechts und 2022 haredim, 2022 rechts ist wieder drin. Regev und Danon gehen kaum seltener, sie verlassen den Likud über Groll, nicht über Abwerben. Dauer 958 s unter fremder Last (Zerlegung lief parallel), nicht entscheidend. Empfehlung FE ja, zusammen mit der Eichung an der Quelle messen.
 

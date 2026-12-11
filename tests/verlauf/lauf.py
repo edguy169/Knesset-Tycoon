@@ -101,13 +101,13 @@ def main(sw):
     ende_ = D(*map(int, os.environ["VERLAUF_BIS"].split("-"))) if os.environ.get("VERLAUF_BIS") else D(2026, 12, 28)
     while s.datum < ende_:
         for p_ in s.politiker:   # Bericht v33, Punkt B, nur Messung. Jeder Abgang aus dem Likud mit Anlass und Quellen des Grolls
-            if likud_vor.get(p_["name"]) == "Likud" and p_.get("partei") != "Likud":
+            if likud_vor.get(id(p_)) == "Likud" and p_.get("partei") != "Likud":   # je Person, Namen von Quereinsteigern sind nicht eindeutig
                 _ch = next((q_["name"] for q_ in s.politiker if q_.get("partei") == "Likud" and q_.get("chef") and q_["status"] == "aktiv"), None)
                 likud_weg.append([s.datum.isoformat(), p_["name"], p_["typ"], p_["anteil"], round(p_["bek"]), p_.get("partei"), p_["status"],
                                   [x[1][:120] for x in s.chronik[-60:] if p_["name"] in x[1] and str(x[0]) >= str(s.datum - datetime.timedelta(days=7))][:3],
                                   round(p_["groll_partei"].get("Likud", 0), 1), round(p_["groll_person"].get(_ch, 0), 1) if _ch else 0.0,
                                   {k: round(v, 1) for k, v in (p_.get("groll_q") or {}).items() if k.split("|")[1] in ("Likud", _ch)}])
-            likud_vor[p_["name"]] = p_.get("partei") if p_["status"] == "aktiv" else None
+            likud_vor[id(p_)] = p_.get("partei") if p_["status"] == "aktiv" else None
         for p_ in s.politiker:
             if p_["partei"] and p_["status"] == "aktiv":   # Parteiwechsel (Folgeauftrag zu v12, M), auch über eine Zeit ohne Partei
                 v_ = letzte_partei.get(p_["name"])
