@@ -4,6 +4,7 @@ import json, math
 D = json.load(open(_DATEN + "/daten.json", encoding="utf-8"))
 import os as _os264
 if "otzma_r" in (_os264.environ.get("KT_AUS") or "").split(","): D["POS"]["Otzma"]["R"] = 80.0   # 264, alter Wert nur zum Vergleich
+if "otzma_s90" in (_os264.environ.get("KT_AN") or "").split(","): D["POS"]["Otzma"]["S"] = 90.0   # Frage FN, nur Messung
 G = json.load(open(_DATEN + "/gesetze.json", encoding="utf-8"))
 POS, ST, TYP, ZIEL, KI, KI_MIL, REL = D["POS"], D["ST"], D["TYP"], D["ZIEL"], D["KI"], D["KI_MIL"], D["REL"]
 # Frage FD (Bericht v33, Vorschlag, Entscheidung offen, nur mit KT_AN=ki_nation_arab). Das Nationalstaatsgesetz auch als Kerninteresse
