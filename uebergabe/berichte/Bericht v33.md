@@ -143,6 +143,22 @@ Die Wiedervereinigung nach einem Bruch lässt sich im Standard nicht prüfen, we
 
 Dauer 885 s ohne fremde Last, nicht im Band 8 (2019a arabisch, likud, 2019b arabisch, 2020 likud, 2021 arabisch, 2022 rechts, arabisch, 2026 arabisch), Rotation 7, Regierung ohne Likud 8. Likud Mitte 2019a 27,5, 2020 25, 2026 19,3.
 
+## Messung v341 (neuer Standard, 262, 263, Pause Sa'ar)
+
+| Wert | v335 | v341 |
+| --- | --- | --- |
+| Dauer | 885 s | 908 s |
+| nicht im Band | 8 | 8 |
+| Likud Mitte 2019a (10 %) | 27,5 (16,9) | 28,0 (20,0) |
+| Likud Mitte 2020 (10 %) | 25,0 (16,4) | 25,0 (16,0) |
+| Likud Mitte 2026 (10 %) | 19,3 (6,3) | 26,0 (14,0) |
+| Abgänge bekannter Likud-Leute | 386 | 345 |
+| Regev, Danon, Ya'alon, Sa'ar gehen | 14, 14, 10, 21 | 17, 11, 12, 22 |
+| Likud-Abspaltung mit 10 und mehr Sitzen | 11 Läufe (eine mit 52) | 7 Läufe |
+| Rotation | 7 | 4 |
+
+Außerhalb des Bands 2019a, 2019b, 2021, 2022, 2026 arabisch, 2019b und 2022 haredim, 2020 likud. Likud 2019a und 2026 sind wieder im Band, haredim ist neu außerhalb. Feste Tests grün (12). Dauer ohne fremde Last.
+
 ## Nachtrag 1 Punkt 2, Groll an der Quelle (v335, 386 Abgänge bekannter Likud-Leute)
 
 Groll gegen den Likud und seinen Chef bei allen, die gehen, nach Quelle (brutto, vor dem Abbau).

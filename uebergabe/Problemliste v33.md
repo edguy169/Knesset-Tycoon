@@ -2,7 +2,9 @@
 
 Ausgang Standard v307 (Runde v31, 246 bis 250, 248 Aufstieg, Dauer 1085 s, feste Tests grün, 6 Werte außerhalb des Bands).
 
-Jetzt Standard v327 (251 bis 257, Dauer 1177 s, feste Tests grün, 11 Werte außerhalb des Bands, vor allem arabische Sitze, weil die Vereinte Liste nach 256 immer hält).
+Ausgang dieser Runde Standard v327 (251 bis 257, Dauer 1177 s, 11 Werte außerhalb des Bands).
+
+Jetzt Standard v341 (258 bis 263 und Pause Sa'ar, Dauer 908 s, feste Tests grün, 8 Werte außerhalb des Bands, arabisch in 5 Wahlen, haredim in 2, likud 2020).
 
 ## Kritisch
 
