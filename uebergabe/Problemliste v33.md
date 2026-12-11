@@ -15,7 +15,7 @@ Jetzt Standard v327 (251 bis 257, Dauer 1177 s, feste Tests grün, 11 Werte auß
 | 4 | Mittepartei über 30 | 2 von 36 (NEIN) | Partei Gantz an der ersten Wahl 2019 13,5, Yesh Atid getrennt 20 | mit EE 200 Gantz 20,5, Mittepartei aber 0, siehe 2 |
 | 20 | Rotation | v267 4 (ok), mit EI 8 (v261) | ohne Patt kein Zwang, siehe 3 | beobachten |
 | 6 | Likud nach 2019 | 2020 25 (NEIN), 2021 26, 2022 26,5, 2026 23,5, unter 10 Sitzen in 5 Läufen, Anschluss in 2 | mit EC deutlich besser | beobachten |
-| 17 | Otzma und Ben Gvir | 2026 ohne Sitz 10 von 36 (v260), Sitze im Mittel 2019a 0,7, 2022 1,7, 2026 2,4 (echt 0, 6, 8 bis 9) | bis 2021 wie echt, der Aufstieg ab 2021 fehlt. Ben Gvir bleibt wenig bekannt, Unruhen treffen im Spiel fast nur arabische Bürger und wirken nicht auf einen Volkstribun | Frage EK |
+| 17 | Otzma und Ben Gvir | 2026 ohne Sitz 10 von 36 (v260), Sitze im Mittel 2019a 0,7, 2022 1,7, 2026 2,4 (echt 0, 6, 8 bis 9). v331 Liste mit Otzma 2022 5,8 Sitze (13 von 36 ohne), 2026 8,7 (9 ohne), eigene Stärke 2022 nur 1,5 % | bis 2021 wie echt, der Aufstieg ab 2021 fehlt. Ben Gvir bleibt wenig bekannt, Unruhen treffen im Spiel fast nur arabische Bürger und wirken nicht auf einen Volkstribun | Frage EK |
 
 | 24 | Partei Bennett zu stark | an der ersten Wahl 2019 Mitte 7,2 % (v253), immer über der Hürde | echt 3,22 %, an der Hürde gescheitert. Im Spiel geht Bennett kurz vor dem Ereignis Listen und hat am Wahltag den vollen Neuheitsbonus. Echt stand die Neue Rechte nach der Gründung bei 6 bis 8 Sitzen und fiel bis zur Wahl (Zehut als Konkurrenz um rechtsliberale Wähler, Sammlung beim Likud) | offen |
 

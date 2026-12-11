@@ -169,6 +169,17 @@ Belege. Lehrer, Stöckle und Juhl 2024 (Experiment in Deutschland) messen offene
 
 Vorschlag (nicht gebaut, Frage FH). Jede Partei bekommt einen Wert Streit 0 bis 100. Herausforderung +30, Austritt einer bekannten Person (Bekanntheit ab 50) +15, Abspaltung +40, Abbau halbiert in 6 Monaten. Nutzen der Partei bei allen Wählern minus 0,3 mal Streit durch 100, gemessen in Einheiten der Nähe (bei 40 Streit also etwa ein Achtel des Experimentwerts für offenen Streit, weil das Experiment eine einzelne Entscheidung zeigt). Gegenprobe Awoda 2015 bis 2019, Herzog abgewählt 2017, Gabbay bricht im Januar 2019 öffentlich mit Livni, Awoda fällt von 24 auf 6 Sitze. Risiko, der Likud verliert im Spiel schon zu viele Leute, der Streit würde das verstärken, solange 53 und 54 offen sind. Deshalb erst nach B.
 
+## Punkt E d, Otzma und Ben Gvir (Problemliste 17, v331)
+
+| Wahl | Sitze der Liste mit Otzma, Mittel | ohne Sitz | eigene Stärke Otzma, Median | echt |
+| --- | --- | --- | --- | --- |
+| 2019a | 3,1 | 18 von 36 | 0,7 % | 0 (Liste mit Jüdischem Heim 5) |
+| 2021 | 4,6 | 13 | 1,1 % | Liste Religiöser Zionismus 6, davon Otzma 1 |
+| 2022 | 5,8 | 13 | 1,5 % | Liste 14, davon Otzma 6 |
+| 2026 | 8,7 | 9 | 1,0 % | Ziel aus dem Auftrag 8 bis 9 |
+
+Besser als v260 (2022 1,7 Sitze), weil Otzma jetzt auf gemeinsamen Listen sitzt. Der eigene Aufstieg Ben Gvirs fehlt weiter (1,5 statt rund 5 %). Ursache wie in 17 (Bekanntheit, Unruhen wirken nicht auf den Volkstribun), Frage EK ist noch offen, deshalb hier nichts gebaut.
+
 ## Fragen an Pascal
 
 | Nr | Frage | Worum es im Spiel geht | Vorschlag |
