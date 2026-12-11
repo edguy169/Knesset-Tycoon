@@ -2,6 +2,8 @@
 
 Ausgang Standard v307 (Runde v31, 246 bis 250, 248 Aufstieg, Dauer 1085 s, feste Tests grün, 6 Werte außerhalb des Bands).
 
+Jetzt Standard v327 (251 bis 257, Dauer 1177 s, feste Tests grün, 11 Werte außerhalb des Bands, vor allem arabische Sitze, weil die Vereinte Liste nach 256 immer hält).
+
 ## Kritisch
 
 | Nr | Problem | Stand v250 | Ursache (gemessen) | Weg |
@@ -79,7 +81,7 @@ Ausgang Standard v307 (Runde v31, 246 bis 250, 248 Aufstieg, Dauer 1085 s, feste
 | 42 | Regelfrage aus EM. Dürfen Überzeugte gründen, wenn ihr Anliegen in keiner Partei Platz hat (Levy Lebenshaltungskosten, Ya'alon Sicherheit und Anstand)? Jetzt gründet ein Überzeugter nur, wenn keine Partei seine Kernachsen innerhalb von 20 Punkten vertritt | offen | Levy-Abekasis und Shelah gründeten echt als Abgeordnete, Ya'alon nach dem Austritt | entschieden (252), gebaut |
 | 37 | Rotation | Beobachtung (Entscheidung zu v30) | bei fast gleichem Stand 2 bis 11 Läufe | kein Bau |
 | 43 | Neue Parteien verschwinden zu schnell, BERICHTIGT, Lesefehler im Bericht v31 | v307 von 76 gegründeten Parteien mit Sitzen an ihrer ersten Wahl haben 71 an der zweiten wieder Sitze (allein oder auf einer Liste), 5 nicht, bei Abspaltungen 45 von 50 | Der Bericht v31 las die dritte Spalte der Auswertung (weg) verkehrt herum. Echt 8 von 11. Das Spiel liegt mit 93 % darüber | erledigt, kein Bau |
-| 44 | Vereinte Liste findet nach dem Zerfall nicht wieder zusammen | v307 vereint an 8 von 163 Wahlen ab 2019, Balad bleibt allein | trägt die flache arabische Beteiligung (Bericht v31, Schritt C) | Zerlegung am Ereignis Listen, als Nächstes |
+| 44 | Vereinte Liste findet nach dem Zerfall nicht wieder zusammen | v307 vereint an 8 von 163 Wahlen ab 2019, Balad bleibt allein | trägt die flache arabische Beteiligung (Bericht v31, Schritt C) | 256 behebt den Rechenfehler, seitdem hält die Liste immer (v325, eine Liste an Wahl 2 bis 4 in 36, 36, 33 Läufen). Offen bleiben die echten Brüche, siehe 51 |
 | 45 | Danon ohne Posten außerhalb des Kabinetts | Austritt aus Kränkung in 31 von 36 Läufen | ET von Pascal abgelehnt, Code entfernt | weiter über die Verteilung der Ressorts (E) |
 | 46 | Sa'ar fordert Netanyahu nicht heraus (EU entschieden, 251) | 1 von 36 Läufen (2024) | Egoist braucht 80 % der Bekanntheit des Chefs (75 gegen 79,2) und 40 % erwartete Mitglieder (echt 27,5 %) | Frage EU |
 | 47 | Likud wählt 2015 Bau statt Inneres | v307 Likud Verteidigung, Außen, Bau, Kulanu Inneres | Doc-Prüffall und echt Likud Inneres, Kulanu Bau. Rangfolge aus den Gesetzen, Likud Bau 9,0, Inneres 3,0 | offen, Daten der Gesetze |
