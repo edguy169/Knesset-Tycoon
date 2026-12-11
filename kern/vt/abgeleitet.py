@@ -77,6 +77,7 @@ for g, r in WIRKUNG.items(): G[g] = {"ressort": r, "achsen": {}}
 KLEINE_MIN = "kleine_ministerien" in _os_fz.environ.get("KT_AN", "").split(",")
 KLEINE = ["Kultur und Sport", "Wissenschaft und Technologie", "Tourismus", "Landwirtschaft", "Aliyah und Integration", "Energie"]
 KULTUR_VERTEILUNG = "Verteilung der Kulturförderung"
+KV_GEW = {}   # Partei -> Gewicht der Verteilung der Kulturförderung (halber Abstand der Werte von Wunschstufe und Stand, S), land setzt es
 if KLEINE_MIN:
     for _r in KLEINE: RESSORTS.append(_r); GEWICHT[_r] = 0.5
     if "Eingliederungshilfe für Einwanderer" in G: G["Eingliederungshilfe für Einwanderer"]["ressort"] = "Aliyah und Integration"
@@ -161,6 +162,7 @@ def gewicht_gesetz(p, g):
     r, d, a = wunsch(p, g)
     if not G[g]["achsen"]:
         d = 3 * 0.5 if (ki_eigen(p, g) and haltung(p, g) != 0) else 0.0  # (S) Kerninteresse ohne Achse
+        if g == KULTUR_VERTEILUNG: d = KV_GEW.get(p, 0.0)   # Nachtrag 4, B3 e, aus land.kultur_gewichte
     if ki_eigen(p, g) and haltung(p, g) != 0:
         d += (2 if TYP[p] == "Klientel" else 1) * max(d, 1.5)
     return d

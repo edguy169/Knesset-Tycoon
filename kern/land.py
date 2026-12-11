@@ -1330,6 +1330,7 @@ def haltung_wirkung(s):
     L = s.land; H = A.HALTUNG_DYN
     for g in A.WIRKUNG: H[g] = {}
     if A.KLEINE_MIN: H[A.KULTUR_VERTEILUNG] = {p: kultur_richtung(s, p) for p in A.POS}   # Nachtrag 4, B3 e
+    if A.KLEINE_MIN: kultur_gewichte(kultur_stufe(s))
     for p in A.POS:
         z = A.ZIEL.get(p) or []
         if not z: continue
@@ -1589,6 +1590,19 @@ def kultur_wunsch(p):
     z = [m for m in (A.ZIEL.get(p) or []) if m in KV_SEITE]
     if not z: return None
     return max(range(1, 6), key=lambda st: (round(sum(_milieu_groesse(m) * kultur_wert(m, st) for m in z), 9), -abs(st - 3)))
+def _kv_summe(p, st):
+    z = [m for m in (A.ZIEL.get(p) or []) if m in KV_SEITE]
+    gs = sum(_milieu_groesse(m) for m in z) or 1.0
+    return sum(_milieu_groesse(m) * kultur_wert(m, st) for m in z) / gs
+def kultur_gewichte(stufe):
+    """Gewicht des Gesetzes für jede Partei, halber Abstand der Werte von Wunschstufe und Stand (S), damit es wie andere Gesetze in
+    Prioritäten und Rangfolge der Ressorts zählt. Nur neu, wenn sich die Stufe ändert (Laufzeit)."""
+    neu = {}
+    for p in A.POS:
+        w = kultur_wunsch(p)
+        neu[p] = 0.0 if w is None else max(0.0, _kv_summe(p, w) - _kv_summe(p, stufe)) / 2
+    if neu != A.KV_GEW:
+        A.KV_GEW.clear(); A.KV_GEW.update(neu); A.wr_leeren()
 def kultur_richtung(s, p):
     w = kultur_wunsch(p)
     if w is None: return 0
@@ -1603,3 +1617,4 @@ def kultur_beschluss(s, alt):
         dv = (kultur_wert(m, neu) - kultur_wert(m, alt)) * f
         if dv > 0: freude(s, m, dv)
         elif dv < 0: aerger(s, m, -dv)
+if A.KLEINE_MIN: kultur_gewichte(KV_START)   # Gewichte zum Start
