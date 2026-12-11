@@ -28,9 +28,10 @@ def anteil(s):
     return L, f * a.get(L, 0.0), out
 for sw in sys.argv[2:]:
     s = spiel.neues_spiel(int(sw)); erst = None
-    while s.datum < D(2023, 1, 1):
+    _ab = D(*map(int, os.environ.get("ZERLEG_AB", "2019-01-01").split("-")))   # Bericht v33, erste Wahl ab diesem Tag
+    while s.datum < D(2027, 1, 1):
         t = s.termine.get("knesset")
-        if t and t.year >= 2019 and (t - s.datum).days <= 7: break
+        if t and t >= _ab and (t - s.datum).days <= 7: break
         spiel.woche(s)
     ls = getattr(s, "listen", None) or W._START_LISTEN
     if not any(partei in ps for ps in ls.values()): print(sw, s.datum, partei, "nicht da"); continue

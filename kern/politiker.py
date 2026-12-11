@@ -242,7 +242,7 @@ def aemter(s, neu=False):
 _QTAG = [None]
 def _quelle():
     import sys as _sq
-    f = _sq._getframe(2); n = f.f_code.co_name
+    f = _sq._getframe(3); n = f.f_code.co_name
     if n == "_gesammelt": n = f.f_back.f_code.co_name
     return n + (":" + _QTAG[0] if _QTAG[0] and n == "entscheidung" else "")
 def _q_merk(p, art, gegen, wert):

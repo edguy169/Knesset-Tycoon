@@ -51,3 +51,42 @@ Auch hier folgt der Code der Regel im Doc (Abschnitt Prioritäten). Der Untersch
 | Zehut | Cannabis, Wehrdienstdauer | Kindergeld, Zuweisungen, Cannabis |
 
 Echt brachte die Regierung 2018 beides durch, das Nationalstaatsgesetz und den Abzug der Zahlungen an Häftlinge (Gelder der Autonomiebehörde). Das Modell liegt beim zweiten also nicht falsch, es fehlt das erste. Frage FD.
+
+## Messung v329 (neuer Standard, FA, Sa'ar 80, Fehlbestand 0,96, Danon und Regev prinzipientreu)
+
+| Kennzahl | v327 | v329 |
+| --- | --- | --- |
+| Dauer s | 1177 | 1153 (kurz fremde Last durch eine Probe der Listen) |
+| nicht im Band | 11 | 9 |
+| Likud Mitte 2019a, 2020, 2022, 2026 | 27,5, 25, 26, 17 | 27,5, 25, 26,5, 19,3 |
+| Likud 10 % 2026 | 5,1 | 0 |
+| Regierung ohne Likud | 4 | 10 |
+| Rotation | 7 | 3 (NEIN) |
+| Regev bleibt | 5 | 22 |
+| Danon bleibt | 4 | 20 |
+| Sa'ar eigene Partei | 15 | 7 |
+| Kulanu bei den Drusen, Peripherie (erste Wahl ab 2019) | 27,9, 10,1 | 25,0, 10,6 |
+| Kulanu April 2019 (Mitte der Sitze) | 8 | 8 |
+
+Feste Tests grün. Nachtrag 2 Punkt 1 erfüllt die Gegenprobe zum großen Teil. Danon und Regev bleiben jetzt in mehr als der Hälfte der Läufe. Der Likud liegt 2019a bis 2022 in der Mitte nahe echt, 2019a und 2020 aber außerhalb des Bands (10 % 16,4 und 15,7).
+
+## Punkt B, der Likud verliert seine Leute (v329, 36 Läufe)
+
+Abgänge bekannter Likud-Politiker (Startdaten oder Bekanntheit ab 55) 462 in 36 Läufen, nach Anlass.
+
+| Anlass | Zahl |
+| --- | --- |
+| Abwerben durch eine andere Partei | 168 |
+| ohne eigene Meldung, das sind Anschlüsse des Likud an eine andere Partei (alle Politiker gehen mit) | 178 |
+| Austritt wegen Groll | 69 |
+| Wechsel wegen Groll mit Alternative | 46 |
+
+Am häufigsten gehen Kara (38), Elkin (35), Erdan (32), Hotovely (27), Sa'ar (22), Barkat (19), Galant (19). Nach Jahren 2015 44, 2016 bis 2019 je 10 bis 14, ab 2023 über 50 im Jahr.
+
+Der größte Posten ist kein Groll, sondern der Untergang des Likud selbst. In 8 Läufen fällt der Likud bis 2026 unter 10 Sitze und schließt sich nach der Regel Bedeutungsverlust einer anderen Partei an (Partei Regev, Partei Gantz, Kulanu, Partei 126). Die Regel selbst stimmt mit dem Doc (Anschluss erst bei Gefahr an der Hürde). Vorher bricht der Likud ein.
+
+Spur Lauf 20 (v329). Netanyahu wird 2020 verurteilt und 7 Jahre gesperrt, Chefin wird Hagit Ben-David (Volkstribunin aus dem Bedarf). Netanyahu verliert zweimal gegen sie (26 und 35 %). 2023 gründet Regev und holt 16 Sitze, der Likud 6. 2024 holt die Partei Regev 32 Sitze. Zerlegung eine Woche vor der Wahl 2024. Die Partei Regev steht bei 18,8 %, bei den Traditionellen 61,6 %, in der Peripherie 27,3 %. Ihre Wähler kommen ohne sie vor allem zu Kulanu (+7,8 Punkte) und Shas (+5,3). Regev ist dort Regierungschefin, ohne den Bonus für das Amt verliert sie 2,9 Punkte, ohne Ausgangswert 1,2, das Ansehen von Regev zählt fast nichts. Die Partei Regev ersetzt den Likud als Partei der Traditionellen, nachdem der Likud ohne Netanyahu und mit einer unbekannten Chefin keinen Halt mehr hat.
+
+Netanyahu wird in 16 von 36 Läufen verurteilt (Doc, Urteil nach 1 bis 10 Jahren, 70 % Verurteilung, von dir entschieden in 193). Echt gibt es bis heute kein Urteil. Die großen Abspaltungen hängen aber nur zum Teil daran. Größte Liste unter Führung einer Abspaltung des Likud je Lauf (v329), 22 Läufe ohne, 1 Lauf mit 1 bis 6 Sitzen, 13 mit 10 und mehr, davon 4 nach der Verurteilung Netanyahus. Die Fälle sind Regev (5 Läufe), Sa'ar (3, meist 2024 bis 2026, nicht wie echt 2020), Hotovely, Ben-David.
+
+Die Zerlegung der Grollquellen je Austritt lief in v329 mit einem Fehler im Protokoll (die Quelle war die Hilfsfunktion statt der Regel), berichtigt, sie kommt mit der nächsten Messung.
