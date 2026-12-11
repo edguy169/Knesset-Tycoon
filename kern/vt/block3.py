@@ -588,6 +588,9 @@ def dreieck_cdf(x):
     return (x + w) ** 2 / (2 * w * w) if x <= 0 else 1 - (w - x) ** 2 / (2 * w * w)
 
 PST = Counter()
+# Vorschlag EV (Bericht v31, Entscheidung offen, KT_AN=einheit). Gemeinsame Listen der vorletzten Wahl, die an der letzten Wahl
+# zerfallen sind, werden in Runde 1 vor den Listen der letzten Wahl wieder angeboten, mit ihrem alten Schlüssel. Wird vom Spiel gesetzt
+EINHEIT_LISTEN = []
 _DBG_LISTE = set(filter(None, (_os.environ.get("KT_DBG_LISTE") or "").split(",")))   # nur Ausgabe zur Fehlersuche, ohne Wirkung
 def ereignis(seed, log=False):
     rnd = random.Random(seed)
@@ -601,8 +604,8 @@ def ereignis(seed, log=False):
     # v338 (Lücke 30) In Runde 1 ist eine Liste der letzten Wahl das erste Angebot an ihre Mitglieder, mit dem Listenschlüssel
     # nach den neuen Umfragen. Jedes Mitglied prüft sie mit derselben Summe wie eine neue Liste, sagt es nein, geht es.
     SCHL_NEU.clear(); del ALT_BILANZ[:]
-    for alt in ALT_LISTEN:
-        L = [x for x in alt if x in P]; weg = []
+    for alt in (EINHEIT_LISTEN + ALT_LISTEN if EINHEIT_LISTEN else ALT_LISTEN):
+        L = [x for x in alt if x in P and (not EINHEIT_LISTEN or [x] in listen)]; weg = []
         key0 = ALT_KEY.get(tuple(sorted(alt)))
         while len(L) > 1:
             fr = ALT_FORM.get("+".join(sorted(L)), True)

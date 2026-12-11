@@ -191,6 +191,18 @@ def ereignis_listen(s):
                 t_ = sum(W.SCHLUESSEL[p] for p in ps); sk_alt["+".join(sorted(ps))] = {p: W.SCHLUESSEL[p] / t_ for p in ps}
     B.ALT_KEY.clear(); B.ALT_KEY.update({tuple(k.split("+")): dict(v) for k, v in sk_alt.items()})
     B.ALT_LISTEN[:] = [list(ps) for ps in vorher.values() if len(ps) > 1]; B.ALT_FORM.clear(); B.ALT_FORM.update(getattr(s, "listen_form", None) or {})
+    # Vorschlag EV (Bericht v31, Entscheidung offen, KT_AN=einheit). Eine gemeinsame Liste der vorletzten Wahl, die an der letzten Wahl
+    # zerfallen ist, wird zuerst wieder angeboten, mit dem Schlüssel von damals. Vorbild Vereinte Liste, zerfallen im April 2019, wieder
+    # vereint im September 2019 und 2020
+    B.EINHEIT_LISTEN[:] = []
+    if "einheit" in (__import__("os").environ.get("KT_AN") or "").split(","):
+        vv_ = getattr(s, "listen_vorvorher", None) or {}
+        jetzt_ = {tuple(sorted(ps)) for ps in vorher.values()}
+        for ps in vv_.values():
+            if len(ps) > 1 and tuple(sorted(ps)) not in jetzt_ and all(p in V for p in ps):
+                B.EINHEIT_LISTEN.append(list(ps))
+                k_ = "+".join(sorted(ps)); sv_ = (getattr(s, "listen_schluessel_vorher", None) or {}).get(k_)
+                if sv_: B.ALT_KEY[tuple(sorted(ps))] = dict(sv_)
     # Bewegung je Partei (Vorschlag, Entscheidung offen, 5. Dezember 2026). Die Partei schätzt sie aus der Streuung ihrer öffentlichen
     # Umfragen der letzten 2 Jahre (Schnitt der 3 Institute je Termin), abzüglich deren Messfehler, plus den Zufall am Wahltag
     # (0,35 Punkte, S, gemessen an der ruhigsten Partei). Unter 8 Terminen oder auf einer gemeinsamen Liste gilt der allgemeine Wert
@@ -235,6 +247,7 @@ def ereignis_listen(s):
         if k_ in B.SCHL_NEU: sk_neu["+".join(k_)] = dict(B.SCHL_NEU[k_])
         else:
             t_ = sum(Vm.get(p, 0.0) for p in L) or 1.0; sk_neu["+".join(k_)] = {p: Vm.get(p, 0.0) / t_ for p in L}
+    s.listen_schluessel_vorher = dict(sk_alt)   # Vorschlag EV, Schlüssel der vorletzten Wahl
     s.listen_schluessel = sk_neu; s.listen_bilanz = list(B.ALT_BILANZ)   # Bilanz nur Messung
     s.listen_grund = {"+".join(sorted(L)): dict(B.GRUND.get(tuple(sorted(L)), {})) for L in listen if len(L) > 1}   # nur Messung
     neu = {}
@@ -262,6 +275,7 @@ def ereignis_listen(s):
     reg = [p for f in (s.regierung.get("koalition") or ()) for p in _V.MITGLIEDER.get(f, [_V.HAUPT[f]])]
     sitzp = [p for p, n in (getattr(s, "sitze_parteien", None) or {}).items() if n] or [p for L, n in s.sitze.items() if n for p in alt.get(L, [L])]
     TH.verdruss_listen(s, alt, neu, getattr(s, "letzte_wahl", None), reg, sitzp)
+    s.listen_vorvorher = {k: list(v) for k, v in alt.items()}   # Vorschlag EV, Listen der letzten Wahl vor dieser
     s.listen = neu; s.listen_form = {"+".join(sorted(L)): f for L, f in ((k, v) for k, v in form.items())}
     s.listen_platz = {(k, x): n for (k, x), n in B.PLATZ_EXTRA.items()}   # v338 (Lücke 51)
     from . import politiker as _PO   # v338 (Lücke 59) Groll aus dem Pokern
