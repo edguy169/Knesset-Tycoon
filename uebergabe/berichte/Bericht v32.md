@@ -155,6 +155,17 @@ Nutzen Ende 2018 (Lauf 1, uebergabe/diag/gantz_nutzen.py), Säkulare Peripherie 
 
 Kulanu hält die Peripherie über Nähe, Kerninteresse und Kahlon als Kandidat (0,40, mehr als Netanyahu mit 0,25). Gantz ist dort näher, hat aber kein Kerninteresse der Peripherie (nur Säkulares Zentrum als Zielmilieu). Echt verlor Kulanu 2019 vor allem an Blau-Weiß (deine Begründung zu EE). Im Modell fehlt dafür ein Weg, Kahlon bleibt als Finanzminister beliebt (Lauf 1 57 bis 60, Start 55), die Ministerbilanz kostet ihn nur 0,2 Punkte, die Haftung für die Wohnkosten bleibt bei etwa 0,01. Frage FB.
 
+## Schritt 7 b, Otzma und Ben Gvir (Problemliste 17)
+
+| Stichtag | v320 Mittel der Sitze (Läufe ohne Sitz) | v321 | echt |
+| --- | --- | --- | --- |
+| April 2019 | 3,2 (20) | 2,8 (20) | 0 |
+| 2021 | 4,6 (16) | 5,9 (12) | auf der Liste Religiöser Zionismus |
+| 2022 | 5,6 (12) | 6,2 (11) | 6 |
+| 2026 | 6,9 (13) | 5,5 (16) | 8 bis 9 |
+
+Im Mittel liegt Otzma nahe an echt, aber in einem Drittel bis fast der Hälfte der Läufe ohne Sitz. Der Aufstieg ab 2021 als feste Größe fehlt. Die Ursache aus Bericht v29 (EK, Otzma nur Partei der Nationalreligiösen, Religion 80 außerhalb der Spanne der Traditionellen) gilt weiter, EK steht nach deiner Entscheidung in der Problemliste. Kein neuer Befund in dieser Runde.
+
 ## Punkt D, neue Parteien (Problemliste 43), Lesefehler im Bericht v31
 
 Der Befund in v31 war falsch. Die Auswertung (uebergabe/diag/lebensdauer_neue.py) zählt (Art, Sitze an der ersten Wahl, weg an der zweiten). Ich habe die dritte Spalte als „hat Sitze“ gelesen, sie heißt „weg“. Richtig ist (v307) von 76 gegründeten Parteien mit Sitzen an ihrer ersten Wahl haben 71 an der zweiten wieder Sitze, allein oder auf einer Liste, 5 nicht (ohne Sitze oder aufgelöst und angeschlossen). Bei Abspaltungen 45 von 50. Echt kommen nach deiner Reihe 8 von 11 wieder hinein. Das Spiel liegt mit 93 % darüber. Es gibt nichts zu beheben, der Auftrag D entfällt. Geprüft habe ich deine Reihe an Gil (IDI nach den Daten des Wahlausschusses, 2006 7 Sitze mit 5,9 %, 2009 0,5 % ohne Sitz), die übrigen Zahlen entsprechen den bekannten Ergebnissen, ein Abgleich mit dem Wahlausschuss Zeile für Zeile steht aus.
