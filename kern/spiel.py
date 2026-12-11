@@ -123,10 +123,13 @@ def umfrage(s, befragte=500):
     # Bonus, nicht aus den Umfragen, die ihn im Wahlkampf schon enthalten (das schaukelte sich auf). Die Umfragen, die der Spieler
     # sieht, bleiben unverändert. Schalter KT_AUS=amt_aufrichtig
     if "amt_aufrichtig" not in AUS and waehler.AMT_AKTIV[0]:
-        _akt = waehler.AMT_AKTIV[0]; _R_alt = waehler.M.R; waehler.AMT_AKTIV[0] = 0
+        _akt = waehler.AMT_AKTIV[0]; _R_alt = waehler.M.R; _TF_alt = waehler.TEILUNG_F[0]; waehler.AMT_AKTIV[0] = 0
         # Laufzeit: die letzte Rechnung mit Bonus wird zurückgelegt statt neu gerechnet (wie in tests/verlauf/lauf.py)
+        # 250. Auch die Teilung ähnlicher Parteien aus der letzten Rechnung mit Bonus wird zurückgelegt, Schalter KT_AUS=teilung_rein2
         try: _a0, _ = waehler.anteile_land()
-        finally: waehler.AMT_AKTIV[0] = _akt; waehler.M.R = _R_alt
+        finally:
+            waehler.AMT_AKTIV[0] = _akt; waehler.M.R = _R_alt
+            if "teilung_rein2" not in AUS: waehler.TEILUNG_F[0] = _TF_alt
         _s0 = wahl.knessetwahl(_a0, waehler.ANDERE_ANTEIL, waehler.ABKOMMEN)
         s.umfragen_aufrichtig = (getattr(s, "umfragen_aufrichtig", []) + [_s0])[-3:]
         schnitt = {L: sum(u.get(L, 0) for u in s.umfragen_aufrichtig) / len(s.umfragen_aufrichtig) for L in ls_}

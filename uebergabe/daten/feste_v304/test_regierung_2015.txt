@@ -1,0 +1,2 @@
+[('Likud+Kulanu+JH+Shas+UTJ', 100)] Sekunden 0.3
+ok

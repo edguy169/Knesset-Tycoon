@@ -38,7 +38,7 @@ def stand(s):
     # einmal mit dem Bonus gerechnet. Der Zustand des Modells (letzte Rechnung, Schalter) wird danach zurückgesetzt, der Lauf
     # bleibt gleich
     if getattr(s, "umfrage_echt", None):
-        R_alt, akt = W.M.R, W.AMT_AKTIV[0]
+        R_alt, akt, TF_alt = W.M.R, W.AMT_AKTIV[0], W.TEILUNG_F[0]
         try:
             W.AMT_AKTIV[0] = True; aw, _ = W.anteile_land()
             out["wahl"] = _zaehlen(dict(aw), listen, A)
@@ -52,6 +52,7 @@ def stand(s):
             finally: W.AMT_BETA = beta
         finally:
             W.AMT_AKTIV[0] = akt; W.M.R = R_alt
+            if "teilung_rein2" not in W._os_aus(): W.TEILUNG_F[0] = TF_alt   # 250, die Messung lässt auch die Teilung stehen
     else: out["wahl"] = {k: v for k, v in out.items() if k != "mp"}
     return out
 

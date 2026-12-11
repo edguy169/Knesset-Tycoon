@@ -730,7 +730,7 @@ def probeumfrage(position, ziel, kand, mutter, gruppen_milieus, listen, bonus_fa
     global VG, PAARE, ZUSATZ, ASC_AKTUELL
     from . import wahl as _wa
     name = "__probe__"
-    alt = dict(PAARE=list(PAARE), VG=np.array(VG, float), ZUSATZ=ZUSATZ, ASC=ASC_AKTUELL, R=getattr(M, "R", None), FL={k: v.copy() for k, v in BIND_FL.items()})
+    alt = dict(PAARE=list(PAARE), VG=np.array(VG, float), ZUSATZ=ZUSATZ, ASC=ASC_AKTUELL, R=getattr(M, "R", None), FL={k: v.copy() for k, v in BIND_FL.items()}, TF=TEILUNG_F[0])
     try:
         # 192 (CS). bonus_faktor ist der Teil des Neuheitsbonus, der am Wahltag noch übrig ist, wenn heute gegründet wird
         neue_partei(name, position, ziel, mutter=mutter, gruppen_milieus=gruppen_milieus, asc=(neuheitsbonus(kand[1], kand[2]) * bonus_faktor) if kand else 0.0)
@@ -756,6 +756,9 @@ def probeumfrage(position, ziel, kand, mutter, gruppen_milieus, listen, bonus_fa
         _mm.P_LISTE = np.zeros(len(PARTEIEN), int); globals()["P_LISTE"] = _mm.P_LISTE
         setze_listen({L: list(ps) for L, ps in listen.items()})
         ZUSATZ = alt["ZUSATZ"]; ASC_AKTUELL = alt["ASC"]; M.R = alt["R"]
+        # 250 (Berichtigung, Bericht v31, wie 243 und 245). Die Probeumfrage ließ die Teilung ähnlicher Parteien (TEILUNG_F) aus ihrer
+        # gedachten Rechnung stehen, die nächste echte Umfrage rechnete damit weiter. Schalter KT_AUS=teilung_rein2
+        if "teilung_rein2" not in _os_aus(): TEILUNG_F[0] = alt["TF"]
 
 BINDUNG_SCHNELL = {}   # v338 (Lücke 103) (Milieu, Partei) -> verbleibende Wahlen
 KAND_START = {}; CHEF_AKTUELL = {}; CHEF_BEIM_START = {}; SICHT = {}

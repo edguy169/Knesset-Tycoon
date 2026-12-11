@@ -1,0 +1,12 @@
+/tmp/s304/kern/modell.py:603: RuntimeWarning: Mean of empty slice
+  mitte = np.nanmean(rest, axis=0)
+2017-09-25 Scharfe Rede des Ministerpräsidenten vor der UN
+2017-10-02 Testfall großer Anschlag
+2017-10-02 ZU blockiert Kontrolle, den der Ministerpräsident will
+2017-10-02 YB tritt der Regierung als Einheitsregierung bei (Kriegskabinett)
+2017-10-02 ZU beginnt einen großen Einsatz gegen Hamas (Anlass 100)
+2017-10-09 Rote Linie: Einsatz in Gaza
+2017-10-09 Einsatz gegen Hamas endet nach 1 Wochen, Bedrohung 42
+vorher {'Likud': 27, 'Zionistische Union': 9, 'Vereinte Liste': 17, 'Yesh Atid': 19, 'Kulanu': 10, 'Jüdisches Heim': 9, 'Shas': 8, 'Yisrael Beiteinu': 7, 'UTJ': 6, 'Meretz': 8}
+nachher {'Likud': 25, 'Zionistische Union': 7, 'Vereinte Liste': 17, 'Yesh Atid': 17, 'Kulanu': 11, 'Jüdisches Heim': 11, 'Shas': 8, 'Yisrael Beiteinu': 7, 'UTJ': 6, 'Meretz': 7, 'Yachad': 4}
+Koalition ('Likud', 'Kulanu', 'JH', 'Shas', 'UTJ', 'ZU', 'YB')

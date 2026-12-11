@@ -461,6 +461,15 @@ def passt(p, partei):
     d = sum(g.get(a, 0) * abs(A.POS[partei][a] - p["pos"][a]) for a in "SNRWF") / max(1, sum(g.values()))
     return d <= 30
 
+def _dbg_ruhig(s, fn):
+    """Nur Messung. Führt eine Ausgabe zur Fehlersuche aus, ohne den Lauf zu verändern (Zufall des Spiels, Probeumfragen, Stand des
+    Wählermodells werden danach zurückgesetzt). Vorher zog DBG-AUSTRITT eine Probeumfrage mit Zufall, der Lauf mit Ausgabe war ein
+    anderer als ohne (Bericht v31)."""
+    import copy
+    z = s.zufall.getstate(); ph = dict(_PROBE_HUERDE); R0, TF0 = getattr(W.M, "R", None), W.TEILUNG_F[0]
+    try: fn()
+    finally: s.zufall.setstate(z); _PROBE_HUERDE.clear(); _PROBE_HUERDE.update(ph); W.M.R = R0; W.TEILUNG_F[0] = TF0
+
 def austritte(s):
     for p in aktive(s):
         if not p["partei"] or p["chef"] or p["amt"] in (None,) and False: pass
@@ -486,11 +495,16 @@ def austritte(s):
             if v is not None and v >= (5 if p["typ"] == "Strippenzieher" else 0) and _nimmt(s, q, p): werte.append((v, q))
         # Wer selbst gründen kann, wägt die beste Alternative gegen die eigene Partei ab, wie beim Anwerben (Vorschlag, Entscheidung
         # offen, 5. Dezember 2026). Vorher ging jeder mit einer Alternative dorthin, auch wer eine eigene Partei tragen könnte
-        if _os_pm.environ.get("KT_DBG_GRUEND") == p["name"]: print("DBG-AUSTRITT", s.datum, p["partei"], "Groll", round(g), "Wert", round(gruend_wert(p), 1), "Hürde", round(huerden_chance(p), 2), "Sitze", round(erwartete_sitze(p), 1), "jetzige", summe_beitritt(s, p, p["partei"]), "Angebot", round(bestes_angebot(s, p), 1), "Alternativen", werte[:3], flush=True)
+        if _os_pm.environ.get("KT_DBG_GRUEND") == p["name"]: _dbg_ruhig(s, lambda: print("DBG-AUSTRITT", s.datum, p["partei"], "Groll", round(g), "Wert", round(gruend_wert(p), 1), "Hürde", round(huerden_chance(p), 2), "Sitze", round(erwartete_sitze(p), 1), "jetzige", summe_beitritt(s, p, p["partei"]), "Angebot", round(bestes_angebot(s, p), 1), "Alternativen", werte[:3], flush=True))
         # 239 c (Doc Gründung durch Parteilose, Zeitpunkt). Gründen kann er nur im letzten Jahr vor einer Wahl. Davor ist die eigene
         # Partei keine Alternative beim Austritt, er geht mit einer anderen Partei oder ab dem Groll ohne Alternative. Vorher traten
         # Danon und Regev im Frühjahr 2015 aus, um 2019 zu gründen. Schalter KT_AUS=austritt_fenster
         _fenster = "austritt_fenster" in _AUS or not _ABWAEGUNG or (s.termine.get("knesset") and (s.termine["knesset"] - s.datum).days <= 365)
+        # 248 c (Folgeauftrag zu v30, Punkt A). Auch der Wechsel ist eine Abwägung, er geht nur zu einer Partei, die ihm mehr wert ist als
+        # seine jetzige mit ihrer Aufstiegsaussicht. Der Austritt ohne Alternative ab dem Groll bleibt (Abgang aus Kränkung, AX)
+        if AUFSTIEG and werte:
+            wj_ = wert_jetzige(s, p)
+            if wj_ is not None: werte = [x for x in werte if x[0] > wj_]
         if werte and _fenster and kann_gruenden(p) and gruend_wert(p) >= max(werte)[0]: werte = []   # 239, kann_gruenden vergleicht mit der jetzigen Partei
         if werte:
             ziel = max(werte)[1]
@@ -885,7 +899,7 @@ def gegenwert(p):
     if not _ABWAEGUNG or s is None: return 20.0
     ref = bestes_angebot(s, p)
     if p.get("partei"):
-        v = summe_beitritt(s, p, p["partei"])
+        v = wert_jetzige(s, p) if AUFSTIEG else summe_beitritt(s, p, p["partei"])   # 248 c, die jetzige Partei zählt immer mit
         if v is not None: ref = max(ref, v)
     return ref
 
@@ -1738,9 +1752,15 @@ GRENZE_POLITIKER = {"kern": {"prag": 60, "prinz": 40}, "neben": {"prag": 70, "pr
 def summe_beitritt(s, p, partei, angebot=0.0):
     if p.get("knesset_nein") and "knesset_nein" not in _AUS: return None   # 163 (BT)
     return _summe_beitritt(s, p, partei, angebot)
-def _summe_beitritt(s, p, partei, angebot=0.0):
+def wert_jetzige(s, p):
+    """248 c. Wert der jetzigen Partei in der Abwägung (Summe beim Beitritt mit Aufstiegsaussicht). Die Schwelle Groll ab 30 gilt nur
+    für den Beitritt, ein Mitglied rechnet seine Partei mit dem Groll durch 4 wie jede Summe. None ohne Partei."""
+    if not p.get("partei") or (p.get("knesset_nein") and "knesset_nein" not in _AUS): return None
+    return _summe_beitritt(s, p, p["partei"], eigen=True)
+
+def _summe_beitritt(s, p, partei, angebot=0.0, eigen=False):
     """v338 (Lücke 39, Doc Summe beim Beitritt). None heißt, er kommt nicht (Groll ab 30, Milieu −1 oder −2 außer Pragmatische)."""
-    if partei not in A.POS or p["groll_partei"].get(partei, 0) >= 30: return None
+    if partei not in A.POS or (p["groll_partei"].get(partei, 0) >= 30 and not eigen): return None
     m = p["milieu"]; ziel = A.ZIEL.get(partei) or []
     m_lager = p.get("fremdes_milieu") or m   # v338 (Lücke 63) beim Ausreißer zählt für die Vorauswahl das fremde Milieu
     rel = sum(A.REL[m_lager].get(z, 0) for z in ziel) / len(ziel) if ziel and m_lager in A.REL else 0.0
@@ -1901,7 +1921,7 @@ def eintritte(s):
             # Doc Gründung durch Parteilose, Abwägung. Wer selbst gründen kann, nimmt ein Angebot nur an, wenn es mehr wert ist als
             # die eigene Partei. So geht ein Star mit eigenem Ego nicht unter einen anderen (Doc Anwerben), er wartet auf das
             # letzte Jahr vor der Wahl und gründet
-            if _os_pm.environ.get("KT_DBG_GRUEND") == p["name"]: print("DBG-ANWERB", s.datum, partei, "neu", round(neu, 1), "gruendbar", parteilos_gruendbar(p), "Wert", round(gruend_wert(p), 1), flush=True)
+            if _os_pm.environ.get("KT_DBG_GRUEND") == p["name"]: _dbg_ruhig(s, lambda: print("DBG-ANWERB", s.datum, partei, "neu", round(neu, 1), "gruendbar", parteilos_gruendbar(p), "Wert", round(gruend_wert(p), 1), flush=True))
             if parteilos_gruendbar(p) and gruend_wert(p) > (0 if _ABWAEGUNG else 20) and gruend_wert(p) >= neu: continue   # 239
             alt = summe_beitritt(s, p, p["partei"]) if p["partei"] else 0.0
             alt = alt if alt is not None else -99
