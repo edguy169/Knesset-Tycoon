@@ -299,6 +299,11 @@ def _neuer(s, rnd, m, herkunft):
         else: pos[ax] = rnd.uniform(lo, hi)
     lo_b, hi_b = BEK[herkunft]
     name = f"{'Quereinsteiger' if herkunft else 'Neu'} {m} {s.datum.isoformat()}"
+    # 267 (Berichtigung, Problemliste 58). Zwei am selben Tag im selben Milieu hießen gleich, Groll gegen Personen, Zusagen und Sperren
+    # laufen über den Namen. Ein Zähler macht den Namen eindeutig, ohne Zufallszug. Schalter KT_AUS=namen_eindeutig
+    if "namen_eindeutig" not in _AUS_P:
+        _da = {q["name"] for q in s.politiker}; _n = 2; _b = name
+        while name in _da: name = f"{_b} {_n}"; _n += 1
     p = dict(name=name, partei=None, posten="kein", milieu=m, heimat=heimat, jahrgang=s.datum.year - MIND[herkunft] - rnd.randint(0, 7) - rnd.randint(0, 7),
              typ=typ, anteil=ant, nachtragend=rnd.choices(["versöhnlich", "normal", "nachtragend"], NACHTR_TYP[typ])[0],
              bek=rnd.randint(lo_b, hi_b), bel=rnd.randint(45, 65) if herkunft else rnd.randint(40, 60), pos=pos, status="aktiv", amt=None,
