@@ -327,6 +327,16 @@ Einzelmessung 264 (v343 ist v342 mit dem alten Wert +80)
 
 Nichts Absurdes, 264 bleibt im Standard. Die Listen mit Otzma werden etwas stärker, die eigene Stärke nicht (Unterschied im Rauschen). EK c, die Religion bremst Otzma danach kaum noch, deshalb lege ich die allgemeine Frage dazu nicht vor. Was bremst, ist Sicherheit +100. Die Spanne der Traditionellen reicht bis +90, die der Peripherie bis +80, und das Doc will das so (Abschnitt Positionen, „Otzma liegt mit +100 knapp außerhalb der Spanne der Traditionellen, gewollt, sie erreicht dort nur die Kompromisslosen am Rand“). Wachsen kann Otzma bei jungen Traditionellen und in der Peripherie also nur, wenn sich deren Spanne bei Sicherheit nach außen schiebt (Prägung über die Stimmung, Doc Wahlverhalten, Zeile Prägung). Genau dort setzt FM an.
 
+Einzelmessung 266 (v344 ist v342 ohne den dritten Flügel)
+
+| Anteil an den vier | v344 ohne | v342 mit |
+| --- | --- | --- |
+| Ra'am 2019 / 2021 / 2022 / 2026 | 15 / 13 / 14 / 9 % | 22 / 23 / 23 / 23 % |
+| Ta'al 2019 / 2021 | 29 / 30 % | 25 / 27 % |
+| nicht im Band | 9 | 11 |
+
+Ra'am hält mit dem Flügel seinen Anteil bis 2026 (Gegenprobe erfüllt, Start 2015 etwa 20 bis 24 %). Ta'al wird etwas schwächer, weil ein Teil der Hauptströmung jetzt beim neuen Flügel liegt. Gegenprobe Ta'al Anfang 2019 um 43 % nicht erfüllt, und der Bruch der Vereinten Liste kommt nicht von selbst (0 von 36). Ra'am 2021 allein ist damit nicht prüfbar, Ra'am tritt nie allein an. Vermutung, nicht gemessen, Tibis Ansehen wirkt nicht auf Ta'al, solange Odeh die gemeinsame Liste anführt, echt wollten Anfang 2019 47 % Tibi an der Spitze.
+
 Gegenprobe 188, arabische Stimmen für jüdische Parteien (Lauf 1, uebergabe/diag/arabisch_juedisch.py). Start v341 10,5 %, v346 9,8 % (echt 9,4), erste Wahl 2019 4,2 und 4,5 %. Der neue Flügel ändert hier fast nichts, die Lücke nach 2019 (echt April 2019 20,5 %) bleibt, weil die Vereinte Liste nicht zerfällt.
 
 Messung v346 (neuer Standard, v341 plus 264 bis 268)
