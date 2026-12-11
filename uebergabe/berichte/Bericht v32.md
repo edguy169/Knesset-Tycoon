@@ -5,9 +5,9 @@
 | Was | Stand |
 | --- | --- |
 | Ausgang | Standard v307, Stand b180ffe |
-| Jetzt | Standard v325 (251 bis 256 im Standard, feste Tests grün), Dauer 1303 s, Umbau läuft |
+| Jetzt | Standard v327 (251 bis 257, feste Tests grün, Dauer 1177 s, Ergebnisse gleich v325) |
 | Parallel | Prüfung Doc gegen Code durch einen zweiten Agenten, die Datei fasse ich nicht an, vor jedem Push git pull --rebase |
-| Nächste Nummer | doc_aenderungen 256, Fragen ab EZ, Problemliste ab 50 |
+| Nächste Nummer | doc_aenderungen 258, Fragen ab FC, Problemliste ab 52 |
 
 ## Schritt 1, Entscheidungen 1, 2 und 4
 
@@ -199,6 +199,18 @@ Im Mittel liegt Otzma nahe an echt, aber in einem Drittel bis fast der Hälfte d
 | Regev bleibt, Danon bleibt | 10, 5 | 5, 4 |
 
 Feste Tests grün (12 von 12). Außerhalb des Bands liegen vor allem arabische Sitze (die Liste hält jetzt immer, 14 statt echt 10 im April 2019) und Ultraorthodoxe. Die Dauer liegt bei 1303 s, Schritt 8 läuft.
+
+## Schritt 8, Dauer (257)
+
+| Lauf | Inhalt | Dauer s | Rechenzeit s | gleich v325 |
+| --- | --- | --- | --- | --- |
+| v307 damals | alter Standard | 1085 | 2105 | |
+| v307 heute | derselbe Code heute, ohne fremde Last | 1316 | 2525 | gleich v307 in 36 von 36 |
+| v325 | neuer Standard | 1303 | 2498 | |
+| v326 | Umbau (Notlage, Chance des Kandidaten, Wunsch gemerkt) | 1265 | 2430 | 36 von 36 |
+| v327 | dazu Reihenfolge der Läufe nach v326, Feld der besten Partei nur bei Bedarf | 1177 | 2317 | 36 von 36 |
+
+Der Anstieg der Dauer in dieser Runde kam vor allem von der Maschine. Der alte Standard braucht heute 1316 statt 1085 s bei gleichen Ergebnissen. Mit dem Umbau liegt der neue Standard bei 1177 s, unter 1200. Feste Tests grün. Der Abstand zur Grenze ist mit 23 s knapp, jede neue Regel braucht wieder einen Umbau.
 
 ## Punkt D, neue Parteien (Problemliste 43), Lesefehler im Bericht v31
 
