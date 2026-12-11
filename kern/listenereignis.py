@@ -489,7 +489,7 @@ def trennung(s):
                 ckk = PO.chef(s, _V.HAUPT.get(koal[0]))
                 from .kommunal import bw as _bw
                 if ckk and ck["groll_person"].get(ckk["name"], 0.0) >= 60 and c["groll_person"].get(ckk["name"], 0.0) < 60 \
-                        and _bw(p, _V.HAUPT[koal[0]]) >= 0 and 20 * PO.AEMTERGEWICHT.get(c["typ"], 1.0) > 10 + _bw(p, kopf) / 10:
+                        and _bw(p, _V.HAUPT[koal[0]]) >= 0 and 20 * PO.ag_amt(c["typ"]) > 10 + _bw(p, kopf) / 10:
                     will = True
             if c["groll_person"].get(ck["name"], 0.0) < 60 and _stufe(fz, c["typ"]) < 4 and not will: continue
             n = min(int(round(sp[p])), s.sitze[L] - 1)

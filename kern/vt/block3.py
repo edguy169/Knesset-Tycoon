@@ -46,11 +46,15 @@ def tg(p, i): return TYPGEW[CH[p]["typ"]][i]
 SPITZE_AEMTER = "spitze_aemter" in (__import__("os").environ.get("KT_AN") or "").split(",")
 CHANCE_REG = {}
 _AEMTERGEWICHT = {"Karrierist": 1.5, "Egoist": 1.5, "Strippenzieher": 1.5}   # wie kern/politiker.py AEMTERGEWICHT
+AEMTER_DOC = "aemter_doc" not in (__import__("os").environ.get("KT_AUS") or "").split(",")   # 255, Schalter KT_AUS=aemter_doc
 def spitze_w(x):
     """Wert der Spitze für x ohne die Hürdenchance."""
     if not SPITZE_AEMTER: return K('SPITZE', 20) * (3 if CH[x]["typ"] == "Egoist" else tg(x, 1))
     al_ = sitze([[y] for y in P])[0].get((x,), 0.0)
     a_ = al_ / 61 * 10 * CHANCE_REG.get(x, 1.0)
+    # Ämtergewicht nach der Tabelle Was die Typen tun (TYPGEW, Spalte Ämter), beim Egoisten zählt der Parteivorsitz ×3 statt ×1,5
+    # (Berichtigung v320, vorher ×1,5 mal 3 und 1,0 für Überzeugte und Volkstribune, Widerspruch zum Doc, siehe 255)
+    if AEMTER_DOC: return 20 * (3 if CH[x]["typ"] == "Egoist" else tg(x, 1)) * min(1.0, max(0.0, a_))
     return 20 * _AEMTERGEWICHT.get(CH[x]["typ"], 1.0) * (3 if CH[x]["typ"] == "Egoist" else 1) * min(1.0, max(0.0, a_))
 NUR_KOSTEN = "--alt" not in sys.argv
 RANG_VOLL = "--rangkosten" not in sys.argv   # Nähe entscheidet, mit wem, aber nicht, ob (Vorschlag)   # Nähe macht nur billiger, ein Plus gibt es dort nicht (Vorschlag)
@@ -720,6 +724,7 @@ def ereignis(seed, log=False):
                 for fr in (True, False):
                     werte = {x: summe(x, neu, fr, None) for x in neu}
                     own = min(werte[x] for x in L)
+                    if _DBG_LISTE and any(q in _DBG_LISTE for q in neu) and len(neu) == 2: print("DBG-NEU", runde, "+".join(L), "bietet", "+".join(M), "Fraktion" if fr else "ohne", {x: round(float(werte[x]), 1) for x in neu}, "Spitze", {x: round(float(spitze_w(x)), 1) for x in neu} if SPITZE_AEMTER else "", flush=True)
                     if own <= 0: continue
                     voll = {x: summe(x, neu, fr, None, voll=True) for x in neu}
                     ch = 1.0

@@ -7,7 +7,7 @@
 | Ausgang | Standard v307, Stand b180ffe |
 | Jetzt | Standard v314 (251 und 252 im Standard, feste Tests grün) |
 | Parallel | Prüfung Doc gegen Code durch einen zweiten Agenten, die Datei fasse ich nicht an, vor jedem Push git pull --rebase |
-| Nächste Nummer | doc_aenderungen 255, Fragen ab EX |
+| Nächste Nummer | doc_aenderungen 256, Fragen ab EZ, Problemliste ab 50 |
 
 ## Schritt 1, Entscheidungen 1, 2 und 4
 
@@ -42,6 +42,24 @@ Sa'ar fordert Netanyahu achtmal heraus, aber nie 2019, sondern 2020 bis 2025, Ne
 Was 251 an der Zahl der Herausforderungen ändert. Mit dem Anteil statt „alles oder nichts“ heißt 40 % erwartet (205) jetzt etwa 24 Punkte Abstand der Zustimmung, vorher etwa einen Punkt. Deshalb treten mehr an, gewonnen wird kaum öfter. Echt gab es im Likud von 2015 bis 2026 eine Herausforderung (Sa'ar 2019), im Spiel jetzt im Mittel 1,7 je Lauf. Das gehört zu Frage EX.
 
 Gegenproben zu 252. Levy und Ya'alon verlassen im Spiel ihre Partei 2016 nicht (v314, Levy bleibt in 15 von 36 Läufen bei Yisrael Beiteinu, sonst Wechsel meist 2019 zum Likud, 13 Läufe, Ya'alon bleibt 35 von 36, geht in 11 Läufen in den Ruhestand). Echt gingen beide 2016, Ya'alon nach dem Verlust der Verteidigung an Lieberman, Levy, als Lieberman in die Regierung ging. Damit kommt 252 bei ihnen gar nicht zum Tragen. Neu als Problemliste 48. Bei Levy steht 252 zudem gegen die Gegenprobe, solange Kulanu Sitze hat (siehe oben), Frage EY.
+
+## Schritt 2, Punkt A (253, Spitze gemeinsamer Listen nach 248 a)
+
+Gebaut hinter KT_AN=spitze_aemter, gemessen v316 (Standard v314 plus A).
+
+| Kennzahl | v314 | v316 (A) |
+| --- | --- | --- |
+| Dauer s | 1229 | 1205 (fremde Last durch Spuren) |
+| nicht im Band | 11 | 11 |
+| Liste Gantz mit Yesh Atid an der ersten Wahl ab 2019 | 28 | 18 |
+| Gantz allein | 5 | 15 |
+| Stimmen der Liste Gantz (Mitte) | 20,4 | 17,0 |
+| arabische Listen, eine gemeinsame an der 3. Wahl | 6 von 36 | 9 von 36 |
+| Rotation | 6 | 10 |
+
+Gegenproben ohne Spiel (Listenbildung 2015, 200 Würfe, kern/listen.py). Vereinte Liste 200 von 200 mit und ohne A. Jüdisches Heim mit Tkuma 200 von 200 mit und ohne A, ohne A bekommt Tkuma in 48 Würfen die Spitze als Zugeständnis (echt führte Bennett), mit A nie. Zionistische Union (Awoda mit Hatnua) 200 von 200, die Rotation mit Livni entsteht in beiden Fällen nicht, weil Hatnua auch ohne Zugeständnis beitritt (Gegenangebote gibt es nur bei einem Nein). Das ist ein eigener Befund, Problemliste 49.
+
+Warum Blau-Weiß mit A seltener entsteht (Spur Lauf 10). Ohne A hat Yesh Atid für die Liste unter Gantz den Wert +2,2, mit A −4,9. Grund ist ein Widerspruch zwischen Doc und Code beim Ämtergewicht. Block 3 rechnete bisher nach der Tabelle Was die Typen tun (Überzeugter 0,5, Egoist für den Parteivorsitz 3). Die Formel aus 248 a in kern/politiker.py nimmt eine eigene Tabelle (Karrierist, Egoist, Strippenzieher 1,5, alle anderen 1) und rechnet beim Egoisten 1,5 mal 3, also 4,5. Lapid (Überzeugter) zahlt für die Spitze dadurch 19,7 statt 10, Gantz (Egoist) verlangt 90 statt 60. Berichtigt als 255 nach dem Doc, für 248 a und für A, Schalter KT_AUS=aemter_doc. Messung v320 (Standard mit 255) und v321 (mit 255 und A).
 
 ## Punkt D, neue Parteien (Problemliste 43), Lesefehler im Bericht v31
 

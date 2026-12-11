@@ -1287,6 +1287,14 @@ def luecke(s):
 
 NEIGUNG = {"Loyalist": 0.0, "Karrierist": 0.5, "Egoist": 2.0, "Überzeugter": 1.0, "Volkstribun": 1.5, "Strippenzieher": 0.5}
 AEMTERGEWICHT = {"Karrierist": 1.5, "Egoist": 1.5, "Strippenzieher": 1.5}
+# 255 (Berichtigung, Widerspruch zwischen Doc und Code). Das Ämtergewicht kommt aus der Tabelle Was die Typen tun (AMT_TYP, Karrierist 2,
+# Egoist 1,5, Strippenzieher 1,5, Loyalist 1, Überzeugter und Volkstribun 0,5), für Parteivorsitz und Spitze beim Egoisten 3 statt 1,5 mal 3.
+# Vorher galt hier eine eigene Tabelle (1,5 für Karrierist, Egoist, Strippenzieher, sonst 1). Schalter KT_AUS=aemter_doc
+AEMTER_DOC = "aemter_doc" not in _AUS
+def ag_amt(typ): return AMT_TYP.get(typ, 1.0) if AEMTER_DOC else AEMTERGEWICHT.get(typ, 1.0)
+def ag_spitze(typ):
+    if AEMTER_DOC: return 3.0 if typ == "Egoist" else AMT_TYP.get(typ, 1.0)
+    return AEMTERGEWICHT.get(typ, 1.0) * (3 if typ == "Egoist" else 1)
 
 def zu_viele_parteien():
     """v338 (Lücke 104) höchstens 20 Parteien gleichzeitig (ruhende zählen nicht)."""
@@ -1376,7 +1384,7 @@ def gruend_wert(p):
     """Wert einer eigenen Partei (Doc Gründung durch Parteilose, Abwägung), siehe 239."""
     nei = NEIGUNG.get(p["typ"], 1.0)
     if nei <= 0 or p["bek"] < GRUEND_BEK: return 0.0
-    spitze = 20 * AEMTERGEWICHT.get(p["typ"], 1.0) * (3 if p["typ"] == "Egoist" else 1)
+    spitze = 20 * ag_spitze(p["typ"])   # 255
     if not _ABWAEGUNG: return (10 + spitze) * huerden_chance(p) * nei
     s = _SPIEL[0]
     h = huerden_chance(p)
@@ -1398,7 +1406,7 @@ def gruend_wert(p):
 AUFSTIEG = "aufstieg" not in _AUS   # 248 im Standard (gemessen v307), Schalter KT_AUS=aufstieg
 _CC = {}
 def spitze_wert(p, aemter):
-    return 20 * AEMTERGEWICHT.get(p["typ"], 1.0) * (3 if p["typ"] == "Egoist" else 1) * min(1.0, max(0.0, aemter))
+    return 20 * ag_spitze(p["typ"]) * min(1.0, max(0.0, aemter))   # 255
 
 def chef_chance(s, p, partei):
     k = (s.datum, p["name"], partei)
