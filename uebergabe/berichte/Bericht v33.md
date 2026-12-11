@@ -317,6 +317,16 @@ Messung v342 (v341 plus 264, 265, 266, ohne 267 und 268)
 
 Neu außerhalb sind 2019a und 2019b likud (10 %-Wert zu hoch oder Mitte zu tief), 2022 rechts (58 statt 64) und haredim. Ra'am bleibt jetzt bei etwa 22 % statt auf 13 zu fallen, Ta'al wird nicht stärker (Ziel um 43 % Anfang 2019), der Bruch kommt nicht von selbst. Otzma wächst über die Listen, die eigene Stärke kaum. Einzelmessungen v343 (ohne 264) und v344 (ohne 266) laufen, ebenso v346 (alles zusammen mit 267, 268) und v345 (dazu FM und Bühne).
 
+Einzelmessung 264 (v343 ist v342 mit dem alten Wert +80)
+
+| Wert | v343 (+80) | v342 (+55) |
+| --- | --- | --- |
+| Listen mit Otzma 2019a / 2022 / 2026, Sitze (ohne Sitz) | 2,3 / 5,5 / 5,8 (23, 11, 15) | 2,8 / 6,2 / 9,1 (21, 13, 9) |
+| Otzma eigene Stärke 2022 / 2026 | 1,7 / 1,2 % | 1,1 / 1,2 % |
+| nicht im Band | 9 | 11 |
+
+Nichts Absurdes, 264 bleibt im Standard. Die Listen mit Otzma werden etwas stärker, die eigene Stärke nicht (Unterschied im Rauschen). EK c, die Religion bremst Otzma danach kaum noch, deshalb lege ich die allgemeine Frage dazu nicht vor. Was bremst, ist Sicherheit +100. Die Spanne der Traditionellen reicht bis +90, die der Peripherie bis +80, und das Doc will das so (Abschnitt Positionen, „Otzma liegt mit +100 knapp außerhalb der Spanne der Traditionellen, gewollt, sie erreicht dort nur die Kompromisslosen am Rand“). Wachsen kann Otzma bei jungen Traditionellen und in der Peripherie also nur, wenn sich deren Spanne bei Sicherheit nach außen schiebt (Prägung über die Stimmung, Doc Wahlverhalten, Zeile Prägung). Genau dort setzt FM an.
+
 Gegenprobe 188, arabische Stimmen für jüdische Parteien (Lauf 1, uebergabe/diag/arabisch_juedisch.py). Start v341 10,5 %, v346 9,8 % (echt 9,4), erste Wahl 2019 4,2 und 4,5 %. Der neue Flügel ändert hier fast nichts, die Lücke nach 2019 (echt April 2019 20,5 %) bleibt, weil die Vereinte Liste nicht zerfällt.
 
 Messung v346 (neuer Standard, v341 plus 264 bis 268)
