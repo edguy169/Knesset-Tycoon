@@ -389,6 +389,7 @@ def regionales_personal(s):
 # im Milieu mal Stimmung mal Lage des Flügels (Mitte seines Teils der Spanne gegen die Mitte der Spanne, −1 bis 1). Für alle Milieus
 # mit mehreren Flügeln gleich gerechnet, kein Flügel ist einzeln eingetragen
 LEBEN_W = 5.0   # (S) Punkte Stimmung Richtung Sozialstaat je voller Stufe Druck einer Lebenslage, wie die Strömung nach einer Krise
+_BEREICH_FLUSS = "fluegel_bereich_fluss" not in os.environ.get("KT_AUS", "").split(",")   # 269
 def fluegel_verschieben(s, delta, dax):
     if "fluegel_fluss" in W._os_aus(): return
     D = W.M.D
@@ -407,7 +408,13 @@ def fluegel_verschieben(s, delta, dax):
             for a in "SNRWF":
                 lo, hi = s.spannen0[m][a] if hasattr(s, "spannen0") else D["spannen"][m][a][:2]
                 t0, t1 = fl.get("teil", {}).get(a, (0.0, 1.0))
-                x += D["gewichte"][m][a] / 100 * stimmung[a] * ((t0 + t1) - 1.0)   # Mitte des Teils gegen Mitte der Spanne, −1 bis 1
+                lage = (t0 + t1) - 1.0   # Mitte des Teils gegen Mitte der Spanne, −1 bis 1
+                # 269 (Nachtrag 4, Punkt A c). Eine Regel für alle Flügel, auch für Flügel in Punkten der Achse (173, 266, 269), Lage
+                # ihres Bereichs gegen die Mitte der Spanne, auf −1 bis 1 begrenzt. Vorher hatten sie Lage 0 und wuchsen nie.
+                # Schalter KT_AUS=fluegel_bereich_fluss
+                if a in fl.get("bereich", {}) and _BEREICH_FLUSS and hi > lo:
+                    b0, b1 = fl["bereich"][a]; lage = max(-1.0, min(1.0, ((b0 + b1) / 2 - (lo + hi) / 2) / ((hi - lo) / 2)))
+                x += D["gewichte"][m][a] / 100 * stimmung[a] * lage
             z.append(x)
         for i in range(len(FL)):
             for j in range(i + 1, len(FL)):

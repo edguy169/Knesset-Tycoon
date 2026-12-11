@@ -78,6 +78,53 @@ if ARAB_KONS:
         if "arab_haupt_teil" not in (os.environ.get("KT_AUS") or "").split(","): _haupt.setdefault("teil", {})["R"] = [0.0, 0.6]
         E["A"]["fluegel/Arabische Bürger"] = _alt + [{"name": "Islamisch-Konservative", "anteil": ARAB_KONS_ANTEIL,
             "richtung": {"W": 0, "R": 1, "S": 0, "F": 1, "N": 0}, "teil": {"R": [0.6, 1.0]}}]
+# 269 (Nachtrag 4 zum Folgeauftrag zu v32, Punkt A, von Pascal entschieden, Anteile und Lagen S). Radikale Flügel am Rand der Spanne in
+# der Richtung, in der das Milieu radikal wird. Traditionelle, Radikale Rechte 8 % aus dem Nationalen Flügel. Quelle IDI, 2021 wählten
+# 4 % der Traditionellen die Liste Religiöser Zionismus mit Otzma, 2022 14 % (en.idi.org.il/articles/64807). Der Flügel ist das
+# Potenzial am Rand, ein Teil davon wählt Likud, Start deshalb zwischen beiden Werten. Säkulare Peripherie, Säkulare Radikale Rechte
+# 3 % aus dem bisherigen Flügel. Quelle, nur 5 % der Wähler von Religiöser Zionismus 2021 nannten sich säkular (Times of Israel, AIJAC),
+# Otzma wählten vor allem junge Männer aus der Peripherie, auch säkulare Soldaten (Jewish Insider, Oktober 2022). Beide bei Sicherheit
+# und Nation am oberen Ende, bei Freiheit Richtung Ordnung, bei Religion in der Mitte der Spanne (traditionell, nicht theokratisch).
+# Die Spanne bei Sicherheit reicht dafür bis +100 (vorher Traditionelle +90, Peripherie +80), Otzma steht bei +100, die Partei wird
+# nicht verschoben. Die übrigen Flügel behalten über ihren Teil der Spanne genau ihre bisherige Lage in Punkten. Drusen, Gegenflügel
+# Arabisch-Nationale 12 % aus dem bisherigen Flügel, wie 173 in Punkten der Achse jenseits der Spanne (Sicherheit −70 bis −10, Nation
+# −60 bis −10, Freiheit −40 bis 0, Wirtschaft Sozialstaat). Quelle IDI, die Vereinte Liste bekam bei den Drusen im April 2019 11,4 %
+# (Hadash und Balad getrennt), im September 2019 nach dem Nationalstaatsgesetz 21,1 % (en.idi.org.il/articles/30961). Wachstum über die
+# Regel für alle Flügel (milieus.fluegel_verschieben, mit 269 auch für Flügel in Punkten). Schalter KT_AUS=radikal_fluegel
+RADIKAL_FL = "radikal_fluegel" not in (os.environ.get("KT_AUS") or "").split(",")
+if RADIKAL_FL:
+    import copy as _cp4
+    def _teil_neu(f, a, lo_alt, hi_alt, lo_neu, hi_neu):
+        t0, t1 = f.get("teil", {}).get(a, (0.0, 1.0)); w = hi_alt - lo_alt
+        p0, p1 = lo_alt + w * t0, lo_alt + w * t1
+        f.setdefault("teil", {})[a] = [(p0 - lo_neu) / (hi_neu - lo_neu), (p1 - lo_neu) / (hi_neu - lo_neu)]
+    _RT = float(os.environ.get("KT_RAD_TRAD", "0.08")); _RP = float(os.environ.get("KT_RAD_PERI", "0.03"))   # Messwerte
+    # Die Spanne zu erweitern (Auftrag A b) brach die Startwahl, Yachad kam auf 3,6 % der Stimmen bei Ausgangswert −10,8 und war nicht zu
+    # eichen, weil mit der Spanne auch die Lage der Kandidaten („einer von uns“) wandert. Deshalb liegen die radikalen Flügel wie bei 173
+    # in Punkten der Achse jenseits der Spanne, die Spanne bleibt (Frage FO). Schalter KT_AN=radikal_spanne für die erweiterte Spanne
+    _SPANNE_ERW = "radikal_spanne" in (os.environ.get("KT_AN") or "").split(",")
+    for _m, _anteil, _aus, _name in (("Traditionelle", _RT, "Nationaler Flügel", "Radikale Rechte"), ("Säkulare Peripherie", _RP, None, "Säkulare Radikale Rechte")):
+        _lo, _hi = D0["spannen"][_m]["S"][:2]
+        _alt = _cp4.deepcopy(E["A"].get("fluegel/" + _m) or D0["fluegel"][_m])
+        if _SPANNE_ERW:
+            for _f in _alt:
+                if "bereich" in _f and "S" in _f["bereich"]: continue
+                _teil_neu(_f, "S", _lo, _hi, _lo, 100.0)
+        _quelle = next((f for f in _alt if (f["name"] == _aus if _aus else "bereich" not in f)), None)
+        if _quelle is not None and _quelle["anteil"] > _anteil:
+            _quelle["anteil"] -= _anteil
+            _sp = D0["spannen"][_m]
+            _ber = {"S": [84.0, 100.0], "N": [_sp["N"][0] + 0.7 * (_sp["N"][1] - _sp["N"][0]), _sp["N"][1]],
+                    "F": [_sp["F"][0] + 0.6 * (_sp["F"][1] - _sp["F"][0]), _sp["F"][1]],
+                    "R": [_sp["R"][0] + 0.3 * (_sp["R"][1] - _sp["R"][0]), _sp["R"][0] + 0.7 * (_sp["R"][1] - _sp["R"][0])]}
+            E["A"]["fluegel/" + _m] = _alt + [{"name": _name, "anteil": _anteil, "richtung": {"W": 0, "R": 0, "S": 1, "F": 1, "N": 1}, "bereich": _ber}]
+            if _SPANNE_ERW: E["A"]["spannen/" + _m + "/S"] = [_lo, 100.0] + list(D0["spannen"][_m]["S"][2:])
+    _alt = _cp4.deepcopy(E["A"].get("fluegel/Drusen") or D0["fluegel"]["Drusen"])
+    _h = next((f for f in _alt if "bereich" not in f), None)
+    if _h is not None and _h["anteil"] > 0.12:
+        _h["anteil"] -= 0.12
+        E["A"]["fluegel/Drusen"] = _alt + [{"name": "Arabisch-Nationale", "anteil": 0.12, "richtung": {"W": -1, "R": 0, "S": -1, "F": -1, "N": -1},
+            "bereich": {"S": [-70, -10], "N": [-60, -10], "F": [-40, 0], "W": [-70, -40]}}]
 # 223 (Folgeauftrag 2 zu v24, Punkt 3, unkritisch, eingeschaltet, Entscheidung offen, Werte S). Fans des Programms von Zehut, ein kleiner
 # Flügel „Nationalliberale“ nahe an Zehut (national, wirtschaftsliberal, gegen religiösen Zwang) in den jüdischen Milieus außer den
 # Ultraorthodoxen, bei den Nationalreligiösen größer. Größe aus den Ortsdaten April 2019 (uebergabe/diag/echt/zehut_orte.py, 744
