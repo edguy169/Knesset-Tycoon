@@ -5,7 +5,7 @@
 | Was | Stand |
 | --- | --- |
 | Ausgang | Standard v307, Stand b180ffe |
-| Jetzt | Standard v314 (251 und 252 im Standard, feste Tests grün) |
+| Jetzt | Standard v320 (251, 252, 255 im Standard, feste Tests grün) |
 | Parallel | Prüfung Doc gegen Code durch einen zweiten Agenten, die Datei fasse ich nicht an, vor jedem Push git pull --rebase |
 | Nächste Nummer | doc_aenderungen 256, Fragen ab EZ, Problemliste ab 50 |
 
@@ -60,6 +60,22 @@ Gebaut hinter KT_AN=spitze_aemter, gemessen v316 (Standard v314 plus A).
 Gegenproben ohne Spiel (Listenbildung 2015, 200 Würfe, kern/listen.py). Vereinte Liste 200 von 200 mit und ohne A. Jüdisches Heim mit Tkuma 200 von 200 mit und ohne A, ohne A bekommt Tkuma in 48 Würfen die Spitze als Zugeständnis (echt führte Bennett), mit A nie. Zionistische Union (Awoda mit Hatnua) 200 von 200, die Rotation mit Livni entsteht in beiden Fällen nicht, weil Hatnua auch ohne Zugeständnis beitritt (Gegenangebote gibt es nur bei einem Nein). Das ist ein eigener Befund, Problemliste 49.
 
 Warum Blau-Weiß mit A seltener entsteht (Spur Lauf 10). Ohne A hat Yesh Atid für die Liste unter Gantz den Wert +2,2, mit A −4,9. Grund ist ein Widerspruch zwischen Doc und Code beim Ämtergewicht. Block 3 rechnete bisher nach der Tabelle Was die Typen tun (Überzeugter 0,5, Egoist für den Parteivorsitz 3). Die Formel aus 248 a in kern/politiker.py nimmt eine eigene Tabelle (Karrierist, Egoist, Strippenzieher 1,5, alle anderen 1) und rechnet beim Egoisten 1,5 mal 3, also 4,5. Lapid (Überzeugter) zahlt für die Spitze dadurch 19,7 statt 10, Gantz (Egoist) verlangt 90 statt 60. Berichtigt als 255 nach dem Doc, für 248 a und für A, Schalter KT_AUS=aemter_doc. Messung v320 (Standard mit 255) und v321 (mit 255 und A).
+
+v320, Standard mit 255 (feste Tests grün, damit neuer Standard v320).
+
+| Kennzahl | v314 | v320 |
+| --- | --- | --- |
+| Dauer s | 1229 | 1394 (fremde Last durch Spuren und Zeitmessung, nicht verwertbar) |
+| nicht im Band | 11 | 11 |
+| Regierung ohne Likud | 8 | 11 |
+| Likud 2022 und 2026 Mitte | 26,0 und 21,0 | 24,5 und 16,9 |
+| Liste Gantz mit Yesh Atid, erste gemeinsame | 28 | 29 |
+| Sa'ar eigene Partei | 12 | 17 |
+| Regev bleibt | 10 | 7 |
+| Danon bleibt | 12 | 7 |
+| eine arabische Liste an Wahl 3 und 4 | 6 und 4 | 11 und 11 |
+
+255 ist eine Berichtigung nach dem Doc und bleibt drin. Regev und Danon gehen öfter, weil Volkstribun und Karrierist ihre jetzige Partei mit Aufstieg anders gewichten als vorher (Regev Volkstribunin 0,5 statt 1, Danon Karrierist 2 statt 1,5). Der Likud fällt 2026 tiefer.
 
 ## Schritt 3, Punkt B, Vereinte Liste
 
