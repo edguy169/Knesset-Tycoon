@@ -179,6 +179,11 @@ def ereignis_listen(s):
     Vm = {p: max(0.05, v + 100 * s.zufall.gauss(0, _UM.fehler(v / 100, 1000))) for p, v in Valle.items()}
     V = {p: v for p, v in Vm.items() if Valle[p] >= 0.3}         # Parteien ohne nennenswerte Wähler verhandeln nicht (Ü)
     einstellen(s, V)
+    # 253. Chance zu regieren je Partei für den Wert der Spitze (wie 248 a)
+    B.CHANCE_REG.clear()
+    if B.SPITZE_AEMTER:
+        from . import politiker as _POc
+        for p in V: B.CHANCE_REG[p] = _POc._chance_reg(s, p)
     s.listen_staerke = dict(Vm)   # v338 (Abweichung 51) Stärke beim Abschluss für den Listenschlüssel
     alt = sys.argv; sys.argv = ["block3.py", "1"] + LI.REGELN
     vorher = getattr(s, "listen", None) or W._START_LISTEN

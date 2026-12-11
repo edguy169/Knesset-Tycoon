@@ -38,6 +38,20 @@ CH["Yesh Atid"] = dict(CH["Yesh Atid"], typ="Überzeugter")   # Startdaten im Do
 TYPGEW = {"Loyalist": (1, 1, 1), "Karrierist": (0.5, 2, 1), "Egoist": (0.5, 1.5, 1.5), "Überzeugter": (2, 0.5, 0.5),
           "Volkstribun": (1, 0.5, 2), "Strippenzieher": (1, 1.5, 1)}
 def tg(p, i): return TYPGEW[CH[p]["typ"]][i]
+# 253 (Folgeauftrag zu v31, Punkt A, von Pascal entschieden). Die Spitze einer gemeinsamen Liste hat denselben Wert wie bei Gründung,
+# Wechsel und Abspaltung nach 248 a. 20 mal Ämtergewicht (Egoist dreifach) mal min(1, erwartete Ämter), weiter mal Hürdenchance, für
+# Verlust und Gewinn gleich. Erwartete Ämter wie in 248 a, Sitze allein an 61 mal 10 Ressorts mal Chance zu regieren (vom Spiel beim
+# Ereignis Listen gesetzt, kern/politiker.py _chance_reg). Ohne Spiel (eigene Prüfungen von Block 3) zählt die Chance 1. Die Rotationen
+# (Spitze der Liste und Amt des MP) rechnen wie im Doc. Schalter KT_AUS=spitze_aemter, zur Einzelmessung KT_AN=spitze_aemter
+SPITZE_AEMTER = "spitze_aemter" in (__import__("os").environ.get("KT_AN") or "").split(",")
+CHANCE_REG = {}
+_AEMTERGEWICHT = {"Karrierist": 1.5, "Egoist": 1.5, "Strippenzieher": 1.5}   # wie kern/politiker.py AEMTERGEWICHT
+def spitze_w(x):
+    """Wert der Spitze für x ohne die Hürdenchance."""
+    if not SPITZE_AEMTER: return K('SPITZE', 20) * (3 if CH[x]["typ"] == "Egoist" else tg(x, 1))
+    al_ = sitze([[y] for y in P])[0].get((x,), 0.0)
+    a_ = al_ / 61 * 10 * CHANCE_REG.get(x, 1.0)
+    return 20 * _AEMTERGEWICHT.get(CH[x]["typ"], 1.0) * (3 if CH[x]["typ"] == "Egoist" else 1) * min(1.0, max(0.0, a_))
 NUR_KOSTEN = "--alt" not in sys.argv
 RANG_VOLL = "--rangkosten" not in sys.argv   # Nähe entscheidet, mit wem, aber nicht, ob (Vorschlag)   # Nähe macht nur billiger, ein Plus gibt es dort nicht (Vorschlag)
 SD = K('SD', 0.8)            # nur noch für alte Aufrufe, gerechnet wird mit sd(v)
@@ -327,7 +341,7 @@ def summe(p, L, fraktion, listen_rest, spitze=None, voll=False):
     if _LISTE_EIGEN and EIGEN and INH_FAKTOR == 1.0 and p != leiter and V[leiter] >= 2 * V[p]: s -= 0.5 * EIGEN.get(p, 0.0)   # nicht bei Anschluss und Fusion, dort zählt sie schon
     # Spitze
     if leiter != p:
-        s -= K('SPITZE', 20) * (1 - pfall(v_allein, p)) * (3 if CH[p]["typ"] == "Egoist" else tg(p, 1))
+        s -= (spitze_w(p) * (1 - pfall(v_allein, p))) if SPITZE_AEMTER else K('SPITZE', 20) * (1 - pfall(v_allein, p)) * (3 if CH[p]["typ"] == "Egoist" else tg(p, 1))
     elif fraktion and FRAKTIONSWERT:
         # Vorschlag v11, kein Rang, der Chef zählt die Sitze der Partner in seiner Fraktion halb (S),
         # mit --nurnaehe nur bei Nähe zu allen Partnern (Kraft bündeln wie beim Auslöser Nähe)
@@ -637,7 +651,7 @@ def ereignis(seed, log=False):
                         ws = {x: summe(x, S, fr, None, voll=True) for x in S}
                         if min(ws.values()) < 0: continue
                         fu = max(S, key=lambda y: V[y])
-                        sp_ = {x: (K('SPITZE', 20) * (1 - pfall(gs)) * (3 if CH[x]["typ"] == "Egoist" else tg(x, 1)) if (x == fu and x != kopf_a) else 0.0) for x in S}
+                        sp_ = {x: ((spitze_w(x) * (1 - pfall(gs)) if SPITZE_AEMTER else K('SPITZE', 20) * (1 - pfall(gs)) * (3 if CH[x]["typ"] == "Egoist" else tg(x, 1))) if (x == fu and x != kopf_a) else 0.0) for x in S}
                         # Die Teilliste ist nur dann eine Rückfallposition, wenn jedes ihrer Mitglieder mit ihr mindestens so gut
                         # fährt wie mit der alten Liste, sonst kommt sie nicht zustande (v97 ohne diese Bedingung, fast jede Liste zerbrach)
                         if any(ws[x] + sp_[x] < w[x] for x in S): continue
@@ -732,14 +746,15 @@ def ereignis(seed, log=False):
                             # Rotation im Amt des Ministerpräsidenten, wer sie gibt, verliert dasselbe
                             opts.append((20 * chance_r * gw(x), "rot_mp", leiter, 20 * chance_r * gw(leiter)))
                         if x != leiter and "spitze" not in erhalten:
-                            k_sp = 20 * (1 - pfall(V[leiter], leiter)) * gw(leiter)
-                            g_sp = K('SPITZE', 20) * (1 - pfall(V[x], x)) * gw(x)
+                            k_sp_rot = 20 * (1 - pfall(V[leiter], leiter)) * gw(leiter)   # Rotation der Spitze wie im Doc
+                            k_sp = spitze_w(leiter) * (1 - pfall(V[leiter], leiter)) if SPITZE_AEMTER else k_sp_rot
+                            g_sp = spitze_w(x) * (1 - pfall(V[x], x)) if SPITZE_AEMTER else K('SPITZE', 20) * (1 - pfall(V[x], x)) * gw(x)
                             if _PLATZ1:   # Frage EH, mit der Spitze wechselt auch der Wert von Platz 1
                                 vx_ = listenstimmen(list(neu))[0]; c1_l = prang(vx_, [V[z] for z in P if z not in neu])[0]
                                 g_sp += max(0.0, c1_l - prang(V[x], [V[z] for z in P if z != x])[0]) * K('SPITZE', 20) * gw(x)
                                 k_sp += max(0.0, c1_l - prang(V[leiter], [V[z] for z in P if z != leiter])[0]) * K('SPITZE', 20) * gw(leiter)
                             opts.append((g_sp, "spitze", leiter, k_sp))
-                            if "rot_spitze" not in erhalten: opts.append((0.4 * K('SPITZE', 20) * (1 - pfall(V[x], x)) * gw(x), "rot_spitze", leiter, 0.4 * k_sp))
+                            if "rot_spitze" not in erhalten: opts.append((0.4 * K('SPITZE', 20) * (1 - pfall(V[x], x)) * gw(x), "rot_spitze", leiter, 0.4 * k_sp_rot))
                         if "form" not in erhalten:
                             d_x = summe(x, neu, not fr, None) - summe(x, neu, fr, None); d_k = summe(kopf, neu, not fr, None) - summe(kopf, neu, fr, None)
                             if d_x > 0: opts.append((d_x, "form", kopf, max(0.0, -d_k)))
