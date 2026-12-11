@@ -5,9 +5,9 @@
 | Was | Stand |
 | --- | --- |
 | Ausgang | Standard v327, Stand 02f4145 |
-| Jetzt | Standard v341 (258 bis 263, Pause Sa'ar), Dauer 908 s, feste Tests grün, 8 außerhalb des Bands |
+| Jetzt | Standard v346 (258 bis 268, Pause Sa'ar), feste Tests grün, 9 außerhalb des Bands, Dauer ohne Last noch zu messen |
 | Parallel | Prüfung Doc gegen Code durch einen zweiten Agenten, die Datei fasse ich nicht an, vor jedem Push git pull --rebase |
-| Nächste Nummer | doc_aenderungen 264, Fragen ab FM, Problemliste ab 58 |
+| Nächste Nummer | doc_aenderungen 269, Fragen ab FN, Problemliste ab 59 |
 | Schalter für Vorschläge | KT_AN=ueberlaeufer (FE), amt_entzug (FI), ki_nation_arab (FD), KT_PARTNER_GROLL (Eichung, Standard 1,0), KT_AUS=pause (FL, im Standard) |
 
 ## Entscheidungen aus dem Folgeauftrag, umgesetzt
@@ -316,6 +316,24 @@ Messung v342 (v341 plus 264, 265, 266, ohne 267 und 268)
 | Likud Mitte 2019b / 2020 (10 %) | 27,0 / 25,0 (17,5 / 16,0) | 27,0 / 26,0 (21,5 / 18,5) |
 
 Neu außerhalb sind 2019a und 2019b likud (10 %-Wert zu hoch oder Mitte zu tief), 2022 rechts (58 statt 64) und haredim. Ra'am bleibt jetzt bei etwa 22 % statt auf 13 zu fallen, Ta'al wird nicht stärker (Ziel um 43 % Anfang 2019), der Bruch kommt nicht von selbst. Otzma wächst über die Listen, die eigene Stärke kaum. Einzelmessungen v343 (ohne 264) und v344 (ohne 266) laufen, ebenso v346 (alles zusammen mit 267, 268) und v345 (dazu FM und Bühne).
+
+Messung v346 (neuer Standard, v341 plus 264 bis 268)
+
+| Wert | v341 | v342 | v346 |
+| --- | --- | --- | --- |
+| Dauer | 908 s | 972 s | 966 s (Last durch Auswertung) |
+| nicht im Band | 8 | 11 | 9 |
+| Likud Mitte 2019a / 2022 / 2026 | 28,0 / 27,5 / 26,0 | 28,0 / 27,5 / 22,4 | 29,0 / 30,0 / 27,0 |
+| Rotation | 4 | 5 | 3 (NEIN) |
+| Regierung ohne Likud | 7 | 6 | 1 (NEIN) |
+| Startleute des Likud, die gehen, je Lauf | 6,42 | | 5,39 |
+| Regev, Danon, Ya'alon, Sa'ar (Läufe) | 17, 10, 12, 21 | | 19, 3, 16, 20 |
+| Listen mit Otzma 2022 / 2026 (ohne Sitz) | 4,4 / 6,3 (14, 10) | 6,2 / 9,1 (13, 9) | 6,2 / 6,9 (8, 9) |
+| Otzma eigene Stärke 2022 / 2026 | 0,8 / 1,3 % | 1,1 / 1,2 % | 1,6 / 1,8 % |
+| Ra'am an den vier 2021 / 2022 | 13 / 13 % | 23 / 23 % | 23 / 20 % |
+| Ta'al an den vier 2019 / 2022 | 26 / 28 % | 25 / 26 % | 27 / 33 % |
+
+Feste Tests grün (12). Außerhalb 2019a, 2019b, 2021, 2022, 2026 arabisch, 2019a und 2020 likud, 2019b und 2022 haredim. Kritisch, mit 268 regiert der Likud fast immer (Regierung ohne Likud 1 von 36, echt 2021 eine). Das kam vorher vor allem aus dem Zerfall des Likud, nicht aus einem Patt (Punkt D). Regev geht weiter in 19 Läufen, beim Abgang liegt ihr Groll beim Chef (57 bis 100), 31 % davon aus Ämtern (übergangen). Sie bekommt keines der 10 Ressorts, echt war sie Kulturministerin. Messung mit dem Vorschlag ES a (Minister ohne eines der 10 Ressorts, KT_AN=minister_rest) eingereiht (v347).
 
 ## Fragen an Pascal
 
