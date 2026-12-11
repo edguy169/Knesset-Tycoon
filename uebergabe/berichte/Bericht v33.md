@@ -5,8 +5,10 @@
 | Was | Stand |
 | --- | --- |
 | Ausgang | Standard v327, Stand 02f4145 |
+| Jetzt | Standard v341 (258 bis 263, Pause Sa'ar), Dauer 908 s, feste Tests grün, 8 außerhalb des Bands |
 | Parallel | Prüfung Doc gegen Code durch einen zweiten Agenten, die Datei fasse ich nicht an, vor jedem Push git pull --rebase |
-| Nächste Nummer | doc_aenderungen 262, Fragen ab FE, Problemliste ab 53 |
+| Nächste Nummer | doc_aenderungen 264, Fragen ab FM, Problemliste ab 58 |
+| Schalter für Vorschläge | KT_AN=ueberlaeufer (FE), amt_entzug (FI), ki_nation_arab (FD), KT_PARTNER_GROLL (Eichung, Standard 1,0), KT_AUS=pause (FL, im Standard) |
 
 ## Entscheidungen aus dem Folgeauftrag, umgesetzt
 
