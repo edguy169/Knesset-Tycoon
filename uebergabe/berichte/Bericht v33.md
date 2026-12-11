@@ -388,6 +388,33 @@ Feste Tests grün (12). Außerhalb 2019a, 2019b, 2021, 2022, 2026 arabisch, 2019
 | ES a | ja, als kleine Ministerien mit eigenen Gesetzen (Punkt B) | v347 (alte Form, Minister ohne Ressort) zur Einordnung, Regev geht in 17 statt 19 Läufen, Startleute des Likud vor 2019 54 statt 72, 8 außerhalb des Bands, Regierung ohne Likud 3 |
 | Übergangen | bleibt wie im Doc | keine Änderung |
 
+## Nachtrag 4, Punkt A, radikale Flügel (269, 270)
+
+Gebaut wie im Auftrag, mit einer Abweichung (Frage FO). Die Spanne zu erweitern brach die Startwahl, Yachad kam auf 3,6 % und war mit Ausgangswert −10,8 nicht zu eichen, weil mit der Spanne die Lage der Kandidaten („einer von uns“) wandert. Deshalb liegen die radikalen Flügel wie die Gegenflügel aus 173 in Punkten der Achse jenseits der Spanne. Mit Flügeln in Punkten ist die Startwahl genau (feste Prüfungen test_wahl_2015 und test_richtung grün).
+
+| Milieu | Flügel | Anteil | Quelle |
+| --- | --- | --- | --- |
+| Traditionelle | Radikale Rechte, Sicherheit +84 bis +100, Nation oberes Drittel, Ordnung, Religion Mitte | 8 % aus dem Nationalen Flügel | IDI, Traditionelle für Religiöser Zionismus mit Otzma 2021 4 %, 2022 14 % |
+| Säkulare Peripherie | Säkulare Radikale Rechte, gleiche Lage | 3 % | nur 5 % der Wähler von Religiöser Zionismus 2021 säkular, Otzma vor allem junge Männer aus der Peripherie (Jewish Insider) |
+| Drusen | Arabisch-Nationale, Sicherheit −70 bis −10, Nation −60 bis −10, Sozialstaat | 12 % | IDI, Vereinte Liste bei den Drusen April 2019 11,4 %, September 2019 21,1 % |
+| Ultraorthodoxe | nur geprüft | | getragen von Kompromisslosen (12 %) und Boykott (8 %), Proteste nach dem Doc mit Neigung 1, Vorbild Jerusalem-Fraktion. Kein Vorschlag nötig |
+
+270, eine Regel für alle Flügel. Flügel in Punkten (173, 266, 269) hatten beim Verschieben mit der Stimmung die Lage 0 und wuchsen nie. Jetzt zählt die Mitte ihres Bereichs gegen die Mitte der Spanne, auf −1 bis 1 begrenzt.
+
+Messung v350 (Standard v346 plus 269 und 270)
+
+| Wert | v346 | v350 | echt |
+| --- | --- | --- | --- |
+| Listen mit Otzma 2019a / 2021 / 2022 / 2026, Sitze (ohne Sitz) | 2,0 / 4,1 / 6,2 / 6,9 (21, 15, 8, 9) | 4,9 / 7,7 / 8,2 / 6,8 (8, 2, 1, 10) | 0 (Liste ohne Otzma-Sitz) / 1 / 6 von 14 / 8 bis 9 |
+| Otzma eigene Stärke 2021 / 2022 | 0,9 / 1,6 % | 1,9 / 1,3 % | 2022 um 5 % |
+| Liste mit Otzma bei den Traditionellen 2019 / 2021 / 2022 | 0 / 1,6 / 0,8 % | 3,9 / 5,2 / 5,0 % | 2021 4 %, 2022 14 % |
+| Drusen für Hadash, Balad, Vereinte Liste 2015 / 2016 / 2019 | 6,8 / 7,2 / 11,6 % | 9,4 / 20,5 / 14,2 % | April 2019 11,4, September 2019 21,1 % |
+| Likud Mitte 2019a / 2022 / 2026 | 29,0 / 30,0 / 27,0 | 26,0 / 25,0 / 22,5 | 35 / 32 / 27 |
+| nicht im Band | 9 | 12 | |
+| Dauer | 966 s | 1097 s (Last durch meine Auswertung) | unter 1200 |
+
+Befund. Otzma kommt jetzt bei den Traditionellen an, aber zu früh und zu gleichmäßig (2019 schon 3,9 %, 2022 nur 5 statt 14 %), und der Likud verliert 2022 zu viel (25 statt Band). Der Flügel startet zu groß und wächst kaum. Messung mit dem Wert von 2021 als Start (Traditionelle 4 %, Peripherie 1,5 %) läuft (v354), danach FM und Bühne darauf (v352).
+
 ## Fragen an Pascal
 
 | Nr | Frage | Worum es im Spiel geht | Vorschlag |
@@ -401,6 +428,7 @@ Feste Tests grün (12). Außerhalb 2019a, 2019b, 2021, 2022, 2026 arabisch, 2019
 | FL | Pause von der Politik als Sperre bis zur Rückkehr (Sa'ar bis 3. April 2017)? | ohne sie geht Sa'ar nach 262 schon 2015, echt war er nicht auf der Liste | ja, im Kandidaten v341, Schalter KT_AUS=pause |
 | FM | Sollen Unruhen zwischen arabischen und jüdischen Milieus auf die Stimmung wirken wie ein mittlerer Anschlag? | Doc kennt bei Unruhen keine Wirkung auf Stimmung und Wichtigkeit, Mai 2021 verschob die Rechte | gemessen v345, keine Wirkung auf Otzma, Empfehlung nein |
 | FN (entschieden nein) | Soll Otzma bei Sicherheit von +100 abrücken oder die Spanne der Traditionellen bei Sicherheit wachsen können, damit Otzma dort mehr als die Kompromisslosen am Rand erreicht? | Religion bremst nach 264 kaum, Unruhen und Bühne wirken nicht (v345), das Doc hält Otzma mit +100 bewusst knapp außerhalb der Spanne | Gegenprobe zuerst als Messung, Otzma bei Sicherheit +90 hinter Schalter, entscheiden danach |
+| FO | Spanne erweitern oder radikale Flügel in Punkten jenseits der Spanne? | erweiterte Spanne bricht die Startwahl (Yachad 3,6 % nicht eichbar), weil die Lage der Kandidaten an der Spanne hängt | Flügel in Punkten wie 173 (gebaut), die Spanne bleibt. Alternative wäre, die Lage der Kandidaten an der Spanne von 2015 zu messen, das wäre eine neue Regel |
 | FG | Woran soll Kulanu bis April 2019 auf 4 Sitze fallen? | Haftung und Ministerbilanz sind nach dem Doc klein, die Wähler finden bei Gantz kein Kerninteresse der Peripherie | beantwortet (Nachtrag 3), siehe 265. Berichtigung, Religion −50 lag nicht außerhalb der Spanne der Peripherie (−60 bis −10), es fehlen Nation und Freiheit |
 | FH | Soll innerer Streit Wähler kosten (Problemliste 52)? | Doc kennt nur den Verdruss beim Zerfall einer Liste, Belege zeigen deutliche Verluste geteilter Parteien | Wert Streit je Partei wie in Punkt E c, erst bauen, wenn der Likud nicht mehr zu viele Leute verliert |
 | FF | Levin und Hotovely auf prinzipientreu? | Beide sind kompromisslos in den Daten, ohne Beleg für einen Austritt oder eine Abstimmung gegen die Partei | Ja |
