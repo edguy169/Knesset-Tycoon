@@ -75,7 +75,7 @@ v320, Standard mit 255 (feste Tests grün, damit neuer Standard v320).
 | Danon bleibt | 12 | 7 |
 | eine arabische Liste an Wahl 3 und 4 | 6 und 4 | 11 und 11 |
 
-255 ist eine Berichtigung nach dem Doc und bleibt drin. Regev und Danon gehen öfter, weil Volkstribun und Karrierist ihre jetzige Partei mit Aufstieg anders gewichten als vorher (Regev Volkstribunin 0,5 statt 1, Danon Karrierist 2 statt 1,5). Der Likud fällt 2026 tiefer.
+255 ist eine Berichtigung nach dem Doc und bleibt drin. 255 ändert für beide das Gewicht der Spitze (Regev Volkstribunin 0,5 statt 1, Danon Egoist 3 statt 4,5), warum sie öfter gehen, ist noch nicht gespurt. Der Likud fällt 2026 tiefer.
 
 ## Schritt 3, Punkt B, Vereinte Liste
 
