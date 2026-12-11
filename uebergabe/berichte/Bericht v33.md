@@ -145,6 +145,30 @@ Kulanu April 2019 Mitte 8 Sitze (echt 4), rechts mit Kulanu ab 61 in 31 von 36 L
 
 Warum die Wähler von Kulanu nicht zu Gantz gehen (Nutzen Ende 2018, Lauf 1, Peripherie pragmatisch). Gantz liegt in der Nähe vorn (−0,15 gegen Kulanu −0,28), hat aber beim Kerninteresse 0 gegen 0,30. Nach der Regel für neue Parteien (Doc, Haltung neuer Parteien) übernimmt er nur die Kerninteressen seiner Zielmilieus, das ist allein das Säkulare Zentrum. Wohnungsbau und Zuweisungen der Peripherie bleiben bei ihm neutral (Wirtschaft +10, innerhalb der Toleranz von 10). Echt warb Blau-Weiß breit. Das ist kein Fehler im Code. Frage FG.
 
+## Punkt E a, Tibi und Ra'am (Problemliste 51, v331, 36 Läufe)
+
+Anteil an der Stärke der vier arabischen Parteien bei Listenereignissen (Median).
+
+| Jahr | Ta'al | Ra'am | Ereignisse |
+| --- | --- | --- | --- |
+| 2015 | 15 % | 18 % | 4 |
+| 2018 | 23 % | 21 % | 3 |
+| 2019 | 26 % | 16 % | 32 |
+| 2021 | 25 % | 13 % | 12 |
+| 2026 | 28 % | 10 % | 27 |
+
+Echt (Quellen im Netz, Januar 2019). Nach dem Austritt sahen Umfragen Ta'al allein bei etwa sechs Sitzen, rund 43 % der arabischen Stimmen gegen 38 % für den Rest der Liste (Middle East Monitor nach Umfrage), 47 % wollten Tibi an der Spitze, nur 20 % Odeh (Jerusalem Post). Ra'am kam 2021 allein auf 4 Sitze, 2022 auf 5, also etwa 40 % der arabischen Sitze.
+
+Befund. Tibi wächst in die richtige Richtung (15 auf 26 %), bleibt aber bei gut der Hälfte des echten Gewichts. Das reicht im Streit um die Plätze nicht für den Bruch. Ra'am schrumpft im Spiel von 18 auf 10 %, echt stieg es. Ra'am 2021 hängt damit nicht nur am Patt, sondern auch an seiner eigenen Stärke. Ursache noch nicht zerlegt (nächster Schritt mit partei_zerlegung.py für Ta'al und Ra'am 2015 bis 2019, Milieu Arabische Muslime konservativ und Beduinen).
+
+## Punkt E c, Streit kostet Wähler (Problemliste 52)
+
+Doc geprüft. Innerer Streit wirkt nur über den Verdruss, wenn eine gemeinsame Liste zerfällt (Beteiligung des Milieus, Doc Verdruss, Zeile Zerfall). Eine Herausforderung, offener Groll gegen den Chef oder Austritte kosten die Partei selbst keine Wähler. Das ist eine Lücke.
+
+Belege. Lehrer, Stöckle und Juhl 2024 (Experiment in Deutschland) messen offenen Streit auf dem Parteitag mit −14,7 Punkten Wahlwahrscheinlichkeit, uneinheitliches Abstimmen im Parlament mit −5,7, Kritik am Chef aus Flügeln mit −1,8. Zum Vergleich kostet eine Einheit ideologischer Abstand 10,3. Beim Vorbild Statesman habe ich die Regel zur Geschlossenheit nicht gefunden (Devlogs nennen Fraktionen und Disziplin), deshalb kein Wert von dort.
+
+Vorschlag (nicht gebaut, Frage FH). Jede Partei bekommt einen Wert Streit 0 bis 100. Herausforderung +30, Austritt einer bekannten Person (Bekanntheit ab 50) +15, Abspaltung +40, Abbau halbiert in 6 Monaten. Nutzen der Partei bei allen Wählern minus 0,3 mal Streit durch 100, gemessen in Einheiten der Nähe (bei 40 Streit also etwa ein Achtel des Experimentwerts für offenen Streit, weil das Experiment eine einzelne Entscheidung zeigt). Gegenprobe Awoda 2015 bis 2019, Herzog abgewählt 2017, Gabbay bricht im Januar 2019 öffentlich mit Livni, Awoda fällt von 24 auf 6 Sitze. Risiko, der Likud verliert im Spiel schon zu viele Leute, der Streit würde das verstärken, solange 53 und 54 offen sind. Deshalb erst nach B.
+
 ## Fragen an Pascal
 
 | Nr | Frage | Worum es im Spiel geht | Vorschlag |
@@ -153,4 +177,5 @@ Warum die Wähler von Kulanu nicht zu Gantz gehen (Nutzen Ende 2018, Lauf 1, Per
 | FD | Ist das Nationalstaatsgesetz auch Kerninteresse der arabischen Bürger (dagegen)? | Dann bekommt der Likud dort Gegnerschaft und setzt es auf Platz 2 seiner Prioritäten wie in der Prüfliste. Das Doc nennt den Generalstreik der arabischen Bürger 2018 | Ja, als Datum im Doc ergänzen. Gemessen v330, beschlossen in 22 statt 11 Läufen. Das Wählermodell behält vorerst seine Kerninteressen, das wäre ein zweiter Schritt mit neuer Eichung des Startbilds |
 | FE | Soll das Spiel das Gesetz gegen Überläufer kennen? | Wer als Abgeordneter allein seine Fraktion verlässt (nicht mit einem Drittel), darf in der Legislatur nicht Minister werden und bei der nächsten Wahl nicht auf der Liste einer Partei mit Sitzen antreten. Im Spiel werben andere Parteien Likud-Leute mit einem sofortigen Amt ab, 2015 schon 43 mal in 36 Läufen, echt nie | Ja, als neue Regel hinter Schalter. Ein Angebot Amt sofort an ein Mitglied einer anderen Fraktion entfällt, Eintritt in eine Partei mit Sitzen erst nach der nächsten Wahl, Gründung einer eigenen Partei bleibt möglich |
 | FG | Woran soll Kulanu bis April 2019 auf 4 Sitze fallen? | Haftung und Ministerbilanz sind nach dem Doc klein, die Wähler finden bei Gantz kein Kerninteresse der Peripherie | Die Lage von Gantz auf den Achsen prüfen (Religion −50 liegt außerhalb der Spanne der Peripherie, deshalb nur ein Zielmilieu). Steht er echt näher an der Mitte, ist das eine Datenfrage. Kein neuer Mechanismus |
+| FH | Soll innerer Streit Wähler kosten (Problemliste 52)? | Doc kennt nur den Verdruss beim Zerfall einer Liste, Belege zeigen deutliche Verluste geteilter Parteien | Wert Streit je Partei wie in Punkt E c, erst bauen, wenn der Likud nicht mehr zu viele Leute verliert |
 | FF | Levin und Hotovely auf prinzipientreu? | Beide sind kompromisslos in den Daten, ohne Beleg für einen Austritt oder eine Abstimmung gegen die Partei | Ja |
