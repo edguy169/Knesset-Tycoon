@@ -396,6 +396,11 @@ def abstimmen(s):
         from . import politiker
         dafuer = [f] + [q for q, (c, v) in fa.items() if c in ("grün", "orange")] + [q for q, x in aussen.items() if x == "ja"]
         politiker.entscheidung(s, g, vorher, dafuer)
+        from . import spiel as _SPk
+        if _SPk.KI_STIMME and g in GZ.A.KI_MIL:   # 254, Abstimmungsverhalten bei Kerninteressen
+            for q_ in [x for x in _V.F if _V.SITZE.get(x)]:
+                for p_ in _V.MITGLIEDER.get(q_, [_V.HAUPT.get(q_)]):
+                    if p_: _SPk.KI_STIMMEN[(g, p_)] = (d if q_ in dafuer else -d, s.datum)
         from . import finanzen as _FI   # v338 (Lücke 43) Enttäuschung der Mitglieder der Parteien, die dafür stimmten
         for q in dafuer:
             for p_ in _V.MITGLIEDER.get(q, [_V.HAUPT.get(q)]):

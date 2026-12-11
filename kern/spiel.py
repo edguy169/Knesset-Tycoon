@@ -10,18 +10,32 @@ from . import waehler, wahl, regierung, koalition, milieus, politiker, land, ere
 MODELL_KI = {"Richterwahl durch die Mehrheit, Überstimmung von Urteilen": "Richterwahl und Gerichte",
              "Baubudget für Gemeinden im Westjordanland": "Baubudget für Gemeinden in Judäa und Samaria",
              "Konversion nur über das Oberrabbinat": "Konversion"}
+# 254 (Folgeauftrag zu v31, Punkt C, von Pascal entschieden, Dauer S). Wer für ein Gesetz stimmt, das ein Kerninteresse eines Milieus
+# berührt, hat danach in den Augen dieses Milieus die Haltung „dafür“, wer dagegen stimmt, „dagegen“, für alle Parteien und alle
+# Kerninteressen. Das Abstimmungsverhalten zählt anfangs ganz und klingt wie das Gedächtnis zwischen den Parteien mit einer
+# Halbwertszeit von 2 Jahren zur Haltung aus der Position zurück (kern/gedaechtnis.py, Doc Gedächtnis). Vorbild Kulanu und das
+# Nationalstaatsgesetz 2018, bei den Drusen von 18,8 auf 7,8 %. Gesetzt in kern/koalition.py beim Beschluss. Schalter KT_AUS=ki_stimme
+KI_STIMME = "ki_stimme" in AN   # Einzelmessung, danach Standard mit KT_AUS=ki_stimme
+KI_STIMMEN = {}   # (Gesetz, Partei) -> (Stimme −1 oder +1, Datum)
+_S_AKT = [None]
 def _ki_haltung(name, p):
     import sys as _s
     A_ = _s.modules["abgeleitet"]
     g = MODELL_KI.get(name, name)
     if g not in A_.KI_MIL or p not in A_.POS: return None
-    return float(A_.haltung(p, g) * A_.KI_MIL[g][1])
+    h = float(A_.haltung(p, g))
+    st_ = KI_STIMMEN.get((g, p)) if KI_STIMME else None
+    if st_ is not None and _S_AKT[0] is not None:
+        w_ = 0.5 ** (max(0, (_S_AKT[0].datum - st_[1]).days) / 730.0)
+        h = w_ * st_[0] + (1 - w_) * h
+    return float(h * A_.KI_MIL[g][1])
 
 def neues_spiel(startwert=0):
     """Szenario 2015, Start Anfang Januar, Knessetwahl am 17. März (Szenario 2015)."""
     import kern.modell as _MMk; _MMk.KI_HALTUNG = _ki_haltung
+    KI_STIMMEN.clear()
     from . import reset; reset.zuruecksetzen()
-    s = Spielstand(datum=datetime.date(2015, 1, 5), startwert=startwert)
+    s = Spielstand(datum=datetime.date(2015, 1, 5), startwert=startwert); _S_AKT[0] = s
     s.termine["knesset"] = datetime.date(2015, 3, 17)
     s.regierung = {"kopf": "Likud", "koalition": ("Likud", "YB", "JH"), "uebergang": True}
     s.erledigt = {"Berufsarmee": -1}; milieus.neu(s); from . import verhaeltnisse; verhaeltnisse.neu(s); s.umfragen = []; politiker.neu(s); land.neu(s); land._bev_faktor(s); bevoelkerung.neu(s); kommunal.neu(s); rotelinien.neu(s); themen.neu(s)

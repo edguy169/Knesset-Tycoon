@@ -160,8 +160,15 @@ def ausschluss(p, andere):
 MODELL_FAKTOR = None; _MF = {}
 _LISTE_MODELL = "liste_modell" not in (_os.environ.get("KT_AUS") or "").split(",")   # 213 im Standard (Entscheidung DM), aus nur mit KT_AUS=liste_modell
 _LISTE_EIGEN = "liste_eigen" in (_os.environ.get("KT_AN") or "").split(","); EIGEN = {}   # Frage DO, Wert der Eigenständigkeit je Partei (setzt kern/listenereignis.py)
+# Vorschlag zu Punkt B a (Bericht v32, Entscheidung offen, KT_AN=verdruss_einfach). Seit 226 rechnet das Spiel den Verdruss einer
+# Aufstellung im Wählermodell (kern/listenereignis.py _beteiligung_wie, auch in der Umfrage aller Parteien getrennt). Der alte Faktor
+# auf die Stimmen (Lücke 273) kommt hier noch einmal oben drauf, der Verdruss zählt doppelt. Mit dem Schalter nur noch einmal, im Modell
+_VERDRUSS_EINFACH = "verdruss_einfach" in (_osv.environ.get("KT_AN") or "").split(",")
+def _vf(L):
+    if _VERDRUSS_EINFACH and _LISTE_MODELL and MODELL_FAKTOR is not None: return 1.0
+    return _verdruss_faktor(L)
 def listenstimmen(L):
-    if len(L) == 1: v = V[L[0]] * _verdruss_faktor(L); return v, {L[0]: v}
+    if len(L) == 1: v = V[L[0]] * _vf(L); return v, {L[0]: v}
     eig = {p: V[p] * (1 - K('LISTE_AERGER', 2) * abneigung(p, [q for q in L if q != p])) * (1 - ausschluss(p, [q for q in L if q != p])) for p in L}   # auf einer Liste doppelt (S)
     if _LISTE_MODELL and MODELL_FAKTOR is not None:
         k_ = tuple(sorted(L))
@@ -172,7 +179,7 @@ def listenstimmen(L):
         if r_ is not None and se > 0:
             f_ = r_ * sum(V[p] for p in L) / se
             eig = {p: e * f_ for p, e in eig.items()}
-    ges = sum(eig.values()) * _verdruss_faktor(L)
+    ges = sum(eig.values()) * _vf(L)
     return ges, eig
 
 # 240 Das Ereignis Listen liegt jetzt 7 Wochen vor der Wahl, im Wahlkampf (Stichtag 14 Wochen). Die Umfrage zeigt den Bonus für das Amt

@@ -129,6 +129,7 @@ def grenze_partei(pt):
 # summierte sich der Groll (Lauf 1, Erweiterung Oktober 2015, Regev und Danon Groll 100). Jetzt gilt der volle Groll nur bei der
 # Bildung einer Regierung, sonst nur für den, der sein Amt verliert. Schalter KT_AN=uebergangen_neu (nach Messung Standard)
 _UEBERG_NEU = "uebergangen_neu" not in _AUS   # Standard seit Bericht v30, Messschalter KT_AUS=uebergangen_neu
+PLAETZE_GEWICHT = "plaetze_gewicht" in _AN   # Vorschlag EW (Bericht v32)
 def aemter(s, neu=False):
     _amt_alt = {p["name"]: p.get("amt") for p in s.politiker if p.get("amt") and p.get("status") == "aktiv"}
     # Folgeauftrag zu v16, AB (Vorschlag, Entscheidung offen). Fortführung, wer ein Ressort hält, behält es, solange seine Fraktion es
@@ -190,6 +191,14 @@ def aemter(s, neu=False):
         # erwarteten Plätze und ist nicht übergangen. Der Rang der übrigen zählt ab dem ersten freien Platz, die Erwartung deshalb ohne
         # die behaltenen. Schalter KT_AUS=platz_fortf
         if "platz_fortf" not in _AUS: n_erw -= _behalten
+        # Vorschlag EW (Bericht v32, Punkt E, Entscheidung offen, KT_AN=plaetze_gewicht, S). Leere Plätze zählen nur, wenn die Partei
+        # weniger Gewicht bekommen hat, als ihr nach Sitzanteil zusteht (wie das Standardangebot in Block 1, Sitzanteil mal Topf, die
+        # Partei des Ministerpräsidenten mit dem Amt als 4). Der Likud 2015 hat 3 der 10 Ressorts, aber die schweren (Verteidigung 3,
+        # Außen 3, Bau 2) und das Amt, zusammen 12 bei 11,8 erwartet. Dann ist niemand übergangen, nur weil das Spiel 10 Ressorts hat
+        if PLAETZE_GEWICHT and n_erw > len(ress):
+            erh_ = sum(A.GEWICHT.get(r, 0) for r, h in halter.items() if h == f) + ((_V.KOPFG or 0) if f == koal[0] else 0)
+            soll_ = sz.get(f, 0) / ges * (_V.TOPF if _V.KOPFG is not None else 20)
+            if erh_ >= soll_ - 1: n_erw = len(ress)
         # v338 (Abweichung 62) Zusagen aus der Anwerbung werden zuerst erfüllt, wer dafür nach hinten rückt, kann übergangen sein
         zus0 = {z["person"] for z in getattr(s, "zusagen", []) if z.get("art") in ("Amt", "Ministeramt") and z.get("partner") == _V.HAUPT.get(f)}
         if zus0: rang = [p for p in rang if p["name"] in zus0] + [p for p in rang if p["name"] not in zus0]
