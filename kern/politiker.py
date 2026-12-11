@@ -129,6 +129,8 @@ def grenze_partei(pt):
 # summierte sich der Groll (Lauf 1, Erweiterung Oktober 2015, Regev und Danon Groll 100). Jetzt gilt der volle Groll nur bei der
 # Bildung einer Regierung, sonst nur für den, der sein Amt verliert. Schalter KT_AN=uebergangen_neu (nach Messung Standard)
 _UEBERG_NEU = "uebergangen_neu" not in _AUS   # Standard seit Bericht v30, Messschalter KT_AUS=uebergangen_neu
+POSTEN_EXTRA = "posten_extra" in _AN   # Vorschlag ET
+POSTEN = ("Knessetsprecher", "Ausschussvorsitz", "UN-Botschafter")
 def aemter(s, neu=False):
     _amt_alt = {p["name"]: p.get("amt") for p in s.politiker if p.get("amt") and p.get("status") == "aktiv"}
     # Folgeauftrag zu v16, AB (Vorschlag, Entscheidung offen). Fortführung, wer ein Ressort hält, behält es, solange seine Fraktion es
@@ -137,7 +139,7 @@ def aemter(s, neu=False):
     # 7. Dezember 2026), Schalter KT_AUS=fortfuehrung nur zum Vergleich
     _vorher = {} if "fortfuehrung" in _AUS else {p["amt"]: p for p in s.politiker if p.get("amt") and p.get("status") == "aktiv"}
     for p in s.politiker:
-        if p["amt"] not in ("Bürgermeister", "Staatspräsident", "Vize-Bürgermeister", "Vorsitz Regionalrat"): p["amt"] = None
+        if p["amt"] not in ("Bürgermeister", "Staatspräsident", "Vize-Bürgermeister", "Vorsitz Regionalrat") and not (POSTEN_EXTRA and p["amt"] in POSTEN): p["amt"] = None
     koal = s.regierung.get("koalition") or (); halter = s.regierung.get("ressorts") or {}
     sz = {FRAKTION_DER_LISTE[L]: n for L, n in s.sitze.items() if L in FRAKTION_DER_LISTE}
     ges = sum(sz.get(f, 0) for f in koal) or 1
@@ -198,8 +200,23 @@ def aemter(s, neu=False):
             q = bedarf(s, _V.HAUPT[f], regierung=True)   # v338 (Lücke 247) ohne Mindestbekanntheit
             q["name"] = f"Bedarf {_V.HAUPT[f]} {s.datum.isoformat()} {len(rang)}"; rang.append(q)
         zus = {z["person"] for z in getattr(s, "zusagen", []) if z.get("art") in ("Amt", "Ministeramt") and z.get("partner") == _V.HAUPT.get(f)}
+        # Vorschlag ET (Bericht v31, Entscheidung offen, KT_AN=posten_extra, Werte S). Der Regierungschef vergibt bei der Regierungsbildung
+        # bis zu drei Posten außerhalb des Kabinetts (Knessetsprecher, Vorsitz eines wichtigen Ausschusses, UN-Botschafter) an Politiker
+        # seiner Partei ohne Ressort, zuerst an die mit Groll gegen ihn, dann an Übergangene nach Rang. Der Posten zählt als Amt (kein
+        # Austritt, kein „kein Amt trotz Anspruch“) und halbiert den Groll gegen ihn. Vorbild Danon, 2014 entlassen, Herbst 2015
+        # UN-Botschafter, Edelstein Knessetsprecher
+        posten_ = {}
+        if POSTEN_EXTRA and neu and f == koal[0] and ch:
+            ohne_ = [(j, q) for j, q in enumerate(rang) if j >= len(ress)]
+            wahl_ = sorted([(j, q) for j, q in ohne_ if q["groll_person"].get(ch["name"], 0) >= 20 or j + TOLR[q["typ"]] < max(0, n_erw)],
+                           key=lambda jq: (-jq[1]["groll_person"].get(ch["name"], 0), jq[0]))
+            for (j, q), name_ in zip(wahl_, POSTEN):
+                posten_[q["name"]] = name_
         for i, p in enumerate(rang):
             if i < len(ress): p["amt"] = ress[i]
+            elif p["name"] in posten_:
+                p["amt"] = posten_[p["name"]]
+                if ch: p["groll_person"][ch["name"]] = p["groll_person"].get(ch["name"], 0.0) / 2
             # Vorschlag ES a (10. Dezember 2026, Entscheidung offen, KT_AN=minister_rest). Bekommt die Partei weniger Ressorts, als sie
             # Plätze erwartet, besetzt sie die leeren Plätze mit Ministern ohne eines der 10 Ressorts im Spiel (echt kleine Ministerien,
             # Regev 2015 Kultur und Sport, der Likud hatte 12 Minister bei 3 der 10 Ressorts). Dann gilt kein Amt trotz Anspruch nicht,
@@ -909,6 +926,18 @@ def kann_gruenden(p):
     w = gruend_wert(p)
     return w > 0 and w > gegenwert(p)
 
+# Vorschlag EU (Bericht v31, Entscheidung offen, KT_AN=herausf_angeschlagen, Werte S). Ist der Chef angeschlagen (Anklage oder eine
+# gescheiterte Regierungsbildung seit der letzten Wahl), fordern Egoist und Karrierist schon ab 70 % statt 80 % seiner Bekanntheit
+# bzw. seines Politikerwerts heraus, auch wenn er beliebter ist, und treten ab 25 % statt 40 % erwarteter Mitglieder an. Vorbild
+# Sa'ar, Dezember 2019 nach zwei gescheiterten Bildungen und der Anklage, 27,5 %
+HERAUSF_ANG = "herausf_angeschlagen" in _AN
+CHANCE_MIN_ANG = 0.25
+def angeschlagen(s, ch):
+    if any(v[0] == ch["name"] and v[1] == "Anklage" for v in getattr(s, "verfahren", None) or []): return True
+    lw = getattr(s, "letzte_wahl", None)
+    if lw is None: return False
+    return any(str(x[0]) >= str(lw) and x[1].startswith("Keine Regierung") for x in s.chronik[-400:])
+
 def herausforderungen(s, rnd):
     """v338 (Lücke 40, Doc Gegen den Chef und Sperren). Ruhe ein Jahr nach jeder Herausforderung, der Verlierer wartet bis zur
     nächsten Knessetwahl, Schonfrist im ersten Jahr nach einem Wahlsieg, in einer Personenpartei keine Herausforderung."""
@@ -932,17 +961,19 @@ def herausforderungen(s, rnd):
         schwach = bil < 0 or _BLs.umfrage_schwach(s, partei)   # auch nach Umfragen (Folgeauftrag zu v9, Punkt 6)
         kand = sorted([q for q in aktive(s, partei) if not _gesperrt(s, q) or q is ch], key=lambda p: -pw(p))   # v338 (Lücke 187) Gesperrte fordern nicht heraus
         favorit = next((p for p in kand if p is not ch), None)
+        _ang = HERAUSF_ANG and angeschlagen(s, ch)   # Vorschlag EU
+        _quote = 0.7 if _ang else 0.8
         def _will(p):
             """Chance je 4 Wochen, mit der dieser Politiker den Chef herausfordert, 0, wenn er nicht will oder wartet."""
             w = p.get("wartet")
             if p is ch or w is True or (isinstance(w, int) and w >= nw) or p.get("tritt_nicht_an"): return 0.0
             t = p["typ"]
-            if t == "Egoist" and p["bek"] >= 0.8 * ch["bek"] and (schwach or ch["bel"] < p["bel"]): return .25
+            if t == "Egoist" and p["bek"] >= _quote * ch["bek"] and (schwach or _ang or ch["bel"] < p["bel"]): return .25
             # Entscheidung N (Folgeauftrag zu v12). Ist der Chef schwach, reicht dem Volkstribun wie Egoist und Karrierist, dass er
             # beliebter ist als der Chef, sonst 10 Punkte über ihm. Vorbild Peretz 2017. Schalter KT_AUS=tribun_schwach
             if t == "Volkstribun" and (p["bel"] >= ch["bel"] + 10 or (schwach and p["bel"] > ch["bel"] and "tribun_schwach" not in W._os_aus())): return .10
             if t == "Überzeugter" and p["groll_partei"].get(partei, 0) >= 60 and p["bek"] >= 50: return .10
-            if t == "Karrierist" and (schwach or ch["bel"] < p["bel"]) and p is favorit and pw(p) >= 0.8 * pw(ch): return .15
+            if t == "Karrierist" and (schwach or _ang or ch["bel"] < p["bel"]) and p is favorit and pw(p) >= _quote * pw(ch): return .15
             if t == "Strippenzieher" and p["bek"] >= 40:
                 f = FRAKTION_DER_PARTEI.get(partei); grs = gruppen(f) if f else []
                 ges = sum(w_ for _, _, w_ in grs) or 1
@@ -954,7 +985,7 @@ def herausforderungen(s, rnd):
             if not (q and rnd.random() < 1 - (1 - q) ** 0.25): continue   # v338 (Lücke 124) je Woche
             # 205 (Entscheidung von Pascal vom 8. Dezember 2026, 19:56 Uhr, Schwelle S). Ein Herausforderer tritt nur an, wenn er eine
             # echte Chance hat, in allen Parteien mit einer Wahl des Vorsitzes. Er rechnet die Abstimmung vorher durch
-            if "herausf_chance" not in _AUS and A.TYP.get(partei) != "Personen" and partei not in rat(s) and aussicht(s, partei, ch, p) < CHANCE_MIN: continue
+            if "herausf_chance" not in _AUS and A.TYP.get(partei) != "Personen" and partei not in rat(s) and aussicht(s, partei, ch, p) < (CHANCE_MIN_ANG if _ang else CHANCE_MIN): continue
             s.ruhe_bis[partei] = s.datum + datetime.timedelta(days=365)
             if A.TYP.get(partei) == "Personen" or partei in rat(s):
                 # der Chef lehnt eine Wahl des Vorsitzes ab, mit Alternative tritt der Herausforderer aus, sonst Groll
