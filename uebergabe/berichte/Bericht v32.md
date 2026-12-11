@@ -5,7 +5,7 @@
 | Was | Stand |
 | --- | --- |
 | Ausgang | Standard v307, Stand b180ffe |
-| Jetzt | Standard v320 (251, 252, 255 im Standard, feste Tests grün) |
+| Jetzt | Standard v321 (251, 252, 253, 255 im Standard, feste Tests grün) |
 | Parallel | Prüfung Doc gegen Code durch einen zweiten Agenten, die Datei fasse ich nicht an, vor jedem Push git pull --rebase |
 | Nächste Nummer | doc_aenderungen 256, Fragen ab EZ, Problemliste ab 50 |
 
@@ -76,6 +76,20 @@ v320, Standard mit 255 (feste Tests grün, damit neuer Standard v320).
 | eine arabische Liste an Wahl 3 und 4 | 6 und 4 | 11 und 11 |
 
 255 ist eine Berichtigung nach dem Doc und bleibt drin. 255 ändert für beide das Gewicht der Spitze (Regev Volkstribunin 0,5 statt 1, Danon Egoist 3 statt 4,5), warum sie öfter gehen, ist noch nicht gespurt. Der Likud fällt 2026 tiefer.
+
+v321 (255 und A, damit neuer Standard v321, feste Tests grün, Lauf 3 gleich v321).
+
+| Kennzahl | v320 | v321 (A) |
+| --- | --- | --- |
+| nicht im Band | 11 | 12 |
+| erste Liste Gantz mit Yesh Atid | 29 | 25 |
+| Rotation der Spitze an Yesh Atid (Blau-Weiß) | 5 | 4 |
+| eine arabische Liste an Wahl 3 | 11 | 8 |
+| Regierung ohne Likud | 11 | 10 |
+| Regev bleibt, Danon bleibt | 7, 7 | 6, 8 |
+| Likud 2026 Mitte | 16,9 | 19,5 |
+
+A ist entschieden und jetzt im Standard (253). Die Gegenproben im Spiel werden mit A eher schlechter, mit A nach dem Doc (255) aber weniger als in v316. Die Zahlen liegen innerhalb der Streuung von 36 Läufen außer der Liste Gantz.
 
 ## Schritt 3, Punkt B, Vereinte Liste
 

@@ -42,8 +42,8 @@ def tg(p, i): return TYPGEW[CH[p]["typ"]][i]
 # Wechsel und Abspaltung nach 248 a. 20 mal Ämtergewicht (Egoist dreifach) mal min(1, erwartete Ämter), weiter mal Hürdenchance, für
 # Verlust und Gewinn gleich. Erwartete Ämter wie in 248 a, Sitze allein an 61 mal 10 Ressorts mal Chance zu regieren (vom Spiel beim
 # Ereignis Listen gesetzt, kern/politiker.py _chance_reg). Ohne Spiel (eigene Prüfungen von Block 3) zählt die Chance 1. Die Rotationen
-# (Spitze der Liste und Amt des MP) rechnen wie im Doc. Schalter KT_AUS=spitze_aemter, zur Einzelmessung KT_AN=spitze_aemter
-SPITZE_AEMTER = "spitze_aemter" in (__import__("os").environ.get("KT_AN") or "").split(",")
+# (Spitze der Liste und Amt des MP) rechnen wie im Doc. Schalter KT_AUS=spitze_aemter (im Standard ab v321)
+SPITZE_AEMTER = "spitze_aemter" not in (__import__("os").environ.get("KT_AUS") or "").split(",")   # 253 im Standard ab v321
 CHANCE_REG = {}
 _AEMTERGEWICHT = {"Karrierist": 1.5, "Egoist": 1.5, "Strippenzieher": 1.5}   # wie kern/politiker.py AEMTERGEWICHT
 AEMTER_DOC = "aemter_doc" not in (__import__("os").environ.get("KT_AUS") or "").split(",")   # 255, Schalter KT_AUS=aemter_doc
