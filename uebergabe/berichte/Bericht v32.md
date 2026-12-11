@@ -61,6 +61,27 @@ Gegenproben ohne Spiel (Listenbildung 2015, 200 Würfe, kern/listen.py). Vereint
 
 Warum Blau-Weiß mit A seltener entsteht (Spur Lauf 10). Ohne A hat Yesh Atid für die Liste unter Gantz den Wert +2,2, mit A −4,9. Grund ist ein Widerspruch zwischen Doc und Code beim Ämtergewicht. Block 3 rechnete bisher nach der Tabelle Was die Typen tun (Überzeugter 0,5, Egoist für den Parteivorsitz 3). Die Formel aus 248 a in kern/politiker.py nimmt eine eigene Tabelle (Karrierist, Egoist, Strippenzieher 1,5, alle anderen 1) und rechnet beim Egoisten 1,5 mal 3, also 4,5. Lapid (Überzeugter) zahlt für die Spitze dadurch 19,7 statt 10, Gantz (Egoist) verlangt 90 statt 60. Berichtigt als 255 nach dem Doc, für 248 a und für A, Schalter KT_AUS=aemter_doc. Messung v320 (Standard mit 255) und v321 (mit 255 und A).
 
+## Schritt 3, Punkt B, Vereinte Liste
+
+a. Die Parteien rechnen ihre Sitze beim Ereignis Listen mit dem Wählermodell, der Verdruss steckt darin (226). Der alte Faktor für Verdruss in Block 3 kommt noch dazu, er zählt also doppelt. Vorschlag KT_AN=verdruss_einfach, Messung v319.
+
+b. Warum Balad im Spiel die stärkste arabische Partei ist. Am Start liegt Hadash vorn (Wählermodell 3,5 gegen Balad 2,8, Ta'al 2,9, wie 2013, Hadash 2,99 % gegen Balad 2,56 %). Balad wird erst im Lauf stärker. Keine Korrektur an den Daten.
+
+c. Wie die Liste zerbricht und warum sie nicht wieder zusammenkommt (v314, 36 Läufe).
+
+| Wahl im Spiel | eine arabische Liste | zwei Listen |
+| --- | --- | --- |
+| 1 (2015) | 36 | 0 |
+| 2 | 3 | 33 |
+| 3 | 6 | 30 |
+| 4 | 4 | 26 |
+
+Echt nach 2015 zwei, eine, eine, zwei, drei Listen. Im Spiel geht an der zweiten Wahl meist Hadash (17 von 36), dann Balad (9), Ta'al nur 6 (echt ging Ta'al im Streit um die Plätze).
+
+Ursache 1, ein Fehler in der Rechnung (Spur Lauf 0). Die alte Liste wird mit den Kosten gerechnet (Doc, Nähe macht billiger, aber nicht lohnend), die Rückfallposition (beste Teilliste, Entscheidung 42) mit der vollen Summe. Die Teilliste bekommt so Lager +10, Beziehungswert und Inhalte als Plus, die alte Liste nicht. Hadash hat für die Viererliste 30,9, für die Teilliste mit Ra'am und Balad nach Kosten 19,8, voll 54,2. Verglichen wird 30,9 mit 54,2, Hadash geht. Mit gleichem Maß auf beiden Seiten bleibt die Liste in dieser Spur. Zwei Varianten gebaut, KT_TEIL_MASS=kosten (beides nach Kosten) und =voll (beides voll), Messung v322 und v323. Frage EZ.
+
+Ursache 2, nach dem Bruch fehlt der Auslöser. Eine Viererliste ist danach eine neue Liste, und jede Partei braucht einen eigenen Auslöser (Hürde, Nähe ab Beziehungswert 60 oder Platz 1). Hadash liegt allein sicher über der Hürde, Ra'am ist Klientelpartei und hat nur die Hürde. Die Wiedervereinigung im September 2019 ist so nicht möglich. Erst messen, wie oft die Liste mit Ursache 1 behoben noch bricht.
+
 ## Punkt D, neue Parteien (Problemliste 43), Lesefehler im Bericht v31
 
 Der Befund in v31 war falsch. Die Auswertung (uebergabe/diag/lebensdauer_neue.py) zählt (Art, Sitze an der ersten Wahl, weg an der zweiten). Ich habe die dritte Spalte als „hat Sitze“ gelesen, sie heißt „weg“. Richtig ist (v307) von 76 gegründeten Parteien mit Sitzen an ihrer ersten Wahl haben 71 an der zweiten wieder Sitze, allein oder auf einer Liste, 5 nicht (ohne Sitze oder aufgelöst und angeschlossen). Bei Abspaltungen 45 von 50. Echt kommen nach deiner Reihe 8 von 11 wieder hinein. Das Spiel liegt mit 93 % darüber. Es gibt nichts zu beheben, der Auftrag D entfällt. Geprüft habe ich deine Reihe an Gil (IDI nach den Daten des Wahlausschusses, 2006 7 Sitze mit 5,9 %, 2009 0,5 % ohne Sitz), die übrigen Zahlen entsprechen den bekannten Ergebnissen, ein Abgleich mit dem Wahlausschuss Zeile für Zeile steht aus.
@@ -78,4 +99,5 @@ Warum Regev trotzdem übergangen ist. Nach Gewicht ist der Likud versorgt, Verte
 | Nr | Frage | Worum es im Spiel geht | Vorschlag |
 | --- | --- | --- | --- |
 | EX | Bleibt die Schwelle von 205 bei 40 %? | Mit 25 % fordern im Likud 139 mal Leute Netanyahu heraus (v314 60, echt seit 2015 einmal), gewonnen nur 3. Sa'ar tritt trotzdem fast nie im Dezember 2019 an. Was ihn dort hält, ist nicht die Schwelle, sondern die Regel des Egoisten, Bekanntheit mindestens 80 % der des Chefs (Sa'ar Start 75, Netanyahu 99, nötig 79,2) | Schwelle 40 % lassen. Für Sa'ar 2019 seinen Startwert der Bekanntheit prüfen (im Doc ohne Quelle), das ist eine Datenfrage, kein Mechanismus |
+| EZ | Mit welchem Maß vergleicht ein Mitglied einer alten Liste sie mit der besten Teilliste? | Bisher die alte Liste nur nach Kosten, die Teilliste voll. Damit zerbricht die Vereinte Liste an der zweiten Wahl fast immer, meist geht Hadash | Gleiches Maß, Wahl zwischen beiden nach Messung v322 (Kosten) und v323 (voll) |
 | EY | Gilt 252 auch, wenn die Partei, die das Anliegen vorn hat, damit gescheitert ist? | Levy hat das Anliegen Lebenshaltungskosten. Kulanu hat es als Kernachse und hat Sitze, also darf sie nach 252 nicht gründen. Echt gründete sie Gesher im Januar 2019, als Kulanu mit den Wohnkosten als gescheitert galt | Erst Problemliste 48 lösen (sie muss 2016 überhaupt gehen). Danach messen, ob Kulanu 2018 im Spiel noch stark ist. Ist es das, liegt der Fehler bei Kulanu, nicht bei 252. Bis dahin bleibt 252 wie entschieden |

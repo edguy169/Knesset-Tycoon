@@ -300,6 +300,12 @@ def _sitze(listen):
     bo = _dhondt({L: v for L, v in st.items() if v >= HUERDE})
     return {L: (bo[L] if L in bo else 120 * v / ok) * (1 - pfall(v)) for L, v in st.items()}, st
 
+_DBG_T = []
+# 256 (Bericht v32, Punkt B, Vorschlag, Entscheidung offen). Die Rückfallposition einer alten Liste (Teilliste, 42) wurde mit der vollen
+# Summe gerechnet, die alte Liste selbst nur mit den Kosten (Doc, Nähe macht billiger, aber nicht lohnend). Die Teilliste bekam so Lager +10,
+# Beziehungswert und Inhalte als Plus, die alte Liste nicht. KT_TEIL_MASS=kosten rechnet beides nur mit den Kosten, =voll beides voll
+TEIL_MASS = _os.environ.get("KT_TEIL_MASS", "alt")
+_DBG_LISTE = set(filter(None, (_os.environ.get("KT_DBG_LISTE") or "").split(",")))
 def summe(p, L, fraktion, listen_rest, spitze=None, voll=False):
     global NUR_KOSTEN
     if voll:
@@ -308,6 +314,7 @@ def summe(p, L, fraktion, listen_rest, spitze=None, voll=False):
         finally: NUR_KOSTEN = alt
     """Summe von p für die Liste L (Tupel, p darin) gegen allein antreten."""
     if len(L) == 1: return 0.0
+    if _DBG_LISTE and p in _DBG_LISTE: _DBG_T.clear()
     andere = [q for q in L if q != p]
     for q in andere:
         if groll(p, q) >= 60 or BW[(p, q)] < -60: return -999
@@ -323,6 +330,7 @@ def summe(p, L, fraktion, listen_rest, spitze=None, voll=False):
     _sk = SCHL_AKTIV.get(tuple(sorted(L)))
     if _sk and p in _sk: anteil = _sk[p]   # alte Liste, zuerst mit dem Schlüssel der letzten Wahl
     s = (mit[tuple(L)] * anteil - seats_allein) * K('SITZ', 5) * tg(p, 2)
+    if _DBG_LISTE and p in _DBG_LISTE: _DBG_T.append(('sitze', round(float(s), 1)))
     leiter = spitze or max(L, key=lambda x: V[x])
     if BLOCKCHANCE:
         # Kandidat für das Amt wird der Chef einer der beiden größten Listen (Doc gemeinsame Liste mit Fraktion). Für den Chef der
@@ -346,6 +354,7 @@ def summe(p, L, fraktion, listen_rest, spitze=None, voll=False):
         else:
             ohne = max([_kand((c,)) * bchance((c,), c) for c in CAND if LAGER[(p, c)]] + [0.0])
             s += (_kand(L) * bchance(L, leiter) - ohne) * (mit[tuple(L)] * anteil / 61 * 20) * 5 * tg(p, 1)
+    if _DBG_LISTE and p in _DBG_LISTE: _DBG_T.append(('kandidat', round(float(s), 1)))
     # Frage DO (Vorschlag, Standard aus, KT_AN=liste_eigen). Auf einer Liste mit einem mindestens doppelt so großen Partner zahlt der
     # kleinere Partner die Hälfte seines Werts der Eigenständigkeit (wie bei Anschluss und Fusion, S). Vorbild Kulanu lehnte im Februar
     # 2019 an der Hürde ab und ging erst nach der Wahl im Likud auf, Likud Beiteinu 2013
@@ -367,6 +376,7 @@ def summe(p, L, fraktion, listen_rest, spitze=None, voll=False):
         rang = sorted([st[k] for k in st], reverse=True)
         if st[tuple(L)] == rang[0] and sorted([V[x] for x in P], reverse=True)[0] > V[p]: s += 20 * (3 if CH[p]["typ"] == "Egoist" else tg(p, 1))
         elif st[tuple(L)] >= rang[1] and sorted([V[x] for x in P], reverse=True)[1] > V[p]: s += 10 * (3 if CH[p]["typ"] == "Egoist" else tg(p, 1))
+    if _DBG_LISTE and p in _DBG_LISTE: _DBG_T.append(('spitze_rang', round(float(s), 1)))
     # Inhalte
     tot = sum(V[q] for q in andere); inh = 0.0
     for a in "WRSFN":
@@ -377,17 +387,20 @@ def summe(p, L, fraktion, listen_rest, spitze=None, voll=False):
     if TYP[p] == "Klientel": inh *= 0.5
     elif TYP[p] == "Programm" and inh < 0: inh *= 2
     s += inh * tg(p, 0)
+    if _DBG_LISTE and p in _DBG_LISTE: _DBG_T.append(('inhalte', round(float(s), 1)))
     # Beziehung, Groll, Lager
     b = sum(V[q] / tot * BW[(p, q)] for q in andere)
     s += (0.0 if NUR_KOSTEN else b / 10) if b >= 0 else b / 5
     s -= sum(groll(p, q) for q in andere) / 4
     s += (0 if NUR_KOSTEN else 10) if all(LAGER[(p, q)] for q in andere) else -10
+    if _DBG_LISTE and p in _DBG_LISTE: _DBG_T.append(('beziehung_groll_lager', round(float(s), 1)))
     # Groll der eigenen Gruppen
     zs = WZ[WZK[p]]; gg = 0.0
     for m in MIL:
         r = sum(V[q] / tot * sum(WZ[WZK[q]][n] * REL[m][n] for n in MIL) for q in andere)
         if r < 0: gg += zs[m] * K('GRUPPEN', 15) * (-r)
     s -= gg / 4 * (2 if CH[p]["typ"] == "Loyalist" else 1)
+    if _DBG_LISTE and p in _DBG_LISTE: _DBG_T.append(('gruppen', round(float(s), 1))); print('DBG-SUMME', p, '+'.join(L), 'Fraktion' if fraktion else 'ohne', 'kumuliert', _DBG_T, flush=True)
     return s
 
 INH_FAKTOR = 1.0
@@ -659,16 +672,19 @@ def ereignis(seed, log=False):
                     for S in itertools.combinations(L, n_):
                         gs = listenstimmen(list(S))[0]
                         if pfall(gs) > 0.05: continue
-                        ws = {x: summe(x, S, fr, None, voll=True) for x in S}
+                        ws = {x: summe(x, S, fr, None, voll=(TEIL_MASS != "kosten")) for x in S}
                         if min(ws.values()) < 0: continue
                         fu = max(S, key=lambda y: V[y])
                         sp_ = {x: ((spitze_w(x) * (1 - pfall(gs)) if SPITZE_AEMTER else K('SPITZE', 20) * (1 - pfall(gs)) * (3 if CH[x]["typ"] == "Egoist" else tg(x, 1))) if (x == fu and x != kopf_a) else 0.0) for x in S}
                         # Die Teilliste ist nur dann eine Rückfallposition, wenn jedes ihrer Mitglieder mit ihr mindestens so gut
                         # fährt wie mit der alten Liste, sonst kommt sie nicht zustande (v97 ohne diese Bedingung, fast jede Liste zerbrach)
-                        if any(ws[x] + sp_[x] < w[x] for x in S): continue
+                        if any(ws[x] + sp_[x] < (w[x] if TEIL_MASS != "voll" else summe(x, tuple(L), fr, None, voll=True)) for x in S): continue
                         for x in S:
                             if x not in teil or ws[x] + sp_[x] > teil[x]: teil[x] = ws[x] + sp_[x]
-                w = {x: w[x] - max(0.0, teil.get(x, 0.0)) for x in L}
+                if TEIL_MASS == "voll":   # 256 Vorschlag b, beide Seiten mit der vollen Summe, wo es eine Teilliste gibt
+                    wv_ = {x: summe(x, tuple(L), fr, None, voll=True) for x in L if x in teil}
+                    w = {x: (wv_[x] - teil[x]) if x in teil and teil[x] > 0 else w[x] for x in L}
+                else: w = {x: w[x] - max(0.0, teil.get(x, 0.0)) for x in L}
             if key: SCHL_AKTIV[kL] = key
             if w[kopf_a] + hv(kopf_a, kopf_a) < 0: nein.append(kopf_a)
             if _DBG_LISTE and any(q in _DBG_LISTE for q in L): print("DBG-LISTE alt", "+".join(L), "Kopf", kopf_a, "Werte", {x: round(w[x], 1) for x in L}, "Teilliste", {x: round(v, 1) for x, v in (teil.items() if len(L) > 2 else [])}, "Kopf nein" if nein else "", flush=True)
@@ -718,13 +734,14 @@ def ereignis(seed, log=False):
                 if M is L: continue
                 neu = tuple(L + M)
                 if tuple(sorted(neu)) in versucht: continue
+                if _DBG_LISTE and any(q in _DBG_LISTE for q in neu) and not all(ausloeser(x, [y for y in neu if y != x]) for x in neu): print("DBG-NEU", runde, "+".join(L), "bietet", "+".join(M), "ohne Auslöser", [x for x in neu if not ausloeser(x, [y for y in neu if y != x])], flush=True)
                 if not any(ausloeser(x, [y for y in neu if y != x]) for x in neu): continue
                 if not all(ausloeser(x, [y for y in neu if y != x]) for x in neu): continue   # v337 (61) jede Partei braucht einen eigenen Grund
                 GRUND[tuple(sorted(neu))] = {x: ausloeser(x, [y for y in neu if y != x]) for x in neu}   # nur Messung, für den Verlaufstest
                 for fr in (True, False):
                     werte = {x: summe(x, neu, fr, None) for x in neu}
                     own = min(werte[x] for x in L)
-                    if _DBG_LISTE and any(q in _DBG_LISTE for q in neu) and len(neu) == 2: print("DBG-NEU", runde, "+".join(L), "bietet", "+".join(M), "Fraktion" if fr else "ohne", {x: round(float(werte[x]), 1) for x in neu}, "Spitze", {x: round(float(spitze_w(x)), 1) for x in neu} if SPITZE_AEMTER else "", flush=True)
+                    if _DBG_LISTE and any(q in _DBG_LISTE for q in neu): print("DBG-NEU", runde, "+".join(L), "bietet", "+".join(M), "Fraktion" if fr else "ohne", {x: round(float(werte[x]), 1) for x in neu}, "Spitze", {x: round(float(spitze_w(x)), 1) for x in neu} if SPITZE_AEMTER else "", flush=True)
                     if own <= 0: continue
                     voll = {x: summe(x, neu, fr, None, voll=True) for x in neu}
                     ch = 1.0
