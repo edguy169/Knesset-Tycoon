@@ -415,6 +415,14 @@ Messung v350 (Standard v346 plus 269 und 270)
 
 Befund. Otzma kommt jetzt bei den Traditionellen an, aber zu früh und zu gleichmäßig (2019 schon 3,9 %, 2022 nur 5 statt 14 %), und der Likud verliert 2022 zu viel (25 statt Band). Der Flügel startet zu groß und wächst kaum. Messung mit dem Wert von 2021 als Start (Traditionelle 4 %, Peripherie 1,5 %) läuft (v354), danach FM und Bühne darauf (v352).
 
+## Nachtrag 4, Punkt B, kleine Ministerien (271, Paket hinter KT_AN=kleine_ministerien)
+
+Gebaut, Einzelheiten in doc_aenderungen 271. Gewichte 0,5 für alle kleinen (S), eine Expertenbefragung zur Bedeutung der Ressorts gibt es für Israel nicht, Druckman und Warwick 2005 decken Westeuropa ab.
+
+Erste Messung v353 (v350 plus Paket, Verteilung noch nach Zahl). 6 außerhalb des Bands (v350 12), aber zwei Fehler, beide behoben. Erstens bekamen die Partner fast alle kleinen Ressorts, weil sie ihren Anspruch nach Gewicht mit kleinen auffüllten und der Likud den Rest nach Zahl bekam. Die Regierung 2015 war in 17 von 36 Läufen mit Yisrael Beiteinu statt UTJ. Jetzt wird nach Gewicht verteilt, reihum wählt die Partei mit dem größten offenen Anspruch (Gamson mit gewichteten Ressorts), die Regierung 2015 ist wieder Likud, Kulanu, Jüdisches Heim, Shas, UTJ (30 von 30 Bildungen am Start). Zweitens bewegte sich der Regler der Kulturförderung nie, weil Gesetze ohne Achse kein Gewicht in den Prioritäten haben. Jetzt zählt der halbe Abstand der Werte von Wunschstufe und Stand (S). Spur Lauf 1, Jüdisches Heim hält Kultur, der Regler geht 2016 von 4 auf 3, Wachstum um 4 %, Defizit 1,4 bis 2,6 %, Rating AA.
+
+Verteilung 2015 am Start (Bildung 1). Likud Verteidigung, Außen, Bau, Justiz, Inneres, Tourismus, Kulanu Finanzen, Wissenschaft, Jüdisches Heim Bildung, Energie, Shas Wirtschaft, Religion, Aliyah, UTJ Gesundheit, Kultur, Landwirtschaft. Echt hielt der Likud Kultur, Wissenschaft, Tourismus und Energie, das Jüdische Heim Justiz und Landwirtschaft. Messung v355 mit beiden Berichtigungen eingereiht.
+
 ## Fragen an Pascal
 
 | Nr | Frage | Worum es im Spiel geht | Vorschlag |
