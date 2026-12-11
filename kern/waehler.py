@@ -73,6 +73,9 @@ if ARAB_KONS:
     _haupt = next((f for f in _alt if f["name"] != "Integrationsorientierte"), None)
     if _haupt is not None and _haupt["anteil"] > ARAB_KONS_ANTEIL:
         _haupt["anteil"] = _haupt["anteil"] - ARAB_KONS_ANTEIL
+        # Die Hauptströmung behält bei Religion den übrigen Teil der Spanne (0 bis 0,6, also −50 bis +10), ihre Pragmatischen liegen
+        # damit bei +10 statt am Rand bei +50, den jetzt der neue Flügel hält (S)
+        if "arab_haupt_teil" not in (os.environ.get("KT_AUS") or "").split(","): _haupt.setdefault("teil", {})["R"] = [0.0, 0.6]
         E["A"]["fluegel/Arabische Bürger"] = _alt + [{"name": "Islamisch-Konservative", "anteil": ARAB_KONS_ANTEIL,
             "richtung": {"W": 0, "R": 1, "S": 0, "F": 1, "N": 0}, "teil": {"R": [0.6, 1.0]}}]
 # 223 (Folgeauftrag 2 zu v24, Punkt 3, unkritisch, eingeschaltet, Entscheidung offen, Werte S). Fans des Programms von Zehut, ein kleiner
