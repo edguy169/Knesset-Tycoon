@@ -117,7 +117,7 @@ Zerlegung Kulanu (Wahlabsicht März 2019, Läufe 1, 2, 4, uebergabe/diag/kulanu_
 | ohne Zusatz (Laune, Haftung) | 26,7 | 20,2 | 15,9 |
 | Kulanu bei den Drusen | 24,3 | 28,1 | 34,7 |
 
-Etwa 6 der 14 bis 16 Punkte in der Peripherie kommen daher, dass der Ausgangswert von Kulanu (Start −0,41) mit jeder Wahl halbiert wird und das Modell Kulanu ohne ihn stärker sieht als 2015. Kahlon selbst trägt nichts bei. Der Zusatz (Ärger über die Koalition, Erwartung) drückt Kulanu schon. Bei den Drusen bewegt der Ausgangswert nichts, dort trägt das Modell selbst Kulanu. Der Hebel für die Drusen ist das Nationalstaatsgesetz (Punkt C), für die Peripherie das Abklingen des Ausgangswerts, das ist ein Befund, kein Vorschlag.
+Etwa 6 der 14 bis 16 Punkte in der Peripherie kommen daher, dass der Ausgangswert von Kulanu (Start −0,41) mit jeder Wahl halbiert wird und das Modell Kulanu ohne ihn stärker sieht als 2015. Kahlon selbst trägt nichts bei. Der Zusatz (Ärger über die Koalition, Erwartung) drückt Kulanu schon. Bei den Drusen bewegt der Ausgangswert nichts, dort trägt das Modell selbst Kulanu. Der Hebel für die Drusen ist das Nationalstaatsgesetz (Punkt C), für die Peripherie das Abklingen des Ausgangswerts, das ist ein Befund, kein Vorschlag. Das Nationalstaatsgesetz ist im Modell keine Priorität des Likud, die Prüfliste im Doc nennt es an erster Stelle (Problemliste 50). Deshalb kommt es selten zur Abstimmung.
 
 ## Schritt 7, Baustelle Patt (Stand v320)
 
