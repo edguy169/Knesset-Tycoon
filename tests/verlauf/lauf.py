@@ -257,6 +257,7 @@ def main(sw):
     res["likud_erster_1618"] = round(sum(_er) / len(_er), 2) if _er else None
     res["listen_bilanz"] = bilanz
     res["listen_zug"] = listen_zug
+    res["ki_beschluesse"] = list(getattr(s, "ki_beschluesse", []))
     res["umfrage_ergebnis"] = paare
     res["staerke_ereignis"] = staerke
     res["staerke_voll"] = staerke_voll

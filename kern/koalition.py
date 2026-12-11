@@ -397,8 +397,11 @@ def abstimmen(s):
         dafuer = [f] + [q for q, (c, v) in fa.items() if c in ("grün", "orange")] + [q for q, x in aussen.items() if x == "ja"]
         politiker.entscheidung(s, g, vorher, dafuer)
         from . import spiel as _SPk
+        if g in GZ.A.KI_MIL: s.__dict__.setdefault("ki_beschluesse", []).append((s.datum.isoformat(), g, d, list(dafuer)))   # nur Messung (Bericht v32, Punkt C)
         if _SPk.KI_STIMME and g in GZ.A.KI_MIL:   # 254, Abstimmungsverhalten bei Kerninteressen
-            for q_ in [x for x in _V.F if _V.SITZE.get(x)]:
+            # Enthaltung zählt nicht (Berichtigung v32), dagegen wie bei verrat unten
+            dagegen_ = [q for q, (c, v) in fa.items() if c not in ("grün", "orange")] + [q for q, x in aussen.items() if x == "nein"]
+            for q_ in [x for x in _V.F if _V.SITZE.get(x) and (x in dafuer or x in dagegen_)]:
                 for p_ in _V.MITGLIEDER.get(q_, [_V.HAUPT.get(q_)]):
                     if p_: _SPk.KI_STIMMEN[(g, p_)] = (d if q_ in dafuer else -d, s.datum)
         from . import finanzen as _FI   # v338 (Lücke 43) Enttäuschung der Mitglieder der Parteien, die dafür stimmten

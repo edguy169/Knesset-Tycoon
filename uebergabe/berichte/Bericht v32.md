@@ -82,6 +82,27 @@ Ursache 1, ein Fehler in der Rechnung (Spur Lauf 0). Die alte Liste wird mit den
 
 Ursache 2, nach dem Bruch fehlt der Auslöser. Eine Viererliste ist danach eine neue Liste, und jede Partei braucht einen eigenen Auslöser (Hürde, Nähe ab Beziehungswert 60 oder Platz 1). Hadash liegt allein sicher über der Hürde, Ra'am ist Klientelpartei und hat nur die Hürde. Die Wiedervereinigung im September 2019 ist so nicht möglich. Erst messen, wie oft die Liste mit Ursache 1 behoben noch bricht.
 
+## Schritt 4, Punkt C (254, Haltung aus dem Abstimmungsverhalten)
+
+Gemessen v317 (Standard v314 plus KT_AN=ki_stimme). Keine Wirkung auf die Gegenprobe. Kulanu bei den Drusen an der ersten Wahl ab 2019 Mitte 28,2 % (v314 28,1, echt etwa 8 %), Peripherie 10,5 (10,1). Zwei Befunde aus der Spur (Lauf 1 bis April 2019).
+
+| Befund | Folge |
+| --- | --- |
+| Das Nationalstaatsgesetz kommt in Lauf 1 bis April 2019 nicht zur Abstimmung | ohne Abstimmung keine Haltung, die Gegenprobe Drusen kann nicht greifen. Ab v324 steht jedes beschlossene Gesetz mit Kerninteresse im Protokoll (nur Messung) |
+| Enthaltung zählte als dagegen | die arabischen Parteien standen beim Förderprogramm für arabische und drusische Gemeinden als dagegen da, weil sie sich als Opposition enthielten. Berichtigt, Enthaltung zählt nicht, dagegen heißt Nein wie bei der Rechnung zum Verrat. Messung v324 |
+
+Zerlegung Kulanu (Wahlabsicht März 2019, Läufe 1, 2, 4, uebergabe/diag/kulanu_zerlegung.py).
+
+| Teil | Lauf 1 | Lauf 2 | Lauf 4 |
+| --- | --- | --- | --- |
+| Kulanu in der Peripherie | 15,6 | 15,9 | 13,9 |
+| mit dem Ausgangswert wie am Start | 9,6 | 9,7 | 8,3 |
+| Kahlon wie am Start | 15,6 | 15,9 | 13,8 |
+| ohne Zusatz (Laune, Haftung) | 26,7 | 20,2 | 15,9 |
+| Kulanu bei den Drusen | 24,3 | 28,1 | 34,7 |
+
+Etwa 6 der 14 bis 16 Punkte in der Peripherie kommen daher, dass der Ausgangswert von Kulanu (Start −0,41) mit jeder Wahl halbiert wird und das Modell Kulanu ohne ihn stärker sieht als 2015. Kahlon selbst trägt nichts bei. Der Zusatz (Ärger über die Koalition, Erwartung) drückt Kulanu schon. Bei den Drusen bewegt der Ausgangswert nichts, dort trägt das Modell selbst Kulanu. Der Hebel für die Drusen ist das Nationalstaatsgesetz (Punkt C), für die Peripherie das Abklingen des Ausgangswerts, das ist ein Befund, kein Vorschlag.
+
 ## Punkt D, neue Parteien (Problemliste 43), Lesefehler im Bericht v31
 
 Der Befund in v31 war falsch. Die Auswertung (uebergabe/diag/lebensdauer_neue.py) zählt (Art, Sitze an der ersten Wahl, weg an der zweiten). Ich habe die dritte Spalte als „hat Sitze“ gelesen, sie heißt „weg“. Richtig ist (v307) von 76 gegründeten Parteien mit Sitzen an ihrer ersten Wahl haben 71 an der zweiten wieder Sitze, allein oder auf einer Liste, 5 nicht (ohne Sitze oder aufgelöst und angeschlossen). Bei Abspaltungen 45 von 50. Echt kommen nach deiner Reihe 8 von 11 wieder hinein. Das Spiel liegt mit 93 % darüber. Es gibt nichts zu beheben, der Auftrag D entfällt. Geprüft habe ich deine Reihe an Gil (IDI nach den Daten des Wahlausschusses, 2006 7 Sitze mit 5,9 %, 2009 0,5 % ohne Sitz), die übrigen Zahlen entsprechen den bekannten Ergebnissen, ein Abgleich mit dem Wahlausschuss Zeile für Zeile steht aus.
