@@ -10,6 +10,9 @@ from .sitze import bader_ofer
 import os
 BASIS = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "daten") + "/"
 D0 = json.load(open(BASIS + "daten_2015.json", encoding="utf-8"))
+# 264 (Nachtrag 3, EK a, Widerspruch zwischen Doc und Daten, Tabelle Religion und Staat). Otzma bei Religion +55 seit der Trennung von
+# Yachad, die Daten hatten +80. Schalter KT_AUS=otzma_r (alter Wert, nur zum Vergleich), gilt auch für daten.json (kern/vt/abgeleitet.py)
+if "otzma_r" in (os.environ.get("KT_AUS") or "").split(","): D0["positionen"]["Otzma"]["R"] = 80.0
 # 214 (DK, Entscheidung von Pascal vom 8. Dezember 2026, 22:39 Uhr, Werte S). Russischsprachige gewichten Sicherheit 40, Nation 20,
 # Religion 15 (vorher 30, 15, 30), Wirtschaft 20 und Freiheit 5 bleiben. Anker aus Wahldaten (Hanin nach Times of Israel), 2015 wählten
 # sie zu 42 % Yisrael Beiteinu und zu 29 % den Likud, im April 2019 zu 40 %, 27 % und 15 % Blau-Weiß. Im Spiel wählten sie zu 11 bis

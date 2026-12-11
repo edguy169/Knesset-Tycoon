@@ -1443,6 +1443,7 @@ GEGNER = {"Arabische Bürger": ["Säkulare Peripherie", "Traditionelle", "Nation
           "Nationalreligiöse": [], "Traditionelle": ["Arabische Bürger"], "Säkulare Peripherie": [],
           "Ultraorthodoxe": [], "Russischsprachige": [], "Drusen": [], "Säkulares Zentrum": []}
 
+UNRUHEN_ANSCHLAG = "unruhen_anschlag" in os.environ.get("KT_AN", "").split(",")   # Frage FM
 def unruhen_beginnen(s, m, rnd):
     """Dauer 1 bis 3 Wochen. Gegen die Polizei Sicherheitslage +20 in den Regionen des Milieus und Ärger bei den Gegnern. Arabische
     Bürger und jüdische Milieus gegeneinander dazu Diskriminierung durch ein Ereignis beim anderen Milieu und Verhältnis −1.
@@ -1468,6 +1469,17 @@ def unruhen_beginnen(s, m, rnd):
     if m == "Arabische Bürger" or "Arabische Bürger" in gegner:
         for g in gegner: VH.diskriminierung_ereignis(s, g)
         VH.unruhen(s, [m] + gegner)
+    # Frage FM (Nachtrag 3, EK b, neuer Mechanismus, Vorschlag, Entscheidung offen, KT_AN=unruhen_anschlag). Unruhen zwischen arabischen
+    # Bürgern und jüdischen Milieus wirken auf die Stimmung wie ein Anschlag mittlerer Stärke (Doc Strömungen und Ereignisse, Zeile
+    # Anschlag, Stärke 50 bis 99, S). Stimmung auf Sicherheit Richtung harte Linie 15, Ordnung 5, Wichtigkeit Sicherheit +0,2, ohne
+    # Anlass für einen Einsatz. Vorbild Mai 2021, Lod, Akko, Ramla. Das Doc kennt bei Unruhen nur Diskriminierung und Verhältnis −1
+    if UNRUHEN_ANSCHLAG and (m == "Arabische Bürger" or "Arabische Bürger" in gegner):
+        k_ = ("stimmung", "Unruhen")
+        if not (s.sperre.get(k_) and s.datum < s.sperre[k_]):
+            s.sperre[k_] = s.datum + datetime.timedelta(weeks=4)
+            s.stimmung.append([15, 0.0])
+            from . import milieus as _MIu; _MIu.stroemung(s, "F", 5)
+            _wichtig(s, "S", 0.2)
     if m == "Nationalreligiöse":
         reiz_bedrohung(s, "Judäa und Samaria", 5, rot=True); reiz_beziehung(s, "EU", -1); reiz_beziehung(s, "Autonomiebehörde", -1)
     if hart: VH.diskriminierung_ereignis(s, m)

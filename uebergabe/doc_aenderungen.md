@@ -3263,3 +3263,17 @@ Doc unverändert, der Code folgt jetzt dem Doc (Abschnitt Übergangen, Zeilen Ra
 ## 263 Überzeugter fordert nur heraus, wenn er es nach der Regel kann (Berichtigung, Widerspruch zwischen Doc und Code, Bericht v33 Punkt E b, Messung v339, Schalter KT_AUS=ueberz_heraus)
 
 Doc unverändert, der Code folgt jetzt dem Doc (Abschnitt Gegen den Chef, Zeile Überzeugter). Er fordert heraus statt auszutreten, wenn sein Groll gegen die eigene Partei mindestens 60 ist. Der Code sperrte den Austritt schon, wenn Groll gegen Partei und Chef zusammen 60 erreichten. Lag der Groll vor allem beim Chef, kam weder eine Herausforderung noch ein Austritt.
+
+## 264 Otzma bei Religion +55 (Nachtrag 3, EK a, Widerspruch zwischen Doc und Daten, Messung v342 gegen v343, Schalter KT_AUS=otzma_r)
+
+Doc unverändert, die Daten folgen jetzt dem Doc (Tabelle Religion und Staat, „Otzma +65, seit der Trennung von Yachad +55“, Yishais ultraorthodoxe Wähler gehören zu Yachad mit +80). daten/daten.json (POS) und daten/daten_2015.json (positionen) hatten +80.
+
+## 265 Gantz bei Religion −40 (Nachtrag 3, FG, Widerspruch zwischen Doc und Daten, Schalter KT_AUS=gantz_r)
+
+Doc unverändert, die Daten folgen jetzt dem Doc (Personentabelle, Gantz +30 / +40 / −40 / +10 / −30). daten/politiker_2015.json hatte −50. Berichtigung zu Bericht v33 Punkt D, −50 lag nicht außerhalb der Spanne der Peripherie (−60 bis −10), Gantz fehlt dort die Peripherie als Zielmilieu wegen Nation (+40 gegen +50 bis +100) und Freiheit (−30 gegen −20 bis +60).
+
+## 266 Dritter Flügel der arabischen Bürger, Islamisch-Konservative (Nachtrag 3, FK, von Pascal entschieden, Anteil und Lagen S, Schalter KT_AUS=arab_konservativ, Messwert KT_ARAB_KONS)
+
+Abschnitt Milieus, Flügel (zu 65, 173 und 188). Anfügen „Arabische Bürger, Islamisch-Konservative 30 % (S). Religion oberes Ende der Spanne (Teil 0,6 bis 1,0, also +10 bis +50, Richtung religiös), Freiheit und Ordnung Richtung Ordnung, Sicherheit, Nation und Wirtschaft in der Mitte der Spanne. Der Anteil kommt aus der Hauptströmung, die damit 40 % hat, die Integrationsorientierten bleiben bei 30 %. Bindung wie bei 173 der kleinste Wert der vorhandenen Flügel, die Ausgangswerte der Partner der Vereinten Liste eicht der Start auf ihren Wähleranteil 2015, die Startwahl bleibt genau“.
+
+Warum. Ra'am (Religion +50) hatte keine eigenen Wähler, nur den Rand der Spanne. Quellen, IDI 2015, Muslime in Israel 3 % sehr religiös, 32 % religiös, 47 % traditionell, 17 % nicht religiös (nach Wikipedia, Islam in Israel), Muslime etwa 83 % der arabischen Bürger, also religiöse Muslime etwa 29 % der arabischen Bürger. CBS Sozialerhebung, Muslime 11 % sehr religiös und 57 % religiös (Hayadan), deutlich breiter gefasst, deshalb IDI als Anker. Ra'am erhielt 2021 und 2022 rund 38 % der Stimmen arabischer Parteien, ein Teil davon über Familien und Beduinen (Klientel), deshalb nicht mehr als 30 %. Warum aus der Hauptströmung, die Integrationsorientierten sind an den arabischen Stimmen für jüdische Parteien geeicht (188), religiöse Wähler stimmten bis 2019 mit der Hauptströmung für die gemeinsame Liste. Gemessen am Start ohne Versatz der Partner (alle gleich), Ra'am 14,9 auf 22,0 % der vier, Ta'al 38,0 auf 37,0 %.

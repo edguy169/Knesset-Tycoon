@@ -55,6 +55,26 @@ if FLUEGEL_GEGEN:
             if _aus is None: _f["anteil"] = _f["anteil"] * (1.0 - _n["anteil"])
             elif _f["name"] == _aus: _f["anteil"] = _f["anteil"] - _n["anteil"]
         E["A"]["fluegel/" + _m] = _alt + [dict(_n)]
+# 266 (Nachtrag 3 zum Folgeauftrag zu v32, FK, von Pascal entschieden, Anteil und Lagen S). Dritter Flügel der arabischen Bürger, die
+# Islamisch-Konservativen. Anteil 30 % des Milieus. Quellen, IDI 2015 Muslime in Israel 3 % sehr religiös, 32 % religiös, 47 %
+# traditionell, 17 % nicht religiös, Muslime etwa 83 % der arabischen Bürger (ohne Drusen eher mehr), also religiöse Muslime etwa 29 %
+# der arabischen Bürger. Ra'am 2021 und 2022 rund 38 % der Stimmen arabischer Parteien, ein Teil davon Familien und Beduinen im Negev
+# über die Klientel, nicht über die Lage. Der Anteil kommt aus der Hauptströmung (70 auf 40 %), nicht aus den Integrationsorientierten,
+# denn diese sind an den arabischen Stimmen für jüdische Parteien geeicht (188), und religiöse Wähler stimmten bis 2019 mit der
+# Hauptströmung für die gemeinsame Liste. Lage, Religion oberes Ende der Spanne (Teil 0,6 bis 1,0, also +10 bis +50, Richtung religiös),
+# Freiheit und Ordnung Richtung Ordnung (konservative Sozialmoral), Sicherheit, Nation und Wirtschaft in der Mitte der Spanne
+# (Ra'am Sicherheit −75, Nation −40, Wirtschaft −45 liegen dort). Bindung wie bei 173 der kleinste Wert der vorhandenen Flügel, die
+# Ausgangswerte der Partner der Vereinten Liste eicht der Start wie immer auf ihren Wähleranteil 2015. Schalter KT_AUS=arab_konservativ
+ARAB_KONS = "arab_konservativ" not in (os.environ.get("KT_AUS") or "").split(",")
+ARAB_KONS_ANTEIL = float(os.environ.get("KT_ARAB_KONS", "0.30"))   # Messwert KT_ARAB_KONS
+if ARAB_KONS:
+    import copy as _cp3
+    _alt = _cp3.deepcopy(E["A"].get("fluegel/Arabische Bürger") or D0["fluegel"]["Arabische Bürger"])
+    _haupt = next((f for f in _alt if f["name"] != "Integrationsorientierte"), None)
+    if _haupt is not None and _haupt["anteil"] > ARAB_KONS_ANTEIL:
+        _haupt["anteil"] = _haupt["anteil"] - ARAB_KONS_ANTEIL
+        E["A"]["fluegel/Arabische Bürger"] = _alt + [{"name": "Islamisch-Konservative", "anteil": ARAB_KONS_ANTEIL,
+            "richtung": {"W": 0, "R": 1, "S": 0, "F": 1, "N": 0}, "teil": {"R": [0.6, 1.0]}}]
 # 223 (Folgeauftrag 2 zu v24, Punkt 3, unkritisch, eingeschaltet, Entscheidung offen, Werte S). Fans des Programms von Zehut, ein kleiner
 # Flügel „Nationalliberale“ nahe an Zehut (national, wirtschaftsliberal, gegen religiösen Zwang) in den jüdischen Milieus außer den
 # Ultraorthodoxen, bei den Nationalreligiösen größer. Größe aus den Ortsdaten April 2019 (uebergabe/diag/echt/zehut_orte.py, 744

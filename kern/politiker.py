@@ -71,6 +71,9 @@ def neu(s):
         # Rückkehr am 3. April 2017 (Ynet, Israel Hayom). Ohne die Pause ist er nach 262 zum Start ein übergangener Rivale und geht 2015.
         # Schalter KT_AUS=pause
         if p.get("pause_bis") and "pause" not in _AUS: p["sperre_bis"] = p["pause_bis"]
+        # 265 (Nachtrag 3, FG, Widerspruch zwischen Doc und Daten, Personentabelle). Gantz bei Religion −40 wie im Doc, die Daten hatten
+        # −50. Schalter KT_AUS=gantz_r (alter Wert, nur zum Vergleich)
+        if p["name"] == "Benny Gantz" and "gantz_r" in _AUS: p["pos"]["R"] = -50.0
         if "Bürgermeister" in p["posten"]: p["amt"] = "Bürgermeister"
         if "Staatspräsident" in p["posten"]: p["amt"] = "Staatspräsident"
         # v338 (Lücke 109) Startämter Januar 2015 aus der Personentabelle, Ministerpräsident, Minister und Oppositionsführer
