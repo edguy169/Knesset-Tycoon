@@ -119,6 +119,28 @@ Zerlegung Kulanu (Wahlabsicht März 2019, Läufe 1, 2, 4, uebergabe/diag/kulanu_
 
 Etwa 6 der 14 bis 16 Punkte in der Peripherie kommen daher, dass der Ausgangswert von Kulanu (Start −0,41) mit jeder Wahl halbiert wird und das Modell Kulanu ohne ihn stärker sieht als 2015. Kahlon selbst trägt nichts bei. Der Zusatz (Ärger über die Koalition, Erwartung) drückt Kulanu schon. Bei den Drusen bewegt der Ausgangswert nichts, dort trägt das Modell selbst Kulanu. Der Hebel für die Drusen ist das Nationalstaatsgesetz (Punkt C), für die Peripherie das Abklingen des Ausgangswerts, das ist ein Befund, kein Vorschlag.
 
+## Schritt 7, Baustelle Patt (Stand v320)
+
+| Wahltag | rechts Mitte (echt) | Kulanu (echt) | Yisrael Beiteinu (echt) | rechts mit Kulanu ab 61 |
+| --- | --- | --- | --- | --- |
+| April 2019 | 55 (56) | 9 (4) | 5 (5) | 34 von 36 |
+| September 2019 | 54 (55) | 9 (0) | 5 (8) | 29 |
+| 2020 | 54,5 (58) | 10,5 (0) | 5 (7) | 33 |
+| 2021 | 56 (52) | 11 (0) | 4,5 (7) | 34 |
+
+Der rechte Block selbst stimmt. Das Patt fehlt, weil Kulanu mit 9 bis 11 Sitzen dem Likud die Mehrheit gibt. Echt fiel Kulanu auf 4 und ging dann im Likud auf. Wahlen 2019 bis 2022 im Spiel meist eine (23 von 36), echt fünf.
+
+Nutzen Ende 2018 (Lauf 1, uebergabe/diag/gantz_nutzen.py), Säkulare Peripherie pragmatisch.
+
+| Partei | Anteil | Nähe | Bindung | Kerninteresse | Kandidat | Summe |
+| --- | --- | --- | --- | --- | --- | --- |
+| Likud | 24,6 | −0,64 | 0,38 | 0,30 | 0,25 | 0,62 |
+| Kulanu | 21,6 | −0,28 | 0,09 | 0,30 | 0,40 | 0,50 |
+| Yesh Atid | 17,7 | −0,45 | 0,10 | 0,15 | 0,21 | 0,29 |
+| Gantz | 14,7 | −0,15 | 0 | 0 | 0,27 | 0,12 |
+
+Kulanu hält die Peripherie über Nähe, Kerninteresse und Kahlon als Kandidat (0,40, mehr als Netanyahu mit 0,25). Gantz ist dort näher, hat aber kein Kerninteresse der Peripherie (nur Säkulares Zentrum als Zielmilieu). Echt verlor Kulanu 2019 vor allem an Blau-Weiß (deine Begründung zu EE). Im Modell fehlt dafür ein Weg, Kahlon wird als Finanzminister beliebter statt schwächer (Lauf 1 von 55 auf 58, Lauf 2 auf 64), die Haftung für die Wohnkosten bleibt bei etwa 0,01. Frage FB.
+
 ## Punkt D, neue Parteien (Problemliste 43), Lesefehler im Bericht v31
 
 Der Befund in v31 war falsch. Die Auswertung (uebergabe/diag/lebensdauer_neue.py) zählt (Art, Sitze an der ersten Wahl, weg an der zweiten). Ich habe die dritte Spalte als „hat Sitze“ gelesen, sie heißt „weg“. Richtig ist (v307) von 76 gegründeten Parteien mit Sitzen an ihrer ersten Wahl haben 71 an der zweiten wieder Sitze, allein oder auf einer Liste, 5 nicht (ohne Sitze oder aufgelöst und angeschlossen). Bei Abspaltungen 45 von 50. Echt kommen nach deiner Reihe 8 von 11 wieder hinein. Das Spiel liegt mit 93 % darüber. Es gibt nichts zu beheben, der Auftrag D entfällt. Geprüft habe ich deine Reihe an Gil (IDI nach den Daten des Wahlausschusses, 2006 7 Sitze mit 5,9 %, 2009 0,5 % ohne Sitz), die übrigen Zahlen entsprechen den bekannten Ergebnissen, ein Abgleich mit dem Wahlausschuss Zeile für Zeile steht aus.
@@ -149,4 +171,5 @@ Echt ging Danon im August 2015 als Botschafter zur UNO (Posten außerhalb des Ka
 | EX | Bleibt die Schwelle von 205 bei 40 %? | Mit 25 % fordern im Likud 139 mal Leute Netanyahu heraus (v314 60, echt seit 2015 einmal), gewonnen nur 3. Sa'ar tritt trotzdem fast nie im Dezember 2019 an. Was ihn dort hält, ist nicht die Schwelle, sondern die Regel des Egoisten, Bekanntheit mindestens 80 % der des Chefs (Sa'ar Start 75, Netanyahu 99, nötig 79,2) | Schwelle 40 % lassen. Für Sa'ar 2019 seinen Startwert der Bekanntheit prüfen (im Doc ohne Quelle), das ist eine Datenfrage, kein Mechanismus |
 | EZ | Mit welchem Maß vergleicht ein Mitglied einer alten Liste sie mit der besten Teilliste? | Bisher die alte Liste nur nach Kosten, die Teilliste voll. Damit zerbricht die Vereinte Liste an der zweiten Wahl fast immer, meist geht Hadash | Gleiches Maß, Wahl zwischen beiden nach Messung v322 (Kosten) und v323 (voll) |
 | FA | Den alten Faktor für Verdruss in Block 3 abschalten, weil das Wählermodell den Verdruss schon enthält? | Sonst rechnen die Parteien die Folgen einer Vereinigung oder eines Bruchs doppelt | Ja, zusammen mit EZ messen |
+| FB | Woran soll Kulanu 2018 bis 2019 verlieren? | Ohne den Verlust gibt es kein Patt. Die Ressorthaftung wirkt kaum, EE hast du abgelehnt, Kahlon wird im Amt beliebter | Erst prüfen, warum Kahlon im Amt gewinnt (Beliebtheit aus dem Amt gegen die Kennzahl Wohnen). Wächst sie nur aus dem Amt, obwohl die Wohnkosten steigen, ist das der Hebel, kein neuer Mechanismus |
 | EY | Gilt 252 auch, wenn die Partei, die das Anliegen vorn hat, damit gescheitert ist? | Levy hat das Anliegen Lebenshaltungskosten. Kulanu hat es als Kernachse und hat Sitze, also darf sie nach 252 nicht gründen. Echt gründete sie Gesher im Januar 2019, als Kulanu mit den Wohnkosten als gescheitert galt | Erst Problemliste 48 lösen (sie muss 2016 überhaupt gehen). Danach messen, ob Kulanu 2018 im Spiel noch stark ist. Ist es das, liegt der Fehler bei Kulanu, nicht bei 252. Bis dahin bleibt 252 wie entschieden |
