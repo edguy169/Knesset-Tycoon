@@ -85,8 +85,29 @@ Am häufigsten gehen Kara (38), Elkin (35), Erdan (32), Hotovely (27), Sa'ar (22
 
 Der größte Posten ist kein Groll, sondern der Untergang des Likud selbst. In 8 Läufen fällt der Likud bis 2026 unter 10 Sitze und schließt sich nach der Regel Bedeutungsverlust einer anderen Partei an (Partei Regev, Partei Gantz, Kulanu, Partei 126). Die Regel selbst stimmt mit dem Doc (Anschluss erst bei Gefahr an der Hürde). Vorher bricht der Likud ein.
 
-Spur Lauf 20 (v329). Netanyahu wird 2020 verurteilt und 7 Jahre gesperrt, Chefin wird Hagit Ben-David (Volkstribunin aus dem Bedarf). Netanyahu verliert zweimal gegen sie (26 und 35 %). 2023 gründet Regev und holt 16 Sitze, der Likud 6. 2024 holt die Partei Regev 32 Sitze. Zerlegung eine Woche vor der Wahl 2024. Die Partei Regev steht bei 18,8 %, bei den Traditionellen 61,6 %, in der Peripherie 27,3 %. Ihre Wähler kommen ohne sie vor allem zu Kulanu (+7,8 Punkte) und Shas (+5,3). Regev ist dort Regierungschefin, ohne den Bonus für das Amt verliert sie 2,9 Punkte, ohne Ausgangswert 1,2, das Ansehen von Regev zählt fast nichts. Die Partei Regev ersetzt den Likud als Partei der Traditionellen, nachdem der Likud ohne Netanyahu und mit einer unbekannten Chefin keinen Halt mehr hat.
+Spur Lauf 20 (v329). Netanyahu wird 2020 verurteilt und 7 Jahre gesperrt, Chefin wird Hagit Ben-David (Volkstribunin, im Spiel entstanden). Netanyahu verliert zweimal gegen sie (26 und 35 %). 2023 gründet Regev und holt 16 Sitze, der Likud 6. 2024 holt die Partei Regev 32 Sitze. Zerlegung eine Woche vor der Wahl 2024. Die Partei Regev steht bei 18,8 %, bei den Traditionellen 61,6 %, in der Peripherie 27,3 %. Ihre Wähler kommen ohne sie vor allem zu Kulanu (+7,8 Punkte) und Shas (+5,3). Regev ist dort Regierungschefin, ohne den Bonus für das Amt verliert sie 2,9 Punkte, ohne Ausgangswert 1,2, das Ansehen von Regev zählt fast nichts. Die Partei Regev ersetzt den Likud als Partei der Traditionellen, nachdem der Likud ohne Netanyahu und mit einer unbekannten Chefin keinen Halt mehr hat.
 
 Netanyahu wird in 16 von 36 Läufen verurteilt (Doc, Urteil nach 1 bis 10 Jahren, 70 % Verurteilung, von dir entschieden in 193). Echt gibt es bis heute kein Urteil. Die großen Abspaltungen hängen aber nur zum Teil daran. Größte Liste unter Führung einer Abspaltung des Likud je Lauf (v329), 22 Läufe ohne, 1 Lauf mit 1 bis 6 Sitzen, 13 mit 10 und mehr, davon 4 nach der Verurteilung Netanyahus. Die Fälle sind Regev (5 Läufe), Sa'ar (3, meist 2024 bis 2026, nicht wie echt 2020), Hotovely, Ben-David.
 
 Die Zerlegung der Grollquellen je Austritt lief in v329 mit einem Fehler im Protokoll (die Quelle war die Hilfsfunktion statt der Regel), berichtigt, sie kommt mit der nächsten Messung.
+
+### Nachtrag 2 Punkt 2, Anteil der übrigen Likud-Leute
+
+Maßstab ist, ob jemand je wegen Inhalten gegen die Partei gestimmt, sie verlassen oder ein Amt aus Protest aufgegeben hat. Nicht geändert, nur Vorschlag.
+
+| Politiker | in den Daten | echtes Verhalten | Vorschlag |
+| --- | --- | --- | --- |
+| Yariv Levin | Loyalist, kompromisslos, nachtragend | blieb immer im Likud, als Fraktionschef in der Opposition stellte er 2022 sechs Likud-Abgeordnete öffentlich bloß, die bei einer Abstimmung fehlten (Israel Hayom, 5. Januar 2022). Er erzwingt die Linie, statt gegen sie zu stimmen | prinzipientreu |
+| Tzipi Hotovely | Überzeugte, kompromisslos | blieb im Likud, wurde 2020 Botschafterin in London. Keine Abstimmung gegen die Partei und kein Rücktritt aus Protest gefunden | prinzipientreu (Quelle für ein Nein fehlt, nur Abwesenheit eines Belegs) |
+| Danny Danon | jetzt prinzipientreu | stimmte 2023 in der Fraktion gegen den Kompromiss zur Richterwahl (Arutz Sheva), blieb aber in der Partei | bleibt prinzipientreu |
+| Ya'alon, Sa'ar, Elkin | prinzipientreu | Ya'alon trat 2016 zurück und ging, Sa'ar und Elkin gingen 2020 | bleiben |
+| Shalom, Katz, Kara, Feirberg | pragmatisch | keine Austritte aus Inhalten bekannt, Shalom zog sich 2015 nach Vorwürfen zurück | bleiben |
+| Erdan, Steinitz, Glick, Barkat, Netanyahu | prinzipientreu | keine Austritte | bleiben |
+
+Kompromisslos sind danach im Likud nur noch Levin und Hotovely, für beide gibt es keinen Beleg für Austritt oder Abstimmung gegen die Partei. Frage FF.
+
+### Abwerben, der größte Kanal
+
+168 der Abgänge sind Abwerben durch eine andere Partei, 43 davon schon 2015 (echt keiner). Betroffen sind vor allem Karrieristen (167 von 214), die nach Doc beim Abwerben nur halb gebunden sind und ein sofortiges Amt mit Ämtergewicht 2 bewerten (Angebot 20 mal 2 = 40). Ziele sind Kulanu (63), Jüdisches Heim (39), Partei Bennett (35), Partei Gantz (22).
+
+Echt verhindert das ein Gesetz, das im Doc fehlt. Wer als Abgeordneter seine Fraktion verlässt, ohne mit mindestens einem Drittel der Fraktion zu gehen, darf in dieser Legislatur nicht Minister werden (Grundgesetz Regierung, Artikel 6) und bei der nächsten Wahl nicht auf der Liste einer Partei antreten, die in der Knesset saß (Grundgesetz Knesset, Paragraph 6A). Das Doc kennt nur die Regel für die Fraktion (Sitze bleiben unter der Mindestgröße bei der alten Partei). Ein Angebot „Amt sofort“ an einen Abgeordneten einer anderen Fraktion ist also echt nicht möglich. Frage FE, neuer Mechanismus, nicht gebaut.
