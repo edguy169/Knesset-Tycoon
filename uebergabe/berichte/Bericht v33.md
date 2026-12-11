@@ -179,7 +179,18 @@ Groll gegen den Likud und seinen Chef bei allen, die gehen, nach Quelle (brutto,
 
 Gut 57 % kommen aus Zugeständnissen an Partner. Das Doc unterscheidet nicht zwischen eigenem Antrieb und Zugeständnis (Austritt, Zeile Groll, „Abstimmung, Zugeständnis in einer Verhandlung, neue Haltung“ zählen gleich). Der Abbau folgt dem Doc (−5 alle 4 Wochen, im Code 1,25 je Woche), der Faktor 0,5 für die eigene Partei steht im Code (S). Abgänge v335, Regev 14, Danon 14 (echt beide 0), Ya'alon 10 (nie 2016), Sa'ar 21 (2020 in 2 Läufen).
 
-Eichung an dieser Quelle in vorhandenem Mechanismus, markiert (S), Schalter KT_PARTNER_GROLL (Faktor für Groll gegen die eigene Partei, wenn sie einem Partner nachgibt). Messung v337 mit 0,5 und v338 mit 0,25 gegen v335 laufen.
+Eichung an dieser Quelle in vorhandenem Mechanismus, markiert (S), Faktor für Groll gegen die eigene Partei, wenn sie einem Partner nachgibt (268).
+
+| Wert | v335 (1,0) | v337 (0,5) | v338 (0,25) |
+| --- | --- | --- | --- |
+| Startleute des Likud, die gehen, je Lauf | 6,75 | 5,31 | 5,00 |
+| Regev, Danon (Läufe) | 12, 13 | 9, 9 | 7, 8 |
+| Ya'alon, Sa'ar (Läufe) | 10, 20 | 15, 16 | 16, 8 |
+| Likud Mitte 2019a, 2020, 2026 | 27,5, 25,0, 19,3 | 30,5, 28,0, 22,0 | 28,5, 28,0, 23,5 |
+| nicht im Band | 8 | 8 | 7 |
+| Regierung ohne Likud | 8 | 2 (NEIN) | 3 (NEIN) |
+
+Standard 0,5. Mit 0,25 geht Sa'ar nur noch in 8 Läufen, die Gegenprobe Sa'ar 2020 soll erhalten bleiben. Kritisch, mit beiden Werten gibt es kaum noch Regierungen ohne Likud (echt 2021 eine). Regev und Danon gehen auch mit 0,5 noch in je 9 von 36 Läufen (echt nie), der Rest kommt aus der Verurteilung Netanyahus und dem Zerfall danach (Problemliste 53), nicht aus Zugeständnissen.
 
 ## Punkt E b, Ya'alon 2016 (Problemliste 48)
 
