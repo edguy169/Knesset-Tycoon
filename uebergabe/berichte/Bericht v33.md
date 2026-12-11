@@ -176,6 +176,22 @@ Auch mit beiden bleibt Ya'alon, 15 Groll reichen nicht für 60. Das Doc nennt Ya
 
 Spur Lauf 0 (Stand nach 262 und 263). Yisrael Beiteinu tritt bei und bekommt Verteidigung und Außen (so in 20 von 36 Läufen in v331, in 5 nur Verteidigung). Levy ist dort die Zweite und wird Außenministerin, ihr Groll bleibt bei 0 bis 2. Echt bekam Yisrael Beiteinu Verteidigung und Aliyah (Landver), das Außenamt behielt Netanyahu. Levy ging im Mai 2016, weil die Partei für den Beitritt ihre sozialen Forderungen aufgab (Jerusalem Post, Times of Israel). Im Spiel fehlt der Anlass also an zwei Stellen, Yisrael Beiteinu bekommt ein Ressort zu viel, und Levy ist pragmatisch (Groll aus Entscheidungen mal 0,5). Vorschlag ohne Änderung (Frage FJ), Levy auf prinzipientreu, weil sie aus Inhalt ging und danach eine eigene soziale Partei gründete (Gesher). Das zweite Ressort ist Problemliste 56.
 
+## FE gemessen (v336, Standard v335 plus KT_AN=ueberlaeufer)
+
+Ein Mitglied einer Partei mit Sitzen wird nicht von einer anderen Partei mit Sitzen abgeworben und wechselt nicht zu ihr (Grundgesetz Knesset 6A, genähert).
+
+| Wert | v335 | v336 |
+| --- | --- | --- |
+| Abgänge bekannter Likud-Leute | 386 | 257 |
+| davon Abwerben | 179 | 0 |
+| Likud Mitte 2019a (10 %) | 27,5 (16,9) | 26,0 (21,5) |
+| Likud Mitte 2026 (10 %) | 19,3 (6,3) | 23,5 (8,5) |
+| nicht im Band | 8 | 10 |
+| Rotation | 7 | 11 |
+| Regev, Danon gehen | 14, 14 | 13, 13 |
+
+Der Likud verliert deutlich weniger Leute, die schwachen Läufe werden seltener. Neu außerhalb sind 2019b likud, 2020 rechts und 2022 haredim, 2022 rechts ist wieder drin. Regev und Danon gehen kaum seltener, sie verlassen den Likud über Groll, nicht über Abwerben. Dauer 958 s unter fremder Last (Zerlegung lief parallel), nicht entscheidend. Empfehlung FE ja, zusammen mit der Eichung an der Quelle messen.
+
 ## Punkt D, Patt über Kulanu (Stand v329)
 
 Kulanu April 2019 Mitte 8 Sitze (echt 4), rechts mit Kulanu ab 61 in 31 von 36 Läufen. Mit 260 steigt der Druck der Kennzahlen der Finanzen in Lauf 1 von 0,052 auf 0,085 statt auf 0,057, Kahlon verliert über die Ministerbilanz 0,7 Punkte statt 0,2. Die Haftung für das Ressort bringt Kulanu im Nutzen etwa 0,03 (Laune bei der Wahl 0,015 mal 15 Punkte je Stufe mal 0,15 Stufen). Wohnen geht nach dem Doc nur zur Hälfte an die Finanzen und wird über alle Kennzahlen und Milieus gemittelt. Der Hebel ist damit klein, wie schon bei EE.
