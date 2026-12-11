@@ -1369,7 +1369,7 @@ def gruend_wert(p):
 #    1/30, höchstens 0,5. Sieg aus dem erwarteten Anteil der Mitglieder (aussicht, 205), 0 bei 30 %, 1 bei 70 %, linear. Eine
 #    verlorene Wahl gegen diesen Chef viertelt die Chance. In einer Personenpartei, einer Partei mit Rat und für eine Partei, der er
 #    erst beitreten würde, zählt nur der Abgang.
-AUFSTIEG = "aufstieg" in _AN   # Einzelmessung, danach Standard mit Schalter KT_AUS=aufstieg
+AUFSTIEG = "aufstieg" not in _AUS   # 248 im Standard (gemessen v307), Schalter KT_AUS=aufstieg
 _CC = {}
 def spitze_wert(p, aemter):
     return 20 * AEMTERGEWICHT.get(p["typ"], 1.0) * (3 if p["typ"] == "Egoist" else 1) * min(1.0, max(0.0, aemter))

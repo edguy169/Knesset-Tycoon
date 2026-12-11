@@ -1,0 +1,4 @@
+/home/claude/knesset-tycoon/kern/modell.py:603: RuntimeWarning: Mean of empty slice
+  mitte = np.nanmean(rest, axis=0)
+[("Balad+Hadash+Ra'am+Ta'al", 300), ('Jüdisches Heim+Otzma+Tkuma+Yachad', 300), ('Awoda+Hatnua', 300)] Sekunden 22.1
+ok

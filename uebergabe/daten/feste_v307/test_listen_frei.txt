@@ -1,0 +1,5 @@
+/home/claude/knesset-tycoon/kern/modell.py:603: RuntimeWarning: Mean of empty slice
+  mitte = np.nanmean(rest, axis=0)
+Start {'Likud': 30, 'Zionistische Union': 24, 'Vereinte Liste': 13, 'Yesh Atid': 11, 'Kulanu': 10, 'Jüdisches Heim': 8, 'Shas': 7, 'Yisrael Beiteinu': 6, 'UTJ': 6, 'Meretz': 5, 'Yachad': 0}
+Hatnua mit Meretz {'Likud': 30, 'Vereinte Liste': 13, 'Yesh Atid': 11, 'Kulanu': 10, 'Jüdisches Heim': 8, 'Shas': 7, 'Yisrael Beiteinu': 6, 'UTJ': 6, 'Yachad': 0, 'Awoda': 19, 'Hatnua und Meretz': 10}
+ok

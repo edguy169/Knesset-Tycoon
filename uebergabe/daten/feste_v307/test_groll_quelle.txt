@@ -1,0 +1,31 @@
+/home/claude/knesset-tycoon/kern/modell.py:603: RuntimeWarning: Mean of empty slice
+  mitte = np.nanmean(rest, axis=0)
+Beschlüsse mit Likud dafür (5 Läufe): {'Zuweisungen an die Städte': 16, 'Wohnungsbau': 14, 'Gelder der Autonomiebehörde': 6, 'Budget der Nachrichtendienste': 6, 'Gesundheitssteuer untere Stufe': 6, 'Wehrdienstdauer': 6, 'Förderung religiöser Einrichtungen': 6, 'Zivildienst für arabische Bürger': 5, 'Förderprogramm für arabische und drusische Gemeinden': 5, 'Verteidigungsbudget': 5, 'Mietrecht': 4, 'Staatsunternehmen': 4, 'Mehrwertsteuer': 3, 'Kernfächer an ultraorthodoxen Schulen': 3, 'Todesstrafe': 2, 'Strafmaß': 2, 'Wehrdienst für Ultraorthodoxe': 2, 'Grunderwerbsteuer für Investoren': 2, 'Studiengebühren': 2, 'Richterwahl und Gerichte': 1, 'Schulbudget': 1, 'Öffentlicher Verkehr am Schabbat': 1, 'Einkommensteuer niedrig und mittel': 1, 'Befugnisse von Polizei und Sicherheitsdienst': 1, 'Unternehmenssteuer': 1}
+Groll je Gesetz und Gruppe, Summe über 5 Läufe:
+       80  Förderung religiöser Einrichtungen | Traditionelle kompr
+       58  Förderung religiöser Einrichtungen | Säkulare Peripherie kompr
+       54  Wehrdienst für Ultraorthodoxe | Traditionelle kompr
+       52  Kernfächer an ultraorthodoxen Schulen | Traditionelle kompr
+       40  Förderung religiöser Einrichtungen | Traditionelle prinz
+       36  Wehrdienst für Ultraorthodoxe | Säkulare Peripherie kompr
+       30  Kernfächer an ultraorthodoxen Schulen | Säkulare Peripherie kompr
+       30  Öffentlicher Verkehr am Schabbat | Traditionelle kompr
+       29  Förderung religiöser Einrichtungen | Säkulare Peripherie prinz
+       27  Wehrdienst für Ultraorthodoxe | Traditionelle prinz
+       26  Kernfächer an ultraorthodoxen Schulen | Traditionelle prinz
+       20  Förderung religiöser Einrichtungen | Traditionelle prag
+       20  Staatsunternehmen | Säkulare Peripherie kompr
+       20  Staatsunternehmen | Traditionelle kompr
+       18  Wehrdienst für Ultraorthodoxe | Säkulare Peripherie prinz
+       15  Verteidigungsbudget | Traditionelle kompr
+       15  Kernfächer an ultraorthodoxen Schulen | Säkulare Peripherie prinz
+       15  Öffentlicher Verkehr am Schabbat | Traditionelle prinz
+       14  Förderung religiöser Einrichtungen | Säkulare Peripherie prag
+       14  Wehrdienst für Ultraorthodoxe | Traditionelle prag
+       13  Kernfächer an ultraorthodoxen Schulen | Traditionelle prag
+       10  Staatsunternehmen | Säkulare Peripherie prinz
+       10  Staatsunternehmen | Traditionelle prinz
+       10  Befugnisse von Polizei und Sicherheitsdienst | Säkulare Peripherie kompr
+       10  Befugnisse von Polizei und Sicherheitsdienst | Traditionelle kompr
+Summe je Gesetz: {'Förderung religiöser Einrichtungen': 241, 'Wehrdienst für Ultraorthodoxe': 158, 'Kernfächer an ultraorthodoxen Schulen': 144, 'Staatsunternehmen': 70, 'Öffentlicher Verkehr am Schabbat': 52, 'Befugnisse von Polizei und Sicherheitsdienst': 35, 'Verteidigungsbudget': 27, 'Todesstrafe': 16, 'Grunderwerbsteuer für Investoren': 7}
+Abspaltungen: 2

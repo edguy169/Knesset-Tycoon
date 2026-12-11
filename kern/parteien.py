@@ -302,6 +302,20 @@ def richtung(s, rnd):
             mit_ = round(sum(w for _, _, w in wing) / ges_ * s.sitze.get(Lf, 0)) + (1 if q.get("chef") else 0)
             if erwartet <= alt_erw or erwartet < MIN_SITZE or mit_ < 2:
                 continue
+            # 248 c (Folgeauftrag zu v30, Punkt A). Auch die Abspaltung im Streit um die Richtung ist eine Abwägung mit abnehmendem Ertrag.
+            # Er vergleicht die Spitze und die Aussicht als Chef der neuen Partei (erwartete Ämter aus der Probeumfrage) mit seiner jetzigen
+            # Partei, als Chef mit deren Spitze und Aussicht, sonst mit dem Wert der jetzigen Partei samt Aufstiegsaussicht. Mehr Sitze
+            # allein reichen nicht, wenn er schon in einer Partei ist, die realistisch mitregiert
+            if PO.AUFSTIEG:
+                at_ = PO.AMT_TYP.get(q["typ"], 1)
+                a_neu = erwartet / 61 * 10 * PO._chance_reg_neu(s, q)
+                w_neu = PO.spitze_wert(q, a_neu) + 20 * at_ * min(1.0, a_neu)
+                if q.get("chef"):
+                    a_alt = alt_erw / 61 * 10 * PO._chance_reg(s, p)
+                    w_alt = PO.spitze_wert(q, a_alt) + 20 * at_ * min(1.0, a_alt)
+                else:
+                    w_alt = PO.wert_jetzige(s, q) or 0.0
+                if w_neu <= w_alt: continue
             s.melde(f"{q['name']} verlässt {p} im Streit um die Richtung ({m})")
             PO._spaltung(s, rnd, f, Lf, grs, wing, fuehrer=q, ziel=neu_ziel)
             # Änderung 153 (Entscheidung BB von Pascal). Merken, für welche Wahl er gegangen ist, beim Ereignis Listen dieser Wahl

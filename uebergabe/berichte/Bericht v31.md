@@ -41,3 +41,64 @@ Messung v301 (Standard mit 1 bis 10, gegen v296). Feste Tests 12 von 12 grün (u
 | Listen mit Sitzen je Wahl, Mitte (Spanne) | 11 (8 bis 15) | 11 (8 bis 13) | 10 bis 13 |
 
 Die Dauer fiel von 1183 auf 953 s. Ein Teil ist der Rechner (Rechenzeit je Lauf schwankt seit dem Neustart gestern um 10 %), ein Teil sind die 111 Parteien weniger, die das Wählermodell und die Verhandlungen rechnen müssen. Gantz fehlt in 2 Läufen, das prüfe ich in Schritt 2 (Gründer von außen sollen weiter gründen).
+
+## Schritt B, Startwahl des Likud (249)
+
+Seit welchem Standard. Die Zeile 2015 im Verlaufstest lag seit v159 bei Likud Mitte 28, mit 245 (v295) bei 27, davor (v50 bis v158) bei 28 bis 30. Ursache ist keine Änderung am Spiel, sondern die Messung. Für 2015 verglich der Test die Wahlabsicht eine Woche nach der Startwahl, neu gerechnet mit dem Bonus für das Amt im Zustand nach der Wahl. Mit 245 rechnet diese gedachte Wahlabsicht ohne die Störung durch die Kennzahlen, daher 27.
+
+Die gezählte Startwahl (v296, 36 Läufe, aus der Chronik) liegt genau.
+
+| Liste | echt | Mittel | Spanne |
+| --- | --- | --- | --- |
+| Likud | 30 | 30,1 | 27 bis 34 |
+| Zionistische Union | 24 | 23,9 | 22 bis 26 |
+| Vereinte Liste | 13 | 13,0 | 13 |
+| Yesh Atid | 11 | 10,7 | 5 bis 12 |
+| Kulanu | 10 | 9,7 | 8 bis 11 |
+| Jüdisches Heim | 8 | 8,2 | 8 bis 9 |
+| Shas | 7 | 7,1 | 7 bis 8 |
+| Yisrael Beiteinu | 6 | 6,3 | 5 bis 7 |
+| UTJ | 6 | 6,0 | 6 |
+| Meretz | 5 | 4,8 | 4 bis 5 |
+
+Block rechts 51,7 (echt 51). Behoben über 249, die Startwahl wird am gezählten Ergebnis gemessen wie April 2019, die gedachte Wahlabsicht steht daneben (wahlabsicht). v302 ist im Spiel in allen 36 Läufen gleich v301, die Zeile 2015 jetzt Likud 28 / 30 / 31,5 (10 % / Mitte / 90 %), alle vier Werte 2015 ok, 9 statt 11 Werte außerhalb des Bands. Der Likud 2019b und 2020 wird weiter als Wahlabsicht am echten Wahltag gemessen (im Spiel fällt dort meist keine Wahl), daran ändert 249 nichts (2019b Mitte 26,5, 2020 26,5).
+
+## 250, gedachte Rechnungen und die Ausgaben zur Fehlersuche
+
+Beim Zerlegen von Regev lief ein Lauf mit Ausgabe zur Fehlersuche anders als ohne (Lauf 1, Katz Chef des Likud 2015 statt 2023). Ursache, die Ausgabe zog eine Probeumfrage, deren Messfehler aus dem Zufall des Spiels kommt. Die Ausgaben laufen jetzt ohne Wirkung (Zufall, Probeumfragen und Modell danach zurückgesetzt), Lauf 1 bis 2018 mit und ohne Ausgabe gleich. Dabei gefunden, die Probeumfrage und die Wahlabsicht ohne Bonus setzten M.R zurück, die Teilung ähnlicher Parteien nicht (wie 243, 245). Berichtigt (250), gemessen v304 ohne Wirkung (36 von 36 Läufen gleich v302).
+
+## Schritt 2, A, Gründungen mit abnehmendem Ertrag und Aufstiegsaussicht (248, Standard v307)
+
+Bau (Formen S, Begründung in doc_aenderungen 248).
+a. Spitze mal min(1, erwartete Ämter), erwartete Ämter wie bei der Aussicht als Chef (erwartete Sitze aus der Probeumfrage an 61 mal 10 mal Chance zu regieren). Voll ab einem erwarteten Ressort, also für jede Partei, die realistisch mitregiert.
+b. Wert der jetzigen Partei. Amt abgestuft, erwartete Ämter durch (Rang plus 1). Chance, Chef zu werden, 1 durch (1 plus Zahl der Mitglieder mit höherem Politikerwert) mal (Abgang des Chefs nach Alter plus Rest mal Sieg in einer Wahl des Vorsitzes nach dem erwarteten Anteil der Mitglieder), eine verlorene Wahl gegen diesen Chef viertelt sie. Mal der Spitze dieser Partei nach a.
+c. Gleich für Gründung (gegen bestes Angebot und jetzige Partei), Wechsel (nur zu einer Partei, die mehr wert ist als die jetzige mit Aufstiegsaussicht) und Abspaltung im Streit um die Richtung (Spitze und Aussicht der neuen Partei gegen die jetzige). Der Austritt ohne Alternative ab dem Groll bleibt (AX).
+
+Messungen (je 36 Läufe, gegen v304, Spiel gleich v301 mit 249 und 250).
+
+| Größe | v304 | v305 a, b | v306 a, b, c beim Wechsel | v307 a, b, c ganz (Standard) |
+| --- | --- | --- | --- | --- |
+| Dauer | 1028 | 1028 | 1065 | 1085 |
+| Werte außerhalb des Bands | 9 | 11 | 8 | 6 |
+| Rotation, Regierung ohne Likud | 5, 6 | 7, 5 | 6, 4 | 6, 3 NEIN |
+| Mittepartei über 30 | 3 NEIN | 0 NEIN | 0 NEIN | 0 NEIN |
+| Likud 2019a, 2022, 2026 (10 % / Mitte) | 19,9 / 29, 12,6 / 26,5, 9,4 / 16,4 | 21,5 / 28, 14 / 24,5, 3 / 21 | 20,3 / 28, 13,5 / 25,5, 3,5 / 16,8 | 20,5 / 27,5, 14,3 / 25, 3,5 / 18 |
+| Listen mit Sitzen je Wahl | 11 (8 bis 13) | 11 (8 bis 14) | 11 (8 bis 13) | 11 (8 bis 14) |
+| neue Parteien | 224 | 231 | 232 | 225 |
+
+Gegenproben als Fälle (erster Wechsel je Lauf, 36 Läufe).
+
+| Person | echt | v304 | v307 | Weg im Spiel |
+| --- | --- | --- | --- | --- |
+| Regev | blieb, 2015 Kulturministerin | bleibt 3, eigene Partei 23, Kulanu 5, neue Partei 5 | bleibt 10, eigene Partei 18, Kulanu 5, neue Partei 3 | Spur Lauf 1, als Flügelführerin im Streit um die Richtung blockiert, Groll gegen den Likud steigt je Prüfung um 8 bis 15 (Groll aus Blockade), ab 80 Austritt ohne Alternative (Kränkung, AX), 2019 Gründung. Ohne Ministerium, der Likud hat 3 der 10 Ressorts |
+| Danon | blieb, Herbst 2015 UN-Botschafter | bleibt 5, neue Partei 19, Kulanu 11 | bleibt 5, neue Partei 27, Kulanu 3 | gründet nicht mehr (Bekanntheit 55 unter 60). Startgroll 30 gegen Netanyahu (Entlassung 2014) plus Groll aus Entscheidungen, ab 70 Austritt ohne Alternative, danach Beitritt zu neuen Parteien. Mit c wechselt er nicht mehr früh zu Kulanu (2015 in 5 statt 0 Läufen) |
+| Sa'ar | Vorwahl Dezember 2019 verloren, Dezember 2020 Neue Hoffnung | bleibt 15 | bleibt 17, Kulanu 8, eigene Partei 4 | Die Vorwahl löst nicht aus. Herausforderungen durch Sa'ar in 8 Läufen, gegen Netanyahu nur 1 (2024). Zerlegt, der Egoist fordert nur heraus, wenn seine Bekanntheit mindestens 80 % der des Chefs ist (75 gegen 0,8 mal 99 = 79,2), und tritt nur an, wenn er mindestens 40 % der Mitglieder erwartet (205). Echt bekam er 27,5 % |
+| Netanyahu | blieb | geht 3 | geht 6 | Als Chef im Streit um die Richtung, wenn der Likud unter die Grenze für den Chef fällt. Mit c seltener (v306 9, v307 6) |
+| Gantz, Bennett | gründeten | Gantz 34, Bennett 34 | Gantz 35, Bennett 33 | Gründer von außen gründen weiter |
+| Ya'alon | ging 2016 nach Verlust der Verteidigung | bleibt 33 | bleibt 33 | Austritt aus Kränkung löst fast nie aus |
+
+Neue Parteien. Von den gegründeten Parteien mit Sitzen an ihrer ersten Wahl haben an der zweiten 71 von 76 keine Sitze mehr, bei den Abspaltungen 45 von 50 (v307). Echt verschwindet etwa die Hälfte nach ein bis zwei Legislaturen. Problemliste 43.
+
+Danon und Posten außerhalb des Kabinetts. Das Doc kennt keine Posten außerhalb des Kabinetts (gesucht nach Botschafter, Knessetsprecher, Ausschussvorsitz, Vize-Minister, nur als Beschreibung in den Startdaten). Lücke als Frage ET.
+
+Sa'ar. Die Mechanik ist da, löst aber nicht aus (Schwelle der Bekanntheit für den Egoisten und 40 % Mindestaussicht). Frage EU.
