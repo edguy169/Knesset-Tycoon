@@ -3299,3 +3299,28 @@ Abweichung vom Auftrag (Frage FO). Der Auftrag sagt, die Spanne wird erweitert, 
 ## 270 Eine Regel für das Wachsen aller Flügel (Nachtrag 4, Punkt A c, Schalter KT_AUS=fluegel_bereich_fluss)
 
 Zum Verschieben der Flügel mit den Stimmungen (Folgeauftrag zu v7, Punkt 5). Anfügen „Die Lage eines Flügels gegen die Mitte der Spanne zählt auch für Flügel in Punkten der Achse (173, 266, 269), Mitte ihres Bereichs gegen die Mitte der Spanne, auf −1 bis 1 begrenzt“. Vorher hatten diese Flügel die Lage 0 und wuchsen und schrumpften nie, auch nicht die Tauben oder die Falken. So wächst jeder radikale Flügel mit der Stimmung in seiner Richtung, ohne Regel je Milieu.
+
+## 271 Kleine Ministerien und ihre Gesetze (Nachtrag 4, Punkt B, von Pascal entschieden, Paket hinter KT_AN=kleine_ministerien, Werte S wo ohne Quelle, Entwurf bis zur Messung)
+
+Abschnitt Ressorts. Sechs neue Ressorts mit Gewicht 0,5 (S), zusammen 16 Ressorts und Summe der Gewichte 23.
+
+| Ressort | Gewicht | Gesetze | Vorbild 2015 |
+| --- | --- | --- | --- |
+| Kultur und Sport | 0,5 | Kultur- und Sportbudget, Verteilung der Kulturförderung | Regev |
+| Wissenschaft und Technologie | 0,5 | Wissenschaftsbudget | Akunis |
+| Tourismus | 0,5 | Tourismusbudget | Levin |
+| Landwirtschaft | 0,5 | Landwirtschaftsbudget | Ariel |
+| Aliyah und Integration | 0,5 | Eingliederungshilfe für Einwanderer (vorher Inneres) | Landver |
+| Energie | 0,5 | Gasrahmen (vorher Bau, Verkehr und Infrastruktur) | Steinitz |
+
+Gewicht. Eine Expertenbefragung zur Bedeutung der Ressorts gibt es für Israel nicht (Druckman und Warwick 2005 decken Westeuropa ab), deshalb eine eigene Stufe 0,5 (S) für alle kleinen.
+
+Erwartung. Überall, wo das Doc „Sitzanteil mal 10 Ressorts“ sagt, gilt jetzt der Sitzanteil an der Koalition mal die Summe der Gewichte (Gamson mit gewichteten Ressorts, Warwick und Druckman 2006). Ein Partner bekommt im Standardangebot so viele Ressorts, wie er in der Reihenfolge seiner Wunschressorts braucht, um diesen Anspruch zu decken (S, bis auf 0,25), bei der Erweiterung ebenso. Die Plätze für Übergangen sind der Sitzanteil an der Koalition mal 16 Posten.
+
+Rangfolge. Nach der Regel im Doc aus den Gesetzen. Kein kleines Ministerium steht vor einem großen Wunschressort, Ausnahme Aliyah und Integration für Yisrael Beiteinu, dort gleich hinter den zwei ersten Wünschen (S, von Pascal genannt).
+
+Budgets, Haushalt 2015 in Mrd. Schekel. Landwirtschaft 1,65 (CBS, ordentlicher Haushalt 2015, 1.649 Mio.), Tourismus 0,36 (CBS, 2016 363,8 Mio.), Wissenschaft 0,4 (S), Kultur und Sport 1,0 (S, Regev erhielt für 2015 und 2016 zusätzlich 309 Mio. für Kultur und 127 Mio. für Sport, Globes). Achse Wirtschaft, Betrag, Start 35 wie die übrigen Budgets für Leistungen (S).
+
+Wirkungen (S, Hebelregel). Landwirtschaft, Wachstum leicht ↑ (0,1 je Verdopplung), Inflation leicht ↓ (halbe Hebelregel, Schock −0,125 je Verdopplung), gegen Subventionen abgegrenzt (die stehen unter Finanzen und wirken auf Arbeitslosigkeit). Tourismus, Wachstum leicht ↑, mal Faktor der Sicherheitslage (voll bis Lage 30, nichts ab 80, linear). Wissenschaft, neuer Bestand Forschung (Start 60, Ziel 60 mal Wurzel aus Budget gegen 2015, wie Straßen und Bahn), der Bestand hebt das Wachstum um 0,25 je Verdopplung gegen 60. Kultur und Sport, Spannung aller Milieus −2 je Verdopplung, Obergrenze der Zufriedenheit +0,5 je Verdopplung.
+
+Verteilung der Kulturförderung. Stufen 1 (ganz Peripherie) bis 5 (ganz Zentrum), Start 4 (2015 ging der Großteil an die großen Häuser im Zentrum, Regev zeigte im Finanzausschuss die Karte der Verteilung 2015, Israel National News). Seiten, Säkulares Zentrum für Zentrum voll, Säkulare Peripherie für Peripherie voll, Traditionelle für Peripherie halb. Wert eines Milieus bei Stufe s, Abstand d zu 3, begünstigt +d, sonst −1,5 d² (Verlustaversion, Kahneman und Tversky, Faktor S). Ein Beschluss bringt jedem Milieu Freude oder Ärger in Höhe des Unterschieds der Werte, mal Kulturbudget gegen 2015. Wunschstufe einer Partei ist die Stufe mit der größten Summe ihrer Zielmilieus nach deren Größe. Ergebnis 2015, Likud, Kulanu, Shas und Jüdisches Heim 1, Awoda 4, Yesh Atid, Meretz und Hatnua 5.
