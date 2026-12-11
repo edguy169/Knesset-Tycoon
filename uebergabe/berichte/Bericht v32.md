@@ -134,6 +134,8 @@ Gemessen v317 (Standard v314 plus KT_AN=ki_stimme). Keine Wirkung auf die Gegenp
 | Das Nationalstaatsgesetz kommt in Lauf 1 bis April 2019 nicht zur Abstimmung | ohne Abstimmung keine Haltung, die Gegenprobe Drusen kann nicht greifen. Ab v324 steht jedes beschlossene Gesetz mit Kerninteresse im Protokoll (nur Messung) |
 | Enthaltung zählte als dagegen | die arabischen Parteien standen beim Förderprogramm für arabische und drusische Gemeinden als dagegen da, weil sie sich als Opposition enthielten. Berichtigt, Enthaltung zählt nicht, dagegen heißt Nein wie bei der Rechnung zum Verrat. Messung v324 |
 
+v324 (Standard v320 plus C mit der Berichtigung, Protokoll der Gesetze). Kulanu bei den Drusen an der ersten Wahl ab 2019 Mitte 26,3 % (v320 29,3, echt etwa 8). Das Nationalstaatsgesetz wurde in 36 Läufen 18 mal beschlossen, nie vor 2021, meist in Richtung nein. Am häufigsten beschlossen Zuweisungen an die Städte (354) und Wohnungsbau (272). Regierung ohne Likud 2 (NEIN, v320 11), Rotation 3 (NEIN), Likud 2021 und 2022 Mitte 30 und 29 (v320 28 und 24,5), nicht im Band 12 (v320 11). C ist entschieden und im Standard ab v325, die Gegenprobe Drusen bleibt offen, solange das Gesetz nicht wie echt 2018 kommt (Problemliste 50).
+
 Zerlegung Kulanu (Wahlabsicht März 2019, Läufe 1, 2, 4, uebergabe/diag/kulanu_zerlegung.py).
 
 | Teil | Lauf 1 | Lauf 2 | Lauf 4 |
