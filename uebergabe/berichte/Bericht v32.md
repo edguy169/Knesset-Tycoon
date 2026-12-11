@@ -5,7 +5,7 @@
 | Was | Stand |
 | --- | --- |
 | Ausgang | Standard v307, Stand b180ffe |
-| Jetzt | Standard v321 (251, 252, 253, 255 im Standard, feste Tests grün) |
+| Jetzt | Standard v325 (251 bis 256 im Standard, feste Tests grün), Dauer 1303 s, Umbau läuft |
 | Parallel | Prüfung Doc gegen Code durch einen zweiten Agenten, die Datei fasse ich nicht an, vor jedem Push git pull --rebase |
 | Nächste Nummer | doc_aenderungen 256, Fragen ab EZ, Problemliste ab 50 |
 
@@ -180,6 +180,25 @@ Kulanu hält die Peripherie über Nähe, Kerninteresse und Kahlon als Kandidat (
 | 2026 | 6,9 (13) | 5,5 (16) | 8 bis 9 |
 
 Im Mittel liegt Otzma nahe an echt, aber in einem Drittel bis fast der Hälfte der Läufe ohne Sitz. Der Aufstieg ab 2021 als feste Größe fehlt. Die Ursache aus Bericht v29 (EK, Otzma nur Partei der Nationalreligiösen, Religion 80 außerhalb der Spanne der Traditionellen) gilt weiter, EK steht nach deiner Entscheidung in der Problemliste. Kein neuer Befund in dieser Runde.
+
+## Gesamtmessung v325 (251, 252, 253, 254, 255, 256, ohne fremde Last)
+
+| Kennzahl | v307 (Ausgang) | v325 |
+| --- | --- | --- |
+| Dauer s | 1085 | 1303 |
+| Rechenzeit aller Läufe s | 2105 | 2498 |
+| nicht im Band | 6 | 11 |
+| Rotation | 6 | 7 |
+| Regierung ohne Likud | 3 (NEIN) | 4 (ok) |
+| Mittepartei über 30 | 0 | 0 |
+| Likud Mitte 2019a, 2022, 2026 | 27,5, 25, 18 | 27,5, 26, 17 |
+| erste Liste Gantz mit Yesh Atid | 26 | 28 |
+| eine arabische Liste an Wahl 2, 3, 4 | 3, 6, 4 (v314) | 36, 36, 33 |
+| Kulanu bei den Drusen | 24,1 | 27,9 |
+| Sa'ar eigene Partei | 4 | 15 |
+| Regev bleibt, Danon bleibt | 10, 5 | 5, 4 |
+
+Feste Tests grün (12 von 12). Außerhalb des Bands liegen vor allem arabische Sitze (die Liste hält jetzt immer, 14 statt echt 10 im April 2019) und Ultraorthodoxe. Die Dauer liegt bei 1303 s, Schritt 8 läuft.
 
 ## Punkt D, neue Parteien (Problemliste 43), Lesefehler im Bericht v31
 
