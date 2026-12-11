@@ -337,6 +337,17 @@ Einzelmessung 266 (v344 ist v342 ohne den dritten Flügel)
 
 Ra'am hält mit dem Flügel seinen Anteil bis 2026 (Gegenprobe erfüllt, Start 2015 etwa 20 bis 24 %). Ta'al wird etwas schwächer, weil ein Teil der Hauptströmung jetzt beim neuen Flügel liegt. Gegenprobe Ta'al Anfang 2019 um 43 % nicht erfüllt, und der Bruch der Vereinten Liste kommt nicht von selbst (0 von 36). Ra'am 2021 allein ist damit nicht prüfbar, Ra'am tritt nie allein an. Am Kandidaten liegt es nicht, nachgesehen, bei den Partnern einer gemeinsamen Liste wirkt ihr eigener Chef (kern/modell.py, v337 Lücke 62), Tibi also für Ta'al. Die Ursache ist noch offen.
 
+EK b gemessen (v345 ist v346 plus KT_AN=unruhen_anschlag,tribun_buehne)
+
+| Wert | v346 | v345 |
+| --- | --- | --- |
+| Otzma eigene Stärke 2021 / 2022 / 2026 | 0,9 / 1,6 / 1,8 % | 0,9 / 1,0 / 1,0 % |
+| Listen mit Otzma 2021 / 2022 / 2026 (ohne Sitz) | 4,1 / 6,2 / 6,9 (15, 8, 9) | 5,6 / 5,6 / 6,4 (7, 9, 12) |
+| nicht im Band | 9 | 10 |
+| Regierung ohne Likud | 1 | 5 |
+
+Keine Wirkung auf Otzma. Spur Lauf 1 (uebergabe/diag/bengvir_spur.py), bis Ende 2022 keine Unruhen, Ben Gvir wird 2020 Chef von Otzma und erreicht Bekanntheit 42, die Stimmung bei Sicherheit kommt aus Anschlägen. Unruhen gibt es 1,8 mal je Lauf, meist in anderen Jahren als 2021, und ein Stoß von 15 auf die Stimmung verschiebt die Spannen der Traditionellen und der Peripherie über die Prägung nur um Bruchteile eines Punkts. Empfehlung FM nein in dieser Form. Der Hebel für Otzma liegt bei Sicherheit +100 jenseits der Spannen (siehe EK c oben), das ist eine Frage an das Doc, kein Wert.
+
 Gegenprobe 188, arabische Stimmen für jüdische Parteien (Lauf 1, uebergabe/diag/arabisch_juedisch.py). Start v341 10,5 %, v346 9,8 % (echt 9,4), erste Wahl 2019 4,2 und 4,5 %. Der neue Flügel ändert hier fast nichts, die Lücke nach 2019 (echt April 2019 20,5 %) bleibt, weil die Vereinte Liste nicht zerfällt.
 
 Messung v346 (neuer Standard, v341 plus 264 bis 268)
@@ -368,7 +379,8 @@ Feste Tests grün (12). Außerhalb 2019a, 2019b, 2021, 2022, 2026 arabisch, 2019
 | FJ | Levy auf prinzipientreu (Typ Überzeugter und normal bleiben)? | sie ging 2016 aus Inhalt (soziale Forderungen beim Beitritt aufgegeben), im Spiel halbiert pragmatisch ihren Groll | ja, erst nach 56 messen, weil sie als Außenministerin sonst gar keinen Anlass hat |
 | FK | Wie sollen religiös konservative arabische Wähler (Ra'am) abgebildet werden? | ein arabisches Milieu, Ra'am am Rand der Spanne bei Religion, ohne Startwert nähme Ta'al zwei Drittel | Anteile des Milieus (pragmatisch, prinzipientreu, kompromisslos) und ihre Lage auf Religion mit Umfragen zur Religiosität arabischer Muslime prüfen und nach dem Doc eichen, kein neues Milieu |
 | FL | Pause von der Politik als Sperre bis zur Rückkehr (Sa'ar bis 3. April 2017)? | ohne sie geht Sa'ar nach 262 schon 2015, echt war er nicht auf der Liste | ja, im Kandidaten v341, Schalter KT_AUS=pause |
-| FM | Sollen Unruhen zwischen arabischen und jüdischen Milieus auf die Stimmung wirken wie ein mittlerer Anschlag? | Doc kennt bei Unruhen keine Wirkung auf Stimmung und Wichtigkeit, Mai 2021 verschob die Rechte | Vorschlag hinter KT_AN=unruhen_anschlag, Messung v345 |
+| FM | Sollen Unruhen zwischen arabischen und jüdischen Milieus auf die Stimmung wirken wie ein mittlerer Anschlag? | Doc kennt bei Unruhen keine Wirkung auf Stimmung und Wichtigkeit, Mai 2021 verschob die Rechte | gemessen v345, keine Wirkung auf Otzma, Empfehlung nein |
+| FN | Soll Otzma bei Sicherheit von +100 abrücken oder die Spanne der Traditionellen bei Sicherheit wachsen können, damit Otzma dort mehr als die Kompromisslosen am Rand erreicht? | Religion bremst nach 264 kaum, Unruhen und Bühne wirken nicht (v345), das Doc hält Otzma mit +100 bewusst knapp außerhalb der Spanne | Gegenprobe zuerst als Messung, Otzma bei Sicherheit +90 hinter Schalter, entscheiden danach |
 | FG | Woran soll Kulanu bis April 2019 auf 4 Sitze fallen? | Haftung und Ministerbilanz sind nach dem Doc klein, die Wähler finden bei Gantz kein Kerninteresse der Peripherie | beantwortet (Nachtrag 3), siehe 265. Berichtigung, Religion −50 lag nicht außerhalb der Spanne der Peripherie (−60 bis −10), es fehlen Nation und Freiheit |
 | FH | Soll innerer Streit Wähler kosten (Problemliste 52)? | Doc kennt nur den Verdruss beim Zerfall einer Liste, Belege zeigen deutliche Verluste geteilter Parteien | Wert Streit je Partei wie in Punkt E c, erst bauen, wenn der Likud nicht mehr zu viele Leute verliert |
 | FF | Levin und Hotovely auf prinzipientreu? | Beide sind kompromisslos in den Daten, ohne Beleg für einen Austritt oder eine Abstimmung gegen die Partei | Ja |
