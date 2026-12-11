@@ -301,10 +301,10 @@ def _sitze(listen):
     return {L: (bo[L] if L in bo else 120 * v / ok) * (1 - pfall(v)) for L, v in st.items()}, st
 
 _DBG_T = []
-# 256 (Bericht v32, Punkt B, Vorschlag, Entscheidung offen). Die Rückfallposition einer alten Liste (Teilliste, 42) wurde mit der vollen
+# 256 (Bericht v32, Punkt B, Berichtigung, Widerspruch zwischen Doc und Code). Die Rückfallposition einer alten Liste (Teilliste, 42) wurde mit der vollen
 # Summe gerechnet, die alte Liste selbst nur mit den Kosten (Doc, Nähe macht billiger, aber nicht lohnend). Die Teilliste bekam so Lager +10,
 # Beziehungswert und Inhalte als Plus, die alte Liste nicht. KT_TEIL_MASS=kosten rechnet beides nur mit den Kosten, =voll beides voll
-TEIL_MASS = _os.environ.get("KT_TEIL_MASS", "alt")
+TEIL_MASS = _os.environ.get("KT_TEIL_MASS", "kosten")   # 256 im Standard (Berichtigung), alte Rechnung mit KT_TEIL_MASS=alt
 _DBG_LISTE = set(filter(None, (_os.environ.get("KT_DBG_LISTE") or "").split(",")))
 def summe(p, L, fraktion, listen_rest, spitze=None, voll=False):
     global NUR_KOSTEN
