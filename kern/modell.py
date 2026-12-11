@@ -560,10 +560,11 @@ class Modell:
             else: u = np.where(V["ok"], u, -np.inf)
             # Liste = beste Partei der Liste
             U = np.full((G, len(LN), u.shape[2]), -np.inf)
-            best = np.zeros((G, len(LN), u.shape[2]), int)
             # Laufzeit: die beste Partei je Liste braucht nur die Regel zum Rat weiter unten, also nur die Gruppen der Ultraorthodoxen.
-            # Für alle anderen Gruppen bleibt das Feld ungefüllt (es wird dort nie gelesen)
+            # Für alle anderen Gruppen bleibt das Feld ungefüllt (es wird dort nie gelesen). Ohne solche Gruppen wird es gar nicht
+            # angelegt (Bericht v32, Schritt 8, gleiches Ergebnis)
             _gb = [g for g, (m, a) in enumerate(GRUPPEN_) if RAT and m == "Ultraorthodoxe"]
+            best = np.zeros((G, len(LN), u.shape[2]), int) if _gb else None
             # Laufzeit: Listen mit einer einzigen Partei in einem Schritt, gemeinsame Listen wie bisher der Reihe nach (gleiches Ergebnis)
             pl_ = np.asarray(P_LISTE[:Pn]); cnt_ = np.bincount(pl_, minlength=len(LN))
             einzel = np.array([j for j in range(Pn) if cnt_[pl_[j]] == 1], dtype=int); mehr = [j for j in range(Pn) if cnt_[pl_[j]] != 1]
@@ -648,7 +649,7 @@ class Modell:
             # Laufzeit: eine Partei, die allein auf ihrer Liste steht, bekommt den ganzen Anteil der Liste (ihr Gewicht geteilt durch
             # sich selbst ist genau 1). Die weiche Aufteilung wird nur für gemeinsame Listen gerechnet (gleiches Ergebnis)
             innen_ = np.array([INNEN.get(PARTEIEN[j], 1.0) for j in range(Pn)])
-            ein_ = np.array([j for j in einzel if innen_[j] > 0], dtype=int); mehr_ = np.array([j for j in range(Pn) if j not in set(ein_.tolist())], dtype=int)
+            ein_ = np.array([j for j in einzel if innen_[j] > 0], dtype=int); _es = set(ein_.tolist()); mehr_ = np.array([j for j in range(Pn) if j not in _es], dtype=int)
             pw_ = np.empty((G, Pn, V["wts"].shape[1]))   # die Punkte können fehlen (u mit einer einzigen Spalte), die Gewichte nicht
             if len(ein_): pw_[:, ein_] = PW_[:, pl_[ein_]]   # dasselbe Produkt wie oben für share_L
             if len(mehr_):
