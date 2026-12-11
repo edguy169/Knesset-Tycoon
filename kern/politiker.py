@@ -306,8 +306,10 @@ EIGENE_PARTEI = 0.5
 # Nachtrag 1 Punkt 2 zu Bericht v32 (Bericht v33, Eichung in vorhandenem Mechanismus, markiert (S)). Groll gegen die eigene Partei,
 # wenn sie als Regierungspartei ein Zugeständnis an die Partner mitträgt (Koalitionsgesetz eines Partners, Gesetz eines Partners),
 # zählt mit diesem Faktor. Das Doc unterscheidet hier nicht zwischen eigenem Antrieb und Zugeständnis, die Messung v335 zeigt aber,
-# dass diese Quelle gut die Hälfte des Grolls der Likud-Abgänge liefert. Standard 1,0 bis zur Messung
-PARTNER_GROLL = float(os.environ.get("KT_PARTNER_GROLL", "1.0"))
+# dass diese Quelle gut die Hälfte des Grolls der Likud-Abgänge liefert. Gemessen v337 (0,5) und v338 (0,25) gegen v335 (1,0).
+# 0,5 senkt die Abgänge von Regev und Danon von 12 und 13 auf je 9 Läufe und lässt Sa'ar in 16 Läufen gehen, 0,25 hielte auch Sa'ar
+# (8 Läufe) und verletzt damit die Gegenprobe Sa'ar 2020. Standard 0,5 (S, 268), Messwert KT_PARTNER_GROLL
+PARTNER_GROLL = float(os.environ.get("KT_PARTNER_GROLL", "0.5"))
 VOLLER_AUSSCHLAG = 25.0   # (S) Schritt auf der Achse, der vollen Groll bringt, wie das Inhaltsfenster
 
 def _stufe_milieu(m, a):

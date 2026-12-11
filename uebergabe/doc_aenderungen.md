@@ -3281,3 +3281,9 @@ Warum. Ra'am (Religion +50) hatte keine eigenen Wähler, nur den Rand der Spanne
 ## 267 Namen neuer Politiker eindeutig (Berichtigung, Problemliste 58, Schalter KT_AUS=namen_eindeutig)
 
 Doc unverändert. Zwei Quereinsteiger, die am selben Tag aus demselben Milieu kamen, hießen gleich. Groll gegen Personen, Zusagen und Sperren laufen im Code über den Namen und konnten sich vermischen. Ein angehängter Zähler macht den Namen eindeutig, ohne Zufallszug.
+
+## 268 Groll aus Zugeständnissen an Partner halb (Nachtrag 1 Punkt 2 zum Folgeauftrag zu v32, Eichung in vorhandenem Mechanismus, Wert S, Messwert KT_PARTNER_GROLL)
+
+Abschnitt Austritt, Zeile Groll. Anfügen „Trägt die eigene Partei eine Entscheidung mit, die ein Partner verlangt oder eingebracht hat (Koalitionsgesetz eines Partners, Gesetz eines Partners), zählt der Groll gegen die eigene Partei halb (S). Bei eigenen Gesetzen und eigenem Einbringen bleibt er voll“.
+
+Warum. In v335 kamen 57 % des Grolls gegen den Likud bei denen, die gingen, aus solchen Zugeständnissen (Koalitionsgesetz 33 %, Partnergesetze 24 %), aus eigenen Gesetzen 6 %. Gemessen gegen v335. Mit 0,5 (v337) gehen Regev und Danon in je 9 statt 12 und 13 Läufen, Sa'ar in 16 statt 20, Startleute des Likud je Lauf 5,31 statt 6,75. Mit 0,25 (v338) bleibt auch Sa'ar meist (8 Läufe), die Gegenprobe Sa'ar 2020 verlangt seinen Abgang. Regierung ohne Likud fällt in beiden auf 2 und 3 von 36.
