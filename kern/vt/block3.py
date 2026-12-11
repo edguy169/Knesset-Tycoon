@@ -99,12 +99,13 @@ VERDRUSS_WIRK = 0.27   # (Ü) Anteil der Beteiligung über der Untergrenze im Mi
 
 import os as _osv
 VERDRUSS_ALT = "verdruss_bruch" in (_osv.environ.get("KT_AUS") or "").split(",")
+_VEREIN = float(_osv.environ.get("KT_VEREINIGUNG", "15"))   # Doc Verdruss, Zeile Vereinigung, Messwert (Bericht v31, Schritt C)
 def _verdruss_faktor(L):
     """v338 (Lücke 273, Doc Verdruss) statt eines pauschalen Lagerbonus wirkt die Verdrussregel auf die Beteiligung. Vereinigung von
     Parteien, die zuletzt getrennt antraten, −15 Verdruss, Zerfall einer alten gemeinsamen Liste +30 (Ü als Faktor auf die Stimmen)."""
     f = 1.0; Ls = set(L)
     alt = [set(a) for a in ALT_LISTEN if len(a) > 1]
-    if len(L) > 1 and not any(Ls <= a for a in alt): f *= 1 + 0.15 * VERDRUSS_WIRK
+    if len(L) > 1 and not any(Ls <= a for a in alt): f *= 1 + _VEREIN / 100 * VERDRUSS_WIRK
     # Entscheidung K (Folgeauftrag zu v12). Verdruss über den Zerfall nur, wenn danach beide Teile antreten. Wer bricht, rechnet mit der
     # Entscheidung des Partners an der Hürde, ab 80 % Chance zu scheitern tritt der nicht allein an (dieselbe Schwelle wie beim Verzicht
     # in kern/buendnis.py). Vorbild Vereinte Liste 2019, Gegenprobe Union 2019. Schalter KT_AUS=verdruss_bruch
@@ -587,6 +588,7 @@ def dreieck_cdf(x):
     return (x + w) ** 2 / (2 * w * w) if x <= 0 else 1 - (w - x) ** 2 / (2 * w * w)
 
 PST = Counter()
+_DBG_LISTE = set(filter(None, (_os.environ.get("KT_DBG_LISTE") or "").split(",")))   # nur Ausgabe zur Fehlersuche, ohne Wirkung
 def ereignis(seed, log=False):
     rnd = random.Random(seed)
     verdeckt = {}
@@ -641,12 +643,14 @@ def ereignis(seed, log=False):
                 w = {x: w[x] - max(0.0, teil.get(x, 0.0)) for x in L}
             if key: SCHL_AKTIV[kL] = key
             if w[kopf_a] + hv(kopf_a, kopf_a) < 0: nein.append(kopf_a)
+            if _DBG_LISTE and any(q in _DBG_LISTE for q in L): print("DBG-LISTE alt", "+".join(L), "Kopf", kopf_a, "Werte", {x: round(w[x], 1) for x in L}, "Teilliste", {x: round(v, 1) for x, v in (teil.items() if len(L) > 2 else [])}, "Kopf nein" if nein else "", flush=True)
             for x in sorted((y for y in L if y != kopf_a), key=lambda y: -(eig_[y] / te_ - (key[y] if key else eig_[y] / te_))):
                 if nein: break
                 schw = 5 if CH[x]["typ"] == "Strippenzieher" else 0
                 v_ = w[x] + hv(kopf_a, x)
                 fehlt = int(erw * (eig_[x] / te_ - key[x]) + 0.5) if key else 0
                 n_ = max(fehlt, int(math.ceil((schw - v_) / (5 * tg(x, 1)))) if v_ < schw else 0)
+                if _DBG_LISTE and any(q in _DBG_LISTE for q in L): print("DBG-LISTE", "+".join(L), x, "Wert", round(w[x], 1), "mit Zufall", round(v_, 1), "fehlt", fehlt, "Plätze", n_, "Schlüssel", key and round(key[x], 3), "Umfrage", round(eig_[x] / te_, 3), flush=True)
                 if n_ <= 0: continue
                 geber = sorted((y for y in L if y != x and key and key[y] > eig_[y] / te_), key=lambda y: -(key[y] - eig_[y] / te_)) or [kopf_a]
                 plan = {}; rest = n_
@@ -656,7 +660,9 @@ def ereignis(seed, log=False):
                     g_ = min(rest, kann)
                     if g_ > 0: plan[y] = g_; rest -= g_
                     if rest == 0: break
-                if rest > 0: nein.append(x); break
+                if rest > 0:
+                    if _DBG_LISTE and any(q in _DBG_LISTE for q in L): print("DBG-LISTE", "+".join(L), x, "geht, es fehlen", rest, "Plätze, Geber", {y: round(w[y], 1) for y in geber}, flush=True)
+                    nein.append(x); break
                 for y, g_ in plan.items():
                     w[y] -= 5 * tg(y, 1) * g_; w[x] += 5 * tg(x, 1) * g_
                     PLATZ_EXTRA[(kL, x)] = PLATZ_EXTRA.get((kL, x), 0) + g_; ZUGESTAENDNIS.setdefault((kL, x), []).append(("platz", y))

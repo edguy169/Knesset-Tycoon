@@ -87,7 +87,7 @@ def _verdruss_delta(neu):
             if len(teile_) >= 2: v += 30 * sum(ma[m][idx[p]] for p in L if p in idx and idx[p] < len(ma[m]))
         for L in nl:
             if len(L) > 1 and L not in alt and not any(set(L) <= set(x) for x in alte.values()):
-                v -= 15 * sum(ma[m][idx[p]] for p in L if p in idx and idx[p] < len(ma[m]))
+                from . import themen as _THv; v -= _THv.VEREINIGUNG * sum(ma[m][idx[p]] for p in L if p in idx and idx[p] < len(ma[m]))
         if v: out[m] = v
     return out
 import contextlib as _ctx

@@ -307,6 +307,7 @@ def milieu_anteile():
     return {m: v / v.sum() if v.sum() else v for m, v in out.items()}
 
 ZERFALL_NUTZEN = float(_os.environ.get("KT_ZERFALL_NUTZEN", "4.0"))   # (S) CJ b
+VEREINIGUNG = float(_os.environ.get("KT_VEREINIGUNG", "15"))   # Doc Verdruss, Zeile Vereinigung (S), Messwert KT_VEREINIGUNG (Bericht v31, Schritt C)
 def verdruss_listen(s, alte_listen, neue_listen, letzte_wahl, regierung_parteien, sitz_parteien):
     ma = milieu_anteile(); idx = {p: i for i, p in enumerate(W.PARTEIEN)}
     # CJ b. Wer sich neu zu einer gemeinsamen Liste zusammentut, ist den Abzug aus dem Zerfall los
@@ -340,7 +341,7 @@ def verdruss_listen(s, alte_listen, neue_listen, letzte_wahl, regierung_parteien
                         if p in idx and p not in aus_ and ant_ > 0.02: zn_.setdefault(p, {})[m] = ZERFALL_NUTZEN * ant_
         for L in neu:
             if len(L) > 1 and L not in alt and all(any(p in x for x in alte_listen.values() if len(x) == 1) or True for p in L):
-                if not any(set(L) <= set(x) for x in alte_listen.values()): v -= 15 * sum(ma[m][idx[p]] for p in L if p in idx)
+                if not any(set(L) <= set(x) for x in alte_listen.values()): v -= VEREINIGUNG * sum(ma[m][idx[p]] for p in L if p in idx)
         s.verdruss[m] = max(0.0, min(100.0, s.verdruss[m] + v))
 
 # ---- Beteiligung ----
