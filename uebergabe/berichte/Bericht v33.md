@@ -139,6 +139,39 @@ Gegenproben ohne Spiel (Listenbildung 2015, 100 Würfe) Vereinte Liste, Jüdisch
 
 Die Wiedervereinigung nach einem Bruch lässt sich im Standard nicht prüfen, weil die Vereinte Liste seit 256 nicht mehr bricht. Geprüft wird sie mit der alten Rechnung der Rückfallposition (KT_TEIL_MASS=alt, dort bricht sie), einmal mit und einmal ohne 261 (v333, v334).
 
+## Messung v335 (Standard v331 mit Messprotokoll für die Quelle des Grolls)
+
+Dauer 885 s ohne fremde Last, nicht im Band 8 (2019a arabisch, likud, 2019b arabisch, 2020 likud, 2021 arabisch, 2022 rechts, arabisch, 2026 arabisch), Rotation 7, Regierung ohne Likud 8. Likud Mitte 2019a 27,5, 2020 25, 2026 19,3.
+
+## Nachtrag 1 Punkt 2, Groll an der Quelle (v335, 386 Abgänge bekannter Likud-Leute)
+
+Groll gegen den Likud und seinen Chef bei allen, die gehen, nach Quelle (brutto, vor dem Abbau).
+
+| Quelle | Anteil | heißt |
+| --- | --- | --- |
+| Zugeständnis in der Verhandlung (Koalitionsgesetz eines Partners, neue Haltung) | 33,2 % | Likud gibt einem Partner nach |
+| Abstimmung, Gesetz eines Partners | 24,3 % | Likud stimmt für das Gesetz eines Partners |
+| Abstimmung ohne Zuordnung | 12,0 % | Protokoll ohne Kennung (Partei gewechselt) |
+| Einbringen | 8,6 % | Likud bringt selbst ein |
+| Abstimmung, eigenes Gesetz | 6,1 % | Likud stimmt für das eigene Gesetz |
+| gegen den Chef, Entscheidung, Ämter, Herausforderung | 13,3 % | Groll gegen Netanyahu |
+| übrige | 2,5 % | |
+
+Gut 57 % kommen aus Zugeständnissen an Partner. Das Doc unterscheidet nicht zwischen eigenem Antrieb und Zugeständnis (Austritt, Zeile Groll, „Abstimmung, Zugeständnis in einer Verhandlung, neue Haltung“ zählen gleich). Der Abbau folgt dem Doc (−5 alle 4 Wochen, im Code 1,25 je Woche), der Faktor 0,5 für die eigene Partei steht im Code (S). Abgänge v335, Regev 14, Danon 14 (echt beide 0), Ya'alon 10 (nie 2016), Sa'ar 21 (2020 in 2 Läufen).
+
+Eichung an dieser Quelle in vorhandenem Mechanismus, markiert (S), Schalter KT_PARTNER_GROLL (Faktor für Groll gegen die eigene Partei, wenn sie einem Partner nachgibt). Messung v337 mit 0,5 und v338 mit 0,25 gegen v335 laufen.
+
+## Punkt E b, Ya'alon 2016 (Problemliste 48)
+
+Lauf 0, Spur. Ya'alon verliert die Verteidigung an Yisrael Beiteinu und bekommt keinen Groll. Zwei Widersprüche zwischen Doc und Code, beide berichtigt.
+
+| Nr | Doc | Code vorher | Wirkung |
+| --- | --- | --- | --- |
+| 262 | Anspruch nach Rang (Politikerwert), der harte Chef schiebt Rivalen bei der Vergabe ans Ende, wer hinter seinem Anspruch landet, ist übergangen | Anspruch nach dem Platz nach der Vergabe, der Rivale war nie übergangen | Ya'alon jetzt 15 Groll gegen Netanyahu (30 mal 0,5 für Überzeugte) |
+| 263 | ein Überzeugter fordert heraus statt auszutreten, wenn sein Groll gegen die Partei mindestens 60 ist | Austritt schon gesperrt, wenn Partei und Chef zusammen 60 erreichen, Herausforderung kam trotzdem nicht | sonst blieb er mit 74 Groll gegen den Chef für immer |
+
+Auch mit beiden bleibt Ya'alon, 15 Groll reichen nicht für 60. Das Doc nennt Ya'alon in der Nachverhandlung als Beispiel dafür, dass er geht (Zeile Schutz), gibt ihm aber nur die Werte für übergangen. Frage FI mit Vorschlag hinter Schalter KT_AN=amt_entzug, wer sein Ressort in einer Nachverhandlung verliert, bekommt +60 gegen den Chef wie bei einer gebrochenen Zusage, ohne den Faktor des Typs. Spur Lauf 0 damit, Ya'alon verliert die Verteidigung Ende 2015, tritt im Januar 2016 aus (Groll 74) und geht im September 2016 zu Kulanu. Messung v339 (262 und 263) und v340 (dazu FI) laufen.
+
 ## Punkt D, Patt über Kulanu (Stand v329)
 
 Kulanu April 2019 Mitte 8 Sitze (echt 4), rechts mit Kulanu ab 61 in 31 von 36 Läufen. Mit 260 steigt der Druck der Kennzahlen der Finanzen in Lauf 1 von 0,052 auf 0,085 statt auf 0,057, Kahlon verliert über die Ministerbilanz 0,7 Punkte statt 0,2. Die Haftung für das Ressort bringt Kulanu im Nutzen etwa 0,03 (Laune bei der Wahl 0,015 mal 15 Punkte je Stufe mal 0,15 Stufen). Wohnen geht nach dem Doc nur zur Hälfte an die Finanzen und wird über alle Kennzahlen und Milieus gemittelt. Der Hebel ist damit klein, wie schon bei EE.
@@ -187,6 +220,7 @@ Besser als v260 (2022 1,7 Sitze), weil Otzma jetzt auf gemeinsamen Listen sitzt.
 | FC | Welche Seite des Docs gilt bei den Ressorts des Likud 2015, die Regel oder der Prüffall? | Nach der Regel will der Likud Bau (Siedlungsgesetze und Wohnungsbau) vor Inneres, der Prüffall in Block 2 nennt Inneres. Im Spiel ist Bau, Verkehr und Infrastruktur ein Ressort, echt hielt der Likud Verkehr und Kulanu Wohnen | Regel gilt, Prüffall im Doc berichtigen. Für die Haftung von Kulanu reicht Finanzen (die Hälfte von Wohnen) mit dem Fehlbestand aus 260. Ein eigenes Ressort Wohnen wäre ein Umbau der Ressorts, nicht empfohlen |
 | FD | Ist das Nationalstaatsgesetz auch Kerninteresse der arabischen Bürger (dagegen)? | Dann bekommt der Likud dort Gegnerschaft und setzt es auf Platz 2 seiner Prioritäten wie in der Prüfliste. Das Doc nennt den Generalstreik der arabischen Bürger 2018 | Ja, als Datum im Doc ergänzen. Gemessen v330, beschlossen in 22 statt 11 Läufen. Das Wählermodell behält vorerst seine Kerninteressen, das wäre ein zweiter Schritt mit neuer Eichung des Startbilds |
 | FE | Soll das Spiel das Gesetz gegen Überläufer kennen? | Wer als Abgeordneter allein seine Fraktion verlässt (nicht mit einem Drittel), darf in der Legislatur nicht Minister werden und bei der nächsten Wahl nicht auf der Liste einer Partei mit Sitzen antreten. Im Spiel werben andere Parteien Likud-Leute mit einem sofortigen Amt ab, 2015 schon 43 mal in 36 Läufen, echt nie | Ja, als neue Regel hinter Schalter. Ein Angebot Amt sofort an ein Mitglied einer anderen Fraktion entfällt, Eintritt in eine Partei mit Sitzen erst nach der nächsten Wahl, Gründung einer eigenen Partei bleibt möglich |
+| FI | Soll der Verlust des eigenen Ressorts in einer Nachverhandlung wie eine gebrochene Zusage zählen (+60 gegen den Chef, ohne Faktor des Typs)? | Ya'alon 2016 kann nach den Werten im Doc nicht gehen (15 statt 60), obwohl das Doc ihn als Beispiel nennt | ja, Messung v340 |
 | FG | Woran soll Kulanu bis April 2019 auf 4 Sitze fallen? | Haftung und Ministerbilanz sind nach dem Doc klein, die Wähler finden bei Gantz kein Kerninteresse der Peripherie | Die Lage von Gantz auf den Achsen prüfen (Religion −50 liegt außerhalb der Spanne der Peripherie, deshalb nur ein Zielmilieu). Steht er echt näher an der Mitte, ist das eine Datenfrage. Kein neuer Mechanismus |
 | FH | Soll innerer Streit Wähler kosten (Problemliste 52)? | Doc kennt nur den Verdruss beim Zerfall einer Liste, Belege zeigen deutliche Verluste geteilter Parteien | Wert Streit je Partei wie in Punkt E c, erst bauen, wenn der Likud nicht mehr zu viele Leute verliert |
 | FF | Levin und Hotovely auf prinzipientreu? | Beide sind kompromisslos in den Daten, ohne Beleg für einen Austritt oder eine Abstimmung gegen die Partei | Ja |
