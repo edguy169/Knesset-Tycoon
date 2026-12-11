@@ -335,7 +335,7 @@ Einzelmessung 266 (v344 ist v342 ohne den dritten Flügel)
 | Ta'al 2019 / 2021 | 29 / 30 % | 25 / 27 % |
 | nicht im Band | 9 | 11 |
 
-Ra'am hält mit dem Flügel seinen Anteil bis 2026 (Gegenprobe erfüllt, Start 2015 etwa 20 bis 24 %). Ta'al wird etwas schwächer, weil ein Teil der Hauptströmung jetzt beim neuen Flügel liegt. Gegenprobe Ta'al Anfang 2019 um 43 % nicht erfüllt, und der Bruch der Vereinten Liste kommt nicht von selbst (0 von 36). Ra'am 2021 allein ist damit nicht prüfbar, Ra'am tritt nie allein an. Vermutung, nicht gemessen, Tibis Ansehen wirkt nicht auf Ta'al, solange Odeh die gemeinsame Liste anführt, echt wollten Anfang 2019 47 % Tibi an der Spitze.
+Ra'am hält mit dem Flügel seinen Anteil bis 2026 (Gegenprobe erfüllt, Start 2015 etwa 20 bis 24 %). Ta'al wird etwas schwächer, weil ein Teil der Hauptströmung jetzt beim neuen Flügel liegt. Gegenprobe Ta'al Anfang 2019 um 43 % nicht erfüllt, und der Bruch der Vereinten Liste kommt nicht von selbst (0 von 36). Ra'am 2021 allein ist damit nicht prüfbar, Ra'am tritt nie allein an. Am Kandidaten liegt es nicht, nachgesehen, bei den Partnern einer gemeinsamen Liste wirkt ihr eigener Chef (kern/modell.py, v337 Lücke 62), Tibi also für Ta'al. Die Ursache ist noch offen.
 
 Gegenprobe 188, arabische Stimmen für jüdische Parteien (Lauf 1, uebergabe/diag/arabisch_juedisch.py). Start v341 10,5 %, v346 9,8 % (echt 9,4), erste Wahl 2019 4,2 und 4,5 %. Der neue Flügel ändert hier fast nichts, die Lücke nach 2019 (echt April 2019 20,5 %) bleibt, weil die Vereinte Liste nicht zerfällt.
 
