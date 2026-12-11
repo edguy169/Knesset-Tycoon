@@ -7,7 +7,8 @@
 | Ausgang | Standard v296 (239 bis 245), Stand 9ae6003 |
 | Schritt 1 | Entscheidungen 1 bis 10 eingebaut (246, 247), Standard v301, feste Tests 12 grün |
 | Parallel | ein zweiter Agent legt die Prüfung Doc gegen Code ab, die Datei fasse ich nicht an, vor jedem Push git pull --rebase |
-| Nächste Nummer | doc_aenderungen 248 (A), 249 (Messung Startwahl), Fragen ab ET |
+| Nächste Nummer | doc_aenderungen 251, Fragen ab EW |
+| Standard | v307 (246 bis 250, 248 A), Dauer 1085 s, feste Tests 12 grün, 6 Werte außerhalb des Bands |
 
 ## Schritt 1, Entscheidungen 1 bis 10
 
@@ -149,11 +150,14 @@ EU wirkt nicht. Spur Lauf 0 (Spiel ohne Test, nur lesen). Sa'ar sinkt ohne Poste
 
 ET wirkt bei Danon. Mit einem Posten bleibt er in 26 statt 5 Läufen, in 10 gründet er später doch eine eigene Partei, weil der Posten seine Bekanntheit über 60 hebt (Grenze des Amts 80). Regev bleibt in 14 statt 10 Läufen. Dafür 9 statt 6 Werte außerhalb des Bands, der Likud fällt im April 2019 in den schwachen Läufen tiefer (10 % 10,8 statt 20,5), und die Dauer steigt auf 1199 s. Vorschlag ET mit Posten, aber ohne Wachstum der Bekanntheit über die Grenze eines Abgeordneten ohne Amt hinaus (Botschafter sind weit weg), und neu messen.
 
+
+ET zweite Fassung (v311, Posten ohne Wachstum der Bekanntheit über die Grenze ohne Amt, KT_AN=posten_extra). Danon bleibt in 28 Läufen (eigene Partei 8, früher Austritt nur noch ab 2019), Regev bleibt in 13, Sa'ar in 33, Netanyahu in 31. Gantz mit Lapid in 27 Läufen, Liste 20,2 %. Dafür 11 statt 6 Werte außerhalb des Bands (Likud 2019b und 2021 rechts neu draußen, Haredim 2019b und 2022), Dauer 1101 s. Die Fälle werden echter, das Band schlechter. Entscheidung bei Pascal (ET).
+
 ## Fragen an Pascal
 
 | Nr | Worum es im Spiel geht | Gemessen | Vorschlag |
 | --- | --- | --- | --- |
-| ET (Problemliste 45) | Posten außerhalb des Kabinetts. Danon wurde 2014 entlassen und im Herbst 2015 UN-Botschafter, im Spiel tritt er aus Kränkung aus (31 von 36 Läufen). Das Doc kennt nur die 10 Ressorts, keine Botschafter, keinen Knessetsprecher, keine Ausschussvorsitze | v307 | Gebaut (KT_AN=posten_extra) und gemessen (v310). Der Regierungschef vergibt bei der Bildung bis zu drei Posten (Knessetsprecher, Ausschussvorsitz, UN-Botschafter) an Politiker seiner Partei ohne Ressort, zuerst mit Groll gegen ihn, dann Übergangene. Danon bleibt in 26 statt 5 Läufen, Regev in 14 statt 10. Vorschlag ja, die Posten ohne Wachstum der Bekanntheit über 60, dann neu messen (9 statt 6 außerhalb, Dauer 1199 s) |
+| ET (Problemliste 45) | Posten außerhalb des Kabinetts. Danon wurde 2014 entlassen und im Herbst 2015 UN-Botschafter, im Spiel tritt er aus Kränkung aus (31 von 36 Läufen). Das Doc kennt nur die 10 Ressorts, keine Botschafter, keinen Knessetsprecher, keine Ausschussvorsitze | v307 | Gebaut (KT_AN=posten_extra) und gemessen (v310). Der Regierungschef vergibt bei der Bildung bis zu drei Posten (Knessetsprecher, Ausschussvorsitz, UN-Botschafter) an Politiker seiner Partei ohne Ressort, zuerst mit Groll gegen ihn, dann Übergangene. Danon bleibt in 26 statt 5 Läufen, Regev in 14 statt 10. Zweite Fassung ohne Wachstum der Bekanntheit (v311), Danon bleibt in 28, Regev in 13, Sa'ar in 33 Läufen, aber 11 statt 6 Werte außerhalb des Bands. Vorschlag ja, weil die Fälle echter werden, die Bandwerte gehören zur Baustelle Patt |
 | EU (Problemliste 46) | Sa'ar fordert Netanyahu nicht heraus. Der Egoist fordert nur heraus, wenn er mindestens 80 % der Bekanntheit des Chefs hat (Sa'ar 75 gegen 79,2), und tritt nur an, wenn er mindestens 40 % der Mitglieder erwartet (205). Echt trat Sa'ar im Dezember 2019 mit 27,5 % an, nach zwei gescheiterten Regierungsbildungen und der Anklage | v307, 1 Herausforderung gegen Netanyahu in 36 Läufen | Gebaut (KT_AN=herausf_angeschlagen, v309), ohne Wirkung. Sa'ar erwartet gegen Netanyahu 0 % der Mitglieder, weil die Wahl des Vorsitzes jede Gruppe sicher dem Chef gibt, sobald dessen Wert mehr als 10 Punkte höher ist. Echt 27,5 %. Frage, ob die Würfe der Gruppen in der Wahl des Vorsitzes breiter werden sollen (etwa je −15 bis +15), damit ein klar Unterlegener 20 bis 30 % holt wie Sa'ar 2019 und Peretz 2017 |
 | EV (Problemliste 44) | Die Vereinte Liste findet nach dem Zerfall nicht wieder zusammen, die Teilliste ist für drei von vier Parteien mehr wert als die ganze Liste. Echt kam sie im September 2019 und 2020 zusammen, weil die Wähler die Spaltung im April bestraft hatten (Beteiligung 49,2 %) | v308, Lauf 10 mit KT_AN=einheit | Die Bestrafung durch die Wähler als Lehre. Hat eine Spaltung an der letzten Wahl die Beteiligung im Milieu gesenkt, rechnet jede Partei der alten Liste beim nächsten Ereignis Listen den Verdruss aus dem Zerfall wie einen eigenen Verlust (auf ihre Stimmen und die der ganzen alten Liste), nicht nur als Faktor auf die eigenen Stimmen. Hinter Schalter bauen und messen |
 | 42 | Dürfen Überzeugte gründen, wenn ihr Anliegen (Levy Lebenshaltungskosten, Ya'alon Sicherheit und Anstand) in keiner Partei Platz hat? Jetzt nur, wenn keine Partei ihre Kernachsen vertritt | | Ja, wenn ihr Kerninteresse in keiner Partei mit Sitzen Vorrang hat (Priorität 1 oder 2), unabhängig von den Achsen |
@@ -172,3 +176,15 @@ ET wirkt bei Danon. Mit einem Posten bleibt er in 26 statt 5 Läufen, in 10 grü
 Wählerschaft der Liste von Gantz je Milieu an der ersten Wahl ab 2019 (v307, Mitte der Läufe, Anteil im Milieu). Säkulares Zentrum 58,5 %, Russischsprachige 29,4 %, Säkulare Peripherie 13,9 %, Drusen 13,3 %, Traditionelle 9,0 %. Kulanu hält in der Peripherie 10,8 % und bei den Traditionellen 10,2 %, bei den Drusen 23,7 %. Die Partei Bennett holt bei den Russischsprachigen 7,5 %. Die fehlenden Stimmen von Gantz stehen also vor allem bei Kulanu (Problemliste 2, Abklingen des negativen Ausgangswerts) und bei der Partei Bennett (Problemliste 24, voller Neuheitsbonus am Wahltag). Die echten Anteile je Milieu (Entwicklungsstädte, Drusen, Russischsprachige) suche ich als Nächstes mit Quelle, ohne sie geht kein Wert.
 
 Otzma ab 2021 (v307). Die Liste mit Otzma hat 2021 Mitte 4,5 Sitze, 2022 4,5 (echt 2021 Religiöser Zionismus mit Otzma 6, 2022 14). Der rechte Block 2022 Mitte 56,5 (echt 64).
+
+Echte Anteile April 2019 zum Vergleich (Quellen unten).
+
+| Milieu im Spiel | echte Probe | Blau-Weiß | Likud | Kulanu | Spiel (v307) Gantz, Likud, Kulanu |
+| --- | --- | --- | --- | --- | --- |
+| Drusen | drusische Orte (Rudnitzky, Bayan 17, Mai 2019) | 34,3 | 10,7 | 7,8 | 13,3, 1,6, 23,7 |
+| Säkulare Peripherie | Be'er Scheva, Aschdod, Eilat | 16 bis 26 | 34 bis 43 | | 13,9, 49,5, 10,8 |
+| Säkulares Zentrum | Tel Aviv, Givatayim, Ramat HaScharon | 46 bis 55,5 | 17 bis 20 | | 58,5, 1,4, 1,8 |
+
+Befund. Bei den Drusen ist Kulanu im Spiel dreimal so stark wie echt und Gantz bei einem Drittel, in der Peripherie Kulanu um ein Vielfaches zu stark und der Likud höher als in den großen Städten der Peripherie. Im Säkularen Zentrum ist der Likud im Spiel fast weg (1,4 %), echt holte er dort 17 bis 20 %. Das Säkulare Zentrum im Spiel ist enger gefasst als die Städte (es enthält keine Likud-Wähler der Mittelschicht), die Zahl ist deshalb nur die Richtung. Der größte gesicherte Hebel für Gantz ist Kulanu bei Drusen und in der Peripherie (Problemliste 2). Ein Wert ohne Entscheidung wird hier nicht geändert.
+
+Quellen. Bayan 17 (Dayan Center, Mai 2019) mit der Aufteilung der drusischen Stimmen, Jerusalem Post „Which Israeli cities voted for Netanyahu? Which for Gantz?“ (April 2019), Times of Israel „Rehovot, usually Israel's Ohio“ und „Polls apart“ (2019), Al-Monitor zu Aschdod (April 2019).
