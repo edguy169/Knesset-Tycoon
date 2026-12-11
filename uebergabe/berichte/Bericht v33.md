@@ -108,6 +108,6 @@ Kompromisslos sind danach im Likud nur noch Levin und Hotovely, für beide gibt 
 
 ### Abwerben, der größte Kanal
 
-168 der Abgänge sind Abwerben durch eine andere Partei, 43 davon schon 2015 (echt keiner). Betroffen sind vor allem Karrieristen (167 von 214), die nach Doc beim Abwerben nur halb gebunden sind und ein sofortiges Amt mit Ämtergewicht 2 bewerten (Angebot 20 mal 2 = 40). Ziele sind Kulanu (63), Jüdisches Heim (39), Partei Bennett (35), Partei Gantz (22).
+168 der Abgänge sind Abwerben durch eine andere Partei, 43 davon schon 2015 (echt keiner). Betroffen sind vor allem Karrieristen (167 von 214 abgeworbenen Likud-Politikern jeder Bekanntheit), die nach Doc beim Abwerben nur halb gebunden sind und ein sofortiges Amt mit Ämtergewicht 2 bewerten (Angebot 20 mal 2 = 40). Ziele (alle 214) sind Kulanu (63), Jüdisches Heim (39), Partei Bennett (35), Partei Gantz (22).
 
 Echt verhindert das ein Gesetz, das im Doc fehlt. Wer als Abgeordneter seine Fraktion verlässt, ohne mit mindestens einem Drittel der Fraktion zu gehen, darf in dieser Legislatur nicht Minister werden (Grundgesetz Regierung, Artikel 6) und bei der nächsten Wahl nicht auf der Liste einer Partei antreten, die in der Knesset saß (Grundgesetz Knesset, Paragraph 6A). Das Doc kennt nur die Regel für die Fraktion (Sitze bleiben unter der Mindestgröße bei der alten Partei). Ein Angebot „Amt sofort“ an einen Abgeordneten einer anderen Fraktion ist also echt nicht möglich. Frage FE, neuer Mechanismus, nicht gebaut.
