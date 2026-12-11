@@ -102,3 +102,27 @@ Neue Parteien. Von den gegründeten Parteien mit Sitzen an ihrer ersten Wahl hab
 Danon und Posten außerhalb des Kabinetts. Das Doc kennt keine Posten außerhalb des Kabinetts (gesucht nach Botschafter, Knessetsprecher, Ausschussvorsitz, Vize-Minister, nur als Beschreibung in den Startdaten). Lücke als Frage ET.
 
 Sa'ar. Die Mechanik ist da, löst aber nicht aus (Schwelle der Bekanntheit für den Egoisten und 40 % Mindestaussicht). Frage EU.
+
+## Schritt 4, C, arabische Wahlbeteiligung (Problemliste 7, 10, 41)
+
+a. Zerlegung je Wahl, Spiel ohne Test (Standard v307, Läufe 0, 1, 2, 10, nur lesen, Skript /home/claude/werkzeug/arab_spur.py, Beteiligung der arabischen Bürger ohne Boykottierer, in Klammern mit ihnen).
+
+| Wahl | Verdruss vorher | Bilanz (enttäuschte Hoffnung) | Zerfall und Vereinigung | Verdruss an der Wahl | Empörung | Boykott | Beteiligung | echt |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 2015 | 0 | 0 | 0 | 0 | 0 | 9,3 % | 64,6 (58,6) | 63,5 |
+| erste Wahl danach (2019) | 0 | 28 bis 29 | Zerfall +28 | 54 bis 55 | 18 bis 46 | 8,7 bis 11,2 % | 51,3 bis 51,5 (45,6 bis 47,0) | 49,2 (April 2019) |
+| Lauf 10, 2020 | 40 | 28 | 0 | 65 | 36 | 13,6 % | 48,8 (42,2) | 64,8 (2020) |
+| Lauf 10, 2021 | 50 | 17 | 0 | 63 | 28 | 16 % | 49,1 (41,3) | 44,6 |
+| Lauf 10, 2022 | 54 | 0 (unter 6 Monaten) | 0 | 52 | 54 | 17,7 % | 52,0 (42,8) | 53,2 |
+| Lauf 2, 2020 | 47 | 0 (unter 6 Monaten) | 0 | 45 | 35 | 11,1 % | 54,5 (48,5) | 64,8 |
+| Lauf 2, 2021 | 35 | 29 | 0 | 61 | 26 | 10,9 % | 49,8 (44,3) | 44,6 |
+
+Warum sie kaum schwankt.
+1. Die Vereinte Liste zerfällt an der ersten Wahl nach 2015 in 29 von 36 Läufen (Balad tritt allein an) und findet danach fast nie wieder zusammen (v307, an allen Wahlen ab 2019 vereint 8, getrennt 155). Die Vereinigung (minus 15 mal Anteil) greift deshalb fast nie. Echt kam die Liste im September 2019 und 2020 wieder zusammen, darauf folgten 59,2 und 64,8 %.
+2. Die Bilanz trifft die arabischen Bürger an jeder Wahl, die mindestens 6 Monate nach der letzten liegt, voll (ihre Parteien haben keine Aussicht aufs Regieren, 18). Der Verdruss bleibt zwischen 45 und 65 und klingt mit der Halbwertszeit von zwei Jahren zwischen dicht folgenden Wahlen kaum ab. Deine Vermutung stimmt, aber nur zusammen mit 1.
+3. Ab Verdruss 50 löscht der Verdruss die Empörung ganz (17). Die Empörung (17 bis 54) wirkt deshalb fast nie.
+4. Der Boykott wächst mit dem Verdruss (5 % der Kompromisslosen je Jahr mal Verdruss durch 100), von 9 auf 18 %.
+
+b. Doc gegen Code. Bilanz (mit der Aussicht aufs Regieren, 18), Zerfall, Vereinigung, Abbau, Wirkung (Empörung gedämpft, 17), Boykott und Boykottaufruf stimmen mit Doc und doc_aenderungen überein. Kein Widerspruch. Die Probe im Doc (September 2019 56,7, 2020 57,9) setzt die wiedervereinte Liste voraus, die im Spiel fehlt. Wo der Zerfall entschieden wird, ist das Ereignis Listen, dort rechnet Balad den Verdruss schon als Faktor auf die Stimmen (Zerfall mal 0,7, Vereinigung mal 1,15). Warum Balad trotzdem allein bleibt, zerlege ich als Nächstes (Problemliste 44). Ein neuer Mechanismus kommt nur hinter Schalter als Frage.
+
+Gegenproben (v307, Mitte der Sitze der arabischen Listen). 2020 11 (echt 15), 2021 12 (10), 2022 13,5 (10), 2026 14 (19). Ra'am und die Spaltung 2021 bleiben möglich (getrennte Listen in 155 von 163 Wahlen ab 2019).
