@@ -117,6 +117,15 @@ Warum Regev trotzdem übergangen ist. Nach Gewicht ist der Likud versorgt, Verte
 
 Messung v318 (Standard v314 plus EW). Ohne Wirkung auf die Gegenprobe. Regev bleibt 9 von 36 (v314 10), Danon 8 (12), die Ressorts der ersten Regierung sind gleich (Likud im Mittel 2,92, Verteidigung, Außen und Bau in 27 Läufen). Regev geht meist erst 2019 oder 2023, also nicht wegen der Bildung 2015. EW bringt nichts und bleibt aus. Was Regev und Danon später treibt, spure ich mit dem neuen Standard (255 ändert den Wert der eigenen Partei für Regev als Volkstribunin von 20 auf 10).
 
+Spur mit dem Stand nach 255 (Lauf 10, bis 2024).
+
+| Wer | Wann | Woher der Groll |
+| --- | --- | --- |
+| Danon | Austritt 15. Juni 2015 (Groll 73) | Gesetze, nicht Ressorts. Groll gegen den Likud 14 auf 32 nach dem Wehrdienst für Ultraorthodoxe (18. Mai), 31 auf 45, als der Likud die Gelder der Autonomiebehörde einbringt (15. Juni), dazu Groll gegen Netanyahu 29 aus den Startdaten. Regel Entscheidung (Doc, Kern +30, Neben +15, Rand +5 gegen die eigene Partei, wenn sie dafür stimmt) |
+| Regev | führt 2019 und 2020 einen Flügel im Likud, Austritt Juni 2020 (Groll 100), gründet 2023 und holt 22 Sitze, der Likud 8 | Flügel und Groll, nicht die Bildung 2015 |
+
+Echt ging Danon im August 2015 als Botschafter zur UNO (Posten außerhalb des Kabinetts, ET, von dir abgelehnt). Ohne diesen Posten bleibt im Spiel nur der Groll aus den Gesetzen. Mit dem Doc stimmt die Rechnung überein, ein Widerspruch ist das nicht. Problemliste 45 bleibt offen, Gegenprobe Danon und Regev nicht erfüllt.
+
 ## Fragen an Pascal
 
 | Nr | Frage | Worum es im Spiel geht | Vorschlag |
