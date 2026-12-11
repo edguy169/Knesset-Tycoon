@@ -239,6 +239,18 @@ Ein Mitglied einer Partei mit Sitzen wird nicht von einer anderen Partei mit Sit
 
 Der Likud verliert deutlich weniger Leute, die schwachen Läufe werden seltener. Neu außerhalb sind 2019b likud, 2020 rechts und 2022 haredim, 2022 rechts ist wieder drin. Regev und Danon gehen kaum seltener, sie verlassen den Likud über Groll, nicht über Abwerben. Dauer 958 s unter fremder Last (Zerlegung lief parallel), nicht entscheidend. Empfehlung FE ja, zusammen mit der Eichung an der Quelle messen.
 
+## Punkt C, Gegenprobe Wiedervereinigung nach einem Bruch (v333, v334)
+
+Weil die Vereinte Liste mit dem Maß 256 nie bricht, mit dem alten Maß gemessen (KT_TEIL_MASS=alt), einmal ohne und einmal mit dem Auslöser über Sitze (261).
+
+| Wert | v333 ohne 261 | v334 mit 261 |
+| --- | --- | --- |
+| Läufe mit Bruch der Vereinten Liste | 36 | 36 |
+| danach wieder vereint | 23 | 22 |
+| nicht im Band | 8 | 8 |
+
+Der Auslöser über Sitze ändert an der Wiedervereinigung nichts, sie kommt auch ohne ihn über die übrigen Auslöser (Hürde, Verdruss). 261 bleibt wegen der übrigen Gegenproben (Blau-Weiß, v331), schadet hier nicht.
+
 ## Punkt D, Patt über Kulanu (Stand v329)
 
 Kulanu April 2019 Mitte 8 Sitze (echt 4), rechts mit Kulanu ab 61 in 31 von 36 Läufen. Mit 260 steigt der Druck der Kennzahlen der Finanzen in Lauf 1 von 0,052 auf 0,085 statt auf 0,057, Kahlon verliert über die Ministerbilanz 0,7 Punkte statt 0,2. Die Haftung für das Ressort bringt Kulanu im Nutzen etwa 0,03 (Laune bei der Wahl 0,015 mal 15 Punkte je Stufe mal 0,15 Stufen). Wohnen geht nach dem Doc nur zur Hälfte an die Finanzen und wird über alle Kennzahlen und Milieus gemittelt. Der Hebel ist damit klein, wie schon bei EE.
