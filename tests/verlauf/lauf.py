@@ -276,6 +276,10 @@ def main(sw):
     res["ki_beschluesse"] = list(getattr(s, "ki_beschluesse", []))
     res["austritt_log"] = list(getattr(s, "austritt_log", []))
     res["likud_weg"] = likud_weg
+    # Nachtrag 1 zu v33, nur Messung. Wechsel und Abwerben mit Bekanntheit, für die Eichung der Kosten der Aufgabe des Sitzes (115)
+    _bk = {q_["name"]: round(q_["bek"]) for q_ in s.politiker}
+    res["wechsel_meldungen"] = [[str(x[0]), x[1], max([b_ for n_, b_ in _bk.items() if n_ in x[1]] or [0])] for x in s.chronik
+                                if " wirbt " in x[1] or "wechselt von" in x[1] or (" tritt " in x[1] and " bei" in x[1])]
     res["umfrage_ergebnis"] = paare
     res["staerke_ereignis"] = staerke
     res["staerke_voll"] = staerke_voll
