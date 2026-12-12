@@ -478,6 +478,21 @@ Rauschen der Abgänge. Je Lauf und Startperson streuen die Abgänge mit etwa ±0
 
 Messfehler gefunden und behoben. Der Regler der Kulturförderung stand bisher nicht in den Ergebnissen, jetzt je Halbjahr (kultur_halbjahr, Stufe, Partei des Ressorts, Budget).
 
+Messung v360 (Paket mit Amt gegen den Anspruch, Startwerte 100 bis 135). 10 außerhalb des Bands, Regierung ohne Likud 8, Startleute des Likud weg 5,75 je Lauf (v359 mit Startwerten 0 bis 35 6,75), Regev 14. Die Abgänge streuen also zwischen den Startwerten so stark wie zwischen Paket und Standard, der Unterschied v356 zu v359 ist kein Befund. Vergleich mit dem Standard bei denselben Startwerten folgt mit v361.
+
+Regler der Kulturförderung (v360, Halbjahre ab 2016, Stufe 4 ist der Start)
+
+| Lage | Stufe 2 | Stufe 3 | Stufe 4 | Stufe 5 |
+| --- | --- | --- | --- | --- |
+| Regierung mit Likud | 14 | 225 | 547 | 1 |
+| Regierung ohne Likud | 3 | 4 | 34 | 0 |
+| Ressort beim Likud | | 27 | 193 | |
+| Ressort bei Kulanu | | 68 | 26 | |
+
+Gegenprobe zum Teil erfüllt. Unter dem Likud geht der Regler in knapp 30 % der Halbjahre auf 3, auf 2 kaum. Hält der Likud das Ressort selbst, bewegt er ihn fast nie, obwohl er Stufe 1 will (Gewicht 1,08), andere Gesetze stehen in seinen Prioritäten vor der Kulturförderung. Kulanu als Inhaber bringt ihn meist auf 3. Ohne Likud bleibt oder kommt er auf 4.
+
+Laufzeit. Je Lauf kostet das Paket etwa 9 s Rechenzeit mehr (64 gegen 55 s, gleich viele Wahlen). Profil Lauf 3, die Gesetze der Kultur rechnen die Größe der Milieus 122.000 mal. Umgebaut mit gleichem Ergebnis (einmal je Monatsrechnung, Lauf 5 bis Juni 2017 gleich). Haushalt, Rating und Wachstum standen nicht in den Ergebnissen, jetzt je Halbjahr (wirtschaft_halbjahr), Vergleich v364 (Paket) gegen v365 (Standard) eingereiht.
+
 B2 geprüft. Mit dem Gasrahmen bei Energie fällt der Wert von Bau für den Likud von 9,0 auf 8,1, Inneres bleibt bei 3,0 (die Eingliederungshilfe ist dem Likud gleich, sie lag schon vorher nicht in seinem Wert). Bau bleibt damit vor Inneres, 47 ändert sich nicht. Die kleinen Ressorts haben für alle Parteien Werte von 0 bis 0,9 aus den neuen Budgets, keines steht vor einem großen Wunschressort. Yisrael Beiteinu bewertet Aliyah nach den Gesetzen mit 0 (die Eingliederungshilfe liegt für sie innerhalb der Toleranz), deshalb die Ausnahme von Pascal als eigene Zeile (gleich hinter ihren zwei ersten Wünschen).
 
 ## Punkt C, Listen, warum Ta'al nicht wächst (Problemliste 51, 57)
