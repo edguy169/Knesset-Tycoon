@@ -69,6 +69,8 @@ def start(s, r):
     s.bestaetigung = ab + datetime.timedelta(days=365)
     # v338 (Lücke 12) Koalitionsgesetz aus der Verhandlung, eine Computerregierung bringt es als Erstes ein, Frist ein Jahr
     kg = r.get("gesetz")
+    from . import politiker as _POa
+    for f in tuple(r["combo"])[1:]: _POa.beitritt_anliegen(s, f, r.get("halter") or r.get("ressorts"), kg)   # FJ, nur mit KT_AN=anliegen_beitritt
     s.regierung["kgesetz"] = ({"fuer": kg[0], "gesetz": kg[1], "frist": s.datum + datetime.timedelta(days=365)}
                               if kg and (kg[0] in r["combo"] or kg[0] in s.regierung["tolerierer"]) and kg[1] in GZ.A.G else None)   # v338 (Abweichung 13) auch für Tolerierer
     if s.regierung["kgesetz"]: s.naechste_runde = ab + datetime.timedelta(weeks=1); s.regierung["kgesetz"]["frist"] = ab + datetime.timedelta(days=365)
@@ -865,6 +867,8 @@ def nachverhandlung(s, erweitern=False, ohne=None):
         s.melde(("Erweiterung der Regierung um " if erweitern else "Nachverhandlung mit ") + "+".join(neu) + " scheitert" + (" nach ernsthaften Gesprächen" if ernst else ""))
         return "ernst" if (erweitern and ernst) else False
     for f in neu: _MIg.eintritt(s, f, tuple(x for x in c if x != f))   # Kosten des Eintritts bei Gruppen und Bindung
+    from . import politiker as _POa
+    for f in neu: _POa.beitritt_anliegen(s, f, halter, gesetz if isinstance(gesetz, tuple) else None)   # FJ, nur mit KT_AN=anliegen_beitritt
     # Erfolg, die neuen Partner kommen dazu, die Ressorts wechseln, Verlierer zählen es wie eine gebrochene Zusage
     from . import gedaechtnis
     s.regierung["koalition"] = c; s.regierung["ressorts"] = {r: h for r, h in halter.items()}

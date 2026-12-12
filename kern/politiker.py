@@ -368,6 +368,27 @@ def groll_gegen(s, g, d, parteien):
                 if x: _merk(samm, p, "partei", x, (EIGENE_PARTEI * PARTNER_GROLL if x == p["partei"] else 1.0) * st * ENTSCH[p["typ"]] * ANTF[p["anteil"]])
     _gesammelt(samm)
 
+ANLIEGEN_BEITRITT = "anliegen_beitritt" in _AN   # Frage FJ, Regel von Pascal (Richtung), Vorschlag hinter Schalter
+def beitritt_anliegen(s, f, halter, gesetz):
+    """Folgeauftrag zu v33, Entscheidung 13 (FJ, Regel für alle Überzeugten, hinter KT_AN=anliegen_beitritt). Tritt eine Partei einer
+    Regierung bei und kommt im Abkommen auf der Kernachse eines Überzeugten in ihr nichts für ihn heraus (kein Koalitionsgesetz der
+    Partei auf dieser Achse, kein Ressort der Partei, das für diese Achse zuständig ist), zählt das für ihn wie ein Zugeständnis an die
+    Partner (Groll gegen die eigene Partei wie in groll_gegen, Kernachse 30, eigene Partei mal EIGENE_PARTEI mal PARTNER_GROLL, mal Typ
+    und Anteil). Kernachse ist hier sein Anliegen (252, die Achse mit der größten Abweichung von der Mitte seines Milieus)."""
+    if not ANLIEGEN_BEITRITT or f not in _V.F: return
+    ps = _V.MITGLIEDER.get(f, [_V.HAUPT.get(f)])
+    ress = [r for r, h in (halter or {}).items() if h == f and not str(r).startswith("_")]
+    achsen_r = {_V.HAUPTACHSE.get(r) for r in ress}
+    kg_ax = set(A.G[gesetz[1]]["achsen"]) if (gesetz and gesetz[0] == f and gesetz[1] in A.G) else set()
+    samm = {}
+    for p in aktive(s):
+        if p["typ"] != "Überzeugter" or p["partei"] not in ps: continue
+        a, d = anliegen(p)
+        if not a or a in achsen_r or a in kg_ax: continue
+        _merk(samm, p, "partei", p["partei"], EIGENE_PARTEI * PARTNER_GROLL * 30 * ENTSCH[p["typ"]] * ANTF[p["anteil"]])
+        s.__dict__.setdefault("anliegen_log", []).append([s.datum.isoformat(), p["name"], p["partei"], a])
+    _gesammelt(samm)
+
 def koalition_groll(s):
     """v338 (Lücke 36) Koalition mit einer Partei, die für das Milieu eines Politikers verhasst ist, auch als Tolerierer.
     +30 gegen die eigene Partei und +30 gegen ihren Chef, der mit ihr koaliert."""
