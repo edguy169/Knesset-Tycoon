@@ -113,6 +113,11 @@ def bedingungen(f):
     return [r for r in RANG[f][:n] if any(ki_eigen(p, g) and haltung(p, g) != 0 and G[g]["ressort"] == r for g in G)]
 BEDS = {f: bedingungen(f) for f in F}
 if "--kahlon" in sys.argv: BEDS["Kulanu"] = ["Finanzen"]   # Ausnahme im Editor (S)
+if "jh_justiz" in (_os.environ.get("KT_AN") or "").split(",") and "JH" in BEDS and "Justiz" not in BEDS["JH"]:
+    # Frage FS, Vorschlag hinter Schalter. Ausnahme im Editor wie Aliyah bei Yisrael Beiteinu, Justiz ist Bedingung des Jüdischen Heims
+    # (Bennett 2015, Justiz für Shaked als Bedingung des Beitritts, Jerusalem Post 5. Mai 2015). Nach den Gesetzen werten Likud und
+    # Jüdisches Heim Justiz gleich, der Likud nimmt sie als größter Anspruch zuerst
+    BEDS["JH"] = BEDS["JH"] + ["Justiz"]
 if "--einachse" in sys.argv:
     # Partei mit nur einer Kernachse: das wichtigste Wunschressort ist Bedingung, wenn seine Hauptachse diese Kernachse ist
     for _f in F:
