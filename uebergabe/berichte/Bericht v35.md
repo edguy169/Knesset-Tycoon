@@ -20,7 +20,7 @@
 | FY | Krieg verschiebt die Kommunalwahl in den nächsten 6 Monaten um 4 Monate | Standard, KT_AUS=krieg_kommunal. Für die Knessetwahl gibt es keinen Auslöser (geprüft) | 288 |
 | FF | Levin und Hotovely prinzipientreu | Startdaten | 289 |
 
-Feste Tests auf s389 grün (12). Messung v389 (Startwerte 0 bis 35) und v390 (100 bis 135) läuft.
+Feste Tests auf s389 grün (12). v389 brach in 7 von 36 Läufen ab, ein durch den Krieg verschobener Kommunaltermin auf den 29. Februar 2024 ergab fünf Jahre später kein gültiges Datum. Berichtigt (Folgetermin dann am 28.), Messung neu als v389b, danach v390 (Startwerte 100 bis 135). In den 29 vollständigen Läufen von v389 trat Levy nie aus, FY verschob die Kommunalwahl in den abgebrochenen Läufen.
 
 ## Schritt 3, Block R
 
