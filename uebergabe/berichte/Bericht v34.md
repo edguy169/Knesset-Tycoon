@@ -5,7 +5,7 @@
 | Was | Stand |
 | --- | --- |
 | Ausgang | Standard v356, Stand b0bd5b5, Verlauf und Messungen bis v368 in Bericht v33 |
-| Jetzt | Schritt 1, Entscheidungen 1 bis 8 eingebaut (272 bis 279), feste Tests und Messung v369 laufen |
+| Jetzt | Standard v369 (272 bis 279), 9 außerhalb des Bands, feste Tests grün, Dauer 1450 s (79 s je Lauf, 6,9 Wahlen je Lauf). Gegenprobe v370 läuft |
 | Parallel | Prüfung Doc gegen Code durch einen zweiten Agenten, die Datei fasse ich nicht an, vor jedem Push git pull --rebase |
 | Nächste Nummer | doc_aenderungen 280, Fragen ab FV, Problemliste ab 67 |
 | Messschalter für den alten Stand | KT_AUS=anklage_junior (FT), ueberlaeufer (FE), amt_entzug (FI), unruhen_anschlag (FM), ki_nation_arab (FD), liste_gleich (FU) |
@@ -24,6 +24,22 @@
 | FU | Partner einer Liste binden wie ihr stärkster Partner | Standard, KT_AUS=liste_gleich | 277 |
 | FC | Regel gilt, Prüffall berichtigt, kein Ressort Wohnen | nur Doc | 278 |
 | FO | radikale Flügel in Punkten jenseits der Spanne | schon so gebaut (269) | 279 |
+
+### Messung v369 (neuer Standard, Startwerte 0 bis 35) gegen v365 (alter Standard, gleiche Startwerte, Verlauf gleich v356)
+
+| Wert | v365 | v369 |
+| --- | --- | --- |
+| nicht im Band | 11 | 9 |
+| außerhalb | 2019a arabisch, likud, haredim, 2019b arabisch, likud, haredim, 2020 likud, 2021, 2022 und 2026 arabisch, 2022 haredim | 2019a arabisch, likud, 2019b arabisch, haredim, 2020 likud, 2021, 2022 und 2026 arabisch, 2022 haredim |
+| Likud Mitte 2019a / 2019b / 2020 / 2022 (echt 35 / 32 / 36 / 32) | 27,5 / 26,0 / 22,4 / 30,0 | 27,0 / 26,0 / 24,5 / 26,0 |
+| Likud 10 % 2026 | 13,5 | 4,0 |
+| Wahlen 2015 bis 2026, Median (echt 7) | 5 | 7 |
+| Mittepartei über 30 Sitze 2019 bis 2020 | 0 | 3 |
+| Regierung ohne Likud, Rotation | 8, 4 | 7, 6 |
+| feste Tests | grün | grün (12) |
+| Dauer, Rechenzeit je Lauf, Wahlen je Lauf, je Wahl | 1278 s, 68,1 s, 5,9, 11,6 s | 1450 s, 79,0 s, 6,9, 11,4 s |
+
+Befund. Das Band wird um 2 besser (2019a und 2019b Likud bzw. Haredim fallen heraus), die Zahl der Wahlen trifft jetzt den Median von 7. Die Dauer steigt um 172 s, das kommt ganz aus den Wahlen (Rechenzeit je Wahl gleich, 11,4 gegen 11,6 s, mehr Wahlen je Lauf), dazu ist die Maschine zur Zeit langsam (v356 brauchte bei gleichem Verlauf wie v365 9,4 s je Wahl). Kritisch, der Likud fällt in den schwachen Läufen 2026 auf 4 Sitze (untere 10 %), echt 27. Gegenprobe mit den Startwerten 100 bis 135 (v370) läuft.
 
 ## Fragen an Pascal
 
