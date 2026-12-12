@@ -427,6 +427,10 @@ Messung v354 (Start mit dem Wert von 2021, Traditionelle 4 %, Peripherie 1,5 %)
 
 Befund. Der radikale Flügel wächst mit der Stimmung nicht, er schrumpft sogar (bei den Traditionellen 3,1 auf 1,8 %). Die Regel aus Folgeauftrag zu v7 (0,4 % Fluss je Punkt Stimmung und Jahr, Rückkehr zur Ruhelage in vier Jahren) bewegt in einem Jahr nur Bruchteile eines Prozents. Echt sprang der Anteil der Traditionellen von 2021 auf 2022 von 4 auf 14 %. Mit der vorhandenen Regel ist der Sprung nicht zu erreichen, mit großem Start kommt Otzma zu früh und nimmt dem Likud 2022 zu viel. Frage FP.
 
+Messung v352 (v354 plus FM und Bühne für Ben Gvir). Liste mit Otzma bei den Traditionellen 2021 2,4 %, 2022 2,8 % (ohne 2,0 und 1,8), Otzma eigene Stärke 2022 1,9 %, 2026 2,2 %, Likud 2022 Mitte 28,5, 11 außerhalb des Bands. FM und Bühne helfen jetzt ein wenig, weil es den Flügel gibt, der Sprung bleibt aus (FP).
+
+Standard für A. Start 4 und 1,5 % (Likud bleibt im Band), FM und Bühne bleiben Vorschläge hinter ihren Schaltern.
+
 ## Nachtrag 4, Punkt B, kleine Ministerien (271, Paket hinter KT_AN=kleine_ministerien)
 
 Gebaut, Einzelheiten in doc_aenderungen 271. Gewichte 0,5 für alle kleinen (S), eine Expertenbefragung zur Bedeutung der Ressorts gibt es für Israel nicht, Druckman und Warwick 2005 decken Westeuropa ab.

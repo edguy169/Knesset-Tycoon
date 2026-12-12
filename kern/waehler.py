@@ -98,7 +98,10 @@ if RADIKAL_FL:
         t0, t1 = f.get("teil", {}).get(a, (0.0, 1.0)); w = hi_alt - lo_alt
         p0, p1 = lo_alt + w * t0, lo_alt + w * t1
         f.setdefault("teil", {})[a] = [(p0 - lo_neu) / (hi_neu - lo_neu), (p1 - lo_neu) / (hi_neu - lo_neu)]
-    _RT = float(os.environ.get("KT_RAD_TRAD", "0.08")); _RP = float(os.environ.get("KT_RAD_PERI", "0.03"))   # Messwerte
+    # Start mit dem Wert von 2021 (IDI, 4 % der Traditionellen für Religiöser Zionismus mit Otzma), Peripherie halb so viel. Mit 8 und
+    # 3 % (v350) kam Otzma schon 2019 auf 3,9 % bei den Traditionellen und der Likud verlor 2022 zu viel (25 statt Band), mit 4 und 1,5 %
+    # (v354) bleibt der Likud im Band (S, Messwerte KT_RAD_TRAD, KT_RAD_PERI)
+    _RT = float(os.environ.get("KT_RAD_TRAD", "0.04")); _RP = float(os.environ.get("KT_RAD_PERI", "0.015"))
     # Die Spanne zu erweitern (Auftrag A b) brach die Startwahl, Yachad kam auf 3,6 % der Stimmen bei Ausgangswert −10,8 und war nicht zu
     # eichen, weil mit der Spanne auch die Lage der Kandidaten („einer von uns“) wandert. Deshalb liegen die radikalen Flügel wie bei 173
     # in Punkten der Achse jenseits der Spanne, die Spanne bleibt (Frage FO). Schalter KT_AN=radikal_spanne für die erweiterte Spanne
