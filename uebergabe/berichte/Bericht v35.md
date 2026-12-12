@@ -213,6 +213,18 @@ b. Beduinen im Negev. Geprüft, das Wählermodell rechnet Anteile je Milieu und 
 
 Befund R4. Was Ra'am 2021 über die Hürde trug, steckt im Spiel in keiner vorhandenen Regel. Die Lage (a) und die Chance (R3, R5) bewegen Ra'am allein nur um Zehntelpunkte, es fehlen etwa 1,5 Punkte (2,2 statt 3,8 %), ungefähr das, was echt aus dem Negev kam.
 
+## Schritt 4, Likud 2019 (Problemliste 69)
+
+Zwei größte Listen bei den Wahlen 2019 bis 2020 (Median über alle Wahlen dieser Jahre)
+
+| Messung | zwei größte Listen | echt |
+| --- | --- | --- |
+| v389b, v392 (Standard, R1) | 47 | 70, 65, 69 |
+| v397 (R3 0,2) | 50 | |
+| v391 (B mit FX) | 54 | |
+
+Befund. R3 bringt 3 Sitze, B 7 (der Likud bricht nicht mehr ein). Es fehlen weiter 11 bis 20 Sitze, vor allem bei der zweiten großen Liste (Gantz, im Spiel 19 bis 26, echt 33 bis 35). Der Bonus für die Wahl des Regierungschefs (AMT_BETA 1,0) ist durch die feste Prüfung begrenzt, ab 1,1 fällt Meretz ohne Ausgangswert unter die Hürde (Kommentar im Code, Abtastung aus Folgeauftrag zu v9). Stärker bündeln lässt sich über diesen Wert also nicht. Was 2019 echt bündelte (Wahl für oder gegen Netanyahu, Blau-Weiß als Bündnis von drei Listen), ist eine eigene Frage, nicht gebaut. Frage FAL.
+
 ## Schritt 5, UTJ zu schwach (Diagnose, Lauf 0, Stand v389b, uebergabe/diag/utj_wachstum.py)
 
 | Januar | Wahlberechtigte Ultraorthodoxe | Anteil an allen | Beteiligung Ultraorthodoxe | Beteiligung Land | UTJ im Milieu | UTJ im Land |
@@ -238,4 +250,5 @@ Befund. Das Milieu wächst wie erwartet (+14 % Wahlberechtigte in vier Jahren), 
 | FAH | Soll der gemeinsame Staat mit gleicher Staatsbürgerschaft für die rechten Milieus ein Kerninteresse sein? | in Lauf 13 bekam die Vereinte Liste dieses Gesetz als Koalitionsgesetz und der Likud nahm es mit −13,2 hin, weil es für kein Milieu ein Kerninteresse ist. Nach dem Doc scheidet ein Gesetz aus, das ein Kerninteresse eines alten Partners trifft | ja, Kerninteresse (dagegen) für Nationalreligiöse, Traditionelle, Säkulare Peripherie und Russischsprachige. Quelle IDI-Umfrage 2021 (Jerusalem Post, „With only 40 percent support, Israelis still think 2 states best option“), 71,1 % der jüdischen Israelis halten einen Staat mit gleichen Bürgern für unannehmbar, 14,1 % für annehmbar. Welche Milieus genau, muss aus den Daten je Milieu kommen, die Umfrage teilt nicht nach Milieus |
 | FAJ | Soll R3 trotzdem in den Standard, mit seltenerer Rechnung? | mit 0,2 hält R3 die Startwahl und die festen Tests, wirkt aber erst, wenn Ra'am allein antritt (R5). Die Sondierung kostet rund 24 s je Lauf (Dauer 1840 s) | erst nach R5 entscheiden. Wird R3 gebraucht, nur noch im Wahlkampf rechnen (zwischen den Wahlen die letzte Chance), das halbiert etwa die Kosten |
 | FAK | Soll Ra'am eine Hochburg im Negev bekommen, ohne neues Milieu? | echt kam etwa ein Drittel bis die Hälfte der Ra'am-Stimmen 2021 von den Beduinen im Negev (Patronage über Familien, um drei Viertel der Stimmen dort). Im Spiel gibt es keine regionalen Kandidaten, Ra'am fehlen dadurch etwa 1,5 Punkte | ein Anteil Klientel je Region, in der Restregion Süd ein Teil der arabischen Bürger (Beduinen, S), der wie Klientel einer Partei folgt (Ra'am), unabhängig von der Liste, auf der sie steht. Neu, deshalb deine Entscheidung |
+| FAL | Woher soll 2019 die Bündelung auf zwei Listen kommen? | die zwei größten Listen haben 47 bis 54 statt 65 bis 70 Sitze, der Bonus für die Wahl des Regierungschefs darf wegen einer festen Prüfung (Meretz ohne Ausgangswert) nicht über 1,0 | zuerst B in den Standard (bringt 7), dann prüfen, ob die Knappheit des Rennens (4a(1 − a)) 2019 ihren Höchstwert erreicht und ob Gantz als Bündnis von drei Listen (Hosen, Yesh Atid, Telem) im Spiel zustande kommt (im Spiel meist nur Gantz mit Yesh Atid) |
 | FAI | Zählt die Chance zu regieren für eine Partei unter der Hürde so, als schaffe sie die Hürde? | ohne diese Annahme ist die Chance von Ra'am allein immer 0, weil es in der Probe keine Sitze hat. Die Hürde selbst wirkt schon über die Wirksamkeit | ja, wie gebaut (hinter KT_AN=chance_liste) |
