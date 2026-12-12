@@ -195,6 +195,17 @@ Befund. Ta'al ist mit 33 bis 38 % die stärkste Partei der Liste und damit im Co
 
 Vorschlag (gebaut hinter KT_AN=kopf_fordert). Auch der Kopf verlangt die fehlenden Plätze, Geber wie bei allen anderen, nie er selbst. Probe in denselben Läufen, Ta'al verlangt 3 und 4 Plätze, Hadash gibt sie (Wert 17,6 reicht für 3 Plätze zu je 5), die Liste hält mit Ta'al bei 0,33 und 0,38. Hadash rutscht dabei unter die eigene Umfrage und holt einen Platz zurück, der Geber gibt bis zu seinem ganzen Schlüssel und nicht nur seinen Überschuss (so im Doc). Den Bruch vom April 2019 erzeugt die Regel allein also nicht, sie bringt den Schlüssel auf die Stärke (echt bekam Ta'al im September 2019 und 2020 einen größeren Anteil). Weil es eine Abweichung vom Doc ist, schlage ich sie für den Standard vor, Messung v385 (Startwerte 0 bis 35) folgt. Frage FAA.
 
+## Schritt 6, Baustelle Arabisch (Vorbereitung)
+
+Befund v372. Die vier arabischen Parteien treten in allen 36 Läufen bei jeder Wahl auf einer Liste an (uebergabe/diag, arab_wahlen), echt 2019a, 2021 und 2022 getrennt. Daher 14 bis 16 Sitze statt 10 und kein Einbruch der Beteiligung. Zwei Hebel gebaut, beide hinter Schaltern und in der Kette.
+
+| Hebel | Schalter | Spur | Messung |
+| --- | --- | --- | --- |
+| Kopf verlangt Plätze (FAA) | KT_AN=kopf_fordert | Ta'al bekommt 3 bis 4 Plätze von Hadash, Liste hält | v385 |
+| Chance im Patt (FAB) | KT_AN=patt_chance | Lauf 0, November 2019, Ra'am allein bei 1,6 % fast nie über der Hürde, Wert der Liste sinkt nur von 24,9 auf 24,3 | v386 |
+
+Kritisch zu FAB. Der Wert der Liste für Ra'am besteht fast ganz aus der Hürde (Sitze 24,9, alles andere 0). Echt lag Ra'am im Februar 2021 in Umfragen oft unter der Hürde und ging trotzdem. Ob die Regel 2021 greift, hängt daran, ob Ra'am im Spiel dann nahe der Hürde liegt. Echt 2019a hatte Ra'am mit Balad 3,3 %, im Spiel hat Ra'am allein Ende 2019 rund 1,6 %.
+
 ## Entscheidung 13, FJ (gebaut hinter KT_AN=anliegen_beitritt)
 
 Tritt eine Partei einer Regierung bei (Bildung oder Erweiterung), bekommt jeder Überzeugte in ihr Groll gegen die eigene Partei wie bei einem Zugeständnis an die Partner (Kernachse 30 mal 0,5 eigene Partei mal 0,5 Partner, mal Typ 1,5, mal Anteil), wenn im Abkommen auf seiner Kernachse nichts für ihn herauskommt (kein Koalitionsgesetz der Partei auf dieser Achse, kein Ressort der Partei, dessen Hauptachse sie ist). Kernachse ist sein Anliegen nach 252 (die Achse mit der größten Abweichung von der Mitte seines Milieus), weil die Kernachse seines Milieus bei Levy Sicherheit wäre und Yisrael Beiteinu 2016 mit Verteidigung genau die bekam. Levy hat das Anliegen Wirtschaft.
@@ -212,4 +223,5 @@ Kritisch vorab. Mit diesen Faktoren sind es bei Levy (pragmatisch) 5,6 Punkte, s
 | FX | Soll „nichts wert“ in der Verteilung relativ gelten (ein Partner wertet das Ressort mindestens doppelt so hoch)? | fast jede Partei hat an jedem Budget der kleinen Ministerien einen kleinen Wert, die Regel nach Wert 0 greift deshalb kaum | ja, gebaut hinter KT_AN=klein_relativ, Messung v383 |
 | FY | Was bringt das Gesetz Wahlen verschieben auf die Tagesordnung? | die Regel verschiebt jetzt auch Kommunalwahlen, aber es gibt keinen Anlass, der das Gesetz einbringt. Echt kam 2023 ein eigenes Gesetz gleich nach dem Überfall, mit breiter Mehrheit | im Krieg (Überfall oder Einsatz mit großem Anlass) bringt die Regierung es für die Kommunalwahl ein, die in den nächsten 6 Monaten ansteht, Dauer 4 Monate wie 2023 (neue Regel, nicht gebaut) |
 | FAA | Soll auch die stärkste Partei einer alten Liste Plätze nach ihrer Umfrage verlangen? | das Doc sagt „jedes Mitglied“, der Code nimmt die stärkste aus. Deshalb verlangt Ta'al 2019 mit einem Drittel der Stimmen der Liste nichts, obwohl der alte Schlüssel ihm 15 % gibt | ja, Berichtigung nach dem Doc, gebaut hinter KT_AN=kopf_fordert, Messung v385 |
+| FAB | Soll eine Partei außerhalb beider Lager mit pragmatischem Chef die Chance zählen, im Patt die fehlenden Sitze zu bringen? | Vorbild Ra'am 2021, Abbas trennte sich von der Vereinten Liste, um mit jeder Seite verhandeln zu können. Auf einer Liste mit einem Partner, der niemanden empfiehlt (Balad), ist die Chance 0 | ja als Versuch, Wert 50 mal Ämtergewicht wie die Chance auf das Amt (S), Messung v386 |
 | FZ | Sollen die Schwellen der verhassten Partei auf 60 bis 150 statt 100 bis 140 Punkte außerhalb der Spanne? | das Doc nennt Ra'am 2021 für die rechten Milieus als Beispiel, nach der Formel löst Ra'am bei Traditionellen und Peripherie nichts aus (90 außerhalb) | ja, Werte S, zum Eichen gebaut (KT_VERHASST_AB, KT_VERHASST_VOLL), Messung v377 |
