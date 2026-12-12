@@ -212,6 +212,10 @@ def wunschressorts(p):
     v = ressortwert(p)
     # v338 (Lücke 208) Ausnahme im Editor, das Ressort steht vorn (Doc nennt es als erstes Wunschressort)
     if WR_AUSNAHME.get(p) in v: v[WR_AUSNAHME[p]] = max(v.values()) + 0.01
+    # Vorschlag zu FS (Folgeauftrag zu v33, Punkt B b, KT_AN=jh_justiz_wunsch). Justiz als zweites Wunschressort des Jüdischen Heims,
+    # gleich hinter Bildung (Prüfliste unten erwartet Richterwahl), statt als Bedingung
+    if p == "Jüdisches Heim" and "jh_justiz_wunsch" in (_os.environ.get("KT_AN") or "").split(",") and "Justiz" in v:
+        v["Justiz"] = max(x for r, x in v.items() if r != WR_AUSNAHME.get(p)) + 0.005
     # Nachtrag 4, B1 c (von Pascal entschieden). Kein kleines Ministerium vor einem großen Wunschressort, Ausnahme Aliyah und Integration
     # für Yisrael Beiteinu, das war echt ihr Wunsch (Landver 2009 bis 2019). Es steht bei ihr gleich hinter den zwei ersten Wünschen (S)
     if KLEINE_MIN and p == "Yisrael Beiteinu" and "Aliyah und Integration" in v:
