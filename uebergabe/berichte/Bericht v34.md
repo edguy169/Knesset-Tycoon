@@ -70,7 +70,7 @@ Befund. Das Gesetz gegen Überläufer wirkt wie gewollt, vor 2019 gehen nur noch
 | Wahlen Median | 6 | 7 | 6 | 7 |
 | Dauer | 1237 s | 1421 s | 1656 s | 1616 s |
 
-Befund. Der Einbruch des Likud im unteren Zehntel 2020 bis 2022 kam von 273 (ohne FT bleibt er, ohne 273 ist er weg). 273 hielt die Leute im Likud, aber wer gehen wollte, gründete selbst und spaltete die Rechte. Mit 273 zurückgenommen ist das Problem 67 bis auf 2026 erledigt (10 % 5,9 statt 8,0, bei 36 Läufen im Rauschen). Die Dauer der Messungen dieser Stunden ist durch Prüfläufe neben der Kette verfälscht.
+Befund. Der Einbruch des Likud im unteren Zehntel 2020 bis 2022 kam von 273 (ohne FT bleibt er, ohne 273 ist er weg). Wie 273 das bewirkte, ist nicht geklärt (mit 273 gingen vor 2019 weniger Startleute, 27 statt 95), mit der Rücknahme entfällt die Frage. Mit 273 zurückgenommen ist das Problem 67 bis auf 2026 erledigt (10 % 5,9 statt 8,0, bei 36 Läufen im Rauschen). Die Dauer der Messungen dieser Stunden ist durch Prüfläufe neben der Kette verfälscht.
 
 ### Warum trotz 115 Abwerbungen 2015 (Spur)
 
