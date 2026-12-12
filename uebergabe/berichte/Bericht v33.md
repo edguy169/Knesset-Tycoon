@@ -415,6 +415,18 @@ Messung v350 (Standard v346 plus 269 und 270)
 
 Befund. Otzma kommt jetzt bei den Traditionellen an, aber zu früh und zu gleichmäßig (2019 schon 3,9 %, 2022 nur 5 statt 14 %), und der Likud verliert 2022 zu viel (25 statt Band). Der Flügel startet zu groß und wächst kaum. Messung mit dem Wert von 2021 als Start (Traditionelle 4 %, Peripherie 1,5 %) läuft (v354), danach FM und Bühne darauf (v352).
 
+Messung v354 (Start mit dem Wert von 2021, Traditionelle 4 %, Peripherie 1,5 %)
+
+| Wert | v350 (8 und 3 %) | v354 (4 und 1,5 %) | echt |
+| --- | --- | --- | --- |
+| Liste mit Otzma bei den Traditionellen 2019 / 2021 / 2022 | 3,9 / 5,2 / 5,0 % | 3,1 / 2,0 / 1,8 % | 0 / 4 / 14 % |
+| Listen mit Otzma 2019a / 2021 / 2022, Sitze (ohne Sitz) | 4,9 / 7,7 / 8,2 (8, 2, 1) | 3,1 / 6,7 / 7,0 (16, 8, 10) | 0 / 6 (1 Otzma) / 14 (6 Otzma) |
+| Likud Mitte 2022 / 2026 | 25,0 / 22,5 | 30,0 / 27,0 | 32 / 27 |
+| Drusen für arabische Listen 2019 / 2020 | 14,2 / 17,4 % | 15,9 / 19,2 % | 11,4 bis 21,1 % |
+| nicht im Band | 12 | 11 | |
+
+Befund. Der radikale Flügel wächst mit der Stimmung nicht, er schrumpft sogar (bei den Traditionellen 3,1 auf 1,8 %). Die Regel aus Folgeauftrag zu v7 (0,4 % Fluss je Punkt Stimmung und Jahr, Rückkehr zur Ruhelage in vier Jahren) bewegt in einem Jahr nur Bruchteile eines Prozents. Echt sprang der Anteil der Traditionellen von 2021 auf 2022 von 4 auf 14 %. Mit der vorhandenen Regel ist der Sprung nicht zu erreichen, mit großem Start kommt Otzma zu früh und nimmt dem Likud 2022 zu viel. Frage FP.
+
 ## Nachtrag 4, Punkt B, kleine Ministerien (271, Paket hinter KT_AN=kleine_ministerien)
 
 Gebaut, Einzelheiten in doc_aenderungen 271. Gewichte 0,5 für alle kleinen (S), eine Expertenbefragung zur Bedeutung der Ressorts gibt es für Israel nicht, Druckman und Warwick 2005 decken Westeuropa ab.
@@ -437,6 +449,7 @@ Verteilung 2015 am Start (Bildung 1). Likud Verteidigung, Außen, Bau, Justiz, I
 | FM | Sollen Unruhen zwischen arabischen und jüdischen Milieus auf die Stimmung wirken wie ein mittlerer Anschlag? | Doc kennt bei Unruhen keine Wirkung auf Stimmung und Wichtigkeit, Mai 2021 verschob die Rechte | gemessen v345, keine Wirkung auf Otzma, Empfehlung nein |
 | FN (entschieden nein) | Soll Otzma bei Sicherheit von +100 abrücken oder die Spanne der Traditionellen bei Sicherheit wachsen können, damit Otzma dort mehr als die Kompromisslosen am Rand erreicht? | Religion bremst nach 264 kaum, Unruhen und Bühne wirken nicht (v345), das Doc hält Otzma mit +100 bewusst knapp außerhalb der Spanne | Gegenprobe zuerst als Messung, Otzma bei Sicherheit +90 hinter Schalter, entscheiden danach |
 | FO | Spanne erweitern oder radikale Flügel in Punkten jenseits der Spanne? | erweiterte Spanne bricht die Startwahl (Yachad 3,6 % nicht eichbar), weil die Lage der Kandidaten an der Spanne hängt | Flügel in Punkten wie 173 (gebaut), die Spanne bleibt. Alternative wäre, die Lage der Kandidaten an der Spanne von 2015 zu messen, das wäre eine neue Regel |
+| FP | Wie soll der Sprung der Radikalen 2021 auf 2022 entstehen? | der Fluss der Flügel mit der Stimmung ist zu langsam (Bruchteile eines Prozents im Jahr), echt 4 auf 14 % der Traditionellen in einem Jahr | Vorschlag, der Fluss zwischen Flügeln folgt der Stimmung schneller, wenn eine Krise sie trägt (Unruhen, große Anschläge), oder Ben Gvirs Ansehen zieht die Radikale Rechte als Kandidat wie Tibi bei Ta'al. Erst nach der Messung von FM und Bühne (v352) entscheiden |
 | FG | Woran soll Kulanu bis April 2019 auf 4 Sitze fallen? | Haftung und Ministerbilanz sind nach dem Doc klein, die Wähler finden bei Gantz kein Kerninteresse der Peripherie | beantwortet (Nachtrag 3), siehe 265. Berichtigung, Religion −50 lag nicht außerhalb der Spanne der Peripherie (−60 bis −10), es fehlen Nation und Freiheit |
 | FH | Soll innerer Streit Wähler kosten (Problemliste 52)? | Doc kennt nur den Verdruss beim Zerfall einer Liste, Belege zeigen deutliche Verluste geteilter Parteien | Wert Streit je Partei wie in Punkt E c, erst bauen, wenn der Likud nicht mehr zu viele Leute verliert |
 | FF | Levin und Hotovely auf prinzipientreu? | Beide sind kompromisslos in den Daten, ohne Beleg für einen Austritt oder eine Abstimmung gegen die Partei | Ja |
