@@ -600,7 +600,7 @@ Befund. Das Patt entsteht jetzt, wenn Netanyahu an der ersten Wahl ab 2019 unter
 | Regierung ohne Likud | 10 | 6 |
 | Dauer, Rechenzeit je Lauf | 1237 s, 67 s | 1444 s, 74 s |
 
-Die vier Einheiten unter Anklage in v368 sind regelgerecht, zweimal ist nicht mehr Netanyahu Chef des Likud (Katz, Ben-David), zweimal ist der Likud Verhandler, dort gilt die rote Linie 218 außer in einer Notlage. Feste Tests mit KT_AN=anklage_junior grün (12). Empfehlung, FT in den Standard. Kritisch, die Dauer. Mit mehr Wahlen steigt die Rechenzeit je Lauf um etwa 10 %, und die Maschine war zu dieser Zeit langsam, schon der Standard v361 brauchte 1237 s. Bei schneller Maschine (v362) 1182 s.
+Die vier Einheiten unter Anklage in v368 sind regelgerecht, zweimal ist nicht mehr Netanyahu Chef des Likud (Katz, Ben-David), zweimal ist der Likud Verhandler, dort gilt die rote Linie 218 außer in einer Notlage. Feste Tests mit KT_AN=anklage_junior grün (12). Empfehlung, FT in den Standard. Kritisch, die Dauer. Mit mehr Wahlen steigt die Rechenzeit je Lauf um etwa 10 %, und die Maschine war zu dieser Zeit langsam, schon der Standard v361 brauchte 1237 s. Bei schneller Maschine (v362) 1182 s. Umbau mit gleichem Ergebnis gesucht. Lauf 3 bis 2021 verbringt 41 % der Rechenzeit im Gleichgewicht des Wählermodells (1.912 Aufrufe, je 8 ms), doppelte Aufrufe mit gleichen Eingaben gibt es nicht (304 von 304 verschieden bis 2017), ein Zwischenspeicher bringt also nichts. Ein gemerkter Abstand zur Spanne in Block 3 und kommunal gab dasselbe Ergebnis, aber keine messbare Zeit (39,4 gegen 39,7 s), verworfen. Ein größerer Umbau des Gleichgewichts wäre der Hebel, das ist mehr als ein Schritt dieser Runde.
 
 ## Fragen an Pascal
 
