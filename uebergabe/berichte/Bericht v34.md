@@ -317,6 +317,8 @@ Befund v372. Die vier arabischen Parteien treten in allen 36 Läufen bei jeder W
 
 Kritisch zu FAB. Der Wert der Liste für Ra'am besteht fast ganz aus der Hürde (Sitze 24,9, alles andere 0). Echt lag Ra'am im Februar 2021 in Umfragen oft unter der Hürde und ging trotzdem. Ob die Regel 2021 greift, hängt daran, ob Ra'am im Spiel dann nahe der Hürde liegt. Echt 2019a hatte Ra'am mit Balad 3,3 %, im Spiel hat Ra'am allein Ende 2019 rund 1,6 %.
 
+Haredim (Vorbereitung). Sitze im Median je Jahr (v374, v382). Shas 2019 7, 2020 8 bis 8,5, 2022 8 bis 8,75 (echt 8, 9, 11). UTJ 2015 bis 2022 durchgehend 6, 2022 in v382 7 (echt 2019 8, 2020 bis 2022 7). Die Lücke beim Band Haredim liegt also vor allem bei UTJ. Lauf 0 (Standard), UTJ im Land 5,04 % 2016, 5,19 % 2019, 5,41 % 2020, echt 5,03 % 2015 und 5,78 % April 2019. Ursache noch nicht gesucht (Erstwähler, Beteiligung oder Abfluss), kommt nach Arabisch und Likud.
+
 ## Entscheidung 13, FJ (gebaut hinter KT_AN=anliegen_beitritt)
 
 Tritt eine Partei einer Regierung bei (Bildung oder Erweiterung), bekommt jeder Überzeugte in ihr Groll gegen die eigene Partei wie bei einem Zugeständnis an die Partner (Kernachse 30 mal 0,5 eigene Partei mal 0,5 Partner, mal Typ 1,5, mal Anteil), wenn im Abkommen auf seiner Kernachse nichts für ihn herauskommt (kein Koalitionsgesetz der Partei auf dieser Achse, kein Ressort der Partei, dessen Hauptachse sie ist). Kernachse ist sein Anliegen nach 252 (die Achse mit der größten Abweichung von der Mitte seines Milieus), weil die Kernachse seines Milieus bei Levy Sicherheit wäre und Yisrael Beiteinu 2016 mit Verteidigung genau die bekam. Levy hat das Anliegen Wirtschaft.
