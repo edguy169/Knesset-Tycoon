@@ -223,6 +223,15 @@ Verschieben. Die vorhandene Regel (Gesetz Wahlen verschieben, Lücke 122) versch
 
 Doc. doc_aenderungen 281 (Abschnitte Kommunalwahlen, Landesaufbau, Ratsgrößen, Wahltermine der Bezirke, Startsitze der Regionalräte, Startkoalitionen, Regionales Personal, Tab Bildschirme mit der Auswahl beim Spielstart) und 282. Feste Tests und Messung folgen im neuen Standard.
 
+Gegenproben Realistisch (v374 ist der erste Standard mit Realistisch)
+
+| Gegenprobe | Ergebnis |
+| --- | --- |
+| Start 2015 genau | v374 alle Werte 2015 auf dem echten Wert (rechts 52, Likud 30, arabisch 13, Haredim 13), Block 61 im Median |
+| Band nicht schlechter | v374 10 außerhalb (v369 im alten Modus 9, dazwischen 283 und 284, der Likud-Einbruch durch Partei Regev kommt nicht aus C). v382 mit B 8 |
+| Personal vor Ort | Lauf 3 bis 2025, Wahlen am 29. Oktober 2018 und 30. Oktober 2023 in allen 10 Städten, Bürgermeister sind Personen (Zeibert, Huldai, Barkat), Stichwahlen in Tel Aviv und Nazareth, 19 Personen mit kommunalem Amt |
+| Verschiebung 2023 | in 72 Läufen (v374, v382) nie, das Gesetz wird nicht eingebracht (Frage FY) |
+
 ## Schritt 5, D Gesamtgewicht
 
 Code und Doc nahmen an sieben Stellen feste 20 (Gesamtgewicht) bzw. 10 (Zahl der Ressorts), block3 Spitze und Kandidat, koalition Neuwahl, parteien Aufstieg, politiker Aussicht dreimal und Übergangen. Jetzt zentral in abgeleitet (ges_gewicht, n_ressorts), mit den kleinen Ministerien 23 bzw. 16. Ohne Paket gleiches Ergebnis (Lauf 5 bis 2018 gleich). Der Verhandlungstest selbst rechnete schon mit dem Topf aus den Gewichten. Die Ratsposten der Städte (Gewicht 20 für den Vize) sind eine eigene Regel und bleiben. doc_aenderungen 280.
