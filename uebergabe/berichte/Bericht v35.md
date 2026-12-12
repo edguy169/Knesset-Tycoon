@@ -22,6 +22,16 @@
 
 Feste Tests auf s389 grün (12). v389 brach in 7 von 36 Läufen ab, ein durch den Krieg verschobener Kommunaltermin auf den 29. Februar 2024 ergab fünf Jahre später kein gültiges Datum. Berichtigt (Folgetermin dann am 28.), Messung neu als v389b, danach v390 (Startwerte 100 bis 135). In den 29 vollständigen Läufen von v389 trat Levy nie aus, FY verschob die Kommunalwahl in den abgebrochenen Läufen.
 
+### FJ Spur Levy (Lauf 1, YB tritt am 25. April 2016 bei, Stand s389)
+
+| Datum | Groll Levys gegen Yisrael Beiteinu |
+| --- | --- |
+| 2. Mai 2016 | 20,0 (Regel greift, Eintrag im anliegen_log) |
+| danach je Woche | −2,5 |
+| 27. Juni 2016 | 0 |
+
+Befund. Die stärkere Fassung gibt Levy einmal 20 bis 22,5, der Groll gegen die eigene Partei baut sich in 8 Wochen ab. Austritt erst ab 60. Levy geht deshalb 2016 und 2017 in keinem Lauf (v389 29 vollständige Läufe, sie bleibt oder geht erst nach einer Wahl). Die Gegenprobe aus Entscheidung 2 ist nicht erfüllt. Ohne Absurdes bleibt die Regel im Standard. Frage FAF.
+
 ## Schritt 3, Block R
 
 ### R1, rote Linie ab Beziehungswert −60 gestrichen (291)
