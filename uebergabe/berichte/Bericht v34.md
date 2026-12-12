@@ -105,7 +105,7 @@ Zweiter Befund (Gegenproben mit uebergabe/diag/wechsel_gegen.py auf v372). Neben
 | Chikli | bleibt 36 | Abtrünniger 2022 (Yamina) |
 | Gabbay | bleibt 11, sonst verstreut | 2016 zur Arbeitspartei |
 
-Chikli steht in den Startdaten nicht in einer Partei mit Sitzen (nicht 2015 in der Knesset), sein Fall ist im Spiel nicht nachstellbar, solange er nicht über eine Liste in die Knesset kommt. Neue Messung der Gegenproben mit 0,8 und 284 in v374 und v380.
+Chikli steht nicht in den Startdaten (2015 nicht in der Politik), sein Fall ist im Spiel nicht nachstellbar. Neue Messung der Gegenproben mit 0,8 und 284 in v374 und v380.
 
 Gewählt 0,8. Echt gab es keinen solchen Wechsel, mit 0,8 bleiben 4 in 36 Läufen. Mit 1,2 geht Gabbay nicht mehr zur Arbeitspartei. Regierung 2015 bei allen Werten gleich. Ab v374 im Standard. Gegenproben Ya'alon, Levy-Abekasis, Sa'ar, Chikli folgen aus v374 und v380 (ganze Läufe).
 
