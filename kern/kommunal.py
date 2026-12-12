@@ -780,7 +780,8 @@ def woche(s, rnd):
             for r in regs: stimmteilung_kommunal(s, r, rnd)
         if t and s.datum <= t <= ende:
             for r in regs: wahl_region(s, r, rnd)
-            s.termine["kommunal " + b] = datetime.date(t.year + 5, t.month, t.day)
+            try: s.termine["kommunal " + b] = datetime.date(t.year + 5, t.month, t.day)
+            except ValueError: s.termine["kommunal " + b] = datetime.date(t.year + 5, t.month, 28)   # 288, ein verschobener Termin am 29. Februar
 
 # 288 (FY, Folgeauftrag zu v34, Entscheidung 8). Für die Knessetwahl gibt es keinen Auslöser, der das Gesetz Wahlen verschieben einbringt.
 # Im Krieg (Überfall oder großer Einsatz, Umfang groß oder Kontrolle) verschiebt die Regierung die Kommunalwahl, die in den nächsten
