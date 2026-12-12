@@ -1890,7 +1890,7 @@ def _chance_reg(s, partei):
     if f and (f in _V.KANDIDAT or any(_V.LAGER.get((f, k)) for k in _V.KANDIDAT)): return 0.5
     return 0.2
 
-SITZ_AUFGABE = float(_os_.environ.get("KT_SITZ_AUFGABE") or 0.2)   # (S) Kosten der Aufgabe des Sitzes je Punkt Bekanntheit, Unbekannte wenig, Bekannte viel. KT_SITZ_AUFGABE nur zum Eichen
+SITZ_AUFGABE = float(_os_.environ.get("KT_SITZ_AUFGABE") or 0.8)   # (S) Kosten der Aufgabe des Sitzes je Punkt Bekanntheit, Unbekannte wenig, Bekannte viel. 283 (Nachtrag 1 zu v33) geeicht 0,8 statt 0,2, KT_SITZ_AUFGABE=0.2 für den alten Stand
 def sitz_binden(s, start=False):
     """Entscheidung R (Folgeauftrag zu v13), Wechsel zwischen den Wahlen nach echtem Recht. Gebunden ist, wer bei der letzten
     Knessetwahl Mitglied einer Partei war, die Sitze gewonnen hat, und kein kommunales Amt hat. Zum Start gelten die Startsitze."""

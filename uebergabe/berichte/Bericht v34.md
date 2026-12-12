@@ -158,7 +158,7 @@ Code und Doc nahmen an sieben Stellen feste 20 (Gesamtgewicht) bzw. 10 (Zahl der
 
 ## Entscheidung 8, FU, Spur der Listenverhandlung 2019 (Vereinte Liste)
 
-Spur mit KT_DBG_LISTE (Läufe 0 und 2, Standard, Ereignis Listen vor der Wahl im November 2019, in beiden Läufen keine frühere Wahl). Skript /home/claude/werkzeug/taal_spur.py, Ausgabe nach Muster uebergabe/diag/arabisch_listen_2019.py.
+Spur mit KT_DBG_LISTE (Läufe 0 und 2, Standard, Ereignis Listen vor der Wahl im November 2019, in beiden Läufen keine frühere Wahl). Skript uebergabe/diag/taal_spur.py.
 
 | Partei | alter Schlüssel | eigene Umfrage auf der Liste | Wert der alten Liste (Lauf 0, Lauf 2) | Plätze gefordert |
 | --- | --- | --- | --- | --- |

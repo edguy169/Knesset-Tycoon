@@ -3402,3 +3402,18 @@ Warum. Entscheidung von Pascal, der zusammengefasste Regionalrat ist eine Spielv
 Abschnitt Gesetze, Amt des Ministerpräsidenten, Gesetz Wahlen verschieben, Spalte Herkunft oder Wirkung. Anfügen „Wird es beschlossen, rücken die nächste Knessetwahl und jede Kommunalwahl, die im nächsten Jahr ansteht, um ein Jahr nach hinten (S).“
 
 Warum. Pascal will die Verschiebung von 2023 aus den vorhandenen Regeln, nicht als Datum. Die vorhandene Regel (Lücke 122) verschob nur die Knessetwahl. Ob das Gesetz im Spiel je beschlossen wird, stand nicht in den Ergebnissen des Verlaufstests, die Messgröße ist jetzt ergänzt (Bericht v34).
+
+## 283 Kosten der Aufgabe des Sitzes geeicht, 0,8 statt 0,2 je Punkt Bekanntheit (Nachtrag 1 zu Folgeauftrag zu Bericht v33, Regel 115, Wert S)
+
+Abschnitt Wechsel zwischen den Wahlen (115). Suchen „das kostet in seiner Summe 0,2 je Punkt Bekanntheit (S)“. Ersetzen „das kostet in seiner Summe 0,8 je Punkt Bekanntheit (S)“.
+
+Warum. Spur (Lauf 17, 30. März 2015, erste Woche nach der Wahl mit Abwerben). Kara (Karrierist, Bekanntheit 40) rechnet im Likud 33,9, mit dem Angebot im Jüdischen Heim 42,1, die Aufgabe des Sitzes kostet ihn 8. Elkin (Bekanntheit 50) 41,7 gegen 44,9 bei Yisrael Beiteinu, Kosten 10. Die Regel 115 greift, der Wert war zu klein. Echt wechselte zwischen 2015 und 2019 keine bekannte Person aus dem Likud in eine andere Partei mit Sitzen. Eichung bis April 2019 (36 Läufe je Wert, Startwerte 0 bis 35, Skript /home/claude/werkzeug/abwerben.py, Daten uebergabe/daten).
+
+| Wert | Abwerben gesamt | davon Bekanntheit ab 40 | aus dem Likud, Bekanntheit ab 40 | Gabbay geworben (Ziel) |
+| --- | --- | --- | --- | --- |
+| 0,2 | 215 | 125 | 48 (Elkin 20, Erdan 10, Shalom 8, Kara 4) | 11 (meist Awoda) |
+| 0,5 | 161 | 54 | 14 (Kara 7, Elkin 3) | 17 (meist Awoda) |
+| 0,8 | 123 | 43 | 4 (Galant 3 nach seinem Wechsel in den Likud, Elkin 1) | 14 (meist Awoda) |
+| 1,2 | 70 | 28 | 1 | 6 (Yesh Atid) |
+
+0,8 bringt die bekannten Abwerbungen aus dem Likud auf 4 in 36 Läufen, Gabbay kann wie echt zur Arbeitspartei. Mit 1,2 geht auch Gabbay nicht mehr zur Arbeitspartei. Die Regierung 2015 ist bei allen Werten gleich. Code kern/politiker.py (SITZ_AUFGABE), Messschalter KT_SITZ_AUFGABE=0.2 für den alten Stand.

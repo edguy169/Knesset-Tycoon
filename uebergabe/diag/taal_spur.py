@@ -1,3 +1,4 @@
+"""Spur der Listenverhandlung (Entscheidung 8, Bericht v34). Aus dem Spielordner: KT_DBG_LISTE=Ta'al PYTHONHASHSEED=0 python3 uebergabe/diag/taal_spur.py LAUF JAHR MONAT"""
 import sys, datetime; sys.path.insert(0, ".")
 from kern import spiel
 s = spiel.neues_spiel(int(sys.argv[1]))

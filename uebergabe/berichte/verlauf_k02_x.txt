@@ -1,0 +1,48 @@
+36 Läufe
+Dauer 280 s auf der Uhr, Rechenzeit aller Läufe zusammen 536 s (bei 2 Prozessen ohne fremde Last etwa das Doppelte der Uhr), längster Lauf 28 s
+2015   rechts    echt  51  Lauf 10 %  51.0  Mitte  52.0  90 %  53.0  ok   Umfrage  52.0
+2015   arabisch  echt  13  Lauf 10 %  13.0  Mitte  13.0  90 %  13.0  ok   Umfrage  13.0
+2015   likud     echt  30  Lauf 10 %  29.0  Mitte  30.0  90 %  31.0  ok   Umfrage  30.0
+2015   haredim   echt  13  Lauf 10 %  13.0  Mitte  13.0  90 %  13.0  ok   Umfrage  13.0
+nicht im Band: 0
+Wahlen 2019 bis 2022, echt 5: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0] NEIN
+Wahlen 2016 bis 2018, echt 0: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 2, 2] ok
+Überfall der Hamas bis Ende 2025: 0 von 36 Läufen (Ziel Mehrheit, etwa 2 von 3), davon bis Ende 2023: 0 vereitelt: 0 NEIN
+Läufe mit Knessetwahl zwischen 17.03.2015 und 30.06.2018, echt 0: 6 von 36 (davon mit zweiter Wahl 2015: 2) (nur zur Auskunft, geprüft wird getrennt nach Block)
+Block der Startwahl (echt 61, Anspruch 60 bis 62): {60: 5, 61: 15, 62: 15, 63: 1} ok
+Block ab 61: Wahl bis Mitte 2018 in 4 von 31 Läufen (davon zweite Wahl 2015: 1) ok
+Block 60: zweite Wahl 2015 in 1 von 5 Läufen (Grenze ein Drittel), Wahl bis Mitte 2018 in 2, erste Regierung mit Yisrael Beiteinu in 1 ok
+   Block 60, erste Regierung: Regierung Likud+ZU+Kulanu (Versuch 2, im Amt ab 2015-04-13) | zweite Wahl 2015
+   Block 60, erste Regierung: Regierung Likud+ZU+Kulanu (Versuch 2, im Amt ab 2015-04-13) 
+   Block 60, erste Regierung: Regierung Likud+ZU+Kulanu (Versuch 1, im Amt ab 2015-03-30) 
+   Block 60, erste Regierung: Regierung Likud+Kulanu+JH+Shas+YB (Versuch 1, im Amt ab 2015-03-30) 
+   Block 60, erste Regierung: Regierung Likud+ZU+Kulanu (Versuch 1, im Amt ab 2015-03-30) 
+Wahlen 2015 bis 2026, echt 7: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3] NEIN
+Rotation: 0 von 36 NEIN
+Regierung ohne Likud: 0 von 36 NEIN
+Mittepartei über 30 Sitze 2019 bis 2020: 0 von 36 NEIN
+Abspaltungen je Lauf: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 2]
+Sitze, die sich bis 2026 vom Likud abspalten, je Lauf (echt 2020 Sa'ar mit 5 Abgeordneten): [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+Ministerpräsident 2022: []
+Unruhen je Lauf 2015 bis 2026: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1]
+Unruhen je Milieu, Summe aller Läufe: {'Arabische Bürger': 4}
+Stürze von Parteichefs je Lauf: [0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 3]
+Netanyahu gestürzt: 0 von 36 ok
+ohne Sitz 2019a (höchstens ein Viertel der Läufe): Likud 0 Yesh Atid 0 Awoda 0 Shas 0 UTJ 0 Yisrael Beiteinu 0 Meretz 0 Tkuma 0 Otzma 0 Hadash 0 Ra'am 0
+   davor in einer anderen Partei aufgegangen 2019a: 
+ohne Sitz 2022 (höchstens ein Viertel der Läufe): Likud 0 Yesh Atid 0 Awoda 0 Shas 0 UTJ 0 Yisrael Beiteinu 0 Meretz 0 Tkuma 0 Otzma 0 Hadash 0 Ra'am 0
+   davor in einer anderen Partei aufgegangen 2022: 
+ohne Sitz 2026 (höchstens ein Viertel der Läufe): Likud 0 Yesh Atid 0 Awoda 0 Shas 0 UTJ 0 Yisrael Beiteinu 0 Meretz 0 Tkuma 0 Otzma 0 Hadash 0 Ra'am 0
+   davor in einer anderen Partei aufgegangen 2026: 
+Weg von Meretz bis 2022: {'bleibt eigenständig': 36}
+Weg von Yesh Atid bis 2022: {'bleibt eigenständig': 36}
+Weg von Tkuma bis 2022: {'bleibt eigenständig': 35, 'verzichtet auf die Wahl gegen eine Zusage vo': 1}
+Weg von Otzma bis 2022: {'bleibt eigenständig': 35, 'verzichtet auf die Wahl gegen eine Zusage vo': 1}
+Weg von Kulanu bis 2022: {'bleibt eigenständig': 36}
+Weg von Hatnua bis 2022: {'bleibt eigenständig': 36}
+An der Hürde gescheitert 2016 bis 2026: 6 Listen in 6 Wahlen, davon allein angetreten 2, darunter mit Umfrage über der Hürde beim Ereignis Listen 1
+   je Partei allein: {'Hatnua': 1, 'Meretz': 1}
+Rotation vereinbart 0 mal in 42 Regierungen (echt 2 von 4 bis 2022), davon in der Startregierung 2015: 0 von 36 Läufen (echt keine)
+Austritte und Rauswürfe von Partnern je Lauf: 0.7 | Proteste wegen Kennzahlen je Lauf: {'sicherheit': 3.4, 'wohnen': 8.6} | wegen Beschlüssen: 4.2
+Sicherheitslage im Mittel der Regionen (0 ruhig, 100 Krieg), Mitte der Läufe: {'2015': 33.9, '2019a': 0.0, '2019b': 0.0, '2020': 0.0, '2021': 0.0, '2022': 0.0, '2026': 0.0}
+Stichtag 2019a, erste Knessetwahl 2019 in 0 von 36 Läufen, davon vor dem 1. Juli: 0 (echt 9. April, vorgezogen)
