@@ -139,7 +139,7 @@ def grenze_partei(pt):
 # summierte sich der Groll (Lauf 1, Erweiterung Oktober 2015, Regev und Danon Groll 100). Jetzt gilt der volle Groll nur bei der
 # Bildung einer Regierung, sonst nur für den, der sein Amt verliert. Schalter KT_AN=uebergangen_neu (nach Messung Standard)
 ANSPRUCH_RANG = "anspruch_rang" not in _AUS   # 262
-AMT_ENTZUG = "amt_entzug" in _AN   # Frage FI
+AMT_ENTZUG = "amt_entzug" not in _AUS   # 274 (FI, Entscheidung vom 12. Dezember 2026), Messschalter KT_AUS=amt_entzug
 _UEBERG_NEU = "uebergangen_neu" not in _AUS   # Standard seit Bericht v30, Messschalter KT_AUS=uebergangen_neu
 PLAETZE_GEWICHT = "plaetze_gewicht" in _AN   # Vorschlag EW (Bericht v32)
 def aemter(s, neu=False):
@@ -242,7 +242,7 @@ def aemter(s, neu=False):
                 roh = 30 if (i >= len(ress) and not p["amt"]) else (min(20, 10 * (i - anspr)) if i > anspr else 0)
                 if _UEBERG_NEU and not neu and not (_amt_alt.get(p["name"]) and not p["amt"]): roh = 0   # 241
                 if roh and ch: groll_person(p, ch["name"], roh * UEBERG[p["typ"]] * ANTF[p["anteil"]])
-            # Frage FI (Bericht v33, Vorschlag, Entscheidung offen, KT_AN=amt_entzug). Wer in einer Nachverhandlung sein Ressort verliert,
+            # 274 (FI, Entscheidung von Pascal vom 12. Dezember 2026, Messschalter KT_AUS=amt_entzug). Wer in einer Nachverhandlung sein Ressort verliert,
             # obwohl er Anspruch hätte, bekommt Groll wie bei einer gebrochenen Zusage (+60) gegen den Chef, ohne den Faktor des Typs für
             # übergangen, weil ihm etwas genommen wird, das er hatte. Vorbild Ya'alon 2016 (Doc Nachverhandlung, Zeile Schutz)
             if AMT_ENTZUG and not neu and ch and p is not ch and _amt_alt.get(p["name"]) and not p["amt"] and anspr < max(0, n_erw):
@@ -527,12 +527,12 @@ def _dbg_ruhig(s, fn):
     try: fn()
     finally: s.zufall.setstate(z); _PROBE_HUERDE.clear(); _PROBE_HUERDE.update(ph); W.M.R = R0; W.TEILUNG_F[0] = TF0
 
-# Frage FE (Bericht v33, neuer Mechanismus, Vorschlag, Entscheidung offen, nur mit KT_AN=ueberlaeufer). Gesetz gegen Überläufer
+# 273 (FE, Entscheidung von Pascal vom 12. Dezember 2026, echt seit 1991, Messschalter KT_AUS=ueberlaeufer). Gesetz gegen Überläufer
 # (Grundgesetz Knesset 6A, Grundgesetz Regierung 6). Wer allein eine Fraktion mit Sitzen verlässt, kann in dieser Legislatur nicht Minister
 # werden und bei der nächsten Wahl nicht auf der Liste einer Partei antreten, die in der Knesset sitzt. Genähert, weil das Spiel keine
 # einzelnen Abgeordneten kennt (S). Ein Mitglied einer Partei mit Sitzen wird nicht von einer anderen Partei mit Sitzen abgeworben und
 # wechselt nicht zu ihr, es bleibt, tritt aus oder gründet. Abspaltungen mit Fraktion (Mindestgröße) sind davon nicht berührt
-UEBERLAEUFER = "ueberlaeufer" in _AN
+UEBERLAEUFER = "ueberlaeufer" not in _AUS
 def _mit_sitzen(partei):
     f = FRAKTION_DER_PARTEI.get(partei) if partei else None
     return bool(f and _V.SITZE.get(f))

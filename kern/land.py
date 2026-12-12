@@ -1470,7 +1470,7 @@ GEGNER = {"Arabische Bürger": ["Säkulare Peripherie", "Traditionelle", "Nation
           "Nationalreligiöse": [], "Traditionelle": ["Arabische Bürger"], "Säkulare Peripherie": [],
           "Ultraorthodoxe": [], "Russischsprachige": [], "Drusen": [], "Säkulares Zentrum": []}
 
-UNRUHEN_ANSCHLAG = "unruhen_anschlag" in os.environ.get("KT_AN", "").split(",")   # Frage FM
+UNRUHEN_ANSCHLAG = "unruhen_anschlag" not in os.environ.get("KT_AUS", "").split(",")   # 275 (FM, Entscheidung vom 12. Dezember 2026), Messschalter KT_AUS=unruhen_anschlag
 def unruhen_beginnen(s, m, rnd):
     """Dauer 1 bis 3 Wochen. Gegen die Polizei Sicherheitslage +20 in den Regionen des Milieus und Ärger bei den Gegnern. Arabische
     Bürger und jüdische Milieus gegeneinander dazu Diskriminierung durch ein Ereignis beim anderen Milieu und Verhältnis −1.
@@ -1496,7 +1496,7 @@ def unruhen_beginnen(s, m, rnd):
     if m == "Arabische Bürger" or "Arabische Bürger" in gegner:
         for g in gegner: VH.diskriminierung_ereignis(s, g)
         VH.unruhen(s, [m] + gegner)
-    # Frage FM (Nachtrag 3, EK b, neuer Mechanismus, Vorschlag, Entscheidung offen, KT_AN=unruhen_anschlag). Unruhen zwischen arabischen
+    # 275 (FM, Nachtrag 3, EK b, Entscheidung von Pascal vom 12. Dezember 2026, Messschalter KT_AUS=unruhen_anschlag). Unruhen zwischen arabischen
     # Bürgern und jüdischen Milieus wirken auf die Stimmung wie ein Anschlag mittlerer Stärke (Doc Strömungen und Ereignisse, Zeile
     # Anschlag, Stärke 50 bis 99, S). Stimmung auf Sicherheit Richtung harte Linie 15, Ordnung 5, Wichtigkeit Sicherheit +0,2, ohne
     # Anlass für einen Einsatz. Vorbild Mai 2021, Lod, Akko, Ramla. Das Doc kennt bei Unruhen nur Diskriminierung und Verhältnis −1

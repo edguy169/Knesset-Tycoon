@@ -7,12 +7,12 @@ if "otzma_r" in (_os264.environ.get("KT_AUS") or "").split(","): D["POS"]["Otzma
 if "otzma_s90" in (_os264.environ.get("KT_AN") or "").split(","): D["POS"]["Otzma"]["S"] = 90.0   # Frage FN, nur Messung
 G = json.load(open(_DATEN + "/gesetze.json", encoding="utf-8"))
 POS, ST, TYP, ZIEL, KI, KI_MIL, REL = D["POS"], D["ST"], D["TYP"], D["ZIEL"], D["KI"], D["KI_MIL"], D["REL"]
-# Frage FD (Bericht v33, Vorschlag, Entscheidung offen, nur mit KT_AN=ki_nation_arab). Das Nationalstaatsgesetz auch als Kerninteresse
+# 276 (FD, Entscheidung von Pascal vom 12. Dezember 2026, jetzt in daten.json, Messschalter KT_AUS=ki_nation_arab). Das Nationalstaatsgesetz auch als Kerninteresse
 # der arabischen Bürger (dagegen). Das Doc nennt dafür den Generalstreik und die Demonstrationen der arabischen Bürger 2018 (Abschnitt
 # Proteste) und bei Balad die Priorität „Nationalstaatsgesetz verhindern“. Wirkt auf Prioritäten, Gegnerschaft und Haltungen der
 # Parteien, nicht auf die Daten des Wählermodells
-if "ki_nation_arab" in (_os.environ.get("KT_AN") or "").split(",") and "Arabische Bürger" not in KI_MIL["Nationalstaatsgesetz"][0]:
-    KI_MIL["Nationalstaatsgesetz"][0].append("Arabische Bürger")
+if "ki_nation_arab" in (_os.environ.get("KT_AUS") or "").split(",") and "Arabische Bürger" in KI_MIL["Nationalstaatsgesetz"][0]:
+    KI_MIL["Nationalstaatsgesetz"][0].remove("Arabische Bürger")
 REL_GEN = [0]   # Laufzeit, zählt jede Änderung an REL (kern/verhaeltnisse.py), damit Zwischenspeicher wissen, wann sie verfallen
 # v338 (Lücke 204, Doc Haltung der Parteien zu den Kerninteressen) das Doc schreibt + dafür und − dagegen. Bei Gesetzen mit Stufen
 # rechnet der Code mit der Richtung auf der Stufenleiter. Bei diesen sechs steht „dafür" (Pflicht, mehr Zivilehe, mehr Verkehr,

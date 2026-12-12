@@ -399,7 +399,7 @@ def angeklagt(f):
 # den letzten 4 Wochen oder eine Einheitsregierung im Amt) oder die Weltwirtschaft steckt in einer Krise (Wert welt höchstens −2,
 # S, nach dem Ereignis Weltwirtschaft Krise mit −4 und Halbierung in einem Jahr also etwa ein Jahr lang). Vorbild 2019 bis 2020,
 # Blau-Weiß regierte nach April und September 2019 nicht unter Netanyahu und trat im Mai 2020 in der Corona-Notlage ein
-ANKLAGE_JUNIOR = "anklage_junior" in (_os.environ.get("KT_AN") or "").split(",")   # Frage FT (S), Standard aus
+ANKLAGE_JUNIOR = "anklage_junior" not in (_os.environ.get("KT_AUS") or "").split(",")   # 272 (FT, Entscheidung vom 12. Dezember 2026), Messschalter KT_AUS=anklage_junior
 ROTE_ANKLAGE = "rote_linie_anklage" not in (_os.environ.get("KT_AUS") or "").split(",")   # 218, im Standard (Entscheidung im Folgeauftrag zu v24), aus mit KT_AUS=rote_linie_anklage
 NOTLAGE_WELT = -2.0   # (S)
 _NOT_CACHE = {}
@@ -575,7 +575,7 @@ def summe(f, kopf, combo, halter, gesetz, tol=(), tolq=()):
     s -= 5 * ae * (0.5 if tolerierer else 1) * tg(f, 2)
     if "--junior" in sys.argv and f != kopf and SITZE[f] > SITZE[kopf]: return -999, "größere Partei nicht unter kleinerer"
     if ANKLAGE_JUNIOR and f != kopf and CH[f]["typ"] == "Egoist" and angeklagt(f):
-        # Frage FT, Vorschlag hinter Schalter KT_AN=anklage_junior (S). Ein Egoist unter Anklage geht nicht als Juniorpartner, denn ohne das
+        # 272 (FT, Entscheidung von Pascal vom 12. Dezember 2026, Werte S), Messschalter KT_AUS=anklage_junior. Ein Egoist unter Anklage geht nicht als Juniorpartner, denn ohne das
         # Amt des Ministerpräsidenten verliert er nach der Deri-Regel jedes Amt (Doc Skandale), nur wenn er die Rotation zuerst bekommt.
         # Vorbild Netanyahu 2019 bis 2021, der Likud trat keiner Regierung Gantz bei, die Einheitsregierung 2020 begann mit ihm
         _r = halter.get("_rot") if isinstance(halter, dict) else None

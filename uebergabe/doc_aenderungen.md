@@ -3325,8 +3325,46 @@ Wirkungen (S, Hebelregel). Landwirtschaft, Wachstum leicht ↑ (0,1 je Verdopplu
 
 Verteilung der Kulturförderung. Stufen 1 (ganz Peripherie) bis 5 (ganz Zentrum), Start 4 (2015 ging der Großteil an die großen Häuser im Zentrum, Regev zeigte im Finanzausschuss die Karte der Verteilung 2015, Israel National News). Seiten, Säkulares Zentrum für Zentrum voll, Säkulare Peripherie für Peripherie voll, Traditionelle für Peripherie halb. Wert eines Milieus bei Stufe s, Abstand d zu 3, begünstigt +d, sonst −1,5 d² (Verlustaversion, Kahneman und Tversky, Faktor S). Ein Beschluss bringt jedem Milieu Freude oder Ärger in Höhe des Unterschieds der Werte, mal Kulturbudget gegen 2015. Wunschstufe einer Partei ist die Stufe mit der größten Summe ihrer Zielmilieus nach deren Größe. Ergebnis 2015, Likud, Kulanu, Shas und Jüdisches Heim 1, Awoda 4, Yesh Atid, Meretz und Hatnua 5.
 
-## 272 Angeklagter Egoist nicht als Juniorpartner (Frage FT, Vorschlag, Entscheidung offen, Schalter KT_AN=anklage_junior, Werte S)
+## 272 Angeklagter Egoist nicht als Juniorpartner (Frage FT, von Pascal am 12. Dezember 2026 entschieden, Standard, Messschalter KT_AUS=anklage_junior, Werte S)
 
 Abschnitt Skandale (Schritt 9d), Tabelle der Stufen, Zeile Anklage. Anfügen „Ein Chef vom Typ Egoist unter angekündigter oder erhobener Anklage tritt nicht als Juniorpartner in eine Regierung ein, außer er bekommt in einer Rotation die erste Hälfte. Als Minister müsste er nach der Deri-Regel gehen, ohne das Amt des Ministerpräsidenten hätte er also kein Amt“.
 
 Warum. Im Spiel trat der Likud mit dem angeklagten Netanyahu als Chef in 8 von 19 Läufen nach der ersten Wahl ab 2019 als Juniorpartner unter Gantz ein (7 von 10 Ressorts, Summe des Likud 98 bis 159 über der Grenze −15, Spur Lauf 11, uebergabe/diag/einheit_spur.py). Echt trat der Likud keiner Regierung Gantz bei, die Einheitsregierung im Mai 2020 begann mit Netanyahu. Gemessen v362 gegen v356, ohne Regierung nach der ersten Wahl unter Anklage 13 statt 4 Läufe, 4 Wahlen 2019 bis 2021 in 8 statt 2 Läufen, Band gleich (11), Dauer 1182 s.
+
+## 273 Gesetz gegen Überläufer (Frage FE, von Pascal am 12. Dezember 2026 entschieden, Standard, Messschalter KT_AUS=ueberlaeufer)
+
+Abschnitt Politiker, Wechsel und Abwerben. Anfügen „Gesetz gegen Überläufer (seit 1991, Grundgesetz Knesset 6A, Grundgesetz Regierung 6). Wer allein eine Fraktion mit Sitzen verlässt, nicht mit einem Drittel der Fraktion, kann in dieser Legislatur nicht Minister werden und bei der nächsten Wahl nicht auf der Liste einer Partei antreten, die in der Knesset sitzt. Im Spiel genähert, weil es keine einzelnen Abgeordneten kennt. Ein Mitglied einer Partei mit Sitzen wird nicht von einer anderen Partei mit Sitzen abgeworben und wechselt nicht zu ihr, es bleibt, tritt aus oder gründet eine eigene Partei. Abspaltungen mit Fraktion sind nicht berührt“.
+
+Warum. Ohne die Regel warben andere Parteien Likud-Leute mit einem sofortigen Amt ab, 2015 schon 43 mal in 36 Läufen, echt nie.
+
+## 274 Verlust des eigenen Ressorts in einer Nachverhandlung (Frage FI, von Pascal am 12. Dezember 2026 entschieden, Standard, Messschalter KT_AUS=amt_entzug)
+
+Abschnitt Groll, Tabelle der Anlässe. Anfügen „Wer in einer Nachverhandlung sein Ressort verliert, bekommt Groll wie bei einer gebrochenen Zusage, +60 gegen den Chef, ohne Faktor des Typs“.
+
+Warum. Ya'alon 2016 konnte nach den Werten im Doc nicht gehen (15 statt 60), obwohl das Doc ihn als Beispiel nennt (Messung v340).
+
+## 275 Unruhen wirken wie ein mittlerer Anschlag (Frage FM, von Pascal am 12. Dezember 2026 entschieden, Standard, Messschalter KT_AUS=unruhen_anschlag, Werte S)
+
+Abschnitt Sicherheitslage, Unruhen. Anfügen „Unruhen zwischen arabischen und jüdischen Milieus wirken auf die Stimmung wie ein mittlerer Anschlag, Sicherheit +15 Richtung harte Linie, Ordnung +5, Wichtigkeit Sicherheit +0,2, ohne Anlass für einen Einsatz, danach 4 Wochen Sperre“.
+
+Warum. Mai 2021 verschob die Rechte. Gemessen v345 ohne Wirkung auf Otzma allein, die Regel bleibt als Teil des Anlasses.
+
+## 276 Nationalstaatsgesetz auch Kerninteresse der arabischen Bürger (Frage FD, von Pascal am 12. Dezember 2026 entschieden, Daten, Messschalter KT_AUS=ki_nation_arab)
+
+Tab Daten, Kerninteressen der Milieus, Zeile Nationalstaatsgesetz. Statt „Drusen, dagegen“ jetzt „Drusen und Arabische Bürger, dagegen“. Gilt für Prioritäten, Gegnerschaft und Haltungen der Parteien. Das Wählermodell behält vorerst seine Kerninteressen (ein zweiter Schritt mit neuer Eichung des Startbilds).
+
+Warum. Das Doc nennt den Generalstreik und die Demonstrationen der arabischen Bürger 2018 und bei Balad die Priorität „Nationalstaatsgesetz verhindern“. Gemessen v330, beschlossen in 22 statt 11 Läufen.
+
+## 277 Partner einer gemeinsamen Liste binden wie ihr stärkster Partner (Frage FU, von Pascal am 12. Dezember 2026 entschieden, Standard, Messschalter KT_AUS=liste_gleich)
+
+Abschnitt Parteiidentifikation, Fortschreibung nach der Wahl. Die Entscheidung vom 6. Dezember 2026 (Stimmen für eine gemeinsame Liste stärken nur den gewählten Partner) bekommt einen Zusatz „Partner einer gemeinsamen Liste bekommen nach jeder Wahl das Ziel ihres stärksten Partners in der Zelle, wie die Startbindung („dieselbe Bindung wie der stärkste von ihnen“). Das Maß der übrigen Parteien bleibt die stärkste Partei, nicht die Liste“.
+
+Warum. Sonst bleibt jeder Partner auf seinem Startanteil, Ta'al (1,46 %) wuchs trotz Tibi nicht. v363, Ta'al 2019 32 statt 23 % der vier.
+
+## 278 Prüffall Verteilung 2015 berichtigt (Frage FC, von Pascal am 12. Dezember 2026 entschieden, nur Doc)
+
+Abschnitt Verhandlungen, Block 2, Verteilung der Ressorts, Satz zum Prüffall 2015. Statt „wählt der Likud Verteidigung, Außen und Inneres, Kulanu danach Bau“ jetzt „wählt der Likud Verteidigung, Bau und Außen, Kulanu danach Inneres“. Die Regel (Wunschressorts aus den Gesetzen) gilt, der Likud will Bau wegen der Siedlungsgesetze und des Wohnungsbaus vor Inneres. Kein eigenes Ressort Wohnen. Für die Haftung von Kulanu reicht Finanzen mit dem Fehlbestand aus 260.
+
+## 279 Radikale Flügel in Punkten jenseits der Spanne (Frage FO, von Pascal am 12. Dezember 2026 entschieden)
+
+Zu 269. Die Abweichung vom Auftrag ist bestätigt, radikale Flügel liegen in Punkten jenseits der Spanne wie bei 173, die Spanne bleibt.
