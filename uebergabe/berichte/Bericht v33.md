@@ -589,7 +589,18 @@ Messung v362 (Standard v356 plus KT_AN=anklage_junior), ohne fremde Last
 | Regierung ohne Likud | 8 | 5 | 2021 |
 | Rotation | | 6 | |
 
-Befund. Das Patt entsteht jetzt, wenn Netanyahu an der ersten Wahl ab 2019 unter Anklage steht (13 statt 4 Läufe ohne Regierung). Ohne Anklage bleibt es aus, weil die Anklage zufällig kommt (Doc Skandale). Die Dauer steigt mit den Wahlen (mehr Wahlen kosten Wählermodell und Bildung), bleibt unter 1200. Außerhalb des Bands 2019a, 2019b und 2022 haredim, 2019a, 2019b und 2020 likud, arabisch in 5 Wahlen. Empfehlung, FT in den Standard, feste Tests folgen, wenn die Kette frei ist.
+Befund. Das Patt entsteht jetzt, wenn Netanyahu an der ersten Wahl ab 2019 unter Anklage steht (13 statt 4 Läufe ohne Regierung). Ohne Anklage bleibt es aus, weil die Anklage zufällig kommt (Doc Skandale). Die Dauer steigt mit den Wahlen (mehr Wahlen kosten Wählermodell und Bildung), bleibt unter 1200. Außerhalb des Bands 2019a, 2019b und 2022 haredim, 2019a, 2019b und 2020 likud, arabisch in 5 Wahlen. Gegenprobe mit anderen Startwerten (v368, Startwerte 100 bis 135, gegen v361 Standard mit denselben)
+
+| Wert | v361 | v368 |
+| --- | --- | --- |
+| erste Bildung unter Anklage, Einheit / keine / rechts | 5 / 4 / 3 | 4 / 7 / 2 |
+| Läufe mit 4 Wahlen 2019 bis 2021 | 2 | 4 |
+| Wahlen 2015 bis 2026, Median | 5 | 6 |
+| nicht im Band | 10 | 10 |
+| Regierung ohne Likud | 10 | 6 |
+| Dauer, Rechenzeit je Lauf | 1237 s, 67 s | 1444 s, 74 s |
+
+Die vier Einheiten unter Anklage in v368 sind regelgerecht, zweimal ist nicht mehr Netanyahu Chef des Likud (Katz, Ben-David), zweimal ist der Likud Verhandler, dort gilt die rote Linie 218 außer in einer Notlage. Feste Tests mit KT_AN=anklage_junior grün (12). Empfehlung, FT in den Standard. Kritisch, die Dauer. Mit mehr Wahlen steigt die Rechenzeit je Lauf um etwa 10 %, und die Maschine war zu dieser Zeit langsam, schon der Standard v361 brauchte 1237 s. Bei schneller Maschine (v362) 1182 s.
 
 ## Fragen an Pascal
 
