@@ -48,6 +48,7 @@ def neues_spiel(startwert=0):
     waehler.AMT_AKTIV[0] = True   # v338 (Befund 117) die Startwahl 2015 liegt im Wahlkampf
     from . import wahlkampf; wahlkampf.kalibrieren(s)
     waehler.AMT_KAND[:] = list(waehler.AMT_START); waehler.AMT_KNAPP[0] = waehler.AMT_KNAPP_START[0]   # v338 (Befund 106) Bewerber zum Start wie bei der Eichung
+    waehler.REG_CHANCE.clear(); waehler.REG_CHANCE.update(waehler.REG_START)   # 293 (R3)
     # v338 (Lücke 271, Doc 4806) 2015 bekam Livni in der Zionistischen Union die Rotation im Amt des Ministerpräsidenten mit Herzog
     s.listen_rotation = [(("Awoda", "Hatnua"), "Awoda", "Hatnua", "rot_mp")]
     politiker.sitz_binden(s, start=True)
@@ -150,6 +151,16 @@ def umfrage(s, befragte=500):
     waehler.AMT_PARTNER.clear(); waehler.AMT_PARTNER.update(koalition.amt_partner(s))   # Änderung 147, Entscheidung AU
     waehler.AMT_KOAL[:] = koalition.amt_koalition(s)   # 203, wer mit einem der beiden Führenden regiert
     waehler.amt_setzen(schnitt, ls_)
+    # 293 (R3). Chance zu regieren aus der Sondierung mit den Sitzen der Umfrage. Für die Rechenzeit nicht bei jeder Umfrage, im
+    # Wahlkampf alle 4 Wochen und zur letzten Umfrage vor der Wahl, sonst alle 26 Wochen (Ü)
+    if waehler.REG_AN:
+        _wk = getattr(s, "wk", None); _tk = s.termine.get("knesset")
+        _letzte = bool(_wk and _tk and 0 <= (_tk - s.datum).days < 7)
+        _faellig = (s.datum.toordinal() % 28 < 7) if _wk else (s.datum.toordinal() % 182 < 7)
+        if _faellig or _letzte or not waehler.REG_CHANCE:
+            from . import regierung as _RGr
+            _c = _RGr.chance_parteien(schnitt)
+            if _c: waehler.REG_CHANCE.clear(); waehler.REG_CHANCE.update(_c)
     # v338 (neue Lücke 107) Sitze je Partei in der letzten Umfrage, für Kreditrahmen neuer Listen und Kosten gemeinsamer Listen.
     # Listensitze nach den Knessetsitzen der Partner geteilt, plus ein halber je Partner (Ü)
     from . import finanzen as _FI

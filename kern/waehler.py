@@ -236,6 +236,8 @@ def setze(f, asc):
         Q["wirk"] = [[0.0 if (m == "Ultraorthodoxe" and (an in ("prinz", "kompr") or _mm._rat_nach_fluegel(M.D, m)) and p in _mm.RAT) else WIRK.get(p, 0.0) for p in PARTEIEN] for (m, an) in _mm.GRUPPEN]   # 161 (C 1) mit Flügeln alle Anteile (Ü, auch der kleine nationale Flügel)
     if AKT: Q["zusatz"] = (UT[0] * GOV + UT[1] * TOP).tolist()
     if ZUSATZ is not None: Q["zusatz"] = ZUSATZ.tolist()   # Laune bei der Wahl (Spielkern)
+    if REG_AN and REG_CHANCE and AMT_AKTIV[0]:   # 293 (R3)
+        Q["zusatz"] = (np.array(Q["zusatz"]) if Q.get("zusatz") is not None else 0.0) + float(AMT_AKTIV[0]) * reg_matrix()
     if AMT_KAND and AMT_AKTIV[0] and "amt" not in _os_aus():   # v338 (Befund 106) Wahl des Regierungschefs, nur im Wahlkampf (Befund 117)
         Q["zusatz"] = (np.array(Q["zusatz"]) if Q.get("zusatz") is not None else 0.0) + float(AMT_AKTIV[0]) * amt_matrix()
     if RETT and RETT_K and "rettung" not in _os_aus():   # Rettung an der Hürde (Vorschlag, Entscheidung offen)
@@ -541,6 +543,25 @@ def _th_faktor():
     if not lage: return np.ones(len(GRUPPEN))
     b = max(0.0, min(1.0, (sum(lage.values()) / len(lage) - TH_RUHE) / (100.0 - TH_RUHE)))
     return np.array([1.0 + TH_K * b * M.D["gewichte"][m].get("S", 0.0) / 30.0 for (m, a) in GRUPPEN])
+# 293 (R3, Folgeauftrag zu v34, Regel von Pascal, Lücke im Doc „Pragmatisch, belohnt Regierungsbeteiligung“, Stärke S). Pragmatische
+# Wähler bekommen für jede Partei, die für sie in Frage kommt, REG_BETA mal die erwartete Chance der Partei, nach der Wahl zu regieren
+# oder zu tolerieren (regierung.chance_regieren, aus der Sondierung mit den Sitzen der Umfrage). Prinzipientreue und Kompromisslose
+# bekommen nichts. Wirkt wie der Bonus für das Amt im Wahlkampf voll, dazwischen mit AMT_ZWISCHEN. Quelle Bargsted und Kedar 2009
+# (Coalition-Targeted Duvergerian Voting, Israel 2006). Schalter KT_AUS=reg_chance, Stärke KT_REG_BETA nur zum Messen
+REG_CHANCE = {}; REG_START = {}
+REG_BETA = float(os.environ.get("KT_REG_BETA", "0.5"))
+REG_AN = "reg_chance" not in (os.environ.get("KT_AUS") or "").split(",")
+def reg_matrix():
+    Z = np.zeros((len(GRUPPEN), len(PARTEIEN)))
+    if not REG_CHANCE or REG_BETA == 0: return Z
+    prag = np.array([1.0 if a == "prag" else 0.0 for (m, a) in GRUPPEN])
+    for j, p in enumerate(PARTEIEN):
+        c = REG_CHANCE.get(p, 0.0)
+        if c <= 0: continue
+        geht = (V["rel"][:, j] >= 0) & V["ok_any"][:, j]
+        Z[:, j] = np.where(geht, REG_BETA * c * prag, 0.0)
+    return Z
+
 def amt_matrix():
     # v338 (Entscheidung 4.12.) jede Partei, die für die Gruppe in Frage kommt (Vorauswahl, Verhältnis zum Milieu mindestens 0), bekommt
     # Beta mal ihre Chance auf das Amt. Die stärkste zieht so am meisten, ohne Sprung, wenn zwei Bewerber den Platz tauschen

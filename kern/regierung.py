@@ -166,3 +166,48 @@ def _neue_fraktion(f, partei, liste, position, stufen, typ, ziel, chef, waehler_
     V.PRIO[f] = A.prioritaeten(partei); V.BED[f] = V.bedingung(f); V.BEDS[f] = V.bedingungen(f)
     FRAKTION_DER_LISTE[liste] = f
     V._MARKS = None; V._ANG.clear(); V._MIN.clear()
+
+# 293 (R3, Folgeauftrag zu v34, Regel von Pascal, Stärke S). Chance jeder Fraktion, nach der Wahl zu regieren oder zu tolerieren, aus der
+# Sondierung der Regierungsbildung mit den Sitzen einer Umfrage (Doc Sondierung, Markierungen ohne verdeckten Wert). Je Kandidat zählen die
+# Optionen, bei denen alle ja sagen, mit Mehrheit und, wenn es für ihn keine gibt, als Minderheit mit Tolerierern. Chance der Fraktion
+# ist die Summe über beide Kandidaten, Gewicht des Kandidaten Sitze zum Quadrat durch die Summe der Quadrate, mal dem Anteil seiner
+# Optionen, in denen die Fraktion Partner oder Tolerierer ist. Der Zustand des Verhandlungstests wird danach wiederhergestellt.
+def chance_regieren(sitze_listen):
+    if not sitze_listen: return {}
+    import itertools as _it
+    sv = dict(_V.SITZE); kv = dict(_V.KANDIDAT); lv = dict(_V.LAGER); mv = _V._MARKS; av = dict(_V._ANG); miv = dict(_V._MIN)
+    alt = sys.argv; bwc = _V._BWC[0]
+    try:
+        sys.argv = ["vtest.py", "1"] + REGELN; _V._BWC[0] = {}
+        for f in _V.F: _V.SITZE[f] = 0
+        for L, n in sitze_listen.items():
+            f = FRAKTION_DER_LISTE.get(L)
+            if f and f in _V.HAUPT: _V.SITZE[f] = _V.SITZE.get(f, 0) + n
+        top = sorted((f for f in _V.F if _V.SITZE.get(f, 0)), key=lambda f: -_V.SITZE[f])[:2]
+        if len(top) < 2: return {}
+        _V.KANDIDAT.clear(); _V.KANDIDAT.update({f: f for f in top}); _V.lager_neu()
+        _V._MARKS = None; _V._ANG.clear(); _V._MIN.clear()
+        sys.argv = ["vtest.py", "1"] + REGELN + ["--toleranz"]
+        marks = _V.sondierung()
+        q = sum(_V.SITZE[k] ** 2 for k in top) or 1
+        out = {}
+        for k in top:
+            ok = [c for c, m in marks.items() if c[0] == k and all(x[0] for x in m.values())]
+            if not ok: continue
+            w = _V.SITZE[k] ** 2 / q
+            for c in ok:
+                for x in c: out[x.lstrip("~")] = out.get(x.lstrip("~"), 0.0) + w / len(ok)
+        return out
+    except Exception:
+        return {}
+    finally:
+        sys.argv = alt; _V._BWC[0] = bwc
+        _V.SITZE.clear(); _V.SITZE.update(sv); _V.KANDIDAT.clear(); _V.KANDIDAT.update(kv); _V.LAGER.clear(); _V.LAGER.update(lv)
+        _V._MARKS = mv; _V._ANG.clear(); _V._ANG.update(av); _V._MIN.clear(); _V._MIN.update(miv)
+def chance_parteien(sitze_listen):
+    """293 (R3). Chance je Partei, die Chance ihrer Fraktion (Fraktionen mit mehreren Parteien geben sie jedem Mitglied)."""
+    c = chance_regieren(sitze_listen); out = {}
+    for f, x in c.items():
+        for p in (_V.MITGLIEDER.get(f) or [_V.HAUPT.get(f)]):
+            if p: out[p] = max(out.get(p, 0.0), x)
+    return out
