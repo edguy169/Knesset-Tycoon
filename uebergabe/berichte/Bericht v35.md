@@ -185,6 +185,20 @@ Messung v394 (Stärke 0,5, Startwerte 0 bis 35, zum Vergleich trotz roter Prüfu
 
 Befund. Mit 0,5 verliert die Startwahl ihre Genauigkeit (Block 63 in 7 Läufen), obwohl mit der Chance zum Start geeicht wird. Die Chance wird im Wahlkampf 2015 alle 4 Wochen neu gerechnet und weicht vom Start ab. Für Ra'am ändert R3 nichts, solange es auf der Vereinten Liste steht (Chance der Liste 0). Die Sondierung je Umfrage kostet etwa 19 s je Lauf (rund 4 s je Wahl). Messung mit 0,2 (v397, v398) läuft.
 
+## Schritt 5, UTJ zu schwach (Diagnose, Lauf 0, Stand v389b, uebergabe/diag/utj_wachstum.py)
+
+| Januar | Wahlberechtigte Ultraorthodoxe | Anteil an allen | Beteiligung Ultraorthodoxe | Beteiligung Land | UTJ im Milieu | UTJ im Land |
+| --- | --- | --- | --- | --- | --- | --- |
+| 2015 | 514.070 | 8,74 % | 74,6 % | 67,7 % | 50,9 % | 5,07 % |
+| 2016 | 532.453 | 8,87 % | 75,4 % | 71,2 % | 51,7 % | 5,01 % |
+| 2017 | 550.503 | 9,00 % | 75,9 % | 70,2 % | 51,0 % | 5,12 % |
+| 2018 | 568.147 | 9,11 % | 75,4 % | 71,4 % | 50,4 % | 5,00 % |
+| 2019 | 585.864 | 9,22 % | 76,2 % | 70,4 % | 49,7 % | 5,11 % |
+
+Echt UTJ 5,03 % (2015), 5,78 % (April 2019), Beteiligung im Land 72,3 % (2015) und 68,5 % (April 2019).
+
+Befund. Das Milieu wächst wie erwartet (+14 % Wahlberechtigte in vier Jahren), UTJ hält seinen Anteil im Milieu fast (51 auf 50 %). Der Anteil im Land bleibt trotzdem flach, weil im Spiel die Beteiligung im Land nach 2015 steigt (67,7 auf rund 70 %, Werte zwischen den Wahlen), echt fiel sie 2019. Die Ultraorthodoxen wählen im Spiel nur wenig häufiger als der Rest (76 gegen 70 %). Erst klären, warum die Beteiligung im Land steigt, bevor an UTJ etwas geändert wird. Problemliste 70 ergänzt.
+
 ## Fragen an Pascal
 
 | Nr | Frage | Worum es im Spiel geht | Vorschlag |
