@@ -252,7 +252,7 @@ def empoerung_regierung(s):
 # Folgeauftrag zu v33, Punkt A b. Das Doc nennt als Beispiel Ra'am 2021 für die rechten Milieus, nach der Formel (ab 100 Punkten außerhalb
 # der Spanne steigend bis 30 bei 140, S) lösen sie bei Traditionellen und Säkularer Peripherie nichts aus (90 außerhalb). Werte zum
 # Eichen über KT_VERHASST_AB und KT_VERHASST_VOLL, Standard wie im Doc
-VERHASST_AB = float(os.environ.get("KT_VERHASST_AB") or 100.0); VERHASST_VOLL = float(os.environ.get("KT_VERHASST_VOLL") or 140.0)
+VERHASST_AB = float(_os.environ.get("KT_VERHASST_AB") or 100.0); VERHASST_VOLL = float(_os.environ.get("KT_VERHASST_VOLL") or 140.0)
 def verhasst_boden(s):
     """Solange eine verhasste Partei mitregiert, fällt die Empörung des Milieus nicht unter 20 (S)."""
     mils = getattr(s, "verhasst_regiert", set())
