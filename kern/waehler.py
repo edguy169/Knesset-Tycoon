@@ -549,7 +549,7 @@ def _th_faktor():
 # bekommen nichts. Wirkt wie der Bonus für das Amt im Wahlkampf voll, dazwischen mit AMT_ZWISCHEN. Quelle Bargsted und Kedar 2009
 # (Coalition-Targeted Duvergerian Voting, Israel 2006). Schalter KT_AUS=reg_chance, Stärke KT_REG_BETA nur zum Messen
 REG_CHANCE = {}; REG_START = {}
-REG_BETA = float(os.environ.get("KT_REG_BETA", "0.5"))
+REG_BETA = float(os.environ.get("KT_REG_BETA", "0.2"))   # 0,2, die feste Prüfung test_richtung hält bis 0,2 (bei 0,25 Umkehrung bei den Kahanisten, Tkuma pragmatisch unter kompromisslos)
 REG_AN = "reg_chance" not in (os.environ.get("KT_AUS") or "").split(",")
 def reg_matrix():
     Z = np.zeros((len(GRUPPEN), len(PARTEIEN)))
