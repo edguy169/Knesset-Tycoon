@@ -480,6 +480,22 @@ Messfehler gefunden und behoben. Der Regler der Kulturförderung stand bisher ni
 
 B2 geprüft. Mit dem Gasrahmen bei Energie fällt der Wert von Bau für den Likud von 9,0 auf 8,1, Inneres bleibt bei 3,0 (die Eingliederungshilfe ist dem Likud gleich, sie lag schon vorher nicht in seinem Wert). Bau bleibt damit vor Inneres, 47 ändert sich nicht. Die kleinen Ressorts haben für alle Parteien Werte von 0 bis 0,9 aus den neuen Budgets, keines steht vor einem großen Wunschressort. Yisrael Beiteinu bewertet Aliyah nach den Gesetzen mit 0 (die Eingliederungshilfe liegt für sie innerhalb der Toleranz), deshalb die Ausnahme von Pascal als eigene Zeile (gleich hinter ihren zwei ersten Wünschen).
 
+## Punkt D, Patt 2019 bis 2021 (Problemliste 59)
+
+Was nach der ersten Wahl ab 2019 zuerst entsteht (v356, 36 Läufe), getrennt danach, ob Netanyahu da schon unter angekündigter Anklage stand
+
+| erste Regierung nach der ersten Wahl ab 2019 | ohne Anklage | unter Anklage |
+| --- | --- | --- |
+| Einheit Likud mit Gantz | 9 | 8 |
+| rechts mit Likud | 5 | 8 |
+| keine, Neuwahl | 3 | 3 |
+
+Echt keine Regierung nach April und September 2019, Einheit erst im Mai 2020 mit Netanyahu als erstem der Rotation. Wahlen 2019 bis 2021 im Spiel meist 1 bis 2 (echt 4). Kulanu an der ersten Wahl 2019 im Median 5 (echt 4), die Liste mit Gantz 26 (echt 35).
+
+Befund. Die rote Linie unter einem angeklagten Verhandler (218) wirkt, die Einheit unter Anklage entsteht in 7 der 8 Fälle mit Gantz als Ministerpräsident und dem Likud als Juniorpartner, in 5 davon ist Netanyahu weiter Chef des Likud. Spur Lauf 11 (werkzeug einheit_spur.py), Gantz bietet dem Likud 7 von 10 Ressorts, die Summe des Likud liegt bei 98 bis 159 über seiner Grenze −15. Nach dem Doc verliert ein angeklagter Minister sein Amt (Deri-Regel), der Ministerpräsident nicht. Als Juniorpartner hätte Netanyahu also kein Amt, das rechnet die Summe nicht. Echt trat der Likud keiner Regierung Gantz bei, und die Einheit 2020 begann mit Netanyahu.
+
+Vorschlag (Frage FT, gebaut hinter KT_AN=anklage_junior). Ein Egoist unter Anklage geht nicht als Juniorpartner, außer er bekommt die Rotation zuerst. Spur Lauf 11 damit, nach der Wahl im November 2019 keine Regierung, weitere Wahlen im Juni und Dezember 2020. Messung v362 eingereiht.
+
 ## Fragen an Pascal
 
 | Nr | Frage | Worum es im Spiel geht | Vorschlag |
@@ -500,4 +516,5 @@ B2 geprüft. Mit dem Gasrahmen bei Energie fällt der Wert von Bau für den Liku
 | FS | Soll Justiz 2015 eine Bedingung des Jüdischen Heims sein? | nach den Gesetzen werten Likud und Jüdisches Heim Justiz gleich (5,1), der Likud wählt als größter Anspruch zuerst und nimmt Justiz in 34 von 36 Läufen (v358). Im Standard bekam das Jüdische Heim Justiz nur, weil die Zahl der Ressorts des Likud gedeckelt war. Echt war Justiz für Shaked die Forderung von Bennett | als Bedingung geprüft (KT_AN=jh_justiz, Quelle Jerusalem Post 5. Mai 2015, Bennett verlangte Justiz für Shaked als Bedingung des Beitritts), verworfen. In 3 von 4 Würfen steht bis 11. Mai 2015 keine Regierung, der Likud gibt Justiz am Start nicht ab. Echt kam die Forderung erst am Ende, als das Jüdische Heim nach dem Nein von Lieberman die 61. Stimme war (zuerst wollte Bennett Außen). Das ist das Gegenangebot des Docs (der Partner verlangt, was ihm fehlt), nur steht Justiz in seiner Rangfolge aus den Gesetzen hinter Verteidigung, Finanzen, Außen, Bildung, Bau und Inneres. Vorschlag, offen lassen, bis die Rangfolge der Ressorts nach FC geklärt ist |
 | FG | Woran soll Kulanu bis April 2019 auf 4 Sitze fallen? | Haftung und Ministerbilanz sind nach dem Doc klein, die Wähler finden bei Gantz kein Kerninteresse der Peripherie | beantwortet (Nachtrag 3), siehe 265. Berichtigung, Religion −50 lag nicht außerhalb der Spanne der Peripherie (−60 bis −10), es fehlen Nation und Freiheit |
 | FH | Soll innerer Streit Wähler kosten (Problemliste 52)? | Doc kennt nur den Verdruss beim Zerfall einer Liste, Belege zeigen deutliche Verluste geteilter Parteien | Wert Streit je Partei wie in Punkt E c, erst bauen, wenn der Likud nicht mehr zu viele Leute verliert |
+| FT | Soll ein Egoist unter Anklage als Juniorpartner eintreten können? | im Spiel geht der Likud mit dem angeklagten Netanyahu als Juniorpartner unter Gantz (7 von 10 Ressorts), dann gibt es kein Patt. Nach der Deri-Regel hätte Netanyahu dort kein Amt | nein, nur mit der Rotation zuerst (gebaut hinter KT_AN=anklage_junior, Messung v362) |
 | FF | Levin und Hotovely auf prinzipientreu? | Beide sind kompromisslos in den Daten, ohne Beleg für einen Austritt oder eine Abstimmung gegen die Partei | Ja |
