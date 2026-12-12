@@ -80,7 +80,7 @@ def _zaehlen(a, listen, A):
     return out
 
 def main(sw):
-    s = spiel.neues_spiel(sw); res = {}
+    s = spiel.neues_spiel(sw + int(os.environ.get("KT_SAAT_VERSATZ") or 0)); res = {}   # KT_SAAT_VERSATZ nur zum Messen des Rauschens mit anderen Startwerten
     # Messung zu 192 (CS), nur lesen. Stärke der Parteien beim Ereignis Listen und die gemeinsamen Listen danach
     from kern import listenereignis as _LEm
     _Bm = _LEm.B; _alt_er = _Bm.ereignis; listen_st = []
