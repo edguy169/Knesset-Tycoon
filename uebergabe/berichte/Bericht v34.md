@@ -7,7 +7,7 @@
 | Ausgang | Standard v356, Stand b0bd5b5, Verlauf und Messungen bis v368 in Bericht v33 |
 | Jetzt | Standard v369 (272 bis 279), 9 außerhalb des Bands, feste Tests grün, Dauer 1450 s (79 s je Lauf, 6,9 Wahlen je Lauf). Gegenprobe v370 läuft |
 | Parallel | Prüfung Doc gegen Code durch einen zweiten Agenten, die Datei fasse ich nicht an, vor jedem Push git pull --rebase |
-| Nächste Nummer | doc_aenderungen 283, Fragen ab FV, Problemliste ab 68 |
+| Nächste Nummer | doc_aenderungen 284, Fragen ab FAB, Problemliste ab 68 |
 | Messschalter für den alten Stand | KT_AUS=anklage_junior (FT), amt_entzug (FI), unruhen_anschlag (FM), ki_nation_arab (FD), liste_gleich (FU) |
 | Vorschläge hinter Schaltern | KT_AN=kleine_ministerien (B, dazu klein_kopf FQ verworfen, jh_justiz FS), streit (FH, bleibt aus), levy_prinz (alt, ersetzt durch Schritt FJ) |
 | Startwerte | Gegenproben zu einzelnen Personen mit beiden Sätzen (KT_SAAT_VERSATZ=0 und 100, 72 Läufe) |
@@ -83,7 +83,18 @@ Spur Lauf 17, Stand 23. März 2015 (werkzeug, Aufruf mit summe_beitritt)
 | Ayoob Kara | Karrierist, 40 | ja (Likud) | 33,9 | Jüdisches Heim 42,1, Kulanu 44,1, Yisrael Beiteinu 43,3 | 22,0, 16,1, 16,6 | 8,0 |
 | Ze'ev Elkin | Strippenzieher, 50 | ja (Likud) | 41,7 | Yisrael Beiteinu 44,9, Jüdisches Heim 38,4 | 24,9, 23,3 | 10,0 |
 
-Befund. Die Bindung ist gesetzt (nach der Wahl 2015 aus den Sitzen), die Kosten der Aufgabe des Sitzes werden in der Summe abgezogen, auch beim Angebot. Es liegt am Wert. Die Zusage eines Amts bringt dem Karrieristen bis +40 (20 mal Chance zu regieren mal Ämtergewicht 2), netto rund +20, der Sitz kostet ihn bei Bekanntheit 40 nur 8. Rechtlich ist der Weg möglich (wer seinen Sitz vorher aufgibt, ist kein Abtrünniger), echt kam er bei bekannten Likud-Leuten 2015 bis 2019 nie vor. Eichung von SITZ_AUFGABE (S) mit 0,2, 0,5, 0,8 und 1,2 bis April 2019 eingereiht (k02 bis k12). Gegenprobe Gabbay, er kann wie echt austreten (Groll nach dem Eintritt von Lieberman) und später als Parteiloser frei der Arbeitspartei beitreten, dort zählen die Kosten nicht. Spur Lauf 17, Juni 2016, Gabbay gebunden, Bekanntheit 32, Kulanu 18,7, Arbeitspartei 22,2 mit Kosten 6,4.
+Befund. Die Bindung ist gesetzt (nach der Wahl 2015 aus den Sitzen), die Kosten der Aufgabe des Sitzes werden in der Summe abgezogen, auch beim Angebot. Es liegt am Wert. Die Zusage eines Amts bringt dem Karrieristen bis +40 (20 mal Chance zu regieren mal Ämtergewicht 2), netto rund +20, der Sitz kostet ihn bei Bekanntheit 40 nur 8. Rechtlich ist der Weg möglich (wer seinen Sitz vorher aufgibt, ist kein Abtrünniger), echt kam er bei bekannten Likud-Leuten 2015 bis 2019 nie vor. Eichung von SITZ_AUFGABE (S) siehe unten. Gegenprobe Gabbay, er kann wie echt austreten (Groll nach dem Eintritt von Lieberman) und später als Parteiloser frei der Arbeitspartei beitreten, dort zählen die Kosten nicht. Spur Lauf 17, Juni 2016, Gabbay gebunden, Bekanntheit 32, Kulanu 18,7, Arbeitspartei 22,2 mit Kosten 6,4.
+
+### Eichung SITZ_AUFGABE (doc_aenderungen 283, bis April 2019, Startwerte 0 bis 35)
+
+| Wert | Abwerben gesamt | Bekanntheit ab 40 | aus dem Likud, Bekanntheit ab 40 | Gabbay geworben |
+| --- | --- | --- | --- | --- |
+| 0,2 | 215 | 125 | 48 (Elkin 20, Erdan 10, Shalom 8, Kara 4) | 11, meist Awoda |
+| 0,5 | 161 | 54 | 14 (Kara 7, Elkin 3) | 17, meist Awoda |
+| 0,8 | 123 | 43 | 4 (Galant 3 nach seinem Wechsel in den Likud, Elkin 1) | 14, meist Awoda |
+| 1,2 | 70 | 28 | 1 | 6, Yesh Atid |
+
+Gewählt 0,8. Echt gab es keinen solchen Wechsel, mit 0,8 bleiben 4 in 36 Läufen. Mit 1,2 geht Gabbay nicht mehr zur Arbeitspartei. Regierung 2015 bei allen Werten gleich. Ab v374 im Standard. Gegenproben Ya'alon, Levy-Abekasis, Sa'ar, Chikli folgen aus v374 und v380 (ganze Läufe).
 
 ### Prüfung, ob diese Runde weitere Regeln doppelt gebaut hat (nach Inhalt in doc_aenderungen, Code, Berichten und Problemlisten)
 
