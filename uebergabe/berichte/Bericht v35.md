@@ -21,3 +21,26 @@
 | FF | Levin und Hotovely prinzipientreu | Startdaten | 289 |
 
 Feste Tests auf s389 grün (12). Messung v389 (Startwerte 0 bis 35) und v390 (100 bis 135) läuft.
+
+## Schritt 3, Block R
+
+### R2, Ra'am allein zu schwach, Diagnose (Lauf 0, Standard s389, uebergabe/diag/raam_r2.py)
+
+| Stichtag | Chef Ra'am (Bekanntheit, Ansehen) | allein in % Hadash, Ta'al, Ra'am, Balad | Ra'am an den vier |
+| --- | --- | --- | --- |
+| Dezember 2015 | Ghnaim (39, 45), Abbas 26, 60 | 3,43, 2,35, 2,38, 2,76 | 22 % |
+| Dezember 2017 | Ghnaim (40, 45) | 2,88, 3,22, 2,17, 2,43 | 20 % |
+| Dezember 2019 | Abbas (41, 62), Chef seit 2019 | 2,56, 2,96, 2,00, 2,04 | 21 % |
+| Januar 2021 | Abbas (50, 62) | 2,80, 3,07, 2,14, 2,10 | 21 % |
+
+Echt Ra'am 2021 3,79 %, etwa 44 % der Stimmen arabischer Parteien.
+
+Islamisch-Konservative bei getrennten Listen, Januar 2021 (Anteil, Nähe, Kandidat)
+
+| Anteil | Hadash | Ta'al | Ra'am | Balad |
+| --- | --- | --- | --- | --- |
+| pragmatisch | 25,3 %, −0,30, +0,16 | 28,6 %, −0,18, +0,22 | 27,1 %, −0,20, +0,12 | 19,0 %, −0,28, −0,08 |
+| prinzipientreu | 17,8 %, −0,38, +0,08 | 32,2 %, −0,24, +0,11 | 37,3 %, −0,16, +0,06 | 12,7 %, −0,36, −0,04 |
+| kompromisslos | 0 | 0 | 83,3 %, −0,15, +0,03 | 0 |
+
+Befund. Ra'am bleibt allein von 2015 bis 2021 bei 2,0 bis 2,4 %, unter der Hürde, auch mit Abbas als Chef. Die Bindung ist für alle vier gleich (0,41 bis 0,45 bei den Pragmatischen), sie kommt aus der Liste und wird beim Bruch gleich verteilt, Ra'am hat keinen eigenen Stamm. Die Wirksamkeit an der Hürde ist an diesen Stichtagen 0 (sie wirkt erst im Wahlkampf). Bei den pragmatischen Islamisch-Konservativen liegt Ta'al bei Nähe (−0,18 gegen −0,20) und Kandidat (Tibi +0,22 gegen Abbas +0,12) vorn, wie in deiner Messung. Abbas holt mit Bekanntheit 50 im Jahr 2021 nur die Hälfte von Tibi. Die Kompromisslosen wählen Ra'am geschlossen, sind aber wenige. Was Ra'am echt über die Hürde trug (die Beduinen im Negev, die Chance mitzuregieren), fehlt im Spiel. R3 setzt bei der Chance an, die Beduinen sind R4 b.
