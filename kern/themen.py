@@ -242,13 +242,17 @@ def empoerung_regierung(s):
                     if g < 20: continue
                     lo, hi = W.M.D["spannen"][m][a][:2]
                     aus = max(aus, lo - pos[a], pos[a] - hi)
-                best = max(best, 30 * min(1.0, max(0.0, (aus - 100) / 40)))
+                best = max(best, 30 * min(1.0, max(0.0, (aus - VERHASST_AB) / (VERHASST_VOLL - VERHASST_AB))))
         if best:
             s.empoerung[m] = min(100.0, s.empoerung[m] + best)
             # v338 (Lücke 25) Ärger 7,5 gegen die Regierung (halbe Empörungspunkte der Stärke 2), Empörung nicht unter 20, solange sie regiert
             s.reize.append([m, -7.5, "regierung", 0.0])
             s.verhasst_regiert = getattr(s, "verhasst_regiert", set()) | {m}
 
+# Folgeauftrag zu v33, Punkt A b. Das Doc nennt als Beispiel Ra'am 2021 für die rechten Milieus, nach der Formel (ab 100 Punkten außerhalb
+# der Spanne steigend bis 30 bei 140, S) lösen sie bei Traditionellen und Säkularer Peripherie nichts aus (90 außerhalb). Werte zum
+# Eichen über KT_VERHASST_AB und KT_VERHASST_VOLL, Standard wie im Doc
+VERHASST_AB = float(os.environ.get("KT_VERHASST_AB") or 100.0); VERHASST_VOLL = float(os.environ.get("KT_VERHASST_VOLL") or 140.0)
 def verhasst_boden(s):
     """Solange eine verhasste Partei mitregiert, fällt die Empörung des Milieus nicht unter 20 (S)."""
     mils = getattr(s, "verhasst_regiert", set())
