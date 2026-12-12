@@ -91,6 +91,7 @@ def main(sw):
         return r_
     _Bm.ereignis = _er_mess
     gescheitert = []; wtag = []; unter = []; bilanz = []; listen_zug = []; gruende = []; paare = []; staerke = []; staerke_voll = []; nw = 0; milieu_wahl = []; anteile_wahl = []; kennzahlen_wahl = []; _wander = [None]
+    reg_bw = []; _reg_alt = [None]
     bel = []; bel_milieu = []; bel_chefs2 = []; laune_hj = []; bel_mp = []; kultur_hj = []; wirtschaft_hj = []; bengvir_hj = []
     # Herkunft neuer Chefs und Minderheitsregierungen (Folgeauftrag zu v11, Punkte 0 und F)
     from kern import politiker as _POh
@@ -155,6 +156,13 @@ def main(sw):
             except Exception as _e: wirtschaft_hj.append([s.datum.isoformat(), "fehler", repr(_e)[:100]])
         _v0 = s.status.get("okt7_versuche", 0); _k0 = bool(s.status.get("okt7"))
         spiel.woche(s)
+        try:   # Folgeauftrag zu v34, R1 b, nur lesen. Jede neue Regierung mit Tolerierern und Paaren mit Beziehungswert unter −60
+            _ko = (tuple(s.regierung.get("koalition") or ()), tuple(s.regierung.get("tolerierer") or ()))
+            if _ko[0] and _ko != _reg_alt[0]:
+                _reg_alt[0] = _ko; from kern.regierung import _V as _Vr
+                _alle = _ko[0] + _ko[1]
+                reg_bw.append([s.datum.isoformat(), list(_ko[0]), list(_ko[1]), [[a_, b_, round(_Vr.BW.get((a_, b_), 0.0))] for a_ in _alle for b_ in _alle if a_ != b_ and _Vr.BW.get((a_, b_), 0.0) < -60]])
+        except Exception as _e: reg_bw.append([s.datum.isoformat(), "fehler", repr(_e)[:100]])
         # Folgeauftrag zu v19, Punkte A und D messen. Jeder Versuch des Überfalls mit den Werten der Bedingung, Verlauf je Vierteljahr
         try:
             from kern import land as _LDm, waehler as _Wm
@@ -295,6 +303,7 @@ def main(sw):
     res["wahlen_2016_2018"] = sum(1 for d in wahlen if "2016-01-01" <= d <= "2018-12-31")
     res["wahl_ergebnisse"] = [x[0] + " " + x[1] for x in s.chronik if x[1].startswith("Knessetwahl")]
     res["regierungen"] = [x[0] + " " + x[1][:120] for x in s.chronik if x[1].startswith("Regierung ")]
+    res["regierung_bw"] = reg_bw
     res["rotation"] = any("Rotation vereinbart" in x[1] for x in s.chronik)
     res["rotationen"] = [x[0] + " " + x[1][:90] for x in s.chronik if "Rotation vereinbart" in x[1]]
     # Messung zur Kette 2015 bis 2019 (Folgeauftrag zu v9, Punkt 9, Diagnose)

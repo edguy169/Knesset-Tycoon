@@ -166,11 +166,15 @@ def ki_verletzt(k, f):
         if ki_eigen(pk, g) and haltung(pk, g) != 0 and haltung(HAUPT[f], g) == -haltung(pk, g): return True
     return False
 
+BW_LINIE = "bw_linie" in (_os.environ.get("KT_AN") or "").split(",")
 def rote_linie(combo):
     for a in combo:
         for b in combo:
             if a == b: continue
-            if BW[(a, b)] < -60: return True
+            # 291 (R1, Folgeauftrag zu v34, Berichtigung nach dem Doc). Das Doc kennt rote Linien zwischen Partnern nur ab Groll 60, ein
+            # Beziehungswert unter 0 kostet in der Summe Wert durch 5. Die Linie ab Beziehungswert −60 (seit af0a66d) schloss die Koalition
+            # von 2021 aus (Ra'am zu Likud −63, Jüdischem Heim −81, Tkuma −88, Yisrael Beiteinu −100). KT_AN=bw_linie für den alten Stand
+            if BW_LINIE and BW[(a, b)] < -60: return True
             if groll(a, b) >= 60: return True
             if "--ki_linie" in sys.argv and ki_verletzt(a, b): return True
     return False
@@ -232,6 +236,19 @@ def _verteilen_gew(kopf, partner, benannt):
     _wert = "klein_wert" not in (_os.environ.get("KT_AUS") or "").split(",")
     _rel = "klein_relativ" in (_os.environ.get("KT_AN") or "").split(",")
     _kz = "kopf_zuletzt" in (_os.environ.get("KT_AN") or "").split(",")
+    _ew = "erster_wunsch" not in (_os.environ.get("KT_AUS") or "").split(",")
+    # 290 (Folgeauftrag zu v34, Entscheidung 6, Regel von Pascal für alle, Schalter KT_AUS=erster_wunsch). Jeder Partner nimmt zuerst nur
+    # sein erstes Wunschressort, soweit es frei ist, keine Bedingung eines anderen Partners ist und sein Gewicht in seinem offenen Anspruch
+    # liegt. Reihenfolge nach offenem Anspruch. Danach geht es nach Anspruch weiter wie bisher. Vorbild 2015, jeder Partner bekam sein
+    # Kernressort, der Likud den Rest
+    if _ew:
+        for f_ in sorted((x for x in combo if x != kopf), key=lambda x: (-(ziel[x] - got[x]), -SITZE[x])):
+            w_ = wichtig(f_)
+            if not w_: continue
+            r = w_[0]
+            if r not in frei or any(r in BEDS[g] and not schwester(g, f_) for g in combo if g != f_): continue
+            if GEWICHT.get(r, 1) > ziel[f_] - got[f_]: continue
+            halter[r] = f_; frei.remove(r); got[f_] += GEWICHT.get(r, 1)
     while frei:
         wahl = None; f = None
         # Vorschlag FAC (Folgeauftrag zu v33, Punkt B, KT_AN=kopf_zuletzt). Die Partner wählen zuerst, nach offenem Anspruch, solange er
