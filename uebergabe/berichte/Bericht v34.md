@@ -39,7 +39,21 @@
 | feste Tests | grün | grün (12) |
 | Dauer, Rechenzeit je Lauf, Wahlen je Lauf, je Wahl | 1278 s, 68,1 s, 5,9, 11,6 s | 1450 s, 79,0 s, 6,9, 11,4 s |
 
-Befund. Das Band wird um 2 besser (2019a und 2019b Likud bzw. Haredim fallen heraus), die Zahl der Wahlen trifft jetzt den Median von 7. Die Dauer steigt um 172 s, das kommt ganz aus den Wahlen (Rechenzeit je Wahl gleich, 11,4 gegen 11,6 s, mehr Wahlen je Lauf), dazu ist die Maschine zur Zeit langsam (v356 brauchte bei gleichem Verlauf wie v365 9,4 s je Wahl). Kritisch, der Likud fällt in den schwachen Läufen 2026 auf 4 Sitze (untere 10 %), echt 27. Gegenprobe mit den Startwerten 100 bis 135 (v370) läuft.
+Befund. Das Band wird um 2 besser (2019a und 2019b Likud bzw. Haredim fallen heraus), die Zahl der Wahlen trifft jetzt den Median von 7. Die Dauer steigt um 172 s, das kommt ganz aus den Wahlen (Rechenzeit je Wahl gleich, 11,4 gegen 11,6 s, mehr Wahlen je Lauf), dazu ist die Maschine zur Zeit langsam (v356 brauchte bei gleichem Verlauf wie v365 9,4 s je Wahl). Kritisch, der Likud fällt in den schwachen Läufen 2026 auf 4 Sitze (untere 10 %), echt 27.
+
+Gegenprobe v370 (neuer Standard, Startwerte 100 bis 135) gegen v361 (alter Standard, gleiche Startwerte)
+
+| Wert | v361 | v370 |
+| --- | --- | --- |
+| nicht im Band | 10 | 10 |
+| Likud 10 % 2020 / 2022 / 2026 | 16,0 / 16,5 / 8,0 | 12,6 / 8,4 / 0,0 |
+| Likud Mitte 2022 / 2026 | 23,0 / 18,9 | 24,5 / 21,4 |
+| Wahlen 2015 bis 2026, Median | 6 | 7 |
+| Regierung ohne Likud, Rotation | 10, 6 | 11, 4 |
+| Startleute des Likud weg je Lauf, davon vor 2019 | 7,2, 83 | 5,1, 27 |
+| Dauer, Rechenzeit je Lauf, Wahlen je Lauf, je Wahl | 1237 s, 66,9 s, 6,0, 11,1 s | 1421 s, 74,1 s, 7,5, 9,9 s |
+
+Befund. Das Gesetz gegen Überläufer wirkt wie gewollt, vor 2019 gehen nur noch 27 statt 83 Startleute des Likud. Der Likud bricht aber im unteren Zehntel weiter ein, mit beiden Sätzen von Startwerten (Problemliste 67). Messungen mit je einer Entscheidung aus (v371 ohne FT, v372 ohne FE, Startwerte 100 bis 135) laufen. Die Dauer wächst mit den Wahlen, je Wahl bleibt sie gleich oder sinkt.
 
 ## Fragen an Pascal
 
