@@ -550,7 +550,7 @@ def _th_faktor():
 # (Coalition-Targeted Duvergerian Voting, Israel 2006). Schalter KT_AUS=reg_chance, Stärke KT_REG_BETA nur zum Messen
 REG_CHANCE = {}; REG_START = {}
 REG_BETA = float(os.environ.get("KT_REG_BETA", "0.2"))   # 0,2, die feste Prüfung test_richtung hält bis 0,2 (bei 0,25 Umkehrung bei den Kahanisten, Tkuma pragmatisch unter kompromisslos)
-REG_AN = "reg_chance" not in (os.environ.get("KT_AUS") or "").split(",")
+REG_AN = "reg_chance" in (os.environ.get("KT_AN") or "").split(",")   # Standard aus bis Frage FAJ (Bericht v35, Dauer), an mit KT_AN=reg_chance
 def reg_matrix():
     Z = np.zeros((len(GRUPPEN), len(PARTEIEN)))
     if not REG_CHANCE or REG_BETA == 0: return Z
