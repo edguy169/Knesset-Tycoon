@@ -5,10 +5,11 @@
 | Was | Stand |
 | --- | --- |
 | Ausgang | Standard v374, Stand 78a790c, Messungen bis v388 in Bericht v34 |
-| Jetzt | Standard v389b (dazu 285 bis 289), feste Tests grün, 11 außerhalb des Bands, Dauer 1682 s (82,4 s je Lauf, 8,3 Wahlen) |
+| Jetzt | Standard v392 (dazu 285 bis 289 und R1 291), feste Tests grün, 11 außerhalb des Bands, Dauer 1390 s (75,2 s je Lauf, 8,25 Wahlen). B mit erstem Wunsch (290), R3 (293) und R5 (294) hinter Schaltern |
 | Parallel | Prüfung Doc gegen Code durch einen zweiten Agenten, die Datei fasse ich nicht an, vor jedem Push git pull --rebase |
-| Nächste Nummer | doc_aenderungen 290, Fragen ab FAD, Problemliste ab 71 |
-| Messschalter für den alten Stand | KT_AUS=kopf_fordert (FAA), anliegen_beitritt (FJ), tribun_kand (FV), krieg_kommunal (FY), dazu aus v34 KT_SITZ_AUFGABE=0.2 und KT_AUS=sitz_austritt |
+| Nächste Nummer | doc_aenderungen 295, Fragen ab FAK, Problemliste ab 74 |
+| Messschalter für den alten Stand | KT_AUS=kopf_fordert (FAA), anliegen_beitritt (FJ), tribun_kand (FV), krieg_kommunal (FY), KT_AN=bw_linie (R1), dazu aus v34 KT_SITZ_AUFGABE=0.2 und KT_AUS=sitz_austritt |
+| Vorschläge hinter Schaltern | KT_AN=kleine_ministerien,klein_relativ (B mit FX, erster Wunsch gilt dann von selbst), reg_chance (R3, Stärke KT_REG_BETA, Standard 0,2), chance_liste (R5, braucht reg_chance), anliegen_schwach und anliegen_chef (FJ) |
 
 ## Schritt 1, Entscheidungen 1 bis 4 und 8
 
