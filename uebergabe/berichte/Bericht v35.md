@@ -5,7 +5,7 @@
 | Was | Stand |
 | --- | --- |
 | Ausgang | Standard v374, Stand 78a790c, Messungen bis v388 in Bericht v34 |
-| Jetzt | Standard v389 (dazu 285 bis 289), feste Tests grün, Messung läuft |
+| Jetzt | Standard v389b (dazu 285 bis 289), feste Tests grün, 11 außerhalb des Bands, Dauer 1682 s (82,4 s je Lauf, 8,3 Wahlen) |
 | Parallel | Prüfung Doc gegen Code durch einen zweiten Agenten, die Datei fasse ich nicht an, vor jedem Push git pull --rebase |
 | Nächste Nummer | doc_aenderungen 290, Fragen ab FAD, Problemliste ab 71 |
 | Messschalter für den alten Stand | KT_AUS=kopf_fordert (FAA), anliegen_beitritt (FJ), tribun_kand (FV), krieg_kommunal (FY), dazu aus v34 KT_SITZ_AUFGABE=0.2 und KT_AUS=sitz_austritt |
@@ -21,6 +21,23 @@
 | FF | Levin und Hotovely prinzipientreu | Startdaten | 289 |
 
 Feste Tests auf s389 grün (12). v389 brach in 7 von 36 Läufen ab, ein durch den Krieg verschobener Kommunaltermin auf den 29. Februar 2024 ergab fünf Jahre später kein gültiges Datum. Berichtigt (Folgetermin dann am 28.), Messung neu als v389b, danach v390 (Startwerte 100 bis 135). In den 29 vollständigen Läufen von v389 trat Levy nie aus, FY verschob die Kommunalwahl in den abgebrochenen Läufen.
+
+### Messung v389b (Standard mit 285 bis 289, Startwerte 0 bis 35) gegen v374
+
+| Wert | v374 | v389b |
+| --- | --- | --- |
+| nicht im Band | 10 | 11 |
+| Likud 10 % 2019a / 2020 / 2022 / 2026 | 12,5 / 9,0 / 7,2 / 3,8 | 13,5 / 10,8 / 11,5 / 2,1 |
+| Likud Mitte 2019a / 2022 / 2026 | 26 / 21 / 19 | 25,5 / 23 / 17,5 |
+| Wahlen je Lauf (echt 7) | 7,1 | 8,3 |
+| Rotation | 7 | 9 |
+| Startleute des Likud weg je Lauf, vor 2019 | 5,0, 29 | 5,6, 24 |
+| Kommunalwahl im Krieg verschoben (FY) | | 7 Läufe, Krieg Mai bis Oktober 2023, Wahl vom 30. Oktober 2023 auf den 29. Februar 2024 |
+| Traditionelle für die Liste mit Otzma 2021 / 2022 | 3,0 / 3,5 % | 3,6 / 3,3 % |
+| Vereinte Liste bricht | 2 Läufe | 4 Läufe |
+| Dauer, je Lauf, je Wahl | 1387 s, 74,2 s, 10,5 s | 1682 s, 82,4 s, 9,9 s |
+
+Befund. Kein Absurdes durch die fünf Entscheidungen. Die Dauer steigt mit der Zahl der Wahlen (8,3 statt 7,1), je Wahl gleich. Der Likud-Einbruch durch die Partei Regev bleibt, solange B aus ist. Warum es mehr Wahlen gibt, prüfe ich mit der Gegenprobe v390.
 
 ### FJ Spur Levy (Lauf 1, YB tritt am 25. April 2016 bei, Stand s389)
 
