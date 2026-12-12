@@ -308,10 +308,10 @@ def richtung(s, rnd):
             # allein reichen nicht, wenn er schon in einer Partei ist, die realistisch mitregiert
             if PO.AUFSTIEG:
                 at_ = PO.AMT_TYP.get(q["typ"], 1)
-                a_neu = erwartet / 61 * 10 * PO._chance_reg_neu(s, q)
+                a_neu = erwartet / 61 * _A().n_ressorts() * PO._chance_reg_neu(s, q)   # Punkt D
                 w_neu = PO.spitze_wert(q, a_neu) + 20 * at_ * min(1.0, a_neu)
                 if q.get("chef"):
-                    a_alt = alt_erw / 61 * 10 * PO._chance_reg(s, p)
+                    a_alt = alt_erw / 61 * _A().n_ressorts() * PO._chance_reg(s, p)   # Punkt D
                     w_alt = PO.spitze_wert(q, a_alt) + 20 * at_ * min(1.0, a_alt)
                 else:
                     w_alt = PO.wert_jetzige(s, q) or 0.0

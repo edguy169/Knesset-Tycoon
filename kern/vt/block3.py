@@ -51,7 +51,7 @@ def spitze_w(x):
     """Wert der Spitze für x ohne die Hürdenchance."""
     if not SPITZE_AEMTER: return K('SPITZE', 20) * (3 if CH[x]["typ"] == "Egoist" else tg(x, 1))
     al_ = sitze([[y] for y in P])[0].get((x,), 0.0)
-    a_ = al_ / 61 * 10 * CHANCE_REG.get(x, 1.0)
+    a_ = al_ / 61 * _Ab.n_ressorts() * CHANCE_REG.get(x, 1.0)   # Punkt D, Zahl der Ressorts statt fest 10
     # Ämtergewicht nach der Tabelle Was die Typen tun (TYPGEW, Spalte Ämter), beim Egoisten zählt der Parteivorsitz ×3 statt ×1,5
     # (Berichtigung v320, vorher ×1,5 mal 3 und 1,0 für Überzeugte und Volkstribune, Widerspruch zum Doc, siehe 255)
     if AEMTER_DOC: return 20 * (3 if CH[x]["typ"] == "Egoist" else tg(x, 1)) * min(1.0, max(0.0, a_))
@@ -353,7 +353,7 @@ def summe(p, L, fraktion, listen_rest, spitze=None, voll=False):
             s += (bchance(L, p) - bchance((p,), p)) * K('MP', 50) * (3 if CH[p]["typ"] == "Egoist" else tg(p, 1))
         else:
             ohne = max([_kand((c,)) * bchance((c,), c) for c in CAND if LAGER[(p, c)]] + [0.0])
-            s += (_kand(L) * bchance(L, leiter) - ohne) * (mit[tuple(L)] * anteil / 61 * 20) * 5 * tg(p, 1)
+            s += (_kand(L) * bchance(L, leiter) - ohne) * (mit[tuple(L)] * anteil / 61 * _Ab.ges_gewicht()) * 5 * tg(p, 1)   # Punkt D
     if _DBG_LISTE and p in _DBG_LISTE: _DBG_T.append(('kandidat', round(float(s), 1)))
     # Frage DO (Vorschlag, Standard aus, KT_AN=liste_eigen). Auf einer Liste mit einem mindestens doppelt so großen Partner zahlt der
     # kleinere Partner die Hälfte seines Werts der Eigenständigkeit (wie bei Anschluss und Fusion, S). Vorbild Kulanu lehnte im Februar

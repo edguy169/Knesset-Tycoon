@@ -635,7 +635,7 @@ def neuwahlanreiz(s):
         # Chance, danach wieder zu regieren und Ministerpräsident zu werden, außer seine Mehrheit wackelt ohnehin
         kopf_risiko = 0.5 if (f == kopf and (mehrheit if _A_NEU else fest) >= 61) else 1.0   # Punkt A, für den Kopf zählt die Mehrheit
         chance *= kopf_risiko
-        gewinn = (neu_s - n) * 5 * tg[2] + neu_s / 61 * 20 * chance * 5 * tg[1] + _wille(f, kopf) * chance
+        gewinn = (neu_s - n) * 5 * tg[2] + neu_s / 61 * __import__("sys").modules["abgeleitet"].ges_gewicht() * chance * 5 * tg[1] + _wille(f, kopf) * chance   # Punkt D, Gesamtgewicht statt fest 20
         # Entscheidung F (Folgeauftrag zu v11). Ein Tolerierer rechnet mit Ämtern nach einer Neuwahl nur, wenn er dann auch eintreten
         # würde. Er hat den Eintritt in diese Regierung gerade abgelehnt, solange sich seine erwarteten Sitze nicht um mehr als einen
         # ändern, bleibt es dabei (Ü, ohne die Bildung nach der Neuwahl durchzurechnen)

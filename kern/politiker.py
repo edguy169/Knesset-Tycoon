@@ -209,7 +209,7 @@ def aemter(s, neu=False):
         # Außen 3, Bau 2) und das Amt, zusammen 12 bei 11,8 erwartet. Dann ist niemand übergangen, nur weil das Spiel 10 Ressorts hat
         if PLAETZE_GEWICHT and n_erw > len(ress):
             erh_ = sum(A.GEWICHT.get(r, 0) for r, h in halter.items() if h == f) + ((_V.KOPFG or 0) if f == koal[0] else 0)
-            soll_ = sz.get(f, 0) / ges * (_V.TOPF if _V.KOPFG is not None else 20)
+            soll_ = sz.get(f, 0) / ges * (_V.TOPF if _V.KOPFG is not None else A.ges_gewicht())   # Punkt D
             if erh_ >= soll_ - 1: n_erw = len(ress)
         # v338 (Abweichung 62) Zusagen aus der Anwerbung werden zuerst erfüllt, wer dafür nach hinten rückt, kann übergangen sein
         zus0 = {z["person"] for z in getattr(s, "zusagen", []) if z.get("art") in ("Amt", "Ministeramt") and z.get("partner") == _V.HAUPT.get(f)}
@@ -1452,7 +1452,7 @@ def gruend_wert(p):
     s = _SPIEL[0]
     h = huerden_chance(p)
     if s is None: return (20 * INHALT_TYP.get(p["typ"], 1) + 10 + spitze) * h * nei
-    aemter = erwartete_sitze(p) / 61 * 10 * _chance_reg_neu(s, p)
+    aemter = erwartete_sitze(p) / 61 * A.n_ressorts() * _chance_reg_neu(s, p)   # Punkt D, Zahl der Ressorts statt fest 10
     aussicht = 20 * AMT_TYP.get(p["typ"], 1) * min(1.0, aemter)
     if AUFSTIEG: spitze = spitze_wert(p, aemter)   # 248 a
     return (20 * INHALT_TYP.get(p["typ"], 1) + 10 + aussicht + spitze) * h * nei
@@ -1929,7 +1929,7 @@ def _summe_beitritt(s, p, partei, angebot=0.0, eigen=False):
         fz_ = FRAKTION_DER_PARTEI.get(partei)
         if fz_ and _V.SITZE.get(fz_, 0) > 0: s_ -= SITZ_AUFGABE * p["bek"]
     f = FRAKTION_DER_PARTEI.get(partei); sitze = _V.SITZE.get(f, 0) if f else 0
-    aemter = sitze / 61 * 10 * _chance_reg(s, partei)
+    aemter = sitze / 61 * A.n_ressorts() * _chance_reg(s, partei)   # Punkt D, Zahl der Ressorts statt fest 10
     rang = sum(1 for q in aktive(s, partei) if q is not p and pw(q) > pw(p))
     aussicht = 20 * AMT_TYP.get(p["typ"], 1) if rang + 1 < aemter else 0.0
     # 248 b (Folgeauftrag zu v30, Punkt A, von Pascal entschieden, Form S). Aussicht auf ein Amt abgestuft nach Rang statt ganz oder
@@ -1963,7 +1963,7 @@ def _kostet(s, partei, p):
     """v338 (Lücke 130, Doc Anwerben Computer) nimmt der Neue einem eigenen Politiker einen Posten weg, kostet er dessen Groll
     (kein Amt trotz Anspruch +30 mal Typ und Anteil) geteilt durch 4."""
     f = FRAKTION_DER_PARTEI.get(partei); sitze = _V.SITZE.get(f, 0) if f else 0
-    aemter = sitze / 61 * 10 * _chance_reg(s, partei)
+    aemter = sitze / 61 * A.n_ressorts() * _chance_reg(s, partei)   # Punkt D, Zahl der Ressorts statt fest 10
     eigene = sorted([q for q in aktive(s, partei) if not q.get("chef")], key=lambda q: -pw(q))
     rang = sum(1 for q in eigene if pw(q) > pw(p))
     if rang + 1 >= aemter: return 0.0

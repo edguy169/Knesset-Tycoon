@@ -256,3 +256,9 @@ def achsabstand(p, q):
         num += g * d * d; den += g
         if d > 1.0 and (w(p, a) == 3 or w(q, a) == 3): kern_ueber = True
     return num / den, kern_ueber
+
+# Folgeauftrag zu v33, Punkt D. Gesamtgewicht und Zahl der Ressorts an einer Stelle. Ohne kleine Ministerien 20 und 10, mit ihnen 23 und 16.
+# Die Aussicht auf Ämter (Doc, Sitzanteil an 61 mal Gesamtgewicht) rechnet mit diesen Werten statt mit festen 20 und 10
+def ges_gewicht(): return float(sum(GEWICHT.values()))
+def n_ressorts(): return len(RESSORTS)
+

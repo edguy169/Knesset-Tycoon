@@ -3368,3 +3368,9 @@ Abschnitt Verhandlungen, Block 2, Verteilung der Ressorts, Satz zum Prüffall 20
 ## 279 Radikale Flügel in Punkten jenseits der Spanne (Frage FO, von Pascal am 12. Dezember 2026 entschieden)
 
 Zu 269. Die Abweichung vom Auftrag ist bestätigt, radikale Flügel liegen in Punkten jenseits der Spanne wie bei 173, die Spanne bleibt.
+
+## 280 Gesamtgewicht und Zahl der Ressorts aus den Ressorts (Folgeauftrag zu Bericht v33, Punkt D, Berichtigung, ohne kleine Ministerien gleiches Ergebnis)
+
+Abschnitt Personal, Aussicht, und Abschnitt Neuwahl, Gewinn durch die Neuwahl. Statt „Sitzanteil an 61 mal das Gesamtgewicht von 20“ jetzt „Sitzanteil an 61 mal das Gesamtgewicht der Ressorts (20, mit den kleinen Ministerien 23)“. Wo der Code die Aussicht als Zahl der Ämter für den Vergleich mit dem Rang braucht, rechnet er mit der Zahl der Ressorts (10, mit den kleinen Ministerien 16), wie bisher mit 10 (Gesamtgewicht durch 2 im Schnitt).
+
+Warum. Code und Doc nahmen an sieben Stellen feste 20 bzw. 10 (block3 Spitze und Kandidat, koalition Neuwahl, parteien Aufstieg, politiker Aussicht dreimal und Übergangen). Mit den kleinen Ministerien passten sie nicht mehr zur Verteilung (Topf 23 plus Amt 4). Jetzt an einer Stelle (abgeleitet ges_gewicht, n_ressorts). Ohne kleine Ministerien geprüft, Lauf 5 bis 2018 gleicher Verlauf. Die Ratsposten in den Städten (Vize-Posten mit Gewicht 20) sind davon nicht berührt.
