@@ -104,6 +104,21 @@ Bild (c), Lauf 2, Februar 2021, Sitze der letzten Umfrage, Sondierung mit Mehrhe
 | Gantz mit Yesh Atid | 17 | koalieren | nichts |
 | Kulanu mit Yachad | −13 | koalieren | nichts |
 
+Messung v392 (R1, Startwerte 0 bis 35, sonst Standard v389b). Feste Tests grün (12). 11 außerhalb des Bands wie v389b, Verlauf bis zu den ersten Abweichungen gleich. Wahlen je Lauf 8,25, Regierungsbildung ohne Ergebnis 4,2 je Lauf. Dauer 1390 s, 75,2 s je Lauf, 9,1 s je Wahl.
+
+Regierungen mit einem Paar unter −60 (7 von 468 Regierungen, 3 Läufe)
+
+| Lauf, Datum | Partner | Tolerierer | Paare unter −60 |
+| --- | --- | --- | --- |
+| 13, März 2021 | Gantz mit Yesh Atid, Likud, Vereinte Liste | Zionistische Union, YB | Likud und Vereinte Liste −100, YB und Vereinte Liste −100 |
+| 13, Juli 2021 | Gantz mit Yesh Atid, Vereinte Liste | Zionistische Union, YB | YB und Vereinte Liste −100 |
+| 7, Dezember 2023 | Sa'ar mit Kulanu und YB, Gantz mit Awoda und Yesh Atid, Vereinte Liste | Shas | Sa'ar-Liste und Vereinte Liste −100, Vereinte Liste und Shas −73 |
+| 7, Dezember 2023 | Sa'ar mit Kulanu und YB, Vereinte Liste | Shas | wie oben |
+| 27, November 2025 | Gantz, Yesh Atid mit Meretz, Kulanu mit Yachad, Vereinte Liste | Likud | Likud und Vereinte Liste −100 |
+| 13, Juni und Juli 2026 | Likud (mit Awoda), Ra'am mit Ta'al | | Likud und Ra'am mit Ta'al −68 |
+
+Gegenproben b. Die Vereinte Liste sitzt in 3 Läufen als Partner mit Likud oder Yisrael Beiteinu in einer Regierung (echt nie), einmal duldet der Likud eine Regierung mit ihr, einmal regiert der Likud mit Ra'am und Ta'al. Tkuma, Religiöser Zionismus und Otzma tolerieren Ra'am nie. Ra'am allein kommt in keinem Lauf in eine Regierung (es tritt nie allein an). Das Bild aus dem Auftrag stimmt damit für die Vereinte Liste nicht immer, sie sagt nicht in jedem Lauf zu allen nein (mit einem pragmatischen Chef wie Odeh), und dann sagen auch Likud und YB ja. Nach deiner Vorgabe als Befund mit Frage FAE, keine neue Schwelle.
+
 Befund. Ohne die Linie würden Likud, Yisrael Beiteinu und Bennett in ihrer eigenen Summe mit der Vereinten Liste als Partner ja sagen. Der Beziehungswert −100 kostet 20 (durch 5), dazu kommt der Ärger der Wähler, zusammen wiegt das die Ämter einer Regierung nicht auf (Zerlegung der Summe folgt mit Ra'am getrennt). Eine solche Regierung entsteht trotzdem nicht, weil die Vereinte Liste zu allen nein sagt. Das Bild aus dem Auftrag (mit der Vereinten Liste will außer der Linken niemand) stimmt damit im Ergebnis, aber nicht in den Summen der rechten Parteien. Kommt Ra'am getrennt und sagt selbst ja, würden auch Likud und Bennett mit Ra'am koalieren, nicht nur tolerieren. Keine neue Schwelle gebaut, Frage FAE.
 
 ### R2, Ra'am allein zu schwach, Diagnose (Lauf 0, Standard s389, uebergabe/diag/raam_r2.py)
