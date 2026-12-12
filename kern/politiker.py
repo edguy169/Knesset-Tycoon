@@ -57,6 +57,7 @@ def neu(s):
     s.politiker = json.load(open(os.path.join(_DATEN, "politiker_2015.json"), encoding="utf-8"))
     for p in s.politiker:
         p["status"] = "ruhestand" if "Ruhestand" in p["name"] else "aktiv"; p["amt"] = None; p["chef"] = "Chef" in p["posten"] or "Ministerpräsident" in p["posten"]
+        if p["name"] == "Orly Levy" and "levy_prinz" in (os.environ.get("KT_AN") or "").split(","): p["anteil"] = "prinzipientreu"   # Frage FJ, Vorschlag hinter Schalter
         # 237 frühere Generalstabschefs mit Bekanntheit mindestens 90 (Ü, Gantz lag im November 2015 im Zweikampf mit Netanyahu bei 44 %,
         # im Dezember 2018 nannten ihn 39 % der jüdischen Israelis als Wunsch für das Amt, Quellen im Bericht v29)
         if SPITZEN_BEK and "Generalstabschef" in (p.get("spitzenamt") or ""): p["bek"] = max(p["bek"], 90)
