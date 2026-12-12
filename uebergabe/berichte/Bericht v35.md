@@ -163,6 +163,28 @@ Nächster Schritt gebaut (ebenfalls hinter KT_AN=chance_liste). Für die Umfrage
 
 Rechenzeit, eine Probe 0,5 bis 0,7 s (Lauf 0, process_time), beim Ereignis Listen höchstens 5 Proben je alter Liste mit Parteien außerhalb der Lager.
 
+### R3, Messung (293)
+
+Feste Tests auf s394 (R1 und R3 mit Stärke 0,5) 11 grün, test_richtung rot. Bei den Kahanisten der Nationalreligiösen fällt Tkuma bei den Pragmatischen unter die Kompromisslosen (18,0 gegen 19,6, ohne R3 21,2), die Pragmatischen gehen zum Likud (Chance 1,0) und zum Jüdischen Heim. Abgetastet, 0,35 rot (19,0), 0,25 rot (19,6 gleich 19,6), 0,2 grün (19,9). Feste Prüfungen werden nicht gelockert, deshalb Stärke 0,2.
+
+Chance zum Start (aus dem Ziel 2015, Sondierung) Likud 1,0, Awoda und Hatnua 0,85, Kulanu 0,8, YB 0,7, UTJ 0,3, Yesh Atid 0,2, Jüdisches Heim, Tkuma und Shas je 0,15, Meretz und die Vereinte Liste 0.
+
+Messung v394 (Stärke 0,5, Startwerte 0 bis 35, zum Vergleich trotz roter Prüfung)
+
+| Wert | v392 (R1) | v394 (R1, R3 0,5) |
+| --- | --- | --- |
+| nicht im Band | 11 | 9 |
+| Block der Startwahl (60 bis 62) | 60 5, 61 15, 62 15, 63 1 | 60 1, 61 14, 62 14, 63 7, nicht im Band |
+| Likud 2015 10 % / Mitte | 29 / 30 | 27 / 29 |
+| Likud 10 % 2019a / 2022 / 2026 | 13,5 / 11,5 / 2,1 | 17,0 / 6,8 / 0,0 |
+| Vereinte Liste bricht | 3 Läufe | 2 Läufe, Ra'am nie allein |
+| arabische Sitze Mitte 2019a bis 2022 | 14 bis 15 | 14 bis 15 |
+| zwei größte Listen zweite Wahl (Problem 69) | | 50,5 (echt 65 bis 70) |
+| Wahlen je Lauf | 8,25 | 7,08 |
+| Dauer, je Lauf, je Wahl | 1390 s, 75,2 s, 9,1 s | 1760 s, 93,7 s, 13,2 s |
+
+Befund. Mit 0,5 verliert die Startwahl ihre Genauigkeit (Block 63 in 7 Läufen), obwohl mit der Chance zum Start geeicht wird. Die Chance wird im Wahlkampf 2015 alle 4 Wochen neu gerechnet und weicht vom Start ab. Für Ra'am ändert R3 nichts, solange es auf der Vereinten Liste steht (Chance der Liste 0). Die Sondierung je Umfrage kostet etwa 19 s je Lauf (rund 4 s je Wahl). Messung mit 0,2 (v397, v398) läuft.
+
 ## Fragen an Pascal
 
 | Nr | Frage | Worum es im Spiel geht | Vorschlag |
