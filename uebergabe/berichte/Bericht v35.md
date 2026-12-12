@@ -201,6 +201,8 @@ Messung v397 (R1, R3 mit 0,2, Startwerte 0 bis 35)
 | Wahlen je Lauf | 8,25 | 7,14 |
 | Dauer, je Lauf, je Wahl | 1390 s, 75,2 s, 9,1 s | 1840 s, 99,5 s, 13,9 s |
 
+Gegenprobe v398 (R1, R3 0,2, Startwerte 100 bis 135). 11 außerhalb des Bands (v393 12), Startwahl im Band, keine arabische Liste mit Likud, JH oder YB, Ra'am in keiner Regierung, 4 von 463 Regierungen mit einem Paar unter −60 (meist Meretz mit UTJ). Dauer 2128 s, 114,4 s je Lauf (v393 71,5 s), 7,6 Wahlen.
+
 Befund. R3 mit 0,2 hält die Startwahl und die festen Tests, wirkt aber nicht auf Ra'am (es steht nie allein, die Chance der Vereinten Liste ist 0) und nicht auf Problem 69. Die Sondierung je Umfrage kostet rund 24 s je Lauf, die Dauer liegt bei 1840 s und damit klar über den 1200 s. Ohne Wirkung und mit dieser Dauer nicht in den Standard, Schalter KT_AUS=reg_chance bleibt, Frage FAJ. Die Regierung von Likud und Vereinter Liste unter Duldung von Otzma ist ein weiterer Fall zu FAE.
 
 Befund. Mit 0,5 verliert die Startwahl ihre Genauigkeit (Block 63 in 7 Läufen), obwohl mit der Chance zum Start geeicht wird. Die Chance wird im Wahlkampf 2015 alle 4 Wochen neu gerechnet und weicht vom Start ab. Für Ra'am ändert R3 nichts, solange es auf der Vereinten Liste steht (Chance der Liste 0). Die Sondierung je Umfrage kostet etwa 19 s je Lauf (rund 4 s je Wahl). Messung mit 0,2 (v397, v398) läuft.
