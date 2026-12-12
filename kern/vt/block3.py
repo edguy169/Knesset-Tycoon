@@ -682,6 +682,7 @@ PST = Counter()
 # Vorschlag EV (Bericht v31, Entscheidung offen, KT_AN=einheit). Gemeinsame Listen der vorletzten Wahl, die an der letzten Wahl
 # zerfallen sind, werden in Runde 1 vor den Listen der letzten Wahl wieder angeboten, mit ihrem alten Schlüssel. Wird vom Spiel gesetzt
 EINHEIT_LISTEN = []
+CHANCE_LISTE = "chance_liste" in (_os.environ.get("KT_AN") or "").split(","); CHANCE_FN = [None]; CHANCE_LOG = []
 KOPF_FORDERT = "kopf_fordert" not in (_os.environ.get("KT_AUS") or "").split(",")   # 285 (FAA, Folgeauftrag zu v34, Entscheidung 1, Berichtigung nach dem Doc)
 _DBG_LISTE = set(filter(None, (_os.environ.get("KT_DBG_LISTE") or "").split(",")))   # nur Ausgabe zur Fehlersuche, ohne Wirkung
 def ereignis(seed, log=False):
@@ -739,6 +740,20 @@ def ereignis(seed, log=False):
                     wv_ = {x: summe(x, tuple(L), fr, None, voll=True) for x in L if x in teil}
                     w = {x: (wv_[x] - teil[x]) if x in teil and teil[x] > 0 else w[x] for x in L}
                 else: w = {x: w[x] - max(0.0, teil.get(x, 0.0)) for x in L}
+            # 294 (R5, Folgeauftrag zu v34, Entscheidung 10, Vorschlag hinter KT_AN=chance_liste). Eine Partei außerhalb beider Lager
+            # rechnet bei der alten Liste die Chance zu regieren aus der Sondierung (vom Spiel gesetzt, CHANCE_FN), allein gegen auf der
+            # Liste, mal ihren Sitzen durch 61 mal Gesamtgewicht mal 5 mal Ämtergewicht wie die Partner im Kandidatenterm
+            if CHANCE_LISTE and CHANCE_FN[0] is not None:
+                for x in L:
+                    if any(LAGER.get((x, c)) for c in CAND): continue
+                    try:
+                        cl = CHANCE_FN[0](list(L), None); ca = CHANCE_FN[0]([y for y in L if y != x], x)
+                        mit_, _ = sitze([[y] for y in P if y not in L] + [list(L)]); ganz_ = mit_[tuple(L)]
+                        al_, _ = sitze([[y] for y in P if y not in L] + [[y for y in L if y != x], [x]])
+                        _, eigx = listenstimmen(L); anx = eigx[x] / (sum(eigx.values()) or 1.0)
+                        d_ = (cl.get(x, 0.0) * ganz_ * anx - ca.get(x, 0.0) * al_.get((x,), 0)) / 61 * _Ab.ges_gewicht() * 5 * tg(x, 1)
+                        w[x] += d_; CHANCE_LOG.append((x, "+".join(L), round(cl.get(x, 0.0), 2), round(ca.get(x, 0.0), 2), round(d_, 1)))
+                    except Exception: pass
             if key: SCHL_AKTIV[kL] = key
             if w[kopf_a] + hv(kopf_a, kopf_a) < 0: nein.append(kopf_a)
             if _DBG_LISTE and any(q in _DBG_LISTE for q in L): print("DBG-LISTE alt", "+".join(L), "Kopf", kopf_a, "Werte", {x: round(w[x], 1) for x in L}, "Teilliste", {x: round(v, 1) for x, v in (teil.items() if len(L) > 2 else [])}, "Kopf nein" if nein else "", flush=True)

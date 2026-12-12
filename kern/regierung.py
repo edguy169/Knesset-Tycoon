@@ -172,17 +172,19 @@ def _neue_fraktion(f, partei, liste, position, stufen, typ, ziel, chef, waehler_
 # Optionen, bei denen alle ja sagen, mit Mehrheit und, wenn es für ihn keine gibt, als Minderheit mit Tolerierern. Chance der Fraktion
 # ist die Summe über beide Kandidaten, Gewicht des Kandidaten Sitze zum Quadrat durch die Summe der Quadrate, mal dem Anteil seiner
 # Optionen, in denen die Fraktion Partner oder Tolerierer ist. Der Zustand des Verhandlungstests wird danach wiederhergestellt.
-def chance_regieren(sitze_listen):
-    if not sitze_listen: return {}
+def chance_regieren(sitze_listen, sitze_fr=None):
+    if not sitze_listen and not sitze_fr: return {}
     import itertools as _it
     sv = dict(_V.SITZE); kv = dict(_V.KANDIDAT); lv = dict(_V.LAGER); mv = _V._MARKS; av = dict(_V._ANG); miv = dict(_V._MIN)
     alt = sys.argv; bwc = _V._BWC[0]
     try:
         sys.argv = ["vtest.py", "1"] + REGELN; _V._BWC[0] = {}
         for f in _V.F: _V.SITZE[f] = 0
-        for L, n in sitze_listen.items():
+        for L, n in (sitze_listen or {}).items():
             f = FRAKTION_DER_LISTE.get(L)
             if f and f in _V.HAUPT: _V.SITZE[f] = _V.SITZE.get(f, 0) + n
+        for f, n in (sitze_fr or {}).items():
+            if f in _V.HAUPT: _V.SITZE[f] = _V.SITZE.get(f, 0) + n
         top = sorted((f for f in _V.F if _V.SITZE.get(f, 0)), key=lambda f: -_V.SITZE[f])[:2]
         if len(top) < 2: return {}
         _V.KANDIDAT.clear(); _V.KANDIDAT.update({f: f for f in top}); _V.lager_neu()
@@ -199,6 +201,7 @@ def chance_regieren(sitze_listen):
                 for x in c: out[x.lstrip("~")] = out.get(x.lstrip("~"), 0.0) + w / len(ok)
         return out
     except Exception:
+        if os.environ.get("KT_DBG_CHANCE"): import traceback; traceback.print_exc()
         return {}
     finally:
         sys.argv = alt; _V._BWC[0] = bwc
@@ -211,3 +214,42 @@ def chance_parteien(sitze_listen):
         for p in (_V.MITGLIEDER.get(f) or [_V.HAUPT.get(f)]):
             if p: out[p] = max(out.get(p, 0.0), x)
     return out
+
+# 294 (R5, Folgeauftrag zu v34, Entscheidung 10, Vorschlag hinter KT_AN=chance_liste). Chance zu regieren für eine Partei, die ihre
+# Fraktion verlässt, als Probe. Die Partei bekommt für die Dauer der Rechnung eine eigene Fraktion (wie eine neue Fraktion, Daten der
+# Partei liegen schon vor), ihre alte Fraktion verliert sie als Mitglied. Danach wird alles zurückgestellt.
+def chance_probe(sitze_fr, partei=None, alt_f=None):
+    if partei is None: return chance_regieren(None, sitze_fr)
+    A = sys.modules["abgeleitet"]; V = _V; fp = partei + " (Probe)"; ln = fp
+    gespeichert = (list(V.F), dict(V.SITZE), dict(V.HAUPT), dict(V.CH), dict(V.FRAKTIONEN), dict(A.FRAKTIONEN), dict(V.BW), dict(V.LAGER),
+                   dict(V.WR), dict(V.RANG), dict(V.PRIO), dict(V.BED), dict(V.BEDS), {k: list(v) for k, v in V.MITGLIEDER.items()},
+                   dict(FRAKTION_DER_LISTE), dict(A.WZ))
+    try:
+        V._BWK[0] = None
+        mix = dict(A.WZ.get(V.FRAKTIONEN.get(alt_f, (None, 0, None))[2]) or {}) if alt_f else {}
+        A.WZ[ln] = mix
+        V.FRAKTIONEN[fp] = (partei, 0, ln); A.FRAKTIONEN[fp] = (partei, 0, ln)
+        V.F.append(fp); V.SITZE[fp] = 0; V.HAUPT[fp] = partei; V.CH[fp] = A.D["CHEFS"].get(partei) or V.CH.get(alt_f)
+        if alt_f in V.MITGLIEDER:
+            V.MITGLIEDER[alt_f] = [x for x in V.MITGLIEDER[alt_f] if x != partei]
+            if V.MITGLIEDER[alt_f] and V.HAUPT.get(alt_f) == partei: V.HAUPT[alt_f] = V.MITGLIEDER[alt_f][0]
+        for x in V.F:
+            V.BW[(fp, x)] = V.bw(fp, x); V.BW[(x, fp)] = V.bw(x, fp)
+            V.LAGER[(fp, x)] = A.lagerwert(fp, x) >= 0; V.LAGER[(x, fp)] = A.lagerwert(x, fp) >= 0
+        V.WR[fp] = A.wunschressorts(partei); V.RANG[fp] = sorted(A.RESSORTS, key=lambda r: -V.WR[fp][1][r])
+        V.PRIO[fp] = A.prioritaeten(partei); V.BED[fp] = V.bedingung(fp); V.BEDS[fp] = V.bedingungen(fp)
+        FRAKTION_DER_LISTE[ln] = fp
+        sf = dict(sitze_fr); sf[fp] = sf.pop(partei, 0)
+        c = chance_regieren(None, sf)
+        if fp in c: c[partei] = c.pop(fp)
+        return c
+    except Exception:
+        if os.environ.get("KT_DBG_CHANCE"): import traceback; traceback.print_exc()
+        return {}
+    finally:
+        F_, S_, H_, C_, FR_, AFR_, BW_, LG_, WR_, RG_, PR_, BD_, BS_, MG_, FL_, WZ_ = gespeichert
+        V.F[:] = F_
+        for d, g in ((V.SITZE, S_), (V.HAUPT, H_), (V.CH, C_), (V.FRAKTIONEN, FR_), (A.FRAKTIONEN, AFR_), (V.BW, BW_), (V.LAGER, LG_),
+                     (V.WR, WR_), (V.RANG, RG_), (V.PRIO, PR_), (V.BED, BD_), (V.BEDS, BS_), (V.MITGLIEDER, MG_), (FRAKTION_DER_LISTE, FL_), (A.WZ, WZ_)):
+            d.clear(); d.update(g)
+        V._AQ.clear(); V._BWK[0] = None   # reine Zwischenspeicher (der Schlüssel von _BWK ist die Größe von BW), _MARKS, _ANG, _MIN stellt chance_regieren selbst zurück

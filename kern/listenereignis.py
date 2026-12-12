@@ -222,7 +222,26 @@ def ereignis_listen(s):
     s.listen_pfall = {p: round(B.pfall(V[p], p), 3) for p in V}   # nur Messung
     B.GRUND.clear()
     try:
+        # 294 (R5, KT_AN=chance_liste). Chance zu regieren aus der Sondierung für die Prüfung der alten Listen, je Aufstellung einmal
+        if B.CHANCE_LISTE:
+            from . import regierung as _RGl
+            _cc = {}
+            def _chance_fn(gruppe, allein):
+                k_ = (tuple(sorted(gruppe)), allein)
+                if k_ in _cc: return _cc[k_]
+                cfg = [[y] for y in B.P if y not in gruppe and y != allein] + [list(gruppe)] + ([[allein]] if allein else [])
+                st_, _ = B.sitze(cfg); sf = {}
+                for T_, n_ in st_.items():
+                    if allein and T_ == (allein,): sf[allein] = sf.get(allein, 0) + n_; continue
+                    f_ = next((FRAKTION_DER_PARTEI.get(y) for y in T_ if FRAKTION_DER_PARTEI.get(y)), None)
+                    if f_: sf[f_] = sf.get(f_, 0) + n_
+                c_ = _RGl.chance_probe(sf, allein, FRAKTION_DER_PARTEI.get(allein)) if allein else _RGl.chance_regieren(None, sf)
+                out_ = {y: c_.get(FRAKTION_DER_PARTEI.get(y), 0.0) for y in gruppe}
+                if allein: out_[allein] = c_.get(allein, 0.0)
+                _cc[k_] = out_; return out_
+            B.CHANCE_FN[0] = _chance_fn; del B.CHANCE_LOG[:]
         listen, form = B.ereignis(s.zufall.randrange(10 ** 9))
+        if B.CHANCE_LISTE: B.CHANCE_FN[0] = None; s.__dict__.setdefault("chance_log", []).append((s.datum.isoformat(), list(B.CHANCE_LOG)))
         # Änderung 153 (Entscheidung BB von Pascal, 7. Dezember 2026). Der Egoist, der seine Partei für diese Wahl verlassen hat, rechnet
         # seine neue Partei auch hier doppelt so stark (parteien.UEBERSCHAETZUNG, bisher nur beim Gehen). Sieht er sie damit über der
         # Hürde, tritt er allein an. Die übrigen Parteien der Liste bleiben zusammen (Ü, ohne neue Verhandlung). Vorbild April 2019,
