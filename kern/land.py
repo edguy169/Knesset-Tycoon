@@ -1329,8 +1329,12 @@ def haltung_wirkung(s):
     Ab Signal 1 will sie mehr (S). Über 4 % Defizit will niemand mehr, Parteien mit Marktlinie wollen dann weniger (S)."""
     L = s.land; H = A.HALTUNG_DYN
     for g in A.WIRKUNG: H[g] = {}
-    if A.KLEINE_MIN: H[A.KULTUR_VERTEILUNG] = {p: kultur_richtung(s, p) for p in A.POS}   # Nachtrag 4, B3 e
-    if A.KLEINE_MIN: kultur_gewichte(kultur_stufe(s))
+    if A.KLEINE_MIN:
+        _MG[0] = {m: _milieu_groesse(m) for m in KV_SEITE}
+        try:
+            H[A.KULTUR_VERTEILUNG] = {p: kultur_richtung(s, p) for p in A.POS}   # Nachtrag 4, B3 e
+            kultur_gewichte(kultur_stufe(s))
+        finally: _MG[0] = None
     for p in A.POS:
         z = A.ZIEL.get(p) or []
         if not z: continue
@@ -1584,7 +1588,9 @@ def kultur_wert(m, stufe):
     if not f or not d: return 0.0
     guenstig = (stufe > 3) == (f > 0)
     return abs(f) * (d if guenstig else -1.5 * d * d)
+_MG = [None]   # Laufzeit, Größen der Milieus während eines Aufrufs von haltung_wirkung einmal gerechnet (gleiches Ergebnis)
 def _milieu_groesse(m):
+    if _MG[0] is not None and m in _MG[0]: return _MG[0][m]
     return sum(R["wb"] * R["anteile"].get(m, 0.0) for R in W.M.D["regionen"].values())
 def kultur_wunsch(p):
     z = [m for m in (A.ZIEL.get(p) or []) if m in KV_SEITE]
