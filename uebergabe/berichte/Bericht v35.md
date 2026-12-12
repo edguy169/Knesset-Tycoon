@@ -90,4 +90,4 @@ Spur Lauf 2 (Sitze aus den Stärken beim Ereignis Listen)
 
 Befund. Ohne die Linie bei −60 kommt Ra'am allein in der Sondierung in Optionen, in denen alle ja sagen (Lauf 2, Januar 2021, unter anderem Likud mit Shas, UTJ, Bennett und Ra'am). Die Vereinte Liste hat die Chance 0, weil Balad und Hadash nein sagen. Die Wirkung ist trotzdem fast 0, denn Ra'am allein liegt unter der Hürde und hat damit keine Sitze, die Chance zählt mit null Sitzen nichts. Die Kette braucht also zuerst die Wähler (R3). R3 rechnet die Chance für die bestehenden Listen. Für die Umfrage mit getrennten Listen beim Ereignis Listen (partei_anteile) bräuchte Ra'am dort seine Chance allein aus der Probe, das ist der nächste Schritt nach der Messung von R3.
 
-Rechenzeit, eine Probe 0,5 bis 0,7 s, beim Ereignis Listen 5 Proben (Lauf 2 bis Ende 2021 93 s statt 82 s Rechenzeit, nur ein Lauf, neben anderen Messungen).
+Rechenzeit, eine Probe 0,5 bis 0,7 s (Lauf 0, process_time), beim Ereignis Listen höchstens 5 Proben je alter Liste mit Parteien außerhalb der Lager.
