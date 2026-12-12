@@ -389,6 +389,11 @@ def beitritt_anliegen(s, f, halter, gesetz):
         # vorher als Zugeständnis an Partner mal EIGENE_PARTEI mal PARTNER_GROLL (5,6). KT_AN=anliegen_schwach für die schwache Fassung
         _w = (EIGENE_PARTEI * PARTNER_GROLL if "anliegen_schwach" in _AN else 1.0) * 30 * ENTSCH[p["typ"]] * ANTF[p["anteil"]]
         _merk(samm, p, "partei", p["partei"], _w)
+        # Vorschlag zu FAF (KT_AN=anliegen_chef). Wie bei einer Entscheidung gegen die Kernachse auch +15 gegen den eigenen Chef (mal
+        # Übergangen nach Typ und Anteil), der sich langsam abbaut
+        if "anliegen_chef" in _AN:
+            ch = chef(s, p["partei"])
+            if ch and ch is not p: _merk(samm, p, "person", ch["name"], 15 * UEBERG[p["typ"]] * ANTF[p["anteil"]])
         s.__dict__.setdefault("anliegen_log", []).append([s.datum.isoformat(), p["name"], p["partei"], a])
     _gesammelt(samm)
 

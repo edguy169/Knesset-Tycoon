@@ -30,7 +30,7 @@ Feste Tests auf s389 grün (12). v389 brach in 7 von 36 Läufen ab, ein durch de
 | danach je Woche | −2,5 |
 | 27. Juni 2016 | 0 |
 
-Befund. Die stärkere Fassung gibt Levy einmal 20 bis 22,5, der Groll gegen die eigene Partei baut sich in 8 Wochen ab. Austritt erst ab 60. Levy geht deshalb 2016 und 2017 in keinem Lauf (v389 29 vollständige Läufe, sie bleibt oder geht erst nach einer Wahl). Die Gegenprobe aus Entscheidung 2 ist nicht erfüllt. Ohne Absurdes bleibt die Regel im Standard. Frage FAF.
+Befund. Die stärkere Fassung gibt Levy einmal 20 bis 22,5, der Groll gegen die eigene Partei baut sich in 8 Wochen ab. Austritt erst ab 60. Levy geht deshalb 2016 und 2017 in keinem Lauf (v389 29 vollständige Läufe, sie bleibt oder geht erst nach einer Wahl). Die Gegenprobe aus Entscheidung 2 ist nicht erfüllt. Ohne Absurdes bleibt die Regel im Standard. Geprüft auch der zweite Teil einer Entscheidung gegen die Kernachse, +15 gegen den eigenen Chef (KT_AN=anliegen_chef), bei Levy 15 mal 0,5 mal 0,5 = 3,75, baut sich langsam ab, reicht ebenso nicht. Frage FAF.
 
 ## Schritt 3, Block R
 
