@@ -253,6 +253,21 @@ Befund. B behebt den Austritt von Regev (sie bekommt ein Ressort) und damit den 
 
 FS neu bewertet (Punkt b). Mit B und FX und der Bedingung Justiz für das Jüdische Heim (KT_AN=jh_justiz) bildet sich die Regierung 2015 in 6 von 6 Würfen, die Verteilung liegt fast genau auf 2015. Likud Verteidigung, Außen, Bau, Inneres, Kultur, Energie, Wissenschaft, Aliyah (5), Tourismus (3). JH Justiz und Bildung. Shas Wirtschaft und Religion. Kulanu Finanzen, Landwirtschaft (3). UTJ Gesundheit, Tourismus (3). Ohne B hatte FS die Regierung 2015 verhindert. Volle Messung v387 vorgezogen.
 
+Messung v387 (B, FX und FS, Startwerte 0 bis 35)
+
+| Wert | v374 | v382 | v387 |
+| --- | --- | --- | --- |
+| nicht im Band | 10 | 8 | 9 |
+| Likud 10 % 2019a / 2020 / 2022 / 2026 | 12,5 / 9,0 / 7,2 / 3,8 | 22,5 / 18,5 / 15,5 / 10,6 | 20,0 / 16,5 / 11,2 / 9,1 |
+| Regierung 2015 gebildet | 35 | 33 | 30 |
+| Wahlen je Lauf | 7,1 | 8,2 | 7,6 |
+| Dauer, je Lauf, je Wahl | 1387 s, 74 s, 10,5 s | 1577 s, 86 s, 10,5 s | 1589 s, 87 s, 11,3 s |
+| Feste Tests | grün | | test_regierung_2015 rot |
+
+Verteilung 2015 in v387 (30 Regierungen). Likud Verteidigung, Außen, Bau, Inneres, Kultur, Energie (je 30), Wissenschaft 28, Landwirtschaft 14, Tourismus 13. Jüdisches Heim Justiz und Bildung (30). Shas Wirtschaft und Religion (30). Kulanu Finanzen (30), Aliyah 13. UTJ Gesundheit (30), Tourismus 17, Landwirtschaft 10. Verteidigung an YB bei seinem Eintritt 31. Wirtschaft gleiche Größenordnung (2022 Wachstum 2,16, Defizit 2,30, Schuld 66,7, AA).
+
+Befund. Die Verteilung liegt nahe an 2015, aber in 6 von 36 Läufen bildet sich 2015 keine Regierung (Neuwahl im Oktober 2015, echt nie), und die feste Prüfung test_regierung_2015 wird rot. Im Verhandlungstest bildet der Likud mit dieser Bedingung in 100 von 100 Würfen mit der Zionistischen Union und Kulanu. Feste Prüfungen werden nicht gelockert, FS bleibt deshalb aus und B ohne FS hat die absurde Verteilung. B geht nicht in den Standard. Personen-Gegenproben mit 72 Läufen (Punkt e) erst, wenn ein Paket steht. Frage FS erweitert.
+
 Vorschlag FAC verworfen (KT_AN=kopf_zuletzt, Partner wählen zuerst, der Regierungsbildner nimmt den Rest). 6 Würfe, YB sitzt 2015 in 5 Regierungen mit Verteidigung, der Likud verliert Außen und Verteidigung.
 
 ## Schritt 4, C Kommunalwahlen in zwei Modi
@@ -313,7 +328,7 @@ Kritisch vorab. Mit diesen Faktoren sind es bei Levy (pragmatisch) 5,6 Punkte, s
 | Nr | Frage | Worum es im Spiel geht | Vorschlag |
 | --- | --- | --- | --- |
 | FF (aus v33) | Levin und Hotovely auf prinzipientreu? | beide kompromisslos in den Daten, ohne Beleg für einen Austritt oder eine Abstimmung gegen die Partei | ja |
-| FS (aus v33) | Justiz 2015 beim Jüdischen Heim | offen bis die Verteilungsregel aus Punkt B steht | neu messen nach B |
+| FS (aus v33, neu gemessen) | Soll das Jüdische Heim 2015 Justiz als Bedingung haben, auch wenn der Verhandlungstest 2015 dann mit der Zionistischen Union bildet? | ohne die Bedingung nimmt der Likud mit den kleinen Ministerien Justiz und lässt UTJ Wissenschaft und Landwirtschaft, mit ihr stimmt 2015 fast genau, aber in 6 von 36 Läufen keine Regierung und eine feste Prüfung rot | nein so, erst klären, warum der Likud Justiz so hoch wertet (Wunschressorts aus den Gesetzen mit Ressort Justiz), dann neu messen |
 | FV | Sollen die Milieu-Verhältnisse beim Volkstribun auch sein Ansehen als Kandidat anderthalbfach treffen? | das Doc sagt „Milieu-Verhältnisse wirken bei ihm anderthalbfach“, der Code tut es nur für seine Partei. Ben-Gvir hätte bei den Traditionellen 64 statt 59 | ja, gebaut hinter KT_AN=tribun_kand, Messung v376 mit Bühne |
 | FW | Sollen Prioritäten und Bedingungen im Verhandlungstest vor jeder Bildung neu gerechnet werden? | sie stehen wie die Wunschressorts seit dem Laden auf dem Stand von 2015, Haltungen ändern sich im Lauf | ja, gebaut hinter KT_AN=prio_frisch, noch nicht gemessen |
 | FX | Soll „nichts wert“ in der Verteilung relativ gelten (ein Partner wertet das Ressort mindestens doppelt so hoch)? | fast jede Partei hat an jedem Budget der kleinen Ministerien einen kleinen Wert, die Regel nach Wert 0 greift deshalb kaum | ja, gebaut hinter KT_AN=klein_relativ, Messung v383 |
