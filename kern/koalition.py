@@ -783,6 +783,10 @@ def nachverhandlung(s, erweitern=False, ohne=None):
             ch_ = _POr.chef(s, V.HAUPT.get(kopf)); inh_ = next((q for q in s.politiker if q.get("amt") == schutz and q.get("partei") == V.HAUPT.get(kopf) and q.get("status") == "aktiv"), None)
             if ch_ and inh_ and inh_ is not ch_ and ch_["typ"] == "Egoist" and inh_["typ"] != "Loyalist" and (inh_.get("fluegel_anfuehrer") or _POr.pw(inh_) >= 0.8 * _POr.pw(ch_)): schutz = None
         pm = [r for r, h in halter0.items() if h == kopf and r != schutz and r not in frei]
+        # Nachtrag 4, Punkt B (Paket kleine Ministerien, S). Der Ministerpräsident gibt von seinen Ressorts zuerst die ab, die ihm am
+        # wenigsten wert sind (das Doc nennt keine Reihenfolge innerhalb seiner Ressorts). Vorbild 2016, Aliyah ging von Elkin (Likud) an
+        # Landver (Yisrael Beiteinu). Ohne das Paket bleibt die Reihenfolge der Ressortliste
+        if KLEINE_MIN_K and kopf in V.WR: pm.sort(key=lambda r: V.WR[kopf][1].get(r, 0.0))
         andere = sorted([x for x in koal[1:]], key=lambda x: -sum(1 for h in halter0.values() if h == x) / max(1, sz.get(x, 1)))
         rest = [r for x in andere for r, h in halter0.items() if h == x and r not in (V.BEDS.get(x) or [])]
         return frei + pm + rest
