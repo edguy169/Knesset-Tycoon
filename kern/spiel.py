@@ -435,6 +435,7 @@ def woche(s):
     if s.datum.year > 2015 and "buendnis" not in AUS and not s.regierung.get("uebergang") and s.datum.toordinal() % 28 < 7:
         from . import buendnis; buendnis.pruefen(s)   # v338 (Lücke 9) Anschluss und Fusion
     politiker.woche(s, s.zufall)
+    politiker.streit_woche(s)   # Frage FH, nur mit KT_AN=streit
     # Öffentliche Umfrage alle 4 Wochen, in der Wahlkampffrist jede Woche (v337 F)
     waehler.AMT_AKTIV[0] = 1.0 if getattr(s, "wk", None) else waehler.AMT_ZWISCHEN   # v338 (Befund 117) Bonus für das Amt nur im Wahlkampf
     if (s.datum.toordinal() % 28 < 7 or getattr(s, "wk", None)): umfrage(s)   # v338 (Lücke 239) auch vor der Wahl 2015

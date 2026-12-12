@@ -97,6 +97,7 @@ def neu(s):
     s.gruppen_groll = {}      # (fraktion, milieu, anteil) -> Groll der Gruppe gegen die eigene Partei
     s.ruhe_bis = {}           # Partei -> Datum, bis zu dem keine Herausforderung kommt
     s.abspaltungen = []
+    W.STREIT.clear(); s.streit_ereignisse = []
     rabbiner(s)   # v338 Rabbiner zum Start (Mazuz bei Yishai)
 
 def person(s, name): return next((p for p in s.politiker if p["name"] == name), None)
@@ -1179,6 +1180,7 @@ def _spaltung(s, rnd, f, L, grs, wing, fuehrer=None, ziel=None):
     name = f"Partei {kopfname}"; k_ = 2
     while name in s.sitze or name in _V.F or name in W.PARTEIEN: name = f"Partei {kopfname} {k_}"; k_ += 1   # gleicher Nachname
     s.sitze[L] = n - mit; s.sitze[name] = mit; s.abspaltungen.append((s.datum.isoformat(), name, mit))
+    s.__dict__.setdefault("streit_ereignisse", []).append((_V.HAUPT[f], 40.0))   # Frage FH, Abspaltung +40 bei der Mutterpartei
     fl = [(mm, aa) for mm, aa, w in wing]
     for mm, aa in fl: s.gruppen_groll[(f, mm, aa)] = 0.0
     neue_partei_anlegen(s, name, f, fl, fuehrer, gew={(mm, aa): w for mm, aa, w in wing}, ziel=ziel)
@@ -2089,3 +2091,33 @@ def gruppen_sitze(s):
         rest = n - sum(ganz.values())
         for k in sorted(roh, key=lambda k: -(roh[k] - ganz[k]))[:max(0, rest)]: ganz[k] += 1
         for (m, a), x in ganz.items(): s.gruppen_sitze[(f, m, a)] = x
+
+STREIT_HALB = 26.0   # Wochen bis zur Hälfte (S)
+def streit_woche(s):
+    """Frage FH, Vorschlag hinter KT_AN=streit (S). Streit je Partei, Herausforderung +30, Abspaltung +40, Austritt einer bekannten
+    Person (Bekanntheit ab 50, allein oder mit weniger als der Hälfte der Fraktion, keine Fusion) +15, halbiert sich in 6 Monaten."""
+    if not W.STREIT_AN: return
+    f = 0.5 ** (1.0 / STREIT_HALB)
+    for k in list(W.STREIT):
+        W.STREIT[k] *= f
+        if W.STREIT[k] < 0.5: del W.STREIT[k]
+    hl = getattr(s, "herausf_log", []); i0 = s.__dict__.get("_streit_h", 0)
+    for x in hl[i0:]: W.STREIT[x[1]] = min(100.0, W.STREIT.get(x[1], 0.0) + 30.0)
+    s._streit_h = len(hl)
+    for par, w in s.__dict__.get("streit_ereignisse", []): W.STREIT[par] = min(100.0, W.STREIT.get(par, 0.0) + w)
+    s.streit_ereignisse = []
+    alt = s.__dict__.get("_streit_m")
+    neu = {p["name"]: p["partei"] for p in aktive(s) if p.get("partei")}
+    if alt is not None:
+        groesse = {}
+        for n_, par in alt.items(): groesse[par] = groesse.get(par, 0) + 1
+        weg = {}
+        for p in aktive(s):
+            a_ = alt.get(p["name"])
+            if a_ and p.get("partei") != a_ and p["bek"] >= 50: weg.setdefault(a_, []).append(p)
+        for par, ps in weg.items():
+            if par not in neu.values(): continue   # Partei aufgelöst oder fusioniert, kein Streit
+            if len(ps) >= 0.5 * groesse.get(par, 1): continue
+            W.STREIT[par] = min(100.0, W.STREIT.get(par, 0.0) + 15.0 * len(ps))
+    s._streit_m = neu
+

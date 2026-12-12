@@ -240,6 +240,9 @@ def setze(f, asc):
         Q["zusatz"] = (np.array(Q["zusatz"]) if Q.get("zusatz") is not None else 0.0) + float(AMT_AKTIV[0]) * amt_matrix()
     if RETT and RETT_K and "rettung" not in _os_aus():   # Rettung an der Hürde (Vorschlag, Entscheidung offen)
         Q["zusatz"] = (np.array(Q["zusatz"]) if Q.get("zusatz") is not None else 0.0) + rett_matrix()
+    if STREIT_AN and STREIT:
+        _st = np.array([-STREIT_K * STREIT.get(p, 0.0) / 100.0 for p in PARTEIEN])
+        if _st.any(): Q["zusatz"] = (np.array(Q["zusatz"]) if Q.get("zusatz") is not None else 0.0) + np.repeat(_st[None, :], len(_mm.GRUPPEN), 0)
     V["konz_f"] = M._konz_f(V["issue"].shape[2] // 243)   # die Bindung je Zelle kann sich seit der Vorbereitung geändert haben
     R1 = M.gleichgewicht(Q, V)
     if V2 is not None:
@@ -326,6 +329,9 @@ ASC_START = {L: 0.0 for L in LN}   # von null aus geeicht (kleinster Wert, der 2
 
 ASC_AKTUELL = None   # Ausgangswerte der aktuellen Listen
 ZUSATZ = None   # Nutzen je Gruppe und Partei aus der Laune, gesetzt vom Modul milieus
+# Frage FH, Vorschlag hinter KT_AN=streit (S). Streit je Partei 0 bis 100 (politiker.streit_woche), kostet bei allen Wählern
+# 0,3 mal Streit durch 100 in Einheiten der Nähe (Lehrer, Stöckle und Juhl 2024, Bericht v33, Punkt E c)
+STREIT = {}; STREIT_AN = "streit" in (os.environ.get("KT_AN") or "").split(","); STREIT_K = 0.3
 
 # v338 (Befund 106, Entscheidung vom 4. Dezember 2026) Wahl des Regierungschefs. Wähler stärken im eigenen Lager die Partei, die den
 # Ministerpräsidenten stellen kann (strategisches Wählen, Cox 1997, Israel 2015). Chance auf das Amt hat jede Liste der letzten öffentlichen

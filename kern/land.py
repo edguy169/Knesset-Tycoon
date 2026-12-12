@@ -1588,7 +1588,7 @@ def kultur_wert(m, stufe):
     if not f or not d: return 0.0
     guenstig = (stufe > 3) == (f > 0)
     return abs(f) * (d if guenstig else -1.5 * d * d)
-_MG = [None]   # Laufzeit, Größen der Milieus während eines Aufrufs von haltung_wirkung einmal gerechnet (gleiches Ergebnis)
+_MG = [None]   # Laufzeit, Größen der Milieus während eines Aufrufs von haltung_wirkung (wöchentlich) einmal gerechnet (gleiches Ergebnis)
 def _milieu_groesse(m):
     if _MG[0] is not None and m in _MG[0]: return _MG[0][m]
     return sum(R["wb"] * R["anteile"].get(m, 0.0) for R in W.M.D["regionen"].values())
