@@ -3407,7 +3407,7 @@ Warum. Pascal will die Verschiebung von 2023 aus den vorhandenen Regeln, nicht a
 
 Abschnitt Wechsel zwischen den Wahlen (115). Suchen „das kostet in seiner Summe 0,2 je Punkt Bekanntheit (S)“. Ersetzen „das kostet in seiner Summe 0,8 je Punkt Bekanntheit (S)“.
 
-Warum. Spur (Lauf 17, 30. März 2015, erste Woche nach der Wahl mit Abwerben). Kara (Karrierist, Bekanntheit 40) rechnet im Likud 33,9, mit dem Angebot im Jüdischen Heim 42,1, die Aufgabe des Sitzes kostet ihn 8. Elkin (Bekanntheit 50) 41,7 gegen 44,9 bei Yisrael Beiteinu, Kosten 10. Die Regel 115 greift, der Wert war zu klein. Echt wechselte zwischen 2015 und 2019 keine bekannte Person aus dem Likud in eine andere Partei mit Sitzen. Eichung bis April 2019 (36 Läufe je Wert, Startwerte 0 bis 35, Skript /home/claude/werkzeug/abwerben.py, Daten uebergabe/daten).
+Warum. Spur (Lauf 17, 30. März 2015, erste Woche nach der Wahl mit Abwerben). Kara (Karrierist, Bekanntheit 40) rechnet im Likud 33,9, mit dem Angebot im Jüdischen Heim 42,1, die Aufgabe des Sitzes kostet ihn 8. Elkin (Bekanntheit 50) 41,7 gegen 44,9 bei Yisrael Beiteinu, Kosten 10. Die Regel 115 greift, der Wert war zu klein. Echt wechselte zwischen 2015 und 2019 keine bekannte Person aus dem Likud in eine andere Partei mit Sitzen. Eichung bis April 2019 (36 Läufe je Wert, Startwerte 0 bis 35, Skript uebergabe/diag/abwerben.py, Daten uebergabe/daten/verlauf_sitz_k02 bis k12).
 
 | Wert | Abwerben gesamt | davon Bekanntheit ab 40 | aus dem Likud, Bekanntheit ab 40 | Gabbay geworben (Ziel) |
 | --- | --- | --- | --- | --- |
