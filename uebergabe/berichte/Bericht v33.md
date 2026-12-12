@@ -439,6 +439,8 @@ Erste Messung v353 (v350 plus Paket, Verteilung noch nach Zahl). 6 außerhalb de
 
 Verteilung 2015 am Start (Bildung 1). Likud Verteidigung, Außen, Bau, Justiz, Inneres, Tourismus, Kulanu Finanzen, Wissenschaft, Jüdisches Heim Bildung, Energie, Shas Wirtschaft, Religion, Aliyah, UTJ Gesundheit, Kultur, Landwirtschaft. Echt hielt der Likud Kultur, Wissenschaft, Tourismus und Energie, das Jüdische Heim Justiz und Landwirtschaft. Messung v355 mit beiden Berichtigungen eingereiht.
 
+B2 geprüft. Mit dem Gasrahmen bei Energie fällt der Wert von Bau für den Likud von 9,0 auf 8,1, Inneres bleibt bei 3,0 (die Eingliederungshilfe ist dem Likud gleich, sie lag schon vorher nicht in seinem Wert). Bau bleibt damit vor Inneres, 47 ändert sich nicht. Die kleinen Ressorts haben für alle Parteien Werte von 0 bis 0,9 aus den neuen Budgets, keines steht vor einem großen Wunschressort. Yisrael Beiteinu bewertet Aliyah nach den Gesetzen mit 0 (die Eingliederungshilfe liegt für sie innerhalb der Toleranz), deshalb die Ausnahme von Pascal als eigene Zeile (gleich hinter ihren zwei ersten Wünschen).
+
 ## Fragen an Pascal
 
 | Nr | Frage | Worum es im Spiel geht | Vorschlag |
