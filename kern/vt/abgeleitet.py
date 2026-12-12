@@ -13,6 +13,10 @@ POS, ST, TYP, ZIEL, KI, KI_MIL, REL = D["POS"], D["ST"], D["TYP"], D["ZIEL"], D[
 # Parteien, nicht auf die Daten des Wählermodells
 if "ki_nation_arab" in (_os.environ.get("KT_AUS") or "").split(",") and "Arabische Bürger" in KI_MIL["Nationalstaatsgesetz"][0]:
     KI_MIL["Nationalstaatsgesetz"][0].remove("Arabische Bürger")
+# Vorschlag zu Frage FAH (Bericht v35, Standard aus, KT_AN=ki_einstaat). Der gemeinsame Staat mit gleicher Staatsbürgerschaft als
+# Kerninteresse (dagegen) der rechten Milieus. IDI 2021, 71,1 % der jüdischen Israelis halten ihn für unannehmbar, 14,1 % für annehmbar
+if "ki_einstaat" in (_os.environ.get("KT_AN") or "").split(",") and "gemeinsamer Staat mit gleicher Staatsbürgerschaft" in G:
+    KI_MIL["gemeinsamer Staat mit gleicher Staatsbürgerschaft"] = [["Nationalreligiöse", "Traditionelle", "Säkulare Peripherie", "Russischsprachige"], -1]
 REL_GEN = [0]   # Laufzeit, zählt jede Änderung an REL (kern/verhaeltnisse.py), damit Zwischenspeicher wissen, wann sie verfallen
 # v338 (Lücke 204, Doc Haltung der Parteien zu den Kerninteressen) das Doc schreibt + dafür und − dagegen. Bei Gesetzen mit Stufen
 # rechnet der Code mit der Richtung auf der Stufenleiter. Bei diesen sechs steht „dafür" (Pflicht, mehr Zivilehe, mehr Verkehr,
