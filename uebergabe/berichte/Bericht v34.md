@@ -7,7 +7,7 @@
 | Ausgang | Standard v356, Stand b0bd5b5, Verlauf und Messungen bis v368 in Bericht v33 |
 | Jetzt | Standard v369 (272 bis 279), 9 außerhalb des Bands, feste Tests grün, Dauer 1450 s (79 s je Lauf, 6,9 Wahlen je Lauf). Gegenprobe v370 läuft |
 | Parallel | Prüfung Doc gegen Code durch einen zweiten Agenten, die Datei fasse ich nicht an, vor jedem Push git pull --rebase |
-| Nächste Nummer | doc_aenderungen 281, Fragen ab FV, Problemliste ab 68 |
+| Nächste Nummer | doc_aenderungen 283, Fragen ab FV, Problemliste ab 68 |
 | Messschalter für den alten Stand | KT_AUS=anklage_junior (FT), amt_entzug (FI), unruhen_anschlag (FM), ki_nation_arab (FD), liste_gleich (FU) |
 | Vorschläge hinter Schaltern | KT_AN=kleine_ministerien (B, dazu klein_kopf FQ verworfen, jh_justiz FS), streit (FH, bleibt aus), levy_prinz (alt, ersetzt durch Schritt FJ) |
 | Startwerte | Gegenproben zu einzelnen Personen mit beiden Sätzen (KT_SAAT_VERSATZ=0 und 100, 72 Läufe) |

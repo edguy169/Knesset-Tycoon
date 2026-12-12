@@ -283,6 +283,8 @@ def main(sw):
     res["ki_beschluesse"] = list(getattr(s, "ki_beschluesse", []))
     res["austritt_log"] = list(getattr(s, "austritt_log", []))
     res["likud_weg"] = likud_weg
+    res["erledigt_ende"] = {g_: v_ for g_, v_ in (getattr(s, "erledigt", {}) or {}).items()}   # Folgeauftrag zu v33, Punkt C, nur Messung
+    res["verschoben"] = [[str(x[0]), x[1]] for x in s.chronik if "verschoben" in x[1]]
     # Nachtrag 1 zu v33, nur Messung. Wechsel und Abwerben mit Bekanntheit, für die Eichung der Kosten der Aufgabe des Sitzes (115)
     _bk = {q_["name"]: round(q_["bek"]) for q_ in s.politiker}
     res["wechsel_meldungen"] = [[str(x[0]), x[1], max([b_ for n_, b_ in _bk.items() if n_ in x[1]] or [0])] for x in s.chronik

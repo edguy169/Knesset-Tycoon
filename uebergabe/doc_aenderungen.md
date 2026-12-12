@@ -3401,4 +3401,4 @@ Warum. Entscheidung von Pascal, der zusammengefasste Regionalrat ist eine Spielv
 
 Abschnitt Gesetze, Amt des Ministerpräsidenten, Gesetz Wahlen verschieben, Spalte Herkunft oder Wirkung. Anfügen „Wird es beschlossen, rücken die nächste Knessetwahl und jede Kommunalwahl, die im nächsten Jahr ansteht, um ein Jahr nach hinten (S).“
 
-Warum. Pascal will die Verschiebung von 2023 aus den vorhandenen Regeln, nicht als Datum. Die vorhandene Regel (Lücke 122) verschob nur die Knessetwahl. Befund, das Gesetz wird im Spiel nie beschlossen (v369, 36 Läufe, auch nicht nach dem Überfall), die Verschiebung von 2023 entsteht so nicht. Frage FY im Bericht v34.
+Warum. Pascal will die Verschiebung von 2023 aus den vorhandenen Regeln, nicht als Datum. Die vorhandene Regel (Lücke 122) verschob nur die Knessetwahl. Ob das Gesetz im Spiel je beschlossen wird, stand nicht in den Ergebnissen des Verlaufstests, die Messgröße ist jetzt ergänzt (Bericht v34).
