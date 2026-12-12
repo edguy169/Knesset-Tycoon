@@ -42,7 +42,7 @@ Bild (c), Lauf 2, Februar 2021, Sitze der letzten Umfrage, Sondierung mit Mehrhe
 | Gantz mit Yesh Atid | 17 | koalieren | nichts |
 | Kulanu mit Yachad | −13 | koalieren | nichts |
 
-Befund. Ohne die Linie würden Likud, Yisrael Beiteinu und Bennett in ihrer eigenen Summe mit der Vereinten Liste als Partner ja sagen. Der Beziehungswert −100 kostet sie nur 20 (durch 5), das wiegt die Ämter einer Regierung nicht auf. Eine solche Regierung entsteht trotzdem nicht, weil die Vereinte Liste zu allen nein sagt. Das Bild aus dem Auftrag (mit der Vereinten Liste will außer der Linken niemand) stimmt damit im Ergebnis, aber nicht in den Summen der rechten Parteien. Kommt Ra'am getrennt und sagt selbst ja, würden auch Likud und Bennett mit Ra'am koalieren, nicht nur tolerieren. Keine neue Schwelle gebaut, Frage FAE.
+Befund. Ohne die Linie würden Likud, Yisrael Beiteinu und Bennett in ihrer eigenen Summe mit der Vereinten Liste als Partner ja sagen. Der Beziehungswert −100 kostet 20 (durch 5), dazu kommt der Ärger der Wähler, zusammen wiegt das die Ämter einer Regierung nicht auf (Zerlegung der Summe folgt mit Ra'am getrennt). Eine solche Regierung entsteht trotzdem nicht, weil die Vereinte Liste zu allen nein sagt. Das Bild aus dem Auftrag (mit der Vereinten Liste will außer der Linken niemand) stimmt damit im Ergebnis, aber nicht in den Summen der rechten Parteien. Kommt Ra'am getrennt und sagt selbst ja, würden auch Likud und Bennett mit Ra'am koalieren, nicht nur tolerieren. Keine neue Schwelle gebaut, Frage FAE.
 
 ### R2, Ra'am allein zu schwach, Diagnose (Lauf 0, Standard s389, uebergabe/diag/raam_r2.py)
 
