@@ -337,6 +337,8 @@ Tritt eine Partei einer Regierung bei (Bildung oder Erweiterung), bekommt jeder 
 
 Kritisch vorab. Mit diesen Faktoren sind es bei Levy (pragmatisch) 5,6 Punkte, sie tritt bei Groll 60 aus. Die Regel allein kann sie 2016 also nicht aus der Partei bringen, die Messung (v378, v379, 72 Läufe) zeigt, wie weit sie kommt. Soll der Beitritt ohne Anliegen mehr zählen, wäre das der volle Wert einer Entscheidung gegen die Kernachse (30 mal Typ mal Anteil, bei Levy 22,5) oder ein Wert je Gesetz der Partner in der Legislatur.
 
+Messung v378 (FJ, Startwerte 0 bis 35, sonst Standard v374). 10 außerhalb des Bands wie v374, Austritte vor 2019 nach Typ genau wie v374 (Volkstribun 23, Überzeugter 20, Karrierist 4, Egoist 2), Startleute des Likud weg 5,08 je Lauf (v374 5,03). Levy tritt nie aus, bleibt 17, geht nach einer Wahl 6 mal zum Likud, gründet 4. Keine Massenaustritte. Dauer 1441 s, 77,5 s je Lauf, 7,2 Wahlen. Befund, wie vorab gerechnet reicht die Regel mit den Faktoren eines Zugeständnisses (5,6 Punkte bei Levy) nicht für ihren Austritt 2016. Die zwei stärkeren Fassungen stehen oben, Entscheidung bei dir. Gegenprobe mit Startwerten 100 (v379) läuft.
+
 ## Fragen an Pascal
 
 | Nr | Frage | Worum es im Spiel geht | Vorschlag |
