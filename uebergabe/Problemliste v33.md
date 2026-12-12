@@ -6,7 +6,9 @@ Ausgang dieser Runde Standard v327 (251 bis 257, Dauer 1177 s, 11 Werte außerha
 
 Zwischenstand v341 (258 bis 263 und Pause Sa'ar, Dauer 908 s, 8 außerhalb).
 
-Jetzt Standard v346 (258 bis 268, feste Tests grün, 9 Werte außerhalb des Bands, arabisch in 5 Wahlen, haredim in 2, likud in 2, Regierung ohne Likud nur 1 von 36).
+Zwischenstand v346 (258 bis 268, feste Tests grün, 9 Werte außerhalb des Bands, arabisch in 5 Wahlen, haredim in 2, likud in 2, Regierung ohne Likud nur 1 von 36).
+
+Jetzt Standard v356 (258 bis 270, Dauer 1039 s ohne Last, 11 Werte außerhalb des Bands, arabisch in 5 Wahlen, haredim in 3, likud in 3, Regierung ohne Likud 8 von 36).
 
 ## Kritisch
 

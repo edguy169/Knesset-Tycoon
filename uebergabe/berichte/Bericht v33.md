@@ -5,9 +5,9 @@
 | Was | Stand |
 | --- | --- |
 | Ausgang | Standard v327, Stand 02f4145 |
-| Jetzt | Standard v346 (258 bis 268, Pause Sa'ar), feste Tests grün, 9 außerhalb des Bands, Dauer ohne Last noch zu messen |
+| Jetzt | Standard v356 (258 bis 270, Pause Sa'ar), Dauer 1039 s ohne Last, 11 außerhalb des Bands, feste Tests siehe unten |
 | Parallel | Prüfung Doc gegen Code durch einen zweiten Agenten, die Datei fasse ich nicht an, vor jedem Push git pull --rebase |
-| Nächste Nummer | doc_aenderungen 269, Fragen ab FN, Problemliste ab 59 |
+| Nächste Nummer | doc_aenderungen 272, Fragen ab FQ, Problemliste ab 62 |
 | Schalter für Vorschläge | KT_AN=ueberlaeufer (FE), amt_entzug (FI), ki_nation_arab (FD), KT_PARTNER_GROLL (Eichung, Standard 1,0), KT_AUS=pause (FL, im Standard) |
 
 ## Entscheidungen aus dem Folgeauftrag, umgesetzt
@@ -430,6 +430,8 @@ Befund. Der radikale Flügel wächst mit der Stimmung nicht, er schrumpft sogar 
 Messung v352 (v354 plus FM und Bühne für Ben Gvir). Liste mit Otzma bei den Traditionellen 2021 2,4 %, 2022 2,8 % (ohne 2,0 und 1,8), Otzma eigene Stärke 2022 1,9 %, 2026 2,2 %, Likud 2022 Mitte 28,5, 11 außerhalb des Bands. FM und Bühne helfen jetzt ein wenig, weil es den Flügel gibt, der Sprung bleibt aus (FP).
 
 Standard für A. Start 4 und 1,5 % (Likud bleibt im Band), FM und Bühne bleiben Vorschläge hinter ihren Schaltern.
+
+Messung v356 (neuer Standard, v346 plus 269 mit 4 und 1,5 % und 270), ohne fremde Last. Dauer 1039 s (v346 966 s unter Last), Ergebnisse gleich v354, 11 außerhalb des Bands (2019a, 2019b, 2021, 2022, 2026 arabisch, 2019a, 2019b, 2022 haredim, 2019a, 2019b, 2020 likud), Likud Mitte 2022 30,0, 2026 27,0, Regierung ohne Likud 8, Rotation 5. Die Rechenzeit steigt um etwa 7 %, weil die Traditionellen jetzt vier Flügel haben und das Wählermodell für alle Gruppen mit der größten Zahl rechnet. Gemessen ist das Wählermodell selbst schnell (16 ms je Rechnung), ein Umbau dort brächte wenig, die Dauer liegt unter 1200 s.
 
 ## Nachtrag 4, Punkt B, kleine Ministerien (271, Paket hinter KT_AN=kleine_ministerien)
 
