@@ -79,12 +79,12 @@ Befund. Die Bindung ist gesetzt (nach der Wahl 2015 aus den Sitzen), die Kosten 
 | 272 (FT) angeklagter Egoist nicht als Juniorpartner | 21, 41, 178, 216 Abzug der Partner unter einem angeklagten Verhandler, 191 Ankündigung | kein Doppel, die alten Regeln gelten für Partner unter einem angeklagten Kopf, 272 für den angeklagten Chef als Partner |
 | 274 (FI) Ressort verloren wie gebrochene Zusage | 241 (Übergangen in der Nachverhandlung, +30 mal Typ, wer sein Amt verliert) | kein Doppel, aber gestapelt. Wer in der Nachverhandlung sein Ressort verliert, bekommt beides, 30 mal Typ als übergangen und 60 als gebrochene Zusage. So gemessen in v340, aber im Bericht v33 nicht genannt |
 | 275 (FM) Unruhen auf die Stimmung | 70 (gemessen ohne Änderung), Lage der Regionen (lage_reize) bei Unruhen | kein Doppel, Unruhen wirkten bisher nur auf Lage, Diskriminierung und Verhältnis |
-| 276 (FD) Nationalstaatsgesetz Kerninteresse arabisch | 54, 63 (Empörung der arabischen Bürger 2018 nach den Auslösern des Docs) | kein Doppel, das Wählermodell kennt das Gesetz schon als verhasst, 276 gilt für die Parteien |
+| 276 (FD) Nationalstaatsgesetz Kerninteresse arabisch | 8 und 17 (Empörung der arabischen Bürger 2018 nach den Auslösern des Docs) | kein Doppel, das Wählermodell kennt das Gesetz schon als verhasst, 276 gilt für die Parteien |
 | 277 (FU) Bindung auf der Liste | Entscheidung vom 6. Dezember, Schalter liste_alle | Fortsetzung, kein Doppel |
 | FH Streit (aus) | 148 Streit um die Richtung, Verdruss beim Zerfall einer Liste | kein Doppel, 148 löst Abspaltungen aus, der Verdruss gilt nur für Listen |
 | 262, 263, 268, 270 | Berichtigungen und Eichung bestehender Regeln | kein Doppel |
 
-Fehler von mir. Im Bericht v33 stand, das Doc kenne die Regel gegen Überläufer nicht. 115 war gebaut, ich hatte nur nach dem Gesetz und nicht nach dem Inhalt gesucht.
+Berichtigung zu Bericht v33. Dort stand, das Doc kenne die Regel gegen Überläufer nicht, das war falsch (115).
 
 ## Fragen an Pascal
 
