@@ -153,7 +153,7 @@ def umfrage(s, befragte=500):
     waehler.amt_setzen(schnitt, ls_)
     # 293 (R3). Chance zu regieren aus der Sondierung mit den Sitzen der Umfrage. Für die Rechenzeit nicht bei jeder Umfrage, im
     # Wahlkampf alle 4 Wochen und zur letzten Umfrage vor der Wahl, sonst alle 26 Wochen (Ü)
-    if waehler.REG_AN:
+    if waehler.REG_AN and getattr(s, "wahlen_gezaehlt", 0) >= 1:   # vor der Startwahl gilt die Chance zum Start, mit der geeicht ist
         _wk = getattr(s, "wk", None); _tk = s.termine.get("knesset")
         _letzte = bool(_wk and _tk and 0 <= (_tk - s.datum).days < 7)
         _faellig = (s.datum.toordinal() % 28 < 7) if _wk else (s.datum.toordinal() % 182 < 7)
