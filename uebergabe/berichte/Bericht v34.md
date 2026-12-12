@@ -319,6 +319,8 @@ Befund v372. Die vier arabischen Parteien treten in allen 36 Läufen bei jeder W
 | Kopf verlangt Plätze (FAA) | KT_AN=kopf_fordert | Ta'al bekommt 3 bis 4 Plätze von Hadash, Liste hält | v385 |
 | Chance im Patt (FAB) | KT_AN=patt_chance | Lauf 0, November 2019, Ra'am allein bei 1,6 % fast nie über der Hürde, Wert der Liste sinkt nur von 24,9 auf 24,3 | v386 |
 
+Messung v385 (FAA, Startwerte 0 bis 35, sonst Standard v374). 11 außerhalb des Bands (v374 10), arabische Sitze unverändert (Mitte 14 bis 15), die Viererliste bricht in 2 Läufen, nie 2019. Ta'al 2019 32 % der vier. Likud wie v374 (Partei Regev). Dauer 1464 s, 78,8 s je Lauf, 7,4 Wahlen, 10,6 s je Wahl. FAA folgt dem Doc und ändert am Band nichts, Vorschlag bleibt ja als Berichtigung, für den Bruch 2019 reicht es nicht.
+
 Kritisch zu FAB. Der Wert der Liste für Ra'am besteht fast ganz aus der Hürde (Sitze 24,9, alles andere 0). Echt lag Ra'am im Februar 2021 in Umfragen oft unter der Hürde und ging trotzdem. Ob die Regel 2021 greift, hängt daran, ob Ra'am im Spiel dann nahe der Hürde liegt. Echt 2019a hatte Ra'am mit Balad 3,3 %, im Spiel hat Ra'am allein Ende 2019 rund 1,6 %.
 
 Haredim (Vorbereitung). Sitze im Median je Jahr (v374, v382). Shas 2019 7, 2020 8 bis 8,5, 2022 8 bis 8,75 (echt 8, 9, 11). UTJ 2015 bis 2022 durchgehend 6, 2022 in v382 7 (echt 2019 8, 2020 bis 2022 7). Die Lücke beim Band Haredim liegt also vor allem bei UTJ. Lauf 0 (Standard), UTJ im Land 5,04 % 2016, 5,19 % 2019, 5,41 % 2020, echt 5,03 % 2015 und 5,78 % April 2019. Ursache noch nicht gesucht (Erstwähler, Beteiligung oder Abfluss), kommt nach Arabisch und Likud.
