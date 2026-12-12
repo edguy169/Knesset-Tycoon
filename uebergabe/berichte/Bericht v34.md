@@ -86,6 +86,37 @@ Befund. Die Bindung ist gesetzt (nach der Wahl 2015 aus den Sitzen), die Kosten 
 
 Berichtigung zu Bericht v33. Dort stand, das Doc kenne die Regel gegen Überläufer nicht, das war falsch (115).
 
+## Schritt 2, A Otzma (FP, Problemliste 17, 60)
+
+### a. Ben-Gvir als Kandidat
+
+Stand v369. Otzma eigene Stärke 2022 1,7 % (echt um 5 %), Traditionelle für die Liste mit Otzma 2021 3,9 % (echt um 4 %), 2022 im Median 0 (echt um 14 %). Ben-Gvir wird in 20 von 36 Läufen Chef von Otzma, meist 2019 und 2020 (Ausschluss nach 7A trifft Marzel).
+
+Spur Lauf 16 (Stand ohne 273, werkzeug bengvir_kand.py). Ben-Gvir wird im April 2021 Chef, seine Bekanntheit bleibt bei 30, sein Ansehen bei 48 bis 50. Ohne Amt und Sitze wächst er nach dem Doc nicht (Grenze nach den Sitzen der Partei). Die Bühne (KT_AN=tribun_buehne) greift nur bei Unruhen oder Lage im Mittel ab 50, in diesem Lauf gab es 2019 bis 2022 keins von beiden.
+
+Warum er nicht zieht. Der Kandidat wirkt mit 1,0 mal (Ansehen minus 50) durch 50 mal Bekanntheit durch 100, mal Gewicht der Gruppe (pragmatisch 1, prinzipientreu 0,5, kompromisslos 0,25), dazu das Ansehen je Milieu über das Verhältnis (+10 je Stufe, Nationalreligiöse zu Traditionellen +1). Bei den Traditionellen also (59 − 50) durch 50 mal 0,30, rund +0,05. Tibi bei den arabischen Bürgern liegt im eigenen Milieu bei (65 + 20 − 50) durch 50 mal 0,8, rund +0,56. Echt wurde Ben-Gvir binnen eines Jahres der beliebteste Politiker der radikalen Rechten, vor allem durch seinen Widerstand gegen Ra'am in der Regierung (Al-Monitor, Juli 2022), Wähler von Religiöser Zionismus zogen ihn Smotrich vor (Kanal 13, Juli 2022). Im Spiel fehlt beides, die Bekanntheit wächst nicht und das Ansehen bleibt bei 50.
+
+Messungen eingereiht, v374 (Stand ohne 273) und v375 (dazu KT_AN=tribun_buehne), mit Ben-Gvir je Halbjahr (bengvir_halbjahr).
+
+### b. Zwei Anlässe
+
+Regierung mit einer arabischen Partei. In 72 Läufen (v369, v370) sitzt nie eine arabische Partei in einer Regierung. Der Anlass entsteht also gar nicht, das gehört zu Ra'am 2021 im Patt (Schritt 6).
+
+Wie das Doc ihn wirken lässt, wenn er entsteht. Gegenreaktion, Zeile „verhasste Partei kommt in die Regierung“, Empörung (Beteiligung) und Ärger 7,5 gegen die Regierung (Anteile). Nicht als Stimmung auf Nation. Das Doc nennt Ra'am 2021 für die rechten Milieus als Beispiel. Nach der Formel des Docs (ab 100 Punkten außerhalb der Spanne steigend bis 30 bei 140, S) gibt Ra'am aber nur bei den Nationalreligiösen 18,8, bei Traditionellen und Säkularer Peripherie 0 (90 Punkte außerhalb), bei den Russischsprachigen 0 (80). Widerspruch im Doc zwischen Beispiel und Formel.
+
+| Partei kommt in die Regierung | Milieu | außerhalb | Stärke Doc (100 bis 140) | Vorschlag (60 bis 150) |
+| --- | --- | --- | --- | --- |
+| Ra'am | Traditionelle, Säkulare Peripherie | 90 | 0 | 10 |
+| Ra'am | Russischsprachige | 80 | 0 | 6,7 |
+| Ra'am | Nationalreligiöse | 125 | 18,8 | 21,7 |
+| Otzma | Arabische Bürger | 150 | 30 | 30 |
+| Bennett (Person) bzw. Jüdisches Heim | Arabische Bürger | 130 | 22,5 | 23,3 |
+| Likud | Arabische Bürger | 115 | 11,3 | 18,3 |
+
+Mit 60 bis 150 löst Ra'am bei den rechten Milieus aus, Bennett bleibt schwächer als Ben-Gvir (23 gegen 30), wie im Doc. Werte S, zum Eichen über KT_VERHASST_AB und KT_VERHASST_VOLL gebaut, Standard unverändert, Messung folgt. Ein Likud, der nach einer Zeit in der Opposition neu in die Regierung kommt, löst bei den arabischen Bürgern dann 18 statt 11 aus.
+
+Bruch des Versprechens (Yamina 2022). Das Doc lässt ihn bewusst ohne eigene Regel, angekündigte Linien gibt es nicht, die Wirkung kommt aus dem Ärger der Wähler über Partner („der Gantz 2020 und Bennett 2021 getroffen hat“). Der Ärger über Koalitionen ist gebaut (milieus.koalitionsaerger, 0,07 je Stufe Abneigung je Partner). Mit Ra'am, Yesh Atid, Meretz und der Arbeitspartei als Partnern wären es für Wähler von Bennett aus den rechten Milieus mehrere Stufen je Partner. Da die Regierung im Spiel nie entsteht, wird Yamina dafür auch nie bestraft. Kein Widerspruch zum Doc, der Anlass fehlt.
+
 ## Fragen an Pascal
 
 | Nr | Frage | Worum es im Spiel geht | Vorschlag |
