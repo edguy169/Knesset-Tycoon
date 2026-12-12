@@ -37,7 +37,9 @@ Feste Tests auf s389 grün (12). v389 brach in 7 von 36 Läufen ab, ein durch de
 | Vereinte Liste bricht | 2 Läufe | 4 Läufe |
 | Dauer, je Lauf, je Wahl | 1387 s, 74,2 s, 10,5 s | 1682 s, 82,4 s, 9,9 s |
 
-Befund. Kein Absurdes durch die fünf Entscheidungen. Die Dauer steigt mit der Zahl der Wahlen (8,3 statt 7,1), je Wahl gleich. Der Likud-Einbruch durch die Partei Regev bleibt, solange B aus ist. Warum es mehr Wahlen gibt, prüfe ich mit der Gegenprobe v390.
+Gegenprobe v390 (Startwerte 100 bis 135) gegen v380 (Stand v374). 12 außerhalb des Bands wie v380, Wahlen je Lauf 7,72 wie v380 (7,72), Regierungsbildung ohne Ergebnis 3,8 je Lauf (v380 4,0). Die zusätzlichen Wahlen in v389b sind also Streuung der Startwerte. Levy tritt in 72 Läufen nie vor einer Wahl aus. FF wirkt, Hotovely geht in 10 Läufen (v374 22, v380 25), Levin in 5 bis 7 (vorher 9). Kommunalwahl im Krieg verschoben in 8 Läufen. Dauer 1434 s, 78,1 s je Lauf, 10,1 s je Wahl.
+
+Befund. Kein Absurdes durch die fünf Entscheidungen, sie bleiben im Standard. Die Dauer folgt der Zahl der Wahlen, je Wahl gleich. Der Likud-Einbruch durch die Partei Regev bleibt, solange B aus ist.
 
 ### FJ Spur Levy (Lauf 1, YB tritt am 25. April 2016 bei, Stand s389)
 
