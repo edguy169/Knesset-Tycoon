@@ -266,6 +266,16 @@ BEZIRK = {"Haifa": (["Haifa", "Restregion Haifa"], (2016, 3)), "Nord": (["Nazare
           "Tel Aviv": (["Tel Aviv-Jaffa", "Bnei Brak", "Restregion Tel Aviv"], (2018, 11)), "Judäa und Samaria": (["Westjordanland"], (2019, 10))}
 STAEDTE = list(STADT)
 
+# Folgeauftrag zu v33, Punkt C (Entscheidung von Pascal). Zwei Modi der Kommunalwahlen. Realistisch (Standard, Grundlage aller Messungen),
+# gewählt wird nur in den 10 Großstädten, alle am selben Tag wie echt, Oktober 2018, dann alle fünf Jahre (die letzte vor dem Start war
+# im Oktober 2013). Keine Regionalräte, kein Vorsitz eines Regionalrats, keine Koalitionsrunden in den Restregionen. Die 17 Regionen
+# bleiben für Wähler, Kennzahlen, Wahlkampf, Sicherheitslage und Wohnpreise. Arcade ist der bisherige Stand mit Regionalräten und
+# gestaffelten Terminen nach Bezirk (KT_KOMMUNAL=arcade). Die Auswahl gehört auf den Bildschirm zum Spielstart
+MODUS = "arcade" if (os.environ.get("KT_KOMMUNAL") or "").strip().lower() == "arcade" else "realistisch"
+REALISTISCH = MODUS == "realistisch"
+TERMIN_REAL = datetime.date(2018, 10, 30)   # echter Wahltag 2018 (Dienstag, 30. Oktober 2018)
+if REALISTISCH: BEZIRK = {"Großstädte": (list(STADT), (2018, 10))}
+
 START_KOAL = {"Jerusalem": ("Likud", "Kulanu", "UTJ"), "Tel Aviv-Jaffa": ("Yesh Atid", "Kulanu", "Meretz"), "Bnei Brak": ("UTJ",),
     "Rischon LeZion": ("Kulanu", "Awoda", "Shas"), "Petach Tikwa": ("Kulanu", "Likud", "Yesh Atid"), "Netanja": ("Likud", "Shas"),
     "Haifa": ("Yesh Atid", "Likud", "Awoda", "Yisrael Beiteinu"), "Nazareth": ("Ra'am", "Hadash"),
@@ -312,7 +322,8 @@ def _termin(j, m):
 def neu(s):
     rest = json.load(open(os.path.join(os.path.dirname(__file__), "..", "daten", "rest_start.json"), encoding="utf-8"))
     s.raete = {k: dict(v[0]) for k, v in STADT.items()}
-    for k, v in rest.items(): s.raete["Westjordanland" if k == "Judäa und Samaria" else k] = dict(v)
+    if not REALISTISCH:   # Punkt C, Regionalräte nur im Modus Arcade
+        for k, v in rest.items(): s.raete["Westjordanland" if k == "Judäa und Samaria" else k] = dict(v)
     s.buergermeister = {}
     for p in json.load(open(os.path.join(os.path.dirname(__file__), "..", "daten", "personen2015.json"), encoding="utf-8")):
         if "ürgermeister" in str(p[2]):
@@ -334,18 +345,18 @@ def neu(s):
                  amt="Vize-Bürgermeister" if r in STAEDTE else "Vorsitz Regionalrat", chef=False, max_bek=bek, groll_partei={},
                  groll_person={}, fraktion=_PO.FRAKTION_DER_PARTEI.get(partei), lebenslauf=[], ausreisser_nie=True)
         q.setdefault("ruhe", float(bel)); q.setdefault("abnutzung", 0.0); s.politiker.append(q)
-    for b, (regs, (j, m)) in BEZIRK.items(): s.termine["kommunal " + b] = _termin(j, m)
+    for b, (regs, (j, m)) in BEZIRK.items(): s.termine["kommunal " + b] = TERMIN_REAL if REALISTISCH else _termin(j, m)
     # v338 (Lücke 240, Doc Startsitze der Stadträte und Regionalräte) gemeinsame Listen von 2013 starten als Fraktion, die letzte
     # Wahl gilt am fiktiven Termin fünf Jahre vor dem ersten im Spiel, so zählt der kommunale Verdruss schon bei der ersten Wahl
     s.kommunal_listen = {r: [list(f) for f in STADT[r][1]] for r in STADT}
-    s.kommunal_listen.update({r: [list(f) for f in fl] for r, fl in START_FRAKTIONEN_REST.items()})
+    s.kommunal_listen.update({r: [list(f) for f in fl] for r, fl in START_FRAKTIONEN_REST.items() if r in s.raete})
     s.kommunal_letzte = {}
     for b, (regs, _) in BEZIRK.items():
         t = s.termine["kommunal " + b]
         for r in regs:
             if r not in s.raete: continue
             koal = s.ratskoalition.get(r) or ()
-            s.kommunal_letzte[r] = (datetime.date(t.year - 5, t.month, t.day), {p for p, n in s.raete[r].items() if n and p not in koal})
+            s.kommunal_letzte[r] = (datetime.date(2013, 10, 22) if REALISTISCH else datetime.date(t.year - 5, t.month, t.day), {p for p, n in s.raete[r].items() if n and p not in koal})   # Punkt C, echte Wahl 22. Oktober 2013
 
 # v338 (Lücke 52) Faktor der Beteiligung je Milieu bei Kommunalwahlen (S): arabische Bürger wählen in ihren Gemeinden eher,
 # das Säkulare Zentrum seltener als bei der Knesset

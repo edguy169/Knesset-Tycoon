@@ -3374,3 +3374,31 @@ Zu 269. Die Abweichung vom Auftrag ist bestätigt, radikale Flügel liegen in Pu
 Abschnitt Personal, Aussicht, und Abschnitt Neuwahl, Gewinn durch die Neuwahl. Statt „Sitzanteil an 61 mal das Gesamtgewicht von 20“ jetzt „Sitzanteil an 61 mal das Gesamtgewicht der Ressorts (20, mit den kleinen Ministerien 23)“. Wo der Code die Aussicht als Zahl der Ämter für den Vergleich mit dem Rang braucht, rechnet er mit der Zahl der Ressorts (10, mit den kleinen Ministerien 16), wie bisher mit 10 (Gesamtgewicht durch 2 im Schnitt).
 
 Warum. Code und Doc nahmen an sieben Stellen feste 20 bzw. 10 (block3 Spitze und Kandidat, koalition Neuwahl, parteien Aufstieg, politiker Aussicht dreimal und Übergangen). Mit den kleinen Ministerien passten sie nicht mehr zur Verteilung (Topf 23 plus Amt 4). Jetzt an einer Stelle (abgeleitet ges_gewicht, n_ressorts). Ohne kleine Ministerien geprüft, Lauf 5 bis 2018 gleicher Verlauf. Die Ratsposten in den Städten (Vize-Posten mit Gewicht 20) sind davon nicht berührt.
+
+## 281 Kommunalwahlen in zwei Modi, Realistisch (Standard) und Arcade (Folgeauftrag zu Bericht v33, Punkt C, von Pascal entschieden, Schalter KT_KOMMUNAL=arcade)
+
+Abschnitt Kommunalwahlen und Regionen, Tabelle, Zeile Termin. Neuer Text „Zwei Modi, Auswahl beim Spielstart. Realistisch (Standard, Grundlage aller Messungen), alle 10 Großstädte wählen am selben Tag wie echt, alle 5 Jahre im Oktober, erste Wahl im Spiel am 30. Oktober 2018, die letzte vor dem Start war am 22. Oktober 2013. Arcade, gestaffelt nach Bezirk, Großstädte und Restregion eines Bezirks zusammen (siehe Wahltermine der Bezirke, nur Arcade). Kommunalwahlen werden nie vorgezogen. Verschoben werden sie nur über das Gesetz Wahlen verschieben, wie die Knessetwahl.“ Die vorhandene Option „verteilt nach Bezirk oder an einem Tag“ (Arbeitsliste) geht in den beiden Modi auf.
+
+Gleicher Abschnitt, Zeilen Koalition und Posten in Stadtregierungen. Was über Restregionen gesagt wird (stärkste Partei führt, Vorsitz des Regionalrats), gilt nur im Modus Arcade, so kennzeichnen.
+
+Abschnitt Landesaufbau. Der Satz „17 Regionen decken das ganze Land ab …“ bleibt. Neu dahinter „Die 17 Regionen gelten in beiden Modi für Wähler, Kennzahlen, Wahlkampf, Sicherheitslage und Wohnpreise. Gewählt wird im Modus Realistisch nur in den 10 Großstädten, Regionalräte gibt es dort nicht.“ Tabelle Regionstyp, Zeile Restregion, Spalte Rat „zusammengefasster Regionalrat (nur Arcade, Spielvereinfachung, gibt es so in Israel nicht), im Modus Realistisch kein Rat, keine Wahl, keine Koalitionsrunde“. Satz „Die Regionen wählen gestaffelt nach Bezirk …“ wird „Im Modus Arcade wählen die Regionen gestaffelt nach Bezirk, Großstädte und Restregion eines Bezirks zusammen, im Modus Realistisch die Großstädte an einem Tag (siehe Kommunalwahlen).“
+
+Ratsgrößen, Tabelle. Die drei Zeilen der Restregionen (Gusch Dan und übrige, Judäa und Samaria, Jerusalemer Berge) mit „nur Arcade“ kennzeichnen.
+
+Wahltermine der Bezirke. Überschrift wird „Wahltermine der Bezirke (nur Arcade)“. Davor neu „Im Modus Realistisch wählen alle Großstädte am 30. Oktober 2018, dann alle 5 Jahre im Oktober. Echt wurde die Wahl vom Oktober 2023 wegen des Krieges auf den 27. Februar 2024 verschoben, im Spiel nur, wenn das Gesetz Wahlen verschieben beschlossen wird (siehe 282)“.
+
+Startsitze der Regionalräte. Überschrift wird „Startsitze der Regionalräte (nur Arcade)“.
+
+Startkoalitionen nach den Kommunalwahlen 2013. Die Zeilen der Restregionen und die Spalte „Vorsitz“ mit „nur Arcade“ kennzeichnen. Im Modus Realistisch gibt es die fiktiven Vorsitzenden der Regionalräte nicht.
+
+Regionales Personal. „Vorsitz des Regionalrats“ mit „(nur Arcade)“ kennzeichnen, Bürgermeister, Vize und unterlegener Spitzenkandidat wirken in beiden Modi in den Städten.
+
+Tab Bildschirme, Bildschirm zum Spielstart. Neue Zeile „Kommunalwahlen, Auswahl Realistisch (Standard, die Großstädte wählen an einem Tag wie echt) oder Arcade (zusätzlich Regionalräte in den Restregionen und gestaffelte Termine nach Bezirk)“.
+
+Warum. Entscheidung von Pascal, der zusammengefasste Regionalrat ist eine Spielvereinfachung, die es in Israel nicht gibt. Feste Tests und Verlaufstest laufen im Modus Realistisch. Gegenproben Startbild 2015 genau, Band nicht schlechter, Regionales Personal und Bürgermeister wirken weiter in den Städten. Gemessen siehe Bericht v34.
+
+## 282 Das Gesetz Wahlen verschieben verschiebt auch Kommunalwahlen (Folgeauftrag zu Bericht v33, Punkt C a, Dauer S wie bei der Knesset)
+
+Abschnitt Gesetze, Amt des Ministerpräsidenten, Gesetz Wahlen verschieben, Spalte Herkunft oder Wirkung. Anfügen „Wird es beschlossen, rücken die nächste Knessetwahl und jede Kommunalwahl, die im nächsten Jahr ansteht, um ein Jahr nach hinten (S).“
+
+Warum. Pascal will die Verschiebung von 2023 aus den vorhandenen Regeln, nicht als Datum. Die vorhandene Regel (Lücke 122) verschob nur die Knessetwahl. Befund, das Gesetz wird im Spiel nie beschlossen (v369, 36 Läufe, auch nicht nach dem Überfall), die Verschiebung von 2023 entsteht so nicht. Frage FY im Bericht v34.

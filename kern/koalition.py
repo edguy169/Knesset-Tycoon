@@ -388,6 +388,12 @@ def abstimmen(s):
         if g == "Wahlen verschieben" and GZ.A.G[g]["achsen"]["F"]["opts"][GZ.A.G[g]["achsen"]["F"]["start"]][0] == "ja" and s.termine.get("knesset"):
             # v338 (Lücke 122) die nächste Wahl rückt nach hinten, um ein Jahr (S, das Doc nennt keine Dauer)
             s.termine["knesset"] = s.termine["knesset"] + datetime.timedelta(days=365); s.melde(f"Die Knessetwahl wird auf {s.termine['knesset'].isoformat()} verschoben")
+        if g == "Wahlen verschieben" and GZ.A.G[g]["achsen"]["F"]["opts"][GZ.A.G[g]["achsen"]["F"]["start"]][0] == "ja":
+            # Folgeauftrag zu v33, Punkt C a. Das Gesetz verschiebt auch Kommunalwahlen, die im nächsten Jahr anstehen, um dieselbe Zeit
+            # (S wie bei der Knesset). Echt wurde die Kommunalwahl vom Oktober 2023 wegen des Krieges auf Februar 2024 verschoben
+            for k_, t_ in list(s.termine.items()):
+                if k_.startswith("kommunal ") and t_ and (t_ - s.datum).days <= 365:
+                    s.termine[k_] = t_ + datetime.timedelta(days=365); s.melde(f"Die Kommunalwahl ({k_[9:]}) wird auf {s.termine[k_].isoformat()} verschoben")
         if g == "Cannabis" and d < 0: s.cannabis_ab = s.datum + datetime.timedelta(days=270)   # v338 (Lücke 77) Richtung legal
         s._d = d; _n = len(s.reize); s._beschluss_aerger = {}; milieus.beschluss(s, g, vorher)
         # v338 (Lücke 50) die einbringende Partei bekommt bei Freude ein Viertel zusätzlich
