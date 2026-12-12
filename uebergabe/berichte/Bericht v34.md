@@ -184,6 +184,10 @@ Ergebnis v374 (Standard) gegen v375 (Bühne an), Ben-Gvir je Halbjahr im Median 
 
 Befund. Die Bühne bringt Bekanntheit (+8), aber sein Ansehen liegt im Mittel bei 45, unter 50. Mit mehr Bekanntheit wird sein Abzug als Kandidat überall größer, nur bei den Traditionellen hebt das Verhältnis (+10 je Stufe) ihn knapp über 50. Deshalb zieht er trotz Bühne nicht. Eichen ohne neuen Mechanismus heißt hier die Regel FV (Milieu-Verhältnisse beim Volkstribun anderthalbfach, Doc), sie hebt ihn bei den Traditionellen von 59 auf 64. Messung v376 (Bühne und FV). Hilft das nicht, bleibt als Wert nur sein Startansehen (45, S), das ich ohne Beleg nicht ändere.
 
+Ergebnis v376 (Bühne und FV). Bekanntheit Juni 2022 42, Ansehen 46, Chef von Otzma in 20 Läufen. Traditionelle für die Liste mit Otzma 2021 1,9 %, 2022 3,8 %, eigene Stärke 2022 1,2 %, Sitze der Liste 2022 5,9. 8 außerhalb des Bands (im Rauschen), Dauer 1828 s, 89,8 s je Lauf, 7,9 Wahlen, 11,3 s je Wahl.
+
+Befund A. Mit dem vorhandenen Mechanismus kommt Otzma nicht hoch, auch mit Bühne und FV nicht. Was echt den Sprung brachte (Widerstand gegen Ra'am in der Regierung, Al-Monitor Juli 2022), entsteht im Spiel nicht, weil nie eine arabische Partei in eine Regierung kommt. A hängt damit an Schritt 6 (FAB, v386). Bühne und FV nicht in den Standard, beide ohne messbare Wirkung auf die Gegenproben.
+
 ### b. Zwei Anlässe
 
 Regierung mit einer arabischen Partei. In 72 Läufen (v369, v370) sitzt nie eine arabische Partei in einer Regierung. Der Anlass entsteht also gar nicht, das gehört zu Ra'am 2021 im Patt (Schritt 6).
