@@ -537,6 +537,20 @@ Befund. Die rote Linie unter einem angeklagten Verhandler (218) wirkt, die Einhe
 
 Vorschlag (Frage FT, gebaut hinter KT_AN=anklage_junior). Ein Egoist unter Anklage geht nicht als Juniorpartner, außer er bekommt die Rotation zuerst. Spur Lauf 11 damit, nach der Wahl im November 2019 keine Regierung, weitere Wahlen im Juni und Dezember 2020. Messung v362 eingereiht.
 
+Messung v362 (Standard v356 plus KT_AN=anklage_junior), ohne fremde Last
+
+| Wert | v356 | v362 | echt |
+| --- | --- | --- | --- |
+| Dauer | 1039 s | 1182 s | unter 1200 |
+| nicht im Band | 11 | 11 | |
+| erste Bildung nach der ersten Wahl ab 2019 unter Anklage, Einheit / keine / rechts | 10 / 4 / 9 | 5 / 13 / 5 | keine |
+| Läufe mit 4 Wahlen 2019 bis 2021 | 2 | 8 | 4 Wahlen |
+| Wahlen 2015 bis 2026, Median | 5 | 6 | 7 |
+| Regierung ohne Likud | 8 | 5 | 2021 |
+| Rotation | | 6 | |
+
+Befund. Das Patt entsteht jetzt, wenn Netanyahu an der ersten Wahl ab 2019 unter Anklage steht (13 statt 4 Läufe ohne Regierung). Ohne Anklage bleibt es aus, weil die Anklage zufällig kommt (Doc Skandale). Die Dauer steigt mit den Wahlen (mehr Wahlen kosten Wählermodell und Bildung), bleibt unter 1200. Außerhalb des Bands 2019a, 2019b und 2022 haredim, 2019a, 2019b und 2020 likud, arabisch in 5 Wahlen. Empfehlung, FT in den Standard, feste Tests folgen, wenn die Kette frei ist.
+
 ## Fragen an Pascal
 
 | Nr | Frage | Worum es im Spiel geht | Vorschlag |
@@ -558,5 +572,5 @@ Vorschlag (Frage FT, gebaut hinter KT_AN=anklage_junior). Ein Egoist unter Ankla
 | FG | Woran soll Kulanu bis April 2019 auf 4 Sitze fallen? | Haftung und Ministerbilanz sind nach dem Doc klein, die Wähler finden bei Gantz kein Kerninteresse der Peripherie | beantwortet (Nachtrag 3), siehe 265. Berichtigung, Religion −50 lag nicht außerhalb der Spanne der Peripherie (−60 bis −10), es fehlen Nation und Freiheit |
 | FH | Soll innerer Streit Wähler kosten (Problemliste 52)? | Doc kennt nur den Verdruss beim Zerfall einer Liste, Belege zeigen deutliche Verluste geteilter Parteien | Wert Streit je Partei wie in Punkt E c, erst bauen, wenn der Likud nicht mehr zu viele Leute verliert |
 | FU | Sollen Partner einer gemeinsamen Liste nach einer Wahl gleich gebunden werden (Ziel des stärksten Partners)? | die Bindung folgt dem Partner, den der Wähler auf der Liste nimmt, so bleibt jeder Partner auf seinem Startanteil, Ta'al mit dem kleinsten (1,46 %) wächst trotz Tibi nicht, ein Streit um Plätze entsteht nie | ja, wie die Startbindung im Doc (gebaut hinter KT_AN=liste_gleich, Messung v363) |
-| FT | Soll ein Egoist unter Anklage als Juniorpartner eintreten können? | im Spiel geht der Likud mit dem angeklagten Netanyahu als Juniorpartner unter Gantz (7 von 10 Ressorts), dann gibt es kein Patt. Nach der Deri-Regel hätte Netanyahu dort kein Amt | nein, nur mit der Rotation zuerst (gebaut hinter KT_AN=anklage_junior, Messung v362) |
+| FT | Soll ein Egoist unter Anklage als Juniorpartner eintreten können? | im Spiel geht der Likud mit dem angeklagten Netanyahu als Juniorpartner unter Gantz (7 von 10 Ressorts), dann gibt es kein Patt. Nach der Deri-Regel hätte Netanyahu dort kein Amt | nein, nur mit der Rotation zuerst (gebaut hinter KT_AN=anklage_junior). v362, keine Regierung nach der ersten Wahl unter Anklage in 13 statt 4 Läufen, 4 Wahlen 2019 bis 2021 in 8 statt 2, Band gleich, 1182 s |
 | FF | Levin und Hotovely auf prinzipientreu? | Beide sind kompromisslos in den Daten, ohne Beleg für einen Austritt oder eine Abstimmung gegen die Partei | Ja |
