@@ -3331,7 +3331,7 @@ Abschnitt Skandale (Schritt 9d), Tabelle der Stufen, Zeile Anklage. Anfügen „
 
 Warum. Im Spiel trat der Likud mit dem angeklagten Netanyahu als Chef in 8 von 19 Läufen nach der ersten Wahl ab 2019 als Juniorpartner unter Gantz ein (7 von 10 Ressorts, Summe des Likud 98 bis 159 über der Grenze −15, Spur Lauf 11, uebergabe/diag/einheit_spur.py). Echt trat der Likud keiner Regierung Gantz bei, die Einheitsregierung im Mai 2020 begann mit Netanyahu. Gemessen v362 gegen v356, ohne Regierung nach der ersten Wahl unter Anklage 13 statt 4 Läufe, 4 Wahlen 2019 bis 2021 in 8 statt 2 Läufen, Band gleich (11), Dauer 1182 s.
 
-## 273 Gesetz gegen Überläufer (Frage FE, von Pascal am 12. Dezember 2026 entschieden, Standard, Messschalter KT_AUS=ueberlaeufer)
+## 273 Gesetz gegen Überläufer (ZURÜCKGENOMMEN am 12. Dezember 2026, Nachtrag 1 zum Folgeauftrag zu Bericht v33. Die Regel gibt es schon als 115, „Wechsel zwischen den Wahlen nach echtem Recht“, 115 gilt. Der Text unten gilt nicht)
 
 Abschnitt Politiker, Wechsel und Abwerben. Anfügen „Gesetz gegen Überläufer (seit 1991, Grundgesetz Knesset 6A, Grundgesetz Regierung 6). Wer allein eine Fraktion mit Sitzen verlässt, nicht mit einem Drittel der Fraktion, kann in dieser Legislatur nicht Minister werden und bei der nächsten Wahl nicht auf der Liste einer Partei antreten, die in der Knesset sitzt. Im Spiel genähert, weil es keine einzelnen Abgeordneten kennt. Ein Mitglied einer Partei mit Sitzen wird nicht von einer anderen Partei mit Sitzen abgeworben und wechselt nicht zu ihr, es bleibt, tritt aus oder gründet eine eigene Partei. Abspaltungen mit Fraktion sind nicht berührt“.
 
