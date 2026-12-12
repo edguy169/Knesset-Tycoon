@@ -159,6 +159,7 @@ _THEMA_VA = "thema_vorauswahl" not in (os.environ.get("KT_AUS") or "").split(","
 _RAT_FLUEGEL_AUS = "rat_fluegel" in (os.environ.get("KT_AUS") or "").split(",")   # Laufzeit, einmal gelesen
 def _rat_nach_fluegel(D, m):
     return m in RAT_FLUEGEL and len(D["fluegel"].get(m, [])) > 1 and not _RAT_FLUEGEL_AUS
+TRIBUNE = set()   # Frage FV, Namen der Volkstribune als Chef (Ansehen als Kandidat je Milieu anderthalbfach über das Verhältnis)
 REL_FAKTOR = {}   # v338 (Lücke 67) Partei -> Faktor der Milieu-Verhältnisse (Volkstribun als Chef 1,5)   # v338 (Lücke 68) Parteien mit religiösem Rat, vom Spiel gepflegt
 ZIELMILIEUS = {"Likud": ["Säkulare Peripherie", "Traditionelle"], "Awoda": ["Säkulares Zentrum", "Säkulare Peripherie"],
     "Hatnua": ["Säkulares Zentrum"], "Hadash": ["Arabische Bürger"], "Ra'am": ["Arabische Bürger"], "Balad": ["Arabische Bürger"],
@@ -379,7 +380,7 @@ class Modell:
                 for l, L in enumerate(LN):
                     nm, bek, bel, km = D.get("kandidaten", {}).get(L, KANDIDATEN[L])
                     chef = 0.0 if (m in P.get("ohne_chef", []) and L in LISTEN_MILIEU.get(m, [])) else 1.0
-                    if P.get("bel_rel") and km and km in REL_MIL.get(m, {}): bel = bel + P["bel_rel"] * _rel_kand(m, km)   # v337 (56), 227
+                    if P.get("bel_rel") and km and km in REL_MIL.get(m, {}): bel = bel + P["bel_rel"] * _rel_kand(m, km) * (1.5 if nm in TRIBUNE else 1.0)   # v337 (56), 227, FV
                     if BEL_OFF and nm in BEL_OFF: bel = bel + BEL_OFF[nm].get(m, 0.0)   # 230
                     cand[g, l] = cw[g] * (chef * P["eta"] * (bel - 50) / 50 * bek / 100 + P["zeta"] * (1.0 if km == m else _lage(m, L)) + (P.get("xi", 0.0) * bek / 100 if (P.get("xi_spitze") and km == m) else 0.0)
                                           + (P.get("xi", 0.0) if L in LISTEN_MILIEU.get(m, []) else 0.0))
@@ -399,7 +400,7 @@ class Modell:
                 if not k: continue
                 nm, bek, bel0, km = k
                 for g, (m, a) in enumerate(GRUPPEN):
-                    bel = bel0 + (P.get("bel_rel", 0.0) * _rel_kand(m, km) if P.get("bel_rel") and km in REL_MIL.get(m, {}) else 0.0)
+                    bel = bel0 + (P.get("bel_rel", 0.0) * _rel_kand(m, km) * (1.5 if nm in TRIBUNE else 1.0) if P.get("bel_rel") and km in REL_MIL.get(m, {}) else 0.0)   # FV
                     if BEL_OFF and nm in BEL_OFF: bel = bel + BEL_OFF[nm].get(m, 0.0)   # 230
                     eig = cw[g] * (P["eta"] * (bel - 50) / 50 * bek / 100 + (P["zeta"] if km == m else 0.0))
                     cand_p[g, j] = eig - cand[g, P_LISTE[j]]

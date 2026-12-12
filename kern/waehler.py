@@ -917,6 +917,13 @@ def chefs_setzen(s, start=False):
     for p_ in PARTEIEN:
         c_ = _PO.chef(s, p_)
         if c_ and c_["typ"] == "Volkstribun": _mm.REL_FAKTOR[p_] = 1.5
+    # Frage FV (Folgeauftrag zu v33, Punkt A a, Vorschlag hinter KT_AN=tribun_kand). Das Doc sagt beim Volkstribun „Milieu-Verhältnisse
+    # wirken bei ihm anderthalbfach“, der Code wendet das nur auf seine Partei an. Hier auch auf sein Ansehen als Kandidat je Milieu
+    _mm.TRIBUNE.clear()
+    if "tribun_kand" in (os.environ.get("KT_AN") or "").split(","):
+        for p_ in PARTEIEN:
+            c_ = _PO.chef(s, p_)
+            if c_ and c_["typ"] == "Volkstribun": _mm.TRIBUNE.add(c_["name"])
     from .politiker import chef
     for p in PARTEIEN:
         ch = chef(s, p)
