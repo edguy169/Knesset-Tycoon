@@ -502,6 +502,21 @@ Gegenprobe zum Teil erfüllt. Unter dem Likud geht der Regler in knapp 30 % der 
 
 Laufzeit. Je Lauf kostet das Paket etwa 9 s Rechenzeit mehr (64 gegen 55 s, gleich viele Wahlen). Profil Lauf 3, die Gesetze der Kultur rechnen die Größe der Milieus 122.000 mal. Umgebaut mit gleichem Ergebnis (einmal je Wochenrechnung der Haltungen, Lauf 5 bis Juni 2017 gleich). Haushalt, Rating und Wachstum standen nicht in den Ergebnissen, jetzt je Halbjahr (wirtschaft_halbjahr), Vergleich v364 (Paket) gegen v365 (Standard) eingereiht.
 
+Messung v364 (Paket wie v358, mit Umbau und Wirtschaft je Halbjahr) gegen v365 (Standard, gleiche Startwerte, Verlauf genau gleich v356), Mediane über 36 Läufe
+
+| Jahr | Wachstum Standard / Paket | Defizit Standard / Paket | Schuld Standard / Paket |
+| --- | --- | --- | --- |
+| 2016 | 3,1 / 3,1 | 1,9 / 1,9 | 65,0 / 64,9 |
+| 2018 | 3,5 / 3,5 | 1,6 / 2,2 | 64,5 / 65,6 |
+| 2020 | 2,6 / 2,4 | 1,9 / 2,3 | 63,7 / 65,3 |
+| 2022 | 2,4 / 2,3 | 2,3 / 2,6 | 63,9 / 66,5 |
+| 2026 | 2,1 / 1,9 | 3,4 / 3,6 | 70,4 / 72,3 |
+| Rating 2026 (häufigste) | AA 26, AA− 14, BBB 10 | AA 28, A+ 12, A 10 | |
+
+Gegenprobe erfüllt, gleiche Größenordnung. Das Paket gibt etwas mehr aus (Defizit 2018 bis 2022 um 0,3 bis 0,6 Punkte höher, Schuld 2026 um 2 Punkte), die neuen Budgets kommen dazu.
+
+Dauer. v364 1190 s (v358 1192 s). v365 ist der Standard mit genau dem Verlauf von v356, brauchte aber 1278 statt 1039 s, die Rechenzeit je Lauf stieg von 55 auf 68 s. Derselbe Code ist nicht langsamer (Lauf 0 bis 2019, alter und neuer Stand je 11,2 bis 11,5 s Rechenzeit, zweimal abwechselnd). Die Maschine schwankt also um etwa 20 %, Dauern verschiedener Zeitpunkte sind nur grob vergleichbar. Für die Grenze von 1200 s heißt das, das Paket liegt bei langsamer Maschine darüber.
+
 B2 geprüft. Mit dem Gasrahmen bei Energie fällt der Wert von Bau für den Likud von 9,0 auf 8,1, Inneres bleibt bei 3,0 (die Eingliederungshilfe ist dem Likud gleich, sie lag schon vorher nicht in seinem Wert). Bau bleibt damit vor Inneres, 47 ändert sich nicht. Die kleinen Ressorts haben für alle Parteien Werte von 0 bis 0,9 aus den neuen Budgets, keines steht vor einem großen Wunschressort. Yisrael Beiteinu bewertet Aliyah nach den Gesetzen mit 0 (die Eingliederungshilfe liegt für sie innerhalb der Toleranz), deshalb die Ausnahme von Pascal als eigene Zeile (gleich hinter ihren zwei ersten Wünschen).
 
 ## Punkt C, Listen, warum Ta'al nicht wächst (Problemliste 51, 57)
