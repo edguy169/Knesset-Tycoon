@@ -223,7 +223,7 @@ Zwei größte Listen bei den Wahlen 2019 bis 2020 (Median über alle Wahlen dies
 | v397 (R3 0,2) | 50 | |
 | v391 (B mit FX) | 54 | |
 
-Befund. R3 bringt 3 Sitze, B 7 (der Likud bricht nicht mehr ein). Es fehlen weiter 11 bis 20 Sitze, vor allem bei der zweiten großen Liste (Gantz, im Spiel 19 bis 26, echt 33 bis 35). Der Bonus für die Wahl des Regierungschefs (AMT_BETA 1,0) ist durch die feste Prüfung begrenzt, ab 1,1 fällt Meretz ohne Ausgangswert unter die Hürde (Kommentar im Code, Abtastung aus Folgeauftrag zu v9). Stärker bündeln lässt sich über diesen Wert also nicht. Was 2019 echt bündelte (Wahl für oder gegen Netanyahu, Blau-Weiß als Bündnis von drei Listen), ist eine eigene Frage, nicht gebaut. Frage FAL.
+Befund. R3 bringt 3 Sitze, B 7 (der Likud bricht nicht mehr ein). Es fehlen weiter 11 bis 20 Sitze, vor allem bei der zweiten großen Liste (Liste mit Gantz im Spiel 18,4 % der Stimmen bei der ersten Wahl 2019, mitte_2019.py auf v389b, echt Blau-Weiß 26,1 % im April 2019). Der Bonus für die Wahl des Regierungschefs (AMT_BETA 1,0) ist durch die feste Prüfung begrenzt, ab 1,1 fällt Meretz ohne Ausgangswert unter die Hürde (Kommentar im Code, Abtastung aus Folgeauftrag zu v9). Stärker bündeln lässt sich über diesen Wert also nicht. Was 2019 echt bündelte (Wahl für oder gegen Netanyahu, Blau-Weiß als Bündnis von drei Listen), ist eine eigene Frage, nicht gebaut. Frage FAL.
 
 ## Schritt 5, UTJ zu schwach (Diagnose, Lauf 0, Stand v389b, uebergabe/diag/utj_wachstum.py)
 
