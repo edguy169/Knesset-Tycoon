@@ -84,6 +84,17 @@ def bilden(seed, s=None):
         for f in _V.F:
             if _V.SITZE.get(f) and _V.HAUPT.get(f): _UM.vor_entscheidung(s, _V.HAUPT[f])   # v338 (Lücke 44) Rang 2 vor Verhandlungen
     _bewertung(s)
+    # Berichtigung (Folgeauftrag zu v33, Punkt B). Die Wunschressorts der Fraktionen im Verhandlungstest wurden beim Laden einmal
+    # gerechnet und nur für neue Fraktionen erneuert. Haltungen und Positionen ändern sich im Lauf (auch die Kulturförderung), die
+    # Rangfolge blieb die von 2015. Jetzt vor jeder Bildung neu aus den Gesetzen (Doc, Wunschressorts). Schalter KT_AUS=wr_frisch
+    if "wr_frisch" not in AUS_REG:
+        A = sys.modules["abgeleitet"]; A.wr_leeren()
+        for f_ in _V.F:
+            if _V.HAUPT.get(f_) in A.POS: _V.WR[f_] = A.wunschressorts(_V.HAUPT[f_]); _V.RANG[f_] = sorted(A.RESSORTS, key=lambda r: -_V.WR[f_][1][r])
+        # Ebenso Prioritäten und Bedingungen, Vorschlag hinter KT_AN=prio_frisch (Frage FW), sie standen bisher auch auf dem Stand von 2015
+        if "prio_frisch" in (_os.environ.get("KT_AN") or "").split(","):
+            for f_ in _V.F:
+                if _V.HAUPT.get(f_) in A.POS: _V.PRIO[f_] = A.prioritaeten(_V.HAUPT[f_]); _V.BED[f_] = _V.bedingung(f_); _V.BEDS[f_] = _V.bedingungen(f_)
     _V.MITGLIED_SITZE.clear()
     if s is not None:
         from . import finanzen as _FI; _V.MITGLIED_SITZE.update(_FI.partei_sitze(s))   # v338 (Abweichung 35)

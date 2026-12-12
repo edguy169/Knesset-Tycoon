@@ -226,14 +226,26 @@ def _verteilen_gew(kopf, partner, benannt):
     # Frage FQ gemessen (v359), zählt das Amt gegen den Anspruch des Kopfs, bekommen die Partner mehr und Yisrael Beiteinu tritt 2015
     # in 16 von 36 Läufen bei (echt nicht). Deshalb nur hinter Schalter KT_AN=klein_kopf, ohne ihn hat der Kopf das Amt als Vorsprung
     frei = [r for r in RESSORTS if r not in halter]
+    # Folgeauftrag zu v33, Punkt B a (Entscheidung von Pascal). Eine Partei nimmt kein Ressort, das ihr nichts wert ist, solange ein
+    # Partner in der Koalition es will (Wert aus den Gesetzen über 0). Wer so nichts findet, setzt diese Runde aus, die nächste Partei
+    # nach offenem Anspruch wählt. Findet keine Partei etwas, gilt die alte Regel. Schalter KT_AUS=klein_wert für den Vergleich
+    _wert = "klein_wert" not in (_os.environ.get("KT_AUS") or "").split(",")
+    _rel = "klein_relativ" in (_os.environ.get("KT_AN") or "").split(",")
     while frei:
-        f = max(combo, key=lambda x: (ziel[x] - got[x], SITZE[x]))
-        wahl = None
-        for r in wichtig(f):
-            if r not in frei: continue
-            if any(r in BEDS[g] and not schwester(g, f) for g in combo if g != f): continue
-            wahl = r; break
-        if wahl is None: wahl = frei[0]
+        wahl = None; f = None
+        for f_ in sorted(combo, key=lambda x: (-(ziel[x] - got[x]), -SITZE[x])):
+            for r in wichtig(f_):
+                if r not in frei: continue
+                if any(r in BEDS[g] and not schwester(g, f_) for g in combo if g != f_): continue
+                if _wert and WR[f_][1].get(r, 0.0) <= 0 and any(WR[g][1].get(r, 0.0) > 0 for g in combo if g != f_): continue
+                # Frage FX, Vorschlag hinter KT_AN=klein_relativ (S). Fast jede Partei mit Wunsch nach mehr Ausgaben hat an jedem Budget der
+                # kleinen Ministerien einen kleinen Wert (UTJ Kultur 0,6), die Regel oben greift so kaum. Relativ, sie nimmt es nicht, wenn
+                # ein Partner es mindestens doppelt so hoch wertet
+                if _rel and any(WR[g][1].get(r, 0.0) >= 2 * max(WR[f_][1].get(r, 0.0), 1e-9) and WR[g][1].get(r, 0.0) > 0 for g in combo if g != f_): continue
+                wahl = r; f = f_; break
+            if wahl is not None or not _wert: break
+        if wahl is None:
+            f = max(combo, key=lambda x: (ziel[x] - got[x], SITZE[x])); wahl = frei[0]
         halter[wahl] = f; frei.remove(wahl); got[f] += GEWICHT.get(wahl, 1)
     return halter
 
