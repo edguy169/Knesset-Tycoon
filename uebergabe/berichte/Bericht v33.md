@@ -478,7 +478,16 @@ Rauschen der Abgänge. Je Lauf und Startperson streuen die Abgänge mit etwa ±0
 
 Messfehler gefunden und behoben. Der Regler der Kulturförderung stand bisher nicht in den Ergebnissen, jetzt je Halbjahr (kultur_halbjahr, Stufe, Partei des Ressorts, Budget).
 
-Messung v360 (Paket mit Amt gegen den Anspruch, Startwerte 100 bis 135). 10 außerhalb des Bands, Regierung ohne Likud 8, Startleute des Likud weg 5,75 je Lauf (v359 mit Startwerten 0 bis 35 6,75), Regev 14. Die Abgänge streuen also zwischen den Startwerten so stark wie zwischen Paket und Standard, der Unterschied v356 zu v359 ist kein Befund. Vergleich mit dem Standard bei denselben Startwerten folgt mit v361.
+Messung v360 (Paket mit Amt gegen den Anspruch, Startwerte 100 bis 135). 10 außerhalb des Bands, Regierung ohne Likud 8, Startleute des Likud weg 5,75 je Lauf (v359 mit Startwerten 0 bis 35 6,75), Regev 14. Die Abgänge streuen also zwischen den Startwerten so stark wie zwischen Paket und Standard, der Unterschied v356 zu v359 ist kein Befund. Vergleich mit dem Standard bei denselben Startwerten (v361, Standard, Startwerte 100 bis 135)
+
+| Wert | Standard, Startwerte 0 bis 35 (v356) | Standard, 100 bis 135 (v361) | Paket mit Amt, 0 bis 35 (v359) | Paket mit Amt, 100 bis 135 (v360) |
+| --- | --- | --- | --- | --- |
+| Startleute des Likud weg je Lauf | 5,5 (±0,4) | 7,2 (±0,6) | 6,8 (±0,6) | 5,8 (±0,5) |
+| Regev geht (Läufe) | 14 | 23 | 17 | 14 |
+| nicht im Band | 11 | 10 | 9 | 10 |
+| Regierung ohne Likud | 8 | 10 | 7 | 8 |
+
+Befund. Derselbe Standard liegt mit anderen Startwerten 1,7 Abgänge je Lauf und 9 Abgänge Regevs höher. Über beide Sätze zusammen (72 Läufe) Standard 6,35 und Regev 37, Paket mit Amt 6,3 und Regev 31. Ob das Paket Regev hält, lässt sich mit 36 Läufen nicht zeigen, ein Unterschied von unter 10 Läufen ist Rauschen. Für Gegenproben zu einzelnen Personen braucht es beide Sätze (72 Läufe).
 
 Regler der Kulturförderung (v360, Halbjahre ab 2016, Stufe 4 ist der Start)
 
