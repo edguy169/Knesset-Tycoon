@@ -354,6 +354,13 @@ def summe(p, L, fraktion, listen_rest, spitze=None, voll=False):
         else:
             ohne = max([_kand((c,)) * bchance((c,), c) for c in CAND if LAGER[(p, c)]] + [0.0])
             s += (_kand(L) * bchance(L, leiter) - ohne) * (mit[tuple(L)] * anteil / 61 * _Ab.ges_gewicht()) * 5 * tg(p, 1)   # Punkt D
+    # Vorschlag FAB (Folgeauftrag zu v33, Schritt 6, Ra'am 2021, KT_AN=patt_chance, Werte S). Eine Partei außerhalb beider Lager mit
+    # pragmatischem Chef rechnet die Chance, mit ihren Sitzen einem der beiden Kandidaten die 61 zu bringen (Patt), mal 50 wie die
+    # Chance des Kandidaten auf das Amt, mal Ämtergewicht. Auf einer Liste zählt die Chance nur, wenn jeder Partner einen
+    # pragmatischen Chef hat und außerhalb der Lager steht (Balad empfahl im September 2019 Gantz nicht)
+    if _PATT and _patt_bereit(p):
+        auf_l = patt_chance(L, p) if all(_patt_bereit(q) for q in L) else 0.0
+        s += (auf_l - patt_chance((p,), p)) * K('PATT', 50) * tg(p, 1)
     if _DBG_LISTE and p in _DBG_LISTE: _DBG_T.append(('kandidat', round(float(s), 1)))
     # Frage DO (Vorschlag, Standard aus, KT_AN=liste_eigen). Auf einer Liste mit einem mindestens doppelt so großen Partner zahlt der
     # kleinere Partner die Hälfte seines Werts der Eigenständigkeit (wie bei Anschluss und Fusion, S). Vorbild Kulanu lehnte im Februar
@@ -516,6 +523,34 @@ def bchance(L, c, n=600):
         if sz >= 61: hit += 1
     _BC[k] = hit / n
     return _BC[k]
+_PATT = "patt_chance" in (_os.environ.get("KT_AN") or "").split(",")
+_PT = {}
+def _patt_bereit(q): return CH[q]["anteil"] == "pragmatisch" and not any(LAGER.get((q, c)) for c in CAND)
+def patt_chance(L, p, n=400):
+    """Vorschlag FAB. Anteil der Würfe (Messfehler der Umfrage wie bchance), in denen die Liste L mit p über der Hürde ist und einem
+    Kandidaten genau die fehlenden Sitze bringt, die Empfehlenden ohne L unter 61, mit L mindestens 61. Alle anderen allein."""
+    k = (tuple(sorted(L)), p)
+    if k in _PT: return _PT[k]
+    r = random.Random(11); hit = 0
+    listen = [list(L)] + [[x] for x in P if x not in L]
+    basis = [listenstimmen(M) for M in listen]; sds = [sd(g) for g, _ in basis]
+    pe = {c: {q: p_empf(q, c) for q in P} for c in CAND}
+    for _ in range(n):
+        st = [max(0.0, g + r.gauss(0, s_)) for (g, _), s_ in zip(basis, sds)]
+        if st[0] < HUERDE: continue
+        tot = sum(x for x in st if x >= HUERDE); ich = 120 * st[0] / tot
+        for c in CAND:
+            sz = 0.0
+            for i in range(1, len(listen)):
+                x = st[i]
+                if x < HUERDE: continue
+                eig = basis[i][1]; ges = sum(eig.values()) or 1.0
+                for q in listen[i]:
+                    if r.random() < pe[c][q]: sz += 120 * x / tot * eig[q] / ges
+            if sz < 61 <= sz + ich: hit += 1; break
+    _PT[k] = hit / n
+    return _PT[k]
+
 def chance_reg(L):
     """Chance, dass die Liste die Regierung bildet, nur wenn ihr Kopf Kandidat ist (S)."""
     kopf = max(L, key=lambda x: V[x])

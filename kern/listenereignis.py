@@ -166,7 +166,7 @@ def einstellen(s, V):
     B._BC.clear(); B.LAGER.clear()
     if B._LAGER_POL: B.LAGER.update({(p, q): B.pol_gleich(p, q) for p in B.P for q in B.P})
     else: B.LAGER.update({(p, q): B.lagerwert(p, q) >= 0 for p in B.P for q in B.P})
-    B.CAND[:] = sorted(B.P, key=lambda x: -V[x])[:2]; B._BC.clear()
+    B.CAND[:] = sorted(B.P, key=lambda x: -V[x])[:2]; B._BC.clear(); B._PT.clear()
     if B._LISTE_EIGEN:   # Frage DO
         from . import buendnis as _BU
         B.EIGEN.clear(); B.EIGEN.update({p: _BU.eigenstaendigkeit(s, p) for p in B.P})
