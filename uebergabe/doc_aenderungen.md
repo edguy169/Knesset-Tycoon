@@ -3451,3 +3451,19 @@ Warum. Pascal (Entscheidung 8). Für die Knessetwahl gibt es keinen Auslöser, d
 Abschnitt Startdaten der Politiker, Likud. Levin „Loyalist, kompromisslos“ wird „Loyalist, prinzipientreu“, Hotovely „Überzeugte, kompromisslos“ wird „Überzeugte, prinzipientreu“.
 
 Warum. Kein Beleg für einen Austritt oder eine Abstimmung gegen die Partei (Frage FF aus Bericht v33). Daten daten/politiker_2015.json und daten/personen2015.json.
+
+## 290 Bei der Verteilung nimmt jeder Partner zuerst sein erstes Wunschressort (Folgeauftrag zu Bericht v34, Entscheidung 6, Regel von Pascal für alle, gilt nur mit den kleinen Ministerien, Schalter KT_AUS=erster_wunsch)
+
+Abschnitt Verteilung der Ressorts nach Gewicht (Paket kleine Ministerien). Vor „Reihum wählt die Partei mit dem größten offenen Anspruch“ einfügen „Zuerst nimmt jeder Partner (nicht der Regierungsbildner), nach offenem Anspruch, nur sein erstes Wunschressort, wenn es frei ist, keine Bedingung eines anderen Partners ist und sein Gewicht in seinem offenen Anspruch liegt. Vorbild 2015, jeder Partner bekam sein Kernressort, der Likud den Rest.“
+
+Warum. Entscheidung 6 nach Bericht v34 (FS, B). Code kern/vt/vtest.py (_verteilen_gew). Gemessen v391 (mit B und FX).
+
+## 291 Keine rote Linie ab Beziehungswert −60 zwischen Partnern (R1, Folgeauftrag zu Bericht v34, Berichtigung nach dem Doc, Schalter KT_AN=bw_linie für den alten Stand)
+
+Kein neuer Doc-Text. Das Doc kennt rote Linien zwischen Partnern nur ab Groll 60 (Abschnitte Summe der Partner und Vertrauen). Ein Beziehungswert unter 0 kostet dort Wert durch 5. Der Code machte seit af0a66d einen Beziehungswert unter −60 zur roten Linie und schloss damit die Koalition von 2021 aus (Ra'am zu Likud −63, Jüdischem Heim −81, Tkuma −88, Yisrael Beiteinu −100). Die Kosten bleiben (Beziehungswert durch 5, Ärger der Wähler, Grenze nach Anteil des Chefs). Keine neue Schwelle, keine Ausnahme je Partei. Code kern/vt/vtest.py (rote_linie). Gemessen ab v392. Andere Stellen mit −60 (Listen in kern/vt/block3.py summe, Ratskoalitionen in kern/kommunal.py) gehören nicht zur Regierungsbildung und bleiben, Frage im Bericht v35.
+
+## 292 Lieberman 2026, Vorbild in der Zeile Partner und Tolerierer berichtigt (R6, Folgeauftrag zu Bericht v34)
+
+Abschnitt Verhandlungen, Tabelle, Zeile Partner und Tolerierer. Suchen „Vorbild ist Lieberman, der 2021 mit Ra'am koalierte und 2026 schon die Stützung von außen durch Ra'am oder die Gemeinsame Liste ablehnte“. Ersetzen „Vorbild ist Lieberman, der 2021 mit Ra'am koalierte, nach der Wahl 2026 zuerst eine Minderheitsregierung mit Stütze der arabischen Parteien ablehnte und Ende November 2026 dann selbst für eine Regierung unter Eisenkot warb, die sich auf UTJ und Ra'am stützt (Times of Israel, 27. November 2026)“.
+
+Warum. Quelle geprüft. Times of Israel, Shalom Yerushalmi, 27. November 2026, „In spectacular flip-flop, Liberman has become the architect of a minority government“. Liberman hatte vor der Wahl versucht, Ra'am von der Wahl auszuschließen, und warb danach dafür, sich auf Ra'am zu stützen (Ra'am stimmt zu oder enthält sich). Vorher lehnte er eine Minderheitsregierung mit Stütze der arabischen Parteien ab (Ynet, Jerusalem Post, Beiträge auf X). Die Seite der Times of Israel nennt in einer Randspalte die Vereidigung am 10. Dezember 2026 mit 58 zu 50 Stimmen, das ist nicht Teil des Artikels und hier nicht übernommen.
