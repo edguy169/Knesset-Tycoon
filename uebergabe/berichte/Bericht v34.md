@@ -117,6 +117,32 @@ Mit 60 bis 150 löst Ra'am bei den rechten Milieus aus, Bennett bleibt schwäche
 
 Bruch des Versprechens (Yamina 2022). Das Doc lässt ihn bewusst ohne eigene Regel, angekündigte Linien gibt es nicht, die Wirkung kommt aus dem Ärger der Wähler über Partner („der Gantz 2020 und Bennett 2021 getroffen hat“). Der Ärger über Koalitionen ist gebaut (milieus.koalitionsaerger, 0,07 je Stufe Abneigung je Partner). Mit Ra'am, Yesh Atid, Meretz und der Arbeitspartei als Partnern wären es für Wähler von Bennett aus den rechten Milieus mehrere Stufen je Partner. Da die Regierung im Spiel nie entsteht, wird Yamina dafür auch nie bestraft. Kein Widerspruch zum Doc, der Anlass fehlt.
 
+## Schritt 3, B kleine Ministerien, Verteilung (Problemliste 62)
+
+Gebaut (Entscheidung). In der Verteilung nach Gewicht nimmt eine Partei kein Ressort, das ihr nichts wert ist (Wert aus den Gesetzen 0), solange ein Partner es will. Wer so nichts findet, setzt die Runde aus. Der Vorsprung des Regierungsbildners bleibt wie in v358 (das Amt zählt nicht gegen seinen Anspruch, FR). Schalter KT_AUS=klein_wert.
+
+Quelle zu FR. Ansolabehere, Snyder, Strauss und Ting (American Journal of Political Science 49, 2005, 550 bis 563) finden in Koalitionen 1946 bis 2001 einen deutlichen Bonus der Partei, die die Regierung bildet, über ihr Stimmgewicht hinaus, ebenso Snyder, Ting und Ansolabehere (American Economic Review 95, 2005). Gegenstimme, Warwick und Druckman (2006) und Laver sehen keinen robusten Vorteil des Regierungsbildners und bleiben bei Gamson.
+
+Befund 1, die Regel greift 2015 nicht (8 Würfe, Verteilung genau gleich mit und ohne). Der Wert der kleinen Ressorts kommt vor allem aus ihren Budgets (Achse Wirtschaft, Betrag). Jede Partei, die mehr Ausgaben will, wertet jedes Budget etwas, Kulanu und Shas je 0,9, UTJ 0,6, der Likud und das Jüdische Heim 0. UTJ ist Kultur also nicht nichts wert. Vorschlag FX, relativ statt absolut (KT_AN=klein_relativ, S), eine Partei nimmt ein Ressort nicht, wenn ein Partner es mindestens doppelt so hoch wertet. 2015 (8 Würfe) hält UTJ Kultur dann nie (vorher 2), der Likud zweimal.
+
+Befund 2, Berichtigung. Die Wunschressorts und die Rangfolge im Verhandlungstest wurden beim Laden einmal gerechnet und nur für neue Fraktionen erneuert. Haltungen und Positionen ändern sich im Lauf, auch die Kulturförderung, die Rangfolge blieb die von 2015 (der Likud wertete Kultur dort mit 0, im Spiel nach dem Start mit 2,8). Jetzt vor jeder Bildung neu aus den Gesetzen (Doc, Wunschressorts). Schalter KT_AUS=wr_frisch. Ohne Paket bis 2018 gleicher Verlauf (Lauf 5). Prioritäten und Bedingungen stehen ebenso auf dem Stand von 2015, Vorschlag FW hinter KT_AN=prio_frisch, nicht gemessen.
+
+Befund 3, warum der Likud trotzdem kaum kleine Ressorts hält. Er nimmt als größter Anspruch zuerst Verteidigung, Außen, Bau, Inneres und Justiz (zusammen 12 von seinem Anspruch 11,3), für kleine bleibt kein Anspruch. Echt hielt er Justiz nicht, das Jüdische Heim hatte sie. Das hängt an FS, bleibt offen bis zur Messung.
+
+Messungen des Pakets folgen auf dem neuen Standard (mit Punkt C und D).
+
+## Schritt 4, C Kommunalwahlen in zwei Modi
+
+Gebaut. Realistisch ist Standard (kommunal.MODUS), Arcade über KT_KOMMUNAL=arcade. Im Modus Realistisch wählen die 10 Großstädte am 30. Oktober 2018, danach alle 5 Jahre, die letzte Wahl vor dem Start gilt am 22. Oktober 2013 (für den kommunalen Verdruss). Keine Regionalräte, keine fiktiven Vorsitzenden, keine Koalitionsrunden in den Restregionen. Die 17 Regionen bleiben für alles andere. Spur Lauf 3, Wahl am 30. Oktober 2018 in allen 10 Städten, nächste am 30. Oktober 2023.
+
+Verschieben. Die vorhandene Regel (Gesetz Wahlen verschieben, Lücke 122) verschob nur die Knessetwahl, jetzt auch Kommunalwahlen, die im nächsten Jahr anstehen (282). Ob das Gesetz im Spiel je beschlossen wird, stand nicht in den Ergebnissen, Messgröße ergänzt. Echt kam die Verschiebung 2023 als eigenes Gesetz gleich nach dem Überfall.
+
+Doc. doc_aenderungen 281 (Abschnitte Kommunalwahlen, Landesaufbau, Ratsgrößen, Wahltermine der Bezirke, Startsitze der Regionalräte, Startkoalitionen, Regionales Personal, Tab Bildschirme mit der Auswahl beim Spielstart) und 282. Feste Tests und Messung folgen im neuen Standard.
+
+## Schritt 5, D Gesamtgewicht
+
+Code und Doc nahmen an sieben Stellen feste 20 (Gesamtgewicht) bzw. 10 (Zahl der Ressorts), block3 Spitze und Kandidat, koalition Neuwahl, parteien Aufstieg, politiker Aussicht dreimal und Übergangen. Jetzt zentral in abgeleitet (ges_gewicht, n_ressorts), mit den kleinen Ministerien 23 bzw. 16. Ohne Paket gleiches Ergebnis (Lauf 5 bis 2018 gleich). Der Verhandlungstest selbst rechnete schon mit dem Topf aus den Gewichten. Die Ratsposten der Städte (Gewicht 20 für den Vize) sind eine eigene Regel und bleiben. doc_aenderungen 280.
+
 ## Fragen an Pascal
 
 | Nr | Frage | Worum es im Spiel geht | Vorschlag |
