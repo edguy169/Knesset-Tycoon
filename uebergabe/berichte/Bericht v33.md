@@ -521,6 +521,18 @@ Befund. Tibi wirkt als Kandidat (0,11 bis 0,22 über Hadash), Ta'al liegt auch n
 
 Vorschlag (Frage FU, gebaut hinter KT_AN=liste_gleich). Nach jeder Wahl bekommen Partner einer gemeinsamen Liste das Ziel ihres stärksten Partners in der Zelle, wie die Startbindung. Das Maß für alle übrigen Parteien bleibt die stärkste Partei, nicht die Liste, die Sorge aus der Entscheidung vom 6. Dezember bleibt also gewahrt. Dann entscheiden auf der Liste Nähe, Kandidat und der abklingende Ausgangswert, Tibi kann Ta'al tragen. Messung v363 eingereiht.
 
+Messung v363 (Standard v356 plus KT_AN=liste_gleich), ohne fremde Last
+
+| Wert | v356 | v363 | echt |
+| --- | --- | --- | --- |
+| Ta'al an den vier 2019 / 2021 / 2022 / 2026 | 23 / 29 / 28 / 23 % | 32 / 30 / 32 / 29 % | Anfang 2019 um 43 % |
+| Ra'am an den vier 2019 / 2021 / 2022 / 2026 | 23 / 20 / 19 / 20 % | 22 / 20 / 21 / 18 % | 2021 37 % |
+| Läufe mit Bruch der Vereinten Liste | 1 | 0 | 2019, 2021, 2022 |
+| nicht im Band | 11 | 12 | |
+| Dauer | 1039 s | 1068 s | unter 1200 |
+
+Befund. Ta'al wächst 2019 um 9 Punkte, bleibt aber unter 43 %, und die Liste bricht weiter nie. Der Schlüssel der Plätze folgt also der Stärke noch nicht so weit, dass Ta'al mehr verlangt, oder der Streit um Plätze reicht für einen Bruch nicht. Ra'am bleibt unverändert, für 2021 fehlt dort ein eigener Grund (Abbas und die Chance zu regieren). Empfehlung, FU in den Standard nur zusammen mit einer Antwort auf den Bruch, allein bringt es eine Zahl näher, aber keinen echten Verlauf.
+
 ## Punkt D, Patt 2019 bis 2021 (Problemliste 59)
 
 Was nach der ersten Wahl ab 2019 zuerst entsteht (v356, 36 Läufe), getrennt danach, ob Netanyahu da schon unter angekündigter Anklage stand
@@ -571,6 +583,6 @@ Befund. Das Patt entsteht jetzt, wenn Netanyahu an der ersten Wahl ab 2019 unter
 | FS | Soll Justiz 2015 eine Bedingung des Jüdischen Heims sein? | nach den Gesetzen werten Likud und Jüdisches Heim Justiz gleich (5,1), der Likud wählt als größter Anspruch zuerst und nimmt Justiz in 34 von 36 Läufen (v358). Im Standard bekam das Jüdische Heim Justiz nur, weil die Zahl der Ressorts des Likud gedeckelt war. Echt war Justiz für Shaked die Forderung von Bennett | als Bedingung geprüft (KT_AN=jh_justiz, Quelle Jerusalem Post 5. Mai 2015, Bennett verlangte Justiz für Shaked als Bedingung des Beitritts), verworfen. In 3 von 4 Würfen steht bis 11. Mai 2015 keine Regierung, der Likud gibt Justiz am Start nicht ab. Echt kam die Forderung erst am Ende, als das Jüdische Heim nach dem Nein von Lieberman die 61. Stimme war (zuerst wollte Bennett Außen). Das ist das Gegenangebot des Docs (der Partner verlangt, was ihm fehlt), nur steht Justiz in seiner Rangfolge aus den Gesetzen hinter Verteidigung, Finanzen, Außen, Bildung, Bau und Inneres. Vorschlag, offen lassen, bis die Rangfolge der Ressorts nach FC geklärt ist |
 | FG | Woran soll Kulanu bis April 2019 auf 4 Sitze fallen? | Haftung und Ministerbilanz sind nach dem Doc klein, die Wähler finden bei Gantz kein Kerninteresse der Peripherie | beantwortet (Nachtrag 3), siehe 265. Berichtigung, Religion −50 lag nicht außerhalb der Spanne der Peripherie (−60 bis −10), es fehlen Nation und Freiheit |
 | FH | Soll innerer Streit Wähler kosten (Problemliste 52)? | Doc kennt nur den Verdruss beim Zerfall einer Liste, Belege zeigen deutliche Verluste geteilter Parteien | Wert Streit je Partei wie in Punkt E c, erst bauen, wenn der Likud nicht mehr zu viele Leute verliert |
-| FU | Sollen Partner einer gemeinsamen Liste nach einer Wahl gleich gebunden werden (Ziel des stärksten Partners)? | die Bindung folgt dem Partner, den der Wähler auf der Liste nimmt, so bleibt jeder Partner auf seinem Startanteil, Ta'al mit dem kleinsten (1,46 %) wächst trotz Tibi nicht, ein Streit um Plätze entsteht nie | ja, wie die Startbindung im Doc (gebaut hinter KT_AN=liste_gleich, Messung v363) |
+| FU | Sollen Partner einer gemeinsamen Liste nach einer Wahl gleich gebunden werden (Ziel des stärksten Partners)? | die Bindung folgt dem Partner, den der Wähler auf der Liste nimmt, so bleibt jeder Partner auf seinem Startanteil, Ta'al mit dem kleinsten (1,46 %) wächst trotz Tibi nicht, ein Streit um Plätze entsteht nie | ja, wie die Startbindung im Doc (gebaut hinter KT_AN=liste_gleich). v363, Ta'al 2019 32 statt 23 % (echt um 43 %), Bruch weiter nie, Band 12 statt 11 |
 | FT | Soll ein Egoist unter Anklage als Juniorpartner eintreten können? | im Spiel geht der Likud mit dem angeklagten Netanyahu als Juniorpartner unter Gantz (7 von 10 Ressorts), dann gibt es kein Patt. Nach der Deri-Regel hätte Netanyahu dort kein Amt | nein, nur mit der Rotation zuerst (gebaut hinter KT_AN=anklage_junior). v362, keine Regierung nach der ersten Wahl unter Anklage in 13 statt 4 Läufen, 4 Wahlen 2019 bis 2021 in 8 statt 2, Band gleich, 1182 s |
 | FF | Levin und Hotovely auf prinzipientreu? | Beide sind kompromisslos in den Daten, ohne Beleg für einen Austritt oder eine Abstimmung gegen die Partei | Ja |
