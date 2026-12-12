@@ -134,6 +134,8 @@ Gegenproben v374
 | Levy-Abekasis | bleibt 15, Likud nach einer Wahl 7, gründet 2 | bleibt allein, gründet Gesher |
 | Sa'ar | bleibt 20, gründet 2022 bis 2025 in 11, Kulanu 2023 in 2 | gründet Dezember 2020 |
 
+Gegenprobe mit Startwerten 100 bis 135 (v380, Standard wie v374). 12 außerhalb des Bands, Likud 10 % 2019a 17,5, 2020 12,5, 2022 8,8, 2026 6,2, Startleute weg 4,7 je Lauf (24 vor 2019). Abwerben aus dem Likud ab Bekanntheit 40 bis April 2019 1. Ya'alon Zehut 11, gründet 6. Levy bleibt 19, gründet 2. Sa'ar bleibt 24, gründet 7. Gabbay gründet 2019 in 14, Arbeitspartei 2016 bis 2018 in 8. Dauer 1476 s, 79,6 s je Lauf, 7,7 Wahlen, 10,3 s je Wahl. Feste Tests auf diesem Stand grün (12).
+
 Befund Ya'alon. Der Weg zu Zehut ist nach 115 frei (Partei ohne Sitze). Echt trat Ya'alon keiner bestehenden Partei bei. Ob ein Überzeugter mit Bekanntheit 68 einer kleinen Partei ohne Sitze beitritt statt zu gründen, regelt die Summe beim Beitritt, nicht 115. Nicht geändert, in der Problemliste (68).
 
 ### Prüfung, ob diese Runde weitere Regeln doppelt gebaut hat (nach Inhalt in doc_aenderungen, Code, Berichten und Problemlisten)
