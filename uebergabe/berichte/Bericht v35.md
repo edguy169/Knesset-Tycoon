@@ -162,6 +162,8 @@ Befund. Ohne die Linie bei −60 kommt Ra'am allein in der Sondierung in Optione
 
 Nächster Schritt gebaut (ebenfalls hinter KT_AN=chance_liste). Für die Umfrage mit getrennten Listen beim Ereignis Listen bekommt jede Partei außerhalb beider Lager, die mit anderen in einer Fraktion sitzt, ihre Chance allein aus der Probe, die pragmatischen Wähler rechnen damit wie in 293, dann wird die Umfrage einmal neu gerechnet. Annahme von mir, zur Prüfung: die Chance zählt unter der Bedingung, dass die Partei die Hürde schafft (mindestens 4 Sitze in der Probe), die Hürde selbst wirkt schon über die Wirksamkeit. Ohne diese Annahme ist die Chance unter der Hürde immer 0. Spur Lauf 2, Ra'am allein 0,19 (September 2019), Awoda allein 0,65 und Hatnua 0,24 (April 2020). Mit REG_BETA 0,5 und dem Faktor zwischen den Wahlen bringt das den pragmatischen Islamisch-Konservativen etwa 0,05 bis 0,1 im Nutzen, zu wenig für die Hürde. Messung nach R3.
 
+Messung v396 (R1, R3 0,2, R5, Startwerte 0 bis 35). 10 außerhalb des Bands, die Vereinte Liste bricht in keinem Lauf, Ra'am tritt nie allein an und kommt in keine Regierung, arabische Sitze unverändert (Mitte 14 bis 15). Dauer 3023 s, 164 s je Lauf (v397 99,5 s), 7,2 Wahlen. Befund, die Kette über die Chance trägt nicht, weil Ra'am allein unter der Hürde bleibt und der Bonus der pragmatischen Wähler mit 0,2 zu klein ist, um das zu ändern. Dazu kostet sie das Dreifache an Rechenzeit. Nicht in den Standard. Damit fehlt nach R1 und R3 noch etwas, R4 folgt.
+
 Rechenzeit, eine Probe 0,5 bis 0,7 s (Lauf 0, process_time), beim Ereignis Listen höchstens 5 Proben je alter Liste mit Parteien außerhalb der Lager.
 
 ### R3, Messung (293)
