@@ -183,6 +183,23 @@ Messung v394 (Stärke 0,5, Startwerte 0 bis 35, zum Vergleich trotz roter Prüfu
 | Wahlen je Lauf | 8,25 | 7,08 |
 | Dauer, je Lauf, je Wahl | 1390 s, 75,2 s, 9,1 s | 1760 s, 93,7 s, 13,2 s |
 
+Feste Tests mit Stärke 0,2 und der Chance zum Start bis zur Startwahl alle grün (12, s394).
+
+Messung v397 (R1, R3 mit 0,2, Startwerte 0 bis 35)
+
+| Wert | v392 (R1) | v397 (R1, R3 0,2) |
+| --- | --- | --- |
+| nicht im Band | 11 | 10 |
+| Block der Startwahl | im Band | im Band (60 5, 61 10, 62 20, 63 1) |
+| Likud 10 % 2019a / 2022 / 2026 | 13,5 / 11,5 / 2,1 | 13,3 / 5,9 / 0,0 |
+| Vereinte Liste bricht | 3 Läufe | 1 Lauf, Ra'am nie allein |
+| zwei größte Listen zweite Wahl | | 49,0 |
+| Regierungen mit Paar unter −60 | 7 | 2 (Likud, Vereinte Liste und Meretz, Dezember 2020, toleriert von Tkuma mit Jüdischem Heim und Otzma sowie Shas) |
+| Wahlen je Lauf | 8,25 | 7,14 |
+| Dauer, je Lauf, je Wahl | 1390 s, 75,2 s, 9,1 s | 1840 s, 99,5 s, 13,9 s |
+
+Befund. R3 mit 0,2 hält die Startwahl und die festen Tests, wirkt aber nicht auf Ra'am (es steht nie allein, die Chance der Vereinten Liste ist 0) und nicht auf Problem 69. Die Sondierung je Umfrage kostet rund 24 s je Lauf, die Dauer liegt bei 1840 s und damit klar über den 1200 s. Ohne Wirkung und mit dieser Dauer nicht in den Standard, Schalter KT_AUS=reg_chance bleibt, Frage FAJ. Die Regierung von Likud und Vereinter Liste unter Duldung von Otzma ist ein weiterer Fall zu FAE.
+
 Befund. Mit 0,5 verliert die Startwahl ihre Genauigkeit (Block 63 in 7 Läufen), obwohl mit der Chance zum Start geeicht wird. Die Chance wird im Wahlkampf 2015 alle 4 Wochen neu gerechnet und weicht vom Start ab. Für Ra'am ändert R3 nichts, solange es auf der Vereinten Liste steht (Chance der Liste 0). Die Sondierung je Umfrage kostet etwa 19 s je Lauf (rund 4 s je Wahl). Messung mit 0,2 (v397, v398) läuft.
 
 ## Schritt 5, UTJ zu schwach (Diagnose, Lauf 0, Stand v389b, uebergabe/diag/utj_wachstum.py)
@@ -208,4 +225,5 @@ Befund. Das Milieu wächst wie erwartet (+14 % Wahlberechtigte in vier Jahren), 
 | FAF | Wie soll Levy 2016 gehen? | der Beitritt ohne Anliegen gibt ihr 20 bis 22,5 Groll gegen die Partei, der baut sich in 8 Wochen ab, Austritt erst ab 60 (Spur Lauf 1). Auch mit dem Teil gegen den Chef (3,75) geht sie nicht | der Groll aus einem unerfüllten Anliegen baut sich nicht ab, solange die Partei ohne ein Ergebnis auf seiner Kernachse regiert (wie die Empörung, die bei einer verhassten Partei in der Regierung nicht unter 20 fällt) |
 | FAG | B kommt nicht in den Standard, weil die Verteilung weit weg von 2015 ist. Wie weiter? | die Regel erster Wunsch ändert 2015 nichts. Der Likud nimmt danach mit dem größten Anspruch Justiz, UTJ und das Jüdische Heim füllen ihren Anspruch mit kleinen Ressorts, deren Budget sie wollen (Wissenschaft, Landwirtschaft, Energie, Kultur). Echt hielt der Likud die kleinen für sein Personal. Mit B hält der Likud sein Band bis 2022 und Regev bleibt (v391, 9 außerhalb) | die kleinen Ressorts bekommen für jede Partei einen Grundwert für ihr Personal, nach der Zahl ihrer Bewerber ohne Amt (Ü). Dann wählt der Likud sie, bevor UTJ und das Jüdische Heim sie nach dem Budget nehmen. Alternativ B trotzdem in den Standard und die Verteilung als Problem 62 weiterführen |
 | FAH | Soll der gemeinsame Staat mit gleicher Staatsbürgerschaft für die rechten Milieus ein Kerninteresse sein? | in Lauf 13 bekam die Vereinte Liste dieses Gesetz als Koalitionsgesetz und der Likud nahm es mit −13,2 hin, weil es für kein Milieu ein Kerninteresse ist. Nach dem Doc scheidet ein Gesetz aus, das ein Kerninteresse eines alten Partners trifft | ja, Kerninteresse (dagegen) für Nationalreligiöse, Traditionelle, Säkulare Peripherie und Russischsprachige. Quelle IDI-Umfrage 2021 (Jerusalem Post, „With only 40 percent support, Israelis still think 2 states best option“), 71,1 % der jüdischen Israelis halten einen Staat mit gleichen Bürgern für unannehmbar, 14,1 % für annehmbar. Welche Milieus genau, muss aus den Daten je Milieu kommen, die Umfrage teilt nicht nach Milieus |
+| FAJ | Soll R3 trotzdem in den Standard, mit seltenerer Rechnung? | mit 0,2 hält R3 die Startwahl und die festen Tests, wirkt aber erst, wenn Ra'am allein antritt (R5). Die Sondierung kostet rund 24 s je Lauf (Dauer 1840 s) | erst nach R5 entscheiden. Wird R3 gebraucht, nur noch im Wahlkampf rechnen (zwischen den Wahlen die letzte Chance), das halbiert etwa die Kosten |
 | FAI | Zählt die Chance zu regieren für eine Partei unter der Hürde so, als schaffe sie die Hürde? | ohne diese Annahme ist die Chance von Ra'am allein immer 0, weil es in der Probe keine Sitze hat. Die Hürde selbst wirkt schon über die Wirksamkeit | ja, wie gebaut (hinter KT_AN=chance_liste) |
