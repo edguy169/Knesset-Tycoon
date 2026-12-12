@@ -24,6 +24,26 @@ Feste Tests auf s389 grün (12). Messung v389 (Startwerte 0 bis 35) und v390 (10
 
 ## Schritt 3, Block R
 
+### R1, rote Linie ab Beziehungswert −60 gestrichen (291)
+
+Gebaut, kern/vt/vtest.py rote_linie, alter Stand über KT_AN=bw_linie. Kosten bleiben. Messung v392 und v393 eingereiht, dazu je Lauf jede neue Regierung mit Tolerierern und allen Paaren unter −60 (Messgröße regierung_bw in tests/verlauf/lauf.py). Andere Stellen mit −60 gehören nicht zur Regierungsbildung und bleiben (Listen in block3.summe, Ratskoalitionen in kommunal.py), Frage FAD.
+
+Bild (c), Lauf 2, Februar 2021, Sitze der letzten Umfrage, Sondierung mit Mehrheit und Minderheit (uebergabe/diag/sondierung_stufen.py). Kandidaten Gantz mit Yesh Atid 20, Likud 18, Vereinte Liste 13. Ra'am ist in diesem Lauf nicht getrennt, die Tabelle für Ra'am folgt aus einem Lauf mit Bruch (R5).
+
+| Fraktion | Beziehungswert zur Vereinten Liste | Stufe aus Sicht der Fraktion | Stufe aus Sicht der Vereinten Liste |
+| --- | --- | --- | --- |
+| Likud | −100 | koalieren | nichts |
+| Zionistische Union | 44 | koalieren | nichts |
+| Shas | −28 | koalieren | nichts |
+| Yisrael Beiteinu | −100 | koalieren | nichts |
+| UTJ | −37 | nichts | nichts |
+| Meretz | 68 | koalieren | nichts |
+| Partei Bennett | −100 | koalieren | nichts |
+| Gantz mit Yesh Atid | 17 | koalieren | nichts |
+| Kulanu mit Yachad | −13 | koalieren | nichts |
+
+Befund. Ohne die Linie würden Likud, Yisrael Beiteinu und Bennett in ihrer eigenen Summe mit der Vereinten Liste als Partner ja sagen. Der Beziehungswert −100 kostet sie nur 20 (durch 5), das wiegt die Ämter einer Regierung nicht auf. Eine solche Regierung entsteht trotzdem nicht, weil die Vereinte Liste zu allen nein sagt. Das Bild aus dem Auftrag (mit der Vereinten Liste will außer der Linken niemand) stimmt damit im Ergebnis, aber nicht in den Summen der rechten Parteien. Kommt Ra'am getrennt und sagt selbst ja, würden auch Likud und Bennett mit Ra'am koalieren, nicht nur tolerieren. Keine neue Schwelle gebaut, Frage FAE.
+
 ### R2, Ra'am allein zu schwach, Diagnose (Lauf 0, Standard s389, uebergabe/diag/raam_r2.py)
 
 | Stichtag | Chef Ra'am (Bekanntheit, Ansehen) | allein in % Hadash, Ta'al, Ra'am, Balad | Ra'am an den vier |
