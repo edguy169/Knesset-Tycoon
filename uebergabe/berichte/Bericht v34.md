@@ -290,6 +290,7 @@ Gegenproben Realistisch (v374 ist der erste Standard mit Realistisch)
 | Band nicht schlechter | v374 10 außerhalb (v369 im alten Modus 9, dazwischen 283 und 284, der Likud-Einbruch durch Partei Regev kommt nicht aus C). v382 mit B 8 |
 | Personal vor Ort | Lauf 3 bis 2025, Wahlen am 29. Oktober 2018 und 30. Oktober 2023 in allen 10 Städten, Bürgermeister sind Personen (Zeibert, Huldai, Barkat), Stichwahlen in Tel Aviv und Nazareth, 19 Personen mit kommunalem Amt |
 | Verschiebung 2023 | in 72 Läufen (v374, v382) nie, das Gesetz wird nicht eingebracht (Frage FY) |
+| Arcade (v381, ungeeicht) | nichts Absurdes, 12 außerhalb des Bands (v374 10), Block 2015 61, Wahlen je Lauf 7,6, Dauer 1639 s, 88,1 s je Lauf, 11,7 s je Wahl (Realistisch 10,5 s je Wahl, Arcade etwa 11 % langsamer) |
 
 ## Schritt 5, D Gesamtgewicht
 
