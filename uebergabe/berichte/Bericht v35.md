@@ -51,6 +51,39 @@ Befund. Kein Absurdes durch die fünf Entscheidungen, sie bleiben im Standard. D
 
 Befund. Die stärkere Fassung gibt Levy einmal 20 bis 22,5, der Groll gegen die eigene Partei baut sich in 8 Wochen ab. Austritt erst ab 60. Levy geht deshalb 2016 und 2017 in keinem Lauf (v389 29 vollständige Läufe, sie bleibt oder geht erst nach einer Wahl). Die Gegenprobe aus Entscheidung 2 ist nicht erfüllt. Ohne Absurdes bleibt die Regel im Standard. Geprüft auch der zweite Teil einer Entscheidung gegen die Kernachse, +15 gegen den eigenen Chef (KT_AN=anliegen_chef), bei Levy 15 mal 0,5 mal 0,5 = 3,75, baut sich langsam ab, reicht ebenso nicht. Frage FAF.
 
+## Schritt 2, Reihenfolge der Verteilung (290), B mit FX
+
+Gebaut (erster Wunsch, gilt nur mit den kleinen Ministerien, Schalter KT_AUS=erster_wunsch). test_regierung_2015 mit B und FX grün (100 von 100 Likud, Kulanu, JH, Shas, UTJ). Probe 2015 mit 6 Würfen ohne jeden Unterschied zur Verteilung ohne die Regel, die ersten Wünsche (Kulanu Finanzen, JH Bildung, Shas Wirtschaft, UTJ Gesundheit) bekamen die Partner schon vorher.
+
+Messung v391 (B, FX, erster Wunsch, Startwerte 0 bis 35) gegen v389b (Standard)
+
+| Wert | v389b | v391 |
+| --- | --- | --- |
+| nicht im Band | 11 | 9 |
+| Likud 10 % 2019a / 2020 / 2022 / 2026 | 13,5 / 10,8 / 11,5 / 2,1 | 21,5 / 21,0 / 19,5 / 8,4 |
+| Likud Mitte 2019a / 2022 / 2026 | 25,5 / 23 / 17,5 | 31 / 30 / 24 |
+| Regev tritt vor 2019 aus | | 1 |
+| Regierung 2015 gebildet | 36 | 34 (Lauf 28 und 30 Neuwahl im Oktober 2015) |
+| Wahlen 2019 bis 2022 (echt 5) | im Band | nicht im Band, Median 3 |
+| Wahlen je Lauf | 8,3 | 7,5 |
+| Wachstum, Defizit, Schuld 2022 | | 1,90 / 2,52 / 66,9, AA |
+| Dauer, je Lauf, je Wahl | 1682 s, 82,4 s, 9,9 s | 1437 s, 73,1 s, 9,7 s |
+
+Verteilung 2015 in v391 (34 Regierungen) gegen echt
+
+| Ressort | echt | v391 |
+| --- | --- | --- |
+| Verteidigung, Außen, Bau, Inneres | Likud | Likud 34, 34, 34, 32 |
+| Justiz | Jüdisches Heim | Likud 32 |
+| Kultur und Sport | Likud | JH 27, Likud 7 |
+| Energie | Likud | JH 28 |
+| Wissenschaft | Likud | UTJ 30 |
+| Landwirtschaft | Jüdisches Heim | UTJ 27 |
+| Tourismus | Likud | Kulanu 20 |
+| Aliyah und Integration | Likud | Shas 16, Likud 12 |
+
+Befund. Die Gegenproben sind zum Teil erfüllt (test_regierung_2015 grün, Regev bleibt, der Likud hält bis 2022 sein Band), zum Teil nicht (Regierung 2015 in 34 statt 36 Läufen, Verteilung je Partei weit weg von 2015). Die neue Regel ändert 2015 nichts, die Abweichung entsteht in der Runde nach Anspruch danach. Der Likud wählt mit dem größten offenen Anspruch zuerst und nimmt Justiz (Wert 5,1, beim Jüdischen Heim gleich 5,1, dort erst fünfter Wunsch). UTJ und das Jüdische Heim füllen ihren Anspruch mit kleinen Ressorts, deren Budget sie wollen. Nach Entscheidung 6 („stimmt das, kommt B in den Standard“) bleibt B deshalb aus. Frage FAG.
+
 ## Schritt 3, Block R
 
 ### R1, rote Linie ab Beziehungswert −60 gestrichen (291)
