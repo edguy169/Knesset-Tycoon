@@ -441,6 +441,21 @@ Erste Messung v353 (v350 plus Paket, Verteilung noch nach Zahl). 6 außerhalb de
 
 Verteilung 2015 am Start (Bildung 1). Likud Verteidigung, Außen, Bau, Justiz, Inneres, Tourismus, Kulanu Finanzen, Wissenschaft, Jüdisches Heim Bildung, Energie, Shas Wirtschaft, Religion, Aliyah, UTJ Gesundheit, Kultur, Landwirtschaft. Echt hielt der Likud Kultur, Wissenschaft, Tourismus und Energie, das Jüdische Heim Justiz und Landwirtschaft. Messung v355 mit beiden Berichtigungen eingereiht.
 
+Messung v357 (Standard v356 plus Paket, Verteilung nach Gewicht, Gewicht der Kulturförderung), ohne fremde Last
+
+| Wert | v356 | v357 | Gegenprobe |
+| --- | --- | --- | --- |
+| Dauer | 1039 s | 1213 s | unter 1200, nicht erfüllt |
+| nicht im Band | 11 | 9 | |
+| Regierung 2015 Likud, Kulanu, JH, Shas, UTJ | | 32 von 36 | erfüllt |
+| kleine Ressorts beim Likud 2015 | | Tourismus 10, Energie 10, Aliyah 10, Kultur 0, Wissenschaft 0 von 36 | echt Kultur, Wissenschaft, Tourismus, Energie, nur teilweise |
+| Regev geht (Läufe) | 14 | 14 | deutlich seltener, nicht erfüllt |
+| Yisrael Beiteinu beim Eintritt | | Verteidigung und Außen 16, nur Verteidigung 10 | Verteidigung und Aliyah, nicht erfüllt |
+| Wahlen 2015 bis 2026 (Median) | 5 | 6,5 | echt 7 |
+| Likud Mitte 2022 / 2026 (10 %) | 30,0 / 27,0 (17,5 / 13,5) | 27,5 / 20,9 (13,0 / 5,7) | |
+
+Befund. Kultur und Wissenschaft gehen an Partner, weil der Likud seinen Anspruch (Sitzanteil mal 23) mit großen Ressorts deckt, Justiz und Inneres nimmt er selbst, echt lagen Justiz beim Jüdischen Heim und Bau beim Kulanu. Regev bekommt deshalb weiter kein Amt. Bei der Erweiterung erwartet Yisrael Beiteinu 2,1 (6 von 67 Sitzen mal 23), Verteidigung deckt das, das Gegenangebot nimmt das nächste Ressort aus der Reihenfolge der Abgabe, und dort stand Außen vorn. Berichtigt (S, nur im Paket), der Ministerpräsident gibt zuerst die Ressorts ab, die ihm am wenigsten wert sind (Vorbild 2016, Aliyah ging von Elkin an Landver). Messung v358 läuft. Die Dauer steigt vor allem, weil es im Paket mehr Wahlen gibt (Median 6,5 statt 5, jede Wahl kostet Wählermodell und Regierungsbildung), ein Umbau mit gleichem Ergebnis ist noch offen.
+
 B2 geprüft. Mit dem Gasrahmen bei Energie fällt der Wert von Bau für den Likud von 9,0 auf 8,1, Inneres bleibt bei 3,0 (die Eingliederungshilfe ist dem Likud gleich, sie lag schon vorher nicht in seinem Wert). Bau bleibt damit vor Inneres, 47 ändert sich nicht. Die kleinen Ressorts haben für alle Parteien Werte von 0 bis 0,9 aus den neuen Budgets, keines steht vor einem großen Wunschressort. Yisrael Beiteinu bewertet Aliyah nach den Gesetzen mit 0 (die Eingliederungshilfe liegt für sie innerhalb der Toleranz), deshalb die Ausnahme von Pascal als eigene Zeile (gleich hinter ihren zwei ersten Wünschen).
 
 ## Fragen an Pascal
