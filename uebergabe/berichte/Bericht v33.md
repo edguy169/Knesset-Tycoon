@@ -5,7 +5,7 @@
 | Was | Stand |
 | --- | --- |
 | Ausgang | Standard v327, Stand 02f4145 |
-| Jetzt | Standard v356 (258 bis 270, Pause Sa'ar), Dauer 1039 s ohne Last, 11 außerhalb des Bands, feste Tests grün (12). Paket kleine Ministerien hinter KT_AN=kleine_ministerien (v358, 1192 s, feste Tests grün) |
+| Jetzt | Standard v356 (258 bis 270, Pause Sa'ar), 11 außerhalb des Bands, feste Tests grün (12). Dauer schwankt mit der Maschine, 1039 s (v356) bis 1278 s (v365, gleicher Verlauf). Vorschläge hinter Schaltern gemessen, B kleine Ministerien (v358 bis v360, v364), FT Patt (v362, v368, feste Tests grün, Empfehlung Standard), FU Listen (v363), FH Streit (v366), FJ Levy (v367) |
 | Parallel | Prüfung Doc gegen Code durch einen zweiten Agenten, die Datei fasse ich nicht an, vor jedem Push git pull --rebase |
 | Nächste Nummer | doc_aenderungen 273, Fragen ab FV, Problemliste ab 67 |
 | Schalter für Vorschläge | KT_AN=ueberlaeufer (FE), amt_entzug (FI), ki_nation_arab (FD), kleine_ministerien (B, dazu klein_kopf FQ, jh_justiz FS), anklage_junior (FT), liste_gleich (FU). KT_PARTNER_GROLL (Standard 0,5), KT_AUS=pause (FL, im Standard). Messung KT_SAAT_VERSATZ verschiebt die Startwerte |
