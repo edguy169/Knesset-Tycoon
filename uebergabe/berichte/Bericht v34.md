@@ -5,11 +5,11 @@
 | Was | Stand |
 | --- | --- |
 | Ausgang | Standard v356, Stand b0bd5b5, Verlauf und Messungen bis v368 in Bericht v33 |
-| Jetzt | Standard v374 (272 bis 279, 283, 284, 273 zurückgenommen), 10 außerhalb des Bands, Dauer 1387 s (74,2 s je Lauf, 7,1 Wahlen). Likud-Einbruch durch Partei Regev, B vorgezogen (v382) |
+| Jetzt | Standard v374 (272 bis 282, 283, 284, 273 zurückgenommen), 10 außerhalb des Bands, feste Tests grün, Dauer 1387 s (74,2 s je Lauf, 7,1 Wahlen, 10,5 s je Wahl). Likud-Einbruch durch Partei Regev, B behebt ihn (v382 Band 8), B wegen absurder Verteilung nicht im Standard (Frage FS) |
 | Parallel | Prüfung Doc gegen Code durch einen zweiten Agenten, die Datei fasse ich nicht an, vor jedem Push git pull --rebase |
-| Nächste Nummer | doc_aenderungen 285, Fragen ab FAB, Problemliste ab 68 |
+| Nächste Nummer | doc_aenderungen 285, Fragen ab FAD, Problemliste ab 71 |
 | Messschalter für den alten Stand | KT_AUS=anklage_junior (FT), amt_entzug (FI), unruhen_anschlag (FM), ki_nation_arab (FD), liste_gleich (FU) |
-| Vorschläge hinter Schaltern | KT_AN=kleine_ministerien (B, dazu klein_kopf FQ verworfen, jh_justiz FS), streit (FH, bleibt aus), levy_prinz (alt, ersetzt durch Schritt FJ) |
+| Vorschläge hinter Schaltern | KT_AN=kleine_ministerien (B), klein_relativ (FX), jh_justiz (FS), tribun_buehne, tribun_kand (FV), prio_frisch (FW), anliegen_beitritt (FJ), kopf_fordert (FAA), KT_VERHASST_AB und KT_VERHASST_VOLL (FZ). Verworfen und nur zum Vergleich klein_kopf (FQ), patt_chance (FAB), kopf_zuletzt (FAC), jh_justiz_wunsch, streit (FH), levy_prinz. Kommunal Arcade über KT_KOMMUNAL=arcade. Alter Stand 283 und 284 über KT_SITZ_AUFGABE=0.2 und KT_AUS=sitz_austritt |
 | Startwerte | Gegenproben zu einzelnen Personen mit beiden Sätzen (KT_SAAT_VERSATZ=0 und 100, 72 Läufe) |
 
 ## Schritt 1, Entscheidungen 1 bis 8
