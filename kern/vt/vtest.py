@@ -211,12 +211,13 @@ def verteilen(kopf, partner, anzahl, benannt):
 def _verteilen_gew(kopf, partner, benannt):
     """Nachtrag 4, B1 b (von Pascal entschieden). Mit den kleinen Ministerien wird nach Gewicht verteilt (Gamson mit gewichteten
     Ressorts). Anspruch jeder Partei ist ihr Sitzanteil an der Koalition mal die Summe der Gewichte. Reihum wählt die Partei mit dem
-    größten offenen Anspruch ihr nächstes freies Wunschressort, gesperrte Bedingungen anderer bleiben frei (wie in verteilen). Der Kopf
-    zählt das Amt nicht (wie ohne Schalter kopf_mp). Schalter KT_AUS=klein_zahl für die alte Verteilung nach Zahl"""
+    größten offenen Anspruch ihr nächstes freies Wunschressort, gesperrte Bedingungen anderer bleiben frei (wie in verteilen). Das Amt
+    des Ministerpräsidenten zählt gegen den Anspruch des Kopfs wie im Standard (kopf_mp). Schalter KT_AUS=klein_zahl für die alte Verteilung nach Zahl"""
     halter = dict(benannt); combo = (kopf,) + tuple(partner)
     ges = sum(SITZE[x] for x in combo) or 1
     ziel = {f: SITZE[f] / ges * TOPF for f in combo}
     got = {f: sum(GEWICHT.get(r, 1) for r, h in halter.items() if h == f) for f in combo}
+    if KOPFG is not None: got[kopf] += KOPFG   # das Amt des Ministerpräsidenten zählt mit 4 gegen den Anspruch des Kopfs (AZ 2, Standard), TOPF enthält es
     frei = [r for r in RESSORTS if r not in halter]
     while frei:
         f = max(combo, key=lambda x: (ziel[x] - got[x], SITZE[x]))
