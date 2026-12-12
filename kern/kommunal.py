@@ -781,3 +781,24 @@ def woche(s, rnd):
         if t and s.datum <= t <= ende:
             for r in regs: wahl_region(s, r, rnd)
             s.termine["kommunal " + b] = datetime.date(t.year + 5, t.month, t.day)
+
+# 288 (FY, Folgeauftrag zu v34, Entscheidung 8). Für die Knessetwahl gibt es keinen Auslöser, der das Gesetz Wahlen verschieben einbringt.
+# Im Krieg (Überfall oder großer Einsatz, Umfang groß oder Kontrolle) verschiebt die Regierung die Kommunalwahl, die in den nächsten
+# 6 Monaten ansteht, um 4 Monate (Vorbild Oktober 2023, verschoben auf den 27. Februar 2024, breite Mehrheit). Je Termin einmal.
+# Schalter KT_AUS=krieg_kommunal
+KRIEG_FRIST = datetime.timedelta(days=183); KRIEG_DAUER = datetime.timedelta(days=122)
+def krieg_verschieben(s):
+    if "krieg_kommunal" in (__import__("os").environ.get("KT_AUS") or "").split(","): return
+    E = getattr(s, "einsatz", None)
+    gross = bool(E and E.get("umfang") in ("groß", "Kontrolle"))
+    neu_einsatz = gross and not s.__dict__.get("_krieg_einsatz_alt", False)
+    s._krieg_einsatz_alt = gross
+    ueberfall = any(k == "okt7" or k.startswith("ueberfall_") for k, v in s.status.items()
+                    if isinstance(v, datetime.date) and 0 <= (s.datum - v).days < 7)
+    if not (neu_einsatz or ueberfall): return
+    erledigt = s.__dict__.setdefault("kommunal_krieg", set())
+    for k_, t_ in list(s.termine.items()):
+        if not k_.startswith("kommunal ") or not t_ or (k_, t_) in erledigt: continue
+        if s.datum < t_ <= s.datum + KRIEG_FRIST:
+            neu = t_ + KRIEG_DAUER; erledigt.add((k_, neu)); s.termine[k_] = neu
+            s.melde(f"Wegen des Krieges wird die Kommunalwahl ({k_[9:]}) auf {neu.isoformat()} verschoben")

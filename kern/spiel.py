@@ -404,6 +404,7 @@ def woche(s):
     rotelinien.woche(s)
     if s.datum.month == 9 and 24 <= s.datum.day <= 30: rotelinien.un_rede(s)   # v338 (Lücke 78)
     land.woche(s, s.zufall)                          # 2 Land rechnet
+    from . import kommunal as _KMk; _KMk.krieg_verschieben(s)   # 288 (FY)
     from . import verhaeltnisse as _VH; _VH.woche(s)   # v338 (Lücke 28) Verschiebungen klingen ab
     milieus.bezug_woche(s)                           # v338 (Lücke 23) Bezugswerte der Beträge
     if getattr(s, "wahlen_gezaehlt", 0) >= 1 and "asc_halb" not in AUS and "asc_zeit" not in AUS: waehler.ausgangswert_zeit()   # Ausgangswert klingt mit der Zeit ab

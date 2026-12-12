@@ -682,7 +682,7 @@ PST = Counter()
 # Vorschlag EV (Bericht v31, Entscheidung offen, KT_AN=einheit). Gemeinsame Listen der vorletzten Wahl, die an der letzten Wahl
 # zerfallen sind, werden in Runde 1 vor den Listen der letzten Wahl wieder angeboten, mit ihrem alten Schlüssel. Wird vom Spiel gesetzt
 EINHEIT_LISTEN = []
-KOPF_FORDERT = "kopf_fordert" in (_os.environ.get("KT_AN") or "").split(",")
+KOPF_FORDERT = "kopf_fordert" not in (_os.environ.get("KT_AUS") or "").split(",")   # 285 (FAA, Folgeauftrag zu v34, Entscheidung 1, Berichtigung nach dem Doc)
 _DBG_LISTE = set(filter(None, (_os.environ.get("KT_DBG_LISTE") or "").split(",")))   # nur Ausgabe zur Fehlersuche, ohne Wirkung
 def ereignis(seed, log=False):
     rnd = random.Random(seed)

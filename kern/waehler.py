@@ -920,7 +920,7 @@ def chefs_setzen(s, start=False):
     # Frage FV (Folgeauftrag zu v33, Punkt A a, Vorschlag hinter KT_AN=tribun_kand). Das Doc sagt beim Volkstribun „Milieu-Verhältnisse
     # wirken bei ihm anderthalbfach“, der Code wendet das nur auf seine Partei an. Hier auch auf sein Ansehen als Kandidat je Milieu
     _mm.TRIBUNE.clear()
-    if "tribun_kand" in (os.environ.get("KT_AN") or "").split(","):
+    if "tribun_kand" not in (os.environ.get("KT_AUS") or "").split(","):   # 287 (FV, Folgeauftrag zu v34, Entscheidung 4, Berichtigung nach dem Doc)
         for p_ in PARTEIEN:
             c_ = _PO.chef(s, p_)
             if c_ and c_["typ"] == "Volkstribun": _mm.TRIBUNE.add(c_["name"])

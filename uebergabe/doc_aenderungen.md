@@ -3423,3 +3423,31 @@ Warum. Spur (Lauf 17, 30. März 2015, erste Woche nach der Wahl mit Abwerben). K
 Kein neuer Doc-Text. Der Code folgt jetzt dem Doc zu 115. Gebunden ist, wer bei der letzten Knessetwahl Mitglied einer Partei mit Sitzen war. Der Code band nur, solange die Person noch in dieser Partei war. Wer austrat und später als Parteiloser einer anderen Partei mit Sitzen beitrat, zahlte keine Kosten.
 
 Warum. Gegenprobe v372 (Startwerte 100 bis 135). Ya'alon geht in 9 von 36 Läufen 2017 bis 2019 über Austritt zu Kulanu, echt gab er den Sitz auf und gründete später. Die Rückkehr in die eigene Partei bleibt frei, ebenso Gründung, Partei ohne Sitze, Abspaltung eines Flügels und gemeinsame Liste. Code kern/politiker.py (gebunden, SITZ_AUSTRITT). Gemessen ab v374.
+
+## 285 Auch die stärkste Partei einer alten Liste verlangt Plätze nach ihrer Umfrage (FAA, Folgeauftrag zu Bericht v34, Entscheidung 1, Berichtigung nach dem Doc, Schalter KT_AUS=kopf_fordert)
+
+Kein neuer Doc-Text. Das Doc (Ablauf beim Ereignis Listen, Runde 1, „Jedes Mitglied prüft sie … Wer nach seiner eigenen Umfrage mindestens einen Sitz mehr verdient … verlangt die fehlenden Plätze“) nimmt niemanden aus. Der Code fragte die stärkste Partei der Liste nicht. Geber wie bei allen anderen, nie die fordernde Partei selbst.
+
+Warum. Spur Bericht v34 (Läufe 0 und 2, November 2019), Ta'al hat 33 bis 38 % der Stimmen der Liste, der alte Schlüssel gibt 15 %. Gemessen v385, Band unverändert, die Liste hält, Ta'al bekommt 3 bis 4 Plätze. Code kern/vt/block3.py (KOPF_FORDERT).
+
+## 286 Beitritt einer Partei ohne Ergebnis auf der Kernachse eines Überzeugten (FJ, Folgeauftrag zu Bericht v34, Entscheidung 2, stärkere Fassung, Schalter KT_AUS=anliegen_beitritt)
+
+Abschnitt Politiker, Groll gegen die eigene Partei, neue Zeile nach „Entscheidung gegen die Kernachse“. „Beitritt ohne Anliegen | Tritt die Partei einer Regierung bei (Bildung oder Erweiterung) und kommt im Abkommen auf der Kernachse eines Überzeugten in ihr nichts für ihn heraus (kein Koalitionsgesetz der Partei auf dieser Achse, kein Ressort der Partei, dessen Hauptachse sie ist), zählt das für ihn wie eine Entscheidung gegen seine Kernachse, 30 mal Typ mal Anteil (S). Kernachse ist hier sein Anliegen (die Achse mit der größten Abweichung von der Mitte seines Milieus). Vorbild Orly Levy 2016 beim Eintritt von Yisrael Beiteinu“.
+
+Warum. Entscheidung 13 zu v33 in der schwachen Fassung (Zugeständnis an Partner, bei Levy 5,6 Punkte) zeigte keine Wirkung (v378, v379). Jetzt bei Levy (Überzeugter 1,5, pragmatisch 0,5) 22,5. Code kern/politiker.py (beitritt_anliegen), die schwache Fassung über KT_AN=anliegen_schwach.
+
+## 287 Milieu-Verhältnisse wirken beim Volkstribun auch auf sein Ansehen als Kandidat anderthalbfach (FV, Folgeauftrag zu Bericht v34, Entscheidung 4, Berichtigung nach dem Doc, Schalter KT_AUS=tribun_kand)
+
+Kein neuer Doc-Text. Das Doc sagt beim Volkstribun „Milieu-Verhältnisse wirken bei ihm anderthalbfach“. Der Code wandte das nur auf die Verhältnisse seiner Partei an, nicht auf sein Ansehen als Kandidat je Milieu (bel_rel). Gemessen v376 mit Bühne, ohne messbare Wirkung auf Otzma. Code kern/waehler.py (chefs_setzen, TRIBUNE), kern/modell.py.
+
+## 288 Krieg verschiebt die Kommunalwahl (FY, Folgeauftrag zu Bericht v34, Entscheidung 8, Werte S, Schalter KT_AUS=krieg_kommunal)
+
+Abschnitt Kommunalwahlen und Regionen, Tabelle, Zeile Termin. Anfügen „Beginnt ein Krieg (Überfall oder großer Einsatz, Umfang groß oder Kontrolle), verschiebt die Regierung die Kommunalwahl, die in den nächsten 6 Monaten ansteht, um 4 Monate (S). Vorbild Oktober 2023, verschoben auf den 27. Februar 2024 mit breiter Mehrheit. Je Termin einmal.“
+
+Warum. Pascal (Entscheidung 8). Für die Knessetwahl gibt es keinen Auslöser, der das Gesetz Wahlen verschieben einbringt (geprüft, kern/koalition.py kennt nur die Wirkung beim Beschluss, eingebracht wird es nur über die Prioritäten). Deshalb der Vorschlag aus Bericht v34. Gemessen ab v389 (Messgröße verschoben im Verlaufstest). Code kern/kommunal.py (krieg_verschieben), Aufruf je Woche in kern/spiel.py nach dem Land.
+
+## 289 Yariv Levin und Tzipi Hotovely prinzipientreu (FF, Folgeauftrag zu Bericht v34, Entscheidung 3, Startdaten)
+
+Abschnitt Startdaten der Politiker, Likud. Levin „Loyalist, kompromisslos“ wird „Loyalist, prinzipientreu“, Hotovely „Überzeugte, kompromisslos“ wird „Überzeugte, prinzipientreu“.
+
+Warum. Kein Beleg für einen Austritt oder eine Abstimmung gegen die Partei (Frage FF aus Bericht v33). Daten daten/politiker_2015.json und daten/personen2015.json.

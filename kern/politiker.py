@@ -368,7 +368,7 @@ def groll_gegen(s, g, d, parteien):
                 if x: _merk(samm, p, "partei", x, (EIGENE_PARTEI * PARTNER_GROLL if x == p["partei"] else 1.0) * st * ENTSCH[p["typ"]] * ANTF[p["anteil"]])
     _gesammelt(samm)
 
-ANLIEGEN_BEITRITT = "anliegen_beitritt" in _AN   # Frage FJ, Regel von Pascal (Richtung), Vorschlag hinter Schalter
+ANLIEGEN_BEITRITT = "anliegen_beitritt" not in _AUS   # 286 (FJ, Folgeauftrag zu v34, Entscheidung 2, stärkere Fassung), Schalter KT_AUS=anliegen_beitritt
 def beitritt_anliegen(s, f, halter, gesetz):
     """Folgeauftrag zu v33, Entscheidung 13 (FJ, Regel für alle Überzeugten, hinter KT_AN=anliegen_beitritt). Tritt eine Partei einer
     Regierung bei und kommt im Abkommen auf der Kernachse eines Überzeugten in ihr nichts für ihn heraus (kein Koalitionsgesetz der
@@ -385,7 +385,10 @@ def beitritt_anliegen(s, f, halter, gesetz):
         if p["typ"] != "Überzeugter" or p["partei"] not in ps: continue
         a, d = anliegen(p)
         if not a or a in achsen_r or a in kg_ax: continue
-        _merk(samm, p, "partei", p["partei"], EIGENE_PARTEI * PARTNER_GROLL * 30 * ENTSCH[p["typ"]] * ANTF[p["anteil"]])
+        # 286 (Entscheidung 2, Folgeauftrag zu v34). Voller Wert einer Entscheidung gegen die Kernachse, 30 mal Typ mal Anteil (Levy 22,5),
+        # vorher als Zugeständnis an Partner mal EIGENE_PARTEI mal PARTNER_GROLL (5,6). KT_AN=anliegen_schwach für die schwache Fassung
+        _w = (EIGENE_PARTEI * PARTNER_GROLL if "anliegen_schwach" in _AN else 1.0) * 30 * ENTSCH[p["typ"]] * ANTF[p["anteil"]]
+        _merk(samm, p, "partei", p["partei"], _w)
         s.__dict__.setdefault("anliegen_log", []).append([s.datum.isoformat(), p["name"], p["partei"], a])
     _gesammelt(samm)
 
