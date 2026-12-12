@@ -942,8 +942,15 @@ def bindung_nach_wahl(listen, ohne_sitz=()):
             # den Partner, den der Wähler auf der Liste nimmt (das Modell kennt den Anteil je Partner). Vorher zählten sie bei allen
             # Partnern, die Liste war dann in jeder Zelle die stärkste und drückte das Ziel aller anderen Parteien
             anr = (sh @ gl.T) if "liste_alle" in _os_aus() else sh; top = anr.max(-1)
+            _lg = "liste_gleich" in (os.environ.get("KT_AN") or "").split(",")
             for j, p in enumerate(ps_):
                 ziel = np.where(top > 0, anr[:, :, j] / np.where(top > 0, top, 1.0), 0.0)
+                if _lg and gl[j].sum() > 1:
+                    # Frage FU, Vorschlag hinter KT_AN=liste_gleich (S). Partner einer gemeinsamen Liste bekommen das Ziel ihres stärksten
+                    # Partners in der Zelle, wie die Startbindung nach dem Doc („dieselbe Bindung wie der stärkste von ihnen“). Das Maß der
+                    # übrigen Parteien bleibt die stärkste Partei, nicht die Liste (Entscheidung vom 6. Dezember 2026 bleibt dort)
+                    _bs = anr[:, :, gl[j] > 0].max(-1)
+                    ziel = np.where(top > 0, _bs / np.where(top > 0, top, 1.0), 0.0)
                 if p in ohne_sitz: ziel = np.zeros_like(ziel)
                 k = 0.5 if BINDUNG_SCHNELL.get((m, p), 0) > 0 else 0.25
                 if (m, p) not in vg:
