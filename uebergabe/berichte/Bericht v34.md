@@ -143,9 +143,20 @@ Doc. doc_aenderungen 281 (Abschnitte Kommunalwahlen, Landesaufbau, Ratsgrößen,
 
 Code und Doc nahmen an sieben Stellen feste 20 (Gesamtgewicht) bzw. 10 (Zahl der Ressorts), block3 Spitze und Kandidat, koalition Neuwahl, parteien Aufstieg, politiker Aussicht dreimal und Übergangen. Jetzt zentral in abgeleitet (ges_gewicht, n_ressorts), mit den kleinen Ministerien 23 bzw. 16. Ohne Paket gleiches Ergebnis (Lauf 5 bis 2018 gleich). Der Verhandlungstest selbst rechnete schon mit dem Topf aus den Gewichten. Die Ratsposten der Städte (Gewicht 20 für den Vize) sind eine eigene Regel und bleiben. doc_aenderungen 280.
 
+## Entscheidung 13, FJ (gebaut hinter KT_AN=anliegen_beitritt)
+
+Tritt eine Partei einer Regierung bei (Bildung oder Erweiterung), bekommt jeder Überzeugte in ihr Groll gegen die eigene Partei wie bei einem Zugeständnis an die Partner (Kernachse 30 mal 0,5 eigene Partei mal 0,5 Partner, mal Typ 1,5, mal Anteil), wenn im Abkommen auf seiner Kernachse nichts für ihn herauskommt (kein Koalitionsgesetz der Partei auf dieser Achse, kein Ressort der Partei, dessen Hauptachse sie ist). Kernachse ist sein Anliegen nach 252 (die Achse mit der größten Abweichung von der Mitte seines Milieus), weil die Kernachse seines Milieus bei Levy Sicherheit wäre und Yisrael Beiteinu 2016 mit Verteidigung genau die bekam. Levy hat das Anliegen Wirtschaft.
+
+Kritisch vorab. Mit diesen Faktoren sind es bei Levy (pragmatisch) 5,6 Punkte, sie tritt bei Groll 60 aus. Die Regel allein kann sie 2016 also nicht aus der Partei bringen, die Messung (v378, v379, 72 Läufe) zeigt, wie weit sie kommt. Soll der Beitritt ohne Anliegen mehr zählen, wäre das der volle Wert einer Entscheidung gegen die Kernachse (30 mal Typ mal Anteil, bei Levy 22,5) oder ein Wert je Gesetz der Partner in der Legislatur.
+
 ## Fragen an Pascal
 
 | Nr | Frage | Worum es im Spiel geht | Vorschlag |
 | --- | --- | --- | --- |
 | FF (aus v33) | Levin und Hotovely auf prinzipientreu? | beide kompromisslos in den Daten, ohne Beleg für einen Austritt oder eine Abstimmung gegen die Partei | ja |
 | FS (aus v33) | Justiz 2015 beim Jüdischen Heim | offen bis die Verteilungsregel aus Punkt B steht | neu messen nach B |
+| FV | Sollen die Milieu-Verhältnisse beim Volkstribun auch sein Ansehen als Kandidat anderthalbfach treffen? | das Doc sagt „Milieu-Verhältnisse wirken bei ihm anderthalbfach“, der Code tut es nur für seine Partei. Ben-Gvir hätte bei den Traditionellen 64 statt 59 | ja, gebaut hinter KT_AN=tribun_kand, Messung v376 mit Bühne |
+| FW | Sollen Prioritäten und Bedingungen im Verhandlungstest vor jeder Bildung neu gerechnet werden? | sie stehen wie die Wunschressorts seit dem Laden auf dem Stand von 2015, Haltungen ändern sich im Lauf | ja, gebaut hinter KT_AN=prio_frisch, noch nicht gemessen |
+| FX | Soll „nichts wert“ in der Verteilung relativ gelten (ein Partner wertet das Ressort mindestens doppelt so hoch)? | fast jede Partei hat an jedem Budget der kleinen Ministerien einen kleinen Wert, die Regel nach Wert 0 greift deshalb kaum | ja, gebaut hinter KT_AN=klein_relativ, Messung v383 |
+| FY | Was bringt das Gesetz Wahlen verschieben auf die Tagesordnung? | die Regel verschiebt jetzt auch Kommunalwahlen, aber es gibt keinen Anlass, der das Gesetz einbringt. Echt kam 2023 ein eigenes Gesetz gleich nach dem Überfall, mit breiter Mehrheit | im Krieg (Überfall oder Einsatz mit großem Anlass) bringt die Regierung es für die Kommunalwahl ein, die in den nächsten 6 Monaten ansteht, Dauer 4 Monate wie 2023 (neue Regel, nicht gebaut) |
+| FZ | Sollen die Schwellen der verhassten Partei auf 60 bis 150 statt 100 bis 140 Punkte außerhalb der Spanne? | das Doc nennt Ra'am 2021 für die rechten Milieus als Beispiel, nach der Formel löst Ra'am bei Traditionellen und Peripherie nichts aus (90 außerhalb) | ja, Werte S, zum Eichen gebaut (KT_VERHASST_AB, KT_VERHASST_VOLL), Messung v377 |
