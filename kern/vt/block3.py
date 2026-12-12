@@ -647,6 +647,7 @@ PST = Counter()
 # Vorschlag EV (Bericht v31, Entscheidung offen, KT_AN=einheit). Gemeinsame Listen der vorletzten Wahl, die an der letzten Wahl
 # zerfallen sind, werden in Runde 1 vor den Listen der letzten Wahl wieder angeboten, mit ihrem alten Schlüssel. Wird vom Spiel gesetzt
 EINHEIT_LISTEN = []
+KOPF_FORDERT = "kopf_fordert" in (_os.environ.get("KT_AN") or "").split(",")
 _DBG_LISTE = set(filter(None, (_os.environ.get("KT_DBG_LISTE") or "").split(",")))   # nur Ausgabe zur Fehlersuche, ohne Wirkung
 def ereignis(seed, log=False):
     rnd = random.Random(seed)
@@ -706,7 +707,11 @@ def ereignis(seed, log=False):
             if key: SCHL_AKTIV[kL] = key
             if w[kopf_a] + hv(kopf_a, kopf_a) < 0: nein.append(kopf_a)
             if _DBG_LISTE and any(q in _DBG_LISTE for q in L): print("DBG-LISTE alt", "+".join(L), "Kopf", kopf_a, "Werte", {x: round(w[x], 1) for x in L}, "Teilliste", {x: round(v, 1) for x, v in (teil.items() if len(L) > 2 else [])}, "Kopf nein" if nein else "", flush=True)
-            for x in sorted((y for y in L if y != kopf_a), key=lambda y: -(eig_[y] / te_ - (key[y] if key else eig_[y] / te_))):
+            # Vorschlag zu Entscheidung 8 (FU, Folgeauftrag zu v33, KT_AN=kopf_fordert). Das Doc sagt „jedes Mitglied“ und „wer“, der Code
+            # nahm die stärkste Partei aus. Steht sie nach dem alten Schlüssel unter ihrer Umfrage, verlangt auch sie die Plätze
+            # (Vorbild Ta'al 2019, Tibi mit der Umfrage in der Hand). Geber wie bei allen anderen, nie sie selbst
+            _mit_kopf = KOPF_FORDERT and key is not None
+            for x in sorted((y for y in L if y != kopf_a or _mit_kopf), key=lambda y: -(eig_[y] / te_ - (key[y] if key else eig_[y] / te_))):
                 if nein: break
                 schw = 5 if CH[x]["typ"] == "Strippenzieher" else 0
                 v_ = w[x] + hv(kopf_a, x)
@@ -714,7 +719,7 @@ def ereignis(seed, log=False):
                 n_ = max(fehlt, int(math.ceil((schw - v_) / (5 * tg(x, 1)))) if v_ < schw else 0)
                 if _DBG_LISTE and any(q in _DBG_LISTE for q in L): print("DBG-LISTE", "+".join(L), x, "Wert", round(w[x], 1), "mit Zufall", round(v_, 1), "fehlt", fehlt, "Plätze", n_, "Schlüssel", key and round(key[x], 3), "Umfrage", round(eig_[x] / te_, 3), flush=True)
                 if n_ <= 0: continue
-                geber = sorted((y for y in L if y != x and key and key[y] > eig_[y] / te_), key=lambda y: -(key[y] - eig_[y] / te_)) or [kopf_a]
+                geber = sorted((y for y in L if y != x and key and key[y] > eig_[y] / te_), key=lambda y: -(key[y] - eig_[y] / te_)) or ([kopf_a] if x != kopf_a else [])
                 plan = {}; rest = n_
                 for y in geber:
                     kann = int(max(0.0, w[y] + (hv(kopf_a, y) if y != kopf_a else 0)) / (5 * tg(y, 1)))

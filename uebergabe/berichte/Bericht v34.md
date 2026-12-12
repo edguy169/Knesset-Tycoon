@@ -156,6 +156,21 @@ Doc. doc_aenderungen 281 (Abschnitte Kommunalwahlen, Landesaufbau, Ratsgrößen,
 
 Code und Doc nahmen an sieben Stellen feste 20 (Gesamtgewicht) bzw. 10 (Zahl der Ressorts), block3 Spitze und Kandidat, koalition Neuwahl, parteien Aufstieg, politiker Aussicht dreimal und Übergangen. Jetzt zentral in abgeleitet (ges_gewicht, n_ressorts), mit den kleinen Ministerien 23 bzw. 16. Ohne Paket gleiches Ergebnis (Lauf 5 bis 2018 gleich). Der Verhandlungstest selbst rechnete schon mit dem Topf aus den Gewichten. Die Ratsposten der Städte (Gewicht 20 für den Vize) sind eine eigene Regel und bleiben. doc_aenderungen 280.
 
+## Entscheidung 8, FU, Spur der Listenverhandlung 2019 (Vereinte Liste)
+
+Spur mit KT_DBG_LISTE (Läufe 0 und 2, Standard, Ereignis Listen vor der Wahl im November 2019, in beiden Läufen keine frühere Wahl). Skript /home/claude/werkzeug/taal_spur.py, Ausgabe nach Muster uebergabe/diag/arabisch_listen_2019.py.
+
+| Partei | alter Schlüssel | eigene Umfrage auf der Liste | Wert der alten Liste (Lauf 0, Lauf 2) | Plätze gefordert |
+| --- | --- | --- | --- | --- |
+| Ta'al | 0,154 | 0,327, 0,379 | 85,9, 63,8 | keine, als Kopf nicht gefragt |
+| Hadash | 0,385 | 0,251, 0,232 | 17,6, 18,9 | keine, liegt über der Umfrage |
+| Ra'am | 0,231 | 0,216, 0,172 | 25,0, 27,6 | keine |
+| Balad | 0,231 | 0,206, 0,217 | 12,5, 13,0 | keine |
+
+Befund. Ta'al ist mit 33 bis 38 % die stärkste Partei der Liste und damit im Code der Kopf. Der Code fragt jedes Mitglied außer dem Kopf, ob es nach der Umfrage Plätze fehlen. Das Doc (doc_aenderungen 473, Entscheidung vom 5. Dezember) sagt „jedes Mitglied“ und „wer“, ohne Ausnahme. Das ist eine Abweichung zwischen Doc und Code. Eine Teilliste als Rückfall gibt es in beiden Läufen nicht (Teilliste leer), weil Ta'al als Kopf der alten Liste mehr hat als auf jeder Teilliste.
+
+Vorschlag (gebaut hinter KT_AN=kopf_fordert). Auch der Kopf verlangt die fehlenden Plätze, Geber wie bei allen anderen, nie er selbst. Probe in denselben Läufen, Ta'al verlangt 3 und 4 Plätze, Hadash gibt sie (Wert 17,6 reicht für 3 Plätze zu je 5), die Liste hält mit Ta'al bei 0,33 und 0,38. Hadash rutscht dabei unter die eigene Umfrage und holt einen Platz zurück, der Geber gibt bis zu seinem ganzen Schlüssel und nicht nur seinen Überschuss (so im Doc). Den Bruch vom April 2019 erzeugt die Regel allein also nicht, sie bringt den Schlüssel auf die Stärke (echt bekam Ta'al im September 2019 und 2020 einen größeren Anteil). Weil es eine Abweichung vom Doc ist, schlage ich sie für den Standard vor, Messung v385 (Startwerte 0 bis 35) folgt. Frage FAA.
+
 ## Entscheidung 13, FJ (gebaut hinter KT_AN=anliegen_beitritt)
 
 Tritt eine Partei einer Regierung bei (Bildung oder Erweiterung), bekommt jeder Überzeugte in ihr Groll gegen die eigene Partei wie bei einem Zugeständnis an die Partner (Kernachse 30 mal 0,5 eigene Partei mal 0,5 Partner, mal Typ 1,5, mal Anteil), wenn im Abkommen auf seiner Kernachse nichts für ihn herauskommt (kein Koalitionsgesetz der Partei auf dieser Achse, kein Ressort der Partei, dessen Hauptachse sie ist). Kernachse ist sein Anliegen nach 252 (die Achse mit der größten Abweichung von der Mitte seines Milieus), weil die Kernachse seines Milieus bei Levy Sicherheit wäre und Yisrael Beiteinu 2016 mit Verteidigung genau die bekam. Levy hat das Anliegen Wirtschaft.
@@ -172,4 +187,5 @@ Kritisch vorab. Mit diesen Faktoren sind es bei Levy (pragmatisch) 5,6 Punkte, s
 | FW | Sollen Prioritäten und Bedingungen im Verhandlungstest vor jeder Bildung neu gerechnet werden? | sie stehen wie die Wunschressorts seit dem Laden auf dem Stand von 2015, Haltungen ändern sich im Lauf | ja, gebaut hinter KT_AN=prio_frisch, noch nicht gemessen |
 | FX | Soll „nichts wert“ in der Verteilung relativ gelten (ein Partner wertet das Ressort mindestens doppelt so hoch)? | fast jede Partei hat an jedem Budget der kleinen Ministerien einen kleinen Wert, die Regel nach Wert 0 greift deshalb kaum | ja, gebaut hinter KT_AN=klein_relativ, Messung v383 |
 | FY | Was bringt das Gesetz Wahlen verschieben auf die Tagesordnung? | die Regel verschiebt jetzt auch Kommunalwahlen, aber es gibt keinen Anlass, der das Gesetz einbringt. Echt kam 2023 ein eigenes Gesetz gleich nach dem Überfall, mit breiter Mehrheit | im Krieg (Überfall oder Einsatz mit großem Anlass) bringt die Regierung es für die Kommunalwahl ein, die in den nächsten 6 Monaten ansteht, Dauer 4 Monate wie 2023 (neue Regel, nicht gebaut) |
+| FAA | Soll auch die stärkste Partei einer alten Liste Plätze nach ihrer Umfrage verlangen? | das Doc sagt „jedes Mitglied“, der Code nimmt die stärkste aus. Deshalb verlangt Ta'al 2019 mit einem Drittel der Stimmen der Liste nichts, obwohl der alte Schlüssel ihm 15 % gibt | ja, Berichtigung nach dem Doc, gebaut hinter KT_AN=kopf_fordert, Messung v385 |
 | FZ | Sollen die Schwellen der verhassten Partei auf 60 bis 150 statt 100 bis 140 Punkte außerhalb der Spanne? | das Doc nennt Ra'am 2021 für die rechten Milieus als Beispiel, nach der Formel löst Ra'am bei Traditionellen und Peripherie nichts aus (90 außerhalb) | ja, Werte S, zum Eichen gebaut (KT_VERHASST_AB, KT_VERHASST_VOLL), Messung v377 |
