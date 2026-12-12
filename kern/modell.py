@@ -308,6 +308,9 @@ class Modell:
                     wvec[g, i] = D["gewichte"][m][x] / 100 * P.get("imp_" + x, 1.0)
                     # 168 (BV) ein Flügel mit verwandtem Milieu gewichtet die Achsen wie dieses
                     wvf[g, f, i] = D["gewichte"][_verwandt(D, m, f) or m][x] / 100 * P.get("imp_" + x, 1.0)
+                    # R4 a (Folgeauftrag zu v34, Vorschlag, KT_AN=fluegel_gewicht). Ein Flügel kann eigene Achsgewichte haben (nur Gewicht,
+                    # nicht die Stufe der Achse für die Schmerzgrenze)
+                    if isinstance(fl, dict) and fl.get("gewichte") and x in fl["gewichte"]: wvf[g, f, i] = fl["gewichte"][x] / 100 * P.get("imp_" + x, 1.0)
                 wts[g, 243 * f:243 * (f + 1)] = _WTS() * (fl["anteil"] if f < len(FL[m]) else 0.0)
         ax = np.clip(c_ax[:, :, :, None] + sd_ax[:, :, :, None] * GH_X, -100, 100)   # Laufzeit: alle Stützstellen in einem Schritt
         pos = np.array([[D["positionen"][p][x] for x in ACH] for p in PARTEIEN])  # (P,5)

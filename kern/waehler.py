@@ -78,6 +78,10 @@ if ARAB_KONS:
         if "arab_haupt_teil" not in (os.environ.get("KT_AUS") or "").split(","): _haupt.setdefault("teil", {})["R"] = [0.0, 0.6]
         E["A"]["fluegel/Arabische Bürger"] = _alt + [{"name": "Islamisch-Konservative", "anteil": ARAB_KONS_ANTEIL,
             "richtung": {"W": 0, "R": 1, "S": 0, "F": 1, "N": 0}, "teil": {"R": [0.6, 1.0]}}]
+        # R4 a (Folgeauftrag zu v34, Vorschlag, Werte S, KT_AN=fluegel_gewicht). Religion ist für die Islamisch-Konservativen Kernachse
+        # (30 statt 20, Bruch 2021 auch über LGBTQ), dafür Nation 25 statt 30 und Wirtschaft 20 statt 25 (Summe 100 wie das Milieu)
+        if "fluegel_gewicht" in (os.environ.get("KT_AN") or "").split(","):
+            E["A"]["fluegel/Arabische Bürger"][-1]["gewichte"] = {"W": 20, "R": 30, "S": 20, "F": 5, "N": 25}
 # 269 (Nachtrag 4 zum Folgeauftrag zu v32, Punkt A, von Pascal entschieden, Anteile und Lagen S). Radikale Flügel am Rand der Spanne in
 # der Richtung, in der das Milieu radikal wird. Traditionelle, Radikale Rechte 8 % aus dem Nationalen Flügel. Quelle IDI, 2021 wählten
 # 4 % der Traditionellen die Liste Religiöser Zionismus mit Otzma, 2022 14 % (en.idi.org.il/articles/64807). Der Flügel ist das
