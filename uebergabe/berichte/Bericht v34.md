@@ -215,6 +215,44 @@ Befund 3, warum der Likud trotzdem kaum kleine Ressorts hält. Er nimmt als grö
 
 Messungen des Pakets folgen auf dem neuen Standard (mit Punkt C und D).
 
+### Messung B (Startwerte 0 bis 35), v374 Standard, v382 kleine Ministerien, v383 dazu relativ (FX)
+
+| Wert | v374 | v382 | v383 |
+| --- | --- | --- | --- |
+| nicht im Band | 10 | 8 | 11 |
+| Likud 10 % 2019a / 2020 / 2022 / 2026 | 12,5 / 9,0 / 7,2 / 3,8 | 22,5 / 18,5 / 15,5 / 10,6 | 23,0 / 20,5 / 6,0 / 0,0 |
+| Likud Mitte 2019a / 2022 / 2026 | 26 / 21 / 19 | 27 / 26 / 26 | 28 / 23 / 22,5 |
+| Regev tritt vor 2019 aus | 11 | 0 | 0 |
+| Startleute des Likud weg je Lauf, vor 2019 | 5,0, 29 | 2,3, 0 | 3,8, 1 |
+| Rotation | 7 | 7 | 3 |
+| Wahlen je Lauf (echt 7) | 7,1 | 8,2 | 8,6 |
+| Dauer, je Lauf, je Wahl | 1387 s, 74 s, 10,5 s | 1577 s, 86 s, 10,5 s | 1716 s, 92 s, 10,7 s |
+| Wachstum, Defizit, Schuld 2022 | 1,90 / 2,23 / 65,8 | 1,88 / 2,42 / 67,2 | 2,02 / 2,29 / 67,0 |
+| Rating | AA ab 2018 | AA ab 2018 | AA ab 2018 |
+
+Wirtschaft in derselben Größenordnung. Die Dauer wächst nur mit der Zahl der Wahlen, je Wahl gleich.
+
+Verteilung der ersten Regierung 2015 (v382 und v383 je 33 Läufe mit Regierung, echt Mai 2015)
+
+| Ressort | echt | v382 | v383 |
+| --- | --- | --- | --- |
+| Verteidigung, Außen, Bau | Likud | Likud 33 | Likud 33 |
+| Inneres | Likud (Shalom, ab 2016 Shas) | Likud 31 | Likud 31 |
+| Justiz | Jüdisches Heim | Likud 32 | Likud 32 |
+| Kultur und Sport | Likud (Regev) | JH 23, UTJ 6, Likud 4 | JH 26, Likud 7 |
+| Wissenschaft | Likud | UTJ 23 | UTJ 29 |
+| Landwirtschaft | Jüdisches Heim | UTJ 27 | UTJ 27 |
+| Energie | Likud | JH 28 | JH 28 |
+| Tourismus | Likud | Kulanu 18, Likud 10 | Kulanu 20, Likud 7 |
+| Aliyah und Integration | Likud (Elkin) | Shas 16, Likud 11 | Shas 16, Likud 11 |
+| Verteidigung beim Eintritt von YB bis 2019 | YB 2016 | YB 26 | YB 25 |
+
+Befund. B behebt den Austritt von Regev (sie bekommt ein Ressort) und damit den Einbruch des Likud, v382 hat das beste Band dieser Runde. Absurd bleibt die Verteilung. Der Likud nimmt mit dem größten Anspruch Justiz, UTJ bekommt Wissenschaft und Landwirtschaft, das Jüdische Heim Energie. Nach Punkt d deshalb nicht in den Standard. FX (relativ) nimmt UTJ Kultur ganz weg, das Band wird aber schlechter (im Rauschen von 36 Läufen nicht sicher).
+
+FS neu bewertet (Punkt b). Mit B und FX und der Bedingung Justiz für das Jüdische Heim (KT_AN=jh_justiz) bildet sich die Regierung 2015 in 6 von 6 Würfen, die Verteilung liegt fast genau auf 2015. Likud Verteidigung, Außen, Bau, Inneres, Kultur, Energie, Wissenschaft, Aliyah (5), Tourismus (3). JH Justiz und Bildung. Shas Wirtschaft und Religion. Kulanu Finanzen, Landwirtschaft (3). UTJ Gesundheit, Tourismus (3). Ohne B hatte FS die Regierung 2015 verhindert. Volle Messung v387 vorgezogen.
+
+Vorschlag FAC verworfen (KT_AN=kopf_zuletzt, Partner wählen zuerst, der Regierungsbildner nimmt den Rest). 6 Würfe, YB sitzt 2015 in 5 Regierungen mit Verteidigung, der Likud verliert Außen und Verteidigung.
+
 ## Schritt 4, C Kommunalwahlen in zwei Modi
 
 Gebaut. Realistisch ist Standard (kommunal.MODUS), Arcade über KT_KOMMUNAL=arcade. Im Modus Realistisch wählen die 10 Großstädte am 30. Oktober 2018, danach alle 5 Jahre, die letzte Wahl vor dem Start gilt am 22. Oktober 2013 (für den kommunalen Verdruss). Keine Regionalräte, keine fiktiven Vorsitzenden, keine Koalitionsrunden in den Restregionen. Die 17 Regionen bleiben für alles andere. Spur Lauf 3, Wahl am 30. Oktober 2018 in allen 10 Städten, nächste am 30. Oktober 2023.

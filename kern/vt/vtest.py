@@ -231,9 +231,17 @@ def _verteilen_gew(kopf, partner, benannt):
     # nach offenem Anspruch wählt. Findet keine Partei etwas, gilt die alte Regel. Schalter KT_AUS=klein_wert für den Vergleich
     _wert = "klein_wert" not in (_os.environ.get("KT_AUS") or "").split(",")
     _rel = "klein_relativ" in (_os.environ.get("KT_AN") or "").split(",")
+    _kz = "kopf_zuletzt" in (_os.environ.get("KT_AN") or "").split(",")
     while frei:
         wahl = None; f = None
-        for f_ in sorted(combo, key=lambda x: (-(ziel[x] - got[x]), -SITZE[x])):
+        # Vorschlag FAC (Folgeauftrag zu v33, Punkt B, KT_AN=kopf_zuletzt). Die Partner wählen zuerst, nach offenem Anspruch, solange er
+        # über 0 liegt, der Regierungsbildner nimmt, was übrig bleibt (Vorbild 2015, die Partner bekamen ihre Wunschressorts, der Likud
+        # hielt die vielen kleinen). Der Vorsprung des Kopfs (FR) bleibt, das Amt zählt nicht gegen seinen Anspruch
+        _reihe = sorted(combo, key=lambda x: (-(ziel[x] - got[x]), -SITZE[x]))
+        if _kz:
+            _p = [x for x in _reihe if x != kopf and ziel[x] - got[x] > 0]
+            _reihe = _p + [kopf] + [x for x in _reihe if x != kopf and x not in _p]
+        for f_ in _reihe:
             for r in wichtig(f_):
                 if r not in frei: continue
                 if any(r in BEDS[g] and not schwester(g, f_) for g in combo if g != f_): continue
