@@ -74,3 +74,20 @@ Islamisch-Konservative bei getrennten Listen, Januar 2021 (Anteil, Nähe, Kandid
 | kompromisslos | 0 | 0 | 83,3 %, −0,15, +0,03 | 0 |
 
 Befund. Ra'am bleibt allein von 2015 bis 2021 bei 2,0 bis 2,4 %, unter der Hürde, auch mit Abbas als Chef. Die Bindung ist für alle vier gleich (0,41 bis 0,45 bei den Pragmatischen), sie kommt aus der Liste und wird beim Bruch gleich verteilt, Ra'am hat keinen eigenen Stamm. Die Wirksamkeit an der Hürde ist an diesen Stichtagen 0 (sie wirkt erst im Wahlkampf). Bei den pragmatischen Islamisch-Konservativen liegt Ta'al bei Nähe (−0,18 gegen −0,20) und Kandidat (Tibi +0,22 gegen Abbas +0,12) vorn, wie in deiner Messung. Abbas holt mit Bekanntheit 50 im Jahr 2021 nur die Hälfte von Tibi. Die Kompromisslosen wählen Ra'am geschlossen, sind aber wenige. Was Ra'am echt über die Hürde trug (die Beduinen im Negev, die Chance mitzuregieren), fehlt im Spiel. R3 setzt bei der Chance an, die Beduinen sind R4 b.
+
+### R5 Vorbereitung (gebaut hinter KT_AN=chance_liste, 294)
+
+Die Chance aus den Summen braucht für „allein“ eine Fraktion, die es vor dem Bruch nicht gibt. Gebaut als Probe (regierung.chance_probe). Die Partei bekommt für die Dauer der Rechnung eine eigene Fraktion mit ihren Daten, ihre Liste verliert sie als Mitglied, danach wird alles zurückgestellt (ein Zwischenspeicher im Verhandlungstest, _BWK, musste dafür geleert werden). Bei der alten Liste rechnet jede Partei außerhalb beider Lager die Chance auf der Liste gegen allein, mal ihren Sitzen durch 61 mal Gesamtgewicht mal 5 mal Ämtergewicht (wie die Partner im Kandidatenterm von block3).
+
+Spur Lauf 2 (Sitze aus den Stärken beim Ereignis Listen)
+
+| Ereignis Listen | Chance Vereinte Liste für Ra'am | Chance Ra'am allein | Wirkung auf den Wert der alten Liste |
+| --- | --- | --- | --- |
+| September 2019 | 0 | 0,21 | 0 |
+| April 2020 | 0 | 0,19 | −0,2 |
+| November 2020 | 0 | 0,18 | −0,2 |
+| Juni 2021 | 0 | 0,17 | 0 |
+
+Befund. Ohne die Linie bei −60 kommt Ra'am allein in der Sondierung in Optionen, in denen alle ja sagen (Lauf 2, Januar 2021, unter anderem Likud mit Shas, UTJ, Bennett und Ra'am). Die Vereinte Liste hat die Chance 0, weil Balad und Hadash nein sagen. Die Wirkung ist trotzdem fast 0, denn Ra'am allein liegt unter der Hürde und hat damit keine Sitze, die Chance zählt mit null Sitzen nichts. Die Kette braucht also zuerst die Wähler (R3). R3 rechnet die Chance für die bestehenden Listen. Für die Umfrage mit getrennten Listen beim Ereignis Listen (partei_anteile) bräuchte Ra'am dort seine Chance allein aus der Probe, das ist der nächste Schritt nach der Messung von R3.
+
+Rechenzeit, eine Probe 0,5 bis 0,7 s, beim Ereignis Listen 5 Proben (Lauf 2 bis Ende 2021 93 s statt 82 s Rechenzeit, nur ein Lauf, neben anderen Messungen).
