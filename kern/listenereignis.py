@@ -173,6 +173,32 @@ def einstellen(s, V):
 
 def ereignis_listen(s):
     Valle = partei_anteile(s)
+    # 294 (R5, KT_AN=chance_liste). Für die Umfrage mit getrennten Listen bekommt eine Partei außerhalb beider Lager, die mit anderen in
+    # einer Fraktion sitzt, ihre Chance zu regieren allein (Probe aus der Sondierung, Sitze aus dieser Umfrage). Die pragmatischen Wähler
+    # rechnen damit wie in 293, danach wird die Umfrage einmal neu gerechnet
+    if B.CHANCE_LISTE and W.REG_AN:
+        try:
+            from . import regierung as _RGv, wahl as _WAv
+            _t = sum(Valle.values()) or 1.0
+            _st = _WAv.knessetwahl({p: v / _t for p, v in Valle.items()}, W.ANDERE_ANTEIL, [])
+            _kand = list(_RGv._V.KANDIDAT)
+            _neu = {}
+            for p, f in list(FRAKTION_DER_PARTEI.items()):
+                if p not in Valle or len(_RGv._V.MITGLIEDER.get(f, [])) < 2: continue
+                if any(_RGv._V.LAGER.get((f, k)) for k in _kand): continue
+                sf = {}
+                for q, n in _st.items():
+                    if q == p: sf[p] = sf.get(p, 0) + max(n, 4); continue   # Chance unter der Bedingung, dass sie die Hürde schafft (4 Sitze), die Hürde selbst zählt über die Wirksamkeit
+                    fq = FRAKTION_DER_PARTEI.get(q)
+                    if fq: sf[fq] = sf.get(fq, 0) + n
+                _neu[p] = _RGv.chance_probe(sf, p, f).get(p, 0.0)
+            if any(v > 0 for v in _neu.values()):
+                _alt_rc = dict(W.REG_CHANCE); W.REG_CHANCE.update(_neu)
+                try: Valle = partei_anteile(s)
+                finally: W.REG_CHANCE.clear(); W.REG_CHANCE.update(_alt_rc)
+            s.__dict__.setdefault("chance_allein_log", []).append((s.datum.isoformat(), {p: round(v, 2) for p, v in _neu.items()}))
+        except Exception:
+            if __import__("os").environ.get("KT_DBG_CHANCE"): import traceback; traceback.print_exc()
     from . import umfragen as _UM
     for p in Valle: _UM.vor_entscheidung(s, p)                   # v338 (Lücke 44) Rang 2 vor dem Ereignis Listen
     # v338 (Lücke 44) verhandelt wird mit der eigenen Umfrage, also mit Messfehler (Ü ein gemeinsamer Messwurf, 1.000 Befragte)
