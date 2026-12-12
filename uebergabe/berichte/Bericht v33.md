@@ -480,6 +480,23 @@ Messfehler gefunden und behoben. Der Regler der Kulturförderung stand bisher ni
 
 B2 geprüft. Mit dem Gasrahmen bei Energie fällt der Wert von Bau für den Likud von 9,0 auf 8,1, Inneres bleibt bei 3,0 (die Eingliederungshilfe ist dem Likud gleich, sie lag schon vorher nicht in seinem Wert). Bau bleibt damit vor Inneres, 47 ändert sich nicht. Die kleinen Ressorts haben für alle Parteien Werte von 0 bis 0,9 aus den neuen Budgets, keines steht vor einem großen Wunschressort. Yisrael Beiteinu bewertet Aliyah nach den Gesetzen mit 0 (die Eingliederungshilfe liegt für sie innerhalb der Toleranz), deshalb die Ausnahme von Pascal als eigene Zeile (gleich hinter ihren zwei ersten Wünschen).
 
+## Punkt C, Listen, warum Ta'al nicht wächst (Problemliste 51, 57)
+
+Zerlegung des Nutzens Anfang Dezember 2018, Lauf 1, Milieu Arabische Bürger (uebergabe/diag/arab_nutzen.py), Auszug Hauptströmung
+
+| Anteil | Partei | Anteil auf der Liste | Nähe | Bindung | Kandidat | Ausgangswert |
+| --- | --- | --- | --- | --- | --- | --- |
+| pragmatisch | Hadash | 26 | −0,21 | 0,42 | 0,11 | −0,04 |
+| pragmatisch | Ta'al | 31 | −0,11 | 0,41 | 0,22 | −0,09 |
+| prinzipientreu | Hadash | 35 | −0,14 | 0,69 | 0,05 | −0,04 |
+| prinzipientreu | Ta'al | 31 | −0,07 | 0,57 | 0,11 | −0,09 |
+| kompromisslos | Balad | 60 | −0,07 | 0,86 | 0,00 | −0,04 |
+| kompromisslos | Ta'al | 16 | −0,14 | 0,57 | 0,05 | −0,09 |
+
+Befund. Tibi wirkt als Kandidat (0,11 bis 0,22 über Hadash), Ta'al liegt auch näher. Was Ta'al hält, ist die Bindung, sie liegt bei den Prinzipientreuen und Kompromisslosen 0,12 bis 0,29 unter Hadash und Balad. Die Bindung innerhalb der Liste folgt seit der Entscheidung vom 6. Dezember 2026 dem Partner, den der Wähler auf der Liste nimmt. Ta'al startet mit dem kleinsten Anteil (1,46 % nach Schlüssel 3 zu 2 mit Ra'am aus 2013), bekommt deshalb nach jeder Wahl das kleinste Ziel und bleibt klein. Das Doc sagt zum Start, Partner einer Liste von 2015 haben dieselbe Bindung wie der stärkste von ihnen, im Lauf gilt die Entscheidung. Ein Streit um Plätze entsteht so nie, weil Ta'al in der Umfrage beim alten Schlüssel bleibt.
+
+Vorschlag (Frage FU, gebaut hinter KT_AN=liste_gleich). Nach jeder Wahl bekommen Partner einer gemeinsamen Liste das Ziel ihres stärksten Partners in der Zelle, wie die Startbindung. Das Maß für alle übrigen Parteien bleibt die stärkste Partei, nicht die Liste, die Sorge aus der Entscheidung vom 6. Dezember bleibt also gewahrt. Dann entscheiden auf der Liste Nähe, Kandidat und der abklingende Ausgangswert, Tibi kann Ta'al tragen. Messung v363 eingereiht.
+
 ## Punkt D, Patt 2019 bis 2021 (Problemliste 59)
 
 Was nach der ersten Wahl ab 2019 zuerst entsteht (v356, 36 Läufe), getrennt danach, ob Netanyahu da schon unter angekündigter Anklage stand
@@ -516,5 +533,6 @@ Vorschlag (Frage FT, gebaut hinter KT_AN=anklage_junior). Ein Egoist unter Ankla
 | FS | Soll Justiz 2015 eine Bedingung des Jüdischen Heims sein? | nach den Gesetzen werten Likud und Jüdisches Heim Justiz gleich (5,1), der Likud wählt als größter Anspruch zuerst und nimmt Justiz in 34 von 36 Läufen (v358). Im Standard bekam das Jüdische Heim Justiz nur, weil die Zahl der Ressorts des Likud gedeckelt war. Echt war Justiz für Shaked die Forderung von Bennett | als Bedingung geprüft (KT_AN=jh_justiz, Quelle Jerusalem Post 5. Mai 2015, Bennett verlangte Justiz für Shaked als Bedingung des Beitritts), verworfen. In 3 von 4 Würfen steht bis 11. Mai 2015 keine Regierung, der Likud gibt Justiz am Start nicht ab. Echt kam die Forderung erst am Ende, als das Jüdische Heim nach dem Nein von Lieberman die 61. Stimme war (zuerst wollte Bennett Außen). Das ist das Gegenangebot des Docs (der Partner verlangt, was ihm fehlt), nur steht Justiz in seiner Rangfolge aus den Gesetzen hinter Verteidigung, Finanzen, Außen, Bildung, Bau und Inneres. Vorschlag, offen lassen, bis die Rangfolge der Ressorts nach FC geklärt ist |
 | FG | Woran soll Kulanu bis April 2019 auf 4 Sitze fallen? | Haftung und Ministerbilanz sind nach dem Doc klein, die Wähler finden bei Gantz kein Kerninteresse der Peripherie | beantwortet (Nachtrag 3), siehe 265. Berichtigung, Religion −50 lag nicht außerhalb der Spanne der Peripherie (−60 bis −10), es fehlen Nation und Freiheit |
 | FH | Soll innerer Streit Wähler kosten (Problemliste 52)? | Doc kennt nur den Verdruss beim Zerfall einer Liste, Belege zeigen deutliche Verluste geteilter Parteien | Wert Streit je Partei wie in Punkt E c, erst bauen, wenn der Likud nicht mehr zu viele Leute verliert |
+| FU | Sollen Partner einer gemeinsamen Liste nach einer Wahl gleich gebunden werden (Ziel des stärksten Partners)? | die Bindung folgt dem Partner, den der Wähler auf der Liste nimmt, so bleibt jeder Partner auf seinem Startanteil, Ta'al mit dem kleinsten (1,46 %) wächst trotz Tibi nicht, ein Streit um Plätze entsteht nie | ja, wie die Startbindung im Doc (gebaut hinter KT_AN=liste_gleich, Messung v363) |
 | FT | Soll ein Egoist unter Anklage als Juniorpartner eintreten können? | im Spiel geht der Likud mit dem angeklagten Netanyahu als Juniorpartner unter Gantz (7 von 10 Ressorts), dann gibt es kein Patt. Nach der Deri-Regel hätte Netanyahu dort kein Amt | nein, nur mit der Rotation zuerst (gebaut hinter KT_AN=anklage_junior, Messung v362) |
 | FF | Levin und Hotovely auf prinzipientreu? | Beide sind kompromisslos in den Daten, ohne Beleg für einen Austritt oder eine Abstimmung gegen die Partei | Ja |
