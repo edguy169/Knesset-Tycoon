@@ -399,6 +399,7 @@ def angeklagt(f):
 # den letzten 4 Wochen oder eine Einheitsregierung im Amt) oder die Weltwirtschaft steckt in einer Krise (Wert welt höchstens −2,
 # S, nach dem Ereignis Weltwirtschaft Krise mit −4 und Halbierung in einem Jahr also etwa ein Jahr lang). Vorbild 2019 bis 2020,
 # Blau-Weiß regierte nach April und September 2019 nicht unter Netanyahu und trat im Mai 2020 in der Corona-Notlage ein
+ANKLAGE_JUNIOR = "anklage_junior" in (_os.environ.get("KT_AN") or "").split(",")   # Frage FT (S), Standard aus
 ROTE_ANKLAGE = "rote_linie_anklage" not in (_os.environ.get("KT_AUS") or "").split(",")   # 218, im Standard (Entscheidung im Folgeauftrag zu v24), aus mit KT_AUS=rote_linie_anklage
 NOTLAGE_WELT = -2.0   # (S)
 _NOT_CACHE = {}
@@ -573,6 +574,12 @@ def summe(f, kopf, combo, halter, gesetz, tol=(), tolq=()):
     ae = aerger_sitze(f, [q for q in combo if q != f]) + HALB * aerger_sitze(f, [q for q in tolq if q != f])
     s -= 5 * ae * (0.5 if tolerierer else 1) * tg(f, 2)
     if "--junior" in sys.argv and f != kopf and SITZE[f] > SITZE[kopf]: return -999, "größere Partei nicht unter kleinerer"
+    if ANKLAGE_JUNIOR and f != kopf and CH[f]["typ"] == "Egoist" and angeklagt(f):
+        # Frage FT, Vorschlag hinter Schalter KT_AN=anklage_junior (S). Ein Egoist unter Anklage geht nicht als Juniorpartner, denn ohne das
+        # Amt des Ministerpräsidenten verliert er nach der Deri-Regel jedes Amt (Doc Skandale), nur wenn er die Rotation zuerst bekommt.
+        # Vorbild Netanyahu 2019 bis 2021, der Likud trat keiner Regierung Gantz bei, die Einheitsregierung 2020 begann mit ihm
+        _r = halter.get("_rot") if isinstance(halter, dict) else None
+        if not (_r and _r[0] == f): return -999, "Chef unter Anklage nicht als Juniorpartner"
     if f == kopf and "--mp" in sys.argv:
         s += K('MP', 50) * ((3 if CH[f]["typ"] == "Egoist" else tg(f, 1)) if "--typgewichte" in sys.argv else 1)   # Amt des Ministerpräsidenten
     # v338 (Abweichung 56, Doc Rotation) zuerst Ministerpräsident +30, als Zweiter +20, zusammen so viel wie das ganze Amt (+50).
