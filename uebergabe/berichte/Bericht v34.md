@@ -5,7 +5,7 @@
 | Was | Stand |
 | --- | --- |
 | Ausgang | Standard v356, Stand b0bd5b5, Verlauf und Messungen bis v368 in Bericht v33 |
-| Jetzt | Standard v369 (272 bis 279), 9 außerhalb des Bands, feste Tests grün, Dauer 1450 s (79 s je Lauf, 6,9 Wahlen je Lauf). Gegenprobe v370 läuft |
+| Jetzt | Standard v374 (272 bis 279, 283, 284, 273 zurückgenommen), 10 außerhalb des Bands, Dauer 1387 s (74,2 s je Lauf, 7,1 Wahlen). Likud-Einbruch durch Partei Regev, B vorgezogen (v382) |
 | Parallel | Prüfung Doc gegen Code durch einen zweiten Agenten, die Datei fasse ich nicht an, vor jedem Push git pull --rebase |
 | Nächste Nummer | doc_aenderungen 285, Fragen ab FAB, Problemliste ab 68 |
 | Messschalter für den alten Stand | KT_AUS=anklage_junior (FT), amt_entzug (FI), unruhen_anschlag (FM), ki_nation_arab (FD), liste_gleich (FU) |
@@ -108,6 +108,33 @@ Zweiter Befund (Gegenproben mit uebergabe/diag/wechsel_gegen.py auf v372). Neben
 Chikli steht nicht in den Startdaten (2015 nicht in der Politik), sein Fall ist im Spiel nicht nachstellbar. Neue Messung der Gegenproben mit 0,8 und 284 in v374 und v380.
 
 Gewählt 0,8. Echt gab es keinen solchen Wechsel, mit 0,8 bleiben 4 in 36 Läufen. Mit 1,2 geht Gabbay nicht mehr zur Arbeitspartei. Regierung 2015 bei allen Werten gleich. Ab v374 im Standard. Gegenproben Ya'alon, Levy-Abekasis, Sa'ar, Chikli folgen aus v374 und v380 (ganze Läufe).
+
+### Messung v374 (Standard mit 283 und 284, Startwerte 0 bis 35) gegen v369 (mit 273)
+
+| Wert | v369 | v374 |
+| --- | --- | --- |
+| nicht im Band | 9 | 10 |
+| Likud 10 % 2019a / 2020 / 2022 / 2026 | | 12,5 / 9,0 / 7,2 / 3,8 |
+| Likud Mitte 2019a / 2020 / 2026 | | 26 / 21 / 19 |
+| Bekannte Likud-Leute in Partei mit Sitzen bis April 2019 | | 15 (Ya'alon 13 nach Zehut, ohne Sitze, frei) |
+| Abwerben aus dem Likud ab Bekanntheit 40 bis April 2019 | | 2 |
+| Rotation | | 7 |
+| Dauer | 1450 s, 79,0 s je Lauf, 6,9 Wahlen | 1387 s, 74,2 s je Lauf, 7,1 Wahlen, 10,5 s je Wahl |
+
+Befund. Das Abwerben ist behoben, aber der Likud bricht im unteren Viertel wieder ein (wie mit 273). Ursache in den Läufen mit 13 bis 15 Likud-Sitzen 2019 (4, 6, 13, 18, 22, 23) ist die Partei Regev. Regev tritt in 11 von 36 Läufen vor 2019 aus (Groll 90 gegen Netanyahu, Anteil Ämter 90, sie bekommt kein Ressort), gründet jetzt statt zu wechseln und holt 10 bis 19 Sitze aus dem Likud. Wahlen bis 2020 mit Partei Regev, v365 2, v372 3, v369 6, v374 26. Mit 273 war es derselbe Weg, deshalb kam der Einbruch damals mit 273.
+
+Echt war Regev ab 2015 Ministerin für Kultur und Sport. Kultur ist eines der kleinen Ministerien aus Punkt B, im Standard noch aus. Die Messung mit den kleinen Ministerien (v382, v383) ist deshalb vorgezogen. Behebt B den Austritt nicht, bleibt die Frage, ob ein Volkstribun ohne Amt mit Groll 90 gehen soll und ob seine Gründung so viele Likud-Wähler zieht (Problemliste 67).
+
+Gegenproben v374
+
+| Person | Spiel | echt |
+| --- | --- | --- |
+| Gabbay | Arbeitspartei 2016 bis 2018 in 12 Läufen, gründet 2019 in 8, bleibt 8 | 2016 Austritt, 2017 Chef der Arbeitspartei |
+| Ya'alon | bleibt 17, Zehut 2019 in 14 (Partei ohne Sitze, frei), gründet 4 | Sitz aufgegeben 2016, gründet 2019 |
+| Levy-Abekasis | bleibt 15, Likud nach einer Wahl 7, gründet 2 | bleibt allein, gründet Gesher |
+| Sa'ar | bleibt 20, gründet 2022 bis 2025 in 11, Kulanu 2023 in 2 | gründet Dezember 2020 |
+
+Befund Ya'alon. Der Weg zu Zehut ist nach 115 frei (Partei ohne Sitze). Echt trat Ya'alon keiner bestehenden Partei bei. Ob ein Überzeugter mit Bekanntheit 68 einer kleinen Partei ohne Sitze beitritt statt zu gründen, regelt die Summe beim Beitritt, nicht 115. Nicht geändert, in der Problemliste (68).
 
 ### Prüfung, ob diese Runde weitere Regeln doppelt gebaut hat (nach Inhalt in doc_aenderungen, Code, Berichten und Problemlisten)
 
