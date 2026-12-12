@@ -3417,3 +3417,9 @@ Warum. Spur (Lauf 17, 30. März 2015, erste Woche nach der Wahl mit Abwerben). K
 | 1,2 | 70 | 28 | 1 | 6 (Yesh Atid) |
 
 0,8 bringt die bekannten Abwerbungen aus dem Likud auf 4 in 36 Läufen, Gabbay kann wie echt zur Arbeitspartei. Mit 1,2 geht auch Gabbay nicht mehr zur Arbeitspartei. Die Regierung 2015 ist bei allen Werten gleich. Code kern/politiker.py (SITZ_AUFGABE), Messschalter KT_SITZ_AUFGABE=0.2 für den alten Stand.
+
+## 284 Bindung nach 115 bleibt nach dem Austritt (Berichtigung, Nachtrag 1 zu Folgeauftrag zu Bericht v33, Schalter KT_AUS=sitz_austritt)
+
+Kein neuer Doc-Text. Der Code folgt jetzt dem Doc zu 115. Gebunden ist, wer bei der letzten Knessetwahl Mitglied einer Partei mit Sitzen war. Der Code band nur, solange die Person noch in dieser Partei war. Wer austrat und später als Parteiloser einer anderen Partei mit Sitzen beitrat, zahlte keine Kosten.
+
+Warum. Gegenprobe v372 (Startwerte 100 bis 135). Ya'alon geht in 9 von 36 Läufen 2017 bis 2019 über Austritt zu Kulanu, echt gab er den Sitz auf und gründete später. Die Rückkehr in die eigene Partei bleibt frei, ebenso Gründung, Partei ohne Sitze, Abspaltung eines Flügels und gemeinsame Liste. Code kern/politiker.py (gebunden, SITZ_AUSTRITT). Gemessen ab v374.

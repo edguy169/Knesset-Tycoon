@@ -7,7 +7,7 @@
 | Ausgang | Standard v356, Stand b0bd5b5, Verlauf und Messungen bis v368 in Bericht v33 |
 | Jetzt | Standard v369 (272 bis 279), 9 außerhalb des Bands, feste Tests grün, Dauer 1450 s (79 s je Lauf, 6,9 Wahlen je Lauf). Gegenprobe v370 läuft |
 | Parallel | Prüfung Doc gegen Code durch einen zweiten Agenten, die Datei fasse ich nicht an, vor jedem Push git pull --rebase |
-| Nächste Nummer | doc_aenderungen 284, Fragen ab FAB, Problemliste ab 68 |
+| Nächste Nummer | doc_aenderungen 285, Fragen ab FAB, Problemliste ab 68 |
 | Messschalter für den alten Stand | KT_AUS=anklage_junior (FT), amt_entzug (FI), unruhen_anschlag (FM), ki_nation_arab (FD), liste_gleich (FU) |
 | Vorschläge hinter Schaltern | KT_AN=kleine_ministerien (B, dazu klein_kopf FQ verworfen, jh_justiz FS), streit (FH, bleibt aus), levy_prinz (alt, ersetzt durch Schritt FJ) |
 | Startwerte | Gegenproben zu einzelnen Personen mit beiden Sätzen (KT_SAAT_VERSATZ=0 und 100, 72 Läufe) |
@@ -93,6 +93,19 @@ Befund. Die Bindung ist gesetzt (nach der Wahl 2015 aus den Sitzen), die Kosten 
 | 0,5 | 161 | 54 | 14 (Kara 7, Elkin 3) | 17, meist Awoda |
 | 0,8 | 123 | 43 | 4 (Galant 3 nach seinem Wechsel in den Likud, Elkin 1) | 14, meist Awoda |
 | 1,2 | 70 | 28 | 1 | 6, Yesh Atid |
+
+Zweiter Befund (Gegenproben mit uebergabe/diag/wechsel_gegen.py auf v372). Neben dem Abwerben gab es einen Weg ohne Kosten, Austritt und späterer Beitritt als Parteiloser. Der Code band nur Mitglieder, das Doc bindet jeden, der bei der letzten Wahl Mitglied war. Ya'alon ging so in 9 von 36 Läufen zu Kulanu. Berichtigt als 284 (KT_AUS=sitz_austritt).
+
+| Gegenprobe v372 (alter Wert, ohne 284) | Ergebnis | echt |
+| --- | --- | --- |
+| Bekannte Likud-Leute in Partei mit Sitzen bis April 2019 | 78 (Kara 24, Erdan 18, Elkin 17, Ya'alon 8) | 0 |
+| Ya'alon | bleibt 19, Kulanu 9, gründet 6 | Sitz aufgegeben 2016, gründet 2019 |
+| Levy-Abekasis | bleibt 15, sonst meist Likud nach einer Wahl | bleibt allein, gründet Gesher |
+| Sa'ar | bleibt 16, gründet 9 (2019 bis 2026), Kulanu 5 | gründet Dezember 2020 |
+| Chikli | bleibt 36 | Abtrünniger 2022 (Yamina) |
+| Gabbay | bleibt 11, sonst verstreut | 2016 zur Arbeitspartei |
+
+Chikli steht in den Startdaten nicht in einer Partei mit Sitzen (nicht 2015 in der Knesset), sein Fall ist im Spiel nicht nachstellbar, solange er nicht über eine Liste in die Knesset kommt. Neue Messung der Gegenproben mit 0,8 und 284 in v374 und v380.
 
 Gewählt 0,8. Echt gab es keinen solchen Wechsel, mit 0,8 bleiben 4 in 36 Läufen. Mit 1,2 geht Gabbay nicht mehr zur Arbeitspartei. Regierung 2015 bei allen Werten gleich. Ab v374 im Standard. Gegenproben Ya'alon, Levy-Abekasis, Sa'ar, Chikli folgen aus v374 und v380 (ganze Läufe).
 

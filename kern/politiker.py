@@ -1900,7 +1900,13 @@ def sitz_binden(s, start=False):
         hat = (sp.get(pa, 0) > 0) if (sp and not start) else bool(f and _V.SITZE.get(f, 0) > 0)
         p["gebunden"] = pa if (pa and hat and p.get("amt") != "Bürgermeister") else None
 
-def gebunden(p): return bool(p.get("partei")) and p.get("gebunden") == p["partei"]
+# 284 (Nachtrag 1 zu v33, Berichtigung nach dem Doc zu 115). Gebunden bleibt, wer bei der letzten Wahl Mitglied einer Partei mit Sitzen
+# war, auch nach dem Austritt. Vorher fiel die Bindung mit dem Austritt weg, über Austritt und späteren Beitritt war der Wechsel frei
+# (Ya'alon zu Kulanu in 9 von 36 Läufen in v372). Die Rückkehr in die eigene Partei ist kein Wechsel. Schalter KT_AUS=sitz_austritt
+SITZ_AUSTRITT = "sitz_austritt" not in (_os_.environ.get("KT_AUS") or "").split(",")
+def gebunden(p, ziel=None):
+    if SITZ_AUSTRITT and ziel is not None: return bool(p.get("gebunden")) and ziel != p["gebunden"]
+    return bool(p.get("partei")) and p.get("gebunden") == p["partei"]
 
 GRENZE_POLITIKER = {"kern": {"prag": 60, "prinz": 40}, "neben": {"prag": 70, "prinz": 50}}   # (S) Entscheidung M
 def summe_beitritt(s, p, partei, angebot=0.0):
@@ -1946,7 +1952,7 @@ def _summe_beitritt(s, p, partei, angebot=0.0, eigen=False):
     # dürfte nicht für sie antreten. Er muss dafür seinen Sitz aufgeben, das kostet ihn nach seiner Bekanntheit (S). Der Weg in eine
     # Partei ohne Sitze (eigene Gründung, neue Partei) bleibt frei, ebenso Abspaltung eines Flügels und gemeinsame Liste.
     # Schalter KT_AUS=sitz_recht
-    if gebunden(p) and partei != p["partei"] and "sitz_recht" not in W._os_aus():
+    if gebunden(p, partei) and partei != p["partei"] and "sitz_recht" not in W._os_aus():
         fz_ = FRAKTION_DER_PARTEI.get(partei)
         if fz_ and _V.SITZE.get(fz_, 0) > 0: s_ -= SITZ_AUFGABE * p["bek"]
     f = FRAKTION_DER_PARTEI.get(partei); sitze = _V.SITZE.get(f, 0) if f else 0
