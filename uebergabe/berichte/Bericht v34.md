@@ -162,6 +162,26 @@ Warum er nicht zieht. Der Kandidat wirkt mit 1,0 mal (Ansehen minus 50) durch 50
 
 Messungen eingereiht, v374 (Stand ohne 273) und v375 (dazu KT_AN=tribun_buehne), mit Ben-Gvir je Halbjahr (bengvir_halbjahr).
 
+Ergebnis v374 (Standard) gegen v375 (Bühne an), Ben-Gvir je Halbjahr im Median der 36 Läufe
+
+| Halbjahr | Bekanntheit v374 | v375 | Ansehen v374 / v375 | Chef von Otzma v374 / v375 |
+| --- | --- | --- | --- | --- |
+| Dezember 2019 | 26,5 | 30,0 | 45 / 45 | 11 / 6 |
+| Dezember 2020 | 30,0 | 33,5 | 45 / 45 | 13 / 13 |
+| Juni 2021 | 30,0 | 38,0 | 45 / 45 | 17 / 14 |
+| Juni 2022 | 30,0 | 37,0 | 45 / 45 | 19 / 16 |
+
+| Gegenprobe | echt | v374 | v375 |
+| --- | --- | --- | --- |
+| Traditionelle für die Liste mit Otzma 2021 | um 4 % | 3,0 % | 2,5 % |
+| Traditionelle für die Liste mit Otzma 2022 | um 14 % | 3,5 % | 4,4 % |
+| Otzma eigene Stärke 2022 | um 5 % | 1,7 % | 1,4 % |
+| Sitze der Liste mit Otzma 2022 (Mitte) | 14 | 6,7 | 7,3 |
+| nicht im Band | | 10 | 11 |
+| Dauer | | 1387 s | 1498 s |
+
+Befund. Die Bühne bringt Bekanntheit (+8), aber sein Ansehen liegt im Mittel bei 45, unter 50. Mit mehr Bekanntheit wird sein Abzug als Kandidat überall größer, nur bei den Traditionellen hebt das Verhältnis (+10 je Stufe) ihn knapp über 50. Deshalb zieht er trotz Bühne nicht. Eichen ohne neuen Mechanismus heißt hier die Regel FV (Milieu-Verhältnisse beim Volkstribun anderthalbfach, Doc), sie hebt ihn bei den Traditionellen von 59 auf 64. Messung v376 (Bühne und FV). Hilft das nicht, bleibt als Wert nur sein Startansehen (45, S), das ich ohne Beleg nicht ändere.
+
 ### b. Zwei Anlässe
 
 Regierung mit einer arabischen Partei. In 72 Läufen (v369, v370) sitzt nie eine arabische Partei in einer Regierung. Der Anlass entsteht also gar nicht, das gehört zu Ra'am 2021 im Patt (Schritt 6).
