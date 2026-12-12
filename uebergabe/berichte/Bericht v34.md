@@ -59,6 +59,19 @@ Befund. Das Gesetz gegen Überläufer wirkt wie gewollt, vor 2019 gehen nur noch
 
 273 ist aus dem Code entfernt und in doc_aenderungen als zurückgenommen gekennzeichnet, 115 gilt. v369 und v370 enthielten 273, der Standard ohne 273 wird mit v372 (Startwerte 100 bis 135, Stand v369 mit KT_AUS=ueberlaeufer) und neu gemessen.
 
+### Wirkung von 273 und der Zerfall des Likud (Startwerte 100 bis 135)
+
+| Wert | v361 alter Standard | v370 neu mit 273 | v371 neu ohne FT, mit 273 | v372 neu ohne 273 |
+| --- | --- | --- | --- | --- |
+| nicht im Band | 10 | 10 | 11 | 12 |
+| Likud 10 % 2019a / 2020 / 2022 / 2026 | 17,8 / 16,0 / 16,5 / 8,0 | 16,5 / 12,6 / 8,4 / 0,0 | 16,5 / 12,6 / 7,3 / 5,4 | 23,0 / 17,0 / 16,5 / 5,9 |
+| Likud Mitte 2019a / 2022 / 2026 | 28,0 / 23,0 / 18,9 | 26,5 / 24,5 / 21,4 | 26,0 / 23,5 / 26,0 | 27,0 / 24,0 / 22,7 |
+| Startleute des Likud weg je Lauf, vor 2019 | 7,2, 83 | 5,1, 27 | | 6,6, 95 |
+| Wahlen Median | 6 | 7 | 6 | 7 |
+| Dauer | 1237 s | 1421 s | 1656 s | 1616 s |
+
+Befund. Der Einbruch des Likud im unteren Zehntel 2020 bis 2022 kam von 273 (ohne FT bleibt er, ohne 273 ist er weg). 273 hielt die Leute im Likud, aber wer gehen wollte, gründete selbst und spaltete die Rechte. Mit 273 zurückgenommen ist das Problem 67 bis auf 2026 erledigt (10 % 5,9 statt 8,0, bei 36 Läufen im Rauschen). Die Dauer der Messungen dieser Stunden ist durch Prüfläufe neben der Kette verfälscht.
+
 ### Warum trotz 115 Abwerbungen 2015 (Spur)
 
 Im alten Standard v365 (mit 115, ohne 273) gingen 2015 40 Likud-Leute durch Abwerben in eine andere Partei mit Sitzen (27 Karrieristen, 13 Strippenzieher), alle am 30. März 2015, der ersten Woche, in der Abwerben erlaubt ist (vorher gelten die Startdaten bis zur ersten Wahl). Meist Ayoob Kara (Jüdisches Heim) und Ze'ev Elkin (Yisrael Beiteinu).
