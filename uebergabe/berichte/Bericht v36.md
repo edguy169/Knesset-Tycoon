@@ -79,3 +79,18 @@ Befund. Die Zusammensetzung ändert die Beteiligung nicht (das Wachstum der Ultr
 Woher die Empörung kommt (Lauf 0, 2015). Juli 2015 Gelder der Autonomiebehörde angenommen (101 dafür), +15 bei Säkularem Zentrum, Traditionellen, Nationalreligiösen und Russischsprachigen. August 2015 Zivildienst für arabische Bürger angenommen (96 dafür), +31 bei den arabischen Bürgern (Kerninteresse). Dezember 2015 Anschlagswelle, Drusen +15. Der erste Fall ist eine Abweichung vom Doc. Das Gesetz bewegte den Stand von überweisen (−60) auf Abzug der Zahlungen an Häftlinge (−10), also auf die Milieus zu, und empörte sie trotzdem, weil der Code nur prüft, ob der neue Stand jenseits der Schmerzgrenze liegt. Das Doc nennt „verhasstes Gesetz beschlossen“ mit dem Beispiel Öffnung der Abriegelung von Gaza für die rechten Milieus. Berichtigung 300 gebaut (KT_AN=empoerung_richtung). Probe Lauf 0, Januar 2016 69,1 statt 71,2, vor der Wahl 2019 weiter +2,7 (anderer Verlauf, Wahl schon im September). Messung v411 läuft.
 
 Echt fiel die Beteiligung von 72,3 % (2015) auf 68,5 % (April 2019), in arabischen und drusischen Orten von 63,5 auf 49,2 % (IDI, Arab Politics in Israel, Where are they Headed, nach dem Zentralen Wahlausschuss), die jüdische damit grob um 2 Punkte (eigene Rechnung). Im Spiel fehlt bis zum ersten Ereignis Listen jeder Verdruss.
+
+### Schritt 2, Messungen (Startwerte 0 bis 35, je gegen v402)
+
+| Messung | Fassung | außerhalb des Bands | arabische Liste mit Likud, JH oder YB | arabische Liste als Partner | Regierungen mit Paar unter −60 | Wahlen | Dauer, je Lauf |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| v402 | Standard mit 296 | 11 | 3 (darunter Lauf 13, März 2021, Gantz, Likud, Vereinte Liste) | 4 | 5 | 8,22 | 1715 s, 81,2 s |
+| v404 | 297 | 9 | 0 | 3 (Lauf 21, 2024 bis 2026, mit Bennett, über die Nachverhandlung) | 7 | 7,39 | 1379 s, 75,9 s |
+| v405 | 297, Ärger mal 1,5 | 10 | 0 | 0 | 7 | 8,47 | 1497 s, 80,6 s |
+| v406 | 297, Ärger mal 2 | 9 | 2 (2022, Likud mit der Vereinten Liste) | 2 | 7 | 8,75 | 1674 s, 83,3 s |
+
+Likud je Wahl (echt, kleinster Wert, Mitte). v402 2021 30, 7,5, 22,0 und 2026 27, 0,0, 14,0. v404 2021 14,7, 23,0 und 2026 0,0, 19,0. v405 2021 10,5, 21,1 und 2026 4,6, 14,3. v406 2021 5,6, 21,0 und 2026 0,0, 12,0. Startwahl in allen vier im Band, Ra'am in keiner Regierung, Ra'am nie als Tolerierer unter Tkuma, Otzma oder Religiösem Zionismus.
+
+Stufen mit Ärger mal 1,5 am selben Stand (Lauf 2, Februar 2021). Yisrael Beiteinu sagt zu Ra'am getrennt nichts (vorher koalieren), auch die Zionistische Union. Damit fällt die Gegenprobe Lieberman mit Ra'am. Bennett und Likud bleiben bei koalieren mit Ra'am.
+
+Entscheidung im Rahmen von FAE. 297 kommt in den Standard (Abweichung vom Doc, von Pascal als Berichtigung verlangt), feste Tests laufen. Der Faktor bleibt 1. An der Quelle geeicht passt Bennett 2021 schon, mal 1,5 bricht die Gegenprobe Lieberman, mal 2 bringt den Likud mit der Vereinten Liste zurück und schwächt den Likud. Gantz 2020 bleibt offen (FAM 1). Der letzte Fall mit der Vereinten Liste (Lauf 21 in v404, Kulanu mit Yachad als Kopf, Bennett, dann über die Erweiterung 2024 die Vereinte Liste und Meretz) entsteht in der Nachverhandlung. Dort bekommt die Vereinte Liste ein Koalitionsgesetz, das ihre Summe hebt, und Bennett bleibt als alter Partner über −15. Gegenprobe mit Startwerten 100 bis 135 (v412 mit 297, v413 ohne) folgt.

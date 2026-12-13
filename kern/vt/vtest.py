@@ -340,7 +340,7 @@ AERGER_KI = "aerger_gleich" in (_os.environ.get("KT_AUS") or "").split(",")
 import operator as _operator
 _IGM = [None, 0]
 _AXG = None if "aerger_griff" in (_os.environ.get("KT_AUS") or "").split(",") else _operator.itemgetter("F", "N", "R", "S", "W")
-LISTE_MAX = "liste_max" in (_os.environ.get("KT_AN") or "").split(",")   # 297 (FAE b), Messschalter
+LISTE_MAX = "liste_max" not in (_os.environ.get("KT_AUS") or "").split(",")   # 297 (FAE b), Standard seit Bericht v36, KT_AUS=liste_max für den alten Stand
 def _aerger_vec(zq, pq, hp, _ig, abst_, relfp_):
     """Ärger je Milieu über einen Partner mit Wählermischung zq, Position pq und Hauptpartei hp, als Paare (Verhältnis, Sache)."""
     hq_ = tuple(haltung(hp, g_) == -hm_ for g_, (mils_, hm_) in KI_MIL.items()) if AERGER_KI else None
@@ -378,7 +378,7 @@ def aerger_sitze(f, andere):
             # 297 (FAE b, Entscheidung von Pascal vom 13. Dezember 2026, Doc Vorauswahl, die Wähler sehen eine Liste als Ganzes). Ist der Partner
             # eine gemeinsame Liste, zählt je Milieu das Mitglied, das den meisten Ärger bringt, mit der Wählermischung der Partei selbst
             # (letzte Umfrage) und ihrer Position. Vorher zählten die Mischung der ganzen Liste und die Position des Hauptmitglieds.
-            # Messschalter KT_AN=liste_max
+            # Schalter KT_AUS=liste_max
             vs_ = [_aerger_vec(WZ.get("M:" + p_) or zq, POS[p_], p_, _ig, abst_, relfp_) for p_ in mems_ if p_ in POS]
             vec = [(-max(max(0.0, -r_) + sa_ for r_, sa_ in col), 0.0) for col in zip(*vs_)]
         else:

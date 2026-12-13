@@ -10,6 +10,8 @@ s = spiel.neues_spiel(int(sys.argv[1]))
 while s.datum < datetime.date(int(sys.argv[2]), int(sys.argv[3]), 1): spiel.woche(s)
 sitze = s.umfragen[-1][1]
 if os.environ.get("STUFEN_LISTE_MAX"): _V.LISTE_MAX = True   # erst am Stichtag, damit der Verlauf gleich bleibt
+if os.environ.get("STUFEN_F"):   # Faktor auf den Ärger erst am Stichtag (wie KT_AERGER_F)
+    from kern import milieus as _MI; _V.PAR["ALPHA"] *= float(os.environ["STUFEN_F"]); _MI.AERGER_STUFE *= float(os.environ["STUFEN_F"])
 def tabelle(titel, probe=None):
     alt = sys.argv; sv = dict(_V.SITZE); kv = dict(_V.KANDIDAT)
     sys.argv = ["vtest.py", "1"] + RG.REGELN + ["--toleranz", "--minderheit_immer"]

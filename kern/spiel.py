@@ -156,12 +156,14 @@ def umfrage(s, befragte=500):
     waehler.AMT_KOAL[:] = koalition.amt_koalition(s)   # 203, wer mit einem der beiden Führenden regiert
     waehler.amt_setzen(schnitt, ls_)
     # 293 (R3). Chance zu regieren aus der Sondierung mit den Sitzen der Umfrage. Für die Rechenzeit nicht bei jeder Umfrage, im
-    # Wahlkampf alle 4 Wochen und zur letzten Umfrage vor der Wahl, sonst alle 26 Wochen (Ü)
+    # Wahlkampf alle 4 Wochen und zur letzten Umfrage vor der Wahl. FAJ (Folgeauftrag zu v35, Entscheidung 6) außerhalb des Wahlkampfs
+    # gar nicht mehr, die Chance wirkt nur im Wahlkampf (waehler.setze, AMT_AKTIV), vorher alle 26 Wochen ohne Wirkung
     if waehler.REG_AN and getattr(s, "wahlen_gezaehlt", 0) >= 1:   # vor der Startwahl gilt die Chance zum Start, mit der geeicht ist
         _wk = getattr(s, "wk", None); _tk = s.termine.get("knesset")
         _letzte = bool(_wk and _tk and 0 <= (_tk - s.datum).days < 7)
-        _faellig = (s.datum.toordinal() % 28 < 7) if _wk else (s.datum.toordinal() % 182 < 7)
-        if _faellig or _letzte or not waehler.REG_CHANCE:
+        _faellig = bool(_wk) and (s.datum.toordinal() % 28 < 7 or getattr(s, "_reg_wk", None) != id(_wk))
+        if _wk: s._reg_wk = id(_wk)
+        if _faellig or _letzte:
             from . import regierung as _RGr
             _c = _RGr.chance_parteien(schnitt)
             if _c: waehler.REG_CHANCE.clear(); waehler.REG_CHANCE.update(_c)
