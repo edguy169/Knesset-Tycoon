@@ -569,6 +569,7 @@ _V.ROT_CHANCE[0] = rotation_chance
 # Mai 2016, Netanyahu regierte mit 61 Sitzen und guten Umfragen und löste nicht auf, Dezember 2018 nach dem Austritt Liebermans
 # schon. Messschalter KT_AUS=aufloesung_a stellt den alten Stand her
 _A_NEU = "aufloesung_a" not in (os.environ.get("KT_AUS") or "").split(",")
+ANREIZ_WARTEN = "anreiz_warten" not in (os.environ.get("KT_AUS") or "").split(",")   # 307 (Bericht v38, Punkt 3), Standard, KT_AUS=anreiz_warten für den alten Stand
 def _wahl0(s): return max([str(d) for d, x in s.chronik if x.startswith("Knessetwahl")] or [""])
 def _austritt_frei(s):
     """Punkt A. Ist in dieser Legislatur ein Partner von sich aus ausgetreten (Austritt oder Bruch, kein Rauswurf)?"""
@@ -689,6 +690,11 @@ def neuwahlanreiz(s):
                 s.anreiz_breiter = out[f]; continue
         if f == kopf and (mehrheit >= 61 or (s.datum - seit_).days < 84): out[f] = min(0.0, (gewinn - verlust) * rest); continue
         out[f] = (gewinn - verlust) * rest
+    # 307 (Bericht v38, Punkt 3). Doc Wissen „Gibt es noch keine sechs Umfragen seit der Wahl, rechnet sie mit ihren jetzigen Sitzen und
+    # wartet so von selbst“. Mit den jetzigen Sitzen allein wartete der Kandidat nicht, seine Chance auf das Amt (+50) und die erwarteten
+    # Ämter hängen nicht an der Veränderung der Sitze. Die Zionistische Union trat 2015 in der Woche ihres Eintritts aus und erzwang die
+    # zweite Wahl 2015. Bis zur sechsten Umfrage seit der Wahl gibt es deshalb keinen positiven Anreiz. Schalter KT_AUS=anreiz_warten
+    if basis is None and ANREIZ_WARTEN: out = {f_: min(0.0, a_) for f_, a_ in out.items()}
     return out
 
 def _aufloesung(s, von):

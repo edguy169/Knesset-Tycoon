@@ -686,6 +686,11 @@ def summe(f, kopf, combo, halter, gesetz, tol=(), tolq=()):
         s -= 30 * (3 if CH[f]["typ"] == "Egoist" else 1)   # v337 (H) gibt den ersten Teil ab, nur unter Zwang
     if "--kandidat" in sys.argv and f in KANDIDAT and f != kopf:
         s -= 20   # zweiter Kandidat als Juniorpartner ohne Rotation (S)
+    elif KANDIDAT_JUNIOR and f in KANDIDAT and f != kopf and not (rot_ and f in rot_):
+        # Frage FAP (Bericht v38, Vorschlag, Standard aus, KT_AN=kandidat_junior). Die alte Regel des Verhandlungstests (--kandidat, nie im
+        # Doc) nur ohne Rotation. Der andere Kandidat geht nicht ohne Rotation als Juniorpartner, −20 (S). Vorbild Herzog 2015 (Opposition,
+        # Gespräche erst 2016), Gegenprobe Gantz 2020 mit Rotation
+        s -= 20
     # Programm je Ressort
     # Folgeauftrag zu v11, I. Bei Erweiterung und Nachverhandlung zählt der Inhalt als Unterschied, Regierung mit der Partei gegen die
     # Regierung ohne sie (HALTER_OHNE, von koalition.nachverhandlung gesetzt). Unter den Ressorts der anderen leidet sie auch draußen
@@ -1244,6 +1249,7 @@ def s_partner(f, kopf, P, T, halter, gesetz): return summe(f, kopf, P, halter, g
 def s_tol(t, kopf, P, T, halter, gesetz): return summe(t, kopf, P + (t,), halter, gesetz, tol=(t,), tolq=[x for x in T if x != t])[0]
 
 ENTH_TRAEGT = "enthaltung_traegt" in (_os.environ.get("KT_AN") or "").split(",")   # Vorschlag FAO 2
+KANDIDAT_JUNIOR = "kandidat_junior" in (_os.environ.get("KT_AN") or "").split(",")   # Frage FAP, Vorschlag
 TOL_FRISCH = "tol_frisch" not in (_os.environ.get("KT_AUS") or "").split(",")   # 306 b
 def formation_tol(seed, log=False):
     global _MARKS
