@@ -574,7 +574,7 @@ def _wahl0(s): return max([str(d) for d, x in s.chronik if x.startswith("Knesset
 def _austritt_frei(s):
     """Punkt A. Ist in dieser Legislatur ein Partner von sich aus ausgetreten (Austritt oder Bruch, kein Rauswurf)?"""
     return getattr(s, "austritt_legislatur", None) == _wahl0(s)
-def neuwahlanreiz(s):
+def neuwahlanreiz(s, warten=False):
     """Neuwahlanreiz je Fraktion nach dem Doc (v337, 67). Gewinn sind die Sitze nach der letzten Umfrage minus die jetzigen
     je Sitz 5 mal Stimmengewicht, dazu die erwarteten Ämter danach, also Sitzanteil an 61 mal 20 mal Chance zu regieren,
     je Punkt 5 mal Ämtergewicht, dazu der Regierungswille mal der Chance zu regieren. Verlust sind die Ressorts, der
@@ -694,7 +694,9 @@ def neuwahlanreiz(s):
     # wartet so von selbst“. Mit den jetzigen Sitzen allein wartete der Kandidat nicht, seine Chance auf das Amt (+50) und die erwarteten
     # Ämter hängen nicht an der Veränderung der Sitze. Die Zionistische Union trat 2015 in der Woche ihres Eintritts aus und erzwang die
     # zweite Wahl 2015. Bis zur sechsten Umfrage seit der Wahl gibt es deshalb keinen positiven Anreiz. Schalter KT_AUS=anreiz_warten
-    if basis is None and ANREIZ_WARTEN: out = {f_: min(0.0, a_) for f_, a_ in out.items()}
+    # Nur bei der wirklichen Entscheidung jede Woche (warten=True). Die Rechnungen vorab, ob jemand eine neue Regierung gleich wieder
+    # sprengen würde (Entscheidung B) und ob der Erste die Rotation hält, rechnen mit dem Anreiz nach dem Warten, wie er später gilt
+    if warten and basis is None and ANREIZ_WARTEN: out = {f_: min(0.0, a_) for f_, a_ in out.items()}
     return out
 
 def _aufloesung(s, von):
@@ -1133,7 +1135,7 @@ def woche(s, neuwahl):
                 if cq and ck: _PO.groll_person(cq, ck["name"], 50 * _PO.UEBERG[cq["typ"]] * _PO.ANTF[cq["anteil"]])   # v338 (Lücke 57) Groll des Chefs +50
                 _PO.aemter(s)
                 if not mehrheit and not gewollt: misstrauen(s)   # Nachverhandlung wie bei einem Austritt
-        s.anreiz = neuwahlanreiz(s); koal = s.regierung["koalition"]
+        s.anreiz = neuwahlanreiz(s, warten=True); koal = s.regierung["koalition"]
         from . import umfragen as _UM   # v338 (Abweichung 44) Rang 2 vor einer Neuwahlentscheidung
         for f_, a_ in s.anreiz.items():
             if a_ > 10 and _V.HAUPT.get(f_): _UM.vor_entscheidung(s, _V.HAUPT[f_])
