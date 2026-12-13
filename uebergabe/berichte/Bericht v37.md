@@ -118,13 +118,13 @@ Werte außerhalb des Bands (echt, Mitte v422 und v423, Ursache in einem Satz).
 | Wert | echt | Mitte v422, v423 | Ursache |
 | --- | --- | --- | --- |
 | arabisch 2019a | 10 | 14,0 und 14,0 | die arabische Beteiligung fällt im Spiel nicht wie echt auf 49 %, weil der Verdruss erst mit dem Ereignis Listen kommt und die Vereinte Liste meist zusammenbleibt (Bericht v36 Schritt 7) |
-| arabisch 2019b | 13 | 16,0 und 15,0 | wie 2019a, dazu fehlt die echte Rückkehr der Wähler nur teilweise, die Liste liegt schon vorher zu hoch |
+| arabisch 2019b | 13 | 16,0 und 15,0 | echt kehrte die wiedervereinte Liste nach dem Einbruch auf 13 zurück, im Spiel gibt es den Einbruch nicht, die Liste bleibt darüber |
 | arabisch 2021 | 10 | 15,0 und 14,5 | Ra'am tritt nur in wenigen Läufen allein an, die Spaltung mit dem Einbruch der Beteiligung 2021 fehlt meist |
 | arabisch 2022 | 10 | 15,0 und 15,0 | wie 2021, getrennte Listen mit niedriger Beteiligung entstehen selten |
-| arabisch 2026 | 19 | 15,0 und 14,5 | die hohe arabische Beteiligung 2026 entsteht im Spiel nicht, die Empörung wirkt bei getrennten Listen gedämpft durch Verdruss |
+| arabisch 2026 | 19 | 15,0 und 14,5 | in dieser Runde nicht zerlegt, im Spiel bleiben die arabischen Sitze ab 2019 fast gleich (Mitte 14 bis 16), der echte Anstieg 2026 fehlt |
 | Likud 2019a, 2019b, 2020 | 35, 32, 36 | 25,0 bis 20,0 | die Bündelung auf zwei große Listen fehlt (Problemliste 79), der Likud verliert an Abspaltungen und neue Parteien |
 | Likud 2021, 2022 (v423) | 30, 32 | 23,0 und 21,5 | wie 2019 bis 2020, dazu Läufe mit Abspaltungen vom Likud |
-| rechts 2022 (v423) | 64 | 55,0 | Stimmen rechter Listen gehen an der Hürde verloren, die echte Bündelung im Religiösen Zionismus fehlt meist |
-| Wahlen 2019 bis 2022 (v423) | 5 | 12 Läufe mit nur einer Wahl | Regierungen halten im Spiel öfter als echt, weil die Patts von 2019 seltener entstehen (Bündelung fehlt) |
-| Block 60, zweite Wahl 2015 (beide) | keine | 2 von 4 und 3 von 5 Läufen | wenn der Block bei 60 liegt, scheitert die Regierungsbildung 2015 öfter, darunter die Fälle ohne Regierung aus der Wahl 2015 |
+| rechts 2022 (v423) | 64 | 55,0 | in dieser Runde nicht zerlegt, nur bei den zweiten Startwerten außerhalb |
+| Wahlen 2019 bis 2022 (v423) | 5 | 12 Läufe mit nur einer Wahl | in dieser Runde nicht zerlegt, bei den ersten Startwerten im Band |
+| Block 60, zweite Wahl 2015 (beide) | keine | 2 von 4 und 3 von 5 Läufen | beobachtet in der Auswertung, liegt der Block bei 60, folgt öfter eine zweite Wahl 2015, darunter die Fälle ohne Regierung aus der Wahl 2015, Ursache in der Bildung nicht zerlegt |
 | Mittepartei über 30 Sitze 2019 bis 2020 | Blau-Weiß 35 | 2 und 1 Läufe von 36 | die Liste mit Gantz kommt nur auf etwa 18,6 % der Stimmen, das Bündnis aus drei Listen entsteht nicht (FAL, Problemliste 79) |
