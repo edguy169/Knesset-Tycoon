@@ -5,9 +5,10 @@
 | Was | Stand |
 | --- | --- |
 | Ausgang | Standard v417 (v392 mit 295, 296, 297, 299, 301), Stand c3d379a |
-| Jetzt | dazu 300 (FAM 4) und 302 (Doc-Zeile FAM 1), feste Tests grün (12) |
+| Jetzt | Standard v422 (v417 mit 300, 302 im Doc, 303), feste Tests grün (12), 8 und 11 außerhalb des Bands, Dauer 1772 und 1750 s |
+| Hinter Schaltern | KT_AN=nv_vergleich (FAN 1), reg_chance (R3, FAN 2), yaalon_chance (FAM 3, ohne Wirkung), kleine_ministerien, klein_relativ (B, aus) |
 | Parallel | Prüfung Doc gegen Code durch einen zweiten Agenten, die Datei fasse ich nicht an, vor jedem Push git pull --rebase |
-| Nächste Nummer | doc_aenderungen 303, Fragen ab FAN, Problemliste ab 82 |
+| Nächste Nummer | doc_aenderungen 304, Fragen ab FAO, Problemliste ab 84 |
 
 ## Schritt 1, FAM 4 und FAM 1
 
@@ -94,6 +95,15 @@ Stufen je Paar mit R3 (Lauf 2, Februar 2021, anderer Verlauf als ohne R3). Die V
 
 Befund. R3 senkt außerhalb des Bands auf 8 und 8 (zusammen 16 gegen 19), bringt aber die Regierungen Likud mit der Vereinten Liste zurück (3 Läufe in 72), die Rotation fällt bei den zweiten Startwerten unter ihren Bereich, und die Dauer liegt mit etwa 2380 s über der Grenze von etwa 1900 s. R3 kommt nicht in den Standard, Frage FAN 2 mit den Zahlen. Weil die zurückkehrenden Fälle wieder über die Nachverhandlung kommen, läuft zusätzlich R3 mit FAN 1 (v429, v430).
 
+### R3 mit FAN 1 (KT_AN=reg_chance,nv_vergleich, mit 303)
+
+| Messung | Startwerte | außerhalb des Bands | arabische Liste mit Likud, JH, Bennett, YB | keine Regierung 2015 | Rotation | Dauer, je Lauf, längster |
+| --- | --- | --- | --- | --- | --- | --- |
+| v429 | 0 bis 35 | 8 | 1 Lauf (26, März 2020 und November 2021, Likud mit Gantz und Yesh Atid als Minderheit, Zionistische Union toleriert, dann die Vereinte Liste) | 1 (6) | 9 | 2345 s, 126,2 s, 219 s |
+| v430 | 100 bis 135 | 8 | 0 | 0 | 3 (NEIN) | 2185 s, 118,1 s, 281 s |
+
+Befund. FAN 1 nimmt R3 einen der drei Fälle, Lauf 26 bleibt, weil die Mehrheit mit der Vereinten Liste für den Kopf dort auch gegen die Minderheit mit Tolerierer besser ist. Die Dauer bleibt mit 2185 bis 2345 s über der Grenze. An FAN 2 ändert das nichts.
+
 ## Schritt 8, Abschlussmessung des Standards (v422 und v423)
 
 Standard v422 ist v417 mit 300, 302 (nur Doc) und 303. Gemessen auf dem Stand s417, danach kam nur noch Code hinter ausgeschalteten Schaltern dazu (FAN 1 nv_vergleich, FAM 3 yaalon_chance) und die Auswertung, das Spiel ist gleich. Die Prüfung auf Absurdes lief über die fertigen Läufe (VERLAUF_ORDNER).
@@ -134,4 +144,17 @@ Werte außerhalb des Bands (echt, Mitte v422 und v423, Ursache in einem Satz).
 | Nr | Frage | Worum es im Spiel geht | Vorschlag |
 | --- | --- | --- | --- |
 | FAN 1 | Soll eine Minderheitsregierung in der Nachverhandlung die neue Mehrheit mit dem Weiterregieren als Minderheit vergleichen? | Heute nimmt der Regierungschef einer Minderheit jede Mehrheit, deren Summe über 0 liegt. So holt eine Regierung mit Yisrael Beiteinu, die der Likud toleriert, die Vereinte Liste herein (v418 Lauf 1, v422 Lauf 16). 303 erreicht diesen Weg nicht. Mit dem Vergleich (seine Summe als Minderheit mit Tolerierer, Kosten nach 303) nimmt er die Mehrheit nur, wenn er damit besser fährt | ja, in den Standard. v424 und v425, keine arabische Liste mit Likud, JH, Bennett oder YB in 72 Läufen, 19 außerhalb des Bands (Standard 22), Minderheiten nicht länger, Dauer wie mit 303. Das Doc (Computer sucht eine Mehrheit, sobald es eine gibt) bekäme den Zusatz „wenn sie für ihn besser ist als die Minderheit mit Tolerierer“ |
-| FAN 2 | R3 kommt wegen Dauer und absurder Fälle nicht in den Standard. Soll es aus der Eichung heraus? | R3 lässt pragmatische Wähler die Chance zu regieren belohnen, die Sondierung dafür kostet etwa 32 s je Lauf (2380 s statt etwa 1760 s). Mit R3 kommen Regierungen Likud mit der Vereinten Liste über die Nachverhandlung zurück, die Rotation fällt bei den zweiten Startwerten | ja, R3 bleibt hinter dem Schalter und geht als Befund in den Großlauf nicht ein. Ergebnis von R3 mit FAN 1 (v429, v430) steht im Bericht, wenn es die absurden Fälle beseitigt, bleibt nur die Dauer als Grund |
+| FAN 2 | R3 kommt wegen Dauer und absurder Fälle nicht in den Standard. Soll es aus der Eichung heraus? | R3 lässt pragmatische Wähler die Chance zu regieren belohnen, die Sondierung dafür kostet etwa 32 s je Lauf (2380 s statt etwa 1760 s). Mit R3 kommen Regierungen Likud mit der Vereinten Liste über die Nachverhandlung zurück, die Rotation fällt bei den zweiten Startwerten | ja, R3 bleibt hinter dem Schalter und geht als Befund in den Großlauf nicht ein. Mit FAN 1 (v429, v430) bleibt ein Fall (Lauf 26) und die Dauer über 2185 s |
+
+## Abschluss
+
+| Punkt | Stand |
+| --- | --- |
+| 1 FAM 4, FAM 1 | 300 Standard, 302 Doc-Zeile, Problemliste 75 und 76 geschlossen |
+| 2 FAM 6 | 303 Standard, Gegenprobe Lauf 1 erfüllt, Minderheiten nicht länger, gleicher Fall über die Nachverhandlung in einem anderen Lauf, FAN 1 behebt ihn (Frage) |
+| 3 FAM 5 | R3 gemessen, absurde Fälle und Dauer über der Grenze, nicht im Standard (Frage FAN 2) |
+| 4 FAM 2 | kein Fehler, B bleibt aus, Problemliste 78 Befund |
+| 5 FAM 3 | ohne Wirkung, Problemliste 79 Befund |
+| 6 UTJ | Größe des Milieus nicht falsch, keine Berichtigung |
+| 7 Punkte 7 und 8 | Auswertung mit VERLAUF_ORDNER, Prüfung auf Absurdes mit 5 Fällen |
+| 8 Abschluss | v422 und v423, Tabelle der Werte außerhalb des Bands oben |
