@@ -51,3 +51,31 @@ Stufentabelle Lauf 2, Februar 2021, Sitze der letzten Umfrage (uebergabe/diag/so
 | Kulanu und Yachad | −13 | 1,92 | 1,99 | koalieren | koalieren | 5 | 1,85 | koalieren |
 
 Die Vereinte Liste sagt zu allen nichts, Ra'am getrennt sagt zu allen koalieren. 297 hebt den Ärger über die Vereinte Liste nur wenig (Likud +0,11 Sitze), weil die Wähler von Hadash und Balad fast dieselben sind und die Position von Hadash auf den Kernachsen der rechten Milieus ähnlich weit draußen liegt wie die von Balad.
+
+## Schritt 6, FAL Knappheit 2019 und Bündnis Gantz (uebergabe/diag/fal_knapp.py, Läufe 0, 2, 5 bis zur ersten Wahl nach 2016)
+
+| Lauf | Fassung | Knappheit am Wahltag (Spanne in den 16 Wochen davor) | Liste mit Gantz | zwei größte Listen |
+| --- | --- | --- | --- | --- |
+| 0 | Standard | 0,83 (0,26 bis 0,93) | Gantz, Yesh Atid | 30 und 25 (55) |
+| 2 | Standard | 0,99 (0,91 bis 1,00) | Gantz allein | 32 und 22 (54) |
+| 5 | Standard | 1,00 (0,81 bis 1,00) | Gantz, Yesh Atid | 28 und 21 (49) |
+| 0 | B mit FX und 298 | 0,95 (0,64 bis 0,99) | Gantz allein | 25 und 24 (49) |
+| 2 | B mit FX und 298 | 0,93 (0,84 bis 0,95) | Gantz, Yesh Atid | 35 und 24 (59) |
+| 5 | B mit FX und 298 | 0,95 (0,69 bis 0,97) | Gantz, Yesh Atid | 30 und 24 (54) |
+
+Befund. Die Knappheit erreicht am Wahltag fast ihren Höchstwert (0,83 bis 1,00), an ihr liegt die fehlende Bündelung nicht. Ein Bündnis aus drei Listen kommt in keinem der sechs Läufe zustande, die Partei Ya'alon geht im Spiel eher mit Kulanu (Lauf 2, Liste Kulanu und Partei Ya'alon). Die Lücke von 11 bis 20 Sitzen bleibt damit bei der Stärke des Bonus für die Wahl des Regierungschefs (AMT_BETA, durch die feste Prüfung mit Meretz auf 1,0 begrenzt) und bei der Zersplitterung (Bennett 10 bis 14 Sitze, Vereinte Liste 14). Vorschlag in Frage FAM 3.
+
+## Schritt 7, UTJ, warum die Beteiligung nach 2015 steigt (uebergabe/diag/beteiligung_zerlegung.py, Lauf 0)
+
+| Stichtag | Land | Änderung | davon Zusammensetzung | davon Verhalten | arabische Bürger | Russischsprachige | Ultraorthodoxe |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Januar 2015 | 67,7 | 0 | 0 | 0 | 60,7 | 58,8 | 80,8 |
+| Januar 2016 | 71,2 | +3,5 | 0,0 | +3,9 | 73,8 | 64,0 | 81,8 |
+| Januar 2018 | 71,4 | +3,8 | 0,0 | +4,4 | 68,7 | 67,7 | 82,0 |
+| vor der Wahl 2019 | 69,3 | +1,7 | 0,0 | +2,2 | 60,5 | 66,0 | 83,5 |
+
+Befund. Die Zusammensetzung ändert die Beteiligung nicht (das Wachstum der Ultraorthodoxen und der arabischen Bürger gleicht den Rückgang der Russischsprachigen aus). Der Anstieg kommt aus dem Grundwert der Beteiligung je Milieu (kern/themen.py, beteiligung), Grundwert minus Verdruss, dazu Empörung mal Abstand zur Obergrenze 95. Der Verdruss bleibt bis zum ersten Ereignis Listen bei 0 (Lauf 0 bis April 2019 alle Milieus 0), die Empörung steigt (Oktober 2015 jüdische Milieus 13, arabische Bürger 38). Weil die Empörung mit dem Abstand zu 95 wirkt, steigt die Beteiligung bei Milieus mit niedrigem Grundwert stark (arabische Bürger 60 auf 76 im Grundwert der Pragmatischen) und bei den Ultraorthodoxen kaum (78 auf 81). Deshalb wächst das Gewicht der Ultraorthodoxen im Land nicht, obwohl das Milieu wächst.
+
+Woher die Empörung kommt (Lauf 0, 2015). Juli 2015 Gelder der Autonomiebehörde angenommen (101 dafür), +15 bei Säkularem Zentrum, Traditionellen, Nationalreligiösen und Russischsprachigen. August 2015 Zivildienst für arabische Bürger angenommen (96 dafür), +31 bei den arabischen Bürgern (Kerninteresse). Dezember 2015 Anschlagswelle, Drusen +15. Der erste Fall ist eine Abweichung vom Doc. Das Gesetz bewegte den Stand von überweisen (−60) auf Abzug der Zahlungen an Häftlinge (−10), also auf die Milieus zu, und empörte sie trotzdem, weil der Code nur prüft, ob der neue Stand jenseits der Schmerzgrenze liegt. Das Doc nennt „verhasstes Gesetz beschlossen“ mit dem Beispiel Öffnung der Abriegelung von Gaza für die rechten Milieus. Berichtigung 300 gebaut (KT_AN=empoerung_richtung). Probe Lauf 0, Januar 2016 69,1 statt 71,2, vor der Wahl 2019 weiter +2,7 (anderer Verlauf, Wahl schon im September). Messung v411 läuft.
+
+Echt fiel die Beteiligung von 72,3 % (2015) auf 68,5 % (April 2019), bei den arabischen Bürgern von 63,5 auf 49 %, die jüdische damit um etwa 2 Punkte. Im Spiel fehlt bis zum ersten Ereignis Listen jeder Verdruss.
