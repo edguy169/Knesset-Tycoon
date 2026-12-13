@@ -93,3 +93,38 @@ v426 ist in allen 36 Läufen gleich wie v422 (8 außerhalb des Bands, gleiche Li
 Stufen je Paar mit R3 (Lauf 2, Februar 2021, anderer Verlauf als ohne R3). Die Vereinte Liste sagt zu allen nichts. Likud, Kulanu, JH, Shas, UTJ, Awoda, Gantz und Yesh Atid, Meretz sagen zu ihr koalieren, Bennett und Yisrael Beiteinu mit Ya'alon nichts. Ra'am getrennt sagt zu allen koalieren, Likud, Kulanu, JH, Shas, UTJ, Gantz und Yesh Atid, Meretz zu Ra'am koalieren, Bennett, Awoda und Yisrael Beiteinu mit Ya'alon nichts. Damit fallen in diesem Stand die Gegenproben Lieberman mit Ra'am und Bennett mit Ra'am.
 
 Befund. R3 senkt außerhalb des Bands auf 8 und 8 (zusammen 16 gegen 19), bringt aber die Regierungen Likud mit der Vereinten Liste zurück (3 Läufe in 72), die Rotation fällt bei den zweiten Startwerten unter ihren Bereich, und die Dauer liegt mit etwa 2380 s über der Grenze von etwa 1900 s. R3 kommt nicht in den Standard, Frage FAN 2 mit den Zahlen. Weil die zurückkehrenden Fälle wieder über die Nachverhandlung kommen, läuft zusätzlich R3 mit FAN 1 (v429, v430).
+
+## Schritt 8, Abschlussmessung des Standards (v422 und v423)
+
+Standard v422 ist v417 mit 300, 302 (nur Doc) und 303. Gemessen auf dem Stand s417, danach kam nur noch Code hinter ausgeschalteten Schaltern dazu (FAN 1 nv_vergleich, FAM 3 yaalon_chance) und die Auswertung, das Spiel ist gleich. Die Prüfung auf Absurdes lief über die fertigen Läufe (VERLAUF_ORDNER).
+
+| Messung | Startwerte | außerhalb des Bands | Startwahl | Wahlen | Dauer, je Lauf, längster |
+| --- | --- | --- | --- | --- | --- |
+| v422 | 0 bis 35 | 8 | im Band | 7,03 | 1772 s, 93,8 s, 149 s (während der Messung liefen Diagnosen mit, Uhr zu hoch) |
+| v423 | 100 bis 135 | 11 | im Band | 7,50 | 1750 s, 93,9 s, 153 s (ohne fremde Last) |
+
+Prüfung auf Absurdes, 72 Läufe.
+
+| Fall | v422 | v423 |
+| --- | --- | --- |
+| arabische Liste als Partner von Likud, JH, Bennett oder YB | Lauf 16 (April 2020, über die Nachverhandlung einer Minderheit, FAN 1 behebt es) | 0 |
+| Tkuma, Religiöser Zionismus oder Otzma als Tolerierer einer Regierung mit arabischer Liste | 0 | 0 |
+| Partei Netanyahu mit Hadash oder Balad | 0 | 0 |
+| keine Regierung aus der Wahl 2015 | Läufe 17, 26 | Lauf 16 |
+| Likud unter 10 Sitzen bei einer Wahl vor 2019 | 0 | 0 |
+
+Werte außerhalb des Bands (echt, Mitte v422 und v423, Ursache in einem Satz).
+
+| Wert | echt | Mitte v422, v423 | Ursache |
+| --- | --- | --- | --- |
+| arabisch 2019a | 10 | 14,0 und 14,0 | die arabische Beteiligung fällt im Spiel nicht wie echt auf 49 %, weil der Verdruss erst mit dem Ereignis Listen kommt und die Vereinte Liste meist zusammenbleibt (Bericht v36 Schritt 7) |
+| arabisch 2019b | 13 | 16,0 und 15,0 | wie 2019a, dazu fehlt die echte Rückkehr der Wähler nur teilweise, die Liste liegt schon vorher zu hoch |
+| arabisch 2021 | 10 | 15,0 und 14,5 | Ra'am tritt nur in wenigen Läufen allein an, die Spaltung mit dem Einbruch der Beteiligung 2021 fehlt meist |
+| arabisch 2022 | 10 | 15,0 und 15,0 | wie 2021, getrennte Listen mit niedriger Beteiligung entstehen selten |
+| arabisch 2026 | 19 | 15,0 und 14,5 | die hohe arabische Beteiligung 2026 entsteht im Spiel nicht, die Empörung wirkt bei getrennten Listen gedämpft durch Verdruss |
+| Likud 2019a, 2019b, 2020 | 35, 32, 36 | 25,0 bis 20,0 | die Bündelung auf zwei große Listen fehlt (Problemliste 79), der Likud verliert an Abspaltungen und neue Parteien |
+| Likud 2021, 2022 (v423) | 30, 32 | 23,0 und 21,5 | wie 2019 bis 2020, dazu Läufe mit Abspaltungen vom Likud |
+| rechts 2022 (v423) | 64 | 55,0 | Stimmen rechter Listen gehen an der Hürde verloren, die echte Bündelung im Religiösen Zionismus fehlt meist |
+| Wahlen 2019 bis 2022 (v423) | 5 | 12 Läufe mit nur einer Wahl | Regierungen halten im Spiel öfter als echt, weil die Patts von 2019 seltener entstehen (Bündelung fehlt) |
+| Block 60, zweite Wahl 2015 (beide) | keine | 2 von 4 und 3 von 5 Läufen | wenn der Block bei 60 liegt, scheitert die Regierungsbildung 2015 öfter, darunter die Fälle ohne Regierung aus der Wahl 2015 |
+| Mittepartei über 30 Sitze 2019 bis 2020 | Blau-Weiß 35 | 2 und 1 Läufe von 36 | die Liste mit Gantz kommt nur auf etwa 18,6 % der Stimmen, das Bündnis aus drei Listen entsteht nicht (FAL, Problemliste 79) |
