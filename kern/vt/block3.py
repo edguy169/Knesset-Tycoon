@@ -410,6 +410,18 @@ def summe(p, L, fraktion, listen_rest, spitze=None, voll=False):
         if r < 0: gg += zs[m] * K('GRUPPEN', 15) * (-r)
     s -= gg / 4 * (2 if CH[p]["typ"] == "Loyalist" else 1)
     if _DBG_LISTE and p in _DBG_LISTE: _DBG_T.append(('gruppen', round(float(s), 1))); print('DBG-SUMME', p, '+'.join(L), 'Fraktion' if fraktion else 'ohne', 'kumuliert', _DBG_T, flush=True)
+    # Vorschlag FAM 3 (Folgeauftrag zu v36, Entscheidung 5, hinter KT_AN=yaalon_chance). Die Partei Ya'alon rechnet für eine Liste mit dem
+    # führenden Herausforderer die Chance zu regieren aus der Sondierung, auf der Liste gegen allein, wie 294 (mal Sitze durch 61 mal
+    # Gesamtgewicht mal 5 mal Ämtergewicht). Vorbild Telem in Blau-Weiß 2019
+    if YAALON_CHANCE and p == "Partei Ya'alon" and CHANCE_FN[0] is not None and HERAUS[0] in L and not NUR_KOSTEN:
+        try:
+            cl = CHANCE_FN[0](list(L), None); ca = CHANCE_FN[0]([y for y in L if y != p], p)
+            mit_, _ = sitze([[y] for y in P if y not in L] + [list(L)]); ganz_ = mit_[tuple(L)]
+            al_, _ = sitze([[y] for y in P if y not in L] + [[y for y in L if y != p], [p]])
+            _, eigx = listenstimmen(list(L)); anx = eigx[p] / (sum(eigx.values()) or 1.0)
+            d_ = (cl.get(p, 0.0) * ganz_ * anx - ca.get(p, 0.0) * al_.get((p,), 0)) / 61 * _Ab.ges_gewicht() * 5 * tg(p, 1)
+            s += d_; CHANCE_LOG.append((p, "+".join(L), round(cl.get(p, 0.0), 2), round(ca.get(p, 0.0), 2), round(d_, 1)))
+        except Exception: pass
     return s
 
 INH_FAKTOR = 1.0
@@ -685,6 +697,7 @@ PST = Counter()
 # zerfallen sind, werden in Runde 1 vor den Listen der letzten Wahl wieder angeboten, mit ihrem alten Schlüssel. Wird vom Spiel gesetzt
 EINHEIT_LISTEN = []
 CHANCE_LISTE = "chance_liste" in (_os.environ.get("KT_AN") or "").split(","); CHANCE_FN = [None]; CHANCE_LOG = []
+YAALON_CHANCE = "yaalon_chance" in (_os.environ.get("KT_AN") or "").split(","); HERAUS = [None]   # Vorschlag FAM 3
 KOPF_FORDERT = "kopf_fordert" not in (_os.environ.get("KT_AUS") or "").split(",")   # 285 (FAA, Folgeauftrag zu v34, Entscheidung 1, Berichtigung nach dem Doc)
 _DBG_LISTE = set(filter(None, (_os.environ.get("KT_DBG_LISTE") or "").split(",")))   # nur Ausgabe zur Fehlersuche, ohne Wirkung
 def ereignis(seed, log=False):

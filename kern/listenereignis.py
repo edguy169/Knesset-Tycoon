@@ -167,6 +167,10 @@ def einstellen(s, V):
     if B._LAGER_POL: B.LAGER.update({(p, q): B.pol_gleich(p, q) for p in B.P for q in B.P})
     else: B.LAGER.update({(p, q): B.lagerwert(p, q) >= 0 for p in B.P for q in B.P})
     B.CAND[:] = sorted(B.P, key=lambda x: -V[x])[:2]; B._BC.clear(); B._PT.clear()
+    try:   # Vorschlag FAM 3, führender Herausforderer, der Kandidat, dessen Partei nicht den Ministerpräsidenten stellt
+        from . import regierung as _RGh; _kp = (s.regierung.get("koalition") or [None])[0]; _pm = _RGh._V.HAUPT.get(_kp) if _kp else None
+        B.HERAUS[0] = next((c for c in B.CAND if c != _pm), None)
+    except Exception: B.HERAUS[0] = None
     if B._LISTE_EIGEN:   # Frage DO
         from . import buendnis as _BU
         B.EIGEN.clear(); B.EIGEN.update({p: _BU.eigenstaendigkeit(s, p) for p in B.P})
@@ -249,7 +253,7 @@ def ereignis_listen(s):
     B.GRUND.clear()
     try:
         # 294 (R5, KT_AN=chance_liste). Chance zu regieren aus der Sondierung für die Prüfung der alten Listen, je Aufstellung einmal
-        if B.CHANCE_LISTE:
+        if B.CHANCE_LISTE or B.YAALON_CHANCE:
             from . import regierung as _RGl
             _cc = {}
             def _chance_fn(gruppe, allein):
@@ -267,7 +271,7 @@ def ereignis_listen(s):
                 _cc[k_] = out_; return out_
             B.CHANCE_FN[0] = _chance_fn; del B.CHANCE_LOG[:]
         listen, form = B.ereignis(s.zufall.randrange(10 ** 9))
-        if B.CHANCE_LISTE: B.CHANCE_FN[0] = None; s.__dict__.setdefault("chance_log", []).append((s.datum.isoformat(), list(B.CHANCE_LOG)))
+        if B.CHANCE_LISTE or B.YAALON_CHANCE: B.CHANCE_FN[0] = None; s.__dict__.setdefault("chance_log", []).append((s.datum.isoformat(), list(B.CHANCE_LOG)))
         # Änderung 153 (Entscheidung BB von Pascal, 7. Dezember 2026). Der Egoist, der seine Partei für diese Wahl verlassen hat, rechnet
         # seine neue Partei auch hier doppelt so stark (parteien.UEBERSCHAETZUNG, bisher nur beim Gehen). Sieht er sie damit über der
         # Hürde, tritt er allein an. Die übrigen Parteien der Liste bleiben zusammen (Ü, ohne neue Verhandlung). Vorbild April 2019,
