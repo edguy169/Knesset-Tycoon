@@ -304,6 +304,7 @@ def main(sw):
     res["wahl_ergebnisse"] = [x[0] + " " + x[1] for x in s.chronik if x[1].startswith("Knessetwahl")]
     res["regierungen"] = [x[0] + " " + x[1][:120] for x in s.chronik if x[1].startswith("Regierung ")]
     res["regierung_bw"] = reg_bw
+    res["rat_bw60"] = getattr(s, "rat_bw60", [])   # FAD
     res["rotation"] = any("Rotation vereinbart" in x[1] for x in s.chronik)
     res["rotationen"] = [x[0] + " " + x[1][:90] for x in s.chronik if "Rotation vereinbart" in x[1]]
     # Messung zur Kette 2015 bis 2019 (Folgeauftrag zu v9, Punkt 9, Diagnose)

@@ -1,6 +1,7 @@
 """Test Block 3, Ereignis Listen vor der Wahl 2015 (gemeinsame Listen, Verzicht, Stimmteilungsabkommen).
 Nur Mechanik, alle Werte (S). Spielt keinen Spielcode ab."""
 import os as _os; _DATEN = _os.path.join(_os.path.dirname(_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__)))), "daten")
+import os as _os_fad; OHNE_BW60 = "ohne_bw60" in (_os_fad.environ.get("KT_AN") or "").split(",")
 import sys, random, math, json, itertools
 from collections import Counter, defaultdict
 from abgeleitet import D, POS, ST, TYP, ZIEL, REL, MIL, WZ, w, achsabstand
@@ -317,7 +318,8 @@ def summe(p, L, fraktion, listen_rest, spitze=None, voll=False):
     if _DBG_LISTE and p in _DBG_LISTE: _DBG_T.clear()
     andere = [q for q in L if q != p]
     for q in andere:
-        if groll(p, q) >= 60 or BW[(p, q)] < -60: return -999
+        # FAD (Folgeauftrag zu v35, Punkt 8, Messschalter KT_AN=ohne_bw60). Das Doc kennt die Linie bei Beziehungswert −60 nicht, gemessen wird ohne sie
+        if groll(p, q) >= 60 or (BW[(p, q)] < -60 and not OHNE_BW60): return -999
     if rat_konflikt(L): return -999   # 212, Partei mit Rat nur mit Rat oder Rabbiner
     # Sitze
     allein, _ = sitze([[x] for x in P if x not in L] + [[x] for x in L])

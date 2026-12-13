@@ -732,6 +732,10 @@ class Modell:
             bet = D["beteiligung"][m][a] * (bedu if m == "Arabische Bürger" else 1.0) * qf   # v338 (Lücke 229) ohne tfak
             bet = min(0.95, bet)   # v338 (Lücke 238) Obergrenze 95 % für alle, auch außerhalb der Großstädte
             st += k * bet * R["share_L"][g]
+            if NETZ:
+                _nz = _netz_liste(m, ort)
+                if _nz is not None:   # 299 (FAK) der Anteil im Netz wählt die Liste der Netzpartei
+                    st -= k * bet * _nz[1] * R["share_L"][g]; st[_nz[0]] += k * bet * _nz[1] * R["share_L"][g].sum()
             w += k * bet * R["verf"][g]
             # Laufzeit: die Mobilisierung hängt nur an Milieu und Ort, sie wird je Aufruf einmal je Milieu gebaut (gleiches Ergebnis)
             _mo = _mobc.get(m)
@@ -787,6 +791,11 @@ class Modell:
                 bet = np.minimum(0.95, bet)
                 kb = k * bet
                 st += kb[:, None] * sL[g][None, :]
+                if NETZ:
+                    for i_, r_ in enumerate(rn):
+                        _nz = _netz_liste(m, r_)
+                        if _nz is not None:   # 299 (FAK) wie in region
+                            st[i_] -= kb[i_] * _nz[1] * sL[g]; st[i_, _nz[0]] += kb[i_] * _nz[1] * sL[g].sum()
                 w += kb * vf[g]
                 if mob_ is None:
                     rows_ = []; vecs_ = []
@@ -836,6 +845,21 @@ class Modell:
 
 
 _GRUPPEN_VON = {}   # Laufzeit: Gruppen je Milieu für region
+# 299 (FAK, Folgeauftrag zu Bericht v35, Entscheidung 4, Vorschlag hinter Schalter KT_AN=netz_negev, Anteil S und geeicht, KT_NETZ).
+# Doc Ausnahmen, wählen nach Person, Familien und Patronage, etwa bei Beduinen. Ein Anteil der arabischen Bürger in der Restregion Süd
+# (die Beduinen im Negev) wählt nach dem örtlichen Netz. Wer ein Netz hat, ist Parteidaten wie der Rat der Ultraorthodoxen, Ra'am über
+# den südlichen Zweig der Islamischen Bewegung (Dayan Center, Religion and Politics in the Negev, Juni 2026). Die Stimmen gehen an die
+# Liste, auf der die Partei steht, tritt sie allein an, an sie selbst. Steht die Partei nicht zur Wahl, wählt der Anteil wie alle
+NETZ_AN = "netz_negev" in (os.environ.get("KT_AN") or "").split(",")
+NETZ = {("Arabische Bürger", "Restregion Süd"): ("Ra'am", float(os.environ.get("KT_NETZ", "0.7")))} if NETZ_AN else {}
+def _netz_liste(m, ort):
+    """Index der Liste mit der Netzpartei und Anteil, sonst None."""
+    e = NETZ.get((m, ort))
+    if not e: return None
+    pp = globals()["PARTEIEN"]; pl = globals()["P_LISTE"]
+    if e[0] not in pp: return None
+    j = pp.index(e[0])
+    return (int(pl[j]), e[1]) if j < len(pl) else None
 _LAND_PRUEF = os.environ.get("KT_LAND_PRUEF") == "1"   # Prüfung der schnellen Rechnung in land gegen die alte
 WBET = {}
 MOB_WK = {}   # v337 (D) Mobilisierung durch Wahlkampf je (Milieu, Region) -> Liste

@@ -1,6 +1,7 @@
 """Kommunalwahlen und Ratskoalitionen (Kommunalwahlen und Regionen, Kommunale Koalitionen). Konzept v325.
 Koalitionen aus dem Test Startkoalitionen v3 (Pokern, Regierungswille 1,5). Wahl je Partei als eigene Liste aus dem Wählermodell (Ü)."""
 import sys, json, itertools, random, os, datetime
+import os as _os_fad; OHNE_BW60_K = "ohne_bw60" in (_os_fad.environ.get("KT_AN") or "").split(",")
 import numpy as np
 A = sys.modules["abgeleitet"]
 VAR = "poker"; RWF = 1.5
@@ -152,7 +153,7 @@ class Rat:
                 combo = (kopf,) + c; s = sum(self.S[x] for x in combo)
                 if s * 2 <= self.N: continue
                 if sum(1 for x in c if (s - self.S[x]) * 2 > self.N) > 1: continue
-                if any(self.BW(a, b) < -60 for a in combo for b in combo if a != b): continue
+                if not OHNE_BW60_K and any(self.BW(a, b) < -60 for a in combo for b in combo if a != b): continue   # FAD, Messschalter KT_AN=ohne_bw60
                 out.append(combo)
         return out
     def angebote(self, combo):
@@ -628,6 +629,10 @@ def _rat_bilden(s, r, sitze, fraktionen, kopf, rnd):
         s.ratskoalition[r] = None; s.melde(f"Rat {r}: Bürgermeister ohne Sitze, keine Ratskoalition (Ü)"); return
     k, c, h, v_ = rat.bilden(rnd.randrange(10 ** 9))
     s.ratskoalition[r] = c
+    try:   # FAD Messung, Ratskoalitionen mit einem Paar unter Beziehungswert −60
+        _p60 = [(a, b, round(rat.BW(a, b))) for a in (c or ()) for b in (c or ()) if a < b and min(rat.BW(a, b), rat.BW(b, a)) < -60]
+        if _p60: s.__dict__.setdefault("rat_bw60", []).append([str(s.datum), r, list(c), _p60])
+    except Exception: pass
     _poker_groll(s, r, rat)
     verdruss_kommunal(s, r, sitze, c)   # v338 (Lücke 52)
     # v338 (Lücken 52, 65) Vize-Bürgermeister in den Städten, Vorsitz des Regionalrats in den Restregionen, aus dem Personal vor Ort
