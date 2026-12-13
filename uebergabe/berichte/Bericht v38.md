@@ -7,7 +7,7 @@
 | Ausgang | Standard v422 (v417 mit 300, 302, 303), Stand a912ce9 |
 | Jetzt | dazu 304 (FAN 1), 305 (Doc R3), 306 und 307 (Berichtigungen Regierungsbildung und Neuwahlanreiz), feste Tests grün (12), Abschlussmessung läuft (v439 bis v442) |
 | Parallel | Prüfung Doc gegen Code durch einen zweiten Agenten, die Datei fasse ich nicht an, vor jedem Push git pull --rebase |
-| Nächste Nummer | doc_aenderungen 308, Fragen ab FAQ, Problemliste ab 87 |
+| Nächste Nummer | doc_aenderungen 308, Fragen ab FAR, Problemliste ab 89 |
 
 ## Schritt 1, FAN 1 und FAN 2
 
@@ -69,6 +69,36 @@ Die erste Fassung (v435, v436) ließ das Warten auch in den Rechnungen vorab gel
 
 In der Tabelle der Werte außerhalb des Bands stand „Wahlen 2019 bis 2022, 12 Läufe mit nur einer Wahl“ bei v423 und „bei den ersten Startwerten im Band“. Richtig ist, v422 (Startwerte 0) hat 12 Läufe mit nur einer Wahl (NEIN), v423 (Startwerte 100) 5 (ok).
 
+## Schritt 3, Abschlussmessung (Punkt 4)
+
+| Messung | Fassung | außerhalb des Bands | Prüfung auf Absurdes | Regierungen mit Tolerierer | Wochen in Minderheit (Summe) | Rotationen | Wahlen je Lauf | Dauer, je Lauf |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| v431 | Standard mit 304, 306, Startwerte 0 | 9 | keine Regierung 2015 2 | 60 | 1717 | 8 | 6,69 | 1701 s, 93,3 s |
+| v432 | dasselbe, Startwerte 100 | 10 | keine Regierung 2015 1 | 85 | 2176 | 16 | 7,22 | 1739 s, 92,3 s |
+| v439 | Standard mit 304, 306, 307, Startwerte 0 | 9 | keine Regierung 2015 2, Tkuma oder Otzma als Tolerierer mit arabischer Liste 1 (Lauf 10, Februar 2026) | 100 | 2935 | 12 | 7,03 | 1723 s, 92,9 s |
+| v440 | dasselbe, Startwerte 100 | 9 | keine Regierung 2015 1 | 65 | 2567 | 9 | 6,08 | 1607 s, 86,3 s |
+
+Gegen v431 und v432 zusammen. Wahlen 472 gegen 501 (−6 %), Läufe mit nur einer Wahl 2019 bis 2022 21 gegen 20, außerhalb des Bands 18 gegen 19, Wochen in Minderheit 5502 gegen 3893 (+41 %), Minderheiten über 2 Jahre 16 gegen 7. Die Wahlen gehen in den beiden Sätzen gegenläufig (Startwerte 0 +0,34, Startwerte 100 −1,14 je Lauf), das spricht für Streuung. Die längeren Minderheiten gehen in beiden Sätzen nach oben. 307 sperrt nur die ersten Wochen nach einer Wahl, die langen Minderheiten (bis 1676 Tage) reichen weit darüber hinaus, zerlegt habe ich sie nicht (Frage FAQ).
+
+Lauf 10 aus v439. Die Minderheit Shas und UTJ mit der Partei Gantz (toleriert von Likud, JH mit Otzma und YA) verliert im Februar 2026 die Partei Gantz, in der Nachverhandlung kommen Vereinte Liste und Kulanu dazu, die Tolerierer bleiben in der Liste. Ursache nicht weiter zerlegt, der Weg ist die Nachverhandlung nach einem Austritt (Problemliste 87).
+
+Werte außerhalb des Bands im neuen Standard (echt, Mitte v439 und v440, Ursache in einem Satz, nur wo belegt).
+
+| Wert | echt | Mitte v439, v440 | Ursache |
+| --- | --- | --- | --- |
+| arabisch 2019a | 10 | 14,0 und 14,0 | die arabische Beteiligung fällt im Spiel nicht wie echt auf 49 %, weil der Verdruss erst mit dem Ereignis Listen kommt und die Vereinte Liste meist zusammenbleibt (Bericht v36 Schritt 7) |
+| arabisch 2019b | 13 | 15,0 und 15,0 | echt kehrte die wiedervereinte Liste nach dem Einbruch auf 13 zurück, im Spiel gibt es den Einbruch nicht |
+| arabisch 2021, 2022 | 10, 10 | 15,0 und 15,0, 14,0 und 15,0 | Ra'am tritt nur in wenigen Läufen allein an, sonst bleibt die Vereinte Liste mit 14 bis 15 Sitzen zusammen (echt Ra'am 4 und 5, die übrigen Listen 6 und 5, Bericht v37) |
+| arabisch 2026 | 19 | 15,0 und 15,0 | die arabische Beteiligung bei der Wahl liegt im Spiel in der Mitte bei 49,0 und 51,6 % (jüdisch 65,6 und 66,0), echt stieg sie im Oktober 2026 auf etwa 80 % (Al Jazeera, frühe Zahlen), über 800.000 Stimmen für Ra'am und die Gemeinsame Liste, über 60 % mehr als 2022 (Gulf News nach dem Wahlausschuss). Im Mai 2026 erwartete eine Umfrage des Dayan-Zentrums 53 %, so viel wie im Spiel, den späten Anstieg bildet das Spiel nicht ab |
+| Likud 2019a, 2019b, 2020 | 35, 32, 36 | 23,5 bis 20,0 | die Bündelung auf zwei große Listen fehlt (Problemliste 79), der Likud verliert an Abspaltungen und neue Parteien |
+| Likud 2021 (v440) | 30 | 22,0 | wie 2019 bis 2020 |
+| Haredim 2019b (v439) | 16 | 13,5, 90 % bei 15 | die Haredim liegen in allen Messungen dieser Runde in der Mitte 2 bis 3 Sitze unter echt, ob das 90 %-Quantil das echte Ergebnis erreicht, hängt an 1 bis 2 Läufen (2022 v431 17, v432 19, v439 18,5) |
+| Wahlen 2019 bis 2022 (v440) | 5 | 12 Läufe mit nur einer Wahl | die erste Wahl ab 2019 kommt zum regulären Termin (9 von 12 im November 2019, echt vorgezogen im April 2019) und bringt sofort eine Regierung bis 2023, Likud mit Bennett, Lieberman, Haredim oder mit Gantz und Yesh Atid. Warum das Patt nach der ersten Wahl fehlt, ist nicht zerlegt (Problemliste 86) |
+| Mittepartei über 30 Sitze 2019 bis 2020 | Blau-Weiß 35 | 2 und 2 Läufe von 36 | die Liste mit Gantz kommt nur auf etwa 18,6 % der Stimmen, das Bündnis aus drei Listen entsteht nicht (Problemliste 79) |
+| keine Regierung aus der Wahl 2015 | nie | 2 und 1 Läufe | siehe Schritt 2, mit FAO 1 und FAO 2 keiner |
+
+Aus v37 nachgetragen. rechts 2022 (v423, 55 statt 64, in v439 und v440 im Band). Im Spiel gehen fast keine Stimmen an der Hürde verloren (Mitte-links 0,3 bis 0,4 %, rechts 0,0 bis 0,1 %), echt scheiterten Meretz mit 3,16 % und Balad mit etwa 2,9 %, zusammen rund 289.000 Stimmen (Times of Israel, Jerusalem Post), das gab dem rechten Lager Sitze über seinen Stimmenanteil. Die rechten Listen haben im Spiel 44,5 bis 48,4 % der Stimmen (Mitte), wie viel davon zum Abstand beiträgt, ist nicht weiter zerlegt.
+
 ## Fragen
 
 | Nr | Frage | Worum es im Spiel geht | Vorschlag |
@@ -76,3 +106,4 @@ In der Tabelle der Werte außerhalb des Bands stand „Wahlen 2019 bis 2022, 12 
 | FAO 1 | Soll ein aufgedeckter Partner in der Erfolgschance einer Option nur zählen, wenn er ohne Gegenangebot ja sagt? | Heute zählt ein Partner, dessen verdeckter Wert aufgedeckt ist, schon ab Summe −15 als Erfolg. So versucht der Likud 2015 dreimal Optionen mit Yisrael Beiteinu, obwohl Lieberman jedes Mal nein sagt und kein Gegenangebot kommt, die Option mit Kulanu, JH, Shas, UTJ (62 Sitze, alle ja) kommt nie dran (v422 Lauf 26) | ja, mit der Ja-Grenze (0, Strippenzieher 5). Messung siehe unten |
 | FAO 2 | Soll die Enthaltung eines Tolerierers die Minderheit wieder tragen, wenn sie mehr Ja als Nein hat? | Seit Entscheidung V trägt nur ein Ja eine Minderheit. Bei Block 60 (2015) hätte Netanyahu echt mit Duldung regiert oder Lieberman geholt, im Spiel bleibt nur die Neuwahl. Gegenrede, im Mai 2019 lag der Block ohne Lieberman bei 60, er verweigerte sich, es kam zur Neuwahl, das ist das Vorbild von Entscheidung V. Die Kosten der Minderheit (303) bleiben | ja, zusammen mit FAO 1. Allein reicht FAO 2 nicht (v423 Lauf 16 mit FAO 1 allein weiter Neuwahl, Lauf 17 braucht beide) |
 | FAP | Soll der andere Kandidat ohne Rotation nur mit −20 als Juniorpartner eintreten? | Bei 61 bis 63 Sitzen bildet der Likud in einigen Läufen mit der Union und Kulanu (weniger Partner, mehr Ressorts), die Union sagt ja. Echt blieb Herzog 2015 in der Opposition, beide Seiten spielten eine Einheit herunter. Die Regel steht nur im alten Verhandlungstest (nie im Doc), es wäre also eine neue Doc-Zeile. Mit Rotation zählt sie nicht (Gantz 2020) | nein, solange die Messung keine klare Wirkung zeigt. In der Probe wirkt sie nur in 2 von 9 Läufen, mehr ginge nur über einen höheren Wert, also Eichung |
+| FAQ | Soll 307 im Standard bleiben, obwohl die Wochen in Minderheit in beiden Sätzen steigen? | 307 ist eine Berichtigung nach dem Doc (bis zur sechsten Umfrage wartet jede Partei) und beendet den Austritt der Union am Tag des Amtsantritts 2015. In 72 Läufen steigen aber die Wochen ohne eigene Mehrheit um 41 % und die Minderheiten über 2 Jahre von 7 auf 16, ohne dass ich die langen Fälle auf 307 zurückführen konnte | ja, im Großlauf lassen. 300 Läufe zeigen, ob der Anstieg Streuung ist (die Wahlen gehen in den beiden Sätzen gegenläufig). Bleibt er, ein Vergleich mit KT_AUS=anreiz_warten |
