@@ -38,3 +38,19 @@ Befund. Kein Fehler in Daten oder Code. Die Verteilung der Kulturförderung (B3 
 | 2026 | etwa 710.000 (Fortschreibung) | | Zentralbüro für Statistik zur Wahl 2026, 10,5 % der 6,5 Mio. Wahlberechtigten im Land, etwa 684.000 |
 
 Befund. Die Daten sind nicht falsch. In absoluten Zahlen liegt das Spiel 2015 etwas über der Schätzung aus Bevölkerung und Erwachsenenanteil, 2022 etwas unter der gerundeten Zahl des Zentralbüros, 2026 etwas darüber. Die Anteile im Spiel sind kleiner als die des Zentralbüros, weil das Spiel auf das Register mit den im Ausland Lebenden hochrechnet (etwa 10 % mehr), nicht weil Ultraorthodoxe fehlen. Keine Berichtigung. UTJ bleibt bei 6 Sitzen, weil es im Milieu nur etwa die Hälfte holt und Shas den Rest (2021 kippt es im Lauf 0 auf 40 zu 38 %), Problemliste 70 bleibt als Befund.
+
+## Schritt 7 vorgezogen, Punkte 7 und 8 (tests/verlauf/auswertung.py)
+
+Punkt 7. Die Auswertung liest den Ordner aus VERLAUF_ORDNER (Standard /tmp/verlauf), auch dauer.txt, wie lauf.py. Dateien mit utf-8 geöffnet (Windows), sonst unverändert. Aufruf für einen fremden Ordner `VERLAUF_ORDNER=Ordner python3 tests/verlauf/auswertung.py`.
+
+Punkt 8. Am Ende der Auswertung zählt eine Prüfung je Fall die Läufe und gibt Lauf und Datum aus. Kein fester Test.
+
+| Fall | wie gezählt | Quelle |
+| --- | --- | --- |
+| arabische Liste als Partner von Likud, JH, Bennett oder YB | jede neue Regierung (regierung_bw), Partnerfraktion VL oder mit Hadash, Balad oder Ta'al, dazu eine Partnerfraktion mit Likud, JH, Jüdischem Heim, Bennett, YB oder Yisrael Beiteinu im Namen. Ra'am allein zählt nicht, mit Likud und Bennett ist es erlaubt | Problemliste 72 und 77, Folgeauftrag zu v35 Punkt 1 c, Bericht v36 Schritt 2 |
+| Tkuma, Religiöser Zionismus oder Otzma als Tolerierer einer Regierung mit arabischer Liste | Tolerierer mit Tkuma, Otzma oder Religiösem Zionismus im Namen, Partner mit arabischer Liste (hier mit Ra'am) | Folgeauftrag zu v35 Punkt 1 c, Problemliste 80 (v421) |
+| Partei Netanyahu mit Hadash oder Balad in einer Regierung | Partner oder Tolerierer mit Partei Netanyahu und mit Hadash, Balad oder VL | Bericht v36 Schritt 4 (v414) |
+| keine Regierung aus der Wahl 2015 | erste Regierungsbildung 2015 endet mit „keine, Neuwahl“ | Bericht v34 (in 6 von 36 Läufen keine Regierung 2015, echt nie), Bericht v36 Schritt 3 (v407) |
+| Likud unter 10 Sitzen bei einer Wahl vor 2019 | Sitze der Liste mit Likud bei jeder Knessetwahl vor 2019 | Folgeauftrag zu v36 Punkt 8, Likud-Einbruch Bericht v34 |
+
+Probe an alten Messungen. v404 Lauf 21 (2024) im ersten Fall, v418 Lauf 1 (März 2020), v414 Lauf 3 im dritten (2025), v421 Lauf 15 im ersten und zweiten, Lauf 23 im ersten, v407 sechs Läufe ohne Regierung 2015 (6, 12, 26, 28, 29, 30), wie in den Berichten. Neu gefunden im Standard v417, Läufe 17 und 26 ohne Regierung aus der Wahl 2015. Likud unter 10 vor 2019 in keiner Messung (kleinster Wert v402 19, v417 23).

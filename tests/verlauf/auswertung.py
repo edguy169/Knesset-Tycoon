@@ -4,13 +4,18 @@ ECHT = {"2015": dict(rechts=51, arabisch=13, likud=30, haredim=13), "2019a": dic
         "2019b": dict(rechts=55, arabisch=13, likud=32, haredim=16), "2020": dict(rechts=58, arabisch=15, likud=36, haredim=16),
         "2021": dict(rechts=52, arabisch=10, likud=30, haredim=16), "2022": dict(rechts=64, arabisch=10, likud=32, haredim=18),
         "2026": dict(rechts=53, arabisch=19, likud=27)}
-R = [json.load(open(f)) for f in sorted(glob.glob("/tmp/verlauf/*.json"))]
+import os
+ORDNER = os.environ.get("VERLAUF_ORDNER", "/tmp/verlauf")   # Folgeauftrag zu v36, Punkt 7, wie in lauf.py (Großlauf auf Windows)
+_DATEIEN = sorted(glob.glob(os.path.join(ORDNER, "*.json")))
+R = [json.load(open(f, encoding="utf-8")) for f in _DATEIEN]
+LAUF = [os.path.splitext(os.path.basename(f))[0] for f in _DATEIEN]
 def q(v, p):
     v = sorted(v); i = (len(v) - 1) * p; lo = int(i); return v[lo] + (v[min(lo + 1, len(v) - 1)] - v[lo]) * (i - lo)
 print(f"{len(R)} Läufe")
 if all("rechenzeit" in r for r in R):
     import os
-    dauer = open("/tmp/verlauf/dauer.txt").read().strip() if os.path.exists("/tmp/verlauf/dauer.txt") else "?"
+    _df = os.path.join(ORDNER, "dauer.txt")
+    dauer = open(_df).read().strip() if os.path.exists(_df) else "?"
     print(f"Dauer {dauer} s auf der Uhr, Rechenzeit aller Läufe zusammen {sum(r['rechenzeit'] for r in R):.0f} s (bei 2 Prozessen ohne fremde Last etwa das Doppelte der Uhr), längster Lauf {max(r['rechenzeit'] for r in R):.0f} s")
 # Verglichen wird die Wahlabsicht, als wäre am echten Wahltag Wahl (mit dem Bonus für das Amt des Regierungschefs). Die Spalte
 # Umfrage zeigt daneben die Mitte der aufrichtigen Umfrage zwischen den Wahlen
@@ -116,3 +121,30 @@ for t in ("2019a", "2022"):
 # Folgeauftrag zu v22. Der Stichtag 2019a ist die erste Knessetwahl 2019 (gezähltes Ergebnis), ohne Wahl 2019 die Wahlabsicht am Jahresende
 _wt = [r["2019a"].get("wahltag") for r in R if "2019a" in r]
 print("Stichtag 2019a, erste Knessetwahl 2019 in", sum(1 for x in _wt if x), "von", len(R), "Läufen, davon vor dem 1. Juli:", sum(1 for x in _wt if x and x < "2019-07-01"), "(echt 9. April, vorgezogen)")
+
+# Folgeauftrag zu v36, Punkt 8. Prüfung auf Fälle, die in Berichten und Problemlisten als absurd bewertet wurden (Liste mit Quellen im
+# Bericht v37). Nur Zählung je Lauf mit Datum, kein fester Test
+import re as _re
+_ARAB = ("VL", "Vereinte", "Hadash", "Balad", "Ta'al")          # arabische Liste ohne Ra'am allein
+_ARAB_R = _ARAB + ("Ra'am",)
+_RECHTS = ("Likud", "JH", "Jüdisches Heim", "Bennett", "YB", "Yisrael Beiteinu")
+_RADIKAL = ("Tkuma", "Otzma", "Religiöser Zionismus")
+def _ist(f, teile): return f == "VL" or any(x in f for x in teile if x != "VL")
+_fall = {k: [] for k in ("arabische Liste als Partner von Likud, JH, Bennett oder YB", "Tkuma, Religiöser Zionismus oder Otzma als Tolerierer einer Regierung mit arabischer Liste",
+                         "Partei Netanyahu mit Hadash oder Balad in einer Regierung", "keine Regierung aus der Wahl 2015", "Likud unter 10 Sitzen bei einer Wahl vor 2019")}
+_k = list(_fall)
+for lauf, r in zip(LAUF, R):
+    for e in r.get("regierung_bw") or []:
+        d, P, T = e[0], list(e[1]), list(e[2])
+        if any(_ist(a, _ARAB) for a in P) and any(any(x in b for x in _RECHTS) for b in P if not _ist(b, _ARAB)): _fall[_k[0]].append((lauf, d))
+        if any(_ist(a, _ARAB_R) for a in P) and any(any(x in t for x in _RADIKAL) for t in T): _fall[_k[1]].append((lauf, d))
+        if any("Partei Netanyahu" in a for a in P + T) and any(("Hadash" in a or "Balad" in a or a == "VL") for a in P + T): _fall[_k[2]].append((lauf, d))
+    _rg = r.get("regierungen") or []
+    if not _rg or ("Regierung keine" in _rg[0][:40] and _rg[0][:4] == "2015"): _fall[_k[3]].append((lauf, _rg[0][:10] if _rg else "2015"))
+    for w in r.get("wahl_ergebnisse") or []:
+        if w[:4] >= "2019": continue
+        m = _re.search(r"(?:Knessetwahl |, )(?:[^,]*\+)?Likud(?:\+[^,]*)? (\d+)", w)
+        if m is None or int(m.group(1)) < 10: _fall[_k[4]].append((lauf, w[:10]))
+print("Prüfung auf Absurdes (Fälle aus Berichten und Problemlisten, je Fall Zahl der Läufe und Lauf mit Datum):")
+for k, v in _fall.items():
+    print(f"   {k}: {len({x[0] for x in v})} Läufe", sorted(set(v))[:20])
