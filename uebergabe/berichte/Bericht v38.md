@@ -5,9 +5,9 @@
 | Was | Stand |
 | --- | --- |
 | Ausgang | Standard v422 (v417 mit 300, 302, 303), Stand a912ce9 |
-| Jetzt | dazu 304 (FAN 1), 305 (Doc R3), 306 (Berichtigung Regierungsbildung), feste Tests grün (12), Messung läuft (v431 bis v434) |
+| Jetzt | dazu 304 (FAN 1), 305 (Doc R3), 306 und 307 (Berichtigungen Regierungsbildung und Neuwahlanreiz), feste Tests grün (12), Abschlussmessung läuft (v439 bis v442) |
 | Parallel | Prüfung Doc gegen Code durch einen zweiten Agenten, die Datei fasse ich nicht an, vor jedem Push git pull --rebase |
-| Nächste Nummer | doc_aenderungen 307, Fragen ab FAO, Problemliste ab 84 |
+| Nächste Nummer | doc_aenderungen 308, Fragen ab FAQ, Problemliste ab 87 |
 
 ## Schritt 1, FAN 1 und FAN 2
 
@@ -60,3 +60,19 @@ Proben zu 307 und FAP. 307, 7 Läufe mit Likud, ZU, Kulanu nachgespielt bis Juni
 LKJSU heißt Likud, Kulanu, JH, Shas, UTJ, LKJS mit YB heißt Likud, Kulanu, JH, Shas, Yisrael Beiteinu. Startwahl in allen Messungen im Band (Block 60 bis 62 in 31 bis 34 von 36 Läufen, Anspruch erfüllt). Feste Tests mit 306 und 307 grün (12).
 
 Ergebnis. Erfüllt mit FAO 1, FAO 2 und 307, eine Regierung aus der Wahl 2015 in allen Läufen, keine zweite Wahl 2015 durch den Austritt der Union. Nicht erfüllt, bei 61 und mehr Sitzen bildet der Likud in 1 bis 4 Läufen mit der Union und Kulanu und in 1 bis 2 Läufen mit Yisrael Beiteinu statt UTJ, bei 60 in 2 bis 4 Läufen mit der Union. Beides ist nach dem Doc gerechnet, der Likud bewertet die Option höher und der Partner sagt ja. Gegen die Union der Vorschlag FAP, gegen Yisrael Beiteinu statt UTJ kein Vorschlag (echt galten die sechs Sitze von Yisrael Beiteinu als fest eingeplant, Lieberman sagte am 4. Mai 2015 ab, zwei Tage vor der Frist, Times of Israel und AFP bei Ahram). Zur Union, nach Liebermans Absage spielten Likud und Union eine Einheitsregierung herunter (Al Jazeera, 4. Mai 2015).
+
+### Erste Fassung von 307 verworfen
+
+Die erste Fassung (v435, v436) ließ das Warten auch in den Rechnungen vorab gelten, ob jemand eine neue Regierung gleich wieder sprengen würde (Entscheidung B, spiel.py) und ob der Erste die Rotation hält. Entscheidung B griff nach Wahlen dann nicht mehr. Startwerte 100, v432 gegen v436, Wahlen je Lauf 7,22 gegen 6,06, keine Regierung nach der Wahl 116 gegen 75 Fälle, Wochen in Minderheit 2176 gegen 1165, Rotationen 16 gegen 9. Jetzt gilt das Warten nur in der wöchentlichen Entscheidung, die Rechnung vorab nimmt den Anreiz, wie er nach dem Warten gilt. Probe v431 Lauf 12 und v432 Lauf 17 bis Juni 2016, keine zweite Wahl, feste Tests grün (12).
+
+## Berichtigung zu Bericht v37
+
+In der Tabelle der Werte außerhalb des Bands stand „Wahlen 2019 bis 2022, 12 Läufe mit nur einer Wahl“ bei v423 und „bei den ersten Startwerten im Band“. Richtig ist, v422 (Startwerte 0) hat 12 Läufe mit nur einer Wahl (NEIN), v423 (Startwerte 100) 5 (ok).
+
+## Fragen
+
+| Nr | Frage | Worum es im Spiel geht | Vorschlag |
+| --- | --- | --- | --- |
+| FAO 1 | Soll ein aufgedeckter Partner in der Erfolgschance einer Option nur zählen, wenn er ohne Gegenangebot ja sagt? | Heute zählt ein Partner, dessen verdeckter Wert aufgedeckt ist, schon ab Summe −15 als Erfolg. So versucht der Likud 2015 dreimal Optionen mit Yisrael Beiteinu, obwohl Lieberman jedes Mal nein sagt und kein Gegenangebot kommt, die Option mit Kulanu, JH, Shas, UTJ (62 Sitze, alle ja) kommt nie dran (v422 Lauf 26) | ja, mit der Ja-Grenze (0, Strippenzieher 5). Messung siehe unten |
+| FAO 2 | Soll die Enthaltung eines Tolerierers die Minderheit wieder tragen, wenn sie mehr Ja als Nein hat? | Seit Entscheidung V trägt nur ein Ja eine Minderheit. Bei Block 60 (2015) hätte Netanyahu echt mit Duldung regiert oder Lieberman geholt, im Spiel bleibt nur die Neuwahl. Gegenrede, im Mai 2019 lag der Block ohne Lieberman bei 60, er verweigerte sich, es kam zur Neuwahl, das ist das Vorbild von Entscheidung V. Die Kosten der Minderheit (303) bleiben | ja, zusammen mit FAO 1. Allein reicht FAO 2 nicht (v423 Lauf 16 mit FAO 1 allein weiter Neuwahl, Lauf 17 braucht beide) |
+| FAP | Soll der andere Kandidat ohne Rotation nur mit −20 als Juniorpartner eintreten? | Bei 61 bis 63 Sitzen bildet der Likud in einigen Läufen mit der Union und Kulanu (weniger Partner, mehr Ressorts), die Union sagt ja. Echt blieb Herzog 2015 in der Opposition, beide Seiten spielten eine Einheit herunter. Die Regel steht nur im alten Verhandlungstest (nie im Doc), es wäre also eine neue Doc-Zeile. Mit Rotation zählt sie nicht (Gantz 2020) | nein, solange die Messung keine klare Wirkung zeigt. In der Probe wirkt sie nur in 2 von 9 Läufen, mehr ginge nur über einen höheren Wert, also Eichung |
