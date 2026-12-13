@@ -119,8 +119,8 @@ Werte außerhalb des Bands (echt, Mitte v422 und v423, Ursache in einem Satz).
 | --- | --- | --- | --- |
 | arabisch 2019a | 10 | 14,0 und 14,0 | die arabische Beteiligung fällt im Spiel nicht wie echt auf 49 %, weil der Verdruss erst mit dem Ereignis Listen kommt und die Vereinte Liste meist zusammenbleibt (Bericht v36 Schritt 7) |
 | arabisch 2019b | 13 | 16,0 und 15,0 | echt kehrte die wiedervereinte Liste nach dem Einbruch auf 13 zurück, im Spiel gibt es den Einbruch nicht, die Liste bleibt darüber |
-| arabisch 2021 | 10 | 15,0 und 14,5 | Ra'am tritt nur in wenigen Läufen allein an, die Spaltung mit dem Einbruch der Beteiligung 2021 fehlt meist |
-| arabisch 2022 | 10 | 15,0 und 15,0 | wie 2021, getrennte Listen mit niedriger Beteiligung entstehen selten |
+| arabisch 2021 | 10 | 15,0 und 14,5 | Ra'am tritt nur in 3 bis 6 von 36 Läufen allein an, sonst bleibt die Vereinte Liste mit 14 bis 15 Sitzen zusammen (echt Ra'am 4, Gemeinsame Liste 6) |
+| arabisch 2022 | 10 | 15,0 und 15,0 | wie 2021 |
 | arabisch 2026 | 19 | 15,0 und 14,5 | in dieser Runde nicht zerlegt, im Spiel bleiben die arabischen Sitze ab 2019 fast gleich (Mitte 14 bis 16), der echte Anstieg 2026 fehlt |
 | Likud 2019a, 2019b, 2020 | 35, 32, 36 | 25,0 bis 20,0 | die Bündelung auf zwei große Listen fehlt (Problemliste 79), der Likud verliert an Abspaltungen und neue Parteien |
 | Likud 2021, 2022 (v423) | 30, 32 | 23,0 und 21,5 | wie 2019 bis 2020, dazu Läufe mit Abspaltungen vom Likud |
