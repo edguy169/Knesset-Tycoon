@@ -503,6 +503,7 @@ def rote_linie_anklage(f, kopf, fremd):
     return ROTE_ANKLAGE and fremd and f != kopf and angeklagt(kopf) and not notlage()
 
 RESSORT_WERT = 5.0; MINDERHEIT_KOSTEN = 5.0   # (S) Entscheidung V
+MINDERHEIT_HALB = "minderheit_halb" not in (_os.environ.get("KT_AUS") or "").split(",")   # 303 (FAM 6)
 # Entscheidung AG (7. Dezember 2026). Der Wert eines Ressorts nach dem Wunsch der Partei gilt, Schalter KT_AUS=ressort_wunsch stellt
 # zum Vergleich den Stand ohne eigenen Wert her, KT_AN=ressort_gewicht den Wert nach Gewicht (V a erste Fassung, Gegenprobe 2015 rot)
 RESSORT_AN = "ressort_wunsch" not in (_os.environ.get("KT_AUS") or "").split(",")
@@ -601,7 +602,15 @@ def summe(f, kopf, combo, halter, gesetz, tol=(), tolq=()):
         if s < _s_vor_amt and BODEN_AMT: s = _s_vor_amt
     # Entscheidung V b. Eine Minderheit kostet den Ministerpräsidenten, jedes Gesetz und jede Bestätigung hängt an Tolerierern, je Sitz,
     # der zur Mehrheit fehlt (S)
-    if f == kopf and tolq and not RESSORT_ALT: s -= MINDERHEIT_KOSTEN * max(0, 61 - sum(SITZE[x] for x in combo))
+    if f == kopf and tolq and not RESSORT_ALT:
+        # 303 (FAM 6, Entscheidung von Pascal vom 13. Dezember 2026, Änderung am Doc, Schalter KT_AUS=minderheit_halb). Sitze, die ein
+        # Tolerierer der Option deckt (er markiert tolerieren, also Ja), zählen nur halb, wie Tolerierer überall halb zählen. Nicht ganz
+        # gestrichen, weil ein Tolerierer frei abstimmt (Bennett 2022)
+        _fehl = max(0, 61 - sum(SITZE[x] for x in combo))
+        if MINDERHEIT_HALB:
+            _gedeckt = min(_fehl, sum(SITZE.get(x, 0) for x in tolq if x not in combo))
+            s -= MINDERHEIT_KOSTEN * (_fehl - _gedeckt) + 0.5 * MINDERHEIT_KOSTEN * _gedeckt
+        else: s -= MINDERHEIT_KOSTEN * _fehl
     if gesetz:
         empf, g = gesetz
         if empf == f:

@@ -3517,3 +3517,9 @@ Kein neuer Doc-Text. Das Doc kennt die Linie nicht (wie bei 291). Gemessen v410 
 Abschnitt Verhandlungen, Absatz nach den angekündigten Linien (Zeile 5021 in Konzept v338). Suchen „und über den Ärger der Wähler über Partner, der Gantz 2020 und Bennett 2021 getroffen hat.“ Ersetzen „und über den Ärger der Wähler über Partner, der Bennett 2021 getroffen hat.“
 
 Warum. Pascal (FAM 1). Gantz 2020 lässt sich über den Ärger über Partner nicht erreichen (Vorschau 17 % Verlust, echt 47 %, Bericht v36 Schritt 2), echt war es der Bruch seines Versprechens. Kein Code. Der Faktor auf den Ärger bleibt 1, die Wirkung mal 1,7 (KT_AERGER_WIRK, v420) kommt nicht.
+
+## 303 Kosten der Minderheit halb für Sitze, die ein Tolerierer deckt (FAM 6, Folgeauftrag zu Bericht v36, Entscheidung 1 von Pascal vom 13. Dezember 2026, Änderung am Doc, Schalter KT_AUS=minderheit_halb)
+
+Abschnitt Verhandlungen, Minderheitsregierung, neue Zeile nach Tolerierer. „Kosten der Minderheit | der Regierungsbildner zahlt in seiner Summe 5 je Sitz, der der Koalition zur Mehrheit fehlt (Entscheidung V). Sitze, die ein Tolerierer der Option deckt, zählen halb, wie Tolerierer überall halb zählen. Ganz entfallen sie nicht, weil der Tolerierer danach frei abstimmt (Bennett 2022). (13. Dezember 2026)“
+
+Warum. Pascal (FAM 6). Code kern/vt/vtest.py (summe, MINDERHEIT_HALB). Gedeckt sind höchstens die fehlenden Sitze, gezählt die Sitze der Tolerierer der Option.
