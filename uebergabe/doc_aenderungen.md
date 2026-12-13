@@ -3504,10 +3504,16 @@ Abschnitt Ausnahmen, nach dem ersten Satz neu. „Bei den Beduinen im Negev wäh
 
 Warum. Pascal (FAK). Quellen, Dayan Center, Religion and Politics in the Negev (Juni 2026), Kraft der Islamischen Bewegung über Dienste und Gemeinderäte auf Grundlage der Stammesstruktur. Dayan Center zur Wahl 2021, in der beduinischen Peripherie im Süden 82,1 % für Ra'am. IDI und Dayan Center zur Wahl 2022, der Negev brachte Ra'am wie 2021 etwa anderthalb Sitze. Eichung (uebergabe/diag/netz_eichung.py, Lauf 2, Februar 2021), Ra'am allein 2,23 % ohne Netz, 3,10 % mit 0,7 (Zuwachs etwa 0,9 Punkte, die Stimmen der arabischen Bürger der Restregion Süd sind im Spiel etwa 1,6 % aller Stimmen, Ra'am kommt dort so auf etwa 1,25 % aller Stimmen, gleich anderthalb Sitzen). Der Rest bis 3,79 % fehlt außerhalb des Negev. Gemessen v409 gegen v402, Startwahl im Band, feste Tests grün (12), Ra'am tritt in 2 von 36 Läufen ab der zweiten Wahl allein an (4 bis 6 Sitze, Hadash, Ta'al und Balad 7 bis 10), sonst nichts verändert (11 außerhalb des Bands wie v402). Code kern/modell.py (NETZ, _netz_liste, region, _land_neu).
 
-## 300 Ein Gesetz empört nur, wenn es den Stand vom Milieu weg bewegt (Schritt 7, Folgeauftrag zu Bericht v35, Berichtigung nach dem Doc, Messschalter KT_AN=empoerung_richtung)
+## 300 Ein Gesetz empört nur, wenn es den Stand vom Milieu weg bewegt (Schritt 7, Folgeauftrag zu Bericht v35, Berichtigung nach dem Doc, Standard seit Bericht v37 nach Entscheidung FAM 4, Schalter KT_AUS=empoerung_richtung)
 
 Kein neuer Doc-Text, der Abschnitt Gegenreaktion sagt „verhasstes Gesetz beschlossen“ mit dem Beispiel Öffnung der Abriegelung von Gaza für die rechten Milieus. Der Code prüfte nur, ob der neue Stand jenseits der Schmerzgrenze liegt, auch wenn das Gesetz den Stand auf das Milieu zu bewegte. Lauf 0, Juli 2015, Gelder der Autonomiebehörde von überweisen auf Abzug der Zahlungen an Häftlinge (101 dafür), Empörung +15 bei Säkularem Zentrum, Traditionellen, Nationalreligiösen und Russischsprachigen. Code kern/themen.py (empoerung_beschluss), kern/koalition.py (Aufruf mit dem Stand vorher).
 
 ## 301 Keine Linie bei Beziehungswert −60 auch beim Ereignis Listen und in Ratskoalitionen (FAD, Folgeauftrag zu Bericht v35, Entscheidung 8, Berichtigung nach dem Doc wie 291, Schalter KT_AN=bw60_alt)
 
 Kein neuer Doc-Text. Das Doc kennt die Linie nicht (wie bei 291). Gemessen v410 (ohne die Linie in kern/vt/block3.py und kern/kommunal.py) gegen v402. Das Ergebnis ist in allen 36 Läufen gleich (gleiche gemeinsame Listen bei allen 296 Ereignissen Listen, 11 außerhalb des Bands, keine Ratskoalition mit einem Paar unter −60), die Linie griff also nie. Deshalb weg. Die Messung der Ratskoalitionen (rat_bw60 im Verlaufstest) bleibt.
+
+## 302 Angekündigte Linien, Vorbild nur noch Bennett 2021 (FAM 1, Folgeauftrag zu Bericht v36, Entscheidung 3 von Pascal vom 13. Dezember 2026)
+
+Abschnitt Verhandlungen, Absatz nach den angekündigten Linien (Zeile 5021 in Konzept v338). Suchen „und über den Ärger der Wähler über Partner, der Gantz 2020 und Bennett 2021 getroffen hat.“ Ersetzen „und über den Ärger der Wähler über Partner, der Bennett 2021 getroffen hat.“
+
+Warum. Pascal (FAM 1). Gantz 2020 lässt sich über den Ärger über Partner nicht erreichen (Vorschau 17 % Verlust, echt 47 %, Bericht v36 Schritt 2), echt war es der Bruch seines Versprechens. Kein Code. Der Faktor auf den Ärger bleibt 1, die Wirkung mal 1,7 (KT_AERGER_WIRK, v420) kommt nicht.
