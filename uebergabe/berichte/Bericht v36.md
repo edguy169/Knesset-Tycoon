@@ -169,3 +169,16 @@ Zusammen 72 Läufe. Mit 297 keine arabische Liste mit Likud, JH oder YB (ohne 4)
 | v414 | Netz, R3, R5 | 8 | 2, 3, 5, 3 | 3 Regierungen 2025 (Ra'am toleriert Partei Netanyahu mit Ta'al, Hadash und Balad) | 2 (Partei Netanyahu mit Ta'al, Hadash und Balad, −100) | 3225 s, 175,5 s, 504 s |
 
 Befund. R5 bringt gegen R3 allein keine weitere Spaltung, dafür eine absurde Regierung (Partei Netanyahu mit Hadash und Balad) und die doppelte Rechenzeit, verworfen. R3 nur im Wahlkampf (FAJ) senkt die Zahl außerhalb des Bands von 11 auf 8, Ra'am tritt öfter allein an, keine Regierung mit einem Paar unter −60. Kosten etwa 30 s je Lauf (Dauer 1917 s, 12 Minuten über 1200 s). Ra'am kommt weiter in keine Regierung, deshalb laufen FZ (verhasste Partei 60 bis 150, v416), Otzma über den Widerstand gegen Ra'am und die Strafe für Yamina 2022 ins Leere, solange Ra'am nie regiert. Frage FAM 5.
+
+### FZ nachgemessen (verhasste Partei 60 bis 150, v416 gegen den neuen Standard v417, beide mit 297, 299, 301)
+
+| Messung | außerhalb des Bands | Ra'am in Regierung | Otzma Sitze Mitte, Wahl 3 bis 6 (Läufe ohne) | Bennett Sitze Mitte, Wahl 2 bis 5 | Dauer, je Lauf |
+| --- | --- | --- | --- | --- | --- |
+| v417 Standard | 11 | 0 | 6,5 (11), 6 (11), 6 (13), 9 (10) | 10, 12, 11, 13 | 1333 s, 71,9 s |
+| v416 FZ | 8 | 1 (2025, Gantz und Yesh Atid, Ra'am, Likud) | 6 (9), 6 (14), 11 (9), 7 (9) | 10, 14, 13,5, 14 | 1297 s, 71,1 s |
+
+Befund. Ra'am regiert auch mit FZ nur einmal in 36 Läufen, die Wirkung auf Otzma bleibt im Rauschen, Bennett wird nicht schwächer (die Strafe für Yamina 2022 entsteht nicht). FZ bleibt zurückgestellt, Otzma über den Widerstand gegen Ra'am und Yamina 2022 hängen daran, dass Ra'am regiert.
+
+## Neuer Standard (297, 299, 301), v417 Startwerte 0 bis 35
+
+11 außerhalb des Bands (v402 11), Startwahl im Band, keine arabische Liste mit Likud, JH oder YB, Ra'am in 3 bis 6 Läufen ab der zweiten Wahl allein, 4 Regierungen mit einem Paar unter −60 (Meretz mit UTJ, Meretz mit Bennett und Regev, Zehut mit UTJ). Dauer 1333 s, 71,9 s je Lauf, längster 117 s, 7,19 Wahlen. Feste Tests grün (12). Startwerte 100 bis 135 (v418) folgen.
