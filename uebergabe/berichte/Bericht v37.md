@@ -76,3 +76,7 @@ Gegenproben. Lauf 1 aus v418 erfüllt, keine Regierung mehr mit der Vereinten Li
 | v425 | 100 bis 135 | 11 | 0 | 1 (16) | 47 | 1368 | 7,64 | 1704 s, 91,0 s |
 
 Zusammen 72 Läufe mit 303 und FAN 1. Keine arabische Liste mit Likud, JH, Bennett oder YB (Standard v417 und v418 zusammen 1, nur 303 zusammen 1), 19 außerhalb des Bands (Standard 22), Wochen in Minderheit 2751 gegen 2776 im Standard, Startwahl im Band. FAN 1 bleibt hinter dem Schalter, bis du entscheidest (Frage FAN 1).
+
+## Schritt 5, FAM 3 Chance der Partei Ya'alon mit dem führenden Herausforderer (KT_AN=yaalon_chance, v426 gegen v422, beide mit 303)
+
+v426 ist in allen 36 Läufen gleich wie v422 (8 außerhalb des Bands, gleiche Listen, gleiche Wahlen). Die Partei Ya'alon entsteht nur in 6 von 36 Läufen, meist erst nach 2019, und geht dort allein oder mit Yisrael Beiteinu, Kulanu oder der Partei Regev. Ein Bündnis Gantz, Yesh Atid und Ya'alon kommt nie zustande. Die zwei größten Listen haben 2019 weiter 49 bis 59 Sitze (echt 65 bis 70), die Liste mit Gantz 18,6 % der Stimmen. Dauer 1745 s, 95,7 s je Lauf (wie v422). Die Messung bringt nichts, Problemliste 79 bleibt als Befund, der Schalter bleibt aus.
