@@ -614,7 +614,7 @@ def gespraech_aerger(s):
     return Z
 
 # ---- v338 (Lücke 88) Ärger über Koalitionen, solange die Regierung steht ----
-AERGER_STUFE = 0.07 * float(__import__("os").environ.get("KT_AERGER_F") or 1.0)   # (S), 297 Messschalter KT_AERGER_F für die Eichung (FAE a), Vorschau und Wirkung gleich Nutzen je Stufe Abneigung, etwa 5 % des Milieus (0,1 im Nutzen kosten den Likud etwa 1,7 von 25 Punkten)
+AERGER_STUFE = 0.07 * float(__import__("os").environ.get("KT_AERGER_F") or 1.0) * float(__import__("os").environ.get("KT_AERGER_WIRK") or 1.0)   # (S), 297 Messschalter KT_AERGER_F für die Eichung (FAE a), Vorschau und Wirkung gleich, KT_AERGER_WIRK nur die Wirkung (Vorschlag FAM 1) Nutzen je Stufe Abneigung, etwa 5 % des Milieus (0,1 im Nutzen kosten den Likud etwa 1,7 von 25 Punkten)
 def _stufen_gegen(m, q):
     """Identität (Verhältnis zu den Milieus seiner Wähler) und Sache (außerhalb der Spanne auf Kernachse bis 1, Nebenachse bis 0,5, voll ab 50 Punkten)."""
     V = _V; zq = A.WZ.get(V.FRAKTIONEN[q][2]) or A.WZ.get(V.HAUPT[q]) or {}
