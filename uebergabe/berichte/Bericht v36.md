@@ -94,3 +94,14 @@ Likud je Wahl (echt, kleinster Wert, Mitte). v402 2021 30, 7,5, 22,0 und 2026 27
 Stufen mit Ärger mal 1,5 am selben Stand (Lauf 2, Februar 2021). Yisrael Beiteinu sagt zu Ra'am getrennt nichts (vorher koalieren), auch die Zionistische Union. Damit fällt die Gegenprobe Lieberman mit Ra'am. Bennett und Likud bleiben bei koalieren mit Ra'am.
 
 Entscheidung im Rahmen von FAE. 297 kommt in den Standard (Abweichung vom Doc, von Pascal als Berichtigung verlangt), feste Tests laufen. Der Faktor bleibt 1. An der Quelle geeicht passt Bennett 2021 schon, mal 1,5 bricht die Gegenprobe Lieberman, mal 2 bringt den Likud mit der Vereinten Liste zurück und schwächt den Likud. Gantz 2020 bleibt offen (FAM 1). Der letzte Fall mit der Vereinten Liste (Lauf 21 in v404, Kulanu mit Yachad als Kopf, Bennett, dann über die Erweiterung 2024 die Vereinte Liste und Meretz) entsteht in der Nachverhandlung. Dort bekommt die Vereinte Liste ein Koalitionsgesetz, das ihre Summe hebt, und Bennett bleibt als alter Partner über −15. Gegenprobe mit Startwerten 100 bis 135 (v412 mit 297, v413 ohne) folgt.
+
+## Schritt 3, FAG Wert kleiner Ressorts über das Personal (298, KT_AN=klein_groll, Startwerte 0 bis 35)
+
+| Messung | Fassung | Regierung 2015 (Likud, Kulanu, JH, Shas, UTJ) | Ressorts Likud je Lauf | Kultur | Justiz | Landwirtschaft | außerhalb des Bands | Dauer, je Lauf |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| v408 | B mit FX und erstem Wunsch | 34 von 36 | 5,9 | JH 27, Likud 7 | Likud 32 | UTJ 27 | 9 | 1310 s, 69,9 s |
+| v407 | dazu 298 | 30 von 36 | 7,0 | UTJ 27, Kulanu 3 | Likud 30 | Likud 17, Kulanu 11 | 9 | 2944 s, 151,9 s |
+
+Echt 2015 Likud Kultur, Wissenschaft, Tourismus, Energie, Aliyah, JH Landwirtschaft und Justiz. test_regierung_2015 mit 298 grün (100 von 100), Regev bleibt (wie v391).
+
+Befund. Die Gegenproben fallen. Der Likud bekommt mehr kleine Ressorts (Landwirtschaft, Tourismus, Aliyah), aber Kultur geht an UTJ, Justiz bleibt beim Likud, die Regierung 2015 kommt nur in 30 Läufen. Grund (Lauf 0, Mitschnitt der Rechnung). Die besten Kandidaten des Likud ohne Amt sind pragmatisch (Strippenzieher, pragmatisch, 30 mal 1 mal 0,5 durch 4 gleich 3,8), ihr Groll ist klein gegen den Wert, den UTJ dem Budget der Kultur gibt. Auch ohne das Viertel des Verhandlers (KT_AN=klein_groll_roh, Probe Lauf 0) bleibt die Verteilung 2015 gleich. Dazu verdoppelt 298 die Rechenzeit, weil die Verteilung in der Verhandlung tausendfach läuft (Zwischenspeicher für die Leute je Partei nachgerüstet, nicht nachgemessen). B mit FX, erstem Wunsch und 298 kommt nicht in den Standard. Frage FAM 2.

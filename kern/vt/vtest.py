@@ -227,7 +227,7 @@ def _verteilen_gew(kopf, partner, benannt):
     Ressorts). Anspruch jeder Partei ist ihr Sitzanteil an der Koalition mal die Summe der Gewichte. Reihum wählt die Partei mit dem
     größten offenen Anspruch ihr nächstes freies Wunschressort, gesperrte Bedingungen anderer bleiben frei (wie in verteilen). Das Amt
     des Ministerpräsidenten zählt hier nicht gegen den Anspruch (Vorsprung des Kopfs, v359). Schalter KT_AUS=klein_zahl für die alte Verteilung nach Zahl"""
-    halter = dict(benannt); combo = (kopf,) + tuple(partner)
+    halter = dict(benannt); combo = (kopf,) + tuple(partner); _LEUTE_C.clear()
     ges = sum(SITZE[x] for x in combo) or 1
     ziel = {f: SITZE[f] / ges * TOPF for f in combo}
     got = {f: sum(GEWICHT.get(r, 1) for r, h in halter.items() if h == f) for f in combo}
@@ -420,18 +420,23 @@ def _leute(p):
         leute = [x for x in PERS if x[0] == p and "Chef" not in x[2] and "Bürgermeister" not in x[2] and "Ministerpräsident" not in x[2]]
     leute.sort(key=lambda x: -(3 * x[7] + 2 * x[8]))
     return leute
-KLEIN_GROLL = "klein_groll" in (_os.environ.get("KT_AN") or "").split(",")
+KLEIN_GROLL = "klein_groll" in (_os.environ.get("KT_AN") or "").split(",") or "klein_groll_roh" in (_os.environ.get("KT_AN") or "").split(",")
+KLEIN_GROLL_ROH = "klein_groll_roh" in (_os.environ.get("KT_AN") or "").split(",")
+_LEUTE_C = {}
 def groll_vermieden(f, n_hat, kopf, combo):
     """298 (FAG, Entscheidung von Pascal vom 13. Dezember 2026, Messschalter KT_AN=klein_groll). Ein weiteres Ressort ist einer Partei
     so viel wert wie der Groll, den es bei ihrem besten Kandidaten ohne Amt vermeidet, gerechnet wie Übergangen (30 ohne Amt mal Typ
     und Anteil, für den Verhandler durch 4, beim Loyalisten doppelt). Der Chef eines Partners nimmt das erste Ressort, der Chef des
     Regierungsbildners ist Ministerpräsident. Wer schon so viele Ressorts hat, wie seine Leute nach Rang erwarten, vermeidet nichts mehr"""
-    leute = _leute(HAUPT[f])
+    _ck = (HAUPT[f], len(PERS)); leute = _LEUTE_C.get(_ck)
+    if leute is None: leute = _LEUTE_C[_ck] = _leute(HAUPT[f])   # Laufzeit, nur innerhalb einer Verteilung (geleert in _verteilen_gew)
     i = n_hat - (0 if f == kopf else 1)
     if i < 0 or i >= len(leute): return 0.0
     typ, ant = [t_.strip() for t_ in leute[i][6].split(",")[:2]]
     n_erw = round(SITZE[f] / (sum(SITZE[x] for x in combo) or 1) * len(RESSORTS))
     if i + TOLR[typ] >= n_erw: return 0.0
+    # Messschalter KT_AN=klein_groll_roh, der Groll der Person selbst (30 mal Typ und Anteil) ohne das Viertel des Verhandlers
+    if KLEIN_GROLL_ROH: return 30 * UEBF[typ] * ANTF[ant]
     return 30 * UEBF[typ] * ANTF[ant] / 4 * (2 if CH[f]["typ"] == "Loyalist" else 1)
 def grollkosten(kopf, halter, combo=None):
     """Übergangen (S, Test): Groll der eigenen Leute des Verhandlers, wenn die Partei weniger Ressorts hat, als ihnen nach Rang zusteht."""
