@@ -54,3 +54,16 @@ Punkt 8. Am Ende der Auswertung zählt eine Prüfung je Fall die Läufe und gibt
 | Likud unter 10 Sitzen bei einer Wahl vor 2019 | Sitze der Liste mit Likud bei jeder Knessetwahl vor 2019 | Folgeauftrag zu v36 Punkt 8, Likud-Einbruch Bericht v34 |
 
 Probe an alten Messungen. v404 Lauf 21 (2024) im ersten Fall, v418 Lauf 1 (März 2020), v414 Lauf 3 im dritten (2025), v421 Lauf 15 im ersten und zweiten, Lauf 23 im ersten, v407 sechs Läufe ohne Regierung 2015 (6, 12, 26, 28, 29, 30), wie in den Berichten. Neu gefunden im Standard v417, Läufe 17 und 26 ohne Regierung aus der Wahl 2015. Likud unter 10 vor 2019 in keiner Messung (kleinster Wert v402 19, v417 23).
+
+## Schritt 2, FAM 6 (303, Kosten der Minderheit halb für gedeckte Sitze)
+
+Berichtigung meiner Zerlegung im Bericht v36. Im Fall Lauf 1 (v418) zählen die Kosten der Minderheit gar nicht. In der Nachverhandlung rechnet der Kopf seine Summe für die neue Mehrheit ohne Tolerierer (dort fehlt kein Sitz) und nimmt die Option, sobald sie über 0 liegt (kern/koalition.py, nachverhandlung, own >= 0). Mit dem Weiterregieren als Minderheit vergleicht er nicht. Die +21,1 sind seine ganze Summe als Regierungschef (Amt, Ressorts), nicht ein Gewinn gegenüber der Minderheit. 303 wirkt deshalb nur in der Sondierung (Optionen mit Tolerierern) und erreicht diesen Fall nicht direkt. Gebaut wie entschieden (KT_AUS=minderheit_halb, doc_aenderungen 303), dazu als Vorschlag FAN 1 hinter KT_AN=nv_vergleich, die Minderheit vergleicht in der Nachverhandlung die neue Mehrheit mit ihrer Summe als Minderheit mit Tolerierer (mit den Kosten nach 303).
+
+| Messung | Fassung | außerhalb des Bands | arabische Liste mit Likud, JH, Bennett, YB | keine Regierung 2015 | Regierungen mit Tolerierer | Wochen in Minderheit (Summe) | Wahlen | Dauer, je Lauf |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| v417 | Standard (Startwerte 0 bis 35) | 11 | 0 | 2 (17, 26) | 62 | 1623 | 7,19 | 1333 s, 71,9 s |
+| v422 | mit 303 | 8 | 1 (Lauf 16, April 2020, Sa'ar mit Kulanu und YB, Gantz, Yesh Atid, Vereinte Liste, Likud toleriert) | 2 (17, 26) | 55 | 1541 | 7,03 | 1772 s, 93,8 s |
+| v418 | Standard (Startwerte 100 bis 135) | 11 | 1 (Lauf 1) | 0 | 43 | 1153 | 7,61 | 1400 s, 75,8 s |
+| v423 | mit 303 | 11 | 0 (Lauf 1 nimmt die Vereinte Liste nicht mehr auf) | 1 (16) | 48 | 1331 | 7,50 | 1750 s, 93,9 s |
+
+Gegenproben. Lauf 1 aus v418 erfüllt, keine Regierung mehr mit der Vereinten Liste. Dafür entsteht in Lauf 16 der ersten Reihe derselbe Fall über die Nachverhandlung (Minderheit mit Yisrael Beiteinu als Teil des Kopfs, vom Likud toleriert), weil 303 diesen Weg nicht erreicht. Minderheitsregierungen über 72 Läufe 103 gegen 105, Wochen in Minderheit 2872 gegen 2776 (+3 %), nicht länger. Startwahl im Band, Regierung 2015 wie vorher (in v423 Lauf 16 einmal keine, in v418 keiner, in v422 wie v417 Läufe 17 und 26), feste Tests grün (12). Die Dauer steigt um etwa 18 s je Lauf (v423 gegen v418 ohne fremde Last), mehr Optionen mit Tolerierern in der Sondierung. FAN 1 läuft (v424, v425).
