@@ -845,12 +845,12 @@ class Modell:
 
 
 _GRUPPEN_VON = {}   # Laufzeit: Gruppen je Milieu für region
-# 299 (FAK, Folgeauftrag zu Bericht v35, Entscheidung 4, Vorschlag hinter Schalter KT_AN=netz_negev, Anteil S und geeicht, KT_NETZ).
+# 299 (FAK, Folgeauftrag zu Bericht v35, Entscheidung 4, Standard seit Bericht v36, Schalter KT_AUS=netz_negev, Anteil geeicht, KT_NETZ).
 # Doc Ausnahmen, wählen nach Person, Familien und Patronage, etwa bei Beduinen. Ein Anteil der arabischen Bürger in der Restregion Süd
 # (die Beduinen im Negev) wählt nach dem örtlichen Netz. Wer ein Netz hat, ist Parteidaten wie der Rat der Ultraorthodoxen, Ra'am über
 # den südlichen Zweig der Islamischen Bewegung (Dayan Center, Religion and Politics in the Negev, Juni 2026). Die Stimmen gehen an die
 # Liste, auf der die Partei steht, tritt sie allein an, an sie selbst. Steht die Partei nicht zur Wahl, wählt der Anteil wie alle
-NETZ_AN = "netz_negev" in (os.environ.get("KT_AN") or "").split(",")
+NETZ_AN = "netz_negev" not in (os.environ.get("KT_AUS") or "").split(",")   # Standard seit Bericht v36 (v409), KT_AUS=netz_negev für den alten Stand
 NETZ = {("Arabische Bürger", "Restregion Süd"): ("Ra'am", float(os.environ.get("KT_NETZ", "0.7")))} if NETZ_AN else {}
 def _netz_liste(m, ort):
     """Index der Liste mit der Netzpartei und Anteil, sonst None."""

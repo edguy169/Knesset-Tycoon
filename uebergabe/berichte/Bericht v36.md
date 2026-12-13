@@ -105,3 +105,20 @@ Entscheidung im Rahmen von FAE. 297 kommt in den Standard (Abweichung vom Doc, v
 Echt 2015 Likud Kultur, Wissenschaft, Tourismus, Energie, Aliyah, JH Landwirtschaft und Justiz. test_regierung_2015 mit 298 grün (100 von 100), Regev bleibt (wie v391).
 
 Befund. Die Gegenproben fallen. Der Likud bekommt mehr kleine Ressorts (Landwirtschaft, Tourismus, Aliyah), aber Kultur geht an UTJ, Justiz bleibt beim Likud, die Regierung 2015 kommt nur in 30 Läufen. Grund (Lauf 0, Mitschnitt der Rechnung). Die besten Kandidaten des Likud ohne Amt sind pragmatisch (Strippenzieher, pragmatisch, 30 mal 1 mal 0,5 durch 4 gleich 3,8), ihr Groll ist klein gegen den Wert, den UTJ dem Budget der Kultur gibt. Auch ohne das Viertel des Verhandlers (KT_AN=klein_groll_roh, Probe Lauf 0) bleibt die Verteilung 2015 gleich. Dazu verdoppelt 298 die Rechenzeit, weil die Verteilung in der Verhandlung tausendfach läuft (Zwischenspeicher für die Leute je Partei nachgerüstet, nicht nachgemessen). B mit FX, erstem Wunsch und 298 kommt nicht in den Standard. Frage FAM 2.
+
+## Schritt 4, FAK Netz im Negev (299, Startwerte 0 bis 35)
+
+Eichung (uebergabe/diag/netz_eichung.py, Lauf 2, Februar 2021, am selben Stand, Anteile allein in Prozent).
+
+| Anteil im Netz | Ra'am allein | Hadash | Ta'al | Balad | Ra'am mit Balad (April 2019) | Hadash mit Ta'al |
+| --- | --- | --- | --- | --- | --- | --- |
+| 0 | 2,23 | 2,59 | 3,21 | 2,50 | 5,86 | 6,16 |
+| 0,5 | 2,85 | 2,41 | 2,98 | 2,33 | 6,33 | 5,72 |
+| 0,7 | 3,10 | 2,34 | 2,89 | 2,26 | 6,52 | 5,55 |
+| 0,9 | 3,34 | 2,27 | 2,80 | 2,18 | 6,71 | 5,37 |
+
+Echt 2021 Ra'am 3,79 %, davon etwa anderthalb Sitze aus dem Negev (IDI, Dayan Center), 82,1 % in der beduinischen Peripherie im Süden (Dayan Center 2021). Die Stimmen der arabischen Bürger der Restregion Süd sind im Spiel etwa 1,6 % aller Stimmen, mit 0,7 kommt Ra'am dort auf etwa 1,25 % aller Stimmen (anderthalb Sitze). Gewählt 0,7. Der Rest bis 3,79 % (etwa 0,7 Punkte) fehlt außerhalb des Negev.
+
+Gegenprobe April 2019. Echt Ra'am mit Balad 3,33 %, Hadash mit Ta'al 4,49 % (Verhältnis 0,74). Im Spiel liegen beide Listen am Stand Februar 2021 weit höher, weil die arabische Beteiligung im Spiel nicht wie echt auf 49 % fiel (Schritt 7). Das Verhältnis steigt mit dem Netz von 0,95 auf 1,17, Ra'am mit Balad ist damit im Verhältnis zu stark.
+
+Messung v409 gegen v402. Startwahl im Band (Block 60 bis 63 wie v402), feste Tests grün (12), 11 außerhalb des Bands wie v402. Ra'am tritt in 2 von 36 Läufen (0 und 8) ab der zweiten Wahl allein an, 4 bis 6 Sitze, Ta'al, Hadash und Balad 7 bis 10 (echt 2021 Ra'am 4, Gemeinsame Liste 6). Ra'am kommt in keine Regierung. Dauer 1339 s, 72,8 s je Lauf, 6,89 Wahlen. Nichts Absurdes gefunden, 299 kommt in den Standard (KT_AUS=netz_negev).
