@@ -80,3 +80,16 @@ Zusammen 72 Läufe mit 303 und FAN 1. Keine arabische Liste mit Likud, JH, Benne
 ## Schritt 5, FAM 3 Chance der Partei Ya'alon mit dem führenden Herausforderer (KT_AN=yaalon_chance, v426 gegen v422, beide mit 303)
 
 v426 ist in allen 36 Läufen gleich wie v422 (8 außerhalb des Bands, gleiche Listen, gleiche Wahlen). Die Partei Ya'alon entsteht nur in 6 von 36 Läufen, meist erst nach 2019, und geht dort allein oder mit Yisrael Beiteinu, Kulanu oder der Partei Regev. Ein Bündnis Gantz, Yesh Atid und Ya'alon kommt nie zustande. Die zwei größten Listen haben 2019 weiter 49 bis 59 Sitze (echt 65 bis 70), die Liste mit Gantz 18,6 % der Stimmen. Dauer 1745 s, 95,7 s je Lauf (wie v422). Die Messung bringt nichts, Problemliste 79 bleibt als Befund, der Schalter bleibt aus.
+
+## Schritt 3, FAM 5 R3 nach FAM 6 (Netz, nur im Wahlkampf, 0,2, mit 303, KT_AN=reg_chance)
+
+| Messung | Startwerte | außerhalb des Bands | arabische Liste mit Likud, JH, Bennett, YB | Ra'am allein (Wahl 2 bis 5) | Ra'am in Regierung | Rotation | Dauer, je Lauf, längster |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| v422 | 0 bis 35, ohne R3 | 8 | 1 Lauf | 3, 5, 6, 4 | 0 | 6 | 1772 s, 93,8 s, 149 s |
+| v427 | 0 bis 35, mit R3 | 8 | 2 Läufe (15 Februar 2022, 26 März 2020 und November 2021, jeweils Likud mit Gantz und der Vereinten Liste) | 3, 3, 3, 3 | 1 (Dezember 2023, Gantz, Yesh Atid, Kulanu, Ra'am, Awoda, Meretz) | 9 | 2397 s, 127,9 s, 213 s |
+| v423 | 100 bis 135, ohne R3 | 11 | 0 | | 0 | 7 | 1750 s, 93,9 s, 153 s |
+| v428 | 100 bis 135, mit R3 | 8 | 1 Lauf (25, Dezember 2023 und Januar 2024) | 5, 6, 7, 4 | 0 | 3 (NEIN) | 2358 s, 125,9 s, 264 s |
+
+Stufen je Paar mit R3 (Lauf 2, Februar 2021, anderer Verlauf als ohne R3). Die Vereinte Liste sagt zu allen nichts. Likud, Kulanu, JH, Shas, UTJ, Awoda, Gantz und Yesh Atid, Meretz sagen zu ihr koalieren, Bennett und Yisrael Beiteinu mit Ya'alon nichts. Ra'am getrennt sagt zu allen koalieren, Likud, Kulanu, JH, Shas, UTJ, Gantz und Yesh Atid, Meretz zu Ra'am koalieren, Bennett, Awoda und Yisrael Beiteinu mit Ya'alon nichts. Damit fallen in diesem Stand die Gegenproben Lieberman mit Ra'am und Bennett mit Ra'am.
+
+Befund. R3 senkt außerhalb des Bands auf 8 und 8 (zusammen 16 gegen 19), bringt aber die Regierungen Likud mit der Vereinten Liste zurück (3 Läufe in 72), die Rotation fällt bei den zweiten Startwerten unter ihren Bereich, und die Dauer liegt mit etwa 2380 s über der Grenze von etwa 1900 s. R3 kommt nicht in den Standard, Frage FAN 2 mit den Zahlen. Weil die zurückkehrenden Fälle wieder über die Nachverhandlung kommen, läuft zusätzlich R3 mit FAN 1 (v429, v430).
