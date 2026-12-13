@@ -161,7 +161,7 @@ def umfrage(s, befragte=500):
     if waehler.REG_AN and getattr(s, "wahlen_gezaehlt", 0) >= 1:   # vor der Startwahl gilt die Chance zum Start, mit der geeicht ist
         _wk = getattr(s, "wk", None); _tk = s.termine.get("knesset")
         _letzte = bool(_wk and _tk and 0 <= (_tk - s.datum).days < 7)
-        _faellig = bool(_wk) and (s.datum.toordinal() % 28 < 7 or getattr(s, "_reg_wk", None) != id(_wk))
+        _faellig = bool(_wk) and (s.datum.toordinal() % int(os.environ.get("KT_REG_TAKT") or 28) < 7 or getattr(s, "_reg_wk", None) != id(_wk))   # Messgröße KT_REG_TAKT in Tagen (FAM 5)
         if _wk: s._reg_wk = id(_wk)
         if _faellig or _letzte:
             from . import regierung as _RGr
