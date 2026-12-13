@@ -15,7 +15,8 @@ if "ki_nation_arab" in (_os.environ.get("KT_AUS") or "").split(",") and "Arabisc
     KI_MIL["Nationalstaatsgesetz"][0].remove("Arabische Bürger")
 # Vorschlag zu Frage FAH (Bericht v35, Standard aus, KT_AN=ki_einstaat). Der gemeinsame Staat mit gleicher Staatsbürgerschaft als
 # Kerninteresse (dagegen) der rechten Milieus. IDI 2021, 71,1 % der jüdischen Israelis halten ihn für unannehmbar, 14,1 % für annehmbar
-if "ki_einstaat" in (_os.environ.get("KT_AN") or "").split(",") and "gemeinsamer Staat mit gleicher Staatsbürgerschaft" in G:
+# 296 (FAH, Folgeauftrag zu v35, Entscheidung 2, im Standard, Schalter KT_AUS=ki_einstaat)
+if "ki_einstaat" not in (_os.environ.get("KT_AUS") or "").split(",") and "gemeinsamer Staat mit gleicher Staatsbürgerschaft" in G:
     KI_MIL["gemeinsamer Staat mit gleicher Staatsbürgerschaft"] = [["Nationalreligiöse", "Traditionelle", "Säkulare Peripherie", "Russischsprachige"], -1]
 REL_GEN = [0]   # Laufzeit, zählt jede Änderung an REL (kern/verhaeltnisse.py), damit Zwischenspeicher wissen, wann sie verfallen
 # v338 (Lücke 204, Doc Haltung der Parteien zu den Kerninteressen) das Doc schreibt + dafür und − dagegen. Bei Gesetzen mit Stufen

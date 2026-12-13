@@ -3481,3 +3481,9 @@ Kein Doc-Text, solange Vorschlag. Bei der alten Liste rechnet jede Partei außer
 ## 295 Koalitionsgesetz des Neuen scheidet aus, wenn es ein Kerninteresse eines alten Partners trifft (Berichtigung nach dem Doc zu 182, Bericht v35, Schalter KT_AUS=erw_ki)
 
 Kein neuer Doc-Text. 182 sagt „fällt einer unter −15 oder trifft es sein Kerninteresse, scheidet es aus“. Der Code prüfte nur die Summe, das Kerninteresse wirkte allein über die Summe der Klientelparteien (−999). Jetzt scheidet das Gesetz auch aus, wenn der Neue es bewegen will und ein alter Partner, für dessen Zielmilieus es ein Kerninteresse ist, nicht in dieselbe Richtung will. Feste Tests grün. Lauf 13 (v392) mit dem Vorschlag FAH (KT_AN=ki_einstaat), die Vereinte Liste bekommt statt des gemeinsamen Staats das Mietrecht, kommt aber trotzdem in die Regierung (ihre Summe +4,4, Likud −13,2 über der Grenze −15). Code kern/koalition.py (nachverhandlung).
+
+## 296 Gemeinsamer Staat mit gleicher Staatsbürgerschaft als Kerninteresse (dagegen) der rechten Milieus (FAH, Folgeauftrag zu Bericht v35, Entscheidung 2, Schalter KT_AUS=ki_einstaat)
+
+Abschnitt Kerninteressen, Tabelle, neue Zeile. „Gemeinsamer Staat mit gleicher Staatsbürgerschaft | Nationalreligiöse, Traditionelle, Säkulare Peripherie, Russischsprachige | dagegen“.
+
+Warum. Pascal (FAH). Lauf 13 (v392), die Vereinte Liste bekam das Gesetz als Koalitionsgesetz und der Likud nahm es hin, weil es für kein Milieu ein Kerninteresse war. Quelle IDI 2021 (Jerusalem Post, „With only 40 percent support, Israelis still think 2 states best option“), 71,1 % der jüdischen Israelis halten einen Staat mit gleichen Bürgern für unannehmbar, 14,1 % für annehmbar. Mit 295 scheidet das Gesetz für Partner aus, deren Zielmilieus es betrifft. Feste Tests grün. Code kern/vt/abgeleitet.py (KI_MIL).
