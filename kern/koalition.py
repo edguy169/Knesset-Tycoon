@@ -825,6 +825,10 @@ def nachverhandlung(s, erweitern=False, ohne=None):
                     # Kerninteresse) scheidet es aus, dann die nächste Priorität, zuletzt kein Gesetz. Schalter KT_AUS=erw_gesetz
                     gesetz = None
                     for g_ in (V.PRIO.get(neu[0]) or []):
+                        # 295 (Berichtigung nach dem Doc zu 182, Bericht v35). Das Gesetz scheidet auch aus, wenn es ein Kerninteresse eines
+                        # alten Partners trifft (der Neue will es bewegen, der alte Partner mit diesem Kerninteresse nicht in diese Richtung). Im Code galt das nur über die Summe der Klientelparteien
+                        # (−999), für alle anderen fehlte es. Schalter KT_AUS=erw_ki
+                        if "erw_ki" not in _MIb_aus() and GZ.A.haltung(V.HAUPT[neu[0]], g_) != 0 and any(GZ.A.ki_eigen(V.HAUPT[q], g_) and GZ.A.haltung(V.HAUPT[q], g_) != GZ.A.haltung(V.HAUPT[neu[0]], g_) for q in koal if q in V.HAUPT): continue
                         if all(V.summe(q, kopf, c, halter, (neu[0], g_))[0] >= -15 for q in koal[1:]): gesetz = (neu[0], g_); break
                     alt_ok = gesetz is not None or all(V.summe(q, kopf, c, halter, None)[0] >= -15 for q in koal[1:])
                 else: alt_ok = all(V.summe(q, kopf, c, halter, None)[0] >= -15 for q in koal[1:])
