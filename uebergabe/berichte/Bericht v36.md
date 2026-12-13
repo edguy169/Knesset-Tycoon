@@ -149,3 +149,12 @@ Befund. Am Wahltag ist der Anstieg viel kleiner als zwischen den Wahlen, 300 sen
 | FAM 2 | Wie sollen die kleinen Ressorts an den Likud kommen? | Echt 2015 hielt der Likud Kultur, Wissenschaft, Tourismus, Energie und Aliyah für sein Personal. Mit B wählt jede Partei nach Anspruch, UTJ nimmt Kultur, weil es das Budget will, der vermiedene Groll des Likud ist klein, weil seine Leute ohne Amt pragmatisch sind | B mit FX bleibt aus. Statt Groll den Rang zählen, ein Ressort ist dem Regierungsbildner so viel wert wie sein Wert in der Summe für den nächsten Kandidaten ohne Amt mal Bekanntheit, oder B ganz zurückstellen, weil der Standard ohne B die Regierung 2015 hält |
 | FAM 3 | Woher soll 2019 die Bündelung auf zwei Listen kommen? | Die Knappheit des Rennens steht am Wahltag schon fast auf dem Höchstwert, ein Bündnis aus drei Listen (Hosen, Yesh Atid, Telem) kommt nie zustande, die Partei Ya'alon geht eher zu Kulanu | beim Ereignis Listen für die Partei Ya'alon die Chance zu regieren (294) mit dem führenden Herausforderer messen, sonst AMT_BETA über 1,0 erst nach einer Änderung der festen Prüfung mit Meretz |
 | FAM 4 | Soll 300 (Empörung nur, wenn ein Gesetz den Stand vom Milieu weg bewegt) in den Standard? | Das Doc meint mit verhasstem Gesetz eines, das gegen das Milieu geht. Der Code empörte auch bei Gesetzen auf das Milieu zu. Gemessen wenig Wirkung am Wahltag, aber Rotation 2 statt 9 und 10 Läufe mit nur einer Wahl 2019 bis 2022 | ja als Berichtigung, mit einer zweiten Messung mit Startwerten 100 bis 135, ob Rotation und Wahlen 2019 Zufall sind. UTJ danach über die Größe des Milieus prüfen (Anteil an den Wahlberechtigten 2019 gegen Quelle) |
+
+### Schritt 2, Gegenprobe mit Startwerten 100 bis 135 (Stand 297 gegen ohne)
+
+| Messung | Fassung | außerhalb des Bands | arabische Liste mit Likud, JH oder YB | arabische Liste als Partner | Paare unter −60 | Dauer, je Lauf |
+| --- | --- | --- | --- | --- | --- | --- |
+| v413 | ohne 297 (KT_AUS=liste_max) | 12 | 1 (Juni 2020, Likud, Gantz und Yesh Atid, Vereinte Liste) | 1 | 2 | 1318 s, 71,9 s |
+| v412 | mit 297 | 13 | 0 | 0 | 1 | 1359 s, 73,4 s |
+
+Zusammen 72 Läufe. Mit 297 keine arabische Liste mit Likud, JH oder YB (ohne 4), arabische Liste als Partner 3 (alle Lauf 21 der ersten Reihe) gegen 5, außerhalb des Bands 22 gegen 23, Startwahl im Band, Likud ohne Einbruch (Mitte 2019a 22,5 gegen 24,5, kleinster Wert 15,0 gegen 13,5). Otzma und Tkuma tolerieren nie eine Regierung mit arabischer Liste. 297 bleibt im Standard.
