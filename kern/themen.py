@@ -191,7 +191,8 @@ def druck_nutzen(s):
     return Z
 
 # ---- Empörung ----
-def empoerung_beschluss(s, g, d):
+EMP_RICHTUNG = "empoerung_richtung" in (_os.environ.get("KT_AN") or "").split(",")   # 300 (Schritt 7), Messschalter
+def empoerung_beschluss(s, g, d, vorher=None):
     import os
     if "empoerung" in os.environ.get("KT_AUS", ""): return
     """Verhasstes Gesetz beschlossen: verletzt ein Kerninteresse 3, auf einer Kernachse jenseits der Schmerzgrenze 2, Nebenachse 1.
@@ -209,6 +210,11 @@ def empoerung_beschluss(s, g, d):
             # v338 (Lücke 178) jenseits der Schmerzgrenze der Prinzipientreuen, von ihrer Position Kernachse 60, Nebenachse 70
             from . import politiker as _PO
             ab = abs(wert - _PO._gruppen_pos(m, "prinz", a))
+            # 300 (Schritt 7, Folgeauftrag zu v35, Berichtigung nach dem Doc, Messschalter KT_AN=empoerung_richtung). Verhasst ist ein Gesetz,
+            # das den Stand vom Milieu weg bewegt (Beispiel im Doc, Öffnung der Abriegelung von Gaza für die rechten Milieus). Bewegt es den
+            # Stand auf das Milieu zu, empört es nicht, auch wenn der neue Stand noch jenseits der Schmerzgrenze liegt. Vorher empörte
+            # Gelder der Autonomiebehörde (von überweisen auf Abzug der Zahlungen an Häftlinge, 101 dafür) vier jüdische Milieus mit je 15
+            if EMP_RICHTUNG and vorher and a in vorher and abs(vorher[a] - _PO._gruppen_pos(m, "prinz", a)) >= ab: continue
             if w >= 30 and ab > 60: st = 2
             elif 20 <= w < 30 and ab > 70: st = 1
         if not st: continue

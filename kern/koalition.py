@@ -402,7 +402,7 @@ def abstimmen(s):
         for r in s.reize[_n:]:
             if r[1] > 0 and len(r) > 5 and r[5] == "beschluss": s.reize.append([r[0], 0.25 * r[1], f, 0.0])
         from . import beliebtheit; beliebtheit.gesetz(s, g, _n)
-        from . import themen; themen.empoerung_beschluss(s, g, d)
+        from . import themen; themen.empoerung_beschluss(s, g, d, vorher)
         from . import politiker
         dafuer = [f] + [q for q, (c, v) in fa.items() if c in ("grün", "orange")] + [q for q, x in aussen.items() if x == "ja"]
         politiker.entscheidung(s, g, vorher, dafuer)
