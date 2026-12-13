@@ -3487,3 +3487,13 @@ Kein neuer Doc-Text. 182 sagt „fällt einer unter −15 oder trifft es sein Ke
 Abschnitt Kerninteressen, Tabelle, neue Zeile. „Gemeinsamer Staat mit gleicher Staatsbürgerschaft | Nationalreligiöse, Traditionelle, Säkulare Peripherie, Russischsprachige | dagegen“.
 
 Warum. Pascal (FAH). Lauf 13 (v392), die Vereinte Liste bekam das Gesetz als Koalitionsgesetz und der Likud nahm es hin, weil es für kein Milieu ein Kerninteresse war. Quelle IDI 2021 (Jerusalem Post, „With only 40 percent support, Israelis still think 2 states best option“), 71,1 % der jüdischen Israelis halten einen Staat mit gleichen Bürgern für unannehmbar, 14,1 % für annehmbar. Mit 295 scheidet das Gesetz für Partner aus, deren Zielmilieus es betrifft. Feste Tests grün. Code kern/vt/abgeleitet.py (KI_MIL).
+
+## 297 Ärger über eine gemeinsame Liste als Partner, das Mitglied mit dem meisten Ärger zählt (FAE b, Folgeauftrag zu Bericht v35, Messschalter KT_AN=liste_max, Standard folgt nach Messung)
+
+Abschnitt Milieus, Tabelle Wofür, Zeile Ärger über Koalitionen, Satz ergänzt. Suchen „Je Stufe Abneigung geht ein Anteil von 5 % des Milieus (S).“ Ersetzen „Je Stufe Abneigung geht ein Anteil von 5 % des Milieus (S). Ist der Partner eine gemeinsame Liste, zählt je Milieu das Mitglied, das den meisten Ärger bringt, mit den Wählern und der Position dieser Partei, denn die Wähler sehen eine Liste als Ganzes (siehe Vorauswahl).“
+
+Warum. Pascal (FAE b). Der Code nahm die Wählermischung der ganzen Liste und die Position des Hauptmitglieds (bei der Vereinten Liste Hadash). Gilt in der Vorschau der Verhandlung (vtest.aerger_sitze, damit auch in Nachverhandlung, Alternativregierung und Tolerierung, alle rechnen mit summe) und in der Wirkung im Wählermodell (milieus._stufen_gegen). Die Wählermischung jeder Partei kommt aus der letzten Umfrage (spiel._lager_neu, Schlüssel „M:Partei“). Zum Messen der Eichung (FAE a) zusätzlich KT_AERGER_F, Faktor auf Vorschau (ALPHA) und Wirkung (AERGER_STUFE) zugleich, Standard 1.
+
+## 298 Wert eines Ressorts in der Verteilung aus dem vermiedenen Groll (FAG, Folgeauftrag zu Bericht v35, Entscheidung 3, Messschalter KT_AN=klein_groll, nur mit kleine_ministerien)
+
+Abschnitt Verteilung der übrigen Ressorts, kein Text, solange Messung. Ein Ressort ist einer Partei in der Verteilung zusätzlich so viel wert wie der Groll, den es bei ihrem besten Kandidaten ohne Amt vermeidet, gerechnet wie Übergangen (30 ohne Amt mal Typ und Anteil, für den Verhandler durch 4, beim Loyalisten doppelt, Anspruch nach Rang gegen die Erwartung der Partei). Der Wert gilt in beiden Regeln der gewichteten Verteilung, Wert über 0 und FX (relativ). Code kern/vt/vtest.py (_leute, groll_vermieden, _rwert, _verteilen_gew).

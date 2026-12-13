@@ -5,7 +5,7 @@ from collections import Counter, defaultdict
 from abgeleitet import *
 from rob import K
 
-PAR = {"ALPHA": K("ALPHA", 0.05),      # Ärger: Anteil eines Milieus, der je Stufe Abneigung geht (S, Test)
+PAR = {"ALPHA": K("ALPHA", 0.05) * float(_os.environ.get("KT_AERGER_F") or 1.0),      # Ärger: Anteil eines Milieus, der je Stufe Abneigung geht (S, Test)
        "BW_K": 100, "BW_KERN": K("BW_KERN", 30), "BW_LAGER": K("LAGERBW", 20)}
 F = list(FRAKTIONEN)
 SITZE = {f: FRAKTIONEN[f][1] for f in F}
@@ -217,6 +217,11 @@ def verteilen(kopf, partner, anzahl, benannt):
         halter[wahl] = f; frei.remove(wahl); erhalten[f] += 1
     return halter
 
+def _rwert(g, r):
+    """Wert eines Ressorts aus den Gesetzen in Einheiten der Summe (Wunschressort, AG)."""
+    if g not in WR: return 0.0
+    mx_ = (WR[g][2] if len(WR[g]) > 2 else max(WR[g][1].values())) or 1.0
+    return RESSORT_WERT * 3 * WR[g][1].get(r, 0.0) / mx_
 def _verteilen_gew(kopf, partner, benannt):
     """Nachtrag 4, B1 b (von Pascal entschieden). Mit den kleinen Ministerien wird nach Gewicht verteilt (Gamson mit gewichteten
     Ressorts). Anspruch jeder Partei ist ihr Sitzanteil an der Koalition mal die Summe der Gewichte. Reihum wählt die Partei mit dem
@@ -262,6 +267,13 @@ def _verteilen_gew(kopf, partner, benannt):
             for r in wichtig(f_):
                 if r not in frei: continue
                 if any(r in BEDS[g] and not schwester(g, f_) for g in combo if g != f_): continue
+                if KLEIN_GROLL:
+                    # 298 (FAG) Wert eines Ressorts aus den Gesetzen (wie in der Summe, erstes Wunschressort so viel wie eines der großen drei)
+                    # plus der vermiedene Groll beim besten Kandidaten ohne Amt. Gilt für beide Regeln, Wert über 0 und FX
+                    _v = {g: _rwert(g, r) + groll_vermieden(g, sum(1 for h in halter.values() if h == g), kopf, combo) for g in combo}
+                    if _wert and _v[f_] <= 0 and any(_v[g] > 0 for g in combo if g != f_): continue
+                    if _rel and any(_v[g] >= 2 * max(_v[f_], 1e-9) and _v[g] > 0 for g in combo if g != f_): continue
+                    wahl = r; f = f_; break
                 if _wert and WR[f_][1].get(r, 0.0) <= 0 and any(WR[g][1].get(r, 0.0) > 0 for g in combo if g != f_): continue
                 # Frage FX, Vorschlag hinter KT_AN=klein_relativ (S). Fast jede Partei mit Wunsch nach mehr Ausgaben hat an jedem Budget der
                 # kleinen Ministerien einen kleinen Wert (UTJ Kultur 0,6), die Regel oben greift so kaum. Relativ, sie nimmt es nicht, wenn
@@ -328,6 +340,29 @@ AERGER_KI = "aerger_gleich" in (_os.environ.get("KT_AUS") or "").split(",")
 import operator as _operator
 _IGM = [None, 0]
 _AXG = None if "aerger_griff" in (_os.environ.get("KT_AUS") or "").split(",") else _operator.itemgetter("F", "N", "R", "S", "W")
+LISTE_MAX = "liste_max" in (_os.environ.get("KT_AN") or "").split(",")   # 297 (FAE b), Messschalter
+def _aerger_vec(zq, pq, hp, _ig, abst_, relfp_):
+    """Ärger je Milieu über einen Partner mit Wählermischung zq, Position pq und Hauptpartei hp, als Paare (Verhältnis, Sache)."""
+    hq_ = tuple(haltung(hp, g_) == -hm_ for g_, (mils_, hm_) in KI_MIL.items()) if AERGER_KI else None
+    if _AXG is not None and len(pq) == 5:
+        try: pk_ = _AXG(pq)
+        except KeyError: pk_ = tuple(sorted(pq.items()))
+    else: pk_ = tuple(sorted(pq.items()))
+    key_ = (_ig(zq), pk_, hq_, abst_, relfp_)
+    vec = _AQ.get(key_)
+    if vec is None:
+        vec = []
+        for m in MIL:
+            r = sum(zq[n] * REL[m][n] for n in MIL)
+            def aus(a, lo, hi):
+                d = max(lo - pq[a], pq[a] - hi, 0)
+                return min(1.0, d / 50) if abst_ else (1.0 if d > 0 else 0.0)
+            sach = sum(lvl * aus(a, lo, hi) for a, (lo, hi, lvl) in SPAN[m].items() if lvl)
+            if AERGER_KI: sach += sum(1 for (g_, (mils_, hm_)), gegen_ in zip(KI_MIL.items(), hq_) if gegen_ and m in mils_)
+            vec.append((r, sach))
+        if len(_AQ) > 5000: _AQ.clear()
+        _AQ[key_] = vec
+    return vec
 def aerger_sitze(f, andere):
     """Identität (Verhältnis der Milieus) und Sache (Partner außerhalb der Spanne auf Kern- und Nebenachsen des Milieus)."""
     zs = WZ[FRAKTIONEN[f][2]]; s = 0.0
@@ -337,32 +372,17 @@ def aerger_sitze(f, andere):
     if _ig is None or _IGM[1] != len(MIL): _ig = _IGM[0] = _operator.itemgetter(*MIL); _IGM[1] = len(MIL)
     abst_ = "--aergerabstand" in sys.argv; relfp_ = tuple([_ig(REL[m]) for m in MIL])
     for q in andere:
-        zq = WZ[FRAKTIONEN[q][2]]; pq = POS[HAUPT[q]]
-        hq_ = tuple(haltung(HAUPT[q], g_) == -hm_ for g_, (mils_, hm_) in KI_MIL.items()) if AERGER_KI else None
-        # Laufzeit (10. Dezember 2026, gleiches Ergebnis). Die Position des Partners im Schlüssel mit einem Griff über die fünf
-        # Achsen statt sortierter Paare, bei anderen Schlüsseln wie bisher. Schalter KT_AUS=aerger_griff
-        if _AXG is not None and len(pq) == 5:
-            try: pk_ = _AXG(pq)
-            except KeyError: pk_ = tuple(sorted(pq.items()))
-        else: pk_ = tuple(sorted(pq.items()))
-        key_ = (_ig(zq), pk_, hq_, abst_, relfp_)
-        vec = _AQ.get(key_)
-        if vec is None:
-            vec = []
-            for m in MIL:
-                r = sum(zq[n] * REL[m][n] for n in MIL)
-                def aus(a, lo, hi):
-                    d = max(lo - pq[a], pq[a] - hi, 0)
-                    return min(1.0, d / 50) if abst_ else (1.0 if d > 0 else 0.0)
-                sach = sum(lvl * aus(a, lo, hi) for a, (lo, hi, lvl) in SPAN[m].items() if lvl)
-                # v338 (Lücke 285) dazu je Kerninteresse des Milieus, dem die Haltung des Partners entgegensteht, eine Stufe Sache
-                # Entscheidung J (Folgeauftrag zu v12). Die Erwartung ist dieselbe Rechnung wie die Wirkung im Wählermodell
-                # (milieus._stufen_gegen). Dort gibt es diese Stufe je Kerninteresse nicht, sie hat die Erwartung etwa verdoppelt
-                # (Union 13,2 Stufen erwartet, 5,6 in der Wirkung). Schalter KT_AUS=aerger_gleich stellt die alte Erwartung her
-                if AERGER_KI: sach += sum(1 for (g_, (mils_, hm_)), gegen_ in zip(KI_MIL.items(), hq_) if gegen_ and m in mils_)
-                vec.append((r, sach))
-            if len(_AQ) > 5000: _AQ.clear()
-            _AQ[key_] = vec
+        zq = WZ[FRAKTIONEN[q][2]]
+        mems_ = MITGLIEDER.get(q) if LISTE_MAX else None
+        if mems_ and len(mems_) > 1:
+            # 297 (FAE b, Entscheidung von Pascal vom 13. Dezember 2026, Doc Vorauswahl, die Wähler sehen eine Liste als Ganzes). Ist der Partner
+            # eine gemeinsame Liste, zählt je Milieu das Mitglied, das den meisten Ärger bringt, mit der Wählermischung der Partei selbst
+            # (letzte Umfrage) und ihrer Position. Vorher zählten die Mischung der ganzen Liste und die Position des Hauptmitglieds.
+            # Messschalter KT_AN=liste_max
+            vs_ = [_aerger_vec(WZ.get("M:" + p_) or zq, POS[p_], p_, _ig, abst_, relfp_) for p_ in mems_ if p_ in POS]
+            vec = [(-max(max(0.0, -r_) + sa_ for r_, sa_ in col), 0.0) for col in zip(*vs_)]
+        else:
+            vec = _aerger_vec(zq, POS[HAUPT[q]], HAUPT[q], _ig, abst_, relfp_)
         for m, (r, sach) in zip(MIL, vec):
             if r < 0: s += zs[m] * (-r) * PAR["ALPHA"] * SITZE[f]
             s += zs[m] * sach * PAR["ALPHA"] * SITZE[f]
@@ -389,9 +409,8 @@ PERS = json.load(open(_DATEN + "/personen2015.json", encoding="utf-8"))
 TOLR = {"Loyalist": 1, "Überzeugter": 1, "Strippenzieher": 1, "Volkstribun": 0, "Karrierist": 0, "Egoist": -1}
 UEBF = {"Loyalist": .5, "Karrierist": 1.5, "Egoist": 1.5, "Überzeugter": .5, "Volkstribun": 1, "Strippenzieher": 1}
 ANTF = {"pragmatisch": .5, "prinzipientreu": 1, "kompromisslos": 2}
-def grollkosten(kopf, halter, combo=None):
-    """Übergangen (S, Test): Groll der eigenen Leute des Verhandlers, wenn die Partei weniger Ressorts hat, als ihnen nach Rang zusteht."""
-    p = HAUPT[kopf]
+def _leute(p):
+    """Eigene Leute einer Partei ohne Chef, nach Rang (3 mal Bekanntheit plus 2 mal Beliebtheit)."""
     # v338 (Abweichung 177) aus den Politikern des laufenden Spiels, ohne Spiel aus den Startdaten 2015
     _PE = sys.modules.get("kern.personen"); _sp = _PE._SPIEL[0] if _PE else None
     if _sp is not None and getattr(_sp, "politiker", None):
@@ -400,6 +419,24 @@ def grollkosten(kopf, halter, combo=None):
     else:
         leute = [x for x in PERS if x[0] == p and "Chef" not in x[2] and "Bürgermeister" not in x[2] and "Ministerpräsident" not in x[2]]
     leute.sort(key=lambda x: -(3 * x[7] + 2 * x[8]))
+    return leute
+KLEIN_GROLL = "klein_groll" in (_os.environ.get("KT_AN") or "").split(",")
+def groll_vermieden(f, n_hat, kopf, combo):
+    """298 (FAG, Entscheidung von Pascal vom 13. Dezember 2026, Messschalter KT_AN=klein_groll). Ein weiteres Ressort ist einer Partei
+    so viel wert wie der Groll, den es bei ihrem besten Kandidaten ohne Amt vermeidet, gerechnet wie Übergangen (30 ohne Amt mal Typ
+    und Anteil, für den Verhandler durch 4, beim Loyalisten doppelt). Der Chef eines Partners nimmt das erste Ressort, der Chef des
+    Regierungsbildners ist Ministerpräsident. Wer schon so viele Ressorts hat, wie seine Leute nach Rang erwarten, vermeidet nichts mehr"""
+    leute = _leute(HAUPT[f])
+    i = n_hat - (0 if f == kopf else 1)
+    if i < 0 or i >= len(leute): return 0.0
+    typ, ant = [t_.strip() for t_ in leute[i][6].split(",")[:2]]
+    n_erw = round(SITZE[f] / (sum(SITZE[x] for x in combo) or 1) * len(RESSORTS))
+    if i + TOLR[typ] >= n_erw: return 0.0
+    return 30 * UEBF[typ] * ANTF[ant] / 4 * (2 if CH[f]["typ"] == "Loyalist" else 1)
+def grollkosten(kopf, halter, combo=None):
+    """Übergangen (S, Test): Groll der eigenen Leute des Verhandlers, wenn die Partei weniger Ressorts hat, als ihnen nach Rang zusteht."""
+    p = HAUPT[kopf]
+    leute = _leute(p)
     n = sum(1 for h in halter.values() if h == kopf); g = 0.0
     # Anspruch nach der Erwartung der Partei (Sitzanteil an der Koalition mal 10 Ressorts), nicht nach dem, was sie bekommt
     n_erw = round(SITZE[kopf] / (sum(SITZE[x] for x in combo) or 1) * len(RESSORTS)) if combo else n

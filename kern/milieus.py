@@ -614,11 +614,16 @@ def gespraech_aerger(s):
     return Z
 
 # ---- v338 (Lücke 88) Ärger über Koalitionen, solange die Regierung steht ----
-AERGER_STUFE = 0.07   # (S) Nutzen je Stufe Abneigung, etwa 5 % des Milieus (0,1 im Nutzen kosten den Likud etwa 1,7 von 25 Punkten)
+AERGER_STUFE = 0.07 * float(__import__("os").environ.get("KT_AERGER_F") or 1.0)   # (S), 297 Messschalter KT_AERGER_F für die Eichung (FAE a), Vorschau und Wirkung gleich Nutzen je Stufe Abneigung, etwa 5 % des Milieus (0,1 im Nutzen kosten den Likud etwa 1,7 von 25 Punkten)
 def _stufen_gegen(m, q):
     """Identität (Verhältnis zu den Milieus seiner Wähler) und Sache (außerhalb der Spanne auf Kernachse bis 1, Nebenachse bis 0,5, voll ab 50 Punkten)."""
     V = _V; zq = A.WZ.get(V.FRAKTIONEN[q][2]) or A.WZ.get(V.HAUPT[q]) or {}
-    pq = A.POS[V.HAUPT[q]]
+    mems = V.MITGLIEDER.get(q) if V.LISTE_MAX else None
+    if mems and len(mems) > 1:   # 297 (FAE b) gemeinsame Liste, das Mitglied mit dem meisten Ärger zählt, wie in der Vorschau
+        return max(_stufen_von(m, A.WZ.get("M:" + p) or zq, A.POS[p]) for p in mems if p in A.POS)
+    return _stufen_von(m, zq, A.POS[V.HAUPT[q]])
+def _stufen_von(m, zq, pq):
+    V = _V
     r = sum(zq.get(n, 0.0) * A.REL[m][n] for n in A.MIL)
     st = max(0.0, -r)
     for a, (lo, hi, lvl) in V.SPAN[m].items():

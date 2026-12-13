@@ -218,8 +218,11 @@ def chance_parteien(sitze_listen):
 # 294 (R5, Folgeauftrag zu v34, Entscheidung 10, Vorschlag hinter KT_AN=chance_liste). Chance zu regieren für eine Partei, die ihre
 # Fraktion verlässt, als Probe. Die Partei bekommt für die Dauer der Rechnung eine eigene Fraktion (wie eine neue Fraktion, Daten der
 # Partei liegen schon vor), ihre alte Fraktion verliert sie als Mitglied. Danach wird alles zurückgestellt.
-def chance_probe(sitze_fr, partei=None, alt_f=None):
-    if partei is None: return chance_regieren(None, sitze_fr)
+import contextlib as _ctx
+@_ctx.contextmanager
+def probe_fraktion(partei, alt_f):
+    """Partei bekommt für die Dauer des Blocks eine eigene Fraktion (Name partei + " (Probe)"), ihre alte Fraktion verliert sie als
+    Mitglied. Danach wird alles zurückgestellt (294, auch für Messungen des Ärgers, Bericht v36)."""
     A = sys.modules["abgeleitet"]; V = _V; fp = partei + " (Probe)"; ln = fp
     gespeichert = (list(V.F), dict(V.SITZE), dict(V.HAUPT), dict(V.CH), dict(V.FRAKTIONEN), dict(A.FRAKTIONEN), dict(V.BW), dict(V.LAGER),
                    dict(V.WR), dict(V.RANG), dict(V.PRIO), dict(V.BED), dict(V.BEDS), {k: list(v) for k, v in V.MITGLIEDER.items()},
@@ -239,17 +242,23 @@ def chance_probe(sitze_fr, partei=None, alt_f=None):
         V.WR[fp] = A.wunschressorts(partei); V.RANG[fp] = sorted(A.RESSORTS, key=lambda r: -V.WR[fp][1][r])
         V.PRIO[fp] = A.prioritaeten(partei); V.BED[fp] = V.bedingung(fp); V.BEDS[fp] = V.bedingungen(fp)
         FRAKTION_DER_LISTE[ln] = fp
-        sf = dict(sitze_fr); sf[fp] = sf.pop(partei, 0)
-        c = chance_regieren(None, sf)
-        if fp in c: c[partei] = c.pop(fp)
-        return c
-    except Exception:
-        if os.environ.get("KT_DBG_CHANCE"): import traceback; traceback.print_exc()
-        return {}
+        yield fp
     finally:
         F_, S_, H_, C_, FR_, AFR_, BW_, LG_, WR_, RG_, PR_, BD_, BS_, MG_, FL_, WZ_ = gespeichert
         V.F[:] = F_
         for d, g in ((V.SITZE, S_), (V.HAUPT, H_), (V.CH, C_), (V.FRAKTIONEN, FR_), (A.FRAKTIONEN, AFR_), (V.BW, BW_), (V.LAGER, LG_),
                      (V.WR, WR_), (V.RANG, RG_), (V.PRIO, PR_), (V.BED, BD_), (V.BEDS, BS_), (V.MITGLIEDER, MG_), (FRAKTION_DER_LISTE, FL_), (A.WZ, WZ_)):
             d.clear(); d.update(g)
-        V._AQ.clear(); V._BWK[0] = None   # reine Zwischenspeicher (der Schlüssel von _BWK ist die Größe von BW), _MARKS, _ANG, _MIN stellt chance_regieren selbst zurück
+        V._AQ.clear(); V._BWK[0] = None
+
+def chance_probe(sitze_fr, partei=None, alt_f=None):
+    if partei is None: return chance_regieren(None, sitze_fr)
+    try:
+        with probe_fraktion(partei, alt_f) as fp:
+            sf = dict(sitze_fr); sf[fp] = sf.pop(partei, 0)
+            c = chance_regieren(None, sf)
+            if fp in c: c[partei] = c.pop(fp)
+            return c
+    except Exception:
+        if os.environ.get("KT_DBG_CHANCE"): import traceback; traceback.print_exc()
+        return {}

@@ -63,6 +63,10 @@ def _lager_neu(s):
     for L, d in (getattr(s, "wahl_milieu", None) or {}).items():
         t = sum(d.values())
         if t > 0 and L in A.WZ: A.WZ[L] = {m: d.get(m, 0.0) / t for m in A.MIL}
+    # 297 (FAE b) Wählermischung jeder Partei selbst, für den Ärger über eine gemeinsame Liste (das Mitglied mit dem meisten Ärger zählt)
+    for p, d in (getattr(s, "wahl_milieu_partei", None) or {}).items():
+        t = sum(d.values())
+        if t > 0: A.WZ["M:" + p] = {m: d.get(m, 0.0) / t for m in A.MIL}
     V = regierung._V
     V.lager_neu()   # 207, Lager politisch (vorher Verhältnis der Wählerschaften mindestens 0)
 
