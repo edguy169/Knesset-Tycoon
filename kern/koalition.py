@@ -753,7 +753,7 @@ def erweiterung(s):
 def _MIb_aus():
     from . import waehler as _Wa; return _Wa._os_aus()
 ERW_SITZE = float(os.environ.get("KT_ERW_SITZE", "6"))   # (S) Entscheidung CN, so viele Sitze des Neuen zählen für den Regierungschef
-NV_VERGLEICH = "nv_vergleich" in os.environ.get("KT_AN", "").split(",")   # Vorschlag FAN 1 (Bericht v37)
+NV_VERGLEICH = "nv_vergleich" not in os.environ.get("KT_AUS", "").split(",")   # 304 (FAN 1), Standard seit Bericht v38, KT_AUS=nv_vergleich für den alten Stand
 def nachverhandlung(s, erweitern=False, ohne=None):
     """v338 (Abweichung 31, Doc Nachverhandlung) Hat die Koalition zu wenig Sitze, verhandelt der Ministerpräsident für die ganze
     Koalition mit Parteien außerhalb. Optionen sind die Koalition plus so wenige Parteien wie nötig, höchstens eine überzählig.
@@ -835,7 +835,7 @@ def nachverhandlung(s, erweitern=False, ohne=None):
                 else: alt_ok = all(V.summe(q, kopf, c, halter, None)[0] >= -15 for q in koal[1:])
                 if not alt_ok: continue
                 own = V.summe(kopf, kopf, c, halter, gesetz)[0]
-                # Vorschlag FAN 1 (Bericht v37, hinter Schalter KT_AN=nv_vergleich, Standard aus). Eine Minderheitsregierung mit Tolerierer
+                # 304 (FAN 1, Entscheidung von Pascal vom 13. Dezember 2026, Änderung am Doc, Schalter KT_AUS=nv_vergleich). Eine Minderheitsregierung mit Tolerierer
                 # vergleicht die neue Mehrheit mit dem Weiterregieren als Minderheit (ihre Summe mit dem Tolerierer, mit den Kosten der
                 # Minderheit nach 303) statt mit 0. Die Option zählt nur, wenn der Kopf mit ihr besser fährt
                 if NV_VERGLEICH and tol and not erweitern:

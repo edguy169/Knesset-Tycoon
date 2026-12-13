@@ -3523,3 +3523,21 @@ Warum. Pascal (FAM 1). Gantz 2020 lässt sich über den Ärger über Partner nic
 Abschnitt Verhandlungen, Minderheitsregierung, neue Zeile nach Tolerierer. „Kosten der Minderheit | der Regierungsbildner zahlt in seiner Summe 5 je Sitz, der der Koalition zur Mehrheit fehlt (Entscheidung V). Sitze, die ein Tolerierer der Option deckt, zählen halb, wie Tolerierer überall halb zählen. Ganz entfallen sie nicht, weil der Tolerierer danach frei abstimmt (Bennett 2022). (13. Dezember 2026)“
 
 Warum. Pascal (FAM 6). Code kern/vt/vtest.py (summe, MINDERHEIT_HALB). Gedeckt sind höchstens die fehlenden Sitze, gezählt die Sitze der Tolerierer der Option.
+
+## 304 Minderheit vergleicht in der Nachverhandlung mit dem Weiterregieren (FAN 1, Folgeauftrag zu Bericht v37, Entscheidung 1 von Pascal vom 13. Dezember 2026, Änderung am Doc, Schalter KT_AUS=nv_vergleich)
+
+Abschnitt Verhandlungen, Minderheitsregierung, Zeile Computer. Suchen „bildet sie nur, wenn er keine übrige Mehrheitsoption hat, bei der Regierungsbildung wie in der Nachverhandlung.“ Ersetzen „bildet sie nur, wenn er keine übrige Mehrheitsoption hat, bei der Regierungsbildung wie in der Nachverhandlung. Regiert er schon als Minderheit mit Tolerierer, nimmt er in der Nachverhandlung eine Mehrheit nur, wenn sie für ihn besser ist als die Minderheit mit Tolerierer (seine Summe mit den Kosten der Minderheit, gedeckte Sitze halb). (13. Dezember 2026)“
+
+Warum. Pascal (FAN 1). Vorher nahm der Regierungschef jede Mehrheit mit einer Summe über 0, so holte eine vom Likud tolerierte Regierung mit Yisrael Beiteinu die Vereinte Liste herein (v418 Lauf 1, v422 Lauf 16). Gemessen v424 und v425 (Bericht v37), keine arabische Liste mit Likud, JH, Bennett oder YB in 72 Läufen. Code kern/koalition.py (nachverhandlung, NV_VERGLEICH).
+
+## 305 Belohnt Regierungsbeteiligung, Doc an den Code angeglichen (FAN 2, Folgeauftrag zu Bericht v37, Entscheidung 2 von Pascal vom 13. Dezember 2026)
+
+Abschnitt Pragmatisch, prinzipientreu und kompromisslos, erste Tabelle, Zeile Pragmatisch. Suchen „| Pragmatisch | belohnt Regierungsbeteiligung und Ergebnisse, nimmt Zugeständnisse hin |“ Ersetzen „| Pragmatisch | belohnt Regierungsbeteiligung im Nachhinein über die Ergebnisse, nimmt Zugeständnisse hin |“
+
+Nach der Tabelle neuer Absatz. „Eine Belohnung schon vor der Wahl für die Chance zu regieren (Bonus 0,2 mal Chance aus der Sondierung, nur im Wahlkampf gerechnet) ist als Regel wählbar (KT_AN=reg_chance) und im Standard aus. Grund, sie kostet etwa 32 s je Lauf (Dauer etwa 2200 bis 2400 s), bringt Regierungen des Likud mit der Vereinten Liste über die Nachverhandlung zurück und drückt die Rotation unter ihren Bereich (Messungen v427 bis v430). Quelle der Regel Bargsted und Kedar, Coalition-Targeted Duvergerian Voting, AJPS 53 (2), 2009.“
+
+Warum. Pascal (FAN 2). Doc und Code stimmen damit überein. Der Vorschlagstext aus 293 entfällt.
+
+## 306 Gescheiterte Optionen zählen nicht mehr als andere Option, tote Optionen verbrauchen keinen Versuch (Folgeauftrag zu Bericht v37, Punkt 3 c, Berichtigung nach dem Doc, Schalter KT_AUS=alt_gescheitert und KT_AUS=tol_frisch)
+
+Kein neuer Doc-Text. a) 224 sagt, der Verhandler gibt nur zu, was ihn nicht unter seine beste andere Option bringt (nachgeben, ablehnen oder andere Option). Der Code nahm dafür auch Optionen, die in derselben Regierungsbildung schon gescheitert waren. Jetzt zählen nur die übrigen Optionen (Doc Auswahl, „wählt eine der übrigen Optionen“). b) Lücke 266 (eine gescheiterte Kombination mit unverändertem Angebot fällt heraus, der Computer weicht auf die nächste aus, statt den Versuch zu verbrauchen) galt nur für die Bildung mit Mehrheit, nicht für die Bildung mit Tolerierern. Dort verbrauchte jede schon versuchte oder chancenlose Option einen Versuch, die Minderheiten kamen erst dazu, wenn alle Mehrheitsoptionen gescheitert waren, und die drei Versuche des Kandidaten reichten dafür nicht. Gefunden in v417 Lauf 17 (Block 60), dort kommt die Minderheit Likud, Kulanu, JH, Shas, UTJ mit Tolerierer Yisrael Beiteinu jetzt in den dritten Versuch. Code kern/vt/vtest.py (_alt_wert, _GESCH, formation_tol, TOL_FRISCH). Zur Diagnose KT_DBG_FORM=1 (Ausgabe der Antworten je Versuch, ändert nichts).

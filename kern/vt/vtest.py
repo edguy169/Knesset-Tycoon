@@ -917,11 +917,18 @@ GEGEN_ART = _os.environ.get("KT_GEGEN", "noetig")   # fest, wert oder noetig (Te
 # über 0. Gemessen v217, der Likud gab 2015 in 12 von 36 Läufen Yisrael Beiteinu die Rotation (Summe 9 minus 60 für das halbe Amt beim
 # Egoisten), obwohl die Option mit UTJ ihm 1,9 brachte und alle ja sagten. Nach dem Wechsel 2017 platzt die Regierung
 GEGEN_ALT = "gegen_alternative" not in (_os.environ.get("KT_AUS") or "").split(",")   # 224 (DU), Entscheidung von Pascal im Folgeauftrag zu v25, IM STANDARD, Messschalter KT_AUS=gegen_alternative
+AUFG_JA = "aufgedeckt_ja" in (_os.environ.get("KT_AN") or "").split(",")   # Vorschlag FAO 1
+_GESCH = [set()]   # 306, in dieser Regierungsbildung schon gescheiterte Optionen (von formation und formation_tol gesetzt)
+ALT_GESCH = "alt_gescheitert" not in (_os.environ.get("KT_AUS") or "").split(",")
 def _alt_wert(kopf, c):
     """Frage DU. Wert der besten anderen Option des Verhandlers, bei der in der Sondierung alle ja gesagt haben, mindestens 0."""
     best = 0.0
     for c2, m in (_MARKS or {}).items():
         if c2[0] != kopf or set(c2) == set(c) or kopf not in m: continue
+        # 306 (Folgeauftrag zu v37, Punkt 3 c, Berichtigung nach dem Doc zu 224, Schalter KT_AUS=alt_gescheitert). Eine Option, die in
+        # dieser Regierungsbildung schon gescheitert ist, ist keine andere Option mehr (Doc Verhandler, nachgeben, ablehnen oder andere
+        # Option). Vorher hielt sie den Boden für Gegenangebote hoch, zwei Optionen blockierten sich gegenseitig (2015, Block 60)
+        if ALT_GESCH and c2 in _GESCH[0]: continue
         if all(x[0] for x in m.values()): best = max(best, m[kopf][1])
     return best
 def zugestehen(kopf, c, f, benannt, anzahl, gesetz, halter):
@@ -1021,6 +1028,7 @@ _ANG = {}
 WER = [None]
 MITGLIED_SITZE = {}; EMPF_GROLL = []   # v338 (Abweichung 35) Sitze je Partei (vom Spiel gesetzt), Groll aus verschiedenen Empfehlungen
 POKER_FORMATION = []   # v338 (Abweichung 59) (Verhandler, Pokernder, Verlierer) bei jedem Nachgeben in der Regierungsbildung
+_DBG_FORM = bool(_os.environ.get("KT_DBG_FORM"))   # nur Diagnose (Folgeauftrag zu v37, Punkt 3 a), Ausgabe der Antworten je Versuch
 def formation(seed, log=False):
     global _MARKS
     rnd = random.Random(seed); POKER_FORMATION.clear()
@@ -1104,7 +1112,7 @@ def formation(seed, log=False):
     if PRAES[0] is not None and len(ordnung) >= 2 and zaehl[ordnung[0]] < 61 and zaehl[ordnung[0]] - zaehl[ordnung[1]] <= 3:
         erst = PRAES[0](ordnung[:2], dict(zaehl)); ordnung = [erst] + [k for k in ordnung if k != erst]
     versuche = [(ordnung[0], 3), (ordnung[1], 2)] + [(k, 1) for k in ordnung[2:3]]   # Phase 3, ein Versuch (dritter Kandidat)
-    verdeckt = {}; aufgedeckt = set(); gescheitert = set(); versucht = set()
+    verdeckt = {}; aufgedeckt = set(); gescheitert = set(); versucht = set(); _GESCH[0] = gescheitert
     nr = 0; gesamt_v = sum(n for _, n in versuche)
     for kopf, n in versuche:
         for v in range(n):
@@ -1129,7 +1137,9 @@ def formation(seed, log=False):
                 ch = 1.0
                 for f in c[1:]:
                     s = summe(f, kopf, c, ang["halter"], ang["gesetz"])[0]
-                    if (f, kopf) in aufgedeckt: ch *= 1.0 if s + verdeckt[(f, kopf)] >= -15 else 0.0
+                    # Vorschlag FAO 1 (Bericht v38, KT_AN=aufgedeckt_ja). Wer seinen verdeckten Wert schon gezeigt hat, zählt in der
+                    # Erfolgschance nur, wenn er ohne Gegenangebot ja sagt (Ja-Grenze 0, Strippenzieher 5), vorher reichte −15
+                    if (f, kopf) in aufgedeckt: ch *= 1.0 if s + verdeckt[(f, kopf)] >= ((5 if CH[f]["typ"] == "Strippenzieher" else 0) if AUFG_JA else -15) else 0.0
                     else: ch *= 1 - dreieck_cdf(-15 - s)
                 bewertet.append((max(own, 0.1) * ch, own, c, ang))
             bewertet.sort(key=lambda x: (-x[0], -x[1]))
@@ -1139,6 +1149,7 @@ def formation(seed, log=False):
             frisch = [b for b in bewertet if _key(b[2], b[3]) not in versucht]
             for b in bewertet:
                 if _key(b[2], b[3]) in versucht: gescheitert.add(b[2])
+            if _DBG_FORM: print("DBG-FORM Versuch", nr, kopf, "Optionen", len(opts), "bewertet", [(round(float(b[0]), 1), b[2]) for b in bewertet[:5]], "frisch", len(frisch), flush=True)
             if not frisch: continue
             wert, own, c, ang = frisch[0]
             if wert <= 0: gescheitert.add(c); continue
@@ -1155,6 +1166,7 @@ def formation(seed, log=False):
                     s = summe(f, kopf, c, halter, gesetz)[0] + hv(f)
                     ja = jag(f)
                     antw[f] = "ja" if s >= ja else ("gegen" if s >= -15 else "nein")
+                    if _DBG_FORM: print("DBG-FORM", kopf, c, "Runde", runde, f, antw[f], "Summe", round(float(s - hv(f)), 1), "verdeckt", round(float(hv(f)), 1), flush=True)
                     if POKER and runde == 0 and antw[f] == "ja" and TYPGEW[CH[f]["typ"]][1] >= 1.5 and sum(SITZE[x] for x in c) - SITZE[f] < 61:
                         antw[f] = "gegen"; gepokert.add(f); PSTAT["pokert"] += 1
                     else:
@@ -1201,6 +1213,7 @@ def formation(seed, log=False):
                 # Gegenangebote einarbeiten, solange der Verhandler nicht unter 0 fällt
                 for f in [x for x in c[1:] if antw[x] == "gegen"]:
                     z = zugestehen(kopf, c, f, benannt, anzahl, gesetz, halter)
+                    if _DBG_FORM: print("DBG-FORM zugestehen", f, "nichts" if not z else "Angebot geändert", flush=True)
                     if z: benannt, anzahl, gesetz, halter = z
             if log:
                 print(f"Versuch {nr} {kopf}: {c} -> {'ok' if ok else antw}")
@@ -1230,6 +1243,8 @@ def gesetz_min(kopf, P, T, halter):
 def s_partner(f, kopf, P, T, halter, gesetz): return summe(f, kopf, P, halter, gesetz, tolq=T)[0]
 def s_tol(t, kopf, P, T, halter, gesetz): return summe(t, kopf, P + (t,), halter, gesetz, tol=(t,), tolq=[x for x in T if x != t])[0]
 
+ENTH_TRAEGT = "enthaltung_traegt" in (_os.environ.get("KT_AN") or "").split(",")   # Vorschlag FAO 2
+TOL_FRISCH = "tol_frisch" not in (_os.environ.get("KT_AUS") or "").split(",")   # 306 b
 def formation_tol(seed, log=False):
     global _MARKS
     rnd = random.Random(seed); POKER_FORMATION.clear()
@@ -1267,7 +1282,7 @@ def formation_tol(seed, log=False):
     if PRAES[0] is not None and len(ordnung) >= 2 and zaehl[ordnung[0]] < 61 and zaehl[ordnung[0]] - zaehl[ordnung[1]] <= 3:
         erst = PRAES[0](ordnung[:2], dict(zaehl)); ordnung = [erst] + [k for k in ordnung if k != erst]
     versuche = [(ordnung[0], 3), (ordnung[1], 2)] + [(k, 1) for k in ordnung[2:3]]   # Phase 3, ein Versuch (dritter Kandidat)
-    verdeckt = {}; aufgedeckt = set(); versucht = set(); fehl = set()
+    verdeckt = {}; aufgedeckt = set(); versucht = set(); fehl = set(); _GESCH[0] = fehl
     nr = 0; protokoll = []
     def hv(f, kopf):
         if (f, kopf) not in verdeckt:
@@ -1286,6 +1301,7 @@ def formation_tol(seed, log=False):
                 if kopf not in _MIN: _MIN[kopf] = minderheit_marks(kopf)
                 for c, m in _MIN[kopf].items(): marks.setdefault(c, m)
             opts = [c for c, m in marks.items() if c[0] == kopf and alle_ok(m)]
+            if _DBG_FORM: print("DBG-TOL Versuch", nr, kopf, "Optionen", len(opts), [o_ for o_ in opts if teile(o_)[1]][:6], flush=True)
             if not opts: protokoll.append((nr, kopf, None, "keine Option")); continue
             bewertet = []
             for c in opts:
@@ -1303,6 +1319,23 @@ def formation_tol(seed, log=False):
                     else: ch *= 1 - dreieck_cdf(-15 - s)
                 bewertet.append((max(own, 0.1) * ch, own, c, ang))
             bewertet.sort(key=lambda x: (-x[0], -x[1]))
+            if TOL_FRISCH:
+                # 306 b (Folgeauftrag zu v37, Punkt 3 c, Berichtigung nach dem Doc wie Lücke 266 in formation, Schalter KT_AUS=tol_frisch).
+                # Eine schon versuchte Option mit unverändertem Angebot und eine Option ohne Erfolgschance fallen heraus, der Computer weicht
+                # auf die nächste aus, statt den Versuch zu verbrauchen. Vorher verbrauchte jede tote Option einen Versuch, die Minderheiten
+                # kamen erst dazu, wenn alle Mehrheitsoptionen gescheitert waren, und die drei Versuche reichten nicht (2015, Block 60)
+                def _k(c_, a_): return (c_, tuple(sorted(a_["benannt"].items())), tuple(sorted(a_["anzahl"].items())), a_["gesetz"])
+                _fr = []
+                for b_ in bewertet:
+                    if b_[0] <= 0 or _k(b_[2], b_[3]) in versucht: fehl.add(b_[2])
+                    else: _fr.append(b_)
+                if not _fr:
+                    protokoll.append((nr, kopf, None, "keine frische Option"))
+                    if "--minderheit_nach_scheitern" in sys.argv and kopf not in _MIN and all(c_ in fehl for c_ in mehr):
+                        _MIN[kopf] = minderheit_marks(kopf)
+                        for c_, m_ in _MIN[kopf].items(): marks.setdefault(c_, m_)
+                    continue
+                bewertet = _fr
             wert, own, c, ang = bewertet[0]
             P, T = teile(c)
             if wert <= 0: fehl.add(c); protokoll.append((nr, kopf, c, "Wert 0")); continue
@@ -1320,7 +1353,8 @@ def formation_tol(seed, log=False):
                     antw[f] = "ja" if s >= ja else ("gegen" if s >= -15 else "nein")
                 for t in T:
                     s = s_tol(t, kopf, P, T, halter, gesetz) + hv(t, kopf); aufgedeckt.add((t, kopf))
-                    antw["~" + t] = "ja" if s >= 0 else ("ent" if (s >= -15 and RESSORT_ALT) else "nein")   # V b, eine Enthaltung trägt keine Minderheit mehr (S), Vorbild Lieberman Mai 2019
+                    antw["~" + t] = "ja" if s >= 0 else ("ent" if (s >= -15 and (RESSORT_ALT or ENTH_TRAEGT)) else "nein")   # V b, eine Enthaltung trägt keine Minderheit mehr (S), Vorbild Lieberman Mai 2019. Vorschlag FAO 2 KT_AN=enthaltung_traegt stellt nur die Enthaltung zurück (Doc vor V b, Regierung steht mit mehr Ja als Nein)
+                if _DBG_FORM: print("DBG-TOL", nr, kopf, c, "Runde", runde, {k_: v_ for k_, v_ in antw.items()}, {f_: round(float((s_tol(f_, kopf, P, T, halter, gesetz) if f_ in T else s_partner(f_, kopf, P, T, halter, gesetz)) + hv(f_, kopf)), 1) for f_ in list(P[1:]) + list(T)}, flush=True)
                 ja_s = sum(SITZE[x] for x in P) + sum(SITZE[t] for t in T if antw["~" + t] == "ja")
                 nein_s = 120 - sum(SITZE[x] for x in P) - sum(SITZE[t] for t in T) + sum(SITZE[t] for t in T if antw["~" + t] == "nein")
                 stimmen = (ja_s, nein_s)
