@@ -131,3 +131,12 @@ Messung v409 gegen v402. Startwahl im Band (Block 60 bis 63 wie v402), feste Tes
 | v410 ohne Linie | 936 | keine Liste anders, alle Wahlen gleich | 0 | 11 | 1386 s, 75,5 s |
 
 Befund. Die Linie greift in 36 Läufen nie. Sie kommt weg (301, KT_AN=bw60_alt stellt sie her), wie im Doc.
+
+### Schritt 7, Messung 300 (v411 gegen v402, Startwerte 0 bis 35)
+
+| Messung | Beteiligung am Wahltag, jüdisch und arabisch (Mitte), Wahlen 2 bis 5 | UTJ Sitze (Mitte), Wahlen 1 bis 5 | außerhalb des Bands | Rotation | Wahlen 2019 bis 2022 | Dauer, je Lauf |
+| --- | --- | --- | --- | --- | --- | --- |
+| v402 | 66,8 und 53,4, 66,7 und 53,0, 66,3 und 51,5, 65,2 und 52,2 | 6, 6, 6, 6, 6 | 11 | 9 von 36 | im Band | 1715 s, 81,2 s |
+| v411 | 66,1 und 53,2, 66,0 und 52,4, 65,7 und 50,7, 66,2 und 51,6 | 6, 6, 6, 6, 6 | 9 | 2 von 36 (NEIN) | NEIN (10 Läufe nur eine Wahl) | 1423 s, 70,7 s |
+
+Befund. Am Wahltag ist der Anstieg viel kleiner als zwischen den Wahlen, 300 senkt die jüdische Beteiligung am Wahltag nur um etwa 0,6 Punkte. UTJ bleibt bei 6 Sitzen. Die Beteiligung ist also nicht der Hauptgrund, warum UTJ nicht wächst. 300 bleibt hinter dem Schalter, weil die Rotation unter ihren Bereich fällt und 10 Läufe 2019 bis 2022 nur eine Wahl haben. Frage FAM 4.
