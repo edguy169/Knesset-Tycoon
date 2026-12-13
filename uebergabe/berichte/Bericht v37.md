@@ -67,3 +67,12 @@ Berichtigung meiner Zerlegung im Bericht v36. Im Fall Lauf 1 (v418) zählen die 
 | v423 | mit 303 | 11 | 0 (Lauf 1 nimmt die Vereinte Liste nicht mehr auf) | 1 (16) | 48 | 1331 | 7,50 | 1750 s, 93,9 s |
 
 Gegenproben. Lauf 1 aus v418 erfüllt, keine Regierung mehr mit der Vereinten Liste. Dafür entsteht in Lauf 16 der ersten Reihe derselbe Fall über die Nachverhandlung (Minderheit mit Yisrael Beiteinu als Teil des Kopfs, vom Likud toleriert), weil 303 diesen Weg nicht erreicht. Minderheitsregierungen über 72 Läufe 103 gegen 105, Wochen in Minderheit 2872 gegen 2776 (+3 %), nicht länger. Startwahl im Band, Regierung 2015 wie vorher (in v423 Lauf 16 einmal keine, in v418 keiner, in v422 wie v417 Läufe 17 und 26), feste Tests grün (12). Die Dauer steigt um etwa 18 s je Lauf (v423 gegen v418 ohne fremde Last), mehr Optionen mit Tolerierern in der Sondierung. FAN 1 läuft (v424, v425).
+
+### Vorschlag FAN 1 gemessen (KT_AN=nv_vergleich, mit 303)
+
+| Messung | Startwerte | außerhalb des Bands | arabische Liste mit Likud, JH, Bennett, YB | keine Regierung 2015 | Regierungen mit Tolerierer | Wochen in Minderheit | Wahlen | Dauer, je Lauf |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| v424 | 0 bis 35 | 8 | 0 (Lauf 16 aus v422 nicht mehr) | 2 (17, 26) | 48 | 1383 | 6,92 | 1626 s, 88,8 s |
+| v425 | 100 bis 135 | 11 | 0 | 1 (16) | 47 | 1368 | 7,64 | 1704 s, 91,0 s |
+
+Zusammen 72 Läufe mit 303 und FAN 1. Keine arabische Liste mit Likud, JH, Bennett oder YB (Standard v417 und v418 zusammen 1, nur 303 zusammen 1), 19 außerhalb des Bands (Standard 22), Wochen in Minderheit 2751 gegen 2776 im Standard, Startwahl im Band. FAN 1 bleibt hinter dem Schalter, bis du entscheidest (Frage FAN 1).
