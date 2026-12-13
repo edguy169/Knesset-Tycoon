@@ -122,3 +122,12 @@ Echt 2021 Ra'am 3,79 %, davon etwa anderthalb Sitze aus dem Negev (IDI, Dayan Ce
 Gegenprobe April 2019. Echt Ra'am mit Balad 3,33 %, Hadash mit Ta'al 4,49 % (Verhältnis 0,74). Im Spiel liegen beide Listen am Stand Februar 2021 weit höher, weil die arabische Beteiligung im Spiel nicht wie echt auf 49 % fiel (Schritt 7). Das Verhältnis steigt mit dem Netz von 0,95 auf 1,17, Ra'am mit Balad ist damit im Verhältnis zu stark.
 
 Messung v409 gegen v402. Startwahl im Band (Block 60 bis 63 wie v402), feste Tests grün (12), 11 außerhalb des Bands wie v402. Ra'am tritt in 2 von 36 Läufen (0 und 8) ab der zweiten Wahl allein an, 4 bis 6 Sitze, Ta'al, Hadash und Balad 7 bis 10 (echt 2021 Ra'am 4, Gemeinsame Liste 6). Ra'am kommt in keine Regierung. Dauer 1339 s, 72,8 s je Lauf, 6,89 Wahlen. Nichts Absurdes gefunden, 299 kommt in den Standard (KT_AUS=netz_negev).
+
+## Schritt 5, FAD Linie −60 bei gemeinsamen Listen und in Räten (v410 gegen v402)
+
+| Messung | gemeinsame Listen (296 Ereignisse Listen) | Unterschiede | Ratskoalitionen mit Paar unter −60 | außerhalb des Bands | Dauer, je Lauf |
+| --- | --- | --- | --- | --- | --- |
+| v402 mit Linie | 936 | | 0 (wegen der Linie) | 11 | 1715 s, 81,2 s |
+| v410 ohne Linie | 936 | keine Liste anders, alle Wahlen gleich | 0 | 11 | 1386 s, 75,5 s |
+
+Befund. Die Linie greift in 36 Läufen nie. Sie kommt weg (301, KT_AN=bw60_alt stellt sie her), wie im Doc.

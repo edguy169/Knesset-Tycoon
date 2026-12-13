@@ -1,7 +1,7 @@
 """Test Block 3, Ereignis Listen vor der Wahl 2015 (gemeinsame Listen, Verzicht, Stimmteilungsabkommen).
 Nur Mechanik, alle Werte (S). Spielt keinen Spielcode ab."""
 import os as _os; _DATEN = _os.path.join(_os.path.dirname(_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__)))), "daten")
-import os as _os_fad; OHNE_BW60 = "ohne_bw60" in (_os_fad.environ.get("KT_AN") or "").split(",")
+import os as _os_fad; OHNE_BW60 = "bw60_alt" not in (_os_fad.environ.get("KT_AN") or "").split(",")   # 301 (FAD) Linie −60 weg, KT_AN=bw60_alt stellt sie her
 import sys, random, math, json, itertools
 from collections import Counter, defaultdict
 from abgeleitet import D, POS, ST, TYP, ZIEL, REL, MIL, WZ, w, achsabstand

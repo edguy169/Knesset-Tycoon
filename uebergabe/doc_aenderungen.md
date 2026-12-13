@@ -3507,3 +3507,7 @@ Warum. Pascal (FAK). Quellen, Dayan Center, Religion and Politics in the Negev (
 ## 300 Ein Gesetz empört nur, wenn es den Stand vom Milieu weg bewegt (Schritt 7, Folgeauftrag zu Bericht v35, Berichtigung nach dem Doc, Messschalter KT_AN=empoerung_richtung)
 
 Kein neuer Doc-Text, der Abschnitt Gegenreaktion sagt „verhasstes Gesetz beschlossen“ mit dem Beispiel Öffnung der Abriegelung von Gaza für die rechten Milieus. Der Code prüfte nur, ob der neue Stand jenseits der Schmerzgrenze liegt, auch wenn das Gesetz den Stand auf das Milieu zu bewegte. Lauf 0, Juli 2015, Gelder der Autonomiebehörde von überweisen auf Abzug der Zahlungen an Häftlinge (101 dafür), Empörung +15 bei Säkularem Zentrum, Traditionellen, Nationalreligiösen und Russischsprachigen. Code kern/themen.py (empoerung_beschluss), kern/koalition.py (Aufruf mit dem Stand vorher).
+
+## 301 Keine Linie bei Beziehungswert −60 auch beim Ereignis Listen und in Ratskoalitionen (FAD, Folgeauftrag zu Bericht v35, Entscheidung 8, Berichtigung nach dem Doc wie 291, Schalter KT_AN=bw60_alt)
+
+Kein neuer Doc-Text. Das Doc kennt die Linie nicht (wie bei 291). Gemessen v410 (ohne die Linie in kern/vt/block3.py und kern/kommunal.py) gegen v402. Das Ergebnis ist in allen 36 Läufen gleich (gleiche gemeinsame Listen bei allen 296 Ereignissen Listen, 11 außerhalb des Bands, keine Ratskoalition mit einem Paar unter −60), die Linie griff also nie. Deshalb weg. Die Messung der Ratskoalitionen (rat_bw60 im Verlaufstest) bleibt.

@@ -1,7 +1,7 @@
 """Kommunalwahlen und Ratskoalitionen (Kommunalwahlen und Regionen, Kommunale Koalitionen). Konzept v325.
 Koalitionen aus dem Test Startkoalitionen v3 (Pokern, Regierungswille 1,5). Wahl je Partei als eigene Liste aus dem Wählermodell (Ü)."""
 import sys, json, itertools, random, os, datetime
-import os as _os_fad; OHNE_BW60_K = "ohne_bw60" in (_os_fad.environ.get("KT_AN") or "").split(",")
+import os as _os_fad; OHNE_BW60_K = "bw60_alt" not in (_os_fad.environ.get("KT_AN") or "").split(",")   # 301 (FAD) Linie −60 weg, KT_AN=bw60_alt stellt sie her
 import numpy as np
 A = sys.modules["abgeleitet"]
 VAR = "poker"; RWF = 1.5
