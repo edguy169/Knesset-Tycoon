@@ -654,6 +654,19 @@ def summe(f, kopf, combo, halter, gesetz, tol=(), tolq=()):
             for i, g in enumerate(PRIO[q]):
                 if ki_eigen(p, g) and haltung(p, g) != 0 and haltung(HAUPT[q], g) == -haltung(p, g):
                     s -= (30 if i == 0 else 10) * tg(f, 0)
+    if PRIO_GEGEN and f != kopf:
+        # Frage FAX (Nachtrag 3 zu Folgeauftrag zu v40, Punkt 4, Vorschlag, Werte S, KT_AN=prio_gegen). Die wichtigste eigene Priorität
+        # gegen die Prioritäten der Partner, wie der Abzug für Kerninteressen der Klientelparteien, für alle Typen. Je Priorität eines
+        # Partners mit der Gegenhaltung zur eigenen wichtigsten, bei seiner wichtigsten −30, bei den anderen −10, mal Inhaltegewicht.
+        # Vorbild Lieberman 2019, Wehrdienst gegen Shas und UTJ. Ein Mitglied einer Fraktion rechnet mit seinen eigenen Prioritäten
+        _pr = PRIO_MITGL.get(f) or PRIO[f]
+        if _pr:
+            g0 = _pr[0]; h0 = haltung(p, g0)
+            if h0:
+                for q in combo:
+                    if q == f: continue
+                    for i, g in enumerate(PRIO[q][:3]):
+                        if g == g0 and haltung(HAUPT[q], g) == -h0: s -= (30 if i == 0 else 10) * tg(f, 0)
     if "--prio_konflikt" in sys.argv and PRIO[f]:
         g0 = PRIO[f][0]
         for q in combo:
@@ -818,13 +831,14 @@ def als_mitglied(f, p):
             for x_ in set(k_): _BWK[1].setdefault(x_, []).append(k_)
     alt = (HAUPT[f], CH[f], RANG[f], WR[f], BEDS[f], {k: BW[k] for k in _BWK[1].get(f, ())})
     HAUPT[f] = p; CH[f] = D["CHEFS"][p]; WR[f] = wunschressorts(p)
+    if PRIO_GEGEN: PRIO_MITGL[f] = prioritaeten(p)   # FAX, nur für die eigene Prüfung des Mitglieds
     RANG[f] = sorted(RESSORTS, key=lambda r: -WR[f][1][r]); BEDS[f] = []  # Bedingung setzt die größte Partei, kleinere Mitglieder nur Wünsche
     for g in [x for x in F if SITZE.get(x, 0) or x == f]:   # v337 nur Fraktionen mit Sitzen
         BW[(f, g)] = bw(f, g); BW[(g, f)] = bw(g, f)
     try: yield
     finally:
         HAUPT[f], CH[f], RANG[f], WR[f], BEDS[f], b = alt
-        BW.update(b)
+        BW.update(b); PRIO_MITGL.pop(f, None)
 
 def sondierung():
     """Markierungen ohne verdeckten Wert und ohne Koalitionsgesetz."""
@@ -1250,6 +1264,8 @@ def s_partner(f, kopf, P, T, halter, gesetz): return summe(f, kopf, P, halter, g
 def s_tol(t, kopf, P, T, halter, gesetz): return summe(t, kopf, P + (t,), halter, gesetz, tol=(t,), tolq=[x for x in T if x != t])[0]
 
 ENTH_TRAEGT = "enthaltung_traegt" in (_os.environ.get("KT_AN") or "").split(",")   # Vorschlag FAO 2
+PRIO_GEGEN = "prio_gegen" in (_os.environ.get("KT_AN") or "").split(",")   # Frage FAX, Vorschlag
+PRIO_MITGL = {}
 KANDIDAT_JUNIOR = "kandidat_junior" in (_os.environ.get("KT_AN") or "").split(",")   # Frage FAP, Vorschlag
 TOL_FRISCH = "tol_frisch" not in (_os.environ.get("KT_AUS") or "").split(",")   # 306 b
 def formation_tol(seed, log=False):

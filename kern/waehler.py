@@ -132,6 +132,24 @@ if RADIKAL_FL:
         _h["anteil"] -= 0.12
         E["A"]["fluegel/Drusen"] = _alt + [{"name": "Arabisch-Nationale", "anteil": 0.12, "richtung": {"W": -1, "R": 0, "S": -1, "F": -1, "N": -1},
             "bereich": {"S": [-70, -10], "N": [-60, -10], "F": [-40, 0], "W": [-70, -40]}}]
+# 314 (Nachtrag 3 zu Folgeauftrag zu v40, Punkt 2, Entscheidung von Pascal vom 14. Dezember 2026, Anteil und Lage S, Schalter
+# KT_AN=sek_antiklerikal, nach der Messung Standard). Antiklerikaler Flügel der Säkularen Peripherie, säkular, rechts und gegen die Macht
+# der Haredim, über den vorhandenen Mechanismus (Flügel mit Bereich in Punkten der Achse wie 173). Religion −80 bis −60, sodass
+# Lieberman (−70) und Lapid (−65) dort liegen, auf den übrigen Achsen wie die Säkulare Peripherie. Anteil 7 % aus dem Hauptflügel (S, an der Startwahl 2015 geeicht,
+# YB in der Peripherie 17 %, Messwert KT_SEK_ANTI, mit 15 % kam YB auf 18,7 % und der Likud verlor dort 3,9 Punkte).
+# Quellen, IDI Wahlstudie 1/2019, Säkulare Juden 25 % rechts und 20 % Mitte-rechts, Rafi Smith (bei Hiddush 2019) die säkulare Rechte
+# 10 bis 15 % aller Stimmen, viele davon Russischsprachige, IDI 79 % der Säkularen für den Wehrdienst der Haredim. Bindung wie 173
+# der kleinste Wert der vorhandenen Flügel (unten bei vg_fluegel)
+SEK_ANTIKLERIKAL = "sek_antiklerikal" in (os.environ.get("KT_AN") or "").split(",")
+SEK_ANTI_ANTEIL = float(os.environ.get("KT_SEK_ANTI", "0.07"))
+if SEK_ANTIKLERIKAL:
+    import copy as _cp5
+    _alt = _cp5.deepcopy(E["A"].get("fluegel/Säkulare Peripherie") or D0["fluegel"]["Säkulare Peripherie"])
+    _q = next((f for f in _alt if "bereich" not in f), None)
+    if _q is not None and _q["anteil"] > SEK_ANTI_ANTEIL:
+        _q["anteil"] -= SEK_ANTI_ANTEIL
+        E["A"]["fluegel/Säkulare Peripherie"] = _alt + [{"name": "Antiklerikale Rechte", "anteil": SEK_ANTI_ANTEIL,
+            "richtung": {"W": 0, "R": -1, "S": 1, "F": 0, "N": 1}, "bereich": {"R": [-80.0, -60.0]}}]
 # 223 (Folgeauftrag 2 zu v24, Punkt 3, unkritisch, eingeschaltet, Entscheidung offen, Werte S). Fans des Programms von Zehut, ein kleiner
 # Flügel „Nationalliberale“ nahe an Zehut (national, wirtschaftsliberal, gegen religiösen Zwang) in den jüdischen Milieus außer den
 # Ultraorthodoxen, bei den Nationalreligiösen größer. Größe aus den Ortsdaten April 2019 (uebergabe/diag/echt/zehut_orte.py, 744
@@ -322,6 +340,17 @@ for _m, _d in X.get("vg_fluegel", {}).items():
         # 173, hat das Milieu mehr Flügel als die gespeicherte Bindung, bekommt ein neuer Flügel den kleinsten Wert der vorhandenen
         if _w.ndim == 2 and _w.shape[1] < _nf: _w = np.concatenate([_w] + [_w.min(1, keepdims=True)] * (_nf - _w.shape[1]), axis=1)
         fl_setzen(_m, _p, _w)
+if SEK_ANTIKLERIKAL and "sek_anti_bindung_min" not in (os.environ.get("KT_AN") or "").split(","):
+    # 314, der antiklerikale Flügel kommt aus dem Hauptflügel der Peripherie (kein Gegenflügel jenseits der Lagergrenze), seine Wähler
+    # hatten dieselbe Wahlgeschichte. Er bekommt deshalb die Bindung des Hauptflügels, nicht den kleinsten Wert wie bei 173 (Ü)
+    _fl5 = M.D["fluegel"]["Säkulare Peripherie"]
+    _i5 = next((i for i, f in enumerate(_fl5) if f["name"] == "Antiklerikale Rechte"), None)
+    _h5 = next((i for i, f in enumerate(_fl5) if "bereich" not in f), None)
+    if _i5 is not None and _h5 is not None:
+        for _m5, _p5 in list(PAARE):
+            if _m5 != "Säkulare Peripherie": continue
+            _w5 = fl_werte(_m5, _p5)
+            if _w5.ndim == 2 and _w5.shape[1] > _i5: _w5 = _w5.copy(); _w5[:, _i5] = _w5[:, _h5]; fl_setzen(_m5, _p5, _w5)
 if RAT_FLUEGEL_AN:
     # 161 (C 1) im nationalen Flügel ist die Bindung an die Parteien mit Rat halb so stark (S), er folgt dem Rat nicht
     for _p in ("UTJ", "Shas", "Yachad"):

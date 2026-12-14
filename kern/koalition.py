@@ -93,6 +93,9 @@ def wer_ist_dran(s):
     koal = s.regierung["koalition"]; sz = sitze_f(s)
     return max(koal, key=lambda f: sz[f] / (s.runden[f] + 1))
 
+def LD_LL():
+    from . import land as _LDx; return list(_LDx.LL_GESETZE.values())
+
 def _kg_bruch(s, kg, grund, brecher=None):
     """Frist verpasst oder ein Partner lässt es scheitern, gebrochene Zusage, Zufriedenheit eine Stufe tiefer (20, S), Gedächtnis.
     v338 (Lücke 286) lässt ein Partner es scheitern, merkt sich das Gedächtnis das gegen ihn, sonst gegen den Kopf."""
@@ -283,7 +286,12 @@ def einbringen(s):
                 for h in noetig:
                     if h not in koal: continue
                     c, v = GZ.farbe(h, g, d, s.erledigt, stufe(s.zufrieden.get(h, 60), _V.CH[h]["typ"]))
-                    if c in ("rot", "schwarz"): abzug = None; break
+                    if c in ("rot", "schwarz"):
+                        from . import verhindern as _VH
+                        if _VH.AN and (g in GZ.A.KI_MIL or any(g == x for k_ in LD_LL() for x, _ in k_)):   # 316, nur was sonst durchkäme
+                            fa_, ja_, ne_ = schaetzung(s, f, g, d, koal, sz)
+                            if ja_ > ne_ and ja_ >= max(61, mehrheit_noetig(g, d)): _VH.blockade(s, h, g, d, [f], "Kabinett")
+                        abzug = None; break
                     if c == "orange": abzug[h] = v * (2 if (fremd_g and h == halter.get(r_g)) else 1)   # v338 (Befund 122b) Übergriff eines Partners zählt doppelt
                 if abzug is None: continue          # blockiert, der Computer versucht es nicht
                 fa, dafuer, dagegen = schaetzung(s, f, g, d, koal, sz)   # v338 (Lücke 11) mit Enthaltungen von außen
@@ -430,6 +438,13 @@ def abstimmen(s):
         if c == "schwarz" and durch:
             s.zufrieden[q] = -1   # v338 (Abweichung 60) das Gedächtnis −20 zählt schon beim Einbringen (_schwarz_eingebracht)
     for q in s.zufrieden: s.zufrieden[q] = max(0.0, min(100.0, s.zufrieden[q]))   # Skala 0 bis 100
+    if not durch:   # 316, wer mit seinem Nein den Ausschlag gab, hat die Vorlage verhindert
+        from . import verhindern as _VH
+        if _VH.AN:
+            _ja_f = [f] + [q for q, (c, v) in fa.items() if c in ("grün", "orange")] + [q for q, x in aussen.items() if x == "ja"]
+            for q in [q for q, (c, v) in fa.items() if c not in ("grün", "orange")] + [q for q, x in aussen.items() if x == "nein"]:
+                n_q = sz.get(q, 0)
+                if ja + n_q > nein - n_q and ja + n_q >= max(61, mehrheit_noetig(g, d)): _VH.blockade(s, q, g, d, _ja_f, "Abstimmung")
     s.melde(f"{g} {'angenommen' if durch else 'abgelehnt'} ({ja} dafür, {nein} dagegen)")
     kg = s.regierung.get("kgesetz")
     if ist_kg and kg:
@@ -1079,7 +1094,9 @@ def woche(s, neuwahl):
             s.zufrieden[q] = 0.0
     for q in list(s.zufrieden):
         if stufe(s.zufrieden[q], _V.CH[q]["typ"]) == 4:
+            _kv316 = tuple(s.regierung["koalition"])
             s.regierung["koalition"] = tuple(x for x in s.regierung["koalition"] if x != q); del s.zufrieden[q]
+            from . import verhindern as _VH; _VH.austritt(s, q, _kv316, sz)   # 316
             s.austritt_legislatur = _wahl0(s)   # Punkt A, ein Partner ist von sich aus gegangen
             s.melde(f"{q} verlässt die Koalition"); ressorts_neu(s, q, sz)   # v338 (Lücke 120)
             from . import politiker as _PO; _PO.aemter(s)
@@ -1182,12 +1199,15 @@ def woche(s, neuwahl):
         wollen = [f for f, n in sz.items() if n and s.anreiz.get(f, 0) > 10]
         if sum(sz[f] for f in wollen) >= 61:
             von = max(wollen, key=lambda f: s.anreiz.get(f, 0))
-            s.melde(f"{von} bringt das Auflösungsgesetz ein"); _aufloesung(s, von); neuwahl(s); return
+            s.melde(f"{von} bringt das Auflösungsgesetz ein")
+            from . import verhindern as _VH; _VH.austritt(s, von, tuple(s.regierung.get("koalition") or ()), {x: (0 if x == von else sz.get(x, 0)) for x in sz})   # 316
+            _aufloesung(s, von); neuwahl(s); return
         # v338 (Lücke 119) ein Partner, der Neuwahlen will, tritt aus, wenn sein Austritt die Mehrheit kostet
         for q in koal[1:]:
             if s.anreiz.get(q, 0) > 10 and q in s.zufrieden and sum(sz.get(x, 0) for x in koal) >= 61 and sum(sz.get(x, 0) for x in koal if x != q) < 61:
                 treu = [x for x in koal if x != q and s.anreiz.get(x, 0) <= 10]
                 s.regierung["koalition"] = tuple(x for x in koal if x != q); del s.zufrieden[q]
+                from . import verhindern as _VH; _VH.austritt(s, q, tuple(koal), sz)   # 316
                 s.melde(f"{q} verlässt die Koalition, um Neuwahlen zu erzwingen"); ressorts_neu(s, q, sz); s.austritt_legislatur = _wahl0(s)
                 _bruch_folgen(s, q, treu)
                 from . import politiker as _PO; _PO.aemter(s)

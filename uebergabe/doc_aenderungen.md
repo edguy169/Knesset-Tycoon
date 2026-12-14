@@ -3587,3 +3587,45 @@ Warum. Großlauf 2, in allen drei Fällen mit der Vereinten Liste (385 Erweiteru
 Kein neuer Doc-Text. Doc Tabelle der Gesetze, Zeile Wehrdienst für Ultraorthodoxe, Lebenslage Soldaten und Reservisten. Im Code (kern/land.py LL_GESETZE) reagierten die Soldaten und Reservisten nur auf Verteidigungsbudget, Ausgleich für Reservisten und Wehrdienstdauer. Jetzt macht jede Stufe Richtung Freistellung sie unzufriedener (0,02 je Stufe und Woche wie bei jedem Stufengesetz), Richtung Pflicht zufriedener. Die Zufriedenheit wirkt über die Laune (Teil Ergebnis, nach dem Anteil der Lebenslage im Milieu, Säkulare Peripherie 12 %, Russischsprachige 6 %) auf die Regierung, und über die Haltung der Gruppen (themen.haltung_milieu, Anteil a der Lebenslage) auf die Themen.
 
 Warum. Nachtrag 2, Punkt 1 a. Gemessen in v459 bis v462 (Bericht v41).
+
+## 314 Antiklerikaler Flügel der Säkularen Peripherie (Nachtrag 3 zu Folgeauftrag zu Bericht v40, Punkt 2, von Pascal entschieden am 14. Dezember 2026, Anteil und Lage S, Schalter KT_AN=sek_antiklerikal, nach der Messung Standard)
+
+Ersetzt FAW 2 und die breitere Spanne. Abschnitt Milieus, Flügel, Absatz zu den Flügeln jenseits der Spanne (173, 269). Neuer Satz. „Säkulare Peripherie, Antiklerikale Rechte 7 % aus dem Hauptflügel, säkular, rechts und gegen die Macht der Ultraorthodoxen. Lage bei Religion −80 bis −60 (Lieberman −70 und Lapid −65 liegen dort), auf den übrigen Achsen wie das Milieu, Richtung rechts bei Sicherheit und Nation. Die Bindung ist die des Hauptflügels, weil die Wähler aus ihm kommen und kein Gegenflügel jenseits der Lagergrenze sind.“ Ein Chef liegt im Milieu, wenn er auf den Achsen mit Bereich im Bereich eines Flügels und auf den übrigen in der Spanne liegt (parteien._passt).
+
+Anteil. Quellen geben nur den Rahmen. IDI Wahlstudie 1/2019, bei den säkularen Juden 25 % rechts und 20 % Mitte-rechts. Rafi Smith (bei Hiddush 2019), die säkulare Rechte ist 10 bis 15 % aller Stimmen, viele davon Russischsprachige. IDI, 79 % der Säkularen sind für den Wehrdienst der Ultraorthodoxen. Der Flügel ist nur der Teil, dem Religion so wichtig ist, dass er bei −60 und darunter liegt, dafür gibt es keine Zahl. Deshalb an der Startwahl 2015 geeicht (S), YB in der Peripherie 17 % (Auftrag). 15 % ergaben 18,7 %, 10 % 17,6 %, 7 % 16,9 % (Standard ohne Flügel 15,7 %). Messwert KT_SEK_ANTI.
+
+Säkulares Zentrum und Russischsprachige brauchen ihn nicht, ihre Spannen bei Religion (−100 bis −40 und −90 bis −25) decken −70 und −65 schon.
+
+Gegenproben Startwahl siehe Bericht v41 (Sitze 2015 unverändert, der Ausgangswert eicht auf die Sitze, Block 62). Likud in der Peripherie 2015 29,6 statt 31,2 % (Frage FAY im Bericht v41), Shas hat dort keine Stimmen im Modell. Code kern/waehler.py (SEK_ANTIKLERIKAL), kern/parteien.py (_passt).
+
+## 315 In der Personenpartei bestimmt der Chef die Richtung (Nachtrag 3 zu Folgeauftrag zu Bericht v40, Punkt 1, von Pascal entschieden am 14. Dezember 2026, Schalter KT_AN=personen_chef, nach der Messung Standard)
+
+Ersetzt FAW 1. Abschnitt Richtung der Partei (Zielmilieus) und Programmwechsel. Neuer Absatz. „In einer Personenpartei setzt der Chef die Zielmilieus und die Richtung. Die Mitglieder sind wegen der Person da, einen Machtkampf gibt es dort nicht. Er entscheidet nach seinem Typ wie bei seinem eigenen Wunsch (Egoist und Volkstribun ziehen zum Milieu mit den meisten erreichbaren Wählern, die übrigen zum eigenen Milieu). Abspaltung und Groll der Gruppen bleiben, wie sie sind.“
+
+Code. kern/parteien.py richtung, bei einer Personenpartei mit Schalter kein Konto aus Druck und Gegendruck, der Wunsch des Chefs gilt sofort (mit den Sperren und dem Groll der Gruppen beim Aufgeben eines Milieus wie im Machtkampf). programmwechsel, der Druck der Mitglieder auf das Programm entfällt bei Personenparteien. Wo sonst noch der Machtkampf der Mitglieder die Richtung bestimmt, geprüft (Bericht v41, Abschnitt 8).
+
+## 316 Verhindern wird belohnt wie Durchsetzen (Nachtrag 3 zu Folgeauftrag zu Bericht v40, Punkt 3, von Pascal entschieden am 14. Dezember 2026, Stärken S, Schalter KT_AN=verhindern, nach der Messung Standard)
+
+Abschnitt Wählermodell, nach Drohung. Neuer Absatz. „Verhindern. Senkt eine Partei die Drohung gegen ein Milieu oder eine Lebenslage, wird ihr das angerechnet wie ein durchgesetztes Gesetz, das den Wunsch erfüllt. Maß ist die Drohung (Schärfe mal Macht), gezählt wird nur, was sonst durchgekommen wäre. Die Gutschrift geht als Laune nur an die verhindernde Partei, so groß wie die Freude des Milieus über einen Beschluss plus das Viertel für die einbringende Partei (9,4 bei einem ganzen Kerninteresse, S). Bei einer Lebenslage zählt ihr Anteil im Milieu. Die Drohung gilt hier für jedes Gesetz an einem Kerninteresse oder einer Lebenslage des Milieus, nicht nur für aktuelle Themen, weil das Verhindern selbst der Anlass ist.“
+
+„Wann es zählt. Regierung ablehnen, wenn keine Regierung zustande kommt und die Option des größten Kandidaten nur an dieser Partei scheiterte (Mittelwert über diese Optionen), oder wenn sie die gebildete Regierung wegen der Neuwahl ablehnt. Koalition verlassen und Neuwahl auslösen, wenn die übrigen danach keine Mehrheit haben. Gegen eine Vorlage stimmen, wenn das eigene Nein den Ausschlag gab. Im Kabinett blockieren, wenn die Vorlage sonst eine Mehrheit hätte, einmal je Vorlage und Regierung.“
+
+„Sichtbarkeit. Regierung ablehnen, Koalition verlassen und Neuwahl auslösen sind immer sichtbar. Blockieren in Abstimmung und Kabinett nur, wenn die Partei es öffentlich macht, das kostet Groll 5 bei den Chefs der blockierten Parteien (S). Volkstribun immer öffentlich, Strippenzieher nie, die übrigen wägen ab, Gewinn bei den eigenen Zielmilieus gegen Groll mal 0,2 je blockierte Partei (S), ohne Schwelle. Die Gegenwirkung bleibt, der Ärger der Wähler über das Verweigern läuft weiter wie bisher.“
+
+Lebenslagen. Die Drohung im Doc gilt nur für Kerninteressen (Gegenreaktion, Zeile Drohung). Die Erweiterung auf die Lebenslagen ist Teil der Entscheidung (Punkt 3 b) und gilt hier nur für die Gutschrift beim Verhindern, die Empörung aus der Drohung bleibt bei den Kerninteressen (Frage FAZ im Bericht v41). Damit zählt Wehrdienst für Ultraorthodoxe bei den Soldaten und Reservisten (313).
+
+Abweichung vom Doc, Kabinett. Doc Eingriff in ein fremdes Ressort, Zeile ohne Zustimmung, „es zählt nicht als blockiertes Gesetz“. Die Entscheidung nennt das Kabinett ausdrücklich, deshalb zählt die Blockade dort jetzt beim Verhindern (nur für die Gutschrift, Zufriedenheit unverändert). Verhandlungsfenster, Nachverhandlung und Erweiterung als Blockade einzelner Vorlagen sind nicht gebaut, dort gibt es keine Vorlage, die sonst durchkäme (die Ablehnung einer Regierung zählt oben).
+
+Code kern/verhindern.py, Aufrufe in kern/spiel.py (nach der Regierungsbildung), kern/koalition.py (Austritt, Austritt für Neuwahlen, Auflösungsgesetz, Abstimmung, Kabinett).
+
+## 317 Bildschirme zu 314 bis 316 (Nachtrag 3 zu Folgeauftrag zu Bericht v40, Punkt 5, von Pascal entschieden, nichts gebaut, Punkt für die UI-Liste)
+
+Tab Bildschirme.
+
+Abstimmung, Kabinett, Verhandlungsfenster, Nachverhandlung, Erweiterung. Nach einem blockierten Vorhaben neuer Knopf „Öffentlich machen“ mit Vorschau „Gewinn bei Milieu X etwa +Y, Groll bei Partei Z +5“.
+
+Nachrichten und Zeitung. Neue Meldung „Partei A verhindert B gegen C (Schutz für Milieus)“, bei Computerparteien nach ihrem Typ (Volkstribun immer, Strippenzieher nie, die übrigen nach der Abwägung), Regierung ablehnen, Koalition verlassen und Neuwahl auslösen immer.
+
+Milieus. Flügel der Säkularen Peripherie mit der neuen Zeile „Antiklerikale Rechte, 7 %“.
+
+Parteizentrale. Bei einer Personenpartei Hinweis „In einer Personenpartei setzt der Chef die Zielmilieus“, beim Spieler als Chef ohne Machtkampf der Mitglieder.

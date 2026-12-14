@@ -362,6 +362,7 @@ def _regierung_bilden(s):
                 s.melde(f"Rotation vereinbart, {erster} zuerst, Wechsel am {s.rotation['wechsel'].isoformat()}")
     # v338 (Abweichung 56) Rotation aus der Verhandlung in Block 1, wer zuerst geht, wird Ministerpräsident, Wechsel zur Halbzeit
     regierung._V.NICHT.clear()
+    from . import verhindern as _VH; _VH.bildung(s, r)   # 316
     rv = r.get("rot") if r.get("combo") else None
     if rv and rv[0] in r["combo"] and rv[1] in r["combo"] and not getattr(s, "rotation", None):
         erster, zweiter = rv

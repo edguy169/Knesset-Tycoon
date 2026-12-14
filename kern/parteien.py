@@ -65,6 +65,7 @@ def programmwechsel(s, nur=None, nach_chefwechsel=False):
     for p, f in getattr(s, "fin", {}).items():
         if nur is not None and p != nur: continue   # v338 (Lücke 147) auch gleich nach einer Fusion und nach jedem Chefwechsel
         if nach_chefwechsel and not (_jung(s, p) or _A().TYP.get(p) == "Personen"): continue
+        if PERSONEN_CHEF and _A().TYP.get(p) == "Personen": continue   # 315, in der Personenpartei entscheidet der Chef (richtung)
         mit = f.get("mitglieder") or {}
         ziel = list(MM.ZIELMILIEUS.get(p) or [])
         if not ziel or not mit: continue
@@ -156,7 +157,13 @@ def _passt(q, m):
     Nebenachsen des Milieus (Gewicht ab 20) wie bei „einer von uns“. Marzel (Religion +60) zog Otzma sonst zu den Traditionellen (bis +40)"""
     sp = W.M.D["spannen"].get(m); gw = W.M.D["gewichte"].get(m)
     if not sp or not gw or not q.get("pos"): return True
-    return all(sp[ax][0] <= q["pos"][ax] <= sp[ax][1] for ax in "WRSFN" if gw.get(ax, 0) >= 20)
+    if all(sp[ax][0] <= q["pos"][ax] <= sp[ax][1] for ax in "WRSFN" if gw.get(ax, 0) >= 20): return True
+    # 314, er liegt auch dort, wenn er im Bereich eines Flügels des Milieus liegt (Achsen mit Bereich), auf den übrigen in der Spanne
+    if "sek_antiklerikal" in (os.environ.get("KT_AN") or "").split(","):
+        for fl in W.M.D.get("fluegel", {}).get(m, []):
+            b = fl.get("bereich") or {}
+            if b and all((b[ax][0] <= q["pos"][ax] <= b[ax][1]) if ax in b else (sp[ax][0] <= q["pos"][ax] <= sp[ax][1]) for ax in "WRSFN" if gw.get(ax, 0) >= 20 or ax in b): return True
+    return False
 
 # Frage FAW (Folgeauftrag zu v40, Punkt 3 d, Vorschlag, Standard aus, KT_AN=personen_not). Doc Parteitypen, bei Personenparteien
 # folgen die Zielmilieus aus dem Chef, beim prinzipientreuen nur befreundete Milieus (+1, +2), beim pragmatischen alle ab 0, jeweils wenn
@@ -165,6 +172,7 @@ def _passt(q, m):
 # Personenpartei wie ein pragmatischer, mit der Toleranz der Gründung durch Parteilose bei den Spannen (10 Punkte, kern/politiker.py
 # SPANNE_TOL). Er nimmt das Milieu mit dem größten erreichbaren Potenzial dazu, wenn im Typ Platz ist, sonst nichts. Kein Zurück binnen
 # der Sperre (8 Jahre)
+PERSONEN_CHEF = "personen_chef" in (os.environ.get("KT_AN") or "").split(",")   # 315
 RICHTUNG_TOL = "richtung_toleranz" in (os.environ.get("KT_AN") or "").split(",")   # Frage FAW neu
 PERSONEN_NOT = "personen_not" in (os.environ.get("KT_AN") or "").split(",")
 def _personen_not(s):
@@ -266,6 +274,22 @@ def richtung(s, rnd):
             pol_ = sum(POL_GEWICHT * q["bek"] / 100 * (2 if q["typ"] == "Überzeugter" else 1) for q in pol
                        if (wunsch.get(q["name"]) not in (None, m)) or (q["name"] not in wunsch and q["milieu"] in ziel))
             return mit_ + pol_
+        # 315 (Nachtrag 3 zu Folgeauftrag zu v40, Punkt 1, Entscheidung von Pascal vom 14. Dezember 2026, Schalter KT_AN=personen_chef,
+        # nach der Messung Standard). In einer Personenpartei setzt der Chef die Zielmilieus, die Mitglieder sind wegen der Person da, einen
+        # Machtkampf gibt es dort nicht. Er entscheidet nach seinem Typ (sein Wunsch oben, Egoist und Volkstribun zum Milieu mit den meisten
+        # erreichbaren Wählern, die übrigen zum eigenen Milieu). Abspaltung und Groll der Gruppen bleiben, wie sie sind
+        if PERSONEN_CHEF and A.TYP.get(p) == "Personen":
+            ch_ = next((q for q in pol if q.get("chef")), None); m_ch = wunsch.get(ch_["name"]) if ch_ else None
+            kandidaten = set()
+            if m_ch and not _gesperrt(s, p, m_ch) and (platz or weg is not None):
+                neu = list(ziel) + [m_ch] if platz else [x if x != weg else m_ch for x in ziel]
+                fr = PO.FRAKTION_DER_PARTEI.get(p)
+                if fr and weg:
+                    for a in ("prag", "prinz", "kompr"): PO.gruppen_groll_plus(s, fr, weg, a, 15)
+                MM.ZIELMILIEUS[p] = neu; A.D["ZIEL"][p] = list(neu); _sperren(s, p, m_ch, weg)
+                for x in list(s.ziel_konto):
+                    if x[0] == p: s.ziel_konto[x] = 0.0
+                s.melde(f"{p} nimmt {m_ch} als Zielmilieu auf" + (f" und gibt {weg} auf" if weg else "") + " (Entscheidung des Chefs)")
         for m in kandidaten:
             if _gesperrt(s, p, m): continue
             d_, g_ = druck(m), gegen(m)
