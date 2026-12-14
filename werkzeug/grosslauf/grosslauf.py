@@ -32,13 +32,19 @@ def main():
     offen = [i for i in range(start, start + n) if not os.path.exists(os.path.join(laeufe, f"{i}.json"))]
     if len(offen) < n: print(f"{n - len(offen)} Läufe liegen schon vor, es fehlen {len(offen)}")
     print(f"{len(offen)} Läufe mit {k} Prozessen gleichzeitig, Ergebnisse in {aus}", flush=True)
-    t0 = time.time(); laufend = {}; fertig = 0; fehler = []; ziel_n = len(offen)
-    while offen or laufend:
+    t0 = time.time(); laufend = {}; fertig = 0; fehler = []; ziel_n = len(offen); runde = 0
+    # Windows-Virenscanner sperren frisch entpackte Dateien manchmal in den ersten Minuten,
+    # deshalb starten die Prozesse gestaffelt, und gescheiterte Läufe kommen am Ende noch zweimal dran
+    while offen or laufend or (fehler and runde < 2):
+        if not offen and not laufend:
+            runde += 1; offen = list(fehler); fehler = []; ziel_n += len(offen)
+            print(f"Wiederhole {len(offen)} gescheiterte Läufe (Runde {runde})", flush=True)
         while offen and len(laufend) < k:
             i = offen.pop(0)
             log = open(os.path.join(aus, f"fehler_{i}.txt"), "w", encoding="utf-8")
             p = subprocess.Popen([sys.executable, lauf_py, str(i)], cwd=spiel, env=env, stdout=subprocess.DEVNULL, stderr=log)
             laufend[p] = (i, log)
+            if time.time() - t0 < 120: time.sleep(3)
         time.sleep(1)
         for p in list(laufend):
             if p.poll() is None: continue
