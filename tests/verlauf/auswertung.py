@@ -153,9 +153,42 @@ for lauf, r in zip(LAUF, R):
         if w[:4] >= "2019": continue
         m = _re.search(r"(?:Knessetwahl |, )(?:[^,]*\+)?Likud(?:\+[^,]*)? (\d+)", w)
         if m is None or int(m.group(1)) < 10: _fall[_k[4]].append((lauf, w[:10]))
-print("Prüfung auf Absurdes (Fälle aus Berichten und Problemlisten, je Fall Zahl der Läufe und Lauf mit Datum):")
+# Folgeauftrag zu v38, Punkt 4 a. Anschluss und Fusion. Der Likud schließt sich einer Partei außerhalb des rechten Lagers an, YB geht in
+# einer religiösen Partei auf (Jüdisches Heim, Tkuma, Shas, UTJ). Das Lager kommt aus dem Protokoll buendnis_log (lauf.py, politisches
+# Lager nach 198 zum Zeitpunkt), in älteren Läufen ohne Protokoll aus der Liste der Parteien außerhalb des rechten Lagers
+_NICHT_RECHTS = ("Yesh Atid", "Awoda", "Meretz", "Hatnua", "Zionistische Union", "Partei Gantz", "Partei Barak", "Vereinte Liste", "Hadash",
+                 "Balad", "Ta'al", "Ra'am", "Demokraten", "Partei Lapid", "Partei Herzog", "Partei Livni", "Partei Yachimovich", "Partei Peretz")
+_RELIGIOES = ("Jüdisches Heim", "Tkuma", "Shas", "UTJ")
+_k2 = ["Likud schließt sich einer Partei außerhalb des rechten Lagers an", "Yisrael Beiteinu geht in einer religiösen Partei auf"]
+for k in _k2: _fall[k] = []
+_aus_likud = _co.Counter(); _aus_yb = _co.Counter(); _likud_ohne = _co.Counter(); _unbek = []
+_rx = _re.compile(r"^(\d{4}-\d\d-\d\d) (.+?) (schließt sich|fusioniert mit) (.+?)( an)?$")
+for lauf, r in zip(LAUF, R):
+    log = {(e[0], e[1], e[2]): e for e in (r.get("buendnis_log") or []) if isinstance(e, list) and len(e) >= 6}
+    for z in r.get("schicksal") or []:
+        m = _rx.match(z)
+        if not m: continue
+        d, a, art, b = m.group(1), m.group(2), m.group(3), m.group(4)
+        if a == "Likud" and art == "schließt sich":
+            _aus_likud[b] += 1
+            e = log.get((d, a, b))
+            aussen = (e[5] is False) if e is not None and e[5] is not None else (b in _NICHT_RECHTS)
+            if e is None and b.startswith("Partei ") and b not in _NICHT_RECHTS: _unbek.append((lauf, d, b))
+            if aussen: _fall[_k2[0]].append((lauf, d))
+        if "Yisrael Beiteinu" in (a, b) and (a in _RELIGIOES or b in _RELIGIOES): _fall[_k2[1]].append((lauf, d))
+        if a == "Yisrael Beiteinu": _aus_yb[b] += 1
+    for w in r.get("wahl_ergebnisse") or []:
+        if not _re.search(r"(?:Knessetwahl |, )(?:[^,]*\+)?Likud(?:\+[^,]*)? \d+", w): _likud_ohne[w[:4]] += 1
+print("Prüfung auf Absurdes (Fälle aus Berichten und Problemlisten, je Fall Zahl der Läufe und Lauf mit Datum). Folgeauftrag zu v38, Punkt 4 b,")
+print("jeder Fall ist ein Prüfpunkt mit Grenze 0, NEIN, sobald er in einem Lauf auftritt:")
+_pn = 0
 for k, v in _fall.items():
-    print(f"   {k}: {len({x[0] for x in v})} Läufe", sorted(set(v))[:20])
+    n_ = len({x[0] for x in v}); _pn += n_ > 0
+    print(f"   {k}: {n_} Läufe", sorted(set(v), key=lambda x: (len(x[0]), x))[:20], "ok" if n_ == 0 else "NEIN")
+print("Prüfpunkte Absurdes:", "ok" if _pn == 0 else f"NEIN ({_pn} von {len(_fall)})")
+print("   Auskunft, Likud schließt sich an (je Partei):", dict(_aus_likud.most_common()), "| ohne Protokoll, Lager unbekannt:", _unbek[:10])
+print("   Auskunft, Wahlen ohne Liste mit dem Likud je Jahr:", dict(sorted(_likud_ohne.items())), f"| Läufe mit Likud ohne eigene Liste bei der Wahl 2026: {sum(1 for r in R if '2026' in r and not any('Likud' in k.split('+') for k in r['2026'].get('wahl', r['2026']).get('listen', {})))}")
+print("   Auskunft, Yisrael Beiteinu geht auf in (je Partei):", dict(_aus_yb.most_common()), f"| in {sum(1 for r in R if any(z[11:].startswith('Yisrael Beiteinu ') and ('schließt sich' in z or 'fusioniert' in z) for z in r.get('schicksal') or []))} von {len(R)} Läufen")
 print(f"   Auskunft, keine Regierung aus der Wahl 2015 bei Block 60: {len(_keine60)} Läufe", sorted(set(_keine60))[:20])
 
 # Nachtrag 1 zu v37, Punkt 6. Minderheiten als Auskunft, kein Prüfpunkt. Eine Regierung ohne eigene Mehrheit hat im Spiel Tolerierer

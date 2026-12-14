@@ -90,6 +90,19 @@ def main(sw):
         except Exception: pass
         return r_
     _Bm.ereignis = _er_mess
+    # Folgeauftrag zu v38, Punkt 4 a, nur lesen. Je Anschluss und Fusion Datum, kleinere, größere Partei, Art, Lager nach Wählermischung
+    # (Lagerwert ab 0) und politisch (198) zwischen beiden, Umfrage der kleineren, Abstand auf den Achsen
+    from kern import buendnis as _BUm
+    _alt_zl = _BUm.zusammenlegen; buendnis_log = []
+    def _zl_mess(s_, klein_, gross_, art_):
+        try:
+            _e = [s_.datum.isoformat(), klein_, gross_, art_, round(float(_Bm.lagerwert(klein_, gross_)), 3),
+                  bool(_Bm.pol_gleich(klein_, gross_)) if hasattr(_Bm, "pol_gleich") else None, round(float(_Bm.V.get(klein_, 0.0)), 2),
+                  {a_: round(float(_Bm.POS[klein_][a_] - _Bm.POS[gross_][a_])) for a_ in "WRSFN"} if klein_ in _Bm.POS and gross_ in _Bm.POS else None]
+        except Exception as _e_: _e = [s_.datum.isoformat(), klein_, gross_, art_, "fehler", repr(_e_)[:80]]
+        buendnis_log.append(_e)
+        return _alt_zl(s_, klein_, gross_, art_)
+    _BUm.zusammenlegen = _zl_mess
     gescheitert = []; wtag = []; unter = []; bilanz = []; listen_zug = []; gruende = []; paare = []; staerke = []; staerke_voll = []; nw = 0; milieu_wahl = []; anteile_wahl = []; kennzahlen_wahl = []; _wander = [None]
     reg_bw = []; _reg_alt = [None]
     bel = []; bel_milieu = []; bel_chefs2 = []; laune_hj = []; bel_mp = []; kultur_hj = []; wirtschaft_hj = []; bengvir_hj = []
@@ -364,6 +377,7 @@ def main(sw):
     res["haltung_likud"] = sum(1 for x in s.chronik if x[1].startswith("Likud ändert die Haltung"))
     res["ziel_tausch"] = [x[0] + " " + x[1] for x in s.chronik if "als Zielmilieu auf" in x[1]]
     # Ende von Parteien, Anschluss, Fusion, Verzicht gegen Zusage, Auflösung
+    res["buendnis_log"] = buendnis_log
     res["schicksal"] = [x[0] + " " + x[1] for x in s.chronik if "schließt sich" in x[1] or "fusioniert mit" in x[1] or "verzichtet auf die Wahl" in x[1] or "löst sich auf" in x[1]]
     res["okt7"] = messA; res["okt7_reihe"] = reiheA
     # Folgeauftrag zu v21, Punkte 3 und 5. Ärger über zu weiche Antworten, Ausschlüsse nach Paragraf 7A, Meldungen zu Einsätzen und Überfall
