@@ -103,7 +103,7 @@ def main(sw):
         buendnis_log.append(_e)
         return _alt_zl(s_, klein_, gross_, art_)
     _BUm.zusammenlegen = _zl_mess
-    gescheitert = []; wtag = []; unter = []; bilanz = []; listen_zug = []; gruende = []; paare = []; staerke = []; staerke_voll = []; nw = 0; milieu_wahl = []; anteile_wahl = []; kennzahlen_wahl = []; _wander = [None]
+    gescheitert = []; wtag = []; unter = []; bilanz = []; listen_zug = []; gruende = []; paare = []; staerke = []; staerke_voll = []; nw = 0; milieu_wahl = []; milieu_stimmen = []; anteile_wahl = []; kennzahlen_wahl = []; _wander = [None]
     reg_bw = []; _reg_alt = [None]
     bel = []; bel_milieu = []; bel_chefs2 = []; laune_hj = []; bel_mp = []; kultur_hj = []; wirtschaft_hj = []; bengvir_hj = []
     # Herkunft neuer Chefs und Minderheitsregierungen (Folgeauftrag zu v11, Punkte 0 und F)
@@ -212,6 +212,8 @@ def main(sw):
                 _tm = sum(d_.get(_m, 0.0) for d_ in _wm0.values()) or 1.0
                 _mw[_m] = {L_: round(100 * d_.get(_m, 0.0) / _tm, 1) for L_, d_ in _wm0.items() if d_.get(_m, 0.0) / _tm >= 0.01}
             milieu_wahl.append([str(s.datum), _mw])
+            # Folgeauftrag zu v40, Punkt 3 d, nur lesen. Stimmen je Milieu (alle Listen), damit sich die Stimmen von YB nach Milieus zerlegen lassen
+            milieu_stimmen.append([str(s.datum), {_m: round(sum(d_.get(_m, 0.0) for d_ in _wm0.values())) for _m in W.MIL}])
             # Folgeauftrag zu v24, Punkt 0 (nur Kennzahlen). Anteile je Liste (für den Pedersen-Index), Wahlbeteiligung jüdisch und
             # arabisch und als Untergrenze für Wechsel einzelner Wähler der Anteil, der sich je Stützstelle mindestens verschoben hat
             try:
@@ -394,7 +396,7 @@ def main(sw):
     res["spaltungen"] = [x[0] + " " + x[1] for x in s.chronik if "spaltet sich ab" in x[1] or "gründet" in x[1] or "Streit um die Richtung" in x[1]]
     if os.environ.get("KT_CHRONIK"): res["chronik"] = [[str(x[0]), x[1]] for x in s.chronik]   # nur für Einzelläufe zur Nachrechnung (Bericht v29)
     res["likud_struktur"] = [x[0] + " " + x[1][:90] for x in s.chronik if "Likud" in x[1] and any(k in x[1] for k in ("schließt sich", "fusioniert", "verzichtet", "löst sich auf", "stürzt", "Richtung"))]
-    res["milieu_wahl"] = milieu_wahl; res["anteile_wahl"] = anteile_wahl; res["kennzahlen_wahl"] = kennzahlen_wahl
+    res["milieu_stimmen"] = milieu_stimmen; res["milieu_wahl"] = milieu_wahl; res["anteile_wahl"] = anteile_wahl; res["kennzahlen_wahl"] = kennzahlen_wahl
     res["milieu_listen"] = {m: sorted(((L, round(d.get(m, 0) / 1000)) for L, d in (getattr(s, "wahl_milieu", {}) or {}).items()), key=lambda z: -z[1])[:4]
                             for m in ("Säkulares Zentrum", "Säkulare Peripherie", "Traditionelle", "Nationalreligiöse", "Ultraorthodoxe", "Russischsprachige", "Arabische Bürger")}
     import time as _t; res["rechenzeit"] = round(_t.process_time(), 1)   # Rechenzeit des Laufs ohne Wartezeit, trennt den Code von der Last der Maschine

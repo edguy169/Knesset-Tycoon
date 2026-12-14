@@ -5,6 +5,11 @@ D = json.load(open(_DATEN + "/daten.json", encoding="utf-8"))
 import os as _os264
 if "otzma_r" in (_os264.environ.get("KT_AUS") or "").split(","): D["POS"]["Otzma"]["R"] = 80.0   # 264, alter Wert nur zum Vergleich
 if "otzma_s90" in (_os264.environ.get("KT_AN") or "").split(","): D["POS"]["Otzma"]["S"] = 90.0   # Frage FN, nur Messung
+# Frage FAV (Folgeauftrag zu v40, Punkt 2, Vorschlag, Standard aus, KT_AN=lieberman_volkstribun). Lieberman als Volkstribun statt
+# Strippenzieher, wie in der Tabelle der Typen unter Zwei Ebenen (Vorbild „Lieberman 2018“). Gilt für alle Tabellen der Chefs
+# (hier D, kern/politiker.py, kern/vt/vtest.py PERS)
+LIEBERMAN_VT = "lieberman_volkstribun" in (_os.environ.get("KT_AN") or "").split(",")
+if LIEBERMAN_VT and "Yisrael Beiteinu" in D.get("CHEFS", {}): D["CHEFS"]["Yisrael Beiteinu"]["typ"] = "Volkstribun"
 G = json.load(open(_DATEN + "/gesetze.json", encoding="utf-8"))
 POS, ST, TYP, ZIEL, KI, KI_MIL, REL = D["POS"], D["ST"], D["TYP"], D["ZIEL"], D["KI"], D["KI_MIL"], D["REL"]
 # 276 (FD, Entscheidung von Pascal vom 12. Dezember 2026, jetzt in daten.json, Messschalter KT_AUS=ki_nation_arab). Das Nationalstaatsgesetz auch als Kerninteresse

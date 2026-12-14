@@ -50,6 +50,11 @@ def _wert(p, q, art, voll=False):
         v = B.summe(p, L, True, None, voll=voll)
         if v <= -900: return v
         if art == "anschluss" and B.V[p] < B.V[q]: v += (20 * (B.chance_reg(L) if B.BLOCKCHANCE else B.pregier(L)) + 10) * B.tg(p, 1)   # v338 (Abweichung 9) Chance aus Block und Empfehlung, mal Ämtergewicht des Typs (Doc Gewichte, Entscheidung vom 4. Dezember 2026)
+        # Frage FAS (Folgeauftrag zu v40, Punkt 2 c, Vorschlag, Standard aus, KT_AN=spitze_preis). Beim Anschluss bleibt der Chef der
+        # größeren Partei Chef (Doc Anschluss, Zeile Chef), der Chef der kleineren verliert die Spitze. Ihr Wert wie bei der Gründung
+        # (Doc Gründung, Abwägung, „die Spitze mit +20 mal Ämtergewicht, beim Egoisten dreifach“). Die Zusage des Ministeramts bleibt
+        if SPITZE_PREIS and art == "anschluss" and B.V[p] < B.V[q]:
+            v -= 20 * B.tg(p, 1) * (3 if (B.CH.get(p) or {}).get("typ") == "Egoist" else 1)
         return v
     finally: sys.argv = alt; B.INH_FAKTOR = 1.0
 
@@ -73,10 +78,30 @@ def _liste_wert(q, p):
         return B.summe(q, L, True, None)
     finally: sys.argv = alt
 
+# Frage FAT (Folgeauftrag zu v40, Punkt 4 c, erster Weg, Vorschlag, Standard aus, KT_AN=not_20). Bedeutungsverlust wie der Auslöser
+# Hürde beim Ereignis Listen erst ab 20 % Chance zu scheitern. Befund 115 meinte mit 10 % etwa 4,3 % Umfrage (damals SD 0,8), mit der
+# Unsicherheit aus zwei Teilen (5. Dezember 2026) liegt dieselbe Umfrage bei etwa 20 %
+NOT_20 = "not_20" in (__import__("os").environ.get("KT_AN") or "").split(",")
+# Frage FAU (zweiter Weg, Vorschlag, Standard aus, KT_AN=not_bindung). Die Bewegung bis zur Wahl schrumpft mit der stärksten Bindung
+# eines Milieus an die Partei (mal 1 minus Bindung), eine Stammwählerschaft schwankt weniger. Der Messfehler der eigenen Umfrage bleibt
+NOT_BINDUNG = "not_bindung" in (__import__("os").environ.get("KT_AN") or "").split(",")
+def _gefahr(x, V): return 0.20 if NOT_20 else GEFAHR
+def _bindung(x): return max([float(W.VG[i]) for i, (m, y) in enumerate(W.PAARE) if y == x] or [0.0])
+def _pf(x, v):
+    """Chance zu scheitern für Anschluss und Fusion, mit FAU die Bewegung nach der Bindung."""
+    if not NOT_BINDUNG: return B.pfall(v, x)
+    import math
+    a = min(0.99, max(0.0005, v / 100)); bew = B.BEWEG_P.get(x, B.BEWEGUNG) * max(0.0, 1.0 - _bindung(x))
+    sd = math.hypot(140 * math.sqrt(a * (1 - a) / B.BEFRAGTE), bew)
+    return 0.5 * (1 + math.erf((B.HUERDE - v) / (sd * math.sqrt(2))))
+
 _DBG_B = bool(__import__("os").environ.get("KT_DBG_BUEND"))
 _DBG_A = bool(__import__("os").environ.get("KT_DBG_ANSCHL"))
+_DBG_NOT = __import__("os").environ.get("KT_DBG_NOT")
 _VORPRUEF = "buendnis_vorpruefung" not in (__import__("os").environ.get("KT_AUS") or "").split(",")
 VORPRUEF_MARGE = 30.0
+SPITZE_PREIS = "spitze_preis" in (__import__("os").environ.get("KT_AN") or "").split(",")   # Frage FAS
+EIGENKERN = "anschluss_eigenkern" in (__import__("os").environ.get("KT_AN") or "").split(",")   # Frage FAR
 GESPRAECH_NOT = "anschluss_gespraech" not in (__import__("os").environ.get("KT_AUS") or "").split(",")   # 309
 def pruefen(s):
     """Alle 4 Wochen. Wer an Bedeutung verloren hat, sucht den Anschluss an eine größere Partei, verlieren beide, fusionieren sie.
@@ -95,11 +120,13 @@ def pruefen(s):
         # v338 (Befund 115) Anschluss und Fusion nur, wenn die Partei an der Hürde zu scheitern droht (Chance ab 10 %, S). Vorbilder
         # im Doc sind Kulanu 2019 und Awoda mit Meretz 2024, beide an der Hürde. Eine große Partei mit Bindung, Mitgliedern und
         # Gebäuden gibt sich nach einem Einbruch nicht auf
-        if B.pfall(V[p], p) < GEFAHR: continue
+        if _DBG_NOT and p == _DBG_NOT:   # nur Ausgabe (Folgeauftrag zu v40, Punkt 4)
+            print("DBG-NOT", s.datum, p, "Umfrage", round(V[p], 2), "BEWEG_P", round(B.BEWEG_P.get(p, -1), 2), "sd", round(B.sd(V[p], p), 2), "pfall", round(B.pfall(V[p], p), 3), "pf", round(_pf(p, V[p]), 3), "Bindung", round(_bindung(p), 2), flush=True)
+        if _pf(p, V[p]) < _gefahr(p, V): continue
         best = None
         for q in B.P:
             if q == p or q in RUHEND: continue
-            art = "fusion" if (q in vl and B.pfall(V.get(q, 0.0), q) >= GEFAHR) else "anschluss"
+            art = "fusion" if (q in vl and _pf(q, V.get(q, 0.0)) >= _gefahr(q, V)) else "anschluss"
             if art == "anschluss" and gr(q) <= gr(p): continue
             # v338 (Entscheidung vom 4. Dezember 2026) Klientelparteien gehen nur mit Klientelparteien desselben Milieus zusammen,
             # Parteien mit einem Rat gar nicht, sie halten ihre Wähler über Rat und Milieu
@@ -112,6 +139,13 @@ def pruefen(s):
             # beide Kernachse ist, höchstens 50 Abstand ohne Bindeglied (Zeile Nähe, 60). Beides galt nur beim Ereignis Listen. Ohne
             # Gespräch kein Angebot und kein verdeckter Wert. Schalter KT_AUS=anschluss_gespraech
             if GESPRAECH_NOT and (B.konflikt([p, q]) or not B.redet(p, q, B.NOT_FENSTER)): continue
+            # Frage FAR (Folgeauftrag zu v40, Punkt 1 d, Vorschlag, Standard aus, KT_AN=anschluss_eigenkern). Wer sich anschließt, gibt sein
+            # Profil auf, bei der Fusion beide. Für das Gespräch zählt deshalb seine eigene Kernachse (Gewicht 3) mit dem Fenster der Not
+            # (50), auch wenn sie dem anderen weniger wichtig ist (Doc Nähe, „zusammen mindestens 5“ gilt dort für Listen)
+            if EIGENKERN:
+                _art0 = "fusion" if (q in vl and _pf(q, V.get(q, 0.0)) >= _gefahr(q, V)) else "anschluss"
+                _wer = (p, q) if _art0 == "fusion" else (p,)
+                if any(abs(B.POS[p][a_] - B.POS[q][a_]) > B.NOT_FENSTER * B.K("INHFENSTER", 25) for x_ in _wer for a_ in "WRSFN" if B.w(x_, a_) == 3): continue
             s.verdeckt_paar = getattr(s, "verdeckt_paar", {}); k = tuple(sorted((p, q)))
             if k not in s.verdeckt_paar: s.verdeckt_paar[k] = 0.5 * (s.zufall.uniform(-10, 10) + s.zufall.uniform(-10, 10))
             hv = s.verdeckt_paar[k]   # verdeckter Wert je Paar, einmal gezogen (Doc Wissen und Zufall)

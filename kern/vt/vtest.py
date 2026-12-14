@@ -406,6 +406,7 @@ def tg(f, i):
 
 SOND = [False]
 PERS = json.load(open(_DATEN + "/personen2015.json", encoding="utf-8"))
+if LIEBERMAN_VT: PERS = [([x[0], x[1], x[2], x[3], x[4], x[5], x[6].replace("Strippenzieher", "Volkstribun")] + list(x[7:])) if x[1] == "Avigdor Lieberman" else x for x in PERS]   # Frage FAV
 TOLR = {"Loyalist": 1, "Überzeugter": 1, "Strippenzieher": 1, "Volkstribun": 0, "Karrierist": 0, "Egoist": -1}
 UEBF = {"Loyalist": .5, "Karrierist": 1.5, "Egoist": 1.5, "Überzeugter": .5, "Volkstribun": 1, "Strippenzieher": 1}
 ANTF = {"pragmatisch": .5, "prinzipientreu": 1, "kompromisslos": 2}
