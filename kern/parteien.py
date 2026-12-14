@@ -48,6 +48,7 @@ def position_aus_haltung(p, g, neue_option):
         A.POS[p][a] = max(-100.0, min(100.0, A.POS[p][a] + (neu - alt) * spanne / gesamt))
     A.wr_leeren()
 
+import os as _os_dbg
 PLATZ = {"Klientel": 2, "Programm": 2, "Protest": 4, "Personen": 4, "Brücke": 4}
 
 def programmwechsel(s, nur=None, nach_chefwechsel=False):
@@ -157,6 +158,40 @@ def _passt(q, m):
     if not sp or not gw or not q.get("pos"): return True
     return all(sp[ax][0] <= q["pos"][ax] <= sp[ax][1] for ax in "WRSFN" if gw.get(ax, 0) >= 20)
 
+# Frage FAW (Folgeauftrag zu v40, Punkt 3 d, Vorschlag, Standard aus, KT_AN=personen_not). Doc Parteitypen, bei Personenparteien
+# folgen die Zielmilieus aus dem Chef, beim prinzipientreuen nur befreundete Milieus (+1, +2), beim pragmatischen alle ab 0, jeweils wenn
+# er auf ihren Kern- und Nebenachsen in der Spanne liegt. Doc Russischsprachige, „auf Dauer eine Falle … Diese Entscheidung soll das Spiel
+# verlangen“. Vorschlag, in der Not an der Hürde (Chance zu scheitern ab der Grenze des Bedeutungsverlusts) entscheidet der Chef einer
+# Personenpartei wie ein pragmatischer, mit der Toleranz der Gründung durch Parteilose bei den Spannen (10 Punkte, kern/politiker.py
+# SPANNE_TOL). Er nimmt das Milieu mit dem größten erreichbaren Potenzial dazu, wenn im Typ Platz ist, sonst nichts. Kein Zurück binnen
+# der Sperre (8 Jahre)
+PERSONEN_NOT = "personen_not" in (os.environ.get("KT_AN") or "").split(",")
+def _personen_not(s):
+    from . import politiker as PO, buendnis as BU, listenereignis as LE
+    from .vt import block3 as B
+    A = _A(); V = None
+    for p in list(A.POS):
+        if A.TYP.get(p) != "Personen" or p in BU.RUHEND or p not in getattr(s, "fin", {}): continue
+        ziel = list(MM.ZIELMILIEUS.get(p) or [])
+        if not ziel or len(ziel) >= PLATZ["Personen"]: continue
+        if V is None: V = LE.partei_anteile(s)
+        if p not in V or BU._pf(p, V[p]) < BU._gefahr(p, V): continue
+        ch = PO.chef(s, p)
+        if not ch or not ch.get("pos") or ch.get("milieu") not in W.MIL: continue
+        L = next((L for L, ps in (getattr(s, "listen", None) or W._START_LISTEN).items() if p in ps), p)
+        wb_all = sum(R["wb"] for R in W.M.D["regionen"].values()) or 1
+        def drin(m_):
+            sp_ = W.M.D["spannen"].get(m_); gw_ = W.M.D["gewichte"].get(m_) or {}
+            return bool(sp_) and all(sp_[ax][0] - PO.SPANNE_TOL <= ch["pos"][ax] <= sp_[ax][1] + PO.SPANNE_TOL for ax in "WRSFN" if gw_.get(ax, 0) >= 20)
+        kand = [(_potenzial_person(s, ch, L, m), m) for m in W.MIL if m not in ziel and not _gesperrt(s, p, m)
+                and A.REL.get(ch["milieu"], {}).get(m, 0) >= 0 and drin(m)]
+        kand = [x for x in kand if x[0] > 0]
+        if not kand: continue
+        m = max(kand)[1]; neu = ziel + [m]
+        MM.ZIELMILIEUS[p] = neu; A.D["ZIEL"][p] = list(neu); _sperren(s, p, m, None)
+        s.melde(f"{p} nimmt {m} als Zielmilieu auf (Not an der Hürde)")
+        s.__dict__.setdefault("personen_not_log", []).append((s.datum.isoformat(), p, m))
+
 def richtung(s, rnd):
     """Alle 4 Wochen. Druck auf ein neues Zielmilieu kommt von den Mitgliedern aus dem Milieu und von Politikern. Ein Egoist oder
     Volkstribun ab Bekanntheit 40 zieht zu dem Milieu, das der Partei die meisten Wähler bringt, die anderen zu ihrem eigenen.
@@ -171,6 +206,7 @@ def richtung(s, rnd):
     s.__dict__.setdefault("partei_seit", {}); s.__dict__.setdefault("ziel_konto", {})
     for p in list(A.POS):
         if p not in s.partei_seit: s.partei_seit[p] = (s.datum.replace(year=1990) if s.datum.year < 2016 else s.datum)
+    if PERSONEN_NOT: _personen_not(s)
     for f in list(_V.F):
         p = _V.HAUPT.get(f)
         if not p or p in BU.RUHEND or p not in A.POS or p not in getattr(s, "fin", {}): continue
@@ -204,6 +240,8 @@ def richtung(s, rnd):
                     sp_ = W.M.D["spannen"].get(m_); gw_ = W.M.D["gewichte"].get(m_) or {}
                     drin = lambda r: bool(sp_) and all(sp_[ax][0] - PO.SPANNE_TOL <= r["pos"][ax] <= sp_[ax][1] + PO.SPANNE_TOL for ax in "WRSFN" if gw_.get(ax, 0) >= 20)
                     return any(r is not q and r["milieu"] == m_ and r["bek"] >= FUEHRUNG_BEK and r.get("pos") and drin(r) and PO.geht_mit(r, q, p) for r in pol)
+                if _os_dbg.environ.get("KT_DBG_RICHTUNG") == q["name"]:   # nur Ausgabe (Folgeauftrag zu v40, Punkt 3)
+                    print("DBG-RICHTUNG", s.datum, q["name"], [(m_, round(NEU_ANTEIL * 120 * x_ / wb_all, 2), _passt(q, m_), _passt2(m_)) for x_, m_ in kand], flush=True)
                 kand = [x for x in kand if NEU_ANTEIL * 120 * x[0] / wb_all >= POT_SITZE and A.REL.get(q["milieu"], {}).get(x[1], 0) >= 0
                         and _passt2(x[1])]
                 if kand: wunsch[q["name"]] = max(kand)[1]

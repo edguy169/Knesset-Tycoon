@@ -201,6 +201,23 @@ print(f"   Auskunft, Ra'am als Partner mit Tkuma, Religiösem Zionismus oder Otz
 print("   Auskunft, Yisrael Beiteinu geht auf in (je Partei):", dict(_aus_yb.most_common()), f"| in {sum(1 for r in R if any(z[11:].startswith('Yisrael Beiteinu ') and ('schließt sich' in z or 'fusioniert' in z) for z in r.get('schicksal') or []))} von {len(R)} Läufen")
 print(f"   Auskunft, keine Regierung aus der Wahl 2015 bei Block 60: {len(_keine60)} Läufe", sorted(set(_keine60))[:20])
 
+# Folgeauftrag zu v40, Punkt 7. Auskunft ohne Grenze zu Yisrael Beiteinu. Besteht bis Ende 2022 als eigene Partei (nicht in einer anderen
+# aufgegangen), eigene Liste mit Sitzen im Parlament je Wahl (auch gemeinsame Listen zählen nicht als eigene), Anteil von YB (auch in
+# gemeinsamen Listen) in der Säkularen Peripherie und bei den Russischsprachigen je Wahl, Mitte der Läufe
+_YB = "Yisrael Beiteinu"
+_auf22 = sum(1 for r in R if not any(z[11:].startswith(_YB + " schließt sich") or (z[11:].startswith(_YB + " fusioniert") ) for z in (r.get("schicksal") or []) if z[:10] <= "2022-12-31"))
+_eig = {}
+for _k in ("2019a", "2019b", "2020", "2021", "2022"):
+    _eig[_k] = sum(1 for r in R if _k in r and (r[_k].get("wahl") or r[_k]).get("listen", {}).get(_YB, 0) > 0)
+print(f"Auskunft YB. Eigene Partei bis Ende 2022 in {_auf22} von {len(R)} Läufen. Eigene Liste im Parlament", ", ".join(f"{k} {v}" for k, v in _eig.items()))
+_ant = _co.defaultdict(lambda: _co.defaultdict(list))
+for r in R:
+    for _d, _mw in r.get("milieu_wahl") or []:
+        _j = {"2015-03": "2015"}.get(_d[:7]) or ({"2019": "2019a" if _d[5:7] < "07" else "2019b"}.get(_d[:4]) or _d[:4])
+        for _m in ("Säkulare Peripherie", "Russischsprachige"):
+            _ant[_m][_j].append(sum(v for L, v in (_mw.get(_m) or {}).items() if _YB in L.split("+")))
+for _m in ("Säkulare Peripherie", "Russischsprachige"):
+    print(f"   Anteil von YB, {_m}, Mitte je Wahljahr:", ", ".join(f"{j} {q(sorted(v), .5):.1f}" for j, v in sorted(_ant[_m].items()) if v))
 # Nachtrag 1 zu v37, Punkt 6. Minderheiten als Auskunft, kein Prüfpunkt. Eine Regierung ohne eigene Mehrheit hat im Spiel Tolerierer
 # (regierung_bw, je Wechsel von Koalition oder Tolerierern ein Eintrag), Ende ist der nächste Eintrag oder Ende 2026. Echter Vergleich
 # Rabin, Shas verließ die Regierung am 14. September 1993, Arbeitspartei und Meretz mit 56 Sitzen, geduldet von Hadash und der Arabischen

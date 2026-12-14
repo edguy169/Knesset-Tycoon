@@ -3575,3 +3575,9 @@ Warum. Die Erweiterung nutzt das Verfahren der Nachverhandlung, dort vergleicht 
 ## 311 FAO 1 auch bei den Optionen mit Tolerierern (Berichtigung zu 308)
 
 Kein neuer Doc-Text, 308 gilt in der ganzen Regierungsbildung. Der Code prüfte die Ja-Grenze für aufgedeckte Partner nur bei den Mehrheitsoptionen (vtest.formation), bei den Optionen mit Tolerierern (formation_tol) galt weiter −15. Code kern/vt/vtest.py (formation_tol, Schalter wie 308).
+
+## 312 Nachverhandlung und Erweiterung rechnen jedes Mitglied einer gemeinsamen Fraktion (Folgeauftrag zu Bericht v40, Punkt 6 b, Berichtigung, Schalter KT_AUS=nv_mitglieder)
+
+Kein neuer Doc-Text. Doc Verhandlungen zwischen Parteien, Trennung, Zeile mit Fraktion, „wenn ein Mitglied in eine Koalition will, die der Partner blockiert“, also kann jedes Mitglied einer gemeinsamen Fraktion eine Koalition blockieren. Die Sondierung rechnete das schon (vtest.sondierung mit --mitglieder, vtest.mark_ok bei Minderheiten), Nachverhandlung und Erweiterung rechneten nur mit dem Kopf der Liste. Jetzt rechnet dort jedes weitere Mitglied mit seinen eigenen Daten (vtest.als_mitglied). Ein alter Partner, bei dem ein Mitglied unter −15 liegt, verhindert die Option wie der Kopf selbst, ein neuer Partner kommt nur, wenn jedes Mitglied ja sagt (Ja-Grenze seines Chefs).
+
+Warum. Großlauf 2, in allen drei Fällen mit der Vereinten Liste (385 Erweiterung um die Vereinte Liste mit Kulanu und YB in einer Liste, 536 und 572 mit Kulanu und YB bzw. Kulanu und Likud) saß YB oder der Likud nur als Mitglied einer Liste mit dem Kopf Kulanu in der Regierung. Code kern/koalition.py (nachverhandlung, NV_MITGLIEDER, _mitgl_summen).

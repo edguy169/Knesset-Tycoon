@@ -764,6 +764,17 @@ ERW_SITZE = float(os.environ.get("KT_ERW_SITZE", "6"))   # (S) Entscheidung CN, 
 _DBG_ERW = bool(os.environ.get("KT_DBG_ERW"))
 ERW_VERGLEICH = "erw_vergleich" not in os.environ.get("KT_AUS", "").split(",")   # 310
 NV_VERGLEICH = "nv_vergleich" not in os.environ.get("KT_AUS", "").split(",")   # 304 (FAN 1), Standard seit Bericht v38, KT_AUS=nv_vergleich für den alten Stand
+NV_MITGLIEDER = "nv_mitglieder" not in os.environ.get("KT_AUS", "").split(",")   # 312
+def _mitgl_summen(V, f, kopf, c, halter, gesetz):
+    """312. Summen der weiteren Mitglieder einer gemeinsamen Fraktion, je mit den Daten des Mitglieds (vtest.als_mitglied)."""
+    out = []
+    for p_ in (V.MITGLIEDER.get(f) or [])[1:]:
+        if p_ not in V.D["CHEFS"]: continue
+        try:
+            with V.als_mitglied(f, p_): out.append((p_, V.summe(f, kopf, c, halter, gesetz)[0]))
+        except Exception: pass
+    return out
+
 def nachverhandlung(s, erweitern=False, ohne=None):
     """v338 (Abweichung 31, Doc Nachverhandlung) Hat die Koalition zu wenig Sitze, verhandelt der Ministerpräsident für die ganze
     Koalition mit Parteien außerhalb. Optionen sind die Koalition plus so wenige Parteien wie nötig, höchstens eine überzählig.
@@ -843,6 +854,12 @@ def nachverhandlung(s, erweitern=False, ohne=None):
                         if all(V.summe(q, kopf, c, halter, (neu[0], g_))[0] >= -15 for q in koal[1:]): gesetz = (neu[0], g_); break
                     alt_ok = gesetz is not None or all(V.summe(q, kopf, c, halter, None)[0] >= -15 for q in koal[1:])
                 else: alt_ok = all(V.summe(q, kopf, c, halter, None)[0] >= -15 for q in koal[1:])
+                # 312 (Folgeauftrag zu v40, Punkt 6 b, Berichtigung). Die Sondierung rechnet jede Partei einer gemeinsamen Fraktion
+                # einzeln (--mitglieder, mark_ok), Nachverhandlung und Erweiterung rechneten nur mit dem Kopf der Liste. Doc Trennung,
+                # ein Mitglied kann eine Koalition blockieren. Jetzt rechnet auch hier jedes Mitglied seine Summe neu, unter −15 keine
+                # Option. Schalter KT_AUS=nv_mitglieder
+                if alt_ok and NV_MITGLIEDER:
+                    alt_ok = all(sp_ >= -15 for q in koal[1:] for _, sp_ in _mitgl_summen(V, q, kopf, c, halter, None))
                 if not alt_ok: continue
                 own = V.summe(kopf, kopf, c, halter, gesetz)[0]
                 # 304 (FAN 1, Entscheidung von Pascal vom 13. Dezember 2026, Änderung am Doc, Schalter KT_AUS=nv_vergleich). Eine Minderheitsregierung mit Tolerierer
@@ -881,6 +898,9 @@ def nachverhandlung(s, erweitern=False, ohne=None):
     _erw_w = V.MINDERHEIT_KOSTEN * min(ERW_SITZE, sum(sz[x] for x in neu)) if (erweitern and ks <= 62 and "erw_wert" not in _MIb_aus()) else 0.0
     ok = True
     for f in neu:
+        # 312, jedes Mitglied einer gemeinsamen Fraktion, die neu dazukommt, muss selbst ja sagen (Ja-Grenze seines Chefs)
+        if NV_MITGLIEDER and any(sp_ < (5 if (V.D["CHEFS"].get(p_) or {}).get("typ") == "Strippenzieher" else 0) for p_, sp_ in _mitgl_summen(V, f, kopf, c, halter, gesetz)):
+            ok = False; continue
         v = sums[f] + hv(f); ja = 5 if V.CH[f]["typ"] == "Strippenzieher" else 0
         if v >= ja: continue
         if v >= ja - 15 and pool:   # Gegenangebot, ein weiteres Ressort aus derselben Reihenfolge
