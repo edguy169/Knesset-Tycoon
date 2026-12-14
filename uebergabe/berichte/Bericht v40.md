@@ -8,7 +8,7 @@
 | --- | --- |
 | Auftrag | Folgeauftrag zu Bericht v38 (nur das Absurde, kein Band, keine neuen Mechanismen). Nachtrag 1 zu v37 ist in Bericht v39 erledigt |
 | Werkzeuge | wie Bericht v38. Neu, lauf.py schreibt buendnis_log (je Anschluss und Fusion Lager und Abstand zum Zeitpunkt), kern/buendnis.py gibt mit KT_DBG_ANSCHL=1 je geprüftem Paar Summe, Lager, Gespräch und Abstand aus (nur Ausgabe) |
-| Nächste Nummer | doc_aenderungen 312, Fragen ab FAR, Problemliste ab 89 |
+| Nächste Nummer | doc_aenderungen 312, Fragen ab FAR, Problemliste ab 92 |
 
 ## Schritt 1, FAO 1 im Standard
 
@@ -42,7 +42,7 @@ Schwäche des Likud. Ja, sie ist die Ursache. Ohne Not an der Hürde gibt es kei
 | Nr | Was | Art |
 | --- | --- | --- |
 | 309 | Anschluss und Fusion nur nach einem Gespräch nach der Regel der Not an der Hürde (Fenster 50 je Kernachse, über 50 auf einer Achse, die für beide Kernachse ist, kein Gespräch) | Berichtigung nach dem Doc, Standard, KT_AUS=anschluss_gespraech |
-| FAR | auch das Lager wie bei Listen in Not („nur innerhalb eines Lagers“) für Anschluss und Fusion | Frage, siehe unten |
+| kein Lager | das Lager wie bei Listen in Not („nur innerhalb eines Lagers“) habe ich nicht übernommen. Es steht im Doc nur für Listen, und in allen vier Fällen sagten beide Lagerbegriffe gleiches Lager, es hätte nichts verhindert | keine Frage nötig, die Messung ist ohne Fall |
 
 ## Schritt 3, Erweiterung und Bildung einer Minderheit
 
@@ -57,6 +57,29 @@ Die Läufe 166, 202, 12 und 211 des Großlaufs lassen sich hier nicht nachrechne
 | Ja-Grenze für aufgedeckte Partner (FAO 1) | entfällt | fehlte, galt nur bei den Mehrheitsoptionen. Berichtigt in 311 |
 
 Mit 310 liegen in Lauf 1 Vereinte Liste, Zionistische Union und Meretz bei −80,6, −76,5 und −22,6, Yisrael Beiteinu bei +13,5, die Erweiterung um YB kommt im April 2016 (echt Mai 2016). Für die Bildung einer Minderheit mit der Vereinten Liste als Partner von Bennett, Likud oder YB habe ich keine fehlende Prüfung gefunden. Dort entscheidet allein die Summe der Partner (Ärger, Beziehungswert durch 5, Inhalte). Ob das die Fälle 202 und 12 erklärt, zeigt erst die Messung (Prüfpunkt) und Großlauf 2.
+
+## Schritt 2 d und 3 c, Gegenproben (v443, v444, Standard mit 308 bis 311)
+
+| Gegenprobe | v443 (Startwerte 0) | v444 (Startwerte 100) | Ergebnis |
+| --- | --- | --- | --- |
+| Kulanu schließt sich weiter dem Likud an | 5 | 9 | ok |
+| kleine Parteien gehen weiter in verwandten auf | 68 Anschlüsse (YB zum Likud 12, Kulanu zum Likud 5, Partei Gantz zu Kulanu 4, Awoda zu Yesh Atid 3, Meretz zur Awoda 2) | 63 (YB zum Likud 13, Kulanu zum Likud 9, Partei Gantz zur Awoda 3) | ok, v439 90 und v440 76 |
+| Likud nie außerhalb des rechten Lagers | 0 (nur Kulanu) | 0 (Tkuma, Partei Netanyahu) | ok |
+| YB nie in einer religiösen Partei | 0 | 0 | ok |
+| Ra'am allein als Partner bleibt möglich | 0 | 0 | Weg unverändert. Ra'am kam im Großlauf in allen 6 Läufen über die Bildung einer Regierung in die Regierung, die 309 bis 311 nicht berühren (311 nur Optionen mit Tolerierern). Ra'am tritt hier 2021 nur in 2 und 3 Läufen allein an, vorher (v431) 2 Läufe als Partner |
+| Band nicht schlechter | 8 (v439 9) | 11 (v440 9) | zusammen 19 gegen 18. Die Mitten sind gleich (Likud 2021 22,0 und 21,4, 2022 20,5 und 21,5, rechts 2022 58,0 und 55,0), neu außerhalb in v444 sind Likud 2021 und 2022 und rechts 2022 am 90 %-Quantil (29,0, 31,0, 63,0 gegen echt 30, 32, 64). Das untere Quantil des Likud steigt (2022 10,6 und 13,1 gegen 7,5 und 12,8), weil er sich nicht mehr anderen Parteien anschließt |
+| feste Tests | grün (12) | | ok |
+
+## Schritt 5, Abschlussmessung
+
+| Messung | Band außerhalb | Prüfpunkte Absurdes | Minderheiten (Auskunft) | Wahlen je Lauf | Dauer, Rechenzeit je Lauf |
+| --- | --- | --- | --- | --- | --- |
+| v443, Startwerte 0 | 8 | ok (alle 7 bei 0) | 76 Regierungen mit Tolerierer, über 2 Jahre 4, längste 1456 Tage | 6,11 | 1856 s (mit festen Tests nebenher), 90,1 s |
+| v444, Startwerte 100 | 11 | ok (alle 7 bei 0) | 63, Mitte 238 Tage, über 1 Jahr 38 %, über 2 Jahre 14 %, längste 1771 Tage (Lauf 15) | 6,44 | 1692 s, 90,7 s |
+
+Die Abschlussmessung ist grün nach Punkt 4 b, alle Prüfpunkte sind in beiden Sätzen ok. Außerhalb des Bands bleiben dieselben Werte wie im Großlauf (Likud 2019a bis 2022, arabisch 2019a bis 2026, Mittepartei), in v444 dazu rechts 2022, in v443 Wahlen 2019 bis 2022 (9 Läufe mit einer Wahl).
+
+Auskunft. Yisrael Beiteinu geht weiter oft im Likud auf (v443 12, v444 13 von 36 Läufen, Großlauf 69 Fälle), echt trat YB seit 1999 immer an, 2013 als gemeinsame Liste mit dem Likud. Das ist kein Prüfpunkt, steht als Problemliste 91.
 
 ## Schritt 4 a, Prüfpunkte Absurdes (parallel)
 

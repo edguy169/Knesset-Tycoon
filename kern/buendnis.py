@@ -77,7 +77,6 @@ _DBG_B = bool(__import__("os").environ.get("KT_DBG_BUEND"))
 _DBG_A = bool(__import__("os").environ.get("KT_DBG_ANSCHL"))
 _VORPRUEF = "buendnis_vorpruefung" not in (__import__("os").environ.get("KT_AUS") or "").split(",")
 VORPRUEF_MARGE = 30.0
-ANSCHLUSS_LAGER = "anschluss_lager" in (__import__("os").environ.get("KT_AN") or "").split(",")   # Frage FAR
 GESPRAECH_NOT = "anschluss_gespraech" not in (__import__("os").environ.get("KT_AUS") or "").split(",")   # 309
 def pruefen(s):
     """Alle 4 Wochen. Wer an Bedeutung verloren hat, sucht den Anschluss an eine größere Partei, verlieren beide, fusionieren sie.
@@ -113,8 +112,6 @@ def pruefen(s):
             # beide Kernachse ist, höchstens 50 Abstand ohne Bindeglied (Zeile Nähe, 60). Beides galt nur beim Ereignis Listen. Ohne
             # Gespräch kein Angebot und kein verdeckter Wert. Schalter KT_AUS=anschluss_gespraech
             if GESPRAECH_NOT and (B.konflikt([p, q]) or not B.redet(p, q, B.NOT_FENSTER)): continue
-            # Frage FAR (Vorschlag, Standard aus, KT_AN=anschluss_lager). Wie Listen in Not nur innerhalb eines politischen Lagers (200, pol_gleich)
-            if ANSCHLUSS_LAGER and not B.pol_gleich(p, q): continue
             s.verdeckt_paar = getattr(s, "verdeckt_paar", {}); k = tuple(sorted((p, q)))
             if k not in s.verdeckt_paar: s.verdeckt_paar[k] = 0.5 * (s.zufall.uniform(-10, 10) + s.zufall.uniform(-10, 10))
             hv = s.verdeckt_paar[k]   # verdeckter Wert je Paar, einmal gezogen (Doc Wissen und Zufall)
