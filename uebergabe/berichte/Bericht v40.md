@@ -1,6 +1,6 @@
 # Bericht v40 (14. Dezember 2026, Folgeauftrag zu Bericht v38, nach Großlauf 1, wird nach jedem Schritt fortgeschrieben)
 
-**Stand für den Großlauf.** folgt nach der Abschlussmessung.
+**Stand für den Großlauf.** Commit d0e656e auf fable (Spielcode wie gemessen in v443 und v444). Standard an sind 297, 299, 300, 301, 303, 304, 306, 307, 308 (FAO 1), 309, 310, 311, abschaltbar mit KT_AUS. Aus und nur mit KT_AN wählbar sind reg_chance, enthaltung_traegt (FAO 2, nein), kandidat_junior (FAP, nein), yaalon_chance, kleine_ministerien, klein_relativ. Großlauf 2 braucht keinen Schalter mehr (FAO 1 ist Standard, KT_AN bleibt leer). Dauer v443 1856 s (mit festen Tests nebenher) und v444 1692 s für je 36 Läufe auf zwei Prozessen, Rechenzeit je Lauf 90,1 und 90,7 s, also wie Großlauf 1 (dort 73.304 s Rechenzeit für 300 Läufe, etwa 244 s je Lauf auf Pascals Rechner bei 12 Prozessen). Ab hier keine Änderung am Spiel bis zum Ergebnis von Großlauf 2.
 
 ## Für den Nachfolger
 
