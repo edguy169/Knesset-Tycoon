@@ -172,7 +172,10 @@ for lauf, r in zip(LAUF, R):
         if a == "Likud" and art == "schließt sich":
             _aus_likud[b] += 1
             e = log.get((d, a, b))
-            aussen = (e[5] is False) if e is not None and e[5] is not None else (b in _NICHT_RECHTS)
+            # bekannte Parteien nach der Liste (Befund Großlauf 1), neue Parteien nach dem politischen Lager im Protokoll
+            if any(b == x or b.startswith(x + " ") for x in _NICHT_RECHTS): aussen = True
+            elif e is not None and e[5] is not None and not any(b.startswith(x) for x in ("Kulanu", "Jüdisches Heim", "Tkuma", "Otzma", "Yachad", "Shas", "UTJ", "Yisrael Beiteinu", "Partei Bennett", "Partei Regev", "Partei Netanyahu", "Partei Sa'ar")): aussen = e[5] is False
+            else: aussen = False
             if e is None and b.startswith("Partei ") and b not in _NICHT_RECHTS: _unbek.append((lauf, d, b))
             if aussen: _fall[_k2[0]].append((lauf, d))
         if "Yisrael Beiteinu" in (a, b) and (a in _RELIGIOES or b in _RELIGIOES): _fall[_k2[1]].append((lauf, d))

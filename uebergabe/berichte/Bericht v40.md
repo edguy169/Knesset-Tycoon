@@ -8,7 +8,7 @@
 | --- | --- |
 | Auftrag | Folgeauftrag zu Bericht v38 (nur das Absurde, kein Band, keine neuen Mechanismen). Nachtrag 1 zu v37 ist in Bericht v39 erledigt |
 | Werkzeuge | wie Bericht v38. Neu, lauf.py schreibt buendnis_log (je Anschluss und Fusion Lager und Abstand zum Zeitpunkt), kern/buendnis.py gibt mit KT_DBG_ANSCHL=1 je geprüftem Paar Summe, Lager, Gespräch und Abstand aus (nur Ausgabe) |
-| Nächste Nummer | doc_aenderungen 309, Fragen ab FAR, Problemliste ab 89 |
+| Nächste Nummer | doc_aenderungen 312, Fragen ab FAR, Problemliste ab 89 |
 
 ## Schritt 1, FAO 1 im Standard
 
@@ -17,6 +17,46 @@
 ## Befund, Großlauf 1 lässt sich hier nicht genau nachrechnen
 
 Derselbe Commit da57595 mit KT_AN=aufgedeckt_ja und PYTHONHASHSEED=0 gibt hier (Linux, Python 3.13.18 und 3.14.6, numpy 2.5) die Wahl 2015 gleich, die erste Wahl ab 2019 schon anders (Lauf 41 und 6 ab November 2019, Lauf 28 ab Juni 2020). Auch PYTHONUTF8=1 wie im Starter ändert nichts. Die Läufe sind auf demselben Rechner bitgleich, über Betriebssysteme hinweg nicht, vermutlich wegen kleiner Unterschiede in den mathematischen Funktionen, die der chaotische Verlauf vergrößert. Für die Zerlegung nehme ich deshalb gleichartige Fälle aus meinen eigenen Messungen (v439, v440), die hier genau nachrechenbar sind.
+
+## Schritt 2, Anschluss an eine andere Partei
+
+### b. Zerlegung (Werkzeug KT_DBG_ANSCHL, Summe a der kleineren, b der größeren Partei, ja ab 0, Gegenangebot von −15 bis 0)
+
+| Fall | Auslöser | a, b | Eigenständigkeit | Lager nach Wählermischung, politisch | Gespräch nach Doc (Fenster 50 je Kernachse, Bindeglied) | Weg |
+| --- | --- | --- | --- | --- | --- | --- |
+| v440 Lauf 12, YB zum Jüdischen Heim, Dezember 2019 | YB 3,84 %, Chance zu scheitern 30 % | −14,7 und 8,5 | 44,5 | 0,24, beide Lager 0 | nein, Religion 120 auseinander (Gewichte 3 und 2) | Gegenangebot, das Heim gibt 10 mal Ämtergewicht ab, YB kommt über 0. Mit dem Likud lag YB bei −6,9 und 8,0, gewählt wird nach der vollen Summe |
+| v439 Lauf 29, YB zu Tkuma, Oktober 2020 | YB 0,71 %, Chance zu scheitern 97 % | −13,7 und 10,1 | 36,3 | 0,03, beide Lager 1 | nein, Religion 145 auseinander, für beide Kernachse, ohne Bindeglied | Gegenangebot |
+| v440 Lauf 25, Likud zu Yesh Atid, Oktober 2026 | Likud 1,82 %, Chance zu scheitern 68 % | −4,0 und 5,1 | 41,7 | 0,26, beide Lager 0 | nein, Sicherheit 61 auseinander (Gewichte 3 und 2) | Gegenangebot. Awoda lag ebenso im Bereich (−7,4 und 11,9), ebenfalls ohne Gespräch nach Doc |
+| v440 Lauf 27, Likud zu Partei Gantz, Dezember 2026 | Likud 8,38 %, Chance zu scheitern 16 % | −14,8 und 43,2 | 13,8 | 0,08, beide Lager 0 | ja, auf den Kernachsen Sicherheit 39 und Nation 30 auseinander | Gegenangebot, bleibt auch mit 309 möglich |
+
+Was den Anschluss auslöst. Immer der Bedeutungsverlust mit Not an der Hürde (Doc Befund 115). Der Wert der Sitze dominiert, weil der drohende Verlust an der Hürde doppelt zählt. Die Inhalte zählen gegen das Alleinbleiben nur als Kosten und sind auf −20 begrenzt (doppelt beim Anschluss), das Lager nur mit −10 (Doc, Nähe macht billiger, aber nicht lohnend). Beziehungswert und Groll habe ich nicht einzeln zerlegt, die Ausgabe fasst sie mit dem Lager zusammen. Am Ende entscheidet das Gegenangebot, die größere Partei will und gibt nach, die kleinere kommt von knapp unter −15 über 0.
+
+Lager. Beide Lagerbegriffe des Spiels halten den Likud und Yesh Atid, Awoda oder die Partei Gantz in diesen Fällen im selben Lager. Nach der Wählermischung ist das Verhältnis positiv (0,08 bis 0,26), politisch (198) führen die Partei des Ministerpräsidenten und die stärkste Partei außerhalb seiner Koalition die Lager, ein Likud mit 2 bis 8 % ordnet sich nach seinen Positionen dem näheren zu. Ein festes rechtes Lager kennt das Spiel nicht.
+
+Steht das so im Doc. Der Auslöser ja. Die Prüfung des Gesprächs gilt im Code nur beim Ereignis Listen, das Doc verlangt sie in der Not an der Hürde, und der Bedeutungsverlust setzt diese Not voraus. Das ist die Abweichung, berichtigt in 309.
+
+Schwäche des Likud. Ja, sie ist die Ursache. Ohne Not an der Hürde gibt es keinen Anschluss. In den 15 Läufen des Großlaufs mit einem Anschluss des Likud außerhalb des rechten Lagers hatte der Likud bei der Wahl davor in 10 Läufen 5 bis 15 Sitze, in 8 Läufen hatten sich vorher Parteien vom Likud abgespalten (Partei Netanyahu, Regev, Barkat und andere), in zwei Läufen (121, 127) brach er nach 27 und 34 Sitzen in den Umfragen ein. Das ist Problemliste 67 und 79 (Abspaltungen, fehlende Bündelung), kein Fehler im Anschluss selbst.
+
+### c. Berichtigung und Frage
+
+| Nr | Was | Art |
+| --- | --- | --- |
+| 309 | Anschluss und Fusion nur nach einem Gespräch nach der Regel der Not an der Hürde (Fenster 50 je Kernachse, über 50 auf einer Achse, die für beide Kernachse ist, kein Gespräch) | Berichtigung nach dem Doc, Standard, KT_AUS=anschluss_gespraech |
+| FAR | auch das Lager wie bei Listen in Not („nur innerhalb eines Lagers“) für Anschluss und Fusion | Frage, siehe unten |
+
+## Schritt 3, Erweiterung und Bildung einer Minderheit
+
+Die Läufe 166, 202, 12 und 211 des Großlaufs lassen sich hier nicht nachrechnen (siehe Befund oben). In meinen Messungen seit v431 (8 mal 36 Läufe) gibt es die Vereinte Liste mit Likud, JH, Bennett oder YB nur einmal (v434 Lauf 35, über die Nachverhandlung). Geprüft habe ich deshalb die Wege im Code gegen die Nachverhandlung.
+
+| Prüfung der Nachverhandlung | Erweiterung | Bildung einer Minderheit |
+| --- | --- | --- |
+| Vergleich mit der Alternative (304, FAN 1) | fehlte. Die Alternative ist das Weiterregieren, gezählt hat jede Summe über 0. Lauf 1, Oktober 2015, der Likud bewertete die Erweiterung um die Vereinte Liste mit 36,2 gegen 116,8 für das Weiterregieren. Berichtigt in 310 | vorhanden, die Alternative ist die Neuwahl (0), wie in der Bildung jeder Regierung |
+| alte Partner rechnen ihre Summe mit dem Neuen, unter −15 keine Option | vorhanden (dasselbe Verfahren) | strenger, jeder Partner muss ja sagen, jeder Tolerierer auch (Entscheidung V) |
+| Ärger der Wähler in der Summe | vorhanden (summe mit allen Partnern) | vorhanden, Tolerierer zählen halb (tolq) |
+| Liste als Ganzes (297) | vorhanden (aerger_sitze) | vorhanden |
+| Ja-Grenze für aufgedeckte Partner (FAO 1) | entfällt | fehlte, galt nur bei den Mehrheitsoptionen. Berichtigt in 311 |
+
+Mit 310 liegen in Lauf 1 Vereinte Liste, Zionistische Union und Meretz bei −80,6, −76,5 und −22,6, Yisrael Beiteinu bei +13,5, die Erweiterung um YB kommt im April 2016 (echt Mai 2016). Für die Bildung einer Minderheit mit der Vereinten Liste als Partner von Bennett, Likud oder YB habe ich keine fehlende Prüfung gefunden. Dort entscheidet allein die Summe der Partner (Ärger, Beziehungswert durch 5, Inhalte). Ob das die Fälle 202 und 12 erklärt, zeigt erst die Messung (Prüfpunkt) und Großlauf 2.
 
 ## Schritt 4 a, Prüfpunkte Absurdes (parallel)
 
