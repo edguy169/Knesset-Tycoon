@@ -9,7 +9,7 @@
 | Auftrag | Folgeauftrag zu Bericht v40, Yisrael Beiteinu und der Rest des Absurden. Kein Band, keine neuen Mechanismen außer Berichtigungen und Vorschlägen hinter Schaltern |
 | Werkzeuge | wie Bericht v40. Neu, lauf.py schreibt milieu_stimmen (Stimmen je Milieu bei jeder Wahl), kern/buendnis.py gibt mit KT_DBG_NOT=Partei je Prüfung Umfrage, BEWEG_P, Unsicherheit und Chance zu scheitern aus (nur Ausgabe), Werkzeug yb_zerlegung.py |
 | Fälle | Großlauf 2 lässt sich hier nicht nachrechnen (Windows gegen Linux, Problemliste 90). Zerlegt habe ich gleichartige Fälle aus v443 und v444 (Standard d0e656e), die hier genau nachrechenbar sind |
-| Nächste Nummer | doc_aenderungen 312, Fragen ab FAR, Problemliste ab 92 |
+| Nächste Nummer | doc_aenderungen 318, Fragen ab FBA, Problemliste ab 95 |
 
 ## Abschnitt 1, YB geht in anderen Parteien auf
 
@@ -136,6 +136,62 @@ FAW neu gefasst. Zwei Wege, beide hinter Schaltern, gemessen.
 
 Bewertung. FAW 2 ist die allgemeinere Regel, sie bringt aber nach der Spur allein nichts, weil der Machtkampf hält. FAW 1 trifft die Entscheidung, umgeht dafür den Machtkampf und schon im Januar 2015 (YB liegt dann schon in der Not). Das ist nah an einer Sonderregel, wie du schreibst. Sauberer wäre die Doc-Frage, ob in einer Personenpartei der Chef die Zielmilieus setzt (Doc Parteitypen) statt der Mitglieder. Dann bliebe für YB noch der Anteil (prinzipientreu nimmt nur +1 und +2) und die Spanne (−70 gegen −60).
 
+## Abschnitt 8, Nachtrag 3, Entscheidungen von Pascal (14. Dezember 2026, abends)
+
+FAW 1 und FAW 2 sind erledigt durch 315 und 314. Die Schalter personen_not und richtung_toleranz bleiben nur für die Messreihe (v456 bis v463).
+
+| Punkt | Gebaut | Eintrag, Schalter |
+| --- | --- | --- |
+| 1 Personenpartei, Chef bestimmt die Richtung | Geprüft, wo der Machtkampf der Mitglieder heute die Richtung einer Personenpartei bestimmt. Zwei Stellen, parteien.richtung (Konto aus Druck und Gegendruck) und parteien.programmwechsel (Tausch nach Fusion und Chefwechsel, bei Personenparteien ausdrücklich). haltung_aendern ist kein Machtkampf der Mitglieder, sondern die Haltung der Partei zu Themen, bleibt. Mit Schalter gilt in der Personenpartei sofort der Wunsch des Chefs nach seinem Typ, programmwechsel entfällt. Abspaltung und Groll der Gruppen beim Aufgeben eines Milieus bleiben | 315, KT_AN=personen_chef |
+| 2 Antiklerikaler Flügel | Flügel mit Bereich wie 173, Religion −80 bis −60, sonst wie das Milieu, Bindung des Hauptflügels. Ein Chef liegt im Milieu, wenn er im Bereich eines Flügels liegt (parteien._passt). Säkulares Zentrum und Russischsprachige brauchen ihn nicht (Spannen −100 bis −40 und −90 bis −25 decken −70 und −65) | 314, KT_AN=sek_antiklerikal, Anteil KT_SEK_ANTI |
+| 3 Verhindern wird belohnt | Drohung im Doc nur für Kerninteressen, die Erweiterung auf Lebenslagen gilt für die Gutschrift (Anteil der Lebenslage im Milieu), damit zählt Wehrdienst bei den Soldaten (313). Anlässe, Regierung ablehnen, Austritt, Neuwahl, Abstimmung, Kabinett. Sichtbarkeit nach Typ, Groll 5 beim Öffentlichmachen | 316, KT_AN=verhindern |
+| 4 Fall Lauf 0, November 2019 | siehe unten | Frage FAX, KT_AN=prio_gegen |
+| 5 Bildschirme | Abstimmung bis Erweiterung Knopf „Öffentlich machen“ mit Vorschau, Meldung in Nachrichten und Zeitung, Milieus mit der Zeile Antiklerikale Rechte 7 %, Parteizentrale mit Hinweis | 317 |
+
+### Anteil des antiklerikalen Flügels (Startwahl 2015, Lauf 0, Anteile in der Säkularen Peripherie in %)
+
+Quellen geben nur den Rahmen (IDI Wahlstudie 1/2019, säkulare Juden 25 % rechts, 20 % Mitte-rechts, Rafi Smith bei Hiddush 2019, säkulare Rechte 10 bis 15 % aller Stimmen, IDI 79 % der Säkularen für den Wehrdienst der Ultraorthodoxen). Für den Teil bei Religion −60 und darunter gibt es keine Zahl, deshalb an YB 17 % geeicht.
+
+| Anteil | YB | Likud | Yesh Atid | Kulanu | ZU | YB bei den Russischsprachigen |
+| --- | --- | --- | --- | --- | --- | --- |
+| ohne Flügel | 15,7 | 31,2 | 7,5 | 13,3 | 31,4 | 28,0 |
+| 4 % | 16,5 | 30,3 | 7,7 | 13,3 | 31,4 | 27,4 |
+| 7 % (Standard des Schalters) | 16,9 | 29,6 | 7,7 | 13,4 | 31,5 | 27,2 |
+| 10 % | 17,6 | 28,7 | 7,8 | 13,5 | 31,5 | 26,8 |
+| 15 % | 18,7 | 27,3 | 8,0 | 13,6 | 31,6 | 26,2 |
+
+Sitze 2015 sind in jeder Fassung gleich (der Ausgangswert eicht auf die Sitze), Block 62. Der Likud verliert in der Peripherie 1,6 Punkte, gewinnt sie bei den Russischsprachigen. Shas hat in der Peripherie im Modell keine Stimmen. Gegenprobe „Likud in der Peripherie nicht schlechter“ hält damit nicht ganz (Frage FAY).
+
+### Fall Lauf 0, November 2019 (Spur mit FAV, Stand s431, KT_DBG_FORM und Ausgabe der Summe des Mitglieds)
+
+YB sitzt auf einer Liste mit Kulanu, Kopf der Fraktion ist Kulanu. Antworten in der Bildung gibt der Kopf (Summe 177,9 und 166,4), YB rechnet nur in der Sondierung als Mitglied mit (vtest.sondierung, --mitglieder).
+
+| Teil der Summe von YB als Mitglied (Option Likud, Shas, Kulanu+YB, UTJ+Yachad, Tkuma+JH+Otzma) | Wert |
+| --- | --- |
+| Summe, Grenze prinzipientreu | +16,6, Grenze −15, also ja |
+| Regierungswille (Personen 0, Volkstribun −10, Lager +10) | 0 |
+| Groll Lieberman gegen Netanyahu (42,2, rote Linie erst ab 60) | −10,6 |
+| Partner mit Beziehungswert unter 0 (UTJ −28,4) | −5,7 |
+| Ärger der Wähler (1,49 Sitze, Stimmengewicht 2) | −14,9 |
+| Programm je Ressort | +5,7 |
+| Ressorts der Fraktion (Finanzen, Bau, Bildung) und Beziehung zum Likud | Rest, positiv |
+| Wehrdienst (erste Priorität von YB, erste von UTJ, zweite von Shas) | 0 |
+
+| Prüfung | Ergebnis |
+| --- | --- |
+| Priorität | Wehrdienst ist die erste Priorität von YB. Im Doc zählt die Priorität eines Partners gegen die eigene Seite nur als „Kerninteresse verletzt (nur Klientelparteien)“, YB ist Personenpartei. Doc-gemäß, keine Abweichung |
+| Gesetz im Vertrag | Koalitionsgesetz der Fraktion ist Zuweisungen an die Städte (Kulanu). Für YB zählt dabei nichts |
+| Rote Linie | Groll 42,2, unter 60 |
+| Volkstribun will Gesetz statt Ressort | im Doc nur als doppelter Bonus für das eigene Koalitionsgesetz, kein Abzug, wenn es fehlt |
+| Ärger der eigenen Wähler | zählt (−14,9), reicht nicht |
+| Abweichung im Code | vtest.als_mitglied tauscht Daten, Chef, Wunschressorts und Beziehungen, aber nicht die Prioritäten. Im Standard ohne Wirkung (PRIO der eigenen Fraktion wird für sie nicht gelesen), mit FAX nötig, dort gebaut |
+
+Vorschlag FAX (KT_AN=prio_gegen). Die wichtigste eigene Priorität gegen die Prioritäten der Partner für alle Typen, wie der Abzug für Kerninteressen der Klientelparteien. Je Priorität eines Partners mit Gegenhaltung, bei seiner wichtigsten −30, sonst −10, mal Inhaltegewicht, ein Mitglied rechnet mit seinen eigenen Prioritäten. Spur Lauf 0 mit FAV und FAX, die Regierung im November 2019 ist Likud, Kulanu+YB, Shas, Tkuma+JH+Otzma ohne UTJ (UTJ −30, Shas −10, YB kommt mit Shas noch über −15). Gemessen in v471.
+
+### Spur Lieberman 2019 mit FAV, 1, 2, 3 (Lauf 0, Stand s436, bis März 2020)
+
+Mit allen drei Schaltern und FAT läuft Lauf 0 anders. Lieberman nimmt die Säkulare Peripherie schon im Januar 2015 als Zielmilieu (Entscheidung des Chefs, im Bereich des antiklerikalen Flügels). 2019 gibt es nur eine Wahl (November), der Likud tritt mit YB auf einer Liste an (Likud+YB 23 Sitze). Eine Ablehnung einer Regierung mit Shas und UTJ durch YB kommt in dieser Spur nicht vor, die Frage „gewinnt YB in der Peripherie, wenn es ablehnt“ beantworten die Meldungen „verhindert“ in der Messreihe (v467 bis v469, Auswertung in der Abschlussmessung).
+
 ## Fragen
 
 | Nr | Frage | Worum es im Spiel geht | Vorschlag | Schalter, Messung |
@@ -145,6 +201,9 @@ Bewertung. FAW 2 ist die allgemeinere Regel, sie bringt aber nach der Spur allei
 | FAV | Ist Lieberman Volkstribun statt Strippenzieher? | Startdaten Strippenzieher, die Tabelle der Typen nennt „Lieberman 2018“ als Vorbild des Volkstribuns. Folgen, Eigenständigkeit 1,5, er zieht die Partei zu neuen Milieus, will lieber das Gesetz als ein Ressort | nach der Messung | KT_AN=lieberman_volkstribun, v451 |
 | FAT | Not erst ab 20 % Chance zu scheitern? | Befund 115 meinte etwa 4,3 %, mit der Unsicherheit aus zwei Teilen liegen 10 % heute bei etwa 4,65 % | ja | KT_AN=not_20, v452 |
 | FAU | Weniger Bewegung bei fester Bindung? | wirkt nur auf BEWEG_P, bei YB klein, dämpft aber den Trend wie in v444 Lauf 17 | nur zusammen mit FAT | KT_AN=not_bindung, v453 |
-| FAW | Setzt in einer Personenpartei der Chef die Zielmilieus (Doc Parteitypen) statt des Machtkampfs der Mitglieder, und wie weit darf er dabei außerhalb einer Spanne liegen? | Neu gefasst in Abschnitt 7. Zwei Wege, FAW 1 (in der Not wie ein pragmatischer, ohne Machtkampf) und FAW 2 (10 Punkte Toleranz für den, der zieht) | nach der Messung | KT_AN=personen_not (v456, v457, v458, v462, v463), KT_AN=richtung_toleranz (v461, v462, v463) |
+| FAW (erledigt durch 314 und 315) | Setzt in einer Personenpartei der Chef die Zielmilieus (Doc Parteitypen) statt des Machtkampfs der Mitglieder, und wie weit darf er dabei außerhalb einer Spanne liegen? | Neu gefasst in Abschnitt 7. Zwei Wege, FAW 1 (in der Not wie ein pragmatischer, ohne Machtkampf) und FAW 2 (10 Punkte Toleranz für den, der zieht) | nach der Messung | KT_AN=personen_not (v456, v457, v458, v462, v463), KT_AN=richtung_toleranz (v461, v462, v463) |
+| FAX | Zählt die eigene wichtigste Priorität gegen Partner mit Gegenhaltung bei allen Typen, nicht nur beim Kerninteresse der Klientelparteien? | Lieberman ging 2019 nicht mit Shas und UTJ, im Spiel zählt sein Wehrdienst in der Bildung gar nicht | ja, −30 bei der wichtigsten des Partners, sonst −10, mal Inhaltegewicht, Mitglieder mit eigenen Prioritäten | KT_AN=prio_gegen, v471 |
+| FAY | Darf der Likud in der Säkularen Peripherie 2015 durch den antiklerikalen Flügel 1,6 Punkte verlieren? | der Flügel nimmt YB-Wähler aus dem Hauptflügel, dort war der Likud Hauptpartei | ja, die Sitze bleiben, und es entspricht der Herkunft der YB-Wähler. Sonst Anteil 4 % (gemessen YB 16,5 %, Likud 30,3, also −0,9) | KT_SEK_ANTI |
+| FAZ | Erzeugt eine Drohung gegen eine Lebenslage auch Empörung wie bei Kerninteressen? | 316 nutzt die Drohung gegen Lebenslagen nur für die Gutschrift beim Verhindern | nein, erst nach eigener Messung, die Empörung ist an 2022 und 2026 geeicht | keiner |
 
 Alle Vorschläge zusammen v454, v455 (ohne FAW) und v457, v458 (mit FAW).
