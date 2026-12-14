@@ -380,6 +380,9 @@ def main(sw):
     res["ziel_tausch"] = [x[0] + " " + x[1] for x in s.chronik if "als Zielmilieu auf" in x[1]]
     # Ende von Parteien, Anschluss, Fusion, Verzicht gegen Zusage, Auflösung
     res["buendnis_log"] = buendnis_log
+    if os.environ.get("VERLAUF_CHRONIK"):   # nur Spur (Nachtrag 2 zu v40), ganze Chronik in eine Datei
+        with open(os.environ["VERLAUF_CHRONIK"], "w", encoding="utf-8") as _fc:
+            for _d, _x in s.chronik: _fc.write(f"{_d} {_x}\n")
     res["schicksal"] = [x[0] + " " + x[1] for x in s.chronik if "schließt sich" in x[1] or "fusioniert mit" in x[1] or "verzichtet auf die Wahl" in x[1] or "löst sich auf" in x[1]]
     res["okt7"] = messA; res["okt7_reihe"] = reiheA
     # Folgeauftrag zu v21, Punkte 3 und 5. Ärger über zu weiche Antworten, Ausschlüsse nach Paragraf 7A, Meldungen zu Einsätzen und Überfall

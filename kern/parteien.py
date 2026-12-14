@@ -165,6 +165,7 @@ def _passt(q, m):
 # Personenpartei wie ein pragmatischer, mit der Toleranz der Gründung durch Parteilose bei den Spannen (10 Punkte, kern/politiker.py
 # SPANNE_TOL). Er nimmt das Milieu mit dem größten erreichbaren Potenzial dazu, wenn im Typ Platz ist, sonst nichts. Kein Zurück binnen
 # der Sperre (8 Jahre)
+RICHTUNG_TOL = "richtung_toleranz" in (os.environ.get("KT_AN") or "").split(",")   # Frage FAW neu
 PERSONEN_NOT = "personen_not" in (os.environ.get("KT_AN") or "").split(",")
 def _personen_not(s):
     from . import politiker as PO, buendnis as BU, listenereignis as LE
@@ -234,6 +235,12 @@ def richtung(s, rnd):
                 # Shaked Ende 2018. Gegenprobe Marzel, Otzma hat keinen bekannten Traditionellen. Schalter KT_AUS=richtung_mitstreiter
                 def _passt2(m_):
                     if _passt(q, m_): return True
+                    # Frage FAW neu (Nachtrag 2 zu v40, Punkt 2, Vorschlag, Standard aus, KT_AN=richtung_toleranz). Wer zieht, darf selbst
+                    # wie sein Mitstreiter (148) und wie bei der Gründung durch Parteilose 10 Punkte außerhalb der Spanne liegen
+                    # (kern/politiker.py SPANNE_TOL). Lieberman liegt mit Religion −70 nur 10 außerhalb der Säkularen Peripherie
+                    if RICHTUNG_TOL:
+                        sp_t = W.M.D["spannen"].get(m_); gw_t = W.M.D["gewichte"].get(m_) or {}
+                        if sp_t and q.get("pos") and all(sp_t[ax][0] - PO.SPANNE_TOL <= q["pos"][ax] <= sp_t[ax][1] + PO.SPANNE_TOL for ax in "WRSFN" if gw_t.get(ax, 0) >= 20): return True
                     if "richtung_mitstreiter" in os.environ.get("KT_AUS", ""): return False
                     # mit der Toleranz der Gründung durch Parteilose (10 Punkte), die Spannen der Milieus wandern, Shaked (Religion −10)
                     # lag ab 2016 um 2 bis 3 Punkte außerhalb der Säkularen Peripherie (bis −12,9)

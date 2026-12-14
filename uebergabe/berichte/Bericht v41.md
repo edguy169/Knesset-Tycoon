@@ -107,6 +107,35 @@ Zerlegt in Abschnitt 3. Der Verlust in der Säkularen Peripherie ist der größt
 | Prüfer und 572 | zählt zu Recht. Ra'am+Hadash+Balad enthält Hadash und Balad, das ist nicht Ra'am allein. Der Prüfer zählt jede Liste mit Hadash, Balad, Ta'al oder der Vereinten Liste, Ra'am allein nicht. Der Likud als Mitglied von Kulanu+Likud zählt als Likud |
 | Ra'am allein | Weg unverändert, als Auskunft in der Auswertung |
 
+## Abschnitt 7, Nachtrag 2, Wehrdienst bei den Säkularen und FAW
+
+| Kanal | Im Doc | Im Code | Ergebnis |
+| --- | --- | --- | --- |
+| a. Lebenslage Soldaten und Reservisten | Tabelle der Gesetze, Zeile Wehrdienst für Ultraorthodoxe, Lebenslage Soldaten und Reservisten | fehlte. kern/land.py LL_GESETZE kannte bei den Soldaten nur Verteidigungsbudget, Ausgleich für Reservisten, Wehrdienstdauer | Abweichung, berichtigt in 313 (Standard, KT_AUS=ll_wehrdienst). Wirkung über die Laune (Teil Ergebnis, Säkulare Peripherie 12 % Soldaten, Russischsprachige 6 %). Die Laune trifft die Partei des Regierungschefs (milieus.LAUNE_WAHL), sie belohnt die fordernde Partei nicht direkt. Belohnt wird sie nur, wenn das Gesetz beschlossen wird und sie es eingebracht hat (ein Viertel der Freude zusätzlich, koalition.py) |
+| b. Achse und Thema | Wirkung, Wichtigkeit und Stimmung auf den Achsen. Gesetz auf Religion Richtung säkular und Nation | vorhanden. Die Säkulare Peripherie will die Pflicht (Haltung −1 schon über die Achsen, die Soldaten verstärken das). Ist das Gesetz Thema, zählt die Haltung der Partei mit dem Gewicht der Achse beim Milieu, Religion ist bei der Säkularen Peripherie Nebenachse (0,05), bei den Russischsprachigen seit 214 Randachse (0,02). Kerninteresse wären 0,1. Thema wird es über Urteile, PR und das Einbringen (Kerninteresse der Ultraorthodoxen), in Lauf 0 und 3 von 2015 bis 2020 sechs- und fünfmal | vorhanden, aber schwach. YB hat davon in der Säkularen Peripherie wenig, weil die Achse dort Nebenachse ist |
+| c. Streit wie im Mai 2019 | Lieberman ging wegen des Wehrdienstes nicht in die Regierung | YB führt den Wehrdienst als erste Priorität (vtest.prioritaeten, Wehrdienst, Konversion, Zivilehe). Spur mit FAV (Lauf 0 und 3, Startwerte 0, bis Juni 2020). Lauf 0, YB sitzt auf einer Liste mit Kulanu, für die Liste rechnet und fordert Kulanu (Koalitionsgesetz Zuweisungen an die Städte), die Regierung mit Shas und UTJ entsteht im November 2019. Lauf 3, die Bildung im Juli 2019 scheitert dreimal an der Option Likud mit Kulanu, Shas, YB, UTJ, Bennett und JH, die Antworten zeigt die Spur nicht. YB geht von 7 auf 6 Sitze zurück | einen Streit, der eine Regierung am Wehrdienst scheitern lässt und von den Wählern belohnt wird, zeigt die Spur nicht |
+
+FAW gegen den Weg über FAV. Spur Lauf 0, Startwerte 0, bis 2020.
+
+| Fassung | Potenzial Säkulare Peripherie (Grenze 2 Sitze) | Lieberman in der Spanne | Mitstreiter öffnet | Druck gegen Gegendruck | Säkulare Peripherie wird Ziel |
+| --- | --- | --- | --- | --- | --- |
+| FAV allein (Standard d0e656e) | 2,19 im Januar 2015, ab Mai 2015 1,96 bis 2,0 | nein (Religion −70, Spanne −60 bis −10) | bis Mitte 2017 (Orly Levy) | 0,45 gegen 0,44 | nein |
+| FAV mit FAT und 313 | ab 2016 2,1 bis 2,33, über der Grenze | nein | bis Mitte 2017 | wie oben | nein |
+| FAV mit Toleranz (FAW neu, 10 Punkte wie Mitstreiter und Gründung) | wie oben | ja | entfällt | 0,44 bis 0,45 gegen 0,45, das Konto wächst nicht | nein |
+
+Was am Ende hält. Der Machtkampf um das Zielmilieu (Entscheidung 4. Dezember 2026). Die Mitglieder der Russischsprachigen verteidigen ihr Ziel zur Hälfte (Verhältnis 0 zur Säkularen Peripherie), das gleicht Lieberman mit 0,19 und die wenigen Mitglieder aus der Säkularen Peripherie genau aus. Das Doc sagt dagegen bei Personenparteien „Die Zielmilieus folgen aus dem Chef … Bei Personenparteien braucht es keinen eigenen Mechanismus“, und die Partei gehört dem Chef (Doc Herausforderung, Personenpartei). Ob der Machtkampf der Mitglieder in einer Personenpartei gilt, sagt das Doc nicht ausdrücklich.
+
+Spanne der Säkularen Peripherie auf Religion. Doc Spannen je Milieu (Entwurf), −60 bis −10, „Die Werte werden zusammen mit den Startpositionen der Parteien an 2015 geeicht“, eine eigene Quelle für die Untergrenze nennt das Doc nicht. YB steht im Doc bei Religion −70 (Positionen, Yisrael Beiteinu). Beide Werte sind geschätzt, keiner ist belegt.
+
+FAW neu gefasst. Zwei Wege, beide hinter Schaltern, gemessen.
+
+| Weg | Regel | Schalter, Messung |
+| --- | --- | --- |
+| FAW 1 (personen_not, wie vorgelegt) | in der Not an der Hürde wählt der Chef einer Personenpartei Zielmilieus wie ein pragmatischer (Verhältnis ab 0), mit 10 Punkten Toleranz, ohne Machtkampf der Mitglieder | v456, mit allen v457, v458, mit 313 v462, v463 |
+| FAW 2 (richtung_toleranz) | wer zieht, darf wie sein Mitstreiter 10 Punkte außerhalb der Spanne liegen, der Machtkampf bleibt | v461 mit FAV |
+
+Bewertung. FAW 2 ist die allgemeinere Regel, sie bringt aber nach der Spur allein nichts, weil der Machtkampf hält. FAW 1 trifft die Entscheidung, umgeht dafür den Machtkampf und schon im Januar 2015 (YB liegt dann schon in der Not). Das ist nah an einer Sonderregel, wie du schreibst. Sauberer wäre die Doc-Frage, ob in einer Personenpartei der Chef die Zielmilieus setzt (Doc Parteitypen) statt der Mitglieder. Dann bliebe für YB noch der Anteil (prinzipientreu nimmt nur +1 und +2) und die Spanne (−70 gegen −60).
+
 ## Fragen
 
 | Nr | Frage | Worum es im Spiel geht | Vorschlag | Schalter, Messung |
@@ -116,6 +145,6 @@ Zerlegt in Abschnitt 3. Der Verlust in der Säkularen Peripherie ist der größt
 | FAV | Ist Lieberman Volkstribun statt Strippenzieher? | Startdaten Strippenzieher, die Tabelle der Typen nennt „Lieberman 2018“ als Vorbild des Volkstribuns. Folgen, Eigenständigkeit 1,5, er zieht die Partei zu neuen Milieus, will lieber das Gesetz als ein Ressort | nach der Messung | KT_AN=lieberman_volkstribun, v451 |
 | FAT | Not erst ab 20 % Chance zu scheitern? | Befund 115 meinte etwa 4,3 %, mit der Unsicherheit aus zwei Teilen liegen 10 % heute bei etwa 4,65 % | ja | KT_AN=not_20, v452 |
 | FAU | Weniger Bewegung bei fester Bindung? | wirkt nur auf BEWEG_P, bei YB klein, dämpft aber den Trend wie in v444 Lauf 17 | nur zusammen mit FAT | KT_AN=not_bindung, v453 |
-| FAW | Entscheidet der Chef einer Personenpartei in der Not wie ein pragmatischer (Zielmilieus ab Verhältnis 0, Spanne mit 10 Punkten Toleranz)? | Das Doc verlangt die Entscheidung für die Säkulare Peripherie und schließt sie nach der Regel für Personenparteien zugleich aus. Probe Lauf 0, YB nimmt die Säkulare Peripherie schon im Januar 2015 auf, weil YB dann schon in der Not liegt | nach der Messung | KT_AN=personen_not, v456, zusammen v457, v458 |
+| FAW | Setzt in einer Personenpartei der Chef die Zielmilieus (Doc Parteitypen) statt des Machtkampfs der Mitglieder, und wie weit darf er dabei außerhalb einer Spanne liegen? | Neu gefasst in Abschnitt 7. Zwei Wege, FAW 1 (in der Not wie ein pragmatischer, ohne Machtkampf) und FAW 2 (10 Punkte Toleranz für den, der zieht) | nach der Messung | KT_AN=personen_not (v456, v457, v458, v462, v463), KT_AN=richtung_toleranz (v461, v462, v463) |
 
 Alle Vorschläge zusammen v454, v455 (ohne FAW) und v457, v458 (mit FAW).

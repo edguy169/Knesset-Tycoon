@@ -1059,6 +1059,10 @@ LL_GESETZE = {"an": [("Mindestlohn", 1), ("Mehrwertsteuer", -1), ("Einkommensteu
               "st": [("Hochschulbudget", 1), ("Studiengebühren", -1)],
               "el": [("Kindergeld", 1), ("Kinderbetreuung", 1), ("Mutterschaftsurlaub", 1), ("Schulbudget", 1)],
               "so": [("Verteidigungsbudget", 1), ("Ausgleich für Reservisten", 1), ("Wehrdienstdauer", -1)]}
+# 313 (Nachtrag 2 zu Folgeauftrag zu v40, Punkt 1 a, Berichtigung nach dem Doc, Schalter KT_AUS=ll_wehrdienst). Doc Tabelle der Gesetze,
+# Zeile Wehrdienst für Ultraorthodoxe, Lebenslage Soldaten und Reservisten. Im Code fehlte das Gesetz bei der Lebenslage. Optionen
+# Pflicht mit Strafen (0), Quoten ohne Strafen (1, Start), Freistellung (2), also macht jede Stufe Richtung Freistellung unzufriedener
+if "ll_wehrdienst" not in (os.environ.get("KT_AUS") or "").split(","): LL_GESETZE["so"].append(("Wehrdienst für Ultraorthodoxe", -1))
 def lebenslagen(s):
     """Je Woche 0,02 mal log2(Betrag durch Start) je Gesetz, bei Stufen 0,02 je Stufe, dazu Kennzahlen,
     und ein langsamer Zug zum Start (0,1 % der Lücke je Woche), damit die Werte nicht ohne Ende laufen (S)."""
