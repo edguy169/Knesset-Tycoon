@@ -16,7 +16,8 @@ HIER = os.path.dirname(os.path.abspath(__file__))
 def main():
     spiel = os.path.abspath(sys.argv[1])
     n = int(sys.argv[2]) if len(sys.argv) > 2 else 300
-    k = int(sys.argv[3]) if len(sys.argv) > 3 else max(1, (os.cpu_count() or 2) - 1)
+    k = int(sys.argv[3]) if len(sys.argv) > 3 else 0
+    if k <= 0: k = max(1, (os.cpu_count() or 2) - 1)  # 0 heisst alle Kerne bis auf einen
     start = int(sys.argv[5]) if len(sys.argv) > 5 else 0
     stempel = datetime.datetime.now().strftime("%Y-%m-%d %H-%M")
     aus = os.path.abspath(sys.argv[4]) if len(sys.argv) > 4 and sys.argv[4] != "-" else os.path.join(HIER, f"Grosslauf {stempel}")
