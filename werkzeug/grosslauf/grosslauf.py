@@ -1,6 +1,6 @@
 """Großlauf des Verlaufstests auf dem eigenen Rechner, mit allen Kernen.
 
-Aufruf: python grosslauf.py ORDNER_DES_SPIELS [ANZAHL] [PROZESSE]
+Aufruf: python grosslauf.py ORDNER_DES_SPIELS [ANZAHL] [PROZESSE] [ORDNER_ERGEBNIS] [ERSTER_STARTWERT]
 Jeder Lauf ist ein eigener Prozess (tests/verlauf/lauf.py), genau wie im Verlaufstest, Lauf i hat den Startwert i
 (300 Läufe also die Startwerte 0 bis 299, darin die beiden Sätze 0 bis 35 und 100 bis 135 der Messungen).
 Am Ende wertet tests/verlauf/auswertung.py alle Läufe aus (mit der Prüfung auf Absurdes), und alles kommt in eine
@@ -17,8 +17,9 @@ def main():
     spiel = os.path.abspath(sys.argv[1])
     n = int(sys.argv[2]) if len(sys.argv) > 2 else 300
     k = int(sys.argv[3]) if len(sys.argv) > 3 else max(1, (os.cpu_count() or 2) - 1)
+    start = int(sys.argv[5]) if len(sys.argv) > 5 else 0
     stempel = datetime.datetime.now().strftime("%Y-%m-%d %H-%M")
-    aus = os.path.abspath(sys.argv[4]) if len(sys.argv) > 4 else os.path.join(HIER, f"Grosslauf {stempel}")
+    aus = os.path.abspath(sys.argv[4]) if len(sys.argv) > 4 and sys.argv[4] != "-" else os.path.join(HIER, f"Grosslauf {stempel}")
     laeufe = os.path.join(aus, "laeufe")
     os.makedirs(laeufe, exist_ok=True)
     lauf_py = os.path.join(spiel, "tests", "verlauf", "lauf.py")
@@ -27,7 +28,7 @@ def main():
         print("Spiel nicht gefunden:", lauf_py); sys.exit(1)
 
     env = dict(os.environ, PYTHONHASHSEED="0", PYTHONUTF8="1", PYTHONIOENCODING="utf-8", VERLAUF_ORDNER=laeufe)
-    offen = [i for i in range(n) if not os.path.exists(os.path.join(laeufe, f"{i}.json"))]
+    offen = [i for i in range(start, start + n) if not os.path.exists(os.path.join(laeufe, f"{i}.json"))]
     if len(offen) < n: print(f"{n - len(offen)} Läufe liegen schon vor, es fehlen {len(offen)}")
     print(f"{len(offen)} Läufe mit {k} Prozessen gleichzeitig, Ergebnisse in {aus}", flush=True)
     t0 = time.time(); laufend = {}; fertig = 0; fehler = []; ziel_n = len(offen)
@@ -59,7 +60,7 @@ def main():
     text = r.stdout + (("\nAuswertung mit Fehler beendet\n" + r.stderr) if r.returncode != 0 else "")
     stand_txt = os.path.join(HIER, "stand.txt")
     stand = open(stand_txt, encoding="utf-8").read().strip() if os.path.exists(stand_txt) else "unbekannt"
-    kopf = [f"Großlauf {stempel}", f"Läufe {n}, Prozesse {k}, Dauer {dauer} s",
+    kopf = [f"Großlauf {stempel}", f"Läufe {n} (Startwerte {start} bis {start + n - 1}), Prozesse {k}, Dauer {dauer} s",
             "Stand des Spiels " + stand,
             "Schalter KT_AN=" + os.environ.get("KT_AN", "") + " KT_AUS=" + os.environ.get("KT_AUS", ""),
             f"Rechner {os.cpu_count()} Kerne, Python {sys.version.split()[0]}, {sys.platform}",
