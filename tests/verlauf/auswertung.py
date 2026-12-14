@@ -191,6 +191,13 @@ for k, v in _fall.items():
 print("Prüfpunkte Absurdes:", "ok" if _pn == 0 else f"NEIN ({_pn} von {len(_fall)})")
 print("   Auskunft, Likud schließt sich an (je Partei):", dict(_aus_likud.most_common()), "| ohne Protokoll, Lager unbekannt:", _unbek[:10])
 print("   Auskunft, Wahlen ohne Liste mit dem Likud je Jahr:", dict(sorted(_likud_ohne.items())), f"| Läufe mit Likud ohne eigene Liste bei der Wahl 2026: {sum(1 for r in R if '2026' in r and not any('Likud' in k.split('+') for k in r['2026'].get('wahl', r['2026']).get('listen', {})))}")
+# Folgeauftrag zu v38, Punkt 3 c, Gegenprobe. Ra'am allein als Partner bleibt möglich (echt 2021 mit Bennett, Yesh Atid, YB)
+_raam = [(l_, e[0]) for l_, r in zip(LAUF, R) for e in (r.get("regierung_bw") or []) if isinstance(e, list) and len(e) >= 3 and isinstance(e[1], list)
+         and "Ra'am" in e[1] and any(any(x in y.split("+") for x in ("Partei Bennett", "Yesh Atid", "YA", "YB", "Yisrael Beiteinu")) for y in e[1])]
+_raam_r = [(l_, e[0]) for l_, r in zip(LAUF, R) for e in (r.get("regierung_bw") or []) if isinstance(e, list) and len(e) >= 3 and isinstance(e[1], list)
+           and "Ra'am" in e[1] and any(any(x in y for x in _RADIKAL) for y in e[1])]
+print(f"   Auskunft, Ra'am allein als Partner mit Bennett, Yesh Atid oder YB: {len({x[0] for x in _raam})} Läufe", sorted(set(_raam), key=lambda x: (len(x[0]), x))[:10])
+print(f"   Auskunft, Ra'am als Partner mit Tkuma, Religiösem Zionismus oder Otzma: {len({x[0] for x in _raam_r})} Läufe", sorted(set(_raam_r), key=lambda x: (len(x[0]), x))[:10])
 print("   Auskunft, Yisrael Beiteinu geht auf in (je Partei):", dict(_aus_yb.most_common()), f"| in {sum(1 for r in R if any(z[11:].startswith('Yisrael Beiteinu ') and ('schließt sich' in z or 'fusioniert' in z) for z in r.get('schicksal') or []))} von {len(R)} Läufen")
 print(f"   Auskunft, keine Regierung aus der Wahl 2015 bei Block 60: {len(_keine60)} Läufe", sorted(set(_keine60))[:20])
 
