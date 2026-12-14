@@ -399,6 +399,8 @@ def main(sw):
     res["spaltungen"] = [x[0] + " " + x[1] for x in s.chronik if "spaltet sich ab" in x[1] or "gründet" in x[1] or "Streit um die Richtung" in x[1]]
     if os.environ.get("KT_CHRONIK"): res["chronik"] = [[str(x[0]), x[1]] for x in s.chronik]   # nur für Einzelläufe zur Nachrechnung (Bericht v29)
     res["likud_struktur"] = [x[0] + " " + x[1][:90] for x in s.chronik if "Likud" in x[1] and any(k in x[1] for k in ("schließt sich", "fusioniert", "verzichtet", "löst sich auf", "stürzt", "Richtung"))]
+    res["verhindern_log"] = getattr(s, "verhindern_log", []); res["verhindern_blockaden"] = getattr(s, "verhindern_blockaden", [])   # 316
+    res["ziel_chef"] = [(str(d), x) for d, x in s.chronik if "(Entscheidung des Chefs)" in x]   # 315
     res["milieu_stimmen"] = milieu_stimmen; res["milieu_wahl"] = milieu_wahl; res["anteile_wahl"] = anteile_wahl; res["kennzahlen_wahl"] = kennzahlen_wahl
     res["milieu_listen"] = {m: sorted(((L, round(d.get(m, 0) / 1000)) for L, d in (getattr(s, "wahl_milieu", {}) or {}).items()), key=lambda z: -z[1])[:4]
                             for m in ("Säkulares Zentrum", "Säkulare Peripherie", "Traditionelle", "Nationalreligiöse", "Ultraorthodoxe", "Russischsprachige", "Arabische Bürger")}
