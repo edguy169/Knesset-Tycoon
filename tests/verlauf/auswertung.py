@@ -7,13 +7,19 @@ ECHT = {"2015": dict(rechts=51, arabisch=13, likud=30, haredim=13), "2019a": dic
 import os
 ORDNER = os.environ.get("VERLAUF_ORDNER", "/tmp/verlauf")   # Folgeauftrag zu v36, Punkt 7, wie in lauf.py (Großlauf auf Windows)
 _DATEIEN = sorted(glob.glob(os.path.join(ORDNER, "*.json")))
-R = [json.load(open(f, encoding="utf-8")) for f in _DATEIEN]
-LAUF = [os.path.splitext(os.path.basename(f))[0] for f in _DATEIEN]
+# Nachtrag 1 zu v37, Punkt 7. Läuft mit 300 Läufen und Lücken. Fehlende Läufe fallen weg, unlesbare werden gemeldet und übersprungen
+R = []; LAUF = []; _kaputt = []
+for _f in sorted(_DATEIEN, key=lambda x: (len(os.path.basename(x)), os.path.basename(x))):
+    try: R.append(json.load(open(_f, encoding="utf-8"))); LAUF.append(os.path.splitext(os.path.basename(_f))[0])
+    except Exception as _e: _kaputt.append((os.path.basename(_f), repr(_e)[:60]))
+if _kaputt: print("nicht lesbar, übersprungen:", _kaputt)
+_num = sorted(int(x) for x in LAUF if x.isdigit())
+if _num and len(_num) < _num[-1] - _num[0] + 1: print("fehlende Läufe:", sorted(set(range(_num[0], _num[-1] + 1)) - set(_num))[:50])
+if not R: print("keine Läufe"); sys.exit(0)
 def q(v, p):
     v = sorted(v); i = (len(v) - 1) * p; lo = int(i); return v[lo] + (v[min(lo + 1, len(v) - 1)] - v[lo]) * (i - lo)
 print(f"{len(R)} Läufe")
 if all("rechenzeit" in r for r in R):
-    import os
     _df = os.path.join(ORDNER, "dauer.txt")
     dauer = open(_df).read().strip() if os.path.exists(_df) else "?"
     print(f"Dauer {dauer} s auf der Uhr, Rechenzeit aller Läufe zusammen {sum(r['rechenzeit'] for r in R):.0f} s (bei 2 Prozessen ohne fremde Last etwa das Doppelte der Uhr), längster Lauf {max(r['rechenzeit'] for r in R):.0f} s")
@@ -29,14 +35,14 @@ for t, e in ECHT.items():
         nein += not ok
         print(f"{t:6} {k:9} echt {echt:3}  Lauf 10 % {lo:5.1f}  Mitte {mi:5.1f}  90 % {hi:5.1f}  {'ok' if ok else 'NEIN'}   Umfrage {q(u, .5):5.1f}")
 print("nicht im Band:", nein)
-w = [r["wahlen_2019_2022"] for r in R]
+w = [r.get("wahlen_2019_2022", 0) for r in R]
 print("Wahlen 2019 bis 2022, echt 5:", sorted(w), "ok" if q(w, .1) <= 5 <= q(w, .9) else "NEIN")
 w = [r.get("wahlen_2016_2018", 0) for r in R]
 print("Wahlen 2016 bis 2018, echt 0:", sorted(w), "ok" if q(w, .1) <= 0 else "NEIN")
 # Feste Prüfung (Folgeauftrag zu v9, Punkt 2, Grenze S). Zwischen der Wahl am 17. März 2015 und dem 30. Juni 2018 gab es echt keine
 # Knessetwahl. Grün, wenn höchstens ein Viertel der Läufe dort eine hat. Eine zweite Wahl im Jahr 2015 ist absurd
-n = sum(1 for r in R if any("2015-03-24" <= str(d)[:10] <= "2018-06-30" for d in r["wahlen"]))
-n15 = sum(1 for r in R if any("2015-03-24" <= str(d)[:10] <= "2015-12-31" for d in r["wahlen"]))
+n = sum(1 for r in R if any("2015-03-24" <= str(d)[:10] <= "2018-06-30" for d in r.get("wahlen", [])))
+n15 = sum(1 for r in R if any("2015-03-24" <= str(d)[:10] <= "2015-12-31" for d in r.get("wahlen", [])))
 # Feste Prüfung zum Überfall (Folgeauftrag zu v20, Entscheidung AY). Ziel ist die Mehrheit der Läufe, etwa 2 von 3, und dann meist
 # um Oktober 2023 (hier bis Ende 2023), nicht 2024 oder 2025
 if all("okt7" in r for r in R):
@@ -58,17 +64,17 @@ if all("block_2015" in r for r in R):
     print(f"Block 60: zweite Wahl 2015 in {sum(map(z15, A60))} von {len(A60)} Läufen (Grenze ein Drittel), Wahl bis Mitte 2018 in {sum(map(fr, A60))}, erste Regierung mit Yisrael Beiteinu in {mit_yb}", "ok" if sum(map(z15, A60)) <= len(A60) / 3 else "NEIN")
     if A59: print(f"Block unter 60: {len(A59)} Läufe, Wahl bis Mitte 2018 in {sum(map(fr, A59))}")
     for r in A60: print("   Block 60, erste Regierung:", r.get("regierung_2015", "")[:110], "| zweite Wahl 2015" if z15(r) else "")
-w = [len(r["wahlen"]) for r in R]
+w = [len(r.get("wahlen", [])) for r in R]
 print("Wahlen 2015 bis 2026, echt 7:", sorted(w), "ok" if q(w, .1) <= 7 <= q(w, .9) else "NEIN")
 for k, txt in (("rotation", "Rotation"), ("ohne_likud", "Regierung ohne Likud")):
-    n = sum(1 for r in R if r[k]); print(f"{txt}: {n} von {len(R)}", "ok" if n >= 0.1 * len(R) else "NEIN")
-n = sum(1 for r in R if any(r[t]["mitte_max"] > 30 for t in ("2019a", "2019b", "2020") if t in r)); print(f"Mittepartei über 30 Sitze 2019 bis 2020: {n} von {len(R)}", "ok" if n >= 0.1 * len(R) else "NEIN")
-print("Abspaltungen je Lauf:", sorted(r["abspaltungen"] for r in R))
+    n = sum(1 for r in R if r.get(k)); print(f"{txt}: {n} von {len(R)}", "ok" if n >= 0.1 * len(R) else "NEIN")
+n = sum(1 for r in R if any(r[t].get("mitte_max", 0) > 30 for t in ("2019a", "2019b", "2020") if t in r)); print(f"Mittepartei über 30 Sitze 2019 bis 2020: {n} von {len(R)}", "ok" if n >= 0.1 * len(R) else "NEIN")
+print("Abspaltungen je Lauf:", sorted(r.get("abspaltungen", 0) for r in R))
 import re as _re
 def _vom_likud(r):
     return sum(int(_re.search(r", (\d+) Sitze", x).group(1)) for x in r.get("spaltungen", []) if "spaltet sich ab von Likud" in x and x[:4] < "2027")
 print("Sitze, die sich bis 2026 vom Likud abspalten, je Lauf (echt 2020 Sa'ar mit 5 Abgeordneten):", sorted(_vom_likud(r) for r in R))
-print("Ministerpräsident 2022:", sorted(r["2022"]["mp"] for r in R if "2022" in r))
+print("Ministerpräsident 2022:", sorted(str(r["2022"].get("mp")) for r in R if "2022" in r))
 print("Unruhen je Lauf 2015 bis 2026:", sorted(r.get("unruhen", 0) for r in R))
 um = {}
 for r in R:
@@ -131,8 +137,8 @@ _RECHTS = ("Likud", "JH", "Jüdisches Heim", "Bennett", "YB", "Yisrael Beiteinu"
 _RADIKAL = ("Tkuma", "Otzma", "Religiöser Zionismus")
 def _ist(f, teile): return f == "VL" or any(x in f for x in teile if x != "VL")
 _fall = {k: [] for k in ("arabische Liste als Partner von Likud, JH, Bennett oder YB", "Tkuma, Religiöser Zionismus oder Otzma als Tolerierer einer Regierung mit arabischer Liste",
-                         "Partei Netanyahu mit Hadash oder Balad in einer Regierung", "keine Regierung aus der Wahl 2015", "Likud unter 10 Sitzen bei einer Wahl vor 2019")}
-_k = list(_fall)
+                         "Partei Netanyahu mit Hadash oder Balad in einer Regierung", "keine Regierung aus der Wahl 2015 bei Block ab 61", "Likud unter 10 Sitzen bei einer Wahl vor 2019")}
+_k = list(_fall); _keine60 = []
 for lauf, r in zip(LAUF, R):
     for e in r.get("regierung_bw") or []:
         d, P, T = e[0], list(e[1]), list(e[2])
@@ -140,7 +146,9 @@ for lauf, r in zip(LAUF, R):
         if any(_ist(a, _ARAB_R) for a in P) and any(any(x in t for x in _RADIKAL) for t in T): _fall[_k[1]].append((lauf, d))
         if any("Partei Netanyahu" in a for a in P + T) and any(("Hadash" in a or "Balad" in a or a == "VL") for a in P + T): _fall[_k[2]].append((lauf, d))
     _rg = r.get("regierungen") or []
-    if not _rg or ("Regierung keine" in _rg[0][:40] and _rg[0][:4] == "2015"): _fall[_k[3]].append((lauf, _rg[0][:10] if _rg else "2015"))
+    # Nachtrag 1 zu v37, Punkt 5. Nur bei einem Block ab 61. Bei 60 Auskunft, geprüft über die Grenze ein Drittel (Block 60 oben)
+    if not _rg or ("Regierung keine" in _rg[0][:40] and _rg[0][:4] == "2015"):
+        (_fall[_k[3]] if r.get("block_2015", 61) >= 61 else _keine60).append((lauf, _rg[0][:10] if _rg else "2015"))
     for w in r.get("wahl_ergebnisse") or []:
         if w[:4] >= "2019": continue
         m = _re.search(r"(?:Knessetwahl |, )(?:[^,]*\+)?Likud(?:\+[^,]*)? (\d+)", w)
@@ -148,3 +156,29 @@ for lauf, r in zip(LAUF, R):
 print("Prüfung auf Absurdes (Fälle aus Berichten und Problemlisten, je Fall Zahl der Läufe und Lauf mit Datum):")
 for k, v in _fall.items():
     print(f"   {k}: {len({x[0] for x in v})} Läufe", sorted(set(v))[:20])
+print(f"   Auskunft, keine Regierung aus der Wahl 2015 bei Block 60: {len(_keine60)} Läufe", sorted(set(_keine60))[:20])
+
+# Nachtrag 1 zu v37, Punkt 6. Minderheiten als Auskunft, kein Prüfpunkt. Eine Regierung ohne eigene Mehrheit hat im Spiel Tolerierer
+# (regierung_bw, je Wechsel von Koalition oder Tolerierern ein Eintrag), Ende ist der nächste Eintrag oder Ende 2026. Echter Vergleich
+# Rabin, Shas verließ die Regierung am 14. September 1993, Arbeitspartei und Meretz mit 56 Sitzen, geduldet von Hadash und der Arabischen
+# Demokratischen Partei (5 Sitze), ab Januar 1995 mit Yiud 59, bis zum Tod Rabins am 4. November 1995, 781 Tage (IDI, Wikipedia
+# Twenty-fifth government of Israel). Mehrere Einträge hintereinander mit derselben Koalition zählen als eine Minderheit
+import datetime as _dt
+_D = lambda x: _dt.date.fromisoformat(str(x)[:10])
+_mind = []
+for lauf, r in zip(LAUF, R):
+    rb = [e for e in (r.get("regierung_bw") or []) if isinstance(e, list) and len(e) >= 3 and isinstance(e[1], list)]
+    i = 0
+    while i < len(rb):
+        if not rb[i][2]: i += 1; continue
+        j = i
+        while j + 1 < len(rb) and rb[j + 1][2] and rb[j + 1][1] == rb[i][1]: j += 1
+        ende = rb[j + 1][0] if j + 1 < len(rb) else "2026-12-31"
+        _mind.append((lauf, rb[i][0], ende, (_D(ende) - _D(rb[i][0])).days, "+".join(rb[i][1]), "+".join(rb[j][2]))); i = j + 1
+if _mind:
+    _t = sorted(x[3] for x in _mind); _l = max(_mind, key=lambda x: x[3])
+    print(f"Minderheiten (Auskunft): {len(_mind)} in {len({x[0] for x in _mind})} von {len(R)} Läufen, Dauer Mitte {q(_t, .5):.0f} Tage, über 1 Jahr {sum(1 for x in _t if x > 365) / len(_t):.0%}, "
+          f"über 2 Jahre {sum(1 for x in _t if x > 730) / len(_t):.0%}, längste {_l[3]} Tage (Lauf {_l[0]}, ab {_l[1]}, {_l[4]} ~ {_l[5]}). Echt Rabin 1993 bis 1995, 781 Tage")
+    if os.environ.get("VERLAUF_MINDERHEITEN"):
+        for x in sorted(_mind, key=lambda x: (len(x[0]), x[0], x[1])): print("   Lauf", x[0], x[1], "bis", x[2], x[3], "Tage", x[4], "~", x[5])
+else: print("Minderheiten (Auskunft): keine")

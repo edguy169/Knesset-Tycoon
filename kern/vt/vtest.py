@@ -922,7 +922,7 @@ GEGEN_ART = _os.environ.get("KT_GEGEN", "noetig")   # fest, wert oder noetig (Te
 # über 0. Gemessen v217, der Likud gab 2015 in 12 von 36 Läufen Yisrael Beiteinu die Rotation (Summe 9 minus 60 für das halbe Amt beim
 # Egoisten), obwohl die Option mit UTJ ihm 1,9 brachte und alle ja sagten. Nach dem Wechsel 2017 platzt die Regierung
 GEGEN_ALT = "gegen_alternative" not in (_os.environ.get("KT_AUS") or "").split(",")   # 224 (DU), Entscheidung von Pascal im Folgeauftrag zu v25, IM STANDARD, Messschalter KT_AUS=gegen_alternative
-AUFG_JA = "aufgedeckt_ja" in (_os.environ.get("KT_AN") or "").split(",")   # Vorschlag FAO 1
+AUFG_JA = "aufgedeckt_ja" not in (_os.environ.get("KT_AUS") or "").split(",")   # 308 (FAO 1, Entscheidung 14. Dezember 2026), Standard
 _GESCH = [set()]   # 306, in dieser Regierungsbildung schon gescheiterte Optionen (von formation und formation_tol gesetzt)
 ALT_GESCH = "alt_gescheitert" not in (_os.environ.get("KT_AUS") or "").split(",")
 def _alt_wert(kopf, c):
