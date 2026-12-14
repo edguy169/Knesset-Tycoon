@@ -74,8 +74,10 @@ def _liste_wert(q, p):
     finally: sys.argv = alt
 
 _DBG_B = bool(__import__("os").environ.get("KT_DBG_BUEND"))
+_DBG_A = bool(__import__("os").environ.get("KT_DBG_ANSCHL"))
 _VORPRUEF = "buendnis_vorpruefung" not in (__import__("os").environ.get("KT_AUS") or "").split(",")
 VORPRUEF_MARGE = 30.0
+GESPRAECH_NOT = "anschluss_gespraech" not in (__import__("os").environ.get("KT_AUS") or "").split(",")   # 309
 def pruefen(s):
     """Alle 4 Wochen. Wer an Bedeutung verloren hat, sucht den Anschluss an eine größere Partei, verlieren beide, fusionieren sie.
     Die angefragte Partei braucht keinen Auslöser, nur einen Vorteil. Ein verdeckter Wert je Paar wie beim Ereignis Listen."""
@@ -105,6 +107,11 @@ def pruefen(s):
             kp, kq = A.TYP.get(p) == "Klientel", A.TYP.get(q) == "Klientel"
             if (kp or kq) and not (kp and kq and set(A.ZIEL.get(p) or []) & set(A.ZIEL.get(q) or [])): continue
             # v338 (Abweichung 9) keine Beschränkung auf das eigene Lager (steht nicht im Doc), das Lager zählt in der Summe
+            # 309 (Folgeauftrag zu v38, Punkt 2 c, Berichtigung nach dem Doc). Bedeutungsverlust verlangt die Not an der Hürde, und in der
+            # Not gilt für das Gespräch das doppelte Fenster je Kernachse (Doc Auslöser, Zeile Hürde, 200) und auf einer Achse, die für
+            # beide Kernachse ist, höchstens 50 Abstand ohne Bindeglied (Zeile Nähe, 60). Beides galt nur beim Ereignis Listen. Ohne
+            # Gespräch kein Angebot und kein verdeckter Wert. Schalter KT_AUS=anschluss_gespraech
+            if GESPRAECH_NOT and (B.konflikt([p, q]) or not B.redet(p, q, B.NOT_FENSTER)): continue
             s.verdeckt_paar = getattr(s, "verdeckt_paar", {}); k = tuple(sorted((p, q)))
             if k not in s.verdeckt_paar: s.verdeckt_paar[k] = 0.5 * (s.zufall.uniform(-10, 10) + s.zufall.uniform(-10, 10))
             hv = s.verdeckt_paar[k]   # verdeckter Wert je Paar, einmal gezogen (Doc Wissen und Zufall)
@@ -128,6 +135,11 @@ def pruefen(s):
             if _DBG_B: print("DBG-BUEND", s.datum, p, q, art, round(a_ap, 2), round(a, 2), flush=True)
             if a < -15: continue   # unter −15 gibt es weder Ja noch Gegenangebot, die Summe der anderen Seite ändert daran nichts
             b = _wert(q, p, art) + hv - eb
+            if _DBG_A:   # nur Ausgabe (Folgeauftrag zu v38, Punkt 2 b), ändert keinen Weg
+                print("DBG-ANSCHL", s.datum, p, q, art, "a", round(a, 2), "b", round(b, 2), "eigen", round(ea, 1), round(eb, 1), "verdeckt", round(hv, 1),
+                      "pfall", round(B.pfall(V[p], p), 3), "V", round(V[p], 2), round(V.get(q, 0), 2), "lagerwert", round(float(B.lagerwert(p, q)), 3),
+                      "pol", B.pol_lager(p), B.pol_lager(q), "redet50", B.redet(p, q, B.NOT_FENSTER), "konflikt", B.konflikt([p, q]),
+                      "abstand", {x_: round(B.POS[p][x_] - B.POS[q][x_]) for x_ in "WRSFN"}, "kern", {x_: (B.w(p, x_), B.w(q, x_)) for x_ in "WRSFN"}, flush=True)
             # v338 (Abweichung 9) Antwort wie in Block 1, ja ab 0, Gegenangebot von −15 bis 0. Das Gegenangebot verlangt mehr Plätze,
             # den Chef, eine Zusage oder das Gesetz (Ü als Wert 10 mal Ämtergewicht, den die andere Seite gibt, solange sie über 0 bleibt)
             if a > 0 and -15 <= b <= 0 and a - 10 * B.tg(p, 1) > 0: b += 10 * B.tg(q, 1); a -= 10 * B.tg(p, 1); s.__dict__.setdefault("buendnis_zug", {})[k] = q

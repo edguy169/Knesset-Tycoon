@@ -3559,3 +3559,19 @@ Warum. In 4 von 36 Läufen (v433) bildet der Likud bei 61 bis 63 Sitzen mit der 
 Abschnitt Verhandlungen, Ablauf Regierungsbildung, Schritt 5. Alt „Jeder Partner liegt dort mindestens bei −15, mit dem aufgedeckten Wert, wo es ihn schon gibt.“ Neu „Jeder Partner ohne aufgedeckten Wert liegt dort mindestens bei −15. Ein Partner mit aufgedecktem Wert zählt nur, wenn er mit ihm ja sagt (ab 0, der Strippenzieher ab 5). (14. Dezember 2026)“
 
 Warum. Bericht v38, Schritt 2. Der Likud versuchte 2015 dreimal Optionen mit Yisrael Beiteinu, obwohl Lieberman jedes Mal nein sagte, die Option Likud, Kulanu, JH, Shas, UTJ kam nie dran (v422 Lauf 26). Großlauf 1 mit diesem Schalter (300 Läufe), keine Regierung aus der Wahl 2015 bei Block ab 61 in 0 Läufen. Code kern/vt/vtest.py (AUFG_JA).
+
+## 309 Anschluss und Fusion, Gespräch nach der Regel der Not an der Hürde (Folgeauftrag zu Bericht v38, Punkt 2 c, Berichtigung nach dem Doc, Schalter KT_AUS=anschluss_gespraech)
+
+Abschnitt Verhandlungen zwischen Parteien, Tabelle Auslöser, Zeile Bedeutungsverlust. Anfügen „Weil der Bedeutungsverlust die Not an der Hürde verlangt, gilt für das Gespräch die Regel der Zeile Hürde, das doppelte Fenster je Kernachse (50), und auf einer Achse, die für beide Kernachse ist, braucht es bei mehr als 50 Abstand ein Bindeglied, das es beim Anschluss nicht gibt. Ohne Gespräch kein Angebot.“
+
+Warum. Der Code prüfte das Gespräch nur beim Ereignis Listen (block3.ausloeser), Anschluss und Fusion liefen ohne. Zerlegt an v439 Lauf 29 (Yisrael Beiteinu schließt sich im Oktober 2020 Tkuma an, YB bei 0,7 %, Religion 145 auseinander, für beide Kernachse) und v440 Lauf 12 (YB zum Jüdischen Heim im Dezember 2019, Religion 120 auseinander, Summe −14,7, über das Gegenangebot ja), dazu v440 Lauf 25 (Likud bei 1,8 % zu Yesh Atid im Oktober 2026, Sicherheit 61 auseinander). Mit der Regel fällt das Gespräch in allen drei weg, YB zum Likud und Kulanu zum Likud bleiben möglich (Abstand höchstens 50 auf den gemeinsamen Kernachsen). Das Lager (Zeile Hürde, „Gemeinsame Listen in Not entstehen nur innerhalb eines Lagers“) übernehme ich nicht, es steht dort nur für Listen, siehe Frage FAR. Code kern/buendnis.py (pruefen, GESPRAECH_NOT).
+
+## 310 Erweiterung vergleicht mit dem Weiterregieren (Folgeauftrag zu Bericht v38, Punkt 3 b, Berichtigung, die Prüfung aus 304 fehlte, Schalter KT_AUS=erw_vergleich)
+
+Zu 94 und 182 (Erweiterung). Anfügen „Die Alternative der Erweiterung ist das Weiterregieren mit der jetzigen Koalition. Der Regierungschef vergleicht die breitere Regierung mit seiner Summe in der jetzigen, dazu kommt der Wert der breiteren Mehrheit. Das gilt auch, wenn er ein Gegenangebot annimmt.“
+
+Warum. Die Erweiterung nutzt das Verfahren der Nachverhandlung, dort vergleicht seit 304 eine Minderheit mit dem Weiterregieren. Bei der Erweiterung zählte jede Summe über 0, also der Vergleich mit der Neuwahl. Gemessen Lauf 1, Oktober 2015, der Likud bewertete die Erweiterung um die Vereinte Liste mit 36,2, um die Zionistische Union mit 40,3, um Meretz mit 94,3, das Weiterregieren aber mit 116,8. Mit 310 liegen sie bei −80,6, −76,5 und −22,6, Yisrael Beiteinu bei +13,5 (mit dem Wert der breiteren Mehrheit), Eintritt April 2016 (echt Mai 2016). Code kern/koalition.py (nachverhandlung, ERW_VERGLEICH).
+
+## 311 FAO 1 auch bei den Optionen mit Tolerierern (Berichtigung zu 308)
+
+Kein neuer Doc-Text, 308 gilt in der ganzen Regierungsbildung. Der Code prüfte die Ja-Grenze für aufgedeckte Partner nur bei den Mehrheitsoptionen (vtest.formation), bei den Optionen mit Tolerierern (formation_tol) galt weiter −15. Code kern/vt/vtest.py (formation_tol, Schalter wie 308).

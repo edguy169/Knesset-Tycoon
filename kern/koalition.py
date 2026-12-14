@@ -761,6 +761,8 @@ def erweiterung(s):
 def _MIb_aus():
     from . import waehler as _Wa; return _Wa._os_aus()
 ERW_SITZE = float(os.environ.get("KT_ERW_SITZE", "6"))   # (S) Entscheidung CN, so viele Sitze des Neuen zählen für den Regierungschef
+_DBG_ERW = bool(os.environ.get("KT_DBG_ERW"))
+ERW_VERGLEICH = "erw_vergleich" not in os.environ.get("KT_AUS", "").split(",")   # 310
 NV_VERGLEICH = "nv_vergleich" not in os.environ.get("KT_AUS", "").split(",")   # 304 (FAN 1), Standard seit Bericht v38, KT_AUS=nv_vergleich für den alten Stand
 def nachverhandlung(s, erweitern=False, ohne=None):
     """v338 (Abweichung 31, Doc Nachverhandlung) Hat die Koalition zu wenig Sitze, verhandelt der Ministerpräsident für die ganze
@@ -849,10 +851,21 @@ def nachverhandlung(s, erweitern=False, ohne=None):
                 if NV_VERGLEICH and tol and not erweitern:
                     try: own = min(own, own - V.summe(kopf, kopf, koal, halter0, None, tolq=tuple(tol))[0])
                     except Exception: pass
+                # 310 (Folgeauftrag zu v38, Punkt 3 b, Berichtigung, die Prüfung aus 304 fehlte bei der Erweiterung). Die Erweiterung hat
+                # immer eine Mehrheit, ihre Alternative ist das Weiterregieren mit der jetzigen Koalition, nicht die Neuwahl. Der Kopf
+                # vergleicht die breitere Regierung mit seiner Summe in der jetzigen (der Wert der breiteren Mehrheit aus 182 kommt
+                # danach dazu). Vorher zählte jede Summe über 0, der Likud prüfte 2015 die Erweiterung um die Vereinte Liste mit 36 gegen
+                # 117 für das Weiterregieren (Lauf 1). Schalter KT_AUS=erw_vergleich
+                if ERW_VERGLEICH and erweitern:
+                    try: own = min(own, own - V.summe(kopf, kopf, koal, halter0, None)[0])
+                    except Exception: pass
                 # Entscheidung CN. Eine breitere Mehrheit hat für den Regierungschef einen eigenen Wert, solange seine Koalition
                 # höchstens 62 Sitze hat. Je Sitz des Neuen so viel, wie ein fehlender Sitz die Minderheit kostet (5, Entscheidung V),
                 # höchstens für 6 Sitze (S). Schalter KT_AUS=erw_wert
                 if erweitern and ks <= 62 and "erw_wert" not in _MIb_aus(): own += V.MINDERHEIT_KOSTEN * min(ERW_SITZE, sum(sz[x] for x in neu))
+                if _DBG_ERW:   # nur Ausgabe (Folgeauftrag zu v38, Punkt 3 b)
+                    try: print("DBG-ERW", s.datum, "erweitern" if erweitern else "nv", "+".join(c), "own", round(own, 1), "jetzt", round(V.summe(kopf, kopf, koal, halter0, None, tolq=tuple(tol))[0], 1), "tol", sorted(tol), flush=True)
+                    except Exception as _e: print("DBG-ERW fehler", repr(_e)[:80], flush=True)
                 V.HALTER_OHNE[0] = dict(halter0) if "inhalt_unterschied" not in _MIb_aus() else None; V.HALTER_OHNE[1] = koal
                 try: sums = {f: V.summe(f, kopf, c, halter, gesetz)[0] for f in neu}
                 finally: V.HALTER_OHNE[0] = None
@@ -874,7 +887,12 @@ def nachverhandlung(s, erweitern=False, ohne=None):
             r = pool.pop(0)
             if halter.get(r) in koal[1:]: verl.add(halter[r])
             halter[r] = f
-            if V.summe(kopf, kopf, c, halter, gesetz)[0] + _erw_w >= 0 and V.summe(f, kopf, c, halter, gesetz)[0] + hv(f) >= ja: continue
+            # 310, auch beim Gegenangebot zählt für den Kopf die breitere Regierung gegen das Weiterregieren
+            _jetzt = 0.0
+            if ERW_VERGLEICH and erweitern:
+                try: _jetzt = max(0.0, V.summe(kopf, kopf, koal, halter0, None)[0])
+                except Exception: _jetzt = 0.0
+            if V.summe(kopf, kopf, c, halter, gesetz)[0] - _jetzt + _erw_w >= 0 and V.summe(f, kopf, c, halter, gesetz)[0] + hv(f) >= ja: continue
         ok = False
     from . import milieus as _MIg
     if not ok:

@@ -1321,7 +1321,9 @@ def formation_tol(seed, log=False):
                 ch = 1.0
                 for f in P[1:] + T:
                     s = s_tol(f, kopf, P, T, ang["halter"], ang["gesetz"]) if f in T else s_partner(f, kopf, P, T, ang["halter"], ang["gesetz"])
-                    if (f, kopf) in aufgedeckt: ch *= 1.0 if s + verdeckt[(f, kopf)] >= -15 else 0.0
+                    # 311 (Folgeauftrag zu v38, Berichtigung zu 308). FAO 1 gilt in der ganzen Regierungsbildung, auch bei den Optionen mit
+                    # Tolerierern. Ein aufgedeckter Partner oder Tolerierer zählt erst ab seiner Ja-Grenze. Schalter wie 308
+                    if (f, kopf) in aufgedeckt: ch *= 1.0 if s + verdeckt[(f, kopf)] >= ((5 if CH[f]["typ"] == "Strippenzieher" else 0) if AUFG_JA else -15) else 0.0
                     else: ch *= 1 - dreieck_cdf(-15 - s)
                 bewertet.append((max(own, 0.1) * ch, own, c, ang))
             bewertet.sort(key=lambda x: (-x[0], -x[1]))
