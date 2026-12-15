@@ -1,0 +1,2 @@
+/tmp/s444/kern/modell.py:615: RuntimeWarning: Mean of empty slice
+  mitte = np.nanmean(rest, axis=0)

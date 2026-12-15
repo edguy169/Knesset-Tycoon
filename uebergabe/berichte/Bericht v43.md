@@ -59,7 +59,7 @@ Warum das Verhältnis nichts tut. Im Wählermodell zählt das Verhältnis nur ne
 | b Doc Bindung | Bindung je Gruppe und Partei als laufende Bilanz ist gebaut (waehler.bindung_nach_wahl, ein Viertel je Wahl), die Lagerbindung ergibt sich aus mehreren Bindungen in einer Gruppe. Sie bremst wie gemeint, ohne Bindung an den Likud hätte Bennett 4,6 statt 2,8 % und der Likud 21,7 statt 42,8 %. Keine Abweichung |
 | c Lager | Bennett holt bei den Traditionellen 1 bis 6 Punkte, Gantz bei den Russischsprachigen nichts (die Wähler von Gantz dort hatte er schon vorher, aus dem säkular-liberalen Flügel). Das passt zum Doc |
 | d Gegenproben | YB hält die Peripherie (2022 22,0 und 17,4 %). Bennett holt Wähler, halbiert den Likud nicht |
-| woher der Likud verliert | bei den Traditionellen mehr, als Bennett gewinnt (2026, likud_quelle.py, an Kulanu, Partei Gantz, Partei Netanyahu, Partei Sa'ar), in der Peripherie und bei den Russischsprachigen an YB. Netanyahu verlässt den Likud in 5 und 6 Läufen (alter Stand 3 und 1). Nicht weiter zerlegt, Frage FBI |
+| woher der Likud verliert | bei den Traditionellen mehr, als Bennett gewinnt (2026, likud_quelle.py, an Kulanu, Partei Gantz, Partei Netanyahu, Partei Sa'ar), in der Peripherie und bei den Russischsprachigen an YB. Netanyahu verlässt den Likud in 6 und 9 Läufen (v486, v487), im Stand v42 5 und 6, im Stand v41 3 und 1. Nicht weiter zerlegt, Frage FBI |
 
 ## Abschnitt 3, Haredim (Auskunft)
 
