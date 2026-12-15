@@ -285,6 +285,8 @@ def woche(s, rnd):
 
 # ---- Zufallsereignisse (Strömungen und Ereignisse, Schritt 9c) ----
 def zufall(s, rnd):
+    from . import personen as _PEz
+    if _PEz.vor_startwahl(s): return   # 338, Schalter KT_AN=start_ruhig
     L = s.land
     for name, wert in (("Weltwirtschaft Talfahrt", -0.5), ("Weltwirtschaft Aufwind", 0.5), ("Weltwirtschaft Krise", -4.0), ("Weltwirtschaft Boom", 2.0)):
         if rnd.random() < 1 / 400:

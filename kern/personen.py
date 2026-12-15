@@ -1,6 +1,7 @@
 """Block I (Skandale, gute Taten, PR-Aktionen, Großspenden, Quereinsteiger, Lebenslauf und Chroniken) und
 Block G (Präsidentenwahl), Doc v336. Alle Zahlen (S) wie im Doc. Ü: der Staatskontrolleur prüft einmal im Jahr im Januar,
 der Rang beim Wegloben ist der Politikerwert, die Heimatregion der Quereinsteiger nach der Größe des Milieus dort."""
+import os
 import datetime, sys
 from . import waehler as W, finanzen as FI
 from .politiker import aktive, chef, pw, alter, nachfolge, wochen_chance
@@ -379,9 +380,15 @@ def _wahl(s, rnd):
             return
         kand.pop(min(stimmen, key=stimmen.get))
 
+def vor_startwahl(s):
+    """338 (Folgeauftrag zu v44, Punkt 5, Vorschlag hinter Schalter KT_AN=start_ruhig). Doc Startbild und Ergebnis 2015, „die Startwahl
+    bleibt genau“. Das echte Ergebnis enthält den echten Wahlkampf schon, Zufallsereignisse zwischen Start und Startwahl kommen oben drauf."""
+    return "start_ruhig" in (os.environ.get("KT_AN") or "").split(",") and not any(x.startswith("Knessetwahl") for _, x in s.chronik)
+
 def woche(s, rnd):
     import os
     aus = set(filter(None, os.environ.get("KT_AUS", "").split(",")))
+    if vor_startwahl(s): praesidentenwahl(s, rnd); return
     if "skandale" not in aus: skandale(s, rnd)
     if "pr" not in aus: pr_aktionen(s, rnd)
     if "spenden" not in aus: grossspenden(s, rnd)

@@ -398,6 +398,31 @@ def richtung(s, rnd):
 ACHSE_AERGER = {"kern": 7.5, "neben": 2.5, "rand": 1.0}
 ACHSE_GROLL = {"kern": 30, "neben": 15, "rand": 5}
 
+TREUE_PROGRAMM = "treue_programm" in (os.environ.get("KT_AN") or "").split(",")
+def _treue_daempf(s, p, fr, m, a, g, neu):
+    """339 (Folgeauftrag zu v44, Punkt 3, Schalter KT_AN=treue_programm). Die Treue dämpft den Groll der Gruppen der Mitglieder, die hinter
+    dem Chef stehen (Zustimmung wie in 334, gegen den stärksten Politiker der Partei, dessen Position die neue Haltung ablehnt, sonst den
+    stärksten anderen). Wer hinter ihm steht, grollt mal (1 − Treue durch 100), wer nicht hinter ihm steht, voll. Politiker betrifft das nicht."""
+    if not TREUE_PROGRAMM: return 1.0
+    from . import politiker as PO, beliebtheit as _BLt
+    ch = PO.chef(s, p)
+    if not ch: return 1.0
+    pol = [q for q in PO.aktive(s, p) if q is not ch]
+    if not pol: return 1.0 - PO._TR.wert(s, p) / 100.0
+    ax = A_ = _A().G[g]["achsen"]
+    gegen_ = []
+    for q in pol:
+        for x, e in ax.items():
+            if e["betrag"]: continue
+            i = max(0, min(len(e["opts"]) - 1, e["start"] + neu))
+            if abs(e["opts"][i][1] - q["pos"].get(x, 0)) > abs(e["opts"][e["start"]][1] - q["pos"].get(x, 0)): gegen_.append(q); break
+    gegner = gegen_ or pol
+    bil = max(0.0, min(15.0, PO._sitz_bilanz(s, p))) - min(15.0, _BLt.umfrage_verlust(s, p))
+    mp = PO.MP_BONUS if ch.get("amt") == "Ministerpräsident" else 0.0
+    zc = PO.zustimmung(ch, m, a, s.gruppen_groll.get((fr, m, a), 0.0), partei=p) + bil + mp + PO._TR.z(s, p)
+    zo = max(PO.zustimmung(r, m, a, 0, r["typ"] == "Strippenzieher", partei=p) for r in gegner)
+    return (1.0 - PO._TR.wert(s, p) / 100.0) if zc > zo else 1.0
+
 def haltung_aendern(s):
     """Doc Aktuelle Themen Zeile Haltung ändern, Druck Zeile Parteien, Typ des Chefs. Alle 4 Wochen prüft jede Partei je aktuellem
     Thema, ob sie zur Haltung der Mehrheit ihrer Zielmilieus umschwenkt. Gewinn ist der Bonus aus dem Thema bei ihren Zielmilieus
@@ -477,7 +502,7 @@ def haltung_aendern(s):
             for m in ziel:
                 if hm[m] == -neu and hm[m] != 0:
                     for a in ("prag", "prinz", "kompr"):
-                        _PO_.gruppen_groll_plus(s, fr, m, a, ACHSE_GROLL[stufen[m]])   # v338 (Lücke 249)
+                        _PO_.gruppen_groll_plus(s, fr, m, a, ACHSE_GROLL[stufen[m]] * _treue_daempf(s, p, fr, m, a, g, neu))   # v338 (Lücke 249), 339
             from . import politiker as _PO; _PO.groll_gegen(s, g, neu, [p])   # v338 (Abweichung 36) neue Haltung gegen seine Position
             for q in partner_:   # v338 (Befund 109) Zufriedenheit des Partners −15, halb so viel wie eine verlorene Bedingung (Ü)
                 if q in getattr(s, "zufrieden", {}): s.zufrieden[q] = max(0.0, s.zufrieden[q] - 15)
