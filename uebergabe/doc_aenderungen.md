@@ -3629,3 +3629,7 @@ Nachrichten und Zeitung. Neue Meldung „Partei A verhindert B gegen C (Schutz f
 Milieus. Flügel der Säkularen Peripherie mit der neuen Zeile „Antiklerikale Rechte, 7 %“.
 
 Parteizentrale. Bei einer Personenpartei Hinweis „In einer Personenpartei setzt der Chef die Zielmilieus“, beim Spieler als Chef ohne Machtkampf der Mitglieder.
+
+## 318 314, 315 und 316 im Standard (Nachtrag 3 zu Folgeauftrag zu Bericht v40, „gemessen, danach geht es in den Standard, wenn Band und feste Tests halten“, 15. Dezember 2026)
+
+Kein neuer Doc-Text, die Einträge 314 bis 316 gelten jetzt ohne Schalter. Messschalter KT_AUS=sek_antiklerikal, KT_AUS=personen_chef, KT_AUS=verhindern. Messungen im Bericht v41, Abschnitt 9. Band mit FAV und FAT, Startwerte 0, 9 wie ohne die drei (v464 gegen v473), Standard 8 gegen 9 (v459 gegen v470), Startwahl im Anspruch. Berichtigungen aus der Messung, Verhindern zählt je Milieu die größte Senkung (316), der Chef entscheidet erst nach der Startwahl (315), und nur der antiklerikale Flügel öffnet einem Chef ein Milieu, die Gegenflügel jenseits der Lagergrenze nicht (314, parteien._passt).

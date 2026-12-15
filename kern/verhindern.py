@@ -14,7 +14,7 @@ import os
 from . import regierung
 _V = regierung._V
 
-AN = "verhindern" in (os.environ.get("KT_AN") or "").split(",")
+AN = "verhindern" not in (os.environ.get("KT_AUS") or "").split(",")   # seit 15. Dezember 2026 Standard (Messschalter KT_AUS=verhindern)
 FAKTOR = float(os.environ.get("KT_VERH_FAKTOR", "9.375"))   # (S) 1,25 mal halbe Freude eines ganzen Kerninteresses (15), siehe oben
 GROLL = float(os.environ.get("KT_VERH_GROLL", "5"))         # (S) Groll der blockierten Partei beim Öffentlichmachen
 GROLL_IN_REIZ = 0.2                                          # (S) Umrechnung Groll in Laune der eigenen Zielmilieus für die Abwägung

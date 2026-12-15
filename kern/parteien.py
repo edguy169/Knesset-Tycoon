@@ -159,8 +159,10 @@ def _passt(q, m):
     if not sp or not gw or not q.get("pos"): return True
     if all(sp[ax][0] <= q["pos"][ax] <= sp[ax][1] for ax in "WRSFN" if gw.get(ax, 0) >= 20): return True
     # 314, er liegt auch dort, wenn er im Bereich eines Flügels des Milieus liegt (Achsen mit Bereich), auf den übrigen in der Spanne
-    if "sek_antiklerikal" in (os.environ.get("KT_AN") or "").split(","):
+    if W.SEK_ANTIKLERIKAL:
         for fl in W.M.D.get("fluegel", {}).get(m, []):
+            # nur der antiklerikale Flügel (314), die Gegenflügel jenseits der Lagergrenze (173, 269) öffnen kein Milieu
+            if fl.get("name") != "Antiklerikale Rechte": continue
             b = fl.get("bereich") or {}
             if b and all((b[ax][0] <= q["pos"][ax] <= b[ax][1]) if ax in b else (sp[ax][0] <= q["pos"][ax] <= sp[ax][1]) for ax in "WRSFN" if gw.get(ax, 0) >= 20 or ax in b): return True
     return False
@@ -172,7 +174,7 @@ def _passt(q, m):
 # Personenpartei wie ein pragmatischer, mit der Toleranz der Gründung durch Parteilose bei den Spannen (10 Punkte, kern/politiker.py
 # SPANNE_TOL). Er nimmt das Milieu mit dem größten erreichbaren Potenzial dazu, wenn im Typ Platz ist, sonst nichts. Kein Zurück binnen
 # der Sperre (8 Jahre)
-PERSONEN_CHEF = "personen_chef" in (os.environ.get("KT_AN") or "").split(",")   # 315
+PERSONEN_CHEF = "personen_chef" not in (os.environ.get("KT_AUS") or "").split(",")   # 315, seit 15. Dezember 2026 Standard (Messschalter KT_AUS=personen_chef)
 RICHTUNG_TOL = "richtung_toleranz" in (os.environ.get("KT_AN") or "").split(",")   # Frage FAW neu
 PERSONEN_NOT = "personen_not" in (os.environ.get("KT_AN") or "").split(",")
 def _personen_not(s):

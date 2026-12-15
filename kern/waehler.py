@@ -140,7 +140,7 @@ if RADIKAL_FL:
 # Quellen, IDI Wahlstudie 1/2019, Säkulare Juden 25 % rechts und 20 % Mitte-rechts, Rafi Smith (bei Hiddush 2019) die säkulare Rechte
 # 10 bis 15 % aller Stimmen, viele davon Russischsprachige, IDI 79 % der Säkularen für den Wehrdienst der Haredim. Bindung wie 173
 # der kleinste Wert der vorhandenen Flügel (unten bei vg_fluegel)
-SEK_ANTIKLERIKAL = "sek_antiklerikal" in (os.environ.get("KT_AN") or "").split(",")
+SEK_ANTIKLERIKAL = "sek_antiklerikal" not in (os.environ.get("KT_AUS") or "").split(",")   # seit 15. Dezember 2026 Standard (Messschalter KT_AUS=sek_antiklerikal)
 SEK_ANTI_ANTEIL = float(os.environ.get("KT_SEK_ANTI", "0.07"))
 if SEK_ANTIKLERIKAL:
     import copy as _cp5
