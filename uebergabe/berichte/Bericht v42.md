@@ -1,6 +1,6 @@
 # Bericht v42 (15. Dezember 2026, Folgeauftrag zu Bericht v41)
 
-**Stand für den Großlauf.** Commit STAND, Zweig fable, ohne Schalter. Im Standard neu FAV (Lieberman Volkstribun in den Startdaten), FAT, FAR, FAS, 315 mit Konto (FBC und FBA), 314 mit 4 % (FBD, FAY) und Verhindern neu gefasst (326). FAU, FAX, FAZ aus, FAW aus dem Code entfernt. Feste Tests alle 12 grün (Gesamtlauf). Etwa 64 s je Lauf (62,6 und 65,4 s im Mittel, Linux, zwei Prozesse), 36 Läufe rund 20 Minuten. Band 12 und 12 (alter Stand v482, v483 8 und 8), Prüfpunkte ok, YB in 35 und 36 von 36 Läufen eigene Partei bis Ende 2022.
+**Stand für den Großlauf.** Commit c0a2c92 (Code), Zweig fable, ohne Schalter. Spätere Commits ändern nur Berichte, der neueste Stand von fable kann also genommen werden. Im Standard neu FAV (Lieberman Volkstribun in den Startdaten), FAT, FAR, FAS, 315 mit Konto (FBC und FBA), 314 mit 4 % (FBD, FAY) und Verhindern neu gefasst (326). FAU, FAX, FAZ aus, FAW aus dem Code entfernt. Feste Tests alle 12 grün (Gesamtlauf). Etwa 64 s je Lauf (62,6 und 65,4 s im Mittel, Linux, zwei Prozesse), 36 Läufe rund 20 Minuten. Band 12 und 12 (alter Stand v482, v483 8 und 8), Prüfpunkte ok, YB in 35 und 36 von 36 Läufen eigene Partei bis Ende 2022.
 
 | Für den Nachfolger | |
 | --- | --- |
@@ -70,7 +70,7 @@ Bildschirme (Eintrag 326, ersetzt in 317 den Knopf). „Öffentlich machen“ er
 | Personenpartei nimmt Milieu des Likud (Läufe) | 9 (v482) | 36, 34 | binnen eines Jahres nach Gründung nur noch 1 (vorher mit 315 sofort 25), Median 756 und 882 Tage |
 | davon Partei Bennett die Traditionellen, Partei Gantz die Russischsprachigen | 5 und 0 | 32 und 32, 30 und 30 | siehe Frage FBF |
 
-Zerlegung 97 (v484 Lauf 15, Wahl November 2019, Liste Likud+YB mit 29 Sitzen). Grund der Liste YB „Sitze“, Likud „Nähe“. Summe von YB für die Fraktion mit dem Likud (KT_DBG_LISTE), Sitze +43,7, Kandidat −0,1, Spitze −0,1, Inhalte 0, Beziehung, Groll und Lager −14,4, Gruppen −0,1, zusammen +29,0. Der Likud bietet 37,3. YB rechnet allein mit zu wenigen Sitzen, die Liste bringt ihm viel. Doc-gemäß (Abwägung Listen), häufiger, weil YB mit Volkstribun und Verhindern öfter ablehnt und sich mit FAT erst später bedroht fühlt (Läufe 8 und 29, 2020, gleicher Grund). In allen Fällen bleibt YB eigene Partei.
+Zerlegung 97 (v484 Lauf 15, Wahl November 2019, Liste Likud+YB mit 29 Sitzen). Grund der Liste YB „Sitze“, Likud „Nähe“. Summe von YB für die Fraktion mit dem Likud (KT_DBG_LISTE), Sitze +43,7, Kandidat −0,1, Spitze −0,1, Inhalte 0, Beziehung, Groll und Lager −14,4, Gruppen −0,1, zusammen +29,0. Der Likud bietet 37,3. YB rechnet allein mit zu wenigen Sitzen, die Liste bringt ihm viel. Doc-gemäß (Abwägung Listen). In Lauf 8 (2020) derselbe Grund (YB Sitze, Likud Nähe), in Lauf 33 (2021) YB Hürde. Warum der Fall häufiger ist als im alten Stand, ist nicht zerlegt (die Läufe gehen schon 2015 auseinander). In allen Fällen bleibt YB eigene Partei.
 
 ## Abschnitt 4, Abschlussmessung
 
