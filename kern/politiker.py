@@ -566,11 +566,16 @@ def _austritt_log(s, p, ch, g, art):
     s.__dict__.setdefault("austritt_log", []).append([s.datum.isoformat(), p["name"], p["partei"], p["typ"], p["anteil"], round(g), art,
         round(p["groll_partei"].get(p["partei"], 0), 1), round(p["groll_person"].get(ch["name"], 0), 1) if ch else 0.0, q])
 
+FBM_AUSSICHT = "austritt_aussicht" not in _AUS
 def austritte(s):
     _HEUTE[0] = s.datum.isoformat()
     for p in aktive(s):
         if not p["partei"] or p["chef"] or p["amt"] in (None,) and False: pass
         if not p["partei"] or p["chef"] or (p["amt"] and p["amt"] not in ("Bürgermeister",)): continue
+        # 336 (FBM, Entscheidung Pascal 15. Dezember 2026, Doc Sperre „darf Mitglied bleiben“). Aus Groll geht nur, wer anderswo mehr
+        # erwartet (Amt, Kandidatur, Spitze). Ein Gesperrter kann nirgends Chef, Kandidat oder Minister werden, er hat anderswo keine
+        # Aussicht und bleibt. Sein Groll bleibt nach seinem Typ. Messschalter KT_AUS=austritt_aussicht
+        if FBM_AUSSICHT and gesperrt_heute(p): continue
         ch = chef(s, p["partei"])
         g = p["groll_partei"].get(p["partei"], 0) + (p["groll_person"].get(ch["name"], 0) if ch else 0)
         mit, ohne = AUSTRITT[p["typ"]]
@@ -617,7 +622,8 @@ def austritte(s):
         elif _fenster and kann_gruenden(p):
             _austritt_log(s, p, ch, g, "gruenden")
             s.melde(f"{p['name']} tritt aus {p['partei']} aus, um zu gründen (Groll {round(g)})"); p["ex_partei"] = p["partei"]; p["partei"] = None; p["fraktion"] = None; p["ex"] = True
-        elif ohne is not None and g >= ohne:
+        elif ohne is not None and g >= ohne and (not FBM_AUSSICHT or kann_gruenden(p)):
+            # 336. Ohne Alternative geht er nur noch mit der Aussicht, später selbst zu gründen (Spitze), nicht mehr aus Kränkung allein
             _austritt_log(s, p, ch, g, "ohne")
             s.melde(f"{p['name']} tritt aus {p['partei']} aus (Groll {round(g)})"); p["ex_partei"] = p["partei"]; p["partei"] = None; p["fraktion"] = None; p["ex"] = True
 

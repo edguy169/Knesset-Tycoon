@@ -14,7 +14,7 @@ Zustimmung für den Chef bei allen Gruppen (Normalfall 0, bei 100 gut +20). Part
 wirkt sie nicht. Auf Wechsel einzelner Politiker (331) wirkt sie nicht."""
 import os
 
-AN = "chef_treue" in (os.environ.get("KT_AN") or "").split(",")
+AN = "chef_treue" not in (os.environ.get("KT_AUS") or "").split(",")   # 335 Standard seit Folgeauftrag zu v44 (FBL), Messschalter KT_AUS=chef_treue
 NORMAL = 30.0
 START = {"Likud": 85.0}
 START_BEZUG = {"Likud": (12.0, False, False)}   # Sitze, Ministerpräsident, Regierung bei Amtsantritt
@@ -56,7 +56,14 @@ def _eintrag(s, partei):
             s.treue[x] = {"chef": c_["name"], "wert": START.get(x, NORMAL), "bezug": b_}
     d = s.treue
     if partei not in d or d[partei]["chef"] != name:
-        d[partei] = {"chef": name, "wert": NORMAL, "bezug": (_sitze_jetzt(s, partei),) + _lage(s, partei)}
+        # 337 (Folgeauftrag zu v44, 1 e). Ein Chef, der zurückkehrt, behält seine alte Bilanz (Wert und Bezug bei Amtsantritt),
+        # er fängt nicht neu bei 30 an. Messschalter KT_AUS=treue_rueckkehr
+        alt = s.__dict__.setdefault("treue_alt", {})
+        if partei in d and d[partei]["chef"]: alt[(partei, d[partei]["chef"])] = d[partei]
+        if (partei, name) in alt and "treue_rueckkehr" not in (os.environ.get("KT_AUS") or "").split(","):
+            d[partei] = alt.pop((partei, name))
+        else:
+            d[partei] = {"chef": name, "wert": NORMAL, "bezug": (_sitze_jetzt(s, partei),) + _lage(s, partei)}
     return d[partei]
 
 

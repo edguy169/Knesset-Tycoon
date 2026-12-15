@@ -3713,3 +3713,19 @@ Abschnitt Richtung der Partei, Zeile Wachsen, nach „Wer als Flügelführer ode
 ## 335 Treue zum Chef (Nachtrag 1 und 2 zu Folgeauftrag zu Bericht v43, Schalter KT_AN=chef_treue, Werte S, Standard offen)
 
 Abschnitt Chef, neuer Absatz, falls Pascal es in den Standard nimmt. „Jede Partei hat eine Treue zum Chef von 0 bis 100, die Personenpartei immer 100. Treue ist die Ausnahme, der Normalfall ist 30 (S). Nach jeder Knessetwahl rückt sie ein Viertel des Abstands auf ein Ziel zu. Ziel 30 plus 2,5 je Sitz über dem Stand bei Amtsantritt des Chefs (Mittel aus Sitzen und Umfrage, höchstens +45, darunter −2,5 je Sitz bis −20), +15, wenn die Partei heute den Ministerpräsidenten stellt und bei Amtsantritt nicht, +5 für die Regierung ebenso (S). Ein neuer Chef fängt bei 30 an. Start 2015 Likud 85 (Bezug 12 Sitze 2006), alle übrigen 30. Die Treue gewichtet die Mehrheit im Streit um die Richtung und gibt dem Chef bei Herausforderung und Wahl des Vorsitzes (Treue − 30) durch 3,5 Punkte Zustimmung bei allen Gruppen (S). Parteien mit Rat haben keine Herausforderung, dort wirkt sie nicht.“ Code kern/treue.py. Ersetzt die Fassung aus Nachtrag 1 (Normalfall 50, Bonus für Regierung und Opposition je Wahl, Variante Treue ab 70, von Pascal verworfen).
+
+## 331, 334 und 335 jetzt im Standard (Folgeauftrag zu Bericht v44, FBK und FBL, von Pascal entschieden am 15. Dezember 2026)
+
+331 (Groll der Politiker beim Nein des Chefs, wie gebaut, Ämtergewicht über 1, ohne Loyalisten), 334 (Zustimmung der Mitglieder im Streit um die Richtung) und 335 (Treue zum Chef, Fassung Nachtrag 2) gelten im Standard. Die Doc-Texte aus 331, 334 und 335 werden eingefügt. Messschalter KT_AUS=nein_groll, KT_AUS=richtung_zustimmung, KT_AUS=chef_treue.
+
+## FBJ Anspruch an die Startwahl über beide Startwert-Sätze (von Pascal entschieden am 15. Dezember 2026, Werkzeug, keine Regel im Doc)
+
+Der Block der Startwahl wird über 72 Läufe geprüft (Startwerte 0 und 100 zusammen), 10 % und 90 % der Läufe im Bereich 60 bis 62. 327 und die Eichung bleiben. Werkzeug uebergabe/diag/startwahl72.py.
+
+## 336 Austritt aus Groll nur mit Aussicht anderswo (FBM, von Pascal entschieden am 15. Dezember 2026, Standard, Messschalter KT_AUS=austritt_aussicht)
+
+Abschnitt Austritt und Wechsel, Zeile Austritt aus Groll, ersetzen durch „Aus Groll tritt ein Politiker nur aus, wenn er anderswo mehr erwartet, ein Amt, eine Kandidatur oder die Spitze, nach derselben Rechnung wie beim Wechsel (Wert der anderen Partei samt Aufstieg gegen die jetzige, oder die eigene Gründung). Ohne Alternative geht er nur mit der Aussicht, selbst zu gründen. Ein Gesperrter kann nirgends Chef, Kandidat oder Minister werden, also bleibt er. Sein Groll bleibt nach seinem Typ, nach der Sperre ist er wieder voll da und kann den Chef herausfordern (Vorbild Deri 2013).“ Vorher ging er ab der zweiten Schwelle auch ohne Aussicht (Abgang aus Kränkung, AX). Code kern/politiker.py austritte.
+
+## 337 Treue bei Rückkehr eines Chefs (Folgeauftrag zu v44, 1 e, Standard, Messschalter KT_AUS=treue_rueckkehr)
+
+Abschnitt Chef, Treue, anfügen „Kehrt ein früherer Chef zurück, gilt seine alte Bilanz weiter (Wert und Stand bei Amtsantritt), er fängt nicht neu bei 30 an.“ Fall v515 Lauf 21. Code kern/treue.py.

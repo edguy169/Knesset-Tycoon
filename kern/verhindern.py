@@ -134,7 +134,7 @@ def bildung(s, r, sz=None):
         _gutschrift(s, f, gw, "eine Regierung", True, geg)
 
 
-NEIN_GROLL = "nein_groll" in (os.environ.get("KT_AN") or "").split(",")   # FBG (Folgeauftrag zu v43, Punkt 1 c), Schalter, Pascal entscheidet nach der Messung
+NEIN_GROLL = "nein_groll" not in (os.environ.get("KT_AUS") or "").split(",")   # 331 Standard seit Folgeauftrag zu v44 (FBK), Messschalter KT_AUS=nein_groll
 def _nein_groll(s, wer):
     """331 (FBG eingeschränkt, Werte S). Lehnt der Chef eine wirklich verhandelte Option ab (Bedingungen wie 326 a bis c), grollen die
     Politiker der eigenen Partei mit Ämtergewicht über 1 (Karrieristen 2, Egoisten und Strippenzieher 1,5) ihrer Partei, 15 mal

@@ -104,7 +104,7 @@ def programmwechsel(s, nur=None, nach_chefwechsel=False):
         s.melde(f"{p} nimmt {m} als Zielmilieu auf" + (f" und gibt {schwach} auf" if schwach not in ziel else ""))
 
 
-RICHTUNG_ZUSTIMMUNG = "richtung_zustimmung" in (os.environ.get("KT_AN") or "").split(",")
+RICHTUNG_ZUSTIMMUNG = "richtung_zustimmung" not in (os.environ.get("KT_AUS") or "").split(",")   # 334 Standard seit Folgeauftrag zu v44 (FBL), Messschalter KT_AUS=richtung_zustimmung
 def _chef_mehrheit(s, p, f, ch, m, pol, wunsch, ziel):
     """Nachtrag 1 zu v43, Punkt 1. Mehrheit der Mitglieder für den Chef gegen den stärksten Politiker der Gegenseite, ohne Zufall."""
     from . import beliebtheit as _BLr, politiker as PO
