@@ -140,3 +140,5 @@ Stand Bericht v39 (Nachtrag 1 zu v37, nur Auswertung und Doc). Davor Stand Beric
 | 94 | YB tritt 2016 kaum bei und 2018 nicht aus | v445 und v446, Beitritt 2016 in 1 und 2 von 36 Läufen, Austritt 2018 in 0 | echt Beitritt Mai 2016, Austritt November 2018 | Befund, Gegenprobe zu FAV |
 | 95 | Wehrdienst zählt in der Bildung bei Personenparteien nicht | Lauf 0 November 2019 mit FAV, YB geht mit Shas und UTJ, Summe +16,6, Wehrdienst 0 (Doc zählt Prioritäten der Partner nur beim Kerninteresse der Klientelparteien) | echt Mai 2019 Lieberman lehnt ab | Frage FAX, Vorschlag prio_gegen, v471 |
 | 96 | als_mitglied tauscht die Prioritäten nicht | vtest.als_mitglied, Prioritäten bleiben die des Kopfs der Fraktion | im Standard ohne Wirkung | mit FAX gebaut |
+| 97 | Gemeinsame Liste Likud mit YB häufig | Standard 8 bis 11 von 36 Läufen, mit 314 bis 316 und FAV 16 bis 20, mit FAX 27 | echt nur 2013 | Befund |
+| 98 | Startwahl kippt in einzelnen Läufen | v469 Lauf 17, v473 Lauf 32, Likud 26 gegen ZU 27 und 30, keine Regierung, Neuwahl 2015, Likud danach unter 10 Sitzen | echt Likud 30 gegen 24 | Befund, Prüfpunkt Likud unter 10 vor 2019 |

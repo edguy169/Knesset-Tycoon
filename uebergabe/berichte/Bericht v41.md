@@ -9,7 +9,7 @@
 | Auftrag | Folgeauftrag zu Bericht v40, Yisrael Beiteinu und der Rest des Absurden. Kein Band, keine neuen Mechanismen außer Berichtigungen und Vorschlägen hinter Schaltern |
 | Werkzeuge | wie Bericht v40. Neu, lauf.py schreibt milieu_stimmen (Stimmen je Milieu bei jeder Wahl), kern/buendnis.py gibt mit KT_DBG_NOT=Partei je Prüfung Umfrage, BEWEG_P, Unsicherheit und Chance zu scheitern aus (nur Ausgabe), Werkzeug yb_zerlegung.py |
 | Fälle | Großlauf 2 lässt sich hier nicht nachrechnen (Windows gegen Linux, Problemliste 90). Zerlegt habe ich gleichartige Fälle aus v443 und v444 (Standard d0e656e), die hier genau nachrechenbar sind |
-| Nächste Nummer | doc_aenderungen 318, Fragen ab FBA, Problemliste ab 97 |
+| Nächste Nummer | doc_aenderungen 319, Fragen ab FBC, Problemliste ab 99 |
 
 ## Abschnitt 1, YB geht in anderen Parteien auf
 
@@ -192,6 +192,65 @@ Vorschlag FAX (KT_AN=prio_gegen). Die wichtigste eigene Priorität gegen die Pri
 
 Mit allen drei Schaltern und FAT läuft Lauf 0 anders. Lieberman nimmt die Säkulare Peripherie schon im Januar 2015 als Zielmilieu (Entscheidung des Chefs, im Bereich des antiklerikalen Flügels). 2019 gibt es nur eine Wahl (November), der Likud tritt mit YB auf einer Liste an (Likud+YB 23 Sitze). Eine Ablehnung einer Regierung mit Shas und UTJ durch YB kommt in dieser Spur nicht vor, die Frage „gewinnt YB in der Peripherie, wenn es ablehnt“ beantworten die Meldungen „verhindert“ in der Messreihe (v467 bis v469, Auswertung in der Abschlussmessung).
 
+## Abschnitt 9, Messreihe und Abschlussmessung
+
+36 Läufe je Messung, Startwerte 0, sonst angegeben. Dauer ist die Wandzeit, bei v465 nach dem Neustart der Umgebung nur der letzte Teil. Werkzeuge vergleich41.sh, zeile41.sh, verh.py, gegen41.py (in /home/claude/werkzeug, nicht im Repo).
+
+Zwei Neustarts der Cloud-Umgebung (15. Dezember 01:03 und 01:56) brachen die Ketten ab. Seitdem rechnet fortsetz.py jeden Lauf einzeln und setzt fort, Ergebnis gleich (lauf.py als eigener Prozess statt Kind von alle.py). Weggelassen v458 und v461 bis v463 (FAW, erledigt durch 314 und 315).
+
+### Vorschläge aus dem Folgeauftrag (Stand s431, mit 312)
+
+| Messung | Schalter | nicht im Band | Wahlen 2019 bis 2022 | Prüfpunkte | YB geht auf (Läufe) | YB eigene Partei bis Ende 2022 | YB in der Peripherie 2015, 2019b, 2022 | Anschlüsse | erste Regierung 2015 ohne YB, Beitritt 2016, Austritt 2018, nach 2019 mit Likud und YB | Dauer s |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| v445 | Standard d0e656e | 8 | NEIN | ok | 16 | 23 | 17,0, 10,1, 1,7 | 68 | 32, 1, 0, 14 | 1159 |
+| v446 | Standard, Startwerte 100 | 11 | ok | ok | 15 | 27 | 17,1, 9,4, 5,0 | 63 | 35, 2, 0, 11 | 1153 |
+| v447 | 312 | 8 | NEIN | ok | 16 | 24 | 17,0, 9,7, 1,7 | 70 | 32, 1, 0, 16 | 1280 |
+| v448 | 312, Startwerte 100 | 10 | NEIN | ok | 12 | 27 | 17,1, 9,2, 6,6 | 66 | 35, 2, 0, 13 | 1182 |
+| v449 | FAR | 9 | NEIN | ok | 3 | 34 | 17,0, 9,7, 11,7 | 49 | 32, 1, 0, 15 | 1159 |
+| v450 | FAS | 12 | NEIN | ok | 5 | 34 | 17,0, 9,7, 6,8 | 22 | 32, 1, 0, 18 | 1328 |
+| v451 | FAV | 11 | ok | ok | 3 | 34 | 18,8, 12,7, 10,4 | 68 | 35, 0, 0, 16 | 1223 |
+| v452 | FAT | 10 | NEIN | ok | 13 | 27 | 17,0, 9,7, 4,9 | 64 | 32, 1, 0, 16 | 1098 |
+| v453 | FAU | 8 | NEIN | ok | 16 | 23 | 17,0, 9,7, 2,5 | 59 | 32, 1, 0, 15 | 1140 |
+| v454 | FAR FAS FAV FAT FAU | 11 | NEIN | ok | 1 | 36 | 18,8, 12,5, 9,5 | 20 | 35, 0, 0, 13 | 1211 |
+| v455 | wie v454, Startwerte 100 | 11 | ok | ok | 2 | 35 | 19,1, 12,5, 3,9 | 22 | 35, 0, 0, 14 | 1221 |
+| v456 | FAW 1 | 11 | NEIN | NEIN (1) | 19 | 20 | 10,8, 10,3, 8,2 | 78 | 28, 2, 0, 9 | 1249 |
+| v457 | alle mit FAW 1 | 11 | ok | NEIN (2) | 2 | 36 | 19,0, 12,1, 15,1 | 21 | 32, 0, 1, 17 | 1291 |
+
+### Nachtrag 2 und 3 (Stand mit 313)
+
+| Messung | Schalter | nicht im Band | Wahlen 2019 bis 2022 | Prüfpunkte | YB geht auf (Läufe) | YB eigene Partei bis Ende 2022 | YB in der Peripherie 2015, 2019b, 2022 | Anschlüsse | erste Regierung 2015 ohne YB, Beitritt 2016, Austritt 2018, nach 2019 mit Likud und YB | Dauer s |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| v459 | Standard mit 313 | 8 | NEIN | ok | 18 | 22 | 17,0, 10,3, 1,4 | 56 | 32, 1, 0, 14 | 1102 |
+| v460 | Standard mit 313, Startwerte 100 | 8 | ok | ok | 17 | 26 | 17,1, 9,5, 4,0 | 74 | 35, 2, 0, 10 | 1108 |
+| v464 | FAV FAT | 9 | ok | ok | 5 | 36 | 18,8, 12,9, 14,7 | 74 | 35, 0, 0, 14 | 1361 |
+| v465 | FAV FAT personen_chef (Wechsel vor der Startwahl) | 12 | NEIN | ok | 7 | 33 | 11,4, 14,6, 16,4 | 61 | 34, 0, 0, 12 | 52 |
+| v474 | FAV FAT personen_chef (berichtigt) | 11 | NEIN | ok | 9 | 32 | 18,8, 17,4, 14,9 | 62 | 35, 0, 0, 16 | 1347 |
+| v466 | FAV FAT sek_antiklerikal | 12 | ok | ok | 8 | 33 | 20,1, 12,4, 16,0 | 65 | 36, 0, 0, 9 | 1214 |
+| v467 | FAV FAT verhindern (Summe, verworfen) | 8 | ok | ok | 8 | 33 | 18,8, 12,7, 3,6 | 69 | 35, 0, 0, 10 | 1174 |
+| v472 | FAV FAT verhindern | 9 | ok | ok | 4 | 35 | 18,8, 13,1, 11,6 | 63 | 35, 0, 0, 14 | 1170 |
+| v468 | FAV FAT alle drei (Wechsel vor der Startwahl) | 11 | NEIN | NEIN (1) | 6 | 34 | 12,3, 22,0, 13,6 | 65 | 35, 0, 0, 17 | 1220 |
+| v473 | FAV FAT alle drei (berichtigt) | 9 | ok | NEIN (1) | 6 | 34 | 20,2, 18,2, 16,7 | 78 | 35, 0, 0, 13 | 1200 |
+| v469 | FAV FAT alle drei, Startwerte 100 | 12 | NEIN | NEIN (1) | 10 | 31 | 20,4, 21,5, 8,8 | 66 | 34, 0, 0, 14 | 1168 |
+| v470 | alle drei ohne FAV FAT | 9 | NEIN | NEIN (1) | 23 | 22 | 18,2, 12,7, 1,8 | 92 | 33, 1, 0, 13 | 1168 |
+| v471 | FAV FAT alle drei FAX | 13 | ok | NEIN (1) | 11 | 31 | 20,2, 18,9, 10,7 | 78 | 34, 0, 0, 14 | 1388 |
+
+Berichtigungen aus der Messung. v467 rechnete beim Verhindern je Milieu die Summe über alle Gesetze (bis 97 Punkte je Anlass), jetzt die größte Senkung (v472). v465 und v468 ließen Lieberman schon im Januar 2015 wechseln, der Block der Startwahl kam auf 63 und 64, jetzt erst nach der Startwahl (v473, v474, Block im Anspruch).
+
+### Bewertung
+
+| Punkt | Befund |
+| --- | --- |
+| Verhindern (316) | hält das Band (v472 9 wie v464 9), Prüfpunkte ok. YB lehnt in Lauf 0 ab 2020 wiederholt Regierungen Likud, Bennett, Shas, UTJ ab, das Muster von 2019. VL bekommt die meisten Gutschriften (Regierung ablehnen, rund 40 je Messung), weil Optionen des größten Kandidaten mit der VL als einzigem Nein zählen. Das folgt der Regel, ist aber inhaltlich schwach (Frage FBB) |
+| Chef bestimmt (315) | wirkt nur mit FAV. Lieberman als Strippenzieher hat keinen Wunsch nach einem neuen Milieu (v470, YB geht 23 mal auf). Mit FAV nimmt YB in allen 36 Läufen die Säkulare Peripherie, der Anteil dort hält sich (v473 2022 16,7 % gegen 14,7 % ohne). Partei Gantz nimmt in 26 bis 32 Läufen die Russischsprachigen |
+| Antiklerikaler Flügel (314) | allein Band 12 gegen 9, zusammen mit den anderen 9. Die Startwahl bleibt im Anspruch |
+| alle drei mit FAV und FAT | Startwerte 0 Band 9 wie ohne, Startwerte 100 12 (ohne die drei nicht gemessen, alle Vorschläge v455 11). YB bleibt eigene Partei in 31 bis 34 Läufen, geht 6 bis 10 mal auf (Standard 17 bis 18) |
+| Prüfpunkt Likud unter 10 vor 2019 | je ein Lauf in v468, v469, v473. Spur v473 Lauf 32 und v469 Lauf 17, die Startwahl kippt schon (Likud 26 gegen ZU 30 und 27), keine Regierung, Neuwahl 2015, Partei Bennett mit 25 und 26 Sitzen, Netanyahu verlässt den Likud. Kein Zusammenhang mit den neuen Regeln gefunden, der Fall kommt im Standard nicht vor (Problemliste 98) |
+| FAX (prio_gegen) | v471, Band 13, YB lehnt im November 2019 in drei Läufen eine Regierung mit Shas und UTJ ab, YB in der Peripherie hält sich. Band schlechter |
+| Gegenprobe gemeinsame Liste Likud mit YB | weiter möglich, Standard 8 und 11 Läufe, mit allen drei und FAV 16 und 20, mit FAX 27 (echt einmal, 2013). Häufiger als echt (Problemliste 97) |
+| Gegenprobe Kulanu zum Likud | bleibt (3 bis 6 je Messung) |
+| Gegenprobe Likud zu Mitte-links und YB in religiöse Partei | Prüfpunkte, 0 außer v457 und v470 (je ein Lauf Likud außerhalb des rechten Lagers) |
+| Feste Tests | alle 12 grün mit dem neuen Standard (Stand s438, 38e9351) |
+
 ## Fragen
 
 | Nr | Frage | Worum es im Spiel geht | Vorschlag | Schalter, Messung |
@@ -205,5 +264,7 @@ Mit allen drei Schaltern und FAT läuft Lauf 0 anders. Lieberman nimmt die Säku
 | FAX | Zählt die eigene wichtigste Priorität gegen Partner mit Gegenhaltung bei allen Typen, nicht nur beim Kerninteresse der Klientelparteien? | Lieberman ging 2019 nicht mit Shas und UTJ, im Spiel zählt sein Wehrdienst in der Bildung gar nicht | ja, −30 bei der wichtigsten des Partners, sonst −10, mal Inhaltegewicht, Mitglieder mit eigenen Prioritäten | KT_AN=prio_gegen, v471 |
 | FAY | Darf der Likud in der Säkularen Peripherie 2015 durch den antiklerikalen Flügel 1,6 Punkte verlieren? | der Flügel nimmt YB-Wähler aus dem Hauptflügel, dort war der Likud Hauptpartei | ja, die Sitze bleiben, und es entspricht der Herkunft der YB-Wähler. Sonst Anteil 4 % (gemessen YB 16,5 %, Likud 30,3, also −0,9) | KT_SEK_ANTI |
 | FAZ | Erzeugt eine Drohung gegen eine Lebenslage auch Empörung wie bei Kerninteressen? | 316 nutzt die Drohung gegen Lebenslagen nur für die Gutschrift beim Verhindern | nein, erst nach eigener Messung, die Empörung ist an 2022 und 2026 geeicht | keiner |
+| FBA | Darf der Chef einer Personenpartei schon vor der Startwahl die Richtung ändern? | die Startwahl ist an 2015 geeicht, Lieberman wechselte im Januar 2015 und der Block kam auf 63 und 64 | nein, erst nach der Startwahl (so gebaut, S) | keiner |
+| FBB | Zählt beim Verhindern einer Regierung jede Option des größten Kandidaten mit nur einem Nein? | die VL bekommt so rund 40 Gutschriften je Messung für Regierungen, in die sie nie wollte, Jüdisches Heim „schützt“ arabische Bürger | nur Optionen, die der Kandidat in der Bildung wirklich versucht hat (Versuche aus formation) | keiner, nicht gebaut |
 
 Alle Vorschläge zusammen v454, v455 (ohne FAW) und v457, v458 (mit FAW).
