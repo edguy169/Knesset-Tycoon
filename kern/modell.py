@@ -171,6 +171,7 @@ _MK = ["Säkulares Zentrum", "Säkulare Peripherie", "Traditionelle", "Nationalr
 # 327 (FBE, Pascal 15. Dezember 2026) Russischsprachige und Säkulare Peripherie +1 in beide Richtungen (vorher 0), wie in daten.json REL
 _VM = [[2, 0, 0, -1, -1, 0, -1, 1], [0, 2, 2, 0, -1, 1, -2, 1], [0, 2, 2, 1, 1, 0, -2, 1], [-1, 0, 1, 2, 0, 0, -2, 1],
        [-1, -1, 1, 0, 2, -1, -2, 0], [0, 1, 0, 0, -1, 2, -2, 1], [-1, -2, -2, -2, -2, -2, 2, 0], [1, 1, 1, 1, 0, 1, 0, 2]]
+if "fbe_327" in (os.environ.get("KT_AUS") or "").split(","): _VM[1][5] = _VM[5][1] = 0   # Messschalter, Stand vor 327
 VERHAELTNIS = {(a, b): _VM[i][j] for i, a in enumerate(_MK) for j, b in enumerate(_MK)}
 
 

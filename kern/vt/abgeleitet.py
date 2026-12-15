@@ -43,6 +43,10 @@ KI_BETRAG_OHNE_ACHSE = {"Zuweisungen an die Städte", "Förderprogramm für arab
                         "Bebauungspläne für arabische und drusische Orte", "Rentenzuschlag für Einwanderer"}
 MIL = D["MIL"]
 for m in MIL: REL[m][m] = 2.0
+if "fbe_327" in (_os.environ.get("KT_AUS") or "").split(",") and "Russischsprachige" in REL:   # Messschalter, Stand vor 327
+    REL["Russischsprachige"]["Säkulare Peripherie"] = REL["Säkulare Peripherie"]["Russischsprachige"] = 0.0
+if "lieberman_strippenzieher" in (_os.environ.get("KT_AN") or "").split(",") and "Yisrael Beiteinu" in D.get("CHEFS", {}):   # Messschalter, Stand vor 319
+    D["CHEFS"]["Yisrael Beiteinu"]["typ"] = "Strippenzieher"
 RESSORTS = ["Finanzen","Verteidigung","Außen","Justiz","Bildung","Inneres","Bau, Verkehr und Infrastruktur","Gesundheit","Wirtschaft und Soziales","Religionsangelegenheiten"]
 GEWICHT = {"Verteidigung":3,"Finanzen":3,"Außen":3,"Justiz":2,"Bildung":2,"Inneres":2,"Bau, Verkehr und Infrastruktur":2,"Gesundheit":1,"Wirtschaft und Soziales":1,"Religionsangelegenheiten":1}
 GROSSE3 = ["Verteidigung","Finanzen","Außen"]

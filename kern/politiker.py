@@ -55,6 +55,9 @@ def alter(s, p): return s.datum.year - p["jahrgang"]
 def neu(s):
     _SPIEL[0] = s
     s.politiker = json.load(open(os.path.join(_DATEN, "politiker_2015.json"), encoding="utf-8"))
+    if "lieberman_strippenzieher" in (os.environ.get("KT_AN") or "").split(","):   # Messschalter, Stand vor 319
+        for p in s.politiker:
+            if p["name"] == "Avigdor Lieberman": p["typ"] = "Strippenzieher"
     for p in s.politiker:
         p["status"] = "ruhestand" if "Ruhestand" in p["name"] else "aktiv"; p["amt"] = None; p["chef"] = "Chef" in p["posten"] or "Ministerpräsident" in p["posten"]
         if p["name"] == "Orly Levy" and "levy_prinz" in (os.environ.get("KT_AN") or "").split(","): p["anteil"] = "prinzipientreu"   # Frage FJ, Vorschlag hinter Schalter

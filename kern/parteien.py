@@ -222,7 +222,7 @@ def richtung(s, rnd):
                 # 327 (FBE, Pascal 15. Dezember 2026). Beim Chef einer Personenpartei gilt die Tabelle „Anteil des Chefs“ (Doc Parteitypen),
                 # pragmatisch ab Verhältnis 0, prinzipientreu nur +1 und +2, kompromisslos nur +2. Vorher galt für alle ab 0 (Abweichung)
                 _rel_ab = 0
-                if PERSONEN_CHEF and A.TYP.get(p) == "Personen" and q.get("chef"): _rel_ab = {"prinzipientreu": 1, "kompromisslos": 2}.get(q.get("anteil"), 0)
+                if PERSONEN_CHEF and A.TYP.get(p) == "Personen" and q.get("chef") and "fbe_327" not in os.environ.get("KT_AUS", ""): _rel_ab = {"prinzipientreu": 1, "kompromisslos": 2}.get(q.get("anteil"), 0)
                 kand = [x for x in kand if NEU_ANTEIL * 120 * x[0] / wb_all >= POT_SITZE and A.REL.get(q["milieu"], {}).get(x[1], 0) >= _rel_ab
                         and _passt2(x[1])]
                 if kand: wunsch[q["name"]] = max(kand)[1]
