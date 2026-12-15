@@ -363,6 +363,18 @@ def _regierung_bilden(s):
     # v338 (Abweichung 56) Rotation aus der Verhandlung in Block 1, wer zuerst geht, wird Ministerpräsident, Wechsel zur Halbzeit
     regierung._V.NICHT.clear()
     from . import verhindern as _VH; _VH.bildung(s, r)   # 316
+    # Nachtrag 1 zu v42, Punkt 2 (nur Aufzeichnung für die Auswertung). Lage bei der Bildung, Unmut je Partei, Empörung je Milieu, Antwort
+    # der Tolerierer im erfolgreichen Versuch
+    try:
+        _ok = next((a for k_, c_, a in reversed(regierung._V.VERSUCHE) if a == "ok" and r.get("combo") and set(r["combo"]) <= {str(x).lstrip("~") for x in c_}), None)
+        _tant = {}
+        for k_, c_, a in reversed(regierung._V.VERSUCHE):
+            if isinstance(a, dict) and r.get("combo") and set(r["combo"]) <= {str(x).lstrip("~") for x in c_}:
+                _tant = {x.lstrip("~"): v for x, v in a.items() if x.startswith("~")}; break
+        s.__dict__.setdefault("bildung_lage", []).append((s.datum.isoformat(), tuple(r.get("combo") or ()), tuple(r.get("tolerierer") or ()),
+            {f_: round(v_, 1) for f_, v_ in regierung._V.UNMUT.items() if v_}, {m_: round(v_, 1) for m_, v_ in (getattr(s, "empoerung", {}) or {}).items()},
+            _tant, tuple(r.get("stimmen") or ()), regierung._V.ALTER_KOPF[0]))
+    except Exception: pass
     rv = r.get("rot") if r.get("combo") else None
     if rv and rv[0] in r["combo"] and rv[1] in r["combo"] and not getattr(s, "rotation", None):
         erster, zweiter = rv

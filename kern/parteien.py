@@ -219,7 +219,11 @@ def richtung(s, rnd):
                     return any(r is not q and r["milieu"] == m_ and r["bek"] >= FUEHRUNG_BEK and r.get("pos") and drin(r) and PO.geht_mit(r, q, p) for r in pol)
                 if _os_dbg.environ.get("KT_DBG_RICHTUNG") == q["name"]:   # nur Ausgabe (Folgeauftrag zu v40, Punkt 3)
                     print("DBG-RICHTUNG", s.datum, q["name"], [(m_, round(NEU_ANTEIL * 120 * x_ / wb_all, 2), _passt(q, m_), _passt2(m_)) for x_, m_ in kand], flush=True)
-                kand = [x for x in kand if NEU_ANTEIL * 120 * x[0] / wb_all >= POT_SITZE and A.REL.get(q["milieu"], {}).get(x[1], 0) >= 0
+                # 327 (FBE, Pascal 15. Dezember 2026). Beim Chef einer Personenpartei gilt die Tabelle „Anteil des Chefs“ (Doc Parteitypen),
+                # pragmatisch ab Verhältnis 0, prinzipientreu nur +1 und +2, kompromisslos nur +2. Vorher galt für alle ab 0 (Abweichung)
+                _rel_ab = 0
+                if PERSONEN_CHEF and A.TYP.get(p) == "Personen" and q.get("chef"): _rel_ab = {"prinzipientreu": 1, "kompromisslos": 2}.get(q.get("anteil"), 0)
+                kand = [x for x in kand if NEU_ANTEIL * 120 * x[0] / wb_all >= POT_SITZE and A.REL.get(q["milieu"], {}).get(x[1], 0) >= _rel_ab
                         and _passt2(x[1])]
                 if kand: wunsch[q["name"]] = max(kand)[1]
             elif q["milieu"] in W.MIL and q["milieu"] not in ziel: wunsch[q["name"]] = q["milieu"]

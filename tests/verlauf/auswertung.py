@@ -182,6 +182,20 @@ for lauf, r in zip(LAUF, R):
         if a == "Yisrael Beiteinu": _aus_yb[b] += 1
     for w in r.get("wahl_ergebnisse") or []:
         if not _re.search(r"(?:Knessetwahl |, )(?:[^,]*\+)?Likud(?:\+[^,]*)? \d+", w): _likud_ohne[w[:4]] += 1
+# Nachtrag 1 zu Folgeauftrag zu v42, Punkt 2 a. Arabische Liste (ohne Ra'am allein) als Tolerierer mit Ja oder Enthaltung einer Regierung
+# mit YB oder Bennett ist absurd, wenn der Unmut über die alte Regierung (Doc Koalitionen, Empörung über 50, je Punkt +1, höchstens 30)
+# bei der arabischen Liste oder bei YB oder Bennett nicht gegriffen hat (Bonus 0). Mit Bonus erlaubt, als Auskunft gezählt
+_k3 = "arabische Liste toleriert eine Regierung mit YB oder Bennett ohne Unmut über die alte Regierung"
+_fall[_k3] = []; _vl_lage = []
+_YBB = lambda x: any(y in x for y in ("YB", "Yisrael Beiteinu", "Bennett"))
+for lauf, r in zip(LAUF, R):
+    for e in r.get("bildung_lage") or []:
+        d, P, T, unm = e[0], list(e[1]), list(e[2]), e[3] or {}
+        ar = [t_ for t_ in T if _ist(t_, _ARAB)]; yb = [p_ for p_ in P if _YBB(p_)]
+        if not ar or not yb: continue
+        bon = {x: unm.get(x, 0.0) for x in ar + yb}
+        if any(v == 0 for v in bon.values()): _fall[_k3].append((lauf, d))
+        else: _vl_lage.append((lauf, d, bon, {m: v for m, v in (e[4] or {}).items() if v > 50}))
 print("Prüfung auf Absurdes (Fälle aus Berichten und Problemlisten, je Fall Zahl der Läufe und Lauf mit Datum). Folgeauftrag zu v38, Punkt 4 b,")
 print("jeder Fall ist ein Prüfpunkt mit Grenze 0, NEIN, sobald er in einem Lauf auftritt:")
 _pn = 0
@@ -191,6 +205,11 @@ for k, v in _fall.items():
 print("Prüfpunkte Absurdes:", "ok" if _pn == 0 else f"NEIN ({_pn} von {len(_fall)})")
 print("   Auskunft, Likud schließt sich an (je Partei):", dict(_aus_likud.most_common()), "| ohne Protokoll, Lager unbekannt:", _unbek[:10])
 print("   Auskunft, Wahlen ohne Liste mit dem Likud je Jahr:", dict(sorted(_likud_ohne.items())), f"| Läufe mit Likud ohne eigene Liste bei der Wahl 2026: {sum(1 for r in R if '2026' in r and not any('Likud' in k.split('+') for k in r['2026'].get('wahl', r['2026']).get('listen', {})))}")
+print(f"   Auskunft, arabische Liste toleriert YB oder Bennett mit Unmut-Bonus (erlaubt): {len({x[0] for x in _vl_lage})} Läufe", _vl_lage[:6])
+_hart = [(l_, e[0]) for l_, r in zip(LAUF, R) for e in (r.get("regierung_bw") or []) if isinstance(e, list) and len(e) >= 3 and isinstance(e[1], list)
+         and any("Likud" in y.split("+") for y in e[1]) and any(any(x in y for x in ("Otzma", "Tkuma")) for y in e[1])]
+_bon = [(l_, e[0], {k: v for k, v in (e[3] or {}).items()}) for l_, r in zip(LAUF, R) for e in (r.get("bildung_lage") or []) if e[3]]
+print(f"   Auskunft, harte rechte Regierung (Likud mit Otzma oder Tkuma): {len({x[0] for x in _hart})} Läufe, Bildungen mit Unmut-Bonus bei irgendeiner Partei: {len(_bon)} in {len({x[0] for x in _bon})} Läufen", _bon[:6])
 # Folgeauftrag zu v38, Punkt 3 c, Gegenprobe. Ra'am allein als Partner bleibt möglich (echt 2021 mit Bennett, Yesh Atid, YB)
 _raam = [(l_, e[0]) for l_, r in zip(LAUF, R) for e in (r.get("regierung_bw") or []) if isinstance(e, list) and len(e) >= 3 and isinstance(e[1], list)
          and "Ra'am" in e[1] and any(any(x in y.split("+") for x in ("Partei Bennett", "Yesh Atid", "YA", "YB", "Yisrael Beiteinu")) for y in e[1])]

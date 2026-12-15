@@ -168,8 +168,9 @@ ZIELMILIEUS = {"Likud": ["Säkulare Peripherie", "Traditionelle"], "Awoda": ["S�
     "Yisrael Beiteinu": ["Russischsprachige"], "UTJ": ["Ultraorthodoxe"], "Meretz": ["Säkulares Zentrum"],
     "Otzma": ["Nationalreligiöse"], "Yachad": ["Ultraorthodoxe", "Traditionelle"]}
 _MK = ["Säkulares Zentrum", "Säkulare Peripherie", "Traditionelle", "Nationalreligiöse", "Ultraorthodoxe", "Russischsprachige", "Arabische Bürger", "Drusen"]
-_VM = [[2, 0, 0, -1, -1, 0, -1, 1], [0, 2, 2, 0, -1, 0, -2, 1], [0, 2, 2, 1, 1, 0, -2, 1], [-1, 0, 1, 2, 0, 0, -2, 1],
-       [-1, -1, 1, 0, 2, -1, -2, 0], [0, 0, 0, 0, -1, 2, -2, 1], [-1, -2, -2, -2, -2, -2, 2, 0], [1, 1, 1, 1, 0, 1, 0, 2]]
+# 327 (FBE, Pascal 15. Dezember 2026) Russischsprachige und Säkulare Peripherie +1 in beide Richtungen (vorher 0), wie in daten.json REL
+_VM = [[2, 0, 0, -1, -1, 0, -1, 1], [0, 2, 2, 0, -1, 1, -2, 1], [0, 2, 2, 1, 1, 0, -2, 1], [-1, 0, 1, 2, 0, 0, -2, 1],
+       [-1, -1, 1, 0, 2, -1, -2, 0], [0, 1, 0, 0, -1, 2, -2, 1], [-1, -2, -2, -2, -2, -2, 2, 0], [1, 1, 1, 1, 0, 1, 0, 2]]
 VERHAELTNIS = {(a, b): _VM[i][j] for i, a in enumerate(_MK) for j, b in enumerate(_MK)}
 
 
