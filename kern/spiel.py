@@ -322,6 +322,7 @@ def _zehut(s):
     waehler.setze_listen(s.listen)
 
 def _regierung_bilden(s):
+    from . import treue as _TR; _TR.nach_wahl(s)   # Nachtrag 1 zu v43, Punkt 2 (Schalter KT_AN=chef_treue)
     politiker.groll_in_verhandlungen(s)
     s.regierung_vorher = (s.regierung.get("koalition") or (None,))[0] if not s.regierung.get("uebergang") else "Likud"   # v338 (Lücke 35)
     regierung._V._MARKS = None; regierung._V._ANG.clear()
@@ -412,6 +413,7 @@ def _regierung_bilden(s):
     politiker.gruppen_sitze(s)   # v338 (Abweichung 92)
     if r["combo"]:
         koalition.start(s, r); politiker.aemter(s, neu=True); themen.empoerung_regierung(s); s.regierung_seit = s.datum
+        _TR.nach_bildung(s, themen._koal_parteien(s))
         from . import beliebtheit; beliebtheit.koalition_verhasst(s)
     else: neuwahl(s, nach_versuchen=True)
 

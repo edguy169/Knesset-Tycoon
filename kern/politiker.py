@@ -105,6 +105,7 @@ def neu(s):
     rabbiner(s)   # v338 Rabbiner zum Start (Mazuz bei Yishai)
 
 def person(s, name): return next((p for p in s.politiker if p["name"] == name), None)
+from . import treue as _TR   # Nachtrag 1 zu v43, Punkt 2, Treue zum Chef (Schalter KT_AN=chef_treue)
 def chef(s, partei): return next((p for p in s.politiker if p["partei"] == partei and p["chef"] and p["status"] == "aktiv"), None)
 def aktive(s, partei=None): return [p for p in s.politiker if p["status"] == "aktiv" and (partei is None or p["partei"] == partei)]
 
@@ -720,7 +721,7 @@ def abstimmung(s, partei, a, b, rnd, abzug=True):
         # Sitz. Die Überschneidung ist klein (etwa 3 von bis zu 15 Punkten), die Umfragebilanz bleibt deshalb an
         if abzug and "umfrage_bilanz" not in W._os_aus():
             from . import beliebtheit as _BLv; bil -= min(15.0, _BLv.umfrage_verlust(s, partei))
-        za = zustimmung(a, m, an, gg, partei=partei) + bil + mp + rnd.uniform(-5, 5); zb = zustimmung(b, m, an, 0, b["typ"] == "Strippenzieher", partei=partei) + rnd.uniform(-5, 5)
+        za = zustimmung(a, m, an, gg, partei=partei) + bil + mp + _TR.z(s, partei) + rnd.uniform(-5, 5); zb = zustimmung(b, m, an, 0, b["typ"] == "Strippenzieher", partei=partei) + rnd.uniform(-5, 5)
         ges += w; stb += w if zb > za else 0
     return stb > ges / 2
 
@@ -751,7 +752,7 @@ def aussicht(s, partei, ch, p):
     hoch = "rueckhalt" not in _AUS and rueckhalt(ch) >= RUECKHALT_HOCH
     tot = ges = 0.0
     for m, an, w in grs:
-        zc = zustimmung(ch, m, an, s.gruppen_groll.get((f, m, an), 0.0), partei=partei) + bil + mp
+        zc = zustimmung(ch, m, an, s.gruppen_groll.get((f, m, an), 0.0), partei=partei) + bil + mp + _TR.z(s, partei)
         zp = zustimmung(p, m, an, 0, p["typ"] == "Strippenzieher", partei=partei, ohne_herkunft=hoch)
         if VORSITZ_ANTEILE: tot += w * _anteil2(zp - zc); ges += w; continue   # 251 (EU)
         x = max(-10.0, min(10.0, zp - zc))
@@ -794,7 +795,7 @@ def vorsitzwahl(s, partei, kand, rnd, amt=None):
         for m, an, w in grs:
             best = None; bz = None; zs_ = []
             for p in feld:
-                if p is amt: z = zustimmung(p, m, an, s.gruppen_groll.get((f, m, an), 0.0), partei=partei) + bil + mp
+                if p is amt: z = zustimmung(p, m, an, s.gruppen_groll.get((f, m, an), 0.0), partei=partei) + bil + mp + _TR.z(s, partei)
                 else: z = zustimmung(p, m, an, 0, p["typ"] == "Strippenzieher", partei=partei, ohne_herkunft=_hoch)
                 z += rnd.uniform(-5, 5)
                 zs_.append(z)

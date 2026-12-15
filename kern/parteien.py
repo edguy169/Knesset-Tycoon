@@ -104,6 +104,24 @@ def programmwechsel(s, nur=None, nach_chefwechsel=False):
         s.melde(f"{p} nimmt {m} als Zielmilieu auf" + (f" und gibt {schwach} auf" if schwach not in ziel else ""))
 
 
+RICHTUNG_ZUSTIMMUNG = "richtung_zustimmung" in (os.environ.get("KT_AN") or "").split(",")
+def _chef_mehrheit(s, p, f, ch, m, pol, wunsch, ziel):
+    """Nachtrag 1 zu v43, Punkt 1. Mehrheit der Mitglieder für den Chef gegen den stärksten Politiker der Gegenseite, ohne Zufall."""
+    from . import beliebtheit as _BLr, politiker as PO
+    gegner = [r for r in pol if r is not ch and ((wunsch.get(r["name"]) not in (None, m)) or (r["name"] not in wunsch and r["milieu"] in ziel))]
+    if not gegner: return True
+    grs = PO.gruppen(f)
+    if not grs: return True
+    bil = max(0.0, min(15.0, PO._sitz_bilanz(s, p)))
+    if "umfrage_bilanz" not in (os.environ.get("KT_AUS") or ""): bil -= min(15.0, _BLr.umfrage_verlust(s, p))
+    mp = PO.MP_BONUS if ch.get("amt") == "Ministerpräsident" else 0.0
+    ja = ges = 0.0
+    for mm, an, w in grs:
+        zc = PO.zustimmung(ch, mm, an, s.gruppen_groll.get((f, mm, an), 0.0), partei=p) + bil + mp + PO._TR.z(s, p)
+        zo = max(PO.zustimmung(r, mm, an, 0, r["typ"] == "Strippenzieher", partei=p) for r in gegner)
+        ges += w; ja += w if zc > zo else 0.0
+    return ja > ges / 2
+
 # ---- v338 (Befund 113, Entscheidung vom 4. Dezember 2026) Druck und Gegendruck beim Zielmilieu ----
 POL_GEWICHT = 0.2      # (S) Zug eines Politikers, mal Bekanntheit durch 100
 SPERRE_JAHRE = 8       # (S) ein aufgegebenes Milieu kommt so lange nicht zurück, ein neues geht so lange nicht
@@ -228,6 +246,18 @@ def richtung(s, rnd):
                 if kand: wunsch[q["name"]] = max(kand)[1]
             elif q["milieu"] in W.MIL and q["milieu"] not in ziel: wunsch[q["name"]] = q["milieu"]
         kandidaten = {m for m in anteil if m not in ziel and m in W.MIL} | set(wunsch.values())
+        # Nachtrag 1 zu v43, Punkt 1 (Schalter KT_AN=richtung_zustimmung). Zustimmung der Mitglieder im Streit um die Richtung, dieselbe
+        # Rechnung wie bei einer Herausforderung ohne den Zufall. Jede Gruppe mit ihrem Anteil an den Mitgliedern stimmt für den Chef,
+        # wenn seine Zustimmung (mit Groll der Gruppe, Wahl- und Umfragebilanz, Bonus des Ministerpräsidenten, Treue) über der des
+        # stärksten Politikers der Gegenseite liegt (aus den bisherigen Zielmilieus oder mit einem anderen Wunsch). Hat er die Mehrheit,
+        # setzt sich seine Richtung durch, ohne Gegendruck, ohne Groll daraus und ohne Abgang. Vorbild Netanyahu, Gegenbild Sharon 2005.
+        # In einer Personenpartei bleibt es bei 315
+        ch_mehr = None
+        if RICHTUNG_ZUSTIMMUNG and not (PERSONEN_CHEF and A.TYP.get(p) == "Personen") and any(x.startswith("Knessetwahl") for _, x in s.chronik):   # wie 315 erst nach der Startwahl (FBA)
+            ch_ = next((q for q in pol if q.get("chef")), None)
+            if ch_ and wunsch.get(ch_["name"]) and _chef_mehrheit(s, p, f, ch_, wunsch[ch_["name"]], pol, wunsch, ziel):
+                ch_mehr = (ch_["name"], wunsch[ch_["name"]])
+                s.__dict__.setdefault("richtung_mehrheit_log", []).append((s.datum.isoformat(), p, ch_["name"], wunsch[ch_["name"]]))
         def druck(m):
             return anteil.get(m, 0.0) + sum(POL_GEWICHT * q["bek"] / 100 for q in pol if wunsch.get(q["name"]) == m)
         def gegen(m):
@@ -259,7 +289,7 @@ def richtung(s, rnd):
             kandidaten = {m_ch} if m_ch and (platz or weg is not None) else set()
         for m in kandidaten:
             if _gesperrt(s, p, m): continue
-            d_, g_ = druck(m), (0.0 if personen_ else gegen(m))
+            d_, g_ = druck(m), (0.0 if (personen_ or (ch_mehr and ch_mehr[1] == m)) else gegen(m))
             k = (p, m); kt = s.ziel_konto.get(k, 0.0) + (d_ - g_) * (2 if d_ >= 2 * g_ else 1) * 28 / 365
             s.ziel_konto[k] = max(0.0, kt)
             if s.ziel_konto[k] >= 1.0:
@@ -281,6 +311,7 @@ def richtung(s, rnd):
             m = wunsch.get(q["name"])
             if _os.environ.get("KT_DBG_ALLE") and q["name"] == _os.environ.get("KT_DBG"): print("DBG-WUNSCH", s.datum, m, "Druck", m and round(druck(m), 2), "Gegen", m and round(gegen(m), 2), "Wünsche", {k.split()[-1]: v[:12] for k, v in wunsch.items()}, "Typ", A.TYP.get(p), "Sitze", s.sitze.get(L, 0))
             if not m or q["typ"] not in ("Egoist", "Volkstribun"): continue
+            if ch_mehr and ch_mehr[0] == q["name"]: continue   # Nachtrag 1 zu v43, Punkt 1, er hat die Mitglieder hinter sich
             # v338 (Entscheidung 4.12.) gehen kann nur, wer einen Flügel anführt oder Chef ist
             if not (q.get("chef") or q.get("fluegel_anfuehrer") == f): continue
             # 330 (Doc Sperre) ein Gesperrter darf nicht Chef der neuen Partei werden
