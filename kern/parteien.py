@@ -355,7 +355,7 @@ def richtung(s, rnd):
                 import kern.modell as _MMp
                 ls_ = getattr(s, "listen", None) or W._START_LISTEN
                 sitze_p = W.probeumfrage(q["pos"], neu_ziel, (q["name"], q["bek"], q["bel"], q["milieu"]), p,
-                                         sorted({mm for mm, _, _ in wing}), ls_, bonus_faktor=_bf * PO.NEU_ABSPALTUNG)
+                                         sorted({mm for mm, _, _ in wing}), ls_, bonus_faktor=_bf * PO.NEU_ABSPALTUNG * PO.neu_gesicht(q))
                 q["probe"] = pr_ = (s.datum, sitze_p, _bf)
             erwartet = pr_[1] * (UEBERSCHAETZUNG if q["typ"] == "Egoist" else 1.0)
             # v338 (Entscheidung 4.12.) er geht nur, wenn er mit der neuen Partei mehr Sitze erwartet, als die alte mit ihm bekäme

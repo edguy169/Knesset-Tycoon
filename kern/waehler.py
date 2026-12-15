@@ -494,6 +494,12 @@ def amt_setzen(sitze, listen=None):
                     for L in E: ch[L] = (1.0 - AMT_ANSEHEN * se) * ch[L] + AMT_ANSEHEN * E[L]
             AMT_KAND[:] = sorted(((listen[L][0], c) for L, c in ch.items()), key=lambda x: -x[1])
             a_ = ss["A"] ** 2 / (ss["A"] ** 2 + ss["B"] ** 2)
+            # 342 (Nachtrag 1 zu Folgeauftrag zu v44, Punkt 1 b, Entscheidung Pascal, Berichtigung nach dem Doc). Die Knappheit gilt
+            # zwischen den Kandidaten der Lager, der stärksten Liste je Lager, nicht zwischen den Lagern als Summe. Messschalter
+            # KT_AUS=amt_knapp_kandidat (Summe der Lager wie vorher)
+            if "amt_knapp_kandidat" not in _os_aus():
+                kA = max((k for k, L in wahl if lager.get(L) == "A"), default=0.0); kB = max((k for k, L in wahl if lager.get(L) == "B"), default=0.0)
+                if kA + kB > 0: a_ = kA ** 2 / (kA ** 2 + kB ** 2)
             AMT_KNAPP[0] = 1.0 if "knapp" in _os_aus() else 4.0 * a_ * (1.0 - a_)
             AMT_LAGER.update(lager); return
     ch = {L: k * k / q for k, L in top}; AMT_EIGNUNG.clear()
