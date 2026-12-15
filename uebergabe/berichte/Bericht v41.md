@@ -9,7 +9,7 @@
 | Auftrag | Folgeauftrag zu Bericht v40, Yisrael Beiteinu und der Rest des Absurden. Kein Band, keine neuen Mechanismen außer Berichtigungen und Vorschlägen hinter Schaltern |
 | Werkzeuge | wie Bericht v40. Neu, lauf.py schreibt milieu_stimmen (Stimmen je Milieu bei jeder Wahl), kern/buendnis.py gibt mit KT_DBG_NOT=Partei je Prüfung Umfrage, BEWEG_P, Unsicherheit und Chance zu scheitern aus (nur Ausgabe), Werkzeug yb_zerlegung.py |
 | Fälle | Großlauf 2 lässt sich hier nicht nachrechnen (Windows gegen Linux, Problemliste 90). Zerlegt habe ich gleichartige Fälle aus v443 und v444 (Standard d0e656e), die hier genau nachrechenbar sind |
-| Nächste Nummer | doc_aenderungen 319, Fragen ab FBD, Problemliste ab 99 |
+| Nächste Nummer | doc_aenderungen 319, Fragen ab FBE, Problemliste ab 99 |
 
 ## Abschnitt 1, YB geht in anderen Parteien auf
 
@@ -235,6 +235,10 @@ Zwei Neustarts der Cloud-Umgebung (15. Dezember 01:03 und 01:56) brachen die Ket
 | v471 | FAV FAT alle drei FAX | 13 | ok | NEIN (1) | 11 | 31 | 20,2, 18,9, 10,7 | 78 | 34, 0, 0, 14 | 1388 |
 | v475 | neuer Standard (314 bis 316) | 9 | NEIN | NEIN (1) | 23 | 22 | 18,2, 12,7, 1,8 | 91 | 33, 1, 0, 13 | 1180 |
 | v476 | Standard mit 314 bis 316, Startwerte 100 | 12 | ok | ok | 18 | 25 | 18,3, 15,4, 4,2 | 72 | 35, 2, 0, 14 | 1266 |
+| v479 | Standard mit 314 und 316 | 10 | NEIN | ok | 18 | 23 | 18,2, 11,3, 3,2 | 71 | 33, 1, 0, 9 | 1344 |
+| v480 | Standard mit 314 und 316, Startwerte 100 | 11 | NEIN | NEIN (1) | 11 | 30 | 18,3, 13,4, 9,8 | 57 | 35, 2, 0, 15 | 1308 |
+| v482 | Standard mit 316 (314 aus) | 8 | NEIN | ok | 22 | 20 | 17,0, 10,3, 1,1 | 65 | 32, 1, 0, 12 | 1244 |
+| v483 | Standard mit 316 (314 aus), Startwerte 100 | 8 | NEIN | ok | 14 | 24 | 17,1, 9,5, 7,6 | 57 | 35, 3, 0, 8 | 1322 |
 
 Berichtigungen aus der Messung. v467 rechnete beim Verhindern je Milieu die Summe über alle Gesetze (bis 97 Punkte je Anlass), jetzt die größte Senkung (v472). v465 und v468 ließen Lieberman schon im Januar 2015 wechseln, der Block der Startwahl kam auf 63 und 64, jetzt erst nach der Startwahl (v473, v474, Block im Anspruch).
 
@@ -244,14 +248,15 @@ Berichtigungen aus der Messung. v467 rechnete beim Verhindern je Milieu die Summ
 | --- | --- |
 | Verhindern (316) | hält das Band (v472 9 wie v464 9), Prüfpunkte ok. YB lehnt in Lauf 0 ab 2020 wiederholt Regierungen Likud, Bennett, Shas, UTJ ab, das Muster von 2019. VL bekommt die meisten Gutschriften (Regierung ablehnen, rund 40 je Messung), weil Optionen des größten Kandidaten mit der VL als einzigem Nein zählen. Das folgt der Regel, ist aber inhaltlich schwach (Frage FBB) |
 | Chef bestimmt (315) | nicht im Standard, das Band hält nicht. Mit 315 verliert der Likud im Mittel 2019a 3 Sitze (v474 22,4 gegen v464 25,4, 2022 18,6 gegen 22,0), der neue Standard mit 315 kam mit Startwerten 100 auf 12 gegen 8 (v476 gegen v460, neu rot Likud 2021 und 2022, Rechte 2020 und 2022). Ursache, neue Personenparteien nehmen sofort Milieus des Likud (Partei Bennett die Traditionellen in 34, Partei Gantz die Russischsprachigen in 32 von 36 Läufen). 314 und 316 senken den Likud nicht (v466, v472). Frage FBC. Außerdem wirkt 315 nur mit FAV. Lieberman als Strippenzieher hat keinen Wunsch nach einem neuen Milieu (v470, YB geht 23 mal auf). Mit FAV nimmt YB in allen 36 Läufen die Säkulare Peripherie, der Anteil dort hält sich (v473 2022 16,7 % gegen 14,7 % ohne). Partei Gantz nimmt in 26 bis 32 Läufen die Russischsprachigen |
-| Antiklerikaler Flügel (314) | allein Band 12 gegen 9, zusammen mit den anderen 9. Die Startwahl bleibt im Anspruch |
+| Antiklerikaler Flügel (314) | nicht im Standard, das Band hält nicht. Allein mit FAV und FAT 12 gegen 9, im Standard mit 316 10 und 11 gegen 8 und 8 mit 316 allein (v479, v480 gegen v482, v483). Die Startwahl bleibt im Anspruch. Mit FAV hält YB die Peripherie (v466 2022 16,0 %), ohne FAV nicht (v479 3,2 %). Frage FBD |
 | alle drei mit FAV und FAT | Startwerte 0 Band 9 wie ohne, Startwerte 100 12 (ohne die drei nicht gemessen, alle Vorschläge v455 11). YB bleibt eigene Partei in 31 bis 34 Läufen, geht 6 bis 10 mal auf (Standard 17 bis 18) |
 | Prüfpunkt Likud unter 10 vor 2019 | je ein Lauf in v468, v469, v473. Spur v473 Lauf 32 und v469 Lauf 17, die Startwahl kippt schon (Likud 26 gegen ZU 30 und 27), keine Regierung, Neuwahl 2015, Partei Bennett mit 25 und 26 Sitzen, Netanyahu verlässt den Likud. Kein Zusammenhang mit den neuen Regeln gefunden, der Fall kommt im Standard nicht vor (Problemliste 98) |
 | FAX (prio_gegen) | v471, Band 13, YB lehnt im November 2019 in drei Läufen eine Regierung mit Shas und UTJ ab, YB in der Peripherie hält sich. Band schlechter |
 | Gegenprobe gemeinsame Liste Likud mit YB | weiter möglich, Standard 8 und 11 Läufe, mit allen drei und FAV 16 und 20, mit FAX 27 (echt einmal, 2013). Häufiger als echt (Problemliste 97) |
 | Gegenprobe Kulanu zum Likud | bleibt (3 bis 6 je Messung) |
 | Gegenprobe Likud zu Mitte-links und YB in religiöse Partei | Prüfpunkte, 0 außer v457 und v470 (je ein Lauf Likud außerhalb des rechten Lagers) |
-| Feste Tests | alle 12 grün mit dem neuen Standard (Stand s438, 38e9351) |
+| Feste Tests | alle 12 grün mit 314 bis 316 (s438), mit 314 und 316 (s439) und mit dem Stand für den Großlauf (313 und 316, s440) |
+| Likud schließt sich außerhalb des rechten Lagers an | v475 Lauf 25 (2024) und v480 Lauf 24 (2022). In v475 ist der Likud ein Rest mit 5 Sitzen, Netanyahu hat eine eigene Partei mit 25, der Rest unter Barkat geht zur Partei Gantz. Im Stand für den Großlauf (v482, v483) nicht |
 
 ## Fragen
 
@@ -269,5 +274,6 @@ Berichtigungen aus der Messung. v467 rechnete beim Verhindern je Milieu die Summ
 | FBA | Darf der Chef einer Personenpartei schon vor der Startwahl die Richtung ändern? | die Startwahl ist an 2015 geeicht, Lieberman wechselte im Januar 2015 und der Block kam auf 63 und 64 | nein, erst nach der Startwahl (so gebaut, S) | keiner |
 | FBB | Zählt beim Verhindern einer Regierung jede Option des größten Kandidaten mit nur einem Nein? | die VL bekommt so rund 40 Gutschriften je Messung für Regierungen, in die sie nie wollte, Jüdisches Heim „schützt“ arabische Bürger | nur Optionen, die der Kandidat in der Bildung wirklich versucht hat (Versuche aus formation) | keiner, nicht gebaut |
 | FBC | Soll der Chef einer Personenpartei die Richtung sofort ändern dürfen, oder braucht auch seine Entscheidung Zeit? | mit 315 nehmen neue Personenparteien (Bennett, Gantz) gleich die Milieus des Likud, der Likud verliert 3 Sitze und das Band hält nicht. Lieberman braucht die Regel, um die Säkulare Peripherie zu nehmen | der Chef entscheidet ohne Machtkampf, aber über das Konto wie bisher mit seinem Druck allein (ohne Gegendruck der Mitglieder), dann dauert ein Wechsel etwa ein Jahr. Alternativ nur für Parteien mit Sitzen seit der letzten Wahl | KT_AN=personen_chef, gemessen v465, v474, v473, v469 |
+| FBD | Kommt der antiklerikale Flügel trotzdem, mit kleinerem Anteil oder zusammen mit FAV? | der Flügel kostet im Standard 2 bis 3 Punkte im Band, ohne FAV nützt er YB nichts (Lieberman zieht nicht in die Peripherie), mit FAV hält YB dort 16 % | zusammen mit FAV entscheiden. Wenn FAV kommt, 314 mit 4 % (YB 2015 16,5 %, Likud −0,9) im nächsten Großlauf messen | KT_AN=sek_antiklerikal, KT_SEK_ANTI |
 
 Alle Vorschläge zusammen v454, v455 (ohne FAW) und v457, v458 (mit FAW).
