@@ -189,6 +189,13 @@ for lauf, r in zip(LAUF, R):
     for e in r.get("likud_weg") or []:
         if isinstance(e, list) and len(e) > 7 and e[1] == "Benjamin Netanyahu":
             _fall[_k4].append((lauf, e[0])); _net_weg.append((lauf, e[0], (e[7] or ["ohne Meldung"])[0][:80], e[5]))
+# Folgeauftrag zu v44, Punkt 4 (FBN). Der Likud geht in einer anderen Partei auf (Anschluss, Fusion als kleinere Partei, Auflösung), echt nie
+_k5 = "Likud geht in einer anderen Partei auf"
+_fall[_k5] = []
+for lauf, r in zip(LAUF, R):
+    for x in r.get("likud_struktur") or []:
+        if x[11:].startswith("Likud schließt sich") or x[11:].startswith("Likud fusioniert mit") or x[11:].startswith("Likud löst sich auf"):
+            _fall[_k5].append((lauf, x[:10])); break
 # Nachtrag 1 zu Folgeauftrag zu v42, Punkt 2 a. Arabische Liste (ohne Ra'am allein) als Tolerierer mit Ja oder Enthaltung einer Regierung
 # mit YB oder Bennett ist absurd, wenn der Unmut über die alte Regierung (Doc Koalitionen, Empörung über 50, je Punkt +1, höchstens 30)
 # bei der arabischen Liste oder bei YB oder Bennett nicht gegriffen hat (Bonus 0). Mit Bonus erlaubt, als Auskunft gezählt

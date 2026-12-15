@@ -381,9 +381,9 @@ def _wahl(s, rnd):
         kand.pop(min(stimmen, key=stimmen.get))
 
 def vor_startwahl(s):
-    """338 (Folgeauftrag zu v44, Punkt 5, Vorschlag hinter Schalter KT_AN=start_ruhig). Doc Startbild und Ergebnis 2015, „die Startwahl
+    """338 (Folgeauftrag zu v44, Punkt 5, Berichtigung, Standard, Messschalter KT_AUS=start_ruhig). Keine Zufallsereignisse vor der Startwahl. Doc Startbild und Ergebnis 2015, „die Startwahl
     bleibt genau“. Das echte Ergebnis enthält den echten Wahlkampf schon, Zufallsereignisse zwischen Start und Startwahl kommen oben drauf."""
-    return "start_ruhig" in (os.environ.get("KT_AN") or "").split(",") and not any(x.startswith("Knessetwahl") for _, x in s.chronik)
+    return "start_ruhig" not in (os.environ.get("KT_AUS") or "").split(",") and not any(x.startswith("Knessetwahl") for _, x in s.chronik)
 
 def woche(s, rnd):
     import os

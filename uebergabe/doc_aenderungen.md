@@ -3729,3 +3729,15 @@ Abschnitt Austritt und Wechsel, Zeile Austritt aus Groll, ersetzen durch „Aus 
 ## 337 Treue bei Rückkehr eines Chefs (Folgeauftrag zu v44, 1 e, Standard, Messschalter KT_AUS=treue_rueckkehr)
 
 Abschnitt Chef, Treue, anfügen „Kehrt ein früherer Chef zurück, gilt seine alte Bilanz weiter (Wert und Stand bei Amtsantritt), er fängt nicht neu bei 30 an.“ Fall v515 Lauf 21. Code kern/treue.py.
+
+## 338 Keine Zufallsereignisse vor der Startwahl (Folgeauftrag zu v44, Punkt 5, Berichtigung, Standard, Messschalter KT_AUS=start_ruhig)
+
+Doc Startbild und Marktlücken, „die Startwahl bleibt genau“, Doc Ausgangswert, „geeicht mit dem Wahlkampf …, weil auch das echte Ergebnis 2015 einen Wahlkampf enthält“. Das echte Ergebnis enthält die echten Ereignisse von Januar bis März 2015 schon. Zufallsereignisse in diesen Wochen (Fehltritt, gute Tat, Ermittlung aus der Altlast, PR-Aktion, Großspende, Quereinsteiger, Weltwirtschaft, Friedensinitiative) kamen oben drauf und streuten die Startwahl (v497 Lauf 32, Ermittlung gegen Netanyahu im Februar 2015, Likud 26 gegen ZU 30). Jetzt beginnen sie nach der Startwahl. Historische Ereignisse mit Datum, Wahlkampf und Präsidentenwahl laufen weiter. Abschnitt Ereignisse, Häufigkeiten der Zufallsereignisse, anfügen „Zufallsereignisse beginnen nach der Startwahl, die Wochen davor sind im echten Ergebnis 2015 enthalten.“ Startwahl ohne sie (36 Läufe je Startwert-Satz) jede Liste auf einen Sitz in 31 und 30 von 36 Läufen (vorher 25 und 25), Block 60 bis 63. Code kern/personen.py (vor_startwahl, woche), kern/ereignisse.py (zufall).
+
+## 339 Treue dämpft den Groll der Gruppen beim Haltungswechsel (Folgeauftrag zu v44, Punkt 3, Schalter KT_AN=treue_programm, gemessen, Standard offen)
+
+Abschnitt Haltung ändern, Zeile Groll der Gruppen. Anfügen „Gruppen der Mitglieder, die hinter dem Chef stehen (Zustimmung wie im Streit um die Richtung, gegen den stärksten Politiker der Partei, dessen Position die neue Haltung ablehnt), grollen mal (1 − Treue durch 100), die übrigen voll. Politiker betrifft das nicht, für sie gilt ihr Typ (Groll gegen die neue Haltung nach Abstand ihrer Position, Abweichung 36).“ Code kern/parteien.py (_treue_daempf).
+
+## 340 Prüfpunkt Absurdes, Likud geht in einer anderen Partei auf (Folgeauftrag zu v44, Punkt 4, Werkzeug)
+
+Neuer Prüfpunkt, Grenze 0, Anschluss, Fusion als kleinere Partei oder Auflösung des Likud. Code tests/verlauf/auswertung.py.
