@@ -13,7 +13,7 @@ Der Nachtrag wirkt (Netanyahu geht 2 und 2 statt 7 und 7, Bennett verlässt das 
 2. WO SIND DIE 10 SITZE DES LIKUD (Hauptpunkt, Problemliste 110)
    Pascal will genau wissen, wohin die rund 10 Sitze gehen, die dem Likud in jeder Wahl fehlen. Die Startwahl 2015 trifft den Likud (30), danach fällt er.
    a. Zerleg je Wahl 2019a, 2019b, 2020, 2021, 2022, 2026 die Lücke zu echt nach Empfängerparteien und Milieus (likud_zerleg.py), Mitte über beide Startwert-Sätze. Zeig vor allem 2019a, dort fehlen schon 10 bis 12 Sitze, obwohl noch kaum Neugründungen da sind.
-   b. Zeig je Kanal, wie viel er trägt (Umfrage und Stimmung, Wahlbeteiligung und Mobilisierung, Bindung, Verhältnis, Kandidaten, Wahlkampf, Ereignisse wie Ermittlungen, gemeinsame Listen und Anschlüsse, Abgänge von Politikern). Vergleich mit der echten Lage, 2019 gewann der Likud durch Kulanu (Anschluss) und durch Wähler von Kulanu und JH, die Wahlbeteiligung seiner Milieus war hoch.
+   b. Zeig je Kanal, wie viel er trägt (Umfrage und Stimmung, Wahlbeteiligung und Mobilisierung, Bindung, Verhältnis, Kandidaten, Wahlkampf, Ereignisse wie Ermittlungen, gemeinsame Listen und Anschlüsse, Abgänge von Politikern). Vergleich mit der echten Lage, im April 2019 gewann der Likud Wähler von Kulanu (10 auf 4 Sitze) und aus dem Lager des Jüdischen Heims, für September 2019 schloss sich Kulanu dem Likud an.
    c. Prüf jeden großen Posten gegen das Doc. Abweichungen berichtigen. Was ohne Abweichung bleibt, als Befund mit Vorschlag über die vorhandene Mechanik, hinter Schalter gemessen. Keine Eichung auf den Likud allein und keine Sonderregel.
    d. Am Ende eine Tabelle für Pascal, wohin die Sitze gehen (Partei, Milieu, Kanal, je Wahl), vorher und nachher.
 
