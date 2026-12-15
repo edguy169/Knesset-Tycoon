@@ -3741,3 +3741,7 @@ Abschnitt Haltung ändern, Zeile Groll der Gruppen. Anfügen „Gruppen der Mitg
 ## 340 Prüfpunkt Absurdes, Likud geht in einer anderen Partei auf (Folgeauftrag zu v44, Punkt 4, Werkzeug)
 
 Neuer Prüfpunkt, Grenze 0, Anschluss, Fusion als kleinere Partei oder Auflösung des Likud. Code tests/verlauf/auswertung.py.
+
+## 341 Neuheitsbonus bei einer Abspaltung halb (Folgeauftrag zu v44, Punkt 2, Vorschlag hinter Schalter KT_AN=neuheit_abspaltung, S 0,5, Standard offen)
+
+Abschnitt Ausgangswert, Regeln für neue Parteien (183), anfügen „Bei einer Abspaltung gilt der Neuheitsbonus halb (S). Sie erbt die Hälfte der Bindung ihrer Gruppen, und ihr Gesicht kennen die Wähler aus der alten Partei.“ Warum. Doc-Prüfpunkt Bennett und Shaked Ende 2018, neue Partei an der Hürde etwa 3 % (echt April 2019 3,22 %). Im Spiel 7 bis 10 % an der ersten Wahl nach der Abspaltung, davon 3 bis 5 Punkte Neuheitsbonus (likud_kanal.py). Code kern/politiker.py (_spaltung), kern/parteien.py (Probeumfrage im Streit um die Richtung).

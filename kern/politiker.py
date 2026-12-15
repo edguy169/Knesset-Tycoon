@@ -567,6 +567,10 @@ def _austritt_log(s, p, ch, g, art):
         round(p["groll_partei"].get(p["partei"], 0), 1), round(p["groll_person"].get(ch["name"], 0), 1) if ch else 0.0, q])
 
 FBM_AUSSICHT = "austritt_aussicht" not in _AUS
+# 341 (Folgeauftrag zu v44, Punkt 2, Vorschlag hinter Schalter KT_AN=neuheit_abspaltung, S 0,5). Eine Abspaltung erbt die Hälfte der Bindung
+# ihrer Gruppen, das Gesicht ist den Wählern aus der alten Partei bekannt, der Neuheitsbonus gilt bei ihr halb. Doc-Prüfpunkt Bennett und
+# Shaked Ende 2018, neue Partei etwa 3 % (im Spiel 7 bis 10 % an der ersten Wahl danach)
+NEU_ABSPALTUNG = 0.5 if "neuheit_abspaltung" in _AN else 1.0
 def austritte(s):
     _HEUTE[0] = s.datum.isoformat()
     for p in aktive(s):
@@ -1328,7 +1332,7 @@ def neue_partei_anlegen(s, name, f, fluegel_gruppen, fuehrer, gew=None, ziel=Non
     if fuehrer:
         import kern.modell as MM
         MM.KANDIDATEN[name] = (fuehrer["name"], fuehrer["bek"], fuehrer["bel"], fuehrer["milieu"])
-        W.PARTEI_ASC[name] = W.neuheitsbonus(fuehrer["bek"], fuehrer["bel"])   # Neuheitsbonus (Entscheidung vom 8. Dezember 2026)
+        W.PARTEI_ASC[name] = W.neuheitsbonus(fuehrer["bek"], fuehrer["bel"]) * NEU_ABSPALTUNG   # Neuheitsbonus (Entscheidung vom 8. Dezember 2026), 341
         if W.PARTEI_ASC[name]: W.NEU_REST[name] = W.PARTEI_ASC[name]
         chefd = {"name": fuehrer["name"], "typ": fuehrer["typ"], "anteil": fuehrer["anteil"], "nachtragend": fuehrer["nachtragend"]}
     else:
