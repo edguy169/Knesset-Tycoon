@@ -281,6 +281,9 @@ def richtung(s, rnd):
         if PERSONEN_CHEF and A.TYP.get(p) == "Personen":
             ch_ = next((q for q in pol if q.get("chef")), None); m_ch = wunsch.get(ch_["name"]) if ch_ else None
             kandidaten = set()
+            # erst nach der Startwahl (S, markiert). Sonst wechselte Lieberman schon im Januar 2015, die Startwahl ist aber an 2015
+            # geeicht, der Block kam in v465 und v468 auf 63 und 64 (Anspruch 60 bis 62)
+            if not any(x.startswith("Knessetwahl") for _, x in s.chronik): m_ch = None
             if m_ch and not _gesperrt(s, p, m_ch) and (platz or weg is not None):
                 neu = list(ziel) + [m_ch] if platz else [x if x != weg else m_ch for x in ziel]
                 fr = PO.FRAKTION_DER_PARTEI.get(p)
