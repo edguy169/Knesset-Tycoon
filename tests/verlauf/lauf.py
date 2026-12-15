@@ -150,6 +150,7 @@ def main(sw):
             try:
                 from kern import milieus as _MIl
                 _L = _MIl.laune(s); _an = W.M.D["anteile"]
+                laune_hj.append(["emp", s.datum.isoformat(), {m_: round(v_, 1) for m_, v_ in (getattr(s, "empoerung", {}) or {}).items()}])   # v44 Punkt 4, Empörung je Halbjahr
                 laune_hj.append([s.datum.isoformat(), "+".join(s.regierung.get("koalition") or ()), {m_: round(sum(_an[m_].get(a_, 0) * _L.get((m_, a_), 0.0) for a_ in ("prag", "prinz", "kompr")) / (sum(_an[m_].get(a_, 0) for a_ in ("prag", "prinz", "kompr")) or 1), 2) for m_ in W.MIL}])
             except Exception as _e: laune_hj.append([s.datum.isoformat(), "fehler", repr(_e)[:100]])
             try:   # Stufe der Kulturförderung, Partei des Kulturressorts und Budget der Kultur je Halbjahr, nur lesen (Paket kleine Ministerien)
@@ -399,7 +400,7 @@ def main(sw):
     res["spaltungen"] = [x[0] + " " + x[1] for x in s.chronik if "spaltet sich ab" in x[1] or "gründet" in x[1] or "Streit um die Richtung" in x[1]]
     if os.environ.get("KT_CHRONIK"): res["chronik"] = [[str(x[0]), x[1]] for x in s.chronik]   # nur für Einzelläufe zur Nachrechnung (Bericht v29)
     res["likud_struktur"] = [x[0] + " " + x[1][:90] for x in s.chronik if "Likud" in x[1] and any(k in x[1] for k in ("schließt sich", "fusioniert", "verzichtet", "löst sich auf", "stürzt", "Richtung"))]
-    res["bildung_lage"] = getattr(s, "bildung_lage", []); res["nein_groll_log"] = getattr(s, "nein_groll_log", [])   # FBG   # Nachtrag 1 zu v42, Punkt 2
+    res["bildung_lage"] = getattr(s, "bildung_lage", []); res["nein_groll_log"] = getattr(s, "nein_groll_log", []); res["emp_quelle"] = {k_: round(v_, 1) for k_, v_ in (getattr(s, "emp_quelle", {}) or {}).items()}   # FBG, v44 Punkt 4   # Nachtrag 1 zu v42, Punkt 2
     res["verhindern_log"] = getattr(s, "verhindern_log", []); res["verhindern_blockaden"] = getattr(s, "verhindern_blockaden", [])   # 316
     res["ziel_chef"] = [(str(d), x) for d, x in s.chronik if "(Entscheidung des Chefs)" in x]   # 315
     res["milieu_stimmen"] = milieu_stimmen; res["milieu_wahl"] = milieu_wahl; res["anteile_wahl"] = anteile_wahl; res["kennzahlen_wahl"] = kennzahlen_wahl

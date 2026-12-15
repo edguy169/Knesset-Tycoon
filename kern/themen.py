@@ -223,6 +223,7 @@ def empoerung_beschluss(s, g, d, vorher=None):
             menge, tag = alt[(m, g)]
             rest = menge * 0.5 ** ((s.datum - tag).days / 7 / 104)
             s.empoerung[m] = max(0.0, s.empoerung[m] - rest)
+        _q_ = s.__dict__.setdefault("emp_quelle", {}); _k_ = f"{m}|beschluss|{g}"; _q_[_k_] = _q_.get(_k_, 0.0) + min(neu, 100.0 - s.empoerung[m])   # Auswertung
         s.empoerung[m] = min(100.0, s.empoerung[m] + neu); alt[(m, g)] = (neu, s.datum)
 
 def empoerung_regierung(s):
@@ -242,7 +243,7 @@ def empoerung_regierung(s):
             for p in _V.MITGLIEDER.get(f, [_V.HAUPT[f]]):
                 if p not in neu_p: continue
                 pos = W.M.D["positionen"].get(p)
-                if not pos or not any(A.REL[m].get(z, 0) <= -2 for z in A.ZIEL.get(p, [])): continue
+                if not pos or not _verhasst(m, p): continue
                 aus = 0.0
                 for a, g in W.M.D["gewichte"][m].items():
                     if g < 20: continue
@@ -250,6 +251,7 @@ def empoerung_regierung(s):
                     aus = max(aus, lo - pos[a], pos[a] - hi)
                 best = max(best, 30 * min(1.0, max(0.0, (aus - VERHASST_AB) / (VERHASST_VOLL - VERHASST_AB))))
         if best:
+            _q_ = s.__dict__.setdefault("emp_quelle", {}); _k_ = f"{m}|regierung|"; _q_[_k_] = _q_.get(_k_, 0.0) + min(best, 100.0 - s.empoerung[m])   # Auswertung
             s.empoerung[m] = min(100.0, s.empoerung[m] + best)
             # v338 (Lücke 25) Ärger 7,5 gegen die Regierung (halbe Empörungspunkte der Stärke 2), Empörung nicht unter 20, solange sie regiert
             s.reize.append([m, -7.5, "regierung", 0.0])
@@ -259,6 +261,18 @@ def empoerung_regierung(s):
 # der Spanne steigend bis 30 bei 140, S) lösen sie bei Traditionellen und Säkularer Peripherie nichts aus (90 außerhalb). Werte zum
 # Eichen über KT_VERHASST_AB und KT_VERHASST_VOLL, Standard wie im Doc
 VERHASST_AB = float(_os.environ.get("KT_VERHASST_AB") or 100.0); VERHASST_VOLL = float(_os.environ.get("KT_VERHASST_VOLL") or 140.0)
+VERHASST_PRINZ = "verhasst_prinz" in (_os.environ.get("KT_AN") or "").split(",")
+def _verhasst(m, p):
+    """Doc Gegenreaktion, „Verhasst ist eine Partei, die für die Prinzipientreuen gar nicht in Frage kommt. Beides steht schon in den Daten“.
+    Bisher nahm der Code nur Parteien mit einem Zielmilieu, das das Milieu mit −2 sieht (die Grenze der Pragmatischen). 332 (v44,
+    Punkt 4, Schalter KT_AN=verhasst_prinz) nimmt die Vorauswahl der Prinzipientreuen aus den Daten (Verhältnis zur Partei, Mittel über
+    ihre Zielmilieus, unter der Grenze rel_grenze_anteil prinz, −0,01). Die Stärke nach dem Abstand zur Spanne bleibt"""
+    if VERHASST_PRINZ:
+        from . import modell as _MM
+        zs = A.ZIEL.get(p) or []
+        if not zs or m in zs: return False
+        return sum(_MM.VERHAELTNIS.get((m, z), 0) for z in zs) / len(zs) < -0.01
+    return any(A.REL[m].get(z, 0) <= -2 for z in A.ZIEL.get(p, []))
 def verhasst_boden(s):
     """Solange eine verhasste Partei mitregiert, fällt die Empörung des Milieus nicht unter 20 (S)."""
     mils = getattr(s, "verhasst_regiert", set())
@@ -266,7 +280,7 @@ def verhasst_boden(s):
     koal = s.regierung.get("koalition") or ()
     bleibt = set()
     for m in mils:
-        if any(any(A.REL[m].get(z, 0) <= -2 for z in A.ZIEL.get(p, [])) for f in koal for p in _V.MITGLIEDER.get(f, [_V.HAUPT.get(f)]) if p):
+        if any(_verhasst(m, p) for f in koal for p in _V.MITGLIEDER.get(f, [_V.HAUPT.get(f)]) if p):
             s.empoerung[m] = max(20.0, s.empoerung[m]); bleibt.add(m)
     s.verhasst_regiert = bleibt
 
@@ -296,6 +310,7 @@ def drohung(s):
         dr = max([_schaerfe(_V.HAUPT[f], g, hm) * _macht(s, f) for f in _V.F if _V.HAUPT.get(f) in A.POS] or [0.0])
         if dr <= 0: continue
         for m in mils:
+            _q_ = s.__dict__.setdefault("emp_quelle", {}); _k_ = f"{m}|drohung|{g}"; _q_[_k_] = _q_.get(_k_, 0.0) + min(1.25 * dr, 100.0 - s.empoerung[m])   # Auswertung
             s.empoerung[m] = min(100.0, s.empoerung[m] + 1.25 * dr)
             s.reize.append([m, -0.125 * dr, "anteile", 0.0])
 
