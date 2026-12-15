@@ -109,9 +109,9 @@ def _chef_mehrheit(s, p, f, ch, m, pol, wunsch, ziel):
     """Nachtrag 1 zu v43, Punkt 1. Mehrheit der Mitglieder für den Chef gegen den stärksten Politiker der Gegenseite, ohne Zufall."""
     from . import beliebtheit as _BLr, politiker as PO
     gegner = [r for r in pol if r is not ch and ((wunsch.get(r["name"]) not in (None, m)) or (r["name"] not in wunsch and r["milieu"] in ziel))]
-    if not gegner: return True
+    if not gegner: return PO._TR.anteil(s, p) > 0.5
     grs = PO.gruppen(f)
-    if not grs: return True
+    if not grs: return PO._TR.anteil(s, p) > 0.5
     bil = max(0.0, min(15.0, PO._sitz_bilanz(s, p)))
     if "umfrage_bilanz" not in (os.environ.get("KT_AUS") or ""): bil -= min(15.0, _BLr.umfrage_verlust(s, p))
     mp = PO.MP_BONUS if ch.get("amt") == "Ministerpräsident" else 0.0
@@ -120,7 +120,9 @@ def _chef_mehrheit(s, p, f, ch, m, pol, wunsch, ziel):
         zc = PO.zustimmung(ch, mm, an, s.gruppen_groll.get((f, mm, an), 0.0), partei=p) + bil + mp + PO._TR.z(s, p)
         zo = max(PO.zustimmung(r, mm, an, 0, r["typ"] == "Strippenzieher", partei=p) for r in gegner)
         ges += w; ja += w if zc > zo else 0.0
-    return ja > ges / 2
+    # Nachtrag 2 zu v43, Punkt 1 (Entscheidung Pascal). Die Treue gewichtet die Mehrheit, Anteil hinter dem Chef mal Treue durch 100
+    # über der Hälfte. Ohne den Schalter chef_treue zählt der Anteil allein
+    return (ja / ges if ges else 1.0) * PO._TR.anteil(s, p) > 0.5
 
 # ---- v338 (Befund 113, Entscheidung vom 4. Dezember 2026) Druck und Gegendruck beim Zielmilieu ----
 POL_GEWICHT = 0.2      # (S) Zug eines Politikers, mal Bekanntheit durch 100
@@ -255,10 +257,7 @@ def richtung(s, rnd):
         ch_mehr = None
         if RICHTUNG_ZUSTIMMUNG and not (PERSONEN_CHEF and A.TYP.get(p) == "Personen") and any(x.startswith("Knessetwahl") for _, x in s.chronik):   # wie 315 erst nach der Startwahl (FBA)
             ch_ = next((q for q in pol if q.get("chef")), None)
-            # Variante (Schalter KT_AN=richtung_treue_ab, S 70). Die Mehrheit trägt nur bei einem Chef, dem die Partei treu ist (Treue ab 70),
-            # sonst Machtkampf wie bisher. Vorbild Bennett 2018, Chef des Jüdischen Heims seit 2012, ging trotzdem
-            _treue_ok = "richtung_treue_ab" not in (os.environ.get("KT_AN") or "").split(",") or PO._TR.wert(s, p) >= 70.0
-            if ch_ and _treue_ok and wunsch.get(ch_["name"]) and _chef_mehrheit(s, p, f, ch_, wunsch[ch_["name"]], pol, wunsch, ziel):
+            if ch_ and wunsch.get(ch_["name"]) and _chef_mehrheit(s, p, f, ch_, wunsch[ch_["name"]], pol, wunsch, ziel):
                 ch_mehr = (ch_["name"], wunsch[ch_["name"]])
                 s.__dict__.setdefault("richtung_mehrheit_log", []).append((s.datum.isoformat(), p, ch_["name"], wunsch[ch_["name"]]))
         def druck(m):
@@ -283,12 +282,6 @@ def richtung(s, rnd):
         if personen_:
             ch_ = next((q for q in pol if q.get("chef")), None); m_ch = wunsch.get(ch_["name"]) if ch_ else None
             if not any(x.startswith("Knessetwahl") for _, x in s.chronik): m_ch = None
-            # Vorschlag zu FBL (v44, Punkt 2 c, Schalter KT_AN=personen_waehler). Wie die Zeile Wachsen des Docs nach einem Chefwechsel,
-            # „wenn das neue Milieu mehr Wähler der Partei hat als das schwächste Zielmilieu“. Der Chef nimmt ein Milieu nur, wo seine
-            # Partei bei der letzten Wahl schon mehr Wähler hatte als in ihrem schwächsten Zielmilieu
-            if m_ch and "personen_waehler" in (os.environ.get("KT_AN") or "").split(","):
-                wm_ = wmil.get(L, {})
-                if not wm_ or wm_.get(m_ch, 0.0) <= min(wm_.get(z, 0.0) for z in ziel): m_ch = None
             kandidaten = {m_ch} if m_ch and (platz or weg is not None) else set()
         for m in kandidaten:
             if _gesperrt(s, p, m): continue

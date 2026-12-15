@@ -1,66 +1,100 @@
-"""Treue zum Chef (Nachtrag 1 zu Folgeauftrag zu v43, Punkt 2, Vorschlag Pascal, Schalter KT_AN=chef_treue, Werte S).
+"""Treue zum Chef (Nachtrag 1 und 2 zu Folgeauftrag zu v43, Vorschlag und Entscheidungen Pascal, Schalter KT_AN=chef_treue, Werte S).
 
-Ein Wert je Partei von 0 bis 100. In einer Personenpartei immer 100. Sonst eine laufende Bilanz wie die Bindung der Wähler, nach jeder
-Knessetwahl rückt er ein Viertel des Abstands auf ein Ziel zu. Das Ziel ist 50, dazu +25 mit dem Ministerpräsidenten, +10 als Partner
-der Regierung, −10 in der Opposition (Stand vor der Wahl), dazu 2 je gewonnenem oder verlorenem Sitz, höchstens ±20. Wer nach der Wahl
-aus der Regierung fällt, verliert dazu 5. Ein neuer Chef fängt bei 30 an. Startwerte 2015 aus der Geschichte.
-Wirkung, (Treue − 50) durch 2,5 Punkte Zustimmung für den Chef bei allen Gruppen (−20 bis +20), bei der Herausforderung und im Streit
-um die Richtung (Punkt 1 des Nachtrags). Auf den Wechsel einzelner Politiker wirkt sie nicht."""
+Treue ist die Ausnahme. Ein Wert je Partei von 0 bis 100. Personenpartei immer 100 (die Mitglieder sind nur wegen des Chefs da, sie
+gehen, wenn er nervt). Sonst Normalfall 30, hoch wird die Treue nur durch Erfolg, gemessen gegen den Stand bei Amtsantritt des Chefs.
+Laufende Bilanz wie die Bindung der Wähler, nach jeder Knessetwahl rückt der Wert ein Viertel des Abstands auf ein Ziel zu.
+Ziel = 30 + 2,5 je Sitz über dem Stand bei Amtsantritt (Mittel aus Sitzen der letzten Wahl und Umfrageschnitt, höchstens +45, darunter
+−2,5 je Sitz bis −20) + 15, wenn er heute den Ministerpräsidenten stellt und bei Amtsantritt nicht, + 5, wenn die Partei heute regiert
+und bei Amtsantritt nicht. Wer bei Amtsantritt schon oben war und nur hält, bleibt im Normalfall. Neuer Chef 30.
+Startwerte 2015. Likud 85 (Netanyahu Chef seit 2005, von 12 Sitzen 2006 zurück an die Spitze, Ministerpräsident seit 2009), Bezug bei
+Amtsantritt 12 Sitze ohne Amt. Alle übrigen Programmparteien 30 mit dem Stand vom Januar 2015 als Bezug.
+Wirkung. Im Streit um die Richtung setzt sich der Chef durch, wenn der Anteil der Mitglieder hinter ihm mal Treue durch 100 über der
+Hälfte liegt (kern/parteien.py). Bei Herausforderung, Aussicht und Wahl des Vorsitzes mit Amtsinhaber (Treue − 30) durch 3,5 Punkte
+Zustimmung für den Chef bei allen Gruppen (Normalfall 0, bei 100 gut +20). Parteien mit Rat haben keine Herausforderung (Doc), dort
+wirkt sie nicht. Auf Wechsel einzelner Politiker (331) wirkt sie nicht."""
 import os
 
 AN = "chef_treue" in (os.environ.get("KT_AN") or "").split(",")
-# Startwerte 2015 (S). Netanyahu Chef seit 2005, Ministerpräsident seit 2009. Herzog Chef seit 2013, Wahl 2015 verloren. Deri seit 2013
-# wieder Chef, Bennett seit 2012 mit Regierung, Litzman lange, Gal-On seit 2012 in der Opposition, Odeh 2015 neu, Ariel seit 2012
-START = {"Likud": 85.0, "Awoda": 35.0, "Shas": 60.0, "Jüdisches Heim": 60.0, "UTJ": 60.0, "Meretz": 45.0, "Hadash": 35.0,
-         "Ra'am": 50.0, "Balad": 50.0, "Tkuma": 55.0, "Yachad": 50.0, "Otzma": 50.0}
-NEU = 30.0; BASIS = 50.0; MP = 25.0; REG = 10.0; OPP = -10.0; JE_SITZ = 2.0; SITZ_MAX = 20.0; RATE = 0.25; REG_VERLUST = 5.0
-FAKTOR = 2.5
+NORMAL = 30.0
+START = {"Likud": 85.0}
+START_BEZUG = {"Likud": (12.0, False, False)}   # Sitze, Ministerpräsident, Regierung bei Amtsantritt
+JE_SITZ = 2.5; PLUS_MAX = 45.0; MINUS_MAX = 20.0; MP = 15.0; REG = 5.0; RATE = 0.25; FAKTOR = 3.5
+
+
+def _sitze_jetzt(s, partei):
+    """Mittel aus Sitzen der Partei bei der letzten Wahl und Umfrageschnitt ihres Teils der Liste."""
+    from . import waehler as W
+    sp = getattr(s, "sitze_parteien", None) or {}
+    wahl = float(sp.get(partei, 0))
+    um = getattr(s, "umfragen_schnitt", None) or []
+    listen = getattr(s, "listen", None) or W._START_LISTEN
+    L = next((L for L, ps in listen.items() if partei in ps), None)
+    if not um or L is None: return wahl
+    tot = sum(sp.get(q, 0) for q in listen[L])
+    teil = (sp.get(partei, 0) / tot) if tot else 1.0 / len(listen[L])
+    umf = sum(u.get(L, 0.0) for u in um) / len(um) * teil
+    return (wahl + umf) / 2
+
+
+def _lage(s, partei):
+    from . import politiker as PO, themen as TH
+    mp = any(q.get("amt") == "Ministerpräsident" and q.get("partei") == partei for q in PO.aktive(s))
+    reg = partei in TH._koal_parteien(s)
+    return mp, reg
+
+
+def _eintrag(s, partei):
+    from . import politiker as PO
+    ch = PO.chef(s, partei); name = ch["name"] if ch else None
+    if "treue" not in s.__dict__:   # beim ersten Aufruf die Startwerte für alle Chefs von 2015
+        s.treue = {}
+        from . import finanzen as FI
+        for x in {q["partei"] for q in PO.aktive(s) if q.get("partei")}:
+            c_ = PO.chef(s, x)
+            if not c_: continue
+            b_ = START_BEZUG.get(x, (float(FI.STICHTAG_2015.get(x, 0)),) + _lage(s, x))
+            s.treue[x] = {"chef": c_["name"], "wert": START.get(x, NORMAL), "bezug": b_}
+    d = s.treue
+    if partei not in d or d[partei]["chef"] != name:
+        d[partei] = {"chef": name, "wert": NORMAL, "bezug": (_sitze_jetzt(s, partei),) + _lage(s, partei)}
+    return d[partei]
 
 
 def wert(s, partei):
     from .vt import abgeleitet as A
     if A.TYP.get(partei) == "Personen": return 100.0
-    from . import politiker as PO
-    ch = PO.chef(s, partei); name = ch["name"] if ch else None
-    if "treue" not in s.__dict__:   # beim ersten Aufruf die Startwerte für alle Chefs von 2015
-        s.treue = {}
-        for x in {q["partei"] for q in PO.aktive(s) if q.get("partei")}:
-            c_ = PO.chef(s, x)
-            if c_: s.treue[x] = [c_["name"], START.get(x, 50.0)]
-    d = s.treue
-    if partei not in d:
-        d[partei] = [name, NEU]
-    elif d[partei][0] != name:
-        d[partei] = [name, NEU]
-    return d[partei][1]
+    return _eintrag(s, partei)["wert"]
+
+
+def anteil(s, partei):
+    """Faktor für die Mehrheit im Streit um die Richtung, 1 ohne Schalter."""
+    return wert(s, partei) / 100.0 if AN else 1.0
 
 
 def z(s, partei):
-    """Zuschlag zur Zustimmung für den Chef."""
+    """Zuschlag zur Zustimmung für den Chef bei Herausforderung und Wahl des Vorsitzes."""
     if not AN or partei is None: return 0.0
-    return (wert(s, partei) - 50.0) / FAKTOR
+    return (wert(s, partei) - NORMAL) / FAKTOR
 
 
 def nach_wahl(s):
-    """Am Anfang der Bildung nach einer Knessetwahl. Stand vor der Wahl (Regierung, Ministerpräsident) und Sitzbilanz."""
+    """Am Anfang der Bildung nach einer Knessetwahl (Sitze neu, Regierung und Ministerpräsident noch vor der Bildung)."""
     if not AN: return
     from . import politiker as PO
     from .vt import abgeleitet as A
-    reg = set(getattr(s, "reg_parteien", None) or ())
-    mp = next((q.get("partei") for q in PO.aktive(s) if q.get("amt") == "Ministerpräsident"), None)
     log = {}
     for partei in {q["partei"] for q in PO.aktive(s) if q.get("partei")}:
         if A.TYP.get(partei) == "Personen" or not PO.chef(s, partei): continue
-        v = wert(s, partei)
-        ziel = BASIS + (MP if partei == mp else (REG if partei in reg else OPP))
-        ziel += max(-SITZ_MAX, min(SITZ_MAX, JE_SITZ * PO._sitz_bilanz(s, partei)))
-        s.treue[partei][1] = max(0.0, min(100.0, v + RATE * (ziel - v))); log[partei] = round(s.treue[partei][1], 1)
+        e = _eintrag(s, partei)
+        b_sitze, b_mp, b_reg = e["bezug"]
+        mp, reg = _lage(s, partei)
+        d_ = _sitze_jetzt(s, partei) - b_sitze
+        ziel = NORMAL + (min(PLUS_MAX, JE_SITZ * d_) if d_ >= 0 else -min(MINUS_MAX, -JE_SITZ * d_))
+        ziel += (MP if mp and not b_mp else 0.0) + (REG if reg and not b_reg else 0.0)
+        e["wert"] = max(0.0, min(100.0, e["wert"] + RATE * (ziel - e["wert"]))); log[partei] = round(e["wert"], 1)
     s.__dict__.setdefault("treue_log", []).append((s.datum.isoformat(), log))
-    s.treue_reg_vorher = reg
 
 
 def nach_bildung(s, neu_parteien):
-    if not AN: return
-    for partei in (getattr(s, "treue_reg_vorher", None) or set()) - set(neu_parteien or ()):
-        if partei in getattr(s, "treue", {}): s.treue[partei][1] = max(0.0, s.treue[partei][1] - REG_VERLUST)
-    s.treue_reg_vorher = set()
+    """Nachtrag 2 misst gegen den Stand bei Amtsantritt, ein eigener Abzug für den Verlust der Regierung entfällt."""
+    return
