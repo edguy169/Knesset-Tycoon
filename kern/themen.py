@@ -261,11 +261,11 @@ def empoerung_regierung(s):
 # der Spanne steigend bis 30 bei 140, S) lösen sie bei Traditionellen und Säkularer Peripherie nichts aus (90 außerhalb). Werte zum
 # Eichen über KT_VERHASST_AB und KT_VERHASST_VOLL, Standard wie im Doc
 VERHASST_AB = float(_os.environ.get("KT_VERHASST_AB") or 100.0); VERHASST_VOLL = float(_os.environ.get("KT_VERHASST_VOLL") or 140.0)
-VERHASST_PRINZ = "verhasst_prinz" in (_os.environ.get("KT_AN") or "").split(",")
+VERHASST_PRINZ = "verhasst_prinz" not in (_os.environ.get("KT_AUS") or "").split(",")   # 332 Standard (Berichtigung), Messschalter KT_AUS=verhasst_prinz
 def _verhasst(m, p):
     """Doc Gegenreaktion, „Verhasst ist eine Partei, die für die Prinzipientreuen gar nicht in Frage kommt. Beides steht schon in den Daten“.
     Bisher nahm der Code nur Parteien mit einem Zielmilieu, das das Milieu mit −2 sieht (die Grenze der Pragmatischen). 332 (v44,
-    Punkt 4, Schalter KT_AN=verhasst_prinz) nimmt die Vorauswahl der Prinzipientreuen aus den Daten (Verhältnis zur Partei, Mittel über
+    Punkt 4, Standard, Messschalter KT_AUS=verhasst_prinz) nimmt die Vorauswahl der Prinzipientreuen aus den Daten (Verhältnis zur Partei, Mittel über
     ihre Zielmilieus, unter der Grenze rel_grenze_anteil prinz, −0,01). Die Stärke nach dem Abstand zur Spanne bleibt"""
     if VERHASST_PRINZ:
         from . import modell as _MM
