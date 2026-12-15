@@ -135,14 +135,14 @@ if RADIKAL_FL:
 # 314 (Nachtrag 3 zu Folgeauftrag zu v40, Punkt 2, Entscheidung von Pascal vom 14. Dezember 2026, Anteil und Lage S, Schalter
 # KT_AN=sek_antiklerikal, nach der Messung Standard). Antiklerikaler Flügel der Säkularen Peripherie, säkular, rechts und gegen die Macht
 # der Haredim, über den vorhandenen Mechanismus (Flügel mit Bereich in Punkten der Achse wie 173). Religion −80 bis −60, sodass
-# Lieberman (−70) und Lapid (−65) dort liegen, auf den übrigen Achsen wie die Säkulare Peripherie. Anteil 7 % aus dem Hauptflügel (S, an der Startwahl 2015 geeicht,
+# Lieberman (−70) und Lapid (−65) dort liegen, auf den übrigen Achsen wie die Säkulare Peripherie. Anteil 4 % aus dem Hauptflügel (Pascal 15. Dezember 2026, vorher 7 % an der Startwahl 2015 geeicht,
 # YB in der Peripherie 17 %, Messwert KT_SEK_ANTI, mit 15 % kam YB auf 18,7 % und der Likud verlor dort 3,9 Punkte).
 # Quellen, IDI Wahlstudie 1/2019, Säkulare Juden 25 % rechts und 20 % Mitte-rechts, Rafi Smith (bei Hiddush 2019) die säkulare Rechte
 # 10 bis 15 % aller Stimmen, viele davon Russischsprachige, IDI 79 % der Säkularen für den Wehrdienst der Haredim. Bindung wie 173
 # der kleinste Wert der vorhandenen Flügel (unten bei vg_fluegel)
-# gemessen, nicht im Standard (Bericht v41, Frage FBD), Band 10 und 11 gegen 8 und 8 ohne (v479, v480 gegen v482, v483). Schalter KT_AN=sek_antiklerikal
-SEK_ANTIKLERIKAL = "sek_antiklerikal" in (os.environ.get("KT_AN") or "").split(",")
-SEK_ANTI_ANTEIL = float(os.environ.get("KT_SEK_ANTI", "0.07"))
+# FBD und FAY (Pascal 15. Dezember 2026, 324), Standard mit Anteil 4 %. Messschalter KT_AUS=sek_antiklerikal
+SEK_ANTIKLERIKAL = "sek_antiklerikal" not in (os.environ.get("KT_AUS") or "").split(",")
+SEK_ANTI_ANTEIL = float(os.environ.get("KT_SEK_ANTI", "0.04"))   # FBD, 4 % (YB 2015 in der Peripherie 16,5 %, Likud −0,9)
 if SEK_ANTIKLERIKAL:
     import copy as _cp5
     _alt = _cp5.deepcopy(E["A"].get("fluegel/Säkulare Peripherie") or D0["fluegel"]["Säkulare Peripherie"])

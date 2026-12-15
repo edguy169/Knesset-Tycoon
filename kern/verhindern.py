@@ -14,7 +14,7 @@ import os
 from . import regierung
 _V = regierung._V
 
-AN = "verhindern" not in (os.environ.get("KT_AUS") or "").split(",")   # seit 15. Dezember 2026 Standard (Messschalter KT_AUS=verhindern)
+AN = "verhindern" not in (os.environ.get("KT_AUS") or "").split(",")   # Standard seit 15. Dezember 2026, Bildung und Kabinett neu gefasst (326), Messschalter KT_AUS=verhindern
 FAKTOR = float(os.environ.get("KT_VERH_FAKTOR", "9.375"))   # (S) 1,25 mal halbe Freude eines ganzen Kerninteresses (15), siehe oben
 GROLL = float(os.environ.get("KT_VERH_GROLL", "5"))         # (S) Groll der blockierten Partei beim Öffentlichmachen
 GROLL_IN_REIZ = 0.2                                          # (S) Umrechnung Groll in Laune der eigenen Zielmilieus für die Abwägung
@@ -104,25 +104,25 @@ def _groll(s, f, gegen):
 
 
 def bildung(s, r, sz=None):
-    """Nach der Regierungsbildung. Wer als einziger Nein eine Option mit Mehrheit verhindert hat (Markierungen der Bildung) oder sie
-    wegen der Neuwahl abgelehnt hat (bildung_log), bekommt die Senkung der Drohung gegen das Ergebnis der Bildung. Immer sichtbar."""
+    """326 (Folgeauftrag zu v41, Punkt 2, ersetzt die Regel aus 316 für die Bildung). Zum Verhindern gehört, aktiv etwas zu tun.
+    Gutschrift nur, wenn a die Option wirklich verhandelt wurde (Versuche der Bildung, nicht jede rechnerische Mehrheit), b die Partei
+    darauf angesprochen war und nicht ja sagte (Partner oder Tolerierer), c ihr Nein entscheidend war (alle anderen sagten ja). Dazu die
+    gebildete Regierung, die an der Neuwahl scheiterte, wenn genau eine Partei lieber wählen wollte (bildung_log). Gezählt wird gegen das
+    Ergebnis der Bildung (gebildete Regierung oder keine). Je Partei der Mittelwert über ihre Fälle. Immer sichtbar."""
     if not AN: return
-    # Es zählt nur, was sonst gekommen wäre. Kam eine Regierung zustande, wäre eine abgelehnte Option nur dann gekommen, wenn sie die
-    # gebildete war und wegen der Neuwahl fiel (bildung_log). Kam keine zustande, zählen die Optionen mit Mehrheit des größten Kandidaten,
-    # an denen nur diese Partei Nein sagte. Welche davon er gewählt hätte, ist offen, gezählt wird der Mittelwert (S)
     final = set(r.get("combo") or ()) if r.get("combo") else set()
     kand = []
-    if not final:
-        k0 = max(_V.KANDIDAT, key=lambda k: _V.SITZE.get(k, 0)) if _V.KANDIDAT else None
-        for c, mk in (r.get("marks") or {}).items():
-            if not isinstance(mk, dict) or not c or c[0] != k0: continue
-            if sum(_V.SITZE.get(x, 0) for x in c) < 61: continue
-            nein = [x for x, v in mk.items() if not (v[0] if isinstance(v, (tuple, list)) else v)]
-            if len(nein) == 1: kand.append((nein[0], set(c)))
+    for kopf, c, antw in list(_V.VERSUCHE):
+        if antw == "ok" or not isinstance(antw, dict): continue
+        nein = [x.lstrip("~") for x, a in antw.items() if a != "ja"]
+        if len(nein) != 1: continue
+        P = {x for x in c if not str(x).startswith("~")}
+        kand.append((nein[0], P, "Versuch"))
     for voll, wer in getattr(s, "bildung_log", []) or []:
-        if len(wer) == 1: kand.append((wer[0], {x.lstrip("~") for x in voll.split("+") if not x.startswith("~")}))
+        if len(wer) == 1: kand.append((wer[0], {x for x in voll.split("+") if not x.startswith("~")}, "Neuwahl"))
     sam = {}
-    for f, c in kand:
+    for f, c, art in kand:
+        if f in final and c <= final: continue
         sam.setdefault(f, []).append((gewinn(final, c), c))
     for f, xs in sam.items():
         gw = {}

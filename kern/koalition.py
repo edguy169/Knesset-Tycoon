@@ -269,6 +269,7 @@ def einbringen(s):
             kand = (druck if person is None else []) + normal
             s._druck_kand = set(druck)
             treffer = []   # (Wert, g, d, abzug)
+            _vorgemerkt = []   # 316 neu, blockierte Vorhaben (Wert, g, d, Blockierer)
             for i, (g, d) in enumerate(kand):
                 if not GZ.bedingung_ok(s, g, d): continue   # v338 (Lücke 91)
                 if will_wahl: treffer.append((0.0, g, d, {})); break
@@ -282,18 +283,26 @@ def einbringen(s):
                 r2 = GZ.A.ZUSTIMMUNG.get(g)
                 if r2 and halter.get(r2) not in (None, f): noetig.add(halter[r2])
                 if GZ.A.finanz_zustimmung(g, d) and halter.get("Finanzen") not in (None, f): noetig.add(halter["Finanzen"])   # Änderung 152 (AZ Schritt 1)
-                abzug = {}
+                abzug = {}; _blocker = None
                 for h in noetig:
                     if h not in koal: continue
                     c, v = GZ.farbe(h, g, d, s.erledigt, stufe(s.zufrieden.get(h, 60), _V.CH[h]["typ"]))
                     if c in ("rot", "schwarz"):
-                        from . import verhindern as _VH
-                        if _VH.AN and (g in GZ.A.KI_MIL or any(g == x for k_ in LD_LL() for x, _ in k_)):   # 316, nur was sonst durchkäme
-                            fa_, ja_, ne_ = schaetzung(s, f, g, d, koal, sz)
-                            if ja_ > ne_ and ja_ >= max(61, mehrheit_noetig(g, d)): _VH.blockade(s, h, g, d, [f], "Kabinett")
-                        abzug = None; break
+                        abzug = None; _blocker = h; break
                     if c == "orange": abzug[h] = v * (2 if (fremd_g and h == halter.get(r_g)) else 1)   # v338 (Befund 122b) Übergriff eines Partners zählt doppelt
-                if abzug is None: continue          # blockiert, der Computer versucht es nicht
+                if abzug is None:          # blockiert, der Computer versucht es nicht
+                    # 316 neu (326). Vorgemerkt wird die Blockade nur, wenn das Gesetz an einem Kerninteresse oder einer Lebenslage hängt, die
+                    # Blockade die einzige war (c) und das Vorhaben sonst eine Mehrheit hätte. Ob es versucht war (a), entscheidet unten der
+                    # Wert, es zählt nur, wenn es vor dem eingebrachten Gesetz gelegen hätte
+                    from . import verhindern as _VH
+                    if _VH.AN and _blocker and (g in GZ.A.KI_MIL or any(g == x for k_ in LD_LL() for x, _ in k_)):
+                        _andere = [h2 for h2 in noetig if h2 in koal and h2 != _blocker and GZ.farbe(h2, g, d, s.erledigt, stufe(s.zufrieden.get(h2, 60), _V.CH[h2]["typ"]))[0] in ("rot", "schwarz")]
+                        if not _andere:
+                            fa_, ja_, ne_ = schaetzung(s, f, g, d, koal, sz)
+                            if ja_ > ne_ and ja_ >= max(61, mehrheit_noetig(g, d)):
+                                gw_ = 100.0 if (g, d) in s._druck_kand else 10 * GZ.A.gewicht_gesetz(partei, g) if partei in GZ.A.POS else 0.0
+                                _vorgemerkt.append((gw_ + sum(v for q, (c, v) in fa_.items() if c == "orange"), g, d, _blocker))
+                    continue
                 fa, dafuer, dagegen = schaetzung(s, f, g, d, koal, sz)   # v338 (Lücke 11) mit Enthaltungen von außen
                 # v338 (Lücke 211) 61 in der Anzeige, kein Partner schwarz, den die Mehrheit der Koalition braucht
                 ksz = sum(sz.get(x, 0) for x in koal)
@@ -305,6 +314,12 @@ def einbringen(s):
                     orange = sum(v for q, (c, v) in fa.items() if c == "orange") + sum(abzug.values())
                     treffer.append((gwert + orange, g, d, abzug))
                     if not orange or len(treffer) >= 5: break
+            # 316 neu (326), a, versucht war ein blockiertes Vorhaben, wenn es vor allem lag, was eingebracht wird (sonst wäre es gekommen)
+            if _vorgemerkt:
+                from . import verhindern as _VH
+                _best = max([t_[0] for t_ in treffer] or [float("-inf")])
+                for w_, g_, d_, h_ in _vorgemerkt:
+                    if w_ > _best: _VH.blockade(s, h_, g_, d_, [f], "Kabinett")
             if not treffer: continue
             _, g, d, abzug = max(treffer, key=lambda t: t[0])
             for h, v in abzug.items():

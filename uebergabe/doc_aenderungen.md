@@ -3633,3 +3633,41 @@ Parteizentrale. Bei einer Personenpartei Hinweis „In einer Personenpartei setz
 ## 318 316 im Standard, 314 und 315 nicht (Nachtrag 3 zu Folgeauftrag zu Bericht v40, „gemessen, danach geht es in den Standard, wenn Band und feste Tests halten“, 15. Dezember 2026)
 
 Kein neuer Doc-Text, Eintrag 316 gilt jetzt ohne Schalter, Messschalter KT_AUS=verhindern. 314 bleibt hinter KT_AN=sek_antiklerikal, das Band hält nicht (Standard mit 314 und 316 10 und 11, mit 316 allein 8 und 8 wie der alte Standard, v479, v480 gegen v482, v483, Frage FBD im Bericht v41). 315 bleibt hinter KT_AN=personen_chef, das Band hält nicht. Mit 315 verliert der Likud 2019a im Mittel 3 Sitze (v474 22,4 gegen v464 25,4, 2022 18,6 gegen 22,0), weil neue Personenparteien wie Partei Bennett (in 34 von 36 Läufen Traditionelle) und Partei Gantz (32 von 36 Russischsprachige) sofort Milieus des Likud nehmen. Der neue Standard mit 315 lag mit Startwerten 100 bei 12 gegen 8 (v476 gegen v460). Frage FBC im Bericht v41. Messungen im Bericht v41, Abschnitt 9. Band mit FAV und FAT, Startwerte 0, 9 wie ohne die drei (v464 gegen v473), Standard 8 gegen 9 (v459 gegen v470), Startwahl im Anspruch. Berichtigungen aus der Messung, Verhindern zählt je Milieu die größte Senkung (316), der Chef entscheidet erst nach der Startwahl (315), und nur der antiklerikale Flügel öffnet einem Chef ein Milieu, die Gegenflügel jenseits der Lagergrenze nicht (314, parteien._passt).
+
+## 319 Lieberman ist Volkstribun (Folgeauftrag zu Bericht v41, Punkt 1, FAV, von Pascal entschieden am 15. Dezember 2026, Standard)
+
+Abschnitt Personen 2015, Tabelle, Zeile Avigdor Lieberman. Statt „Strippenzieher, prinzipientreu, nachtragend“ jetzt „Volkstribun, prinzipientreu, nachtragend“, angeglichen an die Tabelle der Typen unter Zwei Ebenen (Vorbild „Lieberman 2018“). Startdaten daten.json (CHEFS), personen2015.json, politiker_2015.json. Der Schalter lieberman_volkstribun ist aus dem Code entfernt.
+
+## 320 Bedeutungsverlust ab 20 % (FAT, von Pascal entschieden am 15. Dezember 2026, Standard)
+
+Abschnitt Bündnisse, Auslöser Bedeutungsverlust. Statt „ab 10 % Chance zu scheitern“ jetzt „ab 20 % Chance zu scheitern“ (mit der Unsicherheit aus zwei Teilen vom 5. Dezember 2026 liegt dieselbe Umfrage bei etwa 20 %, die 10 % aus Befund 115 galten für die alte Streuung). Messschalter KT_AUS=not_20. FAU (Bewegung nach der Bindung) bleibt aus, Schalter KT_AN=not_bindung.
+
+## 321 Beim Anschluss zählt die eigene Kernachse (FAR, von Pascal entschieden am 15. Dezember 2026, Standard)
+
+Abschnitt Bündnisse, Gespräch über Anschluss und Fusion. Neuer Satz. „Wer sich anschließt, gibt sein Profil auf, bei der Fusion beide. Für das Gespräch zählt deshalb jede eigene Kernachse dessen, der sein Profil aufgibt (bei der Fusion beider), mit dem Fenster der Not (50 Punkte), auch wenn sie dem anderen weniger wichtig ist.“ Messschalter KT_AUS=anschluss_eigenkern.
+
+## 322 Anschluss kostet den Chef der kleineren Partei die Spitze (FAS, von Pascal entschieden am 15. Dezember 2026, Standard)
+
+Abschnitt Bündnisse, Anschluss, Abwägung. Neuer Satz. „Der Chef der kleineren Partei verliert die Spitze, ihr Wert wie bei der Gründung (−20 mal Ämtergewicht, beim Egoisten dreifach). Die Zusage des Ministeramts bleibt.“ Messschalter KT_AUS=spitze_preis.
+
+## 323 In der Personenpartei entscheidet der Chef über das Konto (315 mit FBC und FBA, von Pascal entschieden am 15. Dezember 2026, Standard)
+
+Ersetzt den Text aus 315. Abschnitt Richtung der Partei (Zielmilieus). „In einer Personenpartei setzt der Chef die Richtung. Gegendruck der Mitglieder gibt es dort nicht. Er entscheidet nach seinem Typ wie bei seinem eigenen Wunsch, aber über das Konto wie bisher, mit dem Druck für sein Milieu allein (Mitglieder aus dem Milieu und sein Zug, ohne Gegendruck, also doppelt wie bei klarer Mehrheit). Nur sein Wunsch zählt. Erst nach der Startwahl. Abspaltung und Groll der Gruppen bleiben, wie sie sind.“ programmwechsel, der Druck der Mitglieder auf das Programm entfällt bei Personenparteien (wie 315). Messschalter KT_AUS=personen_chef.
+
+Dauer. Im Bericht v41 stand bei FBC „ein Wechsel dauert etwa ein Jahr“. Das war nicht gerechnet. Der Zug eines Politikers ist 0,2 mal Bekanntheit durch 100 (Lieberman 0,19), dazu der Anteil der Mitglieder aus dem Milieu, ohne Gegendruck doppelt. Die gemessene Dauer steht im Bericht v42.
+
+## 324 Antiklerikaler Flügel mit 4 % (314 mit FBD und FAY, von Pascal entschieden am 15. Dezember 2026, Standard)
+
+314 gilt ohne Schalter, Anteil 4 % statt 7 % (Startwahl 2015, YB in der Peripherie 16,5 %, Likud dort 30,3 statt 31,2 %, die Sitze bleiben). Messschalter KT_AUS=sek_antiklerikal, Anteil KT_SEK_ANTI.
+
+## 325 FAX, FAZ und FAW (von Pascal entschieden am 15. Dezember 2026)
+
+FAX nein, Schalter prio_gegen bleibt aus (mit FAV und Verhindern lehnt YB Regierungen mit Shas und UTJ ab 2020 schon ab). FAZ nein, die Drohung gegen Lebenslagen zählt nur für die Gutschrift beim Verhindern, Empörung bleibt bei den Kerninteressen. FAW ist erledigt, die Schalter personen_not und richtung_toleranz sind aus dem Code entfernt.
+
+## 326 Verhindern neu gefasst (Folgeauftrag zu Bericht v41, Punkt 2, ersetzt FBB, von Pascal entschieden am 15. Dezember 2026, Standard)
+
+Ersetzt in 316 den Absatz „Wann es zählt“. Neuer Text. „Zum Verhindern gehört, aktiv etwas zu tun. Wer nur da ist und in der Opposition sitzt, hat nichts verhindert. Gutschrift nur, wenn alle drei Bedingungen erfüllt sind. a, es wurde wirklich versucht (eine Option, die in der Bildung tatsächlich verhandelt wurde, ein eingebrachtes Gesetz, ein Vorhaben im Kabinett, eine bestehende Regierung). b, die Partei hat aktiv gehandelt (Nein in der Verhandlung, auf die sie angesprochen wurde, Stimme in der Abstimmung, Blockade im Kabinett, Austritt, Auslösen einer Neuwahl). c, ihr Handeln war entscheidend (alle anderen Angesprochenen sagten ja, ohne ihre Stimme hätte die Vorlage die Mehrheit, nach dem Austritt haben die übrigen keine Mehrheit, sie blockierte allein).“
+
+Umsetzung. Bildung, nur die Versuche der Bildung (vtest.VERSUCHE, formation und formation_tol) mit genau einer Partei, die nicht ja sagte, dazu die gebildete Regierung, die genau eine Partei wegen der Neuwahl ablehnte. Gezählt gegen das Ergebnis der Bildung. Kabinett, ein blockiertes Vorhaben zählt nur, wenn es die einzige Blockade war, es sonst eine Mehrheit hätte und es vor dem lag, was die Partei dann einbrachte (sonst wäre es nicht gekommen). Abstimmung und Austritt wie in 316, sie erfüllen a bis c schon. Tolerierung oder Unterstützung einer anderen Regierung ist nicht eigens gebaut, ihr Nein zur versuchten Option zählt schon beim Versuch (Ü).
+
+Bildschirme (ersetzt in 317 den Knopf). „Öffentlich machen“ erscheint nur, wenn a bis c erfüllt sind, sonst kein Knopf und keine Meldung.

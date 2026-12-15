@@ -167,43 +167,8 @@ def _passt(q, m):
             if b and all((b[ax][0] <= q["pos"][ax] <= b[ax][1]) if ax in b else (sp[ax][0] <= q["pos"][ax] <= sp[ax][1]) for ax in "WRSFN" if gw.get(ax, 0) >= 20 or ax in b): return True
     return False
 
-# Frage FAW (Folgeauftrag zu v40, Punkt 3 d, Vorschlag, Standard aus, KT_AN=personen_not). Doc Parteitypen, bei Personenparteien
-# folgen die Zielmilieus aus dem Chef, beim prinzipientreuen nur befreundete Milieus (+1, +2), beim pragmatischen alle ab 0, jeweils wenn
-# er auf ihren Kern- und Nebenachsen in der Spanne liegt. Doc Russischsprachige, „auf Dauer eine Falle … Diese Entscheidung soll das Spiel
-# verlangen“. Vorschlag, in der Not an der Hürde (Chance zu scheitern ab der Grenze des Bedeutungsverlusts) entscheidet der Chef einer
-# Personenpartei wie ein pragmatischer, mit der Toleranz der Gründung durch Parteilose bei den Spannen (10 Punkte, kern/politiker.py
-# SPANNE_TOL). Er nimmt das Milieu mit dem größten erreichbaren Potenzial dazu, wenn im Typ Platz ist, sonst nichts. Kein Zurück binnen
-# der Sperre (8 Jahre)
-# 315, gemessen, nicht im Standard (Bericht v41, Frage FBC). Der Likud verliert 2019a 3 Sitze (v474 gegen v464), weil neue
-# Personenparteien (Bennett, Gantz) sofort Traditionelle und Russischsprachige nehmen. Schalter KT_AN=personen_chef
-PERSONEN_CHEF = "personen_chef" in (os.environ.get("KT_AN") or "").split(",")
-RICHTUNG_TOL = "richtung_toleranz" in (os.environ.get("KT_AN") or "").split(",")   # Frage FAW neu
-PERSONEN_NOT = "personen_not" in (os.environ.get("KT_AN") or "").split(",")
-def _personen_not(s):
-    from . import politiker as PO, buendnis as BU, listenereignis as LE
-    from .vt import block3 as B
-    A = _A(); V = None
-    for p in list(A.POS):
-        if A.TYP.get(p) != "Personen" or p in BU.RUHEND or p not in getattr(s, "fin", {}): continue
-        ziel = list(MM.ZIELMILIEUS.get(p) or [])
-        if not ziel or len(ziel) >= PLATZ["Personen"]: continue
-        if V is None: V = LE.partei_anteile(s)
-        if p not in V or BU._pf(p, V[p]) < BU._gefahr(p, V): continue
-        ch = PO.chef(s, p)
-        if not ch or not ch.get("pos") or ch.get("milieu") not in W.MIL: continue
-        L = next((L for L, ps in (getattr(s, "listen", None) or W._START_LISTEN).items() if p in ps), p)
-        wb_all = sum(R["wb"] for R in W.M.D["regionen"].values()) or 1
-        def drin(m_):
-            sp_ = W.M.D["spannen"].get(m_); gw_ = W.M.D["gewichte"].get(m_) or {}
-            return bool(sp_) and all(sp_[ax][0] - PO.SPANNE_TOL <= ch["pos"][ax] <= sp_[ax][1] + PO.SPANNE_TOL for ax in "WRSFN" if gw_.get(ax, 0) >= 20)
-        kand = [(_potenzial_person(s, ch, L, m), m) for m in W.MIL if m not in ziel and not _gesperrt(s, p, m)
-                and A.REL.get(ch["milieu"], {}).get(m, 0) >= 0 and drin(m)]
-        kand = [x for x in kand if x[0] > 0]
-        if not kand: continue
-        m = max(kand)[1]; neu = ziel + [m]
-        MM.ZIELMILIEUS[p] = neu; A.D["ZIEL"][p] = list(neu); _sperren(s, p, m, None)
-        s.melde(f"{p} nimmt {m} als Zielmilieu auf (Not an der Hürde)")
-        s.__dict__.setdefault("personen_not_log", []).append((s.datum.isoformat(), p, m))
+# 315 mit FBC (Pascal 15. Dezember 2026, 323), Standard. Messschalter KT_AUS=personen_chef
+PERSONEN_CHEF = "personen_chef" not in (os.environ.get("KT_AUS") or "").split(",")
 
 def richtung(s, rnd):
     """Alle 4 Wochen. Druck auf ein neues Zielmilieu kommt von den Mitgliedern aus dem Milieu und von Politikern. Ein Egoist oder
@@ -219,7 +184,6 @@ def richtung(s, rnd):
     s.__dict__.setdefault("partei_seit", {}); s.__dict__.setdefault("ziel_konto", {})
     for p in list(A.POS):
         if p not in s.partei_seit: s.partei_seit[p] = (s.datum.replace(year=1990) if s.datum.year < 2016 else s.datum)
-    if PERSONEN_NOT: _personen_not(s)
     for f in list(_V.F):
         p = _V.HAUPT.get(f)
         if not p or p in BU.RUHEND or p not in A.POS or p not in getattr(s, "fin", {}): continue
@@ -247,12 +211,6 @@ def richtung(s, rnd):
                 # Shaked Ende 2018. Gegenprobe Marzel, Otzma hat keinen bekannten Traditionellen. Schalter KT_AUS=richtung_mitstreiter
                 def _passt2(m_):
                     if _passt(q, m_): return True
-                    # Frage FAW neu (Nachtrag 2 zu v40, Punkt 2, Vorschlag, Standard aus, KT_AN=richtung_toleranz). Wer zieht, darf selbst
-                    # wie sein Mitstreiter (148) und wie bei der Gründung durch Parteilose 10 Punkte außerhalb der Spanne liegen
-                    # (kern/politiker.py SPANNE_TOL). Lieberman liegt mit Religion −70 nur 10 außerhalb der Säkularen Peripherie
-                    if RICHTUNG_TOL:
-                        sp_t = W.M.D["spannen"].get(m_); gw_t = W.M.D["gewichte"].get(m_) or {}
-                        if sp_t and q.get("pos") and all(sp_t[ax][0] - PO.SPANNE_TOL <= q["pos"][ax] <= sp_t[ax][1] + PO.SPANNE_TOL for ax in "WRSFN" if gw_t.get(ax, 0) >= 20): return True
                     if "richtung_mitstreiter" in os.environ.get("KT_AUS", ""): return False
                     # mit der Toleranz der Gründung durch Parteilose (10 Punkte), die Spannen der Milieus wandern, Shaked (Religion −10)
                     # lag ab 2016 um 2 bis 3 Punkte außerhalb der Säkularen Peripherie (bis −12,9)
@@ -278,28 +236,20 @@ def richtung(s, rnd):
             pol_ = sum(POL_GEWICHT * q["bek"] / 100 * (2 if q["typ"] == "Überzeugter" else 1) for q in pol
                        if (wunsch.get(q["name"]) not in (None, m)) or (q["name"] not in wunsch and q["milieu"] in ziel))
             return mit_ + pol_
-        # 315 (Nachtrag 3 zu Folgeauftrag zu v40, Punkt 1, Entscheidung von Pascal vom 14. Dezember 2026, Schalter KT_AN=personen_chef,
-        # nach der Messung Standard). In einer Personenpartei setzt der Chef die Zielmilieus, die Mitglieder sind wegen der Person da, einen
-        # Machtkampf gibt es dort nicht. Er entscheidet nach seinem Typ (sein Wunsch oben, Egoist und Volkstribun zum Milieu mit den meisten
-        # erreichbaren Wählern, die übrigen zum eigenen Milieu). Abspaltung und Groll der Gruppen bleiben, wie sie sind
-        if PERSONEN_CHEF and A.TYP.get(p) == "Personen":
+        # 315 (Nachtrag 3 zu Folgeauftrag zu v40, Punkt 1, und Folgeauftrag zu v41, FBC, von Pascal entschieden am 14. und 15. Dezember
+        # 2026, Standard, Messschalter KT_AUS=personen_chef). In einer Personenpartei setzt der Chef die Richtung, die Mitglieder sind wegen
+        # der Person da, Gegendruck gibt es dort nicht. Er entscheidet nach seinem Typ (sein Wunsch oben, Egoist und Volkstribun zum Milieu mit
+        # den meisten erreichbaren Wählern, die übrigen zum eigenen Milieu), aber über das Konto wie bisher, mit dem Druck für sein Milieu
+        # allein (Mitglieder aus dem Milieu und sein Zug, ohne Gegendruck, damit bei klarer Mehrheit doppelt). Nur sein Wunsch zählt, andere
+        # Milieus der Mitglieder nicht. Erst nach der Startwahl (FBA). Abspaltung und Groll der Gruppen bleiben, wie sie sind
+        personen_ = PERSONEN_CHEF and A.TYP.get(p) == "Personen"
+        if personen_:
             ch_ = next((q for q in pol if q.get("chef")), None); m_ch = wunsch.get(ch_["name"]) if ch_ else None
-            kandidaten = set()
-            # erst nach der Startwahl (S, markiert). Sonst wechselte Lieberman schon im Januar 2015, die Startwahl ist aber an 2015
-            # geeicht, der Block kam in v465 und v468 auf 63 und 64 (Anspruch 60 bis 62)
             if not any(x.startswith("Knessetwahl") for _, x in s.chronik): m_ch = None
-            if m_ch and not _gesperrt(s, p, m_ch) and (platz or weg is not None):
-                neu = list(ziel) + [m_ch] if platz else [x if x != weg else m_ch for x in ziel]
-                fr = PO.FRAKTION_DER_PARTEI.get(p)
-                if fr and weg:
-                    for a in ("prag", "prinz", "kompr"): PO.gruppen_groll_plus(s, fr, weg, a, 15)
-                MM.ZIELMILIEUS[p] = neu; A.D["ZIEL"][p] = list(neu); _sperren(s, p, m_ch, weg)
-                for x in list(s.ziel_konto):
-                    if x[0] == p: s.ziel_konto[x] = 0.0
-                s.melde(f"{p} nimmt {m_ch} als Zielmilieu auf" + (f" und gibt {weg} auf" if weg else "") + " (Entscheidung des Chefs)")
+            kandidaten = {m_ch} if m_ch and (platz or weg is not None) else set()
         for m in kandidaten:
             if _gesperrt(s, p, m): continue
-            d_, g_ = druck(m), gegen(m)
+            d_, g_ = druck(m), (0.0 if personen_ else gegen(m))
             k = (p, m); kt = s.ziel_konto.get(k, 0.0) + (d_ - g_) * (2 if d_ >= 2 * g_ else 1) * 28 / 365
             s.ziel_konto[k] = max(0.0, kt)
             if s.ziel_konto[k] >= 1.0:
@@ -310,7 +260,7 @@ def richtung(s, rnd):
                 MM.ZIELMILIEUS[p] = neu; A.D["ZIEL"][p] = list(neu); _sperren(s, p, m, weg)
                 for x in list(s.ziel_konto):
                     if x[0] == p: s.ziel_konto[x] = 0.0
-                s.melde(f"{p} nimmt {m} als Zielmilieu auf" + (f" und gibt {weg} auf" if weg else ""))
+                s.melde(f"{p} nimmt {m} als Zielmilieu auf" + (f" und gibt {weg} auf" if weg else "") + (" (Entscheidung des Chefs)" if personen_ else ""))
                 break
         # blockierte Egoisten und Volkstribunen
         # v338 (Befund 113b) nur Flügelführer und Chefs, und nur mit erwartetem Gewinn, im Verlaufstest 4 Abgänge in 18 Läufen.

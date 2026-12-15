@@ -327,7 +327,7 @@ def _regierung_bilden(s):
     regierung._V._MARKS = None; regierung._V._ANG.clear()
     s.rotation = None
     regierung._V.VERDECKT_NEU.clear()
-    regierung._V.NICHT.clear()
+    regierung._V.NICHT.clear(); regierung._V.VERSUCHE.clear()   # 326, alle Versuche einer Bildung
     r = regierung.bilden(s.zufall.randrange(10**9), s)
     # Entscheidung B (Folgeauftrag zu v10). Niemand tritt in eine Regierung ein, die er nach derselben Rechnung gleich wieder sprengen
     # würde. Die Kombination fällt weg, und die Bildung läuft ohne sie weiter, höchstens 6 mal (Ü, Rechenzeit)

@@ -406,7 +406,6 @@ def tg(f, i):
 
 SOND = [False]
 PERS = json.load(open(_DATEN + "/personen2015.json", encoding="utf-8"))
-if LIEBERMAN_VT: PERS = [([x[0], x[1], x[2], x[3], x[4], x[5], x[6].replace("Strippenzieher", "Volkstribun")] + list(x[7:])) if x[1] == "Avigdor Lieberman" else x for x in PERS]   # Frage FAV
 TOLR = {"Loyalist": 1, "Überzeugter": 1, "Strippenzieher": 1, "Volkstribun": 0, "Karrierist": 0, "Egoist": -1}
 UEBF = {"Loyalist": .5, "Karrierist": 1.5, "Egoist": 1.5, "Überzeugter": .5, "Volkstribun": 1, "Strippenzieher": 1}
 ANTF = {"pragmatisch": .5, "prinzipientreu": 1, "kompromisslos": 2}
@@ -1048,6 +1047,7 @@ _ANG = {}
 WER = [None]
 MITGLIED_SITZE = {}; EMPF_GROLL = []   # v338 (Abweichung 35) Sitze je Partei (vom Spiel gesetzt), Groll aus verschiedenen Empfehlungen
 POKER_FORMATION = []   # v338 (Abweichung 59) (Verhandler, Pokernder, Verlierer) bei jedem Nachgeben in der Regierungsbildung
+VERSUCHE = []   # 326 (Folgeauftrag zu v41, Punkt 2), je Bildung die wirklich verhandelten Optionen (Kopf, Option, Antworten), regierung.bilden leert
 _DBG_FORM = bool(_os.environ.get("KT_DBG_FORM"))   # nur Diagnose (Folgeauftrag zu v37, Punkt 3 a), Ausgabe der Antworten je Versuch
 def formation(seed, log=False):
     global _MARKS
@@ -1235,6 +1235,7 @@ def formation(seed, log=False):
                     z = zugestehen(kopf, c, f, benannt, anzahl, gesetz, halter)
                     if _DBG_FORM: print("DBG-FORM zugestehen", f, "nichts" if not z else "Angebot geändert", flush=True)
                     if z: benannt, anzahl, gesetz, halter = z
+            VERSUCHE.append((kopf, tuple(c), "ok" if ok else dict(antw)))   # 326, wirklich verhandelte Optionen (für das Verhindern)
             if log:
                 print(f"Versuch {nr} {kopf}: {c} -> {'ok' if ok else antw}")
             if not ok and "--nachbessern" not in sys.argv: gescheitert.add(c)
@@ -1404,6 +1405,7 @@ def formation_tol(seed, log=False):
                             gesetz = (t, PRIO[t][0]); geaendert = True; break
                 if not geaendert: break
             protokoll.append((nr, kopf, c, "ok" if ok else dict(antw), stimmen))
+            VERSUCHE.append((kopf, tuple(c), "ok" if ok else dict(antw)))   # 326
             if log: print(f"Versuch {nr} {kopf}: {c} -> {'ok' if ok else antw} Stimmen {stimmen}")
             if not ok: fehl.add(c)
             if ok:
