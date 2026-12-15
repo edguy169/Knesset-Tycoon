@@ -250,6 +250,12 @@ def richtung(s, rnd):
         if personen_:
             ch_ = next((q for q in pol if q.get("chef")), None); m_ch = wunsch.get(ch_["name"]) if ch_ else None
             if not any(x.startswith("Knessetwahl") for _, x in s.chronik): m_ch = None
+            # Vorschlag zu FBL (v44, Punkt 2 c, Schalter KT_AN=personen_waehler). Wie die Zeile Wachsen des Docs nach einem Chefwechsel,
+            # „wenn das neue Milieu mehr Wähler der Partei hat als das schwächste Zielmilieu“. Der Chef nimmt ein Milieu nur, wo seine
+            # Partei bei der letzten Wahl schon mehr Wähler hatte als in ihrem schwächsten Zielmilieu
+            if m_ch and "personen_waehler" in (os.environ.get("KT_AN") or "").split(","):
+                wm_ = wmil.get(L, {})
+                if not wm_ or wm_.get(m_ch, 0.0) <= min(wm_.get(z, 0.0) for z in ziel): m_ch = None
             kandidaten = {m_ch} if m_ch and (platz or weg is not None) else set()
         for m in kandidaten:
             if _gesperrt(s, p, m): continue
