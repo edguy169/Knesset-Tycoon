@@ -566,6 +566,7 @@ def _austritt_log(s, p, ch, g, art):
         round(p["groll_partei"].get(p["partei"], 0), 1), round(p["groll_person"].get(ch["name"], 0), 1) if ch else 0.0, q])
 
 def austritte(s):
+    _HEUTE[0] = s.datum.isoformat()
     for p in aktive(s):
         if not p["partei"] or p["chef"] or p["amt"] in (None,) and False: pass
         if not p["partei"] or p["chef"] or (p["amt"] and p["amt"] not in ("Bürgermeister",)): continue
@@ -1023,13 +1024,21 @@ def gegenwert(p):
         if v is not None: ref = max(ref, v)
     return ref
 
+_HEUTE = [None]   # 330, Datum des laufenden Spiels für die Prüfung der Sperre (gesetzt in austritte, gruendungen, herausforderungen, richtung)
+def gesperrt_heute(p):
+    """330 (Folgeauftrag zu v43, Punkt 2, Berichtigung, Doc Sperre). Ein gesperrter Politiker darf nicht Chef einer Partei sein, also auch
+    keine gründen und keine Abspaltung als Chef anführen. Er darf Mitglied bleiben."""
+    if "sperre_gruenden" in _AUS: return False
+    return bool(p.get("sperre_bis") and _HEUTE[0] and _HEUTE[0] < p["sperre_bis"])
 def kann_gruenden(p):
     """Wie bei der Gründung durch Parteilose, Wert der eigenen Partei über dem besten Angebot und der jetzigen Partei (239)."""
     if p.get("knesset_nein") and "knesset_nein" not in _AUS: return False   # 163 (BT)
+    if gesperrt_heute(p): return False   # 330
     w = gruend_wert(p)
     return w > 0 and w > gegenwert(p)
 
 def herausforderungen(s, rnd):
+    _HEUTE[0] = s.datum.isoformat()
     """v338 (Lücke 40, Doc Gegen den Chef und Sperren). Ruhe ein Jahr nach jeder Herausforderung, der Verlierer wartet bis zur
     nächsten Knessetwahl, Schonfrist im ersten Jahr nach einem Wahlsieg, in einer Personenpartei keine Herausforderung."""
     # v338 (Lücke 124) wöchentlich, die Chance je 4 Wochen umgerechnet
@@ -1584,7 +1593,8 @@ def gruendungen(s, rnd):
     if _os_pm.environ.get("KT_DBG_GRUEND"):
         _q = next((q for q in s.politiker if q["name"] == _os_pm.environ["KT_DBG_GRUEND"]), None)
         if _q: print("DBG-G0", s.datum, "partei", _q["partei"], "amt", _q["amt"], "bek", _q["bek"], "aktiv", _q in aktive(s), "Wochen", round(wochen_bis_listen(s), 1), flush=True)
-    for p in sorted([p for p in aktive(s) if p["partei"] is None and p["bek"] >= GRUEND_BEK and p["typ"] != "Loyalist" and p["amt"] is None], key=lambda p: -p["bek"]):
+    _HEUTE[0] = s.datum.isoformat()
+    for p in sorted([p for p in aktive(s) if p["partei"] is None and p["bek"] >= GRUEND_BEK and p["typ"] != "Loyalist" and p["amt"] is None and not gesperrt_heute(p)], key=lambda p: -p["bek"]):
         # 244 (Berichtigung, Doc 163). Wer Wahlen zur Knesset ablehnt, gründet keine Partei. Die Sperre stand nur in kann_gruenden und
         # parteilos_gruendbar, nicht hier. Vor 239 blieb Salah mit Wert unter 20 trotzdem draußen, seit 239 gründete er in 32 von 36 Läufen
         if p.get("knesset_nein") and "knesset_nein" not in _AUS: continue

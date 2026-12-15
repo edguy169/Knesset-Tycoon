@@ -1265,7 +1265,7 @@ def gesetz_min(kopf, P, T, halter):
 def s_partner(f, kopf, P, T, halter, gesetz): return summe(f, kopf, P, halter, gesetz, tolq=T)[0]
 def s_tol(t, kopf, P, T, halter, gesetz): return summe(t, kopf, P + (t,), halter, gesetz, tol=(t,), tolq=[x for x in T if x != t])[0]
 
-ENTH_TRAEGT = "enthaltung_traegt" in (_os.environ.get("KT_AN") or "").split(",")   # Vorschlag FAO 2
+ENTH_TRAEGT = "enthaltung_traegt" not in (_os.environ.get("KT_AUS") or "").split(",")   # FAO 2 neu, von Pascal entschieden am 15. Dezember 2026 (329), Standard, Messschalter KT_AUS=enthaltung_traegt
 PRIO_GEGEN = "prio_gegen" in (_os.environ.get("KT_AN") or "").split(",")   # Frage FAX, Vorschlag
 PRIO_MITGL = {}
 KANDIDAT_JUNIOR = "kandidat_junior" in (_os.environ.get("KT_AN") or "").split(",")   # Frage FAP, Vorschlag

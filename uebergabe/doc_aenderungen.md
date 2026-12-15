@@ -3685,3 +3685,15 @@ Wo das Verhältnis sonst wirkt (Folgen im Bericht v43). Wähler, Ansehen eines K
 ## 328 Vorbild Lieberman bei Partner und Tolerierer (Nachtrag 1 zu Folgeauftrag zu Bericht v42, Punkt 4 a, 15. Dezember 2026)
 
 Abschnitt Minderheitsregierung, Zeile Partner und Tolerierer. Statt „Vorbild ist Lieberman, der 2021 mit Ra'am koalierte und 2026 schon die Stützung von außen durch Ra'am oder die Gemeinsame Liste ablehnte“ jetzt „Vorbild ist Lieberman, der 2021 mit Ra'am koalierte, im Wahlkampf 2026 die Stützung von außen durch Ra'am oder die Gemeinsame Liste noch ablehnte und seit dem 10. Dezember 2026 in der Regierung Eisenkot sitzt, die Ra'am mit Ja trägt und bei der sich die Vereinte Liste enthält“. Keine Änderung an der Regel.
+
+## 329 Enthaltung trägt eine Minderheit (FAO 2 neu, von Pascal entschieden am 15. Dezember 2026, Standard)
+
+Nimmt in 119 (V b) den Satz „Ein Tolerierer trägt die Regierung nur mit einem Ja (Summe ab 0), eine Enthaltung (−15 bis 0) reicht nicht mehr“ zurück. Es gilt wieder Doc v338, Minderheitsregierung, „Regierung steht, wenn sie mehr Ja- als Nein-Stimmen hat“, der Tolerierer von −15 bis 0 enthält sich. Vorbild die Wahl Eisenkots am 10. Dezember 2026 (58 zu 50, Vereinte Liste enthielt sich mit 11). Der Abzug für die Minderheit beim Ministerpräsidenten (5 je fehlendem Sitz) aus 119 bleibt. Messschalter KT_AUS=enthaltung_traegt.
+
+## 330 Gesperrte gründen nicht und führen keine Abspaltung als Chef (Folgeauftrag zu Bericht v43, Punkt 2, Berichtigung einer Abweichung)
+
+Doc Sperre, Zeile darf nicht, „Chef der Partei und damit Spitzenkandidat“. Der Code ließ einen Gesperrten trotzdem gründen (Austritt um zu gründen, Gründung durch Parteilose) und im Streit um die Richtung als Chef der neuen Partei gehen. Fälle v487 Lauf 0 und 34, Netanyahu nach der Verurteilung (7 Jahre gesperrt) tritt eine Woche später aus dem Likud aus und gründet. Jetzt kann ein Gesperrter nicht gründen und keine Abspaltung anführen. Er darf Mitglied bleiben und wechseln. Code kern/politiker.py (gesperrt_heute, kann_gruenden, gruendungen), kern/parteien.py (richtung). Messschalter KT_AUS=sperre_gruenden.
+
+## 331 Groll der Politiker, wenn der Chef eine verhandelte Regierung ablehnt (FBG eingeschränkt, von Pascal entschieden am 15. Dezember 2026, Schalter KT_AN=nein_groll, Standard nach der Messung offen)
+
+Abschnitt Groll, neue Zeile. „Lehnt der Chef eine Option ab, die wirklich verhandelt wurde und an seinem Nein scheiterte (Bedingungen wie beim Verhindern), grollen die Politiker der eigenen Partei mit Ämtergewicht über 1 (Karrieristen 2, Egoisten und Strippenzieher 1,5) ihrer Partei, 15 mal Ämtergewicht (S). Austritt und Wechsel laufen über die vorhandenen Schwellen nach Typ. Kein Groll der Gruppen, keine Wirkung auf die Wähler.“ Vorbild die sechs Abgeordneten Bennetts im Dezember 2026. Pascal schrieb „Ämtergewicht ab 1 (Karrieristen, Strippenzieher, Egoisten)“, Loyalisten haben genau 1, gebaut ist über 1, damit es die drei genannten Typen sind (Frage im Bericht v44). Code kern/verhindern.py (_nein_groll).

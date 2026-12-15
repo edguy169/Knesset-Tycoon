@@ -109,7 +109,7 @@ def bildung(s, r, sz=None):
     darauf angesprochen war und nicht ja sagte (Partner oder Tolerierer), c ihr Nein entscheidend war (alle anderen sagten ja). Dazu die
     gebildete Regierung, die an der Neuwahl scheiterte, wenn genau eine Partei lieber wählen wollte (bildung_log). Gezählt wird gegen das
     Ergebnis der Bildung (gebildete Regierung oder keine). Je Partei der Mittelwert über ihre Fälle. Immer sichtbar."""
-    if not AN: return
+    if not AN and not NEIN_GROLL: return
     final = set(r.get("combo") or ()) if r.get("combo") else set()
     kand = []
     for kopf, c, antw, *_ in list(_V.VERSUCHE):
@@ -120,16 +120,36 @@ def bildung(s, r, sz=None):
         kand.append((nein[0], P, "Versuch"))
     for voll, wer in getattr(s, "bildung_log", []) or []:
         if len(wer) == 1: kand.append((wer[0], {x for x in voll.split("+") if not x.startswith("~")}, "Neuwahl"))
+    _nein_groll(s, {f for f, c, art in kand if not (f in final and c <= final)})
     sam = {}
     for f, c, art in kand:
         if f in final and c <= final: continue
         sam.setdefault(f, []).append((gewinn(final, c), c))
+    if not AN: return
     for f, xs in sam.items():
         gw = {}
         for g_, c in xs:
             for m, v in g_.items(): gw[m] = gw.get(m, 0.0) + v / len(xs)
         geg = sorted({x for _, c in xs for x in c if x != f and x not in final})
         _gutschrift(s, f, gw, "eine Regierung", True, geg)
+
+
+NEIN_GROLL = "nein_groll" in (os.environ.get("KT_AN") or "").split(",")   # FBG (Folgeauftrag zu v43, Punkt 1 c), Schalter, Pascal entscheidet nach der Messung
+def _nein_groll(s, wer):
+    """331 (FBG eingeschränkt, Werte S). Lehnt der Chef eine wirklich verhandelte Option ab (Bedingungen wie 326 a bis c), grollen die
+    Politiker der eigenen Partei mit Ämtergewicht über 1 (Karrieristen 2, Egoisten und Strippenzieher 1,5) ihrer Partei, 15 mal
+    Ämtergewicht. Austritt und Wechsel laufen über die vorhandenen Schwellen nach Typ. Kein Groll der Gruppen, keine Wirkung auf die
+    Wähler. Vorbild die sechs Abgeordneten Bennetts, die im Dezember 2026 zu Eisenkot gingen. Gilt auch, wenn AN (Verhindern) aus ist"""
+    if not NEIN_GROLL: return
+    from . import politiker as PO
+    for f in wer:
+        p = _V.HAUPT.get(f)
+        if not p: continue
+        for q in PO.aktive(s, p):
+            if q.get("chef"): continue
+            at = PO.AMT_TYP.get(q["typ"], 1)
+            if at > 1: PO.groll_partei(q, p, 15 * at)
+        s.__dict__.setdefault("nein_groll_log", []).append((s.datum.isoformat(), f))
 
 
 def austritt(s, f, koal_vorher, sz):

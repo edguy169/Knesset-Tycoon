@@ -662,6 +662,8 @@ def _rel_setzen():
     import json, os
     d = json.load(open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "daten", "daten.json")))
     _mm.REL_MIL.update(d["REL"])
+    if "fbe_327" in _os_aus() and "Russischsprachige" in _mm.REL_MIL:   # Messschalter, Stand vor 327 (fehlte hier bis v44, Kandidaten)
+        _mm.REL_MIL["Russischsprachige"]["Säkulare Peripherie"] = _mm.REL_MIL["Säkulare Peripherie"]["Russischsprachige"] = 0.0
     # Ausgangswerte so nachziehen, dass die Wahl 2015 gleich bleibt (die Kandidatenwerte stecken in der Kalibrierung)
     global V
     # v338 (Entscheidung vom 4. Dezember 2026) Ziel sind die echten Stimmen 2015 je Liste, nicht der letzte Stand des Modells. Sonst

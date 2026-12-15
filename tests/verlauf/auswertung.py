@@ -182,6 +182,13 @@ for lauf, r in zip(LAUF, R):
         if a == "Yisrael Beiteinu": _aus_yb[b] += 1
     for w in r.get("wahl_ergebnisse") or []:
         if not _re.search(r"(?:Knessetwahl |, )(?:[^,]*\+)?Likud(?:\+[^,]*)? \d+", w): _likud_ohne[w[:4]] += 1
+# Folgeauftrag zu v43, Punkt 2 a. Netanyahu verlässt den Likud (Austritt, Wechsel, eigene Partei), echt nie. Weg aus likud_weg
+_k4 = "Netanyahu verlässt den Likud"
+_fall[_k4] = []; _net_weg = []
+for lauf, r in zip(LAUF, R):
+    for e in r.get("likud_weg") or []:
+        if isinstance(e, list) and len(e) > 7 and e[1] == "Benjamin Netanyahu":
+            _fall[_k4].append((lauf, e[0])); _net_weg.append((lauf, e[0], (e[7] or ["ohne Meldung"])[0][:80], e[5]))
 # Nachtrag 1 zu Folgeauftrag zu v42, Punkt 2 a. Arabische Liste (ohne Ra'am allein) als Tolerierer mit Ja oder Enthaltung einer Regierung
 # mit YB oder Bennett ist absurd, wenn der Unmut über die alte Regierung (Doc Koalitionen, Empörung über 50, je Punkt +1, höchstens 30)
 # bei der arabischen Liste oder bei YB oder Bennett nicht gegriffen hat (Bonus 0). Mit Bonus erlaubt, als Auskunft gezählt
@@ -205,6 +212,7 @@ for k, v in _fall.items():
 print("Prüfpunkte Absurdes:", "ok" if _pn == 0 else f"NEIN ({_pn} von {len(_fall)})")
 print("   Auskunft, Likud schließt sich an (je Partei):", dict(_aus_likud.most_common()), "| ohne Protokoll, Lager unbekannt:", _unbek[:10])
 print("   Auskunft, Wahlen ohne Liste mit dem Likud je Jahr:", dict(sorted(_likud_ohne.items())), f"| Läufe mit Likud ohne eigene Liste bei der Wahl 2026: {sum(1 for r in R if '2026' in r and not any('Likud' in k.split('+') for k in r['2026'].get('wahl', r['2026']).get('listen', {})))}")
+print("   Auskunft, Weg von Netanyahu aus dem Likud (Lauf, Datum, Meldung, neue Partei):", _net_weg[:12])
 print(f"   Auskunft, arabische Liste toleriert YB oder Bennett mit Unmut-Bonus (erlaubt): {len({x[0] for x in _vl_lage})} Läufe", _vl_lage[:6])
 _hart = [(l_, e[0]) for l_, r in zip(LAUF, R) for e in (r.get("regierung_bw") or []) if isinstance(e, list) and len(e) >= 3 and isinstance(e[1], list)
          and any("Likud" in y.split("+") for y in e[1]) and any(any(x in y for x in ("Otzma", "Tkuma")) for y in e[1])]

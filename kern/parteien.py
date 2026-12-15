@@ -277,6 +277,9 @@ def richtung(s, rnd):
             if not m or q["typ"] not in ("Egoist", "Volkstribun"): continue
             # v338 (Entscheidung 4.12.) gehen kann nur, wer einen Flügel anführt oder Chef ist
             if not (q.get("chef") or q.get("fluegel_anfuehrer") == f): continue
+            # 330 (Doc Sperre) ein Gesperrter darf nicht Chef der neuen Partei werden
+            PO._HEUTE[0] = s.datum.isoformat()
+            if PO.gesperrt_heute(q): continue
             # dem Chef einer Personenpartei gehört die Partei, der Chef der stärksten Liste hat nichts zu gewinnen
             if q.get("chef") and (A.TYP.get(p) == "Personen" or s.sitze.get(L, 0) >= CHEF_MAX_SITZE): continue
             d_, g_ = druck(m), gegen(m)
