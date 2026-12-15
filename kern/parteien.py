@@ -281,7 +281,12 @@ def richtung(s, rnd):
             PO._HEUTE[0] = s.datum.isoformat()
             if PO.gesperrt_heute(q): continue
             # dem Chef einer Personenpartei gehört die Partei, der Chef der stärksten Liste hat nichts zu gewinnen
-            if q.get("chef") and (A.TYP.get(p) == "Personen" or s.sitze.get(L, 0) >= CHEF_MAX_SITZE): continue
+            # 333 (v44, Punkt 2, Berichtigung). s.sitze ist nach Fraktionen geschlüsselt, L ist die Wahlliste. Stand die Partei auf einer
+            # gemeinsamen Liste, fand der Code 0 Sitze, und der Chef ging auch ab 20 Sitzen (v495 Lauf 6, Likud mit 36 Sitzen auf der Liste
+            # mit Yachad und Tkuma, Umfrage 30). Jetzt zählen die Sitze der eigenen Fraktion. Messschalter KT_AUS=chef_sitze_fraktion
+            sz0 = s.sitze.get(L, 0) if "chef_sitze_fraktion" in _os.environ.get("KT_AUS", "") else \
+                max([s.sitze.get(Lx, 0) for Lx, x in PO.FRAKTION_DER_LISTE.items() if x == f] + [s.sitze.get(L, 0)])
+            if q.get("chef") and (A.TYP.get(p) == "Personen" or sz0 >= CHEF_MAX_SITZE): continue
             d_, g_ = druck(m), gegen(m)
             if g_ < d_: continue
             PO.groll_partei(q, p, BLOCK_GROLL * min(3.0, g_ / max(d_, 0.01)))
