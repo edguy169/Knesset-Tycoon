@@ -255,7 +255,10 @@ def richtung(s, rnd):
         ch_mehr = None
         if RICHTUNG_ZUSTIMMUNG and not (PERSONEN_CHEF and A.TYP.get(p) == "Personen") and any(x.startswith("Knessetwahl") for _, x in s.chronik):   # wie 315 erst nach der Startwahl (FBA)
             ch_ = next((q for q in pol if q.get("chef")), None)
-            if ch_ and wunsch.get(ch_["name"]) and _chef_mehrheit(s, p, f, ch_, wunsch[ch_["name"]], pol, wunsch, ziel):
+            # Variante (Schalter KT_AN=richtung_treue_ab, S 70). Die Mehrheit trägt nur bei einem Chef, dem die Partei treu ist (Treue ab 70),
+            # sonst Machtkampf wie bisher. Vorbild Bennett 2018, Chef des Jüdischen Heims seit 2012, ging trotzdem
+            _treue_ok = "richtung_treue_ab" not in (os.environ.get("KT_AN") or "").split(",") or PO._TR.wert(s, p) >= 70.0
+            if ch_ and _treue_ok and wunsch.get(ch_["name"]) and _chef_mehrheit(s, p, f, ch_, wunsch[ch_["name"]], pol, wunsch, ziel):
                 ch_mehr = (ch_["name"], wunsch[ch_["name"]])
                 s.__dict__.setdefault("richtung_mehrheit_log", []).append((s.datum.isoformat(), p, ch_["name"], wunsch[ch_["name"]]))
         def druck(m):
