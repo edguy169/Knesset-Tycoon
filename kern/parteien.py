@@ -174,7 +174,9 @@ def _passt(q, m):
 # Personenpartei wie ein pragmatischer, mit der Toleranz der Gründung durch Parteilose bei den Spannen (10 Punkte, kern/politiker.py
 # SPANNE_TOL). Er nimmt das Milieu mit dem größten erreichbaren Potenzial dazu, wenn im Typ Platz ist, sonst nichts. Kein Zurück binnen
 # der Sperre (8 Jahre)
-PERSONEN_CHEF = "personen_chef" not in (os.environ.get("KT_AUS") or "").split(",")   # 315, seit 15. Dezember 2026 Standard (Messschalter KT_AUS=personen_chef)
+# 315, gemessen, nicht im Standard (Bericht v41, Frage FBC). Der Likud verliert 2019a 3 Sitze (v474 gegen v464), weil neue
+# Personenparteien (Bennett, Gantz) sofort Traditionelle und Russischsprachige nehmen. Schalter KT_AN=personen_chef
+PERSONEN_CHEF = "personen_chef" in (os.environ.get("KT_AN") or "").split(",")
 RICHTUNG_TOL = "richtung_toleranz" in (os.environ.get("KT_AN") or "").split(",")   # Frage FAW neu
 PERSONEN_NOT = "personen_not" in (os.environ.get("KT_AN") or "").split(",")
 def _personen_not(s):
