@@ -67,7 +67,9 @@ def gewinn(gov_ohne, gov_mit):
     out = {}
     for m in W.MIL:
         a, b = drohung(gov_mit, m), drohung(gov_ohne, m)
-        v = sum(w * max(0.0, dr - b.get(g, (0.0, 0.0))[0]) for g, (dr, w) in a.items())
+        # je Milieu die größte Senkung über seine Gesetze, nicht die Summe. Eine Regierung beschließt etwa 6 Gesetze im Jahr, wer sie
+        # verhindert, verhindert nicht jedes Gesetz, das eine ihrer Parteien will (Messung v467, mit der Summe bis 97 je Anlass)
+        v = max([w * max(0.0, dr - b.get(g, (0.0, 0.0))[0]) for g, (dr, w) in a.items()] or [0.0])
         if v > 1e-6: out[m] = FAKTOR * v
     return out
 
@@ -150,7 +152,7 @@ def _gew_vorlage(g, d):
         e0 = next(iter(ax.values()))
         sch = 0.5 if e0["betrag"] else min(1.0, abs(d) / max(1, len(e0["opts"]) - 1))
     for m in W.MIL:
-        v = sum(w * sch for gg, hm, w in _gesetze_milieu(m) if gg == g and d * hm < 0)
+        v = max([w * sch for gg, hm, w in _gesetze_milieu(m) if gg == g and d * hm < 0] or [0.0])
         if v > 1e-6: out[m] = FAKTOR * v
     return out
 
