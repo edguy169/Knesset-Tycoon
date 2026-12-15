@@ -1,6 +1,14 @@
 # Bericht v41 (14. Dezember 2026, Folgeauftrag zu Bericht v40, nach Großlauf 2, wird nach jedem Schritt fortgeschrieben)
 
-**Stand für den Großlauf.** folgt nach der Abschlussmessung.
+**Stand für den Großlauf.** Commit 222224f, Zweig fable. Im Standard neu 312 (Mitglieder in Nachverhandlung und Erweiterung), 313 (Wehrdienst bei den Soldaten und Reservisten) und 316 (Verhindern wird belohnt). 314 (antiklerikaler Flügel) und 315 (Chef bestimmt die Richtung) bleiben hinter Schaltern, das Band hielt mit ihnen nicht. Feste Tests alle 12 grün. Band 8 und 8 (v482, v483, wie der alte Standard v459, v460), Prüfpunkte ok, etwa 65 s je Lauf, 36 Läufe rund 20 Minuten.
+
+| Fassung für den Großlauf | Schalter | Band (Startwerte 0) | YB geht auf | YB eigene Partei bis 2022 |
+| --- | --- | --- | --- | --- |
+| Standard | keine | 8 (v482) | 22 | 20 |
+| mit Lieberman als Volkstribun und Not ab 20 % | KT_AN=lieberman_volkstribun,not_20 | 9 (v464, ohne 316) | 5 | 36 |
+| dazu Flügel, Chef und Verhindern (löst YB am besten) | KT_AN=lieberman_volkstribun,not_20,personen_chef,sek_antiklerikal | 9 (v473), Startwerte 100 12 (v469) | 6 | 34 |
+
+Auskünfte vorher und nachher (Startwerte 0). Alter Standard v459, YB eigene Partei bis Ende 2022 in 22 Läufen, eigene Liste 2019a 23, 2022 7, YB in der Peripherie 2015 17,0, 2019b 10,3, 2022 1,4. Stand für den Großlauf v482, 20 Läufe, 2019a 24, 2022 9, 17,0, 10,3, 1,1. Mit allen Schaltern der dritten Zeile v473, 34 Läufe, 2019a 27, 2022 16, 20,2, 18,2, 16,7. YB löst sich nur mit FAV (Frage FAV, FBC, FBD).
 
 ## Für den Nachfolger
 
