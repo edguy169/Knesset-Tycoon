@@ -112,7 +112,7 @@ def bildung(s, r, sz=None):
     if not AN: return
     final = set(r.get("combo") or ()) if r.get("combo") else set()
     kand = []
-    for kopf, c, antw in list(_V.VERSUCHE):
+    for kopf, c, antw, *_ in list(_V.VERSUCHE):
         if antw == "ok" or not isinstance(antw, dict): continue
         nein = [x.lstrip("~") for x, a in antw.items() if a != "ja"]
         if len(nein) != 1: continue

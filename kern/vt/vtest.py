@@ -1235,7 +1235,7 @@ def formation(seed, log=False):
                     z = zugestehen(kopf, c, f, benannt, anzahl, gesetz, halter)
                     if _DBG_FORM: print("DBG-FORM zugestehen", f, "nichts" if not z else "Angebot geändert", flush=True)
                     if z: benannt, anzahl, gesetz, halter = z
-            VERSUCHE.append((kopf, tuple(c), "ok" if ok else dict(antw)))   # 326, wirklich verhandelte Optionen (für das Verhindern)
+            VERSUCHE.append((kopf, tuple(c), "ok" if ok else dict(antw), dict(antw)))   # 326, wirklich verhandelte Optionen (für das Verhindern), dazu die Antworten
             if log:
                 print(f"Versuch {nr} {kopf}: {c} -> {'ok' if ok else antw}")
             if not ok and "--nachbessern" not in sys.argv: gescheitert.add(c)
@@ -1405,7 +1405,7 @@ def formation_tol(seed, log=False):
                             gesetz = (t, PRIO[t][0]); geaendert = True; break
                 if not geaendert: break
             protokoll.append((nr, kopf, c, "ok" if ok else dict(antw), stimmen))
-            VERSUCHE.append((kopf, tuple(c), "ok" if ok else dict(antw)))   # 326
+            VERSUCHE.append((kopf, tuple(c), "ok" if ok else dict(antw), dict(antw)))   # 326, dazu die Antworten
             if log: print(f"Versuch {nr} {kopf}: {c} -> {'ok' if ok else antw} Stimmen {stimmen}")
             if not ok: fehl.add(c)
             if ok:
