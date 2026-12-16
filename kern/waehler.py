@@ -859,6 +859,12 @@ NEU_U_REF = float(os.environ.get("KT_NEU_U_REF", "0.5"))            # (S) Unzufr
 NEU_SCHNELL_TEIL = float(os.environ.get("KT_NEU_SCHNELL", "0.5"))   # (S) Teil des Sogs, der früher Hype ist
 NEU_SCHNELL_HALB = float(os.environ.get("KT_NEU_SCHNELL_HALB", "6"))  # (S) Halbwertszeit dieses Teils in Wochen
 NEU_SOG = {}   # Partei -> {"f": Faktor je Gruppe, "schnell": Teil, "rest": Teil, "datum": Gründung}
+NEU_SOG_LOG = []   # nur Messung, [Partei, Sog, Faktor je Milieu (Mittel über die Anteile)]
+def neu_sog_log(name, n, f):
+    if name == "__probe__": return
+    mil = {}
+    for g, (m, a) in enumerate(_mm.GRUPPEN): mil.setdefault(m, []).append(float(f[g]))
+    NEU_SOG_LOG.append([name, round(float(n), 3), {m: round(sum(v) / len(v), 3) for m, v in mil.items()}])
 def unmut_faktor():
     """Faktor je Gruppe für den Sog einer neuen Partei (350). Mit den Parteien von heute, vor dem Einfügen der neuen Partei."""
     G = len(_mm.GRUPPEN); n = len(PARTEIEN)
@@ -915,7 +921,7 @@ def neue_partei(name, position, zielmilieus, mutter=None, gruppen_milieus=(), bi
     if asc and name != "__probe__": NEU_REST[name] = asc
     if _f_unmut is not None:   # 350, Sog je Gruppe statt Ausgangswert für alle
         PARTEI_ASC[name] = 0.0; NEU_REST.pop(name, None)
-        NEU_SOG[name] = {"f": _f_unmut, "schnell": asc * NEU_SCHNELL_TEIL, "rest": asc * (1.0 - NEU_SCHNELL_TEIL)}
+        NEU_SOG[name] = {"f": _f_unmut, "schnell": asc * NEU_SCHNELL_TEIL, "rest": asc * (1.0 - NEU_SCHNELL_TEIL)}; neu_sog_log(name, asc, _f_unmut)
     _mm.P_LISTE = np.zeros(len(PARTEIEN), int); globals()["P_LISTE"] = _mm.P_LISTE
 
 # Neuheitsbonus (Entscheidung von Pascal vom 8. Dezember 2026, Werte S). Jede neue Partei mit bekannter Spitze bekommt zum Start einen

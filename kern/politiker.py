@@ -1346,7 +1346,7 @@ def neue_partei_anlegen(s, name, f, fluegel_gruppen, fuehrer, gew=None, ziel=Non
         if W.PARTEI_ASC[name]: W.NEU_REST[name] = W.PARTEI_ASC[name]
         if _f_unmut is not None and W.PARTEI_ASC[name] > 0:   # 350, Sog je Gruppe statt Ausgangswert für alle
             _a = W.PARTEI_ASC[name]; W.PARTEI_ASC[name] = 0.0; W.NEU_REST.pop(name, None)
-            W.NEU_SOG[name] = {"f": _f_unmut, "schnell": _a * W.NEU_SCHNELL_TEIL, "rest": _a * (1.0 - W.NEU_SCHNELL_TEIL)}
+            W.NEU_SOG[name] = {"f": _f_unmut, "schnell": _a * W.NEU_SCHNELL_TEIL, "rest": _a * (1.0 - W.NEU_SCHNELL_TEIL)}; W.neu_sog_log(name, _a, _f_unmut)
         chefd = {"name": fuehrer["name"], "typ": fuehrer["typ"], "anteil": fuehrer["anteil"], "nachtragend": fuehrer["nachtragend"]}
     else:
         chefd = dict(_V.CH[f])

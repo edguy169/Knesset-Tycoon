@@ -404,6 +404,13 @@ def main(sw):
     res["treue_log"] = getattr(s, "treue_log", []); res["richtung_mehrheit_log"] = getattr(s, "richtung_mehrheit_log", []); res["herausf_log"] = getattr(s, "herausf_log", [])   # Nachtrag 1 zu v43   # Nachtrag 1 zu v42, Punkt 2
     res["verhindern_log"] = getattr(s, "verhindern_log", []); res["verhindern_blockaden"] = getattr(s, "verhindern_blockaden", [])   # 316
     res["ziel_chef"] = [(str(d), x) for d, x in s.chronik if "(Entscheidung des Chefs)" in x]   # 315
+    res["neu_sog_log"] = list(getattr(W, "NEU_SOG_LOG", []))   # Nachtrag 1 zu v45, 350, nur Messung
+    _np = {}
+    for d_, sz in s.umfragen:
+        for L_, k_ in sz.items():
+            for p_ in L_.split("+"):
+                if p_.startswith("Partei "): _np.setdefault(p_, []).append([str(d_)[:10], k_, L_])
+    res["neu_umfragen"] = {p_: v[:40] for p_, v in _np.items()}   # nur Messung, Sitze der Listen mit neuen Parteien in den Umfragen
     res["milieu_stimmen"] = milieu_stimmen; res["milieu_wahl"] = milieu_wahl; res["anteile_wahl"] = anteile_wahl; res["kennzahlen_wahl"] = kennzahlen_wahl
     res["milieu_listen"] = {m: sorted(((L, round(d.get(m, 0) / 1000)) for L, d in (getattr(s, "wahl_milieu", {}) or {}).items()), key=lambda z: -z[1])[:4]
                             for m in ("Säkulares Zentrum", "Säkulare Peripherie", "Traditionelle", "Nationalreligiöse", "Ultraorthodoxe", "Russischsprachige", "Arabische Bürger")}
