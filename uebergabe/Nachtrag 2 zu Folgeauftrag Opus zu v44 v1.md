@@ -1,0 +1,16 @@
+NACHTRAG 2 ZU FOLGEAUFTRAG ZU BERICHT V44. Folgeauftrag und Nachtrag 1 (Fassung v2) gelten weiter. Zu deinem Zwischenstand von 00:05 (Eignung 147 und Lager 206). Pascal hat beide Fragen entschieden (16. Dezember 2026), du musst sie nicht mehr vorlegen, sondern baust. Laufende Messungen nicht anhalten. Du arbeitest ohne Pause weiter und hältst auch nicht an, weil dein Gesprächsplatz angeblich voll ist.
+
+1. EIGNUNG NACH DEM DOC, NICHT NACH SYMPATHIE
+   Das Doc sagt (Personen, Bekanntheit und Beliebtheit, und Quellen, Beliebtheit als Valenz), die Beliebtheit steht für das Ansehen, ob man jemanden für fähig hält und glaubt, dass er liefert, Sympathie zählt nicht. Die Startwerte sind aber noch nach Sympathie gesetzt (Netanyahu 58, Bennett 57, Kahlon 55), das Doc kündigt selbst an, dass sie im Verlaufstest neu gesetzt werden. Das ist jetzt fällig.
+   a. Setz die Startwerte der Beliebtheit 2015 nach der Eignung, verankert an echten Umfragen „am besten geeignet als Ministerpräsident“ (deine Zahlen 2015 Netanyahu 34 %, Bennett 10,5 %, Kahlon 4 %, 2017 Netanyahu 26 %, Bennett und Kahlon je 8 %, dazu Herzog, Lapid, Lieberman aus denselben Umfragen). Für Politiker ohne solche Werte dasselbe Maß nach Amt und Bilanz (S). Quellen im Bericht.
+   b. Prüf, wie stark die Verfahren Netanyahus Beliebtheit senken (2020 bis 2022 im Spiel 49 bis 54, Eignung fast 0). Echt blieb er in diesen Umfragen trotz Anklage klar vorne im rechten Lager. Liegt die Wirkung über dem, was das Doc vorsieht, berichtigen, sonst Befund mit Vorschlag.
+   c. Keine neue Regel. 147 bleibt, nur die Werte kommen aus der Eignung.
+   d. Gegenproben. Startwahl 2015 über 72 Läufe (Block, jede Liste auf einen Sitz, Anspruch 60 von 72, heute 58 mit dem Likud als Ausreißer), die Beliebtheit wirkt auch auf Kandidaten, Herausforderungen und Wechsel, zeig, was sich dort verschiebt.
+
+2. LAGER BEI EINER GROSSEN KOALITION (206)
+   Pascal, das Lager darf nicht an der Koalition hängen, wenn Gantz mit Netanyahu regiert. In der Einheitsregierung 2020 sind die Wähler von Gantz nicht ins rechte Lager gewechselt. Die Lager bleiben politisch nach 198 (Positionen, nicht Wählermischung), 203 und 206 bleiben, nur der Fall der großen Koalition wird berichtigt.
+   Regel. Regiert der Ministerpräsident mit einer Partei, deren Positionen ihm fern stehen (Abstand ab 0,1, dieselbe Schwelle wie in 206), führt die stärkste solche Partei das andere Lager, auch wenn sie in seiner Koalition sitzt. Die übrigen ordnen sich nach 203 und den Positionen zu (wer mit beiden Führenden regiert, nach den Positionen). In allen anderen Fällen gilt 206 wie bisher.
+   Gegenproben. Echt 2020 Likud mit Gantz, Gantz führt das andere Lager, Awoda (mit beiden in der Regierung), Yesh Atid und Meretz stehen dort. Kulanu 2019 bleibt bei Netanyahu (203). 2015, 2019 und 2021 unverändert. Gilt wie 206 bei den Wählern, beim Ereignis Listen und in der Regierungsbildung. Eintrag in doc_aenderungen, Messschalter zum Vergleich.
+
+3. MESSUNG UND BERICHT
+   1 und 2 in den Standard, gemessen mit Startwerten 0 und 100 gegen v530 und v531, dazu die Kanäle der Likud-Lücke vorher und nachher (Tabelle aus Punkt 2 d), Chance des Likud im eigenen Lager je Wahl, Band, Prüfpunkte, Startwahl über 72. Die Messungen mit 206 aus und Eignung aus, die schon laufen, bleiben als Vergleich.
