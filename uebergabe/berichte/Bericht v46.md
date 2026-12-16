@@ -306,7 +306,7 @@ Die Erwartung (Chance des Likud im Lager über 0,9) trifft zu, und sie hebt den 
 | bleibt | rotation_chance (dient der Sondierung, kern/vt/vtest.py). Die Formel der Eignung nur als Herleitung der Startwerte 344 im Kommentar in kern/modell.py, sie rechnet nirgends mehr |
 | Daten | daten/eich_wahltag_gegen.json neu geeicht ohne 147 |
 | Gleichheit | Lauf 0 des neuen Standards gleicht v590 Lauf 0 genau |
-| Tests | kein fester Test hängt an 147, Gesamtlauf auf dem neuen Standard in Abschnitt Stand |
+| Tests | Gesamtlauf auf dem neuen Standard, 11 grün, test_richtung ROT. Meretz ohne Ausgangswert 3,15 % (Grenze 3,25, mit 147 3,31). Mit 147 bekam Meretz über die Eignung von Gal-On einen Teil des Bonus für das Amt im linken Lager, nach Sitzen hoch 3 fast nichts mehr. Der Test hängt damit an 147, er ist nicht angepasst (Frage FBX) |
 
 Kritisch. Neu sind zwei Läufe, in denen Netanyahu den Likud verlässt, beide nach einer verlorenen Herausforderung gegen Miri Regev (v590 Lauf 5, Regev Chef September 2020, Austritt Februar 2021, v591 Lauf 12, Regev Mai 2021, Austritt November 2021 mit eigener Partei). Herausforderungen gewinnen in v591 17 statt 10. Prüfpunkt mit Grenze 0, deshalb Frage FBU.
 
