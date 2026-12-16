@@ -117,6 +117,8 @@ KANDIDATEN = {
 # Hatnua 0,67, Jüdisches Heim 0,53, Yisrael Beiteinu 0,53, Kulanu 0,79, Yesh Atid 0,69), geteilt nach dem Quadrat, also Eignung
 # im Verhältnis der Wurzel der Umfragewerte. Sa'ar aus Kanal 10 (Januar 2015, Netanyahu 23 %, Sa'ar 13 %) im Verhältnis zu Netanyahu.
 # Ruhewerte aus den Startdaten (Lapid 60, Lieberman 65) bleiben. Politiker ohne Umfragewert behalten ihre Werte (S).
+# Seit 351 (147 entfällt) ist das nur noch die Herleitung der Startwerte, die Eignung wirkt nicht mehr auf die Chance auf das Amt.
+# Die Formel (Rampe 174, keiner 0,1) steht nur hier als Herleitung, im Code rechnet sie niemand mehr.
 # Messschalter KT_AUS=ansehen_eignung (alte Werte)
 ANSEHEN_EIGNUNG = {} if "ansehen_eignung" in (os.environ.get("KT_AUS") or "").split(",") else {
     "Benjamin Netanyahu": 57, "Isaac Herzog": 57, "Naftali Bennett": 55, "Tzipi Livni": 50, "Avigdor Lieberman": 51,

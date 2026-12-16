@@ -503,13 +503,7 @@ def amt_setzen(sitze, listen=None):
             # 176 (von Pascal entschieden am 8. Dezember 2026, Stärke S). Koordination im Lager. Der Effekt des Herausforderers geht
             # überproportional an die führende Liste des eigenen Lagers, Sitze hoch AMT_KOORD statt zum Quadrat. Gilt für beide Lager
             ch = {L: k ** AMT_KOORD / sq[lager[L]] for k, L in wahl if L in lager}
-            AMT_EIGNUNG.clear()
-            for X in ("A", "B"):   # Änderung 147, Aussicht je Lager halb nach Sitzen, halb nach Eignung des Spitzenkandidaten (S)
-                E = _eignung([L for L in ch if lager[L] == X], listen)
-                if E:
-                    AMT_EIGNUNG.update(E)
-                    se = sum(E.values())
-                    for L in E: ch[L] = (1.0 - AMT_ANSEHEN * se) * ch[L] + AMT_ANSEHEN * E[L]
+            # 351 (Entscheidung von Pascal vom 16. Dezember 2026). 147 entfällt, die Aussicht im Lager richtet sich nur nach den Sitzen
             AMT_KAND[:] = sorted(((listen[L][0], c) for L, c in ch.items()), key=lambda x: -x[1])
             a_ = ss["A"] ** 2 / (ss["A"] ** 2 + ss["B"] ** 2)
             # 342 (Nachtrag 1 zu Folgeauftrag zu v44, Punkt 1 b, Entscheidung Pascal, Berichtigung nach dem Doc). Die Knappheit gilt
@@ -520,53 +514,11 @@ def amt_setzen(sitze, listen=None):
                 if kA + kB > 0: a_ = kA ** 2 / (kA ** 2 + kB ** 2)
             AMT_KNAPP[0] = 1.0 if "knapp" in _os_aus() else 4.0 * a_ * (1.0 - a_)
             AMT_LAGER.update(lager); return
-    ch = {L: k * k / q for k, L in top}; AMT_EIGNUNG.clear()
-    E = _eignung(list(ch), listen)
-    if E:
-        AMT_EIGNUNG.update(E)
-        se = sum(E.values())
-        for L in E: ch[L] = (1.0 - AMT_ANSEHEN * se) * ch[L] + AMT_ANSEHEN * E[L]
+    ch = {L: k * k / q for k, L in top}   # 351, ohne Eignung (147 entfällt)
     AMT_KAND[:] = sorted(((listen[L][0], c) for L, c in ch.items()), key=lambda x: -x[1])
     zwei = sorted((k for k, L in top), reverse=True)[:2]
     a_ = zwei[0] ** 2 / (zwei[0] ** 2 + zwei[1] ** 2) if len(zwei) == 2 else 1.0
     AMT_KNAPP[0] = 1.0 if "knapp" in _os_aus() else 4.0 * a_ * (1.0 - a_)
-AMT_ANSEHEN = 0.5   # (S, Änderung 147, Entscheidung AS von Pascal) Gewicht der Eignung des Spitzenkandidaten in der Aussicht auf das Amt
-AMT_KEINER = 0.1    # (S) Eignung der Antwort „keiner“, etwa die eines bekannten Kandidaten mit Ansehen 58, dessen Partei für zwei Drittel in Frage kommt
-AMT_PARTNER = {}    # Partei an der Spitze einer Partnerfraktion der Regierung -> Faktor auf ihre Eignung (0, als Zweiter einer Rotation die Chance der Übergabe), vom Spielkern gesetzt
-AMT_EIGNUNG = {}    # nur Messung: Liste -> Anteil an der Eignung im Lager nach dem letzten Aufruf
-def _eign_ansehen(a):
-    """174 (von Pascal entschieden am 7. Dezember 2026, Werte S). Rampe statt Stufe. Vorher zählte die Eignung unter Ansehen 50 null,
-    wer als Einziger im Lager darüber sprang, bekam sie ganz (eine gute Tat mit plus 15 kippte die Startwahl um 5 bis 8 Sitze). Jetzt
-    wächst sie gleichmäßig von 40 bis 60 (von 0 auf 0,2), darüber wie bisher (Ansehen minus 50 durch 50). Schalter KT_AUS=eignung_rampe"""
-    if "eignung_rampe" in _os_aus(): return max(0.0, a - 50.0) / 50.0
-    return 0.0 if a <= 40.0 else ((a - 40.0) / 100.0 if a <= 60.0 else (a - 50.0) / 50.0)
-def _eignung(Ls, listen):
-    """Änderung 147 (Entscheidung AS). Echte Umfragen fragen, wen die Leute für geeignet halten, Ministerpräsident zu sein. Geeignet
-    findet einen Spitzenkandidaten, wer ihn kennt, ihn für fähig hält (Ansehen über 50, 50 ist neutral) und für wen seine Partei in
-    Frage kommt (das Ansehen wird im Doc bei diesen Wählern gemessen). Eignung = Bekanntheit mal (Ansehen minus 50) durch 50 mal
-    Anteil der Wähler, für die die Partei in Frage kommt. Geteilt wird im Lager nach dem Quadrat wie bei den Sitzen. Hat im Lager
-    niemand ein Ansehen über 50, gibt es keine Eignung und es zählen nur die Sitze. Gibt Liste -> Anteil zurück oder None."""
-    if "amt_ansehen" in _os_aus() or not Ls: return None
-    try:
-        reg = M.D["regionen"]
-        gw = np.array([sum(r["wb"] * r["anteile"][m] for r in reg.values()) * M.D["anteile"][m].get(a, 0.0) * M.D["beteiligung"][m].get(a, 1.0) for m, a in GRUPPEN])
-        gw = gw / gw.sum(); e = {}
-        for L in Ls:
-            kopf = listen[L][0]; k = _mm.KANDIDATEN.get(L) or CHEF_AKTUELL.get(kopf)
-            if not k or kopf not in PARTEIEN or V["rel"].shape[1] != len(PARTEIEN): e[L] = 0.0; continue
-            # Entscheidung AU von Pascal (7. Dezember 2026). Ein Parteichef, der Minister unter einem anderen Regierungschef ist, zählt
-            # nicht als Bewerber um das Amt. Ausnahme ist eine vereinbarte Rotation, dann zählt der Zweite mit der Chance, dass sie
-            # hält (wie AH, Änderung 136, Vorbild Gantz 2020). Schalter KT_AUS=amt_partner
-            fak = AMT_PARTNER.get(kopf, 1.0) if "amt_partner" not in _os_aus() else 1.0
-            if fak <= 0.0: e[L] = 0.0; continue
-            j = PARTEIEN.index(kopf); geht = (V["rel"][:, j] >= 0) & V["ok_any"][:, j]
-            e[L] = k[1] / 100.0 * _eign_ansehen(k[2] + EIGN_RECHT.get(kopf, 0.0)) * float((gw * geht).sum()) * fak
-    except Exception: return None
-    # Die Antwort „keiner von ihnen“ zählt mit einer festen Eignung mit (AMT_KEINER, S). Ohne sie bekäme ein Kandidat mit Ansehen 51
-    # die ganze Eignung seines Lagers, sobald alle anderen bei 50 oder darunter liegen (gemessen im Wahlkampf 2015, die Union verlor
-    # so 2,5 Punkte an Meretz)
-    q = sum(v * v for v in e.values()) + AMT_KEINER ** 2
-    return {L: v * v / q for L, v in e.items()} if any(e.values()) else None
 RETT = {}   # Partei -> Chance zu scheitern mal (1 minus Chance zu scheitern), vom Spielkern mit dem Abzug gesetzt
 RETT_K = float(_osw.environ.get("KT_RETT_K", "1.2"))   # (S, geeicht, Entscheidung offen)
 def rett_matrix():
@@ -985,11 +937,6 @@ def probeumfrage(position, ziel, kand, mutter, gruppen_milieus, listen, bonus_fa
 
 BINDUNG_SCHNELL = {}   # v338 (Lücke 103) (Milieu, Partei) -> verbleibende Wahlen
 KAND_START = {}; CHEF_AKTUELL = {}; CHEF_BEIM_START = {}; SICHT = {}
-# 348 (FBR, Folgeauftrag zu v45, Punkt 4 c, Entscheidung von Pascal vom 16. Dezember 2026, hinter Schalter KT_AN=verfahren_polar).
-# Verfahren polarisieren. Der Stoß aus einem Verfahren gegen einen Chef (Ermittlung, Anklage, Einstellung, Freispruch, verbucht in
-# ruhe_recht und stoss_recht, 133 und 194) wirkt in der Eignung (147) bei den Wählern seiner Partei nur halb
-VERFAHREN_POLAR = "verfahren_polar" in (os.environ.get("KT_AN") or "").split(",")
-EIGN_RECHT = {}
 _OS_AUS = frozenset(filter(None, os.environ.get("KT_AUS", "").split(",")))   # Laufzeit, die Umgebung wird einmal gelesen (gleiches Ergebnis)
 def _os_aus():
     return _OS_AUS
@@ -1079,7 +1026,6 @@ def chefs_setzen(s, start=False):
         if not ch: continue
         km = _MIL_KURZ.get(ch["milieu"], ch["milieu"]) if "_MIL_KURZ" in globals() else ch["milieu"]
         CHEF_AKTUELL[p] = (ch["name"], ch["bek"], ch["bel"], ch["milieu"])
-        EIGN_RECHT[p] = -0.5 * (ch.get("ruhe_recht", 0.0) + ch.get("stoss_recht", 0.0)) if VERFAHREN_POLAR else 0.0   # 348
         _mm.KAND_POS[p] = dict(ch["pos"])   # v338 (Befund 116b) Position des Chefs für „einer von uns“ nach Lage in den Spannen
         if start or p not in CHEF_BEIM_START: CHEF_BEIM_START[p] = CHEF_AKTUELL[p]
 

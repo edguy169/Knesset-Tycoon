@@ -152,7 +152,6 @@ def umfrage(s, befragte=500):
         _s0 = wahl.knessetwahl(_a0, waehler.ANDERE_ANTEIL, waehler.ABKOMMEN)
         s.umfragen_aufrichtig = (getattr(s, "umfragen_aufrichtig", []) + [_s0])[-3:]
         schnitt = {L: sum(u.get(L, 0) for u in s.umfragen_aufrichtig) / len(s.umfragen_aufrichtig) for L in ls_}
-    waehler.AMT_PARTNER.clear(); waehler.AMT_PARTNER.update(koalition.amt_partner(s))   # Änderung 147, Entscheidung AU
     waehler.AMT_KOAL[:] = koalition.amt_koalition(s)   # 203, wer mit einem der beiden Führenden regiert
     waehler.amt_setzen(schnitt, ls_)
     # 293 (R3). Chance zu regieren aus der Sondierung mit den Sitzen der Umfrage. Für die Rechenzeit nicht bei jeder Umfrage, im

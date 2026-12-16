@@ -276,7 +276,6 @@ def kalibrieren(s):
     # v338 (Befund 106) Bewerber um das Amt zum Start aus dem Ziel 2015, danach wird mit ihnen geeicht
     from . import wahl as _wa
     from . import koalition as _ko_
-    W.AMT_PARTNER.clear(); W.AMT_PARTNER.update(_ko_.amt_partner(s))   # Änderung 147, Entscheidung AU
     W.AMT_KOAL[:] = _ko_.amt_koalition(s)   # 203
     W.amt_setzen(_wa.knessetwahl(ziel, W.ANDERE_ANTEIL, []), W._START_LISTEN); W.AMT_START[:] = list(W.AMT_KAND); W.AMT_KNAPP_START[0] = W.AMT_KNAPP[0]
     if W.REG_AN:   # 293 (R3) Chance zu regieren zum Start aus dem Ziel 2015, danach wird mit ihr geeicht
