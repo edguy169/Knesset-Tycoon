@@ -83,8 +83,8 @@ Soll der Prüfpunkt „Netanyahu verlässt den Likud (Grenze 0)“ auch Fälle z
 | --- | --- | --- | --- | --- |
 | Likud Mitte 2019a / 2019b / 2020 / 2021 / 2022 | ab 29 | 24,5 / 24 / 20 / 22,7 / 21,1 | 33 / 29 / 28,5 / 29 / 29 | 35 / 32 / 36 / 30 / 32 |
 | Likud 10 % 2019a / 2022 | | 18,5 / 7,5 | 29 / 21 | |
-| Läufe mit Likud unter 12 | 0 | 21 von 36 | 5 von 36 | 0 |
-| zwei größte 2019a / 2019b / 2020 | ab 62 | 49,5 / 43 / 42 | 52 / 45 / 45 | 70 / 65 / 69 |
+| Läufe mit Likud unter 12 | 0 | 24 von 36 | 5 von 36 | 0 |
+| zwei größte 2019a / 2019b / 2020 | ab 62 | 50 / 43,5 / 41 | 52 / 45 / 45 | 70 / 65 / 69 |
 | Blau-Weiß 2019a / 2019b / 2020 | ab 30 | 24 / 18 / 21 | 20 / 11 / 18 | 35 / 33 / 33 |
 | Kulanu 2019a / 2019b | | 6 / 6 | 6 / 5 | 4 / im Likud |
 | Startwahl Block, jede Liste auf einen Sitz | wie v590 | 59 bis 63, 31 von 36 | 59 bis 62, 34 von 36 | 61 |
@@ -100,3 +100,42 @@ Woher und wohin der Likud 2022 (Änderung seit der Startwahl, Punkte der Stimmen
 | Russischsprachige | YB −1,5, Likud −1,2, Lager JH +0,5, Likud-Abspaltungen +0,9 | Likud −2,4, Links −0,6, Lager JH +0,5, YB +0,8 |
 
 Befund. Mit doppelter Bindung hält der Likud die Traditionellen (Abspaltungen ziehen dort nichts mehr) und gewinnt die Wähler von Kulanu, wie 2019. Bei den Russischsprachigen verliert er an Yisrael Beiteinu (echt 2019b Lieberman 8 Sitze). Parteien mit wenig Bindung bleiben beweglich (Yesh Atid 2019a 20, 2019b 7, 2020 20, Kulanu fällt, Partei Bennett 2019b in 32 von 36 Läufen ohne Sitz). Meretz bleibt unter der Grenze des Tests, die Bindung allein macht test_richtung nicht grün.
+
+## 2. FBW neu, doppeltes Gewicht des Bonus für das Amt auf dem neuen Stand
+
+### 2a und 2b Messung (Startwert 0, je 36 Läufe, Startwert 100 folgt)
+
+| Punkt | Ziel | Standard v590 | β 2 v602 | Faktor 2 v608 | Faktor 2 mit β 2 v604 | echt |
+| --- | --- | --- | --- | --- | --- | --- |
+| Likud Mitte 2019a / 2019b / 2020 / 2021 / 2022 | ab 29 | 24,5 / 24 / 20 / 22,7 / 21,1 | 30,5 / 31,5 / 25 / 25,4 / 23,4 | 33 / 29 / 28,5 / 29 / 29 | 36 / 32 / 30,5 / 34 / 31 | 35 / 32 / 36 / 30 / 32 |
+| Läufe mit Likud unter 12 | 0 | 24 | 15 | 5 | 7 | 0 |
+| zwei größte 2019a / 2019b / 2020 | ab 62 | 50 / 43,5 / 41 | 60 / 53,5 / 48 | 52 / 45 / 45 | 56,5 / 49 / 46 | 70 / 65 / 69 |
+| Blau-Weiß 2019a / 2019b / 2020 | ab 30 | 24 / 18 / 21 | 31 / 19 / 20 | 20 / 11 / 18 | 11 / 8 / 13 | 35 / 33 / 33 |
+| Startwahl Block, jede Liste auf einen Sitz | wie v590 | 59 bis 63, 31 | 59 bis 63, 29 | 59 bis 62, 34 | 57 bis 61 (rot), 15 | |
+| Startwahl Likud / Kulanu | wie v590 | 23,79 / 7,58 | 23,56 / 7,66 | genau | 23,00 / 7,40 | 23,76 / 7,61 |
+| Band | wie v590 | 8 | 8 | 11 | 11 | |
+| Absurdes | wie v590 | 1 rot | 3 rot (Likud unter 10 vor 2019 zweimal, Netanyahu verlässt den Likud, Likud geht auf) | ok | 2 rot (Block der Startwahl, Mittepartei über 30) | |
+
+Befund. β 2 sammelt (zwei größte 60 und Blau-Weiß 31 im April 2019), macht aber den Likud unruhig (10 % bei 14 bis 19 Sitzen, drei Prüfpunkte rot). Zusammen mit Faktor 2 trifft der Likud das Ziel in jeder Wahl, Blau-Weiß fällt aber auf 8 bis 13. Die Startwahl wird mit β 2 und Faktor 2 schlechter, auch nach 8 Runden Eichung (Block 57 bis 61).
+
+### 2c Rechnung zum Duell auf dem Stand Faktor 2 mit β 2 (6 Läufe, Anteile der Stimmen am Wahltag, duell_probe.py)
+
+| Wahl | gerechnet | ohne Bonus | reines Duell (je Lager eine Liste mit Chance 1, Knappheit 1) | Duell mit doppeltem Bonus | führend im linken Lager | Knappheit |
+| --- | --- | --- | --- | --- | --- | --- |
+| Startwahl 2015 (Mittel) | 42,0 | 28,0 | 56,6 | 70,2 | Zionistische Union | 1,0 |
+| Lauf 0, 2019-11 | 50,6 | 39,2 | 59,0 | 68,9 | Gantz mit Yesh Atid | 0,59 |
+| Lauf 1, 2019-11 | 43,5 | 34,9 | 54,7 | 66,1 | Yesh Atid allein | 0,53 |
+| Lauf 2, 2019-08 | 46,8 | 32,9 | 52,0 | 64,9 | Gantz mit Yesh Atid | 0,97 |
+| Lauf 3, 2019-03 | 50,3 | 36,7 | 53,7 | 64,9 | Yesh Atid allein | 0,96 |
+| Lauf 4, 2019-11 | 49,4 | 34,5 | 54,1 | 66,6 | Yesh Atid mit Gantz | 0,88 |
+| Lauf 5, 2019-11 | 53,3 | 35,2 | 56,5 | 69,6 | Yesh Atid, Meretz, Hatnua | 0,98 |
+
+Echt April 2019 zwei größte 52,6 % der Stimmen (70 Sitze). Welcher Teil fehlt.
+
+| Teil | Wirkung | Befund |
+| --- | --- | --- |
+| Gewicht β | mit β 2 schon im Stand | über 2 hinaus kippt die Startwahl |
+| Chance im Lager (Sitze hoch 3, 176) | gerechnet gegen reines Duell 3 bis 11 Punkte | wo das linke Lager zwei ähnlich große Listen hat (Yesh Atid und Gantz getrennt), teilt sich der Bonus |
+| Knappheit (342) | 0,53 bis 0,98 | in zwei von sechs Wahlen halbiert sie den Bonus, weil der Likud weit vorn liegt |
+| Bindung | mit Faktor 2 im Stand | hält die kleinen Listen (Awoda, Meretz), echt fielen sie 2019 auf 6 und 4 |
+| Bündnis | in 10 von 36 Läufen kein Blau-Weiß im April 2019 | der größte Teil des Abstands. Ohne gemeinsame Liste gibt es keinen zweiten großen Block |
