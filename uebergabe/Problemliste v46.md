@@ -169,6 +169,6 @@ Stand Bericht v39 (Nachtrag 1 zu v37, nur Auswertung und Doc). Davor Stand Beric
 | 121 | Absturz des Likud unter 12 Sitze | im neuen Standard in 43 von 72 Läufen mindestens einmal, Chef Netanyahu beim ersten Absturz in 28 | echt nie unter 30 seit 2009 | zerlegt (Bericht v46, Abschnitt 1). Treiber neue Parteien bekannter Politiker mit vollem Neuheitsbonus bei zufriedenen Traditionellen, dazu Laune und Amt, Bindung bremst kaum. Vorschlag 350 hinter Schalter |
 | 122 | Bindung bei Abspaltung über das ganze Milieu | die Hälfte der Bindung ging aus allen Zellen des Milieus zur neuen Partei | Doc, nur die Flügel, die mitgehen | 349 berichtigt, im Standard |
 | 123 | Rest ohne Kanal im Absturz | 1,1 bis 8,9 Punkte des Verlusts keinem Kanal zuzuordnen | | vermutlich Teilung mit den neuen Parteien selbst (Wechselwirkung), offen |
-| 124 | Zwei größte Listen zu klein | 2019a bis 2020 im Standard 40 bis 47 Sitze | echt 65 bis 70 | zerlegt (Abschnitt 2). Amt halbiert sich nach 2015, Awoda zu groß. Vorschlag FBU (β=2 hinter Schalter) |
+| 124 | Zwei größte Listen zu klein | 2019a bis 2020 im Standard 40 bis 47 Sitze | echt 65 bis 70 | zerlegt (Abschnitt 2). Amt halbiert sich nach 2015, Awoda zu groß. Vorschlag FBW (β=2 hinter Schalter) |
 | 125 | Kulanu fällt nicht | 2019a Mitte 7, 2020 9 | echt 4, danach im Likud | nach dem Doc (Abschnitt 3), Frage FBV |
 | 126 | Partei Bennett zu stark bei der ersten Wahl | Gründung und Abklingen wie echt, trotzdem 6,8 % mit Neuheit | echt 3,2 % | Ursache ist die Höhe des Bonus bei zufriedenen Gruppen, Vorschlag 350 |

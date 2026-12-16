@@ -103,7 +103,7 @@ Werkzeug duell_probe.py, 12 Läufe auf dem Stand s465. Am Tag jeder Wahl die Ant
 
 Die Rechnung kann ein Duell wie 2019 nicht tragen. Selbst wenn jedes Lager genau einen Kandidaten hat und das Rennen völlig offen ist, kommen die beiden Größten auf 42 %, echt waren es 52,6 %. Erst mit doppeltem Bonus reicht es. Der Bonus ist nach dem Doc an den Nationalreligiösen 2015 geeicht, β = 1. Laut Code war die Eichung bei β = 2 am besten (Summe der Quadrate der Ausgangswerte 4,98), gewählt wurde 1, weil ab 1,1 Meretz ohne Ausgangswert unter die Hürde fällt (feste Prüfung).
 
-Vorschlag (Frage FBU), β = 2 über die vorhandene Mechanik, gemessen mit eigens neu geeichtem Wahltag (8 Runden, Meretz schwankt an der Hürde, Likud an der Startwahl 22,9 gegen echt 23,8 %), Messung v576 und v577, Abschnitt 5. Keine Eichung auf den Likud allein, der Bonus gilt für alle Listen beider Lager.
+Vorschlag (Frage FBW), β = 2 über die vorhandene Mechanik, gemessen mit eigens neu geeichtem Wahltag (8 Runden, Meretz schwankt an der Hürde, Likud an der Startwahl 22,9 gegen echt 23,8 %), Messung v576 und v577, Abschnitt 5. Keine Eichung auf den Likud allein, der Bonus gilt für alle Listen beider Lager.
 
 ## Abschnitt 3, Kulanu und Partei Bennett
 
