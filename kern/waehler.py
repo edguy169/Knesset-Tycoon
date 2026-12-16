@@ -907,7 +907,12 @@ def neuheitsbonus(bek, bel=None):
     if "neuheit" in _os_aus(): return 0.0
     x = NEU_BONUS * max(0.0, min(1.0, (float(bek) - 40.0) / 40.0))
     if NEU_ANSEHEN and bel is not None: x *= max(0.0, min(1.0, (float(bel) - 30.0) / 30.0))
+    if NEU_FAKTOR: x *= BIND_FAKTOR   # 355 (FCB, Vorschlag), der Neuheitsbonus wächst mit dem Gewicht der Bindung
     return x
+# 355 (FCB, Nachtrag 2 zu Folgeauftrag zu v46, Vorschlag hinter Schalter KT_AN=neuheit_faktor, Wert S). Mit stärkerer Bindung verlieren neue
+# Parteien gegen die alten, weil der Neuheitsbonus (höchstens 1,0) gleich bleibt und die Bindung (höchstens 0,9 mal Faktor) wächst. Beide
+# Werte waren gegeneinander geeicht. Mit dem Schalter wächst der Neuheitsbonus mit demselben Faktor
+NEU_FAKTOR = "neuheit_faktor" in (os.environ.get("KT_AN") or "").split(",")
 
 PROBE_AN = [None]; PROBE_AUS = [None]   # vom Modul politiker gesetzt
 def probeumfrage(position, ziel, kand, mutter, gruppen_milieus, listen, bonus_faktor=1.0):
