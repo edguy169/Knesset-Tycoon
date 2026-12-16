@@ -1,14 +1,14 @@
 # Bericht v46 (16. Dezember 2026, Folgeauftrag zu Bericht v45)
 
-**Stand für den Großlauf.** STAND
+**Stand für den Großlauf.** Commit de979f0 auf fable (Code und Daten, Snapshot s475), ohne Schalter. Neu im Standard 339, 347, 349 und 351 (147 entfällt, mit 348, Wahltag neu geeicht). 36 Läufe etwa 24 Minuten bei 2 Prozessen, Rechenzeit je Lauf im Mittel 77 bis 81 s, längster 129 s. Feste Tests 11 grün, test_richtung rot (hängt an 147, nicht angepasst). Mit Freigabe von FBX (β 0,9, eine Zeile und die bereitliegende Datei) sind alle 12 grün, das empfehle ich vor dem Großlauf.
 
 | Für den Nachfolger | |
 | --- | --- |
 | Auftrag | Folgeauftrag zu Bericht v45 (16. Dezember 2026, 10:10) |
 | Arbeitskopie | /home/claude/knesset-tycoon, Zweig fable |
-| Messungen | MESSUNGEN |
+| Messungen | v570, v571 Standard mit 147 (Zwischenstand), v572, v580 nur Auskunft (Fehler in 350), v582, v583 350, v574, v575 348, v586, v587 ohne 147 ungeeicht, v590, v591 neuer Standard, v588, v589 neuer Standard mit 350, v592, v593 β 0,9, v576, v577 β 2 (alter Standard), v594, v595 350 mit 0,25 |
 | Werkzeuge | /home/claude/werkzeug und uebergabe/diag |
-| Nächste Nummer | NUMMERN |
+| Nächste Nummer | doc_aenderungen 352, Fragen FCA, Problemliste 130 |
 
 ## Abschnitt 4, Entscheidungen aus v45
 
@@ -16,12 +16,12 @@
 | --- | --- |
 | a FBP | 347 im Standard. Wert der Eigenständigkeit plus 1 je Sitz bei der besten Knessetwahl der letzten 10 Jahre (S), mal Typ des Chefs. Messschalter KT_AUS=eigen_beste |
 | b FBQ | später in eigener Runde |
-| c FBR | 348 hinter Schalter KT_AN=verfahren_polar. Der Teil des Ansehens aus Verfahren (ruhe_recht und stoss_recht, 133 und 194) zählt in der Eignung nur halb |
+| c FBR | 348 gebaut und gemessen (v574, v575, hilft nicht, Absturz 49 von 72). Mit 351 (147 entfällt) wieder entfernt, weil es nur in der Eignung der Chance ansetzte |
 | d FBS | 341 und 343 bleiben aus, Zeitpunkt und Abklingen der Partei Bennett in Abschnitt 3 |
 | e FBT | 339 im Standard, Messschalter KT_AUS=treue_programm |
 | f 346 | bleibt aus |
 
-Betroffene feste Tests grün (test_listen_2015, test_richtung, test_abspaltung).
+Betroffene feste Tests grün (test_listen_2015, test_richtung, test_abspaltung). Gesamtlauf auf dem Stand vor 351 (Code 6b83bc7) alle 12 grün, auf dem neuen Standard (de979f0) 11 grün und test_richtung rot (FBX).
 
 ## Abschnitt 1, Absturz des Likud
 

@@ -172,3 +172,6 @@ Stand Bericht v39 (Nachtrag 1 zu v37, nur Auswertung und Doc). Davor Stand Beric
 | 124 | Zwei größte Listen zu klein | 2019a bis 2020 im Standard 40 bis 47 Sitze | echt 65 bis 70 | zerlegt (Abschnitt 2). Amt halbiert sich nach 2015, Awoda zu groß. Vorschlag FBW (β=2 hinter Schalter) |
 | 125 | Kulanu fällt nicht | 2019a Mitte 7, 2020 9 | echt 4, danach im Likud | nach dem Doc (Abschnitt 3), Frage FBV |
 | 126 | Partei Bennett zu stark bei der ersten Wahl | Gründung und Abklingen wie echt, trotzdem 6,8 % mit Neuheit | echt 3,2 % | Ursache ist die Höhe des Bonus bei zufriedenen Gruppen, Vorschlag 350 |
+| 127 | Netanyahu verlässt den Likud nach verlorener Herausforderung | ohne 147 in 2 von 72 Läufen (v590 Lauf 5, v591 Lauf 12), Herausforderungen gewinnen öfter (v591 17 statt 10) | echt gewann Netanyahu jede Vorwahl | nach dem Doc (Egoist wie Sa'ar), Prüfpunkt Grenze 0 rot, Frage FBU |
+| 128 | test_richtung rot nach 351 | Meretz ohne Ausgangswert 3,15 % (Grenze 3,25) | | hängt an 147, nicht angepasst. Vorschlag FBX (β 0,9, gemessen, alle 12 grün) |
+| 129 | Likud geht nach Absturz in einer anderen Partei auf | einzelne Läufe (v551, v583, v589), immer nach Absturz unter 5 Sitze | nie | Folge von 121, Prüfpunkt Grenze 0 |
