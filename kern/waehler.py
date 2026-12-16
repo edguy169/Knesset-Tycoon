@@ -428,9 +428,10 @@ def amt_setzen(sitze, listen=None):
     steht (Verhältnis der Wählermischungen zur stärksten Liste unter der Hälfte ihres Verhältnisses zu sich selbst, S). Jede andere
     Liste gehört zu dem der beiden, dem ihre Wähler näher stehen, wenn das Verhältnis dorthin nicht negativ ist. Listen, deren Wähler
     zu beiden ein negatives Verhältnis haben (2015 die Vereinte Liste), und Klientelparteien (Shas, UTJ) bekommen keinen Bonus, sie
-    stellen keinen Ministerpräsidenten. Innerhalb eines Lagers ist die Chance Sitze zum Quadrat durch die Summe der Quadrate im Lager
-    (kein harter Wechsel zwischen zwei fast gleich starken Listen). Die Knappheit gilt zwischen den beiden Lagern, 4 mal a mal
-    (1 minus a), a ist der Anteil von Lager A an den Quadraten der Sitze beider Lager. KT_AUS=amt_lager rechnet wie vorher."""
+    stellen keinen Ministerpräsidenten. Innerhalb eines Lagers ist die Chance Sitze hoch AMT_KOORD (176, 3) durch die Summe im Lager
+    (kein harter Wechsel zwischen zwei fast gleich starken Listen), halb nach Eignung (147). Die Knappheit gilt zwischen den Kandidaten
+    der Lager (342), 4 mal a mal (1 minus a), a ist der Anteil der stärksten Liste von Lager A an den Quadraten der Sitze der beiden
+    Kandidaten. KT_AUS=amt_lager rechnet wie vorher."""
     listen = listen or LISTEN
     AMT_LISTEN.clear(); AMT_LISTEN.update({L: list(ps) for L, ps in listen.items()})   # nur gemerkt, für die Schätzung der Parteien (Frage DE)
     top = [(k, L) for L, k in sitze.items() if L in listen and listen[L] and k > 0]
