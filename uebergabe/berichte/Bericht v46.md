@@ -344,13 +344,30 @@ Befund. Erst zusammen wirken beide. Der Absturz geht von 42 auf 32 von 72 zurüc
 
 Empfehlung. β 0,9 in den Standard (eine Zeile, AMT_BETA in kern/waehler.py, dazu der geeichte Versatz am Wahltag, liegt als uebergabe/diag/eich_wahltag_gegen_b09.json bereit und gehört nach daten/eich_wahltag_gegen.json). Der feste Test wird damit grün, ohne ihn zu lockern, Startwahl und Prüfpunkte werden besser, das Band an den Rändern etwas schlechter. Nicht eingebaut, weil es ein Wert ist, den du freigibst.
 
+### FBW, β = 2 (v576, v577, alter Standard mit 147, Wahltag eigens geeicht), neben a)
+
+| Punkt | Standard alt v570/v571 | β 2 v576/v577 | ohne 147 v590/v591 | echt |
+| --- | --- | --- | --- | --- |
+| zwei größte Listen 2019a / 2019b / 2020 / 2021 / 2022 | 47 / 40 / 41 / 42 / 41,5 | 56 / 47 / 46,5 / 45,5 / 43 | 49,5 / 43 / 42 / 43 / 42 | 70 / 65 / 69 / 47 / 56 |
+| Partei Gantz 2019a / 2019b / 2020 | 24 / 18 / 19 | 30 / 21 / 19 | 24 / 18 / 21 | 35 / 33 / 33 |
+| Likud (Liste) Mitte 2019a / 2020 / 2022 | 24 / 20 / 20 | 27 / 24 / 20 | 26 / 20 / 22 | 35 / 36 / 32 |
+| Likud 10 % 2020 / 2022 (s0) | 13,5 / 11,0 | 10,5 / 7,5 | 14,5 / 7,5 | |
+| Läufe mit Likud unter 12 | 43 von 72 | 53 von 72 | 42 von 72 | keiner |
+| Startwahl Likud / Kulanu in % | 23,83 / 7,61 | 23,06 / 7,30 | 23,79 / 7,58 | 23,76 / 7,61 |
+| Startwahl Block, jede Liste auf einen Sitz | 60 bis 63, 59 von 72 | 57 bis 62 (Prüfpunkt rot), 32 von 72 | 59 bis 63, 59 von 72 | |
+| nicht im Band | 12 / 13 | 10 / 9 | 8 / 11 | |
+| Prüfpunkte Absurdes | ok | v576 3 rot (Likud unter 10 vor 2019 in 2 Läufen, Netanyahu verlässt den Likud 2, Likud geht auf 1), v577 1 rot (arabische Liste Partner von Likud, JH, Bennett oder YB) | je 1 rot | |
+| feste Tests | | test_richtung rot (Meretz ohne Ausgangswert 2,0 %) | test_richtung rot | |
+
+Befund. β 2 sammelt mehr hinter den Kandidaten (Blau-Weiß 2019a 30, zwei größte 56), aber der Likud schwankt stärker, stürzt öfter ab (53 von 72), die Startwahl wird trotz Eichung schlechter und ein fester Test bricht. Nicht empfohlen. Das Sammeln bleibt offen (Problemliste 124).
+
 ## Fragen
 
 | Frage | Worum es im Spiel geht | Vorschlag |
 | --- | --- | --- |
 | FBU | Ohne 147 verliert Netanyahu in zwei von 72 Läufen eine Herausforderung gegen Miri Regev und verlässt danach den Likud (2021). Das folgt dem Doc (ein abgesetzter Egoist mit Groll +30 aus der Herausforderung geht wie Sa'ar 2020), verletzt aber den Prüfpunkt „Netanyahu verlässt den Likud“ (Grenze 0). Echt gewann Netanyahu jede Vorwahl (2019 gegen Sa'ar mit 72 %) | Prüfpunkt bleibt. In der nächsten Runde die Zustimmung bei der Herausforderung (Doc, Ausgang einer Herausforderung) in diesen Läufen zerlegen. Herausforderungen gewinnen ohne 147 öfter (v591 17 statt 10), die Ursache dafür liegt in der Zustimmung der Gruppen, nicht im Austritt |
 | FBV | Kulanu fällt bis 2019 nicht (Mitte 6 bis 7 Sitze, echt 4, danach im Likud). Nach dem Doc sind die Wähler von Kulanu feste Positionswähler, keine Hype-Wähler, und als Partei zum Start bekommt Kulanu mit 350 nichts | Kulanu als neue Partei der Wahl 2015 behandeln (gegründet Ende 2014, WAHLEN_VOR_2015 0). Ein Teil des Ausgangswerts 2015 würde dann wie bei einer neuen Partei abklingen statt mit der Halbwertszeit eines Ausgangswerts. Nur mit deiner Freigabe, weil es die Ausnahme „Parteien zum Start nichts“ (Nachtrag 1 d) berührt |
-| FBW | Das Sammeln hinter den Kandidaten ist zu schwach (zwei größte Listen 40 bis 47 statt 65 bis 70). Doppeltes Gewicht des Bonus für das Amt (β = 2) trägt ein Duell wie 2019 (Rechnung Abschnitt 2 b) | β = 2 hinter Schalter, gemessen v576/v577. Bricht aber test_richtung (Meretz ohne Ausgangswert 1,8 bis 2,0 %). Ergebnis unten |
+| FBW | Das Sammeln hinter den Kandidaten ist zu schwach (zwei größte Listen 40 bis 47 statt 65 bis 70). Doppeltes Gewicht des Bonus für das Amt (β = 2) trägt ein Duell wie 2019 (Rechnung Abschnitt 2 b) | Nach der Messung (v576/v577) nicht empfohlen. Blau-Weiß 2019a 30 und zwei größte 56, aber Absturz 53 von 72, Startwahl schlechter, drei Prüfpunkte rot, test_richtung rot. Das Sammeln in einer eigenen Runde neu ansetzen |
 | FBX | Seit 351 (147 entfällt) ist test_richtung rot. Meretz ohne Ausgangswert 3,15 % statt mindestens 3,25 % | Gewicht des Bonus für das Amt 0,9 statt 1,0 (Meretz 3,30 %), Wahltag neu geeicht, gemessen v592/v593. Steht gegen FBW, beides zugleich geht nicht ohne Änderung des Tests |
 | FBY | Der Absturz des Likud bleibt in allen Varianten (Standard 43, 350 39, 348 49, ohne 147 42, ohne 147 mit 350 32 von 72). Die Bindung bremst im Nutzen höchstens 0,75 (1,5 mal Obergrenze 50 bei Pragmatischen), während Laune und Amt 3 bis 11 Punkte bewegen. Das Gewicht der Bindung steht im Doc ohne Zahl, im Code 1,5 | Gewicht der Bindung verdoppeln (S) hinter Schalter, in eigener Runde, weil Startbindung (Rechentest) und Wahltag dafür neu geeicht werden müssen. Gilt für alle Parteien, keine Regel nur für den Likud |
 | FBZ | 350 (neue Parteien ziehen Enttäuschte) in den Standard? Ohne 147 senkt 350 den Absturz von 42 auf 32 von 72 und macht den Verlauf der Partei Bennett richtig (klein an der Wahl), drückt aber Blau-Weiß 2019b auf 8 Sitze (echt 33), weil Wähler von Yesh Atid und Awoda mit ihren Parteien nicht unzufrieden sind. Echt kam Gantz über den Kandidaten und das Sammeln gegen Netanyahu | 350 in den Standard, zusammen mit einer Lösung für das Sammeln (FBW oder eine eigene Runde dazu). Allein nicht, solange Blau-Weiß 2019 so klein bleibt. Variante mit vollem Sog ab halber Unzufriedenheit (0,25) wird noch gemessen (v594/v595, auf dem neuen Standard) |
