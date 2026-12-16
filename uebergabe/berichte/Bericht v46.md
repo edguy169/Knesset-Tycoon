@@ -246,3 +246,16 @@ Woher der Sog kommt (Faktor je Milieu, Mitte über alle Gründungen, 1 hieße vo
 | Startwahl über 72 | unverändert |
 
 Befund. 350 macht den Verlauf neuer Parteien in der Richtung richtig (früher Hype, Abfall bis zur Wahl), senkt aber die Höhe überall, auch dort, wo echt Neue groß wurden (Blau-Weiß, New Hope). Den Absturz des Likud heilt es nicht (39 statt 43 von 72, innerhalb des Rauschens). Der Likud verliert bei den Traditionellen auch mit 350 an das Lager JH und an Likud-Abspaltungen (2023 bis 2026 −3,6 Punkte). Die Ursache des Absturzes liegt damit nicht im Neuheitsbonus allein, sondern in Laune und Amt (Abschnitt 1 b). Zusätzlich gemessen wird die Variante mit voller Wirkung schon ab Unzufriedenheit 0,25 (v584, v585), Ergebnis in Abschnitt 5, Vorschläge.
+
+### Vorschlag 348, Verfahren polarisieren (v574 Startwert 0, v575 100)
+
+| Wert | Standard v570 | 348 v574 | echt |
+| --- | --- | --- | --- |
+| nicht im Band | 12 | 14 | |
+| Prüfpunkte rot | Mittepartei über 30, Wahlen 2019 bis 2022 | Mittepartei über 30 (1 von 36) | |
+| Likud unter 12 Sitzen mindestens einmal | 22 von 36 | 26 von 36 | nie |
+| Likud 10 % / Mitte 2019a / 2020 / 2022 | 17,9 / 22,0, 13,5 / 19,5, 11,0 / 19,3 | 15,0 / 21,7, 12,6 / 19,3, 12,0 / 18,4 | 35 / 36 / 32 |
+| Summe der zwei größten 2019a / 2020 / 2022 | 47 / 41 / 41,5 | 45,5 / 39,5 / 40,5 | 70 / 69 / 56 |
+| Netanyahu verlässt den Likud, gestürzt | 0, 0 | 0, 0 | |
+
+v575 folgt (Abschnitt Vorschläge unten). Befund für v574. Die halbe Wirkung der Verfahren in der Eignung hebt den Likud nicht, die Eignung ist im Absturz nicht der Treiber (Kanal Kandidat 0 bis 2,7 Punkte in 1 b).
