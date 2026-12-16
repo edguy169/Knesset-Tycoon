@@ -871,8 +871,8 @@ def unmut_faktor():
     sp = getattr(M, "R", None); sp = sp.get("share_P") if isinstance(sp, dict) else None
     if sp is None or sp.shape[0] != G or sp.shape[1] > n: return np.ones(G)
     if sp.shape[1] < n: sp = np.hstack([sp, np.zeros((G, n - sp.shape[1]))])   # Parteien ohne neues Gleichgewicht seit dem Einfügen (Zehut), neue Parteien stehen hinten
-    Z = np.zeros((G, n))
-    if ZUSATZ is not None and ZUSATZ.shape[0] == G and ZUSATZ.shape[1] <= n: Z[:, :ZUSATZ.shape[1]] = ZUSATZ
+    Z = np.zeros((G, n)); Zq = ZUSATZ if ZUSATZ is not None else globals().get("ZUSATZ_ALT")   # nach einer Gründung bis zur nächsten Woche die Laune davor
+    if Zq is not None and Zq.shape[0] == G and Zq.shape[1] <= n: Z[:, :Zq.shape[1]] = Zq
     U = (sp * np.maximum(0.0, -Z)).sum(1) / np.maximum(1e-9, sp.sum(1))
     B = np.zeros(G)
     for j, p in enumerate(PARTEIEN):
@@ -1210,7 +1210,7 @@ def setze_listen(listen):
         _mm.P_LISTE = np.zeros(len(PARTEIEN), int); globals()["P_LISTE"] = _mm.P_LISTE
     global ASC_AKTUELL, ZUSATZ
     ASC_AKTUELL = _alt_setze_listen(listen)
-    if ZUSATZ is not None and ZUSATZ.shape[1] != len(PARTEIEN): ZUSATZ = None
+    if ZUSATZ is not None and ZUSATZ.shape[1] != len(PARTEIEN): globals()["ZUSATZ_ALT"] = ZUSATZ; ZUSATZ = None   # ZUSATZ_ALT nur für 350
     return ASC_AKTUELL
 
 # Eichung des Starts 2015. Sie stand früher weiter oben im Modul und lief deshalb ohne die Teilung ähnlicher Parteien, die erst

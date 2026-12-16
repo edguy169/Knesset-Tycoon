@@ -146,3 +146,42 @@ Es liegt weder an der Abklingzeit noch am Zeitpunkt, beide entsprechen dem echte
 | Likud unter einem anderen Chef (erster Chefwechsel, Wahl davor und danach) | 48 Fälle, 43 mit Wahl danach. Likud davor Mitte 28 Sitze, danach 26, unter 12 nur in 3 Fällen. Der Likud bleibt unter einem anderen Chef in aller Regel eine große Partei (echt Kadima 2006, Likud 12) |
 | Partei Netanyahu | mit Sitzen in 1 Fall (v550 Lauf 35, 9 Sitze, Likud danach 20) |
 | Netanyahu verlässt den Likud, Likud geht auf | je Grenze 0, Messung Abschnitt 5 |
+
+## Abschnitt 5, Abschlussmessung
+
+### Neuer Standard (339, 347, 349), v570 (Startwert 0) und v571 (100) neben v550 und v551
+
+| Wert | v550 | v551 | v570 | v571 | echt |
+| --- | --- | --- | --- | --- | --- |
+| nicht im Band | 11 | 10 | 12 | 13 | |
+| Prüfpunkte rot | Mittepartei über 30, Wahlen 2019 bis 2022, Netanyahu verlässt den Likud (Lauf 35) | Mittepartei über 30, Wahlen 2019 bis 2022, Startblock 63 in 4, Likud geht auf (Lauf 9) | Mittepartei über 30, Wahlen 2019 bis 2022 (90 % bei 4) | Mittepartei über 30, Startblock 63 in 4 | |
+| Netanyahu verlässt den Likud, Likud geht auf (Grenze 0) | 1 und 0 | 0 und 1 | 0 und 0 | 0 und 0 | |
+| Likud 10 % / Mitte 2019a | 17,0 / 21,4 | 16,9 / 22,4 | 17,9 / 22,0 | 16,0 / 21,0 | 35 |
+| 2019b | 16,0 / 19,5 | 14,3 / 21,0 | 16,4 / 21,0 | 15,5 / 21,5 | 32 |
+| 2020 | 14,7 / 19,2 | 14,3 / 19,6 | 13,5 / 19,5 | 13,0 / 19,8 | 36 |
+| 2021 | 12,8 / 20,6 | 13,1 / 21,4 | 15,5 / 21,0 | 15,4 / 21,0 | 30 |
+| 2022 | 11,0 / 21,0 | 11,4 / 18,5 | 11,0 / 19,3 | 9,5 / 19,3 | 32 |
+| 2026 | 8,0 / 16,8 | 7,0 / 14,3 | 8,4 / 15,0 | 9,1 / 19,3 | 27 |
+| Dauer je Lauf (Rechenzeit Mitte, längster) | 69 s, 103 s | 74 s, 103 s | 83 s, 120 s (Uhr belastet durch Zerlegungen) | 79 s, 124 s | |
+
+| Über 72 Läufe | v550 und v551 | v570 und v571 | echt |
+| --- | --- | --- | --- |
+| Startwahl Block | 60 bis 63, 10 % 60, 90 % 62 | gleich (Startwahl unberührt) | 61 |
+| jede Liste auf einen Sitz | 59 von 72 | 59 von 72 (Anspruch 60) | |
+| Likud unter 12 Sitzen mindestens einmal | 43 Läufe | 43 Läufe, erstes Jahr meist 2020 bis 2026, Chef Netanyahu beim ersten Absturz in 28 | nie |
+| Likud nach dem ersten Chefwechsel (Wahl davor / danach, Mitte) | 28 / 26 (48 Fälle, unter 12 danach 3) | 25,5 / 23,5 (41 Fälle, unter 12 danach 8) | Likud 2006 12 nach Kadima |
+| Summe der zwei größten Listen 2019a / 2019b / 2020 / 2021 / 2022 | 47 / 40 / 42 / 43 / 42 | 47 / 40 / 41 / 42 / 41,5 | 70 / 65 / 69 / 47 / 56 |
+| Kulanu 2019a / 2019b / 2020 / 2021 / 2022 (Mitte) | 7 / 7 / 8 / 10 / 10 | 7 / 6 / 9 / 10 / 9 | 4 / im Likud |
+| Partei Gantz (Liste) 2019a / 2020 / 2022 | 22 / 18 / 14 | 24 / 19 / 14 | 35 / 33 / 12 |
+| Partei Bennett (Liste) 2019a / 2022 | 8 / 11 | 6 / 10 | 0 (3,2 %) / 7 |
+
+Wohin die Stimmen gehen (Änderung seit der Startwahl je Milieu, Punkte der Stimmen im Land, Mittel der Läufe, v570 und v571, nur die größten Posten)
+
+| Zeit | Traditionelle | Russischsprachige | Säkulares Zentrum | Säkulare Peripherie |
+| --- | --- | --- | --- | --- |
+| 2019 | Links −1,8, Likud −1,1, Kulanu −0,8, Mitte +1,4 | Likud −1,6, YB −0,8, Lager JH +0,8 | Links −5,9, Likud −1,3, Mitte +8,2 | Links −1,0, YB −0,5, Likud +0,8 |
+| 2020 bis 2021 | Likud −2,5, Links −1,6, Likud-Abspaltungen +1,1, Mitte +1,0 | YB −1,5, Likud −1,2, Lager JH +0,8 | Links −4,1, Mitte +4,3 | YB −1,0, Links −1,0, Likud +0,8 |
+| 2022 | Likud −2,9, Links −1,6, Kulanu −1,2, Haredim +1,4 | YB −1,5, Likud −1,4, Abspaltungen +0,9 | Links −3,5, Mitte +3,0 | YB −0,8, Abspaltungen +0,6 |
+| 2023 bis 2026 | Likud −3,7, Links −1,9, Lager JH +2,2 | YB −1,6, Likud −1,4 | Links −4,3, Mitte +3,0 | YB −0,8, Likud +0,8 |
+
+Befund. Die Berichtigung 349 und der Standard 339/347 ändern Band und Likud kaum, der Absturz bleibt (43 von 72). 349 ist trotzdem richtig (nach dem Doc). Der Likud verliert seit der Startwahl vor allem bei den Traditionellen und Russischsprachigen, wachsend über die Zeit, dorthin gehen Abspaltungen, Lager JH und Haredim. Im Säkularen Zentrum wandert Links zur Mitte. Die Dauer je Lauf steigt um rund 5 s (v571 gegen v551), Ursache nicht zerlegt (349 zieht je Abspaltung mehr Zellen, lauf.py schreibt mehr).
