@@ -1337,7 +1337,7 @@ def neue_partei_anlegen(s, name, f, fluegel_gruppen, fuehrer, gew=None, ziel=Non
     pos = {ax: sum(w * _gruppen_pos(m, a, ax) for (m, a), w in gw.items()) / tg for ax in "SNRWF"}
     # v338 (Entscheidung vom 4. Dezember 2026) aus einer Partei mit Rat folgen nur die Anhänger des eigenen Rabbiners, 1/5 statt der
     # Hälfte der Bindung (S, Yachad 2015 mit 0,2 gegen Shas 0,7 bei den Ultraorthodoxen)
-    W.neue_partei(name, pos, mils, mutter=mutter, gruppen_milieus=gr_mils, bindung_anteil=0.2 if mutter in rat(s) else 0.5)
+    W.neue_partei(name, pos, mils, mutter=mutter, gruppen_milieus=gr_mils, bindung_anteil=0.2 if mutter in rat(s) else 0.5, gruppen=list(fluegel_gruppen))   # 349
     if fuehrer:
         import kern.modell as MM
         MM.KANDIDATEN[name] = (fuehrer["name"], fuehrer["bek"], fuehrer["bel"], fuehrer["milieu"])

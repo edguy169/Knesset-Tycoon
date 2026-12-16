@@ -837,7 +837,12 @@ def bindung_plus(m, p, x):
     globals()["PAARE"] = PAARE; globals()["VG"] = VG
 
 # ---- neue Parteien (Dynamisches Parteiensystem, Parteiidentifikation neuer Parteien) ----
-def neue_partei(name, position, zielmilieus, mutter=None, gruppen_milieus=(), bindung_anteil=0.5, asc=0.0, klientel=False):
+# 349 (Folgeauftrag zu v45, Punkt 1 c, Berichtigung nach dem Doc, Messschalter KT_AUS=bindung_gruppen). Doc Parteiidentifikation,
+# Abspaltung, „in den Gruppen des Flügels wandert sofort die Hälfte der Bindung an die Mutterpartei zur neuen Partei“. Gruppen sind
+# Milieu und Anteil. Der Code nahm die Hälfte der Bindung im ganzen Milieu, über alle Anteile, auch wenn nur die Prinzipientreuen
+# gingen (eine Abspaltung mit 4 Sitzen halbierte die Bindung aller Traditionellen an den Likud)
+BINDUNG_GRUPPEN = "bindung_gruppen" not in (os.environ.get("KT_AUS") or "").split(",")
+def neue_partei(name, position, zielmilieus, mutter=None, gruppen_milieus=(), bindung_anteil=0.5, asc=0.0, klientel=False, gruppen=None):
     """Fügt eine Partei ins Wählermodell ein. Bei einer Abspaltung wandert in den Milieus des Flügels die Hälfte der Bindung
     an die Mutter zur neuen Partei (S). Haltung zu den Kerninteressen wie die Mutter, sonst 0. Danach setze_listen aufrufen."""
     global VG, PAARE
@@ -850,6 +855,15 @@ def neue_partei(name, position, zielmilieus, mutter=None, gruppen_milieus=(), bi
     if klientel: _mm.KLIENTEL.add(name)
     _mm.NEUE_PARTEIEN.add(name)
     neu_paare, neu_vg = [], []
+    if BINDUNG_GRUPPEN and gruppen and mutter:
+        PARTEI_ASC[name] = asc
+        for m in sorted({m_ for m_, _ in gruppen}):
+            if (m, mutter) not in PAARE: continue
+            zeilen = [_mm.ANT.index(a_) for m_, a_ in gruppen if m_ == m and a_ in _mm.ANT]
+            w = fl_werte(m, mutter); neu = np.zeros_like(w)
+            for z in zeilen: neu[z, :] = w[z, :] * bindung_anteil; w[z, :] -= neu[z, :]
+            fl_setzen(m, mutter, w); fl_setzen(m, name, neu)
+        gruppen_milieus = ()
     for m in gruppen_milieus:
         if mutter and (m, mutter) in PAARE:
             i = PAARE.index((m, mutter)); teil = VG[i] * bindung_anteil

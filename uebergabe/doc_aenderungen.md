@@ -3781,3 +3781,7 @@ Abschnitt Gründung, Wert der Eigenständigkeit, ergänzen „plus 1 je Sitz der
 ## 348 Verfahren polarisieren (FBR, Entscheidung von Pascal vom 16. Dezember 2026, hinter Schalter KT_AN=verfahren_polar)
 
 Abschnitt Wahl des Regierungschefs, Eignung (147), anfügen „Der Stoß aus einem Verfahren gegen einen Chef (Ermittlung, Anklage, Einstellung, Freispruch, mit seinem Rest im Ruhewert) zählt in der Eignung nur halb, das Ansehen wird bei den Wählern seiner Partei gemessen, und die tragen einen Stoß aus einem Verfahren gegen ihren Chef nur zur Hälfte mit.“ Code kern/waehler.py (EIGN_RECHT aus ruhe_recht und stoss_recht, 133 und 194).
+
+## 349 Bindung wandert bei einer Abspaltung nur in den Gruppen des Flügels (Folgeauftrag zu v45, Punkt 1 c, Berichtigung nach dem Doc, Standard, Messschalter KT_AUS=bindung_gruppen)
+
+Doc Parteiidentifikation, Abspaltung, „in den Gruppen des Flügels wandert sofort die Hälfte der Bindung an die Mutterpartei zur neuen Partei“. Gruppen sind Milieu und Anteil (Doc, die Bindung wird für jede Gruppe aus Milieu und Anteil getrennt geführt). Der Code nahm die Hälfte der Bindung im ganzen Milieu, über alle Anteile. In v530 Lauf 13 halbierte so eine Abspaltung mit 4 Sitzen im Juni 2023 die Bindung aller Traditionellen an den Likud (0,74 auf 0,37). Jetzt wandert die Hälfte nur in den Zeilen der Anteile, die zum Flügel gehören, über die Bindung je Anteil und Flügel (fl_werte, fl_setzen). Code kern/waehler.py (neue_partei, Parameter gruppen), kern/politiker.py (neue_partei_anlegen).
