@@ -869,8 +869,10 @@ def unmut_faktor():
     """Faktor je Gruppe für den Sog einer neuen Partei (350). Mit den Parteien von heute, vor dem Einfügen der neuen Partei."""
     G = len(_mm.GRUPPEN); n = len(PARTEIEN)
     sp = getattr(M, "R", None); sp = sp.get("share_P") if isinstance(sp, dict) else None
-    if sp is None or sp.shape != (G, n): return np.ones(G)
-    Z = ZUSATZ if (ZUSATZ is not None and ZUSATZ.shape == (G, n)) else np.zeros((G, n))
+    if sp is None or sp.shape[0] != G or sp.shape[1] > n: return np.ones(G)
+    if sp.shape[1] < n: sp = np.hstack([sp, np.zeros((G, n - sp.shape[1]))])   # Parteien ohne neues Gleichgewicht seit dem Einfügen (Zehut), neue Parteien stehen hinten
+    Z = np.zeros((G, n))
+    if ZUSATZ is not None and ZUSATZ.shape[0] == G and ZUSATZ.shape[1] <= n: Z[:, :ZUSATZ.shape[1]] = ZUSATZ
     U = (sp * np.maximum(0.0, -Z)).sum(1) / np.maximum(1e-9, sp.sum(1))
     B = np.zeros(G)
     for j, p in enumerate(PARTEIEN):
