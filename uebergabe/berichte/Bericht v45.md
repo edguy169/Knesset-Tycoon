@@ -1,13 +1,13 @@
 # Bericht v45 (15. und 16. Dezember 2026, Folgeauftrag zu Bericht v44)
 
-**Stand für den Großlauf.** STAND
+**Stand für den Großlauf.** Commit bc676aa auf fable (Code und Daten, Snapshot s465), ohne Schalter. 36 Läufe etwa 23 Minuten bei 2 Prozessen, Rechenzeit je Lauf 69 bis 74 s. Feste Tests alle 12 grün. Neu im Standard 331, 334, 335, 336, 337, 338, 342, 344, 345. Hinter Schalter 339, 341, 343, 346.
 
 | Für den Nachfolger | |
 | --- | --- |
-| Auftrag | Folgeauftrag zu Bericht v44 (15. Dezember 2026, 21:33) |
-| Messungen | /tmp/erg_v520 und v521 (Schritt 1), v522 und v523 (neuer Standard), v524 und v525 (339), v526 und v527 (341), Kanäle /tmp/kanal_s0 und s100 (24 Läufe), Startwahl /tmp/sw_ruhig0 und ruhig100 |
-| Werkzeuge | /home/claude/werkzeug und uebergabe/diag, neu likud_kanal.py (Kanäle am Wahltag), kanal_auswert.py, likud_luecke.py (Sitze je Lager gegen echt), likud_milieu_fen.py, startwahl72.py |
-| Nächste Nummer | doc_aenderungen 342, Fragen ab FBP, Problemliste ab 111 |
+| Auftrag | Folgeauftrag zu Bericht v44 (15. Dezember 2026, 21:33), Nachtrag 1 v2 (23:00), Nachtrag 2 (16. Dezember, 01:54) |
+| Messungen | /tmp/erg_v520, v521 (Schritt 1), v530, v531 (Standard vor Nachtrag 2), v538, v539 (ohne 203 und 206), v540, v541 (ohne Eignung), v542, v543 (ohne 342), v550, v551 (neuer Standard), v552 (346), v554, v555 (343), v556, v557 (339), v558, v559 (341). Kanäle /tmp/kanal_s0, s100 (vorher), n0, n100 (nach 342), a0, a100 und k0, k100 (Zerlegung Amt), p0, p100 (neuer Standard), Spuren /tmp/amtspur, Startwahl /tmp/sw_ruhig0, ruhig100, n463, n463s100, a465 |
+| Werkzeuge | /home/claude/werkzeug und uebergabe/diag, neu likud_kanal.py (Kanäle am Wahltag, mit Zerlegung Amt), kanal_auswert.py, amt_zerl.py, likud_luecke.py, likud_milieu_fen.py, milieu_empf.py, knapp_lager.py, lager_zuord.py, amt_chance.py, amt_spur.py, bel_spur.py, bel_stoss.py, eignung_start.py, gk_probe.py, kleine_rechts.py, startwahl72.py |
+| Nächste Nummer | doc_aenderungen 347, Fragen ab FBU, Problemliste ab 121 |
 
 ## Abschnitt 1, Entscheidungen
 
@@ -116,7 +116,7 @@ In Worten. Das rechte Lager hat zusammen etwa seine echten Sitze, der Likud verl
 | --- | --- |
 | a | Schalter KT_AN=treue_programm (kern/parteien.py _treue_daempf). Wechselt eine Partei ihre Haltung, bekommen die Gruppen der Mitglieder aus Zielmilieus mit der alten Haltung Groll (30, 15, 5 je Stufe der Achse). Steht eine Gruppe hinter dem Chef (Zustimmung wie in 334, gegen den stärksten Politiker der Partei, dessen Position die neue Haltung ablehnt, sonst den stärksten anderen), grollt sie mal (1 − Treue durch 100), sonst voll |
 | b | Ein Politiker kann wegen des Abstands seiner Position zur neuen Linie gehen. Das gibt es schon nach dem Doc (Abweichung 36, groll_gegen). Eine neue Haltung gegen seine Position bringt ihm Groll gegen die Partei (Kernachse seines Milieus 30, Nebenachse 15, Randachse 5, mal Anteil und Typ). Austritt dann nach 336 nur mit Aussicht anderswo. Nichts zu berichtigen |
-| c | Messung v534 und v535 gegen den neuen Standard, Abschnitt 6 |
+| c | Messung v556 und v557 gegen den neuen Standard v550 und v551, Abschnitt 6 |
 
 ## Abschnitt 4, Likud geht in einer anderen Partei auf (FBN, Problemliste 109)
 
@@ -142,6 +142,53 @@ Zerlegt sind die 22 Ausreißer aus v497 und v498 (Likud 15 Mal, ZU 7, JH 3, Kula
 | neuer Standard mit 338 und 342 (v530 / v531) | 30 / 28 | 60 bis 63 / 60 bis 63 |
 
 Über 72 Läufe (FBJ) im neuen Standard Block 60 in 4, 61 in 28, 62 in 34, 63 in 6, 10 % bei 61 und 90 % bei 62, ok. Jede Liste auf einen Sitz in 58 von 72 (nur mit 338 61 von 72). Alle 14 Ausreißer betreffen den Likud (13 Mal ±2 bis 3, davon 10 Mal nach oben), zweimal die Union mit −2. Ein Ereignis steckt nicht mehr dahinter. Es bleibt der Zufall am Wahltag und die späte strategische Wahl. Mit 342 ist die Knappheit an der Startwahl größer (Likud 30 gegen Union 24 statt Lager 55 gegen 39, 0,95 statt 0,89), etwas mehr Wähler gehen spät zum Likud. Die Abschlussbedingung 30 von 36 ist mit Startwerten 0 erfüllt (30), mit 100 knapp nicht (28). Befund, Problemliste 107 bleibt offen.
+
+## Abschnitt 6, Abschlussmessung
+
+Neuer Standard ist Stand s465 (338, 342, 344, 345 und die Berichtigungen aus Schritt 1, Wahltag neu geeicht), gemessen mit v550 (Startwerte 0) und v551 (Startwerte 100). Vergleich v515 und v516 (Standard Bericht v44) und v530 und v531 (Standard vor Nachtrag 2).
+
+| Wert | v515 / v516 | v530 / v531 | v550 / v551 |
+| --- | --- | --- | --- |
+| Band außerhalb | 12 / 11 | 14 / 11 | 11 / 10 |
+| Absurdes (10 Prüfpunkte, gleiche Auswertung) | 1 / 2 | 3 / 2 | 1 / 1 |
+| Startwahl über 72, Block 10 % und 90 % | 60 und 62, ok | 61 und 62, ok | 60 und 62, ok |
+| Startwahl, jede Liste auf einen Sitz | 50 von 72 | 58 von 72 | 59 von 72 |
+| Netanyahu verlässt den Likud | 2 / 2 | 1 / 1 | 1 / 0 |
+| Herausforderungen im Likud (gewonnen) | 38 (11) / 47 (13) | 28 (15) / 32 (8) | 45 (18) / 42 (8) |
+| Austritte aus Groll je Lauf | 15,6 / 16,6 | 7,1 / 8,6 | 8,9 / 10,1 |
+| Abspaltungen je Lauf | 2,3 / 2,1 | 1,8 / 2,8 | 2,1 / 2,6 |
+| Liste mit YB bei den Russischsprachigen 2016 bis 2020 (wie in v44, yb_milieu.py, gemeinsame Listen eingeschlossen) | 39 % / 35 % | 35 % / 37 % | 44 % / 42 % |
+| Dauer, 36 Läufe bei 2 Prozessen | 1182 s / 1140 s | 1749 s / 1192 s | 1356 s / 1384 s (mit fremder Last) |
+
+Likud je Wahl, 10 % der Läufe und Mitte, Sitze.
+
+| Wahl (echt) | v515 | v516 | v530 | v531 | v550 | v551 |
+| --- | --- | --- | --- | --- | --- | --- |
+| 2015 (30) | 27,5 / 30 | 27 / 30 | 29 / 30 | 29 / 30 | 29 / 30 | 29 / 30 |
+| 2019a (35) | 17,5 / 25 | 17,5 / 23,4 | 18,9 / 23 | 18 / 22 | 17 / 21,4 | 16,9 / 22,4 |
+| 2019b (32) | 15 / 22,5 | 15 / 22 | 15 / 22 | 15,4 / 19,6 | 16 / 19,5 | 14,3 / 21 |
+| 2020 (36) | 15 / 21 | 15 / 19,8 | 15 / 20 | 15,5 / 20 | 14,7 / 19,2 | 14,3 / 19,6 |
+| 2021 (30) | 13 / 20,6 | 11 / 17,5 | 16,4 / 21 | 7,5 / 18,5 | 12,8 / 20,6 | 13,1 / 21,4 |
+| 2022 (32) | 10 / 20 | 11,5 / 18,2 | 12,3 / 18,8 | 11,6 / 18,5 | 11 / 21 | 11,4 / 18,5 |
+| 2026 (27) | 7 / 18,6 | 7 / 20 | 7,5 / 21 | 7,3 / 17,8 | 8 / 16,8 | 7 / 14,3 |
+
+Die Mitte hier ist die Mitte der Likud-Liste am Stichtag nach der Auswertung (auswertung.py), die Tabelle 2d zählt gemeinsame Listen mit dem Likud ganz zum Likud und liegt deshalb höher.
+
+Vorschläge mit Schalter gegen v550 und v551.
+
+| Vorschlag | Schalter | Likud Mitte über 72 (2019a, 2019b, 2020, 2021, 2022, 2026) | Partei Bennett bei der ersten Wahl (Sitze, Mitte s0 / s100) | Band s0 / s100 | Absurdes s0 / s100 |
+| --- | --- | --- | --- | --- | --- |
+| Standard (v550, v551) | | 25, 20, 22, 24, 23, 19,5 | 9 / 8 | 11 / 10 | 1 / 1 |
+| 343 Neuheit nach dem Gesicht (v554, v555) | KT_AN=neuheit_gesicht | 24, 21,5, 21, 23,5, 20,5, 20 | 6 / 6 | 13 / 12 | 1 / 0 |
+| 339 Treue beim Programmwechsel (v556, v557) | KT_AN=treue_programm | 25, 20, 22, 24, 23, 20 | 9 / 8 | 11 / 9 | 1 / 0 |
+| 341 Neuheit bei Abspaltung halb (v558, v559) | KT_AN=neuheit_abspaltung | 24,5, 22, 21, 23, 23, 20 | 6 / 6 | 12 / 13 | 2 / 1 |
+| 346 ein Fall je Person (v552) | KT_AN=ein_fall | s0 wie Standard | 9 / | 11 / | 1 / |
+
+Gegenproben 339. Abspaltungen vom Likud bis 2026 gleich wie im Standard (s0 Läufe mit 4, 4 und 5 Sitzen, Standard 4, 4 und 10, s100 in beiden 4, 5, 5, 12 und 14). Die beiden großen Abspaltungen mit 12 und 14 Sitzen kommen schon im Standard vor, nicht durch 339. Einzelne Austritte 8,9 und 9,9 je Lauf (Standard 8,9 und 10,1).
+
+Feste Tests auf dem neuen Standard, ein Gesamtlauf am Ende, alle 12 grün (test_abspaltung, test_groll_quelle, test_land, test_listen_2015, test_listen_frei, test_neue_rechte, test_regierung_2015, test_richtung, test_spiel_2015, test_verlauf_kurz, test_versagen, test_wahl_2015).
+
+Stand für den Großlauf. Commit bc676aa, ohne Schalter. Dauer je Lauf etwa 38 s auf der Uhr bei 2 Prozessen (36 Läufe in 1356 bis 1384 s), Rechenzeit je Lauf 69 bis 74 s, längster Lauf 103 s.
 
 ## Abschnitt Nachtrag 1 v2, Wahl des Regierungschefs im eigenen Lager
 
@@ -219,7 +266,14 @@ Zuordnung der Parteien zu den Lagern (Spuren n0 und n100, 24 Läufe, Lager gleic
 | Meretz | gegen 17 | gegen 22, mit 2 | gegen 10, mit 2 |
 | Tkuma, Otzma, Yachad, JH | mit | mit, selten gegen | mit, selten gegen |
 
-Nicht klar in einem Lager sind 2021 bis 2022 Kulanu, Partei Gantz und Yesh Atid, gelegentlich Awoda und Meretz mit dem Likud. Das kommt aus 203 und 206 (Partner einer Koalition gehören zum Lager ihres Regierungschefs, das Lager B führt die stärkste Liste außerhalb der Koalition). Echt stand YB ab 2019 gegen Netanyahu, im Spiel fast immer im Lager des Likud, weil die Positionen das so ergeben (198). Shas und UTJ bekommen kein Lager, weil sie als Klientelparteien keinen Ministerpräsidenten stellen, die arabischen Listen nicht, weil ihre Wähler zu beiden Führenden ein negatives Verhältnis haben (Doc). Messung ohne die Regeln 203 und 206 (ein Schalter, KT_AUS=lager_regierung, dann gelten nur die Positionen nach 198), v538 und v539. LAGER_ERGEBNIS
+Nicht klar in einem Lager sind 2021 bis 2022 Kulanu, Partei Gantz und Yesh Atid, gelegentlich Awoda und Meretz mit dem Likud. Das kommt aus 203 und 206 (Partner einer Koalition gehören zum Lager ihres Regierungschefs, das Lager B führt die stärkste Liste außerhalb der Koalition). Echt stand YB ab 2019 gegen Netanyahu, im Spiel fast immer im Lager des Likud, weil die Positionen das so ergeben (198). Shas und UTJ bekommen kein Lager, weil sie als Klientelparteien keinen Ministerpräsidenten stellen, die arabischen Listen nicht, weil ihre Wähler zu beiden Führenden ein negatives Verhältnis haben (Doc). Messung ohne die Regeln 203 und 206 (ein Schalter, KT_AUS=lager_regierung, dann gelten nur die Positionen nach 198), v538 und v539.
+
+| Likud Mitte über 72 | 2019a | 2019b | 2020 | 2021 | 2022 | 2026 |
+| --- | --- | --- | --- | --- | --- | --- |
+| mit 203 und 206 (v530, v531) | 27,5 | 22,5 | 21 | 20,5 | 21,5 | 21 |
+| ohne 203 und 206 (v538, v539) | 28 | 23 | 24 | 24 | 24 | 19 |
+
+Ohne die Regeln der Koalition hat der Likud 2020 bis 2022 etwa 3 Sitze mehr. Band 12 und 12, Absurdes 2 und 2 von 10, Startwahl gleich (58 von 72). Die Regeln sind von dir entschieden und bleiben. Den Fall der großen Koalition berichtigt 345 (Abschnitt Nachtrag 2), welcher Teil der 3 Sitze aus anderen Fällen kommt, ist nicht zerlegt.
 
 Gegenproben.
 
@@ -237,10 +291,10 @@ Das Doc bindet den Neuheitsbonus (183) an Bekanntheit und Ansehen des Spitzenkan
 
 | Vorschlag | Regel | Messung |
 | --- | --- | --- |
-| 341 | Abspaltungen bekommen den halben Bonus (KT_AN=neuheit_abspaltung) | v536 und v537 |
-| 343 | ein Gründer, der schon in einer Partei war, bekommt den halben Bonus (KT_AN=neuheit_gesicht), ein neues Gesicht den vollen | v532 und v533 |
+| 341 | Abspaltungen bekommen den halben Bonus (KT_AN=neuheit_abspaltung) | v558 und v559 (gegen v550 und v551) |
+| 343 | ein Gründer, der schon in einer Partei war, bekommt den halben Bonus (KT_AN=neuheit_gesicht), ein neues Gesicht den vollen | v554 und v555 (gegen v550 und v551) |
 
-NEUHEIT_ERGEBNIS
+Gemessen gegen den neuen Standard, Abschnitt 6. Beide drücken die Partei Bennett bei ihrer ersten Wahl auf 6 Sitze (Standard 8 bis 9, Prüfpunkt im Doc etwa 3 %, echt die Neue Rechte im April 2019 mit 3,2 % unter der Hürde). Eine Bindung des Bonus an neue Gesichter kennt das Doc nicht, 343 wäre eine neue Regel, 341 ebenso. Nach der Auswertung je Startwert hat der Likud mit 341 in 11 von 12 Wahlen etwas mehr Sitze als im Standard (0,3 bis 2,6), mit 343 gemischt, das Band ist bei beiden um 1 bis 3 Werte schlechter. Vorschlag 341, er hilft dem Likud mehr und trifft nur Abspaltungen (Frage FBS).
 
 ## Abschnitt Nachtrag 2, Eignung nach dem Doc (344) und Lager bei einer großen Koalition (345)
 
@@ -331,5 +385,16 @@ Chance des Likud im eigenen Lager und Kanal Amt (Zerlegung wie im Nachtrag 1, 16
 | 2022 | 0,80 | 0,44 | −2,3 | −5,0 | −3,2 |
 | 2023 bis 2026 | 0,56 | 0,43 | −4,0 | −5,2 | −2,3 |
 
-Die Eignung ist an der Startwahl jetzt richtig verteilt, danach fällt Netanyahus Ansehen aber durch Verfahren und Umfragen (1 b), und Bennett oder Lieberman ziehen im eigenen Lager bei der Eignung an ihm vorbei (Spuren Lauf 0 2016, Lauf 1 2019, Lauf 3 2016 bis 2019). Die Chance des Likud im eigenen Lager fällt deshalb stärker als vorher. Dafür kostet die Laune weniger (Abschnitt 2 d). Der Hebel für den Likud liegt damit bei 1 b, gemessen mit dem Vorschlag „ein Fall je Person“ (346, v552 und v553, Abschnitt 6).
+Die Eignung ist an der Startwahl jetzt richtig verteilt, danach fällt Netanyahus Ansehen aber durch Verfahren und Umfragen (1 b), und Bennett oder Lieberman ziehen im eigenen Lager bei der Eignung an ihm vorbei (Spuren Lauf 0 2016, Lauf 1 2019, Lauf 3 2016 bis 2019). Die Chance des Likud im eigenen Lager fällt deshalb stärker als vorher. Dafür kostet die Laune weniger (Abschnitt 2 d). Der Hebel für den Likud liegt damit bei 1 b.
 
+Vorschlag „ein Fall je Person“ (346, KT_AN=ein_fall) gemessen mit v552 gegen v550. Ergebnis ohne Wirkung, die Mitte des Likud ist in jeder Wahl gleich (21,4, 19,5, 19,2, 20,6, 21,0, 16,8), Band 11, Absurdes 1. Im neuen Standard kommt ein zweiter Fall fast immer erst, wenn der erste beendet ist (eingestellt oder entschieden), die Regel greift dann nicht. Zwei Anklagen bis 2022 gibt es in 1 von 72 Läufen. v553 habe ich deshalb abgebrochen. 346 empfehle ich nicht für den Standard.
+
+## Fragen an Pascal
+
+| Frage | Worum es im Spiel geht | Vorschlag |
+| --- | --- | --- |
+| FBP | Wenn der Likud nach einem Einbruch an der Hürde steht, kann er sich einer anderen Partei anschließen. Den Wert, eigenständig zu bleiben, rechnet das Spiel nur aus der Bindung der Wähler (10 plus 40 mal die stärkste Bindung). Mitglieder, Apparat und Geschichte einer großen Partei zählen nicht | Wert der Eigenständigkeit zusätzlich nach der Größe der Partei bei ihrer besten Wahl der letzten 10 Jahre (S), dann geht eine frühere Großpartei nicht in einer anderen auf |
+| FBQ | Die Startwerte des Ansehens kommen jetzt für acht Spitzenpolitiker aus echten Umfragen zur Eignung. Alle anderen Politiker haben noch die alten Werte nach Sympathie, für sie gibt es keine Umfrage | eine Regel nach Amt und Bilanz (S), etwa Minister oder früherer Generalstabschef höher, Verfahren vor 2015 niedriger, in einer eigenen Runde mit Startwahl und Gegenproben, nicht nebenbei |
+| FBR | Die Verfahren gegen Netanyahu kosten wie im Doc, aber jeder neue Fall kostet neu, und sein Ansehen fällt mit den Umfragen des Likud (Entscheidung H). Echt hielten ihn die Wähler rechts trotz Anklage für am besten geeignet | „Ein Fall je Person“ (346) ist gemessen und wirkt nicht. Vorschlag „Verfahren polarisieren“, der Stoß aus einem Verfahren gegen einen Chef wirkt in der Eignung bei den Wählern seiner Partei nur halb (das Doc misst das Ansehen bei diesen Wählern), als eigener Schritt mit Messung |
+| FBS | Eine neue Partei bekommt bei Wählern einen Neuheitsbonus nach Bekanntheit und Ansehen ihres Chefs. Die Partei Bennett holt so bei ihrer ersten Wahl 8 bis 9 Sitze, das Doc erwartet etwa 3 % | 341 in den Standard (Abspaltungen halber Bonus), Partei Bennett dann 6 Sitze, Likud etwas stärker. 343 (nach dem Gesicht) nicht |
+| FBT | Wechselt eine Partei ihre Haltung, grollen die Gruppen ihrer Mitglieder. Mit 339 grollt weniger, wer hinter einem treuen Chef steht | 339 in den Standard, er wirkt kaum (Likud und Abspaltungen wie im Standard), folgt aber derselben Treue wie im Streit um die Richtung (334) |

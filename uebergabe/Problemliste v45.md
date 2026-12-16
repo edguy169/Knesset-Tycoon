@@ -1,4 +1,6 @@
-# Problemliste v45 (15. Dezember 2026, Folgeauftrag zu Bericht v44, Fortschreibung von v44)
+# Problemliste v45 (15. und 16. Dezember 2026, Folgeauftrag zu Bericht v44 mit Nachtrag 1 v2 und Nachtrag 2, Fortschreibung von v44)
+
+Stand Bericht v45. Standard Commit bc676aa (331, 334 bis 338, 342, 344, 345), v550 und v551 je 11 und 10 Werte außerhalb des Bands, Absurdes 1 und 1 von 10, Startwahl über 72 ok (jede Liste auf einen Sitz 59 von 72), feste Tests alle grün. Neue Punkte 111 bis 120.
 
 Ausgang Standard v307 (Runde v31, 246 bis 250, 248 Aufstieg, Dauer 1085 s, feste Tests grün, 6 Werte außerhalb des Bands).
 
@@ -161,6 +163,6 @@ Stand Bericht v39 (Nachtrag 1 zu v37, nur Auswertung und Doc). Davor Stand Beric
 | 115 | Partei Bennett zu stark bei der ersten Wahl | 7 bis 10 %, 3 bis 5 Punkte aus dem Neuheitsbonus | Prüfpunkt im Doc etwa 3 % | Vorschläge 341 und 343 hinter Schalter |
 | 116 | Startwahl mit 342 | jede Liste auf einen Sitz 30 und 28 von 36 (vorher 31 und 30) | | Befund zu 107 |
 | 117 | Herkunft des Kanals Amt | kostet den Likud seit der Startwahl 2 bis 5 Punkte, weder Knappheit (342) noch Eignung (v540, v541) erklären es | | zerlegt (Bericht v45, Nachtrag Punkt 1). Chance und Kreis der Wähler wie 2015, derselbe Bonus wirkt auf kleinerem Grundanteil schwächer (−0,7 bis −2,4), dazu Zug der Partei Gantz (−0,6 bis −0,8). Folge der anderen Kanäle, nach dem Doc, erledigt |
-| 118 | Mehrere Verfahren gegen Netanyahu | jeder Fall kostet neu (Ermittlung −5, Anklage −10), zwei oder drei Ermittlungen bis 2022 in 15 von 72 Läufen, Lauf 0 im neuen Stand −30 | echt vier Akten, eine Anklage (November 2019) | nach dem Doc, Befund, Vorschlag „ein Fall je Person“ (Bericht v45, Nachtrag 2) |
+| 118 | Mehrere Verfahren gegen Netanyahu | jeder Fall kostet neu (Ermittlung −5, Anklage −10), zwei oder drei Ermittlungen bis 2022 in 15 von 72 Läufen, Lauf 0 im neuen Stand −30 | echt vier Akten, eine Anklage (November 2019) | nach dem Doc. Vorschlag „ein Fall je Person“ (346) gemessen, ohne Wirkung (zweite Fälle kommen nach dem Ende des ersten), nicht empfohlen. Offen bleibt Vorschlag „Verfahren polarisieren“ |
 | 119 | Ansehen folgt den Umfragen des Likud | Entscheidung H drückt bei fallendem Likud das Ansehen dauerhaft (Lauf 0 bis 2016 −6), damit sinkt die Eignung weiter | echt blieb Netanyahu im rechten Lager vorn | nach dem Doc, Befund, Vorschlag „Verfahren polarisieren“ |
 | 120 | Ansehen der Politiker ohne Umfragewert | nach Sympathie gesetzt wie vorher | Doc, Ansehen statt Sympathie | offen, Frage FBQ |
