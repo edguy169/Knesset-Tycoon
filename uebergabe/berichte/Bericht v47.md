@@ -165,3 +165,42 @@ Parteien mit wenig Bindung. Yesh Atid bleibt beweglich (Faktor 2, 2019a 20, 2019
 | Bindung mal 2, Sammlung im Lager Sitze hoch 5 | 3,04 |
 
 Befund. Die Bindung macht den Test nicht grün. Meretz verliert ohne Ausgangswert an die Arbeitspartei über den Bonus für das Amt, und zwar vor allem bei den Prinzipientreuen. Echt sind Meretz-Wähler ideologisch und wählen selten strategisch (2015 und April 2019 je knapp 4 %, obwohl die Union und Blau-Weiß um das Amt kämpften). Der Test wird über das Gewicht der Prinzipientreuen grün, gemessen in v616 und v618.
+
+## Nachtrag 2, Punkt 1. Die Treue gehört der Person (354, Entscheidung FCA)
+
+| Punkt | Umsetzung |
+| --- | --- |
+| Regel | wie von Pascal entschieden (doc_aenderungen 354), Messschalter KT_AUS=treue_person, im Standard |
+| Code | kern/treue.py (z_person, verloren, Abklingen ein Viertel auf 30 nach jeder Knessetwahl, kein Aufbewahren beim Wechsel nach verlorener Herausforderung), kern/politiker.py (Zuschlag in abstimmung, aussicht, vorsitzwahl, wer die Wahl des Vorsitzes verliert, verliert die Treue) |
+| Probe v591 Lauf 12 | vorher Regev gegen Netanyahu (nach Urteil und Begnadigung) 51 zu 49, Netanyahu tritt aus. Mit 354 Netanyahu mit Treue +14,1 als Person, gewinnt 54,8 zu 45,2 und führt den Likud wieder |
+| Messung | auf dem besten Stand aus 1 und 2 (Bindung mal 2, Bonus für das Amt bei Prinzipientreuen und Kompromisslosen 0,25), v624 und v625 mit Spur, folgt |
+
+## Nachtrag 2, Punkt 2. Blau-Weiß zerlegt
+
+### Vorab zur Messung
+
+„2019b“ und „2020“ im Zielrahmen sind feste Tage (17. September 2019 und 2. März 2020, tests/verlauf/lauf.py TAGE) mit der Umfrage an dem Tag. Zwischen den Wahlen zeigt sie die aufrichtige Wahl ohne Bonus für das Amt, gemeinsame Listen gibt es dann oft nicht (Gantz und Yesh Atid getrennt in 60 von 72 Läufen am 17. September 2019). Nur „2019a“ ist die erste Wahl 2019 im Spiel (gibt es keine, die Umfrage am 31. Dezember 2019). Im Spiel finden 2019 bis 2022 meist 2 bis 3 Wahlen statt (echt 5). Für Blau-Weiß und die zwei größten zählt deshalb unten jede echte Knessetwahl im Spiel von 2019 bis 2022 (bw2.py).
+
+### 2a Gantz und Yesh Atid an den Wahlen 2019 bis 2022 im Spiel
+
+| Variante | Wahlen | Gantz mit Yesh Atid | Sitze dann, Mitte (10 bis 90 %) | Gantz ohne Yesh Atid, Sitze | keine Liste Gantz | Yesh Atid ohne Gantz, Sitze | zwei größte, Mitte |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Standard v590/v591 | 186 | 110 | 24 (19 bis 29) | 64, 12 | 12 | 69, 8 | 50 |
+| Bindung mal 2 v608 | 83 | 54 | 21 (17 bis 24) | 23, 8 | 6 | 29, 8 | 51 |
+| Bindung mal 2,67 v610 | 75 | 38 | 19 (16 bis 23) | 17, 8 | 20 | 37, 11 | 53 |
+| β 2 v602 | 66 | 40 | 32 (23 bis 37) | 16, 6 | 10 | 21, 14 | 62 |
+| Bindung mal 2 mit β 2 v604 | 74 | 24 | 22 (8 bis 29) | 39, 7 | 11 | 49, 12 | 54 |
+| Bindung mal 2, Prinzipientreue 0,25 v616 | 110 | 66 | 22 (18 bis 25) | 43, 8 | 1 | 44, 10 | 49 |
+
+Nach den festen Tagen (bw.py, wie im Zielrahmen) liegt die gemeinsame Liste am 17. September 2019 in 0 bis 3 von 36 Läufen vor, am 2. März 2020 in 17 bis 26.
+
+### 2b Warum
+
+| Fall | Spur | Befund |
+| --- | --- | --- |
+| Liste bleibt aus (v608 Lauf 12, Wahl 4. November 2019, KT_DBG_LISTE) | Runde 1, Gantz bietet Yesh Atid die Liste mit Fraktion an. Summe für Gantz +55,7 (Spitze +44), für Yesh Atid −3,8 (Sitze +5,1, Spitze und Rang −8,9, Inhalte und Beziehung zählen gegen das Alleinbleiben nur als Kosten). Mit dem verdeckten Wert der Beziehung (Zufall, zweimal ±10 halbiert) liegt Yesh Atid unter 0, die Zugeständnisse (Plätze, Spitze, Rotation an der Spitze, Zusage) schließen die Lücke hier nicht. Danach gilt die Liste als versucht (177) | kein Fehler im Code. Wo die Liste steht, hat Gantz Yesh Atid meist die Rotation an der Spitze gegeben (in listen_zug 1 bis 9 Mal je Variante als Zugeständnis vermerkt, wie echt Gantz und Lapid) |
+| Liste steht und bleibt klein | Die Liste zählt je Wähler mit ihrer besten Partei (kern/modell.py, Liste gleich beste Partei der Liste), die Bindung an Yesh Atid wirkt also auf der Liste, wie es das Doc verlangt. Startbindung im Säkularen Zentrum, Friedenslager Arbeitspartei 1,0, Yesh Atid 0,01 bis 0,17, Liberale Mitte Arbeitspartei 0,03 bis 0,46, Yesh Atid 0,25, Säkulare Peripherie Arbeitspartei 1,0 (Tauben), Yesh Atid höchstens 0,25 | Yesh Atid hat nach der Altersregel der Startbindung (eine Wahl vor 2015, höchstens 1 − 0,75 = 0,25 der Obergrenze) kaum Stammwähler, die Arbeitspartei als Hauptpartei die volle Obergrenze. Stärkere Bindung hält deshalb Arbeitspartei und Meretz, nicht Blau-Weiß. Blau-Weiß mit Yesh Atid ist etwa Yesh Atid allein plus Gantz allein, ohne Zuwachs aus der Sammlung |
+
+### 2c Frage FCB (gestellt 00:50)
+
+Mit stärkerer Bindung verlieren neue Parteien gegen die alten, weil der Neuheitsbonus (höchstens 1,0) gleich bleibt, die Bindung aber von höchstens 0,9 auf 1,8 steigt. Vorschlag. Der Neuheitsbonus wächst mit demselben Faktor (355, KT_AN=neuheit_faktor, S). Gemessen v626 und v627, folgt.
