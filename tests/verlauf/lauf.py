@@ -405,6 +405,7 @@ def main(sw):
     res["verhindern_log"] = getattr(s, "verhindern_log", []); res["verhindern_blockaden"] = getattr(s, "verhindern_blockaden", [])   # 316
     res["ziel_chef"] = [(str(d), x) for d, x in s.chronik if "(Entscheidung des Chefs)" in x]   # 315
     res["neu_sog_log"] = list(getattr(W, "NEU_SOG_LOG", []))   # Nachtrag 1 zu v45, 350, nur Messung
+    res["vorsitz_spur"] = getattr(s, "vorsitz_spur", [])   # FBU, nur mit KT_SPUR_VORSITZ
     _np = {}
     for d_, sz in s.umfragen:
         for L_, k_ in sz.items():

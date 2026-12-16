@@ -809,6 +809,24 @@ def vorsitzwahl(s, partei, kand, rnd, amt=None):
         if "umfrage_bilanz" not in W._os_aus():
             from . import beliebtheit as _BLv; bil -= min(15.0, _BLv.umfrage_verlust(s, partei))
     _hoch = amt is not None and "rueckhalt" not in _AUS and rueckhalt(amt) >= RUECKHALT_HOCH   # 199, Herkunft zählt nicht gegen ihn
+    _spur = _os_.environ.get("KT_SPUR_VORSITZ") and amt is not None   # nur Messung (FBU, Folgeauftrag zu v46), Bestandteile der Zustimmung
+    def _teile(p, m, an):
+        """Bestandteile der Zustimmung wie in zustimmung, nur für die Spur."""
+        bel_ = rueckhalt(p); ans_ = 50 + (bel_ - 50) * p["bek"] / 100 if "ansehen_bek" not in W._os_aus() else bel_
+        hk_ = 0.0 if (p is not amt and _hoch) else (1.0 if "herkunft_halb" in W._os_aus() else 0.5)
+        t = {"wert": (p["bek"] + 3 * ans_) * 5 / 4 / 5, "milieu": hk_ * (20 if p["milieu"] == m else 0), "anteil": hk_ * (10 if ANT_KURZ.get(p["anteil"]) == an else 0),
+             "naehe": naehe_gruppe(p, m, partei)}
+        if p is amt: t.update(groll=-s.gruppen_groll.get((f, m, an), 0.0) / 2, bilanz=bil, mp=mp, treue=_TR.z(s, partei))
+        else: t["stripp"] = 10.0 if p["typ"] == "Strippenzieher" else 0.0
+        return t
+    if _spur:
+        _gs = sum(w for _, _, w in grs) or 1.0; _sp = {}
+        for p in kand:
+            acc = {}
+            for m, an, w in grs:
+                for k, v in _teile(p, m, an).items(): acc[k] = acc.get(k, 0.0) + w * v / _gs
+            _sp[p["name"]] = {k: round(v, 1) for k, v in acc.items()}
+        s.__dict__.setdefault("vorsitz_spur", []).append((s.datum.isoformat(), partei, amt["name"], _sp))
     def runde(feld):
         st = {p["name"]: 0.0 for p in feld}; ges = 0.0
         for m, an, w in grs:
