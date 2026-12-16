@@ -91,9 +91,24 @@ Likud-Liste am Wahltag, Punkte, die er zurückbekäme, wenn der Kanal auf dem St
 | Gemeinsame Listen, Anschlüsse | Kulanu bleibt bestehen, ohne Bonus für die Parteien von 2015 (183), Vorschlag DJ von Pascal am 8. Dezember abgelehnt | keine Änderung |
 | Neue Parteien | Partei Bennett holt bei ihrer ersten Wahl 7 bis 10 % (Prüfpunkt im Doc etwa 3 %), davon 3 bis 5 Punkte aus dem Neuheitsbonus. 183 bindet den Bonus an Bekanntheit und Ansehen und schließt Abspaltungen ausdrücklich ein, ein Begriff „neues Gesicht“ fehlt im Doc | Vorschläge 341 und 343 hinter Schalter, Abschnitt Nachtrag |
 | Wahl des Regierungschefs, Knappheit | Abweichung, die Knappheit galt zwischen den Lagern als Summe | berichtigt (342), Abschnitt Nachtrag |
-| Wahl des Regierungschefs, Eignung (147) | Netanyahu hat zu wenig Eignung. Eine andere Partei liegt im Lager des Likud in 10 von 26 Wahlen 2016 bis 2019 bei der Eignung vor ihm. Ansehen im Spiel 2019 Netanyahu 58, Bennett 57, Kahlon 55, Gantz 65 bis 72, ab 2020 Netanyahu 49 bis 54 und damit fast ohne Eignung (bel_spur.py, Lauf 3). Echt hielten ihn 2015 34 % der jüdischen Befragten für am besten geeignet, Bennett 10,5 %, Lieberman 5,3 %, Kahlon 4,2 % (IDI), 2017 noch 26 % gegen je 8 % für Bennett und Kahlon (Maariv). Das Doc schreibt selbst, die Werte der Beliebtheit seien noch nach Sympathie gesetzt und würden im Verlaufstest neu gesetzt (Startbild). Die Chance des Likud im eigenen Lager liegt so 2016 bis 2019 bei 0,70, 2020 bis 2021 bei 0,50, 2022 bei 0,55 (amt_chance.py) | Befund. Ohne Eignung (v540, v541) verliert der Likud seit der Startwahl fast gleich viel, sie ist nicht der Hebel. Frage FBP (Startwerte des Ansehens nach den Umfragen setzen) |
-| Lager (198, 203, 206) | 2022 entstehen seltsame Lager, etwa Likud mit Awoda und Yesh Atid gegen Sa'ar, YB und das JH-Lager (Lauf 3), weil 206 das Lager B von der stärksten Liste außerhalb der Koalition des Ministerpräsidenten führen lässt | Messung ohne 203 und 206 (KT_AUS=lager_regierung) v538 und v539, Frage FBQ |
+| Wahl des Regierungschefs, Eignung (147) | Netanyahu hat zu wenig Eignung. Eine andere Partei liegt im Lager des Likud in 10 von 26 Wahlen 2016 bis 2019 bei der Eignung vor ihm. Ansehen im Spiel 2019 Netanyahu 58, Bennett 57, Kahlon 55, Gantz 65 bis 72, ab 2020 Netanyahu 49 bis 54 und damit fast ohne Eignung (bel_spur.py, Lauf 3). Echt hielten ihn 2015 34 % der jüdischen Befragten für am besten geeignet, Bennett 10,5 %, Lieberman 5,3 %, Kahlon 4,2 % (IDI), 2017 noch 26 % gegen je 8 % für Bennett und Kahlon (Maariv). Das Doc schreibt selbst, die Werte der Beliebtheit seien noch nach Sympathie gesetzt und würden im Verlaufstest neu gesetzt (Startbild). Die Chance des Likud im eigenen Lager liegt so 2016 bis 2019 bei 0,70, 2020 bis 2021 bei 0,50, 2022 bei 0,55 (amt_chance.py) | Befund. Ohne Eignung (v540, v541) verliert der Likud seit der Startwahl fast gleich viel, sie ist nicht der Hebel. Von Pascal entschieden, Startwerte aus der Eignung (344, Abschnitt Nachtrag 2) |
+| Lager (198, 203, 206) | 2022 entstehen seltsame Lager, etwa Likud mit Awoda und Yesh Atid gegen Sa'ar, YB und das JH-Lager (Lauf 3), weil 206 das Lager B von der stärksten Liste außerhalb der Koalition des Ministerpräsidenten führen lässt | Von Pascal entschieden, große Koalition (345, Abschnitt Nachtrag 2), Vergleich ohne 203 und 206 v538 und v539 |
 | Verschwendete rechte Stimmen | Rechte Listen unter der Hürde 2019a 0,2 % gegen echt etwa 6 % | Befund, Problemliste 113 |
+
+### 2d, wohin die Sitze gehen (vorher und nachher)
+
+Vorher ist der Stand nach Schritt 1 (v520, v521), Mitte der neue Standard nach den Punkten 1 bis 5 und Nachtrag 1 (v530, v531), nachher der Standard mit Nachtrag 2 (v550, v551, Kanäle 24 Läufe). Sitze Mitte über 72 Läufe, Milieu und Kanal in Punkten der Stimmen.
+
+| Wahl | Likud echt | vorher | Mitte | nachher | wohin (nachher, Sitze gegen echt) | Milieu (nachher, Punkte seit der Startwahl) | Kanal (nachher, Punkte) |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 2019a | 35 | 25 | 27,5 | 25 | Lager JH +9, Links +6, Kulanu +3, Arabisch +4, Mitte −11 | Traditionelle −1,0, Russischsprachige −1,0, säkulares Zentrum −1,3, säkulare Peripherie +1,1 | Amt 3,4, neue Parteien 2,0, Kandidaten 1,0, Laune 0,9, Regionen 0,7, Bindung 0,7 |
+| 2019b | 32 | 23 | 22,5 | 20 | Kulanu +7, Lager JH +6, Links +6, Mitte −9 | wie 2019 | wie 2019 |
+| 2020 | 36 | 20,5 | 21 | 22 | Lager JH +9, Links +11, Kulanu +8, Mitte −12,5 | Traditionelle −2,5, Russischsprachige −1,0, säkulares Zentrum −0,9 | Amt 3,8, neue Parteien 2,3, Laune 1,1, Bindung 1,1 |
+| 2021 | 30 | 20 | 20,5 | 24 | Kulanu +10, Links +5, Likud-Abspaltungen −6, YB −7 (auf gemeinsamen Listen) | Traditionelle −2,1, Russischsprachige −0,7 | Amt 4,1, Laune 2,6, neue Parteien 2,4, Bindung 1,3 |
+| 2022 | 32 | 18 | 21,5 | 23 | Links +15, Kulanu +10, Lager JH +3, Mitte −13 | Traditionelle −4,0 (an Haredim, JH-Lager, Likud-Abspaltungen) | Amt 5,0, neue Parteien 2,1, Laune 1,5, Bindung 1,4 |
+| 2026 | 27 | 18,5 | 21 | 19,5 | | Traditionelle −4,5, Russischsprachige −1,3 (2023 bis 2026) | Amt 5,2, neue Parteien 2,6, Bindung 2,3, Laune 1,7 |
+
+In Worten. Das rechte Lager hat zusammen etwa seine echten Sitze, der Likud verliert innerhalb des Lagers an Kulanu (bleibt bestehen) und das JH-Lager (Partei Bennett mit großem Neuheitsbonus). Nach Milieus kommen die Verluste vor allem bei den Traditionellen (an Haredim, Mitte und JH-Lager) und den Russischsprachigen. Nach Kanälen wiegt seit Nachtrag 2 das Amt am meisten (die Chance des Likud im eigenen Lager fällt mit Netanyahus Ansehen), dann die neuen Parteien. Die Laune kostet weniger als vorher.
 
 ## Abschnitt 3, Treue beim Programmwechsel (339)
 
@@ -226,3 +241,95 @@ Das Doc bindet den Neuheitsbonus (183) an Bekanntheit und Ansehen des Spitzenkan
 | 343 | ein Gründer, der schon in einer Partei war, bekommt den halben Bonus (KT_AN=neuheit_gesicht), ein neues Gesicht den vollen | v532 und v533 |
 
 NEUHEIT_ERGEBNIS
+
+## Abschnitt Nachtrag 2, Eignung nach dem Doc (344) und Lager bei einer großen Koalition (345)
+
+### Punkt 1 a, Startwerte des Ansehens aus der Eignung
+
+Rechnung. Nach 147 ist die Eignung Bekanntheit mal Rampe des Ansehens mal Anteil der Wähler, für die die Partei in Frage kommt, geteilt im Lager nach dem Quadrat. Die Umfrageanteile stehen also im Verhältnis der Quadrate der Eignung. Den Maßstab gibt die feste Eignung der Antwort „keiner“ (0,1), sie steht für den Rest der Umfrage von 19 %. Anteil der Wähler, für die die Partei in Frage kommt, gemessen an der Startwahl (eignung_start.py).
+
+| Politiker | Umfrage IDI Januar 2015 | Bekanntheit | Kreis der Wähler | Ansehen vorher | Ansehen neu |
+| --- | --- | --- | --- | --- | --- |
+| Netanyahu | 34,4 % | 100 | 0,81 | 60 | 57 |
+| Herzog | 17,7 % | 85 | 0,67 | 45 | 57 |
+| Bennett | 10,5 % | 90 | 0,53 | 60 | 55 |
+| Livni | 6,3 % | 90 | 0,67 | 45 | 50 |
+| Lieberman | 5,3 % | 95 | 0,53 | 50 (Ruhewert 65) | 51 (Ruhewert 65) |
+| Kahlon | 4,2 % | 80 | 0,79 | 55 | 47 |
+| Lapid | 2,6 % | 95 | 0,69 | 45 (Ruhewert 60) | 46 (Ruhewert 60) |
+| Sa'ar | Kanal 10, 13 % neben Netanyahu 23 % | 80 | 0,81 | 55 | 56 |
+
+Quellen. IDI, Presseerklärung 12774 (Januar 2015, jüdische Befragte, „Best Suited to Be PM“), Times of Israel „In poll, Herzog only 1% behind Netanyahu as preferred PM“ (Kanal 10, Januar 2015, mit Sa'ar), zur Prüfung 2017 Jerusalem Post 500284 (Panels für Maariv, Netanyahu 26 %, Lapid 14 %, Gabbay 12 %, Bennett und Kahlon je 8 %, Lieberman 3 %, keiner 19 %) und Jerusalem Post 485079 (März 2017, Netanyahu 26 %, Lapid 15 %, Herzog 6 %, Bennett 5 %, Kahlon 4 %).
+
+Politiker ohne Umfragewert behalten ihre Werte (S). Für sie gibt es keine Zahl, an der sich die Eignung festmachen ließe, und die Rückrechnung über eine geringe Bekanntheit hebt Unbekannte hoch (Marzel mit Bekanntheit 35 käme bei 1 % Umfrage auf 55). Vorschlag als Frage FBQ. Der Wahltag ist neu geeicht (eich_wahltag.py, 3 Runden, Likud 23,87 % gegen echt 23,76 %, UTJ bleibt wie bisher 0,1 darunter), die Ausgangswerte eicht das Spiel beim Laden selbst.
+
+### Punkt 1 b, Verfahren und Ansehen Netanyahus
+
+| Quelle (Lauf 0 / Lauf 3, neuer Stand, Summe bis Ende 2022) | Lauf 0 | Lauf 3 |
+| --- | --- | --- |
+| Verfahren (Ermittlung −5, Anklage −10, je Fall, wie im Doc) | −30 (zwei Fälle) | −15 (ein Fall) |
+| Umfragen in den Ruhewert (Entscheidung H, 0,5 je Sitz, höchstens 3 je Termin) | −4,9 | +11,4 |
+| Wahlergebnis gegen Erwartung | +4 | −2 |
+| Rückkehr zum Ruhewert und Woche | +16,1 | +12,6 |
+| Ansehen Ende 2016 / 2018 / 2020 / 2022 | 48 / 42 / 47 / 42 | 48 / 50 / 56 / 64 |
+
+Die Stöße aus den Verfahren entsprechen dem Doc (Ermittlung −5, Anklage −10, je ein Viertel in den Ruhewert). Über dem Doc liegt nichts. Zwei Dinge treiben den Wert unter das echte Bild. Erstens bekommt Netanyahu in einem Teil der Läufe mehr als einen Fall (v530 und v531 bis 2022, zwei oder drei Ermittlungen in 15 von 72 Läufen, zwei Anklagen in 1, Lauf 0 im neuen Stand mit zwei Fällen), jeder Fall kostet neu. Echt gab es 2016 bis 2019 vier Akten und eine Anklage im November 2019. Zweitens zieht der Verlust des Likud in den Umfragen das Ansehen über Entscheidung H dauerhaft nach unten (Lauf 0 bis Ende 2016 −6). Echt hielten ihn auch nach der Anklage die meisten im rechten Lager für am besten geeignet.
+
+| Vorschlag (Befund, nicht gebaut) | Regel |
+| --- | --- |
+| ein Fall je Person | Läuft gegen einen Politiker schon ein Verfahren, wird eine neue Ermittlung Teil desselben Falls, ohne neuen Stoß (echt vier Akten, eine Anklage) |
+| Verfahren polarisieren | Der Stoß aus einem Verfahren gegen einen Chef wirkt bei den Wählern, für die seine Partei in Frage kommt, nur zur Hälfte (Doc misst das Ansehen bei diesen Wählern, nach dem Vorbild von 230, Regieren polarisiert) |
+
+### Punkt 2, Lager bei einer großen Koalition
+
+Kritik am Wortlaut. „Regiert der Ministerpräsident mit einer Partei, deren Positionen ihm fern stehen (Abstand ab 0,1), führt die stärkste solche Partei das andere Lager“ trifft schon die Koalition von 2015. Abstand zum Likud an der Startwahl Kulanu 0,160, Yisrael Beiteinu 0,163, Shas 0,226, Jüdisches Heim 0,031. Kulanu hätte von 2015 an das Lager gegen Netanyahu geführt (Gegenprobe unten). Nach den Positionen steht Gantz dem Likud so nah wie Kulanu (206), was die beiden trennt, ist, dass Gantz bei der Wahl das andere Lager führte.
+
+Gebaut (345, Standard). Sitzen beide Führenden der letzten Knessetwahl in der Koalition (große Koalition), führt der Führende des anderen Lagers dieses weiter. Die übrigen nach 203 und den Positionen, wer mit beiden regiert, nach den Positionen. Sonst 206 wie bisher. Gilt bei den Wählern, beim Ereignis Listen und in der Regierungsbildung. Dein Wortlaut liegt als Messschalter KT_AN=lager_gk_abstand bereit, 345 ganz aus mit KT_AUS=lager_grosse_koalition.
+
+Gegenproben mit festem Feld (gk_probe.py, Sitze wie 2020, Union an Stelle von Gantz).
+
+| Fall | 206 bisher | 345 neu | Wortlaut |
+| --- | --- | --- | --- |
+| 2015, Likud mit Kulanu, JH, Shas, UTJ | Likud gegen Union, Kulanu bei Likud | gleich | Kulanu führt das andere Lager |
+| große Koalition Likud mit Union, Awoda mit beiden | Yesh Atid führt, Union im Lager des Likud, Kulanu im anderen | Union führt, Yesh Atid und Meretz dort, Kulanu bei Likud | wie neu |
+| Likud mit Union, Union führte bei der Wahl nicht | Yesh Atid führt, Union beim Likud | gleich (keine große Koalition nach der Regel) | Union führt |
+| Likud mit Yesh Atid, Union führte bei der Wahl | Union führt, Yesh Atid beim Likud | gleich | Yesh Atid führt, Kulanu im anderen Lager |
+
+### Punkt 3, Messung (neuer Standard v550 und v551 gegen v530 und v531)
+
+| Wert | v530 / v531 | v550 / v551 |
+| --- | --- | --- |
+| Band außerhalb | 14 / 11 | 11 / 10 |
+| Absurdes (von 10) | 3 / 2 | 1 / 1 (v550 Netanyahu verlässt den Likud, Lauf 35, 2025, v551 Likud geht auf, Lauf 9, 2025) |
+| Startwahl über 72, Block | 10 % 61, 90 % 62, ok | 10 % 60, 90 % 62, ok |
+| Startwahl, jede Liste auf einen Sitz | 58 von 72 | 59 von 72 (Anspruch 60) |
+| Netanyahu verlässt den Likud | 1 / 1 | 1 / 0 |
+| Herausforderungen im Likud (gewonnen) | 28 (15) / 32 (8) | 45 (18) / 42 (8) |
+| Chefwechsel je Lauf, alle / Likud | 10,2 und 1,0 / 10,2 und 0,7 | 12,1 und 1,3 / 10,9 und 0,9 |
+| Austritte, Wechsel, Abspaltungen je Lauf | 7,1, 5,9, 1,8 / 8,6, 6,7, 2,8 | 8,9, 7,2, 2,1 / 10,1, 8,4, 2,6 |
+
+Likud, Mitte über 72 Läufe, Sitze.
+
+| Wahl | echt | v530 und v531 | v550 und v551 |
+| --- | --- | --- | --- |
+| 2015 | 30 | 30 | 30 |
+| 2019a | 35 | 27,5 | 25 |
+| 2019b | 32 | 22,5 | 20 |
+| 2020 | 36 | 21 | 22 |
+| 2021 | 30 | 20,5 | 24 |
+| 2022 | 32 | 21,5 | 23 |
+| 2026 | 27 | 21 | 19,5 |
+
+Gegenprobe Beliebtheit (1 d). Mit dem niedrigeren Ansehen Netanyahus (57 statt 60, Sa'ar 56) fordern ihn mehr heraus (45 und 42 statt 28 und 32), gewonnen wird kaum öfter. Austritte und Wechsel steigen leicht. Shas, UTJ und das JH-Lager bleiben wie vorher (UTJ 6 statt 7 bis 8 wie schon vorher).
+
+Chance des Likud im eigenen Lager und Kanal Amt (Zerlegung wie im Nachtrag 1, 16 Läufe vorher, 24 Läufe neu).
+
+| Zeitraum | Chance vorher | Chance neu | Amt zusammen vorher | Amt zusammen neu | davon Chance und Knappheit neu |
+| --- | --- | --- | --- | --- | --- |
+| 2019 | 0,72 | 0,59 | −1,5 | −3,4 | −1,8 |
+| 2020 bis 2021 | 0,73 | 0,56 | −2,5 | −3,9 | −1,7 |
+| 2022 | 0,80 | 0,44 | −2,3 | −5,0 | −3,2 |
+| 2023 bis 2026 | 0,56 | 0,43 | −4,0 | −5,2 | −2,3 |
+
+Die Eignung ist an der Startwahl jetzt richtig verteilt, danach fällt Netanyahus Ansehen aber durch Verfahren und Umfragen (1 b), und Bennett oder Lieberman ziehen im eigenen Lager bei der Eignung an ihm vorbei (Spuren Lauf 0 2016, Lauf 1 2019, Lauf 3 2016 bis 2019). Die Chance des Likud im eigenen Lager fällt deshalb stärker als vorher. Dafür kostet die Laune weniger (Abschnitt 2 d). Der Hebel für den Likud liegt damit bei 1 b, gemessen mit dem Vorschlag „ein Fall je Person“ (346, v552 und v553, Abschnitt 6).
+

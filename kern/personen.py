@@ -93,7 +93,11 @@ def skandale(s, rnd):
             if rnd.random() < wochen_chance(ALTLAST_JAHR): p["altlast"] = False; p["altlast_verfahren"] = True; ermittlung(s, p, rnd)
             continue
         amt = 4 if MINISTER(p) else (2 if p.get("amt") == "Bürgermeister" else 1)
-        if rnd.random() < wochen_chance(0.005 * amt * r): ermittlung(s, p, rnd)
+        # 346 (Nachtrag 2 zu Folgeauftrag zu v44, Punkt 1 b, Vorschlag hinter Schalter KT_AN=ein_fall, Standard offen). Läuft gegen
+        # den Politiker schon ein Verfahren, wird eine neue Ermittlung Teil desselben Falls, ohne neuen Stoß (echt Netanyahu vier
+        # Akten 2016 bis 2019, eine Anklage im November 2019)
+        if rnd.random() < wochen_chance(0.005 * amt * r):
+            if not ("ein_fall" in _AN_P and any(v[0] == p["name"] for v in s.verfahren)): ermittlung(s, p, rnd)
     # Verfahren weiterführen
     for v in list(s.verfahren):
         p = next((x for x in s.politiker if x["name"] == v[0]), None)
