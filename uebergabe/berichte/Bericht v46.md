@@ -185,3 +185,64 @@ Wohin die Stimmen gehen (Änderung seit der Startwahl je Milieu, Punkte der Stim
 | 2023 bis 2026 | Likud −3,7, Links −1,9, Lager JH +2,2 | YB −1,6, Likud −1,4 | Links −4,3, Mitte +3,0 | YB −0,8, Likud +0,8 |
 
 Befund. Die Berichtigung 349 und der Standard 339/347 ändern Band und Likud kaum, der Absturz bleibt (43 von 72). 349 ist trotzdem richtig (nach dem Doc). Der Likud verliert seit der Startwahl vor allem bei den Traditionellen und Russischsprachigen, wachsend über die Zeit, dorthin gehen Abspaltungen, Lager JH und Haredim. Im Säkularen Zentrum wandert Links zur Mitte. Die Dauer je Lauf steigt um rund 5 s (v571 gegen v551), Ursache nicht zerlegt (349 zieht je Abspaltung mehr Zellen, lauf.py schreibt mehr).
+
+## Nachtrag 1, neue Parteien ziehen Enttäuschte (350)
+
+### Bau
+
+| Punkt | Umsetzung |
+| --- | --- |
+| Schalter | KT_AN=neuheit_unmut, Werte S, doc_aenderungen 350 |
+| a Sog je Gruppe | Bonus wie bisher (Bekanntheit und Ansehen des Gründers), je Gruppe mal min(1, Unzufriedenheit / 0,5) mal (1 − Bindung). Unzufriedenheit ist der negative Teil der vorhandenen Laune (ZUSATZ) gegenüber den Parteien, die die Gruppe heute wählt, mit ihrem Anteil gewichtet. Keine neue Laune |
+| b Bleiben | nur über Laune und Bindung, nichts Neues |
+| c Abfall | die Hälfte ist früher Hype mit 6 Wochen Halbwertszeit (aus New Hope, 15 bis 21 auf 6 Sitze in 13 Wochen), die andere Hälfte klingt wie jeder Ausgangswert ab (ein Jahr). Heute klingt der ganze Bonus mit sechs Monaten ab (nicht drei) |
+| d Geltung | jede neue Partei, auch Abspaltungen, Spieler und Proben, Parteien zum Start nichts |
+| Fehler im Code | zwei, beide behoben (Faktor 1 nach Zehut, Faktor 0 bei zweiter Gründung in derselben Woche). v572 und v580 nur Auskunft, gültig v582 und v583 |
+
+### Messung, v582 (Startwert 0) und v583 (100) gegen den neuen Standard v570 und v571
+
+| Wert | Standard | 350 | echt |
+| --- | --- | --- | --- |
+| nicht im Band | 12 / 13 | 12 / 13 | |
+| Prüfpunkte rot | Mittepartei über 30, Wahlen 2019 bis 2022 (v570), Startblock 63 (v571) | Mittepartei über 30 (1 von 36 in v583), Startblock 63 (v583), Likud geht auf (v583 Lauf 20, 10. November 2025) | |
+| Likud unter 12 Sitzen mindestens einmal | 43 von 72 | 39 von 72 | nie |
+| Likud 10 % / Mitte 2019a | 17,9 / 22,0 und 16,0 / 21,0 | 15,5 / 24,0 und 18,5 / 24,0 | 35 |
+| 2020 | 13,5 / 19,5 und 13,0 / 19,8 | 13,5 / 19,5 und 14,5 / 20,0 | 36 |
+| 2022 | 11,0 / 19,3 und 9,5 / 19,3 | 13,0 / 21,0 und 9,0 / 19,0 | 32 |
+| Summe der zwei größten 2019a / 2019b / 2020 / 2021 / 2022 | 47 / 40 / 41 / 42 / 41,5 | 46 / 39 / 39 / 40 / 39 | 70 / 65 / 69 / 47 / 56 |
+| Partei Gantz (Liste) 2019a / 2019b / 2020 | 24 / 18 / 19 | 21 / 10 / 18 | 35 / 33 / 33 |
+| Partei Bennett (Liste) 2019a / 2022 | 6 / 10 | 8 / 10 | 0 / 7 |
+| Kulanu 2019a / 2019b / 2020 / 2022 | 7 / 6 / 9 / 9 | 7 / 7 / 8 / 11 | 4 / im Likud |
+| Startwahl | Block 60 bis 63, jede Liste 59 von 72 | gleich | |
+| Likud nach dem ersten Chefwechsel (davor / danach) | 25,5 / 23,5 | 26 / 27,5 (44 Fälle, unter 12 danach 4) | |
+
+Je neuer Partei, nur Fälle, in denen sie allein antritt (Spitze der Umfragen in den ersten 13 Wochen, Sitze an der ersten Wahl), Standard gegen 350, je 72 Läufe
+
+| Partei | Standard Spitze / Wahl / bleibt | 350 Spitze / Wahl / bleibt | echt |
+| --- | --- | --- | --- |
+| Partei Bennett | 10,3 / 5,5 / 53 % (41 Fälle) | 4,8 / 2,0 / 41 % (30) | 6 bis 14 / 0 (3,2 %) |
+| Partei Sa'ar | 10,6 / 1,3 / 13 % (9) | 7,4 / 1,3 / 18 % (10) | 15 bis 21 / 6 |
+| Partei Gantz | 22,0 / 6,7 / 30 % (42) | 13,0 / 2,6 / 20 % (59) | allein 13 (Kan und Kanal 12, 17. Januar 2019), nach der ersten Rede 21 bis 24 (Ende Januar), dann Bündnis mit Yesh Atid (Israel Hayom, Times of Israel) |
+| Partei Regev | 15,7 / 3,7 / 23 % (3) | 13,5 / 4,5 / 33 % (8) | |
+| andere Gründungen | 4,4 / 1,4 / 32 % (104) | 2,8 / 0,7 / 26 % (162) | |
+
+Woher der Sog kommt (Faktor je Milieu, Mitte über alle Gründungen, 1 hieße voller Bonus wie bisher)
+
+| Partei | Säkulares Zentrum | Säkulare Peripherie | Traditionelle | Nationalreligiöse | Ultraorthodoxe | Russischsprachige | Arabische Bürger |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Partei Gantz | 0,24 | 0,27 | 0,09 | 0,21 | 0,15 | 0,11 | 0,01 |
+| Partei Bennett | 0,18 | 0,27 | 0,09 | 0,20 | 0,15 | 0,11 | 0,01 |
+| Partei Sa'ar | 0,30 | 0,25 | 0,28 | 0,15 | 0,18 | 0,13 | 0,01 |
+| Partei Regev | 0,32 | 0,22 | 0,28 | 0,24 | 0,23 | 0,12 | 0,01 |
+
+### Gegenproben
+
+| Probe | Ergebnis |
+| --- | --- |
+| Partei Bennett klein bei der ersten Wahl | ja. Allein Spitze 4,8, an der Wahl 2,0 Sitze, 2019b in 58 von 72 Läufen ohne Sitz (echt 3,2 %, kein Sitz). Der frühe Hype ist aber kleiner als echt (Spitze 5 statt 6 bis 14) |
+| Blau-Weiß 2019 groß | nein. Partei Gantz als Liste 2019a 21, 2019b 10 (Standard 24 und 18, echt 35 und 33). Der Sog trifft die Wähler von Yesh Atid und Awoda kaum, weil sie mit ihren Parteien nicht unzufrieden sind (Faktor 0,24). Echt kam Gantz über den Kandidaten und das Sammeln gegen Netanyahu, nicht über Enttäuschung |
+| Kulanu fällt bis 2019 | nein, unverändert (Kulanu ist Partei zum Start, 350 gilt nicht, Frage FBV) |
+| Likud-Abspaltung startet hoch und verliert im Wahlkampf | Richtung ja (Partei Sa'ar 7,4 auf 1,3), Höhe zu niedrig (echt 15 bis 21 auf 6) |
+| Startwahl über 72 | unverändert |
+
+Befund. 350 macht den Verlauf neuer Parteien in der Richtung richtig (früher Hype, Abfall bis zur Wahl), senkt aber die Höhe überall, auch dort, wo echt Neue groß wurden (Blau-Weiß, New Hope). Den Absturz des Likud heilt es nicht (39 statt 43 von 72, innerhalb des Rauschens). Der Likud verliert bei den Traditionellen auch mit 350 an das Lager JH und an Likud-Abspaltungen (2023 bis 2026 −3,6 Punkte). Die Ursache des Absturzes liegt damit nicht im Neuheitsbonus allein, sondern in Laune und Amt (Abschnitt 1 b). Zusätzlich gemessen wird die Variante mit voller Wirkung schon ab Unzufriedenheit 0,25 (v584, v585), Ergebnis in Abschnitt 5, Vorschläge.
