@@ -19,6 +19,17 @@ TAG = "spiel"
 if "A" in EXTRA: E["A"].update(EXTRA.pop("A"))
 setze_wbet(EXTRA.pop("wbet", {}))
 P = {k: v for k, v in E["P"].items() if k not in ("asc", "fix_B")}; P.update(EXTRA)
+# 352 (FBY, Folgeauftrag zu v46, Pascal 16. Dezember 2026). Gewicht der Bindung im Nutzen mal Faktor (S), Schalter KT_BIND_FAKTOR (Standard 1).
+# Im Spiel steht das Gewicht auf 0,9 (Eichung daten/final_v2.json), nicht auf 1,5 (das ist nur der Rechentest in modell.STANDARD).
+# Zu jedem Faktor gehören eigene Daten (Startbindung je Zelle und Versatz am Wahltag), Dateiname mit Zusatz _bf<Faktor>, siehe daten_datei
+BIND_FAKTOR = float(os.environ.get("KT_BIND_FAKTOR") or 1.0)
+P["delta"] = P["delta"] * BIND_FAKTOR
+def daten_datei(name):
+    """352. Bei einem Faktor der Bindung ungleich 1 die dafür geeichte Datei (name_bf<Faktor>.json), wenn es sie gibt."""
+    if BIND_FAKTOR != 1.0:
+        b, e = os.path.splitext(name); alt = f"{b}_bf{BIND_FAKTOR:g}{e}"
+        if os.path.exists(os.path.join(_DATEN, alt)): return alt
+    return name
 # Frage EA (DX b, Folgeauftrag zu v25, nur zur Messung). Das Doc (Kandidatenorientierung) gibt „Einer von uns“ +0,4, die Eichung
 # (daten/final_v2.json) steht auf 0. KT_ZETA setzt den Wert für eine Messung, Standard bleibt der Wert der Eichung
 if os.environ.get("KT_ZETA"): P["zeta"] = float(os.environ["KT_ZETA"])
@@ -323,7 +334,7 @@ def fl_setzen(m, p, w):
     if v > 0 and not np.allclose(w, v): BIND_FL[(m, p)] = w / v
     else: BIND_FL.pop((m, p), None)
 if FLUEGEL_GEGEN and os.path.exists(os.path.join(_DATEN, "vg_fluegel_gegen.json")):
-    _xg = json.load(open(os.path.join(_DATEN, "vg_fluegel_gegen.json"), encoding="utf-8")); X["vg_fluegel"] = _xg["vg_fluegel"]
+    _xg = json.load(open(os.path.join(_DATEN, daten_datei("vg_fluegel_gegen.json")), encoding="utf-8")); X["vg_fluegel"] = _xg["vg_fluegel"]   # 352
     # 215 (Folgeauftrag von Pascal vom 8. Dezember 2026, 22:39 Uhr, Punkt 3, Werte Ü aus Orts- und Umfragedaten), Standard aus, noch
     # nicht im Verlauf gemessen, an mit KT_AN=trad_bindung. Bei den Traditionellen ist der Likud dann in jedem Flügel die Hauptpartei,
     # auch im Sozialen Flügel (Standard dort Shas auf der Obergrenze und der Likud bei 0,09 bis 0,23). Shas hat im Sozialen Flügel den

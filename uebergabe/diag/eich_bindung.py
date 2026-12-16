@@ -143,7 +143,7 @@ if "schreiben" in sys.argv:
     for (m, p), v in w.items():
         if len(D["fluegel"][m]) > 1: fl.setdefault(m, {})[p] = [[round(float(y), 3) for y in z] for z in v]
     if W.FLUEGEL_GEGEN:   # 173, der Entwurf der Gegenflügel hat eine eigene Datei, die Daten des Spiels bleiben
-        pf = os.path.join(os.path.dirname(__file__), "..", "..", "daten", "vg_fluegel_gegen.json")
+        pf = os.path.join(os.path.dirname(__file__), "..", "..", "daten", "vg_fluegel_gegen.json" if W.BIND_FAKTOR == 1.0 else f"vg_fluegel_gegen_bf{W.BIND_FAKTOR:g}.json")   # 352
         alt_fl = dict(W.X.get("vg_fluegel", {})); alt_fl.update(fl)
         vg = {}
         for (m, p), v in zip(FREI, x): vg.setdefault(m, {})[p] = round(float(v), 3)
