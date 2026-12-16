@@ -328,6 +328,22 @@ Kritisch. Neu sind zwei Läufe, in denen Netanyahu den Likud verlässt, beide na
 Befund. Erst zusammen wirken beide. Der Absturz geht von 42 auf 32 von 72 zurück, der Likud liegt 2019 bis 2022 2 bis 4 Sitze höher. Der Preis ist Blau-Weiß 2019b (8 statt 18, echt 33), weil der Sog die Wähler von Yesh Atid und Awoda kaum trifft. 350 bleibt Vorschlag (Frage FBZ).
 
 
+### FBX, Gewicht des Bonus für das Amt 0,9 auf dem neuen Standard (v592, v593, Wahltag neu geeicht)
+
+| Punkt | ohne 147, β 1,0 (Standard) v590/v591 | ohne 147, β 0,9 v592/v593 | echt |
+| --- | --- | --- | --- |
+| feste Tests | 11 grün, test_richtung rot (Meretz 3,15 %) | alle 12 grün (Meretz 3,30 %) | |
+| Likud Mitte 2019a / 2019b / 2020 / 2021 / 2022 (s0) | 24,5 / 24 / 20 / 22,7 / 21,1 | 26,5 / 25 / 22,5 / 22,8 / 21 | 35 / 32 / 36 / 30 / 32 |
+| Läufe mit Likud unter 12 | 42 von 72 | 41 von 72 | keiner |
+| zwei größte Listen 2019a / 2019b / 2020 / 2021 / 2022 | 49,5 / 43 / 42 / 43 / 42 | 50 / 42 / 42 / 42 / 42,5 | 70 / 65 / 69 / 47 / 56 |
+| Partei Gantz 2019a / 2019b / 2020 | 24 / 18 / 21 | 24 / 17 / 20 | 35 / 33 / 33 |
+| Startwahl Likud / Kulanu in % | 23,79 / 7,58 | 23,77 / 7,61 | 23,76 / 7,61 |
+| jede Liste auf einen Sitz | 59 von 72 | 64 von 72 | |
+| nicht im Band | 8 / 11 | 15 / 15 (Haredim 1 bis 2 Sitze, Arabische 1 Sitz an der Grenze) | |
+| Prüfpunkte Absurdes | je 1 rot (Netanyahu verlässt den Likud) | beide ok | |
+
+Empfehlung. β 0,9 in den Standard (eine Zeile, AMT_BETA in kern/waehler.py, dazu der geeichte Versatz am Wahltag, liegt als uebergabe/diag/eich_wahltag_gegen_b09.json bereit und gehört nach daten/eich_wahltag_gegen.json). Der feste Test wird damit grün, ohne ihn zu lockern, Startwahl und Prüfpunkte werden besser, das Band an den Rändern etwas schlechter. Nicht eingebaut, weil es ein Wert ist, den du freigibst.
+
 ## Fragen
 
 | Frage | Worum es im Spiel geht | Vorschlag |
