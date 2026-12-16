@@ -310,7 +310,23 @@ Die Erwartung (Chance des Likud im Lager über 0,9) trifft zu, und sie hebt den 
 
 Kritisch. Neu sind zwei Läufe, in denen Netanyahu den Likud verlässt, beide nach einer verlorenen Herausforderung gegen Miri Regev (v590 Lauf 5, Regev Chef September 2020, Austritt Februar 2021, v591 Lauf 12, Regev Mai 2021, Austritt November 2021 mit eigener Partei). Herausforderungen gewinnen in v591 17 statt 10. Prüfpunkt mit Grenze 0, deshalb Frage FBU.
 
-b) 350 zusammen mit a) läuft (v588, v589, mit der neuen Eichung), β = 2 danach wie geplant (v576, v577 auf dem alten Standard mit eigener Eichung).
+### b) ohne 147 zusammen mit 350 (v588, v589, mit der neuen Eichung)
+
+| Punkt | ohne 147 v590/v591 | ohne 147 mit 350 v588/v589 | echt |
+| --- | --- | --- | --- |
+| Likud Mitte 2019a / 2019b / 2020 / 2021 / 2022 (s0) | 24,5 / 24 / 20 / 22,7 / 21,1 | 26 / 24,5 / 21,5 / 25 / 25,6 | 35 / 32 / 36 / 30 / 32 |
+| (s100) | 26,5 / 24 / 21,5 / 23,5 / 22 | 27 / 25 / 24 / 23,5 / 24 | |
+| Läufe mit Likud unter 12 (Chef Netanyahu beim ersten Absturz) | 42 von 72 (25) | 32 von 72 (19) | keiner |
+| zwei größte Listen 2019a / 2019b / 2020 / 2021 / 2022 | 49,5 / 43 / 42 / 43 / 42 | 48 / 42 / 43 / 43 / 40,5 | 70 / 65 / 69 / 47 / 56 |
+| Partei Gantz (Liste) 2019a / 2019b / 2020 | 24 / 18 / 21 | 21 / 8 / 19 | 35 / 33 / 33 |
+| Kulanu 2019a / 2019b | 6 / 6 | 7 / 7 | 4 / im Likud |
+| Startwahl | gleich | gleich (Likud 23,79 %, Kulanu 7,58 %) | |
+| nicht im Band | 8 / 11 | 8 / 14 | |
+| Prüfpunkte rot | Netanyahu verlässt den Likud (2), Block 60 zweite Wahl 2015, Mittepartei über 30 | Netanyahu verlässt den Likud (2), Likud geht auf (v589 Lauf 14), Rotation 3 von 36 (v588), Block 60 zweite Wahl 2015, Mittepartei über 30 | |
+| neue Parteien allein, Spitze / erste Wahl | | Partei Bennett 4,5 / 1,6, Partei Sa'ar 5,8 / 2,8, Partei Gantz 11,0 / 1,2 | Neue Rechte 6 bis 14 / 0, New Hope 15 bis 21 / 6 |
+
+Befund. Erst zusammen wirken beide. Der Absturz geht von 42 auf 32 von 72 zurück, der Likud liegt 2019 bis 2022 2 bis 4 Sitze höher. Der Preis ist Blau-Weiß 2019b (8 statt 18, echt 33), weil der Sog die Wähler von Yesh Atid und Awoda kaum trifft. 350 bleibt Vorschlag (Frage FBZ).
+
 
 ## Fragen
 
@@ -320,4 +336,5 @@ b) 350 zusammen mit a) läuft (v588, v589, mit der neuen Eichung), β = 2 danach
 | FBV | Kulanu fällt bis 2019 nicht (Mitte 6 bis 7 Sitze, echt 4, danach im Likud). Nach dem Doc sind die Wähler von Kulanu feste Positionswähler, keine Hype-Wähler, und als Partei zum Start bekommt Kulanu mit 350 nichts | Kulanu als neue Partei der Wahl 2015 behandeln (gegründet Ende 2014, WAHLEN_VOR_2015 0). Ein Teil des Ausgangswerts 2015 würde dann wie bei einer neuen Partei abklingen statt mit der Halbwertszeit eines Ausgangswerts. Nur mit deiner Freigabe, weil es die Ausnahme „Parteien zum Start nichts“ (Nachtrag 1 d) berührt |
 | FBW | Das Sammeln hinter den Kandidaten ist zu schwach (zwei größte Listen 40 bis 47 statt 65 bis 70). Doppeltes Gewicht des Bonus für das Amt (β = 2) trägt ein Duell wie 2019 (Rechnung Abschnitt 2 b) | β = 2 hinter Schalter, gemessen v576/v577. Bricht aber test_richtung (Meretz ohne Ausgangswert 1,8 bis 2,0 %). Ergebnis unten |
 | FBX | Seit 351 (147 entfällt) ist test_richtung rot. Meretz ohne Ausgangswert 3,15 % statt mindestens 3,25 % | Gewicht des Bonus für das Amt 0,9 statt 1,0 (Meretz 3,30 %), Wahltag neu geeicht, gemessen v592/v593. Steht gegen FBW, beides zugleich geht nicht ohne Änderung des Tests |
-| FBY | Der Absturz des Likud bleibt in allen Varianten (Standard 43, 350 39, 348 49, ohne 147 42 von 72). Die Bindung bremst im Nutzen höchstens 0,75 (1,5 mal Obergrenze 50 bei Pragmatischen), während Laune und Amt 3 bis 11 Punkte bewegen. Das Gewicht der Bindung steht im Doc ohne Zahl, im Code 1,5 | Gewicht der Bindung verdoppeln (S) hinter Schalter, in eigener Runde, weil Startbindung (Rechentest) und Wahltag dafür neu geeicht werden müssen. Gilt für alle Parteien, keine Regel nur für den Likud |
+| FBY | Der Absturz des Likud bleibt in allen Varianten (Standard 43, 350 39, 348 49, ohne 147 42, ohne 147 mit 350 32 von 72). Die Bindung bremst im Nutzen höchstens 0,75 (1,5 mal Obergrenze 50 bei Pragmatischen), während Laune und Amt 3 bis 11 Punkte bewegen. Das Gewicht der Bindung steht im Doc ohne Zahl, im Code 1,5 | Gewicht der Bindung verdoppeln (S) hinter Schalter, in eigener Runde, weil Startbindung (Rechentest) und Wahltag dafür neu geeicht werden müssen. Gilt für alle Parteien, keine Regel nur für den Likud |
+| FBZ | 350 (neue Parteien ziehen Enttäuschte) in den Standard? Ohne 147 senkt 350 den Absturz von 42 auf 32 von 72 und macht den Verlauf der Partei Bennett richtig (klein an der Wahl), drückt aber Blau-Weiß 2019b auf 8 Sitze (echt 33), weil Wähler von Yesh Atid und Awoda mit ihren Parteien nicht unzufrieden sind. Echt kam Gantz über den Kandidaten und das Sammeln gegen Netanyahu | 350 in den Standard, zusammen mit einer Lösung für das Sammeln (FBW oder eine eigene Runde dazu). Allein nicht, solange Blau-Weiß 2019 so klein bleibt. Variante mit vollem Sog ab halber Unzufriedenheit (0,25) wird noch gemessen (v584/v585) |
