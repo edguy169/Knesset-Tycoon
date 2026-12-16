@@ -65,3 +65,84 @@ Der Kreis der Wähler, für die der Likud in Frage kommt (Vorauswahl und Verhäl
 | Eigenständigkeit (347) | gebaut als Absicherung | gemessen im Standard |
 
 Keine Sperre und kein Mindestwert für den Likud.
+
+## Abschnitt 2, Sammeln hinter den Kandidaten
+
+### 2a, Summe der beiden größten Listen
+
+Sitze am Stichtag, Mitte über 72 Läufe (zwei_groesste.py).
+
+| Wahl | echt | v550 und v551 (10 % bis 90 %) | größte Liste |
+| --- | --- | --- | --- |
+| 2015 | 54 | 54 (53 bis 56) | 30 |
+| 2019a | 70 | 47 (40 bis 54) | 27 |
+| 2019b | 65 | 40 (36 bis 47) | 21 |
+| 2020 | 69 | 42 (37 bis 50) | 24 |
+| 2021 | 47 | 43 (35 bis 52) | 25 |
+| 2022 | 56 | 42 (34 bis 53) | 24 |
+
+Wie viel das Amt den beiden Größten bringt (amt_sammeln.py, Kanäle p0 und p100, ohne Ausgangswert mit gegen ohne Bonus fürs Amt, Punkte der Stimmen).
+
+| Zeitraum | Größte | Zweite | übrige zusammen | Likud | Gantz-Liste oder Union | Kulanu | JH-Lager | Awoda | Meretz |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Startwahl 2015 | +6,4 | +3,9 | −10,3 | +6,4 | +3,9 (Union) | −2,4 | −1,2 | | −1,4 |
+| 2019 bis 2020 | +3,3 | +1,0 | −4,3 | +2,8 | +2,0 | −1,8 | −0,3 | −0,2 | −0,5 |
+| 2021 bis 2022 | +2,3 | +0,2 | −2,5 | +1,8 | +1,1 | −0,9 | 0,0 | −0,1 | −0,6 |
+
+Im Spiel sammelt das Amt 2019 nur halb so viele Wähler wie an der Startwahl, echt war es umgekehrt. Im Lager Mitte-links bleiben Awoda (Mitte 8 bis 10 Sitze, echt 6) und Meretz (6 bis 7, echt 4 bis 5) zu stark. Die Partei Gantz gründet sich meist Ende Juli 2019 und tritt im November 2019 mit Yesh Atid an (Mitte 23 Sitze, echt Blau-Weiß 35 mit Yesh Atid und Telem).
+
+### 2b, trägt die Rechnung ein Duell
+
+Werkzeug duell_probe.py, 12 Läufe auf dem Stand s465. Am Tag jeder Wahl die Anteile wie gerechnet, ohne Amt, im reinen Duell (die stärkste Liste je Lager Chance 1, alle anderen 0, Knappheit 1) und im reinen Duell mit doppeltem Bonus. Prozent der Stimmen der beiden größten Listen.
+
+| Zeitraum | ohne Amt | wie gerechnet | reines Duell | reines Duell, Bonus doppelt | echt |
+| --- | --- | --- | --- | --- | --- |
+| Startwahl 2015 | 31,5 | 42,7 | 48,6 | 62,2 | 42,1 |
+| 2019 bis 2020 | 32,0 | 36,8 | 42,0 | 52,7 | 52,6 (April 2019) |
+| 2021 bis 2022 | 33,2 | 36,6 | 43,0 | 53,3 | 38,1 (2021), 41,2 (2022) |
+
+Die Rechnung kann ein Duell wie 2019 nicht tragen. Selbst wenn jedes Lager genau einen Kandidaten hat und das Rennen völlig offen ist, kommen die beiden Größten auf 42 %, echt waren es 52,6 %. Erst mit doppeltem Bonus reicht es. Der Bonus ist nach dem Doc an den Nationalreligiösen 2015 geeicht, β = 1. Laut Code war die Eichung bei β = 2 am besten (Summe der Quadrate der Ausgangswerte 4,98), gewählt wurde 1, weil ab 1,1 Meretz ohne Ausgangswert unter die Hürde fällt (feste Prüfung).
+
+Vorschlag (Frage FBU), β = 2 über die vorhandene Mechanik, gemessen mit eigens neu geeichtem Wahltag (8 Runden, Meretz schwankt an der Hürde, Likud an der Startwahl 22,9 gegen echt 23,8 %), Messung v576 und v577, Abschnitt 5. Keine Eichung auf den Likud allein, der Bonus gilt für alle Listen beider Lager.
+
+## Abschnitt 3, Kulanu und Partei Bennett
+
+### Kulanu
+
+Umfrage je Halbjahr (v550 und v551, Mitte über 72 Läufe), 2019 H1 10,2 Sitze, 2019 H2 7,7, 2020 bis 2026 9 bis 11. Echt 10 Sitze 2015, 5 bis 7 in den Umfragen 2017 und 2018, 4 im April 2019, im Mai 2019 Anschluss an den Likud.
+
+Kanäle von April 2015 bis Januar 2019 (crash_kanal.py mit Kulanu, 3 Läufe auf s465, Punkte der Stimmen).
+
+| Lauf | Kulanu 2015 mit / ohne Ausgangswert | Januar 2019 mit / ohne | Koalitionsärger | Haftung fürs Ressort | erwartete Koalition | Positionen | Bindung |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 0 | 9,6 / 8,8 | 6,5 / 6,5 | 1,4 | 0,2 | 0,6 | 1,5 | −0,7 |
+| 1 | 9,0 / 8,1 | 8,8 / 8,8 | 1,4 | 0,0 | 0,4 | 0,5 | −0,2 |
+| 2 | 9,0 / 8,2 | 8,4 / 8,3 | 1,1 | −0,2 | 0,3 | −0,2 | −0,1 |
+
+| Grund | Befund |
+| --- | --- |
+| Ausgangswert | Kulanu hat an der Startwahl einen negativen Ausgangswert (−0,28). Ohne ihn ist Kulanu stärker als echt, mit seinem Abklingen (Halbwertszeit ein Jahr) wird Kulanu über die Zeit nicht schwächer, sondern hält sich |
+| Bindung | Kulanu hat keine Bindung (gegründet 2014, WAHLEN_VOR_2015 0), seine Wähler kommen über Positionen und Kandidat, die bleiben |
+| Haftung für das Finanzministerium | Kahlon hält die Finanzen. Die Kennzahl Wohnen steigt seit Amtsantritt nur wenig (Druck 0,125 auf 0,21 im Säkularen Zentrum), Haftung 3,2 Punkte, im Anteil 0,0 bis 0,2 Punkte. Das Doc gewichtet so (Haftung 15 je Einheit, Entscheidung vom 6. Dezember). Die Versprechenshaftung (EE) hast du abgelehnt |
+| Neuheit abgeklungen | Kulanu gilt als Partei zum Start, ohne Neuheitsbonus (183) |
+| Anschluss | bleibt aus, weil Kulanu nicht an der Hürde steht (Not erst ab 20 % Chance zu scheitern). Kahlon ist Karrierist, sein Wert der Eigenständigkeit zählt halb, der Preis für den Vorsitz (FAS) gilt. Mit 347 kommt die beste Wahl dazu (10 Sitze, mal 0,5) |
+
+Keine Abweichung vom Doc gefunden. Der Kern ist, dass die Wähler von Kulanu im Modell feste Positionswähler sind, echt waren sie zu einem guten Teil Hype-Wähler einer neuen Partei, die nicht lieferte. Genau das beschreibt dein Nachtrag. Nach Nachtrag 1 (d) bekommen Parteien zum Start nichts, Kulanu bleibt also auch mit 350 so. Frage FBV mit Vorschlag im Abschnitt Fragen.
+
+### Partei Bennett (4 d)
+
+| Wert | Spiel (v550, v551) | echt |
+| --- | --- | --- |
+| Gründung vor der ersten Wahl | Mitte 3,0 Monate (10 % 2,1, 90 % 3,0), meist 5. August 2019 für die Wahl am 4. November 2019 | Neue Rechte 29. Dezember 2018, Wahl 9. April 2019, 3,3 Monate |
+| Rest des Neuheitsbonus am Wahltag | 0,71 (Halbwertszeit sechs Monate) | nach derselben Formel 0,68 |
+| Anteil bei der ersten Wahl | mit Ausgangswert 6,8 % (5,2 bis 11,3), ohne Ausgangswert 4,5 % (2,5 bis 7,8) | 3,2 % |
+
+Es liegt weder an der Abklingzeit noch am Zeitpunkt, beide entsprechen dem echten Fall. Ohne den Bonus läge die Partei Bennett bei etwa 3 % wie der Prüfpunkt im Doc. Zu hoch ist, dass der Bonus bei allen Wählern gleich wirkt, auch bei den mit dem Likud zufriedenen. Echt verflog der Hype der Neuen Rechten bis zur Wahl (Ende Dezember 2018 in Umfragen 6 bis 14 Sitze, Januar bis März meist 7 bis 8, April 3,2 %, Times of Israel 31. Dezember 2018, Israel Hayom 17. Januar und 1. März 2019), bei New Hope ebenso (Dezember 2020 15 bis 21 Sitze, März 2021 6). Vorschlag ist 350 aus Nachtrag 1 (Sog nur bei Unzufriedenen, Hype-Teil mit 6 Wochen Halbwertszeit), gemessen in Abschnitt 5.
+
+### 1d, Gegenproben
+
+| Probe | v550 und v551 |
+| --- | --- |
+| Likud unter einem anderen Chef (erster Chefwechsel, Wahl davor und danach) | 48 Fälle, 43 mit Wahl danach. Likud davor Mitte 28 Sitze, danach 26, unter 12 nur in 3 Fällen. Der Likud bleibt unter einem anderen Chef in aller Regel eine große Partei (echt Kadima 2006, Likud 12) |
+| Partei Netanyahu | mit Sitzen in 1 Fall (v550 Lauf 35, 9 Sitze, Likud danach 20) |
+| Netanyahu verlässt den Likud, Likud geht auf | je Grenze 0, Messung Abschnitt 5 |
