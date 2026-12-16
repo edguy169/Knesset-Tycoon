@@ -245,7 +245,7 @@ Woher der Sog kommt (Faktor je Milieu, Mitte über alle Gründungen, 1 hieße vo
 | Likud-Abspaltung startet hoch und verliert im Wahlkampf | Richtung ja (Partei Sa'ar 7,4 auf 1,3), Höhe zu niedrig (echt 15 bis 21 auf 6) |
 | Startwahl über 72 | unverändert |
 
-Befund. 350 macht den Verlauf neuer Parteien in der Richtung richtig (früher Hype, Abfall bis zur Wahl), senkt aber die Höhe überall, auch dort, wo echt Neue groß wurden (Blau-Weiß, New Hope). Den Absturz des Likud heilt es nicht (39 statt 43 von 72, innerhalb des Rauschens). Der Likud verliert bei den Traditionellen auch mit 350 an das Lager JH und an Likud-Abspaltungen (2023 bis 2026 −3,6 Punkte). Die Ursache des Absturzes liegt damit nicht im Neuheitsbonus allein, sondern in Laune und Amt (Abschnitt 1 b). Zusätzlich gemessen wird die Variante mit voller Wirkung schon ab Unzufriedenheit 0,25 (v594, v595, auf dem neuen Standard ohne 147), Ergebnis bei Frage FBZ.
+Befund. 350 macht den Verlauf neuer Parteien in der Richtung richtig (früher Hype, Abfall bis zur Wahl), senkt aber die Höhe überall, auch dort, wo echt Neue groß wurden (Blau-Weiß, New Hope). Den Absturz des Likud heilt es nicht (39 statt 43 von 72, innerhalb des Rauschens). Der Likud verliert bei den Traditionellen auch mit 350 an das Lager JH und an Likud-Abspaltungen (2023 bis 2026 −3,6 Punkte). Die Ursache des Absturzes liegt damit nicht im Neuheitsbonus allein, sondern in Laune und Amt (Abschnitt 1 b). Zusätzlich gemessen wird die Variante mit voller Wirkung schon ab Unzufriedenheit 0,25 (v594, v595, auf dem neuen Standard ohne 147), Ergebnis bei FBZ unten.
 
 ### Vorschlag 348, Verfahren polarisieren (v574 Startwert 0, v575 100)
 
@@ -361,6 +361,20 @@ Empfehlung. β 0,9 in den Standard (eine Zeile, AMT_BETA in kern/waehler.py, daz
 
 Befund. β 2 sammelt mehr hinter den Kandidaten (Blau-Weiß 2019a 30, zwei größte 56), aber der Likud schwankt stärker, stürzt öfter ab (53 von 72), die Startwahl wird trotz Eichung schlechter und ein fester Test bricht. Nicht empfohlen. Das Sammeln bleibt offen (Problemliste 124).
 
+### FBZ, Variante 350 mit vollem Sog ab Unzufriedenheit 0,25 (v594, v595, neuer Standard)
+
+| Punkt | 350 mit 0,5 v588/v589 | 350 mit 0,25 v594/v595 | echt |
+| --- | --- | --- | --- |
+| Läufe mit Likud unter 12 | 32 von 72 | 34 von 72 | keiner |
+| Likud Mitte 2019a / 2020 / 2022 (s0) | 26 / 21,5 / 25,6 | 25,5 / 22 / 21,1 | 35 / 36 / 32 |
+| Partei Gantz 2019a / 2019b / 2020 | 21 / 8 / 19 | 20 / 9 / 17 | 35 / 33 / 33 |
+| neue Parteien allein, Spitze / erste Wahl | Bennett 4,5 / 1,6, Sa'ar 5,8 / 2,8, Gantz 11,0 / 1,2 | Bennett 5,7 / 1,8, Sa'ar 12,3 / 4,8, Gantz 12,4 / 2,6 | Neue Rechte 6 bis 14 / 0, New Hope 15 bis 21 / 6 |
+| nicht im Band | 8 / 14 | 11 / 12 | |
+| Prüfpunkte Absurdes | 1 / 2 rot | 1 rot (Netanyahu verlässt den Likud, v594 Lauf 23) / ok | |
+| Startwahl | unverändert | unverändert | |
+
+Befund. Mit 0,25 kommt der Verlauf der Abspaltungen näher an New Hope (Spitze 12, an der Wahl 5), Bennett bleibt klein. Blau-Weiß 2019b bleibt zu klein (9). Wenn 350 kommt, dann mit 0,25.
+
 ## Fragen
 
 | Frage | Worum es im Spiel geht | Vorschlag |
@@ -370,4 +384,4 @@ Befund. β 2 sammelt mehr hinter den Kandidaten (Blau-Weiß 2019a 30, zwei grö�
 | FBW | Das Sammeln hinter den Kandidaten ist zu schwach (zwei größte Listen 40 bis 47 statt 65 bis 70). Doppeltes Gewicht des Bonus für das Amt (β = 2) trägt ein Duell wie 2019 (Rechnung Abschnitt 2 b) | Nach der Messung (v576/v577) nicht empfohlen. Blau-Weiß 2019a 30 und zwei größte 56, aber Absturz 53 von 72, Startwahl schlechter, drei Prüfpunkte rot, test_richtung rot. Das Sammeln in einer eigenen Runde neu ansetzen |
 | FBX | Seit 351 (147 entfällt) ist test_richtung rot. Meretz ohne Ausgangswert 3,15 % statt mindestens 3,25 % | Gewicht des Bonus für das Amt 0,9 statt 1,0 (Meretz 3,30 %), Wahltag neu geeicht, gemessen v592/v593. Steht gegen FBW, beides zugleich geht nicht ohne Änderung des Tests |
 | FBY | Der Absturz des Likud bleibt in allen Varianten (Standard 43, 350 39, 348 49, ohne 147 42, ohne 147 mit 350 32 von 72). Die Bindung bremst im Nutzen höchstens 0,75 (1,5 mal Obergrenze 50 bei Pragmatischen), während Laune und Amt 3 bis 11 Punkte bewegen. Das Gewicht der Bindung steht im Doc ohne Zahl, im Code 1,5 | Gewicht der Bindung verdoppeln (S) hinter Schalter, in eigener Runde, weil Startbindung (Rechentest) und Wahltag dafür neu geeicht werden müssen. Gilt für alle Parteien, keine Regel nur für den Likud |
-| FBZ | 350 (neue Parteien ziehen Enttäuschte) in den Standard? Ohne 147 senkt 350 den Absturz von 42 auf 32 von 72 und macht den Verlauf der Partei Bennett richtig (klein an der Wahl), drückt aber Blau-Weiß 2019b auf 8 Sitze (echt 33), weil Wähler von Yesh Atid und Awoda mit ihren Parteien nicht unzufrieden sind. Echt kam Gantz über den Kandidaten und das Sammeln gegen Netanyahu | 350 in den Standard, zusammen mit einer Lösung für das Sammeln (FBW oder eine eigene Runde dazu). Allein nicht, solange Blau-Weiß 2019 so klein bleibt. Variante mit vollem Sog ab halber Unzufriedenheit (0,25) wird noch gemessen (v594/v595, auf dem neuen Standard) |
+| FBZ | 350 (neue Parteien ziehen Enttäuschte) in den Standard? Ohne 147 senkt 350 den Absturz von 42 auf 32 von 72 und macht den Verlauf der Partei Bennett richtig (klein an der Wahl), drückt aber Blau-Weiß 2019b auf 8 Sitze (echt 33), weil Wähler von Yesh Atid und Awoda mit ihren Parteien nicht unzufrieden sind. Echt kam Gantz über den Kandidaten und das Sammeln gegen Netanyahu | 350 in den Standard, zusammen mit einer Lösung für das Sammeln (FBW oder eine eigene Runde dazu). Allein nicht, solange Blau-Weiß 2019 so klein bleibt. Variante mit vollem Sog ab 0,25 gemessen (v594/v595), besser für New Hope, nicht für Blau-Weiß. Wenn 350 kommt, dann mit 0,25 |
