@@ -1,0 +1,19 @@
+NACHTRAG 1 ZU FOLGEAUFTRAG ZU BERICHT V45. Der Folgeauftrag gilt weiter, dieser Nachtrag kommt zu Punkt 2, 3 und 4 d dazu. Laufende Messungen nicht anhalten. Du arbeitest ohne Pause weiter und hältst auch nicht an, weil dein Gesprächsplatz angeblich voll ist.
+
+ANLASS
+Pascal fragt, ob es den Neuheitsbonus echt gibt oder ob es eher so ist. Alle sind schlecht, hier ist eine neue Partei, vielleicht wird es damit besser, und ein paar Monate später hat sie etwas gemacht, das man schlecht findet, und man wählt jemand anderen. Diese Wähler hängen an keiner Partei, sie bleiben nur, wenn sie das Gefühl haben, dass geliefert wird.
+Die echten Fälle stützen das. Yesh Atid 2013 19 Sitze, 2015 11 (Lapid Finanzminister, unbeliebter Haushalt). Kulanu 2015 10, 2019 4 (Kahlon Finanzminister, die Wohnungspreise sanken nicht). Kadima 2009 28, 2013 2 (Mofaz 2012 in die Regierung Netanyahu und nach wenigen Wochen wieder hinaus). Blau-Weiß 35, 33, 33, dann 2021 8 (Gantz 2020 entgegen seinem Versprechen mit Netanyahu in die Regierung). Ausnahme New Hope, im Dezember 2020 15 bis 21 Sitze, im März 2021 6, ohne regiert zu haben, der Hype verflog im Wahlkampf, als die Partei konkret wurde. IDI nennt solche Parteien „Flash in the Pan“, in der Forschung „Neuheit als Projekt“ (Sikk). Schon 1977 gingen die vom Regierungslager enttäuschten Wähler zu Dash, nicht zum Likud.
+Pascal hat entschieden (16. Dezember 2026), das als Mechanismus zu bauen, hinter Schalter neben dem heutigen Neuheitsbonus (183), gemessen. Danach entscheidet er über den Standard.
+
+1. NEUE PARTEIEN ZIEHEN ENTTÄUSCHTE, NICHT ALLE (KT_AN=neuheit_unmut, Werte S)
+   a. Wer kommt. Der Sog einer neuen Partei wirkt je Gruppe nach der Unzufriedenheit dieser Gruppe mit ihren bisherigen Parteien (Laune, Ärger über Koalitionspartner, Haftung fürs Ressort, gebrochene Versprechen, Empörung, wie sie im Modell schon stehen) und nach ihrer schwachen Bindung (laufende Bilanz). Fest gebundene und zufriedene Wähler wechseln nicht. Bekanntheit und Ansehen des Gründers bleiben als Glaubwürdigkeit im Faktor, entscheiden aber nicht mehr allein. Die Vorauswahl und die Positionen gelten wie bei jeder Partei.
+   b. Ob sie bleiben. Über die vorhandene Laune und die Bindung. Liefert die Partei, wächst die Bindung über die Wahlen, und aus Hype-Wählern werden Stammwähler wie bei Yesh Atid. Liefert sie nicht, gehen sie. Dafür nichts Neues bauen.
+   c. Frühe Enttäuschung im Wahlkampf. Ein kleines Abklingen nach der Zeit bleibt (New Hope), kürzer und schwächer als die heutige Halbwertszeit von drei Monaten (S). Schlag den Wert nach den Fällen vor.
+   d. Gilt für jede neue Partei, auch für Abspaltungen und für den Spieler. Parteien, die es zum Start gibt, bekommen wie bisher nichts, die Startwahl bleibt unberührt.
+   e. Prüf gegen das Doc, wo die Unzufriedenheit einer Gruppe mit ihren bisherigen Parteien schon als Größe steht, und nimm die vorhandene. Erfinde keine neue Laune.
+
+2. GEGENPROBEN
+   Echt als Vorbild, nicht als Eichung je Partei. Partei Bennett bei ihrer ersten Wahl klein (Neue Rechte April 2019 3,2 %, die rechten Wähler waren mit dem Likud zufrieden). Blau-Weiß 2019 groß (die Wähler links der Mitte waren von Awoda und Lapid enttäuscht, 35 Sitze mit Yesh Atid und Telem). Kulanu fällt bis 2019 (Haftung für das Finanzministerium). Eine Abspaltung vom Likud kann hoch starten und verliert im Wahlkampf (New Hope). Startwahl 2015 über 72 Läufe unverändert.
+
+3. MESSUNG UND BERICHT
+   Schalter einzeln und mit den Berichtigungen aus dem Folgeauftrag, Startwerte 0 und 100, gegen den neuen Standard. Partei Bennett, Partei Gantz und Kulanu je Wahl, Summe der beiden größten Listen je Wahl, Likud Mitte und 10 %, Band, Prüfpunkte. Je neuer Partei, aus welchen Gruppen der Sog kommt und wie viele bis zur nächsten Wahl bleiben. Eigener Abschnitt in Bericht v46, Eintrag in doc_aenderungen als Vorschlag.
