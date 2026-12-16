@@ -36,7 +36,7 @@ ZIELTABELLE
 
 ### 3a Bestandteile der Zustimmung (Spur in 12 Läufen, Mittel über die Gruppen, KT_SPUR_VORSITZ, nur Messung)
 
-Spalten: Lauf, Tag, Chef, Herausforderer, Sieger, erste Runde Herausforderer und Chef in %, Summe Chef und Herausforderer, beim Chef Politikerwert, Nähe, Treue, Bilanz, Bonus Ministerpräsident, Groll, beim Herausforderer Politikerwert und Nähe. Der Politikerwert ist (Bekanntheit plus 3 mal Ansehen) mal 5/4 durch 5, Milieu und Anteil zählen seit AE halb (10 und 5), der Zufall je Gruppe ±5 ist nicht enthalten.
+Die Spalten sind Lauf, Tag, Chef, Herausforderer, Sieger, erste Runde Herausforderer und Chef in %, Summe Chef und Herausforderer, beim Chef Politikerwert, Nähe, Treue, Bilanz, Bonus Ministerpräsident, Groll, beim Herausforderer Politikerwert und Nähe. Der Politikerwert ist (Bekanntheit plus 3 mal Ansehen) mal 5/4 durch 5, Milieu und Anteil zählen seit AE halb (10 und 5), der Zufall je Gruppe ±5 ist nicht enthalten.
 
 | Lauf | Tag | Chef | Herausf. | Sieger | % H / C | Summe C / H | Wert C | Nähe C | Treue | Bilanz | MP | Groll | Wert H | Nähe H |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -65,3 +65,38 @@ Spalten: Lauf, Tag, Chef, Herausforderer, Sieger, erste Runde Herausforderer und
 ### 3c Frage FCA (gestellt 21:40)
 
 Soll der Prüfpunkt „Netanyahu verlässt den Likud (Grenze 0)“ auch Fälle zählen, in denen ihn vorher ein Gericht verurteilt hat und er den Vorsitz dadurch verloren hat? Vorschlag. Getrennt ausweisen, nicht als absurd zählen, absurd bleibt jeder Austritt ohne vorheriges Urteil. Vorbild Deri, nach Urteil und Sperre zurück an der Spitze von Shas. Bis zur Antwort weise ich beide Zahlen aus.
+
+## 1. FBY, Gewicht der Bindung
+
+### 1a Bau und Eichung
+
+| Punkt | Umsetzung |
+| --- | --- |
+| Schalter | KT_BIND_FAKTOR (352), Gewicht im Nutzen 0,9 mal Faktor |
+| Startbindung | uebergabe/diag/eich_bindung.py beta_fest schreiben (β bleibt 1,0, Entscheidung FBX), Daten daten/vg_fluegel_gegen_bf<Faktor>.json |
+| Wahltag | 8 Runden (3 mit Schritt 0,7, 5 gedämpft mit 0,3), daten/eich_wahltag_gegen_bf<Faktor>.json |
+| Räte der Ultraorthodoxen | Im Flügel, der dem Rat folgt (161), wirkt zwischen UTJ und Shas nur die Bindung. Mit Faktor 2 wuchs der Abstand mit, UTJ lag zur Startwahl bei 6,3 statt 5,07 % und der Wahltag konnte es nicht ausgleichen (v600, Block 62 bis 63, keine Startwahl mit jeder Liste auf einen Sitz). Berichtigt, der Faktor stärkt die Bindung an den Block der Räte, der Abstand zwischen den Räten bleibt wie vorher. v600 zählt nur als Auskunft |
+
+### 1b Messung Faktor 2 (v608, Startwert 0, v609 mit 100 folgt)
+
+| Punkt | Ziel | Standard v590 | Faktor 2 v608 | echt |
+| --- | --- | --- | --- | --- |
+| Likud Mitte 2019a / 2019b / 2020 / 2021 / 2022 | ab 29 | 24,5 / 24 / 20 / 22,7 / 21,1 | 33 / 29 / 28,5 / 29 / 29 | 35 / 32 / 36 / 30 / 32 |
+| Likud 10 % 2019a / 2022 | | 18,5 / 7,5 | 29 / 21 | |
+| Läufe mit Likud unter 12 | 0 | 21 von 36 | 5 von 36 | 0 |
+| zwei größte 2019a / 2019b / 2020 | ab 62 | 49,5 / 43 / 42 | 52 / 45 / 45 | 70 / 65 / 69 |
+| Blau-Weiß 2019a / 2019b / 2020 | ab 30 | 24 / 18 / 21 | 20 / 11 / 18 | 35 / 33 / 33 |
+| Kulanu 2019a / 2019b | | 6 / 6 | 6 / 5 | 4 / im Likud |
+| Startwahl Block, jede Liste auf einen Sitz | wie v590 | 59 bis 63, 31 von 36 | 59 bis 62, 34 von 36 | 61 |
+| Startwahl Likud / Kulanu | wie v590 | 23,79 / 7,58 | im Mittel genau (Eichung) | 23,76 / 7,61 |
+| Band, Absurdes | wie v590 | 8, 1 rot | 11, ok | |
+| Meretz ohne Ausgangswert (test_richtung) | ab 3,25 | 3,15 | 3,18 | |
+
+Woher und wohin der Likud 2022 (Änderung seit der Startwahl, Punkte der Stimmen im Land, Mittel)
+
+| Milieu | Standard v590 | Faktor 2 v608 |
+| --- | --- | --- |
+| Traditionelle | Likud −3,3, Links −1,7, Kulanu −1,2, Lager JH +1,1, Likud-Abspaltungen +2,6 | Kulanu −3,3, Links −2,3, Lager JH +0,7, Likud +3,2 |
+| Russischsprachige | YB −1,5, Likud −1,2, Lager JH +0,5, Likud-Abspaltungen +0,9 | Likud −2,4, Links −0,6, Lager JH +0,5, YB +0,8 |
+
+Befund. Mit doppelter Bindung hält der Likud die Traditionellen (Abspaltungen ziehen dort nichts mehr) und gewinnt die Wähler von Kulanu, wie 2019. Bei den Russischsprachigen verliert er an Yisrael Beiteinu (echt 2019b Lieberman 8 Sitze). Parteien mit wenig Bindung bleiben beweglich (Yesh Atid 2019a 20, 2019b 7, 2020 20, Kulanu fällt, Partei Bennett 2019b in 32 von 36 Läufen ohne Sitz). Meretz bleibt unter der Grenze des Tests, die Bindung allein macht test_richtung nicht grün.
