@@ -258,4 +258,4 @@ Befund. 350 macht den Verlauf neuer Parteien in der Richtung richtig (früher Hy
 | Summe der zwei größten 2019a / 2020 / 2022 | 47 / 41 / 41,5 | 45,5 / 39,5 / 40,5 | 70 / 69 / 56 |
 | Netanyahu verlässt den Likud, gestürzt | 0, 0 | 0, 0 | |
 
-v575 folgt (Abschnitt Vorschläge unten). Befund für v574. Die halbe Wirkung der Verfahren in der Eignung hebt den Likud nicht, die Eignung ist im Absturz nicht der Treiber (Kanal Kandidat 0 bis 2,7 Punkte in 1 b).
+v575 (Startwert 100). Band 14, Prüfpunkte rot Startblock 63, Mittepartei über 30 (1 von 36), Netanyahu verlässt den Likud (Lauf 5, 18. November 2024). Über 72 Läufe Likud unter 12 in 49 (Standard 43), Summe der zwei größten 47 / 40 / 41 / 43 / 41. Befund. Die halbe Wirkung der Verfahren in der Eignung hebt den Likud nicht, die Eignung ist im Absturz nicht der Treiber (Kanal Kandidat 0 bis 2,7 Punkte in 1 b).
