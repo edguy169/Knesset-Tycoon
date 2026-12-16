@@ -172,6 +172,7 @@ RAT = {"Shas", "UTJ", "Yachad"} | ({"Ra'am"} if RAAM_RAT else set())   # v338 ge
 # Milieu mit Flügeln folgt der hier genannte Flügel (Index) dem Rat, mit allen drei Anteilen, die übrigen Flügel folgen ihm nicht.
 # Hat das Milieu nur einen Flügel oder ist der Schalter KT_AUS=rat_fluegel gesetzt, gilt die alte Regel nach Anteil
 RAT_FLUEGEL = {"Ultraorthodoxe": 0}
+BIND_FAKTOR = float(os.environ.get("KT_BIND_FAKTOR") or 1.0)   # 352, vom Wählermodell gelesen
 THEMA_WAEHLER = {}   # CL, Themenwähler je Partei, vom Modul themen gesetzt
 _THEMA_VA = "thema_vorauswahl" not in (os.environ.get("KT_AUS") or "").split(",")   # 221, Themenwähler nur aus der Vorauswahl
 _RAT_FLUEGEL_AUS = "rat_fluegel" in (os.environ.get("KT_AUS") or "").split(",")   # Laufzeit, einmal gelesen
@@ -632,6 +633,10 @@ class Modell:
                     bl = P["delta"] * B[g][best[g, lr]] / 100   # Laufzeit: wie vorher je Liste und Stützstelle die Bindung der besten Partei, ohne Schleife
                     rest = np.where(np.isfinite(U[g, lr]), U[g, lr] - bl, np.nan)
                     mitte = np.nanmean(rest, axis=0)
+                    if BIND_FAKTOR != 1.0:
+                        # 352, die Aufteilung zwischen den Räten ist mit dem alten Gewicht der Bindung geeicht. Der Faktor stärkt die Bindung
+                        # an den Block der Räte gegen andere Parteien, die Unterschiede zwischen den Räten bleiben so groß wie vorher
+                        blm = bl.mean(axis=0, keepdims=True); bl = blm + (bl - blm) / BIND_FAKTOR
                     neu_u = np.where(np.isfinite(U[g, lr]), mitte[None, :] + bl, U[g, lr])
                     if _nf and U.shape[2] >= 243 * 2:   # 161 (C 1) nur an den Stützstellen des Flügels, der dem Rat folgt
                         f0 = RAT_FLUEGEL[m]; alt_u = U[g, lr].copy(); alt_u[:, 243 * f0:243 * (f0 + 1)] = neu_u[:, 243 * f0:243 * (f0 + 1)]; neu_u = alt_u
