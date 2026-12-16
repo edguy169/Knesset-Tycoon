@@ -259,6 +259,8 @@ def setze(f, asc):
         Q["wirk"] = [[0.0 if (m == "Ultraorthodoxe" and (an in ("prinz", "kompr") or _mm._rat_nach_fluegel(M.D, m)) and p in _mm.RAT) else WIRK.get(p, 0.0) for p in PARTEIEN] for (m, an) in _mm.GRUPPEN]   # 161 (C 1) mit Flügeln alle Anteile (Ü, auch der kleine nationale Flügel)
     if AKT: Q["zusatz"] = (UT[0] * GOV + UT[1] * TOP).tolist()
     if ZUSATZ is not None: Q["zusatz"] = ZUSATZ.tolist()   # Laune bei der Wahl (Spielkern)
+    if globals().get("NEU_SOG"):   # 350, Sog neuer Parteien je Gruppe
+        Q["zusatz"] = (np.array(Q["zusatz"]) if Q.get("zusatz") is not None else 0.0) + neu_sog_matrix()
     if REG_AN and REG_CHANCE and AMT_AKTIV[0]:   # 293 (R3)
         Q["zusatz"] = (np.array(Q["zusatz"]) if Q.get("zusatz") is not None else 0.0) + float(AMT_AKTIV[0]) * reg_matrix()
     if AMT_KAND and AMT_AKTIV[0] and "amt" not in _os_aus():   # v338 (Befund 106) Wahl des Regierungschefs, nur im Wahlkampf (Befund 117)
@@ -842,11 +844,49 @@ def bindung_plus(m, p, x):
 # Milieu und Anteil. Der Code nahm die Hälfte der Bindung im ganzen Milieu, über alle Anteile, auch wenn nur die Prinzipientreuen
 # gingen (eine Abspaltung mit 4 Sitzen halbierte die Bindung aller Traditionellen an den Likud)
 BINDUNG_GRUPPEN = "bindung_gruppen" not in (os.environ.get("KT_AUS") or "").split(",")
+# 350 (Nachtrag 1 zum Folgeauftrag zu v45, Entscheidung von Pascal vom 16. Dezember 2026, als Mechanismus hinter Schalter
+# KT_AN=neuheit_unmut, Werte S). Neue Parteien ziehen Enttäuschte, nicht alle. Der Sog einer neuen Partei (Höhe wie der
+# Neuheitsbonus 183, Bekanntheit und Ansehen des Gründers als Glaubwürdigkeit) wirkt je Gruppe nach ihrer Unzufriedenheit mit
+# ihren bisherigen Parteien und nach ihrer schwachen Bindung. Unzufriedenheit ist die vorhandene Laune bei der Wahl je Gruppe und
+# Partei (ZUSATZ, kern/milieus.py, Koalitionsärger, Gespräche, Haftung fürs Ressort, erwartete Koalition, Themen, Freude und
+# Ärger), nur ihr negativer Teil, gewichtet mit dem Anteil, den die Gruppe der Partei heute gibt. Bindung ist die laufende Bilanz
+# (Wert je Anteil und Flügel, Anteil an der Obergrenze), ebenso gewichtet. Faktor je Gruppe min(1, Unzufriedenheit / NEU_U_REF)
+# mal (1 minus Bindung), festgehalten am Tag der Gründung. Ein Teil (NEU_SCHNELL_TEIL) ist früher Hype und klingt mit
+# NEU_SCHNELL_HALB ab (New Hope), der Rest klingt wie jeder Ausgangswert ab (Halbwertszeit ein Jahr), ob die Wähler bleiben,
+# regeln danach Laune und Bindung. Parteien zum Start bekommen nichts, die Startwahl bleibt unberührt
+NEU_UNMUT = "neuheit_unmut" in (os.environ.get("KT_AN") or "").split(",")
+NEU_U_REF = float(os.environ.get("KT_NEU_U_REF", "0.5"))            # (S) Unzufriedenheit, ab der der volle Sog wirkt
+NEU_SCHNELL_TEIL = float(os.environ.get("KT_NEU_SCHNELL", "0.5"))   # (S) Teil des Sogs, der früher Hype ist
+NEU_SCHNELL_HALB = float(os.environ.get("KT_NEU_SCHNELL_HALB", "6"))  # (S) Halbwertszeit dieses Teils in Wochen
+NEU_SOG = {}   # Partei -> {"f": Faktor je Gruppe, "schnell": Teil, "rest": Teil, "datum": Gründung}
+def unmut_faktor():
+    """Faktor je Gruppe für den Sog einer neuen Partei (350). Mit den Parteien von heute, vor dem Einfügen der neuen Partei."""
+    G = len(_mm.GRUPPEN); n = len(PARTEIEN)
+    sp = getattr(M, "R", None); sp = sp.get("share_P") if isinstance(sp, dict) else None
+    if sp is None or sp.shape != (G, n): return np.ones(G)
+    Z = ZUSATZ if (ZUSATZ is not None and ZUSATZ.shape == (G, n)) else np.zeros((G, n))
+    U = (sp * np.maximum(0.0, -Z)).sum(1) / np.maximum(1e-9, sp.sum(1))
+    B = np.zeros(G)
+    for j, p in enumerate(PARTEIEN):
+        for g, (m, a) in enumerate(_mm.GRUPPEN):
+            if sp[g, j] <= 0 or (m, p) not in PAARE: continue
+            try:
+                w = fl_werte(m, p); fw = np.array([x["anteil"] for x in M.D["fluegel"][m]], float); fw = fw / (fw.sum() or 1)
+                B[g] += sp[g, j] * float((w[_mm.ANT.index(a)] * fw).sum())
+            except Exception: pass
+    B = B / np.maximum(1e-9, sp.sum(1))
+    return np.minimum(1.0, U / NEU_U_REF) * (1.0 - np.clip(B, 0.0, 1.0))
+def neu_sog_matrix():
+    Z = np.zeros((len(_mm.GRUPPEN), len(PARTEIEN)))
+    for p, e in NEU_SOG.items():
+        if p in PARTEIEN and len(e["f"]) == Z.shape[0]: Z[:, PARTEIEN.index(p)] += (e["schnell"] + e["rest"]) * e["f"]
+    return Z
 def neue_partei(name, position, zielmilieus, mutter=None, gruppen_milieus=(), bindung_anteil=0.5, asc=0.0, klientel=False, gruppen=None):
     """Fügt eine Partei ins Wählermodell ein. Bei einer Abspaltung wandert in den Milieus des Flügels die Hälfte der Bindung
     an die Mutter zur neuen Partei (S). Haltung zu den Kerninteressen wie die Mutter, sonst 0. Danach setze_listen aufrufen."""
     global VG, PAARE
     assert name not in PARTEIEN
+    _f_unmut = unmut_faktor() if (NEU_UNMUT and asc > 0) else None   # 350, vor dem Einfügen
     PARTEIEN.append(name)
     M.D["positionen"][name] = {x: float(position[x]) for x in ACH}
     _mm.ZIELMILIEUS[name] = list(zielmilieus); _mm.KURZ[name] = name
@@ -873,6 +913,9 @@ def neue_partei(name, position, zielmilieus, mutter=None, gruppen_milieus=(), bi
     globals()["PAARE"] = PAARE; globals()["VG"] = VG
     PARTEI_ASC[name] = asc
     if asc and name != "__probe__": NEU_REST[name] = asc
+    if _f_unmut is not None:   # 350, Sog je Gruppe statt Ausgangswert für alle
+        PARTEI_ASC[name] = 0.0; NEU_REST.pop(name, None)
+        NEU_SOG[name] = {"f": _f_unmut, "schnell": asc * NEU_SCHNELL_TEIL, "rest": asc * (1.0 - NEU_SCHNELL_TEIL)}
     _mm.P_LISTE = np.zeros(len(PARTEIEN), int); globals()["P_LISTE"] = _mm.P_LISTE
 
 # Neuheitsbonus (Entscheidung von Pascal vom 8. Dezember 2026, Werte S). Jede neue Partei mit bekannter Spitze bekommt zum Start einen
@@ -920,7 +963,7 @@ def probeumfrage(position, ziel, kand, mutter, gruppen_milieus, listen, bonus_fa
         if name in PARTEIEN: PARTEIEN.remove(name)
         M.D["positionen"].pop(name, None); _mm.ZIELMILIEUS.pop(name, None); _mm.KURZ.pop(name, None)
         for k in M.D["kerninteressen"]: k["parteien"].pop(name, None)
-        _mm.KLIENTEL.discard(name); _mm.NEUE_PARTEIEN.discard(name); PARTEI_ASC.pop(name, None)
+        _mm.KLIENTEL.discard(name); _mm.NEUE_PARTEIEN.discard(name); PARTEI_ASC.pop(name, None); NEU_SOG.pop(name, None)
         _mm.KANDIDATEN.pop(name, None); _mm.KAND_POS.pop(name, None); _mm.LISTEN_KOPF.pop(name, None)
         CHEF_AKTUELL.pop(name, None); CHEF_BEIM_START.pop(name, None)
         PAARE = alt["PAARE"]; VG = alt["VG"]; globals()["PAARE"] = PAARE; globals()["VG"] = VG
@@ -1141,6 +1184,9 @@ def ausgangswert_zeit(wochen=1.0):
             if k in REST_WAHL and k in PARTEI_ASC and c:
                 nb = neuheitsbonus(c[1], c[2]) * 0.5 ** (tage / 365.0 / NEU_HALB)
                 if nb > 0: NEU_REST[k] = nb
+    for k in list(NEU_SOG):   # 350
+        if k not in PARTEIEN: NEU_SOG.pop(k); continue
+        NEU_SOG[k]["schnell"] *= 0.5 ** (wochen / NEU_SCHNELL_HALB); NEU_SOG[k]["rest"] *= f
     if NEU_REST:
         # der Neuheitsbonus klingt mit seiner eigenen Halbwertszeit ab (im Standard dieselbe, dann ändert sich nichts)
         fn = 0.5 ** (wochen / 52.0 / NEU_HALB)
