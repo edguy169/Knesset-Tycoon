@@ -139,3 +139,29 @@ Echt April 2019 zwei größte 52,6 % der Stimmen (70 Sitze). Welcher Teil fehlt.
 | Knappheit (342) | 0,53 bis 0,98 | in zwei von sechs Wahlen halbiert sie den Bonus, weil der Likud weit vorn liegt |
 | Bindung | mit Faktor 2 im Stand | hält die kleinen Listen (Awoda, Meretz), echt fielen sie 2019 auf 6 und 4 |
 | Bündnis | in 10 von 36 Läufen kein Blau-Weiß im April 2019 | der größte Teil des Abstands. Ohne gemeinsame Liste gibt es keinen zweiten großen Block |
+
+### 1d Verlauf über den Faktor (Startwert 0)
+
+| Faktor | Likud Mitte 2019a / 2019b / 2020 / 2021 / 2022 | Likud unter 12 | zwei größte 2019a / 2019b / 2020 | Blau-Weiß 2019a / 2019b / 2020 | Kulanu 2019a / 2019b | Startwahl jede Liste | Band | Meretz test_richtung |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 (v590) | 24,5 / 24 / 20 / 22,7 / 21,1 | 24 von 36 | 50 / 43,5 / 41 | 24 / 18 / 21 | 6 / 6 | 31 | 8 | 3,15 |
+| 2 (v608) | 33 / 29 / 28,5 / 29 / 29 | 5 | 52 / 45 / 45 | 20 / 11 / 18 | 6 / 5 | 34 | 11 | 3,18 |
+| 2,67 (v610) | 35 / 31 / 32 / 33 / 31,5 | 2 (beide 2026) | 52,5 / 48,5 / 48,5 | 17 / 8 / 17 | 6 / 4 | 35 | 10 | 3,16 |
+| 1,33 | folgt | | | | | | | |
+
+Parteien mit wenig Bindung. Yesh Atid bleibt beweglich (Faktor 2, 2019a 20, 2019b 7, 2020 20). Neue Parteien werden mit wachsendem Faktor kleiner, die Liste Gantz sinkt von 24 auf 17 Sitze im April 2019. Das ist die Kehrseite. Wer keine Bindung hat, verliert gegen die alten Parteien mehr, je stärker die Bindung wirkt.
+
+### 1e test_richtung (Meretz ohne Ausgangswert, Grenze 3,25 %)
+
+| Stand | Meretz |
+| --- | --- |
+| Standard | 3,15 |
+| Bindung mal 2 / mal 2,67 | 3,18 / 3,16 |
+| β 2 / Bindung mal 2 mit β 2 | 1,83 / 1,82 |
+| β 2 nur für Pragmatische (Prinzipientreue 0,25, Kompromisslose 0,125) | 2,68 |
+| Standard, Bonus für das Amt bei Prinzipientreuen und Kompromisslosen 0,25 und 0,25 (bisher 0,5 und 0,25, Frage DD) | 3,56 |
+| Bindung mal 2, dazu 0,25 und 0,25 | 3,61 |
+| Bindung mal 2, Sammlung im Lager Sitze hoch 5, dazu 0,25 und 0,25 | 3,50 |
+| Bindung mal 2, Sammlung im Lager Sitze hoch 5 | 3,04 |
+
+Befund. Die Bindung macht den Test nicht grün. Meretz verliert ohne Ausgangswert an die Arbeitspartei über den Bonus für das Amt, und zwar vor allem bei den Prinzipientreuen. Echt sind Meretz-Wähler ideologisch und wählen selten strategisch (2015 und April 2019 je knapp 4 %, obwohl die Union und Blau-Weiß um das Amt kämpften). Der Test wird über das Gewicht der Prinzipientreuen grün, gemessen in v616 und v618.
