@@ -1122,6 +1122,11 @@ REST_WAHL = {"Shas", "Kulanu", "Yachad"} if "rest_wahl" in (os.environ.get("KT_A
 # der Abzug dahinter bleibt. (Ü) Kulanu, gegründet am 27. November 2014, Yachad am 15. Dezember 2014. Erwartung im Doc (Abschluss),
 # Absturz von Kulanu bis April 2019 (echt 7,5 auf 3,5 %, in Umfragen ab 2016 6 bis 7 Sitze)
 NEU_START = {"Kulanu": 110, "Yachad": 92}   # Alter in Tagen am Wahltag, 17. März 2015
+# 353 (FBV, Folgeauftrag zu v46, Pascal 16. Dezember 2026). Parteien, die zur Startwahl selbst neu waren (Kulanu, gegründet November 2014,
+# Yachad, Dezember 2014), gelten als neue Parteien der Wahl 2015. Der Teil ihres Ausgangswerts, der Neuheitsbonus ist (Bonus des Chefs,
+# abgeklungen auf das Alter am Wahltag), klingt nach der Startwahl mit der Halbwertszeit des Neuheitsbonus ab wie bei jeder neuen Partei,
+# der Rest wie jeder Ausgangswert. Anders als rest_wahl (Frage DJ) bleibt der Rest nicht stehen. Schalter KT_AN=start_neu
+START_NEU = "start_neu" in (os.environ.get("KT_AN") or "").split(",")
 NEU_START_GESETZT = [False]
 def ausgangswert_halbieren():
     """v337 (Lücke 2) Der Ausgangswert halbiert sich mit jeder Knessetwahl. 171, eine Altlast aus den Startdaten nicht."""
@@ -1142,11 +1147,11 @@ def ausgangswert_zeit(wochen=1.0):
     for d in (PARTEI_ASC, ASC_START, START_VERSATZ):
         for k in d:
             if k not in REST_WAHL: d[k] *= f
-    if REST_WAHL and not NEU_START_GESETZT[0]:
+    if (REST_WAHL or START_NEU) and not NEU_START_GESETZT[0]:
         NEU_START_GESETZT[0] = True
         for k, tage in NEU_START.items():
             c = CHEF_BEIM_START.get(k)
-            if k in REST_WAHL and k in PARTEI_ASC and c:
+            if (k in REST_WAHL or START_NEU) and k in PARTEI_ASC and c:
                 nb = neuheitsbonus(c[1], c[2]) * 0.5 ** (tage / 365.0 / NEU_HALB)
                 if nb > 0: NEU_REST[k] = nb
     for k in list(NEU_SOG):   # 350
