@@ -558,7 +558,7 @@ def _eignung(Ls, listen):
             fak = AMT_PARTNER.get(kopf, 1.0) if "amt_partner" not in _os_aus() else 1.0
             if fak <= 0.0: e[L] = 0.0; continue
             j = PARTEIEN.index(kopf); geht = (V["rel"][:, j] >= 0) & V["ok_any"][:, j]
-            e[L] = k[1] / 100.0 * _eign_ansehen(k[2]) * float((gw * geht).sum()) * fak
+            e[L] = k[1] / 100.0 * _eign_ansehen(k[2] + EIGN_RECHT.get(kopf, 0.0)) * float((gw * geht).sum()) * fak
     except Exception: return None
     # Die Antwort „keiner von ihnen“ zählt mit einer festen Eignung mit (AMT_KEINER, S). Ohne sie bekäme ein Kandidat mit Ansehen 51
     # die ganze Eignung seines Lagers, sobald alle anderen bei 50 oder darunter liegen (gemessen im Wahlkampf 2015, die Union verlor
@@ -920,6 +920,11 @@ def probeumfrage(position, ziel, kand, mutter, gruppen_milieus, listen, bonus_fa
 
 BINDUNG_SCHNELL = {}   # v338 (Lücke 103) (Milieu, Partei) -> verbleibende Wahlen
 KAND_START = {}; CHEF_AKTUELL = {}; CHEF_BEIM_START = {}; SICHT = {}
+# 348 (FBR, Folgeauftrag zu v45, Punkt 4 c, Entscheidung von Pascal vom 16. Dezember 2026, hinter Schalter KT_AN=verfahren_polar).
+# Verfahren polarisieren. Der Stoß aus einem Verfahren gegen einen Chef (Ermittlung, Anklage, Einstellung, Freispruch, verbucht in
+# ruhe_recht und stoss_recht, 133 und 194) wirkt in der Eignung (147) bei den Wählern seiner Partei nur halb
+VERFAHREN_POLAR = "verfahren_polar" in (os.environ.get("KT_AN") or "").split(",")
+EIGN_RECHT = {}
 _OS_AUS = frozenset(filter(None, os.environ.get("KT_AUS", "").split(",")))   # Laufzeit, die Umgebung wird einmal gelesen (gleiches Ergebnis)
 def _os_aus():
     return _OS_AUS
@@ -1009,6 +1014,7 @@ def chefs_setzen(s, start=False):
         if not ch: continue
         km = _MIL_KURZ.get(ch["milieu"], ch["milieu"]) if "_MIL_KURZ" in globals() else ch["milieu"]
         CHEF_AKTUELL[p] = (ch["name"], ch["bek"], ch["bel"], ch["milieu"])
+        EIGN_RECHT[p] = -0.5 * (ch.get("ruhe_recht", 0.0) + ch.get("stoss_recht", 0.0)) if VERFAHREN_POLAR else 0.0   # 348
         _mm.KAND_POS[p] = dict(ch["pos"])   # v338 (Befund 116b) Position des Chefs für „einer von uns“ nach Lage in den Spannen
         if start or p not in CHEF_BEIM_START: CHEF_BEIM_START[p] = CHEF_AKTUELL[p]
 

@@ -283,6 +283,7 @@ def _nach_wahl(s, anteile):
     # v338 (Lücke 9) Sitze je Partei für den Bedeutungsverlust, gescheitert ist, wer allein mit mindestens 1,5 % antrat (S)
     from . import buendnis
     s.sitze_hist = getattr(s, "sitze_hist", []) + [dict(s.sitze_parteien)]   # (S) Bezug sind nur Wahlen im Spiel, 2013 zählt nicht
+    s.sitze_hist_datum = getattr(s, "sitze_hist_datum", []) + [s.datum]   # 347, Datum je Eintrag in sitze_hist
     va = getattr(s, "valle_wahl", {}) or {}
     s.gescheitert = {p for p, v in va.items() if v >= 1.5 and not s.sitze_parteien.get(p) and p not in buendnis.RUHEND
                      and p not in getattr(s, "verzicht", set())}

@@ -398,7 +398,7 @@ def richtung(s, rnd):
 ACHSE_AERGER = {"kern": 7.5, "neben": 2.5, "rand": 1.0}
 ACHSE_GROLL = {"kern": 30, "neben": 15, "rand": 5}
 
-TREUE_PROGRAMM = "treue_programm" in (os.environ.get("KT_AN") or "").split(",")
+TREUE_PROGRAMM = "treue_programm" not in (os.environ.get("KT_AUS") or "").split(",")   # 339 Standard seit Bericht v45 (FBT, Pascal 16. Dezember 2026)
 def _treue_daempf(s, p, fr, m, a, g, neu):
     """339 (Folgeauftrag zu v44, Punkt 3, Schalter KT_AN=treue_programm). Die Treue dämpft den Groll der Gruppen der Mitglieder, die hinter
     dem Chef stehen (Zustimmung wie in 334, gegen den stärksten Politiker der Partei, dessen Position die neue Haltung ablehnt, sonst den

@@ -3,7 +3,7 @@ Parteiensystem, Antreten oder verzichten). Vereinfachungen mit Ü, Schätzwerte 
 Ü insgesamt: eine Partei, die aufgeht oder sich auflöst, bleibt als ruhende Partei im Wählermodell (Ausgangswert −50, also
 ohne Wähler) und in der Wahlstatistik. Die Fraktionen in der Knesset bleiben bis zur nächsten Wahl, wie sie sind. Der Name
 bei der Fusion folgt der Chance aus dem Doc (Abweichung 9), der Typ wird nach jeder Fusion neu bestimmt."""
-import sys
+import os, sys
 import numpy as np
 from . import waehler as W, listen as LI
 from .regierung import _V
@@ -68,7 +68,20 @@ def eigenstaendigkeit(s, p):
     from . import politiker as PO
     b = max([float(W.VG[i]) for i, (m, x) in enumerate(W.PAARE) if x == p] or [0.0])
     ch = PO.chef(s, p)
-    return (10 + 40 * b) * (EIGEN_TYP.get(ch["typ"], 1.0) if ch else 1.0)
+    return (10 + 40 * b + beste_wahl(s, p)) * (EIGEN_TYP.get(ch["typ"], 1.0) if ch else 1.0)
+
+EIGEN_BESTE = "eigen_beste" not in (os.environ.get("KT_AUS") or "").split(",")
+def beste_wahl(s, p):
+    """347 (FBP, von Pascal entschieden am 16. Dezember 2026, nur als Absicherung). Der Wert der Eigenständigkeit zählt zusätzlich
+    die Sitze der Partei bei ihrer besten Knessetwahl der letzten 10 Jahre, je Sitz 1 (S). Bezug sind die Wahlen im Spiel ab der
+    Startwahl 2015. Messschalter KT_AUS=eigen_beste."""
+    if not EIGEN_BESTE: return 0.0
+    h = getattr(s, "sitze_hist", None) or []; d = getattr(s, "sitze_hist_datum", None) or []
+    import datetime as _dt
+    grenze = s.datum - _dt.timedelta(days=3652)
+    if len(d) == len(h): werte = [x.get(p, 0) for x, t in zip(h, d) if t >= grenze]
+    else: werte = [x.get(p, 0) for x in h]
+    return float(max(werte or [0]))
 
 def _liste_wert(q, p):
     """Summe von q für eine gemeinsame Liste mit p (Block 3), ohne die doppelten Inhalte von Anschluss und Fusion."""

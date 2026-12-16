@@ -3769,3 +3769,15 @@ Warum. Entscheidung von Pascal, in der Einheitsregierung 2020 sind die Wähler v
 ## 346 Ein Fall je Person (Nachtrag 2 zu Folgeauftrag zu v44, Punkt 1 b, Vorschlag hinter Schalter KT_AN=ein_fall, gemessen v552 ohne Wirkung, nicht im Standard)
 
 Abschnitt Verfahren, Zeile Ermittlung, anfügen „Läuft gegen den Politiker schon ein Verfahren, wird eine neue Ermittlung Teil desselben Falls, ohne neuen Stoß auf die Beliebtheit.“ Warum. Die Stöße entsprechen dem Doc (Ermittlung −5, Anklage −10), aber jeder Fall kostet neu. Netanyahu hat bis 2022 in 15 von 72 Läufen zwei oder drei Ermittlungen (v530, v531), Lauf 0 im neuen Stand −30. Echt gab es vier Akten und eine Anklage (November 2019). Code kern/personen.py (woche).
+
+## 339 in den Standard (FBT, Entscheidung von Pascal vom 16. Dezember 2026)
+
+Treue beim Programmwechsel gilt ab Bericht v46 im Standard, Messschalter KT_AUS=treue_programm.
+
+## 347 Eigenständigkeit nach der besten Wahl (FBP, Entscheidung von Pascal vom 16. Dezember 2026, Standard, Messschalter KT_AUS=eigen_beste)
+
+Abschnitt Gründung, Wert der Eigenständigkeit, ergänzen „plus 1 je Sitz der Partei bei ihrer besten Knessetwahl der letzten 10 Jahre (S), Bezug sind die Wahlen im Spiel ab der Startwahl 2015, alles mal dem Typ des Chefs“. Warum. Absicherung, damit eine frühere Großpartei nicht in einer anderen aufgeht, der Absturz selbst wird in Punkt 1 des Folgeauftrags zu v45 gelöst. Code kern/buendnis.py (eigenstaendigkeit, beste_wahl), Datum je Wahl in kern/spiel.py (sitze_hist_datum).
+
+## 348 Verfahren polarisieren (FBR, Entscheidung von Pascal vom 16. Dezember 2026, hinter Schalter KT_AN=verfahren_polar)
+
+Abschnitt Wahl des Regierungschefs, Eignung (147), anfügen „Der Stoß aus einem Verfahren gegen einen Chef (Ermittlung, Anklage, Einstellung, Freispruch, mit seinem Rest im Ruhewert) zählt in der Eignung nur halb, das Ansehen wird bei den Wählern seiner Partei gemessen, und die tragen einen Stoß aus einem Verfahren gegen ihren Chef nur zur Hälfte mit.“ Code kern/waehler.py (EIGN_RECHT aus ruhe_recht und stoss_recht, 133 und 194).
