@@ -740,7 +740,7 @@ def abstimmung(s, partei, a, b, rnd, abzug=True):
         # Sitz. Die Überschneidung ist klein (etwa 3 von bis zu 15 Punkten), die Umfragebilanz bleibt deshalb an
         if abzug and "umfrage_bilanz" not in W._os_aus():
             from . import beliebtheit as _BLv; bil -= min(15.0, _BLv.umfrage_verlust(s, partei))
-        za = zustimmung(a, m, an, gg, partei=partei) + bil + mp + _TR.z(s, partei) + rnd.uniform(-5, 5); zb = zustimmung(b, m, an, 0, b["typ"] == "Strippenzieher", partei=partei) + rnd.uniform(-5, 5)
+        za = zustimmung(a, m, an, gg, partei=partei) + bil + mp + _TR.z(s, partei) + rnd.uniform(-5, 5); zb = zustimmung(b, m, an, 0, b["typ"] == "Strippenzieher", partei=partei) + (_TR.z_person(s, partei, b) if abzug else 0.0) + rnd.uniform(-5, 5)   # 354
         ges += w; stb += w if zb > za else 0
     return stb > ges / 2
 
@@ -772,7 +772,7 @@ def aussicht(s, partei, ch, p):
     tot = ges = 0.0
     for m, an, w in grs:
         zc = zustimmung(ch, m, an, s.gruppen_groll.get((f, m, an), 0.0), partei=partei) + bil + mp + _TR.z(s, partei)
-        zp = zustimmung(p, m, an, 0, p["typ"] == "Strippenzieher", partei=partei, ohne_herkunft=hoch)
+        zp = zustimmung(p, m, an, 0, p["typ"] == "Strippenzieher", partei=partei, ohne_herkunft=hoch) + _TR.z_person(s, partei, p)   # 354
         if VORSITZ_ANTEILE: tot += w * _anteil2(zp - zc); ges += w; continue   # 251 (EU)
         x = max(-10.0, min(10.0, zp - zc))
         tot += w * ((x + 10) ** 2 / 200 if x <= 0 else 1 - (10 - x) ** 2 / 200); ges += w
@@ -817,7 +817,7 @@ def vorsitzwahl(s, partei, kand, rnd, amt=None):
         t = {"wert": (p["bek"] + 3 * ans_) * 5 / 4 / 5, "milieu": hk_ * (20 if p["milieu"] == m else 0), "anteil": hk_ * (10 if ANT_KURZ.get(p["anteil"]) == an else 0),
              "naehe": naehe_gruppe(p, m, partei)}
         if p is amt: t.update(groll=-s.gruppen_groll.get((f, m, an), 0.0) / 2, bilanz=bil, mp=mp, treue=_TR.z(s, partei))
-        else: t["stripp"] = 10.0 if p["typ"] == "Strippenzieher" else 0.0
+        else: t["stripp"] = 10.0 if p["typ"] == "Strippenzieher" else 0.0; t["treue_person"] = _TR.z_person(s, partei, p)
         return t
     if _spur:
         _gs = sum(w for _, _, w in grs) or 1.0; _sp = {}
@@ -833,7 +833,7 @@ def vorsitzwahl(s, partei, kand, rnd, amt=None):
             best = None; bz = None; zs_ = []
             for p in feld:
                 if p is amt: z = zustimmung(p, m, an, s.gruppen_groll.get((f, m, an), 0.0), partei=partei) + bil + mp + _TR.z(s, partei)
-                else: z = zustimmung(p, m, an, 0, p["typ"] == "Strippenzieher", partei=partei, ohne_herkunft=_hoch)
+                else: z = zustimmung(p, m, an, 0, p["typ"] == "Strippenzieher", partei=partei, ohne_herkunft=_hoch) + _TR.z_person(s, partei, p)   # 354, früherer Chef mit seiner Treue
                 z += rnd.uniform(-5, 5)
                 zs_.append(z)
                 if bz is None or z > bz: best, bz = p, z
@@ -845,12 +845,16 @@ def vorsitzwahl(s, partei, kand, rnd, amt=None):
             st[best["name"]] += w; ges += w
         return {k: v / (ges or 1) for k, v in st.items()}
     a1 = runde(kand); rang = sorted(kand, key=lambda p: -a1[p["name"]])
+    def _aus(sieger):   # 354, wer die Wahl des Vorsitzes verliert, gegen den hat die Partei entschieden, seine Treue ist weg
+        for p in kand:
+            if p is not sieger: _TR.verloren(s, partei, p["name"])
+        return sieger
     if a1[rang[0]["name"]] >= STICHWAHL_AB or len(kand) == 2:
         # bei zweien entscheidet die Mehrheit, bei Gleichstand bleibt der Amtsinhaber
-        if len(kand) == 2 and a1[rang[0]["name"]] == a1[rang[1]["name"]] and amt in kand: return amt, a1
-        return rang[0], a1
+        if len(kand) == 2 and a1[rang[0]["name"]] == a1[rang[1]["name"]] and amt in kand: return _aus(amt), a1
+        return _aus(rang[0]), a1
     a2 = runde(rang[:2])
-    return (rang[1] if a2[rang[1]["name"]] > a2[rang[0]["name"]] else rang[0]), a1
+    return _aus(rang[1] if a2[rang[1]["name"]] > a2[rang[0]["name"]] else rang[0]), a1
 
 def _im_haus(p): return p.get("im_haus", p["name"] in PERIODEN_START)
 def amtszeit_voll(s, p):
@@ -1135,6 +1139,7 @@ def herausforderungen(s, rnd):
                 break
             if "chefwahl_alle" in _AUS:
                 feld = [ch, p]; _ant = {}; sieger = p if abstimmung(s, partei, ch, p, rnd) else ch
+                _TR.verloren(s, partei, (ch if sieger is p else p)["name"])   # 354
             else:
                 # 154 (BJ) kommt es zur Wahl, treten alle an, die es nach ihrem Typ wollen (von Pascal entschieden, BO).
                 # Vorbild Arbeitspartei 2017, fünf Kandidaten, der Amtsinhaber Herzog schied in der ersten Runde aus

@@ -3819,3 +3819,20 @@ Kulanu (gegründet November 2014, am Wahltag 110 Tage alt) und Yachad (Dezember 
 Code. kern/waehler.py START_NEU (KT_AN=start_neu), nutzt NEU_START und CHEF_BEIM_START. Gemessen im Lauf 0 nach der Startwahl Kulanu 0,35 als Neuheitsbonus (Ausgangswert gesamt −0,28), Yachad 0,22 (−3,39). Klein gegen die Lage im Raum, Kulanu hält sich vor allem über seine Position.
 
 Nachtrag zu 352. Bei den Ultraorthodoxen im Flügel, der dem Rat folgt (161), wirkt nur die Bindung zwischen den Parteien mit Rat, der Ausgangswert nicht. Mit doppeltem Gewicht wuchs dort der Abstand UTJ zu Shas mit, UTJ lag zur Startwahl bei 6,3 statt 5,07 % und die Eichung des Wahltags konnte das nicht ausgleichen (Block 62 bis 63, keine Startwahl mit jeder Liste auf einen Sitz). Jetzt stärkt der Faktor die Bindung an den Block der Räte gegen andere Parteien, die Unterschiede zwischen den Räten bleiben so groß wie mit dem alten Gewicht (kern/modell.py, Mittel plus Abstand durch Faktor). Ohne Schalter gleich. Die erste Messung v600 lief ohne diesen Nachtrag und zählt nur als Auskunft, gültig v608 und v609.
+
+## 354 Die Treue gehört der Person (FCA, Nachtrag 2 zu Folgeauftrag zu v46, Entscheidung von Pascal vom 17. Dezember 2026, Werte S, Standard, Messschalter KT_AUS=treue_person)
+
+Abschnitt Chef, Treue (Nachtrag 1 und 2 zu Folgeauftrag zu v43, 335, 337). Anfügen als Tabelle.
+
+| Fall | Regel |
+| --- | --- |
+| Chef verliert den Vorsitz, ohne dass die Partei gegen ihn entschieden hat (Sperre nach Urteil, Rücktritt, Krankheit) | er nimmt seine Treue als Person mit |
+| solange er nicht Chef ist | sie rückt nach jeder Knessetwahl ein Viertel auf 30 zu, baut sich also langsam ab |
+| er fordert den Nachfolger heraus oder kandidiert bei der Wahl des Vorsitzes | er bekommt den Bonus aus seiner Treue wie als Chef, (Treue minus 30) durch 3,5 bei allen Gruppen |
+| er verliert eine Herausforderung oder die Wahl des Vorsitzes | die Partei hat gegen ihn entschieden, seine Treue ist weg |
+| er gewinnt | 337 wie bisher, er führt seine Treue als Chef weiter |
+| Nachfolger | fängt wie bisher bei 30 an |
+
+Warum. Pascal, ein verurteilter und begnadigter Netanyahu hätte jeden Nachfolger klar geschlagen, die Mitglieder hängen an ihm, nicht am Vorsitz. Vorher hing die Treue am Amt, 337 regelte nur die Rückkehr ins Amt, nicht den Weg dorthin (Lücke im Doc). In v591 Lauf 12 und 17 verlor Netanyahu nach Urteil und Begnadigung knapp gegen Regev (49 zu 51) und Ya'alon (50 zu 50) und trat aus. Gilt für alle Parteien mit Herausforderung. Ein Chef, der eine Herausforderung verliert, behält keine Treue (die Partei hat entschieden), auch nicht für eine spätere Rückkehr.
+
+Code. kern/treue.py (PERSON, z_person, verloren, Abklingen in nach_wahl, beim Wechsel des Chefs wird der Eintrag eines abgewählten Chefs nicht aufbewahrt), kern/politiker.py (Zuschlag des früheren Chefs in abstimmung bei einer Herausforderung, aussicht und vorsitzwahl, wer die Wahl des Vorsitzes verliert, verliert seine Treue, Spur KT_SPUR_VORSITZ zeigt treue_person).

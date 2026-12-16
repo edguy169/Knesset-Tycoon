@@ -59,13 +59,36 @@ def _eintrag(s, partei):
         # 337 (Folgeauftrag zu v44, 1 e). Ein Chef, der zurückkehrt, behält seine alte Bilanz (Wert und Bezug bei Amtsantritt),
         # er fängt nicht neu bei 30 an. Messschalter KT_AUS=treue_rueckkehr
         alt = s.__dict__.setdefault("treue_alt", {})
-        if partei in d and d[partei]["chef"]: alt[(partei, d[partei]["chef"])] = d[partei]
+        if partei in d and d[partei]["chef"]:
+            vl = s.__dict__.setdefault("treue_verloren", set())
+            if (partei, d[partei]["chef"]) in vl and PERSON: vl.discard((partei, d[partei]["chef"]))   # 354, abgewählt, die Treue ist weg
+            else: alt[(partei, d[partei]["chef"])] = d[partei]
         if (partei, name) in alt and "treue_rueckkehr" not in (os.environ.get("KT_AUS") or "").split(","):
             d[partei] = alt.pop((partei, name))
         else:
             d[partei] = {"chef": name, "wert": NORMAL, "bezug": (_sitze_jetzt(s, partei),) + _lage(s, partei)}
     return d[partei]
 
+
+# 354 (FCA, Nachtrag 2 zu Folgeauftrag zu v46, Entscheidung Pascal vom 17. Dezember 2026, Werte S). Die Treue gehört der Person.
+# Verliert ein Chef den Vorsitz, ohne dass die Partei gegen ihn entschieden hat (Sperre nach Urteil, Rücktritt, Krankheit), nimmt er
+# seine Treue mit. Solange er nicht Chef ist, rückt sie nach jeder Knessetwahl ein Viertel auf 30 zu. Fordert er den Nachfolger heraus
+# oder kandidiert er bei der Wahl des Vorsitzes, bekommt er den Bonus aus seiner Treue wie als Chef. Verliert er, hat die Partei gegen
+# ihn entschieden, die Treue ist weg. Gewinnt er, gilt 337. Der Nachfolger fängt bei 30 an. Messschalter KT_AUS=treue_person
+PERSON = "treue_person" not in (os.environ.get("KT_AUS") or "").split(",")
+
+def z_person(s, partei, p):
+    """354. Zuschlag für einen früheren Chef, der nicht Chef ist, aus seiner mitgenommenen Treue, sonst 0."""
+    if not AN or not PERSON or partei is None or p is None or p.get("chef"): return 0.0
+    e = s.__dict__.get("treue_alt", {}).get((partei, p["name"]))
+    return (e["wert"] - NORMAL) / FAKTOR if e else 0.0
+
+def verloren(s, partei, name):
+    """354. Die Partei hat gegen ihn entschieden (Herausforderung oder Wahl des Vorsitzes verloren), seine Treue ist weg."""
+    if not AN or not PERSON: return
+    s.__dict__.setdefault("treue_alt", {}).pop((partei, name), None)
+    if (s.__dict__.get("treue") or {}).get(partei, {}).get("chef") == name:   # der amtierende Chef verliert, sein Eintrag wird beim Wechsel nicht aufbewahrt
+        s.__dict__.setdefault("treue_verloren", set()).add((partei, name))
 
 def wert(s, partei):
     from .vt import abgeleitet as A
@@ -99,6 +122,9 @@ def nach_wahl(s):
         ziel = NORMAL + (min(PLUS_MAX, JE_SITZ * d_) if d_ >= 0 else -min(MINUS_MAX, -JE_SITZ * d_))
         ziel += (MP if mp and not b_mp else 0.0) + (REG if reg and not b_reg else 0.0)
         e["wert"] = max(0.0, min(100.0, e["wert"] + RATE * (ziel - e["wert"]))); log[partei] = round(e["wert"], 1)
+    if PERSON:   # 354, die mitgenommene Treue früherer Chefs rückt ein Viertel auf 30 zu
+        for k, e in s.__dict__.get("treue_alt", {}).items():
+            e["wert"] = e["wert"] + RATE * (NORMAL - e["wert"]); log["früher " + k[1]] = round(e["wert"], 1)
     s.__dict__.setdefault("treue_log", []).append((s.datum.isoformat(), log))
 
 
