@@ -188,6 +188,7 @@ def _wahltag(s, listen):
     """v338 (Lücke 15, Doc Zufall am Wahltag) drei Würfe. Je Liste 0,1 auf den Nutzen, je Milieu 5 % auf die Beteiligung,
     ein gemeinsamer Wurf von 5 Punkten auf die Lage aller Milieus auf der Achse Sicherheit."""
     from . import modell as MM
+    waehler.FUEHR_WAHL[:] = list(waehler.AMT_FUEHR)   # 345, Führende der Lager am Tag dieser Knessetwahl
     tf = MM.WBET.setdefault("tfak", {}); tf_alt = dict(tf)
     sp_alt = {m: list(waehler.M.D["spannen"][m]["S"]) for m in waehler.M.D["spannen"]}
     z = s.zufall

@@ -60,7 +60,13 @@ def lager_pol():
     if kol and "lager_zweiter" not in (_os.environ.get("KT_AUS") or "").split(","):
         mp = next((f for f in F if SITZE.get(f, 0) > 0 and (HAUPT[f] == kol[0] or kol[0] in (MITGLIEDER.get(f) or []))), None) if "MITGLIEDER" in globals() else next((f for f in F if SITZE.get(f, 0) > 0 and HAUPT[f] == kol[0]), None)
         if mp is not None:
-            c2 = next((f for f in fr if f != mp and not reg(f) and lagerwert(f, mp) >= -1.0), None)
+            # 345, große Koalition. Ein Partner, dessen Positionen dem Ministerpräsidenten fern stehen, führt das andere Lager (Gantz 2020)
+            if getattr(Wm, "GROSSE_KOALITION", False) and getattr(Wm, "LAGER_GK_ABSTAND", False):
+                c2 = next((f for f in fr if f != mp and reg(f) and achsabstand(HAUPT[f], HAUPT[mp])[0] >= LAGER_FERN and lagerwert(f, mp) >= -1.0), None)
+            elif getattr(Wm, "GROSSE_KOALITION", False) and len(getattr(Wm, "FUEHR_WAHL", [])) == 2 and all(y in ko for y in Wm.FUEHR_WAHL) and kol[0] in Wm.FUEHR_WAHL:
+                _and = next(y for y in Wm.FUEHR_WAHL if y != kol[0])
+                c2 = next((f for f in fr if f != mp and (HAUPT[f] == _and or _and in ((MITGLIEDER.get(f) or []) if "MITGLIEDER" in globals() else []))), None)
+            if c2 is None: c2 = next((f for f in fr if f != mp and not reg(f) and lagerwert(f, mp) >= -1.0), None)
             if c2 is not None: c1 = mp
     if c2 is None: c2 = next((f for f in fr[1:] if achsabstand(HAUPT[f], HAUPT[c1])[0] >= LAGER_FERN and lagerwert(f, c1) >= -1.0), None)
     LAGER_FUEHR[:] = [c1, c2]

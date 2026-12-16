@@ -108,6 +108,22 @@ KANDIDATEN = {
     "Meretz": ("Gal-On", 60, 50, "Säkulares Zentrum"),
     "Yachad": ("Yishai", 80, 40, "Ultraorthodoxe"),
 }
+# 344 (Nachtrag 2 zu Folgeauftrag zu v44, Punkt 1, Entscheidung von Pascal vom 16. Dezember 2026). Die Beliebtheit steht für das
+# Ansehen (fähig, liefert), nicht für Sympathie (Doc, Bekanntheit und Beliebtheit). Die Startwerte 2015 der Spitzenkandidaten mit
+# Umfragewert kommen deshalb aus der Eignung. Umfrage „am besten geeignet als Ministerpräsident“ (IDI, Januar 2015, jüdische
+# Befragte) Netanyahu 34,4 %, Herzog 17,7 %, Bennett 10,5 %, Livni 6,3 %, Lieberman 5,3 %, Kahlon 4,2 %, Lapid 2,6 %, der Rest von
+# 19 % (keiner, weiß nicht) entspricht der festen Eignung der Antwort „keiner“ (AMT_KEINER 0,1). Rückgerechnet über 147, Eignung =
+# Bekanntheit mal Rampe des Ansehens mal Anteil der Wähler, für die die Partei in Frage kommt (an der Startwahl Likud 0,81, Awoda und
+# Hatnua 0,67, Jüdisches Heim 0,53, Yisrael Beiteinu 0,53, Kulanu 0,79, Yesh Atid 0,69), geteilt nach dem Quadrat, also Eignung
+# im Verhältnis der Wurzel der Umfragewerte. Sa'ar aus Kanal 10 (Januar 2015, Netanyahu 23 %, Sa'ar 13 %) im Verhältnis zu Netanyahu.
+# Ruhewerte aus den Startdaten (Lapid 60, Lieberman 65) bleiben. Politiker ohne Umfragewert behalten ihre Werte (S).
+# Messschalter KT_AUS=ansehen_eignung (alte Werte)
+ANSEHEN_EIGNUNG = {} if "ansehen_eignung" in (os.environ.get("KT_AUS") or "").split(",") else {
+    "Benjamin Netanyahu": 57, "Isaac Herzog": 57, "Naftali Bennett": 55, "Tzipi Livni": 50, "Avigdor Lieberman": 51,
+    "Moshe Kahlon": 47, "Yair Lapid": 46, "Gideon Sa'ar": 56}
+for _L, _kurz, _voll in (("Likud", "Netanyahu", "Benjamin Netanyahu"), ("Zionistische Union", "Herzog", "Isaac Herzog"), ("Yesh Atid", "Lapid", "Yair Lapid"),
+                         ("Kulanu", "Kahlon", "Moshe Kahlon"), ("Jüdisches Heim", "Bennett", "Naftali Bennett"), ("Yisrael Beiteinu", "Lieberman", "Avigdor Lieberman")):
+    if _voll in ANSEHEN_EIGNUNG: KANDIDATEN[_L] = (KANDIDATEN[_L][0], KANDIDATEN[_L][1], ANSEHEN_EIGNUNG[_voll], KANDIDATEN[_L][3])
 NEUE_PARTEIEN = {"Kulanu"}
 # Bekannte Kandidaten aus einem Milieu auf der Liste (nicht Spitzenkandidat), 2015
 LISTEN_MILIEU = {

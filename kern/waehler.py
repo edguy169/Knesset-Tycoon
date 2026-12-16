@@ -397,6 +397,9 @@ AMT_FERN = 0.5   # (S) eine Liste führt ein eigenes Lager, wenn ihr Verhältnis
 # Likud bei 0,16 bis 0,19 und galt nicht als fern, das zweite Lager führte dann das Jüdische Heim oder die Partei Bennett.
 # Gegenproben 2015 Likud gegen Union, 2019 Likud gegen Gantz, 2021 Likud gegen Lapid. Schalter KT_AUS=lager_zweiter (alte Regel, 0,2)
 _ZWEITER = "lager_zweiter" not in (os.environ.get("KT_AUS") or "").split(",")
+GROSSE_KOALITION = "lager_grosse_koalition" not in (os.environ.get("KT_AUS") or "").split(",")   # 345, Lager bei einer großen Koalition
+LAGER_GK_ABSTAND = "lager_gk_abstand" in (os.environ.get("KT_AN") or "").split(",")   # 345, Wortlaut nach dem Abstand (Messschalter)
+AMT_FUEHR = []; FUEHR_WAHL = []   # 345, Parteien an der Spitze der beiden Lager, zuletzt gerechnet und am Tag der letzten Knessetwahl
 AMT_FERN_POL = 0.1 if _ZWEITER else 0.2   # (S) Abstand der Positionen, ab dem eine Liste der stärksten fern steht (2015 Union 0,61, Yesh Atid 0,31, Kulanu und Yisrael Beiteinu 0,16, Tkuma 0,10, Jüdisches Heim 0,03)
 def _pol_abstand(p, q):
     """Abstand der Positionen zweier Parteien wie in der Verhandlung (abgeleitet.achsabstand). Fehlt eine Partei dort noch, das
@@ -461,13 +464,25 @@ def amt_setzen(sitze, listen=None):
         _ko1 = set(_kol); fern = []
         _Lmp = next((L for k, L in wahl if _kol and _kol[0] in listen[L]), None)   # 206, Liste des amtierenden Ministerpräsidenten
         if _Lmp is not None:
-            fern = [(k, L) for k, L in wahl if L != _Lmp and listen[L][0] not in _ko1 and any(M_ != L and lw(M_, L) >= 0 for _, M_ in wahl)]
+            # 345 (Nachtrag 2 zu Folgeauftrag zu v44, Punkt 2, Entscheidung von Pascal vom 16. Dezember 2026). Große Koalition. Regiert
+            # der Ministerpräsident mit einer Partei, deren Positionen ihm fern stehen (ab AMT_FERN_POL wie in 206), führt die stärkste
+            # solche Partei das andere Lager, auch in seiner Koalition (Gantz 2020). Sonst 206 wie bisher. Schalter KT_AUS=lager_grosse_koalition
+            # Nach dem Wortlaut (Abstand ab 0,1) führte schon 2015 Kulanu (0,16 vom Likud) das andere Lager, deshalb gilt als große
+            # Koalition, dass beide Führenden der letzten Knessetwahl in der Koalition sitzen, dann führt der Führende des anderen Lagers
+            # dieses weiter. Wortlaut als Messschalter KT_AN=lager_gk_abstand
+            fern = []
+            if GROSSE_KOALITION and LAGER_GK_ABSTAND:
+                fern = [(k, L) for k, L in wahl if L != _Lmp and listen[L][0] in _ko1 and pa(L, _Lmp) >= AMT_FERN_POL and any(M_ != L and lw(M_, L) >= 0 for _, M_ in wahl)]
+            elif GROSSE_KOALITION and len(FUEHR_WAHL) == 2 and all(x in _ko1 for x in FUEHR_WAHL) and _kol[0] in FUEHR_WAHL:
+                _anderer = next(x for x in FUEHR_WAHL if x != _kol[0])
+                fern = [(k, L) for k, L in wahl if L != _Lmp and _anderer in listen[L]]
+            if not fern: fern = [(k, L) for k, L in wahl if L != _Lmp and listen[L][0] not in _ko1 and any(M_ != L and lw(M_, L) >= 0 for _, M_ in wahl)]
             if fern: L1 = _Lmp; eigen1 = lw(L1, L1)
         if fern: pass
         elif _pol: fern = [(k, L) for k, L in wahl if L != L1 and pa(L, L1) >= AMT_FERN_POL and any(M_ != L and lw(M_, L) >= 0 for _, M_ in wahl)]
         else: fern = [(k, L) for k, L in wahl if L != L1 and lw(L, L1) < AMT_FERN * eigen1 and any(M_ != L and lw(M_, L) >= 0 for _, M_ in wahl)]
         if fern:
-            L2 = max(fern)[1]; lager = {L1: "A", L2: "B"}
+            L2 = max(fern)[1]; lager = {L1: "A", L2: "B"}; AMT_FUEHR[:] = [listen[L1][0], listen[L2][0]]
             for k, L in wahl:
                 if L in lager: continue
                 a, b = lw(L, L1), lw(L, L2)
@@ -662,7 +677,7 @@ _MIL_KURZ = {"Zentrum": "Säkulares Zentrum", "Peripherie": "Säkulare Peripheri
 _CHEFS = {}
 for _p in json.load(open(os.path.join(_DATEN, "personen2015.json"), encoding="utf-8")):
     if "Chef" in _p[2] or "Oppositionsführer" in _p[2]:
-        _CHEFS[{"Otzma Yehudit": "Otzma"}.get(_p[0], _p[0])] = (_p[1], _p[7], _p[8], _MIL_KURZ.get(_p[3].split(",")[0], _p[3].split(",")[0]))
+        _CHEFS[{"Otzma Yehudit": "Otzma"}.get(_p[0], _p[0])] = (_p[1], _p[7], _mm.ANSEHEN_EIGNUNG.get(_p[1], _p[8]), _MIL_KURZ.get(_p[3].split(",")[0], _p[3].split(",")[0]))   # 344
 
 ASC_VERSATZ = {}; ASC_ZIEL = {}; WIRK = {}; WAHLKAMPF = {}
 def _rel_setzen():

@@ -64,6 +64,8 @@ def neu(s):
         # 237 frühere Generalstabschefs mit Bekanntheit mindestens 90 (Ü, Gantz lag im November 2015 im Zweikampf mit Netanyahu bei 44 %,
         # im Dezember 2018 nannten ihn 39 % der jüdischen Israelis als Wunsch für das Amt, Quellen im Bericht v29)
         if SPITZEN_BEK and "Generalstabschef" in (p.get("spitzenamt") or ""): p["bek"] = max(p["bek"], 90)
+        from . import modell as _MM_A
+        if p["name"] in _MM_A.ANSEHEN_EIGNUNG: p["bel"] = _MM_A.ANSEHEN_EIGNUNG[p["name"]]   # 344, Ansehen aus der Eignung (Startwerte 2015)
         p["max_bek"] = p["bek"]; p["groll_partei"] = {}; p["groll_person"] = {}; p["fraktion"] = FRAKTION_DER_PARTEI.get(p["partei"])
         p["rueckhalt_plus"] = float(p.get("rueckhalt", p["bel"])) - float(p["bel"])   # 199 (DA), Abstand des Rückhalts in der eigenen Partei zur Beliebtheit
         # 163 (BT, von Pascal entschieden). Wer Wahlen zur Knesset ablehnt, tritt keiner Partei bei, lässt sich nicht anwerben und

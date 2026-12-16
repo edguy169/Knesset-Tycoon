@@ -596,7 +596,12 @@ def pol_lager(x):
         # Ministerpräsidenten, das andere die stärkste Partei außerhalb seiner Koalition. Nur wo das nicht entscheidet, der Stärkste
         # und der Stärkste, dessen Positionen ihm fern stehen (ab POL_FERN)
         if _ZWEITER and kol and kol[0] in P:
-            c2 = next((q for q in fuehr if q != kol[0] and q not in ko and lagerwert(q, kol[0]) >= -1.0), None)
+            # 345, große Koalition. Ein Partner, dessen Positionen dem Ministerpräsidenten fern stehen, führt das andere Lager (Gantz 2020)
+            if getattr(Wm, "GROSSE_KOALITION", False) and getattr(Wm, "LAGER_GK_ABSTAND", False):
+                c2 = next((q for q in fuehr if q != kol[0] and q in ko and achsabstand(q, kol[0])[0] >= POL_FERN and lagerwert(q, kol[0]) >= -1.0), None)
+            elif getattr(Wm, "GROSSE_KOALITION", False) and len(getattr(Wm, "FUEHR_WAHL", [])) == 2 and all(y in ko for y in Wm.FUEHR_WAHL) and kol[0] in Wm.FUEHR_WAHL:
+                c2 = next((q for q in Wm.FUEHR_WAHL if q != kol[0] and q in P), None)
+            if c2 is None: c2 = next((q for q in fuehr if q != kol[0] and q not in ko and lagerwert(q, kol[0]) >= -1.0), None)
             if c2 is not None: c1 = kol[0]
         if c2 is None:
             c2 = next((q for q in fuehr[1:] if achsabstand(q, c1)[0] >= POL_FERN and lagerwert(q, c1) >= -1.0), None) if c1 else None

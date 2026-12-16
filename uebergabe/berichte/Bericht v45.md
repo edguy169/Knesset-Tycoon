@@ -49,7 +49,7 @@ Sitze je Gruppe von Listen am Stichtag, Mitte über 72 Läufe (Startwerte 0 und 
 | 2022 | 32 | 18 (−14) | 21,5 (−10,5) | +11,5 | −6 | +1 | −2 | +15 | −15 | +5 |
 | 2026 | 27 | 18,5 (−8,5) | 21 (−6) | | | | | | | |
 
-Die Spalten rechts sind nachher, Abstand zu echt. YB fällt 2021 und 2022 auf 0, weil YB nachher öfter auf einer Liste mit dem Likud oder Kulanu steht (Likud+YB 2021 in 22 von 72 Läufen, vorher 13), diese Sitze stecken dann im Likud. Das rechte Lager als Ganzes liegt nah an echt (2019a Likud, Kulanu, YB, Lager JH, Haredim 67,5 gegen 65 echt). Die Lücke des Likud liegt also im eigenen Lager, bei Kulanu (bleibt bestehen, echt 2019 aufgegangen) und beim Lager JH (Partei Bennett). Im anderen Lager fehlt der Mitte (Blau-Weiß) dasselbe, Links hat zu viel.
+Die Spalten rechts sind nachher, Abstand zu echt. YB fällt 2021 und 2022 auf 0, weil YB nachher öfter auf einer Liste mit dem Likud oder Kulanu steht (Likud+YB 2021 in 22 von 72 Läufen, vorher 13, nicht von 342, Problemliste 114), diese Sitze stecken dann im Likud. Das rechte Lager als Ganzes liegt nah an echt (2019a Likud, Kulanu, YB, Lager JH, Haredim 67,5 gegen 65 echt). Die Lücke des Likud liegt also im eigenen Lager, bei Kulanu (bleibt bestehen, echt 2019 aufgegangen) und beim Lager JH (Partei Bennett). Im anderen Lager fehlt der Mitte (Blau-Weiß) dasselbe, Links hat zu viel.
 
 Wohin der Likud je Milieu verliert (Punkte der Stimmen im Land, Startwahl bis letzte Wahl im Zeitraum, nachher, Mittel). Werkzeug milieu_empf.py, likud_milieu_fen.py.
 
@@ -81,7 +81,7 @@ Likud-Liste am Wahltag, Punkte, die er zurückbekäme, wenn der Kanal auf dem St
 | Wahlkampf, Beteiligung, Positionen, Flügel | unter 0,6 je Kanal | | | | |
 | alle zusammen | 3,1 / 3,8 | 2,5 / 3,9 | 3,9 / 0,2 | 3,9 / 3,5 | 3,7 / 3,6 |
 
-2021 nachher beruht auf 6 Wahlen und streut. An der Startwahl liegt der Likud ohne Ausgangswert bei 27,7 % (echt 2019a 26,5 %). Der Ausgangswert des Likud ist negativ (−3,7 Punkte) und klingt ab, das sollte ihn heben. Verloren gehen 2019 rund 6 Punkte, verteilt auf Laune (2,3), neue Parteien (2,0), Amt (1,7), Kandidaten (1,2), Regionen (0,7). Einen einzelnen großen Kanal gibt es 2019 nicht. Ab 2020 wird das Amt der größte Kanal (3 bis 5 Punkte). Zerlegt ist er im Abschnitt Nachtrag, er folgt vor allem aus dem kleineren Kreis der Wähler, für die der Likud in Frage kommt.
+2021 nachher beruht auf 6 Wahlen und streut. An der Startwahl liegt der Likud ohne Ausgangswert bei 27,7 % (echt 2019a 26,5 %). Der Ausgangswert des Likud ist negativ (−3,7 Punkte) und klingt ab, das sollte ihn heben. Verloren gehen 2019 rund 6 Punkte, verteilt auf Laune (2,3), neue Parteien (2,0), Amt (1,7), Kandidaten (1,2), Regionen (0,7). Einen einzelnen großen Kanal gibt es 2019 nicht. Ab 2020 wird das Amt der größte Kanal (3 bis 5 Punkte). Zerlegt ist er im Abschnitt Nachtrag, er ist vor allem eine Folge der anderen Verluste.
 
 ### 2c, Prüfung gegen das Doc
 
@@ -182,14 +182,14 @@ Messung ohne Eignung (KT_AUS=amt_ansehen, v540 und v541) zur Größe. Die Startw
 
 Ohne Eignung verliert der Likud seit der Startwahl fast gleich viel (2019b und 2020 je 1 bis 3 Sitze weniger, 2019a 1,5 mehr). Die zu schwache Eignung Netanyahus ist ein Befund gegen die echten Umfragen, aber nicht der Hebel für die Lücke. Der Kanal Amt kommt also weder von der Knappheit noch von der Eignung. Zerlegt habe ich ihn mit 16 Läufen (Stand s463, Werkzeug likud_kanal.py mit amt_var, Auswertung amt_zerl.py). Je Wahl wird der Bonus des Amts nur für einzelne Parteien gerechnet, ohne Ausgangswert, und gegen dieselbe Rechnung an der Startwahl gestellt.
 
-| Zeitraum (Wahlen) | Amt zusammen | eigener Bonus des Likud | davon kleinerer Kreis der Wähler, für die der Likud in Frage kommt | davon Chance und Knappheit | Zug des anderen Lagers | Zug der Partner im eigenen Lager |
+| Zeitraum (Wahlen) | Amt zusammen | eigener Bonus des Likud | davon derselbe Bonus wirkt weniger | davon Chance und Knappheit | Zug des anderen Lagers | Zug der Partner im eigenen Lager |
 | --- | --- | --- | --- | --- | --- | --- |
 | 2019 (16) | −1,5 | −0,7 | −0,7 | 0,0 | −0,7 | +0,1 |
 | 2020 bis 2021 (22) | −2,5 | −2,0 | −1,8 | −0,2 | −0,6 | +0,1 |
 | 2022 (11) | −2,3 | −1,8 | −1,5 | −0,3 | −0,8 | +0,3 |
 | 2023 bis 2026 (51) | −4,0 | −4,1 | −2,4 | −1,7 | −0,2 | +0,1 |
 
-Punkte der Likud-Liste, negativ kostet den Likud. Die Chance des Likud im eigenen Lager liegt in diesen Läufen 2019 bis 2022 bei 0,72 bis 0,80 wie an der Startwahl (0,72). Der Kanal Amt ist damit vor allem eine Folge. Der Bonus wirkt nur bei Wählern, für die der Likud in Frage kommt (Vorauswahl und Verhältnis zum Milieu mindestens 0, Doc Wahl des Regierungschefs), und dieser Kreis wird kleiner. Dazu kommt der Zug der Partei Gantz von 0,6 bis 0,8 Punkten. Beides ist nach dem Doc. Warum der Kreis kleiner wird, gehört zu Laune und Verhältnissen (Abschnitt 2b), Problemliste 117.
+Punkte der Likud-Liste, negativ kostet den Likud. „Derselbe Bonus wirkt weniger“ ist der eigene Bonus mit Chance und Knappheit der Startwahl, gerechnet im Zustand am Wahltag. Die Chance des Likud im eigenen Lager liegt in diesen Läufen 2019 bis 2022 bei 0,72 bis 0,80 wie an der Startwahl (0,72). Der Kreis der Wähler, für die der Likud in Frage kommt, bleibt gleich (81 % der Wähler an der Startwahl, 79 bis 80 % 2019 bis 2022, gemessen in 8 Läufen, Ultraorthodoxe 15 bis 17 %, Araber 0, sonst alle, 2023 bis 2026 Mitte 76 %, in einem Lauf 36 %). Derselbe Bonus bringt weniger, weil der Likud in den Gruppen schon vorher weniger Anteil hat, ein Bonus im Nutzen wirkt bei einem kleineren Grundanteil schwächer. Der Kanal Amt ist damit vor allem eine Folge der anderen Verluste (Laune, neue Parteien), dazu kommt der Zug der Partei Gantz von 0,6 bis 0,8 Punkten. Beides ist nach dem Doc. Problemliste 117.
 
 Zuordnung der Parteien zu den Lagern (Spuren n0 und n100, 24 Läufe, Lager gleich oder gegen den Likud).
 
