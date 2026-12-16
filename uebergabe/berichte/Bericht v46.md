@@ -259,3 +259,55 @@ Befund. 350 macht den Verlauf neuer Parteien in der Richtung richtig (früher Hy
 | Netanyahu verlässt den Likud, gestürzt | 0, 0 | 0, 0 | |
 
 v575 (Startwert 100). Band 14, Prüfpunkte rot Startblock 63, Mittepartei über 30 (1 von 36), Netanyahu verlässt den Likud (Lauf 5, 18. November 2024). Über 72 Läufe Likud unter 12 in 49 (Standard 43), Summe der zwei größten 47 / 40 / 41 / 43 / 41. Befund. Die halbe Wirkung der Verfahren in der Eignung hebt den Likud nicht, die Eignung ist im Absturz nicht der Treiber (Kanal Kandidat 0 bis 2,7 Punkte in 1 b).
+
+## 147 entfällt (Nachtrag 2)
+
+### Messung
+
+a) KT_AUS=amt_ansehen,amt_partner, sonst Standard. Zuerst ohne neue Eichung (v586, v587). Der Versatz am Wahltag war mit 147 geeicht, die Startwahl verschob sich (Likud 22,4 %, Kulanu 8,3 %, jede Liste auf einen Sitz 20 von 72). Deshalb den Wahltag ohne 147 neu geeicht (nur Daten, 8 Runden, wie bei β = 2) und neu gemessen (v590, v591). Gewertet wird v590/v591.
+
+| Punkt | Standard v570/v571 | ohne 147, ungeeicht v586/v587 | ohne 147, geeicht v590/v591 | echt |
+| --- | --- | --- | --- | --- |
+| Likud Mitte 2019a (s0 / s100) | 22,0 / 21,0 | 24,0 / 23,5 | 24,5 / 26,5 | 35 |
+| 2019b | 21,0 / 21,5 | 23,0 / 22,0 | 24,0 / 24,0 | 32 |
+| 2020 | 19,5 / 19,8 | 21,0 / 21,0 | 20,0 / 21,5 | 36 |
+| 2021 | 21,0 / 21,0 | 21,0 / 21,9 | 22,7 / 23,5 | 30 |
+| 2022 | 19,3 / 19,3 | 20,6 / 20,6 | 21,1 / 22,0 | 32 |
+| Likud 10 % 2022 | 11,0 / 9,5 | 12,5 / 12,6 | 7,5 / 16,0 | |
+| Läufe mit Likud unter 12 (Chef Netanyahu beim ersten Absturz) | 43 von 72 (28) | 51 von 72 (36) | 42 von 72 (25) | keiner |
+| zwei größte Listen 2019a / 2019b / 2020 / 2021 / 2022 | 47 / 40 / 41 / 42 / 41,5 | 47 / 42 / 43 / 41,5 / 42,5 | 49,5 / 43 / 42 / 43 / 42 | 70 / 65 / 69 / 47 / 56 |
+| Partei Gantz (Liste) 2019a / 2019b / 2020 | 24 / 18 / 19 | 21 / 18 / 19 | 24 / 18 / 21 | 35 / 33 / 33 |
+| Startwahl Likud / Kulanu in % | 23,83 / 7,61 | 22,38 / 8,32 | 23,79 / 7,58 | 23,76 / 7,61 |
+| Startwahl Block | 60 bis 63 | 57 bis 63 | 59 bis 63 (59 einmal, 63 zweimal) | 60 bis 62 |
+| jede Liste auf einen Sitz | 59 von 72 | 20 von 72 | 59 von 72 | 72 von 72 |
+| nicht im Band | 12 / 13 | 13 / 15 | 8 / 11 | |
+| Prüfpunkte rot | Mittepartei über 30, Wahlen 2019 bis 2022 (v570), Startblock (v571) | dazu Netanyahu verlässt den Likud (3 Läufe), Likud geht auf (1) | Netanyahu verlässt den Likud (v590 Lauf 5, v591 Lauf 12), Block 60 zweite Wahl 2015 (4 von 9, v590), Mittepartei über 30 (v591 2 von 36, Richtung echt) | |
+| Herausforderungen im Likud (gewonnen) | 29 (10) / 44 (10) | | 40 (10) / 45 (17) | |
+| Likud nach dem ersten Chefwechsel (davor / danach) | 25,5 / 23,5 | 26 / 24,5 | 28 / 27 | |
+
+Wohin die Stimmen gehen (Änderung seit der Startwahl, Punkte der Stimmen im Land, Mittel), Traditionelle und Russischsprachige
+
+| Zeit | Standard Traditionelle | ohne 147 Traditionelle | Standard Russischsprachige | ohne 147 Russischsprachige |
+| --- | --- | --- | --- | --- |
+| 2019 | Links −1,8, Likud −1,1, Kulanu −0,8, Mitte +1,4 | Links −1,9, Kulanu −1,0, Likud 0, Mitte +1,1 | Likud −1,6, YB −0,8, Lager JH +0,8 | Likud −1,6, YB −0,6, Mitte +0,8, Abspaltungen +0,8 |
+| 2020 bis 2021 | Likud −2,5, Links −1,6, Abspaltungen +1,1, Mitte +1,0 | Links −1,7, Likud −1,2, Mitte +1,1, Haredim +0,8 | YB −1,5, Likud −1,2, Lager JH +0,8 | YB −1,3, Likud −1,1, Mitte +0,8 |
+| 2022 | Likud −2,9, Links −1,6, Kulanu −1,2, Haredim +1,4 | Likud −2,2, Links −1,7, Kulanu −1,3, Abspaltungen +1,9 | YB −1,5, Likud −1,4, Abspaltungen +0,9 | Likud −1,3, YB −1,3, Abspaltungen +0,8 |
+| 2023 bis 2026 | Likud −3,7, Links −1,9, Lager JH +2,2 | Likud −3,9, Links −2,3, Abspaltungen +2,7, Lager JH +2,0 | YB −1,6, Likud −1,4 | YB −1,6, Likud −1,3, Abspaltungen +0,9 |
+
+Ohne 147 hält der Likud die Traditionellen bis 2021 deutlich besser (2020 bis 2021 −1,2 statt −2,5 Punkte), ab 2022 gehen sie wie im Standard, vor allem an Likud-Abspaltungen und das Lager JH.
+
+### Befund und Umbau
+
+Die Erwartung (Chance des Likud im Lager über 0,9) trifft zu, und sie hebt den Likud an den Wahlen 2019 bis 2022 um 2 bis 3 Sitze, das Band wird besser (8 und 11). Den Absturz löst sie nicht (42 statt 43 von 72), die Flachheit des Sogs ist also nicht seine Ursache, er kommt später (ab 2022) über Abspaltungen und das Lager JH. Startwahl, Partei Gantz 2019 und Kulanu 2015 werden nicht schlechter. Damit ist die Bedingung aus Punkt 2 erfüllt, 147 ist aus dem Code genommen (351, Commit de979f0).
+
+| Umbau | |
+| --- | --- |
+| entfernt | kern/waehler.py _eignung, _eign_ansehen (Rampe 174), AMT_ANSEHEN, AMT_KEINER, AMT_PARTNER, AMT_EIGNUNG, Eignungsanteil in amt_setzen (beide Zweige), dazu EIGN_RECHT und VERFAHREN_POLAR (348 setzte nur dort an). kern/koalition.py amt_partner. Aufrufe in kern/spiel.py und kern/wahlkampf.py |
+| bleibt | rotation_chance (dient der Sondierung, kern/vt/vtest.py). Die Formel der Eignung nur als Herleitung der Startwerte 344 im Kommentar in kern/modell.py, sie rechnet nirgends mehr |
+| Daten | daten/eich_wahltag_gegen.json neu geeicht ohne 147 |
+| Gleichheit | Lauf 0 des neuen Standards gleicht v590 Lauf 0 genau |
+| Tests | kein fester Test hängt an 147, Gesamtlauf auf dem neuen Standard in Abschnitt Stand |
+
+Kritisch. Neu sind zwei Läufe, in denen Netanyahu den Likud verlässt, beide nach einer verlorenen Herausforderung gegen Miri Regev (v590 Lauf 5, Regev Chef September 2020, Austritt Februar 2021, v591 Lauf 12, Regev Mai 2021, Austritt November 2021 mit eigener Partei). Herausforderungen gewinnen in v591 17 statt 10. Prüfpunkt mit Grenze 0, deshalb Frage FBU.
+
+b) 350 zusammen mit a) läuft (v588, v589, mit der neuen Eichung), β = 2 danach wie geplant (v576, v577 auf dem alten Standard mit eigener Eichung).
