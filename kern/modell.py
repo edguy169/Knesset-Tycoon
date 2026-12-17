@@ -209,6 +209,12 @@ def lager_mix(b):
         out[:, z] = (1.0 - LAGER_ANTEIL) * b[:, z] + LAGER_ANTEIL * mx
     return out
 BIND_FAKTOR = float(os.environ.get("KT_BIND_FAKTOR") or 2.67)   # 352, 358 Standard 2,67 (wie waehler.BIND_STANDARD), vom Wählermodell gelesen
+# 369 (Folgeauftrag zu v50, Punkt 1 c, Eichung, Werte S). Faktor der Bindung je Anteil statt einem für alle. KT_BIND_ANT="prag:x,prinz:y,kompr:z"
+# setzt den Faktor eines Anteils, fehlende Anteile behalten BIND_FAKTOR. Im Nutzen wirkt er als Verhältnis zu BIND_FAKTOR auf das Gewicht der Bindung
+BIND_ANT = {k: float(v) for k, v in (x.split(":") for x in (os.environ.get("KT_BIND_ANT") or "").split(",") if ":" in x)}
+def bind_ant(gruppen):
+    """Je Gruppe der Faktor ihres Anteils durch BIND_FAKTOR (1 ohne KT_BIND_ANT)."""
+    return np.array([BIND_ANT.get(a, BIND_FAKTOR) / BIND_FAKTOR for (m, a) in gruppen])
 THEMA_WAEHLER = {}   # CL, Themenwähler je Partei, vom Modul themen gesetzt
 _THEMA_VA = "thema_vorauswahl" not in (os.environ.get("KT_AUS") or "").split(",")   # 221, Themenwähler nur aus der Vorauswahl
 _RAT_FLUEGEL_AUS = "rat_fluegel" in (os.environ.get("KT_AUS") or "").split(",")   # Laufzeit, einmal gelesen
@@ -608,12 +614,13 @@ class Modell:
                 # Laufzeit: die Bindung ist innerhalb eines Flügels an jeder Stützstelle gleich. Sie wird je Flügel gerechnet und in
                 # einem Schritt zu den Positionen gezählt. Gedeckelt bei der Obergrenze des Anteils
                 _bf = P["delta"] * np.minimum(V["cap"][:, None, None], B[:, :, None] * _kf) / 100   # (G,P,F)
+                if BIND_ANT: _bf = _bf * bind_ant(GRUPPEN_)[:, None, None]   # 369
                 if LAGERBINDUNG: _bf = lager_mix(_bf)   # 361
                 _tf = P.get("teilung_f")
                 if _tf is not None and np.shape(_tf) == _bf.shape: _bf = _bf + np.asarray(_tf) / V["tau"][:, None, None]; _teil_f = True
                 _ib = (V["issue"].reshape(G, Pn, _kf.shape[2], 243) + _bf[:, :, :, None]).reshape(G, Pn, V["issue"].shape[2])
             else:
-                _ib = V["issue"] + (P["delta"] * (lager_mix(B) if LAGERBINDUNG else B)[:, :, None] / 100)   # 361
+                _ib = V["issue"] + (P["delta"] * (lager_mix(B) if LAGERBINDUNG else B)[:, :, None] * (bind_ant(GRUPPEN_)[:, None, None] if BIND_ANT else 1.0) / 100)   # 361, 369
             _klein = (P["gamma"] * V["ki"] + P.get("lam_rel", 0.0) * V["rel"]
                               + (np.array(P["zusatz"]) if P.get("zusatz") is not None else 0.0)
                               + P.get("lam_neg", 0.0) * np.minimum(V["rel"], 0.0) + V.get("cand_p", 0.0)
@@ -667,7 +674,7 @@ class Modell:
                     if m != "Ultraorthodoxe" or (a not in ("prinz", "kompr") and not _nf): continue
                     lr = [l for l in range(len(LN)) if np.isfinite(U[g, l]).any() and PARTEIEN[int(best[g, l, 0])] in RAT and PARTEIEN[int(best[g, l, 0])] != "Ra'am"]
                     if len(lr) < 2: continue
-                    bl = P["delta"] * (lager_mix(B[g][None, :])[0] if LAGERBINDUNG else B[g])[best[g, lr]] / 100   # Laufzeit: wie vorher je Liste und Stützstelle die Bindung der besten Partei, ohne Schleife. 361 mit Lageranteil
+                    bl = P["delta"] * (bind_ant(GRUPPEN_)[g] if BIND_ANT else 1.0) * (lager_mix(B[g][None, :])[0] if LAGERBINDUNG else B[g])[best[g, lr]] / 100   # Laufzeit: wie vorher je Liste und Stützstelle die Bindung der besten Partei, ohne Schleife. 361 mit Lageranteil
                     rest = np.where(np.isfinite(U[g, lr]), U[g, lr] - bl, np.nan)
                     mitte = np.nanmean(rest, axis=0)
                     if BIND_FAKTOR != 1.0:
