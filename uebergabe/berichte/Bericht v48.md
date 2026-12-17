@@ -66,3 +66,42 @@ Gleichheit. Lauf 0 des neuen Standards ohne Schalter ist bis auf die Rechenzeit 
 | nicht im Band | 11 / 11 | 13 / 13 | wie Standard | |
 | Absurdes | ok / ok | je 1 rot (arabische Liste als Partner des Likud, keine Regierung 2015) | ok | |
 | test_richtung | grün | grün, Meretz 3,60 % | grün | |
+
+### 2d Messung L 1/2 (v654 Startwert 0, v655 Startwert 100, s503)
+
+| Punkt | Standard v634 / v635 | L 1/2 v654 / v655 | Ziel | echt |
+| --- | --- | --- | --- | --- |
+| Likud Mitte 2019a / 2019b / 2020 / 2021 / 2022 (Startwert 0 / 100) | 33 / 30 / 29 / 31,5 / 32 und 33 / 31 / 31 / 31,5 / 30,5 | 30 / 28 / 28 / 28,5 / 27 und 30 / 29 / 28 / 29 / 28 | ab 29 | 35 / 32 / 36 / 30 / 32 |
+| Likud unter 12 | 0 von 72 | 17 von 72 | 0 | 0 |
+| zwei größte an den Wahlen 2019 bis 2022 | 52 (45 bis 58) | 50 (42 bis 56) | ab 62 | |
+| Gantz mit Yesh Atid an den Wahlen | 20 in 93 von 173 | 21 in 88 von 154 | ab 30 | 35 |
+| Arbeitspartei, Yesh Atid, Meretz, Liste mit Gantz an den Wahlen (Mitte) | 9 / 16 / 8 / 15 | 8 / 19 / 8 / 17 | | |
+| Säkulares Zentrum bis 2022, Punkte im Milieu (Arbeitspartei, Meretz, Gantz und Yesh Atid) | −11,0 / −4,5 / +16,8 | −14,1 / −7,5 / +22,6 | | |
+| Startwahl Block, jede Liste auf einen Sitz, Likud / Kulanu % | 69 von 72, 66 von 72, 23,81 / 7,63 | 69 von 72, 66 von 72, 23,76 / 7,59 | | 23,76 / 7,61 |
+| nicht im Band | 11 / 11 | 11 / 10 | wie Standard | |
+| Absurdes | ok / ok | ok / 1 rot (keine Regierung 2015) | ok | |
+| test_richtung | grün | grün, Meretz 3,57 % | grün | |
+
+### 2e Verlauf über L
+
+| Punkt | L 0 (Standard) | L 1/3 | L 1/2 | L 2/3 | Ziel |
+| --- | --- | --- | --- | --- | --- |
+| Likud Mitte 2019a (Startwert 0) | 33 | 31 | 30 | 26,5 | ab 29 |
+| Likud Mitte 2022 (Startwert 0) | 32 | 27,5 | 27 | 24,5 | ab 29 |
+| Likud unter 12 (72 Läufe) | 0 | 8 | 17 | 28 | 0 |
+| zwei größte an den Wahlen | 52 | 50 | 50 | 47 | ab 62 |
+| Gantz mit Yesh Atid an den Wahlen | 20 | 20 | 21 | 22 | ab 30 |
+| Säkulares Zentrum zu Gantz und Yesh Atid (Punkte im Milieu) | +16,8 | +17,1 | +22,6 | +22,0 | |
+| Kulanu Mitte 2019a / 2020 | 6 / 6 | 6 / 8 | 7 / 8 | 10 / 11 | 4 / dann im Likud |
+| Startwahl, Band, Absurdes, test_richtung | gut | gut, Band 13, Absurdes je 1 rot | gut | Absurdes je 2 rot, test_richtung rot | |
+
+Wohin der Likud je Milieu bis 2022 geht (Punkte der Stimmen im Land, milieu_empf.py)
+
+| Milieu | Standard | L 1/3 | L 2/3 |
+| --- | --- | --- | --- |
+| Traditionelle | Likud +4,3, Kulanu −3,8 | Likud +3,8, Kulanu −2,8 | Likud +2,4, Kulanu −0,4, Abspaltungen +1,0, Lager JH −1,4 |
+| Russischsprachige | Likud −3,0, YB +1,4, Abspaltungen +0,7 | Likud −3,5, YB +2,1 | Likud −3,4, Abspaltungen +1,3, YB +0,6 |
+| Säkulares Zentrum | Links −3,3, Mitte +2,2 | Links −3,8, Mitte +3,1 | Links −3,3, Mitte +2,0, Kulanu +0,6 |
+| Säkulare Peripherie | Likud +2,0, YB −1,1 | Likud +1,5, YB −0,9 | Likud +1,4, YB −2,0, Kulanu +0,6, Abspaltungen +0,8 |
+
+Haredim. Band der Haredim wie im Standard (Mitte 13 bis 14, echt 16 bis 18). Shas und UTJ ändern sich mit L kaum (UTJ 5 bis 6, Shas 8 bis 9), pragmatische Ultraorthodoxe gehen über den Lageranteil nicht merklich zu anderen Parteien. Ursache für UTJ weiter offen (Problemliste 136).
