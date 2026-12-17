@@ -258,7 +258,7 @@ Nachtrag zu FCC (03:06). Wahlgeschichte der Milieus vor 2015, Ersatzgrößen aus
 
 Befund. Mit „durchgehend die stärkste vor 2015“ behielte nur UTJ die Obergrenze. Auch der Likud verlöre sie bei den Traditionellen (2006). Das ginge gegen den Zielrahmen beim Likud, die erste Fassung des Vorschlags nehme ich darum zurück.
 
-Neuer Vorschlag FCC (berichtigt 03:08). Die Hauptpartei eines Milieus steht zum Start nur dann fest auf der Obergrenze, wenn sie an der letzten Wahl vor dem Start (2013) im Milieu vorn lag. Sonst bekommt das Milieu keinen festen Anker, ihr Wert wird wie die übrigen geeicht. Die Altersregel bleibt, Yesh Atid kommt also nicht auf die Obergrenze (nach der Regel des Docs bringt eine einzige Wahl höchstens ein Viertel des Wegs). Betroffen sind nur das Säkulare Zentrum (Awoda) und die Arabischen Bürger (Hadash). Likud, Jüdisches Heim, UTJ und Yisrael Beiteinu bleiben. Der Hebel für Blau-Weiß ist damit, dass die Arbeitspartei ihre Wähler im Säkularen Zentrum nicht mehr mit voller Bindung hält. Danach Startbindung und Startwahl neu eichen. Nicht gebaut, Entscheidung offen.
+Neuer Vorschlag FCC (berichtigt 03:08). Die Hauptpartei eines Milieus steht zum Start nur dann fest auf der Obergrenze, wenn sie an der letzten Wahl vor dem Start (2013) im Milieu vorn lag. Sonst bekommt das Milieu keinen festen Anker, ihr Wert wird wie die übrigen geeicht. Die Altersregel bleibt, Yesh Atid kommt also nicht auf die Obergrenze (nach der Regel des Docs bringt eine einzige Wahl höchstens ein Viertel des Wegs). Betroffen sind nur das Säkulare Zentrum (Awoda) und die Arabischen Bürger (Hadash). Likud, Jüdisches Heim, UTJ und Yisrael Beiteinu bleiben. Der Hebel für Blau-Weiß ist damit, dass die Arbeitspartei ihre Wähler im Säkularen Zentrum nicht mehr mit voller Bindung hält. Danach Startbindung und Startwahl neu eichen. Gebaut hinter KT_AN=anker_2013 (357), Eichung in s496 und Messung v636/v637 in der Kette, Entscheidung offen.
 
 Gesamtlauf auch mit Bindung mal 2,67 und Prinzipientreuen 0,25 (s491, KT_BIND_FAKTOR=2.67 KT_AMT_PRINZ=0.25 KT_AMT_KOMPR=0.25), alle 12 grün.
 
@@ -361,4 +361,4 @@ Welche Mechanismen das nach Doc und Code verhindern, mit den Zahlen aus den Absc
 
 ### 5c Noch laufend
 
-FBV (v606/v607), 350 mit 0,25 auf dem Kandidaten (v632/v633), β 1,5 nur für Pragmatische (v620/v621), die Gegenläufe mit Startwert 100 und Faktor 1,33. Ergebnisse werden hier nachgetragen.
+FBV (v606/v607), 350 mit 0,25 auf dem Kandidaten (v632/v633), 356 (v634/v635), 357 mit Eichung (v636/v637), β 1,5 nur für Pragmatische (v620/v621), die Gegenläufe mit Startwert 100 und Faktor 1,33. Ergebnisse werden hier nachgetragen.
