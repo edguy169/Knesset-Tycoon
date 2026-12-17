@@ -238,3 +238,9 @@ Befund. 355 gibt neuen Parteien den Verlauf in Umfragen zurück (Gantz, Sa'ar, B
 ## Feste Tests auf dem Kandidaten (Bindung mal 2, Bonus für das Amt bei Prinzipientreuen und Kompromisslosen 0,25, mit 354)
 
 Gesamtlauf in s493 mit KT_BIND_FAKTOR=2 KT_AMT_PRINZ=0.25 KT_AMT_KOMPR=0.25, alle 12 grün (test_abspaltung, test_groll_quelle, test_land, test_listen_2015, test_listen_frei, test_neue_rechte, test_regierung_2015, test_richtung, test_spiel_2015, test_verlauf_kurz, test_versagen, test_wahl_2015). test_richtung Meretz ohne Ausgangswert 3,61 %.
+
+### 2c Frage FCC (gestellt 01:40)
+
+Warum Blau-Weiß an der Wahl klein bleibt. Die Bindung hält die Wähler der Arbeitspartei, weil die Startbindung im Säkularen Zentrum die Arbeitspartei als Hauptpartei fest auf die Obergrenze setzt (Doc, Parteiidentifikation, ANKER in kern/waehler.py), Yesh Atid nach der Altersregel höchstens ein Viertel. Wahlgeschichte im Säkularen Zentrum (Ersatzgröße Tel Aviv). 2009 lag Kadima in Tel Aviv weit vorn (34 %, Arbeitspartei 15 %, Jerusalem Post), 2013 Yesh Atid (20,7 %, Likud Beitenu 17,5 %, Times of Israel), 2015 die Union. Die Arbeitspartei war dort vor 2015 also nicht durchgehend die stärkste.
+
+Vorschlag. Die Hauptpartei steht zum Start nur auf der Obergrenze, wenn sie im Milieu bei den Wahlen vor 2015 durchgehend die stärkste war, sonst wird ihr Wert wie die übrigen geeicht. Gilt für alle Milieus. Genauer nach dem Doc wäre, die Startbindung mit der Regel des Docs selbst aus der Wahlgeschichte zu rechnen (je Wahl ein Viertel auf das Ziel, die stärkste Partei bekommt die Obergrenze als Ziel), für 2003 bis 2015. Dafür fehlen Ergebnisse je Milieu, es gäbe nur Ersatzgrößen (Städte, Sektoren). Nicht gebaut, Entscheidung offen.

@@ -175,3 +175,9 @@ Stand Bericht v39 (Nachtrag 1 zu v37, nur Auswertung und Doc). Davor Stand Beric
 | 127 | Netanyahu verlässt den Likud nach verlorener Herausforderung | ohne 147 in 2 von 72 Läufen (v590 Lauf 5, v591 Lauf 12), Herausforderungen gewinnen öfter (v591 17 statt 10) | echt gewann Netanyahu jede Vorwahl | nach dem Doc (Egoist wie Sa'ar), Prüfpunkt Grenze 0 rot, Frage FBU |
 | 128 | test_richtung rot nach 351 | Meretz ohne Ausgangswert 3,15 % (Grenze 3,25) | | hängt an 147, nicht angepasst. Vorschlag FBX (β 0,9, gemessen, alle 12 grün) |
 | 129 | Likud geht nach Absturz in einer anderen Partei auf | einzelne Läufe (v551, v583, v589), immer nach Absturz unter 5 Sitze | nie | Folge von 121, Prüfpunkt Grenze 0 |
+| 130 | Likud stürzt ab (unter 12) | Standard 24 von 36, Bindung mal 2 5, mit Prinzipientreuen 0,25 2, mal 2,67 2 | nie | FBY bringt es nahe ans Ziel, 0 nicht erreicht |
+| 131 | Zwei größte Listen zu klein | an den Wahlen 2019 bis 2022 im Spiel 49 bis 54, mit β 2 62 | 65 bis 70 | β 2 bricht test_richtung, Startwahl und Likud, Sammlung im Lager (Sitze hoch 5) bringt kaum etwas |
+| 132 | Blau-Weiß zu klein | an den Wahlen 19 bis 24 (mit β 2 32) | 35, 33, 33 | Startbindung Arbeitspartei als Hauptpartei auf der Obergrenze, Yesh Atid nach Altersregel 0,25, Frage FCC |
+| 133 | Feste Tage 2019b und 2020 messen Umfragen zwischen den Wahlen | Zielrahmen 2019b und 2020 sind Umfragen ohne Bonus für das Amt, oft ohne gemeinsame Listen | echt Wahlen | Messung an den Wahlen im Spiel ergänzt (bw2.py), Zielrahmen nicht geändert |
+| 134 | Meretz ohne Ausgangswert unter der Grenze von test_richtung | Standard 3,15, mit Bindung mal 2 3,18 | ab 3,25 | mit Bonus für das Amt bei Prinzipientreuen und Kompromisslosen 0,25 grün (3,61) |
+| 135 | Netanyahu verlor nach Urteil und Begnadigung knapp gegen Nachfolger | v591 Lauf 12 und 17 | | 354 (Treue gehört der Person), behoben |
