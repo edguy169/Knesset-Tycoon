@@ -292,7 +292,15 @@ Kandidat Bindung mal 2,67 mit eigener Eichung, Bonus für das Amt bei Prinzipien
 
 Band im Einzelnen. Die Fehltreffer beim Likud fallen weg (v590/v591 zusammen 5, Kandidat 1). Neu fallen die Haredim aus dem Band, je Variante 5 bis 6 Stichtage (Mitte 13 bis 14, echt 16 bis 18). UTJ bleibt in allen Varianten bei 6 (echt 7 bis 8), das war schon im Standard so. Shas verliert mit der stärkeren Bindung einen Sitz (7 bis 8 statt 8 bis 9, echt 8 bis 11), weil die Traditionellen beim Likud bleiben. Ursache für UTJ noch nicht geprüft (Problemliste 136).
 
-Der eine Absturz (v630 Lauf 27). Likud 39 (2019), 34 (2023), dann drei vorgezogene Wahlen 2024 bis 2025 mit 19, 21 und 10 Sitzen. Netanyahu ist Chef, nicht gesperrt, keine Herausforderung. Am 17. März 2025 lehnt der Likud mit 21 Sitzen eine rechte Regierung mit Otzma und Tkuma, Shas, UTJ und Yachad, geduldet vom Jüdischen Heim, ab (Entscheidung B, wer gleich wieder sprengen würde, tritt nicht ein). An der Neuwahl im Oktober 2025 holt das Jüdische Heim 21, der Likud 10, danach treten Regev, Elkin und Danon aus. Zerlegung des Absturzes zwischen März und Oktober 2025 offen (Problemliste 137).
+Der eine Absturz (v630 Lauf 27). Likud 39 (2019), 34 (2023), dann drei vorgezogene Wahlen 2024 bis 2025 mit 19, 21 und 10 Sitzen. Netanyahu ist Chef, nicht gesperrt, keine Herausforderung. Am 17. März 2025 lehnt der Likud mit 21 Sitzen eine rechte Regierung mit Otzma und Tkuma, Shas, UTJ und Yachad, geduldet vom Jüdischen Heim, ab (Entscheidung B, wer gleich wieder sprengen würde, tritt nicht ein). An der Neuwahl im Oktober 2025 holt das Jüdische Heim 21, der Likud 10, danach treten Regev, Elkin und Danon aus.
+
+Zerlegung (crash_spur.py, Lauf nachgerechnet). Im August 2025 gibt der Likud die Traditionellen als Zielmilieu auf und nimmt die Säkulare Peripherie. Ursache ist eine Lücke im Wortlaut des Docs. Geschützt ist nur ein Zielmilieu, in dem die Partei die stärkste Liste ist. Bei der Wahl im März 2025 lag der Likud bei den Traditionellen hinter dem Lager JH, bei den Russischsprachigen vorn. Damit waren die Traditionellen das einzige tauschbare Zielmilieu und so auch das „schwächste der übrigen“, obwohl dort die meisten Mitglieder sind. Netanyahu wollte die Säkulare Peripherie und hatte die Mehrheit der Mitglieder (334, dann ohne Gegendruck). Danach fällt der Likud bei den Traditionellen von 7,2 auf 0,7 Punkte der Stimmen im Land. Kein Fehler im Code, der Code folgt dem Doc.
+
+### Frage FCE (gestellt 03:40)
+
+Worum es im Spiel geht. Eine Partei kann ihr größtes Milieu aufgeben, sobald sie dort an einer einzigen Wahl nicht mehr vorn liegt. Das Doc will das Gegenteil (Vorbild, der Likud gab unter keinem Chef seine Kernwähler auf).
+
+Vorschlag. Das Zielmilieu mit den meisten Mitgliedern der Partei wird wie das Milieu, in dem sie die stärkste Liste ist, nie aufgegeben (356, gebaut hinter KT_AN=kern_mitglieder, gilt für alle Parteien). Probe Lauf 27 mit Schalter, Likud im Oktober 2025 21 statt 10 Sitze, 2026 20 statt 11. Messung über 72 Läufe (v634/v635) läuft.
 
 Spur aller Herausforderungen mit einem früheren Chef als Bewerber (354, v630 und v631, Summe der Zustimmung im Mittel über die Gruppen, frueh_chef.py)
 
