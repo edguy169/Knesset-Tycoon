@@ -3890,3 +3890,11 @@ Abschnitt Wahl des Regierungschefs, Zusatz zu 198 und 203 (und 206, 207). Suchen
 Warum. Bericht v48, 2f. Nach den Positionen stand Gantz in 16 von 97 Wahlen 2019 bis 2022 im Lager des Likud, ein Lager kann auch eine Zwangsehe gegen einen Chef sein (Pascal).
 
 Code. kern/waehler.py LAGER_SPERRE, koal_sperre (Groll aus D["GROLL"], jede Woche aus dem Spiel), in amt_setzen nach 203. kern/vt/block3.py pol_lager und kern/vt/vtest.py lager_pol ebenso nach 203. Bei einer Liste zählt der Chef der Partei an der Spitze (wie bei den Positionen in 198).
+
+## 363 Die stärkste Partei einer alten Liste verlangt zuerst Plätze, bevor sie geht (Folgeauftrag zu v48 Punkt 2 b, Berichtigung nach dem Doc und 285, Messschalter KT_AUS=kopf_nein_alt)
+
+Kein neuer Doc-Text. Das Doc (Ablauf beim Ereignis Listen, Runde 1) und 285 lassen jedes Mitglied der alten Liste, auch die stärkste Partei, die fehlenden Plätze verlangen, nein heißt erst, wenn das Gegenangebot die Lücke nicht schließt. Der Code ließ die stärkste Partei sofort gehen, sobald ihre Summe mit dem alten Schlüssel unter 0 lag.
+
+Warum. Spur v660 (KT_SPUR_LISTE). Von 21 Ereignissen Listen 2019 bis 2022 ohne gemeinsame Liste von Gantz und Yesh Atid zerbrach in 12 die alte Liste, davon in 8 durch Yesh Atid, das in den Umfragen vor Gantz lag und mit dem alten Schlüssel weniger Plätze bekam als allein (v660 Lauf 7, Februar 2021, Sitze −24,4, Summe −7,2). Danach war die Liste in dieser Verhandlung verbraucht (177).
+
+Code. kern/vt/block3.py KOPF_ERST, die frühe Absage der stärksten Partei nur noch mit KT_AUS=kopf_nein_alt oder ohne alten Schlüssel.

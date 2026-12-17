@@ -719,6 +719,7 @@ EINHEIT_LISTEN = []
 CHANCE_LISTE = "chance_liste" in (_os.environ.get("KT_AN") or "").split(","); CHANCE_FN = [None]; CHANCE_LOG = []
 YAALON_CHANCE = "yaalon_chance" in (_os.environ.get("KT_AN") or "").split(","); HERAUS = [None]   # Vorschlag FAM 3
 KOPF_FORDERT = "kopf_fordert" not in (_os.environ.get("KT_AUS") or "").split(",")   # 285 (FAA, Folgeauftrag zu v34, Entscheidung 1, Berichtigung nach dem Doc)
+KOPF_ERST = "kopf_nein_alt" not in (_os.environ.get("KT_AUS") or "").split(",")   # 363
 _DBG_LISTE = set(filter(None, (_os.environ.get("KT_DBG_LISTE") or "").split(",")))   # nur Ausgabe zur Fehlersuche, ohne Wirkung
 def ereignis(seed, log=False):
     rnd = random.Random(seed)
@@ -791,7 +792,11 @@ def ereignis(seed, log=False):
                         w[x] += d_; CHANCE_LOG.append((x, "+".join(L), round(cl.get(x, 0.0), 2), round(ca.get(x, 0.0), 2), round(d_, 1)))
                     except Exception: pass
             if key: SCHL_AKTIV[kL] = key
-            if w[kopf_a] + hv(kopf_a, kopf_a) < 0: nein.append(kopf_a)
+            # 363 (Folgeauftrag zu v48, Punkt 2 b, Berichtigung nach dem Doc und 285, Messschalter KT_AUS=kopf_nein_alt). Die stärkste
+            # Partei sagte nein, sobald ihre Summe mit dem alten Schlüssel unter 0 lag, bevor sie wie jedes Mitglied die fehlenden Plätze
+            # verlangen konnte (285 nimmt niemanden aus). Jetzt verlangt sie zuerst, nein erst, wenn die Plätze die Lücke nicht schließen.
+            # Vorbild Blau-Weiß 2019 bis 2020, Yesh Atid lag in Umfragen vor Gantz, die Liste blieb
+            if w[kopf_a] + hv(kopf_a, kopf_a) < 0 and not (KOPF_FORDERT and key is not None and KOPF_ERST): nein.append(kopf_a)
             if _SPUR_YA and set(_GY) <= set(L): SPUR_GY.append(("alt", "+".join(L), {x: _rd(w[x]) for x in L}, {x: _rd(hv(kopf_a, x)) for x in L}))
             if _DBG_LISTE and any(q in _DBG_LISTE for q in L): print("DBG-LISTE alt", "+".join(L), "Kopf", kopf_a, "Werte", {x: round(w[x], 1) for x in L}, "Teilliste", {x: round(v, 1) for x, v in (teil.items() if len(L) > 2 else [])}, "Kopf nein" if nein else "", flush=True)
             # Vorschlag zu Entscheidung 8 (FU, Folgeauftrag zu v33, KT_AN=kopf_fordert). Das Doc sagt „jedes Mitglied“ und „wer“, der Code
