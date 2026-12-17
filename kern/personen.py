@@ -39,6 +39,20 @@ def _bel(p, d):
     if d < 0 and s is not None and _in_regierung(s, p): d *= _LD.daempfung_medien(s)
     beliebtheit.stoss(p, d)
 _SPIEL = [None]
+# 364 (Vorschlag zu Frage FCH, Folgeauftrag zu v48 Punkt 1 c, Schalter KT_AN=anklage_liberal, Wert S). Wer auf Freiheit und Ordnung klar
+# liberal steht (Position bis LIBERAL_GRENZE), zählt gegen einen angeklagten Chef (ab der Ankündigung, 191) als außerhalb seines Lagers,
+# beim Abzug in der Regierungsbildung (178) und bei der Lagerregel über die Koalitionssperre (362). Vorbild Gantz und Lapid 2019 bis 2021
+ANKLAGE_LIBERAL = "anklage_liberal" in (os.environ.get("KT_AN") or "").split(",")
+LIBERAL_GRENZE = float(os.environ.get("KT_LIBERAL_GRENZE") or -25)
+def angeklagt_name(name):
+    s = _SPIEL[0]
+    return bool(s and name and any(v[0] == name and v[1] in ("Anklage", "Ankündigung") for v in getattr(s, "verfahren", [])))
+def liberal_gegen(name_p, name_q):
+    """364. Steht der Politiker name_p auf Freiheit und Ordnung klar liberal und ist name_q angeklagt."""
+    s = _SPIEL[0]
+    if not (ANKLAGE_LIBERAL and s and name_p and name_q and name_p != name_q) or not angeklagt_name(name_q): return False
+    p = next((x for x in s.politiker if x["name"] == name_p), None)
+    return bool(p and p["pos"].get("F", 0.0) <= LIBERAL_GRENZE)
 def _bel_recht(p, d):
     """Folgeauftrag zu v16, Z b (Vorschlag, Entscheidung offen). Stöße aus Ermittlung, Anklage, Einstellung und Freispruch werden
     zusätzlich in p["ruhe_recht"] verbucht (Teil im Ruhewert), damit die Abstimmung der eigenen Partei sie weglassen kann."""

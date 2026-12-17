@@ -3898,3 +3898,11 @@ Kein neuer Doc-Text. Das Doc (Ablauf beim Ereignis Listen, Runde 1) und 285 lass
 Warum. Spur v660 (KT_SPUR_LISTE). Von 21 Ereignissen Listen 2019 bis 2022 ohne gemeinsame Liste von Gantz und Yesh Atid zerbrach in 12 die alte Liste, davon in 8 durch Yesh Atid, das in den Umfragen vor Gantz lag und mit dem alten Schlüssel weniger Plätze bekam als allein (v660 Lauf 7, Februar 2021, Sitze −24,4, Summe −7,2). Danach war die Liste in dieser Verhandlung verbraucht (177).
 
 Code. kern/vt/block3.py KOPF_ERST, die frühe Absage der stärksten Partei nur noch mit KT_AUS=kopf_nein_alt oder ohne alten Schlüssel.
+
+## 364 Liberale Chefs zählen gegen einen Angeklagten als außerhalb seines Lagers (Vorschlag zu Frage FCH, Folgeauftrag zu v48 Punkt 1 c, Schalter KT_AN=anklage_liberal, Grenze S KT_LIBERAL_GRENZE −25, nicht im Standard)
+
+Zu Punkt 21 und 178 (Anklage gegen den Chef des Verhandlers) und zu 362. Ergänzen „Ein Chef, der auf der Achse Freiheit und Ordnung klar liberal steht (−25 oder weniger, S), zählt gegen einen angeklagten Chef (ab der Ankündigung der Anklage bis zum Urteil oder Vergleich) als außerhalb seines Lagers. Er bekommt den Abzug in der Regierungsbildung und hat bei der Wahl des Regierungschefs eine Koalitionssperre gegen ihn. Vorbild Gantz und Lapid 2019 bis 2021.“
+
+Warum. Spur v660, Gantz hat an keiner der 71 Wahlen 2019 bis 2022 Groll gegen Netanyahu (nicht einmal 30), steht aber in 16 nach den Positionen im Lager des Likud. Die Quellen des Grolls im Doc treffen seine Absage nicht, sie war eine Haltung, keine Kränkung.
+
+Code. kern/personen.py ANKLAGE_LIBERAL, angeklagt_name, liberal_gegen. kern/waehler.py koal_sperre, kern/vt/block3.py pol_lager, kern/vt/vtest.py _gs und der Abzug 178.

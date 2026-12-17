@@ -627,6 +627,10 @@ def pol_lager(x):
     if "lager_sperre" in (_os.environ.get("KT_AN") or "").split(","):
         try: g1, g2 = groll(x, c1) >= 60, groll(x, c2) >= 60
         except KeyError: g1 = g2 = False
+        _PE = sys.modules.get("kern.personen")   # 364 (Vorschlag FCH)
+        if _PE is not None and _PE.ANKLAGE_LIBERAL:
+            try: g1 = g1 or _PE.liberal_gegen(CH[x]["name"], CH[c1]["name"]); g2 = g2 or _PE.liberal_gegen(CH[x]["name"], CH[c2]["name"])
+            except KeyError: pass
         if g1 and g2: return None
         if g1 != g2: return 1 if g1 else 0
     return 0 if achsabstand(x, c1)[0] <= achsabstand(x, c2)[0] else 1

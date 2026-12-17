@@ -469,6 +469,8 @@ def koal_sperre(p, q):
     import sys as _sy
     A_ = _sy.modules.get("abgeleitet"); a, b = CHEF_AKTUELL.get(p), CHEF_AKTUELL.get(q)
     if A_ is None or not a or not b: return False
+    _PE = _sy.modules.get("kern.personen")
+    if _PE is not None and _PE.liberal_gegen(a[0], b[0]): return True   # 364 (Vorschlag FCH)
     return A_.D["GROLL"].get(f"{a[0]}|{b[0]}", 0.0) >= 60
 _LAGER_POS = {}; CHEF_DA = set()   # 361, Lager nach Positionen je Partei bis zum nächsten Setzen, Parteien mit Chef beim letzten Stand
 def _lager_nach_position(p):

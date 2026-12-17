@@ -51,6 +51,8 @@ LAGER_FUEHR = [None, None]   # nur Messung, die beiden Führenden nach dem letzt
 _LAGER_SPERRE = "lager_sperre" in (_os.environ.get("KT_AN") or "").split(",")
 def _gs(f, g):
     try:
+        _PE = sys.modules.get("kern.personen")   # 364 (Vorschlag FCH)
+        if _PE is not None and _PE.liberal_gegen(CH[f]["name"], CH[g]["name"]): return True
         k = f"{CH[f]['name']}|{CH[g]['name']}"
         return globals().get("NEU_GROLL", {}).get(k, D["GROLL"].get(k, 0.0)) >= 60
     except KeyError: return False
@@ -554,7 +556,8 @@ def summe(f, kopf, combo, halter, gesetz, tol=(), tolq=()):
     # Außerhalb seines Lagers steht hier, wer nach den Milieus nicht zu ihm passt, wer selbst der andere Kandidat ist oder wer dem
     # anderen Kandidaten näher steht als ihm (Beziehungswert). Mit dem Lager nach Milieus allein zählten Zionistische Union und
     # Yesh Atid zum Lager des Likud, der Abzug griff nur bei Meretz und der Vereinten Liste (Vorschlag, Entscheidung offen)
-    if _fremd and angeklagt(kopf):
+    _PE_ = sys.modules.get("kern.personen")
+    if (_fremd or (_PE_ is not None and _PE_.liberal_gegen((CH.get(f) or {}).get("name"), (CH.get(kopf) or {}).get("name")))) and angeklagt(kopf):   # 364 (Vorschlag FCH)
         if rote_linie_anklage(f, kopf, _fremd) and not tolerierer: return -999, "rote Linie Anklage"   # Frage DN, Standard aus
         rw -= ANKLAGE_ABZUG   # Änderung 178, Messgröße KT_ANKLAGE
     # v338 (Lücke 35) Umfrage, je Sitz mehr als jetzt −2, je Sitz weniger +2. Unmut über die alte Regierung, ab Empörung 50 je Punkt +1, höchstens 30
