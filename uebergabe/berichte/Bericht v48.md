@@ -157,7 +157,7 @@ Mechanismus nach Doc. Das Doc nennt für das Sammeln im Lager die Koordination a
 | Startwahl jede Liste auf einen Sitz | 33 von 36 | 35 von 36 | 29 von 36 | |
 | test_richtung | grün | rot | rot, 4 Abweichungen, Meretz 2,4 % | grün |
 
-Befund. β 2 sammelt die Mitte (Blau-Weiß 26, in jeder zehnten Wahl über 30), der Likud bricht aber weiter ein (23 von 36 Läufen unter 12), und test_richtung wird deutlich rot. Nicht empfohlen. Den Gegenlauf mit Startwert 100 (v657) trage ich nach, er ändert das Bild nicht mehr.
+Befund. β 2 sammelt die Mitte (Blau-Weiß 26, in jeder zehnten Wahl über 30), der Likud bricht aber weiter ein (23 von 36 Läufen unter 12), und test_richtung wird deutlich rot. Nicht empfohlen. Mit dem Gegenlauf (v657, Startwert 100) über 72 Läufe Likud unter 12 in 43, Blau-Weiß an den Wahlen 27 (19 bis 31) in 103 von 177 Wahlen, zwei größte 53 (44 bis 64). Die Spur ohne Lagerbindung (v646/v647) ist gleich v634/v635 (Blau-Weiß 20 in 93 von 173, zwei größte 52).
 
 ### 2h Listenverhandlung Yesh Atid mit Gantz (Spur KT_SPUR_LISTE, bestes Angebot je Wahl, Mitte je Teil)
 
