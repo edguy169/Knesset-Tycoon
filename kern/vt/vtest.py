@@ -48,6 +48,12 @@ LAGER = {(f, g): lagerwert(f, g) >= 0 for f in F for g in F}
 _LAGER_POL = "lager_regbildung" not in (_os.environ.get("KT_AUS") or "").split(",")
 LAGER_FERN = 0.2 if "lager_zweiter" in (_os.environ.get("KT_AUS") or "").split(",") else 0.1   # (S) wie AMT_FERN_POL (198, 206)
 LAGER_FUEHR = [None, None]   # nur Messung, die beiden Führenden nach dem letzten Aufruf
+_LAGER_SPERRE = "lager_sperre" in (_os.environ.get("KT_AN") or "").split(",")
+def _gs(f, g):
+    try:
+        k = f"{CH[f]['name']}|{CH[g]['name']}"
+        return globals().get("NEU_GROLL", {}).get(k, D["GROLL"].get(k, 0.0)) >= 60
+    except KeyError: return False
 def lager_pol():
     """Fraktion -> 0, 1 oder None (kein Lager), oder None als Ganzes, wenn es keine zwei Führenden gibt."""
     fr = sorted((f for f in F if SITZE.get(f, 0) > 0 and TYP.get(HAUPT[f]) != "Klientel"), key=lambda f: -SITZE[f])
@@ -77,6 +83,9 @@ def lager_pol():
         elif f == c2: out[f] = 1
         elif lagerwert(f, c1) < 0 and lagerwert(f, c2) < 0: out[f] = None
         elif reg(f) and reg(c1) != reg(c2): out[f] = 0 if reg(c1) else 1
+        elif _LAGER_SPERRE and (_gs(f, c1) or _gs(f, c2)):
+            # 362 (Schalter KT_AN=lager_sperre), Koalitionssperre gegen genau einen Führenden, anderes Lager, gegen beide, keines
+            out[f] = None if (_gs(f, c1) and _gs(f, c2)) else (1 if _gs(f, c1) else 0)
         else: out[f] = 0 if achsabstand(HAUPT[f], HAUPT[c1])[0] <= achsabstand(HAUPT[f], HAUPT[c2])[0] else 1
     return out
 def lager_neu():

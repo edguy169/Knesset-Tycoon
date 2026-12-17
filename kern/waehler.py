@@ -459,6 +459,17 @@ def _lager_p_setzen(listen):
         for p in listen.get(L, []):
             if p in PARTEIEN: lp[PARTEIEN.index(p)] = 0 if c == "A" else 1
     _modell.LAGER_P[0] = lp; _modell.LAGER_ZUORDNEN[0] = _lager_nach_position; _LAGER_POS.clear()
+# 362 (Folgeauftrag zu v48 Punkt 1, Entscheidung Pascal, Werte S, Schalter KT_AN=lager_sperre). Lager auch über die Koalitionssperre.
+# Nach 203 (wer mit genau einem Führenden regiert) gehört, wer eine Koalitionssperre (Groll seines Chefs ab 60) gegen den Chef genau eines
+# der beiden Führenden hat, zum anderen Lager, wer Sperren gegen beide hat, zu keinem. Sonst die Positionen (198). Vorbilder Sa'ar 2021,
+# Gantz 2019, Lieberman ab 2019. Gilt beim Bonus für das Amt, beim Ereignis Listen (block3.pol_lager) und in der Regierungsbildung (vtest.lager_pol)
+LAGER_SPERRE = "lager_sperre" in (os.environ.get("KT_AN") or "").split(",")
+def koal_sperre(p, q):
+    """362. Hat der Chef von p eine Koalitionssperre gegen den Chef von q (Groll ab 60, Doc Groll gegen Personen, Koalition)."""
+    import sys as _sy
+    A_ = _sy.modules.get("abgeleitet"); a, b = CHEF_AKTUELL.get(p), CHEF_AKTUELL.get(q)
+    if A_ is None or not a or not b: return False
+    return A_.D["GROLL"].get(f"{a[0]}|{b[0]}", 0.0) >= 60
 _LAGER_POS = {}; CHEF_DA = set()   # 361, Lager nach Positionen je Partei bis zum nächsten Setzen, Parteien mit Chef beim letzten Stand
 def _lager_nach_position(p):
     """361. Lager einer Partei, die auf keiner Liste steht, nach dem Abstand der Positionen zu den beiden Führenden (wie 198). Nur für
@@ -540,6 +551,10 @@ def amt_setzen(sitze, listen=None):
                 _ko = set(AMT_KOAL) if "lager_regierung" not in _os_aus() else set()
                 _r1, _r2 = listen[L1][0] in _ko, listen[L2][0] in _ko
                 if _pol and listen[L][0] in _ko and _r1 != _r2: lager[L] = "A" if _r1 else "B"
+                elif _pol and LAGER_SPERRE and (koal_sperre(listen[L][0], listen[L1][0]) or koal_sperre(listen[L][0], listen[L2][0])):
+                    _g1, _g2 = koal_sperre(listen[L][0], listen[L1][0]), koal_sperre(listen[L][0], listen[L2][0])   # 362
+                    if _g1 and _g2: continue
+                    lager[L] = "B" if _g1 else "A"
                 elif _pol: lager[L] = "A" if pa(L, L1) <= pa(L, L2) else "B"
                 else: lager[L] = "A" if a >= b else "B"
             sq = {"A": 0.0, "B": 0.0}; ss = {"A": 0.0, "B": 0.0}

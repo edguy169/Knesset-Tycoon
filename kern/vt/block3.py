@@ -309,6 +309,10 @@ TEIL_MASS = _os.environ.get("KT_TEIL_MASS", "kosten")   # 256 im Standard (Beric
 _DBG_LISTE = set(filter(None, (_os.environ.get("KT_DBG_LISTE") or "").split(",")))
 # Folgeauftrag zu v47, Punkt 2 c, nur Messung (KT_SPUR_LISTE=1). Teile der Summe von Yesh Atid für die Liste mit Gantz, je Aufruf kumuliert
 _SPUR_YA = bool(_os.environ.get("KT_SPUR_LISTE")); SPUR_YA = []
+# Folgeauftrag zu v48, Punkt 2, nur Messung (KT_SPUR_LISTE=1). Ablauf des Ereignisses Listen für Gantz und Yesh Atid
+SPUR_GY = []; _GY = ("Partei Gantz", "Yesh Atid")
+def _gy(L, M=()): return any(x in _GY for x in L) and (not M or any(x in _GY for x in M)) and any(x in _GY for x in tuple(L) + tuple(M)) and (set(_GY) <= set(tuple(L) + tuple(M)) or not M)
+def _rd(x): return round(float(x), 1)
 def _dbg(p, L): return (_DBG_LISTE and p in _DBG_LISTE) or (_SPUR_YA and p == "Yesh Atid" and sorted(L) == ["Partei Gantz", "Yesh Atid"])
 def summe(p, L, fraktion, listen_rest, spitze=None, voll=False):
     global NUR_KOSTEN
@@ -619,6 +623,12 @@ def pol_lager(x):
     if lagerwert(x, c1) < 0 and lagerwert(x, c2) < 0: return None
     # 203, wer mit genau einem der beiden Führenden regiert, gehört zu dessen Lager
     if x in ko and (c1 in ko) != (c2 in ko): return 0 if c1 in ko else 1
+    # 362 (Schalter KT_AN=lager_sperre), Koalitionssperre gegen genau einen Führenden, anderes Lager, gegen beide, keines
+    if "lager_sperre" in (_os.environ.get("KT_AN") or "").split(","):
+        try: g1, g2 = groll(x, c1) >= 60, groll(x, c2) >= 60
+        except KeyError: g1 = g2 = False
+        if g1 and g2: return None
+        if g1 != g2: return 1 if g1 else 0
     return 0 if achsabstand(x, c1)[0] <= achsabstand(x, c2)[0] else 1
 def pol_gleich(p, q):
     """204 (DB und Auftrag vom 8. Dezember 2026, 19:56 Uhr). Zwei Parteien stehen im selben Lager, wenn sie politisch im selben
@@ -712,6 +722,7 @@ KOPF_FORDERT = "kopf_fordert" not in (_os.environ.get("KT_AUS") or "").split(","
 _DBG_LISTE = set(filter(None, (_os.environ.get("KT_DBG_LISTE") or "").split(",")))   # nur Ausgabe zur Fehlersuche, ohne Wirkung
 def ereignis(seed, log=False):
     rnd = random.Random(seed)
+    if _SPUR_YA: SPUR_GY.append(("start", [x for x in _GY if x in P], {x: _rd(V[x]) for x in _GY if x in P}))
     verdeckt = {}
     def hv(a, b):
         k = tuple(sorted((a, b)))
@@ -781,6 +792,7 @@ def ereignis(seed, log=False):
                     except Exception: pass
             if key: SCHL_AKTIV[kL] = key
             if w[kopf_a] + hv(kopf_a, kopf_a) < 0: nein.append(kopf_a)
+            if _SPUR_YA and set(_GY) <= set(L): SPUR_GY.append(("alt", "+".join(L), {x: _rd(w[x]) for x in L}, {x: _rd(hv(kopf_a, x)) for x in L}))
             if _DBG_LISTE and any(q in _DBG_LISTE for q in L): print("DBG-LISTE alt", "+".join(L), "Kopf", kopf_a, "Werte", {x: round(w[x], 1) for x in L}, "Teilliste", {x: round(v, 1) for x, v in (teil.items() if len(L) > 2 else [])}, "Kopf nein" if nein else "", flush=True)
             # Vorschlag zu Entscheidung 8 (FU, Folgeauftrag zu v33, KT_AN=kopf_fordert). Das Doc sagt „jedes Mitglied“ und „wer“, der Code
             # nahm die stärkste Partei aus. Steht sie nach dem alten Schlüssel unter ihrer Umfrage, verlangt auch sie die Plätze
@@ -816,6 +828,7 @@ def ereignis(seed, log=False):
                 if key: SCHL_NEU[kL] = dict(key)
                 if log: print("alte Liste bleibt", "+".join(L))
                 break
+            if _SPUR_YA and set(_GY) <= set(L): SPUR_GY.append(("alt_nein", "+".join(L), nein[0]))
             weg.append(nein[0]); L = [x for x in L if x not in nein[:1]]   # wer nein sagt, geht, die übrigen prüfen neu (Ü)
         ALT_BILANZ.append(("+".join(sorted(alt)), len(L) > 1 and not weg, list(weg), [x for x in alt if x not in P]))
         # Änderung 177 (CG, Entscheidung von Pascal vom 8. Dezember 2026, Schalter KT_AUS=alte_liste_einmal). Eine alte Liste, bei der ein Mitglied nein gesagt
@@ -831,14 +844,19 @@ def ereignis(seed, log=False):
             for M in listen:
                 if M is L: continue
                 neu = tuple(L + M)
-                if tuple(sorted(neu)) in versucht: continue
+                _sp = _SPUR_YA and set(_GY) <= set(neu)
+                if tuple(sorted(neu)) in versucht:
+                    if _sp: SPUR_GY.append(("versucht", runde, "+".join(L), "+".join(M)))
+                    continue
                 if _DBG_LISTE and any(q in _DBG_LISTE for q in neu) and not all(ausloeser(x, [y for y in neu if y != x]) for x in neu): print("DBG-NEU", runde, "+".join(L), "bietet", "+".join(M), "ohne Auslöser", [x for x in neu if not ausloeser(x, [y for y in neu if y != x])], flush=True)
                 if not any(ausloeser(x, [y for y in neu if y != x]) for x in neu): continue
+                if _sp and not all(ausloeser(x, [y for y in neu if y != x]) for x in neu): SPUR_GY.append(("ohne_ausloeser", runde, "+".join(L), "+".join(M), [x for x in neu if not ausloeser(x, [y for y in neu if y != x])]))
                 if not all(ausloeser(x, [y for y in neu if y != x]) for x in neu): continue   # v337 (61) jede Partei braucht einen eigenen Grund
                 GRUND[tuple(sorted(neu))] = {x: ausloeser(x, [y for y in neu if y != x]) for x in neu}   # nur Messung, für den Verlaufstest
                 for fr in (True, False):
                     werte = {x: summe(x, neu, fr, None) for x in neu}
                     own = min(werte[x] for x in L)
+                    if _sp: SPUR_GY.append(("wert", runde, "+".join(L), "+".join(M), fr, {x: _rd(werte[x]) for x in neu}))
                     if _DBG_LISTE and any(q in _DBG_LISTE for q in neu): print("DBG-NEU", runde, "+".join(L), "bietet", "+".join(M), "Fraktion" if fr else "ohne", {x: round(float(werte[x]), 1) for x in neu}, "Spitze", {x: round(float(spitze_w(x)), 1) for x in neu} if SPITZE_AEMTER else "", flush=True)
                     if own <= 0: continue
                     voll = {x: summe(x, neu, fr, None, voll=True) for x in neu}
@@ -847,6 +865,7 @@ def ereignis(seed, log=False):
                     rang = min(voll[x] for x in L) if RANG_VOLL else own
                     if best is None or rang * ch > best[0]: best = (rang * ch, M, fr, werte, kopf, voll)
             if best: angebote.append((L,) + best[1:])
+            if _SPUR_YA and any(x in _GY for x in L): SPUR_GY.append(("angebot", runde, "+".join(L), "+".join(best[1]) if best else None))
         # Antworten, mit einem Gegenangebot um einen Platz, dann nimmt jeder das beste Angebot an ihn
         annahme = []
         for L, M, fr, werte, kopf, voll in angebote:
@@ -915,6 +934,7 @@ def ereignis(seed, log=False):
                         PST["nein"] += 1
                 antw[x] = "ja" if v >= schwelle else "nein"; wert_m.append((voll[x] if RANG_VOLL else werte[x]) + hv(kopf, x))
             if log: print("Runde", runde + 1, "+".join(L), "->", "+".join(M), "Fraktion" if fr else "ohne Fraktion", antw)
+            if _SPUR_YA and set(_GY) <= set(neu): SPUR_GY.append(("antwort", runde, "+".join(L), "+".join(M), dict(antw), [[x_] + list(z) for x_ in M for z in ZUGESTAENDNIS.get((tuple(sorted(neu)), x_), [])]))
             if all(a == "ja" for a in antw.values()):
                 # Vorschlag Robustheitstest, wer um denselben Partner konkurriert, bessert nach (Plätze, Rotation), bis zum eigenen Wert 0
                 bonus = 0.0
@@ -947,6 +967,9 @@ def ereignis(seed, log=False):
             n_pl = int(round(preis / (5 * tg(xm, 1)))) if preis > 0 else 0
             if n_pl: PLATZ_EXTRA[(tuple(sorted(L1 + M1)), xm)] = PLATZ_EXTRA.get((tuple(sorted(L1 + M1)), xm), 0) + n_pl
             neu_annahme.append((v1 + preis, L1, M1, fr1))
+        if _SPUR_YA:
+            for lst in je_partner.values():
+                if len(lst) >= 2 and any(x in _GY for a in lst for x in a[1] + a[2]): SPUR_GY.append(("versteigerung", runde, ["+".join(a[1]) + ">" + "+".join(a[2]) for a in lst]))
         annahme = neu_annahme
         for L1, L2, M1, fr1 in zu_dritt:
             if L1 in listen and L2 in listen and M1 in listen:
@@ -958,6 +981,7 @@ def ereignis(seed, log=False):
             vergeben |= {id(L), id(M)}
             listen.remove(L); listen.remove(M); neu = L + M; listen.append(neu); form[tuple(sorted(neu))] = fr
             if log: print("   steht", "+".join(neu))
+            if _SPUR_YA and any(x in _GY for x in neu): SPUR_GY.append(("steht", runde, "+".join(neu)))
     return listen, form
 
 def stimmteilung(listen):

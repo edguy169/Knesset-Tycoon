@@ -3882,3 +3882,11 @@ Abschnitt Parteiidentifikation. Suchen „Zwei Parteien können in derselben Gru
 Warum. Das Doc sagt im Ablauf, die Bindung gelte vor allem dem Lager und wer wechsle, wechsle zuerst zu einer anderen Partei seines Lagers. Im Code hat jede Partei eine eigene Bindung, eine neue Partei startet bei 0, für einen Wähler der Arbeitspartei war Gantz so fremd wie der Likud (Bericht v47, 5e).
 
 Code. kern/modell.py LAGERBINDUNG, LAGER_ANTEIL, LAGER_P, lager_mix (im Nutzen je Flügel nach der Obergrenze, ebenso in der Aufteilung zwischen den Räten), kern/waehler.py _lager_p_setzen in amt_setzen (Lager je Partei aus den Lagern der Listen, ohne zwei Lager kein Lageranteil). Startbindung und Versatz am Wahltag je Stufe eigens geeicht (Daten in uebergabe/diag/lagerbindung_v48).
+
+## 362 Lager auch über die Koalitionssperre (Folgeauftrag zu v48 Punkt 1, Entscheidung Pascal vom 17. Dezember 2026, Werte S, Schalter KT_AN=lager_sperre)
+
+Abschnitt Wahl des Regierungschefs, Zusatz zu 198 und 203 (und 206, 207). Suchen „Eine Partei, die mit genau einem der beiden Führenden regiert, gehört zu dessen Lager“. Ergänzen danach „Wer eine Koalitionssperre gegen den Chef genau eines der beiden Führenden hat (Groll seines Chefs ab 60, siehe Groll gegen Personen, Koalition), gehört zum anderen Lager, egal wo seine Positionen liegen. Wer Sperren gegen beide hat, gehört zu keinem Lager (Vorbild Joint List). Sonst entscheiden die Positionen. Vorbilder Sa'ar 2021, Gantz 2019 (nicht unter einem angeklagten Netanyahu), Lieberman ab 2019. Klientelparteien und Listen, deren Wähler beide Führenden ablehnen, gehören weiter zu keinem Lager, wer die Lager führt, bleibt 206.“ Gilt beim Bonus für das Amt, beim Ereignis Listen und in der Regierungsbildung.
+
+Warum. Bericht v48, 2f. Nach den Positionen stand Gantz in 16 von 97 Wahlen 2019 bis 2022 im Lager des Likud, ein Lager kann auch eine Zwangsehe gegen einen Chef sein (Pascal).
+
+Code. kern/waehler.py LAGER_SPERRE, koal_sperre (Groll aus D["GROLL"], jede Woche aus dem Spiel), in amt_setzen nach 203. kern/vt/block3.py pol_lager und kern/vt/vtest.py lager_pol ebenso nach 203. Bei einer Liste zählt der Chef der Partei an der Spitze (wie bei den Positionen in 198).

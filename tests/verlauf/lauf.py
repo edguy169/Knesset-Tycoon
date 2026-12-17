@@ -103,7 +103,7 @@ def main(sw):
         buendnis_log.append(_e)
         return _alt_zl(s_, klein_, gross_, art_)
     _BUm.zusammenlegen = _zl_mess
-    gescheitert = []; wtag = []; unter = []; bilanz = []; listen_zug = []; spur_ya = []; lager_wahl = []; gruende = []; paare = []; staerke = []; staerke_voll = []; nw = 0; milieu_wahl = []; milieu_stimmen = []; anteile_wahl = []; kennzahlen_wahl = []; _wander = [None]
+    gescheitert = []; wtag = []; unter = []; bilanz = []; listen_zug = []; spur_ya = []; lager_wahl = []; groll_wahl = []; spur_gy = []; gruende = []; paare = []; staerke = []; staerke_voll = []; nw = 0; milieu_wahl = []; milieu_stimmen = []; anteile_wahl = []; kennzahlen_wahl = []; _wander = [None]
     reg_bw = []; _reg_alt = [None]
     bel = []; bel_milieu = []; bel_chefs2 = []; laune_hj = []; bel_mp = []; kultur_hj = []; wirtschaft_hj = []; bengvir_hj = []
     # Herkunft neuer Chefs und Minderheitsregierungen (Folgeauftrag zu v11, Punkte 0 und F)
@@ -201,8 +201,18 @@ def main(sw):
         if wz > nw:
             gruende.append([str(s.datum), dict(getattr(s, 'listen_grund', None) or {})])
             bilanz.append([str(s.datum), list(getattr(s, 'listen_bilanz', None) or [])])
-            if getattr(s, "spur_ya", None): spur_ya.append([str(s.datum), s.spur_ya]); s.spur_ya = []   # Folgeauftrag zu v47, 2 c, nur Messung
+            if getattr(s, "spur_ya", None): spur_ya.append([str(s.datum), s.spur_ya]); s.spur_ya = []
+            if getattr(s, "spur_gy", None): spur_gy.append([str(s.datum), s.spur_gy]); s.spur_gy = []   # Folgeauftrag zu v48, 2, nur Messung   # Folgeauftrag zu v47, 2 c, nur Messung
             lager_wahl.append([str(s.datum), list(W.AMT_FUEHR), dict(W.AMT_LAGER)])   # Folgeauftrag zu v47, 2 d, Lager an jeder Wahl, nur Messung
+            # Folgeauftrag zu v48, 1 c, nur Messung. Groll der Chefs gegeneinander ab 30 mit Quellen, Chefs je Partei
+            _ch_ = {p_: W.CHEF_AKTUELL[p_][0] for p_ in W.CHEF_AKTUELL if p_ in W.CHEF_DA}; _pp_ = {x_["name"]: x_ for x_ in s.politiker}; _gr_ = {}
+            for _n in set(_ch_.values()):
+                _x = _pp_.get(_n)
+                if not _x: continue
+                for _m in set(_ch_.values()):
+                    _v = _x["groll_person"].get(_m, 0.0)
+                    if _v >= 30: _gr_[f"{_n}|{_m}"] = [round(_v, 1), {k_: round(w_, 1) for k_, w_ in (_x.get("groll_q") or {}).items() if k_.split("|")[1] == _m}]
+            groll_wahl.append([str(s.datum), _ch_, _gr_])
             listen_zug.append([str(s.datum), [["+".join(k), g, x, a_] for k, g, x, a_ in (getattr(s, 'listen_rotation', None) or [])], list((getattr(s, 'listen', None) or {}).keys())])   # Bericht v32, Punkt A, nur Messung
             staerke.append([str(s.datum), sorted(((k, round(v, 1)) for k, v in (getattr(s, 'listen_staerke', None) or {}).items()), key=lambda z: -z[1])[:4]])
             staerke_voll.append([str(s.datum), {k: round(v, 1) for k, v in (getattr(s, 'listen_staerke', None) or {}).items()}])   # Bericht v29, Schritt 2
@@ -305,7 +315,7 @@ def main(sw):
     _er = [max(u[1], key=u[1].get) == "Likud" for u in s.umfragen if "2016-01" <= u[0] < "2018-07" and u[1]]
     res["likud_erster_1618"] = round(sum(_er) / len(_er), 2) if _er else None
     res["listen_bilanz"] = bilanz
-    res["listen_zug"] = listen_zug; res["spur_ya"] = spur_ya; res["lager_wahl"] = lager_wahl
+    res["listen_zug"] = listen_zug; res["spur_ya"] = spur_ya; res["lager_wahl"] = lager_wahl; res["groll_wahl"] = groll_wahl; res["spur_gy"] = spur_gy
     res["ki_beschluesse"] = list(getattr(s, "ki_beschluesse", []))
     res["austritt_log"] = list(getattr(s, "austritt_log", []))
     res["likud_weg"] = likud_weg
