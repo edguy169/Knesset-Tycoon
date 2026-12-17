@@ -231,6 +231,11 @@ KAND = {"Säkulares Zentrum": ["Awoda", "Hatnua", "Yesh Atid", "Meretz", "Likud"
         "Drusen": ["Likud", "Yisrael Beiteinu", "Awoda", "Hadash", "Shas"]}
 ANKER = {"Säkulares Zentrum": "Awoda", "Säkulare Peripherie": "Likud", "Traditionelle": "Likud", "Nationalreligiöse": "Jüdisches Heim",
          "Ultraorthodoxe": "UTJ", "Russischsprachige": "Yisrael Beiteinu", "Arabische Bürger": "Hadash"}
+# 357 (Vorschlag, Frage FCC, Schalter KT_AN=anker_2013). Fest auf der Obergrenze steht die Hauptpartei nur, wenn sie an der letzten
+# Wahl vor dem Start (2013) im Milieu vorn lag. Tel Aviv 2013 Yesh Atid 20,7 % vor Likud Beitenu (Awoda dahinter), landesweit Ra'am-Ta'al
+# 3,65 % vor Hadash 2,99 %. Dort kein fester Anker, der Wert wird wie die übrigen geeicht (eich_bindung.py), die Altersregel bleibt
+if "anker_2013" in (os.environ.get("KT_AN") or "").split(","):
+    for _m in ("Säkulares Zentrum", "Arabische Bürger"): ANKER.pop(_m, None)
 PAARE = [(m, p) for m in KAND for p in KAND[m]]
 VGM = EXTRA.pop("vg_mod", {}) if "vg_mod" in EXTRA else {}
 P.pop("vg_mod", None)

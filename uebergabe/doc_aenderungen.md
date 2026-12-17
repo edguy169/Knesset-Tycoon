@@ -3844,3 +3844,11 @@ Abschnitt Zielmilieus, Wachsen. Suchen „Ein Zielmilieu, in dem die Partei die 
 Warum. Das Doc nennt als Vorbild, dass der Likud unter keinem Chef seine Kernwähler aufgab. Nach dem Wortlaut schützt nur die stärkste Liste im Milieu. In v630 Lauf 27 lag der Likud an der Wahl im März 2025 bei den Traditionellen hinter dem Lager JH, damit war sein größtes Milieu tauschbar und als einziges tauschbares auch das „schwächste der übrigen“. Netanyahu wollte die Säkulare Peripherie und hatte die Mehrheit der Mitglieder (334, ohne Gegendruck), der Likud gab im August 2025 die Traditionellen auf und fiel im Oktober 2025 auf 10 Sitze (Traditionelle 7,2 auf 0,7 Punkte). Mit dem Schalter bleibt der Likud in diesem Lauf bei 21 und 20 Sitzen. Gilt für alle Parteien.
 
 Code. kern/parteien.py (KERN_MITGLIEDER, _kern, in beiden Listen der tauschbaren Zielmilieus, Druck der Mitglieder und richtung).
+
+## 357 Fester Anker nur für die Partei, die 2013 vorn lag (Vorschlag, Frage FCC, Bericht v47, Schalter KT_AN=anker_2013, nicht im Standard)
+
+Abschnitt Parteiidentifikation, Startbindung. Suchen die Stelle, nach der die Hauptpartei eines Milieus zum Start auf der Obergrenze steht. Ergänzen „Das gilt nur, wenn sie an der letzten Wahl vor dem Start (2013) im Milieu die stärkste Liste war. Sonst hat das Milieu keinen festen Anker, ihr Wert wird wie die übrigen aus der Wahlgeschichte geeicht. Die Altersregel bleibt.“
+
+Warum. Die Arbeitspartei war im Säkularen Zentrum vor 2015 nicht durchgehend vorn (Tel Aviv 2006 Kadima 27,9 %, Awoda 19,8 %, 2009 Kadima 34 %, Awoda 15 %, 2013 Yesh Atid 20,7 %), Hadash bei den Arabischen Bürgern ebenso nicht (Ra'am-Ta'al 2006, 2009 und 2013 landesweit vorn). Mit dem festen Anker hält die Arbeitspartei ihre Wähler im Säkularen Zentrum mit voller Bindung, Blau-Weiß bleibt klein (Nachtrag 2, Punkt 2). Likud, Jüdisches Heim, UTJ und Yisrael Beiteinu bleiben Anker. Die strengere Fassung („durchgehend vorn“) ist verworfen, sie nähme auch dem Likud den Anker bei den Traditionellen (2006).
+
+Code. kern/waehler.py (ANKER ohne Säkulares Zentrum und Arabische Bürger mit dem Schalter), Eichung mit eich_bindung.py und eich_wahltag.py im eigenen Stand (s496).
