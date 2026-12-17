@@ -1,18 +1,30 @@
 # Bericht v47 (16. Dezember 2026, Folgeauftrag zu Bericht v46 mit Nachtrag 1)
 
-**Stand für den Großlauf.** STAND
+**Stand für den Großlauf.** Nein. Der Zielrahmen ist nicht ganz erreicht (zwei größte Listen, Blau-Weiß, Band bei den Haredim), der Standard im Code ist unverändert (test_richtung rot wie in v46). Bester Stand als Vorschlag ist Bindung mal 2,67 mit eigener Eichung, Bonus für das Amt bei Prinzipientreuen und Kompromisslosen 0,25 (FCD) und 356 (FCE). Darauf sind alle 12 festen Tests grün. Übernehmen lässt er sich mit FCD ja und FCE ja (Schalter KT_BIND_FAKTOR=2.67 KT_AMT_PRINZ=0.25 KT_AMT_KOMPR=0.25 KT_AN=kern_mitglieder, Daten in uebergabe/diag/kandidat_v47).
 
 | Für den Nachfolger | |
 | --- | --- |
 | Auftrag | Folgeauftrag Opus zu Bericht v46 v1 und Nachtrag 1 (16. Dezember 2026, Zielrahmen von Pascal festgelegt) |
 | Arbeitskopie | /home/claude/knesset-tycoon, Zweig fable |
-| Messungen | MESSUNGEN |
+| Messungen | v600 bis v637 in /tmp/erg_vNNN (Kandidat v630/v631, mit 356 v634/v635, FBV v606/v607, 350 v632/v633, 357 v636), Stände /tmp/s480 bis s496, Kette /home/claude/werkzeug/kette205.sh |
 | Werkzeuge | /home/claude/werkzeug und uebergabe/diag (neu ziel.sh, herausf.py, spur_auswert.py, sperre_absturz.py, eich_bf.sh) |
-| Nächste Nummer | NUMMERN |
+| Nächste Nummer | doc_aenderungen 358, Fragen FCF, Problemliste 138, Bericht v48 |
 
 ## Zielrahmen (Pascal, Nachtrag 1)
 
-ZIELTABELLE
+| Punkt | Ziel | Standard v590 / v591 | bester Stand (Kandidat mit 356, v634 / v635) | erreicht | echt |
+| --- | --- | --- | --- | --- | --- |
+| Likud Mitte 2019a / 2019b / 2020 / 2021 / 2022 | ab 29 | 24,5 / 24 / 20 / 22,7 / 21,1 | 33 / 30 / 29 / 31,5 / 32 und 33 / 31 / 31 / 31,5 / 30,5 | ja | 35 / 32 / 36 / 30 / 32 |
+| zwei größte 2019a / 2019b / 2020 | ab 62 | 49,5 / 43 / 42 | 51 / 48 / 48 | nein | 70 / 65 / 69 |
+| Blau-Weiß (Partei Gantz) 2019a / 2019b / 2020 | ab 30 | 24 / 18 / 21 | 17 / 9 / 18, an den Wahlen mit Yesh Atid 20 | nein | 35 / 33 / 33 |
+| Läufe mit Likud unter 12 | 0 von 72 | 42 | 0 | ja (mit 356) | 0 |
+| Netanyahu verliert eine Herausforderung oder verlässt den Likud | 0 | verlässt 2 | 0 | ja | 0 |
+| Startwahl Block, Likud / Kulanu %, jede Liste auf einen Sitz | wie v590/v591 | 69 von 72, 23,79 / 7,58, 59 von 72 | 69 von 72, 23,81 / 7,63, 66 von 72 | ja | 61, 23,76 / 7,61 |
+| nicht im Band | wie v590/v591 | 8 / 11 | 11 / 11 | nein bei Startwert 0 (Haredim) | |
+| Prüfpunkte Absurdes | wie v590/v591 | 1 rot / 1 rot | ok / ok | ja | |
+| feste Tests | 12 grün, nie gelockert | 11 | 12 | ja | |
+
+Welcher Mechanismus die offenen Punkte verhindert, steht in 5b und 5e. Kurz. Die Bindung hält die Wähler der alten Parteien, im Friedenslager die Arbeitspartei als Hauptpartei der Zelle auf der Obergrenze, und der Bonus für das Amt ist bei β 1 kleiner als diese Bindung. Mit β 2 sammeln die zwei größten mehr, aber Absurdes und test_richtung werden rot (2a).
 
 ## Berichtigung vorab
 
