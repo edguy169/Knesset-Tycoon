@@ -19,14 +19,17 @@ TAG = "spiel"
 if "A" in EXTRA: E["A"].update(EXTRA.pop("A"))
 setze_wbet(EXTRA.pop("wbet", {}))
 P = {k: v for k, v in E["P"].items() if k not in ("asc", "fix_B")}; P.update(EXTRA)
-# 352 (FBY, Folgeauftrag zu v46, Pascal 16. Dezember 2026). Gewicht der Bindung im Nutzen mal Faktor (S), Schalter KT_BIND_FAKTOR (Standard 1).
+# 352 (FBY, Folgeauftrag zu v46, Pascal 16. Dezember 2026). Gewicht der Bindung im Nutzen mal Faktor (S). 358 (Folgeauftrag zu v47, Pascal
+# 17. Dezember 2026) Standard ist 2,67, die Daten in daten/ sind dafür geeicht. Andere Faktoren nur zum Messen mit KT_BIND_FAKTOR.
 # Im Spiel steht das Gewicht auf 0,9 (Eichung daten/final_v2.json), nicht auf 1,5 (das ist nur der Rechentest in modell.STANDARD).
 # Zu jedem Faktor gehören eigene Daten (Startbindung je Zelle und Versatz am Wahltag), Dateiname mit Zusatz _bf<Faktor>, siehe daten_datei
-BIND_FAKTOR = float(os.environ.get("KT_BIND_FAKTOR") or 1.0)
+BIND_STANDARD = 2.67   # 358
+BIND_FAKTOR = float(os.environ.get("KT_BIND_FAKTOR") or BIND_STANDARD)
 P["delta"] = P["delta"] * BIND_FAKTOR
 def daten_datei(name):
-    """352. Bei einem Faktor der Bindung ungleich 1 die dafür geeichte Datei (name_bf<Faktor>.json), wenn es sie gibt."""
-    if BIND_FAKTOR != 1.0:
+    """352, 358. Bei einem Faktor der Bindung ungleich dem Standard die dafür geeichte Datei (name_bf<Faktor>.json), wenn es sie gibt.
+    Die alten Daten zum Faktor 1 liegen als name_bf1.json."""
+    if BIND_FAKTOR != BIND_STANDARD:
         b, e = os.path.splitext(name); alt = f"{b}_bf{BIND_FAKTOR:g}{e}"
         if os.path.exists(os.path.join(_DATEN, alt)): return alt
     return name
@@ -549,11 +552,11 @@ def rett_matrix():
         Z[:, j] = np.where(geht, RETT_K * r, 0.0)
     return Z
 
-# nur für Messungen (Frage DD). KT_AMT_PRINZ und KT_AMT_KOMPR setzen das Gewicht des Bonus für das Amt bei Prinzipientreuen und
-# Kompromisslosen (Standard wie beim Kandidaten, 0,5 und 0,25)
-_AMT_CW = None
-if os.environ.get("KT_AMT_PRINZ") or os.environ.get("KT_AMT_KOMPR"):
-    _AMT_CW = np.array([{"prag": P["cw_prag"], "prinz": float(os.environ.get("KT_AMT_PRINZ", P["cw_prinz"])), "kompr": float(os.environ.get("KT_AMT_KOMPR", P["cw_kompr"]))}[a] for (m, a) in GRUPPEN])
+# 359 (FCD, Folgeauftrag zu v47, Pascal 17. Dezember 2026). Gewicht des Bonus für das Amt bei Prinzipientreuen und Kompromisslosen je 0,25
+# (vorher wie bei den Kandidaten 0,5 und 0,25). Pragmatische 1. Gilt nur für den Bonus für das Amt, die Gewichte der Kandidaten bleiben.
+# KT_AMT_PRINZ und KT_AMT_KOMPR nur zum Messen (Frage DD)
+AMT_PRINZ_STD, AMT_KOMPR_STD = 0.25, 0.25
+_AMT_CW = np.array([{"prag": P["cw_prag"], "prinz": float(os.environ.get("KT_AMT_PRINZ") or AMT_PRINZ_STD), "kompr": float(os.environ.get("KT_AMT_KOMPR") or AMT_KOMPR_STD)}[a] for (m, a) in GRUPPEN])
 # Frage ED (Folgeauftrag 2 zu v25, Punkt 3, Themenhoheit bei Sicherheit, Vorschlag, Standard aus, an mit KT_AN=themenhoheit, Werte S).
 # Je größer die Bedrohung und je stärker ein Milieu Sicherheit gewichtet, desto mehr zählt dort die Frage, wer das Land führen soll.
 # Der Bonus für das Amt wächst je Gruppe um TH_K mal Bedrohung mal Gewicht der Sicherheit im Milieu durch 30. Bedrohung ist die

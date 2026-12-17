@@ -3852,3 +3852,25 @@ Abschnitt Parteiidentifikation, Startbindung. Suchen die Stelle, nach der die Ha
 Warum. Die Arbeitspartei war im Säkularen Zentrum vor 2015 nicht durchgehend vorn (Tel Aviv 2006 Kadima 27,9 %, Awoda 19,8 %, 2009 Kadima 34 %, Awoda 15 %, 2013 Yesh Atid 20,7 %), Hadash bei den Arabischen Bürgern ebenso nicht (Ra'am-Ta'al 2006, 2009 und 2013 landesweit vorn). Mit dem festen Anker hält die Arbeitspartei ihre Wähler im Säkularen Zentrum mit voller Bindung, Blau-Weiß bleibt klein (Nachtrag 2, Punkt 2). Likud, Jüdisches Heim, UTJ und Yisrael Beiteinu bleiben Anker. Die strengere Fassung („durchgehend vorn“) ist verworfen, sie nähme auch dem Likud den Anker bei den Traditionellen (2006).
 
 Code. kern/waehler.py (ANKER ohne Säkulares Zentrum und Arabische Bürger mit dem Schalter), Eichung mit eich_bindung.py und eich_wahltag.py im eigenen Stand (s496).
+
+## 358 Gewicht der Bindung mal 2,67 im Standard (Folgeauftrag zu v47, Pascal 17. Dezember 2026, Wert S)
+
+Abschnitt Parteiidentifikation, Gewicht der Bindung im Nutzen. Suchen die Stelle zum Gewicht der Bindung (δ). Ersetzen durch „Gewicht der Bindung 0,9 mal 2,67 (rund 2,4). Die Bindung bewegt den Nutzen damit höchstens um 1,2 (Pragmatische, Obergrenze 50), 1,92 (Prinzipientreue, 80) und 2,4 (Kompromisslose, 100). Startbindung je Zelle und Versatz am Wahltag sind dafür eigens geeicht.“
+
+Warum. Bericht v47 (Faktor 1,33, 2 und 2,67 gemessen, 2,67 bringt den Likud in den Zielrahmen).
+
+Code. kern/waehler.py BIND_STANDARD 2,67, BIND_FAKTOR ohne Schalter 2,67, kern/modell.py ebenso (Aufteilung zwischen den Räten wie in 352). Daten daten/vg_fluegel_gegen.json und daten/eich_wahltag_gegen.json sind die geeichten Dateien des Kandidaten aus v47 (uebergabe/diag/kandidat_v47), die alten Daten zum Faktor 1 liegen als daten/vg_fluegel_gegen_bf1.json und daten/eich_wahltag_gegen_bf1.json. Andere Faktoren nur zum Messen mit KT_BIND_FAKTOR (Daten mit Zusatz _bf<Faktor>). Die Eichwerkzeuge (eich_bindung.py, eich_wahltag.py) schreiben beim Standard in die Dateien ohne Zusatz.
+
+## 359 Bonus für das Amt bei Prinzipientreuen und Kompromisslosen je 0,25 (Frage FCD, Pascal 17. Dezember 2026, Wert S)
+
+Abschnitt Kandidatenorientierung, Bonus für das Amt. Suchen die Stelle, nach der der Bonus für das Amt je Anteil gewichtet wird wie die Kandidaten (Pragmatische 1, Prinzipientreue 0,5, Kompromisslose 0,25). Ersetzen „Pragmatische 1, Prinzipientreue und Kompromisslose je 0,25. Die Gewichte der Kandidaten selbst bleiben 1, 0,5 und 0,25.“
+
+Warum. Bericht v47 (FCD). Mit dem höheren Gewicht der Bindung kam Meretz ohne Ausgangswert nicht über die Hürde (test_richtung), mit 0,25 sind es 3,62 %.
+
+Code. kern/waehler.py AMT_PRINZ_STD und AMT_KOMPR_STD 0,25, _AMT_CW immer gesetzt. KT_AMT_PRINZ und KT_AMT_KOMPR nur zum Messen.
+
+## 360 Kern der Mitglieder nie aufgeben im Standard (Frage FCE, Pascal 17. Dezember 2026)
+
+356 gilt ab jetzt im Standard, Wortlaut wie in 356. Code kern/parteien.py KERN_MITGLIEDER ohne Schalter an, zum Messen aus mit KT_AUS=kern_mitglieder.
+
+Gleichheit. Lauf 0 des neuen Standards ohne Schalter ist bis auf die Rechenzeit gleich v634 Lauf 0 (Kandidat aus v47 mit Schaltern). test_richtung (Meretz 3,62 %) und test_land grün.

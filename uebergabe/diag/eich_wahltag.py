@@ -12,8 +12,8 @@ if sys.argv[1] == "lauf":
 else:
     R = [json.loads(l[2:]) for l in open(sys.argv[2]) if l.startswith("##")]
     p = "daten/eich_wahltag.json" if "fluegel_gegen" in os.environ.get("KT_AUS", "") else "daten/eich_wahltag_gegen.json"
-    bf = float(os.environ.get("KT_BIND_FAKTOR") or 1.0)   # 352, zu einem Faktor der Bindung gehört eine eigene Datei, Start ist die Datei ohne Faktor
-    if bf != 1.0:
+    bf = float(os.environ.get("KT_BIND_FAKTOR") or 2.67)   # 352, 358 Standard 2,67. Zu einem anderen Faktor gehört eine eigene Datei, Start ist die Standarddatei
+    if bf != 2.67:
         p0 = p; p = p[:-5] + f"_bf{bf:g}.json"
         q = p if os.path.exists(p) else p0; alt = json.load(open(q)) if os.path.exists(q) else {}
     else: alt = json.load(open(p)) if os.path.exists(p) else {}

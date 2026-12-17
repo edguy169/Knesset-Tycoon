@@ -172,7 +172,7 @@ RAT = {"Shas", "UTJ", "Yachad"} | ({"Ra'am"} if RAAM_RAT else set())   # v338 ge
 # Milieu mit Flügeln folgt der hier genannte Flügel (Index) dem Rat, mit allen drei Anteilen, die übrigen Flügel folgen ihm nicht.
 # Hat das Milieu nur einen Flügel oder ist der Schalter KT_AUS=rat_fluegel gesetzt, gilt die alte Regel nach Anteil
 RAT_FLUEGEL = {"Ultraorthodoxe": 0}
-BIND_FAKTOR = float(os.environ.get("KT_BIND_FAKTOR") or 1.0)   # 352, vom Wählermodell gelesen
+BIND_FAKTOR = float(os.environ.get("KT_BIND_FAKTOR") or 2.67)   # 352, 358 Standard 2,67 (wie waehler.BIND_STANDARD), vom Wählermodell gelesen
 THEMA_WAEHLER = {}   # CL, Themenwähler je Partei, vom Modul themen gesetzt
 _THEMA_VA = "thema_vorauswahl" not in (os.environ.get("KT_AUS") or "").split(",")   # 221, Themenwähler nur aus der Vorauswahl
 _RAT_FLUEGEL_AUS = "rat_fluegel" in (os.environ.get("KT_AUS") or "").split(",")   # Laufzeit, einmal gelesen

@@ -141,10 +141,10 @@ def _jung(s, p):
     return seit is not None and (s.datum - seit).days < JUNG_JAHRE * 365
 
 def _gesperrt(s, p, m): return (getattr(s, "ziel_sperre", {}) or {}).get((p, m), s.datum) > s.datum
-# 356 (Vorschlag, Frage FCE, Schalter KT_AN=kern_mitglieder, Werte S). Das Zielmilieu mit den meisten Mitgliedern der Partei ist ihr Kern
+# 356 (Frage FCE, Pascal 17. Dezember 2026 ja, Standard, aus mit KT_AUS=kern_mitglieder, Werte S). Das Zielmilieu mit den meisten Mitgliedern der Partei ist ihr Kern
 # und wird wie ein Milieu, in dem sie die stärkste Liste ist, nie aufgegeben. Vorbild wie im Doc, der Likud gab unter keinem Chef seine
 # Kernwähler auf. Vorher konnte eine Partei ihr größtes Milieu tauschen, sobald sie dort an einer Wahl nicht mehr vorn lag (v630 Lauf 27)
-KERN_MITGLIEDER = "kern_mitglieder" in (os.environ.get("KT_AN") or "").split(",")
+KERN_MITGLIEDER = "kern_mitglieder" not in (os.environ.get("KT_AUS") or "").split(",")
 def _kern(p, ziel, mit):
     if not KERN_MITGLIEDER or not ziel: return None
     return max(ziel, key=lambda m: mit.get(m, 0.0))
