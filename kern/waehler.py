@@ -446,6 +446,14 @@ def _lager_mix():
     _MIX_LETZT.update({L: v for L, v in out.items() if v})
     return {L: (out.get(L) or _MIX_LETZT.get(L) or {}) for L in set(out) | set(_MIX_LETZT)}
 _MIX_LETZT = {}
+def _lager_p_setzen(listen):
+    """361. Lager je Partei für die Lagerbindung (modell.LAGER_P), aus den Lagern der Listen bei der Wahl des Regierungschefs."""
+    if not _modell.LAGERBINDUNG: return
+    lp = np.full(len(PARTEIEN), -1, int)
+    for L, c in AMT_LAGER.items():
+        for p in listen.get(L, []):
+            if p in PARTEIEN: lp[PARTEIEN.index(p)] = 0 if c == "A" else 1
+    _modell.LAGER_P[0] = lp
 def amt_setzen(sitze, listen=None):
     """Chance auf das Amt je Liste. Folgeauftrag zu v9, Punkt 7 (freigegeben von Pascal): der Bonus geht an die beiden Lager, die den
     Ministerpräsidenten stellen können. Lager A sammelt sich um die stärkste Liste, Lager B um die stärkste Liste, die ihr fern
@@ -464,7 +472,7 @@ def amt_setzen(sitze, listen=None):
     mix = _lager_mix() if "amt_lager" not in _os_aus() else {}
     wahl = [(k, L) for k, L in top if listen[L][0] not in _mm.KLIENTEL and mix.get(L)]
     def lw(a, b): return sum(mix[a].get(m, 0.0) * mix[b].get(n, 0.0) * (2.0 if m == n else _mm.REL_MIL.get(m, {}).get(n, 0.0)) for m in mix[a] for n in mix[b])   # zum eigenen Milieu 2 wie in der Verhandlung
-    AMT_LAGER.clear()
+    AMT_LAGER.clear(); _modell.LAGER_P[0] = None   # 361
     if len(wahl) >= 2 and _mm.REL_MIL:
         L1 = max(wahl)[1]
         # fern ist eine Liste, deren Verhältnis zur stärksten unter der Hälfte von deren Verhältnis zu sich selbst liegt. Gemessen am
@@ -532,7 +540,7 @@ def amt_setzen(sitze, listen=None):
                 kA = max((k for k, L in wahl if lager.get(L) == "A"), default=0.0); kB = max((k for k, L in wahl if lager.get(L) == "B"), default=0.0)
                 if kA + kB > 0: a_ = kA ** 2 / (kA ** 2 + kB ** 2)
             AMT_KNAPP[0] = 1.0 if "knapp" in _os_aus() else 4.0 * a_ * (1.0 - a_)
-            AMT_LAGER.update(lager); return
+            AMT_LAGER.update(lager); _lager_p_setzen(listen); return
     ch = {L: k * k / q for k, L in top}   # 351, ohne Eignung (147 entfällt)
     AMT_KAND[:] = sorted(((listen[L][0], c) for L, c in ch.items()), key=lambda x: -x[1])
     zwei = sorted((k for k, L in top), reverse=True)[:2]

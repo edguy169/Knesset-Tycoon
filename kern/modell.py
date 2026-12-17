@@ -172,6 +172,25 @@ RAT = {"Shas", "UTJ", "Yachad"} | ({"Ra'am"} if RAAM_RAT else set())   # v338 ge
 # Milieu mit Flügeln folgt der hier genannte Flügel (Index) dem Rat, mit allen drei Anteilen, die übrigen Flügel folgen ihm nicht.
 # Hat das Milieu nur einen Flügel oder ist der Schalter KT_AUS=rat_fluegel gesetzt, gilt die alte Regel nach Anteil
 RAT_FLUEGEL = {"Ultraorthodoxe": 0}
+# 361 (Vorschlag, Folgeauftrag zu v47 Punkt 2, Normfrage, zum Test freigegeben, Schalter KT_AN=lagerbindung, Wert S KT_LAGER_ANTEIL).
+# Lagerbindung. Im Nutzen zählt die Bindung zu (1 minus L) an die Partei selbst und zu L an die Partei desselben Lagers, an der die
+# Gruppe am stärksten hängt. Lager wie bei der Wahl des Regierungschefs (waehler.amt_setzen, 198, 203, 345), zum jeweiligen Zeitpunkt.
+# Die stärkste Partei im Lager bleibt wie vorher, andere Parteien im Lager (auch neue) bekommen den Lageranteil sofort, ein anderes
+# Lager nichts. Die laufende Bilanz bleibt je Partei. LAGER_P[0] ist je Partei die Nummer ihres Lagers (-1 ohne Lager), von waehler gesetzt
+LAGERBINDUNG = "lagerbindung" in (os.environ.get("KT_AN") or "").split(",")
+LAGER_ANTEIL = float(os.environ.get("KT_LAGER_ANTEIL") or 2.0 / 3.0)
+LAGER_P = [None]
+def lager_mix(b):
+    """361. b hat die Form (Gruppen, Parteien, ...). Gibt (1 minus L) mal b plus L mal das Maximum von b im Lager der Partei zurück."""
+    lp = LAGER_P[0]
+    if not LAGERBINDUNG or lp is None: return b
+    n = b.shape[1]; lp = lp[:n] if len(lp) >= n else np.concatenate([lp, np.full(n - len(lp), -1, int)]); out = b.copy()
+    for c in np.unique(lp[lp >= 0]):
+        m = lp == c
+        if m.sum() < 2: continue
+        mx = b[:, m].max(axis=1, keepdims=True)
+        out[:, m] = (1.0 - LAGER_ANTEIL) * b[:, m] + LAGER_ANTEIL * mx
+    return out
 BIND_FAKTOR = float(os.environ.get("KT_BIND_FAKTOR") or 2.67)   # 352, 358 Standard 2,67 (wie waehler.BIND_STANDARD), vom Wählermodell gelesen
 THEMA_WAEHLER = {}   # CL, Themenwähler je Partei, vom Modul themen gesetzt
 _THEMA_VA = "thema_vorauswahl" not in (os.environ.get("KT_AUS") or "").split(",")   # 221, Themenwähler nur aus der Vorauswahl
@@ -572,11 +591,12 @@ class Modell:
                 # Laufzeit: die Bindung ist innerhalb eines Flügels an jeder Stützstelle gleich. Sie wird je Flügel gerechnet und in
                 # einem Schritt zu den Positionen gezählt. Gedeckelt bei der Obergrenze des Anteils
                 _bf = P["delta"] * np.minimum(V["cap"][:, None, None], B[:, :, None] * _kf) / 100   # (G,P,F)
+                if LAGERBINDUNG: _bf = lager_mix(_bf)   # 361
                 _tf = P.get("teilung_f")
                 if _tf is not None and np.shape(_tf) == _bf.shape: _bf = _bf + np.asarray(_tf) / V["tau"][:, None, None]; _teil_f = True
                 _ib = (V["issue"].reshape(G, Pn, _kf.shape[2], 243) + _bf[:, :, :, None]).reshape(G, Pn, V["issue"].shape[2])
             else:
-                _ib = V["issue"] + (P["delta"] * B[:, :, None] / 100)
+                _ib = V["issue"] + (P["delta"] * (lager_mix(B) if LAGERBINDUNG else B)[:, :, None] / 100)   # 361
             _klein = (P["gamma"] * V["ki"] + P.get("lam_rel", 0.0) * V["rel"]
                               + (np.array(P["zusatz"]) if P.get("zusatz") is not None else 0.0)
                               + P.get("lam_neg", 0.0) * np.minimum(V["rel"], 0.0) + V.get("cand_p", 0.0)
@@ -630,7 +650,7 @@ class Modell:
                     if m != "Ultraorthodoxe" or (a not in ("prinz", "kompr") and not _nf): continue
                     lr = [l for l in range(len(LN)) if np.isfinite(U[g, l]).any() and PARTEIEN[int(best[g, l, 0])] in RAT and PARTEIEN[int(best[g, l, 0])] != "Ra'am"]
                     if len(lr) < 2: continue
-                    bl = P["delta"] * B[g][best[g, lr]] / 100   # Laufzeit: wie vorher je Liste und Stützstelle die Bindung der besten Partei, ohne Schleife
+                    bl = P["delta"] * (lager_mix(B[g][None, :])[0] if LAGERBINDUNG else B[g])[best[g, lr]] / 100   # Laufzeit: wie vorher je Liste und Stützstelle die Bindung der besten Partei, ohne Schleife. 361 mit Lageranteil
                     rest = np.where(np.isfinite(U[g, lr]), U[g, lr] - bl, np.nan)
                     mitte = np.nanmean(rest, axis=0)
                     if BIND_FAKTOR != 1.0:
