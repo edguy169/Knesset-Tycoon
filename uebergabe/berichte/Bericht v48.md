@@ -47,7 +47,7 @@ Gleichheit. Lauf 0 des neuen Standards ohne Schalter ist bis auf die Rechenzeit 
 | zwei größte an den Wahlen 2019 bis 2022 | 52 (45 bis 58) | 47 (39 bis 56) | ab 62 | 70 / 65 / 69 |
 | Gantz mit Yesh Atid an den Wahlen | 20 in 93 von 173 Wahlen | 22 in 82 von 157 | ab 30 | 35 |
 | Liste mit Gantz insgesamt an den Wahlen | 15 | 17 | | |
-| Startwahl Block, jede Liste auf einen Sitz | 69 von 72, 66 von 72 | 63 von 72 in 61 bis 62, 65 von 72 | | |
+| Startwahl Block, jede Liste auf einen Sitz | 69 von 72, 66 von 72 | 69 von 72 in 60 bis 62, 65 von 72 | | |
 | nicht im Band | 11 / 11 | 13 / 16 | wie Standard | |
 | Absurdes | ok / ok | je 2 rot (Likud unter 10 vor 2019, Likud geht in einer anderen Partei auf, keine Regierung 2015) | ok | |
 | test_richtung | grün, Meretz 3,62 % | rot, Nationalreligiöse kompromisslos Jüdisches Heim 40,1 vor Tkuma 34,3 (Entscheidung AR verlangt Tkuma vorn oder gleichauf), Meretz 3,53 % | grün | |
