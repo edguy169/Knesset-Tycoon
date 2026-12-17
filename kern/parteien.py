@@ -10,6 +10,17 @@ class _POL:
         from . import politiker as _p; return getattr(_p, k)
 _PO_ = _POL()
 
+# 367 (Vorschlag, Frage FCM, Schalter KT_AN=ki_konsens, Anteil S). Ein Kerninteresse, zu dem mindestens drei Viertel aller übrigen
+# Parteien dieselbe Haltung haben (Doc, Wohnungsbau und Zuweisungen, „fast alle sind dafür“), übernimmt eine neue Partei, bevor die
+# Randachse sie auf o setzt. Sonst lag jede neue Partei bei den Kerninteressen der Peripherie und der Traditionellen hinter allen alten
+KI_KONSENS = "ki_konsens" in (os.environ.get("KT_AN") or "").split(",")
+KONSENS_ANTEIL = float(os.environ.get("KT_KONSENS_ANTEIL") or 0.75)
+def _konsens(A, g, p):
+    w = [v for q, v in A.KI[g].items() if q != p and q != "__probe__"]
+    for h in (1, -1):
+        if w and sum(1 for v in w if v == h) >= KONSENS_ANTEIL * len(w): return h
+    return None
+
 def haltung_neu(p, mutter=None, streit=None):
     """Für jedes Kerninteresse der erste passende Schritt, eigene Kernachse, Zielmilieus, Position."""
     A = _A()
@@ -22,6 +33,7 @@ def haltung_neu(p, mutter=None, streit=None):
         else:
             zm = [m for m in A.ZIEL.get(p, []) if g in A.KI_MIL and m in A.KI_MIL[g][0]]
             if zm: h = A.KI_MIL[g][1]
+            elif KI_KONSENS and _konsens(A, g, p) is not None: h = _konsens(A, g, p)   # 367 (Vorschlag FCM)
             elif ax and all(st.get(a, 0) == 1 for a in ax): h = 0   # Randachse
             else: h = A.wunsch(p, g)[0]
         if streit == g and mutter: h = -A.KI[g].get(mutter, 0) or h

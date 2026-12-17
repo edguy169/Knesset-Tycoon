@@ -780,6 +780,7 @@ def erweiterung(s):
 
 def _MIb_aus():
     from . import waehler as _Wa; return _Wa._os_aus()
+ERW_RANG = "erw_rang" in (os.environ.get("KT_AN") or "").split(",")   # 366 (Vorschlag FCL)
 ERW_SITZE = float(os.environ.get("KT_ERW_SITZE", "6"))   # (S) Entscheidung CN, so viele Sitze des Neuen zählen für den Regierungschef
 _DBG_ERW = bool(os.environ.get("KT_DBG_ERW"))
 ERW_VERGLEICH = "erw_vergleich" not in os.environ.get("KT_AUS", "").split(",")   # 310
@@ -866,7 +867,14 @@ def nachverhandlung(s, erweitern=False, ohne=None):
                     # alter Partner ablehnen muss. Die alten Partner rechnen ihre Summe mit diesem Gesetz, unter −15 (oder gegen ein
                     # Kerninteresse) scheidet es aus, dann die nächste Priorität, zuletzt kein Gesetz. Schalter KT_AUS=erw_gesetz
                     gesetz = None
-                    for g_ in (V.PRIO.get(neu[0]) or []):
+                    # 366 (Vorschlag, Frage FCL, Schalter KT_AN=erw_rang). Kommt keine der drei Prioritäten des Neuen in Frage, folgen die
+                    # Kerninteressen seiner Zielmilieus, zu denen er eine Haltung hat, nach dem Gewicht des Gesetzes. Vorbild Mai 2016,
+                    # Yisrael Beiteinu trat für Verteidigung und den Rentenzuschlag für Einwanderer ein (Doc, Prüfliste der Prioritäten)
+                    _kand = list(V.PRIO.get(neu[0]) or [])
+                    if ERW_RANG and neu[0] in V.HAUPT:
+                        _h = V.HAUPT[neu[0]]
+                        _kand += sorted([g2 for g2 in GZ.A.G if g2 not in _kand and GZ.A.haltung(_h, g2) != 0 and GZ.A.ki_eigen(_h, g2)], key=lambda g2: -GZ.A.gewicht_gesetz(_h, g2))
+                    for g_ in _kand:
                         # 295 (Berichtigung nach dem Doc zu 182, Bericht v35). Das Gesetz scheidet auch aus, wenn es ein Kerninteresse eines
                         # alten Partners trifft (der Neue will es bewegen, der alte Partner mit diesem Kerninteresse nicht in diese Richtung). Im Code galt das nur über die Summe der Klientelparteien
                         # (−999), für alle anderen fehlte es. Schalter KT_AUS=erw_ki
