@@ -37,3 +37,70 @@ ZIELTABELLE
 Die Lücke liegt beim Groll. Das Doc kennt bei der Anklage nur Beliebtheit −10 und Zufriedenheit der Partner −10 (Skandale) und in der Regierungsbildung den Abzug 60 für Parteien außerhalb des Lagers des Angeklagten (Punkt 21, 178). Die Quellen des Grolls gegen Personen (übergangen, gebrochene Zusage, Herausforderung, Abspaltung, Entscheidung gegen eine Kernachse aus dem eigenen Lager, Koalition mit Verhassten) treffen Gantz' Absage 2019 nicht. Sie war eine Haltung, keine Kränkung. Gantz ist zudem Egoist, pragmatisch und versöhnlich, Groll wirkt bei ihm nur zu 0,75.
 
 Frage FCH (gestellt 16:45, mit Nachtrag). Vorschlag, wer auf Freiheit und Ordnung klar liberal steht (−25 oder weniger, S), zählt gegen einen angeklagten Chef (ab der Ankündigung) als außerhalb seines Lagers, beim Abzug 178 und bei der Lagerregel 362. 2015 träfe das Gantz (−30), Lapid (−30), Herzog (−50) und Gal-On (−80), nicht Kahlon und Ya'alon (−20), nicht Lieberman (+60, Groll 42 aus den Startdaten) und nicht Sa'ar (+40). Gebaut als 364 hinter KT_AN=anklage_liberal, Messung v666/v667.
+
+## 2. Listenverhandlung von Gantz' Seite (Problemliste 138)
+
+### 2a Woran die Liste scheitert (Standard v660, Spur des Ereignisses Listen, KT_SPUR_LISTE, gantz_liste2.py)
+
+| Grund | Ereignisse Listen 2019 bis 2022 | Einzelheiten |
+| --- | --- | --- |
+| gemeinsame Liste steht | 43 von 77 | |
+| alte Liste der letzten Wahl zerbricht | 21 | geht Yesh Atid 14, geht Gantz 7. Danach ist die Liste in dieser Verhandlung verbraucht (177) |
+| Partei Gantz gibt es beim Ereignis Listen noch nicht | 5 | gegründet zwischen Ereignis Listen und Wahl |
+| Angebot abgelehnt | 2 | je einmal von jeder Seite |
+| kein Auslöser | 2 | Gantz hat keinen Grund |
+| Angebot angenommen, aber in der Versteigerung an einen anderen vergeben | 1 | Zehut bot mehr um Gantz |
+| sonst (Gantz schon mit Zehut auf einer Liste) | 3 | |
+
+Zerlegung der alten Liste (Läufe nachgerechnet mit KT_DBG_LISTE). Beispiel v660 Lauf 7, Februar 2021. Yesh Atid liegt in den Umfragen vor Gantz und ist damit Kopf der alten Liste. Mit dem alten Schlüssel (Gantz war bei der letzten Wahl stärker) bekäme Yesh Atid weniger Plätze als allein, Sitze −24,4, mit der Spitze +17,2 ergibt das −7,2. Der Kopf sagte sofort nein.
+
+### 2b Fehler im Code gegen das Doc, behoben (363)
+
+Das Doc (Ablauf beim Ereignis Listen, Runde 1, in der Fassung von 32) und 285 lassen jedes Mitglied der alten Liste, ausdrücklich auch die stärkste Partei, zuerst die fehlenden Plätze verlangen. Nein heißt erst, wenn das Gegenangebot die Lücke nicht schließt. Der Code ließ die stärkste Partei gehen, sobald ihre Summe mit dem alten Schlüssel unter 0 lag, bevor sie verlangen konnte. Behoben in kern/vt/block3.py (KOPF_ERST), alte Rechnung mit KT_AUS=kopf_nein_alt. Messung v664/v665.
+
+Was nach 363 bleibt, ist Regel. Wer als Mitglied (nicht Kopf) mit dem alten Schlüssel unter 0 liegt, verlangt Plätze, und wenn der Geber selbst unter 0 liegt, bleibt die Lücke und er geht (32). Gegenprobe Lauf 7 mit 363, Yesh Atid verlangt 2 Plätze, Gantz liegt selbst bei −17,3 (Spitze verloren) und kann nichts geben.
+
+## 3. Wo die Sitze von Blau-Weiß stecken (Standard v660/v661)
+
+### 3a Sitze je Gruppe an der ersten, zweiten und dritten Wahl ab 2019 (bis Ende 2020), Mitte, gegen echt 2019a, 2019b, 2020 (sitze_vgl.py)
+
+| Gruppe | Wahl 1 Spiel / echt | Wahl 2 Spiel / echt | Wahl 3 Spiel / echt (4 Läufe) |
+| --- | --- | --- | --- |
+| Blau-Weiß (Gantz, Yesh Atid) | 18 / 35 | 17 / 33 | 22 / 33 |
+| Arbeitspartei (mit Hatnua, Meretz mit Hatnua zählt hier) | 16 / 6 | 16 / 6 | 16 / 7 |
+| Meretz allein | 0 / 4 | 4 / 5 | 0 / 0 |
+| Kulanu | 6 / 4 | 5 / 0 | 4 / 0 |
+| Likud | 32 / 35 | 32 / 32 | 32 / 36 |
+| rechts (JH, Tkuma, Otzma, Yachad, Bennett, Zehut) | 12 / 5 | 11 / 7 | 8 / 6 |
+| Yisrael Beiteinu | 7 / 5 | 8 / 8 | 8 / 7 |
+| Haredim | 13 / 16 | 14 / 16 | 14 / 16 |
+| arabisch | 14 / 10 | 15 / 13 | 15 / 15 |
+
+Blau-Weiß fehlen an der ersten Wahl 17 Sitze. Im eigenen Lager stecken davon rund 6 (Arbeitspartei und Meretz zusammen 16 statt 10), außerhalb rund 11 (rechte Listen +7, arabische Listen +4, Yisrael Beiteinu +2, Kulanu +2), dagegen hat das Spiel beim Likud 3 und bei den Haredim 3 Sitze weniger als echt. Echt fiel 2019a die Neue Rechte mit 3,2 % unter die Hürde und die arabische Beteiligung lag bei 49 %, beides trägt zu den echten Sitzen der zwei größten bei.
+
+### 3b Nach Milieu, erste Wahl ab 2019 (milieu_bw.py, v660)
+
+| Milieu | Blau-Weiß | Arbeitspartei | Meretz | Kulanu | Likud | rechts | YB | Haredim | Sitze von Blau-Weiß aus dem Milieu |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Säkulares Zentrum | 50,4 % | 10,6 % | 28,2 % | 1,5 % | 2,9 % | 0 | 0 | 0 | 13,8 (Meretz 7,6, Arbeitspartei 2,9) |
+| Säkulare Peripherie | 6,7 % | 12,3 % | 0 | 6,2 % | 43,7 % | 5,1 % | 22,4 % | 0 | 0,6 |
+| Traditionelle | 5,5 % | 10,8 % | 0 | 6,4 % | 62,7 % | 3,8 % | 0 | 8,6 % | 1,7 (Arbeitspartei 3,5) |
+| Russischsprachige | 17,9 % | 3,3 % | 0 | 5,0 % | 23,1 % | 5,8 % | 37,3 % | 0 | 2,1 |
+
+Vergleich echt April 2019. Tel Aviv, das dem Säkularen Zentrum am nächsten kommt, gab Blau-Weiß etwa 46 %, dem Likud 19 %, Meretz 9 % und der Arbeitspartei 8,5 % (Jerusalem Post, Times of Israel). Beersheba gab dem Likud 43 % und Blau-Weiß 18 %, Sderot dem Likud 43,5 %. Im Säkularen Zentrum stimmt Blau-Weiß damit, zu groß ist dort Meretz (28 statt etwa 9 bis 13 %). Die fehlenden Sitze von Blau-Weiß liegen vor allem außerhalb des Säkularen Zentrums, in der Säkularen Peripherie (6,7 statt etwa 18 %) und bei den Traditionellen (5,5 %), wo die Arbeitspartei noch 11 bis 12 % hält.
+
+### 3c Welcher Teil des Nutzens diese Wähler hält (Probe am Wahltag, Standard, s510, Läufe 0, 3 und 8, lager_probe.py)
+
+| Lauf, Wahl | Milieu | gerechnet | ohne Bonus für das Amt | ohne Bindung |
+| --- | --- | --- | --- | --- |
+| 0, Nov. 2019 | Land, Blau-Weiß / Likud | 15,3 / 26,9 | 14,5 / 22,3 | 20,1 / 15,5 |
+| | Säkulares Zentrum, Blau-Weiß / Union / Meretz | 45,9 / 24,6 / 21,9 | 45,4 / 24,6 / 23,4 | 55,3 / 20,3 / 18,0 |
+| | Traditionelle, Blau-Weiß / Union / Likud | 8,2 / 11,4 / 62,6 | 7,1 / 12,3 / 55,0 | 14,8 / 9,7 / 32,3 |
+| 3, Nov. 2019 | Land, Blau-Weiß / Likud | 14,5 / 26,7 | 14,0 / 22,7 | 20,9 / 16,0 |
+| | Säkulares Zentrum, Blau-Weiß / Union / Meretz | 48,9 / 23,5 / 21,6 | 46,3 / 23,9 / 23,3 | 61,8 / 16,3 / 16,7 |
+| | Traditionelle, Blau-Weiß / Union / Likud | 4,9 / 11,5 / 64,2 | 5,5 / 11,7 / 56,9 | 12,2 / 10,0 / 35,7 |
+
+Befund
+- Die Bindung hält im Säkularen Zentrum 10 bis 13 Punkte bei Union und Meretz und bei den Traditionellen gut 25 Punkte beim Likud. Ohne jede Bindung käme Blau-Weiß im Land auf 20 bis 21 % (rund 25 Sitze), also auch dann nicht auf 33 bis 35.
+- Der Bonus für das Amt bringt Blau-Weiß im Land nur 0,5 bis 0,8 Punkte, dem Likud 4 bis 4,6. Er sammelt also vor allem rechts.
+- Was bleibt, liegt bei den Inhalten und dem Kandidaten. Bei den Traditionellen und in der Peripherie steht Blau-Weiß auch ohne Bindung nur bei 12 bis 15 %. Echt holte Blau-Weiß dort deutlich mehr (Beersheba 18 %).
