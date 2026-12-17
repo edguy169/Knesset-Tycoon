@@ -51,3 +51,18 @@ Gleichheit. Lauf 0 des neuen Standards ohne Schalter ist bis auf die Rechenzeit 
 | nicht im Band | 11 / 11 | 13 / 16 | wie Standard | |
 | Absurdes | ok / ok | je 2 rot (Likud unter 10 vor 2019, Likud geht in einer anderen Partei auf, keine Regierung 2015) | ok | |
 | test_richtung | grün, Meretz 3,62 % | rot, Nationalreligiöse kompromisslos Jüdisches Heim 40,1 vor Tkuma 34,3 (Entscheidung AR verlangt Tkuma vorn oder gleichauf), Meretz 3,53 % | grün | |
+
+### 2c Messung L 1/3 (v652 Startwert 0, v653 Startwert 100, s502)
+
+| Punkt | Standard v634 / v635 | L 1/3 v652 / v653 | Ziel | echt |
+| --- | --- | --- | --- | --- |
+| Likud Mitte 2019a / 2019b / 2020 / 2021 / 2022 (Startwert 0 / 100) | 33 / 30 / 29 / 31,5 / 32 und 33 / 31 / 31 / 31,5 / 30,5 | 31 / 29 / 28,5 / 30,5 / 27,5 und 31 / 29 / 28,5 / 28,5 / 28,5 | ab 29 | 35 / 32 / 36 / 30 / 32 |
+| Likud unter 12 | 0 von 72 | 8 von 72 | 0 | 0 |
+| zwei größte an den Wahlen 2019 bis 2022 | 52 (45 bis 58) | 50 (42 bis 56) | ab 62 | |
+| Gantz mit Yesh Atid an den Wahlen | 20 in 93 von 173 | 20 in 108 von 194 | ab 30 | 35 |
+| Arbeitspartei, Yesh Atid, Meretz, Liste mit Gantz an den Wahlen (Mitte) | 9 / 16 / 8 / 15 | 10 / 17 / 8 / 16,5 | | |
+| Säkulares Zentrum bis 2022, Punkte im Milieu (Arbeitspartei, Meretz, Gantz und Yesh Atid) | −11,0 / −4,5 / +16,8 | −9,0 / −7,6 / +17,1 | | |
+| Startwahl Block, jede Liste auf einen Sitz, Likud / Kulanu % | 69 von 72, 66 von 72, 23,81 / 7,63 | 70 von 72, 67 von 72, 23,76 / 7,62 | | 23,76 / 7,61 |
+| nicht im Band | 11 / 11 | 13 / 13 | wie Standard | |
+| Absurdes | ok / ok | je 1 rot (arabische Liste als Partner des Likud, keine Regierung 2015) | ok | |
+| test_richtung | grün | grün, Meretz 3,60 % | grün | |
