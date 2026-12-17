@@ -3938,3 +3938,9 @@ Abschnitt Haltung neuer Parteien. Neuer Schritt zwischen 2 und 3. „Haben minde
 Warum. Probe am Wahltag (telem_probe.py, s516, Läufe 0 und 3). Die Partei Gantz hat zu Wohnungsbau und Zuweisungen an die Städte (Kerninteressen von Peripherie und Traditionellen) die Haltung o, weil die Wirtschaft ihre Randachse ist (Schritt 3), fast alle anderen Parteien stehen auf +. Das Doc sagt zu beiden „fast alle sind dafür, solche Kerninteressen trennen kaum zwischen den Parteien“. Mit + bekäme Blau-Weiß bei den Traditionellen 1,5 und in der Säkularen Peripherie 2 Punkte mehr, im Land etwa 0,5.
 
 Code. kern/parteien.py KI_KONSENS, _konsens, in haltung_neu vor der Randachse.
+
+## Messung zu 366 und 367 (Bericht v50, 5b)
+
+366 gemessen v674/v675. Lieberman tritt 2015 bis 2018 in 54 von 72 Läufen ein, Ya'alon tritt bis 2018 in 2 aus, Partei Ya'alon an der ersten Wahl ab 2019 in 1. Blau-Weiß 18, in einem Lauf verlässt Netanyahu 2025 den Likud. Bleibt hinter dem Schalter.
+
+367 gemessen v676/v677. Blau-Weiß bei Traditionellen 5,7 (Standard 4,7), Peripherie 7,5 (5,5), an den Wahlen 19 (18), Likud im Rahmen, Startwahl, Band und Absurdes wie im Standard. Bleibt hinter dem Schalter bis zur Entscheidung FCM.

@@ -1,17 +1,26 @@
 # Bericht v50 (17. Dezember 2026, Folgeauftrag zu Bericht v49)
 
-**Stand für den Großlauf.** STAND
+**Stand für den Großlauf.** Nein. Der Likud ist im Rahmen, Blau-Weiß nicht (18 an den Wahlen statt ab 30), die zwei größten auch nicht. Die Inhaltsprüfung findet keine Daten, die eine Quelle zu ändern erlaubt. Was Blau-Weiß klein hält, sind Regeln, vor allem die Bindung der prinzipientreuen Traditionellen an den Likud. Feste Tests 12 grün. Offen Fragen FCL und FCM (neu), Empfehlung zu FCJ und FCH.
 
 | | |
 | --- | --- |
 | Zweig | fable |
-| Standard | STANDARDZEILE |
-| Messungen | MESSUNGEN |
-| Nächste Nummer | Änderung 368, Frage FCN, Problemliste 145, Bericht v51 |
+| Standard | unverändert Commit 773b230 (Datenkorrekturen keine), Code mit den Schaltern 366 und 367 (aus) Commit 875ffa3, Schlussmessung v672/v673 |
+| Messungen | Proben am Wahltag (inhalt_probe, nutzen_probe, telem_probe, erw_probe, Läufe 0 und 3), v674/v675 (366), v676/v677 (367), je 72 Läufe |
+| Nächste Nummer | Änderung 368, Frage FCO, Problemliste 145, Bericht v51 |
 
 ## Zieltabelle
 
-ZIELTABELLE
+| Punkt | Ziel | Standard v672/v673 | 366 v674/v675 | 367 v676/v677 | im Rahmen (Standard) |
+| --- | --- | --- | --- | --- | --- |
+| Likud Mitte 2019a / 2019b / 2020 / 2021 / 2022 (Startwert 0) | ab 29 | 33,5 / 30 / 31 / 30,5 / 30,5 | 33 / 31 / 31 / 31 / 30 | 32 / 30 / 29 / 32,5 / 31 | ja |
+| Likud Mitte (Startwert 100) | ab 29 | 33 / 30,5 / 31 / 31,5 / 30,5 | 34 / 31 / 31 / 32 / 31 | 32,5 / 30,5 / 30,5 / 31 / 30,5 | ja |
+| Likud unter 12 (72 Läufe) | 0 | 1 (2023) | 2 (2026) | 1 (2025) | knapp nein |
+| Netanyahu verliert oder geht | nie | nie | 1 Lauf (2025 zu Kulanu) | nie | ja |
+| zwei größte an den festen Tagen 2019a / 2019b / 2020 | ab 62 | 50 / 48 / 46 | 51 / 47 / 46 | 51 / 48 / 47 | nein |
+| Blau-Weiß an den Wahlen 2019 bis 2022 | ab 30 | 18 | 18 | 19 | nein |
+| Startwahl, nicht im Band, Absurdes | wie v590/v591 | 69 von 72, 11 / 12, ok | 69 von 72, 11 / 13, 1 | 69 von 72, 12 / 11, ok | ja |
+| feste Tests | 12 grün | 12 grün (Schlusslauf s518, Commit 875ffa3) | | | ja |
 
 ## 1. Inhalte von Blau-Weiß nach Milieu
 
@@ -134,9 +143,64 @@ Befund. Die 7 Sitze mehr rechts entsprechen den 2019 an der Hürde verlorenen re
 
 Befund. Nach einer Spaltung sinkt die arabische Beteiligung wie im Doc (Verdruss, Zerfall). Die arabischen Sitze sind zu hoch, weil die Vereinte Liste im Spiel meist zusammenbleibt und die jüdische Beteiligung 5 bis 6 Punkte zu niedrig liegt. Kein Fehler im Code gegen das Doc gefunden, die jüdische Beteiligung ist eine Frage der Eichung (Problemliste 144).
 
-ABSCHNITT5
+## 5. Messung
 
-ABSCHNITT6
+### 5a Datenkorrekturen
+
+Keine. Positionen (1b), Milieu-Verhältnisse und Startdaten der Politiker (2b) passen zu den Quellen oder haben keine Quelle, die eine Änderung trägt. Der Standard bleibt Commit 773b230, eigene Eichung war nicht nötig. Was Blau-Weiß klein hält, sind Regeln (Bindung der prinzipientreuen Traditionellen, Haltung neuer Parteien zu Kerninteressen, Koalitionsgesetz bei der Erweiterung). Die beiden neuen Regelfragen sind als Vorschläge hinter Schaltern gebaut und gemessen, ohne Eichung (beide wirken erst nach der Startwahl).
+
+### 5b Messung der Vorschläge (je 72 Läufe, Startwert 0 und 100, gegen v672/v673)
+
+| Punkt | Standard v672 / v673 | 366 Erweiterung v674 / v675 | 367 Kerninteressen v676 / v677 | Ziel |
+| --- | --- | --- | --- | --- |
+| Likud Mitte 2019a / 2019b / 2020 / 2021 / 2022 (Startwert 0) | 33,5 / 30 / 31 / 30,5 / 30,5 | 33 / 31 / 31 / 31 / 30 | 32 / 30 / 29 / 32,5 / 31 | ab 29 |
+| Likud Mitte (Startwert 100) | 33 / 30,5 / 31 / 31,5 / 30,5 | 34 / 31 / 31 / 32 / 31 | 32,5 / 30,5 / 30,5 / 31 / 30,5 | ab 29 |
+| Likud unter 12 (72 Läufe) | 1 (2023) | 2 (2026) | 1 (2025) | 0 |
+| Netanyahu verliert oder verlässt den Likud | nie | 1 Lauf (v675 Lauf 28, Januar 2025 Wechsel zu Kulanu) | nie | nie |
+| zwei größte an den festen Tagen 2019a / 2019b / 2020 | 50 / 48 / 46 | 51 / 47 / 46 | 51 / 48 / 47 | ab 62 |
+| Blau-Weiß an den Wahlen (gemeinsame Liste) | 18 in 99 von 175 | 18 in 69 von 157 | 19 in 114 von 180 | ab 30 |
+| Blau-Weiß Traditionelle / Peripherie (erste Wahl ab 2019) | 4,7 / 5,5 | 4,5 / 5,5 | 5,7 / 7,5 | echt 22 bis 39 |
+| Lieberman tritt 2015 bis 2018 in die Regierung ein | 1 von 36 | 54 von 72 | | echt Mai 2016 |
+| Ya'alon tritt bis 2018 aus / Partei Ya'alon an der ersten Wahl ab 2019 | 0 / 0 | 2 / 1 | | echt 2016 / Telem mit Gantz |
+| Startwahl, nicht im Band, Absurdes | 69 von 72, 11 / 12, ok | 69 von 72, 11 / 13, v675 Absurdes 1 (Netanyahu) | 69 von 72, 12 / 11, ok | wie Standard |
+
+Befund 366. Lieberman tritt jetzt wie echt in die Regierung ein (54 von 72), das erste Glied der Kette steht. Ya'alon verliert die Verteidigung, geht aber nur in 2 Läufen, weil er als Überzeugter erst im letzten Jahr vor einer Wahl gründen darf (239 c) und ohne Alternative nur mit Aussicht auf eine eigene Partei austritt (336), beides entschieden. Für Blau-Weiß bringt 366 nichts (18), die gemeinsame Liste kommt seltener zustande, und in einem Lauf verlässt Netanyahu 2025 den Likud. Nicht Standard.
+
+Befund 367. Blau-Weiß gewinnt bei Traditionellen 1 und in der Peripherie 2 Punkte, an den Wahlen 19 statt 18 Sitze, die gemeinsame Liste steht öfter (114 von 180 statt 99 von 175), die zwei größten wachsen um 1. Der Likud bleibt im Rahmen (2020 bei Startwert 0 genau 29), Startwahl, Band und Absurdes bleiben wie im Standard. 367 verschlechtert den Zielrahmen nicht, ist aber eine Regel und keine Datenkorrektur, deshalb nicht im Standard. Empfehlung zu FCM ja.
+
+### 5c 362 und 364 auf dem Stand dieses Berichts (FCJ, FCH)
+
+Der Standard hat sich nicht geändert. Die Messung v666/v667 (362 und 364 mit 363, Bericht v49, 1d) gilt deshalb weiter, v672/v673 zeigt, dass der Standard Lauf für Lauf gleich v664/v665 ist.
+
+| Punkt | Standard v672 / v673 | 362+364 v666 / v667 |
+| --- | --- | --- |
+| Likud unter 12 | 1 | 0 |
+| Blau-Weiß an den Wahlen | 18 in 99 von 175 | 17 in 82 von 168 |
+| Gantz im Lager des Likud | 31 von 171 (v660/v661) | 10 von 168 |
+| nicht im Band | 11 / 12 | 14 / 12 |
+
+Empfehlung zu FCJ und FCH. Beide hinter dem Schalter lassen. Sie machen die Lager echter und nehmen dem Likud den letzten Absturz, kosten aber Blau-Weiß einen Sitz und mehr (die Arbeitspartei führt öfter das andere Lager) und 1 bis 3 Werte im Band. Solange Blau-Weiß das offene Ziel ist, arbeiten sie dagegen. Neu prüfen, wenn die Bindung der Traditionellen entschieden ist.
+
+
+## 6. Abschluss
+
+### 6a Feste Tests
+
+Ein Gesamtlauf auf dem Stand mit den neuen Schaltern (aus), Kopie s518 von Commit 875ffa3 (fest2.sh). Alle 12 grün. Kein Test gelockert.
+
+### 6b Stand für den Großlauf
+
+Nicht erreicht. Der Likud ist im Rahmen, Blau-Weiß nicht. Die Inhaltsprüfung zeigt, dass Positionen, Kandidat und Daten der Partei Gantz zu den Quellen passen. Die Lücke liegt bei den Traditionellen (Spiel 5 %, echt 22 bis 39 %), und dort hält die Bindung die prinzipientreuen Traditionellen (42 % des Milieus) vollständig beim Likud. Über Daten mit Quelle ist das nicht zu schließen. Der Großlauf wartet.
+
+### 6c Fragen
+
+| Frage | Worum es geht | Vorschlag |
+| --- | --- | --- |
+| FCL (gestellt 22:45) | Kommt bei der Erweiterung keine der drei Forderungen des Neuen in Frage, nimmt er das nächste Kerninteresse seiner Wähler (Lieberman 2016 den Rentenzuschlag, 366) | als Schalter behalten, nicht Standard. Lieberman tritt dann wie echt ein (54 von 72), für Blau-Weiß bringt es nichts, und in einem Lauf verlässt Netanyahu den Likud |
+| FCM (gestellt 22:45) | neue Parteien übernehmen bei Kerninteressen, bei denen drei Viertel aller Parteien gleich stehen, diese Haltung (Wohnungsbau, Zuweisungen an die Städte, 367) | ja, Standard. Blau-Weiß +1 Sitz, Zielrahmen nicht schlechter |
+| FCJ | 362 als Standard | nein, solange Blau-Weiß offen ist (kostet Blau-Weiß einen Sitz) |
+| FCH | 364 als Standard | nein, wie FCJ |
+| FCN | wie weiter mit den Traditionellen | Echt wählten 22 % der religiösen Traditionellen Blau-Weiß, im Spiel binden die prinzipientreuen Traditionellen (Obergrenze 80) ganz an den Likud. Lagerbindung (361, 365) ist entschieden. Vorschlag, den Zielrahmen für Blau-Weiß auf das zu setzen, was ohne neue Bindungsregel erreichbar ist (an den Wahlen etwa 18 bis 20), und den Großlauf damit freizugeben, oder einen eigenen Auftrag nur zur Bindung neuer Parteien bei Prinzipientreuen |
 
 ## Quellen
 
