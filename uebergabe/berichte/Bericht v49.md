@@ -33,7 +33,7 @@ ZIELTABELLE
 | Likud unter 12 (72 Läufe) | 1 (2026) | 3 (2024, 2024, 2026) | 0 | 0 |
 | zwei größte an den festen Tagen 2019a / 2019b / 2020 | 51 / 48 / 48 | 52 / 48 / 49 | ab 62 | 70 / 65 / 69 |
 | Blau-Weiß (Gantz mit Yesh Atid) an den Wahlen | 20 in 92 von 172 | 19 in 87 von 167 | ab 30 | 35 |
-| Startwahl Block, jede Liste auf einen Sitz | 70 von 72, 66 von 72 | 70 von 72, 66 von 72 | | |
+| Startwahl Block 60 bis 62, jede Liste auf einen Sitz | 69 von 72, 66 von 72 | 69 von 72, 66 von 72 | | |
 | nicht im Band | 11 / 11 | 11 / 14 (rechter Block 2021 und 2026 zu groß) | wie Standard | |
 | Absurdes | ok / ok | ok / ok | ok | |
 
