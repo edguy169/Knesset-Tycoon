@@ -404,6 +404,22 @@ Befund. 356 heilt den einzigen Absturz und ändert sonst nichts. Mit FCE ja ist 
 
 Feste Tests in s495 mit KT_BIND_FAKTOR=2.67 KT_AMT_PRINZ=0.25 KT_AMT_KOMPR=0.25 KT_AN=kern_mitglieder, alle 12 grün (test_richtung Meretz ohne Ausgangswert 3,62 %).
 
-### 5e Noch laufend
+### 5e 357 auf dem Kandidaten (Eichung in s496, v636 Startwert 0, KT_AN=anker_2013)
 
-357 mit Eichung (v636/v637), β 1,5 nur für Pragmatische (v620/v621), die Gegenläufe mit Startwert 100 und Faktor 1,33. Ergebnisse werden hier nachgetragen.
+| Punkt | Kandidat v630 | mit 357 v636 | echt |
+| --- | --- | --- | --- |
+| Bindung der Arbeitspartei im Säkularen Zentrum je Zelle (Friedenslager, Liberale Mitte, Falken), Pragmatische | 1,0 / 0,46 / 0 | 1,0 / 0,46 / 0 | |
+| Partei Gantz 2019a / 2019b / 2020 | 17 / 9 / 18 | 17 / 9 / 18 | 35 / 33 / 33 |
+| Gantz mit Yesh Atid an den Wahlen | 20 | 20 | 35 |
+| zwei größte 2019a / 2019b / 2020 | 51 / 48 / 47,5 | 52 / 47 / 49,5 | 70 / 65 / 69 |
+| Likud Mitte 2019a bis 2022 | 33 / 30 / 29 / 31,5 / 32 | 34 / 30,5 / 31,5 / 33 / 33 | 35 / 32 / 36 / 30 / 32 |
+| Startwahl jede Liste auf einen Sitz | 33 von 36 | 36 von 36 | |
+| Band, Absurdes | 11, ok | 11, ok | |
+
+Befund. 357 ändert an Blau-Weiß nichts. Der Grund steht im Doc selbst (doc_aenderungen, Hauptpartei der Zelle). Der Wert eines Milieus wird auf die Flügel verteilt, und in jeder Zelle steht die Partei mit dem höchsten Wert auf der Obergrenze. Die Arbeitspartei ist im Friedenslager (40 % des Säkularen Zentrums) auch ohne Anker die stärkste und bleibt dort auf 1,0. Der feste Anker des Milieus ist also nicht der Hebel. FCC ziehe ich darum ganz zurück, 357 bleibt ungenutzt hinter dem Schalter.
+
+Was Blau-Weiß nach Doc und Code klein hält, mit Zahlen. Echt verlor die Arbeitspartei 2019 18 von 24 Sitzen, vor allem an Blau-Weiß. Im Spiel halten die Pragmatischen des Friedenslagers mit Bindung 1,0 zur Arbeitspartei, mal Gewicht 0,9 mal Faktor 2,67, also 2,4 Punkte Nutzen. Dagegen bekommt Gantz als Herausforderer für das Amt bei β 1 höchstens rund 1 Punkt (2c). Solange die Hauptpartei der Zelle auf der Obergrenze steht und die Bindung mal 2,67 wirkt, kann kein Kandidat diese Wähler holen. Ein Hebel wäre nur eine neue Regel (etwa Hauptpartei der Zelle nur bei Prinzipientreuen und Kompromisslosen auf der Obergrenze), das ist eine Normfrage und hier nicht gebaut.
+
+### 5f Noch laufend
+
+β 1,5 nur für Pragmatische (v620/v621), die Gegenläufe mit Startwert 100 und Faktor 1,33. Ergebnisse werden hier nachgetragen.
