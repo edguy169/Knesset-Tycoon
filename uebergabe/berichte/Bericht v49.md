@@ -80,7 +80,26 @@ Zerlegung der alten Liste (Läufe nachgerechnet mit KT_DBG_LISTE). Beispiel v660
 
 ### 2b Fehler im Code gegen das Doc, behoben (363)
 
-Das Doc (Ablauf beim Ereignis Listen, Runde 1, in der Fassung von 32) und 285 lassen jedes Mitglied der alten Liste, ausdrücklich auch die stärkste Partei, zuerst die fehlenden Plätze verlangen. Nein heißt erst, wenn das Gegenangebot die Lücke nicht schließt. Der Code ließ die stärkste Partei gehen, sobald ihre Summe mit dem alten Schlüssel unter 0 lag, bevor sie verlangen konnte. Behoben in kern/vt/block3.py (KOPF_ERST), alte Rechnung mit KT_AUS=kopf_nein_alt. Messung v664/v665.
+Das Doc (Ablauf beim Ereignis Listen, Runde 1, in der Fassung von 32) und 285 lassen jedes Mitglied der alten Liste, ausdrücklich auch die stärkste Partei, zuerst die fehlenden Plätze verlangen. Nein heißt erst, wenn das Gegenangebot die Lücke nicht schließt. Der Code ließ die stärkste Partei gehen, sobald ihre Summe mit dem alten Schlüssel unter 0 lag, bevor sie verlangen konnte. Behoben in kern/vt/block3.py (KOPF_ERST), alte Rechnung mit KT_AUS=kopf_nein_alt. Messung v664/v665 (s512, sonst Standard mit Spur), gegen v660/v661.
+
+| Punkt | Standard v660/v661 | 363 v664/v665 |
+|---|---|---|
+| Ereignisse Listen 2019 bis 2022 | 171 | 175 |
+| gemeinsame Liste Gantz und Yesh Atid | 91 (53 %) | 99 (57 %) |
+| alte Liste zerbricht | 41 (Yesh Atid geht 25, Gantz geht 16) | 35 (22, 13) |
+| Partei Gantz gibt es noch nicht | 16 | 15 |
+| Angebot abgelehnt | 7 | 8 |
+| kein Auslöser | 4 | 4 |
+| Versteigerung | 2 | 1 |
+| sonst | 10 | 13 |
+| Blau-Weiß an den Wahlen, gemeinsame Liste, Mitte | 20 (16 bis 23) | 18 (15 bis 23) |
+| zwei größte an den Wahlen | 52 (45 bis 58) | 51 (45 bis 57) |
+| zwei größte 2019a/2019b/2020 an festen Tagen | 51/48/48 | 50/48/46 |
+| Likud Mitte 2019a/2019b/2020/2021/2022 (Startwert 0, 100) | 33/30/29/31.5/31 bzw. 33/31/31/31.5/30.5 | 33.5/30/31/30.5/30.5 bzw. 33/30.5/31/31.5/30.5 |
+| Likud unter 12 | 1 von 72 (2026) | 1 von 72 (2023) |
+| Startwahl, nicht im Band, Absurdes | 69/72, 11 / 11, ok | 69/72, 11 / 12, ok |
+
+Befund 363. Die gemeinsame Liste kommt öfter zustande (+8), Blau-Weiß wird dadurch aber nicht größer (Mitte 18 statt 20), weil die zusätzlichen Listen in Läufen mit schwachem Gantz entstehen, in denen Yesh Atid vorher allein antrat. Likud bleibt im Rahmen. 363 ist eine Korrektur gegen das Doc und bleibt Standard, kein Hebel für Blau-Weiß.
 
 Was nach 363 bleibt, ist Regel. Wer als Mitglied (nicht Kopf) mit dem alten Schlüssel unter 0 liegt, verlangt Plätze, und wenn der Geber selbst unter 0 liegt, bleibt die Lücke und er geht (32). Gegenprobe Lauf 7 mit 363, Yesh Atid verlangt 2 Plätze, Gantz liegt selbst bei −17,3 (Spitze verloren) und kann nichts geben.
 
