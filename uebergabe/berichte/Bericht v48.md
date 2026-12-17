@@ -105,3 +105,29 @@ Wohin der Likud je Milieu bis 2022 geht (Punkte der Stimmen im Land, milieu_empf
 | Säkulare Peripherie | Likud +2,0, YB −1,1 | Likud +1,5, YB −0,9 | Likud +1,4, YB −2,0, Kulanu +0,6, Abspaltungen +0,8 |
 
 Haredim. Band der Haredim wie im Standard (Mitte 13 bis 14, echt 16 bis 18). Shas und UTJ ändern sich mit L kaum (UTJ 5 bis 6, Shas 7 bis 9, Haredim Mitte 12,5 bis 14), pragmatische Ultraorthodoxe gehen über den Lageranteil nicht merklich zu anderen Parteien. Ursache für UTJ weiter offen (Problemliste 136).
+
+### 2f Zerlegung, welcher Teil des Nutzens die Wähler wo hält (L 2/3)
+
+Probe am Wahltag (lager_probe.py, Lauf nachgerechnet in s501), Anteile wie gerechnet, ohne Lageranteil, ohne Bonus für das Amt, ohne Bindung.
+
+| Lauf, Wahl | Milieu | Liste | gerechnet | ohne Lageranteil | ohne Amt | ohne Bindung |
+| --- | --- | --- | --- | --- | --- | --- |
+| 3, Juli 2019 | Land | Likud | 16,4 | 20,2 | 14,9 | 9,1 |
+| | Land | Kulanu | 9,3 | 5,5 | 10,4 | 10,7 |
+| | Land | Partei Gantz | 9,1 | 5,3 | 8,8 | 12,8 |
+| | Traditionelle | Likud | 43,9 | 55,3 | 39,5 | 22,3 |
+| | Traditionelle | Kulanu | 18,3 | 8,6 | 19,9 | 21,6 |
+| | Säkulares Zentrum | Partei Gantz | 28,1 | 16,4 | 25,0 | 36,6 |
+| | Säkulares Zentrum | Yesh Atid | 19,2 | 26,7 | 21,4 | 14,0 |
+| 0, November 2020 | Land | Likud mit YB | 18,7 | 25,9 | 18,1 | 11,2 |
+| | Land | Kulanu mit neuer Partei | 16,0 | 8,3 | 16,1 | 19,4 |
+| | Traditionelle | Likud mit YB | 31,3 | 46,1 | 29,5 | 13,7 |
+| | Traditionelle | Kulanu mit neuer Partei | 31,5 | 14,4 | 31,3 | 34,9 |
+| | Säkulares Zentrum | Partei Gantz | 34,8 | 22,0 | 31,9 | 41,7 |
+
+Befund
+- Der Lageranteil gibt den kleineren Parteien des Lagers die Bindung der größten. Bei den Traditionellen bekommt Kulanu so die Bindung an den Likud, der Likud verliert dort 11 bis 15 Punkte im Milieu und im Land 4 bis 7. Gantz gewinnt im Säkularen Zentrum ebenso 12 Punkte im Milieu, aber auf Kosten von Yesh Atid, das im selben Lager steht. Die Summe von Gantz und Yesh Atid wächst dadurch kaum, die Arbeitspartei verliert mehr an beide (Abschnitt 2e).
+- Der Bonus für das Amt bewegt in beiden Proben 0,3 bis 1,5 Punkte im Land. Er ist das einzige Gegengewicht, das Wähler im Lager zur führenden Liste zieht, und bei β 1 zu klein gegen den Lageranteil.
+- Die Lager sind nach 198, 203 und 206 an etwa jeder sechsten Wahl schief. An den Wahlen 2019 bis 2022 in v652 führen Yisrael Beiteinu (6), JH (4) oder Kulanu (3) das andere Lager, Gantz steht in 16 von 97 Wahlen im Lager des Likud (nach den Positionen liegt Gantz dem Likud nahe, 206 nennt 0,16). Dort bekommt Gantz den Lageranteil des Likud und nicht den der Arbeitspartei. Die Lager sind entschieden (206), ich rolle sie nicht neu auf, sie wirken mit der Lagerbindung aber stärker als beim Bonus für das Amt.
+
+Mechanismus nach Doc. Das Doc nennt für das Sammeln im Lager die Koordination auf den Kandidaten für das Amt (176, der Effekt des Herausforderers geht überproportional an die führende Liste des eigenen Lagers). Mit Lagerbindung trennt die Bindung die Parteien im Lager kaum noch, dann muss diese Koordination das Sammeln tragen. Gebaut ist dafür nichts Neues, β ist freigegeben. Gemessen wird L 2/3 mit β 2 (eigene Eichung, s504, v656/v657).
