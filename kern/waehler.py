@@ -459,6 +459,12 @@ def _lager_p_setzen(listen):
         for p in listen.get(L, []):
             if p in PARTEIEN: lp[PARTEIEN.index(p)] = 0 if c == "A" else 1
     _modell.LAGER_P[0] = lp; _modell.LAGER_ZUORDNEN[0] = _lager_nach_position; _LAGER_POS.clear()
+    lf = np.zeros(len(PARTEIEN), bool)   # 365, Parteien der Listen, die ein Lager führen
+    for L, ps in listen.items():
+        if ps and ps[0] in AMT_FUEHR:
+            for p in ps:
+                if p in PARTEIEN: lf[PARTEIEN.index(p)] = True
+    _modell.LAGER_F[0] = lf
 # 362 (Folgeauftrag zu v48 Punkt 1, Entscheidung Pascal, Werte S, Schalter KT_AN=lager_sperre). Lager auch über die Koalitionssperre.
 # Nach 203 (wer mit genau einem Führenden regiert) gehört, wer eine Koalitionssperre (Groll seines Chefs ab 60) gegen den Chef genau eines
 # der beiden Führenden hat, zum anderen Lager, wer Sperren gegen beide hat, zu keinem. Sonst die Positionen (198). Vorbilder Sa'ar 2021,

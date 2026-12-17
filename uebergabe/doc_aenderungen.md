@@ -3906,3 +3906,11 @@ Zu Punkt 21 und 178 (Anklage gegen den Chef des Verhandlers) und zu 362. Ergänz
 Warum. Spur v660, Gantz hat an keiner der 71 Wahlen 2019 bis 2022 Groll gegen Netanyahu (nicht einmal 30), steht aber in 16 nach den Positionen im Lager des Likud. Die Quellen des Grolls im Doc treffen seine Absage nicht, sie war eine Haltung, keine Kränkung.
 
 Code. kern/personen.py ANKLAGE_LIBERAL, angeklagt_name, liberal_gegen. kern/waehler.py koal_sperre, kern/vt/block3.py pol_lager, kern/vt/vtest.py _gs und der Abzug 178.
+
+## 365 Lageranteil nur für die führende Liste (Vorschlag, Frage FCI, Folgeauftrag zu v48 Punkt 4, Schalter KT_AN=lagerbindung,lager_fuehrend, KT_LAGER_ANTEIL, Werte S, nicht im Standard)
+
+Zu 361 (Lagerbindung, nicht im Standard). Ergänzen „Den Lageranteil bekommt nur die Liste, die ein Lager führt (die Liste des Kandidaten für das Amt, 206). Alle anderen Parteien behalten nur ihre eigene Bindung.“
+
+Warum. Bericht v48, 2f. Mit dem Lageranteil für alle Parteien erbten Kulanu und andere kleine Parteien die Bindung des Likud, das rechte Lager zerfiel, und Gantz teilte den Gewinn mit Yesh Atid. Bericht v49, 3c. Die Bindung hält im Säkularen Zentrum 10 bis 13 Punkte bei Union und Meretz, der Bonus für das Amt bringt Blau-Weiß nur 0,5 bis 0,8 Punkte im Land. Echt sammelten 2019 beide Lager auf ihre führende Liste (Arbeitspartei 24 auf 6, Kulanu 10 auf 4). Das Doc nennt dafür die Koordination im Lager (176).
+
+Code. kern/modell.py LAGER_FUEHREND, LAGER_F, in lager_mix nur für die Parteien der führenden Listen. kern/waehler.py _lager_p_setzen setzt LAGER_F aus den Listen, deren Kopf ein Lager führt (AMT_FUEHR).

@@ -180,6 +180,11 @@ RAT_FLUEGEL = {"Ultraorthodoxe": 0}
 LAGERBINDUNG = "lagerbindung" in (os.environ.get("KT_AN") or "").split(",")
 LAGER_ANTEIL = float(os.environ.get("KT_LAGER_ANTEIL") or 2.0 / 3.0)
 LAGER_P = [None]
+# 365 (Vorschlag, Frage FCI, Folgeauftrag zu v48 Punkt 4, Schalter KT_AN=lagerbindung,lager_fuehrend). Den Lageranteil bekommen nur die
+# Parteien der Liste, die ein Lager führt (Kandidat für das Amt), alle anderen behalten ihre eigene Bindung. Koordination im Lager (176)
+# über die Bindung, ohne dass kleinere Parteien des Lagers die Bindung der größten erben (Befund v48, 2f)
+LAGER_FUEHREND = "lager_fuehrend" in (os.environ.get("KT_AN") or "").split(",")
+LAGER_F = [None]   # je Partei True, wenn sie auf einer Liste steht, die ein Lager führt (von waehler gesetzt)
 LAGER_ZUORDNEN = [None]   # 361, von waehler gesetzt, Lager einer Partei ohne Liste (neu oder nicht angetreten) nach den Positionen
 def lager_mix(b):
     """361. b hat die Form (Gruppen, Parteien, ...). Gibt (1 minus L) mal b plus L mal das Maximum von b im Lager der Partei zurück."""
@@ -191,11 +196,17 @@ def lager_mix(b):
         lp = lp.copy()
         for j in np.where(lp == -2)[0]: lp[j] = LAGER_ZUORDNEN[0](PARTEIEN[j])
     out = b.copy()
+    lf = None
+    if LAGER_FUEHREND:
+        lf = LAGER_F[0] if LAGER_F[0] is not None else np.zeros(0, bool)
+        lf = lf[:n] if len(lf) >= n else np.concatenate([lf, np.zeros(n - len(lf), bool)])
     for c in np.unique(lp[lp >= 0]):
         m = lp == c
         if m.sum() < 2: continue
         mx = b[:, m].max(axis=1, keepdims=True)
-        out[:, m] = (1.0 - LAGER_ANTEIL) * b[:, m] + LAGER_ANTEIL * mx
+        z = m & lf if lf is not None else m   # 365, nur die führende Liste
+        if not z.any(): continue
+        out[:, z] = (1.0 - LAGER_ANTEIL) * b[:, z] + LAGER_ANTEIL * mx
     return out
 BIND_FAKTOR = float(os.environ.get("KT_BIND_FAKTOR") or 2.67)   # 352, 358 Standard 2,67 (wie waehler.BIND_STANDARD), vom Wählermodell gelesen
 THEMA_WAEHLER = {}   # CL, Themenwähler je Partei, vom Modul themen gesetzt
