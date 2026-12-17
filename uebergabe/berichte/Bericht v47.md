@@ -402,6 +402,8 @@ Befund. 350 macht den Verlauf neuer Parteien weiter richtig (früher Hype, klein
 
 Befund. 356 heilt den einzigen Absturz und ändert sonst nichts. Mit FCE ja ist der Punkt „Likud unter 12 in 0 von 72“ erreicht.
 
+Feste Tests in s495 mit KT_BIND_FAKTOR=2.67 KT_AMT_PRINZ=0.25 KT_AMT_KOMPR=0.25 KT_AN=kern_mitglieder, alle 12 grün (test_richtung Meretz ohne Ausgangswert 3,62 %).
+
 ### 5e Noch laufend
 
 357 mit Eichung (v636/v637), β 1,5 nur für Pragmatische (v620/v621), die Gegenläufe mit Startwert 100 und Faktor 1,33. Ergebnisse werden hier nachgetragen.
