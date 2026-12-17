@@ -449,11 +449,29 @@ _MIX_LETZT = {}
 def _lager_p_setzen(listen):
     """361. Lager je Partei für die Lagerbindung (modell.LAGER_P), aus den Lagern der Listen bei der Wahl des Regierungschefs."""
     if not _modell.LAGERBINDUNG: return
-    lp = np.full(len(PARTEIEN), -1, int)
+    # -1 auf einer Liste ohne Lager (wie bei der Wahl des Regierungschefs), -2 auf keiner Liste (Lager nach den Positionen, siehe
+    # _lager_nach_position, neue Parteien bekommen den Lageranteil so sofort)
+    lp = np.full(len(PARTEIEN), -2, int)
+    for L, ps in listen.items():
+        for p in ps:
+            if p in PARTEIEN: lp[PARTEIEN.index(p)] = -1
     for L, c in AMT_LAGER.items():
         for p in listen.get(L, []):
             if p in PARTEIEN: lp[PARTEIEN.index(p)] = 0 if c == "A" else 1
-    _modell.LAGER_P[0] = lp
+    _modell.LAGER_P[0] = lp; _modell.LAGER_ZUORDNEN[0] = _lager_nach_position; _LAGER_POS.clear()
+_LAGER_POS = {}; CHEF_DA = set()   # 361, Lager nach Positionen je Partei bis zum nächsten Setzen, Parteien mit Chef beim letzten Stand
+def _lager_nach_position(p):
+    """361. Lager einer Partei, die auf keiner Liste steht, nach dem Abstand der Positionen zu den beiden Führenden (wie 198). Nur für
+    Parteien, die es gibt (mit Chef, auch die Probepartei bei der Gründung), aufgelöste Parteien haben kein Lager. Klientelparteien und
+    Parteien ohne zwei Führende haben keines."""
+    if p in _LAGER_POS: return _LAGER_POS[p]
+    if p in _mm.KLIENTEL or len(AMT_FUEHR) < 2 or (CHEF_DA and p not in CHEF_DA and p != "__probe__"): c = -1
+    elif p in AMT_FUEHR: c = AMT_FUEHR.index(p)
+    else:
+        try: c = 0 if _pol_abstand(p, AMT_FUEHR[0]) <= _pol_abstand(p, AMT_FUEHR[1]) else 1
+        except Exception: c = -1
+    if p != "__probe__": _LAGER_POS[p] = c
+    return c
 def amt_setzen(sitze, listen=None):
     """Chance auf das Amt je Liste. Folgeauftrag zu v9, Punkt 7 (freigegeben von Pascal): der Bonus geht an die beiden Lager, die den
     Ministerpräsidenten stellen können. Lager A sammelt sich um die stärkste Liste, Lager B um die stärkste Liste, die ihr fern
@@ -1053,9 +1071,11 @@ def chefs_setzen(s, start=False):
             c_ = _PO.chef(s, p_)
             if c_ and c_["typ"] == "Volkstribun": _mm.TRIBUNE.add(c_["name"])
     from .politiker import chef
+    CHEF_DA.clear()
     for p in PARTEIEN:
         ch = chef(s, p)
         if not ch: continue
+        CHEF_DA.add(p)   # 361
         km = _MIL_KURZ.get(ch["milieu"], ch["milieu"]) if "_MIL_KURZ" in globals() else ch["milieu"]
         CHEF_AKTUELL[p] = (ch["name"], ch["bek"], ch["bel"], ch["milieu"])
         _mm.KAND_POS[p] = dict(ch["pos"])   # v338 (Befund 116b) Position des Chefs für „einer von uns“ nach Lage in den Spannen

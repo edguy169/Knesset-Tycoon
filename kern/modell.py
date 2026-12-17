@@ -180,11 +180,17 @@ RAT_FLUEGEL = {"Ultraorthodoxe": 0}
 LAGERBINDUNG = "lagerbindung" in (os.environ.get("KT_AN") or "").split(",")
 LAGER_ANTEIL = float(os.environ.get("KT_LAGER_ANTEIL") or 2.0 / 3.0)
 LAGER_P = [None]
+LAGER_ZUORDNEN = [None]   # 361, von waehler gesetzt, Lager einer Partei ohne Liste (neu oder nicht angetreten) nach den Positionen
 def lager_mix(b):
     """361. b hat die Form (Gruppen, Parteien, ...). Gibt (1 minus L) mal b plus L mal das Maximum von b im Lager der Partei zurück."""
     lp = LAGER_P[0]
     if not LAGERBINDUNG or lp is None: return b
-    n = b.shape[1]; lp = lp[:n] if len(lp) >= n else np.concatenate([lp, np.full(n - len(lp), -1, int)]); out = b.copy()
+    n = b.shape[1]; lp = lp[:n] if len(lp) >= n else np.concatenate([lp, np.full(n - len(lp), -2, int)])
+    if (lp == -2).any() and LAGER_ZUORDNEN[0] is not None:
+        # Partei auf keiner Liste (neu oder nicht angetreten), Lager nach den Positionen wie in 198, gemerkt bis zum nächsten Setzen
+        lp = lp.copy()
+        for j in np.where(lp == -2)[0]: lp[j] = LAGER_ZUORDNEN[0](PARTEIEN[j])
+    out = b.copy()
     for c in np.unique(lp[lp >= 0]):
         m = lp == c
         if m.sum() < 2: continue

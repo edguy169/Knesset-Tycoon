@@ -304,6 +304,7 @@ def ereignis_listen(s):
     s.listen_schluessel_vorher = dict(sk_alt)   # Vorschlag EV, Schlüssel der vorletzten Wahl
     s.listen_schluessel = sk_neu; s.listen_bilanz = list(B.ALT_BILANZ)   # Bilanz nur Messung
     s.listen_grund = {"+".join(sorted(L)): dict(B.GRUND.get(tuple(sorted(L)), {})) for L in listen if len(L) > 1}   # nur Messung
+    if getattr(B, "_SPUR_YA", False): s.spur_ya = list(B.SPUR_YA); B.SPUR_YA.clear()   # Folgeauftrag zu v47, 2 c, nur Messung
     neu = {}
     from . import buendnis   # v338 (Lücke 9) Verzicht gegen Zusage oder Auflösung, klar unter der Hürde und allein
     buendnis.verzicht_oder_aufloesung(s, Valle, listen); s.valle_wahl = dict(Valle)

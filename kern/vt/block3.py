@@ -307,6 +307,9 @@ _DBG_T = []
 # Beziehungswert und Inhalte als Plus, die alte Liste nicht. KT_TEIL_MASS=kosten rechnet beides nur mit den Kosten, =voll beides voll
 TEIL_MASS = _os.environ.get("KT_TEIL_MASS", "kosten")   # 256 im Standard (Berichtigung), alte Rechnung mit KT_TEIL_MASS=alt
 _DBG_LISTE = set(filter(None, (_os.environ.get("KT_DBG_LISTE") or "").split(",")))
+# Folgeauftrag zu v47, Punkt 2 c, nur Messung (KT_SPUR_LISTE=1). Teile der Summe von Yesh Atid für die Liste mit Gantz, je Aufruf kumuliert
+_SPUR_YA = bool(_os.environ.get("KT_SPUR_LISTE")); SPUR_YA = []
+def _dbg(p, L): return (_DBG_LISTE and p in _DBG_LISTE) or (_SPUR_YA and p == "Yesh Atid" and sorted(L) == ["Partei Gantz", "Yesh Atid"])
 def summe(p, L, fraktion, listen_rest, spitze=None, voll=False):
     global NUR_KOSTEN
     if voll:
@@ -315,7 +318,7 @@ def summe(p, L, fraktion, listen_rest, spitze=None, voll=False):
         finally: NUR_KOSTEN = alt
     """Summe von p für die Liste L (Tupel, p darin) gegen allein antreten."""
     if len(L) == 1: return 0.0
-    if _DBG_LISTE and p in _DBG_LISTE: _DBG_T.clear()
+    if _dbg(p, L): _DBG_T.clear()
     andere = [q for q in L if q != p]
     for q in andere:
         # FAD (Folgeauftrag zu v35, Punkt 8, Messschalter KT_AN=ohne_bw60). Das Doc kennt die Linie bei Beziehungswert −60 nicht, gemessen wird ohne sie
@@ -332,7 +335,7 @@ def summe(p, L, fraktion, listen_rest, spitze=None, voll=False):
     _sk = SCHL_AKTIV.get(tuple(sorted(L)))
     if _sk and p in _sk: anteil = _sk[p]   # alte Liste, zuerst mit dem Schlüssel der letzten Wahl
     s = (mit[tuple(L)] * anteil - seats_allein) * K('SITZ', 5) * tg(p, 2)
-    if _DBG_LISTE and p in _DBG_LISTE: _DBG_T.append(('sitze', round(float(s), 1)))
+    if _dbg(p, L): _DBG_T.append(('sitze', round(float(s), 1)))
     leiter = spitze or max(L, key=lambda x: V[x])
     if BLOCKCHANCE:
         # Kandidat für das Amt wird der Chef einer der beiden größten Listen (Doc gemeinsame Liste mit Fraktion). Für den Chef der
@@ -363,7 +366,7 @@ def summe(p, L, fraktion, listen_rest, spitze=None, voll=False):
     if _PATT and _patt_bereit(p):
         auf_l = patt_chance(L, p) if all(_patt_bereit(q) for q in L) else 0.0
         s += (auf_l - patt_chance((p,), p)) * K('PATT', 50) * tg(p, 1)
-    if _DBG_LISTE and p in _DBG_LISTE: _DBG_T.append(('kandidat', round(float(s), 1)))
+    if _dbg(p, L): _DBG_T.append(('kandidat', round(float(s), 1)))
     # Frage DO (Vorschlag, Standard aus, KT_AN=liste_eigen). Auf einer Liste mit einem mindestens doppelt so großen Partner zahlt der
     # kleinere Partner die Hälfte seines Werts der Eigenständigkeit (wie bei Anschluss und Fusion, S). Vorbild Kulanu lehnte im Februar
     # 2019 an der Hürde ab und ging erst nach der Wahl im Likud auf, Likud Beiteinu 2013
@@ -385,7 +388,7 @@ def summe(p, L, fraktion, listen_rest, spitze=None, voll=False):
         rang = sorted([st[k] for k in st], reverse=True)
         if st[tuple(L)] == rang[0] and sorted([V[x] for x in P], reverse=True)[0] > V[p]: s += 20 * (3 if CH[p]["typ"] == "Egoist" else tg(p, 1))
         elif st[tuple(L)] >= rang[1] and sorted([V[x] for x in P], reverse=True)[1] > V[p]: s += 10 * (3 if CH[p]["typ"] == "Egoist" else tg(p, 1))
-    if _DBG_LISTE and p in _DBG_LISTE: _DBG_T.append(('spitze_rang', round(float(s), 1)))
+    if _dbg(p, L): _DBG_T.append(('spitze_rang', round(float(s), 1)))
     # Inhalte
     tot = sum(V[q] for q in andere); inh = 0.0
     for a in "WRSFN":
@@ -396,20 +399,22 @@ def summe(p, L, fraktion, listen_rest, spitze=None, voll=False):
     if TYP[p] == "Klientel": inh *= 0.5
     elif TYP[p] == "Programm" and inh < 0: inh *= 2
     s += inh * tg(p, 0)
-    if _DBG_LISTE and p in _DBG_LISTE: _DBG_T.append(('inhalte', round(float(s), 1)))
+    if _dbg(p, L): _DBG_T.append(('inhalte', round(float(s), 1)))
     # Beziehung, Groll, Lager
     b = sum(V[q] / tot * BW[(p, q)] for q in andere)
     s += (0.0 if NUR_KOSTEN else b / 10) if b >= 0 else b / 5
     s -= sum(groll(p, q) for q in andere) / 4
     s += (0 if NUR_KOSTEN else 10) if all(LAGER[(p, q)] for q in andere) else -10
-    if _DBG_LISTE and p in _DBG_LISTE: _DBG_T.append(('beziehung_groll_lager', round(float(s), 1)))
+    if _dbg(p, L): _DBG_T.append(('beziehung_groll_lager', round(float(s), 1)))
     # Groll der eigenen Gruppen
     zs = WZ[WZK[p]]; gg = 0.0
     for m in MIL:
         r = sum(V[q] / tot * sum(WZ[WZK[q]][n] * REL[m][n] for n in MIL) for q in andere)
         if r < 0: gg += zs[m] * K('GRUPPEN', 15) * (-r)
     s -= gg / 4 * (2 if CH[p]["typ"] == "Loyalist" else 1)
-    if _DBG_LISTE and p in _DBG_LISTE: _DBG_T.append(('gruppen', round(float(s), 1))); print('DBG-SUMME', p, '+'.join(L), 'Fraktion' if fraktion else 'ohne', 'kumuliert', _DBG_T, flush=True)
+    if _dbg(p, L): _DBG_T.append(('gruppen', round(float(s), 1)))
+    if _DBG_LISTE and p in _DBG_LISTE: print('DBG-SUMME', p, '+'.join(L), 'Fraktion' if fraktion else 'ohne', 'kumuliert', _DBG_T, flush=True)
+    if _SPUR_YA and p == "Yesh Atid" and sorted(L) == ["Partei Gantz", "Yesh Atid"]: SPUR_YA.append((spitze or "", bool(fraktion), list(_DBG_T)))
     # Vorschlag FAM 3 (Folgeauftrag zu v36, Entscheidung 5, hinter KT_AN=yaalon_chance). Die Partei Ya'alon rechnet für eine Liste mit dem
     # führenden Herausforderer die Chance zu regieren aus der Sondierung, auf der Liste gegen allein, wie 294 (mal Sitze durch 61 mal
     # Gesamtgewicht mal 5 mal Ämtergewicht). Vorbild Telem in Blau-Weiß 2019
