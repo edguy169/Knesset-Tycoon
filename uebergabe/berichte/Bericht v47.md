@@ -218,4 +218,23 @@ Nach den festen Tagen (bw.py, wie im Zielrahmen) liegt die gemeinsame Liste am 1
 
 ### 2c Frage FCB (gestellt 00:50)
 
-Mit stärkerer Bindung verlieren neue Parteien gegen die alten, weil der Neuheitsbonus (höchstens 1,0) gleich bleibt, die Bindung aber von höchstens 0,9 auf 1,8 steigt. Vorschlag. Der Neuheitsbonus wächst mit demselben Faktor (355, KT_AN=neuheit_faktor, S). Gemessen v626 und v627, folgt.
+Mit stärkerer Bindung verlieren neue Parteien gegen die alten, weil der Neuheitsbonus (höchstens 1,0) gleich bleibt, die Bindung aber von höchstens 0,9 auf 1,8 steigt. Vorschlag. Der Neuheitsbonus wächst mit demselben Faktor (355, KT_AN=neuheit_faktor, S).
+
+Messung v626 (Bindung mal 2, Prinzipientreue 0,25, mit 355) gegen v624 (dasselbe ohne 355), Startwert 0
+
+| Punkt | v624 | v626 mit 355 | echt |
+| --- | --- | --- | --- |
+| Likud Mitte 2019a / 2019b / 2020 / 2021 / 2022 | 31 / 28 / 27 / 28 / 28 | 29 / 27 / 25 / 29 / 27,5 | 35 / 32 / 36 / 30 / 32 |
+| Likud unter 12 | 2 von 36 | 6 von 36 | 0 |
+| Blau-Weiß an den Wahlen 2019 bis 2022 (Gantz mit Yesh Atid, Mitte) | 22 | 23 | 35 / 33 / 33 |
+| Liste Gantz an den festen Tagen 2019a / 2019b / 2020 | 20 / 11 / 21 | 24 / 20 / 22 | |
+| zwei größte an den Wahlen 2019 bis 2022 | 49 | 52 | 65 bis 70 (2019 bis 2020) |
+| neue Parteien allein, Spitze in 13 Wochen / erste Wahl | Gantz 14,7 / 2,3, Bennett 4,3 / 1,0 | Gantz 23,3 / 1,7, Bennett 11,3 / 5,2, Sa'ar 18,6 / 8,3 | Gantz Januar 2019 13, dann 21 bis 24, Neue Rechte 6 bis 14 / 0, New Hope 15 bis 21 / 6 |
+| Startwahl, Absurdes | 36 von 36, ok | 36 von 36, ok | |
+
+Befund. 355 gibt neuen Parteien den Verlauf in Umfragen zurück (Gantz, Sa'ar, Bennett nahe an echt), Blau-Weiß an der Wahl wächst aber nur um einen Sitz, und der Likud verliert 1 bis 2 Sitze und stürzt öfter ab. Nicht empfohlen, solange die Sammlung fehlt. Blau-Weiß bleibt klein, weil an der Wahl die Bindung der alten Parteien (Arbeitspartei, Meretz) hält und der Bonus für das Amt nicht genug zieht.
+
+
+## Feste Tests auf dem Kandidaten (Bindung mal 2, Bonus für das Amt bei Prinzipientreuen und Kompromisslosen 0,25, mit 354)
+
+Gesamtlauf in s493 mit KT_BIND_FAKTOR=2 KT_AMT_PRINZ=0.25 KT_AMT_KOMPR=0.25, alle 12 grün (test_abspaltung, test_groll_quelle, test_land, test_listen_2015, test_listen_frei, test_neue_rechte, test_regierung_2015, test_richtung, test_spiel_2015, test_verlauf_kurz, test_versagen, test_wahl_2015). test_richtung Meretz ohne Ausgangswert 3,61 %.
