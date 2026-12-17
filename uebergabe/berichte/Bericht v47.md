@@ -280,6 +280,22 @@ Gesamtlauf auch mit Bindung mal 2,67 und Prinzipientreuen 0,25 (s491, KT_BIND_FA
 
 test_richtung wird nur über das Gewicht des Bonus für das Amt bei Prinzipientreuen und Kompromisslosen grün (0,25 und 0,25 statt 0,5 und 0,25). FBX (Bonus für alle kleiner) ist abgelehnt, weil es das Sammeln schwächt. Hier behalten die Pragmatischen 1,0, nur die Prinzipientreuen sammeln weniger. Echt wählen Wähler mit fester Überzeugung selten strategisch (Meretz 2015 und April 2019 je knapp 4 % trotz Duell um das Amt). Vorschlag. 0,25 für Prinzipientreue in den Standard, zusammen mit Bindung mal 2,67 und der Eichung dazu.
 
+## 4. FBV, Kulanu als neue Partei der Wahl 2015 (353, v606 Startwert 0, v607 Startwert 100, Stand v590)
+
+Schalter KT_AN=start_neu. Der Teil des Ausgangswerts von Kulanu und Yachad, der Neuheitsbonus ist, klingt ab der Startwahl ab wie bei einer neuen Partei.
+
+| Punkt | v590 / v591 | v606 / v607 | echt |
+| --- | --- | --- | --- |
+| Kulanu Mitte 2019a / 2019b / 2020 / 2021 / 2022 | 6 / 6 / 8 / 10 / 10 (v590) | 7 / 6 / 9 / 10 / 10 (v606) | 4 / dann im Likud |
+| Startwahl Block, jede Liste auf einen Sitz | 69 von 72 in 60 bis 62, 59 von 72 | gleich (69, 59) | |
+| Startwahl Likud / Kulanu % | 23,79 / 7,58 | 23,79 / 7,58 | 23,76 / 7,61 |
+| nicht im Band | 8 / 11 | 13 / 13 | |
+| Prüfpunkte Absurdes | 1 rot / 1 rot | ok / 1 rot (Likud geht in einer anderen Partei auf, v607 Lauf 7) | |
+| Likud unter 12 | 42 von 72 | 39 von 72 | 0 |
+| Likud Mitte 2019a bis 2022 | 24,5 / 24 / 20 / 22,7 / 21,1 | 26 / 26,5 / 23 / 24 / 20,5 | 35 / 32 / 36 / 30 / 32 |
+
+Befund. Die Startwahl bleibt unberührt, Kulanu wird aber nicht kleiner, und das Band wird schlechter (13 statt 8 und 11, mehr Fehltreffer beim Likud 2021 bis 2026). Nach der Regel des Auftrags (Standard nur, wenn Startwahl und Band nicht schlechter) kommt 353 nicht in den Standard, es bleibt Vorschlag hinter dem Schalter. Auf dem Kandidaten (Bindung mal 2,67) schrumpft Kulanu schon ohne 353 (6 / 4 / 6 an den Stichtagen 2019a, 2019b, 2020), weil der Likud die Traditionellen hält (Abschnitt 5a, Traditionelle Kulanu −3,8 Punkte bis 2022).
+
 ## 5. Abschluss
 
 ### 5a Abschlussmessung des Kandidaten (v630 Startwert 0, v631 Startwert 100, je 36 Läufe, s494)
