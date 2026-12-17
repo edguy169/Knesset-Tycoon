@@ -392,6 +392,16 @@ Schalter zusätzlich KT_AN=neuheit_unmut KT_NEU_U_REF=0.25.
 
 Befund. 350 macht den Verlauf neuer Parteien weiter richtig (früher Hype, kleiner an der Wahl, Partei Gantz allein Spitze 7,6 Sitze, an der ersten Wahl 0,3), drückt aber Blau-Weiß weiter (weniger gemeinsame Listen, kleinere Liste) und verschlechtert das Band. Empfehlung FBZ. 350 nicht in den Standard, auch nicht mit 0,25. Es bleibt Vorschlag, bis Blau-Weiß über einen anderen Hebel (357) an der Wahl groß genug ist.
 
-### 5d Noch laufend
+### 5d 356 auf dem Kandidaten (v634 Startwert 0, v635 Startwert 100, s495, KT_AN=kern_mitglieder)
 
-356 (v634/v635), 357 mit Eichung (v636/v637), β 1,5 nur für Pragmatische (v620/v621), die Gegenläufe mit Startwert 100 und Faktor 1,33. Ergebnisse werden hier nachgetragen.
+| Punkt | Kandidat v630 / v631 | mit 356 v634 / v635 |
+| --- | --- | --- |
+| Likud unter 12 | 1 von 72 | 0 von 72 |
+| geänderte Läufe | | nur v630 Lauf 27, alle anderen 71 Läufe gleich bis aufs Ergebnis jeder Wahl |
+| alle übrigen Punkte des Zielrahmens | wie 5a | gleich |
+
+Befund. 356 heilt den einzigen Absturz und ändert sonst nichts. Mit FCE ja ist der Punkt „Likud unter 12 in 0 von 72“ erreicht.
+
+### 5e Noch laufend
+
+357 mit Eichung (v636/v637), β 1,5 nur für Pragmatische (v620/v621), die Gegenläufe mit Startwert 100 und Faktor 1,33. Ergebnisse werden hier nachgetragen.
