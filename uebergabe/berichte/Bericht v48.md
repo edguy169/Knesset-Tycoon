@@ -1,17 +1,31 @@
 # Bericht v48 (17. Dezember 2026, Folgeauftrag zu Bericht v47)
 
-**Stand für den Großlauf.** STAND
+**Stand für den Großlauf.** Ja, der neue Standard (358 bis 360, Lagerbindung aus). Alle 12 festen Tests grün im Gesamtlauf. Empfehlung, der Großlauf läuft auf dem neuen Standard, nicht mit Lagerbindung. Keine Stufe der Lagerbindung erreicht den Zielrahmen, jede ist beim Likud schlechter als der Standard, und Blau-Weiß und die zwei größten bleiben auch dort weit unter dem Ziel.
 
 | | |
 | --- | --- |
 | Zweig | fable |
 | Standard | Commit 3bcbfa6 (358 bis 360), gemessen als v634/v635 (gleich) und v646/v647 (mit Spur der Listenverhandlung) |
-| Messungen | MESSUNGEN |
-| Nächste Nummer | NUMMERN |
+| Messungen | Standard v634/v635 und v646/v647 (mit Spur), L 2/3 v650/v651 (v640 nur Auskunft, vor der Berichtigung), L 1/3 v652/v653, L 1/2 v654/v655, L 2/3 mit β 2 v656/v657, Kopien /tmp/s500 bis s505 |
+| Nächste Nummer | doc_aenderungen 362, Fragen FCG, Problemliste 139, Bericht v49 |
 
 ## Zieltabelle
 
-ZIELTABELLE
+| Punkt | Ziel | neuer Standard v634 / v635 | beste Stufe Lagerbindung L 1/3 v652 / v653 | echt |
+| --- | --- | --- | --- | --- |
+| Likud Mitte 2019a / 2019b / 2020 / 2021 / 2022 (Startwert 0) | ab 29 | 33 / 30 / 29 / 31,5 / 32 | 31 / 29 / 28,5 / 30,5 / 27,5 | 35 / 32 / 36 / 30 / 32 |
+| Likud unter 12 | 0 von 72 | 0 | 8 | 0 |
+| zwei größte an den Wahlen 2019 bis 2022 (Mitte) | ab 62 | 52 | 50 | 70 / 65 / 69 |
+| zwei größte an den festen Tagen 2019a / 2019b / 2020 | ab 62 | 51 / 48 / 48 | 49,5 / 45 / 45 | 70 / 65 / 69 |
+| Blau-Weiß (Gantz mit Yesh Atid) an den Wahlen | ab 30 | 20 | 20 | 35 |
+| Partei Gantz an den festen Tagen 2019a / 2019b / 2020 | ab 30 | 17 / 9 / 18 | 18 / 11 / 17 | 35 / 33 / 33 |
+| Netanyahu verliert oder tritt aus | 0 | 0 | 0 | 0 |
+| Startwahl Block 60 bis 62, jede Liste auf einen Sitz, Likud / Kulanu % | wie v590/v591 | 69, 66 von 72, 23,81 / 7,63 | 70, 67 von 72, 23,76 / 7,62 | 61, 23,76 / 7,61 |
+| nicht im Band | wie v590/v591 (8 / 11) | 11 / 11 | 13 / 13 | |
+| Absurdes | ok | ok / ok | je 1 rot | |
+| feste Tests | 12 grün | 12 grün | 12 grün | |
+
+Erreicht ist der Likud (Standard). Offen bleiben Blau-Weiß und die zwei größten, mit und ohne Lagerbindung.
 
 ## 1. Entscheidungen zu v47 im Standard
 
@@ -156,3 +170,28 @@ Befund. β 2 sammelt die Mitte (Blau-Weiß 26, in jeder zehnten Wahl über 30), 
 | gemeinsame Liste an den Wahlen | 93 von 173 (Standard v634/v635) | 108 von 194 | 88 von 154 | 82 von 157 | 45 von 88 |
 
 Befund. Für Yesh Atid lohnt die Liste mit Gantz in 84 bis 94 % der Wahlen, mit und ohne Lagerbindung. Die gemeinsame Liste steht trotzdem nur an gut der Hälfte der Wahlen. Die Lücke liegt also nicht an der Summe von Yesh Atid, sondern an der anderen Seite der Verhandlung (Gantz, Zugeständnisse, Versuch schon verbraucht nach 177). Das ist unabhängig von der Lagerbindung und Problemliste 138.
+
+
+## 3. Abschluss
+
+### 3a Gesamtlauf der festen Tests
+
+| Stand | Ergebnis |
+| --- | --- |
+| neuer Standard (Kopie s505 des Zweigs, ohne Schalter) | alle 12 grün, test_richtung Meretz 3,62 % |
+| beste Stufe der Lagerbindung, L 1/3 (s502, KT_AN=lagerbindung KT_LAGER_ANTEIL=0.3333) | alle 12 grün, Meretz 3,60 % |
+| L 1/2 und L 2/3 (nur test_richtung) | L 1/2 grün (3,57 %), L 2/3 rot (Nationalreligiöse kompromisslos), L 2/3 mit β 2 rot (4 Abweichungen, Meretz 2,4 %) |
+
+Kein Test gelockert, keiner hängt an einem alten Wert.
+
+### 3b Empfehlung
+
+Großlauf auf dem neuen Standard. Die Lagerbindung bleibt hinter ihrem Schalter, ich empfehle sie nicht.
+
+Warum, mit den Zahlen aus 2e und 2f. Der Lageranteil gibt jede Bindung an alle Parteien des Lagers weiter, nicht nur an Gantz. Im rechten Lager hält Kulanu damit die Bindung des Likud, im linken Lager teilen sich Gantz und Yesh Atid den Gewinn. Die Summe der Mitte wächst kaum (Blau-Weiß 20 bis 22), der Likud verliert mit jeder Stufe mehr (unter 12 in 8, 17 und 28 von 72 Läufen). Das Gegengewicht nach Doc, die Koordination auf den Kandidaten für das Amt, bringt bei β 1 zu wenig und zerlegt bei β 2 den Likud und test_richtung.
+
+### Frage FCG
+
+Worum es im Spiel geht. Die Lagerbindung (Bindung vor allem an das Lager) macht das rechte Lager brüchig, ohne die Mitte groß zu machen.
+
+Vorschlag. 361 nicht in den Standard, Schalter und Daten bleiben für spätere Messungen. Blau-Weiß und die zwei größten nicht weiter über die Bindung angehen. Offen als nächster Punkt ist die Seite Gantz in der Listenverhandlung (Problemliste 138), ohne die gemeinsame Liste an jeder Wahl kommt Blau-Weiß auch mit mehr Wählern nicht über 30.
