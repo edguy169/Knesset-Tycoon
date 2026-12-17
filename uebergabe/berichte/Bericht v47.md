@@ -245,6 +245,21 @@ Warum Blau-Weiß an der Wahl klein bleibt. Die Bindung hält die Wähler der Arb
 
 Vorschlag. Die Hauptpartei steht zum Start nur auf der Obergrenze, wenn sie im Milieu bei den Wahlen vor 2015 durchgehend die stärkste war, sonst wird ihr Wert wie die übrigen geeicht. Gilt für alle Milieus. Genauer nach dem Doc wäre, die Startbindung mit der Regel des Docs selbst aus der Wahlgeschichte zu rechnen (je Wahl ein Viertel auf das Ziel, die stärkste Partei bekommt die Obergrenze als Ziel), für 2003 bis 2015. Dafür fehlen Ergebnisse je Milieu, es gäbe nur Ersatzgrößen (Städte, Sektoren). Nicht gebaut, Entscheidung offen.
 
+Nachtrag zu FCC (03:55). Wahlgeschichte der Milieus vor 2015, Ersatzgrößen aus Städten und Sektoren, Hauptpartei wie ANKER in kern/waehler.py.
+
+| Milieu | Hauptpartei im Code | 2003 | 2006 | 2009 | 2013 | durchgehend stärkste | stärkste 2013 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Säkulares Zentrum (Tel Aviv) | Awoda | nicht geprüft | Kadima 27,9 %, Awoda 19,8 % (JPost) | Kadima 34 %, Awoda 15 % (JPost) | Yesh Atid 20,7 %, Likud Beitenu 17,5 % (Times of Israel) | nein | Yesh Atid |
+| Säkulare Peripherie und Traditionelle (Entwicklungsstädte) | Likud | Likud 30 bis 32 % in Yeruham und Ofakim (JPost) | Likud 6,8 und 10 % dort, Awoda vor dem Likud in den meisten Entwicklungsstädten (JPost) | nicht geprüft | Sderot Likud Beitenu 36 %, Shas 16 % (Times of Israel) | nein (2006) | Likud |
+| Nationalreligiöse (Siedlungen) | Jüdisches Heim | Mafdal | gemeinsame Liste Nationale Union und Mafdal | Siedlungen vor allem Likud und Nationale Union (Arutz Sheva), landesweit Nationale Union 4, Jüdisches Heim 3 | Jüdisches Heim 12 Sitze, Siedler für Bennett entscheidend (JTA) | nein (2009) | Jüdisches Heim |
+| Ultraorthodoxe (Bnei Brak, Modi'in Illit) | UTJ | nicht geprüft | nicht geprüft | nicht geprüft | Modi'in Illit UTJ 77 %, Shas 18 % (Times of Israel), Bnei Brak später rund 61 zu 25 bis 28 % | ja, soweit geprüft | UTJ |
+| Russischsprachige | Yisrael Beiteinu | vor allem Likud und Shinui (FES, Khanin, JPost) | fast die Hälfte für Yisrael Beiteinu (FES) | Yisrael Beiteinu | gemeinsame Liste Likud Beitenu | nein (2003) | offen (gemeinsame Liste) |
+| Arabische Bürger | Hadash | nicht geprüft | Ra'am-Ta'al 3,0 %, Hadash 2,7 % | Ra'am-Ta'al 3,4 %, Hadash 3,3 % | Ra'am-Ta'al 3,65 %, Hadash 2,99 % (Wahlausschuss), Hadash dabei mit jüdischen Wählern | nein | Ra'am-Ta'al |
+
+Befund. Mit „durchgehend die stärkste vor 2015“ behielte nur UTJ die Obergrenze. Auch der Likud verlöre sie bei den Traditionellen (2006). Das ginge gegen den Zielrahmen beim Likud, die erste Fassung des Vorschlags nehme ich darum zurück.
+
+Neuer Vorschlag FCC. Hauptpartei eines Milieus ist die stärkste Liste dort an der letzten Wahl vor dem Start (2013). Das folgt der Regel des Docs, nach der jede Wahl die Bindung ein Viertel auf ihr Ziel zieht, die letzte also am meisten zählt. Folgen. Säkulares Zentrum Yesh Atid statt Awoda (hilft Blau-Weiß), Arabische Bürger Ra'am-Ta'al statt Hadash, Likud, Jüdisches Heim und UTJ bleiben. Offen bleibt das Milieu der Russischsprachigen, 2013 traten Likud und Yisrael Beiteinu gemeinsam an. Vorschlag dort Yisrael Beiteinu wie bisher. Danach Startbindung und Startwahl neu eichen. Nicht gebaut, Entscheidung offen.
+
 Gesamtlauf auch mit Bindung mal 2,67 und Prinzipientreuen 0,25 (s491, KT_BIND_FAKTOR=2.67 KT_AMT_PRINZ=0.25 KT_AMT_KOMPR=0.25), alle 12 grün.
 
 ### Bindung mal 2,67 mit Prinzipientreuen 0,25 (v622, Startwert 0)
