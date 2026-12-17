@@ -180,21 +180,21 @@ Herleitung aus 3. Die Lücke von Blau-Weiß liegt im eigenen Lager (Arbeitsparte
 
 | Punkt | Standard v660 / v661 | 365 Anteil 2/3 v668 / v669 | 365 Anteil 1 v670 / v671 | Ziel |
 | --- | --- | --- | --- | --- |
-| Likud Mitte 2019a / 2019b / 2020 / 2021 / 2022 (Startwert 0) | 33 / 30 / 29 / 31,5 / 31 | 35 / 32 / 33,5 / 34,5 / 33,5 | A1LIKUD | ab 29 |
-| Likud Mitte (Startwert 100) | 33 / 31 / 31 / 31,5 / 30,5 | 35 / 32 / 31 / 34,5 / 35 | A1LIKUD100 | ab 29 |
-| Likud unter 12 (72 Läufe) | 1 (2026) | 4 (2025, 2026 dreimal) | A1ABST | 0 |
-| zwei größte an den festen Tagen 2019a / 2019b / 2020 | 51 / 48 / 48 | 55 / 48 / 50,5 | A1ZG | ab 62 |
-| zwei größte an den Wahlen 2019 bis 2022 | 52 | 56 (49 bis 62) | A1ZGW | ab 62 |
-| Blau-Weiß an den Wahlen (gemeinsame Liste) | 20 in 92 von 172 | 22 in 116 von 166 | A1BW | ab 30 |
-| Arbeitspartei-Gruppe erste Wahl ab 2019 | 16 | 10 bis 11 | A1AW | echt 6 |
-| Startwahl, Likud und Kulanu 2015 | 69 von 72, 23,81 / 7,63 | 68 von 72, 23,77 / 7,61 | A1SW | |
-| Absurdes, zweite Wahl 2015 bei Block 60 | 0 von 6 | 4 von 8 (Grenze ein Drittel, v668 NEIN) | A1ABS | wie Standard |
-| nicht im Band | 11 / 11 | 11 / 10 | A1BAND | wie Standard |
-| test_richtung | grün | rot (Nationalreligiöse kompromisslos, Jüdisches Heim 41,3 vor Tkuma 35,2) | A1RI | grün |
+| Likud Mitte 2019a / 2019b / 2020 / 2021 / 2022 (Startwert 0) | 33 / 30 / 29 / 31,5 / 31 | 35 / 32 / 33,5 / 34,5 / 33,5 | 36,5 / 34 / 35 / 37 / 33,5 | ab 29 |
+| Likud Mitte (Startwert 100) | 33 / 31 / 31 / 31,5 / 30,5 | 35 / 32 / 31 / 34,5 / 35 | 37 / 34 / 35 / 35 / 35 | ab 29 |
+| Likud unter 12 (72 Läufe) | 1 (2026) | 4 (2025, 2026 dreimal) | 3 (ab 2024) | 0 |
+| zwei größte an den festen Tagen 2019a / 2019b / 2020 | 51 / 48 / 48 | 55 / 48 / 50,5 | 55,5 / 53 / 53 | ab 62 |
+| zwei größte an den Wahlen 2019 bis 2022 | 52 | 56 (49 bis 62) | 58 (51 bis 66), aber nur 124 Wahlen | ab 62 |
+| Blau-Weiß an den Wahlen (gemeinsame Liste) | 20 in 92 von 172 | 22 in 116 von 166 | 17 in 60 von 124 | ab 30 |
+| Arbeitspartei-Gruppe erste Wahl ab 2019 | 16 | 10 bis 11 | 13 bis 14 | echt 6 |
+| Startwahl, Likud und Kulanu 2015 | 69 von 72, 23,81 / 7,63 | 68 von 72, 23,77 / 7,61 | 69 von 72, 23,72 / 7,59 | |
+| Absurdes, zweite Wahl 2015 bei Block 60 | 0 von 6 | 4 von 8 (Grenze ein Drittel, v668 NEIN) | 4 von 12 (v670 NEIN) | wie Standard |
+| nicht im Band | 11 / 11 | 11 / 10 | 12 / 12 (neu rechts 2019a, Likud 2021 zu groß) | wie Standard |
+| test_richtung | grün | rot (Nationalreligiöse kompromisslos, Jüdisches Heim 41,3 vor Tkuma 35,2) | rot (Nationalreligiöse prinzipientreu und kompromisslos, Meretz 3,14 unter 3,25) | grün |
 
 Befund Anteil 2/3. Blau-Weiß wächst um 2 Sitze, die gemeinsame Liste steht an 70 % der Wahlen (Standard 53 %), Gantz führt das andere Lager an 96 von 166 Wahlen (Standard 63 von 171), die Arbeitspartei-Gruppe schrumpft auf 10 bis 11. Der Likud gewinnt mit (er führt sein Lager fast immer). Dagegen stehen 4 statt 1 Absturz, eine zweite Wahl 2015 in der Hälfte der Läufe mit Block 60 und ein roter fester Test. Damit nicht Standard.
 
-A1BEFUND
+Befund Anteil 1. Schlechter in allem außer den zwei größten. Wer zum Zeitpunkt der Wahl das andere Lager führt, sammelt die ganze Bindung und hält die Führung (Arbeitspartei 45, Yesh Atid 34, Gantz nur 32 von 124). Gantz kommt als neue Partei nicht mehr nach vorn, Blau-Weiß fällt auf 17, der Likud wächst über das Band, es gibt weniger vorgezogene Wahlen (124 statt 172) und test_richtung ist doppelt rot. Verworfen.
 
 ### 4c Kandidat Gantz (Probe am Wahltag, s510, Läufe 0 und 3, chef_probe.py)
 
@@ -205,4 +205,8 @@ A1BEFUND
 
 Gantz steht als Kandidat voll bekannt und angesehen da, hier liegt kein Fehler und kein Hebel. Nach 3c bringt auch das Weglassen jeder Bindung Blau-Weiß nur auf rund 25 Sitze. Der Rest der Lücke liegt bei den Inhalten (Abstand auf den Achsen bei Traditionellen und in der Peripherie).
 
-A4D
+### 4d Ergebnis und Frage FCK
+
+Kein Mechanismus nach dem Doc bringt Blau-Weiß in den Zielrahmen, ohne anderes schlechter zu machen. Über Bindung und Lager ist 30 nicht erreichbar (ohne jede Bindung rund 25, 3c), 365 bringt mit 2/3 plus 2 Sitze und kostet Abstürze, Absurdes und einen festen Test, mit 1 verliert Blau-Weiß sogar. Der Rest liegt bei den Inhalten, Blau-Weiß holt bei den Traditionellen und in der Peripherie auch ohne Bindung nur 12 bis 15 %.
+
+Frage FCK. Worum es geht. Blau-Weiß ist im Spiel eine Partei nur für das Säkulare Zentrum. Echt holte Gantz auch in der Peripherie (Beersheba 18 %). Ob das an den Positionen von Gantz (S 30, N 40, R −40, W 10, F −30) gegenüber diesen Milieus liegt oder an den Milieu-Verhältnissen, ist noch nicht gegen Quellen geprüft. Vorschlag. Großlauf wartet weiter. Nächster Auftrag eine Inhaltsprüfung von Blau-Weiß nach Milieu mit Quellen (Stimmen nach Religiosität und Wohnort 2019, IDI), danach nur Daten korrigieren, wo die Quelle es trägt, keine neue Regel. 362, 364 und 365 bleiben hinter ihren Schaltern.

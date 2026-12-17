@@ -3891,6 +3891,8 @@ Warum. Bericht v48, 2f. Nach den Positionen stand Gantz in 16 von 97 Wahlen 2019
 
 Code. kern/waehler.py LAGER_SPERRE, koal_sperre (Groll aus D["GROLL"], jede Woche aus dem Spiel), in amt_setzen nach 203. kern/vt/block3.py pol_lager und kern/vt/vtest.py lager_pol ebenso nach 203. Bei einer Liste zählt der Chef der Partei an der Spitze (wie bei den Positionen in 198).
 
+Gemessen (Bericht v49, 1b und 1d). Allein v662/v663, Gantz seltener im Lager des Likud (20 statt 31 von gut 170 Wahlen), Blau-Weiß unverändert, Likud 3 statt 1 Absturz. Mit 364 v666/v667, Likud 0 Abstürze, Gantz 10 von 168 im Lager des Likud, Blau-Weiß 17 statt 20, Band 14/12 statt 11/11. Bleibt hinter dem Schalter (Frage FCJ).
+
 ## 363 Die stärkste Partei einer alten Liste verlangt zuerst Plätze, bevor sie geht (Folgeauftrag zu v48 Punkt 2 b, Berichtigung nach dem Doc und 285, Messschalter KT_AUS=kopf_nein_alt)
 
 Kein neuer Doc-Text. Das Doc (Ablauf beim Ereignis Listen, Runde 1) und 285 lassen jedes Mitglied der alten Liste, auch die stärkste Partei, die fehlenden Plätze verlangen, nein heißt erst, wenn das Gegenangebot die Lücke nicht schließt. Der Code ließ die stärkste Partei sofort gehen, sobald ihre Summe mit dem alten Schlüssel unter 0 lag.
@@ -3898,6 +3900,8 @@ Kein neuer Doc-Text. Das Doc (Ablauf beim Ereignis Listen, Runde 1) und 285 lass
 Warum. Spur v660 (KT_SPUR_LISTE). Von 21 Ereignissen Listen 2019 bis 2022 ohne gemeinsame Liste von Gantz und Yesh Atid zerbrach in 12 die alte Liste, davon in 8 durch Yesh Atid, das in den Umfragen vor Gantz lag und mit dem alten Schlüssel weniger Plätze bekam als allein (v660 Lauf 7, Februar 2021, Sitze −24,4, Summe −7,2). Danach war die Liste in dieser Verhandlung verbraucht (177).
 
 Code. kern/vt/block3.py KOPF_ERST, die frühe Absage der stärksten Partei nur noch mit KT_AUS=kopf_nein_alt oder ohne alten Schlüssel.
+
+Gemessen (Bericht v49, 2b, v664/v665). Gemeinsame Liste Gantz und Yesh Atid 99 statt 91 von gut 170 Wahlen, Blau-Weiß 18 statt 20, Likud im Rahmen, Startwahl und Absurdes gleich. Standard ab Commit 773b230.
 
 ## 364 Liberale Chefs zählen gegen einen Angeklagten als außerhalb seines Lagers (Vorschlag zu Frage FCH, Folgeauftrag zu v48 Punkt 1 c, Schalter KT_AN=anklage_liberal, Grenze S KT_LIBERAL_GRENZE −25, nicht im Standard)
 
@@ -3907,6 +3911,8 @@ Warum. Spur v660, Gantz hat an keiner der 71 Wahlen 2019 bis 2022 Groll gegen Ne
 
 Code. kern/personen.py ANKLAGE_LIBERAL, angeklagt_name, liberal_gegen. kern/waehler.py koal_sperre, kern/vt/block3.py pol_lager, kern/vt/vtest.py _gs und der Abzug 178.
 
+Gemessen zusammen mit 362 und 363 (Bericht v49, 1d, v666/v667), siehe 362. Bleibt hinter dem Schalter (Frage FCH).
+
 ## 365 Lageranteil nur für die führende Liste (Vorschlag, Frage FCI, Folgeauftrag zu v48 Punkt 4, Schalter KT_AN=lagerbindung,lager_fuehrend, KT_LAGER_ANTEIL, Werte S, nicht im Standard)
 
 Zu 361 (Lagerbindung, nicht im Standard). Ergänzen „Den Lageranteil bekommt nur die Liste, die ein Lager führt (die Liste des Kandidaten für das Amt, 206). Alle anderen Parteien behalten nur ihre eigene Bindung.“
@@ -3914,3 +3920,5 @@ Zu 361 (Lagerbindung, nicht im Standard). Ergänzen „Den Lageranteil bekommt n
 Warum. Bericht v48, 2f. Mit dem Lageranteil für alle Parteien erbten Kulanu und andere kleine Parteien die Bindung des Likud, das rechte Lager zerfiel, und Gantz teilte den Gewinn mit Yesh Atid. Bericht v49, 3c. Die Bindung hält im Säkularen Zentrum 10 bis 13 Punkte bei Union und Meretz, der Bonus für das Amt bringt Blau-Weiß nur 0,5 bis 0,8 Punkte im Land. Echt sammelten 2019 beide Lager auf ihre führende Liste (Arbeitspartei 24 auf 6, Kulanu 10 auf 4). Das Doc nennt dafür die Koordination im Lager (176).
 
 Code. kern/modell.py LAGER_FUEHREND, LAGER_F, in lager_mix nur für die Parteien der führenden Listen. kern/waehler.py _lager_p_setzen setzt LAGER_F aus den Listen, deren Kopf ein Lager führt (AMT_FUEHR).
+
+Gemessen (Bericht v49, 4b). Anteil 2/3 (v668/v669), Blau-Weiß 22 statt 20, gemeinsame Liste 70 statt 53 %, aber Likud 4 statt 1 Absturz, zweite Wahl 2015 in 4 von 8 Läufen mit Block 60, test_richtung rot. Anteil 1 (v670/v671), Blau-Weiß 17, Likud über dem Band, test_richtung doppelt rot. Nicht Standard, Vorschlag zu FCI ist nein.
