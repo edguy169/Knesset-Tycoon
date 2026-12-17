@@ -435,3 +435,15 @@ Was Blau-Weiß nach Doc und Code klein hält, mit Zahlen. Echt verlor die Arbeit
 ### 5f Noch laufend
 
 β 1,5 nur für Pragmatische (v620/v621), die Gegenläufe mit Startwert 100 und Faktor 1,33. Ergebnisse werden hier nachgetragen.
+
+## Fragen
+
+| Frage | Worum es im Spiel geht | Stand | Vorschlag |
+| --- | --- | --- | --- |
+| FCA | Treue eines Chefs, der sein Amt ohne Entscheidung der Partei verliert | von Pascal entschieden, gebaut als 354, im Standard | erledigt |
+| FCB | Neuheitsbonus wächst mit dem Gewicht der Bindung (355) | gemessen (v626), Likud stürzt öfter ab, Blau-Weiß nur +1 | nicht in den Standard |
+| FCC | Anker der Hauptpartei nur bei Vorsprung vor 2015 oder 2013 (357) | gemessen (v636), ohne Wirkung, weil die Hauptpartei der Zelle ohnehin auf der Obergrenze steht | zurückgezogen |
+| FCD | Bonus für das Amt bei Prinzipientreuen und Kompromisslosen 0,25 statt 0,5 und 0,25 | test_richtung damit grün (3,6 %), Likud und Startwahl gleich oder besser | ja, zusammen mit Bindung mal 2,67 und der Eichung dazu |
+| FCE | Kern der Mitglieder wird nie aufgegeben (356) | gemessen (v634/v635), heilt den einzigen Absturz, sonst gleich | ja |
+| FBZ | 350 (neue Parteien ziehen Enttäuschte) mit 0,25 | gemessen auf dem Kandidaten (v632/v633), Blau-Weiß kleiner, Band schlechter | nein, bleibt Vorschlag |
+| FBV | Kulanu wie eine neue Partei (353) | gemessen (v606/v607), Band schlechter | nicht Standard nach der Regel des Auftrags |
