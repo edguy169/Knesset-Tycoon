@@ -74,7 +74,7 @@ def programmwechsel(s, nur=None, nach_chefwechsel=False):
         Lp = next((L for L, ps in (getattr(s, "listen", None) or W._START_LISTEN).items() if p in ps), p)
         wmil = getattr(s, "wahl_milieu", None) or {}
         def _stark(m): return bool(wmil) and wmil.get(Lp, {}).get(m, 0.0) > 0 and wmil.get(Lp, {}).get(m, 0.0) >= max(d.get(m, 0.0) for d in wmil.values())
-        tauschbar = [m for m in ziel if not _stark(m) and not _gesperrt(s, p, m)]
+        tauschbar = [m for m in ziel if not _stark(m) and not _gesperrt(s, p, m) and m != _kern(p, ziel, mit)]
         schwach = min(tauschbar or ziel, key=lambda m: mit.get(m, 0.0))
         kand = [m for m in mit if m not in ziel and mit[m] > mit.get(schwach, 0.0) and not _gesperrt(s, p, m)
                 and all(A.REL[m].get(z, 0) > -1 for z in ziel)]
@@ -141,6 +141,13 @@ def _jung(s, p):
     return seit is not None and (s.datum - seit).days < JUNG_JAHRE * 365
 
 def _gesperrt(s, p, m): return (getattr(s, "ziel_sperre", {}) or {}).get((p, m), s.datum) > s.datum
+# 356 (Vorschlag, Frage FCE, Schalter KT_AN=kern_mitglieder, Werte S). Das Zielmilieu mit den meisten Mitgliedern der Partei ist ihr Kern
+# und wird wie ein Milieu, in dem sie die stärkste Liste ist, nie aufgegeben. Vorbild wie im Doc, der Likud gab unter keinem Chef seine
+# Kernwähler auf. Vorher konnte eine Partei ihr größtes Milieu tauschen, sobald sie dort an einer Wahl nicht mehr vorn lag (v630 Lauf 27)
+KERN_MITGLIEDER = "kern_mitglieder" in (os.environ.get("KT_AN") or "").split(",")
+def _kern(p, ziel, mit):
+    if not KERN_MITGLIEDER or not ziel: return None
+    return max(ziel, key=lambda m: mit.get(m, 0.0))
 
 def _sperren(s, p, neu_m, weg_m):
     import datetime
@@ -215,7 +222,7 @@ def richtung(s, rnd):
         wmil = getattr(s, "wahl_milieu", None) or {}
         stark = lambda m: bool(wmil) and wmil.get(L, {}).get(m, 0.0) > 0 and wmil.get(L, {}).get(m, 0.0) >= max(d.get(m, 0.0) for d in wmil.values())
         platz = len(ziel) < PLATZ.get(A.TYP.get(p, "Programm"), 2)
-        tauschbar = [m for m in ziel if not stark(m) and not _gesperrt(s, p, m)]
+        tauschbar = [m for m in ziel if not stark(m) and not _gesperrt(s, p, m) and m != _kern(p, ziel, mit)]
         weg = None if platz else (min(tauschbar, key=lambda m: anteil.get(m, 0.0)) if tauschbar else None)
         pol = [q for q in PO.aktive(s, p)]
         wunsch = {}

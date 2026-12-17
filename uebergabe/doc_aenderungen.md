@@ -3836,3 +3836,11 @@ Abschnitt Chef, Treue (Nachtrag 1 und 2 zu Folgeauftrag zu v43, 335, 337). Anfü
 Warum. Pascal, ein verurteilter und begnadigter Netanyahu hätte jeden Nachfolger klar geschlagen, die Mitglieder hängen an ihm, nicht am Vorsitz. Vorher hing die Treue am Amt, 337 regelte nur die Rückkehr ins Amt, nicht den Weg dorthin (Lücke im Doc). In v591 Lauf 12 und 17 verlor Netanyahu nach Urteil und Begnadigung knapp gegen Regev (49 zu 51) und Ya'alon (50 zu 50) und trat aus. Gilt für alle Parteien mit Herausforderung. Ein Chef, der eine Herausforderung verliert, behält keine Treue (die Partei hat entschieden), auch nicht für eine spätere Rückkehr.
 
 Code. kern/treue.py (PERSON, z_person, verloren, Abklingen in nach_wahl, beim Wechsel des Chefs wird der Eintrag eines abgewählten Chefs nicht aufbewahrt), kern/politiker.py (Zuschlag des früheren Chefs in abstimmung bei einer Herausforderung, aussicht und vorsitzwahl, wer die Wahl des Vorsitzes verliert, verliert seine Treue, Spur KT_SPUR_VORSITZ zeigt treue_person).
+
+## 356 Der Kern der Mitglieder wird nie aufgegeben (Vorschlag, Frage FCE, Bericht v47, Schalter KT_AN=kern_mitglieder, Werte S, nicht im Standard)
+
+Abschnitt Zielmilieus, Wachsen. Suchen „Ein Zielmilieu, in dem die Partei die stärkste Liste ist, wird nie aufgegeben“. Ersetzen „Ein Zielmilieu, in dem die Partei die stärkste Liste ist, und das Zielmilieu mit den meisten Mitgliedern der Partei (ihr Kern) werden nie aufgegeben“. Der Rest bleibt.
+
+Warum. Das Doc nennt als Vorbild, dass der Likud unter keinem Chef seine Kernwähler aufgab. Nach dem Wortlaut schützt nur die stärkste Liste im Milieu. In v630 Lauf 27 lag der Likud an der Wahl im März 2025 bei den Traditionellen hinter dem Lager JH, damit war sein größtes Milieu tauschbar und als einziges tauschbares auch das „schwächste der übrigen“. Netanyahu wollte die Säkulare Peripherie und hatte die Mehrheit der Mitglieder (334, ohne Gegendruck), der Likud gab im August 2025 die Traditionellen auf und fiel im Oktober 2025 auf 10 Sitze (Traditionelle 7,2 auf 0,7 Punkte). Mit dem Schalter bleibt der Likud in diesem Lauf bei 21 und 20 Sitzen. Gilt für alle Parteien.
+
+Code. kern/parteien.py (KERN_MITGLIEDER, _kern, in beiden Listen der tauschbaren Zielmilieus, Druck der Mitglieder und richtung).
