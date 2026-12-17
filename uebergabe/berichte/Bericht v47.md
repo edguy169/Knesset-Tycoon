@@ -452,6 +452,15 @@ Befund. β 1,5 für Pragmatische sammelt etwas mehr (zwei größte 2019a +3, Bla
 
 Die Gegenläufe mit Startwert 100 und Faktor 1,33. Ergebnisse werden hier nachgetragen.
 
+## Gesamtlauf der festen Tests am Ende
+
+| Stand | Ergebnis |
+| --- | --- |
+| Standard im Code (ohne Schalter, mit 354, 356 und 357 aus), Kopie s497 | 11 grün, test_richtung rot (Meretz ohne Ausgangswert 3,15 %, Grenze 3,25), wie in v46, nicht gelockert |
+| bester Stand (s495, KT_BIND_FAKTOR=2.67 KT_AMT_PRINZ=0.25 KT_AMT_KOMPR=0.25 KT_AN=kern_mitglieder) | alle 12 grün, Meretz 3,62 % |
+
+Darum kein „Stand für den Großlauf“ auf dem Standard. Mit FCD ja und FCE ja wäre der beste Stand der Stand für den Großlauf, mit den offenen Punkten des Zielrahmens aus 5b.
+
 ## Fragen
 
 | Frage | Worum es im Spiel geht | Stand | Vorschlag |
