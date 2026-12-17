@@ -801,7 +801,7 @@ def ereignis(seed, log=False):
             # verlangen konnte (285 nimmt niemanden aus). Jetzt verlangt sie zuerst, nein erst, wenn die Plätze die Lücke nicht schließen.
             # Vorbild Blau-Weiß 2019 bis 2020, Yesh Atid lag in Umfragen vor Gantz, die Liste blieb
             if w[kopf_a] + hv(kopf_a, kopf_a) < 0 and not (KOPF_FORDERT and key is not None and KOPF_ERST): nein.append(kopf_a)
-            if _SPUR_YA and set(_GY) <= set(L): SPUR_GY.append(("alt", "+".join(L), {x: _rd(w[x]) for x in L}, {x: _rd(hv(kopf_a, x)) for x in L}))
+            if _SPUR_YA and set(_GY) <= set(L): SPUR_GY.append(("alt", "+".join(L), {x: _rd(w[x]) for x in L}))   # ohne den verdeckten Wert, der Aufruf würde die Zufallsfolge ändern
             if _DBG_LISTE and any(q in _DBG_LISTE for q in L): print("DBG-LISTE alt", "+".join(L), "Kopf", kopf_a, "Werte", {x: round(w[x], 1) for x in L}, "Teilliste", {x: round(v, 1) for x, v in (teil.items() if len(L) > 2 else [])}, "Kopf nein" if nein else "", flush=True)
             # Vorschlag zu Entscheidung 8 (FU, Folgeauftrag zu v33, KT_AN=kopf_fordert). Das Doc sagt „jedes Mitglied“ und „wer“, der Code
             # nahm die stärkste Partei aus. Steht sie nach dem alten Schlüssel unter ihrer Umfrage, verlangt auch sie die Plätze
