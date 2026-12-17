@@ -448,9 +448,21 @@ Was Blau-Weiß nach Doc und Code klein hält, mit Zahlen. Echt verlor die Arbeit
 
 Befund. β 1,5 für Pragmatische sammelt etwas mehr (zwei größte 2019a +3, Blau-Weiß an den Wahlen +2), bleibt aber weit unter dem Zielrahmen (62 und 30) und lässt den Likud öfter abstürzen (10 von 72). Nicht empfohlen. Damit sind alle freigegebenen Hebel (Gewicht der Bindung, β, Eichung) und die gebauten Vorschläge (350, 353, 355, 356, 357) gemessen. Die zwei größten und Blau-Weiß erreicht keiner, der Grund steht in 5b und 5e.
 
-### 5g Noch laufend
+### 5g Faktor 1,33 (s485, eigene Eichung, v612 Startwert 0, v613 Startwert 100)
 
-Die Gegenläufe mit Startwert 100 und Faktor 1,33. Ergebnisse werden hier nachgetragen.
+| Punkt | Faktor 1,33 v612 / v613 | Faktor 2 (v608) | Faktor 2,67 (v610) | echt |
+| --- | --- | --- | --- | --- |
+| Likud Mitte 2019a / 2019b / 2020 / 2021 / 2022 (Startwert 0) | 29 / 27 / 25,5 / 26 / 23,5 | 33 / 29 / 28,5 / 29 / 29 | 35 / 31 / 32 / 33 / 31,5 | 35 / 32 / 36 / 30 / 32 |
+| Likud unter 12 | 23 von 72 | 5 von 36 | 2 von 36 | 0 |
+| zwei größte 2019a / 2019b / 2020 | 50 / 44 / 43,5 | 52 / 45 / 45 | 52,5 / 48,5 / 48,5 | 70 / 65 / 69 |
+| Gantz mit Yesh Atid an den Wahlen | 24 | | | 35 |
+| Startwahl jede Liste auf einen Sitz | 65 von 72 | 34 von 36 | 35 von 36 | |
+| nicht im Band, Absurdes | 12 / 12, ok / 1 rot | 11, ok | 10, ok | |
+| test_richtung Meretz | 3,17 (rot) | 3,18 (rot) | 3,16 (rot) | ab 3,25 |
+
+Befund. Der Verlauf über den Faktor ist gleichmäßig. Mehr Bindung hebt den Likud und senkt die Abstürze, Blau-Weiß wird dabei kleiner, die zwei größten wachsen kaum. 2,67 bleibt der beste Faktor. test_richtung wird bei keinem Faktor allein grün, dafür braucht es FCD.
+
+Nicht mehr gemessen. Die Gegenläufe mit Startwert 100 zu verworfenen Varianten (v609, v611, v603, v605, v617, v619, v625, v627). Sie ändern keine Entscheidung, die Kandidaten haben beide Hälften (72 Läufe).
 
 ## Gesamtlauf der festen Tests am Ende
 
