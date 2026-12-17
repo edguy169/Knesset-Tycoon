@@ -104,4 +104,4 @@ Wohin der Likud je Milieu bis 2022 geht (Punkte der Stimmen im Land, milieu_empf
 | Säkulares Zentrum | Links −3,3, Mitte +2,2 | Links −3,8, Mitte +3,1 | Links −3,3, Mitte +2,0, Kulanu +0,6 |
 | Säkulare Peripherie | Likud +2,0, YB −1,1 | Likud +1,5, YB −0,9 | Likud +1,4, YB −2,0, Kulanu +0,6, Abspaltungen +0,8 |
 
-Haredim. Band der Haredim wie im Standard (Mitte 13 bis 14, echt 16 bis 18). Shas und UTJ ändern sich mit L kaum (UTJ 5 bis 6, Shas 8 bis 9), pragmatische Ultraorthodoxe gehen über den Lageranteil nicht merklich zu anderen Parteien. Ursache für UTJ weiter offen (Problemliste 136).
+Haredim. Band der Haredim wie im Standard (Mitte 13 bis 14, echt 16 bis 18). Shas und UTJ ändern sich mit L kaum (UTJ 5 bis 6, Shas 7 bis 9, Haredim Mitte 12,5 bis 14), pragmatische Ultraorthodoxe gehen über den Lageranteil nicht merklich zu anderen Parteien. Ursache für UTJ weiter offen (Problemliste 136).
