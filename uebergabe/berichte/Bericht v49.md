@@ -169,3 +169,40 @@ Befund
 - Die Bindung hält im Säkularen Zentrum 10 bis 13 Punkte bei Union und Meretz und bei den Traditionellen gut 25 Punkte beim Likud. Ohne jede Bindung käme Blau-Weiß im Land auf 20 bis 21 % (rund 25 Sitze), also auch dann nicht auf 33 bis 35.
 - Der Bonus für das Amt bringt Blau-Weiß im Land nur 0,5 bis 0,8 Punkte, dem Likud 4 bis 4,6. Er sammelt also vor allem rechts.
 - Was bleibt, liegt bei den Inhalten und dem Kandidaten. Bei den Traditionellen und in der Peripherie steht Blau-Weiß auch ohne Bindung nur bei 12 bis 15 %. Echt holte Blau-Weiß dort deutlich mehr (Beersheba 18 %).
+
+## 4. Mechanismus für Blau-Weiß
+
+### 4a Vorschlag 365, Lageranteil nur für die führende Liste (Frage FCI)
+
+Herleitung aus 3. Die Lücke von Blau-Weiß liegt im eigenen Lager (Arbeitspartei-Gruppe 16 statt 6), gehalten von der Bindung im Säkularen Zentrum. Das Doc beschreibt die Bindung als Bindung an das Lager (Parteiidentifikation, Ablauf) und die Koordination im Lager (176). 361 gab den Lageranteil jeder Partei des Lagers, dadurch erbten auch Kulanu und kleine rechte Parteien die Bindung des Likud (Bericht v48). 365 gibt ihn nur der Liste, die das Lager führt (die Liste des Kandidaten für das Amt, 206). Keine Regel für eine bestimmte Partei. Schalter KT_AN=lagerbindung,lager_fuehrend, KT_LAGER_ANTEIL, eigene Eichung (Startbindung und 8 Runden Wahltag) je Anteil.
+
+### 4b Messung (s514 Anteil 2/3 v668/v669, s515 Anteil 1 v670/v671, gegen Standard v660/v661)
+
+| Punkt | Standard v660 / v661 | 365 Anteil 2/3 v668 / v669 | 365 Anteil 1 v670 / v671 | Ziel |
+| --- | --- | --- | --- | --- |
+| Likud Mitte 2019a / 2019b / 2020 / 2021 / 2022 (Startwert 0) | 33 / 30 / 29 / 31,5 / 31 | 35 / 32 / 33,5 / 34,5 / 33,5 | A1LIKUD | ab 29 |
+| Likud Mitte (Startwert 100) | 33 / 31 / 31 / 31,5 / 30,5 | 35 / 32 / 31 / 34,5 / 35 | A1LIKUD100 | ab 29 |
+| Likud unter 12 (72 Läufe) | 1 (2026) | 4 (2025, 2026 dreimal) | A1ABST | 0 |
+| zwei größte an den festen Tagen 2019a / 2019b / 2020 | 51 / 48 / 48 | 55 / 48 / 50,5 | A1ZG | ab 62 |
+| zwei größte an den Wahlen 2019 bis 2022 | 52 | 56 (49 bis 62) | A1ZGW | ab 62 |
+| Blau-Weiß an den Wahlen (gemeinsame Liste) | 20 in 92 von 172 | 22 in 116 von 166 | A1BW | ab 30 |
+| Arbeitspartei-Gruppe erste Wahl ab 2019 | 16 | 10 bis 11 | A1AW | echt 6 |
+| Startwahl, Likud und Kulanu 2015 | 69 von 72, 23,81 / 7,63 | 68 von 72, 23,77 / 7,61 | A1SW | |
+| Absurdes, zweite Wahl 2015 bei Block 60 | 0 von 6 | 4 von 8 (Grenze ein Drittel, v668 NEIN) | A1ABS | wie Standard |
+| nicht im Band | 11 / 11 | 11 / 10 | A1BAND | wie Standard |
+| test_richtung | grün | rot (Nationalreligiöse kompromisslos, Jüdisches Heim 41,3 vor Tkuma 35,2) | A1RI | grün |
+
+Befund Anteil 2/3. Blau-Weiß wächst um 2 Sitze, die gemeinsame Liste steht an 70 % der Wahlen (Standard 53 %), Gantz führt das andere Lager an 96 von 166 Wahlen (Standard 63 von 171), die Arbeitspartei-Gruppe schrumpft auf 10 bis 11. Der Likud gewinnt mit (er führt sein Lager fast immer). Dagegen stehen 4 statt 1 Absturz, eine zweite Wahl 2015 in der Hälfte der Läufe mit Block 60 und ein roter fester Test. Damit nicht Standard.
+
+A1BEFUND
+
+### 4c Kandidat Gantz (Probe am Wahltag, s510, Läufe 0 und 3, chef_probe.py)
+
+| Wahl | Gantz Bekanntheit / Ansehen | Lapid | Netanyahu | Arbeitspartei |
+| --- | --- | --- | --- | --- |
+| Lauf 0, Nov. 2019 | 90 / 68 | 95 / 86 (geeicht) | 99 / 68 | Herzog 95 / 73 |
+| Lauf 3, Nov. 2019 | 90 / 69 | 95 / 82 | 99 / 44 | Herzog 95 / 58 |
+
+Gantz steht als Kandidat voll bekannt und angesehen da, hier liegt kein Fehler und kein Hebel. Nach 3c bringt auch das Weglassen jeder Bindung Blau-Weiß nur auf rund 25 Sitze. Der Rest der Lücke liegt bei den Inhalten (Abstand auf den Achsen bei Traditionellen und in der Peripherie).
+
+A4D
