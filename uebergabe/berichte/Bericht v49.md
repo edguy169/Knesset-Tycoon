@@ -25,6 +25,30 @@ ZIELTABELLE
 | Eichung | nur Versatz am Wahltag, 8 Runden in eigener Kopie (s511) |
 | Messspur | lauf.py schreibt an jeder Wahl die Lager (lager_wahl) und den Groll der Chefs gegeneinander ab 30 mit Quellen (groll_wahl) |
 
+### 1b Messung (v662 Startwert 0, v663 Startwert 100, s511, gegen den Standard mit Spur v660/v661)
+
+| Punkt | Standard v660 / v661 | 362 v662 / v663 | Ziel | echt |
+| --- | --- | --- | --- | --- |
+| Likud Mitte 2019a / 2019b / 2020 / 2021 / 2022 (Startwert 0) | 33 / 30 / 29 / 31,5 / 31 | 34 / 31 / 32 / 32,5 / 32 | ab 29 | 35 / 32 / 36 / 30 / 32 |
+| Likud unter 12 (72 Läufe) | 1 (2026) | 3 (2024, 2024, 2026) | 0 | 0 |
+| zwei größte an den festen Tagen 2019a / 2019b / 2020 | 51 / 48 / 48 | 52 / 48 / 49 | ab 62 | 70 / 65 / 69 |
+| Blau-Weiß (Gantz mit Yesh Atid) an den Wahlen | 20 in 92 von 172 | 19 in 87 von 167 | ab 30 | 35 |
+| Startwahl Block, jede Liste auf einen Sitz | 70 von 72, 66 von 72 | 70 von 72, 66 von 72 | | |
+| nicht im Band | 11 / 11 | 11 / 14 (rechter Block 2021 und 2026 zu groß) | wie Standard | |
+| Absurdes | ok / ok | ok / ok | ok | |
+
+Lager an den Wahlen 2019 bis 2022 (lager_partei.py)
+
+| Partei | Standard v660 / v661 | 362 v662 / v663 |
+| --- | --- | --- |
+| Partei Gantz | führt ein Lager 63, anderes Lager 54, Lager des Likud 31, ohne 23 | führt 62, anderes 48, Lager des Likud 20, ohne 37 |
+| Yisrael Beiteinu | Lager des Likud 149, führt das andere 17, anderes 4 | Lager des Likud 154, führt das andere 10, anderes 3 |
+| Partei Sa'ar | angetreten nur 3 mal | 1 mal |
+| Partei Bennett | Lager des Likud 125, anderes 4 | Lager des Likud 114, anderes 3 |
+| wer das andere Lager führt | Gantz 63, Arbeitspartei 38, Yesh Atid 37, Yisrael Beiteinu 16, Meretz 11, JH 4 | Gantz 62, Yesh Atid 44, Arbeitspartei 38, Yisrael Beiteinu 10, Meretz 9, JH 4 |
+
+Befund. Die Lager werden gerader (Gantz seltener im Lager des Likud, 12 statt 18 % der Wahlen, Yisrael Beiteinu führt seltener das andere Lager). Blau-Weiß ändert sich nicht, weil Gantz keinen Groll gegen Netanyahu hat (1c). Der Likud bleibt im Rahmen bis 2022, danach 3 statt 1 Absturz, und das Band wird bei Startwert 100 schlechter. Nach Punkt 1 d bleibt 362 damit Vorschlag hinter dem Schalter (Frage FCJ).
+
 ### 1c Hat Gantz eine Sperre gegen Netanyahu (Standard v660, 36 Läufe)
 
 | Punkt | Ergebnis |
