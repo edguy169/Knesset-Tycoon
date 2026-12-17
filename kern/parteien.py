@@ -10,10 +10,10 @@ class _POL:
         from . import politiker as _p; return getattr(_p, k)
 _PO_ = _POL()
 
-# 367 (Vorschlag, Frage FCM, Schalter KT_AN=ki_konsens, Anteil S). Ein Kerninteresse, zu dem mindestens drei Viertel aller übrigen
+# 367 (FCM, von Pascal entschieden, Standard, Messschalter KT_AUS=ki_konsens, Anteil S). Ein Kerninteresse, zu dem mindestens drei Viertel aller übrigen
 # Parteien dieselbe Haltung haben (Doc, Wohnungsbau und Zuweisungen, „fast alle sind dafür“), übernimmt eine neue Partei, bevor die
 # Randachse sie auf o setzt. Sonst lag jede neue Partei bei den Kerninteressen der Peripherie und der Traditionellen hinter allen alten
-KI_KONSENS = "ki_konsens" in (os.environ.get("KT_AN") or "").split(",")
+KI_KONSENS = "ki_konsens" not in (os.environ.get("KT_AUS") or "").split(",")   # FCM, Pascal 18. Dezember 2026, Standard
 KONSENS_ANTEIL = float(os.environ.get("KT_KONSENS_ANTEIL") or 0.75)
 def _konsens(A, g, p):
     w = [v for q, v in A.KI[g].items() if q != p and q != "__probe__"]

@@ -780,7 +780,7 @@ def erweiterung(s):
 
 def _MIb_aus():
     from . import waehler as _Wa; return _Wa._os_aus()
-ERW_RANG = "erw_rang" in (os.environ.get("KT_AN") or "").split(",")   # 366 (Vorschlag FCL)
+ERW_RANG = "erw_rang" not in (os.environ.get("KT_AUS") or "").split(",")   # 366 (FCL, Pascal 18. Dezember 2026, Standard, Messschalter KT_AUS=erw_rang)
 ERW_SITZE = float(os.environ.get("KT_ERW_SITZE", "6"))   # (S) Entscheidung CN, so viele Sitze des Neuen zählen für den Regierungschef
 _DBG_ERW = bool(os.environ.get("KT_DBG_ERW"))
 ERW_VERGLEICH = "erw_vergleich" not in os.environ.get("KT_AUS", "").split(",")   # 310
@@ -867,7 +867,7 @@ def nachverhandlung(s, erweitern=False, ohne=None):
                     # alter Partner ablehnen muss. Die alten Partner rechnen ihre Summe mit diesem Gesetz, unter −15 (oder gegen ein
                     # Kerninteresse) scheidet es aus, dann die nächste Priorität, zuletzt kein Gesetz. Schalter KT_AUS=erw_gesetz
                     gesetz = None
-                    # 366 (Vorschlag, Frage FCL, Schalter KT_AN=erw_rang). Kommt keine der drei Prioritäten des Neuen in Frage, folgen die
+                    # 366 (FCL, von Pascal entschieden, Standard, Messschalter KT_AUS=erw_rang). Kommt keine der drei Prioritäten des Neuen in Frage, folgen die
                     # Kerninteressen seiner Zielmilieus, zu denen er eine Haltung hat, nach dem Gewicht des Gesetzes. Vorbild Mai 2016,
                     # Yisrael Beiteinu trat für Verteidigung und den Rentenzuschlag für Einwanderer ein (Doc, Prüfliste der Prioritäten)
                     _kand = list(V.PRIO.get(neu[0]) or [])

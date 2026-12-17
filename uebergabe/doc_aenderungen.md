@@ -3923,7 +3923,7 @@ Code. kern/modell.py LAGER_FUEHREND, LAGER_F, in lager_mix nur für die Parteien
 
 Gemessen (Bericht v49, 4b). Anteil 2/3 (v668/v669), Blau-Weiß 22 statt 20, gemeinsame Liste 70 statt 53 %, aber Likud 4 statt 1 Absturz, zweite Wahl 2015 in 4 von 8 Läufen mit Block 60, test_richtung rot. Anteil 1 (v670/v671), Blau-Weiß 17, Likud über dem Band, test_richtung doppelt rot. Nicht Standard, Vorschlag zu FCI ist nein.
 
-## 366 Erweiterung, nach den Prioritäten die Kerninteressen der Zielmilieus als Koalitionsgesetz (Vorschlag, Frage FCL, Folgeauftrag zu v49 Punkt 2 b, Schalter KT_AN=erw_rang, nicht im Standard)
+## 366 Erweiterung, nach den Prioritäten die Kerninteressen der Zielmilieus als Koalitionsgesetz (Frage FCL, von Pascal am 18. Dezember 2026 entschieden, Berichtigung gegen die Prüfliste im Doc, Standard, Messschalter KT_AUS=erw_rang)
 
 Abschnitt Erweiterung der Regierung, Entscheidung CN. Suchen „zuletzt kein Gesetz“. Ersetzen durch „danach die Kerninteressen seiner Zielmilieus, zu denen er eine Haltung hat, nach dem Gewicht des Gesetzes, zuletzt kein Gesetz“.
 
@@ -3931,7 +3931,7 @@ Warum. Spur Lauf 3 (erw_probe.py, s516). Die Erweiterung um Yisrael Beiteinu sch
 
 Code. kern/koalition.py ERW_RANG in nachverhandlung (Entscheidung CN).
 
-## 367 Neue Parteien übernehmen die Haltung zu Kerninteressen, bei denen fast alle Parteien gleich stehen (Vorschlag, Frage FCM, Folgeauftrag zu v49 Punkt 1 c, Schalter KT_AN=ki_konsens, Anteil S 3/4, nicht im Standard)
+## 367 Neue Parteien übernehmen die Haltung zu Kerninteressen, bei denen fast alle Parteien gleich stehen (Frage FCM, von Pascal am 18. Dezember 2026 entschieden, Anteil S 3/4, Standard, Messschalter KT_AUS=ki_konsens)
 
 Abschnitt Haltung neuer Parteien. Neuer Schritt zwischen 2 und 3. „Haben mindestens drei Viertel aller übrigen Parteien dieselbe Haltung zu dem Kerninteresse, übernimmt sie diese“.
 
@@ -3944,3 +3944,7 @@ Code. kern/parteien.py KI_KONSENS, _konsens, in haltung_neu vor der Randachse.
 366 gemessen v674/v675. Lieberman tritt 2015 bis 2018 in 54 von 72 Läufen ein, Ya'alon tritt bis 2018 in 2 aus, Partei Ya'alon an der ersten Wahl ab 2019 in 1. Blau-Weiß 18, in einem Lauf verlässt Netanyahu 2025 den Likud. Bleibt hinter dem Schalter.
 
 367 gemessen v676/v677. Blau-Weiß bei Traditionellen 5,7 (Standard 4,7), Peripherie 7,5 (5,5), an den Wahlen 19 (18), Likud im Rahmen, Startwahl, Band und Absurdes wie im Standard. Bleibt hinter dem Schalter bis zur Entscheidung FCM.
+
+## 368 Zerlegung v675 Lauf 28, Netanyahu wechselt Januar 2025 zu Kulanu (Folgeauftrag zu v50, FCL, kein neuer Doc-Text, Frage FCO)
+
+Spur (Lauf mit PYTHONHASHSEED=0 nachgerechnet, gleiches Ergebnis). Am 4. Januar 2021 wird Netanyahu verurteilt (7 Jahre Sperre), Regev wird Chef des Likud (Nachfolge in sperre, Doc Sperre). Am selben Tag begnadigt ihn der Präsident (20 %, Doc Begnadigung), die Sperre endet, den Vorsitz behält Regev. Seine Treue als Person (354) sinkt nach der Wahl 2021 auf 62. Im Juni 2023 fordert er Regev heraus und verliert 44,9 zu 55,1, damit ist seine Treue weg (354). Mit Groll 86 bis 96 gegen den Likud wechselt er am 30. Dezember 2024 zu Kulanu (austritte, Alternative Kulanu, nicht gesperrt). Jeder Schritt folgt dem Doc, kein Fehler im Code. Es ist eine Regelfrage (FCO). 366 kommt nach Entscheidung FCL trotzdem in den Standard.
