@@ -375,6 +375,23 @@ Welche Mechanismen das nach Doc und Code verhindern, mit den Zahlen aus den Absc
 | Blau-Weiß fehlt | gemeinsame Liste nur in gut der Hälfte der Wahlen, Zugeständnis beim Spitzenplatz (rot_spitze) und der verdeckte Wert der Beziehung | 93 von 173 Wahlen gemeinsam, 27 ohne Liste Gantz |
 | Band Haredim | UTJ wächst nicht, Shas verliert mit stärkerer Bindung die Traditionellen an den Likud | Mitte 13 bis 14 statt 16 bis 18 |
 
-### 5c Noch laufend
+### 5c 350 mit vollem Sog ab Unzufriedenheit 0,25 auf dem Kandidaten (v632 Startwert 0, v633 Startwert 100)
 
-FBV (v606/v607), 350 mit 0,25 auf dem Kandidaten (v632/v633), 356 (v634/v635), 357 mit Eichung (v636/v637), β 1,5 nur für Pragmatische (v620/v621), die Gegenläufe mit Startwert 100 und Faktor 1,33. Ergebnisse werden hier nachgetragen.
+Schalter zusätzlich KT_AN=neuheit_unmut KT_NEU_U_REF=0.25.
+
+| Punkt | Kandidat v630 / v631 | mit 350 v632 / v633 | echt |
+| --- | --- | --- | --- |
+| Likud Mitte 2019a / 2019b / 2020 / 2021 / 2022 (Startwert 0) | 33 / 30 / 29 / 31,5 / 32 | 34 / 31 / 30 / 31 / 30 | 35 / 32 / 36 / 30 / 32 |
+| Likud unter 12 | 1 von 72 | 1 von 72 (2025, Chef Katz) | 0 |
+| zwei größte 2019a / 2019b / 2020 | 51 / 48 / 48 | 52,5 / 49 / 48 | 70 / 65 / 69 |
+| Partei Gantz 2019a / 2019b / 2020 | 17 / 9 / 18 | 15 / 5 / 16 | 35 / 33 / 33 |
+| Gantz mit Yesh Atid an den Wahlen | 20 in 93 von 173 | 18 in 84 von 153, keine Liste Gantz 41 | 35 |
+| nicht im Band | 11 / 11 | 13 / 14 | |
+| Absurdes | ok / ok | ok / ok | |
+| Startwahl | 66 von 72, Block 69 | gleich | |
+
+Befund. 350 macht den Verlauf neuer Parteien weiter richtig (früher Hype, kleiner an der Wahl, Partei Gantz allein Spitze 7,6 Sitze, an der ersten Wahl 0,3), drückt aber Blau-Weiß weiter (weniger gemeinsame Listen, kleinere Liste) und verschlechtert das Band. Empfehlung FBZ. 350 nicht in den Standard, auch nicht mit 0,25. Es bleibt Vorschlag, bis Blau-Weiß über einen anderen Hebel (357) an der Wahl groß genug ist.
+
+### 5d Noch laufend
+
+356 (v634/v635), 357 mit Eichung (v636/v637), β 1,5 nur für Pragmatische (v620/v621), die Gegenläufe mit Startwert 100 und Faktor 1,33. Ergebnisse werden hier nachgetragen.
