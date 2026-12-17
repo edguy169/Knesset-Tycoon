@@ -3922,3 +3922,19 @@ Warum. Bericht v48, 2f. Mit dem Lageranteil für alle Parteien erbten Kulanu und
 Code. kern/modell.py LAGER_FUEHREND, LAGER_F, in lager_mix nur für die Parteien der führenden Listen. kern/waehler.py _lager_p_setzen setzt LAGER_F aus den Listen, deren Kopf ein Lager führt (AMT_FUEHR).
 
 Gemessen (Bericht v49, 4b). Anteil 2/3 (v668/v669), Blau-Weiß 22 statt 20, gemeinsame Liste 70 statt 53 %, aber Likud 4 statt 1 Absturz, zweite Wahl 2015 in 4 von 8 Läufen mit Block 60, test_richtung rot. Anteil 1 (v670/v671), Blau-Weiß 17, Likud über dem Band, test_richtung doppelt rot. Nicht Standard, Vorschlag zu FCI ist nein.
+
+## 366 Erweiterung, nach den Prioritäten die Kerninteressen der Zielmilieus als Koalitionsgesetz (Vorschlag, Frage FCL, Folgeauftrag zu v49 Punkt 2 b, Schalter KT_AN=erw_rang, nicht im Standard)
+
+Abschnitt Erweiterung der Regierung, Entscheidung CN. Suchen „zuletzt kein Gesetz“. Ersetzen durch „danach die Kerninteressen seiner Zielmilieus, zu denen er eine Haltung hat, nach dem Gewicht des Gesetzes, zuletzt kein Gesetz“.
+
+Warum. Spur Lauf 3 (erw_probe.py, s516). Die Erweiterung um Yisrael Beiteinu scheitert 2015 bis 2017 bei jedem Versuch, die Summe von Yisrael Beiteinu liegt bei −26 bis −31 (Groll Liebermans gegen Netanyahu −13,9, UTJ in der Koalition −9,4, Beziehung zu Netanyahu +19). Alle drei Prioritäten (Wehrdienst, Konversion, Zivilehe) treffen ein Kerninteresse von Shas oder UTJ, also gibt es kein Koalitionsgesetz. Die Prüfliste im Doc (Prioritäten der Parteien) erwartet bei Yisrael Beiteinu den Rentenzuschlag für Einwanderer, echt war er im Mai 2016 Teil der Abmachung. Ohne Eintritt verliert Ya'alon die Verteidigung nie, tritt nicht aus und gründet keine Partei (Problemliste 48). Mit 366 tritt Yisrael Beiteinu im September 2015 ein (Summe +69 mit dem Rentenzuschlag), Ya'alon verliert die Verteidigung.
+
+Code. kern/koalition.py ERW_RANG in nachverhandlung (Entscheidung CN).
+
+## 367 Neue Parteien übernehmen die Haltung zu Kerninteressen, bei denen fast alle Parteien gleich stehen (Vorschlag, Frage FCM, Folgeauftrag zu v49 Punkt 1 c, Schalter KT_AN=ki_konsens, Anteil S 3/4, nicht im Standard)
+
+Abschnitt Haltung neuer Parteien. Neuer Schritt zwischen 2 und 3. „Haben mindestens drei Viertel aller übrigen Parteien dieselbe Haltung zu dem Kerninteresse, übernimmt sie diese“.
+
+Warum. Probe am Wahltag (telem_probe.py, s516, Läufe 0 und 3). Die Partei Gantz hat zu Wohnungsbau und Zuweisungen an die Städte (Kerninteressen von Peripherie und Traditionellen) die Haltung o, weil die Wirtschaft ihre Randachse ist (Schritt 3), fast alle anderen Parteien stehen auf +. Das Doc sagt zu beiden „fast alle sind dafür, solche Kerninteressen trennen kaum zwischen den Parteien“. Mit + bekäme Blau-Weiß bei den Traditionellen 1,5 und in der Säkularen Peripherie 2 Punkte mehr, im Land etwa 0,5.
+
+Code. kern/parteien.py KI_KONSENS, _konsens, in haltung_neu vor der Randachse.
