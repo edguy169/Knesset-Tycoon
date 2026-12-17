@@ -432,9 +432,25 @@ Befund. 357 ändert an Blau-Weiß nichts. Der Grund steht im Doc selbst (doc_aen
 
 Was Blau-Weiß nach Doc und Code klein hält, mit Zahlen. Echt verlor die Arbeitspartei 2019 18 von 24 Sitzen, vor allem an Blau-Weiß. Im Spiel halten die Pragmatischen des Friedenslagers mit Bindung 1,0 (Obergrenze 50) zur Arbeitspartei, das sind 0,45 Punkte Nutzen und mit Faktor 2,67 rund 1,2. Dagegen bekommt die Liste Gantz als Herausforderin für das Amt bei Pragmatischen höchstens β mal Chance im Lager mal Knappheit, mit β 1 also höchstens 1,0, gerechnet meist weniger (Chance geteilt, wenn Yesh Atid und Gantz getrennt antreten, Knappheit 0,53 bis 0,98, 2c). Solange die Hauptpartei der Zelle auf der Obergrenze steht und die Bindung mal 2,67 wirkt, kann kein Kandidat diese Wähler holen. Ein Hebel wäre nur eine neue Regel (etwa Hauptpartei der Zelle nur bei Prinzipientreuen und Kompromisslosen auf der Obergrenze), das ist eine Normfrage und hier nicht gebaut.
 
-### 5f Noch laufend
+### 5f β 1,5 mit Prinzipientreuen und Kompromisslosen 0,1667 (Bonus der Pragmatischen 1,5, der übrigen wie bisher 0,25), Bindung mal 2 (s490, eigene Eichung, ohne 354, v620 Startwert 0, v621 Startwert 100)
 
-β 1,5 nur für Pragmatische (v620/v621), die Gegenläufe mit Startwert 100 und Faktor 1,33. Ergebnisse werden hier nachgetragen.
+| Punkt | Bindung mal 2 mit 0,25 (v616) | β 1,5 v620 / v621 | Kandidat v634 / v635 | echt |
+| --- | --- | --- | --- | --- |
+| Likud Mitte 2019a / 2019b / 2020 / 2021 / 2022 (Startwert 0) | 31 / 28 / 27 / 28 / 28 | 33 / 29 / 30 / 32 / 29 | 33 / 30 / 29 / 31,5 / 32 | 35 / 32 / 36 / 30 / 32 |
+| Likud unter 12 | 2 von 36 | 10 von 72 | 0 von 72 | 0 |
+| zwei größte 2019a / 2019b / 2020 | | 54 / 46 / 48 | 51 / 48 / 48 | 70 / 65 / 69 |
+| Partei Gantz 2019a / 2019b / 2020 | | 21 / 11 / 21 | 17 / 9 / 18 | 35 / 33 / 33 |
+| Gantz mit Yesh Atid an den Wahlen | 22 | 22 in 104 von 172 | 20 in 93 von 173 | 35 |
+| Startwahl jede Liste auf einen Sitz | 36 von 36 | 64 von 72 | 66 von 72 | |
+| nicht im Band | 10 | 11 / 12 | 11 / 11 | |
+| Absurdes | ok | ok / 1 rot (Netanyahu verlässt den Likud, v621 Lauf 19, Stand ohne 354) | ok / ok | |
+| test_richtung Meretz ohne Ausgangswert | 3,61 | 3,34 (grün) | 3,62 | ab 3,25 |
+
+Befund. β 1,5 für Pragmatische sammelt etwas mehr (zwei größte 2019a +3, Blau-Weiß an den Wahlen +2), bleibt aber weit unter dem Zielrahmen (62 und 30) und lässt den Likud öfter abstürzen (10 von 72). Nicht empfohlen. Damit sind alle freigegebenen Hebel (Gewicht der Bindung, β, Eichung) und die gebauten Vorschläge (350, 353, 355, 356, 357) gemessen. Die zwei größten und Blau-Weiß erreicht keiner, der Grund steht in 5b und 5e.
+
+### 5g Noch laufend
+
+Die Gegenläufe mit Startwert 100 und Faktor 1,33. Ergebnisse werden hier nachgetragen.
 
 ## Fragen
 
