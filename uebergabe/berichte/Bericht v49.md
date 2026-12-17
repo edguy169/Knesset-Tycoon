@@ -1,17 +1,28 @@
 # Bericht v49 (17. Dezember 2026, Folgeauftrag zu Bericht v48)
 
-**Stand für den Großlauf.** STAND
+**Stand für den Großlauf.** Nein. Der Likud ist im Zielrahmen, Blau-Weiß nicht (18 an den Wahlen statt ab 30), die zwei größten auch nicht. Feste Tests 12 grün. Offen Fragen FCH, FCI, FCJ, FCK.
 
 | | |
 | --- | --- |
 | Zweig | fable |
-| Standard | STANDARDZEILE |
-| Messungen | MESSUNGEN |
-| Nächste Nummer | NUMMERN |
+| Standard | Commit 773b230, 363 neu im Standard (Berichtigung nach dem Doc), Schlussmessung v672/v673 gleich v664/v665 |
+| Messungen | v660 bis v673, je 36 Läufe mit Startwert 0 und 100 (Standard mit Spur, 362, 363, 362+364, 365 mit 2/3 und 1, Schluss) |
+| Nächste Nummer | Änderung 366, Frage FCL, Problemliste 143, Bericht v50 |
 
 ## Zieltabelle
 
-ZIELTABELLE
+| Punkt | Ziel | Standard vorher v660/v661 | Standard jetzt v672/v673 (363) | 362+364 v666/v667 | 365 Anteil 2/3 v668/v669 | im Rahmen |
+| --- | --- | --- | --- | --- | --- | --- |
+| Likud Mitte 2019a / 2019b / 2020 / 2021 / 2022 (Startwert 0) | ab 29 | 33 / 30 / 29 / 31,5 / 31 | 33,5 / 30 / 31 / 30,5 / 30,5 | 33,5 / 31 / 31 / 31,5 / 32 | 35 / 32 / 33,5 / 34,5 / 33,5 | ja |
+| Likud Mitte (Startwert 100) | ab 29 | 33 / 31 / 31 / 31,5 / 30,5 | 33 / 30,5 / 31 / 31,5 / 30,5 | 33,5 / 31 / 31 / 31,5 / 31 | 35 / 32 / 31 / 34,5 / 35 | ja |
+| Likud unter 12 (72 Läufe) | 0 | 1 (2026) | 1 (2023) | 0 | 4 | knapp nein |
+| Netanyahu verliert oder geht | nie | nie | nie | nie | nie | ja |
+| zwei größte an den festen Tagen 2019a / 2019b / 2020 | ab 62 | 51 / 48 / 48 | 50 / 48 / 46 | 50 / 48 / 47 | 55 / 48 / 50,5 | nein |
+| Blau-Weiß an den Wahlen 2019 bis 2022 | ab 30 | 20 in 92 von 172 | 18 in 99 von 175 | 17 in 82 von 168 | 22 in 116 von 166 | nein |
+| Startwahl, Likud und Kulanu 2015 | wie v590/v591 | 69 von 72, 23,81 / 7,63 | gleich | 69 von 72, 23,79 / 7,59 | 68 von 72, 23,77 / 7,61 | ja |
+| nicht im Band | wie v590/v591 | 11 / 11 | 11 / 12 | 14 / 12 | 11 / 10 | ja (Standard) |
+| Absurdes | ok | ok | ok | ok | zweite Wahl 2015 bei Block 60 in 4 von 8 | ja (Standard) |
+| feste Tests | 12 grün | 12 grün | 12 grün (Schlusslauf s516) | nicht gelaufen | test_richtung rot | ja (Standard) |
 
 ## 1. Lager auch über die Koalitionssperre (362)
 
@@ -210,3 +221,26 @@ Gantz steht als Kandidat voll bekannt und angesehen da, hier liegt kein Fehler u
 Kein Mechanismus nach dem Doc bringt Blau-Weiß in den Zielrahmen, ohne anderes schlechter zu machen. Über Bindung und Lager ist 30 nicht erreichbar (ohne jede Bindung rund 25, 3c), 365 bringt mit 2/3 plus 2 Sitze und kostet Abstürze, Absurdes und einen festen Test, mit 1 verliert Blau-Weiß sogar. Der Rest liegt bei den Inhalten, Blau-Weiß holt bei den Traditionellen und in der Peripherie auch ohne Bindung nur 12 bis 15 %.
 
 Frage FCK. Worum es geht. Blau-Weiß ist im Spiel eine Partei nur für das Säkulare Zentrum. Echt holte Gantz auch in der Peripherie (Beersheba 18 %). Ob das an den Positionen von Gantz (S 30, N 40, R −40, W 10, F −30) gegenüber diesen Milieus liegt oder an den Milieu-Verhältnissen, ist noch nicht gegen Quellen geprüft. Vorschlag. Großlauf wartet weiter. Nächster Auftrag eine Inhaltsprüfung von Blau-Weiß nach Milieu mit Quellen (Stimmen nach Religiosität und Wohnort 2019, IDI), danach nur Daten korrigieren, wo die Quelle es trägt, keine neue Regel. 362, 364 und 365 bleiben hinter ihren Schaltern.
+
+## 5. Abschluss
+
+### 5a Feste Tests
+
+Ein Gesamtlauf auf dem Standard (Kopie s516 von Commit 773b230, fest2.sh). Alle 12 grün (test_abspaltung, test_groll_quelle, test_land, test_listen_2015, test_listen_frei, test_neue_rechte, test_regierung_2015, test_richtung, test_spiel_2015, test_verlauf_kurz, test_versagen, test_wahl_2015). Unter 365 einzeln geprüft, test_richtung rot (4b). Kein Test gelockert.
+
+### 5b Schlussmessung des Standards
+
+v672/v673 (s516, Commit 773b230) sind Lauf für Lauf gleich v664/v665. Die Berichtigung der Spur (kein verdeckter Wert mehr in der Spur der alten Liste) ändert mit 363 nichts.
+
+### 5c Stand für den Großlauf
+
+Nicht erreicht. Der Likud ist im Rahmen (ein Absturz 2023 in 72 Läufen wie vorher einer 2026), Blau-Weiß und die zwei größten nicht. Nach 4d gibt es keinen Hebel über Bindung und Lager, der Rest liegt bei den Inhalten (Frage FCK). Der Großlauf wartet.
+
+### 5d Fragen
+
+| Frage | Worum es geht | Vorschlag |
+| --- | --- | --- |
+| FCH (gestellt 16:45) | Zählen liberale Chefs gegen einen angeklagten Chef als außerhalb seines Lagers (364) | hinter dem Schalter lassen bis FCK |
+| FCI | Lageranteil nur für die führende Liste (365) | nein |
+| FCJ | 362 als Standard | noch nicht, entscheiden nach FCK, weil Blau-Weiß damit sinkt |
+| FCK | Wie weiter mit Blau-Weiß | Inhaltsprüfung von Blau-Weiß nach Milieu mit Quellen, danach nur Daten korrigieren, Großlauf wartet |
