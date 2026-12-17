@@ -131,3 +131,28 @@ Befund
 - Die Lager sind nach 198, 203 und 206 an etwa jeder sechsten Wahl schief. An den Wahlen 2019 bis 2022 in v652 führen Yisrael Beiteinu (6), JH (4) oder Kulanu (3) das andere Lager, Gantz steht in 16 von 97 Wahlen im Lager des Likud (nach den Positionen liegt Gantz dem Likud nahe, 206 nennt 0,16). Dort bekommt Gantz den Lageranteil des Likud und nicht den der Arbeitspartei. Die Lager sind entschieden (206), ich rolle sie nicht neu auf, sie wirken mit der Lagerbindung aber stärker als beim Bonus für das Amt.
 
 Mechanismus nach Doc. Das Doc nennt für das Sammeln im Lager die Koordination auf den Kandidaten für das Amt (176, der Effekt des Herausforderers geht überproportional an die führende Liste des eigenen Lagers). Mit Lagerbindung trennt die Bindung die Parteien im Lager kaum noch, dann muss diese Koordination das Sammeln tragen. Gebaut ist dafür nichts Neues, β ist freigegeben. Gemessen wird L 2/3 mit β 2 (eigene Eichung, s504, v656/v657).
+
+### 2g L 2/3 mit β 2 (s504, eigene Eichung, v656 Startwert 0)
+
+| Punkt | Standard v634 | L 2/3 v650 | L 2/3 mit β 2 v656 | Ziel |
+| --- | --- | --- | --- | --- |
+| Likud Mitte 2019a / 2019b / 2020 / 2021 / 2022 | 33 / 30 / 29 / 31,5 / 32 | 26,5 / 26 / 26 / 25 / 24,5 | 28 / 29 / 24,5 / 25 / 24 | ab 29 |
+| Likud unter 12 | 0 von 36 | 13 von 36 | 23 von 36 | 0 |
+| zwei größte an den Wahlen | 52 | 48 | 52 (42 bis 62) | ab 62 |
+| Gantz mit Yesh Atid an den Wahlen | 20 | 23 | 26 (17 bis 31) | ab 30 |
+| Startwahl jede Liste auf einen Sitz | 33 von 36 | 35 von 36 | 29 von 36 | |
+| test_richtung | grün | rot | rot, 4 Abweichungen, Meretz 2,4 % | grün |
+
+Befund. β 2 sammelt die Mitte (Blau-Weiß 26, in jeder zehnten Wahl über 30), der Likud bricht aber weiter ein (23 von 36 Läufen unter 12), und test_richtung wird deutlich rot. Nicht empfohlen. Den Gegenlauf mit Startwert 100 (v657) trage ich nach, er ändert das Bild nicht mehr.
+
+### 2h Listenverhandlung Yesh Atid mit Gantz (Spur KT_SPUR_LISTE, bestes Angebot je Wahl, Mitte je Teil)
+
+| Teil | Standard v646 | L 1/3 | L 1/2 | L 2/3 | L 2/3 mit β 2 |
+| --- | --- | --- | --- | --- | --- |
+| Sitze | +5,1 | +6,5 | +8,9 | +8,1 | +12,0 |
+| Spitze und Rang | +0,7 | −4,2 | −6,6 | −6,0 | −1,4 |
+| Summe | +34,5 | +21,5 | +29,7 | +26,3 | +33,3 |
+| Summe positiv | 60 von 68 | 148 von 176 | 111 von 127 | 109 von 128 | 63 von 67 |
+| gemeinsame Liste an den Wahlen | 93 von 173 (Standard v634/v635) | 108 von 194 | 88 von 154 | 82 von 157 | 45 von 88 |
+
+Befund. Für Yesh Atid lohnt die Liste mit Gantz in 84 bis 94 % der Wahlen, mit und ohne Lagerbindung. Die gemeinsame Liste steht trotzdem nur an gut der Hälfte der Wahlen. Die Lücke liegt also nicht an der Summe von Yesh Atid, sondern an der anderen Seite der Verhandlung (Gantz, Zugeständnisse, Versuch schon verbraucht nach 177). Das ist unabhängig von der Lagerbindung und Problemliste 138.
