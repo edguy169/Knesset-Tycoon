@@ -173,7 +173,22 @@ Befund. Die Bindung macht den Test nicht grün. Meretz verliert ohne Ausgangswer
 | Regel | wie von Pascal entschieden (doc_aenderungen 354), Messschalter KT_AUS=treue_person, im Standard |
 | Code | kern/treue.py (z_person, verloren, Abklingen ein Viertel auf 30 nach jeder Knessetwahl, kein Aufbewahren beim Wechsel nach verlorener Herausforderung), kern/politiker.py (Zuschlag in abstimmung, aussicht, vorsitzwahl, wer die Wahl des Vorsitzes verliert, verliert die Treue) |
 | Probe v591 Lauf 12 | vorher Regev gegen Netanyahu (nach Urteil und Begnadigung) 51 zu 49, Netanyahu tritt aus. Mit 354 Netanyahu mit Treue +14,1 als Person, gewinnt 54,8 zu 45,2 und führt den Likud wieder |
-| Messung | auf dem besten Stand aus 1 und 2 (Bindung mal 2, Bonus für das Amt bei Prinzipientreuen und Kompromisslosen 0,25), v624 und v625 mit Spur, folgt |
+| Messung v624 (Bindung mal 2, Bonus für das Amt bei Prinzipientreuen und Kompromisslosen 0,25, mit 354) gegen v616 (dasselbe ohne 354) | Werte des Zielrahmens gleich (Likud 31 / 28 / 27 / 28 / 28, unter 12 in 2 von 36, Startwahl 36 von 36, Absurdes ok), Netanyahu verlässt den Likud 0. Netanyahu als früherer Chef fordert in 2 Läufen heraus und gewinnt jetzt deutlicher (Lauf 14, 55,3 zu 34,8 statt 49,9 zu 39,0, Lauf 31, 51,6 zu 28,9 statt 46,8 zu 31,9) |
+
+Spur aller Herausforderungen mit einem früheren Chef als Herausforderer (v624, Summe der Zustimmung im Mittel über die Gruppen)
+
+| Lauf | Tag | Partei | Chef | früherer Chef | Treue als Person | Summe früherer Chef / Chef | Sieger | erste Runde % |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 14 | 2023-01-09 | Likud | Katz | Netanyahu | +13,3 | 124,3 / 96,1 | Netanyahu | 55,3 / 34,8 |
+| 31 | 2025-03-10 | Likud | Katz | Netanyahu | +11,7 | 116,3 / 79,3 | Netanyahu | 51,6 / 28,9 |
+| 5 | 2025-01-27 | Awoda | Herzog | Gantz | +0,1 | 82,7 / 85,6 | Herzog | 48,5 / 51,5 |
+| 14 | 2026-08-31 | Partei Bennett | Quereinsteiger | Bennett | +0,2 | 79,6 / 77,7 | Bennett | 52,3 / 47,7 |
+| 15 | 2026-07-20 | Otzma | Marzel | Ben-Gvir | +1,3 | 78,6 / 70,6 | Ben-Gvir | 35,8 / 32,6 |
+| 20 | 2025-10-27 | Otzma | Marzel | Ben-Gvir | +0,2 | 70,7 / 72,3 | Marzel (Gleichstand) | 50,0 / 50,0 |
+| 27 | 2023-06-05 | Otzma | Marzel | Ben-Gvir | −0,2 | 72,4 / 72,0 | Ben-Gvir | 50,5 / 49,5 |
+| 33 | 2025-03-10 | Yachad | Quereinsteiger | Yishai | +0,5 | 69,9 / 68,5 | Yishai | 51,7 / 48,3 |
+
+Befund. Netanyahu kommt nach einer Sperre mit seiner Treue zurück und gewinnt klar, wie Pascal es erwartet. Bei Chefs mit Treue um 30 (Normalfall) ändert 354 fast nichts.
 
 ## Nachtrag 2, Punkt 2. Blau-Weiß zerlegt
 
