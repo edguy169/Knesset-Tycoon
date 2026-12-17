@@ -245,7 +245,7 @@ Warum Blau-Weiß an der Wahl klein bleibt. Die Bindung hält die Wähler der Arb
 
 Vorschlag. Die Hauptpartei steht zum Start nur auf der Obergrenze, wenn sie im Milieu bei den Wahlen vor 2015 durchgehend die stärkste war, sonst wird ihr Wert wie die übrigen geeicht. Gilt für alle Milieus. Genauer nach dem Doc wäre, die Startbindung mit der Regel des Docs selbst aus der Wahlgeschichte zu rechnen (je Wahl ein Viertel auf das Ziel, die stärkste Partei bekommt die Obergrenze als Ziel), für 2003 bis 2015. Dafür fehlen Ergebnisse je Milieu, es gäbe nur Ersatzgrößen (Städte, Sektoren). Nicht gebaut, Entscheidung offen.
 
-Nachtrag zu FCC (03:55). Wahlgeschichte der Milieus vor 2015, Ersatzgrößen aus Städten und Sektoren, Hauptpartei wie ANKER in kern/waehler.py.
+Nachtrag zu FCC (03:06). Wahlgeschichte der Milieus vor 2015, Ersatzgrößen aus Städten und Sektoren, Hauptpartei wie ANKER in kern/waehler.py.
 
 | Milieu | Hauptpartei im Code | 2003 | 2006 | 2009 | 2013 | durchgehend stärkste | stärkste 2013 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -258,7 +258,7 @@ Nachtrag zu FCC (03:55). Wahlgeschichte der Milieus vor 2015, Ersatzgrößen aus
 
 Befund. Mit „durchgehend die stärkste vor 2015“ behielte nur UTJ die Obergrenze. Auch der Likud verlöre sie bei den Traditionellen (2006). Das ginge gegen den Zielrahmen beim Likud, die erste Fassung des Vorschlags nehme ich darum zurück.
 
-Neuer Vorschlag FCC (berichtigt 04:05). Die Hauptpartei eines Milieus steht zum Start nur dann fest auf der Obergrenze, wenn sie an der letzten Wahl vor dem Start (2013) im Milieu vorn lag. Sonst bekommt das Milieu keinen festen Anker, ihr Wert wird wie die übrigen geeicht. Die Altersregel bleibt, Yesh Atid kommt also nicht auf die Obergrenze (nach der Regel des Docs bringt eine einzige Wahl höchstens ein Viertel des Wegs). Betroffen sind nur das Säkulare Zentrum (Awoda) und die Arabischen Bürger (Hadash). Likud, Jüdisches Heim, UTJ und Yisrael Beiteinu bleiben. Der Hebel für Blau-Weiß ist damit, dass die Arbeitspartei ihre Wähler im Säkularen Zentrum nicht mehr mit voller Bindung hält. Danach Startbindung und Startwahl neu eichen. Nicht gebaut, Entscheidung offen.
+Neuer Vorschlag FCC (berichtigt 03:08). Die Hauptpartei eines Milieus steht zum Start nur dann fest auf der Obergrenze, wenn sie an der letzten Wahl vor dem Start (2013) im Milieu vorn lag. Sonst bekommt das Milieu keinen festen Anker, ihr Wert wird wie die übrigen geeicht. Die Altersregel bleibt, Yesh Atid kommt also nicht auf die Obergrenze (nach der Regel des Docs bringt eine einzige Wahl höchstens ein Viertel des Wegs). Betroffen sind nur das Säkulare Zentrum (Awoda) und die Arabischen Bürger (Hadash). Likud, Jüdisches Heim, UTJ und Yisrael Beiteinu bleiben. Der Hebel für Blau-Weiß ist damit, dass die Arbeitspartei ihre Wähler im Säkularen Zentrum nicht mehr mit voller Bindung hält. Danach Startbindung und Startwahl neu eichen. Nicht gebaut, Entscheidung offen.
 
 Gesamtlauf auch mit Bindung mal 2,67 und Prinzipientreuen 0,25 (s491, KT_BIND_FAKTOR=2.67 KT_AMT_PRINZ=0.25 KT_AMT_KOMPR=0.25), alle 12 grün.
 
@@ -311,7 +311,7 @@ Der eine Absturz (v630 Lauf 27). Likud 39 (2019), 34 (2023), dann drei vorgezoge
 
 Zerlegung (crash_spur.py, Lauf nachgerechnet). Im August 2025 gibt der Likud die Traditionellen als Zielmilieu auf und nimmt die Säkulare Peripherie. Ursache ist eine Lücke im Wortlaut des Docs. Geschützt ist nur ein Zielmilieu, in dem die Partei die stärkste Liste ist. Bei der Wahl im März 2025 lag der Likud bei den Traditionellen hinter dem Lager JH, bei den Russischsprachigen vorn. Damit waren die Traditionellen das einzige tauschbare Zielmilieu und so auch das „schwächste der übrigen“, obwohl dort die meisten Mitglieder sind. Netanyahu wollte die Säkulare Peripherie und hatte die Mehrheit der Mitglieder (334, dann ohne Gegendruck). Danach fällt der Likud bei den Traditionellen von 7,2 auf 0,7 Punkte der Stimmen im Land. Kein Fehler im Code, der Code folgt dem Doc.
 
-### Frage FCE (gestellt 03:40)
+### Frage FCE (gestellt 03:05)
 
 Worum es im Spiel geht. Eine Partei kann ihr größtes Milieu aufgeben, sobald sie dort an einer einzigen Wahl nicht mehr vorn liegt. Das Doc will das Gegenteil (Vorbild, der Likud gab unter keinem Chef seine Kernwähler auf).
 
