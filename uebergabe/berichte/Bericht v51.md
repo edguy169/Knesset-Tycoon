@@ -1,0 +1,64 @@
+# Bericht v51 (18. Dezember 2026, Folgeauftrag zu Bericht v50)
+
+**Stand für den Großlauf.** STAND
+
+| | |
+| --- | --- |
+| Zweig | fable |
+| Standard | STANDARDZEILE |
+| Messungen | MESSUNGEN |
+| Nächste Nummer | NUMMERN |
+
+## Zieltabelle
+
+ZIELTABELLE
+
+## 0. Entscheidungen umgesetzt
+
+| Punkt | Umsetzung |
+| --- | --- |
+| FCM (367) | Standard, Messschalter KT_AUS=ki_konsens |
+| FCL (366) | Standard, Messschalter KT_AUS=erw_rang |
+| v675 Lauf 28 | zerlegt (368). Am 4. Januar 2021 verurteilt, Regev wird Chefin, am selben Tag begnadigt, Vorsitz bleibt bei Regev. Treue als Person nach der Wahl 2021 von 73 auf 62 (354), Herausforderung im Juni 2023 verloren (44,9 zu 55,1), Treue weg, Dezember 2024 Wechsel zu Kulanu (Groll 96, Alternative). Jeder Schritt folgt dem Doc, Regelfrage FCO (gestellt 0:40) |
+| betroffene feste Tests | test_neue_rechte, test_abspaltung, test_verlauf_kurz, test_versagen grün (s519) |
+
+## 1. Bindung an echten Wechseln eichen
+
+### 1a Quellen
+
+| Größe | echt | Quelle |
+| --- | --- | --- |
+| Likud-Wähler 2015, Absicht März 2019 | 67 % Likud, 9 % Blau-Weiß, 5 % Neue Rechte, 2 % Kulanu (Rest unentschieden oder andere) | Panels für Maariv, 1. März 2019, 1.046 Befragte |
+| Wähler der Zionistischen Union 2015, Wahl 2019 | 50 % Blau-Weiß, 28 % Arbeitspartei | INES 2019 (nach Yokota, AJAMES 39) |
+| Wähler der Arbeitspartei 2015 | Mehrheit 2019 bis 2020 für Blau-Weiß | Shamir und Rahat, The Elections in Israel 2019 bis 2021 |
+| Kulanu-Wähler | 2019 von 10 auf 4 Sitze, nach der Fusion mit dem Likud im September 2019 eher Blau-Weiß als Likud | Times of Israel |
+| Likud-Wähler nach Religiosität 2015 | säkular 34,9, traditionell 29,5, traditionell religiös 21,6, religiös 12,4, ultraorthodox 1,7 % | INES 2015 (Oxford Research Encyclopedia, Electoral Choice and Religion: Israel) |
+| Kulanu-Wähler nach Religiosität 2015 | säkular 43,2, traditionell 39,2, traditionell religiös 16,2, religiös 1,4 % | ebenda |
+| Likud-Wähler nach Religiosität 2021 | säkular 34, traditionell nicht religiös 30, traditionell religiös 18 % | INES März 2021 nach JPPI |
+| Traditionelle 2020 | nicht religiös Likud 47, Blau-Weiß 39 %, religiös Likud 55, Blau-Weiß 22 % | INES März 2021 nach JPPI |
+| Selbsteinstufung Januar 2019 | traditionell religiös rechts 71, Mitte-rechts 14, Mitte 8,5 %, traditionell nicht religiös rechts 46, Mitte-rechts 23, Mitte 17, Mitte-links 7, links 3 % | IDI Wahlumfrage 1/2019 |
+
+Wechselquoten nach Religiosität gibt es in den gefundenen Quellen nicht. Die Eichung nutzt deshalb (1) die Treue der Likud-Wähler (Panels, ohne Unentschiedene etwa 80 %, an Blau-Weiß etwa 11 %), (2) den Weg der Union zu Blau-Weiß (INES 50 zu 28), (3) die Anteile bei den Traditionellen 2020 (JPPI) und (4) die über 2015 und 2021 fast gleiche Zusammensetzung der Likud-Wähler (die Hälfte traditionell).
+
+### 1b Wechsel im Spiel (Standard mit 366 und 367, s519, 12 Läufe, wechsel_probe.py, Absicht am Wahltag ohne Zufall)
+
+Das Modell führt keine einzelnen Wähler. Wechsel zeigen sich als Änderung der Anteile je Gruppe (Milieu und Anteil) von der Startwahl 2015 zur ersten Wahl ab 2019 und im Verlauf der Bindung (Anteil an der Obergrenze, Mittel über die Flügel).
+
+| Gruppe | Likud | Union/Arbeitspartei | Kulanu | Yesh Atid allein | Blau-Weiß | Bindung Likud (Anteil an der Obergrenze) |
+| --- | --- | --- | --- | --- | --- | --- |
+| Traditionelle pragmatisch (45 %) | 23 → 47 | 25 → 10 | 22 → 11 | 11 → 0 | 0 → 13 | 0,99 → 0,84 |
+| Traditionelle prinzipientreu (42 %) | 53 → 73 | 15 → 13 | 18 → 2 | | 0 → 0 | 0,81 → 0,74 |
+| Traditionelle kompromisslos (13 %) | 72 → 77 | 15 → 13 | 3 → 0 | | 0 → 0 | 0,81 → 0,75 |
+| Säkulare Peripherie pragmatisch | 12 → 32 | 47 → 18 | 23 → 10 | 10 → 0 | 0 → 20 | 0,87 → 0,70 |
+| Säkulare Peripherie prinzipientreu | 18 → 48 | 16 → 12 | 15 → 1 | | 0 → 0 | 0,85 → 0,66 |
+| Säkulares Zentrum pragmatisch | 6 → 5 | 58 → 36 | 5 → 3 | 17 → 0 | 0 → 36 | 0,16 → 0,15 |
+| Säkulares Zentrum prinzipientreu | 7 → 1 | 48 → 30 | | 27 → 0 | 0 → 45 | 0,16 → 0,15 |
+| Russischsprachige pragmatisch | 46 → 33 | 15 → 7 | 10 → 9 | 14 → 0 | 0 → 20 | 0,68 → 0,76 |
+| Russischsprachige prinzipientreu | 57 → 23 | 5 → 1 | 3 → 2 | 15 → 0 | 0 → 17 | 0,60 → 0,66 |
+
+Blau-Weiß umfasst Partei Gantz mit oder ohne Yesh Atid, Yesh Atid allein nur ohne Gantz.
+
+Befund
+- Bei den Traditionellen und in der Peripherie geht im Spiel fast der ganze Zerfall von Kulanu und ein Teil der Union zum Likud, nicht zu Blau-Weiß. Prinzipientreue Traditionelle 2015 Likud 53, Kulanu 18, 2019 Likud 73, Kulanu 2, Blau-Weiß 0. Echt verlor der Likud an Blau-Weiß etwa jeden neunten Wähler und Blau-Weiß bekam die Hälfte der Union.
+- Die Bindung an den Likud fällt bei den Traditionellen von 0,81 auf 0,74 (prinzipientreu), bleibt also hoch, die der neuen Partei Gantz ist 0. Mit Faktor 2,67 und Obergrenze 80 wiegt das für Prinzipientreue rund 1,4 im Nutzen, mehr als jeder andere Teil.
+- Bei Russischsprachigen und im Säkularen Zentrum stimmen die Wege in der Richtung (Likud verliert an Blau-Weiß und Yisrael Beiteinu, die Union zur Hälfte an Blau-Weiß).
