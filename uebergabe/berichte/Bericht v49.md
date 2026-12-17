@@ -76,7 +76,7 @@ Was nach 363 bleibt, ist Regel. Wer als Mitglied (nicht Kopf) mit dem alten Schl
 | Haredim | 13 / 16 | 14 / 16 | 14 / 16 |
 | arabisch | 14 / 10 | 15 / 13 | 15 / 15 |
 
-Blau-Weiß fehlen an der ersten Wahl 17 Sitze. Im eigenen Lager stecken davon rund 6 (Arbeitspartei und Meretz zusammen 16 statt 10), außerhalb rund 11 (rechte Listen +7, arabische Listen +4, Yisrael Beiteinu +2, Kulanu +2), dagegen hat das Spiel beim Likud 3 und bei den Haredim 3 Sitze weniger als echt. Echt fiel 2019a die Neue Rechte mit 3,2 % unter die Hürde und die arabische Beteiligung lag bei 49 %, beides trägt zu den echten Sitzen der zwei größten bei.
+Blau-Weiß fehlen an der ersten Wahl 17 Sitze. Im eigenen Lager stecken davon rund 6 (Arbeitspartei und Meretz zusammen 16 statt 10), außerhalb rund 11 (rechte Listen +7, arabische Listen +4, Yisrael Beiteinu +2, Kulanu +2), dagegen hat das Spiel beim Likud 3 und bei den Haredim 3 Sitze weniger als echt. Echt fiel 2019a die Neue Rechte mit 3,22 % unter die Hürde (Times of Israel) und die Beteiligung in arabischen und drusischen Orten lag bei 49,2 % (IDI nach dem Wahlausschuss), beides trägt zu den echten Sitzen der zwei größten bei.
 
 ### 3b Nach Milieu, erste Wahl ab 2019 (milieu_bw.py, v660)
 
