@@ -103,7 +103,7 @@ def main(sw):
         buendnis_log.append(_e)
         return _alt_zl(s_, klein_, gross_, art_)
     _BUm.zusammenlegen = _zl_mess
-    gescheitert = []; wtag = []; unter = []; bilanz = []; listen_zug = []; spur_ya = []; gruende = []; paare = []; staerke = []; staerke_voll = []; nw = 0; milieu_wahl = []; milieu_stimmen = []; anteile_wahl = []; kennzahlen_wahl = []; _wander = [None]
+    gescheitert = []; wtag = []; unter = []; bilanz = []; listen_zug = []; spur_ya = []; lager_wahl = []; gruende = []; paare = []; staerke = []; staerke_voll = []; nw = 0; milieu_wahl = []; milieu_stimmen = []; anteile_wahl = []; kennzahlen_wahl = []; _wander = [None]
     reg_bw = []; _reg_alt = [None]
     bel = []; bel_milieu = []; bel_chefs2 = []; laune_hj = []; bel_mp = []; kultur_hj = []; wirtschaft_hj = []; bengvir_hj = []
     # Herkunft neuer Chefs und Minderheitsregierungen (Folgeauftrag zu v11, Punkte 0 und F)
@@ -202,6 +202,7 @@ def main(sw):
             gruende.append([str(s.datum), dict(getattr(s, 'listen_grund', None) or {})])
             bilanz.append([str(s.datum), list(getattr(s, 'listen_bilanz', None) or [])])
             if getattr(s, "spur_ya", None): spur_ya.append([str(s.datum), s.spur_ya]); s.spur_ya = []   # Folgeauftrag zu v47, 2 c, nur Messung
+            lager_wahl.append([str(s.datum), list(W.AMT_FUEHR), dict(W.AMT_LAGER)])   # Folgeauftrag zu v47, 2 d, Lager an jeder Wahl, nur Messung
             listen_zug.append([str(s.datum), [["+".join(k), g, x, a_] for k, g, x, a_ in (getattr(s, 'listen_rotation', None) or [])], list((getattr(s, 'listen', None) or {}).keys())])   # Bericht v32, Punkt A, nur Messung
             staerke.append([str(s.datum), sorted(((k, round(v, 1)) for k, v in (getattr(s, 'listen_staerke', None) or {}).items()), key=lambda z: -z[1])[:4]])
             staerke_voll.append([str(s.datum), {k: round(v, 1) for k, v in (getattr(s, 'listen_staerke', None) or {}).items()}])   # Bericht v29, Schritt 2
@@ -304,7 +305,7 @@ def main(sw):
     _er = [max(u[1], key=u[1].get) == "Likud" for u in s.umfragen if "2016-01" <= u[0] < "2018-07" and u[1]]
     res["likud_erster_1618"] = round(sum(_er) / len(_er), 2) if _er else None
     res["listen_bilanz"] = bilanz
-    res["listen_zug"] = listen_zug; res["spur_ya"] = spur_ya
+    res["listen_zug"] = listen_zug; res["spur_ya"] = spur_ya; res["lager_wahl"] = lager_wahl
     res["ki_beschluesse"] = list(getattr(s, "ki_beschluesse", []))
     res["austritt_log"] = list(getattr(s, "austritt_log", []))
     res["likud_weg"] = likud_weg
