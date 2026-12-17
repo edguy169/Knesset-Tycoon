@@ -244,3 +244,23 @@ Gesamtlauf in s493 mit KT_BIND_FAKTOR=2 KT_AMT_PRINZ=0.25 KT_AMT_KOMPR=0.25, all
 Warum Blau-Weiß an der Wahl klein bleibt. Die Bindung hält die Wähler der Arbeitspartei, weil die Startbindung im Säkularen Zentrum die Arbeitspartei als Hauptpartei fest auf die Obergrenze setzt (Doc, Parteiidentifikation, ANKER in kern/waehler.py), Yesh Atid nach der Altersregel höchstens ein Viertel. Wahlgeschichte im Säkularen Zentrum (Ersatzgröße Tel Aviv). 2009 lag Kadima in Tel Aviv weit vorn (34 %, Arbeitspartei 15 %, Jerusalem Post), 2013 Yesh Atid (20,7 %, Likud Beitenu 17,5 %, Times of Israel), 2015 die Union. Die Arbeitspartei war dort vor 2015 also nicht durchgehend die stärkste.
 
 Vorschlag. Die Hauptpartei steht zum Start nur auf der Obergrenze, wenn sie im Milieu bei den Wahlen vor 2015 durchgehend die stärkste war, sonst wird ihr Wert wie die übrigen geeicht. Gilt für alle Milieus. Genauer nach dem Doc wäre, die Startbindung mit der Regel des Docs selbst aus der Wahlgeschichte zu rechnen (je Wahl ein Viertel auf das Ziel, die stärkste Partei bekommt die Obergrenze als Ziel), für 2003 bis 2015. Dafür fehlen Ergebnisse je Milieu, es gäbe nur Ersatzgrößen (Städte, Sektoren). Nicht gebaut, Entscheidung offen.
+
+Gesamtlauf auch mit Bindung mal 2,67 und Prinzipientreuen 0,25 (s491, KT_BIND_FAKTOR=2.67 KT_AMT_PRINZ=0.25 KT_AMT_KOMPR=0.25), alle 12 grün.
+
+### Bindung mal 2,67 mit Prinzipientreuen 0,25 (v622, Startwert 0)
+
+| Punkt | Ziel | Standard v590 | v622 | echt |
+| --- | --- | --- | --- | --- |
+| Likud Mitte 2019a / 2019b / 2020 / 2021 / 2022 | ab 29 | 24,5 / 24 / 20 / 22,7 / 21,1 | 33 / 30 / 29 / 32 / 32 | 35 / 32 / 36 / 30 / 32 |
+| Likud unter 12 | 0 | 24 von 36 | 1 von 36 (2025) | 0 |
+| zwei größte 2019a / 2019b / 2020 | ab 62 | 50 / 43,5 / 41 | 51 / 48 / 47,5 | 70 / 65 / 69 |
+| Blau-Weiß an den Wahlen 2019 bis 2022 (Gantz mit Yesh Atid) | ab 30 | 24 | 19 | 35 |
+| Startwahl Block, jede Liste auf einen Sitz | wie v590 | 59 bis 63, 31 | 59 bis 62, 35 | 61 |
+| Startwahl Likud / Kulanu | wie v590 | 23,79 / 7,58 | 23,80 / 7,63 | 23,76 / 7,61 |
+| Band | wie v590 | 8 | 11 | |
+| Absurdes | wie v590 | 1 rot | ok | |
+| test_richtung | grün | rot | grün (3,60) | |
+
+### Frage FCD (gestellt 02:05)
+
+test_richtung wird nur über das Gewicht des Bonus für das Amt bei Prinzipientreuen und Kompromisslosen grün (0,25 und 0,25 statt 0,5 und 0,25). FBX (Bonus für alle kleiner) ist abgelehnt, weil es das Sammeln schwächt. Hier behalten die Pragmatischen 1,0, nur die Prinzipientreuen sammeln weniger. Echt wählen Wähler mit fester Überzeugung selten strategisch (Meretz 2015 und April 2019 je knapp 4 % trotz Duell um das Amt). Vorschlag. 0,25 für Prinzipientreue in den Standard, zusammen mit Bindung mal 2,67 und der Eichung dazu.
