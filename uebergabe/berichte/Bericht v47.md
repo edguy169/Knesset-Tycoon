@@ -264,3 +264,78 @@ Gesamtlauf auch mit Bindung mal 2,67 und Prinzipientreuen 0,25 (s491, KT_BIND_FA
 ### Frage FCD (gestellt 02:05)
 
 test_richtung wird nur über das Gewicht des Bonus für das Amt bei Prinzipientreuen und Kompromisslosen grün (0,25 und 0,25 statt 0,5 und 0,25). FBX (Bonus für alle kleiner) ist abgelehnt, weil es das Sammeln schwächt. Hier behalten die Pragmatischen 1,0, nur die Prinzipientreuen sammeln weniger. Echt wählen Wähler mit fester Überzeugung selten strategisch (Meretz 2015 und April 2019 je knapp 4 % trotz Duell um das Amt). Vorschlag. 0,25 für Prinzipientreue in den Standard, zusammen mit Bindung mal 2,67 und der Eichung dazu.
+
+## 5. Abschluss
+
+### 5a Abschlussmessung des Kandidaten (v630 Startwert 0, v631 Startwert 100, je 36 Läufe, s494)
+
+Kandidat Bindung mal 2,67 mit eigener Eichung, Bonus für das Amt bei Prinzipientreuen und Kompromisslosen 0,25 (FCD), mit 354. Schalter KT_BIND_FAKTOR=2.67 KT_AMT_PRINZ=0.25 KT_AMT_KOMPR=0.25, Daten in uebergabe/diag/kandidat_v47.
+
+| Punkt des Zielrahmens | Ziel | Standard v590 / v591 | Kandidat v630 / v631 | erreicht | echt |
+| --- | --- | --- | --- | --- | --- |
+| Likud Mitte 2019a | ab 29 | 24,5 / 26,5 | 33 / 33 | ja | 35 |
+| Likud Mitte 2019b | ab 29 | 24 / 24 | 30 / 31 | ja | 32 |
+| Likud Mitte 2020 | ab 29 | 20 / 21,5 | 29 / 31 | ja | 36 |
+| Likud Mitte 2021 | ab 29 | 22,7 / 23,5 | 31,5 / 31,5 | ja | 30 |
+| Likud Mitte 2022 | ab 29 | 21,1 / 22 | 32 / 30,5 | ja | 32 |
+| Läufe mit Likud unter 12 | 0 von 72 | 42 von 72 | 1 von 72 (v630 Lauf 27, 2025) | knapp nein | 0 |
+| zwei größte 2019a / 2019b / 2020, Mitte über 72 | ab 62 | 49,5 / 43 / 42 | 51 / 48 / 48 | nein | 70 / 65 / 69 |
+| Partei Gantz 2019a / 2019b / 2020, Mitte über 72 | ab 30 | 24 / 18 / 21 | 17 / 9 / 18 | nein | 35 / 33 / 33 |
+| Gantz mit Yesh Atid an den Wahlen 2019 bis 2022 | ab 30 | 24 in 110 von 186 Wahlen | 20 in 93 von 173 Wahlen | nein | 35 |
+| Netanyahu verliert eine Herausforderung oder verlässt den Likud | 0 | verlässt 2 (v590 Lauf 5, v591 Lauf 12) | 0, als früherer Chef 10 Herausforderungen, alle gewonnen | ja | 0 |
+| Startwahl Block 60 bis 62 | wie v590/v591 | 69 von 72 | 69 von 72 | ja | 61 |
+| Startwahl jede Liste auf einen Sitz | wie v590/v591 | 59 von 72 | 66 von 72 | ja, besser | |
+| Startwahl Likud / Kulanu % | wie v590/v591 | 23,79 / 7,58 | 23,81 / 7,63 | ja | 23,76 / 7,61 |
+| nicht im Band | wie v590/v591 | 8 / 11 | 11 / 11 | nein bei Startwert 0 (Haredim, siehe unten) | |
+| Prüfpunkte Absurdes | wie v590/v591 | 1 rot / 1 rot | ok / ok | ja, besser | |
+| feste Tests | 12 grün | 11 (test_richtung rot) | 12 grün (s491 und s493, Gesamtlauf auf s494 am Ende) | ja | |
+
+Band im Einzelnen. Die Fehltreffer beim Likud fallen weg (v590/v591 zusammen 5, Kandidat 1). Neu fallen die Haredim aus dem Band, je Variante 5 bis 6 Stichtage (Mitte 13 bis 14, echt 16 bis 18). UTJ bleibt in allen Varianten bei 6 (echt 7 bis 8), das war schon im Standard so. Shas verliert mit der stärkeren Bindung einen Sitz (7 bis 8 statt 8 bis 9, echt 8 bis 11), weil die Traditionellen beim Likud bleiben. Ursache für UTJ noch nicht geprüft (Problemliste 136).
+
+Der eine Absturz (v630 Lauf 27). Likud 39 (2019), 34 (2023), dann drei vorgezogene Wahlen 2024 bis 2025 mit 19, 21 und 10 Sitzen. Netanyahu ist Chef, nicht gesperrt, keine Herausforderung. Am 17. März 2025 lehnt der Likud mit 21 Sitzen eine rechte Regierung mit Otzma und Tkuma, Shas, UTJ und Yachad, geduldet vom Jüdischen Heim, ab (Entscheidung B, wer gleich wieder sprengen würde, tritt nicht ein). An der Neuwahl im Oktober 2025 holt das Jüdische Heim 21, der Likud 10, danach treten Regev, Elkin und Danon aus. Zerlegung des Absturzes zwischen März und Oktober 2025 offen (Problemliste 137).
+
+Spur aller Herausforderungen mit einem früheren Chef als Bewerber (354, v630 und v631, Summe der Zustimmung im Mittel über die Gruppen, frueh_chef.py)
+
+| Lauf | Tag | Partei | Chef | früherer Chef | Treue als Person | Summe früherer Chef / Chef | Sieger | erste Runde % |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| v630 1 | 2023-11-06 | Likud | Katz | Netanyahu | +9,2 | 110,8 / 100,6 | Netanyahu | 55,3 / 44,7 |
+| v630 4 | 2020-10-05 | Likud | Katz | Netanyahu | +15,8 | 121,8 / 95,1 | Netanyahu | 30,8 / 20,5 |
+| v630 5 | 2020-12-07 | Likud | Katz | Netanyahu | +16,8 | 120,7 / 80,6 | Netanyahu | 17,1 / 16,5 |
+| v630 17 | 2020-11-09 | Likud | Sa'ar | Netanyahu | +17,0 | 120,5 / 99,1 | Netanyahu | 25,2 / 30,7 |
+| v630 32 | 2023-05-29 | Likud | Katz | Netanyahu | +18,1 | 126,3 / 93,2 | Netanyahu | 16,5 / 22,7 |
+| v630 33 | 2026-09-07 | Likud | Katz | Netanyahu | +12,6 | 116,7 / 92,0 | Netanyahu | 36,9 / 24,9 |
+| v630 35 | 2024-12-02 | Likud | Barkat | Netanyahu | +13,7 | 128,8 / 90,9 | Netanyahu | 51,1 / 26,6 |
+| v631 13 | 2022-08-22 | Likud | Danilovich | Netanyahu | +13,0 | 117,0 / 103,9 | Netanyahu | 42,7 / 34,4 |
+| v631 19 | 2021-02-08 | Likud | Katz | Netanyahu | +13,0 | 120,6 / 97,3 | Netanyahu | 15,0 / 20,5 |
+| v631 24 | 2022-01-10 | Likud | Katz | Netanyahu | +17,7 | 129,1 / 91,0 | Netanyahu | 34,5 / 18,6 |
+| v630 7 | 2025-08-04 | Yachad | Bedarf | Yishai | +0,0 | 78,1 / 78,9 | Yishai | 50,3 / 49,7 |
+| v630 13 | 2026-06-29 | Yachad | Neu | Yishai | +1,0 | 75,7 / 59,3 | Yishai | 56,0 / 44,0 |
+| v631 13 | 2026-03-02 | Yachad | Quereinsteiger | Yishai | +2,0 | 69,3 / 59,2 | Yishai | 54,2 / 45,8 |
+| v630 8 | 2020-06-22 | Awoda | Gantz | Ashkenazi | +0,0 | 77,4 / 84,3 | Gantz | 27,6 / 38,3 |
+| v630 8 | 2025-12-08 | Awoda | Herzog | Ashkenazi | +0,0 | 78,8 / 84,3 | Herzog | 34,1 / 37,7 |
+| v630 15 | 2024-02-12 | Partei Bennett | Feiglin | Bennett | −0,5 | 81,9 / 55,7 | Bennett | 60,7 / 39,3 |
+| v630 21 | 2026-02-09 | Partei Bennett | Quereinsteiger | Bennett | +0,1 | 79,5 / 56,2 | Bennett | 26,1 / 30,1 |
+| v631 19 | 2024-04-08 | Partei Bennett | Feiglin | Bennett | +0,1 | 75,6 / 51,9 | Bennett | 60,8 / 39,2 |
+| v630 31 | 2026-09-28 | Jüdisches Heim | Bedarf | Bennett | −0,2 | 73,0 / 79,2 | Chef | 46,4 / 53,6 |
+| v631 13 | 2020-11-16 | Jüdisches Heim | Shaked | Bennett | −0,6 | 81,3 / 76,8 | Bennett | 51,2 / 48,8 |
+
+Erste Runde mit mehr als zwei Bewerbern, darum Summen unter 100 %. Netanyahu kommt nach jeder Sperre mit Treue +9 bis +18 zurück und gewinnt in allen 10 Fällen. Bei früheren Chefs mit Treue um 30 ändert 354 nichts Messbares.
+
+Wohin der Likud je Milieu verliert, Startwahl bis 2022, Punkte der Stimmen im Land (v630/v631, milieu_empf.py). Traditionelle Likud +4,3, Kulanu −3,8, Links −2,2. Russischsprachige Likud −3,0, YB +1,4. Im Standard v590/v591 verliert der Likud bei den Traditionellen 2,2 Punkte (an Abspaltungen +1,9, Lager JH +1,0), beim Kandidaten gewinnt er dort 4,3 Punkte, vor allem von Kulanu.
+
+### 5b Befund zum Zielrahmen
+
+Likud erreicht, Absturz bis auf einen Lauf nach 2024 erreicht, Startwahl, Absurdes und feste Tests erreicht oder besser. Nicht erreicht sind die zwei größten Listen (48 bis 51 statt ab 62) und Blau-Weiß (an den Wahlen 20 statt ab 30), dazu das Band bei Startwert 0 (Haredim).
+
+Welche Mechanismen das nach Doc und Code verhindern, mit den Zahlen aus den Abschnitten oben.
+
+| Punkt | Mechanismus | Zahl |
+| --- | --- | --- |
+| zwei größte | Die Bindung hält die Wähler jeder Partei fest, auch die der kleinen. Sammeln geht nur über den Bonus für das Amt, und der wirkt nur, wo die Chance hoch und das Rennen knapp ist (176, 342) | mit β 2 Sammeln auf 60 / 53,5 / 48, aber Absurdes 3 rot und Meretz 1,8 % (2a). Auch ein doppelt so starkes Duell brächte rechnerisch nur rund 68 % statt 55 % für die zwei größten (2c) |
+| Blau-Weiß klein | Die Liste zählt mit der Bindung der besten Mitgliedspartei. Yesh Atid hat nach der Altersregel höchstens ein Viertel, die Arbeitspartei als Hauptpartei im Säkularen Zentrum die volle Obergrenze (FCC) | Gantz mit Yesh Atid 20, ohne Yesh Atid 6 (Nachtrag 2, Punkt 2) |
+| Blau-Weiß fehlt | gemeinsame Liste nur in gut der Hälfte der Wahlen, Zugeständnis beim Spitzenplatz (rot_spitze) und der verdeckte Wert der Beziehung | 93 von 173 Wahlen gemeinsam, 27 ohne Liste Gantz |
+| Band Haredim | UTJ wächst nicht, Shas verliert mit stärkerer Bindung die Traditionellen an den Likud | Mitte 13 bis 14 statt 16 bis 18 |
+
+### 5c Noch laufend
+
+FBV (v606/v607), 350 mit 0,25 auf dem Kandidaten (v632/v633), β 1,5 nur für Pragmatische (v620/v621), die Gegenläufe mit Startwert 100 und Faktor 1,33. Ergebnisse werden hier nachgetragen.
