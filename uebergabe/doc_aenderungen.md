@@ -3874,3 +3874,11 @@ Code. kern/waehler.py AMT_PRINZ_STD und AMT_KOMPR_STD 0,25, _AMT_CW immer gesetz
 356 gilt ab jetzt im Standard, Wortlaut wie in 356. Code kern/parteien.py KERN_MITGLIEDER ohne Schalter an, zum Messen aus mit KT_AUS=kern_mitglieder.
 
 Gleichheit. Lauf 0 des neuen Standards ohne Schalter ist bis auf die Rechenzeit gleich v634 Lauf 0 (Kandidat aus v47 mit Schaltern). test_richtung (Meretz 3,62 %) und test_land grün.
+
+## 361 Lagerbindung (Vorschlag, Folgeauftrag zu v47 Punkt 2, Normfrage von Pascal zum Test freigegeben, Schalter KT_AN=lagerbindung, KT_LAGER_ANTEIL, Wert S, nicht im Standard)
+
+Abschnitt Parteiidentifikation. Suchen „Zwei Parteien können in derselben Gruppe also beide hoch liegen, und so ergibt sich die Lagerbindung von selbst.“ Ersetzen „Im Nutzen zählt die Bindung zu einem Drittel an die Partei selbst und zu zwei Dritteln an die Partei desselben Lagers, an der die Gruppe am stärksten hängt (Lageranteil 2/3, S). Lager wie bei der Wahl des Regierungschefs, zum jeweiligen Zeitpunkt. Für die Partei mit der höchsten Bindung im Lager ändert sich nichts, jede andere Partei des Lagers, auch eine neue, bekommt den Lageranteil sofort, eine Partei eines anderen Lagers nichts. Wer das Lager wechselt, muss gegen die volle Bindung an. Die laufende Bilanz bleibt je Partei (ein Viertel auf das Ziel nach jeder Wahl). Eine gemeinsame Liste zählt mit ihrer besten Partei.“
+
+Warum. Das Doc sagt im Ablauf, die Bindung gelte vor allem dem Lager und wer wechsle, wechsle zuerst zu einer anderen Partei seines Lagers. Im Code hat jede Partei eine eigene Bindung, eine neue Partei startet bei 0, für einen Wähler der Arbeitspartei war Gantz so fremd wie der Likud (Bericht v47, 5e).
+
+Code. kern/modell.py LAGERBINDUNG, LAGER_ANTEIL, LAGER_P, lager_mix (im Nutzen je Flügel nach der Obergrenze, ebenso in der Aufteilung zwischen den Räten), kern/waehler.py _lager_p_setzen in amt_setzen (Lager je Partei aus den Lagern der Listen, ohne zwei Lager kein Lageranteil). Startbindung und Versatz am Wahltag je Stufe eigens geeicht (Daten in uebergabe/diag/lagerbindung_v48).
