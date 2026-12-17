@@ -62,6 +62,28 @@ Die Lücke liegt beim Groll. Das Doc kennt bei der Anklage nur Beliebtheit −10
 
 Frage FCH (gestellt 16:45, mit Nachtrag). Vorschlag, wer auf Freiheit und Ordnung klar liberal steht (−25 oder weniger, S), zählt gegen einen angeklagten Chef (ab der Ankündigung) als außerhalb seines Lagers, beim Abzug 178 und bei der Lagerregel 362. 2015 träfe das Gantz (−30), Lapid (−30), Herzog (−50) und Gal-On (−80), nicht Kahlon und Ya'alon (−20), nicht Lieberman (+60, Groll 42 aus den Startdaten) und nicht Sa'ar (+40). Gebaut als 364 hinter KT_AN=anklage_liberal, Messung v666/v667.
 
+### 1d Messung 364 zusammen mit 362 und 363 (v666 Startwert 0, v667 Startwert 100, s513, KT_AN=lager_sperre,anklage_liberal)
+
+| Punkt | Standard v660 / v661 | 362 v662 / v663 | 362+364 (mit 363) v666 / v667 | Ziel |
+| --- | --- | --- | --- | --- |
+| Likud Mitte 2019a / 2019b / 2020 / 2021 / 2022 (Startwert 0) | 33 / 30 / 29 / 31,5 / 31 | 34 / 31 / 32 / 32,5 / 32 | 33,5 / 31 / 31 / 31,5 / 32 | ab 29 |
+| Likud unter 12 (72 Läufe) | 1 | 3 | 0 | 0 |
+| zwei größte an den festen Tagen 2019a / 2019b / 2020 | 51 / 48 / 48 | 52 / 48 / 49 | 50 / 48 / 47 | ab 62 |
+| Blau-Weiß an den Wahlen | 20 in 92 von 172 | 19 in 87 von 167 | 17 in 82 von 168 | ab 30 |
+| Yesh Atid ohne Gantz | 8 in 80 | | 11 in 86 | |
+| Startwahl, Likud und Kulanu 2015 | 69 von 72, 23,81 / 7,63 | gleich | 69 von 72, 23,79 / 7,59 | |
+| nicht im Band | 11 / 11 | 11 / 14 | 14 / 12 (neu arabisch 2019a, Likud 2020 knapp unter 90 %, rechts 2026) | wie Standard |
+| Absurdes | ok | ok | ok | ok |
+
+| Partei an den Wahlen 2019 bis 2022 | Standard v660 / v661 | 362+364 v666 / v667 |
+| --- | --- | --- |
+| Partei Gantz | führt 63, anderes Lager 54, Lager des Likud 31, ohne 23 | führt 51, anderes Lager 81, Lager des Likud 10, ohne 26 |
+| Yisrael Beiteinu | Lager des Likud 149, führt 17 | Lager des Likud 156, führt 11 |
+| Partei Bennett | Lager des Likud 125, anderes 4 | Lager des Likud 121, anderes 7 |
+| wer das andere Lager führt | Gantz 63, Arbeitspartei 38, Yesh Atid 37 | Arbeitspartei 56, Gantz 51, Yesh Atid 38 |
+
+Befund. Mit 364 steht Gantz fast nie mehr im Lager des Likud (10 von 168 statt 31 von 171), und der Absturz des Likud verschwindet (0 von 72). Blau-Weiß wird aber kleiner (17 statt 20), weil die Arbeitspartei jetzt öfter das andere Lager führt und den Bonus für das Amt bekommt. Damit ist bestätigt, dass die Lagerzuordnung nicht der Hebel für Blau-Weiß ist. 362 und 364 bleiben Vorschläge hinter Schaltern (Fragen FCJ und FCH), weil das Band um 1 bis 3 Werte schlechter wird und Blau-Weiß sinkt. Für den Likud wären sie ein Gewinn.
+
 ## 2. Listenverhandlung von Gantz' Seite (Problemliste 138)
 
 ### 2a Woran die Liste scheitert (Standard v660, Spur des Ereignisses Listen, KT_SPUR_LISTE, gantz_liste2.py)
