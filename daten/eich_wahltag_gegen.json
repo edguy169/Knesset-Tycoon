@@ -1,13 +1,13 @@
 {
- "Likud": 0.133,
- "Zionistische Union": 0.0384,
+ "Likud": 0.0635,
+ "Zionistische Union": -0.0087,
  "Vereinte Liste": -0.5215,
- "Yesh Atid": -0.1717,
- "Kulanu": -0.0231,
- "Jüdisches Heim": -0.0079,
- "Shas": 0.0425,
- "Yisrael Beiteinu": 0.0032,
- "UTJ": 0.8597,
- "Meretz": -0.0513,
- "Yachad": 0.232
+ "Yesh Atid": -0.0608,
+ "Kulanu": 0.0396,
+ "Jüdisches Heim": 0.0556,
+ "Shas": 0.0549,
+ "Yisrael Beiteinu": 0.0797,
+ "UTJ": 0.9268,
+ "Meretz": -0.0339,
+ "Yachad": 0.2717
 }

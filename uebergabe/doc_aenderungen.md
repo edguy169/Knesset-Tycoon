@@ -3953,7 +3953,7 @@ Spur (Lauf mit PYTHONHASHSEED=0 nachgerechnet, gleiches Ergebnis). Am 4. Januar 
 
 Kein neuer Doc-Text. kern/modell.py BIND_ANT und bind_ant, der Faktor eines Anteils (pragmatisch, prinzipientreu, kompromisslos) ersetzt im Nutzen den Faktor 2,67 (358). Geeicht und gemessen mit Startbindung und Versatz am Wahltag je Satz (Bericht v51, 1c und 1d). Satz A (2,67 / 1,0 / 2,67, s520, v678/v679) und Satz B (1,5 / 1,5 / 4,0, s521, v680/v681) holen die Traditionellen in die Nähe der Quellen (Likud 49 bis 51 %), werfen aber den Likud aus dem Zielrahmen (Mitte unter 29, Abstürze 16 und 4 von 72). Nicht Standard, der Faktor bleibt 2,67 für alle.
 
-## 370 Bonus für das Amt nur für die Führenden der Lager (Vorschlag, Frage FCP, Folgeauftrag zu v50 Punkt 2, Schalter KT_AN=amt_fuehrende, nicht im Standard)
+## 370 Bonus für das Amt nur für die Führenden der Lager (Frage FCP und FCQ, von Pascal am 18. Dezember 2026 entschieden, Standard, Messschalter KT_AUS=amt_fuehrende)
 
 Abschnitt Wahlentscheidung, Wahl des Regierungschefs, zu 176 und 206. Ersetzen „Jede Partei, die für eine Gruppe in Frage kommt (Vorauswahl, Verhältnis zum Milieu mindestens 0), bekommt dort 1,18 mal ihre Chance mal die Knappheit des Rennens“ durch „Den Bonus bekommen nur die beiden Führenden der Lager (206), jeder dort, wo er in Frage kommt (Vorauswahl, Verhältnis zum Milieu mindestens 0), 1,18 mal die Knappheit des Rennens. Andere Listen eines Lagers bekommen keinen Bonus, ihre Wähler wissen, dass sie den Ministerpräsidenten nicht stellen“.
 
@@ -3998,3 +3998,7 @@ Abschnitt Neuheitsbonus (183). Ersetzen „Voll ab Bekanntheit 80“ mit Höchst
 Warum. Der Bonus wurde gegen die Bindung vor 358 geeicht. Seit die Bindung mal 2,67 zählt, verlieren neue Parteien gegen die alten. 355 (Bonus mal 2,67, FCB) auf neuem Standard v692/v693 bringt Gantz allein auf 20 bis 21 und Blau-Weiß auf 24, aber Likud unter 12 in 13 von 72 Läufen (Sa'ar, Bennett und andere neue Parteien ziehen mit). Mit 370 v694/v695 3 von 72 und Netanyahu gründet einmal neu. Der Zwischenwert 1,6 (v696/v697) bringt Gantz allein auf 14 bis 15 (echt 12 bis 15 nach der Gründung), Blau-Weiß 22, Likud 33/31/30/31/30 und 33/31/31/31/30, Likud unter 12 2 von 72 (Standard 1, beide 2026), Absurdes ok, Netanyahu nie. Mit 370 (v698/v699) Blau-Weiß 23, zwei größte 56,5, aber Likud unter 12 3 von 72 und zweite Wahl 2015 NEIN.
 
 Code. keiner, kern/waehler.py NEU_BONUS liest KT_NEU_BONUS.
+
+## 370 in den Standard (Folgeauftrag zu v52, Entscheidung FCQ)
+
+Kein neuer Doc-Text über 370 hinaus. kern/waehler.py AMT_NUR_FUEHR an, ausschalten nur zum Messen mit KT_AUS=amt_fuehrende. Versatz am Wahltag aus der Eichung für 370 (s522, daten/eich_wahltag_gegen.json), gemessen v682/v683 (Bericht v51 und v52).
