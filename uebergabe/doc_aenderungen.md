@@ -4136,3 +4136,23 @@ Neue Parteien der Wahl 2015 (Folgeauftrag zu v54, Punkt 1 a). Nur Kulanu und Yac
 Offen (Frage FCX im Bericht v55). Wörtlich genommen gilt die Regel auch für alte Parteien mit fünf bis neun Wahlen vor 2015 (Yisrael Beiteinu 0,76, Meretz 0,87, Shas 0,92). Der Code behandelt sie als voll.
 
 Code. kern/waehler.py WAHLEN_VOR_2015, wirkt über uebergabe/diag/eich_bindung.py (alter) in der Eichung.
+
+Nachtrag zu 380 (Nachtrag 1 zu Folgeauftrag zu v54, Pascal 19. Dezember 2026). FCW nein, keine neue Schwelle. Der Schalter bleibt aus und wird nicht gemessen. Stattdessen wird der Wert des Neuheitsbonus an den Ankern geeicht (Start der Partei Gantz 12 bis 15 Sitze, nach der ersten Rede 19 bis 24, erfundene Parteien 10 bis 20 % aus dem Stand).
+
+## 382 Gewicht der Positionen je Achse (Nachtrag 1 zu Folgeauftrag zu v54, Punkt 1 b, Entscheidung Pascal, Werte S, Schalter KT_POS_ACHSEN, im Gesamtlauf S=2.67)
+
+Abschnitt Wählermodell, Nutzen aus den Positionen. Anfügen „Das Gewicht jeder Achse ist Gewicht des Milieus mal Wichtigkeit der Achse mal Faktor der Achse. Der Faktor ist bei Sicherheit 2,67 (S), auf den übrigen Achsen 1. Er wirkt nur auf den Nutzen, nicht auf die Vorauswahl (Schmerzgrenze).“
+
+Warum. Die Selbsteinstufung links bis rechts, nach der die Flügel gebaut sind (378), misst in Israel vor allem Sicherheit. Das Gewicht der Positionen war nötig, damit die Mitte bei Sicherheit nicht am Likud klebt (377), auf allen Achsen zog es aber Wähler über Wirtschaft und Religion vom Likud weg (Bericht v54, Likud 22 bis 26). Nation nicht, weil die Zerlegung dort fast nichts zeigt (Likud gegen die Flügel der Traditionellen und die Mitte der Peripherie −0,03 bis −0,04).
+
+Zerlegung je Achse (uebergabe/diag/naehe_achsen55.py, Positionen mal 2,67 auf allen Achsen, Woche vor der ersten Wahl ab 2019, Läufe 0 und 1). Traditionelle Sozialer Flügel, Likud −2,2 bis −2,5, davon Sicherheit −1,2 bis −1,6, Wirtschaft −0,8 bis −0,9, Shas −1,0 bis −1,1. Nationaler Flügel, Likud −1,1 bis −1,3 (Sicherheit −0,8 bis −1,0), Kulanu −0,9. Mitte der Peripherie, Likud −1,4 bis −1,8 (Sicherheit −0,8 bis −1,2), Blau-Weiß −0,5. Den größten Teil trägt die Sicherheit, siehe 383.
+
+Code. kern/modell.py POS_ACHSE (Gewicht der Achse in _geometrie und im Schlüssel des Zwischenspeichers). 377 (KT_POS_FAKTOR) bleibt als Messgröße.
+
+## 383 Rechte Flügel liegen bei Sicherheit oberhalb der Mitte (Vorschlag zu Frage FCY, Datenkorrektur nach der Regel aus Nachtrag 2 zu v53, Schalter KT_AN=fluegel_lage_s, nur mit 378, nicht im Standard)
+
+Abschnitt Milieus, Flügel, Tabelle aus 378. Spalte Lage Sicherheit. Suchen „| Traditionelle | Nationaler Flügel | 0,59 | 0,52 | + | ganze Spanne (−20 bis +90) |“, ersetzen „| Traditionelle | Nationaler Flügel | 0,59 | 0,52 | + | 0,5 bis 0,95 (+35 bis +84) |“. Sozialer Flügel „0 bis 0,7“ durch „0,5 bis 0,95 (+35 bis +84)“. Säkulare Peripherie Hauptflügel (einziger) und Antiklerikale Rechte „ganze Spanne“ durch „0,5 bis 1,0 (+40 bis +80)“. Russischsprachige Hauptflügel „ganze Spanne (+5 bis +100)“ durch „0,37 bis 1,0 (+40 bis +100)“.
+
+Warum. Jeder Teil der Selbsteinstufung gehört genau einem Flügel (Nachtrag 2 zu v53). Die rechten Flügel stehen für rechts und Mitte-rechts, lagen aber bei Sicherheit über die ganze Spanne, ihre Pragmatischen damit links der eigenen Mitte (Traditionelle Nationaler Flügel +7,5, Sozialer Flügel −1, Mitte +2 bis +35). Anteile, Richtung und die übrigen Achsen bleiben. Bindung aus der Eichung wie jede Zelle.
+
+Code. kern/waehler.py LAGE_S_RECHTS.
