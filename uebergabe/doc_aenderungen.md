@@ -3986,3 +3986,15 @@ Warum. Bericht v51 und 368, Netanyahu wird am selben Tag verurteilt und begnadig
 Code. kern/personen.py, sperre merkt sich bei Grund Verurteilung die Partei des Chefs (vorsitz_sperre), begnadigung ruft _gnade_rueckkehr. Dort wird der amtierende Chef abgelöst (Groll wie oben), der Begnadigte wird Chef, chef_wechsel übernimmt Amt und Folgen. Die Treue kommt über den Eintrag des früheren Chefs (treue_alt, 337) zurück, weil er nicht abgewählt wurde.
 
 Messung v690/v691 (s526, Standard mit 371) gegen v686/v687. In 7 von 36 Läufen (Startwert 0) weicht der Verlauf ab, alle erst ab einer Begnadigung nach Urteil, etwa Lauf 28 (Ben-Gvir am 15. Dezember 2025 verurteilt und begnadigt, bleibt Chef von Otzma, im Standard folgt Marzel) und Lauf 29 (Bennett im März 2025). Zielrahmen gleich, Likud 33/31/31/32/30,5 und 34/31/31/32/30,5, Likud unter 12 1 von 72 (2026, wie Standard), zwei größte 51,5/47/47, nicht im Band 13/13, Startwahl unverändert, Netanyahu verliert und geht nie. Bleibt im Standard.
+
+## Messung Start der Partei Gantz (Folgeauftrag zu v51, Punkt 1, kein neuer Doc-Text)
+
+Werkzeuge gantz_start.py (je Lauf Gründung, Umfragen allein, gemeinsame Liste, erste Wahl), gantz_umfeld.py, gantz_probe.py (Zerlegung 5 Wochen nach der Gründung, Sitze ohne Messfehler und Hürde mit einzelnen Teilen ab- oder umgeschaltet). Ergebnis Standard v690/v691. Gründung 3,2 Monate vor der Wahl, Liste nach 1,8 Monaten (echt 3,4 und 1,8). Gantz allein in den Umfragen Mitte 9 bis 10, Spitze 13 (echt 12 bis 15, nach der ersten Rede 19 bis 24). Liste mit Yesh Atid in den ersten 5 Wochen 18 (echt 35 bis 36). Zerlegung (24 Läufe), Gantz 9,8, ohne Neuheitsbonus 5,5, mit Bonus mal 2,67 16,9, ohne Bonus für das Amt 9,3, ohne Teilung 11,1. Liste mit Yesh Atid 15,7 gegen 9,8 und 7,2 getrennt. Bekanntheit 90 und Ansehen 68 bei der Gründung passen zu den Quellen (Gantz nach der ersten Rede gleichauf mit Netanyahu als geeigneter Ministerpräsident). Keine Datenkorrektur, kein Fehler im Code.
+
+## 372 Neuheitsbonus 1,6 statt 1,0 (Vorschlag, Frage FCR, Messgröße KT_NEU_BONUS=1.6, nicht im Standard)
+
+Abschnitt Neuheitsbonus (183). Ersetzen „Voll ab Bekanntheit 80“ mit Höchstwert 1,0 durch Höchstwert 1,6 (S). Gilt für alle neuen Parteien.
+
+Warum. Der Bonus wurde gegen die Bindung vor 358 geeicht. Seit die Bindung mal 2,67 zählt, verlieren neue Parteien gegen die alten. 355 (Bonus mal 2,67, FCB) auf neuem Standard v692/v693 bringt Gantz allein auf 20 bis 21 und Blau-Weiß auf 24, aber Likud unter 12 in 13 von 72 Läufen (Sa'ar, Bennett und andere neue Parteien ziehen mit). Mit 370 v694/v695 3 von 72 und Netanyahu gründet einmal neu. Der Zwischenwert 1,6 (v696/v697) bringt Gantz allein auf 14 bis 15 (echt 12 bis 15 nach der Gründung), Blau-Weiß 22, Likud 33/31/30/31/30 und 33/31/31/31/30, Likud unter 12 2 von 72 (Standard 1, beide 2026), Absurdes ok, Netanyahu nie. Mit 370 (v698/v699) Blau-Weiß 23, zwei größte 56,5, aber Likud unter 12 3 von 72 und zweite Wahl 2015 NEIN.
+
+Code. keiner, kern/waehler.py NEU_BONUS liest KT_NEU_BONUS.
