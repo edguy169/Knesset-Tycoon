@@ -75,6 +75,19 @@ Gebaut als drei Faktoren je Anteil (pragmatisch, prinzipientreu, kompromisslos) 
 
 ### 1d Messung
 
-SATZTABELLE
+| Punkt | Standard v672/v673 | A v678/v679 | B v680/v681 | Ziel |
+| --- | --- | --- | --- | --- |
+| Likud Mitte 2019a / 2019b / 2020 / 2021 / 2022 (Startwert 0) | 33,5 / 30 / 31 / 30,5 / 30,5 | 28 / 27 / 27 / 27,5 / 25 | 30 / 28 / 27,5 / 29 / 27 | ab 29 |
+| Likud Mitte (Startwert 100) | 33 / 30,5 / 31 / 31,5 / 30,5 | 27,5 / 26,5 / 25,5 / 26 / 25 | 29 / 28 / 27 / 27 / 26,5 | ab 29 |
+| Likud unter 12 (72 Läufe) | 1 | 16 | 4 | 0 |
+| Netanyahu verliert oder geht | nie | 1 Lauf | nie | nie |
+| zwei größte an den festen Tagen 2019a / 2019b / 2020 | 50 / 48 / 46 | 46 / 42 / 42 | 47 / 43,5 / 43 | ab 62 |
+| Blau-Weiß an den Wahlen (gemeinsame Liste) | 18 in 99 von 175 | 21 in 100 von 165 | 21 in 96 von 169 | ab 30 |
+| Traditionelle Blau-Weiß / Likud | 4,7 / 61,5 | 9,8 / 49,0 | 10,1 / 51,2 | echt 22 bis 39 / 47 bis 55 |
+| Säkulare Peripherie Blau-Weiß / Likud | 5,5 / 42,9 | 13,6 / 37,4 | 12,3 / 38,8 | |
+| Startwahl Likud / Kulanu 2015, Block 60 bis 62 | 23,81 / 7,63, 69 von 72 | 24,09 / 7,68, 64 von 72 | 23,90 / 7,64, 71 von 72 | 23,76 / 7,61 |
+| Startwahl, jede Liste auf einen Sitz | 66 von 72 | 59 von 72 | 64 von 72 | wie Standard |
+| Absurdes | ok | Wahl bis Mitte 2018 bei Block ab 61 zu oft, Netanyahu geht 1 | Wahl bis Mitte 2018 zu oft, Regierung ohne Likud 2 und 2 | ok |
+| nicht im Band | 11 / 12 | 8 / 11 | 11 / 10 | wie Standard |
 
-BEFUND1D
+Befund. Beide Sätze holen die Traditionellen in die Nähe der Quellen (Likud 49 bis 51 wie echt 47 bis 55), Blau-Weiß steigt auf 21. Aber beide werfen den Likud aus dem Rahmen (Mitte unter 29, Abstürze 16 und 4) und machen die Startjahre schlechter (frühe Neuwahl bei knapper Mehrheit). Blau-Weiß bleibt bei den Traditionellen mit 10 % weit unter echt, die frei werdenden Wähler gehen auch zur Arbeitspartei, zu Kulanu und nach rechts. Damit schafft die Eichung der Bindung allein beides nicht zugleich, weiter nach Punkt 2. Nicht Standard.
