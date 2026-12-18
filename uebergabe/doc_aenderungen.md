@@ -4108,3 +4108,21 @@ Ultraorthodoxe. Die Spanne auf der Sicherheit (+10 bis +90) liegt ganz rechts de
 Bindung. Neue und geänderte Zellen aus der Eichung wie jede Zelle. Die Falken zählen in der Eichung nicht mehr als Gegenflügel (173), sie bekommen eine Hauptpartei je Zelle nach Nähe, in der Probe der Likud (1,0 in allen drei Zellen), wie Tel Aviv 2015 und 2019 (Likud 18 und 19 %) erwarten lässt. test_richtung grün (Probe mit Positionen mal 2,67 und Paket, Falken Likud 79 %, Meretz ohne Ausgangswert 3,89 %).
 
 Code. kern/waehler.py FLUEGEL_QUELLEN, QUELLEN_SETZEN, Mitte der Peripherie 0,34. uebergabe/diag/eich_bindung.py Falken ohne Gegenflügelregel.
+
+## 379 Religion der Partei Gantz gegen Quellen geprüft (Folgeauftrag zu v54, Punkt 2, FCV, keine Änderung)
+
+Geprüft wird Religion −40 (Startdaten Personen 2015, Benny Gantz, seit 265). Quellen. Programm von Blau-Weiß 2019 (Times of Israel, JPost, Israel Hayom), Verkehr am Schabbat in säkularen Gemeinden nach Entscheidung der Gemeinde, Lebenspartnerschaft auch für gleichgeschlechtliche Paare statt Zivilehe, Wehrpflicht und Kernlehrplan für Ultraorthodoxe, Reform der Kaschrut. Laut Stern (Yesh Atid in Blau-Weiß) Lebenspartnerschaft, keine Zivilehe. Wähler von Blau-Weiß im Januar 2020 zu 69,5 % säkular und zu 23 % traditionell nicht religiös (Israeli Voice Index des IDI, ausgewertet von Hiddush). 96 % der Wähler von Blau-Weiß wollten eine Regierung ohne die ultraorthodoxen Parteien (Hiddush, November 2019).
+
+Einordnung auf der Skala im Doc. Awoda −60 und Yesh Atid −65 haben die Zivilehe im Programm, Kulanu −10 hält den Status quo, Likud +20 erhält ihn. Blau-Weiß ändert den Status quo in drei Punkten, ohne Zivilehe und ohne Trennung von Religion und Staat, also zwischen Kulanu und Yesh Atid. −40 liegt dort, 134 hatte mit denselben Quellen −50 vorgeschlagen. Keine Quelle spricht für einen religiöseren Wert.
+
+Gegenprobe im Modell (Stand H, 378 mit Paket und Positionen mal 2,67, v734 und v735, erste Wahl ab 2019). Von den Sitzen der Liste Gantz kommen etwa 19 % aus den Traditionellen (4,8 von gut 25 Sitzen aus den vier gemessenen Milieus), echt etwa 23 % traditionell nicht religiös. Die Zusammensetzung trifft, zu klein ist Blau-Weiß insgesamt (23 statt 35 Sitze). Dass die Kompromisslosen der Traditionellen Gantz aus der Vorauswahl werfen, folgt aus ihrer Lage (+27 und mehr gegen −40) und passt zu den 7,5 % der Wähler von Blau-Weiß, die sich religiöser als traditionell nicht religiös einstufen.
+
+Ergebnis. Keine Änderung, kein Schalter.
+
+## 380 Neuheitsbonus endet über dem Anker (Vorschlag zu Frage FCW, Folgeauftrag zu v54 Punkt 4, Schalter KT_AN=neu_deckel, Grenze S KT_NEU_DECKEL 0,20, nicht im Standard)
+
+Abschnitt Neuheitsbonus. Anfügen „Liegt eine neue Partei, die allein auf ihrer Liste steht, in der Umfrage über 20 % (oberer Rand des Ankers aus dem Stand), endet ihr Neuheitsbonus auf einmal. Was sie danach hält, sind Bindung, Positionen und Spitze.“
+
+Warum. Abstürze des Likud mit dem Paket (375 mit 364, Neuheitsbonus 2,67, v722 und v723). Alle 5 Läufe mit Likud unter 12 Sitzen liegen 2024 bis 2026, nach Sperre oder Abgang von Netanyahu und einem Chefwechsel. In 4 davon wächst eine erfundene neue Partei (Gründer aus dem Spiel) mit vollem Bonus von etwa 17 % beim Start auf 22 bis 28 Sitze und nimmt 55 bis 66 % der Traditionellen, in den Umfragen bis 47 Sitze (Lauf 20, Partei 109, Ausgangswert 2,6 beim Start). Erfundene Listen ab 15 Sitzen an Wahlen ab 2019, mit Paket 9 von 348, ohne Paket 0 von 398. Gantz allein liegt mit dem Paket in 50 von 67 Läufen irgendwann über 24 Sitzen (Mitte etwa 29), Anker im Doc 19 bis 24 nach der ersten Rede. Echtes Vorbild für einen tiefen Fall des Likud nach einer neuen Partei ist 2006 (Kadima, Likud 12).
+
+Code. kern/spiel.py NEU_DECKEL nach ausgangswert_zeit, Spur neu_deckel_log. tests/verlauf/lauf.py schreibt sie mit.
