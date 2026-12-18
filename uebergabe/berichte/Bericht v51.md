@@ -138,3 +138,18 @@ Doc (Wahl des Regierungschefs). Wähler stärken im eigenen Lager die Partei, di
 | nicht im Band | 11 / 12 | 12 / 12 | wie Standard |
 
 Befund 370. Beide Großen wachsen, Blau-Weiß auf 21 (die Arbeitspartei fällt von 16 auf 11), der Likud auf 34, die zwei größten an den Wahlen auf 54. Der Likud bleibt im Rahmen. Blau-Weiß bleibt unter 30, weil die Traditionellen nicht folgen (7,5 %). Kleine Verschlechterung bei Absurdes (zweite Wahl 2015 in 2 von 4 knappen Startwahlen in v682).
+
+### 2c 370 zusammen mit Satz A (s523, v684/v685, Startbindung und Versatz am Wahltag geeicht)
+
+| Punkt | 370 allein v682/v683 | 370 und A v684/v685 |
+| --- | --- | --- |
+| Likud Mitte 2019a / 2019b / 2020 / 2021 / 2022 (Startwert 0 / 100) | 34 / 31 / 32 / 33 / 32, 35 / 32 / 33 / 33,5 / 32,5 | 30,5 / 29 / 29 / 29 / 29, 31 / 28,5 / 29 / 29 / 29 |
+| Likud unter 12 | 1 | 2 |
+| Netanyahu verlässt den Likud | nie | 2 Läufe |
+| zwei größte 2019a / 2019b / 2020 | 55 / 47,5 / 51 | 47 / 44 / 44 |
+| Blau-Weiß an den Wahlen | 21 | 19 |
+| Traditionelle Blau-Weiß / Likud | 7,5 / 63,0 | 7,1 / 53,5 |
+| nicht im Band | 12 / 12 | 8 / 6 |
+| Startwahl jede Liste auf einen Sitz | 70 von 72 | 63 von 72, frühe Neuwahl bei Block ab 61 zu oft |
+
+Befund. Mit der schwächeren Bindung der Prinzipientreuen fällt der Likud an die Grenze 29, Blau-Weiß gewinnt nichts dazu. Verworfen.
