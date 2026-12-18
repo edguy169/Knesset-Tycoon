@@ -4002,3 +4002,15 @@ Code. keiner, kern/waehler.py NEU_BONUS liest KT_NEU_BONUS.
 ## 370 in den Standard (Folgeauftrag zu v52, Entscheidung FCQ)
 
 Kein neuer Doc-Text über 370 hinaus. kern/waehler.py AMT_NUR_FUEHR an, ausschalten nur zum Messen mit KT_AUS=amt_fuehrende. Versatz am Wahltag aus der Eichung für 370 (s522, daten/eich_wahltag_gegen.json), gemessen v682/v683 (Bericht v51 und v52).
+
+## Bonus für das Amt 2,0 und 2,67, Startwahl kippt (Folgeauftrag zu v52, Punkt 1, Messung, kein neuer Doc-Text)
+
+Eichung je Variante (eich_bf.sh, Startbindung und Ausgangswerte, 8 Runden Versatz am Wahltag). Mit Bonus 2,67 (s527) und 2,0 (s530) findet die Eichung keinen festen Punkt. Von Runde zu Runde kippt die Startwahl zwischen zwei Bildern, in allen 36 Läufen einer Runde gleich. Bild 1 Likud 28 bis 31, ZU 25 bis 26, Kulanu 1 bis 3, Meretz 0,5 bis 1,2 %. Bild 2 Kulanu 20 bis 26, ZU 5 bis 9, Likud 10 bis 21 %. Ursache (Spur amt2015b, Lauf 0). Die Führenden der Lager werden aus der Wahlabsicht ohne den Bonus bestimmt (170), das zweite Lager führt die stärkste Liste außerhalb der Koalition (206). Ohne Bonus liegen dort ZU und Kulanu fast gleich (Bonus 1,0 mit 370 ZU 17, Kulanu 13 Sitze, Bonus 1,6 15 zu 15, ohne 370 20 zu 12), echt standen in den Umfragen Anfang 2015 ZU bei 22 bis 24 und Kulanu bei 8 bis 10. Mit großem Bonus braucht Kulanu für 7,6 % viel Versatz, überholt die ZU in der Wahlabsicht ohne Bonus, führt das zweite Lager und zieht den Bonus an sich. Mit Bonus 1,6 (s531) kommt die Eichung nahe an 2015 (Likud 23,85, Kulanu 6,84, Meretz 4,14 %), kippt aber in Runde 4 einmal.
+
+## 373 Bewerber zum Start gelten bis zur Startwahl (Vorschlag, Frage FCS, Schalter KT_AN=amt_start_fest, nicht im Standard)
+
+Abschnitt Wahlentscheidung, Wahl des Regierungschefs. Ergänzen „Bis zur Startwahl 2015 gelten die Führenden der Lager, die Chancen und die Knappheit zum Start (aus dem echten Ergebnis 2015, mit dem geeicht ist), wie bei der Chance zu regieren (293)“.
+
+Warum. Siehe oben. Mit dem Schalter kippt die Startwahl bei Bonus 2,0 nicht mehr (Probe Lauf 0, Kulanu mit Versatz +0,3 bleibt bei 7,1 %, ohne Schalter 21,6 %). Nach der Startwahl gilt alles wie bisher, ein Herausforderer kann also aufsteigen.
+
+Code. kern/spiel.py AMT_START_FEST, in umfrage vor amt_setzen.

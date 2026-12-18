@@ -72,6 +72,7 @@ def _lager_neu(s):
 
 INSTITUTE = 3
 
+AMT_START_FEST = "amt_start_fest" in (os.environ.get("KT_AN") or "").split(",")   # 373
 def umfrage(s, befragte=500):
     """Öffentliche Umfrage alle 4 Wochen (Umfragen), Messfehler 1,4 mal Stichprobenfehler."""
     listen = getattr(s, "listen", None)
@@ -153,7 +154,11 @@ def umfrage(s, befragte=500):
         s.umfragen_aufrichtig = (getattr(s, "umfragen_aufrichtig", []) + [_s0])[-3:]
         schnitt = {L: sum(u.get(L, 0) for u in s.umfragen_aufrichtig) / len(s.umfragen_aufrichtig) for L in ls_}
     waehler.AMT_KOAL[:] = koalition.amt_koalition(s)   # 203, wer mit einem der beiden Führenden regiert
-    waehler.amt_setzen(schnitt, ls_)
+    # 373 (Vorschlag, Frage FCS, Folgeauftrag zu v52, Schalter KT_AN=amt_start_fest). Bis zur Startwahl gelten die Bewerber, Lager und
+    # die Knappheit zum Start (aus dem echten Ergebnis 2015, wie bei der Eichung), wie die Chance zu regieren (293). Ab Bonus 2 überholt
+    # Kulanu in der Wahlabsicht ohne Bonus sonst die Zionistische Union und führt im Wahlkampf 2015 das zweite Lager (Kulanu 20 %)
+    if AMT_START_FEST and getattr(s, "wahlen_gezaehlt", 0) < 1: pass
+    else: waehler.amt_setzen(schnitt, ls_)
     # 293 (R3). Chance zu regieren aus der Sondierung mit den Sitzen der Umfrage. Für die Rechenzeit nicht bei jeder Umfrage, im
     # Wahlkampf alle 4 Wochen und zur letzten Umfrage vor der Wahl. FAJ (Folgeauftrag zu v35, Entscheidung 6) außerhalb des Wahlkampfs
     # gar nicht mehr, die Chance wirkt nur im Wahlkampf (waehler.setze, AMT_AKTIV), vorher alle 26 Wochen ohne Wirkung
