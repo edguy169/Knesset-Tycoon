@@ -4026,3 +4026,11 @@ Abschnitt Wahlentscheidung, Wahl des Regierungschefs, Stärke des Bonus. Ergänz
 Warum. Mit 2,67 schon zum Start kippt die Startwahl (ohne 373) und test_richtung wird rot (Meretz ohne Ausgangswert 1,55 %). Ab der Startwahl wirkt der Bonus im Verhältnis zur Bindung wie vor 358.
 
 Code. kern/spiel.py AMT_BETA_NACH, nach dem Zählen der ersten Wahl. kern/waehler.py AMT_BETA_START, jedes Spiel beginnt mit dem Wert des Starts.
+
+## 375 Stärke des Bonus für das Amt nach der Abstimmung über den Amtsinhaber (Vorschlag, Frage FCU, Folgeauftrag zu v53 Punkt 1, Schalter KT_AN=amt_abstimmung, Werte S KT_AMT_REF_UNTEN 0,2, KT_AMT_REF_OBEN 0,6, KT_AMT_REF_MAX 2,67, nicht im Standard)
+
+Abschnitt Wahlentscheidung, Wahl des Regierungschefs, Stärke des Bonus. Ergänzen „Die Stärke des Bonus hängt davon ab, wie sehr die Wahl eine Abstimmung über den amtierenden Ministerpräsidenten ist. Maß ist der Anteil der Sitze in der Wahlabsicht ohne Bonus, den die übrigen jüdischen Listen halten, deren Spitze eine Koalitionssperre gegen ihn hat (Groll ab 60, 362). Die Liste des Ministerpräsidenten und die arabischen Listen zählen nicht mit. Bis 20 % gilt 1,0, ab 60 % 2,67, dazwischen gerade (S)“.
+
+Warum. Entscheidung Pascal zu FCT. 2015 waren fast alle Parteien für eine Koalition mit Netanyahu offen, 2019 bis 2020 war die Wahl eine Abstimmung über ihn. Bezugsgröße echt (Sitze der Wahl, ohne Likud und arabische Listen), 2015 Meretz 5 von 77 (6 %), April 2019 Blau-Weiß, Arbeitspartei und Meretz 45 von 75 (60 %), September 2019 mit Yisrael Beiteinu 52 von 75 (69 %), 2020 47 von 69 (68 %). Die arabischen Listen zählen nicht, weil sie mit keinem jüdischen Ministerpräsidenten regieren, ihre Haltung zählt sonst schon 2015 als Abstimmung. Klientelparteien zählen wie jede jüdische Liste, sie sperren nicht und senken den Anteil, wie echt.
+
+Code. kern/waehler.py amt_abstimmung, am Anfang von amt_setzen (jede Umfrage und die Eichung zum Start). AMT_REF_STAND und s.amt_ref_wahl (je Knessetwahl) nur zur Messung.

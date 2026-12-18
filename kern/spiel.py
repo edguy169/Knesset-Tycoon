@@ -298,6 +298,7 @@ def _nach_wahl(s, anteile):
     politiker.perioden_zaehlen(s)   # 154 (BJ) vor dem neuen Datum der letzten Wahl
     politiker.chef_nach_wahl(s, s.zufall)   # v338 (Lücke 41)
     s.wahlen_gezaehlt = getattr(s, "wahlen_gezaehlt", 0) + 1
+    if waehler.AMT_REF: s.__dict__.setdefault("amt_ref_wahl", []).append([s.datum.isoformat(), dict(waehler.AMT_REF_STAND)])   # 375, nur Messung
     politiker.sitz_binden(s)   # Entscheidung R (Folgeauftrag zu v13), wer mit seiner Partei Sitze gewonnen hat, ist bis zur nächsten Wahl gebunden
     if s.wahlen_gezaehlt == 1: _zehut(s)   # v338 (Lücke 82) Zehut besteht ab Start und kann ab der nächsten Wahl antreten
     # 374 (Vorschlag, Frage FCT, Folgeauftrag zu v52, Messgröße KT_AMT_BETA_NACH, nicht im Standard). Der Bonus für das Amt bekommt ab der

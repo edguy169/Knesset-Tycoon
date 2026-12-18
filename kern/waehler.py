@@ -493,6 +493,34 @@ def _lager_nach_position(p):
         except Exception: c = -1
     if p != "__probe__": _LAGER_POS[p] = c
     return c
+# 375 (Vorschlag, Frage FCU, Folgeauftrag zu v53, Punkt 1, Schalter KT_AN=amt_abstimmung, Werte S). Die Stärke des Bonus für das Amt hängt
+# davon ab, wie sehr die Wahl eine Abstimmung über den amtierenden Ministerpräsidenten ist. Maß ist der Anteil der Sitze (Wahlabsicht ohne
+# Bonus, wie bei den Führenden) der übrigen jüdischen Listen, deren Spitze eine Koalitionssperre gegen ihn hat (koal_sperre, Groll ab 60,
+# mit 364 auch liberal gegen einen Angeklagten). Die Liste des Ministerpräsidenten zählt nicht mit, die arabischen Listen (Zielmilieu nur
+# Arabische Bürger) auch nicht, sie regieren mit keinem jüdischen Ministerpräsidenten, ihre Haltung sagt nichts über die Abstimmung über ihn.
+# Klientelparteien zählen wie alle, sperren sie nicht, senken sie den Anteil. Bis AMT_REF_UNTEN gilt AMT_BETA (1,0), ab AMT_REF_OBEN
+# AMT_REF_MAX (2,67), dazwischen gerade. Echt 2015 Meretz 5 von 77 Sitzen (6 %), April 2019 Blau-Weiß, Arbeitspartei, Meretz 45 von 75
+# (60 %), September 2019 mit Yisrael Beiteinu 52 von 75 (69 %), 2020 47 von 69 (68 %)
+AMT_REF = "amt_abstimmung" in (os.environ.get("KT_AN") or "").split(",")
+AMT_REF_UNTEN = float(os.environ.get("KT_AMT_REF_UNTEN") or 0.2); AMT_REF_OBEN = float(os.environ.get("KT_AMT_REF_OBEN") or 0.6)
+AMT_REF_MAX = float(os.environ.get("KT_AMT_REF_MAX") or 2.67)
+AMT_REF_STAND = {}   # letzter Stand, Anteil, Stärke, sperrende Listen (nur Messung)
+def amt_abstimmung(sitze, listen):
+    """375. Stärke des Bonus für das Amt aus dem Anteil der sperrenden Sitze, setzt AMT_BETA."""
+    global AMT_BETA
+    kol = list(AMT_KOAL); mp = kol[0] if kol else "Likud"
+    L_mp = next((L for L in sitze if mp in (listen.get(L) or [L])), None)
+    num = den = 0.0; sperr = []
+    for L, k in sitze.items():
+        ps = listen.get(L) or [L]
+        if L == L_mp or not ps or k <= 0: continue
+        if all(_mm.ZIELMILIEUS.get(q) == ["Arabische Bürger"] for q in ps): continue
+        den += k
+        if any(koal_sperre(q, mp) for q in ps): num += k; sperr.append(L)
+    a = num / den if den > 0 else 0.0
+    t = min(1.0, max(0.0, (a - AMT_REF_UNTEN) / max(1e-9, AMT_REF_OBEN - AMT_REF_UNTEN)))
+    AMT_BETA = AMT_BETA_START + (AMT_REF_MAX - AMT_BETA_START) * t
+    AMT_REF_STAND.clear(); AMT_REF_STAND.update(anteil=round(a, 3), beta=round(AMT_BETA, 3), sperren=sperr, mp=mp)
 def amt_setzen(sitze, listen=None):
     """Chance auf das Amt je Liste. Folgeauftrag zu v9, Punkt 7 (freigegeben von Pascal): der Bonus geht an die beiden Lager, die den
     Ministerpräsidenten stellen können. Lager A sammelt sich um die stärkste Liste, Lager B um die stärkste Liste, die ihr fern
@@ -504,6 +532,7 @@ def amt_setzen(sitze, listen=None):
     der Lager (342), 4 mal a mal (1 minus a), a ist der Anteil der stärksten Liste von Lager A an den Quadraten der Sitze der beiden
     Kandidaten. KT_AUS=amt_lager rechnet wie vorher."""
     listen = listen or LISTEN
+    if AMT_REF: amt_abstimmung(sitze, listen)   # 375
     AMT_LISTEN.clear(); AMT_LISTEN.update({L: list(ps) for L, ps in listen.items()})   # nur gemerkt, für die Schätzung der Parteien (Frage DE)
     top = [(k, L) for L, k in sitze.items() if L in listen and listen[L] and k > 0]
     q = sum(k * k for k, L in top)
