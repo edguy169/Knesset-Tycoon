@@ -200,6 +200,28 @@ if ZEHUT_FL:
 FLUEGEL_MITTE = "fluegel_mitte" in (os.environ.get("KT_AN") or "").split(",")
 MITTE_DEF = {"Traditionelle": dict(anteil=0.14, aus={"Nationaler Flügel": 0.07, "Tauben": 0.07}, vorbild="Nationaler Flügel", teil_S=[0.2, 0.5]),
              "Säkulare Peripherie": dict(anteil=0.15, aus={"einziger": 0.15}, vorbild="einziger", teil_S=[0.0, 0.5])}
+# 378 (Nachtrag 2 zu Folgeauftrag zu v53, Entscheidung Pascal, Datenkorrektur nach 65 und 74, Werte S mit Quelle, Schalter
+# KT_AN=fluegel_quellen, ersetzt 376). Flügel in beide Richtungen nach der Selbsteinstufung (IDI 1/2019), ohne doppelte Flügel, vorhandene
+# Flügel werden angepasst. Säkulare nach Abzug der Russischsprachigen (rechts und Mitte-rechts 80 %, ToI 2015 62 %, Khanin 75 bis 80 %)
+# auf Säkulares Zentrum und Säkulare Peripherie, die rechte Seite im Säkularen Zentrum nach Tel Aviv (April 2019 Likud 19, Zehut 2,
+# rechte Listen zusammen etwa 25 %, 2015 Likud 18 %). Säkulares Zentrum Friedenslager 0,45 (links und Mitte-links), Liberale Mitte 0,30
+# (Mitte), Falken 0,25 (Mitte-rechts und rechts, eigener Flügel statt Gegenflügel, Hauptpartei aus der Eichung). Säkulare Peripherie
+# Tauben 0,15, Mitte 0,34, rechte Flügel zusammen 0,51. Traditionelle wie 376. Nationalreligiöse Moderate 0,11 (Mitte, IDI Religiöse 11 %),
+# Hauptströmung 0,77
+FLUEGEL_QUELLEN = "fluegel_quellen" in (os.environ.get("KT_AN") or "").split(",")
+if FLUEGEL_QUELLEN:
+    FLUEGEL_MITTE = True
+    MITTE_DEF = {"Traditionelle": MITTE_DEF["Traditionelle"],
+                 "Säkulare Peripherie": dict(anteil=0.34, aus={"einziger": 0.34}, vorbild="einziger", teil_S=[0.0, 0.5])}
+QUELLEN_SETZEN = {"Säkulares Zentrum": {"Friedenslager": 0.45, "Liberale Mitte": 0.30, "Falken": 0.25},
+                  "Nationalreligiöse": {"Hauptströmung": 0.77, "Moderate": 0.11}}
+if FLUEGEL_QUELLEN:
+    import copy as _cp7
+    for _m, _d in QUELLEN_SETZEN.items():
+        _alt = _cp7.deepcopy(E["A"].get("fluegel/" + _m) or D0["fluegel"][_m])
+        for _f in _alt:
+            if _f["name"] in _d: _f["anteil"] = _d[_f["name"]]
+        E["A"]["fluegel/" + _m] = _alt
 if FLUEGEL_MITTE:
     import copy as _cp6
     for _m, _d in MITTE_DEF.items():
