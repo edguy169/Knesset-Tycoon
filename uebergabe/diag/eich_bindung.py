@@ -49,6 +49,7 @@ def verteilen(werte):
         # 173, ein Gegenflügel (letzter Flügel des Entwurfs) ändert die Verteilung auf die alten Flügel nicht. Das Mittel, an dem die
         # Nähe gemessen wird, bleibt das der alten Flügel, die alten Zellen und ihre Prüfung bleiben damit gleich
         neu_f = nf - 1 if (W.FLUEGEL_GEGEN and m in GEGEN) else None
+        if neu_f is not None and getattr(W, "FLUEGEL_MITTE", False) and D["fluegel"][m][neu_f]["name"] == "Mitte": neu_f -= 1   # 376, der Flügel Mitte ist kein Gegenflügel, die Regel bleibt beim Flügel davor wie bisher
         if neu_f is not None:
             gf = gf.copy(); gf[:, neu_f] = 0.0; gf = gf / gf.sum(1, keepdims=True)
         for p in W.KAND[m]:

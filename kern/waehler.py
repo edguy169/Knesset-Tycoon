@@ -182,6 +182,29 @@ if ZEHUT_FL:
         for _f in _alt: _f["anteil"] = _f["anteil"] * (1.0 - _x)
         E["A"]["fluegel/" + _m] = _alt + [{"name": "Nationalliberale", "anteil": _x, "richtung": {"W": 1, "R": -1, "S": 1, "F": -1, "N": 1},
             "bereich": {"W": [60.0, 100.0], "R": [-60.0, -20.0], "S": [70.0, 100.0], "F": [-70.0, -30.0], "N": [70.0, 100.0]}}]
+# 376 (Nachtrag 1 zu Folgeauftrag zu v53, Entscheidung Pascal, Datenkorrektur nach vorhandenen Regeln 65 und 74, Werte S mit Quelle,
+# Schalter KT_AN=fluegel_mitte). Flügel Mitte, wo die Quellen eine Mitte zeigen, die kein Flügel abbildet. Selbsteinstufung IDI Wahlumfrage
+# 1/2019 (Juden), nicht religiöse Traditionelle links 3, Mitte-links 7, Mitte 17, Mitte-rechts 23, rechts 46 %, religiöse Traditionelle
+# 0, 5, 8,5, 14, 71 %, Säkulare 13, 10, 26, 20, 25 %. Traditionelle aus beiden nach ihrer Größe (CBS 2018, nicht religiös etwa 21 %, religiös
+# etwa 12 % der Juden), Mitte 14 %, Mitte-links und links 8 %, rechts und Mitte-rechts 75 %. Der Flügel Mitte bekommt 0,14, je 0,07 aus dem
+# Nationalen Flügel (0,59 auf 0,52) und den Tauben (0,15 auf 0,08, sie stehen für Mitte-links und links). Säkulare aus Säkularem Zentrum,
+# Säkularer Peripherie und Russischsprachigen nach ihrer Größe, im Modell Mitte 25 % (Liberale Mitte, Säkular-liberale Mitte der
+# Russischsprachigen), echt 26 % (ohne Weiß nicht 28 %), rechts 53 statt 48 %. Die Säkulare Peripherie hat als einzige keine Mitte, sie
+# bekommt 0,15 aus ihrem Hauptflügel. Lage, wie der Flügel, aus dem er kommt, nur bei Sicherheit in der Mitte (Richtung 0, Teil der Spanne
+# Traditionelle 0,2 bis 0,5, also +2 bis +35, Peripherie 0 bis 0,5, also 0 bis +40), zwischen Yesh Atid (+5), Kulanu (+30) und Likud (+65).
+# Angehängt als letzter Flügel, Bindung je Zelle aus der Eichung wie jede Zelle (eich_bindung.py)
+FLUEGEL_MITTE = "fluegel_mitte" in (os.environ.get("KT_AN") or "").split(",")
+MITTE_DEF = {"Traditionelle": dict(anteil=0.14, aus={"Nationaler Flügel": 0.07, "Tauben": 0.07}, vorbild="Nationaler Flügel", teil_S=[0.2, 0.5]),
+             "Säkulare Peripherie": dict(anteil=0.15, aus={"einziger": 0.15}, vorbild="einziger", teil_S=[0.0, 0.5])}
+if FLUEGEL_MITTE:
+    import copy as _cp6
+    for _m, _d in MITTE_DEF.items():
+        _alt = _cp6.deepcopy(E["A"].get("fluegel/" + _m) or D0["fluegel"][_m])
+        _vb = next(f for f in _alt if f["name"] == _d["vorbild"])
+        _neu = {"name": "Mitte", "anteil": _d["anteil"], "richtung": dict(_vb["richtung"], S=0), "teil": dict(_cp6.deepcopy(_vb.get("teil", {})), S=list(_d["teil_S"]))}
+        for _f in _alt:
+            if _f["name"] in _d["aus"]: _f["anteil"] = _f["anteil"] - _d["aus"][_f["name"]]
+        E["A"]["fluegel/" + _m] = _alt + [_neu]
 M = Modell(aendern(D0, E["A"]))
 def vorb(PP, ohne_punkte=False):
     # Streuung je Milieu. Laufzeit: die Geometrie rechnet jede Gruppe gleich mit ihrem Faktor (vorher das ganze Modell je Faktor).
@@ -353,6 +376,14 @@ if FLUEGEL_GEGEN and os.path.exists(os.path.join(_DATEN, "vg_fluegel_gegen.json"
     if "trad_bindung" not in (os.environ.get("KT_AUS") or "").split(","):   # 215 im Standard (Bericht v24, v209), alte Werte mit KT_AUS=trad_bindung
         X["vg_fluegel"]["Traditionelle"]["Likud"] = [[1.0, 1.0, 0.933], [1.0, 1.0, 0.0], [1.0, 1.0, 0.0]]
         X["vg_fluegel"]["Traditionelle"]["Shas"] = [[0.287, 0.5, 0.75], [0.262, 0.5, 0.011], [0.112, 0.5, 0.0]]
+        if FLUEGEL_MITTE:   # 376, 215 gilt für die alten Flügel, im Flügel Mitte bleibt der Wert der Eichung (Spalte Mitte aus der Datei)
+            _im = next(i for i, f in enumerate(M.D["fluegel"]["Traditionelle"]) if f["name"] == "Mitte")
+            for _p6 in ("Likud", "Shas"):
+                _f6 = np.array(_xg["vg_fluegel"].get("Traditionelle", {}).get(_p6) or [], float)
+                if _f6.ndim == 2 and _f6.shape[1] > _im:
+                    _n6 = np.array(X["vg_fluegel"]["Traditionelle"][_p6], float)
+                    _n6 = np.concatenate([_n6] + [_n6.min(1, keepdims=True)] * (_im + 1 - _n6.shape[1]), axis=1) if _n6.shape[1] <= _im else _n6
+                    _n6[:, _im] = _f6[:, _im]; X["vg_fluegel"]["Traditionelle"][_p6] = _n6.tolist()
     for _m, _d in _xg.get("vg", {}).items():
         for _p, _v in _d.items():
             if (_m, _p) in PAARE: VG[PAARE.index((_m, _p))] = _v
