@@ -198,6 +198,7 @@ def sperre(s, p, jahre, grund):
     # Bürgermeisteramt ist kein Parteiamt und fällt vorher weg
     if p.get("amt") == "Bürgermeister": p["amt"] = None
     if p.get("chef") and p.get("partei"):
+        if grund == "Verurteilung": p["vorsitz_sperre"] = p["partei"]   # 371, merken für die Rückkehr bei Begnadigung
         p["chef"] = False; nachfolge(s, p["partei"], s.zufall, alt=p); chronik(s, p["partei"], f"Chef {p['name']} gesperrt")
     if MINISTER(p) or p.get("amt") == "Bürgermeister": p["amt"] = None
 
@@ -207,9 +208,26 @@ def begnadigung(s, p, rnd, nach_urteil):
     if rnd.random() < q:
         p.pop("sperre_bis", None); s.verfahren = [v for v in s.verfahren if v[0] != p["name"]]
         s.melde(f"Präsident {s.praesident} begnadigt {p['name']}"); lauf(s, p, "begnadigt")
+        _gnade_rueckkehr(s, p)
         g = _gegen(p.get("partei") or "")
         LD.aerger(s, "Säkulares Zentrum", 7.5, g)
         for m in _ziele(p.get("partei") or ""): LD.freude(s, m, 5, g)
+
+# 371 (FCO, Entscheidung Pascal vom 18. Dezember 2026). Ein Chef, der den Vorsitz nur durch die Sperre nach einem Urteil verloren hat,
+# kehrt bei einer Begnadigung sofort in den Vorsitz zurück, mit seiner Treue als Person (354, 337, die Treue kommt über den Eintrag des
+# früheren Chefs zurück). Der Nachfolger bekommt Groll wie bei einer gebrochenen Zusage (+60 mal Faktor des Typs und des Anteils). Läuft
+# die Sperre ohne Begnadigung aus, gilt das nicht. Gilt für alle Parteien. Messschalter KT_AUS=gnade_rueckkehr
+GNADE_RUECKKEHR = "gnade_rueckkehr" not in _AUS_P
+def _gnade_rueckkehr(s, p):
+    partei = p.pop("vorsitz_sperre", None)
+    if not GNADE_RUECKKEHR or not partei or p.get("partei") != partei or p.get("status") != "aktiv" or p.get("chef"): return
+    from .politiker import chef_wechsel, groll_person, UEBERG, ANTF
+    cur = chef(s, partei)
+    if cur is not None and cur is not p:
+        cur["chef"] = False
+        groll_person(cur, p["name"], 60 * UEBERG[cur["typ"]] * ANTF[cur["anteil"]])
+    p["chef"] = True; s.melde(f"{p['name']} kehrt nach der Begnadigung als Chef von {partei} zurück"); chronik(s, partei, f"{p['name']} kehrt nach der Begnadigung zurück")
+    chef_wechsel(s, partei, cur, p)
 
 def _lager(p): return "rechts" if p["pos"]["S"] >= 50 else "links"
 

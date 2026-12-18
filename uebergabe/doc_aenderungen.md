@@ -3960,3 +3960,27 @@ Abschnitt Wahlentscheidung, Wahl des Regierungschefs, zu 176 und 206. Ersetzen �
 Warum. Bericht v51, 2a. Gantz bekommt als Führender seines Lagers 40 bis 72 % der Chance Netanyahus, die Arbeitspartei im selben Lager 24 bis 47 %, ihre Wähler bleiben. Echt wechselten die Wähler der Arbeitspartei 2019 zum Herausforderer (INES, Union 2015 zu 50 % Blau-Weiß, 28 % Arbeitspartei). Gemessen v682/v683 (Versatz am Wahltag neu geeicht, s522), Likud 34, Blau-Weiß 21 statt 18, Arbeitspartei 11 statt 16, zwei größte 55 statt 50.
 
 Code. kern/waehler.py AMT_NUR_FUEHR in amt_setzen.
+
+## Messung zu 370 gegen den neuen Standard und Zerlegung der zweiten Wahl 2015 (Folgeauftrag zu v51, Entscheidung FCP, Frage FCQ)
+
+Kein neuer Doc-Text. Die Messung v682/v683 lief schon auf dem neuen Standard, Arbeitskopie s522 enthält 366 und 367 (ERW_RANG und KI_KONSENS dort an). Vergleich daher gegen v686/v687 (Standard mit 366 und 367).
+
+| Punkt | Standard v686/v687 | 370 v682/v683 |
+|---|---|---|
+| Likud Mitte 2019a/2019b/2020/2021/2022, Startwert 0 | 33/31/31/32/30,5 | 34/31/32/33/32 |
+| Likud Mitte, Startwert 100 | 34/31/31/31,5/31 | 35/32/33/33,5/32,5 |
+| Likud unter 12 | 1 von 72 (2026) | 1 von 72 (2024, Lauf 30 mit 12 Wahlen, im Standard derselbe Lauf mit 9 Wahlen und Likud 14) |
+| zwei größte 2019a/2019b/2020 | 51,5/47/47 | 55/47,5/51 |
+| nicht im Band | 13/13 | 12/12 |
+| Startwahl Block 60 | 6 von 72 | 9 von 72 |
+| zweite Wahl 2015 | 0 | 3 (alle mit Block 60) und 1 mit Block 59, Startwert 0 2 von 4 Läufen mit Block 60, NEIN (Grenze ein Drittel) |
+
+Zerlegung v682 Lauf 21 mit Spur (KT_DBG_FORM). Ergebnis 2015 Likud 30, ZU 24, rechter Block 60, Yachad scheitert mit 2,92 %. Ohne Yisrael Beiteinu hat der rechte Block 60 Sitze, mit ihm sagt mindestens ein Partner nein (Chance 0). Bleibt die Einheitsregierung Likud, ZU, Kulanu. Die ZU sagt nein, Summe 0,7 und verdeckter Wert −2,3, zusammen −1,6 unter der Ja-Grenze 0, in allen drei Runden, zugestehen bringt nichts. Neuwahl am 12. Oktober 2015, danach Likud, Kulanu, Shas, UTJ, JH, Bennett. In den Läufen mit Block 60 im Standard sagt die ZU knapp ja (Likud, ZU, Kulanu, Versuch 1). Jeder Schritt folgt dem Doc, kein Fehler im Code. 370 bringt mehr knappe Startwahlen mit 60 Sitzen, und dort entscheidet ein knappes Nein der ZU. Frage FCQ, 370 bleibt hinter dem Schalter.
+
+## 371 Rückkehr in den Vorsitz bei Begnadigung (Frage FCO, von Pascal am 18. Dezember 2026 entschieden, Standard nach Messung, Messschalter KT_AUS=gnade_rueckkehr)
+
+Abschnitt Justiz, Begnadigung, ergänzen „Hat ein Chef den Vorsitz nur durch die Sperre nach einem Urteil verloren, kehrt er bei einer Begnadigung sofort in den Vorsitz zurück. Er bringt seine Treue als Person mit (354, 337). Der Nachfolger bekommt gegen ihn Groll wie bei einer gebrochenen Zusage (+60 mal Faktor des Typs und des Anteils). Läuft die Sperre ohne Begnadigung aus, gilt das nicht, dann muss er wie bisher herausfordern. Gilt für alle Parteien“.
+
+Warum. Bericht v51 und 368, Netanyahu wird am selben Tag verurteilt und begnadigt, den Vorsitz behält Regev, Netanyahu verliert später die Herausforderung und wechselt zu Kulanu.
+
+Code. kern/personen.py, sperre merkt sich bei Grund Verurteilung die Partei des Chefs (vorsitz_sperre), begnadigung ruft _gnade_rueckkehr. Dort wird der amtierende Chef abgelöst (Groll wie oben), der Begnadigte wird Chef, chef_wechsel übernimmt Amt und Folgen. Die Treue kommt über den Eintrag des früheren Chefs (treue_alt, 337) zurück, weil er nicht abgewählt wurde.
