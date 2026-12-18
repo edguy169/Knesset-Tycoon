@@ -26,6 +26,10 @@ P = {k: v for k, v in E["P"].items() if k not in ("asc", "fix_B")}; P.update(EXT
 BIND_STANDARD = 2.67   # 358
 BIND_FAKTOR = float(os.environ.get("KT_BIND_FAKTOR") or BIND_STANDARD)
 P["delta"] = P["delta"] * BIND_FAKTOR
+# 377 (Vorschlag, Folgeauftrag zu v53 Punkt 2 c, Messgröße KT_POS_FAKTOR, Wert S, nicht im Standard). Gewicht der Positionen im Nutzen mal
+# Faktor, damit die Unterschiede innerhalb einer Gruppe dasselbe Verhältnis zu Bindung und Boni bekommen wie vor 358 (Bindung mal 2,67)
+POS_FAKTOR = float(os.environ.get("KT_POS_FAKTOR") or 1.0)
+P["beta"] = P["beta"] * POS_FAKTOR
 def daten_datei(name):
     """352, 358. Bei einem Faktor der Bindung ungleich dem Standard die dafür geeichte Datei (name_bf<Faktor>.json), wenn es sie gibt.
     Die alten Daten zum Faktor 1 liegen als name_bf1.json."""
