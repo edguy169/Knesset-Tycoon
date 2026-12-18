@@ -4126,3 +4126,13 @@ Abschnitt Neuheitsbonus. Anfügen „Liegt eine neue Partei, die allein auf ihre
 Warum. Abstürze des Likud mit dem Paket (375 mit 364, Neuheitsbonus 2,67, v722 und v723). Alle 5 Läufe mit Likud unter 12 Sitzen liegen 2024 bis 2026, nach Sperre oder Abgang von Netanyahu und einem Chefwechsel. In 4 davon wächst eine erfundene neue Partei (Gründer aus dem Spiel) mit vollem Bonus von etwa 17 % beim Start auf 22 bis 28 Sitze und nimmt 55 bis 66 % der Traditionellen, in den Umfragen bis 47 Sitze (Lauf 20, Partei 109, Ausgangswert 2,6 beim Start). Erfundene Listen ab 15 Sitzen an Wahlen ab 2019, mit Paket 9 von 348, ohne Paket 0 von 398. Gantz allein liegt mit dem Paket in 50 von 67 Läufen irgendwann über 24 Sitzen (Mitte etwa 29), Anker im Doc 19 bis 24 nach der ersten Rede. Echtes Vorbild für einen tiefen Fall des Likud nach einer neuen Partei ist 2006 (Kadima, Likud 12).
 
 Code. kern/spiel.py NEU_DECKEL nach ausgangswert_zeit, Spur neu_deckel_log. tests/verlauf/lauf.py schreibt sie mit.
+
+## 381 Alter der Parteien zur Startwahl nach der Regel im Doc für alle neuen Parteien seit 2012 (Folgeauftrag zu v54, Punkt 1 a, Daten mit Quelle, Schalter KT_AN=neu2015_doc, nicht im Standard)
+
+Kein neuer Doc-Text. Die Regel im Abschnitt Parteiidentifikation (1 minus 0,75 hoch Zahl der Knessetwahlen vor 2015) gilt für jede Partei, in den Daten standen nur Yesh Atid (1) und Kulanu (0). Nachgetragen Yachad 0 (gegründet 15. Dezember 2014, Times of Israel, IDI), Hatnua 1 (27. November 2012, IDI, Wikipedia, Wahl 2013), Otzma 1 (als Otzma LeYisrael 13. November 2012, JPost, Jewish Virtual Library, Wahl 2013). Deckel also Yachad 0, Hatnua und Otzma 0,25 statt 1,0. Gemessen vorher Yachad bei den Traditionellen bis 0,38, Hatnua im Säkularen Zentrum 0,25 (trifft schon), Otzma bei den Nationalreligiösen 1,0.
+
+Neue Parteien der Wahl 2015 (Folgeauftrag zu v54, Punkt 1 a). Nur Kulanu und Yachad, beide stehen schon in 353. Zionistische Union (Dezember 2014) und Vereinte Liste (Januar 2015) waren neue Listen alter Parteien, Bindung und Neuheitsbonus hängen an Parteien, für sie ändert sich nichts.
+
+Offen (Frage FCX im Bericht v55). Wörtlich genommen gilt die Regel auch für alte Parteien mit fünf bis neun Wahlen vor 2015 (Yisrael Beiteinu 0,76, Meretz 0,87, Shas 0,92). Der Code behandelt sie als voll.
+
+Code. kern/waehler.py WAHLEN_VOR_2015, wirkt über uebergabe/diag/eich_bindung.py (alter) in der Eichung.

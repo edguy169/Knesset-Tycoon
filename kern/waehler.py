@@ -364,6 +364,11 @@ VG = np.array([X["vg"].get(m, {}).get(p, 0.0) for m, p in PAARE])
 # (gegründet 2012, eine Wahl) stand in der Liberalen Mitte bei allen drei Anteilen auf 100 %. Eine neue Partei der Mitte hatte dort
 # deshalb fast keine Chance, obwohl gerade diese Wähler seit 2003 von Shinui zu Kadima zu Yesh Atid gewandert sind (Ü)
 WAHLEN_VOR_2015 = {"Yesh Atid": 1, "Kulanu": 0}   # (Ü) gegründet 2012 und 2014. Angewandt nach dem Laden der Bindung je Zelle
+# 381 (Folgeauftrag zu v54, Punkt 1 a, Daten mit Quelle, Schalter KT_AN=neu2015_doc). Die Regel im Doc (Abschnitt Parteiidentifikation,
+# 1 minus 0,75 hoch Zahl der Knessetwahlen vor 2015) gilt für jede Partei, eingetragen waren nur Yesh Atid und Kulanu. Yachad gegründet
+# 15. Dezember 2014 (Times of Israel, IDI), keine Wahl. Hatnua 27. November 2012 (IDI, Wikipedia), Wahl 2013. Otzma als Otzma LeYisrael
+# 13. November 2012 (JPost, Jewish Virtual Library), Wahl 2013
+if "neu2015_doc" in (os.environ.get("KT_AN") or "").split(","): WAHLEN_VOR_2015.update({"Yachad": 0, "Hatnua": 1, "Otzma": 1})
 # Bindung je Gruppe und Flügel (Folgeauftrag zu v7, Punkt 2, Entscheidung offen). VG bleibt die Bindung des Milieus an die Partei
 # (Mittel über Anteile und Flügel nach ihrem Gewicht), BIND_FL hält je Milieu und Partei den Faktor je Anteil und Flügel.
 # Wert in der Zelle = VG mal Faktor, höchstens 1 (Anteil an der Obergrenze 50, 80, 100)
