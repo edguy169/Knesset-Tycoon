@@ -123,4 +123,18 @@ Warum der Bonus Blau-Weiß nur 0,5 bis 0,8 Punkte bringt, dem Likud 4 bis 4,6
 
 Doc (Wahl des Regierungschefs). Wähler stärken im eigenen Lager die Partei, die den Ministerpräsidenten stellen kann, Kandidaten für das Amt sind die Führenden der Lager (206). Bisher bekommt jede Liste eines Lagers einen Teil der Chance (176). Mit 370 bekommen nur die beiden Führenden Chance 1 (mal Knappheit), alle anderen 0. Gilt für alle Parteien, auch im Lager des Likud (Jüdisches Heim, Kulanu, Yisrael Beiteinu bekommen nichts mehr). Eichung nur Versatz am Wahltag (s522, 8 Runden).
 
-MESSUNG370
+| Punkt | Standard v672/v673 | 370 v682/v683 | Ziel |
+| --- | --- | --- | --- |
+| Likud Mitte 2019a / 2019b / 2020 / 2021 / 2022 (Startwert 0) | 33,5 / 30 / 31 / 30,5 / 30,5 | 34 / 31 / 32 / 33 / 32 | ab 29 |
+| Likud Mitte (Startwert 100) | 33 / 30,5 / 31 / 31,5 / 30,5 | 35 / 32 / 33 / 33,5 / 32,5 | ab 29 |
+| Likud unter 12 (72 Läufe) | 1 (2023) | 1 (2024) | 0 |
+| zwei größte an den festen Tagen 2019a / 2019b / 2020 | 50 / 48 / 46 | 55 / 47,5 / 51 | ab 62 |
+| zwei größte an den Wahlen | 51 | 54 | |
+| Blau-Weiß an den Wahlen (gemeinsame Liste) | 18 in 99 von 175 | 21 in 110 von 182 | ab 30 |
+| erste Wahl ab 2019 Blau-Weiß / Arbeitspartei / Likud | 18 / 16 / 32 | 21 / 11 / 34 | echt 35 / 6 / 35 |
+| Traditionelle Blau-Weiß / Likud | 4,7 / 61,5 | 7,5 / 63,0 | 22 bis 39 / 47 bis 55 |
+| Startwahl Block 60 bis 62, jede Liste auf einen Sitz | 69 / 66 von 72 | 71 / 70 von 72 | |
+| Absurdes | ok | v682 zweite Wahl 2015 bei Block 60 in 2 von 4 Läufen (Grenze ein Drittel), Regierung ohne Likud 1 und 2 | ok |
+| nicht im Band | 11 / 12 | 12 / 12 | wie Standard |
+
+Befund 370. Beide Großen wachsen, Blau-Weiß auf 21 (die Arbeitspartei fällt von 16 auf 11), der Likud auf 34, die zwei größten an den Wahlen auf 54. Der Likud bleibt im Rahmen. Blau-Weiß bleibt unter 30, weil die Traditionellen nicht folgen (7,5 %). Kleine Verschlechterung bei Absurdes (zweite Wahl 2015 in 2 von 4 knappen Startwahlen in v682).
