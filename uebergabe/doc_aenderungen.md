@@ -4034,3 +4034,35 @@ Abschnitt Wahlentscheidung, Wahl des Regierungschefs, Stärke des Bonus. Ergänz
 Warum. Entscheidung Pascal zu FCT. 2015 waren fast alle Parteien für eine Koalition mit Netanyahu offen, 2019 bis 2020 war die Wahl eine Abstimmung über ihn. Bezugsgröße echt (Sitze der Wahl, ohne Likud und arabische Listen), 2015 Meretz 5 von 77 (6 %), April 2019 Blau-Weiß, Arbeitspartei und Meretz 45 von 75 (60 %), September 2019 mit Yisrael Beiteinu 52 von 75 (69 %), 2020 47 von 69 (68 %). Die arabischen Listen zählen nicht, weil sie mit keinem jüdischen Ministerpräsidenten regieren, ihre Haltung zählt sonst schon 2015 als Abstimmung. Klientelparteien zählen wie jede jüdische Liste, sie sperren nicht und senken den Anteil, wie echt.
 
 Code. kern/waehler.py amt_abstimmung, am Anfang von amt_setzen (jede Umfrage und die Eichung zum Start). AMT_REF_STAND und s.amt_ref_wahl (je Knessetwahl) nur zur Messung.
+
+## 376 Flügel Mitte (Nachtrag 1 zu Folgeauftrag zu v53, Entscheidung Pascal, Datenkorrektur nach 65 und 74, Werte S mit Quelle, Schalter KT_AN=fluegel_mitte, Standard nach Messung)
+
+Tabelle 65b ergänzen (Flügel je Milieu, angehängt als letzter Flügel).
+
+| Milieu | Flügel | Anteil | Richtung | Teil der Spanne | Herkunft des Anteils |
+| --- | --- | --- | --- | --- | --- |
+| Traditionelle | Mitte | 0,14 | wie Nationaler Flügel, Sicherheit 0 | Sicherheit 0,2 bis 0,5 (+2 bis +35) | Nationaler Flügel 0,59 auf 0,52, Tauben 0,15 auf 0,08 |
+| Säkulare Peripherie | Mitte | 0,15 | wie Hauptflügel, Sicherheit 0 | Sicherheit 0 bis 0,5 (0 bis +40) | Hauptflügel 0,795 auf 0,645 |
+
+Quellen. IDI Wahlumfrage 1/2019 (Hermann und Anabi, Januar 2019, Tabelle 2, Juden), Selbsteinstufung links, Mitte-links, Mitte, Mitte-rechts, rechts. Ultraorthodoxe 2, 4, 2, 29, 60. Religiöse 0, 0, 11, 6, 81,5. Religiöse Traditionelle 0, 5, 8,5, 14, 71. Nicht religiöse Traditionelle 3, 7, 17, 23, 46. Säkulare 13, 10, 26, 20, 25. Größen der Gruppen (CBS 2018, Juden) nicht religiöse Traditionelle etwa 21, religiöse Traditionelle etwa 12 %.
+
+Zuordnung. Traditionelle aus beiden Gruppen der Traditionellen nach ihrer Größe (links 2, Mitte-links 6, Mitte 14, Mitte-rechts 20, rechts 55 %). Säkulares Zentrum, Säkulare Peripherie und Russischsprachige zusammen aus den Säkularen, nach ihrer Größe im Modell (19,4, 8,2, 13,0 %). Nationalreligiöse aus den Religiösen. Ultraorthodoxe aus den Ultraorthodoxen. Russischsprachige zusätzlich Times of Israel (Februar 2015, Einwanderer seit 1989) rechts 31, Mitte-rechts 31 %, Khanin (2017) über 60 % gemäßigt rechts und 15 bis 20 % weiter rechts, kaum links.
+
+Abgleich je Milieu (Flügel nach Lage auf der Sicherheit).
+
+| Milieu | Flügel im Modell (links und Mitte-links, Mitte, rechts und Mitte-rechts) | Quelle | Folge |
+| --- | --- | --- | --- |
+| Traditionelle | Tauben 0,15, keine Mitte, rechts 0,85 | 8, 14, 75 % (Rest ohne Angabe) | Flügel Mitte 0,14, Tauben 0,08 |
+| Säkulare zusammen | Friedenslager und Tauben 22, Liberale Mitte und Säkular-liberale Mitte 25, rechts 53 % | 23, 26, 45 % (ohne Angabe 6) | zusammen passt es bis auf 5 Punkte rechts. Nur die Säkulare Peripherie hat keine Mitte, sie bekommt 0,15, dann Mitte 28, rechts 50 % |
+| Russischsprachige | Säkular-liberale Mitte 0,2, rechts 0,8 | rechts und Mitte-rechts 62 bis 80 % | passt, nichts angelegt |
+| Nationalreligiöse | Moderate 0,07 (Sicherheit +15 bis +55), rechts 0,93 | Mitte 11, rechts und Mitte-rechts 87,5 % | Mitte abgebildet (Moderate), 4 Punkte kleiner, nichts angelegt |
+| Ultraorthodoxe | Hauptströmung Sicherheit 0 (Mitte der Spanne), Nationaler Rand 0,05 | Mitte 2, rechts und Mitte-rechts 89 % | keine Mitte in der Quelle, nichts angelegt. Die Hauptströmung steht auf Sicherheit in der Mitte der Spanne (+40), die Wähler folgen dem Rat, Lage zählt dort wenig |
+| Arabische Bürger, Drusen | | keine Quelle auf derselben Skala gefunden (IDI 1/2019 Araber nur gesamt) | nichts angelegt |
+
+Lage. Wie der Flügel, aus dem er kommt, nur auf der Sicherheit in der Mitte (Richtung 0). Traditionelle +2 bis +35, Mitte +18,5, Säkulare Peripherie 0 bis +40, Mitte +20, zwischen Yesh Atid (+5), Kulanu (+30) und Likud (+65). Ein Flügel, der kleiner wird, behält seine Richtung.
+
+Bindung. Die neuen Zellen eicht die Startbindung wie jede Zelle (eich_bindung.py, Verteilung nach Nähe, Hauptpartei je Zelle). 215 (Likud Hauptpartei in jedem Flügel der Traditionellen) gilt für die alten Flügel, im Flügel Mitte bleibt der Wert der Eichung. Werkzeug, die Eichung behandelt den Flügel Mitte nicht als Gegenflügel (173), die Regel bleibt beim Flügel davor wie bisher.
+
+Andere Teile des Modells. Die Flügel der Wähler wirken im Wählermodell (Stützstellen, Bindung je Zelle, Teilung), beim Verschieben der Flügel mit den Stimmungen (milieus.fluegel_verschieben, der Flügel Mitte liegt auf der Sicherheit unter der Mitte der Spanne und verliert bei einer Stimmung nach rechts an die rechten Flügel) und in der Prüfung der Richtung (test_richtung). Gruppen der Mitglieder und Flügel in Parteien (Abspaltung, Anführer) laufen über Milieu und Anteil, nicht über die Flügel der Wähler, sie bleiben unberührt. Lebenslagen wirken je Milieu und Anteil, unberührt. UI, der Milieubildschirm zeigt die Flügel je Milieu, er bekommt den Flügel Mitte als weitere Zeile (UI-Eintrag).
+
+Code. kern/waehler.py FLUEGEL_MITTE, MITTE_DEF, Spalte Mitte bei 215. uebergabe/diag/eich_bindung.py Gegenflügel ohne Mitte.
