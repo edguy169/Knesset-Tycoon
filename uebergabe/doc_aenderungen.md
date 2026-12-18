@@ -4066,3 +4066,45 @@ Bindung. Die neuen Zellen eicht die Startbindung wie jede Zelle (eich_bindung.py
 Andere Teile des Modells. Die Flügel der Wähler wirken im Wählermodell (Stützstellen, Bindung je Zelle, Teilung), beim Verschieben der Flügel mit den Stimmungen (milieus.fluegel_verschieben, der Flügel Mitte liegt auf der Sicherheit unter der Mitte der Spanne und verliert bei einer Stimmung nach rechts an die rechten Flügel) und in der Prüfung der Richtung (test_richtung). Gruppen der Mitglieder und Flügel in Parteien (Abspaltung, Anführer) laufen über Milieu und Anteil, nicht über die Flügel der Wähler, sie bleiben unberührt. Lebenslagen wirken je Milieu und Anteil, unberührt. UI, der Milieubildschirm zeigt die Flügel je Milieu, er bekommt den Flügel Mitte als weitere Zeile (UI-Eintrag).
 
 Code. kern/waehler.py FLUEGEL_MITTE, MITTE_DEF, Spalte Mitte bei 215. uebergabe/diag/eich_bindung.py Gegenflügel ohne Mitte.
+
+## 377 Gewicht der Positionen (Vorschlag, Folgeauftrag zu v53 Punkt 2 c, Messgröße KT_POS_FAKTOR, Wert S, von Pascal zum Messen freigegeben, nicht im Standard)
+
+Abschnitt Wählermodell, Nutzen. Ergänzen „Das Gewicht der Positionen (beta) zählt mal 2,67 (S), wie die Bindung seit 358“. Gemessen mit 2,67 und 1,6. Code kern/waehler.py POS_FAKTOR.
+
+## 378 Flügel nach Quellen in beide Richtungen (Nachtrag 2 zu Folgeauftrag zu v53, Entscheidung Pascal, Datenkorrektur nach 65 und 74, Werte S mit Quelle, Schalter KT_AN=fluegel_quellen, ersetzt 376, Standard nur zusammen mit dem Gewicht der Positionen, wenn der Zielrahmen hält)
+
+Quellen wie 376 (IDI 1/2019, Tabelle 2). Dazu Russischsprachige (Times of Israel, Februar 2015, rechts 31, Mitte-rechts 31 %, Khanin 2017 über 60 % gemäßigt rechts und 15 bis 20 % weiter rechts), Tel Aviv April 2019 Blau-Weiß 45,8, Likud 19,2, Meretz 9,0, Zehut 2,0 % (Times of Israel), Tel Aviv 2015 Union 34,3, Likud 18,3, Meretz 13,0, Yesh Atid 11 % (Ynet).
+
+Verteilung der Säkularen auf die drei Milieus (Größen im Modell Säkulares Zentrum 19,4, Säkulare Peripherie 8,2, Russischsprachige 13,0 % der Wähler). Säkulare zusammen (IDI, auf 100 gerechnet) links und Mitte-links 24,4, Mitte 27,7, Mitte-rechts und rechts 47,9 %, in Punkten der 40,6 links 9,9, Mitte 11,2, rechts 19,4. Russischsprachige rechts 80 % (Khanin, ToI 62 % ohne die Unentschiedenen), Mitte 20 %, das sind 10,4 und 2,6 Punkte. Bleiben für Zentrum und Peripherie links 9,9, Mitte 8,6, rechts 9,0. Die rechte Seite im Säkularen Zentrum nach Tel Aviv (rechte Listen 2019 zusammen etwa ein Viertel, Likud 18 bis 19 % in beiden Wahlen) 0,25, also 4,9 Punkte, der Rest der rechten Seite (4,1) liegt in der Peripherie (0,51 der Peripherie). Die Tauben der Peripherie (0,15) bleiben links, die Mitte der Peripherie ist der Rest (0,34). Das Säkulare Zentrum bekommt dann links 0,45 und Mitte 0,30.
+
+Flügel je Milieu (alle Flügel, Anteile zusammen 1).
+
+| Milieu | Flügel | Anteil vorher | Anteil | Richtung Sicherheit | Teil der Spanne oder Bereich Sicherheit | Gruppe der Quelle |
+| --- | --- | --- | --- | --- | --- | --- |
+| Säkulares Zentrum | Friedenslager | 0,40 | 0,45 | − | 0 bis 0,45 (−70 bis −20) | Säkulare links und Mitte-links |
+| Säkulares Zentrum | Liberale Mitte | 0,38 | 0,30 | + | 0,35 bis 1,0 (−31 bis +40) | Säkulare Mitte |
+| Säkulares Zentrum | Falken | 0,22 | 0,25 | + | Bereich +35 bis +70 | Säkulare Mitte-rechts und rechts, eigener Flügel statt Gegenflügel |
+| Säkulare Peripherie | Hauptflügel (einziger) | 0,795 | 0,455 | + | ganze Spanne (0 bis +80) | Säkulare Mitte-rechts und rechts |
+| Säkulare Peripherie | Säkulare Radikale Rechte | 0,015 | 0,015 | + | Bereich +84 bis +100 | Säkulare rechts (radikal) |
+| Säkulare Peripherie | Antiklerikale Rechte | 0,04 | 0,04 | + | ganze Spanne, Religion −80 bis −60 | Säkulare rechts (antiklerikal) |
+| Säkulare Peripherie | Tauben | 0,15 | 0,15 | − | Bereich −30 bis +20 | Säkulare links und Mitte-links |
+| Säkulare Peripherie | Mitte | neu | 0,34 | 0 | 0 bis 0,5 (0 bis +40) | Säkulare Mitte |
+| Russischsprachige | Hauptflügel (einziger) | 0,80 | 0,80 | + | ganze Spanne (+5 bis +100) | Russischsprachige rechts und Mitte-rechts |
+| Russischsprachige | Säkular-liberale Mitte | 0,20 | 0,20 | − | Bereich 0 bis +40 | Russischsprachige Mitte und links |
+| Traditionelle | Nationaler Flügel | 0,59 | 0,52 | + | ganze Spanne (−20 bis +90) | Traditionelle rechts und Mitte-rechts |
+| Traditionelle | Sozialer Flügel | 0,22 | 0,22 | + | 0 bis 0,7 | Traditionelle rechts und Mitte-rechts (Wirtschaft sozial) |
+| Traditionelle | Radikale Rechte | 0,04 | 0,04 | + | Bereich +84 bis +100 | Traditionelle rechts (radikal) |
+| Traditionelle | Tauben | 0,15 | 0,08 | − | Bereich −30 bis +20 | Traditionelle links und Mitte-links |
+| Traditionelle | Mitte | neu | 0,14 | 0 | 0,2 bis 0,5 (+2 bis +35) | Traditionelle Mitte |
+| Nationalreligiöse | Hauptströmung | 0,81 | 0,77 | + | 0 bis 0,8 | Religiöse rechts und Mitte-rechts |
+| Nationalreligiöse | Kahanisten | 0,12 | 0,12 | + | 0,8 bis 1,0 | Religiöse rechts (radikal) |
+| Nationalreligiöse | Moderate | 0,07 | 0,11 | − | Bereich +15 bis +55 | Religiöse Mitte |
+| Ultraorthodoxe | Hauptströmung (folgt dem Rat) | 0,95 | 0,95 | 0 | 0 bis 0,75 (+10 bis +70) | Ultraorthodoxe, alle Stufen (Mitte 2, links 6 %, kein eigener Flügel) |
+| Ultraorthodoxe | Nationaler Rand | 0,05 | 0,05 | + | 0,75 bis 1,0 | Ultraorthodoxe rechts (Zuwachs Religiöser Zionismus) |
+| Arabische Bürger, Drusen | unverändert | | | | | keine Quelle auf derselben Skala |
+
+Ultraorthodoxe. Die Spanne auf der Sicherheit (+10 bis +90) liegt ganz rechts der Mitte der Parteien (Yesh Atid +5), die Hauptströmung steht mit +40 zwischen Kulanu und Likud, Mitte-rechts. Links und Mitte zusammen 8 % haben keinen eigenen Flügel, ihre Wähler folgen dem Rat, kein neuer Flügel.
+
+Bindung. Neue und geänderte Zellen aus der Eichung wie jede Zelle. Die Falken zählen in der Eichung nicht mehr als Gegenflügel (173), sie bekommen eine Hauptpartei je Zelle nach Nähe, in der Probe der Likud (1,0 in allen drei Zellen), wie Tel Aviv 2015 und 2019 (Likud 18 und 19 %) erwarten lässt. test_richtung grün (Probe mit Positionen mal 2,67 und Paket, Falken Likud 79 %, Meretz ohne Ausgangswert 3,89 %).
+
+Code. kern/waehler.py FLUEGEL_QUELLEN, QUELLEN_SETZEN, Mitte der Peripherie 0,34. uebergabe/diag/eich_bindung.py Falken ohne Gegenflügelregel.
