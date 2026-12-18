@@ -85,9 +85,42 @@ Gebaut als drei Faktoren je Anteil (pragmatisch, prinzipientreu, kompromisslos) 
 | Blau-Weiß an den Wahlen (gemeinsame Liste) | 18 in 99 von 175 | 21 in 100 von 165 | 21 in 96 von 169 | ab 30 |
 | Traditionelle Blau-Weiß / Likud | 4,7 / 61,5 | 9,8 / 49,0 | 10,1 / 51,2 | echt 22 bis 39 / 47 bis 55 |
 | Säkulare Peripherie Blau-Weiß / Likud | 5,5 / 42,9 | 13,6 / 37,4 | 12,3 / 38,8 | |
-| Startwahl Likud / Kulanu 2015, Block 60 bis 62 | 23,81 / 7,63, 69 von 72 | 24,09 / 7,68, 64 von 72 | 23,90 / 7,64, 71 von 72 | 23,76 / 7,61 |
+| Startwahl Likud / Kulanu 2015, Block 60 bis 62 | 23,81 / 7,63, 69 von 72 | 24,09 / 7,68, 69 von 72 | 23,90 / 7,64, 71 von 72 | 23,76 / 7,61 |
 | Startwahl, jede Liste auf einen Sitz | 66 von 72 | 59 von 72 | 64 von 72 | wie Standard |
 | Absurdes | ok | Wahl bis Mitte 2018 bei Block ab 61 zu oft, Netanyahu geht 1 | Wahl bis Mitte 2018 zu oft, Regierung ohne Likud 2 und 2 | ok |
 | nicht im Band | 11 / 12 | 8 / 11 | 11 / 10 | wie Standard |
 
 Befund. Beide Sätze holen die Traditionellen in die Nähe der Quellen (Likud 49 bis 51 wie echt 47 bis 55), Blau-Weiß steigt auf 21. Aber beide werfen den Likud aus dem Rahmen (Mitte unter 29, Abstürze 16 und 4) und machen die Startjahre schlechter (frühe Neuwahl bei knapper Mehrheit). Blau-Weiß bleibt bei den Traditionellen mit 10 % weit unter echt, die frei werdenden Wähler gehen auch zur Arbeitspartei, zu Kulanu und nach rechts. Damit schafft die Eichung der Bindung allein beides nicht zugleich, weiter nach Punkt 2. Nicht Standard.
+
+## 2. Was echt die Likud-Wähler hielt und die anderen ziehen ließ
+
+### 2a Zerlegung (aus v49 3c, v50 1c und 1b oben)
+
+| Teil | echt 2019 | Modell |
+| --- | --- | --- |
+| Bindung | Likud-Wähler zu etwa 80 % treu, Union-Wähler zur Hälfte zu Blau-Weiß | die Bindung hält beide Seiten gleich fest (Arbeitspartei bei den Säkularen wie der Likud bei den Traditionellen). Schwächer gemacht (1c) verliert der Likud genauso wie die Union |
+| Bonus für das Amt | Gantz war ab Februar 2019 in Umfragen gleichauf mit Netanyahu (beide etwa 30 bis 35), Wähler der Arbeitspartei wechselten zum Herausforderer | Gantz führt das andere Lager, bekommt aber nur 40 bis 72 % der Chance Netanyahus, und die Arbeitspartei behält im selben Lager 24 bis 47 % (Koordination 176, Sitze hoch 3 durch die Summe im Lager) |
+| Kandidat | Netanyahu und Gantz beide sehr bekannt | Gantz Bekanntheit 90, Ansehen 68, bringt Blau-Weiß im Land etwa 2 Punkte (v50) |
+| Kerninteressen | | mit 367 Blau-Weiß +1 Sitz |
+| Positionen | | an den Quellen geprüft, ohne Wirkung (v50) |
+
+Bonus für das Amt am Tag der ersten Wahl ab 2019 (Standard, s519, amt_probe.py)
+
+| Lauf | Chance Likud / Gantz / Arbeitspartei | Knappheit | Führende |
+| --- | --- | --- | --- |
+| 0 | 0,81 / 0,72 / 0,24 | 0,91 | Likud, Gantz |
+| 1 | 0,94 / 0,61 / 0,34 | 0,71 | Likud, Gantz |
+| 2 | 0,83 / 0,50 / 0,47 | 0,79 | Likud, Gantz |
+| 3 | 0,87 / 0,66 / 0,31 | 0,90 | Likud, Gantz |
+| 4 | 0,92 / 0,41 / 0,47 (führt) | 0,64 | Likud, Arbeitspartei |
+
+Warum der Bonus Blau-Weiß nur 0,5 bis 0,8 Punkte bringt, dem Likud 4 bis 4,6
+- Im Lager des Likud ist der Likud fast allein groß (Chance 0,81 bis 0,94), im anderen Lager teilen sich Gantz und die Arbeitspartei den Bonus. Was Gantz bekommt, bekommt die Arbeitspartei zur Hälfte bis fast gleich, der Abstand zwischen beiden ist klein, die Wähler bleiben.
+- Der Bonus zählt je Anteil wie der Kandidat (pragmatisch 1, prinzipientreu und kompromisslos 0,25, 359). Bei den Traditionellen wählen die Prinzipientreuen also kaum strategisch.
+- Der Likud steht in den großen Gruppen (Traditionelle, Peripherie) nahe 50 %, dort verschiebt derselbe Zuschlag am meisten. Blau-Weiß steht dort bei 5 bis 15 %.
+
+### 2b Vorschlag 370, nur die Führenden der Lager bekommen den Bonus (Frage FCP, Schalter KT_AN=amt_fuehrende)
+
+Doc (Wahl des Regierungschefs). Wähler stärken im eigenen Lager die Partei, die den Ministerpräsidenten stellen kann, Kandidaten für das Amt sind die Führenden der Lager (206). Bisher bekommt jede Liste eines Lagers einen Teil der Chance (176). Mit 370 bekommen nur die beiden Führenden Chance 1 (mal Knappheit), alle anderen 0. Gilt für alle Parteien, auch im Lager des Likud (Jüdisches Heim, Kulanu, Yisrael Beiteinu bekommen nichts mehr). Eichung nur Versatz am Wahltag (s522, 8 Runden).
+
+MESSUNG370
