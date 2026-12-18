@@ -3948,3 +3948,15 @@ Code. kern/parteien.py KI_KONSENS, _konsens, in haltung_neu vor der Randachse.
 ## 368 Zerlegung v675 Lauf 28, Netanyahu wechselt Januar 2025 zu Kulanu (Folgeauftrag zu v50, FCL, kein neuer Doc-Text, Frage FCO)
 
 Spur (Lauf mit PYTHONHASHSEED=0 nachgerechnet, gleiches Ergebnis). Am 4. Januar 2021 wird Netanyahu verurteilt (7 Jahre Sperre), Regev wird Chef des Likud (Nachfolge in sperre, Doc Sperre). Am selben Tag begnadigt ihn der Präsident (20 %, Doc Begnadigung), die Sperre endet, den Vorsitz behält Regev. Seine Treue als Person (354) sinkt nach der Wahl 2021 auf 62. Im Juni 2023 fordert er Regev heraus und verliert 44,9 zu 55,1, damit ist seine Treue weg (354). Mit Groll 86 bis 96 gegen den Likud wechselt er am 30. Dezember 2024 zu Kulanu (austritte, Alternative Kulanu, nicht gesperrt). Jeder Schritt folgt dem Doc, kein Fehler im Code. Es ist eine Regelfrage (FCO). 366 kommt nach Entscheidung FCL trotzdem in den Standard.
+
+## 369 Faktor der Bindung je Anteil (Werkzeug der Eichung, Folgeauftrag zu v50 Punkt 1 c, KT_BIND_ANT, ohne Wirkung im Standard)
+
+Kein neuer Doc-Text. kern/modell.py BIND_ANT und bind_ant, der Faktor eines Anteils (pragmatisch, prinzipientreu, kompromisslos) ersetzt im Nutzen den Faktor 2,67 (358). Geeicht und gemessen mit Startbindung und Versatz am Wahltag je Satz (Bericht v51, 1c und 1d). Satz A (2,67 / 1,0 / 2,67, s520, v678/v679) und Satz B (1,5 / 1,5 / 4,0, s521, v680/v681) holen die Traditionellen in die Nähe der Quellen (Likud 49 bis 51 %), werfen aber den Likud aus dem Zielrahmen (Mitte unter 29, Abstürze 16 und 4 von 72). Nicht Standard, der Faktor bleibt 2,67 für alle.
+
+## 370 Bonus für das Amt nur für die Führenden der Lager (Vorschlag, Frage FCP, Folgeauftrag zu v50 Punkt 2, Schalter KT_AN=amt_fuehrende, nicht im Standard)
+
+Abschnitt Wahlentscheidung, Wahl des Regierungschefs, zu 176 und 206. Ersetzen „Jede Partei, die für eine Gruppe in Frage kommt (Vorauswahl, Verhältnis zum Milieu mindestens 0), bekommt dort 1,18 mal ihre Chance mal die Knappheit des Rennens“ durch „Den Bonus bekommen nur die beiden Führenden der Lager (206), jeder dort, wo er in Frage kommt (Vorauswahl, Verhältnis zum Milieu mindestens 0), 1,18 mal die Knappheit des Rennens. Andere Listen eines Lagers bekommen keinen Bonus, ihre Wähler wissen, dass sie den Ministerpräsidenten nicht stellen“.
+
+Warum. Bericht v51, 2a. Gantz bekommt als Führender seines Lagers 40 bis 72 % der Chance Netanyahus, die Arbeitspartei im selben Lager 24 bis 47 %, ihre Wähler bleiben. Echt wechselten die Wähler der Arbeitspartei 2019 zum Herausforderer (INES, Union 2015 zu 50 % Blau-Weiß, 28 % Arbeitspartei). Gemessen v682/v683 (Versatz am Wahltag neu geeicht, s522), Likud 34, Blau-Weiß 21 statt 18, Arbeitspartei 11 statt 16, zwei größte 55 statt 50.
+
+Code. kern/waehler.py AMT_NUR_FUEHR in amt_setzen.
