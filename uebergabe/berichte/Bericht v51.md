@@ -62,3 +62,19 @@ Befund
 - Bei den Traditionellen und in der Peripherie geht im Spiel fast der ganze Zerfall von Kulanu und ein Teil der Union zum Likud, nicht zu Blau-Weiß. Prinzipientreue Traditionelle 2015 Likud 53, Kulanu 18, 2019 Likud 73, Kulanu 2, Blau-Weiß 0. Echt verlor der Likud an Blau-Weiß etwa jeden neunten Wähler und Blau-Weiß bekam die Hälfte der Union.
 - Die Bindung an den Likud fällt bei den Traditionellen von 0,81 auf 0,74 (prinzipientreu), bleibt also hoch, die der neuen Partei Gantz ist 0. Mit Faktor 2,67 und Obergrenze 80 wiegt das für Prinzipientreue rund 1,4 im Nutzen, mehr als jeder andere Teil.
 - Bei Russischsprachigen und im Säkularen Zentrum stimmen die Wege in der Richtung (Likud verliert an Blau-Weiß und Yisrael Beiteinu, die Union zur Hälfte an Blau-Weiß).
+
+### 1c Eichung der Bindung je Anteil (369, KT_BIND_ANT, je Satz eigene Startbindung und 8 Runden Versatz am Wahltag)
+
+Gebaut als drei Faktoren je Anteil (pragmatisch, prinzipientreu, kompromisslos) statt 2,67 für alle (kern/modell.py BIND_ANT, bind_ant, wirkt im Nutzen, in der Aufteilung zwischen den Räten und im Zweig ohne Flügel). Ohne KT_BIND_ANT gleich dem Standard.
+
+| Satz | pragmatisch / prinzipientreu / kompromisslos | Gedanke |
+| --- | --- | --- |
+| A | 2,67 / 1,0 / 2,67 | die prinzipientreuen Traditionellen lösen sich vom Likud |
+| B | 1,5 / 1,5 / 4,0 | Mitte locker, harter Kern fester |
+| C | Vorschlag 370 auf dem Standard (Punkt 2) | |
+
+### 1d Messung
+
+SATZTABELLE
+
+BEFUND1D
