@@ -4014,3 +4014,15 @@ Abschnitt Wahlentscheidung, Wahl des Regierungschefs. Ergänzen „Bis zur Start
 Warum. Siehe oben. Mit dem Schalter kippt die Startwahl bei Bonus 2,0 nicht mehr (Probe Lauf 0, Kulanu mit Versatz +0,3 bleibt bei 7,1 %, ohne Schalter 21,6 %). Nach der Startwahl gilt alles wie bisher, ein Herausforderer kann also aufsteigen.
 
 Code. kern/spiel.py AMT_START_FEST, in umfrage vor amt_setzen.
+
+## Paket Bonus für das Amt und Neuheitsbonus (Folgeauftrag zu v52, Punkt 1 bis 3, Messung)
+
+Alle mit 370 und 373 (Schalter KT_AN=amt_start_fest), je eigene Eichung (eich_bf.sh, dazu 4 gedämpfte Runden eich_plus.sh, Kulanu über 15 % in 0 von 36). P1 Bonus 2,67, Neuheit 1,0 (s534, v712/v713). P2 2,67 und 1,6 (s535, v714/v715). P3 2,67 und 2,67 (s536, v716/v717). Ergebnisse im Bericht v53. Kurz, zwei größte an der 1. Wahl ab 2019 64 / 65 / 67 (echt 70, Standard 55), Blau-Weiß (Gantz mit Yesh Atid) 27 / 29 / 30, Likud 2019a 37 bis 41 (echt 35, über dem Band), Likud unter 12 2 / 1 / 4 von 72. test_richtung rot ab Bonus 1,2 (Abtastung richtung_scan.sh, Meretz ohne Ausgangswert 1,0 3,46 %, 1,2 3,18 %, 1,6 2,66 %, 2,0 2,19 %, 2,67 1,55 %). Die Startbindung kann Meretz nicht halten, sie steht im Säkularen Zentrum schon an der Obergrenze (Probe mit Strafterm Meretz mit Bonus 4,5 %, Meretz mit Bonus bleibt 2,6 %).
+
+## 374 Bonus für das Amt ab der Startwahl 2,67 (Vorschlag, Frage FCT, Messgröße KT_AMT_BETA_NACH, nicht im Standard)
+
+Abschnitt Wahlentscheidung, Wahl des Regierungschefs, Stärke des Bonus. Ergänzen „Bis zur Startwahl gilt die Stärke 1,0, mit der Start, Startbindung und feste Prüfungen geeicht sind. Ab der Startwahl gilt derselbe Maßstab wie für die Bindung, 2,67 (S)“.
+
+Warum. Mit 2,67 schon zum Start kippt die Startwahl (ohne 373) und test_richtung wird rot (Meretz ohne Ausgangswert 1,55 %). Ab der Startwahl wirkt der Bonus im Verhältnis zur Bindung wie vor 358.
+
+Code. kern/spiel.py AMT_BETA_NACH, nach dem Zählen der ersten Wahl. kern/waehler.py AMT_BETA_START, jedes Spiel beginnt mit dem Wert des Starts.

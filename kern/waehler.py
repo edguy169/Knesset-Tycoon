@@ -396,6 +396,7 @@ STREIT = {}; STREIT_AN = "streit" in (os.environ.get("KT_AN") or "").split(",");
 # ihre Chance. Gebunden an Lage und Position, nicht an eine Partei
 import os as _os_beta
 AMT_BETA = float(_os_beta.environ.get("KT_AMT_BETA", "1.0"))  # (S, KT_AMT_BETA nur für Messungen) Folgeauftrag zu v9: mit dem Bonus je Lager und nach Anteil neu gesetzt. Abgetastet 0,8 bis 3, die Summe der Quadrate der Ausgangswerte ist bei 2 am kleinsten (4,98), ab 1,1 fällt Meretz ohne Ausgangswert unter die Hürde (feste Prüfung), bei 1,0 3,31 %. Vorher 1,18, geeicht an den Nationalreligiösen 2015
+AMT_BETA_START = AMT_BETA   # 374
 AMT_KNAPP = [1.0]; AMT_KNAPP_START = [1.0]   # v338 (Befund 112) 4 mal a mal (1 minus a), a Anteil der Ersten an den Quadraten der beiden Stärksten
 AMT_KAND = []    # [(Partei, Chance), ...] je Liste, die Partei an der Spitze der Liste
 AMT_NUR_FUEHR = "amt_fuehrende" not in (os.environ.get("KT_AUS") or "").split(",")   # 370 (FCQ, Pascal 18. Dezember 2026, Standard, Messschalter KT_AUS=amt_fuehrende)

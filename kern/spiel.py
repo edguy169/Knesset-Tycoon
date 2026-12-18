@@ -46,6 +46,7 @@ def neues_spiel(startwert=0):
     from . import wichtigkeit; wichtigkeit.neu(s)
     from . import beliebtheit; beliebtheit.neu(s); waehler.chefs_setzen(s, start=True); s.sitze_vor_wahl = dict(finanzen.STICHTAG_2015)
     waehler.AMT_AKTIV[0] = True   # v338 (Befund 117) die Startwahl 2015 liegt im Wahlkampf
+    waehler.AMT_BETA = waehler.AMT_BETA_START   # 374, jedes Spiel beginnt mit dem Wert des Starts
     from . import wahlkampf; wahlkampf.kalibrieren(s)
     waehler.AMT_KAND[:] = list(waehler.AMT_START); waehler.AMT_KNAPP[0] = waehler.AMT_KNAPP_START[0]   # v338 (Befund 106) Bewerber zum Start wie bei der Eichung
     waehler.REG_CHANCE.clear(); waehler.REG_CHANCE.update(waehler.REG_START)   # 293 (R3)
@@ -72,6 +73,7 @@ def _lager_neu(s):
 
 INSTITUTE = 3
 
+AMT_BETA_NACH = float(os.environ["KT_AMT_BETA_NACH"]) if os.environ.get("KT_AMT_BETA_NACH") else None   # 374
 AMT_START_FEST = "amt_start_fest" in (os.environ.get("KT_AN") or "").split(",")   # 373
 def umfrage(s, befragte=500):
     """Öffentliche Umfrage alle 4 Wochen (Umfragen), Messfehler 1,4 mal Stichprobenfehler."""
@@ -298,6 +300,10 @@ def _nach_wahl(s, anteile):
     s.wahlen_gezaehlt = getattr(s, "wahlen_gezaehlt", 0) + 1
     politiker.sitz_binden(s)   # Entscheidung R (Folgeauftrag zu v13), wer mit seiner Partei Sitze gewonnen hat, ist bis zur nächsten Wahl gebunden
     if s.wahlen_gezaehlt == 1: _zehut(s)   # v338 (Lücke 82) Zehut besteht ab Start und kann ab der nächsten Wahl antreten
+    # 374 (Vorschlag, Frage FCT, Folgeauftrag zu v52, Messgröße KT_AMT_BETA_NACH, nicht im Standard). Der Bonus für das Amt bekommt ab der
+    # Startwahl denselben Maßstab wie die Bindung (2,67, S). Bis zur Startwahl bleibt er beim Wert, mit dem Start und feste Tests geeicht
+    # sind (AMT_BETA, 1,0), sonst kippt die Startwahl (Kulanu führt das zweite Lager) und Meretz fällt in test_richtung unter die Hürde
+    if s.wahlen_gezaehlt == 1 and AMT_BETA_NACH is not None: waehler.AMT_BETA = AMT_BETA_NACH
 
 def _zehut(s):
     """v338 (Lücke 82) Zehut ist zum Start schon gegründet, tritt 2015 nicht an und kommt danach ins Wählermodell (Bindung 0, Ü)."""
