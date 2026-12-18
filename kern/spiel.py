@@ -75,6 +75,7 @@ INSTITUTE = 3
 
 AMT_BETA_NACH = float(os.environ["KT_AMT_BETA_NACH"]) if os.environ.get("KT_AMT_BETA_NACH") else None   # 374
 AMT_START_FEST = "amt_start_fest" in (os.environ.get("KT_AN") or "").split(",")   # 373
+NEU_DECKEL = float(os.environ.get("KT_NEU_DECKEL") or 0.20) if "neu_deckel" in (os.environ.get("KT_AN") or "").split(",") else None   # 380
 def umfrage(s, befragte=500):
     """Öffentliche Umfrage alle 4 Wochen (Umfragen), Messfehler 1,4 mal Stichprobenfehler."""
     listen = getattr(s, "listen", None)
@@ -452,6 +453,16 @@ def woche(s):
     from . import verhaeltnisse as _VH; _VH.woche(s)   # v338 (Lücke 28) Verschiebungen klingen ab
     milieus.bezug_woche(s)                           # v338 (Lücke 23) Bezugswerte der Beträge
     if getattr(s, "wahlen_gezaehlt", 0) >= 1 and "asc_halb" not in AUS and "asc_zeit" not in AUS: waehler.ausgangswert_zeit()   # Ausgangswert klingt mit der Zeit ab
+    # 380 (Frage FCW, Vorschlag, Schalter KT_AN=neu_deckel, Grenze S KT_NEU_DECKEL 0,20). Der Neuheitsbonus einer neuen Partei, die allein
+    # auf ihrer Liste steht, endet, sobald sie in der Umfrage über dem oberen Rand des Ankers liegt (10 bis 20 % aus dem Stand, Doc
+    # Neuheitsbonus). Vorher wuchsen erfundene neue Parteien mit vollem Bonus auf 22 bis 28 Sitze und Gantz allein auf etwa 29
+    if NEU_DECKEL is not None and waehler.NEU_REST:
+        _ue = getattr(s, "umfrage_echt", None) or {}; _li = getattr(s, "listen", None) or {}
+        for _k in list(waehler.NEU_REST):
+            _L = next((L for L, ps in _li.items() if list(ps) == [_k]), None if _li else _k)
+            if _L is not None and _ue.get(_L, 0.0) > NEU_DECKEL:
+                waehler.PARTEI_ASC[_k] = waehler.PARTEI_ASC.get(_k, 0.0) - waehler.NEU_REST.pop(_k)
+                s.__dict__.setdefault("neu_deckel_log", []).append([str(s.datum), _k, round(_ue[_L], 3)])
     for fr_ in list(getattr(s, "fraktion_rotation", []) or []):   # v338 (Lücke 271) Wechsel an der Spitze der Fraktion zur Halbzeit
         f_, x_, tag_ = fr_
         if s.datum >= tag_ and f_ in regierung._V.HAUPT:

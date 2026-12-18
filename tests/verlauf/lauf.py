@@ -418,6 +418,7 @@ def main(sw):
     res["ziel_chef"] = [(str(d), x) for d, x in s.chronik if "(Entscheidung des Chefs)" in x]   # 315
     res["neu_sog_log"] = list(getattr(W, "NEU_SOG_LOG", []))
     res["amt_ref_wahl"] = getattr(s, "amt_ref_wahl", [])   # 375, nur Messung   # Nachtrag 1 zu v45, 350, nur Messung
+    res["neu_deckel_log"] = getattr(s, "neu_deckel_log", [])   # 380, nur Messung
     res["vorsitz_spur"] = getattr(s, "vorsitz_spur", [])   # FBU, nur mit KT_SPUR_VORSITZ
     _np = {}
     for d_, sz in s.umfragen:
