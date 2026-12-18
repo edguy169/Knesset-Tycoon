@@ -398,6 +398,7 @@ import os as _os_beta
 AMT_BETA = float(_os_beta.environ.get("KT_AMT_BETA", "1.0"))  # (S, KT_AMT_BETA nur für Messungen) Folgeauftrag zu v9: mit dem Bonus je Lager und nach Anteil neu gesetzt. Abgetastet 0,8 bis 3, die Summe der Quadrate der Ausgangswerte ist bei 2 am kleinsten (4,98), ab 1,1 fällt Meretz ohne Ausgangswert unter die Hürde (feste Prüfung), bei 1,0 3,31 %. Vorher 1,18, geeicht an den Nationalreligiösen 2015
 AMT_KNAPP = [1.0]; AMT_KNAPP_START = [1.0]   # v338 (Befund 112) 4 mal a mal (1 minus a), a Anteil der Ersten an den Quadraten der beiden Stärksten
 AMT_KAND = []    # [(Partei, Chance), ...] je Liste, die Partei an der Spitze der Liste
+AMT_NUR_FUEHR = "amt_fuehrende" in (_osw.environ.get("KT_AN") or "").split(",") if "_osw" in globals() else "amt_fuehrende" in (os.environ.get("KT_AN") or "").split(",")   # 370
 import os as _osw
 WIRK_SD = float(_osw.environ.get("KT_WIRK_SD", "1.6"))   # Unsicherheit der Wähler an der Hürde in Punkten (S, Vorschlag vom 5. Dezember 2026,
 # Entscheidung offen, vorher 1 Punkt). Wie bei den Parteien die Bewegung bis zur Wahl, nicht nur der Messfehler. Mit 1 Punkt kippt eine
@@ -571,6 +572,10 @@ def amt_setzen(sitze, listen=None):
             # 176 (von Pascal entschieden am 8. Dezember 2026, Stärke S). Koordination im Lager. Der Effekt des Herausforderers geht
             # überproportional an die führende Liste des eigenen Lagers, Sitze hoch AMT_KOORD statt zum Quadrat. Gilt für beide Lager
             ch = {L: k ** AMT_KOORD / sq[lager[L]] for k, L in wahl if L in lager}
+            # 370 (Vorschlag, Frage FCP, Folgeauftrag zu v50, Punkt 2, Schalter KT_AN=amt_fuehrende). Kandidaten für das Amt sind die beiden
+            # Führenden der Lager (206), nur sie bekommen den Bonus, jede mit Chance 1 mal Knappheit. Wähler einer anderen Liste des Lagers
+            # wissen, dass ihre Partei den Ministerpräsidenten nicht stellt (Arbeitspartei 2019 neben Gantz)
+            if AMT_NUR_FUEHR: ch = {L: (1.0 if L in (L1, L2) else 0.0) for k, L in wahl if L in lager}
             # 351 (Entscheidung von Pascal vom 16. Dezember 2026). 147 entfällt, die Aussicht im Lager richtet sich nur nach den Sitzen
             AMT_KAND[:] = sorted(((listen[L][0], c) for L, c in ch.items()), key=lambda x: -x[1])
             a_ = ss["A"] ** 2 / (ss["A"] ** 2 + ss["B"] ** 2)
