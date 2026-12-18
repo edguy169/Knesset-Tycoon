@@ -44,6 +44,10 @@ SEKTOREN = json.load(open(BASIS + "sektoren_2015.json", encoding="utf-8"))
 
 MIL = D0["milieus"]
 ACH = ["W", "R", "S", "F", "N"]
+# 382 (Nachtrag 1 zu Folgeauftrag zu v54, Punkt 1 b, Entscheidung Pascal, Werte S, Schalter KT_POS_ACHSEN, etwa "S=2.67"). Gewicht der
+# Positionen je Achse. Der Faktor wirkt auf das Gewicht der Achse im Nutzen (wie die Wichtigkeit), nicht auf die Vorauswahl. Ersetzt im
+# Gesamtlauf den Faktor auf allen Achsen (377, KT_POS_FAKTOR)
+POS_ACHSE = {k.strip(): float(v) for k, v in (x.split("=") for x in (os.environ.get("KT_POS_ACHSEN") or "").split(",") if "=" in x)}
 ANT = ["prag", "prinz", "kompr"]
 GRUPPEN = [(m, a) for m in MIL for a in ANT]
 
@@ -305,7 +309,7 @@ class Modell:
         # Laufzeit: der Anteil der Flügel wandert jede Woche, er geht aber nur in die Gewichte der Stützstellen ein, nicht in Nähe und
         # Vorauswahl. Er steht deshalb nicht mehr im Schlüssel der Geometrie, die Gewichte werden mit derselben Formel neu gesetzt
         _antk = tuple((m_, tuple(fl_["anteil"] for fl_ in fls_)) for m_, fls_ in D["fluegel"].items())
-        key = (gross, P["sd_rand"], P["sd_kern"], P["beta"], repr(P.get("buendel")), tuple(P.get("imp_" + x, 1.0) for x in ACH), repr(sorted(sdf.items())) if sdf else None)
+        key = (gross, P["sd_rand"], P["sd_kern"], P["beta"], repr(P.get("buendel")), tuple(P.get("imp_" + x, 1.0) * POS_ACHSE.get(x, 1.0) for x in ACH), repr(sorted(sdf.items())) if sdf else None)
         c_ = _GEO.get(key)
         if c_ is None:
             c_ = self._geometrie(P, sdf)
@@ -370,10 +374,10 @@ class Modell:
                     c_ax[g, f, i] = c; sd_ax[g, f, i] = sd
                     wvec[g, i] = D["gewichte"][m][x] / 100 * P.get("imp_" + x, 1.0)
                     # 168 (BV) ein Flügel mit verwandtem Milieu gewichtet die Achsen wie dieses
-                    wvf[g, f, i] = D["gewichte"][_verwandt(D, m, f) or m][x] / 100 * P.get("imp_" + x, 1.0)
+                    wvf[g, f, i] = D["gewichte"][_verwandt(D, m, f) or m][x] / 100 * P.get("imp_" + x, 1.0) * POS_ACHSE.get(x, 1.0)   # 382
                     # R4 a (Folgeauftrag zu v34, Vorschlag, KT_AN=fluegel_gewicht). Ein Flügel kann eigene Achsgewichte haben (nur Gewicht,
                     # nicht die Stufe der Achse für die Schmerzgrenze)
-                    if isinstance(fl, dict) and fl.get("gewichte") and x in fl["gewichte"]: wvf[g, f, i] = fl["gewichte"][x] / 100 * P.get("imp_" + x, 1.0)
+                    if isinstance(fl, dict) and fl.get("gewichte") and x in fl["gewichte"]: wvf[g, f, i] = fl["gewichte"][x] / 100 * P.get("imp_" + x, 1.0) * POS_ACHSE.get(x, 1.0)   # 382
                 wts[g, 243 * f:243 * (f + 1)] = _WTS() * (fl["anteil"] if f < len(FL[m]) else 0.0)
         ax = np.clip(c_ax[:, :, :, None] + sd_ax[:, :, :, None] * GH_X, -100, 100)   # Laufzeit: alle Stützstellen in einem Schritt
         pos = np.array([[D["positionen"][p][x] for x in ACH] for p in PARTEIEN])  # (P,5)

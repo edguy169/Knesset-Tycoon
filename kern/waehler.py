@@ -231,6 +231,20 @@ if FLUEGEL_MITTE:
         for _f in _alt:
             if _f["name"] in _d["aus"]: _f["anteil"] = _f["anteil"] - _d["aus"][_f["name"]]
         E["A"]["fluegel/" + _m] = _alt + [_neu]
+# 383 (Nachtrag 1 zu Folgeauftrag zu v54, Vorschlag zu Frage FCY, Datenkorrektur nach der Regel aus Nachtrag 2 zu v53, jeder Teil der
+# Selbsteinstufung gehört genau einem Flügel, Schalter KT_AN=fluegel_lage_s, nur mit 378). Die rechten Flügel (rechts und Mitte-rechts) lagen
+# bei Sicherheit über der ganzen Spanne, ihre Pragmatischen also links der Mitte (Traditionelle, Nationaler Flügel +7,5, Sozialer Flügel −1,
+# Mitte +2 bis +35). Sie liegen jetzt oberhalb der Mitte, bis zur Radikalen Rechten
+LAGE_S_RECHTS = {"Traditionelle": {"Nationaler Flügel": [0.5, 0.95], "Sozialer Flügel": [0.5, 0.95]},
+                 "Säkulare Peripherie": {"einziger": [0.5, 1.0], "Antiklerikale Rechte": [0.5, 1.0]},
+                 "Russischsprachige": {"einziger": [0.37, 1.0]}}
+if FLUEGEL_QUELLEN and "fluegel_lage_s" in (os.environ.get("KT_AN") or "").split(","):
+    import copy as _cp8
+    for _m, _d in LAGE_S_RECHTS.items():
+        _alt = _cp8.deepcopy(E["A"].get("fluegel/" + _m) or D0["fluegel"][_m])
+        for _f in _alt:
+            if _f["name"] in _d: _f["teil"] = dict(_f.get("teil", {}), S=list(_d[_f["name"]]))
+        E["A"]["fluegel/" + _m] = _alt
 M = Modell(aendern(D0, E["A"]))
 def vorb(PP, ohne_punkte=False):
     # Streuung je Milieu. Laufzeit: die Geometrie rechnet jede Gruppe gleich mit ihrem Faktor (vorher das ganze Modell je Faktor).
