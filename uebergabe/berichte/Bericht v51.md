@@ -1,17 +1,27 @@
 # Bericht v51 (18. Dezember 2026, Folgeauftrag zu Bericht v50)
 
-**Stand für den Großlauf.** STAND
+**Stand für den Großlauf.** Nein. Der Likud ist im Rahmen, Blau-Weiß nicht (19 an den Wahlen statt ab 30), die zwei größten auch nicht. Keine Eichung der Bindung hält beide Teile des Zielrahmens zugleich, die Bindung bleibt beim Faktor 2,67. Neuer Standard ist 366 und 367 (Entscheidungen FCL, FCM). Vorschlag 370 (Frage FCP) hebt beide Großen. Feste Tests 12 grün. Offen Fragen FCO, FCP.
 
 | | |
 | --- | --- |
 | Zweig | fable |
-| Standard | STANDARDZEILE |
-| Messungen | MESSUNGEN |
-| Nächste Nummer | NUMMERN |
+| Standard | 366 und 367 im Standard (Commit 8fe76fe), Code mit 369 und 370 (ohne Schalter ohne Wirkung) Commit a3b60de, Schlussmessung v686/v687 |
+| Messungen | v678/v679 (A), v680/v681 (B), v682/v683 (370), v684/v685 (370 mit A), v686/v687 (Standard), v688/v689 (362 und 364), Proben wechsel_probe, amt_probe, Spur v675 Lauf 28 |
+| Nächste Nummer | Änderung 371, Frage FCQ, Problemliste 147, Bericht v52 |
 
 ## Zieltabelle
 
-ZIELTABELLE
+| Punkt | Ziel | Standard vorher v672/v673 | Standard jetzt v686/v687 (366, 367) | 370 v682/v683 | im Rahmen (Standard) |
+| --- | --- | --- | --- | --- | --- |
+| Likud Mitte 2019a / 2019b / 2020 / 2021 / 2022 (Startwert 0) | ab 29 | 33,5 / 30 / 31 / 30,5 / 30,5 | 33 / 31 / 31 / 32 / 30,5 | 34 / 31 / 32 / 33 / 32 | ja |
+| Likud Mitte (Startwert 100) | ab 29 | 33 / 30,5 / 31 / 31,5 / 30,5 | 34 / 31 / 31 / 31,5 / 31 | 35 / 32 / 33 / 33,5 / 32,5 | ja |
+| Likud unter 12 (72 Läufe) | 0 | 1 (2023) | 1 (2026) | 1 (2024) | knapp nein |
+| Netanyahu verliert oder geht | nie | nie | nie | nie | ja |
+| zwei größte an den festen Tagen 2019a / 2019b / 2020 | ab 62 | 50 / 48 / 46 | 51,5 / 47 / 47 | 55 / 47,5 / 51 | nein |
+| Blau-Weiß an den Wahlen 2019 bis 2022 | ab 30 | 18 | 19 | 21 | nein |
+| Lieberman 2015 bis 2018 in der Regierung | echt Mai 2016 | 1 von 36 | 54 von 72 | | ja |
+| Startwahl, nicht im Band, Absurdes | wie v590/v591 | 69 von 72, 11 / 12, ok | 69 von 72, 13 / 13, ok | 71 von 72, 12 / 12, zweite Wahl 2015 in 2 von 4 knappen | ja (Band 1 bis 2 Werte schlechter) |
+| feste Tests | 12 grün | 12 grün | 12 grün (s525, Commit a3b60de) | | ja |
 
 ## 0. Entscheidungen umgesetzt
 
@@ -153,3 +163,51 @@ Befund 370. Beide Großen wachsen, Blau-Weiß auf 21 (die Arbeitspartei fällt v
 | Startwahl jede Liste auf einen Sitz | 70 von 72 | 63 von 72, frühe Neuwahl bei Block ab 61 zu oft |
 
 Befund. Mit der schwächeren Bindung der Prinzipientreuen fällt der Likud an die Grenze 29, Blau-Weiß gewinnt nichts dazu. Verworfen.
+
+## 3. Abschluss
+
+### 3a Standard
+
+In den Standard kommen nur 366 und 367 (von Pascal entschieden). Keine Eichung der Bindung hält beide Teile des Zielrahmens (1d, 2c), der Faktor bleibt 2,67 für alle Anteile. 370 bleibt Vorschlag hinter dem Schalter bis zur Entscheidung FCP.
+
+Schlussmessung des neuen Standards (v686/v687, s519). Likud 33 / 31 / 31 / 32 / 30,5 (Startwert 0), ein Absturz 2026, zwei größte 51,5 / 47 / 47, Blau-Weiß an den Wahlen 19 in 85 von 163, Traditionelle Blau-Weiß 6,0 und Likud 62,1, Lieberman tritt 2015 bis 2018 in 54 von 72 Läufen in die Regierung ein, Ya'alon tritt in 3 aus. Nicht im Band 13 / 13 statt 11 / 12 (neu Likud 2020 knapp unter der Grenze von 90 %, Ultraorthodoxe 2021).
+
+### 3b 362 und 364 auf dem neuen Stand (v688/v689, s524, Versatz am Wahltag neu geeicht)
+
+| Punkt | Standard v686/v687 | 362+364 v688/v689 |
+| --- | --- | --- |
+| Likud Mitte 2019a bis 2022 (Startwert 0) | 33 / 31 / 31 / 32 / 30,5 | 33 / 32 / 31 / 31,5 / 32 |
+| Likud unter 12 | 1 | 3 |
+| Regierung ohne Likud | 0 / 0 | 1 / 1 |
+| Blau-Weiß an den Wahlen | 19 | 18 |
+| zwei größte 2019a / 2019b / 2020 | 51,5 / 47 / 47 | 51 / 48 / 47,5 |
+| Gantz im Lager des Likud | nicht gemessen | 14 von 157 |
+| nicht im Band | 13 / 13 | 11 / 13 |
+
+Empfehlung zu FCJ und FCH. Beide hinter dem Schalter lassen. Auf dem neuen Stand verlieren sie ihren Vorteil (3 statt 1 Absturz, in v49 waren es 0 statt 1), Blau-Weiß sinkt um einen Sitz.
+
+### 3c Feste Tests
+
+Betroffene Testdateien nach 366 und 367 (test_neue_rechte, test_abspaltung, test_verlauf_kurz, test_versagen) grün, ein Gesamtlauf am Ende auf Commit a3b60de (s525, fest2.sh), alle 12 grün. Kein Test gelockert.
+
+### 3d Fragen
+
+| Frage | Worum es geht | Vorschlag |
+| --- | --- | --- |
+| FCO (gestellt 0:40) | Ein Chef, der den Vorsitz nur durch die Sperre verloren hat, bekommt ihn bei der Begnadigung nicht zurück (v675 Lauf 28) | er kehrt bei der Begnadigung sofort in den Vorsitz zurück, mit seiner alten Treue (wie 337), der Nachfolger bekommt Groll wie bei einer gebrochenen Zusage. Als Schalter bauen und messen |
+| FCP (gestellt 3:30) | Bonus für das Amt nur für die beiden Führenden der Lager (370) | ja |
+| FCJ, FCH | 362 und 364 | hinter dem Schalter lassen |
+
+### 3e Wie weiter mit Blau-Weiß
+
+Mit Bindung, Positionen, Kandidat, Kerninteressen und Bonus für das Amt kommt Blau-Weiß im besten Fall auf 21. Die Lücke liegt bei den Traditionellen (echt 22 bis 39 %, im Spiel 6 bis 10 %). Wird ihre Bindung schwächer, gehen sie nicht zu Blau-Weiß, sondern zur Arbeitspartei, zu Kulanu und nach rechts, und der Likud fällt aus dem Rahmen. Echt gingen sie zu einem neuen Herausforderer, der in Umfragen gleichauf mit Netanyahu lag. Im Spiel startet Gantz bei 12 bis 17 Sitzen und kommt nie in diese Lage. Nächster Hebel wäre der Start der Partei Gantz (Neuheitsbonus, Sichtbarkeit, Zeitpunkt der Gründung), das ist eine eigene Runde.
+
+## Quellen
+
+- Panels für Maariv, 1. März 2019, nach Knesset Jeremy (https://knessetjeremy.com/2019/03/02/maariv-poll-blue-white-35-likud-29-hadash-taal-11-utj-7-url-7-right-religious-bloc-63/)
+- Yokota, AJAMES 39, nach INES 2019 (https://www.jstage.jst.go.jp/article/ajames/39/2/39_33/_pdf/-char/en)
+- Shamir und Rahat, The Elections in Israel 2019 bis 2021 (Routledge 2022)
+- Times of Israel, For both major parties it isn't about winning (https://www.timesofisrael.com/for-both-major-parties-it-isnt-about-winning-its-about-staying-in-the-ring/)
+- Oxford Research Encyclopedia, Electoral Choice and Religion: Israel, INES 2015
+- JPPI, Masortim and Masortiyut in Israel, INES März 2021 (https://jppi.org.il/en/%D7%94%D7%9E%D7%A1%D7%95%D7%A8%D7%AA%D7%99%D7%9D/s/3.1.3/)
+- IDI, Wahlumfrage 1/2019 (https://en.idi.org.il/media/12148/election-survey_1-2019_eng.pdf)
