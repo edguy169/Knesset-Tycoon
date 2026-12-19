@@ -357,6 +357,8 @@ AERGER_KI = "aerger_gleich" in (_os.environ.get("KT_AUS") or "").split(",")
 import operator as _operator
 _IGM = [None, 0]
 _AXG = None if "aerger_griff" in (_os.environ.get("KT_AUS") or "").split(",") else _operator.itemgetter("F", "N", "R", "S", "W")
+AERGER_ZIEL = "aerger_ziel" in (_os.environ.get("KT_AN") or "").split(",")   # 387
+AERGER_FREMD = float(_os.environ.get("KT_AERGER_FREMD") or 0.5)   # 387 (S)
 LISTE_MAX = "liste_max" not in (_os.environ.get("KT_AUS") or "").split(",")   # 297 (FAE b), Standard seit Bericht v36, KT_AUS=liste_max für den alten Stand
 def _aerger_vec(zq, pq, hp, _ig, abst_, relfp_):
     """Ärger je Milieu über einen Partner mit Wählermischung zq, Position pq und Hauptpartei hp, als Paare (Verhältnis, Sache)."""
@@ -383,6 +385,10 @@ def _aerger_vec(zq, pq, hp, _ig, abst_, relfp_):
 def aerger_sitze(f, andere):
     """Identität (Verhältnis der Milieus) und Sache (Partner außerhalb der Spanne auf Kern- und Nebenachsen des Milieus)."""
     zs = WZ[FRAKTIONEN[f][2]]; s = 0.0
+    # 387 (Vorschlag zu Frage FDC, Folgeauftrag zu v55, Punkt 2, Schalter KT_AN=aerger_ziel, Wert S KT_AERGER_FREMD 0,5). Der Ärger der
+    # Wähler aus Milieus außerhalb der Zielmilieus der eigenen Partei zählt nur mit diesem Teil, die Partei verhandelt für ihre Kernwähler
+    if AERGER_ZIEL and ZIEL.get(HAUPT[f]):
+        zs = {m: zs[m] * (1.0 if m in ZIEL[HAUPT[f]] else AERGER_FREMD) for m in zs}
     # Laufzeit: der Schlüssel wird mit einem Griff je Milieu gebaut statt Wert für Wert, und die Haltung des Partners zu den
     # Kerninteressen steht nur im Schlüssel, wenn die alte Erwartung (KT_AUS=aerger_gleich) sie auch benutzt. Gleiches Ergebnis
     _ig = _IGM[0]

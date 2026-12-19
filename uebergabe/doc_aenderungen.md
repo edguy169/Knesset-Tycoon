@@ -4192,3 +4192,13 @@ Zu 364. Nach „(ab der Ankündigung der Anklage bis zum Urteil oder Vergleich)�
 Warum. Echt schlossen Gabbay, Lapid und Gantz Netanyahu im Januar 2019 aus, vor der Ankündigung der Anklage (28. Februar 2019), wegen der laufenden Ermittlungen und der Empfehlungen der Polizei 2018. Die Verfahren gegen Netanyahu stehen im Doc nicht als Ereignis mit Datum, sie laufen über die Altlast (157, 196) und die Regeln der Skandale, der Code rechnet das so. Gemessen G1 (v756/v760, 71 Läufe). An der ersten Wahl ab 2019 stand Netanyahu in 33 Läufen unter Anklage, in 9 unter Ankündigung, in 13 lief die Ermittlung, in 14 war sie eingestellt, in 2 gab es keine. Sperren aus 364 gab es nur bei Ankündigung und Anklage, in den 13 Läufen mit Ermittlung allein höchstens Yisrael Beiteinu über Groll (Anteil bis 0,10, Bonus 1,0). Mit Bonus ab 2,0 an dieser Wahl (27 Läufe) zwei größte 62, Liste Gantz 30, Likud 35, mit Bonus 1,0 (38 Läufe) 50, 15,5, 30.
 
 Code. kern/personen.py SPERRE_ERMITTLUNG, ermittelt_mp, in liberal_gegen.
+
+## 387 Ärger der Wähler außerhalb der Zielmilieus zählt halb (Vorschlag zu Frage FDC, Folgeauftrag zu v55, Punkt 2, Schalter KT_AN=aerger_ziel, Wert S KT_AERGER_FREMD 0,5, nicht im Standard)
+
+Abschnitt Regierungsbildung, Ärger der Wähler (Identität und Sache). Anfügen „Eine Partei rechnet den Ärger ihrer Wähler aus den eigenen Zielmilieus voll, den Ärger ihrer übrigen Wähler zur Hälfte (S). Sie verhandelt für ihre Kernwähler.“
+
+Warum. test_spiel_2015 rot im Gesamtlauf (Problemliste 171). Je Stand mit eigener Eichung, 20 Läufe, echte Koalition Likud, Kulanu, Jüdisches Heim, Shas, UTJ: Standard 17, Paket 17, Mitte 17, Mitte mit Positionen 2,67 11, H 9, A1 7, G1 7. Innerhalb von G1 ändern 353, Neuheitsbonus 1,0 statt 2,3, Paket aus und Positionen aus nichts oder wenig (7, 7, 7, 8). Zerlegung Lauf 1 (uebergabe/diag/bildung55_dump.py, bildung55_teile.py). Zwischen Standard und G1 unterscheidet sich in der Bildung nur der Wählermix je Liste (abgeleitet.WZ). Likud 2015 hat in G1 17,8 % Wähler aus dem Säkularen Zentrum statt 7,4 % (die Falken wählen ihn, 378). Sein Ärger in der echten Koalition steigt von −24,8 auf −29,6, davon Säkulares Zentrum Identität −2,0 → −4,8 und Sache −3,0 → −7,2. Sein Wert für die echte Koalition in der Sondierung fällt von 131,7 auf 126,9, Likud mit ZU und Kulanu bleibt bei 125 bis 127, der Vorsprung schrumpft von 6,4 auf 0,4.
+
+Gemessen. G1 mit 387, 16 von 20 (mit 0 statt 0,5 ebenfalls 16). Standard mit 387, 17 von 20 wie ohne.
+
+Code. kern/vt/vtest.py AERGER_ZIEL, AERGER_FREMD in aerger_sitze.
