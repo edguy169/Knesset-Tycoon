@@ -4166,3 +4166,17 @@ Warum. Mit Sicherheit allein mal 2,67 (382, v750/v751, eigene Eichung s554) ist 
 Code. kern/waehler.py im Block FLUEGEL_MITTE.
 
 Nachtrag zu 381. Otzma getrennt hinter KT_AN=neu2015_otzma (Frage FDA). Mit Otzma auf 0,25 (Eichung s556 mit 382, 384, 353) kippen die Kahanisten in test_richtung zu Tkuma (Otzma prag 8, prinzipientreu 1, kompromisslos 2 %, Tkuma 34 / 48 / 57 %), auch „Nationalreligiöse kompromisslos“ unter wer wählt wen. Der feste Test geht vor, bis Pascal entscheidet. KT_AN=neu2015_doc setzt nur Yachad 0 und Hatnua 1.
+
+## 385 Neuheitsbonus an den Ankern geeicht, 2,3 statt 2,67 im Paket (Nachtrag 1 zu Folgeauftrag zu v54, Punkt 2, Wert S, Messgröße KT_NEU_BONUS, Standard bleibt 1,0)
+
+Kein neuer Doc-Text, der Wert steht als S im Abschnitt Neuheitsbonus und gilt mit dem Paket. Gemessen auf dem Stand des Gesamtlaufs ohne 383 (s556, eigene Eichung, je 36 Läufe, 2,67 aus 382 allein).
+
+| Wert | Gantz erste Umfrage allein (Anker 12 bis 15) | Gantz Höchstwert allein im ersten halben Jahr (Anker 19 bis 24) | erfundene neue Parteien erste Umfrage, 90 % (Anker bis 24) | Likud 2019a bis 2022 | Likud unter 12 |
+| --- | --- | --- | --- | --- | --- |
+| 1,0 (Standard v682/v683) | 7 | 11 | 5 | 34 / 31 / 32 / 33 / 32 | 1 |
+| 1,6 (v754) | 10 | 13 | 5 | 32 / 29,5 / 28,5 / 30 / 30 | 1 |
+| 2,0 (v755) | 11,5 | 27 | 8 | 32 / 29 / 27 / 27 / 27 | 0 |
+| 2,3 (v756) | 13 | 24 | 10 | 29 / 28 / 27 / 28 / 26 | 2 |
+| 2,67 (v750) | 15,5 | 25 | 11 | 27 / 26 / 25,4 / 26,8 / 26,3 | 3 |
+
+Gewählt 2,3, der einzige Wert, bei dem beide Anker der Partei Gantz in der Mitte getroffen werden. Erfundene Parteien starten bei jedem Wert im Anker. Die Eichung der Startwahl hängt nicht am Wert, zur Startwahl wird keine Partei neu gegründet (die Wirkung von 353 beginnt erst danach).
