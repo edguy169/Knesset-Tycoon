@@ -772,7 +772,18 @@ def amt_matrix():
         # prinzipientreu und kompromisslos) wechseln Kompromisslose nie Richtung Mitte, mit dem vollen Bonus mal Streuung 3 wählten
         # die kompromisslosen Linken 2015 zu 65 % die Arbeitspartei und Meretz hing am Ausgangswert
         if "amt_anteil" not in _os_aus(): Z[:, j] = Z[:, j] * (_AMT_CW if _AMT_CW is not None else cwv)
+    # Vorschlag zu Punkt 1 (Folgeauftrag zu v58, Frage FDM, Schalter KT_AN=rat_bonus, nicht im Standard). Wer eine Partei mit Rat
+    # wählt (Shas, UTJ, Yachad mit Rabbiner), folgt dem Rat und wählt nicht strategisch. Die Partei mit Rat bekommt in jeder Gruppe, in der
+    # sie in Frage kommt, denselben Bonus wie der stärkste Bewerber dort, der Bonus zieht ihre Wähler also nicht weg. Vorbild Shas und
+    # UTJ 2019, beide wuchsen im Duell Netanyahu gegen Gantz
+    if RAT_BONUS:
+        zmax = Z.max(axis=1)
+        for r in RAT:
+            if r not in PARTEIEN: continue
+            j = PARTEIEN.index(r); geht = (V["rel"][:, j] >= 0) & V["ok_any"][:, j]
+            Z[:, j] = np.where(geht, np.maximum(Z[:, j], zmax), Z[:, j])
     return Z
+RAT_BONUS = "rat_bonus" in (os.environ.get("KT_AN") or "").split(",")
 
 
 def anteile_start():
