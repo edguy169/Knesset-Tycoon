@@ -1,17 +1,17 @@
 # Bericht v59 (19. Dezember 2026, Folgeauftrag zu Bericht v58 mit Nachtrag 2)
 
-**Stand für den Großlauf.** Noch nicht. Der Gesamtlauf G7 (G6 mit 393) hält Likud und Blau-Weiß im Rahmen (Likud 36,5 / 33,5 / 33 / 34 / 34 und 35 / 33 / 33 / 33 / 33, Blau-Weiß 31), Absurdes ok / ok, feste Tests 12 von 12 grün (test_spiel_2015 16 von 20, Meretz 3,6 %). Der Blocker bleibt, die Haredim liegen an allen Wahlen 2019 bis 2022 bei 13 statt 16 bis 18. Yachad erklärt davon höchstens 1 bis 2 Sitze, der Hauptteil ist der Bonus für das Amt bei den Traditionellen. Mein Vorschlag dazu (395) bringt die Haredim ins Band, der Likud fällt dann auf 27,5 bis 30. Standard unverändert, Frage FDM.
+**Stand für den Großlauf.** Noch nicht. Der Gesamtlauf G7 (G6 mit 393) hält Likud und Blau-Weiß im Rahmen (Likud 36,5 / 33,5 / 33 / 34 / 34 und 35 / 33 / 33 / 33 / 33, Blau-Weiß 31), Absurdes ok / ok, feste Tests 12 von 12 grün (test_spiel_2015 16 von 20, Meretz 3,6 %). Der Blocker bleibt, die Haredim liegen an allen Wahlen 2019 bis 2022 bei 13 statt 16 bis 18. Yachad erklärt davon höchstens 1 bis 2 Sitze, der Hauptteil ist der Bonus für das Amt bei den Traditionellen. Zwei Vorschläge dazu gemessen. 395 bringt die Haredim ins Band, der Likud fällt auf 27,5 bis 30. 396 (genauer, je Wähler) hält Shas bei den Traditionellen wie 2015 und den Likud im Rahmen, die Haredim steigen aber nur auf 13 bis 14. Standard unverändert, Fragen FDM und FDL.
 
 | | |
 | --- | --- |
 | Zweig | fable |
 | Standard | unverändert (366, 367, 370, 371) |
 | Entscheidungen eingetragen | FDH (391) ja, FDI (392) ja, FDG nein, FDJ Lücke mit Zählung, FDK Haredim jetzt. 393 nach Nachtrag 2 gebaut |
-| Neu hinter Schaltern | 393 Liste klar unter der Hürde (KT_AN=liste_huerde, entschieden), 394 Verzicht als zweites Angebot (KT_AN=verzicht_angebot, FDL), 395 Partei mit Rat ohne Zug durch den Bonus (KT_AN=rat_bonus, FDM) |
-| Messungen | G6 mit 394 (s567, v778, 36). G7 = G6 mit 393 (s569, Eichung aus s563, 393 wirkt nicht auf die Startwahl, v781/v782, 72). G7 mit 395 (s568 eigene Eichung, v783, 36). G7 mit 394 (s569, v784, 36) |
-| Feste Tests | G7 12 von 12 grün (test_spiel_2015 16 von 20, Meretz 3,6 %). test_richtung auf 395 grün |
+| Neu hinter Schaltern | 393 Liste klar unter der Hürde (KT_AN=liste_huerde, entschieden), 394 Verzicht als zweites Angebot (KT_AN=verzicht_angebot, FDL), 395 Partei mit Rat bekommt den Bonus des Stärksten (KT_AN=rat_bonus, FDM), 396 Wähler einer Partei mit Rat ohne Bonus (KT_AN=rat_treu, FDM) |
+| Messungen | G6 mit 394 (s567, v778, 36). G7 = G6 mit 393 (s569, Eichung aus s563, 393 wirkt nicht auf die Startwahl, v781/v782, 72). G7 mit 395 (s568 eigene Eichung, v783, 36). G7 mit 394 (s569, v784, 36). G7 mit 396 (s570 eigene Eichung, v785, 36) |
+| Feste Tests | G7 12 von 12 grün (test_spiel_2015 16 von 20, Meretz 3,6 %). test_richtung auf 395 und 396 grün |
 | Proben | yachad_probe.py, nutzen_cf.py auf G6, abgang58.py, yo58.py, gantz_frist58.py, Spuren mit KT_DBG_LISTE=Yachad,Otzma |
-| Nächste Nummer | Änderung 396, Frage FDN, Problemliste 187, Bericht v60 |
+| Nächste Nummer | Änderung 397, Frage FDN, Problemliste 187, Bericht v60 |
 
 ## Zieltabelle (Likud Mitte an 2019a / 2019b / 2020 / 2021 / 2022)
 
@@ -23,6 +23,7 @@
 | **G7 (G6 mit 393)** | **36,5 / 33,5 / 33 / 34 / 34 und 35 / 33 / 33 / 33 / 33** | 2 | 65 / 56 / 52,5 | **31** | 56,3 / 21,4 / 4,8 | 11,1 | 12 / 12 / 13 / 13 / 13 | 16 / 15 | 58 / 55,5 / 56 / 58 / 58 | 10 / 10 | **ok / ok** |
 | G7 mit 395 (36, eigene Eichung) | 30,5 / 27,5 / 29 / 30 / 30 | 3 | 59 / 57 / 53 | 26 | 49 / 16,4 / 15,1 | 10,7 | **15,5 / 15 / 16 / 17 / 17** | 12 | 57,5 / 56 / 55,5 / 59 / 60 | 7 | ok |
 | G7 mit 394 (36) | 37 / 34 / 34 / 33,5 / 34 | 1 | 65,5 / 59,5 / 54 | 29 | | | 13 / 12,5 / 13 / 13 / 13 | 12 | | 11 | ok |
+| G7 mit 396 (36, eigene Eichung) | 34 / 31 / 32 / 31,5 / 31,8 | 1 | 64 / 60 / 54,5 | 29 | 54,2 / 19,1 / 8,2 | 12,4 | 13 / 13 / 13 / 13,5 / 14 (nach Reihenfolge 13,5 bis 15,5) | 21 | 57 / 55 / 56 / 57 / 58 | 10 | ok |
 
 Weitere Punkte G7. Startwahl ok (Block 60 bis 62, jede Liste auf einen Sitz in 71 von 72). Netanyahu gestürzt 0. Zwei größte an den Tagen 63 / 61 / 57 / 54,5 / 51,5. Gantz erste Umfrage allein 12, Höchstwert allein 31 (bekannte Lücke, FDJ). Liste Gantz mit Yesh Atid an der Wahl in 49 von 71 Läufen. Frühe Wahl bei Block ab 61 10 von 66. Regierung ohne Likud 3 und 1 von 36 (Grenze 10 %, Problemliste 183). Russischsprachige an der ersten Wahl ab 2019 Likud 28,7, Blau-Weiß 28,7, Yisrael Beiteinu 30 % (Mittel, FDK nach dem Großlauf).
 
@@ -63,7 +64,7 @@ Haredim. In G6 und G7 13 Sitze, auch in den Läufen ohne Yachad (G6 Yachad aufge
 | Haredim | 5,3 % | 13,0 % | 6,8 % | 11,0 % | 10,4 % |
 | Likud | 59,0 % | 45,6 % | 54,4 % | 31,2 % | 36,9 % |
 
-Der Bonus für das Amt ist seit 375 und 386 an der ersten Wahl ab 2019 etwa 2,4-mal so stark wie 2015 und zieht die Traditionellen von Shas zum Likud, das erklärt den Rückgang von 10 auf 5 % ganz. UTJ 6 statt 8, ihr fehlen die 15 % der Hauptströmung, die Yachad wählt, solange es antritt, und ihr Wachstum (Ultraorthodoxe an den Stimmen 9,7 % 2015, 10,5 % an der ersten Wahl ab 2019). Shas 6 statt 8. Vorschlag 395 (Frage FDM), Wähler einer Partei mit Rat folgen dem Rat und wählen nicht strategisch. Gemessen auf G7 mit eigener Eichung, Haredim 15,5 / 15 / 16 / 17 / 17, alle im Band, aber Likud 30,5 / 27,5 / 29 / 30 / 30, Blau-Weiß 26, und bei den Traditionellen überschießt Shas (Haredim 15,1 % gegen 10,4 % im Jahr 2015), weil die Partei mit Rat den Bonus auch für Wähler bekommt, die sie ohne Bonus nicht wählen würden.
+Der Bonus für das Amt ist seit 375 und 386 an der ersten Wahl ab 2019 etwa 2,4-mal so stark wie 2015 und zieht die Traditionellen von Shas zum Likud, das erklärt den Rückgang von 10 auf 5 % ganz. UTJ 6 statt 8, ihr fehlen die 15 % der Hauptströmung, die Yachad wählt, solange es antritt, und ihr Wachstum (Ultraorthodoxe an den Stimmen 9,7 % 2015, 10,5 % an der ersten Wahl ab 2019). Shas 6 statt 8. Vorschlag 395 (Frage FDM), Wähler einer Partei mit Rat folgen dem Rat und wählen nicht strategisch. Gemessen auf G7 mit eigener Eichung, Haredim 15,5 / 15 / 16 / 17 / 17, alle im Band, aber Likud 30,5 / 27,5 / 29 / 30 / 30, Blau-Weiß 26, und bei den Traditionellen überschießt Shas (Haredim 15,1 % gegen 10,4 % im Jahr 2015), weil die Partei mit Rat den Bonus auch für Wähler bekommt, die sie ohne Bonus nicht wählen würden. Deshalb 396, genauer je Wähler. Wer ohne den Bonus eine Partei mit Rat wählen würde, für den gilt der Bonus nicht, die Partei mit Rat bekommt keinen eigenen. Gemessen mit eigener Eichung, Traditionelle zu Haredim 2015 / 1. / 3. Wahl ab 2019 10,2 / 9,3 / 10,5 % (der Abfluss ist weg), Likud 34 / 31 / 32 / 31,5 / 31,8, Blau-Weiß 29, Haredim an den Tagen 13 bis 14, nach Reihenfolge der Wahlen 13,5 / 14 / 14,5 / 15 / 15,5. Bis zum Band fehlen dann noch 2 bis 3 Sitze bei den Ultraorthodoxen selbst (UTJ 6 statt 8, an der ersten Wahl ab 2019 wählen 17 % der Ultraorthodoxen Yachad oder rechte Listen).
 
 ## 2 Wann Parteien verschwinden
 
@@ -124,7 +125,7 @@ a) G7 siehe Zieltabelle. Haredim, Yachad und Otzma siehe 1, Abgänge siehe 2, Li
 
 b) Likud und Blau-Weiß im Rahmen, feste Tests 12 von 12 grün (test_spiel_2015 16 von 20, Meretz 3,6 %), Absurdes ok. Der Blocker Haredim (16 bis 18) ist nicht gelöst, deshalb nichts in den Standard und kein Stand für den Großlauf (Ziel im Auftrag, vor Standard und Großlauf).
 
-c) Beste Fassung G7. Lücke Haredim 13. Mit 395 im Band, dafür Likud an der zweiten Wahl 27,5. Frage FDM.
+c) Beste Fassung G7. Lücke Haredim 13. Mit 395 im Band, dafür Likud an der zweiten Wahl 27,5. Mit 396 Likud und Blau-Weiß im Rahmen, Haredim 13 bis 14. Fragen FDM und FDL.
 
 d) Ein Gesamtlauf der festen Tests auf G7 (s569, alle Schalter von G7), 12 von 12 grün (test_spiel_2015 16 von 20, Meretz 3,6 %).
 
@@ -133,7 +134,10 @@ e) Für die Runde nach dem Großlauf in der Problemliste vorgemerkt. Zwei größ
 ## Fragen
 
 ```
-FDM Haredim (Blocker). Die Haredim fehlen nicht wegen Yachad, sondern weil der Bonus für das Amt (seit 375 und 386 etwa 2,4-mal so stark wie 2015) die Traditionellen von Shas zum Likud zieht (Haredim bei den Traditionellen 5 statt 10 %, ohne Bonus 13 %). Echt wuchsen Shas und UTJ 2019. Vorschlag 395, wer eine Partei mit Rat wählt, folgt dem Rat und wählt nicht strategisch, die Partei mit Rat bekommt dafür denselben Bonus wie der stärkste Bewerber. Gemessen: Haredim 15,5 bis 17 (im Band), test_richtung grün, aber Likud 30,5 / 27,5 / 29 / 30 / 30 und Blau-Weiß 26, weil Shas jetzt auch Wähler anzieht, die es ohne Bonus nicht wählen würden (Traditionelle 15 statt 10 %). Vorschlag, 395 genauer bauen: Der Bonus gilt nicht für Wähler, die ohne Bonus eine Partei mit Rat wählen würden (sie bleiben bei ihr), die Partei mit Rat bekommt keinen eigenen Bonus. Das braucht eine zweite Rechnung ohne Bonus je Wahl, gleicher Gedanke ohne den Überschuss. Dann messen, ob Haredim und Likud zugleich im Rahmen bleiben.
+FDM Haredim (Blocker). Die Haredim fehlen nicht wegen Yachad, sondern weil der Bonus für das Amt (seit 375 und 386 etwa 2,4-mal so stark wie 2015) die Traditionellen von Shas zum Likud zieht (Haredim bei den Traditionellen 5 statt 10 %, ohne Bonus 13 %). Echt wuchsen Shas und UTJ 2019. Zwei Fassungen gemessen, beide mit eigener Eichung, test_richtung grün.
+395, die Partei mit Rat bekommt den Bonus des stärksten Bewerbers. Haredim 15,5 bis 17 (im Band), aber Likud 30,5 / 27,5 / 29 / 30 / 30, Blau-Weiß 26, Shas zieht fremde Wähler an (Traditionelle 15 statt 10 %).
+396, wer ohne den Bonus eine Partei mit Rat wählen würde, folgt dem Rat, für ihn gilt der Bonus nicht. Traditionelle bleiben wie 2015 bei Shas (10 %), Likud 34 / 31 / 32 / 31,5 / 31,8, Blau-Weiß 29, Haredim aber nur 13 bis 14 (nach Reihenfolge der Wahlen 13,5 bis 15,5).
+Vorschlag 396, er beseitigt die Ursache ohne Überschuss und hält Likud und Blau-Weiß. Die restlichen 2 bis 3 Sitze liegen bei den Ultraorthodoxen selbst (UTJ 6 statt 8, 17 % von ihnen wählen Yachad oder rechte Listen). Das zerlege ich als Nächstes, wenn du 396 bestätigst. Willst du die Haredim schon vor dem Großlauf ganz im Band, ist 395 die einzige gemessene Fassung, die das schafft, mit dem Likud an der zweiten Wahl bei 27,5.
 
 FDL Verzicht als zweites Angebot (394). Mit 393 lösen sich Listen ab 80 % auf. Otzma mit Yachad liegt an der ersten Wahl ab 2019 aber oft bei 70 bis 79 % und tritt dann an und scheitert (14 von 72). 394 lässt bei einer alten Liste ab 50 % das Mitglied, das allein klar unter der Hürde liegt, den Verzicht wie ein zweites Angebot abwägen. Auf G6 Otzma ohne Sitz 16 → 11, Likud und Absurdes unverändert. Mit 393 zusammen (G7 mit 394, 36 Läufe) Otzma ohne Sitz 12 statt 16, die Liste Otzma mit Yachad scheitert an der ersten Wahl ab 2019 nicht mehr (G7 14 von 72), Likud 37 / 34 / 34 / 33,5 / 34, Blau-Weiß 29, Absurdes ok. Vorschlag ja, zusätzlich zu 393. Die Grenze 50 % gilt nur für alte Listen und nur für Mitglieder, die allein klar unter der Hürde liegen.
 ```
