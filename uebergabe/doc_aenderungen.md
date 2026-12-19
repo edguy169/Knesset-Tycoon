@@ -4300,3 +4300,13 @@ Code. kern/waehler.py RAT_BONUS in amt_matrix.
 Gemessen zu 393 (Nachtrag 2 zu v58, b). G6 mit 393 = G7 (s569, Eichung aus s563, 393 wirkt nicht auf die Startwahl), v781/v782, 72 Läufe. Likud 36,5 / 33,5 / 33 / 34 / 34 und 35 / 33 / 33 / 33 / 33, unter 12 2, Blau-Weiß 31, zwei größte 65 / 56 / 52,5, Haredim 12 / 12 / 13 / 13 / 13 (G6 12 bis 13,5), rechter Block 58 / 55,5 / 56 / 58 / 58, Otzma ohne Sitz 2019a 16 und 15 (G6 16 und 17), Absurdes ok / ok. Aufgelöst nach 393 an der ersten Wahl ab 2019 vor allem Otzma mit Yachad (9 von 72), in 14 Läufen liegt diese Liste bei 70 bis 79 % und tritt an. Listen in der Knesset 9 / 9 / 10 / 9,5 / 10 (echt 11 / 9 / 8 / 13 / 10). Feste Tests 12 von 12 grün (test_spiel_2015 16 von 20, Meretz 3,6 %).
 
 Gemessen zu 394 mit 393 (G7 mit 394, s569, v784, 36 Läufe). Otzma ohne Sitz 2019a 12 (G7 16), die Liste Otzma mit Yachad scheitert an der ersten Wahl ab 2019 in keinem Lauf (G7 14 von 72), Likud 37 / 34 / 34 / 33,5 / 34, unter 12 1, Blau-Weiß 29, zwei größte 65,5 / 59,5 / 54, Haredim 13 / 12,5 / 13 / 13 / 13, Absurdes ok.
+
+## 396 Wähler einer Partei mit Rat ohne Bonus für das Amt, je Wähler (Vorschlag zu Frage FDM, Variante zu 395 ohne Überschuss, Schalter KT_AN=rat_treu, nicht im Standard)
+
+Abschnitt Wahlentscheidung, Wahl des Regierungschefs. Anfügen „Wer ohne den Bonus eine Partei mit Rat wählen würde (Shas, UTJ, Yachad mit Rabbiner), folgt dem Rat, für ihn gilt der Bonus nicht. Die Partei mit Rat bekommt keinen eigenen Bonus.“
+
+Warum. 395 brachte die Haredim ins Band, gab der Partei mit Rat aber den Bonus auch für Wähler, die sie ohne Bonus nicht wählen würden (Traditionelle zu Haredim 15,1 % gegen 10,4 % im Jahr 2015), der Likud fiel auf 27,5 bis 30.
+
+Gemessen. G7 mit 396, eigene Eichung s570 (die Startwahl ändert sich), v785, 36 Läufe. Traditionelle zu Haredim 2015 / 1. / 3. Wahl ab 2019 10,2 / 9,3 / 10,5 % (G7 an der 1. Wahl 4,8), Likud dort 51,5. Haredim an den Tagen 13 / 13 / 13 / 13,5 / 14, nach Reihenfolge der Wahlen 13,5 / 14 / 14,5 / 15 / 15,5 (G7 13 an allen). Likud 34 / 31 / 32 / 31,5 / 31,8, unter 12 1, Blau-Weiß 29, zwei größte 64 / 60 / 54,5, Otzma ohne Sitz 21, Absurdes ok, test_richtung grün (Meretz 3,57 %). Der Abfluss von Shas bei den Traditionellen ist weg, Likud und Blau-Weiß bleiben im Rahmen. Bis zum Band fehlen noch 2 bis 3 Sitze auf der Seite der Ultraorthodoxen (UTJ 6 statt 8, 17 % der Ultraorthodoxen wählen Yachad oder rechte Listen).
+
+Code. kern/waehler.py RAT_TREU (amt_rat), kern/modell.py in _gleichgewicht je Stützstelle, amt_rat wird wie zusatz je Gruppe geteilt.
