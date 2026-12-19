@@ -270,7 +270,9 @@ def ereignis_listen(s):
                 if allein: out_[allein] = c_.get(allein, 0.0)
                 _cc[k_] = out_; return out_
             B.CHANCE_FN[0] = _chance_fn; del B.CHANCE_LOG[:]
+        _n0h = len(B.HUERDE_LOG)
         listen, form = B.ereignis(s.zufall.randrange(10 ** 9))
+        s.__dict__.setdefault("huerde_liste_log", []).extend([[str(s.datum)] + list(x) for x in B.HUERDE_LOG[_n0h:]])   # 393, nur Messung
         if B.CHANCE_LISTE or B.YAALON_CHANCE: B.CHANCE_FN[0] = None; s.__dict__.setdefault("chance_log", []).append((s.datum.isoformat(), list(B.CHANCE_LOG)))
         # Änderung 153 (Entscheidung BB von Pascal, 7. Dezember 2026). Der Egoist, der seine Partei für diese Wahl verlassen hat, rechnet
         # seine neue Partei auch hier doppelt so stark (parteien.UEBERSCHAETZUNG, bisher nur beim Gehen). Sieht er sie damit über der

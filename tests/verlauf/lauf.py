@@ -421,6 +421,7 @@ def main(sw):
     res["neu_deckel_log"] = getattr(s, "neu_deckel_log", [])   # 380, nur Messung
     try:
         from kern import listenereignis as _LEv; res["verzicht_alt_log"] = [list(x) for x in getattr(_LEv.B, "VERZICHT_LOG", [])]   # FDL, nur Messung
+        res["huerde_liste_log"] = getattr(s, "huerde_liste_log", [])   # 393, nur Messung
     except Exception as _e: res["verzicht_alt_log"] = repr(_e)[:100]
     res["vorsitz_spur"] = getattr(s, "vorsitz_spur", [])   # FBU, nur mit KT_SPUR_VORSITZ
     _np = {}

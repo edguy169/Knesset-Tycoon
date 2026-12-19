@@ -670,6 +670,9 @@ SCHL_NEU = {}     # Schlüssel der alten Listen, die gehalten haben, nach den Zu
 ALT_BILANZ = []   # nur Messung, (alte Liste, gehalten, wer ging)
 VERZICHT_ANGEBOT = "verzicht_angebot" in (_os.environ.get("KT_AN") or "").split(",")   # Vorschlag FDL, nicht im Standard
 VERZICHT_LOG = []   # nur Messung, (alte Liste, wer geht, Wert Verzicht, Wert Liste)
+LISTE_HUERDE = "liste_huerde" in (_os.environ.get("KT_AN") or "").split(",")   # 393, Entscheidung Pascal, Standard folgt mit G7
+LISTE_HUERDE_GRENZE = float(_os.environ.get("KT_LISTE_HUERDE") or 0.8)   # (S)
+HUERDE_LOG = []   # nur Messung, (Runde, Liste, Stimmen, Chance zu scheitern)
 AUSL_SITZE = "ausl_sitze" not in (_os.environ.get("KT_AUS") or "").split(",")   # 261 im Standard ab v331, Schalter KT_AUS=ausl_sitze
 AUSL_OHNE_HUERDE = "ausl_ohne_huerde" in (_os.environ.get("KT_AN") or "").split(",")   # Prüfung, ob die Hürde als eigener Auslöser noch nötig ist
 SITZ_AUSL = float(_os.environ.get("KT_SITZ_AUSL", "0.5"))   # (S) halber Sitz, gerundet einer mehr
@@ -1031,6 +1034,22 @@ def ereignis(seed, log=False):
             listen.remove(L); listen.remove(M); neu = L + M; listen.append(neu); form[tuple(sorted(neu))] = fr
             if log: print("   steht", "+".join(neu))
             if _SPUR_YA and any(x in _GY for x in neu): SPUR_GY.append(("steht", runde, "+".join(neu)))
+        # 393 (Entscheidung Pascal, Nachtrag 2 zu Folgeauftrag zu v58, Ergänzung zu Antreten oder verzichten, Schalter KT_AN=liste_huerde,
+        # Wert S 0,8). Was für eine Partei allein gilt, die klar unter der Hürde liegt, gilt genauso für die Mitglieder einer Liste, die
+        # klar unter der Hürde liegt (Chance zu scheitern ab 80 %, gemessen an der Liste). Geprüft wird nach jeder Runde, für alte und neue
+        # Listen. Die Mitglieder verlassen die Liste und suchen in den übrigen Runden ein anderes Angebot oder machen selbst eins (Vorbild
+        # Otzma 2019 mit Jüdischem Heim und Tkuma). Dieselbe Liste wird nicht noch einmal versucht. Wer nach der letzten Runde allein klar
+        # unter der Hürde steht, verzichtet gegen eine Zusage oder löst sich auf wie bisher (kern/buendnis.py, Vorbilder Yachad März 2019,
+        # Zehut September 2019, Hatnua Februar 2019, Telem 2021). Ein Mitglied allein hat nie mehr Stimmen als seine Liste, deshalb liegt
+        # nach dem Austritt auch jedes übrige Mitglied klar unter der Hürde (Chance der übrigen neu gerechnet)
+        if LISTE_HUERDE:
+            for L in [L for L in listen if len(L) > 1]:
+                gs_ = listenstimmen(L)[0]
+                if pfall(gs_) < LISTE_HUERDE_GRENZE: continue
+                listen.remove(L); form.pop(tuple(sorted(L)), None); versucht.add(tuple(sorted(L)))
+                for x in L: listen.append([x])
+                HUERDE_LOG.append((runde, "+".join(sorted(L)), round(float(gs_), 2), round(float(pfall(gs_)), 2)))
+                if _DBG_LISTE and any(q in _DBG_LISTE for q in L): print("DBG-LISTE klar unter der Hürde, Liste löst sich", runde, HUERDE_LOG[-1], flush=True)
     return listen, form
 
 def stimmteilung(listen):
