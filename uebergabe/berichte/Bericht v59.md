@@ -1,6 +1,6 @@
 # Bericht v59 (19. Dezember 2026, Folgeauftrag zu Bericht v58 mit Nachtrag 2)
 
-**Stand für den Großlauf.** Noch nicht. Der Gesamtlauf G7 (G6 mit 393) hält Likud und Blau-Weiß im Rahmen (Likud 36,5 / 33,5 / 33 / 34 / 34 und 35 / 33 / 33 / 33 / 33, Blau-Weiß 31), Absurdes ok / ok, feste Tests FEST_G7. Der Blocker bleibt, die Haredim liegen an allen Wahlen 2019 bis 2022 bei 13 statt 16 bis 18. Yachad erklärt davon höchstens 1 bis 2 Sitze, der Hauptteil ist der Bonus für das Amt bei den Traditionellen. Mein Vorschlag dazu (395) bringt die Haredim ins Band, der Likud fällt dann auf 27,5 bis 30. Standard unverändert, Frage FDM.
+**Stand für den Großlauf.** Noch nicht. Der Gesamtlauf G7 (G6 mit 393) hält Likud und Blau-Weiß im Rahmen (Likud 36,5 / 33,5 / 33 / 34 / 34 und 35 / 33 / 33 / 33 / 33, Blau-Weiß 31), Absurdes ok / ok, feste Tests 12 von 12 grün (test_spiel_2015 16 von 20, Meretz 3,6 %). Der Blocker bleibt, die Haredim liegen an allen Wahlen 2019 bis 2022 bei 13 statt 16 bis 18. Yachad erklärt davon höchstens 1 bis 2 Sitze, der Hauptteil ist der Bonus für das Amt bei den Traditionellen. Mein Vorschlag dazu (395) bringt die Haredim ins Band, der Likud fällt dann auf 27,5 bis 30. Standard unverändert, Frage FDM.
 
 | | |
 | --- | --- |
@@ -9,7 +9,7 @@
 | Entscheidungen eingetragen | FDH (391) ja, FDI (392) ja, FDG nein, FDJ Lücke mit Zählung, FDK Haredim jetzt. 393 nach Nachtrag 2 gebaut |
 | Neu hinter Schaltern | 393 Liste klar unter der Hürde (KT_AN=liste_huerde, entschieden), 394 Verzicht als zweites Angebot (KT_AN=verzicht_angebot, FDL), 395 Partei mit Rat ohne Zug durch den Bonus (KT_AN=rat_bonus, FDM) |
 | Messungen | G6 mit 394 (s567, v778, 36). G7 = G6 mit 393 (s569, Eichung aus s563, 393 wirkt nicht auf die Startwahl, v781/v782, 72). G7 mit 395 (s568 eigene Eichung, v783, 36). G7 mit 394 (s569, v784, 36) |
-| Feste Tests | G7 FEST_G7. test_richtung auf 395 grün |
+| Feste Tests | G7 12 von 12 grün (test_spiel_2015 16 von 20, Meretz 3,6 %). test_richtung auf 395 grün |
 | Proben | yachad_probe.py, nutzen_cf.py auf G6, abgang58.py, yo58.py, gantz_frist58.py, Spuren mit KT_DBG_LISTE=Yachad,Otzma |
 | Nächste Nummer | Änderung 396, Frage FDN, Problemliste 187, Bericht v60 |
 
@@ -122,11 +122,11 @@ Der Stichtag erklärt FDJ nicht. Gantz steht im Spiel so lange allein wie echt u
 
 a) G7 siehe Zieltabelle. Haredim, Yachad und Otzma siehe 1, Abgänge siehe 2, Liste Gantz mit Yesh Atid 49 von 71.
 
-b) Likud und Blau-Weiß im Rahmen, feste Tests FEST_G7, Absurdes ok. Der Blocker Haredim (16 bis 18) ist nicht gelöst, deshalb nichts in den Standard und kein Stand für den Großlauf (Ziel im Auftrag, vor Standard und Großlauf).
+b) Likud und Blau-Weiß im Rahmen, feste Tests 12 von 12 grün (test_spiel_2015 16 von 20, Meretz 3,6 %), Absurdes ok. Der Blocker Haredim (16 bis 18) ist nicht gelöst, deshalb nichts in den Standard und kein Stand für den Großlauf (Ziel im Auftrag, vor Standard und Großlauf).
 
 c) Beste Fassung G7. Lücke Haredim 13. Mit 395 im Band, dafür Likud an der zweiten Wahl 27,5. Frage FDM.
 
-d) Ein Gesamtlauf der festen Tests auf G7 (s569, alle Schalter von G7), FEST_G7.
+d) Ein Gesamtlauf der festen Tests auf G7 (s569, alle Schalter von G7), 12 von 12 grün (test_spiel_2015 16 von 20, Meretz 3,6 %).
 
 e) Für die Runde nach dem Großlauf in der Problemliste vorgemerkt. Zwei größte an der 2. und 3. Wahl ab 2019 (G7 56 / 52,5, Ziel ab 62, Problemliste 172), Likud unter 12 (G7 2 von 72, 2025 und 2026, Problemliste 182), Gantz allein über dem Anker (170, FDJ), Russischsprachige (176, FDK), Likud im Säkularen Zentrum (174, G7 11,1 %, Tel Aviv 19 %), dazu neu Regierung ohne Likud selten (183) und Zehut (186).
 
