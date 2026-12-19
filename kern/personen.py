@@ -47,10 +47,20 @@ LIBERAL_GRENZE = float(os.environ.get("KT_LIBERAL_GRENZE") or -25)
 def angeklagt_name(name):
     s = _SPIEL[0]
     return bool(s and name and any(v[0] == name and v[1] in ("Anklage", "Ankündigung") for v in getattr(s, "verfahren", [])))
+# 386 (Folgeauftrag zu v55, Punkt 1 c, Ergänzung zu 364, Schalter KT_AN=sperre_ermittlung). 364 gilt gegen den Ministerpräsidenten
+# schon ab einer Ermittlung, für jeden Ministerpräsidenten. Echt schlossen Gabbay, Lapid und Gantz Netanyahu im Januar 2019 aus, vor der
+# Ankündigung der Anklage (28. Februar 2019), wegen der laufenden Ermittlungen und der Empfehlungen der Polizei 2018. Der Abzug in der
+# Regierungsbildung (178) bleibt bei der Ankündigung
+SPERRE_ERMITTLUNG = "sperre_ermittlung" in (os.environ.get("KT_AN") or "").split(",")
+def ermittelt_mp(name):
+    s = _SPIEL[0]
+    if not (s and name and any(v[0] == name and v[1] == "Ermittlung" for v in getattr(s, "verfahren", []))): return False
+    return any(x["name"] == name and x.get("amt") == "Ministerpräsident" for x in s.politiker)
 def liberal_gegen(name_p, name_q):
     """364. Steht der Politiker name_p auf Freiheit und Ordnung klar liberal und ist name_q angeklagt."""
     s = _SPIEL[0]
-    if not (ANKLAGE_LIBERAL and s and name_p and name_q and name_p != name_q) or not angeklagt_name(name_q): return False
+    if not (ANKLAGE_LIBERAL and s and name_p and name_q and name_p != name_q): return False
+    if not (angeklagt_name(name_q) or (SPERRE_ERMITTLUNG and ermittelt_mp(name_q))): return False
     p = next((x for x in s.politiker if x["name"] == name_p), None)
     return bool(p and p["pos"].get("F", 0.0) <= LIBERAL_GRENZE)
 def _bel_recht(p, d):

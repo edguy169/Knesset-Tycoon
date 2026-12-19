@@ -4180,3 +4180,15 @@ Kein neuer Doc-Text, der Wert steht als S im Abschnitt Neuheitsbonus und gilt mi
 | 2,67 (v750) | 15,5 | 25 | 11 | 27 / 26 / 25,4 / 26,8 / 26,3 | 3 |
 
 Gewählt 2,3, der einzige Wert, bei dem beide Anker der Partei Gantz in der Mitte getroffen werden. Erfundene Parteien starten bei jedem Wert im Anker. Die Eichung der Startwahl hängt nicht am Wert, zur Startwahl wird keine Partei neu gegründet (die Wirkung von 353 beginnt erst danach).
+
+Entscheidungen Pascal zu Bericht v55 (19. Dezember 2026). FCX ja, Doc-Text zu 381 siehe unten. FCY (383) nein, vorerst, bleibt hinter dem Schalter. FCZ (384) ja, in den Gesamtlauf und mit ihm in den Standard, ein Flügel Mitte hat kein hartes Ende, test_richtung prüft bei ihm keine Reihenfolge. FDA ja, Otzma voll, Yachad 0, Hatnua 1 (KT_AN=neu2015_otzma bleibt aus). FDB nicht jetzt, test_richtung unverändert.
+
+Zu 381 (FCX, FDA). Abschnitt Parteiidentifikation, Regel zur Bindung zum Start. Nach „1 − 0,75 hoch n, n = Zahl ihrer Knessetwahlen vor 2015“ anfügen „Gilt für Parteien mit höchstens zwei Knessetwahlen vor 2015, ältere starten voll. Gezählt wird die Wahlgeschichte der Strömung, wenn eine Partei sie unter neuem Namen fortsetzt und die alte Partei nicht daneben besteht (Otzma nach Kach und Eretz Yisrael Shelanu, voll). Spaltet sich eine Person von einer weiter bestehenden Partei ab, zählt die neue Partei neu (Yachad 0, Hatnua 1).“
+
+## 386 Sperre liberaler Chefs gegen den Ministerpräsidenten schon ab der Ermittlung (Folgeauftrag zu v55, Punkt 1 c, Ergänzung zu 364, Schalter KT_AN=sperre_ermittlung, nur mit 364)
+
+Zu 364. Nach „(ab der Ankündigung der Anklage bis zum Urteil oder Vergleich)“ anfügen „, gegen den amtierenden Ministerpräsidenten schon ab einer Ermittlung. Das gilt für die Koalitionssperre und das Lager, der Abzug in der Regierungsbildung (178) bleibt bei der Ankündigung.“
+
+Warum. Echt schlossen Gabbay, Lapid und Gantz Netanyahu im Januar 2019 aus, vor der Ankündigung der Anklage (28. Februar 2019), wegen der laufenden Ermittlungen und der Empfehlungen der Polizei 2018. Die Verfahren gegen Netanyahu stehen im Doc nicht als Ereignis mit Datum, sie laufen über die Altlast (157, 196) und die Regeln der Skandale, der Code rechnet das so. Gemessen G1 (v756/v760, 71 Läufe). An der ersten Wahl ab 2019 stand Netanyahu in 33 Läufen unter Anklage, in 9 unter Ankündigung, in 13 lief die Ermittlung, in 14 war sie eingestellt, in 2 gab es keine. Sperren aus 364 gab es nur bei Ankündigung und Anklage, in den 13 Läufen mit Ermittlung allein höchstens Yisrael Beiteinu über Groll (Anteil bis 0,10, Bonus 1,0). Mit Bonus ab 2,0 an dieser Wahl (27 Läufe) zwei größte 62, Liste Gantz 30, Likud 35, mit Bonus 1,0 (38 Läufe) 50, 15,5, 30.
+
+Code. kern/personen.py SPERRE_ERMITTLUNG, ermittelt_mp, in liberal_gegen.
