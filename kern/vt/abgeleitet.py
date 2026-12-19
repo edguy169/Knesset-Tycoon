@@ -253,8 +253,17 @@ if "--2026" in _sys.argv:
     import szenario2026 as _S26
     _S26.apply(D, WZ)
     FRAKTIONEN = _S26.FRAKTIONEN
+# 388 (Vorschlag zu Frage FDE, Folgeauftrag zu v56, Punkt 2, Schalter KT_AN=lager_ziel, Wert wie 387 KT_AERGER_FREMD 0,5). Der Lagerwert
+# rechnet wie der Ärger (387) mit den Kernwählern, je Partei die Wähler aus ihren Zielmilieus voll, die übrigen zur Hälfte
+import os as _os388
+LAGER_ZIEL = "lager_ziel" in (_os388.environ.get("KT_AN") or "").split(",")
+_FREMD388 = float(_os388.environ.get("KT_AERGER_FREMD") or 0.5)
+def _kern_mix(F_, mix):
+    z = ZIEL.get(FRAKTIONEN[F_][0]) or []
+    return {m: mix[m] * (1.0 if m in z else _FREMD388) for m in mix} if z else mix
 def lagerwert(F1, F2):
     a, b = WZ[FRAKTIONEN[F1][2]], WZ[FRAKTIONEN[F2][2]]
+    if LAGER_ZIEL: a, b = _kern_mix(F1, a), _kern_mix(F2, b)
     # Laufzeit: Glieder mit Anteil 0 tragen genau 0 bei und werden übersprungen, Reihenfolge und Ergebnis bleiben gleich
     s = 0.0; bl = [(n, b[n]) for n in MIL if b[n]]
     for m in MIL:

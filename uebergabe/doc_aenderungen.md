@@ -4208,3 +4208,13 @@ Gemessen zu 386 (Folgeauftrag zu v55, Punkt 1 d). G1 mit 386, eigene Eichung s55
 Gemessen zu 387 (Frage FDC). G3 (G1 mit 386 und 387, Eichung aus s558, 387 wirkt nicht auf die Startwahl), test_spiel_2015 16 von 20, in den vollen Läufen echte erste Regierung 2015 52 von 72 (G1 17 von 71). Regierung ohne Likud nach 2015 in 9 und 4 von 36 (G1 3 und 3).
 
 Entscheidungen Pascal zu Bericht v56 (19. Dezember 2026). 386 ja, gehört zum Gesamtlauf. FDC (387) ja, gilt für alle. FDD ja, messen, Gewicht der Prinzipientreuen beim Bonus für das Amt 0,5 (wie vor 359), Kompromisslose bleiben 0,25, test_richtung ohne Ausnahme grün.
+
+## 388 Lagerwert mit den Kernwählern wie der Ärger (Vorschlag zu Frage FDE, Folgeauftrag zu v56, Punkt 2, Schalter KT_AN=lager_ziel, Wert wie 387, nicht im Standard)
+
+Abschnitt Regierungsbildung, Lager nach Milieus (Lagerwert, Beziehungswert). Anfügen „Der Lagerwert rechnet wie der Ärger der Wähler (387) mit den Kernwählern, je Partei die Wähler aus ihren Zielmilieus voll, die übrigen zur Hälfte.“
+
+Warum. Wahlen vor Mitte 2018 bei Block ab 61 (fruehwahl.py, beide Hälften zusammen). Standard 11 von 62, Paket 8 von 62, Mitte 9 von 62, Mitte mit Paket 6 von 62, H 24 von 66, A1 30 von 66, G1 25 von 65, G1 mit 386 27 von 66, G3 31 von 66. Der Sprung kommt mit 378 und dem Gewicht der Positionen (H). Erster Schritt in G3 meist „UTJ verlässt die Koalition, um Neuwahlen zu erzwingen“ (19 von 31, oft schon im September 2015), im Standard meist Austritt Yisrael Beiteinu (8 von 11). Spur Lauf 6 (uebergabe/diag/anreiz_probe.py, /tmp/utj_probe.py). Im August 2015 hat UTJ in G3 kein Lager (Lager mit Likud, Shas, Jüdischem Heim, Kulanu falsch, im Standard wahr), Regierungswille 10 statt 30, Neuwahlanreiz +7,9 statt −32,8. Der Lagerwert UTJ zu Likud liegt im Standard knapp über 0 und kippt in G3 unter 0, weil der Likud mit den Falken mehr Wähler aus dem Säkularen Zentrum hat (17,8 statt 7,4 %, Verhältnis Säkulares Zentrum zu Ultraorthodoxen −1). Ohne Lager zählt UTJ als größte Partei seines eigenen Lagers und rechnet mit der Chance auf das Amt.
+
+Gemessen. G3 mit 388, Lauf 6, UTJ wieder im Lager, Neuwahlanreiz −32,8. test_spiel_2015 G3 mit 388 18 von 20 (ohne 16), Standard mit 388 siehe Bericht v57.
+
+Code. kern/vt/abgeleitet.py LAGER_ZIEL, _kern_mix in lagerwert.
