@@ -4236,3 +4236,13 @@ Kein neuer Doc-Text, der Wert steht als S im Abschnitt Neuheitsbonus und gilt mi
 | 2,3 (v767) | 16 | 15 von 36 | 36,5 | 30 von 36 | 30 / 28,5 / 25,4 / 25 / 26 | 3 |
 
 Gewählt 2,0, nur dort liegt die erste Umfrage in der Mitte des Ankers. Den Höchstwert trifft kein Wert. Er entsteht nicht durch den Neuheitsbonus, sondern durch den Bonus für das Amt, sobald die Partei Gantz im Wahlkampf allein das zweite Lager führt (386, Bonus 2,4 bis 2,67). Erfundene neue Parteien bleiben im Anker (erste Umfrage 90 % bei 8).
+
+## 390 Auslöser Rettung (Vorschlag zu Frage FDG, Folgeauftrag zu v57, Punkt 6, Schalter KT_AN=ausl_rettung, Werte S, nicht im Standard)
+
+Abschnitt Ereignis Listen, Auslöser. Neue Zeile „Rettung. Eine Partei hat einen eigenen Grund für die gemeinsame Liste, wenn die andere Liste allein wahrscheinlich an der Hürde scheitert (Chance über 50 %, S), mindestens 1 % der Stimmen hat (S) und im eigenen Lager steht. Die Inhalte prüft sie wie bei der Hürde mit dem doppelten Fenster und demselben politischen Lager. Platz 1 rettet nicht. Ob die Liste kommt, entscheidet wie immer die Summe.“
+
+Warum. Otzma ohne Sitz an der ersten Wahl ab 2019 in G5 19 und 16 von 36 (Grenze 9). Zerlegung (otzma58.py, Spur KT_DBG_LISTE=Otzma). In 20 von 72 Läufen tritt die alte Liste Otzma mit Yachad wieder an (erstes Angebot nach Doc, besser als allein) und scheitert mit 2,8 bis 3,2 %. Die Liste mit Jüdischem Heim und Tkuma bekommt kein Angebot, weil das Jüdische Heim selbst keinen Auslöser hat (sicher über der Hürde, mit Otzma kein Gespräch im einfachen Fenster). Jede Partei braucht nach v337 einen eigenen Grund. Echt entstand die Liste 2019 auf Drängen Netanyahus, damit die Stimmen des Lagers nicht verfallen, Yachad zog im März 2019 zugunsten von UTJ zurück (Wikipedia, Union of Right-Wing Parties und Yachad).
+
+Gemessen. G5 mit 390 (s562, Eichung aus G4, die Startwahl 2015 bleibt gleich), v772, 36 Läufe, gegen v770. Otzma ohne Sitz 17 statt 19 von 36. Liste Otzma mit Yachad unter der Hürde 12 statt 20 (auf 36 gerechnet etwa 10). Spur Lauf 9, das Jüdische Heim bietet Yachad und Otzma an (alle Werte positiv), nimmt aber das bessere Angebot der Partei Bennett, danach hat Bennett mit Otzma keinen Grund. Likud 30,5 / 27,6 / 27,1 / 25,9 / 27,0 (v770 29,4 / 27,1 / 25,9 / 25,6 / 26,3), Haredim unverändert 13 / 13 / 13 / 14 / 14,5, Absurdes ok. Wirkung klein.
+
+Code. kern/vt/block3.py RETTUNG, _rettung, _au.
