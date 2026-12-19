@@ -4278,3 +4278,21 @@ Abschnitt Antreten oder verzichten, Zeile Knesset. Anfügen „Was für eine Par
 Warum. Befund Yachad (Folgeauftrag zu v58, Punkt 1). Der Verzicht wurde nur für Parteien geprüft, die nach den Runden allein dastehen. Yachad saß auf der alten Liste mit Otzma (Chance zu scheitern 70 bis 87 %) und trat deshalb immer an, an der ersten Wahl ab 2019 scheiterte die Liste in G6 in 21 von 72 Läufen. Entscheidung Pascal im Nachtrag 2.
 
 Code. kern/vt/block3.py LISTE_HUERDE nach jeder Runde in ereignis. Die Liste wird aufgelöst, alle Mitglieder stehen in den übrigen Runden frei, dieselbe Liste wird nicht noch einmal versucht. Ein Mitglied allein hat nie mehr Stimmen als die Liste, deshalb liegt nach dem Austritt jedes Mitglied allein klar unter der Hürde, nach der letzten Runde greift für sie der Verzicht gegen Zusage oder die Auflösung wie für jede Partei allein (kern/buendnis.py). HUERDE_LOG und huerde_liste_log nur zur Messung.
+
+## 394 Verzicht als zweites Angebot neben der alten Liste (Vorschlag zu Frage FDL, Folgeauftrag zu v58, Punkt 1, Schalter KT_AN=verzicht_angebot, Werte S 0,5 und 0,8, nicht im Standard)
+
+Abschnitt Antreten oder verzichten. Anfügen „Ein Mitglied einer alten Liste, die wahrscheinlich scheitert (Chance zu scheitern ab 50 %, S), und das allein klar unter der Hürde liegt (ab 80 %), wägt die alte Liste und den besten Verzicht gegen Zusage wie zwei Angebote ab. Ist der Verzicht mehr wert, verlässt es die Liste.“
+
+Warum. Erster Vorschlag zu Yachad vor der Entscheidung 393. 393 deckt den Kern ab (Liste ab 80 %), dieser Vorschlag greift schon ab 50 % und nur bei alten Listen. Gemessen G6 mit 394 (s567, v778, 36 Läufe). Otzma ohne Sitz 2019a 11 statt 16, Liste Otzma mit Yachad unter der Hürde an der ersten Wahl ab 2019 0 statt 11, Haredim 13 / 12,5 / 13 / 13 / 13,5 (G6 12 bis 13,5), Likud 37 / 34 / 34 / 34 / 34,5, unter 12 0, Blau-Weiß 28, Absurdes ok.
+
+Code. kern/vt/block3.py VERZICHT_ANGEBOT, VERZICHT_LOG.
+
+## 395 Partei mit Rat ohne Zug durch den Bonus für das Amt (Vorschlag zu Frage FDM, Folgeauftrag zu v58, Punkt 1 c, Schalter KT_AN=rat_bonus, nicht im Standard)
+
+Abschnitt Wahlentscheidung, Wahl des Regierungschefs. Anfügen „Wer eine Partei mit Rat wählt (oder mit einem Politiker mit eigenem Rabbiner), folgt dem Rat und wählt nicht strategisch. Die Partei mit Rat bekommt in jeder Gruppe, in der sie in Frage kommt, denselben Bonus wie der stärkste Bewerber dort.“
+
+Warum. Haredim an der ersten Wahl ab 2019 in G6 12 bis 13 (Band 16 bis 18), auch in den Läufen ohne Yachad (Yachad aufgelöst 13, auf der Liste von Shas oder UTJ 13). Zerlegung (nutzen_cf.py auf G6, 6 Läufe). Traditionelle an der ersten Wahl ab 2019 Haredim 5,3 %, ohne Bonus für das Amt 13,0 %, Likud 59 und 45,6 %. 2015 Haredim bei den Traditionellen 10,4 %. Der Bonus ist seit 375 und 386 an der ersten Wahl ab 2019 etwa 2,4-mal so stark wie 2015 und zieht die Wähler von Shas zum Likud. Echt wuchsen Shas und UTJ 2019 (7 und 6 auf 8 und 8). Yachad zieht 15 % der Hauptströmung der Ultraorthodoxen über den Rabbiner (ohne Rabbiner 0 %).
+
+Gemessen. G6 mit 393 und 395, eigene Eichung s568 (die Startwahl ändert sich), v783, 36 Läufe. Haredim 15,5 / 15 / 16 / 17 / 17 (G6 12 bis 13,5), alle im Band, nicht im Band 7 (G6 11). Traditionelle Likud 49, Haredim 15,1, Blau-Weiß 16,4. Likud 30,5 / 27,5 / 29 / 30 / 30 (G6 36,5 / 33 / 33,5 / 34 / 33), unter 12 in 3 Läufen, Blau-Weiß 26, zwei größte 59 / 57 / 53, rechter Block 2021 59 (NEIN), Otzma ohne Sitz 12, Absurdes ok, test_richtung grün. Die Haredim kommen in das Band, der Likud verliert dafür 3 bis 6 Sitze.
+
+Code. kern/waehler.py RAT_BONUS in amt_matrix.
