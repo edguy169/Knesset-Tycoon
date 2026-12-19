@@ -1,6 +1,6 @@
 # Problemliste v55 (19. Dezember 2026, Folgeauftrag zu Bericht v54 mit Nachtrag 1, Fortschreibung von v54)
 
-Stand Bericht v55. Standard unverändert mit 366, 367, 370 und 371. Hinter Schaltern 375, 364, 353, 378, 381 bis 384, Neuheitsbonus 2,3 (S, an den Ankern geeicht). Bester Stand Gesamtlauf ohne 383 (s556, v756/v760), test_richtung grün. Neue Punkte ab 160.
+Stand Bericht v55. Standard unverändert mit 366, 367, 370 und 371. Hinter Schaltern 375, 364, 353, 378, 381 bis 384, Neuheitsbonus 2,3 (S, an den Ankern geeicht). Bester Stand Gesamtlauf ohne 383 (s556, v756/v760), test_richtung grün. Neue Punkte ab 160. Feste Tests auf G1 11 von 12 (test_spiel_2015 rot).
 
 Vorher Problemliste v54.
 
@@ -242,3 +242,4 @@ Stand Bericht v39 (Nachtrag 1 zu v37, nur Auswertung und Doc). Davor Stand Beric
 | 168 | Sozialer Flügel der Traditionellen wählt Shas statt Likud | Likud 27, Shas 39 % (Gesamtlauf), Abstand bei Sicherheit trägt mehr als bei Wirtschaft | ärmere traditionelle Mizrachim Likud | hängt an 383 |
 | 169 | Blau-Weiß bleibt klein | 21 Sitze im Gesamtlauf, Traditionelle 16 % | 35, Traditionelle 22 bis 39 % | offen, nicht Religion (379) |
 | 170 | Gantz allein steigt im ersten halben Jahr über den Anker | Höchstwert Mitte 25, über 24 in 38 von 69 (Neuheitsbonus 2,3) | 19 bis 24 | Start trifft (14), Wachsen offen |
+| 171 | Erste Regierung 2015 im Gesamtlauf meist Einheitsregierung | test_spiel_2015 rot auf G1, Likud mit ZU und Kulanu 8 von 20, echte Koalition 7 | Likud, Kulanu, Jüdisches Heim, Shas, UTJ | Ursache offen, nur unter Schaltern |

@@ -9,8 +9,8 @@
 | Neu hinter Schaltern | 380 (FCW nein, bleibt aus), 381 Altersregel nach Doc für Yachad und Hatnua (KT_AN=neu2015_doc, Otzma getrennt KT_AN=neu2015_otzma), 382 Gewicht der Positionen je Achse (KT_POS_ACHSEN), 383 rechte Flügel über der Mitte (KT_AN=fluegel_lage_s), 384 Mitte ohne Richtung (KT_AN=mitte_ohne_richtung), 385 Neuheitsbonus 2,3 (Wert) |
 | Messungen (eigene Eichung, 72 Läufe) | H+353 v738/v739, A1 382 v750/v751, A2 382 mit 383 v752/v753, G1 Gesamtlauf ohne 383 v756/v760 (71 Läufe), G2 Gesamtlauf mit 383 v757/v758, Neuheitsbonus 1,6 / 2,0 / 2,3 v754 / v755 / v756 (je 36) |
 | Proben | naehe_achsen55.py (Nutzen je Achse), fluegel_probe.py und punkte_probe.py (jetzt ohne Wirkung auf den Lauf), neu_start.py (Anker), absturz_spur.py, zusatz55.py |
-| Feste Tests | ein Gesamtlauf auf G1 (siehe Abschluss) |
-| Nächste Nummer | Änderung 386, Frage FDC, Problemliste 171, Bericht v56 |
+| Feste Tests | ein Gesamtlauf auf G1, 11 von 12 grün, test_spiel_2015 rot (Abschluss) |
+| Nächste Nummer | Änderung 386, Frage FDC, Problemliste 172, Bericht v56 |
 
 Paket heißt 375 mit 364 und Neuheitsbonus. Gesamtlauf heißt 378, Paket, 353, 381 (ohne Otzma), 382 Sicherheit 2,67, 384, Neuheitsbonus 2,3.
 
@@ -134,4 +134,4 @@ FDB test_richtung bei Gleichstand. Stehen zwei Parteien in der Richtung genau gl
 
 ## Abschluss
 
-Commits auf fable 1d004b2 (380), 381, 382 und 383, 384, 385 mit Problemliste v55 und diesem Bericht (letzter Commit siehe Git). Feste Tests einmal am Ende auf G1, Ergebnis unten.
+Commits auf fable 1d004b2 (380), 381, 382 und 383, 384, 385 mit Problemliste v55 und diesem Bericht (letzter Commit siehe Git). Feste Tests einmal am Ende auf G1 (s556, alle Schalter des Gesamtlaufs, Neuheitsbonus 2,3). 11 von 12 grün, test_richtung grün. Rot test_spiel_2015, die häufigste erste Regierung 2015 ist eine Einheitsregierung Likud mit Zionistischer Union und Kulanu (8 von 20), die echte Koalition Likud, Kulanu, Jüdisches Heim, Shas, UTJ kommt 7 mal, Likud mit ZU und Yisrael Beiteinu 4 mal. Die Startwahl selbst trifft (Likud 30 bis 31, ZU 23 bis 25). Ursache noch nicht zerlegt, Problemliste 171. Der Standard ist davon nicht berührt, er ist unverändert und war zuletzt 12 von 12 grün (s547).
