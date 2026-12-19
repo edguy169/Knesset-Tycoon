@@ -4206,3 +4206,5 @@ Code. kern/vt/vtest.py AERGER_ZIEL, AERGER_FREMD in aerger_sitze.
 Gemessen zu 386 (Folgeauftrag zu v55, Punkt 1 d). G1 mit 386, eigene Eichung s558, v761/v762, test_richtung grün. Bonus an der 1. bis 5. Wahl ab 2019 Mitte 1,97 / 1,84 / 2,02 / 1,67 / 1,32 (G1 überall 1,0), Anteil der Sperren 0,43 an der ersten Wahl (G1 0,10). Likud 30 / 29,5 / 29 / 29 / 29, unter 12 1, zwei größte an der ersten Wahl ab 2019 56,5 (G1 52), Blau-Weiß 22 (G1 21). Mit 387 dazu (G3, v763/v764) Blau-Weiß 28, zwei größte 58, Likud 28 / 27,1 / 27 / 28,9 / 28,9. Bleibt hinter dem Schalter bis zur Entscheidung.
 
 Gemessen zu 387 (Frage FDC). G3 (G1 mit 386 und 387, Eichung aus s558, 387 wirkt nicht auf die Startwahl), test_spiel_2015 16 von 20, in den vollen Läufen echte erste Regierung 2015 52 von 72 (G1 17 von 71). Regierung ohne Likud nach 2015 in 9 und 4 von 36 (G1 3 und 3).
+
+Entscheidungen Pascal zu Bericht v56 (19. Dezember 2026). 386 ja, gehört zum Gesamtlauf. FDC (387) ja, gilt für alle. FDD ja, messen, Gewicht der Prinzipientreuen beim Bonus für das Amt 0,5 (wie vor 359), Kompromisslose bleiben 0,25, test_richtung ohne Ausnahme grün.
