@@ -725,6 +725,24 @@ YAALON_CHANCE = "yaalon_chance" in (_os.environ.get("KT_AN") or "").split(","); 
 KOPF_FORDERT = "kopf_fordert" not in (_os.environ.get("KT_AUS") or "").split(",")   # 285 (FAA, Folgeauftrag zu v34, Entscheidung 1, Berichtigung nach dem Doc)
 KOPF_ERST = "kopf_nein_alt" not in (_os.environ.get("KT_AUS") or "").split(",")   # 363
 _DBG_LISTE = set(filter(None, (_os.environ.get("KT_DBG_LISTE") or "").split(",")))   # nur Ausgabe zur Fehlersuche, ohne Wirkung
+# Vorschlag zu Punkt 6 (Folgeauftrag zu v57, Frage FDG, Schalter KT_AN=ausl_rettung, nicht im Standard). Auslöser Rettung. Eine
+# Partei hat einen eigenen Grund für die gemeinsame Liste, wenn die andere Liste allein wahrscheinlich an der Hürde scheitert
+# (Chance über 50 %, S), mindestens 1 % der Stimmen hat (S) und im eigenen Lager steht. Die Inhalte prüft sie wie bei der Hürde mit
+# dem doppelten Fenster und demselben politischen Lager. Ob die Liste kommt, entscheidet wie immer die Summe. Vorbild Jüdisches Heim
+# mit Otzma 2019 und 2021, die Stimmen des Lagers sollen nicht verfallen
+RETTUNG = "ausl_rettung" in (_os.environ.get("KT_AN") or "").split(",")
+def _rettung(p, andere):
+    if not RETTUNG or not andere or p in andere: return None
+    if konflikt([p] + list(andere)) or V[p] >= max(V.values(), default=0): return None   # wie ausloeser, Platz 1 rettet nicht
+    va = listenstimmen(list(andere))[0]
+    if va < 1.0 or pfall(va) <= 0.5: return None
+    if not all(LAGER[(p, q)] for q in andere): return None
+    if not all(redet(p, q, NOT_FENSTER) and pol_lager(p) == pol_lager(q) for q in andere): return None
+    return "Rettung"
+def _au(x, neu, L, M):
+    a = ausloeser(x, [y for y in neu if y != x])
+    if a or not RETTUNG: return a
+    return _rettung(x, M if x in L else L)
 def ereignis(seed, log=False):
     rnd = random.Random(seed)
     if _SPUR_YA: SPUR_GY.append(("start", [x for x in _GY if x in P], {x: _rd(V[x]) for x in _GY if x in P}))
@@ -857,11 +875,11 @@ def ereignis(seed, log=False):
                 if tuple(sorted(neu)) in versucht:
                     if _sp: SPUR_GY.append(("versucht", runde, "+".join(L), "+".join(M)))
                     continue
-                if _DBG_LISTE and any(q in _DBG_LISTE for q in neu) and not all(ausloeser(x, [y for y in neu if y != x]) for x in neu): print("DBG-NEU", runde, "+".join(L), "bietet", "+".join(M), "ohne Auslöser", [x for x in neu if not ausloeser(x, [y for y in neu if y != x])], flush=True)
-                if not any(ausloeser(x, [y for y in neu if y != x]) for x in neu): continue
-                if _sp and not all(ausloeser(x, [y for y in neu if y != x]) for x in neu): SPUR_GY.append(("ohne_ausloeser", runde, "+".join(L), "+".join(M), [x for x in neu if not ausloeser(x, [y for y in neu if y != x])]))
-                if not all(ausloeser(x, [y for y in neu if y != x]) for x in neu): continue   # v337 (61) jede Partei braucht einen eigenen Grund
-                GRUND[tuple(sorted(neu))] = {x: ausloeser(x, [y for y in neu if y != x]) for x in neu}   # nur Messung, für den Verlaufstest
+                if _DBG_LISTE and any(q in _DBG_LISTE for q in neu) and not all(_au(x, neu, L, M) for x in neu): print("DBG-NEU", runde, "+".join(L), "bietet", "+".join(M), "ohne Auslöser", [x for x in neu if not _au(x, neu, L, M)], flush=True)
+                if not any(_au(x, neu, L, M) for x in neu): continue
+                if _sp and not all(_au(x, neu, L, M) for x in neu): SPUR_GY.append(("ohne_ausloeser", runde, "+".join(L), "+".join(M), [x for x in neu if not _au(x, neu, L, M)]))
+                if not all(_au(x, neu, L, M) for x in neu): continue   # v337 (61) jede Partei braucht einen eigenen Grund
+                GRUND[tuple(sorted(neu))] = {x: _au(x, neu, L, M) for x in neu}   # nur Messung, für den Verlaufstest
                 for fr in (True, False):
                     werte = {x: summe(x, neu, fr, None) for x in neu}
                     own = min(werte[x] for x in L)
