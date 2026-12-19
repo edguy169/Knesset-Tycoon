@@ -4224,3 +4224,15 @@ Gemessen zu FDD (Folgeauftrag zu v56, Punkt 1). G3 mit Prinzipientreuen 0,5 beim
 Gemessen zu 388 (Frage FDE). G4 (G3 mit 388, Eichung aus s559, 388 wirkt nicht auf die Startwahl), v767/v768, test_richtung grün (Meretz 3,56 %). Wahl vor Mitte 2018 bei Block ab 61 in 7 von 66 (G3 31), Yisrael Beiteinu bis Ende 2016 in der Regierung in 62 von 66 (G3 39), erste Regierung 2015 echt 65 von 72, test_spiel_2015 18 von 20. Blau-Weiß 30, zwei größte an der ersten Wahl ab 2019 64,5, Likud 30 / 28,5 / 25,4 / 25 / 26.
 
 Entscheidungen Pascal zu Bericht v57 (19. Dezember 2026). FDD nein, test_richtung geht vor, Prinzipientreue bleiben 0,25. FDE (388) ja, Lagerwert einer Partei mit ihren Kernwählern wie der Ärger aus FDC, gilt für alle, in den Gesamtlauf und mit ihm in den Standard. FDF ja, Messreihe aus 385 auf G4 wiederholen (1,6, 2,0, 2,3, je 36 Läufe, Eichung aus G4), Wert nach beiden Ankern der Partei Gantz.
+
+## 389 Neuheitsbonus auf G4 neu geeicht, 2,0 statt 2,3 (Frage FDF, Folgeauftrag zu v57, Punkt 1, Wert S, Messgröße KT_NEU_BONUS, Standard bis zur Übernahme 1,0)
+
+Kein neuer Doc-Text, der Wert steht als S im Abschnitt Neuheitsbonus und gilt mit dem Paket. Ersetzt den Wert aus 385. Gemessen auf G4 (Gesamtlauf aus v57 mit 388, Eichung s561, je 36 Läufe).
+
+| Wert | Gantz erste Umfrage allein (Anker 12 bis 15) | im Anker | Gantz Höchstwert allein im ersten halben Jahr (Anker 19 bis 24) | über 24 | Likud 2019a bis 2022 | Likud unter 12 |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1,6 (v769) | 10 | 10 von 35 | 30 | 25 von 35 | 31,8 / 28,5 / 28,5 / 30,5 / 28 | 2 |
+| 2,0 (v770) | 13 | 13 von 33 | 34 | 28 von 33 | 29,4 / 27,1 / 25,9 / 25,6 / 26,3 | 1 |
+| 2,3 (v767) | 16 | 15 von 36 | 36,5 | 30 von 36 | 30 / 28,5 / 25,4 / 25 / 26 | 3 |
+
+Gewählt 2,0, nur dort liegt die erste Umfrage in der Mitte des Ankers. Den Höchstwert trifft kein Wert. Er entsteht nicht durch den Neuheitsbonus, sondern durch den Bonus für das Amt, sobald die Partei Gantz im Wahlkampf allein das zweite Lager führt (386, Bonus 2,4 bis 2,67). Erfundene neue Parteien bleiben im Anker (erste Umfrage 90 % bei 8).
