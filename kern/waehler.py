@@ -1125,6 +1125,8 @@ def probeumfrage(position, ziel, kand, mutter, gruppen_milieus, listen, bonus_fa
         if "teilung_rein2" not in _os_aus(): TEILUNG_F[0] = alt["TF"]
 
 BINDUNG_SCHNELL = {}   # v338 (Lücke 103) (Milieu, Partei) -> verbleibende Wahlen
+BIND_START_ZIEL = "bindung_start_ziel" in (os.environ.get("KT_AN") or "").split(",")   # Vorschlag FDI, nicht im Standard
+_ZIEL0 = {}; _ZIEL0_FERTIG = [False]
 KAND_START = {}; CHEF_AKTUELL = {}; CHEF_BEIM_START = {}; SICHT = {}
 _OS_AUS = frozenset(filter(None, os.environ.get("KT_AUS", "").split(",")))   # Laufzeit, die Umgebung wird einmal gelesen (gleiches Ergebnis)
 def _os_aus():
@@ -1252,6 +1254,13 @@ def bindung_nach_wahl(listen, ohne_sitz=()):
                     _bs = anr[:, :, gl[j] > 0].max(-1)
                     ziel = np.where(top > 0, _bs / np.where(top > 0, top, 1.0), 0.0)
                 if p in ohne_sitz: ziel = np.zeros_like(ziel)
+                if BIND_START_ZIEL:
+                    # Vorschlag zu Punkt 2 (Folgeauftrag zu v57, Frage FDI, Schalter KT_AN=bindung_start_ziel). Die Bilanz misst die
+                    # Wahl gegen die Startwahl. An der ersten Wahl (2015) wird je Zelle das Verhältnis Startbindung zu Ziel gemerkt, an
+                    # jeder späteren Wahl wird das Ziel damit gewichtet. Wählt eine Zelle wie 2015, bleibt die Bindung, wie sie ist
+                    if (m, p) in vg and (m, p) not in _ZIEL0 and not _ZIEL0_FERTIG[0]:
+                        _ZIEL0[(m, p)] = np.where(ziel > 0.02, fl_werte(m, p) / np.where(ziel > 0.02, ziel, 1.0), 1.0)
+                    if (m, p) in _ZIEL0: ziel = np.clip(ziel * _ZIEL0[(m, p)], 0.0, 1.0)
                 k = 0.5 if BINDUNG_SCHNELL.get((m, p), 0) > 0 else 0.25
                 if (m, p) not in vg:
                     if ziel.max() < 0.02: continue
@@ -1277,6 +1286,7 @@ def bindung_nach_wahl(listen, ohne_sitz=()):
                 if ziel < 0.02: continue
                 neu_paare.append((m, p)); neu_vg.append(k * ziel)
             else: vg[(m, p)] = alt + k * (ziel - alt)
+    _ZIEL0_FERTIG[0] = True
     for key in list(BINDUNG_SCHNELL):
         BINDUNG_SCHNELL[key] -= 1
         if BINDUNG_SCHNELL[key] <= 0: del BINDUNG_SCHNELL[key]
