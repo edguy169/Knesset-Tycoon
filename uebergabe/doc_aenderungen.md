@@ -4156,3 +4156,11 @@ Abschnitt Milieus, Flügel, Tabelle aus 378. Spalte Lage Sicherheit. Suchen „|
 Warum. Jeder Teil der Selbsteinstufung gehört genau einem Flügel (Nachtrag 2 zu v53). Die rechten Flügel stehen für rechts und Mitte-rechts, lagen aber bei Sicherheit über die ganze Spanne, ihre Pragmatischen damit links der eigenen Mitte (Traditionelle Nationaler Flügel +7,5, Sozialer Flügel −1, Mitte +2 bis +35). Anteile, Richtung und die übrigen Achsen bleiben. Bindung aus der Eichung wie jede Zelle.
 
 Code. kern/waehler.py LAGE_S_RECHTS.
+
+## 384 Die Mitte hat keine Richtung (Vorschlag zu Frage FCZ, Schalter KT_AN=mitte_ohne_richtung, nur mit 376 oder 378, nicht im Standard)
+
+Abschnitt Milieus, Flügel, Mitte (376, 378). Suchen „Lage, wie der Flügel, aus dem er kommt, nur bei Sicherheit in der Mitte (Richtung 0“, ersetzen „Lage, wie der Flügel, aus dem er kommt, ohne Richtung auf allen Achsen (Richtung 0, die Kompromisslosen stehen so mittig wie die Pragmatischen, nur fester“. Gilt für die Mitte der Traditionellen und der Säkularen Peripherie.
+
+Warum. Mit Sicherheit allein mal 2,67 (382, v750/v751, eigene Eichung s554) ist test_richtung rot, Mitte der Traditionellen, gemäßigte Partei Kulanu gewinnt zu den Kompromisslosen hin (12 / 57 / 68 %). Die geerbte Richtung bei Religion und Nation trennt die Mitte kaum noch, Sicherheit liegt für alle Lagen in der Mitte bei Kulanu. Ohne Richtung prüft der Test die Mitte nicht mehr. Das ändert, welche Zelle geprüft wird, deshalb nur nach Entscheidung von Pascal.
+
+Code. kern/waehler.py im Block FLUEGEL_MITTE.

@@ -228,6 +228,9 @@ if FLUEGEL_MITTE:
         _alt = _cp6.deepcopy(E["A"].get("fluegel/" + _m) or D0["fluegel"][_m])
         _vb = next(f for f in _alt if f["name"] == _d["vorbild"])
         _neu = {"name": "Mitte", "anteil": _d["anteil"], "richtung": dict(_vb["richtung"], S=0), "teil": dict(_cp6.deepcopy(_vb.get("teil", {})), S=list(_d["teil_S"]))}
+        # 384 (Vorschlag zu Frage FCZ, Schalter KT_AN=mitte_ohne_richtung). Die Mitte nach der Selbsteinstufung hat kein hartes Ende, keine
+        # Richtung auf keiner Achse. Vorher erbte sie die Richtung ihres Vorbilds außer bei Sicherheit
+        if "mitte_ohne_richtung" in (os.environ.get("KT_AN") or "").split(","): _neu["richtung"] = {k_: 0 for k_ in _vb["richtung"]}
         for _f in _alt:
             if _f["name"] in _d["aus"]: _f["anteil"] = _f["anteil"] - _d["aus"][_f["name"]]
         E["A"]["fluegel/" + _m] = _alt + [_neu]
