@@ -390,6 +390,10 @@ WAHLEN_VOR_2015 = {"Yesh Atid": 1, "Kulanu": 0}   # (Ü) gegründet 2012 und 201
 if "neu2015_doc" in (os.environ.get("KT_AN") or "").split(","): WAHLEN_VOR_2015.update({"Yachad": 0, "Hatnua": 1})
 # Otzma getrennt (Frage FDA). Mit Deckel 0,25 kippen die Kahanisten in test_richtung zu Tkuma (s556, Otzma prag 8, kompr 2 %)
 if "neu2015_otzma" in (os.environ.get("KT_AN") or "").split(","): WAHLEN_VOR_2015.update({"Otzma": 1})
+# Folgeauftrag zu v59, Punkt 3 (Nachtrag 1 zu v58 v2, Schalter KT_AN=ya_shinui). Yesh Atid als Fortsetzung von Shinui nach FDA, die
+# Wahlgeschichte von Shinui ab 1999 zählt mit. Shinui 1999 6 Sitze, 2003 15, 2006 gescheitert (0,1 %), danach nicht mehr angetreten
+# (IDI Shinui, Wikipedia Shinui), dazu Yesh Atid 2013. Vier Wahlen, Deckel 1 minus 0,75 hoch 4 = 0,68 statt 0,25
+if "ya_shinui" in (os.environ.get("KT_AN") or "").split(","): WAHLEN_VOR_2015.update({"Yesh Atid": 4})
 # Bindung je Gruppe und Flügel (Folgeauftrag zu v7, Punkt 2, Entscheidung offen). VG bleibt die Bindung des Milieus an die Partei
 # (Mittel über Anteile und Flügel nach ihrem Gewicht), BIND_FL hält je Milieu und Partei den Faktor je Anteil und Flügel.
 # Wert in der Zelle = VG mal Faktor, höchstens 1 (Anteil an der Obergrenze 50, 80, 100)
