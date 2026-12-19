@@ -673,6 +673,29 @@ VERZICHT_LOG = []   # nur Messung, (alte Liste, wer geht, Wert Verzicht, Wert Li
 LISTE_HUERDE = "liste_huerde" in (_os.environ.get("KT_AN") or "").split(",")   # 393, Entscheidung Pascal, Standard folgt mit G7
 LISTE_HUERDE_GRENZE = float(_os.environ.get("KT_LISTE_HUERDE") or 0.8)   # (S)
 HUERDE_LOG = []   # nur Messung, (Runde, Liste, Stimmen, Chance zu scheitern)
+# 397 (Entscheidung Pascal, Folgeauftrag zu v59, Punkt 1, Ergänzung zu Antreten oder verzichten, Schalter KT_AN=verzicht_runde, Wert S 0,8).
+# Für jede Partei, die allein klar unter der Hürde liegt (Chance zu scheitern allein ab 80 %), ist der Verzicht gegen Zusage in jeder
+# Runde ein normales Angebot neben den Listenangeboten, auch wenn sie schon auf einer alten oder neuen Liste steht. Sie vergleicht ihn
+# nach Wert mal Erfolgschance. Wert wie beim Verzicht (Ministeramt 20 mal Chance zu regieren, sichere Plätze 10, gegen 20 mal die eigene
+# Chance an der Hürde), Erfolgschance die Chance, dass der Partner zusagt (sein Zuwachs an Wählern gegen die Plätze und das Amt, mit dem
+# verdeckten Wert, wie in kern/buendnis.py). Gegen den Wert ihrer Liste (Summe, das Risiko der Liste steckt darin). Ob ein Partner am
+# Ende zusagt, entscheidet der Verzicht beim Ereignis Listen wie bisher. 393 bleibt daneben
+VERZICHT_RUNDE = "verzicht_runde" in (_os.environ.get("KT_AN") or "").split(",")
+ZUWACHS_FN = [None]   # vom Spiel gesetzt, Partei -> Zuwachs der übrigen Parteien in Prozentpunkten, wenn sie fehlt
+VERZICHT_RUNDE_LOG = []   # nur Messung, (Runde, Liste, Partei, Erwartung Verzicht, Wert Liste, Partner)
+def verzicht_wert(x, L):
+    """397. Bester Verzicht für x (Wert mal Erfolgschance) und der Partner, Partner außerhalb von L."""
+    if pfall(V[x], x) < 0.8: return None, None
+    zuw = ZUWACHS_FN[0](x) if ZUWACHS_FN[0] else {}
+    best = (None, None)
+    for q in P:
+        if q in L or q == x or not LAGER.get((q, x)) or BW.get((q, x), 0) < 0 or pfall(V[q], q) >= 0.2: continue
+        ch = chance_reg((q, x)) if BLOCKCHANCE else pregier((q, x))
+        vz = 20 * ch + 10 - 20 * (1 - pfall(V[x], x))
+        vq = (zuw.get(q, 0.0) - V[x]) * 1.2 * 5 * tg(q, 2) - 20 * ch * tg(q, 1)
+        e = vz * (1 - dreieck_cdf(-vq))
+        if best[0] is None or e > best[0]: best = (e, q)
+    return best
 AUSL_SITZE = "ausl_sitze" not in (_os.environ.get("KT_AUS") or "").split(",")   # 261 im Standard ab v331, Schalter KT_AUS=ausl_sitze
 AUSL_OHNE_HUERDE = "ausl_ohne_huerde" in (_os.environ.get("KT_AN") or "").split(",")   # Prüfung, ob die Hürde als eigener Auslöser noch nötig ist
 SITZ_AUSL = float(_os.environ.get("KT_SITZ_AUSL", "0.5"))   # (S) halber Sitz, gerundet einer mehr
@@ -889,7 +912,23 @@ def ereignis(seed, log=False):
         # Vorbild Vereinte Liste 2019 (Ta'al ging im Streit um die Plätze, die vier fanden bis zum Stichtag nicht mehr zusammen), 2021
         # (Ra'am) und 2022 (Balad). Gegenprobe September 2019, zur nächsten Wahl ist die Viererliste eine neue Liste und entsteht wieder
         if weg and ALTE_LISTE_EINMAL: versucht.add(tuple(sorted(x for x in alt if x in P)))
+    def _verzicht_runde(runde):
+        # 397, ein Mitglied, für das der Verzicht mehr wert ist als seine Liste, verlässt sie (eins je Liste und Runde)
+        for L in [L for L in listen if len(L) > 1]:
+            kopf_v = max(L, key=lambda y: V[y]); fr_v = form.get(tuple(sorted(L)), True)
+            for x in sorted(L, key=lambda y: V[y]):
+                e, q = verzicht_wert(x, L)
+                if e is None: continue
+                wl = summe(x, tuple(L), fr_v, None) + hv(kopf_v, x)
+                if e > wl:
+                    listen.remove(L); form.pop(tuple(sorted(L)), None); versucht.add(tuple(sorted(L)))
+                    rest = [y for y in L if y != x]; listen.append(rest); listen.append([x])
+                    if len(rest) > 1: form[tuple(sorted(rest))] = fr_v
+                    VERZICHT_RUNDE_LOG.append((runde, "+".join(sorted(L)), x, round(float(e), 1), round(float(wl), 1), q))
+                    if _DBG_LISTE and any(z in _DBG_LISTE for z in L): print("DBG-LISTE 397 verlässt Liste für Verzicht", VERZICHT_RUNDE_LOG[-1], flush=True)
+                    break
     for runde in range(3):
+        if VERZICHT_RUNDE: _verzicht_runde(runde)
         angebote = []
         for L in listen:
             kopf = max(L, key=lambda x: V[x]); best = None
@@ -926,6 +965,9 @@ def ereignis(seed, log=False):
             for x in M:
                 v = werte[x] + hv(kopf, x)
                 schwelle = 5 if CH[x]["typ"] == "Strippenzieher" else 0
+                if VERZICHT_RUNDE and len(M) == 1:   # 397, der Verzicht ist das Vergleichsangebot
+                    e_, q_ = verzicht_wert(x, L)
+                    if e_ is not None: schwelle = max(schwelle, e_)
                 if v < schwelle:
                     # Ein Gegenangebot wird gemacht, wenn es die Lücke schließen kann (Entscheidung vom 5. Dezember 2026). Vorher gab
                     # es eins nur von −15 bis 0. Schließen die Zugeständnisse die Lücke nicht, bleibt es beim Nein und nichts wird gebucht
@@ -1050,6 +1092,7 @@ def ereignis(seed, log=False):
                 for x in L: listen.append([x])
                 HUERDE_LOG.append((runde, "+".join(sorted(L)), round(float(gs_), 2), round(float(pfall(gs_)), 2)))
                 if _DBG_LISTE and any(q in _DBG_LISTE for q in L): print("DBG-LISTE klar unter der Hürde, Liste löst sich", runde, HUERDE_LOG[-1], flush=True)
+    if VERZICHT_RUNDE: _verzicht_runde(3)   # nach der letzten Runde, wer geht, verzichtet beim Ereignis Listen oder löst sich auf
     return listen, form
 
 def stimmteilung(listen):

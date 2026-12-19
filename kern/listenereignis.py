@@ -270,8 +270,22 @@ def ereignis_listen(s):
                 if allein: out_[allein] = c_.get(allein, 0.0)
                 _cc[k_] = out_; return out_
             B.CHANCE_FN[0] = _chance_fn; del B.CHANCE_LOG[:]
-        _n0h = len(B.HUERDE_LOG)
+        _n0h = len(B.HUERDE_LOG); _n0v = len(B.VERZICHT_RUNDE_LOG)
+        if B.VERZICHT_RUNDE:
+            # 397, Zuwachs der übrigen Parteien, wenn die Partei fehlt (wie in buendnis.verzicht_oder_aufloesung), je Ereignis gemerkt
+            _zc = {}
+            def _zuw_fn(p_, _zc=_zc):
+                if p_ not in _zc:
+                    from . import buendnis as _bu
+                    alt_ = W.PARTEI_ASC.get(p_, 0.0); W.PARTEI_ASC[p_] = _bu.AUS
+                    try: V1_ = partei_anteile(s)
+                    finally: W.PARTEI_ASC[p_] = alt_
+                    _zc[p_] = {x: V1_.get(x, 0.0) - Valle.get(x, 0.0) for x in Valle}
+                return _zc[p_]
+            B.ZUWACHS_FN[0] = _zuw_fn
         listen, form = B.ereignis(s.zufall.randrange(10 ** 9))
+        B.ZUWACHS_FN[0] = None
+        s.__dict__.setdefault("verzicht_runde_log", []).extend([[str(s.datum)] + list(x) for x in B.VERZICHT_RUNDE_LOG[_n0v:]])   # 397, nur Messung
         s.__dict__.setdefault("huerde_liste_log", []).extend([[str(s.datum)] + list(x) for x in B.HUERDE_LOG[_n0h:]])   # 393, nur Messung
         if B.CHANCE_LISTE or B.YAALON_CHANCE: B.CHANCE_FN[0] = None; s.__dict__.setdefault("chance_log", []).append((s.datum.isoformat(), list(B.CHANCE_LOG)))
         # Änderung 153 (Entscheidung BB von Pascal, 7. Dezember 2026). Der Egoist, der seine Partei für diese Wahl verlassen hat, rechnet
