@@ -668,6 +668,8 @@ ALT_KEY = {}      # Schlüssel der letzten Wahl je alter Liste, {Partei: Anteil}
 SCHL_AKTIV = {}   # gilt nur, während eine alte Liste geprüft wird
 SCHL_NEU = {}     # Schlüssel der alten Listen, die gehalten haben, nach den Zugeständnissen
 ALT_BILANZ = []   # nur Messung, (alte Liste, gehalten, wer ging)
+VERZICHT_ANGEBOT = "verzicht_angebot" in (_os.environ.get("KT_AN") or "").split(",")   # Vorschlag FDL, nicht im Standard
+VERZICHT_LOG = []   # nur Messung, (alte Liste, wer geht, Wert Verzicht, Wert Liste)
 AUSL_SITZE = "ausl_sitze" not in (_os.environ.get("KT_AUS") or "").split(",")   # 261 im Standard ab v331, Schalter KT_AUS=ausl_sitze
 AUSL_OHNE_HUERDE = "ausl_ohne_huerde" in (_os.environ.get("KT_AN") or "").split(",")   # Prüfung, ob die Hürde als eigener Auslöser noch nötig ist
 SITZ_AUSL = float(_os.environ.get("KT_SITZ_AUSL", "0.5"))   # (S) halber Sitz, gerundet einer mehr
@@ -772,6 +774,8 @@ def ereignis(seed, log=False):
             SCHL_AKTIV.clear()
             if key: SCHL_AKTIV[kL] = key
             kopf_a = max(L, key=lambda y: V[y]); nein = []
+            if _DBG_LISTE and any(q in _DBG_LISTE for q in L):
+                _gs = listenstimmen(L)[0]; print("DBG-LISTE alt-chance", "+".join(L), "Stimmen", round(float(_gs), 2), "scheitern", round(float(pfall(_gs)), 2), "allein", {x: (round(float(V[x]), 2), round(float(pfall(V[x], x)), 2)) for x in L}, flush=True)   # nur Ausgabe
             erw = sitze([[x] for x in P if x not in L] + [list(L)])[0][tuple(L)]
             _, eig_ = listenstimmen(L); te_ = sum(eig_.values()) or 1.0
             w = {x: summe(x, tuple(L), fr, None) for x in L}
@@ -819,6 +823,24 @@ def ereignis(seed, log=False):
             # verlangen konnte (285 nimmt niemanden aus). Jetzt verlangt sie zuerst, nein erst, wenn die Plätze die Lücke nicht schließen.
             # Vorbild Blau-Weiß 2019 bis 2020, Yesh Atid lag in Umfragen vor Gantz, die Liste blieb
             if w[kopf_a] + hv(kopf_a, kopf_a) < 0 and not (KOPF_FORDERT and key is not None and KOPF_ERST): nein.append(kopf_a)
+            # Vorschlag zu Punkt 1 (Folgeauftrag zu v58, Frage FDL, Schalter KT_AN=verzicht_angebot). Doc Antreten oder verzichten,
+            # „Liegt eine Partei klar unter der Hürde und macht ihr ein Partner aus dem eigenen Lager beim Ereignis Listen ein Angebot,
+            # darf sie verzichten“. Der Code prüfte den Verzicht nur für Parteien, die nach den Runden allein stehen. Jetzt vergleicht
+            # ein Mitglied der alten Liste, das allein klar unter der Hürde liegt (Chance zu scheitern ab 80 %, S), auf einer alten Liste,
+            # die selbst wahrscheinlich scheitert (ab 50 %, S), die alte Liste mit
+            # dem besten Verzicht (Ministeramt 20 mal Chance zu regieren, sichere Plätze 10, gegen 20 mal die eigene Chance an der
+            # Hürde) wie zwei Angebote. Ist der Verzicht mehr wert, geht es. Ob ein Partner zusagt, entscheidet danach der Verzicht
+            # beim Ereignis Listen wie bisher. Vorbild Yachad 2019 (Rückzug für UTJ, Otzma zur Liste mit dem Jüdischen Heim)
+            if VERZICHT_ANGEBOT and not nein and pfall(listenstimmen(L)[0]) >= 0.5:   # nur wenn auch die alte Liste wahrscheinlich scheitert (S)
+                for x in sorted(L, key=lambda y: V[y]):
+                    if x == kopf_a and len(L) > 2: continue
+                    if pfall(V[x], x) < 0.8: continue
+                    vz = [20 * (chance_reg((q, x)) if BLOCKCHANCE else pregier((q, x))) + 10 - 20 * (1 - pfall(V[x], x))
+                          for q in P if q not in L and LAGER.get((q, x)) and BW.get((q, x), 0) >= 0 and pfall(V[q], q) < 0.2]
+                    if vz and max(vz) > w[x] + hv(kopf_a, x):
+                        VERZICHT_LOG.append(("+".join(L), x, round(float(max(vz)), 1), round(float(w[x] + hv(kopf_a, x)), 1)))
+                        if _DBG_LISTE and any(q in _DBG_LISTE for q in L): print("DBG-LISTE verzicht statt alter Liste", "+".join(L), x, VERZICHT_LOG[-1], flush=True)
+                        nein.append(x); break
             if _SPUR_YA and set(_GY) <= set(L): SPUR_GY.append(("alt", "+".join(L), {x: _rd(w[x]) for x in L}))   # ohne den verdeckten Wert, der Aufruf würde die Zufallsfolge ändern
             if _DBG_LISTE and any(q in _DBG_LISTE for q in L): print("DBG-LISTE alt", "+".join(L), "Kopf", kopf_a, "Werte", {x: round(w[x], 1) for x in L}, "Teilliste", {x: round(v, 1) for x, v in (teil.items() if len(L) > 2 else [])}, "Kopf nein" if nein else "", flush=True)
             # Vorschlag zu Entscheidung 8 (FU, Folgeauftrag zu v33, KT_AN=kopf_fordert). Das Doc sagt „jedes Mitglied“ und „wer“, der Code
