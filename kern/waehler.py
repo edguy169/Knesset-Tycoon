@@ -349,7 +349,9 @@ def setze(f, asc):
     if REG_AN and REG_CHANCE and AMT_AKTIV[0]:   # 293 (R3)
         Q["zusatz"] = (np.array(Q["zusatz"]) if Q.get("zusatz") is not None else 0.0) + float(AMT_AKTIV[0]) * reg_matrix()
     if AMT_KAND and AMT_AKTIV[0] and "amt" not in _os_aus():   # v338 (Befund 106) Wahl des Regierungschefs, nur im Wahlkampf (Befund 117)
-        Q["zusatz"] = (np.array(Q["zusatz"]) if Q.get("zusatz") is not None else 0.0) + float(AMT_AKTIV[0]) * amt_matrix()
+        _am = float(AMT_AKTIV[0]) * amt_matrix()
+        Q["zusatz"] = (np.array(Q["zusatz"]) if Q.get("zusatz") is not None else 0.0) + _am
+        if RAT_TREU: Q["amt_rat"] = _am   # 396, der Bonus wird in modell.gleichgewicht für Wähler einer Partei mit Rat abgezogen
     if RETT and RETT_K and "rettung" not in _os_aus():   # Rettung an der Hürde (Vorschlag, Entscheidung offen)
         Q["zusatz"] = (np.array(Q["zusatz"]) if Q.get("zusatz") is not None else 0.0) + rett_matrix()
     if STREIT_AN and STREIT:
@@ -784,6 +786,10 @@ def amt_matrix():
             Z[:, j] = np.where(geht, np.maximum(Z[:, j], zmax), Z[:, j])
     return Z
 RAT_BONUS = "rat_bonus" in (os.environ.get("KT_AN") or "").split(",")
+# 396 (Vorschlag zu Frage FDM, Variante ohne Überschuss, Schalter KT_AN=rat_treu, nicht im Standard). Wer ohne den Bonus für das Amt eine
+# Partei mit Rat wählen würde (Shas, UTJ, Yachad mit Rabbiner), folgt dem Rat, für ihn gilt der Bonus nicht. Die Partei mit Rat bekommt
+# keinen eigenen Bonus. Gerechnet je Stützstelle in modell.gleichgewicht
+RAT_TREU = "rat_treu" in (os.environ.get("KT_AN") or "").split(",")
 
 
 def anteile_start():

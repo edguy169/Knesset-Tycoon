@@ -592,7 +592,7 @@ class Modell:
             for key in ("ki", "cand", "rel", "cand_p", "tau", "cap"):
                 if isinstance(V.get(key), np.ndarray) and V[key].ndim >= 1 and V[key].shape[0] == G: Vb[key] = V[key][idx]
             Pb = dict(P)
-            for key in ("fix_B", "zusatz", "wk", "wirk", "asc_versatz", "teilung"):
+            for key in ("fix_B", "zusatz", "wk", "wirk", "asc_versatz", "teilung", "amt_rat"):   # amt_rat 396
                 if P.get(key) is not None:
                     x = np.asarray(P[key])
                     if x.ndim == 2 and x.shape[0] == G: Pb[key] = x[idx]
@@ -640,6 +640,17 @@ class Modell:
             # Laufzeit: an Ort und Stelle statt über zwei neue Felder (gleiche Rechnung in gleicher Reihenfolge, gleiches Ergebnis)
             if _ib is V["issue"] or not _ib.flags.writeable or _ib.shape != np.broadcast_shapes(_ib.shape, np.shape(_klein)): u = _ib + _klein
             else: u = _ib; u += _klein
+            if P.get("amt_rat") is not None and RAT:
+                # 396 (Vorschlag FDM, KT_AN=rat_treu). Wer ohne den Bonus für das Amt eine Partei mit Rat wählen würde, folgt dem Rat,
+                # für ihn gilt der Bonus nicht (je Stützstelle)
+                _az = np.asarray(P["amt_rat"])[:, :Pn, None]
+                _u0 = u - _az
+                _okm = V["ok"] if V["ok"].shape == u.shape else np.broadcast_to(V["ok"], u.shape)
+                _b0 = np.where(_okm, _u0, -np.inf).argmax(axis=1)   # (G,N)
+                _ri = [j for j, p in enumerate(PARTEIEN[:Pn]) if p in RAT]
+                if _ri:
+                    _m = np.isin(_b0, _ri)[:, None, :]
+                    u = np.where(_m, _u0, u)
             if V["ok"].shape == u.shape: u[~V["ok"]] = -np.inf  # (G,P,N)
             else: u = np.where(V["ok"], u, -np.inf)
             # Liste = beste Partei der Liste
