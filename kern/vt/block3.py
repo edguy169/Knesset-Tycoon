@@ -650,8 +650,13 @@ _NOT_INHALT = "not_inhalt" not in (_os.environ.get("KT_AUS") or "").split(",")
 RAT_STRENG = set()     # Parteien mit Rat
 RAT_FUEHRUNG = set()   # Parteien mit Rat oder mit einem Politiker, der einen eigenen Rabbiner hat
 _RAT_LISTE = "rat_liste" not in (_os.environ.get("KT_AUS") or "").split(",")   # 212 im Standard (Entscheidung DM), aus nur mit KT_AUS=rat_liste
+# Vorschlag zu Punkt 2 (Folgeauftrag zu v59, Frage FDN, Schalter KT_AN=rabbiner_liste, nicht im Standard). Eine Partei, deren Politiker
+# einen eigenen Rabbiner hat, bindet sich bei Listen wie eine Partei mit Rat, nur mit Rat oder Rabbiner. Vorbild Rabbi Mazuz, der 2019
+# die Liste von Yachad mit Jüdischem Heim und Tkuma ablehnte (Wikipedia Yachad)
+RABBINER_LISTE = "rabbiner_liste" in (_os.environ.get("KT_AN") or "").split(",")
 def rat_konflikt(L):
     if not _RAT_LISTE or not RAT_STRENG: return False
+    if RABBINER_LISTE and any(p in RAT_FUEHRUNG for p in L) and any(q not in RAT_FUEHRUNG and q not in RAT_STRENG for q in L): return True
     return any(p in RAT_STRENG for p in L) and any(q not in RAT_FUEHRUNG and q not in RAT_STRENG for q in L)
 def konflikt(L):
     if rat_konflikt(L): return True
