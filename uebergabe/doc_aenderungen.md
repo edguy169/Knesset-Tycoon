@@ -4218,3 +4218,7 @@ Warum. Wahlen vor Mitte 2018 bei Block ab 61 (fruehwahl.py, beide Hälften zusam
 Gemessen. G3 mit 388, Lauf 6, UTJ wieder im Lager, Neuwahlanreiz −32,8. test_spiel_2015 G3 mit 388 18 von 20 (ohne 16), Standard mit 388 siehe Bericht v57.
 
 Code. kern/vt/abgeleitet.py LAGER_ZIEL, _kern_mix in lagerwert.
+
+Gemessen zu FDD (Folgeauftrag zu v56, Punkt 1). G3 mit Prinzipientreuen 0,5 beim Bonus für das Amt (KT_AMT_PRINZ=0.5), eigene Eichung s560, v765/v766. test_richtung rot, Meretz ohne Ausgangswert 3,06 % (Grenze 3,25). Likud 32,5 / 32,5 / 29 / 31 / 29,2, zwei größte an der ersten Wahl ab 2019 63, Blau-Weiß 26, Absurdes NEIN in beiden Hälften. Bleibt bei 0,25 (359), der feste Test geht vor.
+
+Gemessen zu 388 (Frage FDE). G4 (G3 mit 388, Eichung aus s559, 388 wirkt nicht auf die Startwahl), v767/v768, test_richtung grün (Meretz 3,56 %). Wahl vor Mitte 2018 bei Block ab 61 in 7 von 66 (G3 31), Yisrael Beiteinu bis Ende 2016 in der Regierung in 62 von 66 (G3 39), erste Regierung 2015 echt 65 von 72, test_spiel_2015 18 von 20. Blau-Weiß 30, zwei größte an der ersten Wahl ab 2019 64,5, Likud 30 / 28,5 / 25,4 / 25 / 26.
