@@ -385,7 +385,9 @@ WAHLEN_VOR_2015 = {"Yesh Atid": 1, "Kulanu": 0}   # (Ü) gegründet 2012 und 201
 # 1 minus 0,75 hoch Zahl der Knessetwahlen vor 2015) gilt für jede Partei, eingetragen waren nur Yesh Atid und Kulanu. Yachad gegründet
 # 15. Dezember 2014 (Times of Israel, IDI), keine Wahl. Hatnua 27. November 2012 (IDI, Wikipedia), Wahl 2013. Otzma als Otzma LeYisrael
 # 13. November 2012 (JPost, Jewish Virtual Library), Wahl 2013
-if "neu2015_doc" in (os.environ.get("KT_AN") or "").split(","): WAHLEN_VOR_2015.update({"Yachad": 0, "Hatnua": 1, "Otzma": 1})
+if "neu2015_doc" in (os.environ.get("KT_AN") or "").split(","): WAHLEN_VOR_2015.update({"Yachad": 0, "Hatnua": 1})
+# Otzma getrennt (Frage FDA). Mit Deckel 0,25 kippen die Kahanisten in test_richtung zu Tkuma (s556, Otzma prag 8, kompr 2 %)
+if "neu2015_otzma" in (os.environ.get("KT_AN") or "").split(","): WAHLEN_VOR_2015.update({"Otzma": 1})
 # Bindung je Gruppe und Flügel (Folgeauftrag zu v7, Punkt 2, Entscheidung offen). VG bleibt die Bindung des Milieus an die Partei
 # (Mittel über Anteile und Flügel nach ihrem Gewicht), BIND_FL hält je Milieu und Partei den Faktor je Anteil und Flügel.
 # Wert in der Zelle = VG mal Faktor, höchstens 1 (Anteil an der Obergrenze 50, 80, 100)

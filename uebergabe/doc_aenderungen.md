@@ -4164,3 +4164,5 @@ Abschnitt Milieus, Flügel, Mitte (376, 378). Suchen „Lage, wie der Flügel, a
 Warum. Mit Sicherheit allein mal 2,67 (382, v750/v751, eigene Eichung s554) ist test_richtung rot, Mitte der Traditionellen, gemäßigte Partei Kulanu gewinnt zu den Kompromisslosen hin (12 / 57 / 68 %). Die geerbte Richtung bei Religion und Nation trennt die Mitte kaum noch, Sicherheit liegt für alle Lagen in der Mitte bei Kulanu. Ohne Richtung prüft der Test die Mitte nicht mehr. Das ändert, welche Zelle geprüft wird, deshalb nur nach Entscheidung von Pascal.
 
 Code. kern/waehler.py im Block FLUEGEL_MITTE.
+
+Nachtrag zu 381. Otzma getrennt hinter KT_AN=neu2015_otzma (Frage FDA). Mit Otzma auf 0,25 (Eichung s556 mit 382, 384, 353) kippen die Kahanisten in test_richtung zu Tkuma (Otzma prag 8, prinzipientreu 1, kompromisslos 2 %, Tkuma 34 / 48 / 57 %), auch „Nationalreligiöse kompromisslos“ unter wer wählt wen. Der feste Test geht vor, bis Pascal entscheidet. KT_AN=neu2015_doc setzt nur Yachad 0 und Hatnua 1.
