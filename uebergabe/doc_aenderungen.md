@@ -4298,3 +4298,5 @@ Gemessen. G6 mit 393 und 395, eigene Eichung s568 (die Startwahl ändert sich), 
 Code. kern/waehler.py RAT_BONUS in amt_matrix.
 
 Gemessen zu 393 (Nachtrag 2 zu v58, b). G6 mit 393 = G7 (s569, Eichung aus s563, 393 wirkt nicht auf die Startwahl), v781/v782, 72 Läufe. Likud 36,5 / 33,5 / 33 / 34 / 34 und 35 / 33 / 33 / 33 / 33, unter 12 2, Blau-Weiß 31, zwei größte 65 / 56 / 52,5, Haredim 12 / 12 / 13 / 13 / 13 (G6 12 bis 13,5), rechter Block 58 / 55,5 / 56 / 58 / 58, Otzma ohne Sitz 2019a 16 und 15 (G6 16 und 17), Absurdes ok / ok. Aufgelöst nach 393 an der ersten Wahl ab 2019 vor allem Otzma mit Yachad (9 von 72), in 14 Läufen liegt diese Liste bei 70 bis 79 % und tritt an. Listen in der Knesset 9 / 9 / 10 / 9,5 / 10 (echt 11 / 9 / 8 / 13 / 10). Feste Tests 12 von 12 grün (test_spiel_2015 16 von 20, Meretz 3,6 %).
+
+Gemessen zu 394 mit 393 (G7 mit 394, s569, v784, 36 Läufe). Otzma ohne Sitz 2019a 12 (G7 16), die Liste Otzma mit Yachad scheitert an der ersten Wahl ab 2019 in keinem Lauf (G7 14 von 72), Likud 37 / 34 / 34 / 33,5 / 34, unter 12 1, Blau-Weiß 29, zwei größte 65,5 / 59,5 / 54, Haredim 13 / 12,5 / 13 / 13 / 13, Absurdes ok.
