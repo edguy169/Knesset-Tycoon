@@ -241,6 +241,9 @@ VERHAELTNIS = {(a, b): _VM[i][j] for i, a in enumerate(_MK) for j, b in enumerat
 
 
 _VERWANDT_AUS = "fluegel_verwandt" in os.environ.get("KT_AUS", "")   # Laufzeit, einmal gelesen
+# Vorschlag zu Punkt 3 (Folgeauftrag zu v57, Frage FDH, Schalter KT_AN=fluegel_ki, nicht im Standard). Ein Flügel mit verwandtem
+# Milieu (168) übernimmt auch dessen Kerninteressen, Bindung, Kandidat und Rat bleiben die des eigenen Milieus
+_VERWANDT_KI = "fluegel_ki" in os.environ.get("KT_AN", "").split(",")
 def _verwandt(D, m, f):
     """168 (BV) verwandtes Milieu eines Flügels oder None."""
     if _VERWANDT_AUS: return None
@@ -554,6 +557,8 @@ class Modell:
                     ok[g, :, sl] = ok_geo[g, :, sl] & (~aus_[g] & ~auf_[g] & g2)[:, None]
                     if auf_[g].any(): ok[g, auf_[g] & g2, sl] = True
                     d_ = (P.get("lam_rel", 0.0) or 0.0) * (r2 - rel[g]) + (P.get("lam_neg", 0.0) or 0.0) * (np.minimum(r2, 0.0) - np.minimum(rel[g], 0.0))
+                    if _VERWANDT_KI and (m2, a) in GRUPPEN and ki is not None:
+                        d_ = d_ + P["gamma"] * (ki[GRUPPEN.index((m2, a))] - ki[g])
                     if np.abs(d_).max() > 0:
                         if issue is issue_arg: issue = issue.copy()
                         issue[g, :, sl] = issue[g, :, sl] + d_[:, None]
