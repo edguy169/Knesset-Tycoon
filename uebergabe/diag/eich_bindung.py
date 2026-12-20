@@ -26,6 +26,7 @@ K = float(next((a.split("=")[1] for a in sys.argv if a.startswith("K=")), 8.0)) 
 D = W.M.D; LN = list(W.LN); MIL = list(MM.MIL); ANT = list(MM.ANT)
 NAE = naehe(); GESCH = W.E["vg"]; VG0 = {m: dict(v) for m, v in W.X["vg"].items()}
 GEGEN = {k for k in json.load(open(os.path.join(os.path.dirname(__file__), "..", "..", "daten", "fluegel_gegen.json"), encoding="utf-8")) if not k.startswith("_")}
+GEGEN_NAME = {k: v["name"] for k, v in json.load(open(os.path.join(os.path.dirname(__file__), "..", "..", "daten", "fluegel_gegen.json"), encoding="utf-8")).items() if not k.startswith("_")}   # Folgeauftrag zu v60
 FEST = ("Ultraorthodoxe",)   # dort gilt 161 (Rat nach Flügel) mit eigener Regel, bleibt wie es ist
 def alter(p): return 1.0 - 0.75 ** W.WAHLEN_VOR_2015[p] if p in W.WAHLEN_VOR_2015 else 1.0
 def gebunden(m, p):
@@ -48,7 +49,10 @@ def verteilen(werte):
         nf = len(D["fluegel"][m]); g = W.fl_gewicht(m); gf = g / g.sum(1, keepdims=True); w = {}
         # 173, ein Gegenflügel (letzter Flügel des Entwurfs) ändert die Verteilung auf die alten Flügel nicht. Das Mittel, an dem die
         # Nähe gemessen wird, bleibt das der alten Flügel, die alten Zellen und ihre Prüfung bleiben damit gleich
-        neu_f = nf - 1 if (W.FLUEGEL_GEGEN and m in GEGEN) else None
+        # Folgeauftrag zu v60, Punkt 2 (Berichtigung nach 173). Der Gegenflügel wird am Namen erkannt, nicht als letzter Flügel. Mit 223
+        # (Nationalliberale, als letzter Flügel angehängt) galt sonst der Flügel Nationalliberale als Gegenflügel, und der echte Gegenflügel
+        # (bei den Nationalreligiösen die Moderaten) bekam eine Hauptpartei auf der Obergrenze, Likud 1,0 statt 0,03 (test_richtung rot)
+        neu_f = next((k for k, f_ in enumerate(D["fluegel"][m]) if f_.get("name") == GEGEN_NAME.get(m)), nf - 1) if (W.FLUEGEL_GEGEN and m in GEGEN) else None
         if neu_f is not None and getattr(W, "FLUEGEL_MITTE", False) and D["fluegel"][m][neu_f]["name"] == "Mitte": neu_f -= 1
         if neu_f is not None and getattr(W, "FLUEGEL_QUELLEN", False) and m == "Säkulares Zentrum": neu_f = None   # 378, die Falken sind die rechte Seite der Säkularen, kein Gegenflügel   # 376, der Flügel Mitte ist kein Gegenflügel, die Regel bleibt beim Flügel davor wie bisher
         if neu_f is not None:
