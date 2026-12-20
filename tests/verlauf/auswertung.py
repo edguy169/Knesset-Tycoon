@@ -276,3 +276,9 @@ if _mind:
     if os.environ.get("VERLAUF_MINDERHEITEN"):
         for x in sorted(_mind, key=lambda x: (len(x[0]), x[0], x[1])): print("   Lauf", x[0], x[1], "bis", x[2], x[3], "Tage", x[4], "~", x[5])
 else: print("Minderheiten (Auskunft): keine")
+
+# Folgeauftrag zu v62 v2, Punkt 1. Zielrahmen wie die Zieltabelle der Berichte, je Wert mit dem Anteil der Läufe außerhalb, und je Lauf eine Zeile
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import zielrahmen as _zr
+print()
+_zr.ausgabe(R, LAUF, absurd={x[0] for v in _fall.values() for x in v})
