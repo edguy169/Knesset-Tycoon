@@ -4389,3 +4389,22 @@ Gemessen zu G10 (G9 mit 401 zweite Fassung und 403, s582, v797/v800, 72 Läufe).
 ## Standard G10, Stand für den Großlauf (Folgeauftrag zu Bericht v61 v2, Punkt 3 b, 20. Dezember 2026)
 
 G10 hält den Zielrahmen (Likud 33 / 31 / 29,5 / 31,5 / 31 und 31,5 / 31 / 30 / 31 / 31, Blau-Weiß 30, Haredim an der ersten Wahl ab 2019 11,6 % bei echt 11,8, 12 von 12 feste Tests grün, Absurdes ok). Damit gilt im Standard, mit den Doc-Texten der jeweiligen Einträge: 375 mit 364 und 386, 353, 378, 381, 382, 384, 385 mit dem Neuheitsbonus 2,0, 387, 388, 391, 392, 393, 396, 397, 398, 399, 400 mit 223 und der Berichtigung der Eichung (Nachtrag zu 400), 401 zweite Fassung, 402, 403, dazu der Maßstab der Achsen Sicherheit 2,67. Code kern/__init__.py (STANDARD_AN, STANDARD_WERTE, einzeln abschaltbar mit KT_OHNE, ganz mit KT_STANDARD=alt), Eichung daten/vg_fluegel_gegen.json und daten/eich_wahltag_gegen.json aus s582. Prüfung, Gesamtlauf der festen Tests auf einer sauberen Kopie ohne Schalter 12 von 12 grün (test_spiel_2015 17 von 20, Meretz 3,56 %), ein Verlauf (Lauf 0) gleich dem Lauf aus G10.
+
+## 404 Größe des Flügels Nationalliberale nach der Rechnung (Nachtrag 1 zu Folgeauftrag zu v61, Vorschlag, Frage FDV, Schalter KT_ZEHUT_FL_GROESSE, nicht im Standard)
+
+Rechnung. Größe = (Rate von Zehut aus 223 minus Zehut aus den übrigen Flügeln im Spiel) geteilt durch den Teil des Flügels, der im Spiel Zehut wählt. Raten aus den amtlichen Ergebnissen April 2019 (uebergabe/diag/echt/zehut_orte.py, 744 Orte), übrige Juden 2,42 %, Wähler nationalreligiöser Listen 9,98 % (Haredim 0,69 %, Wähler von Yisrael Beiteinu 7,76 %, nicht verwendet). Gemessen mit uebergabe/diag/zehut_rate62.py in der Woche vor dem Ereignis Listen der ersten Wahl ab 2019 (das Thema wirkt schon, Zehut ist noch nicht aufgelöst), Läufe 0, 5, 7 (Lauf 3 ohne Zehut, nicht gezählt), Mitte. Der Flügel wächst im Spiel bis 2019 von selbst (Peripherie von 2 auf etwa 8 %), deshalb wird die nötige Größe 2019 mit diesem Wachstum auf den Start zurückgerechnet.
+
+| Milieu | Rate | übrige Flügel | Teil des Flügels für Zehut | nötige Größe 2019 | Größe 2019 im Spiel / am Start | neue Startgröße |
+| --- | --- | --- | --- | --- | --- | --- |
+| Durchgang 1 (G10, s582) | | | | | | |
+| Säkulare Peripherie | 2,42 | 0,05 | 0,25 | 9,3 % | 7,9 / 2 % | 2,3 % |
+| Traditionelle | 2,42 | 0,05 | 0,064 | 37 % | 7,3 / 2 % | 10,2 % |
+| Russischsprachige | 2,42 | 0,05 | 0,23 | 10,3 % | 6,2 / 2 % | 3,3 % |
+| Nationalreligiöse | 9,98 | 0,19 | 0,43 | 22,8 % | 7,7 / 6 % | 17,8 % |
+| Durchgang 2 (s583) | | | | | | |
+| Säkulare Peripherie | 2,42 | 0,07 | 0,32 | 7,3 % | 8,3 / 2,3 % | 2,0 % |
+| Traditionelle | 2,42 | 0,05 | 0,135 | 17,6 % | 14,9 / 10,2 % | 12,0 % |
+| Russischsprachige | 2,42 | 0,07 | 0,27 | 8,8 % | 7,4 / 3,3 % | 3,9 % |
+| Nationalreligiöse | 9,98 | 0,16 | 0,49 | 19,9 % | 16,9 / 17,8 % | 21,0 % |
+
+Säkulares Zentrum bleibt bei 2 %, dort wählt der Flügel im Spiel fast nie Zehut (Teil 0,2 bis 2 %), die Rechnung hat keine Lösung. Durchgang 1 (s583), test_richtung grün, Zehut beim Ereignis Listen 1,6 bis 2,5 % im Land. Durchgang 2 (s584), test_richtung rot, Nationalreligiöse prinzipientreu Likud 32,9 vor Tkuma 28,0 (verlangt Tkuma mindestens Likud minus 2), weil die größere Gruppe des Flügels 2015 nach 403 Likud wählt. Feste Prüfung nicht gelockert. Anteilige Abgabe der übrigen Flügel wie in 223 (Durchgang 1), Traditionelle Tauben 0,077 auf 0,065 (Quelle 0,08), Kahanisten 0,107 auf 0,085 (Startwert 0,12 an Otzma geeicht), Russischsprachige säkular-liberale Mitte 0,196 auf 0,193 (Quelle 0,20), Mitte und Falken unverändert. Code kern/waehler.py (KT_ZEHUT_FL_GROESSE).
