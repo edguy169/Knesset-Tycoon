@@ -76,6 +76,16 @@ def verteilen(werte):
         if nl_f is not None:   # FDR, wie im Gegenflügel keine Bindung über dem, was die Wahlgeschichte hergibt
             for p in W.KAND[m]:
                 if p != W.ANKER.get(m): w[p][:, nl_f] = np.minimum(w[p][:, nl_f], grenzen(m, p)[1])
+        # 403 (Folgeauftrag zu v61, Punkt 2 c, Schalter KT_AN=nl_likud). Startbindung des Flügels Nationalliberale nach dem Doc. 223 sagt,
+        # der Flügel bekommt je Partei den kleinsten Wert der vorhandenen Flügel (173). Die Eichung verteilte die Bindung stattdessen nach
+        # der Nähe, und die nächste Partei von 2015 wurde Hauptpartei, in Peripherie und bei den Russischsprachigen Yisrael Beiteinu (1,0).
+        # Nach der Entscheidung Pascals zu v60 wählt der Flügel 2015 Likud (Feiglin führte bis Januar 2015 Manhigut Yehudit im Likud),
+        # der Likud ist deshalb seine Hauptpartei auf der Obergrenze, alle übrigen Parteien bekommen den kleinsten Wert der übrigen Flügel
+        nl_k = next((k for k, f_ in enumerate(D["fluegel"][m]) if f_.get("name") == "Nationalliberale"), None) if "nl_likud" in os.environ.get("KT_AN", "").split(",") else None
+        if nl_k is not None and nf > 1:
+            andere = [k for k in range(nf) if k != nl_k]
+            for p in W.KAND[m]:
+                w[p][:, nl_k] = 1.0 if p == "Likud" else w[p][:, andere].min(axis=1)
         for p in W.KAND[m]: out[(m, p)] = np.minimum(alter(p), w[p])
     return out
 FREI = [(m, p) for m in MIL if m not in FEST for p in W.KAND[m] if p != W.ANKER.get(m) and not gebunden(m, p)]
