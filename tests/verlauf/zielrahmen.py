@@ -37,12 +37,21 @@ def _grp(L):
     return "andere"
 
 
-def _otzma_ohne_2019a(r):
+def verzicht_vor(r, p, tag):
+    """Verzicht von p für die Wahl am Stichtag, aus schicksal. Das Feld verzicht am Stichtag ist leer, wenn der Stichtag nach der Wahl liegt
+    (lauf.py nimmt es nach nach_wahl, das den Verzicht zurücksetzt). Gezählt wird ein Verzicht nach der Wahl davor bis zum Stichtag."""
+    W = [w[:10] for w in r.get("wahl_ergebnisse", []) if w[:10] < tag]
+    vor = W[-2] if len(W) >= 2 else "2000-01-01"
+    return any(z[11:].startswith(p + " verzichtet") and vor < z[:10] <= tag for z in r.get("schicksal", []))
+
+
+def _otzma_ohne_2019a(r, berichtigt=False):
     """wie auswertung.py, ohne Sitz am Stichtag 2019a und nicht davor in einer anderen Partei aufgegangen"""
     t = "2019a"
     if t not in r: return False
     if any("Otzma" in k.split("+") for k in r[t].get("wahl", r[t])["listen"]) or "Otzma" in r[t].get("verzicht", []): return False
     tag = r[t].get("wahltag") or "2019-12-31"
+    if berichtigt and r[t].get("wahltag") and verzicht_vor(r, "Otzma", tag): return False
     auf = any(z[11:].startswith("Otzma ") and z[:10] <= tag and "löst sich auf" not in z and "verzichtet" not in z for z in r.get("schicksal", []))
     return not auf
 
@@ -110,6 +119,7 @@ def werte(r):
         else: x["Zehut"] = "nicht da"
         x["Zehut Stimmen"] = next((p for K, p in a.items() if "Zehut" in K.split("+")), None) if x["Zehut"] in ("Sitz", "tritt an, scheitert") else None
     x["Otzma ohne Sitz 2019a"] = _otzma_ohne_2019a(r)
+    x["Otzma ohne Sitz 2019a berichtigt"] = _otzma_ohne_2019a(r, berichtigt=True)
     x["Startblock"] = r.get("block_2015")
     x["Startwahl je Liste auf einen Sitz"] = all(abs(r.get("sitze_2015", {}).get(L, 0) - k) <= 1 for L, k in START_ECHT.items()) if "sitze_2015" in r else None
     x["Regierung ohne Likud"] = bool(r.get("ohne_likud"))
@@ -164,6 +174,7 @@ def ausgabe(R, LAUF, absurd=None, zeilen=True):
     zeile("Zehut an der ersten Wahl nach 2015", ", ".join(f"{k} {v}" for k, v in zc.most_common()) + (f", Stimmen wo angetreten Mitte {_md(zs):.2f}" if zs else ""),
           "tritt an, scheitert", [None if not x.get("Zehut") else x["Zehut"] != "tritt an, scheitert" for x in X])
     zeile("Otzma ohne Sitz 2019a", sum(x["Otzma ohne Sitz 2019a"] for x in X), "höchstens ein Viertel", [x["Otzma ohne Sitz 2019a"] for x in X])
+    zeile("Otzma ohne Sitz 2019a, Verzicht vor der Wahl als Liste gezählt", sum(x["Otzma ohne Sitz 2019a berichtigt"] for x in X), "höchstens ein Viertel", [x["Otzma ohne Sitz 2019a berichtigt"] for x in X])
     zeile("Absurdes (Läufe)", sum(x["Absurdes"] for x in X), "0", [x["Absurdes"] for x in X])
     bl = [x["Startblock"] for x in X if x["Startblock"] is not None]
     zeile("Startwahl Block", dict(sorted(collections.Counter(bl).items())), "60 bis 62", [None if x["Startblock"] is None else not 60 <= x["Startblock"] <= 62 for x in X])
