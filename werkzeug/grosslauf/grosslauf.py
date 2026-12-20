@@ -28,7 +28,10 @@ def main():
     if not os.path.exists(lauf_py):
         print("Spiel nicht gefunden:", lauf_py); sys.exit(1)
 
-    env = dict(os.environ, PYTHONHASHSEED="0", PYTHONUTF8="1", PYTHONIOENCODING="utf-8", VERLAUF_ORDNER=laeufe)
+    # Jeder Lauf rechnet mit einem Kern. Sonst startet numpy in jedem der Prozesse eigene Rechenfäden, die sich gegenseitig
+    # ausbremsen (Großlauf 3, 20. Dezember 2026, ein Lauf unter Last 229 s statt 71 s). Ergebnis geprüft gleich (Lauf 0)
+    env = dict(os.environ, PYTHONHASHSEED="0", PYTHONUTF8="1", PYTHONIOENCODING="utf-8", VERLAUF_ORDNER=laeufe,
+               OMP_NUM_THREADS="1", OPENBLAS_NUM_THREADS="1", MKL_NUM_THREADS="1", NUMEXPR_NUM_THREADS="1")
     offen = [i for i in range(start, start + n) if not os.path.exists(os.path.join(laeufe, f"{i}.json"))]
     if len(offen) < n: print(f"{n - len(offen)} Läufe liegen schon vor, es fehlen {len(offen)}")
     print(f"{len(offen)} Läufe mit {k} Prozessen gleichzeitig, Ergebnisse in {aus}", flush=True)
