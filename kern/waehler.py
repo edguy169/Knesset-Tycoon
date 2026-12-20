@@ -184,6 +184,9 @@ ZEHUT_FL = "zehut_fluegel" in (os.environ.get("KT_AN") or "").split(",")   # gem
 # Werte“). Mit −60 bis −20 wählen diese Wähler 2015 Likud, bei den kompromisslosen Nationalreligiösen liegt der Likud dann vor Otzma
 ZEHUT_FL_NR = "zehut_fl_nr" in (os.environ.get("KT_AN") or "").split(",")
 ZEHUT_FL_ANTEIL = {"Säkulares Zentrum": 0.02, "Säkulare Peripherie": 0.02, "Traditionelle": 0.02, "Russischsprachige": 0.02, "Nationalreligiöse": 0.06}
+# 404 (Nachtrag 1 zu Folgeauftrag zu v61, Punkt a, Größe des Flügels nach der Rechnung, Werte aus der Messung). KT_ZEHUT_FL_GROESSE als
+# JSON {Milieu: Anteil} ersetzt die Größen, die übrigen Flügel geben wie in 223 anteilig ab
+if os.environ.get("KT_ZEHUT_FL_GROESSE"): ZEHUT_FL_ANTEIL.update(json.loads(os.environ["KT_ZEHUT_FL_GROESSE"]))
 if ZEHUT_FL:
     import copy as _cp2
     for _m, _x in ZEHUT_FL_ANTEIL.items():
