@@ -4414,3 +4414,21 @@ Gemessen zu 404 (je 36 Läufe, mit 403, eigene Eichung). Durchgang 1 (s583, v802
 Gemessen zu Frage FDT (Bonus für das Amt zwischen den Wahlen 0 nach dem alten Doc-Text, Eintrag 33 offen, KT_AMT_ZWISCHEN=0 auf G10, v798, 36 Läufe). Likud in den Umfragen 2016 bis 2018 je Halbjahr 24,8 bis 26,7 Sitze (G10 28,2 bis 30,6, echt im Mittel 25,7), an den Wahlen 33,5 / 29 / 30,5 / 31 / 31, Blau-Weiß 31, zwei größte 61,5 / 58,5 / 57, Yesh Atid 2016 bis 2018 14,6 bis 15,8, Gantz erste Umfrage 13, Höchstwert allein 29, Regierung ohne Likud 7 von 36, Absurdes ok.
 
 Gemessen, Neuheitsbonus in allen Milieus (EI, KT_AN=neuheit_breit auf G10, v799, 36 Läufe). Gantz erste Umfrage 33, Höchstwert allein 50, Likud 23,9 / 18,2 / 24,1 / 28 / 28,9, Regierung ohne Likud 12 von 36. Bestätigt EI aus.
+
+## Entscheidungen Pascal zu Bericht v62 (Folgeauftrag Opus zu Bericht v62 v2, 20. Dezember 2026)
+
+| Frage | Entscheidung |
+| --- | --- |
+| Stand für den Großlauf | ja, G10 bleibt Standard |
+| FDT | Bonus für das Amt zwischen den Wahlen 0 nach dem Doc, erst in der Runde nach dem Großlauf, zusammen mit 170 und 196 |
+| FDU | Flügel Nationalliberale bleibt wie im Standard (223, 400, 403), 404 bleibt aus. Zehut nicht über die Regel zum Antreten (393 bleibt), sondern prüfen, ob das Thema der Partei (Cannabis) bis zum Ereignis Listen wirken kann |
+
+## 405 Auswertung mit Zielrahmen je Wert und je Lauf (Folgeauftrag zu v62 v2, Punkt 1, nur Auswertung, keine Regel)
+
+tests/verlauf/zielrahmen.py, am Ende von tests/verlauf/auswertung.py aufgerufen, einzeln mit python tests/verlauf/zielrahmen.py ORDNER. Gibt die Werte der Zieltabelle der Berichte aus (Likud an den Tagen und nach Reihenfolge, unter 12, zwei größte, Blau-Weiß, Haredim als Stimmen, Traditionelle, Gantz, Yesh Atid je Halbjahr, Zehut, Otzma, Absurdes, Startwahl, Regierung ohne Likud, Liste Gantz mit Yesh Atid), je Wert den Anteil der Läufe außerhalb des Rahmens und je Lauf eine Zeile mit der Zahl der Werte außerhalb. Die Rechnung folgt den Werkzeugen, mit denen die Zieltabelle bisher gemessen wurde. Probe auf den 72 Läufen von G10 (v797, v800), alle Werte gleich Bericht v62 (Likud je Satz 33 / 31 / 29,5 / 31,5 / 31 und 31,5 / 31 / 30 / 31 / 31, unter 12 4, zwei größte 56,5 / 55 / 51,5, Blau-Weiß 30, Haredim 11,64 / 11,72 / 11,61, Traditionelle 53,7 / 16,9, Gantz 11 / 24,5, Zehut Auflösung 54, Sitz 6, scheitert 10, Otzma 11 und 16, Regierung ohne Likud 7, Liste Gantz mit Yesh Atid 42 von 68).
+
+Berichtigung der Messung Otzma ohne Sitz. Das Feld verzicht am Stichtag 2019a ist leer, wenn der Stichtag nach der Wahl liegt (lauf.py nimmt es nach nach_wahl, das den Verzicht zurücksetzt). Ein Verzicht gegen Zusage zählt nach auswertung.py wie eine gemeinsame Liste, wurde so aber als ohne Sitz gezählt. Neue Zeile daneben mit dem Verzicht aus schicksal (nach der Wahl davor bis zum Stichtag). G10 alt 27, berichtigt 18 von 72. Großlauf 3 128, berichtigt 83 von 300. Die alte Zeile bleibt zum Vergleich.
+
+## Großlauf 3 ausgewertet (Folgeauftrag zu v62 v2, Punkt 2, Bericht v63)
+
+300 Läufe auf fable 3ca92ba, Pascals Rechner (Windows, Python 3.14.6). Die Läufe 0 bis 35 und 100 bis 135 sind nicht gleich G10 (gleich 1 von 36 und 2 von 36). Gleicher Stand, ein Lauf hier mit Python 3.14.6 (Linux) ist gleich G10, also liegt der Unterschied am Rechner, nicht am Stand. Die Läufe gehen an zufälligen Tagen auseinander (erste Umfrage April 2015 bis Ende 2026). Statistisch gleich (Teil 72 gegen G10 in der Zieltabelle von Bericht v63). Ausreißer aus dem Großlauf lassen sich hier deshalb nicht nachrechnen. Ergebnisse, Zuordnung zu den Ursachen und Wege in Bericht v63.
