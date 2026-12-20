@@ -307,6 +307,7 @@ def _nach_wahl(s, anteile):
     # sind (AMT_BETA, 1,0), sonst kippt die Startwahl (Kulanu führt das zweite Lager) und Meretz fällt in test_richtung unter die Hürde
     if s.wahlen_gezaehlt == 1 and AMT_BETA_NACH is not None: waehler.AMT_BETA = AMT_BETA_NACH
 
+ZEHUT_ABSP_LOG = []   # 400, nur Messung, Milieu und Bindung von Zehut im Flügel Nationalliberale je Anteil
 def _zehut(s):
     """v338 (Lücke 82) Zehut ist zum Start schon gegründet, tritt 2015 nicht an und kommt danach ins Wählermodell (Bindung 0, Ü)."""
     import sys as _sy
@@ -322,6 +323,21 @@ def _zehut(s):
         for _m in waehler.ZEHUT_FL_ANTEIL:
             _nf = len(waehler.M.D["fluegel"][_m]); _w = [[0.0] * (_nf - 1) + [_x] for _ in waehler.ANT]
             waehler.fl_setzen(_m, "Zehut", _w)
+    # 400 (Entscheidung Pascal, Folgeauftrag zu v60, Punkt 2, Anwendung der Regel Parteiidentifikation neuer Parteien, Abspaltung,
+    # Schalter KT_AN=zehut_abspaltung, nur mit 223). Zehut gilt zum Start als Abspaltung vom Likud für den Flügel Nationalliberale. In den
+    # Gruppen dieses Flügels wandert die Hälfte der Bindung an den Likud zu Zehut, der Likud behält die andere Hälfte. 2015 tritt Zehut
+    # nicht an, der Flügel wählt Likud, ab der Startwahl hängt er halb an Zehut. In allen übrigen Gruppen bleibt Zehut bei 0. Vorbild
+    # Feiglin, bis Januar 2015 mit seiner Gruppe Manhigut Yehudit im Likud, danach Gründer von Zehut
+    if "zehut_abspaltung" in (_osz.environ.get("KT_AN") or "").split(",") and getattr(waehler, "ZEHUT_FL", False):
+        import numpy as _npz
+        for _m in waehler.ZEHUT_FL_ANTEIL:
+            _fl = waehler.M.D["fluegel"][_m]; _i = next((k for k, f in enumerate(_fl) if f.get("name") == "Nationalliberale"), None)
+            if _i is None or (_m, "Likud") not in waehler.PAARE: continue
+            _wl = _npz.array(waehler.fl_werte(_m, "Likud"), float)
+            if not _wl[:, _i].any(): continue
+            _wz = _npz.zeros_like(_wl); _wz[:, _i] = 0.5 * _wl[:, _i]; _wl[:, _i] = 0.5 * _wl[:, _i]
+            waehler.fl_setzen(_m, "Likud", _wl); waehler.fl_setzen(_m, "Zehut", _wz)
+            ZEHUT_ABSP_LOG.append((_m, [round(float(x), 3) for x in _wz[:, _i]]))
     q = politiker.chef(s, "Zehut")
     import kern.modell as _MM
     if q: _MM.KANDIDATEN["Zehut"] = (q["name"], q["bek"], q["bel"], q["milieu"])

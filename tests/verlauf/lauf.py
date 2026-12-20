@@ -424,6 +424,7 @@ def main(sw):
         res["huerde_liste_log"] = getattr(s, "huerde_liste_log", [])   # 393, nur Messung
         res["verzicht_runde_log"] = getattr(s, "verzicht_runde_log", [])   # 397, nur Messung
     except Exception as _e: res["verzicht_alt_log"] = repr(_e)[:100]
+    res["zehut_absp"] = list(getattr(spiel, "ZEHUT_ABSP_LOG", []))   # 400, nur Messung
     res["vorsitz_spur"] = getattr(s, "vorsitz_spur", [])   # FBU, nur mit KT_SPUR_VORSITZ
     _np = {}
     for d_, sz in s.umfragen:
