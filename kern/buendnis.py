@@ -326,9 +326,11 @@ def verzicht_oder_aufloesung(s, Valle, listen):
             # (gemessen Ende 2018 geht etwa die Hälfte der Wähler zum größten Nachbarn, Hatnua zu Awoda 58 %, Tkuma zum Jüdischen
             # Heim 49 %). Dagegen stehen die sicheren Plätze nach der Stärke der verzichtenden Partei und das zugesagte Amt
             if p not in _zuw:
-                alt_asc = W.PARTEI_ASC.get(p, 0.0); W.PARTEI_ASC[p] = AUS
+                alt_asc = W.PARTEI_ASC.get(p, 0.0); W.PARTEI_ASC[p] = AUS; _na_ = p not in W.AUS_PARTEIEN; W.AUS_PARTEIEN.add(p)   # aus_ueberall, Folgeauftrag zu v60
                 try: V1_ = LE_.partei_anteile(s)
-                finally: W.PARTEI_ASC[p] = alt_asc
+                finally:
+                    W.PARTEI_ASC[p] = alt_asc
+                    if _na_: W.AUS_PARTEIEN.discard(p)
                 _zuw[p] = {x: V1_.get(x, 0.0) - Valle.get(x, 0.0) for x in Valle}
             v_q = (_zuw[p].get(q, 0.0) - Valle.get(p, 0.0)) * 1.2 * 5 * B.tg(q, 2) \
                 - 20 * (B.chance_reg((q, p)) if B.BLOCKCHANCE else B.pregier((q, p))) * B.tg(q, 1) + s.verdeckt_paar[k_]

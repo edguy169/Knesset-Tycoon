@@ -277,9 +277,11 @@ def ereignis_listen(s):
             def _zuw_fn(p_, _zc=_zc):
                 if p_ not in _zc:
                     from . import buendnis as _bu
-                    alt_ = W.PARTEI_ASC.get(p_, 0.0); W.PARTEI_ASC[p_] = _bu.AUS
+                    alt_ = W.PARTEI_ASC.get(p_, 0.0); W.PARTEI_ASC[p_] = _bu.AUS; _na_ = p_ not in W.AUS_PARTEIEN; W.AUS_PARTEIEN.add(p_)   # aus_ueberall, Folgeauftrag zu v60
                     try: V1_ = partei_anteile(s)
-                    finally: W.PARTEI_ASC[p_] = alt_
+                    finally:
+                        W.PARTEI_ASC[p_] = alt_
+                        if _na_: W.AUS_PARTEIEN.discard(p_)
                     _zc[p_] = {x: V1_.get(x, 0.0) - Valle.get(x, 0.0) for x in Valle}
                 return _zc[p_]
             B.ZUWACHS_FN[0] = _zuw_fn
