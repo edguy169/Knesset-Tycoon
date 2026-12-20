@@ -4326,3 +4326,13 @@ Kein neuer Doc-Text. Regel im Abschnitt Parteiidentifikation (1 minus 0,75 hoch 
 Gemessen. G7 mit 396, 397 und 398, eigene Eichung s572, v788, 36 Läufe, gegen G7 mit 396 und 397 (v786). Startwahl ok (Block 60 bis 62, jede Liste auf einen Sitz in 36 von 36), test_richtung grün. Yesh Atid in den Umfragen vor der Gründung der Partei Gantz 10, kurz vor dem Ereignis Listen 9 Sitze (v786 11,5 und 11). Gantz erste Umfrage allein 11 (Anker 12 bis 15), Höchstwert allein im ersten halben Jahr 26 (v786 und G7 31, Anker 19 bis 24). Liste Gantz mit Yesh Atid an der Wahl 26 von 36 (72 %, G7 69 %), Sitze 30, ohne Yesh Atid 23. Blau-Weiß 30. Likud 34,5 / 32 / 32,5 / 32,5 / 33, unter 12 1. Zwei größte 64 / 53 / 51,5. Haredim 13 / 13 / 14 / 14 / 14. Absurdes ok. Hält den Zielrahmen, kommt in G8.
 
 Code. kern/waehler.py WAHLEN_VOR_2015.
+
+## 399 Partei mit eigenem Rabbiner bindet sich bei Listen wie eine Partei mit Rat (Vorschlag zu Frage FDN, Folgeauftrag zu v59, Punkt 2, Schalter KT_AN=rabbiner_liste, Ergänzung zu 212, nicht im Standard)
+
+Abschnitt Religiöse Parteien, Partei mit Rat, Listen (212). Anfügen „Das gilt auch für eine Partei, deren Politiker einen eigenen Rabbiner hat. Sie geht eine Liste nur mit einer Partei mit Rat oder mit Rabbiner ein.“
+
+Warum. Mit 396 und 397 wählt die Hauptströmung der Ultraorthodoxen zu 94 bis 96 % Shas und UTJ, außer wenn Yachad auf einer Liste mit Kulanu, dem Jüdischen Heim oder Otzma steht. Dann nimmt Yachad über seinen Rabbiner 15 % der Ultraorthodoxen auf diese Liste mit (yachad_probe.py, G7 mit 396 und 397). An der ersten Wahl ab 2019 stand Yachad so in G8 in 23 von 72 Läufen auf einer Liste ohne Rat. Echt lehnte Rabbi Mazuz im Februar 2019 die Liste mit Jüdischem Heim und Tkuma ab (Wikipedia Yachad), Yachad zog zurück und warb für UTJ.
+
+Gemessen. G7 mit 396, 397 und 399 (s573, Eichung aus s570, die Startwahl bleibt gleich), v789, 36 Läufe. Yachad an der ersten Wahl ab 2019 auf einer Liste mit Shas oder UTJ 16, Auflösung 12, tritt an und scheitert 5, nie mit einer Partei ohne Rat. Haredim an den Tagen 14 / 14 / 15 / 14 / 15, nach Reihenfolge 14,5 / 14 / 15 / 15 / 15, Stimmen der Haredim 2019a 11,7 % (echt April 2019 11,8 %, Shas 5,99 und UTJ 5,78 %). Likud 35 / 31 / 31 / 31 / 31, unter 12 1, Blau-Weiß 26, zwei größte 63 / 60 / 57, Otzma ohne Sitz 16, Absurdes ok.
+
+Code. kern/vt/block3.py RABBINER_LISTE in rat_konflikt.
