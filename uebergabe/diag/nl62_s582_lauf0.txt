@@ -1,0 +1,106 @@
+Zehut im Land {'alles an': np.float64(0.9), 'ohne Bindung': np.float64(1.08), 'ohne Wirksamkeit': np.float64(1.23), 'ohne Kerninteressen': np.float64(0.93), 'ohne Kandidaten': np.float64(1.01), 'ohne Bindung, Wirksamkeit, Kerninteressen': np.float64(1.89)} Wirksamkeit {'Zehut': -0.37, 'YB': -0.01, 'Likud': -0.0, 'JH': -0.0, 'YA': -0.0}
+Säkulares Zentrum prag | Bindung {'Zehut': 50.0, 'YB': 0.0, 'Likud': 50.0, 'YA': 0.1}
+      alles an                                   {'Zehut': 18, 'YB': 0, 'Likud': 43, 'JH': 0, 'YA': 13}
+      ohne Bindung                               {'Zehut': 14, 'YB': 0, 'Likud': 34, 'JH': 1, 'YA': 19}
+      ohne Wirksamkeit                           {'Zehut': 24, 'YB': 0, 'Likud': 40, 'JH': 0, 'YA': 12}
+      ohne Kerninteressen                        {'Zehut': 17, 'YB': 0, 'Likud': 56, 'JH': 1, 'YA': 8}
+      ohne Kandidaten                            {'Zehut': 24, 'YB': 0, 'Likud': 38, 'JH': 0, 'YA': 13}
+      ohne Bindung, Wirksamkeit, Kerninteressen  {'Zehut': 20, 'YB': 0, 'Likud': 44, 'JH': 1, 'YA': 12}
+Säkulares Zentrum prinz | Bindung {'Zehut': 37.5, 'YB': 0.0, 'Likud': 37.5, 'YA': 0.0}
+      alles an                                   {'Zehut': 0, 'YB': 0, 'Likud': 0, 'JH': 0, 'YA': 100}
+      ohne Bindung                               {'Zehut': 0, 'YB': 0, 'Likud': 0, 'JH': 0, 'YA': 100}
+      ohne Wirksamkeit                           {'Zehut': 0, 'YB': 0, 'Likud': 0, 'JH': 0, 'YA': 100}
+      ohne Kerninteressen                        {'Zehut': 0, 'YB': 0, 'Likud': 0, 'JH': 0, 'YA': 100}
+      ohne Kandidaten                            {'Zehut': 0, 'YB': 0, 'Likud': 0, 'JH': 0, 'YA': 100}
+      ohne Bindung, Wirksamkeit, Kerninteressen  {'Zehut': 0, 'YB': 0, 'Likud': 0, 'JH': 0, 'YA': 100}
+Säkulares Zentrum kompr | Bindung {'Zehut': 50.0, 'YB': 0.0, 'Likud': 50.0, 'YA': 0.0}
+      alles an                                   {'Zehut': 0, 'YB': 0, 'Likud': 0, 'JH': 0, 'YA': 0}
+      ohne Bindung                               {'Zehut': 0, 'YB': 0, 'Likud': 0, 'JH': 0, 'YA': 0}
+      ohne Wirksamkeit                           {'Zehut': 0, 'YB': 0, 'Likud': 0, 'JH': 0, 'YA': 0}
+      ohne Kerninteressen                        {'Zehut': 0, 'YB': 0, 'Likud': 0, 'JH': 0, 'YA': 0}
+      ohne Kandidaten                            {'Zehut': 0, 'YB': 0, 'Likud': 0, 'JH': 0, 'YA': 0}
+      ohne Bindung, Wirksamkeit, Kerninteressen  {'Zehut': 0, 'YB': 0, 'Likud': 0, 'JH': 0, 'YA': 0}
+Säkulare Peripherie prag | Bindung {'Zehut': 50.0, 'YB': 0.0, 'Likud': 50.0, 'JH': 12.9, 'YA': 0.0}
+      alles an                                   {'Zehut': 22, 'YB': 26, 'Likud': 19, 'JH': 16, 'YA': 2}
+      ohne Bindung                               {'Zehut': 15, 'YB': 34, 'Likud': 13, 'JH': 18, 'YA': 3}
+      ohne Wirksamkeit                           {'Zehut': 28, 'YB': 24, 'Likud': 17, 'JH': 15, 'YA': 2}
+      ohne Kerninteressen                        {'Zehut': 27, 'YB': 24, 'Likud': 18, 'JH': 15, 'YA': 2}
+      ohne Kandidaten                            {'Zehut': 25, 'YB': 31, 'Likud': 16, 'JH': 14, 'YA': 2}
+      ohne Bindung, Wirksamkeit, Kerninteressen  {'Zehut': 26, 'YB': 29, 'Likud': 11, 'JH': 15, 'YA': 3}
+Säkulare Peripherie prinz | Bindung {'Zehut': 50.0, 'YB': 0.0, 'Likud': 50.0, 'JH': 0.0, 'YA': 0.0}
+      alles an                                   {'Zehut': 76, 'YB': 20, 'Likud': 4, 'JH': 0, 'YA': 0}
+      ohne Bindung                               {'Zehut': 25, 'YB': 73, 'Likud': 1, 'JH': 0, 'YA': 0}
+      ohne Wirksamkeit                           {'Zehut': 88, 'YB': 10, 'Likud': 2, 'JH': 0, 'YA': 0}
+      ohne Kerninteressen                        {'Zehut': 87, 'YB': 11, 'Likud': 2, 'JH': 0, 'YA': 0}
+      ohne Kandidaten                            {'Zehut': 76, 'YB': 21, 'Likud': 3, 'JH': 0, 'YA': 0}
+      ohne Bindung, Wirksamkeit, Kerninteressen  {'Zehut': 63, 'YB': 36, 'Likud': 1, 'JH': 0, 'YA': 0}
+Säkulare Peripherie kompr | Bindung {'Zehut': 37.5, 'YB': 0.0, 'Likud': 37.5, 'JH': 0.0, 'YA': 0.0}
+      alles an                                   {'Zehut': 88, 'YB': 12, 'Likud': 0, 'JH': 0, 'YA': 0}
+      ohne Bindung                               {'Zehut': 33, 'YB': 67, 'Likud': 0, 'JH': 0, 'YA': 0}
+      ohne Wirksamkeit                           {'Zehut': 95, 'YB': 5, 'Likud': 0, 'JH': 0, 'YA': 0}
+      ohne Kerninteressen                        {'Zehut': 95, 'YB': 5, 'Likud': 0, 'JH': 0, 'YA': 0}
+      ohne Kandidaten                            {'Zehut': 87, 'YB': 13, 'Likud': 0, 'JH': 0, 'YA': 0}
+      ohne Bindung, Wirksamkeit, Kerninteressen  {'Zehut': 78, 'YB': 22, 'Likud': 0, 'JH': 0, 'YA': 0}
+Traditionelle prag | Bindung {'Zehut': 46.7, 'YB': 14.9, 'Likud': 46.7, 'JH': 6.4, 'YA': 0.0}
+      alles an                                   {'Zehut': 22, 'YB': 24, 'Likud': 32, 'JH': 11, 'YA': 1}
+      ohne Bindung                               {'Zehut': 17, 'YB': 28, 'Likud': 25, 'JH': 14, 'YA': 2}
+      ohne Wirksamkeit                           {'Zehut': 28, 'YB': 22, 'Likud': 29, 'JH': 10, 'YA': 1}
+      ohne Kerninteressen                        {'Zehut': 27, 'YB': 22, 'Likud': 30, 'JH': 10, 'YA': 1}
+      ohne Kandidaten                            {'Zehut': 24, 'YB': 36, 'Likud': 20, 'JH': 9, 'YA': 1}
+      ohne Bindung, Wirksamkeit, Kerninteressen  {'Zehut': 28, 'YB': 24, 'Likud': 21, 'JH': 12, 'YA': 2}
+Traditionelle prinz | Bindung {'Zehut': 0.0, 'YB': 25.0, 'Likud': 0.0, 'JH': 0.0, 'YA': 0.0}
+      alles an                                   {'Zehut': 13, 'YB': 86, 'Likud': 1, 'JH': 0, 'YA': 0}
+      ohne Bindung                               {'Zehut': 32, 'YB': 64, 'Likud': 4, 'JH': 0, 'YA': 0}
+      ohne Wirksamkeit                           {'Zehut': 26, 'YB': 72, 'Likud': 1, 'JH': 0, 'YA': 0}
+      ohne Kerninteressen                        {'Zehut': 24, 'YB': 75, 'Likud': 1, 'JH': 0, 'YA': 0}
+      ohne Kandidaten                            {'Zehut': 9, 'YB': 90, 'Likud': 0, 'JH': 0, 'YA': 0}
+      ohne Bindung, Wirksamkeit, Kerninteressen  {'Zehut': 71, 'YB': 28, 'Likud': 2, 'JH': 0, 'YA': 0}
+Traditionelle kompr | Bindung {'Zehut': 0.0, 'YB': 25.0, 'Likud': 0.0, 'JH': 0.0, 'YA': 0.0}
+      alles an                                   {'Zehut': 10, 'YB': 90, 'Likud': 0, 'JH': 0, 'YA': 0}
+      ohne Bindung                               {'Zehut': 39, 'YB': 61, 'Likud': 0, 'JH': 0, 'YA': 0}
+      ohne Wirksamkeit                           {'Zehut': 24, 'YB': 76, 'Likud': 0, 'JH': 0, 'YA': 0}
+      ohne Kerninteressen                        {'Zehut': 21, 'YB': 79, 'Likud': 0, 'JH': 0, 'YA': 0}
+      ohne Kandidaten                            {'Zehut': 8, 'YB': 92, 'Likud': 0, 'JH': 0, 'YA': 0}
+      ohne Bindung, Wirksamkeit, Kerninteressen  {'Zehut': 82, 'YB': 18, 'Likud': 0, 'JH': 0, 'YA': 0}
+Russischsprachige prag | Bindung {'Zehut': 50.0, 'YB': 1.1, 'Likud': 50.0, 'JH': 2.2, 'YA': 11.4}
+      alles an                                   {'Zehut': 15, 'YB': 14, 'Likud': 56, 'JH': 6, 'YA': 1}
+      ohne Bindung                               {'Zehut': 12, 'YB': 21, 'Likud': 45, 'JH': 8, 'YA': 2}
+      ohne Wirksamkeit                           {'Zehut': 20, 'YB': 13, 'Likud': 52, 'JH': 5, 'YA': 1}
+      ohne Kerninteressen                        {'Zehut': 15, 'YB': 9, 'Likud': 58, 'JH': 6, 'YA': 1}
+      ohne Kandidaten                            {'Zehut': 19, 'YB': 22, 'Likud': 44, 'JH': 5, 'YA': 2}
+      ohne Bindung, Wirksamkeit, Kerninteressen  {'Zehut': 17, 'YB': 13, 'Likud': 45, 'JH': 9, 'YA': 1}
+Russischsprachige prinz | Bindung {'Zehut': 50.0, 'YB': 0.3, 'Likud': 50.0, 'JH': 0.1, 'YA': 10.9}
+      alles an                                   {'Zehut': 38, 'YB': 6, 'Likud': 55, 'JH': 1, 'YA': 0}
+      ohne Bindung                               {'Zehut': 21, 'YB': 39, 'Likud': 31, 'JH': 7, 'YA': 0}
+      ohne Wirksamkeit                           {'Zehut': 60, 'YB': 4, 'Likud': 35, 'JH': 1, 'YA': 0}
+      ohne Kerninteressen                        {'Zehut': 39, 'YB': 2, 'Likud': 57, 'JH': 2, 'YA': 0}
+      ohne Kandidaten                            {'Zehut': 49, 'YB': 11, 'Likud': 39, 'JH': 1, 'YA': 0}
+      ohne Bindung, Wirksamkeit, Kerninteressen  {'Zehut': 49, 'YB': 12, 'Likud': 28, 'JH': 8, 'YA': 0}
+Russischsprachige kompr | Bindung {'Zehut': 37.5, 'YB': 0.0, 'Likud': 37.5, 'JH': 25.0, 'YA': 10.9}
+      alles an                                   {'Zehut': 94, 'YB': 0, 'Likud': 0, 'JH': 6, 'YA': 0}
+      ohne Bindung                               {'Zehut': 87, 'YB': 0, 'Likud': 0, 'JH': 13, 'YA': 0}
+      ohne Wirksamkeit                           {'Zehut': 98, 'YB': 0, 'Likud': 0, 'JH': 2, 'YA': 0}
+      ohne Kerninteressen                        {'Zehut': 91, 'YB': 0, 'Likud': 0, 'JH': 9, 'YA': 0}
+      ohne Kandidaten                            {'Zehut': 95, 'YB': 0, 'Likud': 0, 'JH': 5, 'YA': 0}
+      ohne Bindung, Wirksamkeit, Kerninteressen  {'Zehut': 93, 'YB': 0, 'Likud': 0, 'JH': 7, 'YA': 0}
+Nationalreligiöse prag | Bindung {'Zehut': 50.0, 'YB': 4.7, 'Likud': 50.0, 'JH': 5.0}
+      alles an                                   {'Zehut': 21, 'YB': 12, 'Likud': 48, 'JH': 4, 'YA': 0}
+      ohne Bindung                               {'Zehut': 17, 'YB': 16, 'Likud': 39, 'JH': 6, 'YA': 1}
+      ohne Wirksamkeit                           {'Zehut': 27, 'YB': 10, 'Likud': 43, 'JH': 4, 'YA': 0}
+      ohne Kerninteressen                        {'Zehut': 18, 'YB': 14, 'Likud': 48, 'JH': 4, 'YA': 1}
+      ohne Kandidaten                            {'Zehut': 24, 'YB': 17, 'Likud': 41, 'JH': 4, 'YA': 0}
+      ohne Bindung, Wirksamkeit, Kerninteressen  {'Zehut': 19, 'YB': 17, 'Likud': 35, 'JH': 5, 'YA': 1}
+Nationalreligiöse prinz | Bindung {'Zehut': 50.0, 'YB': 0.2, 'Likud': 50.0, 'JH': 0.1}
+      alles an                                   {'Zehut': 64, 'YB': 3, 'Likud': 33, 'JH': 0, 'YA': 0}
+      ohne Bindung                               {'Zehut': 49, 'YB': 25, 'Likud': 25, 'JH': 0, 'YA': 0}
+      ohne Wirksamkeit                           {'Zehut': 81, 'YB': 2, 'Likud': 17, 'JH': 0, 'YA': 0}
+      ohne Kerninteressen                        {'Zehut': 54, 'YB': 5, 'Likud': 41, 'JH': 0, 'YA': 0}
+      ohne Kandidaten                            {'Zehut': 70, 'YB': 4, 'Likud': 26, 'JH': 0, 'YA': 0}
+      ohne Bindung, Wirksamkeit, Kerninteressen  {'Zehut': 57, 'YB': 25, 'Likud': 17, 'JH': 0, 'YA': 0}
+Nationalreligiöse kompr | Bindung {'Zehut': 37.5, 'YB': 25.0, 'Likud': 37.5, 'JH': 0.0}
+      alles an                                   {'Zehut': 87, 'YB': 13, 'Likud': 0, 'JH': 0, 'YA': 0}
+      ohne Bindung                               {'Zehut': 73, 'YB': 27, 'Likud': 0, 'JH': 0, 'YA': 0}
+      ohne Wirksamkeit                           {'Zehut': 95, 'YB': 5, 'Likud': 0, 'JH': 0, 'YA': 0}
+      ohne Kerninteressen                        {'Zehut': 73, 'YB': 27, 'Likud': 0, 'JH': 0, 'YA': 0}
+      ohne Kandidaten                            {'Zehut': 85, 'YB': 15, 'Likud': 0, 'JH': 0, 'YA': 0}
+      ohne Bindung, Wirksamkeit, Kerninteressen  {'Zehut': 77, 'YB': 23, 'Likud': 0, 'JH': 0, 'YA': 0}
