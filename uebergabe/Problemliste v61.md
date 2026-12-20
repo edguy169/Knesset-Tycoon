@@ -1,6 +1,6 @@
 # Problemliste v61 (20. Dezember 2026, Folgeauftrag zu Bericht v60, Fortschreibung von v60)
 
-Stand Bericht v61. Standard unverändert. Gesamtlauf G9 (G8 mit 399, 400 Zehut mit Berichtigung der Eichung, 402 Auflösung und Verzicht, s578, v792/v793), 12 von 12 feste Tests grün, Likud im Rahmen, Blau-Weiß 26 und Haredim bei den Stimmen an der 2. und 3. Wahl nicht. Neu hinter Schaltern 401 (FDP, zwei Fassungen) und FDR. Neue Punkte 190 bis 195.
+Stand Bericht v61. Standard unverändert. Gesamtlauf G9 (G8 mit 399, 400 Zehut mit Berichtigung der Eichung, 402 Auflösung und Verzicht, s578, v792/v793), 12 von 12 feste Tests grün, Likud im Rahmen, Blau-Weiß 26 und Haredim bei den Stimmen an der 2. und 3. Wahl nicht. Neu hinter Schaltern 401 (FDP, zwei Fassungen) und FDR (ohne Gewinn, aus). Neue Punkte 190 bis 195.
 
 Vorher Problemliste v60.
 
@@ -257,7 +257,7 @@ Stand Bericht v39 (Nachtrag 1 zu v37, nur Auswertung und Doc). Davor Stand Beric
 | 167 | test_richtung prüft bei Gleichstand dieselbe Partei als äußerste und gemäßigtste | mit 383 Traditionelle Radikale Rechte, Jüdisches Heim und Yachad beide +50 | Prüfung muss bestehbar sein | Frage FDB, Test unverändert |
 | 168 | Sozialer Flügel der Traditionellen wählt Shas statt Likud | Likud 27, Shas 39 % (Gesamtlauf), Abstand bei Sicherheit trägt mehr als bei Wirtschaft | ärmere traditionelle Mizrachim Likud | hängt an 383 |
 | 169 | Blau-Weiß bleibt klein | 21 Sitze im Gesamtlauf, Traditionelle 16 % | 35, Traditionelle 22 bis 39 % | offen, nicht Religion (379) |
-| 170 | Gantz allein steigt im ersten halben Jahr über den Anker | G9 Höchstwert Mitte 27, über 24 in 40 von 69, erste Umfrage 11. Mit 401 (erste Fassung, v794) 18,5, über 24 in 5 von 36 | 19 bis 24 | Ursache ist der Sprung des Bonus für das Amt, wenn Gantz die Arbeitspartei überholt (370). Frage FDP |
+| 170 | Gantz allein steigt im ersten halben Jahr über den Anker | G9 Höchstwert Mitte 27, über 24 in 40 von 69, erste Umfrage 11. Mit 401 erste Fassung 18,5 (über 24 in 5 von 36), zweite Fassung 21 (13 von 35) | 19 bis 24 | Ursache ist der Sprung des Bonus für das Amt, wenn Gantz die Arbeitspartei überholt (370). Frage FDP, zweite Fassung |
 | 171 | Erste Regierung 2015 im Gesamtlauf meist Einheitsregierung | test_spiel_2015 rot auf G1, Likud mit ZU und Kulanu 8 von 20, echte Koalition 7 | Likud, Kulanu, Jüdisches Heim, Shas, UTJ | Ursache Ärger der Likudwähler aus dem Säkularen Zentrum (378), mit 387 16 von 20, volle Läufe 52 von 72, Frage FDC |
 | 172 | Duell zu klein | G5 zwei größte an der 1. / 2. / 3. Wahl ab 2019 60 / 53 / 51 (an den Tagen 59,5 / 55 / 51 / 49,5 / 49,5), G6 65,5 / 57 / 53 | 70 / 65 / 69 | mit 392 näher |
 | 173 | Gantz allein steigt mit 386 noch höher | siehe 170 | 19 bis 24 | in 170 zusammengefasst |
@@ -268,7 +268,7 @@ Stand Bericht v39 (Nachtrag 1 zu v37, nur Auswertung und Doc). Davor Stand Beric
 | 178 | Otzma ohne Sitz 2019a | G9 15 und 14 | höchstens 9 | nach dem Großlauf |
 | 179 | Bindung sinkt nach der Startwahl von selbst | Likud im Sozialen Flügel der Traditionellen 1,0 → 0,82 → 0,69, Falken 1,0 → 0,78, Yisrael Beiteinu bei den Russischsprachigen 1,0 → 0,85 | | Startbindung aus der Eichung, Ziel der Bilanz aus Stimmen ohne Bonus für das Amt. 392, Frage FDI |
 | 180 | Anklage kostet den Likud ab 2021 Sitze | G5 Wahlen 2021 bis 2022 mit Anklage gegen Netanyahu 27, ohne 32, 2019 bis 2020 kein Unterschied | echt 2020 36, 2021 30, 2022 32 | beobachten, nach 392 Likud im Rahmen |
-| 181 | Blau-Weiß unter dem Rahmen | G9 26 (G8 27). Ohne gemeinsame Liste liegt Gantz allein beim Ereignis Listen in 17 von 20 Läufen vor dem Likud und hat keinen Grund für die Liste | ab 30 (35) | Frage FDP |
+| 181 | Blau-Weiß unter dem Rahmen | G9 26 (G8 27). Ohne gemeinsame Liste liegt Gantz allein beim Ereignis Listen in 17 von 20 Läufen vor dem Likud und hat keinen Grund für die Liste. Mit 401 zweite Fassung Blau-Weiß ebenfalls 26, Gantz allein vor dem Likud nur noch in 6 von 11 | ab 30 (35) | 190 und 191 (Yesh Atid zu schwach) zuerst zerlegen, Frage FDS |
 | 182 | Likud unter 12 mit 392 | 3 von 72 (2024 bis 2026, Chefs Katz, Regev, Netanyahu) | 0 | Spuren absturz_spur.py, Abspaltungen 2024 und Neuwahlen ohne Regierung, beobachten |
 | 183 | Regierung ohne Likud selten | G7 3 und 1 von 36 (Grenze 10 %) | | beobachten, mit 392 hält der Likud seine Wähler |
 | 184 | 395 überschießt bei den Traditionellen | Haredim bei den Traditionellen 15,1 % (2015 10,4 %), Blau-Weiß dort 16,4 | Shas 2019 leicht über 2015 | die Partei mit Rat bekommt den Bonus des stärksten Bewerbers auch für Wähler, die sie ohne Bonus nicht wählen würden. Frage FDM |
