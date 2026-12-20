@@ -178,6 +178,11 @@ if SEK_ANTIKLERIKAL:
 # Lage in Punkten der Achse (Mechanismus 173), angehängt als letzter Flügel, die Bindung bekommt nach 173 den kleinsten Wert der
 # vorhandenen Flügel. Schalter KT_AUS=zehut_fluegel
 ZEHUT_FL = "zehut_fluegel" in (os.environ.get("KT_AN") or "").split(",")   # gemessen v223, bricht die feste Prüfung test_richtung, aus (an mit KT_AN=zehut_fluegel)
+# Vorschlag zu Frage FDQ (Folgeauftrag zu v60, Punkt 2 a, Schalter KT_AN=zehut_fl_nr, nicht im Standard). Bei den Nationalreligiösen liegt
+# der Flügel Nationalliberale in der Religion im unteren Teil der Spanne des Milieus (30 bis 50) statt bei −60 bis −20, außerhalb der
+# Spanne (30 bis 80). Feiglins Basis war religiös, gegen die Macht des Rabbinats, nicht säkular (Manhigut Yehudit, „authentische jüdische
+# Werte“). Mit −60 bis −20 wählen diese Wähler 2015 Likud, bei den kompromisslosen Nationalreligiösen liegt der Likud dann vor Otzma
+ZEHUT_FL_NR = "zehut_fl_nr" in (os.environ.get("KT_AN") or "").split(",")
 ZEHUT_FL_ANTEIL = {"Säkulares Zentrum": 0.02, "Säkulare Peripherie": 0.02, "Traditionelle": 0.02, "Russischsprachige": 0.02, "Nationalreligiöse": 0.06}
 if ZEHUT_FL:
     import copy as _cp2
@@ -185,7 +190,7 @@ if ZEHUT_FL:
         _alt = _cp2.deepcopy(E["A"].get("fluegel/" + _m) or D0["fluegel"][_m])
         for _f in _alt: _f["anteil"] = _f["anteil"] * (1.0 - _x)
         E["A"]["fluegel/" + _m] = _alt + [{"name": "Nationalliberale", "anteil": _x, "richtung": {"W": 1, "R": -1, "S": 1, "F": -1, "N": 1},
-            "bereich": {"W": [60.0, 100.0], "R": [-60.0, -20.0], "S": [70.0, 100.0], "F": [-70.0, -30.0], "N": [70.0, 100.0]}}]
+            "bereich": {"W": [60.0, 100.0], "R": ([30.0, 50.0] if (_m == "Nationalreligiöse" and ZEHUT_FL_NR) else [-60.0, -20.0]), "S": [70.0, 100.0], "F": [-70.0, -30.0], "N": [70.0, 100.0]}}]
 # 376 (Nachtrag 1 zu Folgeauftrag zu v53, Entscheidung Pascal, Datenkorrektur nach vorhandenen Regeln 65 und 74, Werte S mit Quelle,
 # Schalter KT_AN=fluegel_mitte). Flügel Mitte, wo die Quellen eine Mitte zeigen, die kein Flügel abbildet. Selbsteinstufung IDI Wahlumfrage
 # 1/2019 (Juden), nicht religiöse Traditionelle links 3, Mitte-links 7, Mitte 17, Mitte-rechts 23, rechts 46 %, religiöse Traditionelle
