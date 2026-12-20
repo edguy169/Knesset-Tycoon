@@ -56,6 +56,9 @@ def verteilen(werte):
         if neu_f is not None and getattr(W, "FLUEGEL_MITTE", False) and D["fluegel"][m][neu_f]["name"] == "Mitte": neu_f -= 1
         if neu_f is not None and D["fluegel"][m][neu_f]["name"] == "Nationalliberale": neu_f -= 1   # Folgeauftrag zu v60, wie oben
         if neu_f is not None and getattr(W, "FLUEGEL_QUELLEN", False) and m == "Säkulares Zentrum": neu_f = None   # 378, die Falken sind die rechte Seite der Säkularen, kein Gegenflügel   # 376, der Flügel Mitte ist kein Gegenflügel, die Regel bleibt beim Flügel davor wie bisher
+        # Vorschlag zu Frage FDR (Folgeauftrag zu v60, Punkt 2, Schalter KT_AN=nl_ohne_haupt). Der Flügel Nationalliberale (223) bekommt
+        # keine Hauptpartei, wie ein Gegenflügel (173). Seine Wähler hingen echt an Feiglin, nicht an einer Partei von 2015
+        nl_f = next((k for k, f_ in enumerate(D["fluegel"][m]) if f_.get("name") == "Nationalliberale"), None) if "nl_ohne_haupt" in os.environ.get("KT_AN", "").split(",") else None
         if neu_f is not None:
             gf = gf.copy(); gf[:, neu_f] = 0.0; gf = gf / gf.sum(1, keepdims=True)
         for p in W.KAND[m]:
@@ -64,12 +67,15 @@ def verteilen(werte):
         if nf > 1:
             for ai in range(len(ANT)):
                 for f in range(nf):
-                    if f == neu_f: continue   # 173, ein Gegenflügel hat keine Hauptpartei, seine Wähler sind im Milieu die Minderheit ohne Heimat
+                    if f == neu_f or f == nl_f: continue   # 173, ein Gegenflügel hat keine Hauptpartei, seine Wähler sind im Milieu die Minderheit ohne Heimat (FDR auch die Nationalliberalen)
                     top = max(W.KAND[m], key=lambda p: w[p][ai, f])   # Hauptpartei der Zelle nach dem Wert ohne Altersgrenze
                     if w[top][ai, f] > 0: w[top][ai, f] = 1.0
         if neu_f is not None:   # 173, im Gegenflügel liegt keine Bindung über dem, was die Wahlgeschichte des Milieus hergibt (plus ein Viertel)
             for p in W.KAND[m]:
                 if p != W.ANKER.get(m): w[p][:, neu_f] = np.minimum(w[p][:, neu_f], grenzen(m, p)[1])
+        if nl_f is not None:   # FDR, wie im Gegenflügel keine Bindung über dem, was die Wahlgeschichte hergibt
+            for p in W.KAND[m]:
+                if p != W.ANKER.get(m): w[p][:, nl_f] = np.minimum(w[p][:, nl_f], grenzen(m, p)[1])
         for p in W.KAND[m]: out[(m, p)] = np.minimum(alter(p), w[p])
     return out
 FREI = [(m, p) for m in MIL if m not in FEST for p in W.KAND[m] if p != W.ANKER.get(m) and not gebunden(m, p)]
