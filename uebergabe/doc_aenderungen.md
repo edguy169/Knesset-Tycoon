@@ -4338,3 +4338,16 @@ Gemessen. G7 mit 396, 397 und 399 (s573, Eichung aus s570, die Startwahl bleibt 
 Code. kern/vt/block3.py RABBINER_LISTE in rat_konflikt.
 
 Gemessen zu G8 (Folgeauftrag zu v59, Punkt 4). G7 mit 396, 397 und 398, eigene Eichung s572, v788/v790, 72 Läufe. Likud 34,5 / 32 / 32,5 / 32,5 / 33 und 33,5 / 31,8 / 31,5 / 33 / 31, unter 12 3, Blau-Weiß 27 (Liste mit Yesh Atid), zwei größte 61 / 55 / 53, Haredim an den Tagen 13 / 12 bis 13 / 13 / 13 / 13,5 bis 14, nach Reihenfolge 14 / 14 / 14 / 15 / 14, Traditionelle Likud 54,5, Blau-Weiß 18,4, Haredim 6,8, Otzma ohne Sitz 2019a 17 und 18, Gantz erste Umfrage allein 11, Höchstwert 27,5, Liste Gantz mit Yesh Atid 52 von 70, frühe Wahl bei Block ab 61 14 von 64, Startwahl ok, Absurdes ok / ok. Feste Tests 12 von 12 grün (test_spiel_2015 15 von 20, Meretz 3,6 %). Hält Blau-Weiß (ab 30) und Haredim (16 bis 18) nicht, nichts in den Standard. Zum Vergleich G7 mit 396 und 397 ohne 398 (v786/v787) Blau-Weiß 28, Haredim nach Reihenfolge 14, Otzma ohne Sitz 21 und 15.
+
+## Entscheidungen Pascal zu Bericht v60 (20. Dezember 2026)
+
+- FDN (399) ja. Eine Partei mit eigenem Rabbiner bindet sich bei Listen wie eine Partei mit Rat, in G9 und mit ihm in den Standard.
+- Die Haredim werden künftig an den Stimmen gemessen (2019a etwa 11,8 %, 2019b und 2020 nach Quelle), nicht an den Sitzen. Die Sitze hängen an den verfallenen Stimmen.
+- FDO ja, Blau-Weiß in G9 zerlegen, zuerst die Läufe ohne gemeinsame Liste.
+- Zehut gilt als Abspaltung vom Likud für den Flügel Nationalliberale (Anwendung der vorhandenen Regel, siehe 400).
+
+## 400 Zehut als Abspaltung vom Likud für den Flügel Nationalliberale (Entscheidung Pascal, Folgeauftrag zu v60, Punkt 2, Ergänzung zu 223, Schalter KT_AN=zehut_abspaltung, nur mit KT_AN=zehut_fluegel)
+
+Abschnitt Parteien zum Start, Zehut, und Abschnitt Parteiidentifikation neuer Parteien. Anfügen „Zehut gilt zum Start als Abspaltung vom Likud für den Flügel Nationalliberale. In den Gruppen dieses Flügels wandert nach der Startwahl die Hälfte der Bindung an den Likud zu Zehut, der Likud behält die andere Hälfte (Regel Abspaltung). 2015 tritt Zehut nicht an, der Flügel wählt Likud, ab der Startwahl hängt er halb an Zehut. In allen übrigen Gruppen hat Zehut die Bindung 0.“
+
+Warum. Der Flügel (223) wird an 2015 geeicht, Zehut trat 2015 nicht an, die volle Bindung ging an Likud und Jüdisches Heim. Echt hingen diese Wähler an Feiglin, nicht am Likud. Feiglin führte im Likud seine Gruppe Manhigut Yehudit, holte 2012 bei der Wahl um den Vorsitz 23 %, trat Anfang Januar 2015 nach der Vorwahl (Platz 36) aus und gründete Zehut (Wikipedia Moshe Feiglin, Manhigut Yehudit, Zehut, Jewish Journal 6. Januar 2015). Zehut holte im April 2019 2,73 % und scheiterte, Umfragen im März 2019 sahen bis zu 7 Sitze (Times of Israel). Code kern/spiel.py (_zehut, ZEHUT_ABSP_LOG).
