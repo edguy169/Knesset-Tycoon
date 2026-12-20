@@ -497,6 +497,7 @@ AMT_BETA_START = AMT_BETA   # 374
 AMT_KNAPP = [1.0]; AMT_KNAPP_START = [1.0]   # v338 (Befund 112) 4 mal a mal (1 minus a), a Anteil der Ersten an den Quadraten der beiden Stärksten
 AMT_KAND = []    # [(Partei, Chance), ...] je Liste, die Partei an der Spitze der Liste
 AMT_VORSPRUNG = "amt_vorsprung" in (os.environ.get("KT_AN") or "").split(",")   # Vorschlag FDP, Folgeauftrag zu v60
+AMT_VORSPRUNG2 = "amt_vorsprung2" in (os.environ.get("KT_AN") or "").split(",")   # Vorschlag FDP, zweite Fassung
 AMT_NUR_FUEHR = "amt_fuehrende" not in (os.environ.get("KT_AUS") or "").split(",")   # 370 (FCQ, Pascal 18. Dezember 2026, Standard, Messschalter KT_AUS=amt_fuehrende)
 import os as _osw
 WIRK_SD = float(_osw.environ.get("KT_WIRK_SD", "1.6"))   # Unsicherheit der Wähler an der Hürde in Punkten (S, Vorschlag vom 5. Dezember 2026,
@@ -709,6 +710,14 @@ def amt_setzen(sitze, listen=None):
             # durch (k1 hoch 3 plus k2 hoch 3), Hochzahl wie in 176. Bei Gleichstand weiß niemand, wer das Lager führt, der Bonus ist 0
             # und wächst mit dem Vorsprung. So springt nichts, wenn zwei Listen im Lager den Platz tauschen (Doc, Wahl des
             # Regierungschefs). Vorher sprang Gantz in der Woche, in der er die Arbeitspartei überholte, von 7 auf 24 %
+            # Zweite Fassung (Schalter KT_AN=amt_vorsprung2). Der Bonus wächst nur beim Wechsel der Führung, von 0 bei Gleichstand bis
+            # zum vollen Bonus, sobald der Führende ein Viertel mehr Sitze hat als die zweite Liste seines Lagers (S). Weit vorn bleibt
+            # alles wie in 370, die Startwahl ist nicht berührt (Likud 30 gegen 10, Zionistische Union 24 gegen 11). Die erste Fassung
+            # schwächte auch den Likud und Blau-Weiß fern vom Wechsel (gemessen v794, Likud 2020 26, Blau-Weiß 23)
+            if AMT_NUR_FUEHR and AMT_VORSPRUNG2:
+                for Lf in (L1, L2):
+                    k1 = next(k for k, L in wahl if L == Lf); k2 = max((k for k, L in wahl if L != Lf and lager.get(L) == lager[Lf]), default=0.0)
+                    if k2 > 0: ch[Lf] = min(1.0, max(0.0, (k1 / k2 - 1.0) / 0.25))
             if AMT_NUR_FUEHR and AMT_VORSPRUNG:
                 for Lf in (L1, L2):
                     k1 = next(k for k, L in wahl if L == Lf); k2 = max((k for k, L in wahl if L != Lf and lager.get(L) == lager[Lf]), default=0.0)
