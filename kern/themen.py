@@ -98,6 +98,9 @@ def partei_thema(s):
     if _MM.THEMA_WAEHLER: _MM.THEMA_WAEHLER.clear()
     if not wk or "partei_thema" in os.environ.get("KT_AUS", ""): return
     dran = {p for ps in (getattr(s, "listen", None) or {}).values() for p in ps}
+    # Folgeauftrag zu v60, Punkt 3 (Schalter KT_AN=aus_ueberall). Eine aufgelöste Partei oder eine, die auf die Wahl verzichtet, macht keinen
+    # Wahlkampf und hat keine Themenwähler. Bisher holte Zehut nach der Auflösung über das Thema 0,7 % (Lauf 0, G8)
+    if W.AUS_UEBERALL: dran -= W.AUS_PARTEIEN
     t_ = s.termine.get("knesset"); neu_regel = "thema_waehler" not in os.environ.get("KT_AUS", "")
     for p, g in PARTEI_THEMA.items():
         if p not in dran or g not in A.G: continue

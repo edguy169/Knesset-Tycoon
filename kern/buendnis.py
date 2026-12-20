@@ -201,7 +201,7 @@ def pruefen(s):
             return    # höchstens ein Bündnis je Prüfung (S)
 
 def _ruhen(p):
-    RUHEND.add(p); W.PARTEI_ASC[p] = AUS
+    RUHEND.add(p); W.PARTEI_ASC[p] = AUS; W.AUS_PARTEIEN.add(p)   # Folgeauftrag zu v60, Punkt 3
 
 def zusammenlegen(s, klein, gross, art):
     from . import politiker as PO, gedaechtnis
@@ -360,7 +360,7 @@ def verzicht_oder_aufloesung(s, Valle, listen):
             W.VG = vg
             s.melde(f"{p} löst sich auf")
         raus.append(L)
-    for p in getattr(s, "verzicht", set()): W.PARTEI_ASC[p] = AUS   # verzichtet nur für diese Wahl
+    for p in getattr(s, "verzicht", set()): W.PARTEI_ASC[p] = AUS; W.AUS_PARTEIEN.add(p)   # verzichtet nur für diese Wahl
     return raus
 
 def nach_wahl(s):
@@ -368,6 +368,8 @@ def nach_wahl(s):
     alt = getattr(s, "verzicht_asc", {})
     for p in getattr(s, "verzicht", set()):
         if p in alt and p not in RUHEND: W.PARTEI_ASC[p] = alt[p] * 0.5   # die Wahl hat den Ausgangswert halbiert
+    for p in getattr(s, "verzicht", set()):
+        if p not in RUHEND: W.AUS_PARTEIEN.discard(p)   # Folgeauftrag zu v60, Punkt 3
     s.verzicht = set(); s.verzicht_asc = {}
 
 def zusagen_pruefen(s):

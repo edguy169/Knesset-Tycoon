@@ -340,6 +340,11 @@ def setze(f, asc):
     Q["asc_versatz"] = [[(float(ascd.get(lvon.get(p), 0.0)) + ASC_VERSATZ.get(p, 0.0)) if _wirkt(m, p)
                          else (NEU_REST.get(p, 0.0) if NEU_BREIT and m in eig else 0.0)
                          for p in PARTEIEN] for (m, a) in _mm.GRUPPEN]
+    # Berichtigung nach dem Doc (Folgeauftrag zu v60, Punkt 3, Schalter KT_AN=aus_ueberall). Eine aufgelöste Partei und eine Partei, die
+    # auf diese Wahl verzichtet, steht in keinem Milieu zur Wahl. Bisher wirkte der Abzug (AUS) nur in ihren Zielmilieus, anderswo wählten
+    # sie weiter Wähler, Zehut nach der Auflösung 0,77 % in 65 von 65 Fällen (G8), Hatnua nach dem Verzicht 0,19 %
+    if AUS_UEBERALL and AUS_PARTEIEN:
+        Q["asc_versatz"] = [[(-50.0 if p in AUS_PARTEIEN else x) for p, x in zip(PARTEIEN, z)] for z in Q["asc_versatz"]]
     t = globals()["_teilung"]() if "_teilung" in globals() and "teilung" not in _os_aus() else None
     if t is not None: Q["teilung"] = t.tolist()   # v337 (Lücke 5) ähnliche Parteien und Sichtbarkeit
     if t is not None and TEILUNG_F[0] is not None: Q["teilung_f"] = TEILUNG_F[0]
@@ -854,6 +859,8 @@ for _p in json.load(open(os.path.join(_DATEN, "personen2015.json"), encoding="ut
         _CHEFS[{"Otzma Yehudit": "Otzma"}.get(_p[0], _p[0])] = (_p[1], _p[7], _mm.ANSEHEN_EIGNUNG.get(_p[1], _p[8]), _MIL_KURZ.get(_p[3].split(",")[0], _p[3].split(",")[0]))   # 344
 
 ASC_VERSATZ = {}; ASC_ZIEL = {}; WIRK = {}; WAHLKAMPF = {}
+AUS_UEBERALL = "aus_ueberall" in (os.environ.get("KT_AN") or "").split(",")   # Folgeauftrag zu v60, Punkt 3
+AUS_PARTEIEN = set()   # aufgelöst (dauerhaft) oder Verzicht auf die nächste Wahl, gesetzt von kern.buendnis
 def _rel_setzen():
     import json, os
     d = json.load(open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "daten", "daten.json")))
