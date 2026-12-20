@@ -99,6 +99,11 @@ for t in ("2019a", "2022", "2026"):
     a = {p: sum(1 for r in rs if _auf(r, p, r[t].get("wahltag") or _TAG[t])) for p, rs in ohne.items()}
     print(f"ohne Sitz {t} (höchstens ein Viertel der Läufe):", " ".join(f"{p} {n}{'' if n <= 0.25 * len(R) else '!'}" for p, n in f.items()))
     print(f"   davor in einer anderen Partei aufgegangen {t}:", " ".join(f"{p} {n}" for p, n in a.items() if n))
+    # Folgeauftrag zu v62 v2 (Problemliste 214). Das Feld verzicht am Stichtag ist leer, wenn der Stichtag nach der Wahl liegt. Berichtigt
+    # zählt ein Verzicht aus schicksal (nach der Wahl davor bis zum Wahltag) wie eine gemeinsame Liste, die Zeile oben bleibt zum Vergleich
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import zielrahmen as _zr0
+    fb = {p: sum(1 for r in rs if not _auf(r, p, r[t].get("wahltag") or _TAG[t]) and not (r[t].get("wahltag") and _zr0.verzicht_vor(r, p, r[t]["wahltag"]))) for p, rs in ohne.items()}
+    print(f"   berichtigt, Verzicht vor der Wahl als Liste {t}:", " ".join(f"{p} {n}{'' if n <= 0.25 * len(R) else '!'}" for p, n in fb.items()))
 
 # Was aus den Parteien wurde, die 2022 fehlen (erste Meldung je Partei bis Ende 2022)
 import collections as _co
