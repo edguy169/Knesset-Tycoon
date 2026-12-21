@@ -146,9 +146,23 @@ BETA0 = float(W.AMT_BETA)
 x0 = np.concatenate([np.clip(np.array([VG0[m].get(p, 0.0) for m, p in FREI]), LO, HI), [BETA0]])
 if "beta_fest" in sys.argv: LO = np.concatenate([LO, [BETA0 - 1e-6]]); HI = np.concatenate([HI, [BETA0 + 1e-6]])   # Stärke der Sammlung bleibt, wie sie im Code steht
 else: LO = np.concatenate([LO, [0.5]]); HI = np.concatenate([HI, [4.0]])
-r1, t1 = np.concatenate(r0), t0
-z0 = time.time(); res = least_squares(residuen, x0, bounds=(LO, HI), method="trf", diff_step=0.03, max_nfev=60, xtol=1e-4, ftol=1e-5)
-xb = res.x; x = xb[:-1]; W.AMT_BETA = float(xb[-1]); werte, w = setzen(x); a2, r2, t2, w2 = bild(); zeige("geeicht Wahlabsicht", w2); zeige("geeicht mit Bonus", a2)
+# 409 (Folgeauftrag zu v63, Punkt 2, Berichtigung). Vorher lag der Startfehler vor dem Setzen in die Grenzen (Startwerte außerhalb, etwa
+# Yesh Atid im Zentrum nach 398), die Rechnung hörte nach wenigen Schritten auf und behielt ein schlechteres Ergebnis. Jetzt Start in den
+# Grenzen mit eigenem Fehler, Rechnung in Runden, bis der Fehler nicht mehr fällt, und das Bessere von Start und Ergebnis bleibt
+_r_in = residuen(x0); f_in = float((_r_in ** 2).sum()); a1_, r1_, t1, w1_ = bild()
+r1 = np.concatenate(r1_)
+print(f"Startfehler vor den Grenzen {sum(float((q ** 2).sum()) for q in r0):.4f}, in den Grenzen {f_in:.4f}", flush=True)
+z0 = time.time(); xb = x0.copy(); fb = f_in; nfev = 0
+for _runde in range(8):
+    res = least_squares(residuen, xb, bounds=(LO, HI), method="trf", diff_step=0.03, max_nfev=200, xtol=1e-6, ftol=1e-7)
+    f_ = float((residuen(res.x) ** 2).sum()); nfev += res.nfev
+    print(f"  Runde {_runde + 1}, Fehler {f_:.4f}, {res.nfev} Schritte", flush=True)
+    if f_ < fb - 1e-5: xb, fb = res.x.copy(), f_
+    else: break
+if fb >= f_in: xb = x0.copy(); print("  kein Gewinn, der Start in den Grenzen bleibt", flush=True)
+class _R: pass
+res = _R(); res.nfev = nfev
+x = xb[:-1]; W.AMT_BETA = float(xb[-1]); werte, w = setzen(x); a2, r2, t2, w2 = bild(); zeige("geeicht Wahlabsicht", w2); zeige("geeicht mit Bonus", a2)
 r0 = [np.concatenate(r0)]; r1 = [r1]
 print("Stärke des strategischen Wählens", BETA0, "->", round(float(xb[-1]), 2))
 print(f"K {K}, {len(FREI)} freie Werte, Fehler {sum(float((q ** 2).sum()) for q in r0):.4f} -> {sum(float((q ** 2).sum()) for q in r1):.4f} -> {sum(float((q ** 2).sum()) for q in r2):.4f}, {res.nfev} Schritte, {time.time() - z0:.0f} s")

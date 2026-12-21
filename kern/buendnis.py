@@ -352,7 +352,10 @@ def verzicht_oder_aufloesung(s, Valle, listen):
             # Wahlkampfs. Vorbilder Otzma im September 2019 und das Jüdische Heim 2022, beide klar unter der Hürde angetreten
             f_ = (getattr(s, "fin", None) or {}).get(p) or {}
             kosten = WAHLKAMPF_KOSTEN * (2 if f_.get("konto", 0.0) - f_.get("schuld", 0.0) < 0 else 1)
-            if 20 * (1 - B.pfall(Valle[p], p)) * B.tg(p, 1) + eigenstaendigkeit(s, p) - kosten > 0:
+            # Frage FDX (Folgeauftrag zu v63, Punkt 1 c, Messschalter KT_AN=huerde_aufloesen, Standard aus). Alter Doc-Text vor 47, wer nach
+            # den Runden klar unter der Hürde allein dasteht, löst sich auf, ohne Abwägung
+            if "huerde_aufloesen" in (os.environ.get("KT_AN") or "").split(","): pass
+            elif 20 * (1 - B.pfall(Valle[p], p)) * B.tg(p, 1) + eigenstaendigkeit(s, p) - kosten > 0:
                 s.melde(f"{p} tritt klar unter der Hürde allein an"); continue
             for x in PO.aktive(s, p): x["ex_partei"] = x["partei"]; x["partei"] = None; x["fraktion"] = None; x["chef"] = False; x["ex"] = True   # v338 (Lücke 231)
             _ruhen(p)

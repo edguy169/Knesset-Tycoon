@@ -488,6 +488,7 @@ HALB = float(next((a.split("=")[1] for a in sys.argv if a.startswith("--tolhalb=
 # (v162), echt in einer von vier Regierungsbildungen 2019 bis 2021 (Gantz 2020 nach der dritten Wahl, mit Rotation). Mit 60 in 3 von 9
 # (v165). Messgröße KT_ANKLAGE
 ANKLAGE_ABZUG = float(_os_kg.environ.get("KT_ANKLAGE", "60"))
+_ABZUG_ERM = "abzug_ermittlung" in (_os.environ.get("KT_AN") or "").split(",")
 def angeklagt(f):
     """Steht der Chef der Fraktion f unter Anklage (Doc Skandale, Stufe Anklage bis zum Urteil oder Vergleich)."""
     _PE = sys.modules.get("kern.personen"); sp = _PE._SPIEL[0] if _PE else None
@@ -563,7 +564,12 @@ def summe(f, kopf, combo, halter, gesetz, tol=(), tolq=()):
     # anderen Kandidaten näher steht als ihm (Beziehungswert). Mit dem Lager nach Milieus allein zählten Zionistische Union und
     # Yesh Atid zum Lager des Likud, der Abzug griff nur bei Meretz und der Vereinten Liste (Vorschlag, Entscheidung offen)
     _PE_ = sys.modules.get("kern.personen")
-    if (_fremd or (_PE_ is not None and _PE_.liberal_gegen((CH.get(f) or {}).get("name"), (CH.get(kopf) or {}).get("name")))) and angeklagt(kopf):   # 364 (Vorschlag FCH)
+    _lib_ = _PE_ is not None and _PE_.liberal_gegen((CH.get(f) or {}).get("name"), (CH.get(kopf) or {}).get("name"))
+    # 408 (FDW, Entscheidung Pascal zu v63). Ein liberaler Chef zieht den Abzug (178) gegen den amtierenden Ministerpräsidenten schon ab der
+    # Ermittlung ab, wie die Sperre aus 386 (liberal_gegen ist dann wahr). Keine feste Sperre, der Abzug bleibt brechbar. Schalter KT_AN=abzug_ermittlung
+    if _ABZUG_ERM and _lib_ and not angeklagt(kopf):
+        rw -= ANKLAGE_ABZUG
+    elif (_fremd or _lib_) and angeklagt(kopf):   # 364 (Vorschlag FCH)
         if rote_linie_anklage(f, kopf, _fremd) and not tolerierer: return -999, "rote Linie Anklage"   # Frage DN, Standard aus
         rw -= ANKLAGE_ABZUG   # Änderung 178, Messgröße KT_ANKLAGE
     # v338 (Lücke 35) Umfrage, je Sitz mehr als jetzt −2, je Sitz weniger +2. Unmut über die alte Regierung, ab Empörung 50 je Punkt +1, höchstens 30
