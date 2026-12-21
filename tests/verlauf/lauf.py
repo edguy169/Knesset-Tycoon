@@ -131,7 +131,7 @@ def main(sw):
             if p_.get("chef") and p_["partei"] and p_["status"] == "aktiv" and chefs_alt.get(p_["partei"]) != p_["name"]:
                 chefs_alt[p_["partei"]] = p_["name"]; neue_chefs.append([s.datum.isoformat(), p_["partei"], p_["name"], herkunft0.get(p_["name"])])
             # Folgeauftrag zu v63, Punkt 1 a, nur Messung. Gesperrter Politiker als Chef (Doc Sperre), je Person und Partei einmal
-            if p_.get("chef") and p_["partei"] and p_["status"] == "aktiv" and p_.get("sperre_bis") and s.datum.isoformat() < p_["sperre_bis"] \
+            if p_.get("chef") and p_["partei"] and p_["status"] == "aktiv" and p_.get("sperre_bis") and (s.datum + datetime.timedelta(days=365)).isoformat() < p_["sperre_bis"] \
                     and (p_["name"], p_["partei"]) not in _chef_gesp_da:
                 _chef_gesp_da.add((p_["name"], p_["partei"])); chef_gesperrt.append([s.datum.isoformat(), p_["partei"], p_["name"], p_["sperre_bis"]])
         if getattr(s, "gemeinsamer_staat_da", False) and not gem_staat: gem_staat.append(s.datum.isoformat())   # Folgeauftrag zu v63, 1 b, nur Messung

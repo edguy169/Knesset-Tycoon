@@ -985,7 +985,16 @@ def nachfolge(s, partei, rnd, alt=None):
     ps = sorted([p for p in aktive(s, partei) if not p["chef"] and p is not alt and not (p.get("sperre_bis") and s.datum.isoformat() < p["sperre_bis"])
                  and not p.get("tritt_nicht_an")], key=lambda p: -pw(p))
     if not ps:
-        if alt is not None and not alt.get("chef") and alt.get("status") == "aktiv" and alt.get("partei") == partei: alt["chef"] = True   # niemand sonst da, er bleibt
+        if alt is not None and not alt.get("chef") and alt.get("status") == "aktiv" and alt.get("partei") == partei:
+            if SPERRE_CHEF_ALLE and _gesperrt(s, alt):
+                # 406, ein Gesperrter bleibt nicht Chef, auch wenn niemand sonst da ist. Der Bedarf liefert einen Chef aus seinem Milieu
+                # (Ü wie beim Anführer einer Abspaltung ohne Anführer)
+                from . import personen as _pe
+                m_ = alt["milieu"] if alt.get("milieu") in W.M.D["spannen"] else next(iter(W.M.D["spannen"]))
+                _pe._neuer(s, rnd, m_, "Bedarf"); q_ = s.politiker[-1]
+                q_["partei"] = partei; q_["fraktion"] = FRAKTION_DER_PARTEI.get(partei, alt.get("fraktion")); q_["jahrgang"] = min(q_["jahrgang"], s.datum.year - 35)
+                q_["chef"] = True; s.melde(f"{q_['name']} wird Chef von {partei}"); chef_wechsel(s, partei, alt, q_)
+            else: alt["chef"] = True   # niemand sonst da, er bleibt
         return
     alt = alt or next((x for x in s.politiker if x.get("partei") == partei and x.get("chef")), None)
     if "chefwahl_alle" in _AUS:   # alte Regel zum Vergleich, die zwei mit dem höchsten Politikerwert, mit Rat der höchste
