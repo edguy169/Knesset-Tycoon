@@ -4553,3 +4553,15 @@ Warum nie (erw_zu_probe65.py, Läufe 0 und 1, nur mitgeschrieben). September 201
 Gemessen zu FDX (Punkt 4, alter Satz, KT_AN=huerde_aufloesen, 300 Läufe auf G11, gegen G11 auf denselben Startwerten). Haredim (Stimmen) 11,72 / 11,75 / 11,81 statt 11,51 / 11,50 / 11,44. Likud unter 12 in 35 statt 19 Läufen, Regierung ohne Likud 49 statt 28, Absurdes 3 statt 2 (dazu Likud geht 2025 in einer anderen Partei auf, Lauf 265, und Likud mit 0,04 %). Wahlen 2019 bis 2022, eine Wahl in 138 statt 129. Ursache, der alte Satz trifft nicht nur Yachad. Auflösungen in 194 Läufen gegen G11, Hatnua 84 statt 21, Otzma 100 statt 31, Partei Bennett 70 statt 27, Meretz 40 statt 1, Yesh Atid 12 statt 0, Jüdisches Heim 12 statt 1, Tkuma 12 statt 0, Yisrael Beiteinu 8 statt 0. Gründungen ab 2019 je Lauf 3,31 statt 2,96, Austritte aus dem Likud 5,53 statt 5,28. Die zusätzlichen Abstürze des Likud kommen spät (2023 bis 2026) mit anderen Chefs. Der alte Satz kommt nicht in G12, Frage FDX.
 
 Vorschlag zu FDX, Schalter KT_AN=huerde_aufloesen_ohne_sitz (der alte Satz nur für Parteien ohne Sitz in der laufenden Knesset, wer Abgeordnete hat, wägt nach 47 ab). 72 Läufe gegen G11. Haredim 11,80 / 11,71 / 11,75, Likud unter 12 4 wie G11, Regierung ohne Likud 4 statt 6, Likud 34 / 33 / 32 / 32 / 31,75, Gantz 13 / 17,5. Auflösungen Zehut 66, Yachad 47, Otzma 30, Meretz 9 und Yesh Atid 6 (jeweils erst nach einem Scheitern ohne Sitz). Messung über 300 läuft.
+
+## Entscheidung Pascal, Nachtrag 2 zu Folgeauftrag zu v64 (21. Dezember 2026)
+
+Großläufe über 300 und mehr laufen auf Pascals Rechner, hier nur Messungen auf 72 Läufen (0 bis 35, 100 bis 135) und einzelne Läufe zum Zerlegen. Die Messung des Gegenvorschlags zu FDX über 300 Läufe wurde abgebrochen und nicht ausgewertet. G12 ist G11 mit dem Gegenvorschlag zu FDX als Standard.
+
+## 413 Der alte Satz zur Auflösung nur für Parteien ohne Sitz in der Knesset (FDX, Gegenvorschlag, Standard G12 nach Nachtrag 2 zu v64, Messschalter KT_OHNE=huerde_aufloesen_ohne_sitz)
+
+Abschnitt Ebenen der Listen, Zeile Knesset, zu 47. Ergänzen „Eine Partei ohne Sitz in der laufenden Knesset, die nach den Runden klar unter der Hürde allein dasteht, löst sich auf, statt anzutreten. Wer Abgeordnete hat, wägt nach 47 ab (Chance über die Hürde, Eigenständigkeit, Kosten).“
+
+Warum. Pascals Begründung bei Yachad (reicht es nicht einmal mit einer Liste, lässt man es besser) gilt für Parteien ohne eigene Abgeordnete. Der alte Satz für alle (300 Läufe) löste auch Meretz, Yesh Atid, Jüdisches Heim und Yisrael Beiteinu auf und brachte Likud unter 12 in 35 statt 19 Läufen. Echt traten Meretz und das Jüdische Heim 2022 klar unter der Hürde an. Gemessen 72 Läufe gegen G11, Haredim (Stimmen) 11,80 / 11,71 / 11,75 statt 11,48 / 11,47 / 11,49, Likud unter 12 4 wie G11, Regierung ohne Likud 4 statt 6.
+
+Code. kern/buendnis.py (verzicht_oder_aufloesung), kern/__init__.py (STANDARD_AN).
