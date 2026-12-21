@@ -84,6 +84,7 @@ w = [len(r.get("stuerze", [])) for r in R]
 print("Stürze von Parteichefs je Lauf:", sorted(w))
 n = sum(1 for r in R if any("stürzt Benjamin Netanyahu" in x for x in r.get("stuerze", [])))
 print(f"Netanyahu gestürzt: {n} von {len(R)}", "ok" if n <= 0.25 * len(R) else "NEIN")
+import re as _re_m; _re_aw = _re_m.compile(r"\s*([^,]+?) (\d+)(?:,|$)")
 FEHLT = ("Likud", "Yesh Atid", "Awoda", "Shas", "UTJ", "Yisrael Beiteinu", "Meretz", "Tkuma", "Otzma", "Hadash", "Ra'am")
 # Eine Partei, die sich einer anderen angeschlossen, mit ihr fusioniert oder gegen eine Zusage auf die Wahl verzichtet hat, ist nicht
 # verschwunden, sie ist in der anderen aufgegangen (echt Kulanu 2019 im Likud, Meretz 2024 in den Demokraten). Sie zählt eigens
@@ -104,6 +105,19 @@ for t in ("2019a", "2022", "2026"):
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import zielrahmen as _zr0
     fb = {p: sum(1 for r in rs if not _auf(r, p, r[t].get("wahltag") or _TAG[t]) and not (r[t].get("wahltag") and _zr0.verzicht_vor(r, p, r[t]["wahltag"]))) for p, rs in ohne.items()}
     print(f"   berichtigt, Verzicht vor der Wahl als Liste {t}:", " ".join(f"{p} {n}{'' if n <= 0.25 * len(R) else '!'}" for p, n in fb.items()))
+    # Entscheidung Pascal zu v63 (FDT, zweiter Teil). An Stichtagen ohne Wahl zählen nur Jahre mit Wahl. Gemessen am Ergebnis der letzten
+    # Wahl im Jahr des Stichtags, nur Läufe mit einer Wahl in diesem Jahr, Verzicht vor der Wahl und Aufgehen davor wie oben als Liste
+    if t != "2019a":
+        _jw = []
+        for r in R:
+            _w = [w for w in (r.get("wahl_ergebnisse") or []) if w[:4] == t[:4]]
+            if _w: _jw.append((r, _w[-1]))
+        def _sitz(w, p):
+            _al = {"Vereinte Liste": ("Hadash", "Ra'am", "Balad", "Ta'al"), "Zionistische Union": ("Awoda", "Hatnua")}
+            return any((p in m.group(1).strip().split("+") or any(p in _al.get(x, ()) for x in m.group(1).strip().split("+"))) and int(m.group(2)) > 0
+                       for m in _re_aw.finditer(w.split("Knessetwahl ", 1)[-1]))
+        fj = {p: sum(1 for r, w in _jw if not _sitz(w, p) and not _auf(r, p, w[:10]) and not _zr0.verzicht_vor(r, p, w[:10])) for p in FEHLT}
+        print(f"   nur Jahre mit Wahl {t} ({len(_jw)} Läufe mit Wahl im Jahr, höchstens ein Viertel davon):", " ".join(f"{p} {n}{'' if n <= 0.25 * len(_jw) else '!'}" for p, n in fj.items()))
 
 # Was aus den Parteien wurde, die 2022 fehlen (erste Meldung je Partei bis Ende 2022)
 import collections as _co
