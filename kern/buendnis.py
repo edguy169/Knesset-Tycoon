@@ -248,7 +248,8 @@ def zusammenlegen(s, klein, gross, art):
     # v338 (Abweichung 9) bei der Fusion wählen die Gruppen wie bei der Nachfolge, bei Rat oder Personenpartei der höhere
     # Politikerwert (Ü, den Chef im Angebot zu vereinbaren bildet die Verhandlung nicht ab, Widerspruch im Doc vorgelegt)
     if art == "fusion" and ck and cg:
-        if gross in PO.rat(s) or A.TYP.get(gross) == "Personen": wechsel = PO.pw(ck) > PO.pw(cg)
+        if PO.SPERRE_CHEF_ALLE and PO._gesperrt(s, ck): wechsel = False   # 406, ein Gesperrter wird nicht Chef
+        elif gross in PO.rat(s) or A.TYP.get(gross) == "Personen": wechsel = PO.pw(ck) > PO.pw(cg)
         else: wechsel = bool(PO.abstimmung(s, gross, cg, ck, s.zufall, abzug=False))
         if wechsel: cg["chef"] = False; ck["chef"] = True; PO.chef_wechsel(s, gross, cg, ck)
     if art == "fusion":

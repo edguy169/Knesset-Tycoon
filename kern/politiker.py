@@ -1067,6 +1067,10 @@ def gegenwert(p):
     return ref
 
 _HEUTE = [None]   # 330, Datum des laufenden Spiels für die Prüfung der Sperre (gesetzt in austritte, gruendungen, herausforderungen, richtung)
+# 406 (Folgeauftrag zu v63, Punkt 1 a, Berichtigung nach Doc Sperre und 330). Ein Gesperrter wird auf keinem Weg Chef, auch nicht als
+# Anführer eines Flügels, der sich abspaltet, als Gründer einer Protestpartei, bei der Fusion oder wenn ein Loyalist die Spitze anbietet.
+# Messschalter KT_AUS=sperre_chef_alle
+SPERRE_CHEF_ALLE = "sperre_chef_alle" not in _AUS
 def gesperrt_heute(p):
     """330 (Folgeauftrag zu v43, Punkt 2, Berichtigung, Doc Sperre). Ein gesperrter Politiker darf nicht Chef einer Partei sein, also auch
     keine gründen und keine Abspaltung als Chef anführen. Er darf Mitglied bleiben."""
@@ -1172,7 +1176,7 @@ def fluegel_anfuehrer(s, rnd):
         mitgl = _V.MITGLIEDER.get(f, [_V.HAUPT[f]])
         if any(p.get("fluegel_anfuehrer") == f and p["partei"] in mitgl for p in aktive(s)): continue
         kand = [p for p in aktive(s) if p["partei"] in mitgl and (p["milieu"], ANT_KURZ.get(p["anteil"])) in grs
-                and p["typ"] in ("Egoist", "Überzeugter", "Volkstribun") and not p["chef"]]
+                and p["typ"] in ("Egoist", "Überzeugter", "Volkstribun") and not p["chef"] and not (SPERRE_CHEF_ALLE and _gesperrt(s, p))]   # 406
         if kand: q = max(kand, key=lambda p: p["bek"])
         else:
             from . import personen
@@ -1237,8 +1241,8 @@ def _spaltung(s, rnd, f, L, grs, wing, fuehrer=None, ziel=None):
     if mit < max(2, min(4, n / 3)): mit = 0      # darunter bleiben die Sitze bei der alten Partei, nur die Politiker gehen
     mitgl = _V.MITGLIEDER.get(f, [_V.HAUPT[f]])
     wing_gr = {(mm, aa) for mm, aa, _ in wing}   # v338 (Lücke 250) Anführer aus einer Gruppe des Flügels (Milieu und Anteil)
-    kand = [p for p in aktive(s) if p["partei"] in mitgl and (p["milieu"], ANT_KURZ.get(p["anteil"])) in wing_gr and p["typ"] in ("Egoist", "Überzeugter", "Volkstribun") and not p["chef"]]
-    fuehrer = fuehrer or next((p for p in aktive(s) if p.get("fluegel_anfuehrer") == f and p["partei"] in mitgl and not p["chef"]), None) \
+    kand = [p for p in aktive(s) if p["partei"] in mitgl and (p["milieu"], ANT_KURZ.get(p["anteil"])) in wing_gr and p["typ"] in ("Egoist", "Überzeugter", "Volkstribun") and not p["chef"] and not (SPERRE_CHEF_ALLE and _gesperrt(s, p))]   # 406
+    fuehrer = fuehrer or next((p for p in aktive(s) if p.get("fluegel_anfuehrer") == f and p["partei"] in mitgl and not p["chef"] and not (SPERRE_CHEF_ALLE and _gesperrt(s, p))), None) \
         or (max(kand, key=lambda p: p["bek"]) if kand else None)   # v338 (Lücke 264) der Anführer des Flügels
     if fuehrer is None:
         # ohne Anführer liefert der Bedarf einen Politiker aus einer Gruppe des Flügels (Doc Abspaltung)
@@ -1732,9 +1736,9 @@ def gruendung_luecke(s, rnd):
     w = {m: sum(v for (x, a), v in lu.items() if x == m and (not LUECKE_DOC or (x, a) in ng)) for m in nah}; tot = sum(w.values()) or 1
     pos = {ax: sum(w[m] * _mitte(m)[ax] for m in nah) / tot for ax in "SNRWF"}
     kand = [q for q in aktive(s) if q["partei"] is None and q["bek"] >= 40 and q["milieu"] in nah
-            and not (q.get("knesset_nein") and "knesset_nein" not in _AUS)]   # 244 (Doc 163)
+            and not (q.get("knesset_nein") and "knesset_nein" not in _AUS) and not (SPERRE_CHEF_ALLE and _gesperrt(s, q))]   # 244 (Doc 163), 406
     if not kand:
-        kand = [q for q in aktive(s) if q["partei"] and q["milieu"] in nah and q["groll_partei"].get(q["partei"], 0) >= 30 and not q.get("chef")]
+        kand = [q for q in aktive(s) if q["partei"] and q["milieu"] in nah and q["groll_partei"].get(q["partei"], 0) >= 30 and not q.get("chef") and not (SPERRE_CHEF_ALLE and _gesperrt(s, q))]
     if kand: g = max(kand, key=lambda q: q["bek"])
     else:
         from . import personen
@@ -2088,6 +2092,7 @@ def spitze_anbieten(s, partei, p):
     bringt. Der alte Chef hat keinen Groll und bleibt loyal."""
     ch = chef(s, partei)
     if not ch or ch is p or ch["typ"] != "Loyalist" or pw(p) <= pw(ch): return
+    if SPERRE_CHEF_ALLE and _gesperrt(s, p): return   # 406
     if not _nah(ch, p): return   # v338 (Lücke 263)
     ch["chef"] = False; p["chef"] = True; ch["loyal_zu"] = p["name"]
     s.melde(f"{ch['name']} bietet {p['name']} die Spitze von {partei} an, {p['name']} wird Chef")

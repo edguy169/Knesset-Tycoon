@@ -4436,3 +4436,21 @@ Berichtigung der Messung Otzma ohne Sitz. Das Feld verzicht am Stichtag 2019a is
 Befunde Großlauf 3 ohne neue Regel (Bericht v63, 2b und 2c). Eichung der Startbindung (eich_bindung.py, s582 im Standard), drei Startwerte liegen außerhalb ihrer Grenzen (Yesh Atid Zentrum 0,25 bei 0,35 bis 0,68, Meretz Zentrum 0,73 bei 0,90 bis 0,95, Yachad Traditionelle 0,13 bei 0), die Rechnung setzt sie vor dem Start auf die Grenze, gibt den Startfehler aber vor dem Setzen aus und hört nach 6 Schritten auf, Fehler 0,30 auf 0,72 (U3, Problemliste 213). Gesperrte Politiker werden Chef (11 Fälle in 9 Läufen ohne Begnadigung, Herausforderung, Flügelanführer mit Abspaltung, Gründung, Shas), gegen Doc Skandale, Sperre (Problemliste 207). Probe 386 (sperre_probe63.py, Lauf 27 hier), liberal_gegen ist für Gantz gegen den ermittelten Netanyahu wahr, die Regierungsbildung zieht nach 178 erst ab der Ankündigung ab, Gantz geht in die Regierung (Problemliste 209, Frage FDW). Probe Yachad (yachad_probe63.py, Lauf 1 hier, 16.09.2019), Eigenständigkeit 23 gegen Kosten 15, tritt klar unter der Hürde allein an (Problemliste 210).
 
 Nachlauf der 300 Startwerte von Großlauf 3 hier (3ca92ba, Linux, /tmp/erg_l300, Werkzeug lokal300.py). Im Mittel gleich Großlauf 3 (Likud 32 / 30 / 30 / 31 / 31, unter 12 22, zwei größte 59 / 55 / 51, Blau-Weiß 30, Haredim 11,52 / 11,70 / 11,57, Gantz 10 / 26, Otzma berichtigt 78). Absurdes 1 Lauf (271). Dort und in 265 nimmt die Knesset den gemeinsamen Staat mit gleicher Staatsbürgerschaft an (Lauf 271, Chronik, eingebracht 29.01.2024 von Sa'ar, Jüdischem Heim, Yisrael Beiteinu, angenommen 26.02.2024 mit 74 zu 0, Likud, Shas, Otzma+Tkuma brechen ihr Kerninteresse), Ende 2024 werden 2,7 Mio. Palästinenser Bürger, arabische Listen 27 bis 38 Sitze. Ursache im Code noch offen (Problemliste 216, Bericht v63 v2).
+
+## Entscheidungen Pascal zu Bericht v63 (Folgeauftrag Opus zu Bericht v63 v1, 21. Dezember 2026)
+
+| Frage | Entscheidung |
+| --- | --- |
+| FDV | nein zur neuen Regel. Die Zielmilieus kommen nach dem Doc aus dem Chef (ziele_aus_chef), stattdessen die Position von Gantz gegen Quellen prüfen (Folgeauftrag Punkt 3) |
+| FDW | Abzug in der Regierungsbildung (178, 60) für liberale Chefs (364) gegen den amtierenden Ministerpräsidenten schon ab der Ermittlung, wie die Sperre aus 386. Ändert die Entscheidung zu 386 (der Abzug blieb bei der Ankündigung). Keine feste Sperre, der Abzug bleibt brechbar |
+| FDT | Bonus für das Amt zwischen den Wahlen 0 nach dem Doc |
+| ohne Sitz an Stichtagen ohne Wahl | nur an Jahren mit Wahl zählen |
+| Liste nach dem Strich | entscheidet Pascal nach G11 |
+
+## 406 Gesperrte werden auf keinem Weg Chef (Berichtigung nach Doc Sperre und 330, Folgeauftrag zu v63, Punkt 1 a, Messschalter KT_AUS=sperre_chef_alle)
+
+Kein neuer Doc-Text. Doc Skandale, Sperre, „darf nicht ... Chef der Partei und damit Spitzenkandidat“, 330 „also auch keine gründen und keine Abspaltung als Chef anführen“. Der Code prüfte die Sperre bei Nachfolge, Herausforderung, Rat, Gründung einer Personenpartei und Streit um die Richtung, aber nicht beim Anführer eines Flügels (fluegel_anfuehrer und _spaltung, Weg von Netanyahu in Lauf 81 von Großlauf 3), beim Gründer einer Protestpartei, bei der Fusion (der Chef der kleineren Partei konnte gewählt werden) und wenn ein Loyalist die Spitze anbietet.
+
+Code. kern/politiker.py SPERRE_CHEF_ALLE in fluegel_anfuehrer, _spaltung, Gründung der Protestpartei, spitze_anbieten, kern/buendnis.py bei der Fusion. Messung tests/verlauf/lauf.py chef_gesperrt (jeder aktive Chef mit laufender Sperre, je Person und Partei einmal), neuer Prüfpunkt Absurdes „gesperrter Politiker als Chef“ in auswertung.py. Begnadigte zählen nicht (die Begnadigung hebt die Sperre auf). Großlauf 3 hat das Feld noch nicht. Im Nachlauf der 300 Startwerte hier gab es zwei Chefs nach einem Urteil, beide am selben Tag begnadigt (Lauf 64 Bennett, Lauf 106 Katz), keinen Fall mit Sperre.
+
+Dazu neue Prüfpunkte Absurdes (Folgeauftrag zu v63, Punkt 1 b und d), gemeinsamer Staat angenommen (Feld gemeinsamer_staat in lauf.py), arabische Listen zusammen über 20 Sitze, Knessetwahl ohne Liste mit dem Likud (Großlauf 3 Lauf 220).

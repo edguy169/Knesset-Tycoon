@@ -109,6 +109,7 @@ def main(sw):
     # Herkunft neuer Chefs und Minderheitsregierungen (Folgeauftrag zu v11, Punkte 0 und F)
     from kern import politiker as _POh
     herkunft0 = {p_["name"]: p_["partei"] for p_ in s.politiker}; chefs_alt = {p_["partei"]: p_["name"] for p_ in s.politiker if p_.get("chef") and p_["partei"]}
+    chef_gesperrt = []; _chef_gesp_da = set(); gem_staat = []
     neue_chefs = []; mind = {}; letzte_partei = {p_["name"]: p_["partei"] for p_ in s.politiker if p_["partei"]}; wechsel = []; likud_weg = []; likud_vor = {}
     messA = []; reiheA = []
     # nur für Messungen, VERLAUF_BIS=2019-04-16 beendet den Lauf früher (die Auswertung des ganzen Verlaufs gilt dann nicht)
@@ -129,6 +130,11 @@ def main(sw):
                 letzte_partei[p_["name"]] = p_["partei"]
             if p_.get("chef") and p_["partei"] and p_["status"] == "aktiv" and chefs_alt.get(p_["partei"]) != p_["name"]:
                 chefs_alt[p_["partei"]] = p_["name"]; neue_chefs.append([s.datum.isoformat(), p_["partei"], p_["name"], herkunft0.get(p_["name"])])
+            # Folgeauftrag zu v63, Punkt 1 a, nur Messung. Gesperrter Politiker als Chef (Doc Sperre), je Person und Partei einmal
+            if p_.get("chef") and p_["partei"] and p_["status"] == "aktiv" and p_.get("sperre_bis") and s.datum.isoformat() < p_["sperre_bis"] \
+                    and (p_["name"], p_["partei"]) not in _chef_gesp_da:
+                _chef_gesp_da.add((p_["name"], p_["partei"])); chef_gesperrt.append([s.datum.isoformat(), p_["partei"], p_["name"], p_["sperre_bis"]])
+        if getattr(s, "gemeinsamer_staat_da", False) and not gem_staat: gem_staat.append(s.datum.isoformat())   # Folgeauftrag zu v63, 1 b, nur Messung
         if s.regierung.get("koalition") and s.regierung.get("tolerierer") and not s.regierung.get("geschaeftsfuehrend"):
             k_ = str(s.regierung.get("ab")) + " " + "+".join(s.regierung["koalition"]) + " ~" + "+".join(s.regierung["tolerierer"]); mind[k_] = mind.get(k_, 0) + 1
         if D(2015, 4, 1) <= s.datum <= D(2026, 12, 31) and (s.datum - D(2015, 1, 5)).days % 91 < 7:   # Beliebtheit der Chefs je Vierteljahr (Doc-Änderung 91 messbar), seit v26 bis 2026
@@ -350,6 +356,7 @@ def main(sw):
     res["beliebtheit_mp"] = bel_mp; res["beliebtheit_likud_milieu"] = bel_milieu; res["beliebtheit_chefs2"] = bel_chefs2; res["laune_halbjahr"] = laune_hj; res["kultur_halbjahr"] = kultur_hj; res["wirtschaft_halbjahr"] = wirtschaft_hj; res["bengvir_halbjahr"] = bengvir_hj
     res["beliebtheit_chefs"] = bel; res["herausforderungen"] = [list(x) for x in getattr(s, "herausf_log", [])]; res["yaalon"] = [x[0] + " " + x[1][:120] for x in s.chronik if "Ya'alon" in x[1]][:14]
     res["aufloesung"] = [x[0] + " " + x[1][:110] for x in s.chronik if "Auflösungsgesetz" in x[1] or "löst die Knesset auf" in x[1] or "um Neuwahlen zu erzwingen" in x[1] or "verliert die Bestätigung" in x[1] or "Bestätigung" in x[1] and "scheitert" in x[1]]
+    res["chef_gesperrt"] = chef_gesperrt; res["gemeinsamer_staat"] = gem_staat
     res["neue_chefs"] = neue_chefs; res["parteiwechsel"] = wechsel; res["minderheit_wochen"] = mind
     # Umfragen aller Listen je Halbjahr 2016 bis 2018 (Folgeauftrag zu v10, A), Mittel der Termine, gemeinsame Listen unter ihrem Namen
     hj = {}

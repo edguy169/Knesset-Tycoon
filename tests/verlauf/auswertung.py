@@ -215,6 +215,18 @@ for lauf, r in zip(LAUF, R):
         bon = {x: unm.get(x, 0.0) for x in ar + yb}
         if any(v == 0 for v in bon.values()): _fall[_k3].append((lauf, d))
         else: _vl_lage.append((lauf, d, bon, {m: v for m, v in (e[4] or {}).items() if v > 50}))
+# Folgeauftrag zu v63, Punkt 1 a, b und d. Gesperrter Politiker als Chef (Doc Sperre, 330, 406), gemeinsamer Staat angenommen, arabische
+# Listen über 20 Sitze, Knessetwahl ohne Liste mit dem Likud. Ältere Läufe ohne die Felder chef_gesperrt und gemeinsamer_staat zählen dort 0
+_k6 = ["gesperrter Politiker als Chef", "gemeinsamer Staat angenommen", "arabische Listen zusammen über 20 Sitze", "Knessetwahl ohne Liste mit dem Likud"]
+for k in _k6: _fall[k] = []
+_AR6 = ("Hadash", "Ra'am", "Balad", "Ta'al", "Vereinte Liste")
+for lauf, r in zip(LAUF, R):
+    for e in r.get("chef_gesperrt") or []: _fall[_k6[0]].append((lauf, e[0]))
+    for e in r.get("gemeinsamer_staat") or []: _fall[_k6[1]].append((lauf, e))
+    for w in r.get("wahl_ergebnisse") or []:
+        _S6 = {m.group(1).strip(): int(m.group(2)) for m in _re.finditer(r"\s*([^,]+?) (\d+)(?:,|$)", w.split("Knessetwahl ", 1)[-1])}
+        if sum(k_ for n_, k_ in _S6.items() if set(n_.split("+")) & set(_AR6)) > 20: _fall[_k6[2]].append((lauf, w[:10]))
+        if not any("Likud" in n_.split("+") for n_ in _S6) and not _re.search(r"Likud", w): _fall[_k6[3]].append((lauf, w[:10]))
 print("Prüfung auf Absurdes (Fälle aus Berichten und Problemlisten, je Fall Zahl der Läufe und Lauf mit Datum). Folgeauftrag zu v38, Punkt 4 b,")
 print("jeder Fall ist ein Prüfpunkt mit Grenze 0, NEIN, sobald er in einem Lauf auftritt:")
 _pn = 0
