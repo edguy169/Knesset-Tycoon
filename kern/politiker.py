@@ -52,6 +52,7 @@ KNESSET_NEIN = ("Raed Salah",)
 def pw(p): return 3 * p["bek"] + 2 * p["bel"]
 def alter(s, p): return s.datum.year - p["jahrgang"]
 
+RUHE_STARTDATEN = "ruhe_startdaten" in (os.environ.get("KT_AN") or "").split(",")
 def neu(s):
     _SPIEL[0] = s
     s.politiker = json.load(open(os.path.join(_DATEN, "politiker_2015.json"), encoding="utf-8"))
@@ -65,7 +66,12 @@ def neu(s):
         # im Dezember 2018 nannten ihn 39 % der jüdischen Israelis als Wunsch für das Amt, Quellen im Bericht v29)
         if SPITZEN_BEK and "Generalstabschef" in (p.get("spitzenamt") or ""): p["bek"] = max(p["bek"], 90)
         from . import modell as _MM_A
-        if p["name"] in _MM_A.ANSEHEN_EIGNUNG: p["bel"] = _MM_A.ANSEHEN_EIGNUNG[p["name"]]   # 344, Ansehen aus der Eignung (Startwerte 2015)
+        if p["name"] in _MM_A.ANSEHEN_EIGNUNG:
+            # Folgeauftrag zu v64, Punkt 1 d (Messung, Frage FEB). Doc 344 „Ruhewerte aus den Startdaten bleiben“. Ohne eigenen Ruhewert in
+            # den Daten wurde der Startwert aus der Eignung auch zum Ruhewert (Herzog 57 statt 45 aus der Personentabelle). Mit dem Schalter
+            # bleibt der Wert der Personentabelle der Ruhewert. Schalter KT_AN=ruhe_startdaten
+            if RUHE_STARTDATEN and "ruhe" not in p: p["ruhe"] = float(p["bel"])
+            p["bel"] = _MM_A.ANSEHEN_EIGNUNG[p["name"]]   # 344, Ansehen aus der Eignung (Startwerte 2015)
         p["max_bek"] = p["bek"]; p["groll_partei"] = {}; p["groll_person"] = {}; p["fraktion"] = FRAKTION_DER_PARTEI.get(p["partei"])
         p["rueckhalt_plus"] = float(p.get("rueckhalt", p["bel"])) - float(p["bel"])   # 199 (DA), Abstand des Rückhalts in der eigenen Partei zur Beliebtheit
         # 163 (BT, von Pascal entschieden). Wer Wahlen zur Knesset ablehnt, tritt keiner Partei bei, lässt sich nicht anwerben und
