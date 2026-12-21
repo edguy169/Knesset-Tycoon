@@ -4462,3 +4462,19 @@ Kein neuer Doc-Text. Doc Kerninteressen, gemeinsamer Staat ja −100, nein +20, 
 Spur (Lauf 271 hier, staat_probe64.py). 26.02.2024 eingebracht von der Liste Sa'ar, Jüdisches Heim, Yisrael Beiteinu mit Richtung −1 (Option ja), ohne Druck. Haltung Yisrael Beiteinu −1, Likud, Shas, Jüdisches Heim, UTJ 0, also kein Nein. Angenommen 74 zu 0, Ende 2024 werden 2,7 Mio. Palästinenser Bürger, arabische Listen 33 bis 38 Sitze.
 
 Code. kern/vt/abgeleitet.py, der gemeinsame Staat kommt in KI_UMGEDREHT. Gegenprobe Lauf 271 bis Ende 2025, die Parteien schwenken weiter auf „dagegen“, niemand bringt das Gesetz ein, kein gemeinsamer Staat.
+
+## 408 Abzug in der Regierungsbildung für liberale Chefs schon ab der Ermittlung (FDW, Entscheidung Pascal zu v63, Schalter KT_AN=abzug_ermittlung)
+
+Zu 364 und 386. Suchen „der Abzug in der Regierungsbildung (178) bleibt bei der Ankündigung“. Ersetzen „auch der Abzug in der Regierungsbildung (178, 60 Punkte) gilt für einen liberalen Chef schon ab der Ermittlung gegen den amtierenden Ministerpräsidenten. Eine feste Sperre gibt es nicht, der Abzug bleibt brechbar (Vorbild Gantz 2020 unter Anklage).“
+
+Warum. Großlauf 3 (Bericht v63, 2c c), Gantz geht nach der ersten Wahl ab 2019 in 79 von 300 Läufen sofort unter Netanyahu in eine Regierung, meist während nur ermittelt wird. Echt schlossen Gantz und Lapid Netanyahu im Januar 2019 aus.
+
+Code. kern/vt/vtest.py _ABZUG_ERM, in summe der Abzug ANKLAGE_ABZUG, wenn liberal_gegen wahr ist (Ermittlung gegen den Ministerpräsidenten nach 386) und noch keine Anklage vorliegt. Mit Anklage wie bisher.
+
+## 409 Eichung der Startbindung, Start in den Grenzen und Rechnung bis der Fehler nicht mehr fällt (Folgeauftrag zu v63, Punkt 2, Berichtigung des Werkzeugs)
+
+uebergabe/diag/eich_bindung.py. Vorher wurden Startwerte außerhalb der Grenzen vor der Rechnung auf die Grenze gesetzt, ausgegeben wurde aber der Fehler vor dem Setzen, und die Rechnung hörte nach wenigen Schritten auf (s582, Fehler 0,30 auf 0,72). Jetzt wird der Fehler am Start in den Grenzen ausgegeben, gerechnet wird in Runden (je bis 200 Schritte), solange der Fehler fällt, und das Bessere von Start und Ergebnis bleibt.
+
+Grenzen gegen das Doc geprüft. Die Regel im Werkzeug ist höchstens ein Viertel neben der Wahlgeschichte, gedeckelt durch das Alter der Partei (Doc, Bindung wächst ein Viertel je Wahl). Yesh Atid im Zentrum 0,35 bis 0,68 folgt aus der Wahlgeschichte 0,6 nach 398 (Fortsetzung von Shinui) und dem Alter. Yachad bei den Traditionellen 0 bis 0 folgt aus dem Alter (keine Wahl vor 2015). Meretz im Zentrum 0,90 bis 0,95 ist eine Untergrenze des Werkzeugs seit v23 (Wahlgeschichte plus 0,2, damit Meretz ohne Ausgangswert über der Hürde bleibt, test_richtung), sie liegt im Viertel neben der Wahlgeschichte. Alle drei passen zur Regel, falsch waren nur die alten Startwerte aus der Zeit vor 398 und 173.
+
+Neu geeicht (s602, Standard mit 406 bis 408). Startfehler vor den Grenzen 0,455, in den Grenzen 0,720, nach 4 Runden (47 Schritte) 0,317.
