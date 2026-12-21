@@ -26,6 +26,10 @@ REL_GEN = [0]   # Laufzeit, zählt jede Änderung an REL (kern/verhaeltnisse.py)
 # rechnet mit eigenen Daten weiter in Doc-Vorzeichen. Angezeigt wird wieder in Doc-Vorzeichen (doc_vorzeichen)
 KI_UMGEDREHT = {"Wehrdienst für Ultraorthodoxe", "Zivilehe", "Öffentlicher Verkehr am Schabbat",
                 "Staatliche Aufsicht über öffentliche Medien", "Nationalstaatsgesetz", "Zivildienst für arabische Bürger"}
+# 407 (Folgeauftrag zu v63, Punkt 1 b, Berichtigung nach Doc Kerninteressen, ja −100, nein +20). Beim gemeinsamen Staat steht „ja“
+# wie bei den sechs oben auf dem kleineren Index. 296 setzte das Kerninteresse der rechten Milieus in Doc-Vorzeichen (−1, dagegen), ohne
+# es hier aufzunehmen, der Code las −1 als Richtung zum Index 0, also zu „ja“. Messschalter KT_AUS=einstaat_richtung
+if "einstaat_richtung" not in (_os.environ.get("KT_AUS") or "").split(","): KI_UMGEDREHT.add("gemeinsamer Staat mit gleicher Staatsbürgerschaft")
 if not D.get("_ki_umgedreht"):
     for _g in KI_UMGEDREHT:
         if _g in KI: KI[_g] = {_p: -_v for _p, _v in KI[_g].items()}
