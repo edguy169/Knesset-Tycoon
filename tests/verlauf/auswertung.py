@@ -226,7 +226,11 @@ for lauf, r in zip(LAUF, R):
     for w in r.get("wahl_ergebnisse") or []:
         _S6 = {m.group(1).strip(): int(m.group(2)) for m in _re.finditer(r"\s*([^,]+?) (\d+)(?:,|$)", w.split("Knessetwahl ", 1)[-1])}
         if sum(k_ for n_, k_ in _S6.items() if set(n_.split("+")) & set(_AR6)) > 20: _fall[_k6[2]].append((lauf, w[:10]))
-        if not any("Likud" in n_.split("+") for n_ in _S6) and not _re.search(r"Likud", w): _fall[_k6[3]].append((lauf, w[:10]))
+        if not any("Likud" in n_.split("+") for n_ in _S6) and not _re.search(r"Likud", w):
+            # Auskunft zum Fall, ob der Likud angetreten und an der Hürde gescheitert ist (Anteil am Wahltag) oder nicht angetreten ist
+            _aw6 = next((x[1] for x in (r.get("anteile_wahl") or []) if x[0] >= w[:10]), {})
+            _li6 = next((v_ for k_, v_ in _aw6.items() if "Likud" in k_.split("+")), None)
+            _fall[_k6[3]].append((lauf, w[:10], f"angetreten {_li6} %" if _li6 else "nicht angetreten"))
 print("Prüfung auf Absurdes (Fälle aus Berichten und Problemlisten, je Fall Zahl der Läufe und Lauf mit Datum). Folgeauftrag zu v38, Punkt 4 b,")
 print("jeder Fall ist ein Prüfpunkt mit Grenze 0, NEIN, sobald er in einem Lauf auftritt:")
 _pn = 0
