@@ -786,6 +786,7 @@ _DBG_ERW = bool(os.environ.get("KT_DBG_ERW"))
 ERW_VERGLEICH = "erw_vergleich" not in os.environ.get("KT_AUS", "").split(",")   # 310
 NV_VERGLEICH = "nv_vergleich" not in os.environ.get("KT_AUS", "").split(",")   # 304 (FAN 1), Standard seit Bericht v38, KT_AUS=nv_vergleich für den alten Stand
 NV_MITGLIEDER = "nv_mitglieder" not in os.environ.get("KT_AUS", "").split(",")   # 312
+NV_MITGL_GESETZ = "nv_mitglieder_gesetz" in os.environ.get("KT_AN", "").split(",")   # Nachtrag 1 zu v64, Messschalter
 def _mitgl_summen(V, f, kopf, c, halter, gesetz):
     """312. Summen der weiteren Mitglieder einer gemeinsamen Fraktion, je mit den Daten des Mitglieds (vtest.als_mitglied)."""
     out = []
@@ -887,7 +888,10 @@ def nachverhandlung(s, erweitern=False, ohne=None):
                 # ein Mitglied kann eine Koalition blockieren. Jetzt rechnet auch hier jedes Mitglied seine Summe neu, unter −15 keine
                 # Option. Schalter KT_AUS=nv_mitglieder
                 if alt_ok and NV_MITGLIEDER:
-                    alt_ok = all(sp_ >= -15 for q in koal[1:] for _, sp_ in _mitgl_summen(V, q, kopf, c, halter, None))
+                    # Nachtrag 1 zu Folgeauftrag zu v64 (Messschalter KT_AN=nv_mitglieder_gesetz, Frage FED). Die Köpfe der alten Partner rechnen
+                    # mit dem Koalitionsgesetz (CN, 366), die weiteren Mitglieder ihrer Fraktion rechneten ohne Gesetz. Mit dem Schalter rechnen
+                    # beide mit demselben Angebot
+                    alt_ok = all(sp_ >= -15 for q in koal[1:] for _, sp_ in _mitgl_summen(V, q, kopf, c, halter, gesetz if NV_MITGL_GESETZ else None))
                 if not alt_ok: continue
                 own = V.summe(kopf, kopf, c, halter, gesetz)[0]
                 # 304 (FAN 1, Entscheidung von Pascal vom 13. Dezember 2026, Änderung am Doc, Schalter KT_AUS=nv_vergleich). Eine Minderheitsregierung mit Tolerierer
