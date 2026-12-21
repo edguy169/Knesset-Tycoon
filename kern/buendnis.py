@@ -355,6 +355,9 @@ def verzicht_oder_aufloesung(s, Valle, listen):
             # Frage FDX (Folgeauftrag zu v63, Punkt 1 c, Messschalter KT_AN=huerde_aufloesen, Standard aus). Alter Doc-Text vor 47, wer nach
             # den Runden klar unter der Hürde allein dasteht, löst sich auf, ohne Abwägung
             if "huerde_aufloesen" in (os.environ.get("KT_AN") or "").split(","): pass
+            # Folgeauftrag zu v64, Punkt 4 (Vorschlag zu FDX, Messschalter KT_AN=huerde_aufloesen_ohne_sitz, Standard aus). Der alte Satz nur für
+            # eine Partei ohne Sitz in der laufenden Knesset (Yachad, Zehut, Otzma, neue Parteien). Wer Abgeordnete hat, wägt nach 47 ab
+            elif "huerde_aufloesen_ohne_sitz" in (os.environ.get("KT_AN") or "").split(",") and not (getattr(s, "sitze_parteien", None) or {}).get(p, 0): pass
             elif 20 * (1 - B.pfall(Valle[p], p)) * B.tg(p, 1) + eigenstaendigkeit(s, p) - kosten > 0:
                 s.melde(f"{p} tritt klar unter der Hürde allein an"); continue
             for x in PO.aktive(s, p): x["ex_partei"] = x["partei"]; x["partei"] = None; x["fraktion"] = None; x["chef"] = False; x["ex"] = True   # v338 (Lücke 231)
