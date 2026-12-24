@@ -4667,3 +4667,9 @@ Porträts der Politiker entstehen aus denselben Teilen, je Politiker immer gleic
 ## 422 Kopfbedeckung bei Politikerinnen (Hinweis von Pascal vom 24. Dezember 2026, ergänzt 421)
 
 Tab Bildschirme, Porträts, anfügen „Nationalreligiöse Politikerinnen tragen je nach Anteil ein hinten gebundenes Tuch (kompromisslos), ein Haarband (prinzipientreu) oder nichts (pragmatisch), arabische Politikerinnen der Partei Shura einen Hidschab. Ultraorthodoxe Politikerinnen gibt es nicht (siehe Namen und Frauenanteil). Beim eigenen Chef ist alles frei wählbar.“ Zuordnung nach Anteil Ü, das Spiel kennt keinen Familienstand.
+
+## 423 Parteizentrale zeigt die Auslastung statt der Rechnung (Hinweis von Pascal vom 24. Dezember 2026)
+
+Abschnitt Gebäude, Für alle Gebäude, Zeile Anzeige, Text ersetzen durch „das Gebäudefenster zeigt bei der Parteizentrale die Auslastung in Prozent (Größe durch Kapazität der Stufe), in einem Satz die Folge für die Werbung und die Auslastung nach Ausbau und nach Abstufen. Die Größe rechnet weiter mit den Anhängern der letzten eigenen Umfrage und den Mitgliedern, ihre Bestandteile werden nicht angezeigt. Der Computer rechnet genauso mit seiner letzten Umfrage“. Tab Bildschirme, Zeile Gebäude, „Größe der Partei aus den Anhängern … Obergrenze der Mitglieder“ entsprechend kürzen. Die Obergrenze der Mitglieder steht im Bildschirm Mitglieder.
+
+Regel und Werte bleiben gleich. Beispiel im Entwurf, Größe 525.000 bei Stufe 4 bis 500.000 ist 105 %, Werbung mal Wurzel aus 500 durch 525, also etwa 2 % schwächer. Stufe 5 ergibt 53 %, Stufe 3 191 %.
