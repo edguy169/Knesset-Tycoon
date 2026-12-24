@@ -516,6 +516,7 @@
 "Name": "Name",
 "Name des Spielstands": "Name des Spielstands",
 "Name des Staats": "Name des Staats",
+"Name des Szenarios": "Name des Szenarios",
 "Name und Flagge lassen sich erst ändern, wenn die Knesset den gemeinsamen Staat beschlossen hat.": "Name und Flagge lassen sich erst ändern, wenn die Knesset den gemeinsamen Staat beschlossen hat.",
 "Nation": "Nation",
 "Nationaler Flügel": "Nationaler Flügel",
@@ -532,6 +533,7 @@
 "Neues Angebot": "Neues Angebot",
 "Neues Spiel": "Neues Spiel",
 "Neues Spiel, Januar 2015": "Neues Spiel, Januar 2015",
+"Neues Spiel, {s}": "Neues Spiel, {s}",
 "Neuwahl": "Neuwahl",
 "Neuwahl in 18 Wochen": "Neuwahl in 18 Wochen",
 "Neuwahl und Vertrauen": "Neuwahl und Vertrauen",
@@ -1636,5 +1638,14 @@
 "öffentliche": "öffentliche",
 "öffentliche Umfrage": "öffentliche Umfrage",
 "über Einsätze entscheidet die Regierung": "über Einsätze entscheidet die Regierung",
-"über der Grenze": "über der Grenze"
+"über der Grenze": "über der Grenze",
+"mitglied_abgang": "natürlicher Abgang",
+"mitglied_schwankung": "übliche Schwankung",
+"mitglied_obergrenze": "über der Obergrenze",
+"mitglied_politiker": "über eigene Politiker",
+"mitglied_buero": "Anwerbebüro",
+"mitglied_wahl": "nach Wahlen",
+"mitglied_enttaeuschung": "Enttäuschung",
+"mitglied_werbung": "Wahlkampf",
+"mitglied_zusammenschluss": "Zusammenschluss"
 }

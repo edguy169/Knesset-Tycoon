@@ -516,6 +516,7 @@
 "Name": "Name",
 "Name des Spielstands": "Name of saved game",
 "Name des Staats": "Name of the state",
+"Name des Szenarios": "Scenario name",
 "Name und Flagge lassen sich erst ändern, wenn die Knesset den gemeinsamen Staat beschlossen hat.": "Name and flag can only be changed once the Knesset has passed the joint state.",
 "Nation": "Nation",
 "Nationaler Flügel": "National wing",
@@ -532,6 +533,7 @@
 "Neues Angebot": "New offer",
 "Neues Spiel": "New game",
 "Neues Spiel, Januar 2015": "New game, January 2015",
+"Neues Spiel, {s}": "New game, {s}",
 "Neuwahl": "Early election",
 "Neuwahl in 18 Wochen": "Early election in 18 weeks",
 "Neuwahl und Vertrauen": "Elections and confidence",
@@ -1636,5 +1638,14 @@
 "öffentliche": "public",
 "öffentliche Umfrage": "public poll",
 "über Einsätze entscheidet die Regierung": "the government decides on operations",
-"über der Grenze": "above the limit"
+"über der Grenze": "above the limit",
+"mitglied_abgang": "natural turnover",
+"mitglied_schwankung": "usual fluctuation",
+"mitglied_obergrenze": "above the limit",
+"mitglied_politiker": "through own politicians",
+"mitglied_buero": "recruitment office",
+"mitglied_wahl": "after elections",
+"mitglied_enttaeuschung": "disappointment",
+"mitglied_werbung": "campaign",
+"mitglied_zusammenschluss": "merger"
 }

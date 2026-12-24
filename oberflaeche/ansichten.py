@@ -326,8 +326,12 @@ def mitglieder(b, p):
         d = W.M.D["anteile"].get(m, {}); g = {a: d.get(a, 0) * PO.GEW_MITGL[a] for a in ("prag", "prinz", "kompr")}; t = sum(g.values()) or 1   # Aufteilung wie politiker.gruppen
         z.append([m, *[round(n * g[a] / t) for a in ("prag", "prinz", "kompr")], round(n)])
     ms = ((b.partie.optionen or {}).get("mitschrift") or {}).get("mitglieder", {}).get(par) or []; u = FI.ueberlast(s, par)
-    ber = f.get("mitglieder_gruende") or None
-    zu = sum(max(0, y[1] - x[1]) for x, y in zip(ms, ms[1:])); ab = sum(min(0, y[1] - x[1]) for x, y in zip(ms, ms[1:]))
+    ber = {}
+    for g_ in [*(f.get("mitglieder_gruende_jahre") or {}).values(), f.get("mitglieder_gruende") or {}]:
+        for k, x in g_.items(): ber[k] = ber.get(k, 0.0) + x
+    ber = {k: round(x) for k, x in ber.items() if abs(x) >= .5} or None
+    if ber: zu, ab = sum(max(0, x) for x in ber.values()), sum(min(0, x) for x in ber.values())
+    else: zu = sum(max(0, y[1] - x[1]) for x, y in zip(ms, ms[1:])); ab = sum(min(0, y[1] - x[1]) for x, y in zip(ms, ms[1:]))
     return {"partei": par, "zeilen": sorted(z, key=lambda x: -x[4]), "gesamt": round(sum(f["mitglieder"].values())), "ober": round(.15 * an * u) if an else None, "verlauf": ms, "zugang": round(zu), "abgang": round(ab), "gruende": ber,
             "buero_zugang": round(FI.BUERO[f["buero"]][2] * an / 1e5 * max(0.0, 1 - sum(f["mitglieder"].values()) / max(.15 * an * u, 1)), 1) if f["buero"] and an else 0}
 

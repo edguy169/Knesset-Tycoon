@@ -55,6 +55,7 @@ class Bruecke:
             if self._p is None and bildschirm not in OHNE_SPIEL: return {"umleiten": "Menue"}
             if bildschirm == "Zuletzt": bildschirm = "Main"
             d = ansichten.ansicht(self._p, bildschirm, **p); d.setdefault("einstellungen", self._e)
+            if bildschirm in ("Menue", "Spielstart"): d["szenarien"] = self.szenarien()
             return sauber(d)
     # ---- Neues Spiel
     @staticmethod
@@ -81,9 +82,15 @@ class Bruecke:
                     x["gruendung"] = self._gruendung(g)
                 sp.append(x)
             o = {"sprache": self._e["sprache"], "ereignisse": self._e["ereignisse"], **(optionen or {}), "parteien_ui": ui, "aussehen": aus}
-            try: p = VB.Partie.neu(int(datetime.datetime.now().timestamp()) % 10 ** 6 if not o.get("startwert") else int(o.pop("startwert")), sp, o)
+            wert = int(o.pop("startwert", 0) or 0) or int(datetime.datetime.now().timestamp()) % 10 ** 6; szenario = o.pop("szenario", None)
+            try:
+                if szenario and VB.EDITOR is not None: p = VB.EDITOR.neue_partie(VB.EDITOR.lesen(self._pfad(szenario)), wert, sp, o)
+                else: p = VB.Partie.neu(wert, sp, o)
             except NotImplementedError: return {"ok": False, "grund": "noch_nicht_gebaut"}
-            except ValueError as e: return {"ok": False, "grund": str(e)}
+            except Exception as e:
+                if VB.EDITOR is not None and isinstance(e, VB.EDITOR.SzenarioFehler): return {"ok": False, "grund": e.grund, "text": e.text(self._e["sprache"])}
+                if isinstance(e, ValueError): return {"ok": False, "grund": str(e)}
+                raise
             self._p = p; self._n = None
             for k in ("parteien_ui", "aussehen"): p.optionen.setdefault(k, o[k])
             mitschrift(p); return {"ok": True}
@@ -172,11 +179,16 @@ class Bruecke:
         os.remove(p); return {"ok": True}
     # ---- Anzeige, die nichts am Spiel ändert
     def staat_setzen(self, name, flagge): self._p.optionen["staat"] = {"name": str(name)[:60], "flagge": int(flagge)}; return {"ok": True}
-    def szenario_sichern(self, daten):
+    def szenarien(self):
+        """Eigene Szenarien aus dem Editor, das Szenario 2015 steht fest im Menü"""
+        from . import verbindung as VB
+        if VB.EDITOR is None: return []
+        return [{"datei": os.path.basename(x["pfad"]), "name": x["name"]} for x in VB.EDITOR.liste(ordner()) if x["pfad"] and not x["fehler"]]
+    def szenario_sichern(self, daten, name=""):
         from . import verbindung as VB
         if VB.EDITOR is None: return {"ok": False, "grund": "noch_nicht_gebaut"}
         from . import aktionen
-        return sauber(aktionen.editor_sichern(VB.EDITOR, daten, ordner()))
+        return sauber(aktionen.editor_sichern(VB.EDITOR, daten, ordner(), name, self._e["sprache"]))
     def beenden(self):
         if self._fenster: self._fenster.destroy()
         return {"ok": True}

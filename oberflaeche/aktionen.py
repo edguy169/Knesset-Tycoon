@@ -64,4 +64,8 @@ def kern(name, p, partie):
     if ich is None: return None, "zuschauer"
     f = TABELLE.get(name); return f(p, partie, ich) if f else (name, p)
 
-def editor_sichern(editor, daten, ordner): return {"ok": False, "grund": "noch_nicht_gebaut"}
+def editor_sichern(editor, daten, ordner, name="", sprache="de"):
+    """Legt die Änderungen des Editors als eigenes Szenario ab, text ist der fertige Satz zum Grund"""
+    r = dict(editor.sichern_pfade(daten, ordner, str(name).strip()))
+    if not r["ok"]: r["text"] = editor.grund_text(r["grund"], sprache)
+    return r
