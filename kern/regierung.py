@@ -104,7 +104,7 @@ def bilden(seed, s=None):
     try:
         # v338 (Abweichung 13, Doc Sondierung) hat kein Kandidat eine Option mit Mehrheit, stehen die Minderheitsoptionen gleich in der
         # Sondierung, Empfehlungen und Versuche laufen dann über sie (formation_tol mit Toleranz), statt erst nach einem ganzen Lauf
-        if "minderheit" not in AUS_REG:
+        if "minderheit" not in AUS_REG and not _V.NUR[0]:
             if _V._MARKS is None: _V._MARKS = _V.sondierung()
             if _V.MENSCH[0]: _V.MENSCH[0].marken(_V._MARKS)
             if not any(all(x[0] for x in m.values()) for c, m in _V._MARKS.items()):
@@ -122,7 +122,7 @@ def bilden(seed, s=None):
                 cp, cq = _PO.chef(s, p_), _PO.chef(s, q_)
                 if cp and cq: _PO.groll_person(cp, cq["name"], w_ * _PO.UEBERG[cp["typ"]] * _PO.ANTF[cp["anteil"]])
         # v338 (Abweichung 14) der Egoist als dritter Kandidat steht jetzt in formation, sobald keiner auf 61 Empfehlungen kommt
-        if r["combo"] or "minderheit" in AUS_REG: return r
+        if r["combo"] or "minderheit" in AUS_REG or _V.NUR[0]: return r
         # v338 (Lücke 13) ohne Mehrheitsoption eine Minderheitsregierung mit Tolerierern (Doc Minderheitsregierung)
         sys.argv = ["vtest.py", "1"] + REGELN + ["--minderheit_nach_scheitern"]
         rt = _V.formation_tol(seed)

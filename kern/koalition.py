@@ -1300,9 +1300,9 @@ def alternativregierung(s, k):
     if frisch: V.VERDECKT_FEST.update(vd[1])
     else: V.VERDECKT_NEU.clear()
     try:
-        V.KANDIDAT.clear(); V.KANDIDAT[k] = k; V._MARKS = None; V._ANG.clear()
+        V.KANDIDAT.clear(); V.KANDIDAT.update({k: k, alt[0]: alt[0]}); V.NUR[0] = k; V._MARKS = None; V._ANG.clear()
         r = bilden(s.zufall.randrange(10**9), s)
-    finally: V.KANDIDAT.clear(); V.KANDIDAT.update(kalt); V._MARKS = None; V._ANG.clear(); V.VERDECKT_FEST.clear()
+    finally: V.NUR[0] = None; V.KANDIDAT.clear(); V.KANDIDAT.update(kalt); V._MARKS = None; V._ANG.clear(); V.VERDECKT_FEST.clear()
     if not frisch: s.verdeckt_regierung = (s.datum, dict(V.VERDECKT_NEU))
     if not r["combo"] or r["kopf"] != k or r.get("tolerierer") or sum(sz.get(x, 0) for x in r["combo"]) < 61:
         s.misstrauen_pause = s.datum + datetime.timedelta(days=182); s.melde(f"Misstrauensvotum von {_V.HAUPT[k]} scheitert"); return False

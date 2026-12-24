@@ -6,16 +6,24 @@ from . import aktion, folge_von, probe
 A = sys.modules["abgeleitet"]; B = LI._B
 FORMEN = ("anschluss", "fusion")
 
+_ANT = [None, None]   # Stimmen je Partei für den Stand dieser Woche, reiner Zwischenspeicher
+def _anteile(s):
+    k = (id(s), s.datum, tuple(W.PARTEIEN), tuple(sorted(BU.RUHEND)), len(s.chronik))
+    if _ANT[0] != k:
+        x = {}
+        with probe(s): x = LE.partei_anteile(s)
+        _ANT[:] = [k, x]
+    return dict(_ANT[1])
 def _lage(s, p):
     if getattr(s, "wk", None) or PO.listen_fest(s): return "im_wahlkampf"
     return "partei_hat_rat" if p in PO.rat(s) else None
 def _groesse(s, x, va, um): return (um.get(x, 0.0), va.get(x, 0.0))
 def _paar(s, p, q):
     """(klein, gross) nach den öffentlichen Umfragen."""
-    va = LE.partei_anteile(s); um = BU._sitze_umfrage(s, va)
+    va = _anteile(s); um = BU._sitze_umfrage(s, va)
     return (p, q) if _groesse(s, q, va, um) >= _groesse(s, p, va, um) else (q, p)
 def _grund(s, p, q):
-    if q not in W.PARTEIEN or q in BU.RUHEND or q == p or LE.partei_anteile(s).get(q, 0) < 0.3: return "partei_unbekannt"
+    if q not in W.PARTEIEN or q in BU.RUHEND or q == p or _anteile(s).get(q, 0) < 0.3: return "partei_unbekannt"
     if q in PO.rat(s): return "partei_hat_rat"
     kp, kq = A.TYP.get(p) == "Klientel", A.TYP.get(q) == "Klientel"
     if (kp or kq) and not (kp and kq and set(A.ZIEL.get(p) or []) & set(A.ZIEL.get(q) or [])): return "klientelpartei"
@@ -25,7 +33,7 @@ def partner(s, p): return [q for q in W.PARTEIEN if _grund(s, p, q) is None]
 def _rechnen(s, p, q, d):
     """Summe des Computers q für das Angebot d ohne verdeckten Wert, None heißt, er redet nicht. Dieselbe Rechnung wie buendnis.pruefen,
     dazu die Punkte des Angebots, je Platz 5, Spitze 20, Zusage 20 mal Chance zu regieren, Gesetz 10 (S, Werte aus Block 1 und 3)."""
-    va = {x: v for x, v in LE.partei_anteile(s).items() if x not in BU.RUHEND}
+    va = {x: v for x, v in _anteile(s).items() if x not in BU.RUHEND}
     LE.einstellen(s, {x: v for x, v in va.items() if v >= 0.3 or x in (p, q)})
     if B.konflikt([p, q]) or not B.redet(p, q, B.NOT_FENSTER): return None
     klein, gross = _paar(s, p, q); x = BU._wert(q, p, d["form"])
@@ -69,7 +77,7 @@ def _abschliessen(s, p, d, bleibt=None):
     BU.zusammenlegen(s, k, g, d["form"], chef_=d["chef"], zusage=d["zusage"], bleibt=bleibt)
     sp = getattr(s, "sichere_plaetze", {}).get(g)
     if sp and d["plaetze"]:   # erwartete Plätze der kleineren Partei plus oder minus, gegen 120 Sitze
-        ges = max(4.0, 1.2 * sum(LE.partei_anteile(s).get(x, 0) for x in (g, k))); t = sum(sp.values()) or 1; f = max(0.0, min(1.0, t + d["plaetze"] / ges)) / t
+        ges = max(4.0, 1.2 * sum(_anteile(s).get(x, 0) for x in (g, k))); t = sum(sp.values()) or 1; f = max(0.0, min(1.0, t + d["plaetze"] / ges)) / t
         s.sichere_plaetze[g] = {x: y * f for x, y in sp.items()}
     if alt and A.haltung(g, d["gesetz"]) != alt[0]: PA.haltung_festlegen(s, g, d["gesetz"], alt[1] if A.G[d["gesetz"]]["achsen"] and not next(iter(A.G[d["gesetz"]]["achsen"].values()))["betrag"] else alt[0])
     return True

@@ -24,7 +24,7 @@ class Mensch:
     # ---- Sondierung ----
     def _offen(self, p, marks):
         """Optionen, in denen die Partei vorkommt und nicht selbst verhandelt."""
-        return [c for c in marks if c[0] != SP.fraktion(p) and any(x.lstrip("~") == SP.fraktion(p) for x in c)]
+        return [c for c in marks if c[0] != SP.fraktion(p) and V.NUR[0] in (None, c[0]) and any(x.lstrip("~") == SP.fraktion(p) for x in c)]
     def _fragen(self, p, marks, cs, anlass):
         f = SP.fraktion(p); alt = self.m["marken"]
         opt = [{"id": _schl(c), "kopf": c[0], "partner": [x for x in c[1:] if not x.startswith("~")], "tolerierer": [x[1:] for x in c if x.startswith("~")],
@@ -69,6 +69,7 @@ class Mensch:
 
     # ---- Empfehlung ----
     def empfehlung(self, p, plan):
+        if V.NUR[0]: return None   # beim Misstrauensvotum empfiehlt niemand
         e = self.m["empfehlung"]
         if p not in e:
             a, _ = SP.frage_jetzt(p, "empfehlung", "Regierungsbildung", {"kandidaten": list(V.KANDIDAT), "erste_wahl": {k: list(c) for k, c in plan.items()}},

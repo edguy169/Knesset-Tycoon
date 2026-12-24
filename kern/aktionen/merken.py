@@ -17,6 +17,9 @@ _AUSSEN = {"kern.api", "kern.spieler", "kern.aktionen"}   # hat eigenen Zustand 
 # Reine Zwischenspeicher, der Schlüssel enthält alle Eingangswerte, sie bleiben stehen (Laufzeit, _GEO allein sind über 100 MB)
 _CACHE = {("kern.modell", "_GEO"), ("kern.modell", "_GEO_WTS"), ("kern.land", "_DRUCK_MEMO")}
 
+# Zwischenspeicher mit unveränderlichen Schlüsseln und Werten, eine flache Kopie reicht (Laufzeit)
+_FLACH = {("kern.politiker", "_CK_CACHE"), ("kern.politiker", "_CR_CACHE"), ("kern.politiker", "_CC"), ("abgeleitet", "_WU"), ("kern.vt.abgeleitet", "_WU")}
+
 def _module():
     out = []
     for n, m in list(sys.modules.items()):
@@ -73,11 +76,14 @@ class Stand:
         self.wurzeln = wurzeln; self.halter = dict(wurzeln)
         f = io.BytesIO(); p = _Pick(f, wurzeln, self.halter)
         aus = {id(getattr(sys.modules[n], k)) for n, k in _CACHE if n in sys.modules}
+        self.flach = [(o, dict(o)) for o in {id(o): o for o in (getattr(sys.modules.get(n), k, None) for n, k in _FLACH) if isinstance(o, dict)}.values()]
+        aus |= {id(o) for o, _ in self.flach}
         p.dump([(i, _inhalt(o)) for i, o in wurzeln.items() if i not in aus])
         self.roh = f.getvalue()
     def zurueck(self):
         daten = _Unpick(io.BytesIO(self.roh), self.halter).load()
         for i, (art, x) in daten: _zurueck(self.wurzeln[i], art, x)
+        for o, x in self.flach: o.clear(); o.update(x)
         for m, k, x in self.namen:
             if m.__dict__.get(k, _Pick) is not x: m.__dict__[k] = x
         for n, m in self.mods:

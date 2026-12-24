@@ -197,6 +197,7 @@ def rote_linie(combo):
             if "--ki_linie" in sys.argv and ki_verletzt(a, b): return True
     return False
 
+NUR = [None]   # nur dieser Kandidat verhandelt (Misstrauensvotum eines Spielers), sonst None
 MENSCH = [None]   # Verhandlungen der Spieler, gesetzt von kern/regierung.py, ohne Spieler None
 NICHT = set()   # Kombinationen, in die ein Beteiligter nicht eintritt, weil er sie gleich wieder sprengen würde (spiel._regierung_bilden)
 MAX_UEBER = int(next((a.split("=")[1] for a in sys.argv if a.startswith("--ueber=")), 1))
@@ -1171,6 +1172,7 @@ def formation(seed, log=False):
     if PRAES[0] is not None and len(ordnung) >= 2 and zaehl[ordnung[0]] < 61 and zaehl[ordnung[0]] - zaehl[ordnung[1]] <= 3:
         erst = PRAES[0](ordnung[:2], dict(zaehl)); ordnung = [erst] + [k for k in ordnung if k != erst]
     versuche = [(ordnung[0], 3), (ordnung[1], 2)] + [(k, 1) for k in ordnung[2:3]]   # Phase 3, ein Versuch (dritter Kandidat)
+    if NUR[0]: versuche = [(NUR[0], 3)]
     verdeckt = {}; aufgedeckt = set(); gescheitert = set(); versucht = set(); _GESCH[0] = gescheitert
     nr = 0; gesamt_v = sum(n for _, n in versuche)
     for kopf, n in versuche:
@@ -1356,6 +1358,7 @@ def formation_tol(seed, log=False):
     if PRAES[0] is not None and len(ordnung) >= 2 and zaehl[ordnung[0]] < 61 and zaehl[ordnung[0]] - zaehl[ordnung[1]] <= 3:
         erst = PRAES[0](ordnung[:2], dict(zaehl)); ordnung = [erst] + [k for k in ordnung if k != erst]
     versuche = [(ordnung[0], 3), (ordnung[1], 2)] + [(k, 1) for k in ordnung[2:3]]   # Phase 3, ein Versuch (dritter Kandidat)
+    if NUR[0]: versuche = [(NUR[0], 3)]
     verdeckt = {}; aufgedeckt = set(); versucht = set(); fehl = set(); _GESCH[0] = fehl
     nr = 0; protokoll = []
     def hv(f, kopf):
