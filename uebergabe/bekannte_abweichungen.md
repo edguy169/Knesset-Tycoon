@@ -16,5 +16,6 @@ Stand Entwurf 24. Dezember 2026, Werte aus dem Großlauf G12 (300 Läufe). Nach 
 | Otzma an der ersten Wahl ab 2019 ohne Sitz | 105 von 300 Läufen (35 %) | höchstens ein Viertel | Der Likud bindet die Nationalreligiösen seit der letzten Eichung stärker, für Otzma bleibt weniger | 178, 220 |
 | Arabische Listen | 14 / 15 / 14 / 14 / 15 Sitze (2019a, 2019b, 2021, 2022, 2026) | 10 / 13 / 10 / 10 / 19 | Im Spiel treten sie fast immer gemeinsam an. Echt sank die Beteiligung, wenn die Listen zerstritten waren, das kennt das Spiel nicht | 211 |
 | Russischsprachige Wähler | Gantz etwa gleichauf mit Yisrael Beiteinu | Yisrael Beiteinu klar vorn (40 % gegen 15 %) | Yisrael Beiteinu liegt schon 2015 etwas zu tief, und Gantz erbt die russischen Wähler von Yesh Atid | 176 |
-| Zionistische Union 2015 mit dem Likud in der Regierung | 82 von 300 Läufen | nie | Hängt an einem Sitz mehr oder weniger. Mit dem echten Ergebnis kommt immer die echte Koalition | 222, 224 |
+| Zionistische Union 2015 mit dem Likud in der Regierung | 82 von 300 Läufen | nie | Hängt an einem Sitz mehr oder weniger. Mit dem echten Ergebnis kommt immer die echte Koalition | 222 |
+| Groll der Politiker über Partner in der Koalition | alte Grenze (Milieus stehen sich mit −2 gegenüber) | Doc-Satz mit der Schmerzgrenze | Mit dem Doc-Satz verlässt Barkat den Likud schon 2015 in 49 von 72 Läufen. Frage FEE | 224 |
 | Hadash als Partner des Likud | sehr selten, in G12 0 von 300 | nie | Ein Karrierist stürzt in Hadash den Vorsitzenden und nimmt Ämter an. Prüfpunkt bleibt in der Auswertung | 217 |

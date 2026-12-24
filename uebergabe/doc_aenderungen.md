@@ -4601,3 +4601,5 @@ Gemessen (Wähler und Beliebtheit, 72 Läufe, gegen G12 mit 412 auf denselben St
 Code. kern/themen.py (verhasst_teil, empoerung_regierung, verhasst_boden), kern/beliebtheit.py (koalition_verhasst), kern/politiker.py (koalition_groll, VERHASST_GROLL), kern/__init__.py (STANDARD_AN).
 
 Ärger über Koalitionen und Gespräche (95) und der Unmut über die alte Regierung haben im Doc eigene Formeln und fragen nicht nach einer verhassten Partei, dort keine Abweichung.
+
+Geprüft zu G13. Der Standard auf Commit a28ad97 ohne Schalter rechnet auf 72 Läufen (0 bis 35, 100 bis 135) gleich wie G12 mit KT_AN=ruhe_startdaten,verhasst_grenze (Wahlergebnisse, Regierungen, Umfragen je Halbjahr, Schicksal der Parteien). Feste Tests auf a28ad97, ein Gesamtlauf, 12 von 12 grün.
