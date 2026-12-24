@@ -4567,3 +4567,7 @@ Warum. Pascals Begründung bei Yachad (reicht es nicht einmal mit einer Liste, l
 Code. kern/buendnis.py (verzicht_oder_aufloesung), kern/__init__.py (STANDARD_AN).
 
 Geprüft zu 413 (Nachtrag 2 zu v64, b und c). Der Standard auf Commit e90e83d ohne Schalter rechnet auf 72 Läufen (0 bis 35, 100 bis 135) gleich wie G11 mit KT_AN=huerde_aufloesen_ohne_sitz (Wahlergebnisse, Regierungen, Umfragen je Halbjahr, Schicksal der Parteien, 72 von 72 gleich). Feste Tests auf e90e83d, ein Gesamtlauf, 12 von 12 grün.
+
+Gemessen zu 343 (Neuheitsbonus halb für Politiker, die schon in einer Partei waren, Schalter KT_AN=neuheit_gesicht, Frage FEA, nicht im Standard), 72 Läufe auf G11 gegen G11 auf denselben Startwerten. Lauf 31, Sa'ar gründet nicht, Likud 31 und 32 statt 0 (1,9 %). Absurdes 1 (nur FDY) statt 2. Likud unter 12 6 statt 4, Regierung ohne Likud 8 statt 6, Gantz erste Umfrage 13 wie G11, Höchstwert allein 16,5 statt 19 (Anker 19 bis 24), Blau-Weiß 24,5 statt 27, Likud an den Tagen 34,5 / 34 / 32 / 34 / 33.
+
+Zum Zustand G12 auf 72 Läufen (e90e83d). Likud 34 / 33 / 32 / 32 / 31,8, Likud unter 12 4, Blau-Weiß 25, Haredim (Stimmen) 11,80 / 11,71 / 11,75, Gantz 13 / 17,5, Zehut Auflösung 61, Otzma ohne Sitz 2019a 36 (berichtigt 28), Absurdes 2 (FDY Lauf 107, Likud 2,15 % Lauf 31), Wahlen 2019 bis 2022 eine Wahl in 37 von 72, rechter Block ohne YB an der ersten Wahl ab 2019 Mitte 61, ab 61 in 38 von 72.
