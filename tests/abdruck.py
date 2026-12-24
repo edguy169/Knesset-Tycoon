@@ -2,6 +2,9 @@
 python3 tests/abdruck.py [Wochen]           prüft
 python3 tests/abdruck.py [Wochen] neu       schreibt neu (nur mit Entscheidung von Pascal)"""
 import sys, os, json, hashlib, time, warnings
+# Die Rechnung hängt an einigen Stellen an der Reihenfolge von Mengen, die Python je Prozess neu würfelt. Deshalb immer mit fester Reihenfolge
+if os.environ.get("PYTHONHASHSEED") != "0" and "frei" not in sys.argv:
+    os.environ["PYTHONHASHSEED"] = "0"; os.execv(sys.executable, [sys.executable] + sys.argv)
 warnings.filterwarnings("ignore"); sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from kern import spiel
 n = int(sys.argv[1]) if len(sys.argv) > 1 else 60
