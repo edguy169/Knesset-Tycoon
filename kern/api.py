@@ -11,6 +11,19 @@ STANDARD = {"ereignisse": "historisch", "kommunal": "ein_tag", "sprache": "de"}
 STARTPARTEIEN = ("Likud", "Awoda", "Hatnua", "Yesh Atid", "Kulanu", "Jüdisches Heim", "Tkuma", "Shas", "Yisrael Beiteinu", "UTJ", "Meretz",
                  "Hadash", "Ra'am", "Balad", "Ta'al", "Otzma", "Yachad", "Zehut")
 
+class _Leer: pass
+_FRISCH = []
+VORBEREITEN = []   # Funktionen ohne Parameter, die geänderte Startdaten einsetzen (Editor), laufen vor jedem neuen Spiel nach frisch()
+def frisch():
+    """Alle Modulvariablen des Kerns wie nach dem Programmstart. Ohne das rechnete ein zweites Spiel im selben Programm mit demselben
+    Startwert anders als das erste, weil kern/reset.py nicht alles zurückstellt. Der Stand wird beim Laden dieses Moduls gemerkt."""
+    if _FRISCH: _FRISCH[0].zurueck()
+def _merken():
+    import importlib, pkgutil, kern
+    for m in pkgutil.iter_modules(kern.__path__):
+        if not m.ispkg and m.name != "api" and m.name != "__main__": importlib.import_module("kern." + m.name)
+    _FRISCH.append(merken.Stand(_Leer()))
+
 class Partie:
     @classmethod
     def neu(cls, startwert, spieler, optionen=None):
@@ -20,8 +33,10 @@ class Partie:
         if grund: raise ValueError(grund)
         self = cls.__new__(cls)
         self.optionen = dict(STANDARD, **(optionen or {}))
+        frisch()
+        for f in VORBEREITEN: f()
         kommunal.modus_setzen(self.optionen["kommunal"]); ereignisse.MODUS = self.optionen["ereignisse"]
-        SP.MENSCHEN.clear()
+        SP.MENSCHEN.clear(); SP.lauf_aus()
         s = self.s = spiel.neues_spiel(startwert)
         self.spieler = []
         for i, x in enumerate(spieler or []):
@@ -200,3 +215,5 @@ def gruendung_pruefen(felder):
     try: st = gruendung.stufen_vorschlag(pos); z = gruendung.ziele_vorschlag(felder)
     except Exception: st, z = None, []
     return {"ok": g is None, "grund": g, "stufen": st, "ziele": z}
+
+_merken()

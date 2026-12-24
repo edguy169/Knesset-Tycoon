@@ -45,7 +45,12 @@ def nein(p, name, grund, **par):
     e = p.ausfuehren(name, **par); assert not e["ok"] and e["grund"] == grund, (name, par, e)
 def ja(p, name, **par):
     v = p.pruefen(name, **par); assert v["ok"], (name, par, v)
-    e = p.ausfuehren(name, **par); assert e["ok"], (name, par, e); return e["ergebnis"]
+    e = p.ausfuehren(name, **par)
+    import random
+    r = random.Random(3)
+    while e["grund"] == "antwort_noetig" or (p._vorgang and p.fragen()):   # etwa neue Minister
+        f = p.fragen()[0]; a, x = _antwort(r, f); e = p.antworten(f["id"], a, **x)
+    assert e["ok"], (name, par, e); return e["ergebnis"]
 def weiter(p, n=1, wahl=None):
     import random
     r = random.Random(1)
@@ -77,7 +82,7 @@ def test_wahlkampf():
 # ---- Eigene Partei ----
 def test_gebaeude():
     with stand() as (p, s):
-        f = s.fin["Likud"]; f["konto"] = 1e9; st = f["zentrale"]; f["bau"] = []; s.fin["Likud"]["monatsgeld_jahr"] = (s.datum.year, 1e10)
+        f = s.fin["Likud"]; f["konto"] = 1e9; st = f["zentrale"]; f["bau"] = []; f["buero"] = 0; f["center"] = 0; s.fin["Likud"]["monatsgeld_jahr"] = (s.datum.year, 1e10)
         nein(p, "gebaeude_bauen", "gebaeude_unbekannt", art="schloss", stufe=1); nein(p, "gebaeude_bauen", "stufe_ungueltig", art="zentrale", stufe=st)
         v = p.pruefen("gebaeude_bauen", art="buero", stufe=f["buero"] + 1); e = ja(p, "gebaeude_bauen", art="buero", stufe=f["buero"] + 1); assert abs(1e9 - f["konto"] - v["preis"]) < 1 and e["fertig"]
         nein(p, "gebaeude_bauen", "wird_gebaut", art="buero", stufe=3)
@@ -307,8 +312,8 @@ def test_verteidigung():
 
 def test_gemeinsamer_staat():
     with stand() as (p, s):
-        nein(p, "staat_benennen", "kein_gemeinsamer_staat", name="Land"); s.gemeinsamer_staat_da = True; nein(p, "staat_benennen", "name_ungueltig", name=""); nein(p, "staat_benennen", "flagge_unbekannt", name="Land", flagge="x")
-        ja(p, "staat_benennen", name="Bundesland", flagge="entwurf_1"); assert s.staat == {"name": "Bundesland", "flagge": "entwurf_1"}
+        nein(p, "staat_benennen", "kein_gemeinsamer_staat", staatsname="Land"); s.gemeinsamer_staat_da = True; nein(p, "staat_benennen", "name_ungueltig", staatsname=""); nein(p, "staat_benennen", "flagge_unbekannt", staatsname="Land", flagge="x")
+        ja(p, "staat_benennen", staatsname="Bundesland", flagge="entwurf_1"); assert s.staat == {"name": "Bundesland", "flagge": "entwurf_1"}
 
 # ---- Bündnisse ----
 def test_buendnis():

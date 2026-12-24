@@ -13,7 +13,7 @@ import numpy as np
 _KERN = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 _FEST = (types.FunctionType, types.BuiltinFunctionType, types.ModuleType, types.MethodType, type, types.CodeType, ctypes.CDLL, ctypes._CFuncPtr)
 _CONT = (dict, list, set, collections.deque)
-_AUSSEN = {"kern.api", "kern.spieler", "kern.aktionen"}   # hat eigenen Zustand (offene Antworten), der beim Zurückstellen bleibt
+_AUSSEN = {"kern.api", "kern.spieler", "kern.aktionen", "kern.speichern", "kern.anzeige", "kern.statistik", "kern.editor"}   # eigener Zustand (offene Antworten) oder keiner der Rechnung
 # Reine Zwischenspeicher, der Schlüssel enthält alle Eingangswerte, sie bleiben stehen (Laufzeit, _GEO allein sind über 100 MB)
 _CACHE = {("kern.modell", "_GEO"), ("kern.modell", "_GEO_WTS"), ("kern.land", "_DRUCK_MEMO")}
 

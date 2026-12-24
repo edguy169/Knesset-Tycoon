@@ -212,7 +212,9 @@ def _runde_spieler(s, f, partei, koal):
     """Runde eines Spielers (Doc Reihenfolge der Gesetze, Vormerken beim Spieler). Vorgemerktes wird eingebracht, ist es blockiert oder
     ist nichts vorgemerkt, fragt das Spiel nach."""
     vm = (getattr(s, "vorgemerkt", None) or {}).get(partei) or {}
-    if vm.get("passen"): s.vorgemerkt.pop(partei); return False
+    gp = s.__dict__.setdefault("runde_gepasst", {})
+    if gp.get(partei) == s.datum: return False   # wer passt, wird in derselben Woche nicht noch einmal gefragt
+    if vm.get("passen"): s.vorgemerkt.pop(partei); gp[partei] = s.datum; return False
     g, d = vm.get("gesetz"), vm.get("richtung"); grund = None
     for _ in range(20):
         if g:
@@ -224,7 +226,7 @@ def _runde_spieler(s, f, partei, koal):
                 if getattr(s, "vorgemerkt", None): s.vorgemerkt.pop(partei, None)
                 return True
         a, par = SP.frage_jetzt(partei, "runde", "Politik", {"vorgemerkt": {"gesetz": g, "richtung": d} if g else None, "hindernis": grund}, ["einbringen", "passen"])
-        if a == "passen": return False
+        if a == "passen": gp[partei] = s.datum; return False
         g, d = par.get("gesetz"), par.get("richtung")
     return False
 

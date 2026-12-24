@@ -189,9 +189,10 @@ def dauerbefehl(s, p, an): s.dauerbefehle = dict(getattr(s, "dauerbefehle", None
 
 # ---- Gemeinsamer Staat (Doc Bilder und Sonderfälle) ----
 FLAGGEN = ("bisher", "entwurf_1", "entwurf_2", "entwurf_3")
-def _staat(s, p, name, flagge="bisher"):
+def _staat(s, p, staatsname, flagge="bisher"):   # nicht „name“, so heißt schon die Aktion in api.pruefen
+    name = staatsname
     if not isinstance(name, str) or not 2 <= len(name.strip()) <= 40 or set(name) & set("<>\"\n\t"): return "name_ungueltig"
     return None if flagge in FLAGGEN else "flagge_unbekannt"
-@aktion("staat_benennen", "GemeinsamerStaat", _staat, {"name": {"art": "text", "min": 2, "max": 40}, "flagge": {"art": "wahl", "werte": list(FLAGGEN)}},
+@aktion("staat_benennen", "GemeinsamerStaat", _staat, {"staatsname": {"art": "text", "min": 2, "max": 40}, "flagge": {"art": "wahl", "werte": list(FLAGGEN)}},
         lambda s, p: _kopf_lage(s, p) or (None if s.__dict__.get("gemeinsamer_staat_da") else "kein_gemeinsamer_staat"))
-def staat_benennen(s, p, name, flagge="bisher"): s.staat = {"name": name.strip(), "flagge": flagge}; s.melde(f"Der gemeinsame Staat heißt {name.strip()}")
+def staat_benennen(s, p, staatsname, flagge="bisher"): s.staat = {"name": staatsname.strip(), "flagge": flagge}; s.melde(f"Der gemeinsame Staat heißt {staatsname.strip()}")
