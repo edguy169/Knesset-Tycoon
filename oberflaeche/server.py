@@ -7,6 +7,9 @@ def starte(bruecke, port=0):
         def __init__(self, *a, **k): super().__init__(*a, directory=os.path.join(HIER, "web"), **k)
         def log_message(self, *a): pass
         def end_headers(self): self.send_header("Cache-Control", "no-store"); super().end_headers()
+        def do_GET(self):
+            if self.path == "/favicon.ico": self.send_response(204); self.end_headers(); return
+            super().do_GET()
         def do_POST(self):
             if bruecke is None: self.send_error(404); return
             fn = self.path.rsplit("/", 1)[-1]; a = json.loads(self.rfile.read(int(self.headers.get("Content-Length") or 0)) or "[]")
