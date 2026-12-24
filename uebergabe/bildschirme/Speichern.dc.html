@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Laden und Speichern</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="/_blob/1f77b6b0cd9f765560f7ac3805ecb52b">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div style="min-height:900px;background:#F4F7FC;display:flex;flex-direction:column">
+<div style="height:28px;background:#fff;border-top:14px solid #0038B8"></div>
+<div style="max-width:1000px;width:100%;margin:0 auto;padding:32px 24px;display:flex;flex-direction:column;gap:20px">
+<h1>Laden und Speichern</h1>
+<section class="card"><h2>Speichern</h2><div class="row"><label class="field" style="flex:1">Name des Spielstands<input value="Machar, Wahlkampf 2015"></label><button class="btn" type="button" style="align-self:flex-end">Speichern</button></div></section>
+<section class="card"><h2>Spielstände</h2><div class="scroll"><table class="tbl"><thead><tr><th scope="col">Name</th><th scope="col">Datum im Spiel</th><th scope="col">gespeichert</th><th scope="col"></th></tr></thead><tbody><tr><td><b>Machar, nach der Wahl</b></td><td>4. Mai 2015</td><td class="muted">24.12.2026 18:10</td><td><div class="row"><button class="btn ghost" type="button">Laden</button><button class="btn ghost" type="button" aria-label="Spielstand Machar, nach der Wahl löschen">Löschen</button></div></td></tr><tr><td><b>Machar, Wahlkampf</b></td><td>26. Januar 2015</td><td class="muted">24.12.2026 17:42</td><td><div class="row"><button class="btn ghost" type="button">Laden</button><button class="btn ghost" type="button" aria-label="Spielstand Machar, Wahlkampf löschen">Löschen</button></div></td></tr><tr><td><b>Kol Echad, erster Versuch</b></td><td>9. März 2015</td><td class="muted">22.12.2026 21:05</td><td><div class="row"><button class="btn ghost" type="button">Laden</button><button class="btn ghost" type="button" aria-label="Spielstand Kol Echad, erster Versuch löschen">Löschen</button></div></td></tr><tr><td><b>Automatisch</b></td><td>19. Januar 2015</td><td class="muted">24.12.2026 18:31</td><td><div class="row"><button class="btn ghost" type="button">Laden</button><button class="btn ghost" type="button" aria-label="Spielstand Automatisch löschen">Löschen</button></div></td></tr></tbody></table></div></section>
+<div class="row" style="justify-content:flex-end"><a class="btn ghost" href="Menue.dc.html">Zurück</a></div>
+</div></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

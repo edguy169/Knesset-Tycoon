@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Hauptmenü</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="/_blob/1f77b6b0cd9f765560f7ac3805ecb52b">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div style="min-height:900px;display:flex;flex-direction:column;background:#fff">
+<div style="height:28px;background:#fff;border-top:14px solid #0038B8"></div>
+<div class="row" style="justify-content:flex-end;padding:16px 24px 0" role="group" aria-label="Sprache"><button class="btn" type="button">Deutsch</button><button class="btn ghost" type="button">English</button></div>
+<div style="flex:1;display:flex;flex-wrap:wrap;gap:48px;align-items:center;justify-content:center;padding:48px 24px">
+<div style="flex:0 1 420px;display:flex;flex-direction:column;gap:16px">
+<svg width="200" height="200" viewBox="0 0 26 26" aria-hidden="true"><path d="M13 2 L23 19 L3 19 Z M13 24 L3 7 L23 7 Z" fill="none" stroke="#0038B8" stroke-width="1.4"/></svg>
+<h1 style="font-size:52px;color:#0038B8;font-weight:800">Knesset-Tycoon</h1>
+</div>
+<nav aria-label="Hauptmenü" style="flex:0 1 380px;display:flex;flex-direction:column;gap:12px">
+<label class="field">Szenario<select><option>2015, Wahl zur 20. Knesset</option></select></label>
+<a class="btn" style="min-height:56px;font-size:17px" href="Spielstart.dc.html">Neues Spiel</a>
+<a class="btn ghost" style="min-height:56px;font-size:17px" href="Speichern.dc.html">Spielstand laden</a>
+<a class="btn ghost" style="min-height:56px;font-size:17px" href="Speichern.dc.html">Spiel speichern</a>
+<a class="btn ghost" style="min-height:56px;font-size:17px" href="Optionen.dc.html">Optionen</a>
+<a class="btn ghost" style="min-height:56px;font-size:17px" href="Editor.dc.html">Editor</a>
+<a class="btn ghost" style="min-height:56px;font-size:17px" href="Main.dc.html">Zurück ins Spiel</a>
+<button class="btn ghost" style="min-height:56px;font-size:17px" type="button">Beenden</button>
+</nav>
+</div>
+<div style="height:28px;background:#fff;border-bottom:14px solid #0038B8"></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

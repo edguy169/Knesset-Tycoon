@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Editor, Politiker</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="/_blob/1f77b6b0cd9f765560f7ac3805ecb52b">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div style="min-height:900px;background:#F4F7FC"><div style="height:28px;background:#fff;border-top:14px solid #0038B8"></div><div style="max-width:1300px;margin:0 auto;padding:32px 24px;display:flex;flex-direction:column;gap:20px">
+<div class="head"><h1>Editor, Szenario 2015</h1><div class="row"><a class="btn ghost" href="Menue.dc.html">Zurück</a><button class="btn" type="button">Speichern</button></div></div>
+<div class="tabs"><a href="Editor.dc.html">Parteien</a><a class=on href="EditorPolitiker.dc.html">Politiker</a><a href="EditorMilieus.dc.html">Milieus</a><a href="EditorGesetze.dc.html">Gesetze</a><a href="EditorBeziehungen.dc.html">Beziehungen</a><a href="EditorSperrklausel.dc.html">Sperrklausel</a></div><div class="grid3"><section class="card" style="gap:2px"><h2>Politiker</h2><a href="#" style="display:flex;min-height:34px;align-items:center;padding:0 8px;border-radius:6px;text-decoration:none;color:#0B1B3F;background:#E8EEFB;font-weight:700">Yoav Linder</a><a href="#" style="display:flex;min-height:34px;align-items:center;padding:0 8px;border-radius:6px;text-decoration:none;color:#0B1B3F;">Yardena Gutman</a><a href="#" style="display:flex;min-height:34px;align-items:center;padding:0 8px;border-radius:6px;text-decoration:none;color:#0B1B3F;">Moti Carmi</a><a href="#" style="display:flex;min-height:34px;align-items:center;padding:0 8px;border-radius:6px;text-decoration:none;color:#0B1B3F;">Oren Shefi</a><a href="#" style="display:flex;min-height:34px;align-items:center;padding:0 8px;border-radius:6px;text-decoration:none;color:#0B1B3F;">Yosef Paz</a><a href="#" style="display:flex;min-height:34px;align-items:center;padding:0 8px;border-radius:6px;text-decoration:none;color:#0B1B3F;">Rami Hadar</a><a href="#" style="display:flex;min-height:34px;align-items:center;padding:0 8px;border-radius:6px;text-decoration:none;color:#0B1B3F;">Yechiel Yanuv</a></section><section class="card" style="grid-column:span 2"><h2>Yoav Linder</h2><div class="grid3" style="gap:12px"><label class="field">Name<input value="Yoav Linder"></label><label class="field">Partei<select><option>Machar</option><option>Maoz</option><option>parteilos</option></select></label><label class="field">Jahrgang<input value="1963"></label><label class="field">Milieu<select><option>Säkulares Zentrum</option><option>Säkulare Peripherie</option><option>Traditionelle</option><option>Nationalreligiöse</option><option>Ultraorthodoxe</option><option>Russischsprachige</option><option>Arabische Bürger</option><option>Drusen</option></select></label><label class="field">Anteil<select><option>pragmatisch</option><option>prinzipientreu</option><option>kompromisslos</option></select></label><label class="field">Typ<select><option>Überzeugter</option><option>Loyalist</option><option>Karrierist</option><option>Egoist</option><option>Volkstribun</option><option>Strippenzieher</option></select></label><label class="field">Heimatstadt<select><option>Tel Aviv-Jaffa</option><option>Haifa</option></select></label><label class="field">Bekanntheit<input value="95"></label><label class="field">Beliebtheit<input value="46"></label></div>
+<h2>Position</h2><div class="scroll"><table class="tbl"><thead><tr><th scope="col">Achse</th><th scope="col">Wert</th></tr></thead><tbody><tr><td>Wirtschaft</td><td><input aria-label="Wirtschaft" value="+25" style="width:84px;min-height:36px;border:1px solid #C5D0E4;border-radius:6px;padding:0 8px;font:inherit"></td></tr><tr><td>Religion und Staat</td><td><input aria-label="Religion und Staat" value="−65" style="width:84px;min-height:36px;border:1px solid #C5D0E4;border-radius:6px;padding:0 8px;font:inherit"></td></tr><tr><td>Sicherheit</td><td><input aria-label="Sicherheit" value="+10" style="width:84px;min-height:36px;border:1px solid #C5D0E4;border-radius:6px;padding:0 8px;font:inherit"></td></tr><tr><td>Freiheit und Ordnung</td><td><input aria-label="Freiheit und Ordnung" value="−30" style="width:84px;min-height:36px;border:1px solid #C5D0E4;border-radius:6px;padding:0 8px;font:inherit"></td></tr><tr><td>Nation</td><td><input aria-label="Nation" value="+40" style="width:84px;min-height:36px;border:1px solid #C5D0E4;border-radius:6px;padding:0 8px;font:inherit"></td></tr></tbody></table></div></section></div></div></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

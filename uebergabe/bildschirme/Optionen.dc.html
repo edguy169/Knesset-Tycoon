@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Optionen</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="/_blob/1f77b6b0cd9f765560f7ac3805ecb52b">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div style="min-height:900px;background:#F4F7FC;display:flex;flex-direction:column">
+<div style="height:28px;background:#fff;border-top:14px solid #0038B8"></div>
+<div style="max-width:900px;width:100%;margin:0 auto;padding:32px 24px;display:flex;flex-direction:column;gap:20px">
+<h1>Optionen</h1>
+<section class="card"><h2>Sprache</h2><div class="row"><button class="btn" type="button">Deutsch</button><button class="btn ghost" type="button">English</button></div></section>
+<section class="card"><h2>Historische Ereignisse</h2>
+<div class="row"><button class="btn" type="button">historisch</button><button class="btn ghost" type="button">locker</button><button class="btn ghost" type="button">aus</button></div>
+<span>Ereignisse von außen, die nicht an Israel hängen, etwa das Atomabkommen mit dem Iran 2015 oder der Eingriff Russlands in Syrien. Die Innenpolitik ist nicht vorgegeben, sie entsteht im Spiel.</span>
+<table class="tbl" style="font-size:14px"><tbody><tr><td><b>historisch</b></td><td>kommen zum echten Termin</td></tr><tr><td><b>locker</b></td><td>kommen in einem Zeitfenster um den echten Termin</td></tr><tr><td><b>aus</b></td><td>keine historischen Ereignisse, nur zufällige</td></tr></tbody></table></section>
+<section class="card"><h2>Verhandlungen ohne dich</h2>
+<label class="field">Geschwindigkeit<input type="range" min="1" max="3" value="2" style="accent-color:#0038B8"></label>
+<div class="row muted" style="justify-content:space-between"><span>jeden Schritt zeigen</span><span>nur das Ergebnis</span></div></section>
+<div class="row" style="justify-content:flex-end"><a class="btn ghost" href="Menue.dc.html">Zurück</a><a class="btn" href="Menue.dc.html">Übernehmen</a></div>
+</div></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

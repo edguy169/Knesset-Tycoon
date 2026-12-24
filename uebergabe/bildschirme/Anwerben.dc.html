@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Anwerben</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="/_blob/1f77b6b0cd9f765560f7ac3805ecb52b">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div class="kt">
+<header class="top">
+<div class="brand"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><path d="M13 2 L23 19 L3 19 Z M13 24 L3 7 L23 7 Z" fill="none" stroke="#fff" stroke-width="2"/></svg>Knesset-Tycoon</div>
+<div class="meta">
+<div><b>Datum</b>Mo 18. Januar 2016, Woche 3</div>
+<div><b>Knessetwahl</b>regulär November 2019</div>
+<div><b>Konto Machar</b>₪ 24,3 Mio.</div>
+</div>
+<div class="spacer"></div>
+<a class="btn white" href="Menue.dc.html">Menü</a>
+<button class="btn white" type="button">Woche beenden</button>
+</header>
+<div class="body">
+<nav class="nav" aria-label="Bereiche">
+<a href="Main.dc.html">Übersicht</a>
+<a href="Nachrichten.dc.html">Nachrichten</a>
+<a href="Karte.dc.html">Karte</a>
+<div class="grp">Eigene Partei</div>
+<a href="Parteizentrale.dc.html">Parteizentrale</a>
+<a href="Politiker.dc.html">Politiker</a>
+<a class="on" href="Anwerben.dc.html">Anwerben</a>
+<a href="Mitglieder.dc.html">Mitglieder</a>
+<a href="Gebaeude.dc.html">Gebäude</a>
+<a href="Finanzen.dc.html">Finanzen</a>
+<a href="Wahlkampf.dc.html">Wahlkampf</a>
+<a href="Umfragen.dc.html">Umfragen</a>
+<div class="grp">Land und Wähler</div>
+<a href="Milieus.dc.html">Milieus</a>
+<div class="grp">Knesset und Regierung</div>
+<a href="Parlament.dc.html">Parlament</a>
+<a href="Politik.dc.html">Politik</a>
+<a href="Kabinett.dc.html">Kabinett</a>
+<a href="Ressorts.dc.html">Ressorts</a>
+<a href="Neuwahl.dc.html">Neuwahl und Vertrauen</a>
+<div class="grp">Archiv</div>
+<a href="Archiv.dc.html">Statistik und Chroniken</a>
+</nav>
+<main class="main">
+<div class="head"><div><h1>Anwerben</h1></div></div>
+<div class="grid3">
+<section class="card" style="grid-column:span 2"><h2>Politiker anderer Parteien und Parteilose</h2><div class="scroll"><table class="tbl"><thead><tr><th scope="col">Name</th><th scope="col">jetzt</th><th scope="col">Typ</th><th scope="col">Aussicht</th><th scope="col"></th></tr></thead><tbody><tr><td><a href="Profil.dc.html">Eyal Mizrahi</a></td><td>parteilos</td><td>Karrierist</td><td><span class="chip c-gruen">beste Wahl für ihn</span></td><td><div class="row"><button class="btn" type="button">Angebot machen</button></div></td></tr><tr><td><a href="Profil.dc.html">Ronit Ben-Ami</a></td><td>parteilos</td><td>Überzeugter</td><td><span class="chip c-gruen">beste Wahl für sie</span></td><td><div class="row"><button class="btn" type="button">Angebot machen</button></div></td></tr><tr><td><a href="Profil.dc.html">Eran Matalon</a></td><td><span class="dot" style="background:#C62828"></span>HaPoalim</td><td>Egoist</td><td><span class="chip c-gelb">käme, ginge aber lieber woandershin</span></td><td><div class="row"><button class="btn" type="button">Angebot machen</button></div></td></tr><tr><td><a href="Profil.dc.html">Noam Harel</a></td><td>parteilos</td><td>Karrierist</td><td><span class="chip c-gelb">käme, ginge aber lieber woandershin</span></td><td><div class="row"><button class="btn" type="button">Angebot machen</button></div></td></tr><tr><td><a href="Profil.dc.html">Yosef Lefkowitz</a></td><td><span class="dot" style="background:#3D3D3D"></span>Brit HaTorah</td><td>Loyalist</td><td><span class="chip c-rot">kommt nicht</span></td><td><div class="row"><button class="btn off" type="button">Angebot machen</button></div></td></tr></tbody></table></div></section>
+<section class="card"><h2>Angebot an Ronit Ben-Ami</h2>
+<label class="field">Art<select><option>Zusage für nach der Wahl</option><option>Amt sofort</option><option>Kandidatur bei einer Kommunalwahl</option></select></label>
+<label class="field">Amt<select><option>Inneres</option><option>Gesundheit</option></select></label>
+<span><span class="chip c-gruen">beste Wahl für sie</span></span><button class="btn" type="button">Angebot schicken</button></section>
+<section class="card" style="grid-column:span 3"><h2>Bewerbungen</h2>
+<div class="row" style="justify-content:space-between"><div><h3>Noa Shapira möchte zu Machar</h3><span class="muted">parteilos, Säkulare Peripherie, pragmatisch</span></div><div class="row"><button class="btn ghost" type="button">Ablehnen</button><button class="btn" type="button">Aufnehmen</button></div></div></section>
+</div>
+</main>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>
