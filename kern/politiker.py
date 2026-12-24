@@ -409,6 +409,7 @@ def beitritt_anliegen(s, f, halter, gesetz):
         s.__dict__.setdefault("anliegen_log", []).append([s.datum.isoformat(), p["name"], p["partei"], a])
     _gesammelt(samm)
 
+VERHASST_GROLL = "verhasst_groll" in (os.environ.get("KT_AN") or "").split(",")
 def koalition_groll(s):
     """v338 (Lücke 36) Koalition mit einer Partei, die für das Milieu eines Politikers verhasst ist, auch als Tolerierer.
     +30 gegen die eigene Partei und +30 gegen ihren Chef, der mit ihr koaliert."""
@@ -418,7 +419,7 @@ def koalition_groll(s):
         verhasst = [f for f in koal if f != p["fraktion"] and any(A.REL[p["milieu"]].get(z, 0) <= -2 for z in A.ZIEL.get(_V.HAUPT.get(f), []))]
         teil_ = 1.0
         from . import themen as _THv
-        if _THv.VERHASST_GRENZE or _THv.VERHASST_LAGER:   # 414
+        if VERHASST_GROLL and (_THv.VERHASST_GRENZE or _THv.VERHASST_LAGER):   # 414, für Politiker nur mit KT_AN=verhasst_groll (72 Läufe, Barkat verließ den Likud 2015 in 49, Austritte 798 statt 371)
             teil_ = max([_THv.verhasst_teil(p["milieu"], x) for f in koal if f != p["fraktion"] for x in _V.MITGLIEDER.get(f, [_V.HAUPT.get(f)]) if x] or [0.0])
             verhasst = teil_ > 0
         if not verhasst: continue
