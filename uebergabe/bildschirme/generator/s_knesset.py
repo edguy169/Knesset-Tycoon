@@ -106,7 +106,7 @@ neuwahl = f'''<div class="head"><div><h1>Neuwahl und Vertrauen</h1><p>Regierung 
 <div class="grid2">
 <section class="card"><h2>Auflösungsgesetz</h2>{z("Stimmen","59 von 61")}<div class="bar"><span style="width:49%"></span></div><button class="btn off" type="button">Einbringen, es fehlen 2 Stimmen</button></section>
 <section class="card"><h2>Auflösung durch den Ministerpräsidenten</h2>{z("Mehrheit", chip("orange","wackelt"))}{z("Wahl danach","in 18 Wochen")}<button class="btn" type="button">Knesset auflösen</button></section>
-<section class="card"><h2>Misstrauensvotum</h2>{z("Kandidat","Isaac Herzog, Oppositionsführer")}{z("Parteien","Zionistische Union, Yesh Atid, Kulanu, Meretz, Yisrael Beiteinu")}{z("Tolerierung","Vereinte Liste")}{z("Mehrheit", chip("rot","unwahrscheinlich"))}<button class="btn off" type="button">nur für den Oppositionsführer</button></section>
+<section class="card"><h2>Misstrauensvotum</h2>{z("Kandidat","Isaac Herzog, Oppositionsführer")}{z("Parteien","Zionistische Union, Yesh Atid, Kulanu, Meretz, Yisrael Beiteinu")}{z("Sitze","56 von 61 nötigen Ja")}{z("Mehrheit", chip("rot","unwahrscheinlich"))}<button class="btn off" type="button">nur für den Oppositionsführer</button></section>
 <section class="card"><h2>Bestätigung der Regierung</h2>{z("Termin","14. Mai 2016")}{z("dafür","55")}{z("dagegen","59")}{chip("rot","ohne UTJ keine Mehrheit")}</section></div>'''
 
 # Milieus
