@@ -3,7 +3,7 @@ import datetime, os
 AN = set(filter(None, os.environ.get("KT_AN", "").split(",")))   # Vergleichsschalter, z. B. KT_AN=wahltag_wurf (alte Würfe am Wahltag)
 AUS = set(filter(None, os.environ.get("KT_AUS", "").split(",")))   # Testschalter, z. B. KT_AUS=personen,wahlkampf
 from .zustand import Spielstand
-from . import waehler, wahl, regierung, koalition, milieus, politiker, land, ereignisse, bevoelkerung, kommunal, rotelinien, listenereignis, themen
+from . import spieler as SP, waehler, wahl, regierung, koalition, milieus, politiker, land, ereignisse, bevoelkerung, kommunal, rotelinien, listenereignis, themen
 
 # v338 (Befund 105, Entscheidung vom 4. Dezember 2026) das Wählermodell liest die Haltung der Parteien zu den Kerninteressen der Milieus
 # aus der aktuellen Haltung im Spiel statt aus der Starttabelle, so kommen Haltungswechsel, Abspaltungen und Gründungen bei den Wählern an
@@ -133,9 +133,10 @@ def umfrage(s, befragte=500):
     sitze = wahl.knessetwahl(roh, waehler.ANDERE_ANTEIL, waehler.ABKOMMEN)
     s.umfragen.append((s.datum.isoformat(), sitze)); s.umfrage_anteile = roh
     roh_m = {L: sum(r[L] for r in inst) / len(inst) for L in roh}
-    sitze_m = {}
+    sitze_m = {}; s.umfragen_institute = []   # Sitze je Institut (A, B, C) der letzten Umfrage, nur zum Anzeigen (36)
     for r in inst:
-        for L, n in (wahl.knessetwahl(r, waehler.ANDERE_ANTEIL, waehler.ABKOMMEN) if r is not roh else sitze).items(): sitze_m[L] = sitze_m.get(L, 0.0) + n / len(inst)
+        x_ = wahl.knessetwahl(r, waehler.ANDERE_ANTEIL, waehler.ABKOMMEN) if r is not roh else sitze; s.umfragen_institute.append(dict(x_))
+        for L, n in x_.items(): sitze_m[L] = sitze_m.get(L, 0.0) + n / len(inst)
     s.umfragen_schnitt = (getattr(s, "umfragen_schnitt", []) + [sitze_m])[-3:]
     from . import beliebtheit as _BLu; _BLu.umfrage(s)   # Beliebtheit des Chefs folgt den Umfragen (Folgeauftrag zu v9, Punkt 5)
     s.umfrage_termine = (getattr(s, "umfrage_termine", []) + [(s.datum, roh_m)])[-26:]   # 2 Jahre, für die Bewegung je Partei
@@ -224,6 +225,10 @@ def _wahltag(s, listen):
         waehler.setze_listen(listen)
 
 def knessetwahl(s):
+    """Zählung und Regierungsbildung. In woche laufen beide als eigene Schritte, damit das Wahlergebnis steht, bevor ein Spieler verhandelt."""
+    wahl_zaehlen(s); return _regierung_bilden(s)
+
+def wahl_zaehlen(s):
     s.erst_seit_wahl = {}   # v338 (Abweichung 71) Beweglichkeit der Erstwähler gilt bis zur nächsten Wahl
     listen = getattr(s, "listen", None)
     if listen:
@@ -239,7 +244,7 @@ def knessetwahl(s):
         for L, n in s.sitze.items():
             f = regierung.FRAKTION_DER_LISTE.get(L)
             if f: regierung._V.SITZE[f] = n
-        return _regierung_bilden(s)
+        return
     anteile, bet = _wahltag(s, {L: list(ps) for L, ps in waehler._START_LISTEN.items()})
     s.wahl_anteile = dict(anteile)
     abk = getattr(s, "abkommen", None)   # v338 (Lücke 83) Abkommen aus dem Ereignis 2 Wochen vor der Wahl
@@ -247,7 +252,6 @@ def knessetwahl(s):
     s.melde("Knessetwahl " + ", ".join(f"{L} {n}" for L, n in s.sitze.items() if n))
     _nach_wahl(s, anteile)
     regierung.setze_sitze(s.sitze)
-    return _regierung_bilden(s)
 
 def _nach_wahl(s, anteile):
     """v337 (D, E) Wahlkampfgeld und Vorschuss verrechnen, Gebäude prüfen, Wahlkampf beenden."""
@@ -459,7 +463,13 @@ def _boykott_aufruf(s):
     if "boykott" not in AUS: from . import boykott; boykott.aufruf(s, s.zufall)   # v338 (Lücke 19)
 
 def woche(s):
-    """Eine Spielwoche. Stufe 2 füllt die übrigen Schritte (Ereignisse, Gesetze, Zufriedenheit, Personal)."""
+    """Eine Spielwoche, ihre Schritte nacheinander. Mit Spielern ruft kern/api.py die Schritte einzeln auf und kann einen Schritt vor einer
+    offenen Frage zurückstellen."""
+    for schritt, faellig in SCHRITTE:
+        if faellig is None or faellig(s): schritt(s)
+
+def _w_anfang(s):
+    if SP.MENSCHEN: from . import parteien as _PAs; _PAs.haltungen_woche(s)
     ende = s.datum + datetime.timedelta(days=6)
     ereignisse.woche(s, s.zufall)                    # 1 Ereignisse
     rotelinien.woche(s)
@@ -520,11 +530,17 @@ def woche(s):
     from . import umfragen; umfragen.woche(s)
     if "personen" not in AUS:
         from . import personen; personen.woche(s, s.zufall)   # v337 (G, I)
-    t = s.termine.get("knesset")
-    if t:
-        if s.datum <= t - datetime.timedelta(weeks=politiker.LISTEN_WOCHEN) <= ende and (politiker._LISTEN_ALT or getattr(s, "wahlen_gezaehlt", 0) >= 1):   # 240 nicht vor der Startwahl
+
+def _listen_faellig(s):
+    t = s.termine.get("knesset"); ende = s.datum + datetime.timedelta(days=6)
+    return bool(t) and s.datum <= t - datetime.timedelta(weeks=politiker.LISTEN_WOCHEN) <= ende and (politiker._LISTEN_ALT or getattr(s, "wahlen_gezaehlt", 0) >= 1)   # 240 nicht vor der Startwahl
+def _w_listen(s):
             from . import parteien; parteien.programmwechsel(s); listenereignis.ereignis_listen(s); s.listen_neu = True; _boykott_aufruf(s); politiker.listenaufstellung(s); politiker.milieu_kandidaten(s); waehler.setze_listen(s.listen)
-        if s.datum <= t - datetime.timedelta(weeks=2) <= ende: listenereignis.ereignis_stimmteilung(s)
+
+def _w_ende(s):
+    ende = s.datum + datetime.timedelta(days=6)
+    t = s.termine.get("knesset")
+    if t and s.datum <= t - datetime.timedelta(weeks=2) <= ende: listenereignis.ereignis_stimmteilung(s)
     # v337 (D, E) Wahlkampf in der Frist vom Stichtag 14 Wochen vor der Wahl, Finanzen jede Woche
     from . import wahlkampf, finanzen
     t = s.termine.get("knesset")
@@ -542,7 +558,15 @@ def woche(s):
     from . import beliebtheit; beliebtheit.woche(s); waehler.chefs_setzen(s)
     if "wahlkampf" not in AUS: from . import wahlkampf_kommunal as _WKK; _WKK.woche(s)   # v338 (Lücke 53 Rest)
     kommunal.woche(s, s.zufall)                      # Kommunalwahlen, Wahlen als letzter Schritt
-    t = s.termine.get("knesset")
-    if t and s.datum <= t <= ende: knessetwahl(s)      # letzter Schritt der Woche
+
+def _wahl_faellig(s):
+    t = s.termine.get("knesset"); return bool(t) and s.datum <= t <= s.datum + datetime.timedelta(days=6)
+def _w_wahl(s): wahl_zaehlen(s); s.bildung_offen = True      # letzter Schritt der Woche
+def _w_bildung(s): s.bildung_offen = False; _regierung_bilden(s)
+def _w_datum(s):
     from . import statistik as _ST; _ST.woche(s)       # Bau 2, schreibt Verläufe und Anzeigenamen mit, ohne Wirkung auf die Rechnung
     s.datum += datetime.timedelta(days=7)
+
+def _bildung_faellig(s): return getattr(s, "bildung_offen", False)   # benannt, damit sich alles sichern lässt
+SCHRITTE = ((_w_anfang, None), (_w_listen, _listen_faellig), (_w_ende, None), (_w_wahl, _wahl_faellig),
+            (_w_bildung, _bildung_faellig), (_w_datum, None))

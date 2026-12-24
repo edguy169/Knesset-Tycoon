@@ -61,4 +61,4 @@ def zuruecksetzen():
         # Mischungen selbst werden zurückgesetzt. Im zweiten Spiel eines Prozesses stürzte das Ereignis Listen ab, sobald eine
         # neue Partei gleichen Namens vor ihrer ersten Wahl verhandelte (tests/test_groll_quelle.py, Partei Barak)
         if _SNAP[1].get("WZK") is not None: sys.modules["block3"].WZK.clear(); sys.modules["block3"].WZK.update(_SNAP[1]["WZK"])
-    sys.modules["abgeleitet"].HALTUNG_DYN.clear(); sys.modules["abgeleitet"].SPERR_ROT = set()
+    sys.modules["abgeleitet"].HALTUNG_DYN.clear(); sys.modules["abgeleitet"].SPIELER_ZIEL.clear(); sys.modules["abgeleitet"].SPERR_ROT = set()

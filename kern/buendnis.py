@@ -7,6 +7,7 @@ import os, sys
 import numpy as np
 from . import waehler as W, listen as LI
 from .regierung import _V
+from . import spieler as SP
 A = sys.modules["abgeleitet"]; B = LI._B
 RUHEND = set()
 AUS = -50.0
@@ -129,7 +130,7 @@ def pruefen(s):
     from . import politiker as _POr
     _rat = set(_POr.rat(s))
     for p in sorted(vl, key=lambda x: V[x]):
-        if p in RUHEND or p not in B.V: continue
+        if p in RUHEND or p not in B.V or SP.ist(p): continue   # der Spieler bietet Anschluss und Fusion selbst an
         # v338 (Befund 115) Anschluss und Fusion nur, wenn die Partei an der Hürde zu scheitern droht (Chance ab 10 %, S). Vorbilder
         # im Doc sind Kulanu 2019 und Awoda mit Meretz 2024, beide an der Hürde. Eine große Partei mit Bindung, Mitgliedern und
         # Gebäuden gibt sich nach einem Einbruch nicht auf
@@ -181,6 +182,11 @@ def pruefen(s):
             a = _wert(p, q, art) + hv - ea
             if _DBG_B: print("DBG-BUEND", s.datum, p, q, art, round(a_ap, 2), round(a, 2), flush=True)
             if a < -15: continue   # unter −15 gibt es weder Ja noch Gegenangebot, die Summe der anderen Seite ändert daran nichts
+            if SP.ist(q):   # das Angebot geht an den Spieler
+                if a >= 0 and (getattr(s, "buendnis_nein", {}) or {}).get((p, q), s.datum) <= s.datum:
+                    SP.frage_spaeter(s, q, "buendnis", "Verhandlung", {"partei": p, "form": art, "name_bleibt": q if gr(q) >= gr(p) else p}, ["annehmen", "ablehnen"], standard="ablehnen",
+                                     wochen=4, schluessel=p, intern={"partei": p, "form": art})
+                continue
             b = _wert(q, p, art) + hv - eb
             if _DBG_A:   # nur Ausgabe (Folgeauftrag zu v38, Punkt 2 b), ändert keinen Weg
                 print("DBG-ANSCHL", s.datum, p, q, art, "a", round(a, 2), "b", round(b, 2), "eigen", round(ea, 1), round(eb, 1), "verdeckt", round(hv, 1),
@@ -203,7 +209,9 @@ def pruefen(s):
 def _ruhen(p):
     RUHEND.add(p); W.PARTEI_ASC[p] = AUS; W.AUS_PARTEIEN.add(p)   # Folgeauftrag zu v60, Punkt 3
 
-def zusammenlegen(s, klein, gross, art):
+def zusammenlegen(s, klein, gross, art, chef_=None, zusage=True, bleibt=None):
+    """chef_ (Name) und zusage kommen aus der Verhandlung mit einem Spieler, bleibt ist die Nummer des Spielers, der nach einer Fusion zweier
+    Spielerparteien weiterspielt."""
     from . import politiker as PO, gedaechtnis
     # Bindung, je Gruppe b1 plus b2 minus b1 mal b2 (Doc Parteiidentifikation, Anteile an der Obergrenze)
     # je Flügel gerechnet (Bindung je Flügel, Folgeauftrag zu v7, Punkt 2), in einem Milieu mit einem Flügel wie vorher
@@ -250,6 +258,7 @@ def zusammenlegen(s, klein, gross, art):
     if art == "fusion" and ck and cg:
         if PO.SPERRE_CHEF_ALLE and PO._gesperrt(s, ck): wechsel = False   # 406, ein Gesperrter wird nicht Chef
         elif gross in PO.rat(s) or A.TYP.get(gross) == "Personen": wechsel = PO.pw(ck) > PO.pw(cg)
+        elif chef_ is not None: wechsel = chef_ == ck["name"]   # im Angebot vereinbart
         else: wechsel = bool(PO.abstimmung(s, gross, cg, ck, s.zufall, abzug=False))
         if wechsel: cg["chef"] = False; ck["chef"] = True; PO.chef_wechsel(s, gross, cg, ck)
     if art == "fusion":
@@ -263,9 +272,9 @@ def zusammenlegen(s, klein, gross, art):
             c_ = PO.chef(s, gross)
             s.anzeigename = getattr(s, "anzeigename", {}); s.anzeigename[gross] = f"Partei {c_['name'].split()[-1]}" if c_ else f"{gross}-{klein}"
             s.melde(f"Die fusionierte Partei heißt nun {s.anzeigename[gross]}")
-    if art == "anschluss" and ck:
+    if art == "anschluss" and ck and zusage:
         s.zusagen = getattr(s, "zusagen", []) + [{"partei": klein, "partner": gross, "person": ck["name"], "art": "Ministeramt", "seit": s.datum}]
-    if art == "fusion" and ck and cg:   # v338 (Abweichung 9) Zusage für den, der nicht Chef wird
+    if art == "fusion" and ck and cg and zusage:   # v338 (Abweichung 9) Zusage für den, der nicht Chef wird
         nicht = cg if ck.get("chef") else ck
         s.zusagen = getattr(s, "zusagen", []) + [{"partei": gross, "partner": gross, "person": nicht["name"], "art": "Ministeramt", "seit": s.datum}]
     # v338 (Abweichung 9) Plätze. Beim Anschluss sichere Plätze für die Gruppen der kleineren Partei als eigener Flügel, bei der Fusion ein
@@ -284,6 +293,7 @@ def zusammenlegen(s, klein, gross, art):
     fin = getattr(s, "fin", {})
     if klein in fin and gross in fin:
         a, b = fin[gross], fin[klein]
+        from .finanzen import grund_merken; grund_merken(s, a, zusammenschluss=sum(b["mitglieder"].values()))
         for m, n in b["mitglieder"].items(): a["mitglieder"][m] = a["mitglieder"].get(m, 0) + n
         for k in ("zentrale", "buero", "center"): a[k] = max(a[k], b[k])
         a["konto"] += b["konto"]; a["schuld"] += b["schuld"]; b["mitglieder"] = {}; b["konto"] = b["schuld"] = 0.0
@@ -292,6 +302,7 @@ def zusammenlegen(s, klein, gross, art):
         for L, ps in s.listen.items(): neu[L] = list(ps)
         W.setze_listen(neu)
     else: W.setze_listen({L: list(ps) for L, ps in W._START_LISTEN.items()})
+    SP.partei_wechseln(s, klein, gross, bleibt)
     s.melde(f"{klein} {'schließt sich' if art == 'anschluss' else 'fusioniert mit'} {gross}{' an' if art == 'anschluss' else ''}")
     if art != "anschluss":
         from . import parteien as _PA; _PA.programmwechsel(s, nur=gross)   # v338 (Lücke 147) gleich nach einer Fusion
@@ -320,7 +331,7 @@ def verzicht_oder_aufloesung(s, Valle, listen):
             if k_ not in s.verdeckt_paar: s.verdeckt_paar[k_] = 0.5 * (s.zufall.uniform(-10, 10) + s.zufall.uniform(-10, 10))
             v_p = 20 * (B.chance_reg((q, p)) if B.BLOCKCHANCE else B.pregier((q, p))) + 10 + s.verdeckt_paar[k_] - 20 * (1 - B.pfall(Valle[p], p))
             if v_p < 0 and v_p >= -15: v_p += 10; s.__dict__.setdefault("verzicht_gesetz", {})[p] = q
-            if v_p < 0: continue
+            if v_p < 0 and not SP.ist(p): continue
             # Der Gebende rechnet mit (Vorschlag, Entscheidung offen, 5. Dezember 2026). Vorher gab jeder Partner im Lager, ohne
             # Rechnung. Er gibt nur, wenn er über 0 bleibt
             # Was der Verzicht dem Gebenden bringt, misst er mit dem Wählermodell, den Zuwachs seiner Partei, wenn die andere fehlt
@@ -335,7 +346,12 @@ def verzicht_oder_aufloesung(s, Valle, listen):
                 _zuw[p] = {x: V1_.get(x, 0.0) - Valle.get(x, 0.0) for x in Valle}
             v_q = (_zuw[p].get(q, 0.0) - Valle.get(p, 0.0)) * 1.2 * 5 * B.tg(q, 2) \
                 - 20 * (B.chance_reg((q, p)) if B.BLOCKCHANCE else B.pregier((q, p))) * B.tg(q, 1) + s.verdeckt_paar[k_]
+            if SP.ist(q):
+                if SP.frage_jetzt(q, "verzicht_zusage", "Listen", {"partei": p, "zusage": "Ministeramt"}, ["zusagen", "ablehnen"])[0] == "zusagen": kand2.append(q); break
+                continue
             if v_q >= 0: kand2.append(q); break
+        if SP.ist(p) and (not kand2 or SP.frage_jetzt(p, "verzicht_angebot", "Listen", {"partner": kand2[0], "zusage": "Ministeramt"}, ["annehmen", "ablehnen"])[0] == "ablehnen"):
+            s.melde(f"{p} tritt klar unter der Hürde allein an"); continue
         if kand2:
             q = kand2[0]
             s.zusagen = getattr(s, "zusagen", []) + [{"partei": p, "partner": q, "person": ch["name"] if ch else p, "art": "Ministeramt", "seit": s.datum}]

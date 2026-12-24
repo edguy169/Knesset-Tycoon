@@ -3,7 +3,7 @@ Die Verhandlung ist Block 3 mit Pokern, gerechnet auf die Parteien und die Umfra
 einer gemeinsamen Liste nach Stimmenanteil an ihre Parteien und von dort an die Fraktionen (Ü)."""
 import math, sys
 import numpy as np
-from . import waehler as W, listen as LI
+from . import waehler as W, listen as LI, spieler as SP
 from .regierung import _V, FRAKTION_DER_LISTE
 from .politiker import FRAKTION_DER_PARTEI
 A = sys.modules["abgeleitet"]; B = LI._B
@@ -207,7 +207,7 @@ def ereignis_listen(s):
     for p in Valle: _UM.vor_entscheidung(s, p)                   # v338 (Lücke 44) Rang 2 vor dem Ereignis Listen
     # v338 (Lücke 44) verhandelt wird mit der eigenen Umfrage, also mit Messfehler (Ü ein gemeinsamer Messwurf, 1.000 Befragte)
     Vm = {p: max(0.05, v + 100 * s.zufall.gauss(0, _UM.fehler(v / 100, 1000))) for p, v in Valle.items()}
-    V = {p: v for p, v in Vm.items() if Valle[p] >= 0.3}         # Parteien ohne nennenswerte Wähler verhandeln nicht (Ü)
+    V = {p: v for p, v in Vm.items() if Valle[p] >= 0.3 or SP.ist(p)}         # Parteien ohne nennenswerte Wähler verhandeln nicht (Ü), Spieler immer
     einstellen(s, V)
     # 253. Chance zu regieren je Partei für den Wert der Spitze (wie 248 a)
     B.CHANCE_REG.clear()
@@ -285,7 +285,10 @@ def ereignis_listen(s):
                     _zc[p_] = {x: V1_.get(x, 0.0) - Valle.get(x, 0.0) for x in Valle}
                 return _zc[p_]
             B.ZUWACHS_FN[0] = _zuw_fn
-        listen, form = B.ereignis(s.zufall.randrange(10 ** 9))
+        if SP.MENSCHEN:
+            from .aktionen import listen as _AL; B.MENSCH[0] = _AL.Mensch(s)
+        try: listen, form = B.ereignis(s.zufall.randrange(10 ** 9))
+        finally: B.MENSCH[0] = None
         B.ZUWACHS_FN[0] = None
         s.__dict__.setdefault("verzicht_runde_log", []).extend([[str(s.datum)] + list(x) for x in B.VERZICHT_RUNDE_LOG[_n0v:]])   # 397, nur Messung
         s.__dict__.setdefault("huerde_liste_log", []).extend([[str(s.datum)] + list(x) for x in B.HUERDE_LOG[_n0h:]])   # 393, nur Messung
@@ -428,7 +431,7 @@ def ausschluss_7a(s):
 def ereignis_stimmteilung(s):
     """2 Wochen vor der Wahl nach den letzten Umfragen. Nur zwischen Listen, die die Hürde sicher schaffen."""
     listen = getattr(s, "listen", None) or {L: list(ps) for L, ps in W._START_LISTEN.items()}   # v338 (Lücke 83) auch vor der Startwahl
-    V = {p: v for p, v in partei_anteile(s).items() if v >= 0.3}; einstellen(s, V)
+    V = {p: v for p, v in partei_anteile(s).items() if v >= 0.3 or SP.ist(p)}; einstellen(s, V)
     # v338 (Abweichung 44) nach den letzten Umfragen. Die Parteien einer Liste werden mit dem Verhältnis aus Umfrage und echtem
     # Listenwert gestreckt (Ü, die Umfrage misst Listen, nicht Parteien)
     um = getattr(s, "umfrage_anteile", None) or {}
@@ -438,18 +441,19 @@ def ereignis_stimmteilung(s):
             k = um[L] * 100 * (1 - W.ANDERE_ANTEIL) / echt
             for p in ps:
                 if p in V: V[p] *= k
-    paare = B.stimmteilung([list(ps) for ps in listen.values() if all(p in V for p in ps)])
+    if SP.MENSCHEN:
+        from .aktionen import listen as _AL; paare = _AL.stimmteilung(s, B, [list(ps) for ps in listen.values() if all(p in V for p in ps)], listen)
+    else: paare = B.stimmteilung([list(ps) for ps in listen.values() if all(p in V for p in ps)])
     name = {tuple(ps): n for n, ps in listen.items()}
     s.abkommen = [(name.get(tuple(A_)), name.get(tuple(B_))) for A_, B_ in paare if tuple(A_) in name and tuple(B_) in name]
     # Änderung 144 (Entscheidung AP von Pascal, 7. Dezember 2026): vor der Startwahl 2015 sind die echten Abkommen Startdaten wie die
     # Listen. Computerparteien schließen sie beim Ereignis so ab, eine Partei des Spielers kann abweichen (ihr Paar bleibt dann frei,
     # sie entscheidet selbst). Schalter KT_AUS=abkommen_start
     import os as _os
-    if not getattr(s, "listen", None) and "abkommen_start" not in _os.environ.get("KT_AUS", ""):
-        sp = getattr(s, "spieler_partei", None)
-        fest = [(a, b) for a, b in W.ABKOMMEN if a in listen and b in listen and sp not in listen[a] and sp not in listen[b]]
-        belegt = {x for ab in fest for x in ab}
-        s.abkommen = fest + [(a, b) for a, b in s.abkommen if sp is not None and a not in belegt and b not in belegt and (sp in listen[a] or sp in listen[b])]
+    if getattr(s, "wahlen_gezaehlt", 0) < 1 and "abkommen_start" not in _os.environ.get("KT_AUS", ""):
+        eigen = [ab for ab in s.abkommen if any(SP.ist(p) for x in ab for p in listen[x])]; belegt = {x for ab in eigen for x in ab}
+        fest = [(a, b) for a, b in W.ABKOMMEN if a in listen and b in listen and not any(SP.ist(p) for p in listen[a] + listen[b]) and a not in belegt and b not in belegt]
+        s.abkommen = fest + eigen
     if s.abkommen: s.melde("Stimmteilungsabkommen: " + ", ".join(f"{a} und {b}" for a, b in s.abkommen))
 
 SPITZE = {}   # v338 (Lücke 270) Liste (sortiert) -> Partei, die die Spitze bekommt
@@ -542,7 +546,7 @@ def trennung(s):
         kopf = _V.HAUPT[f]; ck = PO.chef(s, kopf)
         if not ck: continue
         for p in ps:
-            if p == kopf or not sp.get(p): continue
+            if p == kopf or not sp.get(p) or SP.ist(p): continue   # der Spieler verlässt die Fraktion selbst (Aktion fraktion_verlassen)
             c = PO.chef(s, p)
             if not c: continue
             # v338 (Abweichung 29) oder über die Zufriedenheit mit der Fraktion, Stufe 4 ist der Austritt
@@ -560,18 +564,24 @@ def trennung(s):
                         and _bw(p, _V.HAUPT[koal[0]]) >= 0 and 20 * PO.ag_amt(c["typ"]) > 10 + _bw(p, kopf) / 10:
                     will = True
             if c["groll_person"].get(ck["name"], 0.0) < 60 and _stufe(fz, c["typ"]) < 4 and not will: continue
-            n = min(int(round(sp[p])), s.sitze[L] - 1)
-            if n <= 0: continue
-            V = partei_anteile(s); fp = _fraktion_fuer([p], V); name = p if p not in (s.listen or {}) else f"{p} (Fraktion)"
-            s.sitze[L] -= n; s.sitze[name] = s.sitze.get(name, 0) + n; FRAKTION_DER_LISTE[name] = fp; FRAKTION_DER_PARTEI[p] = fp
-            _V.MITGLIEDER[f] = [x for x in ps if x != p]
-            for q in PO.aktive(s, p): q["fraktion"] = fp
-            gedaechtnis.aendern(s, fp, f, -20); gedaechtnis.aendern(s, f, fp, -20)
-            s.melde(f"{p} verlässt die Fraktion {f} (Groll {c['groll_person'].get(ck['name'], 0):.0f})")
-            if will: s.nachverhandeln = True; s.melde(f"{p} will in die Regierung, Nachverhandlung")
-            from .regierung import setze_sitze
-            setze_sitze(s.sitze)
-            for L2, n2 in s.sitze.items():
-                f2 = FRAKTION_DER_LISTE.get(L2)
-                if f2: _V.SITZE[f2] = n2
-            return
+            if fraktion_verlassen(s, p, L, f, sp, will): return
+
+def fraktion_verlassen(s, p, L, f, sp, will=False):
+    """Eine Partei verlässt die gemeinsame Fraktion f der Liste L und bildet eine eigene, für Computer und Spieler."""
+    from . import politiker as PO, gedaechtnis
+    ps = _V.MITGLIEDER.get(f) or []; ck = PO.chef(s, _V.HAUPT[f]); c = PO.chef(s, p)
+    n = min(int(round(sp[p])), s.sitze[L] - 1)
+    if n <= 0: return False
+    V = partei_anteile(s); fp = _fraktion_fuer([p], V); name = p if p not in (s.listen or {}) else f"{p} (Fraktion)"
+    s.sitze[L] -= n; s.sitze[name] = s.sitze.get(name, 0) + n; FRAKTION_DER_LISTE[name] = fp; FRAKTION_DER_PARTEI[p] = fp
+    _V.MITGLIEDER[f] = [x for x in ps if x != p]
+    for q in PO.aktive(s, p): q["fraktion"] = fp
+    gedaechtnis.aendern(s, fp, f, -20); gedaechtnis.aendern(s, f, fp, -20)
+    s.melde(f"{p} verlässt die Fraktion {f} (Groll {(c['groll_person'].get(ck['name'], 0) if c and ck else 0):.0f})")
+    if will: s.nachverhandeln = True; s.melde(f"{p} will in die Regierung, Nachverhandlung")
+    from .regierung import setze_sitze
+    setze_sitze(s.sitze)
+    for L2, n2 in s.sitze.items():
+        f2 = FRAKTION_DER_LISTE.get(L2)
+        if f2: _V.SITZE[f2] = n2
+    return True

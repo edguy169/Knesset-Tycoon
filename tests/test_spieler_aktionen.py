@@ -1,0 +1,430 @@
+"""Je Aktion des Spielers Wirkung und Ablehnung, alles über kern/api.py. Gespielt wird einmal mit Likud bis die Regierung steht, jede Prüfung
+arbeitet auf diesem Stand und stellt ihn danach zurück. Einzelne Lagen (Partner auf Stufe 3, keine Mehrheit) werden im Spielstand gesetzt."""
+import sys, os, copy, datetime, contextlib, warnings, pickle
+warnings.filterwarnings("ignore")
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import spieler_bot as SB
+from kern import api, spieler as SP, politiker as PO, finanzen as FI, koalition as KO, land as LD, kommunal as KOM, wahlkampf as WK, waehler as W, parteien as PA, umfragen as UM, buendnis as BU
+from kern.aktionen import merken, AKTIONEN, liste as aktionen_liste
+from kern.regierung import _V as V
+A = sys.modules["abgeleitet"]
+WOCHE = datetime.timedelta(days=7)
+_S = {}
+
+def _antwort(r, f):
+    """Ruhiger Spieler, der eine Regierung mit seinem Kandidaten bildet."""
+    if f["art"] == "sondierung": return "festlegen", {"marken": {o["id"]: True for o in f["daten"]["optionen"]}}
+    if f["art"] == "verhandeln":
+        o = max(f["daten"]["optionen"], key=lambda o: (-["gruen", "gelb", "orange", "rot", "schwarz"].index(o["farbe"]), o["sitze"])); return "versuchen", {"koalition": o["id"]}
+    if f["art"] == "nachbessern": return "nachgeben", {}
+    return SB.antwort(r, f)
+
+@contextlib.contextmanager
+def stand(name="regierung"):
+    """Partie auf einem fertigen Stand, danach ist alles wie vorher."""
+    p = _laden(name); st = merken.Stand(p.s); rest = copy.deepcopy({k: v for k, v in p.__dict__.items() if k != "s"})
+    try: yield p, p.s
+    finally: st.zurueck(); p.__dict__.update(rest); SP.setzen(p.s)
+def _laden(name):
+    # je Prozess lebt nur eine Partie, die Prüfungen sind deshalb nach Stand geordnet
+    if _S.get("name") == name: return _S["p"]
+    import random
+    p = api.Partie.neu(3, [{"partei": "Likud"}] if name != "zwei" else [{"partei": "Meretz"}, {"partei": "Awoda"}]); r = random.Random(5)
+    SB.GESETZE[:] = sorted(A.G)
+    ziel = datetime.date(2015, 1, 5) if name == "start" else datetime.date(2015, 7, 20)
+    while p.s.datum < ziel:
+        while p.fragen():
+            f = p.fragen()[0]; a, par = _antwort(r, f); e = p.antworten(f["id"], a, **par)
+            if not e["ok"]: a, par = SB.antwort(r, f); p.antworten(f["id"], a, **par)
+        if p.s.datum < ziel: p.zug_beenden()
+    while p.fragen():
+        f = p.fragen()[0]; a, par = SB.antwort(r, f); p.antworten(f["id"], a, **par)
+    _S.update(name=name, p=p); return p
+def nein(p, name, grund, **par):
+    e = p.pruefen(name, **par); assert not e["ok"] and e["grund"] == grund, (name, par, e)
+    e = p.ausfuehren(name, **par); assert not e["ok"] and e["grund"] == grund, (name, par, e)
+def ja(p, name, **par):
+    v = p.pruefen(name, **par); assert v["ok"], (name, par, v)
+    e = p.ausfuehren(name, **par)
+    import random
+    r = random.Random(3)
+    while e["grund"] == "antwort_noetig" or (p._vorgang and p.fragen()):   # etwa neue Minister
+        f = p.fragen()[0]; a, x = _antwort(r, f); e = p.antworten(f["id"], a, **x)
+    assert e["ok"], (name, par, e); return e["ergebnis"]
+def weiter(p, n=1, wahl=None):
+    import random
+    r = random.Random(1)
+    for _ in range(n):
+        b = p.zug_beenden()
+        for _ in range(200):
+            if not p.fragen(): break
+            f = p.fragen()[0]; a, par = (wahl or {}).get(f["art"]) or SB.antwort(r, f); e = p.antworten(f["id"], a, **par)
+            if not e["ok"]: a, par = SB.antwort(r, f); p.antworten(f["id"], a, **par)
+
+# ---- Start, Wahlkampf ----
+def test_wahlkampf():
+    with stand("start") as (p, s):
+        nein(p, "werbung_buchen", "werbeart_unbekannt", art="radio"); nein(p, "werbung_buchen", "ziel_ungueltig", art="flyer", ziel="Mars")
+        nein(p, "werbung_buchen", "dauer_ungueltig", art="flyer", wochen=99); nein(p, "werbung_buchen", "vor_stichtag", art="flyer", wahl="kommunal", ziel="Haifa")
+        nein(p, "werbung_buchen", "kein_internet_kommunal", art="internet", wahl="kommunal", ziel="Haifa"); nein(p, "werbung_buchen", "ausgabengrenze", art="gross", wochen=5, anzahl=20)
+        v = p.pruefen("werbung_buchen", art="plakat", ziel="Haifa", wochen=3); assert abs(v["preis"] - 3 * WK.preis_woche(s, "plakat", "Haifa")) < 1
+        d = WK.liste_von(s, "Likud"); frei = d["budget"]; ja(p, "werbung_buchen", art="plakat", ziel="Haifa", wochen=3); assert abs(frei - d["budget"] - v["preis"]) < 1
+        e = ja(p, "werbung_buchen", art="gross", ziel="Haifa", wochen=2, anzahl=2); assert len(e["termine"]) == 2
+        ja(p, "werbung_buchen", art="internet", ziel="Traditionelle", wochen=2)
+        frei = d["budget"]; ja(p, "agentur_buchen", stufe=2); assert d["agentur"] == 1.1 and d["budget"] < frei
+        nein(p, "agentur_buchen", "schon_gebucht", stufe=3); nein(p, "agentur_buchen", "stufe_ungueltig", stufe=0)
+        k = s.fin["Likud"]["konto"]; weiter(p); wk = s.wk["w"]["Likud"]
+        assert s.fin["Likud"]["werbung"] and wk["feld"].get(("Haifa", "Traditionelle"), 0) > 0 and wk["netz"].get("Traditionelle", 0) > 0
+        s.fin["Likud"]["gesperrt"] = True; nein(p, "werbung_buchen", "konto_gesperrt", art="flyer")
+    with stand("start") as (p, s):
+        s.fin["Likud"]["konto"] = 0.0; s.fin["Likud"]["schuld"] = 1e12; nein(p, "werbung_buchen", "kein_geld", art="flyer")
+
+# ---- Eigene Partei ----
+def test_gebaeude():
+    with stand() as (p, s):
+        f = s.fin["Likud"]; f["konto"] = 1e9; st = f["zentrale"]; f["bau"] = []; f["buero"] = 0; f["center"] = 0; s.fin["Likud"]["monatsgeld_jahr"] = (s.datum.year, 1e10)
+        nein(p, "gebaeude_bauen", "gebaeude_unbekannt", art="schloss", stufe=1); nein(p, "gebaeude_bauen", "stufe_ungueltig", art="zentrale", stufe=st)
+        v = p.pruefen("gebaeude_bauen", art="buero", stufe=f["buero"] + 1); e = ja(p, "gebaeude_bauen", art="buero", stufe=f["buero"] + 1); assert abs(1e9 - f["konto"] - v["preis"]) < 1 and e["fertig"]
+        nein(p, "gebaeude_bauen", "wird_gebaut", art="buero", stufe=3)
+        f["konto"] = 0.0; nein(p, "gebaeude_bauen", "kein_geld", art="center", stufe=f["center"] + 1)
+        f["konto"] = 1e9; f["gesperrt"] = True; nein(p, "gebaeude_bauen", "konto_gesperrt", art="center", stufe=f["center"] + 1); f["gesperrt"] = False
+        f["monatsgeld_jahr"] = (s.datum.year, 0.0); f["ausgaben_jahr"] = (s.datum.year, 1e12); nein(p, "gebaeude_bauen", "ausgabengrenze", art="center", stufe=f["center"] + 1)
+        nein(p, "gebaeude_abstufen", "stufe_ungueltig", art="zentrale", stufe=0); ja(p, "gebaeude_abstufen", art="zentrale", stufe=st - 1); weiter(p, 27); assert f["zentrale"] <= st - 1
+
+def test_finanzen():
+    with stand() as (p, s):
+        f = s.fin["Likud"]; f["schuld"] = 0.0; f["konto"] = 1000.0; frei = p.pruefen("kredit_aufnehmen", betrag=1)["folgen"]["frei"]
+        nein(p, "kredit_aufnehmen", "betrag_ungueltig", betrag=-5); nein(p, "kredit_aufnehmen", "kreditrahmen", betrag=frei + 10); nein(p, "kredit_zurueckzahlen", "keine_schuld", betrag=5)
+        ja(p, "kredit_aufnehmen", betrag=5000); assert f["schuld"] == 5000 and f["konto"] == 6000
+        nein(p, "kredit_zurueckzahlen", "betrag_ungueltig", betrag=0); ja(p, "kredit_zurueckzahlen", betrag=2000); assert f["schuld"] == 3000 and f["konto"] == 4000
+        f["konto"] = 10.0; nein(p, "kredit_zurueckzahlen", "kein_geld", betrag=500); nein(p, "ruecklage_einzahlen", "kein_geld", betrag=500)
+        r = f.get("ruecklage", 0.0); ja(p, "ruecklage_einzahlen", betrag=10); assert f["ruecklage"] == r + 10 and f["konto"] == 0
+        nein(p, "ruecklage_auszahlen", "ruecklage_zu_klein", betrag=1e12); ja(p, "ruecklage_auszahlen", betrag=10); assert f["konto"] == 10 and f["ruecklage"] == r
+        s.umfrage_partei_sitze["Likud"] = 0; alt = FI.partei_sitze; FI.partei_sitze = lambda s: {}
+        try: nein(p, "kredit_aufnehmen", "nicht_kreditfaehig", betrag=5)
+        finally: FI.partei_sitze = alt
+
+def test_umfragen():
+    with stand() as (p, s):
+        f = s.fin["Likud"]; f["konto"] = 1e7
+        for par in ({"stufe": "wahlabsicht"}, {"stufe": "wahlabsicht", "region": "Haifa"}, {"stufe": "milieu", "milieu": "Traditionelle"}, {"stufe": "detail", "milieu": "Drusen"}, {"stufe": "gesetz", "gesetz": "Mehrwertsteuer"}):
+            k = f["konto"]; n = len(s.eigene_umfragen.get("Likud", [])); v = p.pruefen("umfrage_bestellen", **par); e = ja(p, "umfrage_bestellen", **par)
+            assert e["werte"] and abs(k - f["konto"] - v["preis"]) < 1 and len(s.eigene_umfragen["Likud"]) == n + 1
+        nein(p, "umfrage_bestellen", "umfrage_unbekannt", stufe="alles"); nein(p, "umfrage_bestellen", "milieu_unbekannt", stufe="milieu"); nein(p, "umfrage_bestellen", "gesetz_unbekannt", stufe="gesetz")
+        nein(p, "umfrage_bestellen", "region_ungueltig", stufe="wahlabsicht", region="Mars"); f["konto"] = 1.0; nein(p, "umfrage_bestellen", "kein_geld", stufe="wahlabsicht")
+
+def test_thema_und_haltung():
+    with stand() as (p, s):
+        from kern import themen as TH
+        nein(p, "thema_setzen", "gesetz_unbekannt", gesetz="Quatsch"); ja(p, "thema_setzen", gesetz="Mehrwertsteuer"); assert s.partei_thema["Likud"] == "Mehrwertsteuer"
+        nein(p, "haltung_aendern", "gesetz_unbekannt", gesetz="Quatsch", haltung=1); nein(p, "haltung_aendern", "haltung_ungueltig", gesetz="Mehrwertsteuer", haltung=77)
+        h = A.haltung("Likud", "Mehrwertsteuer"); neu = 1 if h != 1 else -1; ja(p, "haltung_aendern", gesetz="Mehrwertsteuer", haltung=neu); assert A.haltung("Likud", "Mehrwertsteuer") == h   # erst mit dem Wochenwechsel
+        weiter(p); assert A.haltung("Likud", "Mehrwertsteuer") == neu
+        ja(p, "haltung_aendern", gesetz="Mehrwertsteuer", haltung="auto"); weiter(p); assert ("Likud", "Mehrwertsteuer") not in s.haltung_ziel
+
+def test_zielmilieu():
+    from kern import modell as MM
+    with stand() as (p, s):
+        ziel = list(MM.ZIELMILIEUS["Likud"]); neu = next(m for m in W.MIL if m not in ziel); weg = ziel[-1] if len(ziel) > 1 else None
+        PA._ziel_frage(s, "Likud", neu, weg, "test"); f = next(x for x in p.fragen() if x["art"] == "zielmilieu"); assert p.antworten(f["id"], "vielleicht")["grund"] == "antwort_ungueltig"
+        assert p.antworten(f["id"], "aufnehmen")["ok"] and neu in MM.ZIELMILIEUS["Likud"] and weg not in MM.ZIELMILIEUS["Likud"] and not [x for x in p.fragen() if x["art"] == "zielmilieu"]
+    with stand() as (p, s):
+        PA._ziel_frage(s, "Likud", neu, weg, "test"); f = next(x for x in p.fragen() if x["art"] == "zielmilieu"); g = dict(s.gruppen_groll); p.antworten(f["id"], "ablehnen")
+        assert neu not in MM.ZIELMILIEUS["Likud"] and s.gruppen_groll.get(("Likud", neu, "prinz"), 0) > g.get(("Likud", neu, "prinz"), 0)
+
+def test_grossspende():
+    with stand() as (p, s):
+        for a in ("annehmen", "ablehnen"):
+            SP.frage_spaeter(s, "Likud", "grossspende", "Finanzen", {"betrag": 1000}, ["annehmen", "ablehnen"], standard="ablehnen", wochen=4, intern={"betrag": 1000.0})
+            f = next(x for x in p.fragen() if x["art"] == "grossspende"); k = s.fin["Likud"]["konto"]; p.antworten(f["id"], a); assert (s.fin["Likud"]["konto"] > k) == (a == "annehmen")
+
+# ---- Politiker ----
+def test_anwerben():
+    with stand() as (p, s):
+        q = dict(copy.deepcopy(next(x for x in PO.aktive(s, "Likud") if not x["chef"] and not x.get("amt"))), name="Test Werber", partei=None, fraktion=None, gebunden=None, bek=30, typ="Karrierist", pos=dict(A.POS["Likud"]),
+                 anteil="pragmatisch", milieu=A.ZIEL["Likud"][0], groll_partei={}, groll_person={}, heimat="Haifa"); q.pop("ex", None); q.pop("geworben_bis", None); s.politiker.append(q)
+        s.verdeckt_beitritt = {("Test Werber", "Likud"): 0.0}
+        nein(p, "anwerben", "politiker_unbekannt", politiker="Niemand"); nein(p, "anwerben", "schon_in_der_partei", politiker=PO.chef(s, "Likud")["name"]); nein(p, "anwerben", "ist_chef", politiker=next(c["name"] for c in PO.aktive(s) if c["chef"] and c["partei"] != "Likud" and not c.get("amt")))
+        nein(p, "anwerben", "angebot_unbekannt", politiker="Test Werber", angebot="Geld"); nein(p, "anwerben", "kein_freies_ressort", politiker="Test Werber", angebot="amt_sofort")
+        assert p.pruefen("anwerben", politiker="Test Werber", angebot="amt_zusage")["farbe"] in ("gruen", "gelb")
+        assert ja(p, "anwerben", politiker="Test Werber", angebot="amt_zusage")["antwort"] == "ja" and q["partei"] == "Likud" and any(z["person"] == "Test Werber" and z["art"] == "Amt" for z in s.zusagen)
+        q.update(partei=None, geworben_bis=None); s.verdeckt_beitritt[("Test Werber", "Likud")] = -500.0; s.angebot_am = {}
+        assert ja(p, "anwerben", politiker="Test Werber")["antwort"] == "nein"; nein(p, "anwerben", "schon_gefragt", politiker="Test Werber")
+        # Gegenangebot, mit der Zusage käme er, ohne nicht
+        s.angebot_am = {}; w0, w1 = PO.werbe_wert(s, q, "Likud", "keins"), PO.werbe_wert(s, q, "Likud", "amt_zusage")
+        if w1 > w0:
+            s.verdeckt_beitritt[("Test Werber", "Likud")] = -(w0 + min(w1, w0 + 14)) / 2; e = ja(p, "anwerben", politiker="Test Werber"); assert e["antwort"] == "gegenangebot"
+            f = next(x for x in p.fragen() if x["art"] == "anwerben_gegenangebot"); p.antworten(f["id"], "annehmen"); assert q["partei"] == "Likud"
+        q["partei"] = None; q["ex"] = True; q["geworben_bis"] = None; s.angebot_am = {}; s.rat.add("Likud"); nein(p, "anwerben", "rat_nimmt_niemanden", politiker="Test Werber"); s.rat.discard("Likud")
+        PO.bewerbung(s, q, "Likud", "test"); f = next(x for x in p.fragen() if x["art"] == "bewerbung"); p.antworten(f["id"], "ablehnen"); assert q["partei"] is None and PO._abgelehnt(s, q, "Likud")
+        PO.bewerbung(s, q, "Likud", "test"); f = next(x for x in p.fragen() if x["art"] == "bewerbung"); p.antworten(f["id"], "aufnehmen"); assert q["partei"] == "Likud"
+
+def test_entlassen_und_chef():
+    with stand() as (p, s):
+        ch = PO.chef(s, "Likud"); q = next(x for x in PO.aktive(s, "Likud") if not x["chef"] and x.get("amt")); nein(p, "politiker_entlassen", "hat_ein_amt", politiker=q["name"]); nein(p, "politiker_entlassen", "ist_chef", politiker=ch["name"])
+        nein(p, "politiker_entlassen", "nicht_in_der_partei", politiker="Niemand"); q = next(x for x in PO.aktive(s, "Likud") if not x["chef"] and not x.get("amt")); g = q["groll_person"].get(ch["name"], 0)
+        ja(p, "politiker_entlassen", politiker=q["name"]); assert q["partei"] is None and q["groll_person"][ch["name"]] > g
+        n = next(x for x in PO.aktive(s, "Likud") if not x["chef"] and x["status"] == "aktiv"); s.ruhe_bis.pop("Likud", None); nein(p, "chef_wechseln", "ist_chef", politiker=ch["name"])
+        g = ch["groll_person"].get(n["name"], 0); ja(p, "chef_wechseln", politiker=n["name"]); assert PO.chef(s, "Likud") is n and n["amt"] == "Ministerpräsident" and ch["groll_person"][n["name"]] > g
+        nein(p, "chef_wechseln", "sperre_ein_jahr", politiker=ch["name"]); s.ruhe_bis.clear(); s.rat.add("Likud"); nein(p, "chef_wechseln", "rat_bestimmt", politiker=ch["name"])
+
+def _heraus(s):
+    ch = PO.chef(s, "Likud"); q = next(x for x in PO.aktive(s, "Likud") if not x["chef"])
+    SP.frage_spaeter(s, "Likud", "herausforderung", "Politiker", {}, ["annehmen", "ablehnen"], pflicht=True, schluessel="herausforderung", intern={"herausforderer": q["name"], "chef": ch["name"], "feld": [], "schwach": True}); return ch, q
+def test_herausforderung():
+    with stand() as (p, s):
+        ch, q = _heraus(s); assert p.zug_beenden()["grund"] == "frage_offen"; f = next(x for x in p.fragen() if x["art"] == "herausforderung"); e = p.antworten(f["id"], "annehmen"); assert PO.chef(s, "Likud")["name"] == e["ergebnis"]["sieger"]
+    with stand() as (p, s):
+        ch, q = _heraus(s); f = next(x for x in p.fragen() if x["art"] == "herausforderung"); g = q["groll_person"].get(ch["name"], 0); p.antworten(f["id"], "ablehnen"); assert PO.chef(s, "Likud") is ch and (q["partei"] is None or q["groll_person"].get(ch["name"], 0) > g)
+
+def test_nominierung():
+    with stand() as (p, s):
+        q = next(x for x in PO.aktive(s, "Likud") if not x["chef"]); s.praes_kandidaten = {}
+        for a in (q["name"], "niemand"):
+            s.praes_kandidaten = {}; SP.frage_spaeter(s, "Likud", "nominierung", "Praesident", {}, [q["name"], "niemand"], standard="niemand", wochen=3); f = next(x for x in p.fragen() if x["art"] == "nominierung"); p.antworten(f["id"], a)
+            assert s.praes_kandidaten == ({"Likud": q["name"]} if a != "niemand" else {})
+
+def test_aufstellung():
+    with stand() as (p, s):
+        g = next(a for a in p.aktionen("Politiker") if a["name"] == "aufstellung_festlegen")["parameter"]["plaetze"]["werte"]; k = max(g, key=g.get)
+        nein(p, "aufstellung_festlegen", "gruppe_unbekannt", plaetze={"x+y": 1}); nein(p, "aufstellung_festlegen", "plaetze_ungueltig", plaetze={k: 0})
+        v = p.pruefen("aufstellung_festlegen", plaetze={k: 1.0}); assert v["folgen"][k] == "zufriedener"; ja(p, "aufstellung_festlegen", plaetze={k: 1.0}); alt = dict(s.gruppen_groll); PO.listenaufstellung(s)
+        assert any(s.gruppen_groll.get(("Likud",) + tuple(x.split("+")), 0) > alt.get(("Likud",) + tuple(x.split("+")), 0) for x in g if x != k)
+        ja(p, "aufstellung_festlegen", plaetze=None); assert "Likud" not in s.aufstellung
+
+def test_rat():
+    with stand() as (p, s):
+        nein(p, "rat_ablegen", "kein_rat"); s.rat.add("Likud"); ja(p, "rat_ablegen"); assert "Likud" not in s.rat
+    with stand("start") as (p, s):   # Partei der Ultraorthodoxen, der Rat gründet eine neue
+        s.menschen = {"Shas": 0}; p.spieler[0]["partei"] = "Shas"; SP.setzen(s); b = W.bindung_menge("Ultraorthodoxe", "Shas"); ch = PO.chef(s, "Shas")
+        n = ja(p, "rat_ablegen")["neue_partei"]; assert n in s.rat and "Shas" not in s.rat and PO.chef(s, "Shas") is ch and PO.chef(s, n)["milieu"] == "Ultraorthodoxe"
+        assert abs(W.bindung_menge("Ultraorthodoxe", n) - 0.98 * b) < 0.02 and A.POS[n] == A.POS["Shas"]; assert not [q for q in PO.aktive(s, "Shas") if q["milieu"] == "Ultraorthodoxe" and q is not ch]
+        nein(p, "rat_ablegen", "kein_rat")
+
+# ---- Knesset ----
+def _gesetz(p, ok=True):
+    for g in SB.GESETZE or sorted(A.G):
+        for d in (-1, 1):
+            v = p.pruefen("gesetz_vormerken", gesetz=g, richtung=d)
+            if v["ok"] and (v["folgen"]["hindernis"] is None) == ok: return g, d
+def test_gesetze():
+    with stand() as (p, s):
+        nein(p, "gesetz_vormerken", "gesetz_unbekannt", gesetz="Quatsch", richtung=1); nein(p, "vormerkung_loeschen", "nichts_vorgemerkt"); x = _gesetz(p); assert x, "kein Gesetz mit Mehrheit"
+        g, d = x; ja(p, "gesetz_vormerken", gesetz=g, richtung=d); assert s.vorgemerkt["Likud"] == {"gesetz": g, "richtung": d}; ja(p, "vormerkung_loeschen"); assert "Likud" not in s.vorgemerkt
+        ja(p, "gesetz_vormerken", gesetz=g, richtung=d); s.laufend = None; s.naechste_runde = s.datum; s.regierung["kgesetz"] = None; s.runden = {f: (0 if f == "Likud" else 99) for f in s.runden}
+        weiter(p); assert s.laufend and s.laufend[:3] == ("Likud", g, d), s.laufend
+        s.laufend = None; s.naechste_runde = s.datum; s.runden = {f: (0 if f == "Likud" else 99) for f in s.runden}; ja(p, "runde_auslassen"); weiter(p); assert not s.laufend or s.laufend[0] != "Likud"
+    with stand() as (p, s):
+        koal = s.regierung["koalition"]; s.regierung["koalition"] = koal[1:]; nein(p, "gesetz_vormerken", "opposition", gesetz="Mehrwertsteuer", richtung=1)
+    with stand() as (p, s):
+        s.termine["knesset"] = s.datum + 5 * WOCHE; nein(p, "gesetz_vormerken", "wahlpause", gesetz="Mehrwertsteuer", richtung=1); s.regierung["uebergang"] = True; nein(p, "runde_auslassen", "keine_regierung")
+
+def test_stimme():
+    with stand() as (p, s):
+        s.laufend = None; s.laufend_not = None; nein(p, "stimme_festlegen", "keine_abstimmung", gesetz="Mehrwertsteuer", stimme="ja"); q = s.regierung["koalition"][1]
+        s.laufend = (q, "Mehrwertsteuer", 1, s.datum + 4 * WOCHE); nein(p, "stimme_festlegen", "stimme_ungueltig", gesetz="Mehrwertsteuer", stimme="vielleicht"); KO._vorlage_melden(s)
+        f = next(x for x in p.fragen() if x["art"] == "abstimmung" and x["daten"]["gesetz"] == "Mehrwertsteuer"); p.antworten(f["id"], "nein"); assert KO.stimme_mensch(s, "Likud", "Mehrwertsteuer", 1) == "nein"
+        ja(p, "stimme_festlegen", gesetz="Mehrwertsteuer", stimme="ja"); assert KO.stimme_mensch(s, "Likud", "Mehrwertsteuer", 1) == "ja"
+        s.laufend = ("Likud", "Mehrwertsteuer", 1, s.datum + 4 * WOCHE); nein(p, "stimme_festlegen", "keine_abstimmung", gesetz="Mehrwertsteuer", stimme="ja")
+
+def test_oeffentlich():
+    with stand() as (p, s):
+        for a in ("oeffentlich", "still"):
+            n = len(s.reize); SP.frage_spaeter(s, "Likud", "oeffentlich", "Abstimmung", {}, ["oeffentlich", "still"], standard="still", wochen=2, intern={"f": "Likud", "gewinn": {"Traditionelle": 2.0}, "was": "x", "gegen": [s.regierung["koalition"][1]]})
+            f = next(x for x in p.fragen() if x["art"] == "oeffentlich"); p.antworten(f["id"], a); assert (len(s.reize) > n) == (a == "oeffentlich")
+
+def test_notfall():
+    with stand() as (p, s):
+        alt = LD.druck; LD.druck = lambda s: {k: 0.0 for k in alt(s)}
+        try:
+            nein(p, "notfall_einbringen", "kein_notfall", gesetz="Mehrwertsteuer"); LD.druck = lambda s: {k: 1.0 for k in alt(s)}; s.laufend_not = None; s.laufend = None; gut = None
+            for g in next(a for a in p.aktionen("Abstimmung") if a["name"] == "notfall_einbringen")["parameter"]["gesetz"]["werte"]:
+                if p.pruefen("notfall_einbringen", gesetz=g)["ok"]: gut = g; break
+            assert gut; ja(p, "notfall_einbringen", gesetz=gut); assert s.laufend[1] == gut; nein(p, "notfall_einbringen", "laeuft_schon", gesetz=gut)
+            s.laufend = None; nein(p, "notfall_einbringen", "sperre_ein_jahr", gesetz=gut)
+        finally: LD.druck = alt
+
+def test_neuwahl():
+    with stand() as (p, s):
+        s.anreiz = {}; nein(p, "aufloesungsgesetz", "keine_mehrheit"); nein(p, "knesset_aufloesen", "mehrheit_steht"); s.anreiz = {f: 50 for f in V.F}; v = p.pruefen("aufloesungsgesetz"); assert v["ok"] and v["farbe"] == "gruen"
+        ja(p, "aufloesungsgesetz"); assert s.termine["knesset"] == s.datum + 18 * WOCHE; nein(p, "aufloesungsgesetz", "neuwahl_steht_fest"); nein(p, "knesset_aufloesen", "neuwahl_steht_fest")
+    with stand() as (p, s):
+        s.regierung["koalition"] = ("Likud",); ja(p, "knesset_aufloesen"); assert s.termine["knesset"] == s.datum + 18 * WOCHE
+    with stand() as (p, s):
+        s.regierung["koalition"] = s.regierung["koalition"][1:] + ("Likud",); nein(p, "knesset_aufloesen", "nur_ministerpraesident")
+
+def test_misstrauen():
+    with stand() as (p, s):
+        nein(p, "misstrauensvotum", "nur_oppositionsfuehrer"); s.misstrauen_pause = None; ko = [f for f in s.regierung["koalition"] if f != "Likud"]; s.regierung["koalition"] = tuple(ko); s.regierung["kopf"] = ko[0]; s.regierung["tolerierer"] = ()
+        assert KO.oppositionsfuehrer(s) == "Likud"
+        nein(p, "misstrauensvotum", "partner_ungueltig", partner=["ZZ"]); nein(p, "misstrauensvotum", "keine_mehrheit", partner=[ko[0]] if V.SITZE[ko[0]] + V.SITZE["Likud"] < 61 else [min(ko, key=V.SITZE.get)])
+        import itertools
+        wahl = [(c, p.pruefen("misstrauensvotum", partner=list(c))) for n in (2, 3, 4) for c in itertools.combinations([f for f in V.F if V.SITZE.get(f) and f != "Likud"], n) if sum(V.SITZE[f] for f in c) + V.SITZE["Likud"] in range(61, 68)]
+        gut = [(c, r) for c, r in wahl if r["ok"]]; assert gut, wahl[:3]; c, r = min(gut, key=lambda x: ["gruen", "gelb", "orange", "rot", "schwarz"].index(x[1]["farbe"])); assert set(r["folgen"]["farben"]) == set(c)
+        nein(p, "misstrauensvotum", "ressort_ungueltig", partner=list(c), angebot={"benannt": {"Quatsch": c[0]}})
+        if True:
+            import random
+            rr = random.Random(2); e = p.ausfuehren("misstrauensvotum", partner=list(c))
+            for _ in range(200):
+                if not p.fragen(): break
+                f = p.fragen()[0]; a, par = _antwort(rr, f); e = p.antworten(f["id"], a, **par); assert e["ok"], (f, e)
+            erg = e["ergebnis"]; assert (s.regierung["koalition"][0] == "Likud") == erg["erfolg"]; assert not erg["erfolg"] or set(s.regierung["koalition"][1:]) == set(c); print(r["farbe"], erg["erfolg"])
+            if not erg["erfolg"]: nein(p, "misstrauensvotum", "sperre_sechs_monate")
+    with stand() as (p, s):
+        ko = [f for f in s.regierung["koalition"] if f != "Likud"]; s.regierung["koalition"] = tuple(ko) + ("ZU",); alt = KO.alternative_moeglich; KO.alternative_moeglich = lambda s: False
+        try:
+            if KO.oppositionsfuehrer(s) == "Likud": nein(p, "misstrauensvotum", "mehrheit_steht")
+        finally: KO.alternative_moeglich = alt
+
+# ---- Regierung ----
+def test_austritt():
+    with stand() as (p, s):
+        nein(p, "koalition_verlassen", "ist_ministerpraesident"); k = s.regierung["koalition"]; s.regierung["koalition"] = k[1:]; nein(p, "koalition_verlassen", "opposition")
+    with stand() as (p, s):
+        k = s.regierung["koalition"]; s.regierung["koalition"] = k[1:] + ("Likud",); g = dict(s.gedaechtnis); v = p.pruefen("koalition_verlassen"); assert v["folgen"]["bruch"]; ja(p, "koalition_verlassen")
+        assert "Likud" not in s.regierung["koalition"] and "Likud" not in (s.regierung.get("ressorts") or {}).values() and s.gedaechtnis != g
+    with stand() as (p, s):
+        k = s.regierung["koalition"]; s.regierung["koalition"] = k[1:] + ("Likud",); s.austritt_grund = {"Likud": s.datum + WOCHE}; assert not p.pruefen("koalition_verlassen")["folgen"]["bruch"]
+
+def test_partner_entlassen():
+    with stand() as (p, s):
+        q = s.regierung["koalition"][1]; s.zufrieden = {x: 70.0 for x in s.zufrieden}; nein(p, "partner_entlassen", "nur_bei_stufe_drei", partner=q); s.zufrieden[q] = 20.0; nein(p, "partner_entlassen", "kein_partner", partner="ZZ")
+        s.rotation = {"erster": "Likud", "zweiter": q, "wechsel": s.datum + 90 * WOCHE}; z = s.regierung["koalition"][2]; s.zufrieden[z] = 20.0; nein(p, "partner_entlassen", "wechsel_ministerpraesident", partner=q); s.rotation = None
+        ja(p, "partner_entlassen", partner=q); assert q not in s.regierung["koalition"] and q not in s.zufrieden
+
+def test_erweitern():
+    with stand() as (p, s):
+        q = s.regierung["koalition"][-1]; sz = KO.sitze_f(s); s.regierung["koalition"] = tuple(x for x in s.regierung["koalition"] if x != q); KO.ressorts_neu(s, q, sz); s.zufrieden.pop(q); s.nv_spieler_ab = s.datum
+        nein(p, "koalition_erweitern", "partei_ungueltig", parteien=["ZZ"]); nein(p, "koalition_erweitern", "ressort_ungueltig", parteien=[q], ressorts={"Quatsch": q}); nein(p, "koalition_erweitern", "gesetz_ungueltig", parteien=[q], gesetz=[q, "Quatsch"])
+        s.verdeckt_regierung = (s.datum, {(q, "Likud", V.CH[q].get("name")): 200.0}); v = p.pruefen("koalition_erweitern", parteien=[q]); assert v["ok"], v
+        e = ja(p, "koalition_erweitern", parteien=[q]); assert e["erfolg"] and q in s.regierung["koalition"] and q in s.zufrieden
+    with stand() as (p, s):
+        q = s.regierung["koalition"][-1]; sz = KO.sitze_f(s); s.regierung["koalition"] = tuple(x for x in s.regierung["koalition"] if x != q); KO.ressorts_neu(s, q, sz); s.zufrieden.pop(q); s.verdeckt_regierung = (s.datum, {(q, "Likud", V.CH[q].get("name")): -500.0})
+        e = ja(p, "koalition_erweitern", parteien=[q]); assert not e["erfolg"] and q not in s.regierung["koalition"]; nein(p, "koalition_erweitern", "sperre_zwei_wochen", parteien=[q])
+    with stand() as (p, s):
+        s.regierung["koalition"] = s.regierung["koalition"][1:]; nein(p, "koalition_erweitern", "nur_ministerpraesident", parteien=["ZU"])
+
+def test_verteidigung():
+    with stand() as (p, s):
+        s.regierung["ressorts"]["Verteidigung"] = "Likud"; s.einsatz = None; nein(p, "einsatz_beenden", "kein_einsatz"); nein(p, "einsatz_beginnen", "ziel_ungueltig", ziel="Mond", umfang="groß"); nein(p, "einsatz_beginnen", "umfang_ungueltig", ziel="Iran", umfang="Kontrolle")
+        s.status["washington"] = "Demokraten"; nein(p, "einsatz_beginnen", "usa_machen_nicht_mit", ziel="Iran", umfang="groß", usa=True); s.land["aufklaerung"] = 50; nein(p, "einsatz_beginnen", "aufklaerung_zu_niedrig", ziel="Iran", umfang="verdeckt")
+        ja(p, "einsatz_beginnen", ziel="Hamas", umfang="begrenzt"); assert s.einsatz["ziel"] == "Hamas"; nein(p, "einsatz_beginnen", "einsatz_laeuft", ziel="Iran", umfang="groß"); ja(p, "einsatz_beenden"); assert s.einsatz is None
+        s.land["aufklaerung"] = 100; b = s.bedrohung["Iran"]["basis"]; ja(p, "einsatz_beginnen", ziel="Iran", umfang="verdeckt"); assert s.bedrohung["Iran"]["basis"] < b; nein(p, "einsatz_beginnen", "sperre_ein_jahr", ziel="Iran", umfang="verdeckt")
+        ja(p, "dauerbefehl_setzen", an=False); assert LD.dauerbefehl(s, "Likud") is False and not LD.kzk(s); nein(p, "dauerbefehl_setzen", "parameter_ungueltig", an="ja")
+        q = s.regierung["koalition"][1]; s.regierung["ressorts"]["Verteidigung"] = q; nein(p, "dauerbefehl_setzen", "nur_verteidigung", an=True)
+        alt = A.POS[V.HAUPT[q]]["S"]; A.POS[V.HAUPT[q]]["S"] = -100; V.CH[q]["anteil"] = "kompromisslos"; e = p.ausfuehren("einsatz_beginnen", ziel="Hamas", umfang="Kontrolle"); assert e["grund"] == "veto" and s.einsatz is None; A.POS[V.HAUPT[q]]["S"] = alt
+        s.regierung["koalition"] = s.regierung["koalition"][1:]; nein(p, "einsatz_beginnen", "nur_verteidigung", ziel="Hamas", umfang="groß")
+
+def test_gemeinsamer_staat():
+    with stand() as (p, s):
+        nein(p, "staat_benennen", "kein_gemeinsamer_staat", staatsname="Land"); s.gemeinsamer_staat_da = True; nein(p, "staat_benennen", "name_ungueltig", staatsname=""); nein(p, "staat_benennen", "flagge_unbekannt", staatsname="Land", flagge="x")
+        ja(p, "staat_benennen", staatsname="Bundesland", flagge="entwurf_1"); assert s.staat == {"name": "Bundesland", "flagge": "entwurf_1"}
+
+# ---- Bündnisse ----
+def test_buendnis():
+    from kern.aktionen import buendnisse as AB
+    with stand() as (p, s):
+        nein(p, "buendnis_anbieten", "partei_unbekannt", partei="Quatsch"); nein(p, "buendnis_anbieten", "partei_hat_rat", partei="Shas"); q = "Kulanu"
+        nein(p, "buendnis_anbieten", "form_ungueltig", partei=q, form="liste"); nein(p, "buendnis_anbieten", "chef_ungueltig", partei=q, form="fusion", chef="Niemand"); nein(p, "buendnis_anbieten", "plaetze_ungueltig", partei=q, plaetze=50)
+        s.verdeckt_paar = {tuple(sorted(("Likud", q))): -900.0}; assert ja(p, "buendnis_anbieten", partei=q)["antwort"] == "nein"; nein(p, "buendnis_anbieten", "sperre_nach_absage", partei=q); s.buendnis_nein = {}
+        alt = AB._rechnen; AB._rechnen = lambda *a: 5.0
+        try: s.verdeckt_paar = {tuple(sorted(("Likud", q))): 0.0}; assert ja(p, "buendnis_anbieten", partei=q)["antwort"] == "ja" and q in BU.RUHEND and not PO.aktive(s, q)
+        finally: AB._rechnen = alt
+    with stand() as (p, s):   # Gegenangebot
+        alt = AB._rechnen; AB._rechnen = lambda s, p, q, d: -5.0 + 5 * d["plaetze"]; s.verdeckt_paar = {tuple(sorted(("Likud", "Kulanu"))): 0.0}
+        try: e = ja(p, "buendnis_anbieten", partei="Kulanu"); assert e == dict(e, antwort="gegenangebot", verlangt={"plaetze": 2}); f = next(x for x in p.fragen() if x["art"] == "buendnis_gegenangebot"); p.antworten(f["id"], "annehmen"); assert "Kulanu" in BU.RUHEND
+        finally: AB._rechnen = alt
+    with stand() as (p, s):   # Angebot eines Computers
+        for a in ("ablehnen", "annehmen"):
+            SP.frage_spaeter(s, "Likud", "buendnis", "Verhandlung", {}, ["annehmen", "ablehnen"], standard="ablehnen", wochen=4, intern={"partei": "Kulanu", "form": "anschluss"}); f = next(x for x in p.fragen() if x["art"] == "buendnis"); p.antworten(f["id"], a)
+            assert ("Kulanu" in BU.RUHEND) == (a == "annehmen")
+        nein(p, "fraktion_verlassen", "keine_gemeinsame_fraktion"); s.wk = {"listen": {}}; nein(p, "buendnis_anbieten", "im_wahlkampf", partei="Meretz"); s.wk = None
+
+def test_zwei_spieler():
+    """Fusion zweier Spieler, ohne Rechnung, einer fällt weg. Dazu der Austritt aus der gemeinsamen Fraktion."""
+    with stand("zwei") as (p, s):
+        assert p.am_zug == 0; ja(p, "buendnis_anbieten", partei="Awoda", form="fusion", bleibt=0); assert not p.fragen(); p.zug_beenden(); assert p.am_zug == 1
+        f = next(x for x in p.fragen() if x["art"] == "buendnis_spieler"); assert p.antworten(f["id"], "gegenangebot", plaetze=1)["ok"]; assert not [x for x in p.fragen() if x["art"] == "buendnis_spieler"]
+        f = [x for x in s.fragen if x["partei"] == "Meretz" and x["art"] == "buendnis_spieler"]; assert f; p.am_zug = 0; assert p.antworten(f[0]["id"], "annehmen")["ok"]
+        assert [(x["nr"], x["partei"]) for x in p.spieler] == [(0, "Awoda")] and p.am_zug == 0 and "Meretz" in BU.RUHEND
+    with stand("zwei") as (p, s):
+        nein(p, "fraktion_verlassen", "keine_gemeinsame_fraktion"); s.menschen = {"Hatnua": 0, "Awoda": 1}; p.spieler[0]["partei"] = "Hatnua"; SP.setzen(s); n = sum(s.sitze.values())
+        ja(p, "fraktion_verlassen"); assert SP.fraktion("Hatnua") != SP.fraktion("Awoda") and sum(s.sitze.values()) == n; p.am_zug = 1; assert p.pruefen("fraktion_verlassen")["grund"] in ("fuehrt_die_fraktion", "keine_gemeinsame_fraktion")
+
+# ---- Rahmen ----
+def test_rahmen():
+    """Zuschauer, gesperrte Aktionen, unbekannte Namen, falsche Eingaben und ungültige Starts."""
+    g = lambda **k: dict({"name": "Neue Mitte", "typ": "Programm", "position": dict(S=0, N=0, R=-50, W=20, F=-20), "ziele": ["Säkulares Zentrum"], "chef": dict(name="Dana Regev", milieu="Säkulares Zentrum", anteil="pragmatisch", heimat="Haifa", typ="Karrierist", alter=45, bekanntheit=70)}, **k)
+    pr = api.Partie.start_pruefen
+    assert pr([{"partei": "Likud"}]) is None and pr([]) is None and pr([{"partei": "Zehut"}]) is None and pr([{"partei": "X"}]) == "partei_unbekannt" and pr([{"partei": "Likud"}] * 2) == "partei_doppelt" and pr([{"partei": "Likud"}] * 5) == "zu_viele_spieler"
+    assert pr([], {"ereignisse": "x"}) == "option_ungueltig" and pr([{"gruendung": g()}]) is None and pr([{"gruendung": g(name="Likud")}]) == "name_vergeben" and pr([{"gruendung": g(ziele=["Säkulares Zentrum", "Drusen", "Traditionelle"])}]) == "ziele_anzahl"
+    assert pr([{"gruendung": g(chef=dict(g()["chef"], alter=20))}]) == "chef_alter" and pr([{"gruendung": g(position={})}]) == "position_ungueltig" and pr([{"gruendung": g(stufen={a: 3 for a in "SNRWF"})}]) == "stufen_kernachsen"
+    with stand() as (p, s):
+        assert p.pruefen("quatsch")["grund"] == "unbekannte_aktion" and p.pruefen("thema_setzen", x=1)["grund"] == "parameter_ungueltig" and p.antworten("s999", "ja")["grund"] == "frage_unbekannt"
+        assert len({a["name"] for a in p.aktionen()}) == len(AKTIONEN) and all(set(a) == {"name", "bereich", "parameter", "erlaubt", "grund"} for a in p.aktionen())
+        for f in p.__dict__: pickle.dumps(p.__dict__[f]) if f != "s" else None
+        pickle.dumps(s.__dict__)   # nichts darin, was sich nicht sichern lässt
+
+def test_optionen():
+    from kern import ereignisse as ER
+    with stand() as (p, s):
+        assert p.option_setzen("kommunal", "bezirk")["grund"] == "nur_beim_start" and p.option_setzen("ereignisse", "x")["grund"] == "option_ungueltig"
+        assert p.option_setzen("ereignisse", "locker")["ok"] and ER.MODUS == "locker" and s.ereignis_fertig and all(ER.LISTE[i][0] < s.datum for i in s.ereignis_fertig); weiter(p, 2)
+        assert p.option_setzen("ereignisse", "aus")["ok"] and ER.MODUS == "aus"; weiter(p); assert p.option_setzen("ereignisse", "historisch")["ok"]; weiter(p)
+        assert p.option_setzen("sprache", "en")["ok"] and p.optionen["sprache"] == "en"
+
+def test_lesen():
+    """Angaben nur zum Anzeigen, Institute, Gründe der Mitglieder, Großveranstaltungen, Umfrage im Detail."""
+    with stand() as (p, s):
+        assert len(s.umfragen_institute) == 3 and all(sum(x.values()) == 120 for x in s.umfragen_institute); g = s.fin["Likud"]["mitglieder_gruende"]; assert g["abgang"] < 0 and "buero" in g
+        assert s.veranstaltungen and any(L != "Likud" for _, L, _ in s.veranstaltungen); s.fin["Likud"]["konto"] = 1e7; w = ja(p, "umfrage_bestellen", stufe="detail", milieu="Traditionelle")["werte"]
+        assert set(w["lebenslagen"]) == set(UM.LEBENSLAGEN) and set(w["laune"]) == {"prag", "prinz", "kompr"} and w["internet"] > 0
+
+def test_sondierung_einmal():
+    """Eine Antwort in der Sondierung gilt weiter, gefragt wird nur nach neuen oder geänderten Optionen."""
+    import random
+    p = api.Partie.neu(4, [{"partei": x} for x in ("Kulanu", "Shas", "UTJ", "Yesh Atid")]); _S.clear(); SB.GESETZE[:] = sorted(A.G); r = random.Random(1); s = p.s; n = 0; gesehen = {}
+    while s.datum < datetime.date(2015, 8, 3):
+        while p.fragen():
+            f = p.fragen()[0]
+            if f["art"] == "sondierung":
+                n += 1; lage = [(o["id"], tuple(sorted((k, v) for k, v in o["andere"].items() if not SP.in_fraktion(k)))) for o in f["daten"]["optionen"]]; assert set(lage) - gesehen.setdefault((f["partei"], s.regierung.get("koalition")), set()), "nichts Neues"; gesehen[(f["partei"], s.regierung.get("koalition"))] |= set(lage)
+            a, par = SB.antwort(r, f); e = p.antworten(f["id"], a, **par)
+        p.zug_beenden()
+    print(n, "Fragen zur Sondierung"); assert n <= 12
+
+def test_sichern():
+    """Mit kern/speichern.py (Teil 2) lässt sich eine Partie sichern, sobald es da ist. Bis dahin reicht, dass keine Lambda im Weg steht."""
+    from kern import spiel
+    assert all(f is None or f.__name__ != "<lambda>" for x in spiel.SCHRITTE for f in x)
+
+def test_pruefen_aendert_nichts():
+    """pruefen und aktionen verbrauchen keinen Zufall und ändern den weiteren Verlauf nicht."""
+    import random
+    erg = []
+    for schauen in (False, True):
+        with stand() as (p, s):
+            if schauen:
+                z = s.zufall.getstate(); r = random.Random(4)
+                for a in p.aktionen() * 3:
+                    par = SB.parameter(r, a) if a["erlaubt"] else {}; p.pruefen(a["name"], **par)
+                assert s.zufall.getstate() == z
+            weiter(p, 6); erg.append((s.chronik[-60:], sorted(s.sitze.items()), s.zufall.getstate(), sorted(s.umfrage_partei_sitze.items())))
+    assert erg[0] == erg[1]
+
+def test_alle_aktionen_geprueft():
+    """Jede Aktion kommt in dieser Datei mit Wirkung und Ablehnung vor."""
+    t = open(__file__, encoding="utf-8").read(); aktionen_liste()
+    ohne_ablehnung = {"ruecklage_einzahlen"}   # nur Vollständigkeit der Namen
+    assert not [a for a in AKTIONEN if f'ja(p, "{a}"' not in t and f'ausfuehren("{a}"' not in t]
+    assert not [a for a in AKTIONEN if f'nein(p, "{a}"' not in t and a not in ohne_ablehnung]
+
+if __name__ == "__main__":
+    import traceback, time
+    rot = 0; name = sys.argv[1:]
+    for k, f in list(globals().items()):
+        if not k.startswith("test_") or (name and k not in name): continue
+        t = time.time()
+        try: f(); print("ok ", k, round(time.time() - t, 1), flush=True)
+        except BaseException: rot += 1; print("ROT", k, flush=True); print("\n".join(traceback.format_exc().strip().split("\n")[-7:]), flush=True)
+    sys.exit(1 if rot else 0)

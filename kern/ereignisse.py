@@ -1,7 +1,7 @@
 """Historische Ereignisse 2015 bis 2019 im Modus historisch (Liste 2015 bis 2026). Innenpolitik ist nicht vorgegeben.
 Stärken wie bei den roten Linien, 1 bewegt einen Wert um 5 Punkte, 2 um 15, 3 um 30."""
 import datetime
-from . import land as LD
+from . import land as LD, spieler as SP
 D = datetime.date
 
 def _gesetz_stufe(g):
@@ -67,6 +67,7 @@ def tempelberg(s):
     # v338 (Lücke 80) Entscheidung abbauen oder halten, nach der Linie des Ministerpräsidenten bei Sicherheit (ab 60 halten, S)
     koal = s.regierung.get("koalition") or ()
     halten = bool(koal) and LD.A.POS[LD._V.HAUPT[koal[0]]]["S"] >= 60
+    if koal and SP.fuehrt(koal[0]): halten = SP.frage_jetzt(SP.fuehrt(koal[0]), "tempelberg", "Nachrichten", {"ereignis": "tempelberg"}, ["halten", "abbauen"])[0] == "halten"
     if halten:
         LD.reiz_beziehung(s, "Ägypten und Jordanien", -1); LD.reiz_bedrohung(s, "Judäa und Samaria", 5)
     else:
@@ -248,6 +249,15 @@ WELLE_HERKUNFT = {   # Anteil, Milieus (Doc Herkunft der Welle)
     "USA, Großbritannien, Kanada": (20, {"Säkulares Zentrum": 0.75, "Nationalreligiöse": 0.25}),
     "Argentinien, Lateinamerika": (10, {"Säkulares Zentrum": 1.0}), "Äthiopien": (10, {"Traditionelle": 1.0})}
 
+def modus_wechseln(s, neu):
+    """Der Spieler stellt in den Optionen um (Doc Historische Ereignisse, Zeile Modus). Was schon geschehen ist, kommt kein zweites Mal,
+    was im alten Modus schon vorbei ist, wird nicht nachgeholt."""
+    global MODUS
+    v = s.__dict__.setdefault("ereignis_versatz", {}); fertig = set(getattr(s, "ereignis_fertig", ()))
+    for i, (d, _, _) in enumerate(LISTE + getattr(s, "extra_ereignisse", [])):
+        if d + datetime.timedelta(weeks=v.get(i, 0) if MODUS == "locker" else 0) < s.datum: fertig.add(i)
+    s.ereignis_fertig = sorted(fertig); MODUS = neu
+
 def woche(s, rnd):
     zufall(s, rnd)
     if "ueberfall_zustand" not in _os.environ.get("KT_AUS", ""): ueberfall_woche(s)   # 159
@@ -255,6 +265,7 @@ def woche(s, rnd):
     # v338 (Lücke 81) Modus aus, nur die Wahlen in den USA, locker, Termin im Zeitfenster von ±12 Wochen (S, einmal gezogen)
     s.__dict__.setdefault("ereignis_versatz", {})
     for i, (d, bed, wirk) in enumerate(LISTE + getattr(s, "extra_ereignisse", [])):
+        if i in getattr(s, "ereignis_fertig", ()): continue   # nach einem Wechsel des Modus schon geschehen
         us = wirk is us_amtswechsel or "us_wahl" in getattr(getattr(wirk, "__code__", None), "co_names", ())
         if MODUS == "aus" and not us: continue
         if MODUS == "locker" and not us:

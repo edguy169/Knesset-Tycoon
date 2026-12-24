@@ -3,7 +3,7 @@ Block G (Präsidentenwahl), Doc v336. Alle Zahlen (S) wie im Doc. Ü: der Staats
 der Rang beim Wegloben ist der Politikerwert, die Heimatregion der Quereinsteiger nach der Größe des Milieus dort."""
 import os
 import datetime, sys
-from . import waehler as W, finanzen as FI
+from . import waehler as W, finanzen as FI, spieler as SP
 from .politiker import aktive, chef, pw, alter, nachfolge, wochen_chance
 
 A = sys.modules["abgeleitet"]
@@ -287,6 +287,13 @@ def pr_aktionen(s, rnd):
                 if "Hamas" in s.bedrohung: LD.reiz_bedrohung(s, "Hamas", st, rot=True, ausloeser="PR-Aktion")   # v338 (Befund 98)
                 if "Ägypten und Jordanien" in s.beziehung: s.beziehung["Ägypten und Jordanien"]["reize"].append([-st, False, "PR-Aktion"])
 
+def spende_annehmen(s, p, betrag): s.fin[p]["konto"] += betrag; s.spenden.append((p, s.datum.year))
+
+def nominierbar(s, partei):
+    """Wer für die Präsidentenwahl in Frage kommt (Doc Präsidentenwahl)."""
+    return [p for p in aktive(s, partei) if not p.get("amt") and not p.get("chef") and alter(s, p) >= 60 and p["bek"] >= 50
+            and p["typ"] not in ("Egoist", "Volkstribun") and not gesperrt(s, p)]
+
 def grossspenden(s, rnd):
     koal = set()
     from .regierung import _V
@@ -294,8 +301,10 @@ def grossspenden(s, rnd):
     for p in list(s.fin):
         if rnd.random() >= (2 if p in koal else 1) / 52: continue   # etwa einmal im Jahr, Regierung doppelt
         ch = chef(s, p)
-        if ch and ch["typ"] in ("Egoist", "Strippenzieher"):
-            s.fin[p]["konto"] += rnd.uniform(0.2, 1.0) * s.fin_einheit; s.spenden.append((p, s.datum.year))
+        if SP.ist(p):   # der Spieler entscheidet, was sein Chef täte, zählt nicht
+            x = rnd.uniform(0.2, 1.0) * s.fin_einheit
+            SP.frage_spaeter(s, p, "grossspende", "Finanzen", {"betrag": round(x)}, ["annehmen", "ablehnen"], standard="ablehnen", wochen=4, intern={"betrag": x})
+        elif ch and ch["typ"] in ("Egoist", "Strippenzieher"): spende_annehmen(s, p, rnd.uniform(0.2, 1.0) * s.fin_einheit)
     if s.datum.month == 1 and s.datum.day <= 7:
         for p, j in list(s.spenden):
             if rnd.random() < .3:
@@ -377,9 +386,11 @@ def _nominierung(s, rnd):
     for f, n in _V.SITZE.items():
         if n < 10: continue
         partei = _V.HAUPT[f]
-        ks = [p for p in aktive(s, partei) if not p.get("amt") and not p.get("chef") and alter(s, p) >= 60 and p["bek"] >= 50
-              and p["typ"] not in ("Egoist", "Volkstribun") and not gesperrt(s, p)]
+        ks = nominierbar(s, partei)
         if not ks: continue
+        if SP.ist(partei):   # Nominierung in seinem nächsten Zug, die Wahl folgt 4 Wochen später
+            SP.frage_spaeter(s, partei, "nominierung", "Praesident", {"kandidaten": [k["name"] for k in sorted(ks, key=pw, reverse=True)], "wahl": s.praesident_bis - datetime.timedelta(weeks=4)},
+                             [k["name"] for k in ks] + ["niemand"], standard="niemand", wochen=3, schluessel="nominierung"); continue
         ch = chef(s, partei)
         # v338 (Lücke 87) Führungsstil. Hart (Egoist) nimmt den Rivalen mit dem meisten Groll gegen den Chef, Gefolgsleute zuerst
         # (Karrierist, Volkstribun) einen aus der eigenen Gruppe, ausgleichend den höchsten Politikerwert

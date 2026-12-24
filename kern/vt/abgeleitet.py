@@ -161,7 +161,12 @@ def _wunsch(p, g):
     best = max(ax, key=lambda a: w(p, a) * abs(ax[a]["opts"][ideal][1] - ax[a]["opts"][s0][1]))
     return r, w(p, best) * abs(ax[best]["opts"][ideal][1] - ax[best]["opts"][s0][1]) / 100, best
 
+SPIELER_ZIEL = {}   # Gesetz -> Partei -> Wunschstufe (Index) oder bei Beträgen und Gesetzen ohne Stufen −1, 0, +1, vom Spieler festgelegt (kern/parteien.py)
 def haltung(p, g):
+    if SPIELER_ZIEL and p in SPIELER_ZIEL.get(g, ()):
+        z = SPIELER_ZIEL[g][p]; ax = G[g]["achsen"]
+        if not ax or next(iter(ax.values()))["betrag"]: return z
+        s0 = next(iter(ax.values()))["start"]; return 0 if z == s0 else (1 if z > s0 else -1)
     if g in FEST: return FEST[g][0].get(p, FEST[g][1])
     if g in WIRKUNG or (g in HALTUNG_DYN and p in HALTUNG_DYN[g]): return HALTUNG_DYN.get(g, {}).get(p, 0)
     if g in KI: return KI[g].get(p, 0)

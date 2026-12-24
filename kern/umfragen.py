@@ -2,7 +2,7 @@
 Ü: Regionalumfragen liefern die Wahlabsicht im Milieu der Region aus dem landesweiten Modell mit dem Fehler der Region,
 die Zustimmung zu einem Gesetz ist aus der Lage seiner Stufe in der Spanne des Milieus genähert."""
 import math, sys
-from . import waehler as W, modell as MM, finanzen as FI
+from . import waehler as W, modell as MM, finanzen as FI, spieler as SP
 
 PREIS = {500: 25000.0, 1000: 40000.0, 2000: 70000.0}
 
@@ -54,9 +54,9 @@ def woche(s):
     mil = None
     for L, ps in (getattr(s, "listen", None) or W._START_LISTEN).items():
         p = ps[0]
+        if SP.ist(p): continue   # der Spieler bestellt selbst (bestellen)
         arch = s.eigene_umfragen.setdefault(p, [])
-        if monatlich and _kaufen(s, p, 1000, rest_monate):
-            arch.append((s.datum, "Wahlabsicht", {x: _mess(s, a, 1000) for x, a in (getattr(s, "umfrage_gemessen", None) or s.umfrage_echt).items()}))
+        if monatlich and _kaufen(s, p, 1000, rest_monate): arch.append((s.datum, "Wahlabsicht", _erg_wahlabsicht(s, 1000)))
         if stichtag:   # v338 (Abweichung 44) Rang 2 am Stichtag, im Wahlkampf alle 4 Wochen läuft Rang 3
             ziele = MM.ZIELMILIEUS.get(p) or []
             if not ziele: continue
@@ -64,8 +64,44 @@ def woche(s):
             n = 2000 if _kaufen(s, p, 2000, rest_monate) else (1000 if _kaufen(s, p, 1000, rest_monate) else 0)
             if n:
                 if mil is None: mil = _anteile_milieu()
-                wa, bet = mil[m]
-                arch.append((s.datum, "Milieu " + m, dict(wahlabsicht={x: _mess(s, a, n) for x, a in wa.items()}, beteiligung=_mess(s, bet, n))))
+                arch.append((s.datum, "Milieu " + m, _erg_milieu(s, mil[m], n)))
+
+def _erg_wahlabsicht(s, n):
+    return {x: _mess(s, a, n) for x, a in (getattr(s, "umfrage_gemessen", None) or s.umfrage_echt).items()}
+def _erg_milieu(s, wahr, n):
+    wa, bet = wahr
+    return dict(wahlabsicht={x: _mess(s, a, n) for x, a in wa.items()}, beteiligung=_mess(s, bet, n))
+
+def bestellen(s, p, stufe, n, milieu=None, region=None, gesetz=None):
+    """Umfrage eines Spielers mit denselben Messfehlern wie beim Computer. Ergebnis im Archiv der Partei. Regional gelten wie beim Computer
+    die Werte des Milieus im Land mit dem Fehler der Region (Ü)."""
+    ort = f"Region {region} " if region else ""
+    if stufe == "wahlabsicht":
+        if region is None: e = (s.datum, "Wahlabsicht", _erg_wahlabsicht(s, n))
+        else:
+            mil = _anteile_milieu(); R = W.M.D["regionen"][region]; sum_ = {}
+            for m, (wa, bet) in mil.items():
+                for L, a in wa.items(): sum_[L] = sum_.get(L, 0.0) + a * bet * R["anteile"][m]
+            t = sum(sum_.values()) or 1.0; e = (s.datum, ort + "Wahlabsicht", {L: _mess(s, a / t, n) for L, a in sum_.items()})
+    elif stufe == "gesetz": e = (s.datum, f"Gesetz {gesetz}", {m: _mess(s, zustimmung(gesetz, m), n) for m in W.MIL})
+    else:
+        x = _erg_milieu(s, _anteile_milieu()[milieu], n)
+        if stufe == "detail":
+            an = W.M.D["anteile"][milieu]; x.update(anteile={a: _mess(s, v, n) for a, v in an.items()}, empoerung=max(0.0, s.empoerung[milieu] + s.zufall.gauss(0, 100 * fehler(0.5, n))),
+                verdruss=max(0.0, s.verdruss[milieu] + s.zufall.gauss(0, 100 * fehler(0.5, n))), spannen={a: [round(v + s.zufall.gauss(0, 100 * fehler(0.5, n))) for v in sp[:2]] for a, sp in W.M.D["spannen"][milieu].items()},
+                gewichte=dict(W.M.D["gewichte"][milieu]), **_mehr(s, milieu, n))
+        e = (s.datum, ort + "Milieu " + milieu + (" Detail" if stufe == "detail" else ""), x)
+    s.eigene_umfragen.setdefault(p, []).append(e); return e
+
+LEBENSLAGEN = ("an", "se", "al", "re", "st", "el", "so")
+def _mehr(s, m, n):
+    """Was das Doc für die Umfrage im Detail noch nennt, Laune je Anteil, Zufriedenheit der Lebenslagen (gelten im ganzen Land), wichtigste
+    Themen und der Multiplikator fürs Internet. Bild der Parteien und Kandidaten fehlt noch."""
+    from . import milieus as MI, wahlkampf as WK
+    def f(x): return x + s.zufall.gauss(0, 100 * fehler(0.5, n))
+    L = MI.laune(s); ll = getattr(s, "ll", None) or {}
+    return dict(laune={a: f(L[(m, a)]) for a in MI.ANT if (m, a) in L}, lebenslagen={k: max(0.0, min(100.0, f(ll[k]))) for k in LEBENSLAGEN if k in ll},
+                themen=[t[0] for t in getattr(s, "themen", None) or []], internet=WK.INTERNET[m])
 
 def letzte(s, p, art="Wahlabsicht"):
     for d, a, x in reversed(s.eigene_umfragen.get(p, [])):
@@ -77,17 +113,23 @@ def bauchgefuehl(s, p, g, m):
     sonst von 250 (S). Genähert über die Lage der Stufe in der Spanne des Milieus (Ü)."""
     A = sys.modules["abgeleitet"]
     if g not in A.G or not A.G[g]["achsen"]: return 0.5
+    return _mess(s, zustimmung(g, m), 1000 if m in (MM.ZIELMILIEUS.get(p) or []) else 250)
+
+def zustimmung(g, m):
+    """Wahre Zustimmung eines Milieus zum heutigen Stand eines Gesetzes, genähert über die Lage in seiner Spanne (Ü)."""
+    A = sys.modules["abgeleitet"]
+    if not A.G[g]["achsen"]: return 0.5
     a, e = next(iter(A.G[g]["achsen"].items()))
     wert = e["start"] if e["betrag"] else e["opts"][e["start"]][1]
     lo, hi = W.M.D["spannen"][m][a][:2]
     mitte, breite = (lo + hi) / 2, max(10.0, (hi - lo) / 2)
-    z = max(0.0, min(1.0, 0.5 + 0.5 * (1 - abs(wert - mitte) / breite)))
-    return _mess(s, z, 1000 if m in (MM.ZIELMILIEUS.get(p) or []) else 250)
+    return max(0.0, min(1.0, 0.5 + 0.5 * (1 - abs(wert - mitte) / breite)))
 
 # ---- v338 (Lücke 44) Rang 2 vor Entscheidungen, Rang 3 Region im Wahlkampf, Rang 4 Gesetz ----
 def vor_entscheidung(s, p):
     """Rang 2 vor jeder Entscheidung, die auf Umfragen beruht, wenn die letzte Milieu-Umfrage älter als 8 Wochen ist."""
     import datetime
+    if SP.ist(p): return
     arch = s.eigene_umfragen.setdefault(p, [])
     letzte_m = max((d for d, a, x in arch if a.startswith("Milieu")), default=None)
     if letzte_m and (s.datum - letzte_m).days < 56: return
@@ -97,8 +139,7 @@ def vor_entscheidung(s, p):
     rm = max(0, 12 - s.datum.month)   # v338 (Abweichung 44) mit Rücklage für Rang 1 bis zum Jahresende
     n = 2000 if _kaufen(s, p, 2000, rm) else (1000 if _kaufen(s, p, 1000, rm) else 0)
     if not n: return
-    wa, bet = _anteile_milieu()[m]
-    arch.append((s.datum, "Milieu " + m, dict(wahlabsicht={x: _mess(s, a, n) for x, a in wa.items()}, beteiligung=_mess(s, bet, n))))
+    arch.append((s.datum, "Milieu " + m, _erg_milieu(s, _anteile_milieu()[m], n)))
 
 def region_wahlkampf(s):
     """Rang 3 in der Wahlkampffrist alle 4 Wochen, Milieu in der Region mit dem meisten Wahlkampfgeld (Ü landesweite Werte des Milieus)."""
@@ -107,6 +148,7 @@ def region_wahlkampf(s):
     mil = None
     for L, d in wk["listen"].items():
         p = d["ps"][0]; Wd = wk["w"].get(L) or {}
+        if SP.ist(p): continue
         feld = Wd.get("feld", {})
         if not feld: continue
         (r, m), _ = max(feld.items(), key=lambda kv: kv[1])
@@ -116,14 +158,13 @@ def region_wahlkampf(s):
         n = 1000 if _kaufen(s, p, 1000, rm) else (500 if _kaufen(s, p, 500, rm) else 0)
         if not n: continue
         if mil is None: mil = _anteile_milieu()
-        wa, bet = mil[m]
-        s.eigene_umfragen.setdefault(p, []).append((s.datum, f"Region {r} Milieu {m}" + (" Detail" if n == 1000 else ""), dict(wahlabsicht={x: _mess(s, a, n) for x, a in wa.items()}, beteiligung=_mess(s, bet, n))))
+        s.eigene_umfragen.setdefault(p, []).append((s.datum, f"Region {r} Milieu {m}" + (" Detail" if n == 1000 else ""), _erg_milieu(s, mil[m], n)))
 
 def gesetz_umfrage(s, p, g):
     """Rang 4 bevor die Partei ein eigenes Gesetz einbringt, das eine Kernachse oder ein Kerninteresse eines Milieus trifft, aus dem
     mindestens 10 % ihrer Wähler kommen, das aber nicht ihr Zielmilieu ist, wenn das Bauchgefühl dort knapp ist (0,4 bis 0,6, S)."""
     A = sys.modules["abgeleitet"]
-    if g not in A.G: return
+    if g not in A.G or SP.ist(p): return
     ziele = MM.ZIELMILIEUS.get(p) or []
     L = next((L for L, ps in (getattr(s, "listen", None) or W._START_LISTEN).items() if p in ps), None)
     vert = (getattr(s, "wahl_milieu", {}) or {}).get(L, {}); tot = sum(vert.values()) or 1

@@ -4,7 +4,7 @@ Gerechnet in Schekel. Vereinfachungen gegenüber dem Doc sind mit Ü markiert, S
 Großspenden und Staatskontrolleur kommen mit den Skandalen."""
 from . import sitze as _SZ
 import math, datetime
-from . import waehler as W, modell as MM
+from . import waehler as W, modell as MM, spieler as SP
 
 EINHEIT0 = 1.37e6
 BEITRAG0 = 64.0
@@ -83,6 +83,35 @@ def _bauen(s, f, art, stufe):
     if any(a == art for a, _, _ in f.get("bau", [])): return
     f.setdefault("bau", []).append((art, stufe, s.datum + datetime.timedelta(weeks=BAUZEIT[art].get(stufe, 0))))
 
+def stufen_daten(art, stufe):
+    """Baupreis und Unterhalt je Woche einer Gebäudestufe."""
+    if art == "zentrale": return ZENTRALE[stufe - 1][2], ZENTRALE[stufe - 1][1]
+    return ({"buero": BUERO, "center": CENTER}[art][stufe])[:2]
+
+def bau_grund(s, p, art, stufe):
+    """Grund, warum die Partei nicht auf diese Stufe bauen kann, sonst None. Ändert nichts."""
+    f = s.fin.get(p); hoechst = {"zentrale": 6, "buero": 3, "center": 2}
+    if art not in hoechst or f is None: return "gebaeude_unbekannt"
+    if not isinstance(stufe, int) or not f[art] < stufe <= hoechst[art]: return "stufe_ungueltig"
+    if any(a == art for a, _, _ in f.get("bau", [])): return "wird_gebaut"
+    (k1, u1), (k0, u0) = stufen_daten(art, stufe), stufen_daten(art, f[art])
+    if f.get("gesperrt"): return "konto_gesperrt"
+    return None if ausgabengrenze_ok(s, p, k1 - k0, u1 - u0, buchen=False) else "ausgabengrenze"
+
+def bauen(s, p, art, stufe):
+    """Aufrüsten kostet den Unterschied im Baupreis, die alte Stufe arbeitet bis zum Ende der Bauzeit weiter. Für Computer und Spieler."""
+    if bau_grund(s, p, art, stufe): return False
+    f = s.fin[p]; (k1, u1), (k0, u0) = stufen_daten(art, stufe), stufen_daten(art, f[art])
+    if not ausgabengrenze_ok(s, p, k1 - k0, u1 - u0): return False
+    f["konto"] -= k1 - k0; _bauen(s, f, art, stufe); return True
+
+def abstufen(s, p, art, stufe):
+    """Abstufen und Abreißen ohne Erlös. Bei der Parteizentrale läuft der alte Unterhalt noch 26 Wochen, bei den anderen endet er sofort
+    (Doc Gebäude, Für alle Gebäude)."""
+    f = s.fin[p]
+    if art == "zentrale": f["abbau"].append([ZENTRALE[f["zentrale"] - 1][1], 26])
+    f[art] = stufe
+
 def unterhalt(f):
     return ZENTRALE[f["zentrale"] - 1][1] + BUERO[f["buero"]][1] + CENTER[f["center"]][1] + sum(x[0] for x in f["abbau"])
 
@@ -130,10 +159,11 @@ def woche(s):
             x = f["mitglieder"][m] * (1 - 0.001) * (1 + z_) + (eins * f["mitglieder"][m] / n if n else 0.0)
             if n > ober > 0: x -= 0.02 * (n - ober) * f["mitglieder"][m] / n
             f["mitglieder"][m] = max(0.0, x)
-        if sum(f["mitglieder"].values()) < unter: _zugang(f, p, unter - sum(f["mitglieder"].values()))
+        if n: grund_merken(s, f, abgang=-0.001 * n, schwankung=0.999 * n * z_ + eins, obergrenze=-0.02 * (n - ober) if n > ober > 0 else 0.0)
+        if sum(f["mitglieder"].values()) < unter: _zugang(f, p, unter - sum(f["mitglieder"].values()), "politiker")
         # Anwerbebüro
         if f["buero"] and an:
-            _zugang(f, p, BUERO[f["buero"]][2] * an / 1e5 * max(0.0, 1 - n / max(ober, 1)))
+            _zugang(f, p, BUERO[f["buero"]][2] * an / 1e5 * max(0.0, 1 - n / max(ober, 1)), "buero")
         if monat:
             f["konto"] += 0.06 * s.fin_einheit * (sitze.get(p, 0) + 1) if sitze.get(p, 0) > 0 else 0.0
             # v338 (Lücke 84) Monatsgeld auch für Stadträte, kommunale Einheit 56 Schekel je Wahlberechtigtem durch die Größe des Rats (S)
@@ -157,13 +187,24 @@ def woche(s):
         if f["gesperrt"]: f["konto"] *= 1 + zins(s) / 52   # auf das Minus kommt der Kreditzins
         # überschüssiges Geld über einem halben Jahr Unterhalt geht in die Rücklage (Ü)
         ueber = f["konto"] - 26 * unterhalt(f) - f.get("vorschuss", 0.0)
-        if ueber > 0 and not getattr(s, "wk", None): f["konto"] -= ueber * 0.1; f["ruecklage"] = f.get("ruecklage", 0.0) + ueber * 0.1
+        if ueber > 0 and not getattr(s, "wk", None) and not SP.ist(p): f["konto"] -= ueber * 0.1; f["ruecklage"] = f.get("ruecklage", 0.0) + ueber * 0.1
     if s.datum.month == 12 and s.datum.day > 24:
         inf = 1 + s.land["inflation"] / 100
         s.fin_einheit *= inf; s.beitrag *= inf; s.preis *= inf
 
 _S = [None]
-def _zugang(f, p, n):
+def grund_merken(s, f, **zahlen):
+    """Eintritte (plus) und Austritte (minus) nach Grund, im laufenden Kalenderjahr, nur zum Anzeigen (Doc Bildschirme, Mitglieder). Die
+    abgeschlossenen Jahre stehen in mitglieder_gruende_jahre."""
+    j = s.datum.year
+    if f.get("mitglieder_gruende_jahr") != j:
+        if f.get("mitglieder_gruende"): f.setdefault("mitglieder_gruende_jahre", {})[f["mitglieder_gruende_jahr"]] = f["mitglieder_gruende"]
+        f["mitglieder_gruende_jahr"] = j; f["mitglieder_gruende"] = {}
+    g = f["mitglieder_gruende"]
+    for k, x in zahlen.items():
+        if x: g[k] = g.get(k, 0.0) + float(x)
+
+def _zugang(f, p, n, grund="wahl"):
     """Neue Mitglieder verteilen sich wie die Anhänger der Partei auf die Milieus (Wahlabsicht der Liste je Milieu, Ü)."""
     s = _S[0]; vert = None
     if s is not None and getattr(s, "wahl_milieu", None):
@@ -174,6 +215,7 @@ def _zugang(f, p, n):
         vert = dict(f["mitglieder"]) if t > 1 else {m: 1.0 for m in (MM.ZIELMILIEUS.get(p) or [W.MIL[0]])}
     t = sum(vert.values()) or 1.0
     for m, x in vert.items(): f["mitglieder"][m] = f["mitglieder"].get(m, 0.0) + n * x / t
+    if s is not None: grund_merken(s, f, **{grund: n})
 
 def kreditrahmen(s, p):
     f = s.fin[p]
@@ -220,22 +262,22 @@ def werbe_mult(s, p, agentur, ps=None):
 def gebaeude_pruefen(s):
     """Nach jeder Knessetwahl, Computerregeln aus dem Doc."""
     for p, f in s.fin.items():
+        if SP.ist(p): continue   # der Spieler baut selbst (bauen, abstufen)
         an = anhaenger(s, p); n = sum(f["mitglieder"].values())
         groesse = an + 3 * n
         laufend = 0.06 * s.fin_einheit * (partei_sitze(s).get(p, 0) + 1) * 12 / 52 + n * s.beitrag / 52
         stufe = next(i + 1 for i, z in enumerate(ZENTRALE) if z[0] >= groesse)
         while stufe > 1 and ZENTRALE[stufe - 1][1] > 0.8 * laufend: stufe -= 1
         if stufe < f["zentrale"]: f["abbau"].append([ZENTRALE[f["zentrale"] - 1][1], 26])
-        elif stufe > f["zentrale"] and not any(a == "zentrale" for a, _, _ in f.get("bau", [])) and ausgabengrenze_ok(s, p, ZENTRALE[stufe - 1][2] - ZENTRALE[f["zentrale"] - 1][2], ZENTRALE[stufe - 1][1] - ZENTRALE[f["zentrale"] - 1][1]):
-            f["konto"] -= ZENTRALE[stufe - 1][2] - ZENTRALE[f["zentrale"] - 1][2]; _bauen(s, f, "zentrale", stufe)   # v338 (Lücke 84) Bauzeit
+        elif stufe > f["zentrale"]: bauen(s, p, "zentrale", stufe)   # v338 (Lücke 84) Bauzeit
         if stufe < f["zentrale"]: f["zentrale"] = stufe
         b = max([0] + [k for k, ab in BUERO_AB.items() if an >= ab])
-        if b > f["buero"] and not any(a == "buero" for a, _, _ in f.get("bau", [])) and ausgabengrenze_ok(s, p, BUERO[b][0] - BUERO[f["buero"]][0], BUERO[b][1] - BUERO[f["buero"]][1]): f["konto"] -= BUERO[b][0] - BUERO[f["buero"]][0]; _bauen(s, f, "buero", b)   # v338 (Lücke 84) Grenze und Bauzeit
-        elif f["buero"] and an < BUERO_AB[f["buero"]] * 2 / 3: f["buero"] -= 1
+        gebaut = b > f["buero"] and bauen(s, p, "buero", b)   # v338 (Lücke 84) Grenze und Bauzeit
+        if not gebaut and f["buero"] and an < BUERO_AB[f["buero"]] * 2 / 3: f["buero"] -= 1
         wg = sum(x for d, x in f["werbung"] if (s.datum - d).days <= 4 * 365)
         c = max([0] + [k for k, ab in CENTER_AB.items() if wg >= ab])
-        if c > f["center"] and not any(a == "center" for a, _, _ in f.get("bau", [])) and ausgabengrenze_ok(s, p, CENTER[c][0] - CENTER[f["center"]][0], CENTER[c][1] - CENTER[f["center"]][1]): f["konto"] -= CENTER[c][0] - CENTER[f["center"]][0]; _bauen(s, f, "center", c)
-        elif f["center"] and wg < CENTER_AB[f["center"]] * 2 / 3: f["center"] -= 1
+        gebaut = c > f["center"] and bauen(s, p, "center", c)
+        if not gebaut and f["center"] and wg < CENTER_AB[f["center"]] * 2 / 3: f["center"] -= 1
 
 def stichtag(s, listen):
     """Vorschuss und Ausgabengrenze, 14 Wochen vor der Wahl."""
@@ -267,6 +309,7 @@ def nach_wahl(s, ergebnis_listen, anteile):
             if nn and nn < alt: _zugang(f, p, (alt - nn) * stimmen_je_sitz * 0.002)
             elif not nn and anteile.get(L, 0) >= _SZ.HUERDE * 2 / 3: _zugang(f, p, 4 * stimmen_je_sitz * 0.002)
             elif not nn and anteile.get(L, 0) < _SZ.HUERDE / 3:
+                grund_merken(s, f, wahl=-0.25 * sum(f["mitglieder"].values()))
                 for m in f["mitglieder"]: f["mitglieder"][m] *= 0.75
     gebaeude_pruefen(s)
 
@@ -303,7 +346,7 @@ def _monatsgeld(s, p):
     sitze = partei_sitze(s).get(p, 0)
     return (0.06 * s.fin_einheit * (sitze + 1) if sitze else 0.0) + _ratsgeld(s, p)
 
-def ausgabengrenze_ok(s, p, kosten, unterhalt_neu=0.0):
+def ausgabengrenze_ok(s, p, kosten, unterhalt_neu=0.0, buchen=True):
     """v338 (Lücken 84, 131, Doc Finanzfenster) laufende Ausgaben je Kalenderjahr höchstens 1,6 mal das Monatsgeld des Jahres aus
     Knesset und Stadträten. Gerechnet werden die Ausgaben bisher plus Baupreis plus Unterhalt nach dem Bau für die restlichen Wochen,
     gegen 1,6 mal (Monatsgeld bisher plus jetziges Monatsgeld mal restliche Monate). Parteien ohne Monatsgeld haben die Grenze nicht,
@@ -311,14 +354,17 @@ def ausgabengrenze_ok(s, p, kosten, unterhalt_neu=0.0):
     f = s.fin.get(p)
     if not f or f.get("gesperrt"): return False
     mg = _monatsgeld(s, p); j = s.datum.year
-    if f.get("ausgaben_jahr", (None, 0.0))[0] != j: f["ausgaben_jahr"] = (j, 0.0)
+    aj = f.get("ausgaben_jahr", (None, 0.0))
+    if aj[0] != j:
+        aj = (j, 0.0)
+        if buchen: f["ausgaben_jahr"] = aj
     if not mg: return f["konto"] >= kosten
     rest_w = max(0, (datetime.date(j, 12, 31) - s.datum).days // 7); rest_m = max(0, 12 - s.datum.month)
     bisher = f.get("monatsgeld_jahr", (j, 0.0)); bisher = bisher[1] if bisher[0] == j else 0.0
     grenze = 1.6 * (bisher + mg * rest_m)
-    plan = f["ausgaben_jahr"][1] + kosten + (unterhalt(f) + unterhalt_neu) * rest_w
+    plan = aj[1] + kosten + (unterhalt(f) + unterhalt_neu) * rest_w
     ok = plan <= grenze
-    if ok: f["ausgaben_jahr"] = (j, f["ausgaben_jahr"][1] + kosten)
+    if ok and buchen: f["ausgaben_jahr"] = (j, f["ausgaben_jahr"][1] + kosten)
     return ok
 
 def enttaeuschung(s, p, verlust_je_milieu):
@@ -327,7 +373,7 @@ def enttaeuschung(s, p, verlust_je_milieu):
     f = getattr(s, "fin", {}).get(p)
     if not f: return
     for m, x in verlust_je_milieu.items():
-        if x > 0 and m in f["mitglieder"]: f["mitglieder"][m] *= 1 - min(0.9, x)
+        if x > 0 and m in f["mitglieder"]: grund_merken(s, f, enttaeuschung=-f["mitglieder"][m] * min(0.9, x)); f["mitglieder"][m] *= 1 - min(0.9, x)
 
 def werbung_zugang(s):
     """Im Wahlkampf je Woche Zugang aus dem Zuwachs des Wahlkampfwerts je Milieu, 0,000005 mal Faktor (Mittel 3, Ü) mal Zuwachs mal
@@ -350,7 +396,7 @@ def werbung_zugang(s):
             if not zu: continue
             stim = 1 + getattr(s, "empoerung", {}).get(m, 0.0) / 50
             neu = 0.000005 * 3 * zu * stim * an * vert.get(m, 0.0) / tot * (1 - n / ober)
-            if neu > 0: f["mitglieder"][m] = f["mitglieder"].get(m, 0.0) + neu
+            if neu > 0: f["mitglieder"][m] = f["mitglieder"].get(m, 0.0) + neu; grund_merken(s, f, werbung=neu)
 
 
 def monatspruefung(s):
@@ -359,6 +405,7 @@ def monatspruefung(s):
     if s.datum.day > 7: return
     sitze = partei_sitze(s)
     for p, f in s.fin.items():
+        if SP.ist(p): continue
         ein = 6 * (0.06 * s.fin_einheit * (sitze.get(p, 0) + 1) if sitze.get(p, 0) else 0.0) + 26 * sum(f["mitglieder"].values()) * s.beitrag / 52
         mg = _monatsgeld(s, p)
         ueber = mg and unterhalt(f) * 52 > 1.6 * 12 * mg   # v338 (Lücke 84) Unterhalt über der Grenze, der Computer stuft ab
