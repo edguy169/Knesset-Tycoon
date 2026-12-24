@@ -1291,9 +1291,20 @@ def alternative_moeglich(s):
     koal = s.regierung["koalition"]; sz = sitze_f(s)
     return sum(sz.get(x, 0) for x in koal) < 61 or any(x in s.zufrieden and stufe(s.zufrieden[x], _V.CH[x]["typ"]) >= 3 for x in koal[1:])
 
-def alternativregierung(s, k):
-    """Der Oppositionsführer k verhandelt als Spieler eine Alternativregierung mit 61 Sitzen ohne Tolerierer (Doc Wege zur vorgezogenen
-    Neuwahl, Misstrauensvotum). Dieselbe Verhandlung und dieselben Folgen wie in misstrauen, beide sollten später zusammengelegt werden.
+def alternative_vorschau(s, k, partner):
+    """Was die gewählten Partner zu einer Alternativregierung sagen würden, ohne verdeckten Wert, mit dem Standardangebot. Nur in einer Probe
+    aufrufen. Gibt (Grund, Sitze, Summe je Partner oder None bei roter Linie, Standardangebot) zurück."""
+    from .regierung import vorbereiten
+    V = _V; sz = sitze_f(s); V.KANDIDAT.clear(); V.KANDIDAT.update({k: k, s.regierung["koalition"][0]: s.regierung["koalition"][0]}); V._ANG.clear(); s.regierung_vorher = s.regierung["koalition"][0]
+    vorbereiten(s); n = sum(sz.get(f, 0) for f in (k,) + tuple(partner)); c = next((c for c in V.kombis(k) if set(c[1:]) == set(partner)), None)
+    if n < 61: return "keine_mehrheit", n, {}, None
+    if c is None: return "koalition_unmoeglich", n, {}, None   # etwa eine Partei zu viel oder der Größere wäre der Kopf
+    V.set_reich(c); a = V.standardangebot(k, c); rl = V.rote_linie(c)
+    return None, n, {f: None if rl else V.s_partner(f, k, c, (), a["halter"], a["gesetz"]) for f in c[1:]}, a
+
+def alternativregierung(s, k, partner, angebot=None):
+    """Der Oppositionsführer k verhandelt als Spieler mit den Partnern seiner Wahl eine Alternativregierung mit 61 Sitzen ohne Tolerierer (Doc
+    Wege zur vorgezogenen Neuwahl, Misstrauensvotum), ein Versuch mit höchstens 2 Runden Gegenangeboten. Dieselbe Verhandlung und dieselben Folgen wie in misstrauen, beide sollten später zusammengelegt werden.
     Scheitert er, 6 Monate Pause."""
     from .regierung import bilden
     V = _V; alt = s.regierung["koalition"]; sz = sitze_f(s); kalt = dict(V.KANDIDAT); vd = getattr(s, "verdeckt_regierung", None); r = {"combo": None}
@@ -1302,9 +1313,9 @@ def alternativregierung(s, k):
     if frisch: V.VERDECKT_FEST.update(vd[1])
     else: V.VERDECKT_NEU.clear()
     try:
-        V.KANDIDAT.clear(); V.KANDIDAT.update({k: k, alt[0]: alt[0]}); V.NUR[0] = k; V._MARKS = None; V._ANG.clear()
+        V.KANDIDAT.clear(); V.KANDIDAT.update({k: k, alt[0]: alt[0]}); V.NUR[0] = k; V.WUNSCH[0] = {"partner": tuple(partner), "angebot": angebot}; V._MARKS = None; V._ANG.clear()
         r = bilden(s.zufall.randrange(10**9), s)
-    finally: V.NUR[0] = None; V.KANDIDAT.clear(); V.KANDIDAT.update(kalt); V._MARKS = None; V._ANG.clear(); V.VERDECKT_FEST.clear()
+    finally: V.NUR[0] = V.WUNSCH[0] = None; V.KANDIDAT.clear(); V.KANDIDAT.update(kalt); V._MARKS = None; V._ANG.clear(); V.VERDECKT_FEST.clear()
     if not frisch: s.verdeckt_regierung = (s.datum, dict(V.VERDECKT_NEU))
     if not r["combo"] or r["kopf"] != k or r.get("tolerierer") or sum(sz.get(x, 0) for x in r["combo"]) < 61:
         s.misstrauen_pause = s.datum + datetime.timedelta(days=182); s.melde(f"Misstrauensvotum von {_V.HAUPT[k]} scheitert"); return False

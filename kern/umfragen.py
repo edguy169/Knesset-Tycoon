@@ -89,9 +89,19 @@ def bestellen(s, p, stufe, n, milieu=None, region=None, gesetz=None):
         if stufe == "detail":
             an = W.M.D["anteile"][milieu]; x.update(anteile={a: _mess(s, v, n) for a, v in an.items()}, empoerung=max(0.0, s.empoerung[milieu] + s.zufall.gauss(0, 100 * fehler(0.5, n))),
                 verdruss=max(0.0, s.verdruss[milieu] + s.zufall.gauss(0, 100 * fehler(0.5, n))), spannen={a: [round(v + s.zufall.gauss(0, 100 * fehler(0.5, n))) for v in sp[:2]] for a, sp in W.M.D["spannen"][milieu].items()},
-                gewichte=dict(W.M.D["gewichte"][milieu]))
+                gewichte=dict(W.M.D["gewichte"][milieu]), **_mehr(s, milieu, n))
         e = (s.datum, ort + "Milieu " + milieu + (" Detail" if stufe == "detail" else ""), x)
     s.eigene_umfragen.setdefault(p, []).append(e); return e
+
+LEBENSLAGEN = ("an", "se", "al", "re", "st", "el", "so")
+def _mehr(s, m, n):
+    """Was das Doc für die Umfrage im Detail noch nennt, Laune je Anteil, Zufriedenheit der Lebenslagen (gelten im ganzen Land), wichtigste
+    Themen und der Multiplikator fürs Internet. Bild der Parteien und Kandidaten fehlt noch."""
+    from . import milieus as MI, wahlkampf as WK
+    def f(x): return x + s.zufall.gauss(0, 100 * fehler(0.5, n))
+    L = MI.laune(s); ll = getattr(s, "ll", None) or {}
+    return dict(laune={a: f(L[(m, a)]) for a in MI.ANT if (m, a) in L}, lebenslagen={k: max(0.0, min(100.0, f(ll[k]))) for k in LEBENSLAGEN if k in ll},
+                themen=[t[0] for t in getattr(s, "themen", None) or []], internet=WK.INTERNET[m])
 
 def letzte(s, p, art="Wahlabsicht"):
     for d, a, x in reversed(s.eigene_umfragen.get(p, [])):

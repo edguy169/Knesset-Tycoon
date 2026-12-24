@@ -61,13 +61,14 @@ def parameter(r, a):
     if n == "umfrage_bestellen" and p["stufe"] == "gesetz": p["region"] = None
     if n == "koalition_erweitern":
         p.pop("gesetz"); p["ressorts"] = {r.choice(a["parameter"]["ressorts"]["werte"]): f for f in p["parteien"][:1]}
+    if n == "misstrauensvotum": p["angebot"] = None
     if n == "buendnis_anbieten": p["chef"] = None; p["gesetz"] = None
     return p
 SELTEN = {"rat_ablegen": 0.002, "koalition_verlassen": 0.01, "chef_wechseln": 0.03, "politiker_entlassen": 0.02, "partner_entlassen": 0.1, "aufloesungsgesetz": 0.05, "knesset_aufloesen": 0.05,
           "buendnis_anbieten": 0.1, "fraktion_verlassen": 0.05, "gebaeude_abstufen": 0.05, "haltung_aendern": 0.1, "einsatz_beginnen": 0.05, "umfrage_bestellen": 0.1}
 GESETZE = []
 
-def laufen(spieler, wochen=260, sw=1, opt=None, saat=1, aktionen=3, melden=None, pruefe=None):
+def laufen(spieler, wochen=260, sw=1, opt=None, saat=1, aktionen=3, melden=None, ohne=()):
     from kern import api
     import sys as _s
     p = api.Partie.neu(sw, spieler, opt); GESETZE[:] = sorted(_s.modules["abgeleitet"].G)
@@ -92,7 +93,7 @@ def laufen(spieler, wochen=260, sw=1, opt=None, saat=1, aktionen=3, melden=None,
         if w >= wochen or p.am_zug is None: break
         if aktionen:
             alle = p.aktionen(); json.dumps(alle)
-            erl = [a for a in alle if a["erlaubt"] and r.random() < SELTEN.get(a["name"], 1.0)]
+            erl = [a for a in alle if a["erlaubt"] and a["name"] not in ohne and r.random() < SELTEN.get(a["name"], 1.0)]
             for a in r.sample(erl, min(len(erl), aktionen)):
                 if p.fragen() and p._frage: break
                 par = parameter(r, a); e = p.pruefen(a["name"], **par); json.dumps(e); assert e["farbe"] in FARBEN, e

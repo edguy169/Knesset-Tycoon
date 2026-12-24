@@ -256,14 +256,19 @@ def test_neuwahl():
 def test_misstrauen():
     with stand() as (p, s):
         nein(p, "misstrauensvotum", "nur_oppositionsfuehrer"); s.misstrauen_pause = None; ko = [f for f in s.regierung["koalition"] if f != "Likud"]; s.regierung["koalition"] = tuple(ko); s.regierung["kopf"] = ko[0]; s.regierung["tolerierer"] = ()
-        r = p.pruefen("misstrauensvotum"); assert KO.oppositionsfuehrer(s) != "Likud" or r["ok"], r
-        if r["ok"]:
+        assert KO.oppositionsfuehrer(s) == "Likud"
+        nein(p, "misstrauensvotum", "partner_ungueltig", partner=["ZZ"]); nein(p, "misstrauensvotum", "keine_mehrheit", partner=[ko[0]] if V.SITZE[ko[0]] + V.SITZE["Likud"] < 61 else [min(ko, key=V.SITZE.get)])
+        import itertools
+        wahl = [(c, p.pruefen("misstrauensvotum", partner=list(c))) for n in (2, 3, 4) for c in itertools.combinations([f for f in V.F if V.SITZE.get(f) and f != "Likud"], n) if sum(V.SITZE[f] for f in c) + V.SITZE["Likud"] in range(61, 68)]
+        gut = [(c, r) for c, r in wahl if r["ok"]]; assert gut, wahl[:3]; c, r = min(gut, key=lambda x: ["gruen", "gelb", "orange", "rot", "schwarz"].index(x[1]["farbe"])); assert set(r["folgen"]["farben"]) == set(c)
+        nein(p, "misstrauensvotum", "ressort_ungueltig", partner=list(c), angebot={"benannt": {"Quatsch": c[0]}})
+        if True:
             import random
-            rr = random.Random(2); e = p.ausfuehren("misstrauensvotum")
+            rr = random.Random(2); e = p.ausfuehren("misstrauensvotum", partner=list(c))
             for _ in range(200):
                 if not p.fragen(): break
                 f = p.fragen()[0]; a, par = _antwort(rr, f); e = p.antworten(f["id"], a, **par); assert e["ok"], (f, e)
-            erg = e["ergebnis"]; assert (s.regierung["koalition"][0] == "Likud") == erg["erfolg"]
+            erg = e["ergebnis"]; assert (s.regierung["koalition"][0] == "Likud") == erg["erfolg"]; assert not erg["erfolg"] or set(s.regierung["koalition"][1:]) == set(c); print(r["farbe"], erg["erfolg"])
             if not erg["erfolg"]: nein(p, "misstrauensvotum", "sperre_sechs_monate")
     with stand() as (p, s):
         ko = [f for f in s.regierung["koalition"] if f != "Likud"]; s.regierung["koalition"] = tuple(ko) + ("ZU",); alt = KO.alternative_moeglich; KO.alternative_moeglich = lambda s: False
@@ -359,6 +364,39 @@ def test_rahmen():
         assert len({a["name"] for a in p.aktionen()}) == len(AKTIONEN) and all(set(a) == {"name", "bereich", "parameter", "erlaubt", "grund"} for a in p.aktionen())
         for f in p.__dict__: pickle.dumps(p.__dict__[f]) if f != "s" else None
         pickle.dumps(s.__dict__)   # nichts darin, was sich nicht sichern lässt
+
+def test_optionen():
+    from kern import ereignisse as ER
+    with stand() as (p, s):
+        assert p.option_setzen("kommunal", "bezirk")["grund"] == "nur_beim_start" and p.option_setzen("ereignisse", "x")["grund"] == "option_ungueltig"
+        assert p.option_setzen("ereignisse", "locker")["ok"] and ER.MODUS == "locker" and s.ereignis_fertig and all(ER.LISTE[i][0] < s.datum for i in s.ereignis_fertig); weiter(p, 2)
+        assert p.option_setzen("ereignisse", "aus")["ok"] and ER.MODUS == "aus"; weiter(p); assert p.option_setzen("ereignisse", "historisch")["ok"]; weiter(p)
+        assert p.option_setzen("sprache", "en")["ok"] and p.optionen["sprache"] == "en"
+
+def test_lesen():
+    """Angaben nur zum Anzeigen, Institute, Gründe der Mitglieder, Großveranstaltungen, Umfrage im Detail."""
+    with stand() as (p, s):
+        assert len(s.umfragen_institute) == 3 and all(sum(x.values()) == 120 for x in s.umfragen_institute); g = s.fin["Likud"]["mitglieder_gruende"]; assert g["abgang"] < 0 and "buero" in g
+        assert s.veranstaltungen and any(L != "Likud" for _, L, _ in s.veranstaltungen); s.fin["Likud"]["konto"] = 1e7; w = ja(p, "umfrage_bestellen", stufe="detail", milieu="Traditionelle")["werte"]
+        assert set(w["lebenslagen"]) == set(UM.LEBENSLAGEN) and set(w["laune"]) == {"prag", "prinz", "kompr"} and w["internet"] > 0
+
+def test_sondierung_einmal():
+    """Eine Antwort in der Sondierung gilt weiter, gefragt wird nur nach neuen oder geänderten Optionen."""
+    import random
+    p = api.Partie.neu(4, [{"partei": x} for x in ("Kulanu", "Shas", "UTJ", "Yesh Atid")]); _S.clear(); SB.GESETZE[:] = sorted(A.G); r = random.Random(1); s = p.s; n = 0; gesehen = {}
+    while s.datum < datetime.date(2015, 8, 3):
+        while p.fragen():
+            f = p.fragen()[0]
+            if f["art"] == "sondierung":
+                n += 1; lage = [(o["id"], tuple(sorted((k, v) for k, v in o["andere"].items() if not SP.in_fraktion(k)))) for o in f["daten"]["optionen"]]; assert set(lage) - gesehen.setdefault((f["partei"], s.regierung.get("koalition")), set()), "nichts Neues"; gesehen[(f["partei"], s.regierung.get("koalition"))] |= set(lage)
+            a, par = SB.antwort(r, f); e = p.antworten(f["id"], a, **par)
+        p.zug_beenden()
+    print(n, "Fragen zur Sondierung"); assert n <= 12
+
+def test_sichern():
+    """Mit kern/speichern.py (Teil 2) lässt sich eine Partie sichern, sobald es da ist. Bis dahin reicht, dass keine Lambda im Weg steht."""
+    from kern import spiel
+    assert all(f is None or f.__name__ != "<lambda>" for x in spiel.SCHRITTE for f in x)
 
 def test_pruefen_aendert_nichts():
     """pruefen und aktionen verbrauchen keinen Zufall und ändern den weiteren Verlauf nicht."""

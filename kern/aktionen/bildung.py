@@ -11,12 +11,17 @@ A = sys.modules["abgeleitet"]
 def _schl(c): return "+".join(c)
 
 class Mensch:
-    """Antworten der Spieler während einer Regierungsbildung. Was an einem Tag schon beantwortet ist, wird nicht noch einmal gefragt, auch
-    wenn die Bildung neu ansetzt (etwa weil ein Partner lieber Neuwahlen will)."""
+    """Antworten der Spieler während einer Regierungsbildung. Eine Antwort gilt für alle Versuche dieser Bildung weiter, auch wenn sie neu
+    ansetzt (etwa weil ein Partner lieber Neuwahlen will). Neu gefragt wird erst, wenn sich für den Spieler etwas ändert, also eine Option
+    dazukommt oder eine Computerpartei bei einer seiner Optionen anders markiert als bei seiner Antwort."""
+    DAUER = 84   # Tage, danach ist es eine neue Bildung (drei Phasen zu 4 Wochen)
     def __init__(self, s):
-        m = getattr(s, "bildung_antworten", None)
-        if not m or m["tag"] != s.datum: m = s.bildung_antworten = {"tag": s.datum, "marken": {}, "empfehlung": {}, "forderung": {}}
+        m = getattr(s, "bildung_antworten", None); w = getattr(s, "wahlen_gezaehlt", 0)
+        if not m or m["wahl"] != w or (s.datum - m["tag"]).days > self.DAUER or V.NUR[0]:
+            m = s.bildung_antworten = {"tag": s.datum, "wahl": w, "marken": {}, "gesehen": {}, "empfehlung": {}, "forderung": {}}
         self.m = m
+    def _lage(self, c, marks): return tuple(sorted((k, bool(x[0])) for k, x in marks[c].items() if not SP.in_fraktion(k.lstrip("~"))))
+    def _neu(self, p, c, marks): return (p, c) not in self.m["marken"] or self.m["gesehen"].get((p, c)) != self._lage(c, marks)
     def ist(self, p): return SP.ist(p)
     def fuehrt(self, f): return SP.fuehrt(f)
     def beteiligt(self, f): return bool(SP.in_fraktion(f))
@@ -32,12 +37,12 @@ class Mensch:
                 "marke": alt.get((p, c), marks[c]["~" + f if "~" + f in c else f][0]), "andere": {k: bool(x[0]) for k, x in marks[c].items() if k.lstrip("~") != f}} for c in cs]
         _, par = SP.frage_jetzt(p, "sondierung", "Regierungsbildung", {"optionen": opt, "anlass": anlass}, ["festlegen"])
         neu = par.get("marken") or {}
-        for o, c in zip(opt, cs): alt[(p, c)] = bool(neu.get(o["id"], o["marke"]))
+        for o, c in zip(opt, cs): alt[(p, c)] = bool(neu.get(o["id"], o["marke"])); self.m["gesehen"][(p, c)] = self._lage(c, marks)
     def marken(self, marks, umstellen=None):
         for p in sorted(SP.alle(), key=SP.nummer):
             f = SP.fraktion(p)
             if not V.SITZE.get(f): continue
-            cs = self._offen(p, marks); neu = [c for c in cs if (p, c) not in self.m["marken"]]
+            cs = self._offen(p, marks); neu = [c for c in cs if self._neu(p, c, marks)]
             if neu: self._fragen(p, marks, neu, "sondierung")
         self._setzen(marks)
     def _setzen(self, marks):
@@ -59,12 +64,12 @@ class Mensch:
             if x < V.GRENZE[V.D["CHEFS"][p]["anteil"]]: return False
         return True
     def vor_versuch(self, nr, kopf, marks, gescheitert):
-        """Vor jedem weiteren Versuch darf der Spieler umstellen, solange dieser Verhandler noch eine Option mit ihm hat."""
+        """Vor einem weiteren Versuch darf der Spieler umstellen, wenn sich an den Optionen dieses Verhandlers mit ihm etwas geändert hat."""
         if nr > 1:
             for p in sorted(SP.alle(), key=SP.nummer):
                 if not V.SITZE.get(SP.fraktion(p)): continue
                 cs = [c for c in self._offen(p, marks) if c[0] == kopf and c not in gescheitert]
-                if cs: self._fragen(p, marks, cs, "versuch")
+                if any(self._neu(p, c, marks) for c in cs): self._fragen(p, marks, cs, "versuch")
         self._setzen(marks)
 
     # ---- Empfehlung ----
@@ -123,9 +128,13 @@ class Mensch:
                 ch *= 1 - V.dreieck_cdf(-15 - x)
             liste.append({"id": _schl(c), "partner": list(P[1:]), "tolerierer": list(T), "sitze": sum(V.SITZE[x] for x in P), "farbe": SP.farbe_chance(ch),
                           "vorschlag": _aussen(a["anzahl"], a["benannt"], a["gesetz"], kopf)})
-        a, par = SP.frage_jetzt(p, "verhandeln", "Verhandler", {"versuch": v, "von": n, "optionen": liste, "ressorts": A.RESSORTS}, ["versuchen", "verzichten"])
+        w = V.WUNSCH[0]   # Misstrauensvotum, Partner und Angebot stehen schon fest
+        if w: a, par = "versuchen", {"koalition": next((_schl(c) for c in opts if set(c[1:]) == set(w["partner"])), None), "angebot": w["angebot"]}
+        else: a, par = SP.frage_jetzt(p, "verhandeln", "Verhandler", {"versuch": v, "von": n, "optionen": liste, "ressorts": A.RESSORTS}, ["versuchen", "verzichten"])
         if a == "verzichten": return None
-        c = next(c for c in opts if _schl(c) == par["koalition"]); P, T = V.teile(c); V.set_reich(P)
+        c = next((c for c in opts if _schl(c) == par["koalition"]), None)
+        if c is None: return None
+        P, T = V.teile(c); V.set_reich(P)
         benannt, anzahl, gesetz = angebot_lesen(kopf, P, T, par.get("angebot"))
         gepokert = set(); antw = {}
         for runde in range(3):

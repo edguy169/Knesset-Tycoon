@@ -76,6 +76,18 @@ class Partie:
                 namen.append(str(x["gruendung"]["name"]).strip())
         return None
 
+    def option_setzen(self, name, wert):
+        """Option im laufenden Spiel ändern. Das geht bei den historischen Ereignissen und der Sprache, die Art der Kommunalwahlen steht mit
+        dem Spielstart fest."""
+        if self._frage or self._phase == "woche": return {"ok": False, "grund": "frage_offen"}
+        if name == "ereignisse":
+            if wert not in ("historisch", "locker", "aus"): return {"ok": False, "grund": "option_ungueltig"}
+            if wert != self.optionen["ereignisse"]: ereignisse.modus_wechseln(self.s, wert)
+        elif name == "sprache":
+            if wert not in ("de", "en"): return {"ok": False, "grund": "option_ungueltig"}
+        else: return {"ok": False, "grund": "nur_beim_start"}
+        self.optionen[name] = wert; return {"ok": True, "grund": None}
+
     # ---- Aktionen ----
     def _partei(self): return next((x["partei"] for x in self.spieler if x["nr"] == self.am_zug), None)
     def _sperre(self):

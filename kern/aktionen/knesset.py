@@ -2,7 +2,7 @@
 import datetime
 from .. import koalition as KO, gesetze as GZ, land as LD, spieler as SP, verhindern as VH
 from ..regierung import _V
-from . import aktion, folge_von
+from . import aktion, folge_von, probe
 
 HART = ("gesetz_unbekannt", "opposition", "ressort_unbesetzt", "nur_ministerpraesident", "stufe_nicht_moeglich")
 def regierung_steht(s):
@@ -153,5 +153,17 @@ def _misstrauen_lage(s, p):
     if not SP.fuehrt(f) or KO.oppositionsfuehrer(s) != f: return "nur_oppositionsfuehrer"
     if not KO.alternative_moeglich(s): return "mehrheit_steht"
     return "sperre_sechs_monate" if getattr(s, "misstrauen_pause", None) and s.datum < s.misstrauen_pause else None
-@aktion("misstrauensvotum", "Neuwahl", None, None, _misstrauen_lage)
-def misstrauensvotum(s, p): return {"erfolg": True, "regierung": list(s.regierung["koalition"])} if KO.alternativregierung(s, SP.fraktion(p)) else {"erfolg": False}
+def _moeglich(s, p):
+    f = SP.fraktion(p); return [q for q, n in KO.sitze_f(s).items() if n and q != f and q in _V.F]
+def _misstrauen(s, p, partner, angebot=None):
+    from .bildung import angebot_grund, _aussen
+    k = SP.fraktion(p)
+    if not isinstance(partner, (list, tuple)) or not partner or len(set(partner)) != len(partner) or any(q not in _moeglich(s, p) for q in partner): return "partner_ungueltig"
+    x = None
+    with probe(s):
+        x = KO.alternative_vorschau(s, k, partner); g = None if x[0] else angebot_grund(k, (k,) + tuple(partner), (), angebot)
+    grund, n, su, a = x; fa = {q: ("schwarz" if y is None else (None if SP.fuehrt(q) else SP.farbe_summe(y))) for q, y in su.items()}
+    rang = ["gruen", "gelb", "orange", "rot", "schwarz"]; w = [rang.index(c) for c in fa.values() if c]
+    return {"grund": grund or g, "farbe": rang[max(w)] if w else None, "folgen": {"sitze": n, "noetig": 61, "farben": fa, "vorschlag": _aussen(a["anzahl"], a["benannt"], a["gesetz"], k) if a else None}}
+@aktion("misstrauensvotum", "Neuwahl", _misstrauen, lambda s, p: {"partner": {"art": "mehrfach", "werte": _moeglich(s, p), "min": 1, "max": 8}, "angebot": {"art": "angebot"}}, _misstrauen_lage)
+def misstrauensvotum(s, p, partner, angebot=None): return {"erfolg": True, "regierung": list(s.regierung["koalition"])} if KO.alternativregierung(s, SP.fraktion(p), partner, angebot) else {"erfolg": False}

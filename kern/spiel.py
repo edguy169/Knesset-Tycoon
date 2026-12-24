@@ -133,9 +133,10 @@ def umfrage(s, befragte=500):
     sitze = wahl.knessetwahl(roh, waehler.ANDERE_ANTEIL, waehler.ABKOMMEN)
     s.umfragen.append((s.datum.isoformat(), sitze)); s.umfrage_anteile = roh
     roh_m = {L: sum(r[L] for r in inst) / len(inst) for L in roh}
-    sitze_m = {}
+    sitze_m = {}; s.umfragen_institute = []   # Sitze je Institut (A, B, C) der letzten Umfrage, nur zum Anzeigen (36)
     for r in inst:
-        for L, n in (wahl.knessetwahl(r, waehler.ANDERE_ANTEIL, waehler.ABKOMMEN) if r is not roh else sitze).items(): sitze_m[L] = sitze_m.get(L, 0.0) + n / len(inst)
+        x_ = wahl.knessetwahl(r, waehler.ANDERE_ANTEIL, waehler.ABKOMMEN) if r is not roh else sitze; s.umfragen_institute.append(dict(x_))
+        for L, n in x_.items(): sitze_m[L] = sitze_m.get(L, 0.0) + n / len(inst)
     s.umfragen_schnitt = (getattr(s, "umfragen_schnitt", []) + [sitze_m])[-3:]
     from . import beliebtheit as _BLu; _BLu.umfrage(s)   # Beliebtheit des Chefs folgt den Umfragen (Folgeauftrag zu v9, Punkt 5)
     s.umfrage_termine = (getattr(s, "umfrage_termine", []) + [(s.datum, roh_m)])[-26:]   # 2 Jahre, für die Bewegung je Partei
@@ -564,5 +565,6 @@ def _w_wahl(s): wahl_zaehlen(s); s.bildung_offen = True      # letzter Schritt d
 def _w_bildung(s): s.bildung_offen = False; _regierung_bilden(s)
 def _w_datum(s): s.datum += datetime.timedelta(days=7)
 
+def _bildung_faellig(s): return getattr(s, "bildung_offen", False)   # benannt, damit sich alles sichern lässt
 SCHRITTE = ((_w_anfang, None), (_w_listen, _listen_faellig), (_w_ende, None), (_w_wahl, _wahl_faellig),
-            (_w_bildung, lambda s: getattr(s, "bildung_offen", False)), (_w_datum, None))
+            (_w_bildung, _bildung_faellig), (_w_datum, None))

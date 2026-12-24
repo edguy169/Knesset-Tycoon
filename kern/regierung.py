@@ -74,9 +74,8 @@ def _bewertung(s):
         e = sum(w * emp.get(m, 0.0) for m, w in mils.items())
         _V.UNMUT[f] = min(30.0, max(0.0, e - 50))
 
-def bilden(seed, s=None):
-    """Eine Regierungsbildung mit den gesetzten Sitzen. Ergebnis mit Kopf, Koalition, Ressorts und Versuch."""
-    alt = sys.argv; sys.argv = ["vtest.py", "1"] + REGELN   # der Test liest seine Schalter auch während der Rechnung
+def vorbereiten(s):
+    """Umfragen, Unmut, Wunschressorts und Sitze der Mitglieder für eine Verhandlung auf den Stand von heute setzen."""
     _V._BWC[0] = {}   # Laufzeit, Zwischenspeicher für bw nur während dieser Bildung
     _V.PRAES[0] = _praes(s) if s is not None else None
     if s is not None:
@@ -98,6 +97,11 @@ def bilden(seed, s=None):
     _V.MITGLIED_SITZE.clear()
     if s is not None:
         from . import finanzen as _FI; _V.MITGLIED_SITZE.update(_FI.partei_sitze(s))   # v338 (Abweichung 35)
+
+def bilden(seed, s=None):
+    """Eine Regierungsbildung mit den gesetzten Sitzen. Ergebnis mit Kopf, Koalition, Ressorts und Versuch."""
+    alt = sys.argv; sys.argv = ["vtest.py", "1"] + REGELN   # der Test liest seine Schalter auch während der Rechnung
+    vorbereiten(s)
     from . import spieler as SP
     if SP.MENSCHEN and s is not None:
         from .aktionen import bildung as _BI; _V.MENSCH[0] = _BI.Mensch(s)

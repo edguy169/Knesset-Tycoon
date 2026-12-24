@@ -233,6 +233,7 @@ def _ausfuehren(s, wk, L, d, gebucht, mult, wkk):
             Wd["netz_rest"][ziel] = Wd["netz_rest"].get(ziel, 0.0) + 0.1 * x
         else:
             # v338 (Lücke 53) eine Großveranstaltung bringt dem Chef Bekanntheit (+0,5 je Veranstaltung, S, bis zur Obergrenze)
+            s.__dict__.setdefault("veranstaltungen", []).append((s.datum, L, ziel))   # gelaufene Großveranstaltungen aller Listen, nur zum Anzeigen
             ch_ = _PO.chef(s, ps[0])
             if ch_: _PO.bek_wochen(ch_, 2, s.zufall)   # v338 (Lücke 53) für den Chef zwei Wochen je Veranstaltung (Doc Bekanntheit)
             for m in W.MIL:

@@ -293,6 +293,7 @@ def zusammenlegen(s, klein, gross, art, chef_=None, zusage=True, bleibt=None):
     fin = getattr(s, "fin", {})
     if klein in fin and gross in fin:
         a, b = fin[gross], fin[klein]
+        from .finanzen import grund_merken; grund_merken(s, a, zusammenschluss=sum(b["mitglieder"].values()))
         for m, n in b["mitglieder"].items(): a["mitglieder"][m] = a["mitglieder"].get(m, 0) + n
         for k in ("zentrale", "buero", "center"): a[k] = max(a[k], b[k])
         a["konto"] += b["konto"]; a["schuld"] += b["schuld"]; b["mitglieder"] = {}; b["konto"] = b["schuld"] = 0.0

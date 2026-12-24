@@ -159,10 +159,11 @@ def woche(s):
             x = f["mitglieder"][m] * (1 - 0.001) * (1 + z_) + (eins * f["mitglieder"][m] / n if n else 0.0)
             if n > ober > 0: x -= 0.02 * (n - ober) * f["mitglieder"][m] / n
             f["mitglieder"][m] = max(0.0, x)
-        if sum(f["mitglieder"].values()) < unter: _zugang(f, p, unter - sum(f["mitglieder"].values()))
+        if n: grund_merken(s, f, abgang=-0.001 * n, schwankung=0.999 * n * z_ + eins, obergrenze=-0.02 * (n - ober) if n > ober > 0 else 0.0)
+        if sum(f["mitglieder"].values()) < unter: _zugang(f, p, unter - sum(f["mitglieder"].values()), "politiker")
         # Anwerbebüro
         if f["buero"] and an:
-            _zugang(f, p, BUERO[f["buero"]][2] * an / 1e5 * max(0.0, 1 - n / max(ober, 1)))
+            _zugang(f, p, BUERO[f["buero"]][2] * an / 1e5 * max(0.0, 1 - n / max(ober, 1)), "buero")
         if monat:
             f["konto"] += 0.06 * s.fin_einheit * (sitze.get(p, 0) + 1) if sitze.get(p, 0) > 0 else 0.0
             # v338 (Lücke 84) Monatsgeld auch für Stadträte, kommunale Einheit 56 Schekel je Wahlberechtigtem durch die Größe des Rats (S)
@@ -192,7 +193,18 @@ def woche(s):
         s.fin_einheit *= inf; s.beitrag *= inf; s.preis *= inf
 
 _S = [None]
-def _zugang(f, p, n):
+def grund_merken(s, f, **zahlen):
+    """Eintritte (plus) und Austritte (minus) nach Grund, im laufenden Kalenderjahr, nur zum Anzeigen (Doc Bildschirme, Mitglieder). Die
+    abgeschlossenen Jahre stehen in mitglieder_gruende_jahre."""
+    j = s.datum.year
+    if f.get("mitglieder_gruende_jahr") != j:
+        if f.get("mitglieder_gruende"): f.setdefault("mitglieder_gruende_jahre", {})[f["mitglieder_gruende_jahr"]] = f["mitglieder_gruende"]
+        f["mitglieder_gruende_jahr"] = j; f["mitglieder_gruende"] = {}
+    g = f["mitglieder_gruende"]
+    for k, x in zahlen.items():
+        if x: g[k] = g.get(k, 0.0) + float(x)
+
+def _zugang(f, p, n, grund="wahl"):
     """Neue Mitglieder verteilen sich wie die Anhänger der Partei auf die Milieus (Wahlabsicht der Liste je Milieu, Ü)."""
     s = _S[0]; vert = None
     if s is not None and getattr(s, "wahl_milieu", None):
@@ -203,6 +215,7 @@ def _zugang(f, p, n):
         vert = dict(f["mitglieder"]) if t > 1 else {m: 1.0 for m in (MM.ZIELMILIEUS.get(p) or [W.MIL[0]])}
     t = sum(vert.values()) or 1.0
     for m, x in vert.items(): f["mitglieder"][m] = f["mitglieder"].get(m, 0.0) + n * x / t
+    if s is not None: grund_merken(s, f, **{grund: n})
 
 def kreditrahmen(s, p):
     f = s.fin[p]
@@ -296,6 +309,7 @@ def nach_wahl(s, ergebnis_listen, anteile):
             if nn and nn < alt: _zugang(f, p, (alt - nn) * stimmen_je_sitz * 0.002)
             elif not nn and anteile.get(L, 0) >= _SZ.HUERDE * 2 / 3: _zugang(f, p, 4 * stimmen_je_sitz * 0.002)
             elif not nn and anteile.get(L, 0) < _SZ.HUERDE / 3:
+                grund_merken(s, f, wahl=-0.25 * sum(f["mitglieder"].values()))
                 for m in f["mitglieder"]: f["mitglieder"][m] *= 0.75
     gebaeude_pruefen(s)
 
@@ -359,7 +373,7 @@ def enttaeuschung(s, p, verlust_je_milieu):
     f = getattr(s, "fin", {}).get(p)
     if not f: return
     for m, x in verlust_je_milieu.items():
-        if x > 0 and m in f["mitglieder"]: f["mitglieder"][m] *= 1 - min(0.9, x)
+        if x > 0 and m in f["mitglieder"]: grund_merken(s, f, enttaeuschung=-f["mitglieder"][m] * min(0.9, x)); f["mitglieder"][m] *= 1 - min(0.9, x)
 
 def werbung_zugang(s):
     """Im Wahlkampf je Woche Zugang aus dem Zuwachs des Wahlkampfwerts je Milieu, 0,000005 mal Faktor (Mittel 3, Ü) mal Zuwachs mal
@@ -382,7 +396,7 @@ def werbung_zugang(s):
             if not zu: continue
             stim = 1 + getattr(s, "empoerung", {}).get(m, 0.0) / 50
             neu = 0.000005 * 3 * zu * stim * an * vert.get(m, 0.0) / tot * (1 - n / ober)
-            if neu > 0: f["mitglieder"][m] = f["mitglieder"].get(m, 0.0) + neu
+            if neu > 0: f["mitglieder"][m] = f["mitglieder"].get(m, 0.0) + neu; grund_merken(s, f, werbung=neu)
 
 
 def monatspruefung(s):
