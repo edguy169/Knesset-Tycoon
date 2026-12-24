@@ -30,7 +30,7 @@ def namen_merken(s):
     if st is None: st = s.namen_anzeige = {"personen": {}, "vergeben": [], "parteien": {}, "listen": {}, "groesste": {}, "gezaehlt": 0}
     pol = getattr(s, "politiker", None) or []
     if len(pol) != st["gezaehlt"]:
-        da = set(PERSONEN.values()) | {x[0] for x in st["personen"].values()} | {p["name"] for p in pol}
+        da = set(PERSONEN.values()) | set((getattr(s, "namen_szenario", None) or {}).get("personen", {}).values()) | {x[0] for x in st["personen"].values()} | {p["name"] for p in pol}
         for p in pol:
             n = p["name"]
             if n in st["personen"] or n in PERSONEN or not _NEU_PERSON.match(n): continue
@@ -112,6 +112,7 @@ def partei(name, datum=None, sprache="de"):
     if not name: return ""
     if name in FRAKTIONEN: name = FRAKTIONEN[name]
     if name in LISTEN: return LISTEN[name]["name"]
+    if name in _szenario("parteien"): return _szenario("parteien")[name]
     st = _stand()
     if st and name in st["parteien"]:
         l = st["parteien"][name]
@@ -145,9 +146,11 @@ def liste(name, datum=None, sprache="de"):
     if len(ps) == 4 and set(ps) == set(LISTEN["Vereinte Liste"]["parteien"]): return LISTEN["Vereinte Liste"]["name"]
     return _mit([partei(x, datum) for x in ps], _i(sprache))
 
+def _szenario(art): return (getattr(_spiel(), "namen_szenario", None) or {}).get(art) or {}   # Namen aus einem Szenario des Editors
 def politiker(name):
     if not name: return ""
     n = re.sub(r" \(Ruhestand\)$", "", name)
+    if n in _szenario("personen"): return _szenario("personen")[n]
     if n in PERSONEN: return PERSONEN[n]
     if _NEU_PERSON.match(n):
         st = _stand(); return st["personen"][n][0] if st and n in st["personen"] else "Neues Gesicht"
@@ -252,6 +255,7 @@ WORTE = {
               "Einsatz in Gaza": ("Der Einsatz in Gaza", "The operation in Gaza"), "Einsatz im Libanon": ("Der Einsatz im Libanon", "The operation in Lebanon")},
     "bezirk": {"Großstädte": ("in den Großstädten", "in the big cities"), "Haifa": ("im Bezirk Haifa", "in Haifa District"), "Nord": ("im Nordbezirk", "in the Northern District"), "Jerusalem": ("im Bezirk Jerusalem", "in Jerusalem District"),
                "Süd": ("im Südbezirk", "in the Southern District"), "Zentrum": ("im Zentralbezirk", "in the Central District"), "Tel Aviv": ("im Bezirk Tel Aviv", "in Tel Aviv District"), "Judäa und Samaria": ("in Judäa und Samaria", "in Judea and Samaria")},
+    "werbung": {"Flyer": ("Flyer", "flyers"), "Plakate": ("Plakate", "posters"), "Internet": ("Werbung im Internet", "online advertising"), "Großveranstaltung": ("eine Großveranstaltung", "a rally")},
     "amt": {"Ministerpräsident": ("Ministerpräsident", "prime minister"), "Wechsel-Ministerpräsident": ("Wechsel-Ministerpräsident", "alternate prime minister"), "Minister": ("Minister", "minister"), "Bürgermeister": ("Bürgermeister", "mayor"), "Vize-Bürgermeister": ("Vize-Bürgermeister", "deputy mayor")},
 }
 
@@ -365,13 +369,17 @@ REGELN = [(a, _r(b), c, d_) for a, b, c, d_ in [
     ("regierung", r"<f_a> bleibt nach der Einheitsregierung in der Koalition", "Die Einheitsregierung endet, {f_a} bleibt in der Koalition.", "The unity government ends, {f_a} stays in the coalition."),
     ("regierung", r"Koalition verliert Sitze durch die Abspaltung", "Durch die Abspaltung verliert die Koalition Sitze.", "The split costs the coalition seats."),
     ("regierung", r"<f_a> will in die Regierung, Nachverhandlung", "{f_a} will in die Regierung und bietet Gespräche an.", "{f_a} wants to join the government and offers talks."),
+    ("regierung", r"Misstrauensvotum von <f_a> scheitert", "Das Misstrauensvotum von {f_a} scheitert.", "The no-confidence motion by {f_a} fails."),
+    ("regierung", r"Ein Partner lehnt die Zugeständnisse ab", "Ein Partner lehnt die Zugeständnisse ab.", "A partner rejects the concessions."),
     # Gesetze
+    ("land", r"Der gemeinsame Staat heißt (?P<frei_n>.+)", "Der gemeinsame Staat heißt jetzt {frei_n}.", "The one state is now called {frei_n}."),
     ("gesetz", r"Die Knessetwahl wird auf <d_a> verschoben", "Die Knesset verschiebt die Wahl auf den {d_a}.", "The Knesset postpones the election to {d_a}."),
     ("gesetz", r"Die Kommunalwahl \(<w_bezirk>\) wird auf <d_a> verschoben", "Die Kommunalwahl {w_bezirk} wird auf den {d_a} verschoben.", "The local election {w_bezirk} is postponed to {d_a}."),
     ("gesetz", r"Wegen des Krieges wird die Kommunalwahl \(<w_bezirk>\) auf <d_a> verschoben", "Wegen des Krieges wird die Kommunalwahl {w_bezirk} auf den {d_a} verschoben.", "Because of the war, the local election {w_bezirk} is postponed to {d_a}."),
     ("gesetz", r"Koalitionsgesetz <g_g> für <f_a> gebrochen \(<w_kgrund>\)", "Die Koalition hält ihr Versprechen an {f_a} nicht. Es ging um {g_g}, {w_kgrund}.", "The coalition breaks its promise to {f_a}. It concerned {g_g}, {w_kgrund}."),
     ("gesetz", r"<f_a> bringt das Koalitionsgesetz <g_g> ein", "{f_a} bringt das im Koalitionsvertrag vereinbarte Gesetz {g_g} ein.", "{f_a} tables the bill {g_g} agreed in the coalition deal."),
     ("gesetz", r"Notfall, <f_a> bringt <g_g> ein \(<w_anlass>\)", "{f_a} bringt im Eilverfahren {g_g} ein. Es geht um {w_anlass}.", "{f_a} rushes through a bill on {g_g}. It is about {w_anlass}."),
+    ("gesetz", r"Notfall, <f_a> bringt <g_g> ein", "{f_a} bringt im Eilverfahren {g_g} ein.", "{f_a} rushes through a bill on {g_g}."),
     ("gesetz", r"<f_a> bringt <g_g> ein", "{wer_a} bringt eine Änderung bei {g_g} ein.", "{wer_a} tables a change to {g_g}."),
     ("gesetz", r"<g_g> angenommen \(<n_j> dafür, <n_n> dagegen\)", "Die Knesset beschließt die Änderung bei {g_g}, {n_j} dafür, {n_n} dagegen.", "The Knesset passes the change to {g_g}, {n_j} in favour, {n_n} against."),
     ("gesetz", r"<g_g> abgelehnt \(<n_j> dafür, <n_n> dagegen\)", "Die Knesset lehnt die Änderung bei {g_g} ab, {n_j} dafür, {n_n} dagegen.", "The Knesset rejects the change to {g_g}, {n_j} in favour, {n_n} against."),
@@ -397,6 +405,8 @@ REGELN = [(a, _r(b), c, d_) for a, b, c, d_ in [
     ("partei", r"<f_a> tritt allein an", "{f_a} tritt allein an.", "{f_a} runs alone."),
     ("wahl", r"Ereignis Listen: (?P<listen_l>.*) \(gemeinsame Listen\)", "Die Listen für die Knessetwahl stehen fest.[ Gemeinsam treten an, {listen_l}.]", "The lists for the Knesset election are final.[ Running jointly, {listen_l}.]"),
     ("wahl", r"Stimmteilungsabkommen: (?P<abk_l>.*)", "Diese Listen teilen sich ihre Reststimmen, {abk_l}.", "These lists share their surplus votes, {abk_l}."),
+    ("wahl", r"(?P<liste_a>.+?) lehnt ein Stimmteilungsabkommen mit (?P<liste_b>.+?) ab", "{liste_a} will die Reststimmen nicht mit {liste_b} teilen.", "{liste_a} refuses to share surplus votes with {liste_b}."),
+    ("partei", r"<f_a> lehnt das Angebot von <f_b> ab", "{f_a} lehnt das Angebot von {f_b} ab.", "{f_a} rejects the offer from {f_b}."),
     ("wahl", r"Wahlausschuss schließt (?P<liste_a>.+?) aus, das Höchstgericht lässt die Liste wieder zu", "Der Wahlausschuss schließt {liste_a} aus, das Höchstgericht lässt die Liste wieder zu.", "The election committee bans {liste_a}, the Supreme Court reinstates the list."),
     ("wahl", r"Höchstgericht schließt <p_a> \(<f_a>\) von der Wahl aus \(<w_ausschluss>\)", "Das Höchstgericht schließt {p_a}, {f_a}, von der Wahl aus. Der Grund ist {w_ausschluss}.", "The Supreme Court bars {p_a}, {f_a}, from the election for {w_ausschluss}."),
     ("politiker", r"<p_a> \(<f_a>\) mäßigt vor der Wahl seinen Auftritt", "{p_a}, {f_a}, schlägt vor der Wahl mildere Töne an.", "{p_a}, {f_a}, strikes a milder tone before the election."),
@@ -433,6 +443,12 @@ REGELN = [(a, _r(b), c, d_) for a, b, c, d_ in [
     ("politiker", r"<p_a> tritt <f_a> bei", "{p_a} schließt sich {f_a} an.", "{p_a} joins {f_a}."),
     ("politiker", r"<f_a> wirbt <p_a> von <f_b> mit der Zusage eines Amts", "{f_a} wirbt {p_a} von {f_b} ab und sagt ein Amt zu.", "{f_a} lures {p_a} away from {f_b} with the promise of an office."),
     ("politiker", r"<f_a> wirbt <p_a> mit der Zusage eines Amts", "{f_a} gewinnt {p_a} und sagt ein Amt zu.", "{f_a} recruits {p_a} with the promise of an office."),
+    ("politiker", r"<f_a> wirbt <p_a> von <f_b> mit der Zusage einer Kandidatur", "{f_a} wirbt {p_a} von {f_b} ab und sagt eine Kandidatur zu.", "{f_a} lures {p_a} away from {f_b} with the promise of a candidacy."),
+    ("politiker", r"<f_a> wirbt <p_a> mit der Zusage einer Kandidatur", "{f_a} gewinnt {p_a} und sagt eine Kandidatur zu.", "{f_a} recruits {p_a} with the promise of a candidacy."),
+    ("politiker", r"<f_a> bricht die Zusage an <p_a>, in <r_r> zu kandidieren", "{f_a} hält das Versprechen an {p_a} nicht, in {r_r} zu kandidieren.", "{f_a} breaks its promise to let {p_a} run in {r_r}."),
+    ("politiker", r"<f_a> entlässt <p_a>", "{f_a} entlässt {p_a}.", "{f_a} dismisses {p_a}."),
+    ("wahl", r"<f_a> nominiert <p_a> für das Amt des Staatspräsidenten", "{f_a} schlägt {p_a} als Präsidenten vor.", "{f_a} nominates {p_a} for president."),
+    ("partei", r"<f_a> kann <w_werbung> diese Woche nicht bezahlen, die Aktion fällt aus", "{f_a} hat kein Geld für {w_werbung}. Die Aktion fällt diese Woche aus.", "{f_a} cannot afford {w_werbung}. The campaign is cancelled this week."),
     ("politiker", r"<p_a> \(<f_a>\) stirbt mit <n_a>", "{p_a}, {f_a}, ist im Alter von {n_a} Jahren gestorben.", "{p_a}, {f_a}, has died at the age of {n_a}."),
     ("politiker", r"<p_a> geht in den Ruhestand", "{p_a} zieht sich aus der Politik zurück.", "{p_a} retires from politics."),
     ("politiker", r"<p_a> scheidet nach der Satzung von <f_a> aus der Knesset aus", "{p_a} scheidet aus der Knesset aus, so verlangt es die Satzung von {f_a}.", "{p_a} leaves the Knesset as required by the rules of {f_a}."),
@@ -502,6 +518,7 @@ REGELN = [(a, _r(b), c, d_) for a, b, c, d_ in [
     ("sicherheit", r"<f_a> beginnt einen (?P<w_umfang>begrenzt|groß|Kontrolle)en Einsatz gegen <w_feind> \(Anlass <x_a>\)", "{f_a} beginnt einen {w_umfang} Einsatz gegen {w_feind}.", "{f_a} launches a {w_umfang} operation against {w_feind}."),
     ("sicherheit", r"Verdeckter Einsatz gegen das Atomprogramm des Irans", "Ein geheimer Einsatz trifft das Atomprogramm des Iran. Niemand bekennt sich.", "A covert operation hits Iran's nuclear programme. No one claims responsibility."),
     ("sicherheit", r"Verdeckter Einsatz gegen <w_feind> fliegt auf", "Ein geheimer Einsatz gegen {w_feind} fliegt auf.", "A covert operation against {w_feind} is exposed."),
+    ("sicherheit", r"Verdeckter Einsatz gegen <w_feind>", "Ein geheimer Einsatz trifft {w_feind}. Niemand bekennt sich.", "A covert operation hits {w_feind}. No one claims responsibility."),
     ("sicherheit", r"Vergeltung für den Kampf zwischen den Kriegen", "Der Gegner rächt sich für die Luftschläge der letzten Zeit.", "The enemy retaliates for the recent air strikes."),
     ("sicherheit", r"<f_a> blockiert <w_umfang_wer>, den der Ministerpräsident will", "{f_a} blockiert {w_umfang_wer}. Der Ministerpräsident wollte es so.", "{f_a} blocks {w_umfang_wer} wanted by the prime minister."),
     ("sicherheit", r"Ministerpräsident \(<f_k>\) setzt (?P<w_umfang_wer>\S+) statt (?P<y_wahl>\S+) gegen den Verteidigungsminister \(<f_a>\) durch", "Der Ministerpräsident setzt {w_umfang_wer} durch, gegen den Willen des Verteidigungsministers von {f_a}.", "The prime minister pushes through {w_umfang_wer} against the wishes of the defence minister from {f_a}."),
@@ -567,6 +584,7 @@ ERSATZ = ("Es gibt Neuigkeiten aus der Politik.", "There is news from politics."
 def _sonder(k, v, g, en, d):
     a = k.split("_")[0]; i = 1 if en else 0
     if a == "o": return option(g.get("g_g") or next((x for x in N["gesetze"] if v in _stufen_texte(x) and v not in ("ja", "nein")), ""), v, "en" if en else "de")
+    if a == "frei": return v   # Eingabe eines Spielers
     if a == "oa": return option("Haltung zum Atomabkommen", v, "en" if en else "de")
     if a == "ini": return INI[v][i]
     if a == "gr": return GROESSE[v][i]

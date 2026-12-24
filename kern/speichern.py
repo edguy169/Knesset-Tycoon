@@ -10,7 +10,7 @@ Kein pickle. Funktionen und Klassen stehen nur als Name in der Datei und werden 
 also keinen eigenen Code mitbringen.
 
 Rechen-Zwischenspeicher, deren Schlüssel alle Eingaben enthalten und die sehr groß sind, werden nicht gesichert (LEEREN)."""
-import collections, ctypes, datetime, hashlib, importlib, io, json, os, random, sys, tempfile, types, zipfile
+import collections, ctypes, datetime, hashlib, importlib, json, marshal, os, pkgutil, random, sys, tempfile, types, zipfile
 import numpy as np
 
 VERSION = 1                       # Aufbau der Datei. Ältere Fassungen wandelt WANDLER um
@@ -33,7 +33,8 @@ _EIGENE = {"kern.speichern", "kern.anzeige", "kern.statistik", "kern.editor", "k
 # diese aus der Datei, alle übrigen einfachen Werte sind Regelwerte und bleiben die des Programms (geprüft in tests/test_speichern_zustand.py)
 IM_SPIEL = {("kern.waehler", "AMT_BETA"), ("kern.waehler", "ASC_AKTUELL"), ("kern.waehler", "ZUSATZ"), ("kern.waehler", "ZUSATZ_ALT"),
             ("kern.waehler", "cap"), ("kern.waehler", "V2"), ("vtest", "_MARKS"), ("kern.sitze", "HUERDE"), ("block3", "HUERDE"),
-            ("block3", "MODELL_FAKTOR"), ("block3", "NUR_KOSTEN"), ("block3", "INH_FAKTOR"), ("block3", "_LISTE_MODELL")}
+            ("block3", "MODELL_FAKTOR"), ("block3", "NUR_KOSTEN"), ("block3", "INH_FAKTOR"), ("block3", "_LISTE_MODELL"),
+            ("kern.kommunal", "HUERDE_RAT")}   # HUERDE_RAT kommt aus einem Szenario des Editors
 
 
 class SpielstandFehler(Exception):
@@ -62,9 +63,8 @@ class SpielstandFehler(Exception):
 def module():
     """Alle Module der Rechnung, Name -> Modul, immer in derselben Reihenfolge. Lädt fehlende nach."""
     import kern.spiel   # lädt auch die Module aus kern/vt
-    for n in sorted(os.listdir(_HIER)):
-        k = "kern." + n[:-3]
-        if n.endswith(".py") and n != "__init__.py" and k not in _EIGENE: importlib.import_module(k)
+    for n in sorted(x.name for x in pkgutil.iter_modules(sys.modules["kern"].__path__) if not x.ispkg):   # geht auch im gepackten Programm
+        if "kern." + n not in _EIGENE: importlib.import_module("kern." + n)
     d = {}
     for n in sorted(sys.modules):
         m = sys.modules[n]
@@ -75,11 +75,17 @@ def module():
 def programm():
     """Fingerabdruck des Programms (alle Dateien der Rechnung), sagt, ob ein Spielstand vom selben Stand kommt."""
     if _PROGRAMM[0] is None:
-        h = hashlib.sha256()
+        h = hashlib.sha256(); quellen = 0
         for w, _, ns in sorted(os.walk(_HIER)):
             for n in sorted(ns):
                 k = "kern." + n[:-3]
-                if n.endswith((".py", ".c")) and k not in _EIGENE and "aktionen" not in w: h.update(n.encode()); h.update(open(os.path.join(w, n), "rb").read())
+                if n.endswith((".py", ".c")) and k not in _EIGENE and "aktionen" not in w:
+                    quellen += 1; h.update(n.encode())
+                    with open(os.path.join(w, n), "rb") as f: h.update(f.read())
+        if not quellen:   # gepacktes Programm ohne Quelltext, dann der übersetzte Code
+            for n, m in module().items():
+                try: h.update(marshal.dumps(m.__spec__.loader.get_code(m.__spec__.name)))
+                except Exception: h.update(n.encode())
         _PROGRAMM[0] = h.hexdigest()[:16]
     return _PROGRAMM[0]
 _PROGRAMM = [None]

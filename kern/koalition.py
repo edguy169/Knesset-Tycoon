@@ -976,7 +976,14 @@ def nachverhandlung(s, erweitern=False, ohne=None):
     if getattr(s, "chroniken", None) is not None: s.chroniken["Regierungen"].append((s.datum.isoformat(), kopf, tuple(c)))
     return True
 
-def misstrauen(s):
+# 417 (Entscheidung von Pascal vom 24. Dezember 2026). Eine Alternativregierung ist auch möglich, wenn die Regierung ihre Mehrheit noch hat,
+# aber ein Partner auf Stufe 3 (Blockade) steht. Spieler dürfen das immer (kern/aktionen, Teil 1). Für Computerparteien hinter dem
+# Schalter KT_AN=misstrauen_stufe3, Standard aus, weil es die geeichte Rechnung ändert (Messung in uebergabe/bau/bericht_2_speichern.md)
+MISSTRAUEN_STUFE3 = "misstrauen_stufe3" in (os.environ.get("KT_AN") or "").split(",")
+def partner_blockiert(s):
+    """Steht ein Partner der Koalition auf Stufe 3 (oder kurz vor dem Austritt auf 4)?"""
+    return any(q in s.zufrieden and stufe(s.zufrieden[q], _V.CH[q]["typ"]) >= 3 for q in s.regierung["koalition"][1:])
+def misstrauen(s, nur_opposition=False):
     """v337 (H) Nachverhandlung und konstruktives Misstrauensvotum. Gibt es mit den Sitzen dieser Knesset eine Regierung mit 61,
     löst sie die alte ohne Neuwahl ab. Sonst regiert die alte als Minderheit weiter."""
     from .regierung import bilden, _V as V
@@ -990,7 +997,8 @@ def misstrauen(s):
     s._halter_alt = dict(s.regierung.get("ressorts") or {}); s.regierung_vorher = alt[0]
     opp = [f for f in V.F if f not in alt and sz.get(f, 0) and f not in (s.regierung.get("tolerierer") or ())]
     # ohne Mehrheit versucht danach nur noch der Oppositionsführer eine Alternativregierung, mit Mehrheit (neuer Chef) wie bisher
-    kandidaten = ([] if ohne_mehrheit else [alt[0]]) + ([max(opp, key=lambda f: sz[f])] if opp else [])
+    # 417 mit nur_opposition verhandelt auch bei stehender Mehrheit nur der Oppositionsführer, der Ministerpräsident hat keinen Anlass
+    kandidaten = ([] if ohne_mehrheit or nur_opposition else [alt[0]]) + ([max(opp, key=lambda f: sz[f])] if opp else [])
     kalt = dict(V.KANDIDAT); r = {"combo": None}
     # v338 (Lücke 172) der verdeckte Wert bleibt aus der Regierungsbildung und wird nach 6 Monaten neu gewürfelt, mit neuem Chef sofort
     # (der Schlüssel enthält den Namen des Chefs)
@@ -1132,6 +1140,9 @@ def woche(s, neuwahl):
         if nachverhandlung(s): return   # v338 (Abweichung 31) ein Versuch alle 2 Wochen
     if s.regierung.get("minderheit") and s.datum.toordinal() % 91 < 7 and not wahlpause:   # Ü, einmal im Quartal
         if misstrauen(s): return
+    # 417 im selben Takt wie bei einer Regierung ohne Mehrheit, nach einem Fehlschlag 6 Monate Pause (misstrauen_pause)
+    if MISSTRAUEN_STUFE3 and not s.regierung.get("minderheit") and s.datum.toordinal() % 91 < 7 and not wahlpause and partner_blockiert(s):
+        if misstrauen(s, nur_opposition=True): return
     # v337 (H) Rotation, Wechsel zur Halbzeit. v338 (Lücke 56) fällt der Zweite weg, endet sie, stirbt oder stürzt der Erste,
     # übernimmt der Zweite sofort
     rot = getattr(s, "rotation", None)

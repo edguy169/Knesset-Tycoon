@@ -12,7 +12,7 @@ s = spiel.neues_spiel(k); A = sys.modules["abgeleitet"]; V = sys.modules["vtest"
 # ---- 1. alle Aufrufe
 WERTE = ["Likud", "Benjamin Netanyahu", "Zivilehe", "Traditionelle", "Haifa", "2019-11-05", "61", "3.5", "Hamas", "begrenzt", "wohnen", "PR", "dafür", "Finanzen", "nein", "Großstädte", "Republikaner",
          "Armee", "Klientel", "Chefwechsel", "Verurteilung", "abgelehnt", "Kabinett", "Hetze zum Rassismus", "Annexion", "AA", "Loyalist", "pragmatisch", "Ministerpräsident", "Likud 30, Shas 7", "Likud und Shas", "Meir Mazuz",
-         "Friedensplan der USA", "Weltwirtschaft Boom", "1", "Zivilehe (Kabinett)", "Verteidigung, Finanzen", "Kommunalwahl Haifa: Likud 8, Shas 3", "eine Regierung", "die Politik der Regierung", "Partei Muster", "1 %"]
+         "Friedensplan der USA", "Weltwirtschaft Boom", "1", "Zivilehe (Kabinett)", "Verteidigung, Finanzen", "Kommunalwahl Haifa: Likud 8, Shas 3", "eine Regierung", "die Politik der Regierung", "Partei Muster", "1 %", "Plakate"]
 def formen(n, src):
     """Alle Fassungen eines Ausdrucks als Listen aus festem Text (str) und Platzhaltern (None, für Zahlen 0)."""
     if isinstance(n, ast.Constant): return [[str(n.value)]]
@@ -23,7 +23,7 @@ def formen(n, src):
     if isinstance(n, ast.BinOp) and isinstance(n.op, ast.Add): return [a + b for a in formen(n.left, src) for b in formen(n.right, src)]
     return [[None]]
 fehlt = []; anzahl = 0; rnd = random.Random(1)
-for f in sorted(glob.glob(os.path.join(HIER, "kern", "*.py"))):
+for f in sorted(glob.glob(os.path.join(HIER, "kern", "*.py")) + glob.glob(os.path.join(HIER, "kern", "aktionen", "*.py"))):
     if os.path.basename(f) in ("anzeige.py", "speichern.py", "statistik.py", "editor.py", "zustand.py"): continue
     src = open(f, encoding="utf-8").read()
     for n in ast.walk(ast.parse(src)):

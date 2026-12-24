@@ -266,6 +266,7 @@ BEZIRK = {"Haifa": (["Haifa", "Restregion Haifa"], (2016, 3)), "Nord": (["Nazare
           "Zentrum": (["Rischon LeZion", "Petach Tikwa", "Netanja", "Restregion Zentrum"], (2018, 9)),
           "Tel Aviv": (["Tel Aviv-Jaffa", "Bnei Brak", "Restregion Tel Aviv"], (2018, 11)), "Judäa und Samaria": (["Westjordanland"], (2019, 10))}
 STAEDTE = list(STADT)
+HUERDE_RAT = 0.75   # (Doc) Hürde der Stadträte als Anteil der Stimmen für einen Sitz, im Editor änderbar (kern/editor.py)
 
 # Folgeauftrag zu v33, Punkt C (Entscheidung von Pascal). Zwei Modi der Kommunalwahlen. Realistisch (Standard, Grundlage aller Messungen),
 # gewählt wird nur in den 10 Großstädten, alle am selben Tag wie echt, Oktober 2018, dann alle fünf Jahre (die letzte vor dem Start war
@@ -467,7 +468,7 @@ def verzicht_kommunal(s, r, v, n):
     (75 % einer Sitzquote) und keinen Bürgermeisterkandidaten mit Chance (unter 10 %). Seine Stimmen gehen zu den Parteien
     seines Lagers, die antreten (Ü verteilt nach ihrer Größe, sonst an alle)."""
     tot = sum(v.values()) or 1; quote = tot / n
-    raus = [p for p, x in v.items() if x < 0.75 * quote and x / tot < 0.10]   # v338 (Lücke 136) 75 % einer Sitzquote
+    raus = [p for p, x in v.items() if x < HUERDE_RAT * quote and x / tot < 0.10]   # v338 (Lücke 136) 75 % einer Sitzquote
     if not raus: return v
     v = _stimmen(r, s=s, raus=tuple(raus))
     for p in raus: v.pop(p, None)
@@ -479,7 +480,7 @@ def listen_kommunal(s, r, v, n):
     Sie fragt zuerst ihre nationalen Partner, dann die nächste Partei im selben Lager, die vor Ort antritt (Beziehungswert ab 0).
     Die Liste entsteht, wenn sie zusammen über der Hürde liegt und der Partner nicht mehr als ein Viertel verliert (S).
     Wer stark ist, tritt allein an. Gemeinsame Listen kommunal laufen als Fraktion."""
-    tot = sum(v.values()); huerde = 0.75 / n * tot
+    tot = sum(v.values()); huerde = HUERDE_RAT / n * tot
     listen = {p: [p] for p in v}
     for p in sorted(v, key=lambda x: v[x]):
         if p not in listen or v[p] >= 1.5 * huerde: continue
@@ -529,7 +530,7 @@ def stimmteilung_kommunal(s, r, rnd):
     wahr = {p: x for p, x in _stimmen(r, s=s, raus=raus).items() if p in antreten}; tot = sum(wahr.values()) or 1
     umf = {p: max(0.0, x / tot + rnd.gauss(0, 1.4 * ((x / tot) * (1 - x / tot) / 1000) ** 0.5)) for p, x in wahr.items()}
     ls = [tuple(x for x in l if x in umf) for l in listen]; ls = [l for l in ls if l]
-    sicher = [l for l in ls if sum(umf[x] for x in l) > 1.5 * 0.75 / n]
+    sicher = [l for l in ls if sum(umf[x] for x in l) > 1.5 * HUERDE_RAT / n]
     def bwl(a, b): return sum(umf[x] * umf[y] * bw(x, y) for x in a for y in b) / max(1e-9, sum(umf[x] for x in a) * sum(umf[y] for y in b))
     paare = []; frei = set(sicher)
     while True:
@@ -558,7 +559,7 @@ def wahl_region(s, r, rnd):
     for a_, b_ in (s.kommunal_abk.pop(r, None) or []):
         la = next((L for L in lv if set(L.split("+")) & set(a_)), None); lb = next((L for L in lv if set(L.split("+")) & set(b_)), None)
         if la and lb and la != lb: abk.append((la, lb))
-    ls = bader_ofer(lv, threshold=0.75 / n, seats=n, agreements=abk)
+    ls = bader_ofer(lv, threshold=HUERDE_RAT / n, seats=n, agreements=abk)
     sitze = {}; fraktionen = []
     for name, k in ls.items():
         if not k: continue
