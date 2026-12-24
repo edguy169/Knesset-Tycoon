@@ -209,7 +209,9 @@ def pruefen(s):
 def _ruhen(p):
     RUHEND.add(p); W.PARTEI_ASC[p] = AUS; W.AUS_PARTEIEN.add(p)   # Folgeauftrag zu v60, Punkt 3
 
-def zusammenlegen(s, klein, gross, art):
+def zusammenlegen(s, klein, gross, art, chef_=None, zusage=True, bleibt=None):
+    """chef_ (Name) und zusage kommen aus der Verhandlung mit einem Spieler, bleibt ist die Nummer des Spielers, der nach einer Fusion zweier
+    Spielerparteien weiterspielt."""
     from . import politiker as PO, gedaechtnis
     # Bindung, je Gruppe b1 plus b2 minus b1 mal b2 (Doc Parteiidentifikation, Anteile an der Obergrenze)
     # je Flügel gerechnet (Bindung je Flügel, Folgeauftrag zu v7, Punkt 2), in einem Milieu mit einem Flügel wie vorher
@@ -256,6 +258,7 @@ def zusammenlegen(s, klein, gross, art):
     if art == "fusion" and ck and cg:
         if PO.SPERRE_CHEF_ALLE and PO._gesperrt(s, ck): wechsel = False   # 406, ein Gesperrter wird nicht Chef
         elif gross in PO.rat(s) or A.TYP.get(gross) == "Personen": wechsel = PO.pw(ck) > PO.pw(cg)
+        elif chef_ is not None: wechsel = chef_ == ck["name"]   # im Angebot vereinbart
         else: wechsel = bool(PO.abstimmung(s, gross, cg, ck, s.zufall, abzug=False))
         if wechsel: cg["chef"] = False; ck["chef"] = True; PO.chef_wechsel(s, gross, cg, ck)
     if art == "fusion":
@@ -269,9 +272,9 @@ def zusammenlegen(s, klein, gross, art):
             c_ = PO.chef(s, gross)
             s.anzeigename = getattr(s, "anzeigename", {}); s.anzeigename[gross] = f"Partei {c_['name'].split()[-1]}" if c_ else f"{gross}-{klein}"
             s.melde(f"Die fusionierte Partei heißt nun {s.anzeigename[gross]}")
-    if art == "anschluss" and ck:
+    if art == "anschluss" and ck and zusage:
         s.zusagen = getattr(s, "zusagen", []) + [{"partei": klein, "partner": gross, "person": ck["name"], "art": "Ministeramt", "seit": s.datum}]
-    if art == "fusion" and ck and cg:   # v338 (Abweichung 9) Zusage für den, der nicht Chef wird
+    if art == "fusion" and ck and cg and zusage:   # v338 (Abweichung 9) Zusage für den, der nicht Chef wird
         nicht = cg if ck.get("chef") else ck
         s.zusagen = getattr(s, "zusagen", []) + [{"partei": gross, "partner": gross, "person": nicht["name"], "art": "Ministeramt", "seit": s.datum}]
     # v338 (Abweichung 9) Plätze. Beim Anschluss sichere Plätze für die Gruppen der kleineren Partei als eigener Flügel, bei der Fusion ein
@@ -298,6 +301,7 @@ def zusammenlegen(s, klein, gross, art):
         for L, ps in s.listen.items(): neu[L] = list(ps)
         W.setze_listen(neu)
     else: W.setze_listen({L: list(ps) for L, ps in W._START_LISTEN.items()})
+    SP.partei_wechseln(s, klein, gross, bleibt)
     s.melde(f"{klein} {'schließt sich' if art == 'anschluss' else 'fusioniert mit'} {gross}{' an' if art == 'anschluss' else ''}")
     if art != "anschluss":
         from . import parteien as _PA; _PA.programmwechsel(s, nur=gross)   # v338 (Lücke 147) gleich nach einer Fusion

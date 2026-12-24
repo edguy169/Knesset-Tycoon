@@ -576,7 +576,18 @@ def spieler_listen(s, regs):
             orte.append({"stadt": r, "aussicht": SP.farbe_chance(1.0 if x >= 2 * h else (0.6 if x >= 1.2 * h else (0.3 if x >= 0.8 * h else 0.05))), "partner": partner,
                          "anfragen": [q for q in partner if v[q] < 1.5 * h and x + v[q] >= h], "kandidaten": [q["name"] for q in kandidaten(s, p, r)] if r in STAEDTE else []})
         _, par = SP.frage_jetzt(p, "kommunal_listen", "KommunalListen", {"orte": orte}, ["festlegen"])
-        for r in regs: s.kommunal_spieler[(p, r)] = dict(s.kommunal_spieler.get((p, r), {}), **((par.get("orte") or {}).get(r) or {}))
+        for r in regs: s.kommunal_spieler[(p, r)] = dict((par.get("orte") or {}).get(r) or {}); _kandidatur_zusagen(s, r, p)
+
+def _kandidatur_zusagen(s, r, p):
+    """Wem beim Anwerben die Kandidatur in seiner Stadt zugesagt war, der bekommt sie jetzt oder +60 Groll wie bei jeder gebrochenen Zusage."""
+    from . import politiker as _PO
+    for z in [z for z in getattr(s, "zusagen", []) if z.get("art") == "Kandidatur" and z.get("partner") == p]:
+        q = _PO.person(s, z["person"])
+        if q is not None and q["status"] == "aktiv" and q["partei"] == p and q.get("heimat") != r: continue
+        s.zusagen = [x for x in s.zusagen if x is not z]; k = kandidat(s, p, r, groll=False); ch = _PO.chef(s, p)
+        if q is None or q["partei"] != p or q["status"] != "aktiv" or ch is None: continue
+        if k is not q or not spieler_plan(s, r, p).get("antreten", True):
+            _PO.groll_person(q, ch["name"], 60 * _PO.UEBERG[q["typ"]] * _PO.ANTF[q["anteil"]]); s.melde(f"{p} bricht die Zusage an {q['name']}, in {r} zu kandidieren")
 
 def spieler_stimmteilung(s, regs):
     for p in sorted(SP.alle(), key=SP.nummer):
@@ -901,7 +912,6 @@ def woche(s, rnd):
             for r in regs: stimmteilung_kommunal(s, r, rnd)
         if t and s.datum <= t <= ende:
             for r in regs: wahl_region(s, r, rnd)
-            if SP.MENSCHEN: s.kommunal_spieler = {}
             try: s.termine["kommunal " + b] = datetime.date(t.year + 5, t.month, t.day)
             except ValueError: s.termine["kommunal " + b] = datetime.date(t.year + 5, t.month, 28)   # 288, ein verschobener Termin am 29. Februar
 

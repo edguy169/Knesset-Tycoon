@@ -72,6 +72,27 @@ def _erg_milieu(s, wahr, n):
     wa, bet = wahr
     return dict(wahlabsicht={x: _mess(s, a, n) for x, a in wa.items()}, beteiligung=_mess(s, bet, n))
 
+def bestellen(s, p, stufe, n, milieu=None, region=None, gesetz=None):
+    """Umfrage eines Spielers mit denselben Messfehlern wie beim Computer. Ergebnis im Archiv der Partei. Regional gelten wie beim Computer
+    die Werte des Milieus im Land mit dem Fehler der Region (Ü)."""
+    ort = f"Region {region} " if region else ""
+    if stufe == "wahlabsicht":
+        if region is None: e = (s.datum, "Wahlabsicht", _erg_wahlabsicht(s, n))
+        else:
+            mil = _anteile_milieu(); R = W.M.D["regionen"][region]; sum_ = {}
+            for m, (wa, bet) in mil.items():
+                for L, a in wa.items(): sum_[L] = sum_.get(L, 0.0) + a * bet * R["anteile"][m]
+            t = sum(sum_.values()) or 1.0; e = (s.datum, ort + "Wahlabsicht", {L: _mess(s, a / t, n) for L, a in sum_.items()})
+    elif stufe == "gesetz": e = (s.datum, f"Gesetz {gesetz}", {m: _mess(s, zustimmung(gesetz, m), n) for m in W.MIL})
+    else:
+        x = _erg_milieu(s, _anteile_milieu()[milieu], n)
+        if stufe == "detail":
+            an = W.M.D["anteile"][milieu]; x.update(anteile={a: _mess(s, v, n) for a, v in an.items()}, empoerung=max(0.0, s.empoerung[milieu] + s.zufall.gauss(0, 100 * fehler(0.5, n))),
+                verdruss=max(0.0, s.verdruss[milieu] + s.zufall.gauss(0, 100 * fehler(0.5, n))), spannen={a: [round(v + s.zufall.gauss(0, 100 * fehler(0.5, n))) for v in sp[:2]] for a, sp in W.M.D["spannen"][milieu].items()},
+                gewichte=dict(W.M.D["gewichte"][milieu]))
+        e = (s.datum, ort + "Milieu " + milieu + (" Detail" if stufe == "detail" else ""), x)
+    s.eigene_umfragen.setdefault(p, []).append(e); return e
+
 def letzte(s, p, art="Wahlabsicht"):
     for d, a, x in reversed(s.eigene_umfragen.get(p, [])):
         if a == art: return d, x
@@ -82,12 +103,17 @@ def bauchgefuehl(s, p, g, m):
     sonst von 250 (S). Genähert über die Lage der Stufe in der Spanne des Milieus (Ü)."""
     A = sys.modules["abgeleitet"]
     if g not in A.G or not A.G[g]["achsen"]: return 0.5
+    return _mess(s, zustimmung(g, m), 1000 if m in (MM.ZIELMILIEUS.get(p) or []) else 250)
+
+def zustimmung(g, m):
+    """Wahre Zustimmung eines Milieus zum heutigen Stand eines Gesetzes, genähert über die Lage in seiner Spanne (Ü)."""
+    A = sys.modules["abgeleitet"]
+    if not A.G[g]["achsen"]: return 0.5
     a, e = next(iter(A.G[g]["achsen"].items()))
     wert = e["start"] if e["betrag"] else e["opts"][e["start"]][1]
     lo, hi = W.M.D["spannen"][m][a][:2]
     mitte, breite = (lo + hi) / 2, max(10.0, (hi - lo) / 2)
-    z = max(0.0, min(1.0, 0.5 + 0.5 * (1 - abs(wert - mitte) / breite)))
-    return _mess(s, z, 1000 if m in (MM.ZIELMILIEUS.get(p) or []) else 250)
+    return max(0.0, min(1.0, 0.5 + 0.5 * (1 - abs(wert - mitte) / breite)))
 
 # ---- v338 (Lücke 44) Rang 2 vor Entscheidungen, Rang 3 Region im Wahlkampf, Rang 4 Gesetz ----
 def vor_entscheidung(s, p):

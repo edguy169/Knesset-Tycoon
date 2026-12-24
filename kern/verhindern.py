@@ -11,7 +11,7 @@ Sichtbarkeit. Regierung ablehnen, Koalition verlassen und Neuwahl auslösen sind
 Kabinett ist nur sichtbar, wenn die Partei es öffentlich macht, das kostet Groll bei der blockierten Partei. Volkstribun immer öffentlich,
 Strippenzieher nie, die übrigen wägen Gewinn gegen Groll ab, ohne Schwelle. Die Gegenwirkung (Ärger über das Verweigern) bleibt."""
 import os
-from . import regierung
+from . import regierung, spieler as SP
 _V = regierung._V
 
 AN = "verhindern" not in (os.environ.get("KT_AUS") or "").split(",")   # Standard seit 15. Dezember 2026, Bildung und Kabinett neu gefasst (326), Messschalter KT_AUS=verhindern
@@ -188,7 +188,11 @@ def blockade(s, f, g, d, gegen, wo):
     gw = _gew_vorlage(g, d)
     if not gw: return
     gegen = [q for q in gegen if q != f]
-    pub = oeffentlich(s, f, gw, gegen)
+    if SP.fuehrt(f):   # der Spieler entscheidet selbst, ob er es öffentlich macht (Änderung 326), im nächsten Zug
+        pub = False
+        SP.frage_spaeter(s, SP.fuehrt(f), "oeffentlich", "Abstimmung", {"gesetz": g, "richtung": d, "wo": wo, "gegen": gegen, "schutz": sorted(gw, key=lambda m: (-gw[m], m))[:3]},
+                         ["oeffentlich", "still"], standard="still", wochen=2, schluessel=(g, d), intern={"f": f, "gewinn": gw, "was": f"{g} ({wo})", "gegen": gegen})
+    else: pub = oeffentlich(s, f, gw, gegen)
     s.__dict__.setdefault("verhindern_blockaden", []).append((s.datum.isoformat(), f, g, d, wo, pub))
     if not pub: return
     _groll(s, f, gegen)

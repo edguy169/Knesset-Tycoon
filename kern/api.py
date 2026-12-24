@@ -30,7 +30,8 @@ class Partie:
                 partei = x["partei"]
                 if partei == "Zehut": gruendung.zehut(s)
             self.spieler.append({"nr": i, "partei": partei, "name": x.get("name") or f"Spieler {i + 1}"})
-        s.menschen = {x["partei"]: x["nr"] for x in self.spieler}; s.fragen = []
+        s.menschen = {x["partei"]: x["nr"] for x in self.spieler}; s.fragen = []; s.buchungen = []
+        s.haltung_ziel = {}; s.haltung_neu = {}; s.partei_thema = {}; s.stimmen = {}; s.vorgemerkt = {}; s.aufstellung = {}; s.kommunal_spieler = {}; s.dauerbefehle = {}
         SP.setzen(s)
         self.am_zug = self.spieler[0]["nr"] if self.spieler else None
         self._phase = "zug"          # zug oder woche

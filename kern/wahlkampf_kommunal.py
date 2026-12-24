@@ -63,8 +63,8 @@ def frist(s):
     for b, (regs, _) in BEZIRK.items():
         t = s.termine.get("kommunal " + b)
         if t and t - datetime.timedelta(weeks=WOCHEN) <= s.datum < t - datetime.timedelta(weeks=WOCHEN) + datetime.timedelta(days=7):
-            if getattr(s, "wk_kommunal_frist", None) == (b, t): continue
-            if SP.MENSCHEN: s.wk_kommunal_frist = (b, t)
+            if (getattr(s, "wk_kommunal_frist", None) or {}).get(b) == t: continue
+            if SP.MENSCHEN: s.__dict__.setdefault("wk_kommunal_frist", {})[b] = t
             start(s, b, regs, t)
 def _woche(s):
     from . import kommunal as KO, politiker as PO

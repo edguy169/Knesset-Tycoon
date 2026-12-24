@@ -5,7 +5,7 @@ Jede Aktion ist ein Eintrag mit drei Teilen. parameter nennt die Eingaben, pruef
 aktion ein und die Folgen der Antworten mit folge_von.
 
 pruefen(s, p, **parameter) gibt None (geht), ein Kürzel (geht nicht) oder ein Dict mit grund, preis, farbe und folgen zurück."""
-import datetime, importlib
+import datetime, importlib, sys
 from . import merken
 
 AKTIONEN = {}   # Name -> Aktion
@@ -27,7 +27,7 @@ def folge_von(art, pruefen=None):
         return fn
     return w
 
-MODULE = ("partei", "wahlkampf", "politiker", "knesset", "regierung", "bildung", "buendnisse", "stadt")
+MODULE = ("partei", "wahlkampf", "politiker", "knesset", "regierung", "bildung", "listen", "buendnisse", "stadt")
 _GELADEN = [False]
 def _laden():
     if _GELADEN[0]: return
@@ -49,6 +49,14 @@ def parameter(s, p, a):
     from .. import spieler as SP
     return SP._iso(a.parameter(s, p))
 
+class regeln:
+    """Die Verhandlungen in kern/vt lesen ihre Schalter aus sys.argv, wie bei der Wochenrechnung (koalition._mit_regeln)."""
+    def __enter__(self):
+        from .. import regierung, koalition
+        self.alt = sys.argv
+        if koalition._REGELN_IMMER: sys.argv = ["vtest.py", "1"] + regierung.REGELN
+    def __exit__(self, *a): sys.argv = self.alt
+
 def _ergebnis(x):
     d = {"ok": True, "grund": None, "preis": None, "farbe": None, "folgen": {}}
     if isinstance(x, str): d.update(ok=False, grund=x)
@@ -59,22 +67,25 @@ def _ergebnis(x):
 def pruefen(s, p, a, par):
     g = grundsaetzlich(s, p, a)
     if g: return _ergebnis(g)
-    try: return _ergebnis(a.pruefen(s, p, **par) if a.pruefen else None)
+    try:
+        with regeln(): return _ergebnis(a.pruefen(s, p, **par) if a.pruefen else None)
     except TypeError as e:
         if "argument" in str(e): return _ergebnis("parameter_ungueltig")
         raise
-def ausfuehren(s, p, a, par): return a.ausfuehren(s, p, **par)
+def ausfuehren(s, p, a, par):
+    with regeln(): return a.ausfuehren(s, p, **par)
 
 def antwort_pruefen(s, frage, antwort, par):
     _laden()
     if antwort not in frage["antworten"]: return "antwort_ungueltig"
     f = PRUEFER.get(frage["art"])
-    return f(s, frage, antwort, par) if f else None
+    if f is None: return None
+    with regeln(): return f(s, frage, antwort, par)
 def folge(s, frage, antwort, par):
     """Folge einer Antwort auf eine aufgeschobene Frage. Die Frage ist damit erledigt."""
     _laden()
     if getattr(s, "fragen", None): s.fragen[:] = [x for x in s.fragen if x["id"] != frage["id"]]
-    return FOLGEN[frage["art"]](s, frage, antwort, par)
+    with regeln(): return FOLGEN[frage["art"]](s, frage, antwort, par)
 
 class probe:
     """Block, dessen Änderungen am Spiel samt Zufall danach verschwinden. Eine Frage darin beendet ihn still, offen steht dann in .frage."""
@@ -95,3 +106,4 @@ def zug_beginn(s):
         if not getattr(s, "wk", None) or s.wk["wahltag"] != t: WK.start(s, getattr(s, "listen", None) or W._START_LISTEN, t)
         else: WK.listen_abgleichen(s, getattr(s, "listen", None) or W._START_LISTEN)
     WKK.frist(s)
+    s.buchungen = [b for b in getattr(s, "buchungen", []) if b["bis"] >= s.datum]

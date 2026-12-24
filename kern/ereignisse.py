@@ -1,7 +1,7 @@
 """Historische Ereignisse 2015 bis 2019 im Modus historisch (Liste 2015 bis 2026). Innenpolitik ist nicht vorgegeben.
 Stärken wie bei den roten Linien, 1 bewegt einen Wert um 5 Punkte, 2 um 15, 3 um 30."""
 import datetime
-from . import land as LD
+from . import land as LD, spieler as SP
 D = datetime.date
 
 def _gesetz_stufe(g):
@@ -67,6 +67,7 @@ def tempelberg(s):
     # v338 (Lücke 80) Entscheidung abbauen oder halten, nach der Linie des Ministerpräsidenten bei Sicherheit (ab 60 halten, S)
     koal = s.regierung.get("koalition") or ()
     halten = bool(koal) and LD.A.POS[LD._V.HAUPT[koal[0]]]["S"] >= 60
+    if koal and SP.fuehrt(koal[0]): halten = SP.frage_jetzt(SP.fuehrt(koal[0]), "tempelberg", "Nachrichten", {"ereignis": "tempelberg"}, ["halten", "abbauen"])[0] == "halten"
     if halten:
         LD.reiz_beziehung(s, "Ägypten und Jordanien", -1); LD.reiz_bedrohung(s, "Judäa und Samaria", 5)
     else:

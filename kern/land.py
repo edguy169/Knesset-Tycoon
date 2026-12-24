@@ -742,10 +742,10 @@ def dauerbefehl(s, f):
     x = (getattr(s, "dauerbefehle", None) or {}).get(SP.fuehrt(f))
     return x if x is not None else A.POS[_V.HAUPT[f]]["S"] >= -20
 
-def einsatz_beginnen(s, f, ziel, wahl, a):
+def einsatz_beginnen(s, f, ziel, wahl, a, usa=True):
     """Einsatz beginnen, für Computer und Spieler dieselben Folgen. a ist der Anlass."""
     s.einsatz = {"ziel": ziel, "umfang": wahl, "start": s.bedrohung[ziel]["basis"], "zerstoert": 0.0, "wochen": 0,
-                 "usa": ziel == "Iran" and s.status.get("washington") == "Republikaner" and beziehung(s, "USA") > 70}
+                 "usa": usa and ziel == "Iran" and s.status.get("washington") == "Republikaner" and beziehung(s, "USA") > 70}
     # v338 (Lücke 150) treten die USA an der Seite Israels in einen Angriffskrieg ein, zählt das für ihre laufende Amtszeit
     if s.einsatz["usa"]: s.status["us_krieg_amt"] = s.status.get("washington_amt", 0)
     _wichtig(s, "S", 0.5 if wahl in ("groß", "Kontrolle") else 0.2)   # v337 (Lücke 6) Krieg oder größerer Einsatz (S)
@@ -755,6 +755,12 @@ def einsatz_beginnen(s, f, ziel, wahl, a):
     if wahl in ("groß", "Kontrolle") and ziel in ("Hamas", "Hisbollah", "Judäa und Samaria"):
         from . import verhaeltnisse; verhaeltnisse.krieg(s)   # v338 (Lücke 28)
     s.melde(f"{f} beginnt einen {wahl}en Einsatz gegen {ziel} (Anlass {a:.0f})")
+
+def einsatz_zustimmung(s, f, kopf, ziel, wahl, a, stand="Zurückhaltung"):
+    """Will der Ministerpräsident einen Einsatz, den der Verteidigungsminister nicht will, gilt dessen Toleranz nach dem Anteil seines Chefs."""
+    ps = A.POS[_V.HAUPT[f]]["S"]
+    if SP.fuehrt(f): return SP.frage_jetzt(SP.fuehrt(f), "veto", "Veto", {"was": "einsatz", "von": kopf, "ziel": ziel, "umfang": wahl, "eigene_wahl": stand}, ["zulassen", "veto"])[0] == "zulassen"
+    return abs(wert_option(wahl, a) - ps) - abs(wert_option(stand, a) - ps) <= {"pragmatisch": 20, "prinzipientreu": 10, "kompromisslos": 0}[_V.CH[f]["anteil"]]
 
 def einsatz_beenden(s):
     E = s.einsatz; b = E["ziel"]
@@ -901,21 +907,25 @@ def einsatz(s, rnd):
         k = ("verdeckt", z, ab)
         if bedrohung(s, z) < ab or s.land["aufklaerung"] <= 60 or (s.sperre.get(k) and s.datum < s.sperre[k]): continue
         s.sperre[k] = s.datum + datetime.timedelta(days=365 if ab == 80 else 91)
-        if rnd.random() < s.land["aufklaerung"] / 100:
-            s.bedrohung[z]["basis"] -= st
-            if ab == 80:
-                s.melde("Verdeckter Einsatz gegen das Atomprogramm des Irans")
-                # v338 (Lücke 210) Vergeltung wie bei begrenzten Einsätzen, ein Zwischenfall mit 0,6 mal Bedrohung (Ü einmal, der
-                # Kampf zwischen den Kriegen hat seine eigene Vergeltung in kzk)
-                st_v = 0.6 * bedrohung(s, z)
-                if st_v > 5: s.monatsbilanz["raketen"] = s.monatsbilanz.get("raketen", 0) + 1; _anschlag_aerger(s, st_v, z, rakete=True)
-            if z in ("Hisbollah", "Hamas", "Judäa und Samaria") and rnd.random() < 0.05: anschlag_von_aussen(s, rnd)   # v338 (Lücke 49)
-        elif ab == 80:
-            # v338 (Lücke 210) fliegt er auf, zählt er wie ein begrenzter Einsatz, Bewertung der Wähler und rote Linien
-            s.melde(f"Verdeckter Einsatz gegen {z} fliegt auf"); _anschlag_aerger(s, 10, z)
-            bewerten(s, anlass(s, z), "begrenzt")
-            from . import rotelinien as _RL; _RL.einmal_begrenzt(s, z)
-        # (Ü) beim Kampf zwischen den Kriegen bleibt ein Fehlschlag ohne Folgen, er ist ein Dauerbefehl aus vielen kleinen Schlägen
+        verdeckt(s, z, ab, st, rnd)
+
+def verdeckt(s, z, ab, st, rnd):
+    """Ein verdeckter Schlag gegen z, für Computer und Spieler. ab 80 ist der große gegen das Atomprogramm, sonst einer der vielen kleinen."""
+    if rnd.random() < s.land["aufklaerung"] / 100:
+        s.bedrohung[z]["basis"] -= st
+        if ab == 80:
+            s.melde("Verdeckter Einsatz gegen " + ("das Atomprogramm des Irans" if z == "Iran" else z))
+            # v338 (Lücke 210) Vergeltung wie bei begrenzten Einsätzen, ein Zwischenfall mit 0,6 mal Bedrohung (Ü einmal, der
+            # Kampf zwischen den Kriegen hat seine eigene Vergeltung in kzk)
+            st_v = 0.6 * bedrohung(s, z)
+            if st_v > 5: s.monatsbilanz["raketen"] = s.monatsbilanz.get("raketen", 0) + 1; _anschlag_aerger(s, st_v, z, rakete=True)
+        if z in ("Hisbollah", "Hamas", "Judäa und Samaria") and rnd.random() < 0.05: anschlag_von_aussen(s, rnd)   # v338 (Lücke 49)
+    elif ab == 80:
+        # v338 (Lücke 210) fliegt er auf, zählt er wie ein begrenzter Einsatz, Bewertung der Wähler und rote Linien
+        s.melde(f"Verdeckter Einsatz gegen {z} fliegt auf"); _anschlag_aerger(s, 10, z)
+        bewerten(s, anlass(s, z), "begrenzt")
+        from . import rotelinien as _RL; _RL.einmal_begrenzt(s, z)
+    # (Ü) beim Kampf zwischen den Kriegen bleibt ein Fehlschlag ohne Folgen, er ist ein Dauerbefehl aus vielen kleinen Schlägen
 
 def bewerten(s, a, wahl):
     """Jedes Milieu will die nächstgelegene Option und bewertet danach die Entscheidung wie einen Beschluss auf der Achse

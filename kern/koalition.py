@@ -1278,6 +1278,40 @@ def misstrauen(s):
     if getattr(s, "chroniken", None) is not None: s.chroniken["Regierungen"].append((s.datum.isoformat(), r["kopf"], tuple(r["combo"])))
     return True
 
+def oppositionsfuehrer(s):
+    """Fraktion, die die Opposition führt, die größte außerhalb der Koalition ohne Tolerierer (wie in misstrauen)."""
+    koal = s.regierung.get("koalition") or (); sz = sitze_f(s); tol = s.regierung.get("tolerierer") or ()
+    opp = [f for f in _V.F if f not in koal and sz.get(f, 0) and f not in tol]
+    return max(opp, key=lambda f: sz[f]) if opp else None
+
+def alternative_moeglich(s):
+    """Misstrauensvotum geht ohne Mehrheit der Regierung oder wenn ein Partner auf Stufe 3 blockiert (Änderung 417)."""
+    koal = s.regierung["koalition"]; sz = sitze_f(s)
+    return sum(sz.get(x, 0) for x in koal) < 61 or any(x in s.zufrieden and stufe(s.zufrieden[x], _V.CH[x]["typ"]) >= 3 for x in koal[1:])
+
+def alternativregierung(s, k):
+    """Der Oppositionsführer k verhandelt als Spieler eine Alternativregierung mit 61 Sitzen ohne Tolerierer (Doc Wege zur vorgezogenen
+    Neuwahl, Misstrauensvotum). Dieselbe Verhandlung und dieselben Folgen wie in misstrauen, beide sollten später zusammengelegt werden.
+    Scheitert er, 6 Monate Pause."""
+    from .regierung import bilden
+    V = _V; alt = s.regierung["koalition"]; sz = sitze_f(s); kalt = dict(V.KANDIDAT); vd = getattr(s, "verdeckt_regierung", None); r = {"combo": None}
+    s._halter_alt = dict(s.regierung.get("ressorts") or {}); s.regierung_vorher = alt[0]; frisch = bool(vd) and s.datum < vd[0] + datetime.timedelta(days=182)
+    V.VERDECKT_FEST.clear()
+    if frisch: V.VERDECKT_FEST.update(vd[1])
+    else: V.VERDECKT_NEU.clear()
+    try:
+        V.KANDIDAT.clear(); V.KANDIDAT[k] = k; V._MARKS = None; V._ANG.clear()
+        r = bilden(s.zufall.randrange(10**9), s)
+    finally: V.KANDIDAT.clear(); V.KANDIDAT.update(kalt); V._MARKS = None; V._ANG.clear(); V.VERDECKT_FEST.clear()
+    if not frisch: s.verdeckt_regierung = (s.datum, dict(V.VERDECKT_NEU))
+    if not r["combo"] or r["kopf"] != k or r.get("tolerierer") or sum(sz.get(x, 0) for x in r["combo"]) < 61:
+        s.misstrauen_pause = s.datum + datetime.timedelta(days=182); s.melde(f"Misstrauensvotum von {_V.HAUPT[k]} scheitert"); return False
+    s.regierung = {"kopf": k, "koalition": r["combo"], "ressorts": r.get("halter"), "versuch": r["versuch"]}
+    s.melde("Konstruktives Misstrauensvotum, Regierung " + "+".join(r["combo"])); start(s, r); s.regierung_seit = s.datum
+    from . import politiker, themen as _TH, beliebtheit as _BE; politiker.aemter(s); _TH.empoerung_regierung(s); _BE.koalition_verhasst(s)
+    if getattr(s, "chroniken", None) is not None: s.chroniken["Regierungen"].append((s.datum.isoformat(), k, tuple(r["combo"])))
+    return True
+
 @_mit_regeln
 def woche(s, neuwahl):
     """Takt, Abstimmung, Erholung, Austritt, Bestätigung. neuwahl(s) wird bei Scheitern aufgerufen."""
