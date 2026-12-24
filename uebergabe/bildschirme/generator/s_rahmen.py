@@ -143,7 +143,7 @@ auss = frei("Aussehen einstellen", f'''<div style="min-height:900px;background:#
 {wahlreihe("Frisur", [feld(var(frisur=i), i==1, f"Frisur {i+1}") for i in range(3)])}
 {wahlreihe("Haarfarbe", [farbe(c, i==2, f"Haarfarbe {i+1}") for i,c in enumerate(HAAR)])}
 {wahlreihe("Brille", [text("ohne",1), text("mit",0)])}
-{wahlreihe("Kopfbedeckung", [feld(var(kopf=k), k=="", l) for k,l in (("","keine"),("tuch","Kopftuch"))])}
+{wahlreihe("Kopfbedeckung", [feld(var(kopf=k), k=="", l) for k,l in (("","keine"),("band","Haarband"),("gebunden","gebundenes Tuch"),("tuch","Hidschab"))])}
 {wahlreihe("Kleidung", [farbe(c, i==0, f"Kleidung {i+1}") for i,c in enumerate(["#0099CC","#1A1D26","#5A6680","#0038B8","#7A2E3A","#2A6B3F"])])}
 </section>
 <section class="card" style="grid-column:span 3"><h2>Zusätzlich bei Männern</h2><div class="row" style="gap:40px">
