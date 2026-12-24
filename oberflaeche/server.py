@@ -1,4 +1,4 @@
-"""Kleiner lokaler Server, nur zum Testen. Chrome bekommt dieselben Seiten wie das Fenster, /api/<name> ruft dieselbe Brücke.
+"""Kleiner lokaler Server. Das Fenster holt nur die Dateien der Seiten von hier (bruecke None), /api gibt es allein zum Testen. Chrome bekommt dieselben Seiten wie das Fenster, /api/<name> ruft dieselbe Brücke.
 python3 -m oberflaeche.server [Port] [Wochen] [Partei]"""
 import http.server, json, os, sys, threading, traceback, warnings
 from .bruecke import Bruecke, HIER
@@ -8,6 +8,7 @@ def starte(bruecke, port=0):
         def log_message(self, *a): pass
         def end_headers(self): self.send_header("Cache-Control", "no-store"); super().end_headers()
         def do_POST(self):
+            if bruecke is None: self.send_error(404); return
             fn = self.path.rsplit("/", 1)[-1]; a = json.loads(self.rfile.read(int(self.headers.get("Content-Length") or 0)) or "[]")
             if fn.startswith("_") or not callable(getattr(bruecke, fn, None)): self.send_error(404); return
             try: x, st = json.dumps(getattr(bruecke, fn)(*a), ensure_ascii=False, allow_nan=False), 200
