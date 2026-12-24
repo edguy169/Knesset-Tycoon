@@ -4653,3 +4653,13 @@ Tab Bildschirme, Grundsätze, anfügen „Die Oberfläche nutzt verständliche A
 Tab Bildschirme, Zeile Ressorts, „mit der Regierung in Washington (Partei, Ende der Amtszeit, nächste Wahl)“, anfügen „nur die Partei, nie der Name eines Präsidenten“.
 
 Tab Bildschirme, anfügen „Politiker stehen in Tabellen und Karten mit kleinem Porträt.“
+
+## 420 Chroniken reichen bis zur Staatsgründung 1948 (Entscheidung von Pascal vom 24. Dezember 2026)
+
+Abschnitt Chroniken, letzter Absatz, anfügen „Zum Start sind die Chroniken seit 1948 vorbefüllt, nach echtem Vorbild mit erfundenen Namen. Enthalten sind alle Regierungen mit Koalition, Dauer und Ende, alle Wahlen seit 1949 mit Sitzen und Beteiligung, alle Präsidenten und Ministerpräsidenten und die Geschichte der Startparteien.“ Daten in daten/chronik_vor_2015.json, dort stehen auch die Namen der früheren Parteien und Politiker mit echtem Gegenstück. Die kleinen arabischen Listen bis 1977 sind zusammengefasst. Das Spiel liest die Datei noch nicht, sie wirkt auf keine Rechnung.
+
+## 421 Porträts und Aussehen des eigenen Chefs (Entscheidung von Pascal vom 24. Dezember 2026)
+
+Tab Bildschirme, Gründungsfenster, anfügen „Aussehen des Chefs einstellbar, Geschlecht, Hautfarbe, Frisur, Haarfarbe, Bart, Brille, Kopfbedeckung und Kleidung, dazu ein Knopf Zufällig“. Neuer Bildschirm Aussehen einstellen, auch aus dem Editor erreichbar.
+
+Porträts der Politiker entstehen aus denselben Teilen, je Politiker immer gleich. Ultraorthodoxe Männer tragen Hut, langen Bart, Schläfenlocken und schwarzen Anzug, nationalreligiöse Männer eine gehäkelte Kippa. Alter und Parteifarbe zählen mit. Das Aussehen hat keine Wirkung im Spiel.
