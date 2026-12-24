@@ -100,7 +100,9 @@ def ansicht(partie, bildschirm, **param):
     try:
         b = Blick(partie, bildschirm, param); d = fn(b, param) or {}
         if "umleiten" in d: return d
-        d["kopf"] = kopf(b); d["katalog"] = katalog(b); return d
+        d["kopf"] = kopf(b); d["katalog"] = katalog(b); f = frage_zur_seite(b, bildschirm, param.get("frage"))
+        if f: d["frage_"] = f; d["fraktion_ich"] = f["fraktion"]; d["frage_hilfe"] = {x: {"gesetze": list(A.prioritaeten(V.HAUPT[x]))[:4], "wunsch": list((V.WR.get(x) or ([],))[0])} for x in V.F if V.HAUPT.get(x) in A.POS}
+        return d
     finally:
         s.zufall.setstate(z)
         if rk is None: s.__dict__.pop("_rot_kosten", None)
@@ -188,10 +190,18 @@ def nachrichten(b, p):
     mb = getattr(s, "monatsbilanz", None) or {}
     return {"reiter": r, "meldungen": ms if r == "alle" else [m for m in ms if m["gruppe"] == r], "fragen": fragen(b), "lager": {k: round(v) for k, v in lag.items()} if um else None, "termine": termine(b)[:9],
             "monat": {"monat": iso(s.datum)[:7], "tote": round(mb.get("tote", 0)), "anschlaege": round(mb.get("anschlaege", 0)), "raketen": round(mb.get("raketen", 0))}}
+GRUPPE = {"PolitikOpp": "Politik", "VerteidigungOpp": "Verteidigung", "NeuwahlOpp": "Neuwahl", "KabinettOpp": "Kabinett", "KabinettPartner": "Kabinett", "KabinettRotation": "Kabinett", "ParteizentraleRat": "Parteizentrale",
+          "Profil": "Politiker", "KommunalArcade": "Kommunalwahl", "WahlkampfListe": "Wahlkampf"}
+def frage_zur_seite(b, seite, nr=None):
+    fs = fragen(b); x = next((f for f in fs if nr is not None and str(f["id"]) == str(nr)), None)
+    if x and GRUPPE.get(x["bildschirm"], x["bildschirm"]) == GRUPPE.get(seite, seite): return x
+    return next((f for f in fs if GRUPPE.get(f["bildschirm"], f["bildschirm"]) == GRUPPE.get(seite, seite)), None)
 def fragen(b):
     out = []
     for f in b.partie.fragen():
-        out.append({**f, "daten": f.get("daten") or {}, "bekannt": f.get("bildschirm") in SEITEN})
+        d = dict(f.get("daten") or {})
+        if d.get("stufe") and d.get("gesetz") in A.G: d["stufe"] = N.option(d["gesetz"], d["stufe"], b.spr)
+        out.append({**f, "daten": d, "bekannt": f.get("bildschirm") in SEITEN, "fraktion": PO.FRAKTION_DER_PARTEI.get(f.get("partei"), f.get("partei"))})
     return out
 
 def regionswahl(b):

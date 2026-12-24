@@ -133,8 +133,11 @@ function oben(k) {
   return `<header class="top"><div class="brand">${STERN(26, '#fff', 2)}Knesset-Tycoon</div><div class="meta"><div><b>§Datum§</b>${dat(k.datum, true, true)}, §Woche {n}|n=${k.woche}§</div><div><b>§Knessetwahl§</b>${wahlt}</div>` +
     (k.partei ? `<div><b>§Konto {p}|p=${nameP(k.partei)}§</b>${geld(k.konto)}</div>` : '') + `</div><div class="spacer"></div>${zug}${los('Menue', '§Menü§', 'white')}<button class="btn white" type="button" data-woche="1">${k.spieler_zahl > 1 && !k.letzter ? '§Zug beenden§' : '§Woche beenden§'}</button></header>`;
 }
+/* Diese Bildschirme zeigen ihre Frage selbst, überall sonst füllt sie den Ereignisbildschirm oder steht als Karte oben */
+const EIGENE_FRAGE = ['Zustimmung', 'Bestaetigung'];
 function rahmen(s, d) {
-  const inh = s.html(d);
+  const f = d.frage_ && !EIGENE_FRAGE.includes(s.name) ? d.frage_ : null;
+  const inh = s.art === 'ereignis' && f ? frageSeite(f, d) : (f && s.art !== 'frei' ? frageKasten(f, d) : '') + s.html(d);
   if (s.art === 'frei') return inh;
   const k = d.kopf;
   if (s.art === 'ereignis') return `<div class="kt">${oben(k)}<div class="dim"><div class="modal" role="dialog">${inh}</div></div></div>`;
@@ -152,7 +155,7 @@ async function zeige(name, param = {}, o = {}) {
   try { d = await py('ansicht', name, param); }
   catch (e) { console.error(String(e)); melde('§Diese Seite lässt sich gerade nicht öffnen§', true); return; }
   if (nr !== lauf) return;
-  if (d && d.umleiten) return zeige(d.umleiten, d.param || {}, o);
+  if (d && d.umleiten) return zeige(d.umleiten, d.param || (param.frage ? {frage: param.frage} : {}), o);
   const alt = document.querySelector('.main,.dim,.frei'), oben_ = o.bleibt && alt ? alt.scrollTop : 0;
   Z.seite = name; Z.param = param; Z.d = d;
   if (d.katalog) Z.kat = d.katalog;
@@ -160,7 +163,10 @@ async function zeige(name, param = {}, o = {}) {
   wurzel().innerHTML = tt(html);
   document.documentElement.lang = Z.sprache; document.title = 'Knesset-Tycoon';
   const neu = document.querySelector('.main,.dim,.frei'); if (neu) neu.scrollTop = oben_;
-  if (S[name].nach) S[name].nach(wurzel(), d);
+  const fr = d.frage_ && !EIGENE_FRAGE.includes(name) && S[name].art !== 'frei' ? d.frage_ : null;
+  if (S[name].nach && !(fr && S[name].art === 'ereignis')) S[name].nach(wurzel(), d);
+  if (fr) { const x = fragenTeile(fr, d); if (x.nach) x.nach(wurzel()); }
+  wechselZeigen(d.kopf);
   await pruefeAlle(); document.body.dataset.fertig = name; 
 }
 const neu = (p = {}) => zeige(Z.seite, {...Z.param, ...p}, {bleibt: true});
@@ -168,14 +174,14 @@ function teil(el, html) { el.innerHTML = tt(html); }
 
 /* ---------- Aktionen ---------- */
 function werte(el) {
-  const p = JSON.parse(el.dataset.p || '{}'), f = el.closest('[data-form]');
+  const p = JSON.parse(el.dataset.p || '{}'), f = el.closest('[data-form]') || (el.dataset.sammeln && document.querySelector('[data-frage-inh] [data-form]'));
   if (f) f.querySelectorAll('[name]').forEach(x => {
     if (x.dataset.setze || x.disabled) return;
     if (x.type === 'checkbox') { if (x.dataset.liste) { (p[x.name] = p[x.name] || []); if (x.checked) p[x.name].push(x.value); } else p[x.name] = x.checked; }
     else if (x.type === 'number' || x.type === 'range' || x.dataset.zahl) p[x.name] = (x.dataset.zahl ? Number(String(x.value).replace(/[^\d]/g, '')) : Number(x.value));
     else p[x.name] = x.value === '' ? null : x.value;
   });
-  return p;
+  return el.dataset.sammeln ? SAMMLER[el.dataset.sammeln](p) : p;
 }
 const FARBEN = {gruen: '§gute Chance§', gelb: '§vielleicht§', orange: '§eher nicht§', rot: '§kaum§', schwarz: '§ausgeschlossen§'};
 async function pruefeAlle(w = wurzel()) {
@@ -208,7 +214,8 @@ function frageJa(k) {
 }
 async function woche() {
   const r = await warte(() => py('zug_beenden'), '§Die Woche läuft§'); if (!r) return;
-  if (r.grund) { melde(grund(r.grund), true); if (r.grund === 'frage_offen' || r.grund === 'fragen_offen') return zeige('Nachrichten', {reiter: 'fragen'}); return; }
+  if (r.grund && !r.bildschirm) { melde(grund(r.grund), true); if (r.grund === 'frage_offen') return zeige('Nachrichten', {reiter: 'fragen'}); return; }
+  if (r.grund) melde(grund(r.grund), true);
   if (r.bildschirm) return zeige(r.bildschirm, r.param || {});
   if (S[Z.seite].art === 'ereignis') return zeige('Main');
   return zeige(Z.seite, Z.param, {bleibt: true});
@@ -223,15 +230,27 @@ document.addEventListener('click', async e => {
   if (a.dataset.akt) {
     const p = werte(a); if (a.dataset.frage && !await frageJa(a.dataset.frage)) return;
     const r = await warte(() => py('ausfuehren', a.dataset.akt, p)); if (!r) return;
+    if (r.bildschirm) return zeige(r.bildschirm, r.param || {});
     if (!r.ok) return melde(grund(r.grund), true);
     melde('§Erledigt§'); return a.dataset.nach ? zeige(a.dataset.nach) : neu();
   }
   if (a.dataset.antwort) {
     const r = await warte(() => py('antworten', a.dataset.id, a.dataset.antwort, werte(a))); if (!r) return;
     if (r.ok === false) return melde(grund(r.grund), true);
-    melde('§Erledigt§'); return zeige(a.dataset.nach || 'Nachrichten');
+    if (r.bildschirm) return zeige(r.bildschirm, r.param || {});
+    melde(antwortMeldung(r.ergebnis)); return zeige(a.dataset.nach || (r.zug ? 'Main' : 'Nachrichten'));
   }
 });
+const antwortMeldung = e => { const k = e && e.antwort && 'ergebnis_' + e.antwort; return k && Z.texte[k] !== undefined ? '§' + k + '§' : '§Erledigt§'; };
+/* Mehrere Spieler an einem Rechner. Beim Wechsel bleibt der Bildschirm verdeckt, bis der Nächste übernimmt */
+function wechselZeigen(k) {
+  if (!k) { Z.amZug = null; return; }
+  const alt = Z.amZug; Z.amZug = k.spieler_zahl > 1 ? k.am_zug : null;
+  if (Z.amZug === null || alt === null || alt === undefined || alt === Z.amZug) return;
+  const w = document.createElement('div'); w.className = 'warten voll';
+  w.innerHTML = tt(`<div class="modal" style="max-width:460px"><div class="mb"><h1>§Spieler {n} ist am Zug|n=${k.am_zug + 1}§</h1>${k.partei ? pp(k.partei) : ''}</div><div class="mf"><button class="btn" type="button">§Weiter§</button></div></div>`);
+  document.body.append(w); w.querySelector('button').onclick = () => w.remove(); w.querySelector('button').focus();
+}
 let bremse;
 document.addEventListener('change', e => {
   const x = e.target; if (!x.name) return;

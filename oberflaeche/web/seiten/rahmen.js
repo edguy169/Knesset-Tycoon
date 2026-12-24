@@ -37,7 +37,7 @@ const STUFENTEXT = {W: ['Verstaatlichung und Planwirtschaft', 'starker Sozialsta
   N: ['gegen einen jüdischen Staat', 'Staat aller Bürger', 'Gleichstellung wichtiger als Symbole', 'jüdisch und demokratisch, gleiche Rechte', 'jüdischer Nationalstaat, Vorrang bei Symbolen', 'Ausschluss der arabischen Bürger']};   // Stufentabellen im Konzept, Abschnitt Achsen, Werte −100, −60, −20, 20, 60, 100
 const stufentext = (a, w) => '§' + STUFENTEXT[a][Math.round((w + 100) / 40)] + '§';
 /* Vorschlag aus dem Konzept, Kern sind die ein bis zwei Achsen am weitesten von der Mitte, Rand die nächste an der Mitte */
-function stufenVorschlag(p) { const r = Object.entries(p).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1])); const o = {}; r.forEach(([a, w], i) => o[a] = i === 0 || i === 1 && Math.abs(w) >= 50 ? 3 : i === 4 ? 1 : 2); return o; }
+function stufenVorschlag(p) { const r = Object.entries(p).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1])); const o = {}; r.forEach(([a, w], i) => o[a] = i === 0 || i === 1 && Math.abs(w) >= .75 * Math.abs(r[0][1]) ? 3 : i === 4 ? 1 : 2); return o; }
 const maxZiele = {Programm: 2, Klientel: 2, Personen: 4, 'Brücke': 4};
 seite('Gruendung', {art: 'frei'}, d => { const g = GR, st = g.stufen || stufenVorschlag(g.pos), c_ = g.chef;
   if (g.typ === 'Personen') g.ziele = zieleAusChef(d, c_.milieu, g.pos);
@@ -65,7 +65,7 @@ ${karte('', `<div class="row breit"><h2>§Start§</h2><div class="row">${chip('g
     z_('[data-ziel]', x => x.onchange = () => { const m = x.dataset.ziel; g.ziele = x.checked ? [...g.ziele, m] : g.ziele.filter(y => y !== m); neu(); });
     z_('[data-zeichen]', x => x.onclick = () => { g.logo = x.dataset.zeichen; neu(); }); z_('[data-bek]', x => x.onclick = () => { g.chef.bek = +x.dataset.bek; neu(); });
     w.querySelector('[data-logo]').onchange = e => { const f = e.target.files[0]; if (!f) return; const b = new Image(), u = URL.createObjectURL(f); b.onload = () => { const c = document.createElement('canvas'); c.width = c.height = 96; const k = Math.min(96 / b.width, 96 / b.height); c.getContext('2d').drawImage(b, (96 - b.width * k) / 2, (96 - b.height * k) / 2, b.width * k, b.height * k); g.logo = c.toDataURL('image/png'); URL.revokeObjectURL(u); neu(); }; b.onerror = () => melde('§Das Bild lässt sich nicht lesen§', true); b.src = u; };
-    w.querySelector('[data-gruenden]').onclick = () => { START.spieler[START.aktiv ?? 0] = {gruendung: JSON.parse(JSON.stringify({...g, stufen: g.stufen || stufenVorschlag(g.pos)}))}; zeige('Spielstart'); }; });
+    w.querySelector('[data-gruenden]').onclick = async () => { const pr = await py('gruendung_pruefen', {...g, stufen: g.stufen || stufenVorschlag(g.pos)}); if (!pr.ok) return melde(grund(pr.grund), true); START.spieler[START.aktiv ?? 0] = {gruendung: JSON.parse(JSON.stringify({...g, stufen: g.stufen || stufenVorschlag(g.pos)}))}; zeige('Spielstart'); }; });
 /* Personenpartei, Zielmilieus folgen aus dem Chef. Sein Milieu und bis zu drei, die nicht verfeindet sind (Anzeige, gerechnet wird im Kern) */
 function zieleAusChef(d, m) { return [m, ...d.milieus.filter(n => n !== m && ((d.rel[m] || {})[n] ?? 0) >= 0 && n !== 'Drusen').slice(0, 2)]; }
 

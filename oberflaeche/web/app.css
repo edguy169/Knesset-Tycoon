@@ -39,7 +39,7 @@ button.linkart{background:none;border:0;padding:0;font:inherit;color:#0038B8;cur
 .meldefeld{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#0B1B3F;color:#fff;border-radius:10px;padding:12px 20px;font-weight:600;z-index:50;max-width:80vw}
 .meldefeld.rot{background:#8E1B1B}
 .warten{position:fixed;inset:0;background:rgba(11,27,63,.25);display:flex;align-items:center;justify-content:center;z-index:40}
-.warten span{background:#fff;border-radius:10px;padding:16px 26px;font-weight:700;color:#0038B8}
+.warten>span{background:#fff;border-radius:10px;padding:16px 26px;font-weight:700;color:#0038B8}
 .tabs a{cursor:pointer}
 .region{cursor:pointer}
 .bar{flex:none}
@@ -48,3 +48,4 @@ button.linkart{background:none;border:0;padding:0;font:inherit;color:#0038B8;cur
 .spur i{position:absolute;top:2px;width:10px;height:10px;border-radius:50%;background:#0038B8}
 input[type=range]{accent-color:#0038B8;width:100%}
 @media (max-width:1400px){.main{padding:18px;gap:16px}.grid2,.grid3{gap:16px}.card{padding:16px}.nav{flex-basis:204px}.top{padding:10px 18px}.top .meta{gap:18px}}
+.warten.voll{background:#EEF3FB;z-index:60}

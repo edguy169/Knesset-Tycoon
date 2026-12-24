@@ -18,7 +18,7 @@ def ordner():
 
 class Bruecke:
     def __init__(self, partie=None):
-        self._p = partie; self._schloss = threading.RLock(); self._fenster = None; self._e = self._einst_lesen()
+        self._p = partie; self._schloss = threading.RLock(); self._n = None; self._fenster = None; self._e = self._einst_lesen()
     # ---- Einstellungen des Programms (Sprache, Tempo), unabhängig vom Spielstand
     def _datei(self): return os.path.join(ordner(), "einstellungen.json")
     def _einst_lesen(self):
@@ -57,6 +57,17 @@ class Bruecke:
             d = ansichten.ansicht(self._p, bildschirm, **p); d.setdefault("einstellungen", self._e)
             return sauber(d)
     # ---- Neues Spiel
+    @staticmethod
+    def _gruendung(g):
+        """Felder des Gründungsfensters in die Form von kern/aktionen/gruendung.py"""
+        c = g.get("chef") or {}
+        return {"name": str(g.get("name") or "").strip(), "typ": g.get("typ"), "ziele": list(g.get("ziele") or []), "position": g.get("pos") or g.get("position"), "stufen": g.get("stufen"),
+                "chef": {"name": str(c.get("name") or "").strip(), "alter": int(c.get("alter") or 0), "milieu": c.get("milieu"), "anteil": c.get("anteil"), "heimat": c.get("heimat"), "typ": c.get("typ"), "bekanntheit": int(c.get("bek") or c.get("bekanntheit") or 0)}}
+    def gruendung_pruefen(self, g):
+        from . import verbindung as VB
+        if not VB.API_ECHT: return {"ok": True}
+        from kern.api import gruendung_pruefen
+        return sauber(gruendung_pruefen(self._gruendung(g)))
     def neu(self, spieler, optionen):
         """spieler wie in Partie.neu, optionen aus dem Spielstart. ui_ je Spieler (Logo, Farbe, Aussehen) bleibt in der Oberfläche"""
         from . import verbindung as VB
@@ -67,13 +78,13 @@ class Bruecke:
                 if g:
                     g = dict(g); u = {"farbe": g.get("farbe") if re.fullmatch(r"#[0-9A-Fa-f]{6}", str(g.get("farbe"))) else None, "logo": g.get("logo"), "name": g.get("name")}; ui[g.get("name")] = u
                     if g.get("aussehen"): aus[(g.get("chef") or {}).get("name")] = g["aussehen"]
-                    x["gruendung"] = g
+                    x["gruendung"] = self._gruendung(g)
                 sp.append(x)
             o = {"sprache": self._e["sprache"], "ereignisse": self._e["ereignisse"], **(optionen or {}), "parteien_ui": ui, "aussehen": aus}
             try: p = VB.Partie.neu(int(datetime.datetime.now().timestamp()) % 10 ** 6 if not o.get("startwert") else int(o.pop("startwert")), sp, o)
             except NotImplementedError: return {"ok": False, "grund": "noch_nicht_gebaut"}
             except ValueError as e: return {"ok": False, "grund": str(e)}
-            self._p = p
+            self._p = p; self._n = None
             for k in ("parteien_ui", "aussehen"): p.optionen.setdefault(k, o[k])
             mitschrift(p); return {"ok": True}
     # ---- Schreiben, nur über kern/api.py
@@ -96,21 +107,36 @@ class Bruecke:
             if self._p is None: return {"ok": False, "grund": "kein_spiel"}
             n, q = self._name(name, parameter)
             if n is None: return {"ok": False, "grund": q}
-            return sauber(self._p.ausfuehren(n, **q))
+            return sauber(self._naechste(dict(self._p.ausfuehren(n, **q))))
+    def _naechste(self, r):
+        """Wartet die Rechnung auf eine Antwort, zeigt die Seite gleich diese Frage"""
+        f = next((f for f in self._p.fragen() if f.get("pflicht")), None) if self._p.spieler else None
+        if f and str(f["id"]).startswith("j"): r["bildschirm"], r["param"] = f.get("bildschirm") or "Nachrichten", {"frage": f["id"]}
+        return r
+    def _nach_woche(self, r, n):
+        """Verläufe mitschreiben und wählen, welcher Bildschirm nach der Rechnung aufgeht"""
+        mitschrift(self._p); neu = [x[1] for x in self._p.s.chronik[n:]]
+        if r.get("woche_gerechnet") and any(x.startswith("Knessetwahl") for x in neu): r["bildschirm"] = "Wahlabend"
+        elif r.get("woche_gerechnet") and any(x.startswith("Kommunalwahl") for x in neu): r["bildschirm"] = "Kommunalwahl"
+        else:
+            f = next((f for f in self._p.fragen() if f.get("pflicht")), None)
+            if f: r["bildschirm"], r["param"] = f.get("bildschirm") or "Nachrichten", {"frage": f["id"]}
+        if r.get("woche_gerechnet"): self._n = None; self._sichern_still()
+        return r
     def fragen(self): return sauber(self._p.fragen()) if self._p is not None else []
     def antworten(self, frage_id, antwort, parameter=None):
-        with self._schloss: return sauber(self._p.antworten(frage_id, antwort, **(parameter or {})))
+        with self._schloss:
+            r = dict(self._p.antworten(frage_id, antwort, **(parameter or {})))
+            if r.get("zug"):   # die angefangene Woche ist weitergelaufen
+                z = self._nach_woche(dict(r["zug"]), self._n if self._n is not None else len(self._p.s.chronik)); r["zug"] = z
+                if z.get("bildschirm"): r["bildschirm"], r["param"] = z["bildschirm"], z.get("param")
+                return sauber(r)
+            return sauber(self._naechste(r))
     def zug_beenden(self):
         with self._schloss:
             if self._p is None: return {"grund": "kein_spiel"}
-            n = len(self._p.s.chronik); r = dict(self._p.zug_beenden() or {}); mitschrift(self._p)
-            if r.get("woche_gerechnet") and any(x[1].startswith("Knessetwahl") for x in self._p.s.chronik[n:]): r["bildschirm"] = "Wahlabend"
-            elif r.get("woche_gerechnet") and any(x[1].startswith("Kommunalwahl") for x in self._p.s.chronik[n:]): r["bildschirm"] = "Kommunalwahl"
-            else:
-                f = next((f for f in self._p.fragen() if f.get("pflicht")), None)
-                if f: r["bildschirm"], r["param"] = f.get("bildschirm") or "Nachrichten", {"frage": f["id"]}
-            if self._e.get("automatisch", True) and r.get("woche_gerechnet"): self._sichern_still()
-            return sauber(r)
+            if self._n is None: self._n = len(self._p.s.chronik)   # Meldungen ab hier gehören zur laufenden Woche
+            return sauber(self._nach_woche(dict(self._p.zug_beenden() or {}), self._n))
     # ---- Spielstände
     def _sichern_still(self):
         from . import verbindung as VB
@@ -124,6 +150,7 @@ class Bruecke:
             stamm = re.sub(r"[^\w\- ]", "", str(titel), flags=re.U).strip()[:60] or "Spielstand"
             try: VB.sichern(self._p, os.path.join(ordner(), stamm + ".ktspiel"), str(titel)[:80]); return {"ok": True}
             except NotImplementedError: return {"ok": False, "grund": "noch_nicht_gebaut"}
+            except Exception: traceback.print_exc(); return {"ok": False, "grund": "speichern_fehler"}
     def liste(self):
         from . import verbindung as VB
         return sauber([{**x, "pfad": os.path.basename(str(x["pfad"]))} for x in VB.liste(ordner())])
@@ -133,7 +160,11 @@ class Bruecke:
         with self._schloss:
             try: self._p = VB.laden(self._pfad(name))
             except NotImplementedError: return {"ok": False, "grund": "noch_nicht_gebaut"}
-            except Exception as e: traceback.print_exc(); return {"ok": False, "grund": "datei_kaputt"}
+            except Exception as e:
+                g = getattr(e, "grund", None)
+                if g is None: traceback.print_exc()
+                return {"ok": False, "grund": {"fehlt": "datei_fehlt", "zu_neu": "datei_zu_neu", "zu_alt": "datei_zu_alt"}.get(g, "datei_kaputt")}
+            self._n = None
             self._p.optionen["sprache"] = self._e["sprache"]; return {"ok": True}
     def loeschen(self, name):
         p = self._pfad(name)
