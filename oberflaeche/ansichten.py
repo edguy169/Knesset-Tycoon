@@ -361,10 +361,13 @@ def finanzen(b, p):
             "wahlkampf": {"grenze": fl(gr), "frei": fl(d["budget"]) if d else fl(gr), "laeuft": bool(d)}, "ruecklage": fl(f.get("ruecklage", 0.0)), "zins_r": FI.zins(s) * 50, "rahmen": fl(FI.kreditrahmen(s, par)), "schuld": fl(f["schuld"]), "zins": FI.zins(s) * 100,
             "rate": fl(f["schuld"] * i / (1 - (1 + i) ** -nm)) if f["schuld"] else 0, "spenden": sp, "pruefbericht": pr}
 
+def buchung_zeile(x):
+    """Eine Buchung aus s.buchungen (kern/wahlkampf.py, buchung_bauen) für die Tabelle Gebucht"""
+    t = [y[0] for y in x.get("termine") or []]
+    return {"art": x["art"], "region": x["ziel"] if x["art"] != "internet" else None, "milieu": x["ziel"] if x["art"] == "internet" else None, "termin": iso(t[0]) if t else None, "wochen": x.get("wochen"), "preis": fl(x["preis"])}
 def wk_buchungen(b, L):
-    """Was gebucht ist. Der Kern merkt Buchungen nur für Spieler einzeln (Teil 1), sonst die Ausgaben je Woche"""
-    d = (getattr(b.s, "wk", None) or {}).get("listen", {}).get(L) or {}
-    return d.get("buchungen") or []
+    """Was die Parteien der Liste gebucht haben"""
+    ps = b.listen.get(L, [L]); return [buchung_zeile(x) for x in getattr(b.s, "buchungen", None) or [] if x["wahl"] == "knesset" and x["partei"] in ps]
 @sicht("Wahlkampf", "WahlkampfListe")
 def wahlkampf(b, p):
     s = b.s; par = b.ich or V.HAUPT.get(max(b.sz, key=b.sz.get)); L = liste_von(b, par); ps = b.listen.get(L, [par]); wk = getattr(s, "wk", None); gem = len(ps) > 1
@@ -378,7 +381,7 @@ def wahlkampf(b, p):
     return {"partei": par, "liste": L, "partner": [{"partei": x, "anteil": round(100 * g[x] / gt), "konto": fl(s.fin[x]["konto"]) if x in s.fin else None} for x in ps], "plant": max(ps, key=lambda x: g[x]), "laeuft": bool(d), "wahl": iso(t), "stichtag": iso(t - datetime.timedelta(weeks=14)) if t else None, "wochen": wo,
             "frei": fl(d["budget"]) if d else None, "grenze": fl(d["budget"] + aus) if d else None, "ausgegeben": fl(aus), "agentur": ag, "agenturen": [[i, x[1] * s.preis] for i, x in enumerate(WK.AGENTUR) if i], "gebucht": wk_buchungen(b, L),
             "regionen": list(W.M.D["regionen"]), "milieus": LD.MIL, "preise": {"flyer": WK.PREIS["flyer"] * s.preis, "plakat": WK.PREIS["plakat"] * s.preis, "internet": {m: 2.8e6 * WK._mil(m) / wb * s.preis for m in LD.MIL}, "gross": {r: 1.4e6 * WK._wb_r(r) / (wb / 17) * s.preis for r in W.M.D["regionen"]}},
-            "events": [x for x in (getattr(s, "wk_termine", None) or [])], "kommunal": any(k[1] == par for k in getattr(s, "wk_kommunal", None) or {})}
+            "events": sorted(({"datum": iso(t[0]), "partei": x["partei"], "region": t[1]} for x in getattr(s, "buchungen", None) or [] if x["wahl"] == "knesset" for t in x.get("termine") or [] if t[0] >= s.datum), key=lambda x: x["datum"]), "kommunal": any(k[1] == par for k in getattr(s, "wk_kommunal", None) or {})}
 @sicht("WahlkampfKommunal")
 def wahlkampf_kommunal(b, p):
     s = b.s; par = b.ich or V.HAUPT.get(max(b.sz, key=b.sz.get)); wk = getattr(s, "wk_kommunal", None) or {}; ts = [t for k, t in s.termine.items() if k.startswith("kommunal ") and t]; t = min(ts) if ts else None
@@ -388,7 +391,7 @@ def wahlkampf_kommunal(b, p):
         ka = bm.get("name") if bm.get("partei") == par else None; rat = s.raete.get(r) or {}; an = rat.get(par, 0) / (sum(rat.values()) or 1); au = an + (.25 if ka else 0)
         z.append({"region": r, "kandidat": ka, "agentur": WK.AGENTUR.index(next((a for a in WK.AGENTUR if a[0] == d["agentur"]), WK.AGENTUR[0])) if d else None, "frei": fl(d["budget"]) if d else None, "tritt_an": None if pl is None else par in pl[0],
                   "aussicht": stufen(-au, (-.4, "gruen", "gute Chance"), (-.25, "gelb", "offen"), (-.12, "orange", "eher nicht"), (None, "rot", "kaum")), "faktor": WK._wb_r(r) / wb})
-    return {"partei": par, "wahl": iso(t), "stichtag": iso(t - datetime.timedelta(weeks=14)) if t else None, "laeuft": laeuft, "zeilen": z, "gebucht": [x for (r, q), d in wk.items() if q == par for x in d.get("buchungen", [])], "milieus": LD.MIL}
+    return {"partei": par, "wahl": iso(t), "stichtag": iso(t - datetime.timedelta(weeks=14)) if t else None, "laeuft": laeuft, "zeilen": z, "gebucht": [buchung_zeile(x) for x in getattr(s, "buchungen", None) or [] if x["wahl"] == "kommunal" and x["partei"] == par], "milieus": LD.MIL}
 
 UMF_STUFEN = [("Wahlabsicht", "§Wahlabsicht§"), ("Milieu", "§Milieu§"), ("Detail", "§Milieu im Detail§"), ("Gesetz", "§Gesetz§")]
 def eigene_umfragen(b, par):

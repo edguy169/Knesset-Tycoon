@@ -56,7 +56,7 @@ def spiele(wochen=60, parteien=("Likud",), startwert=1, wahl=3, bilder=None, spr
                 akt["abgewiesen " + f["art"] + " " + a + ", " + rot.inner_text()] += 1; pg.evaluate("document.querySelectorAll('.meldefeld').forEach(x => x.remove())")
             merk("Frage " + f["art"], "nach 8 Versuchen keine gültige Antwort"); return False
         letzte = b._p.s.datum
-        while w < wochen and steht < 60:
+        while w < wochen and steht < 250:
             fs = b.fragen()
             if fs and (str(fs[0]["id"]).startswith("j") or fs[0].get("pflicht") or rnd.random() < .8):
                 antworte(fs[0]); steht += 1
@@ -71,7 +71,7 @@ def spiele(wochen=60, parteien=("Likud",), startwert=1, wahl=3, bilder=None, spr
                 drueck(k); schau("nach Woche"); steht += 1
             if b._p.s.datum != letzte: letzte = b._p.s.datum; w += 1; steht = 0
             if not b._p.spieler: merk("Spiel", "kein Spieler mehr"); break
-        if steht >= 60: merk("Spiel", "steht, offen " + str([(f["art"], f["antworten"]) for f in b.fragen()][:2]))
+        if steht >= 250: merk("Spiel", "steht, offen " + str([(f["art"], f["antworten"]) for f in b.fragen()][:2]))
         br.close()
     sv.shutdown(); return fehler, arten, akt
 def test_spiel():

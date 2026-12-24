@@ -241,7 +241,7 @@ document.addEventListener('click', async e => {
     melde(antwortMeldung(r.ergebnis)); return zeige(a.dataset.nach || (r.zug ? 'Main' : 'Nachrichten'));
   }
 });
-const antwortMeldung = e => { const k = e && e.antwort && 'ergebnis_' + e.antwort; return k && Z.texte[k] !== undefined ? '§' + k + '§' : '§Erledigt§'; };
+const antwortMeldung = e => { if (e && e.erfolg === false) return '§Der Versuch ist gescheitert§'; if (e && e.erfolg) return '§Das hat geklappt§'; const k = e && e.antwort && 'ergebnis_' + e.antwort; return k && Z.texte[k] !== undefined ? '§' + k + '§' : '§Erledigt§'; };
 /* Mehrere Spieler an einem Rechner. Beim Wechsel bleibt der Bildschirm verdeckt, bis der Nächste übernimmt */
 function wechselZeigen(k) {
   if (!k) { Z.amZug = null; return; }
