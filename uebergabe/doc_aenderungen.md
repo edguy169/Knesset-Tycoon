@@ -4623,3 +4623,25 @@ Code. kern/politiker.py (koalition_groll), schon in a28ad97. Der Schalter KT_AN=
 Die Eichung ist erstmal abgeschlossen. Die Parteien im Spiel sind ohnehin fiktiv, jetzt wird das Spiel fertig gebaut, Verbesserungen kommen später. Auch neue absurde Fälle sind kein Blocker mehr, sie stehen in uebergabe/bekannte_abweichungen.md. Spielstand des Strichs ist fable 9f9f2ee (Spielcode wie a28ad97, G13).
 
 Auswertung, kein Eingriff ins Spiel. zielrahmen.py zählte beim Aufruf einzeln Absurdes immer 0, weil nur auswertung.py die Läufe übergab. Jetzt nimmt es denselben Abschnitt der Prüfpunkte aus auswertung.py. G13 1 Lauf (40), G12 0, G11 2.
+
+## 416 Fiktive Namen für Yachad und Baruch Marzel (Entscheidung von Pascal vom 24. Dezember 2026)
+
+Abschnitt Fiktive Namen der Startparteien, Tabelle. Zeile „Otzma mit Yachad | Magen Yehudi | Jüdischer Schild“ ersetzen durch zwei Zeilen „Otzma | Magen Yehudi | Jüdischer Schild“ und „Yachad | Nachalat Avot | Erbe der Väter“. Tabelle Liste 2015, neue Zeile „Yachad mit Otzma | Magen Yehudi | Name von Otzma“.
+
+Fiktive Namen der Politiker, neue Zeile „Baruch Marzel | Binyamin Maor“.
+
+Warum. Yachad und Otzma sind zwei Parteien (Entscheidung vom 4. Dezember 2026), hatten aber nur einen Namen, und Marzel fehlte in der Liste.
+
+## 417 Kein Ultimatum, das Misstrauensvotum hängt an Stufe 3 (Entscheidung von Pascal vom 24. Dezember 2026)
+
+Der Satz unter Stufen „Ein Ultimatum mit Forderung und Frist gibt es nicht“ gilt. Drei Stellen widersprachen ihm.
+
+Angebote und Antworten, Zeile Alternativregierung, suchen „oder ein Partner im Ultimatum steht“, ersetzen „oder ein Partner auf Stufe 3 (Blockade) steht“. Tab Bildschirme, Zeile Neuwahl und Vertrauen, dieselbe Ersetzung. Tab Bildschirme, Zeile Kabinett, suchen „mit Stufe und Ultimaten“, ersetzen „mit Stufe“. Mehrere Spieler, Zeile Spieler als Koalitionspartner, suchen „und kein automatisches Ultimatum“, streichen.
+
+Code noch zu prüfen, ob die Alternativregierung bei Stufe 3 möglich ist.
+
+## 418 Bildschirme nach den Entwürfen (Entscheidungen von Pascal vom 24. Dezember 2026)
+
+Tab Bildschirme. Hauptansicht, anfügen „Tabelle der öffentlichen Umfrage mit den jetzigen Sitzen jeder Liste, auch vor der ersten Wahl die der 19. Knesset, und ihren Positionen auf den fünf Achsen“. Parlament, den Satz „Beim Start im Januar 2015 bis zur Wahl keine Sitzverteilung, nur der Wahltermin“ streichen. Ereignis Listen, „16 Wochen vor jeder Wahl, Knesset und kommunal“ ersetzen durch „7 Wochen vor jeder Knessetwahl, 16 Wochen vor Kommunalwahlen“ (siehe 240). Hauptmenü und Optionen, anfügen „Sprache Deutsch oder Englisch“, alle Texte liegen dafür in einer Sprachdatei. Gründungsfenster, anfügen „mit Erklärung der drei Stufen der Achsen und der Zielmilieus je Parteityp“. Karte, anfügen „aus israelischer Sicht, Golan sowie Judäa und Samaria gehören ohne besondere Linie dazu“. Grundfarben Weiß und Blau, keine erklärenden Unterzeilen.
+
+Die Entwürfe aller Bildschirme liegen auf main unter uebergabe/bildschirme.
