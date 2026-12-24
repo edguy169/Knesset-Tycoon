@@ -207,7 +207,8 @@ def gesetz(b, p):
 def abstimmung(b, p):
     g, d, aus = gesetz_kopf(b, p); e = b.f if b.f in b.koal else b.halter.get(A.G[g]["ressort"]) or b.kopf; hz, ja, nein = schaetzung(b, g, d, e); bl = blockade(b, g, d) if not b.uebergang else []
     fr = [[m, c("gruen", "freut sich über {p}") if TH.haltung_milieu(m, g) == d else c("rot", "ärgert sich über {p}")] for m in LD.MIL if TH.gewicht_milieu(m, g) >= .1 and TH.haltung_milieu(m, g)]
-    return {**aus, "fraktionen": hz, "ja": ja, "nein": nein, "ressorts": bl, "blockiert": [x for x in bl if x["blockiert"]], "oeffentlich": fr, "ich": b.ich, "mehrheit": KO.mehrheit_noetig(g, d) or (61 if g in A.GRUND61 else 0)}
+    return {**aus, "fraktionen": hz, "ja": ja, "nein": nein, "ressorts": bl, "blockiert": [x for x in bl if x["blockiert"]], "oeffentlich": fr, "ich": b.ich, "laeuft": any(x and x[1] == g and x[0] != b.f for x in (getattr(b.s, "laufend", None), getattr(b.s, "laufend_not", None))),
+            "stimme": (getattr(b.s, "stimmen", None) or {}).get((b.ich, g, d)), "runde": any(f.get("art") == "runde" for f in fragen(b)), "mehrheit": KO.mehrheit_noetig(g, d) or (61 if g in A.GRUND61 else 0)}
 
 @sicht("Kabinett", "KabinettOpp", "KabinettPartner", "KabinettRotation")
 def kabinett(b, p):
@@ -239,7 +240,7 @@ def verteidigung(b, p):
     s = b.s; ent = bool(b.f) and not b.uebergang and (b.halter.get("Verteidigung") == b.f or b.rolle == "kopf") or b.zuschauer; soll = "Verteidigung" if ent else "VerteidigungOpp"
     if b.name != soll: return {"umleiten": soll}
     E = s.einsatz; al = [a for a in getattr(s, "anlaesse", []) if (s.datum - a[0]).days <= 21]; mild = LD.beziehung(s, "USA") > 70 and s.status["washington"] == "Republikaner"
-    return {"entscheidet": ent, "minister": minister(b, "Verteidigung"), "ressorts": RESSORTS, "bedrohungen": [[e, bedrohung(LD.bedrohung(s, e))] for e in ("Iran", "Hisbollah", "Hamas", "Judäa und Samaria")], "usa": bool(mild), "verdeckt": s.land["aufklaerung"] > 60, "syrien": s.status.get("syrien"),
+    return {"entscheidet": ent, "dauerbefehl": bool((getattr(s, "dauerbefehle", None) or {}).get(b.ich)) if b.ich and b.halter.get("Verteidigung") == b.f and not b.uebergang else None, "minister": minister(b, "Verteidigung"), "ressorts": RESSORTS, "bedrohungen": [[e, bedrohung(LD.bedrohung(s, e))] for e in ("Iran", "Hisbollah", "Hamas", "Judäa und Samaria")], "usa": bool(mild), "verdeckt": s.land["aufklaerung"] > 60, "syrien": s.status.get("syrien"),
             "einsatz": {"ziel": E["ziel"], "umfang": E["umfang"], "wochen": E.get("wochen", 0), "bedrohung": c("gruen", "sinkt") if E.get("zerstoert", 0) > 1 else c("gelb", "bleibt gleich"), "aegypten": beziehung(LD.beziehung(s, "Ägypten und Jordanien"))} if E else None,
             "anlass": {"ort": al[-1][1], "datum": iso(al[-1][0]), "schwere": stufen(al[-1][2], (25, G_, "leicht"), (45, O_, "schwer"), (None, R_, "sehr schwer"))} if al else None,
             "zeilen": [{"gesetz": g, "stand": B.stand(s, g, b.spr), "optionen": B.optionen(g, b.spr)} for g in A.G if A.G[g]["ressort"] == "Verteidigung"], "armee": stufen(-s.armee, (-65, L_, "gut"), (-50, G_, "mittel"), (None, R_, "schlecht"))}

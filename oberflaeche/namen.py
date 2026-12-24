@@ -99,7 +99,7 @@ def meldung(eintrag, sprache="de"):
     for k, v in FRAKTION.items(): x = re.sub(r"(?<!\w)" + k + r"(?!\w)", PARTEI.get(v, v), x)
     for k, (d, _) in REGION.items(): x = x.replace(k, d)
     x = re.sub(r"\s*\((Druck|Ärger|Groll|Anlass|Versuch|Beteiligung)[^)]*\)", "", x)
-    return x.replace("+", ", ").replace("wegen wohnen", "wegen der Wohnpreise").replace("wegen sicherheit", "wegen der Sicherheitslage")
+    return x.replace(": ", ", ").replace("+", ", ").replace("wegen wohnen", "wegen der Wohnpreise").replace("wegen sicherheit", "wegen der Sicherheitslage")
 
 def aussehen_aus(name, p=None, partie=None):
     """Porträt eines Politikers, immer gleich aus dem Namen gewürfelt (eigener Würfel), Milieu, Alter und Partei zählen mit. Übertragen aus portraet.py"""

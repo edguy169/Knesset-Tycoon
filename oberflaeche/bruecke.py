@@ -1,5 +1,5 @@
 """js_api für die Seiten. Dieselbe Klasse bedient das Fenster (fenster.py) und den kleinen Testserver (server.py)."""
-import datetime, json, os, re, threading, traceback
+import datetime, json, os, re, sys, threading, traceback
 HIER = os.path.dirname(os.path.abspath(__file__))
 def sauber(x):
     """macht aus numpy, date, tuple und set einfache JSON-Werte"""
@@ -142,7 +142,7 @@ class Bruecke:
         from . import verbindung as VB
         if not VB.SPEICHERN_ECHT or self._p.s.datum.toordinal() % 28 >= 7: return
         try: VB.sichern(self._p, os.path.join(ordner(), "automatisch.ktspiel"), "Automatisch")
-        except Exception: traceback.print_exc()
+        except Exception as e: sys.stderr.write(f"Automatisch sichern ging nicht, {e}\n")
     def sichern(self, titel):
         from . import verbindung as VB
         with self._schloss:

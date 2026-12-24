@@ -232,7 +232,7 @@ document.addEventListener('click', async e => {
     const r = await warte(() => py('ausfuehren', a.dataset.akt, p)); if (!r) return;
     if (r.bildschirm) return zeige(r.bildschirm, r.param || {});
     if (!r.ok) return melde(grund(r.grund), true);
-    melde('§Erledigt§'); return a.dataset.nach ? zeige(a.dataset.nach) : neu();
+    melde(antwortMeldung(r.ergebnis)); return a.dataset.nach ? zeige(a.dataset.nach) : neu();
   }
   if (a.dataset.antwort) {
     const r = await warte(() => py('antworten', a.dataset.id, a.dataset.antwort, werte(a))); if (!r) return;

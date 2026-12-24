@@ -251,7 +251,7 @@ def parteizentrale(b, p):
     fl_ = [q["name"] for q in PO.aktive(s, par) if q.get("fluegel_anfuehrer")]
     aus = {**partei_karte(b, par), "eigen": par == b.ich, "geschaetzt": not eigen, "chef_p": person_kurz(b, ch["name"]) if ch else None, "ziele": A.ZIEL.get(par) or [], "stufen": {a: STUFE[A.w(par, a)] for a in "WRSFN"},
            "gruppen": sorted(([m, sum(x["anteil"] for x in r.values()), {a: r.get(a) for a in ("prag", "prinz", "kompr")}] for m, r in rows.items() if sum(x["anteil"] for x in r.values())), key=lambda x: -x[1]),
-           "fluegel": fl_, "wahl": [x for x in parteien_aktiv(s)], "gemeinsam": len(V.MITGLIEDER.get(f, [])) > 1, "vormonate": None}
+           "fluegel": fl_, "wahl": [x for x in parteien_aktiv(s)], "gemeinsam": list(V.MITGLIEDER.get(f, [])) if len(V.MITGLIEDER.get(f, [])) > 1 else None, "thema": (getattr(s, "partei_thema", None) or {}).get(par), "vormonate": None}
     if rat:
         aus["rabbiner"] = [{"name": q["name"], "partei": q.get("partei"), "anhaenger": round(100 * sum((q.get("rabbiner_vg") or {}).values()) / max(1, len(q.get("rabbiner_vg") or {1: 1})), 1)} for q in s.politiker if q.get("rabbiner") and q.get("status") == "aktiv"]
     return aus
@@ -303,7 +303,7 @@ def aussicht_beitritt(b, q):
         andere = [PO.summe_beitritt(s, q, x) for x in parteien_aktiv(s) if x != b.ich and x not in s.rat and PO.FRAKTION_DER_PARTEI.get(x)]
         jetzt = PO.wert_jetzige(s, q) if q.get("partei") else None
         beste = max([x for x in andere + [jetzt] if x is not None] or [-999])
-        return c("gruen", "kommt gern") if v >= beste else c("gelb", "lieber zu einer anderen Partei") if not (jetzt is not None and jetzt > v) else c("rot", "kommt nicht")
+        return c("gruen", "kommt gern") if v >= beste else c("gelb", "lieber anderswo") if not (jetzt is not None and jetzt > v) else c("rot", "kommt nicht")
     except Exception: return c("grau", "unklar")
 @sicht("Anwerben")
 def anwerben(b, p):

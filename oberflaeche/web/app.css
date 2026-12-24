@@ -49,3 +49,4 @@ button.linkart{background:none;border:0;padding:0;font:inherit;color:#0038B8;cur
 input[type=range]{accent-color:#0038B8;width:100%}
 @media (max-width:1400px){.main{padding:18px;gap:16px}.grid2,.grid3{gap:16px}.card{padding:16px}.nav{flex-basis:204px}.top{padding:10px 18px}.top .meta{gap:18px}}
 .warten.voll{background:#EEF3FB;z-index:60}
+@media (max-width:1400px){.tbl{font-size:14px}.tbl .btn{padding-left:10px;padding-right:10px;font-size:14px}.tbl .chip{padding-left:7px;padding-right:7px}.tbl td,.tbl th{padding-left:4px;padding-right:4px}.tbl{font-size:13.5px}.tbl [data-haltung]{max-width:400px!important;font-size:14px}}
