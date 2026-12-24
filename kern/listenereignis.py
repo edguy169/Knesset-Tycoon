@@ -380,7 +380,7 @@ def ereignis_listen(s):
     from . import gedaechtnis as _GD   # v338 (Lücke 60) gemeinsame Liste +10 zwischen den Fraktionen der Parteien
     from .politiker import FRAKTION_DER_PARTEI as _FP
     for ps in neu.values():
-        fs = list({_FP.get(p) for p in ps if _FP.get(p)})
+        fs = list(dict.fromkeys(_FP.get(p) for p in ps if _FP.get(p)))
         for a in fs:
             for b in fs:
                 if a != b: _GD.aendern(s, a, b, 10)

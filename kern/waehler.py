@@ -548,7 +548,7 @@ def _lager_mix():
     for L in out:
         t = sum(out[L].values()); out[L] = {m: v / t for m, v in out[L].items()} if t > 0 else {}
     _MIX_LETZT.update({L: v for L, v in out.items() if v})
-    return {L: (out.get(L) or _MIX_LETZT.get(L) or {}) for L in set(out) | set(_MIX_LETZT)}
+    return {L: (out.get(L) or _MIX_LETZT.get(L) or {}) for L in dict.fromkeys([*out, *_MIX_LETZT])}
 _MIX_LETZT = {}
 def _lager_p_setzen(listen):
     """361. Lager je Partei für die Lagerbindung (modell.LAGER_P), aus den Lagern der Listen bei der Wahl des Regierungschefs."""
@@ -924,7 +924,7 @@ def _partner_binden():
         if len(ps) < 2: continue
         tot = sum(WAEHLER_ANTEIL.get(q, 1) for q in ps)
         for q in ps: START_VERSATZ[q] = ASC_VERSATZ[q] = _math.log(WAEHLER_ANTEIL.get(q, 1) / tot)   # Ausgangswert je Partei auch auf der Liste von 2015
-        for m in {m for q in ps for m in _mm.ZIELMILIEUS.get(q, [])}:
+        for m in dict.fromkeys(m for q in ps for m in _mm.ZIELMILIEUS.get(q, [])):
             mit = [q for q in ps if m in _mm.ZIELMILIEUS.get(q, []) and (m, q) in PAARE]
             if len(mit) < 2: continue
             hoch = np.max([fl_werte(m, q) for q in mit], axis=0)   # je Flügel der stärkste Partner

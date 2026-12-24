@@ -199,7 +199,7 @@ def tribun(s, p):
     for m in _ziele(p["partei"]):
         LD.freude(s, m, 5, g)
         feinde.update(x for x in W.MIL if A.REL[m].get(x, 0) <= -1)
-    for x in feinde: LD.aerger(s, x, 5, g)
+    for x in sorted(feinde): LD.aerger(s, x, 5, g)
 
 def sperre(s, p, jahre, grund):
     p["sperre_bis"] = (s.datum + datetime.timedelta(days=365 * jahre)).isoformat()
@@ -266,7 +266,7 @@ def pr_aktionen(s, rnd):
         for m in ([] if "pr_laune" in aus else _ziele(p.get("partei") or "")):
             LD.freude(s, m, 1, g)   # v337 (66, Vorschlag) Freude 1 statt 3, Ärger 1,5 statt 4,5 (S)
             feinde.update(x for x in W.MIL if A.REL[m].get(x, 0) <= -1)
-        for x in feinde: LD.aerger(s, x, 1 * 1.5, g)
+        for x in sorted(feinde): LD.aerger(s, x, 1 * 1.5, g)
         if p["bek"] >= 60:
             from . import themen
             gew = W.M.D["gewichte"][p["milieu"]]; ax = max(gew, key=gew.get)   # Kernachse seines Milieus

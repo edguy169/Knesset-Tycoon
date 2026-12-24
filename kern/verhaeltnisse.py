@@ -53,7 +53,7 @@ def diskriminierung_gesetz(s, g, dafuer_parteien):
     for m in ziel:
         if hasattr(s, "empoerung"): s.empoerung[m] = min(100.0, s.empoerung.get(m, 0.0) + 30)
         s.reize.append([m, -15.0, "regierung", 0.0])
-    mils = {z for p in dafuer_parteien for z in (A.ZIEL.get(p) or [])}
+    mils = sorted({z for p in dafuer_parteien for z in (A.ZIEL.get(p) or [])})
     schieben(s, [(m, z) for m in ziel for z in mils if z not in ziel], -1.0)
     s.melde(f"Diskriminierung durch {g} ({opt}), getroffen {', '.join(ziel)}")
 
