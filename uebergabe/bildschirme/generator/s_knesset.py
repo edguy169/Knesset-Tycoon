@@ -2,7 +2,7 @@ from gen import *
 D2 = REGIERT
 POS = {"Yesh Atid": (20,-65,5,-30,35), "Likud": (30,20,65,40,65), "Zionistische Union": (-40,-60,-30,-50,20), "Meretz": (-55,-85,-70,-80,10), "Kulanu": (-15,-10,30,-20,50)}
 def z(a, b): return f'<div class="row" style="justify-content:space-between"><span>{a}</span>{b if b.startswith("<") else "<b>"+b+"</b>"}</div>'
-def wahl(opts, an): return '<select style="min-height:44px;border:1px solid #C5D0E4;border-radius:8px;padding:0 10px;font:inherit;background:#fff;max-width:230px">' + "".join(f'<option{" selected" if o==an else ""}>{o}</option>' for o in opts) + "</select>"
+def wahl(opts, an): return '<select style="min-height:44px;border:1px solid #C5D0E4;border-radius:8px;padding:0 10px;font:inherit;background:#fff;max-width:300px">' + "".join(f'<option{" selected" if o==an else ""}>{o}</option>' for o in opts) + "</select>"
 SITZE = [("Likud", 30), ("Zionistische Union", 24), ("Vereinte Liste", 13), ("Yesh Atid", 11), ("Kulanu", 10), ("Jüdisches Heim", 8), ("Shas", 7), ("Yisrael Beiteinu", 6), ("UTJ", 6), ("Meretz", 5)]
 REG = {"Likud", "Kulanu", "Jüdisches Heim", "Shas", "UTJ"}
 
@@ -89,7 +89,7 @@ ressorts = f'''<div class="head"><div><h1>Außen</h1><p>Minister Benjamin Netany
 {rtabs("Außen")}
 <div class="grid3">
 <section class="card"><h2>Beziehungen</h2>{"".join(z(n, chip(f,t)) for n,f,t in [("USA","gelb","angespannt"),("EU","orange","kühl"),("Russland","gelb","neutral"),("Golfstaaten","gelb","vorsichtig"),("Ägypten","gruen","gut"),("Jordanien","gruen","gut")])}{z("Zusammenarbeit der Autonomiebehörde", chip("orange","eingeschränkt"))}</section>
-<section class="card"><h2>USA</h2>{z("Regierung","Demokraten, Obama")}{z("Ende der Amtszeit","Januar 2017")}{z("nächste Wahl","November 2016")}</section>
+<section class="card"><h2>USA</h2>{z("Regierung","Demokraten")}{z("Ende der Amtszeit","Januar 2017")}{z("nächste Wahl","November 2016")}</section>
 <section class="card"><h2>Gesetze</h2>{gz_("Friedensverhandlungen mit der Autonomiebehörde","nein")}{gz_("Haltung zum Atomabkommen","bekämpfen")}{gz_("Beitritt zum Atomwaffensperrvertrag","nein")}{gz_("Öffentliche Diplomatie und Diaspora","₪ 130 Mio.")}</section></div>'''
 verteid = f'''<div class="head"><div><h1>Verteidigung</h1><p>Minister Moshe Ya'alon</p></div></div>
 {rtabs("Verteidigung")}

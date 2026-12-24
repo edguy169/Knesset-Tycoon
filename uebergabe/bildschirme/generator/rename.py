@@ -1,4 +1,5 @@
-import json, glob, re
+import json, glob, re, os
+from portraet import setze
 P = "/home/claude/kt_design/project"
 pol = json.load(open("/home/claude/kt_design/pol_namen.json", encoding="utf-8"))
 pol.update({"Baruch Marzel": "Binyamin Maor", "Ali Salam": pol.get("Ali Sallam", "Adnan Sabbagh"), "Dov Zur": pol.get("Dov Tzur", "Dani Tzarfati"), "Chanoch Seibert": pol.get("Hanoch Zeibert", "Hillel Zilber")})
@@ -6,6 +7,7 @@ PARTEI = [("Zionistische Union", "HaBrit HaTzionit"), ("Vereinte Liste", "Jamia"
           ("Yisrael Beiteinu", "Artzeinu"), ("Yesh Atid", "Machar"), ("Likud", "Maoz"), ("Awoda", "HaPoalim"), ("Hatnua", "HaDerech"), ("Hadash", "Chashal"),
           ("Ra'am", "Shura"), ("Balad", "Watan"), ("Ta'al", "Nida"), ("Kulanu", "Kol Echad"), ("Tkuma", "Hitchadshut"), ("Shas", "Keter Sfarad"), ("UTJ", "Brit HaTorah"),
           ("Meretz", "Oz"), ("Otzma", "Magen Yehudi"), ("Yachad", "Nachalat Avot"), ("Zehut", "Ribonut")]
+TEXTE = json.load(open("/home/claude/kt_design/texte.json", encoding="utf-8"))
 # Nachnamen allein, wo nur der Nachname steht
 NACH = {}
 for echt, fikt in pol.items():
@@ -20,5 +22,7 @@ for f in glob.glob(f"{P}/*.dc.html"):
         a = re.sub(r'(?<![A-Za-z])' + echt + r'(?![A-Za-z])', NACH[echt], a)
     a = re.sub(r'(\d) %', '\\1\u00a0%', a)
     a = re.sub(r'(\d)\. (Januar|März|November|Oktober|Juni|Mai)(?![a-z])', '\\1.\u00a0\\2', a)
+    a = re.sub(r">([^<>]+)<", lambda m: ">" + m[1].replace(m[1].strip(), TEXTE[m[1].strip()]) + "<" if m[1].strip() in TEXTE else m[0], a)
+    a = setze(a, os.path.basename(f)[:-8])
     open(f, "w", encoding="utf-8").write(a)
 print("umbenannt")

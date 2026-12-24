@@ -32,7 +32,7 @@
 <label class="field">Anteil<select><option>pragmatisch</option><option>prinzipientreu</option><option>kompromisslos</option></select></label></div>
 <div class="grid2" style="gap:12px"><label class="field">Heimatregion<select><option>Tel Aviv-Jaffa</option><option>Haifa</option><option>Be'er Scheva</option></select></label>
 <label class="field">Typ<select><option>Überzeugter</option><option>Loyalist</option><option>Karrierist</option><option>Egoist</option><option>Volkstribun</option><option>Strippenzieher</option></select></label></div>
-<div class="field">Bekanntheit, zugleich die Schwierigkeit<div class="row"><button class="btn ghost" type="button">30 schwer</button><button class="btn" type="button">50 mittel</button><button class="btn ghost" type="button">70 leicht</button></div></div>
+<div class="field">Bekanntheit, je niedriger, desto schwerer<div class="row"><button class="btn ghost" type="button">30 schwer</button><button class="btn" type="button">50 mittel</button><button class="btn ghost" type="button">70 leicht</button></div></div>
 </section>
 </div>
 <section class="card"><h2>Position und Stufen der Achsen</h2>
@@ -40,14 +40,14 @@
 <div><b>Kernachse, 1 bis 2 je Partei</b><br>Zugeständnisse sind sehr teuer, hier scheitern Verhandlungen am ehesten. Zählt dreifach für die Beziehung zu anderen Parteien</div>
 <div><b>Nebenachse</b><br>Zugeständnis nur gegen Ausgleich, etwa ein Ressort oder ein Kerninteresse. Zählt doppelt</div>
 <div><b>Randachse</b><br>Tauschware, hier gibt die Partei fast umsonst nach. Zählt einfach</div></div>
-<span>Die Stufen bleiben ab der Gründung fest. Die Position kann sich im Spiel über die Haltungen verschieben.</span>
+<span>Die Stufen bleiben ab der Gründung fest. Die Position verschiebt sich, wenn du deine Haltung zu Gesetzen änderst.</span>
 <div style="display:grid;grid-template-columns:160px minmax(0,1fr) 150px;gap:14px;align-items:center">
 <b>Wirtschaft</b>
 <div><input type="range" min="-100" max="100" value="20" aria-label="Wirtschaft" style="width:100%;accent-color:#0038B8"><div class="row muted" style="justify-content:space-between"><span>Sozialstaat</span><b>+20, Markt mit Sicherheitsnetz</b><span>freier Markt</span></div></div>
 <select aria-label="Stufe Wirtschaft" style="min-height:44px;border:1px solid #C5D0E4;border-radius:8px;padding:0 10px;font:inherit;background:#fff"><option>Kernachse</option><option selected>Nebenachse</option><option>Randachse</option></select></div>
 <div style="display:grid;grid-template-columns:160px minmax(0,1fr) 150px;gap:14px;align-items:center">
 <b>Religion und Staat</b>
-<div><input type="range" min="-100" max="100" value="-60" aria-label="Religion und Staat" style="width:100%;accent-color:#0038B8"><div class="row muted" style="justify-content:space-between"><span>säkular</span><b>-60, Zivilehe für alle, Verkehr am Schabbat</b><span>religiös</span></div></div>
+<div><input type="range" min="-100" max="100" value="-60" aria-label="Religion und Staat" style="width:100%;accent-color:#0038B8"><div class="row muted" style="justify-content:space-between"><span>säkular</span><b>-60, Zivilehe für alle, Busse am Schabbat</b><span>religiös</span></div></div>
 <select aria-label="Stufe Religion und Staat" style="min-height:44px;border:1px solid #C5D0E4;border-radius:8px;padding:0 10px;font:inherit;background:#fff"><option selected>Kernachse</option><option>Nebenachse</option><option>Randachse</option></select></div>
 <div style="display:grid;grid-template-columns:160px minmax(0,1fr) 150px;gap:14px;align-items:center">
 <b>Sicherheit und Konflikt</b>

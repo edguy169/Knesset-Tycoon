@@ -74,7 +74,7 @@ profil = f'''<div class="head"><div><h1>Yair Lapid</h1><p>{pp("Yesh Atid")}, Vor
 anw = [("Eyal Mizrahi", "parteilos", "Karrierist", "gruen", "beste Wahl für ihn"), ("Ronit Ben-Ami", "parteilos", "Überzeugter", "gruen", "beste Wahl für sie"),
        ("Erel Margalit", "Awoda", "Egoist", "gelb", "käme, ginge aber lieber woandershin"), ("Noam Harel", "parteilos", "Karrierist", "gelb", "käme, ginge aber lieber woandershin"),
        ("Yaakov Litzman", "UTJ", "Loyalist", "rot", "kommt nicht")]
-az = "".join(f'<tr><td><a href="Profil.dc.html">{n}</a></td><td>{pp(pa) if pa!="parteilos" else "parteilos"}</td><td>{t}</td><td>{chip(f, x)}</td><td><div class="row"><button class="btn{" off" if f=="rot" else ""}" type="button">Angebot machen</button></div></td></tr>' for n, pa, t, f, x in anw)
+az = "".join(f'<tr><td><a href="Profil.dc.html">{n}</a></td><td>{pp(pa) if pa!="parteilos" else "parteilos"}</td><td>{t}</td><td>{chip(f, x)}</td><td><div class="row"><button class="btn{" off" if f=="rot" else ""}" type="button" style="white-space:nowrap">Angebot machen</button></div></td></tr>' for n, pa, t, f, x in anw)
 anwerben = f'''<div class="head"><div><h1>Anwerben</h1></div></div>
 <div class="grid3">
 <section class="card" style="grid-column:span 2"><h2>Politiker anderer Parteien und Parteilose</h2><div class="scroll"><table class="tbl"><thead><tr><th scope="col">Name</th><th scope="col">jetzt</th><th scope="col">Typ</th><th scope="col">Aussicht</th><th scope="col"></th></tr></thead><tbody>{az}</tbody></table></div></section>
