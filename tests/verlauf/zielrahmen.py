@@ -141,8 +141,19 @@ def _md(v):
 def _f(y): return "-" if y is None else (f"{y:.1f}".rstrip("0").rstrip(".") if isinstance(y, float) else str(y))
 
 
+def absurde_laeufe(R, LAUF):
+    """Läufe mit einem absurden Fall nach den Prüfpunkten in auswertung.py. Nimmt denselben Abschnitt des Quelltexts, damit beide Werkzeuge
+    immer dasselbe zählen (Folgeauftrag zu Zwischenbericht v66, vorher zählte der Aufruf einzeln immer 0)"""
+    q = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "auswertung.py"), encoding="utf-8").read()
+    von, bis = "# Folgeauftrag zu v36, Punkt 8. Prüfung auf Fälle", 'print("Prüfung auf Absurdes'
+    if q.count(von) != 1 or q.count(bis) != 1: raise RuntimeError("Abschnitt Prüfung auf Absurdes in auswertung.py nicht gefunden")
+    raum = {"R": R, "LAUF": LAUF, "_co": collections, "json": json, "re": re}
+    exec(compile(q[q.index(von):q.index(bis)], "auswertung.py, Prüfung auf Absurdes", "exec"), raum)
+    return {x[0] for v in raum["_fall"].values() for x in v}
+
+
 def ausgabe(R, LAUF, absurd=None, zeilen=True):
-    absurd = set(absurd or ())
+    absurd = absurde_laeufe(R, LAUF) if absurd is None else set(absurd)
     X = [werte(r) for r in R]
     for lauf, x in zip(LAUF, X): x["Absurdes"] = lauf in absurd
     n = len(R)

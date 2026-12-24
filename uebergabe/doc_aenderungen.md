@@ -4617,3 +4617,9 @@ Abschnitt Groll, Zeile „Koalition mit einer Partei, die für sein Milieu verha
 Warum (Pascal). Für einen Wähler ist eine andere Partei zu wählen nur ein Kreuz an anderer Stelle. Ein Politiker, der die Partei wechselt, gibt sein Standing auf und fängt von vorne an, das ist eine viel höhere persönliche Hürde. Die Messung dazu steht in 414 (Barkat verlässt den Likud sonst im März 2015 in 49 von 72 Läufen).
 
 Code. kern/politiker.py (koalition_groll), schon in a28ad97. Der Schalter KT_AN=verhasst_groll bleibt nur zum Messen.
+
+## Eichung abgeschlossen, Strich auf G13 (Entscheidung von Pascal vom 24. Dezember 2026, nach dem Großlauf G13)
+
+Die Eichung ist erstmal abgeschlossen. Die Parteien im Spiel sind ohnehin fiktiv, jetzt wird das Spiel fertig gebaut, Verbesserungen kommen später. Auch neue absurde Fälle sind kein Blocker mehr, sie stehen in uebergabe/bekannte_abweichungen.md. Spielstand des Strichs ist fable 9f9f2ee (Spielcode wie a28ad97, G13).
+
+Auswertung, kein Eingriff ins Spiel. zielrahmen.py zählte beim Aufruf einzeln Absurdes immer 0, weil nur auswertung.py die Läufe übergab. Jetzt nimmt es denselben Abschnitt der Prüfpunkte aus auswertung.py. G13 1 Lauf (40), G12 0, G11 2.
