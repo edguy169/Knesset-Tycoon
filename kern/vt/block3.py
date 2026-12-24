@@ -776,8 +776,10 @@ def _au(x, neu, L, M):
     a = ausloeser(x, [y for y in neu if y != x])
     if a or not RETTUNG: return a
     return _rettung(x, M if x in L else L)
+MENSCH = [None]   # Verhandlungen der Spieler, gesetzt von kern/listenereignis.py, ohne Spieler None
 def ereignis(seed, log=False):
-    rnd = random.Random(seed)
+    rnd = random.Random(seed); MN = MENSCH[0]
+    def mensch(x): return MN is not None and MN.ist(x)
     if _SPUR_YA: SPUR_GY.append(("start", [x for x in _GY if x in P], {x: _rd(V[x]) for x in _GY if x in P}))
     verdeckt = {}
     def hv(a, b):
@@ -853,7 +855,7 @@ def ereignis(seed, log=False):
             # Partei sagte nein, sobald ihre Summe mit dem alten Schlüssel unter 0 lag, bevor sie wie jedes Mitglied die fehlenden Plätze
             # verlangen konnte (285 nimmt niemanden aus). Jetzt verlangt sie zuerst, nein erst, wenn die Plätze die Lücke nicht schließen.
             # Vorbild Blau-Weiß 2019 bis 2020, Yesh Atid lag in Umfragen vor Gantz, die Liste blieb
-            if w[kopf_a] + hv(kopf_a, kopf_a) < 0 and not (KOPF_FORDERT and key is not None and KOPF_ERST): nein.append(kopf_a)
+            if not mensch(kopf_a) and w[kopf_a] + hv(kopf_a, kopf_a) < 0 and not (KOPF_FORDERT and key is not None and KOPF_ERST): nein.append(kopf_a)
             # Vorschlag zu Punkt 1 (Folgeauftrag zu v58, Frage FDL, Schalter KT_AN=verzicht_angebot). Doc Antreten oder verzichten,
             # „Liegt eine Partei klar unter der Hürde und macht ihr ein Partner aus dem eigenen Lager beim Ereignis Listen ein Angebot,
             # darf sie verzichten“. Der Code prüfte den Verzicht nur für Parteien, die nach den Runden allein stehen. Jetzt vergleicht
@@ -865,7 +867,7 @@ def ereignis(seed, log=False):
             if VERZICHT_ANGEBOT and not nein and pfall(listenstimmen(L)[0]) >= 0.5:   # nur wenn auch die alte Liste wahrscheinlich scheitert (S)
                 for x in sorted(L, key=lambda y: V[y]):
                     if x == kopf_a and len(L) > 2: continue
-                    if pfall(V[x], x) < 0.8: continue
+                    if pfall(V[x], x) < 0.8 or mensch(x): continue
                     vz = [20 * (chance_reg((q, x)) if BLOCKCHANCE else pregier((q, x))) + 10 - 20 * (1 - pfall(V[x], x))
                           for q in P if q not in L and LAGER.get((q, x)) and BW.get((q, x), 0) >= 0 and pfall(V[q], q) < 0.2]
                     if vz and max(vz) > w[x] + hv(kopf_a, x):
@@ -877,23 +879,29 @@ def ereignis(seed, log=False):
             # Vorschlag zu Entscheidung 8 (FU, Folgeauftrag zu v33, KT_AN=kopf_fordert). Das Doc sagt „jedes Mitglied“ und „wer“, der Code
             # nahm die stärkste Partei aus. Steht sie nach dem alten Schlüssel unter ihrer Umfrage, verlangt auch sie die Plätze
             # (Vorbild Ta'al 2019, Tibi mit der Umfrage in der Hand). Geber wie bei allen anderen, nie sie selbst
-            _mit_kopf = KOPF_FORDERT and key is not None
+            _mit_kopf = KOPF_FORDERT and key is not None or mensch(kopf_a)
             for x in sorted((y for y in L if y != kopf_a or _mit_kopf), key=lambda y: -(eig_[y] / te_ - (key[y] if key else eig_[y] / te_))):
                 if nein: break
+                if mensch(x):
+                    n_ = MN.alte_liste(x, L, key, eig_, erw, fr)
+                    if n_ is None: nein.append(x); break
+                    if not n_: continue
                 schw = 5 if CH[x]["typ"] == "Strippenzieher" else 0
                 v_ = w[x] + hv(kopf_a, x)
                 fehlt = int(erw * (eig_[x] / te_ - key[x]) + 0.5) if key else 0
-                n_ = max(fehlt, int(math.ceil((schw - v_) / (5 * tg(x, 1)))) if v_ < schw else 0)
+                if not mensch(x): n_ = max(fehlt, int(math.ceil((schw - v_) / (5 * tg(x, 1)))) if v_ < schw else 0)
                 if _DBG_LISTE and any(q in _DBG_LISTE for q in L): print("DBG-LISTE", "+".join(L), x, "Wert", round(w[x], 1), "mit Zufall", round(v_, 1), "fehlt", fehlt, "Plätze", n_, "Schlüssel", key and round(key[x], 3), "Umfrage", round(eig_[x] / te_, 3), flush=True)
                 if n_ <= 0: continue
                 geber = sorted((y for y in L if y != x and key and key[y] > eig_[y] / te_), key=lambda y: -(key[y] - eig_[y] / te_)) or ([kopf_a] if x != kopf_a else [])
                 plan = {}; rest = n_
                 for y in geber:
                     kann = int(max(0.0, w[y] + (hv(kopf_a, y) if y != kopf_a else 0)) / (5 * tg(y, 1)))
+                    if mensch(y): kann = rest if MN.plaetze_geben(y, x, L, rest) else 0
                     if key: kann = min(kann, int(erw * key[y]))
                     g_ = min(rest, kann)
                     if g_ > 0: plan[y] = g_; rest -= g_
                     if rest == 0: break
+                if rest > 0 and mensch(x) and MN.alte_liste(x, L, key, eig_, erw, fr, abgelehnt=n_) is not None: continue
                 if rest > 0:
                     if _DBG_LISTE and any(q in _DBG_LISTE for q in L): print("DBG-LISTE", "+".join(L), x, "geht, es fehlen", rest, "Plätze, Geber", {y: round(w[y], 1) for y in geber}, flush=True)
                     nein.append(x); break
@@ -922,6 +930,7 @@ def ereignis(seed, log=False):
         for L in [L for L in listen if len(L) > 1]:
             kopf_v = max(L, key=lambda y: V[y]); fr_v = form.get(tuple(sorted(L)), True)
             for x in sorted(L, key=lambda y: V[y]):
+                if mensch(x): continue
                 e, q = verzicht_wert(x, L)
                 if e is None: continue
                 wl = summe(x, tuple(L), fr_v, None) + hv(kopf_v, x)
@@ -937,6 +946,7 @@ def ereignis(seed, log=False):
         angebote = []
         for L in listen:
             kopf = max(L, key=lambda x: V[x]); best = None
+            if any(mensch(x) for x in L): continue   # der Spieler bietet selbst (MN.runde)
             for M in listen:
                 if M is L: continue
                 neu = tuple(L + M)
@@ -945,6 +955,14 @@ def ereignis(seed, log=False):
                     if _sp: SPUR_GY.append(("versucht", runde, "+".join(L), "+".join(M)))
                     continue
                 if _DBG_LISTE and any(q in _DBG_LISTE for q in neu) and not all(_au(x, neu, L, M) for x in neu): print("DBG-NEU", runde, "+".join(L), "bietet", "+".join(M), "ohne Auslöser", [x for x in neu if not _au(x, neu, L, M)], flush=True)
+                if MN and any(mensch(x) for x in M):   # Angebot an einen Spieler, einen eigenen Auslöser braucht nur der Bieter
+                    if not all(_au(x, neu, L, M) for x in neu if not mensch(x)): continue
+                    for fr in (True, False):
+                        w_c = {x: summe(x, neu, fr, None) for x in neu if not mensch(x)}
+                        own = min(w_c[x] for x in L)
+                        if own <= 0 or any(w_c[x] < -15 for x in w_c): continue
+                        if best is None or own * 0.5 > best[0]: best = (own * 0.5, M, fr, w_c, kopf, w_c)   # wie wahrscheinlich ein Spieler ja sagt, weiß der Computer nicht, er rechnet mit der Hälfte (Vorschlag, S)
+                    continue
                 if not any(_au(x, neu, L, M) for x in neu): continue
                 if _sp and not all(_au(x, neu, L, M) for x in neu): SPUR_GY.append(("ohne_ausloeser", runde, "+".join(L), "+".join(M), [x for x in neu if not _au(x, neu, L, M)]))
                 if not all(_au(x, neu, L, M) for x in neu): continue   # v337 (61) jede Partei braucht einen eigenen Grund
@@ -964,6 +982,10 @@ def ereignis(seed, log=False):
             if _SPUR_YA and any(x in _GY for x in L): SPUR_GY.append(("angebot", runde, "+".join(L), "+".join(best[1]) if best else None))
         # Antworten, mit einem Gegenangebot um einen Platz, dann nimmt jeder das beste Angebot an ihn
         annahme = []
+        if MN:
+            an_mich = [a for a in angebote if any(mensch(x) for x in a[1])]; angebote = [a for a in angebote if not any(mensch(x) for x in a[1])]
+            for a in an_mich: versucht.add(tuple(sorted(a[0] + a[1])))
+            annahme += MN.runde(runde, listen, an_mich, hv, versucht)
         for L, M, fr, werte, kopf, voll in angebote:
             neu = tuple(L + M); versucht.add(tuple(sorted(neu)))
             antw = {}; wert_m = []
@@ -1055,12 +1077,12 @@ def ereignis(seed, log=False):
             gebote = []
             for v, L, M_, fr in lst:
                 kopf_b = max(L, key=lambda y: V[y])
-                rest = max(0.0, min(summe(y, tuple(L + M_), fr, None) for y in L))
+                rest = max(0.0, min(summe(y, tuple(L + M_), fr, None) for y in L)) if not any(mensch(y) for y in L) else 0.0   # ein Spieler bessert selbst nach
                 gebote.append((v + rest * tg(xm, 1) / max(0.1, tg(kopf_b, 1)), v, L, M_, fr))
             gebote.sort(key=lambda g: -g[0])
             (g1, v1, L1, M1, fr1), (g2, v2, L2, M2, fr2) = gebote[0], gebote[1]
             drei = tuple(L1 + L2 + M1)
-            if len(drei) <= 4 and not (ALTE_LISTE_EINMAL and tuple(sorted(drei)) in versucht) and all(summe(y, drei, fr1, None) >= 0 for y in drei):
+            if not any(mensch(y) for y in drei) and len(drei) <= 4 and not (ALTE_LISTE_EINMAL and tuple(sorted(drei)) in versucht) and all(summe(y, drei, fr1, None) >= 0 for y in drei):
                 zu_dritt.append((L1, L2, M1, fr1)); continue
             preis = max(0.0, g2 - v1)
             n_pl = int(round(preis / (5 * tg(xm, 1)))) if preis > 0 else 0
@@ -1079,6 +1101,7 @@ def ereignis(seed, log=False):
             if id(L) in vergeben or id(M) in vergeben or L not in listen or M not in listen: continue
             vergeben |= {id(L), id(M)}
             listen.remove(L); listen.remove(M); neu = L + M; listen.append(neu); form[tuple(sorted(neu))] = fr
+            if MN: MN.steht(neu)
             if log: print("   steht", "+".join(neu))
             if _SPUR_YA and any(x in _GY for x in neu): SPUR_GY.append(("steht", runde, "+".join(neu)))
         # 393 (Entscheidung Pascal, Nachtrag 2 zu Folgeauftrag zu v58, Ergänzung zu Antreten oder verzichten, Schalter KT_AN=liste_huerde,
@@ -1092,11 +1115,12 @@ def ereignis(seed, log=False):
         if LISTE_HUERDE:
             for L in [L for L in listen if len(L) > 1]:
                 gs_ = listenstimmen(L)[0]
-                if pfall(gs_) < LISTE_HUERDE_GRENZE: continue
+                if pfall(gs_) < LISTE_HUERDE_GRENZE or any(mensch(x) for x in L): continue
                 listen.remove(L); form.pop(tuple(sorted(L)), None); versucht.add(tuple(sorted(L)))
                 for x in L: listen.append([x])
                 HUERDE_LOG.append((runde, "+".join(sorted(L)), round(float(gs_), 2), round(float(pfall(gs_)), 2)))
                 if _DBG_LISTE and any(q in _DBG_LISTE for q in L): print("DBG-LISTE klar unter der Hürde, Liste löst sich", runde, HUERDE_LOG[-1], flush=True)
+    if MN: MN.fertig(listen, form)
     if VERZICHT_RUNDE: _verzicht_runde(3)   # nach der letzten Runde, wer geht, verzichtet beim Ereignis Listen oder löst sich auf
     return listen, form
 

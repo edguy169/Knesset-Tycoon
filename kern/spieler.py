@@ -104,3 +104,17 @@ def farbe_chance(p):
     return "gruen" if p >= 0.75 else ("gelb" if p >= 0.5 else ("orange" if p >= 0.2 else ("rot" if p > 0 else "schwarz")))
 _FARBE = {"grün": "gruen", "orange": "orange", "rot": "rot", "schwarz": "schwarz", "grau": "gelb"}
 def farbe(name): return _FARBE.get(name, name)
+
+def partei_wechseln(s, alt, neu, bleibt=None):
+    """Nach Fusion oder Anschluss führt der Spieler die neue Partei (Doc Mehrere Spieler). Waren beide Parteien von Spielern geführt, bleibt
+    der mit der Nummer bleibt, der andere fällt weg."""
+    m = getattr(s, "menschen", None) or {}
+    if alt not in m: return
+    if neu in m:
+        if bleibt == m[alt]: m[neu] = m[alt]
+        s.fragen = [f for f in getattr(s, "fragen", []) if f["partei"] != alt]
+    else:
+        m[neu] = m[alt]
+        for f in getattr(s, "fragen", []):
+            if f["partei"] == alt: f["partei"] = neu
+    m.pop(alt); setzen(s)

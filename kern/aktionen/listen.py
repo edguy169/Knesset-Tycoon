@@ -1,0 +1,186 @@
+"""Ereignis Listen und Stimmteilungsabkommen aus der Sicht der Spieler (Doc Verhandlungen zwischen Parteien, Ablauf beim Ereignis Listen).
+Die Rechnung liegt in kern/vt/block3.py (ereignis), dort sitzen Haken, die hier fragen. Das Ereignis läuft in 3 Runden, in jeder sieht der
+Spieler die Angebote an ihn und kann eines annehmen, mehr verlangen oder selbst anbieten."""
+import itertools, sys
+from .. import spieler as SP, listen as LI
+from . import PRUEFER
+B = LI._B
+
+FORMEN = ("mit_fraktion", "ohne_fraktion")
+
+def _ja_grenze(x): return 5 if B.CH[x]["typ"] == "Strippenzieher" else 0
+def _gw(y): return 3 if B.CH[y]["typ"] == "Egoist" else B.tg(y, 1)
+
+def zugestaendnis(neu, x, geber, art, fr, n=1):
+    """Was ein Zugeständnis x bringt und den Geber kostet, dieselben Werte wie beim Gegenangebot in block3.ereignis."""
+    V = B.V; ch = B.chance_reg(neu) if B.BLOCKCHANCE else B.pregier(neu)
+    if art == "platz": return 5 * B.tg(x, 1) * n, 5 * B.tg(geber, 1) * n
+    if art == "rot_mp": return 20 * ch * _gw(x), 20 * ch * _gw(geber)
+    rot = 20 * (1 - B.pfall(V[geber], geber)) * _gw(geber)
+    if art == "spitze":
+        if B.SPITZE_AEMTER: return B.spitze_w(x) * (1 - B.pfall(V[x], x)), B.spitze_w(geber) * (1 - B.pfall(V[geber], geber))
+        return B.K('SPITZE', 20) * (1 - B.pfall(V[x], x)) * _gw(x), rot
+    if art == "rot_spitze": return 0.4 * B.K('SPITZE', 20) * (1 - B.pfall(V[x], x)) * _gw(x), 0.4 * rot
+    if art == "zusage": return 10 * ch * B.tg(x, 1), 10 * ch * B.tg(geber, 1)
+    return 0.0, 0.0
+ARTEN = ("platz", "spitze", "rot_mp", "rot_spitze", "zusage")
+
+class Mensch:
+    def __init__(self, s): self.s = s; self.stand = {}; self.zug = {}
+    def ist(self, p): return SP.ist(p)
+
+    # ---- Liste der letzten Wahl ----
+    def alte_liste(self, x, L, key, eig, erw, fr, abgelehnt=0):
+        """Plätze, die der Spieler zusätzlich verlangt, 0 nimmt an, None geht."""
+        te = sum(eig.values()) or 1.0
+        a, par = SP.frage_jetzt(x, "alte_liste", "Listen", {"liste": L, "form": "mit_fraktion" if fr else "ohne_fraktion", "abgelehnt": abgelehnt, "sitze_schluessel": round(erw * (key[x] if key else eig[x] / te)),
+                                "sitze_umfrage": round(erw * eig[x] / te)}, ["annehmen", "ablehnen"] + ([] if abgelehnt else ["gegenangebot"]))
+        return None if a == "ablehnen" else (0 if a == "annehmen" else max(1, int(par.get("plaetze", 1))))
+    def plaetze_geben(self, y, x, L, n):
+        return SP.frage_jetzt(y, "plaetze", "Listen", {"liste": L, "partei": x, "plaetze": n}, ["geben", "ablehnen"])[0] == "geben"
+
+    # ---- eine Runde ----
+    def _werte(self, neu, fr): return {x: B.summe(x, tuple(neu), fr, None) for x in neu if not SP.ist(x)}
+    def _aussicht(self, L, M):
+        """Farbe je Form für ein eigenes Angebot an die Liste M, aus den Summen ihrer Parteien ohne verdeckten Wert."""
+        out = {}
+        for fr, name in ((True, FORMEN[0]), (False, FORMEN[1])):
+            w = self._werte(L + M, fr); out[name] = SP.farbe_summe(min(w.values()) if w else 5.0)
+        return out
+    def runde(self, runde, listen, an_mich, hv, versucht):
+        annahme = []; vergeben = set()
+        for k, p in self.zug.items(): self.stand[p] = {"partner": [x for x in k if x != p], "ergebnis": "ueberboten"}   # ein anderer hat mehr geboten
+        self.zug.clear()
+        for p in sorted((p for p in SP.alle() if any(p in L for L in listen)), key=SP.nummer):
+            L = next(L for L in listen if p in L)
+            if id(L) in vergeben: continue
+            ange = [a for a in an_mich if a[1] is L and id(a[0]) not in vergeben]
+            for _ in range(8):   # mehrere Schritte in einer Runde, bis er annimmt oder die Runde beendet
+                moegl = [{"liste": M, "farbe": self._aussicht(L, M), "bietet_mit": any(a[0] is not L and a[1] is M for a in an_mich)} for M in listen if M is not L and id(M) not in vergeben and not B.konflikt(L + M)]
+                daten = {"runde": runde + 1, "liste": L, "angebote": [{"id": "+".join(a[0]), "liste": a[0], "form": FORMEN[0 if a[2] else 1], "spitze": max(a[0] + L, key=lambda y: B.V[y]),
+                         "sitze_allein": round(self._sitze(L, L, listen)), "sitze_gemeinsam": round(self._sitze(L, a[0] + L, listen))} for a in ange], "moeglich": moegl, "ergebnis": self.stand.pop(p, None)}
+                a, par = SP.frage_jetzt(p, "listen", "Listen", daten, ["weiter"] + (["annehmen", "gegenangebot", "ablehnen"] if ange else []) + (["anbieten"] if moegl else []))
+                if a == "weiter": break
+                if a == "ablehnen": ange = [x for x in ange if "+".join(x[0]) != par["angebot"]]; continue
+                if a in ("annehmen", "gegenangebot"):
+                    x = next(x for x in ange if "+".join(x[0]) == par["angebot"]); La, _, fr, w, kopf, _v = x; neu = tuple(La + L)
+                    if a == "gegenangebot":
+                        r = self._verlangen(p, neu, La, fr, w, par.get("forderung") or {})
+                        if r is None: self.stand[p] = {"partner": La, "ergebnis": "abgelehnt"}; continue
+                        fr = r
+                    if not self._uebrige(p, L, neu, fr): self.stand[p] = {"partner": La, "ergebnis": "eigene_liste_dagegen"}; continue
+                    annahme.append((1e6 - runde, La, L, fr)); vergeben |= {id(L), id(La)}; break
+                # eigenes Angebot, der Partner antwortet sofort
+                M = next(M for M in listen if "+".join(M) == par["ziel"]); neu = tuple(L + M); fr = par.get("form", FORMEN[0]) == FORMEN[0]
+                if not self._uebrige(p, L, neu, fr): self.stand[p] = {"partner": M, "ergebnis": "eigene_liste_dagegen"}; continue
+                erg, wert = self._antwort(p, L, M, neu, fr, par, hv, runde)
+                konk = [x for x in an_mich if x[1] is M and x[0] is not L]
+                self.stand[p] = {"partner": M, "ergebnis": erg, "konkurrenz": bool(konk)}
+                if erg != "angenommen": continue
+                versucht.add(tuple(sorted(neu))); annahme.append((wert, L, M, fr)); vergeben.add(id(L)); self.zug[tuple(sorted(neu))] = p; break
+        return annahme
+    def _sitze(self, wer, L, listen):
+        """Erwartete Sitze der Parteien wer auf der Liste L."""
+        st, _ = B.sitze([M for M in listen if not set(M) & set(L)] + [list(L)]); _, eig = B.listenstimmen(list(L)); t = sum(eig.values()) or 1.0
+        return st.get(tuple(L), 0) * sum(eig.get(x, 0.0) for x in wer) / t
+    def _uebrige(self, p, L, neu, fr):
+        """Computerparteien, die schon mit dem Spieler auf einer Liste stehen, müssen auch zustimmen, andere Spieler ebenso."""
+        for x in L:
+            if x == p: continue
+            if SP.ist(x):
+                if SP.frage_jetzt(x, "liste_erweitern", "Listen", {"liste": L, "neu": neu, "form": FORMEN[0 if fr else 1]}, ["zustimmen", "ablehnen"])[0] == "ablehnen": return False
+            elif B.summe(x, tuple(neu), fr, None) < 0: return False
+        return True
+    def _buchen(self, neu, x, geber, art, n=1):
+        k = tuple(sorted(neu)); B.ZUGESTAENDNIS.setdefault((k, x), []).append((art, geber))
+        if art == "platz": B.PLATZ_EXTRA[(k, x)] = B.PLATZ_EXTRA.get((k, x), 0) + n
+    def _verlangen(self, p, neu, La, fr, w, ford):
+        """Gegenangebot des Spielers. Die Bieter geben nach, solange keiner unter 0 fällt. Gibt die Form zurück oder None."""
+        w = dict(w); kopf = max(La, key=lambda y: B.V[y]); leiter = max(neu, key=lambda y: B.V[y]); geb = []
+        if ford.get("form") in FORMEN and (ford["form"] == FORMEN[0]) != fr:
+            fr = not fr; w = self._werte(neu, fr)
+        for art in ARTEN:
+            n = int(ford.get(art) or 0)
+            if n <= 0: continue
+            geber = leiter if art in ("spitze", "rot_mp", "rot_spitze") else kopf
+            if geber == p or art == "spitze" and geber not in La: continue
+            _, kost = zugestaendnis(neu, p, geber, art, fr, n)
+            if geber in w: w[geber] -= kost
+            geb.append((art, geber, n))
+        if min(w.values()) < 0: return None
+        for art, geber, n in geb: self._buchen(neu, p, geber, art, n)
+        return fr
+    def _antwort(self, p, L, M, neu, fr, par, hv, runde):
+        """Antwort der angefragten Liste, mit dem verdeckten Wert je Paar. Zugeständnisse aus dem Angebot zählen für den, der sie bekommt."""
+        leiter = max(neu, key=lambda y: B.V[y]); empf = par.get("fuer") if par.get("fuer") in M else min((x for x in M), key=lambda y: B.V[y]); gibt = []
+        plus = {x: 0.0 for x in M}
+        for art in ARTEN:
+            n = int(par.get(art) or 0)
+            if n <= 0: continue
+            geber = leiter if art in ("spitze", "rot_mp", "rot_spitze") else p
+            if geber not in L or geber == empf: continue
+            g, _ = zugestaendnis(neu, empf, geber, art, fr, n); plus[empf] += g; gibt.append((art, geber, n))
+        werte = []; knapp = False
+        for x in M:
+            if SP.ist(x):
+                a, _ = SP.frage_jetzt(x, "liste_angebot", "Listen", {"von": p, "liste": neu, "form": FORMEN[0 if fr else 1], "zugestaendnisse": [[a_, n_] for a_, _, n_ in gibt] if x == empf else [], "runde": runde + 1}, ["annehmen", "ablehnen"])
+                if a == "ablehnen": return "abgelehnt", 0.0
+                werte.append(1e5); continue
+            v = B.summe(x, neu, fr, None) + plus[x] + hv(p, x); werte.append(v)
+            if v < -15: return "abgelehnt", 0.0
+            if v < _ja_grenze(x): knapp = True
+        if knapp: return "verlangt_mehr", 0.0
+        for art, geber, n in gibt: self._buchen(neu, empf, geber, art, n)
+        return "angenommen", min(werte)
+    def steht(self, neu): self.zug.pop(tuple(sorted(neu)), None)
+    def fertig(self, listen, form): self.s.listen_verhandelt = {p: next((list(L) for L in listen if p in L), [p]) for p in SP.alle()}
+
+def _p_listen(s, fr, a, par):
+    d = fr["daten"]
+    if a in ("annehmen", "gegenangebot", "ablehnen") and par.get("angebot") not in [x["id"] for x in d["angebote"]]: return "angebot_unbekannt"
+    if a == "gegenangebot" and not any((par.get("forderung") or {}).get(k) for k in ARTEN + ("form",)): return "forderung_fehlt"
+    if a == "anbieten":
+        if par.get("ziel") not in ["+".join(x["liste"]) for x in d["moeglich"]]: return "ziel_unbekannt"
+        if par.get("form", FORMEN[0]) not in FORMEN: return "form_ungueltig"
+    try:
+        if any(not 0 <= int((par.get("forderung") or par).get(k) or 0) <= 20 for k in ARTEN): return "zugestaendnis_ungueltig"
+    except (TypeError, ValueError): return "zugestaendnis_ungueltig"
+def _p_alte(s, fr, a, par): return "plaetze_ungueltig" if a == "gegenangebot" and not (isinstance(par.get("plaetze"), int) and 1 <= par["plaetze"] <= 20) else None
+PRUEFER.update(listen=_p_listen, alte_liste=_p_alte)
+
+# ---- Stimmteilung ----
+def stimmteilung(s, B_, listen, namen):
+    """Erst wählen die Spieler, dann verteilen sich die übrigen wie immer. Ein Computer nimmt an, wenn beide Seiten einander mögen und er kein
+    Abkommen hat, das ihm lieber ist (Doc Wie der Computer plant, Stimmteilungsabkommen)."""
+    V = B.V; nm = {tuple(ps): n for n, ps in namen.items()}
+    def bwl(X, Y): return sum(V[a] * V[b] * B.BW[(a, b)] for a in X for b in Y) / (sum(V[a] for a in X) * sum(V[b] for b in Y))
+    def alle(X, Y): return all(sum(V[b] * B.BW[(a, b)] for b in Y) / sum(V[b] for b in Y) > 0 for a in X if not SP.ist(a))
+    fest = []; belegt = set()
+    for p in sorted(SP.alle(), key=SP.nummer):
+        L = next((ps for ps in listen if p in ps), None)
+        if L is None or tuple(L) in belegt or p != max((x for x in L if SP.ist(x)), key=lambda x: V[x]): continue
+        rest = [ps for ps in listen if not any(SP.ist(x) for x in ps) and tuple(ps) not in belegt]
+        paar = {}
+        for X, Y in B.stimmteilung(rest): paar[X] = Y; paar[Y] = X
+        opt = []; farben = {}
+        for M in listen:
+            k = tuple(M)
+            if M is L or k in belegt: continue
+            if any(SP.ist(x) for x in M): farben[nm[k]] = "gelb"
+            else:
+                eher = B.pfall(B.listenstimmen(M)[0]) < 0.5; v = bwl(M, L)
+                gebunden = k in paar and min(bwl(M, paar[k]), bwl(paar[k], M)) >= v
+                farben[nm[k]] = "gruen" if eher and v > 0 and alle(M, L) and not gebunden else ("orange" if gebunden and v > 0 else "rot")
+            opt.append(M)
+        a, par = SP.frage_jetzt(p, "stimmteilung", "Stimmteilung", {"liste": nm[tuple(L)], "partner": [{"liste": n, "farbe": f} for n, f in farben.items()]}, ["abschliessen", "keins"])
+        if a == "keins": belegt.add(tuple(L)); continue
+        M = next(M for M in opt if nm[tuple(M)] == par["liste"]); ja = farben[par["liste"]] == "gruen"
+        ms = [x for x in M if SP.ist(x)]
+        if ms: ja = SP.frage_jetzt(max(ms, key=lambda x: V[x]), "stimmteilung_angebot", "Stimmteilung", {"von": nm[tuple(L)]}, ["annehmen", "ablehnen"])[0] == "annehmen"
+        belegt.add(tuple(L))
+        if ja: fest.append((tuple(L), tuple(M))); belegt.add(tuple(M))
+        else: s.melde(f"{nm[tuple(M)]} lehnt ein Stimmteilungsabkommen mit {nm[tuple(L)]} ab")
+    return fest + B.stimmteilung([ps for ps in listen if tuple(ps) not in belegt])
+def _p_stimm(s, fr, a, par):
+    if a == "abschliessen" and next((x["farbe"] for x in fr["daten"]["partner"] if x["liste"] == par.get("liste")), None) in (None, "rot", "orange"): return "partner_will_nicht"
+PRUEFER["stimmteilung"] = _p_stimm

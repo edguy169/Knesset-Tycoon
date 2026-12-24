@@ -196,6 +196,7 @@ def rote_linie(combo):
             if "--ki_linie" in sys.argv and ki_verletzt(a, b): return True
     return False
 
+MENSCH = [None]   # Verhandlungen der Spieler, gesetzt von kern/regierung.py, ohne Spieler None
 NICHT = set()   # Kombinationen, in die ein Beteiligter nicht eintritt, weil er sie gleich wieder sprengen würde (spiel._regierung_bilden)
 MAX_UEBER = int(next((a.split("=")[1] for a in sys.argv if a.startswith("--ueber=")), 1))
 def kombis(kopf):
@@ -987,6 +988,8 @@ def zugestehen(kopf, c, f, benannt, anzahl, gesetz, halter):
     # bringt. Für einen Kandidaten auf das Amt ist das die Rotation (Gantz 2020, Bennett 2021)
     _moeglich = []
     _boden = _alt_wert(kopf, c) if GEGEN_ALT else 0.0   # Frage DU
+    _spk = MENSCH[0] is not None and MENSCH[0].fuehrt(kopf)   # verhandelt ein Spieler, entscheidet er selbst, was er gibt
+    if _spk: _boden = float("-inf")
     for art in ("ressort", "gesetz", "gewicht", "rotation", "rotation_zuerst"):
         nb, nan, nges = dict(benannt), dict(anzahl), gesetz
         # v338 (Abweichung 56, Doc Rotation und Pokern) die Rotation ist Gegenangebot und Pokerziel machtbewusster Chefs (Karrierist,
@@ -1027,7 +1030,7 @@ def zugestehen(kopf, c, f, benannt, anzahl, gesetz, halter):
         # Folgeauftrag zu v21, Punkt 4 (BE), Prüfung Schritt 2 c, nur mit KT_AN=kopf_mp und KT_AN=kopf_grenze. Der Kopf gibt in der
         # Verhandlung kein Ressort mehr ab, wenn das Gewicht seiner Ressorts plus 4 für das Amt dadurch mehr als 1 unter seinem
         # Anspruch läge. Vorher zählte das Nachgeben nur die Zahl, der Likud behielt in der großen Koalition ein einziges Ressort
-        if KOPFG is not None and KOPF_GRENZE and art in ("ressort", "gewicht"):
+        if KOPFG is not None and KOPF_GRENZE and not _spk and art in ("ressort", "gewicht"):
             _gk = sum(GEWICHT.get(r_, 1) for r_, h_ in nh.items() if h_ == kopf) + KOPFG
             if _gk < SITZE[kopf] / max(1, sum(SITZE[x] for x in c)) * TOPF - 1.0: continue
         if "--umverteilen" in sys.argv and art != "gesetz" and nan[kopf] < anzahl[kopf]:
@@ -1085,6 +1088,7 @@ def formation(seed, log=False):
     rnd = random.Random(seed); POKER_FORMATION.clear()
     if _MARKS is None: _MARKS = sondierung()
     marks = _MARKS
+    if MENSCH[0]: MENSCH[0].marken(marks)
     # Empfehlungen
     empf = {}
     plan = {}
@@ -1117,6 +1121,7 @@ def formation(seed, log=False):
             if f in m and m[f][0] and moeglich:
                 if best is None or m[f][1] > best[0]: best = (m[f][1], c[0])
         empf[f] = best[1] if best else None
+    if MENSCH[0]: MENSCH[0].empfehlungen(empf, plan)
     zaehl = Counter()
     # v338 (Abweichung 35, Doc Empfehlung) Parteien einer gemeinsamen Liste empfehlen jede für sich, mit ihren eigenen Summen. Empfehlen
     # sie verschieden, +15 Groll gegen den Partner, +30, wenn der Partner einen Kandidaten mit Beziehungswert unter 0 empfiehlt
@@ -1125,6 +1130,7 @@ def formation(seed, log=False):
         mitgl = [p for p in MITGLIEDER.get(f, [HAUPT[f]]) if MITGLIED_SITZE.get(p)]
         if f in KANDIDAT or len(mitgl) < 2 or "--plan" not in sys.argv: continue
         for p in mitgl:
+            if MENSCH[0] and MENSCH[0].ist(p): empf_mitgl[p] = MENSCH[0].empfehlung(p, plan); continue
             with als_mitglied(f, p):
                 drin = []
                 for k, c in plan.items():
@@ -1151,7 +1157,7 @@ def formation(seed, log=False):
     # v338 (Abweichung 14, Doc Kandidaten) kommt keiner der beiden auf 61 Empfehlungen, empfiehlt ein Egoist sich selbst und wird
     # dritter Kandidat (Phase 3). Ü der größte Egoist außerhalb der Kandidaten, seine Optionen werden wie in der Sondierung markiert
     if len(KANDIDAT) == 2 and max([zaehl[k] for k in KANDIDAT] or [0]) < 61:
-        ego = [f for f in F if SITZE.get(f, 0) > 0 and f not in KANDIDAT and CH[f]["typ"] == "Egoist"]
+        ego = [f for f in F if SITZE.get(f, 0) > 0 and f not in KANDIDAT and (MENSCH[0].selbst(f) if MENSCH[0] and MENSCH[0].fuehrt(f) else CH[f]["typ"] == "Egoist")]
         if ego:
             e = max(ego, key=lambda f: SITZE[f])
             for c in kombis(e):
@@ -1159,6 +1165,7 @@ def formation(seed, log=False):
                 ang = standardangebot(e, c, mit_gesetz=False); rl = rote_linie(c)
                 marks[c] = {f: ((lambda sv: (sv >= grenze(f) and not rl, round(sv, 1)))(summe(f, e, c, ang["halter"], None)[0])) for f in c}
             empf[e] = e; zaehl[e] += SITZE[e]; ordnung = ordnung + [e]
+            if MENSCH[0]: MENSCH[0].marken(marks)
     # v338 (Lücke 14) Auftrag automatisch ab 61 Empfehlungen oder mehr als 3 Sitzen Vorsprung, sonst entscheidet der Präsident
     if PRAES[0] is not None and len(ordnung) >= 2 and zaehl[ordnung[0]] < 61 and zaehl[ordnung[0]] - zaehl[ordnung[1]] <= 3:
         erst = PRAES[0](ordnung[:2], dict(zaehl)); ordnung = [erst] + [k for k in ordnung if k != erst]
@@ -1168,9 +1175,11 @@ def formation(seed, log=False):
     for kopf, n in versuche:
         for v in range(n):
             nr += 1; LETZTER[0] = nr == gesamt_v   # v338 (Abweichung 171) auch im Hauptweg zählt die Umfrage im letzten Versuch doppelt
+            if MENSCH[0]: MENSCH[0].vor_versuch(nr, kopf, marks, gescheitert)
             opts = [c for c, m in marks.items() if c[0] == kopf and all(x[0] for x in m.values()) and (c not in gescheitert or "--nachbessern" in sys.argv)]
             if not opts: continue
             def hv(f):
+                if MENSCH[0] and MENSCH[0].beteiligt(f): return 0.0   # ein Spieler hat keinen verdeckten Wert, er antwortet selbst
                 if (f, kopf) not in verdeckt:
                     # v338 (Lücke 268) ein Wert je Partner und Verhandler für die ganze Regierungsbildung, auch über erneute
                     # Rechnungen (Egoist als dritter Kandidat, Minderheitsregierung) hinweg
@@ -1180,6 +1189,10 @@ def formation(seed, log=False):
                     else: verdeckt[(f, kopf)] = K('VERDECKT', 0.5) * (rnd.uniform(-10, 10) + rnd.uniform(-10, 10))
                     VERDECKT_NEU[k3] = verdeckt[(f, kopf)]
                 return verdeckt[(f, kopf)]
+            if MENSCH[0] and MENSCH[0].fuehrt(kopf):
+                r_ = MENSCH[0].verhandeln(kopf, nr, v + 1, n, marks, opts, hv)
+                if r_: r_.update(versuch=nr, empf=dict(zaehl), marks=marks); return r_
+                continue
             bewertet = []
             for c in opts:
                 if (kopf, c) not in _ANG: _ANG[(kopf, c)] = standardangebot(kopf, c)
@@ -1214,6 +1227,8 @@ def formation(seed, log=False):
             for runde in range(3):
                 antw = {}
                 for f in c[1:]:
+                    if MENSCH[0] and MENSCH[0].beteiligt(f):
+                        antw[f] = MENSCH[0].antwort(f, kopf, c, (), halter, gesetz, anzahl, runde, nr); continue
                     s = summe(f, kopf, c, halter, gesetz)[0] + hv(f)
                     ja = jag(f)
                     antw[f] = "ja" if s >= ja else ("gegen" if s >= -15 else "nein")
@@ -1263,7 +1278,8 @@ def formation(seed, log=False):
                 if any(a == "nein" for a in antw.values()) or runde == 2: break
                 # Gegenangebote einarbeiten, solange der Verhandler nicht unter 0 fällt
                 for f in [x for x in c[1:] if antw[x] == "gegen"]:
-                    z = zugestehen(kopf, c, f, benannt, anzahl, gesetz, halter)
+                    if MENSCH[0] and MENSCH[0].beteiligt(f): z = MENSCH[0].forderung(f, kopf, c, (), benannt, anzahl, gesetz, halter)
+                    else: z = zugestehen(kopf, c, f, benannt, anzahl, gesetz, halter)
                     if _DBG_FORM: print("DBG-FORM zugestehen", f, "nichts" if not z else "Angebot geändert", flush=True)
                     if z: benannt, anzahl, gesetz, halter = z
             VERSUCHE.append((kopf, tuple(c), "ok" if ok else dict(antw), dict(antw)))   # 326, wirklich verhandelte Optionen (für das Verhindern), dazu die Antworten
@@ -1305,6 +1321,7 @@ def formation_tol(seed, log=False):
     rnd = random.Random(seed); POKER_FORMATION.clear()
     if _MARKS is None: _MARKS = sondierung()
     marks = dict(_MARKS)
+    if MENSCH[0]: MENSCH[0].marken(marks)
     def alle_ok(m): return all(x[0] for x in m.values())
     plan = {}
     for k in KANDIDAT:
@@ -1329,6 +1346,7 @@ def formation_tol(seed, log=False):
             k = lag[0]; o = [x for x in KANDIDAT if x != k][0]
             abst = {"pragmatisch": 20, "prinzipientreu": 40, "kompromisslos": None}[CH[f]["anteil"]]
             if abst is not None and BW[(f, k)] - BW[(f, o)] >= abst: empf[f] = k
+    if MENSCH[0]: MENSCH[0].empfehlungen(empf, plan)
     zaehl = Counter()
     for f, k in empf.items():
         if k: zaehl[k] += SITZE[f]
@@ -1340,6 +1358,7 @@ def formation_tol(seed, log=False):
     verdeckt = {}; aufgedeckt = set(); versucht = set(); fehl = set(); _GESCH[0] = fehl
     nr = 0; protokoll = []
     def hv(f, kopf):
+        if MENSCH[0] and MENSCH[0].beteiligt(f): return 0.0
         if (f, kopf) not in verdeckt:
             # v338 (Lücke 172) in der Nachverhandlung bleibt der verdeckte Wert aus der Regierungsbildung (vom Spiel gesetzt)
             if (f, kopf, CH[f].get("name")) in VERDECKT_FEST: verdeckt[(f, kopf)] = VERDECKT_FEST[(f, kopf, CH[f].get("name"))]
@@ -1355,9 +1374,17 @@ def formation_tol(seed, log=False):
             if "--minderheit_nach_scheitern" in sys.argv and all(c in fehl for c in mehr):
                 if kopf not in _MIN: _MIN[kopf] = minderheit_marks(kopf)
                 for c, m in _MIN[kopf].items(): marks.setdefault(c, m)
+                if MENSCH[0]: MENSCH[0].marken(marks)
+            if MENSCH[0]: MENSCH[0].vor_versuch(nr, kopf, marks, fehl)
             opts = [c for c, m in marks.items() if c[0] == kopf and alle_ok(m)]
             if _DBG_FORM: print("DBG-TOL Versuch", nr, kopf, "Optionen", len(opts), [o_ for o_ in opts if teile(o_)[1]][:6], flush=True)
             if not opts: protokoll.append((nr, kopf, None, "keine Option")); continue
+            if MENSCH[0] and MENSCH[0].fuehrt(kopf):
+                r_ = MENSCH[0].verhandeln(kopf, nr, v + 1, n, marks, opts, lambda f_: hv(f_, kopf))
+                if r_: r_.update(versuch=nr, empf=dict(zaehl), wer=empf, protokoll=protokoll, plan=plan); return r_
+                if "--minderheit_nach_scheitern" in sys.argv and kopf not in _MIN:   # nach einem Fehlschlag kommen die Minderheiten dazu
+                    fehl.update(mehr)
+                continue
             bewertet = []
             for c in opts:
                 P, T = teile(c)
@@ -1391,6 +1418,7 @@ def formation_tol(seed, log=False):
                     if "--minderheit_nach_scheitern" in sys.argv and kopf not in _MIN and all(c_ in fehl for c_ in mehr):
                         _MIN[kopf] = minderheit_marks(kopf)
                         for c_, m_ in _MIN[kopf].items(): marks.setdefault(c_, m_)
+                        if MENSCH[0]: MENSCH[0].marken(marks)
                     continue
                 bewertet = _fr
             wert, own, c, ang = bewertet[0]
@@ -1405,10 +1433,12 @@ def formation_tol(seed, log=False):
             for runde in range(3):
                 antw = {}
                 for f in P[1:]:
+                    if MENSCH[0] and MENSCH[0].beteiligt(f): antw[f] = MENSCH[0].antwort(f, kopf, P, T, halter, gesetz, anzahl, runde, nr); continue
                     s = s_partner(f, kopf, P, T, halter, gesetz) + hv(f, kopf); aufgedeckt.add((f, kopf))
                     ja = 5 if CH[f]["typ"] == "Strippenzieher" else 0
                     antw[f] = "ja" if s >= ja else ("gegen" if s >= -15 else "nein")
                 for t in T:
+                    if MENSCH[0] and MENSCH[0].beteiligt(t): antw["~" + t] = MENSCH[0].tolerieren(t, kopf, P, T, gesetz, runde, nr); continue
                     s = s_tol(t, kopf, P, T, halter, gesetz) + hv(t, kopf); aufgedeckt.add((t, kopf))
                     antw["~" + t] = "ja" if s >= 0 else ("ent" if (s >= -15 and (RESSORT_ALT or ENTH_TRAEGT)) else "nein")   # V b, eine Enthaltung trägt keine Minderheit mehr (S), Vorbild Lieberman Mai 2019. Vorschlag FAO 2 KT_AN=enthaltung_traegt stellt nur die Enthaltung zurück (Doc vor V b, Regierung steht mit mehr Ja als Nein)
                 if _DBG_FORM: print("DBG-TOL", nr, kopf, c, "Runde", runde, {k_: v_ for k_, v_ in antw.items()}, {f_: round(float((s_tol(f_, kopf, P, T, halter, gesetz) if f_ in T else s_partner(f_, kopf, P, T, halter, gesetz)) + hv(f_, kopf)), 1) for f_ in list(P[1:]) + list(T)}, flush=True)
@@ -1419,7 +1449,7 @@ def formation_tol(seed, log=False):
                 # (Ämtergewicht ab 1,5), ohne den die Mehrheit nicht steht, ein Zugeständnis. Der Kopf gibt nach, wenn er danach nicht
                 # unter 0 fällt, sonst bleibt die Antwort ja (Ü vereinfacht ohne Erwartungswert der Alternative)
                 if POKER and runde == 0:
-                    for f in [x for x in P[1:] if antw[x] == "ja" and tg(x, 1) >= 1.5 and ja_s - SITZE[x] <= nein_s]:
+                    for f in [x for x in P[1:] if antw[x] == "ja" and not (MENSCH[0] and MENSCH[0].beteiligt(x)) and tg(x, 1) >= 1.5 and ja_s - SITZE[x] <= nein_s]:
                         z = zugestehen(kopf, P, f, benannt, anzahl, gesetz, halter)
                         if z and summe(kopf, kopf, P, z[3], z[2], tolq=T)[0] >= 0:
                             benannt, anzahl, gesetz, halter = z; POKER_FORMATION.append((kopf, f, ()))
@@ -1428,7 +1458,8 @@ def formation_tol(seed, log=False):
                 if any(antw[f] == "nein" for f in P[1:]) or runde == 2: break
                 geaendert = False
                 for f in [x for x in P[1:] if antw[x] == "gegen"]:
-                    z = zugestehen(kopf, P, f, benannt, anzahl, gesetz, halter)
+                    if MENSCH[0] and MENSCH[0].beteiligt(f): z = MENSCH[0].forderung(f, kopf, P, T, benannt, anzahl, gesetz, halter)
+                    else: z = zugestehen(kopf, P, f, benannt, anzahl, gesetz, halter)
                     if z: benannt, anzahl, gesetz, halter = z; geaendert = True
                 if partner_ok and gesetz is None:
                     for t in sorted(T, key=lambda x: -SITZE[x]):

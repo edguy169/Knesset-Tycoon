@@ -98,11 +98,15 @@ def bilden(seed, s=None):
     _V.MITGLIED_SITZE.clear()
     if s is not None:
         from . import finanzen as _FI; _V.MITGLIED_SITZE.update(_FI.partei_sitze(s))   # v338 (Abweichung 35)
+    from . import spieler as SP
+    if SP.MENSCHEN and s is not None:
+        from .aktionen import bildung as _BI; _V.MENSCH[0] = _BI.Mensch(s)
     try:
         # v338 (Abweichung 13, Doc Sondierung) hat kein Kandidat eine Option mit Mehrheit, stehen die Minderheitsoptionen gleich in der
         # Sondierung, Empfehlungen und Versuche laufen dann über sie (formation_tol mit Toleranz), statt erst nach einem ganzen Lauf
         if "minderheit" not in AUS_REG:
             if _V._MARKS is None: _V._MARKS = _V.sondierung()
+            if _V.MENSCH[0]: _V.MENSCH[0].marken(_V._MARKS)
             if not any(all(x[0] for x in m.values()) for c, m in _V._MARKS.items()):
                 sys.argv = ["vtest.py", "1"] + REGELN + ["--toleranz", "--minderheit_nach_scheitern"]; _V._MARKS = None; _V._ANG.clear()
                 rt = _V.formation_tol(seed)
@@ -127,7 +131,7 @@ def bilden(seed, s=None):
         rt["combo"] = P; rt["tolerierer"] = T; rt.setdefault("marks", {})
         rt["versuch"] = (rt.get("versuch") or 0) + (r.get("versuch") or 0)   # v338 (Abweichung 13) Versuche des ersten Laufs zählen mit
         return rt
-    finally: sys.argv = alt; _V.LETZTER[0] = False; _V._BWC[0] = None   # v338 (Lücke 171)
+    finally: _V.MENSCH[0] = None; sys.argv = alt; _V.LETZTER[0] = False; _V._BWC[0] = None   # v338 (Lücke 171)
 import os as _os
 AUS_REG = set((_os.environ.get("KT_AUS") or "").split(","))
 

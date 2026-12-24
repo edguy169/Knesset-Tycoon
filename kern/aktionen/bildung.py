@@ -1,0 +1,239 @@
+"""Regierungsbildung aus der Sicht der Spieler (Doc Ablauf der Regierungsbildung, Angebote und Antworten, Pokern). Die Rechnung liegt in
+kern/vt/vtest.py (formation, formation_tol), dort sitzen Haken, die hier fragen. Rechnen für den Spieler entfällt, für die Computerparteien
+gelten Summe, verdeckter Wert, Gegenangebot und Pokern unverändert."""
+import sys
+from .. import spieler as SP
+from .. import regierung as RG
+from ..regierung import _V as V
+from . import folge_von, PRUEFER
+A = sys.modules["abgeleitet"]
+
+def _schl(c): return "+".join(c)
+
+class Mensch:
+    """Antworten der Spieler während einer Regierungsbildung. Was an einem Tag schon beantwortet ist, wird nicht noch einmal gefragt, auch
+    wenn die Bildung neu ansetzt (etwa weil ein Partner lieber Neuwahlen will)."""
+    def __init__(self, s):
+        m = getattr(s, "bildung_antworten", None)
+        if not m or m["tag"] != s.datum: m = s.bildung_antworten = {"tag": s.datum, "marken": {}, "empfehlung": {}, "forderung": {}}
+        self.m = m
+    def ist(self, p): return SP.ist(p)
+    def fuehrt(self, f): return SP.fuehrt(f)
+    def beteiligt(self, f): return bool(SP.in_fraktion(f))
+
+    # ---- Sondierung ----
+    def _offen(self, p, marks):
+        """Optionen, in denen die Partei vorkommt und nicht selbst verhandelt."""
+        return [c for c in marks if c[0] != SP.fraktion(p) and any(x.lstrip("~") == SP.fraktion(p) for x in c)]
+    def _fragen(self, p, marks, cs, anlass):
+        f = SP.fraktion(p); alt = self.m["marken"]
+        opt = [{"id": _schl(c), "kopf": c[0], "partner": [x for x in c[1:] if not x.startswith("~")], "tolerierer": [x[1:] for x in c if x.startswith("~")],
+                "sitze": sum(V.SITZE.get(x, 0) for x in c if not x.startswith("~")), "rolle": "tolerieren" if "~" + f in c else "partner",
+                "marke": alt.get((p, c), marks[c]["~" + f if "~" + f in c else f][0]), "andere": {k: bool(x[0]) for k, x in marks[c].items() if k.lstrip("~") != f}} for c in cs]
+        _, par = SP.frage_jetzt(p, "sondierung", "Regierungsbildung", {"optionen": opt, "anlass": anlass}, ["festlegen"])
+        neu = par.get("marken") or {}
+        for o, c in zip(opt, cs): alt[(p, c)] = bool(neu.get(o["id"], o["marke"]))
+    def marken(self, marks, umstellen=None):
+        for p in sorted(SP.alle(), key=SP.nummer):
+            f = SP.fraktion(p)
+            if not V.SITZE.get(f): continue
+            cs = self._offen(p, marks); neu = [c for c in cs if (p, c) not in self.m["marken"]]
+            if neu: self._fragen(p, marks, neu, "sondierung")
+        self._setzen(marks)
+    def _setzen(self, marks):
+        for c, m in marks.items():
+            for k in list(m):
+                f = k.lstrip("~"); ms = SP.in_fraktion(f)
+                if not ms: continue
+                if f == c[0] and SP.fuehrt(f): m[k] = (True, m[k][1]); continue   # als Verhandler wählt er selbst
+                ja = all(self.m["marken"].get((p, c), False) for p in ms if f != c[0])
+                if ja and len(ms) < len(SP.mitglieder(f)): ja = self._uebrige(f, k, c)
+                m[k] = (ja, m[k][1])
+    def _uebrige(self, f, k, c):
+        """In einer gemeinsamen Fraktion rechnen die übrigen Mitglieder für sich."""
+        P, T = V.teile(c); h = V.standardangebot(c[0], P, mit_gesetz=False)["halter"]
+        for p in SP.mitglieder(f):
+            if SP.ist(p) or p not in V.D["CHEFS"]: continue
+            with V.als_mitglied(f, p):
+                x = V.summe(f, c[0], P + (f,), h, None, tol=(f,), tolq=[t for t in T if t != f])[0] if k.startswith("~") else V.summe(f, c[0], P, h, None, tolq=T)[0]
+            if x < V.GRENZE[V.D["CHEFS"][p]["anteil"]]: return False
+        return True
+    def vor_versuch(self, nr, kopf, marks, gescheitert):
+        """Vor jedem weiteren Versuch darf der Spieler umstellen, solange dieser Verhandler noch eine Option mit ihm hat."""
+        if nr > 1:
+            for p in sorted(SP.alle(), key=SP.nummer):
+                if not V.SITZE.get(SP.fraktion(p)): continue
+                cs = [c for c in self._offen(p, marks) if c[0] == kopf and c not in gescheitert]
+                if cs: self._fragen(p, marks, cs, "versuch")
+        self._setzen(marks)
+
+    # ---- Empfehlung ----
+    def empfehlung(self, p, plan):
+        e = self.m["empfehlung"]
+        if p not in e:
+            a, _ = SP.frage_jetzt(p, "empfehlung", "Regierungsbildung", {"kandidaten": list(V.KANDIDAT), "erste_wahl": {k: list(c) for k, c in plan.items()}},
+                                  list(V.KANDIDAT) + (["selbst"] if SP.fuehrt(SP.fraktion(p)) else []) + ["niemand"])
+            e[p] = a
+        return e[p] if e[p] in V.KANDIDAT else None
+    def empfehlungen(self, empf, plan):
+        for f in V.F:
+            p = SP.fuehrt(f)
+            if p and V.SITZE.get(f) and f not in V.KANDIDAT: empf[f] = self.empfehlung(p, plan)
+    def selbst(self, f): return self.m["empfehlung"].get(SP.fuehrt(f)) == "selbst"
+
+    # ---- Partner und Tolerierer ----
+    def antwort(self, f, kopf, P, T, halter, gesetz, anzahl, runde, nr):
+        aus = "ja"
+        if not SP.fuehrt(f):   # das größere Mitglied der Fraktion ist ein Computer, es rechnet, der Spieler kann ablehnen
+            x = V.summe(f, kopf, P, halter, gesetz, tolq=T)[0]; aus = "ja" if x >= 0 else ("gegen" if x >= -15 else "nein")
+            if aus == "nein": return aus
+        for p in SP.in_fraktion(f):
+            a, par = SP.frage_jetzt(p, "angebot", "Koalition", {"kopf": kopf, "koalition": P, "tolerierer": T, "ressorts": [r for r, h in halter.items() if h == f], "gesetz": gesetz,
+                                    "rotation": halter.get("_rot"), "verteilung": {r: h for r, h in halter.items() if r != "_rot"}, "runde": runde + 1, "versuch": nr,
+                                    "aerger": aerger_farbe(f, P, T)}, ["annehmen", "ablehnen"] + (["gegenangebot"] if runde < 2 else []))
+            if a == "ablehnen": return "nein"
+            if a == "gegenangebot": aus = "gegen"; self.m["forderung"][f] = dict(par)
+        return aus
+    def tolerieren(self, t, kopf, P, T, gesetz, runde, nr):
+        aus = "ja"
+        for p in SP.in_fraktion(t):
+            a, _ = SP.frage_jetzt(p, "tolerieren", "Koalition", {"kopf": kopf, "koalition": P, "tolerierer": T, "gesetz": gesetz, "runde": runde + 1, "versuch": nr}, ["ja", "enthaltung", "nein"])
+            aus = {"ja": aus, "enthaltung": "ent" if aus == "ja" else aus, "nein": "nein"}[a]
+        return aus
+    def forderung(self, f, kopf, P, T, benannt, anzahl, gesetz, halter):
+        """Gegenangebot eines Spielers an einen Computer. Er gibt nach, solange er selbst nicht unter seine beste andere Option fällt. Hat der
+        Spieler nichts verlangt (gemeinsame Fraktion), fordert der Computer an ihrer Spitze."""
+        par = self.m["forderung"].pop(f, None)
+        if par is None: return V.zugestehen(kopf, P, f, benannt, anzahl, gesetz, halter)
+        z = fordern(kopf, P, f, par, benannt, anzahl, gesetz)
+        if z is None: return None
+        boden = max(0.0, V._alt_wert(kopf, P))
+        return z if V.summe(kopf, kopf, P, z[3], z[2], tolq=T)[0] >= boden else None
+
+    # ---- Verhandler ----
+    def verhandeln(self, kopf, nr, v, n, marks, opts, hv):
+        """Ein Versuch des Spielers als Verhandler. Er wählt eine übrige Option, baut die Angebote und bessert höchstens zweimal nach."""
+        p = SP.fuehrt(kopf); liste = []
+        for c in sorted(opts, key=lambda c: (-sum(V.SITZE.get(x.lstrip("~"), 0) for x in c), c)):
+            P, T = V.teile(c); a = V.standardangebot(kopf, P); ch = 1.0
+            for f in P[1:] + T:
+                if self.beteiligt(f): continue
+                x = V.s_tol(f, kopf, P, T, a["halter"], a["gesetz"]) if f in T else V.s_partner(f, kopf, P, T, a["halter"], a["gesetz"])
+                ch *= 1 - V.dreieck_cdf(-15 - x)
+            liste.append({"id": _schl(c), "partner": list(P[1:]), "tolerierer": list(T), "sitze": sum(V.SITZE[x] for x in P), "farbe": SP.farbe_chance(ch),
+                          "vorschlag": _aussen(a["anzahl"], a["benannt"], a["gesetz"], kopf)})
+        a, par = SP.frage_jetzt(p, "verhandeln", "Verhandler", {"versuch": v, "von": n, "optionen": liste, "ressorts": A.RESSORTS}, ["versuchen", "verzichten"])
+        if a == "verzichten": return None
+        c = next(c for c in opts if _schl(c) == par["koalition"]); P, T = V.teile(c); V.set_reich(P)
+        benannt, anzahl, gesetz = angebot_lesen(kopf, P, T, par.get("angebot"))
+        gepokert = set(); antw = {}
+        for runde in range(3):
+            halter = V.verteilen(kopf, P[1:], anzahl, benannt); antw = {}; pokert = set()
+            for f in P[1:]:
+                if self.beteiligt(f): antw[f] = self.antwort(f, kopf, P, T, halter, gesetz, anzahl, runde, nr); continue
+                x = V.s_partner(f, kopf, P, T, halter, gesetz) + hv(f); ja = 5 if V.CH[f]["typ"] == "Strippenzieher" else 0
+                antw[f] = "ja" if x >= ja else ("gegen" if x >= -15 else "nein")
+                if f in gepokert and antw[f] == "gegen": antw[f] = "nein"   # seine Drohung war echt
+                if V.POKER and runde == 0 and antw[f] == "ja" and V.TYPGEW[V.CH[f]["typ"]][1] >= 1.5 and sum(V.SITZE[x] for x in P + T) - V.SITZE[f] < 61: antw[f] = "gegen"; pokert.add(f)
+            for t in T:
+                if self.beteiligt(t): antw["~" + t] = self.tolerieren(t, kopf, P, T, gesetz, runde, nr); continue
+                x = V.s_tol(t, kopf, P, T, halter, gesetz) + hv(t); antw["~" + t] = "ja" if x >= 0 else ("ent" if x >= -15 else "nein")
+            ja_s = sum(V.SITZE[x] for x in P) + sum(V.SITZE[t] for t in T if antw["~" + t] == "ja")
+            nein_s = 120 - sum(V.SITZE[x] for x in P) - sum(V.SITZE[t] for t in T if antw["~" + t] != "nein")
+            if all(antw[f] == "ja" for f in P[1:]) and ja_s > nein_s:
+                V.VERSUCHE.append((kopf, tuple(c), "ok", dict(antw)))
+                return {"kopf": kopf, "combo": c, "halter": {r: x for r, x in halter.items() if not r.startswith("_")}, "gesetz": gesetz, "rot": halter.get("_rot"),
+                        "poker": list(V.POKER_FORMATION), "stimmen": (ja_s, nein_s)}
+            if any(antw[f] == "nein" for f in P[1:]) or runde == 2 or not any(antw[f] == "gegen" for f in P[1:]): break
+            ford = {}
+            for f in [f for f in P[1:] if antw[f] == "gegen"]:
+                if self.beteiligt(f) and f in self.m["forderung"]: ford[f] = fordern(kopf, P, f, self.m["forderung"].pop(f), benannt, anzahl, gesetz)
+                else: ford[f] = V.zugestehen(kopf, P, f, benannt, anzahl, gesetz, halter)
+            a, par = SP.frage_jetzt(p, "nachbessern", "Verhandler", {"koalition": P, "tolerierer": T, "runde": runde + 1, "antworten": antw, "pokert": pokert,
+                                    "forderungen": {f: _unterschied(f, z, benannt, anzahl, gesetz, halter) for f, z in ford.items()}, "angebot": _aussen(anzahl, benannt, gesetz, kopf)},
+                                    ["nachgeben", "ablehnen", "neues_angebot", "abbrechen"])
+            if a == "abbrechen": break
+            if a == "neues_angebot": benannt, anzahl, gesetz = angebot_lesen(kopf, P, T, par.get("angebot")); gepokert |= pokert; continue
+            geben = [f for f in (par.get("parteien") or list(ford)) if f in ford] if a == "nachgeben" else []
+            for i, f in enumerate(geben):
+                z = ford[f] if i == 0 else V.zugestehen(kopf, P, f, benannt, anzahl, gesetz, halter)
+                if not z: continue
+                if f in pokert: V.POKER_FORMATION.append((kopf, f, tuple(sorted({halter[r] for r in halter if halter[r] not in (kopf, f) and z[3].get(r) == f}))))
+                benannt, anzahl, gesetz, halter = z
+            gepokert |= pokert - set(geben)
+        V.VERSUCHE.append((kopf, tuple(c), dict(antw), dict(antw)))
+        return None
+
+def aerger_farbe(f, P, T=()):
+    """Erwarteter Ärger der eigenen Wähler über diese Partner als Farbe, gemessen am Anteil der Sitze (Vorschlag, S 2, 7 und 15 %)."""
+    x = (V.aerger_sitze(f, [q for q in P if q != f]) + V.HALB * V.aerger_sitze(f, [q for q in T if q != f])) / max(1, V.SITZE.get(f, 0))
+    return "gruen" if x < 0.02 else ("gelb" if x < 0.07 else ("orange" if x < 0.15 else "rot"))
+
+def _aussen(anzahl, benannt, gesetz, kopf):
+    return {"anzahl": {f: n for f, n in anzahl.items() if f != kopf}, "benannt": {r: f for r, f in benannt.items() if r != "_rot"}, "gesetz": gesetz, "rotation": benannt.get("_rot")}
+
+def angebot_grund(kopf, P, T, ang):
+    """Grund, warum ein Angebot nicht geht, sonst None."""
+    if ang is None: return None
+    if not isinstance(ang, dict): return "angebot_ungueltig"
+    n = ang.get("anzahl") or {}; b = ang.get("benannt") or {}; g = ang.get("gesetz"); rot = ang.get("rotation")
+    if any(f not in P[1:] or not isinstance(x, int) or x < 1 for f, x in n.items()): return "anzahl_ungueltig"
+    if any(r not in A.RESSORTS or f not in P for r, f in b.items()): return "ressort_ungueltig"
+    with RG.mit_regeln(): std = V.standardangebot(kopf, P, mit_gesetz=False)["anzahl"]
+    soll = {f: n.get(f, std[f]) for f in P[1:]}
+    if sum(soll.values()) > len(A.RESSORTS) - 1: return "zu_viele_ressorts"
+    if any(sum(1 for x in b.values() if x == f) > soll[f] for f in P[1:]): return "zu_viele_benannt"
+    if g is not None and (len(g) != 2 or g[0] not in P + T or g[1] not in A.G or A.haltung(V.HAUPT[g[0]], g[1]) == 0): return "gesetz_ungueltig"
+    if rot is not None and (len(rot) != 2 or kopf not in rot or rot[0] == rot[1] or any(x not in P for x in rot)): return "rotation_ungueltig"
+    return None
+
+def angebot_lesen(kopf, P, T, ang):
+    """Angebot der Oberfläche in die Form der Rechnung, was fehlt, kommt aus dem Standardangebot."""
+    std = V.standardangebot(kopf, P)
+    if not ang: return dict(std["benannt"]), dict(std["anzahl"]), std["gesetz"]
+    n = {f: (ang.get("anzahl") or {}).get(f, std["anzahl"][f]) for f in P[1:]}; n[kopf] = len(A.RESSORTS) - sum(n.values())
+    b = dict(ang["benannt"]) if ang.get("benannt") is not None else {}
+    if ang.get("rotation"): b["_rot"] = tuple(ang["rotation"])
+    return b, n, (tuple(ang["gesetz"]) if ang.get("gesetz") else None)
+
+def fordern(kopf, P, f, par, benannt, anzahl, gesetz):
+    """Eine bestimmte Forderung eines Spielers, gebaut wie in vtest.zugestehen. par nennt ressort, gesetz, gewicht oder rotation."""
+    nb, nan, ng = dict(benannt), dict(anzahl), gesetz; r = par.get("ressort")
+    if r in A.RESSORTS:
+        if nb.get(r) not in (None, kopf, f): return None   # schon einem anderen versprochen
+        nb.pop(r, None); nb[r] = f
+        if sum(1 for x in nb.values() if x == f) > nan[f]: nan[f] += 1; nan[kopf] -= 1
+    if par.get("gesetz") in A.G: ng = (f, par["gesetz"])
+    if par.get("gewicht"): nan[f] += 1; nan[kopf] -= 1
+    if par.get("rotation"): nb["_rot"] = (f, kopf) if par["rotation"] == "zuerst" else (kopf, f)
+    if nan[kopf] < 1 or (nb, nan, ng) == (benannt, anzahl, gesetz): return None
+    return nb, nan, ng, V.verteilen(kopf, P[1:], nan, nb)
+
+def _unterschied(f, z, benannt, anzahl, gesetz, halter):
+    """Was ein Partner verlangt, für die Anzeige."""
+    if not z: return {}
+    d = {"ressorts": sorted(r for r, h in z[3].items() if h == f and halter.get(r) != f and r != "_rot")}
+    if z[2] != gesetz: d["gesetz"] = z[2][1]
+    if z[1].get(f, 0) > anzahl.get(f, 0) and not d["ressorts"]: d["gewicht"] = True
+    if z[0].get("_rot") != benannt.get("_rot"): d["rotation"] = z[0]["_rot"]
+    return d
+
+# ---- Prüfung der Antworten vor der Rechnung ----
+def _p_sondierung(s, fr, a, par):
+    m = par.get("marken") or {}; ids = {o["id"] for o in fr["daten"]["optionen"]}
+    return None if isinstance(m, dict) and set(m) <= ids and all(isinstance(x, bool) for x in m.values()) else "marken_ungueltig"
+def _p_verhandeln(s, fr, a, par):
+    if a == "verzichten": return None
+    o = next((o for o in fr["daten"]["optionen"] if o["id"] == par.get("koalition")), None)
+    if o is None: return "koalition_unbekannt"
+    return angebot_grund(SP.fraktion(fr["partei"]), (SP.fraktion(fr["partei"]),) + tuple(o["partner"]), tuple(o["tolerierer"]), par.get("angebot"))
+def _p_nachbessern(s, fr, a, par):
+    if a == "neues_angebot": return angebot_grund(SP.fraktion(fr["partei"]), tuple(fr["daten"]["koalition"]), tuple(fr["daten"]["tolerierer"]), par.get("angebot") or {})
+    if a == "nachgeben" and any(f not in fr["daten"]["forderungen"] for f in par.get("parteien") or []): return "partei_unbekannt"
+def _p_angebot(s, fr, a, par):
+    if a != "gegenangebot": return None
+    if not any(par.get(k) for k in ("ressort", "gesetz", "gewicht", "rotation")): return "forderung_fehlt"
+    if par.get("ressort") and par["ressort"] not in A.RESSORTS: return "ressort_ungueltig"
+    if par.get("gesetz") and (par["gesetz"] not in A.G or A.haltung(fr["partei"], par["gesetz"]) == 0): return "gesetz_ungueltig"
+    if par.get("rotation") and par["rotation"] not in ("zuerst", "danach"): return "rotation_ungueltig"
+PRUEFER.update(sondierung=_p_sondierung, verhandeln=_p_verhandeln, nachbessern=_p_nachbessern, angebot=_p_angebot, eintritt=_p_angebot)
