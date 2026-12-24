@@ -3,7 +3,7 @@ import datetime, os
 AN = set(filter(None, os.environ.get("KT_AN", "").split(",")))   # Vergleichsschalter, z. B. KT_AN=wahltag_wurf (alte Würfe am Wahltag)
 AUS = set(filter(None, os.environ.get("KT_AUS", "").split(",")))   # Testschalter, z. B. KT_AUS=personen,wahlkampf
 from .zustand import Spielstand
-from . import waehler, wahl, regierung, koalition, milieus, politiker, land, ereignisse, bevoelkerung, kommunal, rotelinien, listenereignis, themen
+from . import spieler as SP, waehler, wahl, regierung, koalition, milieus, politiker, land, ereignisse, bevoelkerung, kommunal, rotelinien, listenereignis, themen
 
 # v338 (Befund 105, Entscheidung vom 4. Dezember 2026) das Wählermodell liest die Haltung der Parteien zu den Kerninteressen der Milieus
 # aus der aktuellen Haltung im Spiel statt aus der Starttabelle, so kommen Haltungswechsel, Abspaltungen und Gründungen bei den Wählern an
@@ -468,6 +468,7 @@ def woche(s):
         if faellig is None or faellig(s): schritt(s)
 
 def _w_anfang(s):
+    if SP.MENSCHEN: from . import parteien as _PAs; _PAs.haltungen_woche(s)
     ende = s.datum + datetime.timedelta(days=6)
     ereignisse.woche(s, s.zufall)                    # 1 Ereignisse
     rotelinien.woche(s)

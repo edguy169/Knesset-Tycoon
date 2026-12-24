@@ -2,7 +2,7 @@
 Haltung neuer Parteien, Gründung und Position einer Partei, Parteitypen Zeile Wachsen).
 Ü: das Streitgesetz einer Abspaltung ist das Kerninteresse mit dem größten Unterschied zwischen Flügel und Mutter."""
 import sys, os
-from . import waehler as W, modell as MM
+from . import waehler as W, modell as MM, spieler as SP
 
 def _A(): return sys.modules["abgeleitet"]
 class _POL:
@@ -46,14 +46,14 @@ def fusion_haltung(neu, a, b):
         ha, hb = A.KI[g].get(a, 0), A.KI[g].get(b, 0)
         A.KI[g][neu] = hb if (ha != hb and A.ki_eigen(b, g) and not A.ki_eigen(a, g)) else ha
 
-def position_aus_haltung(p, g, neue_option):
+def position_aus_haltung(p, g, neue_option, alte_option=None):
     """Legt eine Partei eine abweichende Haltung fest, verschiebt sich ihre Position um die Änderung des nach der Spanne
     gewichteten Mittels ihrer Haltungen auf dieser Achse."""
     A = _A()
     for a, e in A.G[g]["achsen"].items():
         if e["betrag"]: continue
         werte = [o[1] for o in e["opts"]]; spanne = max(werte) - min(werte)
-        alt = min(werte, key=lambda v: abs(v - A.POS[p][a]))
+        alt = min(werte, key=lambda v: abs(v - A.POS[p][a])) if alte_option is None else e["opts"][alte_option][1]
         neu = e["opts"][neue_option][1]
         gesamt = sum(max(o[1] for o in x["achsen"][a]["opts"]) - min(o[1] for o in x["achsen"][a]["opts"])
                      for x in A.G.values() if a in x["achsen"] and not x["achsen"][a]["betrag"]) or spanne
@@ -100,6 +100,7 @@ def programmwechsel(s, nur=None, nach_chefwechsel=False):
         m = max(kand, key=lambda x: mit.get(x, 0.0))
         ch = chef(s, p); typ = A.TYP.get(p, "Programm")
         fr = FRAKTION_DER_PARTEI.get(p)
+        if SP.ist(p): _ziel_frage(s, p, m, None if len(ziel) < PLATZ.get(typ, 2) else (schwach if tauschbar else None), "Chefwechsel" if nach_chefwechsel else "Fusion"); continue
         if len(ziel) < PLATZ.get(typ, 2): ziel.append(m)
         elif ch and ch["typ"] == "Überzeugter": continue
         elif not tauschbar: continue
@@ -115,6 +116,22 @@ def programmwechsel(s, nur=None, nach_chefwechsel=False):
         _sperren(s, p, m, schwach if schwach not in ziel else None)
         s.melde(f"{p} nimmt {m} als Zielmilieu auf" + (f" und gibt {schwach} auf" if schwach not in ziel else ""))
 
+
+def _ziel_frage(s, p, neu_m, weg, anlass):
+    """Der Spieler bekommt den Druck der Mitglieder als Entscheidung mit denselben Folgen (Doc Parteitypen, Zeile Wachsen)."""
+    SP.frage_spaeter(s, p, "zielmilieu", "Parteizentrale", {"neu": neu_m, "weg": weg, "anlass": anlass}, ["aufnehmen", "ablehnen"], standard="ablehnen",
+                     wochen=4, schluessel="zielmilieu", intern={"neu": neu_m, "weg": weg})
+
+def ziel_wechseln(s, p, m, weg):
+    """Ein neues Zielmilieu aufnehmen und, wo kein Platz ist, eines aufgeben. Die Gruppen des aufgegebenen bekommen Groll."""
+    A = _A(); from . import politiker as PO
+    ziel = list(MM.ZIELMILIEUS.get(p) or []); neu = [x if x != weg else m for x in ziel] if weg else ziel + [m]
+    fr = PO.FRAKTION_DER_PARTEI.get(p)
+    if fr and weg:
+        for a in ("prag", "prinz", "kompr"): PO.gruppen_groll_plus(s, fr, weg, a, 15)
+    MM.ZIELMILIEUS[p] = neu; A.D["ZIEL"][p] = list(neu); _sperren(s, p, m, weg)
+    for x in list(getattr(s, "ziel_konto", {})):
+        if x[0] == p: s.ziel_konto[x] = 0.0
 
 RICHTUNG_ZUSTIMMUNG = "richtung_zustimmung" not in (os.environ.get("KT_AUS") or "").split(",")   # 334 Standard seit Folgeauftrag zu v44 (FBL), Messschalter KT_AUS=richtung_zustimmung
 def _chef_mehrheit(s, p, f, ch, m, pol, wunsch, ziel):
@@ -308,13 +325,8 @@ def richtung(s, rnd):
             k = (p, m); kt = s.ziel_konto.get(k, 0.0) + (d_ - g_) * (2 if d_ >= 2 * g_ else 1) * 28 / 365
             s.ziel_konto[k] = max(0.0, kt)
             if s.ziel_konto[k] >= 1.0:
-                neu = list(ziel) + [m] if platz else [x if x != weg else m for x in ziel]
-                fr = PO.FRAKTION_DER_PARTEI.get(p)
-                if fr and weg:
-                    for a in ("prag", "prinz", "kompr"): PO.gruppen_groll_plus(s, fr, weg, a, 15)
-                MM.ZIELMILIEUS[p] = neu; A.D["ZIEL"][p] = list(neu); _sperren(s, p, m, weg)
-                for x in list(s.ziel_konto):
-                    if x[0] == p: s.ziel_konto[x] = 0.0
+                if SP.ist(p): _ziel_frage(s, p, m, None if platz else weg, "Druck der Mitglieder"); break
+                ziel_wechseln(s, p, m, None if platz else weg)
                 s.melde(f"{p} nimmt {m} als Zielmilieu auf" + (f" und gibt {weg} auf" if weg else "") + (" (Entscheidung des Chefs)" if personen_ else ""))
                 break
         # blockierte Egoisten und Volkstribunen
@@ -338,7 +350,7 @@ def richtung(s, rnd):
             # mit Yachad und Tkuma, Umfrage 30). Jetzt zählen die Sitze der eigenen Fraktion. Messschalter KT_AUS=chef_sitze_fraktion
             sz0 = s.sitze.get(L, 0) if "chef_sitze_fraktion" in _os.environ.get("KT_AUS", "") else \
                 max([s.sitze.get(Lx, 0) for Lx, x in PO.FRAKTION_DER_LISTE.items() if x == f] + [s.sitze.get(L, 0)])
-            if q.get("chef") and (A.TYP.get(p) == "Personen" or sz0 >= CHEF_MAX_SITZE): continue
+            if q.get("chef") and (A.TYP.get(p) == "Personen" or sz0 >= CHEF_MAX_SITZE or SP.ist(p)): continue   # den Chef seiner Partei führt der Spieler
             d_, g_ = druck(m), gegen(m)
             if g_ < d_: continue
             PO.groll_partei(q, p, BLOCK_GROLL * min(3.0, g_ / max(d_, 0.01)))
@@ -458,7 +470,7 @@ def haltung_aendern(s):
         if g not in A.G or g in A.WIRKUNG or g in A.FEST or g == "Sperrklausel": continue
         for f in list(_V.F):
             p = _V.HAUPT.get(f)
-            if p not in A.POS or p not in MM.ZIELMILIEUS or not _V.SITZE.get(f): continue
+            if p not in A.POS or p not in MM.ZIELMILIEUS or not _V.SITZE.get(f) or SP.ist(p): continue
             if s.haltung_seit.get((p, g)) and s.datum < s.haltung_seit[(p, g)]: continue
             ziel = A.ZIEL.get(p) or []
             if not ziel: continue
@@ -491,7 +503,6 @@ def haltung_aendern(s):
             for m in W.MIL:
                 aus_ = sum(abs(pos_neu[a_] - sum(W.M.D["spannen"][m][a_][:2]) / 2) - abs(A.POS[p][a_] - sum(W.M.D["spannen"][m][a_][:2]) / 2) for a_ in A.G[g]["achsen"] if a_ in pos_neu)
                 if aus_ > 0: weiter[m] = min(1.0, aus_ / 25.0)
-            alte = list(weiter)
             kosten += sum(ACHSE_AERGER[stufen[m]] * weiter[m] * wz.get(m, 0.0) for m in weiter)
             ki = A.ki_eigen(p, g)
             if ki: kosten += 15
@@ -509,25 +520,82 @@ def haltung_aendern(s):
             # umschwenken
             A.HALTUNG_DYN.setdefault(g, {})[p] = neu
             e = A.G[g]["achsen"].get(ax) if ax else None
-            if e and not e["betrag"] and neu:
-                opt = max(0, min(len(e["opts"]) - 1, e["start"] + neu))
-                vorher = dict(A.POS[p]); position_aus_haltung(p, g, opt)
-                for a in A.POS[p]:
-                    if a in W.M.D["positionen"].get(p, {}): W.M.D["positionen"][p][a] += A.POS[p][a] - vorher[a]
-            for m in alte: s.reize.append([m, -ACHSE_AERGER[stufen[m]] * weiter[m] - (15 if ki and m in ziel else 0), f])
-            # Bindung mit Bedingung (Punkt 3): ein Haltungswechsel aus eigenem Antrieb ist kein Zugeständnis und kostet keine Bindung
-            # (gemessen in v117, der Likud wechselte 7 mal je Lauf und verlor jedes Mal Bindung, Netanyahu wurde 17 statt 11 mal gestürzt)
-            fr = FRAKTION_DER_PARTEI.get(p, f)
-            for m in ziel:
-                if hm[m] == -neu and hm[m] != 0:
-                    for a in ("prag", "prinz", "kompr"):
-                        _PO_.gruppen_groll_plus(s, fr, m, a, ACHSE_GROLL[stufen[m]] * _treue_daempf(s, p, fr, m, a, g, neu))   # v338 (Lücke 249), 339
-            from . import politiker as _PO; _PO.groll_gegen(s, g, neu, [p])   # v338 (Abweichung 36) neue Haltung gegen seine Position
-            for q in partner_:   # v338 (Befund 109) Zufriedenheit des Partners −15, halb so viel wie eine verlorene Bedingung (Ü)
-                if q in getattr(s, "zufrieden", {}): s.zufrieden[q] = max(0.0, s.zufrieden[q] - 15)
-            s.haltung_seit[(p, g)] = s.datum + datetime.timedelta(days=365)
-            nd_ = A.doc_vorzeichen(g, neu)   # v338 (Lücke 204) Anzeige in Doc-Vorzeichen
-            s.melde(f"{p} ändert die Haltung zu {g} auf {'dafür' if nd_ > 0 else ('dagegen' if nd_ < 0 else 'neutral')}")
+            opt = max(0, min(len(e["opts"]) - 1, e["start"] + neu)) if e and not e["betrag"] and neu else None
+            haltung_folgen(s, f, p, g, neu, opt, None, weiter, stufen, ki, ziel, hm, partner_)
+
+def haltung_folgen(s, f, p, g, neu, opt, alte_opt, weiter, stufen, ki, ziel, hm, partner_):
+    """Folgen eines Haltungswechsels, für Computer und Spieler. Die neue Haltung ist schon eingetragen."""
+    import datetime
+    from .politiker import FRAKTION_DER_PARTEI
+    A = _A()
+    if opt is not None:
+        vorher = dict(A.POS[p]); position_aus_haltung(p, g, opt, alte_opt)
+        for a in A.POS[p]:
+            if a in W.M.D["positionen"].get(p, {}): W.M.D["positionen"][p][a] += A.POS[p][a] - vorher[a]
+    for m in weiter: s.reize.append([m, -ACHSE_AERGER[stufen[m]] * weiter[m] - (15 if ki and m in ziel else 0), f])
+    # Bindung mit Bedingung (Punkt 3): ein Haltungswechsel aus eigenem Antrieb ist kein Zugeständnis und kostet keine Bindung
+    # (gemessen in v117, der Likud wechselte 7 mal je Lauf und verlor jedes Mal Bindung, Netanyahu wurde 17 statt 11 mal gestürzt)
+    fr = FRAKTION_DER_PARTEI.get(p, f)
+    for m in ziel:
+        if hm[m] == -neu and hm[m] != 0:
+            for a in ("prag", "prinz", "kompr"):
+                _PO_.gruppen_groll_plus(s, fr, m, a, ACHSE_GROLL[stufen[m]] * _treue_daempf(s, p, fr, m, a, g, neu))   # v338 (Lücke 249), 339
+    from . import politiker as _PO; _PO.groll_gegen(s, g, neu, [p])   # v338 (Abweichung 36) neue Haltung gegen seine Position
+    for q in partner_:   # v338 (Befund 109) Zufriedenheit des Partners −15, halb so viel wie eine verlorene Bedingung (Ü)
+        if q in getattr(s, "zufrieden", {}): s.zufrieden[q] = max(0.0, s.zufrieden[q] - 15)
+    s.haltung_seit[(p, g)] = s.datum + datetime.timedelta(days=365)
+    nd_ = A.doc_vorzeichen(g, neu)   # v338 (Lücke 204) Anzeige in Doc-Vorzeichen
+    s.melde(f"{p} ändert die Haltung zu {g} auf {'dafür' if nd_ > 0 else ('dagegen' if nd_ < 0 else 'neutral')}")
+
+def ziel_auto(p, g):
+    """Wunschstufe aus der Position, also ohne eigene Festlegung (Index), None bei Beträgen und Gesetzen ohne Stufen."""
+    A = _A(); ax = A.G[g]["achsen"]
+    if not ax or next(iter(ax.values()))["betrag"]: return None
+    n = len(next(iter(ax.values()))["opts"])
+    return min(range(n), key=lambda i: round(sum(A.w(p, a) * (ax[a]["opts"][i][1] - A.POS[p][a]) ** 2 for a in ax), 6))
+
+def haltung_festlegen(s, p, g, ziel_opt):
+    """Haltung des Spielers. ziel_opt ist die gewünschte Stufe (Index), bei Beträgen und Gesetzen ohne Stufen −1, 0 oder +1, None nimmt die
+    Festlegung zurück. Gewirkt wird mit dem Wochenwechsel, die Folgen sind dieselben wie beim Computer (haltung_aendern)."""
+    from . import themen as TH, milieus as MI
+    from .regierung import _V
+    from .politiker import FRAKTION_DER_PARTEI
+    A = _A(); f = FRAKTION_DER_PARTEI.get(p); ax_ = A.G[g]["achsen"]; ax = next(iter(ax_), None)
+    stufen_g = bool(ax_) and not ax_[ax]["betrag"]
+    h_alt = A.haltung(p, g); fest = A.SPIELER_ZIEL.setdefault(g, {})
+    alte_opt = fest.get(p) if stufen_g else None
+    # ohne frühere Festlegung ist die alte Stufe die gezeigte Haltung, ein Schritt vom Stand in ihre Richtung oder die aus der Position
+    if stufen_g and alte_opt is None:
+        a0 = ziel_auto(p, g); s0 = ax_[ax]["start"]; r0 = (a0 > s0) - (a0 < s0)
+        alte_opt = a0 if r0 == h_alt else max(0, min(len(ax_[ax]["opts"]) - 1, s0 + h_alt))
+    if ziel_opt is None:
+        fest.pop(p, None); s.haltung_ziel.pop((p, g), None); neu_opt = ziel_auto(p, g)
+    else: fest[p] = ziel_opt; s.haltung_ziel[(p, g)] = ziel_opt; neu_opt = ziel_opt if stufen_g else None
+    neu = A.haltung(p, g)
+    if (neu_opt == alte_opt if stufen_g else neu == h_alt): return False
+    ziel = A.ZIEL.get(p) or []; hm = {m: TH.haltung_milieu(m, g) for m in ziel}
+    stufen = {m: (MI._stufe(m, ax) if ax else "kern") for m in W.MIL}
+    pos_neu = dict(A.POS[p])
+    if stufen_g:
+        alt_pos = dict(A.POS[p]); position_aus_haltung(p, g, neu_opt, alte_opt); pos_neu = dict(A.POS[p]); A.POS[p].update(alt_pos); A.wr_leeren()
+    weiter = {}
+    for m in W.MIL:
+        aus_ = sum(abs(pos_neu[a_] - sum(W.M.D["spannen"][m][a_][:2]) / 2) - abs(A.POS[p][a_] - sum(W.M.D["spannen"][m][a_][:2]) / 2) for a_ in ax_ if a_ in pos_neu)
+        if aus_ > 0: weiter[m] = min(1.0, aus_ / 25.0)
+    ki = A.ki_eigen(p, g) and neu != h_alt
+    koal = tuple(s.regierung.get("koalition") or ())
+    partner = [q for q in koal if f in koal and q != f and _V.HAUPT.get(q) in A.POS and A.ki_eigen(_V.HAUPT[q], g) and A.haltung(_V.HAUPT[q], g) == -neu and neu != 0 and neu != h_alt]
+    if neu == h_alt: hm = {m: 0 for m in ziel}   # nur weiter in dieselbe Richtung, kein Seitenwechsel
+    s.haltung_seit = getattr(s, "haltung_seit", {})
+    haltung_folgen(s, f, p, g, neu, neu_opt, alte_opt, weiter, stufen, ki, ziel, hm, partner)
+    if f in _V.F and _V.HAUPT.get(f) == p: _V.PRIO[f] = A.prioritaeten(p)
+    return True
+
+def haltungen_woche(s):
+    """Beim Wochenwechsel werden die vorgemerkten Haltungen der Spieler gültig (Doc Gründung und Position einer Partei)."""
+    for (p, g), z in list(getattr(s, "haltung_neu", {}).items()):
+        s.haltung_neu.pop((p, g))
+        if SP.ist(p) and p in _A().POS: haltung_festlegen(s, p, g, z)
 
 # ---- v338 (Lücke 42) Parteityp neu bestimmen (Doc Parteitypen, Reihenfolge beim Neubestimmen ohne Stufe 1 und 2) ----
 def typ_neu(s, p, anlass=""):

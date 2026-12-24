@@ -4,6 +4,7 @@ import datetime, os
 from .regierung import _V, FRAKTION_DER_LISTE
 from . import gesetze as GZ
 from . import waehler as _W
+from . import spieler as SP
 # 242 a (Folgeauftrag 2 zu v29, Punkt 1a, Prüfung Doc gegen Code v1 Zeile 1, Widerspruch zwischen Doc und Code). Die Verhandlungsregeln
 # aus dem Doc (REGELN in kern/regierung.py, Amt des Ministerpräsidenten, Gewichte nach Typ, Wunschressorts, Groll im eigenen Haus u. a.)
 # liest der Verhandlungstest aus der Kommandozeile, gesetzt wurde sie nur bei der Regierungsbildung. Jetzt gelten sie auch bei
@@ -59,6 +60,7 @@ def start(s, r):
     if getattr(s, "nachverhandeln", False): s.nachverhandeln = False
     if s.regierung["tolerierer"]: s.regierung["minderheit"] = True; s.regierung["minderheit_seit"] = s.datum
     for f in r["combo"][1:]:
+        if SP.fuehrt(f): continue   # ein Spieler hat keine Koalitionszufriedenheit (Doc Mehrere Spieler)
         summe = m.get(f, (True, 0.0))[1]
         s.zufrieden[f] = max(40.0, min(90.0, 60 + summe / 2))
     s.zufrieden_start = dict(s.zufrieden)   # v338 (Lücke 33) Erholung Richtung Startwert
@@ -101,26 +103,145 @@ def _kg_bruch(s, kg, grund, brecher=None):
     v338 (Lücke 286) lässt ein Partner es scheitern, merkt sich das Gedächtnis das gegen ihn, sonst gegen den Kopf."""
     from . import gedaechtnis
     f = kg["fuer"]; kopf = s.regierung["koalition"][0]
+    if SP.fuehrt(f): s.__dict__.setdefault("austritt_grund", {})[f] = s.datum + datetime.timedelta(weeks=26)
     if f in s.zufrieden: s.zufrieden[f] = max(0.0, s.zufrieden[f] - 30)   # v338 (Lücke 33) −30
     for b in ([x for x in (brecher or []) if x != f] or [kopf]): gedaechtnis.bruch(s, b, [f])
     s.regierung["kgesetz"] = None
     if f in (s.regierung.get("tolerierer") or ()): s.regierung.setdefault("tol_bruch", set()).add(f)   # v338 (Abweichung 7)
     s.melde(f"Koalitionsgesetz {kg['gesetz']} für {f} gebrochen ({grund})")
 
+# ---- Spieler in Knesset und Koalition ----
+def stimme_mensch(s, q, g, d, kg=False):
+    """Stimme der Fraktion eines Spielers, was er für diese Vorlage festgelegt hat, sonst nach seiner Haltung, beim Koalitionsgesetz als
+    Partner sonst ja."""
+    p = SP.fuehrt(q); x = (getattr(s, "stimmen", None) or {}).get((p, g, d))
+    if x: return x
+    if kg: return "ja"
+    h = GZ.richtung(q, g, s.erledigt)
+    return "enthaltung" if h == 0 else ("ja" if h == d else "nein")
+_STIMME_FARBE = {"ja": ("grün", 0.0), "nein": ("rot", 0.0), "enthaltung": ("grau", 0.0)}
+def farbe_partner(s, q, g, d, kg=False):
+    """Farbe eines Partners bei einer Vorlage. Beim Spieler ist es seine Stimme, sonst die Rechnung aus dem Doc Farben der Partner."""
+    if SP.fuehrt(q): return _STIMME_FARBE[stimme_mensch(s, q, g, d, kg)]
+    return GZ.farbe(q, g, d, s.erledigt, stufe(s.zufrieden.get(q, 60), _V.CH[q]["typ"]))
+
+def zustimmen(s, h, f, g, d, art="Ressort", frage=True):
+    """Zustimmung des Inhabers h, wenn f ein Gesetz aus seinem Bereich einbringt. Gibt (geht, Abzug) zurück. Ein Spieler wird gefragt, aber
+    nur, wenn seine Haltung nicht dagegen ist, und nach einem Nein zu derselben Vorlage ein halbes Jahr nicht wieder (Doc Zustimmung
+    eines zweiten Ressorts, die Frist ist ein Vorschlag, S). Ein Nein kostet nichts."""
+    p = SP.fuehrt(h)
+    if not p:
+        c, v = farbe_partner(s, h, g, d)
+        return c not in ("rot", "schwarz"), (v if c == "orange" else 0.0)
+    nein = s.__dict__.setdefault("zustimmung_nein", {})
+    if GZ.richtung(h, g, s.erledigt) == -d or nein.get((p, g, d), s.datum) > s.datum: return False, 0.0
+    if not frage: return True, 0.0
+    a, _ = SP.frage_jetzt(p, "zustimmung", "Zustimmung", {"gesetz": g, "richtung": d, "von": f, "anlass": art, "stufe": stufe_nach(g, d)}, ["ja", "nein"])
+    if a == "ja": return True, 0.0
+    nein[(p, g, d)] = s.datum + datetime.timedelta(weeks=26); return False, 0.0
+
+def stufe_nach(g, d):
+    """Name der Stufe, zu der ein Schritt d führt, None bei Beträgen."""
+    ax = GZ.A.G[g]["achsen"]
+    if not ax: return None
+    e = next(iter(ax.values()))
+    return None if e["betrag"] else e["opts"][max(0, min(len(e["opts"]) - 1, e["start"] + d))][0]
+
+def noetige_zustimmung(s, f, g, d, wmp=None):
+    """Wessen Zustimmung f für diese Vorlage braucht, als (Fraktionen, fremdes Ressort)."""
+    koal = s.regierung["koalition"]; halter = s.regierung.get("ressorts") or {}
+    if wmp is None:
+        rot = getattr(s, "rotation", None); wmp = bool(rot) and rot.get("zweiter") == f and f != koal[0]
+    noetig = set(); r_g = GZ.A.G[g]["ressort"]
+    if (f == koal[0] or wmp) and r_g != "Amt des Ministerpräsidenten" and halter.get(r_g) not in (None, f): noetig.add(halter[r_g])
+    if wmp and halter.get(r_g) != f: noetig.add(koal[0])   # er braucht dafür auch die Zustimmung des Ministerpräsidenten
+    fremd = f != koal[0] and not wmp and halter.get(r_g) not in (None, f) and r_g != "Amt des Ministerpräsidenten"
+    if fremd: noetig.add(halter[r_g]); noetig.add(koal[0])   # v338 (Befund 122) fremdes Ressort
+    r2 = GZ.A.ZUSTIMMUNG.get(g)
+    if r2 and halter.get(r2) not in (None, f): noetig.add(halter[r2])
+    if GZ.A.finanz_zustimmung(g, d) and halter.get("Finanzen") not in (None, f): noetig.add(halter["Finanzen"])   # Änderung 152 (AZ Schritt 1)
+    return noetig, fremd
+
+def einbringbar(s, f, g, d, frage=False):
+    """Prüfung einer Vorlage der Fraktion eines Spielers mit denselben Regeln wie beim Computer. Gibt (Grund oder None, Angaben) zurück."""
+    from . import land as LD
+    koal = tuple(s.regierung.get("koalition") or ()); halter = s.regierung.get("ressorts") or {}; sz = sitze_f(s); info = {}
+    if g not in GZ.A.G or d not in (-1, 1): return "gesetz_unbekannt", info
+    if f not in koal: return "opposition", info
+    if halter.get(GZ.A.G[g]["ressort"], f) is None: return "ressort_unbesetzt", info
+    if GZ.A.G[g]["ressort"] == "Amt des Ministerpräsidenten" and f != koal[0]:
+        rot = getattr(s, "rotation", None)
+        if not (rot and rot.get("zweiter") == f): return "nur_ministerpraesident", info
+    if not GZ.bedingung_ok(s, g, d): return "stufe_nicht_moeglich", info
+    if not GZ.A.G[g]["achsen"] and g not in GZ.A.WIRKUNG and g not in GZ.A.KI_BETRAG_OHNE_ACHSE and (s.erledigt.get(g) or -1) == d: return "stufe_nicht_moeglich", info
+    if not LD.bezahlt(s, g, d): return "defizit", info
+    noetig, fremd = noetige_zustimmung(s, f, g, d); halter_g = halter.get(GZ.A.G[g]["ressort"]); abzug = {}
+    for h in sorted(noetig):
+        if h not in koal: continue
+        ok, v = zustimmen(s, h, f, g, d, "Ressort", frage)
+        if not ok: info["blockiert"] = h; return "zustimmung_fehlt", info
+        if v: abzug[h] = v * (2 if (fremd and h == halter_g) else 1)
+    fa, ja, nein = schaetzung(s, f, g, d, koal, sz); noetig_n = max(61, mehrheit_noetig(g, d))
+    info.update(abzug=abzug, farben={q: c for q, (c, v) in fa.items()}, ja=ja, nein=nein, noetig=noetig_n, zustimmung=sorted(noetig))
+    ksz = sum(sz.get(x, 0) for x in koal)
+    schwarz = [q for q, (c, v) in fa.items() if c == "schwarz" and ksz - sz.get(q, 0) < 61]
+    if schwarz: info["blockiert"] = schwarz[0]; return "partner_schwarz", info
+    if not (ja > nein and ja >= noetig_n): return "keine_mehrheit", info
+    return None, info
+
+def vorlage_einbringen(s, f, g, d, abzug):
+    """Eine Vorlage auf den Weg bringen, für Computer und Spieler dieselben Folgen. Abgestimmt wird 4 Wochen später."""
+    for h, v in abzug.items():
+        if h in s.zufrieden: s.zufrieden[h] = max(0.0, s.zufrieden[h] + v)   # Abzug für den Eingriff (v ist negativ)
+    from . import politiker as _PO; _PO.einbringen_groll(s, g, d, f)   # v338 (Lücke 36)
+
+def _vorlage_melden(s):
+    """Fragt die Spieler nach ihrer Stimme zur laufenden Vorlage. Ohne Antwort stimmen sie nach ihrer Haltung."""
+    if not SP.MENSCHEN: return
+    for lauf in (s.laufend, getattr(s, "laufend_not", None)):
+        if not lauf: continue
+        f, g, d, tag = lauf[:4]; koal = s.regierung.get("koalition") or ()
+        for q in _V.F:
+            p = SP.fuehrt(q)
+            if not p or not _V.SITZE.get(q) or q == f: continue
+            SP.frage_spaeter(s, p, "abstimmung", "Abstimmung", {"gesetz": g, "richtung": d, "stufe": stufe_nach(g, d), "von": f, "am": tag, "koalitionsgesetz": len(lauf) > 4,
+                             "nach_haltung": stimme_mensch(s, q, g, d, len(lauf) > 4 and q in koal)}, ["ja", "nein", "enthaltung"],
+                             standard=stimme_mensch(s, q, g, d, len(lauf) > 4 and q in koal), wochen=max(1, (tag - s.datum).days // 7), schluessel=(g, d), intern={"gesetz": g, "richtung": d})
+
+def _runde_spieler(s, f, partei, koal):
+    """Runde eines Spielers (Doc Reihenfolge der Gesetze, Vormerken beim Spieler). Vorgemerktes wird eingebracht, ist es blockiert oder
+    ist nichts vorgemerkt, fragt das Spiel nach."""
+    vm = (getattr(s, "vorgemerkt", None) or {}).get(partei) or {}
+    if vm.get("passen"): s.vorgemerkt.pop(partei); return False
+    g, d = vm.get("gesetz"), vm.get("richtung"); grund = None
+    for _ in range(20):
+        if g:
+            grund, info = einbringbar(s, f, g, d)
+            if grund is None: grund, info = einbringbar(s, f, g, d, frage=True)   # erst wenn alles andere passt, wird ein Spieler gefragt
+            if grund is None:
+                vorlage_einbringen(s, f, g, d, info["abzug"]); s.laufend = (f, g, d, s.datum + datetime.timedelta(weeks=4))
+                _schwarz_eingebracht(s, f, g, d); s.melde(f"{partei if partei != _V.HAUPT[f] else f} bringt {g} ein"); _vorlage_melden(s)
+                if getattr(s, "vorgemerkt", None): s.vorgemerkt.pop(partei, None)
+                return True
+        a, par = SP.frage_jetzt(partei, "runde", "Politik", {"vorgemerkt": {"gesetz": g, "richtung": d} if g else None, "hindernis": grund}, ["einbringen", "passen"])
+        if a == "passen": return False
+        g, d = par.get("gesetz"), par.get("richtung")
+    return False
+
 def _schwarz_eingebracht(s, f, g, d):
     """v338 (Abweichung 60, Doc Gedächtnis) Gesetz eingebracht, das für einen Partner schwarz ist, −20 bei ihm gegen die
     einbringende Partei, schon beim Einbringen."""
     from . import gedaechtnis as _GD
     for q in s.regierung.get("koalition") or ():
-        if q == f: continue
+        if q == f or SP.fuehrt(q): continue
         c, v = GZ.farbe(q, g, d, s.erledigt, stufe(s.zufrieden.get(q, 60), _V.CH[q]["typ"]))
         if c == "schwarz": _GD.aendern(s, q, f, -20)
 
 def schaetzung(s, f, g, d, koal, sz):
     """Ja und Nein vor dem Einbringen, Partner nach Farbe, außerhalb nach Inhalt und Beziehung (Lücke 11)."""
-    fa = {q: GZ.farbe(q, g, d, s.erledigt, stufe(s.zufrieden.get(q, 60), _V.CH[q]["typ"])) for q in koal if q != f}
+    fa = {q: farbe_partner(s, q, g, d) for q in koal if q != f}
     ja = sz[f] + sum(sz[q] for q, (c, v) in fa.items() if c in ("grün", "orange"))
-    nein = sum(sz[q] for q, (c, v) in fa.items() if c not in ("grün", "orange"))
+    nein = sum(sz[q] for q, (c, v) in fa.items() if c not in ("grün", "orange", "grau"))
     for q, n in sz.items():
         if q in koal or not n: continue
         x = stimme_aussen(s, q, g, d)
@@ -214,7 +335,7 @@ def einbringen(s):
             else:
                 s.laufend = (kg["fuer"], kg["gesetz"], d, s.datum + datetime.timedelta(weeks=4), "kg"); _schwarz_eingebracht(s, kg["fuer"], kg["gesetz"], d)
                 if kg["fuer"] in s.runden: s.runden[kg["fuer"]] += 1   # v338 (Lücke 101) Koalitionsgesetze zählen beim Proporz mit
-                s.melde(f"{kg['fuer']} bringt das Koalitionsgesetz {kg['gesetz']} ein"); return
+                s.melde(f"{kg['fuer']} bringt das Koalitionsgesetz {kg['gesetz']} ein"); _vorlage_melden(s); return
     anreiz = getattr(s, "anreiz", {}) or {}
     for _ in range(len(koal)):
         f = wer_ist_dran(s); s.runden[f] += 1
@@ -246,6 +367,9 @@ def einbringen(s):
         ri[(f,) + innen[0]] = ri.get((f,) + innen[0], 0) + 1
         will_wahl = anreiz.get(f, 0) > 0   # v338 (Lücke 101) will die Partei wählen, fällt die Prüfung weg
         for partei, person in innen:
+            if person is None and SP.ist(partei):
+                if _runde_spieler(s, f, partei, koal): return
+                continue
             normal = [(g, _richtung_p(s, partei, g)) for g in reihenfolge(s, partei, ress)]
             # auch aus eigenem Antrieb bringt eine Regierungspartei nur ein, was bezahlt ist (Defizit des laufenden Jahres mit dem
             # Schritt unter 3 %). Ein Defizit über 3 % kostet am Jahresende jeden Partner 20 Punkte Zufriedenheit und alle Wähler
@@ -274,18 +398,13 @@ def einbringen(s):
                 if not GZ.bedingung_ok(s, g, d): continue   # v338 (Lücke 91)
                 if will_wahl: treffer.append((0.0, g, d, {})); break
                 # v338 (Lücke 34) Zustimmung des Ressortinhabers beim Eingriff des Ministerpräsidenten und des zweiten Ressorts
-                noetig = set()
-                r_g = GZ.A.G[g]["ressort"]
-                if (f == koal[0] or wmp) and r_g != "Amt des Ministerpräsidenten" and halter.get(r_g) not in (None, f): noetig.add(halter[r_g])
-                if wmp and halter.get(r_g) != f: noetig.add(koal[0])   # er braucht dafür auch die Zustimmung des Ministerpräsidenten
-                fremd_g = f != koal[0] and not wmp and halter.get(r_g) not in (None, f) and r_g != "Amt des Ministerpräsidenten"
-                if fremd_g: noetig.add(halter[r_g]); noetig.add(koal[0])   # v338 (Befund 122) fremdes Ressort
-                r2 = GZ.A.ZUSTIMMUNG.get(g)
-                if r2 and halter.get(r2) not in (None, f): noetig.add(halter[r2])
-                if GZ.A.finanz_zustimmung(g, d) and halter.get("Finanzen") not in (None, f): noetig.add(halter["Finanzen"])   # Änderung 152 (AZ Schritt 1)
+                noetig, fremd_g = noetige_zustimmung(s, f, g, d, wmp); r_g = GZ.A.G[g]["ressort"]
                 abzug = {}; _blocker = None
                 for h in noetig:
                     if h not in koal: continue
+                    if SP.fuehrt(h):
+                        if not zustimmen(s, h, f, g, d, frage=False)[0]: abzug = None; _blocker = h; break
+                        continue
                     c, v = GZ.farbe(h, g, d, s.erledigt, stufe(s.zufrieden.get(h, 60), _V.CH[h]["typ"]))
                     if c in ("rot", "schwarz"):
                         abzug = None; _blocker = h; break
@@ -296,7 +415,7 @@ def einbringen(s):
                     # Wert, es zählt nur, wenn es vor dem eingebrachten Gesetz gelegen hätte
                     from . import verhindern as _VH
                     if _VH.AN and _blocker and (g in GZ.A.KI_MIL or any(g == x for k_ in LD_LL() for x, _ in k_)):
-                        _andere = [h2 for h2 in noetig if h2 in koal and h2 != _blocker and GZ.farbe(h2, g, d, s.erledigt, stufe(s.zufrieden.get(h2, 60), _V.CH[h2]["typ"]))[0] in ("rot", "schwarz")]
+                        _andere = [h2 for h2 in noetig if h2 in koal and h2 != _blocker and farbe_partner(s, h2, g, d)[0] in ("rot", "schwarz")]
                         if not _andere:
                             fa_, ja_, ne_ = schaetzung(s, f, g, d, koal, sz)
                             if ja_ > ne_ and ja_ >= max(61, mehrheit_noetig(g, d)):
@@ -321,27 +440,34 @@ def einbringen(s):
                 for w_, g_, d_, h_ in _vorgemerkt:
                     if w_ > _best: _VH.blockade(s, h_, g_, d_, [f], "Kabinett")
             if not treffer: continue
+            if SP.MENSCHEN:   # braucht der beste Vorschlag die Zustimmung eines Spielers und sagt er nein, folgt der nächste
+                treffer.sort(key=lambda t: -t[0])
+                treffer = next(([t] for t in treffer if all(zustimmen(s, h, f, t[1], t[2])[0] for h in sorted(noetige_zustimmung(s, f, t[1], t[2], wmp)[0]) if h in koal and SP.fuehrt(h))), [])
+                if not treffer: continue
             _, g, d, abzug = max(treffer, key=lambda t: t[0])
-            for h, v in abzug.items():
-                if h in s.zufrieden: s.zufrieden[h] = max(0.0, s.zufrieden[h] + v)   # Abzug für den Eingriff (v ist negativ)
-            from . import politiker as _PO; _PO.einbringen_groll(s, g, d, f)   # v338 (Lücke 36)
+            vorlage_einbringen(s, f, g, d, abzug)
             from . import umfragen as _UM; _UM.gesetz_umfrage(s, partei, g)   # v338 (Lücke 44) Rang 4
             if (g, d) in s._druck_kand:   # v338 (Befund 93) unter Druck höchstens einmal im Jahr eingebracht, gezählt ab dem Einbringen
                 s.__dict__.setdefault("druck_zuletzt", {})[g] = s.datum + datetime.timedelta(days=365)
             s.laufend = (f, g, d, s.datum + datetime.timedelta(weeks=4)); _schwarz_eingebracht(s, f, g, d)
-            s.melde(f"{person or (partei if partei != _V.HAUPT[f] else f)} bringt {g} ein"); return
+            s.melde(f"{person or (partei if partei != _V.HAUPT[f] else f)} bringt {g} ein"); _vorlage_melden(s); return
         s.melde(f"{f} passt")
 
 def abstimmen(s):
     f, g, d = s.laufend[:3]; ist_kg = len(s.laufend) > 4; s.laufend = None
     koal = s.regierung["koalition"]; sz = sitze_f(s)
-    fa = {q: GZ.farbe(q, g, d, s.erledigt, stufe(s.zufrieden.get(q, 60), _V.CH[q]["typ"])) for q in koal if q != f}
+    schwarz_m = set()
+    if SP.MENSCHEN:
+        SP.frage_weg(s, "abstimmung", schluessel=(g, d))
+        schwarz_m = {q for q in koal if SP.fuehrt(q) and q != f and GZ.farbe(q, g, d, s.erledigt, 1)[0] == "schwarz"}
+    fa = {q: farbe_partner(s, q, g, d, ist_kg) for q in koal if q != f}
     if ist_kg:
         # Koalitionsgesetz, alle Partner stimmen zu. v338 (Lücke 100) ein neuer Chef eines Partners stimmt nur dagegen, wenn das Gesetz
         # jenseits seiner Schmerzgrenze liegt, Kernachse 80, 60, 40, Nebenachse 90, 70, 50 nach seinem Anteil, Randachse nie
         chefs0 = s.regierung.get("chefs0") or {}
         neu_fa = {}
         for q in fa:
+            if SP.fuehrt(q): neu_fa[q] = fa[q]; continue
             ch_q = _V.CH[q].get("name")
             nein = False
             if chefs0.get(q) and ch_q != chefs0[q]:
@@ -357,7 +483,7 @@ def abstimmen(s):
             neu_fa[q] = ("rot", -10.0) if nein else ("grün", 0.0)
         fa = neu_fa
     ja = sz[f] + sum(sz[q] for q, (c, v) in fa.items() if c in ("grün", "orange"))
-    nein = sum(sz[q] for q, (c, v) in fa.items() if c not in ("grün", "orange"))
+    nein = sum(sz[q] for q, (c, v) in fa.items() if c not in ("grün", "orange", "grau"))
     # v338 (Lücke 155) eine gemeinsame Fraktion stimmt nach der Mehrheit ihrer Sitze, eine Partei darin, die das Gesetz auf einer
     # Kernachse oder als Kerninteresse gegen sich hat, stimmt einzeln dagegen wie ein unzufriedener Partner (Ü)
     if not ist_kg:
@@ -368,6 +494,11 @@ def abstimmen(s):
             if len(mitgl) < 2: continue
             tot = sum(psz.get(x, 0) for x in mitgl) or 1
             for x in mitgl:
+                if SP.ist(x) and x != _V.HAUPT.get(q):   # ein Spieler in einer gemeinsamen Fraktion stimmt für seine Sitze selbst
+                    st_x = (getattr(s, "stimmen", None) or {}).get((x, g, d)) or ("nein" if GZ.A.haltung(x, g) == -d else "ja")
+                    if st_x != "ja":
+                        n_x = sz.get(q, 0) * psz.get(x, 0) / tot; ja -= n_x; nein += n_x if st_x == "nein" else 0.0
+                    continue
                 if x == _V.HAUPT.get(q) or x not in GZ.A.POS or GZ.A.haltung(x, g) != -d: continue
                 ax = list(GZ.A.G[g]["achsen"]) or []
                 if GZ.A.ki_eigen(x, g) or any(GZ.A.w(x, a) == 3 for a in ax):
@@ -433,7 +564,7 @@ def abstimmen(s):
         if g in GZ.A.KI_MIL: s.__dict__.setdefault("ki_beschluesse", []).append((s.datum.isoformat(), g, d, list(dafuer)))   # nur Messung (Bericht v32, Punkt C)
         if _SPk.KI_STIMME and g in GZ.A.KI_MIL:   # 254, Abstimmungsverhalten bei Kerninteressen
             # Enthaltung zählt nicht (Berichtigung v32), dagegen wie bei verrat unten
-            dagegen_ = [q for q, (c, v) in fa.items() if c not in ("grün", "orange")] + [q for q, x in aussen.items() if x == "nein"]
+            dagegen_ = [q for q, (c, v) in fa.items() if c not in ("grün", "orange", "grau")] + [q for q, x in aussen.items() if x == "nein"]
             for q_ in [x for x in _V.F if _V.SITZE.get(x) and (x in dafuer or x in dagegen_)]:
                 for p_ in _V.MITGLIEDER.get(q_, [_V.HAUPT.get(q_)]):
                     if p_: _SPk.KI_STIMMEN[(g, p_)] = (d if q_ in dafuer else -d, s.datum)
@@ -444,10 +575,14 @@ def abstimmen(s):
                 _FI.enttaeuschung(s, p_, {m: (0.9 if ki_weg and m in (GZ.A.ZIEL.get(p_) or []) else 0.01 * x) for m, x in s._beschluss_aerger.items()})
         from . import verhaeltnisse; verhaeltnisse.diskriminierung_gesetz(s, g, [_V.HAUPT[x] for x in dafuer if x in _V.HAUPT])   # v338 (Lücke 20)
         if f in s.zufrieden: s.zufrieden[f] += 10 if _V.CH[f]["typ"] == "Strippenzieher" else 5
-    elif f in s.zufrieden and any(c not in ("grün", "orange") for q, (c, v) in fa.items() if q != f):
+    elif f in s.zufrieden and any(c not in ("grün", "orange", "grau") for q, (c, v) in fa.items() if q != f):
         s.zufrieden[f] -= 10   # v338 (Lücke 173) nur, wenn ein Partner das Scheitern verursacht
     verrat(s, g, d, [f] + [q for q, (c, v) in fa.items() if c in ("grün", "orange")] + [q for q, x in aussen.items() if x == "ja"],
-           [q for q, (c, v) in fa.items() if c not in ("grün", "orange")] + [q for q, x in aussen.items() if x == "nein"])
+           [q for q, (c, v) in fa.items() if c not in ("grün", "orange", "grau")] + [q for q, x in aussen.items() if x == "nein"])
+    if SP.MENSCHEN:   # ein Spieler, dem ein Gesetz schwarz war, darf danach ohne den Vorwurf des Bruchs gehen
+        for q in koal:
+            if q in schwarz_m and durch and fa[q][0] == "rot": s.__dict__.setdefault("austritt_grund", {})[q] = s.datum + datetime.timedelta(weeks=26)
+        for k_ in [k_ for k_ in (getattr(s, "stimmen", None) or {}) if k_[1:] == (g, d)]: s.stimmen.pop(k_)
     for q, (c, v) in fa.items():
         if q in s.zufrieden and (c == "orange" or (c == "rot" and durch)): s.zufrieden[q] += v
         if c == "schwarz" and durch:
@@ -457,14 +592,14 @@ def abstimmen(s):
         from . import verhindern as _VH
         if _VH.AN:
             _ja_f = [f] + [q for q, (c, v) in fa.items() if c in ("grün", "orange")] + [q for q, x in aussen.items() if x == "ja"]
-            for q in [q for q, (c, v) in fa.items() if c not in ("grün", "orange")] + [q for q, x in aussen.items() if x == "nein"]:
+            for q in [q for q, (c, v) in fa.items() if c not in ("grün", "orange", "grau")] + [q for q, x in aussen.items() if x == "nein"]:
                 n_q = sz.get(q, 0)
                 if ja + n_q > nein - n_q and ja + n_q >= max(61, mehrheit_noetig(g, d)): _VH.blockade(s, q, g, d, _ja_f, "Abstimmung")
     s.melde(f"{g} {'angenommen' if durch else 'abgelehnt'} ({ja} dafür, {nein} dagegen)")
     kg = s.regierung.get("kgesetz")
     if ist_kg and kg:
         if durch: s.regierung["kgesetz"] = None
-        else: _kg_bruch(s, kg, "abgelehnt", brecher=[q for q, (c, v) in fa.items() if c not in ("grün", "orange")])
+        else: _kg_bruch(s, kg, "abgelehnt", brecher=[q for q, (c, v) in fa.items() if c not in ("grün", "orange", "grau")])
 
 def verrat(s, g, d, ja, nein):
     """v338 (Lücke 21, Doc Aktuelle Themen Zeile Wirkung, Laune und Tempo). Stimmt eine Partei gegen ihre eigene angezeigte Haltung,
@@ -497,6 +632,7 @@ def stimme_aussen(s, q, g, d):
     import sys
     A = sys.modules["abgeleitet"]
     kopf = s.regierung["koalition"][0]; p = _V.HAUPT[q]
+    if SP.ist(p): return stimme_mensch(s, q, g, d)
     h = GZ.richtung(q, g, s.erledigt)
     ax = list(A.G[g]["achsen"]) or ["R"]
     k = {3: 20, 2: 10, 1: 0}[max(A.w(p, a) for a in ax)]
@@ -653,6 +789,10 @@ def neuwahlanreiz(s, warten=False):
         lager_erw = sum((max(0.0, sz.get(g, 0) + v - basis[g]) if g in basis else v) for g, v in jetzt_.items() if g == kopf or _V.LAGER.get((g, kopf)))
     for f, n in sz.items():
         if not n: continue
+        if SP.fuehrt(f):   # ob er Neuwahlen will, entscheidet der Spieler
+            out[f] = 0.0
+            if f == kopf: s.anreiz_kopf_roh = 0.0
+            continue
         tg = TG[_V.CH[f]["typ"]]
         im_lager = f == kopf or _V.LAGER.get((f, kopf))
         chance = (1.0 if lager_erw >= 61 else 0.5) if im_lager else 0.2
@@ -727,6 +867,66 @@ def _aufloesung(s, von):
         s.regierung["kopf"] = rot["zweiter"]; s.rotation = None
         s.melde(f"{rot['zweiter']} wird bis zur Wahl Ministerpräsident")
 
+def austreten(s, q, sz, text, treu=None):
+    """Ein Partner verlässt die Koalition von sich aus. treu sind die Partner, die bleiben wollten, dann zählt es als Bruch."""
+    koal = tuple(s.regierung["koalition"]); s.regierung["koalition"] = tuple(x for x in koal if x != q); s.zufrieden.pop(q, None)
+    from . import verhindern as _VH; _VH.austritt(s, q, koal, sz)   # 316
+    s.austritt_legislatur = _wahl0(s)   # Punkt A, ein Partner ist von sich aus gegangen
+    s.melde(text); ressorts_neu(s, q, sz)   # v338 (Lücke 120)
+    if treu is not None: _bruch_folgen(s, q, treu)
+    from . import politiker as _PO; _PO.aemter(s)
+
+def ohne_mehrheit_pruefen(s, sz, wahlpause):
+    """Hat die Koalition nach einem Austritt keine Mehrheit mehr, folgt die Nachverhandlung (v338 Abweichung 31). True, wenn eine neue Regierung steht."""
+    if sum(sz[x] for x in s.regierung["koalition"]) < 61 and not wahlpause:
+        s.melde("Koalition ohne Mehrheit"); s.regierung["minderheit"] = True
+        if SP.MENSCHEN: s.regierung.setdefault("minderheit_seit", s.datum)
+        return misstrauen_pruefen(s)
+    return False
+
+def rauswerfen(s, q, sz):
+    """Der Ministerpräsident entlässt einen Partner. Folgen wie im Doc (Rauswurf), gebrochene Zusage und Groll des Chefs."""
+    koal = s.regierung["koalition"]
+    s.regierung["koalition"] = tuple(x for x in koal if x != q); s.zufrieden.pop(q, None)
+    ressorts_neu(s, q, sz)
+    s.melde(f"{koal[0]} wirft {q} aus der Regierung"); koal = s.regierung["koalition"]
+    from . import gedaechtnis; gedaechtnis.bruch(s, koal[0], [q])   # Rauswurf zählt als gebrochene Zusage (Doc)
+    from . import politiker as _PO
+    cq, ck = _PO.chef(s, _V.HAUPT.get(q)), _PO.chef(s, _V.HAUPT.get(koal[0]))
+    if cq and ck: _PO.groll_person(cq, ck["name"], 50 * _PO.UEBERG[cq["typ"]] * _PO.ANTF[cq["anteil"]])   # v338 (Lücke 57) Groll des Chefs +50
+    _PO.aemter(s)
+
+def misstrauen_pruefen(s):
+    """misstrauen mit Spielern. Wer als Spieler die Opposition führt, versucht die Alternativregierung selbst (Aktion misstrauensvotum),
+    dann läuft hier nur die Nachverhandlung des Ministerpräsidenten."""
+    if SP.MENSCHEN:
+        koal = s.regierung["koalition"]; sz = sitze_f(s); tol = s.regierung.get("tolerierer") or ()
+        opp = [f for f in _V.F if f not in koal and sz.get(f, 0) and f not in tol]
+        if opp and SP.fuehrt(max(opp, key=lambda f: sz[f])) and sum(sz.get(x, 0) for x in koal) < 61: return bool(nachverhandlung(s))
+    return misstrauen(s)
+
+def aufloesen(s, von, wie, sz=None):
+    """Die Knesset löst sich auf, Wahl 18 Wochen später. wie ist gesetz (61 Stimmen) oder amt (Ministerpräsident)."""
+    from .spiel import neuwahl
+    if wie == "gesetz":
+        s.melde(f"{von} bringt das Auflösungsgesetz ein")
+        from . import verhindern as _VH; _VH.austritt(s, von, tuple(s.regierung.get("koalition") or ()), {x: (0 if x == von else sz.get(x, 0)) for x in sz})   # 316
+    else: s.melde(f"{von} löst die Knesset auf")
+    _aufloesung(s, von); neuwahl(s)
+
+def aufloesung_spieler(s, wollen, sz):
+    """Fehlen einem Auflösungsgesetz der Computerparteien nur noch Stimmen von Spielern, werden sie gefragt, höchstens alle 26 Wochen (S,
+    Vorschlag)."""
+    n = sum(sz[f] for f in wollen); out = []
+    m = sorted([f for f in sz if sz[f] and SP.fuehrt(f)], key=lambda f: -sz[f])
+    if n >= 61 or n + sum(sz[f] for f in m) < 61: return out
+    for f in m:
+        p = SP.fuehrt(f); bis = s.__dict__.setdefault("aufloesung_nein", {})
+        if n >= 61 or bis.get(p, s.datum) > s.datum: continue
+        if SP.frage_jetzt(p, "aufloesung", "Neuwahl", {"von": wollen, "stimmen": n, "fehlen": 61 - n}, ["dafuer", "dagegen"])[0] == "dafuer": out.append(f); n += sz[f]
+        else: bis[p] = s.datum + datetime.timedelta(weeks=26)
+    return out if n >= 61 else []
+
 def _bruch_folgen(s, brecher, treu):
     from . import gedaechtnis, milieus, land as LD
     import sys
@@ -753,7 +953,7 @@ def erweiterung(s):
     nächste mit der nächstbesten Partei nach 2 Wochen. Die Ressorts der Neuen gehen in der Reihenfolge der Nachverhandlung ab, wer
     eines verliert, zählt es als gebrochene Zusage. Nicht in den 16 Wochen vor einer Wahl."""
     from . import waehler as _Wk
-    if "erweiterung" in _Wk._os_aus(): return
+    if "erweiterung" in _Wk._os_aus() or SP.fuehrt((s.regierung.get("koalition") or (None,))[0]): return   # der Spieler erweitert selbst (Aktion koalition_erweitern)
     koal = tuple(s.regierung.get("koalition") or ())
     # Berichtigung (8. Dezember 2026, als Frage CU vorgelegt). Wer dieser Regierung schon angehört hat und gegangen ist oder
     # hinausgeworfen wurde, wird bei der Erweiterung nicht wieder gefragt. Gemessen v178, Lauf 0, der Likud wirft Yisrael Beiteinu
@@ -797,6 +997,72 @@ def _mitgl_summen(V, f, kopf, c, halter, gesetz):
         except Exception: pass
     return out
 
+def nv_verdeckt(s, kopf):
+    """Verdeckter Wert je Partner in der Nachverhandlung, ein halbes Jahr der aus der Regierungsbildung, dann neu gewürfelt."""
+    V = _V; vd = getattr(s, "verdeckt_regierung", None); fest = dict(vd[1]) if (vd and s.datum < vd[0] + datetime.timedelta(days=182)) else {}
+    def hv(f):
+        k3 = (f, kopf, V.CH[f].get("name"))
+        if k3 not in fest: fest[k3] = 0.5 * (s.zufall.uniform(-10, 10) + s.zufall.uniform(-10, 10)); V.VERDECKT_NEU[k3] = fest[k3]
+        return fest[k3]
+    return hv
+
+def nv_vollziehen(s, c, neu, halter, gesetz, sums, verl, erweitern):
+    """Die Nachverhandlung oder Erweiterung ist gelungen, für Computer und Spieler dieselben Folgen."""
+    kopf = s.regierung["koalition"][0]
+    from . import milieus as _MIg
+    for f in neu: _MIg.eintritt(s, f, tuple(x for x in c if x != f))   # Kosten des Eintritts bei Gruppen und Bindung
+    from . import politiker as _POa
+    for f in neu: _POa.beitritt_anliegen(s, f, halter, gesetz if isinstance(gesetz, tuple) else None)   # FJ, nur mit KT_AN=anliegen_beitritt
+    # Erfolg, die neuen Partner kommen dazu, die Ressorts wechseln, Verlierer zählen es wie eine gebrochene Zusage
+    from . import gedaechtnis
+    s.regierung["koalition"] = c; s.regierung["ressorts"] = {r: h for r, h in halter.items()}
+    s.regierung["minderheit"] = False; s.regierung.pop("frei_versuche", None)
+    for f in neu:
+        s.runden.setdefault(f, 0)
+        if not SP.fuehrt(f): s.zufrieden[f] = max(40.0, min(90.0, 60 + sums[f] / 2))
+    for q in verl:
+        if q in s.zufrieden: s.zufrieden[q] = max(0.0, s.zufrieden[q] - 30)
+        gedaechtnis.bruch(s, kopf, [q])
+    if gesetz and gesetz[1] in GZ.A.G:
+        neu_kg = {"fuer": gesetz[0], "gesetz": gesetz[1], "frist": s.datum + datetime.timedelta(days=365)}
+        if s.regierung.get("kgesetz"): s.regierung.setdefault("kgesetz_warten", []).append(neu_kg)   # ein weiteres, nicht statt
+        else: s.regierung["kgesetz"] = neu_kg
+    s.melde(("Erweiterung, Regierung " if erweitern else "Nachverhandlung, Regierung ") + "+".join(c))
+    s.__dict__.setdefault("ressort_log", []).append((s.datum.isoformat(), "Erweiterung" if erweitern else "Nachverhandlung", tuple(c), tuple(neu), {r: h for r, h in halter.items()}))   # nur Messung
+    from . import politiker; politiker.aemter(s)
+    if getattr(s, "chroniken", None) is not None: s.chroniken["Regierungen"].append((s.datum.isoformat(), kopf, tuple(c)))
+
+def nv_gescheitert(s, c, neu, ernst, erweitern):
+    from . import milieus as _MIg
+    for f in ernst: _MIg.gespraech(s, f, tuple(x for x in c if x != f))
+    s.melde(("Erweiterung der Regierung um " if erweitern else "Nachverhandlung mit ") + "+".join(neu) + " scheitert" + (" nach ernsthaften Gesprächen" if ernst else ""))
+
+def angebot_an_spieler(s, f, kopf, c, halter, gesetz, pool, erweitern):
+    """Ein Angebot des Computers in der Nachverhandlung an die Partei eines Spielers. Er nimmt an, lehnt ab oder verlangt etwas, höchstens 2
+    Runden. Gibt (angenommen, ernst, halter, gesetz, was abgegeben wurde) zurück."""
+    V = _V; p = SP.fuehrt(f); verl = set(); koal = tuple(s.regierung["koalition"])
+    for runde in range(3):
+        a, par = SP.frage_jetzt(p, "eintritt", "Erweiterung", {"kopf": kopf, "koalition": c, "ressorts": [r for r, h in halter.items() if h == f], "gesetz": gesetz,
+                                "runde": runde + 1, "verteilung": halter, "erweiterung": bool(erweitern)}, ["annehmen", "ablehnen"] + (["gegenangebot"] if runde < 2 else []))
+        if a == "annehmen": return True, True, halter, gesetz, verl
+        if a == "ablehnen": return False, runde > 0, halter, gesetz, verl
+        # Gegenangebot, der Ministerpräsident gibt nach, solange er nicht unter 0 fällt und kein alter Partner unter −15
+        h2 = dict(halter); g2 = gesetz; r = par.get("ressort"); g = par.get("gesetz"); v2 = set()
+        if r in pool:
+            if h2.get(r) in koal[1:]: v2.add(h2[r])
+            h2[r] = f
+        elif par.get("gewicht") and pool:
+            r = pool[0]
+            if h2.get(r) in koal[1:]: v2.add(h2[r])
+            h2[r] = f
+        if g and g in GZ.A.G: g2 = (f, g)
+        try: ok = V.summe(kopf, kopf, c, h2, g2)[0] >= 0 and all(V.summe(q, kopf, c, h2, g2)[0] >= -15 for q in koal[1:])
+        except Exception: ok = False
+        if ok:
+            halter, gesetz = h2, g2; verl |= v2
+            if r in pool: pool.remove(r)
+    return False, True, halter, gesetz, verl
+
 def nachverhandlung(s, erweitern=False, ohne=None):
     """v338 (Abweichung 31, Doc Nachverhandlung) Hat die Koalition zu wenig Sitze, verhandelt der Ministerpräsident für die ganze
     Koalition mit Parteien außerhalb. Optionen sind die Koalition plus so wenige Parteien wie nötig, höchstens eine überzählig.
@@ -807,6 +1073,7 @@ def nachverhandlung(s, erweitern=False, ohne=None):
     Summen verbessert haben oder der verdeckte Wert neu ist (Ü nach 6 Monaten). Rückgabe True bei Erfolg."""
     import itertools as _it
     V = _V; koal = tuple(s.regierung["koalition"]); kopf = koal[0]; sz = sitze_f(s)
+    if ohne is None and SP.fuehrt(kopf): return False   # der Spieler verhandelt selbst (Aktionen nachverhandeln und koalition_erweitern)
     if ohne is not None: koal = tuple(x for x in koal if x != ohne)   # Entscheidung AL, Probe ohne Folgen
     elif not erweitern:
         if s.datum < getattr(s, "nv_naechster", s.datum): return False
@@ -817,12 +1084,8 @@ def nachverhandlung(s, erweitern=False, ohne=None):
     aussen = [f for f in V.F if f not in koal and sz.get(f, 0) and f not in tol and f != ohne]
     if erweitern and "erw_sperre" not in _MIb_aus(): aussen = [f for f in aussen if f not in (s.regierung.get("alle_partner") or ())]
     ks = sum(sz.get(x, 0) for x in koal)
-    vd = getattr(s, "verdeckt_regierung", None); fest = dict(vd[1]) if (vd and s.datum < vd[0] + datetime.timedelta(days=182)) else {}
+    vd = getattr(s, "verdeckt_regierung", None); hv = nv_verdeckt(s, kopf)
     versucht = s.__dict__.setdefault("erw_versucht" if erweitern else "nv_versucht", {})
-    def hv(f):
-        k3 = (f, kopf, V.CH[f].get("name"))
-        if k3 not in fest: fest[k3] = 0.5 * (s.zufall.uniform(-10, 10) + s.zufall.uniform(-10, 10)); V.VERDECKT_NEU[k3] = fest[k3]
-        return fest[k3]
     def pool_fuer(c, neu):
         """Ressorts in der Reihenfolge, in der sie abgegeben werden."""
         frei = [r for r, h in halter0.items() if h is None or h not in koal]
@@ -928,8 +1191,14 @@ def nachverhandlung(s, erweitern=False, ohne=None):
     if not beste: return False
     _, c, neu, halter, gesetz, sums, verl, pool = beste
     _erw_w = V.MINDERHEIT_KOSTEN * min(ERW_SITZE, sum(sz[x] for x in neu)) if (erweitern and ks <= 62 and "erw_wert" not in _MIb_aus()) else 0.0
-    ok = True
+    ok = True; ernst_m = []
     for f in neu:
+        if SP.fuehrt(f):
+            ja_, ernst_, halter, gesetz, verl_ = angebot_an_spieler(s, f, kopf, c, halter, gesetz, pool, erweitern); verl |= verl_
+            if not ja_:
+                ok = False
+                if ernst_: ernst_m.append(f)
+            continue
         # 312, jedes Mitglied einer gemeinsamen Fraktion, die neu dazukommt, muss selbst ja sagen (Ja-Grenze seines Chefs)
         if NV_MITGLIEDER and any(sp_ < (5 if (V.D["CHEFS"].get(p_) or {}).get("typ") == "Strippenzieher" else 0) for p_, sp_ in _mitgl_summen(V, f, kopf, c, halter, gesetz)):
             ok = False; continue
@@ -946,34 +1215,14 @@ def nachverhandlung(s, erweitern=False, ohne=None):
                 except Exception: _jetzt = 0.0
             if V.summe(kopf, kopf, c, halter, gesetz)[0] - _jetzt + _erw_w >= 0 and V.summe(f, kopf, c, halter, gesetz)[0] + hv(f) >= ja: continue
         ok = False
-    from . import milieus as _MIg
     if not ok:
         versucht[c] = (False, dict(sums), vd[0] if vd else None)
         # Ernsthafte Gespräche (die Partei lehnt nicht sofort ab, ihre Summe liegt im Bereich eines Gegenangebots) kosten einen Teil
         # dessen, was der Eintritt kosten würde (Folgeauftrag zu v9, Punkt 4)
-        ernst = [f for f in neu if sums[f] + hv(f) >= (5 if V.CH[f]["typ"] == "Strippenzieher" else 0) - 15]
-        for f in ernst: _MIg.gespraech(s, f, tuple(x for x in c if x != f))
-        s.melde(("Erweiterung der Regierung um " if erweitern else "Nachverhandlung mit ") + "+".join(neu) + " scheitert" + (" nach ernsthaften Gesprächen" if ernst else ""))
+        ernst = [f for f in neu if (f in ernst_m if SP.fuehrt(f) else sums[f] + hv(f) >= (5 if V.CH[f]["typ"] == "Strippenzieher" else 0) - 15)]
+        nv_gescheitert(s, c, neu, ernst, erweitern)
         return "ernst" if (erweitern and ernst) else False
-    for f in neu: _MIg.eintritt(s, f, tuple(x for x in c if x != f))   # Kosten des Eintritts bei Gruppen und Bindung
-    from . import politiker as _POa
-    for f in neu: _POa.beitritt_anliegen(s, f, halter, gesetz if isinstance(gesetz, tuple) else None)   # FJ, nur mit KT_AN=anliegen_beitritt
-    # Erfolg, die neuen Partner kommen dazu, die Ressorts wechseln, Verlierer zählen es wie eine gebrochene Zusage
-    from . import gedaechtnis
-    s.regierung["koalition"] = c; s.regierung["ressorts"] = {r: h for r, h in halter.items()}
-    s.regierung["minderheit"] = False; s.regierung.pop("frei_versuche", None)
-    for f in neu: s.zufrieden[f] = max(40.0, min(90.0, 60 + sums[f] / 2)); s.runden.setdefault(f, 0)
-    for q in verl:
-        if q in s.zufrieden: s.zufrieden[q] = max(0.0, s.zufrieden[q] - 30)
-        gedaechtnis.bruch(s, kopf, [q])
-    if gesetz and gesetz[1] in GZ.A.G:
-        neu_kg = {"fuer": gesetz[0], "gesetz": gesetz[1], "frist": s.datum + datetime.timedelta(days=365)}
-        if s.regierung.get("kgesetz"): s.regierung.setdefault("kgesetz_warten", []).append(neu_kg)   # ein weiteres, nicht statt
-        else: s.regierung["kgesetz"] = neu_kg
-    s.melde(("Erweiterung, Regierung " if erweitern else "Nachverhandlung, Regierung ") + "+".join(c))
-    s.__dict__.setdefault("ressort_log", []).append((s.datum.isoformat(), "Erweiterung" if erweitern else "Nachverhandlung", tuple(c), tuple(neu), {r: h for r, h in halter.items()}))   # nur Messung
-    from . import politiker; politiker.aemter(s)
-    if getattr(s, "chroniken", None) is not None: s.chroniken["Regierungen"].append((s.datum.isoformat(), kopf, tuple(c)))
+    nv_vollziehen(s, c, neu, halter, gesetz, sums, verl, erweitern)
     return True
 
 def misstrauen(s):
@@ -1061,7 +1310,7 @@ def woche(s, neuwahl):
     s._emp_alt = dict(emp)
     if getattr(s, "nachverhandeln", False):
         s.nachverhandeln = False; s.misstrauen_pause = None; s.melde("Neuer Chef beim Ministerpräsidenten, Nachverhandlung")
-        if misstrauen(s): return    # v338 (Lücke 41)
+        if misstrauen_pruefen(s): return    # v338 (Lücke 41)
     if s.laufend and s.datum >= s.laufend[3]: abstimmen(s)
     # v338 (Lücke 58) Notfall, bei vollem Druck darf der Ressortinhaber ein zweites Gesetz sofort einbringen, auch wenn ein anderes
     # läuft, will er nicht, der Ministerpräsident mit dem Veto des Ministers
@@ -1081,8 +1330,11 @@ def woche(s, neuwahl):
                 if GZ.A.G[g_]["ressort"] in halter_ and halter_[GZ.A.G[g_]["ressort"]] is None: continue   # v338 (Abweichung 120)
                 h_ = halter_.get(GZ.A.G[g_]["ressort"]) or koal_[0]
                 if h_ not in koal_: continue
-                wer = h_ if GZ.richtung(h_, g_, s.erledigt) != -r_ else koal_[0]
-                if wer != h_:
+                wer = h_ if GZ.richtung(h_, g_, s.erledigt) != -r_ and not SP.fuehrt(h_) else koal_[0]
+                if SP.fuehrt(wer): continue   # ein Spieler bringt es selbst ein (Aktion notfall_einbringen)
+                if wer != h_ and SP.fuehrt(h_):
+                    if not zustimmen(s, h_, wer, g_, r_, frage=False)[0]: continue
+                elif wer != h_:
                     c_, v_ = GZ.farbe(h_, g_, r_, s.erledigt, stufe(s.zufrieden.get(h_, 60), _V.CH[h_]["typ"]))
                     if c_ in ("rot", "schwarz"): continue
                 # v338 (Befund 101, Doc Lücke 211) auch im Notfall nur mit 61 in der Anzeige und ohne einen schwarzen Partner, den die
@@ -1091,12 +1343,13 @@ def woche(s, neuwahl):
                 ksz_n = sum(sz_n.get(x, 0) for x in koal_)
                 if any(c == "schwarz" and ksz_n - sz_n.get(q, 0) < 61 for q, (c, v) in fa_n.items()): continue
                 if not (ja_n > nein_n and ja_n >= max(61, mehrheit_noetig(g_, r_))): continue
+                if wer != h_ and SP.fuehrt(h_) and not zustimmen(s, h_, wer, g_, r_, "Notfall")[0]: continue
                 if s.laufend: s.laufend_not = (wer, g_, r_, s.datum + datetime.timedelta(weeks=4))
                 else: s.laufend = (wer, g_, r_, s.datum + datetime.timedelta(weeks=4))
                 s.runden[wer] = s.runden.get(wer, 0) + 1; _schwarz_eingebracht(s, wer, g_, r_)
                 s.naechste_runde = s.datum + datetime.timedelta(weeks=8)
                 s.__dict__.setdefault("druck_zuletzt", {})[g_] = s.datum + datetime.timedelta(days=365)   # v338 (Befund 93)
-                s.melde(f"Notfall, {wer} bringt {g_} ein ({k_})"); _not_gesetzt = True; break
+                s.melde(f"Notfall, {wer} bringt {g_} ein ({k_})"); _vorlage_melden(s); _not_gesetzt = True; break
             if _not_gesetzt: break
     kg = s.regierung.get("kgesetz")
     if kg and s.datum > kg["frist"] and not (s.laufend and len(s.laufend) > 4): _kg_bruch(s, kg, "Frist verpasst")
@@ -1111,27 +1364,20 @@ def woche(s, neuwahl):
             s.zufrieden[q] = 0.0
     for q in list(s.zufrieden):
         if stufe(s.zufrieden[q], _V.CH[q]["typ"]) == 4:
-            _kv316 = tuple(s.regierung["koalition"])
-            s.regierung["koalition"] = tuple(x for x in s.regierung["koalition"] if x != q); del s.zufrieden[q]
-            from . import verhindern as _VH; _VH.austritt(s, q, _kv316, sz)   # 316
-            s.austritt_legislatur = _wahl0(s)   # Punkt A, ein Partner ist von sich aus gegangen
-            s.melde(f"{q} verlässt die Koalition"); ressorts_neu(s, q, sz)   # v338 (Lücke 120)
-            from . import politiker as _PO; _PO.aemter(s)
-            if sum(sz[x] for x in s.regierung["koalition"]) < 61 and not wahlpause:
-                # v338 (Abweichung 31, Doc Nachverhandlung) der Austritt löst die Nachverhandlung aus, scheitert sie, regiert die
-                # Koalition als Minderheit weiter
-                s.melde("Koalition ohne Mehrheit"); s.regierung["minderheit"] = True
-                if misstrauen(s): return
+            austreten(s, q, sz, f"{q} verlässt die Koalition")
+            # v338 (Abweichung 31, Doc Nachverhandlung) der Austritt löst die Nachverhandlung aus, scheitert sie, regiert die Koalition
+            # als Minderheit weiter
+            if ohne_mehrheit_pruefen(s, sz, wahlpause): return
     if sum(sz.get(x, 0) for x in s.regierung["koalition"]) < 61 and not wahlpause and not s.termine.get("knesset") <= s.datum + datetime.timedelta(weeks=18):
         if not s.regierung.get("minderheit"):
             s.melde("Koalition ohne Mehrheit"); s.regierung["minderheit"] = True; s.regierung["minderheit_seit"] = s.datum
-            if misstrauen(s): return
+            if misstrauen_pruefen(s): return
             # v337 (H) Scheitert die Nachverhandlung, regiert die Koalition als Minderheit weiter (Auflösung, Bestätigung, Misstrauensvotum)
     elif s.regierung.get("minderheit") and sum(sz.get(x, 0) for x in s.regierung["koalition"]) >= 61: s.regierung["minderheit"] = False
     if s.regierung.get("minderheit") and not wahlpause and sum(sz.get(x, 0) for x in s.regierung["koalition"]) < 61:
         if nachverhandlung(s): return   # v338 (Abweichung 31) ein Versuch alle 2 Wochen
     if s.regierung.get("minderheit") and s.datum.toordinal() % 91 < 7 and not wahlpause:   # Ü, einmal im Quartal
-        if misstrauen(s): return
+        if misstrauen_pruefen(s): return
     # v337 (H) Rotation, Wechsel zur Halbzeit. v338 (Lücke 56) fällt der Zweite weg, endet sie, stirbt oder stürzt der Erste,
     # übernimmt der Zweite sofort
     rot = getattr(s, "rotation", None)
@@ -1147,7 +1393,8 @@ def woche(s, neuwahl):
         ch2 = _PO.chef(s, _V.HAUPT.get(rot["zweiter"]))
         if rot.get("chef_zweiter") is None and ch2: rot["chef_zweiter"] = ch2["name"]
         elif ch2 and rot.get("chef_zweiter") and ch2["name"] != rot["chef_zweiter"]:
-            if _V.BW.get((rot["erster"], rot["zweiter"]), 0) >= 0:
+            if (_V.BW.get((rot["erster"], rot["zweiter"]), 0) >= 0 if not SP.fuehrt(rot["erster"]) else SP.frage_jetzt(SP.fuehrt(rot["erster"]), "rotation_anspruch",
+                    "KabinettRotation", {"partner": rot["zweiter"], "neuer_chef": ch2["name"]}, ["ja", "nein"])[0] == "ja"):
                 rot["chef_zweiter"] = ch2["name"]; s.melde(f"{ch2['name']} übernimmt den Anspruch auf die Rotation")
             else:
                 from . import gedaechtnis
@@ -1165,7 +1412,7 @@ def woche(s, neuwahl):
         # Rauswurf (S, Übergang): ein Partner auf Stufe 3 fliegt, wenn die Regierung ohne ihn weiter 61 hat
         koal = s.regierung["koalition"]
         rot_ = getattr(s, "rotation", None)
-        for q in [x for x in koal[1:] if x in s.zufrieden and stufe(s.zufrieden[x], _V.CH[x]["typ"]) == 3]:
+        for q in [x for x in koal[1:] if x in s.zufrieden and stufe(s.zufrieden[x], _V.CH[x]["typ"]) == 3 and not SP.fuehrt(koal[0])]:   # als Ministerpräsident wirft der Spieler selbst raus
             if rot_ and q == rot_.get("zweiter"): continue   # v338 (Lücke 57) nie den Partner des Wechsel-Ministerpräsidenten
             fest = [x for x in koal if x != q and x not in (getattr(s, "einheit", None) or [])]   # v337 (51b) Einheitsparteien zählen nicht
             gewollt = (getattr(s, "anreiz", None) or {}).get(koal[0], 0) > 10   # Neuwahl gewollt, dann darf die Mehrheit fallen
@@ -1198,15 +1445,8 @@ def woche(s, neuwahl):
                         besser = _neu is not None and _neu >= _jetzt + 10
                     except Exception: besser = False
             if mehrheit or gewollt or besser:
-                s.regierung["koalition"] = tuple(x for x in koal if x != q); del s.zufrieden[q]
-                ressorts_neu(s, q, sz)
-                s.melde(f"{koal[0]} wirft {q} aus der Regierung"); koal = s.regierung["koalition"]
-                from . import gedaechtnis; gedaechtnis.bruch(s, koal[0], [q])   # Rauswurf zählt als gebrochene Zusage (Doc)
-                from . import politiker as _PO
-                cq, ck = _PO.chef(s, _V.HAUPT.get(q)), _PO.chef(s, _V.HAUPT.get(koal[0]))
-                if cq and ck: _PO.groll_person(cq, ck["name"], 50 * _PO.UEBERG[cq["typ"]] * _PO.ANTF[cq["anteil"]])   # v338 (Lücke 57) Groll des Chefs +50
-                _PO.aemter(s)
-                if not mehrheit and not gewollt: misstrauen(s)   # Nachverhandlung wie bei einem Austritt
+                rauswerfen(s, q, sz); koal = s.regierung["koalition"]
+                if not mehrheit and not gewollt: misstrauen_pruefen(s)   # Nachverhandlung wie bei einem Austritt
         s.anreiz = neuwahlanreiz(s, warten=True); koal = s.regierung["koalition"]
         from . import umfragen as _UM   # v338 (Abweichung 44) Rang 2 vor einer Neuwahlentscheidung
         for f_, a_ in s.anreiz.items():
@@ -1214,20 +1454,15 @@ def woche(s, neuwahl):
         # v338 (Lücke 119) das Auflösungsgesetz darf jede Partei einbringen, auch aus der Opposition, wenn die Anzeige 61 dafür zeigt.
         # Ein, wer den höchsten Anreiz hat (Ü)
         wollen = [f for f, n in sz.items() if n and s.anreiz.get(f, 0) > 10]
+        if SP.MENSCHEN and wollen: wollen += aufloesung_spieler(s, wollen, sz)
         if sum(sz[f] for f in wollen) >= 61:
             von = max(wollen, key=lambda f: s.anreiz.get(f, 0))
-            s.melde(f"{von} bringt das Auflösungsgesetz ein")
-            from . import verhindern as _VH; _VH.austritt(s, von, tuple(s.regierung.get("koalition") or ()), {x: (0 if x == von else sz.get(x, 0)) for x in sz})   # 316
-            _aufloesung(s, von); neuwahl(s); return
+            aufloesen(s, von, "gesetz", sz); return
         # v338 (Lücke 119) ein Partner, der Neuwahlen will, tritt aus, wenn sein Austritt die Mehrheit kostet
         for q in koal[1:]:
             if s.anreiz.get(q, 0) > 10 and q in s.zufrieden and sum(sz.get(x, 0) for x in koal) >= 61 and sum(sz.get(x, 0) for x in koal if x != q) < 61:
                 treu = [x for x in koal if x != q and s.anreiz.get(x, 0) <= 10]
-                s.regierung["koalition"] = tuple(x for x in koal if x != q); del s.zufrieden[q]
-                from . import verhindern as _VH; _VH.austritt(s, q, tuple(koal), sz)   # 316
-                s.melde(f"{q} verlässt die Koalition, um Neuwahlen zu erzwingen"); ressorts_neu(s, q, sz); s.austritt_legislatur = _wahl0(s)
-                _bruch_folgen(s, q, treu)
-                from . import politiker as _PO; _PO.aemter(s)
+                austreten(s, q, sz, f"{q} verlässt die Koalition, um Neuwahlen zu erzwingen", treu)
                 koal = s.regierung["koalition"]; break
         # v337 (H) Auflösung durch den Ministerpräsidenten bei wackelnder Mehrheit
         # wackelnd heißt, ohne die Partner auf Stufe 3 oder 4 gibt es keine Mehrheit mehr (Doc Neuwahlanreiz)
@@ -1238,9 +1473,14 @@ def woche(s, neuwahl):
         if (wackelt or _breiter) and s.anreiz.get(koal[0], 0) > 10:
             rot = getattr(s, "rotation", None)
             if not (rot and rot["erster"] != koal[0] and rot["zweiter"] == koal[0] and s.anreiz.get(rot["erster"], 0) <= 10):   # Veto des Ministerpräsidenten
-                s.melde(f"{koal[0]} löst die Knesset auf"); _aufloesung(s, koal[0]); neuwahl(s); return
+                aufloesen(s, koal[0], "amt"); return
     anreiz = getattr(s, "anreiz", {})
     if s.datum >= s.bestaetigung and not wahlpause:
+        stimme_ = {}
+        for x, n in sz.items():   # Spieler stimmen selbst ab, der Ministerpräsident für sich
+            if n and SP.fuehrt(x) and x != s.regierung["koalition"][0]:
+                stimme_[x] = SP.frage_jetzt(SP.fuehrt(x), "bestaetigung", "Bestaetigung", {"regierung": s.regierung["koalition"], "rolle": "partner" if x in s.regierung["koalition"]
+                                            else ("tolerierer" if x in (s.regierung.get("tolerierer") or ()) else "opposition")}, ["dafuer", "dagegen", "enthaltung"])[0]
         ja = sum(sz[x] for x in s.regierung["koalition"] if x == s.regierung["koalition"][0] or (stufe(s.zufrieden.get(x, 60.0), _V.CH[x]["typ"]) < 3 and anreiz.get(x, 0) <= 10))
         # v337 (Lücke 7) Mehrheit der Abstimmenden. Tolerierer enthalten sich, außer sie wollen Neuwahlen. Die Opposition stimmt
         # dagegen, außer ihr Beziehungswert zum Kopf liegt ab 30 (S), dann enthält sie sich
@@ -1253,6 +1493,9 @@ def woche(s, neuwahl):
                 neu_ch = (s.regierung.get("chefs0") or {}).get(x) not in (None, _V.CH[x].get("name"))
                 nein_s += n if (anreiz.get(x, 0) > 10 or x in (s.regierung.get("tol_bruch") or ()) or neu_ch) else 0
             elif _V.BW.get((x, kopf_), 0.0) < 30 or anreiz.get(x, 0) > 10: nein_s += n
+        for x, a_ in stimme_.items():
+            alt_ja = x in s.regierung["koalition"]; alt_nein = not alt_ja and x not in tol and _V.BW.get((x, kopf_), 0.0) < 30
+            ja += sz[x] * ((a_ == "dafuer") - alt_ja); nein_s += sz[x] * ((a_ == "dagegen") - alt_nein)
         nein = [f"{x} (Stufe {stufe(s.zufrieden.get(x, 60.0), _V.CH[x]['typ'])}, Anreiz {anreiz.get(x, 0):.0f})" for x in s.regierung["koalition"][1:]
                 if not (stufe(s.zufrieden.get(x, 60.0), _V.CH[x]["typ"]) < 3 and anreiz.get(x, 0) <= 10)]
         s.melde(f"jährliche Bestätigung {ja} dafür" + (", dagegen " + ", ".join(nein) if nein else ""))
@@ -1261,7 +1504,7 @@ def woche(s, neuwahl):
             # v337 (67) wer zufrieden ist und aus Kalkül mit Nein stimmt, bricht die Koalition. Gedächtnis −20 beim Kopf und bei den
             # Partnern, die bleiben wollten, die Wähler urteilen nach ihrer Laune gegenüber der Regierung
             koal = s.regierung["koalition"]
-            brecher = [x for x in koal[1:] if stufe(s.zufrieden.get(x, 60.0), _V.CH[x]["typ"]) < 3 and anreiz.get(x, 0) > 10]
+            brecher = [x for x in koal[1:] if stufe(s.zufrieden.get(x, 60.0), _V.CH[x]["typ"]) < 3 and anreiz.get(x, 0) > 10 or stimme_.get(x) == "dagegen"]
             treu = [x for x in koal if x not in brecher and (x == koal[0] or anreiz.get(x, 0) <= 10)]
             for b in brecher: _bruch_folgen(s, b, treu)
             if brecher: s.austritt_legislatur = _wahl0(s)   # Punkt A, Bruch zählt als Gehen aus eigenem Willen

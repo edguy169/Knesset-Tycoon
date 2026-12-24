@@ -28,6 +28,8 @@ def start(s, b, regs, wahltag):
             if plan is None and not rat.get(p) and st.get(p, 0) / tot < 0.01: continue
             sitze120 = rat.get(p, 0) * 120 / n_rat
             grenze = FI.grenze_einheiten(round(sitze120), not rat.get(p)) * einheit
+            if SP.ist(p):   # der Spieler bucht selbst, in den Städten ohne Agentur, bis er eine nimmt
+                s.wk_kommunal[(r, p)] = dict(wahltag=wahltag, budget=grenze, agentur=WK.AGENTUR[0][0], agentur_kosten=0.0, anteil=anteil, feld={}, rest={}); continue
             wochen = max(1, min(WOCHEN, (wahltag - s.datum).days // 7))
             stufe = 0
             for i, (mult, kost, ab) in enumerate(WK.AGENTUR):
@@ -75,6 +77,7 @@ def _woche(s):
         geld = d["budget"] / rest_w
         if d["agentur_kosten"]: WK._bezahlen(s, [p], d["agentur_kosten"])
         mult = FI.werbe_mult(s, p, d["agentur"])
+        if SP.ist(p): _ausfuehren(s, r, p, d, [(a_, k_, x_) for a_, _, k_, x_ in WK.faellig(s, p, "kommunal", r)], mult, W.MIL); continue
         ziele = WK._ziele([p]) or list(W.MIL)
         def grenz(x): return WK.HALB / (x + WK.HALB) ** 2
         Rg = W.M.D["regionen"][r]
@@ -102,16 +105,23 @@ def _woche(s):
         if s.fin.get(p, {}).get("gesperrt"): gebucht = []; ausgabe = 0.0   # gesperrtes Konto, keine Werbung (Lücke 84)
         d["budget"] -= ausgabe * teil
         if L_n: wkn["listen"][L_n]["budget"] -= ausgabe * (1 - teil)
-        if ausgabe: WK._bezahlen(s, [p], ausgabe)
-        for m in list(d["feld"]): d["feld"][m] *= 0.5
-        for art, k, preis in gebucht:
-            for m in (W.MIL if art != "gross" else ziele):
-                x = WK.STAERKE[art] * 0.5 ** k * mult * (WK.zugkraft(s, [p], r, m) if art == "gross" else 1.0)
-                if x <= 0: continue
-                d["feld"][m] = d["feld"].get(m, 0.0) + x; d["rest"][m] = d["rest"].get(m, 0.0) + 0.1 * x
-                if L_n:   # v338 (Lücke 241) Wirkung auch für die Knessetwahl in dieser Region
-                    Wn = wkn["w"][L_n]
-                    Wn["feld"][(r, m)] = Wn["feld"].get((r, m), 0.0) + x; Wn["feld_rest"][(r, m)] = Wn["feld_rest"].get((r, m), 0.0) + 0.1 * x
+        _ausfuehren(s, r, p, d, gebucht, mult, ziele)
+
+def _ausfuehren(s, r, p, d, gebucht, mult, ziele):
+    """Aktionen einer Partei in einer Stadt bezahlen und wirken lassen, für Computer und Spieler. gebucht sind (Art, wievielte, Preis)."""
+    wkn = getattr(s, "wk", None) or {}
+    L_n = next((L for L, dn in (wkn.get("listen") or {}).items() if p in dn["ps"]), None)
+    ausgabe = sum(x[2] for x in gebucht)
+    if ausgabe: WK._bezahlen(s, [p], ausgabe)
+    for m in list(d["feld"]): d["feld"][m] *= 0.5
+    for art, k, preis in gebucht:
+        for m in (W.MIL if art != "gross" else ziele):
+            x = WK.STAERKE[art] * 0.5 ** k * mult * (WK.zugkraft(s, [p], r, m) if art == "gross" else 1.0)
+            if x <= 0: continue
+            d["feld"][m] = d["feld"].get(m, 0.0) + x; d["rest"][m] = d["rest"].get(m, 0.0) + 0.1 * x
+            if L_n:   # v338 (Lücke 241) Wirkung auch für die Knessetwahl in dieser Region
+                Wn = wkn["w"][L_n]
+                Wn["feld"][(r, m)] = Wn["feld"].get((r, m), 0.0) + x; Wn["feld_rest"][(r, m)] = Wn["feld_rest"].get((r, m), 0.0) + 0.1 * x
 
 def bonus(s, r, p, m):
     """Zuspruch und Mobilisierung der Partei p in Region r beim Milieu m, für die Kommunalwahl."""

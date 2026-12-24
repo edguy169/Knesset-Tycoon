@@ -3,6 +3,7 @@ Stand Stufe 4a. Alle Zahlen aus dem Doc, Übergänge sind mit (Ü) markiert und 
 import math, datetime, os
 from . import waehler as W
 from .regierung import _V
+from . import spieler as SP
 import sys
 A = sys.modules["abgeleitet"]
 

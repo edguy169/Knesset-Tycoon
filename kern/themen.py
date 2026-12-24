@@ -91,6 +91,10 @@ PARTEI_THEMA = {"Zehut": "Cannabis"}
 # lief dann vier Wochen vor der Wahl aus), und sie setzt es wieder, wenn ein anderes Thema es verdrängt. Schalter KT_AUS=thema_waehler, Messgröße KT_THEMA_ANTEIL
 import os as _os
 THEMA_ANTEIL = float(_os.environ.get("KT_THEMA_ANTEIL", "0.10"))   # 229 (DY, Entscheidung von Pascal im Folgeauftrag zu v25), vorher 0,20
+def partei_themen(s):
+    """Partei -> Thema, die Startdaten und was Spieler für ihre Partei festgelegt haben (None nimmt es zurück)."""
+    eigen = getattr(s, "partei_thema", None)
+    return PARTEI_THEMA if not eigen else {p: g for p, g in {**PARTEI_THEMA, **eigen}.items() if g}
 def partei_thema(s):
     import os
     from . import modell as _MM
@@ -102,7 +106,7 @@ def partei_thema(s):
     # Wahlkampf und hat keine Themenwähler. Bisher holte Zehut nach der Auflösung über das Thema 0,7 % (Lauf 0, G8)
     if W.AUS_UEBERALL: dran -= W.AUS_PARTEIEN
     t_ = s.termine.get("knesset"); neu_regel = "thema_waehler" not in os.environ.get("KT_AUS", "")
-    for p, g in PARTEI_THEMA.items():
+    for p, g in partei_themen(s).items():
         if p not in dran or g not in A.G: continue
         if neu_regel:
             # in den letzten 8 Wochen vor der Wahl, verdrängt ein anderes Thema ihres, setzt die Partei es wieder (sie hat nur dieses)
