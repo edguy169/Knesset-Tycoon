@@ -8,7 +8,9 @@ STANDARD_AN = ("fluegel_quellen", "amt_abstimmung", "anklage_liberal", "start_ne
                "aerger_ziel", "lager_ziel", "fluegel_ki", "bindung_start_ziel", "liste_huerde", "rat_treu", "verzicht_runde", "ya_shinui",
                "rabbiner_liste", "zehut_fluegel", "zehut_abspaltung", "aus_ueberall", "amt_vorsprung2", "nl_likud",
                "abzug_ermittlung",   # G11 (408 FDW)
-               "huerde_aufloesen_ohne_sitz")   # G12 (413, FDX Gegenvorschlag, Nachtrag 2 zu v64)
+               "huerde_aufloesen_ohne_sitz",   # G12 (413, FDX Gegenvorschlag, Nachtrag 2 zu v64)
+               "ruhe_startdaten",   # G13 (412, Entscheidung zu v65)
+               "verhasst_grenze")   # G13 (414, Folgeauftrag zu v65 Punkt 1 a)
 STANDARD_WERTE = {"KT_NEU_BONUS": "2.0", "KT_POS_ACHSEN": "S=2.67", "KT_AMT_ZWISCHEN": "0"}   # G11 (410 FDT)
 if _os.environ.get("KT_STANDARD", "") != "alt":
     _an = [x for x in (_os.environ.get("KT_AN") or "").split(",") if x]
