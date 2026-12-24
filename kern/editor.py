@@ -39,6 +39,7 @@ GRUENDE = {
     "ohne_milieu": ("Dieses Kerninteresse hätte kein Milieu mehr.", "No group would hold this core interest any more."), "geschuetzt": ("Das Szenario 2015 lässt sich nicht überschreiben.", "The 2015 scenario cannot be overwritten."),
     "kaputt": ("Diese Datei ist kein lesbares Szenario.", "This file is not a readable scenario."), "zu_neu": ("Das Szenario stammt aus einer neueren Fassung des Spiels.", "The scenario comes from a newer version of the game."),
     "fehlt": ("Das Szenario wurde nicht gefunden.", "The scenario was not found."), "nicht_spielbar": ("Das Szenario ist so nicht spielbar.", "The scenario cannot be played like this."),
+    "nur_ein_wunschressort": ("Das Spiel kennt je Partei nur ein festes Wunschressort.", "The game knows only one fixed preferred ministry per party."),
     "schreiben": ("Das Szenario konnte nicht gespeichert werden.", "The scenario could not be saved."),
 }
 def grund_text(grund, sprache="de"): return GRUENDE[grund][1 if sprache == "en" else 0]
@@ -201,6 +202,68 @@ def aendern(sz, bereich, schluessel, feld, wert):
     if g and g != "chef_fehlt": return {"ok": False, "grund": g}
     _setzen(sz["aenderungen"], bereich, schluessel, feld, copy.deepcopy(wert))
     return {"ok": True, "grund": None}
+
+def aus_pfaden(name, pfade):
+    """Szenario aus dem Dict der Oberfläche (oberflaeche/web/seiten/editor.js), Pfad -> Wert, etwa „gesetz/Sperrklausel“: 2. Rückgabe
+    (Szenario, Probleme). Probleme haben die Form von pruefen, dazu den Pfad."""
+    sz = neu(name); out = []; b = basis(); um = _umgedreht(); nr = lambda x: int(float(x)) if isinstance(x, str) and re.fullmatch(r"-?\d+(\.0+)?", x.strip()) else x
+    from .kommunal import NAME
+    sammeln = {}   # was aus mehreren Feldern besteht
+    def setze(pfad, *a):
+        r = aendern(sz, *a)
+        if not r["ok"]: out.append({"bereich": a[0], "schluessel": a[1], "feld": a[2], "grund": r["grund"], "pfad": pfad})
+    for pfad, x in (pfade or {}).items():
+        t = pfad.split("/"); art = t[0]; k = t[1] if len(t) > 1 else ""; f = t[2] if len(t) > 2 else ""; a = t[3] if len(t) > 3 else ""
+        if art == "gesetz":
+            if k == "Sperrklausel": setze(pfad, "sperrklausel", "knesset", "", nr(x))
+            else: setze(pfad, "gesetze", k, "stufe", {0: 1, 1: 0}.get(nr(x), x) if k == "Berufsarmee" else nr(x))   # die Seite zählt nein 0, ja 1
+        elif art == "rat" and k == "huerde": x = nr(x); setze(pfad, "sperrklausel", "stadtraete", "", x / 100 if isinstance(x, (int, float)) else x)
+        elif art == "rel": setze(pfad, "beziehungen", "milieus", f"{k}|{f}", nr(x))
+        elif art == "beziehung": setze(pfad, "beziehungen", "parteien", f"{k}|{f}", nr(x))
+        elif art == "partei" and k in b["parteien"]:
+            if f in ("typ", "chef"): setze(pfad, "parteien", k, f, x)
+            elif f == "mitglieder": setze(pfad, "parteien", k, f, nr(x))
+            elif f == "pos": setze(pfad, "parteien", k, "position." + a, nr(x))
+            elif f == "stufe": setze(pfad, "parteien", k, "stufen." + a, nr(x))
+            elif f == "wunsch0": setze(pfad, "parteien", k, "wunschressort", x or None)
+            elif f == "wunsch1":
+                if x: out.append({"bereich": "parteien", "schluessel": k, "feld": "wunschressort", "grund": "nur_ein_wunschressort", "pfad": pfad})
+            elif f in ("ziel0", "ziel1"): sammeln.setdefault(("ziel", k), {})[int(f[-1])] = (x, pfad)
+            else: out.append({"bereich": "parteien", "schluessel": k, "feld": f, "grund": "unbekannt", "pfad": pfad})
+        elif art == "politiker" and k in b["politiker"]:
+            if f == "pos": setze(pfad, "politiker", k, "position." + a, nr(x))
+            else: setze(pfad, "politiker", k, f, NAME.get(x, x) if f == "heimat" else (x or None) if f == "partei" else nr(x) if f in ("jahrgang", "bek", "bel") else x)
+        elif art == "milieu" and k in b["milieus"]:
+            if f in ("von", "bis") and a in ACHSEN: sammeln.setdefault(("spanne", k, a), {})[f] = (nr(x), pfad)
+            elif f == "gewicht": setze(pfad, "milieus", k, "gewichte." + a, nr(x))
+            elif f == "anteil": x = nr(x); x = float(x) if isinstance(x, str) and re.fullmatch(r"\d+\.\d+", x) else x; setze(pfad, "milieus", k, "anteile." + a, x / 100 if isinstance(x, (int, float)) else x)
+            elif f == "ki": sammeln.setdefault(("ki", k), {})[a] = (nr(x), pfad)
+            else: out.append({"bereich": "milieus", "schluessel": k, "feld": f, "grund": "unbekannt", "pfad": pfad})
+        else: out.append({"bereich": art, "schluessel": k, "feld": f, "grund": "unbekannt", "pfad": pfad})
+    for s_, d in sammeln.items():
+        pfad = next(iter(d.values()))[1]
+        if s_[0] == "ziel":
+            z = (b["parteien"][s_[1]]["zielmilieus"] + ["", ""])[:max(2, len(b["parteien"][s_[1]]["zielmilieus"]))]
+            for i, (x, _) in d.items(): z[i] = x
+            setze(pfad, "parteien", s_[1], "zielmilieus", [x for x in z if x])
+        elif s_[0] == "spanne":
+            v = list(b["milieus"][s_[1]]["spannen"][s_[2]])
+            for f, (x, _) in d.items(): v[f == "bis"] = x
+            setze(pfad, "milieus", s_[1], "spannen." + s_[2], v)
+        else:   # die Seite zeigt die Richtung auf der Stufenleiter, das Szenario merkt sich dafür und dagegen wie das Konzept
+            l = [y for y in b["milieus"][s_[1]]["kerninteressen"] if y[0] not in d] + [[g, -x if g in um else x] for g, (x, _) in d.items() if x]
+            setze(pfad, "milieus", s_[1], "kerninteressen", l)
+    return sz, out
+def _umgedreht():
+    from . import regierung   # lädt kern/vt
+    return sys.modules["abgeleitet"].KI_UMGEDREHT
+def sichern_pfade(pfade, ordner, name="Eigenes Szenario"):
+    """Für den Knopf Speichern im Editor, {"ok", "grund", "pfad", "probleme"}. Legt nur ein spielbares Szenario ab."""
+    sz, pr = aus_pfaden(name, pfade)
+    pr = pr or pruefen(sz)
+    if pr: return {"ok": False, "grund": pr[0]["grund"], "pfad": None, "probleme": pr}
+    try: return {"ok": True, "grund": None, "pfad": ablegen(sz, ordner), "probleme": []}
+    except SzenarioFehler as e: return {"ok": False, "grund": e.grund, "pfad": None, "probleme": []}
 
 def pruefen(sz):
     """Alle Probleme, [{bereich, schluessel, feld, grund}]. Leer heißt, das Szenario ist spielbar."""
@@ -400,6 +463,10 @@ def starten(sz, bauen):
     with _zweiter_kern(d):
         import kern.spiel, kern.speichern as SP2
         SP2._ERLAUBTE_KLASSEN.update(SP._ERLAUBTE_KLASSEN); SP2.module(); _vorher(sz)
+        # Partie.neu stellt vor dem Start alles auf den Stand des Ladens zurück und ruft danach VORBEREITEN (Teil 1), dort noch einmal
+        try: from kern.api import VORBEREITEN
+        except ImportError: pass
+        else: VORBEREITEN.append(lambda: _vorher(sz))
         partie = bauen(); _nachher(sz, partie.s); b = SP2.merken(partie)
     return SP.zurueck(b)
 

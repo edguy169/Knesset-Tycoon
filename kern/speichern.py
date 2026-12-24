@@ -27,7 +27,7 @@ LEEREN = {("kern.modell", "_GEO"), ("kern.modell", "_GEO_WTS")}
 # für neue Spiele, LISTE die historischen Ereignisse mit ihren Funktionen
 # (ändert sich nur beim Laden des Moduls), AUSLOESER und WR_STAND ebenso feste Tabellen mit Funktionen
 LASSEN = {("block3", "_BC_C"), ("vtest", "_IGM"), ("kern.reset", "_SNAP"), ("kern.ereignisse", "LISTE"), ("kern.rotelinien", "AUSLOESER"),
-          ("vtest", "WR_STAND")}
+          ("vtest", "WR_STAND"), ("kern.spiel", "SCHRITTE")}   # SCHRITTE, Ablauf der Woche (Teil 1)
 _EIGENE = {"kern.speichern", "kern.anzeige", "kern.statistik", "kern.editor", "kern.api"}   # kein Zustand der Rechnung
 # Einfache Werte (Zahl, Text, ja/nein), die sich im Spiel ändern. Stammt ein Spielstand von einem anderen Stand des Programms, kommen nur
 # diese aus der Datei, alle übrigen einfachen Werte sind Regelwerte und bleiben die des Programms (geprüft in tests/test_speichern_zustand.py)
@@ -125,6 +125,17 @@ class _Schreiber:
             for k, v in vars(m).items():
                 if isinstance(v, types.FunctionType):
                     if id(v) not in self.fn or (v.__module__ == n and v.__name__ == k): self.fn[id(v)] = (n, k)
+        # Funktionen ohne eigenen Namen in Tabellen der Module (etwa spiel.SCHRITTE), ihr Ort ist die Variable und der Weg darin
+        self.tabelle = {}
+        def tief(o, n, k, weg):
+            if isinstance(o, types.FunctionType):
+                if id(o) not in self.fn: self.tabelle.setdefault(id(o), (n, k, weg, o.__qualname__))
+            elif len(weg) < 4 and type(o) in (list, tuple, dict):
+                if len(o) <= 2000:
+                    for i, x in enumerate(o.values() if type(o) is dict else o): tief(x, n, k, weg + [i])
+        for n, m in mods.items():
+            for k, v in vars(m).items():
+                if type(v) in (list, tuple, dict) and not k.startswith("__"): tief(v, n, k, [])
         self.wurzeln = {}; self.puffer = []; self.laenge = 0; self.nutzer = collections.Counter()
 
     # erster Durchgang, alle Objekte finden
@@ -134,7 +145,7 @@ class _Schreiber:
             o, ort = stapel.pop()
             if type(o) in _ATOME or id(o) in self.nr: continue
             if isinstance(o, (np.generic, datetime.date, datetime.timedelta, types.ModuleType, type)): continue
-            if isinstance(o, types.FunctionType) and id(o) in self.fn: continue
+            if isinstance(o, types.FunctionType) and (id(o) in self.fn or id(o) in self.tabelle and self.code_ort(o, None) is None): continue
             self.nr[id(o)] = len(self.objekte); self.objekte.append(o); self.weg.append(ort)
             stapel.extend((x, ort) for x in reversed(self.kinder(o, ort)))
     def kinder(self, o, ort):
@@ -166,6 +177,7 @@ class _Schreiber:
                     if isinstance(v, types.FunctionType) and v.__module__ == n:
                         v = getattr(v, "__wrapped__", v); tief(v.__code__, [n, k], [])
         x = self.code.get(id(f.__code__))
+        if x is None and ort is None: return None
         if x is None: raise SpielstandFehler("nicht_sicherbar", f"{ort}, Funktion {f.__module__}.{f.__qualname__}")
         return x
     @staticmethod
@@ -185,7 +197,7 @@ class _Schreiber:
         if t is datetime.timedelta: return ["td", o.days, o.seconds, o.microseconds]
         if t is np.float64: return ["f", float(o)]
         if isinstance(o, np.generic): return ["np", o.dtype.str, o.item()]
-        if t is types.FunctionType: return ["fn", *self.fn[id(o)]]
+        if t is types.FunctionType: return ["fn", *self.fn[id(o)]] if id(o) in self.fn else ["ft", *self.tabelle[id(o)]]
         if isinstance(o, type): return ["k", o.__module__, o.__qualname__]
         if t is types.ModuleType and _erlaubtes_modul(o.__name__): return ["m", o.__name__]
         raise SpielstandFehler("nicht_sicherbar", str(t))
@@ -233,7 +245,9 @@ def _netz(partie=None):
             if isinstance(v, types.FunctionType) and id(v) not in S.fn: continue
             S.sammeln(v, f"{n}.{k}"); halt.append(v); var[n][k] = v
     werte = {n: {k: S.wert(v) for k, v in d.items()} for n, d in var.items()}
-    netz = {"partie": S.wert(partie), "module": werte, "objekte": [S.objekt(o) for o in S.objekte]}
+    # Tabellen mit solchen Funktionen gehören zum Programm. Stammt der Spielstand von einem anderen Stand, bleibt die des Programms
+    tab = sorted({(n, k) for n, k, _, _ in S.tabelle.values() if (n, k) not in LASSEN})
+    netz = {"tabellen": [list(x) for x in tab], "partie": S.wert(partie), "module": werte, "objekte": [S.objekt(o) for o in S.objekte]}
     return netz, S.puffer
 
 
@@ -260,9 +274,17 @@ class _Leser:
         if a == "f": return np.float64(x[1])
         if a == "np": return np.dtype(x[1]).type(x[2])
         if a == "fn": return self.funktion(x[1], x[2])
+        if a == "ft": return self.aus_tabelle(*x[1:])
         if a == "k": return _klasse(x[1], x[2])
         if a == "m" and _erlaubtes_modul(x[1]): return importlib.import_module(x[1])
         raise SpielstandFehler("kaputt", f"unbekannter Wert {a}")
+    def aus_tabelle(self, n, k, weg, name):
+        try:
+            o = vars(self.mods[n])[k]
+            for i in weg: o = list(o.values())[i] if isinstance(o, dict) else o[i]
+        except (KeyError, IndexError, TypeError): o = None
+        if not _erlaubtes_modul(n) or not isinstance(o, types.FunctionType) or o.__qualname__ != name: raise SpielstandFehler("kaputt" if self.gleich else "zu_alt", f"{n}.{k}")
+        return o
     def objekt(self, i):
         """Leere Hülle, der Inhalt folgt in fuellen. Unveränderliche Objekte entstehen sofort ganz."""
         if self.da[i]: return self.ob[i]
@@ -337,13 +359,14 @@ def _einsetzen(netz, puffer, gleich):
     if unbekannt and gleich: raise SpielstandFehler("kaputt", "Module " + ", ".join(unbekannt))
     # Behälter, die ein Modul schon hält, bleiben dieselben Objekte und bekommen nur neuen Inhalt. Wer sie von außen eingebunden hat
     # (etwa die Oberfläche mit from kern.waehler import PARTEIEN), sieht so den geladenen Stand
+    tab = {tuple(x) for x in netz.get("tabellen", [])}
     fest = {}; vergeben = set(); art = {"D": dict, "L": list, "S": set}
     setzen = []
     for n, d in netz["module"].items():
         if n not in mods: continue
         lebend = vars(mods[n])
         for k, x in d.items():
-            if (n, k) in LASSEN or (n, k) in LEEREN: continue
+            if (n, k) in LASSEN or (n, k) in LEEREN or (not gleich and (n, k) in tab): continue
             einfach = type(x) is not list or len(x) > 1
             if not gleich and einfach and k in lebend and (n, k) not in IM_SPIEL: continue
             setzen.append((n, k, x))

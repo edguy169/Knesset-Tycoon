@@ -44,9 +44,10 @@ def namen_merken(s):
         st["gezaehlt"] = len(pol)
     W = sys.modules.get("kern.waehler"); neu = getattr(s, "anzeigename", None) or {}
     if W is None: return st
-    frei = getattr(s, "namen_spieler", None) or ()   # Parteien, denen ein Spieler selbst den Namen gab (Partie.neu)
+    for p in getattr(s, "menschen", None) or ():   # Parteien, denen ein Spieler selbst den Namen gab, behalten ihn
+        if p in W.PARTEIEN and p not in PARTEIEN and p not in st["parteien"]: st["parteien"][p] = [[s.datum.isoformat(), p, "Spieler"]]; st["vergeben"].append(p)
     for p in list(W.PARTEIEN):
-        if p in PARTEIEN or p in frei or p in st["parteien"] or not _NEU_PARTEI.match(p): continue
+        if p in PARTEIEN or p in st["parteien"] or not _NEU_PARTEI.match(p): continue
         st["parteien"][p] = [[s.datum.isoformat(), *_parteiname(s, st, p)]]
     for p, n in neu.items():   # Fusion mit neuem Namen, sie bekommt einen wie jede Neugründung
         l = st["parteien"].setdefault(p, [["", PARTEIEN[p]["name"] if p in PARTEIEN else p, None]])
@@ -119,7 +120,7 @@ def partei(name, datum=None, sprache="de"):
         return next((x[1] for x in reversed(l) if datum is None or x[0] <= datum), l[0][1])
     if name in PARTEIEN: return PARTEIEN[name]["name"]
     if "+" in name: return liste(name, datum, sprache)
-    if _NEU_PARTEI.match(name) and name not in (getattr(_spiel(), "namen_spieler", None) or ()): return "Neue Partei"   # vor der ersten Vergabe
+    if _NEU_PARTEI.match(name) and name not in (getattr(_spiel(), "menschen", None) or ()): return "Neue Partei"   # vor der ersten Vergabe
     return name
 
 def partei_bedeutung(name, sprache="de"):

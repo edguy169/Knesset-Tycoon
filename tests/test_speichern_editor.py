@@ -65,6 +65,15 @@ with tempfile.TemporaryDirectory() as o:
     lauf(s2, 12); erg = {L: n for L, n in s2.sitze.items() if n}; assert sum(erg.values()) == 120
     SP.sichern(q, spielstand); lauf(s2, 60); d2 = druck(s2)
     q = SP.laden(spielstand); lauf(q.s, 60); assert druck(q.s) == d2 and AZ.partei("Yesh Atid") == "Atid Acher"
+# das Dict der Oberfläche, Pfad und Wert
+with tempfile.TemporaryDirectory() as o:
+    r = ED.sichern_pfade({"gesetz/Sperrklausel": "2", "gesetz/Berufsarmee": "1", "gesetz/Zivilehe": "1", "partei/Yesh Atid/pos/S": 30, "partei/Yesh Atid/stufe/N": "3", "partei/Yesh Atid/ziel1": "Russischsprachige", "partei/Likud/wunsch0": "Justiz",
+                          "politiker/Yair Lapid/heimat": "Restregion Haifa", "politiker/Benny Gantz/partei": "Likud", "politiker/Yael German/partei": "", "milieu/Drusen/von/S": -10, "milieu/Drusen/gewicht/S": 20, "milieu/Drusen/gewicht/N": 30,
+                          "milieu/Traditionelle/ki/Zivilehe": "-1", "milieu/Drusen/anteil/prag": 50, "milieu/Drusen/anteil/prinz": 40, "rel/Drusen/Ultraorthodoxe": "-1", "beziehung/Yesh Atid/Likud": 40, "rat/huerde": 60}, o)
+    assert r["ok"], r; x = ED.lesen(r["pfad"])["aenderungen"]
+    assert x["sperrklausel"] == {"knesset": 2, "stadtraete": 0.6} and x["gesetze"] == {"Berufsarmee": {"stufe": 0}, "Zivilehe": {"stufe": 1}} and x["politiker"]["Yair Lapid"]["heimat"] == "Karmel" and x["politiker"]["Yael German"]["partei"] is None
+    assert x["parteien"]["Yesh Atid"]["zielmilieus"] == ["Säkulares Zentrum", "Russischsprachige"] and x["milieus"]["Drusen"]["spannen"]["S"] == [-10, 90] and ["Zivilehe", 1] in x["milieus"]["Traditionelle"]["kerninteressen"] and x["milieus"]["Drusen"]["anteile"] == {"prag": 0.5, "prinz": 0.4}
+    r = ED.sichern_pfade({"partei/Likud/wunsch1": "Justiz", "partei/Nix/typ": "Programm", "politiker/Yair Lapid/bek": 400}, o); assert not r["ok"] and [p["grund"] for p in r["probleme"]] == ["nur_ein_wunschressort", "unbekannt", "zu_gross"], r
 # danach wieder 2015
 SP.frisch(); s = spiel.neues_spiel(1); lauf(s, 20); assert druck(s) == soll, "nach dem Szenario geht 2015 nicht mehr wie vorher"
 assert AZ.partei("Yesh Atid") == "Machar" and dateien() == vor
