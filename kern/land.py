@@ -733,7 +733,59 @@ def kzk(s):
     """Kampf zwischen den Kriegen gegen Hisbollah und Iran ab Bedrohung 50, außer die Partei steht klar Richtung Verhandlungslösung."""
     f = _verteidiger(s)
     if not f or s.land["aufklaerung"] <= 60: return False
+    if SP.fuehrt(f): return dauerbefehl(s, f)
     return A.POS[_V.HAUPT[f]]["S"] > -20
+
+def dauerbefehl(s, f):
+    """Verdeckte Einsätze und der Kampf zwischen den Kriegen laufen als Dauerbefehl. Beim Spieler gilt, was er festgelegt hat, ohne
+    Festlegung dieselbe Regel nach der Position wie beim Computer (Vorschlag)."""
+    x = (getattr(s, "dauerbefehle", None) or {}).get(SP.fuehrt(f))
+    return x if x is not None else A.POS[_V.HAUPT[f]]["S"] >= -20
+
+def einsatz_beginnen(s, f, ziel, wahl, a):
+    """Einsatz beginnen, für Computer und Spieler dieselben Folgen. a ist der Anlass."""
+    s.einsatz = {"ziel": ziel, "umfang": wahl, "start": s.bedrohung[ziel]["basis"], "zerstoert": 0.0, "wochen": 0,
+                 "usa": ziel == "Iran" and s.status.get("washington") == "Republikaner" and beziehung(s, "USA") > 70}
+    # v338 (Lücke 150) treten die USA an der Seite Israels in einen Angriffskrieg ein, zählt das für ihre laufende Amtszeit
+    if s.einsatz["usa"]: s.status["us_krieg_amt"] = s.status.get("washington_amt", 0)
+    _wichtig(s, "S", 0.5 if wahl in ("groß", "Kontrolle") else 0.2)   # v337 (Lücke 6) Krieg oder größerer Einsatz (S)
+    if wahl in ("groß", "Kontrolle"): rating_sofort(s)   # v338 (Lücke 54)
+    if wahl in ("groß", "Kontrolle"): s.stimmung.append([15.0, 0.0])   # v338 (Lücke 213) Krieg schiebt Richtung harte Linie (S)
+    if wahl in ("groß", "Kontrolle") and ziel in ("Hamas", "Hisbollah", "Judäa und Samaria"): stimmung_arab(s, 15.0)   # v338 (Befund 100)
+    if wahl in ("groß", "Kontrolle") and ziel in ("Hamas", "Hisbollah", "Judäa und Samaria"):
+        from . import verhaeltnisse; verhaeltnisse.krieg(s)   # v338 (Lücke 28)
+    s.melde(f"{f} beginnt einen {wahl}en Einsatz gegen {ziel} (Anlass {a:.0f})")
+
+def einsatz_beenden(s):
+    E = s.einsatz; b = E["ziel"]
+    s.melde(f"Einsatz gegen {b} endet nach {E['wochen']} Wochen, Bedrohung {bedrohung(s, b):.0f}")
+    s.wiederaufbau.append([b, E["zerstoert"]]); s.einsatz = None; s.land["einsatz"] = None
+    s.__dict__.setdefault("anlass_ab", {})[b] = s.datum   # 159, die Vergeltung dieses Einsatzes ist kein neuer Anlass
+
+def einsatz_optionen(ziel): return [o for o in WERTE if o != "Kontrolle" or ziel in ("Hamas", "Hisbollah")]
+
+def einsatz_groll(s, wahl, a, ziel, opts):
+    # 158 (BH, von Pascal entschieden). Ein Partner, der eine härtere Antwort wollte als die beschlossene, verliert Zufriedenheit
+    # wie bei einem widerwillig getragenen Gesetz, 5 je Stufe (S). Gilt für alle Partner außer der Partei des Ministerpräsidenten.
+    # Vorbild November 2018, Lieberman trat wegen der Waffenruhe zurück. Gegenprobe Bennett, er forderte die Verteidigung und
+    # blieb. Schalter KT_AUS=einsatz_groll
+    if "einsatz_groll" not in os.environ.get("KT_AUS", ""):
+        _rang = list(WERTE)
+        for q in (s.regierung.get("koalition") or ())[1:]:
+            if q not in getattr(s, "zufrieden", {}): continue
+            pq = A.POS[_V.HAUPT[q]]["S"]; wq = min(opts, key=lambda o: abs(wert_option(o, a) - pq))
+            dq = _rang.index(wq) - _rang.index(wahl)
+            if dq > 0:
+                # Änderung 181 (CM, Entscheidung von Pascal vom 8. Dezember 2026, Schalter KT_AUS=einsatz_groll_welle). Dieselbe Welle zählt einmal. Folgt
+                # die nächste Entscheidung gegen dasselbe Ziel innerhalb von vier Wochen (das Fenster des Anlasses), ist es dieselbe
+                # Welle und der Partner verliert nicht noch einmal, wie beim Anlass (Entscheidung vom 4. Dezember 2026, eine
+                # Anschlagswelle stapelt sich nicht). Gemessen Lauf 4, neun Entscheidungen in sechs Monaten, das Jüdische Heim fällt
+                # von 60 auf 20 und stimmt im April 2016 gegen die Bestätigung. Gegenprobe Bennett 2015 und 2016, er blieb
+                if "einsatz_groll_welle" not in (os.environ.get("KT_AUS") or "").split(","):
+                    _lw = s.__dict__.setdefault("einsatz_groll_zuletzt", {}); _vor = _lw.get((q, ziel)); _lw[(q, ziel)] = s.datum
+                    if _vor is not None and (s.datum - _vor).days <= 28: continue
+                s.zufrieden[q] = max(0.0, s.zufrieden[q] - 5 * dq)
+                s.__dict__.setdefault("einsatz_groll_log", []).append((s.datum.isoformat(), q, wq, wahl, ziel, round(s.zufrieden[q], 1)))   # nur Messung
 
 def einsatz(s, rnd):
     E = s.einsatz
@@ -778,10 +830,8 @@ def einsatz(s, rnd):
         f = _verteidiger(s); ps = A.POS[_V.HAUPT[f]]["S"] if f else 0
         ziel = max(5.0, 60 - 0.5 * ps)
         ruhe = anlass_seit(s, E["ziel"], 2) < 20
-        if bedrohung(s, E["ziel"]) <= ziel or b["basis"] <= grenze + 0.5 or (ps < 0 and ruhe and E["wochen"] >= 2):
-            s.melde(f"Einsatz gegen {E['ziel']} endet nach {E['wochen']} Wochen, Bedrohung {bedrohung(s, E['ziel']):.0f}")
-            s.wiederaufbau.append([E["ziel"], E["zerstoert"]]); s.einsatz = None; s.land["einsatz"] = None
-            s.__dict__.setdefault("anlass_ab", {})[E["ziel"]] = s.datum   # 159, die Vergeltung dieses Einsatzes ist kein neuer Anlass
+        # beim Spieler endet er an der Grenze des Umfangs oder wenn er ihn beendet, das Kriegsziel setzt er selbst
+        if b["basis"] <= grenze + 0.5 or (not SP.fuehrt(f) and (bedrohung(s, E["ziel"]) <= ziel or (ps < 0 and ruhe and E["wochen"] >= 2))): einsatz_beenden(s)
         return
     for z in getattr(s, "wiederaufbau", []):                # das Zerstörte kommt zurück, die Hälfte in vier Monaten
         x = min(z[1], z[1] * (1 - 0.5 ** (1 / 17)) * _bremse(s, z[0]))   # v338 (Lücke 168) mal denselben Bremsen
@@ -793,12 +843,13 @@ def einsatz(s, rnd):
         a = anlass(s, ziel)
         k = ("entscheidung", ziel)
         praeventiv = ziel == "Iran" and bedrohung(s, "Iran") >= 80 and not (s.sperre.get(("praeventiv", "Iran")) and s.datum < s.sperre[("praeventiv", "Iran")])
+        if praeventiv and SP.fuehrt(f): praeventiv = False   # ohne Anlass greift der Spieler nur aus eigenem Entschluss an
         if (a < 20 and not praeventiv) or (s.sperre.get(k) and s.datum < s.sperre[k]): continue
         s.sperre[k] = s.datum + datetime.timedelta(weeks=4)
         ps = A.POS[_V.HAUPT[f]]["S"]
-        opts = [o for o in WERTE if o != "Kontrolle" or ziel in ("Hamas", "Hisbollah")]
-        if ziel == "Ägypten und Jordanien": opts = [o for o in opts if o != "Kontrolle"]   # v338 (Abweichung 78) begrenzt oder groß
+        opts = einsatz_optionen(ziel)   # v338 (Abweichung 78) gegen Ägypten und Jordanien begrenzt oder groß
         wahl = min(opts, key=lambda o: abs(wert_option(o, a) - ps))
+        if SP.fuehrt(f): wahl = SP.frage_jetzt(SP.fuehrt(f), "einsatz", "Verteidigung", {"ziel": ziel, "schwere": "schwer" if a >= 50 else "mittel", "rolle": "verteidigung"}, opts)[0]
         if ziel == "Iran" and praeventiv and wahl != "groß" and ps >= 50:
             wahl = "groß"; s.sperre[("praeventiv", "Iran")] = s.datum + datetime.timedelta(days=730)   # v338 (Lücke 45) Angriff auf den Iran ab 80 (S)
         # Der Ministerpräsident kann über seine Regel für alle Ressorts eingreifen, braucht aber die Zustimmung des
@@ -807,6 +858,7 @@ def einsatz(s, rnd):
         if kopf and kopf != f:
             pm = A.POS[_V.HAUPT[kopf]]["S"]
             wmp = min(opts, key=lambda o: abs(wert_option(o, a) - pm))   # v338 (Lücke 218) Kontrolle nur Gaza und Libanon
+            if SP.fuehrt(kopf): wmp = SP.frage_jetzt(SP.fuehrt(kopf), "einsatz", "Verteidigung", {"ziel": ziel, "schwere": "schwer" if a >= 50 else "mittel", "rolle": "ministerpraesident", "vorschlag": wahl}, opts)[0]
             if wmp != wahl:
                 tol = {"pragmatisch": 20, "prinzipientreu": 10, "kompromisslos": 0}[_V.CH[f]["anteil"]]
                 mehr = abs(wert_option(wmp, a) - ps) - abs(wert_option(wahl, a) - ps)
@@ -815,6 +867,8 @@ def einsatz(s, rnd):
                 # nach 158 (Groll über die Antwort). Vorbild 13. November 2018, das Kabinett beschloss die Waffenruhe gegen
                 # Lieberman, er trat zurück. Gegenprobe Bennett blieb. Schalter KT_AUS=mp_weicher
                 _co_a = "mp_weicher" not in (os.environ.get("KT_AUS") or "").split(",") and list(WERTE).index(wmp) < list(WERTE).index(wahl)
+                if SP.fuehrt(f) and not _co_a:   # eine härtere Antwort braucht die Zustimmung des Spielers als Verteidigungsminister
+                    mehr = tol + 1 if SP.frage_jetzt(SP.fuehrt(f), "veto", "Veto", {"was": "einsatz", "von": kopf, "ziel": ziel, "umfang": wmp, "eigene_wahl": wahl}, ["zulassen", "veto"])[0] == "veto" else 0.0
                 if mehr <= tol or _co_a:
                     _weicher = list(WERTE).index(wmp) < list(WERTE).index(wahl) and "einsatz_groll" not in os.environ.get("KT_AUS", "")   # dann zählt 158
                     if mehr > 0 and f in getattr(s, "zufrieden", {}) and not _weicher: s.zufrieden[f] -= 5
@@ -829,46 +883,19 @@ def einsatz(s, rnd):
                         s.melde(f"Ministerpräsident ({kopf}) setzt {wmp} statt {wahl} durch, {f} stimmt zu"); wahl = wmp
                 else:
                     s.melde(f"{f} blockiert {wmp}, den der Ministerpräsident will")
-        # 158 (BH, von Pascal entschieden). Ein Partner, der eine härtere Antwort wollte als die beschlossene, verliert Zufriedenheit
-        # wie bei einem widerwillig getragenen Gesetz, 5 je Stufe (S). Gilt für alle Partner außer der Partei des Ministerpräsidenten.
-        # Vorbild November 2018, Lieberman trat wegen der Waffenruhe zurück. Gegenprobe Bennett, er forderte die Verteidigung und
-        # blieb. Schalter KT_AUS=einsatz_groll
-        if "einsatz_groll" not in os.environ.get("KT_AUS", ""):
-            _rang = list(WERTE)
-            for q in (s.regierung.get("koalition") or ())[1:]:
-                if q not in getattr(s, "zufrieden", {}): continue
-                pq = A.POS[_V.HAUPT[q]]["S"]; wq = min(opts, key=lambda o: abs(wert_option(o, a) - pq))
-                dq = _rang.index(wq) - _rang.index(wahl)
-                if dq > 0:
-                    # Änderung 181 (CM, Entscheidung von Pascal vom 8. Dezember 2026, Schalter KT_AUS=einsatz_groll_welle). Dieselbe Welle zählt einmal. Folgt
-                    # die nächste Entscheidung gegen dasselbe Ziel innerhalb von vier Wochen (das Fenster des Anlasses), ist es dieselbe
-                    # Welle und der Partner verliert nicht noch einmal, wie beim Anlass (Entscheidung vom 4. Dezember 2026, eine
-                    # Anschlagswelle stapelt sich nicht). Gemessen Lauf 4, neun Entscheidungen in sechs Monaten, das Jüdische Heim fällt
-                    # von 60 auf 20 und stimmt im April 2016 gegen die Bestätigung. Gegenprobe Bennett 2015 und 2016, er blieb
-                    if "einsatz_groll_welle" not in (os.environ.get("KT_AUS") or "").split(","):
-                        _lw = s.__dict__.setdefault("einsatz_groll_zuletzt", {}); _vor = _lw.get((q, ziel)); _lw[(q, ziel)] = s.datum
-                        if _vor is not None and (s.datum - _vor).days <= 28: continue
-                    s.zufrieden[q] = max(0.0, s.zufrieden[q] - 5 * dq)
-                    s.__dict__.setdefault("einsatz_groll_log", []).append((s.datum.isoformat(), q, wq, wahl, ziel, round(s.zufrieden[q], 1)))   # nur Messung
+        einsatz_groll(s, wahl, a, ziel, opts)
         bewerten(s, a, wahl)
         if wahl == "Zurückhaltung":
             s.melde(f"{f} hält sich nach dem Angriff ({ziel}, Anlass {a:.0f}) zurück")
         else:
-            s.einsatz = {"ziel": ziel, "umfang": wahl, "start": s.bedrohung[ziel]["basis"], "zerstoert": 0.0, "wochen": 0,
-                         "usa": ziel == "Iran" and s.status.get("washington") == "Republikaner" and beziehung(s, "USA") > 70}
-            # v338 (Lücke 150) treten die USA an der Seite Israels in einen Angriffskrieg ein, zählt das für ihre laufende Amtszeit
-            if s.einsatz["usa"]: s.status["us_krieg_amt"] = s.status.get("washington_amt", 0)
-            _wichtig(s, "S", 0.5 if wahl in ("groß", "Kontrolle") else 0.2)   # v337 (Lücke 6) Krieg oder größerer Einsatz (S)
-            if wahl in ("groß", "Kontrolle"): rating_sofort(s)   # v338 (Lücke 54)
-            if wahl in ("groß", "Kontrolle"): s.stimmung.append([15.0, 0.0])   # v338 (Lücke 213) Krieg schiebt Richtung harte Linie (S)
-            if wahl in ("groß", "Kontrolle") and ziel in ("Hamas", "Hisbollah", "Judäa und Samaria"): stimmung_arab(s, 15.0)   # v338 (Befund 100)
-            if wahl in ("groß", "Kontrolle") and ziel in ("Hamas", "Hisbollah", "Judäa und Samaria"):
-                from . import verhaeltnisse; verhaeltnisse.krieg(s)   # v338 (Lücke 28)
-            s.melde(f"{f} beginnt einen {wahl}en Einsatz gegen {ziel} (Anlass {a:.0f})")
+            einsatz_beginnen(s, f, ziel, wahl, a)
         break
     # verdeckter Einsatz gegen den Iran ab Bedrohung 80, einmal im Jahr. v338 (Lücke 45) dazu der Kampf zwischen den Kriegen
     # gegen Hisbollah und Iran ab Bedrohung 50 als Dauerbefehl, außer die Partei steht klar Richtung Verhandlungslösung (unter −20, S)
     ps_v = A.POS[_V.HAUPT[f]]["S"]
+    if SP.fuehrt(f):
+        if not dauerbefehl(s, f): return
+        ps_v = 0.0
     ziele_v = [("Iran", 80, 10)] + ([("Hisbollah", 50, 3), ("Iran", 50, 3)] if ps_v >= -20 else [])
     for z, ab, st in ziele_v:
         k = ("verdeckt", z, ab)
@@ -1011,8 +1038,10 @@ def einheitsregierung(s, a):
     if not koal or s.regierung.get("uebergang") or s.regierung.get("geschaeftsfuehrend"): return
     s.zufrieden = getattr(s, "zufrieden", {}); s.runden = getattr(s, "runden", {})
     neu = _einheit_neu(s)
+    if SP.MENSCHEN: neu = [f for f in neu if not SP.fuehrt(f) or SP.frage_jetzt(SP.fuehrt(f), "einheitsregierung", "Kabinett", {"kopf": koal[0]}, ["beitreten", "ablehnen"])[0] == "beitreten"]
     for f in neu:
-        koal.append(f); s.zufrieden[f] = 60.0; s.runden[f] = 0
+        koal.append(f); s.runden[f] = 0
+        if not SP.fuehrt(f): s.zufrieden[f] = 60.0
         s.einheit = getattr(s, "einheit", []) + [f]
         for m in MIL:
             if m != "Arabische Bürger": s.reize.append([m, 0.15 * a, f, 0.0, 1.0])
@@ -1031,7 +1060,8 @@ def einheit_pruefen(s):
         sz = KO.sitze_f(s); koal = [f for f in (s.regierung["koalition"] or ()) if f not in s.einheit]
         for f in [x for x in s.einheit if x in (s.regierung["koalition"] or ())]:
             # v337 (51a) ohne sie keine Mehrheit und nicht unzufrieden, dann bleiben sie als normale Partner
-            if sum(sz.get(x, 0) for x in koal) < 61 and f in s.zufrieden and KO.stufe(s.zufrieden[f], _V.CH[f]["typ"]) < 3:
+            if sum(sz.get(x, 0) for x in koal) < 61 and (KO.stufe(s.zufrieden[f], _V.CH[f]["typ"]) < 3 if f in s.zufrieden else (SP.fuehrt(f) and
+                    SP.frage_jetzt(SP.fuehrt(f), "einheitsregierung", "Kabinett", {"kopf": koal[0] if koal else None, "ende": True}, ["bleiben", "verlassen"])[0] == "bleiben")):
                 koal.append(f); s.melde(f"{f} bleibt nach der Einheitsregierung in der Koalition"); continue
             s.zufrieden.pop(f, None); s.melde(f"{f} verlässt die Einheitsregierung")
         s.regierung["koalition"] = tuple(koal); s.einheit = []
