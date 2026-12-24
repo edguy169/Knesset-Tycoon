@@ -1,7 +1,7 @@
 """Ansichten Land und Wähler, Knesset und Regierung"""
 import datetime, sys
 from .ansichten import (sicht, A, V, W, LD, FI, PO, KO, KM, GZ, UM, TH, RL, RG, B, N, STUFE, ANTEIL, c, stufen, iso, fl, runde, pos, wuerfel, amt, sitze_fraktionen, liste_von, eigene_umfragen,
-                        zerlege, parteien_aktiv, umfrage_tabelle, lage_farbe, lage_wert, wohnpreise, fragen, termine, katalog_fest)
+                        zerlege, parteien_aktiv, umfrage_tabelle, lage_farbe, lage_wert, wohnpreise, regionswahl, fragen, termine, katalog_fest)
 L_, G_, O_, R_ = "gruen", "gelb", "orange", "rot"
 def bedrohung(x): return stufen(x, (25, L_, "niedrig"), (60, O_, "mittel"), (None, R_, "hoch"))
 def beziehung(x): return stufen(x, (25, R_, "schlecht"), (45, O_, "kühl"), (55, G_, "neutral"), (75, L_, "gut"), (None, L_, "sehr gut"))
@@ -75,7 +75,7 @@ def parlament(b, p):
     z = [{"fraktion": f, "sitze": n, "mitglieder": V.MITGLIEDER.get(f, []), "seite": c("blau", "Regierung") if f in b.koal else c("gelb", "toleriert") if f in b.tol else c("grau", "Opposition"), "ich": f == b.f} for f, n in fr]
     # im Halbkreis von links nach rechts nach der Achse Sicherheit
     ord_ = sorted(z, key=lambda x: A.POS.get(V.HAUPT.get(x["fraktion"], x["fraktion"]), {"S": 0})["S"])
-    return {"nr": 19 if vor else 19 + getattr(s, "wahlen_gezaehlt", 1), "gewaehlt": "2013-01-22" if vor else iso(d), "wahl": iso(s.termine.get("knesset")), "zeilen": z, "halbkreis": [[x["fraktion"], x["sitze"]] for x in ord_], "regierung": sum(n for f, n in b.sz.items() if f in b.koal), "uebergang": b.uebergang}
+    return {"nr": 19 if vor else 19 + getattr(s, "wahlen_gezaehlt", 1), "gewaehlt": "2013-01-22" if vor else (regionswahl(b)[-1]["datum"] if regionswahl(b) else iso(d)), "wahl": iso(s.termine.get("knesset")), "zeilen": z, "halbkreis": [[x["fraktion"], x["sitze"]] for x in ord_], "regierung": sum(n for f, n in b.sz.items() if f in b.koal), "uebergang": b.uebergang}
 
 def rote_linien(b, g):
     """Koalitionspartner, für die ein Schritt weg vom Stand schwarz ist"""

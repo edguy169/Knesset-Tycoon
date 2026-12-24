@@ -63,6 +63,7 @@ def politiker(name):
     global _POL
     if _POL is None:
         from .ersatz_namen import POL; _POL = POL
+    name = name.replace(" (Ruhestand)", "")
     return _POL.get(name) or (name if not re.match(r"(Neu|Quereinsteiger|Bedarf|Bürgermeister|Kandidat)\b", name) else _erfunden(name))
 def _erfunden(name):
     r = _r(name); arab = "Arab" in name or "Drus" in name

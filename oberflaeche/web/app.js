@@ -18,7 +18,7 @@ async function py(fn, ...args) {
 const MON = {de: ['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'],
              en: ['January','February','March','April','May','June','July','August','September','October','November','December']};
 const TAG = {de: ['So','Mo','Di','Mi','Do','Fr','Sa'], en: ['Sun','Mon','Tue','Wed','Thu','Fri','Sat']};
-function esc(x) { return String(x ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/§/g, '&sect;').replace(/\|/g, '&#124;'); }
+function esc(x) { return String(x ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;').replace(/§/g, '&sect;').replace(/\|/g, '&#124;'); }
 function t(k, werte) {
   let x = Z.texte[k];
   if (x === undefined) { if (!Z.fehlt.has(k)) { Z.fehlt.add(k); console.error('fehlender Schlüssel ' + k); } x = k; }
@@ -39,9 +39,9 @@ function proz(x, n = 0) { return zahl(x, n) + (Z.sprache === 'en' ? '%' : '\u00a
 function geld(x) {
   if (x === null || x === undefined) return '·';
   const a = Math.abs(x), en = Z.sprache === 'en';
-  if (a >= 1e9) return '₪\u00a0' + zahl(x / 1e9, a >= 1e11 ? 0 : a < 1e10 ? 2 : 1).replace(/([.,]\d)0$/, '$1') + (en ? '\u00a0bn' : '\u00a0Mrd.');
-  if (a >= 1e6) return '₪\u00a0' + zahl(x / 1e6, 1) + (en ? '\u00a0m' : '\u00a0Mio.');
-  return '₪\u00a0' + zahl(a >= 1000 ? Math.round(x / 100) * 100 : x);
+  if (a >= 1e9) return '₪\u00a0' + zahl(x / 1e9, a >= 1e11 ? 0 : a < 1e10 ? 2 : 1).replace(/([.,]\d*?)0+$/, '$1').replace(/[.,]$/, '') + (en ? '\u00a0bn' : '\u00a0Mrd.');
+  if (a >= 1e7 || a >= 1e6 && Math.round(x) % 1e5 === 0) return '₪\u00a0' + zahl(x / 1e6, Math.round(a / 1e5) % 10 ? 1 : 0) + (en ? '\u00a0m' : '\u00a0Mio.');
+  return '₪\u00a0' + zahl(a >= 1e6 ? Math.round(x / 1000) * 1000 : a >= 1e4 ? Math.round(x / 100) * 100 : x);
 }
 function dat(iso, jahr = true, tag = false) {
   if (!iso) return '·';
@@ -172,7 +172,7 @@ function werte(el) {
   if (f) f.querySelectorAll('[name]').forEach(x => {
     if (x.dataset.setze || x.disabled) return;
     if (x.type === 'checkbox') { if (x.dataset.liste) { (p[x.name] = p[x.name] || []); if (x.checked) p[x.name].push(x.value); } else p[x.name] = x.checked; }
-    else if (x.type === 'number' || x.type === 'range' || x.dataset.zahl) p[x.name] = Number(String(x.value).replace(/\./g, '').replace(',', '.'));
+    else if (x.type === 'number' || x.type === 'range' || x.dataset.zahl) p[x.name] = (x.dataset.zahl ? Number(String(x.value).replace(/[^\d]/g, '')) : Number(x.value));
     else p[x.name] = x.value === '' ? null : x.value;
   });
   return p;

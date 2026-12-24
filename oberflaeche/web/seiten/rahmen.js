@@ -30,12 +30,12 @@ ${karte('§Spieler§', sp || '<span>§Alle Parteien spielt der Computer.§</span
 
 const DANA = {frau: true, haut: HAUT[1], haar: HAAR[2], frisur: 1, brille: false, kopf: '', kleid: '#0099CC', mund: 62, breite: 20, bart: '', krawatte: false};
 const GR = {name: 'Neue Mitte', kurz: 'NM', farbe: '#0099CC', logo: 'welle', typ: 'Personen', ziele: ['Säkulares Zentrum', 'Säkulare Peripherie', 'Russischsprachige'], chef: {name: 'Dana Peretz', alter: 46, milieu: 'Säkulares Zentrum', anteil: 'pragmatisch', heimat: 'Tel Aviv-Jaffa', typ: 'Überzeugter', bek: 50}, aussehen: {...DANA}, pos: {W: 20, R: -60, S: 15, F: -25, N: 55}, stufen: null};
-const STUFENTEXT = {W: ['Verstaatlichung und Planwirtschaft', 'starker Sozialstaat', 'soziale Marktwirtschaft', 'Markt mit Sicherheitsnetz', 'wenig Staat, niedrige Steuern', 'Minimalstaat'],
-  R: ['Trennung von Religion und Staat', 'Zivilehe für alle, Busse am Schabbat', 'eher säkular, Ausgleich', 'eher religiös, Status quo', 'mehr Religion im Staat', 'religiöses Recht über staatlichem'],
-  S: ['Rückzug aus Judäa und Samaria', 'Verhandlungen und zwei Staaten', 'eher Verhandlungen', 'Status quo verwalten', 'harte Linie, mehr Siedlungen', 'Annexion von Judäa und Samaria'],
-  F: ['Notstandsrecht und Zensur abschaffen', 'starke Gerichte und Grundrechte', 'Gewaltenteilung mit Einschränkungen für die Sicherheit', 'mehr Befugnisse für Polizei und Regierung', 'Politik über den Gerichten', 'Herrschaft per Notstand'],
-  N: ['gemeinsamer Staat für alle', 'Staat aller Bürger', 'jüdisch und demokratisch, gleiche Rechte', 'jüdischer Nationalstaat, Vorrang bei Symbolen', 'Vorrang für Juden im Gesetz', 'Entzug der Staatsbürgerschaft bei Illoyalität']};
-const stufentext = (a, w) => '§' + STUFENTEXT[a][Math.min(5, Math.floor((w + 100) / 33.4))] + '§';
+const STUFENTEXT = {W: ['Verstaatlichung und Planwirtschaft', 'starker Sozialstaat, hohe Steuern für Reiche', 'soziale Marktwirtschaft', 'Markt mit Sicherheitsnetz', 'Steuersenkungen und Privatisierung', 'Minimalstaat'],
+  R: ['strikte Trennung von Religion und Staat', 'Zivilehe für alle, Busse am Schabbat', 'Status quo vorsichtig lockern', 'Status quo erhalten', 'mehr Religion im öffentlichen Leben', 'religiöses Recht über staatlichem'],
+  S: ['Rückzug ohne Bedingungen', 'Grenzen von 1967 mit Gebietstausch', 'zwei Staaten mit Sicherheitsvorbehalt', 'Status quo verwalten', 'kein palästinensischer Staat, mehr Siedlungen', 'Annexion, keine Verhandlungen'],
+  F: ['Bürgerrechte vor allem, kein Notstandsrecht', 'starke Gerichte, Schutz von Presse und Minderheiten', 'Gewaltenteilung mit Einschränkungen für die Sicherheit', 'Regierung gegenüber den Gerichten stärken', 'Gerichte überstimmen, Auflagen für Medien', 'Herrschaft per Notstand'],
+  N: ['gegen einen jüdischen Staat', 'Staat aller Bürger', 'Gleichstellung wichtiger als Symbole', 'jüdisch und demokratisch, gleiche Rechte', 'jüdischer Nationalstaat, Vorrang bei Symbolen', 'Ausschluss der arabischen Bürger']};   // Stufentabellen im Konzept, Abschnitt Achsen, Werte −100, −60, −20, 20, 60, 100
+const stufentext = (a, w) => '§' + STUFENTEXT[a][Math.round((w + 100) / 40)] + '§';
 /* Vorschlag aus dem Konzept, Kern sind die ein bis zwei Achsen am weitesten von der Mitte, Rand die nächste an der Mitte */
 function stufenVorschlag(p) { const r = Object.entries(p).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1])); const o = {}; r.forEach(([a, w], i) => o[a] = i === 0 || i === 1 && Math.abs(w) >= 50 ? 3 : i === 4 ? 1 : 2); return o; }
 const maxZiele = {Programm: 2, Klientel: 2, Personen: 4, 'Brücke': 4};
