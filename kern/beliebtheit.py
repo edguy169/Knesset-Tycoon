@@ -65,7 +65,7 @@ def _bel_off_setzen(s):
 def woche(s):
     from .politiker import aktive, chef
     # neuer Chef +5
-    for partei in {p["partei"] for p in aktive(s) if p.get("partei")}:
+    for partei in sorted({p["partei"] for p in aktive(s) if p.get("partei")}):
         ch = chef(s, partei)
         if ch and s.chef_vorher.get(partei) not in (None, ch["name"]): stoss(ch, 5)
         if ch: s.chef_vorher[partei] = ch["name"]
@@ -124,13 +124,13 @@ def wahl(s, alt, neu):
     um = (getattr(s, "umfragen", None) or [])[-3:]
     listen = getattr(s, "listen", None) or W._START_LISTEN
     erw = {}
-    for p in set(alt) | set(neu):
+    for p in sorted(set(alt) | set(neu)):
         L = next((L for L, ps in listen.items() if p in ps), p); ps = listen.get(L, [p])
         werte = [u[1][L] for u in um if L in u[1]]
         if not werte: erw[p] = alt.get(p, 0); continue
         tl = sum(neu.get(q, 0) for q in ps)
         erw[p] = sum(werte) / len(werte) * (neu.get(p, 0) / tl if tl > 0 else 1 / len(ps))
-    for partei in set(alt) | set(neu):
+    for partei in sorted(set(alt) | set(neu)):
         ch = chef(s, partei)
         if ch: stoss(ch, max(-10, min(10, round(neu.get(partei, 0) - erw.get(partei, 0)))))
 

@@ -222,7 +222,7 @@ class Rat:
                                 su = self.summe(u, kopf, c, hh) + hv(u)
                                 ch *= 1.0 if su >= (5 if _chef(self.H[u])["typ"] == "Strippenzieher" else 0) else (0.5 if su >= -15 else 0.0)
                             echt = 1.0
-                            for u in gepokert:
+                            for u in sorted(gepokert):
                                 if u != hh: echt *= 1 - (1 - dreieck_cdf(-self.summe(u, kopf, c, hh)))
                             return max(self.summe(kopf, kopf, c, hh), 0.1) * ch * echt + (1 - echt) * alt
                         opts = [hh for hh in [h] + geg if self.summe(kopf, kopf, c, hh) >= 0 or hh == h]
@@ -456,10 +456,10 @@ def verdruss_bilanz(s, r, v, listen):
         neu_l = [set(l) for l in listen]
         for al in alte_listen:
             al = set(al) if not isinstance(al, str) else set(al.split("+"))
-            if len(al) > 1 and not any(al <= nl for nl in neu_l): d += 30 * sum(sh.get(p, 0) for p in al)   # Zerfall
+            if len(al) > 1 and not any(al <= nl for nl in neu_l): d += 30 * sum(sh.get(p, 0) for p in sorted(al))   # Zerfall
         for nl in neu_l:
             if len(nl) > 1 and not any(nl <= (set(al) if not isinstance(al, str) else set(al.split("+"))) for al in alte_listen):
-                d -= 15 * sum(sh.get(p, 0) for p in nl)   # Vereinigung
+                d -= 15 * sum(sh.get(p, 0) for p in sorted(nl))   # Vereinigung
         if d: vk[(r, m)] = max(0.0, min(100.0, vk.get((r, m), 0.0) + d))
 
 def verzicht_kommunal(s, r, v, n):

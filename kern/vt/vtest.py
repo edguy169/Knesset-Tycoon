@@ -1,6 +1,7 @@
 """Verhandlungstest 2015 nach Konzept v177 (Schritt 6, Block 1 und 2). Spielt keinen Spielcode ab."""
 import os as _os; _DATEN = _os.path.join(_os.path.dirname(_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__)))), "daten")
 import itertools, random, json, sys
+from kern.reihenfolge import gemischt
 from collections import Counter, defaultdict
 from abgeleitet import *
 from rob import K
@@ -1240,10 +1241,10 @@ def formation(seed, log=False):
                         for f in c2[1:]: ch2 *= 1 - dreieck_cdf(-15 - summe(f, kopf, c2, a2["halter"], a2["gesetz"])[0])
                         alt = max(alt, max(summe(kopf, kopf, c2, a2["halter"], a2["gesetz"])[0], 0.1) * ch2)
                     echt = 1.0
-                    for f in gepokert: echt *= 1 - dreieck_cdf(jag(f) - summe(f, kopf, c, halter, gesetz)[0])
+                    for f in sorted(gepokert): echt *= 1 - dreieck_cdf(jag(f) - summe(f, kopf, c, halter, gesetz)[0])
                     ev_nein = wert(halter, gesetz) * echt + (1 - echt) * alt
                     best = None
-                    for f in gepokert:
+                    for f in gemischt(gepokert, kopf, c, seed):   # bei gleichem Wert gewinnt der Erste
                         z = zugestehen(kopf, c, f, benannt, anzahl, gesetz, halter)
                         if z and (best is None or wert(z[3], z[2]) > best[0]): best = (wert(z[3], z[2]), f, z)
                     if best and best[0] >= ev_nein:
