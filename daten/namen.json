@@ -1,0 +1,2841 @@
+{
+ "hinweis": "Anzeigenamen (Bau Teil 2, kern/anzeige.py). Echte Namen bleiben in der Rechnung, angezeigt werden nur die erfundenen. Quellen: Konzept, Fiktive Namen, Namen und Frauenanteil, Parteinamen und Listennamen, Doc-Änderungen 416 und 419, uebergabe/bildschirme/generator.",
+ "parteien": {
+  "Likud": {
+   "name": "Maoz",
+   "de": "Bollwerk",
+   "en": "Stronghold"
+  },
+  "Awoda": {
+   "name": "HaPoalim",
+   "de": "Die Arbeiter",
+   "en": "The Workers"
+  },
+  "Hatnua": {
+   "name": "HaDerech",
+   "de": "Der Weg",
+   "en": "The Way"
+  },
+  "Hadash": {
+   "name": "Chashal",
+   "de": "Front des Friedens",
+   "en": "Front for Peace"
+  },
+  "Ra'am": {
+   "name": "Shura",
+   "de": "Beratung",
+   "en": "Council"
+  },
+  "Balad": {
+   "name": "Watan",
+   "de": "Heimat",
+   "en": "Homeland"
+  },
+  "Ta'al": {
+   "name": "Nida",
+   "de": "Ruf",
+   "en": "Call"
+  },
+  "Yesh Atid": {
+   "name": "Machar",
+   "de": "Morgen",
+   "en": "Tomorrow"
+  },
+  "Kulanu": {
+   "name": "Kol Echad",
+   "de": "Jeder Einzelne",
+   "en": "Every One"
+  },
+  "Jüdisches Heim": {
+   "name": "HaBayit HaLeumi",
+   "de": "Das nationale Haus",
+   "en": "The National Home"
+  },
+  "Tkuma": {
+   "name": "Hitchadshut",
+   "de": "Erneuerung",
+   "en": "Renewal"
+  },
+  "Shas": {
+   "name": "Keter Sfarad",
+   "de": "Krone Sefarads",
+   "en": "Crown of Sepharad"
+  },
+  "UTJ": {
+   "name": "Brit HaTorah",
+   "de": "Bund der Tora",
+   "en": "Covenant of the Torah"
+  },
+  "Yisrael Beiteinu": {
+   "name": "Artzeinu",
+   "de": "Unser Land",
+   "en": "Our Land"
+  },
+  "Meretz": {
+   "name": "Oz",
+   "de": "Stärke",
+   "en": "Strength"
+  },
+  "Otzma": {
+   "name": "Magen Yehudi",
+   "de": "Jüdischer Schild",
+   "en": "Jewish Shield"
+  },
+  "Yachad": {
+   "name": "Nachalat Avot",
+   "de": "Erbe der Väter",
+   "en": "Heritage of the Fathers"
+  },
+  "Zehut": {
+   "name": "Ribonut",
+   "de": "Souveränität",
+   "en": "Sovereignty"
+  }
+ },
+ "listen": {
+  "Zionistische Union": {
+   "name": "HaBrit HaTzionit",
+   "de": "Der zionistische Bund",
+   "en": "The Zionist Alliance",
+   "parteien": [
+    "Awoda",
+    "Hatnua"
+   ]
+  },
+  "Vereinte Liste": {
+   "name": "Jamia",
+   "de": "Die Gemeinsame",
+   "en": "The Joint One",
+   "parteien": [
+    "Hadash",
+    "Ra'am",
+    "Balad",
+    "Ta'al"
+   ]
+  }
+ },
+ "fraktionen": {
+  "ZU": "Zionistische Union",
+  "VL": "Vereinte Liste",
+  "YA": "Yesh Atid",
+  "JH": "Jüdisches Heim",
+  "YB": "Yisrael Beiteinu"
+ },
+ "personen": {
+  "Benjamin Netanyahu": "Boaz Nachmani",
+  "Moshe Ya'alon": "Menachem Yardeni",
+  "Tzipi Hotovely": "Tehila Harari",
+  "Silvan Shalom": "Shaul Saadon",
+  "Gilad Erdan": "Gil Elkayam",
+  "Yisrael Katz": "Yigal Kaspi",
+  "Yuval Steinitz": "Yoram Shaltiel",
+  "Miri Regev": "Merav Rokach",
+  "Ze'ev Elkin": "Zakhar Elman",
+  "Yariv Levin": "Yaron Lavi",
+  "Danny Danon": "Dudi Dror",
+  "Ayoob Kara": "Anwar Kabalan",
+  "Gideon Sa'ar": "Gadi Segev",
+  "Yehuda Glick": "Yedidya Gilboa",
+  "Miriam Feirberg": "Malka Friedler",
+  "Nir Barkat": "Nadav Bar-Or",
+  "Isaac Herzog": "Ilan Horesh",
+  "Shelly Yachimovich": "Shira Yanai",
+  "Amir Peretz": "Avner Pinto",
+  "Eitan Cabel": "Eyal Kaduri",
+  "Stav Shaffir": "Sivan Shefer",
+  "Itzik Shmuli": "Ido Shalev",
+  "Omer Bar-Lev": "Oded Bar-Natan",
+  "Merav Michaeli": "Maya Mendel",
+  "Erel Margalit": "Eran Matalon",
+  "Saleh Saad": "Sami Salameh",
+  "Yair Lapid": "Yoav Linder",
+  "Ofer Shelah": "Oren Shefi",
+  "Yael German": "Yardena Gutman",
+  "Meir Cohen": "Moti Carmi",
+  "Yaakov Peri": "Yosef Paz",
+  "Ron Huldai": "Rami Hadar",
+  "Yona Yahav": "Yechiel Yanuv",
+  "Yehiel Lasri": "Yaakov Lugasi",
+  "Moshe Kahlon": "Meni Kadosh",
+  "Yoav Galant": "Yariv Gefen",
+  "Avi Gabbay": "Asher Gabso",
+  "Eli Alalouf": "Ezra Atiya",
+  "Akram Hasson": "Adel Hamoud",
+  "Dov Tzur": "Dani Tzarfati",
+  "Itzik Braverman": "Ilan Bergman",
+  "Ruvik Danilovich": "Roni Davidov",
+  "Aryeh Deri": "Avraham Dadon",
+  "David Azoulay": "Daniel Ankri",
+  "Yaakov Margi": "Yehuda Mamane",
+  "Naftali Bennett": "Netanel Barzilai",
+  "Ayelet Shaked": "Avital Shoham",
+  "Eli Ben-Dahan": "Elazar Ben-Haim",
+  "Avigdor Lieberman": "Arkady Lebedev",
+  "Orly Levy": "Ortal Lahav",
+  "Hamad Amar": "Hamza Asad",
+  "Yaakov Litzman": "Yosef Lefkowitz",
+  "Moshe Gafni": "Mordechai Grinfeld",
+  "Hanoch Zeibert": "Hillel Zilber",
+  "Tzipi Livni": "Talia Levanon",
+  "Yoel Hasson": "Yuval Haikin",
+  "Zehava Gal-On": "Zehavit Gilad",
+  "Tamar Zandberg": "Tali Zilberstein",
+  "Ayman Odeh": "Anwar Awad",
+  "Dov Khenin": "Danny Kaminer",
+  "Abdullah Abu Ma'aruf": "Atef Abu Shah",
+  "Masud Ghnaim": "Mahmoud Ghazawi",
+  "Mansour Abbas": "Murad Agbaria",
+  "Ali Sallam": "Adnan Sabbagh",
+  "Jamal Zahalka": "Jamil Zidan",
+  "Haneen Zoabi": "Hiba Zayed",
+  "Uri Ariel": "Uriel Ashri",
+  "Bezalel Smotrich": "Baruch Shalvi",
+  "Ahmad Tibi": "Amin Tarabin",
+  "Eli Yishai": "Eliyahu Yitzhaki",
+  "Itamar Ben-Gvir": "Itiel Bar-Gil",
+  "Benzi Gopstein": "Benny Gutfeld",
+  "Moshe Feiglin": "Matityahu Fein",
+  "Reuven Rivlin": "Rafael Rubin",
+  "Gabi Ashkenazi": "Gadi Avivi",
+  "Benny Gantz": "Barak Geva",
+  "Ehud Barak": "Eitan Brosh",
+  "Avi Nissenkorn": "Amos Nachtigal",
+  "Raed Salah": "Riyad Saadi",
+  "Daphni Leef": "Dana Lotan",
+  "Shimon Peres": "Shmuel Perlman",
+  "Baruch Marzel": "Binyamin Maor",
+  "Ali Salam": "Adnan Sabbagh",
+  "Dov Zur": "Dani Tzarfati",
+  "Chanoch Seibert": "Hillel Zilber"
+ },
+ "frauen": [
+  "Tzipi Hotovely",
+  "Miri Regev",
+  "Miriam Feirberg",
+  "Shelly Yachimovich",
+  "Stav Shaffir",
+  "Merav Michaeli",
+  "Yael German",
+  "Ayelet Shaked",
+  "Orly Levy",
+  "Tzipi Livni",
+  "Zehava Gal-On",
+  "Tamar Zandberg",
+  "Haneen Zoabi",
+  "Daphni Leef"
+ ],
+ "rabbiner": {
+  "Meir Mazuz": "Eliezer Abergel"
+ },
+ "personennamen": {
+  "Säkulares Zentrum": {
+   "m": [
+    "Yoav",
+    "Itai",
+    "Omer",
+    "Noam",
+    "Amit",
+    "Gil",
+    "Ron",
+    "Tal",
+    "Uri",
+    "Eyal",
+    "Nadav",
+    "Assaf",
+    "Ido",
+    "Yonatan",
+    "Erez"
+   ],
+   "f": [
+    "Noa",
+    "Michal",
+    "Tamar",
+    "Yael",
+    "Shira",
+    "Maya",
+    "Dana",
+    "Keren",
+    "Inbal",
+    "Hila",
+    "Noga",
+    "Efrat",
+    "Sivan",
+    "Lior",
+    "Ayelet"
+   ],
+   "nach": [
+    "Ben-Ami",
+    "Goldberg",
+    "Shapira",
+    "Katz",
+    "Levin",
+    "Barak",
+    "Golan",
+    "Harel",
+    "Segal",
+    "Rosen",
+    "Friedman",
+    "Ofer",
+    "Carmeli",
+    "Bar-On",
+    "Weiss",
+    "Alon",
+    "Peled",
+    "Tamir",
+    "Sharon",
+    "Eldar"
+   ],
+   "frauen": 0.4
+  },
+  "Säkulare Peripherie": {
+   "m": [
+    "Moshe",
+    "Avi",
+    "Eli",
+    "Yossi",
+    "Shlomo",
+    "Haim",
+    "Meir",
+    "Kobi",
+    "Ronen",
+    "Shimon",
+    "Asher",
+    "Moti",
+    "Dudu",
+    "Nissim",
+    "Yaakov"
+   ],
+   "f": [
+    "Orly",
+    "Sigal",
+    "Limor",
+    "Ortal",
+    "Moran",
+    "Revital",
+    "Sarit",
+    "Galit",
+    "Merav",
+    "Liat",
+    "Hagit",
+    "Osnat",
+    "Shiri",
+    "Rinat",
+    "Tali"
+   ],
+   "nach": [
+    "Cohen",
+    "Levi",
+    "Peretz",
+    "Biton",
+    "Dahan",
+    "Ohayon",
+    "Azulay",
+    "Amsalem",
+    "Vaknin",
+    "Malka",
+    "Ohana",
+    "Elbaz",
+    "Hadad",
+    "Gabay",
+    "Edri",
+    "Amar",
+    "Abutbul",
+    "Swisa",
+    "Ben-David",
+    "Mizrahi"
+   ],
+   "frauen": 0.25
+  },
+  "Traditionelle": {
+   "m": [
+    "David",
+    "Yosef",
+    "Avraham",
+    "Yitzhak",
+    "Ofer",
+    "Amir",
+    "Itzik",
+    "Benny",
+    "Shai",
+    "Rafi",
+    "Nir",
+    "Zion",
+    "Raz",
+    "Elad",
+    "Liran"
+   ],
+   "f": [
+    "Rachel",
+    "Sarah",
+    "Ilana",
+    "Esti",
+    "Anat",
+    "Miri",
+    "Sima",
+    "Yafit",
+    "Hadas",
+    "Adi",
+    "Shoshana",
+    "Ruti",
+    "Ofra",
+    "Karin",
+    "Orna"
+   ],
+   "nach": [
+    "Zohar",
+    "Shitrit",
+    "Ben-Hamo",
+    "Buskila",
+    "Turgeman",
+    "Ifergan",
+    "Atias",
+    "Harush",
+    "Yemini",
+    "Damari",
+    "Tzadok",
+    "Sasson",
+    "Shaul",
+    "Nahum",
+    "Avraham",
+    "Yehuda",
+    "Elmaliah",
+    "Ben-Shimon",
+    "Saban",
+    "Kadosh"
+   ],
+   "frauen": 0.2
+  },
+  "Nationalreligiöse": {
+   "m": [
+    "Elyashiv",
+    "Yehuda",
+    "Akiva",
+    "Avishai",
+    "Hillel",
+    "Netanel",
+    "Yedidya",
+    "Amichai",
+    "Ariel",
+    "Matan",
+    "Uriel",
+    "Shmuel",
+    "Yair",
+    "Neria",
+    "Itamar"
+   ],
+   "f": [
+    "Orit",
+    "Tehila",
+    "Avital",
+    "Yifat",
+    "Chana",
+    "Moriya",
+    "Hodaya",
+    "Emuna",
+    "Naama",
+    "Tzofia",
+    "Shlomit",
+    "Elisheva",
+    "Ayala",
+    "Racheli",
+    "Hallel"
+   ],
+   "nach": [
+    "Levinstein",
+    "Ben-Zion",
+    "Amitai",
+    "Kaplan",
+    "Weinberg",
+    "Halevi",
+    "Elboim",
+    "Neeman",
+    "Ben-Nun",
+    "Hirsch",
+    "Klein",
+    "Yaari",
+    "Rapaport",
+    "Sela",
+    "Ben-Yishai",
+    "Zilberman",
+    "Wolpe",
+    "Rubinstein",
+    "Elitzur",
+    "Hecht"
+   ],
+   "frauen": 0.15
+  },
+  "Ultraorthodoxe": {
+   "m": [
+    "Yaakov",
+    "Moshe",
+    "Yisrael",
+    "Menachem",
+    "Aharon",
+    "Meir",
+    "Yitzhak",
+    "Shmuel",
+    "Eliezer",
+    "Pinchas",
+    "Yehoshua",
+    "Baruch",
+    "Mordechai",
+    "Chaim",
+    "Nachman"
+   ],
+   "f": [],
+   "nach": [
+    "Halberstam",
+    "Horowitz",
+    "Goldstein",
+    "Stern",
+    "Wolf",
+    "Gutman",
+    "Feldman",
+    "Reich",
+    "Kahana",
+    "Schneider",
+    "Rosenberg",
+    "Teitelbaum",
+    "Breuer",
+    "Lerner",
+    "Kornfeld",
+    "Abergel",
+    "Toledano",
+    "Ben-Tzur",
+    "Mazuz",
+    "Elbaz"
+   ],
+   "frauen": 0
+  },
+  "Russischsprachige": {
+   "m": [
+    "Dmitri",
+    "Alexander",
+    "Sergei",
+    "Vladimir",
+    "Yevgeny",
+    "Igor",
+    "Mikhail",
+    "Oleg",
+    "Pavel",
+    "Andrei",
+    "Boris",
+    "Leonid",
+    "Roman",
+    "Konstantin",
+    "Ilya"
+   ],
+   "f": [
+    "Yulia",
+    "Elena",
+    "Natalia",
+    "Olga",
+    "Svetlana",
+    "Irina",
+    "Anna",
+    "Tatiana",
+    "Marina",
+    "Ksenia",
+    "Alina",
+    "Ekaterina",
+    "Sofia",
+    "Victoria",
+    "Larisa"
+   ],
+   "nach": [
+    "Kogan",
+    "Rabinovich",
+    "Shteinberg",
+    "Zaltsman",
+    "Gorelik",
+    "Leibovich",
+    "Polyakov",
+    "Kaminsky",
+    "Brodsky",
+    "Gurevich",
+    "Fridman",
+    "Levitan",
+    "Orlov",
+    "Volkov",
+    "Novikov",
+    "Shulman",
+    "Berkovich",
+    "Margolin",
+    "Kuznetsov",
+    "Gelfand"
+   ],
+   "frauen": 0.3
+  },
+  "Arabische Bürger": {
+   "m": [
+    "Mohammed",
+    "Ahmad",
+    "Mahmoud",
+    "Youssef",
+    "Ibrahim",
+    "Khaled",
+    "Sami",
+    "Walid",
+    "Jamal",
+    "Bassam",
+    "Fadi",
+    "Ayman",
+    "Nasser",
+    "Tarek",
+    "Issa"
+   ],
+   "f": [
+    "Aida",
+    "Rania",
+    "Samah",
+    "Nour",
+    "Hiba",
+    "Lina",
+    "Maysa",
+    "Abeer",
+    "Suha",
+    "Reem",
+    "Nadia",
+    "Iman",
+    "Hanan",
+    "Amal",
+    "Salwa"
+   ],
+   "nach": [
+    "Masarwa",
+    "Jabareen",
+    "Mahajna",
+    "Ghanem",
+    "Khatib",
+    "Agbaria",
+    "Abu Ras",
+    "Haj Yahya",
+    "Diab",
+    "Kassem",
+    "Awad",
+    "Hamdan",
+    "Saadi",
+    "Abu Arar",
+    "Shehadeh",
+    "Darawshe",
+    "Taha",
+    "Yassin",
+    "Sabbagh",
+    "Haddad"
+   ],
+   "frauen": 0.12
+  },
+  "Drusen": {
+   "m": [
+    "Akram",
+    "Ayoob",
+    "Salah",
+    "Majalli",
+    "Hamad",
+    "Fares",
+    "Nabil",
+    "Shakib",
+    "Rafik",
+    "Kamal",
+    "Saleh",
+    "Hamza",
+    "Wahib",
+    "Jaber",
+    "Fuad"
+   ],
+   "f": [
+    "Gadeer",
+    "Rim",
+    "Hiyam",
+    "Suad",
+    "Najwa",
+    "Fida",
+    "Wafa",
+    "Samira",
+    "Ibtisam",
+    "Afaf",
+    "Lamis",
+    "Rana",
+    "Shirin",
+    "Wijdan",
+    "Nisreen"
+   ],
+   "nach": [
+    "Halabi",
+    "Kheir",
+    "Hasson",
+    "Amer",
+    "Tarif",
+    "Kabalan",
+    "Asad",
+    "Mansour",
+    "Abu Rukun",
+    "Kheireddine",
+    "Marai",
+    "Faraj",
+    "Salameh",
+    "Mullah",
+    "Abu Shah",
+    "Nasr ad-Din",
+    "Zaher",
+    "Hamoud",
+    "Sweid",
+    "Badr"
+   ],
+   "frauen": 0.05
+  }
+ },
+ "parteinamen": {
+  "Säkulares Zentrum": {
+   "Programm": [
+    [
+     "Ofek",
+     "Horizont"
+    ],
+    [
+     "Kivun",
+     "Richtung"
+    ],
+    [
+     "Hazon",
+     "Vision"
+    ],
+    [
+     "Tnufa",
+     "Schwung"
+    ],
+    [
+     "Haskala",
+     "Aufklärung"
+    ],
+    [
+     "Chofesh",
+     "Freiheit"
+    ],
+    [
+     "Mitkadmim",
+     "Die Fortschrittlichen"
+    ],
+    [
+     "Ezrachim",
+     "Bürger"
+    ]
+   ],
+   "Personen": [
+    [
+     "Lev Echad",
+     "Ein Herz"
+    ],
+    [
+     "Kol HaMerkaz",
+     "Stimme der Mitte"
+    ],
+    [
+     "Derech Chadasha",
+     "Neuer Weg"
+    ],
+    [
+     "Tikun",
+     "Reparatur"
+    ],
+    [
+     "Bechira",
+     "Wahl"
+    ],
+    [
+     "Ruach Chadasha",
+     "Neuer Geist"
+    ],
+    [
+     "Mabat",
+     "Blick"
+    ],
+    [
+     "Hatchala",
+     "Anfang"
+    ]
+   ],
+   "Klientel": [
+    [
+     "Dor",
+     "Generation"
+    ],
+    [
+     "Lev HaIr",
+     "Herz der Stadt"
+    ],
+    [
+     "Kol HaTzair",
+     "Stimme der Jungen"
+    ]
+   ],
+   "Protest": [
+    [
+     "Dai",
+     "Genug"
+    ],
+    [
+     "Ein Brera",
+     "Keine Wahl"
+    ],
+    [
+     "Mishmeret",
+     "Wache"
+    ],
+    [
+     "Meah Achuz",
+     "Hundert Prozent"
+    ],
+    [
+     "Lo Bishmi",
+     "Nicht in meinem Namen"
+    ],
+    [
+     "Maavak",
+     "Kampf"
+    ],
+    [
+     "Tzevet",
+     "Team"
+    ],
+    [
+     "Kfar HaOhalim",
+     "Zeltdorf"
+    ]
+   ]
+  },
+  "Säkulare Peripherie": {
+   "Programm": [
+    [
+     "Tzedek Chevrati",
+     "Soziale Gerechtigkeit"
+    ],
+    [
+     "Shivyon",
+     "Gleichheit"
+    ],
+    [
+     "Am Oved",
+     "Arbeitendes Volk"
+    ]
+   ],
+   "Personen": [
+    [
+     "Bnei HaAretz",
+     "Söhne des Landes"
+    ],
+    [
+     "Kol HaAm",
+     "Stimme des Volkes"
+    ],
+    [
+     "Mishpacha",
+     "Familie"
+    ],
+    [
+     "Shchenim",
+     "Nachbarn"
+    ],
+    [
+     "Am Pashut",
+     "Einfaches Volk"
+    ],
+    [
+     "Lev HaDarom",
+     "Herz des Südens"
+    ],
+    [
+     "Gav LeGav",
+     "Rücken an Rücken"
+    ],
+    [
+     "Bayit",
+     "Zuhause"
+    ]
+   ],
+   "Klientel": [
+    [
+     "Ayarot",
+     "Kleinstädte"
+    ],
+    [
+     "Pituach",
+     "Entwicklung"
+    ],
+    [
+     "Darom Tzafon",
+     "Süden Norden"
+    ]
+   ],
+   "Protest": [
+    [
+     "Nimas",
+     "Es reicht"
+    ],
+    [
+     "HaShulayim",
+     "Die Ränder"
+    ],
+    [
+     "Kol HaShchuna",
+     "Stimme des Viertels"
+    ],
+    [
+     "HaRechov",
+     "Die Straße"
+    ],
+    [
+     "Lo Freierim",
+     "Keine Trottel"
+    ],
+    [
+     "Shkufut",
+     "Transparenz"
+    ],
+    [
+     "Am Lochem",
+     "Kämpfendes Volk"
+    ],
+    [
+     "Shulei HaMapa",
+     "Rand der Landkarte"
+    ]
+   ]
+  },
+  "Traditionelle": {
+   "Programm": [
+    [
+     "Masoret",
+     "Tradition"
+    ],
+    [
+     "Shorashim",
+     "Wurzeln"
+    ],
+    [
+     "Bayit Cham",
+     "Warmes Zuhause"
+    ]
+   ],
+   "Personen": [
+    [
+     "Achdut",
+     "Einheit"
+    ],
+    [
+     "Ahavat Yisrael",
+     "Liebe zu Israel"
+    ],
+    [
+     "Maalot",
+     "Stufen"
+    ],
+    [
+     "Brit Avot",
+     "Bund der Väter"
+    ],
+    [
+     "Yahalom",
+     "Diamant"
+    ],
+    [
+     "Shalom Bayit",
+     "Hausfrieden"
+    ],
+    [
+     "Mazal",
+     "Glück"
+    ],
+    [
+     "Kesher",
+     "Verbindung"
+    ]
+   ],
+   "Klientel": [
+    [
+     "Mizrach",
+     "Osten"
+    ],
+    [
+     "Kehilot",
+     "Gemeinden"
+    ],
+    [
+     "Edot",
+     "Herkunftsgemeinden"
+    ]
+   ],
+   "Protest": [
+    [
+     "Kavod",
+     "Ehre"
+    ],
+    [
+     "HaKol HaMizrachi",
+     "Die orientalische Stimme"
+    ],
+    [
+     "Lo Nishtok",
+     "Wir schweigen nicht"
+    ],
+    [
+     "Gaava",
+     "Stolz"
+    ],
+    [
+     "Hakara",
+     "Anerkennung"
+    ],
+    [
+     "Mahapacha",
+     "Umsturz"
+    ],
+    [
+     "Teshuva",
+     "Antwort"
+    ],
+    [
+     "Kol HaShchunot",
+     "Stimme der Viertel"
+    ]
+   ]
+  },
+  "Nationalreligiöse": {
+   "Programm": [
+    [
+     "Netiv Emuna",
+     "Weg des Glaubens"
+    ],
+    [
+     "Torat Eretz",
+     "Lehre des Landes"
+    ],
+    [
+     "Tzion VeEmuna",
+     "Zion und Glaube"
+    ],
+    [
+     "Eretz Avot",
+     "Land der Väter"
+    ],
+    [
+     "Shivat Tzion",
+     "Rückkehr nach Zion"
+    ],
+    [
+     "Geula",
+     "Erlösung"
+    ],
+    [
+     "Sela",
+     "Fels"
+    ],
+    [
+     "Am HaSefer",
+     "Volk des Buches"
+    ]
+   ],
+   "Personen": [
+    [
+     "Hagshama",
+     "Verwirklichung"
+    ],
+    [
+     "Shalhevet",
+     "Flamme"
+    ],
+    [
+     "Or Yisrael",
+     "Licht Israels"
+    ],
+    [
+     "Ometz",
+     "Mut"
+    ],
+    [
+     "Tikvat Tzion",
+     "Hoffnung Zions"
+    ],
+    [
+     "Gvura",
+     "Stärke"
+    ],
+    [
+     "Nitzachon",
+     "Sieg"
+    ],
+    [
+     "Shoresh",
+     "Wurzel"
+    ]
+   ],
+   "Klientel": [
+    [
+     "Hityashvut",
+     "Besiedlung"
+    ],
+    [
+     "Bnei Yeshivot",
+     "Jeschiwaschüler"
+    ],
+    [
+     "HaGivot",
+     "Die Hügel"
+    ]
+   ],
+   "Protest": [
+    [
+     "Kumu",
+     "Steht auf"
+    ],
+    [
+     "Lo Nesog",
+     "Wir weichen nicht"
+    ],
+    [
+     "Ad Matai",
+     "Bis wann"
+    ],
+    [
+     "Chomat Magen",
+     "Schutzwall"
+    ],
+    [
+     "HaNoar HaLeumi",
+     "Nationale Jugend"
+    ],
+    [
+     "Mered",
+     "Aufstand"
+    ],
+    [
+     "Lo Nishkach",
+     "Wir vergessen nicht"
+    ],
+    [
+     "Kumi Ori",
+     "Steh auf, leuchte"
+    ]
+   ]
+  },
+  "Ultraorthodoxe": {
+   "Programm": [
+    [
+     "Netzach Yisrael",
+     "Ewigkeit Israels"
+    ],
+    [
+     "Kahal",
+     "Gemeinde"
+    ],
+    [
+     "Kedusha",
+     "Heiligkeit"
+    ]
+   ],
+   "Personen": [
+    [
+     "Ner Yisrael",
+     "Kerze Israels"
+    ],
+    [
+     "Am Kadosh",
+     "Heiliges Volk"
+    ],
+    [
+     "Keter Torah",
+     "Krone der Tora"
+    ]
+   ],
+   "Klientel": [
+    [
+     "Shomrei Torah",
+     "Hüter der Tora"
+    ],
+    [
+     "Ohel Torah",
+     "Zelt der Tora"
+    ],
+    [
+     "Kehilat HaTorah",
+     "Gemeinschaft der Tora"
+    ]
+   ],
+   "Protest": [
+    [
+     "Kanaim",
+     "Eiferer"
+    ],
+    [
+     "Chomat HaDat",
+     "Mauer der Religion"
+    ],
+    [
+     "Mishmar HaKodesh",
+     "Wache des Heiligen"
+    ]
+   ]
+  },
+  "Russischsprachige": {
+   "Programm": [
+    [
+     "Aliyah Chadasha",
+     "Neue Einwanderung"
+    ],
+    [
+     "Sfat Em",
+     "Muttersprache"
+    ],
+    [
+     "Nash Dom",
+     "Unser Haus"
+    ]
+   ],
+   "Personen": [
+    [
+     "Yisrael Chazaka",
+     "Starkes Israel"
+    ],
+    [
+     "Achrayut",
+     "Verantwortung"
+    ],
+    [
+     "Derech Yashara",
+     "Gerader Weg"
+    ],
+    [
+     "Bayit Chadash",
+     "Neues Haus"
+    ],
+    [
+     "Sila",
+     "Kraft"
+    ],
+    [
+     "Nadezhda",
+     "Hoffnung"
+    ],
+    [
+     "Dor Rishon",
+     "Erste Generation"
+    ],
+    [
+     "Mosty",
+     "Brücken"
+    ]
+   ],
+   "Klientel": [
+    [
+     "Olim",
+     "Einwanderer"
+    ],
+    [
+     "Vatikim",
+     "Alteingesessene"
+    ],
+    [
+     "Gimlaim",
+     "Rentner"
+    ]
+   ],
+   "Protest": [
+    [
+     "Kol HaOlim",
+     "Stimme der Einwanderer"
+    ],
+    [
+     "Ezrachut Shava",
+     "Gleiche Bürgerschaft"
+    ],
+    [
+     "Svoboda",
+     "Freiheit"
+    ]
+   ]
+  },
+  "Arabische Bürger": {
+   "Programm": [
+    [
+     "Karama",
+     "Würde"
+    ],
+    [
+     "Musawa",
+     "Gleichheit"
+    ],
+    [
+     "Tajdid",
+     "Erneuerung"
+    ],
+    [
+     "Adala",
+     "Gerechtigkeit"
+    ],
+    [
+     "Hurriya",
+     "Freiheit"
+    ],
+    [
+     "Muwatana",
+     "Staatsbürgerschaft"
+    ],
+    [
+     "Nahda",
+     "Aufbruch"
+    ],
+    [
+     "Ufuq",
+     "Horizont"
+    ]
+   ],
+   "Personen": [
+    [
+     "Amal",
+     "Hoffnung"
+    ],
+    [
+     "Mustaqbal",
+     "Zukunft"
+    ],
+    [
+     "Sawt al-Shaab",
+     "Stimme des Volkes"
+    ]
+   ],
+   "Klientel": [
+    [
+     "Islah",
+     "Reform"
+    ],
+    [
+     "Naqab",
+     "Negev"
+    ],
+    [
+     "Qura",
+     "Die Dörfer"
+    ]
+   ],
+   "Protest": [
+    [
+     "Kafa",
+     "Genug"
+    ],
+    [
+     "Hirak",
+     "Die Bewegung"
+    ],
+    [
+     "Sumud",
+     "Standhaftigkeit"
+    ]
+   ]
+  },
+  "Drusen": {
+   "Programm": [
+    [
+     "Brit Damim",
+     "Blutsbund"
+    ],
+    [
+     "Jabal",
+     "Der Berg"
+    ],
+    [
+     "Karmel",
+     "Karmel"
+    ]
+   ],
+   "Personen": [
+    [
+     "Achva",
+     "Brüderlichkeit"
+    ],
+    [
+     "Tawhid",
+     "Einheit Gottes"
+    ],
+    [
+     "Nur",
+     "Licht"
+    ]
+   ],
+   "Klientel": [
+    [
+     "Bnei HaGalil",
+     "Söhne Galiläas"
+    ],
+    [
+     "Kfarei HaKarmel",
+     "Dörfer des Karmel"
+    ],
+    [
+     "Bayt",
+     "Das Haus"
+    ]
+   ],
+   "Protest": [
+    [
+     "Shivyon Ezrachi",
+     "Bürgerliche Gleichheit"
+    ],
+    [
+     "Lo Od",
+     "Nicht mehr"
+    ],
+    [
+     "Haqq",
+     "Das Recht"
+    ]
+   ]
+  },
+  "gemischt": [
+   [
+    "Shutafut",
+    "Partnerschaft"
+   ],
+   [
+    "Gesharim",
+    "Brücken"
+   ],
+   [
+    "Achshav",
+    "Jetzt"
+   ]
+  ]
+ },
+ "listennamen": {
+  "Säkulares Zentrum": [
+   [
+    "HaMachane HaLiberali",
+    "Das liberale Lager"
+   ],
+   [
+    "Gush HaMerkaz",
+    "Block der Mitte"
+   ],
+   [
+    "Brit HaTikva",
+    "Bund der Hoffnung"
+   ]
+  ],
+  "Säkulare Peripherie": [
+   [
+    "HaMachane HaAmami",
+    "Das Volkslager"
+   ],
+   [
+    "Brit HaPeripheria",
+    "Bund der Peripherie"
+   ],
+   [
+    "Yachdav",
+    "Gemeinsam"
+   ]
+  ],
+  "Traditionelle": [
+   [
+    "Ichud HaMasoret",
+    "Vereinigung der Tradition"
+   ],
+   [
+    "Brit HaShorashim",
+    "Bund der Wurzeln"
+   ],
+   [
+    "Kol Yisrael Chaverim",
+    "Ganz Israel sind Freunde"
+   ]
+  ],
+  "Nationalreligiöse": [
+   [
+    "Brit Emunim",
+    "Bund der Treuen"
+   ],
+   [
+    "HaGush HaDati",
+    "Der religiöse Block"
+   ],
+   [
+    "Emunat Yisrael",
+    "Glaube Israels"
+   ]
+  ],
+  "Ultraorthodoxe": [
+   [
+    "Chazit HaTorah",
+    "Front der Tora"
+   ],
+   [
+    "Ichud Bnei Torah",
+    "Vereinigung der Tora-Söhne"
+   ],
+   [
+    "Kehilot Yisrael",
+    "Gemeinden Israels"
+   ]
+  ],
+  "Russischsprachige": [
+   [
+    "Brit HaOlim",
+    "Bund der Einwanderer"
+   ],
+   [
+    "Bayit Meshutaf",
+    "Gemeinsames Haus"
+   ],
+   [
+    "Kibbutz Galuyot",
+    "Sammlung der Verstreuten"
+   ]
+  ],
+  "Arabische Bürger": [
+   [
+    "Ittilaf",
+    "Zusammenschluss"
+   ],
+   [
+    "Tahaluf",
+    "Bündnis"
+   ],
+   [
+    "Wahda",
+    "Einheit"
+   ]
+  ],
+  "Drusen": [
+   [
+    "Brit HaKarmel",
+    "Bund des Karmel"
+   ],
+   [
+    "Jabal Muwahhad",
+    "Vereinter Berg"
+   ]
+  ],
+  "gemischt": [
+   [
+    "Brit HaShivyon",
+    "Bund der Gleichheit"
+   ],
+   [
+    "HaMachane HaMeshutaf",
+    "Das gemeinsame Lager"
+   ],
+   [
+    "Shituf",
+    "Zusammenarbeit"
+   ]
+  ]
+ },
+ "vergeben": [
+  "Achvat Poalim",
+  "Admat HaUma",
+  "Agudat HaTorah",
+  "Artzeinu",
+  "Brit Aduma",
+  "Brit Aduma Chadasha",
+  "Brit HaPoalim",
+  "Brit HaTorah",
+  "Chashal",
+  "Chazit HaEmuna",
+  "Chazit HaTorah",
+  "Dat VeUma",
+  "Derech Atzmait",
+  "Edat Sfarad",
+  "Edat Teiman",
+  "Ezrachim Atzmaim",
+  "Gush HaDror",
+  "HaBayit HaLeumi",
+  "HaDerech",
+  "HaDror",
+  "HaEgrof",
+  "HaEzrach",
+  "HaKidma",
+  "HaLiga HaLeumit",
+  "HaMerkaz HaAtzmai",
+  "HaMerkaz HaChadash",
+  "HaMerkaz HaTzioni",
+  "HaPoalim",
+  "HaVatikim",
+  "HaZricha",
+  "Hal'a",
+  "Hitchadshut",
+  "Karama",
+  "Keren HaTorah",
+  "Kesher",
+  "Keter Sfarad",
+  "Kidma VeShalom",
+  "Kol Echad",
+  "Kol HaOvdim",
+  "Kol HaRechov",
+  "Lev HaUma",
+  "Lochamim",
+  "Machar",
+  "Magen Yehudi",
+  "Maoz",
+  "Matara",
+  "Merkaz HaRuach",
+  "Mifne",
+  "Moreshet HaTorah",
+  "Moreshet Sfarad",
+  "Nachalat Avot",
+  "Nashim Tzioniot",
+  "Nida",
+  "Olei HaAretz",
+  "Oz",
+  "Parashat Drachim",
+  "Poalei HaAretz",
+  "Poalei HaRuach",
+  "Poalei HaTorah",
+  "Poalim Meuchadim",
+  "Reshimat HaBonim",
+  "Reshimat HaUma",
+  "Reshimat Yachid",
+  "Ribonut",
+  "Shalom BeBitachon",
+  "Shalom LeKulam",
+  "Shura",
+  "Shura mit Nida",
+  "Shvil HaZahav",
+  "Tikvat Shalom",
+  "Tnuat HaMifne",
+  "Tushiya",
+  "Tzav HaSha'a",
+  "Watan",
+  "Yachdav",
+  "Zchuyot",
+  "arabische Listen"
+ ],
+ "pruefliste": [
+  "Eli Cohen",
+  "Meir Cohen",
+  "Yaakov Cohen",
+  "Yossi Cohen",
+  "Haim Cohen",
+  "Shimon Cohen",
+  "Avi Cohen",
+  "Moshe Cohen",
+  "Yaakov Levi",
+  "Moshe Levi",
+  "Shlomo Levi",
+  "Orly Levi",
+  "Eli Dahan",
+  "Avi Gabay",
+  "Eli Ohana",
+  "Shlomo Amar",
+  "Shimon Ohayon",
+  "Haim Amsalem",
+  "Moshe Peretz",
+  "Yossi Peretz",
+  "Haim Biton",
+  "Eli Malka",
+  "Merav Cohen",
+  "Yaakov Edri",
+  "Meir Peretz",
+  "Yitzhak Shitrit",
+  "Meir Shitrit",
+  "Avraham Shaul",
+  "Yosef Shaul",
+  "David Nahum",
+  "Amir Ohana",
+  "Rafi Saban",
+  "Benny Kadosh",
+  "Yair Kaplan",
+  "Shmuel Rapaport",
+  "Yehuda Halevi",
+  "Naama Klein",
+  "Yoav Ben-Tzur",
+  "Yehoshua Pollack",
+  "Moshe Gutman",
+  "Shmuel Kahana",
+  "Menachem Kahana",
+  "Yisrael Reich",
+  "Yisrael Stern",
+  "Meir Kahana",
+  "Baruch Kahana",
+  "Yitzhak Goldstein",
+  "Yulia Berkovich",
+  "Alexander Novikov",
+  "Roman Bronfman",
+  "Mikhail Gorelik",
+  "Boris Shteinberg",
+  "Yuri Stern",
+  "Youssef Jabareen",
+  "Iman Khatib",
+  "Walid Taha",
+  "Walid Haj Yahya",
+  "Ahmad Saadi",
+  "Mohammed Khatib",
+  "Ayman Awad",
+  "Ibrahim Taha",
+  "Jamal Hamdan",
+  "Ahmad Jabareen",
+  "Mahmoud Darawshe",
+  "Khaled Diab",
+  "Nadia Hilou",
+  "Akram Hasson",
+  "Hamad Amer",
+  "Saleh Tarif",
+  "Salah Tarif",
+  "Kamal Mansour",
+  "Fares Halabi",
+  "Ayoob Kabalan",
+  "Shakib Badr",
+  "Yoav Segal",
+  "Gil Segal",
+  "Uri Ofer",
+  "Eyal Golan",
+  "Nadav Peled",
+  "Yael Golan",
+  "Yonatan Shapira",
+  "Itai Shapira",
+  "Shira Shapira",
+  "Amit Segal",
+  "Assaf Harel",
+  "Omer Barak",
+  "Michal Peled",
+  "Yoav Katz",
+  "Yael Barak",
+  "Tal Alon",
+  "Erez Tamir",
+  "Ido Sharon",
+  "Omer Sharon",
+  "Keren Barak",
+  "Michal Rosen",
+  "Ayelet Barak"
+ ],
+ "gesetze": {
+  "Zivilehe": {
+   "de": "Zivilehe",
+   "en": "Civil marriage",
+   "optionen": [
+    [
+     "für alle, auch gleichgeschlechtliche Paare",
+     "for everyone, including same-sex couples"
+    ],
+    [
+     "für Mann und Frau jeder Religion",
+     "for men and women of any religion"
+    ],
+    [
+     "nur für Paare ohne Religion",
+     "only for couples without a religion"
+    ]
+   ]
+  },
+  "Konversion": {
+   "de": "Übertritt zum Judentum",
+   "en": "Conversion to Judaism",
+   "optionen": [
+    [
+     "bei allen Strömungen",
+     "through all denominations"
+    ],
+    [
+     "auch bei Rabbinern vor Ort",
+     "also through local rabbis"
+    ],
+    [
+     "nur bei staatlichen Gerichten",
+     "only through state courts"
+    ],
+    [
+     "nur beim Oberrabbinat, auch für das Rückkehrgesetz",
+     "only through the Chief Rabbinate, also for the Law of Return"
+    ]
+   ]
+  },
+  "Öffentlicher Verkehr am Schabbat": {
+   "de": "Öffentlicher Verkehr am Schabbat",
+   "en": "Public transport on Shabbat",
+   "optionen": [
+    [
+     "im ganzen Land",
+     "nationwide"
+    ],
+    [
+     "Städte dürfen eigene Busse einsetzen",
+     "cities may run their own buses"
+    ],
+    [
+     "nur wenige Ausnahmen wie Haifa",
+     "only a few exceptions such as Haifa"
+    ]
+   ]
+  },
+  "Läden am Schabbat": {
+   "de": "Läden am Schabbat",
+   "en": "Shops on Shabbat",
+   "optionen": [
+    [
+     "überall offen",
+     "open everywhere"
+    ],
+    [
+     "Städte entscheiden selbst",
+     "cities decide for themselves"
+    ],
+    [
+     "nur mit Erlaubnis des Innenministers",
+     "only with the interior minister's permission"
+    ]
+   ]
+  },
+  "Förderung religiöser Einrichtungen": {
+   "de": "Förderung religiöser Einrichtungen",
+   "en": "Funding of religious institutions"
+  },
+  "Religiöse Gerichte": {
+   "de": "Religiöse Gerichte",
+   "en": "Religious courts",
+   "optionen": [
+    [
+     "Trennung von Religion und Staat",
+     "separation of religion and state"
+    ],
+    [
+     "freie Wahl des Gerichts",
+     "free choice of court"
+    ],
+    [
+     "nur für Ehe und Scheidung",
+     "only for marriage and divorce"
+    ],
+    [
+     "auch für andere Zivilsachen",
+     "also for other civil matters"
+    ],
+    [
+     "religiöses Recht steht über staatlichem",
+     "religious law stands above state law"
+    ]
+   ]
+  },
+  "Gebetsbereich an der Klagemauer": {
+   "de": "Gebetsbereich für alle Strömungen an der Klagemauer",
+   "en": "Prayer area for all denominations at the Western Wall",
+   "optionen": [
+    [
+     "ja",
+     "yes"
+    ],
+    [
+     "nein",
+     "no"
+    ]
+   ]
+  },
+  "Kernfächer an ultraorthodoxen Schulen": {
+   "de": "Kernfächer an ultraorthodoxen Schulen",
+   "en": "Core subjects in ultra-Orthodox schools",
+   "optionen": [
+    [
+     "Pflicht für alle Schulen",
+     "compulsory for all schools"
+    ],
+    [
+     "Geld nur nach Unterricht in den Kernfächern",
+     "funding only according to core subjects taught"
+    ],
+    [
+     "Teil des Geldes auch ohne Kernfächer",
+     "partial funding without core subjects"
+    ],
+    [
+     "volles Geld auch ohne Kernfächer",
+     "full funding without core subjects"
+    ]
+   ]
+  },
+  "Wehrdienst für Ultraorthodoxe": {
+   "de": "Wehrdienst für Ultraorthodoxe",
+   "en": "Military service for the ultra-Orthodox",
+   "optionen": [
+    [
+     "Pflicht mit Strafen",
+     "compulsory with penalties"
+    ],
+    [
+     "Quoten ohne Strafen",
+     "quotas without penalties"
+    ],
+    [
+     "Befreiung vom Dienst",
+     "exemption from service"
+    ]
+   ]
+  },
+  "Cannabis": {
+   "de": "Cannabis",
+   "en": "Cannabis",
+   "optionen": [
+    [
+     "legal",
+     "legal"
+    ],
+    [
+     "Bußgeld statt Strafe",
+     "fine instead of prosecution"
+    ],
+    [
+     "verboten",
+     "banned"
+    ]
+   ]
+  },
+  "Rückkehrgesetz": {
+   "de": "Rückkehrgesetz",
+   "en": "Law of Return",
+   "optionen": [
+    [
+     "abschaffen",
+     "abolish"
+    ],
+    [
+     "gilt auch für Enkel",
+     "also applies to grandchildren"
+    ],
+    [
+     "gilt nicht mehr für Enkel",
+     "no longer applies to grandchildren"
+    ]
+   ]
+  },
+  "Nationalstaatsgesetz": {
+   "de": "Nationalstaatsgesetz",
+   "en": "Nation-state law",
+   "optionen": [
+    [
+     "ja",
+     "yes"
+    ],
+    [
+     "nein",
+     "no"
+    ]
+   ]
+  },
+  "Staat aller Bürger": {
+   "de": "Staat aller Bürger",
+   "en": "State of all its citizens",
+   "optionen": [
+    [
+     "ja",
+     "yes"
+    ],
+    [
+     "nein",
+     "no"
+    ]
+   ]
+  },
+  "gemeinsamer Staat mit gleicher Staatsbürgerschaft": {
+   "de": "Gemeinsamer Staat mit gleicher Staatsbürgerschaft",
+   "en": "One state with equal citizenship",
+   "optionen": [
+    [
+     "ja",
+     "yes"
+    ],
+    [
+     "nein",
+     "no"
+    ]
+   ]
+  },
+  "Zukunft von Judäa und Samaria": {
+   "de": "Zukunft von Judäa und Samaria",
+   "en": "Future of Judea and Samaria",
+   "optionen": [
+    [
+     "Rückzug mit Rückkehrrecht für Flüchtlinge",
+     "withdrawal with a right of return for refugees"
+    ],
+    [
+     "palästinensischer Staat in den Grenzen von 1967",
+     "Palestinian state within the 1967 borders"
+    ],
+    [
+     "palästinensischer Staat ohne die Siedlungsblöcke",
+     "Palestinian state without the settlement blocs"
+    ],
+    [
+     "alles bleibt, wie es ist",
+     "everything stays as it is"
+    ],
+    [
+     "Annexion des Jordantals",
+     "annexation of the Jordan Valley"
+    ],
+    [
+     "Annexion von ganz Judäa und Samaria ohne Staatsbürgerschaft",
+     "annexation of all of Judea and Samaria without citizenship"
+    ]
+   ]
+  },
+  "Ausreise der Palästinenser": {
+   "de": "Ausreise der Palästinenser",
+   "en": "Emigration of Palestinians",
+   "optionen": [
+    [
+     "kein Programm",
+     "no programme"
+    ],
+    [
+     "freiwillige Ausreise fördern",
+     "support voluntary emigration"
+    ],
+    [
+     "erzwungene Umsiedlung",
+     "forced relocation"
+    ]
+   ]
+  },
+  "Zivildienst für arabische Bürger": {
+   "de": "Zivildienst für arabische Bürger",
+   "en": "Civilian service for Arab citizens",
+   "optionen": [
+    [
+     "ja",
+     "yes"
+    ],
+    [
+     "nein",
+     "no"
+    ]
+   ]
+  },
+  "Jüdisches Gebet auf dem Tempelberg": {
+   "de": "Jüdisches Gebet auf dem Tempelberg",
+   "en": "Jewish prayer on the Temple Mount",
+   "optionen": [
+    [
+     "ja",
+     "yes"
+    ],
+    [
+     "nein",
+     "no"
+    ]
+   ]
+  },
+  "Familienzusammenführung und Staatsbürgerschaft": {
+   "de": "Familienzusammenführung und Staatsbürgerschaft",
+   "en": "Family reunification and citizenship",
+   "optionen": [
+    [
+     "offen wie bei allen Ehepartnern",
+     "open as for all spouses"
+    ],
+    [
+     "Sperre für Palästinenser",
+     "barred for Palestinians"
+    ],
+    [
+     "Entzug der Staatsbürgerschaft bei Illoyalität",
+     "loss of citizenship for disloyalty"
+    ]
+   ]
+  },
+  "Gelder der Autonomiebehörde": {
+   "de": "Gelder der Autonomiebehörde",
+   "en": "Funds of the Palestinian Authority",
+   "optionen": [
+    [
+     "ganz überweisen",
+     "transfer in full"
+    ],
+    [
+     "Zahlungen an Häftlinge abziehen",
+     "deduct payments to prisoners"
+    ],
+    [
+     "ganz einbehalten",
+     "withhold in full"
+    ]
+   ]
+  },
+  "Abriegelung von Gaza": {
+   "de": "Abriegelung von Gaza",
+   "en": "Blockade of Gaza",
+   "optionen": [
+    [
+     "öffnen",
+     "open"
+    ],
+    [
+     "Abriegelung mit Hilfsgütern",
+     "blockade with humanitarian aid"
+    ],
+    [
+     "vollständig",
+     "complete"
+    ]
+   ]
+  },
+  "Friedensverhandlungen mit der Autonomiebehörde": {
+   "de": "Friedensverhandlungen mit der Autonomiebehörde",
+   "en": "Peace talks with the Palestinian Authority",
+   "optionen": [
+    [
+     "ja",
+     "yes"
+    ],
+    [
+     "nein",
+     "no"
+    ]
+   ]
+  },
+  "Haltung zum Atomabkommen": {
+   "de": "Haltung zum Atomabkommen mit dem Iran",
+   "en": "Position on the Iran nuclear deal",
+   "optionen": [
+    [
+     "bekämpfen",
+     "oppose it"
+    ],
+    [
+     "Ausgleich verhandeln",
+     "negotiate compensation"
+    ]
+   ]
+  },
+  "Beitritt zum Atomwaffensperrvertrag": {
+   "de": "Beitritt zum Atomwaffensperrvertrag",
+   "en": "Joining the Non-Proliferation Treaty",
+   "optionen": [
+    [
+     "ja",
+     "yes"
+    ],
+    [
+     "nein",
+     "no"
+    ]
+   ]
+  },
+  "Außenposten": {
+   "de": "Außenposten ohne Genehmigung",
+   "en": "Unauthorised outposts",
+   "optionen": [
+    [
+     "räumen",
+     "evacuate"
+    ],
+    [
+     "dulden",
+     "tolerate"
+    ],
+    [
+     "legalisieren",
+     "legalise"
+    ]
+   ]
+  },
+  "Abzugsgesetz von 2005": {
+   "de": "Abzugsgesetz von 2005",
+   "en": "Disengagement law of 2005",
+   "optionen": [
+    [
+     "gilt ganz",
+     "fully in force"
+    ],
+    [
+     "aufgehoben für den Norden Samarias",
+     "repealed for northern Samaria"
+    ],
+    [
+     "ganz aufgehoben, Rückkehr nach Gaza",
+     "fully repealed, return to Gaza"
+    ]
+   ]
+  },
+  "Baubudget für Gemeinden in Judäa und Samaria": {
+   "de": "Baubudget für Gemeinden in Judäa und Samaria",
+   "en": "Construction budget for communities in Judea and Samaria"
+  },
+  "Verteidigungsbudget": {
+   "de": "Verteidigungsbudget",
+   "en": "Defence budget"
+  },
+  "Zahl der Berufssoldaten": {
+   "de": "Zahl der Berufssoldaten",
+   "en": "Number of career soldiers",
+   "optionen": [
+    [
+     "halbe Zahl",
+     "half the number"
+    ],
+    [
+     "Zahl von 2015",
+     "number of 2015"
+    ],
+    [
+     "doppelte Zahl",
+     "double the number"
+    ]
+   ]
+  },
+  "Budget der Nachrichtendienste": {
+   "de": "Budget der Nachrichtendienste",
+   "en": "Intelligence budget"
+  },
+  "Wehrdienstdauer": {
+   "de": "Dauer des Wehrdienstes",
+   "en": "Length of military service"
+  },
+  "Todesstrafe": {
+   "de": "Todesstrafe",
+   "en": "Death penalty",
+   "optionen": [
+    [
+     "abgeschafft",
+     "abolished"
+    ],
+    [
+     "nur für NS-Verbrechen, Völkermord und Verrat",
+     "only for Nazi crimes, genocide and treason"
+    ],
+    [
+     "auch für Terroristen",
+     "also for terrorists"
+    ]
+   ]
+  },
+  "Ausnahmezustand": {
+   "de": "Ausnahmezustand",
+   "en": "State of emergency",
+   "optionen": [
+    [
+     "aufgehoben",
+     "lifted"
+    ],
+    [
+     "wird jedes Jahr verlängert",
+     "renewed every year"
+    ],
+    [
+     "ausgeweitet",
+     "expanded"
+    ]
+   ]
+  },
+  "Wahlen verschieben": {
+   "de": "Wahlen verschieben",
+   "en": "Postponing elections",
+   "optionen": [
+    [
+     "ja",
+     "yes"
+    ],
+    [
+     "nein",
+     "no"
+    ]
+   ]
+  },
+  "Staatliche Aufsicht über öffentliche Medien": {
+   "de": "Aufsicht über öffentliche Medien",
+   "en": "State supervision of public media",
+   "optionen": [
+    [
+     "ja",
+     "yes"
+    ],
+    [
+     "nein",
+     "no"
+    ]
+   ]
+  },
+  "Militärzensur": {
+   "de": "Militärzensur",
+   "en": "Military censorship",
+   "optionen": [
+    [
+     "ja",
+     "yes"
+    ],
+    [
+     "nein",
+     "no"
+    ]
+   ]
+  },
+  "Befugnisse von Polizei und Sicherheitsdienst": {
+   "de": "Befugnisse von Polizei und Geheimdienst",
+   "en": "Powers of police and security service",
+   "optionen": [
+    [
+     "nur mit Gerichtsbeschluss",
+     "only with a court order"
+    ],
+    [
+     "mit Erlaubnis von Gericht oder Regierung",
+     "with permission from court or government"
+    ],
+    [
+     "ohne Erlaubnis, dazu Demonstrationsverbote",
+     "without permission, plus bans on demonstrations"
+    ]
+   ]
+  },
+  "Richterwahl und Gerichte": {
+   "de": "Richterwahl und Gerichte",
+   "en": "Choice of judges and the courts",
+   "optionen": [
+    [
+     "Verfassung mit Grundrechten",
+     "constitution with basic rights"
+    ],
+    [
+     "Fachleute haben die Mehrheit",
+     "professionals hold the majority"
+    ],
+    [
+     "Politiker haben die Mehrheit",
+     "politicians hold the majority"
+    ],
+    [
+     "Regierungsmehrheit wählt, Knesset darf Urteile aufheben",
+     "government majority chooses, Knesset may override rulings"
+    ]
+   ]
+  },
+  "Strafmaß": {
+   "de": "Strafmaß",
+   "en": "Sentencing",
+   "optionen": [
+    [
+     "milder",
+     "more lenient"
+    ],
+    [
+     "Richter entscheiden",
+     "judges decide"
+    ],
+    [
+     "feste Mindeststrafen",
+     "fixed minimum sentences"
+    ]
+   ]
+  },
+  "Mindestalter für Haft": {
+   "de": "Mindestalter für Haft",
+   "en": "Minimum age for imprisonment"
+  },
+  "Durchsetzung gegen illegales Bauen": {
+   "de": "Vorgehen gegen illegales Bauen",
+   "en": "Action against illegal construction",
+   "optionen": [
+    [
+     "Bauten nachträglich genehmigen",
+     "approve buildings retroactively"
+    ],
+    [
+     "wenige Abrisse",
+     "few demolitions"
+    ],
+    [
+     "hohe Strafen und schneller Abriss",
+     "heavy fines and quick demolition"
+    ]
+   ]
+  },
+  "Unternehmenssteuer": {
+   "de": "Unternehmenssteuer",
+   "en": "Corporate tax"
+  },
+  "Wohnungsbau": {
+   "de": "Wohnungsbau",
+   "en": "Housing construction"
+  },
+  "Mindestlohn": {
+   "de": "Mindestlohn",
+   "en": "Minimum wage"
+  },
+  "Kindergeld": {
+   "de": "Kindergeld",
+   "en": "Child benefit"
+  },
+  "Staatsunternehmen": {
+   "de": "Staatsunternehmen",
+   "en": "State-owned companies",
+   "optionen": [
+    [
+     "Firmen verstaatlichen",
+     "nationalise companies"
+    ],
+    [
+     "behalten",
+     "keep"
+    ],
+    [
+     "verkaufen",
+     "sell"
+    ]
+   ]
+  },
+  "Preisaufsicht für Grundprodukte": {
+   "de": "Höchstpreise für Grundprodukte",
+   "en": "Price caps on basic goods",
+   "optionen": [
+    [
+     "keine Höchstpreise",
+     "no price caps"
+    ],
+    [
+     "nur Grundnahrungsmittel",
+     "staple foods only"
+    ],
+    [
+     "viele Waren",
+     "many goods"
+    ]
+   ]
+  },
+  "Mietrecht": {
+   "de": "Mietrecht",
+   "en": "Tenancy law",
+   "optionen": [
+    [
+     "freie Mieten",
+     "unregulated rents"
+    ],
+    [
+     "Regeln für faire Mietverträge",
+     "rules for fair leases"
+    ],
+    [
+     "Mietpreisbremse",
+     "rent control"
+    ]
+   ]
+  },
+  "Arbeitspflicht in der Grundsicherung": {
+   "de": "Arbeitspflicht in der Grundsicherung",
+   "en": "Work requirement for income support",
+   "optionen": [
+    [
+     "ja",
+     "yes"
+    ],
+    [
+     "nein",
+     "no"
+    ]
+   ]
+  },
+  "Gasrahmen": {
+   "de": "Vertrag mit den Gaskonzernen",
+   "en": "Agreement with the gas companies",
+   "optionen": [
+    [
+     "ja",
+     "yes"
+    ],
+    [
+     "nein",
+     "no"
+    ]
+   ]
+  },
+  "Mehrwertsteuer": {
+   "de": "Mehrwertsteuer",
+   "en": "Value added tax"
+  },
+  "Einkommensteuer niedrig und mittel": {
+   "de": "Einkommensteuer für kleine und mittlere Einkommen",
+   "en": "Income tax on low and middle incomes"
+  },
+  "Gesundheitssteuer untere Stufe": {
+   "de": "Gesundheitssteuer für kleine Einkommen",
+   "en": "Health tax on low incomes"
+  },
+  "Nationalversicherung untere Stufe": {
+   "de": "Sozialversicherung für kleine Einkommen",
+   "en": "National insurance on low incomes"
+  },
+  "Kaufsteuer auf Autos": {
+   "de": "Kaufsteuer auf Autos",
+   "en": "Purchase tax on cars"
+  },
+  "Kraftstoffsteuer": {
+   "de": "Kraftstoffsteuer",
+   "en": "Fuel tax"
+  },
+  "Einkommensteuer hoch": {
+   "de": "Einkommensteuer für hohe Einkommen",
+   "en": "Income tax on high incomes"
+  },
+  "Gesundheitssteuer obere Stufe": {
+   "de": "Gesundheitssteuer für hohe Einkommen",
+   "en": "Health tax on high incomes"
+  },
+  "Nationalversicherung obere Stufe": {
+   "de": "Sozialversicherung für hohe Einkommen",
+   "en": "National insurance on high incomes"
+  },
+  "Grunderwerbsteuer für Investoren": {
+   "de": "Steuer auf Zweitwohnungen",
+   "en": "Purchase tax for property investors"
+  },
+  "Subventionen": {
+   "de": "Subventionen",
+   "en": "Subsidies"
+  },
+  "Arbeitslosengeld und Grundsicherung": {
+   "de": "Arbeitslosengeld und Grundsicherung",
+   "en": "Unemployment benefit and income support"
+  },
+  "Altersrente": {
+   "de": "Altersrente",
+   "en": "Old-age pension"
+  },
+  "Renteneintrittsalter": {
+   "de": "Rentenalter",
+   "en": "Retirement age"
+  },
+  "Schulbudget": {
+   "de": "Schulbudget",
+   "en": "School budget"
+  },
+  "Hochschulbudget": {
+   "de": "Hochschulbudget",
+   "en": "University budget"
+  },
+  "Kinderbetreuung": {
+   "de": "Kinderbetreuung",
+   "en": "Childcare"
+  },
+  "Gesundheitsbudget": {
+   "de": "Gesundheitsbudget",
+   "en": "Health budget"
+  },
+  "Mutterschaftsurlaub": {
+   "de": "Mutterschaftsurlaub",
+   "en": "Maternity leave"
+  },
+  "Ausgleich für Reservisten": {
+   "de": "Ausgleich für Reservisten",
+   "en": "Compensation for reservists"
+  },
+  "Eingliederungshilfe für Einwanderer": {
+   "de": "Eingliederungshilfe für Einwanderer",
+   "en": "Integration aid for immigrants"
+  },
+  "Studiengebühren": {
+   "de": "Studiengebühren",
+   "en": "Tuition fees"
+  },
+  "Zuzahlungen": {
+   "de": "Zuzahlungen im Gesundheitswesen",
+   "en": "Health care co-payments"
+  },
+  "Rentenzuschlag für Einwanderer": {
+   "de": "Rentenzuschlag für Einwanderer",
+   "en": "Pension supplement for immigrants"
+  },
+  "Zuweisungen an die Städte": {
+   "de": "Zuweisungen an die Städte",
+   "en": "Transfers to the cities"
+  },
+  "Förderprogramm für arabische und drusische Gemeinden": {
+   "de": "Förderprogramm für arabische und drusische Gemeinden",
+   "en": "Development programme for Arab and Druze communities"
+  },
+  "Bebauungspläne für arabische und drusische Orte": {
+   "de": "Bebauungspläne für arabische und drusische Orte",
+   "en": "Zoning plans for Arab and Druze towns"
+  },
+  "Sperrklausel": {
+   "de": "Sperrklausel",
+   "en": "Electoral threshold",
+   "optionen": [
+    [
+     "1 %",
+     "1%"
+    ],
+    [
+     "1,5 %",
+     "1.5%"
+    ],
+    [
+     "2 %",
+     "2%"
+    ],
+    [
+     "3,25 %",
+     "3.25%"
+    ],
+    [
+     "4 %",
+     "4%"
+    ]
+   ]
+  },
+  "Öffentliche Diplomatie und Diaspora": {
+   "de": "Öffentliche Diplomatie und Diaspora",
+   "en": "Public diplomacy and the diaspora"
+  },
+  "Berufsarmee": {
+   "de": "Berufsarmee",
+   "en": "Professional army",
+   "optionen": [
+    [
+     "ja",
+     "yes"
+    ],
+    [
+     "nein",
+     "no"
+    ]
+   ]
+  },
+  "Forschung und Innovation": {
+   "de": "Forschung und Innovation",
+   "en": "Research and innovation"
+  },
+  "Polizeibudget": {
+   "de": "Polizeibudget",
+   "en": "Police budget"
+  },
+  "Straßen und Bahn": {
+   "de": "Straßen und Bahn",
+   "en": "Roads and railways"
+  },
+  "Förderung erneuerbarer Energien": {
+   "de": "Förderung erneuerbarer Energien",
+   "en": "Support for renewable energy"
+  },
+  "Kultur- und Sportbudget": {
+   "de": "Kultur- und Sportbudget",
+   "en": "Culture and sports budget"
+  },
+  "Verteilung der Kulturförderung": {
+   "de": "Verteilung der Kulturförderung",
+   "en": "Distribution of arts funding"
+  },
+  "Landwirtschaft und Zölle auf Lebensmittel": {
+   "de": "Landwirtschaft und Zölle auf Lebensmittel",
+   "en": "Agriculture and food tariffs"
+  }
+ },
+ "ressorts": {
+  "Finanzen": [
+   "Finanzen",
+   "Finance"
+  ],
+  "Verteidigung": [
+   "Verteidigung",
+   "Defence"
+  ],
+  "Außen": [
+   "Außen",
+   "Foreign Affairs"
+  ],
+  "Justiz": [
+   "Justiz",
+   "Justice"
+  ],
+  "Bildung": [
+   "Bildung",
+   "Education"
+  ],
+  "Inneres": [
+   "Inneres",
+   "Interior"
+  ],
+  "Bau, Verkehr und Infrastruktur": [
+   "Bau, Verkehr und Infrastruktur",
+   "Construction, Transport and Infrastructure"
+  ],
+  "Gesundheit": [
+   "Gesundheit",
+   "Health"
+  ],
+  "Wirtschaft und Soziales": [
+   "Wirtschaft und Soziales",
+   "Economy and Welfare"
+  ],
+  "Religionsangelegenheiten": [
+   "Religionsangelegenheiten",
+   "Religious Affairs"
+  ],
+  "Amt des Ministerpräsidenten": [
+   "Amt des Ministerpräsidenten",
+   "Prime Minister's Office"
+  ]
+ },
+ "regionen": {
+  "Jerusalem": [
+   "Jerusalem",
+   "Jerusalem"
+  ],
+  "Tel Aviv-Jaffa": [
+   "Tel Aviv-Jaffa",
+   "Tel Aviv-Yafo"
+  ],
+  "Bnei Brak": [
+   "Bnei Brak",
+   "Bnei Brak"
+  ],
+  "Rischon LeZion": [
+   "Rischon LeZion",
+   "Rishon LeZion"
+  ],
+  "Petach Tikwa": [
+   "Petach Tikwa",
+   "Petah Tikva"
+  ],
+  "Netanja": [
+   "Netanja",
+   "Netanya"
+  ],
+  "Haifa": [
+   "Haifa",
+   "Haifa"
+  ],
+  "Nazareth": [
+   "Nazareth",
+   "Nazareth"
+  ],
+  "Aschdod": [
+   "Aschdod",
+   "Ashdod"
+  ],
+  "Be'er Scheva": [
+   "Be'er Scheva",
+   "Beersheba"
+  ],
+  "Jerusalemer Berge": [
+   "Jerusalemer Berge",
+   "Jerusalem Hills"
+  ],
+  "Gusch Dan": [
+   "Gusch Dan",
+   "Gush Dan"
+  ],
+  "Scharon und Schefela": [
+   "Scharon und Schefela",
+   "Sharon and Shephelah"
+  ],
+  "Karmel": [
+   "Karmel",
+   "Carmel"
+  ],
+  "Galiläa und Golan": [
+   "Galiläa und Golan",
+   "Galilee and Golan"
+  ],
+  "Negev": [
+   "Negev",
+   "Negev"
+  ],
+  "Judäa und Samaria": [
+   "Judäa und Samaria",
+   "Judea and Samaria"
+  ],
+  "Gaza": [
+   "Gaza",
+   "Gaza"
+  ],
+  "Restregion Jerusalem": [
+   "Bezirk Jerusalem außerhalb der Stadt",
+   "Jerusalem District outside the city"
+  ],
+  "Restregion Tel Aviv": [
+   "Bezirk Tel Aviv außerhalb der Großstädte",
+   "Tel Aviv District outside the big cities"
+  ],
+  "Restregion Zentrum": [
+   "Zentralbezirk außerhalb der Großstädte",
+   "Central District outside the big cities"
+  ],
+  "Restregion Haifa": [
+   "Bezirk Haifa außerhalb der Stadt",
+   "Haifa District outside the city"
+  ],
+  "Restregion Nord": [
+   "Nordbezirk außerhalb von Nazareth",
+   "Northern District outside Nazareth"
+  ],
+  "Restregion Süd": [
+   "Südbezirk außerhalb der Großstädte",
+   "Southern District outside the big cities"
+  ],
+  "Tel Aviv": [
+   "Tel Aviv",
+   "Tel Aviv"
+  ],
+  "Zentrum": [
+   "Zentralbezirk",
+   "Central District"
+  ],
+  "Nord": [
+   "Nordbezirk",
+   "Northern District"
+  ],
+  "Süd": [
+   "Südbezirk",
+   "Southern District"
+  ],
+  "Westjordanland": [
+   "Judäa und Samaria",
+   "Judea and Samaria"
+  ]
+ },
+ "milieus": {
+  "Säkulares Zentrum": [
+   "Säkulares Zentrum",
+   "Secular Centre",
+   "das Säkulare Zentrum",
+   "the secular centre"
+  ],
+  "Säkulare Peripherie": [
+   "Säkulare Peripherie",
+   "Secular Periphery",
+   "die Säkulare Peripherie",
+   "the secular periphery"
+  ],
+  "Traditionelle": [
+   "Traditionelle",
+   "Traditional",
+   "die Traditionellen",
+   "traditional voters"
+  ],
+  "Nationalreligiöse": [
+   "Nationalreligiöse",
+   "National Religious",
+   "die Nationalreligiösen",
+   "national religious voters"
+  ],
+  "Ultraorthodoxe": [
+   "Ultraorthodoxe",
+   "Ultra-Orthodox",
+   "die Ultraorthodoxen",
+   "ultra-Orthodox voters"
+  ],
+  "Russischsprachige": [
+   "Russischsprachige",
+   "Russian Speakers",
+   "die Russischsprachigen",
+   "Russian speakers"
+  ],
+  "Arabische Bürger": [
+   "Arabische Bürger",
+   "Arab Citizens",
+   "die arabischen Bürger",
+   "Arab citizens"
+  ],
+  "Drusen": [
+   "Drusen",
+   "Druze",
+   "die Drusen",
+   "the Druze"
+  ]
+ }
+}

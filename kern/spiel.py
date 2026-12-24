@@ -544,4 +544,5 @@ def woche(s):
     kommunal.woche(s, s.zufall)                      # Kommunalwahlen, Wahlen als letzter Schritt
     t = s.termine.get("knesset")
     if t and s.datum <= t <= ende: knessetwahl(s)      # letzter Schritt der Woche
+    from . import statistik as _ST; _ST.woche(s)       # Bau 2, schreibt Verläufe und Anzeigenamen mit, ohne Wirkung auf die Rechnung
     s.datum += datetime.timedelta(days=7)
