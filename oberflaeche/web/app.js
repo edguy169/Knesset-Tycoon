@@ -1,0 +1,268 @@
+/* Kern der Oberfläche. Brücke zu Python, Sprache, Namen, Bausteine, Seitenwechsel ohne Neuladen.
+   Texte stehen als §Schlüssel§ in den Vorlagen, Werte dahinter mit §Text {n}|n=3§. Der Schlüssel ist der deutsche Text,
+   angezeigt wird immer der Eintrag aus sprache/de.json oder en.json. */
+'use strict';
+const S = {};            // Seiten, Name -> {nav, art, html(d), nach(wurzel, d)}
+const Z = {seite: 'Menue', param: {}, sprache: 'de', texte: {}, kat: null, d: null, fehlt: new Set()};
+function seite(name, opt, html, nach) { S[name] = {name, art: 'spiel', nav: name, ...opt, html, nach}; }
+
+/* ---------- Brücke ---------- */
+async function py(fn, ...args) {
+  if (window.pywebview && window.pywebview.api) return await window.pywebview.api[fn](...args);
+  const r = await fetch('/api/' + fn, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(args)});
+  if (!r.ok) throw new Error(fn + ' ' + r.status + ' ' + (await r.text()).slice(0, 400));
+  return await r.json();
+}
+
+/* ---------- Sprache ---------- */
+const MON = {de: ['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'],
+             en: ['January','February','March','April','May','June','July','August','September','October','November','December']};
+const TAG = {de: ['So','Mo','Di','Mi','Do','Fr','Sa'], en: ['Sun','Mon','Tue','Wed','Thu','Fri','Sat']};
+function esc(x) { return String(x ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;').replace(/§/g, '&sect;').replace(/\|/g, '&#124;'); }
+function t(k, werte) {
+  let x = Z.texte[k];
+  if (x === undefined) { if (!Z.fehlt.has(k)) { Z.fehlt.add(k); console.error('fehlender Schlüssel ' + k); } x = k; }
+  if (werte) for (const [a, b] of Object.entries(werte)) x = x.replaceAll('{' + a + '}', b);
+  return x;
+}
+function tt(html) {
+  return html.replace(/§([^§|]+)(?:\|([^§]*))?§/g, (_, k, w) => {
+    if (!w) return t(k);
+    const o = {}; w.split('|').forEach(p => { const i = p.indexOf('='); o[p.slice(0, i)] = p.slice(i + 1); });
+    return t(k, o);
+  });
+}
+const loc = () => Z.sprache === 'en' ? 'en-GB' : 'de-DE';
+function zahl(x, n = 0) { if (x === null || x === undefined || isNaN(x)) return '·'; return Number(x).toLocaleString(loc(), {minimumFractionDigits: n, maximumFractionDigits: n}).replace('-', '−'); }
+function vz(x, n = 0) { const s = zahl(x, n); return x > 0 ? '+' + s : s; }
+function proz(x, n = 0) { return zahl(x, n) + (Z.sprache === 'en' ? '%' : '\u00a0%'); }
+function geld(x) {
+  if (x === null || x === undefined) return '·';
+  const a = Math.abs(x), en = Z.sprache === 'en';
+  if (a >= 1e9) return '₪\u00a0' + zahl(x / 1e9, a >= 1e11 ? 0 : a < 1e10 ? 2 : 1).replace(/([.,]\d*?)0+$/, '$1').replace(/[.,]$/, '') + (en ? '\u00a0bn' : '\u00a0Mrd.');
+  if (a >= 1e7 || a >= 1e6 && Math.round(x) % 1e5 === 0) return '₪\u00a0' + zahl(x / 1e6, Math.round(a / 1e5) % 10 ? 1 : 0) + (en ? '\u00a0m' : '\u00a0Mio.');
+  return '₪\u00a0' + zahl(a >= 1e6 ? Math.round(x / 1000) * 1000 : a >= 1e4 ? Math.round(x / 100) * 100 : x);
+}
+function dat(iso, jahr = true, tag = false) {
+  if (!iso) return '·';
+  const [j, m, d] = iso.slice(0, 10).split('-').map(Number), en = Z.sprache === 'en';
+  if (!m) return String(j);
+  const w = tag ? TAG[Z.sprache][new Date(Date.UTC(j, m - 1, d || 1)).getUTCDay()] + ' ' : '';
+  if (!d) return MON[Z.sprache][m - 1] + ' ' + j;
+  return w + d + (en ? '\u00a0' : '.\u00a0') + MON[Z.sprache][m - 1] + (jahr ? ' ' + j : '');
+}
+
+/* ---------- Namen und Bilder ---------- */
+const PA = p => (Z.kat && Z.kat.parteien[p]) || {name: '?', farbe: '#5A6680'};
+const farbeP = p => PA(p).farbe;
+const nameP = p => esc(PA(p).name);
+const punkt = f => `<span class="dot" style="background:${f}"></span>`;
+const pp = p => p ? `<span>${punkt(farbeP(p))}${nameP(p)}</span>` : '<span>§parteilos§</span>';
+const nameM = m => esc((Z.kat && Z.kat.milieus[m]) || '?');
+const nameR = r => esc((Z.kat && Z.kat.regionen[r]) || '?');
+const nameRes = r => esc((Z.kat && Z.kat.ressorts[r]) || '?');
+const nameG = g => esc((Z.kat && Z.kat.gesetze[g]) || '?');
+const POL = n => (Z.kat && Z.kat.politiker[n]) || {name: '?', bild: null};
+const nameL = n => esc(POL(n).name);
+const mil = nameM;
+function person(n, g = 36, link = true, vor = '') {
+  if (!n) return '<span>§offen§</span>';
+  const a = link ? `<a data-go="Profil" data-p='${esc(JSON.stringify({name: n}))}' href="#">${nameL(n)}</a>` : nameL(n);
+  return `<span class="person">${bild(POL(n).bild, g, POL(n).name)}<span>${vor}${a}</span></span>`;
+}
+
+/* ---------- Bausteine wie in den Generatoren ---------- */
+const chip = (f, k) => `<span class="chip c-${f || 'grau'}">${k}</span>`;
+const ch = o => !o ? '' : chip(o.f, o.k);
+const z = (a, b) => `<div class="zz"><span>${a}</span>${String(b).startsWith('<') ? b : '<b>' + b + '</b>'}</div>`;
+const zc = (a, o) => z(a, ch(o));
+const bar = (w, f) => `<div class="bar"><span style="width:${Math.max(0, Math.min(100, w)).toFixed(1)}%${f ? ';background:' + f : ''}"></span></div>`;
+const karte = (titel, inh, span = 1, extra = '') => `<section class="card${span > 1 ? ' sp' + span : ''}" ${extra}>${titel ? `<h2>${titel}</h2>` : ''}${inh}</section>`;
+function tab(kopf, zeilen, me) {
+  const ist = typeof me === 'function' ? me : (r, i) => i === me;
+  const h = kopf && kopf.length ? '<thead><tr>' + kopf.map(x => `<th scope="col">${x}</th>`).join('') + '</tr></thead>' : '';
+  return `<div class="scroll"><table class="tbl">${h}<tbody>` + zeilen.map((r, i) => `<tr${ist(r, i) ? ' class="me"' : ''}>` + r.map(c => `<td>${c}</td>`).join('') + '</tr>').join('') + '</tbody></table></div>';
+}
+const leer = (k = '§nichts vorhanden§') => `<span>${k}</span>`;
+const los = (ziel, text, art = '', p = null) => `<a class="btn ${art}" href="#" data-go="${ziel}"${p ? ` data-p='${esc(JSON.stringify(p))}'` : ''}>${text}</a>`;
+const link = (ziel, text, p = null) => `<a href="#" data-go="${ziel}"${p ? ` data-p='${esc(JSON.stringify(p))}'` : ''}>${text}</a>`;
+/* Auswahl, opts Liste aus [wert, text]. setze schreibt den Seitenparameter und lädt die Ansicht neu */
+function wahl(name, opts, an, o = {}) {
+  return `<select class="${o.klasse ?? 'sel'}" name="${name}"${o.setze ? ' data-setze="1"' : ''}${o.stil ? ` style="${o.stil}"` : ''}${o.aus ? ' disabled' : ''} aria-label="${o.label || name}"${o.extra || ''}>` +
+    opts.map(x => Array.isArray(x) ? x : [x, x]).map(([w, k]) => `<option value="${esc(w)}"${String(w) === String(an) ? ' selected' : ''}>${k}</option>`).join('') + '</select>';
+}
+const feld = (l, inh, quer = false) => `<label class="field${quer ? ' zeilenfeld' : ''}"><span>${l}</span>${inh}</label>`;
+const fwahl = (l, name, opts, an, o = {}) => feld(l, wahl(name, opts, an, {klasse: '', ...o, label: l}), o.quer);
+const eing = (l, name, wert, o = {}) => feld(l, `<input name="${name}" value="${esc(wert)}"${o.typ ? ` type="${o.typ}"` : ''}${o.min !== undefined ? ` min="${o.min}"` : ''}${o.max !== undefined ? ` max="${o.max}"` : ''}${o.stil ? ` style="${o.stil}"` : ''}>`);
+/* Knopf einer Aktion. Wird nach dem Zeichnen über pruefen freigegeben oder gesperrt, Felder der umgebenden data-form gehen mit */
+function akt(name, text, p = {}, o = {}) {
+  return `<button type="button" class="btn ${o.art || ''}" data-akt="${name}" data-p='${esc(JSON.stringify(p))}'${o.nach ? ` data-nach="${o.nach}"` : ''}${o.frage ? ` data-frage="${o.frage}"` : ''}${o.stil ? ` style="${o.stil}"` : ''} disabled>${text}</button>`;
+}
+/* Antwort auf eine offene Frage des Spiels */
+const antw = (id, a, text, art = '', p = {}, nach = '') => `<button type="button" class="btn ${art}" data-antwort="${esc(a)}" data-id="${esc(id)}" data-p='${esc(JSON.stringify(p))}' data-nach="${nach}">${text}</button>`;
+const kopf = (titel, rechts = '', unter = '') => `<div class="head"><div><h1>${titel}</h1>${unter ? `<p>${unter}</p>` : ''}</div>${rechts ? `<div class="row">${rechts}</div>` : ''}</div>`;
+const mh = (titel, rechts = '', unter = '') => `<div class="mh"><div><h1>${titel}</h1>${unter ? `<p class="muted" style="margin:4px 0 0">${unter}</p>` : ''}</div><div class="row">${rechts}</div></div>`;
+const zurueck = (ziel = 'Main', k = '§Zurück ins Spiel§') => los(ziel, k, 'ghost');
+const reiter = (liste, an, name) => '<div class="tabs">' + liste.map(([w, k]) => `<a href="#" class="${String(w) === String(an) ? 'on' : ''}" data-reiter="${name}" data-wert="${esc(w)}">${k}</a>`).join('') + '</div>';
+const reiterSeiten = (liste, an) => '<div class="tabs">' + liste.map(([w, k]) => `<a href="#" class="${w === an ? 'on' : ''}" data-go="${w}">${k}</a>`).join('') + '</div>';
+const ACHSEN = [['W', 'Wirtschaft', 'Sozialstaat', 'freier Markt'], ['R', 'Religion und Staat', 'säkular', 'religiös'], ['S', 'Sicherheit und Konflikt', 'Verhandlung', 'harte Linie'],
+                ['F', 'Freiheit und Ordnung', 'liberal', 'Ordnung'], ['N', 'Nation', 'antizionistisch', 'Nationalstaat']];
+const ACHSE_KURZ = {W: '§Wirtschaft§', R: '§Religion§', S: '§Sicherheit§', F: '§Freiheit§', N: '§Nation§'};
+const ACHSE = {W: '§Wirtschaft§', R: '§Religion und Staat§', S: '§Sicherheit und Konflikt§', F: '§Freiheit und Ordnung§', N: '§Nation§'};
+const spur = (a, w) => `<div class="spur" title="${ACHSE[a]} ${vz(w)}" aria-label="${ACHSE[a]} ${vz(w)}"><i style="left:calc(${(w + 100) / 2}% - 5px)"></i></div>`;
+const ideo = pos => pos ? '<div class="leiste5">' + 'WRSFN'.split('').map(a => spur(a, pos[a])).join('') + '</div>' : '';
+/* Linien, reihen [{w:[...], f:farbe}] */
+function linien(reihen, h = 120, o = {}) {
+  const alle = reihen.flatMap(r => r.w).filter(x => x !== null && x !== undefined);
+  if (alle.length < 1) return leer('§noch kein Verlauf§');
+  let lo = o.lo ?? Math.min(...alle), hi = o.hi ?? Math.max(...alle); if (hi - lo < (o.spanne ?? 1e-6)) { const m = (hi + lo) / 2, s = (o.spanne ?? 1) / 2; lo = m - s; hi = m + s; }
+  const pl = r => { const n = Math.max(1, r.w.length - 1), p = r.w.map((v, i) => v == null ? null : `${(4 + i * 592 / n).toFixed(1)},${(h - 8 - (v - lo) / (hi - lo) * (h - 16)).toFixed(1)}`).filter(Boolean); if (p.length === 1) p.push('596,' + p[0].split(',')[1]);
+    return `<polyline points="${p.join(' ')}" fill="none" stroke="${r.f || '#0038B8'}" stroke-width="2.5" vector-effect="non-scaling-stroke"/>`; };
+  return `<svg width="100%" height="${h}" viewBox="0 0 600 ${h}" preserveAspectRatio="none" role="img" aria-label="§Verlauf§">${reihen.map(pl).join('')}<line x1="0" y1="${h - 1}" x2="600" y2="${h - 1}" stroke="#D6DEEC"/></svg>`;
+}
+
+/* ---------- Rahmen ---------- */
+const NAV = [['Main', '§Übersicht§'], ['Nachrichten', '§Nachrichten§'], ['Karte', '§Karte§'], ['Kalender', '§Kalender§'], '§Eigene Partei§',
+  ['Parteizentrale', '§Parteizentrale§'], ['Politiker', '§Politiker§'], ['Anwerben', '§Anwerben§'], ['Mitglieder', '§Mitglieder§'], ['Gebaeude', '§Gebäude§'], ['Finanzen', '§Finanzen§'],
+  ['Wahlkampf', '§Wahlkampf§'], ['Umfragen', '§Umfragen§'], '§Land und Wähler§', ['Lage', '§Lage des Landes§'], ['Milieus', '§Milieus§'], '§Knesset und Regierung§', ['Parlament', '§Parlament§'],
+  ['Politik', '§Politik§'], ['Kabinett', '§Kabinett§'], ['Ressorts', '§Ressorts§'], ['Neuwahl', '§Neuwahl und Vertrauen§'], '§Archiv§', ['Archiv', '§Statistik und Chroniken§']];
+const STERN = (g, f, b) => `<svg width="${g}" height="${g}" viewBox="0 0 26 26" aria-hidden="true"><path d="M13 2 L23 19 L3 19 Z M13 24 L3 7 L23 7 Z" fill="none" stroke="${f}" stroke-width="${b}"/></svg>`;
+function oben(k) {
+  const zug = k.spieler_zahl > 1 ? `<span class="chip c-gelb">§Spieler {a} von {b} am Zug|a=${k.am_zug + 1}|b=${k.spieler_zahl}§</span>` : k.zuschauer ? '<span class="chip c-gelb">§Zuschauer§</span>' : '';
+  const wahlt = k.wahl ? (k.wahl_wochen === 0 ? `${dat(k.wahl)}, §diese Woche§` : k.wahl_wochen <= 20 ? `${dat(k.wahl)}, §in {n} Wochen|n=${k.wahl_wochen}§` : `§regulär {d}|d=${dat(k.wahl.slice(0, 7))}§`) : '§noch kein Termin§';
+  return `<header class="top"><div class="brand">${STERN(26, '#fff', 2)}Knesset-Tycoon</div><div class="meta"><div><b>§Datum§</b>${dat(k.datum, true, true)}, §Woche {n}|n=${k.woche}§</div><div><b>§Knessetwahl§</b>${wahlt}</div>` +
+    (k.partei ? `<div><b>§Konto {p}|p=${nameP(k.partei)}§</b>${geld(k.konto)}</div>` : '') + `</div><div class="spacer"></div>${zug}${los('Menue', '§Menü§', 'white')}<button class="btn white" type="button" data-woche="1">${k.spieler_zahl > 1 && !k.letzter ? '§Zug beenden§' : '§Woche beenden§'}</button></header>`;
+}
+/* Diese Bildschirme zeigen ihre Frage selbst, überall sonst füllt sie den Ereignisbildschirm oder steht als Karte oben */
+const EIGENE_FRAGE = ['Zustimmung', 'Bestaetigung'];
+function rahmen(s, d) {
+  const f = d.frage_ && !EIGENE_FRAGE.includes(s.name) ? d.frage_ : null;
+  const inh = s.art === 'ereignis' && f ? frageSeite(f, d) : (f && s.art !== 'frei' ? frageKasten(f, d) : '') + s.html(d);
+  if (s.art === 'frei') return inh;
+  const k = d.kopf;
+  if (s.art === 'ereignis') return `<div class="kt">${oben(k)}<div class="dim"><div class="modal" role="dialog">${inh}</div></div></div>`;
+  const nav = NAV.map(n => typeof n === 'string' ? `<div class="grp">${n}</div>` : `<a href="#" data-go="${n[0]}"${n[0] === s.nav ? ' class="on"' : ''}>${n[1]}</a>`).join('');
+  return `<div class="kt">${oben(k)}<div class="body"><nav class="nav" aria-label="§Bereiche§">${nav}</nav><main class="main">${inh}</main></div></div>`;
+}
+const frei = (inh, breite = 1200, streif = true) => `<div class="frei">${streif ? '<div class="streif"></div>' : ''}<div class="innen" style="max-width:${breite}px">${inh}</div></div>`;
+
+/* ---------- Seitenwechsel ---------- */
+const wurzel = () => document.getElementById('app');
+let lauf = 0;
+async function zeige(name, param = {}, o = {}) {
+  if (!S[name]) { console.error('Seite fehlt ' + name); return; }
+  const nr = ++lauf; let d;
+  try { d = await py('ansicht', name, param); }
+  catch (e) { console.error(String(e)); melde('§Diese Seite lässt sich gerade nicht öffnen§', true); return; }
+  if (nr !== lauf) return;
+  if (d && d.umleiten) return zeige(d.umleiten, d.param || (param.frage ? {frage: param.frage} : {}), o);
+  const alt = document.querySelector('.main,.dim,.frei'), oben_ = o.bleibt && alt ? alt.scrollTop : 0;
+  Z.seite = name; Z.param = param; Z.d = d;
+  if (d.katalog) Z.kat = d.katalog;
+  let html; try { html = rahmen(S[name], d); } catch (e) { console.error(name + ' ' + e.stack); return; }
+  wurzel().innerHTML = tt(html);
+  document.documentElement.lang = Z.sprache; document.title = 'Knesset-Tycoon';
+  const neu = document.querySelector('.main,.dim,.frei'); if (neu) neu.scrollTop = oben_;
+  const fr = d.frage_ && !EIGENE_FRAGE.includes(name) && S[name].art !== 'frei' ? d.frage_ : null;
+  if (S[name].nach && !(fr && S[name].art === 'ereignis')) S[name].nach(wurzel(), d);
+  if (fr) { const x = fragenTeile(fr, d); if (x.nach) x.nach(wurzel()); paketZaehlen(wurzel()); }
+  wechselZeigen(d.kopf);
+  await pruefeAlle(); document.body.dataset.fertig = name; 
+}
+const neu = (p = {}) => zeige(Z.seite, {...Z.param, ...p}, {bleibt: true});
+function teil(el, html) { el.innerHTML = tt(html); }
+
+/* ---------- Aktionen ---------- */
+function werte(el) {
+  const p = JSON.parse(el.dataset.p || '{}'), f = el.closest('[data-form]') || (el.dataset.sammeln && document.querySelector('[data-frage-inh] [data-form]'));
+  if (f) f.querySelectorAll('[name]').forEach(x => {
+    if (x.dataset.setze || x.disabled) return;
+    if (x.type === 'checkbox') { if (x.dataset.liste) { (p[x.name] = p[x.name] || []); if (x.checked) p[x.name].push(x.value); } else p[x.name] = x.checked; }
+    else if (x.type === 'number' || x.type === 'range' || x.dataset.zahl) p[x.name] = (x.dataset.zahl ? Number(String(x.value).replace(/[^\d]/g, '')) : Number(x.value));
+    else p[x.name] = x.value === '' ? null : x.value;
+  });
+  return el.dataset.sammeln ? SAMMLER[el.dataset.sammeln](p) : p;
+}
+const FARBEN = {gruen: '§gute Chance§', gelb: '§vielleicht§', orange: '§eher nicht§', rot: '§kaum§', schwarz: '§ausgeschlossen§'};
+async function pruefeAlle(w = wurzel()) {
+  const ks = [...w.querySelectorAll('[data-akt]')]; if (!ks.length) return;
+  let r; try { r = await py('pruefen_liste', ks.map(k => [k.dataset.akt, werte(k)])); } catch (e) { console.error(String(e)); return; }
+  ks.forEach((k, i) => {
+    const x = r[i] || {ok: false, grund: 'noch_nicht_gebaut'};
+    k.disabled = !x.ok; k.title = x.ok ? '' : tt(grund(x.grund));
+    const f = k.closest('[data-form]'); if (!f) return;
+    const pr = f.querySelector('[data-zeige=preis]'), fa = f.querySelector('[data-zeige=farbe]'), gr = f.querySelector('[data-zeige=grund]');
+    if (pr && x.preis !== undefined && x.preis !== null) teil(pr, geld(x.preis));
+    if (fa && x.farbe) teil(fa, chip(x.farbe, FARBEN[x.farbe] || ''));
+    if (gr) teil(gr, x.ok ? '' : grund(x.grund));
+  });
+}
+function grund(g) { const k = 'grund_' + (g || 'unbekannt'); return Z.texte[k] !== undefined ? '§' + k + '§' : (console.warn('Grund ohne Text ' + g), '§grund_unbekannt§'); }
+function melde(k, rot) {
+  document.querySelectorAll('.meldefeld').forEach(x => x.remove());
+  const d = document.createElement('div'); d.className = 'meldefeld' + (rot ? ' rot' : ''); d.setAttribute('role', 'status'); d.innerHTML = tt(k); document.body.append(d); setTimeout(() => d.remove(), 3500);
+}
+async function warte(fn, k = '§Einen Moment§') {
+  const w = document.createElement('div'); w.className = 'warten'; w.innerHTML = '<span>' + tt(k) + '</span>'; document.body.append(w);
+  try { return await fn(); } catch (e) { console.error(String(e)); melde('§Das hat nicht geklappt§', true); return null; } finally { w.remove(); }
+}
+function frageJa(k) {
+  return new Promise(ja => {
+    const w = document.createElement('div'); w.className = 'warten'; w.innerHTML = tt(`<div class="modal" style="max-width:460px"><div class="mb"><b>${k}</b></div><div class="mf"><button class="btn ghost" data-n>§Abbrechen§</button><button class="btn" data-j>§Ja§</button></div></div>`);
+    document.body.append(w); w.onclick = e => { if (e.target.dataset.j !== undefined) { w.remove(); ja(true); } if (e.target.dataset.n !== undefined) { w.remove(); ja(false); } };
+  });
+}
+async function woche() {
+  const r = await warte(() => py('zug_beenden'), '§Die Woche läuft§'); if (!r) return;
+  if (r.grund && !r.bildschirm) { melde(grund(r.grund), true); if (r.grund === 'frage_offen') return zeige('Nachrichten', {reiter: 'fragen'}); return; }
+  if (r.grund) melde(grund(r.grund), true);
+  if (r.bildschirm) return zeige(r.bildschirm, r.param || {});
+  if (S[Z.seite].art === 'ereignis') return zeige('Main');
+  return zeige(Z.seite, Z.param, {bleibt: true});
+}
+document.addEventListener('click', async e => {
+  const a = e.target.closest('a[href="#"],[data-go],[data-akt],[data-woche],[data-antwort],[data-reiter]'); if (!a) return;
+  if (a.tagName === 'A') e.preventDefault();
+  if (a.disabled) return;
+  if (a.dataset.go) return zeige(a.dataset.go, JSON.parse(a.dataset.p || '{}'));
+  if (a.dataset.reiter) return neu({[a.dataset.reiter]: a.dataset.wert});
+  if (a.dataset.woche) return woche();
+  if (a.dataset.akt) {
+    const p = werte(a); if (a.dataset.frage && !await frageJa(a.dataset.frage)) return;
+    const r = await warte(() => py('ausfuehren', a.dataset.akt, p)); if (!r) return;
+    if (r.bildschirm) return zeige(r.bildschirm, r.param || {});
+    if (!r.ok) return melde(grund(r.grund), true);
+    melde(antwortMeldung(r.ergebnis)); return a.dataset.nach ? zeige(a.dataset.nach) : neu();
+  }
+  if (a.dataset.antwort) {
+    const r = await warte(() => py('antworten', a.dataset.id, a.dataset.antwort, werte(a))); if (!r) return;
+    if (r.ok === false) return melde(grund(r.grund), true);
+    if (r.bildschirm) return zeige(r.bildschirm, r.param || {});
+    melde(antwortMeldung(r.ergebnis)); return zeige(a.dataset.nach || (r.zug ? 'Main' : 'Nachrichten'));
+  }
+});
+const antwortMeldung = e => { if (e && e.erfolg === false) return '§Der Versuch ist gescheitert§'; if (e && e.erfolg) return '§Das hat geklappt§'; const k = e && e.antwort && 'ergebnis_' + e.antwort; return k && Z.texte[k] !== undefined ? '§' + k + '§' : '§Erledigt§'; };
+/* Mehrere Spieler an einem Rechner. Beim Wechsel bleibt der Bildschirm verdeckt, bis der Nächste übernimmt */
+function wechselZeigen(k) {
+  if (!k) { Z.amZug = null; return; }
+  const alt = Z.amZug; Z.amZug = k.spieler_zahl > 1 ? k.am_zug : null;
+  if (Z.amZug === null || alt === null || alt === undefined || alt === Z.amZug) return;
+  const w = document.createElement('div'); w.className = 'warten voll';
+  w.innerHTML = tt(`<div class="modal" style="max-width:460px"><div class="mb"><h1>§Spieler {n} ist am Zug|n=${k.am_zug + 1}§</h1>${k.partei ? pp(k.partei) : ''}</div><div class="mf"><button class="btn" type="button">§Weiter§</button></div></div>`);
+  document.body.append(w); w.querySelector('button').onclick = () => w.remove(); w.querySelector('button').focus();
+}
+let bremse;
+document.addEventListener('change', e => {
+  const x = e.target; if (!x.name) return;
+  if (x.dataset.setze) return neu({[x.name]: x.type === 'checkbox' ? x.checked : x.value});
+  if (x.closest('[data-form]')) { clearTimeout(bremse); bremse = setTimeout(() => pruefeAlle(x.closest('[data-form]')), 120); }
+});
+async function sprache(sp) { Z.texte = await py('texte', sp); Z.sprache = sp; }
+async function los_gehts() {
+  const st = await py('start'); await sprache(st.sprache);
+  const u = new URLSearchParams(location.search);
+  if (u.get('sprache')) { await py('sprache_setzen', u.get('sprache')); await sprache(u.get('sprache')); }
+  await zeige(u.get('seite') || 'Menue', JSON.parse(u.get('param') || '{}'));
+}
+if (!location.search.includes('fenster=1')) window.addEventListener('load', () => { if (!Z.gestartet) { Z.gestartet = true; los_gehts(); } });
+window.addEventListener('pywebviewready', () => { if (!Z.gestartet) { Z.gestartet = true; los_gehts(); } });

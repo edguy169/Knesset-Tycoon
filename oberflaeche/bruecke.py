@@ -1,0 +1,229 @@
+"""js_api für die Seiten. Dieselbe Klasse bedient das Fenster (fenster.py) und den kleinen Testserver (server.py)."""
+import datetime, json, os, re, sys, threading, traceback
+HIER = os.path.dirname(os.path.abspath(__file__))
+def sauber(x):
+    """macht aus numpy, date, tuple und set einfache JSON-Werte"""
+    if x is None or isinstance(x, (str, bool, int)): return x
+    if isinstance(x, float): return x if x == x and abs(x) != float("inf") else None
+    if isinstance(x, dict): return {str(k) if not isinstance(k, tuple) else "|".join(map(str, k)): sauber(v) for k, v in x.items()}
+    if isinstance(x, (list, tuple, set, frozenset)): return [sauber(v) for v in x]
+    if hasattr(x, "isoformat"): return x.isoformat()
+    if hasattr(x, "item") and getattr(x, "ndim", 0) == 0: return sauber(x.item())
+    if hasattr(x, "tolist"): return sauber(x.tolist())
+    return str(x)
+def ordner():
+    """Ordner für Spielstände und Einstellungen, unter Windows AppData, sonst im Benutzerordner"""
+    o = os.environ.get("KNESSET_ORDNER") or os.path.join(os.environ.get("APPDATA") or os.path.join(os.path.expanduser("~"), ".local", "share"), "Knesset-Tycoon")
+    os.makedirs(o, exist_ok=True); return o
+
+class Bruecke:
+    def __init__(self, partie=None):
+        self._p = partie; self._schloss = threading.RLock(); self._n = None; self._fenster = None; self._e = self._einst_lesen()
+    # ---- Einstellungen des Programms (Sprache, Tempo), unabhängig vom Spielstand
+    def _datei(self): return os.path.join(ordner(), "einstellungen.json")
+    def _einst_lesen(self):
+        try: e = json.load(open(self._datei(), encoding="utf-8"))
+        except Exception: e = {}
+        return {"sprache": "de", "ereignisse": "historisch", "tempo": 2, **(e if isinstance(e, dict) else {})}
+    def _einst_schreiben(self):
+        t = self._datei() + ".neu"
+        with open(t, "w", encoding="utf-8") as f: json.dump(self._e, f, ensure_ascii=False)
+        os.replace(t, self._datei())
+    def start(self): return {"sprache": self._e["sprache"], "spiel": self._p is not None}
+    def texte(self, sprache):
+        with open(os.path.join(HIER, "sprache", ("en" if sprache == "en" else "de") + ".json"), encoding="utf-8") as f: return json.load(f)
+    def sprache_setzen(self, sprache):
+        self._e["sprache"] = "en" if sprache == "en" else "de"; self._einst_schreiben()
+        if self._p is not None: self._p.optionen["sprache"] = self._e["sprache"]
+        return {"ok": True}
+    def optionen_setzen(self, o):
+        with self._schloss:
+            for k in ("ereignisse", "tempo"):
+                if k in o: self._e[k] = o[k]
+            self._einst_schreiben()
+            if self._p is not None:
+                if "ereignisse" in o and o["ereignisse"] != self._p.optionen.get("ereignisse"):
+                    r = self._p.ausfuehren("option_setzen", name="ereignisse", wert=o["ereignisse"])
+                    if not r.get("ok"): return r
+                if "tempo" in o: self._p.optionen["tempo"] = o["tempo"]
+            return {"ok": True}
+    # ---- Ansehen
+    def ansicht(self, bildschirm, param=None):
+        from . import ansichten
+        with self._schloss:
+            p = dict(param or {}); p.update(_sprache=self._e["sprache"], _name=bildschirm)
+            if self._p is None and bildschirm not in OHNE_SPIEL: return {"umleiten": "Menue"}
+            if bildschirm == "Zuletzt": bildschirm = "Main"
+            d = ansichten.ansicht(self._p, bildschirm, **p); d.setdefault("einstellungen", self._e)
+            return sauber(d)
+    # ---- Neues Spiel
+    @staticmethod
+    def _gruendung(g):
+        """Felder des Gründungsfensters in die Form von kern/aktionen/gruendung.py"""
+        c = g.get("chef") or {}
+        return {"name": str(g.get("name") or "").strip(), "typ": g.get("typ"), "ziele": list(g.get("ziele") or []), "position": g.get("pos") or g.get("position"), "stufen": g.get("stufen"),
+                "chef": {"name": str(c.get("name") or "").strip(), "alter": int(c.get("alter") or 0), "milieu": c.get("milieu"), "anteil": c.get("anteil"), "heimat": c.get("heimat"), "typ": c.get("typ"), "bekanntheit": int(c.get("bek") or c.get("bekanntheit") or 0)}}
+    def gruendung_pruefen(self, g):
+        from . import verbindung as VB
+        if not VB.API_ECHT: return {"ok": True}
+        from kern.api import gruendung_pruefen
+        return sauber(gruendung_pruefen(self._gruendung(g)))
+    def neu(self, spieler, optionen):
+        """spieler wie in Partie.neu, optionen aus dem Spielstart. ui_ je Spieler (Logo, Farbe, Aussehen) bleibt in der Oberfläche"""
+        from . import verbindung as VB
+        with self._schloss:
+            ui, aus, sp = {}, {}, []
+            for x in spieler:
+                x = dict(x); g = x.get("gruendung")
+                if g:
+                    g = dict(g); u = {"farbe": g.get("farbe") if re.fullmatch(r"#[0-9A-Fa-f]{6}", str(g.get("farbe"))) else None, "logo": g.get("logo"), "name": g.get("name")}; ui[g.get("name")] = u
+                    if g.get("aussehen"): aus[(g.get("chef") or {}).get("name")] = g["aussehen"]
+                    x["gruendung"] = self._gruendung(g)
+                sp.append(x)
+            o = {"sprache": self._e["sprache"], "ereignisse": self._e["ereignisse"], **(optionen or {}), "parteien_ui": ui, "aussehen": aus}
+            try: p = VB.Partie.neu(int(datetime.datetime.now().timestamp()) % 10 ** 6 if not o.get("startwert") else int(o.pop("startwert")), sp, o)
+            except NotImplementedError: return {"ok": False, "grund": "noch_nicht_gebaut"}
+            except ValueError as e: return {"ok": False, "grund": str(e)}
+            self._p = p; self._n = None
+            for k in ("parteien_ui", "aussehen"): p.optionen.setdefault(k, o[k])
+            mitschrift(p); return {"ok": True}
+    # ---- Schreiben, nur über kern/api.py
+    def _name(self, name, p):
+        from . import aktionen
+        return aktionen.kern(name, {k: v for k, v in (p or {}).items() if not k.startswith("_")}, self._p)
+    def pruefen(self, name, parameter=None):
+        with self._schloss:
+            if self._p is None: return {"ok": False, "grund": "kein_spiel"}
+            from . import ansichten
+            n, q = self._name(name, parameter)
+            if n is None: return {"ok": False, "grund": q}
+            z = self._p.s.zufall.getstate()
+            try: return sauber(self._p.pruefen(n, **q))
+            except Exception: traceback.print_exc(); return {"ok": False, "grund": "fehler"}
+            finally: self._p.s.zufall.setstate(z)
+    def pruefen_liste(self, liste): return [self.pruefen(n, p) for n, p in liste]
+    def ausfuehren(self, name, parameter=None):
+        with self._schloss:
+            if self._p is None: return {"ok": False, "grund": "kein_spiel"}
+            n, q = self._name(name, parameter)
+            if n is None: return {"ok": False, "grund": q}
+            return sauber(self._naechste(dict(self._p.ausfuehren(n, **q))))
+    def _naechste(self, r):
+        """Wartet die Rechnung auf eine Antwort, zeigt die Seite gleich diese Frage"""
+        f = next((f for f in self._p.fragen() if f.get("pflicht")), None) if self._p.spieler else None
+        if f and str(f["id"]).startswith("j"): r["bildschirm"], r["param"] = f.get("bildschirm") or "Nachrichten", {"frage": f["id"]}
+        return r
+    def _nach_woche(self, r, n):
+        """Verläufe mitschreiben und wählen, welcher Bildschirm nach der Rechnung aufgeht"""
+        mitschrift(self._p); neu = [x[1] for x in self._p.s.chronik[n:]]
+        if r.get("woche_gerechnet") and any(x.startswith("Knessetwahl") for x in neu): r["bildschirm"] = "Wahlabend"
+        elif r.get("woche_gerechnet") and any(x.startswith("Kommunalwahl") for x in neu): r["bildschirm"] = "Kommunalwahl"
+        else:
+            f = next((f for f in self._p.fragen() if f.get("pflicht")), None)
+            if f: r["bildschirm"], r["param"] = f.get("bildschirm") or "Nachrichten", {"frage": f["id"]}
+        if r.get("woche_gerechnet"): self._n = None; self._sichern_still()
+        return r
+    def fragen(self): return sauber(self._p.fragen()) if self._p is not None else []
+    def antworten(self, frage_id, antwort, parameter=None):
+        with self._schloss:
+            r = dict(self._p.antworten(frage_id, antwort, **(parameter or {})))
+            if r.get("zug"):   # die angefangene Woche ist weitergelaufen
+                z = self._nach_woche(dict(r["zug"]), self._n if self._n is not None else len(self._p.s.chronik)); r["zug"] = z
+                if z.get("bildschirm"): r["bildschirm"], r["param"] = z["bildschirm"], z.get("param")
+                return sauber(r)
+            return sauber(self._naechste(r))
+    def zug_beenden(self):
+        with self._schloss:
+            if self._p is None: return {"grund": "kein_spiel"}
+            if self._n is None: self._n = len(self._p.s.chronik)   # Meldungen ab hier gehören zur laufenden Woche
+            return sauber(self._nach_woche(dict(self._p.zug_beenden() or {}), self._n))
+    # ---- Spielstände
+    def _sichern_still(self):
+        from . import verbindung as VB
+        if not VB.SPEICHERN_ECHT or self._p.s.datum.toordinal() % 28 >= 7: return
+        try: VB.sichern(self._p, os.path.join(ordner(), "automatisch.ktspiel"), "Automatisch")
+        except Exception as e: sys.stderr.write(f"Automatisch sichern ging nicht, {e}\n")
+    def sichern(self, titel):
+        from . import verbindung as VB
+        with self._schloss:
+            if self._p is None: return {"ok": False, "grund": "kein_spiel"}
+            stamm = re.sub(r"[^\w\- ]", "", str(titel), flags=re.U).strip()[:60] or "Spielstand"
+            try: VB.sichern(self._p, os.path.join(ordner(), stamm + ".ktspiel"), str(titel)[:80]); return {"ok": True}
+            except NotImplementedError: return {"ok": False, "grund": "noch_nicht_gebaut"}
+            except Exception: traceback.print_exc(); return {"ok": False, "grund": "speichern_fehler"}
+    def liste(self):
+        from . import verbindung as VB
+        return sauber([{**x, "pfad": os.path.basename(str(x["pfad"]))} for x in VB.liste(ordner())])
+    def _pfad(self, name): return os.path.join(ordner(), os.path.basename(str(name)))
+    def laden(self, name):
+        from . import verbindung as VB
+        with self._schloss:
+            try: self._p = VB.laden(self._pfad(name))
+            except NotImplementedError: return {"ok": False, "grund": "noch_nicht_gebaut"}
+            except Exception as e:
+                g = getattr(e, "grund", None)
+                if g is None: traceback.print_exc()
+                return {"ok": False, "grund": {"fehlt": "datei_fehlt", "zu_neu": "datei_zu_neu", "zu_alt": "datei_zu_alt"}.get(g, "datei_kaputt")}
+            self._n = None
+            self._p.optionen["sprache"] = self._e["sprache"]; return {"ok": True}
+    def loeschen(self, name):
+        p = self._pfad(name)
+        if not p.endswith(".ktspiel") or not os.path.isfile(p): return {"ok": False, "grund": "datei_fehlt"}
+        os.remove(p); return {"ok": True}
+    # ---- Anzeige, die nichts am Spiel ändert
+    def staat_setzen(self, name, flagge): self._p.optionen["staat"] = {"name": str(name)[:60], "flagge": int(flagge)}; return {"ok": True}
+    def szenario_sichern(self, daten):
+        from . import verbindung as VB
+        if VB.EDITOR is None: return {"ok": False, "grund": "noch_nicht_gebaut"}
+        from . import aktionen
+        return sauber(aktionen.editor_sichern(VB.EDITOR, daten, ordner()))
+    def beenden(self):
+        if self._fenster: self._fenster.destroy()
+        return {"ok": True}
+OHNE_SPIEL = {"Menue", "Spielstart", "Gruendung", "Aussehen", "Optionen", "Speichern", "Logos", "Editor", "EditorPolitiker", "EditorMilieus", "EditorGesetze", "EditorBeziehungen", "EditorSperrklausel"}
+
+def mitschrift(partie):
+    """Verläufe, die der Kern nicht merkt (Land, Mitglieder, Beliebtheit, Ergebnis je Region am Wahltag, Amtszeiten). Liegt in
+    partie.optionen, wird also mit gesichert, wirkt auf keine Rechnung. Liest nur."""
+    from . import ansichten as X
+    s, o = partie.s, partie.optionen; m = o.setdefault("mitschrift", {"land": [], "mitglieder": {}, "bel": {}, "mp_liste": [], "mp": {}, "bm_seit": {}}); d = s.datum.isoformat()
+    if m["land"] and m["land"][-1][0] == d: return
+    m["land"].append([d, {k: round(float(s.land[k]), 2) for k in ("wachstum", "arbeitslos", "inflation", "defizit", "schuld", "leitzins")}])
+    for p, f in s.fin.items(): m["mitglieder"].setdefault(p, []).append([d, round(float(sum(f["mitglieder"].values())))])
+    for q in s.politiker:
+        if q["status"] == "aktiv" and q.get("partei"): m["bel"].setdefault(q["name"], []).append([d, round(float(q["bel"]), 1)])
+    for v in list(m["mitglieder"].values()) + list(m["bel"].values()) + [m["land"]]:   # nach 5 Jahren wird die ältere Hälfte ausgedünnt
+        if len(v) > 260: v[:130] = v[:130:2]
+    mp = next((q for q in s.politiker if q.get("amt") == "Ministerpräsident" and q["status"] == "aktiv"), None)
+    if mp and (not m["mp_liste"] or m["mp_liste"][-1][1] != mp["name"]): m["mp_liste"].append([d, mp["name"], mp.get("partei")])
+    for r in (s.chroniken or {}).get("Regierungen", []):
+        if r[0] not in m["mp"] and mp: m["mp"][r[0]] = mp["name"]
+    for r, x in s.buergermeister.items():
+        if x and m["bm_seit"].get(r, {}).get("name") != x["name"]: m["bm_seit"][r] = {"name": x["name"], "seit": d if r in m["bm_seit"] else None}
+    n = getattr(s, "wahlen_gezaehlt", 0); w = o.setdefault("wahlen", []); tag = m.get("termin"); t_ = s.termine.get("knesset"); m["termin"] = t_.isoformat() if t_ else None   # letzte_wahl ist der Montag der Woche, gewählt wird am Termin
+    if n and (not w or w[-1].get("n") != n):
+        LS = list(s.wahl_anteile or {}); R = X.W.M.R; D = X.W.M.D; reg = {}
+        try:   # die Spalten von share_L stehen in der Reihenfolge der Listen am Wahltag, die auch wahl_anteile hat
+            assert len(LS) == len(R["share_L"][0])
+            for r, x in D["regionen"].items():
+                v = [0.0] * len(LS)
+                for g, (mi, a) in enumerate(X.MM.GRUPPEN):
+                    y = x["anteile"][mi] * D["anteile"][mi][a] * D["beteiligung"][mi][a]
+                    for j in range(len(LS)): v[j] += y * float(R["share_L"][g][j])
+                t = sum(v) or 1; reg[r] = {L: round(z / t, 4) for L, z in zip(LS, v)}
+        except Exception: traceback.print_exc()
+        bet = {}
+        try:
+            for mi, (_, x) in X.UM._anteile_milieu().items(): bet[mi] = float(x)
+        except Exception: traceback.print_exc()
+        rest = {r: 1.0 if r in X.KM.STAEDTE else 1.1 for r in D["regionen"]}; wb = sum(x["wb"] for x in D["regionen"].values())   # Doc Wahlbeteiligung, außerhalb der Großstädte Faktor 1,1
+        f = {mi: sum(rest[r] * x["wb"] * x["anteile"][mi] for r, x in D["regionen"].items()) / max(1, sum(x["wb"] * x["anteile"][mi] for x in D["regionen"].values())) for mi in bet}
+        ges = sum(x["wb"] * x["anteile"][mi] * min(.95, bet[mi] * rest[r]) for r, x in D["regionen"].items() for mi in bet) / wb if bet else None
+        ls = {L: list(p) for L, p in (getattr(s, "listen", None) or X.W._START_LISTEN).items()}; roh = {L: int(k) for L, k in ((e, k) for e, k in s.sitze.items())}
+        alt = w[-1] if w else None; vor = alt["sitze"] if alt else vorher_2013(s, ls); vora = alt["anteile"] if alt else ANTEIL_2013
+        w.append({"n": n, "datum": tag or str(getattr(s, "letzte_wahl", None) or d), "sitze": roh, "anteile": {L: round(float(a), 4) for L, a in (s.wahl_anteile or {}).items()}, "vorher": dict(vor), "vorher_anteile": dict(vora), "listen": ls, "regionen": reg,
+                  "beteiligung": sorted(([mi, round(100 * min(.95, x * f[mi]))] for mi, x in bet.items()), key=lambda y: -y[1]) if bet else None, "beteiligung_gesamt": round(100 * ges, 1) if ges else None, "abkommen": [list(x) for x in (getattr(s, "abkommen", None) or [])]})
+ANTEIL_2013 = {"Likud": .151, "Zionistische Union": .164, "Vereinte Liste": .092, "Yesh Atid": .143, "Jüdisches Heim": .091, "Shas": .087, "Yisrael Beiteinu": .083, "UTJ": .052, "Meretz": .045}   # aus dem Entwurf Wahlabend (Ergebnis minus Veränderung seit 2013)
+def vorher_2013(s, listen):
+    from kern import finanzen as FI
+    return {L: sum(FI.STICHTAG_2015.get(p, 0) for p in ps) for L, ps in listen.items() if any(p in FI.STICHTAG_2015 for p in ps)}

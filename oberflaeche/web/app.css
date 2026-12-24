@@ -1,0 +1,52 @@
+/* Ergänzung zu kt.css, nur was ein Programmfenster braucht */
+html,body{height:100%;overflow:hidden}
+#app{height:100%}
+.kt{height:100vh;min-height:0;overflow:hidden}
+.kt>.body{flex-wrap:nowrap;min-height:0}
+.top{gap:12px 24px;flex-wrap:nowrap;padding:10px 24px;flex:none}
+.top .brand{white-space:nowrap}
+.top .meta{flex-wrap:nowrap;min-width:0;white-space:nowrap}
+.top .btn{white-space:nowrap;min-height:40px}
+.nav{overflow-y:auto;padding:8px 0}
+.nav .grp{padding:12px 20px 4px}
+.nav a{min-height:32px}
+.main{overflow-y:auto;flex:1 1 0}
+.main>*{flex:none}
+.dim{overflow-y:auto;min-height:0;padding:28px 24px}
+.frei{height:100vh;overflow-y:auto;background:#F4F7FC;display:flex;flex-direction:column}
+.frei .innen{width:100%;margin:0 auto;padding:32px 24px;display:flex;flex-direction:column;gap:20px;box-sizing:border-box}
+.frei .innen>*{flex:none}
+.streif{height:28px;background:#fff;border-top:14px solid #0038B8;flex:none}
+.streif.u{border-top:0;border-bottom:14px solid #0038B8}
+.btn{text-align:center;line-height:1.2;padding-top:6px;padding-bottom:6px}
+.btn[disabled]{background:#E3E8F1;color:#5A6680;border-color:#E3E8F1;cursor:not-allowed}
+button.linkart{background:none;border:0;padding:0;font:inherit;color:#0038B8;cursor:pointer;text-align:left}
+.zz{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.zz>:first-child{min-width:min-content;overflow-wrap:break-word;hyphens:auto}
+.zz>:last-child{text-align:right;flex:none;max-width:70%}
+.sp2{grid-column:span 2}.sp3{grid-column:span 3}
+.spalte{display:flex;flex-direction:column;gap:20px;min-width:0}
+.sel{min-height:44px;border:1px solid #C5D0E4;border-radius:8px;padding:0 10px;font:inherit;background:#fff;max-width:300px;color:inherit}
+.ein{min-height:36px;border:1px solid #C5D0E4;border-radius:6px;padding:0 8px;font:inherit;width:84px}
+.zeilenfeld{flex-direction:row;align-items:center;gap:10px}
+.rechts{justify-content:flex-end}
+.breit{justify-content:space-between}
+.person{display:inline-flex;align-items:center;gap:10px}
+.person svg{flex:none}
+.chip{white-space:normal;text-align:left}
+.tbl .chip{white-space:nowrap}
+.tbl .person{white-space:nowrap}
+.meldefeld{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#0B1B3F;color:#fff;border-radius:10px;padding:12px 20px;font-weight:600;z-index:50;max-width:80vw}
+.meldefeld.rot{background:#8E1B1B}
+.warten{position:fixed;inset:0;background:rgba(11,27,63,.25);display:flex;align-items:center;justify-content:center;z-index:40}
+.warten>span{background:#fff;border-radius:10px;padding:16px 26px;font-weight:700;color:#0038B8}
+.tabs a{cursor:pointer}
+.region{cursor:pointer}
+.bar{flex:none}
+.leiste5{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;min-width:330px}
+.spur{position:relative;height:14px;background:#EEF2F8;border-radius:7px}
+.spur i{position:absolute;top:2px;width:10px;height:10px;border-radius:50%;background:#0038B8}
+input[type=range]{accent-color:#0038B8;width:100%}
+@media (max-width:1400px){.main{padding:18px;gap:16px}.grid2,.grid3{gap:16px}.card{padding:16px}.nav{flex-basis:204px}.top{padding:10px 18px}.top .meta{gap:18px}}
+.warten.voll{background:#EEF3FB;z-index:60}
+@media (max-width:1400px){.tbl{font-size:14px}.tbl .btn{padding-left:10px;padding-right:10px;font-size:14px}.tbl .chip{padding-left:7px;padding-right:7px}.tbl td,.tbl th{padding-left:4px;padding-right:4px}.tbl{font-size:13.5px}.tbl [data-haltung]{max-width:400px!important;font-size:14px}}
