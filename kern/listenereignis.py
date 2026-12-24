@@ -3,7 +3,7 @@ Die Verhandlung ist Block 3 mit Pokern, gerechnet auf die Parteien und die Umfra
 einer gemeinsamen Liste nach Stimmenanteil an ihre Parteien und von dort an die Fraktionen (Ü)."""
 import math, sys
 import numpy as np
-from . import waehler as W, listen as LI
+from . import waehler as W, listen as LI, spieler as SP
 from .regierung import _V, FRAKTION_DER_LISTE
 from .politiker import FRAKTION_DER_PARTEI
 A = sys.modules["abgeleitet"]; B = LI._B
@@ -445,11 +445,9 @@ def ereignis_stimmteilung(s):
     # Listen. Computerparteien schließen sie beim Ereignis so ab, eine Partei des Spielers kann abweichen (ihr Paar bleibt dann frei,
     # sie entscheidet selbst). Schalter KT_AUS=abkommen_start
     import os as _os
-    if not getattr(s, "listen", None) and "abkommen_start" not in _os.environ.get("KT_AUS", ""):
-        sp = getattr(s, "spieler_partei", None)
-        fest = [(a, b) for a, b in W.ABKOMMEN if a in listen and b in listen and sp not in listen[a] and sp not in listen[b]]
-        belegt = {x for ab in fest for x in ab}
-        s.abkommen = fest + [(a, b) for a, b in s.abkommen if sp is not None and a not in belegt and b not in belegt and (sp in listen[a] or sp in listen[b])]
+    if getattr(s, "wahlen_gezaehlt", 0) < 1 and "abkommen_start" not in _os.environ.get("KT_AUS", ""):
+        fest = [(a, b) for a, b in W.ABKOMMEN if a in listen and b in listen and not any(SP.ist(p) for p in listen[a] + listen[b])]
+        s.abkommen = fest
     if s.abkommen: s.melde("Stimmteilungsabkommen: " + ", ".join(f"{a} und {b}" for a, b in s.abkommen))
 
 SPITZE = {}   # v338 (Lücke 270) Liste (sortiert) -> Partei, die die Spitze bekommt

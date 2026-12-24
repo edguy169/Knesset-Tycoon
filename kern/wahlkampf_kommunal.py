@@ -5,7 +5,7 @@ folgt derselben Staffel wie bei der Knesset, mit der kommunalen Einheit (56 Sche
 Ratssitzen auf 120 hochgerechnet (Ü). Die Agentur wird einmal gebucht, Knessetpreis mal Anteil, die Schwellen im selben
 Verhältnis. Der Zuspruch wirkt als Bonus im Nutzen der Partei in der Region, die Mobilisierung auf ihre Stimmen (Ü)."""
 import datetime, math
-from . import waehler as W, finanzen as FI, wahlkampf as WK, modell as MM
+from . import waehler as W, finanzen as FI, wahlkampf as WK, modell as MM, spieler as SP
 
 WOCHEN = 14
 
@@ -55,13 +55,18 @@ def woche(s):
     WK._ZK_IDX[0] = WK._zk_index(s)   # Laufzeit, in woche ändert sich kein Politiker
     try: return _woche(s)
     finally: WK._ZK_IDX[0] = None
-def _woche(s):
-    from . import kommunal as KO, politiker as PO
+def frist(s):
+    """Stichtag der Kommunalwahlen, je Termin einmal. Mit Spielern läuft das schon vor ihrem Zug (kern/aktionen, zug_beginn)."""
     from .kommunal import BEZIRK
     for b, (regs, _) in BEZIRK.items():
         t = s.termine.get("kommunal " + b)
         if t and t - datetime.timedelta(weeks=WOCHEN) <= s.datum < t - datetime.timedelta(weeks=WOCHEN) + datetime.timedelta(days=7):
+            if getattr(s, "wk_kommunal_frist", None) == (b, t): continue
+            if SP.MENSCHEN: s.wk_kommunal_frist = (b, t)
             start(s, b, regs, t)
+def _woche(s):
+    from . import kommunal as KO, politiker as PO
+    frist(s)
     wk = getattr(s, "wk_kommunal", None)
     if not wk: return
     for (r, p), d in list(wk.items()):

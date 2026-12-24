@@ -275,7 +275,13 @@ STAEDTE = list(STADT)
 MODUS = "arcade" if (os.environ.get("KT_KOMMUNAL") or "").strip().lower() == "arcade" else "realistisch"
 REALISTISCH = MODUS == "realistisch"
 TERMIN_REAL = datetime.date(2018, 10, 30)   # echter Wahltag 2018 (Dienstag, 30. Oktober 2018)
-if REALISTISCH: BEZIRK = {"Großstädte": (list(STADT), (2018, 10))}
+_BEZIRK_ARCADE = BEZIRK; _BEZIRK_REAL = {"Großstädte": (list(STADT), (2018, 10))}
+if REALISTISCH: BEZIRK = _BEZIRK_REAL
+def modus_setzen(name):
+    """Auswahl beim Spielstart (kern/api.py, Option kommunal), „bezirk“ ist Arcade, „ein_tag“ realistisch. Gilt für das nächste neue Spiel."""
+    global MODUS, REALISTISCH, BEZIRK
+    MODUS = "arcade" if name in ("bezirk", "arcade") else "realistisch"; REALISTISCH = MODUS == "realistisch"
+    BEZIRK = _BEZIRK_REAL if REALISTISCH else _BEZIRK_ARCADE
 
 START_KOAL = {"Jerusalem": ("Likud", "Kulanu", "UTJ"), "Tel Aviv-Jaffa": ("Yesh Atid", "Kulanu", "Meretz"), "Bnei Brak": ("UTJ",),
     "Rischon LeZion": ("Kulanu", "Awoda", "Shas"), "Petach Tikwa": ("Kulanu", "Likud", "Yesh Atid"), "Netanja": ("Likud", "Shas"),
