@@ -11,13 +11,13 @@ Branch bau-speichern. Alle Stufen A bis E sind gebaut. abdruck 60 und 260 gleich
 | B Anzeige | kern/anzeige.py, daten/namen.json. 262 Fassungen von melde haben einen Satz auf Deutsch und Englisch, auch die aus Teil 1. Neue Politiker, Parteien und gemeinsame Listen bekommen Namen aus den Pools des Konzepts | test_anzeige_meldungen, Startwerte 1 bis 3 über 260 Wochen, kein echter Name, kein Kürzel |
 | C Statistik | kern/statistik.py, daten/chronik_en.json. Chroniken ab 1948 ohne Lücke, Verläufe für Umfragen, Sitze, Wirtschaft, Mitglieder, Milieus, Personen, Wohnpreise. Eine Zeile am Ende von spiel.woche schreibt mit | im selben Test, abdruck gleich |
 | D Alternativregierung | Computerparteien hinter KT_AN=misstrauen_stufe3, Standard aus. Für Spieler hat Teil 1 die Aktion schon gebaut (alternative_moeglich) | 18 Läufe mit, 3 Läufe ohne Schalter |
-| E Editor | kern/editor.py. Lesen, ändern, prüfen, ablegen, Spiel damit starten. daten/ wird nie beschrieben | test_speichern_editor, 30 verschiedene Änderungen kommen im Spiel an, danach geht 2015 wie vorher |
+| E Editor | kern/editor.py. Lesen, ändern, prüfen, ablegen, Spiel damit starten. daten/ wird nie beschrieben | test_speichern_editor, über 30 verschiedene Änderungen kommen im Spiel an, danach geht 2015 wie vorher |
 
 Mit der echten Partie aus Teil 1 geprüft (Kopie unter /tmp, bau-spieler f49186f dazugemergt). Zwei Spieler, dreimal gesichert, zweimal davon mit offener Frage, neuer Prozess, 60 Schritte weiter, gleich. Szenario mit einem Spieler und einer Gründung gestartet, 120 Schritte gespielt, jede Meldung hatte einen Satz.
 
 ## Messung zu Stufe D
 
-18 Startwerte, je 300 Wochen, Schalter an. In 7 Läufen stand ein Partner einmal auf Stufe 3 oder tiefer, in 3 Läufen gab es zusammen 4 Versuche, keiner hatte Erfolg. In diesen 3 Läufen blieben die Wahltermine gleich wie ohne Schalter, Sitze weichen um höchstens 3 ab.
+18 Startwerte, je 300 Wochen, Schalter an. In 6 Läufen stand ein Partner einmal auf Stufe 3 oder tiefer, in 3 Läufen gab es zusammen 4 Versuche, keiner hatte Erfolg. In diesen 3 Läufen blieben die Wahltermine gleich wie ohne Schalter, die Sitze des Likud weichen um höchstens 3 ab (nur diese verglichen).
 
 ## Zusammenführen
 
