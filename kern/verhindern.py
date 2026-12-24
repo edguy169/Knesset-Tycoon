@@ -120,7 +120,7 @@ def bildung(s, r, sz=None):
         kand.append((nein[0], P, "Versuch"))
     for voll, wer in getattr(s, "bildung_log", []) or []:
         if len(wer) == 1: kand.append((wer[0], {x for x in voll.split("+") if not x.startswith("~")}, "Neuwahl"))
-    _nein_groll(s, {f for f, c, art in kand if not (f in final and c <= final)})
+    _nein_groll(s, sorted({f for f, c, art in kand if not (f in final and c <= final)}))
     sam = {}
     for f, c, art in kand:
         if f in final and c <= final: continue
