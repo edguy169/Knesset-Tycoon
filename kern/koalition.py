@@ -284,7 +284,7 @@ def einbringen(s):
                 if r2 and halter.get(r2) not in (None, f): noetig.add(halter[r2])
                 if GZ.A.finanz_zustimmung(g, d) and halter.get("Finanzen") not in (None, f): noetig.add(halter["Finanzen"])   # Änderung 152 (AZ Schritt 1)
                 abzug = {}; _blocker = None
-                for h in noetig:
+                for h in sorted(noetig):
                     if h not in koal: continue
                     c, v = GZ.farbe(h, g, d, s.erledigt, stufe(s.zufrieden.get(h, 60), _V.CH[h]["typ"]))
                     if c in ("rot", "schwarz"):
@@ -963,7 +963,7 @@ def nachverhandlung(s, erweitern=False, ohne=None):
     s.regierung["koalition"] = c; s.regierung["ressorts"] = {r: h for r, h in halter.items()}
     s.regierung["minderheit"] = False; s.regierung.pop("frei_versuche", None)
     for f in neu: s.zufrieden[f] = max(40.0, min(90.0, 60 + sums[f] / 2)); s.runden.setdefault(f, 0)
-    for q in verl:
+    for q in sorted(verl):
         if q in s.zufrieden: s.zufrieden[q] = max(0.0, s.zufrieden[q] - 30)
         gedaechtnis.bruch(s, kopf, [q])
     if gesetz and gesetz[1] in GZ.A.G:

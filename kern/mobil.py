@@ -36,7 +36,7 @@ def politiker(s):
         return (1.5 if L in protest and z else 1.0) * (1.1 if L in tribun and z else 1.0)   # v338 (Lücke 67) Volkstribun +10 %
     for (m, L), lst in zug.items():
         MM.MOB.setdefault((m, None), {})[L] = 0.015 * summe([w for w, h in lst]) * pf(m, L)
-        for r in {h for w, h in lst if h in regionen}:
+        for r in dict.fromkeys(h for w, h in lst if h in regionen):
             MM.MOB.setdefault((m, r), dict(MM.MOB.get((m, None), {})))
     for (m, r), d in list(MM.MOB.items()):
         if r is None: continue
