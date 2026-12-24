@@ -4663,3 +4663,7 @@ Abschnitt Chroniken, letzter Absatz, anfügen „Zum Start sind die Chroniken se
 Tab Bildschirme, Gründungsfenster, anfügen „Aussehen des Chefs einstellbar, Geschlecht, Hautfarbe, Frisur, Haarfarbe, Bart, Brille, Kopfbedeckung und Kleidung, dazu ein Knopf Zufällig“. Neuer Bildschirm Aussehen einstellen, auch aus dem Editor erreichbar.
 
 Porträts der Politiker entstehen aus denselben Teilen, je Politiker immer gleich. Ultraorthodoxe Männer tragen Hut, langen Bart, Schläfenlocken und schwarzen Anzug, nationalreligiöse Männer eine gehäkelte Kippa. Alter und Parteifarbe zählen mit. Das Aussehen hat keine Wirkung im Spiel.
+
+## 422 Kopfbedeckung bei Politikerinnen (Hinweis von Pascal vom 24. Dezember 2026, ergänzt 421)
+
+Tab Bildschirme, Porträts, anfügen „Nationalreligiöse Politikerinnen tragen je nach Anteil ein hinten gebundenes Tuch (kompromisslos), ein Haarband (prinzipientreu) oder nichts (pragmatisch), arabische Politikerinnen der Partei Shura einen Hidschab. Ultraorthodoxe Politikerinnen gibt es nicht (siehe Namen und Frauenanteil). Beim eigenen Chef ist alles frei wählbar.“ Zuordnung nach Anteil Ü, das Spiel kennt keinen Familienstand.
