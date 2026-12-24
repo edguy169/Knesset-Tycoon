@@ -1,4 +1,5 @@
 from gen import *
+from logos import logo
 from portraet import bild, HAUT, HAAR
 DANA = dict(frau=True, haut=HAUT[1], haar=HAAR[2], frisur=1, brille=False, kopf="", kleid="#0099CC", mund=62, breite=20)
 
@@ -37,8 +38,8 @@ karten = ""
 for i, (n, t, c) in enumerate(PARTEIEN):
     on = n == "Yesh Atid"
     karten += f'''<button type="button" style="text-align:left;background:{"#E8EEFB" if on else "#fff"};border:{"2px solid #0038B8" if on else "1px solid #D6DEEC"};border-radius:10px;padding:12px 14px;font:inherit;color:inherit;cursor:pointer;min-height:44px;display:flex;flex-direction:column;gap:2px">
-<span style="font-weight:700">{pp(n)}</span><span class="muted">{c} · {t}partei</span>{chip("blau","Spieler 1") if on else ""}</button>'''
-karten += '''<button type="button" style="text-align:left;background:#fff;border:1px dashed #C5D0E4;border-radius:10px;padding:12px 14px;font:inherit;color:inherit;cursor:pointer;min-height:44px;display:flex;flex-direction:column;gap:2px"><span style="font-weight:700">''' + pp("Zehut") + '''</span><span class="muted">Moshe Feiglin · tritt 2015 nur an, wenn ein Spieler sie übernimmt</span></button>'''
+<span class="row" style="font-weight:700;gap:10px;flex-wrap:nowrap">{logo(n,30)}{n}</span><span class="muted">{c} · {t}partei</span>{chip("blau","Spieler 1") if on else ""}</button>'''
+karten += '''<button type="button" style="text-align:left;background:#fff;border:1px dashed #C5D0E4;border-radius:10px;padding:12px 14px;font:inherit;color:inherit;cursor:pointer;min-height:44px;display:flex;flex-direction:column;gap:2px"><span class="row" style="font-weight:700;gap:10px;flex-wrap:nowrap">''' + logo("Zehut",30) + '''Zehut</span><span class="muted">Moshe Feiglin · tritt 2015 nur an, wenn ein Spieler sie übernimmt</span></button>'''
 start = frei("Spielstart", f'''<div style="min-height:900px;background:#F4F7FC;display:flex;flex-direction:column">
 {STRIPE}
 <div style="max-width:1200px;width:100%;margin:0 auto;padding:32px 24px;display:flex;flex-direction:column;gap:20px">

@@ -1,10 +1,10 @@
 import json, os, sys, importlib.util
 P = "/home/claude/kt_design/project"
 CSS = "/_blob/1f77b6b0cd9f765560f7ac3805ecb52b"
-NAV = [("Main", "Übersicht"), ("Nachrichten", "Nachrichten"), ("Karte", "Karte"), "Eigene Partei",
+NAV = [("Main", "Übersicht"), ("Nachrichten", "Nachrichten"), ("Karte", "Karte"), ("Kalender", "Kalender"), "Eigene Partei",
        ("Parteizentrale", "Parteizentrale"), ("Politiker", "Politiker"), ("Anwerben", "Anwerben"), ("Mitglieder", "Mitglieder"),
        ("Gebaeude", "Gebäude"), ("Finanzen", "Finanzen"), ("Wahlkampf", "Wahlkampf"), ("Umfragen", "Umfragen"),
-       "Land und Wähler", ("Milieus", "Milieus"), "Knesset und Regierung", ("Parlament", "Parlament"), ("Politik", "Politik"),
+       "Land und Wähler", ("Lage", "Lage des Landes"), ("Milieus", "Milieus"), "Knesset und Regierung", ("Parlament", "Parlament"), ("Politik", "Politik"),
        ("Kabinett", "Kabinett"), ("Ressorts", "Ressorts"), ("Neuwahl", "Neuwahl und Vertrauen"), "Archiv", ("Archiv", "Statistik und Chroniken")]
 DATUM = ("Mo 19. Januar 2015, Woche 4", "17. März 2015, in 8 Wochen", "₪ 48,6 Mio.")
 REGIERT = ("Mo 2. November 2015, Woche 45", "regulär November 2019", "₪ 21,4 Mio.", "Likud")

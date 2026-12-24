@@ -23,7 +23,7 @@ nachr = f'''<div class="head"><h1>Nachrichten</h1><a class="btn ghost" href="#">
 <section class="card" style="grid-column:span 2"><h2>Zeitung, Woche 3</h2><table class="tbl"><thead><tr><th scope="col">Meldung</th><th scope="col">Bereich</th><th scope="col">Datum</th></tr></thead><tbody>
 {"".join(f'<tr><td><b>{t}</b> {x}</td><td>{chip(f,b)}</td><td>{d}</td></tr>' for t,x,f,b,d in MELD)}</tbody></table></section>
 <section class="card"><h2>Angekündigt</h2><table class="tbl"><tbody>
-<tr><td>14. Mai 2016</td><td><a href="Bestaetigung.dc.html">Bestätigung der Regierung</a></td></tr><tr><td>10. Juli 2018</td><td><a href="KommunalListen.dc.html">Listen, kommunal</a></td></tr><tr><td>16. Okt. 2018</td><td><a href="KommunalStimmteilung.dc.html">Stimmteilung, kommunal</a></td></tr><tr><td>30. Okt. 2018</td><td><a href="Kommunalwahl.dc.html">Kommunalwahlen</a></td></tr>
+<tr><td>14. Mai 2016</td><td><a href="Bestaetigung.dc.html">Bestätigung der Regierung</a></td></tr><tr><td>26. September 2018</td><td><a href="KommunalListen.dc.html">Listen, kommunal</a></td></tr><tr><td>16. Okt. 2018</td><td><a href="KommunalStimmteilung.dc.html">Stimmteilung, kommunal</a></td></tr><tr><td>30. Okt. 2018</td><td><a href="Kommunalwahl.dc.html">Kommunalwahlen</a></td></tr>
 <tr><td>17. Sept. 2019</td><td><a href="Listen.dc.html">Ereignis Listen</a></td></tr><tr><td>5. Nov. 2019</td><td>Knessetwahl</td></tr><tr><td>Mai 2021</td><td><a href="Praesident.dc.html">Präsidentenwahl</a></td></tr></tbody></table></section>
 </div>'''
 

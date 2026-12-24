@@ -1,4 +1,5 @@
 from gen import *
+from logos import ress, logo
 import json
 from s_knesset import G, wahl, z, RESS, kab, HALT, tabs
 from s_ereignis import mh, opt, ZU
@@ -36,7 +37,7 @@ kabopp = f'''<div class="head"><div><h1>Kabinett</h1><p>34. Regierung, seit 14. 
 <div class="grid3">{karte("Minister", minister, 2)}{karte("Zufriedenheit der Partner", zf())}</div>'''
 kabpart = f'''<div class="head"><div><h1>Kabinett</h1><p>34. Regierung, seit 14. Mai 2015, 61 Sitze</p></div>{chip("blau","Kulanu in der Regierung")}</div>
 <div class="grid3">{karte("Minister", minister, 2)}<section class="card"><h2>Zufriedenheit der anderen Partner</h2>{zf("Kulanu")}<h2>Koalition verlassen</h2>{z("Regierung ohne Kulanu", chip("rot","51 Sitze, keine Mehrheit"))}{z("Kulanu verliert", "Finanzen")}<button class="btn" type="button">Koalition verlassen</button></section></div>'''
-def rt(an): return '<div class="tabs">' + "".join(f'<a{" class=on" if r==an else ""} href="#">{r}</a>' for r in RESS) + '</div>'
+def rt(an): return '<div class="tabs">' + "".join(f'<a{" class=on" if r==an else ""} href="#"><span class="row" style="gap:6px">{ress(r,18)}{r}</span></a>' for r in RESS) + '</div>'
 verta = f'''<div class="head"><div><h1>Verteidigung</h1><p>Minister Moshe Ya'alon</p></div>{chip("grau","über Einsätze entscheidet die Regierung")}</div>{rt("Verteidigung")}
 <div class="grid3">{karte("Bedrohungen", z("Iran", chip("rot","hoch"))+z("Hisbollah", chip("orange","mittel"))+z("Hamas", chip("orange","mittel"))+z("Judäa und Samaria", chip("rot","steigt")))}
 {karte("Laufender Einsatz", z("Ziel","Hamas, begrenzt")+z("Dauer","2 Wochen")+z("Bedrohung", chip("gruen","sinkt")))}
@@ -84,7 +85,7 @@ STD = [("Jerusalem","antreten","vor Ort",3,""),("Tel Aviv-Jaffa","lokales Bündn
 kl = ereignis("Ereignis Listen, kommunal", mh("Listen zu den Kommunalwahlen","",chip("blau","Runde 1 von 3")) + f'''<div class="mb">{karte("Yesh Atid in den Städten", tab(["Stadt","Entscheidung","Kandidat","erwartete Sitze",""], [[f"<b>{s}</b>", wahl(["antreten","lokales Bündnis","verzichten"], e), k if k=="–" else wahl([k,"keiner"], k), n, t] for s,e,k,n,t in STD], 1))}
 <div class="grid2"><section class="card"><h2>Bündnis mit Meretz in Tel Aviv-Jaffa</h2>{z("Aussicht", chip("gruen","gute Chance"))}<div class="grid2" style="gap:12px"><label class="field">Form<select>{opt("Liste ohne Fraktion","Liste mit Fraktion")}</select></label><label class="field">Schlüssel<select>{opt("nach Stärke","fest, 1 zu 1","gesicherte Plätze")}</select></label></div><div class="row"><button class="btn ghost" type="button">Ablehnen</button><button class="btn ghost" type="button">Gegenangebot</button><button class="btn" type="button">Annehmen</button></div></section>
 {karte("Vorschau", z("Sitze in Tel Aviv-Jaffa allein","8 von 31")+z("Sitze zusammen","14 von 31")+z("Ron Huldai bleibt Bürgermeister", chip("gruen","wahrscheinlich")))}</div></div>
-<div class="mf">{ZU}<button class="btn" type="button">Runde beenden</button></div>''', ("Di 10. Juli 2018, Woche 28", "regulär November 2019", "₪ 29,2 Mio."))
+<div class="mf">{ZU}<button class="btn" type="button">Runde beenden</button></div>''', ("Mi 26. September 2018, Woche 39", "regulär November 2019", "₪ 29,2 Mio."))
 ks = ereignis("Stimmteilungsabkommen, kommunal", mh("Stimmteilungsabkommen in den Städten") + f'''<div class="mb">{karte("", tab(["Stadt","möglicher Partner","Beziehung","bringt einen Restsitz",""], [[f"<b>{s}</b>", pp(p), chip(f,t), chip(g,u), f'<button class="btn{"" if i==0 else " ghost"}" type="button">Abkommen schließen</button>'] for i,(s,p,f,t,g,u) in enumerate([("Haifa","Awoda","gruen","gut","gruen","wahrscheinlich"),("Rischon LeZion","Awoda","gruen","gut","gelb","möglich"),("Petach Tikwa","Kulanu","gelb","mittel","gelb","möglich"),("Jerusalem","Meretz","gelb","mittel","rot","kaum")])]))}</div>
 <div class="mf"><a class="btn ghost" href="Main.dc.html">Fertig</a></div>''', ("Di 16. Oktober 2018, Woche 42", "regulär November 2019", "₪ 28,8 Mio."))
 RH = [("Yesh Atid",7),("Kulanu",5),("Awoda",4),("Yisrael Beiteinu",3),("Likud",2),("Meretz",2),("Shas",2),("UTJ",2),("Hadash",2),("Jüdisches Heim",1),("Balad",1)]
@@ -106,7 +107,7 @@ import chronik_daten as C
 from rename_namen import F2E
 def pf(n): return pp(F2E[n]) if n in F2E else f'<span class="dot" style="background:{C_ALT.get(n,"#8B95A8")}"></span>{n}'
 C_ALT = {"Poalei HaAretz":"#C62828","Brit HaPoalim":"#C62828","Yachdav":"#C62828","Achvat Poalim":"#E06666","Poalim Meuchadim":"#A8323E","HaDror":"#1F4FA3","Gush HaDror":"#1F4FA3","Maoz mit Artzeinu":"#1F4FA3","HaMerkaz HaTzioni":"#5B8DD6","HaEzrach":"#5B8DD6","Dat VeUma":"#2A6B3F","Chazit HaEmuna":"#2A6B3F","Poalei HaRuach":"#4E8C61","Agudat HaTorah":"#3D3D3D","Chazit HaTorah":"#3D3D3D","Hal'a":"#14A3C7","Tnuat HaMifne":"#F08A24","Mifne":"#F08A24","HaKidma":"#E0A100","Brit Aduma":"#E05A47","Brit Aduma Chadasha":"#E05A47"}
-par = f'''<section class="card"><div class="row" style="justify-content:space-between"><h2>{pp("Likud")}</h2><label class="field" style="flex-direction:row;align-items:center;gap:10px">Partei<select>{opt("Likud","Awoda","Yesh Atid","Jüdisches Heim","Shas","UTJ","Meretz","Yisrael Beiteinu","Hadash")}</select></label></div>
+par = f'''<section class="card"><div class="row" style="justify-content:space-between"><div class="row">{logo("Likud",48)}<h2>Likud</h2></div><label class="field" style="flex-direction:row;align-items:center;gap:10px">Partei<select>{opt("Likud","Awoda","Yesh Atid","Jüdisches Heim","Shas","UTJ","Meretz","Yisrael Beiteinu","Hadash")}</select></label></div>
 {tab(["Jahr","Ereignis"], [[y,t] for y,t in reversed(C.PART["Maoz"] + [("März 2015","30 Sitze, Boaz Nachmani bleibt Ministerpräsident")])])}</section>'''
 def mpz(n): return f'<b>{n}</b>'
 RR = [("34.","Boaz Nachmani","Maoz","Maoz, Kol Echad, HaBayit HaLeumi, Keter Sfarad, Brit HaTorah","14. Mai 2015","","im Amt")] + C.REG[::-1]

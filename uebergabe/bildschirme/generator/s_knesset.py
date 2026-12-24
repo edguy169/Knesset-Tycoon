@@ -1,4 +1,5 @@
 from gen import *
+from logos import ress
 D2 = REGIERT
 POS = {"Yesh Atid": (20,-65,5,-30,35), "Likud": (30,20,65,40,65), "Zionistische Union": (-40,-60,-30,-50,20), "Meretz": (-55,-85,-70,-80,10), "Kulanu": (-15,-10,30,-20,50)}
 def z(a, b): return f'<div class="row" style="justify-content:space-between"><span>{a}</span>{b if b.startswith("<") else "<b>"+b+"</b>"}</div>'
@@ -29,7 +30,7 @@ parlament = f'''<div class="head"><div><h1>Parlament</h1><p>20. Knesset, gewähl
 </section></div>'''
 
 RESS = ["Religionsangelegenheiten", "Bildung", "Verteidigung", "Gesundheit", "Inneres", "Finanzen", "Außen", "Bau, Verkehr und Infrastruktur", "Justiz", "Wirtschaft und Soziales", "Amt des Ministerpräsidenten"]
-tabs = '<div class="tabs">' + "".join(f'<a{" class=on" if r=="Religionsangelegenheiten" else ""} href="#">{r}</a>' for r in RESS) + '</div>'
+tabs = '<div class="tabs">' + "".join(f'<a{" class=on" if r=="Religionsangelegenheiten" else ""} href="#"><span class="row" style="gap:6px">{ress(r,18)}{r}</span></a>' for r in RESS) + '</div>'
 G = [("Zivilehe", "nur für Konfessionslose", ["für alle, auch gleichgeschlechtlich", "für alle", "nur für Konfessionslose"], "nur für Konfessionslose", 1, "Kerninteresse Russischsprachige, wollen Zivilehe", "", "", "Vormerken"),
      ("Konversion", "staatliche Konversionsgerichte", ["alle Strömungen", "Ortsrabbiner", "staatliche Konversionsgerichte", "nur Oberrabbinat"], "staatliche Konversionsgerichte", 1, "", "", "", "Vormerken"),
      ("Öffentlicher Verkehr am Schabbat", "nur alte Ausnahmen", ["landesweit", "Gemeinden mit eigenen Linien", "nur alte Ausnahmen"], "Gemeinden mit eigenen Linien", 0, "Kerninteresse Säkulares Zentrum, will mehr Verkehr", "aktuelles Thema", "rote Linie UTJ", "vorgemerkt"),
@@ -83,7 +84,7 @@ kabinett = f'''<div class="head"><div><h1>Kabinett</h1><p>34. Regierung, seit 14
 <h2>Partner entlassen</h2>{z("Regierung ohne UTJ", chip("rot","55 Sitze, keine Mehrheit"))}<button class="btn ghost" type="button">UTJ entlassen</button>
 <h2>Als Partner</h2><button class="btn off" type="button">Koalition verlassen</button></section></div>'''
 
-def rtabs(an): return '<div class="tabs">' + "".join(f'<a{" class=on" if r==an else ""} href="{"Verteidigung.dc.html" if r=="Verteidigung" else "Ressorts.dc.html" if r=="Außen" else "#"}">{r}</a>' for r in RESS) + '</div>'
+def rtabs(an): return '<div class="tabs">' + "".join(f'<a{" class=on" if r==an else ""} href="{"Verteidigung.dc.html" if r=="Verteidigung" else "Ressorts.dc.html" if r=="Außen" else "#"}"><span class="row" style="gap:6px">{ress(r,18)}{r}</span></a>' for r in RESS) + '</div>'
 def gz_(n, t, off=False): return z(n, f'<span class="row">{chip("grau" if off else "blau", t)}<a href="Politik.dc.html">Haltung</a></span>')
 ressorts = f'''<div class="head"><div><h1>Außen</h1><p>Minister Benjamin Netanyahu</p></div></div>
 {rtabs("Außen")}
@@ -125,8 +126,9 @@ milieus = f'''<div class="head"><h1>Milieus</h1><button class="btn" type="button
 <div class="grid3">
 <section class="card" style="grid-column:span 2"><h2>Wählerkarte</h2><div class="row">{chip("blau","Spanne des Milieus")}{"".join(f"<span>{pp(p)}</span>" for p in POS)}</div>{spannen()}
 <h2>Kerninteressen</h2>{z("Richterwahl und Gerichte, gegen mehr Macht der Politik", chip("gruen","so ist es jetzt"))}{z("Staatliche Aufsicht über öffentliche Medien, dagegen", chip("gruen","so ist es jetzt"))}{z("Öffentlicher Verkehr am Schabbat, dafür", chip("rot","nur alte Ausnahmen"))}</section>
-<section class="card">{z("Größe","20 % der Wahlberechtigten")}{z("Kernachse","keine")}{z("Nebenachsen","Religion, Freiheit, Wirtschaft")}
+<section class="card">{z("Größe","19 % der Wahlberechtigten")}{z("Kernachse","keine")}{z("Nebenachsen","Religion, Freiheit, Wirtschaft")}
 <h2>Verhältnisse</h2>{"".join(z(a, chip(f,t)) for a,f,t in VERH)}
+<h2>Flügel</h2>{z("Friedenslager","45 %")}{z("Liberale Mitte","30 %")}{z("Falken","25 %")}
 <h2>Kennzahlen</h2>{z("Wohnpreise","hoch")}{z("Armut","niedrig")}{z("Gewalt","niedrig")}</section>
 <section class="card" style="grid-column:span 3"><div class="row" style="justify-content:space-between"><h2>Umfrage vom 26. Oktober 2015</h2><span class="muted">2.000 Befragte, Messfehler ± 3 Punkte</span></div>
 <div class="grid3" style="gap:28px">

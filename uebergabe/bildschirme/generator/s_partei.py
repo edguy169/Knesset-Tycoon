@@ -1,4 +1,5 @@
 from gen import *
+from logos import logo
 MIL = ['Säkulares Zentrum', 'Säkulare Peripherie', 'Traditionelle', 'Nationalreligiöse', 'Ultraorthodoxe', 'Russischsprachige', 'Arabische Bürger', 'Drusen']
 GROLL = {"gruen": "kein Groll", "gelb": "leicht", "orange": "spürbar", "rot": "stark", "schwarz": "kurz vor dem Bruch"}
 
@@ -18,7 +19,7 @@ for m, g, s in raster_rows:
     raster += f'<tr><td><b>{m}</b></td><td>{sum(s)} %</td>' + "".join(f'<td><b>{y} %</b> {chip(x, GROLL[x])}</td>' for x, y in zip(g, s)) + '</tr>'
 raster += '</tbody></table>'
 
-zentrale = f'''<div class="head"><div><h1>Parteizentrale</h1><p>{pp("Yesh Atid")}, Personenpartei</p></div>
+zentrale = f'''<div class="head"><div class="row">{logo("Yesh Atid",56)}<div><h1>Parteizentrale</h1><p>Yesh Atid, Personenpartei</p></div></div>
 <div class="row"><select aria-label="Partei" style="min-height:44px;border:1px solid #C5D0E4;border-radius:8px;padding:0 10px;font:inherit;background:#fff"><option>Yesh Atid</option><option>Likud (geschätzt)</option><option>Kulanu (geschätzt)</option></select><a class="btn ghost" href="Anbieten.dc.html">Anschluss oder Fusion anbieten</a><a class="btn" href="Aufstellung.dc.html">Listenaufstellung</a></div></div>
 <div class="grid3">
 <section class="card"><h2>Chef</h2>
