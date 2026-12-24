@@ -153,6 +153,16 @@ def koalition_verhasst(s):
     for f in koal:
         p = _V.HAUPT[f]; ch = chef(s, p)
         if not ch: continue
+        from . import themen as _TH
+        if _TH.VERHASST_GRENZE or _TH.VERHASST_LAGER:
+            # 414, Auslöser und Milieus nach „für die Prinzipientreuen gar nicht in Frage“ statt nach einem Zielmilieu mit −2. Jede Partei der
+            # anderen Fraktionen zählt, je Milieu die am meisten verhasste, der Abzug bleibt einmal 10 je Milieu (233)
+            ps = [x for q in koal if q != f for x in _V.MITGLIEDER.get(q, [_V.HAUPT[q]]) if x]
+            tl = {m: max([_TH.verhasst_teil(m, x) for x in ps] or [0.0]) for m in W.MIL}
+            if any(tl.get(m, 0.0) > 0 for m in A.ZIEL.get(p, [])):
+                for m, t in tl.items():
+                    if t > 0: stoss_milieu(ch, m, -10 * t)
+            continue
         for q in koal:
             if q == f: continue
             if any(A.REL[m].get(z, 0) <= -2 for m in A.ZIEL.get(p, []) for z in A.ZIEL.get(_V.HAUPT[q], [])):

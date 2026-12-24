@@ -416,10 +416,15 @@ def koalition_groll(s):
     for p in aktive(s):
         if p["fraktion"] not in koal or p["milieu"] not in A.REL: continue
         verhasst = [f for f in koal if f != p["fraktion"] and any(A.REL[p["milieu"]].get(z, 0) <= -2 for z in A.ZIEL.get(_V.HAUPT.get(f), []))]
+        teil_ = 1.0
+        from . import themen as _THv
+        if _THv.VERHASST_GRENZE or _THv.VERHASST_LAGER:   # 414
+            teil_ = max([_THv.verhasst_teil(p["milieu"], x) for f in koal if f != p["fraktion"] for x in _V.MITGLIEDER.get(f, [_V.HAUPT.get(f)]) if x] or [0.0])
+            verhasst = teil_ > 0
         if not verhasst: continue
-        groll_partei(p, p["partei"], 30 * ANTF[p["anteil"]])
+        groll_partei(p, p["partei"], 30 * ANTF[p["anteil"]] * teil_)
         ch = chef(s, p["partei"])
-        if ch and ch is not p: groll_person(p, ch["name"], 30 * UEBERG[p["typ"]] * ANTF[p["anteil"]])   # v338 (Lücke 230)
+        if ch and ch is not p: groll_person(p, ch["name"], 30 * UEBERG[p["typ"]] * ANTF[p["anteil"]] * teil_)   # v338 (Lücke 230)
 
 def entscheidung(s, g, vorher, dafuer):
     """Ein Gesetz ist durch. Wer in einer Fraktion sitzt, die dafür stimmte, und auf einer Achse weiter weg ist als vorher,

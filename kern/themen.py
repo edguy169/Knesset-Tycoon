@@ -246,13 +246,14 @@ def empoerung_regierung(s):
             for p in _V.MITGLIEDER.get(f, [_V.HAUPT[f]]):
                 if p not in neu_p: continue
                 pos = W.M.D["positionen"].get(p)
-                if not pos or not _verhasst(m, p): continue
+                teil_ = verhasst_teil(m, p) if pos else 0.0
+                if not teil_: continue
                 aus = 0.0
                 for a, g in W.M.D["gewichte"][m].items():
                     if g < 20: continue
                     lo, hi = W.M.D["spannen"][m][a][:2]
                     aus = max(aus, lo - pos[a], pos[a] - hi)
-                best = max(best, 30 * min(1.0, max(0.0, (aus - VERHASST_AB) / (VERHASST_VOLL - VERHASST_AB))))
+                best = max(best, teil_ * 30 * min(1.0, max(0.0, (aus - VERHASST_AB) / (VERHASST_VOLL - VERHASST_AB))))
         if best:
             _q_ = s.__dict__.setdefault("emp_quelle", {}); _k_ = f"{m}|regierung|"; _q_[_k_] = _q_.get(_k_, 0.0) + min(best, 100.0 - s.empoerung[m])   # Auswertung
             s.empoerung[m] = min(100.0, s.empoerung[m] + best)
@@ -276,6 +277,39 @@ def _verhasst(m, p):
         if not zs or m in zs: return False
         return sum(_MM.VERHAELTNIS.get((m, z), 0) for z in zs) / len(zs) < -0.01
     return any(A.REL[m].get(z, 0) <= -2 for z in A.ZIEL.get(p, []))
+# Folgeauftrag zu v65, Punkt 1 a (Nummer 414). Das Doc benutzt „verhasst“ an drei Stellen (Gegenreaktion, Beliebtheit des Chefs −10,
+# Groll +30) mit derselben Erklärung, „eine Partei, die für die Prinzipientreuen gar nicht in Frage kommt“. Beliebtheit und Groll nahmen
+# weiter ein Zielmilieu mit −2 (Grenze der Pragmatischen), die Gegenreaktion seit 332 nur das Verhältnis. „Gar nicht in Frage kommt“
+# heißt im Doc jenseits der Schmerzgrenze (Zeile Schmerzgrenze) oder nicht in der Vorauswahl. Die Wähler eines Milieus sind die
+# Mischung seiner Flügel (65), deshalb zählt der Teil der Prinzipientreuen, in deren Flügel niemand die Partei wählen könnte.
+# KT_AN=verhasst_grenze Schmerzgrenze und Verhältnis an allen Stellen, KT_AN=verhasst_lager nur das Verhältnis (332) auch bei
+# Beliebtheit und Groll
+_AN_V = (_os.environ.get("KT_AN") or "").split(",")
+VERHASST_GRENZE = "verhasst_grenze" in _AN_V; VERHASST_LAGER = "verhasst_lager" in _AN_V
+def verhasst_teil(m, p):
+    """Teil der Prinzipientreuen des Milieus (0 bis 1), für die die Partei gar nicht in Frage kommt."""
+    if not VERHASST_GRENZE: return 1.0 if _verhasst(m, p) else 0.0
+    from . import modell as MM
+    if m in (A.ZIEL.get(p) or []): return 0.0
+    D = W.M.D; pos = D["positionen"].get(p)
+    if not pos or m not in D["spannen"]: return 0.0
+    thr = (W.P.get("rel_grenze_anteil") or {}).get("prinz", -0.01); tot = aus = 0.0
+    for f, fl in enumerate(D["fluegel"][m]):
+        tot += fl["anteil"]
+        weg = MM.verhaeltnis(MM._verwandt(D, m, f) or m, "prinz", p, W.P.get("rel_anpassen", True)) <= thr
+        for x in MM.ACH:
+            if weg: break
+            st = W.M.stufe(m, x)
+            if st == "rand": continue
+            lo0, hi0 = D["spannen"][m][x][:2]; t0, t1 = fl.get("teil", {}).get(x, (0.0, 1.0))
+            lo, hi = lo0 + (hi0 - lo0) * t0, lo0 + (hi0 - lo0) * t1
+            if x in fl.get("bereich", {}): lo, hi = fl["bereich"][x]
+            r = fl["richtung"][x]; mod, out = (lo, hi) if r > 0 else (hi, lo)
+            c = (lo + hi) / 2 if r == 0 else mod + (out - mod) * MM.LAGE["prinz"]
+            weg = all(abs(max(-100.0, min(100.0, c + (hi - lo) * W.P["sd_kern"] * g)) - pos[x]) > MM.SCHMERZ[st]["prinz"] for g in MM.GH_X)
+        if weg: aus += fl["anteil"]
+    return aus / tot if tot else 0.0
+
 def verhasst_boden(s):
     """Solange eine verhasste Partei mitregiert, fällt die Empörung des Milieus nicht unter 20 (S)."""
     mils = getattr(s, "verhasst_regiert", set())
@@ -283,7 +317,7 @@ def verhasst_boden(s):
     koal = s.regierung.get("koalition") or ()
     bleibt = set()
     for m in mils:
-        if any(_verhasst(m, p) for f in koal for p in _V.MITGLIEDER.get(f, [_V.HAUPT.get(f)]) if p):
+        if any(verhasst_teil(m, p) for f in koal for p in _V.MITGLIEDER.get(f, [_V.HAUPT.get(f)]) if p):
             s.empoerung[m] = max(20.0, s.empoerung[m]); bleibt.add(m)
     s.verhasst_regiert = bleibt
 
