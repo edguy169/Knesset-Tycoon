@@ -1,0 +1,121 @@
+"""Namen für die Anzeige. Nimmt kern/anzeige.py (Teil 2), solange das fehlt eine einfache eigene Ersetzung.
+Nichts hier schreibt in den Spielstand oder zieht Zufall aus s.zufall."""
+import hashlib, random, re
+try: from kern import anzeige as _AZ
+except ImportError: _AZ = None
+
+PARTEI = {"Zionistische Union": "HaBrit HaTzionit", "Vereinte Liste": "Jamia", "Jüdisches Heim": "HaBayit HaLeumi", "Yisrael Beiteinu": "Artzeinu",
+          "Yesh Atid": "Machar", "Likud": "Maoz", "Awoda": "HaPoalim", "Hatnua": "HaDerech", "Hadash": "Chashal", "Ra'am": "Shura", "Balad": "Watan",
+          "Ta'al": "Nida", "Kulanu": "Kol Echad", "Tkuma": "Hitchadshut", "Shas": "Keter Sfarad", "UTJ": "Brit HaTorah", "Meretz": "Oz",
+          "Otzma": "Magen Yehudi", "Yachad": "Nachalat Avot", "Zehut": "Ribonut"}
+FRAKTION = {"ZU": "Zionistische Union", "VL": "Vereinte Liste", "YA": "Yesh Atid", "JH": "Jüdisches Heim", "YB": "Yisrael Beiteinu"}
+FARBE = {"Likud": "#1F4FA3", "Zionistische Union": "#2E86DE", "Yesh Atid": "#14A3C7", "Vereinte Liste": "#3BA55C", "Jüdisches Heim": "#2A6B3F",
+         "Kulanu": "#7BB3E8", "Shas": "#1B2A4A", "Yisrael Beiteinu": "#5B7DB1", "UTJ": "#3D3D3D", "Meretz": "#B5C334", "Yachad": "#8A6D3B",
+         "Otzma": "#E0A100", "Awoda": "#C62828", "Hatnua": "#8E5BB5", "Tkuma": "#7A4A1E", "Hadash": "#E05A47", "Ra'am": "#1E7B6B",
+         "Balad": "#F08A24", "Ta'al": "#8BC5A0", "Zehut": "#D9488B"}
+LOGO = {"Likud": "burg", "Awoda": "sonne", "Hatnua": "weg", "Yesh Atid": "morgen", "Kulanu": "mensch", "Jüdisches Heim": "haus", "Tkuma": "keim", "Shas": "krone",
+        "UTJ": "rolle", "Yisrael Beiteinu": "berge", "Meretz": "blitz", "Hadash": "zweig", "Ra'am": "rede", "Balad": "baum", "Ta'al": "ruf", "Otzma": "schild",
+        "Yachad": "zelt", "Zehut": "fahne", "Zionistische Union": "ringe", "Vereinte Liste": "vier"}
+NEU_FARBE = ["#0E7490", "#B45309", "#6D28D9", "#BE185D", "#15803D", "#475569", "#A16207", "#4338CA", "#B91C1C", "#0F766E"]
+NEU_LOGO = ["welle", "bogen", "pfeil", "raute", "keim", "sonne", "morgen", "berge"]
+REGION = {"Restregion Jerusalem": ("Jerusalemer Berge", "Jerusalem Hills"), "Restregion Tel Aviv": ("Gusch Dan", "Gush Dan"), "Restregion Zentrum": ("Scharon und Schefela", "Sharon and Shephelah"),
+          "Restregion Haifa": ("Karmel", "Carmel"), "Restregion Nord": ("Galiläa und Golan", "Galilee and Golan"), "Restregion Süd": ("Negev", "Negev"),
+          "Westjordanland": ("Judäa und Samaria", "Judea and Samaria"), "Netanja": ("Netanja", "Netanya"), "Aschdod": ("Aschdod", "Ashdod"),
+          "Be'er Scheva": ("Be'er Scheva", "Be'er Sheva"), "Petach Tikwa": ("Petach Tikwa", "Petah Tikva"), "Rischon LeZion": ("Rischon LeZion", "Rishon LeZion")}
+MILIEU = {"Säkulares Zentrum": "Secular Centre", "Säkulare Peripherie": "Secular Periphery", "Traditionelle": "Traditional", "Nationalreligiöse": "National Religious",
+          "Ultraorthodoxe": "Ultra-Orthodox", "Russischsprachige": "Russian Speakers", "Arabische Bürger": "Arab Citizens", "Drusen": "Druze"}
+RESSORT = {"Religionsangelegenheiten": "Religious Affairs", "Bildung": "Education", "Verteidigung": "Defence", "Gesundheit": "Health", "Inneres": "Interior", "Finanzen": "Finance",
+           "Außen": "Foreign Affairs", "Bau, Verkehr und Infrastruktur": "Housing, Transport and Infrastructure", "Justiz": "Justice", "Wirtschaft und Soziales": "Economy and Welfare",
+           "Amt des Ministerpräsidenten": "Prime Minister's Office"}
+
+def _r(name): return random.Random(int(hashlib.md5(name.encode()).hexdigest(), 16))
+def _fest(fn, *a):
+    """anzeige kann für unbekannte Eingaben Fehler werfen, die Seite soll trotzdem stehen"""
+    try: return fn(*a)
+    except Exception: return None
+
+def partei(name, partie=None):
+    if name is None: return ""
+    ui = _ui(partie, name)
+    if ui.get("name"): return ui["name"]
+    name = FRAKTION.get(name, name)
+    if _AZ:
+        for fn in ("partei", "liste"):
+            x = _fest(getattr(_AZ, fn), name) if hasattr(_AZ, fn) else None
+            if x and x != name: return x
+        return _fest(_AZ.partei, name) or PARTEI.get(name, name)
+    if "+" in name: return " + ".join(partei(x) for x in name.split("+"))
+    return PARTEI.get(name, name)
+
+def _ui(partie, name):
+    return ((getattr(partie, "optionen", None) or {}).get("parteien_ui") or {}).get(name) or {}
+def farbe(name, partie=None):
+    ui = _ui(partie, name)
+    return ui.get("farbe") or FARBE.get(FRAKTION.get(name, name)) or NEU_FARBE[_r(name).randrange(len(NEU_FARBE))]
+def logo(name, partie=None):
+    ui = _ui(partie, name)
+    return ui.get("logo") or LOGO.get(FRAKTION.get(name, name)) or NEU_LOGO[_r("l" + name).randrange(len(NEU_LOGO))]
+
+_POL = None
+def politiker(name):
+    if not name: return ""
+    if _AZ: return _fest(_AZ.politiker, name) or "?"
+    global _POL
+    if _POL is None:
+        from .ersatz_namen import POL; _POL = POL
+    return _POL.get(name) or (name if not re.match(r"(Neu|Quereinsteiger|Bedarf|Bürgermeister|Kandidat)\b", name) else _erfunden(name))
+def _erfunden(name):
+    r = _r(name); arab = "Arab" in name or "Drus" in name
+    vor = ["Sami", "Khalil", "Nabil", "Rami", "Faris", "Ziad"] if arab else ["Uri", "Gal", "Noam", "Eyal", "Tomer", "Shlomo", "Amir", "Doron", "Nir", "Alon"]
+    nach = ["Haddad", "Mansour", "Khoury", "Zreik", "Nasser", "Sharif"] if arab else ["Mizrahi", "Peled", "Harel", "Biton", "Azoulai", "Shamir", "Regev", "Golan", "Dayan", "Oren", "Malka", "Segal"]
+    return r.choice(vor) + " " + r.choice(nach)
+
+def region(name, sprache="de"):
+    if _AZ:
+        x = _fest(_AZ.region, name, sprache)
+        if x: return x
+    d, e = REGION.get(name, (name, name)); return e if sprache == "en" else d
+def ressort(name, sprache="de"):
+    if _AZ:
+        x = _fest(_AZ.ressort, name, sprache)
+        if x: return x
+    return RESSORT.get(name, name) if sprache == "en" else name
+def milieu(name, sprache="de"):
+    if _AZ and hasattr(_AZ, "milieu"):
+        x = _fest(_AZ.milieu, name, sprache)
+        if x: return x
+    return MILIEU.get(name, name) if sprache == "en" else name
+def gesetz(name, sprache="de"): return (_fest(_AZ.gesetz, name, sprache) if _AZ else None) or name
+def option(g, stufe, sprache="de"): return (_fest(_AZ.option, g, stufe, sprache) if _AZ else None) or str(stufe)
+def meldung(eintrag, sprache="de"):
+    if _AZ: return _fest(_AZ.meldung, eintrag, sprache) or ""
+    x = eintrag[1]
+    from .ersatz_namen import POL
+    for echt in sorted(POL, key=len, reverse=True):
+        if echt in x: x = x.replace(echt, POL[echt])
+    x = re.sub(r"(Neu|Quereinsteiger|Bedarf|Bürgermeister) [A-ZÄÖÜ][^,()]*? \d{4}(-\d\d-\d\d)?( \d+)?", lambda m: _erfunden(m[0]), x)
+    for echt, neu in sorted(PARTEI.items(), key=lambda kv: -len(kv[0])): x = re.sub(r"(?<![\w'])" + re.escape(echt) + r"(?!\w)", neu, x)
+    for k, v in FRAKTION.items(): x = re.sub(r"(?<!\w)" + k + r"(?!\w)", PARTEI.get(v, v), x)
+    for k, (d, _) in REGION.items(): x = x.replace(k, d)
+    x = re.sub(r"\s*\((Druck|Ärger|Groll|Anlass|Versuch|Beteiligung)[^)]*\)", "", x)
+    return x.replace("+", ", ").replace("wegen wohnen", "wegen der Wohnpreise").replace("wegen sicherheit", "wegen der Sicherheitslage")
+
+def aussehen_aus(name, p=None, partie=None):
+    """Porträt eines Politikers, immer gleich aus dem Namen gewürfelt (eigener Würfel), Milieu, Alter und Partei zählen mit. Übertragen aus portraet.py"""
+    eig = ((getattr(partie, "optionen", None) or {}).get("aussehen") or {}).get(name)
+    if eig: return dict(eig)
+    p = p or {}; r = _r(politiker(name)); jg = p.get("jahrgang") or r.randint(1955, 1980); alt = 2015 - jg
+    frau = p["frau"] if "frau" in p else politiker(name).split()[0] in FRAU
+    m = p.get("milieu"); haredi = m == "Ultraorthodoxe" and not frau
+    HAUT = ["#F2CDB0", "#E8B995", "#D9A47C", "#C68B62"]; HAAR = ["#2B211B", "#4A3222", "#6B4A2F"]
+    a = dict(frau=bool(frau), haut=r.choice(HAUT), haar=r.choice(["#C9CCD3", "#A9ADB7"] if alt > 60 else ["#8B8F99", "#4A3A2E", "#5D4636"] if alt > 50 else HAAR),
+             frisur=r.randint(0, 2), brille=r.random() < .35, krawatte=r.random() < .6, kopf="", mund=r.choice([60, 62, 63]), breite=r.choice([19, 20, 21]))
+    a["bart"] = "lang" if haredi else "kurz" if not frau and r.random() < .4 else ""
+    if haredi: a.update(kopf="hut", krawatte=False)
+    elif m == "Nationalreligiöse" and not frau: a["kopf"] = "kippa"
+    elif m == "Nationalreligiöse": a["kopf"] = {"kompromisslos": "gebunden", "prinzipientreu": "band"}.get(p.get("anteil"), "")
+    elif m == "Arabische Bürger" and frau and p.get("partei") == "Ra'am": a["kopf"] = "tuch"
+    if a["kopf"] in ("gebunden", "band"): a["tuch"] = r.choice(["#7A2E3A", "#3C5A8A", "#6A4C93", "#2F6F6A", "#B5651D"])
+    a["kleid"] = "#1A1D26" if haredi else farbe(p["partei"], partie) if p.get("partei") else "#5A6680"
+    return a
+FRAU = {"Orit","Yifat","Chana","Moriya","Hodaya","Emuna","Naama","Tzofia","Shlomit","Elisheva","Ayala","Racheli","Hallel","Samah","Rania","Aida","Gila","Yardena","Talia","Avital","Merav","Shira","Malka","Ortal","Zehavit","Tali","Sivan","Maya","Tehila","Hiba","Dana","Ronit","Noa","Hila","Hagit","Shelly","Michal"}
