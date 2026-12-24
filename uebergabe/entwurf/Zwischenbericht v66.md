@@ -59,7 +59,7 @@ Likud unter 12 in G12 gegen G11 (nur Wahlen, 300 Startwerte). 21 gegen 16 Läufe
 
 G12 mit 412 und 414. Standard ohne Schalter gleich G13 mit Schaltern auf 72 von 72 Läufen, feste Tests 12 von 12 grün auf a28ad97.
 
-## Fragen
+## Fragen (FEE entschieden am 24. Dezember 2026, siehe 415)
 
 ```
 FEE  Groll der Politiker über eine verhasste Partei in der Koalition
