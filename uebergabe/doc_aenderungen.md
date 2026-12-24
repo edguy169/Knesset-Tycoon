@@ -4565,3 +4565,5 @@ Abschnitt Ebenen der Listen, Zeile Knesset, zu 47. Ergänzen „Eine Partei ohne
 Warum. Pascals Begründung bei Yachad (reicht es nicht einmal mit einer Liste, lässt man es besser) gilt für Parteien ohne eigene Abgeordnete. Der alte Satz für alle (300 Läufe) löste auch Meretz, Yesh Atid, Jüdisches Heim und Yisrael Beiteinu auf und brachte Likud unter 12 in 35 statt 19 Läufen. Echt traten Meretz und das Jüdische Heim 2022 klar unter der Hürde an. Gemessen 72 Läufe gegen G11, Haredim (Stimmen) 11,80 / 11,71 / 11,75 statt 11,48 / 11,47 / 11,49, Likud unter 12 4 wie G11, Regierung ohne Likud 4 statt 6.
 
 Code. kern/buendnis.py (verzicht_oder_aufloesung), kern/__init__.py (STANDARD_AN).
+
+Geprüft zu 413 (Nachtrag 2 zu v64, b und c). Der Standard auf Commit e90e83d ohne Schalter rechnet auf 72 Läufen (0 bis 35, 100 bis 135) gleich wie G11 mit KT_AN=huerde_aufloesen_ohne_sitz (Wahlergebnisse, Regierungen, Umfragen je Halbjahr, Schicksal der Parteien, 72 von 72 gleich). Feste Tests auf e90e83d, ein Gesamtlauf, 12 von 12 grün.
