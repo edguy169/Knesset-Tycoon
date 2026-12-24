@@ -4645,3 +4645,11 @@ Code noch zu prüfen, ob die Alternativregierung bei Stufe 3 möglich ist.
 Tab Bildschirme. Hauptansicht, anfügen „Tabelle der öffentlichen Umfrage mit den jetzigen Sitzen jeder Liste, auch vor der ersten Wahl die der 19. Knesset, und ihren Positionen auf den fünf Achsen“. Parlament, den Satz „Beim Start im Januar 2015 bis zur Wahl keine Sitzverteilung, nur der Wahltermin“ streichen. Ereignis Listen, „16 Wochen vor jeder Wahl, Knesset und kommunal“ ersetzen durch „7 Wochen vor jeder Knessetwahl, 16 Wochen vor Kommunalwahlen“ (siehe 240). Hauptmenü und Optionen, anfügen „Sprache Deutsch oder Englisch“, alle Texte liegen dafür in einer Sprachdatei. Gründungsfenster, anfügen „mit Erklärung der drei Stufen der Achsen und der Zielmilieus je Parteityp“. Karte, anfügen „aus israelischer Sicht, Golan sowie Judäa und Samaria gehören ohne besondere Linie dazu“. Grundfarben Weiß und Blau, keine erklärenden Unterzeilen.
 
 Die Entwürfe aller Bildschirme liegen auf main unter uebergabe/bildschirme.
+
+## 419 Anzeigetexte, USA ohne Namen, Porträts (Entscheidungen von Pascal vom 24. Dezember 2026)
+
+Tab Bildschirme, Grundsätze, anfügen „Die Oberfläche nutzt verständliche Anzeigetexte statt der kurzen Namen aus Doc und Code, etwa „Städte dürfen eigene Busse einsetzen“ statt „Gemeinden mit eigenen Linien“ und „Übertritt zum Judentum“ statt „Konversion“. Regeln und Namen im Code bleiben gleich.“ Die Liste steht auf main in uebergabe/bildschirme/generator/texte.json.
+
+Tab Bildschirme, Zeile Ressorts, „mit der Regierung in Washington (Partei, Ende der Amtszeit, nächste Wahl)“, anfügen „nur die Partei, nie der Name eines Präsidenten“.
+
+Tab Bildschirme, anfügen „Politiker stehen in Tabellen und Karten mit kleinem Porträt.“
