@@ -165,7 +165,7 @@ async function zeige(name, param = {}, o = {}) {
   const neu = document.querySelector('.main,.dim,.frei'); if (neu) neu.scrollTop = oben_;
   const fr = d.frage_ && !EIGENE_FRAGE.includes(name) && S[name].art !== 'frei' ? d.frage_ : null;
   if (S[name].nach && !(fr && S[name].art === 'ereignis')) S[name].nach(wurzel(), d);
-  if (fr) { const x = fragenTeile(fr, d); if (x.nach) x.nach(wurzel()); }
+  if (fr) { const x = fragenTeile(fr, d); if (x.nach) x.nach(wurzel()); paketZaehlen(wurzel()); }
   wechselZeigen(d.kopf);
   await pruefeAlle(); document.body.dataset.fertig = name; 
 }

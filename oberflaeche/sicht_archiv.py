@@ -115,7 +115,7 @@ def editor(b, p):
     elif n == "EditorGesetze":
         r = p.get("ressort") or RESSORTS[0]; aus.update(ressort=r, ressorts=RESSORTS, zeilen=[{"gesetz": g, "art": B.art(g), "optionen": B.optionen(g, s_), "start": roh_gesetze()[g], "betrag": dict(zip(("x", "e"), B.START.get(g, (None, "alter")))) if B.art(g) == "betrag" else None} for g in A.G if A.G[g]["ressort"] == r])
     elif n == "EditorBeziehungen": aus.update(milieus=LD.MIL, rel={m: dict(D["REL"][m]) for m in LD.MIL}, parteien=START_P)
-    else: aus.update(sperr=roh_gesetze()["Sperrklausel"], optionen=B.optionen("Sperrklausel", s_))
+    else: o = B.optionen("Sperrklausel", "de"); aus.update(sperr_i=next((i for i, x in enumerate(o) if x.startswith("3,25")), 3), optionen=B.optionen("Sperrklausel", s_))
     return aus
 _ROH = {}
 def _datei(n): return json.load(open(os.path.join(os.path.dirname(__file__), "..", "daten", n), encoding="utf-8"))

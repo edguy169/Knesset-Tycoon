@@ -18,7 +18,7 @@ function frageWert(k, v) { if (v === null || v === undefined || typeof v === 'ob
 const antwortText = a => { const k = 'antwort_' + (a && a.id || a); return Z.texte[k] !== undefined ? '§' + k + '§' : (console.warn('Antwort ohne Text ' + k), frageWert('', a) || '§Auswählen§'); };
 const antworten = (f, nach = 'Nachrichten') => (f.antworten || []).map((a, i, l) => antw(f.id, a && a.id || a, antwortText(a), i === l.length - 1 && l.length > 1 ? 'ghost' : '', {}, nach)).join('');
 function frageZeile(f) { const ziel = f.bildschirm && f.bekannt && f.bildschirm !== 'Nachrichten';
-  return `<div class="zz"><h3>${frageTitel(f)}</h3><div class="row" style="justify-content:flex-end">${ziel ? los(f.bildschirm, '§Öffnen§', '', {frage: f.id}) : antworten(f)}</div></div>`; }
+  return `<div class="zz"><h3>${frageTitel(f)}</h3><div class="row" style="justify-content:flex-end">${ziel ? los(f.bildschirm, '§Öffnen§', '', {frage: f.id}) : FR[f.art] ? '' : antworten(f)}</div></div>`; }
 seite('Nachrichten', {}, d => `${kopf('§Nachrichten§')}${reiter([['alle', '§Alle§'], ['fragen', '§Angebote und Abfragen§'], ['parteien', '§Parteien und Politiker§'], ['gesetze', '§Gesetze§'], ['wahlen', '§Wahlen und Regierung§'], ['sicherheit', '§Proteste und Sicherheit§'], ['ausland', '§Ausland§'], ['monat', '§Monatsbilanz§']], d.reiter, 'reiter')}
 <div class="grid3"><div class="spalte sp2">${['alle', 'fragen'].includes(d.reiter) ? karte('§Angebote und Abfragen§', d.fragen.length ? d.fragen.map(frageZeile).join('') : leer('§zurzeit keine§')) : ''}
 ${d.reiter === 'monat' ? karte(`§Bilanz im {m}|m=${dat(d.monat.monat)}§`, z('§Tote durch Anschläge und Krieg§', zahl(d.monat.tote)) + z('§Anschläge§', zahl(d.monat.anschlaege)) + z('§Raketenangriffe§', zahl(d.monat.raketen))) : ''}

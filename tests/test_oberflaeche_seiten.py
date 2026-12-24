@@ -23,7 +23,7 @@ def echte_namen():
     from oberflaeche.ersatz_namen import POL
     fikt = " ".join(PARTEI.values()) + " " + " ".join(POL.values())
     ns = [n for n in list(PARTEI) + list(POL) if n not in ("Hatnua",) and n not in fikt] + ["Hatnua"]
-    return re.compile(r"(?<![\w'])(" + "|".join(map(re.escape, sorted(ns, key=len, reverse=True))) + r"|ZU|VL|JH|YB)(?!\w)")
+    return re.compile(r"(?<![\w'])(" + "|".join(map(re.escape, sorted(ns, key=len, reverse=True))) + r"|ZU|VL|JH|YB|Partei (?:Gantz|Bennett|Ya'alon|Lapid|Netanyahu)|Gantz|Bennett)(?!\w)")
 def pruefe(wochen, sprachen=("de", "en"), seiten=None, bilder=None, breiten=((1440, 900), (1280, 720)), kommunal="ein_tag", partei="Yesh Atid"):
     from playwright.sync_api import sync_playwright
     from oberflaeche.bruecke import Bruecke, mitschrift

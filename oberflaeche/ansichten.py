@@ -98,9 +98,11 @@ def ansicht(partie, bildschirm, **param):
     if partie is None or getattr(partie, "s", None) is None: return fn(None, param) or {}
     s = partie.s; z = s.zufall.getstate(); rk = s.__dict__.get("_rot_kosten"); rk = dict(rk) if rk is not None else None
     try:
-        b = Blick(partie, bildschirm, param); d = fn(b, param) or {}
+        b = Blick(partie, bildschirm, param); f = frage_zur_seite(b, bildschirm, param.get("frage"))
+        if f and bildschirm in ("Abstimmung", "Gesetz") and f["daten"].get("gesetz") and not param.get("gesetz"): param["gesetz"], param["d"] = f["daten"]["gesetz"], f["daten"].get("richtung")
+        d = fn(b, param) or {}
         if "umleiten" in d: return d
-        d["kopf"] = kopf(b); d["katalog"] = katalog(b); f = frage_zur_seite(b, bildschirm, param.get("frage"))
+        d["kopf"] = kopf(b); d["katalog"] = katalog(b)
         if f: d["frage_"] = f; d["fraktion_ich"] = f["fraktion"]; d["frage_hilfe"] = {x: {"gesetze": list(A.prioritaeten(V.HAUPT[x]))[:4], "wunsch": list((V.WR.get(x) or ([],))[0])} for x in V.F if V.HAUPT.get(x) in A.POS}
         return d
     finally:

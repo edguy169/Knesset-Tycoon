@@ -44,6 +44,7 @@ def partei(name, partie=None):
             x = _fest(getattr(_AZ, fn), name) if hasattr(_AZ, fn) else None
             if x and x != name: return x
         return _fest(_AZ.partei, name) or PARTEI.get(name, name)
+    if name.startswith("Partei "): return "Neue Partei"
     if "+" in name: return " + ".join(partei(x) for x in name.split("+"))
     return PARTEI.get(name, name)
 
