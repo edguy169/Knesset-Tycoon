@@ -87,7 +87,7 @@ anwerben = f'''<div class="head"><div><h1>Anwerben</h1></div></div>
 </div>'''
 
 bars = "".join(f'<rect x="{i*48+8}" y="{120-h}" width="32" height="{h}" fill="#0038B8"/>' for i, h in enumerate([60, 64, 66, 70, 72, 78, 84, 90, 96, 100, 104, 110]))
-mitglieder = f'''<div class="head"><div><h1>Mitglieder</h1><p>zusammen 3.750</p></div></div>
+mitglieder = f'''<div class="head"><div><h1>Mitglieder</h1><p>zusammen 3.750, höchstens möglich 77.000</p></div></div>
 <div class="grid3">
 <section class="card" style="grid-column:span 2"><h2>Mitglieder je Milieu und Anteil</h2><div class="scroll"><table class="tbl"><thead><tr><th scope="col">Milieu</th><th scope="col">pragmatisch</th><th scope="col">prinzipientreu</th><th scope="col">kompromisslos</th><th scope="col">zusammen</th></tr></thead><tbody>
 <tr><td>Säkulares Zentrum</td><td>1.070</td><td>910</td><td>150</td><td>2.130</td></tr>
@@ -107,9 +107,9 @@ def z(a, b): return f'<div class="row" style="justify-content:space-between"><sp
 gebaeude = f'''<div class="head"><div><h1>Gebäude</h1></div><b>laufende Ausgaben, frei ₪ 24,8 Mio.</b></div>
 <div class="grid3">
 <section class="card"><div class="row" style="justify-content:space-between"><h2>Parteizentrale</h2>{chip("blau","Stufe 4")}</div>
-{z("Anhänger, Umfrage vom 12. Januar", "514.000 ± 3 Punkte")}{z("Mitglieder, zählen dreifach", "3.750")}{z("Größe", "525.000")}{z("reicht bis", "500.000")}
-{z("Obergrenze der Mitglieder", "77.000")}{z("Unterhalt in der Woche", "₪ 129.000")}
-{z("Auslastung", chip("gelb","leicht überlastet"))}{z("Werbung", chip("gelb","etwas schwächer"))}
+{z("Auslastung", chip("gelb","105 %"))}<div class="bar"><span style="width:100%;background:#E0A100"></span></div>
+<span>Die Partei ist etwas zu groß für diese Zentrale. Werbung wirkt deshalb 2 % schwächer.</span>
+{z("Auslastung nach Ausbau", chip("gruen","53 %"))}{z("Auslastung nach Abstufen", chip("rot","191 %"))}{z("Unterhalt in der Woche", "₪ 129.000")}
 <button class="btn" type="button">Auf Stufe 5, ₪ 1,3 Mio., 39 Wochen</button><button class="btn ghost" type="button">Auf Stufe 3 abstufen</button></section>
 <section class="card"><div class="row" style="justify-content:space-between"><h2>Anwerbebüro</h2>{chip("blau","groß")}</div>
 {z("neue Mitglieder in der Woche", "etwa 13")}{z("Unterhalt in der Woche", "₪ 1.080")}
