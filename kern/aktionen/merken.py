@@ -6,12 +6,12 @@ Gebraucht wird das an zwei Stellen. Die Wochenrechnung läuft zurück, wenn mitt
 Container auf Modulebene behalten ihre Identität, weil andere Module Verweise darauf halten (POS ist D["POS"]). Ihr Inhalt wird
 gesichert, Verweise von einem Container auf einen anderen bleiben Verweise. Funktionen und Klassen gehen nur als Verweis hinein.
 Das ist kein Spielstand für die Platte, dafür ist kern/speichern.py da."""
-import io, os, pickle, sys, types
+import ctypes, io, os, pickle, sys, types
 import collections
 import numpy as np
 
 _KERN = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-_FEST = (types.FunctionType, types.BuiltinFunctionType, types.ModuleType, types.MethodType, type, types.CodeType)
+_FEST = (types.FunctionType, types.BuiltinFunctionType, types.ModuleType, types.MethodType, type, types.CodeType, ctypes.CDLL, ctypes._CFuncPtr)
 _CONT = (dict, list, set, collections.deque)
 _AUSSEN = {"kern.api", "kern.spieler", "kern.aktionen"}   # hat eigenen Zustand (offene Antworten), der beim Zurückstellen bleibt
 # Reine Zwischenspeicher, der Schlüssel enthält alle Eingangswerte, sie bleiben stehen (Laufzeit, _GEO allein sind über 100 MB)
@@ -44,7 +44,7 @@ class _Unpick(pickle.Unpickler):
 def _inhalt(o):
     if isinstance(o, dict): return ("d", list(o.items()))
     if isinstance(o, (list, collections.deque)): return ("l", list(o))
-    if isinstance(o, set): return ("s", list(o))
+    if isinstance(o, set): return ("s", sorted(o, key=repr))
     if isinstance(o, np.ndarray): return ("a", o.copy())
     return ("o", list(o.__dict__.items()))
 

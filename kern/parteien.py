@@ -3,6 +3,7 @@ Haltung neuer Parteien, Gründung und Position einer Partei, Parteitypen Zeile W
 Ü: das Streitgesetz einer Abspaltung ist das Kerninteresse mit dem größten Unterschied zwischen Flügel und Mutter."""
 import sys, os
 from . import waehler as W, modell as MM, spieler as SP
+from .reihenfolge import gemischt
 
 def _A(): return sys.modules["abgeleitet"]
 class _POL:
@@ -319,7 +320,7 @@ def richtung(s, rnd):
             ch_ = next((q for q in pol if q.get("chef")), None); m_ch = wunsch.get(ch_["name"]) if ch_ else None
             if not any(x.startswith("Knessetwahl") for _, x in s.chronik): m_ch = None
             kandidaten = {m_ch} if m_ch and (platz or weg is not None) else set()
-        for m in kandidaten:
+        for m in gemischt(kandidaten, p, s.startwert, s.datum.toordinal()):   # der Erste über 1 gewinnt
             if _gesperrt(s, p, m): continue
             d_, g_ = druck(m), (0.0 if (personen_ or (ch_mehr and ch_mehr[1] == m)) else gegen(m))
             k = (p, m); kt = s.ziel_konto.get(k, 0.0) + (d_ - g_) * (2 if d_ >= 2 * g_ else 1) * 28 / 365

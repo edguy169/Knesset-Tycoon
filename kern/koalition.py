@@ -400,7 +400,7 @@ def einbringen(s):
                 # v338 (Lücke 34) Zustimmung des Ressortinhabers beim Eingriff des Ministerpräsidenten und des zweiten Ressorts
                 noetig, fremd_g = noetige_zustimmung(s, f, g, d, wmp); r_g = GZ.A.G[g]["ressort"]
                 abzug = {}; _blocker = None
-                for h in noetig:
+                for h in sorted(noetig):
                     if h not in koal: continue
                     if SP.fuehrt(h):
                         if not zustimmen(s, h, f, g, d, frage=False)[0]: abzug = None; _blocker = h; break
@@ -1020,7 +1020,7 @@ def nv_vollziehen(s, c, neu, halter, gesetz, sums, verl, erweitern):
     for f in neu:
         s.runden.setdefault(f, 0)
         if not SP.fuehrt(f): s.zufrieden[f] = max(40.0, min(90.0, 60 + sums[f] / 2))
-    for q in verl:
+    for q in sorted(verl):
         if q in s.zufrieden: s.zufrieden[q] = max(0.0, s.zufrieden[q] - 30)
         gedaechtnis.bruch(s, kopf, [q])
     if gesetz and gesetz[1] in GZ.A.G:

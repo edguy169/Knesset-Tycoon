@@ -1077,7 +1077,7 @@ def chef_nach_wahl(s, rnd):
     """v338 (Lücke 41) Nach jeder Knessetwahl. Ein Loyalist tritt zurück, wenn die Partei mindestens ein Drittel ihrer Sitze verliert.
     Bei einer Partei mit Rat setzt der Rat den mit dem höchsten Politikerwert an die Spitze."""
     h = getattr(s, "sitze_hist", None) or []
-    for partei in {p["partei"] for p in aktive(s) if p["partei"]}:
+    for partei in sorted({p["partei"] for p in aktive(s) if p["partei"]}):
         ch = chef(s, partei)
         if partei in rat(s):
             ps = sorted([q for q in aktive(s, partei) if not _gesperrt(s, q)], key=lambda p: -pw(p))   # v338 (Lücke 187)
@@ -1098,7 +1098,7 @@ def chef_nach_wahl(s, rnd):
 def rat_ablegen(s, rnd):
     """Zufallsereignis 2 % je Jahr für Parteien mit Rat, zu deren Zielmilieus die Ultraorthodoxen nicht gehören. Politiker der
     Partei aus den Zielmilieus bekommen Groll wie bei einer Entscheidung gegen eine Kernachse (Ü: +30 mal Anteil)."""
-    for partei in list(rat(s)):
+    for partei in sorted(rat(s)):
         if "Ultraorthodoxe" in (A.ZIEL.get(partei) or []) or SP.ist(partei): continue
         if rnd.random() < 0.02: rat_weg(s, partei)
 
@@ -1181,7 +1181,7 @@ def herausforderungen(s, rnd):
     # fest, dann gibt es keine Herausforderung. Schalter KT_AUS=sperre_listen
     t_ = s.termine.get("knesset")
     if t_ and (t_ - datetime.timedelta(weeks=LISTEN_WOCHEN) <= s.datum or listen_fest(s)) and s.datum <= t_ and "sperre_listen" not in W._os_aus(): return   # 240, zum Start fest
-    for partei in {p["partei"] for p in aktive(s) if p["partei"]}:
+    for partei in sorted({p["partei"] for p in aktive(s) if p["partei"]}):
         if s.ruhe_bis.get(partei, s.datum) > s.datum: continue
         if partei in rat(s):
             # v338 (Lücke 41) Partei mit Rat, keine Herausforderung, der Herausforderer verhält sich wie in einer Personenpartei
@@ -1365,7 +1365,7 @@ def _spaltung(s, rnd, f, L, grs, wing, fuehrer=None, ziel=None, pos=None, alle=N
     # einen eigenen Rabbiner mit, dessen Anhänger die Bindung sind, die zur neuen Partei gewandert ist (siehe rabbiner)
     if _V.HAUPT[f] in rat(s) and fuehrer:
         fuehrer["rabbiner"] = f"Rabbiner von {fuehrer['name']}"; fuehrer["rabbiner_bei"] = name; s._rabb_pol = None
-        fuehrer["rabbiner_vg"] = {m: W.bindung_menge(m, name) for m in {mm for mm, aa in fl}}
+        fuehrer["rabbiner_vg"] = {m: W.bindung_menge(m, name) for m in dict.fromkeys(mm for mm, aa in fl)}
     alt_partei = fuehrer["partei"]
     if fuehrer:
         war_chef = bool(fuehrer.get("chef")) and fuehrer.get("partei") == alt_partei   # v338 (Befund 113) der Chef selbst geht mit
@@ -1409,7 +1409,7 @@ def _spaltung(s, rnd, f, L, grs, wing, fuehrer=None, ziel=None, pos=None, alle=N
     neu_f["konto"] += max(0.0, 4 * (52000 * s.preis - 100 * s.beitrag))   # v338 (Lücke 235) Startgeld wie jede neue Partei
     if alt_partei in fin:
         alt_f = fin[alt_partei]
-        for mm in wing_mil:
+        for mm in sorted(wing_mil):
             tot_m = sum(w for x, _, w in grs if x == mm) or 1; ant_m = sum(w for x, _, w in wing if x == mm) / tot_m
             n_m = alt_f["mitglieder"].get(mm, 0) * ant_m
             alt_f["mitglieder"][mm] = alt_f["mitglieder"].get(mm, 0) - n_m; neu_f["mitglieder"][mm] = neu_f["mitglieder"].get(mm, 0) + n_m
@@ -1945,7 +1945,7 @@ def listenaufstellung(s):
     Volkstribun) gibt der eigenen Gruppe die Hälfte mehr (S). Hart (Egoist) halbiert die Plätze der Gruppen seiner Rivalen (S).
     Gruppen unter ihrem Anteil bekommen Groll, 30 mal fehlender Anteil (S), darüber verlieren sie 10 (S). Mit Rat zählt der Groll halb."""
     kurz = {"pragmatisch": "prag", "prinzipientreu": "prinz", "kompromisslos": "kompr"}
-    for partei in {p["partei"] for p in aktive(s) if p["partei"]}:
+    for partei in sorted({p["partei"] for p in aktive(s) if p["partei"]}):
         ch = chef(s, partei); f = FRAKTION_DER_PARTEI.get(partei)
         if not ch or not f: continue
         grs = gruppen(f); tot = sum(w for _, _, w in grs) or 0

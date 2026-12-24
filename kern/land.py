@@ -1466,7 +1466,7 @@ def spannung_gesetze(s):
         if g in A.G and stufen(s, g) > 0:
             for m, x in d.items(): out[m] = out.get(m, 0.0) + x
     if not hasattr(s, "spannung_g0"): s.spannung_g0 = dict(out)
-    return {m: out.get(m, 0.0) - s.spannung_g0.get(m, 0.0) for m in set(out) | set(s.spannung_g0)}
+    return {m: out.get(m, 0.0) - s.spannung_g0.get(m, 0.0) for m in dict.fromkeys([*out, *s.spannung_g0])}
 
 def abwanderung_faktor(s, m):
     """Einkommensteuer hebt die Abwanderung von Arbeitskräften, Richterwahl mit Regierungsmehrheit die der Säkularen, Zivilehe senkt sie (S)."""

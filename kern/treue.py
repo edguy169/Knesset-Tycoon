@@ -49,7 +49,7 @@ def _eintrag(s, partei):
     if "treue" not in s.__dict__:   # beim ersten Aufruf die Startwerte für alle Chefs von 2015
         s.treue = {}
         from . import finanzen as FI
-        for x in {q["partei"] for q in PO.aktive(s) if q.get("partei")}:
+        for x in sorted({q["partei"] for q in PO.aktive(s) if q.get("partei")}):
             c_ = PO.chef(s, x)
             if not c_: continue
             b_ = START_BEZUG.get(x, (float(FI.STICHTAG_2015.get(x, 0)),) + _lage(s, x))
@@ -113,7 +113,7 @@ def nach_wahl(s):
     from . import politiker as PO
     from .vt import abgeleitet as A
     log = {}
-    for partei in {q["partei"] for q in PO.aktive(s) if q.get("partei")}:
+    for partei in sorted({q["partei"] for q in PO.aktive(s) if q.get("partei")}):
         if A.TYP.get(partei) == "Personen" or not PO.chef(s, partei): continue
         e = _eintrag(s, partei)
         b_sitze, b_mp, b_reg = e["bezug"]
