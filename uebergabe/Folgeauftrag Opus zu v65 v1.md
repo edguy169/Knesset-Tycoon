@@ -31,7 +31,7 @@ Erklären, warum Gantz mit 343 schwächer wird (Höchstwert 16,5 statt 19), obwo
 4. G13 UND GROSSLAUF
 a) G13 = G12 mit 412 und dem, was aus 1 bis 3 nach dem Doc berichtigt ist. Auf fable als Standard committen, Standard ohne Schalter gleich G13 mit Schaltern auf 72 von 72.
 b) Ein Gesamtlauf der festen Tests auf diesem Commit. Feste Tests nie lockern.
-c) Kurzbericht im Chat „bereit für den Großlauf“ mit Commit und Inhalt von G13. Pascal startet „Grosslauf starten v4.bat“ (main, dfdd187) mit Enter bei den Schaltern und lädt die ZIP hoch.
+c) Kurzbericht im Chat „bereit für den Großlauf“ mit Commit und Inhalt von G13. Pascal startet „Grosslauf starten v3.bat“ (main) und lädt die ZIP hoch.
 d) Bis die ZIP kommt, Liste der bekannten Abweichungen als eigene Datei vorbereiten (uebergabe/bekannte_abweichungen.md), je Punkt Wert, Ziel, Grund in einfachen Worten, Problemliste. Sie geht in die UI-Phase mit.
 e) ZIP unter uebergabe/grosslauf/ auf main ablegen und mit zielrahmen.py auswerten. Läufe auf Pascals Rechner sind nicht bitgleich, auffällige Läufe hier mit demselben Startwert nachrechnen oder ähnliche Fälle in den 72 suchen.
 f) Liste für den Strich wie v65 6e mit den Werten des Großlaufs. Was nicht im Rahmen liegt, in bekannte_abweichungen.md. Nur wenn etwas Absurdes neu auftritt (außer FDY), als Blocker an Pascal mit Vorschlag.
