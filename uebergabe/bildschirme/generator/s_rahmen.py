@@ -1,4 +1,6 @@
 from gen import *
+from portraet import bild, HAUT, HAAR
+DANA = dict(frau=True, haut=HAUT[1], haar=HAAR[2], frisur=1, brille=False, kopf="", kleid="#0099CC", mund=62, breite=20)
 
 STRIPE = '<div style="height:28px;background:#fff;border-top:14px solid #0038B8"></div>'
 STRIPE2 = '<div style="height:28px;background:#fff;border-bottom:14px solid #0038B8"></div>'
@@ -74,7 +76,8 @@ gruend = frei("Gründungsfenster", f'''<div style="min-height:900px;background:#
 <div class="field">Zielmilieus<div class="grid2" style="gap:0 12px;font-weight:400;color:#0B1B3F">{ziel}</div><div style="font-weight:400;color:#0B1B3F;background:#F4F7FC;border-radius:8px;padding:10px 12px;display:flex;flex-direction:column;gap:4px"><b>Was Zielmilieus sind</b><span>Auf diese Milieus richtet die Partei ihre Positionen und ihren Wahlkampf aus. Wähler außerhalb gewinnt sie nur über Positionen, Kandidat und breiten Wahlkampf. Die Zahl hängt vom Parteityp ab und ist eine Obergrenze.</span>
 <table class="tbl" style="font-size:13px"><tbody><tr><td>Klientel</td><td>1 bis 2, kämpft für die Kerninteressen ihrer Milieus</td></tr><tr><td>Programm</td><td>1 bis 2, kämpft für ihre Positionen</td></tr><tr><td>Personen</td><td>bis 4, folgen aus dem Chef</td></tr><tr><td>Brücke</td><td>bis 4, nur Milieus, die zueinander neutral stehen</td></tr></tbody></table></div></div>
 </section>
-<section class="card"><h2>Chef</h2>
+<section class="card"><h2>Chefin oder Chef</h2>
+<div class="row" style="gap:18px">{bild("Dana Peretz",120,**DANA)}<a class="btn" href="Aussehen.dc.html">Aussehen einstellen</a></div>
 <div class="grid2" style="gap:12px"><label class="field">Name<input value="Dana Peretz"></label><label class="field">Alter<input type="number" min="30" max="70" value="46"></label></div>
 <div class="grid2" style="gap:12px"><label class="field">Milieu<select><option>Säkulares Zentrum</option><option>Säkulare Peripherie</option><option>Traditionelle</option></select></label>
 <label class="field">Anteil<select><option>pragmatisch</option><option>prinzipientreu</option><option>kompromisslos</option></select></label></div>
@@ -126,9 +129,32 @@ speich = frei("Laden und Speichern", f'''<div style="min-height:900px;background
 <div class="row" style="justify-content:flex-end"><a class="btn ghost" href="Menue.dc.html">Zurück</a></div>
 </div></div>''')
 
+def wahlreihe(t, felder): return f'<div class="field">{t}<div class="row" style="gap:10px">{"".join(felder)}</div></div>'
+def feld(inh, an, l): return f'<button type="button" aria-label="{l}" aria-pressed="{"true" if an else "false"}" style="padding:4px;background:#fff;border:{"3px solid #0038B8" if an else "1px solid #C5D0E4"};border-radius:12px;cursor:pointer;line-height:0">{inh}</button>'
+def farbe(c, an, l): return feld(f'<span style="display:block;width:40px;height:40px;border-radius:8px;background:{c}"></span>', an, l)
+def var(**k): return bild("Dana Peretz", 74, **{**DANA, **k})
+def text(t, an): return f'<button class="btn{"" if an else " ghost"}" type="button">{t}</button>'
+auss = frei("Aussehen einstellen", f'''<div style="min-height:900px;background:#F4F7FC">{STRIPE}
+<div style="max-width:1200px;margin:0 auto;padding:32px 24px;display:flex;flex-direction:column;gap:20px"><div class="head"><h1>Aussehen einstellen</h1><button class="btn ghost" type="button">Zufällig</button></div>
+<div class="grid3"><section class="card" style="align-items:center;justify-content:center">{bild("Dana Peretz", 300, **DANA)}<h2>Dana Peretz</h2></section>
+<section class="card" style="grid-column:span 2;gap:18px">
+{wahlreihe("Geschlecht", [text("weiblich",1), text("männlich",0)])}
+{wahlreihe("Hautfarbe", [farbe(c, i==1, f"Hautfarbe {i+1}") for i,c in enumerate(HAUT)])}
+{wahlreihe("Frisur", [feld(var(frisur=i), i==1, f"Frisur {i+1}") for i in range(3)])}
+{wahlreihe("Haarfarbe", [farbe(c, i==2, f"Haarfarbe {i+1}") for i,c in enumerate(HAAR)])}
+{wahlreihe("Brille", [text("ohne",1), text("mit",0)])}
+{wahlreihe("Kopfbedeckung", [feld(var(kopf=k), k=="", l) for k,l in (("","keine"),("tuch","Kopftuch"))])}
+{wahlreihe("Kleidung", [farbe(c, i==0, f"Kleidung {i+1}") for i,c in enumerate(["#0099CC","#1A1D26","#5A6680","#0038B8","#7A2E3A","#2A6B3F"])])}
+</section>
+<section class="card" style="grid-column:span 3"><h2>Zusätzlich bei Männern</h2><div class="row" style="gap:40px">
+{wahlreihe("Frisur", [feld(var(frau=False, frisur=i, bart="", krawatte=True), i==0, f"Frisur {i+1}") for i in range(3)])}
+{wahlreihe("Bart", [feld(var(frau=False, frisur=0, bart=b, krawatte=True), b=="", l) for b,l in (("","ohne"),("kurz","kurz"),("lang","lang"))])}
+{wahlreihe("Kopfbedeckung", [feld(var(frau=False, frisur=0, bart="lang" if k=="hut" else "", krawatte=k!="hut", kopf=k), k=="", l) for k,l in (("","keine"),("kippa","Kippa"),("hut","Hut mit Schläfenlocken"))])}
+</div></section></div>
+<div class="row" style="justify-content:space-between"><a class="btn ghost" href="Gruendung.dc.html">Zurück</a><a class="btn" href="Gruendung.dc.html">Übernehmen</a></div></div></div>''')
 schreibe([("Menue", "Hauptmenü", menue), ("Spielstart", "Spielstart", start), ("Gruendung", "Gründungsfenster", gruend),
-          ("Optionen", "Optionen", opt), ("Speichern", "Laden und Speichern", speich)], "rahmen")
+          ("Optionen", "Optionen", opt), ("Speichern", "Laden und Speichern", speich), ("Aussehen", "Aussehen einstellen", auss)], "rahmen")
 import json
 cj = json.load(open(f"{P}/canvas.json")); cj["boards"]["Gruendung.dc.html"]["h"] = 1300
-cj["notes"]["t_rahmen"] = {"x": 0, "y": -300, "text": "Rahmen", "kind": "title1", "maxW": 7520, "page": "rahmen"}
+cj["notes"]["t_rahmen"] = {"x": 0, "y": -300, "text": "Rahmen", "kind": "title1", "maxW": 9040, "page": "rahmen"}
 json.dump(cj, open(f"{P}/canvas.json", "w"), ensure_ascii=False)

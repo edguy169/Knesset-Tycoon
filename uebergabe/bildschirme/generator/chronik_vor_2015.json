@@ -1,0 +1,2209 @@
+{
+ "hinweis": "Fiktive Geschichte vor dem Start, nach echtem Vorbild. Daten, Sitze und Gründe echt, Namen erfunden.",
+ "namen_parteien": [
+  [
+   "Mapai",
+   "Poalei HaAretz",
+   "Arbeiter des Landes"
+  ],
+  [
+   "Mapam",
+   "Poalim Meuchadim",
+   "Vereinte Arbeiter"
+  ],
+  [
+   "Ahdut HaAvoda",
+   "Achvat Poalim",
+   "Bruderschaft der Arbeiter"
+  ],
+  [
+   "Rafi",
+   "Reshimat HaBonim",
+   "Liste der Erbauer"
+  ],
+  [
+   "Alignment",
+   "Brit HaPoalim",
+   "Bund der Arbeiter"
+  ],
+  [
+   "One Israel",
+   "Yachdav",
+   "Gemeinsam"
+  ],
+  [
+   "Herut",
+   "HaDror",
+   "Die Freiheit"
+  ],
+  [
+   "General Zionists",
+   "HaMerkaz HaTzioni",
+   "Das zionistische Zentrum"
+  ],
+  [
+   "Progressive Party",
+   "HaKidma",
+   "Der Fortschritt"
+  ],
+  [
+   "Liberal Party",
+   "HaEzrach",
+   "Der Bürger"
+  ],
+  [
+   "Independent Liberals",
+   "Ezrachim Atzmaim",
+   "Unabhängige Bürger"
+  ],
+  [
+   "Gahal",
+   "Gush HaDror",
+   "Block der Freiheit"
+  ],
+  [
+   "Free Centre",
+   "HaMerkaz HaAtzmai",
+   "Die unabhängige Mitte"
+  ],
+  [
+   "National List",
+   "Reshimat HaUma",
+   "Liste der Nation"
+  ],
+  [
+   "NRP",
+   "Dat VeUma",
+   "Religion und Nation"
+  ],
+  [
+   "Mizrachi",
+   "Merkaz HaRuach",
+   "Zentrum des Geistes"
+  ],
+  [
+   "HaPoel HaMizrachi",
+   "Poalei HaRuach",
+   "Arbeiter des Geistes"
+  ],
+  [
+   "United Religious Front",
+   "Chazit HaEmuna",
+   "Front des Glaubens"
+  ],
+  [
+   "Agudat Yisrael",
+   "Agudat HaTorah",
+   "Verein der Tora"
+  ],
+  [
+   "Poalei Agudat Yisrael",
+   "Poalei HaTorah",
+   "Arbeiter der Tora"
+  ],
+  [
+   "Religious Torah Front",
+   "Chazit HaTorah",
+   "Front der Tora"
+  ],
+  [
+   "Degel HaTorah",
+   "Keren HaTorah",
+   "Strahl der Tora"
+  ],
+  [
+   "Morasha",
+   "Moreshet HaTorah",
+   "Erbe der Tora"
+  ],
+  [
+   "Maki",
+   "Brit Aduma",
+   "Roter Bund"
+  ],
+  [
+   "Rakah",
+   "Brit Aduma Chadasha",
+   "Neuer roter Bund"
+  ],
+  [
+   "Sephardim",
+   "Edat Sfarad",
+   "Gemeinde Sefarads"
+  ],
+  [
+   "Yemenite Association",
+   "Edat Teiman",
+   "Gemeinde der Jemeniten"
+  ],
+  [
+   "WIZO",
+   "Nashim Tzioniot",
+   "Zionistische Frauen"
+  ],
+  [
+   "Fighters' List",
+   "Lochamim",
+   "Kämpfer"
+  ],
+  [
+   "arabische Listen",
+   "arabische Listen",
+   "kleine Listen, verbündet mit Poalei HaAretz"
+  ],
+  [
+   "HaOlam HaZeh",
+   "Kol HaRechov",
+   "Stimme der Straße"
+  ],
+  [
+   "Ratz",
+   "Zchuyot",
+   "Rechte"
+  ],
+  [
+   "Moked",
+   "Tikvat Shalom",
+   "Hoffnung auf Frieden"
+  ],
+  [
+   "Sheli",
+   "Shalom LeKulam",
+   "Frieden für alle"
+  ],
+  [
+   "Dash",
+   "Tnuat HaMifne",
+   "Bewegung der Wende"
+  ],
+  [
+   "Shinui",
+   "Mifne",
+   "Wende"
+  ],
+  [
+   "Shlomtzion",
+   "Shalom BeBitachon",
+   "Frieden in Sicherheit"
+  ],
+  [
+   "Flatto-Sharon",
+   "Reshimat Yachid",
+   "Einzelliste"
+  ],
+  [
+   "Tehiya",
+   "HaZricha",
+   "Der Aufgang"
+  ],
+  [
+   "Tami",
+   "Moreshet Sfarad",
+   "Erbe Sefarads"
+  ],
+  [
+   "Telem",
+   "Tzav HaSha'a",
+   "Gebot der Stunde"
+  ],
+  [
+   "Yahad",
+   "Lev HaUma",
+   "Herz der Nation"
+  ],
+  [
+   "Ometz",
+   "Tushiya",
+   "Tatkraft"
+  ],
+  [
+   "Kach",
+   "HaEgrof",
+   "Die Faust"
+  ],
+  [
+   "Progressive List for Peace",
+   "Kidma VeShalom",
+   "Fortschritt und Frieden"
+  ],
+  [
+   "Arab Democratic Party",
+   "Karama",
+   "Würde"
+  ],
+  [
+   "Tzomet",
+   "Parashat Drachim",
+   "Scheideweg"
+  ],
+  [
+   "Moledet",
+   "Admat HaUma",
+   "Boden der Nation"
+  ],
+  [
+   "Yisrael BaAliyah",
+   "Olei HaAretz",
+   "Einwanderer des Landes"
+  ],
+  [
+   "Third Way",
+   "Shvil HaZahav",
+   "Goldener Mittelweg"
+  ],
+  [
+   "United Arab List",
+   "Shura mit Nida",
+   "gemeinsame Liste"
+  ],
+  [
+   "Centre Party",
+   "HaMerkaz HaChadash",
+   "Die neue Mitte"
+  ],
+  [
+   "Gesher",
+   "Kesher",
+   "Verbindung"
+  ],
+  [
+   "One Nation",
+   "Kol HaOvdim",
+   "Stimme der Arbeitenden"
+  ],
+  [
+   "National Union",
+   "HaLiga HaLeumit",
+   "Die nationale Liga"
+  ],
+  [
+   "Kadima",
+   "Hal'a",
+   "Weiter"
+  ],
+  [
+   "Gil",
+   "HaVatikim",
+   "Die Älteren"
+  ],
+  [
+   "Yiud",
+   "Matara",
+   "Ziel"
+  ],
+  [
+   "Independence",
+   "Derech Atzmait",
+   "Eigener Weg"
+  ]
+ ],
+ "namen_personen": [
+  [
+   "David Ben-Gurion",
+   "Daniel Bar-Giora"
+  ],
+  [
+   "Moshe Sharett",
+   "Mordechai Shamai"
+  ],
+  [
+   "Levi Eshkol",
+   "Leib Eshed"
+  ],
+  [
+   "Yigal Allon",
+   "Yiftach Arnon"
+  ],
+  [
+   "Golda Meir",
+   "Gila Magen"
+  ],
+  [
+   "Yitzhak Rabin",
+   "Yehoshua Ravid"
+  ],
+  [
+   "Menachem Begin",
+   "Mendel Barkai"
+  ],
+  [
+   "Yitzhak Shamir",
+   "Yechezkel Shachar"
+  ],
+  [
+   "Ariel Sharon",
+   "Amnon Shoresh"
+  ],
+  [
+   "Ehud Olmert",
+   "Elad Ornan"
+  ],
+  [
+   "Chaim Weizmann",
+   "Chanan Weissberg"
+  ],
+  [
+   "Yitzhak Ben-Zvi",
+   "Yehuda Ben-Tzur"
+  ],
+  [
+   "Zalman Shazar",
+   "Zelig Shachor"
+  ],
+  [
+   "Ephraim Katzir",
+   "Elimelech Kedar"
+  ],
+  [
+   "Yitzhak Navon",
+   "Yaakov Nahon"
+  ],
+  [
+   "Chaim Herzog",
+   "Chanoch Horesh"
+  ],
+  [
+   "Ezer Weizman",
+   "Elazar Weissberg"
+  ],
+  [
+   "Moshe Katsav",
+   "Menashe Karmon"
+  ]
+ ],
+ "wahlen": [
+  {
+   "knesset": 1,
+   "datum": "25. Januar 1949",
+   "beteiligung": "86,9 %",
+   "sitze": [
+    [
+     "Poalei HaAretz",
+     46
+    ],
+    [
+     "Poalim Meuchadim",
+     19
+    ],
+    [
+     "Chazit HaEmuna",
+     16
+    ],
+    [
+     "HaDror",
+     14
+    ],
+    [
+     "HaMerkaz HaTzioni",
+     7
+    ],
+    [
+     "HaKidma",
+     5
+    ],
+    [
+     "Edat Sfarad",
+     4
+    ],
+    [
+     "Brit Aduma",
+     4
+    ],
+    [
+     "arabische Listen",
+     2
+    ],
+    [
+     "Lochamim",
+     1
+    ],
+    [
+     "Nashim Tzioniot",
+     1
+    ],
+    [
+     "Edat Teiman",
+     1
+    ]
+   ]
+  },
+  {
+   "knesset": 2,
+   "datum": "30. Juli 1951",
+   "beteiligung": "75,2 %",
+   "sitze": [
+    [
+     "Poalei HaAretz",
+     45
+    ],
+    [
+     "HaMerkaz HaTzioni",
+     20
+    ],
+    [
+     "Poalim Meuchadim",
+     15
+    ],
+    [
+     "Poalei HaRuach",
+     8
+    ],
+    [
+     "HaDror",
+     8
+    ],
+    [
+     "Brit Aduma",
+     5
+    ],
+    [
+     "arabische Listen",
+     5
+    ],
+    [
+     "HaKidma",
+     4
+    ],
+    [
+     "Agudat HaTorah",
+     3
+    ],
+    [
+     "Edat Sfarad",
+     2
+    ],
+    [
+     "Poalei HaTorah",
+     2
+    ],
+    [
+     "Merkaz HaRuach",
+     2
+    ],
+    [
+     "Edat Teiman",
+     1
+    ]
+   ]
+  },
+  {
+   "knesset": 3,
+   "datum": "26. Juli 1955",
+   "beteiligung": "82,8 %",
+   "sitze": [
+    [
+     "Poalei HaAretz",
+     40
+    ],
+    [
+     "HaDror",
+     15
+    ],
+    [
+     "HaMerkaz HaTzioni",
+     13
+    ],
+    [
+     "Dat VeUma",
+     11
+    ],
+    [
+     "Achvat Poalim",
+     10
+    ],
+    [
+     "Poalim Meuchadim",
+     9
+    ],
+    [
+     "Chazit HaTorah",
+     6
+    ],
+    [
+     "Brit Aduma",
+     6
+    ],
+    [
+     "HaKidma",
+     5
+    ],
+    [
+     "arabische Listen",
+     5
+    ]
+   ]
+  },
+  {
+   "knesset": 4,
+   "datum": "3. November 1959",
+   "beteiligung": "81,6 %",
+   "sitze": [
+    [
+     "Poalei HaAretz",
+     47
+    ],
+    [
+     "HaDror",
+     17
+    ],
+    [
+     "Dat VeUma",
+     12
+    ],
+    [
+     "Poalim Meuchadim",
+     9
+    ],
+    [
+     "HaMerkaz HaTzioni",
+     8
+    ],
+    [
+     "Achvat Poalim",
+     7
+    ],
+    [
+     "Chazit HaTorah",
+     6
+    ],
+    [
+     "HaKidma",
+     6
+    ],
+    [
+     "arabische Listen",
+     5
+    ],
+    [
+     "Brit Aduma",
+     3
+    ]
+   ]
+  },
+  {
+   "knesset": 5,
+   "datum": "15. August 1961",
+   "beteiligung": "81,4 %",
+   "sitze": [
+    [
+     "Poalei HaAretz",
+     42
+    ],
+    [
+     "HaDror",
+     17
+    ],
+    [
+     "HaEzrach",
+     17
+    ],
+    [
+     "Dat VeUma",
+     12
+    ],
+    [
+     "Poalim Meuchadim",
+     9
+    ],
+    [
+     "Achvat Poalim",
+     8
+    ],
+    [
+     "Brit Aduma",
+     5
+    ],
+    [
+     "Agudat HaTorah",
+     4
+    ],
+    [
+     "arabische Listen",
+     4
+    ],
+    [
+     "Poalei HaTorah",
+     2
+    ]
+   ]
+  },
+  {
+   "knesset": 6,
+   "datum": "2. November 1965",
+   "beteiligung": "83,0 %",
+   "sitze": [
+    [
+     "Brit HaPoalim",
+     45
+    ],
+    [
+     "Gush HaDror",
+     26
+    ],
+    [
+     "Dat VeUma",
+     11
+    ],
+    [
+     "Reshimat HaBonim",
+     10
+    ],
+    [
+     "Poalim Meuchadim",
+     8
+    ],
+    [
+     "Ezrachim Atzmaim",
+     5
+    ],
+    [
+     "Agudat HaTorah",
+     4
+    ],
+    [
+     "arabische Listen",
+     4
+    ],
+    [
+     "Brit Aduma Chadasha",
+     3
+    ],
+    [
+     "Poalei HaTorah",
+     2
+    ],
+    [
+     "Kol HaRechov",
+     1
+    ],
+    [
+     "Brit Aduma",
+     1
+    ]
+   ]
+  },
+  {
+   "knesset": 7,
+   "datum": "28. Oktober 1969",
+   "beteiligung": "81,2 %",
+   "sitze": [
+    [
+     "Brit HaPoalim",
+     56
+    ],
+    [
+     "Gush HaDror",
+     26
+    ],
+    [
+     "Dat VeUma",
+     12
+    ],
+    [
+     "Agudat HaTorah",
+     4
+    ],
+    [
+     "Ezrachim Atzmaim",
+     4
+    ],
+    [
+     "Reshimat HaUma",
+     4
+    ],
+    [
+     "arabische Listen",
+     4
+    ],
+    [
+     "Brit Aduma Chadasha",
+     3
+    ],
+    [
+     "Poalei HaTorah",
+     2
+    ],
+    [
+     "Kol HaRechov",
+     2
+    ],
+    [
+     "HaMerkaz HaAtzmai",
+     2
+    ],
+    [
+     "Brit Aduma",
+     1
+    ]
+   ]
+  },
+  {
+   "knesset": 8,
+   "datum": "31. Dezember 1973",
+   "beteiligung": "78,6 %",
+   "sitze": [
+    [
+     "Brit HaPoalim",
+     51
+    ],
+    [
+     "Maoz",
+     39
+    ],
+    [
+     "Dat VeUma",
+     10
+    ],
+    [
+     "Chazit HaTorah",
+     5
+    ],
+    [
+     "Ezrachim Atzmaim",
+     4
+    ],
+    [
+     "Brit Aduma Chadasha",
+     4
+    ],
+    [
+     "Zchuyot",
+     3
+    ],
+    [
+     "arabische Listen",
+     3
+    ],
+    [
+     "Tikvat Shalom",
+     1
+    ]
+   ]
+  },
+  {
+   "knesset": 9,
+   "datum": "17. Mai 1977",
+   "beteiligung": "79,2 %",
+   "sitze": [
+    [
+     "Maoz",
+     43
+    ],
+    [
+     "Brit HaPoalim",
+     32
+    ],
+    [
+     "Tnuat HaMifne",
+     15
+    ],
+    [
+     "Dat VeUma",
+     12
+    ],
+    [
+     "Chashal",
+     5
+    ],
+    [
+     "Agudat HaTorah",
+     4
+    ],
+    [
+     "Shalom BeBitachon",
+     2
+    ],
+    [
+     "Shalom LeKulam",
+     2
+    ],
+    [
+     "Reshimat Yachid",
+     1
+    ],
+    [
+     "arabische Listen",
+     1
+    ],
+    [
+     "Poalei HaTorah",
+     1
+    ],
+    [
+     "Zchuyot",
+     1
+    ],
+    [
+     "Ezrachim Atzmaim",
+     1
+    ]
+   ]
+  },
+  {
+   "knesset": 10,
+   "datum": "30. Juni 1981",
+   "beteiligung": "77,8 %",
+   "sitze": [
+    [
+     "Maoz",
+     48
+    ],
+    [
+     "Brit HaPoalim",
+     47
+    ],
+    [
+     "Dat VeUma",
+     6
+    ],
+    [
+     "Agudat HaTorah",
+     4
+    ],
+    [
+     "Chashal",
+     4
+    ],
+    [
+     "HaZricha",
+     3
+    ],
+    [
+     "Moreshet Sfarad",
+     3
+    ],
+    [
+     "Tzav HaSha'a",
+     2
+    ],
+    [
+     "Mifne",
+     2
+    ],
+    [
+     "Zchuyot",
+     1
+    ]
+   ]
+  },
+  {
+   "knesset": 11,
+   "datum": "23. Juli 1984",
+   "beteiligung": "78,8 %",
+   "sitze": [
+    [
+     "Brit HaPoalim",
+     44
+    ],
+    [
+     "Maoz",
+     41
+    ],
+    [
+     "HaZricha",
+     5
+    ],
+    [
+     "Dat VeUma",
+     4
+    ],
+    [
+     "Chashal",
+     4
+    ],
+    [
+     "Keter Sfarad",
+     4
+    ],
+    [
+     "Mifne",
+     3
+    ],
+    [
+     "Zchuyot",
+     3
+    ],
+    [
+     "Lev HaUma",
+     3
+    ],
+    [
+     "Kidma VeShalom",
+     2
+    ],
+    [
+     "Agudat HaTorah",
+     2
+    ],
+    [
+     "Moreshet HaTorah",
+     2
+    ],
+    [
+     "Moreshet Sfarad",
+     1
+    ],
+    [
+     "HaEgrof",
+     1
+    ],
+    [
+     "Tushiya",
+     1
+    ]
+   ]
+  },
+  {
+   "knesset": 12,
+   "datum": "1. November 1988",
+   "beteiligung": "79,7 %",
+   "sitze": [
+    [
+     "Maoz",
+     40
+    ],
+    [
+     "Brit HaPoalim",
+     39
+    ],
+    [
+     "Keter Sfarad",
+     6
+    ],
+    [
+     "Agudat HaTorah",
+     5
+    ],
+    [
+     "Zchuyot",
+     5
+    ],
+    [
+     "Dat VeUma",
+     5
+    ],
+    [
+     "Chashal",
+     4
+    ],
+    [
+     "HaZricha",
+     3
+    ],
+    [
+     "Poalim Meuchadim",
+     3
+    ],
+    [
+     "Parashat Drachim",
+     2
+    ],
+    [
+     "Admat HaUma",
+     2
+    ],
+    [
+     "Mifne",
+     2
+    ],
+    [
+     "Keren HaTorah",
+     2
+    ],
+    [
+     "Kidma VeShalom",
+     1
+    ],
+    [
+     "Karama",
+     1
+    ]
+   ]
+  },
+  {
+   "knesset": 13,
+   "datum": "23. Juni 1992",
+   "beteiligung": "77,4 %",
+   "sitze": [
+    [
+     "HaPoalim",
+     44
+    ],
+    [
+     "Maoz",
+     32
+    ],
+    [
+     "Oz",
+     12
+    ],
+    [
+     "Parashat Drachim",
+     8
+    ],
+    [
+     "Dat VeUma",
+     6
+    ],
+    [
+     "Keter Sfarad",
+     6
+    ],
+    [
+     "Brit HaTorah",
+     4
+    ],
+    [
+     "Chashal",
+     3
+    ],
+    [
+     "Admat HaUma",
+     3
+    ],
+    [
+     "Karama",
+     2
+    ]
+   ]
+  },
+  {
+   "knesset": 14,
+   "datum": "29. Mai 1996",
+   "beteiligung": "79,3 %",
+   "sitze": [
+    [
+     "HaPoalim",
+     34
+    ],
+    [
+     "Maoz",
+     32
+    ],
+    [
+     "Keter Sfarad",
+     10
+    ],
+    [
+     "Dat VeUma",
+     9
+    ],
+    [
+     "Oz",
+     9
+    ],
+    [
+     "Olei HaAretz",
+     7
+    ],
+    [
+     "Chashal",
+     5
+    ],
+    [
+     "Brit HaTorah",
+     4
+    ],
+    [
+     "Shvil HaZahav",
+     4
+    ],
+    [
+     "Shura mit Nida",
+     4
+    ],
+    [
+     "Admat HaUma",
+     2
+    ]
+   ]
+  },
+  {
+   "knesset": 15,
+   "datum": "17. Mai 1999",
+   "beteiligung": "78,7 %",
+   "sitze": [
+    [
+     "Yachdav",
+     26
+    ],
+    [
+     "Maoz",
+     19
+    ],
+    [
+     "Keter Sfarad",
+     17
+    ],
+    [
+     "Oz",
+     10
+    ],
+    [
+     "Olei HaAretz",
+     6
+    ],
+    [
+     "Mifne",
+     6
+    ],
+    [
+     "HaMerkaz HaChadash",
+     6
+    ],
+    [
+     "Dat VeUma",
+     5
+    ],
+    [
+     "Brit HaTorah",
+     5
+    ],
+    [
+     "Shura mit Nida",
+     5
+    ],
+    [
+     "HaLiga HaLeumit",
+     4
+    ],
+    [
+     "Artzeinu",
+     4
+    ],
+    [
+     "Chashal",
+     3
+    ],
+    [
+     "Watan",
+     2
+    ],
+    [
+     "Kol HaOvdim",
+     2
+    ]
+   ]
+  },
+  {
+   "knesset": 16,
+   "datum": "28. Januar 2003",
+   "beteiligung": "67,8 %",
+   "sitze": [
+    [
+     "Maoz",
+     38
+    ],
+    [
+     "HaPoalim",
+     19
+    ],
+    [
+     "Mifne",
+     15
+    ],
+    [
+     "Keter Sfarad",
+     11
+    ],
+    [
+     "HaLiga HaLeumit",
+     7
+    ],
+    [
+     "Oz",
+     6
+    ],
+    [
+     "Dat VeUma",
+     6
+    ],
+    [
+     "Brit HaTorah",
+     5
+    ],
+    [
+     "Chashal",
+     3
+    ],
+    [
+     "Kol HaOvdim",
+     3
+    ],
+    [
+     "Watan",
+     3
+    ],
+    [
+     "Olei HaAretz",
+     2
+    ],
+    [
+     "Shura mit Nida",
+     2
+    ]
+   ]
+  },
+  {
+   "knesset": 17,
+   "datum": "28. März 2006",
+   "beteiligung": "63,5 %",
+   "sitze": [
+    [
+     "Hal'a",
+     29
+    ],
+    [
+     "HaPoalim",
+     19
+    ],
+    [
+     "Maoz",
+     12
+    ],
+    [
+     "Keter Sfarad",
+     12
+    ],
+    [
+     "Artzeinu",
+     11
+    ],
+    [
+     "HaLiga HaLeumit",
+     9
+    ],
+    [
+     "HaVatikim",
+     7
+    ],
+    [
+     "Brit HaTorah",
+     6
+    ],
+    [
+     "Oz",
+     5
+    ],
+    [
+     "Shura mit Nida",
+     4
+    ],
+    [
+     "Chashal",
+     3
+    ],
+    [
+     "Watan",
+     3
+    ]
+   ]
+  },
+  {
+   "knesset": 18,
+   "datum": "10. Februar 2009",
+   "beteiligung": "64,7 %",
+   "sitze": [
+    [
+     "Hal'a",
+     28
+    ],
+    [
+     "Maoz",
+     27
+    ],
+    [
+     "Artzeinu",
+     15
+    ],
+    [
+     "HaPoalim",
+     13
+    ],
+    [
+     "Keter Sfarad",
+     11
+    ],
+    [
+     "Brit HaTorah",
+     5
+    ],
+    [
+     "HaLiga HaLeumit",
+     4
+    ],
+    [
+     "Shura mit Nida",
+     4
+    ],
+    [
+     "Chashal",
+     4
+    ],
+    [
+     "HaBayit HaLeumi",
+     3
+    ],
+    [
+     "Oz",
+     3
+    ],
+    [
+     "Watan",
+     3
+    ]
+   ]
+  },
+  {
+   "knesset": 19,
+   "datum": "22. Januar 2013",
+   "beteiligung": "67,8 %",
+   "sitze": [
+    [
+     "Maoz mit Artzeinu",
+     31
+    ],
+    [
+     "Machar",
+     19
+    ],
+    [
+     "HaPoalim",
+     15
+    ],
+    [
+     "HaBayit HaLeumi",
+     12
+    ],
+    [
+     "Keter Sfarad",
+     11
+    ],
+    [
+     "Brit HaTorah",
+     7
+    ],
+    [
+     "HaDerech",
+     6
+    ],
+    [
+     "Oz",
+     6
+    ],
+    [
+     "Shura mit Nida",
+     4
+    ],
+    [
+     "Chashal",
+     4
+    ],
+    [
+     "Watan",
+     3
+    ],
+    [
+     "Hal'a",
+     2
+    ]
+   ]
+  }
+ ],
+ "regierungen": [
+  {
+   "nr": "vorläufig",
+   "ministerpraesident": "Daniel Bar-Giora",
+   "partei": "Poalei HaAretz",
+   "koalition": "Poalei HaAretz, Poalim Meuchadim, Poalei HaRuach, Merkaz HaRuach, HaMerkaz HaTzioni, Agudat HaTorah, Edat Sfarad",
+   "von": "14. Mai 1948",
+   "bis": "10. März 1949",
+   "ende": "erste Wahl"
+  },
+  {
+   "nr": "1.",
+   "ministerpraesident": "Daniel Bar-Giora",
+   "partei": "Poalei HaAretz",
+   "koalition": "Poalei HaAretz, Chazit HaEmuna, HaKidma, Edat Sfarad",
+   "von": "10. März 1949",
+   "bis": "1. November 1950",
+   "ende": "Rücktritt, Streit über den Zuschnitt der Ministerien"
+  },
+  {
+   "nr": "2.",
+   "ministerpraesident": "Daniel Bar-Giora",
+   "partei": "Poalei HaAretz",
+   "koalition": "Poalei HaAretz, Chazit HaEmuna, HaKidma, Edat Sfarad",
+   "von": "1. November 1950",
+   "bis": "8. Oktober 1951",
+   "ende": "verlorene Abstimmung über religiöse Schulen, Neuwahl"
+  },
+  {
+   "nr": "3.",
+   "ministerpraesident": "Daniel Bar-Giora",
+   "partei": "Poalei HaAretz",
+   "koalition": "Poalei HaAretz, Merkaz HaRuach, Poalei HaRuach, Agudat HaTorah, Poalei HaTorah",
+   "von": "8. Oktober 1951",
+   "bis": "24. Dezember 1952",
+   "ende": "religiöse Parteien treten aus"
+  },
+  {
+   "nr": "4.",
+   "ministerpraesident": "Daniel Bar-Giora",
+   "partei": "Poalei HaAretz",
+   "koalition": "Poalei HaAretz, HaMerkaz HaTzioni, HaKidma, Merkaz HaRuach, Poalei HaRuach",
+   "von": "24. Dezember 1952",
+   "bis": "26. Januar 1954",
+   "ende": "Ministerpräsident zieht sich zurück"
+  },
+  {
+   "nr": "5.",
+   "ministerpraesident": "Mordechai Shamai",
+   "partei": "Poalei HaAretz",
+   "koalition": "Poalei HaAretz, HaMerkaz HaTzioni, HaKidma, Merkaz HaRuach, Poalei HaRuach",
+   "von": "26. Januar 1954",
+   "bis": "29. Juni 1955",
+   "ende": "HaMerkaz HaTzioni verweigert das Vertrauen"
+  },
+  {
+   "nr": "6.",
+   "ministerpraesident": "Mordechai Shamai",
+   "partei": "Poalei HaAretz",
+   "koalition": "Poalei HaAretz, Merkaz HaRuach, Poalei HaRuach",
+   "von": "29. Juni 1955",
+   "bis": "3. November 1955",
+   "ende": "Wahl"
+  },
+  {
+   "nr": "7.",
+   "ministerpraesident": "Daniel Bar-Giora",
+   "partei": "Poalei HaAretz",
+   "koalition": "Poalei HaAretz, Dat VeUma, Poalim Meuchadim, Achvat Poalim, HaKidma",
+   "von": "3. November 1955",
+   "bis": "7. Januar 1958",
+   "ende": "Rücktritt, Geheimnisse aus dem Kabinett wurden bekannt"
+  },
+  {
+   "nr": "8.",
+   "ministerpraesident": "Daniel Bar-Giora",
+   "partei": "Poalei HaAretz",
+   "koalition": "Poalei HaAretz, Dat VeUma, Poalim Meuchadim, Achvat Poalim, HaKidma",
+   "von": "7. Januar 1958",
+   "bis": "17. Dezember 1959",
+   "ende": "Streit über Waffen an Westdeutschland, Neuwahl"
+  },
+  {
+   "nr": "9.",
+   "ministerpraesident": "Daniel Bar-Giora",
+   "partei": "Poalei HaAretz",
+   "koalition": "Poalei HaAretz, Dat VeUma, Poalim Meuchadim, Achvat Poalim, HaKidma",
+   "von": "17. Dezember 1959",
+   "bis": "2. November 1961",
+   "ende": "Affäre im Verteidigungsministerium, Neuwahl"
+  },
+  {
+   "nr": "10.",
+   "ministerpraesident": "Daniel Bar-Giora",
+   "partei": "Poalei HaAretz",
+   "koalition": "Poalei HaAretz, Dat VeUma, Achvat Poalim, Poalei HaTorah",
+   "von": "2. November 1961",
+   "bis": "26. Juni 1963",
+   "ende": "Rücktritt des Ministerpräsidenten"
+  },
+  {
+   "nr": "11.",
+   "ministerpraesident": "Leib Eshed",
+   "partei": "Poalei HaAretz",
+   "koalition": "Poalei HaAretz, Dat VeUma, Achvat Poalim, Poalei HaTorah",
+   "von": "26. Juni 1963",
+   "bis": "22. Dezember 1964",
+   "ende": "Rücktritt, Streit in der eigenen Partei"
+  },
+  {
+   "nr": "12.",
+   "ministerpraesident": "Leib Eshed",
+   "partei": "Poalei HaAretz",
+   "koalition": "Poalei HaAretz, Dat VeUma, Achvat Poalim, Poalei HaTorah",
+   "von": "22. Dezember 1964",
+   "bis": "12. Januar 1966",
+   "ende": "Wahl"
+  },
+  {
+   "nr": "13.",
+   "ministerpraesident": "Leib Eshed",
+   "partei": "Brit HaPoalim",
+   "koalition": "Brit HaPoalim, Dat VeUma, Poalim Meuchadim, Ezrachim Atzmaim, Poalei HaTorah, ab 1967 Gush HaDror und Reshimat HaBonim",
+   "von": "12. Januar 1966",
+   "bis": "17. März 1969",
+   "ende": "Tod des Ministerpräsidenten"
+  },
+  {
+   "nr": "14.",
+   "ministerpraesident": "Gila Magen",
+   "partei": "Brit HaPoalim",
+   "koalition": "Brit HaPoalim, Gush HaDror, Dat VeUma, Ezrachim Atzmaim",
+   "von": "17. März 1969",
+   "bis": "15. Dezember 1969",
+   "ende": "Wahl"
+  },
+  {
+   "nr": "15.",
+   "ministerpraesident": "Gila Magen",
+   "partei": "Brit HaPoalim",
+   "koalition": "Brit HaPoalim, Dat VeUma, Ezrachim Atzmaim, bis 1970 Gush HaDror",
+   "von": "15. Dezember 1969",
+   "bis": "10. März 1974",
+   "ende": "Wahl"
+  },
+  {
+   "nr": "16.",
+   "ministerpraesident": "Gila Magen",
+   "partei": "Brit HaPoalim",
+   "koalition": "Brit HaPoalim, Dat VeUma, Ezrachim Atzmaim",
+   "von": "10. März 1974",
+   "bis": "3. Juni 1974",
+   "ende": "Rücktritt nach dem Bericht zum Jom-Kippur-Krieg"
+  },
+  {
+   "nr": "17.",
+   "ministerpraesident": "Yehoshua Ravid",
+   "partei": "Brit HaPoalim",
+   "koalition": "Brit HaPoalim, Ezrachim Atzmaim, Zchuyot, ab Oktober 1974 Dat VeUma",
+   "von": "3. Juni 1974",
+   "bis": "20. Juni 1977",
+   "ende": "Bruch mit Dat VeUma, Neuwahl"
+  },
+  {
+   "nr": "18.",
+   "ministerpraesident": "Mendel Barkai",
+   "partei": "Maoz",
+   "koalition": "Maoz, Dat VeUma, Agudat HaTorah, Tnuat HaMifne",
+   "von": "20. Juni 1977",
+   "bis": "5. August 1981",
+   "ende": "Wahl"
+  },
+  {
+   "nr": "19.",
+   "ministerpraesident": "Mendel Barkai",
+   "partei": "Maoz",
+   "koalition": "Maoz, Dat VeUma, Agudat HaTorah, Moreshet Sfarad, Tzav HaSha'a, HaZricha",
+   "von": "5. August 1981",
+   "bis": "10. Oktober 1983",
+   "ende": "Rücktritt des Ministerpräsidenten"
+  },
+  {
+   "nr": "20.",
+   "ministerpraesident": "Yechezkel Shachar",
+   "partei": "Maoz",
+   "koalition": "Maoz, Dat VeUma, Agudat HaTorah, Moreshet Sfarad, Tzav HaSha'a, HaZricha",
+   "von": "10. Oktober 1983",
+   "bis": "13. September 1984",
+   "ende": "Moreshet Sfarad fordert Neuwahl"
+  },
+  {
+   "nr": "21.",
+   "ministerpraesident": "Shmuel Perlman",
+   "partei": "Brit HaPoalim",
+   "koalition": "Brit HaPoalim, Maoz, Dat VeUma, Agudat HaTorah, Keter Sfarad, Mifne, Tushiya",
+   "von": "13. September 1984",
+   "bis": "20. Oktober 1986",
+   "ende": "vereinbarter Wechsel im Amt"
+  },
+  {
+   "nr": "22.",
+   "ministerpraesident": "Yechezkel Shachar",
+   "partei": "Maoz",
+   "koalition": "Brit HaPoalim, Maoz, Dat VeUma, Agudat HaTorah, Keter Sfarad, Mifne, Tushiya",
+   "von": "20. Oktober 1986",
+   "bis": "22. Dezember 1988",
+   "ende": "Wahl"
+  },
+  {
+   "nr": "23.",
+   "ministerpraesident": "Yechezkel Shachar",
+   "partei": "Maoz",
+   "koalition": "Maoz, Brit HaPoalim, Dat VeUma, Keter Sfarad, Agudat HaTorah, Keren HaTorah",
+   "von": "22. Dezember 1988",
+   "bis": "11. Juni 1990",
+   "ende": "Misstrauensvotum"
+  },
+  {
+   "nr": "24.",
+   "ministerpraesident": "Yechezkel Shachar",
+   "partei": "Maoz",
+   "koalition": "Maoz, Dat VeUma, Keter Sfarad, Agudat HaTorah, Keren HaTorah, HaZricha, Parashat Drachim, Admat HaUma",
+   "von": "11. Juni 1990",
+   "bis": "13. Juli 1992",
+   "ende": "rechte Partner treten aus, Neuwahl"
+  },
+  {
+   "nr": "25.",
+   "ministerpraesident": "Yehoshua Ravid",
+   "partei": "HaPoalim",
+   "koalition": "HaPoalim, Oz, Keter Sfarad, Matara",
+   "von": "13. Juli 1992",
+   "bis": "22. November 1995",
+   "ende": "Ministerpräsident ermordet"
+  },
+  {
+   "nr": "26.",
+   "ministerpraesident": "Shmuel Perlman",
+   "partei": "HaPoalim",
+   "koalition": "HaPoalim, Oz, Matara",
+   "von": "22. November 1995",
+   "bis": "18. Juni 1996",
+   "ende": "Wahl"
+  },
+  {
+   "nr": "27.",
+   "ministerpraesident": "Boaz Nachmani",
+   "partei": "Maoz",
+   "koalition": "Maoz mit Kesher und Parashat Drachim, Keter Sfarad, Dat VeUma, Olei HaAretz, Shvil HaZahav, Brit HaTorah",
+   "von": "18. Juni 1996",
+   "bis": "6. Juli 1999",
+   "ende": "Mehrheit verloren, Neuwahl"
+  },
+  {
+   "nr": "28.",
+   "ministerpraesident": "Eitan Brosh",
+   "partei": "Yachdav",
+   "koalition": "Yachdav, Keter Sfarad, Oz, Olei HaAretz, HaMerkaz HaChadash, Dat VeUma, Brit HaTorah",
+   "von": "6. Juli 1999",
+   "bis": "7. März 2001",
+   "ende": "Rücktritt, Direktwahl verloren"
+  },
+  {
+   "nr": "29.",
+   "ministerpraesident": "Amnon Shoresh",
+   "partei": "Maoz",
+   "koalition": "Maoz, HaPoalim, Keter Sfarad, HaMerkaz HaChadash, Dat VeUma, Brit HaTorah, Olei HaAretz, HaLiga HaLeumit mit Artzeinu",
+   "von": "7. März 2001",
+   "bis": "28. Februar 2003",
+   "ende": "HaPoalim tritt aus, Neuwahl"
+  },
+  {
+   "nr": "30.",
+   "ministerpraesident": "Amnon Shoresh",
+   "partei": "Maoz, ab 2005 Hal'a",
+   "koalition": "Maoz, Mifne, HaLiga HaLeumit, Dat VeUma, später HaPoalim und Agudat HaTorah",
+   "von": "28. Februar 2003",
+   "bis": "4. Mai 2006",
+   "ende": "Spaltung von Maoz, Schlaganfall des Ministerpräsidenten, Neuwahl"
+  },
+  {
+   "nr": "31.",
+   "ministerpraesident": "Elad Ornan",
+   "partei": "Hal'a",
+   "koalition": "Hal'a, HaPoalim, Keter Sfarad, HaVatikim, bis 2008 Artzeinu",
+   "von": "4. Mai 2006",
+   "bis": "31. März 2009",
+   "ende": "Rücktritt wegen Ermittlungen, Neuwahl"
+  },
+  {
+   "nr": "32.",
+   "ministerpraesident": "Boaz Nachmani",
+   "partei": "Maoz",
+   "koalition": "Maoz, Artzeinu, Keter Sfarad, HaPoalim (später Derech Atzmait), HaBayit HaLeumi, Brit HaTorah",
+   "von": "31. März 2009",
+   "bis": "18. März 2013",
+   "ende": "Streit über den Haushalt, Neuwahl"
+  },
+  {
+   "nr": "33.",
+   "ministerpraesident": "Boaz Nachmani",
+   "partei": "Maoz",
+   "koalition": "Maoz, Artzeinu, Machar, HaBayit HaLeumi, HaDerech",
+   "von": "18. März 2013",
+   "bis": "14. Mai 2015",
+   "ende": "zwei Minister entlassen, Neuwahl"
+  }
+ ],
+ "praesidenten": [
+  [
+   "Chanan Weissberg",
+   "Februar 1949",
+   "November 1952",
+   "im Amt gestorben"
+  ],
+  [
+   "Yehuda Ben-Tzur",
+   "Dezember 1952",
+   "April 1963",
+   "im Amt gestorben"
+  ],
+  [
+   "Zelig Shachor",
+   "Mai 1963",
+   "Mai 1973",
+   "Ende der Amtszeit"
+  ],
+  [
+   "Elimelech Kedar",
+   "Mai 1973",
+   "Mai 1978",
+   "Ende der Amtszeit"
+  ],
+  [
+   "Yaakov Nahon",
+   "Mai 1978",
+   "Mai 1983",
+   "Ende der Amtszeit"
+  ],
+  [
+   "Chanoch Horesh",
+   "Mai 1983",
+   "Mai 1993",
+   "Ende der Amtszeit"
+  ],
+  [
+   "Elazar Weissberg",
+   "Mai 1993",
+   "Juli 2000",
+   "Rücktritt"
+  ],
+  [
+   "Menashe Karmon",
+   "August 2000",
+   "Juli 2007",
+   "Rücktritt wegen Ermittlungen"
+  ],
+  [
+   "Shmuel Perlman",
+   "Juli 2007",
+   "Juli 2014",
+   "Ende der Amtszeit"
+  ],
+  [
+   "Rafael Rubin",
+   "Juli 2014",
+   "",
+   ""
+  ]
+ ],
+ "ministerpraesidenten": [
+  [
+   "Daniel Bar-Giora",
+   "Poalei HaAretz",
+   "Mai 1948",
+   "Januar 1954"
+  ],
+  [
+   "Mordechai Shamai",
+   "Poalei HaAretz",
+   "Januar 1954",
+   "November 1955"
+  ],
+  [
+   "Daniel Bar-Giora",
+   "Poalei HaAretz",
+   "November 1955",
+   "Juni 1963"
+  ],
+  [
+   "Leib Eshed",
+   "Poalei HaAretz, dann Brit HaPoalim",
+   "Juni 1963",
+   "Februar 1969"
+  ],
+  [
+   "Yiftach Arnon (vorläufig)",
+   "Brit HaPoalim",
+   "Februar 1969",
+   "März 1969"
+  ],
+  [
+   "Gila Magen",
+   "Brit HaPoalim",
+   "März 1969",
+   "Juni 1974"
+  ],
+  [
+   "Yehoshua Ravid",
+   "Brit HaPoalim",
+   "Juni 1974",
+   "Juni 1977"
+  ],
+  [
+   "Mendel Barkai",
+   "Maoz",
+   "Juni 1977",
+   "Oktober 1983"
+  ],
+  [
+   "Yechezkel Shachar",
+   "Maoz",
+   "Oktober 1983",
+   "September 1984"
+  ],
+  [
+   "Shmuel Perlman",
+   "Brit HaPoalim",
+   "September 1984",
+   "Oktober 1986"
+  ],
+  [
+   "Yechezkel Shachar",
+   "Maoz",
+   "Oktober 1986",
+   "Juli 1992"
+  ],
+  [
+   "Yehoshua Ravid",
+   "HaPoalim",
+   "Juli 1992",
+   "November 1995"
+  ],
+  [
+   "Shmuel Perlman",
+   "HaPoalim",
+   "November 1995",
+   "Juni 1996"
+  ],
+  [
+   "Boaz Nachmani",
+   "Maoz",
+   "Juni 1996",
+   "Juli 1999"
+  ],
+  [
+   "Eitan Brosh",
+   "Yachdav",
+   "Juli 1999",
+   "März 2001"
+  ],
+  [
+   "Amnon Shoresh",
+   "Maoz, dann Hal'a",
+   "März 2001",
+   "April 2006"
+  ],
+  [
+   "Elad Ornan",
+   "Hal'a",
+   "April 2006",
+   "März 2009"
+  ],
+  [
+   "Boaz Nachmani",
+   "Maoz",
+   "März 2009",
+   ""
+  ]
+ ],
+ "parteien": {
+  "Maoz": [
+   [
+    "1948",
+    "Mendel Barkai gründet HaDror"
+   ],
+   [
+    "1965",
+    "HaDror und HaEzrach bilden Gush HaDror"
+   ],
+   [
+    "1973",
+    "Gush HaDror, HaMerkaz HaAtzmai und Reshimat HaUma schließen sich zu Maoz zusammen, 39 Sitze"
+   ],
+   [
+    "1977",
+    "erster Wahlsieg, Mendel Barkai wird Ministerpräsident"
+   ],
+   [
+    "1983",
+    "Yechezkel Shachar folgt als Vorsitzender und Ministerpräsident"
+   ],
+   [
+    "1984",
+    "Regierung mit Brit HaPoalim, Wechsel im Amt nach zwei Jahren"
+   ],
+   [
+    "1992",
+    "Wahlniederlage, 32 Sitze"
+   ],
+   [
+    "1993",
+    "Boaz Nachmani wird Vorsitzender"
+   ],
+   [
+    "1996",
+    "Boaz Nachmani wird Ministerpräsident"
+   ],
+   [
+    "1999",
+    "Wahlniederlage, Amnon Shoresh wird Vorsitzender"
+   ],
+   [
+    "2003",
+    "38 Sitze"
+   ],
+   [
+    "2005",
+    "Amnon Shoresh verlässt Maoz und gründet Hal'a, Boaz Nachmani wird wieder Vorsitzender"
+   ],
+   [
+    "2006",
+    "nur 12 Sitze"
+   ],
+   [
+    "2009",
+    "Boaz Nachmani wird wieder Ministerpräsident"
+   ],
+   [
+    "2013",
+    "gemeinsame Liste mit Artzeinu, 31 Sitze"
+   ]
+  ],
+  "HaPoalim": [
+   [
+    "1930",
+    "Gründung als Poalei HaAretz"
+   ],
+   [
+    "1949",
+    "46 Sitze, Daniel Bar-Giora ist Ministerpräsident"
+   ],
+   [
+    "1965",
+    "Liste Brit HaPoalim mit Achvat Poalim, Reshimat HaBonim spaltet sich ab"
+   ],
+   [
+    "1968",
+    "Zusammenschluss mit Achvat Poalim und Reshimat HaBonim zu HaPoalim"
+   ],
+   [
+    "1969",
+    "56 Sitze mit Poalim Meuchadim, das beste Ergebnis aller Zeiten"
+   ],
+   [
+    "1977",
+    "erstmals in der Opposition"
+   ],
+   [
+    "1992",
+    "Yehoshua Ravid gewinnt, 44 Sitze"
+   ],
+   [
+    "1995",
+    "Ministerpräsident Yehoshua Ravid wird ermordet"
+   ],
+   [
+    "1999",
+    "Eitan Brosh gewinnt mit der Liste Yachdav"
+   ],
+   [
+    "2011",
+    "Eitan Brosh gründet Derech Atzmait"
+   ],
+   [
+    "2013",
+    "15 Sitze, Ilan Horesh wird Vorsitzender"
+   ]
+  ],
+  "HaBayit HaLeumi": [
+   [
+    "1902",
+    "Gründung der Vorläuferin Merkaz HaRuach"
+   ],
+   [
+    "1956",
+    "Merkaz HaRuach und Poalei HaRuach werden Dat VeUma"
+   ],
+   [
+    "1977",
+    "12 Sitze, erstmals Regierung mit Maoz"
+   ],
+   [
+    "2008",
+    "Dat VeUma geht in HaBayit HaLeumi auf"
+   ],
+   [
+    "2009",
+    "3 Sitze"
+   ],
+   [
+    "2012",
+    "Netanel Barzilai wird Vorsitzender"
+   ],
+   [
+    "2013",
+    "12 Sitze mit Hitchadshut"
+   ]
+  ],
+  "Keter Sfarad": [
+   [
+    "1984",
+    "Gründung, 4 Sitze"
+   ],
+   [
+    "1990",
+    "Avraham Dadon fädelt das Misstrauensvotum gegen Yechezkel Shachar mit ein"
+   ],
+   [
+    "1999",
+    "17 Sitze, das beste Ergebnis"
+   ],
+   [
+    "2013",
+    "11 Sitze, Avraham Dadon kehrt als Vorsitzender zurück"
+   ]
+  ],
+  "Brit HaTorah": [
+   [
+    "1912",
+    "Gründung der Vorläuferin Agudat HaTorah"
+   ],
+   [
+    "1988",
+    "Keren HaTorah spaltet sich ab"
+   ],
+   [
+    "1992",
+    "Agudat HaTorah und Keren HaTorah treten als Brit HaTorah an, 4 Sitze"
+   ],
+   [
+    "2013",
+    "7 Sitze"
+   ]
+  ],
+  "Oz": [
+   [
+    "1973",
+    "Zchuyot zieht mit 3 Sitzen ein"
+   ],
+   [
+    "1992",
+    "Zchuyot, Poalim Meuchadim und Mifne bilden Oz, 12 Sitze"
+   ],
+   [
+    "2009",
+    "3 Sitze"
+   ],
+   [
+    "2012",
+    "Zehavit Gilad wird Vorsitzende"
+   ],
+   [
+    "2013",
+    "6 Sitze"
+   ]
+  ],
+  "Artzeinu": [
+   [
+    "1999",
+    "Arkady Lebedev gründet Artzeinu, 4 Sitze"
+   ],
+   [
+    "2006",
+    "11 Sitze"
+   ],
+   [
+    "2009",
+    "15 Sitze, Arkady Lebedev wird Außenminister"
+   ],
+   [
+    "2013",
+    "gemeinsame Liste mit Maoz"
+   ]
+  ],
+  "Chashal": [
+   [
+    "1948",
+    "Gründung der Vorläuferin Brit Aduma"
+   ],
+   [
+    "1965",
+    "Spaltung in Brit Aduma und Brit Aduma Chadasha"
+   ],
+   [
+    "1977",
+    "Brit Aduma Chadasha tritt mit Partnern als Chashal an, 5 Sitze"
+   ],
+   [
+    "2013",
+    "4 Sitze"
+   ]
+  ],
+  "Shura": [
+   [
+    "1996",
+    "Gründung, Liste mit Karama, 4 Sitze"
+   ],
+   [
+    "2006",
+    "gemeinsame Liste mit Nida"
+   ],
+   [
+    "2013",
+    "4 Sitze mit Nida"
+   ]
+  ],
+  "Watan": [
+   [
+    "1995",
+    "Gründung"
+   ],
+   [
+    "1999",
+    "2 Sitze"
+   ],
+   [
+    "2013",
+    "3 Sitze"
+   ]
+  ],
+  "Nida": [
+   [
+    "1996",
+    "Amin Tarabin gründet Nida"
+   ],
+   [
+    "2006",
+    "gemeinsame Liste mit Shura"
+   ]
+  ],
+  "HaDerech": [
+   [
+    "2012",
+    "Talia Levanon verlässt Hal'a und gründet HaDerech"
+   ],
+   [
+    "2013",
+    "6 Sitze"
+   ],
+   [
+    "Dezember 2014",
+    "Talia Levanon wird entlassen, gemeinsame Liste mit HaPoalim"
+   ]
+  ],
+  "Kol Echad": [
+   [
+    "2014",
+    "Meni Kadosh, früher Maoz, gründet Kol Echad"
+   ]
+  ],
+  "Machar": [
+   [
+    "2012",
+    "Yoav Linder gründet Machar"
+   ],
+   [
+    "2013",
+    "19 Sitze, Eintritt in die Regierung"
+   ],
+   [
+    "Dezember 2014",
+    "Yoav Linder wird entlassen, die Regierung zerbricht"
+   ]
+  ],
+  "Hitchadshut": [
+   [
+    "1998",
+    "Gründung als Teil von HaLiga HaLeumit"
+   ],
+   [
+    "2013",
+    "gemeinsame Liste mit HaBayit HaLeumi"
+   ]
+  ]
+ }
+}

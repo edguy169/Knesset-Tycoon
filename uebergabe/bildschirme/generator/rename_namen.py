@@ -1,0 +1,1 @@
+F2E = {"HaPoalim":"Awoda","HaDerech":"Hatnua","Chashal":"Hadash","Shura":"Ra'am","Watan":"Balad","Nida":"Ta'al","Machar":"Yesh Atid","Kol Echad":"Kulanu","HaBayit HaLeumi":"Jüdisches Heim","Hitchadshut":"Tkuma","Keter Sfarad":"Shas","Brit HaTorah":"UTJ","Artzeinu":"Yisrael Beiteinu","Oz":"Meretz","Maoz":"Likud","Shura mit Nida":"Ra'am"}

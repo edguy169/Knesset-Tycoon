@@ -103,13 +103,13 @@ mitglieder = f'''<div class="head"><div><h1>Mitglieder</h1><p>zusammen 3.750</p>
 <section class="card" style="grid-column:span 3"><h2>Verlauf</h2><table class="tbl"><thead><tr><th scope="col">Woche 1</th><th scope="col">Woche 2</th><th scope="col">Woche 3</th><th scope="col">Woche 4</th></tr></thead><tbody><tr><td>3.720</td><td>3.731</td><td>3.740</td><td><b>3.750</b></td></tr></tbody></table></section>
 </div>'''
 
-def z(a, b): return f'<div class="row" style="justify-content:space-between"><span>{a}</span><b>{b}</b></div>'
+def z(a, b): return f'<div class="row" style="justify-content:space-between"><span>{a}</span>{b if b.startswith("<") else "<b>"+b+"</b>"}</div>'
 gebaeude = f'''<div class="head"><div><h1>Gebäude</h1></div><b>laufende Ausgaben, frei ₪ 24,8 Mio.</b></div>
 <div class="grid3">
 <section class="card"><div class="row" style="justify-content:space-between"><h2>Parteizentrale</h2>{chip("blau","Stufe 4")}</div>
 {z("Anhänger, Umfrage vom 12. Januar", "514.000 ± 3 Punkte")}{z("Mitglieder, zählen dreifach", "3.750")}{z("Größe", "525.000")}{z("reicht bis", "500.000")}
 {z("Obergrenze der Mitglieder", "77.000")}{z("Unterhalt in der Woche", "₪ 129.000")}
-<span>{chip("gelb","leicht überlastet, Werbung wirkt etwas schwächer")}</span>
+{z("Auslastung", chip("gelb","leicht überlastet"))}{z("Werbung", chip("gelb","etwas schwächer"))}
 <button class="btn" type="button">Auf Stufe 5, ₪ 1,3 Mio., 39 Wochen</button><button class="btn ghost" type="button">Auf Stufe 3 abstufen</button></section>
 <section class="card"><div class="row" style="justify-content:space-between"><h2>Anwerbebüro</h2>{chip("blau","groß")}</div>
 {z("neue Mitglieder in der Woche", "etwa 13")}{z("Unterhalt in der Woche", "₪ 1.080")}
