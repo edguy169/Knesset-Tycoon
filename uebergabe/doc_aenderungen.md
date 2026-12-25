@@ -4808,3 +4808,9 @@ Bildschirm Karte, anfügen „Die Partei des Bürgermeisters steht bei der Regio
 Ablauf der Regierungsbildung, Zeile Partner, ersetzen „Beim Gegenangebot wählt er, was er verlangt, also Wunschressort, Koalitionsgesetz oder mehr Gewicht“ durch „Beim Gegenangebot stellt er ein Paket zusammen, beliebig viele Ressorts, Koalitionsgesetz und Rotation. Der Verhandler nimmt es ganz oder gar nicht. Nach einem Nein liegt das vorige Angebot noch einmal vor ihm“.
 Pokern, Zeile Entscheidung des Computers, anfügen „Beim Paket eines Spielers gibt er nach, solange ihm diese Koalition mal der Chance, dass die übrigen mitmachen, mehr wert ist als seine beste ohne den Spieler mal deren Chance“. Zwischen Computerparteien bleibt es bei Entscheidung 224.
 Fehler behoben. Pokerte in derselben Runde ein anderer Partner, ging das Gegenangebot des Spielers verloren. Bei Koalitionen mit Tolerierern scheiterte der Versuch sofort, wenn es abgelehnt wurde. Der Groll fürs Pokern gilt jetzt auch für den Spieler (stand schon im Doc).
+
+## 451 Zielmilieus selbst wählen und wechseln (Entscheidung von Pascal, 25. Dezember 2026)
+
+Eigene Partei des Spielers, Zeile Typ, ersetzen „bei Personen folgen sie aus dem Chef (siehe Parteitypen)“ durch „bei Personen gehört das Milieu des Chefs immer dazu, bis zu drei weitere wählt der Spieler aus denen, die nicht verfeindet sind. Vorgeschlagen werden die, die aus dem Chef folgen (siehe Parteitypen)“.
+Parteitypen, neue Zeile „Wechsel durch den Spieler | in der Parteizentrale, jederzeit. Obergrenze nach dem Typ, verfeindete Milieus gehen nicht zusammen, bei der Personenpartei bleibt das Milieu des Chefs. Wer wegfällt, bekommt 15 Groll, und jedes gewechselte Milieu ist 8 Jahre gesperrt, beides wie beim Druck der Mitglieder“.
+Wechselt der Chef einer Personenpartei, folgen die Zielmilieus wie bisher aus dem neuen, der Spieler bekommt jetzt eine Meldung.

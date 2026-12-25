@@ -1014,7 +1014,10 @@ def chef_wechsel(s, partei, alt, neu_):
     if A.TYP.get(partei) == "Personen":
         import kern.modell as MM
         if neu_.get("milieu") in W.M.D["spannen"]:
-            z = ziele_aus_chef(neu_); MM.ZIELMILIEUS[partei] = list(z); A.D["ZIEL"][partei] = list(z)   # v338 (Lücke 90)
+            z = ziele_aus_chef(neu_)
+            from . import spieler as _SPz
+            if _SPz.ist(partei): _a = list(MM.ZIELMILIEUS.get(partei) or []); _PA.ziele_melden(s, partei, [m for m in z if m not in _a], [m for m in _a if m not in z])   # 451
+            MM.ZIELMILIEUS[partei] = list(z); A.D["ZIEL"][partei] = list(z)   # v338 (Lücke 90)
         from . import parteien; parteien.typ_neu(s, partei, "Chefwechsel")
 
 def nachfolge(s, partei, rnd, alt=None):

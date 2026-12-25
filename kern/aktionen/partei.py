@@ -99,6 +99,17 @@ def _thema(s, p, gesetz): return None if gesetz is None or gesetz in A.G else "g
 @aktion("thema_setzen", "Parteizentrale", _thema, lambda s, p: {"gesetz": {"art": "wahl", "werte": [None] + list(A.G)}})
 def thema(s, p, gesetz): s.partei_thema = dict(getattr(s, "partei_thema", None) or {}, **{p: gesetz})
 
+def _ziele(s, p, ziele):
+    alt = list(MM.ZIELMILIEUS.get(p) or [])
+    if not isinstance(ziele, (list, tuple)): return "ziele_ungueltig"
+    neu = [m for m in ziele if m not in alt]; weg = [m for m in alt if m not in ziele]; ch = PO.chef(s, p)
+    if not neu and not weg: return "ziele_gleich"
+    g = PA.ziele_grund(p, list(ziele), neu, ch["milieu"] if ch and ch["milieu"] in alt else None)
+    if g is None and any(PA._gesperrt(s, p, m) for m in neu + weg): g = "ziele_gesperrt"
+    return g or {"grund": None, "folgen": {"neu": neu, "weg": weg, "groll": 15}}
+@aktion("zielmilieus_setzen", "Parteizentrale", _ziele, lambda s, p: {"ziele": {"art": "mehrfach", "werte": list(W.MIL), "min": 1, "max": PA.PLATZ.get(A.TYP.get(p), 2)}})
+def ziele(s, p, ziele): PA.ziele_setzen(s, p, list(ziele))
+
 @folge_von("zielmilieu")
 def _ziel(s, fr, a, par):
     p = fr["partei"]; m, weg = fr["intern"]["neu"], fr["intern"]["weg"]; ziel = list(MM.ZIELMILIEUS.get(p) or [])

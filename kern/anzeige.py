@@ -413,6 +413,7 @@ REGELN = [(a, _r(b), c, d_) for a, b, c, d_ in [
     ("politiker", r"<p_a> \(<f_a>\) mäßigt vor der Wahl seinen Auftritt", "{p_a}, {f_a}, schlägt vor der Wahl mildere Töne an.", "{p_a}, {f_a}, strikes a milder tone before the election."),
     ("partei", r"<f_a> verlässt die Fraktion <f_f> \(Groll <x_g>\)", "{f_a} verlässt im Streit die gemeinsame Fraktion {f_f}.", "{f_a} leaves the joint {f_f} faction in anger."),
     ("partei", r"<f_a> nimmt <m_m> als Zielmilieu auf(?: und gibt <m_w> auf)?(?P<x_e> \(Entscheidung des Chefs\))?", "{f_a} wirbt jetzt um {m_m}[ und nicht mehr um {m_w}].", "{f_a} now courts {m_m}[ and no longer {m_w}]."),
+    ("partei", r"<f_a> gibt <m_m> als Zielmilieu auf", "{f_a} wirbt nicht mehr um {m_m}.", "{f_a} no longer courts {m_m}."),
     ("partei", r"<f_a> wird (?P<w_typ>Klientel|Brücke|Brücken|Programm|Personen|Protest)partei(?: \(<w_typ_grund>\))?", "{f_a} wird [{w_typ_grund} ]zur {w_typ}.", "{f_a} becomes {w_typ}[ {w_typ_grund}]."),
     ("politiker", r"<p_a> verlässt <f_a> im Streit um die Richtung \(<m_m>\)", "{p_a} verlässt {f_a} im Streit um die Richtung der Partei.", "{p_a} leaves {f_a} in a dispute over the party's direction."),
     ("partei", r"<f_a> ändert die Haltung zu <g_g> auf (?P<w_haltung>dafür|dagegen|neutral)", "{f_a} ändert die Haltung zu {g_g} und ist {w_haltung}.", "{f_a} changes its position on {g_g} and is {w_haltung}."),

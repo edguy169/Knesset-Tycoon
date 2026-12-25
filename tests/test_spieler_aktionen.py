@@ -122,6 +122,18 @@ def test_thema_und_haltung():
         weiter(p); assert A.haltung("Likud", "Mehrwertsteuer") == neu
         ja(p, "haltung_aendern", gesetz="Mehrwertsteuer", haltung="auto"); weiter(p); assert ("Likud", "Mehrwertsteuer") not in s.haltung_ziel
 
+def test_zielmilieus_setzen():
+    """451 Der Spieler wechselt seine Zielmilieus selbst, wer wegfällt, bekommt 15 Groll, danach sind beide gesperrt."""
+    from kern import modell as MM
+    with stand() as (p, s):
+        alt = list(MM.ZIELMILIEUS["Likud"]); weg = alt[0]; fest = alt[1:]
+        neu = next(m for m in W.MIL if m not in alt and all((A.REL[m].get(z, 0) or 0) >= 0 for z in fest)); feind = next((m for m in W.MIL if m not in alt and any((A.REL[m].get(z, 0) or 0) < 0 for z in fest)), None)
+        nein(p, "zielmilieus_setzen", "ziele_gleich", ziele=alt); nein(p, "zielmilieus_setzen", "ziele_anzahl", ziele=[]); nein(p, "zielmilieus_setzen", "ziele_ungueltig", ziele=["Quatsch"])
+        if feind: nein(p, "zielmilieus_setzen", "ziele_verfeindet", ziele=fest + [feind])
+        g0 = s.gruppen_groll.get(("Likud", weg, "prag"), 0.0); ja(p, "zielmilieus_setzen", ziele=fest + [neu])
+        assert MM.ZIELMILIEUS["Likud"] == fest + [neu] == A.ZIEL["Likud"] and s.gruppen_groll.get(("Likud", weg, "prag"), 0.0) > g0
+        nein(p, "zielmilieus_setzen", "ziele_gesperrt", ziele=alt)
+
 def test_zielmilieu():
     from kern import modell as MM
     with stand() as (p, s):

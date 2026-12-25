@@ -20,8 +20,9 @@ def stufen_vorschlag(position):
     return st
 
 def ziele_vorschlag(felder):
-    """Bei der Personenpartei folgen die Zielmilieus aus dem Chef (Doc Parteitypen), sonst wählt der Spieler."""
+    """Der Spieler wählt, bei der Personenpartei gehört das Milieu des Chefs dazu (451). Ohne Wahl folgen sie dort aus dem Chef (Doc Parteitypen)."""
     ch = felder.get("chef") or {}
+    if felder.get("ziele"): return list(felder["ziele"])
     if felder.get("typ") == "Personen" and ch.get("milieu") in W.MIL and ch.get("anteil") in ANTEILE:
         return list(PO.ziele_aus_chef(dict(milieu=ch["milieu"], anteil=ch["anteil"], pos={a: float(felder["position"][a]) for a in ACHSEN})))
     return list(felder.get("ziele") or [])
@@ -53,6 +54,8 @@ def pruefen(felder, vergeben=()):
     z = ziele_vorschlag(f)
     if any(m not in W.MIL for m in z) or len(set(z)) != len(z): return "ziele_ungueltig"
     if not 1 <= len(z) <= TYPEN[f["typ"]]: return "ziele_anzahl"
+    if f["typ"] == "Personen":
+        from ..parteien import ziele_grund; return ziele_grund("Personen", z, None, ch.get("milieu"))
     if f["typ"] == "Brücke":
         from ..parteien import bruecke; return bruecke(z, lambda a, b: A.REL[a].get(b, 0))
     return None

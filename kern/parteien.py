@@ -134,6 +134,33 @@ def ziel_wechseln(s, p, m, weg):
     for x in list(getattr(s, "ziel_konto", {})):
         if x[0] == p: s.ziel_konto[x] = 0.0
 
+def ziele_grund(p, ziel, neu=None, chef_m=None):
+    """451 Warum der Spieler diese Zielmilieus nicht wählen kann, sonst None. Obergrenze nach dem Typ, verfeindete gehen nicht zusammen, bei der
+    Personenpartei gehört das Milieu des Chefs dazu. neu nennt die dazukommenden, sonst werden alle Paare geprüft."""
+    A = _A(); typ = p if p in PLATZ else A.TYP.get(p, "Programm")
+    if any(m not in W.MIL for m in ziel) or len(set(ziel)) != len(ziel): return "ziele_ungueltig"
+    if not 1 <= len(ziel) <= PLATZ.get(typ, 2): return "ziele_anzahl"
+    if typ == "Personen" and chef_m in W.MIL and chef_m not in ziel: return "ziele_chef"
+    if any((A.REL[a].get(b, 0) or 0) < 0 for a in (ziel if neu is None else neu) for b in ziel if a != b): return "ziele_verfeindet"
+    if typ == "Brücke": return bruecke(ziel, lambda a, b: A.REL[a].get(b, 0))
+def ziele_setzen(s, p, ziel):
+    """451 Der Spieler legt seine Zielmilieus selbst fest, Folgen wie beim Druck der Mitglieder."""
+    A = _A(); from . import politiker as PO
+    alt = list(MM.ZIELMILIEUS.get(p) or []); neu = [m for m in ziel if m not in alt]; weg = [m for m in alt if m not in ziel]; fr = PO.FRAKTION_DER_PARTEI.get(p)
+    for m in weg:
+        if fr:
+            for a in ("prag", "prinz", "kompr"): PO.gruppen_groll_plus(s, fr, m, a, 15)
+    z = [m for m in alt if m in ziel] + neu; MM.ZIELMILIEUS[p] = z; A.D["ZIEL"][p] = list(z)
+    for m in neu + weg: _sperren(s, p, m, None)
+    for x in list(getattr(s, "ziel_konto", {})):
+        if x[0] == p: s.ziel_konto[x] = 0.0
+    ziele_melden(s, p, neu, weg)
+def ziele_melden(s, p, neu, weg):
+    neu, weg = list(neu), list(weg)
+    while neu or weg:
+        a, b = (neu.pop(0) if neu else None), (weg.pop(0) if weg else None)
+        s.melde(f"{p} nimmt {a} als Zielmilieu auf" + (f" und gibt {b} auf" if b else "") if a else f"{p} gibt {b} als Zielmilieu auf")
+
 RICHTUNG_ZUSTIMMUNG = "richtung_zustimmung" not in (os.environ.get("KT_AUS") or "").split(",")   # 334 Standard seit Folgeauftrag zu v44 (FBL), Messschalter KT_AUS=richtung_zustimmung
 def _chef_mehrheit(s, p, f, ch, m, pol, wunsch, ziel):
     """Nachtrag 1 zu v43, Punkt 1. Mehrheit der Mitglieder für den Chef gegen den stärksten Politiker der Gegenseite, ohne Zufall."""
