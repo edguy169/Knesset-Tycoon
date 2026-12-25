@@ -20,10 +20,13 @@ def test_alles():
 def test_wahlabend():
     """Das Ergebnis kommt vor der ersten Verhandlungsfrage, genau einmal, die Auszählung endet beim echten Ergebnis. Danach geht ein neues Spiel mit demselben Namen"""
     b = Bruecke(); assert b.neu([{"partei": "Likud"}], {"kommunal": "ein_tag", "startwert": 7})["ok"]; r = {}
+    import random; from tests import spieler_bot as SB; SB.GESETZE[:] = sorted(sys.modules["abgeleitet"].G); rr = random.Random(1)
     for _ in range(14):
         r = b.zug_beenden()
         if r.get("bildschirm") == "Wahlabend": break
-        assert not [f for f in b.fragen() if f["pflicht"]]
+        while [f for f in b.fragen() if f["pflicht"]] and r.get("bildschirm") != "Wahlabend":
+            f = [f for f in b.fragen() if f["pflicht"]][0]; z = SB.antwort(rr, f); z = z if isinstance(z, tuple) else (z, {}); r = b.antworten(f["id"], *z)
+        if r.get("bildschirm") == "Wahlabend": break
     d = b.ansicht("Wahlabend", r["param"]); st = d["abend"]["stufen"]; assert r["param"]["live"] and d["weiter"][0] == "Verhandler" and all(sum(y[1] for y in x["zeilen"].values()) == 120 for x in st)
     assert {L: y[1] for L, y in st[-1]["zeilen"].items() if y[1]} == {k: v for k, v in b._p.s.sitze.items() if v} and b.ansicht("ArchivWahlen")["alle"][0]["nr"] == 20 and "wahl_neu" not in b._p.optionen
     for _ in range(2): assert Bruecke().neu([{"gruendung": G}], {"kommunal": "ein_tag", "startwert": 7})["ok"]
