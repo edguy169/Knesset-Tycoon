@@ -1042,14 +1042,17 @@ def nv_gescheitert(s, c, neu, ernst, erweitern):
 def angebot_an_spieler(s, f, kopf, c, halter, gesetz, pool, erweitern):
     """Ein Angebot des Computers in der Nachverhandlung an die Partei eines Spielers. Er nimmt an, lehnt ab oder verlangt etwas, höchstens 2
     Runden. Gibt (angenommen, ernst, halter, gesetz, was abgegeben wurde) zurück."""
-    V = _V; p = SP.fuehrt(f); verl = set(); koal = tuple(s.regierung["koalition"])
+    V = _V; p = SP.fuehrt(f); verl = set(); koal = tuple(s.regierung["koalition"]); bescheid = None
     for runde in range(3):
         a, par = SP.frage_jetzt(p, "eintritt", "Erweiterung", {"kopf": kopf, "koalition": c, "ressorts": [r for r, h in halter.items() if h == f], "gesetz": gesetz,
-                                "runde": runde + 1, "verteilung": halter, "erweiterung": bool(erweitern)}, ["annehmen", "ablehnen"] + (["gegenangebot"] if runde < 2 else []))
+                                "runde": runde + 1, "verteilung": halter, "erweiterung": bool(erweitern), "frei": list(pool), "bescheid": bescheid}, ["annehmen", "ablehnen"] + (["gegenangebot"] if runde < 2 else []))
         if a == "annehmen": return True, True, halter, gesetz, verl
         if a == "ablehnen": return False, runde > 0, halter, gesetz, verl
         # Gegenangebot, der Ministerpräsident gibt nach, solange er nicht unter 0 fällt und kein alter Partner unter −15
-        h2 = dict(halter); g2 = gesetz; r = par.get("ressort"); g = par.get("gesetz"); v2 = set()
+        h2 = dict(halter); g2 = gesetz; r = par.get("ressort"); g = par.get("gesetz"); v2 = set(); mehr = [x for x in par.get("ressorts") or [] if h2.get(x) != f and x in pool]
+        for x in mehr:   # 450 Paket
+            if h2.get(x) in koal[1:]: v2.add(h2[x])
+            h2[x] = f
         if r in pool:
             if h2.get(r) in koal[1:]: v2.add(h2[r])
             h2[r] = f
@@ -1062,7 +1065,9 @@ def angebot_an_spieler(s, f, kopf, c, halter, gesetz, pool, erweitern):
         except Exception: ok = False
         if ok:
             halter, gesetz = h2, g2; verl |= v2
-            if r in pool: pool.remove(r)
+            for x in {r, *mehr}:
+                if x in pool: pool.remove(x)
+        bescheid = "ja" if ok else "nein"
     return False, True, halter, gesetz, verl
 
 def nachverhandlung(s, erweitern=False, ohne=None):

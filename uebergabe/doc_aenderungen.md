@@ -4802,3 +4802,9 @@ Kein Text im Doc. Das Fenster zeigte nach einer eigenen, ungenauen Rechnung ande
 ## 449 Partei des Bürgermeisters auf der Karte (Pascal, 25. Dezember 2026)
 
 Bildschirm Karte, anfügen „Die Partei des Bürgermeisters steht bei der Region und in der Tabelle der Regionen direkt bei seinem Namen“. Vorher stand neben ihm nur die stärkste Liste der Region.
+
+## 450 Gegenangebot als Paket (Pascal, 25. Dezember 2026)
+
+Ablauf der Regierungsbildung, Zeile Partner, ersetzen „Beim Gegenangebot wählt er, was er verlangt, also Wunschressort, Koalitionsgesetz oder mehr Gewicht“ durch „Beim Gegenangebot stellt er ein Paket zusammen, beliebig viele Ressorts, Koalitionsgesetz und Rotation. Der Verhandler nimmt es ganz oder gar nicht. Nach einem Nein liegt das vorige Angebot noch einmal vor ihm“.
+Pokern, Zeile Entscheidung des Computers, anfügen „Beim Paket eines Spielers gibt er nach, solange ihm diese Koalition mal der Chance, dass die übrigen mitmachen, mehr wert ist als seine beste ohne den Spieler mal deren Chance“. Zwischen Computerparteien bleibt es bei Entscheidung 224.
+Fehler behoben. Pokerte in derselben Runde ein anderer Partner, ging das Gegenangebot des Spielers verloren. Bei Koalitionen mit Tolerierern scheiterte der Versuch sofort, wenn es abgelehnt wurde. Der Groll fürs Pokern gilt jetzt auch für den Spieler (stand schon im Doc).

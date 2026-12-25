@@ -1277,6 +1277,9 @@ def formation(seed, log=False):
                     for f in gepokert: aufgedeckt.add((f, kopf))
                     gepokert = set()
                     if any(a == "nein" for a in antw.values()): break
+                    for f in [x for x in c[1:] if antw[x] == "gegen" and MENSCH[0] and MENSCH[0].beteiligt(x)]:   # 450 das Gegenangebot eines Spielers ging sonst verloren, wenn zugleich ein anderer pokerte
+                        z = MENSCH[0].forderung(f, kopf, c, (), benannt, anzahl, gesetz, halter)
+                        if z: benannt, anzahl, gesetz, halter = z
                     continue
                 if all(a == "ja" for a in antw.values()): ok = True; break
                 if any(a == "nein" for a in antw.values()) or runde == 2: break
@@ -1463,7 +1466,7 @@ def formation_tol(seed, log=False):
                 if any(antw[f] == "nein" for f in P[1:]) or runde == 2: break
                 geaendert = False
                 for f in [x for x in P[1:] if antw[x] == "gegen"]:
-                    if MENSCH[0] and MENSCH[0].beteiligt(f): z = MENSCH[0].forderung(f, kopf, P, T, benannt, anzahl, gesetz, halter)
+                    if MENSCH[0] and MENSCH[0].beteiligt(f): z = MENSCH[0].forderung(f, kopf, P, T, benannt, anzahl, gesetz, halter); geaendert = True   # 450 nach einem Nein liegt das alte Angebot noch einmal vor ihm (Doc Pokern, Zeile Spieler)
                     else: z = zugestehen(kopf, P, f, benannt, anzahl, gesetz, halter)
                     if z: benannt, anzahl, gesetz, halter = z; geaendert = True
                 if partner_ok and gesetz is None:

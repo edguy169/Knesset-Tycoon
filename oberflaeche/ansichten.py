@@ -104,7 +104,7 @@ def ansicht(partie, bildschirm, **param):
         d = fn(b, param) or {}
         if "umleiten" in d: return d
         d["kopf"] = kopf(b); d["katalog"] = katalog(b)
-        if f: d["frage_"] = f; d["fraktion_ich"] = f["fraktion"]; d["frage_hilfe"] = {x: {"gesetze": list(A.prioritaeten(V.HAUPT[x]))[:4], "wunsch": list((V.WR.get(x) or ([],))[0])} for x in V.F if V.HAUPT.get(x) in A.POS}
+        if f: d["frage_"] = f; d["fraktion_ich"] = f["fraktion"]; d["frage_hilfe"] = {x: {"gesetze": list(A.prioritaeten(V.HAUPT[x]))[:4], "alle": [g for g in A.G if A.haltung(V.HAUPT[x], g)] if x == f["fraktion"] else [], "wunsch": list((V.WR.get(x) or ([],))[0])} for x in V.F if V.HAUPT.get(x) in A.POS}
         return d
     finally:
         s.zufall.setstate(z); FI._S[0] = fi0
