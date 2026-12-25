@@ -4702,3 +4702,15 @@ Tab Bildschirme, Bildschirm zum Spielstart, anfügen „Jede Partei zeigt ihre E
 Bildschirm Gründung, anfügen „Name würfeln und Auf Hebräisch, der Übersetzer arbeitet mit einem Wörterbuch ohne Internet. Fehlt ein Wort, sagt er welches.“
 
 421 ergänzen, Politiker tragen normale Kleidung statt der Parteifarbe.
+
+## 428 Brückenpartei (Entscheidung von Pascal vom 25. Dezember 2026)
+
+Tabelle Parteitypen, Zeile Brücke, suchen „bis 4 mit Verhältnis 0 zueinander“, ersetzen „bis 4, kein Paar ist verfeindet und mindestens ein Paar steht bei 0“.
+
+Abschnitt Parteitypen, Zeile Brücke, suchen „liegen ihre Zielmilieus bei 0 zueinander“, ersetzen „ergeben ihre Zielmilieus eine Brücke (kein Paar verfeindet, mindestens ein Paar bei 0)“. Reihenfolge beim Neubestimmen, Stufe 3, suchen „Zielmilieus stehen bei 0 zueinander“, ersetzen „kein Paar der Zielmilieus ist verfeindet, mindestens ein Paar steht bei 0“. Eigene Partei des Spielers, Zeile Typ, suchen „Brücke bis 4, die bei 0 zueinander stehen“, ersetzen „Brücke bis 4, kein Paar verfeindet und mindestens eins bei 0“.
+
+Gilt für Spieler, Computer und Editor gleich. Grund, vorher waren gerade die Milieus verboten, die zwei andere verbinden, und mehr als 3 gingen nie. Code kern/parteien.py (bruecke), alt mit KT_AUS=bruecke_neu, Test tests/test_bruecke.py.
+
+## 429 Milieus an den Achsen im Bildschirm Gründung (Wunsch von Pascal vom 25. Dezember 2026)
+
+Bildschirm Gründung, anfügen „Unter jeder Achse steht für jedes gewählte Milieu seine Spanne, ob die eigene Position darin liegt, und ob die Achse für das Milieu Kern-, Neben- oder Randachse ist.“

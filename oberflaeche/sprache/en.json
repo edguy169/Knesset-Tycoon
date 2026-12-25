@@ -954,7 +954,6 @@
 "bestimmt der Rat nach jeder Knessetwahl": "decided by the council after every Knesset election",
 "bis": "until",
 "bis 4, folgen aus dem Chef": "up to 4, follow from the leader",
-"bis 4, nur Milieus, die zueinander neutral stehen": "up to 4, only milieus that are neutral to each other",
 "bis zur Wahl": "until the election",
 "bis {d}": "until {d}",
 "bisher": "so far",
@@ -1260,7 +1259,6 @@
 "grund_ziel_unbekannt": "This party is not suitable",
 "grund_ziel_ungueltig": "This target is not possible here",
 "grund_ziele_anzahl": "The number of target groups does not fit the party type",
-"grund_ziele_nicht_neutral": "These groups do not get along",
 "grund_ziele_ungueltig": "Please choose target groups",
 "grund_zu_viele_benannt": "A partner has more named ministries than places",
 "grund_zu_viele_ressorts": "Too many ministries are assigned",
@@ -1657,5 +1655,11 @@
 "Auf Hebräisch": "To Hebrew",
 "Neue Mitte": "New Centre",
 "Nicht im Wörterbuch, {w}": "Not in the dictionary, {w}",
-"Bitte zuerst einen Namen eintragen": "Please enter a name first"
+"Bitte zuerst einen Namen eintragen": "Please enter a name first",
+"bis 4, keine verfeindeten, mindestens zwei stehen neutral zueinander": "up to 4, none hostile, at least two neutral to each other",
+"grund_ziele_verfeindet": "These groups are hostile to each other",
+"grund_ziele_ohne_bruecke": "A bridge party needs at least two groups that are neutral to each other",
+"Milieu, deine Position passt": "group, your position fits",
+"Milieu, deine Position liegt daneben": "group, your position is outside",
+"Rechts steht, wie wichtig dem Milieu die Achse ist": "The right column shows how much the axis matters to the group"
 }

@@ -27,7 +27,7 @@ assert E["aenderungen"] == {}
 W = ED.neu("Widerspruch")
 for a in (("politiker", "Yair Lapid", "partei", "Likud"), ("milieus", "Drusen", "gewichte.S", 60), ("parteien", "Kulanu", "typ", "Brücke"), ("parteien", "Kulanu", "zielmilieus", ["Säkulares Zentrum", "Arabische Bürger"]), ("politiker", "Ofer Shelah", "name", "Boaz Nachmani"),
           ("milieus", "Russischsprachige", "kerninteressen", [["Zivilehe", 1]])): assert ED.aendern(W, *a)["ok"], a
-g = {x["grund"] for x in ED.pruefen(W)}; assert g == {"chef_fehlt", "summe_100", "milieus_nicht_neutral", "doppelt", "ohne_milieu"}, g
+g = {x["grund"] for x in ED.pruefen(W)}; assert g == {"chef_fehlt", "summe_100", "ziele_verfeindet", "doppelt", "ohne_milieu"}, g
 try: ED.starten(W, bauen); raise SystemExit("unspielbar und doch gestartet")
 except ED.SzenarioFehler as e: assert e.grund == "nicht_spielbar" and e.probleme and e.text("en")
 

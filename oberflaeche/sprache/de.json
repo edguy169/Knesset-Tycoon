@@ -954,7 +954,6 @@
 "bestimmt der Rat nach jeder Knessetwahl": "bestimmt der Rat nach jeder Knessetwahl",
 "bis": "bis",
 "bis 4, folgen aus dem Chef": "bis 4, folgen aus dem Chef",
-"bis 4, nur Milieus, die zueinander neutral stehen": "bis 4, nur Milieus, die zueinander neutral stehen",
 "bis zur Wahl": "bis zur Wahl",
 "bis {d}": "bis {d}",
 "bisher": "bisher",
@@ -1260,7 +1259,6 @@
 "grund_ziel_unbekannt": "Diese Partei kommt nicht in Frage",
 "grund_ziel_ungueltig": "Dieses Ziel geht hier nicht",
 "grund_ziele_anzahl": "Die Zahl der Zielmilieus passt nicht zum Parteityp",
-"grund_ziele_nicht_neutral": "Diese Milieus mögen einander nicht",
 "grund_ziele_ungueltig": "Bitte Zielmilieus wählen",
 "grund_zu_viele_benannt": "Ein Partner hat mehr benannte Ressorts als Plätze",
 "grund_zu_viele_ressorts": "Es sind zu viele Ressorts vergeben",
@@ -1657,5 +1655,11 @@
 "Auf Hebräisch": "Auf Hebräisch",
 "Neue Mitte": "Neue Mitte",
 "Nicht im Wörterbuch, {w}": "Nicht im Wörterbuch, {w}",
-"Bitte zuerst einen Namen eintragen": "Bitte zuerst einen Namen eintragen"
+"Bitte zuerst einen Namen eintragen": "Bitte zuerst einen Namen eintragen",
+"bis 4, keine verfeindeten, mindestens zwei stehen neutral zueinander": "bis 4, keine verfeindeten, mindestens zwei stehen neutral zueinander",
+"grund_ziele_verfeindet": "Diese Milieus sind verfeindet",
+"grund_ziele_ohne_bruecke": "Eine Brückenpartei braucht mindestens zwei Milieus, die neutral zueinander stehen",
+"Milieu, deine Position passt": "Milieu, deine Position passt",
+"Milieu, deine Position liegt daneben": "Milieu, deine Position liegt daneben",
+"Rechts steht, wie wichtig dem Milieu die Achse ist": "Rechts steht, wie wichtig dem Milieu die Achse ist"
 }

@@ -31,7 +31,8 @@ GRUENDE = {
     "zu_klein": ("Der Wert ist zu klein.", "The value is too low."), "zu_gross": ("Der Wert ist zu groß.", "The value is too high."), "auswahl": ("Dieser Wert steht nicht zur Auswahl.", "This value is not available."),
     "leer": ("Das Feld darf nicht leer sein.", "This field must not be empty."), "doppelt": ("Diesen Namen gibt es schon.", "This name is already taken."), "zu_lang": ("Der Name ist zu lang.", "The name is too long."),
     "keine_kernachse": ("Jede Partei braucht mindestens eine Kernachse.", "Every party needs at least one core axis."), "zu_viele_milieus": ("Dieser Parteityp hat weniger Zielmilieus.", "This type of party has fewer target groups."),
-    "milieus_nicht_neutral": ("Die Zielmilieus einer Brückenpartei müssen bei 0 zueinander stehen.", "The target groups of a bridge party must be neutral towards each other."),
+    "ziele_verfeindet": ("Die Zielmilieus einer Brückenpartei dürfen nicht verfeindet sein.", "The target groups of a bridge party must not be hostile to each other."),
+    "ziele_ohne_bruecke": ("Eine Brückenpartei braucht mindestens zwei Zielmilieus, die neutral zueinander stehen.", "A bridge party needs at least two target groups that are neutral towards each other."),
     "chef_fehlt": ("Der Chef muss zu seiner Partei gehören.", "The leader must belong to the party."), "partei_leer": ("Jede Partei braucht mindestens einen Politiker.", "Every party needs at least one politician."),
     "spanne": ("Von muss unter bis liegen.", "The lower end must be below the upper end."), "summe_100": ("Die Gewichte müssen zusammen 100 ergeben.", "The weights must add up to 100."),
     "summe_anteile": ("Die Wählergruppen müssen zusammen 100 % ergeben.", "The voter groups must add up to 100%."), "zu_viele_kerninteressen": ("Ein Milieu hat höchstens drei Kerninteressen.", "A group has at most three core interests."),
@@ -291,7 +292,10 @@ def pruefen(sz):
         if e["stufen"] != b0["parteien"][p]["stufen"] and 3 not in e["stufen"].values(): mel("parteien", p, "stufen", "keine_kernachse")
         if (e["typ"], e["zielmilieus"]) != (b0["parteien"][p]["typ"], b0["parteien"][p]["zielmilieus"]):
             if len(e["zielmilieus"]) > (2 if e["typ"] in ("Programm", "Klientel") else 4): mel("parteien", p, "zielmilieus", "zu_viele_milieus")
-            if e["typ"] == "Brücke" and any(b["beziehungen"]["milieus"][f"{x}|{y}"] != 0 for x in e["zielmilieus"] for y in e["zielmilieus"] if x != y): mel("parteien", p, "zielmilieus", "milieus_nicht_neutral")
+            if e["typ"] == "Brücke":
+                from .parteien import bruecke
+                w_ = bruecke(e["zielmilieus"], lambda x, y: b["beziehungen"]["milieus"][f"{x}|{y}"])
+                if w_: mel("parteien", p, "zielmilieus", w_)
         if not any(q["partei"] == p for q in b["politiker"].values()): mel("parteien", p, "", "partei_leer")
         elif e["chef"] and b["politiker"][e["chef"]]["partei"] != p: mel("parteien", p, "chef", "chef_fehlt")
     from . import anzeige as AZ

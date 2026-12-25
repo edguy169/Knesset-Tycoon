@@ -599,13 +599,20 @@ def haltungen_woche(s):
         if SP.ist(p) and p in _A().POS: haltung_festlegen(s, p, g, z)
 
 # ---- v338 (Lücke 42) Parteityp neu bestimmen (Doc Parteitypen, Reihenfolge beim Neubestimmen ohne Stufe 1 und 2) ----
+BRUECKE_STRENG = "bruecke_neu" in (__import__("os").environ.get("KT_AUS") or "").split(",")
+def bruecke(ziel, verh):
+    """428 (Entscheidung von Pascal vom 25. Dezember 2026). Was der Brückenpartei im Weg steht, None wenn die Milieus passen. Kein Paar darf verfeindet
+    sein, und mindestens ein Paar steht bei 0, sonst gibt es nichts zu überbrücken. Vorher mussten alle Paare bei 0 stehen, KT_AUS=bruecke_neu."""
+    v = [verh(a, b) or 0 for i, a in enumerate(ziel) for b in ziel[i + 1:]]
+    if any(x < 0 for x in v): return "ziele_verfeindet"
+    if 0 not in v or BRUECKE_STRENG and any(v): return "ziele_ohne_bruecke"
 def typ_neu(s, p, anlass=""):
-    """Stufe 3 Brücke, wenn die Zielmilieus bei 0 zueinander stehen, Stufe 4 Klientel, wenn die Partei Kerninteressen höher gewichtet
+    """Stufe 3 Brücke, wenn die Zielmilieus eine Brücke ergeben (bruecke), Stufe 4 Klientel, wenn die Partei Kerninteressen höher gewichtet
     als die Achsen, sonst Programm. Gemessen an den Milieus der Mitglieder (Ü: Zielmilieus)."""
     A = _A()
     ziel = A.ZIEL.get(p) or []
     alt = A.TYP.get(p)
-    if len(ziel) >= 2 and all(A.REL[a].get(b, 0) == 0 for i, a in enumerate(ziel) for b in ziel[i + 1:]): neu = "Brücke"
+    if bruecke(ziel, lambda a, b: A.REL[a].get(b, 0)) is None: neu = "Brücke"
     else:
         ki = sum(1 for g in A.KI_MIL if A.ki_eigen(p, g) and A.haltung(p, g) != 0)
         kern = sum(1 for a, v in A.ST.get(p, {}).items() if v == 3)

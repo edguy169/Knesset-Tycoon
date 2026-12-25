@@ -51,7 +51,8 @@ def pruefen(felder, vergeben=()):
     z = ziele_vorschlag(f)
     if any(m not in W.MIL for m in z) or len(set(z)) != len(z): return "ziele_ungueltig"
     if not 1 <= len(z) <= TYPEN[f["typ"]]: return "ziele_anzahl"
-    if f["typ"] == "Brücke" and (len(z) < 2 or any(A.REL[a].get(b, 0) != 0 for i, a in enumerate(z) for b in z[i + 1:])): return "ziele_nicht_neutral"
+    if f["typ"] == "Brücke":
+        from ..parteien import bruecke; return bruecke(z, lambda a, b: A.REL[a].get(b, 0))
     return None
 
 def _aufnehmen(s, name):
