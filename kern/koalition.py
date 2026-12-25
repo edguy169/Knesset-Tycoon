@@ -1228,9 +1228,10 @@ def nachverhandlung(s, erweitern=False, ohne=None):
     return True
 
 # 417 (Entscheidung von Pascal vom 24. Dezember 2026). Eine Alternativregierung ist auch möglich, wenn die Regierung ihre Mehrheit noch hat,
-# aber ein Partner auf Stufe 3 (Blockade) steht. Spieler dürfen das immer (kern/aktionen, Teil 1). Für Computerparteien hinter dem
-# Schalter KT_AN=misstrauen_stufe3, Standard aus, weil es die geeichte Rechnung ändert (Messung in uebergabe/bau/bericht_2_speichern.md)
-MISSTRAUEN_STUFE3 = "misstrauen_stufe3" in (os.environ.get("KT_AN") or "").split(",")
+# aber ein Partner auf Stufe 3 (Blockade) steht. Gilt für Spieler und
+# Computer gleich (Entscheidung von Pascal vom 25. Dezember 2026), aus mit KT_AUS=misstrauen_stufe3
+MISSTRAUEN_STUFE3 = "misstrauen_stufe3" not in (os.environ.get("KT_AUS") or "").split(",")
+NUR_OPP = "nur_opposition" not in (os.environ.get("KT_AUS") or "").split(",")
 def partner_blockiert(s):
     """Steht ein Partner der Koalition auf Stufe 3 (oder kurz vor dem Austritt auf 4)?"""
     return any(q in s.zufrieden and stufe(s.zufrieden[q], _V.CH[q]["typ"]) >= 3 for q in s.regierung["koalition"][1:])
@@ -1263,12 +1264,26 @@ def misstrauen(s, nur_opposition=False):
             other = [x for x in kalt if x != k][:1] or [f for f in kandidaten if f != k][:1]
             for o in other: V.KANDIDAT[o] = o
             V._MARKS = None; V._ANG.clear()
+            # 426 (Entscheidung von Pascal vom 25. Dezember 2026) der Oppositionsführer verhandelt allein, wie beim Spieler (alternativregierung).
+            # Vorher verhandelte der Ministerpräsident mit und meist zuerst, gelang ihm eine Koalition, galt der Versuch der Opposition als
+            # gescheitert, ohne dass sie verhandelt hatte
+            V.NUR[0] = k if NUR_OPP and k != alt[0] else None
             r = bilden(s.zufall.randrange(10**9), s)
+            # 98 gilt auch hier (dasselbe System wie in der Regierungsbildung), wer die neue Regierung gleich wieder sprengen würde, weil er
+            # Neuwahlen will, tritt nicht ein, höchstens 6 Wiederholungen
+            if NUR_OPP and k != alt[0]:
+                for _ in range(6):
+                    if not r["combo"]: break
+                    if not wuerde_sprengen(s, r): break
+                    V.NICHT.add(frozenset(tuple(r["combo"]) + tuple("~" + t for t in (r.get("tolerierer") or ())))); V._MARKS = None; V._ANG.clear(); V._MIN.clear()
+                    r = bilden(s.zufall.randrange(10**9), s)
+                else:
+                    if r["combo"] and wuerde_sprengen(s, r): r = {"combo": None}
             # v338 (Lücke 183) eine Alternativregierung braucht 61 Ja, also keine Tolerierer und mindestens 61 Sitze
             if r["combo"] and r["kopf"] == k and (k == alt[0] or (not r.get("tolerierer") and sum(sz.get(x, 0) for x in r["combo"]) >= 61)): break
             r = {"combo": None}
     finally:
-        V.KANDIDAT.clear(); V.KANDIDAT.update(kalt); V._MARKS = None; V._ANG.clear(); V.VERDECKT_FEST.clear()
+        V.NUR[0] = None; V.NICHT.clear(); V.KANDIDAT.clear(); V.KANDIDAT.update(kalt); V._MARKS = None; V._ANG.clear(); V.VERDECKT_FEST.clear()
     if not (vd and s.datum < vd[0] + datetime.timedelta(days=182)): s.verdeckt_regierung = (s.datum, dict(V.VERDECKT_NEU))
     if not r["combo"]:
         s.misstrauen_pause = s.datum + datetime.timedelta(days=182)
@@ -1325,7 +1340,7 @@ def alternativregierung(s, k, partner, angebot=None):
         r = bilden(s.zufall.randrange(10**9), s)
     finally: V.NUR[0] = V.WUNSCH[0] = None; V.KANDIDAT.clear(); V.KANDIDAT.update(kalt); V._MARKS = None; V._ANG.clear(); V.VERDECKT_FEST.clear()
     if not frisch: s.verdeckt_regierung = (s.datum, dict(V.VERDECKT_NEU))
-    if not r["combo"] or r["kopf"] != k or r.get("tolerierer") or sum(sz.get(x, 0) for x in r["combo"]) < 61:
+    if not r["combo"] or r["kopf"] != k or r.get("tolerierer") or sum(sz.get(x, 0) for x in r["combo"]) < 61 or wuerde_sprengen(s, r):   # 98
         s.misstrauen_pause = s.datum + datetime.timedelta(days=182); s.melde(f"Misstrauensvotum von {_V.HAUPT[k]} scheitert"); return False
     s.regierung = {"kopf": k, "koalition": r["combo"], "ressorts": r.get("halter"), "versuch": r["versuch"]}
     s.melde("Konstruktives Misstrauensvotum, Regierung " + "+".join(r["combo"])); start(s, r); s.regierung_seit = s.datum

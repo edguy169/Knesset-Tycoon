@@ -4678,3 +4678,19 @@ Regel und Werte bleiben gleich. Beispiel im Entwurf, Größe 525.000 bei Stufe 4
 
 Tab Bildschirme. Neue Zeilen. „Lage des Landes | Wachstum, Arbeitslosigkeit, Inflation, Defizit, Staatsschulden, Leitzins mit Verlauf seit Spielstart, Ausgaben, Einnahmen, Bonität, Bedrohung je Einheit als Farbe, Anteile der Milieus, je Region Wohnpreis und Sicherheitslage als Farbe.“ „Kalender | alle festen Termine nach Jahren mit Verweis auf den Bildschirm, dazu die eigenen Bauten und Umfragen mit Ende. Filter nach Art.“ „Wahlkampf einer gemeinsamen Liste | wie Wahlkampf, dazu je Buchung der Anteil jeder Partei, die Konten der Partner und wer plant.“ „Wahlkampf in den Städten | ab 14 Wochen vor der Kommunalwahl, Stadt statt Region, Preis nach Anteil der Wahlberechtigten.“ Parteizentrale, anfügen „Hat die Partei einen Rat, steht dort, was er bestimmt, und der Knopf Rat ablegen.“ Milieus, anfügen „die Flügel mit ihrem Anteil.“
 Jede Partei bekommt ein eigenes, einfaches Logo in ihrer Farbe, jedes Ressort ein Zeichen. Alle sind selbst gezeichnet und keinem echten Logo nachgemacht (uebergabe/bildschirme/generator/logos.py auf main).
+
+## 425 Monatsgeld nur für Sitze in der Knesset (Entscheidung von Pascal vom 25. Dezember 2026)
+
+Tabelle Parteienfinanzierung, Zeile Wahlkampfgeld nach der Wahl, suchen „genauso, Monatsgeld pro Sitz, auch für Stadträte“, ersetzen „genauso, Monatsgeld pro Sitz in der Knesset. Sitze in Stadträten bringen kein Monatsgeld, nur das Wahlkampfgeld nach der Kommunalwahl“.
+
+Zeile laufende Ausgaben, suchen „1,6 mal das Monatsgeld des Jahres aus Knesset und Stadträten“, ersetzen „1,6 mal das Monatsgeld des Jahres“.
+
+Code in kern/finanzen.py, alt mit KT_AN=ratsgeld nur zum Vergleichen.
+
+## 426 Misstrauensvotum des Computers (Entscheidung von Pascal vom 25. Dezember 2026)
+
+Kein neuer Doc-Text, der Code folgt jetzt der Zeile Alternativregierung mit 417. Zwei Fehler. Der Computer durfte es nur ohne Mehrheit der Regierung versuchen, jetzt auch, wenn ein Partner auf Stufe 3 steht. Und der Ministerpräsident verhandelte bei jedem Versuch der Opposition mit, meist zuerst. Fand er eine Koalition, galt der Versuch als gescheitert, ohne dass der Oppositionsführer verhandelt hatte. Jetzt verhandelt der Oppositionsführer allein, wie beim Spieler. Das gilt auch bei Regierungen ohne Mehrheit.
+
+Dazu gilt die Regel aus 98 (wer die Regierung gleich wieder sprengen würde, weil er Neuwahlen will, tritt nicht ein) jetzt auch beim Misstrauensvotum, für Computer und Spieler. Ohne sie holte die Opposition in einem Testlauf dieselbe Partei, die gerade für Neuwahlen gegangen war, und das Land hatte 2025 vier Ministerpräsidenten in acht Wochen.
+
+Code in kern/koalition.py, Test tests/test_sturz.py, aus mit KT_AUS=misstrauen_stufe3 und KT_AUS=nur_opposition.

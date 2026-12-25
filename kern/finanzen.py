@@ -166,8 +166,8 @@ def woche(s):
             _zugang(f, p, BUERO[f["buero"]][2] * an / 1e5 * max(0.0, 1 - n / max(ober, 1)), "buero")
         if monat:
             f["konto"] += 0.06 * s.fin_einheit * (sitze.get(p, 0) + 1) if sitze.get(p, 0) > 0 else 0.0
-            # v338 (Lücke 84) Monatsgeld auch für Stadträte, kommunale Einheit 56 Schekel je Wahlberechtigtem durch die Größe des Rats (S)
-            f["konto"] += _ratsgeld(s, p)   # v338 (Lücke 84) Monatsgeld auch für Stadträte
+            # 425 Monatsgeld gibt es nur für Sitze in der Knesset, Stadträte bringen nur das Wahlkampfgeld nach der Kommunalwahl
+            if RATSGELD: f["konto"] += _ratsgeld(s, p)
             j_ = s.datum.year; mj = f.get("monatsgeld_jahr", (j_, 0.0))
             f["monatsgeld_jahr"] = (j_, (mj[1] if mj[0] == j_ else 0.0) + _monatsgeld(s, p))
             # Rücklage zur Hälfte des Kreditzinses, monatlich gutgeschrieben
@@ -331,6 +331,9 @@ def kommunal_wahlgeld(s, r, alt, neu):
         a = alt.get(p, 0)
         _konto(p, s)["konto"] += ((a + nn) / 2 + 1 if a else nn + 1) * einheit
 
+# 425 (Entscheidung von Pascal vom 25. Dezember 2026) kein Monatsgeld für Stadträte. Alt mit KT_AN=ratsgeld, nur zum Vergleichen
+import os as _os
+RATSGELD = "ratsgeld" in (_os.environ.get("KT_AN") or "").split(",")
 def _ratsgeld(s, p):
     """Monatsgeld für Stadträte, 6 % der kommunalen Einheit je Sitz. Die kommunale Einheit ist das Geld der Gemeinde (56 Schekel je
     Wahlberechtigtem, mit der Inflation) durch 120, ein Ratssitz zählt wie 120 durch die Größe des Rats Einheiten (Ü)."""
@@ -344,11 +347,11 @@ def _ratsgeld(s, p):
 
 def _monatsgeld(s, p):
     sitze = partei_sitze(s).get(p, 0)
-    return (0.06 * s.fin_einheit * (sitze + 1) if sitze else 0.0) + _ratsgeld(s, p)
+    return (0.06 * s.fin_einheit * (sitze + 1) if sitze else 0.0) + (_ratsgeld(s, p) if RATSGELD else 0.0)
 
 def ausgabengrenze_ok(s, p, kosten, unterhalt_neu=0.0, buchen=True):
-    """v338 (Lücken 84, 131, Doc Finanzfenster) laufende Ausgaben je Kalenderjahr höchstens 1,6 mal das Monatsgeld des Jahres aus
-    Knesset und Stadträten. Gerechnet werden die Ausgaben bisher plus Baupreis plus Unterhalt nach dem Bau für die restlichen Wochen,
+    """v338 (Lücken 84, 131, Doc Finanzfenster) laufende Ausgaben je Kalenderjahr höchstens 1,6 mal das Monatsgeld des Jahres.
+    Gerechnet werden die Ausgaben bisher plus Baupreis plus Unterhalt nach dem Bau für die restlichen Wochen,
     gegen 1,6 mal (Monatsgeld bisher plus jetziges Monatsgeld mal restliche Monate). Parteien ohne Monatsgeld haben die Grenze nicht,
     sie bremst nur ihr Konto."""
     f = s.fin.get(p)
