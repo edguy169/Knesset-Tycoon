@@ -183,7 +183,7 @@ class Bruecke:
         """Eigene Szenarien aus dem Editor, das Szenario 2015 steht fest im Menü"""
         from . import verbindung as VB
         if VB.EDITOR is None: return []
-        return [{"datei": os.path.basename(x["pfad"]), "name": x["name"]} for x in VB.EDITOR.liste(ordner()) if x["pfad"] and not x["fehler"]]
+        return [{"datei": os.path.basename(x["pfad"]), "name": x["name"], "parteien": VB.EDITOR.lesen(x["pfad"])["aenderungen"].get("parteien") or {}} for x in VB.EDITOR.liste(ordner()) if x["pfad"] and not x["fehler"]]
     def szenario_sichern(self, daten, name=""):
         from . import verbindung as VB
         if VB.EDITOR is None: return {"ok": False, "grund": "noch_nicht_gebaut"}

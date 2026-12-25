@@ -1648,5 +1648,9 @@
 "mitglied_enttaeuschung": "disappointment",
 "mitglied_werbung": "campaign",
 "mitglied_zusammenschluss": "merger",
-"keine angenommen": "none accepted"
+"keine angenommen": "none accepted",
+"links": "left",
+"Mitte links": "centre-left",
+"Mitte rechts": "centre-right",
+"rechts": "right"
 }

@@ -90,7 +90,7 @@ def optionen(b, p): return {"spiel": b is not None, "optionen": (b.partie.option
 @sicht("Spielstart")
 def spielstart(b, p):
     ch = chefs(); D = A.D
-    return {"parteien": [{"partei": x, "typ": D["TYP"].get(x, "Programm"), "chef": ch.get(x)} for x in START_P], "echt": VB.API_ECHT, **fest(b, spr(b, p))}
+    return {"parteien": [{"partei": x, "typ": D["TYP"].get(x, "Programm"), "chef": ch.get(x), "pos": {a: round(v) for a, v in D["POS"][x].items()}, "ziel": list(D["ZIEL"].get(x) or [])} for x in START_P], "echt": VB.API_ECHT, **fest(b, spr(b, p))}
 @sicht("Gruendung", "Aussehen")
 def gruendung(b, p): return {"milieus": LD.MIL, "regionen": list(W.M.D["regionen"]), "rel": {m: {n: A.D["REL"][m][n] for n in LD.MIL if n in A.D["REL"][m]} for m in LD.MIL}, "echt": VB.API_ECHT, **fest(b, spr(b, p))}
 @sicht("Speichern")
