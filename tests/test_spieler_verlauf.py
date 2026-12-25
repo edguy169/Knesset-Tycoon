@@ -38,5 +38,9 @@ def test_zuschauer():
     for _ in range(n): spiel.woche(s)
     erg.append((list(s.chronik), dict(s.sitze), s.zufall.random())); assert erg[0] == erg[1] == erg[2]
 
+def teardown_module():
+    from kern import api, spieler
+    api.frisch(); spieler.MENSCHEN.clear()
+
 if __name__ == "__main__":
     for k in (sys.argv[1:] or [k[5:] for k in list(globals()) if k.startswith("test_")]): print("==", k, flush=True); globals()["test_" + k]()

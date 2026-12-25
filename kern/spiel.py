@@ -34,6 +34,7 @@ def neues_spiel(startwert=0):
     """Szenario 2015, Start Anfang Januar, Knessetwahl am 17. März (Szenario 2015)."""
     import kern.modell as _MMk; _MMk.KI_HALTUNG = _ki_haltung
     KI_STIMMEN.clear()
+    from . import spieler as _SPn; _SPn.MENSCHEN.clear(); _SPn.lauf_aus()   # Spieler setzt erst api.Partie
     from . import reset; reset.zuruecksetzen()
     s = Spielstand(datum=datetime.date(2015, 1, 5), startwert=startwert); _S_AKT[0] = s
     s.termine["knesset"] = datetime.date(2015, 3, 17)

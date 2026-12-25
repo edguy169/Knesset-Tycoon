@@ -1553,7 +1553,7 @@ def woche(s, neuwahl):
             elif _V.BW.get((x, kopf_), 0.0) < 30 or anreiz.get(x, 0) > 10: nein_s += n
         for x, a_ in stimme_.items():
             alt_ja = x in s.regierung["koalition"]; alt_nein = not alt_ja and x not in tol and _V.BW.get((x, kopf_), 0.0) < 30
-            ja += sz[x] * ((a_ == "dafuer") - alt_ja); nein_s += sz[x] * ((a_ == "dagegen") - alt_nein)
+            ja += sz[x] * (int(a_ == "dafuer") - int(alt_ja)); nein_s += sz[x] * (int(a_ == "dagegen") - int(alt_nein))
         nein = [f"{x} (Stufe {stufe(s.zufrieden.get(x, 60.0), _V.CH[x]['typ'])}, Anreiz {anreiz.get(x, 0):.0f})" for x in s.regierung["koalition"][1:]
                 if not (stufe(s.zufrieden.get(x, 60.0), _V.CH[x]["typ"]) < 3 and anreiz.get(x, 0) <= 10)]
         s.melde(f"jährliche Bestätigung {ja} dafür" + (", dagegen " + ", ".join(nein) if nein else ""))
