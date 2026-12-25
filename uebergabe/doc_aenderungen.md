@@ -4714,3 +4714,11 @@ Gilt für Spieler, Computer und Editor gleich. Grund, vorher waren gerade die Mi
 ## 429 Milieus an den Achsen im Bildschirm Gründung (Wunsch von Pascal vom 25. Dezember 2026)
 
 Bildschirm Gründung, anfügen „Unter jeder Achse steht für jedes gewählte Milieu seine Spanne, ob die eigene Position darin liegt, und ob die Achse für das Milieu Kern-, Neben- oder Randachse ist.“
+
+## 430 Name und Aussehen der eigenen Figur (Wunsch von Pascal vom 25. Dezember 2026)
+
+Bildschirm Gründung, anfügen „Der Name der Chefin oder des Chefs lässt sich würfeln, er passt zu Milieu und Geschlecht und kommt aus denselben Listen wie die neuen Politiker im Spiel.“
+
+Bildschirm Aussehen, anfügen „Krawatte (ohne oder eine von neun Farben) und Farbe der Kopfbedeckung sind einstellbar. Der Hut mit Schläfenlocken bleibt schwarz.“
+
+Vorschlag, noch nicht bestätigt, für ultraorthodoxe Frauen gelten die Vornamen der Traditionellen, weil die Liste der Ultraorthodoxen keine Frauennamen hat. Code oberflaeche/namen.py (person_wuerfeln), Test tests/test_oberflaeche_namen.py.

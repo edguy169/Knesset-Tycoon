@@ -183,6 +183,10 @@ class Bruecke:
         """Hebräischer Name für eine neue Partei, keiner der schon im Spiel steht"""
         from . import hebraeisch as HE, namen as N
         r = HE.wuerfeln(N.PARTEI.values()); return {"ok": True, "name": r["name"], "bedeutung": r["bedeutung"][self._e["sprache"]]}
+    def person_wuerfeln(self, milieu, frau, belegt=()):
+        """Name für die eigene Figur aus denselben Listen wie neue Politiker im Spiel, nach Milieu und Geschlecht"""
+        from . import namen as N
+        return {"ok": True, "name": N.person_wuerfeln(str(milieu), bool(frau), belegt)}
     def name_uebersetzen(self, text):
         from . import hebraeisch as HE
         return HE.uebersetzen(str(text)[:60])

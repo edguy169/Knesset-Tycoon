@@ -1,6 +1,6 @@
 """Namen für die Anzeige. Nimmt kern/anzeige.py (Teil 2), solange das fehlt eine einfache eigene Ersetzung.
 Nichts hier schreibt in den Spielstand oder zieht Zufall aus s.zufall."""
-import hashlib, random, re
+import hashlib, json, os, random, re
 try: from kern import anzeige as _AZ
 except ImportError: _AZ = None
 
@@ -71,6 +71,30 @@ def _erfunden(name):
     vor = ["Sami", "Khalil", "Nabil", "Rami", "Faris", "Ziad"] if arab else ["Uri", "Gal", "Noam", "Eyal", "Tomer", "Shlomo", "Amir", "Doron", "Nir", "Alon"]
     nach = ["Haddad", "Mansour", "Khoury", "Zreik", "Nasser", "Sharif"] if arab else ["Mizrahi", "Peled", "Harel", "Biton", "Azoulai", "Shamir", "Regev", "Golan", "Dayan", "Oren", "Malka", "Segal"]
     return r.choice(vor) + " " + r.choice(nach)
+
+def person_wuerfeln(milieu, frau, belegt=(), rnd=None):
+    """Freier Name aus den Listen der Milieus, nie der einer echten Person oder einer Figur vom Start. Die Ultraorthodoxen haben keine Frauennamen, dort gelten die der Traditionellen"""
+    r = rnd or random.SystemRandom(); L = _AZ.N["personennamen"]; pool = L.get(milieu) or L["Säkulares Zentrum"]; vor = pool["f" if frau else "m"] or L["Traditionelle"]["f"]
+    weg = {str(x).lower() for x in belegt} | _start_namen()
+    while True:
+        n = r.choice(vor) + " " + r.choice(pool["nach"])
+        if n.lower() not in weg: return n
+_START_NAMEN = None
+def _start_namen():
+    global _START_NAMEN
+    if _START_NAMEN is None:
+        x = set(_AZ.PERSONEN) | set(_AZ.PERSONEN.values()) | set(_AZ._ECHT_PERSONEN)
+        def geh(y):
+            if isinstance(y, dict):
+                if isinstance(y.get("name"), str): x.add(y["name"])
+                for z in y.values(): geh(z)
+            elif isinstance(y, list):
+                for z in y: geh(z)
+        o = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "daten")
+        for d in ("politiker_2015.json", "personen2015.json", "amtsinhaber_start.json"):
+            with open(os.path.join(o, d), encoding="utf-8") as f: geh(json.load(f))
+        _START_NAMEN = {n.lower() for n in x}
+    return _START_NAMEN
 
 def region(name, sprache="de"):
     if _AZ:

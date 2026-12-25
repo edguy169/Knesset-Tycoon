@@ -3,6 +3,8 @@
 const HAUT = ['#F2CDB0', '#E8B995', '#D9A47C', '#C68B62', '#9A6540'];
 const HAAR = ['#2B211B', '#4A3222', '#6B4A2F', '#B07A3C', '#D9B36A', '#9B4A2A', '#8B8F99', '#C9CCD3'];
 const KLEID = ['#1F2A40', '#15171E', '#5B6270', '#4A4038', '#7A2E3A', '#2F5D62', '#D9D2C5'];
+const SCHLIPS = ['#7A2E3A', '#B3261E', '#1F3A68', '#2E7DC1', '#2F5D4A', '#5A3E66', '#C58B1B', '#3D4A5C', '#15171E'];
+const TUCH = ['#7A2E3A', '#2B3A67', '#3C5A8A', '#2F6F6A', '#6A4C93', '#B5651D', '#6B4A2F', '#15171E', '#F1EDE4'];
 function bild(a, gr = 36, name = '') {
   a = {haut: HAUT[1], haar: HAAR[1], kleid: '#1F2A40', hemd: '#FFFFFF', schlips: '#7A2E3A', schnitt: 'blazer', breite: 20, frisur: 0, mund: 62, kopf: '', bart: '', ...(a || {})};
   const {haut, haar, kleid: kl, breite: b, frau} = a; if (a.kopf === 'gebunden') a.frisur = 2;
