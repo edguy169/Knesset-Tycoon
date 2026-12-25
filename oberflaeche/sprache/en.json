@@ -1652,5 +1652,10 @@
 "links": "left",
 "Mitte links": "centre-left",
 "Mitte rechts": "centre-right",
-"rechts": "right"
+"rechts": "right",
+"Name würfeln": "Roll a name",
+"Auf Hebräisch": "To Hebrew",
+"Neue Mitte": "New Centre",
+"Nicht im Wörterbuch, {w}": "Not in the dictionary, {w}",
+"Bitte zuerst einen Namen eintragen": "Please enter a name first"
 }

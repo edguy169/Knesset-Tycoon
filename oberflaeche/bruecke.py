@@ -179,6 +179,13 @@ class Bruecke:
         os.remove(p); return {"ok": True}
     # ---- Anzeige, die nichts am Spiel ändert
     def staat_setzen(self, name, flagge): self._p.optionen["staat"] = {"name": str(name)[:60], "flagge": int(flagge)}; return {"ok": True}
+    def name_wuerfeln(self):
+        """Hebräischer Name für eine neue Partei, keiner der schon im Spiel steht"""
+        from . import hebraeisch as HE, namen as N
+        r = HE.wuerfeln(N.PARTEI.values()); return {"ok": True, "name": r["name"], "bedeutung": r["bedeutung"][self._e["sprache"]]}
+    def name_uebersetzen(self, text):
+        from . import hebraeisch as HE
+        return HE.uebersetzen(str(text)[:60])
     def szenarien(self):
         """Eigene Szenarien aus dem Editor, das Szenario 2015 steht fest im Menü"""
         from . import verbindung as VB

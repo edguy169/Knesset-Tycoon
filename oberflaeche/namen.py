@@ -118,6 +118,13 @@ def aussehen_aus(name, p=None, partie=None):
     elif m == "Nationalreligiöse": a["kopf"] = {"kompromisslos": "gebunden", "prinzipientreu": "band"}.get(p.get("anteil"), "")
     elif m == "Arabische Bürger" and frau and p.get("partei") == "Ra'am": a["kopf"] = "tuch"
     if a["kopf"] in ("gebunden", "band"): a["tuch"] = r.choice(["#7A2E3A", "#3C5A8A", "#6A4C93", "#2F6F6A", "#B5651D"])
-    a["kleid"] = "#1A1D26" if haredi else farbe(p["partei"], partie) if p.get("partei") else "#5A6680"
+    # Kleidung wie im Alltag statt in der Parteifarbe, die Partei zeigt das Logo daneben
+    if frau:
+        a["kleid"] = r.choice(["#1F2A40", "#23262F", "#5B6270", "#7A2E3A", "#2F5D62", "#4B3F63", "#8C6A54", "#D9D2C5"]); a["hemd"] = r.choice(["#FFFFFF", "#F1E9DC", "#D7E3F1", "#23262F"]); a["schnitt"] = r.choice(["blazer", "blazer", "bluse"])
+        if a["kopf"] == "tuch": a["tuch"] = r.choice(["#3E5C76", "#6B4E71", "#7D8597", "#8A5A44", "#2F5D62", "#E4DCCF"])
+    else:
+        a["kleid"] = "#15171E" if haredi else r.choice(["#1F2A40", "#1F2A40", "#23262F", "#3A4150", "#5B6270", "#4A4038"]); a["hemd"] = "#FFFFFF" if haredi else r.choice(["#FFFFFF", "#FFFFFF", "#D7E3F1"])
+        a["schlips"] = r.choice(["#7A2E3A", "#1F3A68", "#3D4A5C", "#5A3E66", "#2F5D4A"])
+        if a["kopf"] == "kippa": a["tuch"] = r.choice(["#2B3A67", "#6B4A2F", "#3D4A5C", "#2F5D4A", "#F1EDE4"])
     return a
 FRAU = {"Orit","Yifat","Chana","Moriya","Hodaya","Emuna","Naama","Tzofia","Shlomit","Elisheva","Ayala","Racheli","Hallel","Samah","Rania","Aida","Gila","Yardena","Talia","Avital","Merav","Shira","Malka","Ortal","Zehavit","Tali","Sivan","Maya","Tehila","Hiba","Dana","Ronit","Noa","Hila","Hagit","Shelly","Michal"}

@@ -2,15 +2,19 @@
 'use strict';
 const HAUT = ['#F2CDB0', '#E8B995', '#D9A47C', '#C68B62', '#9A6540'];
 const HAAR = ['#2B211B', '#4A3222', '#6B4A2F', '#B07A3C', '#D9B36A', '#9B4A2A', '#8B8F99', '#C9CCD3'];
-const KLEID = ['#0099CC', '#1A1D26', '#5A6680', '#0038B8', '#7A2E3A', '#2A6B3F'];
+const KLEID = ['#1F2A40', '#15171E', '#5B6270', '#4A4038', '#7A2E3A', '#2F5D62', '#D9D2C5'];
 function bild(a, gr = 36, name = '') {
-  a = {haut: HAUT[1], haar: HAAR[1], kleid: '#5A6680', breite: 20, frisur: 0, mund: 62, kopf: '', bart: '', ...(a || {})};
+  a = {haut: HAUT[1], haar: HAAR[1], kleid: '#1F2A40', hemd: '#FFFFFF', schlips: '#7A2E3A', schnitt: 'blazer', breite: 20, frisur: 0, mund: 62, kopf: '', bart: '', ...(a || {})};
   const {haut, haar, kleid: kl, breite: b, frau} = a; if (a.kopf === 'gebunden') a.frisur = 2;
   let s = `<svg width="${gr}" height="${gr}" viewBox="0 0 100 100" role="img" aria-label="§Porträt {n}|n=${esc(name)}§" style="border-radius:50%;background:#DCE6F7;flex:none;vertical-align:middle">`;
   if (frau && a.frisur < 2 && a.kopf !== 'tuch') { const l = [62, 82][a.frisur]; s += `<path d="M24 46 Q24 14 50 14 Q76 14 76 46 L78 ${l} Q50 ${l + 8} 22 ${l} Z" fill="${haar}"/>`; }
   if (frau && a.frisur === 2 && !['gebunden', 'tuch'].includes(a.kopf)) s += `<circle cx="50" cy="13" r="9" fill="${haar}"/>`;
-  s += `<path d="M12 104 Q14 74 40 71 L60 71 Q86 74 88 104 Z" fill="${kl}"/><path d="M42 58 H58 V73 Q50 82 42 73 Z" fill="${haut}"/>`;
-  if (!frau) s += '<path d="M40 71 L50 86 L60 71 L64 74 L50 98 L36 74 Z" fill="#fff"/>' + (a.krawatte ? '<path d="M47 84 H53 L55 104 H45 Z" fill="#0B1B3F"/>' : '');
+  const rand = 'stroke="#0B1B3F" stroke-opacity=".18" stroke-width="1"', kragen = (h, tief) => `<path d="M39 71 L50 ${tief + 1} L61 71 Z" fill="${haut}"/><path d="M39 71 L50 ${tief} L61 71 L64 73 L50 104 L36 73 Z" fill="${h}"/>`;
+  s += `<path d="M10 104 Q12 78 39 71 L61 71 Q88 78 90 104 Z" fill="${kl}"/>`;
+  if (!frau || a.schnitt !== 'bluse') s += kragen(a.hemd, frau ? 85 : 86);   // Hemd oder Bluse unter Sakko und Blazer
+  s += `<path d="M42 58 H58 V73 Q50 ${frau ? 88 : 80} 42 73 Z" fill="${haut}"/><path d="M42 62 Q50 72 58 62 V66 Q50 76 42 66 Z" fill="#0B1B3F" fill-opacity=".1"/>`;
+  if (!frau) s += `<path d="M42 69 L50 79 L43 86 L37 73 Z M58 69 L50 79 L57 86 L63 73 Z" fill="${a.hemd}" ${rand}/>` + (a.krawatte ? `<path d="M47 79 H53 L52 84 H48 Z M48 84 H52 L55 104 H45 Z" fill="${a.schlips}"/>` : '');
+  if (!frau || a.schnitt !== 'bluse') s += `<path d="M37 72 L30 82 L36 86 L33 90 L46 104 H50 Z M63 72 L70 82 L64 86 L67 90 L54 104 H50 Z" fill="${kl}"/><path d="M37 72 L30 82 L36 86 L33 90 L46 104 H50 Z M63 72 L70 82 L64 86 L67 90 L54 104 H50 Z" fill="#fff" fill-opacity=".1" ${rand}/>`;
   s += `<ellipse cx="50" cy="43" rx="${b}" ry="24" fill="${haut}"/>`;
   if (!frau || a.frisur === 2) s += `<ellipse cx="${50 - b}" cy="45" rx="3.5" ry="5" fill="${haut}"/><ellipse cx="${50 + b}" cy="45" rx="3.5" ry="5" fill="${haut}"/>`;
   if (a.bart === 'lang') s += `<path d="M${50 - b} 43 Q${49 - b} 76 50 91 Q${51 + b} 76 ${50 + b} 43 Q${44 + b} 56 50 54 Q${56 - b} 56 ${50 - b} 43 Z" fill="${haar}"/>`;
@@ -23,12 +27,12 @@ function bild(a, gr = 36, name = '') {
   s += `<circle cx="42" cy="43" r="2.2" fill="#22262F"/><circle cx="58" cy="43" r="2.2" fill="#22262F"/><path d="M37 37.5 Q42 35 46 37.5 M54 37.5 Q58 35 63 37.5" stroke="${haar}" stroke-width="2" fill="none"/><path d="M50 45 L48.5 51 H51" stroke="#0B1B3F" stroke-opacity=".35" stroke-width="1.5" fill="none"/>`;
   s += `<path d="M43 58 Q50 ${a.mund} 57 58" stroke="${frau ? '#A8413F' : '#8A4B3E'}" stroke-width="2.4" stroke-linecap="round" fill="none"/>`;
   if (a.brille) s += '<g fill="none" stroke="#22262F" stroke-width="1.6"><circle cx="42" cy="43" r="6.5"/><circle cx="58" cy="43" r="6.5"/><path d="M48.5 43 H51.5"/></g>';
-  if (a.kopf === 'hut') s += `<path d="M${51 - b} 34 Q${46 - b} 44 ${50 - b} 52 Q${46 - b} 58 ${49 - b} 64 M${49 + b} 34 Q${54 + b} 44 ${50 + b} 52 Q${54 + b} 58 ${51 + b} 64" stroke="${haar}" stroke-width="2.6" fill="none" stroke-linecap="round"/><ellipse cx="50" cy="29" rx="33" ry="5.5" fill="#12141B"/><path d="M31 28 Q30 7 40 7 Q50 10 60 7 Q70 7 69 28 Z" fill="#1A1D26"/><path d="M31 23 Q50 28 69 23 L69 28 Q50 32 31 28 Z" fill="#2F3442"/>`;
-  if (a.kopf === 'kippa') s += `<path d="M34 21 Q50 6 66 21 Q50 27 34 21 Z" fill="${kl}"/><path d="M37 20.5 Q50 25 63 20.5" stroke="#fff" stroke-width="1.5" stroke-dasharray="2 2" fill="none"/>`;
   const t_ = a.tuch || '#7A2E3A';
+  if (a.kopf === 'hut') s += `<path d="M${51 - b} 34 Q${46 - b} 44 ${50 - b} 52 Q${46 - b} 58 ${49 - b} 64 M${49 + b} 34 Q${54 + b} 44 ${50 + b} 52 Q${54 + b} 58 ${51 + b} 64" stroke="${haar}" stroke-width="2.6" fill="none" stroke-linecap="round"/><ellipse cx="50" cy="29" rx="33" ry="5.5" fill="#12141B"/><path d="M31 28 Q30 7 40 7 Q50 10 60 7 Q70 7 69 28 Z" fill="#1A1D26"/><path d="M31 23 Q50 28 69 23 L69 28 Q50 32 31 28 Z" fill="#2F3442"/>`;
+  if (a.kopf === 'kippa') s += `<path d="M34 21 Q50 6 66 21 Q50 27 34 21 Z" fill="${t_}"/><path d="M37 20.5 Q50 25 63 20.5" stroke="${t_ === '#F1EDE4' ? '#2B3A67' : '#fff'}" stroke-width="1.5" stroke-dasharray="2 2" fill="none"/>`;
   if (a.kopf === 'band') s += `<path d="M28 34 Q29 21 50 20 Q71 21 72 34 Q62 26 50 26 Q38 26 28 34 Z" fill="${t_}"/><path d="M31 29 Q50 19 69 29" stroke="#fff" stroke-opacity=".5" stroke-width="1.4" fill="none"/>`;
   if (a.kopf === 'gebunden') s += `<path d="M73 30 Q84 38 80 56 Q86 66 79 78 Q74 66 75 56 Q70 44 70 34 Z" fill="${t_}"/><path d="M27 38 Q22 8 50 6 Q78 8 73 38 Q64 25 50 25 Q36 25 27 38 Z" fill="${t_}"/><path d="M27 32 Q38 12 66 12 M28 36 Q42 18 73 24 M34 16 Q56 12 73 34" stroke="#fff" stroke-opacity=".45" stroke-width="1.6" fill="none"/><circle cx="74" cy="32" r="5" fill="${t_}" stroke="#0B1B3F" stroke-opacity=".25"/>`;
-  if (a.kopf === 'tuch') s += `<path fill-rule="evenodd" d="M50 10 Q78 10 77 46 Q78 76 64 82 Q50 88 36 82 Q22 76 23 46 Q22 10 50 10 Z M50 25 Q33 26 33 44 Q33 65 50 66 Q67 65 67 44 Q67 26 50 25 Z" fill="${kl}" stroke="#0B1B3F" stroke-opacity=".15"/>`;
+  if (a.kopf === 'tuch') s += `<path fill-rule="evenodd" d="M50 10 Q78 10 77 46 Q78 76 64 82 Q50 88 36 82 Q22 76 23 46 Q22 10 50 10 Z M50 25 Q33 26 33 44 Q33 65 50 66 Q67 65 67 44 Q67 26 50 25 Z" fill="${t_}" stroke="#0B1B3F" stroke-opacity=".15"/>`;
   return s + '</svg>';
 }
 const ST_ = 'fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"';

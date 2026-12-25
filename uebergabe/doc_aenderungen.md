@@ -4694,3 +4694,11 @@ Kein neuer Doc-Text, der Code folgt jetzt der Zeile Alternativregierung mit 417.
 Dazu gilt die Regel aus 98 (wer die Regierung gleich wieder sprengen würde, weil er Neuwahlen will, tritt nicht ein) jetzt auch beim Misstrauensvotum, für Computer und Spieler. Ohne sie holte die Opposition in einem Testlauf dieselbe Partei, die gerade für Neuwahlen gegangen war, und das Land hatte 2025 vier Ministerpräsidenten in acht Wochen.
 
 Code in kern/koalition.py, Test tests/test_sturz.py, aus mit KT_AUS=misstrauen_stufe3 und KT_AUS=nur_opposition.
+
+## 427 Spielstart und Gründung (Wünsche von Pascal vom 25. Dezember 2026)
+
+Tab Bildschirme, Bildschirm zum Spielstart, anfügen „Jede Partei zeigt ihre Einordnung (links, Mitte links, Mitte, Mitte rechts, rechts nach der Achse Sicherheit, dazu säkular oder religiös, wenn sie dort bei höchstens −40 oder mindestens 40 steht) und ihre Zielmilieus. Für die gewählte Partei stehen alle 5 Achsen daneben.“ Die Grenzen (±15, 40 und −50) sind nur Anzeige (S).
+
+Bildschirm Gründung, anfügen „Name würfeln und Auf Hebräisch, der Übersetzer arbeitet mit einem Wörterbuch ohne Internet. Fehlt ein Wort, sagt er welches.“
+
+421 ergänzen, Politiker tragen normale Kleidung statt der Parteifarbe.
