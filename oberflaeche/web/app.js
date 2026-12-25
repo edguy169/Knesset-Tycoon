@@ -130,7 +130,7 @@ const STERN = (g, f, b) => `<svg width="${g}" height="${g}" viewBox="0 0 26 26" 
 function oben(k) {
   const zug = k.spieler_zahl > 1 ? `<span class="chip c-gelb">§Spieler {a} von {b} am Zug|a=${k.am_zug + 1}|b=${k.spieler_zahl}§</span>` : k.zuschauer ? '<span class="chip c-gelb">§Zuschauer§</span>' : '';
   const wahlt = k.wahl ? (k.wahl_wochen === 0 ? `${dat(k.wahl)}, §diese Woche§` : k.wahl_wochen <= 20 ? `${dat(k.wahl)}, §in {n} Wochen|n=${k.wahl_wochen}§` : `§regulär {d}|d=${dat(k.wahl.slice(0, 7))}§`) : '§noch kein Termin§';
-  return `<header class="top"><div class="brand">${STERN(26, '#fff', 2)}Knesset-Tycoon</div><div class="meta"><div><b>§Datum§</b>${dat(k.datum, true, true)}, §Woche {n}|n=${k.woche}§</div><div><b>§Knessetwahl§</b>${wahlt}</div>` +
+  return `<header class="top"><div class="brand">${STERN(26, '#fff', 2)}Knesset Tycoon</div><div class="meta"><div><b>§Datum§</b>${dat(k.datum, true, true)}, §Woche {n}|n=${k.woche}§</div><div><b>§Knessetwahl§</b>${wahlt}</div>` +
     (k.partei ? `<div><b>§Konto {p}|p=${nameP(k.partei)}§</b>${geld(k.konto)}</div>` : '') + `</div><div class="spacer"></div>${zug}<button class="btn white" type="button" data-hilfe aria-label="§Hilfe§" title="§Hilfe§" style="font-weight:800">?</button>${los('Menue', '§Menü§', 'white')}<button class="btn white" type="button" data-woche="1">${k.spieler_zahl > 1 && !k.letzter ? '§Zug beenden§' : '§Woche beenden§'}</button></header>`;
 }
 /* Diese Bildschirme zeigen ihre Frage selbst, überall sonst füllt sie den Ereignisbildschirm oder steht als Karte oben */
@@ -162,7 +162,7 @@ async function zeige(name, param = {}, o = {}) {
   if (d.katalog) Z.kat = d.katalog;
   let html; try { html = rahmen(S[name], d); } catch (e) { console.error(name + ' ' + e.stack); return; }
   wurzel().innerHTML = tt(html);
-  document.documentElement.lang = Z.sprache; document.title = 'Knesset-Tycoon';
+  document.documentElement.lang = Z.sprache; document.title = 'Knesset Tycoon';
   const neu = document.querySelector('.main,.dim,.frei'); if (neu) neu.scrollTop = oben_;
   const fr = d.frage_ && !EIGENE_FRAGE.includes(name) && S[name].art !== 'frei' ? d.frage_ : null;
   if (S[name].nach && !(fr && S[name].art === 'ereignis')) S[name].nach(wurzel(), d);
@@ -271,5 +271,5 @@ async function los_gehts() {
   if (u.get('sprache')) { await py('sprache_setzen', u.get('sprache')); await sprache(u.get('sprache')); }
   await zeige(u.get('seite') || 'Menue', JSON.parse(u.get('param') || '{}'));
 }
-if (!location.search.includes('fenster=1')) window.addEventListener('load', () => { if (!Z.gestartet) { Z.gestartet = true; los_gehts(); } });
+if (!location.search.includes('fenster=1')) window.addEventListener('load', () => { setInterval(() => { if (!Z.ende) py('lebt').catch(() => {}); }, 20000); if (!Z.gestartet) { Z.gestartet = true; los_gehts(); } });
 window.addEventListener('pywebviewready', () => { if (!Z.gestartet) { Z.gestartet = true; los_gehts(); } });

@@ -16,19 +16,27 @@ def ordner():
     o = os.environ.get("KNESSET_ORDNER") or os.path.join(os.environ.get("APPDATA") or os.path.join(os.path.expanduser("~"), ".local", "share"), "Knesset-Tycoon")
     os.makedirs(o, exist_ok=True); return o
 
+def sprache_vorgabe():
+    """Sprache beim ersten Start. Deutsch auf einem deutschen Windows, sonst Englisch"""
+    try:
+        if os.name == "nt": import ctypes; return "de" if ctypes.windll.kernel32.GetUserDefaultUILanguage() & 0x3FF == 7 else "en"
+        return "de" if (os.environ.get("LANG") or "de").lower().startswith(("de", "c")) else "en"
+    except Exception: return "en"
+
 class Bruecke:
     def __init__(self, partie=None):
-        self._p = partie; self._schloss = threading.RLock(); self._n = None; self._fenster = None; self._e = self._einst_lesen()
+        self._p = partie; self._schloss = threading.RLock(); self._n = None; self._fenster = None; self._ruf = 0; self._e = self._einst_lesen()
     # ---- Einstellungen des Programms (Sprache, Tempo), unabhängig vom Spielstand
     def _datei(self): return os.path.join(ordner(), "einstellungen.json")
     def _einst_lesen(self):
         try: e = json.load(open(self._datei(), encoding="utf-8"))
         except Exception: e = {}
-        return {"sprache": "de", "ereignisse": "historisch", "tempo": 2, "tutorial": True, **(e if isinstance(e, dict) else {})}
+        return {"sprache": sprache_vorgabe(), "ereignisse": "historisch", "tempo": 2, "tutorial": True, **(e if isinstance(e, dict) else {})}
     def _einst_schreiben(self):
         t = self._datei() + ".neu"
         with open(t, "w", encoding="utf-8") as f: json.dump(self._e, f, ensure_ascii=False)
         os.replace(t, self._datei())
+    def lebt(self): self._ruf = 0; return True   # die Seite im Browser meldet sich, siehe start.py
     def start(self): return {"sprache": self._e["sprache"], "spiel": self._p is not None}
     def texte(self, sprache):
         with open(os.path.join(HIER, "sprache", ("en" if sprache == "en" else "de") + ".json"), encoding="utf-8") as f: return json.load(f)
@@ -209,8 +217,8 @@ class Bruecke:
         from . import aktionen
         return sauber(aktionen.editor_sichern(VB.EDITOR, daten, ordner(), name, self._e["sprache"]))
     def beenden(self):
-        if self._fenster: self._fenster.destroy()
-        return {"ok": True}
+        if self._fenster: self._fenster.destroy(); return {"ok": True}
+        self._ruf = 10 ** 6; return {"ok": True, "browser": True}
 OHNE_SPIEL = {"Menue", "Spielstart", "Gruendung", "Aussehen", "Optionen", "Speichern", "Logos", "Editor", "EditorPolitiker", "EditorMilieus", "EditorGesetze", "EditorBeziehungen", "EditorSperrklausel"}
 
 def wahl_merken(X, s, o, m, d):

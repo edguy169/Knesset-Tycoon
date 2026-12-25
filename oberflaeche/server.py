@@ -1,15 +1,20 @@
 """Kleiner lokaler Server. Das Fenster holt nur die Dateien der Seiten von hier (bruecke None), /api gibt es allein zum Testen. Chrome bekommt dieselben Seiten wie das Fenster, /api/<name> ruft dieselbe Brücke.
 python3 -m oberflaeche.server [Port] [Wochen] [Partei]"""
-import http.server, json, os, sys, threading, traceback, warnings
+import http.server, json, os, posixpath, urllib.parse, sys, threading, traceback, warnings
 from .bruecke import Bruecke, HIER
+ARTEN = {".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".woff2": "font/woff2", ".txt": "text/plain; charset=utf-8", ".svg": "image/svg+xml"}
 def starte(bruecke, port=0):
-    class H(http.server.SimpleHTTPRequestHandler):
-        def __init__(self, *a, **k): super().__init__(*a, directory=os.path.join(HIER, "web"), **k)
+    class H(http.server.BaseHTTPRequestHandler):
         def log_message(self, *a): pass
         def end_headers(self): self.send_header("Cache-Control", "no-store"); super().end_headers()
         def do_GET(self):
             if self.path == "/favicon.ico": self.send_response(204); self.end_headers(); return
-            super().do_GET()
+            teile = posixpath.normpath("/" + urllib.parse.unquote(self.path.split("?")[0])).strip("/").split("/"); art = ARTEN.get(os.path.splitext(teile[-1])[1])
+            if art is None or any(x == ".." or "\\" in x or ":" in x for x in teile): self.send_error(404); return
+            try:
+                with open(os.path.join(HIER, "web", *teile), "rb") as f: y = f.read()
+            except OSError: self.send_error(404); return
+            self.send_response(200); self.send_header("Content-Type", art); self.send_header("Content-Length", str(len(y))); self.end_headers(); self.wfile.write(y)
         def do_POST(self):
             if bruecke is None: self.send_error(404); return
             eigen = "127.0.0.1:%d" % self.server.server_address[1]   # nur die eigene Seite darf rufen, keine fremde aus demselben Browser

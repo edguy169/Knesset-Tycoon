@@ -1,6 +1,6 @@
 # Auftrag von Pascal vom 25. Dezember 2026, Upload-Version „Knesset Tycoon Alpha 1.0“
 
-Beginnt erst, wenn der Großlauf ausgewertet ist und alle Änderungen daraus drin sind.
+Gebaut am 25. Dezember 2026 mit werkzeug/alpha/bauen.py. Numpy 2.1.3, weil diese Fassung unter Wine geprüft ist (neuere brauchen crealf, das Wine 9 fehlt).
 
 | Teil | Inhalt |
 | --- | --- |

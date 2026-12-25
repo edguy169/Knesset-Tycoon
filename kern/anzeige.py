@@ -232,7 +232,7 @@ WORTE = {
                "Urteil": ("nach einem Urteil des Höchstgerichts", "after a Supreme Court ruling"), "Anschlag": ("nach einem Anschlag", "after an attack"), "Ereignis": ("nach den jüngsten Ereignissen", "after recent events"),
                "Partei": ("im Wahlkampf", "in the election campaign"), "zufall": ("in den Medien", "in the media")},
     "feind": {"Hamas": ("die Hamas", "Hamas"), "Hisbollah": ("die Hisbollah", "Hezbollah"), "Iran": ("den Iran", "Iran"), "Judäa und Samaria": ("Terrorgruppen in Judäa und Samaria", "terror groups in Judea and Samaria")},
-    "feind_gen": {"Hamas": ("der Hamas", "Hamas"), "Hisbollah": ("der Hisbollah", "Hezbollah"), "Iran": ("des Iran", "Iran"), "Judäa und Samaria": ("aus Judäa und Samaria", "Judea and Samaria")},
+    "feind_gen": {"Hamas": ("der Hamas", "Hamas"), "Hisbollah": ("der Hisbollah", "Hezbollah"), "Iran": ("des Iran", "Iran"), "Judäa und Samaria": ("aus Judäa und Samaria", "terror groups in Judea and Samaria")},
     "ort": {"Hamas": ("Gaza", "Gaza"), "Hisbollah": ("den Süden des Libanon", "southern Lebanon"), "Iran": ("den Iran", "Iran"), "Judäa und Samaria": ("Judäa und Samaria", "Judea and Samaria")},
     "umfang": {"begrenzt": ("begrenzten", "limited"), "groß": ("großen", "large-scale"), "Kontrolle": ("dauerhaften", "long-term"), "Zurückhaltung": ("", "")},
     "umfang_wer": {"begrenzt": ("einen begrenzten Einsatz", "a limited operation"), "groß": ("einen großen Einsatz", "a large-scale operation"), "Kontrolle": ("eine dauerhafte Kontrolle", "long-term control"), "Zurückhaltung": ("Zurückhaltung", "restraint")},
