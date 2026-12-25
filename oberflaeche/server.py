@@ -12,6 +12,8 @@ def starte(bruecke, port=0):
             super().do_GET()
         def do_POST(self):
             if bruecke is None: self.send_error(404); return
+            eigen = "127.0.0.1:%d" % self.server.server_address[1]   # nur die eigene Seite darf rufen, keine fremde aus demselben Browser
+            if self.headers.get("Host") != eigen or self.headers.get("Origin") not in (None, "http://" + eigen): self.send_error(403); return
             fn = self.path.rsplit("/", 1)[-1]; a = json.loads(self.rfile.read(int(self.headers.get("Content-Length") or 0)) or "[]")
             if fn.startswith("_") or not callable(getattr(bruecke, fn, None)): self.send_error(404); return
             try: x, st = json.dumps(getattr(bruecke, fn)(*a), ensure_ascii=False, allow_nan=False), 200
