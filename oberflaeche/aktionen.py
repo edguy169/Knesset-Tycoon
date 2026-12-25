@@ -13,8 +13,8 @@ def _anwerben(p, x, ich):
     return "anwerben", {"politiker": p.get("person"), "angebot": a, **({"ressort": p["ressort"]} if a == "amt_sofort" and p.get("ressort") else {})}
 def _werbung(p, x, ich):
     a = p.get("art"); gross = a == "gross"
-    return "werbung_buchen", {"art": a, "wahl": "knesset", "ziel": p.get("region") if gross else p.get("milieu") if a == "internet" else None, "wochen": 1 if gross else int(p.get("wochen") or 1)}
-def _werbung_k(p, x, ich): return "werbung_buchen", {"art": p.get("art"), "wahl": "kommunal", "ziel": p.get("region"), "wochen": 1 if p.get("art") == "gross" else int(p.get("wochen") or 1)}
+    return "werbung_buchen", {"art": a, "wahl": "knesset", "ziel": (p.get("milieu") if a == "internet" else p.get("region")) or None, "wochen": int(p.get("wochen") or 1), "anzahl": int(p.get("anzahl") or 1) if gross else 1}
+def _werbung_k(p, x, ich): return "werbung_buchen", {"art": p.get("art"), "wahl": "kommunal", "ziel": p.get("region"), "wochen": int(p.get("wochen") or 1), "anzahl": int(p.get("anzahl") or 1) if p.get("art") == "gross" else 1}
 def _agentur(p, x, ich): return "agentur_buchen", {"stufe": int(p["stufe"]), **({"wahl": "kommunal", "stadt": p["region"]} if p.get("region") else {})}
 def _umfrage(p, x, ich):
     st = str(p.get("stufe")).lower(); q = {"stufe": st}

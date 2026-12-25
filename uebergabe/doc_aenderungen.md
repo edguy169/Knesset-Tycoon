@@ -4722,3 +4722,27 @@ Bildschirm Gründung, anfügen „Der Name der Chefin oder des Chefs lässt sich
 Bildschirm Aussehen, anfügen „Krawatte (ohne oder eine von neun Farben) und Farbe der Kopfbedeckung sind einstellbar. Der Hut mit Schläfenlocken bleibt schwarz.“
 
 Vorschlag, noch nicht bestätigt, für ultraorthodoxe Frauen gelten die Vornamen der Traditionellen, weil die Liste der Ultraorthodoxen keine Frauennamen hat. Code oberflaeche/namen.py (person_wuerfeln), Test tests/test_oberflaeche_namen.py.
+
+## 431 Listen sortieren und Profil öffnen (Wunsch von Pascal vom 25. Dezember 2026)
+
+Alle Bildschirme, anfügen „Jede Liste lässt sich über ihre Spaltenköpfe sortieren. Lange Listen haben dazu Auswahlfelder, etwa Partei und Typ beim Anwerben. Ein Politiker öffnet sich über Name, Bild oder Zeile, vom Profil führt ein Knopf zurück zur vorigen Seite.“
+
+## 432 Wahlkampf bis zur Wahl buchen, Wochenplan (Wunsch von Pascal vom 25. Dezember 2026)
+
+Bildschirm Wahlkampf, anfügen „Die Dauer reicht bis zum Wahltag. Flyer, Plakate und Großveranstaltungen gehen für eine Region oder das ganze Land, Internet für ein Milieu oder alle. Bei Großveranstaltungen wählt man die Zahl je Region. Ein Wochenplan zeigt je Aktion, in welcher Woche sie gelaufen ist, läuft, geplant oder ausgefallen ist, dazu die Kosten je Woche. In der Liste der Städte steht der Wahltag jeder Stadt.“ Das Konzept sah Ziel und Dauer schon so vor, das Fenster bot nur 4 Wochen landesweit an. Kalender, bei Wahlen je Bezirk stehen die Städte dabei.
+
+## 433 Umfragen zeigen ihr Ergebnis (Fehler, gemeldet von Pascal am 25. Dezember 2026)
+
+Bildschirm Umfragen, anfügen „Das Ergebnis steht sofort neben der Bestellung, mit dem Unterschied zur letzten gleichen Umfrage. Alle eigenen Umfragen stehen in einer Liste und lassen sich wieder öffnen.“ Vorher blieb die Umfrage zu einem Gesetz leer, eine Wahlabsicht für eine Region ließ den Bildschirm abstürzen, und die Werte einer Umfrage im Detail fehlten. Der Messfehler steht jetzt wie im Abschnitt Umfragen (bei 1.000 Befragten ±4 statt ±2).
+
+## 434 Gruppen der Partei vor dem ersten Wochenwechsel (Fehler, gemeldet von Pascal am 25. Dezember 2026)
+
+Kein Text im Doc. Bis zum ersten Wochenwechsel rechnete die Parteizentrale einer neuen Partei mit den Zielmilieus statt mit den 100 Gründern. Die Ausgabengrenze im Wahlkampf wurde mit jeder Buchung kleiner angezeigt. Beides behoben, die Rechnung ohne Spieler ist gleich geblieben.
+
+## 435 Bildschirm Parteien (Wunsch von Pascal vom 25. Dezember 2026)
+
+Neuer Menüpunkt unter Knesset und Regierung, Text „Alle Parteien mit Chef, Einordnung, Typ, Zielmilieus, Sitzen, Umfrage, Seite und Verhältnis zur eigenen Partei. Ein Klick auf eine Partei zeigt ihre Seite, dort stehen zusätzlich die Gesetze, die ihr am wichtigsten sind, mit dem gewünschten Stand, und ihr Verhältnis zu den anderen Parteien. Auch in anderen Listen führt der Name einer Partei dorthin.“
+
+## 436 Mitglieder ohne Rundungsfehler (Fehler, gemeldet von Pascal am 25. Dezember 2026)
+
+Kein Text im Doc. Mitglieder nach Milieu und Anteil ergeben zusammen immer genau die Zeile und die Gesamtzahl, die Anteile der Gruppen in der Parteizentrale immer 100 %.

@@ -51,7 +51,7 @@ def milieus(b, p):
         par = b.ich or V.HAUPT.get(max(b.sz, key=b.sz.get)); e = next(((d, zerlege(a), x) for d, a, x in reversed(eigene_umfragen(b, par)) if zerlege(a)[2] == m and isinstance(x, dict) and zerlege(a)[0] != "Gesetz"), None)
         if e:
             d, (st, r, *_), x = e; n = 1000 if (st == "Detail") == bool(r) else 2000 if st == "Detail" else 500
-            u = {"datum": iso(d), "region": r, "detail": st == "Detail", "befragte": n, "fehler": round(140 * (.25 / n) ** .5), "beteiligung": round(100 * x["beteiligung"]), "parteien": sorted(([k, round(100 * v)] for k, v in x["wahlabsicht"].items() if v >= .02), key=lambda y: -y[1])[:7], "mehr": detail(b, x)}
+            u = {"datum": iso(d), "region": r, "detail": st == "Detail", "befragte": n, "fehler": round(274 * (.25 / n) ** .5), "beteiligung": round(100 * x["beteiligung"]), "parteien": sorted(([k, round(100 * v)] for k, v in x["wahlabsicht"].items() if v >= .02), key=lambda y: -y[1])[:7], "mehr": detail(b, x)}
     ms = [q for q in ("Likud", "Awoda", "Yesh Atid", "Kulanu", "Shas") if q in A.POS]; ps = sorted(parteien_aktiv(s), key=lambda q: -FI.partei_sitze(s).get(q, 0))[:6]; ps += [b.ich] if b.ich and b.ich not in ps else []
     ar, ge = s.armut[m], s.gewalt[m]; wp = sum(wohnpreise(s)[r] * R["wb"] * R["anteile"][m] for r, R in D["regionen"].items()) / max(1, gr)
     fs = (getattr(s, "fl_stand", {}) or {}).get(m) or []; fnm = FL_NAMEN(m)
@@ -67,7 +67,7 @@ def FL_NAMEN(m):
     return [f"§{x['name'] if isinstance(x, dict) else x if isinstance(x, str) else x[0]}§" for x in f]
 def detail(b, x):
     """Nur was die Umfrage im Detail wirklich mitgeschrieben hat (Teil 1), sonst bleibt es verdeckt"""
-    return x.get("detail") if isinstance(x, dict) else None
+    from .ansichten import umfrage_mehr; return umfrage_mehr(x)
 
 @sicht("Parlament")
 def parlament(b, p):

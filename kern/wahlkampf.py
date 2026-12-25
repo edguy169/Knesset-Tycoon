@@ -299,7 +299,7 @@ def faellig(s, p, wahl, ort=None):
         kosten = sum(x[2] for x in lauf)
         if not lauf: continue
         if kosten > geld or any(FI._konto(q, s).get("gesperrt") for q in ps):
-            s.melde(f"{p} kann {b['art']} diese Woche nicht bezahlen, die Aktion fällt aus"); continue
+            s.melde(f"{p} kann {b['art']} diese Woche nicht bezahlen, die Aktion fällt aus"); b.setdefault("aus", []).append(s.datum); continue
         geld -= kosten
         for art, z, x in lauf:
             k = zahl.get((art, z), 0) + (zahl.get((art, None), 0) if z is not None and art in PREIS else 0)

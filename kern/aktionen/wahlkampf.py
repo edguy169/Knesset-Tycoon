@@ -83,4 +83,4 @@ def _agentur(s, p, stufe, wahl="knesset", stadt=None):
         "stadt": {"art": "wahl", "werte": [r for (r, q) in (getattr(s, "wk_kommunal", None) or {}) if q == p]}}, _moeglich)
 def agentur(s, p, stufe, wahl="knesset", stadt=None):
     d, tag, ps = _frist(s, p, wahl, stadt); kost = WK.AGENTUR[stufe][1] * (d["anteil"] if wahl == "kommunal" else 1.0)
-    d["agentur"] = WK.AGENTUR[stufe][0]; d["agentur_kosten"] = kost; d["budget"] -= kost * _rest(s, tag)
+    d["agentur"] = WK.AGENTUR[stufe][0]; d["agentur_kosten"] = kost; d["agentur_ab"] = s.datum; d["budget"] -= kost * _rest(s, tag)

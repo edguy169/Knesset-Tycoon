@@ -22,6 +22,8 @@ _LAUF = {"an": False, "antworten": [], "i": 0}   # gemerkte Antworten für den l
 
 def setzen(s):
     MENSCHEN.clear(); MENSCHEN.update(getattr(s, "menschen", None) or {})
+    if MENSCHEN:
+        from . import finanzen; finanzen._S[0] = s   # Mitglieder des laufenden Spiels, sonst gälte bis zum ersten Wochenwechsel eine Ersatzaufteilung (politiker.mitglieder_milieu)
 
 def ist(partei): return partei in MENSCHEN
 def nummer(partei): return MENSCHEN.get(partei)

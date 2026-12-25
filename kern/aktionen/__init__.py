@@ -106,4 +106,6 @@ def zug_beginn(s):
         if not getattr(s, "wk", None) or s.wk["wahltag"] != t: WK.start(s, getattr(s, "listen", None) or W._START_LISTEN, t)
         else: WK.listen_abgleichen(s, getattr(s, "listen", None) or W._START_LISTEN)
     WKK.frist(s)
+    alt = [b for b in getattr(s, "buchungen", []) if b["bis"] < s.datum]   # abgelaufene bleiben für den Wochenplan im Bildschirm Wahlkampf ein halbes Jahr stehen
+    s.buchungen_alt = [b for b in getattr(s, "buchungen_alt", []) if (s.datum - b["bis"]).days < 182] + alt
     s.buchungen = [b for b in getattr(s, "buchungen", []) if b["bis"] >= s.datum]

@@ -96,7 +96,7 @@ def ansicht(partie, bildschirm, **param):
     if bildschirm not in SEITEN: raise KeyError(bildschirm)
     fn = SEITEN[bildschirm]
     if partie is None or getattr(partie, "s", None) is None: return fn(None, param) or {}
-    s = partie.s; z = s.zufall.getstate(); rk = s.__dict__.get("_rot_kosten"); rk = dict(rk) if rk is not None else None
+    s = partie.s; fi0 = FI._S[0]; FI._S[0] = s; z = s.zufall.getstate(); rk = s.__dict__.get("_rot_kosten"); rk = dict(rk) if rk is not None else None
     try:
         b = Blick(partie, bildschirm, param); f = frage_zur_seite(b, bildschirm, param.get("frage"))
         if f and bildschirm in ("Abstimmung", "Gesetz") and f["daten"].get("gesetz") and not param.get("gesetz"): param["gesetz"], param["d"] = f["daten"]["gesetz"], f["daten"].get("richtung")
@@ -106,7 +106,7 @@ def ansicht(partie, bildschirm, **param):
         if f: d["frage_"] = f; d["fraktion_ich"] = f["fraktion"]; d["frage_hilfe"] = {x: {"gesetze": list(A.prioritaeten(V.HAUPT[x]))[:4], "wunsch": list((V.WR.get(x) or ([],))[0])} for x in V.F if V.HAUPT.get(x) in A.POS}
         return d
     finally:
-        s.zufall.setstate(z)
+        s.zufall.setstate(z); FI._S[0] = fi0
         if rk is None: s.__dict__.pop("_rot_kosten", None)
         else: s._rot_kosten.clear(); s._rot_kosten.update(rk)
 
@@ -157,8 +157,9 @@ def termine(b):
         if not getattr(s, "wahlen_gezaehlt", 0): out = [x for x in out if x[1] != "§Ereignis Listen§"]   # vor der Startwahl stehen die Listen fest (240)
     for k, d in s.termine.items():
         if not k.startswith("kommunal ") or not d: continue
-        out += [(d - w(14), "§Wahlkampf in den Städten beginnt§", "gelb", "kommunal", "WahlkampfKommunal"), (d - KM.LISTEN_FRIST_K, "§Listen zu den Kommunalwahlen§", "gelb", "kommunal", "KommunalListen"),
-                (d - w(2), "§Stimmteilung in den Städten§", "gelb", "kommunal", "KommunalStimmteilung"), (d, "§Kommunalwahlen§", "gelb", "kommunal", "Kommunalwahl")]
+        wo_ = "" if len(KM.BEZIRK) == 1 else ", " + ", ".join(N.region(r, b.spr) for r in KM.BEZIRK.get(k[9:], ([],))[0])   # Arcade, jeder Bezirk wählt an einem eigenen Tag
+        out += [(d - w(14), "§Wahlkampf in den Städten beginnt§" + wo_, "gelb", "kommunal", "WahlkampfKommunal"), (d - KM.LISTEN_FRIST_K, "§Listen zu den Kommunalwahlen§" + wo_, "gelb", "kommunal", "KommunalListen"),
+                (d - w(2), "§Stimmteilung in den Städten§" + wo_, "gelb", "kommunal", "KommunalStimmteilung"), (d, "§Kommunalwahlen§" + wo_, "gelb", "kommunal", "Kommunalwahl")]
     if getattr(s, "bestaetigung", None) and not b.uebergang: out.append((s.bestaetigung, "§Bestätigung der Regierung§", "blau", "regierung", "Bestaetigung"))
     pb = getattr(s, "praesident_bis", None)
     if pb: out += [(pb - w(8), "§Nominierung zur Präsidentenwahl§", "grau", "praesident", "Praesident"), (pb - w(4), "§Präsidentenwahl§", "grau", "praesident", "PraesidentWahl")]
@@ -238,22 +239,46 @@ def person_kurz(b, n):
     q = b.person(n)
     if not q: return {"name": n}
     return {"name": n, "typ": f"§{q['typ']}§", "anteil": f"§{q['anteil']}§", "milieu": q["milieu"], "bek": round(q["bek"]), "bel": round(q["bel"]), "partei": q.get("partei"), "jahrgang": q["jahrgang"], "heimat": q.get("heimat"), "amt": amt(b, q)}
+def bez_chip(q, zu):
+    """Wie die Partei q zur Partei zu steht, dieselben Stufen wie bei der Stimmteilung"""
+    from .sicht_ereignisse import bez_farbe
+    try: w = KM.bw(q, zu)
+    except Exception: return None, None
+    return round(w), bez_farbe(w)
+@sicht("Parteien")
+def parteien(b, p):
+    """Alle Parteien auf einen Blick, von hier geht es zur einzelnen Partei"""
+    s = b.s; z = []
+    for q in parteien_aktiv(s):
+        k = partei_karte(b, q); f = PO.FRAKTION_DER_PARTEI.get(q); w, ch_ = bez_chip(q, b.ich) if b.ich and q != b.ich else (None, None)
+        z.append({"partei": q, "chef": k["chef"], "pos": k["pos"], "typ": k["typ"], "sitze": k["sitze"], "umfrage": k["umfrage"], "liste": k["liste"] if k["liste_partner"] else None, "ziele": A.ZIEL.get(q) or [], "beziehung": ch_,
+                  "seite": c("blau", "Regierung") if f in b.koal else c("gelb", "toleriert") if f in b.tol else c("grau", "Opposition") if k["sitze"] else c("grau", "nicht in der Knesset")})
+    z.sort(key=lambda x: (-x["sitze"], -(x["umfrage"] or 0))); return {"ich": b.ich, "zeilen": z}
+def fremde_partei(b, q):
+    """Was an einer anderen Partei öffentlich ist, ihre wichtigsten Gesetze und ihr Verhältnis zu den übrigen Parteien"""
+    from . import betraege as BT
+    ge = [{"gesetz": g, "art": BT.art(g), "optionen": BT.optionen(g, b.spr), "haltung": BT.wunschstufe(q, g), "stand": BT.stand(b.s, g, b.spr)} for g in A.prioritaeten(q)[:6]] if q in A.POS else []
+    bz = [(x, *bez_chip(q, x)) for x in parteien_aktiv(b.s) if x != q]; bz = sorted((x for x in bz if x[2]), key=lambda x: -x[1])
+    return {"gesetze": ge, "beziehungen": [[x, k] for x, _, k in bz], "zu_uns": bez_chip(q, b.ich)[1] if b.ich and b.ich != q else None}
 @sicht("Parteizentrale", "ParteizentraleRat")
 def parteizentrale(b, p):
+    if p.get("partei") and p["partei"] not in parteien_aktiv(b.s):   # gemeinsame Liste oder Fraktion, dann ihre größte Partei, sonst die Übersicht
+        L = p["partei"]; ps = [x for x in (b.listen.get(L) or V.MITGLIEDER.get(L) or [V.HAUPT.get(L)]) if x in parteien_aktiv(b.s)]
+        return {"umleiten": "Parteizentrale", "param": {**p, "partei": max(ps, key=lambda x: FI.partei_sitze(b.s).get(x, 0))}} if ps else {"umleiten": "Parteien"}
     s = b.s; par = p.get("partei") or b.ich or V.HAUPT.get(max(b.sz, key=b.sz.get)); rat = par in getattr(s, "rat", set())
     if (b.name == "ParteizentraleRat") != rat: return {"umleiten": "ParteizentraleRat" if rat else "Parteizentrale", "param": p}
     eigen = par == b.ich or b.zuschauer; f = PO.FRAKTION_DER_PARTEI.get(par, par); ch = PO.chef(s, par); gr = []
     try: grs = PO.gruppen(f) if f in V.HAUPT else []
     except Exception: grs = []
-    ges = sum(w for *_, w in grs) or 1; rows = {}
-    for m, a, w in grs:
+    pz = aufteilen([w for *_, w in grs], 100); rows = {}
+    for (m, a, w), pro in zip(grs, pz):
         g = s.gruppen_groll.get((f, m, a), 0.0)
         if not eigen: g = max(0, min(100, g + wuerfel(par, m, a, s.datum.year, s.datum.month).gauss(0, 12)))   # bei anderen Parteien geschätzt (Vorschlag, Fehler 12 Punkte)
-        rows.setdefault(m, {})[a] = {"anteil": round(100 * w / ges), "groll": groll_farbe(g)}
+        rows.setdefault(m, {})[a] = {"anteil": pro, "groll": groll_farbe(g)}
     fl_ = [q["name"] for q in PO.aktive(s, par) if q.get("fluegel_anfuehrer")]
     aus = {**partei_karte(b, par), "eigen": par == b.ich, "geschaetzt": not eigen, "chef_p": person_kurz(b, ch["name"]) if ch else None, "ziele": A.ZIEL.get(par) or [], "stufen": {a: STUFE[A.w(par, a)] for a in "WRSFN"},
            "gruppen": sorted(([m, sum(x["anteil"] for x in r.values()), {a: r.get(a) for a in ("prag", "prinz", "kompr")}] for m, r in rows.items() if sum(x["anteil"] for x in r.values())), key=lambda x: -x[1]),
-           "fluegel": fl_, "wahl": [x for x in parteien_aktiv(s)], "gemeinsam": list(V.MITGLIEDER.get(f, [])) if len(V.MITGLIEDER.get(f, [])) > 1 else None, "thema": (getattr(s, "partei_thema", None) or {}).get(par), "vormonate": None}
+           "fluegel": fl_, "wahl": [x for x in parteien_aktiv(s)], "gemeinsam": list(V.MITGLIEDER.get(f, [])) if len(V.MITGLIEDER.get(f, [])) > 1 else None, "thema": (getattr(s, "partei_thema", None) or {}).get(par), "vormonate": None, "fremd": None if par == b.ich else fremde_partei(b, par)}
     if rat:
         aus["rabbiner"] = [{"name": q["name"], "partei": q.get("partei"), "anhaenger": round(100 * sum((q.get("rabbiner_vg") or {}).values()) / max(1, len(q.get("rabbiner_vg") or {1: 1})), 1)} for q in s.politiker if q.get("rabbiner") and q.get("status") == "aktiv"]
     return aus
@@ -318,13 +343,19 @@ def anwerben(b, p):
     g = p.get("name") or (z[0]["name"] if z else None); q = b.person(g) if g else None
     return {"ich": b.ich, "zeilen": z, "gewaehlt": {**person_kurz(b, g), "aussicht": aussicht_beitritt(b, q)} if q else None, "ressorts": A.RESSORTS, "staedte": KM.STAEDTE, "bewerbungen": [f for f in fragen(b) if f.get("art") in ("bewerbung", "Bewerbung")]}
 
+def aufteilen(werte, summe):
+    """Ganze Zahlen im Verhältnis der Werte, die zusammen genau summe ergeben (größter Rest)"""
+    t = sum(werte); roh = [x * summe / t for x in werte] if t > 0 else [0.0] * len(werte); g = [int(x) for x in roh]
+    for i in sorted(range(len(g)), key=lambda i: g[i] - roh[i])[:max(0, summe - sum(g)) if t > 0 else 0]: g[i] += 1
+    return g
 @sicht("Mitglieder")
 def mitglieder(b, p):
     s = b.s; par = b.ich or V.HAUPT.get(max(b.sz, key=b.sz.get)); f = s.fin[par]; an = FI.anhaenger(s, par); z = []
-    for m, n in f["mitglieder"].items():
-        if n < .5: continue
+    ganz = dict(zip(f["mitglieder"], aufteilen(list(f["mitglieder"].values()), round(sum(f["mitglieder"].values())))))
+    for m, n in ganz.items():
+        if not n: continue
         d = W.M.D["anteile"].get(m, {}); g = {a: d.get(a, 0) * PO.GEW_MITGL[a] for a in ("prag", "prinz", "kompr")}; t = sum(g.values()) or 1   # Aufteilung wie politiker.gruppen
-        z.append([m, *[round(n * g[a] / t) for a in ("prag", "prinz", "kompr")], round(n)])
+        z.append([m, *aufteilen([g[a] / t for a in ("prag", "prinz", "kompr")], n), n])
     ms = ((b.partie.optionen or {}).get("mitschrift") or {}).get("mitglieder", {}).get(par) or []; u = FI.ueberlast(s, par)
     ber = {}
     for g_ in [*(f.get("mitglieder_gruende_jahre") or {}).values(), f.get("mitglieder_gruende") or {}]:
@@ -365,10 +396,33 @@ def finanzen(b, p):
             "wahlkampf": {"grenze": fl(gr), "frei": fl(d["budget"]) if d else fl(gr), "laeuft": bool(d)}, "ruecklage": fl(f.get("ruecklage", 0.0)), "zins_r": FI.zins(s) * 50, "rahmen": fl(FI.kreditrahmen(s, par)), "schuld": fl(f["schuld"]), "zins": FI.zins(s) * 100,
             "rate": fl(f["schuld"] * i / (1 - (1 + i) ** -nm)) if f["schuld"] else 0, "spenden": sp, "pruefbericht": pr}
 
+from kern.aktionen.wahlkampf import _rest as WK_REST   # Wochen bis zur Wahl, so weit lässt der Kern buchen
 def buchung_zeile(x):
     """Eine Buchung aus s.buchungen (kern/wahlkampf.py, buchung_bauen) für die Tabelle Gebucht"""
     t = [y[0] for y in x.get("termine") or []]
-    return {"art": x["art"], "region": x["ziel"] if x["art"] != "internet" else None, "milieu": x["ziel"] if x["art"] == "internet" else None, "termin": iso(t[0]) if t else None, "wochen": x.get("wochen"), "preis": fl(x["preis"])}
+    return {"art": x["art"], "region": x["ziel"] if x["art"] != "internet" else None, "milieu": x["ziel"] if x["art"] == "internet" else None, "termin": iso(t[0]) if t else None, "termine": len(t), "wochen": x.get("wochen"), "preis": fl(x["preis"])}
+def wk_plan(s, start, tag, buch, agenturen):
+    """Wochenplan des Wahlkampfs. Je Aktion der Stand je Woche, gelaufen, jetzt, geplant oder ausgefallen, bei Großveranstaltungen mit der
+    Zahl der Termine, dazu die Kosten je Woche samt Agentur. agenturen als (Stufe, Stadt, ab, Kosten je Woche)"""
+    w7 = datetime.timedelta(days=7); wo = [start + i * w7 for i in range(max(0, (tag - start).days // 7) + 1)]; z = []; ko = [0.0] * len(wo)
+    def stand(t): return "gelaufen" if t < s.datum and t + w7 <= s.datum else "jetzt" if t <= s.datum else "geplant"
+    for x in buch:
+        aus = x.get("aus") or []; f = []; war = alle = 0
+        for i, t in enumerate(wo):
+            n = sum(t <= y[0] < t + w7 for y in x["termine"]) if x["art"] == "gross" else int(x["von"] < t + w7 and x["bis"] >= t)
+            if not n: f.append(None); continue
+            k = "ausgefallen" if any(t <= y < t + w7 for y in aus) else stand(t); f.append([k, n if x["art"] == "gross" else None]); alle += n; war += n * (k == "gelaufen")
+            if k != "ausgefallen": ko[i] += sum(y[2] for y in x["termine"] if t <= y[0] < t + w7) if x["art"] == "gross" else x["je_woche"]
+        z.append({**buchung_zeile(x), "felder": f, "war": war, "alle": alle, "gross": x["art"] == "gross"})
+    for st, ort, ab, je in agenturen:
+        f = [[stand(t), None] if t + w7 > ab else None for t in wo]; war = sum(1 for y in f if y and y[0] == "gelaufen"); alle = sum(1 for y in f if y)
+        for i, y in enumerate(f): ko[i] += je if y else 0.0
+        z.append({"agentur": st, "art": None, "region": ort, "milieu": None, "preis": fl(je * alle), "felder": f, "war": war, "alle": alle, "gross": False})
+    return {"wochen": [{"datum": iso(t), "stand": stand(t), "kosten": fl(k)} for t, k in zip(wo, ko)], "zeilen": z} if z else None
+def _agentur_zeile(d, ort, start):
+    n = next((i for i, a in enumerate(WK.AGENTUR) if a[0] == d["agentur"]), 0)
+    return [(n, ort, d.get("agentur_ab") or start, d.get("agentur_kosten") or 0.0)] if n else []
+def _alle_buchungen(s, wahl, ps, ab): return sorted((x for x in [*(getattr(s, "buchungen_alt", None) or []), *(getattr(s, "buchungen", None) or [])] if x["wahl"] == wahl and x["partei"] in ps and x["bis"] >= ab), key=lambda x: x["von"])
 def wk_buchungen(b, L):
     """Was die Parteien der Liste gebucht haben"""
     ps = b.listen.get(L, [L]); return [buchung_zeile(x) for x in getattr(b.s, "buchungen", None) or [] if x["wahl"] == "knesset" and x["partei"] in ps]
@@ -376,26 +430,30 @@ def wk_buchungen(b, L):
 def wahlkampf(b, p):
     s = b.s; par = b.ich or V.HAUPT.get(max(b.sz, key=b.sz.get)); L = liste_von(b, par); ps = b.listen.get(L, [par]); wk = getattr(s, "wk", None); gem = len(ps) > 1
     if (b.name == "WahlkampfListe") != gem: return {"umleiten": "WahlkampfListe" if gem else "Wahlkampf"}
-    t = s.termine.get("knesset"); d = wk["listen"].get(L) if wk else None; wb = WK._wb(); wo = max(1, (t - s.datum).days // 7) if t else 0
+    t = s.termine.get("knesset"); d = wk["listen"].get(L) if wk else None; wb = WK._wb(); wo = WK_REST(s, wk["wahltag"]) if wk else 0
     ups = getattr(s, "umfrage_partei_sitze", None) or {}; sz = FI.partei_sitze(s); g = {x: ups.get(x, sz.get(x, 0)) for x in ps}
     if sum(g.values()) <= 0: g = {x: 1 for x in ps}
     gt = sum(g.values()); f = {x: s.fin[x] for x in ps if x in s.fin}; start = wk.get("start") if wk else None
     ag = WK.AGENTUR.index(next((a for a in WK.AGENTUR if d and a[0] == d["agentur"]), WK.AGENTUR[0])) if d else 0
     aus = sum(y for x in f.values() for dd, y in x.get("werbung", []) if start and dd >= start)
     return {"partei": par, "liste": L, "partner": [{"partei": x, "anteil": round(100 * g[x] / gt), "konto": fl(s.fin[x]["konto"]) if x in s.fin else None} for x in ps], "plant": max(ps, key=lambda x: g[x]), "laeuft": bool(d), "wahl": iso(t), "stichtag": iso(t - datetime.timedelta(weeks=14)) if t else None, "wochen": wo,
-            "frei": fl(d["budget"]) if d else None, "grenze": fl(d["budget"] + aus) if d else None, "ausgegeben": fl(aus), "agentur": ag, "agenturen": [[i, x[1] * s.preis] for i, x in enumerate(WK.AGENTUR) if i], "gebucht": wk_buchungen(b, L),
+            "frei": fl(d["budget"]) if d else None, "grenze": fl(FI.grenze_einheiten(round(sum(x.get("sitze_stichtag", 0) for x in f.values())), all(x.get("neu", True) for x in f.values())) * s.fin_einheit) if d else None, "ausgegeben": fl(aus), "agentur": ag, "agenturen": [[i, x[1] * s.preis] for i, x in enumerate(WK.AGENTUR) if i], "gebucht": wk_buchungen(b, L), "plan": wk_plan(s, wk["start"], wk["wahltag"], _alle_buchungen(s, "knesset", ps, wk["start"]), _agentur_zeile(d, None, wk["start"])) if d else None,
             "regionen": list(W.M.D["regionen"]), "milieus": LD.MIL, "preise": {"flyer": WK.PREIS["flyer"] * s.preis, "plakat": WK.PREIS["plakat"] * s.preis, "internet": {m: 2.8e6 * WK._mil(m) / wb * s.preis for m in LD.MIL}, "gross": {r: 1.4e6 * WK._wb_r(r) / (wb / 17) * s.preis for r in W.M.D["regionen"]}},
             "events": sorted(({"datum": iso(t[0]), "partei": x["partei"], "region": t[1]} for x in getattr(s, "buchungen", None) or [] if x["wahl"] == "knesset" for t in x.get("termine") or [] if t[0] >= s.datum), key=lambda x: x["datum"]), "kommunal": any(k[1] == par for k in getattr(s, "wk_kommunal", None) or {})}
 @sicht("WahlkampfKommunal")
 def wahlkampf_kommunal(b, p):
     s = b.s; par = b.ich or V.HAUPT.get(max(b.sz, key=b.sz.get)); wk = getattr(s, "wk_kommunal", None) or {}; ts = [t for k, t in s.termine.items() if k.startswith("kommunal ") and t]; t = min(ts) if ts else None
+    tag_ = {r: s.termine.get("kommunal " + z_) for z_, (rs, _) in KM.BEZIRK.items() for r in rs}
     laeuft = bool(wk) and any(x["wahltag"] >= s.datum for x in wk.values()); z = []; wb = WK._wb()
     for r in s.raete:
         d = wk.get((r, par)); pl = (getattr(s, "kommunal_plan", None) or {}).get(r); bm = s.buergermeister.get(r) or {}
         ka = bm.get("name") if bm.get("partei") == par else None; rat = s.raete.get(r) or {}; an = rat.get(par, 0) / (sum(rat.values()) or 1); au = an + (.25 if ka else 0)
         z.append({"region": r, "kandidat": ka, "agentur": WK.AGENTUR.index(next((a for a in WK.AGENTUR if a[0] == d["agentur"]), WK.AGENTUR[0])) if d else None, "frei": fl(d["budget"]) if d else None, "tritt_an": None if pl is None else par in pl[0],
-                  "aussicht": stufen(-au, (-.4, "gruen", "gute Chance"), (-.25, "gelb", "offen"), (-.12, "orange", "eher nicht"), (None, "rot", "kaum")), "faktor": WK._wb_r(r) / wb})
-    return {"partei": par, "wahl": iso(t), "stichtag": iso(t - datetime.timedelta(weeks=14)) if t else None, "laeuft": laeuft, "zeilen": z, "gebucht": [buchung_zeile(x) for x in getattr(s, "buchungen", None) or [] if x["wahl"] == "kommunal" and x["partei"] == par], "milieus": LD.MIL}
+                  "aussicht": stufen(-au, (-.4, "gruen", "gute Chance"), (-.25, "gelb", "offen"), (-.12, "orange", "eher nicht"), (None, "rot", "kaum")), "faktor": WK._wb_r(r) / wb, "wahl": iso(tag_.get(r)), "wochen": WK_REST(s, d["wahltag"]) if d else None})
+    z.sort(key=lambda x: x["wahl"] or "9")
+    tw = [x["wahltag"] for k, x in wk.items() if k[1] == par]; ta = max(tw, default=None); ab = min(tw) - datetime.timedelta(weeks=14) if tw else None; ab = ab + datetime.timedelta(days=(s.datum - ab).days % 7) if ab else None
+    plan = wk_plan(s, ab, ta, _alle_buchungen(s, "kommunal", [par], ab), [y for (r, q), x in wk.items() if q == par for y in _agentur_zeile(x, r, ab)]) if ab and laeuft else None
+    return {"partei": par, "plan": plan, "wahl": iso(t), "stichtag": iso(t - datetime.timedelta(weeks=14)) if t else None, "laeuft": laeuft, "wochen": max([x["wochen"] for x in z if x["wochen"]] or [1]), "zeilen": z, "gebucht": [buchung_zeile(x) for x in getattr(s, "buchungen", None) or [] if x["wahl"] == "kommunal" and x["partei"] == par], "milieus": LD.MIL}
 
 UMF_STUFEN = [("Wahlabsicht", "§Wahlabsicht§"), ("Milieu", "§Milieu§"), ("Detail", "§Milieu im Detail§"), ("Gesetz", "§Gesetz§")]
 def eigene_umfragen(b, par):
@@ -408,20 +466,36 @@ def sitze_aus(anteile):
 def zerlege(art):
     """Art einer eigenen Umfrage -> (Stufe, Region, Milieu, Gesetz)"""
     d = art.endswith(" Detail"); x = art[:-7] if d else art; r = g = None
+    if x.startswith("Region ") and x.endswith(" Wahlabsicht"): return ("Wahlabsicht", x[7:-12], None, None)
     if x.startswith("Region "): r, x = x[7:].split(" Milieu ", 1); return ("Detail" if d else "Milieu", r, x, None)
     if x.startswith("Gesetz "): g, m = x[7:].rsplit(" Milieu ", 1) if " Milieu " in x else (x[7:], None); return ("Gesetz", None, m, g)
     if x.startswith("Milieu "): return ("Detail" if d else "Milieu", None, x[7:], None)
     return ("Wahlabsicht", None, None, None)
+def umfrage_mehr(x):
+    """Zusätzliche Werte einer Umfrage im Detail (kern/umfragen.py, bestellen), sonst None"""
+    if not isinstance(x, dict) or "anteile" not in x: return None
+    return {k: x[k] for k in ("anteile", "laune", "lebenslagen", "empoerung", "verdruss", "themen", "internet") if k in x} | {"wichtigkeit": x.get("gewichte") or {}}
+def umfrage_ergebnis(eig, i):
+    """Eine eigene Umfrage zum Ansehen, mit dem Unterschied zur letzten gleichen Umfrage davor"""
+    from kern.aktionen.partei import UMFRAGEN
+    d, a, x = eig[i]; st, r, m, g = zerlege(a); n = UMFRAGEN[st.lower()][1 if r else 0]; vor = next((y for _, k, y in reversed(eig[:i]) if k == a), None)
+    e = {"nr": i, "datum": iso(d), "stufe": f"§{dict(UMF_STUFEN)[st].strip('§')}§", "region": r, "milieu": m, "gesetz": g, "befragte": n, "fehler": round(274 * (.25 / n) ** .5), "zeilen": [], "beteiligung": None, "mehr": None, "gesetz_zeilen": None}
+    if st == "Gesetz":
+        x = x if isinstance(x, dict) else {m: x}; vor = vor if isinstance(vor, dict) else {}
+        return {**e, "gesetz_zeilen": sorted(([k, round(100 * float(v)), round(100 * v) - round(100 * vor[k]) if k in vor else None] for k, v in x.items()), key=lambda y: -y[1])}
+    w = x["wahlabsicht"] if m else x; wv = (vor["wahlabsicht"] if m else vor) if vor else {}; si = sitze_aus(w) if st == "Wahlabsicht" and not r else {}; sv = sitze_aus(wv) if si and wv else {}
+    e["zeilen"] = [{"liste": L, "anteil": round(100 * v, 1), "diff": round(100 * (v - wv[L]), 1) if L in wv else None, "sitze": round(si.get(L, 0)) if si else None, "sitze_diff": round(si.get(L, 0) - sv.get(L, 0)) if sv else None} for L, v in sorted(w.items(), key=lambda y: -y[1]) if v >= .01]
+    return {**e, "beteiligung": round(100 * x["beteiligung"]) if m else None, "mehr": umfrage_mehr(x)}
 @sicht("Umfragen")
 def umfragen(b, p):
     s = b.s; par = b.ich or V.HAUPT.get(max(b.sz, key=b.sz.get)); eig = eigene_umfragen(b, par); L = liste_von(b, par); um = s.umfragen; sch = getattr(s, "umfragen_schnitt", None) or []; dritte = getattr(s, "umfragen_institute", None)
     z = [{"liste": x["liste"], "inst": [round(i.get(x["liste"], 0)) for i in dritte] if dritte else [x["sitze"]], "schnitt": round(sch[-1].get(x["liste"], 0)) if sch else None, "vorher": round(um[-2][1].get(x["liste"], 0)) if len(um) > 1 else None, "ich": x["ich"]} for x in umfrage_tabelle(b)["zeilen"]] if um else []
     wa = [(d, sitze_aus(x)) for d, a, x in eig if a == "Wahlabsicht"][-12:]; gross = max((um[-1][1] if um else {L: 1}).items(), key=lambda kv: kv[1] if kv[0] != L else -1)[0]
-    mil = next(((d, zerlege(a), x) for d, a, x in reversed(eig) if zerlege(a)[2] and isinstance(x, dict)), None)
-    gs = [{"datum": iso(d), "gesetz": zerlege(a)[3], "milieu": zerlege(a)[2], "wert": round(100 * float(x)) if not isinstance(x, dict) else None} for d, a, x in eig if a.startswith("Gesetz ")][-6:]
+    nr = p.get("nr"); nr = nr if isinstance(nr, int) and 0 <= nr < len(eig) else len(eig) - 1
+    meine = [{"nr": i, "datum": iso(d), **dict(zip(("stufe", "region", "milieu", "gesetz"), (f"§{dict(UMF_STUFEN)[zerlege(a)[0]].strip('§')}§", *zerlege(a)[1:])))} for i, (d, a, _) in enumerate(eig)][::-1][:60]
     return {"partei": par, "liste": L, "datum": um[-1][0] if um else None, "institute": len(dritte) if dritte else 1, "zeilen": z, "preise": {k: v * s.preis for k, v in UM.PREIS.items()}, "stufen": UMF_STUFEN, "regionen": list(W.M.D["regionen"]), "milieus": LD.MIL, "gesetze": list(A.G),
             "eigene": {"datum": iso(wa[-1][0]), "reihen": [{"liste": x, "w": [round(d[1].get(x, 0)) for d in wa]} for x in (L, gross)]} if wa else None,
-            "milieu": {"datum": iso(mil[0]), "milieu": mil[1][2], "region": mil[1][1], "beteiligung": round(100 * mil[2]["beteiligung"]), "parteien": sorted(([k, round(100 * v)] for k, v in mil[2]["wahlabsicht"].items() if v >= .03), key=lambda x: -x[1])} if mil else None, "gesetz_ergebnisse": gs[::-1]}
+            "meine": meine, "ergebnis": umfrage_ergebnis(eig, nr) if eig else None}
 
 @sicht("Anbieten")
 def anbieten(b, p):
