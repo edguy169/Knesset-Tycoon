@@ -60,3 +60,6 @@ input[type=range]{accent-color:#0038B8;width:100%}
 .btn[hidden],span[hidden],div[hidden]{display:none!important}
 .main [data-zurpartei]{cursor:pointer}
 .main [data-zurpartei]:hover{text-decoration:underline}
+
+.wachs{transition:width .9s ease,top .9s ease}
+@media (prefers-reduced-motion:reduce){.wachs{transition:none}}

@@ -1,6 +1,6 @@
 """Ansichten der Ereignisse vor und nach Wahlen. Steht eine Frage des Spiels offen, kommt sie als frage mit, sonst zeigt die Seite den Stand"""
-import datetime, itertools, re, sys
-from .ansichten import (sicht, A, V, W, LD, FI, PO, KO, KM, GZ, UM, B, N, WA, c, stufen, iso, fl, pos, amt, liste_von, parteien_aktiv, umfrage_tabelle, fragen, termine, regionswahl, person_kurz, STUFE, groll_farbe)
+import datetime, itertools, random, re, sys
+from .ansichten import (sicht, A, V, W, LD, FI, PO, KO, KM, GZ, UM, B, N, WA, c, stufen, iso, fl, pos, amt, liste_von, parteien_aktiv, umfrage_tabelle, fragen, termine, regionswahl, lager_von, lager_sitze, person_kurz, STUFE, groll_farbe)
 from .sicht_knesset import zufriedenheit, st_partner, minister, bestaetigung_zeilen, blockade
 def frage(b, *namen):
     fs = [f for f in fragen(b) if f.get("bildschirm") in namen]; i = b.p.get("frage")
@@ -46,13 +46,35 @@ def stimmteilung(b, p):
     z.sort(key=lambda x: -x["w"]); [x.pop("w") for x in z]
     return {"ich": ich, "liste": L, "zeilen": z, "abkommen": [list(x) for x in abk], "termin": next((x for x in termine(b) if x["ziel"] == "Stimmteilung"), None), "frage": frage(b, "Stimmteilung")}
 
+def wahlnacht(w):
+    """Der Abend zum Ansehen, drei Prognosen um 22 Uhr und die Auszählung in Schritten. Der letzte Schritt ist das echte Ergebnis, alles davor
+    wackelt mit einem eigenen Zufall um das Ergebnis herum und ändert nichts am Spiel. Kleine Listen schwanken im Verhältnis stärker, so
+    bleibt die Sperrklausel lange offen"""
+    from kern import wahl as WA; z = random.Random("wahlabend " + str(w["datum"]) + str(sorted(w["sitze"].items()))); an = w["anteile"]; ls = [L for L, a in an.items() if a >= .003]
+    def sitze(x):
+        t = sum(x.values()); return WA.knessetwahl({L: a / t for L, a in x.items()}, W.ANDERE_ANTEIL, [tuple(y) for y in w.get("abkommen") or [] if y[0] in x and y[1] in x])
+    zug = {L: z.gauss(0, 1) for L in ls}; streu = lambda L: .045 / max(.02, an[L]) ** .5   # bei 23 % etwa 2 Punkte, bei 3,5 % etwa 0,8 Punkte
+    def bild(k, sd):
+        x = {L: an[L] * max(.3, 1 + streu(L) * sd * (.7 * zug[L] + .7 * k[L])) for L in ls}; t = sum(x.values()) / (sum(an[L] for L in ls) or 1); return {L: a / t for L, a in x.items()}
+    prog = []
+    for _ in range(3): x = bild({L: z.gauss(0, 1) for L in ls}, .55); prog.append({L: round(n) for L, n in sitze(x).items()})
+    st = []; k = {L: z.gauss(0, 1) for L in ls}
+    for pct, uhr in ((4, "22:40"), (11, "23:30"), (24, "0:20"), (38, "1:10"), (55, "2:00"), (71, "3:10"), (86, "4:30"), (96, "6:00")):
+        k = {L: .75 * k[L] + .66 * z.gauss(0, 1) for L in ls}; x = bild(k, (1 - pct / 100) ** .5); s_ = sitze(x); st.append({"pct": pct, "uhr": uhr, "zeilen": {L: [round(100 * x[L] * (1 - W.ANDERE_ANTEIL), 2), round(s_.get(L, 0))] for L in ls}})
+    st.append({"pct": 100, "uhr": "", "zeilen": {L: [round(100 * an[L] * (1 - W.ANDERE_ANTEIL), 2), round(w["sitze"].get(L, 0))] for L in ls}})
+    return {"prognosen": prog, "stufen": st, "lager": {L: lager_von(L) for L in ls}, "huerde": round(100 * WA.HUERDE, 2)}
 @sicht("Wahlabend")
 def wahlabend(b, p):
     s = b.s; ws = regionswahl(b); w = ws[-1] if ws else None; nr = 19 + getattr(s, "wahlen_gezaehlt", 0)
     if not getattr(s, "wahlen_gezaehlt", 0): return {"leer": True, "nr": 20, "wahl": iso(s.termine.get("knesset")), "jetzt": umfrage_tabelle(b)["zeilen"]}
     if not w: w = {"datum": iso(getattr(s, "letzte_wahl", None)), "sitze": {k: v for k, v in s.sitze.items()}, "anteile": {k: float(v) for k, v in (getattr(s, "wahl_anteile", None) or {}).items()}, "vorher": {}, "vorher_anteile": {}, "beteiligung": None, "listen": {k: v for k, v in b.listen.items()}}
-    va = w.get("vorher_anteile") or {}; z = [{"liste": L, "sitze": round(w["sitze"].get(L, 0)), "diff": round(w["sitze"].get(L, 0) - w["vorher"][L]) if L in w.get("vorher", {}) else None, "anteil": round(100 * a, 1), "a_diff": round(100 * (a - va[L]), 1) if L in va else None, "ich": bool(b.ich and b.ich in (w["listen"].get(L) or [L]))} for L, a in w["anteile"].items() if a >= .003]
-    return {"nr": nr, "datum": w["datum"], "zeilen": sorted(z, key=lambda x: (-x["sitze"], -x["anteil"])), "beteiligung": w.get("beteiligung"), "gesamt": w.get("beteiligung_gesamt"), "uebergang": b.uebergang, "offen": bool(frage(b, "Regierungsbildung", "Verhandler", "Koalition", "Zuschauer"))}
+    va = w.get("vorher_anteile") or {}; gf = 1 - W.ANDERE_ANTEIL; gv = gf if nr > 20 else 1.0   # an allen gültigen Stimmen, die Werte von 2013 sind es schon
+    z = [{"liste": L, "sitze": round(w["sitze"].get(L, 0)), "diff": round(w["sitze"].get(L, 0) - w["vorher"][L]) if L in w.get("vorher", {}) else None, "anteil": round(100 * a * gf, 1), "a_diff": round(100 * (a * gf - va[L] * gv), 1) if L in va else None, "ich": bool(b.ich and b.ich in (w["listen"].get(L) or [L]))} for L, a in w["anteile"].items() if a >= .003]
+    f = next((f for f in b.partie.fragen() if f.get("pflicht")), None) if b.partie.spieler else None; an = {k: v * 100 * (1 - W.ANDERE_ANTEIL) for k, v in w["anteile"].items()}
+    from kern import wahl as WA
+    return {"abend": wahlnacht(w) if w.get("regionen") is not None else None, "weiter": [f.get("bildschirm") or "Nachrichten", {"frage": f["id"]}] if f else ["Regierungsbildung", {}], "live": bool(p.get("live")),
+            "gescheitert": sorted(([L, round(a, 2)] for L, a in an.items() if a >= 1 and not w["sitze"].get(L)), key=lambda x: -x[1]), "huerde": round(100 * WA.HUERDE, 2), "lager": lager_sitze({L: w["sitze"].get(L, 0) for L in w["anteile"]}),
+            "nr": nr, "datum": w["datum"], "zeilen": sorted(z, key=lambda x: (-x["sitze"], -x["anteil"])), "beteiligung": w.get("beteiligung"), "gesamt": w.get("beteiligung_gesamt"), "uebergang": b.uebergang, "offen": bool(frage(b, "Regierungsbildung", "Verhandler", "Koalition", "Zuschauer"))}
 
 def kombinationen(b, mit=None, n=6):
     """Mögliche Mehrheiten ohne überzählige Partner, von den beiden größten Fraktionen aus. Reihenfolge nach dem Beziehungswert der Partner zum Kopf"""

@@ -4746,3 +4746,11 @@ Neuer Menüpunkt unter Knesset und Regierung, Text „Alle Parteien mit Chef, Ei
 ## 436 Mitglieder ohne Rundungsfehler (Fehler, gemeldet von Pascal am 25. Dezember 2026)
 
 Kein Text im Doc. Mitglieder nach Milieu und Anteil ergeben zusammen immer genau die Zeile und die Gesamtzahl, die Anteile der Gruppen in der Parteizentrale immer 100 %.
+
+## 437 Wahlabend (Fehler und Wunsch von Pascal vom 25. Dezember 2026)
+
+Bildschirm Wahlabend, Text „Ergebnis je Liste mit Gewinn und Verlust, Wahlbeteiligung je Gruppe, neue Sitzverteilung“, anfügen „Er kommt gleich nach der Zählung und vor der ersten Verhandlung. Zuerst zeigen drei Institute um 22 Uhr ihre Prognosen, dann läuft die Auszählung in neun Schritten bis zum Morgen, am Ende stehen die eigenen Sitze, die Lager mit der Marke von 61 Sitzen und die Listen, die an der Sperrklausel gescheitert sind. Prognosen und Zwischenstände sind nur Anzeige. Jeder Teil lässt sich überspringen.“ Vorher kam die erste Verhandlungsfrage dazwischen, das Ergebnis erschien erst nach der Regierungsbildung, auch in der Statistik. Stimmenanteile stehen jetzt überall als Anteil an allen gültigen Stimmen.
+
+## 438 Gleicher Parteiname im nächsten Spiel (Fehler, gefunden am 25. Dezember 2026)
+
+Kein Text im Doc. Der Name der eigenen Partei galt nach einem Spiel als vergeben, bis das Programm neu gestartet wurde. Behoben.

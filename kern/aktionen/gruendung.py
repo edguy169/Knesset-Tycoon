@@ -26,11 +26,13 @@ def ziele_vorschlag(felder):
         return list(PO.ziele_aus_chef(dict(milieu=ch["milieu"], anteil=ch["anteil"], pos={a: float(felder["position"][a]) for a in ACHSEN})))
     return list(felder.get("ziele") or [])
 
+# Namen vom Start, einmal beim Laden gemerkt. Geprüft wird vor dem neuen Spiel, da stehen noch die Parteien des vorigen in den Listen
+_BELEGT = set(W.PARTEIEN) | set(W._START_LISTEN) | set(RG._V.F) | set(A.POS)
 def pruefen(felder, vergeben=()):
     """Grund, warum die Gründung so nicht geht, sonst None."""
     f = felder or {}; name = str(f.get("name") or "").strip(); ch = f.get("chef") or {}; pos = f.get("position") or {}
     if not 2 <= len(name) <= 40 or set(name) & VERBOTEN or name.startswith("Partei "): return "name_ungueltig"
-    belegt = set(W.PARTEIEN) | set(W._START_LISTEN) | set(RG._V.F) | set(A.POS) | set(vergeben)
+    belegt = _BELEGT | set(vergeben)
     if name.lower() in {str(x).lower() for x in belegt}: return "name_vergeben"
     try:
         if any(not -100 <= float(pos[a]) <= 100 for a in ACHSEN): return "position_ungueltig"

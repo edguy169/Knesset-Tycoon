@@ -180,16 +180,20 @@ def main(b, p):
     return {"hinweis": hin, "umfrage": umfrage_tabelle(b), "eigen": {**partei_karte(b, eig), "wk_frei": wk_frei(b, eig)} if eig else None, "zuschauer": b.zuschauer,
             "meldungen": meldungen(b, 4), "termine": [x for x in termine(b) if x["wochen"] <= 60][:5], "fragen": len(b.partie.fragen())}
 
+def lager_von(L):
+    """Lager einer Liste nach den beiden Führenden in der Verhandlung, rechts, links oder ohne"""
+    fu = [x for x in getattr(V, "LAGER_FUEHR", []) if x]
+    if len(fu) != 2: return "ohne"
+    fu.sort(key=lambda f: -A.POS[V.HAUPT[f]]["S"]); f = RG.FRAKTION_DER_LISTE.get(L)
+    return "rechts" if f and (f == fu[0] or V.LAGER.get((f, fu[0]))) else "links" if f and (f == fu[1] or V.LAGER.get((f, fu[1]))) else "ohne"
+def lager_sitze(sitze):
+    lag = {"rechts": 0, "links": 0, "ohne": 0}
+    for L, n in sitze.items(): lag[lager_von(L)] += n
+    return lag
 @sicht("Nachrichten")
 def nachrichten(b, p):
     s = b.s; ab = iso(s.datum - datetime.timedelta(weeks=8)); ms = meldungen(b, ab=ab); r = p.get("reiter", "alle")
-    um = s.umfragen[-1][1] if s.umfragen else {}; lag = {"rechts": 0, "links": 0, "ohne": 0}
-    fu = [x for x in getattr(V, "LAGER_FUEHR", []) if x]   # die beiden Führenden der Lager in der Verhandlung
-    if len(fu) == 2:
-        fu.sort(key=lambda f: -A.POS[V.HAUPT[f]]["S"])
-        for L, n in um.items():
-            f = RG.FRAKTION_DER_LISTE.get(L)
-            lag["rechts" if f and (f == fu[0] or V.LAGER.get((f, fu[0]))) else "links" if f and (f == fu[1] or V.LAGER.get((f, fu[1]))) else "ohne"] += n
+    um = s.umfragen[-1][1] if s.umfragen else {}; lag = lager_sitze(um)
     mb = getattr(s, "monatsbilanz", None) or {}
     return {"reiter": r, "meldungen": ms if r == "alle" else [m for m in ms if m["gruppe"] == r], "fragen": fragen(b), "lager": {k: round(v) for k, v in lag.items()} if um else None, "termine": termine(b)[:9],
             "monat": {"monat": iso(s.datum)[:7], "tote": round(mb.get("tote", 0)), "anschlaege": round(mb.get("anschlaege", 0)), "raketen": round(mb.get("raketen", 0))}}

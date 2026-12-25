@@ -123,7 +123,7 @@ class Bruecke:
     def _nach_woche(self, r, n):
         """Verläufe mitschreiben und wählen, welcher Bildschirm nach der Rechnung aufgeht"""
         mitschrift(self._p); neu = [x[1] for x in self._p.s.chronik[n:]]
-        if r.get("woche_gerechnet") and any(x.startswith("Knessetwahl") for x in neu): r["bildschirm"] = "Wahlabend"
+        if self._p.optionen.pop("wahl_neu", None): r["bildschirm"], r["param"] = "Wahlabend", {"live": 1}
         elif r.get("woche_gerechnet") and any(x.startswith("Kommunalwahl") for x in neu): r["bildschirm"] = "Kommunalwahl"
         else:
             f = next((f for f in self._p.fragen() if f.get("pflicht")), None)
@@ -205,24 +205,8 @@ class Bruecke:
         return {"ok": True}
 OHNE_SPIEL = {"Menue", "Spielstart", "Gruendung", "Aussehen", "Optionen", "Speichern", "Logos", "Editor", "EditorPolitiker", "EditorMilieus", "EditorGesetze", "EditorBeziehungen", "EditorSperrklausel"}
 
-def mitschrift(partie):
-    """Verläufe, die der Kern nicht merkt (Land, Mitglieder, Beliebtheit, Ergebnis je Region am Wahltag, Amtszeiten). Liegt in
-    partie.optionen, wird also mit gesichert, wirkt auf keine Rechnung. Liest nur."""
-    from . import ansichten as X
-    s, o = partie.s, partie.optionen; m = o.setdefault("mitschrift", {"land": [], "mitglieder": {}, "bel": {}, "mp_liste": [], "mp": {}, "bm_seit": {}}); d = s.datum.isoformat()
-    if m["land"] and m["land"][-1][0] == d: return
-    m["land"].append([d, {k: round(float(s.land[k]), 2) for k in ("wachstum", "arbeitslos", "inflation", "defizit", "schuld", "leitzins")}])
-    for p, f in s.fin.items(): m["mitglieder"].setdefault(p, []).append([d, round(float(sum(f["mitglieder"].values())))])
-    for q in s.politiker:
-        if q["status"] == "aktiv" and q.get("partei"): m["bel"].setdefault(q["name"], []).append([d, round(float(q["bel"]), 1)])
-    for v in list(m["mitglieder"].values()) + list(m["bel"].values()) + [m["land"]]:   # nach 5 Jahren wird die ältere Hälfte ausgedünnt
-        if len(v) > 260: v[:130] = v[:130:2]
-    mp = next((q for q in s.politiker if q.get("amt") == "Ministerpräsident" and q["status"] == "aktiv"), None)
-    if mp and (not m["mp_liste"] or m["mp_liste"][-1][1] != mp["name"]): m["mp_liste"].append([d, mp["name"], mp.get("partei")])
-    for r in (s.chroniken or {}).get("Regierungen", []):
-        if r[0] not in m["mp"] and mp: m["mp"][r[0]] = mp["name"]
-    for r, x in s.buergermeister.items():
-        if x and m["bm_seit"].get(r, {}).get("name") != x["name"]: m["bm_seit"][r] = {"name": x["name"], "seit": d if r in m["bm_seit"] else None}
+def wahl_merken(X, s, o, m, d):
+    """Ergebnis einer neuen Knessetwahl festhalten, wahl_neu heißt, der Wahlabend steht noch aus"""
     n = getattr(s, "wahlen_gezaehlt", 0); w = o.setdefault("wahlen", []); tag = m.get("termin"); t_ = s.termine.get("knesset"); m["termin"] = t_.isoformat() if t_ else None   # letzte_wahl ist der Montag der Woche, gewählt wird am Termin
     if n and (not w or w[-1].get("n") != n):
         LS = list(s.wahl_anteile or {}); R = X.W.M.R; D = X.W.M.D; reg = {}
@@ -242,10 +226,32 @@ def mitschrift(partie):
         rest = {r: 1.0 if r in X.KM.STAEDTE else 1.1 for r in D["regionen"]}; wb = sum(x["wb"] for x in D["regionen"].values())   # Doc Wahlbeteiligung, außerhalb der Großstädte Faktor 1,1
         f = {mi: sum(rest[r] * x["wb"] * x["anteile"][mi] for r, x in D["regionen"].items()) / max(1, sum(x["wb"] * x["anteile"][mi] for x in D["regionen"].values())) for mi in bet}
         ges = sum(x["wb"] * x["anteile"][mi] * min(.95, bet[mi] * rest[r]) for r, x in D["regionen"].items() for mi in bet) / wb if bet else None
-        ls = {L: list(p) for L, p in (getattr(s, "listen", None) or X.W._START_LISTEN).items()}; roh = {L: int(k) for L, k in ((e, k) for e, k in s.sitze.items())}
+        ls = {L: list(p) for L, p in (getattr(s, "listen", None) or X.W._START_LISTEN).items()}; roh = {L: int(k) for L, k in s.sitze.items()}
+        for L, ps in ls.items():   # Liste ohne gemeinsame Fraktion, ihre Sitze stehen bei den Parteien
+            if len(ps) > 1 and not roh.get(L): roh[L] = sum(int(s.sitze.get(x, 0)) for q in ps for x in (q if q not in ls else None, f"{q} (Fraktion)") if x)
         alt = w[-1] if w else None; vor = alt["sitze"] if alt else vorher_2013(s, ls); vora = alt["anteile"] if alt else ANTEIL_2013
         w.append({"n": n, "datum": tag or str(getattr(s, "letzte_wahl", None) or d), "sitze": roh, "anteile": {L: round(float(a), 4) for L, a in (s.wahl_anteile or {}).items()}, "vorher": dict(vor), "vorher_anteile": dict(vora), "listen": ls, "regionen": reg,
                   "beteiligung": sorted(([mi, round(100 * min(.95, x * f[mi]))] for mi, x in bet.items()), key=lambda y: -y[1]) if bet else None, "beteiligung_gesamt": round(100 * ges, 1) if ges else None, "abkommen": [list(x) for x in (getattr(s, "abkommen", None) or [])]})
+        o["wahl_neu"] = n
+def mitschrift(partie):
+    """Verläufe, die der Kern nicht merkt (Land, Mitglieder, Beliebtheit, Ergebnis je Region am Wahltag, Amtszeiten). Liegt in
+    partie.optionen, wird also mit gesichert, wirkt auf keine Rechnung. Liest nur."""
+    from . import ansichten as X
+    s, o = partie.s, partie.optionen; m = o.setdefault("mitschrift", {"land": [], "mitglieder": {}, "bel": {}, "mp_liste": [], "mp": {}, "bm_seit": {}}); d = s.datum.isoformat()
+    wahl_merken(X, s, o, m, d)   # auch mitten in der Woche, das Ergebnis steht vor der ersten Verhandlung
+    if m["land"] and m["land"][-1][0] == d: return
+    m["land"].append([d, {k: round(float(s.land[k]), 2) for k in ("wachstum", "arbeitslos", "inflation", "defizit", "schuld", "leitzins")}])
+    for p, f in s.fin.items(): m["mitglieder"].setdefault(p, []).append([d, round(float(sum(f["mitglieder"].values())))])
+    for q in s.politiker:
+        if q["status"] == "aktiv" and q.get("partei"): m["bel"].setdefault(q["name"], []).append([d, round(float(q["bel"]), 1)])
+    for v in list(m["mitglieder"].values()) + list(m["bel"].values()) + [m["land"]]:   # nach 5 Jahren wird die ältere Hälfte ausgedünnt
+        if len(v) > 260: v[:130] = v[:130:2]
+    mp = next((q for q in s.politiker if q.get("amt") == "Ministerpräsident" and q["status"] == "aktiv"), None)
+    if mp and (not m["mp_liste"] or m["mp_liste"][-1][1] != mp["name"]): m["mp_liste"].append([d, mp["name"], mp.get("partei")])
+    for r in (s.chroniken or {}).get("Regierungen", []):
+        if r[0] not in m["mp"] and mp: m["mp"][r[0]] = mp["name"]
+    for r, x in s.buergermeister.items():
+        if x and m["bm_seit"].get(r, {}).get("name") != x["name"]: m["bm_seit"][r] = {"name": x["name"], "seit": d if r in m["bm_seit"] else None}
 ANTEIL_2013 = {"Likud": .151, "Zionistische Union": .164, "Vereinte Liste": .092, "Yesh Atid": .143, "Jüdisches Heim": .091, "Shas": .087, "Yisrael Beiteinu": .083, "UTJ": .052, "Meretz": .045}   # aus dem Entwurf Wahlabend (Ergebnis minus Veränderung seit 2013)
 def vorher_2013(s, listen):
     from kern import finanzen as FI

@@ -57,7 +57,7 @@ def archiv_wahlen(b, p):
     s = b.s; ws = regionswahl(b); alte = [{"nr": x["knesset"], "datum": d_alt(x["datum"]), "beteiligung": x["beteiligung"], "sitze": [[alt(n), k] for n, k in x["sitze"]]} for x in _C["wahlen"]]
     neu = [{"nr": 20 + i, "datum": w["datum"], "beteiligung": w.get("beteiligung_gesamt"), "sitze": [[{"p": L}, round(n)] for L, n in sorted(w["sitze"].items(), key=lambda x: -x[1]) if n]} for i, w in enumerate(ws)]
     l = ws[-1] if ws else None; let = None
-    if l: let = {"nr": 19 + len(ws), "datum": l["datum"], "zeilen": [{"liste": L, "anteil": round(100 * a, 1), "sitze": round(l["sitze"].get(L, 0)), "diff": round(l["sitze"].get(L, 0) - l["vorher"][L]) if L in l["vorher"] else None, "ich": bool(b.ich and b.ich in (l["listen"].get(L) or [L]))} for L, a in sorted(l["anteile"].items(), key=lambda x: -x[1]) if a >= .003],
+    if l: let = {"nr": 19 + len(ws), "datum": l["datum"], "zeilen": [{"liste": L, "anteil": round(100 * a * (1 - W.ANDERE_ANTEIL), 1), "sitze": round(l["sitze"].get(L, 0)), "diff": round(l["sitze"].get(L, 0) - l["vorher"][L]) if L in l["vorher"] else None, "ich": bool(b.ich and b.ich in (l["listen"].get(L) or [L]))} for L, a in sorted(l["anteile"].items(), key=lambda x: -x[1]) if a >= .003],
                  "gemeinsam": [[L, ps] for L, ps in l["listen"].items() if len(ps) > 1], "abkommen": l.get("abkommen", [])}
     return {"letzte": let, "alle": neu[::-1] + alte[::-1]}
 @sicht("ArchivUmfragen")
