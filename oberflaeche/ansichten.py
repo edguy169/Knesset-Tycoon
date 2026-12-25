@@ -224,7 +224,7 @@ def karte(b, p):
     for r in W.M.D["regionen"]:
         rat = s.raete.get(r) or {}; rs = (lw or {}).get("regionen", {}).get(r); st_ = max(rs, key=rs.get) if rs else None; rp = max(rat, key=rat.get) if rat else None
         lg = lage_wert(s, r)
-        z.append({"region": r, "stadt": r in KM.STAEDTE, "wahl": st_, "rat": rp, "bm": (bm.get(r) or {}).get("name"), "bm_partei": (bm.get(r) or {}).get("partei"), "lage": lage_farbe(lg)})
+        z.append({"region": r, "stadt": r in KM.STAEDTE, "wahl": st_, "rat": rp, "bm": (bm.get(r) or {}).get("name"), "bm_partei": (bm.get(r) or {}).get("partei"), "lage": lage_farbe(lg), "anteil": round(100 * W.M.D["regionen"][r]["anteile"].get(art, 0))})
     d = next(iter([t for k, t in s.termine.items() if k.startswith("kommunal ") and reg in KM.BEZIRK.get(k[9:], ([],))[0]]), None)
     rs = (lw or {}).get("regionen", {}).get(reg)
     return {"art": art, "region": reg, "stadt": reg in KM.STAEDTE, "wahltag": lw["datum"] if lw else None, "ergebnis": sorted(([k, v] for k, v in rs.items() if v >= .01), key=lambda x: -x[1])[:8] if rs else None,

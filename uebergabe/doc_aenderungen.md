@@ -4782,3 +4782,7 @@ Kein Text im Doc. Waren nach dem Austritt eines Partners Ressorts unbesetzt, bra
 ## 444 Mehr über die Parteien beim Übernehmen (Pascal, 25. Dezember 2026)
 
 Bildschirm Spielstart, bei „Partei übernehmen“ anfügen „Jede Partei zeigt ihre Sitze in der 19. Knesset, ob sie in der Übergangsregierung oder in der Opposition ist, ihre Minister, den Ministerpräsidenten oder Oppositionsführer und mit wem sie eine gemeinsame Liste hat“. Bildschirm Parteien, anfügen „Listenpartner“, die Seite einer Partei zeigt ihre Ämter und Listenpartner. Zeigt die Umfrage nur die gemeinsame Liste, steht das dabei.
+
+## 445 Milieus nach Regionen (Pascal, 25. Dezember 2026)
+
+Bildschirm Karte, anfügen „Jede Region zeigt die Anteile der Milieus, und die Karte lässt sich nach dem Anteil eines Milieus färben“. Bildschirm Milieus, anfügen „Tabelle, in welchen Regionen das Milieu lebt, mit Anteil an der Region und Zahl der Wahlberechtigten“.
