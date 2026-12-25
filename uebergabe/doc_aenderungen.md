@@ -4778,3 +4778,7 @@ Bildschirm Spielstart, anfügen „Tutorial an oder aus“. Optionen ebenso. Rah
 ## 443 Neue Partner bei unbesetzten Ressorts (Fehler, gefunden am 25. Dezember 2026)
 
 Kein Text im Doc. Waren nach dem Austritt eines Partners Ressorts unbesetzt, brach die Vorschau beim Erweitern der Koalition ab. Behoben.
+
+## 444 Mehr über die Parteien beim Übernehmen (Pascal, 25. Dezember 2026)
+
+Bildschirm Spielstart, bei „Partei übernehmen“ anfügen „Jede Partei zeigt ihre Sitze in der 19. Knesset, ob sie in der Übergangsregierung oder in der Opposition ist, ihre Minister, den Ministerpräsidenten oder Oppositionsführer und mit wem sie eine gemeinsame Liste hat“. Bildschirm Parteien, anfügen „Listenpartner“, die Seite einer Partei zeigt ihre Ämter und Listenpartner. Zeigt die Umfrage nur die gemeinsame Liste, steht das dabei.

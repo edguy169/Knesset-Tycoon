@@ -123,7 +123,9 @@ def partei_karte(b, p):
     s = b.s; ch = PO.chef(s, p); L = liste_von(b, p); um = s.umfragen[-1][1] if s.umfragen else {}
     ups = getattr(s, "umfrage_partei_sitze", None) or {}
     return {"partei": p, "chef": ch["name"] if ch else None, "sitze": round(FI.partei_sitze(s).get(p, 0)), "umfrage": round(ups[p]) if p in ups else um.get(L), "typ": TYP.get(A.TYP.get(p), ""),
-            "pos": pos(p), "mitglieder": round(sum(s.fin[p]["mitglieder"].values())) if p in s.fin else None, "liste": L, "liste_partner": len(b.listen.get(L, [])) > 1}
+            "pos": pos(p), "mitglieder": round(sum(s.fin[p]["mitglieder"].values())) if p in s.fin else None, "liste": L, "liste_partner": len(b.listen.get(L, [])) > 1, "partner": [x for x in b.listen.get(L, []) if x != p], "umfrage_liste": len(b.listen.get(L, [])) > 1 and not any(x in ups for x in b.listen[L] if x != L),   # die Umfrage nennt dann nur die gemeinsame Liste
+           
+            "aemter": [[q["amt"], q["name"]] for q in PO.aktive(s, p) if q.get("amt") in A.RESSORTS or q.get("amt") in ("Ministerpräsident", "Wechsel-Ministerpräsident", "Oppositionsführer")]}
 def wk_frei(b, p):
     wk = getattr(b.s, "wk", None); L = liste_von(b, p)
     d = wk and wk["listen"].get(L); return fl(d["budget"]) if d else None
@@ -256,7 +258,7 @@ def parteien(b, p):
     s = b.s; z = []
     for q in parteien_aktiv(s):
         k = partei_karte(b, q); f = PO.FRAKTION_DER_PARTEI.get(q); w, ch_ = bez_chip(q, b.ich) if b.ich and q != b.ich else (None, None)
-        z.append({"partei": q, "chef": k["chef"], "pos": k["pos"], "typ": k["typ"], "sitze": k["sitze"], "umfrage": k["umfrage"], "liste": k["liste"] if k["liste_partner"] else None, "ziele": A.ZIEL.get(q) or [], "beziehung": ch_,
+        z.append({"partei": q, "chef": k["chef"], "pos": k["pos"], "typ": k["typ"], "sitze": k["sitze"], "umfrage": k["umfrage"], "liste": k["liste"] if k["liste_partner"] else None, "partner": k["partner"], "umfrage_liste": k["umfrage_liste"], "ziele": A.ZIEL.get(q) or [], "beziehung": ch_,
                   "seite": c("blau", "Regierung") if f in b.koal else c("gelb", "toleriert") if f in b.tol else c("grau", "Opposition") if k["sitze"] else c("grau", "nicht in der Knesset")})
     z.sort(key=lambda x: (-x["sitze"], -(x["umfrage"] or 0))); return {"ich": b.ich, "zeilen": z}
 def fremde_partei(b, q):

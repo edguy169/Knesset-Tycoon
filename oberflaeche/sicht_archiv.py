@@ -87,10 +87,16 @@ spr = lambda b, p: b.spr if b is not None else p.get("_sprache", "de")
 def menue(b, p): return {"spiel": b is not None, "sprache": spr(b, p), "speichern": VB.SPEICHERN_ECHT, **fest(b, spr(b, p))}
 @sicht("Optionen")
 def optionen(b, p): return {"spiel": b is not None, "optionen": (b.partie.optionen if b is not None else {}) and {k: v for k, v in b.partie.optionen.items() if k in ("ereignisse", "kommunal", "sprache", "tempo")}, "echt": VB.API_ECHT, **fest(b, spr(b, p))}
+START_LISTEN = [list(ps) for ps in W._START_LISTEN.values() if len(ps) > 1]   # Stand beim Laden, bevor ein Spiel die Listen ändert
+START_REGIERUNG = {"Likud", "Yisrael Beiteinu", "Jüdisches Heim", "Tkuma"}   # Übergangsregierung bis zur Wahl, 43 Sitze (Doc Startdaten Personen), wie reg_parteien im Kern
+def start_lage(x):
+    """Sitze der 19. Knesset, Seite, Ämter und Listenpartner einer Partei im Januar 2015"""
+    n = FI.STICHTAG_2015.get(x, 0); am = [[r, q["name"]] for q in START_POL if q.get("partei") == x for r in (*A.RESSORTS, "Ministerpräsident", "Oppositionsführer") if (q.get("posten") or "").startswith(r)]
+    return {"sitze": n, "seite": c("blau", "Regierung") if x in START_REGIERUNG else c("grau", "Opposition") if n else c("grau", "nicht in der Knesset"), "aemter": am, "liste": next(([y for y in ps if y != x] for ps in START_LISTEN if x in ps), [])}
 @sicht("Spielstart")
 def spielstart(b, p):
     ch = chefs(); D = A.D
-    return {"parteien": [{"partei": x, "typ": D["TYP"].get(x, "Programm"), "chef": ch.get(x), "pos": {a: round(v) for a, v in D["POS"][x].items()}, "ziel": list(D["ZIEL"].get(x) or [])} for x in START_P], "echt": VB.API_ECHT, **fest(b, spr(b, p))}
+    return {"parteien": [{"partei": x, "typ": D["TYP"].get(x, "Programm"), "chef": ch.get(x), "pos": {a: round(v) for a, v in D["POS"][x].items()}, "ziel": list(D["ZIEL"].get(x) or []), **start_lage(x)} for x in START_P], "echt": VB.API_ECHT, **fest(b, spr(b, p))}
 @sicht("Gruendung", "Aussehen")
 def gruendung(b, p):
     M_ = roh_waehler(); st = lambda x: 3 if x >= 30 else 2 if x >= 15 else 1   # Kern-, Neben- und Randachse wie auf dem Bildschirm Milieus
