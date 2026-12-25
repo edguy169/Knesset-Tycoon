@@ -83,7 +83,7 @@ def katalog(b):
     for r, x in getattr(s, "buergermeister", {}).items():
         if x and x["name"] not in pol: pol[x["name"]] = {"name": N.politiker(x["name"]), "bild": N.aussehen_aus(x["name"], x, b.partie), "partei": x.get("partei")}
     if s.praesident not in pol: pol[s.praesident] = {"name": N.politiker(s.praesident), "bild": N.aussehen_aus(s.praesident, {"jahrgang": 1939}, b.partie), "partei": None}
-    return {"parteien": pa, "politiker": pol, **katalog_fest(b.spr)}
+    return {"parteien": pa, "politiker": pol, "listen": {L: list(ps) for L, ps in b.listen.items() if len(ps) > 1}, **katalog_fest(b.spr)}
 def katalog_fest(spr):
     return {"milieus": {m: N.milieu(m, spr) for m in LD.MIL}, "regionen": {r: N.region(r, spr) for r in W.M.D["regionen"]},
             "ressorts": {r: N.ressort(r, spr) for r in N.RESSORT}, "gesetze": {g: N.gesetz(g, spr) for g in A.G}}
@@ -122,7 +122,8 @@ def umfrage_tabelle(b, eintrag=None):
 def partei_karte(b, p):
     s = b.s; ch = PO.chef(s, p); L = liste_von(b, p); um = s.umfragen[-1][1] if s.umfragen else {}
     ups = getattr(s, "umfrage_partei_sitze", None) or {}
-    return {"partei": p, "chef": ch["name"] if ch else None, "sitze": round(FI.partei_sitze(s).get(p, 0)), "umfrage": round(ups[p]) if p in ups else um.get(L), "typ": TYP.get(A.TYP.get(p), ""),
+    f = PO.FRAKTION_DER_PARTEI.get(p); n = round(FI.partei_sitze(s).get(p, 0))
+    return {"partei": p, "seite": c("blau", "Regierung") if f in b.koal else c("gelb", "toleriert") if f in b.tol else c("grau", "Opposition") if n else c("grau", "nicht in der Knesset"), "chef": ch["name"] if ch else None, "sitze": round(FI.partei_sitze(s).get(p, 0)), "umfrage": round(ups[p]) if p in ups else um.get(L), "typ": TYP.get(A.TYP.get(p), ""),
             "pos": pos(p), "mitglieder": round(sum(s.fin[p]["mitglieder"].values())) if p in s.fin else None, "liste": L, "liste_partner": len(b.listen.get(L, [])) > 1, "partner": [x for x in b.listen.get(L, []) if x != p], "umfrage_liste": len(b.listen.get(L, [])) > 1 and not any(x in ups for x in b.listen[L] if x != L),   # die Umfrage nennt dann nur die gemeinsame Liste
            
             "aemter": [[q["amt"], q["name"]] for q in PO.aktive(s, p) if q.get("amt") in A.RESSORTS or q.get("amt") in ("Ministerpräsident", "Wechsel-Ministerpräsident", "Oppositionsführer")]}
@@ -229,7 +230,7 @@ def karte(b, p):
     rs = (lw or {}).get("regionen", {}).get(reg)
     return {"art": art, "region": reg, "stadt": reg in KM.STAEDTE, "wahltag": lw["datum"] if lw else None, "ergebnis": sorted(([k, v] for k, v in rs.items() if v >= .01), key=lambda x: -x[1])[:8] if rs else None,
             "rat": sorted(([k, v] for k, v in (s.raete.get(reg) or {}).items() if v), key=lambda x: -x[1]), "koalition": s.ratskoalition.get(reg), "bm": (bm.get(reg) or {}).get("name"), "bm_partei": (bm.get(reg) or {}).get("partei"), "kommunal": iso(d), "zeilen": z,
-            "hat_wahl": bool(lw), "wb": round(W.M.D["regionen"][reg]["wb"]), "milieus": sorted(([m, round(100 * x)] for m, x in W.M.D["regionen"][reg]["anteile"].items() if x >= .02), key=lambda x: -x[1])}
+            "hat_wahl": bool(lw), "listen": {L: list(ps) for L, ps in ((lw or {}).get("listen") or {}).items() if len(ps) > 1}, "wb": round(W.M.D["regionen"][reg]["wb"]), "milieus": sorted(([m, round(100 * x)] for m, x in W.M.D["regionen"][reg]["anteile"].items() if x >= .02), key=lambda x: -x[1])}
 def lage_wert(s, r): return s.lage[r] if hasattr(s, "lage") else LD._lage0(r)   # vor der ersten Woche stehen die Startwerte noch nicht im Stand
 def wohnpreise(s): return getattr(s, "wohnpreis", None) or LD.WOHNPREIS0
 def lage_farbe(x): return stufen(x, (30, "gruen", "ruhig"), (38, "gelb", "wachsam"), (70, "rot", "angespannt"), (None, "schwarz", "Krieg"))
@@ -259,8 +260,8 @@ def parteien(b, p):
     for q in parteien_aktiv(s):
         k = partei_karte(b, q); f = PO.FRAKTION_DER_PARTEI.get(q); w, ch_ = bez_chip(q, b.ich) if b.ich and q != b.ich else (None, None)
         z.append({"partei": q, "chef": k["chef"], "pos": k["pos"], "typ": k["typ"], "sitze": k["sitze"], "umfrage": k["umfrage"], "liste": k["liste"] if k["liste_partner"] else None, "partner": k["partner"], "umfrage_liste": k["umfrage_liste"], "ziele": A.ZIEL.get(q) or [], "beziehung": ch_,
-                  "seite": c("blau", "Regierung") if f in b.koal else c("gelb", "toleriert") if f in b.tol else c("grau", "Opposition") if k["sitze"] else c("grau", "nicht in der Knesset")})
-    z.sort(key=lambda x: (-x["sitze"], -(x["umfrage"] or 0))); return {"ich": b.ich, "zeilen": z}
+                  "liste_name": k["liste"], "seite": k["seite"]})
+    z.sort(key=lambda x: (-x["sitze"], -(x["umfrage"] or 0))); return {"ich": b.ich, "zeilen": z, "listen": sorted(([L, list(ps), next((x["umfrage"] for x in z if x["umfrage_liste"] and x["partei"] in ps), None)] for L, ps in b.listen.items() if len(ps) > 1), key=lambda x: -(x[2] or 0))}
 def fremde_partei(b, q):
     """Was an einer anderen Partei öffentlich ist, ihre wichtigsten Gesetze und ihr Verhältnis zu den übrigen Parteien"""
     from . import betraege as BT

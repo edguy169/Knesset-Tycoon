@@ -57,6 +57,9 @@ const PA = p => (Z.kat && Z.kat.parteien[p]) || {name: '?', farbe: '#5A6680'};
 const farbeP = p => PA(p).farbe;
 const nameP = p => esc(PA(p).name);
 const punkt = f => `<span class="dot" style="background:${f}"></span>`;
+/* Name einer Liste mit ihren Parteien, listen für Ergebnisse von früher, sonst der Stand von heute */
+const aus = (L, listen) => (listen || (Z.kat && Z.kat.listen) || {})[L];
+const pl = (L, listen) => { const ps = aus(L, listen); return ps ? `<span class="row" style="gap:2px 8px;font-weight:inherit">${pp(L)}${chip('blau', '§Liste§')}<span class="muted" style="font-weight:400">${ps.map(nameP).join(', ')}</span></span>` : pp(L); };
 const pp = p => p ? `<span${PA(p).name !== '?' ? ` data-zurpartei="${esc(p)}"` : ''}>${punkt(farbeP(p))}${nameP(p)}</span>` : '<span>§parteilos§</span>';
 const nameM = m => esc((Z.kat && Z.kat.milieus[m]) || '?');
 const nameR = r => esc((Z.kat && Z.kat.regionen[r]) || '?');
@@ -156,6 +159,7 @@ async function zeige(name, param = {}, o = {}) {
   catch (e) { console.error(String(e)); melde('§Diese Seite lässt sich gerade nicht öffnen§', true); return; }
   if (nr !== lauf) return;
   if (d && d.umleiten) return zeige(d.umleiten, d.param || (param.frage ? {frage: param.frage} : {}), o);
+  if (name.startsWith('Parteizentrale') && Z.d && !Z.seite.startsWith('Parteizentrale') && Z.seite !== 'Profil') Z.woherP = {seite: Z.seite, param: Z.param};
   if (name === 'Profil' && Z.seite !== 'Profil' && Z.d) Z.woher = {seite: Z.seite, param: Z.param};   // für den Knopf Zurück im Profil
   const alt = document.querySelector('.main,.dim,.frei'), oben_ = o.bleibt && alt ? alt.scrollTop : 0;
   Z.seite = name; Z.param = param; Z.d = d;
@@ -168,10 +172,31 @@ async function zeige(name, param = {}, o = {}) {
   if (S[name].nach && !(fr && S[name].art === 'ereignis')) S[name].nach(wurzel(), d);
   if (fr) { const x = fragenTeile(fr, d); if (x.nach) x.nach(wurzel()); paketZaehlen(wurzel()); }
   wechselZeigen(d.kopf);
-  listen(wurzel()); tutorialNach(name, d); await pruefeAlle(); document.body.dataset.fertig = name; 
+  listen(wurzel()); verlinke(wurzel()); tutorialNach(name, d); await pruefeAlle(); document.body.dataset.fertig = name; 
 }
 const neu = (p = {}) => zeige(Z.seite, {...Z.param, ...p}, {bleibt: true});
-function teil(el, html) { el.innerHTML = tt(html); listen(el); }
+function teil(el, html) { el.innerHTML = tt(html); listen(el); verlinke(el); }
+/* Jeder Parteiname im Text lässt sich anklicken, auch mitten im Satz. Namen von Politikern bleiben, wie sie sind */
+function verlinke(el) {
+  if (!Z.d || !Z.d.kopf || !Z.kat || S[Z.seite].art === 'frei') return;
+  if (Z.namenKat !== Z.kat) { Z.namenKat = Z.kat; const n = {}; Object.entries(Z.kat.parteien).forEach(([k, x]) => { if (x.name && x.name !== '?' && x.name.length > 1 && (!n[x.name] || k.length > n[x.name].length)) n[x.name] = k; });
+    const w = Object.keys(n), pol = Object.values(Z.kat.politiker).map(x => x.name).filter(x => x && w.some(y => x.split(/[ -]/).includes(y))), um = x => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    Z.namen = n; Z.namenRe = w.length ? new RegExp(`(?<![\\p{L}\\p{N}'’-])(${[...pol, ...w].sort((a, b) => b.length - a.length).map(um).join('|')})(?![\\p{L}\\p{N}'’-])`, 'gu') : null; }
+  if (!Z.namenRe) return;
+  const g = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), alle = [];
+  while (g.nextNode()) { const x = g.currentNode; if (x.data.trim().length > 1 && !x.parentElement.closest('a,button,select,textarea,svg,script,style,.person,[data-zurpartei],[data-tour]')) alle.push(x); }
+  alle.forEach(x => { const s = x.data; let i = 0, f = null; for (const m of s.matchAll(Z.namenRe)) { const k = Z.namen[m[0]]; if (!k) continue; f = f || document.createDocumentFragment(); f.append(s.slice(i, m.index)); const e = document.createElement('span'); e.dataset.zurpartei = k; e.textContent = m[0]; f.append(e); i = m.index + m[0].length; } if (f) { f.append(s.slice(i)); x.replaceWith(f); } });
+}
+/* In Verhandlungen und Ereignissen öffnet sich die Partei darüber, damit Eingaben darunter erhalten bleiben */
+async function parteiFenster(p) {
+  let d = await py('ansicht', 'Parteizentrale', {partei: p}); if (d && d.umleiten) { if (d.umleiten === 'Parteien') return; d = await py('ansicht', d.umleiten, d.param || {partei: p}); } if (!d || d.umleiten || !d.partei) return;
+  document.querySelectorAll('.pfenster').forEach(x => x.remove());
+  const w = document.createElement('div'); w.className = 'warten voll pfenster'; w.innerHTML = tt(`<div class="modal" role="dialog">${parteiInhalt(d)}<div class="mf"><button class="btn" type="button" data-schluss>§Schließen§</button></div></div>`);
+  w.querySelectorAll('a[data-go="Parteizentrale"]').forEach(x => { const s = document.createElement('span'); s.dataset.zurpartei = JSON.parse(x.dataset.p || '{}').partei; s.innerHTML = x.innerHTML; x.replaceWith(s); });
+  w.querySelectorAll('a[data-go]').forEach(x => { const s = document.createElement('span'); s.innerHTML = x.innerHTML; x.replaceWith(s); });
+  const zu = () => { w.remove(); document.removeEventListener('keydown', taste, true); }, taste = e => { if (e.key === 'Escape') { e.stopPropagation(); zu(); } };
+  document.body.append(w); w.addEventListener('click', e => { if (e.target === w || e.target.closest('[data-schluss]')) zu(); }); document.addEventListener('keydown', taste, true); w.querySelector('[data-schluss]').focus({preventScroll: true});
+}
 
 /* ---------- Aktionen ---------- */
 function werte(el) {
@@ -222,13 +247,14 @@ async function woche() {
   return zeige(Z.seite, Z.param, {bleibt: true});
 }
 /* Der Name einer Partei führt in Listen und Karten zu ihrer Seite */
-const parteiLink = e => Z.d && Z.d.kopf && S[Z.seite].art === 'spiel' && !e.target.closest('a,button,input,select,label') ? e.target.closest('[data-zurpartei]') : null;
+const parteiLink = e => Z.d && Z.d.kopf && S[Z.seite].art !== 'frei' && !e.target.closest('a,button,input,select') ? e.target.closest('[data-zurpartei]') : null;
 /* Politiker lassen sich auch über ihr Bild öffnen, in Listen mit dem Namen vorn über die ganze Zeile */
 const profilLink = e => { if (e.target.closest('[data-zurpartei]')) return null; const x = e.target.closest('.person') || !e.target.closest('a,button,input,select,label') && e.target.closest('tr.zeile'); return x && x.querySelector('a[data-go="Profil"]'); };
 document.addEventListener('click', async e => {
   const a = e.target.closest('a[href="#"],[data-go],[data-akt],[data-woche],[data-antwort],[data-reiter],[data-hilfe]') || profilLink(e) || parteiLink(e); if (!a) return;
   if (a.dataset.hilfe !== undefined) return hilfeZeigen();
-  if (a.dataset.zurpartei) return zeige('Parteizentrale', {partei: a.dataset.zurpartei});
+  if (a.dataset.zurpartei) e.preventDefault();   // im Kästchen mit Häkchen öffnet der Name die Partei, angekreuzt wird daneben
+  if (a.dataset.zurpartei) return S[Z.seite].art === 'spiel' && !a.closest('.pfenster') ? zeige('Parteizentrale', {partei: a.dataset.zurpartei}) : parteiFenster(a.dataset.zurpartei);
   if (a.tagName === 'A') e.preventDefault();
   if (a.disabled) return;
   if (a.dataset.go) return zeige(a.dataset.go, JSON.parse(a.dataset.p || '{}'));

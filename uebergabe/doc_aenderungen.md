@@ -4786,3 +4786,11 @@ Bildschirm Spielstart, bei „Partei übernehmen“ anfügen „Jede Partei zeig
 ## 445 Milieus nach Regionen (Pascal, 25. Dezember 2026)
 
 Bildschirm Karte, anfügen „Jede Region zeigt die Anteile der Milieus, und die Karte lässt sich nach dem Anteil eines Milieus färben“. Bildschirm Milieus, anfügen „Tabelle, in welchen Regionen das Milieu lebt, mit Anteil an der Region und Zahl der Wahlberechtigten“.
+
+## 446 Gemeinsame Listen deutlich zeigen (Pascal, 25. Dezember 2026)
+
+Rahmen, anfügen „Steht irgendwo eine gemeinsame Liste (Umfragen, Wahlabend, Karte, Archiv, Stimmteilung), trägt sie das Zeichen Liste und dahinter ihre Parteien“. Bildschirm Parteien, anfügen „oben eine Tabelle der gemeinsamen Listen mit Name, Parteien und Umfrage“.
+
+## 447 Parteinamen überall anklickbar (Pascal, 25. Dezember 2026)
+
+Rahmen, anfügen „Jeder Parteiname lässt sich anklicken, auch mitten im Text. In Verhandlungen und Ereignissen öffnet sich die Partei in einem Fenster darüber, damit Eingaben erhalten bleiben“.
