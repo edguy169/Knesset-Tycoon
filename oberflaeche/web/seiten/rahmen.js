@@ -9,9 +9,10 @@ ${k('Spielstart', '§Neues Spiel§', {art: ''})}${k('Speichern', '§Spielstand l
   w => { w.querySelector('[name=szenario]').onchange = e => { START.szenario = e.target.value; }; w.querySelectorAll('[data-sprache]').forEach(x => x.onclick = () => wechsleSprache(x.dataset.sprache)); w.querySelector('[data-beenden]').onclick = async () => { const r = await py('beenden'); if (r && r.browser) { Z.ende = true; document.body.innerHTML = `<p style="padding:48px;font-size:20px">${Z.texte['Das Spiel ist beendet, du kannst diesen Tab schließen.'] || ''}</p>`; } }; });
 async function wechsleSprache(sp) { await py('sprache_setzen', sp); await sprache(sp); await neu(); }
 
-/* Einordnung auf der Karte einer Partei. Rechts und links folgen wie im Parlament der Achse Sicherheit, dazu säkular oder religiös, wenn die Partei dort klar steht */
-const lagerWort = x => x <= -50 ? '§links§' : x <= -15 ? '§Mitte links§' : x < 15 ? '§Mitte§' : x < 40 ? '§Mitte rechts§' : '§rechts§';
-const einordnung = p => `<span class="row" style="gap:6px">${chip('blau', lagerWort(p.S))}${p.R >= 40 ? chip('grau', '§religiös§') : p.R <= -40 ? chip('grau', '§säkular§') : ''}</span>`;
+/* Einordnung auf der Karte einer Partei. Links und rechts sind der Schnitt aus Sicherheit, Nation und Freiheit, Wirtschaft und Religion zählen dafür nicht.
+   Säkular und religiös beginnen dort, wo die Spanne der Traditionellen auf der Achse Religion endet (-10 bis 40) */
+const lagerWort = x => x <= -75 ? '§weit links§' : x <= -30 ? '§links§' : x <= -15 ? '§Mitte links§' : x < 15 ? '§Mitte§' : x < 30 ? '§Mitte rechts§' : x < 75 ? '§rechts§' : '§weit rechts§';
+const einordnung = p => `<span class="row" style="gap:6px">${chip('blau', lagerWort((p.S + p.N + p.F) / 3))}${p.R > 40 ? chip('grau', '§religiös§') : p.R < -10 ? chip('grau', '§säkular§') : ''}</span>`;
 const profil5 = p => ACHSEN.map(([a, n, lo, hi]) => `<div style="display:grid;grid-template-columns:120px minmax(0,1fr) 110px;gap:12px;align-items:center;font-size:14px"><span style="text-align:right">§${lo}§</span>${spur(a, p[a])}<span>§${hi}§</span></div>`).join('');
 const amtWort = r => ({'Ministerpräsident': '§Ministerpräsident§', 'Wechsel-Ministerpräsident': '§Wechsel-Ministerpräsident§', 'Oppositionsführer': '§Oppositionsführer§'}[r] || nameRes(r));
 const START = {spieler: [{partei: 'Yesh Atid'}], kommunal: 'ein_tag', szenario: '', tutorial: null};

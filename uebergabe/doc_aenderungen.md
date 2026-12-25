@@ -4814,3 +4814,8 @@ Fehler behoben. Pokerte in derselben Runde ein anderer Partner, ging das Gegenan
 Eigene Partei des Spielers, Zeile Typ, ersetzen „bei Personen folgen sie aus dem Chef (siehe Parteitypen)“ durch „bei Personen gehört das Milieu des Chefs immer dazu, bis zu drei weitere wählt der Spieler aus denen, die nicht verfeindet sind. Vorgeschlagen werden die, die aus dem Chef folgen (siehe Parteitypen)“.
 Parteitypen, neue Zeile „Wechsel durch den Spieler | in der Parteizentrale, jederzeit. Obergrenze nach dem Typ, verfeindete Milieus gehen nicht zusammen, bei der Personenpartei bleibt das Milieu des Chefs. Wer wegfällt, bekommt 15 Groll, und jedes gewechselte Milieu ist 8 Jahre gesperrt, beides wie beim Druck der Mitglieder“.
 Wechselt der Chef einer Personenpartei, folgen die Zielmilieus wie bisher aus dem neuen, der Spieler bekommt jetzt eine Meldung.
+
+## 452 Einordnung der Parteien (Meldung von Pascal, 25. Dezember 2026)
+
+Tab Bildschirme, Bildschirm zum Spielstart, ersetzen „Jede Partei zeigt ihre Einordnung (links, Mitte links, Mitte, Mitte rechts, rechts nach der Achse Sicherheit, dazu säkular oder religiös, wenn sie dort bei höchstens −40 oder mindestens 40 steht)“ durch „Jede Partei zeigt ihre Einordnung, der Schnitt aus Sicherheit, Nation und Freiheit (Mitte bis 15, Mitte links und Mitte rechts bis 30, links und rechts bis 75, darüber weit links und weit rechts). Dazu säkular unter −10 und religiös über 40 auf der Achse Religion, das sind die Enden der Spanne der Traditionellen“.
+Reine Anzeige, die Rechnung nutzt diese Wörter nicht. Vorher stand Shas (Sicherheit +40) genau auf der Grenze zu rechts und UTJ (+30) darunter. Die Positionen sind unverändert.
