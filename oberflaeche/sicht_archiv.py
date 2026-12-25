@@ -100,7 +100,7 @@ def spielstart(b, p):
 @sicht("Gruendung", "Aussehen")
 def gruendung(b, p):
     M_ = roh_waehler(); st = lambda x: 3 if x >= 30 else 2 if x >= 15 else 1   # Kern-, Neben- und Randachse wie auf dem Bildschirm Milieus
-    return {"profil": {m: {a: [*(round(x) for x in M_["spannen"][m][a][:2]), st(M_["gewichte"][m].get(a, 0))] for a in "WRSFN"} for m in LD.MIL}, "milieus": LD.MIL, "regionen": list(W.M.D["regionen"]), "rel": {m: {n: A.D["REL"][m][n] for n in LD.MIL if n in A.D["REL"][m]} for m in LD.MIL}, "echt": VB.API_ECHT, **fest(b, spr(b, p))}
+    return {"profil": {m: {a: [*(round(x) for x in M_["spannen"][m][a][:2]), st(M_["gewichte"][m].get(a, 0))] for a in "WRSFN"} for m in LD.MIL}, "milieus": LD.MIL, "chefziele": [[m, {a: [float(x) for x in M_["spannen"][m][a][:2]] for a, g in M_["gewichte"][m].items() if g >= 20}] for m in M_["spannen"]], "regionen": list(W.M.D["regionen"]), "rel": {m: {n: A.D["REL"][m][n] for n in LD.MIL if n in A.D["REL"][m]} for m in LD.MIL}, "echt": VB.API_ECHT, **fest(b, spr(b, p))}
 @sicht("Speichern")
 def speichern(b, p): return {"spiel": b is not None, "echt": VB.SPEICHERN_ECHT, "partei": b.ich if b is not None else None, "datum": iso(b.s.datum) if b is not None else None, **fest(b, spr(b, p))}
 @sicht("Logos")

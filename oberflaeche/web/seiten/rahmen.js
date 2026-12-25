@@ -50,9 +50,9 @@ const STUFENTEXT = {W: ['Verstaatlichung und Planwirtschaft', 'starker Sozialsta
 const stufentext = (a, w) => '§' + STUFENTEXT[a][Math.round((w + 100) / 40)] + '§';
 /* Vorschlag aus dem Konzept, Kern sind die ein bis zwei Achsen am weitesten von der Mitte, Rand die nächste an der Mitte */
 function stufenVorschlag(p) { const r = Object.entries(p).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1])); const o = {}; r.forEach(([a, w], i) => o[a] = i === 0 || i === 1 && Math.abs(w) >= .75 * Math.abs(r[0][1]) ? 3 : i === 4 ? 1 : 2); return o; }
-const maxZiele = {Programm: 2, Klientel: 2, Personen: 4, 'Brücke': 4};
+const maxZiele = {Programm: 2, Klientel: 2, Personen: 3, 'Brücke': 4};
 seite('Gruendung', {art: 'frei'}, d => { const g = GR, st = g.stufen || stufenVorschlag(g.pos), c_ = g.chef;
-  if (g.typ === 'Personen') g.ziele = zieleAusChef(d, c_.milieu, g.pos);
+  if (g.typ === 'Personen') g.ziele = zieleAusChef(d, c_.milieu, c_.anteil, g.pos);
   const ziel = d.milieus.map(m => `<label class="row" style="gap:8px;min-height:32px;flex-wrap:nowrap"><input type="checkbox" data-ziel="${esc(m)}"${g.ziele.includes(m) ? ' checked' : ''}${g.typ === 'Personen' || !g.ziele.includes(m) && (g.ziele.length >= maxZiele[g.typ] || g.typ === 'Brücke' && g.ziele.some(x => (d.rel[x] || {})[m] < 0)) ? ' disabled' : ''}> ${mil(m)}</label>`).join('');
   // je gewähltem Milieu seine Spanne auf der Achse, der Strich ist die eigene Position, rechts wie wichtig ihm die Achse ist
   const milZeile = (m, a) => { const [l, h, s_] = d.profil[m][a], p = g.pos[a], drin = p >= l && p <= h; return `<span style="font-size:14px">${mil(m)}</span><div role="img" aria-label="${mil(m)} ${vz(l)} ${vz(h)}" style="position:relative;height:18px;margin:0 8px;background:#F1F4FA;border-radius:5px"><div style="position:absolute;top:3px;bottom:3px;left:${(l + 100) / 2}%;width:${(h - l) / 2}%;background:${drin ? '#A9D8B8' : '#F3CFA0'};border-radius:4px"></div><div style="position:absolute;top:-2px;bottom:-2px;left:calc(${(p + 100) / 2}% - 1.5px);width:3px;background:#0038B8;border-radius:2px"></div></div><span style="font-size:14px${s_ === 3 ? ';font-weight:700' : ''}">${['', '§Randachse§', '§Nebenachse§', '§Kernachse§'][s_]}</span>`; };
@@ -86,8 +86,9 @@ ${karte('', `<div class="row breit"><h2>§Start§</h2><div class="row">${chip('g
     z_('[data-zeichen]', x => x.onclick = () => { g.logo = x.dataset.zeichen; neu(); }); z_('[data-bek]', x => x.onclick = () => { g.chef.bek = +x.dataset.bek; neu(); });
     w.querySelector('[data-logo]').onchange = e => { const f = e.target.files[0]; if (!f) return; const b = new Image(), u = URL.createObjectURL(f); b.onload = () => { const c = document.createElement('canvas'); c.width = c.height = 96; const k = Math.min(96 / b.width, 96 / b.height); c.getContext('2d').drawImage(b, (96 - b.width * k) / 2, (96 - b.height * k) / 2, b.width * k, b.height * k); g.logo = c.toDataURL('image/png'); URL.revokeObjectURL(u); neu(); }; b.onerror = () => melde('§Das Bild lässt sich nicht lesen§', true); b.src = u; };
     w.querySelector('[data-gruenden]').onclick = async () => { const pr = await py('gruendung_pruefen', {...g, stufen: g.stufen || stufenVorschlag(g.pos)}); if (!pr.ok) return melde(grund(pr.grund), true); START.spieler[START.aktiv ?? 0] = {gruendung: JSON.parse(JSON.stringify({...g, stufen: g.stufen || stufenVorschlag(g.pos)}))}; zeige('Spielstart'); }; });
-/* Personenpartei, Zielmilieus folgen aus dem Chef. Sein Milieu und bis zu drei, die nicht verfeindet sind (Anzeige, gerechnet wird im Kern) */
-function zieleAusChef(d, m) { return [m, ...d.milieus.filter(n => n !== m && ((d.rel[m] || {})[n] ?? 0) >= 0 && n !== 'Drusen').slice(0, 2)]; }
+/* Personenpartei, Zielmilieus folgen aus dem Chef. Dieselbe Regel wie politiker.ziele_aus_chef im Kern, sein Milieu und bis zu zwei weitere, wenn die Position auf deren wichtigen Achsen in ihrer Spanne liegt */
+function zieleAusChef(d, m, anteil, pos) { const ab = {pragmatisch: 0, prinzipientreu: 1, kompromisslos: 2}[anteil], r = n => (d.rel[m] || {})[n] ?? -2;
+  return [m, ...d.chefziele.filter(([n]) => n !== m && r(n) >= ab).sort((a, b) => r(b[0]) - r(a[0])).filter(([, x]) => Object.entries(x).every(([a, [l, h]]) => l <= pos[a] && pos[a] <= h)).map(([n]) => n).slice(0, 2)]; }
 
 /* Name der Chefin oder des Chefs, passt zu Milieu und Geschlecht und ist im Spiel noch frei */
 async function personWuerfeln() { const r = await py('person_wuerfeln', GR.chef.milieu, !!GR.aussehen.frau, [GR.chef.name, ...START.spieler.map(x => x && x.gruendung && x.gruendung.chef.name).filter(Boolean)]); GR.chef.name = r.name; neu(); }

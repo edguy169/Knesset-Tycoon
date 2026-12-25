@@ -4794,3 +4794,11 @@ Rahmen, anfügen „Steht irgendwo eine gemeinsame Liste (Umfragen, Wahlabend, K
 ## 447 Parteinamen überall anklickbar (Pascal, 25. Dezember 2026)
 
 Rahmen, anfügen „Jeder Parteiname lässt sich anklicken, auch mitten im Text. In Verhandlungen und Ereignissen öffnet sich die Partei in einem Fenster darüber, damit Eingaben erhalten bleiben“.
+
+## 448 Zielmilieus der Personenpartei im Gründungsfenster (Fehler, Pascal, 25. Dezember 2026)
+
+Kein Text im Doc. Das Fenster zeigte nach einer eigenen, ungenauen Rechnung andere Zielmilieus als der Kern sie setzt, die Drusen nie. Jetzt gilt dieselbe Regel (Doc Personenpartei).
+
+## 449 Partei des Bürgermeisters auf der Karte (Pascal, 25. Dezember 2026)
+
+Bildschirm Karte, anfügen „Die Partei des Bürgermeisters steht bei der Region und in der Tabelle der Regionen direkt bei seinem Namen“. Vorher stand neben ihm nur die stärkste Liste der Region.
