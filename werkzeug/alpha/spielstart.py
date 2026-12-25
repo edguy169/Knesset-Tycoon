@@ -12,16 +12,33 @@ def browser():
     print("Browser", a, flush=True); webbrowser.open(a)
     while b._ruf < 36: time.sleep(5); b._ruf += 1
     time.sleep(1)
+def dienst():
+    """Die Exe zeigt das Spiel in ihrem Fenster. Schließt sie die Zuleitung, wird gesichert und beendet"""
+    import threading
+    from oberflaeche.server import starte
+    from oberflaeche import verbindung as VB
+    b = Bruecke(); b._exe = True; n = starte(b).server_address[1]; zu = threading.Event()
+    def lausche():
+        try:
+            while os.read(0, 1): pass
+        except OSError: pass
+        zu.set()
+    threading.Thread(target=lausche, daemon=True).start()
+    os.write(1, b"PORT %d\n" % n); sys.stdout = sys.stderr
+    while b._ruf < 10 ** 6 and not zu.wait(0.2): pass
+    with b._schloss:
+        if b._p is not None:
+            try: VB.sichern(b._p, os.path.join(ordner(), "automatisch.ktspiel"), "Automatisch")
+            except Exception: traceback.print_exc()
+    sys.stderr.flush(); os._exit(0)
 def meldung(text):
     if os.name == "nt":
         import ctypes; ctypes.windll.user32.MessageBoxW(None, text, "Knesset Tycoon", 0x10)
 def main():
     try:
         protokoll()
-        if "--browser" in sys.argv: return browser()
-        try:
-            from oberflaeche.fenster import oeffne; oeffne()
-        except Exception: traceback.print_exc(); browser()
+        if "--dienst" in sys.argv: return dienst()
+        browser()
     except Exception:
         try: traceback.print_exc()
         except Exception: pass

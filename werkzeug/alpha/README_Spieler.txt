@@ -9,8 +9,8 @@ HOW TO START
 You don't have to install anything. The game works offline.
 Windows 10 or 11, 64 bit.
 
-If no window opens, the game starts in your web browser instead.
-That happens when Microsoft WebView2 is missing on your PC.
+The game runs in full screen. Press F11 for a normal window.
+To quit, use Menu and then Quit, or Alt+F4. The game saves when you quit.
 
 LANGUAGE
 English and German. You can switch in the main menu.
@@ -35,4 +35,5 @@ KNESSET TYCOON ALPHA 1.0 (DEUTSCH)
 3. Windows zeigt vielleicht eine blaue Warnung, weil das Spiel keine Signatur hat.
    Auf "Weitere Informationen" klicken, dann auf "Trotzdem ausführen".
 
+Das Spiel läuft im Vollbild, F11 macht daraus ein normales Fenster.
 Die Sprache lässt sich im Hauptmenü umstellen.

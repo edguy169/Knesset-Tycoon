@@ -25,7 +25,7 @@ def sprache_vorgabe():
 
 class Bruecke:
     def __init__(self, partie=None):
-        self._p = partie; self._schloss = threading.RLock(); self._n = None; self._fenster = None; self._ruf = 0; self._e = self._einst_lesen()
+        self._p = partie; self._schloss = threading.RLock(); self._n = None; self._fenster = None; self._ruf = 0; self._exe = False; self._e = self._einst_lesen()
     # ---- Einstellungen des Programms (Sprache, Tempo), unabhängig vom Spielstand
     def _datei(self): return os.path.join(ordner(), "einstellungen.json")
     def _einst_lesen(self):
@@ -218,7 +218,7 @@ class Bruecke:
         return sauber(aktionen.editor_sichern(VB.EDITOR, daten, ordner(), name, self._e["sprache"]))
     def beenden(self):
         if self._fenster: self._fenster.destroy(); return {"ok": True}
-        self._ruf = 10 ** 6; return {"ok": True, "browser": True}
+        self._ruf = 10 ** 6; return {"ok": True, "browser": not self._exe}
 OHNE_SPIEL = {"Menue", "Spielstart", "Gruendung", "Aussehen", "Optionen", "Speichern", "Logos", "Editor", "EditorPolitiker", "EditorMilieus", "EditorGesetze", "EditorBeziehungen", "EditorSperrklausel"}
 
 def wahl_merken(X, s, o, m, d):

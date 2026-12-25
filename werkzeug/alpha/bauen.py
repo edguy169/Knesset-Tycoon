@@ -68,7 +68,7 @@ def uebersetze(name, quelle):
     rest = [ast.unparse(n)[:90] for n in ast.walk(b) if (isinstance(n, ast.Constant) and isinstance(n.value, str) and re.fullmatch(r"KT_\w+", n.value))]
     if rest: print("Rest", name, rest)
     return b"" + importlib.util.MAGIC_NUMBER + struct.pack("<III", 0, 0, 0) + marshal.dumps(compile(b, name, "exec", dont_inherit=True))
-OHNE = {"oberflaeche/attrappe.py", "oberflaeche/ersatz_namen.py", "oberflaeche/werkzeug/texte.py"}
+OHNE = {"oberflaeche/fenster.py", "oberflaeche/attrappe.py", "oberflaeche/ersatz_namen.py", "oberflaeche/werkzeug/texte.py"}
 ERSATZ = {"kern/__init__.py": "", "oberflaeche/__init__.py": "",
  "oberflaeche/verbindung.py": "from kern.api import Partie\nfrom kern.speichern import sichern, laden, liste\nfrom kern import statistik as STATISTIK\nfrom kern import editor as EDITOR\nAPI_ECHT = SPEICHERN_ECHT = True\n"}
 def pfade(o, e): return sorted(os.path.relpath(p, R).replace(os.sep, "/") for p in glob.glob(R + "/" + o + "/**/*" + e, recursive=True))
@@ -101,17 +101,16 @@ if "--nur-spiel" in sys.argv: sys.exit()
 zipfile.ZipFile(Q + "/python-embed.zip").extractall(P)
 for r in sorted(glob.glob(Q + "/rad/*.whl")): zipfile.ZipFile(r).extractall(P + "/packages")
 S = P + "/packages"
-for m in ("numpy/**/tests", "webview/__pyinstaller", "webview/lib/*.jar", "webview/lib/runtimes/win-arm64", "webview/lib/runtimes/win-x86", "webview/lib/WebBrowserInterop.x86.dll", "bin", "*.data", "**/*.pyi", "**/*.lib"):
+for m in ("numpy/**/tests", "bin", "*.data", "**/*.pyi", "**/*.lib"):
     for p in glob.glob(S + "/" + m, recursive=True): shutil.rmtree(p) if os.path.isdir(p) else os.remove(p)
 pth = glob.glob(P + "/python3*._pth")[0]; open(pth, "w").write(os.path.basename(pth).replace("._pth", ".zip") + "\n.\ngame.dat\npackages\n")
-conf = '<?xml version="1.0" encoding="utf-8"?>\n<configuration>\n  <runtime><loadFromRemoteSources enabled="true"/></runtime>\n</configuration>\n'
-open(P + "/pythonw.exe.config", "w").write(conf); os.remove(P + "/python.exe")
+os.remove(P + "/python.exe"); shutil.copy(Q + "/WebView2Loader.dll", P)
 # ---- Startdatei, Anleitung, Lizenzen
-subprocess.run([sys.executable, "-m", "ziglang", "rc", "/:auto-includes", "none", "/fo", "/tmp/start.res", H + "/start.rc"], check=True, cwd=H)
-subprocess.run([sys.executable, "-m", "ziglang", "cc", "-target", "x86_64-windows-gnu", "-Os", "-s", "-municode", "-Wl,--subsystem,windows", "-o", ZIEL + "/Knesset Tycoon.exe", H + "/start.c", "/tmp/start.res"], check=True)
+subprocess.run([sys.executable, "-m", "ziglang", "rc", "/:auto-includes", "none", "/fo", "/tmp/start.res", "start.rc"], check=True, cwd=H)
+subprocess.run([sys.executable, "-m", "ziglang", "cc", "-target", "x86_64-windows-gnu", "-Os", "-s", "-municode", "-Wl,--subsystem,windows", "-I" + H, "-o", ZIEL + "/Knesset Tycoon.exe", H + "/start.c", "/tmp/start.res", "-lole32", "-lshell32", "-ladvapi32", "-lgdi32", "-luser32", "-luuid"], check=True)
 for f in glob.glob(ZIEL + "/*.pdb"): os.remove(f)
 open(ZIEL + "/README.txt", "w", encoding="utf-8-sig", newline="\r\n").write(open(H + "/README_Spieler.txt", encoding="utf-8").read())
-L = P + "/licenses"; os.makedirs(L); shutil.move(P + "/LICENSE.txt", L + "/Python.txt"); shutil.copy(R + "/oberflaeche/web/schrift/OFL.txt", L + "/Heebo font.txt")
+L = P + "/licenses"; os.makedirs(L); shutil.move(P + "/LICENSE.txt", L + "/Python.txt"); shutil.copy(R + "/oberflaeche/web/schrift/OFL.txt", L + "/Heebo font.txt"); shutil.copy(Q + "/WebView2.txt", L)
 for d in sorted(glob.glob(S + "/*.dist-info")):
     n = os.path.basename(d).split("-")[0]; t = [p for p in glob.glob(d + "/**/*", recursive=True) if os.path.isfile(p) and re.search(r"licen[sc]e|copying|notice", os.path.basename(p), re.I)]
     m = open(d + "/METADATA", encoding="utf-8").read().split("\n\n")[0]; kopf = "\n".join(z for z in m.splitlines() if re.match(r"(Name|Version|Home-page|License|Classifier: License|Project-URL)", z))
