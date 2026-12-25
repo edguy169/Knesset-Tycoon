@@ -2,12 +2,13 @@
 Ü insgesamt: der Zuspruch wirkt im Wählermodell je Milieu, also über die Regionen gemittelt nach den Wahlberechtigten des
 Milieus, die Mobilisierung je Region und Milieu. Der Plan wird wöchentlich gierig nach Stimmen je Schekel gebaut statt einmal
 am Stichtag mit Anlässen. Werbung zielt nur auf die Zielmilieus der Liste."""
-import math
+import math, os
 import numpy as np
 from . import waehler as W, modell as MM, finanzen as FI, spieler as SP
 
 STAERKE = {"flyer": 1.0, "plakat": 4.0, "internet": 15.0, "gross": 40.0}
 PREIS = {"flyer": 15000.0, "plakat": 70000.0}   # landesweit je Woche
+PREIS_NETZ = float(os.environ.get("KT_PREIS_NETZ") or 5e5)   # Internet, alle Milieus zusammen je Woche
 NETZ = {"Säkulares Zentrum": 50, "Säkulare Peripherie": 40, "Traditionelle": 55, "Nationalreligiöse": 80, "Ultraorthodoxe": 95,
         "Russischsprachige": 45, "Arabische Bürger": 75, "Drusen": 85}
 INTERNET = {"Säkulares Zentrum": 1.2, "Säkulare Peripherie": 1.1, "Traditionelle": 1.1, "Nationalreligiöse": 0.9, "Ultraorthodoxe": 0.3,
@@ -177,7 +178,7 @@ def _woche(s, wk):
                 wert = STAERKE[art] * 0.5 ** k * sum(_mil(m) * grenz(Wd["feld"].get(("*", m), 0.0)) for m in ziele)
                 akt.append((wert / (PREIS[art] * s.preis), art, None, k))
         for m in ziele:
-            preis = 2.8e6 * _mil(m) / wb * s.preis
+            preis = PREIS_NETZ * _mil(m) / wb * s.preis
             for k in range(2):
                 wert = STAERKE["internet"] * INTERNET[m] * 0.5 ** k * _mil(m) * grenz(Wd["netz"].get(m, 0.0))
                 akt.append((wert / preis, "internet", m, k))
@@ -191,7 +192,7 @@ def _woche(s, wk):
         wkk = getattr(s, "wk_kommunal", None) or {}
         for v, art, ziel, k in akt:
             if art in ("flyer", "plakat"): preis = PREIS[art] * s.preis
-            elif art == "internet": preis = 2.8e6 * _mil(ziel) / wb * s.preis
+            elif art == "internet": preis = PREIS_NETZ * _mil(ziel) / wb * s.preis
             else: preis = 1.4e6 * _wb_r(ziel) / (wb / 17) * s.preis
             # v338 (Lücke 241) in einer Region mit beiden Wahlkämpfen zählt eine Aktion zu 1/3 auf die Knessetgrenze und zu 2/3
             # auf die Kommunalgrenze der Parteien, die dort antreten
@@ -264,7 +265,7 @@ def preis_woche(s, art, ziel, stadt=False):
     Preise nach dem Anteil ihrer Wahlberechtigten."""
     wb = _wb()
     if art in PREIS: return PREIS[art] * s.preis * (1.0 if ziel is None else _wb_r(ziel) / wb)
-    if art == "internet": return 2.8e6 * s.preis * (sum(_mil(m) for m in (W.MIL if ziel is None else [ziel])) / wb)
+    if art == "internet": return PREIS_NETZ * s.preis * (sum(_mil(m) for m in (W.MIL if ziel is None else [ziel])) / wb)
     return 1.4e6 * s.preis * (sum(_wb_r(r) for r in (W.M.D["regionen"] if ziel is None else [ziel])) / (wb / 17))
 
 def offen(b, tag):

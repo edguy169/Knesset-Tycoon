@@ -4754,3 +4754,27 @@ Bildschirm Wahlabend, Text „Ergebnis je Liste mit Gewinn und Verlust, Wahlbete
 ## 438 Gleicher Parteiname im nächsten Spiel (Fehler, gefunden am 25. Dezember 2026)
 
 Kein Text im Doc. Der Name der eigenen Partei galt nach einem Spiel als vergeben, bis das Programm neu gestartet wurde. Behoben.
+
+## 439 Vorschuss 2015 (Fehler, gefunden am 25. Dezember 2026)
+
+Kein neuer Text, der Code folgt jetzt der Zeile Startkonto 2015 („Den Vorschuss gibt es für diese erste Wahl nicht, das Startgeld ersetzt ihn“). Er wurde trotzdem ausgezahlt, zusammen 113 Millionen Schekel. Jetzt wird er nur vom Wahlkampfgeld abgezogen wie bei jeder Wahl. Alt mit KT_AUS=start_vorschuss.
+
+## 440 Internetwerbung und Unterhalt (Entscheidung von Pascal vom 25. Dezember 2026, Zahlen S)
+
+Tabelle Werbearten, Zeile Internet, suchen „2,8 Millionen Schekel mal Anteil des Milieus an den Wahlberechtigten, von etwa 35.000 bei den Drusen bis 740.000 bei den Traditionellen“, ersetzen „500.000 Schekel mal Anteil des Milieus an den Wahlberechtigten, von etwa 6.000 bei den Drusen bis 130.000 bei den Traditionellen“. Vorbild, Netanyahu gab in der letzten Woche vor der Wahl im September 2019 rund 500.000 Schekel für Facebook aus (Jerusalem Post).
+
+Tabelle Parteizentrale, Unterhalt je Woche, Stufe 2 bis 6, suchen „46.000“, „76.000“, „129.000“, „247.000“, „430.000“, ersetzen „61.000“, „101.000“, „172.000“, „329.000“, „573.000“. Zeile Kosten, suchen „etwa 60 % der laufenden Einnahmen“, ersetzen „etwa 80 % der laufenden Einnahmen“. Zeile Computer, suchen „mehr als 80 % seiner laufenden Einnahmen“, ersetzen „mehr als 95 % seiner laufenden Einnahmen“. Grund, was in vier Jahren übrig bleibt, soll ungefähr die nächste Wahl bezahlen.
+
+Gemessen, alle Parteien zusammen. Ende 2018 vorher 513 bis 546 Millionen, jetzt 205 bis 336. Ende 2022 vorher 135 bis 764, jetzt 248 bis 343. Die Startwahl bleibt auf den Sitz gleich, weil der Computer das gesparte Geld in Großveranstaltungen steckt. Großlauf steht aus.
+
+## 441 Schwierigkeit bei der Gründung (Entscheidung von Pascal vom 25. Dezember 2026)
+
+Eigene Partei des Spielers, Zeile Chef, suchen „niedrig 30, mittel 50 oder hoch 70 (S). Die Beliebtheit wird wie bei Quereinsteigern zwischen 45 und 65 gewürfelt“, ersetzen „niedrig 30, mittel 50 oder hoch 65 (S). Die Beliebtheit ist immer 50“. Bildschirm Gründungsfenster, suchen „(30, 50 oder 70)“, ersetzen „(30, 50 oder 65)“. Gemessen an vier Parteien, schwer 0 Sitze, mittel 0 bis 7, leicht 6 bis 15. Eine Klientelpartei nur für Russischsprachige kommt gegen Yisrael Beiteinu auf keiner Stufe über die Sperrklausel.
+
+## 442 Tutorial (Wunsch von Pascal vom 25. Dezember 2026)
+
+Bildschirm Spielstart, anfügen „Tutorial an oder aus“. Optionen ebenso. Rahmen, anfügen „Das Tutorial führt in 25 Schritten durch alle Bildschirme und erklärt Ereignisse, wenn sie zum ersten Mal auftauchen, etwa gemeinsame Listen, Stimmteilungsabkommen, Sondierung und Koalitionsverhandlungen. Das Fragezeichen oben zeigt die Erklärung zum offenen Bildschirm jederzeit.“ Texte in oberflaeche/web/tutorial.js, deutsch und englisch.
+
+## 443 Neue Partner bei unbesetzten Ressorts (Fehler, gefunden am 25. Dezember 2026)
+
+Kein Text im Doc. Waren nach dem Austritt eines Partners Ressorts unbesetzt, brach die Vorschau beim Erweitern der Koalition ab. Behoben.

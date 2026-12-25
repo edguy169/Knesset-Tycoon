@@ -63,3 +63,12 @@ input[type=range]{accent-color:#0038B8;width:100%}
 
 .wachs{transition:width .9s ease,top .9s ease}
 @media (prefers-reduced-motion:reduce){.wachs{transition:none}}
+
+.tut{position:fixed;inset:0;z-index:60}
+.tut.mitte,.tut.dunkel{background:rgba(11,27,63,.55);display:flex;align-items:center;justify-content:center;padding:24px}
+.tut-karte{position:relative;background:#fff;border-radius:14px;box-shadow:0 18px 50px rgba(11,27,63,.35);padding:22px 24px;width:min(420px,calc(100vw - 32px));box-sizing:border-box;display:flex;flex-direction:column;gap:12px;max-height:calc(100vh - 32px);overflow-y:auto}
+.tut.mitte .tut-karte{width:min(620px,100%)}
+.tut.tour:not(.dunkel) .tut-karte{position:absolute}
+.tut-karte h2{font-size:20px}.tut-karte p{margin:0;font-size:16px;line-height:1.5}
+.tut-fuss{justify-content:flex-end;margin-top:6px;gap:8px}
+.tut-marke{position:absolute;border-radius:12px;border:3px solid #E0A100;box-shadow:0 0 0 4000px rgba(11,27,63,.45);box-sizing:border-box;pointer-events:none}

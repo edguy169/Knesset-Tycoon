@@ -31,7 +31,14 @@ def spiele(wochen=60, parteien=("Likud",), startwert=1, wahl=3, bilder=None, spr
             kon.clear()
         def zeige(n, p=None):
             pg.evaluate("async ([n, p]) => { delete document.body.dataset.fertig; await zeige(n, p); }", [n, p or {}]); ruhig()
+        def tutzu():
+            """Tutorial wie ein Spieler wegklicken, den Rundgang beenden, eine Erklärung verstanden"""
+            for _ in range(3):
+                k = pg.query_selector(".tut.tour .tut-fuss button") or pg.query_selector(".tut.mitte .tut-fuss button:last-child")
+                if not k: return
+                akt["Tutorial " + pg.inner_text(".tut h2")] += 1; k.click(); pg.wait_for_timeout(60)
         def drueck(k):
+            tutzu()
             pg.evaluate("delete document.body.dataset.fertig"); k.click()
             try: pg.wait_for_function("document.body.dataset.fertig || document.querySelector('.meldefeld.rot') || document.querySelector('.warten [data-j]')", timeout=300000)
             except Exception: merk("Knopf", "keine Reaktion"); pg.evaluate("document.body.dataset.fertig = 1"); return

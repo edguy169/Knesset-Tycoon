@@ -330,7 +330,7 @@ def programm(f, halter, kopf):
     p = HAUPT[f]; v = 0.0
     hal = {r: h for r, h in halter.items() if not r.startswith("_")}; hal["Amt des Ministerpräsidenten"] = kopf
     for r, h in hal.items():
-        if h == f: continue
+        if h == f or h is None: continue   # 443 unbesetzt nach dem Austritt eines Partners
         a = HAUPTACHSE[r]; d = abs(POS[p][a] - POS[HAUPT[h]][a])
         v += w(p, a) * max(-1.0, min(1.0, 1 - d / NAH))
     v = max(-20, min(20, v))

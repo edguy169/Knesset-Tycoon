@@ -8,7 +8,7 @@ ACHSEN = "SNRWF"
 TYPEN = {"Programm": 2, "Klientel": 2, "Brücke": 4, "Personen": 4}   # Protest gibt es zur Wahl nicht
 CHEF_TYPEN = ("Loyalist", "Karrierist", "Egoist", "Überzeugter", "Volkstribun", "Strippenzieher")
 ANTEILE = ("pragmatisch", "prinzipientreu", "kompromisslos")
-BEKANNT = (30, 50, 70)
+BEKANNT = (30, 50, 65)   # 441 schwer, mittel, leicht. Ab 70 kippte die Startwahl, eine neue Partei lag sofort bei 30 Sitzen
 VERBOTEN = set("+~|/\\<>\"'\n\t")   # der Kern setzt Listen mit + zusammen, Tolerierer mit ~, Groll mit |
 
 def stufen_vorschlag(position):
@@ -70,7 +70,7 @@ def gruenden(s, felder):
     if PO.person(s, cn): cn = f"{cn} ({name})"   # Groll und Zusagen laufen über den Namen
     p = dict(name=cn, partei=name, posten="Chef", milieu=ch["milieu"], heimat=ch["heimat"], jahrgang=s.datum.year - ch["alter"], typ=ch["typ"],
              anteil=ch["anteil"], nachtragend=ch.get("nachtragend") if ch.get("nachtragend") in ("versöhnlich", "normal", "nachtragend") else "normal",
-             bek=int(ch["bekanntheit"]), bel=s.zufall.randint(45, 65), pos=dict(pos), status="aktiv", amt=None, chef=True, max_bek=int(ch["bekanntheit"]),
+             bek=int(ch["bekanntheit"]), bel=50, pos=dict(pos), status="aktiv", amt=None, chef=True, max_bek=int(ch["bekanntheit"]),
              groll_partei={}, groll_person={}, fraktion=name, lebenslauf=[], herkunft="Spieler", gebunden=None, rueckhalt_plus=0.0)
     p["ruhe"] = float(p["bel"]); p["abnutzung"] = 0.0
     if ch.get("aussehen"): p["aussehen"] = dict(ch["aussehen"])

@@ -90,7 +90,8 @@ def katalog_fest(spr):
 def kopf(b):
     s = b.s; t = s.termine.get("knesset"); f = s.fin.get(b.ich) if b.ich else None; n = len(b.partie.spieler or [])
     return {"datum": iso(s.datum), "woche": s.datum.isocalendar()[1], "wahl": iso(t), "wahl_wochen": max(0, (t - s.datum).days // 7) if t else None, "partei": b.ich,
-            "konto": fl(f["konto"]) if f else None, "am_zug": b.partie.am_zug, "spieler_zahl": n, "letzter": n < 2 or b.partie.am_zug == n - 1, "zuschauer": b.zuschauer}
+            "konto": fl(f["konto"]) if f else None, "am_zug": b.partie.am_zug, "spieler_zahl": n, "letzter": n < 2 or b.partie.am_zug == n - 1, "zuschauer": b.zuschauer,
+            "tutorial": (b.partie.optionen or {}).get("tutorial")}
 
 def ansicht(partie, bildschirm, **param):
     if bildschirm not in SEITEN: raise KeyError(bildschirm)
@@ -442,7 +443,7 @@ def wahlkampf(b, p):
     aus = sum(y for x in f.values() for dd, y in x.get("werbung", []) if start and dd >= start)
     return {"partei": par, "liste": L, "partner": [{"partei": x, "anteil": round(100 * g[x] / gt), "konto": fl(s.fin[x]["konto"]) if x in s.fin else None} for x in ps], "plant": max(ps, key=lambda x: g[x]), "laeuft": bool(d), "wahl": iso(t), "stichtag": iso(t - datetime.timedelta(weeks=14)) if t else None, "wochen": wo,
             "frei": fl(d["budget"]) if d else None, "grenze": fl(FI.grenze_einheiten(round(sum(x.get("sitze_stichtag", 0) for x in f.values())), all(x.get("neu", True) for x in f.values())) * s.fin_einheit) if d else None, "ausgegeben": fl(aus), "agentur": ag, "agenturen": [[i, x[1] * s.preis] for i, x in enumerate(WK.AGENTUR) if i], "gebucht": wk_buchungen(b, L), "plan": wk_plan(s, wk["start"], wk["wahltag"], _alle_buchungen(s, "knesset", ps, wk["start"]), _agentur_zeile(d, None, wk["start"])) if d else None,
-            "regionen": list(W.M.D["regionen"]), "milieus": LD.MIL, "preise": {"flyer": WK.PREIS["flyer"] * s.preis, "plakat": WK.PREIS["plakat"] * s.preis, "internet": {m: 2.8e6 * WK._mil(m) / wb * s.preis for m in LD.MIL}, "gross": {r: 1.4e6 * WK._wb_r(r) / (wb / 17) * s.preis for r in W.M.D["regionen"]}},
+            "regionen": list(W.M.D["regionen"]), "milieus": LD.MIL, "preise": {"flyer": WK.PREIS["flyer"] * s.preis, "plakat": WK.PREIS["plakat"] * s.preis, "internet": {m: WK.PREIS_NETZ * WK._mil(m) / wb * s.preis for m in LD.MIL}, "gross": {r: 1.4e6 * WK._wb_r(r) / (wb / 17) * s.preis for r in W.M.D["regionen"]}},
             "events": sorted(({"datum": iso(t[0]), "partei": x["partei"], "region": t[1]} for x in getattr(s, "buchungen", None) or [] if x["wahl"] == "knesset" for t in x.get("termine") or [] if t[0] >= s.datum), key=lambda x: x["datum"]), "kommunal": any(k[1] == par for k in getattr(s, "wk_kommunal", None) or {})}
 @sicht("WahlkampfKommunal")
 def wahlkampf_kommunal(b, p):

@@ -364,7 +364,7 @@ def test_zwei_spieler():
 # ---- Rahmen ----
 def test_rahmen():
     """Zuschauer, gesperrte Aktionen, unbekannte Namen, falsche Eingaben und ungültige Starts."""
-    g = lambda **k: dict({"name": "Neue Mitte", "typ": "Programm", "position": dict(S=0, N=0, R=-50, W=20, F=-20), "ziele": ["Säkulares Zentrum"], "chef": dict(name="Dana Regev", milieu="Säkulares Zentrum", anteil="pragmatisch", heimat="Haifa", typ="Karrierist", alter=45, bekanntheit=70)}, **k)
+    g = lambda **k: dict({"name": "Neue Mitte", "typ": "Programm", "position": dict(S=0, N=0, R=-50, W=20, F=-20), "ziele": ["Säkulares Zentrum"], "chef": dict(name="Dana Regev", milieu="Säkulares Zentrum", anteil="pragmatisch", heimat="Haifa", typ="Karrierist", alter=45, bekanntheit=65)}, **k)
     pr = api.Partie.start_pruefen
     assert pr([{"partei": "Likud"}]) is None and pr([]) is None and pr([{"partei": "Zehut"}]) is None and pr([{"partei": "X"}]) == "partei_unbekannt" and pr([{"partei": "Likud"}] * 2) == "partei_doppelt" and pr([{"partei": "Likud"}] * 5) == "zu_viele_spieler"
     assert pr([], {"ereignisse": "x"}) == "option_ungueltig" and pr([{"gruendung": g()}]) is None and pr([{"gruendung": g(name="Likud")}]) == "name_vergeben" and pr([{"gruendung": g(ziele=["Säkulares Zentrum", "Drusen", "Traditionelle"])}]) == "ziele_anzahl"

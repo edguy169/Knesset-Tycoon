@@ -131,7 +131,7 @@ function oben(k) {
   const zug = k.spieler_zahl > 1 ? `<span class="chip c-gelb">§Spieler {a} von {b} am Zug|a=${k.am_zug + 1}|b=${k.spieler_zahl}§</span>` : k.zuschauer ? '<span class="chip c-gelb">§Zuschauer§</span>' : '';
   const wahlt = k.wahl ? (k.wahl_wochen === 0 ? `${dat(k.wahl)}, §diese Woche§` : k.wahl_wochen <= 20 ? `${dat(k.wahl)}, §in {n} Wochen|n=${k.wahl_wochen}§` : `§regulär {d}|d=${dat(k.wahl.slice(0, 7))}§`) : '§noch kein Termin§';
   return `<header class="top"><div class="brand">${STERN(26, '#fff', 2)}Knesset-Tycoon</div><div class="meta"><div><b>§Datum§</b>${dat(k.datum, true, true)}, §Woche {n}|n=${k.woche}§</div><div><b>§Knessetwahl§</b>${wahlt}</div>` +
-    (k.partei ? `<div><b>§Konto {p}|p=${nameP(k.partei)}§</b>${geld(k.konto)}</div>` : '') + `</div><div class="spacer"></div>${zug}${los('Menue', '§Menü§', 'white')}<button class="btn white" type="button" data-woche="1">${k.spieler_zahl > 1 && !k.letzter ? '§Zug beenden§' : '§Woche beenden§'}</button></header>`;
+    (k.partei ? `<div><b>§Konto {p}|p=${nameP(k.partei)}§</b>${geld(k.konto)}</div>` : '') + `</div><div class="spacer"></div>${zug}<button class="btn white" type="button" data-hilfe aria-label="§Hilfe§" title="§Hilfe§" style="font-weight:800">?</button>${los('Menue', '§Menü§', 'white')}<button class="btn white" type="button" data-woche="1">${k.spieler_zahl > 1 && !k.letzter ? '§Zug beenden§' : '§Woche beenden§'}</button></header>`;
 }
 /* Diese Bildschirme zeigen ihre Frage selbst, überall sonst füllt sie den Ereignisbildschirm oder steht als Karte oben */
 const EIGENE_FRAGE = ['Zustimmung', 'Bestaetigung'];
@@ -168,7 +168,7 @@ async function zeige(name, param = {}, o = {}) {
   if (S[name].nach && !(fr && S[name].art === 'ereignis')) S[name].nach(wurzel(), d);
   if (fr) { const x = fragenTeile(fr, d); if (x.nach) x.nach(wurzel()); paketZaehlen(wurzel()); }
   wechselZeigen(d.kopf);
-  listen(wurzel()); await pruefeAlle(); document.body.dataset.fertig = name; 
+  listen(wurzel()); tutorialNach(name, d); await pruefeAlle(); document.body.dataset.fertig = name; 
 }
 const neu = (p = {}) => zeige(Z.seite, {...Z.param, ...p}, {bleibt: true});
 function teil(el, html) { el.innerHTML = tt(html); listen(el); }
@@ -226,7 +226,8 @@ const parteiLink = e => Z.d && Z.d.kopf && S[Z.seite].art === 'spiel' && !e.targ
 /* Politiker lassen sich auch über ihr Bild öffnen, in Listen mit dem Namen vorn über die ganze Zeile */
 const profilLink = e => { if (e.target.closest('[data-zurpartei]')) return null; const x = e.target.closest('.person') || !e.target.closest('a,button,input,select,label') && e.target.closest('tr.zeile'); return x && x.querySelector('a[data-go="Profil"]'); };
 document.addEventListener('click', async e => {
-  const a = e.target.closest('a[href="#"],[data-go],[data-akt],[data-woche],[data-antwort],[data-reiter]') || profilLink(e) || parteiLink(e); if (!a) return;
+  const a = e.target.closest('a[href="#"],[data-go],[data-akt],[data-woche],[data-antwort],[data-reiter],[data-hilfe]') || profilLink(e) || parteiLink(e); if (!a) return;
+  if (a.dataset.hilfe !== undefined) return hilfeZeigen();
   if (a.dataset.zurpartei) return zeige('Parteizentrale', {partei: a.dataset.zurpartei});
   if (a.tagName === 'A') e.preventDefault();
   if (a.disabled) return;

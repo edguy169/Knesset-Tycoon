@@ -24,7 +24,7 @@ class Bruecke:
     def _einst_lesen(self):
         try: e = json.load(open(self._datei(), encoding="utf-8"))
         except Exception: e = {}
-        return {"sprache": "de", "ereignisse": "historisch", "tempo": 2, **(e if isinstance(e, dict) else {})}
+        return {"sprache": "de", "ereignisse": "historisch", "tempo": 2, "tutorial": True, **(e if isinstance(e, dict) else {})}
     def _einst_schreiben(self):
         t = self._datei() + ".neu"
         with open(t, "w", encoding="utf-8") as f: json.dump(self._e, f, ensure_ascii=False)
@@ -38,14 +38,21 @@ class Bruecke:
         return {"ok": True}
     def optionen_setzen(self, o):
         with self._schloss:
-            for k in ("ereignisse", "tempo"):
+            for k in ("ereignisse", "tempo", "tutorial"):
                 if k in o: self._e[k] = o[k]
+            if "tutorial" in o and self._p is not None: self._p.optionen["tutorial"] = {"schritt": None, "gesehen": [], **(self._p.optionen.get("tutorial") or {}), "an": bool(o["tutorial"])}
             self._einst_schreiben()
             if self._p is not None:
                 if "ereignisse" in o and o["ereignisse"] != self._p.optionen.get("ereignisse"):
                     r = self._p.ausfuehren("option_setzen", name="ereignisse", wert=o["ereignisse"])
                     if not r.get("ok"): return r
                 if "tempo" in o: self._p.optionen["tempo"] = o["tempo"]
+            return {"ok": True}
+    def tutorial_setzen(self, t):
+        """Stand des Tutorials, liegt beim Spiel und wird mit gesichert"""
+        with self._schloss:
+            if self._p is not None and isinstance(t, dict):
+                n = t.get("schritt"); self._p.optionen["tutorial"] = {"an": bool(t.get("an")), "schritt": int(n) if isinstance(n, int) else None, "gesehen": sorted({str(x)[:40] for x in t.get("gesehen") or []})}
             return {"ok": True}
     # ---- Ansehen
     def ansicht(self, bildschirm, param=None):
@@ -82,6 +89,7 @@ class Bruecke:
                     x["gruendung"] = self._gruendung(g)
                 sp.append(x)
             o = {"sprache": self._e["sprache"], "ereignisse": self._e["ereignisse"], **(optionen or {}), "parteien_ui": ui, "aussehen": aus}
+            tu = bool(o.pop("tutorial", self._e["tutorial"])); self._e["tutorial"] = tu; self._einst_schreiben(); o["tutorial"] = {"an": tu and bool(sp), "schritt": 0 if tu and sp else None, "gesehen": []}
             wert = int(o.pop("startwert", 0) or 0) or int(datetime.datetime.now().timestamp()) % 10 ** 6; szenario = o.pop("szenario", None)
             try:
                 if szenario and VB.EDITOR is not None: p = VB.EDITOR.neue_partie(VB.EDITOR.lesen(self._pfad(szenario)), wert, sp, o)

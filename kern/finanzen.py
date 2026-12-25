@@ -15,7 +15,9 @@ MITGLIEDER0 = {"Likud": 100000, "Awoda": 49000, "Jüdisches Heim": 25000, "Meret
                "Shas": 2420, "Yisrael Beiteinu": 2150, "UTJ": 2100, "Hadash": 1720, "Hatnua": 1640, "Otzma": 450, "Yachad": 800, "Ra'am": 1030,
                "Balad": 1030, "Tkuma": 710, "Ta'al": 690, "Zehut": 500}
 # Parteizentrale: (reicht bis Größe, Unterhalt je Woche, Bau)
-ZENTRALE = [(50000, 1000, 0), (150000, 46000, 0.3e6), (275000, 76000, 0.6e6), (500000, 129000, 1.2e6), (1e6, 247000, 2.5e6), (math.inf, 430000, 5e6)]
+# 440 der Unterhalt liegt an der Schwelle bei etwa 80 statt 60 % der laufenden Einnahmen. Was in vier Jahren übrig bleibt, reicht so ungefähr
+# für das, was eine Wahl über das Wahlkampfgeld hinaus kostet. Vorher sammelten die Parteien bei seltenen Wahlen Hunderte Millionen an
+ZENTRALE = [(50000, 1000, 0), (150000, 61000, 0.3e6), (275000, 101000, 0.6e6), (500000, 172000, 1.2e6), (1e6, 329000, 2.5e6), (math.inf, 573000, 5e6)]
 BUERO = {0: (0, 0, 0.0), 1: (20000, 120, 0.625), 2: (60000, 360, 1.25), 3: (180000, 1080, 2.5)}   # Bau, Unterhalt, je 100.000 Anhänger
 BUERO_AB = {1: 150000, 2: 300000, 3: 450000}
 CENTER = {0: (0, 0, 0.0), 1: (3e6, 25000, 0.2), 2: (8e6, 60000, 0.3)}
@@ -267,7 +269,7 @@ def gebaeude_pruefen(s):
         groesse = an + 3 * n
         laufend = 0.06 * s.fin_einheit * (partei_sitze(s).get(p, 0) + 1) * 12 / 52 + n * s.beitrag / 52
         stufe = next(i + 1 for i, z in enumerate(ZENTRALE) if z[0] >= groesse)
-        while stufe > 1 and ZENTRALE[stufe - 1][1] > 0.8 * laufend: stufe -= 1
+        while stufe > 1 and ZENTRALE[stufe - 1][1] > 0.95 * laufend: stufe -= 1
         if stufe < f["zentrale"]: f["abbau"].append([ZENTRALE[f["zentrale"] - 1][1], 26])
         elif stufe > f["zentrale"]: bauen(s, p, "zentrale", stufe)   # v338 (Lücke 84) Bauzeit
         if stufe < f["zentrale"]: f["zentrale"] = stufe
@@ -290,7 +292,10 @@ def stichtag(s, listen):
             f["sitze_stichtag"] = sitze.get(p, 0); f["neu"] = sitze.get(p, 0) == 0
             tot += sitze.get(p, 0); neu = neu and f["neu"]
             v = 0.7 * sitze.get(p, 0) * s.fin_einheit if sitze.get(p, 0) else 0.0
-            f["vorschuss"] = v; f["konto"] += v
+            f["vorschuss"] = v
+            # 439 bei der Startwahl ersetzt das Startgeld den Vorschuss (Doc Startkonto 2015), er wird nur verrechnet, nicht noch einmal
+            # ausgezahlt. Vorher bekamen alle zusammen 113 Millionen zu viel. Alt mit KT_AUS=start_vorschuss
+            if getattr(s, "wahlen_gezaehlt", 0) or "start_vorschuss" in (_os.environ.get("KT_AUS") or "").split(","): f["konto"] += v
         grenze[L] = grenze_einheiten(round(tot), neu) * s.fin_einheit
     return grenze
 
