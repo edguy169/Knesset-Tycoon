@@ -286,6 +286,16 @@ def test_austritt():
     with stand() as (p, s):
         k = s.regierung["koalition"]; s.regierung["koalition"] = k[1:] + ("Likud",); s.austritt_grund = {"Likud": s.datum + WOCHE}; assert not p.pruefen("koalition_verlassen")["folgen"]["bruch"]
 
+def test_bestaetigung():
+    """Der Spieler stimmt in der Opposition bei der jährlichen Bestätigung selbst ab."""
+    import numpy as np
+    erg = {}
+    for a in ("dafuer", "dagegen", "enthaltung"):
+        with stand() as (p, s):
+            k = [f for f in s.regierung["koalition"] if f != "Likud"]; s.regierung["koalition"] = tuple(k); s.bestaetigung = s.datum; s.misstrauen_pause = s.datum + 60 * WOCHE; s.regierung["minderheit"] = True; V.BW[("Likud", k[0])] = np.float64(-10.0); n = len(s.chronik)
+            weiter(p, 1, {"bestaetigung": (a, {})}); x = [t for _, t in s.chronik[n:] if t.startswith("jährliche Bestätigung")]; assert x, s.chronik[n:]; erg[a] = int(float(x[0].split()[2])); n = V.SITZE["Likud"]
+    assert erg["dafuer"] - erg["dagegen"] == n and erg["dagegen"] == erg["enthaltung"], erg   # seine Stimmen zählen nur beim Ja dafür
+
 def test_partner_entlassen():
     with stand() as (p, s):
         q = s.regierung["koalition"][1]; s.zufrieden = {x: 70.0 for x in s.zufrieden}; nein(p, "partner_entlassen", "nur_bei_stufe_drei", partner=q); s.zufrieden[q] = 20.0; nein(p, "partner_entlassen", "kein_partner", partner="ZZ")
@@ -418,6 +428,8 @@ def test_alle_aktionen_geprueft():
     ohne_ablehnung = {"ruecklage_einzahlen"}   # nur Vollständigkeit der Namen
     assert not [a for a in AKTIONEN if f'ja(p, "{a}"' not in t and f'ausfuehren("{a}"' not in t]
     assert not [a for a in AKTIONEN if f'nein(p, "{a}"' not in t and a not in ohne_ablehnung]
+
+def teardown_module(): _S.clear(); api.frisch(); SP.MENSCHEN.clear()   # damit andere Prüfungen im selben Prozess wie nach dem Start rechnen
 
 if __name__ == "__main__":
     import traceback, time
