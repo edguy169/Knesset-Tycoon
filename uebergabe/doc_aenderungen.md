@@ -4769,7 +4769,7 @@ Gemessen, alle Parteien zusammen. Ende 2018 vorher 513 bis 546 Millionen, jetzt 
 
 ## 441 Schwierigkeit bei der Gründung (Entscheidung von Pascal vom 25. Dezember 2026)
 
-Eigene Partei des Spielers, Zeile Chef, suchen „niedrig 30, mittel 50 oder hoch 70 (S). Die Beliebtheit wird wie bei Quereinsteigern zwischen 45 und 65 gewürfelt“, ersetzen „niedrig 30, mittel 50 oder hoch 65 (S). Die Beliebtheit ist immer 50“. Bildschirm Gründungsfenster, suchen „(30, 50 oder 70)“, ersetzen „(30, 50 oder 65)“. Gemessen an vier Parteien, schwer 0 Sitze, mittel 0 bis 7, leicht 6 bis 15. Eine Klientelpartei nur für Russischsprachige kommt gegen Yisrael Beiteinu auf keiner Stufe über die Sperrklausel.
+Eigene Partei des Spielers, Zeile Chef, suchen „niedrig 30, mittel 50 oder hoch 70 (S). Die Beliebtheit wird wie bei Quereinsteigern zwischen 45 und 65 gewürfelt“, ersetzen „niedrig 35, mittel 45 oder hoch 55 (S). Die Beliebtheit ist immer 50“. Bildschirm Gründungsfenster, suchen „(30, 50 oder 70)“, ersetzen „(35, 45 oder 55)“. Gemessen an drei Parteien, schwer 0 Sitze, mittel 0 bis 6, leicht 4 bis 8, jeweils mit wenig Werbung. Bei 65 kam eine Partei mit den Traditionellen als Zielmilieu auf 15 Sitze, und der Likud fiel auf 18. Eine Klientelpartei nur für Russischsprachige kommt gegen Yisrael Beiteinu auf keiner Stufe über die Sperrklausel.
 
 ## 442 Tutorial (Wunsch von Pascal vom 25. Dezember 2026)
 

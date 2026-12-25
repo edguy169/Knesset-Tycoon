@@ -3,7 +3,7 @@ import os, sys, tempfile, warnings
 warnings.filterwarnings("ignore"); os.environ.setdefault("KNESSET_ORDNER", tempfile.mkdtemp()); sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from oberflaeche.bruecke import Bruecke
 G = {"name": "Merkaz Chadash", "kurz": "MC", "farbe": "#0099CC", "logo": "welle", "typ": "Personen", "ziele": ["Nationalreligiöse", "Traditionelle", "Russischsprachige"], "aussehen": {"frau": True}, "pos": {"W": 20, "R": 20, "S": 40, "F": 10, "N": 55},
-     "chef": {"name": "Dana Peretz", "alter": 46, "milieu": "Nationalreligiöse", "anteil": "pragmatisch", "heimat": "Tel Aviv-Jaffa", "typ": "Überzeugter", "bek": 50}, "stufen": {"W": 2, "R": 2, "S": 2, "F": 1, "N": 3}}
+     "chef": {"name": "Dana Peretz", "alter": 46, "milieu": "Nationalreligiöse", "anteil": "pragmatisch", "heimat": "Tel Aviv-Jaffa", "typ": "Überzeugter", "bek": 55}, "stufen": {"W": 2, "R": 2, "S": 2, "F": 1, "N": 3}}
 def test_alles():
     b = Bruecke(); assert b.neu([{"gruendung": G}], {"kommunal": "ein_tag", "startwert": 7})["ok"]
     assert [x[0] for x in b.ansicht("Parteizentrale")["gruppen"]] == [x[0] for x in b.ansicht("Mitglieder")["zeilen"]] == ["Nationalreligiöse"]

@@ -8,7 +8,7 @@ ACHSEN = "SNRWF"
 TYPEN = {"Programm": 2, "Klientel": 2, "Brücke": 4, "Personen": 4}   # Protest gibt es zur Wahl nicht
 CHEF_TYPEN = ("Loyalist", "Karrierist", "Egoist", "Überzeugter", "Volkstribun", "Strippenzieher")
 ANTEILE = ("pragmatisch", "prinzipientreu", "kompromisslos")
-BEKANNT = (30, 50, 65)   # 441 schwer, mittel, leicht. Ab 70 kippte die Startwahl, eine neue Partei lag sofort bei 30 Sitzen
+BEKANNT = (35, 45, 55)   # 441 schwer, mittel, leicht (Idee von Pascal). Ab etwa 65 bricht eine neue Partei bei den Traditionellen so stark ein, dass der Likud schon zur Startwahl abstürzt
 VERBOTEN = set("+~|/\\<>\"'\n\t")   # der Kern setzt Listen mit + zusammen, Tolerierer mit ~, Groll mit |
 
 def stufen_vorschlag(position):

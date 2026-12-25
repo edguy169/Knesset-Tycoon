@@ -7,7 +7,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))));
 import spieler_bot as SB
 WOCHEN = int(os.environ.get("KT_WOCHEN", 260))
 GRUENDUNG = {"gruendung": {"name": "Neue Mitte", "typ": "Programm", "position": {"S": 10, "N": 20, "R": -50, "W": 20, "F": -20}, "ziele": ["Säkulares Zentrum", "Säkulare Peripherie"],
-                           "chef": {"name": "Dana Regev", "milieu": "Säkulares Zentrum", "anteil": "pragmatisch", "heimat": "Haifa", "typ": "Karrierist", "alter": 45, "bekanntheit": 65}}}
+                           "chef": {"name": "Dana Regev", "milieu": "Säkulares Zentrum", "anteil": "pragmatisch", "heimat": "Haifa", "typ": "Karrierist", "alter": 45, "bekanntheit": 55}}}
 
 def _spiel(spieler, sw, opt=None, saat=1, ohne=()):
     t = time.time(); stand = {"w": 0}
