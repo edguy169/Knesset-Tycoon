@@ -11,4 +11,4 @@ Beginnt erst, wenn der Großlauf ausgewertet ist und alle Änderungen daraus dri
 
 Theorien laut Seite Theorie im Konzept. Ann-Arbor-Modell (Campbell u. a. 1960), Konfliktlinien (Lipset und Rokkan 1967), Koalitionen (Riker 1962, Axelrod 1970), Inhalte, Ämter und Stimmen (Müller und Strøm 1999), Agenda-Setting (McCombs und Shaw 1972), Issue Ownership (Petrocik 1996), Verlustaversion (Kahneman und Tversky 1979), Zwei-Ebenen-Spiel (Putnam 1988).
 
-Politik Tycoon (Pascal, 25. Dezember 2026). Im Text erklären, dass die Idee von einem kleinen, sehr alten Java-Spiel namens Politik Tycoon kommt, weil es kaum jemand kennt. Etwa „inspired by Politik Tycoon, a small and very old Java game“.
+Politik Tycoon. Genau dieser Satz von Pascal, nichts dazu. „The game was inspired by an old German Java game called Politik Tycoon.“
