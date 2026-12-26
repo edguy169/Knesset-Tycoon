@@ -238,7 +238,7 @@ def test_kommunal_grenze_ueberall():
     from kern import wahlkampf_kommunal as KW, kommunal as KM
     with stand() as (p, s):
         ich = next(iter(SP.alle())); ander = "Awoda" if ich != "Awoda" else "Likud"
-        b, (regs, _) = next(iter(KM.BEZIRK.items())); tag = s.datum + datetime.timedelta(weeks=14); s.termine["kommunal " + b] = tag; s.__dict__.pop("wk_kommunal_frist", None); KW.frist(s)
+        b, (regs, _) = next(iter(KM.BEZIRK.items())); tag = s.datum + datetime.timedelta(weeks=14); s.termine["kommunal " + b] = tag; s.__dict__.pop("wk_kommunal_frist", None); s.__dict__.setdefault("kommunal_plan", {}); KW.frist(s)
         assert all((r, ich) in s.wk_kommunal and s.wk_kommunal[(r, ich)]["grenze"] > 0 for r in regs)
         r = regs[0]; s.wk_kommunal.pop((r, ich)); s.kommunal_plan[r] = ({ander}, [[ander]]); KW.spieler_nachmelden(s); assert (r, ich) not in s.wk_kommunal
         s.kommunal_plan[r] = ({ander, ich}, [[ich, ander]]); KW.spieler_nachmelden(s); assert (r, ich) in s.wk_kommunal
