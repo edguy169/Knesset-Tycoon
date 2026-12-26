@@ -563,11 +563,12 @@ def test_lesen():
 def test_sondierung_einmal():
     """Eine Antwort in der Sondierung gilt weiter, gefragt wird nur nach neuen oder geänderten Optionen."""
     import random
-    p = api.Partie.neu(4, [{"partei": x} for x in ("Kulanu", "Shas", "UTJ", "Yesh Atid")]); _S.clear(); SB.GESETZE[:] = sorted(A.G); r = random.Random(1); s = p.s; n = 0; gesehen = {}
+    p = api.Partie.neu(4, [{"partei": x} for x in ("Kulanu", "Shas", "UTJ", "Yesh Atid")]); _S.clear(); SB.GESETZE[:] = sorted(A.G); r = random.Random(1); s = p.s; n = 0; gesehen = {}; tage = set()
     while s.datum < datetime.date(2015, 8, 3):
         while p.fragen():
             f = p.fragen()[0]
             if f["art"] == "sondierung":
+                k = (f["partei"], s.datum); assert k not in tage, ("zweite Sondierung in derselben Woche", k); tage.add(k)   # 479
                 n += 1; lage = [(o["id"], tuple(sorted((k, v) for k, v in o["andere"].items() if not SP.in_fraktion(k)))) for o in f["daten"]["optionen"]]; assert set(lage) - gesehen.setdefault((f["partei"], s.regierung.get("koalition")), set()), "nichts Neues"; gesehen[(f["partei"], s.regierung.get("koalition"))] |= set(lage)
             a, par = SB.antwort(r, f); e = p.antworten(f["id"], a, **par)
         p.zug_beenden()

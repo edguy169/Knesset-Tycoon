@@ -4941,3 +4941,7 @@ Nachtrag zu 472. Verlässt eine Partei die Fraktion noch in der Wahlwoche, zeigt
 ## 478 Buchung im Wahlkampf der Städte (Fehler, 26. Dezember 2026)
 
 Kein Doc-Text. Die Stadtauswahl der Kampagnenagentur überschrieb beim Buchen einer Aktion die gewählte Stadt, im Spielstand vom 10. April 2017 landeten Buchungen für die Jerusalemer Berge in Jerusalem. Ein Formular zählt jetzt nur seine eigenen Felder. Fester Test test_oberflaeche_stadtwerbung.
+
+## 479 Sondierung höchstens einmal je Woche (Fehler, 26. Dezember 2026)
+
+Kein neuer Doc-Text. Ein Spieler wurde in derselben Woche immer wieder nach denselben Koalitionen gefragt, weil die Rechnung zwischen Koalitionen mit Mehrheit und mit Tolerierung wechselt und die anderen Parteien dort verschieden antworten (Spielstand vom 18. November 2019, 11 Sondierungen in einer Woche, eine davon mit 475 Koalitionen). Jetzt gilt seine Antwort weiter. Nach der ersten Sondierung kommt höchstens eine je Woche, und nur für Koalitionen, zu denen alle anderen neu ja sagen und er noch nicht. Neue Koalitionen ohne eigene Antwort folgen aus seinen bisherigen, ja, wenn er mit jeder Partei darin schon in einer anderen regieren wollte. Verbindlich ist erst das Angebot. Fester Test test_sondierung_einmal, verschärft.

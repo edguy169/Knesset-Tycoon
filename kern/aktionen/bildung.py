@@ -12,10 +12,11 @@ def _schl(c): return "+".join(c)
 
 class Mensch:
     """Antworten der Spieler während einer Regierungsbildung. Eine Antwort gilt für alle Versuche dieser Bildung weiter, auch wenn sie neu
-    ansetzt (etwa weil ein Partner lieber Neuwahlen will). Neu gefragt wird erst, wenn sich für den Spieler etwas ändert, also eine Option
-    dazukommt oder eine Computerpartei bei einer seiner Optionen anders markiert als bei seiner Antwort."""
+    ansetzt (etwa weil ein Partner lieber Neuwahlen will). Neu gefragt wird höchstens einmal je Woche und nur, wenn eine Koalition neu
+    möglich wird, zu der er noch nicht ja gesagt hat (479)."""
     DAUER = 84   # Tage, danach ist es eine neue Bildung (drei Phasen zu 4 Wochen)
     def __init__(self, s):
+        self.s = s
         m = getattr(s, "bildung_antworten", None); w = getattr(s, "wahlen_gezaehlt", 0)
         if not m or m["wahl"] != w or (s.datum - m["tag"]).days > self.DAUER or V.NUR[0]:
             m = s.bildung_antworten = {"tag": s.datum, "wahl": w, "marken": {}, "gesehen": {}, "empfehlung": {}, "forderung": {}}
@@ -37,14 +38,34 @@ class Mensch:
                 "marke": alt.get((p, c), marks[c]["~" + f if "~" + f in c else f][0]), "andere": {k: bool(x[0]) for k, x in marks[c].items() if k.lstrip("~") != f}} for c in cs]
         _, par = SP.frage_jetzt(p, "sondierung", "Regierungsbildung", {"optionen": opt, "anlass": anlass}, ["festlegen"])
         neu = par.get("marken") or {}
-        for o, c in zip(opt, cs): alt[(p, c)] = bool(neu.get(o["id"], o["marke"])); self.m["gesehen"][(p, c)] = self._lage(c, marks)
+        for o, c in zip(opt, cs): alt[(p, c)] = bool(neu.get(o["id"], o["marke"])); self.m.get("abgeleitet", set()).discard((p, c)); self.m["gesehen"][(p, c)] = self._lage(c, marks)
     def marken(self, marks, umstellen=None):
         for p in sorted(SP.alle(), key=SP.nummer):
             f = SP.fraktion(p)
             if not V.SITZE.get(f): continue
             cs = self._offen(p, marks); neu = [c for c in cs if self._neu(p, c, marks)]
-            if neu: self._fragen(p, marks, neu, "sondierung")
+            if neu and self._darf(p, neu, marks): self._fragen(p, marks, self._lohnt(p, neu, marks), "sondierung")
+            self._ableiten(p, cs, marks)
         self._setzen(marks)
+    # 479 Je Woche höchstens eine Sondierung. Nach der ersten kommt eine weitere nur, wenn eine Koalition neu möglich ist, zu der der Spieler
+    # noch nicht ja gesagt hat. Alles Übrige folgt aus seinen Antworten, verbindlich ist erst das Angebot
+    def _offen_ja(self, p, c, marks):
+        f = SP.fraktion(p); return all(bool(x[0]) for k, x in marks[c].items() if k.lstrip("~") != f)
+    def _erste(self, p): return not any(q == p for q, _ in self.m["marken"])
+    def _lohnt(self, p, cs, marks):
+        return cs if self._erste(p) else [c for c in cs if self._offen_ja(p, c, marks) and not self.m["marken"].get((p, c), self._folgt(p, c))]
+    def _darf(self, p, cs, marks):
+        heute = self.s.datum.isoformat(); g = self.m.setdefault("gefragt_am", {})
+        if g.get(p) == heute or not self._lohnt(p, cs, marks): return False
+        g[p] = heute; return True
+    def _folgt(self, p, c):
+        """Ja, wenn er mit jeder Partei dieser Koalition schon in einer anderen regieren wollte."""
+        f = SP.fraktion(p); gut = {x.lstrip("~") for (q, d), ja in self.m["marken"].items() if q == p and ja and (p, d) not in self.m.get("abgeleitet", ()) for x in d}
+        return all(x.lstrip("~") in gut for x in c if x.lstrip("~") != f)
+    def _ableiten(self, p, cs, marks):
+        if self._erste(p): return
+        ab = self.m.setdefault("abgeleitet", set()); neu = {c: self._folgt(p, c) for c in cs if (p, c) not in self.m["marken"]}
+        for c, ja in neu.items(): self.m["marken"][(p, c)] = ja; self.m["gesehen"][(p, c)] = self._lage(c, marks); ab.add((p, c))
     def _setzen(self, marks):
         for c, m in marks.items():
             for k in list(m):
@@ -69,7 +90,9 @@ class Mensch:
             for p in sorted(SP.alle(), key=SP.nummer):
                 if not V.SITZE.get(SP.fraktion(p)): continue
                 cs = [c for c in self._offen(p, marks) if c[0] == kopf and c not in gescheitert]
-                if any(self._neu(p, c, marks) for c in cs): self._fragen(p, marks, cs, "versuch")
+                neu = [c for c in cs if self._neu(p, c, marks)]
+                if neu and self._darf(p, neu, marks): self._fragen(p, marks, self._lohnt(p, neu, marks), "versuch")
+                self._ableiten(p, cs, marks)
         self._setzen(marks)
 
     # ---- Empfehlung ----
