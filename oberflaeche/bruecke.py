@@ -152,6 +152,11 @@ class Bruecke:
             self._n = None; self._sichern_still()
         return r
     def fragen(self): return sauber(self._p.fragen()) if self._p is not None else []
+    def fristen(self):
+        """475 Offene Fragen, deren Frist mit dieser Woche endet. Kommt keine Antwort, gilt danach die Standardantwort."""
+        if self._p is None or not self._p.spieler: return []
+        tag = (self._p.s.datum + datetime.timedelta(days=7)).isoformat()
+        return sauber([f for f in self._p.fragen() if not f.get("pflicht") and f.get("bis") and str(f["bis"]) < tag])
     def antworten(self, frage_id, antwort, parameter=None):
         with self._schloss:
             r = dict(self._p.antworten(frage_id, antwort, **(parameter or {})))
@@ -247,12 +252,12 @@ def wahl_merken(X, s, o, m, d):
         rest = {r: 1.0 if r in X.KM.STAEDTE else 1.1 for r in D["regionen"]}; wb = sum(x["wb"] for x in D["regionen"].values())   # Doc Wahlbeteiligung, außerhalb der Großstädte Faktor 1,1
         f = {mi: sum(rest[r] * x["wb"] * x["anteile"][mi] for r, x in D["regionen"].items()) / max(1, sum(x["wb"] * x["anteile"][mi] for x in D["regionen"].values())) for mi in bet}
         ges = sum(x["wb"] * x["anteile"][mi] * min(.95, bet[mi] * rest[r]) for r, x in D["regionen"].items() for mi in bet) / wb if bet else None
-        ls = {L: list(p) for L, p in (getattr(s, "listen", None) or X.W._START_LISTEN).items()}; roh = {L: int(k) for L, k in s.sitze.items()}
+        ls = {L: list(p) for L, p in (getattr(s, "listen", None) or X.W._START_LISTEN).items()}; roh = {L: int(k) for L, k in (getattr(s, "sitze_wahl", None) or s.sitze).items()}
         for L, ps in ls.items():   # Liste ohne gemeinsame Fraktion, ihre Sitze stehen bei den Parteien
             if len(ps) > 1 and not roh.get(L): roh[L] = sum(int(s.sitze.get(x, 0)) for q in ps for x in (q if q not in ls else None, f"{q} (Fraktion)") if x)
         alt = w[-1] if w else None; vor = alt["sitze"] if alt else vorher_2013(s, ls); vora = alt["anteile"] if alt else ANTEIL_2013
         w.append({"n": n, "datum": tag or str(getattr(s, "letzte_wahl", None) or d), "sitze": roh, "anteile": {L: round(float(a), 4) for L, a in (s.wahl_anteile or {}).items()}, "vorher": dict(vor), "vorher_anteile": dict(vora), "listen": ls, "regionen": reg,
-                  "beteiligung": sorted(([mi, round(100 * min(.95, x * f[mi]))] for mi, x in bet.items()), key=lambda y: -y[1]) if bet else None, "beteiligung_gesamt": round(100 * ges, 1) if ges else None, "abkommen": [list(x) for x in (getattr(s, "abkommen", None) or [])]})
+                  "beteiligung": sorted(([mi, round(100 * min(.95, x * f[mi]))] for mi, x in bet.items()), key=lambda y: -y[1]) if bet else None, "beteiligung_gesamt": round(100 * ges, 1) if ges else None, "abkommen": [list(x) for x in (getattr(s, "abkommen", None) or [])], "je_partei": {p: int(round(k)) for p, k in (getattr(s, "sitze_parteien", None) or {}).items() if k}})
         o["wahl_neu"] = n
 def mitschrift(partie):
     """Verläufe, die der Kern nicht merkt (Land, Mitglieder, Beliebtheit, Ergebnis je Region am Wahltag, Amtszeiten). Liegt in

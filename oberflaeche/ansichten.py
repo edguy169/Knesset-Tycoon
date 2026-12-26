@@ -73,12 +73,25 @@ ANTEIL = {"prag": "§pragmatisch§", "prinz": "§prinzipientreu§", "kompr": "§
 def wuerfel(*x): return random.Random(int(hashlib.md5("|".join(map(str, x)).encode()).hexdigest(), 16))   # eigener Zufall, immer gleich
 
 # ---------- Rahmen ----------
+def listen_mitglieder(b, L):
+    """Parteien hinter einem Namen, eine Liste von heute, eine Fraktion oder eine Liste von früher. Dazu, ob es sie noch gibt."""
+    s = b.s
+    if len(b.listen.get(L) or []) > 1: return list(b.listen[L]), True
+    m = V.MITGLIEDER.get(L) or []
+    if len(m) > 1: return list(m), bool(V.SITZE.get(L)) or any(set(x) == set(m) for x in b.listen.values())
+    for w in reversed((getattr(b.partie, "optionen", None) or {}).get("wahlen") or []):
+        if len((w.get("listen") or {}).get(L) or []) > 1: return list(w["listen"][L]), False
+    x = W._START_LISTEN.get(L) or []; return (list(x), False) if len(x) > 1 else ([], False)
 def katalog(b):
     s = b.s; pa = {}
     alle = set(A.POS) | set(b.listen) | set(s.sitze) | set(V.F) | {L for _, u in s.umfragen[-60:] for L in u} | {q["partei"] for q in s.politiker if q.get("partei")}
     alle |= {L for x in (getattr(b.partie, "optionen", None) or {}).get("wahlen", []) for L in x["sitze"]}
     alle |= {x for m in getattr(s, "raete", {}).values() for x in m} | {h for h in (s.regierung.get("koalition") or ())} | set(N.FARBE)
-    for p in alle: pa[p] = {"name": N.partei(p, b.partie), "farbe": N.farbe(p, b.partie), "logo": N.logo(p, b.partie)}
+    alle |= {x for w in (getattr(b.partie, "optionen", None) or {}).get("wahlen", []) for x in w.get("listen", {})}
+    aktiv = set(parteien_aktiv(s)); N.farben_verteilen(b.partie, [x for x in list(b.listen) + sorted(aktiv) + [f for f in V.F if V.SITZE.get(f)]])
+    for p in alle:
+        pa[p] = {"name": N.partei(p, b.partie), "farbe": N.farbe(p, b.partie), "logo": N.logo(p, b.partie)}
+        if p not in aktiv and len(listen_mitglieder(b, p)[0]) > 1: pa[p]["liste"] = True   # 474 keine Partei, ein Klick öffnet das Fenster der Liste
     pol = {q["name"]: {"name": N.politiker(q["name"]), "bild": N.aussehen_aus(q["name"], q, b.partie), "partei": q.get("partei")} for q in s.politiker}
     for r, x in getattr(s, "buergermeister", {}).items():
         if x and x["name"] not in pol: pol[x["name"]] = {"name": N.politiker(x["name"]), "bild": N.aussehen_aus(x["name"], x, b.partie), "partei": x.get("partei")}
@@ -107,7 +120,7 @@ def ansicht(partie, bildschirm, **param):
         d = fn(b, param) or {}
         if "umleiten" in d: return d
         d["kopf"] = kopf(b); d["katalog"] = katalog(b)
-        if f: d["frage_"] = f; d["fraktion_ich"] = f["fraktion"]; d["frage_hilfe"] = {x: {"gesetze": list(A.prioritaeten(V.HAUPT[x]))[:4], "alle": [g for g in A.G if A.haltung(V.HAUPT[x], g)] if x == f["fraktion"] else [], "neutral": [g for g in A.G if not A.haltung(V.HAUPT[x], g)] if x == f["fraktion"] else [], "themen": themen_wahlkampf(s) if x == f["fraktion"] else [], "sitze": V.SITZE.get(x, 0), "wunsch": list((V.WR.get(x) or ([],))[0])} for x in V.F if V.HAUPT.get(x) in A.POS}
+        if f: d["frage_"] = f; d["fraktion_ich"] = f["fraktion"]; d["frage_hilfe"] = {x: {"gesetze": list(A.prioritaeten(V.HAUPT[x]))[:4], "alle": [g for g in A.G if A.haltung(V.HAUPT[x], g)] if x == f["fraktion"] else [], "neutral": [g for g in A.G if not A.haltung(V.HAUPT[x], g)] if x == f["fraktion"] else [], "themen": themen_wahlkampf(s) if x == f["fraktion"] else [], "sitze": V.SITZE.get(x, 0), "teile": fraktion_teile(b, x), "liste": next((L for L, ps in b.listen.items() if len(ps) > 1 and x in ps and not mit_fraktion(s, ps)), None), "wunsch": list((V.WR.get(x) or ([],))[0])} for x in V.F if V.HAUPT.get(x) in A.POS}
         return d
     finally:
         s.zufall.setstate(z); FI._S[0] = fi0
@@ -115,11 +128,31 @@ def ansicht(partie, bildschirm, **param):
         else: s._rot_kosten.clear(); s._rot_kosten.update(rk)
 
 # ---------- Spielfenster ----------
+def sitze_teilen(n, gewicht):
+    """473 Sitze einer Liste auf ihre Parteien, größter Rest, die Summe stimmt immer"""
+    t = sum(gewicht.values()); n = int(round(n))
+    if not t or not n: return {p: 0 for p in gewicht}
+    x = {p: n * g / t for p, g in gewicht.items()}; out = {p: int(v) for p, v in x.items()}
+    for p in sorted(x, key=lambda p: (out[p] - x[p], -gewicht[p]))[:n - sum(out.values())]: out[p] += 1
+    return out
+def umfrage_teile(b, L, n):
+    """Sitze je Partei einer gemeinsamen Liste in einer Umfrage, dieselbe Aufteilung wie im Kern (umfrage_partei_sitze), sonst None"""
+    ps = b.listen.get(L) or []
+    if len(ps) < 2 or n is None: return None
+    sz = FI.partei_sitze(b.s); return [[p, k] for p, k in sorted(sitze_teilen(n, {p: sz.get(p, 0) + .5 for p in ps}).items(), key=lambda x: -x[1])]
+def fraktion_teile(b, f):
+    """Parteien einer gemeinsamen Fraktion mit ihren Sitzen, die Summe ist die Fraktion"""
+    ps = [p for p in V.MITGLIEDER.get(f) or []]; sz = FI.partei_sitze(b.s)
+    if len(ps) < 2: return None
+    return [[p, n] for p, n in sorted(sitze_teilen(V.SITZE.get(f, 0), {p: sz.get(p, 0) for p in ps}).items(), key=lambda x: -x[1]) if n]
+def mit_fraktion(s, ps):
+    """Bildet diese Liste eine gemeinsame Fraktion, None bei einer einzelnen Partei"""
+    return bool((getattr(s, "listen_form", None) or {}).get("+".join(sorted(ps)), True)) if len(ps) > 1 else None
 def umfrage_tabelle(b, eintrag=None):
     s = b.s; um = eintrag or (s.umfragen[-1] if s.umfragen else None); ps = FI.partei_sitze(s)
     jetzt = lambda L: s.sitze[L] if L in s.sitze else round(sum(ps.get(p, 0) for p in b.listen.get(L, [])))
     ls = [L for L in (um[1] if um else b.listen) if L in b.listen or (um and um[1][L])]
-    z = [{"liste": L, "sitze": round(um[1][L]) if um else None, "jetzt": jetzt(L), "pos": pos_liste(b, L), "ich": bool(b.ich and (b.ich in b.listen.get(L, [L]))), "parteien": b.listen.get(L, [L])} for L in ls]
+    z = [{"liste": L, "sitze": round(um[1][L]) if um else None, "jetzt": jetzt(L), "pos": pos_liste(b, L), "ich": bool(b.ich and (b.ich in b.listen.get(L, [L]))), "parteien": b.listen.get(L, [L]), "teile": umfrage_teile(b, L, round(um[1][L])) if um else None, "fraktion": mit_fraktion(s, b.listen.get(L, [L]))} for L in ls]
     z = [x for x in z if x["sitze"] or x["jetzt"]]
     z.sort(key=lambda x: (-(x["sitze"] or 0), -x["jetzt"])); return {"datum": um[0] if um else None, "zeilen": z}
 def partei_karte(b, p):
@@ -218,6 +251,16 @@ def fragen(b):
     out = []
     for f in b.partie.fragen():
         d = dict(f.get("daten") or {})
+        if f.get("art") in ("abstimmung", "zustimmung") and d.get("gesetz") in A.G and f.get("partei"):   # 475 Haltung der eigenen Partei, erwartete Mehrheit
+            from .sicht_knesset import schaetzung, grund_partei, st_partner
+            g, r = d["gesetz"], d.get("richtung") or 1; fk = PO.FRAKTION_DER_PARTEI.get(f["partei"], f["partei"]); h = GZ.stimmrichtung(f["partei"], g, r, getattr(b.s, "erledigt", {}))
+            d["haltung"] = {"f": "gruen", "k": "§dafür§"} if h == r else {"f": "rot", "k": "§dagegen§"} if h else {"f": "grau", "k": "§egal§"}
+            try: d["haltung_grund"] = grund_partei(fk, g, r, 1 if h == r else -1) if h else ""
+            except Exception: d["haltung_grund"] = ""
+            if f["art"] == "abstimmung":
+                hz, ja, nein = schaetzung(b, g, r, PO.FRAKTION_DER_PARTEI.get(d.get("von"), d.get("von"))); mein = next((x for x in hz if x["fraktion"] == fk), None)
+                n = mein["sitze"] if mein else 0; ja -= n * (mein["chip"]["f"] in ("gruen", "orange") if mein else 0); nein -= n * (mein["chip"]["f"] in ("rot", "schwarz") if mein else 0)
+                d["mehrheit"] = {"ja": ja, "nein": nein, "ich": n, "noetig": KO.mehrheit_noetig(g, r) or (61 if g in A.GRUND61 else 0)}
         if d.get("stufe") and d.get("gesetz") in A.G: d["stufe"] = N.option(d["gesetz"], d["stufe"], b.spr)
         out.append({**f, "daten": d, "bekannt": f.get("bildschirm") in SEITEN, "fraktion": PO.FRAKTION_DER_PARTEI.get(f.get("partei"), f.get("partei"))})
     return out
@@ -245,6 +288,15 @@ def lage_wert(s, r): return s.lage[r] if hasattr(s, "lage") else LD._lage0(r)   
 def wohnpreise(s): return getattr(s, "wohnpreis", None) or LD.WOHNPREIS0
 def lage_farbe(x): return stufen(x, (30, "gruen", "ruhig"), (38, "gelb", "wachsam"), (70, "rot", "angespannt"), (None, "schwarz", "Krieg"))
 
+@sicht("Liste")
+def liste_fenster(b, p):
+    """474 Fenster einer gemeinsamen Liste, ihre Parteien mit Sitzen, Umfrage und Vorsitz"""
+    s = b.s; L = p.get("liste"); ps, heute = listen_mitglieder(b, L)
+    if not ps: return {"liste": None}
+    akt = next((k for k, x in b.listen.items() if set(x) == set(ps)), None); sz = FI.partei_sitze(s); um = s.umfragen[-1][1] if s.umfragen else {}
+    n = round(um[akt]) if akt in um else None; t = dict(umfrage_teile(b, akt, n) or []) if akt else {}
+    return {"liste": L, "heute": bool(akt), "fraktion": mit_fraktion(s, ps), "sitze": round(sum(sz.get(x, 0) for x in ps)), "umfrage": n, "datum": iso(s.umfragen[-1][0]) if s.umfragen else None,
+            "parteien": [{"partei": x, "chef": (PO.chef(s, x) or {}).get("name"), "sitze": round(sz.get(x, 0)), "umfrage": t.get(x)} for x in sorted(ps, key=lambda x: (-sz.get(x, 0), -t.get(x, 0)))]}
 @sicht("Kalender")
 def kalender(b, p):
     s = b.s; art = p.get("art", "alle"); ts = termine(b); f = s.fin.get(b.ich) if b.ich else None
@@ -529,12 +581,12 @@ def umfrage_ergebnis(b, eig, i):
         x = x if isinstance(x, dict) else {m: x}; vor = vor if isinstance(vor, dict) else {}
         return {**e, "gesetz_zeilen": sorted(([k, round(100 * float(v)), round(100 * v) - round(100 * vor[k]) if k in vor else None] for k, v in x.items()), key=lambda y: -y[1])}
     w = x["wahlabsicht"] if m else x; wv = (vor["wahlabsicht"] if m else vor) if vor else {}; si = sitze_aus(w) if st == "Wahlabsicht" and not r else {}; sv = sitze_aus(wv) if si and wv else {}
-    e["zeilen"] = [{"liste": L, "anteil": round(100 * v, 1), "diff": round(100 * (v - wv[L]), 1) if L in wv else None, "sitze": round(si.get(L, 0)) if si else None, "sitze_diff": round(si.get(L, 0) - sv.get(L, 0)) if sv else None} for L, v in sorted(w.items(), key=lambda y: -y[1]) if v >= .01]
+    e["zeilen"] = [{"liste": L, "anteil": round(100 * v, 1), "diff": round(100 * (v - wv[L]), 1) if L in wv else None, "sitze": round(si.get(L, 0)) if si else None, "sitze_diff": round(si.get(L, 0) - sv.get(L, 0)) if sv else None, "teile": umfrage_teile(b, L, round(si.get(L, 0))) if si and L in b.listen else None} for L, v in sorted(w.items(), key=lambda y: -y[1]) if v >= .01]
     return {**e, "beteiligung": round(100 * x["beteiligung"]) if m else None, "mehr": umfrage_mehr(b, x)}
 @sicht("Umfragen")
 def umfragen(b, p):
     s = b.s; par = b.ich or V.HAUPT.get(max(b.sz, key=b.sz.get)); eig = eigene_umfragen(b, par); L = liste_von(b, par); um = s.umfragen; sch = getattr(s, "umfragen_schnitt", None) or []; dritte = getattr(s, "umfragen_institute", None)
-    z = [{"liste": x["liste"], "inst": [round(i.get(x["liste"], 0)) for i in dritte] if dritte else [x["sitze"]], "schnitt": round(sch[-1].get(x["liste"], 0)) if sch else None, "vorher": round(um[-2][1].get(x["liste"], 0)) if len(um) > 1 else None, "ich": x["ich"]} for x in umfrage_tabelle(b)["zeilen"]] if um else []
+    z = [{"liste": x["liste"], "inst": [round(i.get(x["liste"], 0)) for i in dritte] if dritte else [x["sitze"]], "schnitt": round(sch[-1].get(x["liste"], 0)) if sch else None, "vorher": round(um[-2][1].get(x["liste"], 0)) if len(um) > 1 else None, "ich": x["ich"], "teile": umfrage_teile(b, x["liste"], round(sch[-1].get(x["liste"], 0)) if sch else x["sitze"]), "fraktion": x["fraktion"]} for x in umfrage_tabelle(b)["zeilen"]] if um else []
     wa = [(d, sitze_aus(x)) for d, a, x in eig if a == "Wahlabsicht"][-12:]; gross = max((um[-1][1] if um else {L: 1}).items(), key=lambda kv: kv[1] if kv[0] != L else -1)[0]
     nr = p.get("nr"); nr = nr if isinstance(nr, int) and 0 <= nr < len(eig) else len(eig) - 1
     meine = [{"nr": i, "datum": iso(d), **dict(zip(("stufe", "region", "milieu", "gesetz"), (f"§{dict(UMF_STUFEN)[zerlege(a)[0]].strip('§')}§", *zerlege(a)[1:])))} for i, (d, a, _) in enumerate(eig)][::-1][:60]

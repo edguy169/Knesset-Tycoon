@@ -742,7 +742,7 @@ def dauerbefehl(s, f):
     x = (getattr(s, "dauerbefehle", None) or {}).get(SP.fuehrt(f))
     return x if x is not None else A.POS[_V.HAUPT[f]]["S"] >= -20
 
-def einsatz_beginnen(s, f, ziel, wahl, a, usa=True):
+def einsatz_beginnen(s, f, ziel, wahl, a, usa=True, wer=None):
     """Einsatz beginnen, für Computer und Spieler dieselben Folgen. a ist der Anlass."""
     s.einsatz = {"ziel": ziel, "umfang": wahl, "start": s.bedrohung[ziel]["basis"], "zerstoert": 0.0, "wochen": 0,
                  "usa": usa and ziel == "Iran" and s.status.get("washington") == "Republikaner" and beziehung(s, "USA") > 70}
@@ -754,7 +754,7 @@ def einsatz_beginnen(s, f, ziel, wahl, a, usa=True):
     if wahl in ("groß", "Kontrolle") and ziel in ("Hamas", "Hisbollah", "Judäa und Samaria"): stimmung_arab(s, 15.0)   # v338 (Befund 100)
     if wahl in ("groß", "Kontrolle") and ziel in ("Hamas", "Hisbollah", "Judäa und Samaria"):
         from . import verhaeltnisse; verhaeltnisse.krieg(s)   # v338 (Lücke 28)
-    s.melde(f"{f} beginnt einen {wahl}en Einsatz gegen {ziel} (Anlass {a:.0f})")
+    s.melde(f"{wer or f} beginnt einen {wahl}en Einsatz gegen {ziel} (Anlass {a:.0f})")
 
 def einsatz_zustimmung(s, f, kopf, ziel, wahl, a, stand="Zurückhaltung"):
     """Will der Ministerpräsident einen Einsatz, den der Verteidigungsminister nicht will, gilt dessen Toleranz nach dem Anteil seines Chefs."""
@@ -860,7 +860,7 @@ def einsatz(s, rnd):
             wahl = "groß"; s.sperre[("praeventiv", "Iran")] = s.datum + datetime.timedelta(days=730)   # v338 (Lücke 45) Angriff auf den Iran ab 80 (S)
         # Der Ministerpräsident kann über seine Regel für alle Ressorts eingreifen, braucht aber die Zustimmung des
         # Verteidigungsministers (Veto). Zustimmung wie bei den Farben, Toleranz nach Anteil des Chefs (Ü), widerwillig kostet 5 (S)
-        kopf = (s.regierung.get("koalition") or (None,))[0]
+        kopf = (s.regierung.get("koalition") or (None,))[0]; durch = None   # 471 hat der Ministerpräsident entschieden, nennt die Meldung ihn
         if kopf and kopf != f:
             pm = A.POS[_V.HAUPT[kopf]]["S"]
             wmp = min(opts, key=lambda o: abs(wert_option(o, a) - pm))   # v338 (Lücke 218) Kontrolle nur Gaza und Libanon
@@ -884,17 +884,18 @@ def einsatz(s, rnd):
                         # allein (5 je Stufe) fiel Yisrael Beiteinu von 60 auf 50 und blieb. Schalter KT_AUS=minister_ueberstimmt
                         if "minister_ueberstimmt" not in (os.environ.get("KT_AUS") or "").split(",") and f in getattr(s, "zufrieden", {}):
                             s.zufrieden[f] = max(0.0, s.zufrieden[f] - 30)
-                        s.melde(f"Ministerpräsident ({kopf}) setzt {wmp} statt {wahl} gegen den Verteidigungsminister ({f}) durch"); wahl = wmp
+                        durch = f"Ministerpräsident ({kopf}) setzt {wmp} statt {wahl} gegen den Verteidigungsminister ({f}) durch"; wahl = wmp
                     else:
-                        s.melde(f"Ministerpräsident ({kopf}) setzt {wmp} statt {wahl} durch, {f} stimmt zu"); wahl = wmp
+                        durch = f"Ministerpräsident ({kopf}) setzt {wmp} statt {wahl} durch, {f} stimmt zu"; wahl = wmp
                 else:
                     s.melde(f"{f} blockiert {wmp}, den der Ministerpräsident will")
+        if durch: s.melde(f"{durch}, nach dem Angriff ({ziel}, Anlass {a:.0f})")
         einsatz_groll(s, wahl, a, ziel, opts)
         bewerten(s, a, wahl)
         if wahl == "Zurückhaltung":
-            s.melde(f"{f} hält sich nach dem Angriff ({ziel}, Anlass {a:.0f}) zurück")
+            if not durch: s.melde(f"{f} hält sich nach dem Angriff ({ziel}, Anlass {a:.0f}) zurück")
         else:
-            einsatz_beginnen(s, f, ziel, wahl, a)
+            einsatz_beginnen(s, f, ziel, wahl, a, wer=kopf if durch else None)
         break
     # verdeckter Einsatz gegen den Iran ab Bedrohung 80, einmal im Jahr. v338 (Lücke 45) dazu der Kampf zwischen den Kriegen
     # gegen Hisbollah und Iran ab Bedrohung 50 als Dauerbefehl, außer die Partei steht klar Richtung Verhandlungslösung (unter −20, S)

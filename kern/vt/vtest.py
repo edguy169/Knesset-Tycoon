@@ -855,6 +855,9 @@ def grenze(f):
     """Eine gemeinsame Fraktion geht nur rein, wenn auch ihr strengstes Mitglied mitgeht (S, neu im Test)."""
     return max(GRENZE[D["CHEFS"][p]["anteil"]] for p in MITGLIEDER.get(f, [HAUPT[f]]))
 
+def _uebrige(f):
+    """Die Parteien der Fraktion außer der an der Spitze. 472, vorher immer alle ab der zweiten, auch wenn die Spitze nicht vorn stand."""
+    ps = MITGLIEDER.get(f, []); return [p for p in ps if p != HAUPT[f]] if MITGLIED_PREIS else ps[1:]
 import contextlib
 _BWK = [None, {}]
 @contextlib.contextmanager
@@ -891,7 +894,7 @@ def _markieren(kopf, c, ang, rl):
         if "--mitglieder" in sys.argv:
             ok = s >= GRENZE[CH[f]["anteil"]] and not rl
             if not ok: nein[f] = (s - GRENZE[CH[f]["anteil"]], wichtig(f)[0])
-            for p in MITGLIEDER.get(f, [])[1:]:
+            for p in _uebrige(f):
                 with als_mitglied(f, p):
                     sp = summe(f, kopf, c, ang["halter"], None)[0]
                     if ok and sp < GRENZE[D["CHEFS"][p]["anteil"]]: nein[f] = (sp - GRENZE[D["CHEFS"][p]["anteil"]], wichtig(f)[0])
@@ -965,7 +968,7 @@ def minderheit_kombis(kopf):
 
 def mark_ok(f, s, kopf, P, halter, T, als_tol):
     ok = s >= GRENZE[CH[f]["anteil"]]
-    for p in MITGLIEDER.get(f, [])[1:]:
+    for p in _uebrige(f):
         with als_mitglied(f, p):
             if als_tol: sp = summe(f, kopf, P + (f,), halter, None, tol=(f,), tolq=[t for t in T if t != f])[0]
             else: sp = summe(f, kopf, P, halter, None, tolq=T)[0]
@@ -1016,6 +1019,56 @@ def _alt_wert(kopf, c):
         if ALT_GESCH and c2 in _GESCH[0]: continue
         if all(x[0] for x in m.values()): best = max(best, m[kopf][1])
     return best
+# 472 (Pascal, 26. Dezember 2026, Schalter KT_AUS=mitglied_preis). In einer gemeinsamen Fraktion antwortet jede Partei für sich, vorher zählte
+# in der Verhandlung nur die an der Spitze. Sagt eine nein (unter −15, wie jeder Partner), nennt sie zuerst ihren Preis, höchstens zwei
+# Zugeständnisse aus Koalitionsgesetz und Ressort. Der Verhandler zahlt, solange er und die übrigen dabei bleiben. Zahlt er nicht, kündigt
+# sie die Fraktion und geht in die Opposition. Reicht es ohne sie nicht für 61 Sitze, scheitert der Versuch an ihr
+MITGLIED_PREIS = "mitglied_preis" not in (_os.environ.get("KT_AUS") or "").split(",")
+def mitglied_sitze(p): return int(round(MITGLIED_SITZE.get(p) or 0))   # so viele nimmt sie mit, wie in listenereignis.fraktion_verlassen
+def _mitglieder(f):
+    """Die übrigen Parteien der Fraktion mit Sitzen, ohne die an der Spitze und ohne Spieler (die fragt aktionen/bildung selbst)."""
+    ps = [p for p in MITGLIEDER.get(f) or [] if p != HAUPT[f] and mitglied_sitze(p) and p in D["CHEFS"]]
+    if MENSCH[0]: ps = [p for p in ps if not MENSCH[0].ist(p)]
+    return ps
+def _mitglied_wert(f, p, kopf, P, T, halter, gesetz):
+    with als_mitglied(f, p): return float(summe(f, kopf, P, halter, gesetz, tolq=T)[0])
+def mitglied_preis(kopf, P, T, f, p, benannt, anzahl, gesetz, halter, bleibt):
+    """Preis der Partei p als neues Angebot, mit der sie mitgeht, sonst None. bleibt(halter, gesetz) sagt, ob die übrigen dabei bleiben."""
+    with als_mitglied(f, p): wunsch = [r for r in wichtig(f)[:3]]; prio = prioritaeten(p)[:1]
+    stand = (dict(benannt), dict(anzahl), gesetz, halter, _mitglied_wert(f, p, kopf, P, T, halter, gesetz)); art = []
+    for _ in range(2):
+        moegl = []
+        if prio and (stand[2] is None or stand[2][0] == f) and stand[2] != (f, prio[0]): moegl.append(("gesetz", prio[0], (stand[0], stand[1], (f, prio[0]), stand[3])))
+        for r in wunsch + [r for r in RESSORTS if r not in wunsch]:
+            h = stand[3].get(r)
+            if h != kopf or r == wichtig(kopf)[0] or r in BEDS[kopf]: continue
+            nb = {k: v for k, v in stand[0].items() if k != r}; nb[r] = f; nan = dict(stand[1]); nan[f] += 1; nan[kopf] -= 1
+            if nan[kopf] < 1: continue
+            moegl.append(("ressort", r, (nb, nan, stand[2], dict(stand[3], **{r: f}))))   # die übrige Verteilung bleibt
+        best = None
+        for a_, w_, z in moegl:
+            if not bleibt(z[3], z[2]): continue
+            x = _mitglied_wert(f, p, kopf, P, T, z[3], z[2])
+            if x > stand[4] and (best is None or x > best[0]): best = (x, a_, w_, z)
+        if best is None: return None
+        stand = best[3] + (best[0],); art.append((best[1], best[2]))
+        if best[0] >= 0: return stand[:4], art
+    return None
+def mitglieder_klaeren(kopf, P, T, benannt, anzahl, gesetz, halter, bleibt, zahlt=True):
+    """Alle Partner haben ja gesagt. Zurück kommt (Angebot, bezahlt, gekündigt, dagegen). dagegen nennt die Partei, an der es scheitert."""
+    ang = (benannt, anzahl, gesetz, halter); bez = []; weg = []
+    if not MITGLIED_PREIS: return ang, bez, weg, None
+    ges = sum(SITZE[x] for x in P)
+    for f in P[1:]:
+        for p in _mitglieder(f):
+            if _mitglied_wert(f, p, kopf, P, T, ang[3], ang[2]) >= -15: continue
+            z = mitglied_preis(kopf, P, T, f, p, *ang, bleibt) if zahlt else None
+            if z and all(_mitglied_wert(f2, p2, kopf, P, T, z[0][3], z[0][2]) >= -15 for f2, p2, _ in bez): ang = z[0]; bez.append((f, p, z[1])); continue
+            n = mitglied_sitze(p)
+            if T or ges - n < 61: return ang, bez, weg, (f, p)
+            ges -= n; weg.append((f, p))
+    return ang, bez, weg, None
+
 def zugestehen(kopf, c, f, benannt, anzahl, gesetz, halter):
     # Gegenangebote nach ihrem Wert für den Fragenden statt in fester Reihenfolge (Empfehlung vom 6. Dezember 2026, gilt allgemein). Jede
     # mögliche Forderung wird gerechnet, der Verhandler muss mit ihr über 0 bleiben, gewählt wird die, die dem Fragenden am meisten
@@ -1346,7 +1399,12 @@ def formation(seed, log=False):
                         z = MENSCH[0].forderung(f, kopf, c, (), benannt, anzahl, gesetz, halter)
                         if z: benannt, anzahl, gesetz, halter = z
                     continue
-                if all(a == "ja" for a in antw.values()): ok = True; break
+                if all(a == "ja" for a in antw.values()):
+                    def bleibt(hal, ges_):
+                        return summe(kopf, kopf, c, hal, ges_)[0] >= 0 and all(MENSCH[0] and MENSCH[0].beteiligt(f_) or summe(f_, kopf, c, hal, ges_)[0] + hv(f_) >= jag(f_) for f_ in c[1:])
+                    (benannt, anzahl, gesetz, halter), bez_, weg_f, dag_ = mitglieder_klaeren(kopf, c, (), benannt, anzahl, gesetz, halter, bleibt)
+                    if dag_: antw[dag_[0]] = "nein"; GEGANGEN[0] = {dag_[1]}; break
+                    ok = True; break
                 if any(a == "nein" for a in antw.values()) or runde == 2: break
                 # Gegenangebote einarbeiten, solange der Verhandler nicht unter 0 fällt
                 for f in [x for x in c[1:] if antw[x] == "gegen"]:
@@ -1361,7 +1419,7 @@ def formation(seed, log=False):
             if not ok: _pause(kopf, fr_, c, antw)
             if ok:
                 h_ = {r: x for r, x in halter.items() if not r.startswith("_")}   # v338 (Abweichung 56) Rotation getrennt
-                return {"kopf": kopf, "combo": c, "halter": h_, "gesetz": gesetz, "versuch": nr, "empf": dict(zaehl), "marks": marks, "poker": list(POKER_FORMATION), "rot": halter.get("_rot")}
+                return {"kopf": kopf, "combo": c, "halter": h_, "gesetz": gesetz, "versuch": nr, "empf": dict(zaehl), "marks": marks, "poker": list(POKER_FORMATION), "rot": halter.get("_rot"), "bezahlt": bez_, "gekuendigt": weg_f}
     return {"kopf": None, "combo": None, "versuch": nr, "empf": dict(zaehl), "marks": marks}
 
 # ---- Regierungsbildung mit Tolerierern (Test 2026) ----
@@ -1534,7 +1592,13 @@ def formation_tol(seed, log=False):
                         if z and summe(kopf, kopf, P, z[3], z[2], tolq=T)[0] >= 0:
                             benannt, anzahl, gesetz, halter = z; POKER_FORMATION.append((kopf, f, ()))
                 partner_ok = all(antw[f] == "ja" for f in P[1:])
-                if partner_ok and ja_s > nein_s: ok = True; break
+                if partner_ok and ja_s > nein_s:
+                    def bleibt(hal, ges_):
+                        return summe(kopf, kopf, P, hal, ges_, tolq=T)[0] >= 0 and all(MENSCH[0] and MENSCH[0].beteiligt(f_) or s_partner(f_, kopf, P, T, hal, ges_) + hv(f_, kopf) >= (5 if CH[f_]["typ"] == "Strippenzieher" else 0) for f_ in P[1:]) \
+                            and all(MENSCH[0] and MENSCH[0].beteiligt(t_) or antw["~" + t_] != "ja" or s_tol(t_, kopf, P, T, hal, ges_) + hv(t_, kopf) >= 0 for t_ in T)
+                    (benannt, anzahl, gesetz, halter), bez_, weg_f, dag_ = mitglieder_klaeren(kopf, P, T, benannt, anzahl, gesetz, halter, bleibt)
+                    if dag_: antw[dag_[0]] = "nein"; GEGANGEN[0] = {dag_[1]}; break
+                    ok = True; break
                 if any(antw[f] == "nein" for f in P[1:]) or runde == 2: break
                 geaendert = False
                 for f in [x for x in P[1:] if antw[x] == "gegen"]:
@@ -1552,7 +1616,7 @@ def formation_tol(seed, log=False):
             if not ok: fehl.add(c); _pause(kopf, fr_, c, antw)
             if ok:
                 return {"kopf": kopf, "combo": c, "halter": {r: x for r, x in halter.items() if not r.startswith("_")}, "rot": halter.get("_rot"), "gesetz": gesetz, "versuch": nr, "empf": dict(zaehl), "wer": empf,
-                        "stimmen": stimmen, "protokoll": protokoll, "plan": plan, "poker": list(POKER_FORMATION)}
+                        "stimmen": stimmen, "protokoll": protokoll, "plan": plan, "poker": list(POKER_FORMATION), "bezahlt": bez_, "gekuendigt": weg_f}
     return {"kopf": None, "combo": None, "versuch": nr, "empf": dict(zaehl), "wer": empf, "protokoll": protokoll, "plan": plan}
 
 def lauf_tol(N):

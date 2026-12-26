@@ -241,7 +241,7 @@ def wahl_zaehlen(s):
         abk = getattr(s, "abkommen", None)
         if abk is None: abk = [(a, b) for a, b in waehler.ABKOMMEN if a in listen and b in listen]
         roh = wahl.knessetwahl(anteile, waehler.ANDERE_ANTEIL, abk)
-        s.melde("Knessetwahl " + ", ".join(f"{L} {n}" for L, n in roh.items() if n))
+        s.melde("Knessetwahl " + ", ".join(f"{L} {n}" for L, n in roh.items() if n)); s.sitze_wahl = dict(roh)   # 472 das Ergebnis der Wahl bleibt, auch wenn danach eine Partei die Fraktion verlässt
         s.sitze = listenereignis.sitze_an_fraktionen(s, roh) if getattr(s, "listen_neu", False) else roh
         _nach_wahl(s, anteile)
         regierung.setze_sitze(s.sitze)
@@ -253,7 +253,7 @@ def wahl_zaehlen(s):
     s.wahl_anteile = dict(anteile)
     abk = getattr(s, "abkommen", None)   # v338 (Lücke 83) Abkommen aus dem Ereignis 2 Wochen vor der Wahl
     s.sitze = wahl.knessetwahl(anteile, waehler.ANDERE_ANTEIL, abk if abk is not None else waehler.ABKOMMEN)
-    s.melde("Knessetwahl " + ", ".join(f"{L} {n}" for L, n in s.sitze.items() if n))
+    s.melde("Knessetwahl " + ", ".join(f"{L} {n}" for L, n in s.sitze.items() if n)); s.sitze_wahl = dict(s.sitze)
     _nach_wahl(s, anteile)
     regierung.setze_sitze(s.sitze)
 
@@ -498,6 +498,12 @@ def _bildung_rechnen(s, W):
         # v338 (neue Lücke 176) scheitert die Bildung, regiert die alte Regierung bis zur neuen Wahl weiter (Wege zur vorgezogenen Neuwahl)
         s.regierung = dict(alt_reg, geschaeftsfuehrend=True)
     s.melde("Regierung " + ("+".join(r["combo"]) if r["combo"] else "keine, Neuwahl") + (f" (Versuch {r['versuch']}, im Amt ab {s.regierung['ab'].isoformat()})" if r["combo"] else ""))
+    if r["combo"]:   # 472 Parteien einer gemeinsamen Fraktion, die ihren Preis bekommen haben oder gehen
+        for f_, p_, art_ in r.get("bezahlt") or ():
+            s.melde(f"{p_} lässt sich den Eintritt in die Regierung bezahlen, " + " und ".join(("Gesetz " if a_ == "gesetz" else "Ressort ") + w_ for a_, w_ in art_)); s.__dict__.setdefault("preis_log", []).append((s.datum.isoformat(), f_, p_, [list(x) for x in art_]))
+        for f_, p_ in r.get("gekuendigt") or ():
+            L_ = next((L for L, g in listenereignis.FRAKTION_DER_LISTE.items() if g == f_ and s.sitze.get(L)), None)
+            if L_ and listenereignis.fraktion_verlassen(s, p_, L_, f_, s.sitze_parteien, opposition=True): s.__dict__.setdefault("kuendigung_log", []).append((s.datum.isoformat(), f_, p_))
     if r["combo"]: from . import buendnis; buendnis.zusagen_pruefen(s)   # v338 Zusagen aus Anschluss und Verzicht
     if r["combo"]: s.verdeckt_regierung = (s.datum, dict(regierung._V.VERDECKT_NEU))   # v338 (Lücke 172)
     if getattr(s, "chroniken", None) is not None and r["combo"]: s.chroniken["Regierungen"].append((s.datum.isoformat(), r["kopf"], tuple(r["combo"])))
@@ -580,6 +586,8 @@ def _w_anfang(s):
     politiker.streit_woche(s)   # Frage FH, nur mit KT_AN=streit
     # Öffentliche Umfrage alle 4 Wochen, in der Wahlkampffrist jede Woche (v337 F)
     waehler.AMT_AKTIV[0] = 1.0 if getattr(s, "wk", None) else waehler.AMT_ZWISCHEN   # v338 (Befund 117) Bonus für das Amt nur im Wahlkampf
+    if getattr(s, "wk", None) and "bonus_rampe" not in AUS and getattr(s, "wahlen_gezaehlt", 0) >= 1:   # 468 er steigt über die 14 Wochen vom Wert zwischen den Wahlen bis zum vollen am Wahltag, der Wahlkampf 2015 bleibt voll wie bei der Eichung
+        waehler.AMT_AKTIV[0] = 1.0 - (1.0 - waehler.AMT_ZWISCHEN) * min(14, max(0, (s.wk["wahltag"] - s.datum).days // 7)) / 14
     if (s.datum.toordinal() % 28 < 7 or getattr(s, "wk", None)): umfrage(s)   # v338 (Lücke 239) auch vor der Wahl 2015
     if True:   # v338 (Lücke 124) wöchentlich statt alle 4 Wochen
         land.haltung_wirkung(s)   # v338 Haltung aus Wirkung und Eigennutz

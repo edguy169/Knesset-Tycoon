@@ -60,8 +60,12 @@ const nameP = p => esc(PA(p).name);
 const punkt = f => `<span class="dot" style="background:${f}"></span>`;
 /* Name einer Liste mit ihren Parteien, listen für Ergebnisse von früher, sonst der Stand von heute */
 const aus = (L, listen) => (listen || (Z.kat && Z.kat.listen) || {})[L];
-const pl = (L, listen) => { const ps = aus(L, listen); return ps ? `<span class="row" style="gap:2px 8px;font-weight:inherit">${pp(L)}${chip('blau', '§Liste§')}<span class="muted" style="font-weight:400">${ps.map(nameP).join(', ')}</span></span>` : pp(L); };
-const pp = p => p ? `<span${Z.kat && Z.kat.parteien[p] && PA(p).name !== '?' ? ` data-zurpartei="${esc(p)}"` : ''}>${punkt(farbeP(p))}${nameP(p)}</span>` : '<span>§parteilos§</span>';
+const FORM_FR = f => f === true ? '§gemeinsame Fraktion§' : f === false ? '§getrennte Fraktionen§' : '';
+const plName = L => `<span data-zurliste="${esc(L)}">${punkt(farbeP(L))}${nameP(L)}</span>`;
+/* teile sind die Sitze je Partei [[Partei, Sitze]], fraktion sagt, ob die Liste in der Knesset zusammenbleibt (473) */
+const pl = (L, listen, teile, fraktion) => { const ps = aus(L, listen); if (!ps) return pp(L); const fr = FORM_FR(fraktion);
+  return `<span class="row" style="gap:2px 8px;font-weight:inherit">${plName(L)}${chip('blau', '§Liste§')}<span class="muted" style="font-weight:400">${teile ? teile.map(([p, n]) => `<span style="white-space:nowrap">${nameP(p)} <b>${n}</b></span>`).join(', ') : ps.map(nameP).join(', ')}${fr ? `<span style="display:block">${fr}</span>` : ''}</span></span>`; };
+const pp = p => p && PA(p).liste ? plName(p) : p ? `<span${Z.kat && Z.kat.parteien[p] && PA(p).name !== '?' ? ` data-zurpartei="${esc(p)}"` : ''}>${punkt(farbeP(p))}${nameP(p)}</span>` : '<span>§parteilos§</span>';
 const nameM = m => esc((Z.kat && Z.kat.milieus[m]) || '?');
 const nameR = r => esc((Z.kat && Z.kat.regionen[r]) || '?');
 const nameRes = r => esc((Z.kat && Z.kat.ressorts[r]) || '?');
@@ -182,24 +186,54 @@ function teil(el, html) { el.innerHTML = tt(html); listen(el); verlinke(el); kli
 /* Jeder Parteiname im Text lässt sich anklicken, auch mitten im Satz. Namen von Politikern bleiben, wie sie sind */
 function verlinke(el) {
   if (!Z.d || !Z.d.kopf || !Z.kat || S[Z.seite].art === 'frei') return;
-  if (Z.namenKat !== Z.kat) { Z.namenKat = Z.kat; const n = {}; Object.entries(Z.kat.parteien).forEach(([k, x]) => { if (x.name && x.name !== '?' && x.name.length > 1 && (!n[x.name] || k.length > n[x.name].length)) n[x.name] = k; });
+  if (Z.namenKat !== Z.kat) { Z.namenKat = Z.kat; const n = {}; Object.entries(Z.kat.parteien).forEach(([k, x]) => { if (x.name && x.name !== '?' && x.name.length > 1 && (!n[x.name] || !x.liste === !Z.kat.parteien[n[x.name]].liste && k.length > n[x.name].length || !x.liste && Z.kat.parteien[n[x.name]].liste)) n[x.name] = k; });
     const w = Object.keys(n), pol = Object.values(Z.kat.politiker).map(x => x.name).filter(x => x && w.some(y => x.split(/[ -]/).includes(y))), um = x => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     Z.namen = n; Z.namenRe = w.length ? new RegExp(`(?<![\\p{L}\\p{N}'’-])(${[...pol, ...w].sort((a, b) => b.length - a.length).map(um).join('|')})(?![\\p{L}\\p{N}'’-])`, 'gu') : null; }
   if (!Z.namenRe) return;
   const g = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), alle = [];
-  while (g.nextNode()) { const x = g.currentNode; if (x.data.trim().length > 1 && !x.parentElement.closest('a,button,select,textarea,svg,script,style,.person,[data-zurpartei],[data-tour]')) alle.push(x); }
+  while (g.nextNode()) { const x = g.currentNode; if (x.data.trim().length > 1 && !x.parentElement.closest('a,button,select,textarea,svg,script,style,.person,[data-zurpartei],[data-zurliste],[data-tour]')) alle.push(x); }
   alle.forEach(x => { const s = x.data; let i = 0, f = null; for (const m of s.matchAll(Z.namenRe)) { const k = Z.namen[m[0]]; if (!k) continue; f = f || document.createDocumentFragment(); f.append(s.slice(i, m.index)); const e = document.createElement('span'); e.dataset.zurpartei = k; e.textContent = m[0]; f.append(e); i = m.index + m[0].length; } if (f) { f.append(s.slice(i)); x.replaceWith(f); } });
+}
+/* Fenster einer gemeinsamen Liste mit ihren Parteien (474) */
+async function listenFenster(L) {
+  const d = await py('ansicht', 'Liste', {liste: L}); if (!d || !d.liste) return; if (d.katalog) Z.kat = d.katalog;
+  fensterAuf(`<div class="mh"><div class="row">${logo(L, 48)}<div><h1>${nameP(L)}</h1><span class="muted">§Gemeinsame Liste§</span></div></div><div class="row">${d.heute ? chip(d.fraktion ? 'blau' : 'grau', FORM_FR(d.fraktion)) : chip('grau', '§gibt es nicht mehr§')}</div></div><div class="mb">${tab(['§Partei§', '§Vorsitz§', '§Sitze jetzt§', ...(d.umfrage === null ? [] : ['§Umfrage§'])], [...d.parteien.map(x => [pp(x.partei), x.chef ? person(x.chef, 30, false) : '', x.sitze, ...(d.umfrage === null ? [] : [x.umfrage])]), ['<b>§zusammen§</b>', '', `<b>${d.sitze}</b>`, ...(d.umfrage === null ? [] : [`<b>${d.umfrage}</b>`])]])}</div>`);
+}
+function fensterAuf(inh) {
+  document.querySelectorAll('.pfenster:not(.fragefenster)').forEach(x => x.remove());
+  const w = document.createElement('div'); w.className = 'warten voll pfenster'; w.innerHTML = tt(`<div class="modal" role="dialog">${inh}<div class="mf"><button class="btn" type="button" data-schluss>§Schließen§</button></div></div>`);
+  const zu = () => { w.remove(); document.removeEventListener('keydown', taste, true); }, taste = e => { if (e.key === 'Escape') { e.stopPropagation(); zu(); } };
+  document.body.append(w); w.addEventListener('click', e => { if (e.target === w || e.target.closest('[data-schluss]')) zu(); }); document.addEventListener('keydown', taste, true); w.querySelector('[data-schluss]').focus({preventScroll: true}); return w;
 }
 /* In Verhandlungen und Ereignissen öffnet sich die Partei darüber, damit Eingaben darunter erhalten bleiben */
 async function parteiFenster(p) {
   let d = await py('ansicht', 'Parteizentrale', {partei: p}); if (d && d.umleiten) { if (d.umleiten === 'Parteien') return; d = await py('ansicht', d.umleiten, d.param || {partei: p}); } if (!d || d.umleiten || !d.partei) return;
-  document.querySelectorAll('.pfenster').forEach(x => x.remove());
-  const w = document.createElement('div'); w.className = 'warten voll pfenster'; w.innerHTML = tt(`<div class="modal" role="dialog">${parteiInhalt(d)}<div class="mf"><button class="btn" type="button" data-schluss>§Schließen§</button></div></div>`);
+  const w = fensterAuf(parteiInhalt(d));
   w.querySelectorAll('a[data-go="Parteizentrale"]').forEach(x => { const s = document.createElement('span'); s.dataset.zurpartei = JSON.parse(x.dataset.p || '{}').partei; s.innerHTML = x.innerHTML; x.replaceWith(s); });
   w.querySelectorAll('a[data-go]').forEach(x => { const s = document.createElement('span'); s.innerHTML = x.innerHTML; x.replaceWith(s); });
-  const zu = () => { w.remove(); document.removeEventListener('keydown', taste, true); }, taste = e => { if (e.key === 'Escape') { e.stopPropagation(); zu(); } };
-  document.body.append(w); w.addEventListener('click', e => { if (e.target === w || e.target.closest('[data-schluss]')) zu(); }); document.addEventListener('keydown', taste, true); w.querySelector('[data-schluss]').focus({preventScroll: true});
 }
+/* Offene Entscheidungen kommen als Fenster, neue nach der Woche, alle noch einmal vor dem Ablauf ihrer Frist (475) */
+Z.gesehen = new Set();
+async function fragenFenster(liste, letzte = false) {
+  for (const f0 of liste) {
+    if (!(await py('fragen') || []).some(x => x.id === f0.id)) continue; Z.gesehen.add(f0.id);
+    let d = await py('ansicht', f0.bildschirm, {frage: f0.id}); for (let i = 0; d && d.umleiten && i < 3; i++) d = await py('ansicht', d.umleiten, {...(d.param || {}), frage: f0.id});
+    const f = d && d.frage_ && d.frage_.id === f0.id ? d.frage_ : null; if (!f) { await zeige('Nachrichten', {reiter: 'fragen'}); return false; }
+    if (d.katalog) Z.kat = d.katalog;
+    const weiter = await new Promise(fertig => {
+      const w = document.createElement('div'), std = f.art !== 'abstimmung' && f.standard && Z.texte['antwort_' + f.standard] !== undefined ? '§antwort_' + f.standard + '§' : null, x = fragenTeile(f, d); w.className = 'warten voll pfenster fragefenster';
+      w.innerHTML = tt(`<div class="modal" role="dialog">${frageSeite(f, d)}</div>`); document.body.append(w);
+      const fuss = w.querySelector('.mf'), sp = fuss.querySelector('a[data-go="Nachrichten"]'); if (sp) sp.remove();
+      const h = document.createElement('div'); h.className = 'row'; h.style.marginRight = 'auto'; h.innerHTML = tt(`<button class="btn ghost" type="button" data-spaeter>${letzte ? '§Ohne Antwort weiter§' : '§Später§'}</button><span class="muted">${letzte ? '§Letzte Gelegenheit, die Frist endet diese Woche.§' : f.bis ? `§Zeit bis {d}|d=${dat(f.bis)}§` : ''}${std ? ` §Ohne Antwort gilt§ <b>${std}</b>` : ''}</span>`); fuss.prepend(h);
+      listen(w); verlinke(w); if (x.nach) x.nach(w); paketZaehlen(w); klickZeilen(w); pruefeAlle(w);
+      w.fertig = v => { w.remove(); fertig(v); }; w.querySelector('[data-spaeter]').onclick = () => w.fertig('spaeter');
+    });
+    if (weiter === 'weg') return false;
+  }
+  const n = letzte ? [] : await neueFragen(); if (n.length) return fragenFenster(n);   // eine Antwort kann die nächste Frage nach sich ziehen
+  return true;
+}
+const neueFragen = async () => (await py('fragen') || []).filter(f => !f.pflicht && !String(f.id).startsWith('j') && !Z.gesehen.has(f.id));
 
 /* ---------- Aktionen ---------- */
 function werte(el) {
@@ -246,8 +280,9 @@ function wahlkampfStart(x) { if (!x) return; const st = x.art === 'kommunal', w 
   w.innerHTML = tt(`<div class="modal" role="dialog" style="max-width:520px"><div class="mb"><h1>${st ? '§Der Wahlkampf in den Städten beginnt§' : '§Der Wahlkampf zur Knesset beginnt§'}</h1><span>§Gewählt wird am {d}. Ab jetzt kannst du werben.|d=${dat(x.tag)}§</span></div><div class="mf"><button class="btn ghost" type="button" data-schluss>§Schließen§</button><button class="btn" type="button" data-hin>§Zum Wahlkampf§</button></div></div>`);
   document.body.append(w); w.addEventListener('click', e => { if (e.target === w || e.target.closest('[data-schluss]')) w.remove(); else if (e.target.closest('[data-hin]')) { w.remove(); zeige(st ? 'WahlkampfKommunal' : 'Wahlkampf'); } }); w.querySelector('[data-hin]').focus(); }
 async function woche() {
+  if (!await fragenFenster(await py('fristen') || [], true)) return;
   const r = await warte(() => py('zug_beenden'), '§Die Woche läuft§'); if (!r) return;
-  await wocheZeigen(r); wahlkampfStart(r.wahlkampf);
+  await wocheZeigen(r); if (r.woche_gerechnet && !r.bildschirm && !r.grund) { const n = await neueFragen(); if (n.length && await fragenFenster(n)) await neu(); } wahlkampfStart(r.wahlkampf);
 }
 async function wocheZeigen(r) {
   if (r.grund && !r.bildschirm) { melde(grund(r.grund), true); if (r.grund === 'frage_offen') return zeige('Nachrichten', {reiter: 'fragen'}); return; }
@@ -265,21 +300,24 @@ function wochenWahl() {
 }
 async function wochen(n) {
   const w = document.createElement('div'); w.className = 'warten voll'; w.innerHTML = tt(`<div class="modal" role="status" style="max-width:460px"><div class="mb"><b data-stand></b><div style="background:#EEF2F8;border-radius:8px;height:12px"><div data-fort style="height:12px;border-radius:8px;background:#0038B8;width:0"></div></div></div><div class="mf"><button class="btn ghost" type="button" data-halt>§Anhalten§</button></div></div>`);
-  let halt = false, i = 0, r = null; w.querySelector('[data-halt]').onclick = () => { halt = true; }; document.body.append(w);
+  if (!await fragenFenster(await py('fristen') || [], true)) return;
+  let halt = false, i = 0, r = null, fr = []; w.querySelector('[data-halt]').onclick = () => { halt = true; }; document.body.append(w);
   try {
-    const alt = new Set((await py('fragen') || []).map(f => f.id));
+    (await py('fragen') || []).forEach(f => Z.gesehen.add(f.id));
     while (i < n && !halt) {
+      if (i && (await py('fristen') || []).length) { fr = await py('fristen'); fr.letzte = true; break; }
       teil(w.querySelector('[data-stand]'), `§Woche {a} von {b}|a=${i + 1}|b=${n}§`); r = await py('zug_beenden'); if (!r || r.grund) break;
       if (r.woche_gerechnet) i++; w.querySelector('[data-fort]').style.width = 100 * i / n + '%';
       if (r.bildschirm || r.halt || !r.woche_gerechnet) break;
-      if ((await py('fragen') || []).some(f => !alt.has(f.id))) { r.bildschirm = 'Nachrichten'; r.param = {reiter: 'fragen'}; break; }
+      fr = await neueFragen(); if (fr.length) break;
     }
   } catch (e) { console.error(String(e)); r = null; } finally { w.remove(); }
   if (!r) { if (!i && halt) return; melde('§Das hat nicht geklappt§', true); return zeige('Main'); }
   if (r.grund) { melde(grund(r.grund), true); return zeige(r.bildschirm || 'Nachrichten', r.param || (r.grund === 'frage_offen' ? {reiter: 'fragen'} : {})); }
-  await zeige(r.bildschirm || 'Nachrichten', r.param || {}); if (i) melde(i === 1 ? '§Eine Woche ist vergangen§' : `§{n} Wochen sind vergangen|n=${i}§`); wahlkampfStart(r.wahlkampf);
+  await zeige(r.bildschirm || 'Nachrichten', r.param || {}); if (i) melde(i === 1 ? '§Eine Woche ist vergangen§' : `§{n} Wochen sind vergangen|n=${i}§`); if (fr.length && await fragenFenster(fr, !!fr.letzte)) await neu(); wahlkampfStart(r.wahlkampf);
 }
 /* Der Name einer Partei führt in Listen und Karten zu ihrer Seite */
+const listenLink = e => Z.d && Z.d.kopf && S[Z.seite].art !== 'frei' && !e.target.closest('a,button,input,select') ? e.target.closest('[data-zurliste]') : null;
 const parteiLink = e => Z.d && Z.d.kopf && S[Z.seite].art !== 'frei' && !e.target.closest('a,button,input,select') ? e.target.closest('[data-zurpartei]') : null;
 /* Politiker lassen sich auch über ihr Bild öffnen, in Listen mit dem Namen vorn über die ganze Zeile */
 const profilLink = e => { if (e.target.closest('[data-zurpartei]')) return null; const x = e.target.closest('.person') || !e.target.closest('a,button,input,select,label') && e.target.closest('tr.zeile'); return x && x.querySelector('a[data-go="Profil"]'); };
@@ -289,9 +327,10 @@ function zeilenZiel(x) {
   const z_ = x.querySelectorAll('a[data-go]:not([data-go=""]):not([data-go="Profil"]),a[data-region],button[data-opt]:not([disabled]),button[data-wer]:not([disabled])'); return z_.length === 1 ? z_[0] : null;
 }
 const klickZeilen = w => w.querySelectorAll('.tbl tbody tr:not(.zeile),.zz').forEach(x => { if (zeilenZiel(x)) x.classList.add('klick'); });
-document.addEventListener('click', e => { if (e.target.closest('a,button,input,select,textarea,label,summary,th') || profilLink(e) || parteiLink(e)) return; const x = e.target.closest('.klick'), l = x && zeilenZiel(x); if (l) l.click(); });
+document.addEventListener('click', e => { if (e.target.closest('a,button,input,select,textarea,label,summary,th') || profilLink(e) || parteiLink(e) || listenLink(e)) return; const x = e.target.closest('.klick'), l = x && zeilenZiel(x); if (l) l.click(); });
 document.addEventListener('click', async e => {
-  const a = e.target.closest('a[href="#"],[data-go],[data-akt],[data-woche],[data-wochen],[data-antwort],[data-reiter],[data-hilfe]') || profilLink(e) || parteiLink(e); if (!a) return;
+  const a = e.target.closest('a[href="#"],[data-go],[data-akt],[data-woche],[data-wochen],[data-antwort],[data-reiter],[data-hilfe]') || profilLink(e) || parteiLink(e) || listenLink(e); if (!a) return;
+  if (a.dataset.zurliste) { e.preventDefault(); return listenFenster(a.dataset.zurliste); }
   if (a.dataset.hilfe !== undefined) return hilfeZeigen();
   if (a.dataset.zurpartei) e.preventDefault();   // im Kästchen mit Häkchen öffnet der Name die Partei, angekreuzt wird daneben
   if (a.dataset.zurpartei) return S[Z.seite].art === 'spiel' && !a.closest('.pfenster') ? zeige('Parteizentrale', {partei: a.dataset.zurpartei}) : parteiFenster(a.dataset.zurpartei);
@@ -311,6 +350,7 @@ document.addEventListener('click', async e => {
   if (a.dataset.antwort) {
     const r = await warte(() => py('antworten', a.dataset.id, a.dataset.antwort, werte(a))); if (!r) return;
     if (r.ok === false) return melde(grund(r.grund), true);
+    const ff = a.closest('.fragefenster'); if (ff) { if (r.bildschirm) { ff.fertig('weg'); return zeige(r.bildschirm, r.param || {}); } melde(antwortMeldung(r.ergebnis)); return ff.fertig('ja'); }
     if (r.zug && r.zug.wahlkampf) setTimeout(() => wahlkampfStart(r.zug.wahlkampf), 600);
     if (r.bildschirm) return zeige(r.bildschirm, r.param || {});
     melde(antwortMeldung(r.ergebnis));

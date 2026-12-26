@@ -143,7 +143,7 @@ class Mensch:
         if c is None: return None
         P, T = V.teile(c); V.set_reich(P)
         benannt, anzahl, gesetz = angebot_lesen(kopf, P, T, par.get("angebot"))
-        gepokert = set(); antw = {}
+        gepokert = set(); antw = {}; gefragt = set(); bez = []   # 472 kleinere Mitglieder gemeinsamer Fraktionen, jedes nennt seinen Preis einmal
         for runde in range(3):
             halter = V.verteilen(kopf, P[1:], anzahl, benannt); antw = {}; pokert = set()
             for f in P[1:]:
@@ -157,10 +157,22 @@ class Mensch:
                 x = V.s_tol(t, kopf, P, T, halter, gesetz) + hv(t); antw["~" + t] = "ja" if x >= 0 else ("ent" if x >= -15 else "nein")
             ja_s = sum(V.SITZE[x] for x in P) + sum(V.SITZE[t] for t in T if antw["~" + t] == "ja")
             nein_s = 120 - sum(V.SITZE[x] for x in P) - sum(V.SITZE[t] for t in T if antw["~" + t] != "nein")
+            weg = []
+            if all(antw[f] == "ja" for f in P[1:]) and ja_s > nein_s:   # 472 die übrigen Parteien gemeinsamer Fraktionen
+                bleibt = lambda ha, ge: all(self.beteiligt(f_) or V.s_partner(f_, kopf, P, T, ha, ge) + hv(f_) >= (5 if V.CH[f_]["typ"] == "Strippenzieher" else 0) for f_ in P[1:])
+                for f_, q_ in [(f_, q_) for f_ in P[1:] if V.MITGLIED_PREIS for q_ in V._mitglieder(f_)]:
+                    if q_ in gefragt or V._mitglied_wert(f_, q_, kopf, P, T, halter, gesetz) >= -15: continue
+                    z_ = V.mitglied_preis(kopf, P, T, f_, q_, benannt, anzahl, gesetz, halter, bleibt); n_ = V.mitglied_sitze(q_)
+                    if not z_: continue
+                    gefragt.add(q_)
+                    a, _ = SP.frage_jetzt(p, "mitglied_preis", "Verhandler", {"partei_m": q_, "fraktion_m": f_, "koalition": P, "forderung": _unterschied(f_, z_[0], benannt, anzahl, gesetz, halter), "reicht_ohne": sum(V.SITZE[x] for x in P) - n_ >= 61 and not T, "sitze": n_}, ["zahlen", "ablehnen"])
+                    if a == "zahlen": benannt, anzahl, gesetz, halter = z_[0]; bez.append((f_, q_, z_[1]))
+                _, _, weg, dagegen = V.mitglieder_klaeren(kopf, P, T, benannt, anzahl, gesetz, halter, bleibt, zahlt=False)
+                if dagegen: antw[dagegen[0]] = "nein"; V.GEGANGEN[0] = {dagegen[1]}
             if all(antw[f] == "ja" for f in P[1:]) and ja_s > nein_s:
                 V.VERSUCHE.append((kopf, tuple(c), "ok", dict(antw)))
                 return {"kopf": kopf, "combo": c, "halter": {r: x for r, x in halter.items() if not r.startswith("_")}, "gesetz": gesetz, "rot": halter.get("_rot"),
-                        "poker": list(V.POKER_FORMATION), "stimmen": (ja_s, nein_s)}
+                        "poker": list(V.POKER_FORMATION), "stimmen": (ja_s, nein_s), "bezahlt": bez, "gekuendigt": weg}
             if any(antw[f] == "nein" for f in P[1:]) or runde == 2 or not any(antw[f] == "gegen" for f in P[1:]): break
             ford = {}
             for f in [f for f in P[1:] if antw[f] == "gegen"]:

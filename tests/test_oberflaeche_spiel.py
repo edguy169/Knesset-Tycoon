@@ -23,7 +23,7 @@ def spiele(wochen=60, parteien=("Likud",), startwert=1, wahl=3, bilder=None, spr
         pg.goto("http://127.0.0.1:%d/index.html?sprache=%s&seite=Main" % (sv.server_address[1], sprache)); pg.wait_for_function("document.body.dataset.fertig")
         def ruhig(): pg.wait_for_function("!document.querySelector('.warten:not(.voll)') && document.body.dataset.fertig", timeout=300000)
         def schau(wo):
-            for v in pg.query_selector_all(".warten.voll button"): v.click()
+            for v in pg.query_selector_all(".warten.voll:not(.fragefenster) button"): v.click()
             d = pg.evaluate(PRUEFE)
             for x in d["fehler"]: merk(wo, x)
             for x in set(echt.findall(d["text"])): merk(wo, "echter Name " + x)
@@ -45,6 +45,19 @@ def spiele(wochen=60, parteien=("Likud",), startwert=1, wahl=3, bilder=None, spr
             j = pg.query_selector(".warten [data-j]")
             if j: j.click(); pg.wait_for_function("document.body.dataset.fertig || document.querySelector('.meldefeld.rot')", timeout=300000)
             pg.evaluate("document.body.dataset.fertig = 1"); ruhig()
+        def fenster():
+            """475 Offene Entscheidungen kommen als Fenster über die Seite. Beantworten oder für später stehen lassen"""
+            for _ in range(30):
+                if not pg.query_selector(".fragefenster"):
+                    ruhig(); pg.wait_for_timeout(200)   # nach der Woche fragt die Seite erst noch nach neuen Fragen
+                    if not pg.query_selector(".fragefenster"): return
+                schau("Fragefenster"); ks = [k for k in pg.query_selector_all(".fragefenster [data-antwort], .fragefenster [data-spaeter]") if k.is_visible() and k.is_enabled()]
+                if not ks: merk("Fragefenster", "kein Knopf"); return
+                k = rnd.choice(ks); akt["Fenster " + (k.get_attribute("data-antwort") or "später")] += 1; vor = pg.inner_text(".fragefenster .modal"); k.click(); pg.wait_for_timeout(150); ruhig()
+                if pg.query_selector(".fragefenster .meldefeld.rot, .meldefeld.rot"):
+                    pg.evaluate("document.querySelectorAll('.meldefeld').forEach(x => x.remove())"); z = pg.query_selector(".fragefenster [data-spaeter]")
+                    if z: z.click(); pg.wait_for_timeout(150)
+            merk("Fragefenster", "bleibt offen")
         def antworte(f):
             """Füllt Felder zufällig und drückt eine Antwort. Sagt der Kern nein, geht eine andere"""
             arten[f["art"]] += 1; zeige(f.get("bildschirm") or "Nachrichten", {"frage": f["id"]}); schau("Frage " + f["art"])
@@ -64,7 +77,7 @@ def spiele(wochen=60, parteien=("Likud",), startwert=1, wahl=3, bilder=None, spr
             merk("Frage " + f["art"], "nach 8 Versuchen keine gültige Antwort"); return False
         letzte = b._p.s.datum
         while w < wochen and steht < 250:
-            fs = b.fragen()
+            fenster(); fs = b.fragen()
             if fs and (str(fs[0]["id"]).startswith("j") or fs[0].get("pflicht") or rnd.random() < .8):
                 antworte(fs[0]); steht += 1
             else:

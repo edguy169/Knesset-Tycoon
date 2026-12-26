@@ -70,6 +70,9 @@ def wahlabend(b, p):
     if not w: w = {"datum": iso(getattr(s, "letzte_wahl", None)), "sitze": {k: v for k, v in s.sitze.items()}, "anteile": {k: float(v) for k, v in (getattr(s, "wahl_anteile", None) or {}).items()}, "vorher": {}, "vorher_anteile": {}, "beteiligung": None, "listen": {k: v for k, v in b.listen.items()}}
     va = w.get("vorher_anteile") or {}; gf = 1 - W.ANDERE_ANTEIL; gv = gf if nr > 20 else 1.0   # an allen gültigen Stimmen, die Werte von 2013 sind es schon
     z = [{"liste": L, "sitze": round(w["sitze"].get(L, 0)), "diff": round(w["sitze"].get(L, 0) - w["vorher"][L]) if L in w.get("vorher", {}) else None, "anteil": round(100 * a * gf, 1), "a_diff": round(100 * (a * gf - va[L] * gv), 1) if L in va else None, "ich": bool(b.ich and b.ich in (w["listen"].get(L) or [L]))} for L, a in w["anteile"].items() if a >= .003]
+    jp = w.get("je_partei") or ({p_: round(k) for p_, k in (getattr(s, "sitze_parteien", None) or {}).items()} if w["datum"] == (ws[-1]["datum"] if ws else None) else {})   # 473 Sitze je Partei der Liste
+    for x in z:
+        ps = w["listen"].get(x["liste"]) or []; x["teile"] = [[q, jp.get(q, 0)] for q in sorted(ps, key=lambda q: -jp.get(q, 0))] if len(ps) > 1 and sum(jp.get(q, 0) for q in ps) == x["sitze"] and x["sitze"] else None
     f = next((f for f in b.partie.fragen() if f.get("pflicht")), None) if b.partie.spieler else None; an = {k: v * 100 * (1 - W.ANDERE_ANTEIL) for k, v in w["anteile"].items()}
     from kern import wahl as WA
     return {"abend": wahlnacht(w) if w.get("regionen") is not None else None, "weiter": [f.get("bildschirm") or "Nachrichten", {"frage": f["id"]}] if f else ["Regierungsbildung", {}], "live": bool(p.get("live")),

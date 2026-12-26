@@ -4891,3 +4891,49 @@ Kein Doc-Text. Fraktionen aus mehreren Parteien hießen „?“. Das Fenster zei
 
 Kein neuer Doc-Text. Wer zum Beginn des Wahlkampfs unter 1 % lag und keinen Sitz im Rat hatte, bekam keine Ausgabengrenze. Ein Spieler konnte dort trotzdem antreten, auch auf einer gemeinsamen Liste, durfte dann aber nicht werben. Jetzt hat er in jeder Stadt die Grenze einer neuen Liste. Läuft der Wahlkampf in einem Spielstand schon, kommt sie in der nächsten Woche dazu. Die Seite Städte zeigt Kandidatur, Liste mit Partnern, Grenze und Rest. Die Aussicht zählt die Sitze der Partner mit. „Listen zu den Kommunalwahlen“ zeigt außerhalb der Frage nur noch den Stand.
 Führt eine Zeile an genau einen Ort, reicht ein Klick irgendwo in die Zeile. Die Kommunalwahl zeigt zuerst einen Ort der letzten Wahl statt immer Tel Aviv. Ohne Spieler unverändert (abdruck 60).
+
+## 468 Bonus der führenden Parteien steigt im Wahlkampf (Pascal, 26. Dezember 2026)
+
+Ersetzt „im Wahlkampf voll, zwischen den Wahlen nicht“. Der Bonus der Parteien mit den stärksten Bewerbern um das Amt des Ministerpräsidenten sprang mit dem ersten Tag des Wahlkampfs auf den vollen Wert (Spielstand vom 24. Dezember 2018, Likud von 26 auf 38 in einer Woche). Jetzt steigt er über die 14 Wochen gleichmäßig vom Wert zwischen den Wahlen auf den vollen Wert am Wahltag. Der Wert zwischen den Wahlen ist im Spiel 0. Am Wahltag gilt derselbe Bonus wie vorher. Der Wahlkampf 2015 bleibt voll wie bei der Eichung. Messschalter KT_AUS=bonus_rampe.
+Gemessen mit 18 Startwerten bis Januar 2023, noch mit Rampe auch 2015. Damit kam 2015 in 7 statt 1 von 18 Läufen Likud mit der Zionistischen Union, deshalb gilt sie erst ab der nächsten Wahl. Umfragen des Likud vor dem Wahlkampf, in dessen ersten vier Wochen und kurz vor der Wahl 26,4, 31,5 und 33,2 vorher, 26,0, 26,2 und 34,4 mit Rampe. Wahlergebnis im Mittel 35,3 statt 32,5 Sitze, bei 18 Läufen kann das Zufall sein (469 allein liegt auch bei 34,4). Wahlen je Lauf 3,2 statt 3,6.
+
+## 469 Herausforderung in Personenparteien (Pascal, 26. Dezember 2026)
+
+Ändert Herausforderung des Vorsitzenden. In einer Personenpartei und in einer Partei mit Rat fordert niemand den Vorsitzenden heraus, die Partei ist seine. Wer führen will, gründet selbst, nach den Regeln der Neugründung im letzten Jahr vor der Wahl, sonst bleibt er ohne Forderung und ohne Groll daraus. Messschalter KT_AUS=person_ruhig.
+Gemessen mit denselben 18 Startwerten. Austritte je Lauf 2,3 statt 8,4, Gründungen 1,7 statt 1,8, zwei gründeten, um selbst zu führen. Wahlen je Lauf 3,4 statt 3,6, die Regierung 2015 ist gleich.
+
+## 470 Grund einer Herausforderung (Pascal, 26. Dezember 2026)
+
+Kein Doc-Text. Die Nachricht nennt den Grund, aus dem der Herausforderer antritt.
+
+## 471 Wer nach einem Angriff entschieden hat (Pascal, 26. Dezember 2026)
+
+Kein neuer Doc-Text. Eine Nachricht statt zwei. Setzt sich der Ministerpräsident gegen den Verteidigungsminister durch, steht er in der Nachricht. Nach Raketen aus Gaza oder dem Libanon heißt es „lässt es bei einer Waffenruhe“ statt „setzt auf Zurückhaltung“.
+
+## 472 Kleinere Parteien gemeinsamer Fraktionen in der Regierungsbildung (Pascal, 26. Dezember 2026)
+
+Ergänzt Regierungsbildung. Sagt eine gemeinsame Fraktion zu, prüft jede übrige Partei darin die Koalition nach denselben Werten für sich. Liegt sie unter der Schwelle für ein Nein (minus 15), nennt sie einen Preis, das Koalitionsgesetz oder ein Ressort, höchstens zwei Zugeständnisse. Der Verhandler zahlt, wenn er und die anderen Partner damit noch über ihrer Schwelle bleiben. Sonst kündigt die Partei die Fraktion und geht in die Opposition. Reicht es ohne sie nicht für 61 Sitze, scheitert der Versuch an ihr. Verhandelt ein Spieler, bekommt er den Preis als Frage. Führt ein Spieler eine Partei in der Fraktion, wird er wie bisher selbst gefragt. Erweiterung und Nachverhandlung sind unverändert.
+Anlass war der Spielstand vom 24. Dezember 2018, Likud mit der Liste von Gantz und Lapid. Dort lässt sich Yesh Atid in allen Wiederholungen mit einem Gesetz und einem Ressort bezahlen. Messschalter KT_AUS=mitglied_preis. Fester Test test_mitglied_preis_als_verhandler.
+Gemessen mit denselben 18 Startwerten. Sechsmal wurde bezahlt, dreimal kündigte eine Partei. Wahlen je Lauf 3,4 statt 3,6, Regierung 2015 gleich.
+
+## 473 Sitze der Parteien hinter gemeinsamen Listen (Pascal, 26. Dezember 2026)
+
+Kein Doc-Text. Umfragen und Wahlergebnis zeigen bei gemeinsamen Listen die Sitze je Partei, gerundet auf die Summe der Liste, und ob sie eine gemeinsame Fraktion bilden. Fester Test test_sitze_teilen.
+
+## 474 Eigenes Fenster für Listen, Sondierung (Pascal, 26. Dezember 2026)
+
+Kein Doc-Text. Ein Klick auf eine gemeinsame Liste öffnet ein Fenster mit ihren Parteien, Vorsitzenden, Sitzen und Umfragen, von dort geht es zur Partei. Die Sondierung zeigt die Parteien hinter jeder Fraktion und zuerst die Koalitionen, bei denen kein anderer nein sagt, dazu ob es ohne den Spieler reicht.
+
+## 475 Offene Entscheidungen als Fenster (Pascal, 26. Dezember 2026)
+
+Kein Doc-Text. Neue Fragen kommen nach der Woche als Fenster, ohne Antwort noch einmal, bevor die Frist endet. Bei Abstimmungen und Zustimmungen steht die Haltung der eigenen Partei mit Grund, die Stimme ohne Antwort und die erwartete Mehrheit.
+
+## 476 Farben neuer Listen und Parteien (Pascal, 26. Dezember 2026)
+
+Kein Doc-Text. Jede neue Liste oder Partei bekommt eine eigene Farbe, möglichst weit weg von den Farben, die gerade zu sehen sind. Sie bleibt im Spielstand.
+
+## 477 Kopfzeile (Pascal, 26. Dezember 2026)
+
+Kein Doc-Text. Lange Parteinamen werden gekürzt statt vom Knopf verdeckt.
+
+Nachtrag zu 472. Verlässt eine Partei die Fraktion noch in der Wahlwoche, zeigten Chronik und Wahlergebnis die Sitze nach dem Austritt, es fehlten ihre Sitze zu den 120. Das Ergebnis der Wahl wird jetzt getrennt gemerkt (s.sitze_wahl).

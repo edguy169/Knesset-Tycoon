@@ -18,7 +18,7 @@ def test_alles():
         e = b.ansicht("Umfragen")["ergebnis"]; assert e["zeilen"] or len(e["gesetz_zeilen"]) == 8, p; assert (e["mehr"] is not None) == (p["stufe"] == "Detail"), p
     assert b.ansicht("Milieus", {"milieu": "Traditionelle"})["umfrage"]["mehr"]["anteile"] and len(b.ansicht("Umfragen")["meine"]) == 5
 def test_wahlabend():
-    """Das Ergebnis kommt vor der ersten Verhandlungsfrage, genau einmal, die Auszählung endet beim echten Ergebnis. Danach geht ein neues Spiel mit demselben Namen"""
+    """Das Ergebnis kommt vor der ersten Frage zur Regierungsbildung (seit 461 in der Wahlwoche die Sondierung), genau einmal, die Auszählung endet beim echten Ergebnis. Danach geht ein neues Spiel mit demselben Namen"""
     b = Bruecke(); assert b.neu([{"partei": "Likud"}], {"kommunal": "ein_tag", "startwert": 7})["ok"]; r = {}
     import random; from tests import spieler_bot as SB; SB.GESETZE[:] = sorted(sys.modules["abgeleitet"].G); rr = random.Random(1)
     for _ in range(14):
@@ -27,7 +27,7 @@ def test_wahlabend():
         while [f for f in b.fragen() if f["pflicht"]] and r.get("bildschirm") != "Wahlabend":
             f = [f for f in b.fragen() if f["pflicht"]][0]; z = SB.antwort(rr, f); z = z if isinstance(z, tuple) else (z, {}); r = b.antworten(f["id"], *z)
         if r.get("bildschirm") == "Wahlabend": break
-    d = b.ansicht("Wahlabend", r["param"]); st = d["abend"]["stufen"]; assert r["param"]["live"] and d["weiter"][0] == "Verhandler" and all(sum(y[1] for y in x["zeilen"].values()) == 120 for x in st)
+    d = b.ansicht("Wahlabend", r["param"]); st = d["abend"]["stufen"]; assert r["param"]["live"] and d["weiter"][0] == "Regierungsbildung" and not any(f["art"] in ("verhandeln", "nachbessern") for f in b.fragen()) and all(sum(y[1] for y in x["zeilen"].values()) == 120 for x in st)
     assert {L: y[1] for L, y in st[-1]["zeilen"].items() if y[1]} == {k: v for k, v in b._p.s.sitze.items() if v} and b.ansicht("ArchivWahlen")["alle"][0]["nr"] == 20 and "wahl_neu" not in b._p.optionen
     for _ in range(2): assert Bruecke().neu([{"gruendung": G}], {"kommunal": "ein_tag", "startwert": 7})["ok"]
 if __name__ == "__main__": test_alles(); test_wahlabend(); print("ok")

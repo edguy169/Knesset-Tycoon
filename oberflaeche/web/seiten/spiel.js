@@ -3,7 +3,7 @@ const achsKopf = `<div class="leiste5">${'WRSFN'.split('').map(a => `<span style
 function mainSeite(d) { const e = d.eigen, u = d.umfrage;
   return `${kopf('§Übersicht§', d.hinweis ? ch(d.hinweis) : '')}<div class="grid3">
 <section class="card sp2"><div class="row breit"><h2>§Öffentliche Umfrage§</h2><span class="muted">${u.datum ? dat(u.datum) : '§noch keine Umfrage§'}</span></div>
-${tab(['§Partei oder Liste§', '§Umfrage§', '§Sitze jetzt§', achsKopf + '<span style="display:block;font-weight:400;margin-top:2px">§links −100, rechts +100§</span>'], u.zeilen.map(z_ => [pl(z_.liste), `<b>${zahl(z_.sitze)}</b>`, zahl(z_.jetzt), ideo(z_.pos)]), (r, i) => u.zeilen[i].ich)}
+${tab(['§Partei oder Liste§', '§Umfrage§', '§Sitze jetzt§', achsKopf + '<span style="display:block;font-weight:400;margin-top:2px">§links −100, rechts +100§</span>'], u.zeilen.map(z_ => [pl(z_.liste, null, z_.teile, z_.fraktion), `<b>${zahl(z_.sitze)}</b>`, zahl(z_.jetzt), ideo(z_.pos)]), (r, i) => u.zeilen[i].ich)}
 <div class="row">${los('Umfragen', '§Alle Umfragen§', 'ghost')}</div></section>
 ${e ? karte(pp(e.partei), z('§Chef§', person(e.chef, 32)) + z('§Sitze jetzt§', zahl(e.sitze)) + (e.partner.length ? z('§Gemeinsame Liste§', nameP(e.liste)) + z('§mit§', e.partner.map(nameP).join(', ')) : '') + z(e.umfrage_liste ? '§Umfrage der Liste§' : '§Umfrage§', zahl(e.umfrage)) + z('§Parteityp§', e.typ) +
   `<div style="display:flex;flex-direction:column;gap:8px">${'WRSFN'.split('').map(a => `<div style="display:grid;grid-template-columns:90px minmax(0,1fr) 40px;gap:8px;align-items:center;font-size:13px"><span>${ACHSE_KURZ[a]}</span>${spur(a, e.pos[a])}<span>${vz(e.pos[a])}</span></div>`).join('')}</div>` +

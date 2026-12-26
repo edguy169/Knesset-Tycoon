@@ -107,7 +107,7 @@ def _wahl(s, st, heute):
         bet[m] = round(float(b), 4); ges += g; ges_b += g * b
     li = getattr(s, "listen", None) if getattr(s, "listen_neu", False) else None
     li = {L: list(ps) for L, ps in (li or W._START_LISTEN).items()}; an = getattr(s, "wahl_anteile", None) or {}
-    st["wahlen"].append({"nr": 19 + n, "datum": heute, "sitze": {L: int(x) for L, x in s.sitze.items() if x}, "anteile": {L: round(float(x), 5) for L, x in an.items() if L in li}, "listen": li,
+    st["wahlen"].append({"nr": 19 + n, "datum": heute, "sitze": {L: int(x) for L, x in (getattr(s, "sitze_wahl", None) or s.sitze).items() if x}, "anteile": {L: round(float(x), 5) for L, x in an.items() if L in li}, "listen": li,
                          "abkommen": [list(x) for x in (getattr(s, "abkommen", None) or W.ABKOMMEN if n == 1 else getattr(s, "abkommen", None) or []) if x[0] in li and x[1] in li],
                          "beteiligung": round(ges_b / ges, 4) if ges else None, "beteiligung_milieu": bet, "sitze_parteien": {p: int(x) for p, x in (getattr(s, "sitze_parteien", None) or {}).items() if x >= 0.5}})
 

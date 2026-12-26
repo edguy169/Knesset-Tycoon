@@ -1174,10 +1174,12 @@ def kann_gruenden(p):
     w = gruend_wert(p)
     return w > 0 and w > gegenwert(p)
 
+PERSON_RUHIG = "person_ruhig" not in _AUS   # 469, Messschalter KT_AUS=person_ruhig
 def herausforderungen(s, rnd):
     _HEUTE[0] = s.datum.isoformat()
     """v338 (Lücke 40, Doc Gegen den Chef und Sperren). Ruhe ein Jahr nach jeder Herausforderung, der Verlierer wartet bis zur
     nächsten Knessetwahl, Schonfrist im ersten Jahr nach einem Wahlsieg, in einer Personenpartei keine Herausforderung."""
+    for p in s.politiker: p.pop("will_fuehren", None)
     # v338 (Lücke 124) wöchentlich, die Chance je 4 Wochen umgerechnet
     nw = getattr(s, "wahlen_gezaehlt", 0)
     # Entscheidung U (Folgeauftrag zu v13). Zwischen dem Ereignis Listen (16 Wochen vor der Wahl) und der Wahl stehen Liste und Spitze
@@ -1214,6 +1216,12 @@ def herausforderungen(s, rnd):
                 ges = sum(w_ for _, _, w_ in grs) or 1
                 if sum(w_ for m, a, w_ in grs if s.gruppen_groll.get((f, m, a), 0) >= 40) >= ges / 2: return .15
             return 0.0
+        if PERSON_RUHIG and (A.TYP.get(partei) == "Personen" or partei in rat(s)):
+            # 469 (Pascal, 26. Dezember 2026) die Partei gehört dem Chef oder der Rat bestimmt ihn, eine Herausforderung bringt nichts. Wer führen
+            # will, gründet selbst, sobald das geht und sich lohnt (gruendungen), sonst bleibt er ohne Forderung und ohne Groll
+            for p in kand:
+                if _will(p) > 0: p["will_fuehren"] = True
+            continue
         for p in kand:
             if p is ch: continue
             t = p["typ"]; q = _will(p)
@@ -1239,30 +1247,41 @@ def herausforderungen(s, rnd):
             break
 
 def herausforderung_ablehnen(s, partei, ch, p):
+    _gr = ", Grund " + fordern_grund(s, partei, ch, p)
     # der Chef lehnt eine Wahl des Vorsitzes ab, mit Alternative tritt der Herausforderer aus, sonst Groll
     alt = [x for x in A.POS if x != partei and FRAKTION_DER_PARTEI.get(x) and (summe_beitritt(s, p, x) or -1) >= 0]
     if alt or kann_gruenden(p):   # v338 (Lücke 139) oder er kann gründen
-        s.melde(f"{p['name']} verlangt eine Wahl des Vorsitzes von {partei}, {ch['name']} lehnt ab, {p['name']} tritt aus")
+        s.melde(f"{p['name']} verlangt eine Wahl des Vorsitzes von {partei}, {ch['name']} lehnt ab, {p['name']} tritt aus" + _gr)
         p["ex_partei"] = p["partei"]; p["partei"] = None; p["fraktion"] = None; p["ex"] = True; p["amt"] = None
     else:
         groll_person(p, ch["name"], 30 * UEBERG[p["typ"]] * ANTF[p["anteil"]])   # v338 (Lücke 139) mit seinen Faktoren
-        s.melde(f"{p['name']} verlangt eine Wahl des Vorsitzes von {partei}, {ch['name']} lehnt ab")
+        s.melde(f"{p['name']} verlangt eine Wahl des Vorsitzes von {partei}, {ch['name']} lehnt ab" + _gr)
+
+def fordern_grund(s, partei, ch, p):
+    """470 Warum er den Chef herausfordert, für die Meldung. Dieselben Bedingungen wie in herausforderungen."""
+    from . import beliebtheit as _B
+    if p["typ"] == "Überzeugter": return "Groll"
+    if p["typ"] == "Strippenzieher": return "Basis"
+    if _sitz_bilanz(s, partei) < 0: return "Sitze"
+    if _B.umfrage_schwach(s, partei): return "Umfragen"
+    return "Beliebtheit"
 
 def vorsitz_ergebnis(s, partei, ch, p, feld, sieger, _ant, schwach):
     """Folgen einer Wahl des Vorsitzes nach einer Herausforderung, für Computer und Spieler."""
     t = p["typ"]; nw = getattr(s, "wahlen_gezaehlt", 0)
     gew = sieger is not ch
     s.__dict__.setdefault("herausf_log", []).append((s.datum.isoformat(), partei, p["name"], t, ch["name"], bool(schwach), round(p["bel"]), round(ch["bel"]), bool(gew), sieger["name"], len(feld), round(100 * _ant.get(p["name"], 0.0), 1), round(100 * _ant.get(ch["name"], 0.0), 1)))   # nur Messung, mit den Anteilen der ersten Runde (251)
+    _gr = ", Grund " + fordern_grund(s, partei, ch, p)
     for x in feld:
         if x is ch or x is sieger: continue
         x["wartet"] = nw; groll_person(x, sieger["name"], 30 * UEBERG[x["typ"]] * ANTF[x["anteil"]])   # v338 (Lücke 230)
         if not gew: x["niederlage_gegen"] = ch["name"]; groll_person(ch, x["name"], 30 * UEBERG[ch["typ"]] * ANTF[ch["anteil"]])
     if gew:
         ch["chef"] = False; sieger["chef"] = True; groll_person(ch, sieger["name"], 30 * UEBERG[ch["typ"]] * ANTF[ch["anteil"]])   # v338 (Lücke 230)
-        s.melde(f"{sieger['name']} stürzt {ch['name']} als Chef von {partei}" + (f" (herausgefordert von {p['name']})" if sieger is not p else "")); chef_wechsel(s, partei, ch, sieger)
+        s.melde(f"{sieger['name']} stürzt {ch['name']} als Chef von {partei}" + (f" (herausgefordert von {p['name']})" if sieger is not p else "") + _gr); chef_wechsel(s, partei, ch, sieger)
         ch["wartet"] = nw
     else:
-        s.melde(f"{p['name']} fordert {ch['name']} heraus und verliert")
+        s.melde(f"{p['name']} fordert {ch['name']} heraus und verliert" + _gr)
 
 def fluegel_anfuehrer(s, rnd):
     """v338 (Lücke 264, Doc Abspaltung Zeilen Auslöser und Anführer) ab Groll 40 ist ein Flügel sichtbar und hat einen Anführer, den
@@ -1751,7 +1770,7 @@ def gruendungen(s, rnd):
         _q = next((q for q in s.politiker if q["name"] == _os_pm.environ["KT_DBG_GRUEND"]), None)
         if _q: print("DBG-G0", s.datum, "partei", _q["partei"], "amt", _q["amt"], "bek", _q["bek"], "aktiv", _q in aktive(s), "Wochen", round(wochen_bis_listen(s), 1), flush=True)
     _HEUTE[0] = s.datum.isoformat()
-    for p in sorted([p for p in aktive(s) if p["partei"] is None and p["bek"] >= GRUEND_BEK and p["typ"] != "Loyalist" and p["amt"] is None and not gesperrt_heute(p)], key=lambda p: -p["bek"]):
+    for p in sorted([p for p in aktive(s) if (p["partei"] is None or p.get("will_fuehren") and not p.get("chef")) and p["bek"] >= GRUEND_BEK and p["typ"] != "Loyalist" and p["amt"] is None and not gesperrt_heute(p)], key=lambda p: -p["bek"]):
         # 244 (Berichtigung, Doc 163). Wer Wahlen zur Knesset ablehnt, gründet keine Partei. Die Sperre stand nur in kann_gruenden und
         # parteilos_gruendbar, nicht hier. Vor 239 blieb Salah mit Wert unter 20 trotzdem draußen, seit 239 gründete er in 32 von 36 Läufen
         if p.get("knesset_nein") and "knesset_nein" not in _AUS: continue
@@ -1783,6 +1802,9 @@ def gruendungen(s, rnd):
         ref_ = gegenwert(p)
         if _ABWAEGUNG and "gruend_chance" not in W._os_aus(): ch_j = min(1.0, 0.5 + 0.5 * max(0.0, wert - ref_) / 80)   # 239, Abstand zum Gegenwert statt zu 20
         if wert <= ref_ or rnd.random() > wochen_chance(ch_j, min(gruend_fenster(s), GRUEND_SPAET) if _spaet else gruend_fenster(s)): continue   # (S) Entschluss verteilt über die Zeit bis zum Ereignis Listen
+        if p["partei"] is not None:   # 469 er verlässt seine Partei, um selbst eine zu führen
+            s.melde(f"{p['name']} verlässt {p['partei']}, um selbst eine Partei zu führen")
+            p.pop("will_fuehren", None); p["ex_partei"] = p["partei"]; p["partei"] = None; p["fraktion"] = None; p["ex"] = True
         mils = ziele_aus_chef(p) if p["milieu"] in W.M.D["spannen"] else (sorted(drin) if p["milieu"] not in drin else [p["milieu"]])   # v338 (Lücke 90)
         name = f"Partei {p['name'].split()[-1]}"
         k_ = 2

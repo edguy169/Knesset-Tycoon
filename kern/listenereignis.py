@@ -566,7 +566,7 @@ def trennung(s):
             if c["groll_person"].get(ck["name"], 0.0) < 60 and _stufe(fz, c["typ"]) < 4 and not will: continue
             if fraktion_verlassen(s, p, L, f, sp, will): return
 
-def fraktion_verlassen(s, p, L, f, sp, will=False):
+def fraktion_verlassen(s, p, L, f, sp, will=False, opposition=False):
     """Eine Partei verlässt die gemeinsame Fraktion f der Liste L und bildet eine eigene, für Computer und Spieler."""
     from . import politiker as PO, gedaechtnis
     ps = _V.MITGLIEDER.get(f) or []; ck = PO.chef(s, _V.HAUPT[f]); c = PO.chef(s, p)
@@ -577,7 +577,8 @@ def fraktion_verlassen(s, p, L, f, sp, will=False):
     _V.MITGLIEDER[f] = [x for x in ps if x != p]
     for q in PO.aktive(s, p): q["fraktion"] = fp
     gedaechtnis.aendern(s, fp, f, -20); gedaechtnis.aendern(s, f, fp, -20)
-    s.melde(f"{p} verlässt die Fraktion {f} (Groll {(c['groll_person'].get(ck['name'], 0) if c and ck else 0):.0f})")
+    if opposition: s.melde(f"{p} kündigt die gemeinsame Fraktion {f} und geht in die Opposition")   # 472
+    else: s.melde(f"{p} verlässt die Fraktion {f} (Groll {(c['groll_person'].get(ck['name'], 0) if c and ck else 0):.0f})")
     if will: s.nachverhandeln = True; s.melde(f"{p} will in die Regierung, Nachverhandlung")
     from .regierung import setze_sitze
     setze_sitze(s.sitze)

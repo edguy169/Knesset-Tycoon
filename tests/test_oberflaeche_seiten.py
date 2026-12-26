@@ -31,7 +31,7 @@ def pruefe(wochen, sprachen=("de", "en"), seiten=None, bilder=None, breiten=((14
     b = Bruecke(); r = b.neu([], {"startwert": 1, "kommunal": kommunal}); assert r["ok"], r   # Zuschauer, die Rolle wechselt je Seite
     from kern import spiel; from oberflaeche import ansichten as X
     s = b._p.s; sv = starte(b); url = "http://127.0.0.1:%d/index.html" % sv.server_address[1]; aus = {}; echt = echte_namen(); w = 0
-    alle = seiten or list(X.SEITEN)
+    alle = seiten or [x for x in X.SEITEN if x != "Liste"]   # 474 ein Fenster, keine Seite
     def rolle(n):
         ps = ["Yesh Atid", "Kulanu"] if n == "MainSpieler" else [ROLLE.get(n, partei)]
         b._p.spieler = [{"nr": i, "partei": p, "name": f"Spieler {i + 1}"} for i, p in enumerate(ps)]; b._p.am_zug = 0

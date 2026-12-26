@@ -73,8 +73,8 @@ def kuerzel():
 verboten = re.compile(r"(?<![\w'-])(" + "|".join(sorted(map(re.escape, kuerzel()), key=len, reverse=True)) + r")(?![\w'-])")
 technisch = re.compile(r"Neu [A-ZÄÖÜ]\w+ \d{4}|Quereinsteiger \w+ \w* ?\d{4}|Bedarf |Nachwuchs \w+ \d|Partei [A-ZÄÖÜ\d]|Bürgermeister \w+ \w+ \d{4}|Neue Partei|Neues Gesicht|\+|None|[{}\[\]]|\(Ü\)|Groll|Stufe \d|Druck \d|Ärger \d|Spannung \d|\(S\)|_")
 deutsch = re.compile(r"\b(der|die|das|und|mit|von|Sitze|wird|nicht|eine?|Regierung|Knessetwahl)\b")
-def pruefe(text, sprache, quelle):
-    a = verboten.search(text); b = technisch.search(text); c = deutsch.search(text) if sprache == "en" else None
+def pruefe(text, sprache, quelle):   # A+ in „Bonität A+“ ist eine echte Stufe (kern/land.RATING), kein Kürzel
+    a = verboten.search(text); b = technisch.search(re.sub(r"\b(A|BB|BBB)\+(?=,)", r"\1", text)); c = deutsch.search(text) if sprache == "en" else None
     assert not a, f"echter Name „{a[1]}“ in „{text}“ ({quelle})"
     assert not b, f"internes Kürzel „{b[0]}“ in „{text}“ ({quelle})"
     assert not c, f"deutsches Wort „{c[0]}“ in „{text}“ ({quelle})"

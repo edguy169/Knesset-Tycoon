@@ -146,7 +146,7 @@ class Partie:
         elif self.am_zug not in m: self.am_zug = next((x["nr"] for x in self.spieler if x["nr"] > (self.am_zug if self.am_zug is not None else -1)), self.spieler[0]["nr"])
 
     # ---- Fragen ----
-    _AUSSEN = ("id", "art", "bildschirm", "partei", "daten", "antworten", "pflicht", "bis")
+    _AUSSEN = ("id", "art", "bildschirm", "partei", "daten", "antworten", "pflicht", "bis", "standard")
     def fragen(self):
         """Offene Fragen an den Spieler am Zug. Wartet eine Rechnung auf eine Antwort, steht nur diese da."""
         if self.am_zug is None: return []

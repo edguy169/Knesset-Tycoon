@@ -50,9 +50,26 @@ def partei(name, partie=None):
 
 def _ui(partie, name):
     return ((getattr(partie, "optionen", None) or {}).get("parteien_ui") or {}).get(name) or {}
+FARBPOOL = ["#0E7490", "#B45309", "#6D28D9", "#BE185D", "#15803D", "#475569", "#A16207", "#4338CA", "#B91C1C", "#0F766E", "#84CC16", "#EA580C", "#0EA5E9", "#A855F7", "#F472B6", "#78350F", "#14532D", "#EAB308",
+            "#64748B", "#22C55E", "#7C2D12", "#C084FC", "#2DD4BF", "#1E3A8A", "#FB7185", "#4D7C0F", "#9333EA", "#D97706", "#06B6D4", "#831843"]
+def _abstand(a, b):
+    x, y = ([int(h[i:i + 2], 16) for i in (1, 3, 5)] for h in (a, b)); r = (x[0] + y[0]) / 2
+    return (2 + r / 256) * (x[0] - y[0]) ** 2 + 4 * (x[1] - y[1]) ** 2 + (2 + (255 - r) / 256) * (x[2] - y[2]) ** 2
+def _schl(name): return "+".join(sorted(name.split("+")))
+def farben_verteilen(partie, namen):
+    """476 Neue Listen und Parteien bekommen je eine eigene Farbe, möglichst weit weg von denen, die gerade zu sehen sind. Sie bleibt dann."""
+    o = getattr(partie, "optionen", None)
+    if o is None: return
+    fest = o.setdefault("farben", {}); ohne = []; da = []
+    for n in dict.fromkeys(namen):
+        h = _ui(partie, n).get("farbe") or FARBE.get(FRAKTION.get(n, n)) or fest.get(_schl(n))
+        if h and re.fullmatch(r"#[0-9A-Fa-f]{6}", h): da.append(h)
+        elif _schl(n) not in ohne: ohne.append(_schl(n))
+    for k in ohne:
+        x = max(FARBPOOL, key=lambda c: min([_abstand(c, y) for y in da] or [0])); fest[k] = x; da.append(x)
 def farbe(name, partie=None):
     ui = _ui(partie, name)
-    return ui.get("farbe") or FARBE.get(FRAKTION.get(name, name)) or NEU_FARBE[_r(name).randrange(len(NEU_FARBE))]
+    return ui.get("farbe") or FARBE.get(FRAKTION.get(name, name)) or (getattr(partie, "optionen", None) or {}).get("farben", {}).get(_schl(name)) or FARBE.get(FRAKTION.get(name, name)) or NEU_FARBE[_r(name).randrange(len(NEU_FARBE))]
 def logo(name, partie=None):
     ui = _ui(partie, name)
     return ui.get("logo") or LOGO.get(FRAKTION.get(name, name)) or NEU_LOGO[_r("l" + name).randrange(len(NEU_LOGO))]
