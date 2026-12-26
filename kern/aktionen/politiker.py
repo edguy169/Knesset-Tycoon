@@ -15,7 +15,7 @@ def _angebot_grund(s, p, q, angebot, ressort):
         fr = PO.freie_ressorts(s, p)
         if not fr: return "kein_freies_ressort"
         if ressort is not None and ressort not in fr: return "ressort_vergeben"
-    if angebot == "kandidatur" and (q.get("heimat") not in KO.STAEDTE or q["bek"] > 50): return "kann_dort_nicht_kandidieren"
+    if angebot == "kandidatur" and (not KO.waehlt(q.get("heimat")) or q["bek"] > 50): return "kann_dort_nicht_kandidieren"
     return None
 def farbe(s, p, q, wert):
     """Grün, beste Wahl für ihn, gelb, er käme, ginge aber lieber woandershin, orange, er verlangt mehr, rot, er kommt nicht."""

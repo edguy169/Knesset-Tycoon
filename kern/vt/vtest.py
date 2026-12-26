@@ -809,6 +809,8 @@ def standardangebot(kopf, combo, mit_gesetz=True):
         for f in sorted(partner, key=lambda x: -SITZE[x]):
             r = wichtig(f)[0] if wichtig(f) else None
             if ges - SITZE[f] < 61 and r and r not in benannt and sum(1 for x in benannt.values() if x == f) < anzahl[f]: benannt[r] = f
+    for r, f in (TAUSCH.get((kopf, tuple(combo))) or {}).items():   # 453 Ressorttausch aus der Sondierung
+        if r not in benannt: benannt[r] = f
     halter = verteilen(kopf, partner, anzahl, benannt)
     gesetz = None
     if mit_gesetz:
@@ -874,25 +876,54 @@ def als_mitglied(f, p):
         HAUPT[f], CH[f], RANG[f], WR[f], BEDS[f], b = alt
         BW.update(b); PRIO_MITGL.pop(f, None)
 
+# 453 (Entscheidung von Pascal vom 26. Dezember 2026). Sagt ein Partner in der Sondierung nur wegen der Ressorts nein, tauscht der Verhandler. Der
+# Partner bekommt sein wichtigstes Ressort, der bisherige Inhaber dafür das, was ihm vom Partner am wichtigsten ist. Sagen dann alle ja,
+# gilt die Koalition als möglich, und das Standardangebot nennt beide Ressorts. Anlass, der Likud holte Kulanu ohne Not dazu, weil Hatnua zu
+# dritt nur an der Verteidigung hing. Schalter KT_AUS=ressort_tausch
+RESSORT_TAUSCH = "ressort_tausch" not in (_os.environ.get("KT_AUS") or "").split(",")
+TAUSCH = {}   # (Verhandler, Kombination) -> {Ressort: Partei}
+def _markieren(kopf, c, ang, rl):
+    """Markierung aller Partner, dazu je Nein das wichtigste Ressort dessen, der nein sagt (Mitglied einer Fraktion für sich)."""
+    m = {}; nein = {}
+    for f in c:
+        s, why = summe(f, kopf, c, ang["halter"], None)
+        ok = s >= grenze(f) and not rl
+        if "--mitglieder" in sys.argv:
+            ok = s >= GRENZE[CH[f]["anteil"]] and not rl
+            if not ok: nein[f] = (s - GRENZE[CH[f]["anteil"]], wichtig(f)[0])
+            for p in MITGLIEDER.get(f, [])[1:]:
+                with als_mitglied(f, p):
+                    sp = summe(f, kopf, c, ang["halter"], None)[0]
+                    if ok and sp < GRENZE[D["CHEFS"][p]["anteil"]]: nein[f] = (sp - GRENZE[D["CHEFS"][p]["anteil"]], wichtig(f)[0])
+                ok = ok and sp >= GRENZE[D["CHEFS"][p]["anteil"]]
+        elif not ok: nein[f] = (s - grenze(f), wichtig(f)[0])
+        m[f] = (ok, round(s, 1))
+    return m, nein
+def _tausch(kopf, c, ang, nein):
+    """Ein Tausch für den einzigen Partner, der nein sagt, sonst None. Bedingungen anderer und das wichtigste Ressort des Verhandlers bleiben."""
+    offen = {f: x for f, x in nein.items() if not (MENSCH[0] and MENSCH[0].beteiligt(f))}
+    if len(offen) != 1: return None
+    f, (fehlt, r) = next(iter(offen.items())); h = ang["halter"].get(r)
+    if f == kopf or h is None or h == f or fehlt < -TAUSCH_NAH: return None
+    if h == kopf and r == wichtig(kopf)[0] or r in BEDS[h]: return None
+    meine = [x for x, y in ang["halter"].items() if y == f and x in RESSORTS and x not in BEDS[f]]
+    if not meine: return None
+    return {r: f, min(meine, key=wichtig(h).index): h}
+TAUSCH_NAH = 60   # mehr hebt ein Tausch nie, spart nur Rechenzeit
 def sondierung():
     """Markierungen ohne verdeckten Wert und ohne Koalitionsgesetz."""
     SOND[0] = True
-    marks = {}
+    marks = {}; TAUSCH.clear()
     for kopf in KANDIDAT:
         for c in kombis(kopf):
             ang = standardangebot(kopf, c, mit_gesetz=False)
-            m = {}
-            rl = rote_linie(c)
-            for f in c:
-                s, why = summe(f, kopf, c, ang["halter"], None)
-                ok = s >= grenze(f) and not rl
-                if "--mitglieder" in sys.argv:
-                    ok = s >= GRENZE[CH[f]["anteil"]] and not rl
-                    for p in MITGLIEDER.get(f, [])[1:]:
-                        with als_mitglied(f, p):
-                            sp = summe(f, kopf, c, ang["halter"], None)[0]
-                        ok = ok and sp >= GRENZE[D["CHEFS"][p]["anteil"]]
-                m[f] = (ok, round(s, 1))
+            rl = rote_linie(c); m, nein = _markieren(kopf, c, ang, rl)
+            if RESSORT_TAUSCH and nein and not rl:
+                neu_ = _tausch(kopf, c, ang, nein)
+                if neu_:
+                    TAUSCH[(kopf, c)] = neu_; m2, n2 = _markieren(kopf, c, standardangebot(kopf, c, mit_gesetz=False), rl)
+                    if any(not (MENSCH[0] and MENSCH[0].beteiligt(f)) for f in n2): TAUSCH.pop((kopf, c))
+                    else: m = m2
             marks[c] = m
     if "--toleranz" in sys.argv:
         for kopf in KANDIDAT:

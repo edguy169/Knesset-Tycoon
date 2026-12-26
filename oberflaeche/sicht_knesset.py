@@ -46,28 +46,26 @@ def ki_zeile(b, g, m):
 def milieus(b, p):
     s = b.s; m = p.get("milieu") or (A.ZIEL.get(b.ich) or [LD.MIL[0]])[0]; D = W.M.D; ges = sum(R["wb"] for R in D["regionen"].values()); gr = sum(R["wb"] * R["anteile"][m] for R in D["regionen"].values()); g = D["gewichte"][m]
     vh = [[n, *{2: (L_, "verbündet"), 1: (L_, "befreundet"), 0: (G_, "neutral"), -1: (O_, "verfeindet"), -2: (R_, "stark verfeindet")}[MMV(m, n)]] for n in LD.MIL if n != m]
-    vh.sort(key=lambda x: [L_, G_, O_, R_].index(x[1])); u = None
+    vh.sort(key=lambda x: [L_, G_, O_, R_].index(x[1])); u = det = None
     if b.ich or b.zuschauer:
         par = b.ich or V.HAUPT.get(max(b.sz, key=b.sz.get)); e = next(((d, zerlege(a), x) for d, a, x in reversed(eigene_umfragen(b, par)) if zerlege(a)[2] == m and isinstance(x, dict) and zerlege(a)[0] != "Gesetz"), None)
+        # Spannen, Achsen und Flügel zeigt nur eine eigene Umfrage im Detail, mit ihrem Datum (Doc Umfragen, 453)
+        det = next(({"datum": iso(d), "region": zerlege(a)[1], **detail(b, x)} for d, a, x in reversed(eigene_umfragen(b, par)) if zerlege(a)[0] == "Detail" and zerlege(a)[2] == m and isinstance(x, dict) and "anteile" in x), None)
         if e:
             d, (st, r, *_), x = e; n = 1000 if (st == "Detail") == bool(r) else 2000 if st == "Detail" else 500
             u = {"datum": iso(d), "region": r, "detail": st == "Detail", "befragte": n, "fehler": round(274 * (.25 / n) ** .5), "beteiligung": round(100 * x["beteiligung"]), "parteien": sorted(([k, round(100 * v)] for k, v in x["wahlabsicht"].items() if v >= .02), key=lambda y: -y[1])[:7], "mehr": detail(b, x)}
     ms = [q for q in ("Likud", "Awoda", "Yesh Atid", "Kulanu", "Shas") if q in A.POS]; ps = sorted(parteien_aktiv(s), key=lambda q: -FI.partei_sitze(s).get(q, 0))[:6]; ps += [b.ich] if b.ich and b.ich not in ps else []
     ar, ge = s.armut[m], s.gewalt[m]; wp = sum(wohnpreise(s)[r] * R["wb"] * R["anteile"][m] for r, R in D["regionen"].items()) / max(1, gr)
-    fs = (getattr(s, "fl_stand", {}) or {}).get(m) or []; fnm = FL_NAMEN(m)
-    return {"milieu": m, "regionen": sorted(([r, round(100 * R["anteile"][m]), round(R["wb"] * R["anteile"][m], -3)] for r, R in D["regionen"].items() if R["anteile"][m] >= .005), key=lambda x: -x[2]), "groesse": round(100 * gr / ges), "achsen": {a: [round(x) for x in D["spannen"][m][a][:2]] for a in "WRSFN"}, "parteien": [{"partei": q, "pos": pos(q)} for q in ps], "kern": [a for a in "RSWFN" if g.get(a, 0) >= 30], "neben": sorted([a for a in "WRSFN" if 15 <= g.get(a, 0) < 30], key=lambda a: -g[a]),
-            "ki": [ki_zeile(b, x, m) for x in A.KI_MIL if m in A.KI_MIL[x][0]], "verhaeltnisse": [[n, c(f, k)] for n, f, k in vh], "fluegel": [[N_, round(100 * x / (sum(fs) or 1))] for N_, x in zip(fnm, fs) if x >= .03] if fnm else [],
+    return {"milieu": m, "regionen": sorted(([r, round(100 * R["anteile"][m]), round(R["wb"] * R["anteile"][m], -3)] for r, R in D["regionen"].items() if R["anteile"][m] >= .005), key=lambda x: -x[2]), "groesse": round(100 * gr / ges), "detail": det, "parteien": [{"partei": q, "pos": pos(q)} for q in ps],
+            "ki": [ki_zeile(b, x, m) for x in A.KI_MIL if m in A.KI_MIL[x][0]], "verhaeltnisse": [[n, c(f, k)] for n, f, k in vh],
             "wohnen": stufen(wp, (1350, L_, "niedrig"), (1700, G_, "mittel"), (None, O_, "hoch")), "armut": stufen(ar, (12, L_, "niedrig"), (25, G_, "mittel"), (None, R_, "hoch")), "gewalt": stufen(ge, (1.2, L_, "niedrig"), (2.5, G_, "mittel"), (None, R_, "hoch")),
             "umfrage": u, "preis": UM.PREIS[1000] * s.preis, "preis_detail": UM.PREIS[2000] * s.preis, "protest": any(m in k for k in getattr(s, "proteste", {}))}
 def MMV(m, n):
     from kern import modell as MM
     return int(MM.VERHAELTNIS.get((m, n), 0))
-def FL_NAMEN(m):
-    f = (W.M.D.get("fluegel") or {}).get(m) or []
-    return [f"§{x['name'] if isinstance(x, dict) else x if isinstance(x, str) else x[0]}§" for x in f]
 def detail(b, x):
     """Nur was die Umfrage im Detail wirklich mitgeschrieben hat (Teil 1), sonst bleibt es verdeckt"""
-    from .ansichten import umfrage_mehr; return umfrage_mehr(x)
+    from .ansichten import umfrage_mehr; return umfrage_mehr(b, x)
 
 @sicht("Parlament")
 def parlament(b, p):

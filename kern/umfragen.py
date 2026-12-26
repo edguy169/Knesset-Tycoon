@@ -97,11 +97,18 @@ LEBENSLAGEN = ("an", "se", "al", "re", "st", "el", "so")
 def _mehr(s, m, n):
     """Was das Doc für die Umfrage im Detail noch nennt, Laune je Anteil, Zufriedenheit der Lebenslagen (gelten im ganzen Land), wichtigste
     Themen und der Multiplikator fürs Internet. Bild der Parteien und Kandidaten fehlt noch."""
-    from . import milieus as MI, wahlkampf as WK
+    from . import milieus as MI, wahlkampf as WK, themen as TH
     def f(x): return x + s.zufall.gauss(0, 100 * fehler(0.5, n))
     L = MI.laune(s); ll = getattr(s, "ll", None) or {}
     return dict(laune={a: f(L[(m, a)]) for a in MI.ANT if (m, a) in L}, lebenslagen={k: max(0.0, min(100.0, f(ll[k]))) for k in LEBENSLAGEN if k in ll},
-                themen=[t[0] for t in getattr(s, "themen", None) or []], internet=WK.INTERNET[m])
+                themen=[[t[0], TH.haltung_milieu(m, t[0])] for t in getattr(s, "themen", None) or [] if TH.gewicht_milieu(m, t[0]) >= 0.05 and TH.haltung_milieu(m, t[0])],   # 453 nur, was dem Milieu wichtig ist
+                internet=WK.INTERNET[m], fluegel=_fluegel(s, m, n))
+def _fluegel(s, m, n):
+    """453 Anteile der Flügel eines Milieus mit Messfehler, Milieus ohne eigene Flügel haben keine."""
+    FL = (W.M.D.get("fluegel") or {}).get(m) or []; st = (getattr(s, "fl_stand", None) or {}).get(m) or [f["anteil"] for f in FL]
+    if len(FL) < 2: return []
+    x = [_mess(s, a, n) for a in st]; t = sum(x) or 1.0
+    return [[f["name"], a / t] for f, a in zip(FL, x)]
 
 def letzte(s, p, art="Wahlabsicht"):
     for d, a, x in reversed(s.eigene_umfragen.get(p, [])):

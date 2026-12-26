@@ -438,8 +438,8 @@ def _stimmen(r, faktor=1.0, s=None, raus=()):
             if bm and bm["partei"] == p: bek, bel = 100, min(100, bm["bel"] + 10)
             else:
                 vz = next((q for q in _PO.aktive(s, p) if q.get("heimat") == r and q.get("amt") == "Vorsitz Regionalrat"), None)
-                q = vz or kandidat(s, p, r, groll=False)
-                if vz: bek, bel = 100, min(100, vz["bel"] + 10)
+                q = kandidat(s, p, r, groll=False)
+                if vz and q is vz: bek, bel = 100, min(100, vz["bel"] + 10)
                 elif q: bek, bel = max(HERAUS[0], q["bek"]), q["bel"]
                 else: bek, bel = HERAUS
             cb, cl = (ch["bek"], ch["bel"]) if ch else (HERAUS[0], HERAUS[1])
@@ -575,7 +575,7 @@ def spieler_listen(s, regs):
             v = _stimmen(r, s=s); tot = sum(v.values()) or 1; n = RATSGROESSE.get(r, 31); h = 0.75 / n * tot; x = v.get(p, 0.0)
             partner = sorted(q for q in v if q != p and not SP.ist(q) and v[q] / tot >= 0.005 and buendnis_moeglich(p, q))
             orte.append({"stadt": r, "aussicht": SP.farbe_chance(1.0 if x >= 2 * h else (0.6 if x >= 1.2 * h else (0.3 if x >= 0.8 * h else 0.05))), "partner": partner,
-                         "anfragen": [q for q in partner if v[q] < 1.5 * h and x + v[q] >= h], "kandidaten": [q["name"] for q in kandidaten(s, p, r)] if r in STAEDTE else []})
+                         "anfragen": [q for q in partner if v[q] < 1.5 * h and x + v[q] >= h], "kandidaten": [q["name"] for q in kandidaten(s, p, r)]})
         _, par = SP.frage_jetzt(p, "kommunal_listen", "KommunalListen", {"orte": orte}, ["festlegen"])
         for r in regs: s.kommunal_spieler[(p, r)] = dict((par.get("orte") or {}).get(r) or {}); _kandidatur_zusagen(s, r, p)
 
@@ -756,6 +756,7 @@ def _rat_bilden(s, r, sitze, fraktionen, kopf, rnd):
     verdruss_kommunal(s, r, sitze, c)   # v338 (Lücke 52)
     # v338 (Lücken 52, 65) Vize-Bürgermeister in den Städten, Vorsitz des Regionalrats in den Restregionen, aus dem Personal vor Ort
     from . import politiker as _PO
+    spitze = {} if r in STAEDTE else {x: kandidat(s, x, r, groll=False) for x in {y for z_ in sitze for y in z_.split("+")}}   # 453 wer die Liste angeführt hat
     for q in s.politiker:
         if q.get("amt") in ("Vize-Bürgermeister", "Vorsitz Regionalrat") and q.get("heimat") == r: q["amt"] = None
     # v338 (Lücken 275, 276) in Restregionen bekommt den Vorsitz der Kopf, der eine Mehrheit findet, nur ohne Koalition die stärkste
@@ -768,7 +769,8 @@ def _rat_bilden(s, r, sitze, fraktionen, kopf, rnd):
     if partei_v:
         lok = [q for q in _PO.aktive(s, partei_v) if q.get("heimat") == r and not q.get("amt") and not q.get("chef") and q["bek"] <= 50]
         # v338 (Lücke 63) fehlt Personal vor Ort, liefert der Bedarf ein Mitglied aus der Stadt oder Restregion
-        q = max(lok, key=_PO.pw) if lok else _PO.bedarf(s, partei_v.split("+")[0], region=r, regierung=True)
+        # 453 (Entscheidung von Pascal vom 26. Dezember 2026) der Vorsitz gehört dem, der die Liste angeführt hat, wie bei der Knesset
+        q = next((spitze[x] for x in partei_v.split("+") if spitze.get(x)), None) or (max(lok, key=_PO.pw) if lok else _PO.bedarf(s, partei_v.split("+")[0], region=r, regierung=True))
         q["amt"] = "Vize-Bürgermeister" if r in STAEDTE else "Vorsitz Regionalrat"
     s.melde(f"Rat {r}: " + ("+".join(c) + (f", Vize {h}" if h else "") if c else "keine Koalition"))
 
@@ -801,10 +803,13 @@ def neuer_buergermeister(s, r, partei):
     q["amt"] = "Bürgermeister"
     s.buergermeister[r] = {"name": q["name"], "partei": partei, "bek": 100, "bel": q["bel"]}
 
+def waehlt(r):
+    """Gibt es in diesem Ort eine Kommunalwahl, in den Restregionen nur im Modus Arcade."""
+    return r in STAEDTE or bool(r) and not REALISTISCH
 def kandidaten(s, partei, r):
-    """Wer für die Partei in der Stadt antreten kann."""
+    """Wer für die Partei in der Stadt antreten kann, in einer Restregion auch der amtierende Vorsitz des Regionalrats."""
     from . import politiker as _PO
-    return [q for q in _PO.aktive(s, partei) if q.get("heimat") == r and not q.get("amt") and not q.get("chef") and q["bek"] <= 50
+    return [q for q in _PO.aktive(s, partei) if q.get("heimat") == r and not q.get("chef") and (q.get("amt") == "Vorsitz Regionalrat" or not q.get("amt") and q["bek"] <= 50)
             and not (q.get("sperre_bis") and s.datum.isoformat() < q["sperre_bis"])]   # Gesperrte kandidieren nicht
 
 def kandidat(s, partei, r, groll=True):
@@ -816,7 +821,8 @@ def kandidat(s, partei, r, groll=True):
     if not lok: return None
     ch = _PO.chef(s, partei); rang = sorted(lok, key=lambda x: -_PO.pw(x))
     if SP.ist(partei):   # der Spieler wählt, ohne Wahl nach dem Politikerwert
-        w_ = spieler_plan(s, r, partei).get("kandidat"); rang.sort(key=lambda q: 0 if q["name"] == w_ else 1)
+        w_ = spieler_plan(s, r, partei).get("kandidat"); rang.sort(key=lambda q: 0 if q["name"] == w_ else 1 if q.get("amt") else 2)
+    elif rang[0].get("amt") or any(q.get("amt") for q in rang): rang.sort(key=lambda q: 0 if q.get("amt") else 1)   # der amtierende Vorsitz tritt wieder an
     elif ch and ch["typ"] in ("Karrierist", "Volkstribun"):
         rang.sort(key=lambda q: 0 if (q["milieu"], q["anteil"]) == (ch["milieu"], ch["anteil"]) else 1)
     elif ch and ch["typ"] == "Egoist":

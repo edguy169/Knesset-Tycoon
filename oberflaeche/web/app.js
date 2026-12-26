@@ -89,10 +89,10 @@ function tab(kopf, zeilen, me) {
 const leer = (k = '§nichts vorhanden§') => `<span>${k}</span>`;
 const los = (ziel, text, art = '', p = null) => `<a class="btn ${art}" href="#" data-go="${ziel}"${p ? ` data-p='${esc(JSON.stringify(p))}'` : ''}>${text}</a>`;
 const link = (ziel, text, p = null) => `<a href="#" data-go="${ziel}"${p ? ` data-p='${esc(JSON.stringify(p))}'` : ''}>${text}</a>`;
-/* Auswahl, opts Liste aus [wert, text]. setze schreibt den Seitenparameter und lädt die Ansicht neu */
+/* Auswahl, opts Liste aus [wert, text, gesperrt]. setze schreibt den Seitenparameter und lädt die Ansicht neu */
 function wahl(name, opts, an, o = {}) {
   return `<select class="${o.klasse ?? 'sel'}" name="${name}"${o.setze ? ' data-setze="1"' : ''}${o.stil ? ` style="${o.stil}"` : ''}${o.aus ? ' disabled' : ''} aria-label="${o.label || name}"${o.extra || ''}>` +
-    opts.map(x => Array.isArray(x) ? x : [x, x]).map(([w, k]) => `<option value="${esc(w)}"${String(w) === String(an) ? ' selected' : ''}>${k}</option>`).join('') + '</select>';
+    opts.map(x => Array.isArray(x) ? x : [x, x]).map(([w, k, zu]) => `<option value="${esc(w)}"${String(w) === String(an) ? ' selected' : ''}${zu ? ' disabled' : ''}>${k}</option>`).join('') + '</select>';
 }
 const feld = (l, inh, quer = false) => `<label class="field${quer ? ' zeilenfeld' : ''}"><span>${l}</span>${inh}</label>`;
 const fwahl = (l, name, opts, an, o = {}) => feld(l, wahl(name, opts, an, {klasse: '', ...o, label: l}), o.quer);
@@ -169,6 +169,7 @@ async function zeige(name, param = {}, o = {}) {
   document.documentElement.lang = Z.sprache; document.title = 'Knesset Tycoon';
   const neu = document.querySelector('.main,.dim,.frei'); if (neu) neu.scrollTop = oben_;
   const fr = d.frage_ && !EIGENE_FRAGE.includes(name) && S[name].art !== 'frei' ? d.frage_ : null;
+  merkSetzen(wurzel());
   if (S[name].nach && !(fr && S[name].art === 'ereignis')) S[name].nach(wurzel(), d);
   if (fr) { const x = fragenTeile(fr, d); if (x.nach) x.nach(wurzel()); paketZaehlen(wurzel()); }
   wechselZeigen(d.kopf);
@@ -284,9 +285,14 @@ function wechselZeigen(k) {
   w.innerHTML = tt(`<div class="modal" style="max-width:460px"><div class="mb"><h1>§Spieler {n} ist am Zug|n=${k.am_zug + 1}§</h1>${k.partei ? pp(k.partei) : ''}</div><div class="mf"><button class="btn" type="button">§Weiter§</button></div></div>`);
   document.body.append(w); w.querySelector('button').onclick = () => w.remove(); w.querySelector('button').focus();
 }
+/* Formulare mit data-merk behalten ihre Auswahl nach dem Buchen und beim Wiederkommen. Gibt es die Dauer nicht mehr, gilt die längste */
+const MERK = {};
+function merkSetzen(w) { w.querySelectorAll('[data-merk] select[name]').forEach(x => { const f = x.closest('[data-merk]'), v = (MERK[f.dataset.merk] || {})[x.name]; if (v === undefined) return;
+  if ([...x.options].some(o => o.value === v)) x.value = v; else if (x.name === 'wochen' && x.options.length) x.selectedIndex = x.options.length - 1; }); }
 let bremse;
 document.addEventListener('change', e => {
   const x = e.target; if (!x.name) return;
+  const mk = x.closest('[data-merk]'); if (mk) (MERK[mk.dataset.merk] ||= {})[x.name] = x.value;
   if (x.dataset.setze) return neu({[x.name]: x.type === 'checkbox' ? x.checked : x.value});
   if (x.closest('[data-form]')) { clearTimeout(bremse); bremse = setTimeout(() => pruefeAlle(x.closest('[data-form]')), 120); }
 });

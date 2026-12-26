@@ -5,7 +5,7 @@ Weil der Kern Zustand in Modulvariablen hält, lebt je Prozess immer nur eine Pa
 import datetime
 from . import spiel, spieler as SP, kommunal, ereignisse
 from . import aktionen as AK
-from .aktionen import gruendung, merken
+from .aktionen import gruendung, merken, listen as AL
 
 STANDARD = {"ereignisse": "historisch", "kommunal": "ein_tag", "sprache": "de"}
 STARTPARTEIEN = ("Likud", "Awoda", "Hatnua", "Yesh Atid", "Kulanu", "Jüdisches Heim", "Tkuma", "Shas", "Yisrael Beiteinu", "UTJ", "Meretz",
@@ -55,6 +55,8 @@ class Partie:
         self._frage = None           # offene Frage, auf die eine Rechnung wartet
         self._vorgang = None         # Aktion oder Antwort, die auf eine Frage wartet
         self._chronik_ab = len(s.chronik)
+        for x, y in zip(self.spieler, spieler or []):
+            if y.get("gruendung"): AL.start_frage(s, x["partei"])
         if self.spieler: AK.zug_beginn(s)
         return self
 

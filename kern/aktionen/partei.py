@@ -95,7 +95,10 @@ def haltung(s, p, gesetz, haltung):
     if z == jetzt: s.haltung_neu.pop((p, gesetz), None)
     else: s.haltung_neu[(p, gesetz)] = z
 
-def _thema(s, p, gesetz): return None if gesetz is None or gesetz in A.G else "gesetz_unbekannt"
+def _thema(s, p, gesetz):
+    if gesetz is None: return None
+    if gesetz not in A.G: return "gesetz_unbekannt"
+    return None if A.haltung(p, gesetz) else "thema_neutral"   # 453 ohne Haltung bringt ein Thema keine Wähler
 @aktion("thema_setzen", "Parteizentrale", _thema, lambda s, p: {"gesetz": {"art": "wahl", "werte": [None] + list(A.G)}})
 def thema(s, p, gesetz): s.partei_thema = dict(getattr(s, "partei_thema", None) or {}, **{p: gesetz})
 

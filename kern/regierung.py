@@ -183,7 +183,7 @@ def _neue_fraktion(f, partei, liste, position, stufen, typ, ziel, chef, waehler_
 def chance_regieren(sitze_listen, sitze_fr=None):
     if not sitze_listen and not sitze_fr: return {}
     import itertools as _it
-    sv = dict(_V.SITZE); kv = dict(_V.KANDIDAT); lv = dict(_V.LAGER); mv = _V._MARKS; av = dict(_V._ANG); miv = dict(_V._MIN)
+    sv = dict(_V.SITZE); kv = dict(_V.KANDIDAT); lv = dict(_V.LAGER); mv = _V._MARKS; av = dict(_V._ANG); miv = dict(_V._MIN); tv = dict(_V.TAUSCH)
     alt = sys.argv; bwc = _V._BWC[0]
     try:
         sys.argv = ["vtest.py", "1"] + REGELN; _V._BWC[0] = {}
@@ -214,7 +214,7 @@ def chance_regieren(sitze_listen, sitze_fr=None):
     finally:
         sys.argv = alt; _V._BWC[0] = bwc
         _V.SITZE.clear(); _V.SITZE.update(sv); _V.KANDIDAT.clear(); _V.KANDIDAT.update(kv); _V.LAGER.clear(); _V.LAGER.update(lv)
-        _V._MARKS = mv; _V._ANG.clear(); _V._ANG.update(av); _V._MIN.clear(); _V._MIN.update(miv)
+        _V._MARKS = mv; _V._ANG.clear(); _V._ANG.update(av); _V._MIN.clear(); _V._MIN.update(miv); _V.TAUSCH.clear(); _V.TAUSCH.update(tv)
 def chance_parteien(sitze_listen):
     """293 (R3). Chance je Partei, die Chance ihrer Fraktion (Fraktionen mit mehreren Parteien geben sie jedem Mitglied)."""
     c = chance_regieren(sitze_listen); out = {}

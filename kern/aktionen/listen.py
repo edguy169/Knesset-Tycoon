@@ -1,9 +1,9 @@
 """Ereignis Listen und Stimmteilungsabkommen aus der Sicht der Spieler (Doc Verhandlungen zwischen Parteien, Ablauf beim Ereignis Listen).
 Die Rechnung liegt in kern/vt/block3.py (ereignis), dort sitzen Haken, die hier fragen. Das Ereignis läuft in 3 Runden, in jeder sieht der
 Spieler die Angebote an ihn und kann eines annehmen, mehr verlangen oder selbst anbieten."""
-import itertools, sys
+import datetime, itertools, sys
 from .. import spieler as SP, listen as LI
-from . import PRUEFER
+from . import PRUEFER, folge_von
 B = LI._B
 
 FORMEN = ("mit_fraktion", "ohne_fraktion")
@@ -147,6 +147,57 @@ def _p_listen(s, fr, a, par):
     except (TypeError, ValueError): return "zugestaendnis_ungueltig"
 def _p_alte(s, fr, a, par): return "plaetze_ungueltig" if a == "gegenangebot" and not (isinstance(par.get("plaetze"), int) and 1 <= par["plaetze"] <= 20) else None
 PRUEFER.update(listen=_p_listen, alte_liste=_p_alte)
+
+# ---- Liste vor Spielbeginn (454, Wunsch von Pascal vom 26. Dezember 2026) ----
+# Der Januar 2015 liegt hinter dem Ereignis Listen, eine gegründete Partei könnte zur ersten Wahl nur allein antreten. Deshalb darf sie sich vor
+# der ersten Woche einer Liste anschließen oder mit einer Partei eine neue bilden. Es gelten dieselben Summen wie beim Ereignis Listen, ohne
+# verdeckten Wert und ohne Zugeständnisse. Eine Liste nimmt sie nur auf, wenn jede Partei darauf ja sagt
+def _start_stand(s):
+    """Block 3 auf den Start stellen, wie listenereignis.ereignis_listen vor der Verhandlung."""
+    from .. import listenereignis as LE, waehler as W, politiker as PO
+    V = LE.partei_anteile(s); V = {p: v for p, v in V.items() if v >= 0.3 or SP.ist(p)}
+    LE.einstellen(s, V); B.CHANCE_REG.clear()
+    if B.SPITZE_AEMTER: B.CHANCE_REG.update({p: PO._chance_reg(s, p) for p in V})
+    B.ALT_LISTEN[:] = [list(ps) for ps in s.listen.values() if len(ps) > 1]; B.ALT_FORM.clear(); B.ALT_KEY.clear(); B.BEWEG_P.clear(); B.GRUND.clear()
+    for ps in B.ALT_LISTEN:
+        if all(p in W.SCHLUESSEL for p in ps): su = sum(W.SCHLUESSEL[p] for p in ps); B.ALT_KEY[tuple(sorted(ps))] = {p: W.SCHLUESSEL[p] / su for p in ps}
+    return V
+def _start_moeglich(s, p, V):
+    m = Mensch(s); listen = [[x for x in ps if x in V] for ps in s.listen.values()]; listen = [L for L in listen if L]; L = next(L for L in listen if p in L); out = []
+    for M in listen:
+        if M is L or any(SP.ist(x) for x in M) or B.konflikt(L + M): continue
+        will = {}
+        for fr, name in ((True, FORMEN[0]), (False, FORMEN[1])):
+            will[name] = min(v - _ja_grenze(x) for x, v in m._werte(L + M, fr).items()) >= 0
+        out.append({"liste": M, "will": will, "sitze_allein": round(m._sitze(L, L, listen)), "sitze_gemeinsam": round(m._sitze(L, L + M, listen)), "sitze_liste": round(B.sitze([x for x in listen if x is not L and x is not M] + [L + M])[0].get(tuple(L + M), 0))})
+    return sorted(out, key=lambda x: (-max(x["will"].values()), -x["sitze_gemeinsam"], x["liste"]))
+def start_frage(s, p):
+    """Nach der Gründung, vor der ersten Woche. Ohne Antwort tritt die Partei allein an."""
+    alt = sys.argv; sys.argv = ["block3.py", "1"] + LI.REGELN
+    try: mo = _start_moeglich(s, p, _start_stand(s))
+    finally: sys.argv = alt
+    if mo: SP.frage_spaeter(s, p, "startliste", "Listen", {"moeglich": mo}, ["allein", "antreten"], standard="allein", wochen=1, schluessel="startliste")
+def _p_start(s, fr, a, par):
+    if a != "antreten": return None
+    x = next((x for x in fr["daten"]["moeglich"] if "+".join(x["liste"]) == par.get("ziel")), None)
+    if x is None: return "ziel_unbekannt"
+    return None if x["will"].get(par.get("form")) else "partner_will_nicht" if par.get("form") in FORMEN else "form_ungueltig"
+PRUEFER["startliste"] = _p_start
+@folge_von("startliste")
+def _start_folge(s, fr, a, par):
+    from .. import listenereignis as LE, waehler as W, gedaechtnis as GD
+    from ..politiker import FRAKTION_DER_PARTEI as FP
+    p = fr["partei"]
+    if a != "antreten": return
+    M = par["ziel"].split("+"); V = LE.partei_anteile(s); M = next(ps for ps in s.listen.values() if set(M) <= set(ps)); L = sorted(M + [p], key=lambda x: -V.get(x, 0)); su = sum(V.get(x, 0.0) for x in L) or 1.0; k = "+".join(sorted(L))
+    s.listen = {n: list(ps) for n, ps in s.listen.items() if p not in ps and ps != M}; s.listen["+".join(L)] = L
+    s.listen_form = dict(getattr(s, "listen_form", None) or {}, **{k: par["form"] == FORMEN[0]})
+    sk = getattr(s, "listen_schluessel", None)
+    if sk is None: sk = {"+".join(sorted(ps)): {x: W.SCHLUESSEL[x] / sum(W.SCHLUESSEL[y] for y in ps) for x in ps} for ps in s.listen.values() if len(ps) > 1 and all(x in W.SCHLUESSEL for x in ps)}
+    s.listen_schluessel = dict(sk, **{k: {x: V.get(x, 0.0) / su for x in L}})
+    for q in M:
+        if FP.get(p) and FP.get(q): GD.aendern(s, FP[p], FP[q], 10); GD.aendern(s, FP[q], FP[p], 10)
+    W.setze_listen(s.listen); s.chronik.append(((s.datum - datetime.timedelta(days=26)).isoformat(), f"{p} tritt mit {max(M, key=lambda x: V.get(x, 0))} auf einer gemeinsamen Liste an"))   # 10. Dezember 2014, wie die Liste von Awoda und Hatnua
 
 # ---- Stimmteilung ----
 def stimmteilung(s, B_, listen, namen):

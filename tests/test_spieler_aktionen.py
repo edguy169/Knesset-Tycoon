@@ -122,6 +122,36 @@ def test_thema_und_haltung():
         weiter(p); assert A.haltung("Likud", "Mehrwertsteuer") == neu
         ja(p, "haltung_aendern", gesetz="Mehrwertsteuer", haltung="auto"); weiter(p); assert ("Likud", "Mehrwertsteuer") not in s.haltung_ziel
 
+def test_thema_neutral():
+    """453 Ein Gesetz, bei dem die Partei neutral ist, taugt nicht als Thema."""
+    with stand() as (p, s):
+        nein(p, "thema_setzen", "thema_neutral", gesetz=next(g for g in A.G if not A.haltung("Likud", g))); ja(p, "thema_setzen", gesetz=None)
+
+def test_vorsitz_an_kandidaten():
+    """453 In Arcade gehört der Vorsitz dem, der die Liste angeführt hat. Versprechen gehen auch in Restregionen."""
+    import random
+    alt = KOM.MODUS
+    with stand() as (p, s):
+        r = "Restregion Nord"; lk = [q for q in PO.aktive(s, "Likud") if not q.get("amt") and not q.get("chef") and q["bek"] <= 50][:1] or [PO.bedarf(s, "Likud", region=r)]
+        schwach = PO.bedarf(s, "Likud", region=r); lk[0]["heimat"] = r; schwach["bek"] = 1; lk[0]["bek"] = 40; bilden = KOM.Rat.bilden
+        try:
+            KOM.modus_setzen("ein_tag"); assert not KOM.waehlt(r) and KOM.waehlt("Haifa"); KOM.modus_setzen("bezirk"); assert KOM.waehlt(r)
+            s.kommunal_spieler[("Likud", r)] = {"kandidat": schwach["name"]}
+            KOM.Rat.bilden = lambda self, seed: ("Likud", ("Likud",), None, 1); KOM._rat_bilden(s, r, {"Likud": 20, "Shas": 11}, [["Likud"], ["Shas"]], "Likud", random.Random(1))
+            assert schwach["amt"] == "Vorsitz Regionalrat" and not lk[0].get("amt")
+        finally: KOM.Rat.bilden = bilden; KOM.modus_setzen("ein_tag" if alt == "realistisch" else "bezirk")
+
+def test_startliste():
+    """454 Eine gegründete Partei darf sich vor der ersten Woche einer Liste anschließen, aber nur, wenn dort alle wollen."""
+    g = {"name": "Neue Mitte", "typ": "Programm", "position": {"S": 10, "N": 20, "R": -50, "W": 20, "F": -20}, "ziele": ["Säkulares Zentrum"], "chef": {"name": "Dana Test", "milieu": "Säkulares Zentrum", "anteil": "pragmatisch", "typ": "Karrierist", "heimat": "Haifa", "alter": 46, "bekanntheit": 45}}
+    _S.clear(); p = api.Partie.neu(3, [{"gruendung": g}]); f = p.fragen()[0]; assert f["art"] == "startliste"; mo = f["daten"]["moeglich"]
+    zu, zf = next((x, fo) for x in mo for fo, w in x["will"].items() if not w); auf, form = next((x, fo) for x in mo for fo, w in x["will"].items() if w)
+    assert p.antworten(f["id"], "antreten", ziel="+".join(zu["liste"]), form=zf)["grund"] == "partner_will_nicht" and p.antworten(f["id"], "antreten", ziel="x", form=form)["grund"] == "ziel_unbekannt"
+    assert p.antworten(f["id"], "antreten", ziel="+".join(auf["liste"]), form=form)["ok"]; L = next(ps for ps in p.s.listen.values() if "Neue Mitte" in ps)
+    assert set(L) == set(auf["liste"]) | {"Neue Mitte"} and sorted(x for ps in p.s.listen.values() for x in ps) == sorted(W.PARTEIEN) and not p.fragen()
+    p = api.Partie.neu(3, [{"gruendung": g}]); f = p.fragen()[0]; assert p.antworten(f["id"], "allein")["ok"] and p.s.listen["Neue Mitte"] == ["Neue Mitte"]
+    p = api.Partie.neu(3, [{"partei": "Likud"}]); assert not p.fragen()
+
 def test_zielmilieus_setzen():
     """451 Der Spieler wechselt seine Zielmilieus selbst, wer wegfällt, bekommt 15 Groll, danach sind beide gesperrt."""
     from kern import modell as MM

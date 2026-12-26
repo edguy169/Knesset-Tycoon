@@ -2,7 +2,7 @@
 Klick auf eine Spalte sortiert, der zweite Klick dreht um, der dritte stellt die alte Reihenfolge her. Ab 15 Zeilen kommen Auswahlfelder dazu.
 Der Stand bleibt je Seite gemerkt, solange das Programm läuft. */
 'use strict';
-const LISTEN = {}, FILTER = ['Partei', 'Typ', 'Bereich', 'Aussicht', 'Stadt', 'möglicher Partner', 'Beziehung'];
+const OHNE = '-', LISTEN = {}, FILTER = ['Partei', 'Typ', 'Bereich', 'Aussicht', 'Milieu', 'Heimat', 'Amt', 'Stadt', 'möglicher Partner', 'Beziehung'];
 const CHIPRANG = ['c-gruen', 'c-blau', 'c-gelb', 'c-orange', 'c-rot', 'c-schwarz', 'c-grau'];
 const zellText = c => c.textContent.replace(/\u00a0/g, ' ').trim();
 /* Datum im Text als Zahl. Ohne Jahr gilt der letzte solche Tag vor dem Datum im Spiel */
@@ -42,7 +42,7 @@ function listen(el) {
       const w = st.spalte !== null && werte_[st.spalte]; let r = alle.map((x, i) => i);
       if (w) r.sort((a, b) => { const x = w.w[a], y = w.w[b]; if (x === null || y === null) return (x === null) - (y === null) || a - b;
         return ((typeof x === 'number' ? x - y : x.localeCompare(y, Z.sprache, {numeric: true})) * (st.ab ? -1 : 1)) || a - b; });
-      const an = r.filter(i => leiste.every(([k, sel]) => !sel.value || zellText(alle[i].cells[k]) === sel.value));
+      const an = r.filter(i => leiste.every(([k, sel]) => !sel.value || (sel.value === OHNE ? werte_[k].w[i] === null : zellText(alle[i].cells[k]) === sel.value)));
       tb.tBodies[0].replaceChildren(...(an.length ? an.map(i => alle[i]) : [nichts]));
       koepfe.forEach((h, i) => { if (werte_[i]) h.setAttribute('aria-sort', st.spalte !== i ? 'none' : st.ab ? 'descending' : 'ascending'); });
       const eng = leiste.some(([, s]) => s.value); knopf.hidden = zahl_.hidden = !eng; zahl_.textContent = t('{a} von {b}', {a: an.length, b: alle.length});
@@ -54,7 +54,7 @@ function listen(el) {
       const reihe = document.createElement('div'); reihe.className = 'row'; const schon = [...document.querySelectorAll('select[data-setze]')].map(s => s.name);
       koepfe.forEach((h, i) => { const k = FILTER.find(x => t(x) === zellText(h)); if (!k || !werte_[i] || k === 'Partei' && schon.includes('partei')) return;
         const we = [...new Set(werte_[i].w.map((y, j) => y === null ? null : [y, zellText(alle[j].cells[i])]).filter(Boolean).sort((a, b) => a[0].localeCompare(b[0], Z.sprache)).map(y => y[1]))]; if (we.length < 2 || we.length > .7 * alle.length) return;
-        const l = document.createElement('label'); l.className = 'field zeilenfeld'; l.innerHTML = tt(`<span>${zellText(h)}</span>${wahl('', [['', '§alle§'], ...we.map(y => [y, esc(y)])], st.filter[k] || '', {klasse: '', label: zellText(h)})}`);
+        const l = document.createElement('label'); l.className = 'field zeilenfeld'; l.innerHTML = tt(`<span>${zellText(h)}</span>${wahl('', [['', '§alle§'], ...(k === 'Amt' && werte_[i].w.includes(null) ? [[OHNE, '§ohne Amt§']] : []), ...we.map(y => [y, esc(y)])], st.filter[k] || '', {klasse: '', label: zellText(h)})}`);
         const s = l.querySelector('select'); s.dataset.nurliste = '1'; s.onchange = () => { st.filter[k] = s.value; zeig(); }; leiste.push([i, s, k]); reihe.append(l); });
       if (leiste.length) { knopf.type = 'button'; knopf.className = 'btn ghost'; knopf.textContent = t('Auswahl aufheben'); knopf.onclick = () => { leiste.forEach(([, s, k]) => { s.value = ''; st.filter[k] = ''; }); zeig(); }; reihe.append(zahl_, knopf); tb.closest('.scroll').before(reihe); }
     }

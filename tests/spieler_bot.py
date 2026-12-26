@@ -25,6 +25,10 @@ def antwort(r, f):
             return b, {"angebot": x["id"], **({"forderung": {"platz": 1}} if b == "gegenangebot" else {})}
         if d["moeglich"] and r.random() < 0.6: return "anbieten", {"ziel": "+".join(r.choice(d["moeglich"])["liste"]), "platz": r.choice([0, 1, 2]), "form": r.choice(["mit_fraktion", "ohne_fraktion"])}
         return "weiter", {}
+    if art == "startliste":
+        g = [("+".join(x["liste"]), fo) for x in d["moeglich"] for fo, w in x["will"].items() if w]
+        if not g or r.random() < 0.5: return "allein", {}
+        z = r.choice(g); return "antreten", {"ziel": z[0], "form": z[1]}
     if art == "alte_liste" and a == "gegenangebot": return a, {"plaetze": 2}
     if art == "stimmteilung":
         g = [x["liste"] for x in d["partner"] if x["farbe"] in ("gruen", "gelb")]

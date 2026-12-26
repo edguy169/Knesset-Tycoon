@@ -421,6 +421,7 @@ REGELN = [(a, _r(b), c, d_) for a, b, c, d_ in [
     ("partei", r"<f_a> spaltet sich ab von <f_b>, 1 Sitze", "Spaltung bei {f_b}. {f_a} geht mit einem Sitz eigene Wege.", "{f_b} splits. {f_a} goes its own way with one seat."),
     ("partei", r"<f_a> spaltet sich ab von <f_b>, <n_s> Sitze", "Spaltung bei {f_b}. {f_a} geht mit {n_s} Sitzen eigene Wege.", "{f_b} splits. {f_a} goes its own way with {n_s} seats."),
     ("partei", r"<p_a> gründet <f_a> für eine Lücke von <x_s> Sitzen \(<m_m>\)", "{p_a} gründet {f_a} und wirbt um {m_m}.", "{p_a} founds {f_a} and courts {m_m}."),
+    ("partei", r"<f_a> tritt mit <f_b> auf einer gemeinsamen Liste an", "{f_a} tritt bei der Wahl auf einer gemeinsamen Liste mit {f_b} an.", "{f_a} is running on a joint list with {f_b}."),
     ("partei", r"<p_a> gründet <f_a>", "{p_a} gründet {f_a}.", "{p_a} founds {f_a}."),
     ("partei", r"<p_a> bietet <p_b> die Spitze von <f_a> an, <p_c> wird Chef", "{p_a} bietet {p_b} den Vorsitz von {f_a} an. {p_b} nimmt an.", "{p_a} offers {p_b} the leadership of {f_a}. {p_b} accepts."),
     ("partei", r"<p_a> führt einen Flügel in <f_a> an", "{p_a} führt jetzt einen Flügel in {f_a} an.", "{p_a} now leads a wing within {f_a}."),

@@ -93,6 +93,9 @@ def kopf(b):
             "konto": fl(f["konto"]) if f else None, "am_zug": b.partie.am_zug, "spieler_zahl": n, "letzter": n < 2 or b.partie.am_zug == n - 1, "zuschauer": b.zuschauer,
             "tutorial": (b.partie.optionen or {}).get("tutorial")}
 
+def themen_wahlkampf(s):
+    """Themen, über die gerade geredet wird, und die eigenen der Parteien"""
+    return list(dict.fromkeys([t[0] for t in getattr(s, "themen", None) or []] + [g for g in (getattr(s, "partei_thema", None) or {}).values() if g]))
 def ansicht(partie, bildschirm, **param):
     if bildschirm not in SEITEN: raise KeyError(bildschirm)
     fn = SEITEN[bildschirm]
@@ -104,7 +107,7 @@ def ansicht(partie, bildschirm, **param):
         d = fn(b, param) or {}
         if "umleiten" in d: return d
         d["kopf"] = kopf(b); d["katalog"] = katalog(b)
-        if f: d["frage_"] = f; d["fraktion_ich"] = f["fraktion"]; d["frage_hilfe"] = {x: {"gesetze": list(A.prioritaeten(V.HAUPT[x]))[:4], "alle": [g for g in A.G if A.haltung(V.HAUPT[x], g)] if x == f["fraktion"] else [], "wunsch": list((V.WR.get(x) or ([],))[0])} for x in V.F if V.HAUPT.get(x) in A.POS}
+        if f: d["frage_"] = f; d["fraktion_ich"] = f["fraktion"]; d["frage_hilfe"] = {x: {"gesetze": list(A.prioritaeten(V.HAUPT[x]))[:4], "alle": [g for g in A.G if A.haltung(V.HAUPT[x], g)] if x == f["fraktion"] else [], "neutral": [g for g in A.G if not A.haltung(V.HAUPT[x], g)] if x == f["fraktion"] else [], "themen": themen_wahlkampf(s) if x == f["fraktion"] else [], "sitze": V.SITZE.get(x, 0), "wunsch": list((V.WR.get(x) or ([],))[0])} for x in V.F if V.HAUPT.get(x) in A.POS}
         return d
     finally:
         s.zufall.setstate(z); FI._S[0] = fi0
@@ -290,10 +293,23 @@ def parteizentrale(b, p):
     if par == b.ich:
         from kern import parteien as PA_
         zm = A.ZIEL.get(par) or []; mc = ch["milieu"] if ch and A.TYP.get(par) == "Personen" and ch["milieu"] in zm else None
+        aus["thema_wahl"] = thema_wahl(b, par)
         aus["ziel_wahl"] = {"max": PA_.PLATZ.get(A.TYP.get(par), 2), "zeilen": [[m, m in zm, "chef" if m == mc else "gesperrt" if PA_._gesperrt(s, par, m) else None] for m in LD.MIL], "rel": {m: [n for n in LD.MIL if n != m and (A.REL[m].get(n, 0) or 0) < 0] for m in LD.MIL}}
     if rat:
         aus["rabbiner"] = [{"name": q["name"], "partei": q.get("partei"), "anhaenger": round(100 * sum((q.get("rabbiner_vg") or {}).values()) / max(1, len(q.get("rabbiner_vg") or {1: 1})), 1)} for q in s.politiker if q.get("rabbiner") and q.get("status") == "aktiv"]
     return aus
+
+def thema_wahl(b, par):
+    """Alles, was der Spieler für die Wahl des Themas braucht. Je Gesetz die eigene Haltung, Milieus mit Kerninteresse und die letzte eigene Umfrage dazu"""
+    from . import betraege as B
+    from .sicht_knesset import RESSORTS
+    s = b.s; t = s.termine.get("knesset"); umf = {a[7:]: (d, x) for d, a, x in eigene_umfragen(b, par) if a.startswith("Gesetz ") and isinstance(x, dict)}; g_ = {}
+    for g in A.G:
+        h = A.haltung(par, g); x = umf.get(g); w = B.wunschstufe(par, g)
+        g_[g] = {"ressort": A.G[g]["ressort"], "haltung": h, "will": {"mehr": h > 0} if B.art(g) == "betrag" else {"option": B.optionen(g, b.spr)[w]}, "ki": [[m, A.KI_MIL[g][1] == h] for m in A.KI_MIL[g][0]] if g in A.KI_MIL else [],
+                 "umfrage": {"datum": iso(x[0]), "zeilen": sorted(([m, round(100 * v)] for m, v in x[1].items()), key=lambda y: -y[1])} if x else None}
+    ab = t - datetime.timedelta(weeks=8) if t else None
+    return {"ressorts": RESSORTS, "gesetze": g_, "ab": iso(ab) if ab else None, "wahl": iso(t) if t else None, "laeuft": bool(ab and s.datum >= ab)}
 
 def gesperrt_wochen(s, q):
     if q.get("sperre_bis") and s.datum.isoformat() < q["sperre_bis"]: return max(1, (datetime.date.fromisoformat(q["sperre_bis"][:10]) - s.datum).days // 7)
@@ -306,13 +322,14 @@ def ansprueche(b, f):
     return {q["name"]: rang[max(0, i + PO.TOLR[q["typ"]])] for i, q in enumerate(ps) if not q.get("amt") and i + PO.TOLR[q["typ"]] < min(max(0, n), len(rang))}
 def zeile_person(b, q, ans):
     s = b.s; ch = PO.chef(s, q["partei"]) if q.get("partei") else None; w = gesperrt_wochen(s, q); a = amt(b, q)
-    return {"name": q["name"], "partei": q.get("partei"), "typ": f"§{q['typ']}§", "amt": a, "vorsitz": bool(q.get("chef")), "anspruch": ans.get(q["name"]), "bek": round(q["bek"]), "bel": round(q["bel"]),
+    gr = [q["groll_partei"].get(q["partei"], 0) if q.get("partei") else 0] + ([q["groll_person"].get(ch["name"], 0)] if ch and ch is not q else [])
+    return {"name": q["name"], "partei": q.get("partei"), "milieu": q["milieu"], "heimat": q.get("heimat"), "groll": groll_farbe(max(gr)) if q.get("partei") else None, "typ": f"§{q['typ']}§", "amt": a, "vorsitz": bool(q.get("chef")), "anspruch": ans.get(q["name"]), "bek": round(q["bek"]), "bel": round(q["bel"]),
             "groll_partei": groll_farbe(q["groll_partei"].get(q["partei"], 0)) if q.get("partei") else None, "groll_chef": groll_farbe(q["groll_person"].get(ch["name"], 0)) if ch and ch is not q else None, "gesperrt": w}
 @sicht("Politiker")
 def politiker(b, p):
     s = b.s; par = p.get("partei", "alle"); sort = p.get("sort", "bek"); ans = {}
     for f in b.koal: ans.update(ansprueche(b, f))
-    qs = [q for q in PO.aktive(s) if q.get("partei") and par in ("alle", q["partei"]) or (par == "parteilos" and q["status"] == "aktiv" and not q.get("partei"))]
+    qs = [q for q in PO.aktive(s) if par in ("alle", q.get("partei") or "parteilos")]
     qs = [q for q in qs if q.get("amt") != "Staatspräsident" or par != "alle"]
     z = [zeile_person(b, q, ans) for q in qs]
     z.sort(key=lambda x: (x["partei"] != b.ich, -(x[sort] if sort in ("bek", "bel") else 0)))
@@ -350,10 +367,10 @@ def anwerben(b, p):
     if not b.ich: return {"ich": None, "zeilen": [], "bewerbungen": [], "gewaehlt": None}
     for q in PO.aktive(s):
         if q.get("partei") == b.ich or q.get("chef") or q.get("amt") in ("Staatspräsident",) or PO.alter(s, q) < 21: continue
-        z.append({"name": q["name"], "partei": q.get("partei"), "typ": f"§{q['typ']}§", "bek": round(q["bek"]), "aussicht": aussicht_beitritt(b, q)})
+        z.append({"name": q["name"], "partei": q.get("partei"), "milieu": q["milieu"], "heimat": q.get("heimat"), "typ": f"§{q['typ']}§", "bek": round(q["bek"]), "aussicht": aussicht_beitritt(b, q)})
     z.sort(key=lambda x: ({"gruen": 0, "gelb": 1, "grau": 2, "rot": 3}[x["aussicht"]["f"]], -x["bek"]))
     g = p.get("name") or (z[0]["name"] if z else None); q = b.person(g) if g else None
-    return {"ich": b.ich, "zeilen": z, "gewaehlt": {**person_kurz(b, g), "aussicht": aussicht_beitritt(b, q)} if q else None, "ressorts": A.RESSORTS, "staedte": KM.STAEDTE, "bewerbungen": [f for f in fragen(b) if f.get("art") in ("bewerbung", "Bewerbung")]}
+    return {"ich": b.ich, "zeilen": z, "gewaehlt": {**person_kurz(b, g), "aussicht": aussicht_beitritt(b, q)} if q else None, "ressorts": A.RESSORTS, "bewerbungen": [f for f in fragen(b) if f.get("art") in ("bewerbung", "Bewerbung")]}
 
 def aufteilen(werte, summe):
     """Ganze Zahlen im Verhältnis der Werte, die zusammen genau summe ergeben (größter Rest)"""
@@ -483,11 +500,20 @@ def zerlege(art):
     if x.startswith("Gesetz "): g, m = x[7:].rsplit(" Milieu ", 1) if " Milieu " in x else (x[7:], None); return ("Gesetz", None, m, g)
     if x.startswith("Milieu "): return ("Detail" if d else "Milieu", None, x[7:], None)
     return ("Wahlabsicht", None, None, None)
-def umfrage_mehr(x):
+def umfrage_mehr(b, x):
     """Zusätzliche Werte einer Umfrage im Detail (kern/umfragen.py, bestellen), sonst None"""
     if not isinstance(x, dict) or "anteile" not in x: return None
-    return {k: x[k] for k in ("anteile", "laune", "lebenslagen", "empoerung", "verdruss", "themen", "internet") if k in x} | {"wichtigkeit": x.get("gewichte") or {}}
-def umfrage_ergebnis(eig, i):
+    m = {k: x[k] for k in ("anteile", "laune", "lebenslagen", "empoerung", "verdruss", "internet") if k in x} | {"wichtigkeit": x.get("gewichte") or {}}
+    if "fluegel" in x: m["fluegel"] = [[f"§{n}§", round(100 * a)] for n, a in x["fluegel"]]
+    if x.get("spannen"): m["spannen"] = {a: [max(-100, min(100, v)) for v in sp] for a, sp in x["spannen"].items()}
+    if all(isinstance(t, list) for t in x.get("themen") or []) and "themen" in x: m["themen"] = [{"gesetz": g, "will": will_text(b, g, h)} for g, h in x["themen"]]   # alte Spielstände nennen nur die Themen im Land
+    return m
+def will_text(b, g, h):
+    """Was mehr (h = 1) oder weniger (h = -1) bei einem Gesetz heißt, bei Stufen die nächste in dieser Richtung"""
+    from . import betraege as B
+    if B.art(g) == "betrag": return {"mehr": h > 0}
+    o = B.optionen(g, b.spr); i = B.stand(b.s, g)["i"] + (1 if h > 0 else -1); return {"option": o[max(0, min(len(o) - 1, i))]}
+def umfrage_ergebnis(b, eig, i):
     """Eine eigene Umfrage zum Ansehen, mit dem Unterschied zur letzten gleichen Umfrage davor"""
     from kern.aktionen.partei import UMFRAGEN
     d, a, x = eig[i]; st, r, m, g = zerlege(a); n = UMFRAGEN[st.lower()][1 if r else 0]; vor = next((y for _, k, y in reversed(eig[:i]) if k == a), None)
@@ -497,7 +523,7 @@ def umfrage_ergebnis(eig, i):
         return {**e, "gesetz_zeilen": sorted(([k, round(100 * float(v)), round(100 * v) - round(100 * vor[k]) if k in vor else None] for k, v in x.items()), key=lambda y: -y[1])}
     w = x["wahlabsicht"] if m else x; wv = (vor["wahlabsicht"] if m else vor) if vor else {}; si = sitze_aus(w) if st == "Wahlabsicht" and not r else {}; sv = sitze_aus(wv) if si and wv else {}
     e["zeilen"] = [{"liste": L, "anteil": round(100 * v, 1), "diff": round(100 * (v - wv[L]), 1) if L in wv else None, "sitze": round(si.get(L, 0)) if si else None, "sitze_diff": round(si.get(L, 0) - sv.get(L, 0)) if sv else None} for L, v in sorted(w.items(), key=lambda y: -y[1]) if v >= .01]
-    return {**e, "beteiligung": round(100 * x["beteiligung"]) if m else None, "mehr": umfrage_mehr(x)}
+    return {**e, "beteiligung": round(100 * x["beteiligung"]) if m else None, "mehr": umfrage_mehr(b, x)}
 @sicht("Umfragen")
 def umfragen(b, p):
     s = b.s; par = b.ich or V.HAUPT.get(max(b.sz, key=b.sz.get)); eig = eigene_umfragen(b, par); L = liste_von(b, par); um = s.umfragen; sch = getattr(s, "umfragen_schnitt", None) or []; dritte = getattr(s, "umfragen_institute", None)
@@ -507,7 +533,7 @@ def umfragen(b, p):
     meine = [{"nr": i, "datum": iso(d), **dict(zip(("stufe", "region", "milieu", "gesetz"), (f"§{dict(UMF_STUFEN)[zerlege(a)[0]].strip('§')}§", *zerlege(a)[1:])))} for i, (d, a, _) in enumerate(eig)][::-1][:60]
     return {"partei": par, "liste": L, "datum": um[-1][0] if um else None, "institute": len(dritte) if dritte else 1, "zeilen": z, "preise": {k: v * s.preis for k, v in UM.PREIS.items()}, "stufen": UMF_STUFEN, "regionen": list(W.M.D["regionen"]), "milieus": LD.MIL, "gesetze": list(A.G),
             "eigene": {"datum": iso(wa[-1][0]), "reihen": [{"liste": x, "w": [round(d[1].get(x, 0)) for d in wa]} for x in (L, gross)]} if wa else None,
-            "meine": meine, "ergebnis": umfrage_ergebnis(eig, nr) if eig else None}
+            "meine": meine, "ergebnis": umfrage_ergebnis(b, eig, nr) if eig else None}
 
 @sicht("Anbieten")
 def anbieten(b, p):
