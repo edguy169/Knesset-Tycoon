@@ -50,6 +50,7 @@ _AEMTERGEWICHT = {"Karrierist": 1.5, "Egoist": 1.5, "Strippenzieher": 1.5}   # w
 AEMTER_DOC = "aemter_doc" not in (__import__("os").environ.get("KT_AUS") or "").split(",")   # 255, Schalter KT_AUS=aemter_doc
 def spitze_w(x):
     """Wert der Spitze für x ohne die Hürdenchance."""
+    if KOMMUNAL is not None: return 20 * (3 if CH[x]["typ"] == "Egoist" else tg(x, 1)) * bchance((x,), x)
     if not SPITZE_AEMTER: return K('SPITZE', 20) * (3 if CH[x]["typ"] == "Egoist" else tg(x, 1))
     al_ = sitze([[y] for y in P])[0].get((x,), 0.0)
     a_ = al_ / 61 * _Ab.n_ressorts() * CHANCE_REG.get(x, 1.0)   # Punkt D, Zahl der Ressorts statt fest 10
@@ -170,6 +171,7 @@ _LISTE_EIGEN = "liste_eigen" in (_os.environ.get("KT_AN") or "").split(","); EIG
 # auf die Stimmen (Lücke 273) kommt hier noch einmal oben drauf, der Verdruss zählt doppelt. Mit dem Schalter nur noch einmal, im Modell
 _VERDRUSS_EINFACH = "verdruss_einfach" not in (_osv.environ.get("KT_AUS") or "").split(",")   # 258 im Standard (FA, von Pascal entschieden)
 def _vf(L):
+    if KOMMUNAL is not None: return 1.0
     if _VERDRUSS_EINFACH and _LISTE_MODELL and MODELL_FAKTOR is not None: return 1.0
     return _verdruss_faktor(L)
 def listenstimmen(L):
@@ -341,7 +343,9 @@ def summe(p, L, fraktion, listen_rest, spitze=None, voll=False):
     s = (mit[tuple(L)] * anteil - seats_allein) * K('SITZ', 5) * tg(p, 2)
     if _dbg(p, L): _DBG_T.append(('sitze', round(float(s), 1)))
     leiter = spitze or max(L, key=lambda x: V[x])
-    if BLOCKCHANCE:
+    if KOMMUNAL is not None:   # 484 vor Ort geht es um den Bürgermeister (in den Restregionen den Vorsitz des Regionalrats), wer die Liste anführt, tritt dafür an
+        if p == leiter: s += (bchance(L, p) - bchance((p,), p)) * K('MP', 50) * (3 if CH[p]["typ"] == "Egoist" else tg(p, 1))
+    elif BLOCKCHANCE:
         # Kandidat für das Amt wird der Chef einer der beiden größten Listen (Doc gemeinsame Liste mit Fraktion). Für den Chef der
         # Liste zählt deshalb die Chance, unter die beiden Größten zu kommen, mal die Chance zu regieren, mit Liste gegen allein.
         # Für die beiden heute größten Parteien ist das wie bisher. Ein Partner, der nicht Chef wird, rechnet die erwarteten Ämter,
@@ -504,6 +508,8 @@ def bchance(L, c, n=600):
     L ist eine gemeinsame Liste, alle anderen treten allein an. Parteien einer Liste empfehlen jede für sich."""
     k = (tuple(sorted(L)), c)
     if k in _BC: return _BC[k]
+    if KOMMUNAL is not None:   # 484 Chance, dass die Liste vor Ort die stärkste ist
+        _BC[k] = prang(listenstimmen(list(L))[0], [V[x] for x in P if x not in L])[0]; return _BC[k]
     if c == 'Awoda' and K('HERZOG', -1) >= 0: return K('HERZOG', -1)   # nur Robustheitstest, Chance von Herzog fest
     r = random.Random(7); hit = 0
     listen = [list(L)] + [[x] for x in P if x not in L]
@@ -577,7 +583,7 @@ def patt_chance(L, p, n=400):
 def chance_reg(L):
     """Chance, dass die Liste die Regierung bildet, nur wenn ihr Kopf Kandidat ist (S)."""
     kopf = max(L, key=lambda x: V[x])
-    return bchance(L, kopf) if kopf in CAND else 0.0
+    return bchance(L, kopf) if kopf in CAND or KOMMUNAL is not None else 0.0
 
 KLIENTEL = "--klientel" in sys.argv   # Vorschlag, Klientelparteien bündeln keine Kraft, nur Hürde, kein Wert der Fraktion als Chef
 def redet(p, q, weit=1.0):
@@ -667,6 +673,9 @@ def konflikt(L):
             if w(p, a) == 3 and w(q, a) == 3 and abs(POS[p][a] - POS[q][a]) > 50:
                 if not any(abs(POS[x][a] - POS[p][a]) <= 50 and abs(POS[x][a] - POS[q][a]) <= 50 for x in L if x not in (p, q)): return True
     return False
+def passen(L):
+    """483 Jede Partei passt zu jeder anderen, ein Bindeglied zählt hier nicht."""
+    return not konflikt(L) and not any(konflikt([a, b]) for a, b in itertools.combinations(L, 2))
 GRUND = {}
 import os as _os3; ALTE_LISTE_EINMAL = "alte_liste_einmal" not in (_os3.environ.get("KT_AUS") or "").split(",")
 ALT_KEY = {}      # Schlüssel der letzten Wahl je alter Liste, {Partei: Anteil} (kern/listenereignis.py)
@@ -776,8 +785,17 @@ def _au(x, neu, L, M):
     a = ausloeser(x, [y for y in neu if y != x])
     if a or not RETTUNG: return a
     return _rettung(x, M if x in L else L)
+PLATZ_W = 5   # Wert eines Platzes, je Sitz in der Summe. Kommunal gerechnet auf die Größe des Rats (484)
+KOMMUNAL = None   # 484 Verhandlung für eine Kommunalwahl, {"stadt": gibt es einen Bürgermeister}, gesetzt von kern/kommunal_listen.py
 MENSCH = [None]   # Verhandlungen der Spieler, gesetzt von kern/listenereignis.py, ohne Spieler None
 def ereignis(seed, log=False):
+    """Treibt die Verhandlung. Wo ein Spieler am Zug ist, hält sie an, hier antwortet MENSCH, kommunal kern/kommunal_listen.py."""
+    g = verhandlung(seed, log); r = None
+    while True:
+        try: art, x = g.send(r)
+        except StopIteration as e: return e.value
+        r = getattr(MENSCH[0], art)(*x)
+def verhandlung(seed, log=False):
     rnd = random.Random(seed); MN = MENSCH[0]
     def mensch(x): return MN is not None and MN.ist(x)
     if _SPUR_YA: SPUR_GY.append(("start", [x for x in _GY if x in P], {x: _rd(V[x]) for x in _GY if x in P}))
@@ -889,13 +907,13 @@ def ereignis(seed, log=False):
                 schw = 5 if CH[x]["typ"] == "Strippenzieher" else 0
                 v_ = w[x] + hv(kopf_a, x)
                 fehlt = int(erw * (eig_[x] / te_ - key[x]) + 0.5) if key else 0
-                if not mensch(x): n_ = max(fehlt, int(math.ceil((schw - v_) / (5 * tg(x, 1)))) if v_ < schw else 0)
+                if not mensch(x): n_ = max(fehlt, int(math.ceil((schw - v_) / (PLATZ_W * tg(x, 1)))) if v_ < schw else 0)
                 if _DBG_LISTE and any(q in _DBG_LISTE for q in L): print("DBG-LISTE", "+".join(L), x, "Wert", round(w[x], 1), "mit Zufall", round(v_, 1), "fehlt", fehlt, "Plätze", n_, "Schlüssel", key and round(key[x], 3), "Umfrage", round(eig_[x] / te_, 3), flush=True)
                 if n_ <= 0: continue
                 geber = sorted((y for y in L if y != x and key and key[y] > eig_[y] / te_), key=lambda y: -(key[y] - eig_[y] / te_)) or ([kopf_a] if x != kopf_a else [])
                 plan = {}; rest = n_
                 for y in geber:
-                    kann = int(max(0.0, w[y] + (hv(kopf_a, y) if y != kopf_a else 0)) / (5 * tg(y, 1)))
+                    kann = int(max(0.0, w[y] + (hv(kopf_a, y) if y != kopf_a else 0)) / (PLATZ_W * tg(y, 1)))
                     if mensch(y): kann = rest if MN.plaetze_geben(y, x, L, rest) else 0
                     if key: kann = min(kann, int(erw * key[y]))
                     g_ = min(rest, kann)
@@ -906,7 +924,7 @@ def ereignis(seed, log=False):
                     if _DBG_LISTE and any(q in _DBG_LISTE for q in L): print("DBG-LISTE", "+".join(L), x, "geht, es fehlen", rest, "Plätze, Geber", {y: round(w[y], 1) for y in geber}, flush=True)
                     nein.append(x); break
                 for y, g_ in plan.items():
-                    w[y] -= 5 * tg(y, 1) * g_; w[x] += 5 * tg(x, 1) * g_
+                    w[y] -= PLATZ_W * tg(y, 1) * g_; w[x] += PLATZ_W * tg(x, 1) * g_
                     PLATZ_EXTRA[(kL, x)] = PLATZ_EXTRA.get((kL, x), 0) + g_; ZUGESTAENDNIS.setdefault((kL, x), []).append(("platz", y))
                     if key and erw > 0: key[y] -= g_ / erw; key[x] += g_ / erw
             SCHL_AKTIV.clear()
@@ -985,7 +1003,7 @@ def ereignis(seed, log=False):
         if MN:
             an_mich = [a for a in angebote if any(mensch(x) for x in a[1])]; angebote = [a for a in angebote if not any(mensch(x) for x in a[1])]
             for a in an_mich: versucht.add(tuple(sorted(a[0] + a[1])))
-            annahme += MN.runde(runde, listen, an_mich, hv, versucht)
+            annahme += yield ('runde', (runde, listen, an_mich, hv, versucht))
         for L, M, fr, werte, kopf, voll in angebote:
             neu = tuple(L + M); versucht.add(tuple(sorted(neu)))
             antw = {}; wert_m = []
@@ -1008,8 +1026,8 @@ def ereignis(seed, log=False):
                     w_ = dict(werte); erhalten = set()
                     for _r in range(2):
                         opts = []
-                        if min(w_[y] for y in L) - 5 * tg(kopf, 1) >= 0: opts.append((5 * tg(x, 1), "platz", kopf, 5 * tg(kopf, 1)))
-                        if x != leiter and "--ohnerotation" not in sys.argv and "rot_mp" not in erhalten:
+                        if min(w_[y] for y in L) - PLATZ_W * tg(kopf, 1) >= 0: opts.append((PLATZ_W * tg(x, 1), "platz", kopf, PLATZ_W * tg(kopf, 1)))
+                        if x != leiter and "--ohnerotation" not in sys.argv and "rot_mp" not in erhalten and KOMMUNAL is None:
                             # Rotation im Amt des Ministerpräsidenten, wer sie gibt, verliert dasselbe
                             opts.append((20 * chance_r * gw(x), "rot_mp", leiter, 20 * chance_r * gw(leiter)))
                         if x != leiter and "spitze" not in erhalten:
@@ -1021,11 +1039,11 @@ def ereignis(seed, log=False):
                                 g_sp += max(0.0, c1_l - prang(V[x], [V[z] for z in P if z != x])[0]) * K('SPITZE', 20) * gw(x)
                                 k_sp += max(0.0, c1_l - prang(V[leiter], [V[z] for z in P if z != leiter])[0]) * K('SPITZE', 20) * gw(leiter)
                             opts.append((g_sp, "spitze", leiter, k_sp))
-                            if "rot_spitze" not in erhalten: opts.append((0.4 * K('SPITZE', 20) * (1 - pfall(V[x], x)) * gw(x), "rot_spitze", leiter, 0.4 * k_sp_rot))
+                            if "rot_spitze" not in erhalten and KOMMUNAL is None: opts.append((0.4 * K('SPITZE', 20) * (1 - pfall(V[x], x)) * gw(x), "rot_spitze", leiter, 0.4 * k_sp_rot))
                         if "form" not in erhalten:
                             d_x = summe(x, neu, not fr, None) - summe(x, neu, fr, None); d_k = summe(kopf, neu, not fr, None) - summe(kopf, neu, fr, None)
                             if d_x > 0: opts.append((d_x, "form", kopf, max(0.0, -d_k)))
-                        if "zusage" not in erhalten: opts.append((10 * chance_r * tg(x, 1), "zusage", kopf, 10 * chance_r * tg(kopf, 1)))
+                        if "zusage" not in erhalten and (KOMMUNAL is None or KOMMUNAL["stadt"]): opts.append((10 * chance_r * tg(x, 1), "zusage", kopf, 10 * chance_r * tg(kopf, 1)))
                         opts = [o for o in opts if o[0] > 0 and (o[2] not in w_ or w_[o[2]] - o[3] >= 0)]
                         if not opts or v >= schwelle: break
                         g_, art, geber, kost = max(opts)
@@ -1044,7 +1062,7 @@ def ereignis(seed, log=False):
                     # Pokern (S): L braucht x für die Hürde, x verlangt Platz oder Rotation, der Kopf rechnet Erwartungswert
                     PST["pokert"] += 1
                     leiter = max(neu, key=lambda y: V[y]); chance_r = chance_reg(neu) if BLOCKCHANCE else pregier(neu)
-                    preis = 5 * tg(kopf, 1)
+                    preis = PLATZ_W * tg(kopf, 1)
                     own = min(werte[y] for y in L)
                     p_echt = dreieck_cdf(schwelle - werte[x])
                     if own - preis >= 0 and own - preis > (1 - p_echt) * own:
@@ -1080,12 +1098,22 @@ def ereignis(seed, log=False):
                 rest = max(0.0, min(summe(y, tuple(L + M_), fr, None) for y in L)) if not any(mensch(y) for y in L) else 0.0   # ein Spieler bessert selbst nach
                 gebote.append((v + rest * tg(xm, 1) / max(0.1, tg(kopf_b, 1)), v, L, M_, fr))
             gebote.sort(key=lambda g: -g[0])
+            for dabei in [g for g in gebote if any(mensch(y) for y in g[2])]:   # 485 der Spieler bessert nach, bevor der Partner entscheidet (Doc Versteigerung, Spieler)
+                for n_ in range(3):
+                    rest_ = max(g[0] for g in gebote if g is not dabei)
+                    if dabei[0] > rest_: break
+                    plus = yield ("nachbessern", (dabei[2], dabei[3], dabei[4], n_))
+                    if not plus: break
+                    neu_ = (dabei[0] + plus, dabei[1] + plus) + dabei[2:]; gebote[gebote.index(dabei)] = neu_; dabei = neu_
+            gebote.sort(key=lambda g: -g[0])
             (g1, v1, L1, M1, fr1), (g2, v2, L2, M2, fr2) = gebote[0], gebote[1]
             drei = tuple(L1 + L2 + M1)
-            if not any(mensch(y) for y in drei) and len(drei) <= 4 and not (ALTE_LISTE_EINMAL and tuple(sorted(drei)) in versucht) and all(summe(y, drei, fr1, None) >= 0 for y in drei):
+            # 483 Die Bieter müssen auch miteinander wollen (Doc Versteigerung), also jede Partei zu jeder anderen passen. Vorher zählte nur die
+            # Summe, so kamen Yesh Atid und Zehut über die Partei von Gantz auf eine Liste
+            if passen(drei) and not any(mensch(y) for y in drei) and len(drei) <= 4 and not (ALTE_LISTE_EINMAL and tuple(sorted(drei)) in versucht) and all(summe(y, drei, fr1, None) >= 0 for y in drei):
                 zu_dritt.append((L1, L2, M1, fr1)); continue
             preis = max(0.0, g2 - v1)
-            n_pl = int(round(preis / (5 * tg(xm, 1)))) if preis > 0 else 0
+            n_pl = int(round(preis / (PLATZ_W * tg(xm, 1)))) if preis > 0 else 0
             if n_pl: PLATZ_EXTRA[(tuple(sorted(L1 + M1)), xm)] = PLATZ_EXTRA.get((tuple(sorted(L1 + M1)), xm), 0) + n_pl
             neu_annahme.append((v1 + preis, L1, M1, fr1))
         if _SPUR_YA:

@@ -78,6 +78,15 @@ def test_wahlkampf():
         s.fin["Likud"]["gesperrt"] = True; nein(p, "werbung_buchen", "konto_gesperrt", art="flyer")
     with stand("start") as (p, s):
         s.fin["Likud"]["konto"] = 0.0; s.fin["Likud"]["schuld"] = 1e12; nein(p, "werbung_buchen", "kein_geld", art="flyer")
+def test_wahlkampf_beim_buchen_bezahlt():
+    """489 Eine Buchung kostet sofort alles, auch die Agentur, danach nichts mehr. Fehlt Geld, sperrt sie und nennt den Betrag."""
+    with stand("start") as (p, s):
+        d = WK.liste_von(s, "Likud"); f = s.fin["Likud"]; f["konto"] = 5e7; f["schuld"] = 0.0
+        for name, par in (("werbung_buchen", dict(art="plakat", ziel="Haifa", wochen=3)), ("werbung_buchen", dict(art="gross", ziel="Haifa", wochen=2, anzahl=2)), ("agentur_buchen", dict(stufe=1))):
+            k = f["konto"]; pr = p.pruefen(name, **par)["preis"]; ja(p, name, **par); assert abs(k - f["konto"] - pr) < 1, name
+        assert all(b["bezahlt"] for b in s.buchungen) and d["agentur_bezahlt"]; g = WK.faellig(s, "Likud", "knesset"); assert g and sum(x[3] for x in g) == 0
+        f["konto"] = 1000.0; x = p.pruefen("werbung_buchen", art="plakat", wochen=2); assert not x["ok"] and x["grund"] == "kein_geld" and abs(x["folgen"]["fehlt"] - (x["preis"] - 1000)) < 1
+        s.buchungen = [dict(b, bezahlt=False) for b in s.buchungen]; f["konto"] = 5e7; assert sum(x[3] for x in WK.faellig(s, "Likud", "knesset")) > 0   # ältere Spielstände zahlen je Woche weiter
 
 # ---- Eigene Partei ----
 def test_gebaeude():
@@ -262,12 +271,116 @@ def test_mitglied_preis_als_verhandler():
     else: assert any(x.endswith("Nein von Hatnua") for x in m) and "Hatnua" in V.MITGLIEDER["ZU"], m[-5:]
     _S.clear()
 
-def test_rat_drei_parteien():
-    """464 Kommunal bis zu 3 Parteien, die beiden Partner müssen auch zueinander passen."""
+def test_kommunal_listen_verhandlung():
+    """484 Kommunal dieselbe Verhandlung wie vor der Knessetwahl, ohne Grenze für die Zahl der Parteien, und Block 3 rechnet danach wieder mit
+    dem Stand für das ganze Land. 487 Unterstützung und Vizeposten, 490 Nachricht je Ort."""
+    import random
+    from kern import kommunal as KM, listen as LI
     from kern.aktionen import stadt as ST
-    fr = {"daten": {"orte": [{"stadt": "Haifa", "partner": ["A", "B", "C"], "dazu": {"A": ["B"], "B": ["A"], "C": []}, "kandidaten": []}]}}
-    g = lambda *m: ST._p_listen(None, fr, "festlegen", {"orte": {"Haifa": {"antreten": True, "liste_mit": list(m)}}})
-    assert g("A") is None and g("A", "B") is None and g("A", "C") == "partner_ungueltig" and g("A", "B", "C") == "partner_ungueltig"
+    B = LI._B
+    fr = {"daten": {"orte": [{"stadt": "Haifa", "moeglich": [{"liste": ["A", "B", "C"]}], "angebote": [{"id": "D"}]}]}}
+    g = lambda *x: ST._p_listen(None, fr, "schicken", {"orte": {"Haifa": list(x)}})
+    assert g({"tun": "anbieten", "ziel": "A+B+C", "form": "ohne_fraktion"}, {"tun": "annehmen", "angebot": "D"}) is None
+    assert g({"tun": "anbieten", "ziel": "A"}) == "ziel_unbekannt" and g({"tun": "annehmen", "angebot": "A"}) == "angebot_unbekannt" and g({"tun": "gegenangebot", "angebot": "D"}) == "forderung_fehlt"
+    with stand() as (p, s):
+        ich = next(iter(SP.alle())); vor = (dict(B.V), dict(B.BW), dict(B.LAGER), B.HUERDE, B.PLATZ_W, B.KOMMUNAL, B.STRATEGISCH); regs = ["Haifa", "Restregion Haifa"]; gesehen = []
+        def antwort(p_, art, schirm, daten, antworten):
+            gesehen.append((art, daten))
+            if art == "kommunal_listen":
+                w = {o["stadt"]: [{"tun": "anbieten", "ziel": "+".join(x["liste"]), "form": "ohne_fraktion"} for x in o["moeglich"] if x["farbe"]["ohne_fraktion"] in ("gruen", "gelb")] for o in daten["orte"]}
+                return "weiter", {"orte": w}
+            if art == "kommunal_antreten":
+                w = {}
+                for o in daten["orte"]:
+                    w[o["stadt"]] = {"antreten": True}
+                    if o["andere"] and not o["abgelehnt"]: w[o["stadt"]] = {"antreten": True, "stuetzt": o["andere"][0]["partei"], "vize": True}
+                assert ST._p_antreten(s, {"daten": daten}, "festlegen", {"orte": w}) is None; return "festlegen", {"orte": w}
+            if art == "liste_nachbessern": return "lassen", {}
+            raise AssertionError(art)
+        alt = SP.frage_jetzt; SP.frage_jetzt = antwort
+        try: KM.ereignis_orte(s, regs, random.Random(3))
+        finally: SP.frage_jetzt = alt
+        assert vor == (dict(B.V), dict(B.BW), dict(B.LAGER), B.HUERDE, B.PLATZ_W, B.KOMMUNAL, B.STRATEGISCH)
+        assert [a for a, _ in gesehen].count("kommunal_listen") >= 3 and gesehen[-1][0] == "kommunal_antreten"
+        for r in regs:
+            da, ls = s.kommunal_plan[r]; assert ich in da and all(not B.konflikt(l) for l in ls if len(l) > 1), ls
+            assert sorted(x for l in ls for x in l) == sorted(da)   # niemand auf zwei Listen, jeder Antretende auf einer
+        assert any(x[1].startswith("Listen Haifa: ") for x in s.chronik)
+        bm = s.kommunal_bm["Haifa"]; assert bm["kandidaten"] and all(q in da or q is None for q in bm["hilfe"].values() for da in [s.kommunal_plan["Haifa"][0]])
+
+def test_vizeposten_zugesagt():
+    """487 Hat der Bürgermeister den Vizeposten zugesagt, bekommt ihn der Partner in jeder Koalition mit ihm."""
+    with stand() as (p, s):
+        rat = KOM.Rat("Haifa", {"Likud": 10, "Kulanu": 6, "Awoda": 5, "Shas": 2}, [], "Likud", True)
+        assert rat.angebote(("Likud", "Kulanu", "Shas")) == [None]
+        rat.vize = "Shas"; assert rat.angebote(("Likud", "Kulanu", "Shas")) == ["Shas"] and rat.angebote(("Likud", "Kulanu")) == [None]
+
+def test_versteigerung_alle_passen():
+    """483 Aus zwei Bietern und einem Partner wird nur eine Liste, wenn jede Partei zu jeder anderen passt."""
+    B = sys.modules["block3"]; alt = B.konflikt; B.konflikt = lambda L: set(L) == {"Yesh Atid", "Zehut"}   # über die Partei von Gantz passten sie zusammen
+    try: assert not B.passen(("Yesh Atid", "Zehut", "Partei Gantz")) and B.passen(("Yesh Atid", "Partei Gantz", "Hatnua"))
+    finally: B.konflikt = alt
+
+def test_versteigerung_nachbessern():
+    """485 Bieten zwei Listen um denselben Partner, wird der Spieler gefragt, bevor der Partner entscheidet. Was der andere bietet, erfährt er nicht."""
+    from kern.aktionen import listen as AL
+    from kern import listenereignis as LE
+    B = sys.modules["block3"]
+    with stand() as (p, s):
+        ich = next(iter(SP.alle())); V = {q: v for q, v in LE.partei_anteile(s).items() if v >= 0.3 or SP.ist(q)}; LE.einstellen(s, V); m = AL.Mensch(s); M = [next(q for q in V if q != ich)]; gefragt = []
+        alt = SP.frage_jetzt; SP.frage_jetzt = lambda p_, art, b_, d, a: (gefragt.append((art, d)), ("nachbessern", {"platz": 2}))[1]; argv = sys.argv; sys.argv = ["block3.py", "1"] + AL.LI.REGELN
+        try: plus = m.nachbessern([ich], M, True, 0)
+        finally: SP.frage_jetzt = alt; sys.argv = argv
+        assert abs(plus - 10 * B.tg(M[0], 1)) < 1e-9 and gefragt[0][0] == "liste_nachbessern" and "gebot" not in gefragt[0][1] and B.PLATZ_EXTRA[(tuple(sorted([ich] + M)), M[0])] == 2
+        # überboten, der Spieler erfährt von wem und welche Liste daraus wurde (486)
+        x = next(q for q in V if q not in M and q != ich); m.zug = {tuple(sorted([ich] + M)): ich}; m._beginn([[ich], [x] + M]); assert m.weg_[ich] == [{"partner": M, "von": [x], "liste": [x] + M}]
+        m.fertig([[ich], [x] + M], {}); assert any("überbietet " + ich in y[1] for y in s.chronik)
+
+def test_sitze_der_listenpartner():
+    """480 Umfrage und Wahl teilen die Sitze einer Liste nach demselben Schlüssel, auch bei Parteien, die noch keine Sitze haben."""
+    from kern import listenereignis as LE
+    with stand() as (p, s):
+        ps = ["Kulanu", "Partei Neu"]; s.listen_schluessel = {"Kulanu+Partei Neu": {"Kulanu": 0.2, "Partei Neu": 0.8}}; s.listen_platz = {}
+        assert LE.sitze_in_liste(s, ps, 20) == {"Kulanu": 4, "Partei Neu": 16}
+        s.listen_platz = {(("Kulanu", "Partei Neu"), "Kulanu"): 1}; assert LE.sitze_in_liste(s, ps, 20) == {"Kulanu": 5, "Partei Neu": 15}
+        s.listen_schluessel = {}; s.listen_staerke = {}; assert LE.sitze_in_liste(s, ps, 20) is None
+
+def test_unpassend_mit_namen():
+    """481 Wer nicht passt, steht immer mit Namen da, auch bei einem Rabbiner ohne Rat."""
+    from kern.aktionen import listen as AL
+    B = AL.B; alt = set(B.RAT_STRENG), set(B.RAT_FUEHRUNG), B.RABBINER_LISTE
+    try:
+        B.RAT_STRENG.clear(); B.RAT_STRENG.add("Shas"); B.RAT_FUEHRUNG.clear(); B.RAT_FUEHRUNG.update({"Shas", "Yachad"}); B.RABBINER_LISTE = True
+        assert AL.unpassend(["Otzma", "Yachad"]) == {"art": "rat", "a": "Yachad", "b": "Otzma"}
+    finally: B.RAT_STRENG.clear(); B.RAT_STRENG.update(alt[0]); B.RAT_FUEHRUNG.clear(); B.RAT_FUEHRUNG.update(alt[1]); B.RABBINER_LISTE = alt[2]
+
+def test_pr_aktion_gemeldet():
+    """482 PR-Aktionen der eigenen Partei stehen immer in den Nachrichten, mit der Bekanntheit vorher und nachher."""
+    from kern import personen as PE
+    class R:
+        def random(self): return 0.0
+    with stand() as (p, s):
+        ich = next(iter(SP.alle())); q = next(x for x in PO.aktive(s, ich) if not x.get("chef")); q["typ"] = "Volkstribun"; q["bek"] = 10; n = len(s.chronik); PE.pr_aktionen(s, R())
+        assert any(x[1].startswith(f"PR-Aktion von {q['name']}, Bekanntheit 10 auf 1") for x in s.chronik[n:])
+
+def test_mitglieder_bei_erweiterung():
+    """488 Erweiterung und Nachverhandlung, der Preis der kleineren Partei wie bei der Regierungsbildung (472)."""
+    with stand() as (p, s):
+        koal = tuple(s.regierung["koalition"]); f = next(x for x in V.F if x not in koal and V.SITZE.get(x) and not SP.fuehrt(x)); q = "Nebenpartei"; c = koal + (f,)
+        alt = V._mitglieder, V._mitglied_wert, V.mitglied_sitze, V.als_mitglied, V.prioritaeten; h0 = {r: koal[0] for r in ("Justiz", "Bildung")}; pr = V.PRIO[f][0]
+        @contextlib.contextmanager
+        def als(f_, p_): yield
+        V._mitglieder = lambda g: [q] if g == f else []; V.als_mitglied = als; V.prioritaeten = lambda x: [pr]
+        V._mitglied_wert = lambda f_, p_, k_, c_, T, h, g: -30 + (20 if g == (f, pr) else 0) + 15 * sum(1 for x in h.values() if x == f)
+        try:
+            V.mitglied_sitze = lambda x: 1; ges = sum(KO.sitze_f(s).get(x, 0) for x in c)
+            h, g, verl, bez, weg, an = KO.eintritt_mitglieder(s, c, (f,), h0, None, ["Justiz", "Bildung"], lambda h, g: True, None)
+            assert g == (f, pr) and sum(x == f for x in h.values()) == 1 and bez[0][:2] == (f, q) and not weg and an is None
+            V.mitglied_sitze = lambda x: ges - 61   # ohne sie reicht es genau
+            assert KO.eintritt_mitglieder(s, c, (f,), h0, None, ["Justiz"], lambda h, g: False, None)[4:] == ([(f, q)], None)
+            V.mitglied_sitze = lambda x: ges - 60; assert KO.eintritt_mitglieder(s, c, (f,), h0, None, ["Justiz"], lambda h, g: False, None)[5] == q
+            assert KO.eintritt_mitglieder(s, c, (f,), h0, None, ["Justiz", "Bildung"], lambda h, g: True, None, lambda *x: False)[5] == q   # ein Spieler lehnt den Preis ab
+        finally: V._mitglieder, V._mitglied_wert, V.mitglied_sitze, V.als_mitglied, V.prioritaeten = alt
 
 def test_kommunal_grenze_ueberall():
     """467 Ein Spieler kann in jeder Stadt antreten und werben, auch ohne Sitz und unter 1 %. Ohne Spieler kommt kein Eintrag dazu."""

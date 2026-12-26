@@ -6,7 +6,6 @@ ARTEN = ("flyer", "plakat", "internet", "gross")
 def _stadt(s, p, ort): return (getattr(s, "wk_kommunal", None) or {}).get((ort, p))
 def _knesset(s, p): return WK.liste_von(s, p)
 def _rest(s, tag): return max(1, (tag - s.datum).days // 7 + 1)
-def _geld(s, ps): return sum(max(0.0, s.fin[q]["konto"]) + max(0.0, FI.kreditrahmen(s, q) - s.fin[q]["schuld"]) for q in ps if q in s.fin)
 
 def _frist(s, p, wahl, ort=None):
     """(Eintrag, Wahltag, Parteien) des laufenden Wahlkampfs oder ein Kürzel, warum es keinen gibt."""
@@ -43,13 +42,13 @@ def _buchen(s, p, art, wahl="knesset", ziel=None, wochen=1, anzahl=1):
     if not isinstance(anzahl, int) or not 1 <= anzahl <= 20: return "anzahl_ungueltig"
     if any(s.fin[q].get("gesperrt") for q in ps): return "konto_gesperrt"
     b = WK.buchung_bauen(s, p, wahl, art, ziel, wochen, anzahl); frei = [(e["budget"], t) for e, t in _teile(s, p, wahl, art, ziel, d, ps)]
-    erst = b["je_woche"] or (b["termine"][0][2] if b["termine"] else 0.0); geld = _geld(s, ps); g = None
+    fehlt = WK.fehlbetrag(s, p, ps, b["preis"]); g = None   # 489 bezahlt wird beim Buchen ganz
     if any(b["preis"] * t > f + 1e-6 for f, t in frei): g = "ausgabengrenze"
-    elif erst > geld: g = "kein_geld"
-    u = getattr(s, "umfrage_partei_sitze", None) or {}; sz = FI.partei_sitze(s); gw = {q: u.get(q, sz.get(q, 0)) for q in ps}; t = sum(gw.values())
-    return {"grund": g, "preis": b["preis"], "farbe": None if g else ("gelb" if b["preis"] > geld else "gruen"),
+    elif fehlt > 1: g = "kein_geld"
+    gw = WK.anteile_zahler(s, ps)
+    return {"grund": g, "preis": b["preis"], "farbe": None if g else "gruen",
             "folgen": {"je_woche": b["je_woche"], "frei": max(0.0, min(f / t_ for f, t_ in frei)), "termine": [[x[0], x[1]] for x in b["termine"]],
-                       "zahlen": {q: b["preis"] * (gw[q] / t if t > 0 else 1 / len(ps)) for q in ps}}}
+                       "zahlen": {q: b["preis"] * gw[q] for q in ps}, "fehlt": fehlt}}
 def _felder(s, p):
     tage = []
     if getattr(s, "wk", None): tage.append(s.wk["wahltag"])
@@ -66,6 +65,7 @@ def _moeglich(s, p):
 def buchen(s, p, art, wahl="knesset", ziel=None, wochen=1, anzahl=1):
     d, tag, ps = _frist(s, p, wahl, ziel); b = WK.buchung_bauen(s, p, wahl, art, ziel, wochen, anzahl)
     for e, t in _teile(s, p, wahl, art, ziel, d, ps): e["budget"] -= b["preis"] * t
+    WK._bezahlen(s, ps, b["preis"]); b["bezahlt"] = True   # 489, Buchungen aus älteren Spielständen zahlen weiter je Woche
     s.__dict__.setdefault("buchungen", []).append(b); return {"bis": b["bis"], "termine": [[x[0], x[1]] for x in b["termine"]]}
 
 def _agentur(s, p, stufe, wahl="knesset", stadt=None):
@@ -77,10 +77,12 @@ def _agentur(s, p, stufe, wahl="knesset", stadt=None):
     if d["agentur"] != WK.AGENTUR[0][0]: g = "schon_gebucht"
     elif any(s.fin[q].get("gesperrt") for q in ps): g = "konto_gesperrt"
     elif ges > d["budget"]: g = "ausgabengrenze"
-    elif kost > _geld(s, ps): g = "kein_geld"
-    return {"grund": g, "preis": ges, "folgen": {"je_woche": kost, "faktor": WK.AGENTUR[stufe][0], "frei": max(0.0, d["budget"])}}
+    fehlt = WK.fehlbetrag(s, p, ps, ges)
+    if g is None and fehlt > 1: g = "kein_geld"
+    return {"grund": g, "preis": ges, "folgen": {"je_woche": kost, "faktor": WK.AGENTUR[stufe][0], "frei": max(0.0, d["budget"]), "fehlt": fehlt}}
 @aktion("agentur_buchen", "Wahlkampf", _agentur, lambda s, p: {"stufe": {"art": "zahl", "min": 1, "max": len(WK.AGENTUR) - 1}, "wahl": {"art": "wahl", "werte": ["knesset", "kommunal"]},
         "stadt": {"art": "wahl", "werte": [r for (r, q) in (getattr(s, "wk_kommunal", None) or {}) if q == p]}}, _moeglich)
 def agentur(s, p, stufe, wahl="knesset", stadt=None):
     d, tag, ps = _frist(s, p, wahl, stadt); kost = WK.AGENTUR[stufe][1] * (d["anteil"] if wahl == "kommunal" else 1.0)
     d["agentur"] = WK.AGENTUR[stufe][0]; d["agentur_kosten"] = kost; d["agentur_ab"] = s.datum; d["budget"] -= kost * _rest(s, tag)
+    WK._bezahlen(s, ps, kost * _rest(s, tag)); d["agentur_bezahlt"] = True   # 489

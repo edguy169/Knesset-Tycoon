@@ -258,6 +258,7 @@ def pr_aktionen(s, rnd):
         # in den gemischten Städten im Mai 2021 erst recht. Gegen die Entscheidung O2 (Marzel ohne Sitz nicht über 30), deshalb Frage
         if _BUEHNE and p["pos"].get("S", 0) >= 80 and (getattr(s, "unruhen", None) or (getattr(s, "lage", None) and sum(s.lage.values()) / len(s.lage) >= 50)):
             og_ = max(og_, 60)
+        bek_ = p["bek"]
         if p["bek"] < og_: p["bek"] = min(og_, p["bek"] + (2 if p["bek"] >= 60 else 3))
         import os
         aus = os.environ.get("KT_AUS", "")
@@ -280,6 +281,9 @@ def pr_aktionen(s, rnd):
             # v337 (66, Vorschlag) höchstens ein Thema aus PR-Aktionen zugleich
             if best and "pr_thema" not in aus and not any(t[1] == "PR" for t in s.themen): themen.setze_thema(s, best, "PR", 4)
             s.melde(f"PR-Aktion von {p['name']}")
+        from . import spieler as _SPp
+        if _SPp.ist(p.get("partei")):   # 482 die eigene Partei immer, mit der Wirkung (Doc PR-Aktionen unter Bekanntheit 60)
+            if p["bek"] < 60: s.melde(f"PR-Aktion von {p['name']}, Bekanntheit {bek_:.0f} auf {p['bek']:.0f}" + (f", mehr geht auf seinem Posten nicht" if p["bek"] >= og_ else ""))
         if MINISTER(p) and (gew_ax := max(W.M.D["gewichte"][p["milieu"]], key=W.M.D["gewichte"][p["milieu"]].get)) in ("N", "S"):
             from . import rotelinien
             st = rotelinien._staerke(s, 1)

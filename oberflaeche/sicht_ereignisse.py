@@ -200,6 +200,19 @@ def kommunal_ergebnis(b):
     return out
 def rat(b, r):
     x = {k: v for k, v in (b.s.raete.get(r) or {}).items() if v}; return {"region": r, "sitze": sorted(x.items(), key=lambda y: -y[1]), "groesse": sum(x.values()), "koalition": rats_parteien(b.s, r), "stadt": r in KM.STAEDTE, "vize": next(({"name": q["name"], "partei": q.get("partei")} for q in b.s.politiker if q.get("heimat") == r and q.get("amt") in ("Vize-Bürgermeister", "Vorsitz Regionalrat") and q["status"] == "aktiv"), None)}
+def kommunal_eigen(b):
+    """491 Eigenes Ergebnis je Ort, der letzte Wahltag zuerst. Wer zugelegt hat, zählt nach Sitzen gegen die Wahl davor."""
+    s = b.s; ich = b.ich; aus = []
+    if not ich: return []
+    for r, e in (getattr(s, "kommunal_ergebnis", None) or {}).items():
+        l = next((l for l in e["listen"] if ich in l[0]), None); alt = e.get("alt"); bm = s.buergermeister.get(r) or {}; st = (getattr(s, "stichwahl", None) or {}).get(r)
+        va = next((x for x in alt["listen"] if ich in x[0]), None) if alt else None; jetzt, vor = e["sitze"].get(ich, 0), e["vorher"].get(ich, 0)
+        if l is None and not vor: continue
+        plus = sorted(((q, n - e["vorher"].get(q, 0)) for q, n in e["sitze"].items() if q != ich and n > e["vorher"].get(q, 0)), key=lambda x: -x[1])[:3]
+        aus.append({"region": r, "stadt": r in KM.STAEDTE, "datum": iso(e["datum"]), "angetreten": l is not None, "partner": [q for q in l[0] if q != ich] if l else [], "form": l[3] if l else None, "anteil": round(100 * l[1], 1) if l else None, "eigen": round(100 * e["anteil"].get(ich, 0), 1),
+                    "noetig": round(100 * e["noetig"][ich], 1) if ich in e["noetig"] else None, "sitze_liste": l[2] if l else 0, "sitze": jetzt, "vorher": vor, "groesse": e["groesse"], "alt": round(100 * alt["anteil"].get(ich, 0), 1) if alt else None, "alt_partner": [q for q in va[0] if q != ich] if va else [],
+                    "plus": [list(x) for x in plus] if jetzt < vor else [], "bm": bm.get("name") if not st else None, "bm_partei": bm.get("partei") if not st else None, "stichwahl": iso(st["tag"]) if st else None})
+    return sorted(aus, key=lambda x: x["datum"], reverse=True)
 @sicht("Kommunalwahl", "KommunalArcade")
 def kommunalwahl(b, p):
     s = b.s; arc = any(r not in KM.STAEDTE for r in s.raete); soll = "KommunalArcade" if arc else "Kommunalwahl"
@@ -210,7 +223,7 @@ def kommunalwahl(b, p):
     for r in s.raete:
         bm = s.buergermeister.get(r) or {}; st = sw.get(r); z.append({"region": r, "stadt": r in KM.STAEDTE, "bm": bm.get("name") if not st else None, "partei": bm.get("partei") if not st else None, "stichwahl": iso(st["tag"]) if st else None, "paar": list(st["paar"]) if st else None, "prozent": (e.get(r) or {}).get("prozent"), "ich": r == reg})
     t = [x for x in termine(b) if x["ziel"] == "Kommunalwahl"]
-    return {"zeilen": z, "rat": rat(b, reg), "bm": (s.buergermeister.get(reg) or {}).get("name"), "datum": max((x["datum"] for x in e.values()), default=None), "termin": t[0] if t else None, "frage": frage(b, "Kommunalwahl", "KommunalArcade", "Stadtrat"), "arcade": arc}
+    return {"eigen": kommunal_eigen(b), "zeilen": z, "rat": rat(b, reg), "bm": (s.buergermeister.get(reg) or {}).get("name"), "datum": max((x["datum"] for x in e.values()), default=None), "termin": t[0] if t else None, "frage": frage(b, "Kommunalwahl", "KommunalArcade", "Stadtrat"), "arcade": arc}
 @sicht("Stadtrat")
 def stadtrat(b, p):
     s = b.s; fr = frage(b, "Stadtrat", "Kommunalwahl"); reg = p.get("region") or ((fr or {}).get("daten") or {}).get("stadt") or "Haifa"; x = rat(b, reg); bm = s.buergermeister.get(reg) or {}
@@ -221,7 +234,7 @@ def kommunal_listen(b, p):
     for r in s.raete:
         x = s.raete[r]; bm = s.buergermeister.get(r) or {}; ls = (pl[r][1] if r in pl else (getattr(s, "kommunal_listen", None) or {}).get(r)) or []; bu = next((l for l in ls if ich in l and len(l) > 1), None)
         lok = [q["name"] for q in PO.aktive(s, ich) if q.get("heimat") == r and not q.get("chef") and (not q.get("amt") or q.get("amt") == "Bürgermeister") and (q["bek"] <= 50 or bm.get("name") == q["name"])]
-        z.append({"region": r, "fest": r in pl, "stand": "buendnis" if bu else "antreten" if r not in pl or ich in pl[r][0] else "verzichten", "partner": [q for q in bu or [] if q != ich], "kandidat": bm.get("name") if bm.get("partei") == ich else lok[0] if lok else None, "leute": lok, "sitze": x.get(ich, 0), "groesse": sum(x.values()), "bm": bm.get("name"), "bm_partei": bm.get("partei")})
+        z.append({"verlauf": [y for y in (getattr(s, "kommunal_verlauf", None) or {}).get((ich, r)) or [] if y["ergebnis"] != "angenommen"] if r in pl else [], "form": (getattr(s, "kommunal_form", None) or {}).get(r, {}).get(tuple(sorted(bu))) if bu else None, "stuetzt": (((getattr(s, "kommunal_bm", None) or {}).get(r) or {}).get("hilfe") or {}).get(ich) if r in pl else None, "region": r, "fest": r in pl, "stand": "buendnis" if bu else "antreten" if r not in pl or ich in pl[r][0] else "verzichten", "partner": [q for q in bu or [] if q != ich], "kandidat": bm.get("name") if bm.get("partei") == ich else lok[0] if lok else None, "leute": lok, "sitze": x.get(ich, 0), "groesse": sum(x.values()), "bm": bm.get("name"), "bm_partei": bm.get("partei")})
     t = next((x for x in termine(b) if x["ziel"] == "KommunalListen"), None)
     z.sort(key=lambda x: 0 if x["region"] in pl else 1)
     return {"ich": ich, "zeilen": z, "termin": t, "fest": bool(pl), "frage": frage(b, "KommunalListen")}

@@ -113,6 +113,19 @@ def listen_abgleichen(s, listen):
         neu_w[L] = Wd
     wk["listen"] = neu_l; wk["w"] = neu_w
 
+def anteile_zahler(s, ps):
+    """Anteil jeder Partei an den Kosten der Liste, wie in _bezahlen."""
+    u = getattr(s, "umfrage_partei_sitze", {}) or {}; sitze = FI.partei_sitze(s); gew = {p: u.get(p, sitze.get(p, 0)) for p in ps}
+    if sum(gew.values()) <= 0: gew = {p: 1.0 for p in ps}
+    t = sum(gew.values()); return {p: gew[p] / t for p in ps}
+def fehlbetrag(s, p, ps, betrag):
+    """489 Was dem Spieler zum Buchen fehlt. Bezahlt wird sofort, jeder Partner seinen Anteil, notfalls auf Kredit, was er nicht hat, zahlt p mit.
+    Die eigene Partei nimmt dafür keinen Kredit von allein auf."""
+    meins = betrag
+    for q, a in anteile_zahler(s, ps).items():
+        if q == p: continue
+        f = FI._konto(q, s); meins -= min(betrag * a, max(0.0, f["konto"]) + max(0.0, FI.kreditrahmen(s, q) - f["schuld"]))
+    return max(0.0, meins - max(0.0, FI._konto(p, s)["konto"]))
 def _bezahlen(s, ps, betrag):
     """v338 (Lücke 85) Die Partner zahlen nach ihrem Anteil an den sicheren Plätzen der Liste, angenähert über ihre Sitze in der
     letzten Umfrage nach Listenschlüssel (Stimmenanteil). Fehlt Geld, Kredit nach den normalen Regeln, den Rest zahlt, wer plant (ps[0])."""
@@ -144,7 +157,7 @@ def _woche(s, wk):
     for L, d in wk["listen"].items():
         ps = d["ps"]; ziele = list(d["ziele"])
         if d.get("spieler"):   # geplant hat der Spieler, die Ausführung ist dieselbe
-            if d["agentur_kosten"]: _bezahlen(s, ps, d["agentur_kosten"])
+            if d["agentur_kosten"] and not d.get("agentur_bezahlt"): _bezahlen(s, ps, d["agentur_kosten"])
             _ausfuehren(s, wk, L, d, faellig(s, d["spieler"], "knesset"), FI.werbe_mult(s, ps[0], d["agentur"], ps), getattr(s, "wk_kommunal", None) or {})
             continue
         if not ziele: continue
@@ -253,9 +266,10 @@ def _liste_spieler(s, ps, g, wochen=None):
     if wochen is not None:
         alt = next((d for d in (s.wk or {}).get("listen", {}).values() if d.get("spieler") in ps), None)
         if alt: mult, kost = alt["agentur"], alt["agentur_kosten"]
-        g -= kost * wochen + sum(offen(b, s.datum) for b in getattr(s, "buchungen", []) if b["partei"] in ps and b["wahl"] == "knesset")
+        fertig = bool(alt and alt.get("agentur_bezahlt"))   # 489 was beim Buchen bezahlt ist, steht schon unter den Ausgaben
+        g -= (0.0 if fertig else kost * wochen) + sum(offen(b, s.datum) for b in getattr(s, "buchungen", []) if b["partei"] in ps and b["wahl"] == "knesset" and not b.get("bezahlt"))
     else: s.buchungen = [b for b in getattr(s, "buchungen", []) if b["wahl"] != "knesset" or b["partei"] not in ps]
-    return dict(ps=list(ps), budget=max(0.0, g), agentur=mult, agentur_kosten=kost, kopf=ps[0], ziele=_ziele(ps), zug={}, spieler=p)
+    return dict(ps=list(ps), budget=max(0.0, g), agentur=mult, agentur_kosten=kost, kopf=ps[0], ziele=_ziele(ps), zug={}, spieler=p, **({"agentur_bezahlt": True, "agentur_ab": alt.get("agentur_ab")} if wochen is not None and alt and alt.get("agentur_bezahlt") else {}))
 
 def liste_von(s, p):
     """Eintrag im laufenden Wahlkampf der Liste, auf der die Partei steht, sonst None."""
@@ -298,9 +312,10 @@ def faellig(s, p, wahl, ort=None):
         elif b["art"] == "internet":
             ms = W.MIL if b["ziel"] is None else [b["ziel"]]; lauf = [("internet", m, preis_woche(s, "internet", m)) for m in ms]
         else: lauf = [(b["art"], b["ziel"], b["je_woche"])]
+        if b.get("bezahlt"): lauf = [(a_, z_, 0.0) for a_, z_, _ in lauf]   # 489 beim Buchen ganz bezahlt
         kosten = sum(x[2] for x in lauf)
         if not lauf: continue
-        if kosten > geld or any(FI._konto(q, s).get("gesperrt") for q in ps):
+        if not b.get("bezahlt") and (kosten > geld or any(FI._konto(q, s).get("gesperrt") for q in ps)):
             s.melde(f"{p} kann {b['art']} diese Woche nicht bezahlen, die Aktion fällt aus"); b.setdefault("aus", []).append(s.datum); continue
         geld -= kosten
         for art, z, x in lauf:

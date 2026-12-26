@@ -14,7 +14,7 @@ def _gw(y): return 3 if B.CH[y]["typ"] == "Egoist" else B.tg(y, 1)
 def zugestaendnis(neu, x, geber, art, fr, n=1):
     """Was ein Zugeständnis x bringt und den Geber kostet, dieselben Werte wie beim Gegenangebot in block3.ereignis."""
     V = B.V; ch = B.chance_reg(neu) if B.BLOCKCHANCE else B.pregier(neu)
-    if art == "platz": return 5 * B.tg(x, 1) * n, 5 * B.tg(geber, 1) * n
+    if art == "platz": return B.PLATZ_W * B.tg(x, 1) * n, B.PLATZ_W * B.tg(geber, 1) * n
     if art == "rot_mp": return 20 * ch * _gw(x), 20 * ch * _gw(geber)
     rot = 20 * (1 - B.pfall(V[geber], geber)) * _gw(geber)
     if art == "spitze":
@@ -29,7 +29,7 @@ def unpassend(L):
     """462 Warum diese Parteien nie auf eine Liste gehen (block3.konflikt), für die Anzeige. None, wenn nichts dagegen spricht."""
     if not B.konflikt(L): return None
     if B.rat_konflikt(L):
-        st = next((p for p in L if p in B.RAT_STRENG), None)
+        st = next((p for p in L if p in B.RAT_STRENG), None) or next((p for p in L if p in B.RAT_FUEHRUNG), None)   # 481 auch ein Rabbiner ohne Rat bindet
         return {"art": "rat", "a": st, "b": next((q for q in L if q not in B.RAT_FUEHRUNG and q not in B.RAT_STRENG), None)}
     P = B.POS
     for p, q in itertools.combinations(L, 2):
@@ -39,7 +39,7 @@ def unpassend(L):
     return None
 
 class Mensch:
-    def __init__(self, s): self.s = s; self.stand = {}; self.zug = {}; self.kette = {}
+    def __init__(self, s): self.s = s; self.stand = {}; self.zug = {}; self.kette = {}; self.weg_ = {}
     def ist(self, p): return SP.ist(p)
 
     # ---- Liste der letzten Wahl ----
@@ -60,43 +60,43 @@ class Mensch:
         for fr, name in ((True, FORMEN[0]), (False, FORMEN[1])):
             w = self._werte(L + M, fr); out[name] = SP.farbe_summe(min(w.values()) if w else 5.0)
         return out
-    def runde(self, runde, listen, an_mich, hv, versucht):
-        annahme = []; vergeben = set()
-        for k, p in self.zug.items(): self.stand[p] = {"partner": [x for x in k if x != p], "ergebnis": "ueberboten"}   # ein anderer hat mehr geboten
+    def _beginn(self, listen):
+        """Eine neue Runde beginnt. Was aus den eigenen Angeboten der letzten wurde, steht danach in stand."""
+        for k, p in self.zug.items(): self.ueberboten(p, [x for x in k if not any(x in L and p in L for L in listen)], listen)   # ein anderer hat mehr geboten
         self.zug.clear(); self.kette.clear()
-        for p in sorted((p for p in SP.alle() if any(p in L for L in listen)), key=SP.nummer):
-            L = next(L for L in listen if p in L)
-            if id(L) in vergeben: continue
-            ange = [a for a in an_mich if a[1] is L and id(a[0]) not in vergeben]
-            erst = None   # 462 seine neue Liste dieser Runde. Nach einer Zusage lädt er weitere Partner ein, gefragt wird dann die ganze Liste
+    def ueberboten(self, p, M, listen):
+        """486 Wer den Partner bekommen hat und welche Liste daraus wurde."""
+        L = next((L for L in listen if set(M) <= set(L)), list(M))
+        self.weg_.setdefault(p, []).append({"partner": list(M), "von": [x for x in L if x not in M], "liste": list(L)})
+    def _spieler(self, listen): return sorted((p for p in SP.alle() if any(p in L for L in listen)), key=SP.nummer)
+    def runde(self, runde, listen, an_mich, hv, versucht):
+        self._beginn(listen); annahme = []; vergeben = set()
+        for p in self._spieler(listen):
+            z = Zug(self, p, runde, listen, an_mich, hv, versucht, annahme, vergeben)
+            if z.L is None: continue
             for _ in range(12):   # mehrere Schritte in einer Runde, bis er sie beendet
-                nicht = [{"liste": M, **unpassend(L + M)} for M in listen if not set(M) & set(L) and id(M) not in vergeben and B.konflikt(L + M)]
-                moegl = [{"liste": M, "farbe": self._aussicht(L, M), "bietet_mit": any(a[0] is not L and a[1] is M for a in an_mich)} for M in listen if not set(M) & set(L) and id(M) not in vergeben and not B.konflikt(L + M)]
-                daten = {"runde": runde + 1, "liste": L, "angebote": [{"id": "+".join(a[0]), "liste": a[0], "form": FORMEN[0 if a[2] else 1], "spitze": max(a[0] + L, key=lambda y: B.V[y]),
-                         "sitze_allein": round(self._sitze(L, L, listen)), "sitze_gemeinsam": round(self._sitze(L, a[0] + L, listen))} for a in ange], "moeglich": moegl, "unpassend": nicht, "ergebnis": self.stand.pop(p, None)}
-                a, par = SP.frage_jetzt(p, "listen", "Listen", daten, ["weiter"] + (["annehmen", "gegenangebot", "ablehnen"] if ange else []) + (["anbieten"] if moegl else []))
+                daten = z.lage()
+                a, par = SP.frage_jetzt(p, "listen", "Listen", daten, ["weiter"] + (["annehmen", "gegenangebot", "ablehnen"] if z.ange else []) + (["anbieten"] if daten["moeglich"] else []))
                 if a == "weiter": break
-                if a == "ablehnen": ange = [x for x in ange if "+".join(x[0]) != par["angebot"]]; continue
-                if a in ("annehmen", "gegenangebot"):
-                    x = next(x for x in ange if "+".join(x[0]) == par["angebot"]); La, _, fr, w, kopf, _v = x; neu = tuple(La + L)
-                    if a == "gegenangebot":
-                        r = self._verlangen(p, neu, La, fr, w, par.get("forderung") or {})
-                        if r is None: self.stand[p] = {"partner": La, "ergebnis": "abgelehnt"}; continue
-                        fr = r
-                    if not self._uebrige(p, L, neu, fr): self.stand[p] = {"partner": La, "ergebnis": "eigene_liste_dagegen"}; continue
-                    annahme.append((1e6 - runde, La, L, fr)); vergeben |= {id(L), id(La)}; erst = tuple(sorted(neu)); L = list(neu); ange = []; continue
-                # eigenes Angebot, der Partner antwortet sofort
-                M = next(M for M in listen if "+".join(M) == par["ziel"]); neu = tuple(L + M); fr = par.get("form", FORMEN[0]) == FORMEN[0]
-                if not self._uebrige(p, L, neu, fr): self.stand[p] = {"partner": M, "ergebnis": "eigene_liste_dagegen"}; continue
-                erg, wert = self._antwort(p, L, M, neu, fr, par, hv, runde)
-                konk = [x for x in an_mich if x[1] is M and x[0] is not L]
-                self.stand[p] = {"partner": M, "ergebnis": erg, "konkurrenz": bool(konk)}
-                if erg != "angenommen": continue
-                versucht.add(tuple(sorted(neu))); ange = []
-                if erst: self.kette.setdefault(erst, []).append((M, fr, p))
-                else: erst = tuple(sorted(neu)); annahme.append((wert, L, M, fr)); vergeben.add(id(L)); self.zug[erst] = p
-                L = list(neu)
+                z.tun(a, par)
         return annahme
+    ort = None   # Stadt oder Region bei einer Kommunalwahl
+    def nachbessern(self, L, M, fr, n):
+        """485 Bei einer Versteigerung erfährt der Spieler, dass ein anderer mehr bietet, aber nicht was, und kann nachbessern (Doc Ablauf beim
+        Ereignis Listen, Zeile Spieler). Gibt zurück, was das Zugeständnis dem Partner wert ist."""
+        p = next(x for x in L if SP.ist(x)); neu = tuple(L + M)
+        a, par = SP.frage_jetzt(p, "liste_nachbessern", "Listen" if self.ort is None else "KommunalListen", {"partner": M, "liste": L, "form": FORMEN[0 if fr else 1], "runde": n + 1, "fuehrt": max(neu, key=lambda y: B.V[y]) == p, **self._felder()}, ["nachbessern", "lassen"])
+        if a == "lassen": return 0.0
+        xm = min(M, key=lambda y: B.V[y]); leiter = max(neu, key=lambda y: B.V[y]); plus = 0.0
+        for art in ARTEN:
+            k = int(par.get(art) or 0)
+            if k <= 0 or not self.erlaubt(art): continue
+            geber = leiter if art in ("spitze", "rot_mp", "rot_spitze") else p
+            if geber not in L: continue
+            plus += zugestaendnis(neu, xm, geber, art, fr, k)[0]; self._buchen(neu, xm, geber, art, k)
+        return plus
+    def erlaubt(self, art): return True
+    def _felder(self): return {}
     def _sitze(self, wer, L, listen):
         """Erwartete Sitze der Parteien wer auf der Liste L."""
         st, _ = B.sitze([M for M in listen if not set(M) & set(L)] + [list(L)]); _, eig = B.listenstimmen(list(L)); t = sum(eig.values()) or 1.0
@@ -150,11 +150,59 @@ class Mensch:
         if knapp: return "verlangt_mehr", 0.0
         for art, geber, n in gibt: self._buchen(neu, empf, geber, art, n)
         return "angenommen", min(werte)
+    def melde_weg(self, p, y):
+        if y["von"]: self.s.melde(f"{y['von'][0]} überbietet {p} bei {y['partner'][0]}, Liste {'+'.join(y['liste'])}")
+        else: self.s.melde(f"{y['partner'][0]} geht mit {p} doch auf keine Liste")
     def steht(self, neu):
         """Die Liste steht. Zurück kommen die weiteren Partner, die in dieser Runde schon für die größere Liste zugesagt haben."""
         k = tuple(sorted(neu)); self.zug.pop(k, None); return self.kette.pop(k, [])
-    def weg(self, p, M): self.stand[p] = {"partner": list(M), "ergebnis": "ueberboten"}
-    def fertig(self, listen, form): self.s.listen_verhandelt = {p: next((list(L) for L in listen if p in L), [p]) for p in SP.alle()}
+    def weg(self, p, M): self.zug[tuple(sorted([p] + list(M)))] = p   # steht am Anfang der nächsten Runde als überboten da
+    def fertig(self, listen, form):
+        self._beginn(listen)
+        for p, x in self.weg_.items():
+            for y in x: self.melde_weg(p, y)
+        self.weg_.clear()
+        self.s.listen_verhandelt = {p: next((list(L) for L in listen if p in L), [p]) for p in SP.alle()}
+
+class Zug:
+    """Ein Spieler in einer Runde, für die Knesset und je Stadt für die Kommunalwahlen dieselben Schritte."""
+    def __init__(self, m, p, runde, listen, an_mich, hv, versucht, annahme, vergeben):
+        self.m, self.p, self.runde, self.listen, self.hv, self.versucht, self.annahme, self.vergeben, self.an_mich = m, p, runde, listen, hv, versucht, annahme, vergeben, an_mich
+        L = next(L for L in listen if p in L); self.L = None if id(L) in vergeben else L
+        self.ange = [a for a in an_mich if a[1] is L and id(a[0]) not in vergeben]
+        self.erst = None   # 462 seine neue Liste dieser Runde. Nach einer Zusage lädt er weitere Partner ein, gefragt wird dann die ganze Liste
+    def frei(self): return [M for M in self.listen if not set(M) & set(self.L) and id(M) not in self.vergeben]
+    def lage(self):
+        m, p, L, listen = self.m, self.p, self.L, self.listen; fr = self.frei()
+        nicht = [{"liste": M, **unpassend(L + M)} for M in fr if B.konflikt(L + M)]
+        moegl = [{"liste": M, "farbe": m._aussicht(L, M), "bietet_mit": any(a[0] is not L and a[1] is M for a in self.an_mich)} for M in fr if not B.konflikt(L + M)]
+        return {"runde": self.runde + 1, "liste": L, "angebote": [{"id": "+".join(a[0]), "liste": a[0], "form": FORMEN[0 if a[2] else 1], "spitze": max(a[0] + L, key=lambda y: B.V[y]),
+                "sitze_allein": round(m._sitze(L, L, listen)), "sitze_gemeinsam": round(m._sitze(L, a[0] + L, listen))} for a in self.ange], "moeglich": moegl, "unpassend": nicht, "ergebnis": m.stand.pop(p, None), "ueberboten": m.weg_.pop(p, [])}
+    def tun(self, a, par):
+        """Ein Schritt, annehmen, ablehnen, gegenangebot oder anbieten."""
+        m, p, L = self.m, self.p, self.L
+        if a == "ablehnen": self.ange = [x for x in self.ange if "+".join(x[0]) != par["angebot"]]; return
+        if a in ("annehmen", "gegenangebot"):
+            x = next(x for x in self.ange if "+".join(x[0]) == par["angebot"]); La, _, fr, w, kopf, _v = x; neu = tuple(La + L)
+            if a == "gegenangebot":
+                r = m._verlangen(p, neu, La, fr, w, par.get("forderung") or {})
+                if r is None: m.stand[p] = {"partner": La, "ergebnis": "abgelehnt"}; return
+                fr = r
+            if not m._uebrige(p, L, neu, fr): m.stand[p] = {"partner": La, "ergebnis": "eigene_liste_dagegen"}; return
+            self.annahme.append((1e6 - self.runde, La, L, fr)); self.vergeben |= {id(L), id(La)}; self.erst = tuple(sorted(neu)); self.L = list(neu); self.ange = []
+            if m.ort is not None: m.stand[p] = {"partner": La, "ergebnis": "angenommen"}
+            return
+        # eigenes Angebot, der Partner antwortet sofort
+        M = next(M for M in self.listen if "+".join(M) == par["ziel"]); neu = tuple(L + M); fr = par.get("form", FORMEN[0]) == FORMEN[0]
+        if not m._uebrige(p, L, neu, fr): m.stand[p] = {"partner": M, "ergebnis": "eigene_liste_dagegen"}; return
+        erg, wert = m._antwort(p, L, M, neu, fr, par, self.hv, self.runde)
+        konk = [x for x in self.an_mich if x[1] is M and x[0] is not L]
+        m.stand[p] = {"partner": M, "ergebnis": erg, "konkurrenz": bool(konk)}
+        if erg != "angenommen": return
+        self.versucht.add(tuple(sorted(neu))); self.ange = []
+        if self.erst: m.kette.setdefault(self.erst, []).append((M, fr, p))
+        else: self.erst = tuple(sorted(neu)); self.annahme.append((wert, L, M, fr)); self.vergeben.add(id(L)); m.zug[self.erst] = p
+        self.L = list(neu)
 
 def _p_listen(s, fr, a, par):
     d = fr["daten"]
@@ -167,6 +215,10 @@ def _p_listen(s, fr, a, par):
         if any(not 0 <= int((par.get("forderung") or par).get(k) or 0) <= 20 for k in ARTEN): return "zugestaendnis_ungueltig"
     except (TypeError, ValueError): return "zugestaendnis_ungueltig"
 def _p_alte(s, fr, a, par): return "plaetze_ungueltig" if a == "gegenangebot" and not (isinstance(par.get("plaetze"), int) and 1 <= par["plaetze"] <= 20) else None
+def _p_nachbessern(s, fr, a, par):
+    try: return "forderung_fehlt" if a == "nachbessern" and not any(0 < int(par.get(k) or 0) <= 20 for k in ARTEN) else None
+    except (TypeError, ValueError): return "zugestaendnis_ungueltig"
+PRUEFER["liste_nachbessern"] = _p_nachbessern
 PRUEFER.update(listen=_p_listen, alte_liste=_p_alte)
 
 # ---- Liste vor Spielbeginn (454, Wunsch von Pascal vom 26. Dezember 2026) ----

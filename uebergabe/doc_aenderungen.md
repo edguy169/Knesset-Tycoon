@@ -4945,3 +4945,66 @@ Kein Doc-Text. Die Stadtauswahl der Kampagnenagentur überschrieb beim Buchen ei
 ## 479 Sondierung höchstens einmal je Woche (Fehler, 26. Dezember 2026)
 
 Kein neuer Doc-Text. Ein Spieler wurde in derselben Woche immer wieder nach denselben Koalitionen gefragt, weil die Rechnung zwischen Koalitionen mit Mehrheit und mit Tolerierung wechselt und die anderen Parteien dort verschieden antworten (Spielstand vom 18. November 2019, 11 Sondierungen in einer Woche, eine davon mit 475 Koalitionen). Jetzt gilt seine Antwort weiter. Nach der ersten Sondierung kommt höchstens eine je Woche, und nur für Koalitionen, zu denen alle anderen neu ja sagen und er noch nicht. Neue Koalitionen ohne eigene Antwort folgen aus seinen bisherigen, ja, wenn er mit jeder Partei darin schon in einer anderen regieren wollte. Verbindlich ist erst das Angebot. Fester Test test_sondierung_einmal, verschärft.
+
+## 480 Sitze der Listenpartner in Umfragen (Fehler, 26. Dezember 2026)
+
+Kein neuer Doc-Text. Umfragen teilten die Sitze einer gemeinsamen Liste nach den Sitzen der letzten Wahl, eine neue Partei stand deshalb fast auf 0 (Partei Gantz 1 Sitz in der Umfrage, 21 bei der Wahl). Jetzt gilt derselbe Listenschlüssel wie am Wahltag (listenereignis.sitze_in_liste), auch für Kosten gemeinsamer Listen und den Kreditrahmen. Fester Test test_sitze_der_listenpartner.
+
+## 481 Fragezeichen bei unpassenden Partnern (Fehler, 26. Dezember 2026)
+
+Kein Doc-Text. Bindet nicht der Rat, sondern ein Rabbiner die Partei, fehlte ihr Name. Fester Test test_unpassend_mit_namen.
+
+## 482 PR-Aktionen der eigenen Partei (Pascal, 26. Dezember 2026)
+
+Kein neuer Doc-Text, die Regel stand schon da (PR-Aktionen unter Bekanntheit 60 nur in der Monatsbilanz, außer bei der eigenen Partei). Die Nachricht nennt die Bekanntheit vorher und nachher und ob auf dem Posten mehr geht. Fester Test test_pr_aktion_gemeldet.
+
+## 483 Aus zwei Bietern und einem Partner wird eine Liste (Berichtigung, 26. Dezember 2026)
+
+Ergänzt Ablauf beim Ereignis Listen, Zeile Versteigerung. Eine Liste zu dritt entsteht nur, wenn jede Partei zu jeder anderen passt. Vorher zählte nur die Summe, so kamen Yesh Atid und Zehut über die Partei von Gantz auf eine Liste (Spielstand vom 4. November 2019). Fester Test test_versteigerung_alle_passen.
+
+## 484 Gemeinsame Listen bei Kommunalwahlen (Pascal, 26. Dezember 2026)
+
+Ersetzt in „Gemeinsame Listen kommunal“ die Regel vom 1. Dezember 2026 (unter dem Anderthalbfachen der Hürde, Beziehungswert ab 20, höchstens 3 Parteien) und 464. Vor Ort läuft dieselbe Verhandlung wie vor einer Knessetwahl, für Computer und Spieler, ohne Grenze für die Zahl der Parteien. Drei Runden, Angebot, Ja, Nein oder Gegenangebot, dieselben Auslöser und Summen, mit oder ohne Fraktion. Anders sind nur vier Dinge.
+
+- Hürde ist die des Rats, gerechnet wird mit der Umfrage vor Ort.
+- Statt um den Ministerpräsidenten geht es um den Bürgermeister, in den Restregionen um den Vorsitz des Regionalrats. Ihn stellt die Partei an der Spitze der Liste, die Partner unterstützen ihn.
+- Zugesagt wird statt eines Ministeramts der Vizeposten, Rotationen gibt es nicht.
+- Ein Platz zählt nach der Größe des Rats.
+
+Erstes Angebot sind die gemeinsamen Listen der letzten Wahl im Ort, dann die gemeinsamen Listen im Land. Wer allein keine Aussicht hat, verhandelt zuerst und verzichtet nur, wenn keine Liste zustande kommt. Wer kandidiert, steht seit der Frist für die Listen fest. Bricht der Bürgermeister die Zusage, gilt der Groll wie bei jeder gebrochenen Zusage, aber nur vor Ort.
+
+Gemessen mit denselben 14 Startwerten über 230 Wochen, 224 Kommunalwahlen je Seite, vorher und nachher. Gemeinsame Listen haben 36 % der Sitze statt 3 %, meist zu zweit (434 von 627), höchstens zu viert. Je Rat 8,1 statt 9,4 Listen. Die Anteile der Parteien an allen Sitzen ändern sich um höchstens 1,2 Punkte (Shas 9,6 statt 10,8 %, Likud 22,5 statt 23,1 %), Bürgermeister fast gleich (Likud 6,4 statt 6,7 je Lauf, Yesh Atid 0,7 statt 0,3). Keine Ratskoalition in 41 statt 30 Fällen.
+
+Fester Test test_kommunal_listen_verhandlung, test_vizeposten_zugesagt, test_oberflaeche_kommunallisten.
+
+## 485 Nachbessern bei einer Versteigerung (26. Dezember 2026)
+
+Kein neuer Doc-Text, die Regel stand schon da (Ablauf beim Ereignis Listen, Zeile Spieler) und fehlte im Code. Bis zu dreimal, kommunal genauso. Fester Test test_versteigerung_nachbessern.
+
+## 486 Wer überboten hat (Pascal, 26. Dezember 2026)
+
+Kein Doc-Text. Das Fenster der nächsten Runde und nach der letzten eine Nachricht nennen, wer den Partner bekommen hat und welche Liste daraus wurde.
+
+## 487 Bürgermeisterkandidat oder Unterstützung (Pascal, 26. Dezember 2026)
+
+Ergänzt Bürgermeisterwahl. Nach den Listen wird der Spieler gefragt. Ab 10 % in der Umfrage vor Ort stellt er einen eigenen Kandidaten oder unterstützt einen anderen, darunter kann er jemanden unterstützen oder niemanden. Für die Unterstützung kann er den Vizeposten verlangen. Der andere gibt ihn, wenn die Beziehung nicht negativ ist und der Zuwachs an Chance auf das Amt mal 50 mindestens so viel wert ist wie die Zusage (10 mal die Chance), dieselben Werte wie in der Verhandlung. Die Zusage gilt nur, wenn die Partei in den Rat kommt.
+
+## 488 Kleinere Parteien gemeinsamer Fraktionen bei Erweiterung und Nachverhandlung (Pascal, 26. Dezember 2026)
+
+Ergänzt 472, das jetzt auch hier gilt. Unter minus 15 nennt die Partei einen Preis, höchstens zwei Zugeständnisse, sonst geht sie allein in die Opposition, oder der Versuch scheitert, wenn es ohne sie nicht reicht. Führt der Spieler die Regierung, bekommt er den Preis als Frage. Ersetzt den Satz „Erweiterung und Nachverhandlung sind unverändert“ in 472 und 312 für neue Fraktionen. Fester Test test_mitglieder_bei_erweiterung.
+
+## 489 Wahlkampf wird beim Buchen bezahlt (Pascal, 26. Dezember 2026)
+
+Ersetzt für Spieler die wöchentliche Zahlung. Aktionen, Großveranstaltungen und Agentur kosten beim Buchen den ganzen Preis, Partner gemeinsamer Listen zahlen ihren Anteil gleich mit. Fehlt Geld, ist der Knopf gesperrt und nennt den Betrag. Einen Kredit nimmt das Spiel dafür nicht mehr von allein auf. Computerparteien planen weiter Woche für Woche, laufende Buchungen aus älteren Spielständen zahlen wöchentlich weiter. Fester Test test_wahlkampf_beim_buchen_bezahlt.
+
+## 490 Nachricht je Ort zu den Listen (Pascal, 26. Dezember 2026)
+
+Kein Doc-Text. Nach der Verhandlung steht je Ort in den Nachrichten und in der Tabelle der Städte, mit wem die Partei antritt, wer nicht dabei ist und warum, und ob danach eine Fraktion entsteht.
+
+## 491 Eigenes Ergebnis nach Kommunalwahlen (Pascal, 26. Dezember 2026)
+
+Kein Doc-Text. Tabelle oben auf der Seite Kommunalwahlen, die nach der Wahl von selbst aufgeht, und eine Nachricht je Ort. Stimmen, nötiger Anteil für einen Sitz, Sitze, vorher, Bürgermeister, bei gemeinsamen Listen Partner und Form, bei Verlusten, wer zugelegt hat.
+
+## 492 Eigene Fraktion in der Sondierung (Pascal, 26. Dezember 2026)
+
+Kein Doc-Text. Die Sondierung zeigt oben die eigene Fraktion mit ihren Parteien und Sitzen und den Anteil der eigenen Partei.

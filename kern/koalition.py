@@ -999,6 +999,45 @@ def _mitgl_summen(V, f, kopf, c, halter, gesetz):
         except Exception: pass
     return out
 
+def eintritt_mitglieder(s, c, neu, halter, gesetz, pool, boden, hv, fragen=None):
+    """488 Wie bei der Regierungsbildung (472) auch bei Erweiterung und Nachverhandlung. Hat die neue Fraktion zugesagt, prüft jede kleinere
+    Partei darin die Koalition für sich. Unter −15 nennt sie einen Preis, das Koalitionsgesetz oder ein Ressort, höchstens zwei
+    Zugeständnisse. Zahlt der Verhandler nicht, geht sie allein in die Opposition, oder die Verhandlung scheitert, wenn es ohne sie nicht
+    reicht. pool sind die Ressorts in der Reihenfolge, in der sie abgegeben werden, boden(halter, gesetz) sagt, ob der Verhandler und die
+    anderen dabei bleiben, fragen(p, f, Forderung, reicht ohne, Sitze) die Antwort eines Spielers. Gibt (Ressorts, Gesetz, wer etwas verliert,
+    bezahlt, geht, scheitert an) zurück."""
+    V = _V; kopf = c[0]; koal = tuple(s.regierung["koalition"]); sz = sitze_f(s); ges = sum(sz.get(x, 0) for x in c); verl = set(); bez = []; weg = []; pool = list(pool)
+    wert = lambda f, p, h, g: V._mitglied_wert(f, p, kopf, c, (), h, g)
+    for f in neu:
+        if SP.fuehrt(f): continue
+        for p in V._mitglieder(f):
+            if wert(f, p, halter, gesetz) >= -15: continue
+            with V.als_mitglied(f, p): wunsch = [r for r in V.wichtig(f)[:3] if r in pool]; prio = V.prioritaeten(p)[:1]
+            h, g, art = dict(halter), gesetz, []
+            for _ in range(2):
+                moegl = [("gesetz", prio[0], h, (f, prio[0]))] if prio and (g is None or g[0] == f) and g != (f, prio[0]) else []
+                moegl += [("ressort", r, dict(h, **{r: f}), g) for r in wunsch + [r for r in pool if r not in wunsch] if h.get(r) != f]
+                moegl = [(wert(f, p, m[2], m[3]),) + m for m in moegl if boden(m[2], m[3])]; jetzt = wert(f, p, h, g)
+                best = max((m for m in moegl if m[0] > jetzt), key=lambda m: m[0], default=None)
+                if best is None: break
+                h, g = best[3], best[4]; art.append((best[1], best[2]))
+                if best[0] >= 0: break
+            n = V.mitglied_sitze(p); reicht = ges - n >= 61; preis = bool(art) and wert(f, p, h, g) >= 0
+            if preis and fragen: preis = fragen(p, f, {"ressorts": [w for a, w in art if a == "ressort"], **{"gesetz": w for a, w in art if a == "gesetz"}}, reicht, n)
+            if preis:
+                verl |= {halter[r] for a, r in art if a == "ressort" and halter.get(r) in koal[1:]}; halter, gesetz = h, g; bez.append((f, p, art)); continue
+            if not reicht: return halter, gesetz, verl, bez, weg, p
+            ges -= n; weg.append((f, p))
+    return halter, gesetz, verl, bez, weg, None
+def eintritt_folgen(s, bez, weg):
+    """Meldungen und Kündigungen dazu, dieselben wie nach der Regierungsbildung."""
+    from . import listenereignis as LE
+    for f, p, art in bez:
+        s.melde(f"{p} lässt sich den Eintritt in die Regierung bezahlen, " + " und ".join(("Gesetz " if a == "gesetz" else "Ressort ") + w for a, w in art)); s.__dict__.setdefault("preis_log", []).append((s.datum.isoformat(), f, p, [list(x) for x in art]))
+    for f, p in weg:
+        L = next((L for L, g in LE.FRAKTION_DER_LISTE.items() if g == f and s.sitze.get(L)), None)
+        if L and LE.fraktion_verlassen(s, p, L, f, s.sitze_parteien, opposition=True): s.__dict__.setdefault("kuendigung_log", []).append((s.datum.isoformat(), f, p))
+
 def nv_verdeckt(s, kopf):
     """Verdeckter Wert je Partner in der Nachverhandlung, ein halbes Jahr der aus der Regierungsbildung, dann neu gewürfelt."""
     V = _V; vd = getattr(s, "verdeckt_regierung", None); fest = dict(vd[1]) if (vd and s.datum < vd[0] + datetime.timedelta(days=182)) else {}
@@ -1207,7 +1246,7 @@ def nachverhandlung(s, erweitern=False, ohne=None):
                 if ernst_: ernst_m.append(f)
             continue
         # 312, jedes Mitglied einer gemeinsamen Fraktion, die neu dazukommt, muss selbst ja sagen (Ja-Grenze seines Chefs)
-        if NV_MITGLIEDER and any(sp_ < (5 if (V.D["CHEFS"].get(p_) or {}).get("typ") == "Strippenzieher" else 0) for p_, sp_ in _mitgl_summen(V, f, kopf, c, halter, gesetz)):
+        if NV_MITGLIEDER and not V.MITGLIED_PREIS and any(sp_ < (5 if (V.D["CHEFS"].get(p_) or {}).get("typ") == "Strippenzieher" else 0) for p_, sp_ in _mitgl_summen(V, f, kopf, c, halter, gesetz)):
             ok = False; continue
         v = sums[f] + hv(f); ja = 5 if V.CH[f]["typ"] == "Strippenzieher" else 0
         if v >= ja: continue
@@ -1222,6 +1261,13 @@ def nachverhandlung(s, erweitern=False, ohne=None):
                 except Exception: _jetzt = 0.0
             if V.summe(kopf, kopf, c, halter, gesetz)[0] - _jetzt + _erw_w >= 0 and V.summe(f, kopf, c, halter, gesetz)[0] + hv(f) >= ja: continue
         ok = False
+    bez_m = weg_m = ()
+    if ok and NV_MITGLIEDER and V.MITGLIED_PREIS:   # 488
+        def _boden(h, g):
+            j_ = 0.0
+            if ERW_VERGLEICH and erweitern: j_ = max(0.0, V.summe(kopf, kopf, koal, halter0, None)[0])
+            return V.summe(kopf, kopf, c, h, g)[0] - j_ + _erw_w >= 0 and all(SP.fuehrt(f) or V.summe(f, kopf, c, h, g)[0] + hv(f) >= (5 if V.CH[f]["typ"] == "Strippenzieher" else 0) for f in neu)
+        halter, gesetz, verl_, bez_m, weg_m, an_ = eintritt_mitglieder(s, c, neu, halter, gesetz, pool, _boden, hv); verl |= verl_; ok = an_ is None
     if not ok:
         versucht[c] = (False, dict(sums), vd[0] if vd else None)
         # Ernsthafte Gespräche (die Partei lehnt nicht sofort ab, ihre Summe liegt im Bereich eines Gegenangebots) kosten einen Teil
@@ -1229,6 +1275,7 @@ def nachverhandlung(s, erweitern=False, ohne=None):
         ernst = [f for f in neu if (f in ernst_m if SP.fuehrt(f) else sums[f] + hv(f) >= (5 if V.CH[f]["typ"] == "Strippenzieher" else 0) - 15)]
         nv_gescheitert(s, c, neu, ernst, erweitern)
         return "ernst" if (erweitern and ernst) else False
+    eintritt_folgen(s, bez_m, weg_m)
     nv_vollziehen(s, c, neu, halter, gesetz, sums, verl, erweitern)
     return True
 

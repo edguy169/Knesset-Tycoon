@@ -82,7 +82,7 @@ def _summe_neu(s, f, c, halter, gesetz):
     V.HALTER_OHNE[0] = _halter0(s); V.HALTER_OHNE[1] = tuple(s.regierung["koalition"])
     try: x = V.summe(f, c[0], c, halter, gesetz)[0]
     finally: V.HALTER_OHNE[0] = None
-    if KO.NV_MITGLIEDER:   # jedes Mitglied einer gemeinsamen Fraktion muss selbst ja sagen (312)
+    if KO.NV_MITGLIEDER and not V.MITGLIED_PREIS:   # jedes Mitglied einer gemeinsamen Fraktion muss selbst ja sagen (312)
         for _, y in KO._mitgl_summen(V, f, c[0], c, halter, gesetz): x = min(x, y)
     return x - (5 if V.CH[f]["typ"] == "Strippenzieher" else 0)
 def _alt_ok(s, c, halter, gesetz):
@@ -133,6 +133,13 @@ def koalition_erweitern(s, p, parteien, ressorts=None, gesetz=None):
         if any(y < -15 for y in _alt_ok(s, c, h2, g2).values()): s.melde("Ein Partner lehnt die Zugeständnisse ab"); break
         if g2 != gesetz: ja -= {f for f in ja if gesetz and gesetz[0] == f}
         halter, gesetz, verl = h2, g2, v2
+    if not tot and len(ja) == len(neu) and KO.NV_MITGLIEDER and V.MITGLIED_PREIS:   # 488 die kleineren Parteien gemeinsamer Fraktionen
+        pool = [r for r, h in halter.items() if h is None or h not in c] + [r for r, h in halter.items() if h == c[0] and r != V.wichtig(c[0])[0]]
+        frage = lambda q, f, ford, reicht, n: SP.frage_jetzt(p, "mitglied_preis", "Erweiterung", {"partei_m": q, "fraktion_m": f, "koalition": c, "forderung": ford, "reicht_ohne": reicht, "sitze": n}, ["zahlen", "ablehnen"])[0] == "zahlen"
+        boden = lambda h, g: all(SP.fuehrt(f) or _summe_neu(s, f, c, h, g) + hv(f) >= 0 for f in neu)
+        halter, gesetz, v2, bez, weg, an = KO.eintritt_mitglieder(s, c, neu, halter, gesetz, pool, boden, hv, frage); verl |= v2
+        if an: tot = True; ernst.update(neu); s.melde(f"{an} lehnt den Eintritt in die Regierung ab")
+        else: KO.eintritt_folgen(s, bez, weg)
     if not tot and len(ja) == len(neu):
         KO.nv_vollziehen(s, c, neu, halter, gesetz, {f: (0.0 if SP.fuehrt(f) else _summe_neu(s, f, c, halter, gesetz)) for f in neu}, verl, erweitern)
         return {"erfolg": True, "regierung": list(c)}

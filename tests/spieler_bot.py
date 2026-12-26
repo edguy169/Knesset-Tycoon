@@ -34,7 +34,19 @@ def antwort(r, f):
         g = [x["liste"] for x in d["partner"] if x["farbe"] in ("gruen", "gelb")]
         return ("abschliessen", {"liste": r.choice(g)}) if g else ("keins", {})
     if art == "kommunal_listen":
-        return "festlegen", {"orte": {o["stadt"]: {"antreten": r.random() < 0.9, "liste_mit": r.sample(o["partner"], min(1, len(o["partner"]))) if r.random() < 0.3 else [], "kandidat": r.choice(o["kandidaten"] or [None])} for o in d["orte"]}}
+        w = {}
+        for o in d["orte"]:
+            x = [{"tun": r.choice(["annehmen", "ablehnen"]), "angebot": y["id"]} if r.random() < 0.7 else {"tun": "gegenangebot", "angebot": y["id"], "forderung": {"platz": 1}} for y in o["angebote"]]
+            if o["moeglich"] and r.random() < 0.6: x.append({"tun": "anbieten", "ziel": "+".join(r.choice(o["moeglich"])["liste"]), "platz": r.choice([0, 1]), "form": r.choice(["mit_fraktion", "ohne_fraktion"])})
+            if x: w[o["stadt"]] = x
+        return r.choice(["schicken", "weiter"]), {"orte": w}
+    if art == "kommunal_antreten":
+        w = {}
+        for o in d["orte"]:
+            w[o["stadt"]] = {"antreten": r.random() < 0.9, "kandidat": r.choice(o["leute"] or [None])}
+            if o["andere"] and r.random() < 0.5: w[o["stadt"]].update(stuetzt=r.choice(o["andere"])["partei"], vize=r.random() < 0.5)
+        return "festlegen", {"orte": w}
+    if art == "liste_nachbessern": return r.choice([("nachbessern", {"platz": 1}), ("lassen", {})])
     if art == "kommunal_stimmteilung": return "festlegen", {"orte": {o["stadt"]: r.choice(o["partner"]) for o in d["orte"]}}
     if art == "rat_verhandeln":
         return ("versuchen", {"koalition": r.choice(d["optionen"])["id"]}) if d["optionen"] else ("verzichten", {})

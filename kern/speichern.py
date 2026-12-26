@@ -369,6 +369,7 @@ def _einsetzen(netz, puffer, gleich):
             if (n, k) in LASSEN or (n, k) in LEEREN or (not gleich and (n, k) in tab): continue
             einfach = type(x) is not list or len(x) > 1
             if not gleich and einfach and k in lebend and (n, k) not in IM_SPIEL: continue
+            if not gleich and einfach and type(x) is list and x[0] == "fn" and k not in lebend: continue   # 484 Funktion, die es im neuen Stand des Programms nicht mehr gibt
             setzen.append((n, k, x))
             if type(x) is list and len(x) == 1 and x[0] not in fest:
                 alt = lebend.get(k)
@@ -462,12 +463,22 @@ def _lesen(pfad):
     except zipfile.BadZipFile as e: raise SpielstandFehler("kaputt", str(e)) from e
     except Exception as e: raise SpielstandFehler("kaputt", type(e).__name__) from e
 
+def _alte_frage(p):
+    """484 Ein Spielstand, der mitten in der alten Frage nach den Kommunalwahllisten gesichert ist, stellt sie in der neuen Form noch einmal."""
+    an = getattr(p, "_antworten", None); fr = getattr(p, "_frage", None)
+    if an is None or getattr(p, "_vorgang", None): return p
+    i = next((i for i, a in enumerate(an) if a["art"] == "kommunal_listen" and a["antwort"] == "festlegen"), None)
+    if i is None and not (fr and fr["art"] == "kommunal_listen" and "runde" not in fr["daten"]): return p
+    if i is not None: del an[i:]
+    from . import spieler as SP
+    p._frage = None; SP.setzen(p.s); p._rechnen(); return p
+
 def laden(pfad, schalter_egal=False):
     """Lädt einen Spielstand und gibt die Partie zurück. Danach rechnet spiel.woche Zahl für Zahl weiter wie ohne Sichern. Bei einer
     kaputten oder fremden Datei kommt ein SpielstandFehler, das laufende Spiel bleibt dann, wie es war."""
     k, netz, puffer = _lesen(pfad)
     if k.get("schalter") != _schalter() and not schalter_egal: raise SpielstandFehler("schalter")
-    try: return _einsetzen(netz, puffer, k.get("programm") == programm())
+    try: return _alte_frage(_einsetzen(netz, puffer, k.get("programm") == programm()))
     except SpielstandFehler: raise
     except Exception as e: raise SpielstandFehler("kaputt", f"{type(e).__name__} {e}") from e
 

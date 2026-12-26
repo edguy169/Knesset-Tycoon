@@ -90,7 +90,7 @@ def _woche(s):
         if s.datum > d["wahltag"]: wk.pop((r, p)); continue
         rest_w = max(1, (d["wahltag"] - s.datum).days // 7 + 1)
         geld = d["budget"] / rest_w
-        if d["agentur_kosten"]: WK._bezahlen(s, [p], d["agentur_kosten"])
+        if d["agentur_kosten"] and not d.get("agentur_bezahlt"): WK._bezahlen(s, [p], d["agentur_kosten"])
         mult = FI.werbe_mult(s, p, d["agentur"])
         if SP.ist(p): _ausfuehren(s, r, p, d, [(a_, k_, x_) for a_, _, k_, x_ in WK.faellig(s, p, "kommunal", r)], mult, W.MIL); continue
         ziele = WK._ziele([p]) or list(W.MIL)

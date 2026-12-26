@@ -1,6 +1,6 @@
 """Kommunalwahlen und Ratskoalitionen (Kommunalwahlen und Regionen, Kommunale Koalitionen). Konzept v325.
 Koalitionen aus dem Test Startkoalitionen v3 (Pokern, Regierungswille 1,5). Wahl je Partei als eigene Liste aus dem Wählermodell (Ü)."""
-import sys, json, itertools, random, os, datetime
+import sys, json, itertools, random, os, datetime, math
 import os as _os_fad; OHNE_BW60_K = "bw60_alt" not in (_os_fad.environ.get("KT_AN") or "").split(",")   # 301 (FAD) Linie −60 weg, KT_AN=bw60_alt stellt sie her
 import numpy as np
 A = sys.modules["abgeleitet"]
@@ -72,6 +72,7 @@ def bw(p, q):
 
 POK = [0, 0, 0]
 class Rat:
+    vize = None   # Partei, der der Bürgermeister den Vizeposten zugesagt hat
     def __init__(self, name, sitze, fraktionen, kopf, stadt):
         self.name, self.stadt = name, stadt
         self.U = []; self.S = {}; self.M = {}
@@ -159,6 +160,9 @@ class Rat:
     def angebote(self, combo):
         # Standardangebot wie Block 2: der eine Posten geht an die größte Partei der Koalition, ist das der Kopf, behält ihn seine Partei
         if not self.stadt: return [None]
+        if self.vize:   # 484 zugesagt für eine gemeinsame Liste oder für die Unterstützung bei der Bürgermeisterwahl
+            u = next((u for u in combo if self.vize in self.M[u]), None)
+            if u: return [None if u == combo[0] else u]
         g = max(combo, key=lambda x: (self.S[x], x == combo[0]))
         return [None if g == combo[0] else g]
     def _mensch(self, u):
@@ -522,63 +526,137 @@ def verdruss_bilanz(s, r, v, listen):
                 d -= 15 * sum(sh.get(p, 0) for p in sorted(nl))   # Vereinigung
         if d: vk[(r, m)] = max(0.0, min(100.0, vk.get((r, m), 0.0) + d))
 
-def verzicht_kommunal(s, r, v, n):
-    """v338 (Lücke 52, Doc Antreten oder verzichten kommunal) Der Computer verzichtet, wenn er keine Aussicht auf einen Sitz hat
-    (75 % einer Sitzquote) und keinen Bürgermeisterkandidaten mit Chance (unter 10 %). Seine Stimmen gehen zu den Parteien
-    seines Lagers, die antreten (Ü verteilt nach ihrer Größe, sonst an alle)."""
-    tot = sum(v.values()) or 1; quote = tot / n
-    raus = [p for p, x in v.items() if (x < HUERDE_RAT * quote and x / tot < 0.10 if not SP.ist(p) else not spieler_plan(s, r, p).get("antreten", True))]   # v338 (Lücke 136) 75 % einer Sitzquote
-    if not raus: return v
-    v = _stimmen(r, s=s, raus=tuple(raus))
-    for p in raus: v.pop(p, None)
-    return v
-
-NATIONAL = [["Awoda", "Hatnua"], ["Hadash", "Ra'am", "Balad", "Ta'al"], ["Jüdisches Heim", "Tkuma"]]
-def listen_kommunal(s, r, v, n):
-    """Ereignis Listen kommunal (v331): Auslöser wie national, eine Partei liegt vor Ort unter 1,5 mal der Hürde.
-    Sie fragt zuerst ihre nationalen Partner, dann die nächste Partei im selben Lager, die vor Ort antritt (Beziehungswert ab 0).
-    Die Liste entsteht, wenn sie zusammen über der Hürde liegt und der Partner nicht mehr als ein Viertel verliert (S).
-    Wer stark ist, tritt allein an. Gemeinsame Listen kommunal laufen als Fraktion."""
-    tot = sum(v.values()); huerde = HUERDE_RAT / n * tot
-    listen = {p: [p] for p in v}
-    for p in sorted((p for p in v if SP.ist(p)), key=SP.nummer):   # Bündnisse, die ein Spieler vereinbart hat, stehen zuerst
-        for q in spieler_plan(s, r, p).get("liste_mit") or []:
-            if q in listen and p in listen and q != p and len(listen[p]) + len(listen[q]) <= 3: listen[p] = listen[p] + listen.pop(q)
-    for p in sorted(v, key=lambda x: v[x]):
-        if p not in listen or v[p] >= 1.5 * huerde or any(SP.ist(x) for x in listen[p]): continue
-        # v338 (Lücke 137) nationale Partner nach den aktuellen Listen, höchstens 3 Parteien auch mit nationalen Partnern
-        akt = [ps for ps in (getattr(s, "listen", None) or W._START_LISTEN).values() if len(ps) > 1]
-        nat = next((g for g in akt if p in g), [])
-        def passt(q):   # (S) mit jedem Mitglied der Liste Beziehungswert ab 20 und dasselbe Lager, höchstens 3 Parteien
-            return len(listen[q]) < 3 and all(bw(p, x) >= 20 and lager_gleich(p, x) for x in listen[q])
-        kand = [q for q in nat if q != p and q in listen and len(listen[q]) + len(listen[p]) <= 3] + sorted([q for q in listen if q != p and q not in nat and passt(q)],
-                                                                    key=lambda q: -bw(p, q))
-        for q in kand:
-            if any(SP.ist(x) for x in listen[q]): continue
-            summe = sum(v[x] for x in listen[p]) + sum(v[x] for x in listen[q])
-            if summe >= huerde and (v[q] < 1.5 * huerde or q in nat):
-                listen[q] = listen[q] + listen.pop(p); break
-    return [l for l in listen.values()]
-
 def spieler_plan(s, r, p):
     """Was ein Spieler für die Wahl in dieser Stadt festgelegt hat, antreten, liste_mit, kandidat und abkommen."""
     return (getattr(s, "kommunal_spieler", None) or {}).get((p, r), {})
 
-def buendnis_moeglich(p, q): return lager_gleich(p, q) and bw(p, q) >= 20 and bw(q, p) >= 20   # wie passt in listen_kommunal (S)
+def alte_listen(s, r, v):
+    """484 Womit die Verhandlung vor Ort beginnt, als erstes Angebot an ihre Mitglieder. Zuerst die gemeinsamen Listen der letzten Wahl dort,
+    dann die gemeinsamen Listen im Land (Doc Gemeinsame Listen kommunal, nationale Partner zuerst, ein Automatismus ist es nicht). Spieler
+    verhandeln selbst."""
+    out = []; weg = set()
+    vor = (getattr(s, "kommunal_letzte_listen", None) or {}).get(r)
+    if vor is None: vor = [[f, True] for f in (getattr(s, "kommunal_listen", None) or {}).get(r) or []]
+    land = [[ps, (getattr(s, "listen_form", None) or {}).get("+".join(sorted(ps)), True)] for ps in (getattr(s, "listen", None) or W._START_LISTEN).values()]
+    for ps, form in vor + land:
+        L = [p for p in ps if p in v and p not in weg and not SP.ist(p)]
+        if len(L) > 1: out.append((L, form)); weg |= set(L)
+    return out
 
-def spieler_listen(s, regs):
-    """Ereignis Listen für die Spieler, ein Bildschirm für alle Orte des Termins. Wo eine schwache Partei des eigenen Lagers ein Bündnis
-    sucht, steht sie als Anfrage da."""
-    s.kommunal_spieler = getattr(s, "kommunal_spieler", None) or {}
-    for p in sorted(SP.alle(), key=SP.nummer):
-        orte = []
-        for r in regs:
-            v = _stimmen(r, s=s); tot = sum(v.values()) or 1; n = RATSGROESSE.get(r, 31); h = 0.75 / n * tot; x = v.get(p, 0.0)
-            partner = sorted(q for q in v if q != p and not SP.ist(q) and v[q] / tot >= 0.005 and buendnis_moeglich(p, q))
-            orte.append({"stadt": r, "aussicht": SP.farbe_chance(1.0 if x >= 2 * h else (0.6 if x >= 1.2 * h else (0.3 if x >= 0.8 * h else 0.05))), "partner": partner, "dazu": {q: [x for x in partner if x != q and buendnis_moeglich(q, x) and buendnis_moeglich(x, q)] for q in partner},   # 464 höchstens 3 Parteien, jede muss zu jeder passen
-                         "anfragen": [q for q in partner if v[q] < 1.5 * h and x + v[q] >= h], "kandidaten": [q["name"] for q in kandidaten(s, p, r)]})
-        _, par = SP.frage_jetzt(p, "kommunal_listen", "KommunalListen", {"orte": orte}, ["festlegen"])
-        for r in regs: s.kommunal_spieler[(p, r)] = dict((par.get("orte") or {}).get(r) or {}); _kandidatur_zusagen(s, r, p)
+def ereignis_orte(s, regs, rnd):
+    """Ereignis Listen für alle Orte eines Termins, an der Frist für die Listen (247, 34 Tage). Erst verhandeln alle wie vor einer Knessetwahl (484),
+    danach verzichtet, wer allein keine Aussicht hat, und wer antritt, stellt einen Bürgermeisterkandidaten oder unterstützt einen."""
+    from . import kommunal_listen as KL
+    umfragen = {}; orte = []; lag = KL.lager(s)
+    for r in regs:
+        n = RATSGROESSE.get(r, 31); wahr = _stimmen(r, s=s); tot = sum(wahr.values()) or 1
+        # Umfrage mit Messfehler wie die öffentliche Umfrage, 1.000 Befragte je Region (Ü)
+        umf = {p: max(0.0, x / tot + rnd.gauss(0, 1.4 * ((x / tot) * (1 - x / tot) / 1000) ** 0.5)) * tot for p, x in wahr.items()}
+        for p in SP.alle():
+            if p in W.PARTEIEN: umf.setdefault(p, 0.0)
+        umfragen[r] = umf; v = {p: max(0.05, 100 * x / tot) for p, x in umf.items() if x / tot >= 0.005 or SP.ist(p)}
+        orte.append(KL.Ort(s, r, v, n, r in STAEDTE, HUERDE_RAT, rnd.randrange(10 ** 9), lag, alte_listen(s, r, v)))
+    offen = KL.verhandeln(s, orte); s.kommunal_spieler = getattr(s, "kommunal_spieler", None) or {}
+    fest = {o.r: _listen_fest(s, o, umfragen[o.r]) for o in orte}
+    for p in sorted(SP.alle(), key=SP.nummer): spieler_antreten(s, p, orte, umfragen, fest, offen)
+    for o in orte: _abschluss(s, o, umfragen[o.r], fest[o.r])
+
+def _listen_fest(s, o, umf):
+    """Ergebnis der Verhandlung in einem Ort, die Listen mit ihrem Bürgermeisterkandidaten (Partei). Einen Kandidaten stellt jede Liste ab 10 %
+    in der Umfrage vor Ort und die des Amtsinhabers. Ihn stellt die Partei an der Spitze der Liste."""
+    listen, form = o.ergebnis; tot = sum(umf.values()) or 1; bm = (s.buergermeister.get(o.r) or {}).get("partei"); out = []
+    da = {x for L in listen for x in L}
+    for L in [list(L) for L in listen] + [[p] for p in umf if p not in da]:
+        k = tuple(sorted(L)); zug = [(art, geb, x) for (k_, x), l in o.zug.items() if k_ == k for art, geb in l]
+        spitze = next((x for art, _, x in reversed(zug) if art == "spitze"), None) or (bm if bm in L else max(L, key=lambda x: umf.get(x, 0)))
+        x = sum(umf.get(p, 0) for p in L) / tot
+        out.append({"liste": sorted(L, key=lambda p: (p != spitze, -umf.get(p, 0))), "spitze": spitze, "anteil": x, "form": form.get(k, True) if len(L) > 1 else None,
+                    "kandidat": spitze if o.stadt and (x >= 0.10 or bm in L) else None, "vize": next(((geb, x_) for art, geb, x_ in reversed(zug) if art == "zusage"), None),
+                    "platz": {x_: m for (k_, x_), m in o.platz.items() if k_ == k}})
+    return out
+def aussichtslos(l, n): return l["anteil"] < HUERDE_RAT / n and l["anteil"] < 0.10   # 75 % einer Sitzquote (Lücke 136)
+
+def spieler_antreten(s, p, orte, umfragen, fest, offen):
+    """487 Nach den Listen, alle Orte in einem Fenster. Was aus den Listen wurde, antreten oder nicht, wer vor Ort kandidiert, und in den Städten
+    ob die Partei einen eigenen Bürgermeisterkandidaten stellt (ab 10 %) oder jemanden unterstützt. Für die Unterstützung kann sie den
+    Vizeposten verlangen, die andere Seite sagt sofort ja oder nein."""
+    nein = {}; vorher = {}
+    for lauf in range(4):
+        d = []
+        for o in orte:
+            l = next(x for x in fest[o.r] if p in x["liste"]); allein = len(l["liste"]) == 1; n = o.n
+            kan = [x for x in fest[o.r] if x["kandidat"] and x is not l and not aussichtslos(x, n)] if o.stadt else []
+            d.append({"stadt": o.r, "hat_bm": o.stadt, "liste": l["liste"], "spitze": l["spitze"], "form": l["form"], "aussicht": SP.farbe_chance(1 - _pfall(l["anteil"], n)),
+                      "ergebnisse": offen.get((p, o.r), []) if not lauf else [], "ueberboten": o.m.weg_.get(p, []) if not lauf else [],
+                      "verzicht": allein, "eigener": bool(l["kandidat"] == p), "partner_kandidat": l["kandidat"] if l["kandidat"] and l["kandidat"] != p else None,
+                      "leute": [q["name"] for q in kandidaten(s, p, o.r)] if l["spitze"] == p else [],   # wer antreten kann, für die Städte und die Spitze der Liste
+                      "andere": [{"partei": x["kandidat"], "liste": x["liste"], "person": _name_kandidat(s, o.r, x["kandidat"]), "amt": (s.buergermeister.get(o.r) or {}).get("partei") == x["kandidat"]} for x in sorted(kan, key=lambda x: -x["anteil"])] if l["spitze"] == p or not l["kandidat"] else [],
+                      "abgelehnt": nein.get(o.r), "wahl": vorher.get(o.r)})
+        _, par = SP.frage_jetzt(p, "kommunal_antreten", "KommunalListen", {"orte": d}, ["festlegen"])
+        w = {o.r: dict((par.get("orte") or {}).get(o.r) or {}) for o in orte}; nein = {}
+        for o in orte:
+            x = w[o.r]; q = x.get("stuetzt")
+            if q and x.get("vize") and not _vize_ja(p, q, fest[o.r], o): nein[o.r] = q; x["vize"] = False
+        vorher = w
+        if not nein: break
+    for o in orte:
+        x = w[o.r]; l = next(y for y in fest[o.r] if p in y["liste"]); plan = {"antreten": bool(x.get("antreten", True)) or len(l["liste"]) > 1}
+        if x.get("kandidat"): plan["kandidat"] = x["kandidat"]
+        if o.stadt and (l["spitze"] == p or not l["kandidat"]):
+            if x.get("stuetzt") or not l["kandidat"] or x.get("eigener") is False: plan["stuetzt"] = x.get("stuetzt") or None; l["kandidat"] = None
+            if x.get("vize") and plan.get("stuetzt"): plan["vize"] = True
+        if len(l["liste"]) == 1 and not plan["antreten"]: l["kandidat"] = None
+        s.kommunal_spieler[(p, o.r)] = plan; _kandidatur_zusagen(s, o.r, p)
+
+def _pfall(x, n):
+    """Chance einer Liste mit dem Anteil x, an der Hürde des Rats zu scheitern, mit derselben Unsicherheit wie in der Verhandlung."""
+    from .listen import _B
+    return 0.5 * (1 + math.erf((100 * HUERDE_RAT / n - 100 * x) / (_B.sd(100 * x) * math.sqrt(2))))
+def _name_kandidat(s, r, partei):
+    bm = s.buergermeister.get(r) or {}
+    if bm.get("partei") == partei: return bm.get("name")
+    q = kandidat(s, partei, r, groll=False); return q["name"] if q else None
+def _vize_ja(p, q, listen, o):
+    """487 Den Vizeposten gibt ein Kandidat für eine Unterstützung her, wenn sie ihm so viel bringt, wie die Zusage kostet. Dieselben Werte wie in
+    der Verhandlung, das Amt 50 mal den Zuwachs an Chance, die Zusage 10 mal die Chance. Mit Feinden schließt er kein Geschäft."""
+    from .listen import _B
+    an = {x["kandidat"]: 100 * x["anteil"] for x in listen if x["kandidat"] and p not in x["liste"]}; plus = 100 * next(x["anteil"] for x in listen if p in x["liste"])
+    if q not in an or bw(q, p) < 0: return False
+    chance = lambda y: _B.prang(y, [z for k, z in an.items() if k != q])[0]
+    ohne, mit = chance(an[q]), chance(an[q] + plus)
+    return 50 * (mit - ohne) >= 10 * mit
+
+def _abschluss(s, o, umf, fest):
+    r = o.r; plan_ = lambda p: spieler_plan(s, r, p)
+    raus = [p for l in fest for p in l["liste"] if (not plan_(p).get("antreten", True) if SP.ist(p) and len(l["liste"]) == 1 else aussichtslos(l, o.n) and not any(SP.ist(x) for x in l["liste"]))]
+    v = dict(umf)
+    if raus:
+        v = _stimmen(r, s=s, raus=tuple(raus))
+        for p in raus: v.pop(p, None)
+    # wer erst durch die Stimmen anderer dazukommt oder in der Umfrage auf 0 lag, bleibt draußen wie bisher
+    bleibt = [l for l in fest if not any(p in raus for p in l["liste"])]
+    listen = [[p for p in l["liste"]] for l in bleibt]; v = {p: v.get(p, 0.0) for l in listen for p in l}
+    verdruss_bilanz(s, r, v, listen)   # v338 (Abweichung 52) beim Ereignis Listen
+    s.__dict__.setdefault("kommunal_plan", {})[r] = (set(v), [list(l) for l in listen])
+    s.__dict__.setdefault("kommunal_form", {})[r] = {tuple(sorted(l["liste"])): bool(l["form"]) for l in bleibt if len(l["liste"]) > 1}
+    s.__dict__.setdefault("kommunal_platz", {})[r] = {tuple(sorted(l["liste"])): dict(l["platz"]) for l in bleibt if l["platz"]}
+    hilfe = {p: l["kandidat"] for l in bleibt for p in l["liste"] if l["kandidat"] and p != l["kandidat"]}
+    vize = {l["vize"][0]: l["vize"][1] for l in bleibt if l["vize"]}
+    for p in SP.alle():
+        x = plan_(p); l = next((l for l in fest if p in l["liste"]), None)
+        if l is not None:   # 490 was daraus wurde, als Nachricht und für die Übersicht der Städte
+            weg = [y["partner"] for y in o.m.verlauf.get(p, []) if y["ergebnis"] != "angenommen" and not set(y["partner"]) <= set(l["liste"])]; weg = [q for i, q in enumerate(q for y in weg for q in y) if q not in [z for y in weg for z in y][:i]]
+            s.__dict__.setdefault("kommunal_verlauf", {})[(p, r)] = [dict(y) for y in o.m.verlauf.get(p, [])]
+            fehlen = ", ".join(q for q in weg if q not in l["liste"]); L = "+".join(l["liste"])
+            if len(l["liste"]) > 1: s.melde(f"Listen {r}: {L} treten gemeinsam an, " + ("mit gemeinsamer Fraktion" if l["form"] else "ohne gemeinsame Fraktion") + (f", nicht dabei {fehlen}" if fehlen else ""))
+            elif p in raus: s.melde(f"Listen {r}: {p} tritt nicht an" + (f", nicht dabei {fehlen}" if fehlen else ""))
+            else: s.melde(f"Listen {r}: {p} bleibt für sich" + (f", nicht dabei {fehlen}" if fehlen else ""))
+            if x.get("vize"): s.melde(f"{x['stuetzt']} sagt {p} den Vizeposten in {r} zu")
+        if "stuetzt" in x: hilfe[p] = x["stuetzt"]
+        if x.get("vize"): vize[x["stuetzt"]] = p
+        for l in bleibt:
+            if x.get("stuetzt") is not None and l["spitze"] == p: hilfe.update({y: x["stuetzt"] for y in l["liste"]})
+    s.__dict__.setdefault("kommunal_bm", {})[r] = {"kandidaten": [l["kandidat"] for l in bleibt if l["kandidat"]], "hilfe": hilfe, "vize": vize}
 
 def _kandidatur_zusagen(s, r, p):
     """Wem beim Anwerben die Kandidatur in seiner Stadt zugesagt war, der bekommt sie jetzt oder +60 Groll wie bei jeder gebrochenen Zusage."""
@@ -609,28 +687,6 @@ def _listen_teilung(s, r):
     v = {p: x for p, x in _stimmen(r, s=s, raus=tuple(p for p in W.PARTEIEN if p not in plan[0])).items() if p in plan[0]}; tot = sum(v.values()) or 1
     ls = [tuple(x for x in l if x in v) for l in plan[1]]
     return [l for l in ls if l and sum(v[x] for x in l) / tot > 0.75 / RATSGROESSE.get(r, 31)]
-
-def ereignis_listen_kommunal(s, r, rnd):
-    """v338 (Lücke 182, Doc Ablauf vor jeder Wahl) An der Frist für die Listen (247, 34 Tage) vor der Kommunalwahl entscheiden die Parteien nach ihrer Umfrage über
-    Antreten, Verzicht und gemeinsame Listen (Ü Umfrage mit Messfehler wie die öffentliche Umfrage, 1.000 Befragte je Region).
-    Wer verzichtet, wirbt nicht und gibt nichts aus."""
-    n = RATSGROESSE.get(r, 31)
-    wahr = _stimmen(r, s=s); tot = sum(wahr.values()) or 1
-    umf = {p: max(0.0, x / tot + rnd.gauss(0, 1.4 * ((x / tot) * (1 - x / tot) / 1000) ** 0.5)) * tot for p, x in wahr.items()}
-    v = verzicht_kommunal(s, r, umf, n)
-    listen = listen_kommunal(s, r, v, n)
-    verdruss_bilanz(s, r, v, listen)   # v338 (Abweichung 52) beim Ereignis Listen
-    s.__dict__.setdefault("kommunal_plan", {})[r] = (set(v), [list(l) for l in listen])
-    s.__dict__.setdefault("kommunal_form", {})[r] = {tuple(sorted(l)): _mit_fraktion(l) for l in listen if len(l) > 1}
-
-def _mit_fraktion(l):
-    """v338 (Lücke 182) gemeinsame Liste kommunal mit oder ohne Fraktion wie national. Nationale Partner in einer gemeinsamen
-    Fraktion bleiben es, sonst mit Fraktion nur bei Nähe zu allen Partnern, gleiches Lager und Beziehungswert ab 60 (Ü wie beim
-    Auslöser Nähe), sonst ohne. Ohne Fraktion verhandelt jede Partei im Rat für sich."""
-    from .politiker import FRAKTION_DER_PARTEI as _FP
-    fr = {_FP.get(x) for x in l}
-    if len(fr) == 1 and None not in fr: return True
-    return all(lager_gleich(a, b) and bw(a, b) >= 60 and bw(b, a) >= 60 for a, b in itertools.combinations(l, 2))
 
 def stimmteilung_kommunal(s, r, rnd):
     """v338 (Abweichung 52) Ereignis Stimmteilungsabkommen 2 Wochen vor der Kommunalwahl, eigene Entscheidung je Region nach der
@@ -663,7 +719,7 @@ def stimmteilung_kommunal(s, r, rnd):
 def wahl_region(s, r, rnd):
     n = RATSGROESSE.get(r, 31)
     plan = (getattr(s, "kommunal_plan", {}) or {}).pop(r, None)
-    if plan is None: ereignis_listen_kommunal(s, r, rnd); plan = s.kommunal_plan.pop(r)
+    if plan is None: ereignis_orte(s, [r], rnd); plan = s.kommunal_plan.pop(r)
     antreten, listen = plan
     raus = tuple(p for p in W.PARTEIEN if p not in antreten)
     v = {p: x for p, x in _stimmen(r, s=s, raus=raus).items() if p in antreten}
@@ -678,7 +734,7 @@ def wahl_region(s, r, rnd):
     for a_, b_ in (s.kommunal_abk.pop(r, None) or []):
         la = next((L for L in lv if set(L.split("+")) & set(a_)), None); lb = next((L for L in lv if set(L.split("+")) & set(b_)), None)
         if la and lb and la != lb: abk.append((la, lb))
-    ls = bader_ofer(lv, threshold=HUERDE_RAT / n, seats=n, agreements=abk)
+    ls = bader_ofer(lv, threshold=HUERDE_RAT / n, seats=n, agreements=abk); vorher = dict(s.raete.get(r) or {})
     sitze = {}; fraktionen = []
     for name, k in ls.items():
         if not k: continue
@@ -687,14 +743,21 @@ def wahl_region(s, r, rnd):
             if (getattr(s, "kommunal_form", {}) or {}).get(r, {}).get(tuple(sorted(teile)), True): fraktionen.append(teile)   # v338 (Lücke 182)
             # Plätze nach Stimmenanteil der Partner (Ü)
             st = sum(v[x] for x in teile); rest = k
+            je = {}
             for i, x in enumerate(sorted(teile, key=lambda y: -v[y])):
                 z = round(k * v[x] / st) if i < len(teile) - 1 else rest
-                z = min(z, rest); rest -= z
+                z = min(z, rest); rest -= z; je[x] = z
+            oben = max(teile, key=lambda y: v[y])
+            for x, m in ((getattr(s, "kommunal_platz", None) or {}).get(r, {}).get(tuple(sorted(teile))) or {}).items():   # 484 zugesagte Plätze wie national (Lücke 51)
+                if x in je and x != oben and je[oben] > m: je[x] += m; je[oben] -= m
+            for x, z in je.items():
                 if z: sitze[x] = sitze.get(x, 0) + z
         else: sitze[name] = k
     s.kommunal_listen = getattr(s, "kommunal_listen", {}); s.kommunal_listen[r] = fraktionen
+    s.__dict__.setdefault("kommunal_letzte_listen", {})[r] = [[list(l), bool((getattr(s, "kommunal_form", {}) or {}).get(r, {}).get(tuple(sorted(l)), True))] for l in listen if len(l) > 1]   # 484 erstes Angebot beim nächsten Mal
     from . import finanzen as _FI; _FI.kommunal_wahlgeld(s, r, dict(s.raete.get(r) or {}), sitze)   # v338 (Abweichung 84)
     s.raete[r] = sitze
+    if SP.MENSCHEN: _ergebnis_merken(s, r, v, tot, lv, ls, listen, sitze, vorher, n, abk)
     out = f"Kommunalwahl {r}: " + ", ".join(f"{p} {k}" for p, k in sorted(ls.items(), key=lambda x: -x[1]) if k)
     kopf = None
     if r in STAEDTE:
@@ -711,6 +774,23 @@ def wahl_region(s, r, rnd):
         out += f". Bürgermeister {s.buergermeister[r]['name']} ({sieger}, {ant * 100:.0f} %)"
     s.melde(out)
     _rat_bilden(s, r, sitze, fraktionen, kopf, rnd)
+
+def _ergebnis_merken(s, r, v, tot, lv, ls, listen, sitze, vorher, n, abk):
+    """491 Ergebnis der eigenen Partei mit dem, was für einen Sitz nötig war, für Nachricht und Tabelle."""
+    alt = (getattr(s, "kommunal_ergebnis", None) or {}).get(r); noetig = {}
+    for p in SP.alle():
+        L = next((l for l in listen if p in l), None)
+        if L is None: continue
+        k = "+".join(L); a, b = 0.0, 1.0   # kleinster Anteil, mit dem die Liste einen Sitz bekommen hätte, die anderen Stimmen gleich
+        rest = {x: y for x, y in lv.items() if x != k}; su = sum(rest.values()) or 1.0
+        for _ in range(18):
+            m = (a + b) / 2; x = bader_ofer(dict(rest, **{k: su * m / max(1e-9, 1 - m)}), threshold=HUERDE_RAT / n, seats=n, agreements=abk).get(k, 0)
+            if x: b = m
+            else: a = m
+        noetig[p] = b
+        s.melde(f"Ergebnis {r}: {k} {100 * lv[k] / tot:.1f} % der Stimmen, {ls.get(k, 0):d} von {n:d} Sitzen, davon {p} {sitze.get(p, 0):d}, vorher {vorher.get(p, 0):d}")
+    s.__dict__.setdefault("kommunal_ergebnis", {})[r] = {"datum": s.datum, "anteil": {p: x / tot for p, x in v.items()}, "listen": [[list(l), lv["+".join(l)] / tot, ls.get("+".join(l), 0), bool((getattr(s, "kommunal_form", {}) or {}).get(r, {}).get(tuple(sorted(l)), True)) if len(l) > 1 else None] for l in listen],
+        "sitze": dict(sitze), "vorher": vorher, "noetig": noetig, "groesse": n, "alt": {k_: alt[k_] for k_ in ("datum", "anteil", "listen")} if alt else None}
 
 def _poker_groll(s, r, rat):
     """v338 (Abweichung 59) Groll aus dem Pokern kommunal. Gibt der Verhandler nach, +15 von ihm gegen den Chef der pokernden Partei,
@@ -744,7 +824,7 @@ def stichwahl_woche(s, rnd):
 
 def _rat_bilden(s, r, sitze, fraktionen, kopf, rnd):
     rat = Rat(NAME.get(r, r), sitze, [f for f in fraktionen if sum(sitze.get(x, 0) for x in f)], kopf if (kopf in sitze or r in STAEDTE) else None, r in STAEDTE)
-    rat.region = r
+    rat.region = r; rat.vize = (((getattr(s, "kommunal_bm", None) or {}).get(r) or {}).get("vize") or {}).get(kopf)
     if r in STAEDTE and rat.kopf is None:
         s.ratskoalition[r] = None; s.melde(f"Rat {r}: Bürgermeister ohne Sitze, keine Ratskoalition (Ü)"); return
     k, c, h, v_ = rat.bilden(rnd.randrange(10 ** 9))
@@ -765,6 +845,9 @@ def _rat_bilden(s, r, sitze, fraktionen, kopf, rnd):
     if r in STAEDTE:
         partei_v = h
         if partei_v is None and c and kopf and sitze.get(kopf): partei_v = kopf
+        if rat.vize and sitze.get(rat.vize):
+            if c and h is None and any(rat.vize in rat.M[u] for u in c[:1]): partei_v = rat.vize
+            elif partei_v is None or rat.vize not in partei_v.split("+"): _vize_bruch(s, r, kopf, rat.vize)
     else:
         partei_v = (rat.H.get(k, k) if (c and k) else None) or (max(sitze, key=lambda x: sitze[x]) if sitze else None)
     if partei_v:
@@ -774,6 +857,15 @@ def _rat_bilden(s, r, sitze, fraktionen, kopf, rnd):
         q = next((spitze[x] for x in partei_v.split("+") if spitze.get(x)), None) or (max(lok, key=_PO.pw) if lok else _PO.bedarf(s, partei_v.split("+")[0], region=r, regierung=True))
         q["amt"] = "Vize-Bürgermeister" if r in STAEDTE else "Vorsitz Regionalrat"
     s.melde(f"Rat {r}: " + ("+".join(c) + (f", Vize {h}" if h else "") if c else "keine Koalition"))
+
+def _vize_bruch(s, r, kopf, p):
+    """484 Zugesagt war der Vizeposten, bekommen hat ihn jemand anderes. +60 Groll wie bei jeder gebrochenen Zusage, er zählt nur vor Ort."""
+    from . import politiker as _PO
+    bm = _PO.person(s, (s.buergermeister.get(r) or {}).get("name")); q = _PO.chef(s, p)
+    if bm and q and bm is not q:
+        w_ = 60 * _PO.UEBERG[q["typ"]] * _PO.ANTF[q["anteil"]]; _PO.groll_person(q, bm["name"], w_)
+        q.setdefault("groll_kommunal", {})[bm["name"]] = min(100.0, q.get("groll_kommunal", {}).get(bm["name"], 0.0) + w_)
+    s.melde(f"{kopf} bricht die Zusage an {p}, den Vizeposten in {r} abzugeben")
 
 PERSON = 2.0      # (S) Bürgermeisterwahl doppelt so personenlastig wie die Knessetwahl
 AMTSBONUS = 0.5   # (S) Nutzen des Amtsinhabers
@@ -834,12 +926,15 @@ def kandidat(s, partei, r, groll=True):
             if x is not q and _PO.pw(x) > _PO.pw(q): _PO.groll_person(x, ch["name"], 15 * _PO.UEBERG[x["typ"]] * _PO.ANTF[x["anteil"]])
     return q
 
-def _unterstuetzung(v, namen):
+def _unterstuetzung(v, namen, fest=None):
     """v338 (Abweichung 52) Parteien ohne Chance unterstützen den Kandidaten des eigenen Lagers, den mit dem höchsten
     Beziehungswert (Ü, ihre Wähler zählen beim Anteil seiner Partei mit)."""
     hilfe = {}
     for p in v:
         if p in namen or p not in W.PARTEIEN: continue
+        if fest and p in fest and (fest[p] is None or fest[p] in namen):   # 484, 487 Partner auf der Liste und was ein Spieler festgelegt hat
+            if fest[p]: hilfe[p] = fest[p]
+            continue
         lag = [q for q in namen if lager_gleich(p, q)]
         if lag: hilfe[p] = max(lag, key=lambda q: bw(p, q))
     return hilfe
@@ -850,20 +945,21 @@ def buergermeisterwahl(s, r, v, tot, nur=None):
     dazu der Amtsbonus. Gewählt mit 40 %, sonst Stichwahl der beiden Besten."""
     M = W.M; R = M.R; D = M.D; Rg = D["regionen"][r]; P = W.P
     bm = s.buergermeister.get(r)
-    kand = {p: (HERAUS[0], HERAUS[1], False) for p, x in v.items() if x / tot >= 0.10}
+    plan = (getattr(s, "kommunal_bm", None) or {}).get(r)   # 484 wer kandidiert, steht seit der Frist für die Listen fest
+    kand = {p: (HERAUS[0], HERAUS[1], False) for p, x in v.items() if (p in plan["kandidaten"] if plan else x / tot >= 0.10)}
     # v338 (Lücke 52) Kandidaten aus dem Personal, der bekannteste Politiker der Partei aus der Stadt ohne Amt, sonst der Herausforderer
     from . import politiker as _PO
     for p in list(kand):
         q = kandidat(s, p, r)
         if q: kand[p] = (max(HERAUS[0], q["bek"]), q["bel"], False)
     # v338 (Lücke 126) der amtierende Bürgermeister hat in seiner Stadt Bekanntheit 100 und Beliebtheit +10 (Amtsbonus)
-    if bm and bm["partei"] in W.PARTEIEN: kand[bm["partei"]] = (100, min(100, bm["bel"] + 10), True)
+    if bm and bm["partei"] in W.PARTEIEN and (plan is None or bm["partei"] in kand or not kand or not SP.ist(bm["partei"]) and bm["partei"] not in plan["hilfe"]): kand[bm["partei"]] = (100, min(100, bm["bel"] + 10), True)
     if nur: kand = {p: kand[p] for p in nur if p in kand}   # v338 (Abweichung 52) Stichwahl nur der beiden
     ps = list(kand); J = [W.PARTEIEN.index(p) for p in ps]
     from . import wahlkampf_kommunal as _WKK
     def runde(namen):
         st = np.zeros(len(namen)); idx = [ps.index(n) for n in namen]
-        hilfe = _unterstuetzung(v, namen)
+        hilfe = _unterstuetzung(v, namen, plan and plan["hilfe"])
         for g, (m, a) in enumerate(W.GRUPPEN):
             k = Rg["wb"] * Rg["anteile"][m] * D["anteile"][m][a] * D["beteiligung"][m][a] * FAKTOR_KOMMUNAL.get(m, 1.0) * _vk(s, r, m)
             if k <= 0: continue
@@ -913,8 +1009,7 @@ def woche(s, rnd):
     for b, (regs, _) in BEZIRK.items():
         t = s.termine.get("kommunal " + b)
         if t and s.datum <= t - LISTEN_FRIST_K <= ende:   # v338 (Lücke 182) Ereignis Listen kommunal, 247 nach der echten Frist
-            if SP.MENSCHEN: spieler_listen(s, regs)
-            for r in regs: ereignis_listen_kommunal(s, r, rnd)
+            ereignis_orte(s, regs, rnd)
         if t and s.datum <= t - datetime.timedelta(weeks=2) <= ende:   # v338 (Abweichung 52) Ereignis Stimmteilungsabkommen
             if SP.MENSCHEN: spieler_stimmteilung(s, regs)
             for r in regs: stimmteilung_kommunal(s, r, rnd)

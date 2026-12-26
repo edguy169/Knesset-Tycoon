@@ -182,8 +182,11 @@ def umfrage(s, befragte=500):
     # Listensitze nach den Knessetsitzen der Partner geteilt, plus ein halber je Partner (Ü)
     from . import finanzen as _FI
     ks = _FI.partei_sitze(s); ups = {}
+    from . import listenereignis as _LEu
     for L, n in sitze.items():
-        ps = (listen or {}).get(L, [L]); g = {p: ks.get(p, 0) + 0.5 for p in ps}; t = sum(g.values())
+        ps = (listen or {}).get(L, [L]); x = _LEu.sitze_in_liste(s, ps, int(round(n))) if len(ps) > 1 else None   # 480 wie am Wahltag
+        if x is not None: ups.update({p: float(k) for p, k in x.items()}); continue
+        g = {p: ks.get(p, 0) + 0.5 for p in ps}; t = sum(g.values())
         for p in ps: ups[p] = n * g[p] / t
     s.umfrage_partei_sitze = ups
     from . import mobil

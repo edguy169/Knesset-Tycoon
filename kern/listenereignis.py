@@ -488,6 +488,24 @@ def __fraktion_fuer(ps, V):
     _V.PRIO[f] = A.prioritaeten(kopf); _V.BED[f] = _V.bedingung(f); _V.BEDS[f] = _V.bedingungen(f)
     return f
 
+def sitze_in_liste(s, ps, n, V=None):
+    """480 Sitze einer Liste auf ihre Parteien nach dem Listenschlüssel, für Wahl und Umfrage dieselbe Rechnung. Ohne Schlüssel nach der Stärke
+    beim Abschluss, sonst nach V. None, wenn es keins davon gibt."""
+    V_ab = getattr(s, "listen_staerke", None) or {}
+    Vk = V_ab if all(p in V_ab for p in ps) and len(ps) > 1 else V
+    sk_ = (getattr(s, "listen_schluessel", None) or {}).get("+".join(sorted(ps)))
+    if sk_ and all(p in sk_ for p in ps): Vk = sk_   # alte Liste mit dem Schlüssel der letzten Wahl
+    if Vk is None: return None
+    tot = sum(Vk.get(p, 0) for p in ps) or 1
+    roh = {p: n * Vk.get(p, 0) / tot for p in ps}
+    fest = {p: int(x) for p, x in roh.items()}
+    for p in sorted(roh, key=lambda p: -(roh[p] - fest[p]))[: n - sum(fest.values())]: fest[p] += 1
+    # v338 (Lücke 51) Listenschlüssel, ein im Gegenangebot zugesagter Platz geht vom Kopf der Liste an den Partner
+    kopf_l = max(ps, key=lambda p: (V or Vk).get(p, 0)) if ps else None
+    for (k, x), extra in (getattr(s, "listen_platz", {}) or {}).items():
+        if set(k) == set(ps) and x in fest and kopf_l and fest.get(kopf_l, 0) > extra: fest[x] += extra; fest[kopf_l] -= extra
+    return fest
+
 def sitze_an_fraktionen(s, sitze_listen):
     """v337 (50) Nach jeder Wahl bilden die neuen Listen die Fraktionen. Eine Liste ist eine Fraktion.
     Sitze je Partei nach Stimmenanteil innerhalb der Liste (größter Rest) für Abspaltungen und Politiker."""
@@ -495,21 +513,10 @@ def sitze_an_fraktionen(s, sitze_listen):
     V = partei_anteile(s)
     # v338 (Abweichung 51, Doc Listenschlüssel nach Stärke) Plätze nach der erwarteten Stärke beim Abschluss (eigene Umfrage beim
     # Ereignis Listen), ohne sie nach den Anteilen am Wahltag
-    V_ab = getattr(s, "listen_staerke", None) or {}
     je_partei = {}; aus = {}
     for L, n in sitze_listen.items():
         ps = s.listen.get(L, [L])
-        Vk = V_ab if all(p in V_ab for p in ps) and len(ps) > 1 else V
-        sk_ = (getattr(s, "listen_schluessel", None) or {}).get("+".join(sorted(ps)))
-        if sk_ and all(p in sk_ for p in ps): Vk = sk_   # alte Liste mit dem Schlüssel der letzten Wahl
-        tot = sum(Vk.get(p, 0) for p in ps) or 1
-        roh = {p: n * Vk.get(p, 0) / tot for p in ps}
-        fest = {p: int(x) for p, x in roh.items()}
-        for p in sorted(roh, key=lambda p: -(roh[p] - fest[p]))[: n - sum(fest.values())]: fest[p] += 1
-        # v338 (Lücke 51) Listenschlüssel, ein im Gegenangebot zugesagter Platz geht vom Kopf der Liste an den Partner
-        kopf_l = max(ps, key=lambda p: V.get(p, 0)) if ps else None
-        for (k, x), extra in (getattr(s, "listen_platz", {}) or {}).items():
-            if set(k) == set(ps) and x in fest and kopf_l and fest.get(kopf_l, 0) > extra: fest[x] += extra; fest[kopf_l] -= extra
+        fest = sitze_in_liste(s, ps, n, V)
         je_partei.update(fest)
         if not n: continue
         form = (getattr(s, "listen_form", None) or {}).get("+".join(sorted(ps)), True)

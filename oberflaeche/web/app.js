@@ -257,7 +257,7 @@ async function pruefeAlle(w = wurzel()) {
     const pr = f.querySelector('[data-zeige=preis]'), fa = f.querySelector('[data-zeige=farbe]'), gr = f.querySelector('[data-zeige=grund]');
     if (pr && x.preis !== undefined && x.preis !== null) teil(pr, geld(x.preis));
     if (fa && x.farbe) teil(fa, chip(x.farbe, FARBEN[x.farbe] || ''));
-    if (gr) teil(gr, x.ok ? '' : grund(x.grund));
+    if (gr) teil(gr, x.ok ? '' : x.grund === 'kein_geld' && x.folgen && x.folgen.fehlt ? `§Es fehlen {n}. Bezahlt wird beim Buchen, einen Kredit gibt es unter Finanzen.|n=${geld(x.folgen.fehlt)}§` : grund(x.grund));
   });
 }
 function grund(g) { const k = 'grund_' + (g || 'unbekannt'); return Z.texte[k] !== undefined ? '§' + k + '§' : (console.warn('Grund ohne Text ' + g), '§grund_unbekannt§'); }
