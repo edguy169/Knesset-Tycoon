@@ -4937,3 +4937,7 @@ Kein Doc-Text. Jede neue Liste oder Partei bekommt eine eigene Farbe, möglichst
 Kein Doc-Text. Lange Parteinamen werden gekürzt statt vom Knopf verdeckt.
 
 Nachtrag zu 472. Verlässt eine Partei die Fraktion noch in der Wahlwoche, zeigten Chronik und Wahlergebnis die Sitze nach dem Austritt, es fehlten ihre Sitze zu den 120. Das Ergebnis der Wahl wird jetzt getrennt gemerkt (s.sitze_wahl).
+
+## 478 Buchung im Wahlkampf der Städte (Fehler, 26. Dezember 2026)
+
+Kein Doc-Text. Die Stadtauswahl der Kampagnenagentur überschrieb beim Buchen einer Aktion die gewählte Stadt, im Spielstand vom 10. April 2017 landeten Buchungen für die Jerusalemer Berge in Jerusalem. Ein Formular zählt jetzt nur seine eigenen Felder. Fester Test test_oberflaeche_stadtwerbung.

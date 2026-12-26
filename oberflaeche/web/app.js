@@ -239,7 +239,7 @@ const neueFragen = async () => (await py('fragen') || []).filter(f => !f.pflicht
 function werte(el) {
   const p = JSON.parse(el.dataset.p || '{}'), f = el.closest('[data-form]') || (el.dataset.sammeln && document.querySelector('[data-frage-inh] [data-form]'));
   if (f) f.querySelectorAll('[name]').forEach(x => {
-    if (x.dataset.setze || x.disabled) return;
+    if (x.dataset.setze || x.disabled || x.closest('[data-form]') !== f) return;   // 478 ein Formular im Formular (Agentur unter der Buchung) zählt nur für sich
     if (x.type === 'checkbox') { if (x.dataset.liste) { (p[x.name] = p[x.name] || []); if (x.checked) p[x.name].push(x.value); } else p[x.name] = x.checked; }
     else if (x.type === 'number' || x.type === 'range' || x.dataset.zahl) p[x.name] = (x.dataset.zahl ? Number(String(x.value).replace(/[^\d]/g, '')) : Number(x.value));
     else p[x.name] = x.value === '' ? null : x.value;
