@@ -1,4 +1,5 @@
 1 ICON "icon.ico"
+1 24 "start.manifest"
 1 VERSIONINFO
 FILEVERSION 1,0,0,0
 PRODUCTVERSION 1,0,0,0
@@ -11,6 +12,8 @@ BEGIN
     BEGIN
       VALUE "FileDescription", "Knesset Tycoon"
       VALUE "FileVersion", "Alpha 1.0"
+      VALUE "InternalName", "Knesset Tycoon"
+      VALUE "OriginalFilename", "Knesset Tycoon.exe"
       VALUE "ProductName", "Knesset Tycoon"
       VALUE "ProductVersion", "Alpha 1.0"
     END

@@ -101,14 +101,16 @@ if "--nur-spiel" in sys.argv: sys.exit()
 zipfile.ZipFile(Q + "/python-embed.zip").extractall(P)
 for r in sorted(glob.glob(Q + "/rad/*.whl")): zipfile.ZipFile(r).extractall(P + "/packages")
 S = P + "/packages"
-for m in ("numpy/**/tests", "bin", "*.data", "**/*.pyi", "**/*.lib"):
+for m in ("numpy/**/tests", "bin", "*.data", "**/*.pyi", "**/*.lib", "numpy/_core/_*_tests.*.pyd"):
     for p in glob.glob(S + "/" + m, recursive=True): shutil.rmtree(p) if os.path.isdir(p) else os.remove(p)
 pth = glob.glob(P + "/python3*._pth")[0]; open(pth, "w").write(os.path.basename(pth).replace("._pth", ".zip") + "\n.\ngame.dat\npackages\n")
 os.remove(P + "/python.exe"); shutil.copy(Q + "/WebView2Loader.dll", P)
 # ---- Startdatei, Anleitung, Lizenzen
 subprocess.run([sys.executable, "-m", "ziglang", "rc", "/:auto-includes", "none", "/fo", "/tmp/start.res", "start.rc"], check=True, cwd=H)
-subprocess.run([sys.executable, "-m", "ziglang", "cc", "-target", "x86_64-windows-gnu", "-Os", "-s", "-municode", "-Wl,--subsystem,windows", "-I" + H, "-o", ZIEL + "/Knesset Tycoon.exe", H + "/start.c", "/tmp/start.res", "-lole32", "-lshell32", "-ladvapi32", "-lgdi32", "-luser32", "-luuid"], check=True)
+subprocess.run([sys.executable, "-m", "ziglang", "cc", "-target", "x86_64-windows-gnu", "-Os", "-municode", "-Wl,--subsystem,windows", "-I" + H, "-o", ZIEL + "/Knesset Tycoon.exe", H + "/start.c", "/tmp/start.res", "-lole32", "-lshell32", "-ladvapi32", "-lgdi32", "-luser32", "-luuid"], check=True)
 for f in glob.glob(ZIEL + "/*.pdb"): os.remove(f)
+import pefile, time   # echter Zeitstempel und Prüfsumme, der Linker setzt sonst eine Zufallszahl und lässt die Prüfsumme leer
+pe = pefile.PE(ZIEL + "/Knesset Tycoon.exe"); pe.FILE_HEADER.TimeDateStamp = int(time.time()); pe.OPTIONAL_HEADER.CheckSum = pe.generate_checksum(); d_ = pe.write(); pe.close(); open(ZIEL + "/Knesset Tycoon.exe", "wb").write(d_)
 open(ZIEL + "/README.txt", "w", encoding="utf-8-sig", newline="\r\n").write(open(H + "/README_Spieler.txt", encoding="utf-8").read())
 L = P + "/licenses"; os.makedirs(L); shutil.move(P + "/LICENSE.txt", L + "/Python.txt"); shutil.copy(R + "/oberflaeche/web/schrift/OFL.txt", L + "/Heebo font.txt"); shutil.copy(Q + "/WebView2.txt", L)
 for d in sorted(glob.glob(S + "/*.dist-info")):
