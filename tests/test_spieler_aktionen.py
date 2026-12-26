@@ -281,6 +281,7 @@ def test_kommunal_listen_verhandlung():
     fr = {"daten": {"orte": [{"stadt": "Haifa", "moeglich": [{"liste": ["A", "B", "C"]}], "angebote": [{"id": "D"}]}]}}
     g = lambda *x: ST._p_listen(None, fr, "schicken", {"orte": {"Haifa": list(x)}})
     assert g({"tun": "anbieten", "ziel": "A+B+C", "form": "ohne_fraktion"}, {"tun": "annehmen", "angebot": "D"}) is None
+    assert g() == "kein_angebot" and ST._p_listen(None, fr, "weiter", {"orte": {}}) is None
     assert g({"tun": "anbieten", "ziel": "A"}) == "ziel_unbekannt" and g({"tun": "annehmen", "angebot": "A"}) == "angebot_unbekannt" and g({"tun": "gegenangebot", "angebot": "D"}) == "forderung_fehlt"
     with stand() as (p, s):
         ich = next(iter(SP.alle())); vor = (dict(B.V), dict(B.BW), dict(B.LAGER), B.HUERDE, B.PLATZ_W, B.KOMMUNAL, B.STRATEGISCH); regs = ["Haifa", "Restregion Haifa"]; gesehen = []

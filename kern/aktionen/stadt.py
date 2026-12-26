@@ -6,6 +6,7 @@ def _p_listen(s, fr, a, par):
     from .listen import FORMEN
     orte = {o["stadt"]: o for o in fr["daten"]["orte"]}; w = par.get("orte") or {}
     if not isinstance(w, dict) or any(r not in orte or not isinstance(x, (list, tuple)) for r, x in w.items()): return "stadt_unbekannt"
+    if a == "schicken" and not any(w.values()): return "kein_angebot"
     for r, schritte in w.items():
         ziel = {"+".join(x["liste"]) for x in orte[r]["moeglich"]}; ang = {x["id"] for x in orte[r]["angebote"]}
         for x in schritte:
