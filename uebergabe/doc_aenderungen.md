@@ -4861,3 +4861,28 @@ Kein Doc-Text. Das Wählermodell bekam die Haltung der Parteien zu den Kerninter
 
 Kein neuer Doc-Text, Berichtigung nach Kandidaten aus dem Milieu („Gründet sich eine Partei für das Milieu, fällt die Regel von selbst weg“) und Neugründung aus einem unvertretenen Milieu. Der Bonus der Listen mit drusischen Kandidaten fiel erst nach der ersten Wahl weg, jetzt sofort. Die schnelle Bindung in den ersten zwei Wahlen bekommt auch die Partei eines Spielers. Schließt sich ein Spieler einer Liste an, behält sie ihren Kandidaten aus dem Milieu auch unter dem neuen Namen. Gilt in geladenen Spielständen ab der nächsten Woche.
 Gemessen am Spielstand HaShaar, bei den Drusen 10 % am 19. Januar, danach 29, 35 und Anfang März 36 %, vor Awoda mit 23 %. Spiele ohne Spieler bleiben gleich (abdruck 60 und 260).
+
+## 461 Regierungsbildung über Wochen (Pascal, 26. Dezember 2026)
+
+Kein neuer Doc-Text, Umsetzung nach Ablauf der Regierungsbildung („Versuche nacheinander, alle 2 Wochen einer“). Mit einem Spieler laufen in der Wahlwoche Sondierung, Empfehlungen und Auftrag, danach alle 2 Wochen ein Versuch, höchstens sechs. Jeder gescheiterte Versuch steht in den Nachrichten, mit der Koalition und wer nein gesagt hat. Fragen kommen in der Woche ihres Versuchs. Verdeckte Werte und versuchte Angebote bleiben über die Wochen, die Bewertung rechnet mit dem Stand der Woche. Dazwischen führt die alte Regierung die Geschäfte.
+Ergänzung (Vorschlag). Findet der Beauftragte niemanden mehr, gibt er den Auftrag zurück, und der nächste Kandidat bekommt ihn. Ein Spieler als Verhandler hat seine Versuche einmal, danach gehen nur noch Minderheiten. Die Termine (Amtsantritt, Neuwahl) sind dieselben wie bisher. Gemessen an zwei Spielständen mit je 40 Wiederholungen, dieselbe Verteilung wie vorher (29 Regierungen zu 11 Neuwahlen, und 40 Neuwahlen). Ohne Spieler unverändert. Der Stand liegt in s.koalsuche. Fester Test test_bildung_ueber_wochen.
+
+## 462 Mehrere Partner je Runde beim Ereignis Listen (Pascal, 26. Dezember 2026)
+
+Ablauf beim Ereignis Listen, Ergänzung „Sagt ein Partner dem Spieler zu, kann er in derselben Runde weitere einladen. Gefragt wird dann nach der ganzen Liste, auch die neuen Mitglieder stimmen mit ab“. Platzt der erste Partner in der Runde, gelten auch die späteren Zusagen nicht. Parteien, die nie auf eine Liste gehen, stehen grau mit dem Grund da.
+
+## 463 Mehrere Wochen am Stück (Pascal, 26. Dezember 2026)
+
+Kein Doc-Text. Knopf „Mehrere Wochen“ mit 4, 12, 26 oder 52 Wochen, nur bei einem Spieler. Hält an bei jeder neuen Frage, bei Wahlen, beim Beginn eines Wahlkampfs und bei jedem Schritt der Regierungsbildung, dazu von Hand.
+
+## 464 Kommunale Bündnisse mit bis zu drei Parteien (Pascal, 26. Dezember 2026)
+
+Kein neuer Doc-Text. Die Rechnung ließ für Spieler schon drei Parteien zu, der Bildschirm nur eine zweite. Die beiden Partner müssen jetzt auch zueinander passen, wie bei den Computerparteien.
+
+## 465 Meldung zum Beginn des Wahlkampfs (Pascal, 26. Dezember 2026)
+
+Kein Doc-Text. Nachricht und eigenes Fenster zum Beginn des Wahlkampfs für die Knesset und in den Städten, dazu ein Hinweis auf der Übersicht, solange der Wahlkampf in den Städten läuft. „regulär“ im Kopf fällt bei vorgezogenen Wahlen weg.
+
+## 466 Angebot einer Ratskoalition (Pascal, 26. Dezember 2026)
+
+Kein Doc-Text. Fraktionen aus mehreren Parteien hießen „?“. Das Fenster zeigt jetzt, worum es geht, die Sitze je Partei, die nötige Mehrheit und was ohne den Spieler fehlt. Rat und Karte zählen in der Ratskoalition jetzt auch die Sitze gemeinsamer Fraktionen mit (Karmel im Spielstand vom 7. März 2016, 16 statt 13). In den Regionen steht der Vorsitz im Regionalrat statt des Vize-Bürgermeisters, und die Karte zeigt die Ratskoalition. Geprüft Galiläa und Golan im selben Stand, Hadash 7, Ra'am 4, Balad 3 und Ta'al 2 sind 16 von 31 und damit die Mehrheit.

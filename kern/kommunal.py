@@ -169,7 +169,8 @@ class Rat:
         """Der Spieler antwortet selbst, wo ohne ihn die Mehrheit fehlt (Doc Kommunalwahlen, Zeile Spieler), sonst rechnet seine Partei."""
         return bool(self._mensch(u)) and (sum(self.S[x] for x in c) - self.S[u]) * 2 <= self.N
     def _fragen(self, u, kopf, c, h, runde):
-        a, _ = SP.frage_jetzt(self._mensch(u), "rat_angebot", "Stadtrat", {"stadt": getattr(self, "region", None), "kopf": kopf, "koalition": c, "vize": h, "runde": runde + 1},
+        a, _ = SP.frage_jetzt(self._mensch(u), "rat_angebot", "Stadtrat", {"stadt": getattr(self, "region", None), "kopf": kopf, "koalition": c, "vize": h, "runde": runde + 1,
+                              "rat": self.N, "regional": not self.stadt, "sitze": {x: self.S[x] for x in c}, "parteien": {x: list(self.M[x]) for x in c}, "meine": u},   # 466
                               ["annehmen", "ablehnen"] + (["vize_verlangen"] if self.stadt and h != u and runde < 2 else []))
         return {"annehmen": "ja", "ablehnen": "nein", "vize_verlangen": "gegen"}[a]
     def _bilden_spieler(self, kopf, n, opts, rnd):
@@ -574,7 +575,7 @@ def spieler_listen(s, regs):
         for r in regs:
             v = _stimmen(r, s=s); tot = sum(v.values()) or 1; n = RATSGROESSE.get(r, 31); h = 0.75 / n * tot; x = v.get(p, 0.0)
             partner = sorted(q for q in v if q != p and not SP.ist(q) and v[q] / tot >= 0.005 and buendnis_moeglich(p, q))
-            orte.append({"stadt": r, "aussicht": SP.farbe_chance(1.0 if x >= 2 * h else (0.6 if x >= 1.2 * h else (0.3 if x >= 0.8 * h else 0.05))), "partner": partner,
+            orte.append({"stadt": r, "aussicht": SP.farbe_chance(1.0 if x >= 2 * h else (0.6 if x >= 1.2 * h else (0.3 if x >= 0.8 * h else 0.05))), "partner": partner, "dazu": {q: [x for x in partner if x != q and buendnis_moeglich(q, x) and buendnis_moeglich(x, q)] for q in partner},   # 464 höchstens 3 Parteien, jede muss zu jeder passen
                          "anfragen": [q for q in partner if v[q] < 1.5 * h and x + v[q] >= h], "kandidaten": [q["name"] for q in kandidaten(s, p, r)]})
         _, par = SP.frage_jetzt(p, "kommunal_listen", "KommunalListen", {"orte": orte}, ["festlegen"])
         for r in regs: s.kommunal_spieler[(p, r)] = dict((par.get("orte") or {}).get(r) or {}); _kandidatur_zusagen(s, r, p)

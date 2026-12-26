@@ -144,7 +144,12 @@ class Bruecke:
         else:
             f = next((f for f in self._p.fragen() if f.get("pflicht")), None)
             if f: r["bildschirm"], r["param"] = f.get("bildschirm") or "Nachrichten", {"frage": f["id"]}
-        if r.get("woche_gerechnet"): self._n = None; self._sichern_still()
+        if r.get("woche_gerechnet"):
+            # 463 hier hält „Mehrere Wochen“ an
+            r["halt"] = any(x.startswith(("Regierung ", "Neuwahl am", "Konstruktives", "Auftrag zur", "Versuch ")) or "gibt den Auftrag" in x or "löst die Knesset" in x for x in neu)
+            for x in neu:
+                if x.startswith("Wahlkampf zu") and ", Wahltag " in x: r["halt"] = True; r["wahlkampf"] = {"art": "kommunal" if "Kommunalwahlen" in x else "knesset", "tag": x[-10:]}   # 465 eigenes Fenster
+            self._n = None; self._sichern_still()
         return r
     def fragen(self): return sauber(self._p.fragen()) if self._p is not None else []
     def antworten(self, frage_id, antwort, parameter=None):

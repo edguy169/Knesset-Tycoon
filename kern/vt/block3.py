@@ -1100,8 +1100,10 @@ def ereignis(seed, log=False):
         for v, L, M, fr in sorted(annahme, key=lambda x: -x[0]):
             if id(L) in vergeben or id(M) in vergeben or L not in listen or M not in listen: continue
             vergeben |= {id(L), id(M)}
-            listen.remove(L); listen.remove(M); neu = L + M; listen.append(neu); form[tuple(sorted(neu))] = fr
-            if MN: MN.steht(neu)
+            listen.remove(L); listen.remove(M); neu = L + M; listen.append(neu); form[tuple(sorted(neu))] = fr; B_gerissen = False
+            for M2, fr2, p2 in (MN.steht(neu) if MN else ()):   # 462 weitere Partner des Spielers aus derselben Runde
+                if id(M2) in vergeben or M2 not in listen or B_gerissen: B_gerissen = True; MN.weg(p2, M2); continue   # sie sagten für die ganze Liste zu
+                vergeben.add(id(M2)); listen.remove(neu); listen.remove(M2); form.pop(tuple(sorted(neu)), None); neu = neu + M2; listen.append(neu); form[tuple(sorted(neu))] = fr2
             if log: print("   steht", "+".join(neu))
             if _SPUR_YA and any(x in _GY for x in neu): SPUR_GY.append(("steht", runde, "+".join(neu)))
         # 393 (Entscheidung Pascal, Nachtrag 2 zu Folgeauftrag zu v58, Ergänzung zu Antreten oder verzichten, Schalter KT_AN=liste_huerde,

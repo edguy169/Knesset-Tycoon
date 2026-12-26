@@ -58,6 +58,7 @@ def start(s, listen, wahltag):
     grenze = FI.stichtag(s, listen)
     wochen = max(1, min(WOCHEN, (wahltag - s.datum).days // 7))
     s.wk = {"wahltag": wahltag, "listen": {}, "w": {}, "start": s.datum}
+    if SP.MENSCHEN: s.melde(f"Wahlkampf zur Knesset beginnt, Wahltag {wahltag.isoformat()}")   # 465
     for L, ps in listen.items():
         g = grenze[L]
         if SP.MENSCHEN and SP.ist(SP.planer(s, ps)):   # ein Spieler plant, er bucht Agentur und Aktionen selbst (buchen, agentur_buchen)

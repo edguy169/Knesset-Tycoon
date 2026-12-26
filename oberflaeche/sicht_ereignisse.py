@@ -1,6 +1,6 @@
 """Ansichten der Ereignisse vor und nach Wahlen. Steht eine Frage des Spiels offen, kommt sie als frage mit, sonst zeigt die Seite den Stand"""
 import datetime, itertools, random, re, sys
-from .ansichten import (sicht, A, V, W, LD, FI, PO, KO, KM, GZ, UM, RG, B, N, WA, c, stufen, iso, fl, pos, amt, liste_von, parteien_aktiv, umfrage_tabelle, fragen, termine, regionswahl, lager_von, lager_sitze, person_kurz, STUFE, groll_farbe)
+from .ansichten import (rats_parteien, sicht, A, V, W, LD, FI, PO, KO, KM, GZ, UM, RG, B, N, WA, c, stufen, iso, fl, pos, amt, liste_von, parteien_aktiv, umfrage_tabelle, fragen, termine, regionswahl, lager_von, lager_sitze, person_kurz, STUFE, groll_farbe)
 from .sicht_knesset import zufriedenheit, st_partner, minister, bestaetigung_zeilen, blockade
 def frage(b, *namen):
     fs = [f for f in fragen(b) if f.get("bildschirm") in namen]; i = b.p.get("frage")
@@ -105,12 +105,22 @@ def empfehlungen(b):
         if k: z[k] += n
         else: ohne += n
     return [[(V.CH.get(f) or {}).get("name"), n, f] for f, n in sorted(z.items(), key=lambda x: -x[1])], ohne
+def versuche(b):
+    """461 Stand einer laufenden Regierungsbildung, die gescheiterten Versuche und der nächste Termin"""
+    W = getattr(b.s, "koalsuche", None)
+    if not W or not W.get("weiter"): return None
+    z = []
+    for kopf, c_, antw, weg in W["log"]:
+        g = lambda *w: [f.lstrip("~") for f, a in antw.items() if a in w]
+        wer, was = (weg, "nein") if weg else (g("nein"), "nein") if g("nein") else (g("gegen"), "keine Einigung") if g("gegen") else (g("ent"), "nur Enthaltung") if g("ent") else ([], "abgebrochen")
+        z.append({"kopf": kopf, "koalition": [f.lstrip("~") for f in c_ or ()], "wer": wer, "was": c("rot", was)})
+    return {"nr": W["nr"], "am": iso(W["weiter"]), "zeilen": z}
 @sicht("Regierungsbildung")
 def regierungsbildung(b, p):
     f = b.f or max(b.sz, key=b.sz.get); em, ohne = empfehlungen(b); fr = frage(b, "Regierungsbildung")
     zeig = lambda x: {"fraktionen": [[q, None if q == f else c("gruen", "ja") if x[2][q] else c("rot", "nein")] for q in x[0]], "sitze": x[1]}
     alle = echte_marken(b, f)
-    return {"fraktion": f, "frage": fr, "mit": [zeig(x) for x in alle if f in x[0]][:3], "ohne": [zeig(x) for x in alle if f not in x[0]][:4], "kandidaten": em, "uebergang": b.uebergang,
+    return {"fraktion": f, "frage": fr, "mit": [zeig(x) for x in alle if f in x[0]][:3], "ohne": [zeig(x) for x in alle if f not in x[0]][:4], "kandidaten": em, "uebergang": b.uebergang, "versuche": versuche(b),
             "neuwahl": iso(b.s.termine.get("knesset")) if b.s.regierung.get("geschaeftsfuehrend") and not getattr(b.s, "bildung_offen", False) else None}
 @sicht("Zuschauer")
 def zuschauer(b, p):
@@ -186,7 +196,7 @@ def kommunal_ergebnis(b):
         if pz: o["prozent"] = int(pz[2])
     return out
 def rat(b, r):
-    x = {k: v for k, v in (b.s.raete.get(r) or {}).items() if v}; return {"region": r, "sitze": sorted(x.items(), key=lambda y: -y[1]), "groesse": sum(x.values()), "koalition": list(b.s.ratskoalition.get(r) or ()), "vize": next(({"name": q["name"], "partei": q.get("partei")} for q in b.s.politiker if q.get("heimat") == r and q.get("amt") in ("Vize-Bürgermeister", "Vorsitz Regionalrat") and q["status"] == "aktiv"), None)}
+    x = {k: v for k, v in (b.s.raete.get(r) or {}).items() if v}; return {"region": r, "sitze": sorted(x.items(), key=lambda y: -y[1]), "groesse": sum(x.values()), "koalition": rats_parteien(b.s, r), "stadt": r in KM.STAEDTE, "vize": next(({"name": q["name"], "partei": q.get("partei")} for q in b.s.politiker if q.get("heimat") == r and q.get("amt") in ("Vize-Bürgermeister", "Vorsitz Regionalrat") and q["status"] == "aktiv"), None)}
 @sicht("Kommunalwahl", "KommunalArcade")
 def kommunalwahl(b, p):
     s = b.s; arc = any(r not in KM.STAEDTE for r in s.raete); soll = "KommunalArcade" if arc else "Kommunalwahl"
@@ -198,7 +208,7 @@ def kommunalwahl(b, p):
     return {"zeilen": z, "rat": rat(b, reg), "bm": (s.buergermeister.get(reg) or {}).get("name"), "datum": max((x["datum"] for x in e.values()), default=None), "termin": t[0] if t else None, "frage": frage(b, "Kommunalwahl", "KommunalArcade", "Stadtrat"), "arcade": arc}
 @sicht("Stadtrat")
 def stadtrat(b, p):
-    s = b.s; fr = frage(b, "Stadtrat", "Kommunalwahl"); reg = p.get("region") or ((fr or {}).get("daten") or {}).get("region") or "Haifa"; x = rat(b, reg); bm = s.buergermeister.get(reg) or {}
+    s = b.s; fr = frage(b, "Stadtrat", "Kommunalwahl"); reg = p.get("region") or ((fr or {}).get("daten") or {}).get("stadt") or "Haifa"; x = rat(b, reg); bm = s.buergermeister.get(reg) or {}
     return {"rat": x, "regionen": list(s.raete), "bm": bm.get("name"), "bm_partei": bm.get("partei"), "stadt": reg in KM.STAEDTE, "koalition_sitze": sum(n for q, n in x["sitze"] if q in x["koalition"]), "frage": fr}
 @sicht("KommunalListen")
 def kommunal_listen(b, p):

@@ -204,6 +204,34 @@ def test_listenname():
     for x in L: p.s.listen.pop(x)
     p.s.listen["+".join(L)] = L; AL.namen_fragen(p.s); f = next(x for x in p.fragen() if x["art"] == "listenname"); assert f["daten"]["name"] == "Beyachad Test"
 
+def test_bildung_ueber_wochen():
+    """461 Mit Spieler Auftrag in der Wahlwoche, dann alle 2 Wochen ein Versuch, dazwischen gesichert. Die Bildung der Milieus bleibt unberührt."""
+    import datetime, tempfile, os
+    from kern import speichern
+    _S.clear(); p = api.Partie.neu(1, [{"partei": "Likud"}]); versuche = []
+    for _ in range(40):
+        for _ in range(60):
+            fr = p.fragen()
+            if not fr: break
+            f = fr[0]
+            if f["art"] == "verhandeln": versuche.append(p.s.datum); assert p.antworten(f["id"], "verzichten")["ok"]; continue
+            assert any(p.antworten(f["id"], a)["ok"] for a in f["antworten"]), f["art"]
+        if getattr(p.s, "koalsuche", None):
+            pf = os.path.join(tempfile.mkdtemp(), "x.ktspiel"); speichern.sichern(p, pf); p = speichern.laden(pf)
+        p.zug_beenden()
+        if any(x.startswith("Regierung ") for _, x in p.s.chronik) and not p.s.koalsuche: break
+    tag = p.s.letzte_wahl; tage = [(v - tag).days for v in versuche]; assert tage[:3] == [14, 28, 42] and len(set(tage)) == len(tage) <= 6, tage   # danach höchstens Minderheiten
+    m = [x for _, x in p.s.chronik]; assert sum(x.startswith("Auftrag zur Regierungsbildung") for x in m) == 1 and sum(x.endswith("entfällt") for x in m) == len(versuche)
+    assert isinstance(getattr(p.s, "bildung", {}), dict)
+    if p.s.regierung.get("geschaeftsfuehrend") or not p.s.regierung.get("koalition"): assert (p.s.termine["knesset"] - tag).days >= 200
+
+def test_rat_drei_parteien():
+    """464 Kommunal bis zu 3 Parteien, die beiden Partner müssen auch zueinander passen."""
+    from kern.aktionen import stadt as ST
+    fr = {"daten": {"orte": [{"stadt": "Haifa", "partner": ["A", "B", "C"], "dazu": {"A": ["B"], "B": ["A"], "C": []}, "kandidaten": []}]}}
+    g = lambda *m: ST._p_listen(None, fr, "festlegen", {"orte": {"Haifa": {"antreten": True, "liste_mit": list(m)}}})
+    assert g("A") is None and g("A", "B") is None and g("A", "C") == "partner_ungueltig" and g("A", "B", "C") == "partner_ungueltig"
+
 def test_zielmilieus_setzen():
     """451 Der Spieler wechselt seine Zielmilieus selbst, wer wegfällt, bekommt 15 Groll, danach sind beide gesperrt."""
     from kern import modell as MM

@@ -126,7 +126,7 @@ class Mensch:
     # ---- Verhandler ----
     def verhandeln(self, kopf, nr, v, n, marks, opts, hv):
         """Ein Versuch des Spielers als Verhandler. Er wählt eine übrige Option, baut die Angebote und bessert höchstens zweimal nach."""
-        p = SP.fuehrt(kopf); liste = []
+        p = SP.fuehrt(kopf); liste = []; self.zuletzt = (None, None)   # 461 Koalition und Antworten dieses Versuchs, für die Nachrichten
         for c in sorted(opts, key=lambda c: (-sum(V.SITZE.get(x.lstrip("~"), 0) for x in c), c)):
             P, T = V.teile(c); a = V.standardangebot(kopf, P); ch = 1.0
             for f in P[1:] + T:
@@ -178,7 +178,7 @@ class Mensch:
                 if f in pokert: V.POKER_FORMATION.append((kopf, f, tuple(sorted({halter[r] for r in halter if halter[r] not in (kopf, f) and z[3].get(r) == f}))))
                 benannt, anzahl, gesetz, halter = z
             gepokert |= pokert - set(geben)
-        V.VERSUCHE.append((kopf, tuple(c), dict(antw), dict(antw)))
+        V.VERSUCHE.append((kopf, tuple(c), dict(antw), dict(antw))); self.zuletzt = (c, antw)
         return None
 
 def aerger_farbe(f, P, T=()):

@@ -15,6 +15,7 @@ def start(s, b, regs, wahltag):
     from . import kommunal as KO
     if not hasattr(s, "wk_kommunal") or s.wk_kommunal is None: s.wk_kommunal = {}
     wb = _wb()
+    if SP.MENSCHEN: s.melde(f"Wahlkampf zu den Kommunalwahlen beginnt, Wahltag {wahltag.isoformat()}")   # 465
     for r in regs:
         if r not in W.M.D["regionen"]: continue
         anteil = W.M.D["regionen"][r]["wb"] / wb

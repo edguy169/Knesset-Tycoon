@@ -1117,6 +1117,36 @@ MITGLIED_SITZE = {}; EMPF_GROLL = []   # v338 (Abweichung 35) Sitze je Partei (v
 POKER_FORMATION = []   # v338 (Abweichung 59) (Verhandler, Pokernder, Verlierer) bei jedem Nachgeben in der Regierungsbildung
 VERSUCHE = []   # 326 (Folgeauftrag zu v41, Punkt 2), je Bildung die wirklich verhandelten Optionen (Kopf, Option, Antworten), regierung.bilden leert
 _DBG_FORM = bool(_os.environ.get("KT_DBG_FORM"))   # nur Diagnose (Folgeauftrag zu v37, Punkt 3 a), Ausgabe der Antworten je Versuch
+# 461 (Doc Ablauf der Regierungsbildung, Versuche nacheinander, alle 2 Wochen einer). Mit einem Spieler läuft die Bildung über Wochen. WOCHEN hält,
+# was aus den früheren Wochen bleibt (kern/spiel.py, _regierung_bilden, gesichert in s.koalsuche). Nach jedem gescheiterten Versuch hält die
+# Rechnung an, zwei Wochen später läuft sie von vorn, und der nächste Versuch kommt dran. Verdeckte Werte, versuchte Angebote und die
+# Reihenfolge der Verhandler bleiben. Ohne Spieler ist WOCHEN leer, dann laufen alle Versuche wie bisher in einem Zug
+WOCHEN = [None]; GEGANGEN = [None]
+class BildungPause(BaseException): """Der Auftrag ist vergeben oder ein Versuch gescheitert, der nächste kommt in 2 Wochen."""
+def _frueher(verdeckt, versuche, zaehl):
+    """Zwischenstand dieser Stufe (Mehrheit, Minderheit, Rotation) aus den letzten Wochen, sonst None."""
+    W_ = WOCHEN[0]
+    if not W_ or NUR[0]: return None
+    st = W_["stufen"].setdefault(("--toleranz" in sys.argv, "--minderheit_nach_scheitern" in sys.argv, tuple(sorted(ROTATION))), {"versuche": versuche, "weg": {}, "aufgedeckt": set(), "versucht": set(), "fehl": set()})
+    for f, k in list(st["aufgedeckt"]):
+        k3 = (f, k, (CH.get(f) or {}).get("name"))
+        if k3 in VERDECKT_NEU: verdeckt[(f, k)] = VERDECKT_NEU[k3]
+        else: st["aufgedeckt"].discard((f, k))   # ein neuer Chef hat einen neuen verdeckten Wert
+    if W_["auftrag"] is None: W_["auftrag"] = (versuche[0][0], {k: int(round(n)) for k, n in zaehl.items()}); raise BildungPause()   # in der Wahlwoche Sondierung und Empfehlungen
+    return st
+def _pause(kopf, st, c=None, antw=None):
+    if st is None: return
+    st["weg"][kopf] = st["weg"].get(kopf, 0) + 1; W_ = WOCHEN[0]
+    W_["log"].append((kopf, tuple(c) if c else None, dict(antw or {}), sorted(GEGANGEN[0]) if GEGANGEN[0] else None)); GEGANGEN[0] = None
+    if W_["nr"] < W_["hoechstens"]: raise BildungPause()   # danach ist die Frist um, der Rest entscheidet sich in dieser Woche
+def _verbraucht(kopf, n):
+    """Ein Spieler als Verhandler hat seine Versuche einmal, nicht noch einmal in jeder Stufe, und wird je Woche einmal gefragt.
+    0 frei, 1 seine Versuche sind um (nur Minderheiten gehen noch), 2 diese Woche schon verhandelt."""
+    W_ = WOCHEN[0]
+    if not W_ or NUR[0] or not (MENSCH[0] and MENSCH[0].fuehrt(kopf)): return 0
+    if any(x[0] == kopf for x in W_["log"][W_["gemeldet"]:]): return 2
+    return int(sum(1 for x in W_["log"] if x[0] == kopf) >= n)
+
 def formation(seed, log=False):
     global _MARKS
     rnd = random.Random(seed); POKER_FORMATION.clear()
@@ -1206,10 +1236,13 @@ def formation(seed, log=False):
     versuche = [(ordnung[0], 3), (ordnung[1], 2)] + [(k, 1) for k in ordnung[2:3]]   # Phase 3, ein Versuch (dritter Kandidat)
     if NUR[0]: versuche = [(NUR[0], 1)]
     verdeckt = {}; aufgedeckt = set(); gescheitert = set(); versucht = set(); _GESCH[0] = gescheitert
-    nr = 0; gesamt_v = sum(n for _, n in versuche)
+    fr_ = _frueher(verdeckt, versuche, zaehl); weg_ = fr_["weg"] if fr_ else {}
+    if fr_: versuche, aufgedeckt, versucht, gescheitert = fr_["versuche"], fr_["aufgedeckt"], fr_["versucht"], fr_["fehl"]; _GESCH[0] = gescheitert
+    nr = sum(weg_.values()); gesamt_v = sum(n for _, n in versuche)
     for kopf, n in versuche:
-        for v in range(n):
+        for v in range(min(n, weg_.get(kopf, 0)), n):
             nr += 1; LETZTER[0] = nr == gesamt_v   # v338 (Abweichung 171) auch im Hauptweg zählt die Umfrage im letzten Versuch doppelt
+            if _verbraucht(kopf, n): continue
             if MENSCH[0]: MENSCH[0].vor_versuch(nr, kopf, marks, gescheitert)
             opts = [c for c, m in marks.items() if c[0] == kopf and all(x[0] for x in m.values()) and (c not in gescheitert or "--nachbessern" in sys.argv)]
             if not opts: continue
@@ -1227,6 +1260,7 @@ def formation(seed, log=False):
             if MENSCH[0] and MENSCH[0].fuehrt(kopf):
                 r_ = MENSCH[0].verhandeln(kopf, nr, v + 1, n, marks, opts, hv)
                 if r_: r_.update(versuch=nr, empf=dict(zaehl), marks=marks); return r_
+                _pause(kopf, fr_, *MENSCH[0].zuletzt)
                 continue
             bewertet = []
             for c in opts:
@@ -1304,7 +1338,7 @@ def formation(seed, log=False):
                     else:
                         PSTAT["nein"] += 1
                         if any(summe(f, kopf, c, halter, gesetz)[0] + hv(f) < jag(f) for f in gepokert):
-                            PSTAT["geht"] += 1; antw = {f: "nein" for f in c[1:]}
+                            PSTAT["geht"] += 1; GEGANGEN[0] = {f for f in gepokert if summe(f, kopf, c, halter, gesetz)[0] + hv(f) < jag(f)}; antw = {f: "nein" for f in c[1:]}
                     for f in gepokert: aufgedeckt.add((f, kopf))
                     gepokert = set()
                     if any(a == "nein" for a in antw.values()): break
@@ -1324,6 +1358,7 @@ def formation(seed, log=False):
             if log:
                 print(f"Versuch {nr} {kopf}: {c} -> {'ok' if ok else antw}")
             if not ok and "--nachbessern" not in sys.argv: gescheitert.add(c)
+            if not ok: _pause(kopf, fr_, c, antw)
             if ok:
                 h_ = {r: x for r, x in halter.items() if not r.startswith("_")}   # v338 (Abweichung 56) Rotation getrennt
                 return {"kopf": kopf, "combo": c, "halter": h_, "gesetz": gesetz, "versuch": nr, "empf": dict(zaehl), "marks": marks, "poker": list(POKER_FORMATION), "rot": halter.get("_rot")}
@@ -1395,7 +1430,9 @@ def formation_tol(seed, log=False):
     versuche = [(ordnung[0], 3), (ordnung[1], 2)] + [(k, 1) for k in ordnung[2:3]]   # Phase 3, ein Versuch (dritter Kandidat)
     if NUR[0]: versuche = [(NUR[0], 1)]
     verdeckt = {}; aufgedeckt = set(); versucht = set(); fehl = set(); _GESCH[0] = fehl
-    nr = 0; protokoll = []
+    fr_ = _frueher(verdeckt, versuche, zaehl); weg_ = fr_["weg"] if fr_ else {}
+    if fr_: versuche, aufgedeckt, versucht, fehl = fr_["versuche"], fr_["aufgedeckt"], fr_["versucht"], fr_["fehl"]; _GESCH[0] = fehl
+    nr = sum(weg_.values()); protokoll = []
     def hv(f, kopf):
         if MENSCH[0] and MENSCH[0].beteiligt(f): return 0.0
         if (f, kopf) not in verdeckt:
@@ -1407,15 +1444,18 @@ def formation_tol(seed, log=False):
         return verdeckt[(f, kopf)]
     gesamt = sum(n for _, n in versuche)
     for kopf, n in versuche:
-        for v in range(n):
+        for v in range(min(n, weg_.get(kopf, 0)), n):
             nr += 1; LETZTER[0] = nr == gesamt
             mehr = [c for c, m in marks.items() if c[0] == kopf and alle_ok(m) and not teile(c)[1]]
+            um_ = _verbraucht(kopf, n)
+            if um_ == 2: continue
+            if um_: fehl.update(mehr)
             if "--minderheit_nach_scheitern" in sys.argv and all(c in fehl for c in mehr):
                 if kopf not in _MIN: _MIN[kopf] = minderheit_marks(kopf)
                 for c, m in _MIN[kopf].items(): marks.setdefault(c, m)
                 if MENSCH[0]: MENSCH[0].marken(marks)
             if MENSCH[0]: MENSCH[0].vor_versuch(nr, kopf, marks, fehl)
-            opts = [c for c, m in marks.items() if c[0] == kopf and alle_ok(m)]
+            opts = [c for c, m in marks.items() if c[0] == kopf and alle_ok(m) and not (um_ and not teile(c)[1])]
             if _DBG_FORM: print("DBG-TOL Versuch", nr, kopf, "Optionen", len(opts), [o_ for o_ in opts if teile(o_)[1]][:6], flush=True)
             if not opts: protokoll.append((nr, kopf, None, "keine Option")); continue
             if MENSCH[0] and MENSCH[0].fuehrt(kopf):
@@ -1423,6 +1463,7 @@ def formation_tol(seed, log=False):
                 if r_: r_.update(versuch=nr, empf=dict(zaehl), wer=empf, protokoll=protokoll, plan=plan); return r_
                 if "--minderheit_nach_scheitern" in sys.argv and kopf not in _MIN:   # nach einem Fehlschlag kommen die Minderheiten dazu
                     fehl.update(mehr)
+                _pause(kopf, fr_, *MENSCH[0].zuletzt)
                 continue
             bewertet = []
             for c in opts:
@@ -1508,7 +1549,7 @@ def formation_tol(seed, log=False):
             protokoll.append((nr, kopf, c, "ok" if ok else dict(antw), stimmen))
             VERSUCHE.append((kopf, tuple(c), "ok" if ok else dict(antw), dict(antw)))   # 326, dazu die Antworten
             if log: print(f"Versuch {nr} {kopf}: {c} -> {'ok' if ok else antw} Stimmen {stimmen}")
-            if not ok: fehl.add(c)
+            if not ok: fehl.add(c); _pause(kopf, fr_, c, antw)
             if ok:
                 return {"kopf": kopf, "combo": c, "halter": {r: x for r, x in halter.items() if not r.startswith("_")}, "rot": halter.get("_rot"), "gesetz": gesetz, "versuch": nr, "empf": dict(zaehl), "wer": empf,
                         "stimmen": stimmen, "protokoll": protokoll, "plan": plan, "poker": list(POKER_FORMATION)}

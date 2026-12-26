@@ -359,20 +359,62 @@ def _zehut(s):
     s.listen = getattr(s, "listen", None) or {L: list(ps) for L, ps in waehler._START_LISTEN.items()}; s.listen["Zehut"] = ["Zehut"]
     waehler.setze_listen(s.listen)
 
+BILDUNG_VERSUCHE = 6   # drei, zwei und ein Versuch (Doc Ablauf der Regierungsbildung)
 def _regierung_bilden(s):
-    from . import treue as _TR; _TR.nach_wahl(s)   # Nachtrag 1 zu v43, Punkt 2 (Schalter KT_AN=chef_treue)
+    """461 mit Spielern über Wochen. In der Wahlwoche Sondierung, Empfehlungen und Auftrag, danach alle 2 Wochen ein Versuch. s.koalsuche hält
+    den Stand dazwischen. Ohne Spieler laufen alle Versuche in einem Zug, die Termine sind dieselben."""
+    from . import spieler as _SP
+    V = regierung._V; W = getattr(s, "koalsuche", None)
+    if not _SP.MENSCHEN and W is None: return _bildung_rechnen(s, None)
+    if W is None:
+        from . import kalender as _KA
+        W = s.koalsuche = {"tag": s.datum, "nr": 0, "hoechstens": BILDUNG_VERSUCHE, "auftrag": None, "stufen": {}, "log": [], "verdeckt": {}, "nicht": set(), "versuche": [], "seeds": {}, "gesprengt": 0, "zurueck": [], "gemeldet": 0}; s.bildung_log = []
+        s.letzte_wahl = s.datum; s.termine["knesset"] = _KA.regulaerer_termin(s.datum); politiker.gruppen_sitze(s)
+        if s.regierung.get("koalition") and not s.regierung.get("uebergang"): s.regierung = dict(s.regierung, geschaeftsfuehrend=True)   # die alte Regierung führt die Geschäfte weiter
+    V.WOCHEN[0] = W; V.GEGANGEN[0] = None
+    try: _bildung_rechnen(s, W)
+    except V.BildungPause:
+        if W["nr"] == 0:
+            k, z = W["auftrag"]; s.melde(f"Auftrag zur Regierungsbildung an {k}, {z.get(k, 0)} Empfehlungen")
+        else: _versuche_melden(s, W)
+        W["verdeckt"] = dict(V.VERDECKT_NEU); W["nicht"] = set(V.NICHT); W["versuche"] = list(V.VERSUCHE)
+        W["nr"] += 1; W["weiter"] = s.datum + datetime.timedelta(weeks=2); s.bildung_offen = True
+    else: s.koalsuche = None
+    finally: V.WOCHEN[0] = None; V.NICHT.clear(); V.ROTATION.clear(); V._MARKS = None; V._ANG.clear(); V._MIN.clear()
+
+def _versuche_melden(s, W):
+    """Die Versuche dieser Woche in die Nachrichten, mit der Koalition und wer nein gesagt hat."""
+    n, W["gemeldet"] = W["gemeldet"], len(W["log"])
+    for i, (kopf, c, antw, weg) in enumerate(W["log"][n:], n + 1):
+        if not c: s.melde(f"Versuch {i} von {kopf} entfällt"); continue
+        namen = "+".join(x.lstrip("~") for x in c); st = lambda *w: [f.lstrip("~") for f, a in antw.items() if a in w]
+        if weg: s.melde(f"Versuch {i} von {kopf} gescheitert, {namen}, Nein von {', '.join(weg)}")
+        elif st("nein"): s.melde(f"Versuch {i} von {kopf} gescheitert, {namen}, Nein von {', '.join(st('nein'))}")
+        elif st("gegen"): s.melde(f"Versuch {i} von {kopf} gescheitert, {namen}, keine Einigung mit {', '.join(st('gegen'))}")
+        elif st("ent"): s.melde(f"Versuch {i} von {kopf} gescheitert, {namen}, Enthaltung von {', '.join(st('ent'))}")
+        else: s.melde(f"Versuch {i} von {kopf} abgebrochen, {namen}")
+
+def _bildung_rechnen(s, W):
+    from . import treue as _TR
+    if W is None or not W["nr"]: _TR.nach_wahl(s)   # Nachtrag 1 zu v43, Punkt 2 (Schalter KT_AN=chef_treue)
+    def _seed(k):
+        if W is None: return s.zufall.randrange(10**9)
+        if k not in W["seeds"]: W["seeds"][k] = s.zufall.randrange(10**9)
+        return W["seeds"][k]
+    tag = W["tag"] if W else s.datum
     politiker.groll_in_verhandlungen(s)
     s.regierung_vorher = (s.regierung.get("koalition") or (None,))[0] if not s.regierung.get("uebergang") else "Likud"   # v338 (Lücke 35)
     regierung._V._MARKS = None; regierung._V._ANG.clear()
     s.rotation = None
     regierung._V.VERDECKT_NEU.clear()
     regierung._V.NICHT.clear(); regierung._V.VERSUCHE.clear()   # 326, alle Versuche einer Bildung
-    r = regierung.bilden(s.zufall.randrange(10**9), s)
+    if W: regierung._V._MIN.clear(); regierung._V.VERDECKT_NEU.update(W["verdeckt"]); regierung._V.NICHT.update(W["nicht"]); regierung._V.VERSUCHE.extend(W["versuche"])
+    r = regierung.bilden(_seed(("lauf", W["gesprengt"] if W else 0)), s)
     # Entscheidung B (Folgeauftrag zu v10). Niemand tritt in eine Regierung ein, die er nach derselben Rechnung gleich wieder sprengen
     # würde. Die Kombination fällt weg, und die Bildung läuft ohne sie weiter, höchstens 6 mal (Ü, Rechenzeit)
-    s.bildung_log = []
+    if W is None: s.bildung_log = []
     if "eintritt_anreiz" not in AUS:
-        for _ in range(6):
+        for _ in range(6 - (W["gesprengt"] if W else 0)):
             if not r["combo"]: break
             wer = koalition.wuerde_sprengen(s, r)
             if not wer: break
@@ -382,7 +424,10 @@ def _regierung_bilden(s):
             if r.get("tolerierer"): regierung._V.NICHT.update(("min", f, r["kopf"]) for f in wer)   # ohne Mehrheit verliert er in keiner Zusammensetzung etwas
             else: regierung._V.NICHT.add(frozenset(voll))
             regierung._V._MARKS = None; regierung._V._ANG.clear(); regierung._V._MIN.clear()
-            r = regierung.bilden(s.zufall.randrange(10**9), s)
+            if W:
+                W["gesprengt"] += 1; W["stufen"].clear()   # die übrigen Koalitionen dürfen von vorn, wie ohne Spieler
+                if W["nr"] < W["hoechstens"]: raise regierung._V.BildungPause()
+            r = regierung.bilden(_seed(("lauf", W["gesprengt"] if W else 0)), s)
         else:
             if r["combo"] and koalition.wuerde_sprengen(s, r): r = dict(r, combo=None, halter=None)
     if not r["combo"] and not s.bildung_log:
@@ -390,7 +435,7 @@ def _regierung_bilden(s):
         ego = {f for f in regierung._V.F if regierung._V.SITZE.get(f) and regierung._V.CH[f]["typ"] in ("Egoist", "Strippenzieher", "Karrierist") and f in regierung._V.KANDIDAT}   # v338 (Lücke 56) auch andere machtbewusste Chefs
         if ego:
             regierung._V.ROTATION.clear(); regierung._V.ROTATION.update(ego); regierung._V._MARKS = None; regierung._V._ANG.clear()
-            r = regierung.bilden(s.zufall.randrange(10**9), s)
+            r = regierung.bilden(_seed("rotation"), s)
             regierung._V.ROTATION.clear(); regierung._V._MARKS = None; regierung._V._ANG.clear()
             rot = [f for f in (r["combo"] or ()) if f in ego and f != r["kopf"]]
             if rot:
@@ -399,6 +444,15 @@ def _regierung_bilden(s):
                 s.rotation = dict(erster=erster, zweiter=r["combo"][1] if r["combo"][1] != erster else r["combo"][0],
                                   wechsel=s.datum + datetime.timedelta(days=2 * 365))
                 s.melde(f"Rotation vereinbart, {erster} zuerst, Wechsel am {s.rotation['wechsel'].isoformat()}")
+    if W and not r["combo"] and W["nr"] < W["hoechstens"]:
+        # 461 der Beauftragte findet niemanden mehr und gibt den Auftrag zurück, der nächste Kandidat bekommt ihn und hat seine 2 Wochen
+        folge = []
+        for st in W["stufen"].values(): folge += [k for k, _ in st["versuche"] if k not in folge]
+        war = {k for k, *_ in W["log"]} | set(W["zurueck"]); jetzt = next((k for k in folge if k not in W["zurueck"]), None)
+        rest = [k for k in folge if k not in war and k != jetzt]
+        if jetzt and rest:
+            _versuche_melden(s, W); W["zurueck"].append(jetzt)
+            s.melde(f"{jetzt} gibt den Auftrag zur Regierungsbildung zurück, er geht an {rest[0]}"); raise regierung._V.BildungPause()
     # v338 (Abweichung 56) Rotation aus der Verhandlung in Block 1, wer zuerst geht, wird Ministerpräsident, Wechsel zur Halbzeit
     regierung._V.NICHT.clear()
     from . import verhindern as _VH; _VH.bildung(s, r)   # 316
@@ -435,10 +489,11 @@ def _regierung_bilden(s):
     # 156 (BF, von Pascal entschieden) regulärer Termin nach dem Grundgesetz, die Knesset (Paragrafen 9 und 36), im Cheschwan nach vier
     # Jahren. Vorher 4 Jahre nach der Wahl, für 2015 also März 2019 statt echt 5. November 2019. Schalter KT_AUS=termin_cheschwan
     from . import kalender as _KA
-    s.termine["knesset"] = (s.datum + datetime.timedelta(days=4 * 365)) if "termin_cheschwan" in AUS else _KA.regulaerer_termin(s.datum)
+    s.termine["knesset"] = (tag + datetime.timedelta(days=4 * 365)) if "termin_cheschwan" in AUS else _KA.regulaerer_termin(tag)
+    if W: _versuche_melden(s, W); r = dict(r, versuch=W["nr"])
     alt_reg = s.regierung
     s.regierung = {"kopf": r["kopf"], "koalition": r["combo"], "ressorts": r.get("halter"), "versuch": r["versuch"],
-                   "ab": s.datum + datetime.timedelta(weeks=2 * max(1, r.get("versuch") or 1))}   # v338 (Lücke 14) alle 2 Wochen ein Versuch
+                   "ab": s.datum if W else s.datum + datetime.timedelta(weeks=2 * max(1, r.get("versuch") or 1))}   # v338 (Lücke 14) alle 2 Wochen ein Versuch
     if not r["combo"] and alt_reg and alt_reg.get("koalition"):
         # v338 (neue Lücke 176) scheitert die Bildung, regiert die alte Regierung bis zur neuen Wahl weiter (Wege zur vorgezogenen Neuwahl)
         s.regierung = dict(alt_reg, geschaeftsfuehrend=True)
@@ -447,19 +502,19 @@ def _regierung_bilden(s):
     if r["combo"]: s.verdeckt_regierung = (s.datum, dict(regierung._V.VERDECKT_NEU))   # v338 (Lücke 172)
     if getattr(s, "chroniken", None) is not None and r["combo"]: s.chroniken["Regierungen"].append((s.datum.isoformat(), r["kopf"], tuple(r["combo"])))
     if r["combo"]: s.__dict__.setdefault("ressort_log", []).append((s.datum.isoformat(), "Bildung", tuple(r["combo"]), (), dict(r.get("halter") or {})))   # nur Messung
-    s.letzte_wahl = s.datum
+    s.letzte_wahl = tag
     politiker.gruppen_sitze(s)   # v338 (Abweichung 92)
     if r["combo"]:
         koalition.start(s, r); politiker.aemter(s, neu=True); themen.empoerung_regierung(s); s.regierung_seit = s.datum
         _TR.nach_bildung(s, themen._koal_parteien(s))
         from . import beliebtheit; beliebtheit.koalition_verhasst(s)
-    else: neuwahl(s, nach_versuchen=True)
+    else: neuwahl(s, nach_versuchen=True, ab=tag)
 
-def neuwahl(s, nach_versuchen=False):
+def neuwahl(s, nach_versuchen=False, ab=None):
     """Vorgezogene Wahl 18 Wochen später (Wege zur vorgezogenen Neuwahl). Bis dahin regiert die alte Regierung weiter."""
     vor = datetime.timedelta(weeks=12 if nach_versuchen else 0)   # v338 (Lücke 14) drei Phasen mit 6 Versuchen, 12 Wochen
     if s.termine.get("knesset") and s.termine["knesset"] <= s.datum + vor + datetime.timedelta(weeks=18) and not nach_versuchen: return
-    s.termine["knesset"] = s.datum + vor + datetime.timedelta(weeks=18)
+    s.termine["knesset"] = (ab or s.datum) + vor + datetime.timedelta(weeks=18)
     s.neuwahl_ab = (s.datum, s.termine["knesset"])   # für das Fenster der Gründungen bis zum Ereignis Listen
     s.melde("Neuwahl am " + s.termine["knesset"].isoformat())
 
@@ -572,6 +627,6 @@ def _w_datum(s):
     from . import statistik as _ST; _ST.woche(s)       # Bau 2, schreibt Verläufe und Anzeigenamen mit, ohne Wirkung auf die Rechnung
     s.datum += datetime.timedelta(days=7)
 
-def _bildung_faellig(s): return getattr(s, "bildung_offen", False)   # benannt, damit sich alles sichern lässt
+def _bildung_faellig(s): return getattr(s, "bildung_offen", False) and s.datum >= ((getattr(s, "koalsuche", None) or {}).get("weiter") or s.datum)   # benannt, damit sich alles sichern lässt
 SCHRITTE = ((_w_anfang, None), (_w_listen, _listen_faellig), (_w_ende, None), (_w_wahl, _wahl_faellig),
             (_w_bildung, _bildung_faellig), (_w_datum, None))

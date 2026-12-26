@@ -89,7 +89,7 @@ def katalog_fest(spr):
             "ressorts": {r: N.ressort(r, spr) for r in N.RESSORT}, "gesetze": {g: N.gesetz(g, spr) for g in A.G}, "gesetztexte": {g: GT.text(g, spr) for g in A.G}}
 def kopf(b):
     s = b.s; t = s.termine.get("knesset"); f = s.fin.get(b.ich) if b.ich else None; n = len(b.partie.spieler or [])
-    return {"datum": iso(s.datum), "woche": s.datum.isocalendar()[1], "wahl": iso(t), "wahl_wochen": max(0, (t - s.datum).days // 7) if t else None, "partei": b.ich,
+    return {"datum": iso(s.datum), "woche": s.datum.isocalendar()[1], "wahl": iso(t), "wahl_wochen": max(0, (t - s.datum).days // 7) if t else None, "vorgezogen": bool(t and (getattr(s, "neuwahl_ab", None) or (0, 0))[1] == t), "partei": b.ich,
             "konto": fl(f["konto"]) if f else None, "am_zug": b.partie.am_zug, "spieler_zahl": n, "letzter": n < 2 or b.partie.am_zug == n - 1, "zuschauer": b.zuschauer,
             "tutorial": (b.partie.optionen or {}).get("tutorial")}
 
@@ -168,6 +168,8 @@ def termine(b):
         out += [(d - w(14), "§Wahlkampf in den Städten beginnt§" + wo_, "gelb", "kommunal", "WahlkampfKommunal"), (d - KM.LISTEN_FRIST_K, "§Listen zu den Kommunalwahlen§" + wo_, "gelb", "kommunal", "KommunalListen"),
                 (d - w(2), "§Stimmteilung in den Städten§" + wo_, "gelb", "kommunal", "KommunalStimmteilung"), (d, "§Kommunalwahlen§" + wo_, "gelb", "kommunal", "Kommunalwahl")]
     if getattr(s, "bestaetigung", None) and not b.uebergang: out.append((s.bestaetigung, "§Bestätigung der Regierung§", "blau", "regierung", "Bestaetigung"))
+    bi = getattr(s, "koalsuche", None)
+    if bi and bi.get("weiter"): out.append((bi["weiter"], f"§Versuch {{n}} der Regierungsbildung|n={bi['nr']}§", "gelb", "regierung", "Regierungsbildung"))
     pb = getattr(s, "praesident_bis", None)
     if pb: out += [(pb - w(8), "§Nominierung zur Präsidentenwahl§", "grau", "praesident", "Praesident"), (pb - w(4), "§Präsidentenwahl§", "grau", "praesident", "PraesidentWahl")]
     j = s.datum.year + (-s.datum.year) % 4
@@ -182,7 +184,9 @@ def main(b, p):
     s = b.s; t = s.termine.get("knesset"); wo = (t - s.datum).days // 7 if t else None; wk = getattr(s, "wk", None)
     mehr = len(b.partie.spieler or []) > 1
     if (b.name == "Main") == mehr: return {"umleiten": "MainSpieler" if mehr else "Main"}
-    hin = c("gelb", "Wahlwoche, Entscheidungen dieser Woche zählen noch") if t and wo == 0 else {"f": "gelb", "k": f"§Wahlkampf läuft, noch {{n}} Wochen|n={wo}§"} if t and wo <= 14 else None
+    hin = c("gelb", "Wahlwoche, Entscheidungen dieser Woche zählen noch") if t and wo == 0 else {"f": "gelb", "k": f"§Wahlkampf läuft, noch {{n}} Wochen|n={wo}§"} if t and wo <= 14 else c("gelb", "Regierungsbildung läuft") if getattr(s, "koalsuche", None) else None
+    kt = min((d for k, d in s.termine.items() if k.startswith("kommunal ") and d and d >= s.datum), default=None); kw = (kt - s.datum).days // 7 if kt else None
+    if not hin and kt and kw < 14: hin = {"f": "gelb", "k": f"§Wahlkampf in den Städten läuft, noch {{n}} Wochen|n={kw}§"}
     eig = b.ich or (max(b.sz, key=b.sz.get) if b.sz else None); eig = V.HAUPT.get(eig, eig)
     return {"hinweis": hin, "umfrage": umfrage_tabelle(b), "eigen": {**partei_karte(b, eig), "wk_frei": wk_frei(b, eig)} if eig else None, "zuschauer": b.zuschauer,
             "meldungen": meldungen(b, 4), "termine": [x for x in termine(b) if x["wochen"] <= 60][:5], "fragen": len(b.partie.fragen())}
@@ -221,6 +225,9 @@ def fragen(b):
 def regionswahl(b):
     """Ergebnis je Region am letzten Wahltag, von der Brücke nach der Wahl gemerkt (bruecke.mitschrift)"""
     return (b.partie.optionen or {}).get("wahlen") or []
+def rats_parteien(s, r):
+    """Parteien der Ratskoalition mit Sitzen, eine gemeinsame Fraktion zählt mit allen ihren Parteien (466)"""
+    rat = s.raete.get(r) or {}; return [x for f in s.ratskoalition.get(r) or () for x in ([f] if f in rat else f.split("+")) if rat.get(x)]
 @sicht("Karte")
 def karte(b, p):
     s = b.s; art = p.get("art") or ("wahl" if regionswahl(b) else "rat"); reg = p.get("region") or "Haifa"; w = regionswahl(b); lw = w[-1] if w else None
@@ -232,7 +239,7 @@ def karte(b, p):
     d = next(iter([t for k, t in s.termine.items() if k.startswith("kommunal ") and reg in KM.BEZIRK.get(k[9:], ([],))[0]]), None)
     rs = (lw or {}).get("regionen", {}).get(reg)
     return {"art": art, "region": reg, "stadt": reg in KM.STAEDTE, "wahltag": lw["datum"] if lw else None, "ergebnis": sorted(([k, v] for k, v in rs.items() if v >= .01), key=lambda x: -x[1])[:8] if rs else None,
-            "rat": sorted(([k, v] for k, v in (s.raete.get(reg) or {}).items() if v), key=lambda x: -x[1]), "koalition": s.ratskoalition.get(reg), "bm": (bm.get(reg) or {}).get("name"), "bm_partei": (bm.get(reg) or {}).get("partei"), "kommunal": iso(d), "zeilen": z,
+            "rat": sorted(([k, v] for k, v in (s.raete.get(reg) or {}).items() if v), key=lambda x: -x[1]), "koalition": rats_parteien(s, reg), "vorsitz": next(({"name": q["name"], "partei": q.get("partei")} for q in s.politiker if q.get("heimat") == reg and q.get("amt") in ("Vize-Bürgermeister", "Vorsitz Regionalrat") and q["status"] == "aktiv"), None), "bm": (bm.get(reg) or {}).get("name"), "bm_partei": (bm.get(reg) or {}).get("partei"), "kommunal": iso(d), "zeilen": z,
             "hat_wahl": bool(lw), "listen": {L: list(ps) for L, ps in ((lw or {}).get("listen") or {}).items() if len(ps) > 1}, "wb": round(W.M.D["regionen"][reg]["wb"]), "milieus": sorted(([m, round(100 * x)] for m, x in W.M.D["regionen"][reg]["anteile"].items() if x >= .02), key=lambda x: -x[1])}
 def lage_wert(s, r): return s.lage[r] if hasattr(s, "lage") else LD._lage0(r)   # vor der ersten Woche stehen die Startwerte noch nicht im Stand
 def wohnpreise(s): return getattr(s, "wohnpreis", None) or LD.WOHNPREIS0

@@ -8,7 +8,7 @@ def _p_listen(s, fr, a, par):
         if set(x) - {"antreten", "liste_mit", "kandidat"}: return "parameter_ungueltig"
         if not isinstance(x.get("antreten", True), bool): return "parameter_ungueltig"
         m = x.get("liste_mit") or []
-        if not isinstance(m, (list, tuple)) or len(m) > 2 or len(set(m)) != len(m) or any(q not in orte[r]["partner"] for q in m): return "partner_ungueltig"
+        if not isinstance(m, (list, tuple)) or len(m) > 2 or len(set(m)) != len(m) or any(q not in orte[r]["partner"] for q in m) or len(m) == 2 and m[1] not in (orte[r].get("dazu") or {m[0]: m}).get(m[0], ()): return "partner_ungueltig"
         if x.get("kandidat") is not None and x["kandidat"] not in orte[r]["kandidaten"]: return "kandidat_ungueltig"
 def _p_teilung(s, fr, a, par):
     orte = {o["stadt"]: o["partner"] for o in fr["daten"]["orte"]}; w = par.get("orte") or {}

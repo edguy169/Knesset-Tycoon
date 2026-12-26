@@ -25,8 +25,21 @@ def zugestaendnis(neu, x, geber, art, fr, n=1):
     return 0.0, 0.0
 ARTEN = ("platz", "spitze", "rot_mp", "rot_spitze", "zusage")
 
+def unpassend(L):
+    """462 Warum diese Parteien nie auf eine Liste gehen (block3.konflikt), für die Anzeige. None, wenn nichts dagegen spricht."""
+    if not B.konflikt(L): return None
+    if B.rat_konflikt(L):
+        st = next((p for p in L if p in B.RAT_STRENG), None)
+        return {"art": "rat", "a": st, "b": next((q for q in L if q not in B.RAT_FUEHRUNG and q not in B.RAT_STRENG), None)}
+    P = B.POS
+    for p, q in itertools.combinations(L, 2):
+        for a in "WRSFN":
+            if B.w(p, a) == 3 and B.w(q, a) == 3 and abs(P[p][a] - P[q][a]) > 50 and not any(abs(P[x][a] - P[p][a]) <= 50 and abs(P[x][a] - P[q][a]) <= 50 for x in L if x not in (p, q)):
+                return {"art": "achse", "achse": a, "a": p, "b": q}
+    return None
+
 class Mensch:
-    def __init__(self, s): self.s = s; self.stand = {}; self.zug = {}
+    def __init__(self, s): self.s = s; self.stand = {}; self.zug = {}; self.kette = {}
     def ist(self, p): return SP.ist(p)
 
     # ---- Liste der letzten Wahl ----
@@ -50,15 +63,17 @@ class Mensch:
     def runde(self, runde, listen, an_mich, hv, versucht):
         annahme = []; vergeben = set()
         for k, p in self.zug.items(): self.stand[p] = {"partner": [x for x in k if x != p], "ergebnis": "ueberboten"}   # ein anderer hat mehr geboten
-        self.zug.clear()
+        self.zug.clear(); self.kette.clear()
         for p in sorted((p for p in SP.alle() if any(p in L for L in listen)), key=SP.nummer):
             L = next(L for L in listen if p in L)
             if id(L) in vergeben: continue
             ange = [a for a in an_mich if a[1] is L and id(a[0]) not in vergeben]
-            for _ in range(8):   # mehrere Schritte in einer Runde, bis er annimmt oder die Runde beendet
-                moegl = [{"liste": M, "farbe": self._aussicht(L, M), "bietet_mit": any(a[0] is not L and a[1] is M for a in an_mich)} for M in listen if M is not L and id(M) not in vergeben and not B.konflikt(L + M)]
+            erst = None   # 462 seine neue Liste dieser Runde. Nach einer Zusage lädt er weitere Partner ein, gefragt wird dann die ganze Liste
+            for _ in range(12):   # mehrere Schritte in einer Runde, bis er sie beendet
+                nicht = [{"liste": M, **unpassend(L + M)} for M in listen if not set(M) & set(L) and id(M) not in vergeben and B.konflikt(L + M)]
+                moegl = [{"liste": M, "farbe": self._aussicht(L, M), "bietet_mit": any(a[0] is not L and a[1] is M for a in an_mich)} for M in listen if not set(M) & set(L) and id(M) not in vergeben and not B.konflikt(L + M)]
                 daten = {"runde": runde + 1, "liste": L, "angebote": [{"id": "+".join(a[0]), "liste": a[0], "form": FORMEN[0 if a[2] else 1], "spitze": max(a[0] + L, key=lambda y: B.V[y]),
-                         "sitze_allein": round(self._sitze(L, L, listen)), "sitze_gemeinsam": round(self._sitze(L, a[0] + L, listen))} for a in ange], "moeglich": moegl, "ergebnis": self.stand.pop(p, None)}
+                         "sitze_allein": round(self._sitze(L, L, listen)), "sitze_gemeinsam": round(self._sitze(L, a[0] + L, listen))} for a in ange], "moeglich": moegl, "unpassend": nicht, "ergebnis": self.stand.pop(p, None)}
                 a, par = SP.frage_jetzt(p, "listen", "Listen", daten, ["weiter"] + (["annehmen", "gegenangebot", "ablehnen"] if ange else []) + (["anbieten"] if moegl else []))
                 if a == "weiter": break
                 if a == "ablehnen": ange = [x for x in ange if "+".join(x[0]) != par["angebot"]]; continue
@@ -69,7 +84,7 @@ class Mensch:
                         if r is None: self.stand[p] = {"partner": La, "ergebnis": "abgelehnt"}; continue
                         fr = r
                     if not self._uebrige(p, L, neu, fr): self.stand[p] = {"partner": La, "ergebnis": "eigene_liste_dagegen"}; continue
-                    annahme.append((1e6 - runde, La, L, fr)); vergeben |= {id(L), id(La)}; break
+                    annahme.append((1e6 - runde, La, L, fr)); vergeben |= {id(L), id(La)}; erst = tuple(sorted(neu)); L = list(neu); ange = []; continue
                 # eigenes Angebot, der Partner antwortet sofort
                 M = next(M for M in listen if "+".join(M) == par["ziel"]); neu = tuple(L + M); fr = par.get("form", FORMEN[0]) == FORMEN[0]
                 if not self._uebrige(p, L, neu, fr): self.stand[p] = {"partner": M, "ergebnis": "eigene_liste_dagegen"}; continue
@@ -77,7 +92,10 @@ class Mensch:
                 konk = [x for x in an_mich if x[1] is M and x[0] is not L]
                 self.stand[p] = {"partner": M, "ergebnis": erg, "konkurrenz": bool(konk)}
                 if erg != "angenommen": continue
-                versucht.add(tuple(sorted(neu))); annahme.append((wert, L, M, fr)); vergeben.add(id(L)); self.zug[tuple(sorted(neu))] = p; break
+                versucht.add(tuple(sorted(neu))); ange = []
+                if erst: self.kette.setdefault(erst, []).append((M, fr, p))
+                else: erst = tuple(sorted(neu)); annahme.append((wert, L, M, fr)); vergeben.add(id(L)); self.zug[erst] = p
+                L = list(neu)
         return annahme
     def _sitze(self, wer, L, listen):
         """Erwartete Sitze der Parteien wer auf der Liste L."""
@@ -132,7 +150,10 @@ class Mensch:
         if knapp: return "verlangt_mehr", 0.0
         for art, geber, n in gibt: self._buchen(neu, empf, geber, art, n)
         return "angenommen", min(werte)
-    def steht(self, neu): self.zug.pop(tuple(sorted(neu)), None)
+    def steht(self, neu):
+        """Die Liste steht. Zurück kommen die weiteren Partner, die in dieser Runde schon für die größere Liste zugesagt haben."""
+        k = tuple(sorted(neu)); self.zug.pop(k, None); return self.kette.pop(k, [])
+    def weg(self, p, M): self.stand[p] = {"partner": list(M), "ergebnis": "ueberboten"}
     def fertig(self, listen, form): self.s.listen_verhandelt = {p: next((list(L) for L in listen if p in L), [p]) for p in SP.alle()}
 
 def _p_listen(s, fr, a, par):
