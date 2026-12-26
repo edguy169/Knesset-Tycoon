@@ -225,10 +225,10 @@ def test_bildung_ueber_wochen():
     assert isinstance(getattr(p.s, "bildung", {}), dict)
     if p.s.regierung.get("geschaeftsfuehrend") or not p.s.regierung.get("koalition"): assert (p.s.termine["knesset"] - tag).days >= 200
 
-def _mit_mitglied(wahl):
+def _mit_mitglied(wahl, start):
     """Likud verhandelt mit einer Koalition samt gemeinsamer Fraktion ZU, Hatnua will nur mit einem Ressort mehr mitgehen."""
     import random
-    _S.clear(); p = api.Partie.neu(3, [{"partei": "Likud"}]); r = random.Random(1); alt = V._mitglied_wert; preise = []; basis = {}
+    _S.clear(); p = api.Partie.neu(start, [{"partei": "Likud"}]); r = random.Random(1); alt = V._mitglied_wert; preise = []; basis = {}
     def wert(f, q, kopf, P, T, halter, gesetz):
         n = sum(x == f for x in halter.values()); basis[q] = min(n, basis.get(q, n)); return 5.0 if n > basis[q] else -20.0
     V._mitglied_wert = wert
@@ -250,9 +250,12 @@ def _mit_mitglied(wahl):
 
 def test_mitglied_preis_als_verhandler():
     """472 Der Spieler verhandelt. Die kleinere Partei nennt ihren Preis, wer zahlt, behält sie, wer ablehnt, verliert sie an die Opposition oder scheitert, wenn es ohne sie nicht reicht."""
-    p, pr, m = _mit_mitglied("zahlen"); assert pr and pr[0]["partei_m"] == "Hatnua" and isinstance(pr[0]["sitze"], int) and pr[0]["forderung"].get("ressorts"), pr
+    for start in range(1, 9):   # nicht in jeder Partie hat der Likud am Ende noch ein Ressort zu vergeben
+        p, pr, m = _mit_mitglied("zahlen", start)
+        if pr: break
+    assert pr and pr[0]["partei_m"] == "Hatnua" and isinstance(pr[0]["sitze"], int) and pr[0]["forderung"].get("ressorts"), pr
     assert not any("kündigt die gemeinsame Fraktion" in x for x in m) and p.s.preis_log and "ZU" in p.s.regierung["koalition"], m[-5:]
-    p, pr2, m = _mit_mitglied("ablehnen"); assert pr2 and not getattr(p.s, "preis_log", None)
+    p, pr2, m = _mit_mitglied("ablehnen", start); assert pr2 and not getattr(p.s, "preis_log", None)
     if pr2[0]["reicht_ohne"]:
         assert any("Hatnua kündigt die gemeinsame Fraktion ZU" in x for x in m) and p.s.sitze["Hatnua"] == pr2[0]["sitze"] and "Hatnua" not in V.MITGLIEDER["ZU"], m[-5:]
         assert sum(p.s.sitze.values()) == 120 and sum(V.SITZE[f] for f in p.s.regierung["koalition"]) >= 61
