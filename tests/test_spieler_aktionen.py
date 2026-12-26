@@ -632,7 +632,7 @@ def test_buendnis():
         for a in ("ablehnen", "annehmen"):
             SP.frage_spaeter(s, "Likud", "buendnis", "Verhandlung", {}, ["annehmen", "ablehnen"], standard="ablehnen", wochen=4, intern={"partei": "Kulanu", "form": "anschluss"}); f = next(x for x in p.fragen() if x["art"] == "buendnis"); p.antworten(f["id"], a)
             assert ("Kulanu" in BU.RUHEND) == (a == "annehmen")
-        nein(p, "fraktion_verlassen", "keine_gemeinsame_fraktion"); s.wk = {"listen": {}}; nein(p, "buendnis_anbieten", "im_wahlkampf", partei="Meretz"); s.wk = None
+        nein(p, "fraktion_aufloesen", "keine_gemeinsame_fraktion"); nein(p, "fraktion_verlassen", "keine_gemeinsame_fraktion"); s.wk = {"listen": {}}; nein(p, "buendnis_anbieten", "im_wahlkampf", partei="Meretz"); s.wk = None
 
 def test_zwei_spieler():
     """Fusion zweier Spieler, ohne Rechnung, einer fällt weg. Dazu der Austritt aus der gemeinsamen Fraktion."""
@@ -643,7 +643,13 @@ def test_zwei_spieler():
         assert [(x["nr"], x["partei"]) for x in p.spieler] == [(0, "Awoda")] and p.am_zug == 0 and "Meretz" in BU.RUHEND
     with stand("zwei") as (p, s):
         nein(p, "fraktion_verlassen", "keine_gemeinsame_fraktion"); s.menschen = {"Hatnua": 0, "Awoda": 1}; p.spieler[0]["partei"] = "Hatnua"; SP.setzen(s); n = sum(s.sitze.values())
-        ja(p, "fraktion_verlassen"); assert SP.fraktion("Hatnua") != SP.fraktion("Awoda") and sum(s.sitze.values()) == n; p.am_zug = 1; assert p.pruefen("fraktion_verlassen")["grund"] in ("fuehrt_die_fraktion", "keine_gemeinsame_fraktion")
+        s.termine["knesset"] = s.datum + datetime.timedelta(weeks=40)   # 501 ab 14 Wochen vor der Wahl verlässt niemand mehr eine Liste
+        ja(p, "fraktion_verlassen"); assert not any(set(ps) >= {"Hatnua", "Awoda"} for ps in s.listen.values()); assert SP.fraktion("Hatnua") != SP.fraktion("Awoda") and sum(s.sitze.values()) == n; p.am_zug = 1; assert p.pruefen("fraktion_verlassen")["grund"] in ("fuehrt_die_fraktion", "keine_gemeinsame_fraktion")
+    with stand("zwei") as (p, s):   # 504 wer die Fraktion führt, löst sie samt Liste auf
+        s.menschen = {"Awoda": 0, "Meretz": 1}; p.spieler[0]["partei"] = "Awoda"; SP.setzen(s); n = sum(s.sitze.values())
+        s.termine["knesset"] = s.datum + datetime.timedelta(weeks=10); assert p.pruefen("fraktion_aufloesen")["grund"] == "liste_fest"   # 501
+        s.termine["knesset"] = s.datum + datetime.timedelta(weeks=40)
+        ja(p, "fraktion_aufloesen"); assert SP.fraktion("Hatnua") != SP.fraktion("Awoda") and sum(s.sitze.values()) == n and not any(set(ps) >= {"Hatnua", "Awoda"} for ps in s.listen.values())
 
 # ---- Rahmen ----
 def test_rahmen():

@@ -6,12 +6,13 @@ import sys, os, json, hashlib, time, warnings
 if os.environ.get("PYTHONHASHSEED") != "0" and "frei" not in sys.argv:
     os.environ["PYTHONHASHSEED"] = "0"; os.execv(sys.executable, [sys.executable] + sys.argv)
 warnings.filterwarnings("ignore"); sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from kern import spiel
+from kern import spiel, speichern
 n = int(sys.argv[1]) if len(sys.argv) > 1 else 60
 datei = os.path.join(os.path.dirname(os.path.abspath(__file__)), "abdruck.json")
 alt = json.load(open(datei)) if os.path.exists(datei) else {}
 ok = True
 for k in (1, 2):
+    speichern.frisch()   # wie Partie.neu, jedes Spiel startet wie in einem frisch gestarteten Programm
     t = time.time(); s = spiel.neues_spiel(k)
     for _ in range(n): spiel.woche(s)
     x = repr((s.chronik, sorted(s.sitze.items()), s.regierung.get("kopf"), s.regierung.get("koalition"), s.zufall.random()))

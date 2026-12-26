@@ -97,6 +97,7 @@ def programmwechsel(s, nur=None, nach_chefwechsel=False):
             L = next((L for L, ps in (getattr(s, "listen", None) or W._START_LISTEN).items() if p in ps), p)
             wm = (getattr(s, "wahl_milieu", None) or {}).get(L, {})
             kand += [m for m in wm if m not in ziel and m not in kand and wm[m] > wm.get(schwach, 0.0) and all(A.REL[m].get(z, 0) > -1 for z in ziel)]
+        if NUR_MEHR_MITGLIEDER and len(ziel) >= PLATZ.get(A.TYP.get(p, "Programm"), 2): kand = [x for x in kand if mit.get(x, 0.0) > mit.get(schwach, 0.0)]   # 519
         if not kand: continue
         m = max(kand, key=lambda x: mit.get(x, 0.0))
         ch = chef(s, p); typ = A.TYP.get(p, "Programm")
@@ -254,6 +255,10 @@ def _passt(q, m):
 # 315 mit FBC (Pascal 15. Dezember 2026, 323), Standard. Messschalter KT_AUS=personen_chef
 PERSONEN_CHEF = "personen_chef" not in (os.environ.get("KT_AUS") or "").split(",")
 
+# 519 (Entscheidung vom 26. Dezember 2026). Ein Zielmilieu wird nur getauscht, wenn das neue mehr Mitglieder der Partei hat als das,
+# das dafür wegfällt, auch wenn der Chef es will. Messschalter KT_AUS=ziel_mitglieder
+NUR_MEHR_MITGLIEDER = "ziel_mitglieder" not in (os.environ.get("KT_AUS") or "").split(",")
+
 def richtung(s, rnd):
     """Alle 4 Wochen. Druck auf ein neues Zielmilieu kommt von den Mitgliedern aus dem Milieu und von Politikern. Ein Egoist oder
     Volkstribun ab Bekanntheit 40 zieht zu dem Milieu, das der Partei die meisten Wähler bringt, die anderen zu ihrem eigenen.
@@ -349,6 +354,7 @@ def richtung(s, rnd):
             kandidaten = {m_ch} if m_ch and (platz or weg is not None) else set()
         for m in gemischt(kandidaten, p, s.startwert, s.datum.toordinal()):   # der Erste über 1 gewinnt
             if _gesperrt(s, p, m): continue
+            if NUR_MEHR_MITGLIEDER and not platz and weg and mit.get(m, 0.0) <= mit.get(weg, 0.0): continue   # 519, auch wenn der Chef es will
             d_, g_ = druck(m), (0.0 if (personen_ or (ch_mehr and ch_mehr[1] == m)) else gegen(m))
             k = (p, m); kt = s.ziel_konto.get(k, 0.0) + (d_ - g_) * (2 if d_ >= 2 * g_ else 1) * 28 / 365
             s.ziel_konto[k] = max(0.0, kt)

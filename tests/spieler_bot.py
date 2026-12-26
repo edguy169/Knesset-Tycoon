@@ -81,7 +81,7 @@ def parameter(r, a):
     if n == "buendnis_anbieten": p["chef"] = None; p["gesetz"] = None
     return p
 SELTEN = {"rat_ablegen": 0.002, "koalition_verlassen": 0.01, "chef_wechseln": 0.03, "politiker_entlassen": 0.02, "partner_entlassen": 0.1, "aufloesungsgesetz": 0.05, "knesset_aufloesen": 0.05,
-          "buendnis_anbieten": 0.1, "fraktion_verlassen": 0.05, "gebaeude_abstufen": 0.05, "haltung_aendern": 0.1, "einsatz_beginnen": 0.05, "umfrage_bestellen": 0.1}
+          "buendnis_anbieten": 0.1, "fraktion_verlassen": 0.05, "fraktion_aufloesen": 0.02, "gebaeude_abstufen": 0.05, "haltung_aendern": 0.1, "einsatz_beginnen": 0.05, "umfrage_bestellen": 0.1}
 GESETZE = []
 
 def laufen(spieler, wochen=260, sw=1, opt=None, saat=1, aktionen=3, melden=None, ohne=()):

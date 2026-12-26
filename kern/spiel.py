@@ -56,6 +56,7 @@ def neues_spiel(startwert=0):
     # v338 (Lücke 271, Doc 4806) 2015 bekam Livni in der Zionistischen Union die Rotation im Amt des Ministerpräsidenten mit Herzog
     s.listen_rotation = [(("Awoda", "Hatnua"), "Awoda", "Hatnua", "rot_mp")]
     politiker.sitz_binden(s, start=True)
+    politiker.chefs_fortschreiben(s, start=True)
     return s
 
 def _lager_neu(s):
@@ -234,7 +235,24 @@ def knessetwahl(s):
     """Zählung und Regierungsbildung. In woche laufen beide als eigene Schritte, damit das Wahlergebnis steht, bevor ein Spieler verhandelt."""
     wahl_zaehlen(s); return _regierung_bilden(s)
 
+def _ohne_fraktion_endet(s):
+    """501. Eine gemeinsame Liste ohne Fraktion endet mit der Wahl, danach plant jede Partei selbst. Das Ende war vereinbart, es gilt nicht
+    als Zerfall und kostet nichts."""
+    form = getattr(s, "listen_form", None) or {}
+    ende = [ps for ps in (getattr(s, "listen", None) or {}).values() if len(ps) > 1 and form.get("+".join(sorted(ps)), True) is False]
+    s.listen_geendet = [sorted(ps) for ps in ende]
+    if not ende: return
+    for ps in ende:
+        k = "+".join(sorted(ps)); form.pop(k, None); (getattr(s, "listen_schluessel", None) or {}).pop(k, None)
+        for key in [key for key in (getattr(s, "listen_platz", {}) or {}) if sorted(key[0]) == sorted(ps)]: del s.listen_platz[key]
+    neu = {}
+    for n, ps in s.listen.items():
+        if ps in ende: neu.update({p: [p] for p in ps})
+        else: neu[n] = ps
+    s.listen = neu; s.listen_neu = True; waehler.setze_listen(s.listen)
+
 def wahl_zaehlen(s):
+    s.empf_gebucht = set()
     s.erst_seit_wahl = {}   # v338 (Abweichung 71) Beweglichkeit der Erstwähler gilt bis zur nächsten Wahl
     listen = getattr(s, "listen", None)
     if any("+" in L for L in listen or ()): s.listen_neu = True   # 458 auch in Spielständen aus v10
@@ -252,7 +270,7 @@ def wahl_zaehlen(s):
         for L, n in s.sitze.items():
             f = regierung.FRAKTION_DER_LISTE.get(L)
             if f: regierung._V.SITZE[f] = n
-        return
+        _ohne_fraktion_endet(s); return
     anteile, bet = _wahltag(s, {L: list(ps) for L, ps in waehler._START_LISTEN.items()})
     s.wahl_anteile = dict(anteile)
     abk = getattr(s, "abkommen", None)   # v338 (Lücke 83) Abkommen aus dem Ereignis 2 Wochen vor der Wahl
@@ -262,6 +280,7 @@ def wahl_zaehlen(s):
         s.listen = {L: list(ps) for L, ps in waehler._START_LISTEN.items()}; s.listen_neu = True; s.sitze = listenereignis.sitze_an_fraktionen(s, s.sitze)
     _nach_wahl(s, anteile)
     regierung.setze_sitze(s.sitze)
+    _ohne_fraktion_endet(s)
 
 def _nach_wahl(s, anteile):
     """v337 (D, E) Wahlkampfgeld und Vorschuss verrechnen, Gebäude prüfen, Wahlkampf beenden."""
@@ -514,6 +533,7 @@ def _bildung_rechnen(s, W):
     if r["combo"]: s.verdeckt_regierung = (s.datum, dict(regierung._V.VERDECKT_NEU))   # v338 (Lücke 172)
     if getattr(s, "chroniken", None) is not None and r["combo"]: s.chroniken["Regierungen"].append((s.datum.isoformat(), r["kopf"], tuple(r["combo"])))
     if r["combo"]: s.__dict__.setdefault("ressort_log", []).append((s.datum.isoformat(), "Bildung", tuple(r["combo"]), (), dict(r.get("halter") or {})))   # nur Messung
+    if r["combo"]: s.empf_gebucht = set()   # 513 die nächste Bildung zählt neu
     s.letzte_wahl = tag
     politiker.gruppen_sitze(s)   # v338 (Abweichung 92)
     if r["combo"]:
@@ -611,6 +631,14 @@ def _listen_faellig(s):
 def _w_listen(s):
             from . import parteien; parteien.programmwechsel(s); listenereignis.ereignis_listen(s); s.listen_neu = True; _boykott_aufruf(s); politiker.listenaufstellung(s); politiker.milieu_kandidaten(s); waehler.setze_listen(s.listen)
 
+def _alte_listen_faellig(s):
+    """502. In der ersten Woche des Wahlkampfs, einmal je Wahltermin."""
+    t = s.termine.get("knesset")
+    return bool(t) and s.datum < t and t - s.datum <= datetime.timedelta(weeks=14) and getattr(s, "alte_geprueft", None) != t \
+        and not politiker.listen_fest(s) and any(len(ps) > 1 for ps in (getattr(s, "listen", None) or {}).values()) and "wahlkampf" not in AUS
+def _w_alte(s):
+    listenereignis.alte_listen_pruefen(s)
+
 def _w_ende(s):
     ende = s.datum + datetime.timedelta(days=6)
     t = s.termine.get("knesset")
@@ -639,8 +667,9 @@ def _w_wahl(s): wahl_zaehlen(s); s.bildung_offen = True      # letzter Schritt d
 def _w_bildung(s): s.bildung_offen = False; _regierung_bilden(s)
 def _w_datum(s):
     from . import statistik as _ST; _ST.woche(s)       # Bau 2, schreibt Verläufe und Anzeigenamen mit, ohne Wirkung auf die Rechnung
+    politiker.chefs_fortschreiben(s)
     s.datum += datetime.timedelta(days=7)
 
 def _bildung_faellig(s): return getattr(s, "bildung_offen", False) and s.datum >= ((getattr(s, "koalsuche", None) or {}).get("weiter") or s.datum)   # benannt, damit sich alles sichern lässt
-SCHRITTE = ((_w_anfang, None), (_w_listen, _listen_faellig), (_w_ende, None), (_w_wahl, _wahl_faellig),
+SCHRITTE = ((_w_anfang, None), (_w_listen, _listen_faellig), (_w_alte, _alte_listen_faellig), (_w_ende, None), (_w_wahl, _wahl_faellig),
             (_w_bildung, _bildung_faellig), (_w_datum, None))

@@ -122,9 +122,11 @@ def bilden(seed, s=None):
         r = _V.formation(seed)
         if s is not None and _V.EMPF_GROLL:   # v338 (Abweichung 35) Groll aus verschiedenen Empfehlungen in einer gemeinsamen Liste
             from . import politiker as _PO
+            gebucht = s.__dict__.setdefault("empf_gebucht", set())   # 513 je Regierungsbildung nur einmal, auch wenn sie neu rechnet
             for p_, q_, w_ in _V.EMPF_GROLL:
                 cp, cq = _PO.chef(s, p_), _PO.chef(s, q_)
-                if cp and cq: _PO.groll_person(cp, cq["name"], w_ * _PO.UEBERG[cp["typ"]] * _PO.ANTF[cp["anteil"]])
+                if cp and cq and (p_, q_) not in gebucht:
+                    gebucht.add((p_, q_)); _PO.groll_person(cp, cq["name"], w_ * _PO.UEBERG[cp["typ"]] * _PO.ANTF[cp["anteil"]])
         # v338 (Abweichung 14) der Egoist als dritter Kandidat steht jetzt in formation, sobald keiner auf 61 Empfehlungen kommt
         if r["combo"] or "minderheit" in AUS_REG or _V.NUR[0]: return r
         # v338 (Lücke 13) ohne Mehrheitsoption eine Minderheitsregierung mit Tolerierern (Doc Minderheitsregierung)

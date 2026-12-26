@@ -147,8 +147,18 @@ def _fr_lage(s, p):
     f = SP.fraktion(p); ps = V.MITGLIEDER.get(f) or []; sp = getattr(s, "sitze_parteien", None) or {}
     if len(ps) < 2 or p not in ps: return "keine_gemeinsame_fraktion"
     if p == V.HAUPT.get(f): return "fuehrt_die_fraktion"
+    if LE._auf_liste(s, p) and LE.liste_fest_zur_wahl(s): return "liste_fest"
     return None if sp.get(p) and _liste(s, f) else "keine_sitze"
 def _liste(s, f): return next((L for L, x in LE.FRAKTION_DER_LISTE.items() if x == f and s.sitze.get(L)), None)
 @aktion("fraktion_verlassen", "Parteizentrale", lambda s, p: {"grund": None, "folgen": {"sitze": int(round(s.sitze_parteien[p]))}}, None, _fr_lage)
 def fraktion_verlassen(s, p):
     f = SP.fraktion(p); return None if LE.fraktion_verlassen(s, p, _liste(s, f), f, s.sitze_parteien) else {"grund": "keine_sitze"}
+
+def _auf_lage(s, p):
+    f = SP.fraktion(p); ps = V.MITGLIEDER.get(f) or []
+    if len(ps) < 2 or p not in ps: return "keine_gemeinsame_fraktion"
+    if p != V.HAUPT.get(f): return "fuehrt_nicht_die_fraktion"
+    if LE._auf_liste(s, p) and LE.liste_fest_zur_wahl(s): return "liste_fest"
+    return None
+@aktion("fraktion_aufloesen", "Parteizentrale", lambda s, p: {"grund": None}, None, _auf_lage)
+def fraktion_aufloesen(s, p): LE.fraktion_aufloesen(s, SP.fraktion(p))

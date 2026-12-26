@@ -91,7 +91,12 @@ def katalog(b):
     aktiv = set(parteien_aktiv(s)); N.farben_verteilen(b.partie, [x for x in list(b.listen) + sorted(aktiv) + [f for f in V.F if V.SITZE.get(f)]])
     for p in alle:
         pa[p] = {"name": N.partei(p, b.partie), "farbe": N.farbe(p, b.partie), "logo": N.logo(p, b.partie)}
-        if p not in aktiv and len(listen_mitglieder(b, p)[0]) > 1: pa[p]["liste"] = True   # 474 keine Partei, ein Klick öffnet das Fenster der Liste
+        ps = listen_mitglieder(b, p)[0]
+        if len(ps) > 1 and not N._ui(b.partie, p).get("farbe"):   # eine Liste trägt die Farbe ihrer stärksten Partei, Jamia ihr eigenes Grün
+            st = FI.partei_sitze(s); um = getattr(s, "umfrage_partei_sitze", None) or {}
+            jamia = p == "Vereinte Liste" or set(ps) == {"Hadash", "Ra'am", "Balad", "Ta'al"}
+            pa[p]["farbe"] = N.FARBE["Vereinte Liste"] if jamia else N.farbe(max(ps, key=lambda q: (st.get(q, 0), um.get(q, 0))), b.partie)
+        if p not in aktiv and len(ps) > 1: pa[p]["liste"] = True   # 474 keine Partei, ein Klick öffnet das Fenster der Liste
     pol = {q["name"]: {"name": N.politiker(q["name"]), "bild": N.aussehen_aus(q["name"], q, b.partie), "partei": q.get("partei")} for q in s.politiker}
     for r, x in getattr(s, "buergermeister", {}).items():
         if x and x["name"] not in pol: pol[x["name"]] = {"name": N.politiker(x["name"]), "bild": N.aussehen_aus(x["name"], x, b.partie), "partei": x.get("partei")}
@@ -351,14 +356,20 @@ def parteizentrale(b, p):
     fl_ = [q["name"] for q in PO.aktive(s, par) if q.get("fluegel_anfuehrer")]
     aus = {**partei_karte(b, par), "eigen": par == b.ich, "geschaetzt": not eigen, "chef_p": person_kurz(b, ch["name"]) if ch else None, "ziele": A.ZIEL.get(par) or [], "stufen": {a: STUFE[A.w(par, a)] for a in "WRSFN"},
            "gruppen": sorted(([m, sum(x["anteil"] for x in r.values()), {a: r.get(a) for a in ("prag", "prinz", "kompr")}] for m, r in rows.items() if sum(x["anteil"] for x in r.values())), key=lambda x: -x[1]),
-           "fluegel": fl_, "wahl": [x for x in parteien_aktiv(s)], "gemeinsam": list(V.MITGLIEDER.get(f, [])) if len(V.MITGLIEDER.get(f, [])) > 1 else None, "thema": (getattr(s, "partei_thema", None) or {}).get(par), "vormonate": None, "fremd": None if par == b.ich else fremde_partei(b, par)}
+           "fluegel": fl_, "wahl": [x for x in parteien_aktiv(s)], "gemeinsam": list(V.MITGLIEDER.get(f, [])) if len(V.MITGLIEDER.get(f, [])) > 1 else None, "fuehrt": V.HAUPT.get(f) == par, "thema": (getattr(s, "partei_thema", None) or {}).get(par), "vormonate": None, "fremd": None if par == b.ich else fremde_partei(b, par)}
+    vl = [list(x) for x in (getattr(s, "chefs_log", None) or {}).get(par, [])]
+    if ch and (not vl or vl[-1][0] != ch["name"] or vl[-1][2]):
+        if vl and not vl[-1][2]: vl[-1][2] = iso(s.datum)
+        vl.append([ch["name"], iso(s.datum), None])
+    if par == b.ich and len(V.MITGLIEDER.get(f, [])) > 1:
+        from kern import listenereignis as LE_
+        aus["bruch"] = LE_.trennung_folgen(s, par, list(V.MITGLIEDER[f]))
+    aus["vorsitzende"] = [{"name": n, "von": v, "bis": bis} for n, v, bis in reversed(vl)]
     if par == b.ich:
         from kern import parteien as PA_
         zm = A.ZIEL.get(par) or []; mc = ch["milieu"] if ch and A.TYP.get(par) == "Personen" and ch["milieu"] in zm else None
         aus["thema_wahl"] = thema_wahl(b, par)
         aus["ziel_wahl"] = {"max": PA_.PLATZ.get(A.TYP.get(par), 2), "zeilen": [[m, m in zm, "chef" if m == mc else "gesperrt" if PA_._gesperrt(s, par, m) else None] for m in LD.MIL], "rel": {m: [n for n in LD.MIL if n != m and (A.REL[m].get(n, 0) or 0) < 0] for m in LD.MIL}}
-    if rat:
-        aus["rabbiner"] = [{"name": q["name"], "partei": q.get("partei"), "anhaenger": round(100 * sum((q.get("rabbiner_vg") or {}).values()) / max(1, len(q.get("rabbiner_vg") or {1: 1})), 1)} for q in s.politiker if q.get("rabbiner") and q.get("status") == "aktiv"]
     return aus
 
 def thema_wahl(b, par):

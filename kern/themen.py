@@ -374,7 +374,7 @@ def milieu_anteile():
 
 ZERFALL_NUTZEN = float(_os.environ.get("KT_ZERFALL_NUTZEN", "4.0"))   # (S) CJ b
 VEREINIGUNG = float(_os.environ.get("KT_VEREINIGUNG", "15"))   # Doc Verdruss, Zeile Vereinigung (S), Messwert KT_VEREINIGUNG (Bericht v31, Schritt C)
-def verdruss_listen(s, alte_listen, neue_listen, letzte_wahl, regierung_parteien, sitz_parteien):
+def verdruss_listen(s, alte_listen, neue_listen, letzte_wahl, regierung_parteien, sitz_parteien, enttaeuschung=True, geendet=()):
     ma = milieu_anteile(); idx = {p: i for i, p in enumerate(W.PARTEIEN)}
     # CJ b. Wer sich neu zu einer gemeinsamen Liste zusammentut, ist den Abzug aus dem Zerfall los
     alt0_ = {tuple(sorted(ps)) for ps in alte_listen.values()}
@@ -383,7 +383,7 @@ def verdruss_listen(s, alte_listen, neue_listen, letzte_wahl, regierung_parteien
             for p_ in ps_: (getattr(s, "zerfall_nutzen", None) or {}).pop(p_, None)
     for m in W.MIL:
         v = 0.0
-        if letzte_wahl and (s.datum - letzte_wahl).days >= 182:
+        if enttaeuschung and letzte_wahl and (s.datum - letzte_wahl).days >= 182:
             # Enttäuschte Hoffnung nur, soweit die Partei keine Aussicht aufs Regieren hat (S). Mal 1 minus Chance zu regieren (Summe
             # beim Beitritt, Kandidat oder sein Lager 0,5, sonst 0,2). Vorher sammelte das Säkulare Zentrum mit der Arbeitspartei in
             # der Opposition bei jeder Wahl 29 Punkte, der Verdruss stand 2021 bei 76 und die Beteiligung fiel von 75 auf 64 %
@@ -407,7 +407,7 @@ def verdruss_listen(s, alte_listen, neue_listen, letzte_wahl, regierung_parteien
                         if p in idx and p not in aus_ and ant_ > 0.02: zn_.setdefault(p, {})[m] = ZERFALL_NUTZEN * ant_
         for L in neu:
             if len(L) > 1 and L not in alt and all(any(p in x for x in alte_listen.values() if len(x) == 1) or True for p in L):
-                if not any(set(L) <= set(x) for x in alte_listen.values()): v -= VEREINIGUNG * sum(ma[m][idx[p]] for p in L if p in idx)
+                if not any(set(L) <= set(x) for x in list(alte_listen.values()) + list(geendet)): v -= VEREINIGUNG * sum(ma[m][idx[p]] for p in L if p in idx)
         s.verdruss[m] = max(0.0, min(100.0, s.verdruss[m] + v))
 
 # ---- Beteiligung ----

@@ -5032,3 +5032,107 @@ Kein neuer Doc-Text (Lücke 155). Ein Spieler, der seine Fraktion nicht führt, 
 ## 498 Lebenslauf der Politiker (Pascal, 26. Dezember 2026)
 
 Kein Doc-Text. Nachwuchs aus derselben Woche und demselben Milieu hatte Einträge der anderen im Lebenslauf. Ministerämter, das Amt des Ministerpräsidenten und Bürgermeisterämter fehlten ganz, Ermittlungen standen als Platzhalter da. Jeder hat jetzt nur eigene Stationen, die Ämter stehen drin.
+
+## 499 Drusen und Parteien, die gegen ihre Anliegen stehen (Pascal, 26. Dezember 2026)
+
+Keine Sonderregel für Drusen. Ein Politiker geht nicht zu einer Partei, die gegen alle seine Anliegen steht.
+
+## 500 Nahe Partner ohne Not (Pascal, 26. Dezember 2026)
+
+Wer sicher reinkommt (Chance, an der Hürde zu scheitern, höchstens 0,2), nimmt nur Partner, die bei jedem Kernthema beider Seiten höchstens 25 Punkte entfernt sind. An der Hürde gilt wie bisher. Sicher ist eine Liste, wenn eine ihrer Parteien es auch allein wäre. In einer Versteigerung zu dritt braucht jede sichere Partei einen eigenen Grund. Keine Ausnahme für Maoz und Artzeinu.
+
+## 501 Fraktion verlassen heißt Liste verlassen (Pascal, 26. Dezember 2026)
+
+Listen mit Fraktion bleiben zusammen. Wer die Fraktion verlässt, ist auch von der Liste, möglich bis 14 Wochen vor der Wahl, danach steht die Liste. Listen ohne Fraktion enden mit der Wahl und gelten dann nicht als zerfallen.
+
+## 502 Alte Listen zu Wahlkampfbeginn (Pascal, 26. Dezember 2026)
+
+Computerparteien prüfen 14 Wochen vor der Wahl, ob sich die alte Liste noch lohnt.
+
+## 503 Liste steht beim Ereignis Listen (Pascal, 26. Dezember 2026)
+
+7 Wochen vor der Wahl kommen nur noch Partner dazu.
+
+## 504 Fraktion auflösen (Pascal, 26. Dezember 2026)
+
+Wer die Fraktion führt, kann sie samt Liste auflösen.
+
+## 505 Parteien mit Rat in einer Fraktion (Pascal, 26. Dezember 2026)
+
+Parteien mit Rat oder Rabbiner gehen weiter nur untereinander auf Listen. Mit einem Partner aus der eigenen Fraktion dürfen sie weitermachen und mit ihm zu Dritten gehen, sie suchen solche Listen nicht selbst.
+
+## 506 Spieler fragen, ob er mitgeht (Pascal, 26. Dezember 2026)
+
+Einigt sich ein Fraktionspartner mit Dritten, wird der Spieler gefragt.
+
+## 507 Allein antreten vor der Verhandlung (Pascal, 26. Dezember 2026)
+
+Wer nach einem Parteiverlassen allein antreten will, entscheidet das vor der Verhandlung. Die vereinbarte Listenform bleibt.
+
+## 508 Anfrage des Spielers prüft die Inhalte (Pascal, 26. Dezember 2026)
+
+Fragt ein Spieler eine wackelnde Partei, prüft sie die Inhalte wie bei Computerparteien.
+
+## 509 Groll aus Abstimmungen (Pascal, 26. Dezember 2026)
+
+Er sperrt keine Koalition mehr, nur persönlicher Streit.
+
+## 510 Reparatur alter Spielstände (Pascal, 26. Dezember 2026)
+
+Die Reparatur aus 493 nimmt die Listen der letzten Wahl.
+
+## 511 Gründe in der eigenen Sondierung (Pascal, 26. Dezember 2026)
+
+Führt die eigene Fraktion die Verhandlung, steht bei jedem Nein der Grund.
+
+## 512 Zweiter Auftrag (Pascal, 26. Dezember 2026)
+
+Nach dem ersten Auftrag bekommt ihn, wer die meisten Empfehlungen hat.
+
+## 513 Groll wegen der Empfehlung (Pascal, 26. Dezember 2026)
+
+Nur einmal je Regierungsbildung.
+
+## 514 Anderer Kandidat in der Regierung (Pascal, 26. Dezember 2026)
+
+Eine Regierung mit einem weiteren Kandidaten für das Amt wird nur gewählt, wenn sie mehr als 10 % besser bewertet ist. Wert gesetzt von Claude (S), Schalter KT_AUS=ohne_rivale.
+
+## 515 Vorsitzende (Pascal, 26. Dezember 2026)
+
+Je Partei steht, wer von wann bis wann Vorsitzender war.
+
+## 516 Volles Kommunalergebnis (Pascal, 26. Dezember 2026)
+
+Je Stadt alle Kandidaten in beiden Wahlgängen und alle Listen mit Anteil, Sitzen und Veränderung. Alte Spielstände ab der nächsten Kommunalwahl.
+
+## 517 Warnung vor dem Bruch (Pascal, 26. Dezember 2026)
+
+Vor Allein antreten und Fraktion verlassen stehen die verärgerten Milieus, die eigene Umfrage allein und die Hürde. Nicht bei Listen ohne Fraktion.
+
+## 518 Zweites neues Spiel (Pascal, 26. Dezember 2026)
+
+Kein Doc-Text. Im Spiel starten zwei neue Spiele gleich, die Abweichung entstand nur im Test tests/test_oberflaeche_abdruck.py, der speichern.frisch() nicht aufrief.
+
+## 519 Zielmilieu nur mit mehr Mitgliedern (Pascal, 26. Dezember 2026)
+
+Ein Zielmilieu wird nur getauscht, wenn das neue mehr Mitglieder der Partei hat als das ersetzte, auch wenn der Chef es will. Schalter KT_AUS=ziel_mitglieder.
+
+## 520 Abspaltung bei den Ultraorthodoxen (Pascal, 26. Dezember 2026)
+
+Gehen mehrheitlich Prinzipientreue und Kompromisslose, bekommt die neue Partei einen eigenen Rat und die halbe Bindung, sonst nur den Rabbiner und ein Fünftel. Schalter KT_AUS=rat_mit.
+
+## 521 Feste Parteifarben (Pascal, 26. Dezember 2026)
+
+Jede Partei hat eine feste Farbe, neue nach ihrem ersten Zielmilieu. Eine gemeinsame Liste trägt die Farbe ihrer stärksten Partei, Jamia ihr eigenes Grün.
+
+## 522 Enthaltungen (Pascal, 26. Dezember 2026)
+
+Abstimmungsergebnisse nennen auch die Enthaltungen.
+
+## 523 Fenster zur Regierung (Pascal, 26. Dezember 2026)
+
+Sturz, Wechsel, neue Regierung und Neuwahl kommen nach der Woche als Fenster.
+
+## 524 Hinweis zur Beliebtheit (Pascal, 26. Dezember 2026)
+
+Auf der Seite des Politikers steht, dass 50 neutral ist.

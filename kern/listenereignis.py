@@ -166,6 +166,7 @@ def einstellen(s, V):
     B._BC.clear(); B.LAGER.clear()
     if B._LAGER_POL: B.LAGER.update({(p, q): B.pol_gleich(p, q) for p in B.P for q in B.P})
     else: B.LAGER.update({(p, q): B.lagerwert(p, q) >= 0 for p in B.P for q in B.P})
+    B.BUND.clear(); B.BUND.update({p: {q for q in B.P if q != p and _FPg.get(q) == _FPg.get(p)} for p in B.P if _FPg.get(p)}); B.ALLEIN.clear()   # 505, 507
     B.CAND[:] = sorted(B.P, key=lambda x: -V[x])[:2]; B._BC.clear(); B._PT.clear()
     try:   # Vorschlag FAM 3, führender Herausforderer, der Kandidat, dessen Partei nicht den Ministerpräsidenten stellt
         from . import regierung as _RGh; _kp = (s.regierung.get("koalition") or [None])[0]; _pm = _RGh._V.HAUPT.get(_kp) if _kp else None
@@ -175,7 +176,49 @@ def einstellen(s, V):
         from . import buendnis as _BU
         B.EIGEN.clear(); B.EIGEN.update({p: _BU.eigenstaendigkeit(s, p) for p in B.P})
 
-def ereignis_listen(s):
+def alte_listen_pruefen(s):
+    """502. Zu Beginn des Wahlkampfs prüfen alle Parteien, ob sich die alte Liste lohnt. Danach steht sie, beim Ereignis Listen
+    7 Wochen vor der Wahl kommen nur noch Partner dazu."""
+    ereignis_listen(s, nur_alte=True)
+
+def _listen_namen(listen, Valle, vorher):
+    neu = {}
+    for L in listen:
+        L = sorted(L, key=lambda x: -Valle.get(x, 0))
+        sp_ = SPITZE.get(tuple(sorted(L)))
+        if sp_ in L: L = [sp_] + [x for x in L if x != sp_]   # v338 (Lücke 270) die Spitze geht an den Partner
+        name = next((n for n, ps in vorher.items() if sorted(ps) == sorted(L)), None) if len(L) > 1 else None
+        name = name or next((n for n, ps in W._START_LISTEN.items() if sorted(ps) == sorted(L)), None) or "+".join(L)
+        neu[name] = L
+    return neu
+
+def _nach_alter_pruefung(s, t, listen, form, Valle, V, vorher, sk_alt):
+    """502. Was nicht gehalten hat, geht auseinander, sofort und mit denselben Folgen wie beim Ereignis Listen."""
+    from . import themen as TH
+    listen = listen + [[p] for p in Valle if p not in V]
+    SPITZE.clear(); neu = _listen_namen(listen, Valle, vorher)
+    sk = {}; gescheitert = []
+    for ps in neu.values():
+        if len(ps) < 2: continue
+        k_ = tuple(sorted(ps)); v_ = B.SCHL_NEU.get(k_) or sk_alt.get("+".join(k_))
+        if v_: sk["+".join(k_)] = dict(v_)
+    for ps in vorher.values():
+        if len(ps) > 1 and not any(sorted(ps) == sorted(x) for x in neu.values()):
+            gescheitert.append(sorted(ps)); rest = [p for p in ps if not any(p in x and len(x) > 1 and set(x) <= set(ps) for x in neu.values())]
+            s.melde(f"Die Liste {'+'.join(ps)} tritt so nicht wieder an" + (f", {', '.join(rest)} geht eigene Wege" if rest and len(rest) < len(ps) else ""))
+    platz = dict(getattr(s, "listen_platz", {}) or {}); platz.update(B.PLATZ_EXTRA)
+    s.listen_platz = {(k, x): n for (k, x), n in platz.items() if any(sorted(ps) == sorted(k) for ps in neu.values())}
+    s.listen_schluessel = sk; s.listen_bilanz = list(B.ALT_BILANZ); s.listen_gescheitert = gescheitert; s.alte_geprueft = t
+    if not gescheitert: return
+    reg = [p for f in (s.regierung.get("koalition") or ()) for p in _V.MITGLIEDER.get(f, [_V.HAUPT[f]])]
+    sitzp = [p for p, n in (getattr(s, "sitze_parteien", None) or {}).items() if n]
+    TH.verdruss_listen(s, vorher, neu, getattr(s, "letzte_wahl", None), reg, sitzp, enttaeuschung=False)
+    s.listen = neu; s.listen_form = {"+".join(sorted(L)): f for L, f in form.items()}; s.listen_neu = True
+    W.setze_listen(s.listen)
+
+def ereignis_listen(s, nur_alte=False):
+    t = s.termine.get("knesset")
+    fest = not nur_alte and getattr(s, "alte_geprueft", None) == t
     Valle = partei_anteile(s)
     # 294 (R5, KT_AN=chance_liste). Für die Umfrage mit getrennten Listen bekommt eine Partei außerhalb beider Lager, die mit anderen in
     # einer Fraktion sitzt, ihre Chance zu regieren allein (Probe aus der Sondierung, Sitze aus dieser Umfrage). Die pragmatischen Wähler
@@ -217,6 +260,15 @@ def ereignis_listen(s):
     s.listen_staerke = dict(Vm)   # v338 (Abweichung 51) Stärke beim Abschluss für den Listenschlüssel
     alt = sys.argv; sys.argv = ["block3.py", "1"] + LI.REGELN
     vorher = getattr(s, "listen", None) or W._START_LISTEN
+    # 507. Wer seine Partei für diese Wahl verlassen hat (Änderung 153, der Egoist rechnet seine neue Partei doppelt) und sich damit
+    # über der Hürde sieht, entscheidet vor der Verhandlung, dass er allein antritt, nicht erst danach. Schalter KT_AUS=allein_nach_abgang
+    import os as _osb
+    from . import parteien as _PAb, sitze as _SZb
+    geg = getattr(s, "gegangen_fuer_wahl", None) or {}
+    if not nur_alte and geg and "allein_nach_abgang" not in _osb.environ.get("KT_AUS", ""):
+        B.ALLEIN.update(p for p in geg if p in V and not SP.ist(p) and Vm.get(p, 0.0) * _PAb.UEBERSCHAETZUNG >= 100 * _SZb.HUERDE)
+        for p in sorted(B.ALLEIN):
+            if any(p in L and len(L) > 1 for L in vorher.values()): s.melde(f"{p} tritt allein an")
     # Schlüssel der letzten Wahl je Liste (Entscheidung vom 5. Dezember 2026). Zum Start der Schlüssel 2015 aus den Startdaten
     sk_alt = getattr(s, "listen_schluessel", None)
     if sk_alt is None:
@@ -287,8 +339,9 @@ def ereignis_listen(s):
             B.ZUWACHS_FN[0] = _zuw_fn
         if SP.MENSCHEN:
             from .aktionen import listen as _AL; B.MENSCH[0] = _AL.Mensch(s)
+        B.NUR_ALTE, B.ALTE_FEST = nur_alte, fest; B.GESCHEITERT[:] = (getattr(s, "listen_gescheitert", None) or []) if fest else []
         try: listen, form = B.ereignis(s.zufall.randrange(10 ** 9))
-        finally: B.MENSCH[0] = None
+        finally: B.MENSCH[0] = None; B.NUR_ALTE = B.ALTE_FEST = False
         B.ZUWACHS_FN[0] = None
         s.__dict__.setdefault("verzicht_runde_log", []).extend([[str(s.datum)] + list(x) for x in B.VERZICHT_RUNDE_LOG[_n0v:]])   # 397, nur Messung
         s.__dict__.setdefault("huerde_liste_log", []).extend([[str(s.datum)] + list(x) for x in B.HUERDE_LOG[_n0h:]])   # 393, nur Messung
@@ -298,21 +351,10 @@ def ereignis_listen(s):
         # Hürde, tritt er allein an. Die übrigen Parteien der Liste bleiben zusammen (Ü, ohne neue Verhandlung). Vorbild April 2019,
         # die Neue Rechte trat allein an. Gilt nur für diese eine Wahl (September 2019 trat Bennett wieder mit dem Jüdischen Heim
         # an). Schalter KT_AUS=allein_nach_abgang
-        import os as _osb
-        from . import parteien as _PAb, sitze as _SZb
-        geg = getattr(s, "gegangen_fuer_wahl", None) or {}
-        if geg and "allein_nach_abgang" not in _osb.environ.get("KT_AUS", ""):
-            neu_l = []
-            for L in listen:
-                raus = [p for p in L if p in geg and len(L) > 1 and Vm.get(p, 0.0) * _PAb.UEBERSCHAETZUNG >= 100 * _SZb.HUERDE]
-                for p in raus: s.melde(f"{p} tritt allein an")
-                rest = [p for p in L if p not in raus]
-                if rest: neu_l.append(rest)
-                neu_l += [[p] for p in raus]
-            listen = neu_l
-        s.gegangen_fuer_wahl = {}
+        if not nur_alte: s.gegangen_fuer_wahl = {}
         s.listen_hochrechnung = {"+".join(sorted(L)): v for L, v in B.sitze(listen)[1].items()}   # nur Messung
     finally: sys.argv = alt
+    if nur_alte: return _nach_alter_pruefung(s, t, listen, form, Valle, V, vorher, sk_alt)
     # Schlüssel für die nächste Wahl. Alte Listen, die gehalten haben, behalten ihren Schlüssel samt Zugeständnissen, neue Listen
     # teilen nach der Stärke beim Abschluss
     sk_neu = {}
@@ -320,6 +362,7 @@ def ereignis_listen(s):
         if len(L) < 2: continue
         k_ = tuple(sorted(L))
         if k_ in B.SCHL_NEU: sk_neu["+".join(k_)] = dict(B.SCHL_NEU[k_])
+        elif fest and "+".join(k_) in sk_alt: sk_neu["+".join(k_)] = dict(sk_alt["+".join(k_)])
         else:
             t_ = sum(Vm.get(p, 0.0) for p in L) or 1.0; sk_neu["+".join(k_)] = {p: Vm.get(p, 0.0) / t_ for p in L}
     s.listen_schluessel_vorher = dict(sk_alt)   # Vorschlag EV, Schlüssel der vorletzten Wahl
@@ -340,20 +383,17 @@ def ereignis_listen(s):
             if art == "zusage":
                 cx = _PO0.chef(s, x)
                 if cx: s.zusagen = getattr(s, "zusagen", []) + [{"partei": x, "partner": geber, "person": cx["name"], "art": "Ministeramt", "seit": s.datum}]
-    for L in listen:
-        L = sorted(L, key=lambda x: -Valle.get(x, 0))
-        sp_ = SPITZE.get(tuple(sorted(L)))
-        if sp_ in L: L = [sp_] + [x for x in L if x != sp_]   # v338 (Lücke 270) die Spitze geht an den Partner
-        name = next((n for n, ps in W._START_LISTEN.items() if sorted(ps) == sorted(L)), None) or "+".join(L)
-        neu[name] = L
+    neu = _listen_namen(listen, Valle, {})
     from . import themen as TH
     alt = getattr(s, "listen", None) or {L: list(ps) for L, ps in W._START_LISTEN.items()}
     reg = [p for f in (s.regierung.get("koalition") or ()) for p in _V.MITGLIEDER.get(f, [_V.HAUPT[f]])]
     sitzp = [p for p, n in (getattr(s, "sitze_parteien", None) or {}).items() if n] or [p for L, n in s.sitze.items() if n for p in alt.get(L, [L])]
-    TH.verdruss_listen(s, alt, neu, getattr(s, "letzte_wahl", None), reg, sitzp)
+    TH.verdruss_listen(s, alt, neu, getattr(s, "letzte_wahl", None), reg, sitzp, geendet=getattr(s, "listen_geendet", None) or ())
+    s.listen_geendet = []
     s.listen_vorvorher = {k: list(v) for k, v in alt.items()}   # Vorschlag EV, Listen der letzten Wahl vor dieser
     s.listen = neu; s.listen_form = {"+".join(sorted(L)): f for L, f in ((k, v) for k, v in form.items())}
-    s.listen_platz = {(k, x): n for (k, x), n in B.PLATZ_EXTRA.items()}   # v338 (Lücke 51)
+    platz = {(k, x): n for (k, x), n in (getattr(s, "listen_platz", {}) or {}).items() if fest and any(sorted(ps) == sorted(k) for ps in neu.values())}
+    platz.update(B.PLATZ_EXTRA); s.listen_platz = platz   # v338 (Lücke 51), die zu Wahlkampfbeginn zugesagten Plätze bleiben
     from . import politiker as _PO   # v338 (Lücke 59) Groll aus dem Pokern
     # v338 (Abweichung 59) Groll nur beim Pokern, +15 vom Verhandler gegen den Pokernden und +15 vom Verlierer gegen den
     # Verhandler. Verlierer ist, wer den Platz sonst bekommen hätte, der letzte Politiker des Kopfs auf seinen erwarteten Plätzen (Ü)
@@ -573,9 +613,63 @@ def trennung(s):
             if c["groll_person"].get(ck["name"], 0.0) < 60 and _stufe(fz, c["typ"]) < 4 and not will: continue
             if fraktion_verlassen(s, p, L, f, sp, will): return
 
-def fraktion_verlassen(s, p, L, f, sp, will=False, opposition=False):
+def liste_fest_zur_wahl(s):
+    """501. Ab Beginn des Wahlkampfs, 14 Wochen vor der Wahl, verlässt niemand mehr eine gemeinsame Liste."""
+    t = s.termine.get("knesset")
+    return bool(t) and 0 <= (t - s.datum).days <= 98
+
+def _auf_liste(s, p): return next((n for n, ps in (getattr(s, "listen", None) or W._START_LISTEN).items() if p in ps and len(ps) > 1), None)
+
+def trennung_folgen(s, p, L):
+    """517 Was ein Bruch der Liste L für p bringt, für die Warnung vor dem Klick. Verdruss je Milieu wie themen.verdruss_listen, die
+    stärksten drei, dazu die Sitze allein nach der letzten Umfrage. Ohne Wirkung auf die Rechnung."""
+    from . import themen as TH, wahl as WA
+    ma = TH.milieu_anteile(); idx = {q: i for i, q in enumerate(W.PARTEIEN)}
+    ms = sorted(((m, min(100.0 - s.verdruss[m], 30 * sum(float(ma[m][idx[q]]) for q in L if q in idx))) for m in W.MIL), key=lambda x: -x[1])
+    an = dict(getattr(s, "umfrage_anteile", None) or {}); ups = getattr(s, "umfrage_partei_sitze", None) or {}; allein = None
+    K = next((k for k in an if p in k.split("+")), None)
+    if K:
+        ps = K.split("+"); t = sum(ups.get(q, 0.0) for q in ps); x = an.pop(K)
+        for q in ps: an[q] = x * (ups.get(q, 0.0) / t if t else 1 / len(ps))
+        try: allein = int(round(WA.knessetwahl({k: float(v) for k, v in an.items()}, W.ANDERE_ANTEIL, []).get(p, 0)))
+        except Exception: allein = None
+    return {"milieus": [[m, int(round(v))] for m, v in ms[:3] if round(v) > 0], "allein": allein}
+def von_der_liste(s, raus):
+    """501. Wer die Fraktion verlässt, ist auch von der gemeinsamen Liste. Die Wähler nehmen den Bruch übel wie beim Ereignis Listen."""
+    alt = {n: list(ps) for n, ps in (getattr(s, "listen", None) or W._START_LISTEN).items()}
+    neu = {}; form = dict(getattr(s, "listen_form", None) or {}); sk = dict(getattr(s, "listen_schluessel", None) or {}); platz = dict(getattr(s, "listen_platz", {}) or {})
+    for n, ps in alt.items():
+        weg = [p for p in ps if p in raus]
+        if not weg or len(ps) < 2: neu[n] = ps; continue
+        rest = [p for p in ps if p not in raus]; k = "+".join(sorted(ps)); fo = form.pop(k, True); v = sk.pop(k, None)
+        for key in [key for key in platz if sorted(key[0]) == sorted(ps)]: del platz[key]
+        if len(rest) > 1:
+            neu["+".join(rest) if "+" in n else n] = rest; k2 = "+".join(sorted(rest)); form[k2] = fo
+            if v and all(x in v for x in rest): t = sum(v[x] for x in rest) or 1.0; sk[k2] = {x: v[x] / t for x in rest}
+        elif rest: neu[rest[0]] = rest
+        for p in weg: neu[p] = [p]
+    if neu == alt: return
+    from . import themen as TH
+    TH.verdruss_listen(s, alt, neu, None, [], [], enttaeuschung=False)
+    s.listen = neu; s.listen_form = form; s.listen_schluessel = sk; s.listen_platz = platz; s.listen_neu = True
+    W.setze_listen(s.listen)
+    from . import wahlkampf as WK
+    if getattr(s, "wk", None): WK.listen_abgleichen(s, s.listen)
+
+def fraktion_aufloesen(s, f):
+    """504. Wer die Fraktion führt, löst sie samt gemeinsamer Liste auf."""
+    L = next((L for L, g in FRAKTION_DER_LISTE.items() if g == f and s.sitze.get(L)), None)
+    kopf = _V.HAUPT[f]; andere = [q for q in (_V.MITGLIEDER.get(f) or []) if q != kopf]
+    s.melde(f"{kopf} löst die gemeinsame Fraktion {f} auf")
+    for q in andere:
+        sp = getattr(s, "sitze_parteien", None) or {}
+        if not (L and sp.get(q) and fraktion_verlassen(s, q, L, f, sp, aufloesen=True)): _V.MITGLIEDER[f] = [x for x in _V.MITGLIEDER[f] if x != q]
+    von_der_liste(s, andere)
+
+def fraktion_verlassen(s, p, L, f, sp, will=False, opposition=False, aufloesen=False):
     """Eine Partei verlässt die gemeinsame Fraktion f der Liste L und bildet eine eigene, für Computer und Spieler."""
     from . import politiker as PO, gedaechtnis
+    if _auf_liste(s, p) and liste_fest_zur_wahl(s): return False   # 501
     ps = _V.MITGLIEDER.get(f) or []; ck = PO.chef(s, _V.HAUPT[f]); c = PO.chef(s, p)
     n = min(int(round(sp[p])), s.sitze[L] - 1)
     if n <= 0: return False
@@ -584,7 +678,8 @@ def fraktion_verlassen(s, p, L, f, sp, will=False, opposition=False):
     _V.MITGLIEDER[f] = [x for x in ps if x != p]
     for q in PO.aktive(s, p): q["fraktion"] = fp
     gedaechtnis.aendern(s, fp, f, -20); gedaechtnis.aendern(s, f, fp, -20)
-    if opposition: s.melde(f"{p} kündigt die gemeinsame Fraktion {f} und geht in die Opposition")   # 472
+    if aufloesen: pass
+    elif opposition: s.melde(f"{p} kündigt die gemeinsame Fraktion {f} und geht in die Opposition")   # 472
     else: s.melde(f"{p} verlässt die Fraktion {f} (Groll {(c['groll_person'].get(ck['name'], 0) if c and ck else 0):.0f})")
     if will: s.nachverhandeln = True; s.melde(f"{p} will in die Regierung, Nachverhandlung")
     from .regierung import setze_sitze
@@ -592,4 +687,5 @@ def fraktion_verlassen(s, p, L, f, sp, will=False, opposition=False):
     for L2, n2 in s.sitze.items():
         f2 = FRAKTION_DER_LISTE.get(L2)
         if f2: _V.SITZE[f2] = n2
+    if not aufloesen: von_der_liste(s, [p])   # 501
     return True

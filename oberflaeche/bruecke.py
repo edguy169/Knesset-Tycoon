@@ -16,6 +16,12 @@ def ordner():
     o = os.environ.get("KNESSET_ORDNER") or os.path.join(os.environ.get("APPDATA") or os.path.join(os.path.expanduser("~"), ".local", "share"), "Knesset-Tycoon")
     os.makedirs(o, exist_ok=True); return o
 
+# Was an der Regierung so wichtig ist, dass es als Fenster kommt
+_REGIERUNG = re.compile(r"(Regierung |Neuwahl am |Konstruktives Misstrauensvotum|Nachverhandlung, Regierung |Erweiterung, Regierung |Koalition ohne Mehrheit|Bestätigung gescheitert|.+ (lässt die Regierung platzen|löst die Knesset auf|verlässt die Koalition|wirft .+ aus der Regierung))")
+def _regierung_text(e, spr):
+    from . import namen
+    return namen.meldung(e, spr)
+
 def sprache_vorgabe():
     """Sprache beim ersten Start. Deutsch auf einem deutschen Windows, sonst Englisch"""
     try:
@@ -149,6 +155,8 @@ class Bruecke:
             r["halt"] = any(x.startswith(("Regierung ", "Neuwahl am", "Konstruktives", "Auftrag zur", "Versuch ")) or "gibt den Auftrag" in x or "löst die Knesset" in x for x in neu)
             for x in neu:
                 if x.startswith("Wahlkampf zu") and ", Wahltag " in x: r["halt"] = True; r["wahlkampf"] = {"art": "kommunal" if "Kommunalwahlen" in x else "knesset", "tag": x[-10:]}   # 465 eigenes Fenster
+            w = [m for m in (_regierung_text(e, self._e["sprache"]) for e in self._p.s.chronik[n:] if _REGIERUNG.match(e[1])) if m]
+            if w: r["halt"] = True; r["regierung"] = w   # Sturz, Wechsel und Neuwahl als Fenster
             self._n = None; self._sichern_still()
         return r
     def fragen(self): return sauber(self._p.fragen()) if self._p is not None else []

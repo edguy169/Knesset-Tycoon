@@ -223,7 +223,10 @@ def kommunalwahl(b, p):
     for r in s.raete:
         bm = s.buergermeister.get(r) or {}; st = sw.get(r); z.append({"region": r, "stadt": r in KM.STAEDTE, "bm": bm.get("name") if not st else None, "partei": bm.get("partei") if not st else None, "stichwahl": iso(st["tag"]) if st else None, "paar": list(st["paar"]) if st else None, "prozent": (e.get(r) or {}).get("prozent"), "ich": r == reg})
     t = [x for x in termine(b) if x["ziel"] == "Kommunalwahl"]
-    return {"eigen": kommunal_eigen(b), "zeilen": z, "rat": rat(b, reg), "bm": (s.buergermeister.get(reg) or {}).get("name"), "datum": max((x["datum"] for x in e.values()), default=None), "termin": t[0] if t else None, "frage": frage(b, "Kommunalwahl", "KommunalArcade", "Stadtrat"), "arcade": arc}
+    v_ = (getattr(s, "kommunal_voll", None) or {}).get(reg)
+    voll = {"datum": iso(v_["datum"]), "listen": [[list(l), round(100 * a, 1), k, k - alt] for l, a, k, alt in v_["listen"]],
+            "bm": [{"datum": iso(g["datum"]), "sieger": g["sieger"], "kandidaten": [[n_, q, round(100 * a, 1)] for n_, q, a in g["kandidaten"]]} for g in v_["bm"]]} if v_ else None
+    return {"voll": voll, "eigen": kommunal_eigen(b), "zeilen": z, "rat": rat(b, reg), "bm": (s.buergermeister.get(reg) or {}).get("name"), "datum": max((x["datum"] for x in e.values()), default=None), "termin": t[0] if t else None, "frage": frage(b, "Kommunalwahl", "KommunalArcade", "Stadtrat"), "arcade": arc}
 @sicht("Stadtrat")
 def stadtrat(b, p):
     s = b.s; fr = frage(b, "Stadtrat", "Kommunalwahl"); reg = p.get("region") or ((fr or {}).get("daten") or {}).get("stadt") or "Haifa"; x = rat(b, reg); bm = s.buergermeister.get(reg) or {}

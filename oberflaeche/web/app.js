@@ -281,10 +281,14 @@ function frageJa(k) {
 function wahlkampfStart(x) { if (!x) return; const st = x.art === 'kommunal', w = document.createElement('div'); w.className = 'warten voll pfenster';
   w.innerHTML = tt(`<div class="modal" role="dialog" style="max-width:520px"><div class="mb"><h1>${st ? '§Der Wahlkampf in den Städten beginnt§' : '§Der Wahlkampf zur Knesset beginnt§'}</h1><span>§Gewählt wird am {d}. Ab jetzt kannst du werben.|d=${dat(x.tag)}§</span></div><div class="mf"><button class="btn ghost" type="button" data-schluss>§Schließen§</button><button class="btn" type="button" data-hin>§Zum Wahlkampf§</button></div></div>`);
   document.body.append(w); w.addEventListener('click', e => { if (e.target === w || e.target.closest('[data-schluss]')) w.remove(); else if (e.target.closest('[data-hin]')) { w.remove(); zeige(st ? 'WahlkampfKommunal' : 'Wahlkampf'); } }); w.querySelector('[data-hin]').focus(); }
+/* Sturz, Wechsel der Regierung und Neuwahl als eigenes Fenster */
+function regierungFenster(x) { if (!x || !x.length) return; const w = document.createElement('div'); w.className = 'warten voll pfenster';
+  w.innerHTML = tt(`<div class="modal" role="dialog" style="max-width:560px"><div class="mb"><h1>§Regierung§</h1>${x.map(t => `<span>${esc(t)}</span>`).join('')}</div><div class="mf"><button class="btn" type="button" data-schluss>§Weiter§</button></div></div>`);
+  document.body.append(w); w.addEventListener('click', e => { if (e.target === w || e.target.closest('[data-schluss]')) w.remove(); }); w.querySelector('[data-schluss]').focus(); }
 async function woche() {
   if (!await fragenFenster(await py('fristen') || [], true)) return;
   const r = await warte(() => py('zug_beenden'), '§Die Woche läuft§'); if (!r) return;
-  await wocheZeigen(r); if (r.woche_gerechnet && !r.bildschirm && !r.grund) { const n = await neueFragen(); if (n.length && await fragenFenster(n)) await neu(); } wahlkampfStart(r.wahlkampf);
+  await wocheZeigen(r); if (r.woche_gerechnet && !r.bildschirm && !r.grund) { const n = await neueFragen(); if (n.length && await fragenFenster(n)) await neu(); } wahlkampfStart(r.wahlkampf); regierungFenster(r.regierung);
 }
 async function wocheZeigen(r) {
   if (r.grund && !r.bildschirm) { melde(grund(r.grund), true); if (r.grund === 'frage_offen') return zeige('Nachrichten', {reiter: 'fragen'}); return; }
@@ -316,7 +320,7 @@ async function wochen(n) {
   } catch (e) { console.error(String(e)); r = null; } finally { w.remove(); }
   if (!r) { if (!i && halt) return; melde('§Das hat nicht geklappt§', true); return zeige('Main'); }
   if (r.grund) { melde(grund(r.grund), true); return zeige(r.bildschirm || 'Nachrichten', r.param || (r.grund === 'frage_offen' ? {reiter: 'fragen'} : {})); }
-  await zeige(r.bildschirm || 'Nachrichten', r.param || {}); if (i) melde(i === 1 ? '§Eine Woche ist vergangen§' : `§{n} Wochen sind vergangen|n=${i}§`); if (fr.length && await fragenFenster(fr, !!fr.letzte)) await neu(); wahlkampfStart(r.wahlkampf);
+  await zeige(r.bildschirm || 'Nachrichten', r.param || {}); if (i) melde(i === 1 ? '§Eine Woche ist vergangen§' : `§{n} Wochen sind vergangen|n=${i}§`); if (fr.length && await fragenFenster(fr, !!fr.letzte)) await neu(); wahlkampfStart(r.wahlkampf); regierungFenster(r.regierung);
 }
 /* Der Name einer Partei führt in Listen und Karten zu ihrer Seite */
 const listenLink = e => Z.d && Z.d.kopf && S[Z.seite].art !== 'frei' && !e.target.closest('a,button,input,select') ? e.target.closest('[data-zurliste]') : null;
@@ -354,6 +358,7 @@ document.addEventListener('click', async e => {
     if (r.ok === false) return melde(grund(r.grund), true);
     const ff = a.closest('.fragefenster'); if (ff) { if (r.bildschirm) { ff.fertig('weg'); return zeige(r.bildschirm, r.param || {}); } melde(antwortMeldung(r.ergebnis)); return ff.fertig('ja'); }
     if (r.zug && r.zug.wahlkampf) setTimeout(() => wahlkampfStart(r.zug.wahlkampf), 600);
+    if (r.zug && r.zug.regierung) setTimeout(() => regierungFenster(r.zug.regierung), 600);
     if (r.bildschirm) return zeige(r.bildschirm, r.param || {});
     melde(antwortMeldung(r.ergebnis));
     if (r.zug && r.zug.woche_gerechnet) { await zeige(a.dataset.nach || 'Main'); const n = await neueFragen(); if (n.length && await fragenFenster(n)) await neu(); return; }   // 494 auch nach einer Woche, die eine Frage unterbrochen hat

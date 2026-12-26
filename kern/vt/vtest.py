@@ -55,7 +55,7 @@ def _gs(f, g):
         _PE = sys.modules.get("kern.personen")   # 364 (Vorschlag FCH)
         if _PE is not None and _PE.liberal_gegen(CH[f]["name"], CH[g]["name"]): return True
         k = f"{CH[f]['name']}|{CH[g]['name']}"
-        return globals().get("NEU_GROLL", {}).get(k, D["GROLL"].get(k, 0.0)) >= 60
+        return globals().get("NEU_GROLL", {}).get(k, D.get("GROLL_STREIT", D["GROLL"]).get(k, 0.0)) >= 60
     except KeyError: return False
 def lager_pol():
     """Fraktion -> 0, 1 oder None (kein Lager), oder None als Ganzes, wenn es keine zwei Führenden gibt."""
@@ -106,6 +106,10 @@ NEU_GROLL = {"Aryeh Deri|Yair Lapid": 60.0, "Yaakov Litzman|Yair Lapid": 60.0} i
 def groll(f, g):
     k = f"{CH[f]['name']}|{CH[g]['name']}"
     return NEU_GROLL.get(k, D["GROLL"].get(k, 0.0))
+def streit(f, g):
+    """509 Groll, der eine Koalition sperrt, nur persönlicher Streit, nicht aus Abstimmungen."""
+    k = f"{CH[f]['name']}|{CH[g]['name']}"
+    return NEU_GROLL.get(k, D.get("GROLL_STREIT", D["GROLL"]).get(k, 0.0))
 WR = {f: wunschressorts(HAUPT[f]) for f in F}   # (top3, werte)
 RANG = {f: sorted(RESSORTS, key=lambda r: -WR[f][1][r]) for f in F}
 PRIO = {f: prioritaeten(HAUPT[f]) for f in F}
@@ -193,7 +197,7 @@ def rote_linie(combo):
             # Beziehungswert unter 0 kostet in der Summe Wert durch 5. Die Linie ab Beziehungswert −60 (seit af0a66d) schloss die Koalition
             # von 2021 aus (Ra'am zu Likud −63, Jüdischem Heim −81, Tkuma −88, Yisrael Beiteinu −100). KT_AN=bw_linie für den alten Stand
             if BW_LINIE and BW[(a, b)] < -60: return True
-            if groll(a, b) >= 60: return True
+            if streit(a, b) >= 60: return True
             if "--ki_linie" in sys.argv and ki_verletzt(a, b): return True
     return False
 
@@ -547,6 +551,41 @@ def ressort_eigenwert(f, meine):
         mx_ = (WR[f][2] if len(WR[f]) > 2 else max(WR[f][1].values())) or 1.0   # Änderung 150, Maß ist der höchste Wert ohne Zusammenhang
         return RESSORT_WERT * 3 * sum(WR[f][1].get(r, 0.0) for r in meine) / mx_
     return RESSORT_WERT * sum(GEWICHT[r] for r in meine if r in GEWICHT)
+TEILE = [None]   # 511, Anteile der Summe für die Begründung eines Neins, ohne Wirkung auf die Rechnung
+def nein_grund(f, kopf, c):
+    """511 Warum f (mit ~ als Tolerierer) zur Option c nein sagt, für die Sondierung des verhandelnden Spielers."""
+    P, T = teile(c); g = f.lstrip("~"); tol = f.startswith("~")
+    for a, b in list(itertools.permutations(P, 2)) + [(t, kopf) for t in T]:
+        if streit(a, b) >= 60: return {"art": "streit", "a": CH[a]["name"], "b": CH[b]["name"]}
+    halter = standardangebot(kopf, P, mit_gesetz=False)["halter"]
+    def rechne():
+        TEILE[0] = {}
+        try: x, why = summe(g, kopf, P + (g,), halter, None, tol=(g,), tolq=[t for t in T if t != g]) if tol else summe(g, kopf, P, halter, None, tolq=T)
+        finally: t, TEILE[0] = TEILE[0], None
+        return x, why, t
+    x, why, t = rechne(); wer = None
+    if x >= GRENZE[CH[g]["anteil"]]:
+        for p in _uebrige(g):
+            with als_mitglied(g, p):
+                x2, why2, t2 = rechne()
+                if x2 < GRENZE[D["CHEFS"][p]["anteil"]]: x, why, t, wer = x2, why2, t2, p
+            if wer: break
+        if not wer: return {"art": "anreiz"}
+    out = {"wer": wer} if wer else {}
+    andere = [q for q in P + T if q != g]
+    if why == "Bedingung fehlt":
+        b = next((b for b in BEDS[g] if not any(halter.get(b) == q and schwester(g, q) for q in P)), None)
+        return dict(out, art="bedingung", ressort=b)
+    if why and "Juniorpartner" in why: return dict(out, art="selbst_anklage")
+    if why and "Anklage" in why: return dict(out, art="anklage")
+    art = min(t, key=t.get) if t else None
+    if art is None or t[art] > -8: return dict(out, art="anreiz")
+    if art in ("bez", "groll", "aerger"):
+        q = min(andere, key=lambda q: BW[(g, q)]) if andere else kopf
+        return dict(out, art=art, b=q)
+    if art == "amt": return dict(out, art="amt", ressort=wichtig(g)[0])
+    return dict(out, art=art)
+
 def summe(f, kopf, combo, halter, gesetz, tol=(), tolq=()):
     set_reich(combo)
     """Summe für Partner f (oder den Verhandler, wenn f == kopf)."""
@@ -581,6 +620,10 @@ def summe(f, kopf, combo, halter, gesetz, tol=(), tolq=()):
     if f != kopf and kopf != ALTER_KOPF[0]: rw += UNMUT.get(f, 0.0)
     if tolerierer: rw *= 0.5
     s = rw
+    _t = TEILE[0]
+    if _t is not None:
+        if f != kopf and f in UMFRAGE_SITZE: _t["wahl"] = -2 * (UMFRAGE_SITZE[f] - SITZE.get(f, 0))
+        if (_fremd or _lib_) and angeklagt(kopf): _t["anklage"] = -ANKLAGE_ABZUG
     # Ressorts
     meine = [r for r, h in halter.items() if h == f]
     _s_vor_amt = s
@@ -669,6 +712,7 @@ def summe(f, kopf, combo, halter, gesetz, tol=(), tolq=()):
                 if tolerierer: k *= 0.5
                 s -= k
     # Beziehung
+    _c1 = s
     if f != kopf:
         b = BW[(f, kopf)] - BWMITTE
         s += b / 5 if (b < 0 or "--bwhalb" not in sys.argv) else b / 10
@@ -676,7 +720,9 @@ def summe(f, kopf, combo, halter, gesetz, tol=(), tolq=()):
         if q not in (f, kopf) and BW[(f, q)] < 0: s += BW[(f, q)] / 5
     for q in tolq:
         if q != f and BW[(f, q)] < 0: s += HALB * BW[(f, q)] / 5   # Tolerierer zählen halb (S)
+    _c2 = s
     s -= groll(f, kopf) / 4 if f != kopf else sum(groll(kopf, q) for q in combo if q != kopf) / 4
+    _c3 = s
     if "--abloese" in sys.argv and f != kopf and kopf in KANDIDAT and f not in KANDIDAT:
         # Ablösewille (S): wer diese Regierung stützt, hält den anderen Kandidaten fern
         o = [k for k in KANDIDAT if k != kopf][0]
@@ -707,8 +753,10 @@ def summe(f, kopf, combo, halter, gesetz, tol=(), tolq=()):
             if q == f or not PRIO[q] or PRIO[q][0] != g0: continue
             if haltung(HAUPT[q], g0) == -haltung(p, g0) != 0: s -= 30 * tg(f, 0)
     # Ärger der Wähler
+    _c4 = s
     ae = aerger_sitze(f, [q for q in combo if q != f]) + HALB * aerger_sitze(f, [q for q in tolq if q != f])
     s -= 5 * ae * (0.5 if tolerierer else 1) * tg(f, 2)
+    if _t is not None: _t.update(amt=_c1 - rw, bez=_c2 - _c1, groll=_c3 - _c2, ki=_c4 - _c3, aerger=s - _c4)
     if "--junior" in sys.argv and f != kopf and SITZE[f] > SITZE[kopf]: return -999, "größere Partei nicht unter kleinerer"
     if ANKLAGE_JUNIOR and f != kopf and CH[f]["typ"] == "Egoist" and angeklagt(f):
         # 272 (FT, Entscheidung von Pascal vom 12. Dezember 2026, Werte S), Messschalter KT_AUS=anklage_junior. Ein Egoist unter Anklage geht nicht als Juniorpartner, denn ohne das
@@ -936,6 +984,7 @@ def sondierung():
     return marks
 
 PRAES = [None]
+OHNE_RIVALE = "ohne_rivale" not in (_os.environ.get("KT_AUS") or "").split(","); RIVALE_NAH = 0.9   # 514, Wert S
 UMFRAGE_SITZE = {}; UNMUT = {}; ALTER_KOPF = [None]; LETZTER = [False]; VERDECKT_FEST = {}; VERDECKT_NEU = {}   # v338 (Lücke 35) vom Spiel gesetzt   # v338 Funktion (Kandidaten, Empfehlungen) -> wen der Präsident zuerst beauftragt
 
 def teile(c):
@@ -980,7 +1029,7 @@ def minderheit_marks(kopf):
     for c in minderheit_kombis(kopf):
         P, T = teile(c)
         ang = standardangebot(kopf, P, mit_gesetz=False)
-        rl = rote_linie(P) or any(groll(t, kopf) >= 60 for t in T)
+        rl = rote_linie(P) or any(streit(t, kopf) >= 60 for t in T)
         m = {}
         for f in P:
             s, why = summe(f, kopf, P, ang["halter"], None, tolq=T)
@@ -1230,7 +1279,7 @@ def formation(seed, log=False):
                 if len(lag) == 1:
                     k = lag[0]; o = [x for x in KANDIDAT if x != k][0]
                     abst = {"pragmatisch": 20, "prinzipientreu": 40, "kompromisslos": None}[CH[f]["anteil"]]
-                    if abst is not None and BW[(f, k)] - BW[(f, o)] >= abst and groll(f, k) < 60: empf[f] = k   # v338 (Lücke 278) Koalitionssperre
+                    if abst is not None and BW[(f, k)] - BW[(f, o)] >= abst and streit(f, k) < 60: empf[f] = k   # v338 (Lücke 278) Koalitionssperre
             continue
         best = None
         for c, m in marks.items():
@@ -1286,6 +1335,7 @@ def formation(seed, log=False):
     # v338 (Lücke 14) Auftrag automatisch ab 61 Empfehlungen oder mehr als 3 Sitzen Vorsprung, sonst entscheidet der Präsident
     if PRAES[0] is not None and len(ordnung) >= 2 and zaehl[ordnung[0]] < 61 and zaehl[ordnung[0]] - zaehl[ordnung[1]] <= 3:
         erst = PRAES[0](ordnung[:2], dict(zaehl)); ordnung = [erst] + [k for k in ordnung if k != erst]
+    ordnung = ordnung[:1] + sorted(ordnung[1:], key=lambda k: -zaehl[k])   # 512 den zweiten Auftrag bekommt, wer nach dem Ersten die meisten Empfehlungen hat
     versuche = [(ordnung[0], 3), (ordnung[1], 2)] + [(k, 1) for k in ordnung[2:3]]   # Phase 3, ein Versuch (dritter Kandidat)
     if NUR[0]: versuche = [(NUR[0], 1)]
     verdeckt = {}; aufgedeckt = set(); gescheitert = set(); versucht = set(); _GESCH[0] = gescheitert
@@ -1333,6 +1383,10 @@ def formation(seed, log=False):
             # nächste Option aus, statt den Versuch zu verbrauchen
             def _key(c_, a_): return (c_, tuple(sorted(a_["benannt"].items())), tuple(sorted(a_["anzahl"].items())), a_["gesetz"])
             frisch = [b for b in bewertet if _key(b[2], b[3]) not in versucht]
+            # 514 Den anderen Kandidaten nimmt der Verhandler nur dazu, wenn das deutlich mehr bringt. Vorher entschieden 2015 in etwa
+            # jedem dritten Lauf Zehntelpunkte zwischen dem eigenen Lager und einer großen Koalition. Schalter KT_AUS=ohne_rivale
+            if OHNE_RIVALE and frisch and any(f in KANDIDAT for f in frisch[0][2][1:]):
+                w0 = frisch[0][0]; frisch.sort(key=lambda b: not (b[0] >= RIVALE_NAH * w0 and not any(f in KANDIDAT for f in b[2][1:])))
             for b in bewertet:
                 if _key(b[2], b[3]) in versucht: gescheitert.add(b[2])
             if _DBG_FORM: print("DBG-FORM Versuch", nr, kopf, "Optionen", len(opts), "bewertet", [(round(float(b[0]), 1), b[2]) for b in bewertet[:5]], "frisch", len(frisch), flush=True)
@@ -1485,6 +1539,7 @@ def formation_tol(seed, log=False):
     # v338 (Lücke 14) Auftrag automatisch ab 61 Empfehlungen oder mehr als 3 Sitzen Vorsprung, sonst entscheidet der Präsident
     if PRAES[0] is not None and len(ordnung) >= 2 and zaehl[ordnung[0]] < 61 and zaehl[ordnung[0]] - zaehl[ordnung[1]] <= 3:
         erst = PRAES[0](ordnung[:2], dict(zaehl)); ordnung = [erst] + [k for k in ordnung if k != erst]
+    ordnung = ordnung[:1] + sorted(ordnung[1:], key=lambda k: -zaehl[k])   # 512 den zweiten Auftrag bekommt, wer nach dem Ersten die meisten Empfehlungen hat
     versuche = [(ordnung[0], 3), (ordnung[1], 2)] + [(k, 1) for k in ordnung[2:3]]   # Phase 3, ein Versuch (dritter Kandidat)
     if NUR[0]: versuche = [(NUR[0], 1)]
     verdeckt = {}; aufgedeckt = set(); versucht = set(); fehl = set(); _GESCH[0] = fehl

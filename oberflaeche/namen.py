@@ -9,10 +9,17 @@ PARTEI = {"Zionistische Union": "HaBrit HaTzionit", "Vereinte Liste": "Jamia", "
           "Ta'al": "Nida", "Kulanu": "Kol Echad", "Tkuma": "Hitchadshut", "Shas": "Keter Sfarad", "UTJ": "Brit HaTorah", "Meretz": "Oz",
           "Otzma": "Magen Yehudi", "Yachad": "Nachalat Avot", "Zehut": "Ribonut"}
 FRAKTION = {"ZU": "Zionistische Union", "VL": "Vereinte Liste", "YA": "Yesh Atid", "JH": "Jüdisches Heim", "YB": "Yisrael Beiteinu"}
-FARBE = {"Likud": "#1F4FA3", "Zionistische Union": "#2E86DE", "Yesh Atid": "#14A3C7", "Vereinte Liste": "#3BA55C", "Jüdisches Heim": "#2A6B3F",
-         "Kulanu": "#7BB3E8", "Shas": "#1B2A4A", "Yisrael Beiteinu": "#5B7DB1", "UTJ": "#3D3D3D", "Meretz": "#B5C334", "Yachad": "#8A6D3B",
-         "Otzma": "#E0A100", "Awoda": "#C62828", "Hatnua": "#8E5BB5", "Tkuma": "#7A4A1E", "Hadash": "#E05A47", "Ra'am": "#1E7B6B",
-         "Balad": "#F08A24", "Ta'al": "#8BC5A0", "Zehut": "#D9488B"}
+# Feste Farben je Partei (Entscheidung vom 26. Dezember 2026). Eine gemeinsame Liste hat die Farbe ihrer stärksten Partei, Jamia ihr eigenes Grün
+FARBE = {"Likud": "#1F4FA3", "Kulanu": "#8CC4F5", "Zehut": "#D9488B", "Jüdisches Heim": "#3B82F6", "Tkuma": "#12306B", "Partei Bennett": "#6366F1", "Otzma": "#F2C200",
+         "Yisrael Beiteinu": "#64809E", "Awoda": "#C62828", "Yesh Atid": "#14A3C7", "Partei Gantz": "#0B6F7A", "Meretz": "#B5C334", "Hatnua": "#8E5BB5", "Shas": "#1E1E1E",
+         "UTJ": "#7A7A7A", "Yachad": "#8A6D3B", "Vereinte Liste": "#3BA55C", "Ra'am": "#1E7B6B", "Hadash": "#E05A47", "Balad": "#F08A24", "Ta'al": "#6B3F1D",
+         "Zionistische Union": "#C62828"}
+# Neue Parteien nach ihrem ersten Zielmilieu, unter den Nationalreligiösen kompromisslose Chefs gelb bis orange
+FARBFAMILIE = {"Nationalreligiöse": ["#2563EB", "#1D4ED8", "#60A5FA", "#4F46E5", "#1E40AF"], "gelb": ["#EAB308", "#F59E0B", "#EA580C", "#D97706"],
+               "Russischsprachige": ["#94A3B8", "#475569", "#7C93B5", "#334155"], "Säkulare Peripherie": ["#0EA5E9", "#0369A1", "#38BDF8", "#075985"],
+               "Säkulares Zentrum": ["#0D9488", "#2DD4BF", "#0E7490", "#5EEAD4"], "Traditionelle": ["#7C3AED", "#A855F7", "#6D28D9", "#C084FC"],
+               "Ultraorthodoxe": ["#3F3F46", "#A1A1AA", "#27272A", "#71717A"], "Arabische Bürger": ["#16A34A", "#15803D", "#4ADE80", "#166534"],
+               "Drusen": ["#92400E", "#78350F", "#B45309"]}
 LOGO = {"Likud": "burg", "Awoda": "sonne", "Hatnua": "weg", "Yesh Atid": "morgen", "Kulanu": "mensch", "Jüdisches Heim": "haus", "Tkuma": "keim", "Shas": "krone",
         "UTJ": "rolle", "Yisrael Beiteinu": "berge", "Meretz": "blitz", "Hadash": "zweig", "Ra'am": "rede", "Balad": "baum", "Ta'al": "ruf", "Otzma": "schild",
         "Yachad": "zelt", "Zehut": "fahne", "Zionistische Union": "ringe", "Vereinte Liste": "vier"}
@@ -66,7 +73,17 @@ def farben_verteilen(partie, namen):
         if h and re.fullmatch(r"#[0-9A-Fa-f]{6}", h): da.append(h)
         elif _schl(n) not in ohne: ohne.append(_schl(n))
     for k in ohne:
-        x = max(FARBPOOL, key=lambda c: min([_abstand(c, y) for y in da] or [0])); fest[k] = x; da.append(x)
+        x = max(_familie(partie, k) or FARBPOOL, key=lambda c: min([_abstand(c, y) for y in da] or [0])); fest[k] = x; da.append(x)
+def _familie(partie, name):
+    """Die Farben, aus denen eine neue Partei ihre bekommt, nach dem ersten Zielmilieu. Eine Liste zählt nach ihrer ersten Partei."""
+    import sys
+    A = sys.modules.get("abgeleitet"); s = getattr(partie, "s", None); p = name.split("+")[0]; z = list((getattr(A, "ZIEL", None) or {}).get(p) or [])
+    if not z or s is None: return None
+    if z[0] == "Nationalreligiöse":
+        from kern import politiker as PO
+        ch = PO.chef(s, p)
+        if ch and ch.get("anteil") == "kompromisslos": return FARBFAMILIE["gelb"]
+    return FARBFAMILIE.get(z[0])
 def farbe(name, partie=None):
     ui = _ui(partie, name)
     return ui.get("farbe") or FARBE.get(FRAKTION.get(name, name)) or (getattr(partie, "optionen", None) or {}).get("farben", {}).get(_schl(name)) or FARBE.get(FRAKTION.get(name, name)) or NEU_FARBE[_r(name).randrange(len(NEU_FARBE))]

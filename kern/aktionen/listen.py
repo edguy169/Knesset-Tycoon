@@ -28,6 +28,8 @@ ARTEN = ("platz", "spitze", "rot_mp", "rot_spitze", "zusage")
 def unpassend(L):
     """462 Warum diese Parteien nie auf eine Liste gehen (block3.konflikt), für die Anzeige. None, wenn nichts dagegen spricht."""
     if not B.konflikt(L): return None
+    a = next((p for p in L if p in B.ALLEIN), None)
+    if a: return {"art": "allein", "a": a, "b": next(q for q in L if q != a)}
     if B.rat_konflikt(L):
         st = next((p for p in L if p in B.RAT_STRENG), None) or next((p for p in L if p in B.RAT_FUEHRUNG), None)   # 481 auch ein Rabbiner ohne Rat bindet
         return {"art": "rat", "a": st, "b": next((q for q in L if q not in B.RAT_FUEHRUNG and q not in B.RAT_STRENG), None)}
@@ -45,8 +47,9 @@ class Mensch:
     # ---- Liste der letzten Wahl ----
     def alte_liste(self, x, L, key, eig, erw, fr, abgelehnt=0):
         """Plätze, die der Spieler zusätzlich verlangt, 0 nimmt an, None geht."""
+        from .. import listenereignis as LE
         te = sum(eig.values()) or 1.0
-        a, par = SP.frage_jetzt(x, "alte_liste", "Listen", {"liste": L, "form": "mit_fraktion" if fr else "ohne_fraktion", "abgelehnt": abgelehnt, "sitze_schluessel": round(erw * (key[x] if key else eig[x] / te)),
+        a, par = SP.frage_jetzt(x, "alte_liste", "Listen", {"liste": L, "form": "mit_fraktion" if fr else "ohne_fraktion", "bruch": LE.trennung_folgen(self.s, x, L) if fr else None, "abgelehnt": abgelehnt, "sitze_schluessel": round(erw * (key[x] if key else eig[x] / te)),
                                 "sitze_umfrage": round(erw * eig[x] / te)}, ["annehmen", "ablehnen"] + ([] if abgelehnt else ["gegenangebot"]))
         return None if a == "ablehnen" else (0 if a == "annehmen" else max(1, int(par.get("plaetze", 1))))
     def plaetze_geben(self, y, x, L, n):
@@ -58,7 +61,7 @@ class Mensch:
         """Farbe je Form für ein eigenes Angebot an die Liste M, aus den Summen ihrer Parteien ohne verdeckten Wert."""
         out = {}
         for fr, name in ((True, FORMEN[0]), (False, FORMEN[1])):
-            w = self._werte(L + M, fr); out[name] = SP.farbe_summe(min(w.values()) if w else 5.0)
+            w = self._werte(L + M, fr); out[name] = SP.farbe_summe(min(w.values()) if w else 5.0) if self._inhalte(L, M) else "rot"
         return out
     def _beginn(self, listen):
         """Eine neue Runde beginnt. Was aus den eigenen Angeboten der letzten wurde, steht danach in stand."""
@@ -101,13 +104,29 @@ class Mensch:
         """Erwartete Sitze der Parteien wer auf der Liste L."""
         st, _ = B.sitze([M for M in listen if not set(M) & set(L)] + [list(L)]); _, eig = B.listenstimmen(list(L)); t = sum(eig.values()) or 1.0
         return st.get(tuple(L), 0) * sum(eig.get(x, 0.0) for x in wer) / t
+    def _inhalte(self, L, M):
+        """500 und 508. Jede Computerpartei auf beiden Seiten prüft die Inhalte der anderen Seite (block3.inhalt_ok)."""
+        return all(B.inhalt_ok(x, A, G) for A, G in ((L, M), (M, L)) for x in A if not SP.ist(x))
+    def mitgehen(self, listen, form):
+        """506. Hat sich ein Partner aus der Fraktion eines Spielers mit Dritten geeinigt, fragt ihn das Spiel, ob er mitgeht, wenn die ihn wollen."""
+        from .. import listenereignis as LE
+        for p in self._spieler(listen):
+            eigene = next(L for L in listen if p in L)
+            if len(eigene) > 1 or p in B.ALLEIN: continue
+            for L in [L for L in listen if len(L) > 1 and set(L) & B.BUND.get(p, set())]:
+                neu = tuple(L + [p]); fr = form.get(tuple(sorted(L)), True)
+                if B.konflikt(neu) or any(B.summe(x, neu, fr, None) < 0 or not B.inhalt_ok(x, L, [p]) for x in L if not SP.ist(x)): continue
+                if any(SP.ist(x) and SP.frage_jetzt(x, "liste_erweitern", "Listen", {"liste": L, "neu": neu, "form": FORMEN[0 if fr else 1]}, ["zustimmen", "ablehnen"])[0] == "ablehnen" for x in L): continue
+                if SP.frage_jetzt(p, "liste_mitgehen", "Listen", {"liste": L, "neu": neu, "form": FORMEN[0 if fr else 1], "bruch": LE.trennung_folgen(self.s, p, sorted(B.BUND.get(p, set()) | {p}))}, ["mitgehen", "bleiben"])[0] != "mitgehen": continue
+                listen.remove(L); listen.remove(eigene); form.pop(tuple(sorted(L)), None); listen.append(list(neu)); form[tuple(sorted(neu))] = fr
+                break
     def _uebrige(self, p, L, neu, fr):
         """Computerparteien, die schon mit dem Spieler auf einer Liste stehen, müssen auch zustimmen, andere Spieler ebenso."""
         for x in L:
             if x == p: continue
             if SP.ist(x):
                 if SP.frage_jetzt(x, "liste_erweitern", "Listen", {"liste": L, "neu": neu, "form": FORMEN[0 if fr else 1]}, ["zustimmen", "ablehnen"])[0] == "ablehnen": return False
-            elif B.summe(x, tuple(neu), fr, None) < 0: return False
+            elif B.summe(x, tuple(neu), fr, None) < 0 or not B.inhalt_ok(x, L, [y for y in neu if y not in L]): return False
         return True
     def _buchen(self, neu, x, geber, art, n=1):
         k = tuple(sorted(neu)); B.ZUGESTAENDNIS.setdefault((k, x), []).append((art, geber))
@@ -145,7 +164,7 @@ class Mensch:
                 if a == "ablehnen": return "abgelehnt", 0.0
                 werte.append(1e5); continue
             v = B.summe(x, neu, fr, None) + plus[x] + hv(p, x); werte.append(v)
-            if v < -15: return "abgelehnt", 0.0
+            if v < -15 or not B.inhalt_ok(x, M, L): return "abgelehnt", 0.0
             if v < _ja_grenze(x): knapp = True
         if knapp: return "verlangt_mehr", 0.0
         for art, geber, n in gibt: self._buchen(neu, empf, geber, art, n)

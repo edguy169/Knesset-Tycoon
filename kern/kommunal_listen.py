@@ -8,7 +8,7 @@ from . import listen as LI, spieler as SP
 from .aktionen.listen import Mensch, Zug, unpassend
 B = LI._B
 _INHALT = ("V", "P", "WZK", "CH", "BW", "LAGER", "CAND", "_BC", "_PT", "_MF", "ALT_LISTEN", "ALT_KEY", "ALT_FORM", "EINHEIT_LISTEN", "CHANCE_REG", "BEWEG_P", "ZUGESTAENDNIS",
-           "PLATZ_EXTRA", "POKER_GROLL", "SCHL_NEU", "SCHL_AKTIV", "ALT_BILANZ", "GRUND", "RAT_STRENG", "RAT_FUEHRUNG", "HERAUS", "EIGEN", "MENSCH", "CHANCE_FN", "ZUWACHS_FN")
+           "PLATZ_EXTRA", "POKER_GROLL", "SCHL_NEU", "SCHL_AKTIV", "ALT_BILANZ", "GRUND", "RAT_STRENG", "RAT_FUEHRUNG", "BUND", "ALLEIN", "HERAUS", "EIGEN", "MENSCH", "CHANCE_FN", "ZUWACHS_FN")
 _WERTE = ("HUERDE", "MODELL_FAKTOR", "STRATEGISCH", "PLATZ_W", "KOMMUNAL", "pol_lager")
 def _sichern(): return {n: (list if isinstance(getattr(B, n), list) else dict if isinstance(getattr(B, n), dict) else set)(getattr(B, n)) for n in _INHALT}, {n: getattr(B, n) for n in _WERTE}
 def _setzen(x):

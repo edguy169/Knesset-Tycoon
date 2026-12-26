@@ -39,10 +39,25 @@ class Mensch:
         _, par = SP.frage_jetzt(p, "sondierung", "Regierungsbildung", {"optionen": opt, "anlass": anlass}, ["festlegen"])
         neu = par.get("marken") or {}
         for o, c in zip(opt, cs): alt[(p, c)] = bool(neu.get(o["id"], o["marke"])); self.m.get("abgeleitet", set()).discard((p, c)); self.m["gesehen"][(p, c)] = self._lage(c, marks)
+    def _eigene(self, p, marks):
+        """511 Führt die eigene Fraktion die Verhandlung, sieht der Spieler vorher seine Sondierung mit dem Grund für jedes Nein."""
+        f = SP.fraktion(p)
+        if f not in V.KANDIDAT or V.NUR[0] or p in self.m.setdefault("eigene", []): return
+        cs = [c for c in marks if c[0] == f]
+        if not cs: return
+        opt = []
+        for c in cs:
+            nein = {k: V.nein_grund(k, f, c) for k, x in marks[c].items() if k != f and not x[0] and not SP.in_fraktion(k.lstrip("~"))}
+            opt.append({"id": _schl(c), "kopf": f, "partner": [x for x in c[1:] if not x.startswith("~")], "tolerierer": [x[1:] for x in c if x.startswith("~")],
+                        "sitze": sum(V.SITZE.get(x, 0) for x in c if not x.startswith("~")), "rolle": "verhandelt", "marke": True,
+                        "andere": {k: bool(x[0]) for k, x in marks[c].items() if k != f}, "gruende": nein})
+        SP.frage_jetzt(p, "sondierung", "Regierungsbildung", {"optionen": opt, "anlass": "eigene"}, ["festlegen"])
+        self.m["eigene"].append(p)
     def marken(self, marks, umstellen=None):
         for p in sorted(SP.alle(), key=SP.nummer):
             f = SP.fraktion(p)
             if not V.SITZE.get(f): continue
+            if SP.fuehrt(f) == p: self._eigene(p, marks)
             cs = self._offen(p, marks); neu = [c for c in cs if self._neu(p, c, marks)]
             if neu and self._darf(p, neu, marks): self._fragen(p, marks, self._lohnt(p, neu, marks), "sondierung")
             self._ableiten(p, cs, marks)

@@ -610,7 +610,8 @@ def abstimmen(s):
             for q in [q for q, (c, v) in fa.items() if c not in ("grün", "orange", "grau")] + [q for q, x in aussen.items() if x == "nein"]:
                 n_q = sz.get(q, 0)
                 if ja + n_q > nein - n_q and ja + n_q >= max(61, mehrheit_noetig(g, d)): _VH.blockade(s, q, g, d, _ja_f, "Abstimmung")
-    s.melde(f"{g} {'angenommen' if durch else 'abgelehnt'} ({ja} dafür, {nein} dagegen)")
+    enth = max(0, round(sum(sz.values()) - ja - nein))   # zählt nicht mit, steht aber da (Entscheidung vom 26. Dezember 2026)
+    s.melde(f"{g} {'angenommen' if durch else 'abgelehnt'} ({round(ja)} dafür, {round(nein)} dagegen, Enthaltungen {enth})")
     kg = s.regierung.get("kgesetz")
     if ist_kg and kg:
         if durch: s.regierung["kgesetz"] = None

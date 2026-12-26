@@ -39,6 +39,9 @@ def spiele(wochen=60, parteien=("Likud",), startwert=1, wahl=3, bilder=None, spr
                 akt["Tutorial " + pg.inner_text(".tut h2")] += 1; k.click(); pg.wait_for_timeout(60)
         def drueck(k):
             tutzu()
+            if k.evaluate("x => !x.closest('.warten')"):   # ein Meldefenster liegt über der Seite, wie ein Spieler erst schließen
+                pg.wait_for_timeout(700)
+                for v in pg.query_selector_all(".warten.pfenster:not(.fragefenster) [data-schluss]"): v.click()
             pg.evaluate("delete document.body.dataset.fertig"); k.click()
             try: pg.wait_for_function("document.body.dataset.fertig || document.querySelector('.meldefeld.rot') || document.querySelector('.warten [data-j]')", timeout=300000)
             except Exception: merk("Knopf", "keine Reaktion"); pg.evaluate("document.body.dataset.fertig = 1"); return
@@ -53,6 +56,8 @@ def spiele(wochen=60, parteien=("Likud",), startwert=1, wahl=3, bilder=None, spr
                     if not pg.query_selector(".fragefenster"): return
                 schau("Fragefenster"); ks = [k for k in pg.query_selector_all(".fragefenster [data-antwort], .fragefenster [data-spaeter]") if k.is_visible() and k.is_enabled()]
                 if not ks: merk("Fragefenster", "kein Knopf"); return
+                pg.wait_for_timeout(700)   # Meldefenster (Wahlkampf, Regierung) kommen kurz danach und liegen darüber
+                for v in pg.query_selector_all(".warten.pfenster:not(.fragefenster) [data-schluss]"): v.click()
                 k = rnd.choice(ks); akt["Fenster " + (k.get_attribute("data-antwort") or "später")] += 1; vor = pg.inner_text(".fragefenster .modal"); k.click(); pg.wait_for_timeout(150); ruhig()
                 if pg.query_selector(".fragefenster .meldefeld.rot, .meldefeld.rot"):
                     pg.evaluate("document.querySelectorAll('.meldefeld').forEach(x => x.remove())"); z = pg.query_selector(".fragefenster [data-spaeter]")

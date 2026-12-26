@@ -758,6 +758,8 @@ def wahl_region(s, r, rnd):
     from . import finanzen as _FI; _FI.kommunal_wahlgeld(s, r, dict(s.raete.get(r) or {}), sitze)   # v338 (Abweichung 84)
     s.raete[r] = sitze
     if SP.MENSCHEN: _ergebnis_merken(s, r, v, tot, lv, ls, listen, sitze, vorher, n, abk)
+    s.__dict__.setdefault("kommunal_voll", {})[r] = {"datum": s.datum, "groesse": n, "bm": [], "listen": sorted(   # 516 das ganze Ergebnis zum Ansehen
+        ([list(l), lv["+".join(l)] / tot, ls.get("+".join(l), 0), sum(vorher.get(x, 0) for x in l)] for l in listen), key=lambda y: -y[1])}
     out = f"Kommunalwahl {r}: " + ", ".join(f"{p} {k}" for p, k in sorted(ls.items(), key=lambda x: -x[1]) if k)
     kopf = None
     if r in STAEDTE:
@@ -939,6 +941,11 @@ def _unterstuetzung(v, namen, fest=None):
         if lag: hilfe[p] = max(lag, key=lambda q: bw(p, q))
     return hilfe
 
+def _runde_merken(s, r, ant, namen, sieger):
+    """516 Ein Wahlgang der Bürgermeisterwahl mit allen Kandidaten und Anteilen, ohne Wirkung auf die Rechnung."""
+    x = (getattr(s, "kommunal_voll", None) or {}).get(r)
+    if x is not None: x["bm"].append({"datum": s.datum, "kandidaten": [[namen.get(p), p, float(a)] for p, a in sorted(ant.items(), key=lambda y: -y[1])], "sieger": sieger})
+
 def buergermeisterwahl(s, r, v, tot, nur=None):
     """Wahl zwischen Personen (v327). Nutzen je Wählergruppe = ln(Anteil seiner Partei in der Gruppe) plus PERSON mal
     Kandidatenwert wie bei der Knesset (eta mal (Beliebtheit minus 50) durch 50 mal Bekanntheit durch 100, nach Anteil gewichtet),
@@ -949,11 +956,13 @@ def buergermeisterwahl(s, r, v, tot, nur=None):
     kand = {p: (HERAUS[0], HERAUS[1], False) for p, x in v.items() if (p in plan["kandidaten"] if plan else x / tot >= 0.10)}
     # v338 (Lücke 52) Kandidaten aus dem Personal, der bekannteste Politiker der Partei aus der Stadt ohne Amt, sonst der Herausforderer
     from . import politiker as _PO
+    namen = {}
     for p in list(kand):
         q = kandidat(s, p, r)
-        if q: kand[p] = (max(HERAUS[0], q["bek"]), q["bel"], False)
+        if q: kand[p] = (max(HERAUS[0], q["bek"]), q["bel"], False); namen[p] = q["name"]
     # v338 (Lücke 126) der amtierende Bürgermeister hat in seiner Stadt Bekanntheit 100 und Beliebtheit +10 (Amtsbonus)
     if bm and bm["partei"] in W.PARTEIEN and (plan is None or bm["partei"] in kand or not kand or not SP.ist(bm["partei"]) and bm["partei"] not in plan["hilfe"]): kand[bm["partei"]] = (100, min(100, bm["bel"] + 10), True)
+    if bm and bm["partei"] in kand and kand[bm["partei"]][2]: namen[bm["partei"]] = bm["name"]
     if nur: kand = {p: kand[p] for p in nur if p in kand}   # v338 (Abweichung 52) Stichwahl nur der beiden
     ps = list(kand); J = [W.PARTEIEN.index(p) for p in ps]
     from . import wahlkampf_kommunal as _WKK
@@ -982,6 +991,7 @@ def buergermeisterwahl(s, r, v, tot, nur=None):
         ant = runde(ps); reihe = sorted(ant, key=lambda p: -ant[p])
         if ant[reihe[0]] < 0.40 and len(reihe) > 1:
             s.__dict__.setdefault("bm_kandidaten", {})[r] = list(ps)
+            _runde_merken(s, r, ant, namen, None)
             return None, ant[reihe[0]], reihe[:2]
     else: ant = runde(ps); reihe = sorted(ant, key=lambda p: -ant[p])
     sieger = reihe[0]
@@ -995,6 +1005,7 @@ def buergermeisterwahl(s, r, v, tot, nur=None):
     if not bm or bm["partei"] != sieger:
         neuer_buergermeister(s, r, sieger)
         if sieger not in person: person[sieger] = _PO.person(s, s.buergermeister[r]["name"])
+    namen[sieger] = s.buergermeister[r]["name"]; _runde_merken(s, r, ant, namen, sieger)
     for p_, q_ in person.items():
         if q_: _BE.stoss(q_, 5 if p_ == sieger else -3)
     return sieger, ant[sieger], None

@@ -663,8 +663,16 @@ RABBINER_LISTE = "rabbiner_liste" in (_os.environ.get("KT_AN") or "").split(",")
 def rat_konflikt(L):
     if not _RAT_LISTE or not RAT_STRENG: return False
     if RABBINER_LISTE and any(p in RAT_FUEHRUNG for p in L) and any(q not in RAT_FUEHRUNG and q not in RAT_STRENG for q in L): return True
-    return any(p in RAT_STRENG for p in L) and any(q not in RAT_FUEHRUNG and q not in RAT_STRENG for q in L)
+    # 505. Sitzt eine Partei mit Rat mit einer ohne Rat in einer Fraktion, darf sie mit ihr weitermachen und mit ihr zu Dritten gehen
+    for p in L:
+        if p not in RAT_STRENG: continue
+        fremd = [q for q in L if q not in RAT_FUEHRUNG and q not in RAT_STRENG]
+        if fremd and not any(q in BUND.get(p, ()) for q in fremd): return True
+    return False
+BUND = {}        # 505. Partei -> Parteien in derselben Fraktion, gesetzt von kern/listenereignis.einstellen
+ALLEIN = set()   # 507. Parteien, die diese Wahl sicher allein antreten
 def konflikt(L):
+    if ALLEIN and len(L) > 1 and any(p in ALLEIN for p in L): return True
     if rat_konflikt(L): return True
     """v337 (60) Zwei Parteien mit derselben Kernachse (beide Gewicht 3) liegen dort mehr als 50 auseinander,
     und keine dritte Partei der Liste liegt zu beiden höchstens 50 entfernt (Bindeglied wie die Nationale Union)."""
@@ -781,10 +789,30 @@ def _rettung(p, andere):
     if not all(LAGER[(p, q)] for q in andere): return None
     if not all(redet(p, q, NOT_FENSTER) and pol_lager(p) == pol_lager(q) for q in andere): return None
     return "Rettung"
+# 500. Nahe Partner ohne Not. Wer sicher reinkommt, nimmt nur Partner, die bei jedem Kernthema
+# beider Seiten höchstens NAH_FENSTER entfernt sind. An der Hürde gilt wie bisher auch ein weiter entfernter. Schalter KT_AUS=nah_partner
+NAH = "nah_partner" not in (_os.environ.get("KT_AUS") or "").split(",")
+NAH_FENSTER = 25
+# Sicher ist eine Liste, wenn eine ihrer Parteien es auch allein wäre. Kleine Parteien, die erst zusammen reinkommen, bleiben in Not und dürfen
+# weitere dazunehmen, sonst käme die Jamia 2015 nicht zustande (zwei Paare, die sich nicht mehr verbinden)
+def sicher(own): return any(pfall(listenstimmen([p])[0], p) <= K('AUSL_HUERDE', 0.20) for p in own)
+def nah(x, q):
+    return all(abs(POS[x][a] - POS[q][a]) <= K("NAH_FENSTER", NAH_FENSTER) for a in "SNRWF" if w(x, a) == 3 or w(q, a) == 3 or w(x, a) + w(q, a) >= 5)
+def inhalt_ok(x, own, andere):
+    """500 und 508. Prüft die angefragte Partei x die Inhalte, wenn ein Spieler fragt. Sicher drin, nur nahe Partner. An der Hürde dieselbe
+    Prüfung wie bei Computerparteien, doppeltes Fenster und dasselbe politische Lager."""
+    if not NAH or not andere: return True
+    if sicher(own): return all(nah(x, q) for q in andere)
+    return all(LAGER.get((x, q)) and redet(x, q, NOT_FENSTER) and pol_lager(x) == pol_lager(q) for q in andere)
 def _au(x, neu, L, M):
     a = ausloeser(x, [y for y in neu if y != x])
-    if a or not RETTUNG: return a
-    return _rettung(x, M if x in L else L)
+    if not a and RETTUNG: a = _rettung(x, M if x in L else L)
+    if not a or not NAH: return a
+    own, andere = (L, M) if x in L else (M, L)
+    return a if not sicher(own) or all(nah(x, q) for q in andere) else None
+NUR_ALTE = False    # 502. Zu Beginn des Wahlkampfs nur die alten Listen prüfen
+ALTE_FEST = False   # 503. Beim Ereignis Listen stehen die zu Wahlkampfbeginn geprüften Listen fest, es kommen nur Partner dazu
+GESCHEITERT = []    # 503. Alte Listen, die zu Wahlkampfbeginn nicht gehalten haben
 PLATZ_W = 5   # Wert eines Platzes, je Sitz in der Summe. Kommunal gerechnet auf die Größe des Rats (484)
 KOMMUNAL = None   # 484 Verhandlung für eine Kommunalwahl, {"stadt": gibt es einen Bürgermeister}, gesetzt von kern/kommunal_listen.py
 MENSCH = [None]   # Verhandlungen der Spieler, gesetzt von kern/listenereignis.py, ohne Spieler None
@@ -809,11 +837,20 @@ def verhandlung(seed, log=False):
     # v338 (Lücke 30) In Runde 1 ist eine Liste der letzten Wahl das erste Angebot an ihre Mitglieder, mit dem Listenschlüssel
     # nach den neuen Umfragen. Jedes Mitglied prüft sie mit derselben Summe wie eine neue Liste, sagt es nein, geht es.
     SCHL_NEU.clear(); del ALT_BILANZ[:]
-    for alt in (EINHEIT_LISTEN + ALT_LISTEN if EINHEIT_LISTEN else ALT_LISTEN):
-        L = [x for x in alt if x in P and (not EINHEIT_LISTEN or [x] in listen)]; weg = []
+    if ALTE_FEST:
+        versucht.update(tuple(sorted(x)) for x in GESCHEITERT)   # zu Wahlkampfbeginn gescheitert, entsteht diese Wahl nicht neu
+        for alt in ALT_LISTEN:
+            L = [x for x in alt if [x] in listen and x not in ALLEIN]
+            if len(L) < 2: continue
+            kL = tuple(sorted(L)); key0 = ALT_KEY.get(tuple(sorted(alt)))
+            for x in L: listen.remove([x])
+            listen.append(list(L)); form[kL] = ALT_FORM.get("+".join(sorted(alt)), True); versucht.add(kL)
+            if key0 and all(x in key0 for x in L): t0 = sum(key0[x] for x in L) or 1.0; SCHL_NEU[kL] = {x: key0[x] / t0 for x in L}
+    for alt in ([] if ALTE_FEST else EINHEIT_LISTEN + ALT_LISTEN if EINHEIT_LISTEN else ALT_LISTEN):
+        L = [x for x in alt if x in P and x not in ALLEIN and (not EINHEIT_LISTEN or [x] in listen)]; weg = []
         key0 = ALT_KEY.get(tuple(sorted(alt)))
         while len(L) > 1:
-            fr = ALT_FORM.get("+".join(sorted(L)), True)
+            fr = ALT_FORM.get("+".join(sorted(alt)), ALT_FORM.get("+".join(sorted(L)), True))   # 507 die vereinbarte Form bleibt, wenn einer geht
             # Die alte Liste wird zuerst mit dem Schlüssel der letzten Wahl angeboten (Entscheidung vom 5. Dezember 2026), unter den
             # verbliebenen Mitgliedern neu auf 1 gerechnet. Wer nach seiner eigenen Umfrage mindestens einen Sitz mehr verdient oder
             # unter seiner Schwelle liegt, verlangt die fehlenden Plätze über das Gegenangebot. Geber sind die Mitglieder, die nach dem
@@ -959,6 +996,7 @@ def verhandlung(seed, log=False):
                     VERZICHT_RUNDE_LOG.append((runde, "+".join(sorted(L)), x, round(float(e), 1), round(float(wl), 1), q))
                     if _DBG_LISTE and any(z in _DBG_LISTE for z in L): print("DBG-LISTE 397 verlässt Liste für Verzicht", VERZICHT_RUNDE_LOG[-1], flush=True)
                     break
+    if NUR_ALTE: return listen, form
     for runde in range(3):
         if VERZICHT_RUNDE: _verzicht_runde(runde)
         angebote = []
@@ -968,6 +1006,8 @@ def verhandlung(seed, log=False):
             for M in listen:
                 if M is L: continue
                 neu = tuple(L + M)
+                # 505. Eine Partei mit Rat sucht von sich aus keine Liste mit Parteien ohne Rat, außer mit denen aus ihrer Fraktion
+                if kopf in RAT_STRENG and any(q not in RAT_FUEHRUNG and q not in RAT_STRENG and q not in BUND.get(kopf, ()) for q in M): continue
                 _sp = _SPUR_YA and set(_GY) <= set(neu)
                 if tuple(sorted(neu)) in versucht:
                     if _sp: SPUR_GY.append(("versucht", runde, "+".join(L), "+".join(M)))
@@ -1110,7 +1150,7 @@ def verhandlung(seed, log=False):
             drei = tuple(L1 + L2 + M1)
             # 483 Die Bieter müssen auch miteinander wollen (Doc Versteigerung), also jede Partei zu jeder anderen passen. Vorher zählte nur die
             # Summe, so kamen Yesh Atid und Zehut über die Partei von Gantz auf eine Liste
-            if passen(drei) and not any(mensch(y) for y in drei) and len(drei) <= 4 and not (ALTE_LISTE_EINMAL and tuple(sorted(drei)) in versucht) and all(summe(y, drei, fr1, None) >= 0 for y in drei):
+            if passen(drei) and (not NAH or all(not sicher([y]) or _au(y, drei, T, [z for z in drei if z not in T]) for T in (L1, L2, M1) for y in T)) and not any(mensch(y) for y in drei) and len(drei) <= 4 and not (ALTE_LISTE_EINMAL and tuple(sorted(drei)) in versucht) and all(summe(y, drei, fr1, None) >= 0 for y in drei):
                 zu_dritt.append((L1, L2, M1, fr1)); continue
             preis = max(0.0, g2 - v1)
             n_pl = int(round(preis / (PLATZ_W * tg(xm, 1)))) if preis > 0 else 0
@@ -1150,7 +1190,9 @@ def verhandlung(seed, log=False):
                 for x in L: listen.append([x])
                 HUERDE_LOG.append((runde, "+".join(sorted(L)), round(float(gs_), 2), round(float(pfall(gs_)), 2)))
                 if _DBG_LISTE and any(q in _DBG_LISTE for q in L): print("DBG-LISTE klar unter der Hürde, Liste löst sich", runde, HUERDE_LOG[-1], flush=True)
-    if MN: MN.fertig(listen, form)
+    if MN:
+        if BUND: MN.mitgehen(listen, form)
+        MN.fertig(listen, form)
     if VERZICHT_RUNDE: _verzicht_runde(3)   # nach der letzten Runde, wer geht, verzichtet beim Ereignis Listen oder löst sich auf
     return listen, form
 

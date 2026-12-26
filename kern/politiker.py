@@ -114,6 +114,15 @@ def neu(s):
 
 def person(s, name): return next((p for p in s.politiker if p["name"] == name), None)
 from . import treue as _TR   # Nachtrag 1 zu v43, Punkt 2, Treue zum Chef (Schalter KT_AN=chef_treue)
+def chefs_fortschreiben(s, start=False):
+    """515 Wer von wann bis wann eine Partei geführt hat, für die Parteiseite, ohne Wirkung auf die Rechnung. von None heißt seit Spielbeginn."""
+    log = s.__dict__.setdefault("chefs_log", {}); tag = s.datum.isoformat()
+    jetzt = {p["partei"]: p["name"] for p in s.politiker if p.get("chef") and p["status"] == "aktiv" and p.get("partei")}
+    for partei, L in log.items():
+        if L and L[-1][2] is None and jetzt.get(partei) != L[-1][0]: L[-1][2] = tag
+    for partei, name in jetzt.items():
+        L = log.setdefault(partei, [])
+        if not L or L[-1][2] is not None: L.append([name, None if start else tag, None])
 def chef(s, partei): return next((p for p in s.politiker if p["partei"] == partei and p["chef"] and p["status"] == "aktiv"), None)
 def aktive(s, partei=None): return [p for p in s.politiker if p["status"] == "aktiv" and (partei is None or p["partei"] == partei)]
 
@@ -296,12 +305,16 @@ def _quelle():
     import sys as _sq
     f = _sq._getframe(3); n = f.f_code.co_name
     if n == "_gesammelt": n = f.f_back.f_code.co_name
+    if n == "_entscheidung": n = "entscheidung"
     return n + (":" + _QTAG[0] if _QTAG[0] and n == "entscheidung" else "")
 def _q_merk(p, art, gegen, wert):
     if wert > 0:
         k = f"{art}|{gegen}|{_quelle()}"; d = p.setdefault("groll_q", {}); d[k] = d.get(k, 0.0) + wert
+_ABSTIMMUNG = [False]   # 509, gerade wird eine Abstimmung verbucht
 def groll_person(p, gegen, wert):
     _q_merk(p, "person", gegen, wert)
+    if _ABSTIMMUNG[0]:   # 509 Anteil aus Abstimmungen getrennt, er sperrt keine Koalition
+        a = p.setdefault("groll_abst", {}); a[gegen] = a.get(gegen, 0.0) + max(0.0, min(wert, 100.0 - p["groll_person"].get(gegen, 0.0)))
     p["groll_person"][gegen] = min(100.0, p["groll_person"].get(gegen, 0.0) + wert)
     p.setdefault("groll_max", {})[gegen] = max(p.get("groll_max", {}).get(gegen, 0.0), p["groll_person"][gegen])
 
@@ -446,6 +459,11 @@ def koalition_groll(s):
         if ch and ch is not p: groll_person(p, ch["name"], 30 * UEBERG[p["typ"]] * ANTF[p["anteil"]] * teil_)   # v338 (Lücke 230)
 
 def entscheidung(s, g, vorher, dafuer):
+    _ABSTIMMUNG[0] = True
+    try: _entscheidung(s, g, vorher, dafuer)
+    finally: _ABSTIMMUNG[0] = False
+
+def _entscheidung(s, g, vorher, dafuer):
     """Ein Gesetz ist durch. Wer in einer Fraktion sitzt, die dafür stimmte, und auf einer Achse weiter weg ist als vorher,
     bekommt Groll gegen die Partei (Kern +30, Neben +15, Rand +5), Kernachse auch +15 gegen den Chef. Ebenso die Gruppen."""
     ax = A.G[g]["achsen"]
@@ -553,7 +571,9 @@ def woche(s, rnd):
         for k in p["groll_person"]:
             rest = 0.5 * p.get("groll_max", {}).get(k, p["groll_person"][k]) if p["nachtragend"] == "nachtragend" else 0.0
             fa_ = {"pragmatisch": 2.0, "prinzipientreu": 1.0, "kompromisslos": 0.5}[p["anteil"]]   # v338 (Lücke 96)
-            p["groll_person"][k] = max(rest, p["groll_person"][k] - 0.125 * NACHTR[p["nachtragend"]] * fa_)
+            alt_ = p["groll_person"][k]
+            p["groll_person"][k] = max(rest, alt_ - 0.125 * NACHTR[p["nachtragend"]] * fa_)
+            if alt_ > 0 and k in p.get("groll_abst", {}): p["groll_abst"][k] *= p["groll_person"][k] / alt_
         for k in list(p.get("groll_kommunal") or {}):   # v338 (Abweichung 244) kommunaler Pokergroll baut gleich ab
             p["groll_kommunal"][k] = min(p["groll_kommunal"][k], p["groll_person"].get(k, 0.0))
     for k in list(s.gruppen_groll):
@@ -1351,6 +1371,8 @@ def geht_mit(q, fuehrer, alt_partei):
         da = sum(gw_[a] * abs(q["pos"][a] - pos_alt.get(a, 0)) for a in "SNRWF") / sg_
         return dn < da
     return True
+RAT_MIT = "rat_mit" not in (os.environ.get("KT_AUS") or "").split(",")   # 520, Messschalter
+
 def _spaltung(s, rnd, f, L, grs, wing, fuehrer=None, ziel=None, pos=None, alle=None):
     """Abspaltung eines Flügels als neue Partei (aus fluegel herausgelöst, v338 Befund 113). fuehrer und ziel setzt die Spaltung im
     Streit um die Richtung (parteien.richtung), sonst wie bisher. pos und alle setzt die Partei des Rats (rat_gruendet), alle ist das
@@ -1382,7 +1404,11 @@ def _spaltung(s, rnd, f, L, grs, wing, fuehrer=None, ziel=None, pos=None, alle=N
     s.__dict__.setdefault("streit_ereignisse", []).append((_V.HAUPT[f], 40.0))   # Frage FH, Abspaltung +40 bei der Mutterpartei
     fl = [(mm, aa) for mm, aa, w in wing]
     for mm, aa in fl: s.gruppen_groll[(f, mm, aa)] = 0.0
-    neue_partei_anlegen(s, name, f, fl, fuehrer, gew={(mm, aa): w for mm, aa, w in wing}, ziel=ziel, pos_fest=pos)
+    # 520 (Entscheidung vom 26. Dezember 2026). Gehen bei den Ultraorthodoxen die Prinzipientreuen und Kompromisslosen, nehmen sie einen
+    # eigenen Rat und die halbe Bindung mit, sonst bleibt es beim Rabbiner und einem Fünftel
+    streng = _V.HAUPT[f] in rat(s) and RAT_MIT and sum(w for mm, aa, w in wing if mm == "Ultraorthodoxe" and aa in ("prinz", "kompr")) > sum(w for _, _, w in wing) / 2
+    neue_partei_anlegen(s, name, f, fl, fuehrer, gew={(mm, aa): w for mm, aa, w in wing}, ziel=ziel, pos_fest=pos, eigener_rat=streng)
+    if streng: rat(s); s.rat.add(name); rat(s)
     # v338 (Entscheidung vom 4. Dezember 2026) der Rat bleibt bei der Mutter. Wer sich von einer Partei mit Rat abspaltet, bringt
     # einen eigenen Rabbiner mit, dessen Anhänger die Bindung sind, die zur neuen Partei gewandert ist (siehe rabbiner)
     if _V.HAUPT[f] in rat(s) and fuehrer:
@@ -1477,7 +1503,7 @@ def _gruppen_pos(m, a, ax):
     lo, hi = W.M.D["spannen"][m][ax][:2]; mid = (lo + hi) / 2; ende = hi if abs(hi) >= abs(lo) else lo
     return {"prag": mid, "prinz": (mid + ende) / 2, "kompr": ende}.get(a, mid)
 
-def neue_partei_anlegen(s, name, f, fluegel_gruppen, fuehrer, gew=None, ziel=None, pos_fest=None):
+def neue_partei_anlegen(s, name, f, fluegel_gruppen, fuehrer, gew=None, ziel=None, pos_fest=None, eigener_rat=False):
     """Neue Partei aus dem Flügel (Abspaltung). v338 (Lücke 127) Position ist das gewichtete Mittel der Gruppen nach ihrem Gewicht
     unter den Mitgliedern, Zielmilieus sind ihre Milieus, Stufen und Kerninteressen wie die Mutter."""
     from . import regierung as R
@@ -1490,7 +1516,7 @@ def neue_partei_anlegen(s, name, f, fluegel_gruppen, fuehrer, gew=None, ziel=Non
     # v338 (Entscheidung vom 4. Dezember 2026) aus einer Partei mit Rat folgen nur die Anhänger des eigenen Rabbiners, 1/5 statt der
     # Hälfte der Bindung (S, Yachad 2015 mit 0,2 gegen Shas 0,7 bei den Ultraorthodoxen)
     _f_unmut = W.unmut_faktor() if W.NEU_UNMUT else None   # 350, vor dem Einfügen
-    W.neue_partei(name, pos, mils, mutter=mutter, gruppen_milieus=gr_mils, bindung_anteil=0.2 if mutter in rat(s) else 0.5, gruppen=list(fluegel_gruppen))   # 349
+    W.neue_partei(name, pos, mils, mutter=mutter, gruppen_milieus=gr_mils, bindung_anteil=0.2 if mutter in rat(s) and not eigener_rat else 0.5, gruppen=list(fluegel_gruppen))   # 349
     if fuehrer:
         import kern.modell as MM
         MM.KANDIDATEN[name] = (fuehrer["name"], fuehrer["bek"], fuehrer["bel"], fuehrer["milieu"])
@@ -2021,10 +2047,12 @@ def listenaufstellung(s):
 def groll_in_verhandlungen(s):
     """Groll zwischen Chefs für die Koalitionssperre ab 60 (Groll gegen Personen) in die Daten der Verhandlungen übernehmen.
     Die Verhandlungen kennen den Chef je Fraktion über CH[f]["name"]."""
-    G = A.D["GROLL"]; G.clear()
+    G = A.D["GROLL"]; G.clear(); GS = A.D.setdefault("GROLL_STREIT", {}); GS.clear()
     for p in aktive(s):
         for b, v in p["groll_person"].items():
             if v > 0: G[f"{p['name']}|{b}"] = v
+            w_ = v - p.get("groll_abst", {}).get(b, 0.0)   # 509 ohne den Anteil aus Abstimmungen
+            if w_ > 0: GS[f"{p['name']}|{b}"] = w_
     for f in _V.F:
         ch = chef(s, _V.HAUPT[f])
         if ch: _V.CH[f] = dict(_V.CH[f], name=ch["name"], typ=ch["typ"], anteil=ch["anteil"], nachtragend=ch.get("nachtragend", "normal"))
@@ -2136,6 +2164,20 @@ def wert_jetzige(s, p):
     if not p.get("partei") or (p.get("knesset_nein") and "knesset_nein" not in _AUS): return None
     return _summe_beitritt(s, p, p["partei"], eigen=True)
 
+def gegen_alle_anliegen(m, partei):
+    """499. Will die Partei bei jedem Kerninteresse der Gruppe m das Gegenteil? Haltungen wie bei den Wählern aus der Tabelle, eine neue
+    Partei erbt die ihrer Mutterpartei."""
+    from .modell import KURZ
+    ki = [k for k in W.M.D["kerninteressen"] if m in k["milieus"]]
+    if not ki: return False
+    mutter = A.D.get("MUTTER", {}); q = partei
+    for _ in range(6):
+        kz = KURZ.get(q, q)
+        if kz in ki[0]["parteien"]: return all(k["parteien"].get(kz, 0) * k.get("haltung_milieu", 0) < 0 for k in ki)
+        q = mutter.get(q)
+        if not q: break
+    return False
+
 def _summe_beitritt(s, p, partei, angebot=0.0, eigen=False):
     """v338 (Lücke 39, Doc Summe beim Beitritt). None heißt, er kommt nicht (Groll ab 30, Milieu −1 oder −2 außer Pragmatische)."""
     if partei not in A.POS or (p["groll_partei"].get(partei, 0) >= 30 and not eigen): return None
@@ -2144,6 +2186,8 @@ def _summe_beitritt(s, p, partei, angebot=0.0, eigen=False):
     rel = sum(A.REL[m_lager].get(z, 0) for z in ziel) / len(ziel) if ziel and m_lager in A.REL else 0.0
     if rel <= -1 and p["anteil"] != "pragmatisch": return None
     if A.TYP.get(partei) == "Klientel" and m not in ziel: return None
+    # 499. Wer die Partei wechselt, geht in keine, die bei allen Kerninteressen seiner Gruppe das Gegenteil will, egal welches Amt sie bietet
+    if partei != p.get("partei") and gegen_alle_anliegen(m_lager, partei): return None
     gew = {a: STUFE_W.get(_stufe_milieu(m, a), 1) if m in W.M.D["gewichte"] else 1 for a in "SNRWF"}
     d = sum(gew[a] * abs(A.POS[partei][a] - p["pos"][a]) for a in "SNRWF") / sum(gew.values())
     # v338 (Lücke 233) Vorauswahl für alle Anteile, die Partei liegt von seiner Position aus in den Schmerzgrenzen seines Milieus und

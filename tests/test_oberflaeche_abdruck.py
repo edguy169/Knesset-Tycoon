@@ -8,7 +8,8 @@ warnings.filterwarnings("ignore"); HIER = os.path.dirname(os.path.abspath(__file
 os.environ.setdefault("KNESSET_ORDNER", tempfile.mkdtemp(prefix="knesset_"))
 ROLLEN = [None, "Likud", "Yesh Atid", "Kulanu", "Awoda", "Shas", "Hadash", "Meretz"]
 def rechne(start, wochen, alle=5):
-    from kern import spiel
+    from kern import spiel, speichern
+    speichern.frisch()   # wie Partie.neu, ohne das startet das zweite Spiel eines Prozesses nicht wie das erste
     from oberflaeche import ansichten as X, attrappe
     from oberflaeche.bruecke import Bruecke, mitschrift
     b = Bruecke(attrappe.Partie()); p = b._p; p.optionen = {"ereignisse": "historisch", "kommunal": "ein_tag", "sprache": "de"}; p.s = s = spiel.neues_spiel(start); fehler = []

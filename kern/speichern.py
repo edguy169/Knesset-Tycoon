@@ -10,7 +10,7 @@ Kein pickle. Funktionen und Klassen stehen nur als Name in der Datei und werden 
 also keinen eigenen Code mitbringen.
 
 Rechen-Zwischenspeicher, deren Schlüssel alle Eingaben enthalten und die sehr groß sind, werden nicht gesichert (LEEREN)."""
-import collections, ctypes, datetime, hashlib, importlib, json, marshal, os, pkgutil, random, sys, tempfile, types, zipfile
+import collections, ctypes, datetime, hashlib, importlib, json, marshal, os, pkgutil, random, re, sys, tempfile, types, zipfile
 import numpy as np
 
 VERSION = 1                       # Aufbau der Datei. Ältere Fassungen wandelt WANDLER um
@@ -470,10 +470,24 @@ def _fehlende_fraktion(p):
     from . import listenereignis as LE, politiker as PO
     fehlt = [L for L, n in (getattr(s, "sitze", None) or {}).items() if n and L not in LE.FRAKTION_DER_LISTE]
     for L in fehlt:
-        ps = (getattr(s, "listen", None) or {}).get(L) or [L]; V = LE.partei_anteile(s); f = LE._fraktion_fuer(ps, V)
+        # 510 die Liste von der letzten Wahl, nicht die heutige. Sie ist die, deren Parteien zusammen die Sitze haben
+        sp = getattr(s, "sitze_parteien", None) or {}
+        kand = [(getattr(s, "listen_vorvorher", None) or {}).get(L), (getattr(s, "listen", None) or {}).get(L), L.split("+")]
+        ps = next((x for x in kand if x and round(sum(sp.get(q, 0) for q in x)) == s.sitze[L]), None) or (getattr(s, "listen", None) or {}).get(L) or [L]
+        V = LE.partei_anteile(s); f = LE._fraktion_fuer(ps, V)
         LE.FRAKTION_DER_LISTE[L] = f; LE._V.SITZE[f] = s.sitze[L]; s.listen_neu = True
         for q in ps: PO.FRAKTION_DER_PARTEI[q] = f
         (s.sitze_parteien or {}).update(LE.sitze_in_liste(s, ps, s.sitze[L], V))
+    return p
+
+def _abstimmungsgroll(p):
+    """509 Ältere Spielstände kennen den Anteil aus Abstimmungen nicht. Geschätzt nach dem mitgeschriebenen Ursprung des Grolls."""
+    for x in getattr(getattr(p, "s", None), "politiker", None) or []:
+        if "groll_abst" in x: continue
+        for gegen, v in x.get("groll_person", {}).items():
+            q = {k: w for k, w in x.get("groll_q", {}).items() if k.startswith(f"person|{gegen}|")}
+            abst = sum(w for k, w in q.items() if "entscheidung" in k)
+            if abst > 0: x.setdefault("groll_abst", {})[gegen] = v * abst / sum(q.values())
     return p
 
 def _alte_frage(p):
@@ -491,9 +505,27 @@ def laden(pfad, schalter_egal=False):
     kaputten oder fremden Datei kommt ein SpielstandFehler, das laufende Spiel bleibt dann, wie es war."""
     k, netz, puffer = _lesen(pfad)
     if k.get("schalter") != _schalter() and not schalter_egal: raise SpielstandFehler("schalter")
-    try: return _fehlende_fraktion(_alte_frage(_einsetzen(netz, puffer, k.get("programm") == programm())))
+    try: return _chefs_aus_chronik(_abstimmungsgroll(_fehlende_fraktion(_alte_frage(_einsetzen(netz, puffer, k.get("programm") == programm())))))
     except SpielstandFehler: raise
     except Exception as e: raise SpielstandFehler("kaputt", f"{type(e).__name__} {e}") from e
+
+def _chefs_aus_chronik(p):
+    """515 Alte Spielstände ohne Verzeichnis der Vorsitzenden bauen es aus den Meldungen nach, der erste Chef aus den Startdaten."""
+    from . import politiker as PO
+    s = p.s
+    if hasattr(s, "chefs_log"): return p
+    with open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "daten", "daten.json"), encoding="utf-8") as f: start = json.load(f)["CHEFS"]
+    log = {q: [[c["name"], None, None]] for q, c in start.items()}
+    muster = (r"(?P<n>.+) wird Chef von (?P<p>.+)", r"Der Rat setzt (?P<n>.+) an die Spitze von (?P<p>.+)", r"(?P<n>.+) kehrt nach der Begnadigung als Chef von (?P<p>.+) zurück")
+    for tag, text in s.chronik:
+        m = next((m for m in (re.fullmatch(x, text) for x in muster) if m), None)
+        if not m or m["p"] not in PO.FRAKTION_DER_PARTEI: continue
+        L = log.setdefault(m["p"], [])
+        if L and L[-1][0] == m["n"] and L[-1][2] is None: continue
+        if L and L[-1][2] is None: L[-1][2] = tag
+        L.append([m["n"], tag, None])
+    s.chefs_log = log; PO.chefs_fortschreiben(s)
+    return p
 
 def liste(ordner):
     """Alle Spielstände eines Ordners, neueste zuerst. Liest nur den Kopf jeder Datei. Beschädigte stehen mit fehler darin."""
