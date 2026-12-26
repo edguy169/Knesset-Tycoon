@@ -232,6 +232,17 @@ def test_rat_drei_parteien():
     g = lambda *m: ST._p_listen(None, fr, "festlegen", {"orte": {"Haifa": {"antreten": True, "liste_mit": list(m)}}})
     assert g("A") is None and g("A", "B") is None and g("A", "C") == "partner_ungueltig" and g("A", "B", "C") == "partner_ungueltig"
 
+def test_kommunal_grenze_ueberall():
+    """467 Ein Spieler kann in jeder Stadt antreten und werben, auch ohne Sitz und unter 1 %. Ohne Spieler kommt kein Eintrag dazu."""
+    import datetime
+    from kern import wahlkampf_kommunal as KW, kommunal as KM
+    with stand() as (p, s):
+        ich = next(iter(SP.alle())); ander = "Awoda" if ich != "Awoda" else "Likud"
+        b, (regs, _) = next(iter(KM.BEZIRK.items())); tag = s.datum + datetime.timedelta(weeks=14); s.termine["kommunal " + b] = tag; s.__dict__.pop("wk_kommunal_frist", None); KW.frist(s)
+        assert all((r, ich) in s.wk_kommunal and s.wk_kommunal[(r, ich)]["grenze"] > 0 for r in regs)
+        r = regs[0]; s.wk_kommunal.pop((r, ich)); s.kommunal_plan[r] = ({ander}, [[ander]]); KW.spieler_nachmelden(s); assert (r, ich) not in s.wk_kommunal
+        s.kommunal_plan[r] = ({ander, ich}, [[ich, ander]]); KW.spieler_nachmelden(s); assert (r, ich) in s.wk_kommunal
+
 def test_zielmilieus_setzen():
     """451 Der Spieler wechselt seine Zielmilieus selbst, wer wegfällt, bekommt 15 Groll, danach sind beide gesperrt."""
     from kern import modell as MM

@@ -483,8 +483,8 @@ def wahlkampf_kommunal(b, p):
     laeuft = bool(wk) and any(x["wahltag"] >= s.datum for x in wk.values()); z = []; wb = WK._wb()
     for r in s.raete:
         d = wk.get((r, par)); pl = (getattr(s, "kommunal_plan", None) or {}).get(r); bm = s.buergermeister.get(r) or {}
-        ka = bm.get("name") if bm.get("partei") == par else None; rat = s.raete.get(r) or {}; an = rat.get(par, 0) / (sum(rat.values()) or 1); au = an + (.25 if ka else 0)
-        z.append({"region": r, "kandidat": ka, "agentur": WK.AGENTUR.index(next((a for a in WK.AGENTUR if a[0] == d["agentur"]), WK.AGENTUR[0])) if d else None, "frei": fl(d["budget"]) if d else None, "tritt_an": None if pl is None else par in pl[0],
+        ka = bm.get("name") if bm.get("partei") == par else None; rat = s.raete.get(r) or {}; an = sum(rat.get(q, 0) for q in next((l for l in (pl[1] if pl else ()) if par in l), [par])) / (sum(rat.values()) or 1); au = an + (.25 if ka else 0)
+        z.append({"region": r, "kandidat": ka, "agentur": WK.AGENTUR.index(next((a for a in WK.AGENTUR if a[0] == d["agentur"]), WK.AGENTUR[0])) if d else None, "frei": fl(d["budget"]) if d else None, "grenze": fl(d["grenze"]) if d and d.get("grenze") else None, "mit": [q for l in (pl[1] if pl else ()) if par in l for q in l if q != par], "tritt_an": None if pl is None else par in pl[0],
                   "aussicht": stufen(-au, (-.4, "gruen", "gute Chance"), (-.25, "gelb", "offen"), (-.12, "orange", "eher nicht"), (None, "rot", "kaum")), "faktor": WK._wb_r(r) / wb, "wahl": iso(tag_.get(r)), "wochen": WK_REST(s, d["wahltag"]) if d else None})
     z.sort(key=lambda x: x["wahl"] or "9")
     tw = [x["wahltag"] for k, x in wk.items() if k[1] == par]; ta = max(tw, default=None); ab = min(tw) - datetime.timedelta(weeks=14) if tw else None; ab = ab + datetime.timedelta(days=(s.datum - ab).days % 7) if ab else None

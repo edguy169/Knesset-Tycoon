@@ -35,6 +35,8 @@ button.linkart{background:none;border:0;padding:0;font:inherit;color:#0038B8;cur
 .person svg{flex:none}
 .person:has(a),.person:has(a) svg,tr.zeile{cursor:pointer}
 tr.zeile:hover td{background:#F4F7FC}
+.tbl tr.klick,.zz.klick{cursor:pointer}
+.tbl tr.klick:hover td,.zz.klick:hover{background:#F4F7FC}
 .tbl th[aria-sort]{cursor:pointer;user-select:none}
 .tbl th[aria-sort]:hover{color:#0038B8}
 .tbl th[aria-sort]::after{content:'\2195';margin-left:3px;opacity:.45;position:absolute}

@@ -4886,3 +4886,8 @@ Kein Doc-Text. Nachricht und eigenes Fenster zum Beginn des Wahlkampfs für die 
 ## 466 Angebot einer Ratskoalition (Pascal, 26. Dezember 2026)
 
 Kein Doc-Text. Fraktionen aus mehreren Parteien hießen „?“. Das Fenster zeigt jetzt, worum es geht, die Sitze je Partei, die nötige Mehrheit und was ohne den Spieler fehlt. Rat und Karte zählen in der Ratskoalition jetzt auch die Sitze gemeinsamer Fraktionen mit (Karmel im Spielstand vom 7. März 2016, 16 statt 13). In den Regionen steht der Vorsitz im Regionalrat statt des Vize-Bürgermeisters, und die Karte zeigt die Ratskoalition. Geprüft Galiläa und Golan im selben Stand, Hadash 7, Ra'am 4, Balad 3 und Ta'al 2 sind 16 von 31 und damit die Mehrheit.
+
+## 467 Kommunalwahlkampf auf gemeinsamer Liste, anklickbare Zeilen (Pascal, 26. Dezember 2026)
+
+Kein neuer Doc-Text. Wer zum Beginn des Wahlkampfs unter 1 % lag und keinen Sitz im Rat hatte, bekam keine Ausgabengrenze. Ein Spieler konnte dort trotzdem antreten, auch auf einer gemeinsamen Liste, durfte dann aber nicht werben. Jetzt hat er in jeder Stadt die Grenze einer neuen Liste. Läuft der Wahlkampf in einem Spielstand schon, kommt sie in der nächsten Woche dazu. Die Seite Städte zeigt Kandidatur, Liste mit Partnern, Grenze und Rest. Die Aussicht zählt die Sitze der Partner mit. „Listen zu den Kommunalwahlen“ zeigt außerhalb der Frage nur noch den Stand.
+Führt eine Zeile an genau einen Ort, reicht ein Klick irgendwo in die Zeile. Die Kommunalwahl zeigt zuerst einen Ort der letzten Wahl statt immer Tel Aviv. Ohne Spieler unverändert (abdruck 60).

@@ -175,10 +175,10 @@ async function zeige(name, param = {}, o = {}) {
   if (S[name].nach && !(fr && S[name].art === 'ereignis')) S[name].nach(wurzel(), d);
   if (fr) { const x = fragenTeile(fr, d); if (x.nach) x.nach(wurzel()); paketZaehlen(wurzel()); }
   wechselZeigen(d.kopf);
-  listen(wurzel()); verlinke(wurzel()); tutorialNach(name, d); await pruefeAlle(); document.body.dataset.fertig = name; 
+  listen(wurzel()); verlinke(wurzel()); klickZeilen(wurzel()); tutorialNach(name, d); await pruefeAlle(); document.body.dataset.fertig = name; 
 }
 const neu = (p = {}) => zeige(Z.seite, {...Z.param, ...p}, {bleibt: true});
-function teil(el, html) { el.innerHTML = tt(html); listen(el); verlinke(el); }
+function teil(el, html) { el.innerHTML = tt(html); listen(el); verlinke(el); klickZeilen(el); }
 /* Jeder Parteiname im Text lässt sich anklicken, auch mitten im Satz. Namen von Politikern bleiben, wie sie sind */
 function verlinke(el) {
   if (!Z.d || !Z.d.kopf || !Z.kat || S[Z.seite].art === 'frei') return;
@@ -283,6 +283,13 @@ async function wochen(n) {
 const parteiLink = e => Z.d && Z.d.kopf && S[Z.seite].art !== 'frei' && !e.target.closest('a,button,input,select') ? e.target.closest('[data-zurpartei]') : null;
 /* Politiker lassen sich auch über ihr Bild öffnen, in Listen mit dem Namen vorn über die ganze Zeile */
 const profilLink = e => { if (e.target.closest('[data-zurpartei]')) return null; const x = e.target.closest('.person') || !e.target.closest('a,button,input,select,label') && e.target.closest('tr.zeile'); return x && x.querySelector('a[data-go="Profil"]'); };
+/* Führt eine Zeile an genau einen Ort, reicht ein Klick irgendwo darauf (467) */
+function zeilenZiel(x) {
+  if (x.querySelector('input,select,textarea,[data-akt],[data-antwort],[data-jn]')) return null;
+  const z_ = x.querySelectorAll('a[data-go]:not([data-go=""]):not([data-go="Profil"]),a[data-region],button[data-opt]:not([disabled]),button[data-wer]:not([disabled])'); return z_.length === 1 ? z_[0] : null;
+}
+const klickZeilen = w => w.querySelectorAll('.tbl tbody tr:not(.zeile),.zz').forEach(x => { if (zeilenZiel(x)) x.classList.add('klick'); });
+document.addEventListener('click', e => { if (e.target.closest('a,button,input,select,textarea,label,summary,th') || profilLink(e) || parteiLink(e)) return; const x = e.target.closest('.klick'), l = x && zeilenZiel(x); if (l) l.click(); });
 document.addEventListener('click', async e => {
   const a = e.target.closest('a[href="#"],[data-go],[data-akt],[data-woche],[data-wochen],[data-antwort],[data-reiter],[data-hilfe]') || profilLink(e) || parteiLink(e); if (!a) return;
   if (a.dataset.hilfe !== undefined) return hilfeZeigen();

@@ -30,7 +30,7 @@ def start(s, b, regs, wahltag):
             sitze120 = rat.get(p, 0) * 120 / n_rat
             grenze = FI.grenze_einheiten(round(sitze120), not rat.get(p)) * einheit
             if SP.ist(p):   # der Spieler bucht selbst, in den Städten ohne Agentur, bis er eine nimmt
-                s.wk_kommunal[(r, p)] = dict(wahltag=wahltag, budget=grenze, agentur=WK.AGENTUR[0][0], agentur_kosten=0.0, anteil=anteil, feld={}, rest={}); continue
+                s.wk_kommunal[(r, p)] = dict(wahltag=wahltag, budget=grenze, grenze=grenze, agentur=WK.AGENTUR[0][0], agentur_kosten=0.0, anteil=anteil, feld={}, rest={}); continue
             wochen = max(1, min(WOCHEN, (wahltag - s.datum).days // 7))
             stufe = 0
             for i, (mult, kost, ab) in enumerate(WK.AGENTUR):
@@ -38,6 +38,19 @@ def start(s, b, regs, wahltag):
             mult, kost, _ = WK.AGENTUR[stufe]
             s.wk_kommunal[(r, p)] = dict(wahltag=wahltag, budget=grenze - kost * anteil * wochen, agentur=mult,
                                         agentur_kosten=kost * anteil, anteil=anteil, feld={}, rest={})
+
+def spieler_nachmelden(s):
+    """467 Ein Spieler darf überall antreten, auch mit unter 1 % und ohne Sitz, etwa auf einer gemeinsamen Liste. Er bekommt dort dieselbe
+    Ausgabengrenze wie jede neue Liste. Vorher fehlte ihm der Eintrag, er konnte nicht werben und sah keine Grenze."""
+    wk = getattr(s, "wk_kommunal", None)
+    if not wk or not SP.MENSCHEN: return
+    plan = getattr(s, "kommunal_plan", None) or {}
+    for r, tag in sorted({r: d["wahltag"] for (r, _), d in wk.items() if d["wahltag"] >= s.datum and r not in (getattr(s, "stichwahl", None) or {})}.items()):
+        rat = s.raete.get(r, {}); n = sum(rat.values()) or 31; A_ = W.M.D["regionen"][r]["wb"]
+        for p in SP.alle():
+            if (r, p) in wk or p not in s.fin or r in plan and p not in plan[r][0]: continue
+            g = FI.grenze_einheiten(round(rat.get(p, 0) * 120 / n), not rat.get(p)) * 56 * s.preis * A_ / 120
+            wk[(r, p)] = dict(wahltag=tag, budget=g, grenze=g, agentur=WK.AGENTUR[0][0], agentur_kosten=0.0, anteil=A_ / _wb(), feld={}, rest={})
 
 def stichwahl_start(s, r, paar, tag):
     """v338 (Abweichung 52) Frist der Stichwahl, werben dürfen nur die Listen der beiden Kandidaten. Beide bekommen 10 kommunale
@@ -67,6 +80,7 @@ def frist(s):
             if (getattr(s, "wk_kommunal_frist", None) or {}).get(b) == t: continue
             if SP.MENSCHEN: s.__dict__.setdefault("wk_kommunal_frist", {})[b] = t
             start(s, b, regs, t)
+    spieler_nachmelden(s)
 def _woche(s):
     from . import kommunal as KO, politiker as PO
     frist(s)
