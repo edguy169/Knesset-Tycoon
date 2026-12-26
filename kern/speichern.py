@@ -463,6 +463,19 @@ def _lesen(pfad):
     except zipfile.BadZipFile as e: raise SpielstandFehler("kaputt", str(e)) from e
     except Exception as e: raise SpielstandFehler("kaputt", type(e).__name__) from e
 
+def _fehlende_fraktion(p):
+    """493 Spielstände, in denen eine Liste mit Sitzen keine Fraktion hat (Yachad mit Otzma nach der Wahl 2015). Sie bekommt sie jetzt, die
+    Regierung bleibt, wie sie ist."""
+    s = getattr(p, "s", None)
+    from . import listenereignis as LE, politiker as PO
+    fehlt = [L for L, n in (getattr(s, "sitze", None) or {}).items() if n and L not in LE.FRAKTION_DER_LISTE]
+    for L in fehlt:
+        ps = (getattr(s, "listen", None) or {}).get(L) or [L]; V = LE.partei_anteile(s); f = LE._fraktion_fuer(ps, V)
+        LE.FRAKTION_DER_LISTE[L] = f; LE._V.SITZE[f] = s.sitze[L]; s.listen_neu = True
+        for q in ps: PO.FRAKTION_DER_PARTEI[q] = f
+        (s.sitze_parteien or {}).update(LE.sitze_in_liste(s, ps, s.sitze[L], V))
+    return p
+
 def _alte_frage(p):
     """484 Ein Spielstand, der mitten in der alten Frage nach den Kommunalwahllisten gesichert ist, stellt sie in der neuen Form noch einmal."""
     an = getattr(p, "_antworten", None); fr = getattr(p, "_frage", None)
@@ -478,7 +491,7 @@ def laden(pfad, schalter_egal=False):
     kaputten oder fremden Datei kommt ein SpielstandFehler, das laufende Spiel bleibt dann, wie es war."""
     k, netz, puffer = _lesen(pfad)
     if k.get("schalter") != _schalter() and not schalter_egal: raise SpielstandFehler("schalter")
-    try: return _alte_frage(_einsetzen(netz, puffer, k.get("programm") == programm()))
+    try: return _fehlende_fraktion(_alte_frage(_einsetzen(netz, puffer, k.get("programm") == programm())))
     except SpielstandFehler: raise
     except Exception as e: raise SpielstandFehler("kaputt", f"{type(e).__name__} {e}") from e
 

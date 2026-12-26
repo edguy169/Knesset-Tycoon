@@ -245,6 +245,7 @@ def wahl_zaehlen(s):
         if abk is None: abk = [(a, b) for a, b in waehler.ABKOMMEN if a in listen and b in listen]
         roh = wahl.knessetwahl(anteile, waehler.ANDERE_ANTEIL, abk)
         s.melde("Knessetwahl " + ", ".join(f"{L} {n}" for L, n in roh.items() if n)); s.sitze_wahl = dict(roh)   # 472 das Ergebnis der Wahl bleibt, auch wenn danach eine Partei die Fraktion verlässt
+        if any(n and L not in regierung.FRAKTION_DER_LISTE for L, n in roh.items()): s.listen_neu = True   # 493 eine Liste ohne Fraktion zum Start (Yachad mit Otzma 2015) bekommt eine, sonst fehlen ihre Sitze
         s.sitze = listenereignis.sitze_an_fraktionen(s, roh) if getattr(s, "listen_neu", False) else roh
         _nach_wahl(s, anteile)
         regierung.setze_sitze(s.sitze)
@@ -257,6 +258,8 @@ def wahl_zaehlen(s):
     abk = getattr(s, "abkommen", None)   # v338 (Lücke 83) Abkommen aus dem Ereignis 2 Wochen vor der Wahl
     s.sitze = wahl.knessetwahl(anteile, waehler.ANDERE_ANTEIL, abk if abk is not None else waehler.ABKOMMEN)
     s.melde("Knessetwahl " + ", ".join(f"{L} {n}" for L, n in s.sitze.items() if n)); s.sitze_wahl = dict(s.sitze)
+    if any(n and L not in regierung.FRAKTION_DER_LISTE for L, n in s.sitze.items()):   # 493 wie oben, die erste Wahl zählt mit den Listen vom Start
+        s.listen = {L: list(ps) for L, ps in waehler._START_LISTEN.items()}; s.listen_neu = True; s.sitze = listenereignis.sitze_an_fraktionen(s, s.sitze)
     _nach_wahl(s, anteile)
     regierung.setze_sitze(s.sitze)
 

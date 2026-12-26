@@ -2,7 +2,7 @@
 Schreibt nie in s und zieht keinen Zufall aus s.zufall (der Rahmen in ansicht() sichert beides zusätzlich ab).
 Parteien, Politiker, Gesetze, Regionen und Milieus gehen mit internem Namen hinaus, die Seite holt den Anzeigenamen aus dem Katalog.
 Texte sind Schlüssel in der Form §Text§, übersetzt wird erst in der Seite."""
-import datetime, hashlib, math, random, sys
+import datetime, hashlib, math, random, re, sys
 from kern import spiel  # lädt alle Module des Kerns in der richtigen Reihenfolge
 from kern import (waehler as W, land as LD, finanzen as FI, politiker as PO, koalition as KO, kommunal as KM, gesetze as GZ, umfragen as UM,
                   wahlkampf as WK, themen as TH, personen as PE, buendnis as BU, regierung as RG, rotelinien as RL, wahl as WA, modell as MM)
@@ -368,7 +368,7 @@ def thema_wahl(b, par):
     s = b.s; t = s.termine.get("knesset"); umf = {a[7:]: (d, x) for d, a, x in eigene_umfragen(b, par) if a.startswith("Gesetz ") and isinstance(x, dict)}; g_ = {}
     for g in A.G:
         h = A.haltung(par, g); x = umf.get(g); w = B.wunschstufe(par, g)
-        g_[g] = {"ressort": A.G[g]["ressort"], "haltung": h, "will": {"mehr": h > 0} if B.art(g) == "betrag" else {"option": B.optionen(g, b.spr)[w]}, "ki": [[m, A.KI_MIL[g][1] == h] for m in A.KI_MIL[g][0]] if g in A.KI_MIL else [],
+        g_[g] = {"ressort": A.G[g]["ressort"], "haltung": h, "will": {"mehr": B.steigt(g, h)} if B.art(g) == "betrag" else {"option": B.optionen(g, b.spr)[w]}, "ki": [[m, A.KI_MIL[g][1] == h] for m in A.KI_MIL[g][0]] if g in A.KI_MIL else [],
                  "umfrage": {"datum": iso(x[0]), "zeilen": sorted(([m, round(100 * v)] for m, v in x[1].items()), key=lambda y: -y[1])} if x else None}
     ab = t - datetime.timedelta(weeks=8) if t else None
     return {"ressorts": RESSORTS, "gesetze": g_, "ab": iso(ab) if ab else None, "wahl": iso(t) if t else None, "laeuft": bool(ab and s.datum >= ab)}
@@ -396,15 +396,31 @@ def politiker(b, p):
     z = [zeile_person(b, q, ans) for q in qs]
     z.sort(key=lambda x: (x["partei"] != b.ich, -(x[sort] if sort in ("bek", "bel") else 0)))
     return {"partei": par, "sort": sort, "zeilen": z, "wahl": parteien_aktiv(s), "ich": b.ich}
-LL_AMT = ("Rücktritt", "Ermittlung", "Anklage", "gesperrt", "begnadigt")
+LAUF_T = [(r"Fehltritt.*", "Fehltritt in der Öffentlichkeit", "Public blunder"), (r"gute Tat.*", "Gute Tat, die Eindruck macht", "Good deed that impresses the public"), (r"Ermittlung eingestellt", "Die Ermittlung wird eingestellt", "The investigation is dropped"),
+          (r"Ankündigung der Anklage", "Anklage angekündigt", "Indictment announced"), (r"Freispruch", "Freispruch vor Gericht", "Acquitted in court"), (r"Ermittlung", "Die Polizei ermittelt", "Under police investigation"), (r"Anklage", "Anklage vor Gericht", "Indicted"),
+          (r"Rücktritt als .*", "Rücktritt vom Amt", "Resigns from office"), (r"gesperrt bis (\d+).*", "Verurteilt, für Ämter gesperrt bis {}", "Convicted, barred from office until {}"), (r"begnadigt", "Begnadigung", "Pardoned"),
+          (r"Ruhestand nach der Präsidentschaft", "Ruhestand nach der Amtszeit als Staatspräsident", "Retires after the presidency"), (r"Staatspräsident.*", "Wird Staatspräsident", "Becomes president")]
+def lauf_text(x, spr):
+    """498 Kurze Einträge des Kerns im Lebenslauf eines Politikers als Text"""
+    for r, de, en in LAUF_T:
+        m = re.fullmatch(r, x)
+        if m: return (en if spr == "en" else de).format(*m.groups())
+    return None
 @sicht("Profil")
 def profil(b, p):
     s = b.s; n = p.get("name") or (PO.chef(s, b.ich) or {}).get("name") if b.ich or p.get("name") else None
     n = n or max(PO.aktive(s), key=lambda q: q["bek"])["name"]; q = b.person(n)
     if not q: return {"person": {"name": n}, "lauf": [], "verlauf": None, "tot": True, "amt": None}
-    ls = [{"datum": d, "text": N.meldung((d, f"{x}"), b.spr)} for d, x in q.get("lebenslauf", [])]
-    ls += [{"datum": e[0], "text": N.meldung(e, b.spr)} for e in s.chronik if n in e[1] and not e[1].startswith(("PR-Aktion", "Ermittlung gegen", "Kommunalwahl"))]
-    ls = sorted({(x["datum"], x["text"]) for x in ls if x["text"]})
+    k_ = re.compile(r"(?<![\w'-])" + re.escape(n) + r"(?![\w'-]| \d)")   # 498 Nachwuchs vom selben Tag heißt innen gleich bis auf eine Nummer am Ende
+    ls = [{"datum": e[0], "text": N.meldung(e, b.spr)} for e in s.chronik if k_.search(e[1]) and not e[1].startswith(("PR-Aktion", "Ermittlung gegen", "Kommunalwahl"))]
+    roh_ = [{"datum": d, "text": lauf_text(str(x), b.spr)} for d, x in q.get("lebenslauf", [])]
+    ls = [x for x in roh_ if x["datum"] not in {iso(y["datum"]) if not isinstance(y["datum"], str) else y["datum"] for y in ls}] + ls   # die Meldung erzählt dieselbe Station ausführlicher
+    from kern import statistik as ST_; from kern.anzeige import ERSATZ as AZ_ERSATZ; en = b.spr == "en"   # 498 Regierungsämter stehen nicht in den Meldungen, nur in der Statistik
+    for x in ST_.lebenslauf(s, n, b.spr):
+        if x["art"] == "buergermeister" and x["datum"]: ls.append({"datum": x["datum"], "text": ("Becomes mayor of " if en else "Bürgermeisteramt, ") + x["text"]})
+        if x["art"] in ("ressort", "ministerpraesident"): ls.append({"datum": x["datum"], "text": ("Becomes prime minister" if en else "Wird Ministerpräsident") if x["art"] == "ministerpraesident" else ("Joins the cabinet, " if en else "Ministeramt, ") + x["text"]})
+    ls = sorted({(iso(x["datum"]) if not isinstance(x["datum"], str) else x["datum"], x["text"]) for x in ls if x["text"] and x["text"] not in AZ_ERSATZ})
+    ls = [x for i, x in enumerate(ls) if x[1] not in {y[1] for y in ls[max(0, i - 1):i]}]   # dieselbe Station zweimal hintereinander steht einmal da
     bel = ((b.partie.optionen or {}).get("mitschrift") or {}).get("bel", {}).get(n)
     k = person_kurz(b, n)
     k["rabbiner"] = bool(q.get("rabbiner"))
@@ -577,7 +593,7 @@ def umfrage_mehr(b, x):
 def will_text(b, g, h):
     """Was mehr (h = 1) oder weniger (h = -1) bei einem Gesetz heißt, bei Stufen die nächste in dieser Richtung"""
     from . import betraege as B
-    if B.art(g) == "betrag": return {"mehr": h > 0}
+    if B.art(g) == "betrag": return {"mehr": B.steigt(g, h)}
     o = B.optionen(g, b.spr); i = B.stand(b.s, g)["i"] + (1 if h > 0 else -1); return {"option": o[max(0, min(len(o) - 1, i))]}
 def umfrage_ergebnis(b, eig, i):
     """Eine eigene Umfrage zum Ansehen, mit dem Unterschied zur letzten gleichen Umfrage davor"""

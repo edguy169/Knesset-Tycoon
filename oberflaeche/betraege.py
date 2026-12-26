@@ -11,6 +11,9 @@ START = {**{g: (x, "mrd") for g, x in LD.BUDGET.items()}, "Mehrwertsteuer": (18,
          "Studiengebühren": (10000, "schekel"), "Mutterschaftsurlaub": (14, "wochen"), "Wehrdienstdauer": (32, "monate"), "Mindestalter für Haft": (14, "jahre"),
          "Nationalversicherung untere Stufe": (100, "anteil"), "Nationalversicherung obere Stufe": (100, "anteil"), "Zuzahlungen": (100, "anteil"), "Zahl der Berufssoldaten": (100, "anteil")}
 
+def steigt(g, r):
+    """495 Steigt der angezeigte Betrag bei einem Schritt in Richtung r? Beim Haftalter führt ein Schritt plus zu einem niedrigeren Alter."""
+    return (r > 0) != (g == "Mindestalter für Haft")
 def art(g):
     if g not in A.G: return "text"
     ax = A.G[g]["achsen"]

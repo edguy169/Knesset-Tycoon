@@ -69,6 +69,8 @@ const pp = p => p && PA(p).liste ? plName(p) : p ? `<span${Z.kat && Z.kat.partei
 const nameM = m => esc((Z.kat && Z.kat.milieus[m]) || '?');
 const nameR = r => esc((Z.kat && Z.kat.regionen[r]) || '?');
 const nameRes = r => esc((Z.kat && Z.kat.ressorts[r]) || '?');
+/* 495 Ein höherer Wert beim Haftalter heißt ein niedrigeres Alter (Richtung Ordnung), deshalb ist das Wort dort umgekehrt */
+const mehrG = (g, r) => (r > 0) !== (g === 'Mindestalter für Haft') ? '§erhöhen§' : '§senken§';
 const nameG = g => esc((Z.kat && Z.kat.gesetze[g]) || '?');
 const textG = g => esc((Z.kat && Z.kat.gesetztexte && Z.kat.gesetztexte[g]) || '');
 const POL = n => (Z.kat && Z.kat.politiker[n]) || {name: '?', bild: null};
@@ -354,6 +356,7 @@ document.addEventListener('click', async e => {
     if (r.zug && r.zug.wahlkampf) setTimeout(() => wahlkampfStart(r.zug.wahlkampf), 600);
     if (r.bildschirm) return zeige(r.bildschirm, r.param || {});
     melde(antwortMeldung(r.ergebnis));
+    if (r.zug && r.zug.woche_gerechnet) { await zeige(a.dataset.nach || 'Main'); const n = await neueFragen(); if (n.length && await fragenFenster(n)) await neu(); return; }   // 494 auch nach einer Woche, die eine Frage unterbrochen hat
     if (a.dataset.danach) { const fr = (await py('fragen') || []).find(x => x.art === a.dataset.danach); if (fr) return zeige(fr.bildschirm, {frage: fr.id}); }
     return zeige(a.dataset.nach || (r.zug ? 'Main' : 'Nachrichten'));
   }

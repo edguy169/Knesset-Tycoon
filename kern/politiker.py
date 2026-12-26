@@ -2324,7 +2324,7 @@ def geworben(s, p, partei, zusage):
     p["geworben_bis"] = s.datum + datetime.timedelta(days=2 * 365)
     if zusage in ("Amt", "Kandidatur"): s.zusagen = getattr(s, "zusagen", []) + [{"partei": partei, "partner": partei, "person": p["name"], "art": zusage, "seit": s.datum}]
     elif zusage: p["amt"] = zusage
-    s.melde(f"{partei} wirbt {p['name']}" + (f" von {von}" if von else "") + (" mit der Zusage eines Amts" if zusage != "Kandidatur" else " mit der Zusage einer Kandidatur"))
+    s.melde(f"{partei} wirbt {p['name']}" + (f" von {von}" if von else "") + (" mit der Zusage einer Kandidatur" if zusage == "Kandidatur" else " mit der Zusage eines Amts" if zusage else ""))   # 496 ohne Zusage steht auch keine da
 
 def freie_ressorts(s, partei):
     """Ressorts der Partei, für die sie gerade keinen Minister hat, sie sind sofort zu vergeben."""

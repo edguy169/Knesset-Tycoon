@@ -9,7 +9,7 @@ const ohneT = x => x.filter(y => !String(y).startsWith('~'));
 const gesetzP = g => !g ? '§keins§' : Array.isArray(g) ? `§{g} für {p}|g=${nameG(g[1])}|p=${nameP(g[0])}§` : nameG(g);
 const rotText = r => !r ? '§keine§' : `§{a}, danach {b}|a=${nameP(r[0])}|b=${nameP(r[1])}§`;
 const ressListe = l => (l || []).map(nameRes).join(', ') || '§keins§';
-const richtText = (g, r, stufe) => stufe ? roh(stufe) : r > 0 ? '§erhöhen oder einführen§' : '§senken oder abschaffen§';
+const richtText = (g, r, stufe) => stufe ? roh(stufe) : g === 'Mindestalter für Haft' ? mehrG(g, r) : r > 0 ? '§erhöhen oder einführen§' : '§senken oder abschaffen§';
 const jaNein = (f, ja, nein, ks) => AW(f, nein, ks[1], 'ghost') + AW(f, ja, ks[0]);
 const RES = () => Object.keys(Z.kat.ressorts).filter(r => r !== 'Amt des Ministerpräsidenten'), GES = () => Object.keys(Z.kat.gesetze).sort((a, b) => Z.kat.gesetze[a].localeCompare(Z.kat.gesetze[b]));
 const hilfe = (d, f) => ((d && d.frage_hilfe) || {})[f] || {gesetze: [], wunsch: []};

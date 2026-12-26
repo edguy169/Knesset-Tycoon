@@ -5008,3 +5008,27 @@ Kein Doc-Text. Tabelle oben auf der Seite Kommunalwahlen, die nach der Wahl von 
 ## 492 Eigene Fraktion in der Sondierung (Pascal, 26. Dezember 2026)
 
 Kein Doc-Text. Die Sondierung zeigt oben die eigene Fraktion mit ihren Parteien und Sitzen und den Anteil der eigenen Partei.
+
+## 493 Fraktion für Listen ohne Fraktion zum Start (Pascal, 26. Dezember 2026)
+
+Kein neuer Doc-Text. Kommt die Liste aus Yachad und Otzma bei der Wahl 2015 in die Knesset, hatte sie keine Fraktion. Ihre Sitze fehlten in der Regierungsbildung und bei Abstimmungen (Spielstand vom 28. Dezember 2015, 116 von 120), und der Spieler wurde nie gefragt. Sie bekommt jetzt eine Fraktion wie jede andere Liste, in alten Spielständen beim Laden.
+
+## 494 Fenster zu offenen Entscheidungen (Pascal, 26. Dezember 2026)
+
+Berichtigung zu 475. Die Nummern der Fragen beginnen in jedem Spiel neu, die Oberfläche merkte sich die gezeigten aber über das Laden hinaus. Nach einem neuen oder geladenen Spiel blieb das Fenster deshalb aus. Dazu kommt es auch nach einer Woche, die eine andere Frage unterbrochen hat, und bei Abstimmungen noch einmal in der Woche davor.
+
+## 495 Mindestalter für Haft in der Anzeige (Pascal, 26. Dezember 2026)
+
+Kein neuer Doc-Text. Ein Schritt nach oben heißt ein niedrigeres Alter. Die Anzeige schrieb dort erhöhen statt senken, die Rechnung war richtig.
+
+## 496 Anwerben ohne Angebot (Pascal, 26. Dezember 2026)
+
+Kein Doc-Text. Die Meldung nannte immer die Zusage eines Amts, auch wenn keine gegeben wurde.
+
+## 497 Stimme in einer gemeinsamen Fraktion
+
+Kein neuer Doc-Text (Lücke 155). Ein Spieler, der seine Fraktion nicht führt, stimmt für seine Sitze selbst. Er wird jetzt auch gefragt, und in der Opposition zählt seine Antwort.
+
+## 498 Lebenslauf der Politiker (Pascal, 26. Dezember 2026)
+
+Kein Doc-Text. Nachwuchs aus derselben Woche und demselben Milieu hatte Einträge der anderen im Lebenslauf. Ministerämter, das Amt des Ministerpräsidenten und Bürgermeisterämter fehlten ganz, Ermittlungen standen als Platzhalter da. Jeder hat jetzt nur eigene Stationen, die Ämter stehen drin.

@@ -156,7 +156,7 @@ class Bruecke:
         """475 Offene Fragen, deren Frist mit dieser Woche endet. Kommt keine Antwort, gilt danach die Standardantwort."""
         if self._p is None or not self._p.spieler: return []
         tag = (self._p.s.datum + datetime.timedelta(days=7)).isoformat()
-        return sauber([f for f in self._p.fragen() if not f.get("pflicht") and f.get("bis") and str(f["bis"]) < tag])
+        return sauber([f for f in self._p.fragen() if not f.get("pflicht") and f.get("bis") and (str(f["bis"])[:10] < tag or f["art"] == "abstimmung" and str(f["bis"])[:10] == tag)])   # 494 abgestimmt wird schon am Tag der Frist
     def antworten(self, frage_id, antwort, parameter=None):
         with self._schloss:
             r = dict(self._p.antworten(frage_id, antwort, **(parameter or {})))

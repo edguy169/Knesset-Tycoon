@@ -202,11 +202,15 @@ def _vorlage_melden(s):
         if not lauf: continue
         f, g, d, tag = lauf[:4]; koal = s.regierung.get("koalition") or ()
         for q in _V.F:
-            p = SP.fuehrt(q)
-            if not p or not _V.SITZE.get(q) or q == f: continue
-            SP.frage_spaeter(s, p, "abstimmung", "Abstimmung", {"gesetz": g, "richtung": d, "stufe": stufe_nach(g, d), "von": f, "am": tag, "koalitionsgesetz": len(lauf) > 4,
-                             "nach_haltung": stimme_mensch(s, q, g, d, len(lauf) > 4 and q in koal)}, ["ja", "nein", "enthaltung"],
-                             standard=stimme_mensch(s, q, g, d, len(lauf) > 4 and q in koal), wochen=max(1, (tag - s.datum).days // 7), schluessel=(g, d), intern={"gesetz": g, "richtung": d})
+            if not _V.SITZE.get(q) or q == f: continue
+            kopf = SP.fuehrt(q)
+            for p in sorted(SP.alle()):
+                if p == kopf: st = stimme_mensch(s, q, g, d, len(lauf) > 4 and q in koal)
+                elif SP.fraktion(p) == q and (getattr(s, "sitze_parteien", None) or {}).get(p) and len(lauf) <= 4:   # 497 auch wer die Fraktion nicht führt, stimmt für seine Sitze selbst (abstimmen, Lücke 155)
+                    st = (getattr(s, "stimmen", None) or {}).get((p, g, d)) or ("nein" if GZ.stimmrichtung(p, g, d) == -d else "ja")
+                else: continue
+                SP.frage_spaeter(s, p, "abstimmung", "Abstimmung", {"gesetz": g, "richtung": d, "stufe": stufe_nach(g, d), "von": f, "am": tag, "koalitionsgesetz": len(lauf) > 4,
+                                 "nach_haltung": st}, ["ja", "nein", "enthaltung"], standard=st, wochen=max(1, (tag - s.datum).days // 7), schluessel=(g, d), intern={"gesetz": g, "richtung": d})
 
 def _runde_spieler(s, f, partei, koal):
     """Runde eines Spielers (Doc Reihenfolge der Gesetze, Vormerken beim Spieler). Vorgemerktes wird eingebracht, ist es blockiert oder
@@ -508,6 +512,15 @@ def abstimmen(s):
                     s.__dict__.setdefault("_frak_ueberstimmt", []).append((q, x, 20 if GZ.A.ki_eigen(x, g) else 10))
     aussen = {q: stimme_aussen(s, q, g, d) for q, n in sz.items() if q not in koal and n and q != f}   # f zählt schon (auch als Tolerierer)
     ja += sum(sz[q] for q, x in aussen.items() if x == "ja"); nein += sum(sz[q] for q, x in aussen.items() if x == "nein")
+    if SP.MENSCHEN and not ist_kg:   # 497 ein Spieler, der seine Fraktion nicht führt, stimmt auch in der Opposition für seine Sitze selbst
+        from . import finanzen as _FI
+        psz = _FI.partei_sitze(s)
+        for q, x in aussen.items():
+            mitgl = _V.MITGLIEDER.get(q, [_V.HAUPT.get(q)]); tot = sum(psz.get(y, 0) for y in mitgl) or 1
+            for y in mitgl:
+                if not SP.ist(y) or y == _V.HAUPT.get(q) or not psz.get(y): continue
+                st_y = (getattr(s, "stimmen", None) or {}).get((y, g, d)) or ("nein" if GZ.stimmrichtung(y, g, d) == -d else "ja"); n_y = sz[q] * psz[y] / tot
+                ja += n_y * ((st_y == "ja") - (x == "ja")); nein += n_y * ((st_y == "nein") - (x == "nein"))
     durch = ja > nein   # v337 (Lücke 11) Mehrheit der Abstimmenden, Enthaltung und Fernbleiben zählen nicht
     # v338 (Abweichung 29, Doc Trennung mit Fraktion) Zufriedenheit mit der Fraktion, sie sinkt, wenn die Partei in der Fraktion
     # überstimmt wird oder ein Partner ein Kerninteresse ihrer Milieus verletzt, die eigene Basis zählt doppelt (Ü Wert mal 2)

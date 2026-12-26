@@ -480,6 +480,8 @@ REGELN = [(a, _r(b), c, d_) for a, b, c, d_ in [
     ("politiker", r"<f_a> wirbt <p_a> mit der Zusage eines Amts", "{f_a} gewinnt {p_a} und sagt ein Amt zu.", "{f_a} recruits {p_a} with the promise of an office."),
     ("politiker", r"<f_a> wirbt <p_a> von <f_b> mit der Zusage einer Kandidatur", "{f_a} wirbt {p_a} von {f_b} ab und sagt eine Kandidatur zu.", "{f_a} lures {p_a} away from {f_b} with the promise of a candidacy."),
     ("politiker", r"<f_a> wirbt <p_a> mit der Zusage einer Kandidatur", "{f_a} gewinnt {p_a} und sagt eine Kandidatur zu.", "{f_a} recruits {p_a} with the promise of a candidacy."),
+    ("politiker", r"<f_a> wirbt <p_a> von <f_b>", "{f_a} wirbt {p_a} von {f_b} ab.", "{f_a} lures {p_a} away from {f_b}."),
+    ("politiker", r"<f_a> wirbt <p_a>", "{f_a} gewinnt {p_a}.", "{f_a} recruits {p_a}."),
     ("politiker", r"<f_a> bricht die Zusage an <p_a>, in <r_r> zu kandidieren", "{f_a} hält das Versprechen an {p_a} nicht, in {r_r} zu kandidieren.", "{f_a} breaks its promise to let {p_a} run in {r_r}."),
     ("politiker", r"<f_a> entlässt <p_a>", "{f_a} entlässt {p_a}.", "{f_a} dismisses {p_a}."),
     ("wahl", r"<f_a> nominiert <p_a> für das Amt des Staatspräsidenten", "{f_a} schlägt {p_a} als Präsidenten vor.", "{f_a} nominates {p_a} for president."),

@@ -42,7 +42,7 @@ def ki_zeile(b, g, m):
     try: v = (getattr(s, "bezug", None) or {}).get((g, m, "prinz"), 1.0); j = LD.verhaeltnis(s, g)
     except Exception: v = j = 1.0
     f = stufen(-(j - v) * h, (-.05, "gruen", "gestiegen" if h > 0 else "gesenkt"), (.05, "gelb", "wie gewohnt"), (None, "rot", "gekürzt" if h > 0 else "erhöht"))
-    return {"gesetz": g, "wunsch": {"mehr": h > 0}, "stand": B.stand(s, g), "chip": f}
+    return {"gesetz": g, "wunsch": {"mehr": B.steigt(g, h)}, "stand": B.stand(s, g), "chip": f}
 @sicht("Milieus")
 def milieus(b, p):
     s = b.s; m = p.get("milieu") or (A.ZIEL.get(b.ich) or [LD.MIL[0]])[0]; D = W.M.D; ges = sum(R["wb"] for R in D["regionen"].values()); gr = sum(R["wb"] * R["anteile"][m] for R in D["regionen"].values()); g = D["gewichte"][m]
