@@ -9,6 +9,7 @@ F = {   # Art -> (Partei, Bildschirm, Angaben, Antworten)
     "alte_liste": ("Awoda", "Listen", dict(liste=["Awoda", "Hatnua"], form="mit_fraktion", abgelehnt=0, sitze_schluessel=17, sitze_umfrage=19), J + ["gegenangebot"]),
     "plaetze": ("Awoda", "Listen", dict(liste=["Awoda", "Hatnua"], partei="Hatnua", plaetze=2), ["geben", "ablehnen"]),
     "startliste": ("Meretz", "Listen", dict(moeglich=[dict(liste=["Awoda", "Hatnua"], will=dict(mit_fraktion=True, ohne_fraktion=False), sitze_allein=5, sitze_gemeinsam=5, sitze_liste=28), dict(liste=["Likud"], will=dict(mit_fraktion=False, ohne_fraktion=False), sitze_allein=5, sitze_gemeinsam=3, sitze_liste=31)]), ["allein", "antreten"]),
+    "listenname": ("Meretz", "Listen", dict(liste=["Awoda", "Meretz"], name="Gush HaMerkaz", bedeutung="Block der Mitte"), ["benennen"]),
     "liste_erweitern": ("Awoda", "Listen", dict(liste=["Awoda", "Hatnua"], neu=["Awoda", "Hatnua", "Meretz"], form="ohne_fraktion"), ["zustimmen", "ablehnen"]),
     "liste_angebot": ("Meretz", "Listen", dict(von="Awoda", liste=["Awoda", "Hatnua", "Meretz"], form="ohne_fraktion", zugestaendnisse=[["platz", 2], ["zusage", 1]], runde=2), J),
     "listen": ("Meretz", "Listen", dict(runde=1, liste=["Meretz"], angebote=[dict(id="Awoda+Hatnua", liste=["Awoda", "Hatnua"], form="mit_fraktion", spitze="Awoda", sitze_allein=5, sitze_gemeinsam=6)],

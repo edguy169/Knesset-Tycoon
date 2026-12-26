@@ -79,4 +79,5 @@ input[type=range]{accent-color:#0038B8;width:100%}
 .anwerben{display:grid;grid-template-columns:minmax(0,1fr) 256px;gap:16px;align-items:start}
 .anwerben .tbl{font-size:13px}.anwerben .tbl .chip{font-size:12px;padding:3px 6px}.anwerben .tbl .btn{font-size:13px;padding:0 8px!important}.anwerben .tbl th,.anwerben .tbl td{padding-left:3px;padding-right:3px}.anwerben .tbl th[aria-sort]{padding-right:13px}
 .anwerben .spalte .zz{flex-wrap:wrap;height:auto}
+.eng table th,.eng table td{padding-left:5px!important;padding-right:5px!important}
 .eng .zeilenfeld select{min-width:0;padding-left:10px;max-width:190px}

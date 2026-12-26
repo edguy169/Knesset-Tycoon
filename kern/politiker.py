@@ -533,7 +533,7 @@ def woche(s, rnd):
         if schnitt is not None and p["milieu"] in s.leben:
             pt *= max(0.3, 1 - 0.1 * (s.leben[p["milieu"]] - schnitt))
         if rnd.random() < wochen_chance(pt):
-            p["status"] = "tot"; s.melde(f"{p['name']} ({p['partei']}) stirbt mit {a}")
+            p["status"] = "tot"; s.melde(f"{p['name']} ({p['partei']}) stirbt mit {a}" if p.get("partei") else f"{p['name']} stirbt mit {a}")
             if p["chef"]: nachfolge(s, p["partei"], rnd, alt=p)
             continue
         if a >= 70 and p["amt"] is None and not p["chef"]:

@@ -232,6 +232,7 @@ def knessetwahl(s):
 def wahl_zaehlen(s):
     s.erst_seit_wahl = {}   # v338 (Abweichung 71) Beweglichkeit der Erstwähler gilt bis zur nächsten Wahl
     listen = getattr(s, "listen", None)
+    if any("+" in L for L in listen or ()): s.listen_neu = True   # 458 auch in Spielständen aus v10
     if listen:
         anteile, bet = _wahltag(s, listen)
         s.wahl_anteile = dict(anteile)   # nur Messung, gezähltes Ergebnis je Liste

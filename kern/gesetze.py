@@ -43,9 +43,40 @@ def richtung(f, g, erledigt):
     if any(e["betrag"] for e in A.G[g]["achsen"].values()) or g in A.WIRKUNG or g in A.KI_BETRAG_OHNE_ACHSE: return h  # Beträge sind nie erledigt
     return 0 if erledigt.get(g) == h and h != 0 else h
 
+import os as _os_sh
+STAND_HALTEN = "stand_halten" not in (_os_sh.environ.get("KT_AUS") or "").split(",")
+def will_stand(p, g, d):
+    """455 (Berichtigung nach Doc Farben der Partner und Abstimmungen Schritt 7, Fund von Pascal vom 26. Dezember 2026). A.haltung gibt 0,
+    wenn der heutige Stand schon die Wunschstufe ist. Das ist nicht egal, jeder Schritt d führt dann von der Wunschstufe weg. Egal bleibt ein
+    Gesetz bei einer Haltung o aus der Tabelle der Kerninteressen, bei Beträgen und bei Haltungen, die das Land bestimmt."""
+    if not STAND_HALTEN or A.haltung(p, g) != 0: return False
+    ax = A.G[g]["achsen"]
+    if not ax or any(e["betrag"] for e in ax.values()): return False
+    e = next(iter(ax.values())); i = e["start"] + d
+    if not 0 <= i < len(e["opts"]): return False
+    if p in (A.SPIELER_ZIEL.get(g) or ()): return True   # die gewählte Stufe ist der heutige Stand
+    if g in A.FEST or g in A.KI or g in A.WIRKUNG or p in A.HALTUNG_DYN.get(g, ()) or p not in A.POS: return False
+    if A.FEST_ZIEL.get(g, {}).get(p) is not None: return True
+    def ab(j): return sum(A.w(p, a) * (x["opts"][j][1] - A.POS[p][a]) ** 2 for a, x in ax.items())
+    return ab(i) > ab(e["start"]) + 1e-6
+
+def wegachsen(p, g, d):
+    """Achsen, auf denen der Schritt von der Position der Partei wegführt, wenn sie den heutigen Stand will. Sonst leer, dann zählen alle."""
+    if not will_stand(p, g, d) or p not in A.POS: return []
+    return [a for a, e in A.G[g]["achsen"].items() if abs(e["opts"][e["start"] + d][1] - A.POS[p][a]) > abs(e["opts"][e["start"]][1] - A.POS[p][a])]
+
+def stimmrichtung(p, g, d, erledigt=None):
+    """Haltung einer Partei zu einem Schritt in Richtung d, −d heißt dagegen. Wer beim Kerninteresse schon gewonnen hat, will nichts mehr
+    ändern, ist gegen die Rücknahme aber weiter."""
+    h = A.haltung(p, g)
+    if h == -d: return -d if STAND_HALTEN or erledigt is None or erledigt.get(g) != h else 0
+    if h == 0: return -d if will_stand(p, g, d) else 0
+    if any(e["betrag"] for e in A.G[g]["achsen"].values()) or g in A.WIRKUNG or g in A.KI_BETRAG_OHNE_ACHSE: return h
+    return 0 if erledigt is not None and erledigt.get(g) == h else h
+
 def wert(f, g, d, erledigt):
     """Wert eines Gesetzes in Richtung d für f (Farben der Partner). Rückgabe (Wert, schwarz)."""
-    p = _V.HAUPT[f]; h = richtung(f, g, erledigt)
+    p = _V.HAUPT[f]; h = stimmrichtung(p, g, d, erledigt)
     if h == d: return 0.0, False
     if h == 0:
         # Wer das Gesetz nicht selbst will, rechnet die Reize über rote Linien als Kosten (Doc Kerninteressen, Zeile Computer),
@@ -75,7 +106,7 @@ def wert(f, g, d, erledigt):
         except Exception: pass
         return -30.0, True
     if g == "Sperrklausel" and d > 0 and p in getattr(A, "SPERR_ROT", ()): return -30.0, True   # v338 Eigennutz wie Kerninteresse
-    ax = list(A.G[g]["achsen"]) or ["R"]
+    ax = wegachsen(p, g, d) or list(A.G[g]["achsen"]) or ["R"]
     st = max(A.w(p, a) for a in ax)
     k = {3: 20, 2: 10, 1: 0}[st]
     typ = _V.CH[f]["typ"]

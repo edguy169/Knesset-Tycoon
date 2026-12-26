@@ -109,3 +109,5 @@ def zug_beginn(s):
     alt = [b for b in getattr(s, "buchungen", []) if b["bis"] < s.datum]   # abgelaufene bleiben für den Wochenplan im Bildschirm Wahlkampf ein halbes Jahr stehen
     s.buchungen_alt = [b for b in getattr(s, "buchungen_alt", []) if (s.datum - b["bis"]).days < 182] + alt
     s.buchungen = [b for b in getattr(s, "buchungen", []) if b["bis"] >= s.datum]
+    from .listen import namen_fragen
+    if getattr(s, "listen", None): namen_fragen(s)   # 456

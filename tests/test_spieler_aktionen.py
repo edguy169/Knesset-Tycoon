@@ -148,9 +148,41 @@ def test_startliste():
     zu, zf = next((x, fo) for x in mo for fo, w in x["will"].items() if not w); auf, form = next((x, fo) for x in mo for fo, w in x["will"].items() if w)
     assert p.antworten(f["id"], "antreten", ziel="+".join(zu["liste"]), form=zf)["grund"] == "partner_will_nicht" and p.antworten(f["id"], "antreten", ziel="x", form=form)["grund"] == "ziel_unbekannt"
     assert p.antworten(f["id"], "antreten", ziel="+".join(auf["liste"]), form=form)["ok"]; L = next(ps for ps in p.s.listen.values() if "Neue Mitte" in ps)
-    assert set(L) == set(auf["liste"]) | {"Neue Mitte"} and sorted(x for ps in p.s.listen.values() for x in ps) == sorted(W.PARTEIEN) and not p.fragen()
+    assert set(L) == set(auf["liste"]) | {"Neue Mitte"} and sorted(x for ps in p.s.listen.values() for x in ps) == sorted(W.PARTEIEN) and ("+".join(p.s.wk and next(k for k, d in p.s.wk["listen"].items() if "Neue Mitte" in d["ps"]).split("+"))) == "+".join(L)
     p = api.Partie.neu(3, [{"gruendung": g}]); f = p.fragen()[0]; assert p.antworten(f["id"], "allein")["ok"] and p.s.listen["Neue Mitte"] == ["Neue Mitte"]
     p = api.Partie.neu(3, [{"partei": "Likud"}]); assert not p.fragen()
+
+def test_startliste_sitze():
+    """458 Nach der ersten Wahl zählen alle 120 Sitze bei der Regierungsbildung, auch die der neuen gemeinsamen Liste."""
+    g = {"name": "Neue Mitte", "typ": "Programm", "position": {"S": 10, "N": 20, "R": -50, "W": 20, "F": -20}, "ziele": ["Säkulares Zentrum"], "chef": {"name": "Dana Test", "milieu": "Säkulares Zentrum", "anteil": "pragmatisch", "typ": "Karrierist", "heimat": "Haifa", "alter": 46, "bekanntheit": 45}}
+    from kern import regierung as RG
+    for form in ("mit_fraktion", "ohne_fraktion"):
+        _S.clear(); p = api.Partie.neu(5, [{"gruendung": g}]); f = p.fragen()[0]; x = next(x for x in f["daten"]["moeglich"] if x["will"].get(form)); assert p.antworten(f["id"], "antreten", ziel="+".join(x["liste"]), form=form)["ok"]
+        while not getattr(p.s, "wahlen_gezaehlt", 0):
+            p.zug_beenden()
+            while not getattr(p.s, "wahlen_gezaehlt", 0) and (q := next((q for q in p.fragen() if q.get("pflicht")), None)):
+                assert any(p.antworten(q["id"], a if isinstance(a, str) else a["id"])["ok"] for a in reversed(q["antworten"]))
+        assert sum(RG._V.SITZE.values()) == 120 == round(sum(p.s.sitze_parteien.values())) and p.s.sitze_parteien.get("Neue Mitte"), (form, RG._V.SITZE, p.s.sitze_parteien)
+
+def test_listenname():
+    """456 Wer eine neue Liste bildet, nennt sie selbst. Eine Liste mit Namen behält ihn, vergebene Namen gehen nicht."""
+    from kern import anzeige as AZ
+    from kern.aktionen import listen as AL
+    g = {"name": "Neue Mitte", "typ": "Programm", "position": {"S": 10, "N": 20, "R": -50, "W": 20, "F": -20}, "ziele": ["Säkulares Zentrum"], "chef": {"name": "Dana Test", "milieu": "Säkulares Zentrum", "anteil": "pragmatisch", "typ": "Karrierist", "heimat": "Haifa", "alter": 46, "bekanntheit": 45}}
+    def neu(ziel):
+        _S.clear(); p = api.Partie.neu(3, [{"gruendung": g}]); f = p.fragen()[0]; x = next(x for x in f["daten"]["moeglich"] if set(ziel) == set(x["liste"])); fo = next((fo for fo, w in x["will"].items() if w), None)
+        if fo is None: return None, None
+        assert p.antworten(f["id"], "antreten", ziel="+".join(x["liste"]), form=fo)["ok"]; return p, [q for q in p.fragen() if q["art"] == "listenname"]
+    p, q = neu(["Awoda", "Hatnua"])
+    if p: assert not q
+    p, q = next((p, q) for z in (["Yesh Atid"], ["Kulanu"], ["Yisrael Beiteinu"], ["Meretz"], ["Zehut"]) for p, q in [neu(z)] if p)
+    assert len(q) == 1; q = q[0]; L = q["daten"]["liste"]
+    assert p.antworten(q["id"], "benennen", name=AZ.partei("Likud"))["grund"] == "name_vergeben" and p.antworten(q["id"], "benennen", name="a")["grund"] == "name_ungueltig"
+    assert p.antworten(q["id"], "benennen", name="Beyachad Test")["ok"] and AZ.liste("+".join(L)) == "Beyachad Test" and not [x for x in p.fragen() if x["art"] == "listenname"]
+    AL.namen_fragen(p.s); assert not [x for x in p.fragen() if x["art"] == "listenname"]
+    p.s.listen = {k: v for k, v in p.s.listen.items() if v != L}; p.s.listen.update({x: [x] for x in L}); AL.namen_fragen(p.s)
+    for x in L: p.s.listen.pop(x)
+    p.s.listen["+".join(L)] = L; AL.namen_fragen(p.s); f = next(x for x in p.fragen() if x["art"] == "listenname"); assert f["daten"]["name"] == "Beyachad Test"
 
 def test_zielmilieus_setzen():
     """451 Der Spieler wechselt seine Zielmilieus selbst, wer wegfällt, bekommt 15 Groll, danach sind beide gesperrt."""

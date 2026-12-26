@@ -4834,3 +4834,21 @@ Arcade. Eine Kandidatur lässt sich auch in den Restregionen versprechen, und de
 ## 454 Gemeinsame Liste bei der Gründung (Pascal, 26. Dezember 2026)
 
 Eigene Partei des Spielers. Die Partei gilt als Ende November 2014 gegründet. Vor der ersten Woche kann sie sich einer Liste anschließen oder mit einer Partei eine neue bilden, mit oder ohne gemeinsame Fraktion. Es gelten die Summen des Ereignisses Listen ohne verdeckten Wert und ohne Zugeständnisse, jede Partei der Liste muss ja sagen. Der Schlüssel folgt der Stärke beim Abschluss, beide Seiten bekommen +10 im Gedächtnis. Den Wahlkampf der Liste plant wie immer der Spieler. Ohne Antwort tritt die Partei allein an.
+
+## 455 Wer den heutigen Stand will, stimmt gegen Änderungen (Fund von Pascal, 26. Dezember 2026)
+
+Kein neuer Doc-Text, Berichtigung nach Farben der Partner („Für jede Stufe, die das Gesetz von ihrer Wunschstufe wegführt“) und Schritt 7 („eine Partei stimmt für einen Schritt in Richtung ihrer Wunschstufe“). Der Code behandelte eine Partei, deren Wunschstufe der heutige Stand ist, wie eine, der das Gesetz egal ist. Partner stimmten dann zu, die Opposition enthielt sich. Betroffen waren 33 von 40 Gesetzen mit Stufen. Egal bleibt ein Gesetz bei Haltung o aus der Tabelle der Kerninteressen, bei Beträgen und auf Randachsen. Wer ein Kerninteresse gewonnen hat, stimmt gegen die Rücknahme. Bei zwei Achsen zählen die, auf denen der Schritt von der Position wegführt. Gilt für Abstimmung, Vorschau, Zustimmung der Ressorts und Wert der Ressorts. Schalter KT_AUS=stand_halten, damit ist der Verlauf Zeichen für Zeichen der alte.
+Gemessen, 9 Paare über 8 Jahre. Regierung 2015 in allen gleich verteilt, beschlossene Gesetze 44,2 zu 42,2, Regierungen je Lauf 5,6 zu 6,9, Wahlen 3,4 zu 4,0. Der große Verlaufstest steht aus. tests/abdruck.json ist neu geschrieben, weil die Rechnung sich gewollt ändert.
+Gesetzesfenster. Grund „will, dass es bleibt“ und „schlechtes Verhältnis zur Regierung“. Ausland und Sicherheit zeigt jede rote Linie, auch gemeinsamer Staat, Friedensverhandlungen und Atomabkommen, bei Hamas, Hisbollah, Iran und Judäa und Samaria als Bedrohung. Jedes Gesetz hat oben ein, zwei Sätze Erklärung und was dafür und dagegen heißt (oberflaeche/gesetz_text.py).
+
+## 456 Name der gemeinsamen Liste (Pascal, 26. Dezember 2026)
+
+Gemeinsame Listen, neue Zeile „Liste eines Spielers | bildet ein Spieler eine neue Liste, nennt er sie selbst, der Name nach den Regeln oben steht als Vorschlag da. Tritt er einer Liste bei, die schon einen Namen hat, behält sie ihn“. Vergebene Namen gehen nicht. Der Wahlkampf der Liste aus 454 läuft ab der ersten Woche.
+
+## 457 Bildschirm Regierungsbildung (26. Dezember 2026)
+
+Kein Doc-Text. Der Bildschirm zeigte „alle ja“ nach dem Beziehungswert zum Regierungsbildner statt nach der Sondierung. Jetzt stehen dort die echten Markierungen, dazu die voraussichtlichen Empfehlungen mit Partei. Scheitert die Bildung, steht dort der Termin der Neuwahl.
+
+## 458 Sitze der Liste aus 454 bei der ersten Regierungsbildung (Fehler aus v10)
+
+Die Zählung nach der ersten Wahl kannte die neue Liste nicht, ihre Sitze fehlten bei der Bildung (Spielstand HaDerech, 19 Sitze, 101 von 120, keine Mehrheit, Neuwahl). Jetzt wie nach dem Ereignis Listen. Fester Test test_startliste_sitze, alle möglichen Listen geben 120.

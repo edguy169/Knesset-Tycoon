@@ -65,6 +65,7 @@ const nameM = m => esc((Z.kat && Z.kat.milieus[m]) || '?');
 const nameR = r => esc((Z.kat && Z.kat.regionen[r]) || '?');
 const nameRes = r => esc((Z.kat && Z.kat.ressorts[r]) || '?');
 const nameG = g => esc((Z.kat && Z.kat.gesetze[g]) || '?');
+const textG = g => esc((Z.kat && Z.kat.gesetztexte && Z.kat.gesetztexte[g]) || '');
 const POL = n => (Z.kat && Z.kat.politiker[n]) || {name: '?', bild: null};
 const nameL = n => esc(POL(n).name);
 const mil = nameM;
@@ -272,7 +273,9 @@ document.addEventListener('click', async e => {
     const r = await warte(() => py('antworten', a.dataset.id, a.dataset.antwort, werte(a))); if (!r) return;
     if (r.ok === false) return melde(grund(r.grund), true);
     if (r.bildschirm) return zeige(r.bildschirm, r.param || {});
-    melde(antwortMeldung(r.ergebnis)); return zeige(a.dataset.nach || (r.zug ? 'Main' : 'Nachrichten'));
+    melde(antwortMeldung(r.ergebnis));
+    if (a.dataset.danach) { const fr = (await py('fragen') || []).find(x => x.art === a.dataset.danach); if (fr) return zeige(fr.bildschirm, {frage: fr.id}); }
+    return zeige(a.dataset.nach || (r.zug ? 'Main' : 'Nachrichten'));
   }
 });
 const antwortMeldung = e => { if (e && e.erfolg === false) return '§Der Versuch ist gescheitert§'; if (e && e.erfolg) return '§Das hat geklappt§'; const k = e && e.antwort && 'ergebnis_' + e.antwort; return k && Z.texte[k] !== undefined ? '§' + k + '§' : '§Erledigt§'; };

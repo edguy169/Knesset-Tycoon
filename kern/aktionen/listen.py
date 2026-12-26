@@ -197,7 +197,42 @@ def _start_folge(s, fr, a, par):
     s.listen_schluessel = dict(sk, **{k: {x: V.get(x, 0.0) / su for x in L}})
     for q in M:
         if FP.get(p) and FP.get(q): GD.aendern(s, FP[p], FP[q], 10); GD.aendern(s, FP[q], FP[p], 10)
+    s.listen_neu = True   # 458 wie nach dem Ereignis Listen, sonst findet die Zählung keine Fraktion zu dieser Liste, und ihre Sitze fehlen bei der Bildung
+    from .. import wahlkampf as WK
+    if getattr(s, "wk", None): WK.listen_abgleichen(s, s.listen)   # 456 die neue Liste kann schon in der ersten Woche werben
     W.setze_listen(s.listen); s.chronik.append(((s.datum - datetime.timedelta(days=26)).isoformat(), f"{p} tritt mit {max(M, key=lambda x: V.get(x, 0))} auf einer gemeinsamen Liste an"))   # 10. Dezember 2014, wie die Liste von Awoda und Hatnua
+    namen_fragen(s)
+
+# ---- Name der gemeinsamen Liste (456, Wunsch von Pascal vom 26. Dezember 2026) ----
+def namen_fragen(s):
+    """Bildet ein Spieler eine neue gemeinsame Liste, nennt er sie selbst, der Name nach dem Konzept steht als Vorschlag da. Tritt er einer
+    Liste bei, die schon einen Namen hat, behält sie ihn."""
+    from .. import anzeige as AZ
+    da = s.__dict__.setdefault("listen_benannt", {})
+    for p in SP.alle():
+        n, L = next(((n, L) for n, L in s.listen.items() if p in L), (p, [p])); k = "+".join(sorted(L))
+        if len(L) < 2 or da.get(p) != k: SP.frage_weg(s, "listenname", partei=p)
+        if len(L) < 2: da.pop(p, None); continue
+        if da.get(p) == k: continue
+        da[p] = k; name = AZ.liste("+".join(L))
+        if "+" not in n or SP.planer(s, L) != p or name in AZ.listennamen_mit(s, p, False): continue
+        SP.frage_spaeter(s, p, "listenname", "Listen", {"liste": list(L), "name": name, "bedeutung": AZ.partei_bedeutung(name)}, ["benennen"], standard="benennen", wochen=2, schluessel="listenname")
+def _p_name(s, fr, a, par):
+    from .. import anzeige as AZ
+    from .gruendung import VERBOTEN, _BELEGT
+    n = " ".join(str(par.get("name", fr["daten"]["name"]) or "").split()); p = fr["partei"]; L = fr["daten"]["liste"]
+    if n == fr["daten"]["name"]: return None
+    if not 2 <= len(n) <= 40 or set(n) & set(VERBOTEN): return "name_ungueltig"
+    frei = {AZ.partei(x) for x in L} | AZ.listennamen_mit(s, p)
+    from .. import waehler as W
+    belegt = (AZ.namen_vergeben(s) | {str(x) for x in _BELEGT} | {AZ.partei(x) for x in W.PARTEIEN}) - frei
+    return "name_vergeben" if n.lower() in {x.lower() for x in belegt} else None
+PRUEFER["listenname"] = _p_name
+@folge_von("listenname")
+def _name_folge(s, fr, a, par):
+    from .. import anzeige as AZ
+    n = " ".join(str(par.get("name", fr["daten"]["name"]) or "").split()); L = next((L for L in s.listen.values() if fr["partei"] in L), [])
+    if n != fr["daten"]["name"] and set(L) == set(fr["daten"]["liste"]): AZ.listenname_setzen(s, L, n)
 
 # ---- Stimmteilung ----
 def stimmteilung(s, B_, listen, namen):

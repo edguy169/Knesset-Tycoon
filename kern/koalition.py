@@ -117,7 +117,7 @@ def stimme_mensch(s, q, g, d, kg=False):
     p = SP.fuehrt(q); x = (getattr(s, "stimmen", None) or {}).get((p, g, d))
     if x: return x
     if kg: return "ja"
-    h = GZ.richtung(q, g, s.erledigt)
+    h = GZ.stimmrichtung(_V.HAUPT[q], g, d, s.erledigt)
     return "enthaltung" if h == 0 else ("ja" if h == d else "nein")
 _STIMME_FARBE = {"ja": ("grün", 0.0), "nein": ("rot", 0.0), "enthaltung": ("grau", 0.0)}
 def farbe_partner(s, q, g, d, kg=False):
@@ -497,11 +497,11 @@ def abstimmen(s):
             tot = sum(psz.get(x, 0) for x in mitgl) or 1
             for x in mitgl:
                 if SP.ist(x) and x != _V.HAUPT.get(q):   # ein Spieler in einer gemeinsamen Fraktion stimmt für seine Sitze selbst
-                    st_x = (getattr(s, "stimmen", None) or {}).get((x, g, d)) or ("nein" if GZ.A.haltung(x, g) == -d else "ja")
+                    st_x = (getattr(s, "stimmen", None) or {}).get((x, g, d)) or ("nein" if GZ.stimmrichtung(x, g, d) == -d else "ja")
                     if st_x != "ja":
                         n_x = sz.get(q, 0) * psz.get(x, 0) / tot; ja -= n_x; nein += n_x if st_x == "nein" else 0.0
                     continue
-                if x == _V.HAUPT.get(q) or x not in GZ.A.POS or GZ.A.haltung(x, g) != -d: continue
+                if x == _V.HAUPT.get(q) or x not in GZ.A.POS or GZ.stimmrichtung(x, g, d) != -d: continue
                 ax = list(GZ.A.G[g]["achsen"]) or []
                 if GZ.A.ki_eigen(x, g) or any(GZ.A.w(x, a) == 3 for a in ax):
                     n_x = sz.get(q, 0) * psz.get(x, 0) / tot; ja -= n_x; nein += n_x
@@ -615,7 +615,7 @@ def verrat(s, g, d, ja, nein):
     for q, rtg in [(x, d) for x in ja] + [(x, -d) for x in nein]:
         p = _V.HAUPT.get(q)
         if p not in A.POS: continue
-        h = A.haltung(p, g)
+        h = A.haltung(p, g) or (-d if GZ.will_stand(p, g, d) else 0)
         if h == 0 or rtg != -h: continue
         ki = A.ki_eigen(p, g)
         if not (thema or ki): continue
@@ -635,8 +635,8 @@ def stimme_aussen(s, q, g, d):
     A = sys.modules["abgeleitet"]
     kopf = s.regierung["koalition"][0]; p = _V.HAUPT[q]
     if SP.ist(p): return stimme_mensch(s, q, g, d)
-    h = GZ.richtung(q, g, s.erledigt)
-    ax = list(A.G[g]["achsen"]) or ["R"]
+    h = GZ.stimmrichtung(p, g, d, s.erledigt)   # 455 weg von der Wunschstufe ist dagegen, auch wenn sie der heutige Stand ist
+    ax = GZ.wegachsen(p, g, d) or list(A.G[g]["achsen"]) or ["R"]
     k = {3: 20, 2: 10, 1: 0}[max(A.w(p, a) for a in ax)]
     gewinn = 0.0 if h == 0 else (k if h == d else -k)
     bw = _V.BW.get((q, kopf), 0.0)
@@ -1405,7 +1405,7 @@ def woche(s, neuwahl):
                 if GZ.A.G[g_]["ressort"] in halter_ and halter_[GZ.A.G[g_]["ressort"]] is None: continue   # v338 (Abweichung 120)
                 h_ = halter_.get(GZ.A.G[g_]["ressort"]) or koal_[0]
                 if h_ not in koal_: continue
-                wer = h_ if GZ.richtung(h_, g_, s.erledigt) != -r_ and not SP.fuehrt(h_) else koal_[0]
+                wer = h_ if GZ.stimmrichtung(_V.HAUPT[h_], g_, r_, s.erledigt) != -r_ and not SP.fuehrt(h_) else koal_[0]
                 if SP.fuehrt(wer): continue   # ein Spieler bringt es selbst ein (Aktion notfall_einbringen)
                 if wer != h_ and SP.fuehrt(h_):
                     if not zustimmen(s, h_, wer, g_, r_, frage=False)[0]: continue

@@ -180,7 +180,10 @@ def _neue_fraktion(f, partei, liste, position, stufen, typ, ziel, chef, waehler_
 # Optionen, bei denen alle ja sagen, mit Mehrheit und, wenn es für ihn keine gibt, als Minderheit mit Tolerierern. Chance der Fraktion
 # ist die Summe über beide Kandidaten, Gewicht des Kandidaten Sitze zum Quadrat durch die Summe der Quadrate, mal dem Anteil seiner
 # Optionen, in denen die Fraktion Partner oder Tolerierer ist. Der Zustand des Verhandlungstests wird danach wiederhergestellt.
-def chance_regieren(sitze_listen, sitze_fr=None):
+def sondierung_vorschau(sitze_fr):
+    """457 Markierungen der echten Sondierung für den Bildschirm Regierungsbildung, je Koalition und Partner (ja, Summe). Ändert nichts."""
+    return chance_regieren(None, sitze_fr, nur_marken=True)
+def chance_regieren(sitze_listen, sitze_fr=None, nur_marken=False):
     if not sitze_listen and not sitze_fr: return {}
     import itertools as _it
     sv = dict(_V.SITZE); kv = dict(_V.KANDIDAT); lv = dict(_V.LAGER); mv = _V._MARKS; av = dict(_V._ANG); miv = dict(_V._MIN); tv = dict(_V.TAUSCH)
@@ -197,8 +200,9 @@ def chance_regieren(sitze_listen, sitze_fr=None):
         if len(top) < 2: return {}
         _V.KANDIDAT.clear(); _V.KANDIDAT.update({f: f for f in top}); _V.lager_neu()
         _V._MARKS = None; _V._ANG.clear(); _V._MIN.clear()
-        sys.argv = ["vtest.py", "1"] + REGELN + ["--toleranz"]
+        sys.argv = ["vtest.py", "1"] + REGELN + ([] if nur_marken else ["--toleranz"])
         marks = _V.sondierung()
+        if nur_marken: return {c: dict(m) for c, m in marks.items()}
         q = sum(_V.SITZE[k] ** 2 for k in top) or 1
         out = {}
         for k in top:

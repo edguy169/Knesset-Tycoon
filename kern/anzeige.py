@@ -102,6 +102,15 @@ def _listenname(s, st, L, ps):
     st["listen"][k] = a; st["groesste"][k] = gr
     return a
 
+def listenname_setzen(s, ps, name):
+    """456 Der Spieler nennt seine gemeinsame Liste selbst. Der Name gehört danach ihren Parteien wie jeder andere (gebundener Name)."""
+    st = namen_merken(s); k = "+".join(sorted(ps)); _listenname(s, st, "+".join(ps), tuple(ps)); st["listen"][k] = name
+    if name not in st["vergeben"]: st["vergeben"].append(name)
+def listennamen_mit(s, p, mit=True):
+    """Namen gemeinsamer Listen, auf denen p schon stand, oder ohne p"""
+    st = namen_merken(s); return {n for k, n in st["listen"].items() if n and (p in k.split("+")) == mit} | {v["name"] for v in LISTEN.values() if (p in v["parteien"]) == mit}
+def namen_vergeben(s): return set(N["vergeben"]) | set(namen_merken(s)["vergeben"]) | {v["name"] for v in LISTEN.values()}
+
 def _stand():
     s = _spiel()
     if s is None or not hasattr(s, "politiker"): return None
@@ -453,6 +462,7 @@ REGELN = [(a, _r(b), c, d_) for a, b, c, d_ in [
     ("wahl", r"<f_a> nominiert <p_a> für das Amt des Staatspräsidenten", "{f_a} schlägt {p_a} als Präsidenten vor.", "{f_a} nominates {p_a} for president."),
     ("partei", r"<f_a> kann <w_werbung> diese Woche nicht bezahlen, die Aktion fällt aus", "{f_a} hat kein Geld für {w_werbung}. Die Aktion fällt diese Woche aus.", "{f_a} cannot afford {w_werbung}. The campaign is cancelled this week."),
     ("politiker", r"<p_a> \(<f_a>\) stirbt mit <n_a>", "{p_a}, {f_a}, ist im Alter von {n_a} Jahren gestorben.", "{p_a}, {f_a}, has died at the age of {n_a}."),
+    ("politiker", r"<p_a> stirbt mit <n_a>", "{p_a} ist im Alter von {n_a} Jahren gestorben.", "{p_a} has died at the age of {n_a}."),
     ("politiker", r"<p_a> geht in den Ruhestand", "{p_a} zieht sich aus der Politik zurück.", "{p_a} retires from politics."),
     ("politiker", r"<p_a> scheidet nach der Satzung von <f_a> aus der Knesset aus", "{p_a} scheidet aus der Knesset aus, so verlangt es die Satzung von {f_a}.", "{p_a} leaves the Knesset as required by the rules of {f_a}."),
     ("politiker", r"<p_a> darf nach der Satzung von <f_a> nicht mehr antreten und gibt den Vorsitz ab", "{p_a} darf nach der Satzung von {f_a} nicht mehr antreten und gibt den Vorsitz ab.", "Under the rules of {f_a}, {p_a} may not run again and gives up the leadership."),

@@ -1,5 +1,6 @@
 """Ansichten Land und Wähler, Knesset und Regierung"""
 import datetime, sys
+from kern import spieler as SP
 from .ansichten import (sicht, A, V, W, LD, FI, PO, KO, KM, GZ, UM, TH, RL, RG, B, N, STUFE, ANTEIL, c, stufen, iso, fl, runde, pos, wuerfel, amt, sitze_fraktionen, liste_von, eigene_umfragen,
                         zerlege, parteien_aktiv, umfrage_tabelle, lage_farbe, lage_wert, wohnpreise, regionswahl, fragen, termine, katalog_fest)
 L_, G_, O_, R_ = "gruen", "gelb", "orange", "rot"
@@ -112,8 +113,10 @@ def politik(b, p):
             "laufend": [{"fraktion": x[0], "gesetz": x[1], "datum": iso(x[3])} for x in (getattr(s, "laufend", None), getattr(s, "laufend_not", None)) if x and x[0] != -1 and len(x) > 3], "zeilen": [gesetz_zeile(b, g, par, th, pr, vm) for g in A.G if A.G[g]["ressort"] == r], "zustaendig": minister(b, r)["partei"], "halter_ich": b.halter.get(r) == b.f and bool(b.f)}
 
 HF = {"grün": ("gruen", "dafür"), "orange": ("orange", "dafür, wird unzufriedener"), "rot": ("rot", "dagegen"), "schwarz": ("schwarz", "dagegen, droht mit Austritt")}
-def grund_partei(q, g):
+def grund_partei(q, g, d=0, st=0):
+    """Warum die Fraktion so stimmt. Wer den heutigen Stand will, stimmt gegen jeden Schritt davon weg (455)"""
     p = V.HAUPT[q]
+    if st < 0 and A.haltung(p, g) == 0 and GZ.will_stand(p, g, d): return "§will, dass es bleibt§"
     if A.ki_eigen(p, g): return "§Kerninteresse der Zielmilieus§"
     ax = A.G[g]["achsen"]
     if ax and max(A.w(p, a) for a in ax) == 3: return "§Kernachse§"
@@ -125,9 +128,10 @@ def schaetzung(b, g, d, einbringer):
         if q not in V.HAUPT: continue
         if q == einbringer: f, k, st, gr = "gruen", "dafür", 1, "§eigener Vorschlag§"
         elif q in b.koal:
-            cc, _ = GZ.farbe(q, g, d, erl, st_partner(b, q)); f, k = HF[cc]; st = 1 if cc in ("grün", "orange") else -1; gr = grund_partei(q, g) if cc != "grün" or A.haltung(V.HAUPT[q], g) == d else ""
+            cc, _ = GZ.farbe(q, g, d, erl, st_partner(b, q)); f, k = HF[cc]; st = 1 if cc in ("grün", "orange") else -1; gr = grund_partei(q, g, d, st) if cc != "grün" or A.haltung(V.HAUPT[q], g) == d else ""
         else:
-            x = KO.stimme_aussen(s, q, g, d) if b.koal else "enthaltung"; f, k, st = {"ja": ("gruen", "dafür", 1), "nein": ("rot", "dagegen", -1)}.get(x, ("grau", "enthält sich", 0)); gr = grund_partei(q, g) if st else ""
+            x = KO.stimme_aussen(s, q, g, d) if b.koal else "enthaltung"; f, k, st = {"ja": ("gruen", "dafür", 1), "nein": ("rot", "dagegen", -1)}.get(x, ("grau", "enthält sich", 0)); r_ = GZ.stimmrichtung(V.HAUPT[q], g, d, erl)
+            gr = "" if SP.fuehrt(q) else "§schlechtes Verhältnis zur Regierung§" if b.koal and (st < 0 and r_ != -d or not st and r_ == d and A.haltung(V.HAUPT[q], g) and V.BW.get((q, b.koal[0]), 0) < 0) else grund_partei(q, g, d, st) if st else ""
         ja += n * (st > 0); nein += n * (st < 0); out.append({"fraktion": q, "sitze": n, "chip": c(f, k), "grund": gr, "ich": q == b.f})
     return out, ja, nein
 def blockade(b, g, d):
@@ -161,7 +165,7 @@ def sag(b, m, g, d, h=None, kern=False):
 def ausland(b, g, d):
     """Einheiten, bei denen der Schritt eine rote Linie auslöst. Rechnet wie rotelinien.kosten am kurz geänderten und sofort zurückgelegten Stand"""
     ax = A.G[g]["achsen"]
-    if g not in RL.ROT_GESETZE or not ax: return []
+    if not ax or any(e["start"] is None for e in ax.values()): return []
     def an():
         o = set()
         for k in RL.AUSLOESER:
@@ -184,7 +188,8 @@ def ausland(b, g, d):
         for e, w in RL.AUSLOESER[k][1].items():
             x = RL._staerke(b.s, w)
             if x: out[e] = max(out.get(e, 0), x, key=abs)
-    return [[e, c("rot" if x >= 30 else "orange", "stark verärgert" if x >= 30 else "verärgert") if x > 0 else c("gruen", "erfreut")] for e, x in out.items()]
+    feind = ("Hamas", "Hisbollah", "Iran", "Judäa und Samaria")
+    return [[e, c(*(("rot", "Bedrohung steigt stark") if x >= 30 else ("orange", "Bedrohung steigt") if x > 0 else ("gruen", "Bedrohung sinkt")))] if e in feind else [e, c("rot" if x >= 30 else "orange", "stark verärgert" if x >= 30 else "verärgert") if x > 0 else c("gruen", "erfreut")] for e, x in out.items()]
 def gesetz_kopf(b, p):
     g = p.get("gesetz") or "Öffentlicher Verkehr am Schabbat"; d, neu = richtung(b, g, p); a = B.art(g); st = B.stand(b.s, g); n = len(B.optionen(g))
     return g, d, {"gesetz": g, "d": d, "art": a, "optionen": B.optionen(g, b.spr), "stand": st, "neu": neu, "hoch": a == "betrag" or a == "auswahl" and st["i"] < n - 1, "runter": a == "betrag" or a == "auswahl" and st["i"] > 0, "ressort": A.G[g]["ressort"], "reg": b.f in b.koal and not b.uebergang if b.f else False}

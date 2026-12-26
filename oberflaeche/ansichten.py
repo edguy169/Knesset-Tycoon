@@ -6,7 +6,7 @@ import datetime, hashlib, math, random, sys
 from kern import spiel  # lädt alle Module des Kerns in der richtigen Reihenfolge
 from kern import (waehler as W, land as LD, finanzen as FI, politiker as PO, koalition as KO, kommunal as KM, gesetze as GZ, umfragen as UM,
                   wahlkampf as WK, themen as TH, personen as PE, buendnis as BU, regierung as RG, rotelinien as RL, wahl as WA, modell as MM)
-from . import namen as N, betraege as B
+from . import namen as N, betraege as B, gesetz_text as GT
 A = sys.modules["abgeleitet"]; V = RG._V
 SEITEN = {}
 def sicht(*namen):
@@ -86,7 +86,7 @@ def katalog(b):
     return {"parteien": pa, "politiker": pol, "listen": {L: list(ps) for L, ps in b.listen.items() if len(ps) > 1}, **katalog_fest(b.spr)}
 def katalog_fest(spr):
     return {"milieus": {m: N.milieu(m, spr) for m in LD.MIL}, "regionen": {r: N.region(r, spr) for r in W.M.D["regionen"]},
-            "ressorts": {r: N.ressort(r, spr) for r in N.RESSORT}, "gesetze": {g: N.gesetz(g, spr) for g in A.G}}
+            "ressorts": {r: N.ressort(r, spr) for r in N.RESSORT}, "gesetze": {g: N.gesetz(g, spr) for g in A.G}, "gesetztexte": {g: GT.text(g, spr) for g in A.G}}
 def kopf(b):
     s = b.s; t = s.termine.get("knesset"); f = s.fin.get(b.ich) if b.ich else None; n = len(b.partie.spieler or [])
     return {"datum": iso(s.datum), "woche": s.datum.isocalendar()[1], "wahl": iso(t), "wahl_wochen": max(0, (t - s.datum).days // 7) if t else None, "partei": b.ich,

@@ -1,6 +1,6 @@
 """Ansichten der Ereignisse vor und nach Wahlen. Steht eine Frage des Spiels offen, kommt sie als frage mit, sonst zeigt die Seite den Stand"""
 import datetime, itertools, random, re, sys
-from .ansichten import (sicht, A, V, W, LD, FI, PO, KO, KM, GZ, UM, B, N, WA, c, stufen, iso, fl, pos, amt, liste_von, parteien_aktiv, umfrage_tabelle, fragen, termine, regionswahl, lager_von, lager_sitze, person_kurz, STUFE, groll_farbe)
+from .ansichten import (sicht, A, V, W, LD, FI, PO, KO, KM, GZ, UM, RG, B, N, WA, c, stufen, iso, fl, pos, amt, liste_von, parteien_aktiv, umfrage_tabelle, fragen, termine, regionswahl, lager_von, lager_sitze, person_kurz, STUFE, groll_farbe)
 from .sicht_knesset import zufriedenheit, st_partner, minister, bestaetigung_zeilen, blockade
 def frage(b, *namen):
     fs = [f for f in fragen(b) if f.get("bildschirm") in namen]; i = b.p.get("frage")
@@ -88,6 +88,15 @@ def kombinationen(b, mit=None, n=6):
                 if any(V.BW.get((f, h), 0) < -60 for f in x for h in x if f != h): continue
                 out.append(((k,) + x, g, sum(b.sz[f] * V.BW.get((f, k), 0) for f in x) / max(1, g - b.sz[k])))
     out.sort(key=lambda x: -x[2]); return out[:n]
+def echte_marken(b, f):
+    """Koalitionen mit Mehrheit und was jede Partei in der Sondierung wirklich sagt (457). Der eigene Eintrag ist offen, das entscheidet der
+    Spieler. Vorn stehen die mit den wenigsten Nein, dann die besten für den, der verhandelt"""
+    m = RG.sondierung_vorschau(dict(b.sz)); out = []
+    for c, x in m.items():
+        g = sum(b.sz.get(q, 0) for q in c)
+        if g < 61: continue
+        a = {q: bool(x[q][0]) for q in c if q != f}; out.append((sum(not v for v in a.values()), -x[c[0]][1], c, g, a))
+    return [(c, g, a) for _, _, c, g, a in sorted(out, key=lambda y: y[:2])]
 def empfehlungen(b):
     """Voraussichtliche Empfehlungen an den Präsidenten nach dem Lager der beiden Führenden"""
     fu = [f for f in getattr(V, "LAGER_FUEHR", []) if f and b.sz.get(f)][:2]; z = {f: 0 for f in fu}; ohne = 0
@@ -99,9 +108,10 @@ def empfehlungen(b):
 @sicht("Regierungsbildung")
 def regierungsbildung(b, p):
     f = b.f or max(b.sz, key=b.sz.get); em, ohne = empfehlungen(b); fr = frage(b, "Regierungsbildung")
-    zeig = lambda x: {"fraktionen": [[q, None if q == f else c("gruen", "ja") if q == x[0][0] or V.BW.get((q, x[0][0]), 0) >= 20 else c("gelb", "offen") if V.BW.get((q, x[0][0]), 0) >= -20 else c("rot", "nein")] for q in x[0]], "sitze": x[1]}
-    alle = kombinationen(b, None, 12)
-    return {"fraktion": f, "frage": fr, "mit": [zeig(x) for x in kombinationen(b, f, 3)], "ohne": [zeig(x) for x in alle if f not in x[0]][:4], "kandidaten": em, "uebergang": b.uebergang}
+    zeig = lambda x: {"fraktionen": [[q, None if q == f else c("gruen", "ja") if x[2][q] else c("rot", "nein")] for q in x[0]], "sitze": x[1]}
+    alle = echte_marken(b, f)
+    return {"fraktion": f, "frage": fr, "mit": [zeig(x) for x in alle if f in x[0]][:3], "ohne": [zeig(x) for x in alle if f not in x[0]][:4], "kandidaten": em, "uebergang": b.uebergang,
+            "neuwahl": iso(b.s.termine.get("knesset")) if b.s.regierung.get("geschaeftsfuehrend") and not getattr(b.s, "bildung_offen", False) else None}
 @sicht("Zuschauer")
 def zuschauer(b, p):
     s = b.s; em, ohne = empfehlungen(b); r = s.regierung; ges = sum(b.sz.get(f, 0) for f in b.koal); fr = frage(b, "Zuschauer")
