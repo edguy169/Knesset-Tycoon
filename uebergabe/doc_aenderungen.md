@@ -5111,7 +5111,7 @@ Vor Allein antreten und Fraktion verlassen stehen die verärgerten Milieus, die 
 
 ## 518 Zweites neues Spiel (Pascal, 26. Dezember 2026)
 
-Kein Doc-Text. Im Spiel starten zwei neue Spiele gleich, die Abweichung entstand nur im Test tests/test_oberflaeche_abdruck.py, der speichern.frisch() nicht aufrief.
+Kein Doc-Text. Im Spiel starten zwei neue Spiele gleich, die Abweichung entstand nur im Test tests/test_oberflaeche_abdruck.py, der speichern.frisch() nicht aufrief, und im Vergleichsskript tests/abdruck.py, dem derselbe Aufruf fehlte.
 
 ## 519 Zielmilieu nur mit mehr Mitgliedern (Pascal, 26. Dezember 2026)
 
