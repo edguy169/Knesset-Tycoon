@@ -29,6 +29,8 @@ def _ki_haltung(name, p):
         w_ = 0.5 ** (max(0, (_S_AKT[0].datum - st_[1]).days) / 730.0)
         h = w_ * st_[0] + (1 - w_) * h
     return float(h * A_.KI_MIL[g][1])
+# 459 schon beim Laden des Programms, nicht erst im neuen Spiel. Sonst rechnete ein geladener Spielstand mit den Haltungen vom Start, neue Parteien mit 0
+import kern.modell as _MMk0; _MMk0.KI_HALTUNG = _ki_haltung
 
 def neues_spiel(startwert=0):
     """Szenario 2015, Start Anfang Januar, Knessetwahl am 17. März (Szenario 2015)."""
@@ -471,6 +473,7 @@ def woche(s):
         if faellig is None or faellig(s): schritt(s)
 
 def _w_anfang(s):
+    politiker.milieu_vertreten(s)   # 460
     if SP.MENSCHEN: from . import parteien as _PAs; _PAs.haltungen_woche(s)
     ende = s.datum + datetime.timedelta(days=6)
     ereignisse.woche(s, s.zufall)                    # 1 Ereignisse

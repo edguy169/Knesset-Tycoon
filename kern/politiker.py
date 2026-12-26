@@ -1903,6 +1903,18 @@ def ziele_aus_chef(q):
         if all(W.M.D["spannen"][m][a][0] - tol_ <= q["pos"][a] <= W.M.D["spannen"][m][a][1] + tol_ for a in wichtig): out.append(m)
     return out
 
+def milieu_vertreten(s):
+    """460 (Doc Kandidaten aus dem Milieu, „Gründet sich eine Partei für das Milieu, fällt die Regel von selbst weg“) gilt sofort, nicht erst ab
+    der ersten Wahl. Dazu die schnelle Bindung für eine Neugründung aus einem unvertretenen Milieu, die bisher nur Computerparteien bekamen."""
+    import kern.modell as MM
+    ziele = {p: set(z or []) for p, z in MM.ZIELMILIEUS.items()}
+    for m in [m for m in MM.LISTEN_MILIEU if any(m in z for z in ziele.values())]: MM.LISTEN_MILIEU.pop(m, None)
+    da = s.__dict__.setdefault("bindung_geprueft", [])
+    for p in getattr(s, "eigene_parteien", None) or ():
+        if p in da: continue
+        da.append(p); c = chef(s, p); m = c["milieu"] if c else None
+        if m in ziele.get(p, ()) and not any(m in z for q, z in ziele.items() if q != p): W.BINDUNG_SCHNELL[(m, p)] = 2
+
 def milieu_kandidaten(s):
     """v338 (Lücke 66, Doc Kandidaten aus dem Milieu) Für ein Milieu ohne eigene Partei öffnet sich die Liste einer Partei, die einen
     Politiker aus dem Milieu mit Bekanntheit ab 10 im Personal hat. Neu bestimmt nach der ersten Wahl im Spiel (Ü einmal je Listenereignis)."""

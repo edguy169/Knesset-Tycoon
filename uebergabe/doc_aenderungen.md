@@ -4852,3 +4852,12 @@ Kein Doc-Text. Der Bildschirm zeigte „alle ja“ nach dem Beziehungswert zum R
 ## 458 Sitze der Liste aus 454 bei der ersten Regierungsbildung (Fehler aus v10)
 
 Die Zählung nach der ersten Wahl kannte die neue Liste nicht, ihre Sitze fehlten bei der Bildung (Spielstand HaDerech, 19 Sitze, 101 von 120). In diesem Stand gibt es auch mit allen Sitzen in 10 von 10 Wiederholungen Neuwahlen, die rechte Koalition mit 65 Sitzen scheitert am Wehrdienst für Ultraorthodoxe (Yisrael Beiteinu gegen Shas und UTJ, wie im Doc zum Prüffall 2015), die Union und Yesh Atid (Groll 67 gegen Netanyahu) sagen in der Sondierung nein. Jetzt wie nach dem Ereignis Listen. Fester Test test_startliste_sitze, alle möglichen Listen geben 120.
+
+## 459 Kerninteressen nach dem Laden (Fehler, 26. Dezember 2026)
+
+Kein Doc-Text. Das Wählermodell bekam die Haltung der Parteien zu den Kerninteressen erst beim Start eines neuen Spiels. Wer das Programm öffnete und einen Spielstand lud, rechnete mit der Tabelle von 2015, neue Parteien mit 0. Jetzt steht die Verbindung ab dem Start des Programms. Ein Vergleich aller Modulwerte nach dem Laden mit und ohne vorheriges neues Spiel zeigt sonst keinen Unterschied, der in die Rechnung geht. Fester Test test_kerninteressen_nach_laden.
+
+## 460 Partei für ein unvertretenes Milieu (Pascal, 26. Dezember 2026)
+
+Kein neuer Doc-Text, Berichtigung nach Kandidaten aus dem Milieu („Gründet sich eine Partei für das Milieu, fällt die Regel von selbst weg“) und Neugründung aus einem unvertretenen Milieu. Der Bonus der Listen mit drusischen Kandidaten fiel erst nach der ersten Wahl weg, jetzt sofort. Die schnelle Bindung in den ersten zwei Wahlen bekommt auch die Partei eines Spielers. Schließt sich ein Spieler einer Liste an, behält sie ihren Kandidaten aus dem Milieu auch unter dem neuen Namen. Gilt in geladenen Spielständen ab der nächsten Woche.
+Gemessen am Spielstand HaShaar, bei den Drusen 10 % am 19. Januar, danach 29, 35 und Anfang März 36 %, vor Awoda mit 23 %. Spiele ohne Spieler bleiben gleich (abdruck 60 und 260).

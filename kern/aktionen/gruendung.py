@@ -86,7 +86,7 @@ def gruenden(s, felder):
     PO.FRAKTION_DER_PARTEI[name] = name; s.politiker.append(p)
     k = FI._konto(name, s); k["mitglieder"] = {p["milieu"]: 100.0}; k["konto"] = 10.0 * s.fin_einheit; k["zentrale"] = 1; k["neu"] = True
     s.__dict__.setdefault("eigene_parteien", {})[name] = {"farbe": f.get("farbe"), "logo": f.get("logo"), "kurzname": f.get("kurzname"), "chef_anteil": kurz}
-    _aufnehmen(s, name)
+    PO.milieu_vertreten(s); _aufnehmen(s, name)
     # 454 (Pascal, 26. Dezember 2026) gegründet Ende November 2014, ein paar Wochen vor den Verhandlungen über die Listen
     s.chronik.append(((s.datum - datetime.timedelta(weeks=6)).isoformat(), f"{p['name']} gründet {name}"))
     return name

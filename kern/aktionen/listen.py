@@ -190,6 +190,9 @@ def _start_folge(s, fr, a, par):
     p = fr["partei"]
     if a != "antreten": return
     M = par["ziel"].split("+"); V = LE.partei_anteile(s); M = next(ps for ps in s.listen.values() if set(M) <= set(ps)); L = sorted(M + [p], key=lambda x: -V.get(x, 0)); su = sum(V.get(x, 0.0) for x in L) or 1.0; k = "+".join(sorted(L))
+    from .. import modell as MM
+    for m, ls in list(MM.LISTEN_MILIEU.items()):   # 460 die Liste behält ihren Kandidaten aus dem Milieu, auch unter neuem Namen
+        MM.LISTEN_MILIEU[m] = ["+".join(L) if s.listen.get(n) == M else n for n in ls]
     s.listen = {n: list(ps) for n, ps in s.listen.items() if p not in ps and ps != M}; s.listen["+".join(L)] = L
     s.listen_form = dict(getattr(s, "listen_form", None) or {}, **{k: par["form"] == FORMEN[0]})
     sk = getattr(s, "listen_schluessel", None)
