@@ -4851,4 +4851,4 @@ Kein Doc-Text. Der Bildschirm zeigte „alle ja“ nach dem Beziehungswert zum R
 
 ## 458 Sitze der Liste aus 454 bei der ersten Regierungsbildung (Fehler aus v10)
 
-Die Zählung nach der ersten Wahl kannte die neue Liste nicht, ihre Sitze fehlten bei der Bildung (Spielstand HaDerech, 19 Sitze, 101 von 120, keine Mehrheit, Neuwahl). Jetzt wie nach dem Ereignis Listen. Fester Test test_startliste_sitze, alle möglichen Listen geben 120.
+Die Zählung nach der ersten Wahl kannte die neue Liste nicht, ihre Sitze fehlten bei der Bildung (Spielstand HaDerech, 19 Sitze, 101 von 120). In diesem Stand gibt es auch mit allen Sitzen in 10 von 10 Wiederholungen Neuwahlen, die rechte Koalition mit 65 Sitzen scheitert am Wehrdienst für Ultraorthodoxe (Yisrael Beiteinu gegen Shas und UTJ, wie im Doc zum Prüffall 2015), die Union und Yesh Atid (Groll 67 gegen Netanyahu) sagen in der Sondierung nein. Jetzt wie nach dem Ereignis Listen. Fester Test test_startliste_sitze, alle möglichen Listen geben 120.
