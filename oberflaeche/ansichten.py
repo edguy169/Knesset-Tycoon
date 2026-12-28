@@ -356,7 +356,7 @@ def parteizentrale(b, p):
     fl_ = [q["name"] for q in PO.aktive(s, par) if q.get("fluegel_anfuehrer")]
     aus = {**partei_karte(b, par), "eigen": par == b.ich, "geschaetzt": not eigen, "chef_p": person_kurz(b, ch["name"]) if ch else None, "ziele": A.ZIEL.get(par) or [], "stufen": {a: STUFE[A.w(par, a)] for a in "WRSFN"},
            "gruppen": sorted(([m, sum(x["anteil"] for x in r.values()), {a: r.get(a) for a in ("prag", "prinz", "kompr")}] for m, r in rows.items() if sum(x["anteil"] for x in r.values())), key=lambda x: -x[1]),
-           "fluegel": fl_, "wahl": [x for x in parteien_aktiv(s)], "gemeinsam": list(V.MITGLIEDER.get(f, [])) if len(V.MITGLIEDER.get(f, [])) > 1 else None, "fuehrt": V.HAUPT.get(f) == par, "thema": (getattr(s, "partei_thema", None) or {}).get(par), "vormonate": None, "fremd": None if par == b.ich else fremde_partei(b, par)}
+           "fluegel": fl_, "wahl": [x for x in parteien_aktiv(s)], "gemeinsam": list(V.MITGLIEDER.get(f, [])) if len(V.MITGLIEDER.get(f, [])) > 1 else None, "fuehrt": V.HAUPT.get(f) == par, "thema": (getattr(s, "partei_thema", None) or {}).get(par), "vormonate": None, "fremd": None if par == b.ich else fremde_partei(b, par), "verhaeltnis": fremde_partei(b, par)["beziehungen"] if par == b.ich else None}
     vl = [list(x) for x in (getattr(s, "chefs_log", None) or {}).get(par, [])]
     if ch and (not vl or vl[-1][0] != ch["name"] or vl[-1][2]):
         if vl and not vl[-1][2]: vl[-1][2] = iso(s.datum)
@@ -435,7 +435,7 @@ def profil(b, p):
     bel = ((b.partie.optionen or {}).get("mitschrift") or {}).get("bel", {}).get(n)
     k = person_kurz(b, n)
     k["rabbiner"] = bool(q.get("rabbiner"))
-    return {"person": k, "pos": {a: round(v) for a, v in q["pos"].items()} if q.get("pos") else None, "vorsitz": bool(q.get("chef")), "status": q["status"], "gesperrt": gesperrt_wochen(s, q), "lauf": [{"datum": d, "text": t} for d, t in ls][-14:], "verlauf": bel, "eigen": q.get("partei") == b.ich and bool(b.ich)}
+    return {"person": k, "pos": {a: round(v) for a, v in q["pos"].items()} if q.get("pos") else None, "vorsitz": bool(q.get("chef")), "status": q["status"], "gesperrt": gesperrt_wochen(s, q), "lauf": [{"datum": d, "text": t} for d, t in ls][-14:], "verlauf": bel, "eigen": q.get("partei") == b.ich and bool(b.ich), "groll": groll_liste(q)}
 
 def aussicht_beitritt(b, q):
     """Farbe wie im Konzept. grün beste Wahl für ihn, gelb er käme, ginge aber lieber woandershin, rot er kommt nicht"""
@@ -467,6 +467,21 @@ def aufteilen(werte, summe):
     for i in sorted(range(len(g)), key=lambda i: g[i] - roh[i])[:max(0, summe - sum(g)) if t > 0 else 0]: g[i] += 1
     return g
 @sicht("Mitglieder")
+_GROLL_GRUND = {"entscheidung": "ein Gesetz", "koalition_groll": "Koalition mit Verhassten", "start": "Regierungsbildung", "rauswerfen": "Rauswurf",
+    "_bruch_folgen": "Bruch der Koalition", "aemter": "bei den Ämtern übergangen", "posten_je_partei": "bei den Ämtern übergangen", "_gesammelt": "Entscheidungen",
+    "_vize_bruch": "gebrochene Zusage", "_kandidatur_zusagen": "gebrochene Zusage", "_poker_groll": "Verhandlungen", "kandidat": "Kandidatur", "_nein_groll": "Absage",
+    "_loyal": "Treue zum Chef", "nachfolge": "Nachfolge im Vorsitz", "entlassen": "Entlassung", "chef_absetzen": "Absetzung", "herausforderung_ablehnen": "Kampfabstimmung",
+    "vorsitz_ergebnis": "Kampfabstimmung", "_spaltung": "Spaltung", "_gnade_rueckkehr": "Rückkehr nach Begnadigung"}
+def groll_liste(q):
+    """93 Gegen wen ein Politiker Groll hegt und woher er vor allem kommt."""
+    out = []
+    for art, feld in (("partei", "groll_partei"), ("person", "groll_person")):
+        for gegen, w in (q.get(feld) or {}).items():
+            if w < 10: continue
+            quellen = [(x, k.split("|")[2].split(":")[0]) for k, x in (q.get("groll_q") or {}).items() if k.startswith(f"{art}|{gegen}|")]
+            out.append([art, gegen, round(w), _GROLL_GRUND.get(max(quellen)[1], "") if quellen else ""])
+    return sorted(out, key=lambda x: -x[2])[:8]
+
 def mitglieder(b, p):
     s = b.s; par = b.ich or V.HAUPT.get(max(b.sz, key=b.sz.get)); f = s.fin[par]; an = FI.anhaenger(s, par); z = []
     ganz = dict(zip(f["mitglieder"], aufteilen(list(f["mitglieder"].values()), round(sum(f["mitglieder"].values())))))
@@ -481,7 +496,11 @@ def mitglieder(b, p):
     ber = {k: round(x) for k, x in ber.items() if abs(x) >= .5} or None
     if ber: zu, ab = sum(max(0, x) for x in ber.values()), sum(min(0, x) for x in ber.values())
     else: zu = sum(max(0, y[1] - x[1]) for x, y in zip(ms, ms[1:])); ab = sum(min(0, y[1] - x[1]) for x, y in zip(ms, ms[1:]))
-    return {"partei": par, "zeilen": sorted(z, key=lambda x: -x[4]), "gesamt": round(sum(f["mitglieder"].values())), "ober": round(.15 * an * u) if an else None, "verlauf": ms, "zugang": round(zu), "abgang": round(ab), "gruende": ber,
+    def seit(tage):   # 31 Zuwachs über den letzten Monat und das letzte Jahr
+        if not ms: return None
+        ab_ = (s.datum - datetime.timedelta(days=tage)).isoformat(); alt = [n for d_, n in ms if d_ <= ab_]
+        return round(sum(f["mitglieder"].values()) - alt[-1]) if alt else None
+    return {"partei": par, "monat": seit(30), "jahr": seit(365), "zeilen": sorted(z, key=lambda x: -x[4]), "gesamt": round(sum(f["mitglieder"].values())), "ober": round(.15 * an * u) if an else None, "verlauf": ms, "zugang": round(zu), "abgang": round(ab), "gruende": ber,
             "buero_zugang": round(FI.BUERO[f["buero"]][2] * an / 1e5 * max(0.0, 1 - sum(f["mitglieder"].values()) / max(.15 * an * u, 1)), 1) if f["buero"] and an else 0}
 
 def grenze_laufend(s, p):
