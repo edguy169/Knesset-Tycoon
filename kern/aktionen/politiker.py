@@ -109,7 +109,7 @@ def _nominierung(s, fr, a, par):
 
 # ---- Listenaufstellung nach Gruppen ----
 def gruppen(s, p):
-    grs = PO.gruppen(SP.fraktion(p)); t = sum(w for _, _, w in grs) or 1
+    grs = PO.gruppen(SP.fraktion(p), p); t = sum(w for _, _, w in grs) or 1
     return {f"{m}+{a}": w / t for m, a, w in grs}
 def _aufstellung(s, p, plaetze):
     if plaetze is None: return None

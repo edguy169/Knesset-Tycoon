@@ -261,6 +261,7 @@ def _start_moeglich(s, p, V):
         will = {}
         for fr, name in ((True, FORMEN[0]), (False, FORMEN[1])):
             will[name] = min(v - _ja_grenze(x) for x, v in m._werte(L + M, fr).items()) >= 0
+        if not any(will.values()): continue   # 14 nur Partner, die wirklich wollen
         out.append({"liste": M, "will": will, "sitze_allein": round(m._sitze(L, L, listen)), "sitze_gemeinsam": round(m._sitze(L, L + M, listen)), "sitze_liste": round(B.sitze([x for x in listen if x is not L and x is not M] + [L + M])[0].get(tuple(L + M), 0))})
     return sorted(out, key=lambda x: (-max(x["will"].values()), -x["sitze_gemeinsam"], x["liste"]))
 def start_frage(s, p):

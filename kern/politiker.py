@@ -772,7 +772,7 @@ def naehe_gruppe(p, m, partei):
     return max(-20.0, min(20.0, 20 * (1 - d / 50)))
 
 GEW_MITGL = {"prag": 0.7, "prinz": 1.0, "kompr": 1.5}   # Aktive sind ideologischer als Wähler (Doc Mitglieder)
-def mitglieder_milieu(f):
+def mitglieder_milieu(f, partei=None):
     """v337 (68) Milieuanteile unter den Mitgliedern der Fraktion (Doc, Flügel bilden sich aus Gruppen der Mitglieder).
     Ohne Finanzdaten die Wählermischung."""
     from . import finanzen as FI
@@ -780,18 +780,18 @@ def mitglieder_milieu(f):
     if f not in _V.HAUPT: return {}
     if s is not None and getattr(s, "fin", None):
         tot = {}
-        for p in _V.MITGLIEDER.get(f, [_V.HAUPT[f]]):
+        for p in ([partei] if partei else _V.MITGLIEDER.get(f, [_V.HAUPT[f]])):   # 20 mit partei nur die eigenen Mitglieder
             for m, x in (s.fin.get(p, {}).get("mitglieder") or {}).items(): tot[m] = tot.get(m, 0.0) + x
         t = sum(tot.values())
         if t > 0: return {m: x / t for m, x in tot.items()}
     L = _V.FRAKTIONEN[f][2] if f in _V.FRAKTIONEN else None
     return dict(A.WZ.get(L, {}) or {})
 
-def gruppen(f):
+def gruppen(f, partei=None):
     """v338 (Lücke 148, Doc Gruppe) eine Gruppe je Milieu und Anteil, wenn sie mindestens 5 % der Mitglieder ausmacht, sonst geht
     sie in der nächsten Gruppe ihres Milieus auf (kompromisslos in prinzipientreu, pragmatisch in prinzipientreu, Ü)."""
     roh = []
-    for m, w in mitglieder_milieu(f).items():
+    for m, w in mitglieder_milieu(f, partei).items():
         an = W.M.D["anteile"].get(m, {})
         gew = {a: an.get(a, 0) * GEW_MITGL[a] for a in ("prag", "prinz", "kompr")}; t = sum(gew.values()) or 1
         for a in ("prag", "prinz", "kompr"): roh.append([m, a, w * gew[a] / t])

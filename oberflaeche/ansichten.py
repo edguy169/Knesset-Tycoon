@@ -355,7 +355,7 @@ def parteizentrale(b, p):
     s = b.s; par = p.get("partei") or b.ich or V.HAUPT.get(max(b.sz, key=b.sz.get)); rat = par in getattr(s, "rat", set())
     if (b.name == "ParteizentraleRat") != rat: return {"umleiten": "ParteizentraleRat" if rat else "Parteizentrale", "param": p}
     eigen = par == b.ich or b.zuschauer; f = PO.FRAKTION_DER_PARTEI.get(par, par); ch = PO.chef(s, par); gr = []
-    try: grs = PO.gruppen(f) if f in V.HAUPT else []
+    try: grs = PO.gruppen(f, par) if f in V.HAUPT else []   # 20 ohne die Mitglieder der Fraktionspartner
     except Exception: grs = []
     pz = aufteilen([w for *_, w in grs], 100); rows = {}
     for (m, a, w), pro in zip(grs, pz):
@@ -685,7 +685,7 @@ def anbieten(b, p):
 @sicht("Aufstellung")
 def aufstellung(b, p):
     s = b.s; par = b.ich or V.HAUPT.get(max(b.sz, key=b.sz.get)); f = PO.FRAKTION_DER_PARTEI.get(par, par); ups = getattr(s, "umfrage_partei_sitze", None) or {}; n = round(ups.get(par, FI.partei_sitze(s).get(par, 0)))
-    grs = PO.gruppen(f) if f in V.HAUPT else []; ges = sum(w for *_, w in grs) or 1; ro = sorted(((m, a, w / ges) for m, a, w in grs), key=lambda x: -x[2])
+    grs = PO.gruppen(f, par) if f in V.HAUPT else []; ges = sum(w for *_, w in grs) or 1; ro = sorted(((m, a, w / ges) for m, a, w in grs), key=lambda x: -x[2])
     jetzt = {tuple(k[-2:]): v for k, v in (getattr(s, "gruppen_sitze", None) or {}).items() if k[0] == f} if isinstance(getattr(s, "gruppen_sitze", None), dict) else {}
     roh = [x[2] * n for x in ro]; pl = [int(x) for x in roh]
     for i in sorted(range(len(roh)), key=lambda i: pl[i] - roh[i])[:max(0, n - sum(pl))]: pl[i] += 1
