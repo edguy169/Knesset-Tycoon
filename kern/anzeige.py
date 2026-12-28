@@ -299,7 +299,11 @@ def _umsetzen(feld, wert, en, d):
     sp = "en" if en else "de"
     if wert == "None": raise KeyError(wert)   # parteilos, dafür gibt es eigene Regeln
     if art == "f": return partei(wert, d, sp)
-    if art == "k": return _und([partei(x, d, sp) for x in zerlegen(wert, d)], en)
+    if art == "k":
+        wert, _, tol = wert.partition(" toleriert von ")   # 61 Tolerierer stehen nicht wie Partner da
+        t = _und([partei(x, d, sp) for x in zerlegen(wert, d)], en)
+        if tol: t += (" (tolerated by " if en else " (toleriert von ") + _und([partei(x, d, sp) for x in zerlegen(tol, d)], en) + ")"
+        return t
     if art == "ps": return _und([partei(x, d, sp) for x in wert.split(", ")], en)
     if art == "parteien": return _und([partei(x, d, sp) for x in wert.split("+")], en)
     if art == "namen": return _und([politiker(x) for x in wert.split(", ")], en)

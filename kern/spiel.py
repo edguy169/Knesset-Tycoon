@@ -427,7 +427,7 @@ def _versuche_melden(s, W):
     n, W["gemeldet"] = W["gemeldet"], len(W["log"])
     for i, (kopf, c, antw, weg) in enumerate(W["log"][n:], n + 1):
         if not c: s.melde(f"Versuch {i} von {kopf} entfällt"); continue
-        namen = "+".join(x.lstrip("~") for x in c); st = lambda *w: [f.lstrip("~") for f, a in antw.items() if a in w]
+        namen = "+".join(x for x in c if not x.startswith("~")); tl_ = "+".join(x[1:] for x in c if x.startswith("~")); namen += f" toleriert von {tl_}" if tl_ else ""; st = lambda *w: [f.lstrip("~") for f, a in antw.items() if a in w]
         if weg: s.melde(f"Versuch {i} von {kopf} gescheitert, {namen}, Nein von {', '.join(weg)}")
         elif st("nein"): s.melde(f"Versuch {i} von {kopf} gescheitert, {namen}, Nein von {', '.join(st('nein'))}")
         elif st("gegen"): s.melde(f"Versuch {i} von {kopf} gescheitert, {namen}, keine Einigung mit {', '.join(st('gegen'))}")
@@ -460,7 +460,7 @@ def _bildung_rechnen(s, W):
             if not wer: break
             voll = tuple(r["combo"]) + tuple("~" + t for t in (r.get("tolerierer") or ()))
             s.bildung_log.append(("+".join(voll), tuple(wer)))
-            s.melde("Keine Regierung " + "+".join(voll) + ", " + ", ".join(wer) + (" will" if len(wer) == 1 else " wollen") + " lieber Neuwahlen")
+            s.melde("Keine Regierung " + "+".join(r["combo"]) + (" toleriert von " + "+".join(r["tolerierer"]) if r.get("tolerierer") else "") + ", " + ", ".join(wer) + (" will" if len(wer) == 1 else " wollen") + " lieber Neuwahlen")
             if r.get("tolerierer"): regierung._V.NICHT.update(("min", f, r["kopf"]) for f in wer)   # ohne Mehrheit verliert er in keiner Zusammensetzung etwas
             else: regierung._V.NICHT.add(frozenset(voll))
             regierung._V._MARKS = None; regierung._V._ANG.clear(); regierung._V._MIN.clear()
@@ -537,7 +537,7 @@ def _bildung_rechnen(s, W):
     if not r["combo"] and alt_reg and alt_reg.get("koalition"):
         # v338 (neue Lücke 176) scheitert die Bildung, regiert die alte Regierung bis zur neuen Wahl weiter (Wege zur vorgezogenen Neuwahl)
         s.regierung = dict(alt_reg, geschaeftsfuehrend=True)
-    s.melde("Regierung " + ("+".join(r["combo"]) if r["combo"] else "keine, Neuwahl") + (f" (Versuch {r['versuch']}, im Amt ab {s.regierung['ab'].isoformat()})" if r["combo"] else ""))
+    s.melde("Regierung " + ("+".join(r["combo"]) + (" toleriert von " + "+".join(r["tolerierer"]) if r.get("tolerierer") else "") if r["combo"] else "keine, Neuwahl") + (f" (Versuch {r['versuch']}, im Amt ab {s.regierung['ab'].isoformat()})" if r["combo"] else ""))
     if r["combo"]:   # 472 Parteien einer gemeinsamen Fraktion, die ihren Preis bekommen haben oder gehen
         for f_, p_, art_ in r.get("bezahlt") or ():
             s.melde(f"{p_} lässt sich den Eintritt in die Regierung bezahlen, " + " und ".join(("Gesetz " if a_ == "gesetz" else "Ressort ") + w_ for a_, w_ in art_)); s.__dict__.setdefault("preis_log", []).append((s.datum.isoformat(), f_, p_, [list(x) for x in art_]))
