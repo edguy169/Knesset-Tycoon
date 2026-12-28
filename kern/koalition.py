@@ -1081,6 +1081,16 @@ def nv_verdeckt(s, kopf):
         return fest[k3]
     return hv
 
+def ressort_genommen(s, q, kopf):
+    """52. Wer ein Ressort abgeben muss, dessen Leute nehmen es dem Regierungschef übel. Geht er deshalb, ist es kein Bruch durch ihn."""
+    from . import politiker as PO
+    ck = PO.chef(s, _V.HAUPT.get(kopf))
+    for m in _V.MITGLIEDER.get(q, [_V.HAUPT.get(q)]):
+        c_ = PO.chef(s, m)
+        if c_ and ck and c_ is not ck: PO.groll_person(c_, ck["name"], 30)
+    p = SP.fuehrt(q)
+    if p: SP.frage_spaeter(s, p, "ressort_genommen", "Kabinett", {"kopf": kopf}, ["bleiben", "gehen"], standard="bleiben", wochen=4, schluessel=f"rg{s.datum.isoformat()}", intern={"f": q})
+
 def beilegen(s, c):
     """64. Wer wieder gemeinsam regiert, hat den Bruch beigelegt. Der Groll der Chefs untereinander fällt unter die Sperre."""
     from . import politiker as PO
@@ -1106,11 +1116,13 @@ def nv_vollziehen(s, c, neu, halter, gesetz, sums, verl, erweitern):
     for q in sorted(verl):
         if q in s.zufrieden: s.zufrieden[q] = max(0.0, s.zufrieden[q] - 30)
         gedaechtnis.bruch(s, kopf, [q])
+        ressort_genommen(s, q, kopf)   # 52
     if gesetz and gesetz[1] in GZ.A.G:
         neu_kg = {"fuer": gesetz[0], "gesetz": gesetz[1], "frist": s.datum + datetime.timedelta(days=365)}
         if s.regierung.get("kgesetz"): s.regierung.setdefault("kgesetz_warten", []).append(neu_kg)   # ein weiteres, nicht statt
         else: s.regierung["kgesetz"] = neu_kg
     s.melde(("Erweiterung, Regierung " if erweitern else "Nachverhandlung, Regierung ") + "+".join(c))
+    if gesetz and gesetz[1] in GZ.A.G: s.melde(f"{gesetz[0]} bekommt das Koalitionsgesetz {gesetz[1]}, alle Partner sind informiert")   # 52
     _freie_an_groesste(s, sitze_f(s), [r for r in GZ.A.RESSORTS if (s.regierung["ressorts"] or {}).get(r) is None])   # 45 keine leeren Ressorts
     beilegen(s, c)   # 64
     s.__dict__.setdefault("ressort_log", []).append((s.datum.isoformat(), "Erweiterung" if erweitern else "Nachverhandlung", tuple(c), tuple(neu), {r: h for r, h in halter.items()}))   # nur Messung
@@ -1128,7 +1140,7 @@ def angebot_an_spieler(s, f, kopf, c, halter, gesetz, pool, erweitern):
     V = _V; p = SP.fuehrt(f); verl = set(); koal = tuple(s.regierung["koalition"]); bescheid = None
     for runde in range(3):
         a, par = SP.frage_jetzt(p, "eintritt", "Erweiterung", {"kopf": kopf, "koalition": c, "ressorts": [r for r, h in halter.items() if h == f], "gesetz": gesetz,
-                                "runde": runde + 1, "verteilung": halter, "erweiterung": bool(erweitern), "frei": list(pool), "bescheid": bescheid}, ["annehmen", "ablehnen"] + (["gegenangebot"] if runde < 2 else []))
+                                "runde": runde + 1, "verteilung": halter, "bisher": dict(s.regierung.get("ressorts") or {}), "erweiterung": bool(erweitern), "frei": list(pool), "bescheid": bescheid}, ["annehmen", "ablehnen"] + (["gegenangebot"] if runde < 2 else []))
         if a == "annehmen": return True, True, halter, gesetz, verl
         if a == "ablehnen": return False, runde > 0, halter, gesetz, verl
         # Gegenangebot, der Ministerpräsident gibt nach, solange er nicht unter 0 fällt und kein alter Partner unter −15

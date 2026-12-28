@@ -61,6 +61,13 @@ def _unrede(s, fr, a, par):
     from .. import rotelinien
     if a in ("scharf", "gemaessigt"): rotelinien.un_rede_halten(s, a == "scharf")
 
+@folge_von("ressort_genommen")
+def _ressort_weg(s, fr, a, par):
+    from .. import koalition as KO
+    q = fr["intern"]["f"]
+    if a == "gehen" and q in (s.regierung.get("koalition") or ())[1:]:
+        KO.austreten(s, q, KO.sitze_f(s), f"{q} verlässt die Koalition, ein Ressort wurde der Partei genommen")
+
 @folge_von("grossspende")
 def _spende(s, fr, a, par):
     from .. import personen
