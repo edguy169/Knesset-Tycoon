@@ -679,7 +679,10 @@ def spieler_stimmteilung(s, regs):
         for r in regs:
             ls = _listen_teilung(s, r); eig = next((l for l in ls if p in l), None)
             if eig is None: continue
-            orte.append({"stadt": r, "partner": ["+".join(l) for l in ls if l is not eig and not any(SP.ist(x) for x in l) and all(bw(a, b) > 0 for a in l for b in eig)]})
+            pt = ["+".join(l) for l in ls if l is not eig and not any(SP.ist(x) for x in l) and all(bw(a, b) > 0 for a in l for b in eig)]
+            plan = s.kommunal_plan[r]; v_ = {x: y for x, y in _stimmen(r, s=s, raus=tuple(q for q in W.PARTEIEN if q not in plan[0])).items() if x in plan[0]}; tot_ = sum(v_.values()) or 1
+            sicher_ = lambda l: sum(v_.get(x, 0.0) for x in l) / tot_ > 1.5 * HUERDE_RAT / RATSGROESSE.get(r, 31)
+            orte.append({"stadt": r, "partner": pt, "antwort": {q: ("huerde_eigen" if not sicher_(eig) else "sagt_ja" if sicher_(q.split("+")) else "huerde_unsicher") for q in pt}})   # 85 Antwort mit Grund schon bei der Wahl
         orte = [o for o in orte if o["partner"]]
         if not orte: continue
         _, par = SP.frage_jetzt(p, "kommunal_stimmteilung", "KommunalStimmteilung", {"orte": orte}, ["festlegen"])

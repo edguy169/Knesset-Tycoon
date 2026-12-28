@@ -380,6 +380,7 @@ REGELN = [(a, _r(b), c, d_) for a, b, c, d_ in [
     ("regierung", r"Die Regierung braucht <ps_w> nicht mehr zur Tolerierung", "Die Koalition hat jetzt selbst eine Mehrheit. Sie braucht {ps_w} nicht mehr zur Tolerierung.", "The coalition now has a majority of its own and no longer needs {ps_w} to tolerate it."),
     ("wahl", r"Die gemeinsame Liste .+? löst sich nach der Wahl auf", "Eine gemeinsame Liste ohne gemeinsame Zukunft löst sich nach der Wahl auf.", "A joint list breaks up after the election."),
     ("regierung", r"<f_a> bekommt das Koalitionsgesetz <g_g>, alle Partner sind informiert", "{f_a} bekommt ein Koalitionsgesetz. Alle Partner sind informiert. Es geht um {g_g}.", "{f_a} gets a coalition law, and all partners have been informed. It concerns {g_g}."),
+    ("wahl", r"Stimmteilungsabkommen: .+ und .+", "Ein Stimmteilungsabkommen steht.", "A vote-sharing deal has been agreed."),
     ("regierung", r"Konstruktives Misstrauensvotum, Regierung <k_c>", "Die Knesset stürzt die Regierung mit einem Misstrauensvotum. Neu im Amt sind {k_c}.", "The Knesset topples the government in a vote of no confidence. The new government is formed by {k_c}."),
     ("regierung", r"Erweiterung, Regierung <k_c>", "Die Regierung bekommt Verstärkung. Ihr gehören jetzt {k_c} an.", "The government is enlarged. It now consists of {k_c}."),
     ("regierung", r"Nachverhandlung, Regierung <k_c>", "Die Koalition ist neu verhandelt. Zur Regierung gehören jetzt {k_c}.", "The coalition has been renegotiated. The government now consists of {k_c}."),

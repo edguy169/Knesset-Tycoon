@@ -364,24 +364,29 @@ def stimmteilung(s, B_, listen, namen):
         rest = [ps for ps in listen if not any(SP.ist(x) for x in ps) and tuple(ps) not in belegt]
         paar = {}
         for X, Y in B.stimmteilung(rest): paar[X] = Y; paar[Y] = X
-        opt = []; farben = {}
+        opt = []; farben = {}; gruende = {}
         for M in listen:
             k = tuple(M)
             if M is L or k in belegt: continue
-            if any(SP.ist(x) for x in M): farben[nm[k]] = "gelb"
+            if any(SP.ist(x) for x in M): farben[nm[k]] = "gelb"; gruende[nm[k]] = "entscheidet_selbst"
             else:
                 eher = B.pfall(B.listenstimmen(M)[0]) < 0.5; v = bwl(M, L)
                 gebunden = k in paar and min(bwl(M, paar[k]), bwl(paar[k], M)) >= v
                 farben[nm[k]] = "gruen" if eher and v > 0 and alle(M, L) and not gebunden else ("orange" if gebunden and v > 0 else "rot")
+                gruende[nm[k]] = "sagt_ja" if farben[nm[k]] == "gruen" else "huerde_unsicher" if not eher else "anderes_abkommen" if gebunden and v > 0 else "beziehung"   # 85
             opt.append(M)
-        a, par = SP.frage_jetzt(p, "stimmteilung", "Stimmteilung", {"liste": nm[tuple(L)], "partner": [{"liste": n, "farbe": f} for n, f in farben.items()]}, ["abschliessen", "keins"])
-        if a == "keins": belegt.add(tuple(L)); continue
-        M = next(M for M in opt if nm[tuple(M)] == par["liste"]); ja = farben[par["liste"]] == "gruen"
-        ms = [x for x in M if SP.ist(x)]
-        if ms: ja = SP.frage_jetzt(max(ms, key=lambda x: V[x]), "stimmteilung_angebot", "Stimmteilung", {"von": nm[tuple(L)]}, ["annehmen", "ablehnen"])[0] == "annehmen"
-        belegt.add(tuple(L))
-        if ja: fest.append((tuple(L), tuple(M))); belegt.add(tuple(M))
-        else: s.melde(f"{nm[tuple(M)]} lehnt ein Stimmteilungsabkommen mit {nm[tuple(L)]} ab")
+        absage = None
+        while True:   # 85 nach einem Nein folgt sofort das nächste Angebot an jemand anderen
+            a, par = SP.frage_jetzt(p, "stimmteilung", "Stimmteilung", {"liste": nm[tuple(L)], "partner": [{"liste": n, "farbe": f, "grund": gruende[n]} for n, f in farben.items()], "absage": absage}, ["abschliessen", "keins"])
+            if a == "keins": belegt.add(tuple(L)); break
+            M = next(M for M in opt if nm[tuple(M)] == par["liste"]); ja = farben[par["liste"]] == "gruen"
+            ms = [x for x in M if SP.ist(x)]
+            if ms: ja = SP.frage_jetzt(max(ms, key=lambda x: V[x]), "stimmteilung_angebot", "Stimmteilung", {"von": nm[tuple(L)]}, ["annehmen", "ablehnen"])[0] == "annehmen"
+            if ja:
+                fest.append((tuple(L), tuple(M))); belegt.add(tuple(L)); belegt.add(tuple(M))
+                s.melde(f"Stimmteilungsabkommen: {nm[tuple(L)]} und {nm[tuple(M)]}"); break
+            s.melde(f"{nm[tuple(M)]} lehnt ein Stimmteilungsabkommen mit {nm[tuple(L)]} ab")
+            absage = par["liste"]; farben[absage] = "rot"; gruende[absage] = "abgelehnt"
     return fest + B.stimmteilung([ps for ps in listen if tuple(ps) not in belegt])
 def _p_stimm(s, fr, a, par):
     if a == "abschliessen" and next((x["farbe"] for x in fr["daten"]["partner"] if x["liste"] == par.get("liste")), None) in (None, "rot", "orange"): return "partner_will_nicht"
