@@ -160,15 +160,16 @@ class Mensch:
             geber = leiter if art in ("spitze", "rot_mp", "rot_spitze") else p
             if geber not in L or geber == empf: continue
             g, _ = zugestaendnis(neu, empf, geber, art, fr, n); plus[empf] += g; gibt.append((art, geber, n))
-        werte = []; knapp = False
+        werte = []; knapp = False; self.warum = None   # 78 wer nein sagt und warum
         for x in M:
             if SP.ist(x):
                 a, _ = SP.frage_jetzt(x, "liste_angebot", "Listen", {"von": p, "liste": neu, "form": FORMEN[0 if fr else 1], "zugestaendnisse": [[a_, n_] for a_, _, n_ in gibt] if x == empf else [], "runde": runde + 1}, ["annehmen", "ablehnen"])
                 if a == "ablehnen": return "abgelehnt", 0.0
                 werte.append(1e5); continue
             v = B.summe(x, neu, fr, None) + plus[x] + hv(p, x); werte.append(v)
-            if v < -15 or not B.inhalt_ok(x, M, L) or not B._au(x, neu, L, M): return "abgelehnt", 0.0
-            if v < _ja_grenze(x): knapp = True
+            warum = "inhalt" if not B.inhalt_ok(x, M, L) else "wert" if v < -15 else "kein_gewinn" if not B._au(x, neu, L, M) else None
+            if warum: self.warum = [x, warum]; return "abgelehnt", 0.0
+            if v < _ja_grenze(x): knapp = True; self.warum = [x, "wert"]
         if knapp: return "verlangt_mehr", 0.0
         for art, geber, n in gibt: self._buchen(neu, empf, geber, art, n)
         return "angenommen", min(werte)
@@ -222,7 +223,7 @@ class Zug:
         erg, wert = m._antwort(p, L, M, neu, fr, par, self.hv, self.runde)
         self.nach = par["ziel"] if erg == "verlangt_mehr" and not self.gebote else None; self.gebote += 1
         konk = [x for x in self.an_mich if x[1] is M and x[0] is not L]
-        m.stand[p] = {"partner": M, "ergebnis": erg, "konkurrenz": bool(konk)}
+        m.stand[p] = {"partner": M, "ergebnis": erg, "konkurrenz": bool(konk), "warum": m.warum}
         if erg != "angenommen": return
         self.versucht.add(tuple(sorted(neu))); self.ange = []
         if self.erst: m.kette.setdefault(self.erst, []).append((M, fr, p))
