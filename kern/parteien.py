@@ -518,6 +518,11 @@ def haltung_aendern(s):
             mehr = sum(wz[m] * hm[m] for m in ziel)
             neu = 0 if abs(mehr) < 1e-9 else (1 if mehr > 0 else -1)
             if neu == h: continue
+            # 89 (1.1.2) keine Partei schwenkt gegen ihre Grundrichtung um, gemessen an der Position zu Spielbeginn
+            e0 = next(iter(A.G[g]["achsen"].items()), None)
+            if neu and e0 and not e0[1]["betrag"]:
+                gp = s.__dict__.setdefault("grund_pos", {}).setdefault(p, dict(A.POS[p])); a_, x_ = e0; i_ = max(0, min(len(x_["opts"]) - 1, x_["start"] + neu))
+                if abs(x_["opts"][i_][1] - gp[a_]) > abs(x_["opts"][x_["start"]][1] - gp[a_]): continue
             gewinn = 20 * sum(wz[m] * TH.gewicht_milieu(m, g) / 0.1 * hm[m] * (neu - h) / 2 for m in ziel)
             if gewinn <= 0: continue
             kosten = 0.0; ax = next(iter(A.G[g]["achsen"]), None)
