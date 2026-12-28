@@ -1,5 +1,6 @@
 """Lage im Land (Zustandsdaten 2015, Wirkungen je Gesetz, Zwischenfälle, Proteste). Konzept v324.
 Stand Stufe 4a. Alle Zahlen aus dem Doc, Übergänge sind mit (Ü) markiert und stehen in der Befundliste."""
+import random
 import math, datetime, os
 from . import waehler as W
 from .regierung import _V
@@ -496,6 +497,9 @@ def _wichtig(s, a, w):
     except AttributeError: pass
 
 def _anschlag_aerger(s, staerke, ort, rakete=False, welle=False):
+    if not rakete:   # 29 Tote nur für die Anzeige, mit eigenem Zufall, der Ablauf des Spiels bleibt gleich
+        r = random.Random(f"{s.datum}|{ort}|{s.monatsbilanz.get('anschlaege', 0)}")
+        s.monatsbilanz["tote"] = s.monatsbilanz.get("tote", 0) + r.randint(0, max(1, round((staerke - 8) / 4)))
     _wichtig(s, "S", 0.004 * staerke)   # v337 (Lücke 6) Anschlag oder Rakete, Stärke 100 hebt Sicherheit um 0,4 (S)
     return _anlass(s, staerke, ort, rakete, welle)
 

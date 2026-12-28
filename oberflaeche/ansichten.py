@@ -435,7 +435,7 @@ def profil(b, p):
     bel = ((b.partie.optionen or {}).get("mitschrift") or {}).get("bel", {}).get(n)
     k = person_kurz(b, n)
     k["rabbiner"] = bool(q.get("rabbiner"))
-    return {"person": k, "vorsitz": bool(q.get("chef")), "status": q["status"], "gesperrt": gesperrt_wochen(s, q), "lauf": [{"datum": d, "text": t} for d, t in ls][-14:], "verlauf": bel, "eigen": q.get("partei") == b.ich and bool(b.ich)}
+    return {"person": k, "pos": {a: round(v) for a, v in q["pos"].items()} if q.get("pos") else None, "vorsitz": bool(q.get("chef")), "status": q["status"], "gesperrt": gesperrt_wochen(s, q), "lauf": [{"datum": d, "text": t} for d, t in ls][-14:], "verlauf": bel, "eigen": q.get("partei") == b.ich and bool(b.ich)}
 
 def aussicht_beitritt(b, q):
     """Farbe wie im Konzept. grün beste Wahl für ihn, gelb er käme, ginge aber lieber woandershin, rot er kommt nicht"""

@@ -81,10 +81,12 @@ def rote_linien(b, g):
     out = []
     for f in b.koal:
         if f == b.f: continue
+        richtungen = []
         for d in (1, -1):
             try:
-                if GZ.farbe(f, g, d, getattr(b.s, "erledigt", {}), st_partner(b, f))[0] == "schwarz" and A.ki_eigen(V.HAUPT[f], g): out.append(f); break
+                if GZ.farbe(f, g, d, getattr(b.s, "erledigt", {}), st_partner(b, f))[0] == "schwarz" and A.ki_eigen(V.HAUPT[f], g): richtungen.append(d)
             except Exception: pass
+        if richtungen: out.append([f, richtungen])
     return out
 def gesetz_zeile(b, g, par, themen, prio, vorgemerkt):
     ki = [[m, B.art(g) == "auswahl" and None or A.KI_MIL[g][1] > 0] for m in A.KI_MIL[g][0]] if g in A.KI_MIL else []
@@ -102,6 +104,23 @@ def runden(b):
     for i in range(3):
         f = max(b.koal, key=lambda f: sz[f] / (r.get(f, 0) + 1)); r[f] = r.get(f, 0) + 1; out.append({"fraktion": f, "datum": iso(d), "woche": d.isocalendar()[1]}); d += datetime.timedelta(weeks=8)
     return out
+def dran_woche(b):
+    """10 Die Woche, in der die eigene Fraktion wieder mit einem Gesetz an der Reihe ist"""
+    s = b.s
+    if b.uebergang or not b.koal or b.f not in b.koal or not getattr(s, "naechste_runde", None): return None
+    r = dict(s.runden); sz = KO.sitze_f(s); d = s.naechste_runde
+    for i in range(60):
+        f = max(b.koal, key=lambda f: sz[f] / (r.get(f, 0) + 1))
+        if f == b.f: return d.isocalendar()[1]
+        r[f] = r.get(f, 0) + 1; d += datetime.timedelta(weeks=8)
+
+def vorgemerkt_zeile(b, vm):
+    """9 Welches Gesetz vorgemerkt ist, in welche Richtung, und wessen rote Linie es trifft"""
+    if not vm or not vm.get("gesetz"): return {"passen": True} if vm and vm.get("passen") else None
+    g, d = vm["gesetz"], vm.get("richtung") or 0; opt = B.optionen(g, b.spr); i = B.stand(b.s, g, b.spr).get("i")
+    return {"gesetz": g, "d": d, "ziel": opt[i + d] if B.art(g) != "betrag" and i is not None and 0 <= i + d < len(opt) else None,
+            "warnung": [f for f, r in rote_linien(b, g) if d in r]}
+
 @sicht("Politik", "PolitikOpp")
 def politik(b, p):
     s = b.s; reg = b.f in b.koal and not b.uebergang if b.f else b.zuschauer
@@ -109,7 +128,7 @@ def politik(b, p):
     par = p.get("partei") or b.ich or V.HAUPT.get(b.kopf); r = p.get("ressort", RESSORTS[0]); th = {t[0] for t in getattr(s, "themen", [])}; pr = A.prioritaeten(par) if par in A.POS else []
     vm = (getattr(s, "vorgemerkt", None) or {}).get(b.ich) if isinstance(getattr(s, "vorgemerkt", None), dict) else None; t = s.termine.get("knesset")
     pause = bool(t and s.datum >= t - datetime.timedelta(weeks=PO.STICHTAG_WOCHEN))
-    return {"partei": par, "eigen": par == b.ich, "ressort": r, "ressorts": RESSORTS, "wahl": parteien_aktiv(s), "kern": [a for a in "WRSFN" if A.w(par, a) == 3], "prio": pr, "rot": [g for g in A.G if A.ki_eigen(par, g)][:4], "runden": runden(b), "opposition": not reg, "pause": pause,
+    return {"partei": par, "eigen": par == b.ich, "ressort": r, "ressorts": RESSORTS, "wahl": parteien_aktiv(s), "kern": [a for a in "WRSFN" if A.w(par, a) == 3], "prio": pr, "rot": [g for g in A.G if A.ki_eigen(par, g)][:4], "runden": runden(b), "dran": dran_woche(b) if par == b.ich else None, "vormerk": vorgemerkt_zeile(b, vm) if par == b.ich else None, "opposition": not reg, "pause": pause,
             "laufend": [{"fraktion": x[0], "gesetz": x[1], "datum": iso(x[3])} for x in (getattr(s, "laufend", None), getattr(s, "laufend_not", None)) if x and x[0] != -1 and len(x) > 3], "zeilen": [gesetz_zeile(b, g, par, th, pr, vm) for g in A.G if A.G[g]["ressort"] == r], "zustaendig": minister(b, r)["partei"], "halter_ich": b.halter.get(r) == b.f and bool(b.f)}
 
 HF = {"grün": ("gruen", "dafür"), "orange": ("orange", "dafür, wird unzufriedener"), "rot": ("rot", "dagegen"), "schwarz": ("schwarz", "dagegen, droht mit Austritt")}

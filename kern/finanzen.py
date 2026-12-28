@@ -18,7 +18,7 @@ MITGLIEDER0 = {"Likud": 100000, "Awoda": 49000, "Jüdisches Heim": 25000, "Meret
 # 440 der Unterhalt liegt an der Schwelle bei etwa 80 statt 60 % der laufenden Einnahmen. Was in vier Jahren übrig bleibt, reicht so ungefähr
 # für das, was eine Wahl über das Wahlkampfgeld hinaus kostet. Vorher sammelten die Parteien bei seltenen Wahlen Hunderte Millionen an
 ZENTRALE = [(50000, 1000, 0), (150000, 61000, 0.3e6), (275000, 101000, 0.6e6), (500000, 172000, 1.2e6), (1e6, 329000, 2.5e6), (math.inf, 573000, 5e6)]
-BUERO = {0: (0, 0, 0.0), 1: (20000, 120, 0.625), 2: (60000, 360, 1.25), 3: (180000, 1080, 2.5)}   # Bau, Unterhalt, je 100.000 Anhänger
+BUERO = {0: (0, 0, 0.0), 1: (40000, 240, 3.125), 2: (120000, 720, 6.25), 3: (360000, 2160, 12.5)}   # Bau, Unterhalt, je 100.000 Anhänger. 74 Wirkung fünffach, Preis doppelt
 BUERO_AB = {1: 150000, 2: 300000, 3: 450000}
 CENTER = {0: (0, 0, 0.0), 1: (3e6, 25000, 0.2), 2: (8e6, 60000, 0.3)}
 CENTER_AB = {1: 50e6, 2: 100e6}
