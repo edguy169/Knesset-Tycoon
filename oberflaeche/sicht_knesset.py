@@ -235,7 +235,7 @@ def gesetz(b, p):
         if q == b.f: continue
         cc, v = GZ.farbe(q, g, d, erl, st_partner(b, q)); gewollt = A.haltung(V.HAUPT[q], g) == d
         zf.append([q, c(*{"grün": ("gruen", "steigt" if gewollt and b.f == q else "bleibt gleich"), "orange": ("orange", "sinkt"), "rot": ("rot", "sinkt stark"), "schwarz": ("schwarz", "tritt aus")}[cc])])
-    return {**aus, "ki": ki, "achse": a0, "kern": kern, "lagen": ll, "partner": zf, "ausland": ausland(b, g, d), "fraktionen": hz, "ressorts": blockade(b, g, d) if not b.uebergang else [], "preis": UM.PREIS[1000] * s.preis, "mehrheit": KO.mehrheit_noetig(g, d) or (61 if g in A.GRUND61 else 0)}
+    return {**aus, "vormerken": bool(p.get("vor") and b.ich), "ki": ki, "achse": a0, "kern": kern, "lagen": ll, "partner": zf, "ausland": ausland(b, g, d), "fraktionen": hz, "ressorts": blockade(b, g, d) if not b.uebergang else [], "preis": UM.PREIS[1000] * s.preis, "mehrheit": KO.mehrheit_noetig(g, d) or (61 if g in A.GRUND61 else 0)}
 @sicht("Abstimmung")
 def abstimmung(b, p):
     g, d, aus = gesetz_kopf(b, p); e = b.f if b.f in b.koal else b.halter.get(A.G[g]["ressort"]) or b.kopf; hz, ja, nein = schaetzung(b, g, d, e); bl = blockade(b, g, d) if not b.uebergang else []

@@ -77,6 +77,9 @@ def _vizeamt(s, fr, a, par):
         if p.get("amt") == amt and p.get("heimat") == ort: p["amt"] = None
     neu["amt"] = amt
 
+@folge_von("gesetzinfo")
+def _gesetzinfo(s, fr, a, par): pass
+
 @folge_von("grossspende")
 def _spende(s, fr, a, par):
     from .. import personen

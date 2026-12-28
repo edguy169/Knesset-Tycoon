@@ -228,6 +228,7 @@ def _runde_spieler(s, f, partei, koal):
             if grund is None:
                 vorlage_einbringen(s, f, g, d, info["abzug"]); s.laufend = (f, g, d, s.datum + datetime.timedelta(weeks=4))
                 _schwarz_eingebracht(s, f, g, d); s.melde(f"{partei if partei != _V.HAUPT[f] else f} bringt {g} ein"); _vorlage_melden(s)
+                SP.frage_spaeter(s, partei, "gesetzinfo", "Politik", {"gesetz": g, "richtung": d, "tag": s.laufend[3]}, ["ok"], standard="ok", wochen=1, schluessel=f"e {g}")   # 13
                 if getattr(s, "vorgemerkt", None): s.vorgemerkt.pop(partei, None)
                 return True
         a, par = SP.frage_jetzt(partei, "runde", "Politik", {"vorgemerkt": {"gesetz": g, "richtung": d} if g else None, "hindernis": grund}, ["einbringen", "passen"])
@@ -612,6 +613,8 @@ def abstimmen(s):
                 if ja + n_q > nein - n_q and ja + n_q >= max(61, mehrheit_noetig(g, d)): _VH.blockade(s, q, g, d, _ja_f, "Abstimmung")
     enth = max(0, round(sum(sz.values()) - ja - nein))   # zählt nicht mit, steht aber da (Entscheidung vom 26. Dezember 2026)
     s.melde(f"{g} {'angenommen' if durch else 'abgelehnt'} ({round(ja)} dafür, {round(nein)} dagegen, Enthaltungen {enth})")
+    if SP.MENSCHEN and SP.fuehrt(f):   # 13 wer das Gesetz eingebracht hat, sieht das Ergebnis in einem Fenster
+        SP.frage_spaeter(s, SP.fuehrt(f), "gesetzinfo", "Politik", {"gesetz": g, "richtung": d, "durch": durch, "ja": round(ja), "nein": round(nein), "enth": enth}, ["ok"], standard="ok", wochen=2, schluessel=f"a {g}")
     kg = s.regierung.get("kgesetz")
     if ist_kg and kg:
         if durch: s.regierung["kgesetz"] = None
