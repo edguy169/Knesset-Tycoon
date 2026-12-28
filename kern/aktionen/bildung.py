@@ -127,7 +127,7 @@ class Mensch:
 
     # ---- Partner und Tolerierer ----
     def antwort(self, f, kopf, P, T, halter, gesetz, anzahl, runde, nr):
-        aus = "ja"; vor = self.m.setdefault("bescheid", {})
+        aus = "ja"; vor = self.m.setdefault("bescheid", {}); self.dagegen = getattr(self, "dagegen", {}); self.dagegen[f] = []
         if runde == 0:
             vor.pop(f, None); letzte = V.VERSUCHE[-1] if V.VERSUCHE else None
             if letzte and f in letzte[1] and letzte[2] != "ok": vor[f] = "geplatzt"; vor["_" + f] = sorted(q for q, a_ in letzte[3].items() if a_ == "nein" and q != f)
@@ -137,7 +137,8 @@ class Mensch:
         for p in SP.in_fraktion(f):
             a, par = SP.frage_jetzt(p, "angebot", "Koalition", {"kopf": kopf, "koalition": P, "tolerierer": T, "ressorts": [r for r, h in halter.items() if h == f], "gesetz": gesetz,
                                     "rotation": halter.get("_rot"), "verteilung": {r: h for r, h in halter.items() if r != "_rot"}, "runde": runde + 1, "versuch": nr,
-                                    "aerger": aerger_farbe(f, P, T), "bescheid": vor.get(f), "schuld": vor.get("_" + f) or [] if vor.get(f) == "geplatzt" else [], "gesperrt": gesperrt(kopf, f)}, ["annehmen", "ablehnen"] + (["gegenangebot"] if runde < 2 else []))
+                                    "aerger": aerger_farbe(f, P, T), "bruch": p != V.HAUPT.get(f), "bescheid": vor.get(f), "schuld": vor.get("_" + f) or [] if vor.get(f) == "geplatzt" else [], "gesperrt": gesperrt(kopf, f)}, ["annehmen", "ablehnen"] + (["gegenangebot"] if runde < 2 else []))
+            if a == "ablehnen" and p != V.HAUPT.get(f): self.dagegen[f].append(p); continue   # 49 er bricht aus der Fraktion, die anderen bleiben
             if a == "ablehnen": return "nein"
             if a == "gegenangebot": aus = "gegen"; self.m["forderung"][f] = dict(par)
         return aus

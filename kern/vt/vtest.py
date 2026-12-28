@@ -1073,6 +1073,7 @@ def _alt_wert(kopf, c):
 # Zugeständnisse aus Koalitionsgesetz und Ressort. Der Verhandler zahlt, solange er und die übrigen dabei bleiben. Zahlt er nicht, kündigt
 # sie die Fraktion und geht in die Opposition. Reicht es ohne sie nicht für 61 Sitze, scheitert der Versuch an ihr
 MITGLIED_PREIS = "mitglied_preis" not in (_os.environ.get("KT_AUS") or "").split(",")
+TRENN = 10.0   # 49 der Verlust der Fraktion zählt als Nachteil, so viel unter der Grenze nimmt eine Partei hin, statt zu gehen
 def mitglied_sitze(p): return int(round(MITGLIED_SITZE.get(p) or 0))   # so viele nimmt sie mit, wie in listenereignis.fraktion_verlassen
 def _mitglieder(f):
     """Die übrigen Parteien der Fraktion mit Sitzen, ohne die an der Spitze und ohne Spieler (die fragt aktionen/bildung selbst)."""
@@ -1109,10 +1110,15 @@ def mitglieder_klaeren(kopf, P, T, benannt, anzahl, gesetz, halter, bleibt, zahl
     if not MITGLIED_PREIS: return ang, bez, weg, None
     ges = sum(SITZE[x] for x in P)
     for f in P[1:]:
+        for p in (getattr(MENSCH[0], "dagegen", {}).get(f) or []) if MENSCH[0] else []:   # 49 ein Spieler sagt als Partner in der Fraktion Nein
+            n = mitglied_sitze(p)
+            if T or ges - n < 61: return ang, bez, weg, (f, p)
+            ges -= n; weg.append((f, p))
         for p in _mitglieder(f):
             if _mitglied_wert(f, p, kopf, P, T, ang[3], ang[2]) >= -15: continue
             z = mitglied_preis(kopf, P, T, f, p, *ang, bleibt) if zahlt else None
             if z and all(_mitglied_wert(f2, p2, kopf, P, T, z[0][3], z[0][2]) >= -15 for f2, p2, _ in bez): ang = z[0]; bez.append((f, p, z[1])); continue
+            if _mitglied_wert(f, p, kopf, P, T, ang[3], ang[2]) >= -15 - TRENN: continue   # 49 sie gibt nach, die Fraktion ist ihr mehr wert
             n = mitglied_sitze(p)
             if T or ges - n < 61: return ang, bez, weg, (f, p)
             ges -= n; weg.append((f, p))

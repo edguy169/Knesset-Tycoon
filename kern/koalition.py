@@ -31,6 +31,7 @@ def stufe(z, typ):
 
 def start(s, r):
     """Startwert 60 plus halbe Summe aus der Sondierung, gekappt auf 40 bis 90."""
+    beilegen(s, r["combo"])   # 64
     s.zufrieden = {}; s.runden = {f: 0 for f in r["combo"]}; s.runden_innen = {}; s.erledigt = getattr(s, "erledigt", {})
     m = (r.get("marks") or {}).get(r["combo"], {})
     s.regierung["tolerierer"] = tuple(r.get("tolerierer") or ())
@@ -340,7 +341,6 @@ def einbringen(s):
             if d == 0: s.regierung["kgesetz"] = None   # schon erledigt
             else:
                 s.laufend = (kg["fuer"], kg["gesetz"], d, s.datum + datetime.timedelta(weeks=4), "kg"); _schwarz_eingebracht(s, kg["fuer"], kg["gesetz"], d)
-                if kg["fuer"] in s.runden: s.runden[kg["fuer"]] += 1   # v338 (Lücke 101) Koalitionsgesetze zählen beim Proporz mit
                 s.melde(f"{kg['fuer']} bringt das Koalitionsgesetz {kg['gesetz']} ein"); _vorlage_melden(s); return
     anreiz = getattr(s, "anreiz", {}) or {}
     for _ in range(len(koal)):
@@ -355,7 +355,7 @@ def einbringen(s):
         # v334: ein Gesetz unter Druck höchstens einmal im Jahr, Erhöhungen von Budgets nur, wenn sie bezahlt sind (Defizit unter 3 %) (S)
         zuletzt = getattr(s, "druck_zuletzt", {})
         druck = [(g, d) for g, d in druck if not (g in zuletzt and s.datum < zuletzt[g])
-                 and LD.bezahlt(s, g, d)]
+                 and LD.bezahlt(s, g, d) and not (g == "Wohnungsbau" and d > 0 and LD.bau_unterwegs(s))]
         # Gewinn gegen Kosten (Doc Druck durch schlechte Kennzahlen, Zeilen Parteien und Regierung). Unter Druck einer Kennzahl oder
         # aus Washington bringt eine Partei ein Gesetz nur ein, wenn der Druck (6 mal Druck) die Kosten bei den eigenen Gruppen
         # deckt (Kernachse 3, bei Kompromisslosen doppelt). Rücknahme für Protestierende und Pflicht beim Defizit bleiben ohne Prüfung
@@ -1040,12 +1040,32 @@ def eintritt_mitglieder(s, c, neu, halter, gesetz, pool, boden, hv, fragen=None)
             if preis and fragen: preis = fragen(p, f, {"ressorts": [w for a, w in art if a == "ressort"], **{"gesetz": w for a, w in art if a == "gesetz"}}, reicht, n)
             if preis:
                 verl |= {halter[r] for a, r in art if a == "ressort" and halter.get(r) in koal[1:]}; halter, gesetz = h, g; bez.append((f, p, art)); continue
+            if wert(f, p, halter, gesetz) >= -15 - V.TRENN: continue   # 49
             if not reicht: return halter, gesetz, verl, bez, weg, p
             ges -= n; weg.append((f, p))
     return halter, gesetz, verl, bez, weg, None
+def ressorts_merken(s, bez):
+    """49. Ein ausgehandeltes Ressort geht an die Partei, die es verlangt hat."""
+    for _, p, art in bez:
+        for a, w in art:
+            if a == "ressort": s.regierung.setdefault("ressort_partei", {})[w] = p
+
+def allein_bereit(s, f, kopf, c, halter, gesetz, ja):
+    """49. Lehnt die Fraktion ab, will eine Partei darin die Koalition aber so sehr, dass sie den Verlust der Fraktion hinnimmt, verlässt sie
+    die Fraktion und verhandelt selbst. Nur wenn die Regierung mit ihr eine Mehrheit hat."""
+    from . import listenereignis as LE
+    sz = sitze_f(s); ks = sum(sz.get(x, 0) for x in s.regierung["koalition"])
+    for p, x in _mitgl_summen(_V, f, kopf, c, halter, gesetz):
+        L = next((L for L, g in LE.FRAKTION_DER_LISTE.items() if g == f and s.sitze.get(L)), None)
+        sp = getattr(s, "sitze_parteien", None) or {}
+        if SP.ist(p) or not L or x < ja + _V.TRENN or ks + _V.mitglied_sitze(p) < 61: continue
+        if LE.fraktion_verlassen(s, p, L, f, sp, will=True): return True
+    return False
+
 def eintritt_folgen(s, bez, weg):
     """Meldungen und Kündigungen dazu, dieselben wie nach der Regierungsbildung."""
     from . import listenereignis as LE
+    ressorts_merken(s, bez)
     for f, p, art in bez:
         s.melde(f"{p} lässt sich den Eintritt in die Regierung bezahlen, " + " und ".join(("Gesetz " if a == "gesetz" else "Ressort ") + w for a, w in art)); s.__dict__.setdefault("preis_log", []).append((s.datum.isoformat(), f, p, [list(x) for x in art]))
     for f, p in weg:
@@ -1060,6 +1080,14 @@ def nv_verdeckt(s, kopf):
         if k3 not in fest: fest[k3] = 0.5 * (s.zufall.uniform(-10, 10) + s.zufall.uniform(-10, 10)); V.VERDECKT_NEU[k3] = fest[k3]
         return fest[k3]
     return hv
+
+def beilegen(s, c):
+    """64. Wer wieder gemeinsam regiert, hat den Bruch beigelegt. Der Groll der Chefs untereinander fällt unter die Sperre."""
+    from . import politiker as PO
+    chefs = [x for x in (PO.chef(s, _V.HAUPT.get(f)) for f in c) if x]
+    for a in chefs:
+        for b in chefs:
+            if a is not b and a["groll_person"].get(b["name"], 0.0) > 20: a["groll_person"][b["name"]] = 20.0
 
 def nv_vollziehen(s, c, neu, halter, gesetz, sums, verl, erweitern):
     """Die Nachverhandlung oder Erweiterung ist gelungen, für Computer und Spieler dieselben Folgen."""
@@ -1083,6 +1111,8 @@ def nv_vollziehen(s, c, neu, halter, gesetz, sums, verl, erweitern):
         if s.regierung.get("kgesetz"): s.regierung.setdefault("kgesetz_warten", []).append(neu_kg)   # ein weiteres, nicht statt
         else: s.regierung["kgesetz"] = neu_kg
     s.melde(("Erweiterung, Regierung " if erweitern else "Nachverhandlung, Regierung ") + "+".join(c))
+    _freie_an_groesste(s, sitze_f(s), [r for r in GZ.A.RESSORTS if (s.regierung["ressorts"] or {}).get(r) is None])   # 45 keine leeren Ressorts
+    beilegen(s, c)   # 64
     s.__dict__.setdefault("ressort_log", []).append((s.datum.isoformat(), "Erweiterung" if erweitern else "Nachverhandlung", tuple(c), tuple(neu), {r: h for r, h in halter.items()}))   # nur Messung
     from . import politiker; politiker.aemter(s)
     if getattr(s, "chroniken", None) is not None: s.chroniken["Regierungen"].append((s.datum.isoformat(), kopf, tuple(c)))
@@ -1275,6 +1305,7 @@ def nachverhandlung(s, erweitern=False, ohne=None):
                 except Exception: _jetzt = 0.0
             if V.summe(kopf, kopf, c, halter, gesetz)[0] - _jetzt + _erw_w >= 0 and V.summe(f, kopf, c, halter, gesetz)[0] + hv(f) >= ja: continue
         ok = False
+        if NV_MITGLIEDER: allein_bereit(s, f, kopf, c, halter, gesetz, ja)   # 49
     bez_m = weg_m = ()
     if ok and NV_MITGLIEDER and V.MITGLIED_PREIS:   # 488
         def _boden(h, g):

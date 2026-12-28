@@ -315,6 +315,12 @@ def grossspenden(s, rnd):
                 s.spenden.remove((p, j)); s.melde(f"Staatskontrolleur findet eine Großspende bei {p}")
                 if p in s.fin: s.fin[p]["konto"] -= 0.15 * 0.72 * s.fin_einheit * (FI.partei_sitze(s).get(p, 0) + 1)
                 ch = chef(s, p)
+                # 109 der Fund schadet sichtbar, dem Chef, bei den eigenen Gruppen und bei den Partnern, für Spieler und Computer gleich
+                from . import land as LD
+                if ch: _bel(ch, -10); lauf(s, ch, "unerlaubte Großspende aufgedeckt")
+                from .modell import ZIELMILIEUS
+                for m in ZIELMILIEUS.get(p, []): LD.aerger(s, m, 5, _gegen(p))
+                _partner_zufriedenheit(s, p, -5)
                 if ch and rnd.random() < .3 and not any(v[0] == ch["name"] for v in s.verfahren): ermittlung(s, ch, rnd)
             elif j < s.datum.year - 1: s.spenden.remove((p, j))
 

@@ -176,8 +176,9 @@ def aemter(s, neu=False):
     sz = {FRAKTION_DER_LISTE[L]: n for L, n in s.sitze.items() if L in FRAKTION_DER_LISTE}
     ges = sum(sz.get(f, 0) for f in koal) or 1
     for f in koal:
-        ps = [p for p in aktive(s) if p["fraktion"] == f]
         mitgl = _V.MITGLIEDER.get(f, [_V.HAUPT[f]])
+        ps = [p for p in aktive(s) if p["fraktion"] == f or p["partei"] in mitgl]   # 49 die Leute aller Parteien der Fraktion
+        _sp = getattr(s, "sitze_parteien", None) or {}; teile = [q for q in mitgl if _sp.get(q)]; mehrere = len(teile) > 1
         ch = chef(s, mitgl[0])
         ress = sorted([r for r, h in halter.items() if h == f], key=lambda r: _V.RANG[f].index(r) if r in _V.RANG[f] else 99)
         rot_ = getattr(s, "rotation", None)
@@ -198,7 +199,8 @@ def aemter(s, neu=False):
                        and not (p.get("sperre_bis") and s.datum.isoformat() < p["sperre_bis"])], key=lambda p: -pw(p))   # v337 (I) Sperre
         # v338 (Lücke 62) Vergabe nach Führungsstil, Gefolgsleute zuerst zieht die eigene Gruppe nach vorn, hart schiebt Rivalen ans Ende
         mensch_ = SP.fuehrt(f)   # der Spieler wählt seine Minister selbst, der Typ seines Chefs entscheidet nichts
-        if mensch_: rang = minister_wahl(s, mensch_, f, ress, rang, _vorher)
+        if mehrere: pass   # 49 je Partei weiter unten
+        elif mensch_: rang = minister_wahl(s, mensch_, f, ress, rang, _vorher)
         elif ch and ch["typ"] in ("Karrierist", "Volkstribun"):
             rang.sort(key=lambda p: (0 if (p["milieu"], p["anteil"]) == (ch["milieu"], ch["anteil"]) else 1))
         elif ch and ch["typ"] == "Egoist":
@@ -241,6 +243,7 @@ def aemter(s, neu=False):
         while len(rang) < len(ress):
             q = bedarf(s, _V.HAUPT[f], regierung=True)   # v338 (Lücke 247) ohne Mindestbekanntheit
             q["name"] = f"Bedarf {_V.HAUPT[f]} {s.datum.isoformat()} {len(rang)}"; rang.append(q)
+        if mehrere and ress: rang = posten_je_partei(s, f, teile, ress, rang, _sp, _vorher)
         zus = {z["person"] for z in getattr(s, "zusagen", []) if z.get("art") in ("Amt", "Ministeramt") and z.get("partner") == _V.HAUPT.get(f)}
         # 262 (Berichtigung, Widerspruch zwischen Doc und Code, Doc Übergangen, Zeilen Rang, Anspruch, Vergabe, Groll). Der Anspruch
         # folgt dem Rang nach Politikerwert, der Führungsstil ändert nur die Vergabe. Wen ein harter Chef als Rivalen ans Ende schiebt,
@@ -281,6 +284,25 @@ def aemter(s, neu=False):
     if opp:
         f = max(opp, key=lambda x: sz[x]); ch = chef(s, _V.MITGLIEDER.get(f, [_V.HAUPT[f]])[0])
         if ch and ch["amt"] is None: ch["amt"] = "Oppositionsführer"
+
+def posten_je_partei(s, f, teile, ress, rang, sitze, vorher):
+    """49. In einer gemeinsamen Fraktion gehen die Ressorts nach Stärke an die Parteien (D'Hondt), eine ausgehandelte Forderung an die
+    Partei, die sie gestellt hat. Jede Spielerpartei wählt ihre Leute selbst."""
+    halter = s.regierung.get("ressorts") or {}; fest = s.regierung.get("ressort_partei") or {}
+    hat = {q: sum(1 for p in s.politiker if p.get("status") == "aktiv" and p.get("partei") == q and p.get("amt") and (halter.get(p["amt"]) == f or p["amt"] == "Ministerpräsident")) for q in teile}
+    an = {}
+    for r in ress:
+        q = fest.get(r) if fest.get(r) in teile else max(teile, key=lambda x: sitze.get(x, 0) / (hat[x] + 1))
+        an[r] = q; hat[q] += 1
+    wahl = {}; vergeben = []
+    for q in teile:
+        rq = [r for r in ress if an[r] == q]; leute = [p for p in rang if p.get("partei") == q]
+        if not rq: continue
+        if SP.ist(q) and leute: leute = minister_wahl(s, q, f, rq, leute, vorher)
+        for r, p in zip(rq, leute): wahl[r] = p; vergeben.append(p)
+    rest = [p for p in rang if not any(p is x for x in vergeben)]
+    vorne = [wahl[r] if r in wahl else (rest.pop(0) if rest else None) for r in ress]
+    return [p for p in vorne if p is not None] + rest
 
 def minister_wahl(s, partei, f, ress, rang, vorher):
     """Der Spieler besetzt die neuen Ressorts seiner Partei (Doc Verteilung der übrigen Ressorts, Zeile Minister). Wer sein Ressort schon
@@ -2178,6 +2200,7 @@ def gegen_alle_anliegen(m, partei):
         if not q: break
     return False
 
+TYP_GRENZE = {"Überzeugter": 25, "Loyalist": 40, "Volkstribun": 40, "Strippenzieher": 60, "Karrierist": 60, "Egoist": 60}   # 71
 def _summe_beitritt(s, p, partei, angebot=0.0, eigen=False):
     """v338 (Lücke 39, Doc Summe beim Beitritt). None heißt, er kommt nicht (Groll ab 30, Milieu −1 oder −2 außer Pragmatische)."""
     if partei not in A.POS or (p["groll_partei"].get(partei, 0) >= 30 and not eigen): return None
@@ -2207,8 +2230,10 @@ def _summe_beitritt(s, p, partei, angebot=0.0, eigen=False):
                     sp_ = W.M.D["spannen"].get(m, {}).get(a)
                     if sp_ and not (sp_[0] <= A.POS[partei][a] <= sp_[1]): return None
                 elif dist_ > GRENZE_POLITIKER[st_][ak]: return None
+                if dist_ > TYP_GRENZE.get(p["typ"], 60) + (0 if st_ == "kern" else 10): return None   # 71 die strengere Grenze gilt
             elif dist_ > _MM.SCHMERZ[st_][ak]: return None
     naehe = max(-20.0, min(20.0, 20 * (1 - d / 50))) * INHALT_TYP.get(p["typ"], 1)
+    if d > 50 and angebot > 0: angebot = 0.0   # 37 in einer völlig unpassenden Partei zählt ein Amtsversprechen nicht
     s_ = naehe + 5 * rel
     # Entscheidung R. Wer gebunden ist und allein in eine Partei mit Sitzen wechselt, bekäme dort bis zur nächsten Wahl kein Amt und
     # dürfte nicht für sie antreten. Er muss dafür seinen Sitz aufgeben, das kostet ihn nach seiner Bekanntheit (S). Der Weg in eine

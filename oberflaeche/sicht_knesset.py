@@ -101,7 +101,10 @@ def runden(b):
     s = b.s
     if b.uebergang or not b.koal or not getattr(s, "naechste_runde", None): return []
     r = dict(s.runden); sz = KO.sitze_f(s); out = []; d = s.naechste_runde
-    for i in range(3):
+    kg = (s.regierung or {}).get("kgesetz")
+    if kg and not getattr(s, "laufend", None):   # 79 zuerst das Koalitionsgesetz, es zählt nicht als eigener Zug (40)
+        out.append({"fraktion": kg["fuer"], "datum": iso(d), "woche": d.isocalendar()[1], "kg": True}); d += datetime.timedelta(weeks=8)
+    for i in range(3 - len(out)):
         f = max(b.koal, key=lambda f: sz[f] / (r.get(f, 0) + 1)); r[f] = r.get(f, 0) + 1; out.append({"fraktion": f, "datum": iso(d), "woche": d.isocalendar()[1]}); d += datetime.timedelta(weeks=8)
     return out
 def dran_woche(b):
@@ -109,6 +112,7 @@ def dran_woche(b):
     s = b.s
     if b.uebergang or not b.koal or b.f not in b.koal or not getattr(s, "naechste_runde", None): return None
     r = dict(s.runden); sz = KO.sitze_f(s); d = s.naechste_runde
+    if (s.regierung or {}).get("kgesetz") and not getattr(s, "laufend", None): d += datetime.timedelta(weeks=8)
     for i in range(60):
         f = max(b.koal, key=lambda f: sz[f] / (r.get(f, 0) + 1))
         if f == b.f: return d.isocalendar()[1]

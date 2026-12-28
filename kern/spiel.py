@@ -526,6 +526,7 @@ def _bildung_rechnen(s, W):
     if r["combo"]:   # 472 Parteien einer gemeinsamen Fraktion, die ihren Preis bekommen haben oder gehen
         for f_, p_, art_ in r.get("bezahlt") or ():
             s.melde(f"{p_} lässt sich den Eintritt in die Regierung bezahlen, " + " und ".join(("Gesetz " if a_ == "gesetz" else "Ressort ") + w_ for a_, w_ in art_)); s.__dict__.setdefault("preis_log", []).append((s.datum.isoformat(), f_, p_, [list(x) for x in art_]))
+        koalition.ressorts_merken(s, r.get("bezahlt") or ())   # 49
         for f_, p_ in r.get("gekuendigt") or ():
             L_ = next((L for L, g in listenereignis.FRAKTION_DER_LISTE.items() if g == f_ and s.sitze.get(L)), None)
             if L_ and listenereignis.fraktion_verlassen(s, p_, L_, f_, s.sitze_parteien, opposition=True): s.__dict__.setdefault("kuendigung_log", []).append((s.datum.isoformat(), f_, p_))

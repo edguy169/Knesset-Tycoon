@@ -1183,6 +1183,11 @@ def regionen_neu(s):
     s.bau_pipeline = []                               # (fertig ab, Anteil am Bestand je Region)
     s.lage = {r: _lage0(r) for r in reg}; s.lage_reize = {r: [] for r in reg}; s.lage_start = dict(s.lage)
 
+def bau_unterwegs(s):
+    """35. Ein höherer Wohnungsbau ist beschlossen, aber noch nicht fertig. Dann erhöht kein Computer weiter."""
+    pl = getattr(s, "bau_pipeline", None)
+    return bool(pl) and "Wohnungsbau" in A.G and 45000 * verhaeltnis(s, "Wohnungsbau") > min(n for _, n in pl) + 1000
+
 def regionen(s):
     if not hasattr(s, "wohnpreis"): regionen_neu(s)
     reg = W.M.D["regionen"]; tot = sum(R["wb"] for R in reg.values())

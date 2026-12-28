@@ -124,8 +124,13 @@ def fehlbetrag(s, p, ps, betrag):
     meins = betrag
     for q, a in anteile_zahler(s, ps).items():
         if q == p: continue
-        f = FI._konto(q, s); meins -= min(betrag * a, max(0.0, f["konto"]) + max(0.0, FI.kreditrahmen(s, q) - f["schuld"]))
-    return max(0.0, meins - max(0.0, FI._konto(p, s)["konto"]))
+        f = FI._konto(q, s); meins -= min(betrag * a, max(0.0, f["konto"]) + f.get("ruecklage", 0.0) + max(0.0, FI.kreditrahmen(s, q) - f["schuld"]))
+    return max(0.0, meins - max(0.0, FI._konto(p, s)["konto"]) - FI._konto(p, s).get("ruecklage", 0.0))
+def _aus_ruecklage(f, x):
+    """2. Erst Konto und Rücklage, dann Kredit."""
+    y = min(f.get("ruecklage", 0.0), max(0.0, x - max(0.0, f["konto"])))
+    if y > 0: f["ruecklage"] -= y; f["konto"] += y
+
 def _bezahlen(s, ps, betrag):
     """v338 (Lücke 85) Die Partner zahlen nach ihrem Anteil an den sicheren Plätzen der Liste, angenähert über ihre Sitze in der
     letzten Umfrage nach Listenschlüssel (Stimmenanteil). Fehlt Geld, Kredit nach den normalen Regeln, den Rest zahlt, wer plant (ps[0])."""
@@ -136,11 +141,13 @@ def _bezahlen(s, ps, betrag):
     t = sum(gew.values()); bezahlt = 0.0; rest = 0.0
     for p in ps:
         f = FI._konto(p, s); x = betrag * gew[p] / t
+        _aus_ruecklage(f, x)
         if f["konto"] < x: FI.kredit(s, p, x - f["konto"])
         y = min(x, max(0.0, f["konto"])); f["konto"] -= y; bezahlt += y; rest += x - y
         f["werbung"].append((s.datum, y))
     if rest > 0 and len(ps) > 1:   # den Rest zahlt, wer plant
         wer = SP.planer(s, ps); f = FI._konto(wer, s)
+        _aus_ruecklage(f, rest)
         if f["konto"] < rest: FI.kredit(s, wer, rest - f["konto"])
         y = min(rest, max(0.0, f["konto"])); f["konto"] -= y; bezahlt += y; f["werbung"].append((s.datum, y))
     return bezahlt
@@ -304,7 +311,7 @@ def faellig(s, p, wahl, ort=None):
     mehr als das Doppelte einer einzelnen geht dadurch nie (Doc Wahlkampf nach Regionen). Reicht das Geld nicht, fällt die Aktion aus."""
     out = []; zahl = {}
     d = liste_von(s, p) if wahl == "knesset" else None; ps = d["ps"] if d else [p]
-    geld = sum(max(0.0, FI._konto(q, s)["konto"]) + max(0.0, FI.kreditrahmen(s, q) - FI._konto(q, s)["schuld"]) for q in ps)
+    geld = sum(max(0.0, FI._konto(q, s)["konto"]) + FI._konto(q, s).get("ruecklage", 0.0) + max(0.0, FI.kreditrahmen(s, q) - FI._konto(q, s)["schuld"]) for q in ps)
     bs = [b for b in getattr(s, "buchungen", []) if b["partei"] == p and b["wahl"] == wahl and (ort is None or b["ziel"] == ort)]
     for b in sorted(bs, key=lambda b: b["ziel"] is not None):   # landesweit zuerst
         if b["art"] == "gross": lauf = [("gross", r, x) for tag, r, x in b["termine"] if tag <= s.datum < tag + __import__("datetime").timedelta(days=7)]

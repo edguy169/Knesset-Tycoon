@@ -154,7 +154,7 @@ class Rat:
                 combo = (kopf,) + c; s = sum(self.S[x] for x in combo)
                 if s * 2 <= self.N: continue
                 if sum(1 for x in c if (s - self.S[x]) * 2 > self.N) > 1: continue
-                if not OHNE_BW60_K and any(self.BW(a, b) < -60 for a in combo for b in combo if a != b): continue   # FAD, Messschalter KT_AN=ohne_bw60
+                if not OHNE_BW60_K and any(bw(p, q) < -60 for a in combo for b in combo if a != b for p in self.M[a] for q in self.M[b]): continue   # 39 jede Partei beider Listen zählt   # FAD, Messschalter KT_AN=ohne_bw60
                 out.append(combo)
         return out
     def angebote(self, combo):
