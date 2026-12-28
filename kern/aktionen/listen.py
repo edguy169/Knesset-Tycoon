@@ -118,7 +118,7 @@ class Mensch:
             if len(eigene) > 1 or p in B.ALLEIN: continue
             for L in [L for L in listen if len(L) > 1 and set(L) & B.BUND.get(p, set())]:
                 neu = tuple(L + [p]); fr = form.get(tuple(sorted(L)), True)
-                if B.konflikt(neu) or any(B.summe(x, neu, fr, None) < 0 or not B.inhalt_ok(x, L, [p]) for x in L if not SP.ist(x)): continue
+                if B.konflikt(neu) or any(B.summe(x, neu, fr, None) < 0 or not B.inhalt_ok(x, L, [p]) or not B._au(x, neu, L, [p]) for x in L if not SP.ist(x)): continue
                 if any(SP.ist(x) and SP.frage_jetzt(x, "liste_erweitern", "Listen", {"liste": L, "neu": neu, "form": FORMEN[0 if fr else 1]}, ["zustimmen", "ablehnen"])[0] == "ablehnen" for x in L): continue
                 if SP.frage_jetzt(p, "liste_mitgehen", "Listen", {"liste": L, "neu": neu, "form": FORMEN[0 if fr else 1], "bruch": LE.trennung_folgen(self.s, p, sorted(B.BUND.get(p, set()) | {p}))}, ["mitgehen", "bleiben"])[0] != "mitgehen": continue
                 listen.remove(L); listen.remove(eigene); form.pop(tuple(sorted(L)), None); listen.append(list(neu)); form[tuple(sorted(neu))] = fr
