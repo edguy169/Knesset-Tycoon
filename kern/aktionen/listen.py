@@ -329,6 +329,20 @@ def _name_folge(s, fr, a, par):
     n = " ".join(str(par.get("name", fr["daten"]["name"]) or "").split()); L = next((L for L in s.listen.values() if fr["partei"] in L), [])
     if n != fr["daten"]["name"] and set(L) == set(fr["daten"]["liste"]): AZ.listenname_setzen(s, L, n)
 
+def _p_fusion(s, fr, a, par):
+    from .. import anzeige as AZ, waehler as W
+    from .gruendung import VERBOTEN, _BELEGT
+    n = " ".join(str(par.get("name", fr["daten"]["name"]) or "").split())
+    if n == fr["daten"]["name"]: return None
+    if not 2 <= len(n) <= 40 or set(n) & set(VERBOTEN): return "name_ungueltig"
+    belegt = AZ.namen_vergeben(s) | {str(x) for x in _BELEGT} | {AZ.partei(x) for x in W.PARTEIEN}
+    return "name_vergeben" if n.lower() in {x.lower() for x in belegt} else None
+PRUEFER["fusionsname"] = _p_fusion
+@folge_von("fusionsname")
+def _fusion_folge(s, fr, a, par):
+    n = " ".join(str(par.get("name", fr["daten"]["name"]) or "").split())
+    if n != fr["daten"]["name"]: s.anzeigename = dict(getattr(s, "anzeigename", None) or {}, **{fr["partei"]: n}); s.melde(f"Die fusionierte Partei heißt nun {n}")
+
 # ---- Stimmteilung ----
 def stimmteilung(s, B_, listen, namen):
     """Erst wählen die Spieler, dann verteilen sich die übrigen wie immer. Ein Computer nimmt an, wenn beide Seiten einander mögen und er kein

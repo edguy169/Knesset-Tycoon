@@ -209,6 +209,39 @@ def pruefen(s):
 def _ruhen(p):
     RUHEND.add(p); W.PARTEI_ASC[p] = AUS; W.AUS_PARTEIEN.add(p)   # Folgeauftrag zu v60, Punkt 3
 
+def _sitze_mitnehmen(s, klein, gross):
+    """1 (1.1.2) Die Abgeordneten der kleineren Partei gehen mit, samt Fraktion und Platz in der Regierung."""
+    from . import finanzen as FI, listenereignis as LE
+    from .regierung import setze_sitze
+    from .politiker import FRAKTION_DER_PARTEI as FP, aktive
+    ps = FI.partei_sitze(s); n = int(round(ps.get(klein, 0))); fk, fg = FP.get(klein), FP.get(gross)
+    if not fk or not fg: return
+    ps[gross] = ps.get(gross, 0) + ps.pop(klein, 0); s.sitze_parteien = ps
+    allein = not [x for x in _V.MITGLIEDER.get(fk, []) if x != klein] and _V.HAUPT.get(fk) == klein
+    if klein in _V.MITGLIEDER.get(fk, []): _V.MITGLIEDER[fk] = [x for x in _V.MITGLIEDER[fk] if x != klein]
+    for q in aktive(s, gross):
+        if q.get("fraktion") == fk: q["fraktion"] = fg
+    FP[klein] = fg
+    if fk == fg: return
+    m = _V.SITZE.get(fk, 0) if allein else min(n, _V.SITZE.get(fk, 0))
+    if s.sitze:
+        lk = next((L for L in s.sitze if LE.FRAKTION_DER_LISTE.get(L) == fk), None)
+        lg = next((L for L in s.sitze if LE.FRAKTION_DER_LISTE.get(L) == fg), None)
+        if lk:
+            m = s.sitze[lk] if allein else min(m, s.sitze[lk]); s.sitze[lk] -= m
+            if not s.sitze[lk]: del s.sitze[lk]
+        if not lg: lg = gross; LE.FRAKTION_DER_LISTE[lg] = fg
+        s.sitze[lg] = s.sitze.get(lg, 0) + m; setze_sitze(s.sitze)
+        for L, x in s.sitze.items():
+            if LE.FRAKTION_DER_LISTE.get(L): _V.SITZE[LE.FRAKTION_DER_LISTE[L]] = x
+    else: _V.SITZE[fg] = _V.SITZE.get(fg, 0) + m
+    _V.SITZE[fk] = 0 if allein else max(0, _V.SITZE.get(fk, 0) if s.sitze else _V.SITZE.get(fk, 0) - m)
+    koal = list((s.regierung or {}).get("koalition") or ())
+    if allein and fk in koal:
+        koal = [fg if x == fk else x for x in koal] if koal[0] == fk else [x for x in koal if x != fk]
+        s.regierung["koalition"] = tuple(dict.fromkeys(koal)) if isinstance(s.regierung["koalition"], tuple) else list(dict.fromkeys(koal))
+        s.nachverhandeln = True
+
 def zusammenlegen(s, klein, gross, art, chef_=None, zusage=True, bleibt=None):
     """chef_ (Name) und zusage kommen aus der Verhandlung mit einem Spieler, bleibt ist die Nummer des Spielers, der nach einer Fusion zweier
     Spielerparteien weiterspielt."""
@@ -220,6 +253,7 @@ def zusammenlegen(s, klein, gross, art, chef_=None, zusage=True, bleibt=None):
         w1 = W.fl_werte(m, klein); w2 = W.fl_werte(m, gross)
         W.fl_setzen(m, gross, np.minimum(1.0, w2 + w1 - w2 * w1))
         W.fl_setzen(m, klein, np.zeros_like(w1))
+    ziele_vorher = list(dict.fromkeys(list(A.ZIEL.get(gross) or []) + list(A.ZIEL.get(klein) or [])))
     if art == "fusion":
         # Profil als Mittelwert nach Stärke, Zielmilieus zusammen, Haltung nach der Regel für Fusionen
         va, vb = 1.0, 1.0
@@ -249,7 +283,7 @@ def zusammenlegen(s, klein, gross, art, chef_=None, zusage=True, bleibt=None):
                 for a, b in (((fg, x), (fk, x)), ((x, fg), (x, fk))):
                     _V.BW[a] = (sg * _V.BW.get(a, 0.0) + sk * _V.BW.get(b, 0.0)) / (sg + sk)
         pass   # v338 (Lücke 42) der Typ wird unten nach jeder Fusion neu bestimmt (Lücke 147)
-    _ruhen(klein)
+    _sitze_mitnehmen(s, klein, gross); _ruhen(klein)
     # Politiker gehen mit, beim Anschluss bleibt der Chef der größeren, bei der Fusion wählen die Gruppen unter beiden (Ü nach Politikerwert)
     ck, cg = PO.chef(s, klein), PO.chef(s, gross)
     for q in PO.aktive(s, klein): q["partei"] = gross; q["chef"] = False
@@ -257,8 +291,8 @@ def zusammenlegen(s, klein, gross, art, chef_=None, zusage=True, bleibt=None):
     # Politikerwert (Ü, den Chef im Angebot zu vereinbaren bildet die Verhandlung nicht ab, Widerspruch im Doc vorgelegt)
     if art == "fusion" and ck and cg:
         if PO.SPERRE_CHEF_ALLE and PO._gesperrt(s, ck): wechsel = False   # 406, ein Gesperrter wird nicht Chef
+        elif chef_ is not None: wechsel = chef_ == ck["name"]   # im Angebot vereinbart, gilt
         elif gross in PO.rat(s) or A.TYP.get(gross) == "Personen": wechsel = PO.pw(ck) > PO.pw(cg)
-        elif chef_ is not None: wechsel = chef_ == ck["name"]   # im Angebot vereinbart
         else: wechsel = bool(PO.abstimmung(s, gross, cg, ck, s.zufall, abzug=False))
         if wechsel: cg["chef"] = False; ck["chef"] = True; PO.chef_wechsel(s, gross, cg, ck)
     if art == "fusion":
@@ -296,7 +330,7 @@ def zusammenlegen(s, klein, gross, art, chef_=None, zusage=True, bleibt=None):
         from .finanzen import grund_merken; grund_merken(s, a, zusammenschluss=sum(b["mitglieder"].values()))
         for m, n in b["mitglieder"].items(): a["mitglieder"][m] = a["mitglieder"].get(m, 0) + n
         for k in ("zentrale", "buero", "center"): a[k] = max(a[k], b[k])
-        a["konto"] += b["konto"]; a["schuld"] += b["schuld"]; b["mitglieder"] = {}; b["konto"] = b["schuld"] = 0.0
+        a["konto"] += b["konto"]; a["schuld"] += b["schuld"]; a["ruecklage"] = a.get("ruecklage", 0.0) + b.get("ruecklage", 0.0); b["mitglieder"] = {}; b["konto"] = b["schuld"] = b["ruecklage"] = 0.0
     if getattr(s, "listen", None):
         neu = {}
         for L, ps in s.listen.items(): neu[L] = list(ps)
@@ -307,6 +341,10 @@ def zusammenlegen(s, klein, gross, art, chef_=None, zusage=True, bleibt=None):
     if art != "anschluss":
         from . import parteien as _PA; _PA.programmwechsel(s, nur=gross)   # v338 (Lücke 147) gleich nach einer Fusion
         _PA.typ_neu(s, gross, "Fusion")   # Doc, der Typ wird nach jeder Fusion neu bestimmt
+        if SP.MENSCHEN and SP.ist(gross):
+            for m_ in ziele_vorher:   # 1 die Zielmilieus beider zählen
+                if m_ not in A.ZIEL.setdefault(gross, []): A.ZIEL[gross].append(m_)
+            SP.frage_spaeter(s, gross, "fusionsname", "Parteizentrale", {"name": (getattr(s, "anzeigename", None) or {}).get(gross) or gross}, ["benennen"], standard="benennen", wochen=2, schluessel="fusionsname")
 
 def verzicht_oder_aufloesung(s, Valle, listen):
     """Ereignis Listen. Wer allein und klar unter der Hürde steht (Chance zu scheitern ab 80 %, S), verzichtet gegen eine Zusage, wenn
