@@ -7,6 +7,7 @@ from kern import spiel  # lädt alle Module des Kerns in der richtigen Reihenfol
 from kern import (waehler as W, land as LD, finanzen as FI, politiker as PO, koalition as KO, kommunal as KM, gesetze as GZ, umfragen as UM,
                   wahlkampf as WK, themen as TH, personen as PE, buendnis as BU, regierung as RG, rotelinien as RL, wahl as WA, modell as MM)
 from . import namen as N, betraege as B, gesetz_text as GT
+from kern import spieler as _SP
 A = sys.modules["abgeleitet"]; V = RG._V
 SEITEN = {}
 def sicht(*namen):
@@ -163,12 +164,20 @@ def umfrage_tabelle(b, eintrag=None):
     z = [{"liste": L, "sitze": round(um[1][L]) if um else None, "jetzt": jetzt(L), "pos": pos_liste(b, L), "ich": bool(b.ich and (b.ich in b.listen.get(L, [L]))), "parteien": b.listen.get(L, [L]), "teile": umfrage_teile(b, L, round(um[1][L])) if um else None, "fraktion": mit_fraktion(s, b.listen.get(L, [L]))} for L in ls]
     z = [x for x in z if x["sitze"] or x["jetzt"]]
     z.sort(key=lambda x: (-(x["sitze"] or 0), -x["jetzt"])); return {"datum": um[0] if um else None, "zeilen": z}
+def vergleich(b, *andere, selbst=None):
+    """117 Zum Vergleich neben den Achsen: die Partei der angesehenen Person und die eigene."""
+    z = []
+    for q in andere:
+        if q and q != selbst and q != b.ich and pos(q): z.append({"partei": q, "pos": pos(q), "ich": False})
+    if b.ich and b.ich != selbst and pos(b.ich): z.append({"partei": b.ich, "pos": pos(b.ich), "ich": True})
+    return z
+
 def partei_karte(b, p):
     s = b.s; ch = PO.chef(s, p); L = liste_von(b, p); um = s.umfragen[-1][1] if s.umfragen else {}
     ups = getattr(s, "umfrage_partei_sitze", None) or {}
     f = PO.FRAKTION_DER_PARTEI.get(p); n = round(FI.partei_sitze(s).get(p, 0))
     return {"partei": p, "seite": c("blau", "Regierung") if f in b.koal else c("gelb", "toleriert") if f in b.tol else c("grau", "Opposition") if n else c("grau", "nicht in der Knesset"), "chef": ch["name"] if ch else None, "sitze": round(FI.partei_sitze(s).get(p, 0)), "umfrage": round(ups[p]) if p in ups else um.get(L), "typ": TYP.get(A.TYP.get(p), ""),
-            "pos": pos(p), "mitglieder": round(sum(s.fin[p]["mitglieder"].values())) if p in s.fin else None, "liste": L, "liste_partner": len(b.listen.get(L, [])) > 1, "partner": [x for x in b.listen.get(L, []) if x != p], "umfrage_liste": len(b.listen.get(L, [])) > 1 and not any(x in ups for x in b.listen[L] if x != L),   # die Umfrage nennt dann nur die gemeinsame Liste
+            "pos": pos(p), "vgl": vergleich(b, selbst=p), "mitglieder": round(sum(s.fin[p]["mitglieder"].values())) if p in s.fin else None, "liste": L, "liste_partner": len(b.listen.get(L, [])) > 1, "partner": [x for x in b.listen.get(L, []) if x != p], "umfrage_liste": len(b.listen.get(L, [])) > 1 and not any(x in ups for x in b.listen[L] if x != L),   # die Umfrage nennt dann nur die gemeinsame Liste
            
             "aemter": [[q["amt"], q["name"]] for q in PO.aktive(s, p) if q.get("amt") in A.RESSORTS or q.get("amt") in ("Ministerpräsident", "Wechsel-Ministerpräsident", "Oppositionsführer")]}
 def wk_frei(b, p):
@@ -435,7 +444,7 @@ def profil(b, p):
     bel = ((b.partie.optionen or {}).get("mitschrift") or {}).get("bel", {}).get(n)
     k = person_kurz(b, n)
     k["rabbiner"] = bool(q.get("rabbiner"))
-    return {"person": k, "pos": {a: round(v) for a, v in q["pos"].items()} if q.get("pos") else None, "vorsitz": bool(q.get("chef")), "status": q["status"], "gesperrt": gesperrt_wochen(s, q), "lauf": [{"datum": d, "text": t} for d, t in ls][-14:], "verlauf": bel, "eigen": q.get("partei") == b.ich and bool(b.ich), "groll": groll_liste(q)}
+    return {"person": k, "pos": {a: round(v) for a, v in q["pos"].items()} if q.get("pos") else None, "vorsitz": bool(q.get("chef")), "vgl": vergleich(b, q.get("partei")), "status": q["status"], "gesperrt": gesperrt_wochen(s, q), "lauf": [{"datum": d, "text": t} for d, t in ls][-14:], "verlauf": bel, "eigen": q.get("partei") == b.ich and bool(b.ich), "groll": groll_liste(q)}
 
 def aussicht_beitritt(b, q):
     """Farbe wie im Konzept. grün beste Wahl für ihn, gelb er käme, ginge aber lieber woandershin, rot er kommt nicht"""
@@ -647,6 +656,11 @@ def umfragen(b, p):
             "eigene": {"datum": iso(wa[-1][0]), "reihen": [{"liste": x, "w": [round(d[1].get(x, 0)) for d in wa]} for x in (L, gross)]} if wa else None,
             "meine": meine, "ergebnis": umfrage_ergebnis(b, eig, nr) if eig else None}
 
+def _redet_echt(s, p, q):
+    from kern.aktionen import buendnisse as BN
+    if BN._grund(s, p, q): return False
+    with BN.probe(s): d = BN._angebot(s, p, q, "anschluss", None, True, None, 0); return isinstance(d, str) or BN._rechnen(s, p, q, d) is not None
+
 @sicht("Anbieten")
 def anbieten(b, p):
     s = b.s; z = []
@@ -655,7 +669,9 @@ def anbieten(b, p):
         if q == b.ich: continue
         try: w = KM.bw(q, b.ich)
         except Exception: w = -100
-        z.append({"partei": q, "farbe": stufen(-w, (-60, "gruen", "will reden"), (-20, "gelb", "vielleicht"), (None, "rot", "will nicht reden")), "w": w})   # Vorschlag bis pruefen() die Farbe liefert, Grenze 60 wie Zeile Nähe
+        farbe = stufen(-w, (-60, "gruen", "will reden"), (-20, "gelb", "vielleicht"), (None, "rot", "will nicht reden"))
+        if not _SP.ist(q) and not _redet_echt(s, b.ich, q): farbe = c("rot", "will nicht reden")   # 19 Anzeige wie die echte Prüfung
+        z.append({"partei": q, "farbe": farbe, "w": w})   # Vorschlag bis pruefen() die Farbe liefert, Grenze 60 wie Zeile Nähe
     z.sort(key=lambda x: -x["w"]); [x.pop("w") for x in z]; g = p.get("partei") or z[0]["partei"]; ch, c2 = PO.chef(s, b.ich), PO.chef(s, g)
     ge = [x for x in A.prioritaeten(g)][:4] if g in A.POS else []
     return {"ich": b.ich, "zeilen": z, "partei": g, "farbe": next(x["farbe"] for x in z if x["partei"] == g), "chef": ch and ch["name"], "chef2": c2 and c2["name"], "gesetze": ge}

@@ -26,7 +26,7 @@ def _grund(s, p, q):
     if q not in W.PARTEIEN or q in BU.RUHEND or q == p or _anteile(s).get(q, 0) < 0.3: return "partei_unbekannt"
     if q in PO.rat(s): return "partei_hat_rat"
     kp, kq = A.TYP.get(p) == "Klientel", A.TYP.get(q) == "Klientel"
-    if (kp or kq) and not (kp and kq and set(A.ZIEL.get(p) or []) & set(A.ZIEL.get(q) or [])): return "klientelpartei"
+    if (kp or kq) and not (kp and kq and set(A.ZIEL.get(p) or []) & set(A.ZIEL.get(q) or [])): return "klientelpartei_eigen" if kp else "klientelpartei"   # 21 die Meldung nennt die richtige Seite
     return None
 def partner(s, p): return [q for q in W.PARTEIEN if _grund(s, p, q) is None]
 
