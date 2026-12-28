@@ -68,6 +68,15 @@ def _ressort_weg(s, fr, a, par):
     if a == "gehen" and q in (s.regierung.get("koalition") or ())[1:]:
         KO.austreten(s, q, KO.sitze_f(s), f"{q} verlässt die Koalition, ein Ressort wurde der Partei genommen")
 
+@folge_von("vizeamt")
+def _vizeamt(s, fr, a, par):
+    ort, amt = fr["daten"]["ort"], fr["daten"]["amt"]
+    neu = next((p for p in s.politiker if p["name"] == a and p.get("status") == "aktiv" and not p.get("amt")), None)
+    if not neu: return
+    for p in s.politiker:
+        if p.get("amt") == amt and p.get("heimat") == ort: p["amt"] = None
+    neu["amt"] = amt
+
 @folge_von("grossspende")
 def _spende(s, fr, a, par):
     from .. import personen

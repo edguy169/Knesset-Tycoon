@@ -861,6 +861,10 @@ def _rat_bilden(s, r, sitze, fraktionen, kopf, rnd):
             lok = [q for q in lok if q.get("milieu") == "Ultraorthodoxe"]; spitze = {x: q for x, q in spitze.items() if q and q.get("milieu") == "Ultraorthodoxe"}
         q = next((spitze[x] for x in partei_v.split("+") if spitze.get(x)), None) or (max(lok, key=_PO.pw) if lok else _PO.bedarf(s, partei_v.split("+")[0], region=r, regierung=True))
         q["amt"] = "Vize-Bürgermeister" if r in STAEDTE else "Vorsitz Regionalrat"
+        mp = next((x for x in partei_v.split("+") if SP.ist(x)), None)
+        if mp:   # 86 der Spieler wählt selbst, ohne Antwort bleibt der Vorschlag
+            wer = [q] + sorted((p_ for p_ in _PO.aktive(s, mp) if p_ is not q and p_.get("heimat") == r and not p_.get("amt") and not p_.get("chef")), key=_PO.pw, reverse=True)[:8]
+            SP.frage_spaeter(s, mp, "vizeamt", "Stadtrat", {"ort": r, "amt": q["amt"], "kandidaten": [p_["name"] for p_ in wer]}, [p_["name"] for p_ in wer], standard=q["name"], wochen=2, schluessel=f"vize_{r}")
     s.melde(f"Rat {r}: " + ("+".join(c) + (f", Vize {h}" if h else "") if c else "keine Koalition"))
 
 def _vize_bruch(s, r, kopf, p):
