@@ -1165,7 +1165,8 @@ def verhandlung(seed, log=False):
                 listen.remove(L1); listen.remove(L2); listen.remove(M1); neu3 = L1 + L2 + M1; listen.append(neu3); form[tuple(sorted(neu3))] = fr1
                 versucht.add(tuple(sorted(neu3)))
         vergeben = set()
-        for v, L, M, fr in sorted(annahme, key=lambda x: -x[0]):
+        zugesagt_ = set(getattr(MN, "kette", None) or ())   # 15 wer für eine größere Liste schon zugesagt hat, geht vor
+        for v, L, M, fr in sorted(annahme, key=lambda x: (tuple(sorted(x[1] + x[2])) not in zugesagt_, -x[0])):
             if id(L) in vergeben or id(M) in vergeben or L not in listen or M not in listen: continue
             vergeben |= {id(L), id(M)}
             listen.remove(L); listen.remove(M); neu = L + M; listen.append(neu); form[tuple(sorted(neu))] = fr; B_gerissen = False

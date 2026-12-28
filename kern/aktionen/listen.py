@@ -61,8 +61,11 @@ class Mensch:
         """Farbe je Form für ein eigenes Angebot an die Liste M, aus den Summen ihrer Parteien ohne verdeckten Wert."""
         out = {}
         for fr, name in ((True, FORMEN[0]), (False, FORMEN[1])):
-            w = self._werte(L + M, fr); out[name] = SP.farbe_summe(min(w.values()) if w else 5.0) if self._inhalte(L, M) else "rot"
+            w = self._werte(L + M, fr); out[name] = SP.farbe_summe(min(w.values()) if w else 5.0) if self._inhalte(L, M) and self._grund(L, M) else "rot"
         return out
+    def _grund(self, L, M):
+        """16 Wie unter Computerparteien braucht jede Computerpartei auf beiden Seiten einen eigenen Grund."""
+        return all(B._au(x, tuple(L + M), L, M) for x in L + M if not SP.ist(x))
     def _beginn(self, listen):
         """Eine neue Runde beginnt. Was aus den eigenen Angeboten der letzten wurde, steht danach in stand."""
         for k, p in self.zug.items(): self.ueberboten(p, [x for x in k if not any(x in L and p in L for L in listen)], listen)   # ein anderer hat mehr geboten
@@ -164,7 +167,7 @@ class Mensch:
                 if a == "ablehnen": return "abgelehnt", 0.0
                 werte.append(1e5); continue
             v = B.summe(x, neu, fr, None) + plus[x] + hv(p, x); werte.append(v)
-            if v < -15 or not B.inhalt_ok(x, M, L): return "abgelehnt", 0.0
+            if v < -15 or not B.inhalt_ok(x, M, L) or not B._au(x, neu, L, M): return "abgelehnt", 0.0
             if v < _ja_grenze(x): knapp = True
         if knapp: return "verlangt_mehr", 0.0
         for art, geber, n in gibt: self._buchen(neu, empf, geber, art, n)
@@ -189,6 +192,7 @@ class Zug:
         self.m, self.p, self.runde, self.listen, self.hv, self.versucht, self.annahme, self.vergeben, self.an_mich = m, p, runde, listen, hv, versucht, annahme, vergeben, an_mich
         L = next(L for L in listen if p in L); self.L = None if id(L) in vergeben else L
         self.ange = [a for a in an_mich if a[1] is L and id(a[0]) not in vergeben]
+        self.gebote = 0; self.nach = None   # 17 ein eigenes Angebot je Runde, einmal nachbessern
         self.erst = None   # 462 seine neue Liste dieser Runde. Nach einer Zusage lädt er weitere Partner ein, gefragt wird dann die ganze Liste
     def frei(self): return [M for M in self.listen if not set(M) & set(self.L) and id(M) not in self.vergeben]
     def lage(self):
@@ -196,7 +200,7 @@ class Zug:
         nicht = [{"liste": M, **unpassend(L + M)} for M in fr if B.konflikt(L + M)]
         moegl = [{"liste": M, "farbe": m._aussicht(L, M), "bietet_mit": any(a[0] is not L and a[1] is M for a in self.an_mich)} for M in fr if not B.konflikt(L + M)]
         return {"runde": self.runde + 1, "liste": L, "angebote": [{"id": "+".join(a[0]), "liste": a[0], "form": FORMEN[0 if a[2] else 1], "spitze": max(a[0] + L, key=lambda y: B.V[y]),
-                "sitze_allein": round(m._sitze(L, L, listen)), "sitze_gemeinsam": round(m._sitze(L, a[0] + L, listen))} for a in self.ange], "moeglich": moegl, "unpassend": nicht, "ergebnis": m.stand.pop(p, None), "ueberboten": m.weg_.pop(p, [])}
+                "sitze_allein": round(m._sitze(L, L, listen)), "sitze_gemeinsam": round(m._sitze(L, a[0] + L, listen))} for a in self.ange], "moeglich": [x for x in moegl if m.ort is not None or not self.gebote or "+".join(x["liste"]) == self.nach], "unpassend": nicht, "ergebnis": m.stand.pop(p, None), "ueberboten": m.weg_.pop(p, [])}
     def tun(self, a, par):
         """Ein Schritt, annehmen, ablehnen, gegenangebot oder anbieten."""
         m, p, L = self.m, self.p, self.L
@@ -212,9 +216,11 @@ class Zug:
             if m.ort is not None: m.stand[p] = {"partner": La, "ergebnis": "angenommen"}
             return
         # eigenes Angebot, der Partner antwortet sofort
+        if m.ort is None and self.gebote and par["ziel"] != self.nach: return   # 17 nur Knesset, in den Städten gilt kein Limit
         M = next(M for M in self.listen if "+".join(M) == par["ziel"]); neu = tuple(L + M); fr = par.get("form", FORMEN[0]) == FORMEN[0]
         if not m._uebrige(p, L, neu, fr): m.stand[p] = {"partner": M, "ergebnis": "eigene_liste_dagegen"}; return
         erg, wert = m._antwort(p, L, M, neu, fr, par, self.hv, self.runde)
+        self.nach = par["ziel"] if erg == "verlangt_mehr" and not self.gebote else None; self.gebote += 1
         konk = [x for x in self.an_mich if x[1] is M and x[0] is not L]
         m.stand[p] = {"partner": M, "ergebnis": erg, "konkurrenz": bool(konk)}
         if erg != "angenommen": return
