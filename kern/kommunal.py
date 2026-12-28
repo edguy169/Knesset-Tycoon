@@ -652,7 +652,7 @@ def _abschluss(s, o, umf, fest):
             if len(l["liste"]) > 1: s.melde(f"Listen {r}: {L} treten gemeinsam an, " + ("mit gemeinsamer Fraktion" if l["form"] else "ohne gemeinsame Fraktion") + (f", nicht dabei {fehlen}" if fehlen else ""))
             elif p in raus: s.melde(f"Listen {r}: {p} tritt nicht an" + (f", nicht dabei {fehlen}" if fehlen else ""))
             else: s.melde(f"Listen {r}: {p} bleibt für sich" + (f", nicht dabei {fehlen}" if fehlen else ""))
-            if x.get("vize"): s.melde(f"{x['stuetzt']} sagt {p} den Vizeposten in {r} zu")
+            if x.get("vize"): s.melde(f"{x['stuetzt']} sagt {p} den Vizeposten in {r} zu"); _vize_fenster(s, r, x['stuetzt'], p, False)
         if "stuetzt" in x: hilfe[p] = x["stuetzt"]
         if x.get("vize"): vize[x["stuetzt"]] = p
         for l in bleibt:
@@ -875,6 +875,12 @@ def _vize_bruch(s, r, kopf, p):
         w_ = 60 * _PO.UEBERG[q["typ"]] * _PO.ANTF[q["anteil"]]; _PO.groll_person(q, bm["name"], w_)
         q.setdefault("groll_kommunal", {})[bm["name"]] = min(100.0, q.get("groll_kommunal", {}).get(bm["name"], 0.0) + w_)
     s.melde(f"{kopf} bricht die Zusage an {p}, den Vizeposten in {r} abzugeben")
+    _vize_fenster(s, r, kopf, p, True)
+
+def _vize_fenster(s, r, geber, p, bruch):
+    """24 Zusage und Bruch um den Vizeposten bekommen ein eigenes Fenster."""
+    for x in (geber, p):
+        if SP.ist(x): SP.frage_spaeter(s, x, "vizeinfo", "Stadtrat", {"ort": r, "geber": geber, "partner": p, "bruch": bruch}, ["ok"], standard="ok", wochen=4, schluessel=f"vi {r} {int(bruch)}")
 
 PERSON = 2.0      # (S) Bürgermeisterwahl doppelt so personenlastig wie die Knessetwahl
 AMTSBONUS = 0.5   # (S) Nutzen des Amtsinhabers

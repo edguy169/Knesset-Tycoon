@@ -80,6 +80,9 @@ def _vizeamt(s, fr, a, par):
 @folge_von("gesetzinfo")
 def _gesetzinfo(s, fr, a, par): pass
 
+@folge_von("vizeinfo")
+def _vizeinfo(s, fr, a, par): pass
+
 @folge_von("grossspende")
 def _spende(s, fr, a, par):
     from .. import personen
