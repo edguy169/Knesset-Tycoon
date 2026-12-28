@@ -422,11 +422,27 @@ def _regierung_bilden(s):
     else: s.koalsuche = None
     finally: V.WOCHEN[0] = None; V.NICHT.clear(); V.ROTATION.clear(); V._MARKS = None; V._ANG.clear(); V._MIN.clear()
 
+def _ohne_dich(s, kopf, c):
+    """5 Wer in der Sondierung ja gesagt hat und nicht dabei ist, erfährt, mit wem verhandelt wird und warum ohne ihn."""
+    m = getattr(s, "bildung_antworten", None)
+    if not m: return
+    drin = {x.lstrip("~") for x in c}; fertig = set()
+    for p in sorted(SP.alle(), key=SP.nummer):
+        f = SP.fraktion(p)
+        if f in drin or f == kopf or f in fertig: continue
+        ja = [d for (q, d), v in m["marken"].items() if q == p and v and d[0] == kopf and (p, d) not in m.get("abgeleitet", ())]
+        if not ja: continue
+        fertig.add(f); namen = "+".join(x for x in c if not x.startswith("~"))
+        nein = [{k.lstrip("~") for k, x in m["gesehen"].get((p, d), ()) if not x} - {f} for d in ja]
+        if all(nein): s.melde(f"{kopf} verhandelt über {namen} ohne {f}, Nein zur Variante mit {f} von {', '.join(sorted(min(nein, key=len)))}")
+        else: s.melde(f"{kopf} verhandelt über {namen} ohne {f}, {kopf} zieht diese Koalition vor")
+
 def _versuche_melden(s, W):
     """Die Versuche dieser Woche in die Nachrichten, mit der Koalition und wer nein gesagt hat."""
     n, W["gemeldet"] = W["gemeldet"], len(W["log"])
     for i, (kopf, c, antw, weg) in enumerate(W["log"][n:], n + 1):
         if not c: s.melde(f"Versuch {i} von {kopf} entfällt"); continue
+        _ohne_dich(s, kopf, c)
         namen = "+".join(x for x in c if not x.startswith("~")); tl_ = "+".join(x[1:] for x in c if x.startswith("~")); namen += f" toleriert von {tl_}" if tl_ else ""; st = lambda *w: [f.lstrip("~") for f, a in antw.items() if a in w]
         if weg: s.melde(f"Versuch {i} von {kopf} gescheitert, {namen}, Nein von {', '.join(weg)}")
         elif st("nein"): s.melde(f"Versuch {i} von {kopf} gescheitert, {namen}, Nein von {', '.join(st('nein'))}")
@@ -538,6 +554,7 @@ def _bildung_rechnen(s, W):
         # v338 (neue Lücke 176) scheitert die Bildung, regiert die alte Regierung bis zur neuen Wahl weiter (Wege zur vorgezogenen Neuwahl)
         s.regierung = dict(alt_reg, geschaeftsfuehrend=True)
     wer_ = "+".join(r["combo"] or ()) + (" toleriert von " + "+".join(r["tolerierer"]) if r.get("tolerierer") else "")
+    if r["combo"]: _ohne_dich(s, r["combo"][0], tuple(r["combo"]) + tuple("~" + t for t in (r.get("tolerierer") or ())))
     s.melde("Regierung " + (wer_ if r["combo"] else "keine, Neuwahl") + (f" (Versuch {r['versuch']}, im Amt ab {s.regierung['ab'].isoformat()})" if r["combo"] else ""))
     if r["combo"]:   # 472 Parteien einer gemeinsamen Fraktion, die ihren Preis bekommen haben oder gehen
         for f_, p_, art_ in r.get("bezahlt") or ():
