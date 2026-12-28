@@ -184,10 +184,23 @@ def un_rede(s):
     Linie bei Sicherheit (ab 40, S) hält eine scharfe Rede, rote Linie bei USA und EU mit Stärke 1."""
     koal = s.regierung.get("koalition") or ()
     if not koal: return
+    from . import spieler as SP
+    mp = SP.fuehrt(koal[0])
+    if mp:   # 90 der Spieler entscheidet selbst, ohne Antwort nach der Haltung seines Chefs
+        SP.frage_spaeter(s, mp, "unrede", "Verteidigung", {"jahr": s.datum.year}, ["scharf", "gemaessigt", "nicht"], standard="scharf" if _ton_scharf(s, koal) else "gemaessigt", wochen=1, schluessel="unrede")
+        return
+    un_rede_halten(s, _ton_scharf(s, koal))
+
+def _ton_scharf(s, koal):
+    """90. Es zählt die eigene Haltung des Ministerpräsidenten, ohne ihn die Parteilinie."""
+    from . import politiker as PO
+    ch = PO.chef(s, LD._V.HAUPT[koal[0]])
+    return ((ch.get("pos") or {}).get("S") if ch else None or LD.A.POS[LD._V.HAUPT[koal[0]]]["S"]) >= 40
+
+def un_rede_halten(s, scharf):
     # v338 (Abweichung 78) der Ton wirkt auch zuhause über die Achse Sicherheit. Scharf hebt die Zustimmung bei Milieus mit harter
     # Linie (Mitte der Spanne ab 40, S) und kostet bei denen mit weicher (unter −10, S), gemäßigt wirkt umgekehrt und hebt die
     # Beziehung zu USA und EU. Stärke zuhause 5 (S), wie eine kleine gute Tat
-    scharf = LD.A.POS[LD._V.HAUPT[koal[0]]]["S"] >= 40
     for e in ("USA", "EU"): s.beziehung[e]["reize"].append([(-1 if scharf else 1) * _staerke(s, 1)])
     for m in LD.W.MIL:
         lo, hi = LD.W.M.D["spannen"][m]["S"][:2]; mitte = (lo + hi) / 2

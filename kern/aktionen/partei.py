@@ -56,6 +56,11 @@ def _aus(s, p, betrag):
     return "ruecklage_zu_klein" if betrag > s.fin[p].get("ruecklage", 0.0) else None
 @aktion("ruecklage_auszahlen", "Finanzen", _aus, lambda s, p: {"betrag": {"art": "geld", "min": 1, "max": s.fin[p].get("ruecklage", 0.0)}})
 def aus(s, p, betrag): f = s.fin[p]; f["ruecklage"] -= betrag; f["konto"] += betrag
+@folge_von("unrede")
+def _unrede(s, fr, a, par):
+    from .. import rotelinien
+    if a in ("scharf", "gemaessigt"): rotelinien.un_rede_halten(s, a == "scharf")
+
 @folge_von("grossspende")
 def _spende(s, fr, a, par):
     from .. import personen

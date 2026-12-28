@@ -140,6 +140,7 @@ FR.veto = (f, d) => f.daten.was === 'einsatz' ? {titel: '§Veto gegen einen Eins
 
 /* ---------- Partei und Personen ---------- */
 FR.zielmilieu = f => ({titel: `§{m} als Zielmilieu|m=${mil(f.daten.neu)}§`, inh: `<span>§Viele Mitglieder gehören zu diesem Milieu und wollen, dass die Partei darum wirbt.§</span>${f.daten.weg ? z('§dafür entfällt§', mil(f.daten.weg)) : ''}`, fuss: jaNein(f, 'aufnehmen', 'ablehnen', ['§Aufnehmen§', '§Ablehnen§'])});
+FR.unrede = f => ({titel: '§Rede vor der UN-Vollversammlung§', inh: '<span>§Scharf kommt bei Wählern mit harter Linie gut an und belastet das Verhältnis zu USA und EU. Gemäßigt wirkt umgekehrt.§</span>', fuss: AW(f, 'scharf', '§Scharf reden§', '') + AW(f, 'gemaessigt', '§Gemäßigt reden§', '') + AW(f, 'nicht', '§Nicht reden§', 'ghost')});
 FR.grossspende = f => ({titel: '§Großspende angeboten§', inh: z('§Betrag§', geld(f.daten.betrag)) + '<span>§Die Spende ist verboten. Findet sie der Staatskontrolleur, wird es teuer.§</span>', fuss: jaNein(f, 'annehmen', 'ablehnen', ['§Annehmen§', '§Ablehnen§'])});
 FR.bewerbung = f => ({titel: '§Ein Politiker bewirbt sich§', inh: z('§Politiker§', `<span>${person(f.daten.politiker, 32)}</span>`) + z('§bisher§', f.daten.von ? pp(f.daten.von) : '§parteilos§'), fuss: jaNein(f, 'aufnehmen', 'ablehnen', ['§Aufnehmen§', '§Ablehnen§'])});
 const ANG = {keins: '§kein Posten§', amt_sofort: '§Posten sofort§', amt_zusage: '§Posten nach der Wahl§', kandidatur: '§Kandidatur bei einer Kommunalwahl§'};
