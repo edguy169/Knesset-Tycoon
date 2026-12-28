@@ -239,7 +239,7 @@ def _mit_mitglied(wahl, start):
     import random
     _S.clear(); p = api.Partie.neu(start, [{"partei": "Likud"}]); r = random.Random(1); alt = V._mitglied_wert; preise = []; basis = {}
     def wert(f, q, kopf, P, T, halter, gesetz):
-        n = sum(x == f for x in halter.values()); basis[q] = min(n, basis.get(q, n)); return 5.0 if n > basis[q] else -20.0
+        n = sum(x == f for x in halter.values()); basis[q] = min(n, basis.get(q, n)); return 5.0 if n > basis[q] else -30.0   # 49 unter −15−TRENN, sonst gibt sie der Fraktion zuliebe nach
     V._mitglied_wert = wert
     try:
         for _ in range(16):
