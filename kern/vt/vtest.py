@@ -1124,6 +1124,21 @@ def mitglieder_klaeren(kopf, P, T, benannt, anzahl, gesetz, halter, bleibt, zahl
             ges -= n; weg.append((f, p))
     return ang, bez, weg, None
 
+def ersatz_ohne(kopf, c, f):
+    """63 Gibt es eine noch nicht gescheiterte Mehrheit ohne f, in der alle zum Preis eines Standardangebots ja sagen und der Kopf
+    nicht unter 0 liegt? Ein Spieler als Ersatz zählt als möglich, er wird gefragt."""
+    offen = _GESCH[0] or set()
+    for c2, m in list((_MARKS or {}).items()):
+        if c2[0] != kopf or f in c2 or c2 in offen or not all(x[0] for x in m.values()): continue
+        P, T = teile(c2)
+        if T or sum(SITZE[x] for x in P) < 61: continue
+        a = standardangebot(kopf, P)
+        if summe(kopf, kopf, P, a["halter"], a["gesetz"])[0] < 0: continue
+        if all((MENSCH[0] and MENSCH[0].beteiligt(g)) or summe(g, kopf, P, a["halter"], a["gesetz"])[0] >= (5 if CH[g]["typ"] == "Strippenzieher" else 0) for g in P[1:]):
+            set_reich(c); return True
+    set_reich(c)
+    return False
+
 def zugestehen(kopf, c, f, benannt, anzahl, gesetz, halter):
     # Gegenangebote nach ihrem Wert für den Fragenden statt in fester Reihenfolge (Empfehlung vom 6. Dezember 2026, gilt allgemein). Jede
     # mögliche Forderung wird gerechnet, der Verhandler muss mit ihr über 0 bleiben, gewählt wird die, die dem Fragenden am meisten
@@ -1138,6 +1153,9 @@ def zugestehen(kopf, c, f, benannt, anzahl, gesetz, halter):
         # Egoist, Strippenzieher), wenn es ohne sie keine Mehrheit gibt. Erst als Zweiter, ein Egoist verlangt danach, zuerst zu gehen
         if art == "rotation":
             if "_rot" in nb or CH[f]["typ"] not in ("Karrierist", "Egoist", "Strippenzieher") or sum(SITZE[x] for x in c) - SITZE[f] >= 61: continue
+            # 63 (1.1.2) bevor der Kopf die Rotation abgibt, fragt er jeden Ersatz nach seinem Preis, gibt es eine Mehrheit ohne den
+            # Fordernden, nimmt er die
+            if not _spk and ersatz_ohne(kopf, c, f): continue
             nb["_rot"] = (kopf, f)
         elif art == "rotation_zuerst":
             if nb.get("_rot") != (kopf, f) or CH[f]["typ"] != "Egoist": continue
