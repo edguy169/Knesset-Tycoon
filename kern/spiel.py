@@ -235,6 +235,21 @@ def knessetwahl(s):
     """Zählung und Regierungsbildung. In woche laufen beide als eigene Schritte, damit das Wahlergebnis steht, bevor ein Spieler verhandelt."""
     wahl_zaehlen(s); return _regierung_bilden(s)
 
+def _listen_nach_wahl(s):
+    """94 (1.1.2) Nur eine Liste mit Sitzen und gemeinsamer Fraktion bleibt nach der Wahl zusammen."""
+    listen = getattr(s, "listen", None)
+    if not listen: return
+    neu = {}; weg = []
+    for L, ps in listen.items():
+        form = (getattr(s, "listen_form", None) or {}).get("+".join(sorted(ps)), True)
+        if len(ps) > 1 and (form is False or not s.sitze_wahl.get(L)):
+            weg.append(L)
+            for p in ps: neu[p] = [p]
+        else: neu[L] = list(ps)
+    if not weg: return
+    s.listen = neu; waehler.setze_listen(neu)
+    for L in weg: s.melde(f"Die gemeinsame Liste {L} löst sich nach der Wahl auf")
+
 def _ohne_fraktion_endet(s):
     """501. Eine gemeinsame Liste ohne Fraktion endet mit der Wahl, danach plant jede Partei selbst. Das Ende war vereinbart, es gilt nicht
     als Zerfall und kostet nichts."""
@@ -270,7 +285,7 @@ def wahl_zaehlen(s):
         for L, n in s.sitze.items():
             f = regierung.FRAKTION_DER_LISTE.get(L)
             if f: regierung._V.SITZE[f] = n
-        _ohne_fraktion_endet(s); return
+        _listen_nach_wahl(s); _ohne_fraktion_endet(s); return
     anteile, bet = _wahltag(s, {L: list(ps) for L, ps in waehler._START_LISTEN.items()})
     s.wahl_anteile = dict(anteile)
     abk = getattr(s, "abkommen", None)   # v338 (Lücke 83) Abkommen aus dem Ereignis 2 Wochen vor der Wahl
@@ -280,7 +295,7 @@ def wahl_zaehlen(s):
         s.listen = {L: list(ps) for L, ps in waehler._START_LISTEN.items()}; s.listen_neu = True; s.sitze = listenereignis.sitze_an_fraktionen(s, s.sitze)
     _nach_wahl(s, anteile)
     regierung.setze_sitze(s.sitze)
-    _ohne_fraktion_endet(s)
+    _listen_nach_wahl(s); _ohne_fraktion_endet(s)
 
 def _nach_wahl(s, anteile):
     """v337 (D, E) Wahlkampfgeld und Vorschuss verrechnen, Gebäude prüfen, Wahlkampf beenden."""
