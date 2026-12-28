@@ -87,3 +87,4 @@ input[type=range]{accent-color:#0038B8;width:100%}
 .eng .zeilenfeld select{min-width:0;padding-left:10px;max-width:190px}
 .eng table th,.eng table td{padding-left:5px!important;padding-right:5px!important}
 .anwerben .tbl th,.anwerben .tbl td{padding-left:2px!important;padding-right:2px!important}
+.marken .chip{white-space:normal;height:auto}

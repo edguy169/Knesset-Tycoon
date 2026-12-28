@@ -74,7 +74,7 @@ def parlament(b, p):
     z = [{"fraktion": f, "sitze": n, "mitglieder": V.MITGLIEDER.get(f, []), "seite": c("blau", "Regierung") if f in b.koal else c("gelb", "toleriert") if f in b.tol else c("grau", "Opposition"), "ich": f == b.f} for f, n in fr]
     # im Halbkreis von links nach rechts nach der Achse Sicherheit
     ord_ = sorted(z, key=lambda x: A.POS.get(V.HAUPT.get(x["fraktion"], x["fraktion"]), {"S": 0})["S"])
-    return {"nr": 19 if vor else 19 + getattr(s, "wahlen_gezaehlt", 1), "gewaehlt": "2013-01-22" if vor else (regionswahl(b)[-1]["datum"] if regionswahl(b) else iso(d)), "wahl": iso(s.termine.get("knesset")), "zeilen": z, "halbkreis": [[x["fraktion"], x["sitze"]] for x in ord_], "regierung": sum(n for f, n in b.sz.items() if f in b.koal), "uebergang": b.uebergang}
+    return {"nr": 19 if vor else 19 + getattr(s, "wahlen_gezaehlt", 1), "gewaehlt": "2013-01-22" if vor else (regionswahl(b)[-1]["datum"] if regionswahl(b) else iso(d)), "wahl": iso(s.termine.get("knesset")), "zeilen": z, "halbkreis": [[x["fraktion"], x["sitze"]] for x in ord_], "regierung": sum(n for f, n in b.sz.items() if f in b.koal), "uebergang": b.uebergang, "praesident": s.praesident, "praes_bis": iso(s.praesident_bis)}
 
 def rote_linien(b, g):
     """Koalitionspartner, für die ein Schritt weg vom Stand schwarz ist"""
@@ -244,6 +244,7 @@ def kabinett(b, p):
         w = rot.get("wechsel"); gt = rot.get("getauscht"); a, z = rot["erster"], rot["zweiter"]; ab = getattr(s, "regierung_seit", s.datum); feste = w and w.year < 9000
         ms.insert(1, {"ressort": None, "k": "§Wechsel-Ministerpräsident§", "name": (V.CH.get(z) or {}).get("name"), "partei": V.HAUPT.get(z), "ich": z == b.f})
         aus["rotation"] = {"jetzt": (V.CH.get(a) or {}).get("name"), "danach": (V.CH.get(z) or {}).get("name"), "datum": iso(w) if feste else None, "wochen": max(0, (w - s.datum).days // 7) if feste else None, "anteil": round(100 * (s.datum - ab).days / max(1, (w - ab).days)) if feste else 100, "getauscht": bool(gt), "veto": b.f == z}
+    aus["praesident"] = b.s.praesident; aus["praes_bis"] = iso(b.s.praesident_bis)
     return aus
 
 @sicht("Ressorts")
