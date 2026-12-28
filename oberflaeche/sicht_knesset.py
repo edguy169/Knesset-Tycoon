@@ -149,7 +149,7 @@ def politik(b, p):
     vm = (getattr(s, "vorgemerkt", None) or {}).get(b.ich) if isinstance(getattr(s, "vorgemerkt", None), dict) else None; t = s.termine.get("knesset")
     pause = bool(t and s.datum >= t - datetime.timedelta(weeks=PO.STICHTAG_WOCHEN))
     return {"partei": par, "eigen": par == b.ich, "ressort": r, "ressorts": RESSORTS, "wahl": parteien_aktiv(s), "kern": [a for a in "WRSFN" if A.w(par, a) == 3], "prio": pr, "rot": [g for g in A.G if A.ki_eigen(par, g)][:4], "runden": runden(b), "dran": dran_woche(b) if par == b.ich else None, "vormerk": vorgemerkt_zeile(b, vm) if par == b.ich else None, "opposition": not reg, "pause": pause,
-            "laufend": [{"fraktion": x[0], "gesetz": x[1], "datum": iso(x[3])} for x in (getattr(s, "laufend", None), getattr(s, "laufend_not", None)) if x and x[0] != -1 and len(x) > 3], "zeilen": [gesetz_zeile(b, g, par, th, pr, vm) for g in A.G if A.G[g]["ressort"] == r], "zustaendig": minister(b, r)["partei"], "halter_ich": b.halter.get(r) == b.f and bool(b.f)}
+            "kgesetz": {"gesetz": kg["gesetz"], "fuer": kg["fuer"], "frist": iso(kg["frist"])} if reg and (kg := (s.regierung or {}).get("kgesetz")) else None, "laufend": [{"fraktion": x[0], "gesetz": x[1], "datum": iso(x[3])} for x in (getattr(s, "laufend", None), getattr(s, "laufend_not", None)) if x and x[0] != -1 and len(x) > 3], "zeilen": [gesetz_zeile(b, g, par, th, pr, vm) for g in A.G if A.G[g]["ressort"] == r], "zustaendig": minister(b, r)["partei"], "halter_ich": b.halter.get(r) == b.f and bool(b.f)}
 
 HF = {"grün": ("gruen", "dafür"), "orange": ("orange", "dafür, wird unzufriedener"), "rot": ("rot", "dagegen"), "schwarz": ("schwarz", "dagegen, droht mit Austritt")}
 def grund_partei(q, g, d=0, st=0):

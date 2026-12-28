@@ -81,6 +81,7 @@ def start(s, r):
         # v338 (Abweichung 36) das Koalitionsgesetz ist ein Zugeständnis der übrigen Partner, Groll gegen sie bei allen Politikern,
         # deren Position es widerspricht
         kgx = s.regierung["kgesetz"]; d_ = GZ.richtung(kgx["fuer"], kgx["gesetz"], s.erledigt)
+        s.melde(f"Koalitionsgesetz {kgx['gesetz']} für {kgx['fuer']} vereinbart, es kommt als erste Vorlage")   # 79
         from . import politiker as _PO2
         _PO2.groll_gegen(s, kgx["gesetz"], d_, [x for f_ in r["combo"] if f_ != kgx["fuer"] for x in _V.MITGLIEDER.get(f_, [_V.HAUPT.get(f_)])])
         # Bindung mit Bedingung (Punkt 3), das Zugeständnis trifft die Partner, die das Gesetz selbst nicht wollten
