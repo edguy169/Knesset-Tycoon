@@ -148,7 +148,7 @@ def umfrage_teile(b, L, n):
     from kern import listenereignis as LE
     x = LE.sitze_in_liste(b.s, ps, n)
     if x is not None: return [[p, k] for p, k in sorted(x.items(), key=lambda y: -y[1])]
-    sz = FI.partei_sitze(b.s); return [[p, k] for p, k in sorted(sitze_teilen(n, {p: sz.get(p, 0) + .5 for p in ps}).items(), key=lambda x: -x[1])]
+    va = LE.partei_anteile(b.s); return [[p, k] for p, k in sorted(sitze_teilen(n, {p: va.get(p, 0) + .01 for p in ps}).items(), key=lambda x: -x[1])]   # 54 nach den echten Stimmen
 def fraktion_teile(b, f):
     """Parteien einer gemeinsamen Fraktion mit ihren Sitzen, die Summe ist die Fraktion"""
     ps = [p for p in V.MITGLIEDER.get(f) or []]; sz = FI.partei_sitze(b.s)
@@ -679,7 +679,9 @@ def anbieten(b, p):
         z.append({"partei": q, "farbe": farbe, "w": w})   # Vorschlag bis pruefen() die Farbe liefert, Grenze 60 wie Zeile Nähe
     z.sort(key=lambda x: -x["w"]); [x.pop("w") for x in z]; g = p.get("partei") or z[0]["partei"]; ch, c2 = PO.chef(s, b.ich), PO.chef(s, g)
     ge = [x for x in A.prioritaeten(g)][:4] if g in A.POS else []
-    return {"ich": b.ich, "zeilen": z, "partei": g, "farbe": next(x["farbe"] for x in z if x["partei"] == g), "chef": ch and ch["name"], "chef2": c2 and c2["name"], "gesetze": ge}
+    from kern.aktionen import buendnisse as BN
+    with BN.probe(s): klein, gross = BN._paar(s, b.ich, g)   # 53 vor dem Abschicken steht da, wer in wem aufgeht
+    return {"geht_auf": klein, "bleibt": gross, "ich": b.ich, "zeilen": z, "partei": g, "farbe": next(x["farbe"] for x in z if x["partei"] == g), "chef": ch and ch["name"], "chef2": c2 and c2["name"], "gesetze": ge}
 @sicht("Aufstellung")
 def aufstellung(b, p):
     s = b.s; par = b.ich or V.HAUPT.get(max(b.sz, key=b.sz.get)); f = PO.FRAKTION_DER_PARTEI.get(par, par); ups = getattr(s, "umfrage_partei_sitze", None) or {}; n = round(ups.get(par, FI.partei_sitze(s).get(par, 0)))
