@@ -466,7 +466,6 @@ def aufteilen(werte, summe):
     t = sum(werte); roh = [x * summe / t for x in werte] if t > 0 else [0.0] * len(werte); g = [int(x) for x in roh]
     for i in sorted(range(len(g)), key=lambda i: g[i] - roh[i])[:max(0, summe - sum(g)) if t > 0 else 0]: g[i] += 1
     return g
-@sicht("Mitglieder")
 _GROLL_GRUND = {"entscheidung": "ein Gesetz", "koalition_groll": "Koalition mit Verhassten", "start": "Regierungsbildung", "rauswerfen": "Rauswurf",
     "_bruch_folgen": "Bruch der Koalition", "aemter": "bei den Ämtern übergangen", "posten_je_partei": "bei den Ämtern übergangen", "_gesammelt": "Entscheidungen",
     "_vize_bruch": "gebrochene Zusage", "_kandidatur_zusagen": "gebrochene Zusage", "_poker_groll": "Verhandlungen", "kandidat": "Kandidatur", "_nein_groll": "Absage",
@@ -482,6 +481,7 @@ def groll_liste(q):
             out.append([art, gegen, round(w), _GROLL_GRUND.get(max(quellen)[1], "") if quellen else ""])
     return sorted(out, key=lambda x: -x[2])[:8]
 
+@sicht("Mitglieder")
 def mitglieder(b, p):
     s = b.s; par = b.ich or V.HAUPT.get(max(b.sz, key=b.sz.get)); f = s.fin[par]; an = FI.anhaenger(s, par); z = []
     ganz = dict(zip(f["mitglieder"], aufteilen(list(f["mitglieder"].values()), round(sum(f["mitglieder"].values())))))
