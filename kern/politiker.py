@@ -187,9 +187,9 @@ def aemter(s, neu=False):
         elif ch and ch.get("amt") == "Bürgermeister": pass   # 154 (BJ) erst nach dem Einzug in die Knesset
         elif ch:
             if f == koal[0]: ch["amt"] = "Ministerpräsident"
-            elif ress:
+            elif ress and not SP.fuehrt(f):   # 46 beim Spieler wird auch das Ressort des Chefs gefragt
                 gross3 = [r for r in ress if r in ("Verteidigung", "Finanzen", "Außen")]   # v338 (Lücke 97) große drei zuerst
-                r0 = gross3[0] if gross3 else ress[0]; ress.remove(r0); ch["amt"] = r0
+                r0 = next((r for r in ress if _vorher.get(r) is ch), None) or (gross3[0] if gross3 else ress[0]); ress.remove(r0); ch["amt"] = r0   # 46 Computerchefs behalten ihr Ressort
         # v338 (Abweichung 9) eine Zusage aus Anschluss oder Verzicht ist ein Ressort der Partei, die sie gegeben hat, und zählt gegen
         # ihren Ressortanteil (Vorbild Kahlon 2019 mit Finanzen). Ü das Ressort mit dem niedrigsten Rang
         for q in [x for x in s.politiker if x.get("status") == "aktiv" and x.get("zusage_bei") == f and x is not ch]:
@@ -199,6 +199,7 @@ def aemter(s, neu=False):
                        and not (p.get("sperre_bis") and s.datum.isoformat() < p["sperre_bis"])], key=lambda p: -pw(p))   # v337 (I) Sperre
         # v338 (Lücke 62) Vergabe nach Führungsstil, Gefolgsleute zuerst zieht die eigene Gruppe nach vorn, hart schiebt Rivalen ans Ende
         mensch_ = SP.fuehrt(f)   # der Spieler wählt seine Minister selbst, der Typ seines Chefs entscheidet nichts
+        if mensch_ and ch and not ch["amt"] and ch.get("status") == "aktiv": rang = [ch] + rang   # 46
         if mehrere: pass   # 49 je Partei weiter unten
         elif mensch_: rang = minister_wahl(s, mensch_, f, ress, rang, _vorher)
         elif ch and ch["typ"] in ("Karrierist", "Volkstribun"):
@@ -308,11 +309,15 @@ def minister_wahl(s, partei, f, ress, rang, vorher):
     """Der Spieler besetzt die neuen Ressorts seiner Partei (Doc Verteilung der übrigen Ressorts, Zeile Minister). Wer sein Ressort schon
     hält, behält es, entlassen gibt es nicht. Gibt die Reihenfolge zurück, in der aemter die Ressorts vergibt. Folgen für Übergangene wie
     beim Computer."""
-    neu_ = [r for r in ress if not (vorher.get(r) is not None and vorher[r] in rang and vorher[r].get("fraktion") == f)]
-    frei = [p for p in rang if not any(vorher.get(r) is p for r in ress)]
-    if not neu_ or not frei: return rang
-    vor = {r: (frei[i]["name"] if i < len(frei) else None) for i, r in enumerate(neu_)}
-    _, par = SP.frage_jetzt(partei, "ministeramt", "Kabinett", {"ressorts": neu_, "kandidaten": [p["name"] for p in frei], "vorschlag": vor}, ["festlegen"])
+    # 46 (1.1.2) gefragt wird für jedes Ressort der Partei, sobald eines neu zu besetzen ist, der bisherige Inhaber steht als Vorschlag da
+    alt_ = {r: vorher[r] for r in ress if vorher.get(r) is not None and any(vorher[r] is p for p in rang)}
+    if not rang or len(alt_) == len(ress): return rang
+    neu_ = list(ress); frei = list(rang)
+    rest_ = [p for p in frei if not any(p is q for q in alt_.values())]
+    vor = {r: (alt_[r]["name"] if r in alt_ else (rest_.pop(0)["name"] if rest_ else None)) for r in neu_}
+    will = {p["name"] for p in sorted(frei, key=lambda x: -pw(x))[:len(neu_)]}
+    info = {p["name"]: [round(p.get("bek", 0)), round(p.get("bel", 50)), p["name"] in will] for p in frei}
+    _, par = SP.frage_jetzt(partei, "ministeramt", "Kabinett", {"ressorts": neu_, "kandidaten": [p["name"] for p in frei], "vorschlag": vor, "info": info}, ["festlegen"])
     wahl = dict(vor, **(par.get("minister") or {})); gewaehlt = []
     for r in neu_:
         q = next((p for p in frei if p["name"] == wahl.get(r) and p not in gewaehlt), None)
