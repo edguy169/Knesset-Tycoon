@@ -896,6 +896,7 @@ def einsatz(s, rnd):
         if durch: s.melde(f"{durch}, nach dem Angriff ({ziel}, Anlass {a:.0f})")
         einsatz_groll(s, wahl, a, ziel, opts)
         bewerten(s, a, wahl)
+        s.__dict__.setdefault("antworten", {})[ziel] = (s.datum, wahl)   # 33 Anzeige auf der Verteidigungsseite
         if wahl == "Zurückhaltung":
             if not durch: s.melde(f"{f} hält sich nach dem Angriff ({ziel}, Anlass {a:.0f}) zurück")
         else:

@@ -274,7 +274,16 @@ def verteidigung(b, p):
     s = b.s; ent = bool(b.f) and not b.uebergang and (b.halter.get("Verteidigung") == b.f or b.rolle == "kopf") or b.zuschauer; soll = "Verteidigung" if ent else "VerteidigungOpp"
     if b.name != soll: return {"umleiten": soll}
     E = s.einsatz; al = [a for a in getattr(s, "anlaesse", []) if (s.datum - a[0]).days <= 21]; mild = LD.beziehung(s, "USA") > 70 and s.status["washington"] == "Republikaner"
-    return {"entscheidet": ent, "dauerbefehl": bool((getattr(s, "dauerbefehle", None) or {}).get(b.ich)) if b.ich and b.halter.get("Verteidigung") == b.f and not b.uebergang else None, "minister": minister(b, "Verteidigung"), "ressorts": RESSORTS, "bedrohungen": [[e, bedrohung(LD.bedrohung(s, e))] for e in ("Iran", "Hisbollah", "Hamas", "Judäa und Samaria")], "usa": bool(mild), "verdeckt": s.land["aufklaerung"] > 60, "syrien": s.status.get("syrien"),
+    wellen = []   # 33 was nach den Anschlägen der letzten acht Wochen geschah
+    for ziel_ in ("Judäa und Samaria", "Hamas", "Hisbollah", "Iran"):
+        w_ = [x for x in getattr(s, "anlaesse", []) if x[1] == ziel_ and (s.datum - x[0]).days <= 56]
+        if not w_: continue
+        an_ = (getattr(s, "antworten", None) or {}).get(ziel_)
+        if E and E["ziel"] == ziel_: was = "§Einsatz läuft§"
+        elif an_ and (s.datum - an_[0]).days <= 56: was = "§Zurückhaltung§" if an_[1] == "Zurückhaltung" else "§Einsatz beendet§"
+        else: was = "§zu klein§"
+        wellen.append([ziel_, iso(max(x[0] for x in w_)), was])
+    return {"wellen": wellen, "entscheidet": ent, "dauerbefehl": bool((getattr(s, "dauerbefehle", None) or {}).get(b.ich)) if b.ich and b.halter.get("Verteidigung") == b.f and not b.uebergang else None, "minister": minister(b, "Verteidigung"), "ressorts": RESSORTS, "bedrohungen": [[e, bedrohung(LD.bedrohung(s, e))] for e in ("Iran", "Hisbollah", "Hamas", "Judäa und Samaria")], "usa": bool(mild), "verdeckt": s.land["aufklaerung"] > 60, "syrien": s.status.get("syrien"),
             "einsatz": {"ziel": E["ziel"], "umfang": E["umfang"], "wochen": E.get("wochen", 0), "bedrohung": c("gruen", "sinkt") if E.get("zerstoert", 0) > 1 else c("gelb", "bleibt gleich"), "aegypten": beziehung(LD.beziehung(s, "Ägypten und Jordanien"))} if E else None,
             "anlass": {"ort": al[-1][1], "datum": iso(al[-1][0]), "schwere": stufen(al[-1][2], (25, G_, "leicht"), (45, O_, "schwer"), (None, R_, "sehr schwer"))} if al else None,
             "zeilen": [{"gesetz": g, "stand": B.stand(s, g, b.spr), "optionen": B.optionen(g, b.spr)} for g in A.G if A.G[g]["ressort"] == "Verteidigung"], "armee": stufen(-s.armee, (-65, L_, "gut"), (-50, G_, "mittel"), (None, R_, "schlecht"))}
