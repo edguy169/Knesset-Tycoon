@@ -1116,6 +1116,11 @@ def nv_vollziehen(s, c, neu, halter, gesetz, sums, verl, erweitern):
     from . import gedaechtnis
     s.regierung["koalition"] = c; s.regierung["ressorts"] = {r: h for r, h in halter.items()}
     s.regierung["minderheit"] = False; s.regierung.pop("frei_versuche", None)
+    tol_ = tuple(x for x in s.regierung.get("tolerierer") or () if x not in c)   # 55 braucht es die Tolerierer noch
+    if tol_ and sum(sitze_f(s).get(x, 0) for x in c) >= 61:
+        s.melde(f"Die Regierung braucht {', '.join(tol_)} nicht mehr zur Tolerierung"); tol_ = ()
+    s.regierung["tolerierer"] = tol_
+    if tol_: s.regierung["minderheit"] = True
     for f in neu:
         s.runden.setdefault(f, 0)
         if not SP.fuehrt(f): s.zufrieden[f] = max(40.0, min(90.0, 60 + sums[f] / 2))
