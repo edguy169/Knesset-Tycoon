@@ -145,7 +145,10 @@ class Mensch:
     def tolerieren(self, t, kopf, P, T, gesetz, runde, nr):
         aus = "ja"
         for p in SP.in_fraktion(t):
-            a, _ = SP.frage_jetzt(p, "tolerieren", "Koalition", {"kopf": kopf, "koalition": P, "tolerierer": T, "gesetz": gesetz, "runde": runde + 1, "versuch": nr}, ["ja", "enthaltung", "nein"])
+            merk = self.__dict__.setdefault("tol_merk", {}); k = (p, kopf, nr)   # 62 je Kandidat und Versuch nur eine Frage
+            a = merk.get(k)
+            if a is None:
+                a, _ = SP.frage_jetzt(p, "tolerieren", "Koalition", {"kopf": kopf, "koalition": P, "tolerierer": T, "gesetz": gesetz, "runde": runde + 1, "versuch": nr}, ["ja", "enthaltung", "nein"]); merk[k] = a
             aus = {"ja": aus, "enthaltung": "ent" if aus == "ja" else aus, "nein": "nein"}[a]
         return aus
     def forderung(self, f, kopf, P, T, benannt, anzahl, gesetz, halter):
