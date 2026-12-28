@@ -520,6 +520,7 @@ def haltung_aendern(s):
             if neu == h: continue
             # 89 (1.1.2) keine Partei schwenkt gegen ihre Grundrichtung um, gemessen an der Position zu Spielbeginn
             e0 = next(iter(A.G[g]["achsen"].items()), None)
+            if neu and e0 and A.w(p, e0[0]) == 3: continue   # 12 auf der eigenen Kernachse kein Wechsel
             if neu and e0 and not e0[1]["betrag"]:
                 gp = s.__dict__.setdefault("grund_pos", {}).setdefault(p, dict(A.POS[p])); a_, x_ = e0; i_ = max(0, min(len(x_["opts"]) - 1, x_["start"] + neu))
                 if abs(x_["opts"][i_][1] - gp[a_]) > abs(x_["opts"][x_["start"]][1] - gp[a_]): continue
@@ -583,6 +584,9 @@ def haltung_folgen(s, f, p, g, neu, opt, alte_opt, weiter, stufen, ki, ziel, hm,
     for q in partner_:   # v338 (Befund 109) Zufriedenheit des Partners −15, halb so viel wie eine verlorene Bedingung (Ü)
         if q in getattr(s, "zufrieden", {}): s.zufrieden[q] = max(0.0, s.zufrieden[q] - 15)
     s.haltung_seit[(p, g)] = s.datum + datetime.timedelta(days=365)
+    from .personen import _bel; from .politiker import chef as _chef
+    c_ = _chef(s, p)
+    if c_: _bel(c_, -5)   # 12 ein Wechsel kostet Glaubwürdigkeit
     nd_ = A.doc_vorzeichen(g, neu)   # v338 (Lücke 204) Anzeige in Doc-Vorzeichen
     s.melde(f"{p} ändert die Haltung zu {g} auf {'dafür' if nd_ > 0 else ('dagegen' if nd_ < 0 else 'neutral')}")
 

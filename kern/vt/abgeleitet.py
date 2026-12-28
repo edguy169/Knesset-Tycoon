@@ -170,7 +170,9 @@ def haltung(p, g):
     if g in FEST: return FEST[g][0].get(p, FEST[g][1])
     if g in WIRKUNG or (g in HALTUNG_DYN and p in HALTUNG_DYN[g]): return HALTUNG_DYN.get(g, {}).get(p, 0)
     if g in KI: return KI[g].get(p, 0)
-    return wunsch(p, g)[0]
+    h = wunsch(p, g)[0]
+    if h == 0 and g == "Jüdisches Gebet auf dem Tempelberg": return 1   # 43 wer nicht dafür ist, hält am Status quo fest (vor allem Haredim)
+    return h
 
 def ki_eigen(p, g):
     """Ist g Kerninteresse eines Zielmilieus von p?"""
