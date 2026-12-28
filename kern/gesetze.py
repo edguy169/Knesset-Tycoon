@@ -65,9 +65,17 @@ def wegachsen(p, g, d):
     if not will_stand(p, g, d) or p not in A.POS: return []
     return [a for a, e in A.G[g]["achsen"].items() if abs(e["opts"][e["start"] + d][1] - A.POS[p][a]) > abs(e["opts"][e["start"]][1] - A.POS[p][a])]
 
+def staat_schwarz(p, g, d):
+    """87 (1.1.2) Ein Schritt zum palästinensischen Staat oder Rückzug ist für Parteien, die den Stand halten oder annektieren wollen
+    (Nation ab 40), schwarz."""
+    if g != "Zukunft von Judäa und Samaria" or d >= 0 or p not in A.POS or A.POS[p]["N"] < 40: return False
+    a_, e_ = next(iter(A.G[g]["achsen"].items()))
+    return e_["start"] + d <= 2
+
 def stimmrichtung(p, g, d, erledigt=None):
     """Haltung einer Partei zu einem Schritt in Richtung d, −d heißt dagegen. Wer beim Kerninteresse schon gewonnen hat, will nichts mehr
     ändern, ist gegen die Rücknahme aber weiter."""
+    if staat_schwarz(p, g, d): return -d
     h = A.haltung(p, g)
     if h == -d: return -d if STAND_HALTEN or erledigt is None or erledigt.get(g) != h else 0
     if h == 0: return -d if will_stand(p, g, d) else 0
@@ -77,6 +85,7 @@ def stimmrichtung(p, g, d, erledigt=None):
 def wert(f, g, d, erledigt):
     """Wert eines Gesetzes in Richtung d für f (Farben der Partner). Rückgabe (Wert, schwarz)."""
     p = _V.HAUPT[f]; h = stimmrichtung(p, g, d, erledigt)
+    if staat_schwarz(p, g, d): return -30.0, True
     if h == d: return 0.0, False
     if h == 0:
         # Wer das Gesetz nicht selbst will, rechnet die Reize über rote Linien als Kosten (Doc Kerninteressen, Zeile Computer),

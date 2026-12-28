@@ -240,6 +240,9 @@ def _schwarz_eingebracht(s, f, g, d):
     """v338 (Abweichung 60, Doc Gedächtnis) Gesetz eingebracht, das für einen Partner schwarz ist, −20 bei ihm gegen die
     einbringende Partei, schon beim Einbringen."""
     from . import gedaechtnis as _GD
+    if g == "Zukunft von Judäa und Samaria" and d < 0 and GZ.A.POS[_V.HAUPT[f]]["N"] >= 30 and next(iter(GZ.A.G[g]["achsen"].values()))["start"] + d <= 2:
+        from .politiker import gruppen, gruppen_groll_plus   # 87 die eigenen Leute tragen das nicht mit
+        for m_, a_, _ in gruppen(f): gruppen_groll_plus(s, f, m_, a_, 30)
     for q in s.regierung.get("koalition") or ():
         if q == f or SP.fuehrt(q): continue
         c, v = GZ.farbe(q, g, d, s.erledigt, stufe(s.zufrieden.get(q, 60), _V.CH[q]["typ"]))
