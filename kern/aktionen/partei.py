@@ -65,6 +65,9 @@ def _unrede(s, fr, a, par):
 def _ressort_weg(s, fr, a, par):
     from .. import koalition as KO
     q = fr["intern"]["f"]
+    if a == "ausgleich" and q in (s.regierung.get("koalition") or ()):
+        from .. import koalition as KO
+        KO.ausgleich(s, q, s.regierung["koalition"][0])
     if a == "gehen" and q in (s.regierung.get("koalition") or ())[1:]:
         KO.austreten(s, q, KO.sitze_f(s), f"{q} verlässt die Koalition, ein Ressort wurde der Partei genommen")
 

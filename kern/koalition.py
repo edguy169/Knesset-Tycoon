@@ -1088,6 +1088,20 @@ def nv_verdeckt(s, kopf):
         return fest[k3]
     return hv
 
+def ausgleich_ressort(s, kopf):
+    """52. Das Ressort, das der Regierungschef als Ausgleich hergeben kann. Sein wichtigstes und mindestens eines dazu behält er."""
+    wichtig = _V.wichtig(kopf)[0] if kopf in _V.F else None
+    eigene = [r for r, h in (s.regierung.get("ressorts") or {}).items() if h == kopf and r != wichtig]
+    if len(eigene) < 2: return None
+    return min(eigene, key=lambda r: _V.WR[kopf][1].get(r, 0.0) if kopf in _V.WR else 0.0)
+
+def ausgleich(s, q, kopf):
+    r = ausgleich_ressort(s, kopf)
+    if not r: return
+    s.regierung["ressorts"][r] = q; s.regierung.get("ressort_partei", {}).pop(r, None)
+    s.melde(f"{q} bekommt als Ausgleich das Ressort {r}")
+    from . import politiker as PO; PO.aemter(s)
+
 def ressort_genommen(s, q, kopf):
     """52. Wer ein Ressort abgeben muss, dessen Leute nehmen es dem Regierungschef übel. Geht er deshalb, ist es kein Bruch durch ihn."""
     from . import politiker as PO
@@ -1096,7 +1110,8 @@ def ressort_genommen(s, q, kopf):
         c_ = PO.chef(s, m)
         if c_ and ck and c_ is not ck: PO.groll_person(c_, ck["name"], 30)
     p = SP.fuehrt(q)
-    if p: SP.frage_spaeter(s, p, "ressort_genommen", "Kabinett", {"kopf": kopf}, ["bleiben", "gehen"], standard="bleiben", wochen=4, schluessel=f"rg{s.datum.isoformat()}", intern={"f": q})
+    if not p: ausgleich(s, q, kopf)
+    if p: SP.frage_spaeter(s, p, "ressort_genommen", "Kabinett", {"kopf": kopf}, ["bleiben", "gehen"] + (["ausgleich"] if ausgleich_ressort(s, kopf) else []), standard="bleiben", wochen=4, schluessel=f"rg{s.datum.isoformat()}", intern={"f": q})
 
 def beilegen(s, c):
     """64. Wer wieder gemeinsam regiert, hat den Bruch beigelegt. Der Groll der Chefs untereinander fällt unter die Sperre."""
