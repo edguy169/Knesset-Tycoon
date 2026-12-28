@@ -72,9 +72,16 @@ def detail(b, x):
 def parlament(b, p):
     s = b.s; vor = not s.sitze; d = getattr(s, "letzte_wahl", None); fr = sorted(b.sz.items(), key=lambda x: -x[1])
     z = [{"fraktion": f, "sitze": n, "mitglieder": V.MITGLIEDER.get(f, []), "seite": c("blau", "Regierung") if f in b.koal else c("gelb", "toleriert") if f in b.tol else c("grau", "Opposition"), "ich": f == b.f} for f, n in fr]
-    # im Halbkreis von links nach rechts nach der Achse Sicherheit
-    ord_ = sorted(z, key=lambda x: A.POS.get(V.HAUPT.get(x["fraktion"], x["fraktion"]), {"S": 0})["S"])
-    return {"nr": 19 if vor else 19 + getattr(s, "wahlen_gezaehlt", 1), "gewaehlt": "2013-01-22" if vor else (regionswahl(b)[-1]["datum"] if regionswahl(b) else iso(d)), "wahl": iso(s.termine.get("knesset")), "zeilen": z, "halbkreis": [[x["fraktion"], x["sitze"]] for x in ord_], "regierung": sum(n for f, n in b.sz.items() if f in b.koal), "uebergang": b.uebergang, "praesident": s.praesident, "praes_bis": iso(s.praesident_bis)}
+    # 91 von links nach rechts Araber, Zentrum, Peripherie, Russischsprachige, Traditionelle, Nationalreligiöse, Haredim, innerhalb
+    # eines Blocks nach der Sicherheit. Darüber sitzt die Koalition geschlossen auf ihrer Seite
+    block = ["Arabische Bürger", "Drusen", "Säkulares Zentrum", "Säkulare Peripherie", "Russischsprachige", "Traditionelle", "Nationalreligiöse", "Ultraorthodoxe"]
+    def lr(x):
+        p = V.HAUPT.get(x["fraktion"], x["fraktion"]); m = (A.ZIEL.get(p) or ["Säkulares Zentrum"])[0]
+        return (block.index(m) if m in block else 2, A.POS.get(p, {"S": 0})["S"])
+    def mittel(xs): return sum(A.POS.get(V.HAUPT.get(x["fraktion"], x["fraktion"]), {"S": 50})["S"] * x["sitze"] for x in xs) / max(1, sum(x["sitze"] for x in xs))
+    reg = sorted((x for x in z if x["fraktion"] in b.koal), key=lr); opp = sorted((x for x in z if x["fraktion"] not in b.koal), key=lr)
+    ord_ = opp + reg if reg and mittel(reg) >= mittel(opp) else reg + opp
+    return {"nr": 19 if vor else 19 + getattr(s, "wahlen_gezaehlt", 1), "gewaehlt": "2013-01-22" if vor else (regionswahl(b)[-1]["datum"] if regionswahl(b) else iso(d)), "wahl": iso(s.termine.get("knesset")), "zeilen": z, "halbkreis": [[x["fraktion"], x["sitze"], x["fraktion"] in b.koal] for x in ord_], "regierung": sum(n for f, n in b.sz.items() if f in b.koal), "uebergang": b.uebergang, "praesident": s.praesident, "praes_bis": iso(s.praesident_bis)}
 
 def rote_linien(b, g):
     """Koalitionspartner, für die ein Schritt weg vom Stand schwarz ist"""

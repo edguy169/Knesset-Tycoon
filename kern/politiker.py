@@ -1998,6 +1998,10 @@ def milieu_kandidaten(s):
         neu = [L for L, ps in listen.items() if any(q["milieu"] == m and q["bek"] >= 10 and not gesp(q) for p in ps for q in aktive(s, p))]
         MM.LISTEN_MILIEU[m] = neu
 
+def haredisch(partei):
+    """103. Haredische Parteien stellen für Ämter nur Haredim."""
+    return A.TYP.get(partei) == "Klientel" and "Ultraorthodoxe" in (A.ZIEL.get(partei) or [])
+
 def bedarf(s, partei, region=None, regierung=True):
     """v338 (Lücken 63, 142, Doc Zugang und Abgang) Bedarf wie Weg Partei. Milieu und Anteil nach ihren Wählern (Ü Zielmilieus nach
     Anteil der Wahlberechtigten), Heimat nach ihrer Stärke in den Regionen oder die Region des kommunalen Postens, Alter
@@ -2005,6 +2009,7 @@ def bedarf(s, partei, region=None, regierung=True):
     bis +15, begrenzt auf die Spanne des Milieus. Parteinachwuchs ist nie Ausreißer."""
     rnd = s.zufall
     ziel = [m for m in (A.ZIEL.get(partei) or []) if m in W.M.D["spannen"]] or [W.MIL[0]]
+    if haredisch(partei): ziel = ["Ultraorthodoxe"]   # 103
     regs = list(W.M.D["regionen"])
     if region is None:
         region = rnd.choices(regs, [sum(W.M.D["regionen"][r]["wb"] * W.M.D["regionen"][r]["anteile"].get(m, 0) for m in ziel) + 1e-9 for r in regs])[0]

@@ -591,7 +591,8 @@ def spieler_antreten(s, p, orte, umfragen, fest, offen):
                       "verzicht": allein, "eigener": bool(l["kandidat"] == p), "partner_kandidat": l["kandidat"] if l["kandidat"] and l["kandidat"] != p else None,
                       "leute": [q["name"] for q in kandidaten(s, p, o.r)] if l["spitze"] == p else [],   # wer antreten kann, für die Städte und die Spitze der Liste
                       "andere": [{"partei": x["kandidat"], "liste": x["liste"], "person": _name_kandidat(s, o.r, x["kandidat"]), "amt": (s.buergermeister.get(o.r) or {}).get("partei") == x["kandidat"]} for x in sorted(kan, key=lambda x: -x["anteil"])] if l["spitze"] == p or not l["kandidat"] else [],
-                      "abgelehnt": nein.get(o.r), "wahl": vorher.get(o.r)})
+                      "abgelehnt": nein.get(o.r), "wahl": vorher.get(o.r),
+                      "bm": {k: (s.buergermeister.get(o.r) or {}).get(k) for k in ("name", "partei")} if o.stadt and (s.buergermeister.get(o.r) or {}).get("name") else None})
         _, par = SP.frage_jetzt(p, "kommunal_antreten", "KommunalListen", {"orte": d}, ["festlegen"])
         w = {o.r: dict((par.get("orte") or {}).get(o.r) or {}) for o in orte}; nein = {}
         for o in orte:
@@ -856,6 +857,8 @@ def _rat_bilden(s, r, sitze, fraktionen, kopf, rnd):
         lok = [q for q in _PO.aktive(s, partei_v) if q.get("heimat") == r and not q.get("amt") and not q.get("chef") and q["bek"] <= 50]
         # v338 (Lücke 63) fehlt Personal vor Ort, liefert der Bedarf ein Mitglied aus der Stadt oder Restregion
         # 453 (Entscheidung von Pascal vom 26. Dezember 2026) der Vorsitz gehört dem, der die Liste angeführt hat, wie bei der Knesset
+        if _PO.haredisch(partei_v.split("+")[0]):   # 103
+            lok = [q for q in lok if q.get("milieu") == "Ultraorthodoxe"]; spitze = {x: q for x, q in spitze.items() if q and q.get("milieu") == "Ultraorthodoxe"}
         q = next((spitze[x] for x in partei_v.split("+") if spitze.get(x)), None) or (max(lok, key=_PO.pw) if lok else _PO.bedarf(s, partei_v.split("+")[0], region=r, regierung=True))
         q["amt"] = "Vize-Bürgermeister" if r in STAEDTE else "Vorsitz Regionalrat"
     s.melde(f"Rat {r}: " + ("+".join(c) + (f", Vize {h}" if h else "") if c else "keine Koalition"))
