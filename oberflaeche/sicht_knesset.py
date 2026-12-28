@@ -102,7 +102,16 @@ def gesetz_zeile(b, g, par, themen, prio, vorgemerkt):
     if g in ("Wehrdienstdauer", "Wehrdienst für Ultraorthodoxe", "Zivildienst für arabische Bürger") and GZ.erledigt_ja(b.s, "Berufsarmee"): bed = "§entfällt mit der Berufsarmee§"
     fest = (getattr(b.s, "haltung_fest", None) or {}).get((par, g)) is not None
     return {"gesetz": g, "art": B.art(g), "stand": B.stand(b.s, g, b.spr), "optionen": B.optionen(g, b.spr), "haltung": B.wunschstufe(par, g) if par in A.POS else 0, "fest": fest, "ki": ki, "thema": g in themen, "prio": g in prio, "rot": rote_linien(b, g) if b.koal else [], "aus": bed,
-            "vorgemerkt": g == vorgemerkt}
+            "vorgemerkt": g == vorgemerkt, "veto": veto(b, g)}
+def veto(b, g):
+    """8 (1.1.2) Partner in der Koalition, für die ein Schritt bei diesem Gesetz schwarz ist"""
+    out = []
+    for q in b.koal:
+        if q == b.f or b.uebergang or q not in V.HAUPT: continue
+        try:
+            if any(GZ.wert(q, g, d, getattr(b.s, "erledigt", {}))[1] for d in (-1, 1)): out.append(q)
+        except Exception: pass
+    return out
 def runden(b):
     """Wer in den nächsten Runden dran ist, nach demselben Schlüssel wie koalition.wer_ist_dran"""
     s = b.s
