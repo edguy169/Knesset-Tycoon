@@ -290,6 +290,8 @@ def ohne_ihn(kopf, f):
     for c, m in (V._MARKS or {}).items():
         if c[0] != kopf or f in c or "~" + f in c or c in V._GESCH[0] or not all(x[0] for x in m.values()): continue
         P, T = V.teile(c); a = V.standardangebot(kopf, P)
+        # 7 ein Ausweg zählt nur, wenn die Computerpartner zu einem Standardangebot auch ja sagen und keine rote Linie dazwischen liegt
+        if V.rote_linie(P) or any(not SP.in_fraktion(g) and V.s_partner(g, kopf, P, T, a["halter"], a["gesetz"]) < (5 if V.CH[g]["typ"] == "Strippenzieher" else 0) for g in P[1:]): continue
         best = max(best, float(V.summe(kopf, kopf, P, a["halter"], a["gesetz"], tolq=T)[0]) * chance(kopf, P, T, a["halter"], a["gesetz"]))
     return best
 
