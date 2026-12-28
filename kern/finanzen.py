@@ -105,7 +105,7 @@ def bauen(s, p, art, stufe):
     if bau_grund(s, p, art, stufe): return False
     f = s.fin[p]; (k1, u1), (k0, u0) = stufen_daten(art, stufe), stufen_daten(art, f[art])
     if not ausgabengrenze_ok(s, p, k1 - k0, u1 - u0): return False
-    f["konto"] -= k1 - k0; _bauen(s, f, art, stufe); return True
+    f["konto"] -= k1 - k0; buchen(s, f, "bau", k0 - k1); _bauen(s, f, art, stufe); return True
 
 def abstufen(s, p, art, stufe):
     """Abstufen und Abreißen ohne Erlös. Bei der Parteizentrale läuft der alte Unterhalt noch 26 Wochen, bei den anderen endet er sofort
@@ -113,6 +113,12 @@ def abstufen(s, p, art, stufe):
     f = s.fin[p]
     if art == "zentrale": f["abbau"].append([ZENTRALE[f["zentrale"] - 1][1], 26])
     f[art] = stufe
+
+def buchen(s, f, art, x):
+    """81 Kontobuch der letzten fünf Wochen für den Finanzbericht, rechnet selbst nichts."""
+    if x:
+        ab = s.datum - datetime.timedelta(days=35)
+        f["buch"] = [e for e in f.get("buch", []) if e[0] > ab] + [(s.datum, art, x)]
 
 def unterhalt(f):
     return ZENTRALE[f["zentrale"] - 1][1] + BUERO[f["buero"]][1] + CENTER[f["center"]][1] + sum(x[0] for x in f["abbau"])
@@ -144,12 +150,12 @@ def woche(s):
     for p in list(s.fin):
         f = s.fin[p]
         # Unterhalt und Beiträge jede Woche
-        f["konto"] -= unterhalt(f)
+        f["konto"] -= unterhalt(f); buchen(s, f, "unterhalt", -unterhalt(f))
         j = s.datum.year; a = f.get("ausgaben_jahr", (j, 0.0))   # v338 (Lücke 84) Unterhalt zählt zu den laufenden Ausgaben
         f["ausgaben_jahr"] = (j, (a[1] if a[0] == j else 0.0) + unterhalt(f))
         f["abbau"] = [[u, w - 1] for u, w in f["abbau"] if w > 1]
         n = sum(f["mitglieder"].values())
-        f["konto"] += n * s.beitrag / 52
+        f["konto"] += n * s.beitrag / 52; buchen(s, f, "beitraege", n * s.beitrag / 52)
         # Mitglieder, natürlicher Abgang 0,1 % je Woche, Schwankung, Obergrenze 15 % der Wahlabsicht mal Überlast
         an = anhaenger(s, p)
         ober = 0.15 * an * ueberlast(s, p) if an else n
@@ -168,6 +174,7 @@ def woche(s):
             _zugang(f, p, BUERO[f["buero"]][2] * an / 1e5 * max(0.0, 1 - n / max(ober, 1)), "buero")
         if monat:
             f["konto"] += 0.06 * s.fin_einheit * (sitze.get(p, 0) + 1) if sitze.get(p, 0) > 0 else 0.0
+            buchen(s, f, "staatsgeld", 0.06 * s.fin_einheit * (sitze.get(p, 0) + 1) if sitze.get(p, 0) > 0 else 0.0)
             # 425 Monatsgeld gibt es nur für Sitze in der Knesset, Stadträte bringen nur das Wahlkampfgeld nach der Kommunalwahl
             if RATSGELD: f["konto"] += _ratsgeld(s, p)
             j_ = s.datum.year; mj = f.get("monatsgeld_jahr", (j_, 0.0))
@@ -180,7 +187,7 @@ def woche(s):
                 f["schuld"] *= 1 + i
                 n_m = max(1, (s.termine.get("knesset", s.datum) - s.datum).days // 30)
                 rate = f["schuld"] * i / (1 - (1 + i) ** -n_m) if i > 0 else f["schuld"] / n_m
-                rate = min(rate, f["schuld"]); f["schuld"] -= rate; f["konto"] -= rate
+                rate = min(rate, f["schuld"]); f["schuld"] -= rate; f["konto"] -= rate; buchen(s, f, "rate", -rate)
         # Kein Dispo, fehlt Geld, zuerst aus der Rücklage, dann Kredit bis zum Rahmen, sonst ist das Konto gesperrt (v338 Lücke 84)
         if f["konto"] < 0 and f.get("ruecklage", 0) > 0:
             x = min(f["ruecklage"], -f["konto"]); f["ruecklage"] -= x; f["konto"] += x

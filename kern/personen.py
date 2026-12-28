@@ -291,7 +291,7 @@ def pr_aktionen(s, rnd):
                 if "Hamas" in s.bedrohung: LD.reiz_bedrohung(s, "Hamas", st, rot=True, ausloeser="PR-Aktion")   # v338 (Befund 98)
                 if "Ägypten und Jordanien" in s.beziehung: s.beziehung["Ägypten und Jordanien"]["reize"].append([-st, False, "PR-Aktion"])
 
-def spende_annehmen(s, p, betrag): s.fin[p]["konto"] += betrag; s.spenden.append((p, s.datum.year))
+def spende_annehmen(s, p, betrag): s.fin[p]["konto"] += betrag; FI.buchen(s, s.fin[p], "spende", betrag); s.spenden.append((p, s.datum.year))
 
 def nominierbar(s, partei):
     """Wer für die Präsidentenwahl in Frage kommt (Doc Präsidentenwahl)."""
@@ -313,7 +313,7 @@ def grossspenden(s, rnd):
         for p, j in list(s.spenden):
             if rnd.random() < .3:
                 s.spenden.remove((p, j)); s.melde(f"Staatskontrolleur findet eine Großspende bei {p}")
-                if p in s.fin: s.fin[p]["konto"] -= 0.15 * 0.72 * s.fin_einheit * (FI.partei_sitze(s).get(p, 0) + 1)
+                if p in s.fin: s.fin[p]["konto"] -= 0.15 * 0.72 * s.fin_einheit * (FI.partei_sitze(s).get(p, 0) + 1); FI.buchen(s, s.fin[p], "strafe", -0.15 * 0.72 * s.fin_einheit * (FI.partei_sitze(s).get(p, 0) + 1))
                 ch = chef(s, p)
                 # 109 der Fund schadet sichtbar, dem Chef, bei den eigenen Gruppen und bei den Partnern, für Spieler und Computer gleich
                 from . import land as LD

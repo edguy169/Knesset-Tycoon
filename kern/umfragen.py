@@ -28,7 +28,7 @@ def _kaufen(s, p, n, rang1_rest=0):
     t = _topf(s, p); f = FI._konto(p, s)
     preis = PREIS[n] * s.preis
     if f["konto"] <= 0 or t["rest"] < preis + rang1_rest * PREIS[1000] * s.preis: return False
-    t["rest"] -= preis; f["konto"] -= preis
+    t["rest"] -= preis; f["konto"] -= preis; FI.buchen(s, f, "umfragen", -preis)
     return True
 
 def _anteile_milieu():

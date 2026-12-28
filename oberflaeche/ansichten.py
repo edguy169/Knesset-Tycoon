@@ -538,7 +538,11 @@ def finanzen(b, p):
     i = FI.zins(s) / 12; t = s.termine.get("knesset"); nm = max(1, (t - s.datum).days // 30) if t else 48
     sp = [j for q, j in getattr(s, "spenden", []) if q == par]
     pr = next((e[0] for e in reversed(s.chronik) if e[1].startswith("Staatskontrolleur") and e[1].endswith(f"bei {par}")), None)
-    return {"partei": par, "konto": fl(f["konto"]), "gesperrt": bool(f.get("gesperrt")), "staatsgeld": fl(FI._monatsgeld(s, par)), "beitraege": fl(n * s.beitrag / 12), "unterhalt": fl(FI.unterhalt(f) * 52 / 12), "laufend": grenze_laufend(s, par),
+    monat = {}
+    for d_, art, x in f.get("buch", []):
+        if d_ > s.datum - datetime.timedelta(days=31): monat[art] = monat.get(art, 0.0) + x
+    zahltag = next(d_ for d_ in (s.datum + datetime.timedelta(weeks=k) for k in range(1, 7)) if d_.day <= 7)
+    return {"monat": [[k_, fl(x)] for k_, x in sorted(monat.items(), key=lambda e: -e[1])], "saldo": fl(sum(monat.values())), "zahltag": iso(zahltag), "partei": par, "konto": fl(f["konto"]), "gesperrt": bool(f.get("gesperrt")), "staatsgeld": fl(FI._monatsgeld(s, par)), "beitraege": fl(n * s.beitrag / 12), "unterhalt": fl(FI.unterhalt(f) * 52 / 12), "laufend": grenze_laufend(s, par),
             "wahlkampf": {"grenze": fl(gr), "frei": fl(d["budget"]) if d else fl(gr), "laeuft": bool(d)}, "ruecklage": fl(f.get("ruecklage", 0.0)), "zins_r": FI.zins(s) * 50, "rahmen": fl(FI.kreditrahmen(s, par)), "schuld": fl(f["schuld"]), "zins": FI.zins(s) * 100,
             "rate": fl(f["schuld"] * i / (1 - (1 + i) ** -nm)) if f["schuld"] else 0, "spenden": sp, "pruefbericht": pr}
 

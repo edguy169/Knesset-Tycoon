@@ -143,13 +143,13 @@ def _bezahlen(s, ps, betrag):
         f = FI._konto(p, s); x = betrag * gew[p] / t
         _aus_ruecklage(f, x)
         if f["konto"] < x: FI.kredit(s, p, x - f["konto"])
-        y = min(x, max(0.0, f["konto"])); f["konto"] -= y; bezahlt += y; rest += x - y
+        y = min(x, max(0.0, f["konto"])); f["konto"] -= y; FI.buchen(s, f, "wahlkampf", -y); bezahlt += y; rest += x - y
         f["werbung"].append((s.datum, y))
     if rest > 0 and len(ps) > 1:   # den Rest zahlt, wer plant
         wer = SP.planer(s, ps); f = FI._konto(wer, s)
         _aus_ruecklage(f, rest)
         if f["konto"] < rest: FI.kredit(s, wer, rest - f["konto"])
-        y = min(rest, max(0.0, f["konto"])); f["konto"] -= y; bezahlt += y; f["werbung"].append((s.datum, y))
+        y = min(rest, max(0.0, f["konto"])); f["konto"] -= y; FI.buchen(s, f, "wahlkampf", -y); bezahlt += y; f["werbung"].append((s.datum, y))
     return bezahlt
 
 def woche(s):

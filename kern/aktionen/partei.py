@@ -95,7 +95,7 @@ def _umfrage(s, p, stufe, milieu=None, region=None, gesetz=None):
 @aktion("umfrage_bestellen", "Umfragen", _umfrage, lambda s, p: {"stufe": {"art": "wahl", "werte": list(UMFRAGEN)}, "milieu": {"art": "wahl", "werte": W.MIL},
         "region": {"art": "wahl", "werte": [None] + list(W.M.D["regionen"])}, "gesetz": {"art": "wahl", "werte": list(A.G)}})
 def umfrage(s, p, stufe, milieu=None, region=None, gesetz=None):
-    n = UMFRAGEN[stufe][0 if region is None else 1]; s.fin[p]["konto"] -= UM.PREIS[n] * s.preis; erg = UM.bestellen(s, p, stufe, n, milieu, region, gesetz)
+    n = UMFRAGEN[stufe][0 if region is None else 1]; s.fin[p]["konto"] -= UM.PREIS[n] * s.preis; FI.buchen(s, s.fin[p], "umfragen", -UM.PREIS[n] * s.preis); erg = UM.bestellen(s, p, stufe, n, milieu, region, gesetz)
     return {"titel": erg[1], "werte": erg[2]}
 
 # ---- Haltungen, Thema, Zielmilieu ----
