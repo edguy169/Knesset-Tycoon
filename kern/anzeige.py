@@ -531,6 +531,7 @@ REGELN = [(a, _r(b), c, d_) for a, b, c, d_ in [
     ("wahl", r"<f_a> geht mit <f_b> doch auf keine Liste", "{f_a} geht mit {f_b} doch auf keine Liste.", "{f_a} does not join a list with {f_b} after all."),
     ("regierung", r"<f_a> lehnt den Eintritt in die Regierung ab", "{f_a} lehnt den Eintritt in die Regierung ab.", "{f_a} refuses to join the government."),
     ("kommunal", r"Rat <r_r>: Bürgermeister ohne Sitze, keine Ratskoalition \(Ü\)", "In {r_r} hat die Partei des Bürgermeisters keine Sitze. Im Stadtrat gibt es keine feste Mehrheit.", "In {r_r} the mayor's party has no seats. The council has no stable majority."),
+    ("kommunal", r"Rat <r_r>: keine Mehrheit, <parteien_c> führt", "In {r_r} findet sich keine Mehrheit. Es führt die stärkste Liste, {parteien_c}.", "No majority can be found in {r_r}. The strongest list, {parteien_c}, takes the lead."),
     ("kommunal", r"Rat <r_r>: keine Koalition", "In {r_r} findet sich keine Mehrheit im Stadtrat.", "No majority can be found on the council of {r_r}."),
     ("kommunal", r"Rat <r_r>: <parteien_c>, Vize <parteien_v>", "In {r_r} regieren {parteien_c}. {parteien_v} stellt den Vize-Bürgermeister.", "{r_r} is governed by {parteien_c}. {parteien_v} provides the deputy mayor."),
     ("kommunal", r"Rat <r_r>: <parteien_c>", "In {r_r} regieren {parteien_c}.", "{r_r} is governed by {parteien_c}."),

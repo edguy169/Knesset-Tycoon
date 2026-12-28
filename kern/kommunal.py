@@ -227,6 +227,9 @@ class Rat:
                 if any(eigen.get(x) for x in c[1:]): continue
                 h = self.angebote(c)[0]
                 marks[c] = all(self._entscheidet(u, c) or self.summe(u, kopf, c, h) >= self.grenze(u) for u in c[1:])
+            if not self.stadt and not any(marks.values()):   # 25 die Sperre der anderen eigenen Mehrheit fällt, wenn sonst niemand regieren könnte
+                for c in self.kombis(kopf):
+                    h = self.angebote(c)[0]; marks[c] = all(self._entscheidet(u, c) or self.summe(u, kopf, c, h) >= self.grenze(u) for u in c[1:])
             gescheitert = set()
             if SP.MENSCHEN and self.stadt and self._mensch(kopf):
                 r_ = self._bilden_spieler(kopf, n, [c for c, ok in marks.items() if ok], rnd)
@@ -831,6 +834,8 @@ def _rat_bilden(s, r, sitze, fraktionen, kopf, rnd):
     if r in STAEDTE and rat.kopf is None:
         s.ratskoalition[r] = None; s.melde(f"Rat {r}: Bürgermeister ohne Sitze, keine Ratskoalition (Ü)"); return
     k, c, h, v_ = rat.bilden(rnd.randrange(10 ** 9))
+    fuehrt_ = None
+    if not c and r not in STAEDTE and sitze: fuehrt_ = max(sitze, key=lambda x: sitze[x]); c = (fuehrt_,); k = None   # 25 sonst führt die stärkste Liste
     s.ratskoalition[r] = c
     try:   # FAD Messung, Ratskoalitionen mit einem Paar unter Beziehungswert −60
         _p60 = [(a, b, round(rat.BW(a, b))) for a in (c or ()) for b in (c or ()) if a < b and min(rat.BW(a, b), rat.BW(b, a)) < -60]
@@ -865,7 +870,7 @@ def _rat_bilden(s, r, sitze, fraktionen, kopf, rnd):
         if mp:   # 86 der Spieler wählt selbst, ohne Antwort bleibt der Vorschlag
             wer = [q] + sorted((p_ for p_ in _PO.aktive(s, mp) if p_ is not q and p_.get("heimat") == r and not p_.get("amt") and not p_.get("chef")), key=_PO.pw, reverse=True)[:8]
             SP.frage_spaeter(s, mp, "vizeamt", "Stadtrat", {"ort": r, "amt": q["amt"], "kandidaten": [p_["name"] for p_ in wer]}, [p_["name"] for p_ in wer], standard=q["name"], wochen=2, schluessel=f"vize_{r}")
-    s.melde(f"Rat {r}: " + ("+".join(c) + (f", Vize {h}" if h else "") if c else "keine Koalition"))
+    s.melde(f"Rat {r}: keine Mehrheit, {fuehrt_} führt" if fuehrt_ else f"Rat {r}: " + ("+".join(c) + (f", Vize {h}" if h else "") if c else "keine Koalition"))
 
 def _vize_bruch(s, r, kopf, p):
     """484 Zugesagt war der Vizeposten, bekommen hat ihn jemand anderes. +60 Groll wie bei jeder gebrochenen Zusage, er zählt nur vor Ort."""
