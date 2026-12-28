@@ -357,14 +357,15 @@ def verzicht_oder_aufloesung(s, Valle, listen):
         p = L[0]
         if p in RUHEND or Valle.get(p, 0) < 0.3 or p not in B.V: continue
         if B.pfall(Valle[p], p) < 0.8: continue
-        kand = [q for q in B.P if q != p and q not in RUHEND and B.LAGER.get((q, p)) and B.BW.get((q, p), 0) >= 0
-                and B.pfall(B.V[q], q) < 0.2]
+        # 47 (1.1.2) Partner nach inhaltlicher Nähe, nicht nach den Lagern um die Kandidaten
+        kand = [q for q in B.P if q != p and q not in RUHEND and q in B.V and B.BW.get((q, p), 0) >= 0
+                and B.pfall(B.V[q], q) < 0.2 and not B.konflikt([p, q])]
         ch = PO.chef(s, p)
         # v338 (Abweichung 9) Verzicht als Angebot mit Antwort und verdecktem Wert wie in Block 1. Angebot ist die Zusage (Ministeramt
         # +20 mal Chance zu regieren) und sichere Plätze (+10), die Partei nimmt an ab 0, Gegenangebot von −15 bis 0 verlangt dazu
         # das Gesetz (+10, Ü). Der Partner gibt, solange er selbst über 0 bleibt
         kand2 = []
-        for q in sorted(kand, key=lambda x: -B.V[x]):
+        for q in sorted(kand, key=lambda x: (sum(B.w(p, a) * abs(B.POS[p][a] - B.POS[x][a]) for a in "WRSFN"), -B.V[x])):
             s.verdeckt_paar = getattr(s, "verdeckt_paar", {}); k_ = tuple(sorted((p, q)))
             if k_ not in s.verdeckt_paar: s.verdeckt_paar[k_] = 0.5 * (s.zufall.uniform(-10, 10) + s.zufall.uniform(-10, 10))
             v_p = 20 * (B.chance_reg((q, p)) if B.BLOCKCHANCE else B.pregier((q, p))) + 10 + s.verdeckt_paar[k_] - 20 * (1 - B.pfall(Valle[p], p))

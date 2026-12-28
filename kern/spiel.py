@@ -537,7 +537,8 @@ def _bildung_rechnen(s, W):
     if not r["combo"] and alt_reg and alt_reg.get("koalition"):
         # v338 (neue Lücke 176) scheitert die Bildung, regiert die alte Regierung bis zur neuen Wahl weiter (Wege zur vorgezogenen Neuwahl)
         s.regierung = dict(alt_reg, geschaeftsfuehrend=True)
-    s.melde("Regierung " + ("+".join(r["combo"]) + (" toleriert von " + "+".join(r["tolerierer"]) if r.get("tolerierer") else "") if r["combo"] else "keine, Neuwahl") + (f" (Versuch {r['versuch']}, im Amt ab {s.regierung['ab'].isoformat()})" if r["combo"] else ""))
+    wer_ = "+".join(r["combo"] or ()) + (" toleriert von " + "+".join(r["tolerierer"]) if r.get("tolerierer") else "")
+    s.melde("Regierung " + (wer_ if r["combo"] else "keine, Neuwahl") + (f" (Versuch {r['versuch']}, im Amt ab {s.regierung['ab'].isoformat()})" if r["combo"] else ""))
     if r["combo"]:   # 472 Parteien einer gemeinsamen Fraktion, die ihren Preis bekommen haben oder gehen
         for f_, p_, art_ in r.get("bezahlt") or ():
             s.melde(f"{p_} lässt sich den Eintritt in die Regierung bezahlen, " + " und ".join(("Gesetz " if a_ == "gesetz" else "Ressort ") + w_ for a_, w_ in art_)); s.__dict__.setdefault("preis_log", []).append((s.datum.isoformat(), f_, p_, [list(x) for x in art_]))
