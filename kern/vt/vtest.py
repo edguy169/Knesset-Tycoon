@@ -1273,6 +1273,25 @@ def _verbraucht(kopf, n):
     if any(x[0] == kopf for x in W_["log"][W_["gemeldet"]:]): return 2
     return int(sum(1 for x in W_["log"] if x[0] == kopf) >= n)
 
+# Fix 144 (1.1.3). Parteien einer gemeinsamen Fraktion sind nur beim Verhandeln selbst getrennt. Auswahl, Sondierung und Empfehlungen
+# rechnen mit der ganzen Fraktion. TEILEN setzt das Spiel: (Kontext, der teilt, Funktion Ergebnis -> wieder ganze Fraktionen)
+TEILEN = [None]
+def teilung(): return TEILEN[0][0]() if TEILEN[0] else contextlib.nullcontext([])
+def erweitern(c, teile_):
+    """Die Option mit allen Parteien ihrer Fraktionen."""
+    out = list(c)
+    for m in teile_:
+        if m["f"] in c: out.append(m["fp"])
+        elif "~" + m["f"] in c: out.append("~" + m["fp"])
+    return tuple(out)
+def ganz(erg): return TEILEN[0][1](erg) if TEILEN[0] and erg else erg
+def abspringer(kopf, P, antw, teile_, halter):
+    """49 Sagt eine Partei einer Fraktion nein und reicht es ohne sie, geht es ohne sie weiter, sie verlässt die Fraktion."""
+    los = [m["fp"] for m in teile_ if antw.get(m["fp"]) == "nein"]
+    rest = tuple(f for f in P if f not in los)
+    if not los or any(antw.get(f) != "ja" for f in rest[1:]) or sum(SITZE[f] for f in rest) < 61: return P, halter, []
+    return rest, {r: (kopf if h in los else h) for r, h in halter.items()}, los
+
 def formation(seed, log=False):
     global _MARKS
     rnd = random.Random(seed); POKER_FORMATION.clear()
@@ -1419,85 +1438,95 @@ def formation(seed, log=False):
             if wert <= 0: gescheitert.add(c); continue
             set_reich(c)
             # Antworten mit bis zu 2 Runden Gegenangeboten
-            halter, gesetz, anzahl, benannt = ang["halter"], ang["gesetz"], dict(ang["anzahl"]), dict(ang["benannt"])
-            angebot_key = (c, tuple(sorted(benannt.items())), tuple(sorted(anzahl.items())), gesetz)
-            versucht.add(angebot_key)
-            ok = False; gepokert = set()
-            def jag(f): return 5 if CH[f]["typ"] == "Strippenzieher" else 0
-            for runde in range(3):
-                antw = {}
-                for f in c[1:]:
-                    if MENSCH[0] and MENSCH[0].beteiligt(f):
-                        antw[f] = MENSCH[0].antwort(f, kopf, c, (), halter, gesetz, anzahl, runde, nr); continue
-                    s = summe(f, kopf, c, halter, gesetz)[0] + hv(f)
-                    ja = jag(f)
-                    antw[f] = "ja" if s >= ja else ("gegen" if s >= -15 else "nein")
-                    if _DBG_FORM: print("DBG-FORM", kopf, c, "Runde", runde, f, antw[f], "Summe", round(float(s - hv(f)), 1), "verdeckt", round(float(hv(f)), 1), flush=True)
-                    if POKER and runde == 0 and antw[f] == "ja" and TYPGEW[CH[f]["typ"]][1] >= 1.5 and sum(SITZE[x] for x in c) - SITZE[f] < 61:
-                        antw[f] = "gegen"; gepokert.add(f); PSTAT["pokert"] += 1
-                    else:
-                        aufgedeckt.add((f, kopf))
-                if gepokert and all(antw[f] != "nein" for f in c[1:]):
-                    # Pokern (S): Erwartungswert. Nachgeben: Zugeständnis an den Pokernden, die anderen antworten nach ihrer bekannten Summe.
-                    # Nein: mit der Wahrscheinlichkeit einer echten Drohung bleibt die beste Alternative ohne ihn
-                    def wert(hal, ges):
-                        ch = 1.0
-                        for f in c[1:]:
-                            if f in gepokert: continue
-                            sf = summe(f, kopf, c, hal, ges)[0] + hv(f)
-                            ch *= 1.0 if sf >= jag(f) else (0.5 if sf >= -15 else 0.0)
-                        return max(summe(kopf, kopf, c, hal, ges)[0], 0.1) * ch
-                    alt = 0.0
-                    for c2, m2 in marks.items():
-                        if c2[0] != kopf or c2 == c or c2 in gescheitert or any(x in c2 for x in gepokert) or not all(x[0] for x in m2.values()): continue
-                        if (kopf, c2) not in _ANG: _ANG[(kopf, c2)] = standardangebot(kopf, c2)
-                        a2 = _ANG[(kopf, c2)]; ch2 = 1.0
-                        for f in c2[1:]: ch2 *= 1 - dreieck_cdf(-15 - summe(f, kopf, c2, a2["halter"], a2["gesetz"])[0])
-                        alt = max(alt, max(summe(kopf, kopf, c2, a2["halter"], a2["gesetz"])[0], 0.1) * ch2)
-                    echt = 1.0
-                    for f in sorted(gepokert): echt *= 1 - dreieck_cdf(jag(f) - summe(f, kopf, c, halter, gesetz)[0])
-                    ev_nein = wert(halter, gesetz) * echt + (1 - echt) * alt
-                    best = None
-                    for f in gemischt(gepokert, kopf, c, seed):   # bei gleichem Wert gewinnt der Erste
-                        z = zugestehen(kopf, c, f, benannt, anzahl, gesetz, halter)
-                        if z and (best is None or wert(z[3], z[2]) > best[0]): best = (wert(z[3], z[2]), f, z)
-                    if best and best[0] >= ev_nein:
-                        # v338 (Abweichung 59) Verlierer ist, wer das Verlangte sonst bekommen hätte (Ressort, das den Halter wechselt)
-                        verl = sorted({halter[x] for x in halter if halter.get(x) not in (None, best[1]) and best[2][3].get(x) == best[1]})
-                        POKER_FORMATION.append((kopf, best[1], tuple(verl)))
-                        benannt, anzahl, gesetz, halter = best[2]; PSTAT["bekommt"] += 1; PSTAT["wer"][best[1]] += 1
-                    else:
-                        PSTAT["nein"] += 1
-                        if any(summe(f, kopf, c, halter, gesetz)[0] + hv(f) < jag(f) for f in gepokert):
-                            PSTAT["geht"] += 1; GEGANGEN[0] = {f for f in gepokert if summe(f, kopf, c, halter, gesetz)[0] + hv(f) < jag(f)}; antw = {f: "nein" for f in c[1:]}
-                    for f in gepokert: aufgedeckt.add((f, kopf))
-                    gepokert = set()
-                    if any(a == "nein" for a in antw.values()): break
-                    for f in [x for x in c[1:] if antw[x] == "gegen" and MENSCH[0] and MENSCH[0].beteiligt(x)]:   # 450 das Gegenangebot eines Spielers ging sonst verloren, wenn zugleich ein anderer pokerte
-                        z = MENSCH[0].forderung(f, kopf, c, (), benannt, anzahl, gesetz, halter)
+            versucht.add((c, tuple(sorted(ang["benannt"].items())), tuple(sorted(ang["anzahl"].items())), ang["gesetz"]))
+            with teilung() as teile_:
+                orig = c; c = erweitern(c, teile_); erg = None
+                if c != orig:
+                    set_reich(c); ang = nachbessern(kopf, c, standardangebot(kopf, c), verdeckt, aufgedeckt)
+                halter, gesetz, anzahl, benannt = ang["halter"], ang["gesetz"], dict(ang["anzahl"]), dict(ang["benannt"])
+                ok = False; gepokert = set()
+                def jag(f): return 5 if CH[f]["typ"] == "Strippenzieher" else 0
+                for runde in range(3):
+                    antw = {}
+                    for f in c[1:]:
+                        if MENSCH[0] and MENSCH[0].beteiligt(f):
+                            antw[f] = MENSCH[0].antwort(f, kopf, c, (), halter, gesetz, anzahl, runde, nr); continue
+                        s = summe(f, kopf, c, halter, gesetz)[0] + hv(f)
+                        ja = jag(f)
+                        antw[f] = "ja" if s >= ja else ("gegen" if s >= -15 else "nein")
+                        if _DBG_FORM: print("DBG-FORM", kopf, c, "Runde", runde, f, antw[f], "Summe", round(float(s - hv(f)), 1), "verdeckt", round(float(hv(f)), 1), flush=True)
+                        if POKER and runde == 0 and antw[f] == "ja" and TYPGEW[CH[f]["typ"]][1] >= 1.5 and sum(SITZE[x] for x in c) - SITZE[f] < 61:
+                            antw[f] = "gegen"; gepokert.add(f); PSTAT["pokert"] += 1
+                        else:
+                            aufgedeckt.add((f, kopf))
+                    if gepokert and all(antw[f] != "nein" for f in c[1:]):
+                        # Pokern (S): Erwartungswert. Nachgeben: Zugeständnis an den Pokernden, die anderen antworten nach ihrer bekannten Summe.
+                        # Nein: mit der Wahrscheinlichkeit einer echten Drohung bleibt die beste Alternative ohne ihn
+                        def wert(hal, ges):
+                            ch = 1.0
+                            for f in c[1:]:
+                                if f in gepokert: continue
+                                sf = summe(f, kopf, c, hal, ges)[0] + hv(f)
+                                ch *= 1.0 if sf >= jag(f) else (0.5 if sf >= -15 else 0.0)
+                            return max(summe(kopf, kopf, c, hal, ges)[0], 0.1) * ch
+                        alt = 0.0
+                        for c2, m2 in marks.items():
+                            if c2[0] != kopf or c2 == c or c2 in gescheitert or any(x in c2 for x in gepokert) or not all(x[0] for x in m2.values()): continue
+                            if (kopf, c2) not in _ANG: _ANG[(kopf, c2)] = standardangebot(kopf, c2)
+                            a2 = _ANG[(kopf, c2)]; ch2 = 1.0
+                            for f in c2[1:]: ch2 *= 1 - dreieck_cdf(-15 - summe(f, kopf, c2, a2["halter"], a2["gesetz"])[0])
+                            alt = max(alt, max(summe(kopf, kopf, c2, a2["halter"], a2["gesetz"])[0], 0.1) * ch2)
+                        echt = 1.0
+                        for f in sorted(gepokert): echt *= 1 - dreieck_cdf(jag(f) - summe(f, kopf, c, halter, gesetz)[0])
+                        ev_nein = wert(halter, gesetz) * echt + (1 - echt) * alt
+                        best = None
+                        for f in gemischt(gepokert, kopf, c, seed):   # bei gleichem Wert gewinnt der Erste
+                            z = zugestehen(kopf, c, f, benannt, anzahl, gesetz, halter)
+                            if z and (best is None or wert(z[3], z[2]) > best[0]): best = (wert(z[3], z[2]), f, z)
+                        if best and best[0] >= ev_nein:
+                            # v338 (Abweichung 59) Verlierer ist, wer das Verlangte sonst bekommen hätte (Ressort, das den Halter wechselt)
+                            verl = sorted({halter[x] for x in halter if halter.get(x) not in (None, best[1]) and best[2][3].get(x) == best[1]})
+                            POKER_FORMATION.append((kopf, best[1], tuple(verl)))
+                            benannt, anzahl, gesetz, halter = best[2]; PSTAT["bekommt"] += 1; PSTAT["wer"][best[1]] += 1
+                        else:
+                            PSTAT["nein"] += 1
+                            if any(summe(f, kopf, c, halter, gesetz)[0] + hv(f) < jag(f) for f in gepokert):
+                                PSTAT["geht"] += 1; GEGANGEN[0] = {f for f in gepokert if summe(f, kopf, c, halter, gesetz)[0] + hv(f) < jag(f)}; antw = {f: "nein" for f in c[1:]}
+                        for f in gepokert: aufgedeckt.add((f, kopf))
+                        gepokert = set()
+                        if any(a == "nein" for a in antw.values()): break
+                        for f in [x for x in c[1:] if antw[x] == "gegen" and MENSCH[0] and MENSCH[0].beteiligt(x)]:   # 450 das Gegenangebot eines Spielers ging sonst verloren, wenn zugleich ein anderer pokerte
+                            z = MENSCH[0].forderung(f, kopf, c, (), benannt, anzahl, gesetz, halter)
+                            if z: benannt, anzahl, gesetz, halter = z
+                        continue
+                    c_, halter, los = abspringer(kopf, c, antw, teile_, halter)
+                    if los:
+                        c = c_; antw = {f: a for f, a in antw.items() if f not in los}; benannt = {r: f for r, f in benannt.items() if f not in los}
+                        anzahl = {f: n for f, n in anzahl.items() if f not in los}
+                    if all(a == "ja" for a in antw.values()):
+                        def bleibt(hal, ges_):
+                            return summe(kopf, kopf, c, hal, ges_)[0] >= 0 and all(MENSCH[0] and MENSCH[0].beteiligt(f_) or summe(f_, kopf, c, hal, ges_)[0] + hv(f_) >= jag(f_) for f_ in c[1:])
+                        (benannt, anzahl, gesetz, halter), bez_, weg_f, dag_ = mitglieder_klaeren(kopf, c, (), benannt, anzahl, gesetz, halter, bleibt)
+                        if dag_: antw[dag_[0]] = "nein"; GEGANGEN[0] = {dag_[1]}; break
+                        ok = True; break
+                    if any(a == "nein" for a in antw.values()) or runde == 2: break
+                    # Gegenangebote einarbeiten, solange der Verhandler nicht unter 0 fällt
+                    for f in [x for x in c[1:] if antw[x] == "gegen"]:
+                        if MENSCH[0] and MENSCH[0].beteiligt(f): z = MENSCH[0].forderung(f, kopf, c, (), benannt, anzahl, gesetz, halter)
+                        else: z = zugestehen(kopf, c, f, benannt, anzahl, gesetz, halter)
+                        if _DBG_FORM: print("DBG-FORM zugestehen", f, "nichts" if not z else "Angebot geändert", flush=True)
                         if z: benannt, anzahl, gesetz, halter = z
-                    continue
-                if all(a == "ja" for a in antw.values()):
-                    def bleibt(hal, ges_):
-                        return summe(kopf, kopf, c, hal, ges_)[0] >= 0 and all(MENSCH[0] and MENSCH[0].beteiligt(f_) or summe(f_, kopf, c, hal, ges_)[0] + hv(f_) >= jag(f_) for f_ in c[1:])
-                    (benannt, anzahl, gesetz, halter), bez_, weg_f, dag_ = mitglieder_klaeren(kopf, c, (), benannt, anzahl, gesetz, halter, bleibt)
-                    if dag_: antw[dag_[0]] = "nein"; GEGANGEN[0] = {dag_[1]}; break
-                    ok = True; break
-                if any(a == "nein" for a in antw.values()) or runde == 2: break
-                # Gegenangebote einarbeiten, solange der Verhandler nicht unter 0 fällt
-                for f in [x for x in c[1:] if antw[x] == "gegen"]:
-                    if MENSCH[0] and MENSCH[0].beteiligt(f): z = MENSCH[0].forderung(f, kopf, c, (), benannt, anzahl, gesetz, halter)
-                    else: z = zugestehen(kopf, c, f, benannt, anzahl, gesetz, halter)
-                    if _DBG_FORM: print("DBG-FORM zugestehen", f, "nichts" if not z else "Angebot geändert", flush=True)
-                    if z: benannt, anzahl, gesetz, halter = z
+                if ok:
+                    h_ = {r: x for r, x in halter.items() if not r.startswith("_")}   # v338 (Abweichung 56) Rotation getrennt
+                    erg = ganz({"kopf": kopf, "combo": c, "halter": h_, "gesetz": gesetz, "versuch": nr, "empf": dict(zaehl), "marks": marks, "poker": list(POKER_FORMATION), "rot": halter.get("_rot"), "bezahlt": bez_, "gekuendigt": weg_f})
+                c = orig
             VERSUCHE.append((kopf, tuple(c), "ok" if ok else dict(antw), dict(antw)))   # 326, wirklich verhandelte Optionen (für das Verhindern), dazu die Antworten
             if log:
                 print(f"Versuch {nr} {kopf}: {c} -> {'ok' if ok else antw}")
             if not ok and "--nachbessern" not in sys.argv: gescheitert.add(c)
             if not ok: _pause(kopf, fr_, c, antw)
             if ok:
-                h_ = {r: x for r, x in halter.items() if not r.startswith("_")}   # v338 (Abweichung 56) Rotation getrennt
-                return {"kopf": kopf, "combo": c, "halter": h_, "gesetz": gesetz, "versuch": nr, "empf": dict(zaehl), "marks": marks, "poker": list(POKER_FORMATION), "rot": halter.get("_rot"), "bezahlt": bez_, "gekuendigt": weg_f}
+                return erg
     return {"kopf": None, "combo": None, "versuch": nr, "empf": dict(zaehl), "marks": marks}
 
 # ---- Regierungsbildung mit Tolerierern (Test 2026) ----
@@ -1642,60 +1671,73 @@ def formation_tol(seed, log=False):
             P, T = teile(c)
             if wert <= 0: fehl.add(c); protokoll.append((nr, kopf, c, "Wert 0")); continue
             set_reich(P)
-            halter, gesetz, anzahl, benannt = ang["halter"], ang["gesetz"], dict(ang["anzahl"]), dict(ang["benannt"])
-            key = (c, tuple(sorted(benannt.items())), tuple(sorted(anzahl.items())), gesetz)
+            key = (c, tuple(sorted(ang["benannt"].items())), tuple(sorted(ang["anzahl"].items())), ang["gesetz"])
             if key in versucht: fehl.add(c); protokoll.append((nr, kopf, c, "schon versucht")); continue
             versucht.add(key)
-            ok = False; antw = {}; stimmen = None
-            for runde in range(3):
-                antw = {}
-                for f in P[1:]:
-                    if MENSCH[0] and MENSCH[0].beteiligt(f): antw[f] = MENSCH[0].antwort(f, kopf, P, T, halter, gesetz, anzahl, runde, nr); continue
-                    s = s_partner(f, kopf, P, T, halter, gesetz) + hv(f, kopf); aufgedeckt.add((f, kopf))
-                    ja = 5 if CH[f]["typ"] == "Strippenzieher" else 0
-                    antw[f] = "ja" if s >= ja else ("gegen" if s >= -15 else "nein")
-                for t in T:
-                    if MENSCH[0] and MENSCH[0].beteiligt(t): antw["~" + t] = MENSCH[0].tolerieren(t, kopf, P, T, gesetz, runde, nr); continue
-                    s = s_tol(t, kopf, P, T, halter, gesetz) + hv(t, kopf); aufgedeckt.add((t, kopf))
-                    antw["~" + t] = "ja" if s >= 0 else ("ent" if (s >= -15 and (RESSORT_ALT or ENTH_TRAEGT)) else "nein")   # V b, eine Enthaltung trägt keine Minderheit mehr (S), Vorbild Lieberman Mai 2019. Vorschlag FAO 2 KT_AN=enthaltung_traegt stellt nur die Enthaltung zurück (Doc vor V b, Regierung steht mit mehr Ja als Nein)
-                if _DBG_FORM: print("DBG-TOL", nr, kopf, c, "Runde", runde, {k_: v_ for k_, v_ in antw.items()}, {f_: round(float((s_tol(f_, kopf, P, T, halter, gesetz) if f_ in T else s_partner(f_, kopf, P, T, halter, gesetz)) + hv(f_, kopf)), 1) for f_ in list(P[1:]) + list(T)}, flush=True)
-                ja_s = sum(SITZE[x] for x in P) + sum(SITZE[t] for t in T if antw["~" + t] == "ja")
-                nein_s = 120 - sum(SITZE[x] for x in P) - sum(SITZE[t] for t in T) + sum(SITZE[t] for t in T if antw["~" + t] == "nein")
-                stimmen = (ja_s, nein_s)
-                # v338 (Lücke 283) Pokern gilt in jeder Verhandlung gleich. In der ersten Runde verlangt ein machtbewusster Partner
-                # (Ämtergewicht ab 1,5), ohne den die Mehrheit nicht steht, ein Zugeständnis. Der Kopf gibt nach, wenn er danach nicht
-                # unter 0 fällt, sonst bleibt die Antwort ja (Ü vereinfacht ohne Erwartungswert der Alternative)
-                if POKER and runde == 0:
-                    for f in [x for x in P[1:] if antw[x] == "ja" and not (MENSCH[0] and MENSCH[0].beteiligt(x)) and tg(x, 1) >= 1.5 and ja_s - SITZE[x] <= nein_s]:
-                        z = zugestehen(kopf, P, f, benannt, anzahl, gesetz, halter)
-                        if z and summe(kopf, kopf, P, z[3], z[2], tolq=T)[0] >= 0:
-                            benannt, anzahl, gesetz, halter = z; POKER_FORMATION.append((kopf, f, ()))
-                partner_ok = all(antw[f] == "ja" for f in P[1:])
-                if partner_ok and ja_s > nein_s:
-                    def bleibt(hal, ges_):
-                        return summe(kopf, kopf, P, hal, ges_, tolq=T)[0] >= 0 and all(MENSCH[0] and MENSCH[0].beteiligt(f_) or s_partner(f_, kopf, P, T, hal, ges_) + hv(f_, kopf) >= (5 if CH[f_]["typ"] == "Strippenzieher" else 0) for f_ in P[1:]) \
-                            and all(MENSCH[0] and MENSCH[0].beteiligt(t_) or antw["~" + t_] != "ja" or s_tol(t_, kopf, P, T, hal, ges_) + hv(t_, kopf) >= 0 for t_ in T)
-                    (benannt, anzahl, gesetz, halter), bez_, weg_f, dag_ = mitglieder_klaeren(kopf, P, T, benannt, anzahl, gesetz, halter, bleibt)
-                    if dag_: antw[dag_[0]] = "nein"; GEGANGEN[0] = {dag_[1]}; break
-                    ok = True; break
-                if any(antw[f] == "nein" for f in P[1:]) or runde == 2: break
-                geaendert = False
-                for f in [x for x in P[1:] if antw[x] == "gegen"]:
-                    if MENSCH[0] and MENSCH[0].beteiligt(f): z = MENSCH[0].forderung(f, kopf, P, T, benannt, anzahl, gesetz, halter); geaendert = True   # 450 nach einem Nein liegt das alte Angebot noch einmal vor ihm (Doc Pokern, Zeile Spieler)
-                    else: z = zugestehen(kopf, P, f, benannt, anzahl, gesetz, halter)
-                    if z: benannt, anzahl, gesetz, halter = z; geaendert = True
-                if partner_ok and gesetz is None:
-                    for t in sorted(T, key=lambda x: -SITZE[x]):
-                        if PRIO[t] and summe(kopf, kopf, P, halter, (t, PRIO[t][0]), tolq=T)[0] >= 0:
-                            gesetz = (t, PRIO[t][0]); geaendert = True; break
-                if not geaendert: break
+            with teilung() as teile_:
+                orig = c; c = erweitern(c, teile_); erg = None
+                if c != orig:
+                    P, T = teile(c); set_reich(P); a = standardangebot(kopf, P, mit_gesetz=not T)
+                    if T: a["gesetz"] = gesetz_min(kopf, P, T, a["halter"])
+                    ang = a if T else nachbessern(kopf, P, a, verdeckt, aufgedeckt)
+                halter, gesetz, anzahl, benannt = ang["halter"], ang["gesetz"], dict(ang["anzahl"]), dict(ang["benannt"])
+                ok = False; antw = {}; stimmen = None
+                for runde in range(3):
+                    antw = {}
+                    for f in P[1:]:
+                        if MENSCH[0] and MENSCH[0].beteiligt(f): antw[f] = MENSCH[0].antwort(f, kopf, P, T, halter, gesetz, anzahl, runde, nr); continue
+                        s = s_partner(f, kopf, P, T, halter, gesetz) + hv(f, kopf); aufgedeckt.add((f, kopf))
+                        ja = 5 if CH[f]["typ"] == "Strippenzieher" else 0
+                        antw[f] = "ja" if s >= ja else ("gegen" if s >= -15 else "nein")
+                    for t in T:
+                        if MENSCH[0] and MENSCH[0].beteiligt(t): antw["~" + t] = MENSCH[0].tolerieren(t, kopf, P, T, gesetz, runde, nr); continue
+                        s = s_tol(t, kopf, P, T, halter, gesetz) + hv(t, kopf); aufgedeckt.add((t, kopf))
+                        antw["~" + t] = "ja" if s >= 0 else ("ent" if (s >= -15 and (RESSORT_ALT or ENTH_TRAEGT)) else "nein")   # V b, eine Enthaltung trägt keine Minderheit mehr (S), Vorbild Lieberman Mai 2019. Vorschlag FAO 2 KT_AN=enthaltung_traegt stellt nur die Enthaltung zurück (Doc vor V b, Regierung steht mit mehr Ja als Nein)
+                    if _DBG_FORM: print("DBG-TOL", nr, kopf, c, "Runde", runde, {k_: v_ for k_, v_ in antw.items()}, {f_: round(float((s_tol(f_, kopf, P, T, halter, gesetz) if f_ in T else s_partner(f_, kopf, P, T, halter, gesetz)) + hv(f_, kopf)), 1) for f_ in list(P[1:]) + list(T)}, flush=True)
+                    ja_s = sum(SITZE[x] for x in P) + sum(SITZE[t] for t in T if antw["~" + t] == "ja")
+                    nein_s = 120 - sum(SITZE[x] for x in P) - sum(SITZE[t] for t in T) + sum(SITZE[t] for t in T if antw["~" + t] == "nein")
+                    stimmen = (ja_s, nein_s)
+                    # v338 (Lücke 283) Pokern gilt in jeder Verhandlung gleich. In der ersten Runde verlangt ein machtbewusster Partner
+                    # (Ämtergewicht ab 1,5), ohne den die Mehrheit nicht steht, ein Zugeständnis. Der Kopf gibt nach, wenn er danach nicht
+                    # unter 0 fällt, sonst bleibt die Antwort ja (Ü vereinfacht ohne Erwartungswert der Alternative)
+                    if POKER and runde == 0:
+                        for f in [x for x in P[1:] if antw[x] == "ja" and not (MENSCH[0] and MENSCH[0].beteiligt(x)) and tg(x, 1) >= 1.5 and ja_s - SITZE[x] <= nein_s]:
+                            z = zugestehen(kopf, P, f, benannt, anzahl, gesetz, halter)
+                            if z and summe(kopf, kopf, P, z[3], z[2], tolq=T)[0] >= 0:
+                                benannt, anzahl, gesetz, halter = z; POKER_FORMATION.append((kopf, f, ()))
+                    P, halter, los = abspringer(kopf, P, antw, teile_, halter)
+                    if los:
+                        c = tuple(x for x in c if x not in los); antw = {f: a for f, a in antw.items() if f not in los}; benannt = {r: f for r, f in benannt.items() if f not in los}
+                        anzahl = {f: n for f, n in anzahl.items() if f not in los}; ja_s = sum(SITZE[x] for x in P) + sum(SITZE[x] for x in T if antw["~" + x] == "ja"); stimmen = (ja_s, nein_s)
+                    partner_ok = all(antw[f] == "ja" for f in P[1:])
+                    if partner_ok and ja_s > nein_s:
+                        def bleibt(hal, ges_):
+                            return summe(kopf, kopf, P, hal, ges_, tolq=T)[0] >= 0 and all(MENSCH[0] and MENSCH[0].beteiligt(f_) or s_partner(f_, kopf, P, T, hal, ges_) + hv(f_, kopf) >= (5 if CH[f_]["typ"] == "Strippenzieher" else 0) for f_ in P[1:]) \
+                                and all(MENSCH[0] and MENSCH[0].beteiligt(t_) or antw["~" + t_] != "ja" or s_tol(t_, kopf, P, T, hal, ges_) + hv(t_, kopf) >= 0 for t_ in T)
+                        (benannt, anzahl, gesetz, halter), bez_, weg_f, dag_ = mitglieder_klaeren(kopf, P, T, benannt, anzahl, gesetz, halter, bleibt)
+                        if dag_: antw[dag_[0]] = "nein"; GEGANGEN[0] = {dag_[1]}; break
+                        ok = True; break
+                    if any(antw[f] == "nein" for f in P[1:]) or runde == 2: break
+                    geaendert = False
+                    for f in [x for x in P[1:] if antw[x] == "gegen"]:
+                        if MENSCH[0] and MENSCH[0].beteiligt(f): z = MENSCH[0].forderung(f, kopf, P, T, benannt, anzahl, gesetz, halter); geaendert = True   # 450 nach einem Nein liegt das alte Angebot noch einmal vor ihm (Doc Pokern, Zeile Spieler)
+                        else: z = zugestehen(kopf, P, f, benannt, anzahl, gesetz, halter)
+                        if z: benannt, anzahl, gesetz, halter = z; geaendert = True
+                    if partner_ok and gesetz is None:
+                        for t in sorted(T, key=lambda x: -SITZE[x]):
+                            if PRIO[t] and summe(kopf, kopf, P, halter, (t, PRIO[t][0]), tolq=T)[0] >= 0:
+                                gesetz = (t, PRIO[t][0]); geaendert = True; break
+                    if not geaendert: break
+                if ok:
+                    erg = ganz({"kopf": kopf, "combo": c, "halter": {r: x for r, x in halter.items() if not r.startswith("_")}, "rot": halter.get("_rot"), "gesetz": gesetz, "versuch": nr, "empf": dict(zaehl), "wer": empf,
+                                "stimmen": stimmen, "protokoll": protokoll, "plan": plan, "poker": list(POKER_FORMATION), "bezahlt": bez_, "gekuendigt": weg_f})
+                c = orig
             protokoll.append((nr, kopf, c, "ok" if ok else dict(antw), stimmen))
             VERSUCHE.append((kopf, tuple(c), "ok" if ok else dict(antw), dict(antw)))   # 326, dazu die Antworten
             if log: print(f"Versuch {nr} {kopf}: {c} -> {'ok' if ok else antw} Stimmen {stimmen}")
             if not ok: fehl.add(c); _pause(kopf, fr_, c, antw)
             if ok:
-                return {"kopf": kopf, "combo": c, "halter": {r: x for r, x in halter.items() if not r.startswith("_")}, "rot": halter.get("_rot"), "gesetz": gesetz, "versuch": nr, "empf": dict(zaehl), "wer": empf,
-                        "stimmen": stimmen, "protokoll": protokoll, "plan": plan, "poker": list(POKER_FORMATION), "bezahlt": bez_, "gekuendigt": weg_f}
+                return erg
     return {"kopf": None, "combo": None, "versuch": nr, "empf": dict(zaehl), "wer": empf, "protokoll": protokoll, "plan": plan}
 
 def lauf_tol(N):

@@ -5,6 +5,7 @@ Jede Aktion ist ein Eintrag mit drei Teilen. parameter nennt die Eingaben, pruef
 aktion ein und die Folgen der Antworten mit folge_von.
 
 pruefen(s, p, **parameter) gibt None (geht), ein Kürzel (geht nicht) oder ein Dict mit grund, preis, farbe und folgen zurück."""
+import contextlib
 import datetime, importlib, sys
 from . import merken
 
@@ -80,7 +81,9 @@ def antwort_pruefen(s, frage, antwort, par):
     if antwort not in frage["antworten"]: return "antwort_ungueltig"
     f = PRUEFER.get(frage["art"])
     if f is None: return None
-    with regeln(): return f(s, frage, antwort, par)
+    from .. import einzeln
+    teilen = einzeln.verhandlung(s) if (frage.get("daten") or {}).get("einzeln") else contextlib.nullcontext()
+    with regeln(), teilen: return f(s, frage, antwort, par)
 def folge(s, frage, antwort, par):
     """Folge einer Antwort auf eine aufgeschobene Frage. Die Frage ist damit erledigt."""
     _laden()

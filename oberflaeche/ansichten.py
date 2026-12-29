@@ -2,7 +2,7 @@
 Schreibt nie in s und zieht keinen Zufall aus s.zufall (der Rahmen in ansicht() sichert beides zusätzlich ab).
 Parteien, Politiker, Gesetze, Regionen und Milieus gehen mit internem Namen hinaus, die Seite holt den Anzeigenamen aus dem Katalog.
 Texte sind Schlüssel in der Form §Text§, übersetzt wird erst in der Seite."""
-import datetime, hashlib, math, random, re, sys
+import contextlib, datetime, hashlib, math, random, re, sys
 from kern import spiel  # lädt alle Module des Kerns in der richtigen Reihenfolge
 from kern import (waehler as W, land as LD, finanzen as FI, politiker as PO, koalition as KO, kommunal as KM, gesetze as GZ, umfragen as UM,
                   wahlkampf as WK, themen as TH, personen as PE, buendnis as BU, regierung as RG, rotelinien as RL, wahl as WA, modell as MM)
@@ -119,8 +119,11 @@ def ansicht(partie, bildschirm, **param):
     if bildschirm not in SEITEN: raise KeyError(bildschirm)
     fn = SEITEN[bildschirm]
     if partie is None or getattr(partie, "s", None) is None: return fn(None, param) or {}
-    s = partie.s; fi0 = FI._S[0]; FI._S[0] = s; z = s.zufall.getstate(); rk = s.__dict__.get("_rot_kosten"); rk = dict(rk) if rk is not None else None
+    s = partie.s; geteilt = []; fi0 = FI._S[0]; FI._S[0] = s; z = s.zufall.getstate(); rk = s.__dict__.get("_rot_kosten"); rk = dict(rk) if rk is not None else None
     try:
+        from kern import einzeln   # 144 während einer Verhandlung zeigt die Seite jede Partei für sich
+        teilen = einzeln.verhandlung(s) if any((q.get("daten") or {}).get("einzeln") for q in partie.fragen()) else contextlib.nullcontext()
+        teilen.__enter__(); geteilt.append(teilen)
         b = Blick(partie, bildschirm, param); f = frage_zur_seite(b, bildschirm, param.get("frage"))
         if f and bildschirm in ("Abstimmung", "Gesetz") and f["daten"].get("gesetz") and not param.get("gesetz"): param["gesetz"], param["d"] = f["daten"]["gesetz"], f["daten"].get("richtung")
         d = fn(b, param) or {}
@@ -129,6 +132,7 @@ def ansicht(partie, bildschirm, **param):
         if f: d["frage_"] = f; d["fraktion_ich"] = f["fraktion"]; d["frage_hilfe"] = {x: {"gesetze": list(A.prioritaeten(V.HAUPT[x]))[:4], "alle": [g for g in A.G if A.haltung(V.HAUPT[x], g)] if x == f["fraktion"] else [], "neutral": [g for g in A.G if not A.haltung(V.HAUPT[x], g)] if x == f["fraktion"] else [], "themen": themen_wahlkampf(s) if x == f["fraktion"] else [], "sitze": V.SITZE.get(x, 0), "teile": fraktion_teile(b, x), "liste": next((L for L, ps in b.listen.items() if len(ps) > 1 and x in ps and not mit_fraktion(s, ps)), None), "wunsch": list((V.WR.get(x) or ([],))[0])} for x in V.F if V.HAUPT.get(x) in A.POS}
         return d
     finally:
+        if geteilt: geteilt[0].__exit__(None, None, None)
         s.zufall.setstate(z); FI._S[0] = fi0
         if rk is None: s.__dict__.pop("_rot_kosten", None)
         else: s._rot_kosten.clear(); s._rot_kosten.update(rk)

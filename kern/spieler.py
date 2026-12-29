@@ -66,6 +66,8 @@ def _iso(x):
 def frage_jetzt(partei, art, bildschirm, daten, antworten):
     """Antwort des Menschen, der diese Partei führt, als (Antwort, Parameter). Fehlt sie, bricht der Schritt mit FrageOffen ab."""
     L = _LAUF
+    from . import einzeln
+    if einzeln.AKTIV and einzeln.AKTIV[0]: daten = dict(daten, einzeln=True)   # 144 die Anzeige teilt die Fraktion ebenso
     if L["an"] and L["i"] < len(L["antworten"]):
         a = L["antworten"][L["i"]]
         if a["art"] == art and a["partei"] == partei:

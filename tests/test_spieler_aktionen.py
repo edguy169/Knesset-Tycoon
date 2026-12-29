@@ -234,42 +234,17 @@ def test_bildung_ueber_wochen():
     assert isinstance(getattr(p.s, "bildung", {}), dict)
     if p.s.regierung.get("geschaeftsfuehrend") or not p.s.regierung.get("koalition"): assert (p.s.termine["knesset"] - tag).days >= 200
 
-def _mit_mitglied(wahl, start):
-    """Likud verhandelt mit einer Koalition samt gemeinsamer Fraktion ZU, Hatnua will nur mit einem Ressort mehr mitgehen."""
-    import random
-    _S.clear(); p = api.Partie.neu(start, [{"partei": "Likud"}]); r = random.Random(1); alt = V._mitglied_wert; preise = []; basis = {}
-    def wert(f, q, kopf, P, T, halter, gesetz):
-        n = sum(x == f for x in halter.values()); basis[q] = min(n, basis.get(q, n)); return 5.0 if n > basis[q] else -30.0   # 49 unter −15−TRENN, sonst gibt sie der Fraktion zuliebe nach
-    V._mitglied_wert = wert
-    try:
-        for _ in range(16):
-            for _ in range(60):
-                if not p.fragen(): break
-                f = p.fragen()[0]; d = f["daten"]
-                if f["art"] == "verhandeln":
-                    o = [o for o in d["optionen"] if "ZU" in o["partner"] and not o["tolerierer"]]; e = p.antworten(f["id"], "versuchen", koalition=min(o, key=lambda o: (len(o["partner"]), -o["sitze"]))["id"])
-                elif f["art"] == "nachbessern": e = p.antworten(f["id"], "nachgeben")
-                elif f["art"] == "mitglied_preis": preise.append(copy.deepcopy(d)); e = p.antworten(f["id"], wahl)
-                else: a, par = _antwort(r, f); e = p.antworten(f["id"], a, **par)
-                if not e["ok"]: a, par = SB.antwort(r, f); p.antworten(f["id"], a, **par)
-            if any(x.startswith("Regierung ") for _, x in p.s.chronik): break
-            p.zug_beenden()
-    finally: V._mitglied_wert = alt
-    return p, preise, [x for _, x in p.s.chronik]
-
-def test_mitglied_preis_als_verhandler():
-    """472 Der Spieler verhandelt. Die kleinere Partei nennt ihren Preis, wer zahlt, behält sie, wer ablehnt, verliert sie an die Opposition oder scheitert, wenn es ohne sie nicht reicht."""
-    for start in range(1, 9):   # nicht in jeder Partie hat der Likud am Ende noch ein Ressort zu vergeben
-        p, pr, m = _mit_mitglied("zahlen", start)
-        if pr: break
-    assert pr and pr[0]["partei_m"] == "Hatnua" and isinstance(pr[0]["sitze"], int) and pr[0]["forderung"].get("ressorts"), pr
-    assert not any("kündigt die gemeinsame Fraktion" in x for x in m) and p.s.preis_log and "ZU" in p.s.regierung["koalition"], m[-5:]
-    p, pr2, m = _mit_mitglied("ablehnen", start); assert pr2 and not getattr(p.s, "preis_log", None)
-    if pr2[0]["reicht_ohne"]:
-        assert any("Hatnua kündigt die gemeinsame Fraktion ZU" in x for x in m) and p.s.sitze["Hatnua"] == pr2[0]["sitze"] and "Hatnua" not in V.MITGLIEDER["ZU"], m[-5:]
-        assert sum(p.s.sitze.values()) == 120 and sum(V.SITZE[f] for f in p.s.regierung["koalition"]) >= 61
-    else: assert any(x.endswith("Nein von Hatnua") for x in m) and "Hatnua" in V.MITGLIEDER["ZU"], m[-5:]
-    _S.clear()
+def test_einzeln_teilt_und_stellt_wieder_her():
+    """144 Beim Verhandeln ist jede Partei einer gemeinsamen Fraktion ein eigener Partner, die Auswahl der Option bleibt je Fraktion, danach steht alles wie vorher."""
+    from kern import einzeln
+    with stand() as (p, s):
+        vor = (dict(s.sitze), {f: list(V.MITGLIEDER[f]) for f in V.MITGLIEDER}, {f: n for f, n in V.SITZE.items() if n})
+        with einzeln.verhandlung(s) as teile:
+            assert teile and sum(s.sitze.values()) == 120 and sum(V.SITZE.values()) == sum(vor[2].values()), (sum(s.sitze.values()), sum(V.SITZE.values()), sum(vor[2].values()))
+            for m in teile:
+                assert m["p"] not in V.MITGLIEDER[m["f"]] and V.MITGLIEDER[m["fp"]] == [m["p"]] and V.SITZE[m["fp"]] == m["n"]
+                c = V.erweitern((m["f"], "Likud"), teile); assert m["fp"] in c and m["f"] in c
+        assert vor == (dict(s.sitze), {f: list(V.MITGLIEDER[f]) for f in vor[1]}, {f: n for f, n in V.SITZE.items() if n})
 
 def test_kommunal_listen_verhandlung():
     """484 Kommunal dieselbe Verhandlung wie vor der Knessetwahl, ohne Grenze für die Zahl der Parteien, und Block 3 rechnet danach wieder mit
@@ -528,9 +503,14 @@ def test_notfall():
             s.laufend = None; nein(p, "notfall_einbringen", "sperre_ein_jahr", gesetz=gut)
         finally: LD.druck = alt
 
+def _mit_mehrheit(s):
+    """In der Testpartie regiert eine tolerierte Minderheit, diese Prüfungen brauchen die Mehrheit."""
+    for f in s.regierung.get("tolerierer") or (): s.zufrieden.setdefault(f, copy.deepcopy(next(iter(s.zufrieden.values()))))
+    k = s.regierung["koalition"]; s.regierung["koalition"] = k[:1] + tuple(s.regierung.get("tolerierer") or ()) + k[1:]; s.regierung["tolerierer"] = (); s.regierung["minderheit"] = False
+
 def test_neuwahl():
     with stand() as (p, s):
-        s.anreiz = {}; nein(p, "aufloesungsgesetz", "keine_mehrheit"); nein(p, "knesset_aufloesen", "mehrheit_steht"); s.anreiz = {f: 50 for f in V.F}; v = p.pruefen("aufloesungsgesetz"); assert v["ok"] and v["farbe"] == "gruen"
+        _mit_mehrheit(s); s.anreiz = {}; nein(p, "aufloesungsgesetz", "keine_mehrheit"); nein(p, "knesset_aufloesen", "mehrheit_steht"); s.anreiz = {f: 50 for f in V.F}; v = p.pruefen("aufloesungsgesetz"); assert v["ok"] and v["farbe"] == "gruen"
         ja(p, "aufloesungsgesetz"); assert s.termine["knesset"] == s.datum + 18 * WOCHE; nein(p, "aufloesungsgesetz", "neuwahl_steht_fest"); nein(p, "knesset_aufloesen", "neuwahl_steht_fest")
     with stand() as (p, s):
         s.regierung["koalition"] = ("Likud",); ja(p, "knesset_aufloesen"); assert s.termine["knesset"] == s.datum + 18 * WOCHE
@@ -586,17 +566,22 @@ def test_partner_entlassen():
         s.rotation = {"erster": "Likud", "zweiter": q, "wechsel": s.datum + 90 * WOCHE}; z = s.regierung["koalition"][2]; s.zufrieden[z] = 20.0; nein(p, "partner_entlassen", "wechsel_ministerpraesident", partner=q); s.rotation = None
         ja(p, "partner_entlassen", partner=q); assert q not in s.regierung["koalition"] and q not in s.zufrieden
 
+def _mit_yb(s):
+    """Die Testpartie hat eine tolerierte Minderheit, diese Prüfung braucht eine Regierung mit YB als letztem Partner."""
+    s.regierung["koalition"] = ("Likud", "ZU", "Kulanu", "YB"); s.regierung["tolerierer"] = ()
+    for f in s.regierung["koalition"][1:]: s.zufrieden.setdefault(f, copy.deepcopy(next(iter(s.zufrieden.values()))))
+
 def test_erweitern():
     with stand() as (p, s):
-        q = s.regierung["koalition"][-1]; sz = KO.sitze_f(s); s.regierung["koalition"] = tuple(x for x in s.regierung["koalition"] if x != q); KO.ressorts_neu(s, q, sz); s.zufrieden.pop(q); s.nv_spieler_ab = s.datum
+        _mit_yb(s); q = s.regierung["koalition"][-1]; sz = KO.sitze_f(s); s.regierung["koalition"] = tuple(x for x in s.regierung["koalition"] if x != q); KO.ressorts_neu(s, q, sz); s.zufrieden.pop(q); s.nv_spieler_ab = s.datum
         nein(p, "koalition_erweitern", "partei_ungueltig", parteien=["ZZ"]); nein(p, "koalition_erweitern", "ressort_ungueltig", parteien=[q], ressorts={"Quatsch": q}); nein(p, "koalition_erweitern", "gesetz_ungueltig", parteien=[q], gesetz=[q, "Quatsch"])
         s.verdeckt_regierung = (s.datum, {(q, "Likud", V.CH[q].get("name")): 200.0}); v = p.pruefen("koalition_erweitern", parteien=[q]); assert v["ok"], v
         e = ja(p, "koalition_erweitern", parteien=[q]); assert e["erfolg"] and q in s.regierung["koalition"] and q in s.zufrieden
     with stand() as (p, s):
-        q = s.regierung["koalition"][-1]; sz = KO.sitze_f(s); s.regierung["koalition"] = tuple(x for x in s.regierung["koalition"] if x != q); KO.ressorts_neu(s, q, sz); s.zufrieden.pop(q); s.verdeckt_regierung = (s.datum, {(q, "Likud", V.CH[q].get("name")): -500.0})
+        _mit_yb(s); q = s.regierung["koalition"][-1]; sz = KO.sitze_f(s); s.regierung["koalition"] = tuple(x for x in s.regierung["koalition"] if x != q); KO.ressorts_neu(s, q, sz); s.zufrieden.pop(q); s.verdeckt_regierung = (s.datum, {(q, "Likud", V.CH[q].get("name")): -500.0})
         e = ja(p, "koalition_erweitern", parteien=[q]); assert not e["erfolg"] and q not in s.regierung["koalition"]; nein(p, "koalition_erweitern", "sperre_zwei_wochen", parteien=[q])
     with stand() as (p, s):
-        s.regierung["koalition"] = s.regierung["koalition"][1:]; nein(p, "koalition_erweitern", "nur_ministerpraesident", parteien=["ZU"])
+        _mit_yb(s); s.regierung["koalition"] = s.regierung["koalition"][1:]; nein(p, "koalition_erweitern", "nur_ministerpraesident", parteien=["ZU"])
 
 def test_verteidigung():
     with stand() as (p, s):

@@ -242,10 +242,29 @@ def _sitze_mitnehmen(s, klein, gross):
         s.regierung["koalition"] = tuple(dict.fromkeys(koal)) if isinstance(s.regierung["koalition"], tuple) else list(dict.fromkeys(koal))
         s.nachverhandeln = True
 
+def _stimmen_jetzt(s):
+    """135 Stimmenanteile nach dem Stand von jetzt, ohne den Stand der letzten echten Rechnung zu überschreiben."""
+    listen = getattr(s, "listen", None)
+    if not listen or not getattr(s, "umfrage_gemessen", None): return None
+    r0, tf0 = getattr(W.M, "R", None), W.TEILUNG_F[0]
+    try: return dict(W.anteile_land(asc=W.setze_listen(listen))[0])
+    finally: W.setze_listen(listen); W.M.R = r0; W.TEILUNG_F[0] = tf0
+
+def _umfragen_nachziehen(s, klein, vorher):
+    """135 (1.1.3). Nach Fusion und Anschluss gilt das auch in den Umfragen sofort, nicht erst bei der nächsten öffentlichen. Die
+    aufgegangene Partei steht nicht mehr darin, die übrigen Werte verschieben sich um das, was das Wählermodell jetzt anders rechnet."""
+    nachher = _stimmen_jetzt(s)
+    if vorher is None or nachher is None: return
+    for name in ("umfrage_echt", "umfrage_gemessen", "umfrage_anteile"):
+        d = getattr(s, name, None)
+        if not d: continue
+        setattr(s, name, {L: max(0.0, float(x) + float(nachher.get(L, 0.0)) - float(vorher.get(L, 0.0))) for L, x in d.items() if L != klein})
+
 def zusammenlegen(s, klein, gross, art, chef_=None, zusage=True, bleibt=None):
     """chef_ (Name) und zusage kommen aus der Verhandlung mit einem Spieler, bleibt ist die Nummer des Spielers, der nach einer Fusion zweier
     Spielerparteien weiterspielt."""
     from . import politiker as PO, gedaechtnis
+    vorher_stimmen = _stimmen_jetzt(s)   # 135
     # Bindung, je Gruppe b1 plus b2 minus b1 mal b2 (Doc Parteiidentifikation, Anteile an der Obergrenze)
     # je Flügel gerechnet (Bindung je Flügel, Folgeauftrag zu v7, Punkt 2), in einem Milieu mit einem Flügel wie vorher
     for (m, p) in list(W.PAARE):
@@ -283,7 +302,7 @@ def zusammenlegen(s, klein, gross, art, chef_=None, zusage=True, bleibt=None):
                 for a, b in (((fg, x), (fk, x)), ((x, fg), (x, fk))):
                     _V.BW[a] = (sg * _V.BW.get(a, 0.0) + sk * _V.BW.get(b, 0.0)) / (sg + sk)
         pass   # v338 (Lücke 42) der Typ wird unten nach jeder Fusion neu bestimmt (Lücke 147)
-    _sitze_mitnehmen(s, klein, gross); _ruhen(klein)
+    _sitze_mitnehmen(s, klein, gross); _ruhen(klein); _umfragen_nachziehen(s, klein, vorher_stimmen)
     # Politiker gehen mit, beim Anschluss bleibt der Chef der größeren, bei der Fusion wählen die Gruppen unter beiden (Ü nach Politikerwert)
     ck, cg = PO.chef(s, klein), PO.chef(s, gross)
     for q in PO.aktive(s, klein): q["partei"] = gross; q["chef"] = False

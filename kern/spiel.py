@@ -405,14 +405,14 @@ def _regierung_bilden(s):
     den Stand dazwischen. Ohne Spieler laufen alle Versuche in einem Zug, die Termine sind dieselben."""
     from . import spieler as _SP
     V = regierung._V; W = getattr(s, "koalsuche", None)
-    if not _SP.MENSCHEN and W is None: return _bildung_rechnen(s, None)
+    if not _SP.MENSCHEN and W is None: return _bildung_einzeln(s, None)
     if W is None:
         from . import kalender as _KA
         W = s.koalsuche = {"tag": s.datum, "nr": 0, "hoechstens": BILDUNG_VERSUCHE, "auftrag": None, "stufen": {}, "log": [], "verdeckt": {}, "nicht": set(), "versuche": [], "seeds": {}, "gesprengt": 0, "zurueck": [], "gemeldet": 0}; s.bildung_log = []
         s.letzte_wahl = s.datum; s.termine["knesset"] = _KA.regulaerer_termin(s.datum); politiker.gruppen_sitze(s)
         if s.regierung.get("koalition") and not s.regierung.get("uebergang"): s.regierung = dict(s.regierung, geschaeftsfuehrend=True)   # die alte Regierung führt die Geschäfte weiter
     V.WOCHEN[0] = W; V.GEGANGEN[0] = None
-    try: _bildung_rechnen(s, W)
+    try: _bildung_einzeln(s, W)
     except V.BildungPause:
         if W["nr"] == 0:
             k, z = W["auftrag"]; s.melde(f"Auftrag zur Regierungsbildung an {k}, {z.get(k, 0)} Empfehlungen")
@@ -450,7 +450,21 @@ def _versuche_melden(s, W):
         elif st("ent"): s.melde(f"Versuch {i} von {kopf} gescheitert, {namen}, Enthaltung von {', '.join(st('ent'))}")
         else: s.melde(f"Versuch {i} von {kopf} abgebrochen, {namen}")
 
-def _bildung_rechnen(s, W):
+def _bildung_einzeln(s, W):
+    """144 jede Partei einer gemeinsamen Fraktion verhandelt selbst (kern/einzeln.py), geteilt nur beim Verhandeln"""
+    from . import einzeln
+    def wieder_ganz(erg):
+        r, je, weg = einzeln.zusammen(s, erg)
+        if getattr(s, "rotation", None):   # eine Rotation mit einer Partei der Fraktion gilt der Fraktion, solange sie zusammenbleibt
+            um = {m["fp"]: m["f"] for m in einzeln.AKTIV[0] if not any(p == m["p"] for _, p, _ in weg)}
+            for k in ("erster", "zweiter"): s.rotation[k] = um.get(s.rotation[k], s.rotation[k])
+        return dict(r, je=je, weg_e=weg) if r.get("combo") else r
+    V = regierung._V; ende = []; V.TEILEN[0] = (lambda: einzeln.verhandlung(s), wieder_ganz, lambda: einzeln.AKTIV[0] if einzeln.AKTIV else [])
+    try: _bildung_rechnen(s, W, ende)
+    finally: V.TEILEN[0] = None
+    if ende: ende[0]()
+
+def _bildung_rechnen(s, W, ende):
     from . import treue as _TR
     if W is None or not W["nr"]: _TR.nach_wahl(s)   # Nachtrag 1 zu v43, Punkt 2 (Schalter KT_AN=chef_treue)
     def _seed(k):
@@ -547,12 +561,21 @@ def _bildung_rechnen(s, W):
     from . import kalender as _KA
     s.termine["knesset"] = (tag + datetime.timedelta(days=4 * 365)) if "termin_cheschwan" in AUS else _KA.regulaerer_termin(tag)
     if W: _versuche_melden(s, W); r = dict(r, versuch=W["nr"])
+    je, weg = r.get("je") or {}, r.get("weg_e") or []
+    ende.append(lambda: _bildung_abschluss(s, W, r, tag, je, weg))
+
+def _bildung_abschluss(s, W, r, tag, je, weg):
+    """144 das Ergebnis, wieder mit den bestehenden Fraktionen"""
+    from . import einzeln, treue as _TR
     alt_reg = s.regierung
     s.regierung = {"kopf": r["kopf"], "koalition": r["combo"], "ressorts": r.get("halter"), "versuch": r["versuch"],
                    "ab": s.datum if W else s.datum + datetime.timedelta(weeks=2 * max(1, r.get("versuch") or 1))}   # v338 (Lücke 14) alle 2 Wochen ein Versuch
     if not r["combo"] and alt_reg and alt_reg.get("koalition"):
         # v338 (neue Lücke 176) scheitert die Bildung, regiert die alte Regierung bis zur neuen Wahl weiter (Wege zur vorgezogenen Neuwahl)
         s.regierung = dict(alt_reg, geschaeftsfuehrend=True)
+    if r["combo"]:
+        if je: s.regierung["ressort_partei"] = dict(je)   # 144 jede Partei behält, was sie selbst ausgehandelt hat
+        einzeln.trennen(s, weg)
     wer_ = "+".join(r["combo"] or ()) + (" toleriert von " + "+".join(r["tolerierer"]) if r.get("tolerierer") else "")
     if r["combo"]: _ohne_dich(s, r["combo"][0], tuple(r["combo"]) + tuple("~" + t for t in (r.get("tolerierer") or ())))
     s.melde("Regierung " + (wer_ if r["combo"] else "keine, Neuwahl") + (f" (Versuch {r['versuch']}, im Amt ab {s.regierung['ab'].isoformat()})" if r["combo"] else ""))

@@ -178,6 +178,9 @@ class Mensch:
 
     # ---- Verhandler ----
     def verhandeln(self, kopf, nr, v, n, marks, opts, hv):
+        with V.teilung() as teile_: return V.ganz(self._verhandeln(kopf, nr, v, n, marks, opts, hv, teile_))
+    def _verhandeln(self, kopf, nr, v, n, marks, opts, hv, teile_):
+        voll = {V.erweitern(c, teile_): c for c in opts}; opts = list(voll)   # jede Partei für sich, die Auswahl bleibt je Fraktion
         """Ein Versuch des Spielers als Verhandler. Er wählt eine übrige Option, baut die Angebote und bessert höchstens zweimal nach."""
         p = SP.fuehrt(kopf); liste = []; self.zuletzt = (None, None)   # 461 Koalition und Antworten dieses Versuchs, für die Nachrichten
         for c in sorted(opts, key=lambda c: (-sum(V.SITZE.get(x.lstrip("~"), 0) for x in c), c)):
@@ -210,6 +213,10 @@ class Mensch:
                 x = V.s_tol(t, kopf, P, T, halter, gesetz) + hv(t); antw["~" + t] = "ja" if x >= 0 else ("ent" if x >= -15 else "nein")
             ja_s = sum(V.SITZE[x] for x in P) + sum(V.SITZE[t] for t in T if antw["~" + t] == "ja")
             nein_s = 120 - sum(V.SITZE[x] for x in P) - sum(V.SITZE[t] for t in T if antw["~" + t] != "nein")
+            P, halter, los = V.abspringer(kopf, P, antw, teile_, halter)
+            if los:
+                antw = {f: a for f, a in antw.items() if f not in los}; ja_s = sum(V.SITZE[x] for x in P) + sum(V.SITZE[t] for t in T if antw["~" + t] == "ja")
+                voll[tuple(x for x in c if x not in los)] = voll[c]; c = tuple(x for x in c if x not in los)
             weg = []
             if all(antw[f] == "ja" for f in P[1:]) and ja_s > nein_s:   # 472 die übrigen Parteien gemeinsamer Fraktionen
                 bleibt = lambda ha, ge: all(self.beteiligt(f_) or V.s_partner(f_, kopf, P, T, ha, ge) + hv(f_) >= (5 if V.CH[f_]["typ"] == "Strippenzieher" else 0) for f_ in P[1:])
@@ -223,7 +230,7 @@ class Mensch:
                 _, _, weg, dagegen = V.mitglieder_klaeren(kopf, P, T, benannt, anzahl, gesetz, halter, bleibt, zahlt=False)
                 if dagegen: antw[dagegen[0]] = "nein"; V.GEGANGEN[0] = {dagegen[1]}
             if all(antw[f] == "ja" for f in P[1:]) and ja_s > nein_s:
-                V.VERSUCHE.append((kopf, tuple(c), "ok", dict(antw)))
+                V.VERSUCHE.append((kopf, voll[c], "ok", dict(antw)))
                 return {"kopf": kopf, "combo": c, "halter": {r: x for r, x in halter.items() if not r.startswith("_")}, "gesetz": gesetz, "rot": halter.get("_rot"),
                         "poker": list(V.POKER_FORMATION), "stimmen": (ja_s, nein_s), "bezahlt": bez, "gekuendigt": weg}
             if any(antw[f] == "nein" for f in P[1:]) or runde == 2 or not any(antw[f] == "gegen" for f in P[1:]): break
@@ -244,7 +251,7 @@ class Mensch:
                 if f in pokert: V.POKER_FORMATION.append((kopf, f, tuple(sorted({halter[r] for r in halter if halter[r] not in (kopf, f) and z[3].get(r) == f}))))
                 benannt, anzahl, gesetz, halter = z
             gepokert |= pokert - set(geben)
-        V.VERSUCHE.append((kopf, tuple(c), dict(antw), dict(antw))); self.zuletzt = (c, antw)
+        V.VERSUCHE.append((kopf, voll[c], dict(antw), dict(antw))); self.zuletzt = (voll[c], antw)
         return None
 
 def aerger_farbe(f, P, T=()):
@@ -288,9 +295,10 @@ def chance(kopf, P, T, halter, gesetz, ohne=None):
 def ohne_ihn(kopf, f):
     """Wert der besten anderen Koalition des Verhandlers ohne f mal ihrer Chance, 0, wenn er keine hat, bei der alle ja sagen."""
     best = 0.0
+    teile_ = V.TEILEN[0][2]() if V.TEILEN[0] else []; f = next((m["f"] for m in teile_ if m["fp"] == f), f)
     for c, m in (V._MARKS or {}).items():
         if c[0] != kopf or f in c or "~" + f in c or c in V._GESCH[0] or not all(x[0] for x in m.values()): continue
-        P, T = V.teile(c); a = V.standardangebot(kopf, P)
+        P, T = V.teile(V.erweitern(c, teile_)); a = V.standardangebot(kopf, P)
         # 7 ein Ausweg zählt nur, wenn die Computerpartner zu einem Standardangebot auch ja sagen und keine rote Linie dazwischen liegt
         if V.rote_linie(P) or any(not SP.in_fraktion(g) and V.s_partner(g, kopf, P, T, a["halter"], a["gesetz"]) < (5 if V.CH[g]["typ"] == "Strippenzieher" else 0) for g in P[1:]): continue
         best = max(best, float(V.summe(kopf, kopf, P, a["halter"], a["gesetz"], tolq=T)[0]) * chance(kopf, P, T, a["halter"], a["gesetz"]))
