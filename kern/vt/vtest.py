@@ -552,15 +552,15 @@ def ressort_eigenwert(f, meine):
         return RESSORT_WERT * 3 * sum(WR[f][1].get(r, 0.0) for r in meine) / mx_
     return RESSORT_WERT * sum(GEWICHT[r] for r in meine if r in GEWICHT)
 TEILE = [None]   # 511, Anteile der Summe für die Begründung eines Neins, ohne Wirkung auf die Rechnung
-def nein_grund(f, kopf, c):
+def nein_grund(f, kopf, c, halter=None, gesetz=None):
     """511 Warum f (mit ~ als Tolerierer) zur Option c nein sagt, für die Sondierung des verhandelnden Spielers."""
     P, T = teile(c); g = f.lstrip("~"); tol = f.startswith("~")
     for a, b in list(itertools.permutations(P, 2)) + [(t, kopf) for t in T]:
         if streit(a, b) >= 60: return {"art": "streit", "a": CH[a]["name"], "b": CH[b]["name"]}
-    halter = standardangebot(kopf, P, mit_gesetz=False)["halter"]
+    halter = halter or standardangebot(kopf, P, mit_gesetz=False)["halter"]
     def rechne():
         TEILE[0] = {}
-        try: x, why = summe(g, kopf, P + (g,), halter, None, tol=(g,), tolq=[t for t in T if t != g]) if tol else summe(g, kopf, P, halter, None, tolq=T)
+        try: x, why = summe(g, kopf, P + (g,), halter, gesetz, tol=(g,), tolq=[t for t in T if t != g]) if tol else summe(g, kopf, P, halter, gesetz, tolq=T)
         finally: t, TEILE[0] = TEILE[0], None
         return x, why, t
     x, why, t = rechne(); wer = None

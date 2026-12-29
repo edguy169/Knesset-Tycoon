@@ -31,15 +31,15 @@ class Mensch:
     def _offen(self, p, marks):
         """Optionen, in denen die Partei vorkommt und nicht selbst verhandelt."""
         return [c for c in marks if c[0] != SP.fraktion(p) and V.NUR[0] in (None, c[0]) and any(x.lstrip("~") == SP.fraktion(p) for x in c)]
-    def _fraktionsmeinung(self, f, c):
+    def _fraktionsmeinung(self, f, c, halter=None, gesetz=None):
         """3, 4 Was die Computerparteien in der eigenen Fraktion zu dieser Koalition sagen, mit Grund."""
-        P, T = V.teile(c); h = V.standardangebot(c[0], P, mit_gesetz=False)["halter"]; out = {}
+        P, T = V.teile(c); h = halter or V.standardangebot(c[0], P, mit_gesetz=False)["halter"]; out = {}
         for p in SP.mitglieder(f):
             if SP.ist(p) or p not in V.D["CHEFS"] or p == V.HAUPT.get(f): continue
             with V.als_mitglied(f, p):
-                x = V.summe(f, c[0], P + (f,), h, None, tol=(f,), tolq=[t for t in T if t != f])[0] if f in T else V.summe(f, c[0], P, h, None, tolq=T)[0]
+                x = V.summe(f, c[0], P + (f,), h, gesetz, tol=(f,), tolq=[t for t in T if t != f])[0] if f in T else V.summe(f, c[0], P, h, gesetz, tolq=T)[0]
                 ja = x >= V.GRENZE[V.D["CHEFS"][p]["anteil"]]
-                out[p] = {"ja": bool(ja), "grund": None if ja else V.nein_grund("~" + f if f in T else f, c[0], c)}
+                out[p] = {"ja": bool(ja), "grund": None if ja else V.nein_grund("~" + f if f in T else f, c[0], c, h, gesetz)}
         return out
     def _fragen(self, p, marks, cs, anlass):
         f = SP.fraktion(p); alt = self.m["marken"]
@@ -147,7 +147,7 @@ class Mensch:
         for p in SP.in_fraktion(f):
             a, par = SP.frage_jetzt(p, "angebot", "Koalition", {"kopf": kopf, "koalition": P, "tolerierer": T, "ressorts": [r for r, h in halter.items() if h == f], "gesetz": gesetz,
                                     "rotation": halter.get("_rot"), "verteilung": {r: h for r, h in halter.items() if r != "_rot"}, "runde": runde + 1, "versuch": nr,
-                                    "aerger": aerger_farbe(f, P, T), "bruch": p != V.HAUPT.get(f), "bescheid": vor.get(f), "warum": vor.get("?" + f), "schuld": vor.get("_" + f) or [] if vor.get(f) == "geplatzt" else [], "gesperrt": gesperrt(kopf, f)}, ["annehmen", "ablehnen"] + (["gegenangebot"] if runde < 2 else []))
+                                    "aerger": aerger_farbe(f, P, T), "bruch": p != V.HAUPT.get(f), "bescheid": vor.get(f), "warum": vor.get("?" + f), "schuld": vor.get("_" + f) or [] if vor.get(f) == "geplatzt" else [], "gesperrt": gesperrt(kopf, f), "fraktion": self._fraktionsmeinung(f, tuple(P) + tuple("~" + t for t in T), halter, gesetz)}, ["annehmen", "ablehnen"] + (["gegenangebot"] if runde < 2 else []))
             if a == "ablehnen" and p != V.HAUPT.get(f): self.dagegen[f].append(p); continue   # 49 er bricht aus der Fraktion, die anderen bleiben
             if a == "ablehnen": return "nein"
             if a == "gegenangebot": aus = "gegen"; self.m["forderung"][f] = dict(par)
@@ -232,6 +232,7 @@ class Mensch:
                 if self.beteiligt(f) and f in self.m["forderung"]: ford[f] = fordern(kopf, P, f, self.m["forderung"].pop(f), benannt, anzahl, gesetz)
                 else: ford[f] = V.zugestehen(kopf, P, f, benannt, anzahl, gesetz, halter)
             a, par = SP.frage_jetzt(p, "nachbessern", "Verhandler", {"koalition": P, "tolerierer": T, "runde": runde + 1, "antworten": antw, "pokert": pokert,
+                                    "fraktionen": {f: self._fraktionsmeinung(f, c, halter, gesetz) for f in P[1:] if not self.beteiligt(f)},
                                     "forderungen": {f: _unterschied(f, z, benannt, anzahl, gesetz, halter) for f, z in ford.items()}, "angebot": _aussen(anzahl, benannt, gesetz, kopf)},
                                     ["nachgeben", "ablehnen", "neues_angebot", "abbrechen"])
             if a == "abbrechen": break
