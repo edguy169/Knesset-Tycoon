@@ -366,7 +366,12 @@ def summe(p, L, fraktion, listen_rest, spitze=None, voll=False):
             s += (bchance(L, p) - bchance((p,), p)) * K('MP', 50) * (3 if CH[p]["typ"] == "Egoist" else tg(p, 1))
         else:
             ohne = max([_kand((c,)) * bchance((c,), c) for c in CAND if LAGER[(p, c)]] + [0.0])
-            s += (_kand(L) * bchance(L, leiter) - ohne) * (mit[tuple(L)] * anteil / 61 * _Ab.ges_gewicht()) * 5 * tg(p, 1)   # Punkt D
+            zu = _kand(L) * bchance(L, leiter)
+            # 58 die Liste kann auch Partner eines Kandidaten werden, für den alle auf ihr im Lager sind. Eine Klientelpartei rechnet so
+            # nur, wenn allein die Hürde wackelt, sie bündelt sonst keine Kraft
+            if TYP[p] != "Klientel" or pfall(V[p], p) > K('AUSL_HUERDE', 0.20):
+                zu = max([zu] + [_kand((c,)) * bchance((c,), c) for c in CAND if all(LAGER[(q, c)] for q in L)])
+            s += (zu - ohne) * (mit[tuple(L)] * anteil / 61 * _Ab.ges_gewicht()) * 5 * tg(p, 1)   # Punkt D
     # Vorschlag FAB (Folgeauftrag zu v33, Schritt 6, Ra'am 2021, KT_AN=patt_chance, Werte S). Eine Partei außerhalb beider Lager mit
     # pragmatischem Chef rechnet die Chance, mit ihren Sitzen einem der beiden Kandidaten die 61 zu bringen (Patt), mal 50 wie die
     # Chance des Kandidaten auf das Amt, mal Ämtergewicht. Auf einer Liste zählt die Chance nur, wenn jeder Partner einen
