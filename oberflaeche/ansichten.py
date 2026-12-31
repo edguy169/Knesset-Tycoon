@@ -109,7 +109,7 @@ def katalog_fest(spr):
 def kopf(b):
     s = b.s; t = s.termine.get("knesset"); f = s.fin.get(b.ich) if b.ich else None; n = len(b.partie.spieler or [])
     return {"datum": iso(s.datum), "woche": s.datum.isocalendar()[1], "wahl": iso(t), "wahl_wochen": max(0, (t - s.datum).days // 7) if t else None, "vorgezogen": bool(t and (getattr(s, "neuwahl_ab", None) or (0, 0))[1] == t), "partei": b.ich,
-            "konto": fl(f["konto"]) if f else None, "am_zug": b.partie.am_zug, "spieler_zahl": n, "letzter": n < 2 or b.partie.am_zug == n - 1, "zuschauer": b.zuschauer,
+            "konto": fl(f["konto"]) if f else None, "am_zug": b.partie.am_zug, "spieler_zahl": n, "letzter": n < 2 or not any(x["nr"] > b.partie.am_zug and x["nr"] not in b.partie._pausen() for x in b.partie.spieler), "pausen": [{"nr": x["nr"], "partei": x["partei"], "bis": iso(b.partie._pausen()[x["nr"]])} for x in b.partie.spieler if x["nr"] in b.partie._pausen()], "zuschauer": b.zuschauer,
             "tutorial": (b.partie.optionen or {}).get("tutorial")}
 
 def themen_wahlkampf(s):

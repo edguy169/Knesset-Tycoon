@@ -797,12 +797,21 @@ def wahl_region(s, r, rnd):
             tag = s.datum + datetime.timedelta(weeks=2)
             s.__dict__.setdefault("stichwahl", {})[r] = dict(tag=tag, paar=tuple(stich), v=dict(v), tot=tot, sitze=dict(sitze), fraktionen=[list(f) for f in fraktionen])
             from . import wahlkampf_kommunal as _WKK; _WKK.stichwahl_start(s, r, stich, tag)
-            s.melde(out + f". Stichwahl {stich[0]} gegen {stich[1]} am {tag.isoformat()} (Beteiligung 0,88)")
+            s.melde(out + f". Stichwahl {stich[0]} gegen {stich[1]} am {tag.isoformat()} (Beteiligung 0,88)"); _abend(s, r, (stich, tag))
             return
         kopf = sieger
         out += f". Bürgermeister {s.buergermeister[r]['name']} ({sieger}, {ant * 100:.0f} %)"
-    s.melde(out)
+    s.melde(out); _abend(s, r)
     _rat_bilden(s, r, sitze, fraktionen, kopf, rnd)
+
+def _abend(s, r, stich=None):
+    """99 Wahlabend je Ort, an dem ein Spieler antritt. Erst das ganze Ergebnis, danach die Verhandlung im Rat. stich ist (Paar, Tag), wenn eine Stichwahl folgt."""
+    if not SP.MENSCHEN: return
+    x = s.kommunal_voll[r]
+    for p in sorted(SP.alle(), key=SP.nummer):
+        if not any(p in l[0] for l in x["listen"]): continue
+        SP.frage_jetzt(p, "kommunal_abend", "Kommunalwahl", {"stadt": r, "groesse": x["groesse"], "datum": x["datum"], "listen": [[list(l), round(100 * a, 1), k, k - alt] for l, a, k, alt in x["listen"]],
+                       "bm": [{"datum": g["datum"], "sieger": g["sieger"], "kandidaten": [[n, q, round(100 * a, 1)] for n, q, a in g["kandidaten"]]} for g in x["bm"]], "stichwahl": {"paar": list(stich[0]), "tag": stich[1]} if stich else None}, ["weiter"])
 
 def _ergebnis_merken(s, r, v, tot, lv, ls, listen, sitze, vorher, n, abk):
     """491 Ergebnis der eigenen Partei mit dem, was für einen Sitz nötig war, für Nachricht und Tabelle."""
@@ -849,6 +858,7 @@ def stichwahl_woche(s, rnd):
         s.stichwahl.pop(r)
         sieger, ant, _ = buergermeisterwahl(s, r, d["v"], d["tot"], nur=d["paar"])
         s.melde(f"Stichwahl {r}: Bürgermeister {s.buergermeister[r]['name']} ({sieger}, {ant * 100:.0f} %)")
+        if r in (getattr(s, "kommunal_voll", None) or {}): _abend(s, r)
         if d.get("nachwahl"): _nach_neuwahl(s, r, d["sitze"], d["fraktionen"], sieger, rnd); continue
         _rat_bilden(s, r, d["sitze"], d["fraktionen"], sieger, rnd)
 

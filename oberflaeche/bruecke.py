@@ -19,7 +19,7 @@ def ordner():
 # Was an der Regierung so wichtig ist, dass es als Fenster kommt
 _REGIERUNG = re.compile(r"(Regierung |Neuwahl am |Auftrag zur Regierungsbildung|Empfehlungen für |Versuch \d+ von |Nächster Versuch |Letzte Gespräche in Versuch |Keine Regierung |Konstruktives Misstrauensvotum|Nachverhandlung, Regierung |Erweiterung, Regierung |Koalition ohne Mehrheit|Bestätigung gescheitert|.+ (lässt die Regierung platzen|löst die Knesset auf|verlässt die Koalition|bleibt in der Regierung und verlässt .+|gibt den Auftrag zur Regierungsbildung zurück.+|verhandelt über .+ ohne .+|wirft .+ aus der Regierung))")
 # 193 Was die eigene Partei direkt trifft, öffnet ein Fenster
-_EIGENES = re.compile(r"(löst sich nach der Wahl auf|bricht die Zusage an|löst die gemeinsame Fraktion|kündigt die gemeinsame Fraktion|verlässt die Fraktion|bricht beim Kerninteresse|verliert in der Nachverhandlung|übernimmt die freien Ressorts|führt einen Flügel in|tritt aus .+ aus$|spaltet sich|verlässt die Ratskoalition)")
+_EIGENES = re.compile(r"(Streit zwischen .* über die Antwort|löst sich nach der Wahl auf|bricht die Zusage an|löst die gemeinsame Fraktion|kündigt die gemeinsame Fraktion|verlässt die Fraktion|bricht beim Kerninteresse|verliert in der Nachverhandlung|übernimmt die freien Ressorts|führt einen Flügel in|tritt aus .+ aus$|spaltet sich|verlässt die Ratskoalition)")
 def _spieler():
     from kern import spieler as SP; return set(SP.alle())
 def _eigenes(p, e):
@@ -180,6 +180,13 @@ class Bruecke:
             self._n = None; self._sichern_still()
         return r
     def fragen(self): return sauber(self._p.fragen()) if self._p is not None else []
+    def aussetzen(self, wochen):
+        """73 Der Spieler am Zug setzt aus, danach geht es beim nächsten weiter oder die Woche wird gerechnet"""
+        with self._schloss:
+            if self._p is None: return {"ok": False}
+            n = len(self._p.s.chronik); return sauber(self._nach_woche(dict(self._p.aussetzen(wochen)), n))
+    def aussetzen_ende(self, nr):
+        with self._schloss: return self._p.aussetzen_ende(nr) if self._p is not None else {"ok": False}
     def stimme_auto(self, an):
         """207 Abstimmungen beim Vorspulen dem Computer überlassen"""
         with self._schloss:

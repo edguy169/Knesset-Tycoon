@@ -302,7 +302,7 @@ def kabinett(b, p):
     soll = "KabinettRotation" if rot else "KabinettPartner" if b.rolle == "partner" and not b.uebergang else "KabinettOpp" if b.f and b.rolle in ("opposition", "tolerierer") else "Kabinett"
     if b.name != soll: return {"umleiten": soll}
     ms = [minister(b, "Amt des Ministerpräsidenten")] + [minister(b, r) for r in sorted(A.RESSORTS, key=lambda r: -A.GEWICHT.get(r, 0))]; ges = sum(b.sz.get(f, 0) for f in b.koal)
-    pa = [{"fraktion": f, "chip": zufriedenheit(b, f), "stufe": st_partner(b, f), "ohne": ges - b.sz.get(f, 0), "ich": f == b.f} for f in b.koal[1:]] if not b.uebergang else []
+    pa = [{"fraktion": f, "chip": zufriedenheit(b, f), "stufe": st_partner(b, f), "entlassbar": LD.streit_zahl(b.s, b.koal[0], f, "veto") >= 2, "ohne": ges - b.sz.get(f, 0), "ich": f == b.f} for f in b.koal[1:]] if not b.uebergang else []
     aus = {"rolle": b.rolle, "minister": ms, "uebergang": b.uebergang, "nr": regierung_nr(b), "seit": iso(s.regierung.get("ab")) if not b.uebergang else None, "sitze": ges, "parteien": _regierungsparteien(b), "partner": pa, "tolerierer": list(b.tol), "ich": b.ich, "kopf": b.kopf, "es_bleiben": _es_bleiben(b), "eigene_ressorts": [r for r, h in b.halter.items() if h == b.f] if b.f else []}
     if rot:
         w = rot.get("wechsel"); gt = rot.get("getauscht"); a, z = rot["erster"], rot["zweiter"]; ab = getattr(s, "regierung_seit", s.datum); feste = w and w.year < 9000

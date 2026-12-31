@@ -28,7 +28,7 @@ def koalition_verlassen(s, p):
 
 def _entlassbar(s):
     rot = getattr(s, "rotation", None); koal = s.regierung["koalition"]
-    return [q for q in koal[1:] if q in s.zufrieden and KO.stufe(s.zufrieden[q], V.CH[q]["typ"]) >= 3 and not (rot and q == rot.get("zweiter"))]
+    return [q for q in koal[1:] if q in s.zufrieden and (KO.stufe(s.zufrieden[q], V.CH[q]["typ"]) >= 3 or LD.streit_zahl(s, koal[0], q, "veto") >= 2) and not (rot and q == rot.get("zweiter"))]
 def _kopf_lage(s, p):
     if not regierung_steht(s): return "keine_regierung"
     f = SP.fraktion(p); return None if f == s.regierung["koalition"][0] and SP.fuehrt(f) else "nur_ministerpraesident"

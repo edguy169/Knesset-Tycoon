@@ -204,7 +204,7 @@ def vorlage_einbringen(s, f, g, d, abzug):
 def _vorlage_melden(s):
     """Fragt die Spieler nach ihrer Stimme zur laufenden Vorlage. Ohne Antwort stimmen sie nach ihrer Haltung."""
     if not SP.MENSCHEN: return
-    for lauf in (s.laufend, getattr(s, "laufend_not", None)):
+    for lauf in (getattr(s, "laufend", None), getattr(s, "laufend_not", None)):
         if not lauf: continue
         f, g, d, tag = lauf[:4]; koal = s.regierung.get("koalition") or ()
         for q in _V.F:
@@ -1606,6 +1606,8 @@ def woche(s, neuwahl):
     for q in list(s.zufrieden):
         if _V.CH[q]["typ"] == "Loyalist" and any(v >= 80 for (fq, m, a), v in getattr(s, "gruppen_groll", {}).items() if fq == q):
             s.zufrieden[q] = 0.0
+    qs = s.regierung.pop("rauswurf_streit", None)   # 96 nach dem zweiten Veto des Verteidigungsministers
+    if qs in s.zufrieden and qs in s.regierung["koalition"][1:] and sum(sz.get(x, 0) for x in s.regierung["koalition"] if x != qs) >= 61 and not wahlpause and qs != (getattr(s, "rotation", None) or {}).get("zweiter"): rauswerfen(s, qs, sz)
     for q in list(s.zufrieden):
         if stufe(s.zufrieden[q], _V.CH[q]["typ"]) == 4:
             austreten(s, q, sz, f"{q} verlässt die Koalition")

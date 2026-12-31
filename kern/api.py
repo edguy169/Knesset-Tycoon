@@ -3,7 +3,7 @@ am Zug ist. Alles darin ist einfach sicherbar, angefangene Rechnungen liegen nie
 
 Weil der Kern Zustand in Modulvariablen hält, lebt je Prozess immer nur eine Partie."""
 import datetime
-from . import spiel, spieler as SP, kommunal, ereignisse
+from . import spiel, spieler as SP, kommunal, ereignisse, koalition
 from . import aktionen as AK
 from .aktionen import gruendung, merken, listen as AL
 
@@ -185,7 +185,7 @@ class Partie:
         if self._frage: return self._bild(False, grund="frage_offen")
         if self._phase == "zug" and self.am_zug is not None:
             if any(f["pflicht"] for f in SP.offene(self.s, self._partei())): return self._bild(False, grund="frage_offen")
-            n = next((x["nr"] for x in self.spieler if x["nr"] > self.am_zug), None)
+            n = next((x["nr"] for x in self.spieler if x["nr"] > self.am_zug and x["nr"] not in self._pausen()), None)
             if n is not None: self.am_zug = n; return self._bild(False)
         if self._phase == "zug":
             self._phase = "woche"; self._schritt = 0; self._antworten = []; self._chronik_ab = len(self.s.chronik)
@@ -193,6 +193,28 @@ class Partie:
                 self._ablauf()
                 if self._frage: return self._bild(False)
         return self._rechnen()
+
+    # 73 Aussetzen bei mehreren Spielern
+    def _pausen(self): return self.__dict__.setdefault("pause", {})
+    def aussetzen(self, wochen):
+        """Der Spieler am Zug setzt für einige Wochen aus, die anderen spielen allein weiter. Abstimmungen übernimmt so lange der Computer nach
+        den Regeln der Partei. Es endet vorzeitig, sobald ihn etwas fragt."""
+        if self.am_zug is None or self._phase != "zug" or self._frage: return self._bild(False, grund="frage_offen")
+        if all(x["nr"] == self.am_zug or x["nr"] in self._pausen() for x in self.spieler): return self._bild(False, grund="alle_setzen_aus")
+        if any(f["pflicht"] for f in SP.offene(self.s, self._partei())): return self._bild(False, grund="frage_offen")
+        nr, p = self.am_zug, self._partei()
+        self._pausen()[nr] = self.s.datum + datetime.timedelta(weeks=int(wochen)); koalition.stimme_auto_setzen(self.s, p, True)
+        return self.zug_beenden()
+    def aussetzen_ende(self, nr=None):
+        for n in ([nr] if nr is not None else list(self._pausen())):
+            if self._pausen().pop(n, None) is None: continue
+            p = next((x["partei"] for x in self.spieler if x["nr"] == n), None)
+            if p: SP.setzen(self.s); koalition.stimme_auto_setzen(self.s, p, False)
+        return {"ok": True}
+    def _pausen_pruefen(self):
+        for x in self.spieler:
+            bis = self._pausen().get(x["nr"])
+            if bis and (self.s.datum >= bis or any(f["art"] != "abstimmung" for f in SP.offene(self.s, x["partei"]))): self.aussetzen_ende(x["nr"])
 
     def _ablauf(self):
         """Fragen ohne Pflicht, deren Frist mit dieser Woche endet, gehen mit ihrer Standardantwort aus."""
@@ -212,7 +234,7 @@ class Partie:
             SP.lauf_an(self._antworten)
             try: schritt(s)
             except SP.FrageOffen as e:
-                st.zurueck(); SP.setzen(s); self._frage = e.frage; self.am_zug = SP.nummer(e.frage["partei"])
+                st.zurueck(); SP.setzen(s); self._frage = e.frage; self.am_zug = SP.nummer(e.frage["partei"]); self.aussetzen_ende(self.am_zug)
                 return self._bild(False, s.chronik[self._chronik_ab:])
             except BaseException:
                 if st: st.zurueck()
@@ -220,7 +242,7 @@ class Partie:
             finally: SP.lauf_aus()
             self._antworten = []; self._schritt += 1; self._abgleichen()
         self._schritt = 0; self._phase = "zug"; m = s.chronik[self._chronik_ab:]
-        if self.spieler: self.am_zug = self.spieler[0]["nr"]; AK.zug_beginn(s)
+        if self.spieler: self._pausen_pruefen(); self.am_zug = next((x["nr"] for x in self.spieler if x["nr"] not in self._pausen()), self.spieler[0]["nr"]); AK.zug_beginn(s)
         return self._bild(True, m)
 
 def gruendung_pruefen(felder):

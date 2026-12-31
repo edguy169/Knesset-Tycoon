@@ -776,6 +776,29 @@ def einsatz_beenden(s):
 
 def einsatz_optionen(ziel): return [o for o in WERTE if o != "Kontrolle" or ziel in ("Hamas", "Hisbollah")]
 
+def ministerstreit(s, kopf, f, art, will_mp, will_vm, a):
+    """96 (Pascal) Ministerpräsident und Verteidigungsminister streiten öffentlich, nach einem Veto (veto) oder wenn der Minister überstimmt wird
+    (ueberstimmt). Jedes Milieu steht zu dem, dessen Antwort ihm näher liegt. Nach dem zweiten Mal in einem Jahr darf der Ministerpräsident den
+    Partner entlassen, beim Überstimmen hat dessen Partei einen guten Grund zu gehen. Für Spieler und Computer gleich."""
+    from . import politiker as PO, beliebtheit as BE
+    import sys as _sy
+    W_ = _sy.modules["kern.waehler"]; cm, cv = PO.chef(s, _V.HAUPT.get(kopf)), PO.chef(s, _V.HAUPT.get(f))
+    log = s.__dict__.setdefault("ministerstreit", []); log[:] = [x for x in log if (s.datum - x[0]).days <= 365]; log.append((s.datum, art, kopf, f))
+    fuer = {}
+    for m in MIL:
+        lo, hi = W_.M.D["spannen"][m]["S"][:2]; mi = (lo + hi) / 2; dm, dv = abs(wert_option(will_mp, a) - mi), abs(wert_option(will_vm, a) - mi)
+        if abs(dm - dv) < 5: continue
+        g = 1 if dm < dv else -1; fuer[m] = g
+        for c, x in ((cm, g), (cv, -g)):
+            if c: BE.stoss_milieu(c, m, x * STREIT_WIRKUNG * float(c.get("bek") or 0) / 100)
+    n = streit_zahl(s, kopf, f, art)
+    s.melde(f"Streit zwischen {kopf} und {f} über die Antwort auf den Angriff, " + ("Veto" if art == "veto" else "überstimmt") + (", zum zweiten Mal in einem Jahr" if n >= 2 else ""))
+    if n < 2: return
+    if art == "ueberstimmt": s.__dict__.setdefault("austritt_grund", {})[f] = s.datum + datetime.timedelta(weeks=26)
+    elif not SP.fuehrt(kopf) and cm and cm.get("anteil") != "pragmatisch": s.regierung["rauswurf_streit"] = f   # der Computer nutzt es, wenn die Mehrheit bleibt
+STREIT_WIRKUNG = 1.0   # wie ein Monat guter oder schlechter Regierungsbilanz
+def streit_zahl(s, kopf, f, art): return sum(1 for t, x, k, q in getattr(s, "ministerstreit", None) or [] if (x, k, q) == (art, kopf, f) and (s.datum - t).days <= 365)
+
 def einsatz_groll(s, wahl, a, ziel, opts):
     # 158 (BH, von Pascal entschieden). Ein Partner, der eine härtere Antwort wollte als die beschlossene, verliert Zufriedenheit
     # wie bei einem widerwillig getragenen Gesetz, 5 je Stufe (S). Gilt für alle Partner außer der Partei des Ministerpräsidenten.
@@ -890,11 +913,12 @@ def einsatz(s, rnd):
                         # allein (5 je Stufe) fiel Yisrael Beiteinu von 60 auf 50 und blieb. Schalter KT_AUS=minister_ueberstimmt
                         if "minister_ueberstimmt" not in (os.environ.get("KT_AUS") or "").split(",") and f in getattr(s, "zufrieden", {}):
                             s.zufrieden[f] = max(0.0, s.zufrieden[f] - 30)
+                        ministerstreit(s, kopf, f, "ueberstimmt", wmp, wahl, a)
                         durch = f"Ministerpräsident ({kopf}) setzt {wmp} statt {wahl} gegen den Verteidigungsminister ({f}) durch"; wahl = wmp
                     else:
                         durch = f"Ministerpräsident ({kopf}) setzt {wmp} statt {wahl} durch" + ("" if _co_a and SP.fuehrt(f) else f", {f} stimmt zu"); wahl = wmp   # 159 wer nicht gefragt wurde, hat auch nicht zugestimmt
                 else:
-                    s.melde(f"{f} blockiert {wmp}, den der Ministerpräsident will")
+                    s.melde(f"{f} blockiert {wmp}, den der Ministerpräsident will"); ministerstreit(s, kopf, f, "veto", wmp, wahl, a)
         if durch: s.melde(f"{durch}, nach dem Angriff ({ziel}, Anlass {a:.0f})")
         einsatz_groll(s, wahl, a, ziel, opts)
         bewerten(s, a, wahl)
