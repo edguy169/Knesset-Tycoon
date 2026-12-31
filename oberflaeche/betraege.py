@@ -40,6 +40,7 @@ def stand(s, g, spr="de"):
 def wunschstufe(p, g):
     """Stufe, die der Position der Partei am nächsten liegt, wie abgeleitet._wunsch (bei Beträgen −1, 0, +1)"""
     if art(g) != "auswahl": return A.haltung(p, g)
+    if p in A.SPIELER_ZIEL.get(g, ()): return A.SPIELER_ZIEL[g][p]   # 208 selbst festgelegt
     ax = A.G[g]["achsen"]; e0 = next(iter(ax.values())); s0 = e0["start"]; h = A.haltung(p, g)
     fest = A.FEST_ZIEL.get(g, {}).get(p)
     if fest is not None: return next((i for i, o in enumerate(e0["opts"]) if o[0] == fest), s0)

@@ -1,6 +1,6 @@
 """Ansichten Land und Wähler, Knesset und Regierung"""
 import datetime, sys
-from kern import spieler as SP
+from kern import spieler as SP, parteien as _PA
 from .ansichten import (sicht, A, V, W, LD, FI, PO, KO, KM, GZ, UM, TH, RL, RG, B, N, STUFE, ANTEIL, c, stufen, iso, fl, runde, pos, wuerfel, amt, sitze_fraktionen, liste_von, eigene_umfragen,
                         zerlege, parteien_aktiv, umfrage_tabelle, lage_farbe, lage_wert, wohnpreise, regionswahl, fragen, termine, katalog_fest)
 L_, G_, O_, R_ = "gruen", "gelb", "orange", "rot"
@@ -106,8 +106,12 @@ def gesetz_zeile(b, g, par, themen, prio, vorgemerkt):
     bed = None
     if g == "Haltung zum Atomabkommen" and not b.s.status.get("atomabkommen"): bed = "§erst nach dem Atomabkommen mit dem Iran§"
     if g in ("Wehrdienstdauer", "Wehrdienst für Ultraorthodoxe", "Zivildienst für arabische Bürger") and GZ.erledigt_ja(b.s, "Berufsarmee"): bed = "§entfällt mit der Berufsarmee§"
-    fest = (getattr(b.s, "haltung_fest", None) or {}).get((par, g)) is not None
-    return {"gesetz": g, "art": B.art(g), "stand": B.stand(b.s, g, b.spr), "optionen": B.optionen(g, b.spr), "haltung": B.wunschstufe(par, g) if par in A.POS else 0, "fest": fest, "ki": ki, "thema": g in themen, "prio": g in prio, "rot": rote_linien(b, g) if b.koal else [], "aus": bed,
+    # 208 gezeigt wird, was gewählt ist, auch wenn es erst ab der nächsten Woche gilt
+    k = (par, g); neu = getattr(b.s, "haltung_neu", None) or {}; ziel = getattr(b.s, "haltung_ziel", None) or {}
+    fest = neu[k] is not None if k in neu else k in ziel; h = B.wunschstufe(par, g) if par in A.POS else 0
+    if k in neu: h = neu[k] if neu[k] is not None else (_PA.ziel_auto(par, g) if B.art(g) == "auswahl" else A.wunsch(par, g)[0])
+    if B.art(g) == "ja_nein": h = int(h > 0)
+    return {"gesetz": g, "art": B.art(g), "stand": B.stand(b.s, g, b.spr), "optionen": B.optionen(g, b.spr), "haltung": h, "fest": fest, "ab_woche": k in neu, "ki": ki, "thema": g in themen, "prio": g in prio, "rot": rote_linien(b, g) if b.koal else [], "aus": bed,
             "vorgemerkt": g == vorgemerkt, "veto": veto(b, g)}
 def veto(b, g):
     """8 (1.1.2) Partner in der Koalition, für die ein Schritt bei diesem Gesetz schwarz ist"""

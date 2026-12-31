@@ -396,6 +396,9 @@ def zusammenlegen(s, klein, gross, art, chef_=None, zusage=True, bleibt=None):
         for L, ps in s.listen.items(): neu[L] = list(ps)
         W.setze_listen(neu)
     else: W.setze_listen({L: list(ps) for L, ps in W._START_LISTEN.items()})
+    # 208 was ein Spieler festgelegt hat, gilt in der fusionierten Partei weiter. Haben beide Seiten etwas festgelegt, gilt die Seite, die bleibt.
+    # Beim Anschluss bleibt das Programm der größeren Partei
+    from . import parteien as _PAh; _PAh.festlegung_mitnehmen(s, klein, gross, art, vor=art == "fusion" and bleibt is not None and bleibt == (getattr(s, "menschen", None) or {}).get(klein))
     SP.partei_wechseln(s, klein, gross, bleibt)
     s.zusagen = [dict(z, partei=_tauschen(z.get("partei"), klein, gross), partner=_tauschen(z.get("partner"), klein, gross)) if z.get("seit") != s.datum else z for z in getattr(s, "zusagen", None) or []]   # 231
     from . import ansehen; ansehen.liste(s, [gross, klein])   # 69

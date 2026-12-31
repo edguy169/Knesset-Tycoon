@@ -638,6 +638,19 @@ def haltung_festlegen(s, p, g, ziel_opt):
     if f in _V.F and _V.HAUPT.get(f) == p: _V.PRIO[f] = A.prioritaeten(p)
     return True
 
+def festlegung_mitnehmen(s, klein, gross, art, vor=False):
+    """208 Festgelegte Haltungen von klein gehen bei einer Fusion auf gross über, vor heißt, sie gelten auch gegen die von gross."""
+    ziel_ = _A().SPIELER_ZIEL
+    for d in (getattr(s, "haltung_ziel", None) or {}, getattr(s, "haltung_neu", None) or {}):
+        for (p, g), z in list(d.items()):
+            if p != klein: continue
+            d.pop((p, g))
+            if art == "fusion" and (vor or (gross, g) not in d): d[(gross, g)] = z
+    for g, fest in ziel_.items():
+        z = fest.pop(klein, None)
+        if z is not None and art == "fusion" and (vor or gross not in fest): fest[gross] = z
+    _A().wr_leeren()
+
 def haltungen_woche(s):
     """Beim Wochenwechsel werden die vorgemerkten Haltungen der Spieler gültig (Doc Gründung und Position einer Partei)."""
     for (p, g), z in list(getattr(s, "haltung_neu", {}).items()):
