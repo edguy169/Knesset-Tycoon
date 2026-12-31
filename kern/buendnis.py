@@ -57,8 +57,29 @@ def _wert(p, q, art, voll=False, klein=None):
         # (Doc Gründung, Abwägung, „die Spitze mit +20 mal Ämtergewicht, beim Egoisten dreifach“). Die Zusage des Ministeramts bleibt
         if SPITZE_PREIS and art == "anschluss" and kl:
             v -= 20 * B.tg(p, 1) * (3 if (B.CH.get(p) or {}).get("typ") == "Egoist" else 1)
-        return v
+        return v + mitgift(p, q)
     finally: sys.argv = alt; B.INH_FAKTOR = 1.0
+
+AMT_WERT = 2.5; AMT_HOECHST = 25.0; FRAKTION_WERT = 10.0
+def mitgift(p, q):
+    """232, 134 (Pascal) Was für p noch dafür spricht, mit q zusammenzugehen. Die Posten, die q heute in der Regierung hat, nach ihrem Gewicht (halb so
+    viel wie in Koalitionsverhandlungen, geteilt wird ja), und eine schon bestehende gemeinsame Fraktion (halb so viel wie ein Ministeramt)."""
+    from .regierung import _V
+    from .politiker import FRAKTION_DER_PARTEI as FP
+    from . import finanzen as FI
+    s = FI._S[0]; r = getattr(s, "regierung", None) or {}; fp, fq = FP.get(p), FP.get(q); x = 0.0
+    if fp and fp == fq: return FRAKTION_WERT
+    if fq in (r.get("koalition") or ()) and not r.get("uebergang"):
+        x = sum(_V.GEWICHT.get(k, 1) for k, h in (r.get("ressorts") or {}).items() if h == fq) + (4 if r["koalition"][0] == fq else 2 if (getattr(s, "rotation", None) or {}).get("zweiter") == fq else 0)
+    return min(AMT_HOECHST, AMT_WERT * x * B.tg(p, 1))
+FERN = {"pragmatisch": 50, "prinzipientreu": 35, "kompromisslos": 25}
+def zu_fern(p, q, art, klein=None):
+    """224 (Pascal) Wer in einer anderen Partei aufgeht, will sie inhaltlich nahe haben, Kompromisslose am nächsten. Geprüft auf seinen wichtigen
+    Feldern, beim Anschluss nur für den, der aufgeht, bei der Fusion für beide."""
+    for x in ((p, q) if art == "fusion" else (klein or p,)):
+        g = FERN.get((B.CH.get(x) or {}).get("anteil"), 35)
+        if any(abs(B.POS[p][a] - B.POS[q][a]) > g for a in "WRSFN" if B.w(x, a) >= (3 if g == 50 else 2)): return True
+    return False
 
 EIGEN_TYP = {"Egoist": 1.5, "Volkstribun": 1.5, "Überzeugter": 1.5, "Karrierist": 0.5}   # übrige Typen 1,0 (S)
 WAHLKAMPF_KOSTEN = 15   # Kosten, allein klar unter der Hürde anzutreten, in Punkten der Summe (S), doppelt, wenn die Kasse im Minus ist
@@ -70,7 +91,9 @@ def eigenstaendigkeit(s, p):
     from . import politiker as PO
     b = max([float(W.VG[i]) for i, (m, x) in enumerate(W.PAARE) if x == p] or [0.0])
     ch = PO.chef(s, p)
-    return (10 + 40 * b + beste_wahl(s, p)) * (EIGEN_TYP.get(ch["typ"], 1.0) if ch else 1.0)
+    if A.TYP.get(p) == "Personen": b = 0.0   # 209 bei einer Personenpartei zählt, was der Chef davon hat, die Partei ist Verhandlungsmasse
+    # 222 (Pascal) jede Wahl ohne eigene Kandidatur halbiert den Wert, eine eigene Kandidatur stellt ihn wieder her
+    return (10 + 40 * b + beste_wahl(s, p)) * (EIGEN_TYP.get(ch["typ"], 1.0) if ch else 1.0) * 0.5 ** (getattr(s, "ohne_antritt", None) or {}).get(p, 0)
 
 EIGEN_BESTE = "eigen_beste" not in (os.environ.get("KT_AUS") or "").split(",")
 def beste_wahl(s, p):
@@ -159,8 +182,7 @@ def pruefen(s):
             # (50), auch wenn sie dem anderen weniger wichtig ist (Doc Nähe, „zusammen mindestens 5“ gilt dort für Listen)
             if EIGENKERN:
                 _art0 = "fusion" if (q in vl and _pf(q, V.get(q, 0.0)) >= _gefahr(q, V)) else "anschluss"
-                _wer = (p, q) if _art0 == "fusion" else (p,)
-                if any(abs(B.POS[p][a_] - B.POS[q][a_]) > B.NOT_FENSTER * B.K("INHFENSTER", 25) for x_ in _wer for a_ in "WRSFN" if B.w(x_, a_) == 3): continue
+                if zu_fern(p, q, _art0): continue
             s.verdeckt_paar = getattr(s, "verdeckt_paar", {}); k = tuple(sorted((p, q)))
             if k not in s.verdeckt_paar: s.verdeckt_paar[k] = 0.5 * (s.zufall.uniform(-10, 10) + s.zufall.uniform(-10, 10))
             hv = s.verdeckt_paar[k]   # verdeckter Wert je Paar, einmal gezogen (Doc Wissen und Zufall)
@@ -504,6 +526,11 @@ def nach_wahl(s):
         if p in alt and p not in RUHEND: W.PARTEI_ASC[p] = alt[p] * 0.5   # die Wahl hat den Ausgangswert halbiert
     for p in getattr(s, "verzicht", set()):
         if p not in RUHEND: W.AUS_PARTEIEN.discard(p)   # Folgeauftrag zu v60, Punkt 3
+    # 222 wie oft hintereinander eine Partei nicht angetreten ist
+    oa = s.__dict__.setdefault("ohne_antritt", {})
+    for p in list(oa):
+        if p not in (getattr(s, "verzicht", None) or ()): del oa[p]
+    for p in getattr(s, "verzicht", None) or (): oa[p] = oa.get(p, 0) + 1
     s.verzicht = set(); s.verzicht_asc = {}
 
 def zusagen_pruefen(s):

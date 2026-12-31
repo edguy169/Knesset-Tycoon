@@ -520,8 +520,8 @@ def _beziehung(p):
     """1.2 Ältere Spielstände kennen keine Grenze der Beziehungen. Sie fangen mit den Startwerten an, wer gerade zusammenarbeitet, steht auf seiner Stufe."""
     from . import gedaechtnis as GD
     s = p.s; A = GD._A()
-    if getattr(s, "beziehung", 1) >= 2 or A.DECKEL_FREMD >= 100: return p
-    s.beziehung = 2; A.DECKEL.clear(); A.DECKEL.update({k: v for k, v in GD.START.items() if k[0] in A.POS and k[1] in A.POS})
+    if getattr(s, "bez_deckel", 1) >= 2 or A.DECKEL_FREMD >= 100: return p
+    s.bez_deckel = 2; A.DECKEL.clear(); A.DECKEL.update({k: v for k, v in GD.START.items() if k[0] in A.POS and k[1] in A.POS})
     h = GD.HOCH; GD.HOCH = 5200.0
     try: GD.zusammenarbeit(s)
     finally: GD.HOCH = h

@@ -44,7 +44,7 @@ def zusammenarbeit(s):
 def neu(s):
     A = _A()
     if A.DECKEL_FREMD < 100: A.DECKEL.clear(); A.DECKEL.update({k: v for k, v in START.items() if k[0] in A.POS and k[1] in A.POS})
-    s.gedaechtnis = {}; s.beziehung = 2
+    s.gedaechtnis = {}; s.bez_deckel = 2
     for a, b in list(_V.BW):
         if a != b and a in _V.HAUPT and b in _V.HAUPT and _V.HAUPT[a] in A.POS and _V.HAUPT[b] in A.POS: _V.BW[(a, b)] = _wert(s, a, b)
     # Start 2015, abgeklungen bis zum Start (Rauswurf Dezember 2014 je −20 gegen Likud, Regierung 2013 bis 2014 +5, ZU +10)

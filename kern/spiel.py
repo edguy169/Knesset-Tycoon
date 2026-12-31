@@ -282,7 +282,7 @@ def wahl_zaehlen(s):
         s.sitze = listenereignis.sitze_an_fraktionen(s, roh) if getattr(s, "listen_neu", False) else roh
         _nach_wahl(s, anteile)
         regierung.setze_sitze(s.sitze)
-        _listen_nach_wahl(s); _ohne_fraktion_endet(s); return
+        listenereignis.getrennt(s, None, wahl=True); _listen_nach_wahl(s); _ohne_fraktion_endet(s); return
     anteile, bet = _wahltag(s, {L: list(ps) for L, ps in waehler._START_LISTEN.items()})
     s.wahl_anteile = dict(anteile)
     abk = getattr(s, "abkommen", None)   # v338 (Lücke 83) Abkommen aus dem Ereignis 2 Wochen vor der Wahl

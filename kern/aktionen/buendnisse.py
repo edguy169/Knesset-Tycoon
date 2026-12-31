@@ -47,6 +47,7 @@ def _rechnen(s, p, q, d):
     va = {x: v for x, v in _anteile(s).items() if x not in BU.RUHEND}
     LE.einstellen(s, {x: v for x, v in va.items() if v >= 0.3 or x in (p, q)})
     if B.konflikt([p, q]) or B.rand([p, q]) or not B.redet(p, q, B.NOT_FENSTER): return None
+    if BU.zu_fern(q, p, d["form"], d["klein"]): return None   # 224
     klein, gross = d["klein"], d["gross"]; k = (_ANT[0], p, q, d["form"], klein)
     if _GRUND_WERT.get("stand") != _ANT[0]: _GRUND_WERT.clear(); _GRUND_WERT["stand"] = _ANT[0]
     if k not in _GRUND_WERT: _GRUND_WERT[k] = BU._wert(q, p, d["form"], klein=klein if d["form"] == "anschluss" else None)

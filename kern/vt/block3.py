@@ -750,8 +750,27 @@ def sitz_gewinn(p, partner):
     _, eig = listenstimmen(L); te = sum(eig.values()) or 1.0
     r = _SG[k] = mit[tuple(L)] * eig.get(p, 0.0) / te - allein.get((p,), 0.0)
     return r
+PLATZ1_NEU = "platz1_neu" not in (_os.environ.get("KT_AUS") or "").split(","); PLATZ1_NAH = 4.0
+def haupt(p):
+    """Das Hauptmilieu der Partei wie im Wahlmodell, ohne das Spiel das Zielmilieu mit den meisten Wählern."""
+    wn = sys.modules.get("kern.wahlneu")
+    if wn is not None and wn.AN: return wn.hauptmilieu(p)
+    z = _Ab.ZIEL.get(p) or ()
+    return max(z, key=lambda m: WZ[WZK[p]].get(m, 0.0)) if z and WZK.get(p) in WZ else (z[0] if z else None)
+def platz1(p, partner):
+    """211, 212 (Pascal, 31. Dezember 2026) Der Kampf um Platz 1, wie Blau Weiß 2019. Zusammen wären sie wahrscheinlich die größte Liste, und allein ist
+    das niemandem sicher (höchstens 4 Punkte Vorsprung). Mit demselben Zielmilieu dürfen sie weiter auseinanderliegen, sonst müssen sie nahe sein."""
+    if not PLATZ1_NEU or not partner or KOMMUNAL is not None: return False
+    L = [p] + list(partner); andere = [V[x] for x in P if x not in L]
+    if len(L) > 3 or not andere or any(pfall(V[x], x) > K('AUSL_HUERDE', 0.20) for x in L) or max(V[x] for x in L) - max(andere) > PLATZ1_NAH: return False
+    for q in partner:
+        if not LAGER[(p, q)] or pol_lager(p) != pol_lager(q): return False
+        gleich = haupt(p) == haupt(q)   # sonst müssen beide etwa gleich groß sein, der Likud soll nicht das Jüdische Heim aufsammeln
+        if not redet(p, q, NOT_FENSTER if gleich else 1.0) or not gleich and min(V[p], V[q]) < 2 / 3 * max(V[p], V[q]): return False
+    return prang(listenstimmen(L)[0], andere)[0] > 0.5
 def ausloeser(p, partner):
     if konflikt([p] + list(partner)): return None
+    if platz1(p, partner): return "Platz 1"
     if V[p] >= max(V.values(), default=0): return None   # v337 (54) Platz 1 hat kein Eigeninteresse an einer gemeinsamen Liste
     # 200. Die Not an der Hürde lockert die Prüfung der Inhalte (doppeltes Fenster), schaltet sie aber nicht ab. Vorher reichte das Lager
     # und die Liste entsteht nur innerhalb eines politischen Lagers (pol_lager)
@@ -827,7 +846,7 @@ def _au(x, neu, L, M):
     if not a and RETTUNG: a = _rettung(x, M if x in L else L)
     if not a or not NAH: return a
     own, andere = (L, M) if x in L else (M, L)
-    return a if not sicher(own) or all(nah(x, q) for q in andere) else None
+    return a if a == "Platz 1" or not sicher(own) or all(nah(x, q) for q in andere) else None
 NUR_ALTE = False    # 502. Zu Beginn des Wahlkampfs nur die alten Listen prüfen
 ALTE_FEST = False   # 503. Beim Ereignis Listen stehen die zu Wahlkampfbeginn geprüften Listen fest, es kommen nur Partner dazu
 GESCHEITERT = []    # 503. Alte Listen, die zu Wahlkampfbeginn nicht gehalten haben
@@ -841,6 +860,11 @@ def ereignis(seed, log=False):
         try: art, x = g.send(r)
         except StopIteration as e: return e.value
         r = getattr(MENSCH[0], art)(*x)
+def anteil_fair(L):
+    """200 (Pascal) Anteil jeder Partei an den Plätzen. Wer allein wahrscheinlich an der Hürde scheitert, zählt halb, die anderen tragen ihn ja mit."""
+    g = {x: max(0.01, V.get(x, 0.0)) * (0.5 if x in V and pfall(V[x], x) > 0.5 else 1.0) for x in L}
+    if all(x in V and pfall(V[x], x) > 0.5 for x in L): g = {x: max(0.01, V[x]) for x in L}
+    t = sum(g.values()); return {x: v / t for x, v in g.items()}
 def verhandlung(seed, log=False):
     rnd = random.Random(seed); MN = MENSCH[0]
     def mensch(x): return MN is not None and MN.ist(x)
@@ -962,7 +986,12 @@ def verhandlung(seed, log=False):
                 schw = 5 if CH[x]["typ"] == "Strippenzieher" else 0
                 v_ = w[x] + hv(kopf_a, x)
                 fehlt = int(erw * (eig_[x] / te_ - key[x]) + 0.5) if key else 0
-                if not mensch(x): n_ = max(fehlt, int(math.ceil((schw - v_) / (PLATZ_W * tg(x, 1)))) if v_ < schw else 0)
+                if not mensch(x):
+                    n_ = max(fehlt, int(math.ceil((schw - v_) / (PLATZ_W * tg(x, 1)))) if v_ < schw else 0)
+                    # 175 (Pascal) niemand verlangt mehr, als er wert ist. Einen Platz mehr gibt es, wenn die anderen ihn für die Hürde brauchen
+                    braucht = pfall(listenstimmen([y for y in L if y != x])[0]) > 0.5
+                    n_ = min(n_, max(0, int(math.ceil(erw * eig_[x] / te_)) + (1 if braucht else 0) - int(erw * (key[x] if key else eig_[x] / te_))))
+                    if v_ + PLATZ_W * tg(x, 1) * n_ < -15: nein.append(x); break
                 if _DBG_LISTE and any(q in _DBG_LISTE for q in L): print("DBG-LISTE", "+".join(L), x, "Wert", round(w[x], 1), "mit Zufall", round(v_, 1), "fehlt", fehlt, "Plätze", n_, "Schlüssel", key and round(key[x], 3), "Umfrage", round(eig_[x] / te_, 3), flush=True)
                 if n_ <= 0: continue
                 geber = sorted((y for y in L if y != x and key and key[y] > eig_[y] / te_), key=lambda y: -(key[y] - eig_[y] / te_)) or ([kopf_a] if x != kopf_a else [])
@@ -1043,7 +1072,10 @@ def verhandlung(seed, log=False):
                 if _sp and not all(_au(x, neu, L, M) for x in neu): SPUR_GY.append(("ohne_ausloeser", runde, "+".join(L), "+".join(M), [x for x in neu if not _au(x, neu, L, M)]))
                 if not all(_au(x, neu, L, M) for x in neu): continue   # v337 (61) jede Partei braucht einen eigenen Grund
                 GRUND[tuple(sorted(neu))] = {x: _au(x, neu, L, M) for x in neu}   # nur Messung, für den Verlaufstest
-                for fr in (True, False):
+                # 194 (Pascal) An der Hürde gehen alle lieber ohne gemeinsame Fraktion zusammen, außer sie liegen nahe beieinander
+                lose = NAH and KOMMUNAL is None and any(pfall(V[x], x) > K('AUSL_HUERDE', 0.20) for x in neu) and not all(nah(x, y) for x, y in itertools.combinations(neu, 2))
+                # Im Kampf um Platz 1 zählt für den Präsidenten nur eine gemeinsame Fraktion
+                for fr in ((True,) if "Platz 1" in GRUND[tuple(sorted(neu))].values() else (True, False)):
                     werte = {x: summe(x, neu, fr, None) for x in neu}
                     own = min(werte[x] for x in L)
                     if _sp: SPUR_GY.append(("wert", runde, "+".join(L), "+".join(M), fr, {x: _rd(werte[x]) for x in neu}))
@@ -1053,6 +1085,7 @@ def verhandlung(seed, log=False):
                     ch = 1.0
                     for x in M: ch *= 1 - dreieck_cdf(-15 - werte[x])
                     rang = min(voll[x] for x in L) if RANG_VOLL else own
+                    if lose and fr: ch *= 0.5
                     if best is None or rang * ch > best[0]: best = (rang * ch, M, fr, werte, kopf, voll)
             if best: angebote.append((L,) + best[1:])
             if _SPUR_YA and any(x in _GY for x in L): SPUR_GY.append(("angebot", runde, "+".join(L), "+".join(best[1]) if best else None))

@@ -181,6 +181,30 @@ def alte_listen_pruefen(s):
     7 Wochen vor der Wahl kommen nur noch Partner dazu."""
     ereignis_listen(s, nur_alte=True)
 
+ZWIST = 15
+def getrennt(s, V, wahl=False):
+    """211 (Pascal) Zwei Parteien mit demselben Hauptmilieu, die zusammen Platz 1 holen oder die Hürde sicher schaffen könnten und trotzdem getrennt
+    antreten. Ihre Leute aus diesem Milieu nehmen es beiden übel, nach der Wahl noch einmal, wenn es schiefgegangen ist."""
+    import itertools
+    from . import politiker as PO
+    if wahl:
+        ss = getattr(s, "sitze_parteien", None) or {}; kopf = max((s.sitze_wahl or {}).items(), key=lambda x: x[1])[0]; erste = set((s.listen or {}).get(kopf, [kopf]))
+        paare = [x for x in getattr(s, "getrennte", None) or [] if (x[3] == "Platz 1" and not {x[0], x[1]} & erste) or (x[3] == "Hürde" and not (ss.get(x[0]) and ss.get(x[1])))]; s.getrennte = []
+    else:
+        paare = []; auf = {p: n for n, ps in s.listen.items() for p in ps}
+        for p, q in itertools.combinations(sorted(B.P), 2):
+            m = B.haupt(p)
+            if m is None or m != B.haupt(q) or auf.get(p) == auf.get(q) or B.konflikt([p, q]) or B.pol_lager(p) != B.pol_lager(q): continue
+            if B.platz1(p, [q]): paare.append((p, q, m, "Platz 1"))
+            elif len(s.listen.get(auf.get(p), [p])) == 1 and len(s.listen.get(auf.get(q), [q])) == 1 and any(0.2 < B.pfall(B.V[x], x) < 0.9 for x in (p, q)) and all(B.nah(a, b) for a, b in ((p, q), (q, p))): paare.append((p, q, m, "Hürde"))
+        s.getrennte = paare
+    for p, q, m, _ in paare:
+        for x in (p, q):
+            f = FRAKTION_DER_PARTEI.get(x)
+            if f in _V.F:
+                for a in ("prag", "prinz", "kompr"): PO.gruppen_groll_plus(s, f, m, a, ZWIST)
+        s.melde(f"{p} und {q} {'hätten es zusammen geschafft' if wahl else 'treten getrennt an'}, Ärger bei ihren Mitgliedern aus dem Milieu {m}")
+
 def _listen_namen(listen, Valle, vorher):
     neu = {}
     for L in listen:
@@ -365,7 +389,7 @@ def ereignis_listen(s, nur_alte=False):
         if k_ in B.SCHL_NEU: sk_neu["+".join(k_)] = dict(B.SCHL_NEU[k_])
         elif fest and "+".join(k_) in sk_alt: sk_neu["+".join(k_)] = dict(sk_alt["+".join(k_)])
         else:
-            t_ = sum(Vm.get(p, 0.0) for p in L) or 1.0; sk_neu["+".join(k_)] = {p: Vm.get(p, 0.0) / t_ for p in L}
+            sk_neu["+".join(k_)] = B.anteil_fair(L)
     s.listen_schluessel_vorher = dict(sk_alt)   # Vorschlag EV, Schlüssel der vorletzten Wahl
     s.listen_schluessel = sk_neu; s.listen_bilanz = list(B.ALT_BILANZ)   # Bilanz nur Messung
     s.listen_grund = {"+".join(sorted(L)): dict(B.GRUND.get(tuple(sorted(L)), {})) for L in listen if len(L) > 1}   # nur Messung
@@ -429,6 +453,7 @@ def ereignis_listen(s, nur_alte=False):
             for b in fs:
                 if a != b: _GD.aendern(s, a, b, 10)
     W.setze_listen(s.listen)
+    getrennt(s, V)
     s.melde("Ereignis Listen: " + ", ".join(n for n, ps in neu.items() if len(ps) > 1) + " (gemeinsame Listen)")
     s.abkommen = None
     ausschluss_7a(s)
@@ -555,6 +580,9 @@ def sitze_in_liste(s, ps, n, V=None):
     roh = {p: n * Vk.get(p, 0) / tot for p in ps}
     fest = {p: int(x) for p, x in roh.items()}
     for p in sorted(roh, key=lambda p: -(roh[p] - fest[p]))[: n - sum(fest.values())]: fest[p] += 1
+    if len(ps) > 1 and n >= 2 * len(ps):   # 200 (Pascal) wenigstens einen Platz bekommt jeder, sonst wäre er nur ein Bonus für die anderen
+        for p in ps:
+            if fest[p] < 1: k = max(fest, key=fest.get); fest[k] -= 1; fest[p] = 1
     # v338 (Lücke 51) Listenschlüssel, ein im Gegenangebot zugesagter Platz geht vom Kopf der Liste an den Partner
     kopf_l = max(ps, key=lambda p: (V or Vk).get(p, 0)) if ps else None
     for (k, x), extra in (getattr(s, "listen_platz", {}) or {}).items():
