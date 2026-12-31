@@ -231,7 +231,7 @@ REL_FAKTOR = {}   # v338 (Lücke 67) Partei -> Faktor der Milieu-Verhältnisse (
 HAUPTZIEL = {"Likud": "Traditionelle", "Awoda": "Säkulares Zentrum", "Kulanu": "Säkulare Peripherie", "Jüdisches Heim": "Nationalreligiöse", "Shas": "Ultraorthodoxe", "Yachad": "Ultraorthodoxe"}
 ZIELMILIEUS = {"Likud": ["Säkulare Peripherie", "Traditionelle"], "Awoda": ["Säkulares Zentrum", "Säkulare Peripherie"],
     "Hatnua": ["Säkulares Zentrum"], "Hadash": ["Arabische Bürger"], "Ra'am": ["Arabische Bürger"], "Balad": ["Arabische Bürger"],
-    "Ta'al": ["Arabische Bürger"], "Yesh Atid": ["Säkulares Zentrum"], "Kulanu": ["Säkulare Peripherie", "Traditionelle"],
+    "Ta'al": ["Arabische Bürger"], "Yesh Atid": ["Säkulares Zentrum"], "Kulanu": ["Säkulare Peripherie", "Traditionelle", "Säkulares Zentrum"],
     "Jüdisches Heim": ["Nationalreligiöse", "Traditionelle"], "Tkuma": ["Nationalreligiöse"], "Shas": ["Ultraorthodoxe", "Traditionelle"],
     "Yisrael Beiteinu": ["Russischsprachige"], "UTJ": ["Ultraorthodoxe"], "Meretz": ["Säkulares Zentrum"],
     "Otzma": ["Nationalreligiöse"], "Yachad": ["Ultraorthodoxe", "Traditionelle"]}

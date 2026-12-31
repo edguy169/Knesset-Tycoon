@@ -1726,7 +1726,9 @@ GRUEND_SPAET = float(_os_pm.environ.get("KT_GRUEND_SPAET", "2" if _LISTEN_ALT el
 def neuheit_am_wahltag(s):
     t = s.termine.get("knesset") if s is not None else None
     if t is None or "gruend_wahltag" in _AUS: return 1.0
-    return 0.5 ** (max(0.0, (t - s.datum).days / 7.0) / (52.0 * W.NEU_HALB))
+    # 258 Ist die Wahl noch weit, gründet er erst kurz vor dem Ereignis Listen (192) und rechnet deshalb mit dem Bonus von dann. Vorher sah
+    # Gantz 2018 keine Chance für eine eigene Partei und ließ sich von Kulanu oder der Arbeitspartei anwerben
+    return 0.5 ** (max(0.0, min((t - s.datum).days / 7.0, LISTEN_WOCHEN + GRUEND_SPAET)) / (52.0 * W.NEU_HALB))
 def wochen_bis_listen(s):
     t = s.termine.get("knesset")
     return ((t - datetime.timedelta(weeks=LISTEN_WOCHEN)) - s.datum).days / 7.0 if t else 0.0

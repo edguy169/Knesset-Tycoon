@@ -2,7 +2,7 @@
  "hinweis": "Anzeigenamen (Bau Teil 2, kern/anzeige.py). Echte Namen bleiben in der Rechnung, angezeigt werden nur die erfundenen. Quellen: Konzept, Fiktive Namen, Namen und Frauenanteil, Parteinamen und Listennamen, Doc-Änderungen 416 und 419, uebergabe/bildschirme/generator.",
  "parteien": {
   "Likud": {
-   "name": "Lichud",
+   "name": "Lechidut",
    "de": "Zusammenschluss",
    "en": "Union"
   },
@@ -1569,7 +1569,7 @@
   "Kol HaRechov",
   "Kulam",
   "Lev HaUma",
-  "Lichud",
+  "Lechidut",
   "Lochamim",
   "Matara",
   "Merchav",

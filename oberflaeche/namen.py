@@ -5,7 +5,7 @@ try: from kern import anzeige as _AZ
 except ImportError: _AZ = None
 
 PARTEI = {"Zionistische Union": "Zionut Meuchedet", "Vereinte Liste": "Reshima Meuchedet", "Jüdisches Heim": "Bayit Leumi", "Yisrael Beiteinu": "Yisrael Artzeinu",
-          "Yesh Atid": "Yesh Machar", "Likud": "Lichud", "Awoda": "Achdut", "Hatnua": "Hatenufa", "Hadash": "Hazit", "Ra'am": "Ra'ad", "Balad": "Bilad",
+          "Yesh Atid": "Yesh Machar", "Likud": "Lechidut", "Awoda": "Achdut", "Hatnua": "Hatenufa", "Hadash": "Hazit", "Ra'am": "Ra'ad", "Balad": "Bilad",
           "Ta'al": "Taghyir", "Kulanu": "Kulam", "Tkuma": "Techiyat", "Shas": "Shamas", "UTJ": "UMJ", "Meretz": "Merchav",
           "Otzma": "Oz Yehudi", "Yachad": "Yachdav", "Zehut": "Zchut"}
 FRAKTION = {"ZU": "Zionistische Union", "VL": "Vereinte Liste", "YA": "Yesh Atid", "JH": "Jüdisches Heim", "YB": "Yisrael Beiteinu"}

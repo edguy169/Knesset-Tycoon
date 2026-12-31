@@ -16,5 +16,7 @@
  "kopf_gleich": {"laeufe": 40, "wahl": {"chef": 0.9, "chef_person": 0.9}, "text": "Der Chef zählt in jeder Partei gleich viel"},
  "gesetz_wenig": {"laeufe": 40, "umwelt": {"KT_GESETZ_BRINGT": "4,2"}, "text": "Ein gewolltes Gesetz bringt dem Einbringer halb so viel"},
  "gesetz_viel": {"laeufe": 40, "umwelt": {"KT_GESETZ_BRINGT": "14,7"}, "text": "Ein gewolltes Gesetz bringt dem Einbringer fast doppelt so viel"},
- "partneraerger_2": {"laeufe": 40, "umwelt": {"KT_KOAL_HALB": "2"}, "text": "Ärger über Partner legt sich langsamer"}
+ "partneraerger_2": {"laeufe": 40, "umwelt": {"KT_KOAL_HALB": "2"}, "text": "Ärger über Partner legt sich langsamer"},
+ "neu_1.5": {"laeufe": 40, "wahl": {"neu": 1.5}, "text": "Neuheitsbonus neuer Parteien schwächer"},
+ "neu_3.5": {"laeufe": 40, "wahl": {"neu": 3.5}, "text": "Neuheitsbonus neuer Parteien stärker"}
 }
