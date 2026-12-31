@@ -14,7 +14,7 @@ PARTNER = ("USA", "EU", "Russland", "Golfstaaten", "Ägypten und Jordanien", "Au
 # Auslöser: Bedingung über den Stand der Gesetze, Stärken je Einheit
 AUSLOESER = {
     # v338 (Lücke 78) Angriff auf das Atomprogramm oder Kommandeure des Iran
-    "Einsatz gegen den Iran": (lambda s: bool(s.einsatz) and s.einsatz["ziel"] == "Iran",
+    "Einsatz gegen den Iran": (lambda s: bool(LD.gegen(s, "Iran")),
                   {"Hamas": 1, "Hisbollah": 2, "USA": (2, -1), "EU": 1, "Russland": 2, "Golfstaaten": 1, "Ägypten und Jordanien": 1}),
     "Annexion": (lambda s: (_opt(s, "Zukunft von Judäa und Samaria") or 0) >= 4,
                  {"Hamas": 2, "Hisbollah": 1, "Iran": 1, "Judäa und Samaria": 3, "USA": (3, 1), "EU": 3, "Russland": 1, "Golfstaaten": 3,
@@ -51,9 +51,9 @@ AUSLOESER = {
     "Abriegelung vollständig": (lambda s: _opt(s, "Abriegelung von Gaza") == 2,
                  {"Hamas": 1, "Judäa und Samaria": 1, "USA": (2, 1), "EU": 2, "Russland": 1, "Golfstaaten": 2, "Ägypten und Jordanien": 3, "Autonomiebehörde": 1}),
     "Todesstrafe": (lambda s: _opt(s, "Todesstrafe") == 2, {"USA": (1, 0), "EU": 2}),
-    "Einsatz in Gaza": (lambda s: bool(s.einsatz) and s.einsatz["ziel"] == "Hamas",
+    "Einsatz in Gaza": (lambda s: bool(LD.gegen(s, "Hamas")),
                  {"Hisbollah": 2, "Iran": 1, "Judäa und Samaria": 2, "USA": 1, "EU": 2, "Russland": 1, "Golfstaaten": 2, "Ägypten und Jordanien": 2, "Autonomiebehörde": 1}),
-    "Einsatz im Libanon": (lambda s: bool(s.einsatz) and s.einsatz["ziel"] == "Hisbollah",
+    "Einsatz im Libanon": (lambda s: bool(LD.gegen(s, "Hisbollah")),
                  {"Hamas": 1, "Iran": 2, "USA": 1, "EU": 1, "Russland": 2, "Ägypten und Jordanien": 1}),
 }
 PUNKTE = {1: 5, 2: 15, 3: 30}
@@ -83,6 +83,7 @@ def neu(s):
     s.rot_aktiv = {}        # Auslöser -> Datum, seit wann er besteht
     s.kipp = {"pa_aus": False, "eu_aussetzung": False, "golf_abkommen": False, "aj_eingefroren": False}
 
+FRONT = {"Einsatz gegen den Iran": "Iran", "Einsatz in Gaza": "Hamas", "Einsatz im Libanon": "Hisbollah"}   # 57
 def woche(s):
     for k, (bed, wirk) in AUSLOESER.items():
         an = bool(bed(s))
@@ -90,9 +91,10 @@ def woche(s):
             s.rot_aktiv[k] = s.datum
             # Sammlung: bei einem Einsatz mit Anlass zählen die Reize der Partner mal (1 minus Anlass durch 150)
             fak = 1.0; klein = False
-            if k.startswith("Einsatz") and s.einsatz:
-                fak = max(0.0, 1 - LD.anlass(s, s.einsatz["ziel"]) / 150)
-                klein = s.einsatz["umfang"] == "begrenzt"     # (Ü) begrenzte Einsätze eine Stärke schwächer
+            E_ = LD.gegen(s, FRONT.get(k)) if k in FRONT else None
+            if E_:
+                fak = max(0.0, 1 - LD.anlass(s, E_["ziel"]) / 150)
+                klein = E_["umfang"] == "begrenzt"     # (Ü) begrenzte Einsätze eine Stärke schwächer
             for e, w in wirk.items():
                 if isinstance(w, tuple): w = w[0] if s.status["washington"] == "Demokraten" else w[1]
                 if klein and w: w = (abs(w) - 1) * (1 if w > 0 else -1)
@@ -110,10 +112,10 @@ def woche(s):
                 if pal: LD.stimmung_arab(s, max(pal))
             if k == "erzwungene Umsiedlung":   # v338 (Lücke 78) Ägypten und Jordanien fallen sofort unter 20
                 b = s.beziehung["Ägypten und Jordanien"]; b["grund"] = min(b["grund"], 19.0); b["reize"] = [r for r in b["reize"] if r[0] < 0]
-        elif an and k.startswith("Einsatz") and s.einsatz and s.einsatz["umfang"] in ("groß", "Kontrolle"):
+        elif an and k in FRONT and (E_ := LD.gegen(s, FRONT[k])) and E_["umfang"] in ("groß", "Kontrolle"):
             # v338 (Lücke 180) bei einem großen Einsatz setzen die Partner Woche für Woche Reize, mal (1 minus Anlass durch 150),
             # je Woche ein Zehntel der Stärke beim Beginn (S)
-            fak = max(0.0, 1 - LD.anlass(s, s.einsatz["ziel"]) / 150)
+            fak = max(0.0, 1 - LD.anlass(s, E_["ziel"]) / 150)
             for e, w in wirk.items():
                 if e in GEGNER or e not in PARTNER: continue
                 if isinstance(w, tuple): w = w[0] if s.status["washington"] == "Demokraten" else w[1]

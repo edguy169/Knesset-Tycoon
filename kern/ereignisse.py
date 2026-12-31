@@ -95,7 +95,7 @@ LISTE = [
     (D(2017, 12, 6), _republikaner, lambda s: jerusalem(s, "USA erkennen Jerusalem als Hauptstadt an")),
     (D(2018, 3, 30), lambda s: _gesetz_stufe("Abriegelung von Gaza") not in (None, 0), marsch),
     (D(2018, 5, 14), _republikaner, lambda s: (jerusalem(s, "US-Botschaft zieht nach Jerusalem"), LD._anschlag_aerger(s, 20, "Hamas"))),   # v338 (Lücke 80) Zwischenfälle der Hamas am selben Tag
-    (D(2018, 9, 17), lambda s: LD.kzk(s) or (bool(s.einsatz) and s.einsatz["ziel"] in ("Hisbollah", "Iran")), flugzeug),
+    (D(2018, 9, 17), lambda s: LD.kzk(s) or bool(LD.gegen(s, "Hisbollah") or LD.gegen(s, "Iran")), flugzeug),
     (D(2019, 3, 25), _republikaner, golan),
 ]
 
@@ -120,7 +120,7 @@ def _thema(s, g, quelle, wochen=8):
     if g in LD.A.G: themen.setze_thema(s, g, quelle, wochen)
 
 def _gaza_gross(s):
-    e = s.einsatz
+    e = LD.gegen(s, "Hamas")
     return bool(e) and e.get("ziel") == "Hamas" and e.get("umfang") in ("groß", "Kontrolle")
 
 def soleimani(s): LD.reiz_bedrohung(s, "Iran", 5); s.melde("USA töten Soleimani")
@@ -159,7 +159,7 @@ def ueberfall_woche(s):
     aufgedeckt, sie verliert 30 % ihrer Fähigkeit (S), fällt damit unter die Sollstärke und muss neu wachsen. Eine Regel „kommt nie
     wieder“ gibt es nicht mehr."""
     for e in LD.UEB_SOLL:
-        b = s.bedrohung[e]; E = getattr(s, "einsatz", None)
+        b = s.bedrohung[e]; E = LD.gegen(s, e)
         if E and E["ziel"] == e and E["umfang"] in ("groß", "Kontrolle"): b.pop("vorb", None); b.pop("vorb_seit", None); continue
         if not b.get("vorb"):
             if b["basis"] >= LD.UEB_SOLL[e] and not (E and E["ziel"] == e): b["vorb"] = True; b["vorb_seit"] = s.datum

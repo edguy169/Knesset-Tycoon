@@ -175,7 +175,7 @@ def _einsatz(s, p, ziel, umfang, usa=False):
         k = s.sperre.get(("verdeckt", ziel, 80))
         return {"grund": "sperre_ein_jahr" if k and s.datum < k else None, "farbe": SP.farbe_chance(s.land["aufklaerung"] / 100)}
     if umfang == "Zurückhaltung" or umfang not in LD.einsatz_optionen(ziel): return "umfang_ungueltig"
-    if s.einsatz: return "einsatz_laeuft"
+    if (e_ := LD.gegen(s, ziel)) and e_["umfang"] == umfang: return "einsatz_laeuft"   # 57 je Gegner einer, der Umfang lässt sich ändern
     if usa and not (ziel == "Iran" and _usa(s)): return "usa_machen_nicht_mit"
     a = LD.anlass(s, ziel); return {"grund": None, "folgen": {"anlass": LD.schwere_wort(a) if a >= 20 else "keiner"}}
 @aktion("einsatz_beginnen", "Verteidigung", _einsatz, lambda s, p: {"ziel": {"art": "wahl", "werte": _ziele(s)}, "umfang": {"art": "wahl", "werte": [o for o in LD.WERTE if o != "Zurückhaltung"] + ["verdeckt"]},
@@ -188,8 +188,8 @@ def einsatz_beginnen(s, p, ziel, umfang, usa=False):
     if f != v and not LD.einsatz_zustimmung(s, v, f, ziel, umfang, a): s.melde(f"{v} blockiert {umfang}, den der Ministerpräsident will"); return {"grund": "veto"}
     LD.einsatz_groll(s, umfang, a, ziel, LD.einsatz_optionen(ziel)); LD.bewerten(s, a, umfang)
     s.sperre[("entscheidung", ziel)] = s.datum + datetime.timedelta(weeks=4); LD.einsatz_beginnen(s, f, ziel, umfang, a, usa=usa)
-@aktion("einsatz_beenden", "Verteidigung", None, None, lambda s, p: _verteidigung_lage(s, p) or (None if s.einsatz else "kein_einsatz"))
-def einsatz_beenden(s, p): LD.einsatz_beenden(s)
+@aktion("einsatz_beenden", "Verteidigung", lambda s, p, ziel=None: None if ziel is None or LD.gegen(s, ziel) else "kein_einsatz", None, lambda s, p: _verteidigung_lage(s, p) or (None if s.einsatz else "kein_einsatz"))
+def einsatz_beenden(s, p, ziel=None): LD.einsatz_beenden(s, ziel)
 @aktion("dauerbefehl_setzen", "Verteidigung", lambda s, p, an: None if isinstance(an, bool) else "parameter_ungueltig", {"an": {"art": "ja_nein", "werte": [False, True]}},
         lambda s, p: None if SP.fuehrt(LD._verteidiger(s) or "") == p else "nur_verteidigung")
 def dauerbefehl(s, p, an): s.dauerbefehle = dict(getattr(s, "dauerbefehle", None) or {}, **{p: an})

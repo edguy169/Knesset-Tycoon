@@ -205,11 +205,9 @@ def wirtschaft(s):
     ziel -= L.get("eu_abzug", 0.0)
     if (getattr(s, "kipp", {}) or {}).get("golf_abkommen"): ziel += 0.1   # v338 (Lücke 212) Handel mit den Golfstaaten (S)
     # v338 (Abweichung 48) der Ausgleich für Reservisten hält bei großen Einsätzen das Wachstum stabiler (Hebelregel ohne Zusatz)
-    if L["einsatz"] == "gross": ziel -= 2.0 * (verhaeltnis(s, "Ausgleich für Reservisten") ** -0.25 if "Ausgleich für Reservisten" in A.G else 1.0)
+    if L["einsatz"] == "gross": ziel -= 2.0 * max(1.0, last(s, "groß")) * (verhaeltnis(s, "Ausgleich für Reservisten") ** -0.25 if "Ausgleich für Reservisten" in A.G else 1.0)
     # v338 (Lücke 54) begrenzter Einsatz 0,2 und Kontrolle 1 Punkt je Jahr, Leitzins je Punkt über oder unter 2 % 0,1 Punkte
-    E_ = getattr(s, "einsatz", None)
-    if E_ and E_.get("umfang") == "begrenzt": ziel -= 0.2
-    if E_ and E_.get("umfang") == "Kontrolle": ziel -= 1.0
+    ziel -= 0.2 * sum(e["umfang"] == "begrenzt" for e in einsaetze(s)) + 1.0 * last(s, "Kontrolle")
     ziel -= 0.1 * (L["leitzins"] - 2)
     ziel += L["welt"]; L["welt"] *= 0.5 ** WOCHE
     L["wachstum"] += _h(1) * (ziel - L["wachstum"])
@@ -442,7 +440,7 @@ def sicherheit(s, rnd):
     for e, a in (("Hamas", 0.12 if "ueberfall_zustand" in os.environ.get("KT_AUS", "") else float(os.environ.get("KT_HAMAS_A", "0.05"))), ("Hisbollah", 0.12), ("Iran", 0.54), ("Judäa und Samaria", 0.6)):
         b = s.bedrohung[e]
         if e == "Iran" and ab and s.datum < datetime.date(2025, 10, 18): continue   # v338 (Lücke 47) Stillstand bis Oktober 2025
-        E_k = getattr(s, "einsatz", None)
+        E_k = gegen(s, e)
         if E_k and E_k["umfang"] == "Kontrolle" and E_k["ziel"] == e: continue   # v338 (Lücke 114) unter Kontrolle kein Aufrüsten
         if e == "Hisbollah" and s.status.get("syrien") == "nach dem Bürgerkrieg": a_e = 0.5   # Landweg fällt nach dem Sturz Assads
         else: a_e = 1.0
@@ -585,8 +583,8 @@ def zwischenfaelle(s, rnd):
                     s.versagen_bis = s.datum + datetime.timedelta(days=365)
                 s.sperre[("gross", e)] = s.datum + datetime.timedelta(days=730); s.bedrohung[e]["basis"] *= 0.8
     s.runde = getattr(s, "runde", {})
-    E = getattr(s, "einsatz", None)
     for e, schw in (("Hamas", 45), ("Hisbollah", 65)):
+        E = gegen(s, e)
         if E and E["umfang"] == "Kontrolle" and E["ziel"] == e: s.runde[e] = 0; continue   # v338 (Lücke 115) unter Kontrolle keine Raketen
         B = bedrohung(s, e); akt = AKT_ZURUECK if haelt_zurueck(s, e) else 1.0
         # v338 (Lücke 200) je Woche höchstens eine Rakete je Einheit, eine laufende Runde oder zweite Front ersetzt die leichte
@@ -749,12 +747,34 @@ def dauerbefehl(s, f):
     x = (getattr(s, "dauerbefehle", None) or {}).get(SP.fuehrt(f))
     return x if x is not None else A.POS[_V.HAUPT[f]]["S"] >= -20
 
+# 57 (Pascal, 31. Dezember 2026) Mehrere Einsätze zugleich, je Gegner einer. s.einsaetze hält alle, s.einsatz den schwersten (für alles, was nur
+# wissen will, ob Krieg ist). Kosten, Verluste und die Last für die Armee addieren sich, ab dem zweiten großen Einsatz um die Hälfte mehr
+LAST = {"begrenzt": 0, "Kontrolle": 1, "groß": 2}; LAST_MEHR = 0.5
+def einsaetze(s):
+    l = s.__dict__.get("einsaetze")
+    if l is None: l = s.einsaetze = [s.einsatz] if getattr(s, "einsatz", None) else []
+    if not l and getattr(s, "einsatz", None): l.append(s.einsatz)   # von außen gesetzt
+    return l
+def gegen(s, ziel):
+    """Der Einsatz gegen diesen Gegner, sonst None."""
+    return next((e for e in einsaetze(s) if e["ziel"] == ziel), None)
+def _fuehrend(s):
+    s.einsatz = max(einsaetze_roh(s), key=lambda e: LAST.get(e["umfang"], 0), default=None)
+    s.land["einsatz"] = {"groß": "gross", "Kontrolle": "kontrolle"}.get(s.einsatz["umfang"], "begrenzt") if s.einsatz else None
+def einsaetze_roh(s): return s.__dict__.setdefault("einsaetze", [])
+def last(s, umfang):
+    """Wie schwer Einsätze dieses Umfangs zusammen wiegen, jeder einmal, ab dem zweiten anderthalbmal."""
+    n = sum(e["umfang"] == umfang for e in einsaetze(s)); return n + LAST_MEHR * max(0, n - 1)
+
 def einsatz_beginnen(s, f, ziel, wahl, a, usa=True, wer=None):
     """Einsatz beginnen, für Computer und Spieler dieselben Folgen. a ist der Anlass."""
-    s.einsatz = {"ziel": ziel, "umfang": wahl, "start": s.bedrohung[ziel]["basis"], "zerstoert": 0.0, "wochen": 0,
+    l = einsaetze(s); alt = gegen(s, ziel)
+    if alt: s.wiederaufbau.append([ziel, alt["zerstoert"]]); l.remove(alt)   # aus dem laufenden wird ein anderer Umfang
+    E = {"ziel": ziel, "umfang": wahl, "start": s.bedrohung[ziel]["basis"], "zerstoert": 0.0, "wochen": 0,
                  "usa": usa and ziel == "Iran" and s.status.get("washington") == "Republikaner" and beziehung(s, "USA") > 70}
     # v338 (Lücke 150) treten die USA an der Seite Israels in einen Angriffskrieg ein, zählt das für ihre laufende Amtszeit
-    if s.einsatz["usa"]: s.status["us_krieg_amt"] = s.status.get("washington_amt", 0)
+    l.append(E); _fuehrend(s)
+    if E["usa"]: s.status["us_krieg_amt"] = s.status.get("washington_amt", 0)
     _wichtig(s, "S", 0.5 if wahl in ("groß", "Kontrolle") else 0.2)   # v337 (Lücke 6) Krieg oder größerer Einsatz (S)
     if wahl in ("groß", "Kontrolle"): rating_sofort(s)   # v338 (Lücke 54)
     if wahl in ("groß", "Kontrolle"): s.stimmung.append([15.0, 0.0])   # v338 (Lücke 213) Krieg schiebt Richtung harte Linie (S)
@@ -769,10 +789,12 @@ def einsatz_zustimmung(s, f, kopf, ziel, wahl, a, stand="Zurückhaltung"):
     if SP.fuehrt(f): return SP.frage_jetzt(SP.fuehrt(f), "veto", "Veto", {"was": "einsatz", "von": kopf, "ziel": ziel, "umfang": wahl, "eigene_wahl": stand}, ["zulassen", "veto"])[0] == "zulassen"
     return abs(wert_option(wahl, a) - ps) - abs(wert_option(stand, a) - ps) <= {"pragmatisch": 20, "prinzipientreu": 10, "kompromisslos": 0}[_V.CH[f]["anteil"]]
 
-def einsatz_beenden(s):
-    E = s.einsatz; b = E["ziel"]
+def einsatz_beenden(s, ziel=None):
+    E = gegen(s, ziel) if ziel else s.einsatz
+    if not E: return
+    b = E["ziel"]
     s.melde(f"Einsatz gegen {b} endet nach {E['wochen']} Wochen, Bedrohung {bedrohung(s, b):.0f}")
-    s.wiederaufbau.append([b, E["zerstoert"]]); s.einsatz = None; s.land["einsatz"] = None
+    s.wiederaufbau.append([b, E["zerstoert"]]); s.einsaetze = [e for e in einsaetze(s) if e["ziel"] != b]; s.einsatz = None; _fuehrend(s)
     s.__dict__.setdefault("anlass_ab", {})[b] = s.datum   # 159, die Vergeltung dieses Einsatzes ist kein neuer Anlass
 
 def einsatz_optionen(ziel): return [o for o in WERTE if o != "Kontrolle" or ziel in ("Hamas", "Hisbollah")]
@@ -823,8 +845,7 @@ def einsatz_groll(s, wahl, a, ziel, opts):
                 s.zufrieden[q] = max(0.0, s.zufrieden[q] - 5 * dq)
                 s.__dict__.setdefault("einsatz_groll_log", []).append((s.datum.isoformat(), q, wq, wahl, ziel, round(s.zufrieden[q], 1)))   # nur Messung
 
-def einsatz(s, rnd):
-    E = s.einsatz
+def _einsatz_woche(s, rnd, E):
     if E:                                                   # laufender Einsatz
         b = s.bedrohung[E["ziel"]]; grenze = E["start"] * (0.75 if E["umfang"] == "begrenzt" else 0.4)
         # 159 (BC). Trifft ein begrenzter Einsatz eine Einheit, die sich zurückhält, nur zu einem Viertel, dann gilt das auch für das
@@ -845,7 +866,6 @@ def einsatz(s, rnd):
         # Israel griff den Islamischen Dschihad an, die Hamas war nicht das Ziel
         if E["umfang"] == "begrenzt" and haelt_zurueck(s, E["ziel"]): ab *= AKT_ZURUECK
         b["basis"] -= ab; E["zerstoert"] += ab; E["wochen"] += 1
-        s.land["einsatz"] = {"groß": "gross", "Kontrolle": "kontrolle"}.get(E["umfang"], "begrenzt")   # v338 (Lücke 114) Kontrolle eigener Wert
         # v338 (Lücke 45) Verluste je Woche nach Ziel und Umfang, Erwartungswert mit dem Zustand der Armee und der Bedrohung, gewürfelt
         ew = VERLUSTE.get((E["ziel"], E["umfang"]), 1.0) * (70.8 / max(20.0, s.armee)) * (0.5 + b["basis"] / 100) * (0.5 if E.get("usa") else 1.0)
         if E["ziel"] in ("Hisbollah", "Iran") and s.status.get("russland_syrien") and beziehung(s, "Russland") < 40: ew *= 1.5   # v338 (Lücke 79) Russland macht Syrien teurer (S)
@@ -867,15 +887,19 @@ def einsatz(s, rnd):
         ziel = max(5.0, 60 - 0.5 * ps)
         ruhe = anlass_seit(s, E["ziel"], 2) < 20
         # beim Spieler endet er an der Grenze des Umfangs oder wenn er ihn beendet, das Kriegsziel setzt er selbst
-        if b["basis"] <= grenze + 0.5 or (not SP.fuehrt(f) and (bedrohung(s, E["ziel"]) <= ziel or (ps < 0 and ruhe and E["wochen"] >= 2))): einsatz_beenden(s)
-        return
-    for z in getattr(s, "wiederaufbau", []):                # das Zerstörte kommt zurück, die Hälfte in vier Monaten
+        if b["basis"] <= grenze + 0.5 or (not SP.fuehrt(f) and (bedrohung(s, E["ziel"]) <= ziel or (ps < 0 and ruhe and E["wochen"] >= 2))): einsatz_beenden(s, E["ziel"])
+
+def einsatz(s, rnd):
+    for E in list(einsaetze(s)): _einsatz_woche(s, rnd, E)
+    _fuehrend(s)
+    for z in [z for z in getattr(s, "wiederaufbau", []) if not gegen(s, z[0])]:                # das Zerstörte kommt zurück, die Hälfte in vier Monaten
         x = min(z[1], z[1] * (1 - 0.5 ** (1 / 17)) * _bremse(s, z[0]))   # v338 (Lücke 168) mal denselben Bremsen
         s.bedrohung[z[0]]["basis"] += x; z[1] -= x
     s.wiederaufbau = [z for z in getattr(s, "wiederaufbau", []) if z[1] > 0.1]
     f = _verteidiger(s)
     if not f: return
     for ziel in ("Hamas", "Hisbollah", "Judäa und Samaria", "Iran") + (("Ägypten und Jordanien",) if s.status.get("krieg_aj") else ()):
+        if gegen(s, ziel): continue   # je Gegner ein Einsatz
         a = anlass(s, ziel)
         k = ("entscheidung", ziel)
         praeventiv = ziel == "Iran" and bedrohung(s, "Iran") >= 80 and not (s.sperre.get(("praeventiv", "Iran")) and s.datum < s.sperre[("praeventiv", "Iran")])
@@ -1154,8 +1178,8 @@ def lebenslagen(s):
         # v338 (Abweichung 45) Verluste nach Mueller, die Zustimmung sinkt mit der Summe der Toten des Einsatzes, bei den ersten am
         # stärksten, über Soldaten und Eltern. Je Woche 0,2 mal Zuwachs von ln(1 plus Tote) (S, mit 10 Toten in der ersten Woche
         # etwa so stark wie die frühere feste Rechnung), Zensur dämpft
-        if k in ("so", "el") and s.einsatz and s.einsatz.get("tote_woche"):
-            t1 = s.einsatz.get("tote", 0); t0 = t1 - s.einsatz["tote_woche"]
+        if k in ("so", "el") and einsaetze(s) and sum(e.get("tote_woche", 0) for e in einsaetze(s)):
+            t1 = sum(e.get("tote", 0) for e in einsaetze(s)); t0 = t1 - sum(e.get("tote_woche", 0) for e in einsaetze(s))
             d -= 0.2 * (math.log(1 + t1) - math.log(1 + t0)) * daempfung_zensur(s)
         if k in ("re", "el"): d += 0.02 * (L["versorgung"] - 60) / 10   # v338 (Abweichung 75) bei Rentnern und Eltern doppelt
         else: d += 0.01 * (L["versorgung"] - 60) / 10   # v338 (Lücke 75) Versorgung wirkt auf alle Lebenslagen, halb so stark (S)
@@ -1270,7 +1294,7 @@ def lage_reiz(s, einheit, staerke, rakete=False, welle=False):
     marke = ("welle", einheit) if (welle and "welle_lage" not in W._os_aus()) else None
     voll, teil = REICHWEITE.get(einheit, (set(), set()))
     wirk = min(0.9, 0.6 * verhaeltnis(s, "Verteidigungsbudget") ** 0.25)
-    E_ = getattr(s, "einsatz", None)
+    E_ = gegen(s, "Iran")
     usa_hilfe = einheit == "Iran" and bool(E_) and E_.get("ziel") == "Iran" and E_.get("usa")   # v338 (Lücke 169) nur mit Hilfe der USA
     if rakete and staerke > 60 and not usa_hilfe: wirk *= 0.5   # v338 (Lücke 47) Überlastung
     abw = (1 - wirk * 0.58) if rakete else 1.0
@@ -1295,8 +1319,7 @@ def armee(s):
     # v338 (Lücke 209) bei der Berufsarmee sind die Berufssoldaten die ganze Truppe, ihre Zahl wirkt voll (Ü hoch 1 statt 0,25)
     z *= {"halbe Zahl": 0.5, "doppelte Zahl": 2.0}.get(opt_name(s, "Zahl der Berufssoldaten"), 1.0) ** (1.0 if berufsarmee(s) else 0.25)
     s.armee += _h(1) * (z - s.armee)
-    if s.einsatz and s.einsatz["umfang"] == "groß": s.armee -= 1.0
-    elif s.einsatz and s.einsatz["umfang"] == "Kontrolle": s.armee -= 0.2
+    s.armee -= 1.0 * last(s, "groß") + 0.2 * last(s, "Kontrolle")
 
 # ---- Proteste wegen Kennzahlen (Schritt 9b) ----
 KZ_GEWICHT = {"wohnen": {"Säkulares Zentrum": 1, "Säkulare Peripherie": 1, "Traditionelle": 0.5},

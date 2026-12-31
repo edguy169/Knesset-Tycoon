@@ -259,8 +259,9 @@ def bedingung_ok(s, g, d):
     i = e["start"] + d
     if not 0 <= i < len(e["opts"]): return False
     ziel = e["opts"][i][0]
-    E = getattr(s, "einsatz", None)
-    kontrolle = bool(E) and E.get("umfang") == "Kontrolle" and E.get("ziel") == "Hamas"
+    from . import land as _LDe
+    E = _LDe.gegen(s, "Hamas") if hasattr(s, "einsatz") else None
+    kontrolle = bool(E) and E.get("umfang") == "Kontrolle"
     if g == "Ausreise der Palästinenser" and ziel != "nein" and not kontrolle and getattr(s, "_ausreise_gaza", True): return False
     if g == "Abzugsgesetz von 2005" and ziel == "ganz aufgehoben mit Rückkehr nach Gaza" and not kontrolle: return False
     if g == "Zukunft von Judäa und Samaria" and ziel in ("Staat in den Grenzen von 1967", "Staat mit den Siedlungsblöcken"):   # v338 (Lücke 199) Rückzug ohne Abkommen geht allein

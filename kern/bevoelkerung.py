@@ -257,7 +257,7 @@ def jahr(s):
     # v338 (Lücke 260, Doc Gaza) neue Gemeinden nach der Rückkehr nach Gaza zählen zu Judäa und Samaria und wachsen über dasselbe
     # Baubudget (Ü ein Anteil des Zuzugs nach dem Abzugsgesetz und dem Bau, nach dem Verhältnis Gaza zu Nord-Samaria je die Hälfte).
     # Endet die Kontrolle, werden sie geräumt wie 2005
-    E_ = getattr(s, "einsatz", None)
+    E_ = LD.gegen(s, "Hamas")
     unter_kontrolle = bool(E_) and E_.get("ziel") == "Hamas" and E_.get("umfang") == "Kontrolle"
     if LD.opt_name(s, "Abzugsgesetz von 2005") == "ganz aufgehoben mit Rückkehr nach Gaza" and unter_kontrolle:
         s.gaza_siedler = getattr(s, "gaza_siedler", 0.0) + 500 * v_

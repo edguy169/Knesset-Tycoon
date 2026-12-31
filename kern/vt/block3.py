@@ -777,6 +777,8 @@ def ausloeser(p, partner):
     if not (AUSL_SITZE and AUSL_OHNE_HUERDE) and pfall(V[p], p) > K('AUSL_HUERDE', 0.20) and all(LAGER[(p, q)] for q in partner) \
             and (not _NOT_INHALT or (all(redet(p, q, NOT_FENSTER) for q in partner) and all(pol_lager(p) == pol_lager(q) for q in partner))): return "Hürde"
     if not all(redet(p, q) for q in partner): return None
+    # Eine sichere große Partei sammelt keine kleine aus einem anderen Milieu auf, der Likud nicht das Jüdische Heim (Pascal, 31. Dezember 2026)
+    if PLATZ1_NEU and KOMMUNAL is None and pfall(V[p], p) <= K('AUSL_HUERDE', 0.20) and all(V[p] > 3 * V[q] and haupt(p) != haupt(q) for q in partner): return None
     # 261 (Folgeauftrag zu v32, Punkt C, von Pascal entschieden). Auslöser ist auch, wenn die Partei gemeinsam laut Wählermodell (mit
     # Verdruss) mehr Sitze erwartet als allein, mindestens SITZ_AUSL (S). Die Hürde ist ein Sonderfall davon. Gilt auch für
     # Klientelparteien, wie die Hürde. Schalter KT_AUS=ausl_sitze
