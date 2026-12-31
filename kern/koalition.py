@@ -589,9 +589,11 @@ def abstimmen(s):
         # der Opposition. Vorher war die Freude bei den meisten Gesetzen so klein, dass Regieren nur Wähler kosten konnte
         _ax = next(iter(GZ.A.G[g]["achsen"]), None)
         for m_ in _W.MIL:
-            if d * (themen.haltung_milieu(m_, g) or 0) <= 0: continue
+            hm_ = d * (themen.haltung_milieu(m_, g) or 0)
+            if not hm_: continue
             hat_ = sum(r[1] for r in s.reize[_n:] if r[0] == m_ and r[2] == f); soll_ = GESETZ_KERN if _ax is None or milieus._stufe(m_, _ax) == "kern" else GESETZ_NEBEN
-            if hat_ < soll_: s.reize.append([m_, soll_ - hat_, f, 0.0])
+            if hm_ > 0 and hat_ < soll_: s.reize.append([m_, soll_ - hat_, f, 0.0])
+            if hm_ < 0: s.reize.append([m_, -soll_, f, 0.0])   # wer es einbringt, bekommt auch den Ärger am stärksten ab
         from . import politiker
         dafuer = [f] + [q for q, (c, v) in fa.items() if c in ("grün", "orange")] + [q for q, x in aussen.items() if x == "ja"]
         politiker.entscheidung(s, g, vorher, dafuer)

@@ -18,7 +18,7 @@ WERT = dict(
     sd=15.5,                                   # Weichheit der Grenzen in Punkten
     haupt=1.5, neben=1.25,                     # eigenes Milieu als Haupt- oder Nebenmilieu der Partei
     basis=4.9,                                 # Grundgewicht ohne Bindung und ohne bekannte Köpfe
-    chef=0.6, chef_person=1.4, leute=0.7,      # je Punkt Beliebtheit über 30 mal Bekanntheit
+    chef=0.42, chef_person=0.95, leute=0.4,     # je Punkt Beliebtheit über 30 mal Bekanntheit
     vertreten=1.0, weit=20.0,                  # Milieu ohne Partei, Zuschlag aufs Gewicht und Punkte Toleranz bei der Ideologie
     laune=1.0,                                 # Zufriedenheit, Wahlkampf, Thema und Ausgangswert als Hochzahl
     neu=2.5,                                   # Neuheitsbonus einer neuen Partei als Hochzahl

@@ -34,8 +34,8 @@ def _mitte(m, a):
     lo, hi = W.M.D["spannen"][m][a][:2]; return (lo + hi) / 2
 
 GESETZ_FREUDE = float(os.environ.get("KT_GESETZ_FREUDE", "1.0"))   # (S) 256 (Pascal, 31. Dezember 2026) ein gutes Gesetz freut so stark, wie ein schlechtes ärgert, vorher 0,5
-ERFOLG_PARTNER = float(os.environ.get("KT_ERFOLG", "0.5"))         # (S) 256 Anteil der Partner an der Freude über die Regierung, vorher 0,25. Am Ärger bleibt es ein Viertel
-KOAL_HALB = float(os.environ.get("KT_KOAL_HALB", "1.0"))           # (S) 256 Jahre, in denen sich der Ärger über einen Partner halbiert, vorher blieb er für immer
+ERFOLG_PARTNER = float(os.environ.get("KT_ERFOLG", "0.33"))        # (S) 256 Anteil der kleineren Partner an Freude und Ärger über die Regierung, für beides gleich (Pascal, 31. Dezember 2026), vorher 0,25
+KOAL_HALB = float(os.environ.get("KT_KOAL_HALB", "0"))             # 256 Jahre, in denen sich der Ärger über einen Partner halbiert, 0 heißt, er bleibt, solange die Koalition steht (Pascal, wer als kleine Mittepartei in einer rechten Regierung sitzt, sammelt Ärger an, Vorbild Kulanu 2015 bis 2019)
 
 def beschluss(s, g, vorher):
     """vorher: Achsenwerte des Gesetzes vor dem Beschluss (Achse -> Wert). Reiz je Milieu nach Laune und Tempo."""
@@ -291,7 +291,7 @@ def woche(s):
                     partner = L[(m, a)] > 0 and any(m in ziel[x] for x in koal[1:])
                     if i == 0: fak = LAUNE_WAHL * ERFOLG_PARTNER if partner else LAUNE_WAHL
                     elif L[(m, a)] > 0: fak = LAUNE_WAHL if m in ziel[f] else LAUNE_WAHL * ERFOLG_PARTNER   # 256 Erfolge gehören der ganzen Regierung
-                    else: fak = LAUNE_WAHL / 4
+                    else: fak = LAUNE_WAHL * ERFOLG_PARTNER
                     Z[g, j] = fak * L[(m, a)]
     # Stimmung auf Sicherheit Richtung harte Linie nach Anschlägen (Strömungen und Ereignisse), klingt in einem Jahr zur Hälfte ab.
     # Wirkung wie eine Verschiebung des Idealpunkts um delta auf der Achse S, genähert über den Nutzen der Sachfragen.
@@ -650,7 +650,7 @@ def koalitionsaerger(s):
     seit = s.__dict__.setdefault("koal_seit", {}); paare = {frozenset((x, y)) for x in koal + tol for y in koal + tol if x != y}
     for x in [x for x in seit if x not in paare]: del seit[x]
     for x in paare: seit.setdefault(x, s.datum)
-    alt_ = {x: 0.5 ** (round((s.datum - d).days / 28) * 28 / 365 / KOAL_HALB) for x, d in seit.items()}
+    alt_ = {x: 0.5 ** (round((s.datum - d).days / 28) * 28 / 365 / KOAL_HALB) if KOAL_HALB else 1.0 for x, d in seit.items()}
     key = (koal, tol, len(W.PARTEIEN), tuple(sorted(alt_.values())))
     if getattr(s, "_ka_key", None) == key and getattr(s, "_ka_z", None) is not None and s._ka_z.shape == Z.shape: return s._ka_z
     alle = [(f, 1.0) for f in koal] + [(t, 0.5) for t in tol]
