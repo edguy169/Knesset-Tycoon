@@ -580,8 +580,9 @@ def abstimmen(s):
         if g == "Cannabis" and d < 0: s.cannabis_ab = s.datum + datetime.timedelta(days=270)   # v338 (Lücke 77) Richtung legal
         s._d = d; _n = len(s.reize); s._beschluss_aerger = {}; milieus.beschluss(s, g, vorher)
         # v338 (Lücke 50) die einbringende Partei bekommt bei Freude ein Viertel zusätzlich
+        _zf = GZ.A.ZIEL.get(_V.HAUPT.get(f)) or []; _ki_f = _V.HAUPT.get(f) in GZ.A.POS and GZ.A.ki_eigen(_V.HAUPT[f], g)
         for r in s.reize[_n:]:
-            if r[1] > 0 and len(r) > 5 and r[5] == "beschluss": s.reize.append([r[0], 0.25 * r[1], f, 0.0])
+            if r[1] > 0 and len(r) > 5 and r[5] == "beschluss": s.reize.append([r[0], (1.0 if _ki_f and r[0] in _zf else 0.5) * r[1], f, 0.0])   # 68 (Pascal) bei einem Kernanliegen der eigenen Zielmilieus so viel wie die Freude selbst
         from . import beliebtheit; beliebtheit.gesetz(s, g, _n)
         from . import themen; themen.empoerung_beschluss(s, g, d, vorher)
         from . import politiker
@@ -660,6 +661,7 @@ def stimme_auto_setzen(s, p, an):
     """207 Abstimmungen beim Vorspulen dem Computer überlassen. Danach fragt das Spiel wieder, auch zur laufenden Vorlage."""
     a = set(getattr(s, "stimme_auto", None) or ()); (a.add if an else a.discard)(p); s.stimme_auto = a
     if not an: _vorlage_melden(s)
+def _opp(s, q): return q not in (s.regierung.get("tolerierer") or ()) and not s.regierung.get("uebergang")
 def stimme_aussen(s, q, g, d, auto=False):
     """v337 (Lücke 11, Doc Notizen Schritt 7) Eine Partei außerhalb der Regierung verrechnet den Gewinn aus dem Inhalt mit einem
     Abschlag aus dem Beziehungswert zur Regierung. Gewinn wie bei den Farben, je Stufe zur Wunschstufe hin Kern 20, Neben 10,
@@ -674,11 +676,13 @@ def stimme_aussen(s, q, g, d, auto=False):
     k = {3: 20, 2: 10, 1: 0}[max(A.w(p, a) for a in ax)]
     gewinn = 0.0 if h == 0 else (k if h == d else -k)
     bw = _V.BW.get((q, kopf), 0.0)
-    if gewinn == 0: return "nein" if bw < -30 else "enthaltung"
+    if gewinn == 0: return "nein" if bw < (30 if _opp(s, q) else -30) else "enthaltung"   # 41 ist es ihr egal, stimmt sie gegen die Regierung, außer man versteht sich gut
     # v338 (Abweichung 11) die Haltung der Anteile verstärkt oder dämpft den Abschlag, Faktor wie in der Verhandlung (pragmatisch
     # 0,5, prinzipientreu 1, kompromisslos 2) nach dem Anteil des Chefs (Ü)
-    antf = {"pragmatisch": .5, "prinzipientreu": 1.0, "kompromisslos": 2.0}.get(_V.CH[q].get("anteil"), 1.0)
+    antf = 0.5   # 157 (Pascal) bei Abstimmungen für alle halb, die Strenge gehört in die Verhandlungen
     netto = gewinn - antf * max(0.0, -bw) / 5
+    # 41 (Pascal) Die Opposition hilft der Regierung nicht ohne Not. Ja sagt sie nur, wenn es ihr wirklich wichtig ist, sonst enthält sie sich
+    if _opp(s, q): netto -= 8
     return "ja" if netto >= 5 else ("nein" if netto <= -5 else "enthaltung")
 
 TG = {"Loyalist": (1, 1, 1), "Karrierist": (0.5, 2, 1), "Egoist": (0.5, 1.5, 1.5), "Überzeugter": (2, 0.5, 0.5),

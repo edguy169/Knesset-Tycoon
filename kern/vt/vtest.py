@@ -694,7 +694,9 @@ def summe(f, kopf, combo, halter, gesetz, tol=(), tolq=()):
         if empf == f:
             bonus = 50 if ki_eigen(p, g) else 30
             if typ == "Volkstribun": bonus *= 2
-            s += bonus
+            s += bonus * kg_teil(gesetz, combo + tuple(x for x in tolq if x not in combo))
+        elif PAKET12 and f != kopf and will_kg(f, gesetz):   # 197 (Pascal) wer es auch will, freut sich mit
+            s += (50 if ki_eigen(p, g) else 30) * (2 if typ == "Volkstribun" else 1) * (0.5 if tolerierer else 1) * kg_teil(gesetz, combo + tuple(x for x in tolq if x not in combo))
         else:
             hg = haltung(HAUPT[empf], g); hf = haltung(p, g)
             if hf == -hg and hf != 0:
@@ -755,6 +757,7 @@ def summe(f, kopf, combo, halter, gesetz, tol=(), tolq=()):
     # Ärger der Wähler
     _c4 = s
     ae = aerger_sitze(f, [q for q in combo if q != f]) + HALB * aerger_sitze(f, [q for q in tolq if q != f])
+    if PAKET12 and f != kopf and f in KANDIDAT: ae *= 2   # 126 (Pascal) wer als Herausforderer angetreten ist, verärgert seine Wähler unter dem Gegner doppelt
     s -= 5 * ae * (0.5 if tolerierer else 1) * tg(f, 2)
     if _t is not None: _t.update(amt=_c1 - rw, bez=_c2 - _c1, groll=_c3 - _c2, ki=_c4 - _c3, aerger=s - _c4)
     if "--junior" in sys.argv and f != kopf and SITZE[f] > SITZE[kopf]: return -999, "größere Partei nicht unter kleinerer"
@@ -776,7 +779,11 @@ def summe(f, kopf, combo, halter, gesetz, tol=(), tolq=()):
         # bei der Übergabe nach seinem Neuwahlanreiz nicht sprengt (S). Vorbilder, Gantz nahm 2020 eine Rotation an, die Netanyahu
         # brach, Lapid bekam sein Jahr 2022 von Bennett. Schalter KT_AUS=rot_chance
         ch_ = ROT_CHANCE[0](rot_[0], rot_[1], combo, halter) if ROT_CHANCE[0] else 1.0
-        if f == kopf: s -= (50 - (30 if rot_[0] == f else 20 * ch_)) * wf
+        if f == kopf:
+            # 229 (Pascal) Teilen will das Amt keiner, der es ganz haben könnte, Egoisten und Karrieristen am wenigsten. Und je kleiner der Partner,
+            # desto teurer, bei 15 Sitzen einfach, bei 3 fünfmal so teuer
+            if PAKET12: wf = max(wf, 3 if CH[f]["typ"] in ("Egoist", "Karrierist") else 1) * min(15.0, max(1.0, 15.0 / max(1, liste_sitze(rot_[1] if rot_[0] == f else rot_[0], combo))))
+            s -= (50 - (30 if rot_[0] == f else 20 * ch_)) * wf
         else: s += (30 if rot_[0] == f else 20 * ch_) * wf
     if f == kopf and ROTATION and any(q in ROTATION and sum(SITZE[x] for x in combo) - SITZE[q] < 61 for q in combo if q != f):
         s -= 30 * (3 if CH[f]["typ"] == "Egoist" else 1)   # v337 (H) gibt den ersten Teil ab, nur unter Zwang
@@ -800,6 +807,13 @@ def summe(f, kopf, combo, halter, gesetz, tol=(), tolq=()):
 HALTER_OHNE = [None, ()]   # Ressorts der Regierung ohne den Neuen und ihre Partner (koalition.nachverhandlung)
 ROTATION = set()   # v337 (H) Fraktionen, denen die Rotation angeboten wird
 ROT_CHANCE = [None]   # Entscheidung AH, von kern.koalition gesetzt (Erster, Zweiter, Kombination, Ressorts) -> Chance 0 bis 1
+def will_kg(f, gesetz):
+    """197 Will f das Koalitionsgesetz auch, das heißt dieselbe Haltung und eine Priorität oder ein Kerninteresse."""
+    g = gesetz[1]; h = haltung(HAUPT[gesetz[0]], g); return f != gesetz[0] and h != 0 and haltung(HAUPT[f], g) == h and (g in (PRIO.get(f) or [])[:3] or ki_eigen(HAUPT[f], g))
+def kg_teil(gesetz, alle):
+    """Allein der volle Bonus, zu zweit je 60 %, ab drei je 40 %, weil keiner sagen kann, das gibt es nur wegen mir."""
+    if not PAKET12: return 1.0
+    n = 1 + sum(1 for x in alle[1:] if x in F and will_kg(x, gesetz)); return 1.0 if n == 1 else 0.6 if n == 2 else 0.4
 def standardangebot(kopf, combo, mit_gesetz=True):
     set_reich(combo)
     partner = [f for f in combo if f != kopf]
@@ -1093,7 +1107,7 @@ def mitglied_preis(kopf, P, T, f, p, benannt, anzahl, gesetz, halter, bleibt):
             h = stand[3].get(r)
             if h != kopf or r == wichtig(kopf)[0] or r in BEDS[kopf]: continue
             nb = {k: v for k, v in stand[0].items() if k != r}; nb[r] = f; nan = dict(stand[1]); nan[f] += 1; nan[kopf] -= 1
-            if nan[kopf] < 1: continue
+            if nan[kopf] < 1 or not kopf_genug(kopf, P, dict(stand[3], **{r: f})): continue
             moegl.append(("ressort", r, (nb, nan, stand[2], dict(stand[3], **{r: f}))))   # die übrige Verteilung bleibt
         best = None
         for a_, w_, z in moegl:
@@ -1139,6 +1153,16 @@ def ersatz_ohne(kopf, c, f):
     set_reich(c)
     return False
 
+PAKET12 = "paket12" not in (_os.environ.get("KT_AUS") or "").split(",")   # Regeln vom 31. Dezember 2026, Messschalter für den alten Stand
+def kopf_genug(kopf, c, halter):
+    """129 (Pascal) Der Regierungschef behält, was seinen Sitzen entspricht, sein Amt zählt mit. 1 Gewicht Spielraum."""
+    if KOPFG is None or not PAKET12: return True
+    return sum(GEWICHT.get(r, 1) for r, h in halter.items() if h == kopf) + KOPFG >= SITZE[kopf] / max(1, sum(SITZE[x] for x in c)) * TOPF - 1.0
+def liste_sitze(f, c):
+    """145 (Pascal) Die Sitze, mit denen f in Verhandlungen auftritt. In der Teilung stützen sich die Parteien einer Liste, solange sie mit am Tisch sitzen."""
+    if not PAKET12 or not TEILEN[0]: return SITZE.get(f, 0)
+    t = TEILEN[0][2]() if len(TEILEN[0]) > 2 else []
+    k = next((m["f"] for m in t if m["fp"] == f), f); return sum(SITZE.get(x, 0) for x in {k} | {m["fp"] for m in t if m["f"] == k} if x in c or x == f)
 def zugestehen(kopf, c, f, benannt, anzahl, gesetz, halter):
     # Gegenangebote nach ihrem Wert für den Fragenden statt in fester Reihenfolge (Empfehlung vom 6. Dezember 2026, gilt allgemein). Jede
     # mögliche Forderung wird gerechnet, der Verhandler muss mit ihr über 0 bleiben, gewählt wird die, die dem Fragenden am meisten
@@ -1152,7 +1176,7 @@ def zugestehen(kopf, c, f, benannt, anzahl, gesetz, halter):
         # v338 (Abweichung 56, Doc Rotation und Pokern) die Rotation ist Gegenangebot und Pokerziel machtbewusster Chefs (Karrierist,
         # Egoist, Strippenzieher), wenn es ohne sie keine Mehrheit gibt. Erst als Zweiter, ein Egoist verlangt danach, zuerst zu gehen
         if art == "rotation":
-            if "_rot" in nb or CH[f]["typ"] not in ("Karrierist", "Egoist", "Strippenzieher") or sum(SITZE[x] for x in c) - SITZE[f] >= 61: continue
+            if "_rot" in nb or CH[f]["typ"] not in ("Karrierist", "Egoist", "Strippenzieher") or sum(SITZE[x] for x in c) - liste_sitze(f, c) >= 61: continue
             # 63 (1.1.2) bevor der Kopf die Rotation abgibt, fragt er jeden Ersatz nach seinem Preis, gibt es eine Mehrheit ohne den
             # Fordernden, nimmt er die
             if not _spk and ersatz_ohne(kopf, c, f): continue
@@ -1164,6 +1188,7 @@ def zugestehen(kopf, c, f, benannt, anzahl, gesetz, halter):
             # v338 (Lücke 269) die zählenden Wunschressorts (Erwartung durch 2, 1 bis 3), nicht nur das erste
             _erw = SITZE[f] / max(1, sum(SITZE[x] for x in c)) * 20
             kand = wichtig(f)[:3] if "--bestesfreies" in sys.argv else wichtig(f)[:max(1, min(3, round(_erw / 2)))]
+            if PAKET12 and SITZE[f] / max(1, sum(SITZE[x] for x in c)) * TOPF < 3: kand = [x for x in kand if x not in GROSSE3]   # 129 ein großes Ressort nur, wer dafür groß genug ist
             frei = [x for x in kand if halter.get(x) != f and not ("--schutz" in sys.argv and x == wichtig(kopf)[0])
                       and not (x in nb and nb[x] != kopf)]
             r = frei[0] if frei else None

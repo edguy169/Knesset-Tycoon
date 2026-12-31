@@ -179,6 +179,7 @@ class Mensch:
         z = fordern(kopf, P, f, par, benannt, anzahl, gesetz); warum = None if z is not None else "vergeben"
         wert = lambda h, g: float(V.summe(kopf, kopf, P, h, g, tolq=T)[0])
         if z is not None and wert(z[3], z[2]) < 0: z = None; warum = "zu_teuer"
+        if z is not None and not V.kopf_genug(kopf, P, z[3]) and V.kopf_genug(kopf, P, halter): z = None; warum = "zu_teuer"   # 129
         if z is not None and wert(z[3], z[2]) * chance(kopf, P, T, z[3], z[2], f) < ohne_ihn(kopf, f): z = None; warum = "ohne_dich"
         if z is not None and V.s_partner(f, kopf, P, T, halter, gesetz) >= (5 if V.CH[f]["typ"] == "Strippenzieher" else 0):   # er hätte auch so ja gesagt, also gepokert (Doc Pokern, Zeile Groll)
             V.POKER_FORMATION.append((kopf, f, tuple(sorted({h for r, h in halter.items() if r != "_rot" and h not in (None, kopf, f) and z[3].get(r) == f}))))
