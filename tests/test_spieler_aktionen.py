@@ -29,7 +29,7 @@ def _laden(name):
     # je Prozess lebt nur eine Partie, die Prüfungen sind deshalb nach Stand geordnet
     if _S.get("name") == name: return _S["p"]
     import random
-    p = api.Partie.neu(9 if name == "regierung" else 3, [{"partei": "Likud"}] if name != "zwei" else [{"partei": "Meretz"}, {"partei": "Awoda"}]); r = random.Random(5)
+    p = api.Partie.neu(10 if name == "regierung" else 3, [{"partei": "Likud"}] if name != "zwei" else [{"partei": "Meretz"}, {"partei": "Awoda"}]); r = random.Random(5)
     SB.GESETZE[:] = sorted(A.G)
     ziel = datetime.date(2015, 1, 5) if name == "start" else datetime.date(2015, 7, 20)
     while p.s.datum < ziel:
@@ -159,7 +159,7 @@ def test_startliste():
     assert p.antworten(f["id"], "antreten", ziel="+".join(auf["liste"]), form=form)["ok"]; L = next(ps for ps in p.s.listen.values() if "Neue Mitte" in ps)
     assert set(L) == set(auf["liste"]) | {"Neue Mitte"} and sorted(x for ps in p.s.listen.values() for x in ps) == sorted(W.PARTEIEN) and ("+".join(p.s.wk and next(k for k, d in p.s.wk["listen"].items() if "Neue Mitte" in d["ps"]).split("+"))) == "+".join(L)
     p = api.Partie.neu(3, [{"gruendung": g}]); f = p.fragen()[0]; assert p.antworten(f["id"], "allein")["ok"] and p.s.listen["Neue Mitte"] == ["Neue Mitte"]
-    p = api.Partie.neu(9 if name == "regierung" else 3, [{"partei": "Likud"}]); assert not p.fragen()
+    p = api.Partie.neu(10 if name == "regierung" else 3, [{"partei": "Likud"}]); assert not p.fragen()
 
 def test_milieu_vertreten():
     """460 Mit einer Partei für die Drusen fällt der Bonus der anderen Listen sofort weg, und sie bekommt die schnelle Bindung. Ohne sie bleibt
@@ -171,13 +171,13 @@ def test_milieu_vertreten():
     p = api.Partie.neu(3, [{"gruendung": g}]); assert len(MM.LISTEN_MILIEU["Drusen"]) == 5 and not W.BINDUNG_SCHNELL
     f = p.fragen()[0]; x = next(x for x in f["daten"]["moeglich"] if set(x["liste"]) == {"Awoda", "Hatnua"}); fo = next(k for k, w in x["will"].items() if w)
     assert p.antworten(f["id"], "antreten", ziel="+".join(x["liste"]), form=fo)["ok"] and set(MM.LISTEN_MILIEU["Drusen"]) <= set(p.s.listen) and len(MM.LISTEN_MILIEU["Drusen"]) == 5
-    p = api.Partie.neu(9 if name == "regierung" else 3, [{"partei": "Likud"}]); assert "Zionistische Union" in MM.LISTEN_MILIEU["Drusen"]
+    p = api.Partie.neu(10 if name == "regierung" else 3, [{"partei": "Likud"}]); assert "Zionistische Union" in MM.LISTEN_MILIEU["Drusen"]
 
 def test_kerninteressen_nach_laden():
     """459 In einem frischen Prozess kennt das Wählermodell nach dem Laden die Haltung jeder Partei zu den Kerninteressen."""
     import subprocess, tempfile
     from kern import speichern
-    _S.clear(); p = api.Partie.neu(9 if name == "regierung" else 3, [{"partei": "Likud"}]); d = os.path.join(tempfile.mkdtemp(), "x.ktspiel"); speichern.sichern(p, d, "x")
+    _S.clear(); p = api.Partie.neu(10 if name == "regierung" else 3, [{"partei": "Likud"}]); d = os.path.join(tempfile.mkdtemp(), "x.ktspiel"); speichern.sichern(p, d, "x")
     r = subprocess.run([sys.executable, "-W", "ignore", "-c", "import sys; sys.path.insert(0, '.')\nfrom kern import speichern\nspeichern.laden(sys.argv[1])\nassert sys.modules['kern.modell'].KI_HALTUNG is not None", d], cwd=os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
     assert r.returncode == 0
 
