@@ -2236,7 +2236,12 @@ def gebunden(p, ziel=None):
     if SITZ_AUSTRITT and ziel is not None: return bool(p.get("gebunden")) and ziel != p["gebunden"]
     return bool(p.get("partei")) and p.get("gebunden") == p["partei"]
 
-GRENZE_POLITIKER = {"kern": {"prag": 60, "prinz": 40}, "neben": {"prag": 70, "prinz": 50}}   # (S) Entscheidung M
+GRENZE_POLITIKER = {"kern": {"prag": 40, "prinz": 30}, "neben": {"prag": 60, "prinz": 45}}   # 177 (Pascal, 31. Dezember 2026), vorher 60, 40, 70, 50
+WECHSEL_ANTEIL = 0.03; AMT_BEKANNT = 40   # 137, die Partei muss sein Milieu auch erreichen, und ein Ministeramt verspricht man nur Bekannten
+def milieu_anteil(s, partei, m):
+    """Anteil der Partei an den Wählern des Milieus nach der letzten Umfrage, None ohne Umfrage."""
+    wp = getattr(s, "wahl_milieu_partei", None) or {}; t = sum(d.get(m, 0.0) for d in wp.values())
+    return wp.get(partei, {}).get(m, 0.0) / t if t > 0 else None
 def summe_beitritt(s, p, partei, angebot=0.0):
     if p.get("knesset_nein") and "knesset_nein" not in _AUS: return None   # 163 (BT)
     return _summe_beitritt(s, p, partei, angebot)
@@ -2269,6 +2274,9 @@ def _summe_beitritt(s, p, partei, angebot=0.0, eigen=False):
     rel = sum(A.REL[m_lager].get(z, 0) for z in ziel) / len(ziel) if ziel and m_lager in A.REL else 0.0
     if rel <= -1 and p["anteil"] != "pragmatisch": return None
     if A.TYP.get(partei) == "Klientel" and m not in ziel: return None
+    if partei != p.get("partei") and m_lager not in ziel:   # 137
+        an_ = milieu_anteil(s, partei, m_lager)
+        if an_ is not None and an_ < WECHSEL_ANTEIL: return None
     # 499. Wer die Partei wechselt, geht in keine, die bei allen Kerninteressen seiner Gruppe das Gegenteil will, egal welches Amt sie bietet
     if partei != p.get("partei") and gegen_alle_anliegen(m_lager, partei): return None
     gew = {a: STUFE_W.get(_stufe_milieu(m, a), 1) if m in W.M.D["gewichte"] else 1 for a in "SNRWF"}
@@ -2427,7 +2435,7 @@ def eintritte(s):
             # v338 (Abweichung 37, Spalte Abwerben) Loyalist und Überzeugter lassen sich kaum abwerben, der Egoist nur für das Spitzenamt
             if p["partei"] and p["typ"] in ("Loyalist", "Überzeugter", "Egoist"): continue
             # v338 (Lücke 263) eine Zusage nur für einen Posten, auf den keiner seiner Leute Anspruch hat
-            ang_p = angebot if _kostet(s, partei, p) == 0 else 0.0
+            ang_p = angebot if _kostet(s, partei, p) == 0 and p["bek"] >= AMT_BEKANNT else 0.0   # 137
             neu = summe_beitritt(s, p, partei, ang_p)
             if neu is None: continue
             # Doc Gründung durch Parteilose, Abwägung. Wer selbst gründen kann, nimmt ein Angebot nur an, wenn es mehr wert ist als

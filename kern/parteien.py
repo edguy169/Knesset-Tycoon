@@ -240,12 +240,15 @@ def _potenzial_person(s, q, L, m):
         if ok: pot += wb * W.M.D["anteile"][m].get(a, 0.0)
     return pot - ((getattr(s, "wahl_milieu", {}) or {}).get(L, {}).get(m, 0.0))
 
+MILIEU_TOL = {"pragmatisch": 30, "prinzipientreu": 10}
 def _passt(q, m):
     """v338 (Entscheidung vom 4. Dezember 2026, O3) wer zieht, zieht nur zu Milieus, in deren Spannen er selbst liegt, auf den Kern- und
     Nebenachsen des Milieus (Gewicht ab 20) wie bei „einer von uns“. Marzel (Religion +60) zog Otzma sonst zu den Traditionellen (bis +40)"""
     sp = W.M.D["spannen"].get(m); gw = W.M.D["gewichte"].get(m)
     if not sp or not gw or not q.get("pos"): return True
-    if all(sp[ax][0] <= q["pos"][ax] <= sp[ax][1] for ax in "WRSFN" if gw.get(ax, 0) >= 20): return True
+    # 223 (Pascal, 31. Dezember 2026) ein Pragmatischer spricht auch Milieus an, neben deren Spannen er etwas liegt (Bennett und die Säkulare Peripherie)
+    tol = MILIEU_TOL.get(q.get("anteil"), 0)
+    if all(sp[ax][0] - tol <= q["pos"][ax] <= sp[ax][1] + tol for ax in "WRSFN" if gw.get(ax, 0) >= 20): return True
     # 314, er liegt auch dort, wenn er im Bereich eines Flügels des Milieus liegt (Achsen mit Bereich), auf den übrigen in der Spanne
     if W.SEK_ANTIKLERIKAL:
         for fl in W.M.D.get("fluegel", {}).get(m, []):

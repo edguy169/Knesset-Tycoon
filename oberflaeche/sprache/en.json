@@ -1590,6 +1590,7 @@
 "grund_kein_angebot": "Choose an offer first or end the round",
 "grund_kein_anlass": "There is no reason for this at the moment",
 "grund_kein_einsatz": "No operation is under way",
+"grund_zu_unbekannt": "You only promise a ministry to someone the country knows, from name recognition 40",
 "grund_kein_freies_ressort": "Your party has no vacant ministry",
 "grund_kein_geld": "not enough money",
 "grund_kein_gemeinsamer_staat": "The shared state has not been adopted",

@@ -11,6 +11,7 @@ def _verdeckt(s, q, p):
     return vd[k]
 def _angebot_grund(s, p, q, angebot, ressort):
     if angebot not in PO.KEIN_ANGEBOT: return "angebot_unbekannt"
+    if angebot == "amt_zusage" and q["bek"] < PO.AMT_BEKANNT: return "zu_unbekannt"   # 137
     if angebot == "amt_sofort":
         fr = PO.freie_ressorts(s, p)
         if not fr: return "kein_freies_ressort"

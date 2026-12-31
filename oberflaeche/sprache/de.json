@@ -1590,6 +1590,7 @@
 "grund_kein_angebot": "Wähle erst ein Angebot aus oder beende die Runde",
 "grund_kein_anlass": "Zurzeit gibt es keinen Anlass",
 "grund_kein_einsatz": "Es läuft kein Einsatz",
+"grund_zu_unbekannt": "Ein Ministeramt verspricht man nur jemandem, den man im Land kennt, ab Bekanntheit 40",
 "grund_kein_freies_ressort": "Deine Partei hat kein freies Ressort",
 "grund_kein_geld": "nicht genug Geld",
 "grund_kein_gemeinsamer_staat": "Der gemeinsame Staat ist nicht beschlossen",
