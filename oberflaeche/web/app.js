@@ -8,6 +8,7 @@ function seite(name, opt, html, nach) { S[name] = {name, art: 'spiel', nav: name
 
 /* ---------- Brücke ---------- */
 async function py(fn, ...args) {
+  if (window.KTBROWSER) return await window.KTBROWSER(fn, ...args);   // Fassung für den Browser
   if (window.pywebview && window.pywebview.api) return await window.pywebview.api[fn](...args);
   const r = await fetch('/api/' + fn, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(args)});
   if (!r.ok) throw new Error(fn + ' ' + r.status + ' ' + (await r.text()).slice(0, 400));
