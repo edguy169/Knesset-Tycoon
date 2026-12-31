@@ -159,7 +159,7 @@ def einstellen(s, V):
     gd = getattr(s, "gedaechtnis", {}) or {}
     for (p, q) in list(B.BW):
         fp, fq = _FPg.get(p), _FPg.get(q)
-        if p != q and fp and fq and fp != fq and (fp, fq) in gd: B.BW[(p, q)] = max(-100.0, min(100.0, B.BW[(p, q)] + gd[(fp, fq)]))
+        if p != q and fp and fq and fp != fq and (fp, fq) in gd: B.BW[(p, q)] = max(-100.0, min(A.deckel(p, q), B.BW[(p, q)] + gd[(fp, fq)]))
     # 204 (DB, Entscheidung von Pascal vom 8. Dezember 2026, 19:56 Uhr). Beim Ereignis Listen ist das Lager politisch wie in 198
     # (B.pol_gleich), vorher nach der Wählermischung (Verhältnis der Wählerschaften mindestens 0). Die Wählermischung bleibt, wo es
     # um passende Wählerschaften geht (Beziehungswert, Wähler, die den Partner nicht mögen, Groll der Gruppen). KT_AUS=lager_listen

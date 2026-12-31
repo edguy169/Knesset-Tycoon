@@ -34,7 +34,7 @@ def bw(f, g):
     d, k = achsabstand(p, q)
     fk = 2 / 3 if TYP[p] == "Klientel" else 1.0   # v338 (Lücke 123) Doc, Achsen aus Sicht der Klientelpartei zu 2/3
     v = 100 - fk * (PAR["BW_K"] * d + (PAR["BW_KERN"] if k else 0)) + PAR["BW_LAGER"] * lagerwert(f, g)
-    v = max(-100, min(100, v))
+    v = max(-100, min(deckel(p, q), v))
     if c_ is not None: c_[(f, g, p, q)] = v
     return v
 BW = {(f, g): bw(f, g) for f in F for g in F}

@@ -162,6 +162,10 @@ def _wunsch(p, g):
     best = max(ax, key=lambda a: w(p, a) * abs(ax[a]["opts"][ideal][1] - ax[a]["opts"][s0][1]))
     return r, w(p, best) * abs(ax[best]["opts"][ideal][1] - ax[best]["opts"][s0][1]) / 100, best
 
+# 7, 13 (Pascal, 31. Dezember 2026) Inhaltliche Nähe allein bringt keine beste Beziehung. Der Wert einer Partei zur anderen ist nach oben begrenzt,
+# die Grenze steigt nur durch Zusammenarbeit (kern/gedaechtnis.py). DECKEL hält je Paar (alphabetisch), was über der Grenze ohne Zusammenarbeit liegt
+DECKEL = {}; DECKEL_FREMD = 60.0 if "beziehung_deckel" not in (__import__("os").environ.get("KT_AUS") or "").split(",") else 100.0
+def deckel(p, q): return DECKEL.get((p, q) if p < q else (q, p), DECKEL_FREMD)
 SPIELER_ZIEL = {}   # Gesetz -> Partei -> Wunschstufe (Index) oder bei Beträgen und Gesetzen ohne Stufen −1, 0, +1, vom Spieler festgelegt (kern/parteien.py)
 def haltung(p, g):
     if SPIELER_ZIEL and p in SPIELER_ZIEL.get(g, ()):

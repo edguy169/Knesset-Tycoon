@@ -90,7 +90,7 @@ def bw(p, q):
     if p == q: return 100
     d, k = achsabstand(p, q)
     fk = 2 / 3 if TYP[p] == 'Klientel' else 1.0   # v338 (Lücke 123) Doc Gedächtnis und Startwerte, Achsen aus Sicht der Klientelpartei zu 2/3
-    return max(-100, min(100, 100 - fk * (100 * d + (30 if k else 0)) + K('LAGERBW', 20) * lagerwert(p, q)))
+    return max(-100, min(_Ab.deckel(p, q), 100 - fk * (100 * d + (30 if k else 0)) + K('LAGERBW', 20) * lagerwert(p, q)))
 BW = {(p, q): bw(p, q) for p in P for q in P}
 LAGER = {(p, q): lagerwert(p, q) >= K('LAGERGRENZE', 0) for p in P for q in P}
 def groll(p, q): return D["GROLL"].get(f"{CH[p]['name']}|{CH[q]['name']}", 0.0)

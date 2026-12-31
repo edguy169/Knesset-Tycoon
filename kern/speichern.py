@@ -512,9 +512,20 @@ def laden(pfad, schalter_egal=False):
     kaputten oder fremden Datei kommt ein SpielstandFehler, das laufende Spiel bleibt dann, wie es war."""
     k, netz, puffer = _lesen(pfad)
     if k.get("schalter") != _schalter() and not schalter_egal: raise SpielstandFehler("schalter")
-    try: return _wahlmodell(_ruhende(_chefs_aus_chronik(_abstimmungsgroll(_fehlende_fraktion(_alte_frage(_einsetzen(netz, puffer, k.get("programm") == programm())))))))
+    try: return _beziehung(_wahlmodell(_ruhende(_chefs_aus_chronik(_abstimmungsgroll(_fehlende_fraktion(_alte_frage(_einsetzen(netz, puffer, k.get("programm") == programm()))))))))
     except SpielstandFehler: raise
     except Exception as e: raise SpielstandFehler("kaputt", f"{type(e).__name__} {e}") from e
+
+def _beziehung(p):
+    """1.2 Ältere Spielstände kennen keine Grenze der Beziehungen. Sie fangen mit den Startwerten an, wer gerade zusammenarbeitet, steht auf seiner Stufe."""
+    from . import gedaechtnis as GD
+    s = p.s; A = GD._A()
+    if getattr(s, "beziehung", 1) >= 2 or A.DECKEL_FREMD >= 100: return p
+    s.beziehung = 2; A.DECKEL.clear(); A.DECKEL.update({k: v for k, v in GD.START.items() if k[0] in A.POS and k[1] in A.POS})
+    h = GD.HOCH; GD.HOCH = 5200.0
+    try: GD.zusammenarbeit(s)
+    finally: GD.HOCH = h
+    GD.grundwert_neu(s); return p
 
 def _wahlmodell(p):
     """1.2 Ein Spielstand mit dem alten Wahlmodell bekommt die Ausgangswerte des neuen, so weit abgeklungen, wie sie es heute wären. Was eine
