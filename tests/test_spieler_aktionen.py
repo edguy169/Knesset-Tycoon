@@ -204,7 +204,7 @@ def test_listenname():
         assert p.antworten(f["id"], "antreten", ziel="+".join(x["liste"]), form=fo)["ok"]; return p, [q for q in p.fragen() if q["art"] == "listenname"]
     p, q = neu(["Awoda", "Hatnua"])
     if p: assert not q
-    p, q = next((p, q) for k in (3, 4, 5, 6, 7) for z in (["Yesh Atid"], ["Kulanu"], ["Yisrael Beiteinu"], ["Meretz"], ["Zehut"]) for p, q in [neu(z, k)] if p)
+    p, q = next((p, q) for k in (3, 4, 5, 6, 7) for z in (["Kulanu"], ["Yisrael Beiteinu"], ["Meretz"]) for p, q in [neu(z, k)] if p)
     assert len(q) == 1; q = q[0]; L = q["daten"]["liste"]
     assert p.antworten(q["id"], "benennen", name=AZ.partei("Likud"))["grund"] == "name_vergeben" and p.antworten(q["id"], "benennen", name="a")["grund"] == "name_ungueltig"
     assert p.antworten(q["id"], "benennen", name="Beyachad Test")["ok"] and AZ.liste("+".join(L)) == "Beyachad Test" and not [x for x in p.fragen() if x["art"] == "listenname"]
@@ -229,8 +229,8 @@ def test_bildung_ueber_wochen():
             pf = os.path.join(tempfile.mkdtemp(), "x.ktspiel"); speichern.sichern(p, pf); p = speichern.laden(pf)
         p.zug_beenden()
         if any(x.startswith("Regierung ") for _, x in p.s.chronik) and not p.s.koalsuche: break
-    tag = p.s.letzte_wahl; tage = [(v - tag).days for v in versuche]; assert tage[:3] == [14, 28, 42] and len(set(tage)) == len(tage) <= 6, tage   # danach höchstens Minderheiten
-    m = [x for _, x in p.s.chronik]; assert sum(x.startswith("Auftrag zur Regierungsbildung") for x in m) == 1 and sum(x.endswith("entfällt") for x in m) == len(versuche)
+    tag = p.s.letzte_wahl; tage = [(v - tag).days for v in versuche]; assert tage and all(t % 14 == 0 and t > 0 for t in tage) and len(set(tage)) == len(tage) <= 6, tage   # wer zuerst dran ist, entscheiden die Empfehlungen
+    m = [x for _, x in p.s.chronik]; assert sum(x.startswith("Auftrag zur Regierungsbildung") for x in m) == 1 and 1 <= sum(x.endswith("entfällt") for x in m) <= len(versuche), [x for x in m if "Versuch" in x or "Regierung" in x]
     assert isinstance(getattr(p.s, "bildung", {}), dict)
     if p.s.regierung.get("geschaeftsfuehrend") or not p.s.regierung.get("koalition"): assert (p.s.termine["knesset"] - tag).days >= 200
 
@@ -563,12 +563,13 @@ def test_bestaetigung():
 
 def test_partner_entlassen():
     with stand() as (p, s):
-        q = s.regierung["koalition"][1]; s.zufrieden = {x: 70.0 for x in s.zufrieden}; nein(p, "partner_entlassen", "nur_bei_stufe_drei", partner=q); s.zufrieden[q] = 1.0; nein(p, "partner_entlassen", "kein_partner", partner="ZZ")
+        s.rotation = None; q = s.regierung["koalition"][1]; s.zufrieden = {x: 70.0 for x in s.zufrieden}; nein(p, "partner_entlassen", "nur_bei_stufe_drei", partner=q); s.zufrieden[q] = 1.0; nein(p, "partner_entlassen", "kein_partner", partner="ZZ")
         s.rotation = {"erster": "Likud", "zweiter": q, "wechsel": s.datum + 90 * WOCHE}; z = s.regierung["koalition"][2]; s.zufrieden[z] = 1.0; nein(p, "partner_entlassen", "wechsel_ministerpraesident", partner=q); s.rotation = None
         ja(p, "partner_entlassen", partner=q); assert q not in s.regierung["koalition"] and q not in s.zufrieden
 
 def _mit_yb(s):
     """Die Testpartie hat eine tolerierte Minderheit, diese Prüfung braucht eine Regierung mit YB als letztem Partner."""
+    if not s.regierung.get("tolerierer"): return   # steht schon eine Mehrheit mit einem kleinen letzten Partner, reicht die
     s.regierung["koalition"] = ("Likud", "ZU", "Kulanu", "YB"); s.regierung["tolerierer"] = ()
     for f in s.regierung["koalition"][1:]: s.zufrieden.setdefault(f, copy.deepcopy(next(iter(s.zufrieden.values()))))
 

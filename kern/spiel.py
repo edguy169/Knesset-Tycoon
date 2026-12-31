@@ -420,7 +420,7 @@ def _regierung_bilden(s):
         else: _versuche_melden(s, W); W["gleich"] = True
         W["verdeckt"] = dict(V.VERDECKT_NEU); W["nicht"] = set(V.NICHT); W["versuche"] = list(V.VERSUCHE)
         W["nr"] += 1; W["weiter"] = s.datum + datetime.timedelta(weeks=2); s.bildung_offen = True
-        if W.pop("gleich", None) and (dran := _naechster(W)): s.melde(f"Nächster Versuch von {dran} am {W['weiter'].isoformat()}")   # 128
+        if W.pop("gleich", None) and _naechster(W): s.melde(f"Nächster Versuch am {W['weiter'].isoformat()}")   # 128 ohne Namen, wer dann noch eine Möglichkeit hat, zeigt sich erst
     else: s.koalsuche = None
     finally: V.WOCHEN[0] = None; V.NICHT.clear(); V.ROTATION.clear(); V._MARKS = None; V._ANG.clear(); V._MIN.clear()
 

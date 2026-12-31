@@ -365,6 +365,7 @@ REGELN = [(a, _r(b), c, d_) for a, b, c, d_ in [
     ("regierung", r"Letzte Gespräche in Versuch <n_v>, <n_a> weitere Koalitionen geprüft", "Vor Ablauf der Frist wurden in Versuch {n_v} noch andere Koalitionen geprüft (insgesamt {n_a}). Auch dafür gab es keine Einigung.", "Before the deadline, other coalitions were examined in attempt {n_v} ({n_a} in total). None of them led to an agreement either."),
     ("stadt", r"<f_a> verlässt die Ratskoalition in <r_r>, ohne Mehrheit", "{f_a} verlässt die Koalition im Rat von {r_r}. Dort gibt es jetzt keine Mehrheit mehr.", "{f_a} leaves the coalition in the council of {r_r}. There is no longer a majority there."),
     ("stadt", r"<f_a> verlässt die Ratskoalition in <r_r>", "{f_a} verlässt die Koalition im Rat von {r_r}.", "{f_a} leaves the coalition in the council of {r_r}."),
+    ("regierung", r"Nächster Versuch am <d_a>", "Der nächste Versuch ist am {d_a}.", "The next attempt is on {d_a}."),
     ("regierung", r"Nächster Versuch von <f_a> am <d_a>", "Den nächsten Versuch hat {f_a} am {d_a}.", "The next attempt is up to {f_a} on {d_a}."),
     ("regierung", r"<f_a> bleibt in der Regierung und verlässt die gemeinsame Fraktion <f_b>", "{f_a} bleibt in der Regierung und verlässt dafür die gemeinsame Fraktion {f_b}.", "{f_a} stays in the government and leaves the joint faction {f_b} for it."),
     ("regierung", r"Versuch <n_v> von <f_a> abgebrochen, <k_c>", "Versuch {n_v}, {f_a} bricht die Verhandlungen über eine Regierung aus {k_c} ab.", "Attempt {n_v}, {f_a} breaks off the talks on a government of {k_c}."),
