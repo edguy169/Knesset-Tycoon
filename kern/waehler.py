@@ -946,6 +946,14 @@ def _chef_statt_start():
             if p != kopf and p in _CHEFS: _mm.CHEF_STATT[p] = _CHEFS[p]
 
 PARTNER_EIGEN = _WN.AN and "partner_eigen" not in (os.environ.get("KT_AUS") or "").split(",")
+# 166 (Beschreibung von Pascal, 31. Dezember 2026, Zahlen S) Vier arabische Parteien, vier Nischen. Ra'am hat die Religiösen und die Pragmatischen, die
+# mitregieren wollen, Hadash als alte große Partei die meiste Identifikation, Balad die Kompromisslosen, Ta'al lebt von Tibi und seinen Fans.
+# Je Flügel (Hauptströmung, Integrationsorientierte, Islamisch-Konservative, Angepasste) für prag, prinz und kompr
+NISCHE = {} if not _WN.AN or "nische" in (os.environ.get("KT_AUS") or "").split(",") else {
+    ("Arabische Bürger", "Ra'am"): [[0.60, 1.0, 1.0, 0.70], [0.05, 0.70, 1.0, 0.40], [0.0, 0.10, 1.0, 0.10]],
+    ("Arabische Bürger", "Hadash"): [[1.0, 0.80, 0.45, 0.35], [1.0, 0.90, 0.35, 0.30], [0.90, 1.0, 0.20, 0.10]],
+    ("Arabische Bürger", "Balad"): [[0.25, 0.05, 0.05, 0.0], [0.95, 0.40, 0.20, 0.0], [1.0, 1.0, 0.40, 0.0]],
+    ("Arabische Bürger", "Ta'al"): [[0.35, 0.35, 0.30, 0.25], [0.30, 0.30, 0.30, 0.20], [0.20, 0.20, 0.20, 0.10]]}
 PARTNER_WAHLEN = {"Hatnua": 1}   # (Ü) gegründet Ende 2012, eine Wahl (2013) vor dem Start
 def _partner_binden():
     """v338 (Entscheidung vom 4. Dezember 2026) Wer 2015 an eine gemeinsame Liste gebunden war, hing an der Liste, nicht an einem
@@ -966,6 +974,7 @@ def _partner_binden():
                 n_ = PARTNER_WAHLEN.get(q) if "partner_alter" not in _os_aus() else None
                 # 166, 169 (Pascal, 31. Dezember 2026) jeder Partner bindet nach seiner eigenen Stärke, halb so viele Wähler, halb so viel Bindung
                 eig = hoch * (WAEHLER_ANTEIL.get(q, 1) / max(WAEHLER_ANTEIL.get(x, 1) for x in mit)) if PARTNER_EIGEN else hoch
+                if (m, q) in NISCHE and np.shape(NISCHE[(m, q)]) == np.shape(eig): eig = np.array(NISCHE[(m, q)], float)
                 fl_setzen(m, q, eig if n_ is None else np.minimum(eig, 1.0 - 0.75 ** n_))
 
 def _partner_eichen(ziel, runden=40):

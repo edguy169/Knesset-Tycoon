@@ -19,9 +19,10 @@ WERT = dict(
     haupt=1.5, neben=1.25,                     # eigenes Milieu als Haupt- oder Nebenmilieu der Partei
     basis=4.9,                                 # Grundgewicht ohne Bindung und ohne bekannte Köpfe
     chef=0.42, chef_person=0.95, leute=0.4,     # je Punkt Beliebtheit über 30 mal Bekanntheit
+    fremde_koepfe=0.6,                         # wie stark eine feste, zufriedene Bindung fremde Köpfe entwertet, 0 aus
     vertreten=1.0, weit=20.0,                  # Milieu ohne Partei, Zuschlag aufs Gewicht und Punkte Toleranz bei der Ideologie
     laune=1.0,                                 # Zufriedenheit, Wahlkampf, Thema und Ausgangswert als Hochzahl
-    neu=4.0, neu_unmut=0.6,                    # Neuheitsbonus einer neuen Partei als Hochzahl, Unzufriedenheit, ab der niemand mehr fest gebunden ist
+    neu=15.0, neu_fremd=0.5, neu_unmut=0.6,    # Neuheitsbonus einer neuen Partei als Faktor, Teil außerhalb ihrer Zielmilieus, Unzufriedenheit, ab der niemand mehr fest gebunden ist
     person_laune=60.0,                         # Personenpartei, Zufriedenheit zählt über den Chef, Punkte Beliebtheit je Einheit
     mp=0.6, fluegel=0.12, milieu=0.145,        # Zuschlag der Söge
     huerde=0.5, rettung=0.8,                   # Abzug bei sicherem Scheitern, Zuschlag bei halber Chance
@@ -228,7 +229,10 @@ def grundgewicht(Q):
     for j, p in enumerate(PA):   # 240 der Neuheitsbonus zählt in vollen Milieus weniger
         dr = W.NEU_DRANG.get(p) or {}; rest = W.PARTEI_ASC.get(p, 0.0) if p == "__probe__" else W.NEU_REST.get(p, 0.0)
         if rest > 0:   # 258 eigenes Gewicht, sonst schwächt jede Änderung an der Zufriedenheit auch die neuen Parteien
-            for g, (m, a) in enumerate(GR): fest[g, j] += rest * (WERT["neu"] / WERT["laune"] * dr.get(m, 1.0) * offen(g, j) - 1.0)
+            # 268 Gerade Linie statt Hochzahl, höchstens der volle Bonus. Als Hochzahl holte ein unbekannter Gründer bei lauter Unzufriedenen
+            # das Hundertfache und 53 Sitze aus dem Stand. Außerhalb der eigenen Zielmilieus zählt das Neue nur zum Teil
+            x_ = min(1.0, rest / max(1e-9, W.NEU_BONUS)); z_ = mm.ZIELMILIEUS.get(p) or ()
+            for g, (m, a) in enumerate(GR): fest[g, j] += math.log1p(WERT["neu"] * x_ * dr.get(m, 1.0) * offen(g, j) * (1.0 if m in z_ else WERT["neu_fremd"])) / WERT["laune"] - rest
     # Köpfe. Der Chef zählt außerhalb der Reihe, bei Personenparteien steckt in ihm auch die Zufriedenheit mit der Partei
     kopf = np.zeros((G, Pn)); chefwert = np.ones((G, Pn))
     for j, p in enumerate(PA):
@@ -241,6 +245,12 @@ def grundgewicht(Q):
                 if person[j]: chefwert[g, j] = max(0.0, min(1.25, (b - 30.0) / 40.0))
             elif person[j]: chefwert[g, j] = 0.5
             kopf[g, j] = v + WERT["leute"] * abnehmend([max(0.0, x[3].get(m, 50.0) - 30.0) * x[1] / 100.0 for x in L if x is not ch])
+    # 267 (Pascal, 31. Dezember 2026, wer mit dem Likud zufrieden ist, braucht keinen Likud 2.0 mit einem Chef, der weniger vorzuweisen hat) Bei
+    # Wählern, die fest und zufrieden an einer Partei hängen, zählen fremde Köpfe weniger, um den Vorsprung dieser Bindung vor der eigenen
+    if WERT["fremde_koepfe"]:
+        eigen = fest_an; best = eigen.max(-1, keepdims=True); zweit = np.sort(eigen, -1)[:, -2][:, None]
+        andere = np.where(eigen >= best, zweit, best)
+        kopf = kopf * (1.0 - WERT["fremde_koepfe"] * np.clip(andere - eigen, 0.0, 1.0))
     w = WERT["basis"] + bind * chefwert[:, None, :] + kopf[:, None, :]
     lz = np.where(person[None, :], 0.0, zf)
     ki = W.M._ki(); hoch = WERT["laune"] * (lz + fest)

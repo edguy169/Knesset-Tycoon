@@ -12,6 +12,7 @@
   "nachtragend": "nachtragend",
   "bek": 99,
   "bel": 60,
+  "bel_milieu": {"Säkulares Zentrum": 25},
   "pos": {
    "S": 70.0,
    "N": 70.0,
@@ -923,6 +924,7 @@
   "nachtragend": "normal",
   "bek": 90,
   "bel": 60,
+  "bel_milieu": {"Säkulares Zentrum": 48},
   "pos": {
    "S": 80.0,
    "N": 75.0,
@@ -1188,6 +1190,7 @@
   "nachtragend": "versöhnlich",
   "bek": 55,
   "bel": 60,
+ "bel_milieu": {"Arabische Bürger": 82},
   "pos": {
    "S": -80.0,
    "N": -45.0,
@@ -1330,6 +1333,7 @@
   "nachtragend": "nachtragend",
   "bek": 60,
   "bel": 40,
+ "bel_milieu": {"Arabische Bürger": 62},
   "pos": {
    "S": -95.0,
    "N": -80.0,
@@ -1390,6 +1394,7 @@
   "nachtragend": "normal",
   "bek": 80,
   "bel": 65,
+ "bel_milieu": {"Arabische Bürger": 60},
   "pos": {
    "S": -80.0,
    "N": -55.0,

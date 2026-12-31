@@ -17,6 +17,8 @@
  "gesetz_wenig": {"laeufe": 40, "umwelt": {"KT_GESETZ_BRINGT": "4,2"}, "text": "Ein gewolltes Gesetz bringt dem Einbringer halb so viel"},
  "gesetz_viel": {"laeufe": 40, "umwelt": {"KT_GESETZ_BRINGT": "14,7"}, "text": "Ein gewolltes Gesetz bringt dem Einbringer fast doppelt so viel"},
  "partneraerger_2": {"laeufe": 40, "umwelt": {"KT_KOAL_HALB": "2"}, "text": "Ärger über Partner halbiert sich alle 2 Jahre statt zu bleiben"},
- "neu_2.5": {"laeufe": 40, "wahl": {"neu": 2.5}, "text": "Neuheitsbonus neuer Parteien schwächer"},
- "neu_5.5": {"laeufe": 40, "wahl": {"neu": 5.5}, "text": "Neuheitsbonus neuer Parteien stärker"}
+ "neu_8": {"laeufe": 40, "wahl": {"neu": 8}, "text": "Neuheitsbonus neuer Parteien schwächer (Standard 15)"},
+ "neu_25": {"laeufe": 40, "wahl": {"neu": 25}, "text": "Neuheitsbonus neuer Parteien stärker (Standard 15)"},
+ "fremde_koepfe_0.3": {"laeufe": 40, "wahl": {"fremde_koepfe": 0.3}, "text": "Köpfe anderer Parteien zählen bei fest gebundenen Zufriedenen mehr (Standard 0,6)"},
+ "fremde_koepfe_0.9": {"laeufe": 40, "wahl": {"fremde_koepfe": 0.9}, "text": "Köpfe anderer Parteien zählen bei fest gebundenen Zufriedenen kaum"}
 }
