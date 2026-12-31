@@ -17,7 +17,7 @@ def ordner():
     os.makedirs(o, exist_ok=True); return o
 
 # Was an der Regierung so wichtig ist, dass es als Fenster kommt
-_REGIERUNG = re.compile(r"(Regierung |Neuwahl am |Konstruktives Misstrauensvotum|Nachverhandlung, Regierung |Erweiterung, Regierung |Koalition ohne Mehrheit|Bestätigung gescheitert|.+ (lässt die Regierung platzen|löst die Knesset auf|verlässt die Koalition|wirft .+ aus der Regierung))")
+_REGIERUNG = re.compile(r"(Regierung |Neuwahl am |Auftrag zur Regierungsbildung|Empfehlungen für |Versuch \d+ von |Nächster Versuch |Letzte Gespräche in Versuch |Keine Regierung |Konstruktives Misstrauensvotum|Nachverhandlung, Regierung |Erweiterung, Regierung |Koalition ohne Mehrheit|Bestätigung gescheitert|.+ (lässt die Regierung platzen|löst die Knesset auf|verlässt die Koalition|bleibt in der Regierung und verlässt .+|gibt den Auftrag zur Regierungsbildung zurück.+|verhandelt über .+ ohne .+|wirft .+ aus der Regierung))")
 def _regierung_text(e, spr):
     from . import namen
     return namen.meldung(e, spr)

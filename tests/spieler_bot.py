@@ -11,9 +11,11 @@ def antwort(r, f):
     if art == "verhandeln":
         gut = [o for o in d["optionen"] if o["farbe"] in ("gruen", "gelb", "orange")] or d["optionen"]
         if not gut or r.random() < 0.1: return "verzichten", {}
+        if d.get("waehlbar") and r.random() < 0.4: return "zusammenstellen", {"partner": r.sample(d["waehlbar"], min(len(d["waehlbar"]), r.randint(2, 7)))}
         o = r.choice(gut); par = {"koalition": o["id"]}
         if r.random() < 0.5: par["angebot"] = o["vorschlag"]
         return "versuchen", par
+    if art == "tolerieren" and a == "gegenangebot": return a, {"gesetz": r.choice(GESETZE)}
     if art == "nachbessern": return r.choice(["nachgeben", "nachgeben", "ablehnen", "abbrechen"]), {}
     if a == "gegenangebot" and art in ("angebot", "eintritt"): return a, r.choice([{"gewicht": True}, {"ressort": "Finanzen"}, {"ressort": "Justiz", "gewicht": True}])
     if art == "ministeramt": return "festlegen", {"minister": d["vorschlag"]} if r.random() < 0.5 else {}

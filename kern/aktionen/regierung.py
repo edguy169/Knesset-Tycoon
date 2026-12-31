@@ -15,7 +15,7 @@ def _austritt_lage(s, p):
     return None if SP.fuehrt(f) else "keine_eigene_fraktion"
 def _austritt(s, p):
     f = SP.fraktion(p); koal = s.regierung["koalition"]; sz = KO.sitze_f(s); rest = sum(sz[x] for x in koal if x != f); gut = _grund_gilt(s, f)
-    return {"grund": None, "farbe": "gruen" if gut else "orange", "folgen": {"bruch": not gut, "sitze_danach": rest, "mehrheit_danach": rest >= 61, "ressorts": sorted(r for r, h in (s.regierung.get("ressorts") or {}).items() if h == f)}}
+    return {"grund": None, "farbe": "gruen" if gut else "orange", "folgen": {"bruch": not gut, "sitze_danach": rest, "mehrheit_danach": rest >= 61, "es_bleiben": KO.wer_bleibt(s, f, fragen=False), "ressorts": sorted(r for r, h in (s.regierung.get("ressorts") or {}).items() if h == f)}}
 def _grund_gilt(s, f):
     """Nach einer gebrochenen Zusage oder einem schwarzen Gesetz geht er ohne den Ruf eines Brechers (Vorschlag)."""
     return (getattr(s, "austritt_grund", None) or {}).get(f, s.datum) > s.datum

@@ -257,6 +257,10 @@ def abstimmung(b, p):
     return {**aus, "fraktionen": hz, "ja": ja, "nein": nein, "ressorts": bl, "blockiert": [x for x in bl if x["blockiert"]], "oeffentlich": fr, "ich": b.ich, "laeuft": any(x and x[1] == g and x[0] != b.f for x in (getattr(b.s, "laufend", None), getattr(b.s, "laufend_not", None))),
             "stimme": (getattr(b.s, "stimmen", None) or {}).get((b.ich, g, d)), "runde": any(f.get("art") == "runde" for f in fragen(b)), "mehrheit": KO.mehrheit_noetig(g, d) or (61 if g in A.GRUND61 else 0)}
 
+def _es_bleiben(b):
+    """151 Parteien der eigenen Fraktion, die bei einem Austritt in der Regierung blieben"""
+    from kern import koalition as KO
+    return KO.wer_bleibt(b.s, b.f, fragen=False) if not b.uebergang and b.f in b.koal[1:] else []
 @sicht("Kabinett", "KabinettOpp", "KabinettPartner", "KabinettRotation")
 def kabinett(b, p):
     s = b.s; rot = getattr(s, "rotation", None) if not b.uebergang else None
@@ -264,7 +268,7 @@ def kabinett(b, p):
     if b.name != soll: return {"umleiten": soll}
     ms = [minister(b, "Amt des Ministerpräsidenten")] + [minister(b, r) for r in sorted(A.RESSORTS, key=lambda r: -A.GEWICHT.get(r, 0))]; ges = sum(b.sz.get(f, 0) for f in b.koal)
     pa = [{"fraktion": f, "chip": zufriedenheit(b, f), "stufe": st_partner(b, f), "ohne": ges - b.sz.get(f, 0), "ich": f == b.f} for f in b.koal[1:]] if not b.uebergang else []
-    aus = {"rolle": b.rolle, "minister": ms, "uebergang": b.uebergang, "nr": regierung_nr(b), "seit": iso(s.regierung.get("ab")) if not b.uebergang else None, "sitze": ges, "partner": pa, "tolerierer": list(b.tol), "ich": b.ich, "kopf": b.kopf, "eigene_ressorts": [r for r, h in b.halter.items() if h == b.f] if b.f else []}
+    aus = {"rolle": b.rolle, "minister": ms, "uebergang": b.uebergang, "nr": regierung_nr(b), "seit": iso(s.regierung.get("ab")) if not b.uebergang else None, "sitze": ges, "partner": pa, "tolerierer": list(b.tol), "ich": b.ich, "kopf": b.kopf, "es_bleiben": _es_bleiben(b), "eigene_ressorts": [r for r, h in b.halter.items() if h == b.f] if b.f else []}
     if rot:
         w = rot.get("wechsel"); gt = rot.get("getauscht"); a, z = rot["erster"], rot["zweiter"]; ab = getattr(s, "regierung_seit", s.datum); feste = w and w.year < 9000
         ms.insert(1, {"ressort": None, "k": "§Wechsel-Ministerpräsident§", "name": (V.CH.get(z) or {}).get("name"), "partei": V.HAUPT.get(z), "ich": z == b.f})

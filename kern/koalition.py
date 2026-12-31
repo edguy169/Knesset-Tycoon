@@ -891,8 +891,36 @@ def _aufloesung(s, von):
         s.regierung["kopf"] = rot["zweiter"]; s.rotation = None
         s.melde(f"{rot['zweiter']} wird bis zur Wahl Ministerpräsident")
 
+def wer_bleibt(s, q, fragen=True):
+    """151 Verlässt die Fraktion q die Koalition, entscheidet jede andere Partei in ihr selbst. Sie bleibt, wenn sich die Regierung für sie
+    allein weiter lohnt, dieselbe Rechnung wie bei der Regierungsbildung. Spieler werden gefragt."""
+    from . import regierung as RG, finanzen as FI
+    ps = [p for p in _V.MITGLIEDER.get(q) or [] if p != _V.HAUPT.get(q)]; koal = tuple(s.regierung["koalition"]); T = tuple(s.regierung.get("tolerierer") or ())
+    if not ps or q not in koal or q == koal[0]: return []
+    psz = getattr(s, "sitze_parteien", None) or FI.partei_sitze(s); halter = {r: h for r, h in (s.regierung.get("ressorts") or {}).items() if h}; out = []
+    for p in ps:
+        if round(psz.get(p, 0)) <= 0: continue
+        if SP.ist(p):
+            if fragen and SP.frage_jetzt(p, "mitgehen", "Koalition", {"fraktion": q, "kopf": koal[0], "koalition": koal}, ["bleiben", "mitgehen"])[0] == "bleiben": out.append(p)
+        elif p in _V.D["CHEFS"]:
+            with RG.mit_regeln():
+                if _V._mitglied_wert(q, p, koal[0], koal, T, halter, None) >= 0: out.append(p)
+    return out
+def _trennen_und_bleiben(s, q, sz):
+    from . import listenereignis as LE, finanzen as FI
+    for p in wer_bleibt(s, q):
+        L = next((L for L, g in LE.FRAKTION_DER_LISTE.items() if g == q and s.sitze.get(L)), None); je = s.regierung.get("ressort_partei") or {}
+        if not L or not LE.fraktion_verlassen(s, p, L, q, getattr(s, "sitze_parteien", None) or FI.partei_sitze(s), aufloesen=True): continue
+        LE.von_der_liste(s, [p]); fp = LE.FRAKTION_DER_PARTEI[p]; n = sitze_f(s).get(fp, 0); sz[fp] = n; sz[q] = sz.get(q, 0) - n
+        s.regierung["koalition"] = tuple(s.regierung["koalition"]) + (fp,); s.zufrieden[fp] = s.zufrieden.get(q, 60.0); s.runden[fp] = s.runden.get(q, 0)
+        for r, h in (s.regierung.get("ressorts") or {}).items():
+            if h == q and je.get(r) == p: s.regierung["ressorts"][r] = fp
+        s.melde(f"{p} bleibt in der Regierung und verlässt die gemeinsame Fraktion {q}")
+
 def austreten(s, q, sz, text, treu=None):
     """Ein Partner verlässt die Koalition von sich aus. treu sind die Partner, die bleiben wollten, dann zählt es als Bruch."""
+    if "bleiber" not in _W._os_aus(): _trennen_und_bleiben(s, q, sz)
+    s.regierung_vorfall = {"art": "austritt", "wer": q, "tag": s.datum}   # 171
     koal = tuple(s.regierung["koalition"]); s.regierung["koalition"] = tuple(x for x in koal if x != q); s.zufrieden.pop(q, None)
     from . import verhindern as _VH; _VH.austritt(s, q, koal, sz)   # 316
     s.austritt_legislatur = _wahl0(s)   # Punkt A, ein Partner ist von sich aus gegangen
@@ -910,7 +938,7 @@ def ohne_mehrheit_pruefen(s, sz, wahlpause):
 
 def rauswerfen(s, q, sz):
     """Der Ministerpräsident entlässt einen Partner. Folgen wie im Doc (Rauswurf), gebrochene Zusage und Groll des Chefs."""
-    koal = s.regierung["koalition"]
+    koal = s.regierung["koalition"]; s.regierung_vorfall = {"art": "rauswurf", "wer": q, "durch": koal[0], "tag": s.datum}   # 171
     s.regierung["koalition"] = tuple(x for x in koal if x != q); s.zufrieden.pop(q, None)
     ressorts_neu(s, q, sz)
     s.melde(f"{koal[0]} wirft {q} aus der Regierung"); koal = s.regierung["koalition"]

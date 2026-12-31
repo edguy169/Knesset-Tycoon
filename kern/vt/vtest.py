@@ -1293,6 +1293,37 @@ def abspringer(kopf, P, antw, teile_, halter):
     return rest, {r: (kopf if h in los else h) for r, h in halter.items()}, los
 
 HAELT = [None]   # 191 vom Spiel gesetzt, (Kopf, Partner, Tolerierer, Ressorts) -> wer lieber Neuwahlen will
+def ohne_sprenger(kopf, bew, fehl):
+    """191 Wer die Regierung gleich wieder sprengen würde, sagt das, bevor verhandelt wird. Der Verhandler nimmt die nächste Möglichkeit und
+    verbraucht dafür keinen Versuch. Vorher kam das Nein erst nach allen Zusagen."""
+    if not HAELT[0] or NUR[0]: return bew
+    i = 0
+    while i < len(bew) and i < 6:
+        c = bew[i][2]; P, T_ = teile(c)
+        if not HAELT[0](kopf, P, T_, bew[i][3]["halter"], melden=i == 0): return bew[i:]
+        fehl.add(c); i += 1
+    return bew[i:]
+def angebot_ohne_streit(kopf, c):
+    """127 Scheitert die Koalition nur am Koalitionsgesetz, bietet der Verhandler zuerst ohne es an."""
+    a = standardangebot(kopf, c)
+    if not a["gesetz"] or not GESETZ_AUSWEG: return a
+    kann = lambda x: all(dreieck_cdf(-15 - summe(f, kopf, c, x["halter"], x["gesetz"])[0]) < 1 for f in c[1:])
+    if kann(a): return a
+    b = standardangebot(kopf, c, mit_gesetz=False); return b if kann(b) else a
+GESETZ_AUSWEG = "gesetz_ausweg" not in (_os.environ.get("KT_AUS") or "").split(",")
+EMPFEHLER_ZUERST = "empfehler_zuerst" not in (_os.environ.get("KT_AUS") or "").split(",")
+def empfehler_vor(kopf, bew, wert):
+    """48 Zuerst mit denen, die ihn empfohlen haben, andere nur dazu, wenn es ohne sie für 61 nicht reicht oder das gescheitert ist."""
+    if not EMPFEHLER_ZUERST or NUR[0]: return bew
+    return sorted(bew, key=lambda b: not (b[0] > 0 and wert(b) and all((WER[0] or {}).get(f) == kopf for f in b[2][1:])))
+def _kappe(kopf, n, versuche):
+    """170 höchstens 3, 2 und 1 Versuch je Kandidat, über Mehrheit und Minderheit zusammen. Sind alle verbraucht, entscheidet sich der Rest
+    in dieser Woche als weitere Runden des letzten Versuchs."""
+    W_ = WOCHEN[0]
+    if not W_ or NUR[0] or W_["nr"] >= W_["hoechstens"]: return False
+    war = Counter(k for k, _ in {(x[0], i) for i, x in enumerate(W_["log"])})
+    if all(war[k] >= m for k, m in versuche): W_["nr"] = W_["hoechstens"]; return False
+    return war[kopf] >= n
 def formation(seed, log=False):
     global _MARKS
     rnd = random.Random(seed); POKER_FORMATION.clear()
@@ -1389,7 +1420,7 @@ def formation(seed, log=False):
     for kopf, n in versuche:
         for v in range(min(n, weg_.get(kopf, 0)), n):
             nr += 1; LETZTER[0] = nr == gesamt_v   # v338 (Abweichung 171) auch im Hauptweg zählt die Umfrage im letzten Versuch doppelt
-            if _verbraucht(kopf, n): continue
+            if _verbraucht(kopf, n) or not (MENSCH[0] and MENSCH[0].fuehrt(kopf)) and _kappe(kopf, n, versuche): continue
             if MENSCH[0]: MENSCH[0].vor_versuch(nr, kopf, marks, gescheitert)
             opts = [c for c, m in marks.items() if c[0] == kopf and all(x[0] for x in m.values()) and (c not in gescheitert or "--nachbessern" in sys.argv)]
             if not opts: continue
@@ -1411,7 +1442,7 @@ def formation(seed, log=False):
                 continue
             bewertet = []
             for c in opts:
-                if (kopf, c) not in _ANG: _ANG[(kopf, c)] = standardangebot(kopf, c)
+                if (kopf, c) not in _ANG: _ANG[(kopf, c)] = angebot_ohne_streit(kopf, c)
                 ang = nachbessern(kopf, c, _ANG[(kopf, c)], verdeckt, aufgedeckt)
                 own = summe(kopf, kopf, c, ang["halter"], ang["gesetz"])[0]
                 ch = 1.0
@@ -1431,9 +1462,11 @@ def formation(seed, log=False):
             # jedem dritten Lauf Zehntelpunkte zwischen dem eigenen Lager und einer großen Koalition. Schalter KT_AUS=ohne_rivale
             if OHNE_RIVALE and frisch and any(f in KANDIDAT for f in frisch[0][2][1:]):
                 w0 = frisch[0][0]; frisch.sort(key=lambda b: not (b[0] >= RIVALE_NAH * w0 and not any(f in KANDIDAT for f in b[2][1:])))
+            frisch = empfehler_vor(kopf, frisch, lambda b: True)
             for b in bewertet:
                 if _key(b[2], b[3]) in versucht: gescheitert.add(b[2])
             if _DBG_FORM: print("DBG-FORM Versuch", nr, kopf, "Optionen", len(opts), "bewertet", [(round(float(b[0]), 1), b[2]) for b in bewertet[:5]], "frisch", len(frisch), flush=True)
+            frisch = ohne_sprenger(kopf, frisch, gescheitert)
             if not frisch: continue
             wert, own, c, ang = frisch[0]
             if wert <= 0: gescheitert.add(c); continue
@@ -1443,7 +1476,7 @@ def formation(seed, log=False):
             with teilung() as teile_:
                 orig = c; c = erweitern(c, teile_); erg = None
                 if c != orig:
-                    set_reich(c); ang = nachbessern(kopf, c, standardangebot(kopf, c), verdeckt, aufgedeckt)
+                    set_reich(c); ang = nachbessern(kopf, c, angebot_ohne_streit(kopf, c), verdeckt, aufgedeckt)
                 halter, gesetz, anzahl, benannt = ang["halter"], ang["gesetz"], dict(ang["anzahl"]), dict(ang["benannt"])
                 ok = False; gepokert = set()
                 def jag(f): return 5 if CH[f]["typ"] == "Strippenzieher" else 0
@@ -1517,8 +1550,6 @@ def formation(seed, log=False):
                         else: z = zugestehen(kopf, c, f, benannt, anzahl, gesetz, halter)
                         if _DBG_FORM: print("DBG-FORM zugestehen", f, "nichts" if not z else "Angebot geändert", flush=True)
                         if z: benannt, anzahl, gesetz, halter = z
-                if ok and HAELT[0]:   # 191 wer die Regierung gleich wieder sprengen würde, sagt hier Nein und nicht erst nach der Zusage
-                    for f_ in HAELT[0](kopf, tuple(c), (), halter): antw[f_] = "nein"; ok = False
                 if ok:
                     h_ = {r: x for r, x in halter.items() if not r.startswith("_")}   # v338 (Abweichung 56) Rotation getrennt
                     erg = ganz({"kopf": kopf, "combo": c, "halter": h_, "gesetz": gesetz, "versuch": nr, "empf": dict(zaehl), "marks": marks, "poker": list(POKER_FORMATION), "rot": halter.get("_rot"), "bezahlt": bez_, "gekuendigt": weg_f})
@@ -1617,7 +1648,7 @@ def formation_tol(seed, log=False):
             nr += 1; LETZTER[0] = nr == gesamt
             mehr = [c for c, m in marks.items() if c[0] == kopf and alle_ok(m) and not teile(c)[1]]
             um_ = _verbraucht(kopf, n)
-            if um_ == 2: continue
+            if um_ == 2 or not (MENSCH[0] and MENSCH[0].fuehrt(kopf)) and _kappe(kopf, n, versuche): continue
             if um_: fehl.update(mehr)
             if "--minderheit_nach_scheitern" in sys.argv and all(c in fehl for c in mehr):
                 if kopf not in _MIN: _MIN[kopf] = minderheit_marks(kopf)
@@ -1670,6 +1701,9 @@ def formation_tol(seed, log=False):
                         if MENSCH[0]: MENSCH[0].marken(marks)
                     continue
                 bewertet = _fr
+            bewertet = empfehler_vor(kopf, bewertet, lambda b: not teile(b[2])[1])
+            bewertet = ohne_sprenger(kopf, bewertet, fehl)
+            if not bewertet: protokoll.append((nr, kopf, None, "keine Option")); continue
             wert, own, c, ang = bewertet[0]
             P, T = teile(c)
             if wert <= 0: fehl.add(c); protokoll.append((nr, kopf, c, "Wert 0")); continue
@@ -1726,13 +1760,14 @@ def formation_tol(seed, log=False):
                         if MENSCH[0] and MENSCH[0].beteiligt(f): z = MENSCH[0].forderung(f, kopf, P, T, benannt, anzahl, gesetz, halter); geaendert = True   # 450 nach einem Nein liegt das alte Angebot noch einmal vor ihm (Doc Pokern, Zeile Spieler)
                         else: z = zugestehen(kopf, P, f, benannt, anzahl, gesetz, halter)
                         if z: benannt, anzahl, gesetz, halter = z; geaendert = True
-                    if partner_ok and gesetz is None:
-                        for t in sorted(T, key=lambda x: -SITZE[x]):
-                            if PRIO[t] and summe(kopf, kopf, P, halter, (t, PRIO[t][0]), tolq=T)[0] >= 0:
-                                gesetz = (t, PRIO[t][0]); geaendert = True; break
+                    if partner_ok and ja_s <= nein_s and (gesetz is None or gesetz[0] not in T):   # 195 der Tolerierer bekommt es, wenn er sonst nicht ja sagt und die Partner auch ohne es bleiben
+                        for t in sorted([x for x in T if antw["~" + x] != "ja"], key=lambda x: -SITZE[x]):
+                            mensch_ = MENSCH[0] and MENSCH[0].beteiligt(t); gs_ = [MENSCH[0].__dict__.get("tol_ford", {}).pop(t, None)] if mensch_ else PRIO[t]
+                            g_ = next((g for g in gs_ if g and summe(kopf, kopf, P, halter, (t, g), tolq=T)[0] >= 0 and (mensch_ or s_tol(t, kopf, P, T, halter, (t, g)) + hv(t, kopf) >= 0)
+                                       and all(MENSCH[0] and MENSCH[0].beteiligt(f) or s_partner(f, kopf, P, T, halter, (t, g)) + hv(f, kopf) >= (5 if CH[f]["typ"] == "Strippenzieher" else 0) for f in P[1:])), None)
+                            if g_: gesetz = (t, g_); geaendert = True; break
+                            if mensch_ and gs_[0]: geaendert = True   # nach einem Nein liegt das alte Angebot noch einmal vor ihm
                     if not geaendert: break
-                if ok and HAELT[0]:   # 191
-                    for f_ in HAELT[0](kopf, tuple(P), tuple(T), halter): antw[f_ if f_ in P else "~" + f_] = "nein"; ok = False
                 if ok:
                     erg = ganz({"kopf": kopf, "combo": c, "halter": {r: x for r, x in halter.items() if not r.startswith("_")}, "rot": halter.get("_rot"), "gesetz": gesetz, "versuch": nr, "empf": dict(zaehl), "wer": empf,
                                 "stimmen": stimmen, "protokoll": protokoll, "plan": plan, "poker": list(POKER_FORMATION), "bezahlt": bez_, "gekuendigt": weg_f})

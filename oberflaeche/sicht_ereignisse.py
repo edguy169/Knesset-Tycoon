@@ -103,6 +103,13 @@ def echte_marken(b, f):
         if g < 61: continue
         a = {q: bool(x[q][0]) for q in c if q != f}; out.append((sum(not v for v in a.values()), -x[c[0]][1], c, g, a))
     return [(c, g, a) for _, _, c, g, a in sorted(out, key=lambda y: y[:2])]
+def empfohlen(b):
+    """48 Wer beim Präsidenten wen empfohlen hat, je Kandidat mit den Sitzen und der Koalition, die er will"""
+    W = getattr(b.s, "koalsuche", None); e = (W or {}).get("empfohlen")
+    if not e: return None
+    k = sorted({x for x in e.values() if x}, key=lambda x: -sum(b.sz.get(f, 0) for f, y in e.items() if y == x))
+    return {"kandidaten": [{"kopf": x, "sitze": sum(b.sz.get(f, 0) for f, y in e.items() if y == x), "von": [[f, b.sz.get(f, 0)] for f in sorted(e, key=lambda f: -b.sz.get(f, 0)) if e[f] == x]} for x in k],
+            "niemand": [[f, b.sz.get(f, 0)] for f in sorted(e, key=lambda f: -b.sz.get(f, 0)) if not e[f] and b.sz.get(f)]}
 def empfehlungen(b):
     """Voraussichtliche Empfehlungen an den Präsidenten nach dem Lager der beiden Führenden"""
     fu = [f for f in getattr(V, "LAGER_FUEHR", []) if f and b.sz.get(f)][:2]; z = {f: 0 for f in fu}; ohne = 0
@@ -126,12 +133,12 @@ def regierungsbildung(b, p):
     f = b.f or max(b.sz, key=b.sz.get); em, ohne = empfehlungen(b); fr = frage(b, "Regierungsbildung")
     zeig = lambda x: {"fraktionen": [[q, None if q == f else c("gruen", "ja") if x[2][q] else c("rot", "nein")] for q in x[0]], "sitze": x[1]}
     alle = echte_marken(b, f)
-    return {"fraktion": f, "frage": fr, "mit": [zeig(x) for x in alle if f in x[0]][:3], "ohne": [zeig(x) for x in alle if f not in x[0]][:4], "kandidaten": em, "uebergang": b.uebergang, "versuche": versuche(b),
+    return {"fraktion": f, "frage": fr, "mit": [zeig(x) for x in alle if f in x[0]][:3], "ohne": [zeig(x) for x in alle if f not in x[0]][:4], "kandidaten": em, "empfohlen": empfohlen(b), "uebergang": b.uebergang, "versuche": versuche(b),
             "neuwahl": iso(b.s.termine.get("knesset")) if b.s.regierung.get("geschaeftsfuehrend") and not getattr(b.s, "bildung_offen", False) else None}
 @sicht("Zuschauer")
 def zuschauer(b, p):
     s = b.s; em, ohne = empfehlungen(b); r = s.regierung; ges = sum(b.sz.get(f, 0) for f in b.koal); fr = frage(b, "Zuschauer")
-    return {"frage": fr, "empfehlungen": em, "ohne": ohne, "uebergang": b.uebergang, "kopf": b.kopf, "mp": (V.CH.get(b.kopf) or {}).get("name"), "partner": list(b.koal[1:]), "tolerierer": list(b.tol), "sitze": ges, "versuch": r.get("versuch"), "seit": iso(r.get("ab")), "ressorts": [[x, V.HAUPT.get(h)] for x, h in b.halter.items() if h]}
+    return {"frage": fr, "empfohlen": empfohlen(b), "empfehlungen": em, "ohne": ohne, "uebergang": b.uebergang, "kopf": b.kopf, "mp": (V.CH.get(b.kopf) or {}).get("name"), "partner": list(b.koal[1:]), "tolerierer": list(b.tol), "sitze": ges, "versuch": r.get("versuch"), "seit": iso(r.get("ab")), "ressorts": [[x, V.HAUPT.get(h)] for x, h in b.halter.items() if h]}
 @sicht("Koalition")
 def koalition(b, p):
     f = b.f or b.kopf; k = b.kopf

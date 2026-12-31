@@ -412,13 +412,23 @@ def _regierung_bilden(s):
     try: _bildung_einzeln(s, W)
     except V.BildungPause:
         if W["nr"] == 0:
+            W["empfohlen"] = {f: k for f, k in (V.WER[0] or {}).items() if V.SITZE.get(f)}   # 48 wer wen empfohlen hat, für die Anzeige
             k, z = W["auftrag"]; s.melde(f"Auftrag zur Regierungsbildung an {k}, {z.get(k, 0)} Empfehlungen")
-        else: _versuche_melden(s, W)
+            for k_ in V.KANDIDAT:   # 48
+                fuer = sorted([f for f, x in W["empfohlen"].items() if x == k_ and f != k_], key=lambda f: -V.SITZE.get(f, 0))
+                if fuer: s.melde(f"Empfehlungen für {k_} von {', '.join(fuer)}")
+        else: _versuche_melden(s, W); W["gleich"] = True
         W["verdeckt"] = dict(V.VERDECKT_NEU); W["nicht"] = set(V.NICHT); W["versuche"] = list(V.VERSUCHE)
         W["nr"] += 1; W["weiter"] = s.datum + datetime.timedelta(weeks=2); s.bildung_offen = True
+        if W.pop("gleich", None) and (dran := _naechster(W)): s.melde(f"Nächster Versuch von {dran} am {W['weiter'].isoformat()}")   # 128
     else: s.koalsuche = None
     finally: V.WOCHEN[0] = None; V.NICHT.clear(); V.ROTATION.clear(); V._MARKS = None; V._ANG.clear(); V._MIN.clear()
 
+def _naechster(W):
+    war = {}
+    for k, *_ in W["log"]: war[k] = war.get(k, 0) + 1
+    st = next(reversed(list(W["stufen"].values())), None)
+    return next((k for k, n in st["versuche"] if war.get(k, 0) < n and k not in W["zurueck"]), None) if st else None
 def _ohne_dich(s, kopf, c):
     """5 Wer in der Sondierung ja gesagt hat und nicht dabei ist, erfährt, mit wem verhandelt wird und warum ohne ihn."""
     m = getattr(s, "bildung_antworten", None)
@@ -437,7 +447,13 @@ def _ohne_dich(s, kopf, c):
 def _versuche_melden(s, W):
     """Die Versuche dieser Woche in die Nachrichten, mit der Koalition und wer nein gesagt hat."""
     n, W["gemeldet"] = W["gemeldet"], len(W["log"])
-    for i, (kopf, c, antw, weg) in enumerate(W["log"][n:], n + 1):
+    W.setdefault("woche", []).extend([W["nr"]] * (len(W["log"]) - n))   # 170 gezählt wird je Woche ein Versuch, weitere Gespräche sind Runden desselben Versuchs
+    zahl = {w: j for j, w in enumerate(dict.fromkeys(W["woche"]), 1)}
+    vorige = zahl.get(W["woche"][n - 1]) if n else None; viele = []
+    for i, (kopf, c, antw, weg) in zip([zahl[w] for w in W["woche"][n:]], W["log"][n:]):
+        if i == vorige:   # 170 weitere Runden desselben Versuchs, nur gezählt
+            viele.append(i); continue
+        vorige = i
         if not c: s.melde(f"Versuch {i} von {kopf} entfällt"); continue
         _ohne_dich(s, kopf, c)
         namen = "+".join(x for x in c if not x.startswith("~")); tl_ = "+".join(x[1:] for x in c if x.startswith("~")); namen += f" toleriert von {tl_}" if tl_ else ""; st = lambda *w: [f.lstrip("~") for f, a in antw.items() if a in w]
@@ -446,6 +462,7 @@ def _versuche_melden(s, W):
         elif st("gegen"): s.melde(f"Versuch {i} von {kopf} gescheitert, {namen}, keine Einigung mit {', '.join(st('gegen'))}")
         elif st("ent"): s.melde(f"Versuch {i} von {kopf} gescheitert, {namen}, Enthaltung von {', '.join(st('ent'))}")
         else: s.melde(f"Versuch {i} von {kopf} abgebrochen, {namen}")
+    if viele: s.melde(f"Letzte Gespräche in Versuch {viele[-1]}, {len(viele)} weitere Koalitionen geprüft")
 
 def _bildung_einzeln(s, W):
     """144 jede Partei einer gemeinsamen Fraktion verhandelt selbst (kern/einzeln.py), geteilt nur beim Verhandeln"""
@@ -464,6 +481,7 @@ def _bildung_einzeln(s, W):
 def _bildung_rechnen(s, W, ende):
     from . import treue as _TR
     if W is None or not W["nr"]: _TR.nach_wahl(s)   # Nachtrag 1 zu v43, Punkt 2 (Schalter KT_AN=chef_treue)
+    if W is None: s.bildung_log = []
     def _seed(k):
         if W is None: return s.zufall.randrange(10**9)
         if k not in W["seeds"]: W["seeds"][k] = s.zufall.randrange(10**9)
@@ -476,27 +494,32 @@ def _bildung_rechnen(s, W, ende):
     regierung._V.VERDECKT_NEU.clear()
     regierung._V.NICHT.clear(); regierung._V.VERSUCHE.clear()   # 326, alle Versuche einer Bildung
     if W: regierung._V._MIN.clear(); regierung._V.VERDECKT_NEU.update(W["verdeckt"]); regierung._V.NICHT.update(W["nicht"]); regierung._V.VERSUCHE.extend(W["versuche"])
-    def haelt(kopf, P, T, halter):   # 191 dieselbe Rechnung, die vorher erst nach der Zusage kam
+    gesagt = (W if W is not None else {}).setdefault("gesagt", set())
+    def haelt(kopf, P, T, halter, melden=False):   # 191 dieselbe Rechnung, die vorher erst nach der Zusage kam
         if "eintritt_anreiz" in AUS: return []
         r_ = {"kopf": kopf, "combo": P, "tolerierer": T, "halter": {x: h for x, h in halter.items() if not str(x).startswith("_")}}
-        wer = koalition.wuerde_sprengen(s, r_); return [f for f in wer if f in P or f in T]
+        wer = koalition.wuerde_sprengen(s, r_)
+        if wer and melden and (P[0], frozenset(wer)) not in gesagt:
+            gesagt.add((P[0], frozenset(wer))); _sprengt_melden(s, P, T, wer, log=False)
+        return wer
     regierung._V.HAELT[0] = haelt; ende_haelt = lambda: regierung._V.HAELT.__setitem__(0, None)
     try: return _bildung_rechnen2(s, W, ende, _seed, tag)
     finally: ende_haelt()
 
+def _sprengt_melden(s, P, T, wer, log=True):
+    if log: s.bildung_log.append(("+".join(tuple(P) + tuple("~" + t for t in T)), tuple(wer)))
+    s.melde("Keine Regierung " + "+".join(P) + (" toleriert von " + "+".join(T) if T else "") + ", " + ", ".join(wer) + (" will" if len(wer) == 1 else " wollen") + " lieber Neuwahlen")
 def _bildung_rechnen2(s, W, ende, _seed, tag):
     r = regierung.bilden(_seed(("lauf", W["gesprengt"] if W else 0)), s)
     # Entscheidung B (Folgeauftrag zu v10). Niemand tritt in eine Regierung ein, die er nach derselben Rechnung gleich wieder sprengen
     # würde. Die Kombination fällt weg, und die Bildung läuft ohne sie weiter, höchstens 6 mal (Ü, Rechenzeit)
-    if W is None: s.bildung_log = []
     if "eintritt_anreiz" not in AUS:
         for _ in range(6 - (W["gesprengt"] if W else 0)):
             if not r["combo"]: break
             wer = koalition.wuerde_sprengen(s, r)
             if not wer: break
             voll = tuple(r["combo"]) + tuple("~" + t for t in (r.get("tolerierer") or ()))
-            s.bildung_log.append(("+".join(voll), tuple(wer)))
-            s.melde("Keine Regierung " + "+".join(r["combo"]) + (" toleriert von " + "+".join(r["tolerierer"]) if r.get("tolerierer") else "") + ", " + ", ".join(wer) + (" will" if len(wer) == 1 else " wollen") + " lieber Neuwahlen")
+            _sprengt_melden(s, r["combo"], r.get("tolerierer") or (), wer)
             if r.get("tolerierer"): regierung._V.NICHT.update(("min", f, r["kopf"]) for f in wer)   # ohne Mehrheit verliert er in keiner Zusammensetzung etwas
             else: regierung._V.NICHT.add(frozenset(voll))
             regierung._V._MARKS = None; regierung._V._ANG.clear(); regierung._V._MIN.clear()
