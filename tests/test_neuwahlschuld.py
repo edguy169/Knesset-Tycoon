@@ -13,3 +13,11 @@ NS.aufgeloest(s, q, [], sz); assert len(s.reize) > n and any("geben " + q in x f
 n = len(s.reize); alt = s.regierung; s.regierung = dict(alt, koalition=(q,)); NS.aufgeloest(s, q, [], sz); s.regierung = alt
 assert len(s.reize) == n, "ohne Mehrheit ist die Auflösung ein guter Grund"
 print("ok")
+# 257 nach einer Neuwahl sperrt persönlicher Groll die Regierungsbildung nicht mehr, er bleibt als Minus
+a, c = koal[0], koal[1]; k = f"{V.CH[a]['name']}|{V.CH[c]['name']}"; V.NEU_GROLL[k] = 80.0
+assert V.streit(a, c) >= 60; V.NEIN_PREIS[0] = 10.0; assert V.streit(a, c) == 0 and V.groll(a, c) > 0; V.NEIN_PREIS[0] = 0.0; V.NEU_GROLL.pop(k)
+# 256 der Ärger über einen Partner legt sich
+from kern import milieus as M
+from kern import waehler as W
+x = M.koalitionsaerger(s).sum(); s.koal_seit = {p: d - datetime.timedelta(days=728) for p, d in s.koal_seit.items()}; y = M.koalitionsaerger(s).sum(); assert x < 0 and y > x * 0.4, (x, y)
+print("ok 256, 257")

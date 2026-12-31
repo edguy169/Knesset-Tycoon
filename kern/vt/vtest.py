@@ -106,8 +106,11 @@ NEU_GROLL = {"Aryeh Deri|Yair Lapid": 60.0, "Yaakov Litzman|Yair Lapid": 60.0} i
 def groll(f, g):
     k = f"{CH[f]['name']}|{CH[g]['name']}"
     return NEU_GROLL.get(k, D["GROLL"].get(k, 0.0))
+NEIN_PREIS = [0.0]   # 243, 257 gesetzt von kern/spiel.py
 def streit(f, g):
-    """509 Groll, der eine Koalition sperrt, nur persönlicher Streit, nicht aus Abstimmungen."""
+    """509 Groll, der eine Koalition sperrt, nur persönlicher Streit, nicht aus Abstimmungen. 257 (Pascal, 31. Dezember 2026) Nach einer
+    Neuwahl sperrt er in der Regierungsbildung nicht mehr, er bleibt als Minus in der Summe, und die Angst vor den Wählern (NEIN_PREIS) wächst."""
+    if NEIN_PREIS[0] > 0: return 0.0
     k = f"{CH[f]['name']}|{CH[g]['name']}"
     return NEU_GROLL.get(k, D.get("GROLL_STREIT", D["GROLL"]).get(k, 0.0))
 WR = {f: wunschressorts(HAUPT[f]) for f in F}   # (top3, werte)
@@ -590,7 +593,7 @@ OHNE_GB = 2   # höchstens so viele je Regierung
 def ohne_gb(kopf, combo, halter):
     """105 (Pascal, 31. Dezember 2026) Wer in der Verhandlung einen Minister ohne Geschäftsbereich bekommen hat. Steht unter _og, nur ohne eigenes Ministerium."""
     return [q for q in (halter.get("_og") or ()) if q != kopf and q in combo and q not in halter.values()]
-NEIN_PREIS = [0.0]   # 243 ab der zweiten Neuwahl in zwei Jahren kostet ein Nein in der Regierungsbildung Wähler, gesetzt von kern/spiel.py
+# 243 ab der zweiten Neuwahl in zwei Jahren kostet ein Nein in der Regierungsbildung Wähler, gesetzt von kern/spiel.py
 def summe(f, kopf, combo, halter, gesetz, tol=(), tolq=()):
     set_reich(combo)
     """Summe für Partner f (oder den Verhandler, wenn f == kopf)."""

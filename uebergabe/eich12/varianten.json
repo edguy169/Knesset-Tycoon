@@ -12,7 +12,9 @@
  "huerde_0.25": {"laeufe": 40, "wahl": {"huerde": 0.25, "rettung": 0.5}, "text": "Angst vor der Hürde schwächer"},
  "schuld_wenig": {"laeufe": 40, "umwelt": {"KT_WAHLMUEDE": "5", "KT_NW_NEIN": "3", "KT_NW_WAEHLER": "2.5", "KT_NW_GROLL": "5"}, "text": "Neuwahlen kosten die Schuldigen weniger"},
  "schuld_viel": {"laeufe": 40, "umwelt": {"KT_WAHLMUEDE": "30", "KT_NW_NEIN": "20", "KT_NW_WAEHLER": "10", "KT_NW_GROLL": "20"}, "text": "Neuwahlen kosten die Schuldigen mehr"},
- "werte_vorher": {"laeufe": 40, "wahl": {"sd": 18.0, "haupt": 2.0, "neben": 1.5, "basis": 5.0, "chef": 0.6, "chef_person": 1.6, "leute": 0.4, "mp": 0.5, "fluegel": 0.15, "milieu": 0.15, "huerde": 0.5, "rettung": 1.0, "waehlbar": 0.35, "laune": 1.5, "person_laune": 25.0}, "text": "Werte vor der Suche"},
  "kopf_person_0.9": {"laeufe": 40, "wahl": {"chef_person": 0.9}, "text": "Der Chef einer Personenpartei zieht weniger, die übrigen Politiker wie bisher"},
- "kopf_gleich": {"laeufe": 40, "wahl": {"chef": 0.9, "chef_person": 0.9}, "text": "Der Chef zählt in jeder Partei gleich viel"}
+ "kopf_gleich": {"laeufe": 40, "wahl": {"chef": 0.9, "chef_person": 0.9}, "text": "Der Chef zählt in jeder Partei gleich viel"},
+ "gesetz_wenig": {"laeufe": 40, "umwelt": {"KT_GESETZ_BRINGT": "4,2"}, "text": "Ein gewolltes Gesetz bringt dem Einbringer halb so viel"},
+ "gesetz_viel": {"laeufe": 40, "umwelt": {"KT_GESETZ_BRINGT": "14,7"}, "text": "Ein gewolltes Gesetz bringt dem Einbringer fast doppelt so viel"},
+ "partneraerger_2": {"laeufe": 40, "umwelt": {"KT_KOAL_HALB": "2"}, "text": "Ärger über Partner legt sich langsamer"}
 }

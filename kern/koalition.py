@@ -585,6 +585,13 @@ def abstimmen(s):
             if r[1] > 0 and len(r) > 5 and r[5] == "beschluss": s.reize.append([r[0], (1.0 if _ki_f and r[0] in _zf else 0.5) * r[1], f, 0.0])   # 68 (Pascal) bei einem Kernanliegen der eigenen Zielmilieus so viel wie die Freude selbst
         from . import beliebtheit; beliebtheit.gesetz(s, g, _n)
         from . import themen; themen.empoerung_beschluss(s, g, d, vorher)
+        # 256 (Pascal, 31. Dezember 2026) Wer ein Gesetz durchbringt, das ein Milieu will, gewinnt dort spürbar, jede Partei der Regierung wie
+        # der Opposition. Vorher war die Freude bei den meisten Gesetzen so klein, dass Regieren nur Wähler kosten konnte
+        _ax = next(iter(GZ.A.G[g]["achsen"]), None)
+        for m_ in _W.MIL:
+            if d * (themen.haltung_milieu(m_, g) or 0) <= 0: continue
+            hat_ = sum(r[1] for r in s.reize[_n:] if r[0] == m_ and r[2] == f); soll_ = GESETZ_KERN if _ax is None or milieus._stufe(m_, _ax) == "kern" else GESETZ_NEBEN
+            if hat_ < soll_: s.reize.append([m_, soll_ - hat_, f, 0.0])
         from . import politiker
         dafuer = [f] + [q for q, (c, v) in fa.items() if c in ("grün", "orange")] + [q for q, x in aussen.items() if x == "ja"]
         politiker.entscheidung(s, g, vorher, dafuer)
@@ -772,6 +779,7 @@ def _austritt_frei(s):
     """Punkt A. Ist in dieser Legislatur ein Partner von sich aus ausgetreten (Austritt oder Bruch, kein Rauswurf)?"""
     return getattr(s, "austritt_legislatur", None) == _wahl0(s)
 from . import neuwahlschuld as NS
+GESETZ_KERN, GESETZ_NEBEN = (float(x) for x in (os.environ.get("KT_GESETZ_BRINGT") or "8,4").split(","))   # (S) 256 Punkte Laune für die einbringende Partei, Thema ist dem Milieu sehr wichtig oder weniger wichtig
 def neuwahlanreiz(s, warten=False):
     """Neuwahlanreiz je Fraktion nach dem Doc (v337, 67). Gewinn sind die Sitze nach der letzten Umfrage minus die jetzigen
     je Sitz 5 mal Stimmengewicht, dazu die erwarteten Ämter danach, also Sitzanteil an 61 mal 20 mal Chance zu regieren,

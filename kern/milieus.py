@@ -33,6 +33,10 @@ def _stufe(m, a):
 def _mitte(m, a):
     lo, hi = W.M.D["spannen"][m][a][:2]; return (lo + hi) / 2
 
+GESETZ_FREUDE = float(os.environ.get("KT_GESETZ_FREUDE", "1.0"))   # (S) 256 (Pascal, 31. Dezember 2026) ein gutes Gesetz freut so stark, wie ein schlechtes ärgert, vorher 0,5
+ERFOLG_PARTNER = float(os.environ.get("KT_ERFOLG", "0.5"))         # (S) 256 Anteil der Partner an der Freude über die Regierung, vorher 0,25. Am Ärger bleibt es ein Viertel
+KOAL_HALB = float(os.environ.get("KT_KOAL_HALB", "1.0"))           # (S) 256 Jahre, in denen sich der Ärger über einen Partner halbiert, vorher blieb er für immer
+
 def beschluss(s, g, vorher):
     """vorher: Achsenwerte des Gesetzes vor dem Beschluss (Achse -> Wert). Reiz je Milieu nach Laune und Tempo."""
     ax = A.G[g]["achsen"]
@@ -61,7 +65,8 @@ def beschluss(s, g, vorher):
                 reiz += 15 * ((i_v - wunsch) ** 2 - (i_n - wunsch) ** 2) / max(1, n_) ** 2
             else:
                 reiz += 15 * (1 if s.erledigt.get(g, 0) == gewollt else -1)
-        if reiz > 0: reiz *= 0.5     # Freude halb
+        if reiz > 0: reiz *= GESETZ_FREUDE
+        if betrag_teil > 0: betrag_teil *= 2 * GESETZ_FREUDE   # 256 der Betrag ist in _betrag_reiz schon halbiert
         # v338 (Lücke 242) der Teil aus dem Betrag ist in _betrag_reiz schon halb so stark, er wird nicht noch einmal halbiert
         reiz += betrag_teil
         if reiz < -0.05:
@@ -284,8 +289,9 @@ def woche(s):
                     # Umgekehrt nur bei Freude. Den Erfolg schreiben die Wähler der Klientelpartei zu, die ihn heimgebracht hat,
                     # den Ärger über die Lage dem Regierungschef (S)
                     partner = L[(m, a)] > 0 and any(m in ziel[x] for x in koal[1:])
-                    if i == 0: fak = LAUNE_WAHL / 4 if partner else LAUNE_WAHL
-                    else: fak = LAUNE_WAHL if (m in ziel[f] and L[(m, a)] > 0) else LAUNE_WAHL / 4
+                    if i == 0: fak = LAUNE_WAHL * ERFOLG_PARTNER if partner else LAUNE_WAHL
+                    elif L[(m, a)] > 0: fak = LAUNE_WAHL if m in ziel[f] else LAUNE_WAHL * ERFOLG_PARTNER   # 256 Erfolge gehören der ganzen Regierung
+                    else: fak = LAUNE_WAHL / 4
                     Z[g, j] = fak * L[(m, a)]
     # Stimmung auf Sicherheit Richtung harte Linie nach Anschlägen (Strömungen und Ereignisse), klingt in einem Jahr zur Hälfte ab.
     # Wirkung wie eine Verschiebung des Idealpunkts um delta auf der Achse S, genähert über den Nutzen der Sachfragen.
@@ -640,14 +646,19 @@ def koalitionsaerger(s):
     if "koalitionsaerger" in os.environ.get("KT_AUS", ""): return Z
     koal = tuple(s.regierung.get("koalition") or ()); tol = tuple(s.regierung.get("tolerierer") or ())
     if not koal or s.regierung.get("uebergang"): return Z
-    key = (koal, tol, len(W.PARTEIEN))
+    # 256 der Ärger über einen Partner legt sich, gerechnet ab dem Tag, an dem beide zusammen regieren
+    seit = s.__dict__.setdefault("koal_seit", {}); paare = {frozenset((x, y)) for x in koal + tol for y in koal + tol if x != y}
+    for x in [x for x in seit if x not in paare]: del seit[x]
+    for x in paare: seit.setdefault(x, s.datum)
+    alt_ = {x: 0.5 ** (round((s.datum - d).days / 28) * 28 / 365 / KOAL_HALB) for x, d in seit.items()}
+    key = (koal, tol, len(W.PARTEIEN), tuple(sorted(alt_.values())))
     if getattr(s, "_ka_key", None) == key and getattr(s, "_ka_z", None) is not None and s._ka_z.shape == Z.shape: return s._ka_z
     alle = [(f, 1.0) for f in koal] + [(t, 0.5) for t in tol]
     for f, wf in alle:
         if f not in _V.FRAKTIONEN: continue
         for q, wq in alle:
             if q == f or q not in _V.FRAKTIONEN: continue
-            w = min(wf, wq)
+            w = min(wf, wq) * alt_[frozenset((f, q))]
             for p in _V.MITGLIEDER.get(f, [_V.HAUPT[f]]):
                 if p not in W.PARTEIEN: continue
                 j = W.PARTEIEN.index(p)

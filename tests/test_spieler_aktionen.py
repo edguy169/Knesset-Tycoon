@@ -600,7 +600,7 @@ def test_partner_entlassen():
     with stand() as (p, s):
         _drei(s); s.rotation = None; q = s.regierung["koalition"][1]; s.zufrieden = {x: 70.0 for x in s.zufrieden}; nein(p, "partner_entlassen", "nur_bei_stufe_drei", partner=q); s.zufrieden[q] = 1.0; nein(p, "partner_entlassen", "kein_partner", partner="ZZ")
         s.rotation = {"erster": "Likud", "zweiter": q, "wechsel": s.datum + 90 * WOCHE}; z = s.regierung["koalition"][2]; s.zufrieden[z] = 1.0; nein(p, "partner_entlassen", "wechsel_ministerpraesident", partner=q); s.rotation = None
-        ja(p, "partner_entlassen", partner=q); assert q not in s.regierung["koalition"] and q not in s.zufrieden
+        ja(p, "partner_entlassen", partner=q); k = s.regierung["koalition"]; assert (q not in k and q not in s.zufrieden) or k[0] != "Likud", (q, k, s.chronik[-6:])   # eine Regierung unter einem anderen darf ihn haben
 
 def _drei(s):
     """Eine Regierung mit drei Partnern, egal wie die Bildung ausgegangen ist."""

@@ -20,14 +20,14 @@ def bisher(s):
     return sum(1 for d in getattr(s, "neuwahlen_log", None) or [] if (s.datum - d).days <= 730)
 def stufe(s): return min(3, bisher(s)) if AN else 0   # 0 bei der ersten Neuwahl, 1 bei der zweiten
 
-def guter_grund(f, andere):
-    """Rote Linie zu einem Partner, persönlicher Streit oder eine Beziehung, mit der es nicht geht."""
+def guter_grund(f, andere, groll=True):
+    """Rote Linie zu einem Partner, eine Beziehung, mit der es nicht geht, oder persönlicher Groll, der nur bis zur ersten Neuwahl (257)."""
     f = str(f).lstrip("~")
     for q in andere:
         q = str(q).lstrip("~")
         if q == f: continue
         try:
-            if _V.streit(f, q) >= 60 or _V.streit(q, f) >= 60: return True
+            if groll and _V.streit(f, q) >= 60 or groll and _V.streit(q, f) >= 60: return True
         except KeyError: pass
         if min(_V.BW.get((f, q), 0.0), _V.BW.get((q, f), 0.0)) < -60: return True
     return False
@@ -67,5 +67,5 @@ def gescheitert(s):
     for voll, wer in getattr(s, "bildung_log", None) or []:
         for f in wer: fall.setdefault(f, []).append({x.lstrip("~") for x in voll.split("+")})
     for f, cs in sorted(fall.items()):
-        ohne = [c for c in cs if not guter_grund(f, c)]
+        ohne = [c for c in cs if not guter_grund(f, c, stufe(s) == 0)]
         if ohne: zahlen(s, [f], sorted({x for c in ohne for x in c if x != f}))
