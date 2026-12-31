@@ -582,6 +582,7 @@ def abstimmen(s):
         from . import land as _LDV; s._betrag_vorher = {g: _LDV.verhaeltnis(s, g)}   # v338 (Lücke 23) Betrag vor dem Beschluss
         _LDV.inkraft_merken(s, g)   # v338 (Abweichung 77) die Wirkung aufs Land beginnt mit dem Inkrafttreten
         _kv_alt = _LDV.kultur_stufe(s) if (KLEINE_MIN_K and g == "Verteilung der Kulturförderung") else None   # Nachtrag 4, B3 e
+        from . import themen as _THh; _hm_vor = {m_: _THh.haltung_milieu(m_, g) or 0 for m_ in _W.MIL}   # 276 was die Milieus vor dem Beschluss wollten
         GZ.anwenden(g, d, s.erledigt)
         if _kv_alt is not None: _LDV.kultur_beschluss(s, _kv_alt)
         if g == "Sperrklausel": from . import land as _LD; _LD.huerde_setzen(s)
@@ -607,7 +608,9 @@ def abstimmen(s):
         # der Opposition. Vorher war die Freude bei den meisten Gesetzen so klein, dass Regieren nur Wähler kosten konnte
         _ax = next(iter(GZ.A.G[g]["achsen"]), None)
         for m_ in _W.MIL:
-            hm_ = d * (themen.haltung_milieu(m_, g) or 0)
+            # 276 (Eichrunde 1.2, Berichtigung) gefragt wird, was das Milieu vor dem Beschluss wollte. Danach gerechnet ging leer aus, wer mit
+            # dem letzten Schritt genau den Wunsch erfüllte, und eine Erhöhung knapp über die Mitte galt als Ärger (95)
+            hm_ = d * _hm_vor[m_]
             if not hm_: continue
             hat_ = sum(r[1] for r in s.reize[_n:] if r[0] == m_ and r[2] == f); soll_ = GESETZ_KERN if _ax is None or milieus._stufe(m_, _ax) == "kern" else GESETZ_NEBEN
             if hm_ > 0 and hat_ < soll_: s.reize.append([m_, soll_ - hat_, f, 0.0])

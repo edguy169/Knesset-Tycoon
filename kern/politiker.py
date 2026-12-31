@@ -148,6 +148,7 @@ def vakanz(s, rnd):
     for r, f in r_["ressorts"].items():
         if not f or r in besetzt or f not in _V.HAUPT: continue
         mitgl = _V.MITGLIEDER.get(f, [_V.HAUPT[f]]); wer = (r_.get("ressort_partei") or {}).get(r)
+        if not mitgl: continue   # Fraktion hat sich in derselben Woche aufgelöst (Absturz in der Eichrunde, Startwert 13)
         if wer not in mitgl: wer = max(mitgl, key=lambda q: psz.get(q, 0))
         rang = sorted([p for p in aktive(s, wer) if not p.get("amt") and alter(s, p) >= 21 and not _gesperrt(s, p) and not ohne_ministeramt(s, p) and not _PE.angeklagt(s, p)], key=lambda p: (not p["chef"], -pw(p)))
         if not rang: rang = [bedarf(s, wer, regierung=True)]
