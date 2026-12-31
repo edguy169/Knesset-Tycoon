@@ -23,6 +23,12 @@ WERT = dict(
     vertreten=1.0, weit=20.0,                  # Milieu ohne Partei, Zuschlag aufs Gewicht und Punkte Toleranz bei der Ideologie
     laune=1.0,                                 # Zufriedenheit, Wahlkampf, Thema und Ausgangswert als Hochzahl
     neu=15.0, neu_fremd=0.5, neu_unmut=0.6,    # Neuheitsbonus einer neuen Partei als Faktor, Teil außerhalb ihrer Zielmilieus, Unzufriedenheit, ab der niemand mehr fest gebunden ist
+    # 307 (Eichrunde 1.2, Ziel 3) wie stark der Abstand auch innerhalb der Schmerzgrenze zählt. Ohne ihn war jede Partei innerhalb der Grenze gleich
+    # gut, ein Schwenk um 20 Punkte bei Nation und Sicherheit bewegte 7 % der Wähler einer Partei, ein um 15 Punkte beliebterer Chef 10 %. Mit 2
+    # sind es 15 % gegen 8 bis 10 %, und die Wahl 2015 passt ohne Ausgangswerte fast gleich gut (Kulanu und Likud besser)
+    naehe=2.0,
+    treue=0.0,                                 # 300 wie viel Ärger eine volle Bindung schluckt
+    loesen=0.02,                               # Bindung, die ein ganz unzufriedenes Milieu je Monat verliert
     person_laune=60.0,                         # Personenpartei, Zufriedenheit zählt über den Chef, Punkte Beliebtheit je Einheit
     eignung=1.0,                               # wie stark die Eignung des Kandidaten neben der Stärke der Partei zählt, 0 aus
     mp=1.2, fluegel=0.12, milieu=0.145,        # Zuschlag der Söge
@@ -34,6 +40,7 @@ if os.environ.get("KT_WAHLNEU"): WERT.update(json.loads(os.environ["KT_WAHLNEU"]
 SOG_ANT = {"prag": 1.0, "prinz": 0.5, "kompr": 0.25}
 RETT_ANT = {"prag": 0.25, "prinz": 0.5, "kompr": 1.0}
 TYP_STAERKE = {"Klientel": 1.5, "Programm": 1.0, "Protest": 0.75, "Brücke": 0.75, "Personen": 0.5}   # wie stark Zielmilieus zählen
+NAEHE_STUFE = {"kern": 1.0, "neben": 0.5}   # 307
 REL_F = {2: 1.2, 1: 1.1, 0: 1.0, -1: 0.5, -2: 0.2}
 TYP_START = {"Likud": "Programm", "Awoda": "Programm", "Hatnua": "Personen", "Hadash": "Programm", "Ra'am": "Klientel", "Balad": "Programm", "Ta'al": "Personen",
              "Yesh Atid": "Personen", "Kulanu": "Personen", "Jüdisches Heim": "Programm", "Tkuma": "Programm", "Shas": "Klientel", "Yisrael Beiteinu": "Personen",
@@ -185,7 +192,7 @@ def _ideologie(frei, vertr):
     """Ideologische Nähe je Gruppe, Flügel und Partei, 0 bis 1. Wichtigkeit einer Achse wirkt als Hochzahl."""
     W = _W(); mm = W._mm; D = W.M.D; FL = D["fluegel"]; F = max(len(v) for v in FL.values()); GR = W.GRUPPEN; PA = W.PARTEIEN
     imp = tuple(float(W.P.get("imp_" + x, 1.0)) / (2.0 if x == "S" else 1.0) for x in W.ACH)
-    key = (repr([[D["positionen"][p][x] for x in W.ACH] for p in PA]), repr(D["spannen"]), repr(D["gewichte"]), tuple(PA), imp, WERT["sd"], WERT["weit"], tuple(GR),
+    key = (repr([[D["positionen"][p][x] for x in W.ACH] for p in PA]), repr(D["spannen"]), repr(D["gewichte"]), tuple(PA), imp, WERT["sd"], WERT["weit"], WERT["naehe"], tuple(GR),
            repr({m: [{k: v for k, v in f.items() if k != "anteil"} for f in fs] for m, fs in FL.items()}), repr(sorted((k, round(v, 4)) for k, v in vertr.items())))
     q = _SPEICHER.get(key)
     if q is not None: return q
@@ -200,6 +207,7 @@ def _ideologie(frei, vertr):
                 if st == "rand": continue
                 c = _mitte(D, m, a, fl, x, mm.LAGE); lim = mm.SCHMERZ[st][a] + weit; d = pos[:, i]
                 y = y * np.maximum(1e-6, _PHI((d + lim - c) / WERT["sd"]) - _PHI((d - lim - c) / WERT["sd"])) ** imp[i]
+                if WERT["naehe"]: y = y * np.exp(-WERT["naehe"] * imp[i] * NAEHE_STUFE[st] * (np.maximum(0.0, np.abs(d - c) - weit) / 100.0) ** 2)   # 307
             q[g, f] = y
     if len(_SPEICHER) > 16: _SPEICHER.clear()
     _SPEICHER[key] = q; q.flags.writeable = False
@@ -221,6 +229,9 @@ def grundgewicht(Q):
     person = np.array([typ(p) == "Personen" for p in PA])
     zf = np.zeros((G, Pn))
     if Q.get("zusatz") is not None: zf = zf + np.asarray(Q["zusatz"], float)
+    # 300 (Eichrunde 1.2, Vorschlag) Wer sich mit einer Partei identifiziert, sieht ihre Regierung milder (Parteiidentifikation als Filter,
+    # Campbell u. a. 1960). Ärger zählt um den Anteil der Bindung weniger, Freude voll. Gilt für jede Partei und jedes Milieu gleich
+    if WERT["treue"]: zf = np.where(zf < 0, zf * (1.0 - WERT["treue"] * np.clip(B[:, :Pn] / cap[:, None], 0.0, 1.0)), zf)
     fest = np.zeros((G, Pn))
     for k in ("wk", "asc_versatz"):
         if Q.get(k) is not None: fest = fest + np.asarray(Q[k], float)
@@ -397,7 +408,7 @@ def bindung_woche(s):
         gs = [g for g, x in enumerate(W.GRUPPEN) if x[0] == m]; t = sum(an.get(W.GRUPPEN[g][1], 0.0) for g in gs) or 1.0
         z = max(-1.0, min(1.0, sum(an.get(W.GRUPPEN[g][1], 0.0) * float(Z[g, j]) for g in gs) / t))
         b = W.fl_werte(m, p)
-        if z < 0: W.fl_setzen(m, p, b * (1.0 + 0.02 * z))
+        if z < 0: W.fl_setzen(m, p, b * (1.0 + WERT["loesen"] * z))
         elif z > 0 and b.max() > 0: W.fl_setzen(m, p, b + 0.005 * z * (1.0 - b) * np.minimum(1.0, 2.0 * float(np.mean([R["share_P"][g, j] for g in gs]))))
 def zufriedenheit(p, m):
     """Zufriedenheit des Milieus mit der Partei, 0 bis 100, 50 ist unentschieden. Getrennt von der Beliebtheit des Chefs."""

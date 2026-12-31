@@ -131,7 +131,7 @@ def umfrage(s, befragte=500):
     # Messfehler wurde sonst über Hürde und Bonus für das Amt zu echter Bewegung. Angezeigt und für alles andere gilt das erste Institut
     inst = []
     for _i in range(INSTITUTE):
-        r_ = {L: max(0.0, a + s.zufall.gauss(0, 1.4 * (a * (1 - a) / befragte) ** 0.5) * (0.0 if "umfrage_messfehler" in AUS else 1.0)) for L, a in anteile.items()}   # Schalter nur zur Messung
+        r_ = {L: max(0.0, a + s.zufall.gauss(0, _u.fehler_land(a, befragte)) * (0.0 if "umfrage_messfehler" in AUS else 1.0)) for L, a in anteile.items()}   # Schalter nur zur Messung
         t = sum(r_.values()); inst.append({L: a / t for L, a in r_.items()})
     roh = inst[0]
     sitze = wahl.knessetwahl(roh, waehler.ANDERE_ANTEIL, waehler.ABKOMMEN)

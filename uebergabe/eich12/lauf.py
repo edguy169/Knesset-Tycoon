@@ -43,7 +43,10 @@ try:
                 "wohnen": {x: round(float(y), 1) for x, y in (getattr(s, "wohnpreis", None) or {}).items()}, "themen": [t[0] for t in getattr(s, "themen", [])], "bedrohung": {e: round(float(LD.bedrohung(s, e))) for e in s.bedrohung},
                 "mitglieder": {p: round(sum(f["mitglieder"].values())) for p, f in s.fin.items() if p in W.PARTEIEN}, "konto": {p: round(f["konto"] / 1e6, 1) for p, f in s.fin.items() if p in W.PARTEIEN},
                 "typen": {p: A.TYP.get(p) for p in W.PARTEIEN if p not in W.AUS_PARTEIEN}, "position": {p: {a: round(float(y)) for a, y in A.POS[p].items() if a in "WRSFN"} for p in W.PARTEIEN if p in A.POS and p not in W.AUS_PARTEIEN},
-                "chefs": {p: [q["name"], round(q["bek"]), round(q["bel"])] for p in W.PARTEIEN for q in [PO.chef(s, p)] if q}, "luecke": round(sum(PO.luecke(s).values()), 1), "empoerung": {m: round(float(x)) for m, x in (getattr(s, "empoerung", {}) or {}).items()},
+                "chefs": {p: [q["name"], round(q["bek"]), round(q["bel"])] for p in W.PARTEIEN for q in [PO.chef(s, p)] if q}, "luecke": round(sum(PO.luecke(s).values()), 1), "verdruss": {m: round(float(x)) for m, x in (getattr(s, "verdruss", {}) or {}).items()}, "beteiligung": {m: round(100 * float(sum(W.M.D["anteile"][m].get(a, 0) * b for a, b in W.M.D["beteiligung"][m].items()) / max(1e-9, sum(W.M.D["anteile"][m].get(a, 0) for a in W.M.D["beteiligung"][m]))), 1) for m in W.MIL}, "empoerung": {m: round(float(x)) for m, x in (getattr(s, "empoerung", {}) or {}).items()},
+                "anteile": {m: {k: round(100 * float(x), 1) for k, x in W.M.D["anteile"][m].items()} for m in W.MIL}, "bindung": {p: {m: round(100 * float(W.np.mean(W.fl_werte(m, p))), 1) for m in W.MIL} for p in W.PARTEIEN if p not in W.AUS_PARTEIEN},
+                "laune": {p: {m: round(float(W.ZUSATZ[[g for g, x in enumerate(W.GRUPPEN) if x[0] == m], W.PARTEIEN.index(p)].mean()), 2) for m in W.MIL} for p in W.PARTEIEN if p not in W.AUS_PARTEIEN} if W.ZUSATZ is not None and W.ZUSATZ.shape[1] == len(W.PARTEIEN) else {},
+                "koalition": list(s.regierung.get("koalition") or ()),
                 "gesetze": {g: x for g, x in getattr(s, "erledigt", {}).items() if isinstance(x, (int, float, str))}})
 except Exception:
     import traceback; fehler = traceback.format_exc()[-1500:]

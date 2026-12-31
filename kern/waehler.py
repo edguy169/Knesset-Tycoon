@@ -926,7 +926,7 @@ def _rel_setzen():
     V = vorb(P)
     for _ in range(8):
         eich_schritt(ziel, lambda: anteile_land(asc=ASC_START))
-    _chef_statt_start(); V = vorb(P); _partner_binden(); _partner_eichen(ziel, runden=0)
+    _chef_statt_start(); V = vorb(P); _nischen_faktor(); _partner_binden(); _partner_eichen(ziel, runden=0)
     for _ in range(40):
         if eich_schritt(ziel, lambda: anteile_land(asc=ASC_START)) <= EICH_TOLERANZ: break
     PARTEI_ASC.clear(); PARTEI_ASC.update(_partei_asc()); ASC_NEU.clear(); ASC_NEU.update(PARTEI_ASC)
@@ -963,6 +963,27 @@ NISCHE = {} if not _WN.AN or "nische" in (os.environ.get("KT_AUS") or "").split(
     ("Arabische Bürger", "Hadash"): [[1.0, 0.80, 0.45, 0.35], [1.0, 0.90, 0.35, 0.30], [0.90, 1.0, 0.20, 0.10]],
     ("Arabische Bürger", "Balad"): [[0.25, 0.05, 0.05, 0.0], [0.95, 0.40, 0.20, 0.0], [1.0, 1.0, 0.40, 0.0]],
     ("Arabische Bürger", "Ta'al"): [[0.35, 0.35, 0.30, 0.25], [0.30, 0.30, 0.30, 0.20], [0.20, 0.20, 0.20, 0.10]]}
+# 305 (Eichrunde 1.2, Ziel 8) Auch die Liste von 2015 aus Jüdischem Heim und Tkuma hatte zwei Nischen. Bennett und Schaked zogen die Pragmatischen,
+# Tkuma (Ariel, Smotrich) die Kompromisslosen und die Nationalharedim (IDI zur Wahl 2021, Nationalharedim 42 % Religiöser Zionismus, 4 % Yamina).
+# Vorher hing jeder Flügel im selben Verhältnis an beiden, bei beiden doppelt so fest, wenn er kompromisslos war. Je Flügel (Hauptströmung,
+# Kahanisten, Moderate, Nationalliberale) für prag, prinz und kompr. Das Ergebnis der Liste bleibt gleich
+if _WN.AN and "nische_nr" not in (os.environ.get("KT_AUS") or "").split(","):
+    NISCHE.update({("Nationalreligiöse", "Jüdisches Heim"): [[1.0, 0.75, 0.10, 0.15], [0.95, 0.60, 0.10, 0.15], [0.80, 0.35, 0.10, 0.15]],
+                   ("Nationalreligiöse", "Tkuma"): [[0.50, 0.60, 0.10, 0.10], [0.80, 0.85, 0.10, 0.10], [0.98, 0.75, 0.10, 0.05]]})
+# 305 dazu eine Korrektur an der Startbindung ohne Liste, als Faktor je Flügel und Anteil. Der Likud hatte bei den kompromisslosen
+# Nationalreligiösen der Hauptströmung doppelt so feste Wähler wie bei den pragmatischen, obwohl er dort links von allen anderen steht.
+NISCHE_F = {("Nationalreligiöse", "Likud", "Hauptströmung"): (1.1, 1.0, 0.1), ("Nationalreligiöse", "Likud", "Moderate"): (1.0, 1.0, 0.5), ("Nationalreligiöse", "Likud", "Nationalliberale"): (1.0, 1.0, 0.5)}
+# 311 (Eichrunde 1.2, Kulanu a und 201, Berichtigung der Startdaten) Aus der alten Eichung hing in der Hauptströmung der Säkularen Peripherie kein einziger
+# Pragmatischer an seiner Partei (Likud 0,02), jeder Prinzipientreue dagegen ganz fest (1,0). Kulanu holte dort deshalb mehr als der Likud
+NISCHE_FEST = {("Säkulare Peripherie", "Likud", "einziger"): (0.6, 0.85, 0.9), ("Säkulare Peripherie", "Likud", "Mitte"): (0.25, 0.25, 0.2)}
+def _nischen_faktor():
+    if not _WN.AN or "nische_nr" in (os.environ.get("KT_AUS") or "").split(","): return
+    for (m, p, fl), f in NISCHE_FEST.items():
+        nam = [x["name"] for x in M.D["fluegel"][m]]
+        if fl in nam and (m, p) in PAARE and "bindung_sp" not in (os.environ.get("KT_AUS") or "").split(","): w = np.array(fl_werte(m, p), float); w[:, nam.index(fl)] = f; fl_setzen(m, p, w)
+    for (m, p, fl), f in NISCHE_F.items():
+        nam = [x["name"] for x in M.D["fluegel"][m]]
+        if fl in nam and (m, p) in PAARE: w = np.array(fl_werte(m, p), float); w[:, nam.index(fl)] *= np.array(f); fl_setzen(m, p, w)
 PARTNER_WAHLEN = {"Hatnua": 1}   # (Ü) gegründet Ende 2012, eine Wahl (2013) vor dem Start
 def _partner_binden():
     """v338 (Entscheidung vom 4. Dezember 2026) Wer 2015 an eine gemeinsame Liste gebunden war, hing an der Liste, nicht an einem

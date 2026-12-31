@@ -1196,6 +1196,7 @@ def lebenslagen(s):
         d -= 0.001 * (s.ll[k] - LL_START[k])
         s.ll[k] = max(0.0, min(100.0, s.ll[k] + d))
         s.ll_bezug[k] += _h(1) * (s.ll[k] - s.ll_bezug[k])
+    obergrenze_bezug(s)
     if "Rentenzuschlag für Einwanderer" in A.G:
         s.ll_russ_re = 0.02 * math.log2(verhaeltnis(s, "Rentenzuschlag für Einwanderer")) * 52
 
@@ -1607,9 +1608,9 @@ def unruhen_beginnen(s, m, rnd):
     for r in reg:
         if reg[r]["anteile"].get(m, 0) >= 0.2 and hasattr(s, "lage_reize"): s.lage_reize[r].append([20.0])
     gegner = GEGNER.get(m, [])
-    for g in gegner: aerger(s, g, 5.0)
+    for g in gegner: aerger(s, g, 5.0 * VH.UNRUHE_GEGNER)
     if m == "Arabische Bürger" or "Arabische Bürger" in gegner:
-        for g in gegner: VH.diskriminierung_ereignis(s, g)
+        for g in gegner: VH.diskriminierung_ereignis(s, g, VH.UNRUHE_GEGNER)
         VH.unruhen(s, [m] + gegner)
     # 275 (FM, Nachtrag 3, EK b, Entscheidung von Pascal vom 12. Dezember 2026, Messschalter KT_AUS=unruhen_anschlag). Unruhen zwischen arabischen
     # Bürgern und jüdischen Milieus wirken auf die Stimmung wie ein Anschlag mittlerer Stärke (Doc Strömungen und Ereignisse, Zeile
@@ -1668,7 +1669,13 @@ def obergrenze_abzug(s):
     a += min(4.6, max(0.0, (L.get("ausstoss", 100.0) - 100) / 10 * 4.6 / 3))
     if A.KLEINE_MIN and "Kultur- und Sportbudget" in A.G: a -= 0.5 * math.log2(verhaeltnis(s, "Kultur- und Sportbudget"))   # B3 d (S)
     if not hasattr(s, "_obergrenze0"): s._obergrenze0 = a
+    s._obergrenze = a
     return -(a - s._obergrenze0)
+OBERGRENZE_BEZUG = "obergrenze_bezug" not in (os.environ.get("KT_AUS") or "").split(",")   # 309, Messschalter
+def obergrenze_bezug(s):
+    """309 (Eichrunde 1.2, Berichtigung) Die Leute gewöhnen sich daran wie an die übrigen Lebenslagen (ll_bezug, Lücke in einem Jahr halbiert).
+    Vorher blieb der Abzug für immer, bis 2027 wuchs er auf 2 bis 6 Punkte für jede Regierung, egal wer sie führte."""
+    if OBERGRENZE_BEZUG and hasattr(s, "_obergrenze0"): s._obergrenze0 += _h(1) * (getattr(s, "_obergrenze", s._obergrenze0) - s._obergrenze0)
 
 
 def generalstreik(s):

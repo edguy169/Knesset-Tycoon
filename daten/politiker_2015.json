@@ -703,7 +703,7 @@
   "nachtragend": "versöhnlich",
   "bek": 80,
   "bel": 55,
-  "bel_milieu": {"Säkulares Zentrum": 60, "Säkulare Peripherie": 62, "Traditionelle": 60, "Nationalreligiöse": 45, "Ultraorthodoxe": 42, "Russischsprachige": 50, "Arabische Bürger": 35, "Drusen": 55},
+  "bel_milieu": {"Säkulares Zentrum": 80, "Säkulare Peripherie": 57, "Traditionelle": 53, "Nationalreligiöse": 45, "Ultraorthodoxe": 42, "Russischsprachige": 50, "Arabische Bürger": 35, "Drusen": 55},
   "pos": {
    "S": 15.0,
    "N": 45.0,

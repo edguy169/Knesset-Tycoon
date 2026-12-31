@@ -84,6 +84,20 @@ def zu_fern(p, q, art, klein=None):
 EIGEN_TYP = {"Egoist": 1.5, "Volkstribun": 1.5, "Überzeugter": 1.5, "Karrierist": 0.5}   # übrige Typen 1,0 (S)
 WAHLKAMPF_KOSTEN = 15   # Kosten, allein klar unter der Hürde anzutreten, in Punkten der Summe (S), doppelt, wenn die Kasse im Minus ist
 CHEFSACHE = float(os.environ.get("KT_CHEFSACHE", "25"))
+EIGENE_WAEHLER = "eigene_waehler" not in (os.environ.get("KT_AUS") or "").split(",")   # 312, Messschalter
+def bindung_waehler(p):
+    """312 (Eichrunde 1.2, Ziel a, Berichtigung) Wie fest die eigenen Wähler einer Partei an ihr hängen, 0 bis 1. Vorher zählte der Schnitt des ganzen
+    Milieus. Otzma, deren Wähler zu den treuesten gehören, aber nur wenige sind, galt damit als Partei ohne Anhang und löste sich in über der
+    Hälfte der Läufe auf. Echt trat sie seit 2013 immer wieder an, auch ohne Aussicht."""
+    R = W.M.R
+    if R is None or p not in W.PARTEIEN or R.get("share_PF") is None or R["share_PF"].shape[2] != len(W.PARTEIEN): return 0.0
+    j = W.PARTEIEN.index(p); gl = W._WN.gewicht_land(); t = x = 0.0
+    for m in W.MIL:
+        fl = W.fl_werte(m, p); ge = W.fl_gewicht(m)
+        for i, a in enumerate(W._mm.ANT):
+            v = gl[m] * ge[i] * np.asarray(R["share_PF"][W.GRUPPEN.index((m, a)), :ge.shape[1], j], float)
+            t += float(v.sum()); x += float((v * fl[i]).sum())
+    return x / t if t > 1e-9 else 0.0
 def eigenstaendigkeit(s, p):
     """Wert der Eigenständigkeit (von Pascal entschieden, 5. Dezember 2026). Wer sich anschließt, fusioniert oder auflöst, gibt Name,
     Bindung der Wähler, Mitglieder und spätere Chancen auf. 10 plus 40 mal die stärkste Bindung eines Milieus an die Partei, mal dem
@@ -91,6 +105,7 @@ def eigenstaendigkeit(s, p):
     Wahl kosten ihn nicht."""
     from . import politiker as PO
     b = max([float(W.VG[i]) for i, (m, x) in enumerate(W.PAARE) if x == p] or [0.0])
+    if EIGENE_WAEHLER and W._WN.AN: b = max(b, bindung_waehler(p))
     ch = PO.chef(s, p)
     if A.TYP.get(p) == "Personen": b = 0.0   # 209 bei einer Personenpartei zählt, was der Chef davon hat, die Partei ist Verhandlungsmasse
     # 222 (Pascal) jede Wahl ohne eigene Kandidatur halbiert den Wert, eine eigene Kandidatur stellt ihn wieder her

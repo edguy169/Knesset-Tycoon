@@ -7,8 +7,14 @@ from . import waehler as W, modell as MM, finanzen as FI, spieler as SP
 PREIS = {500: 25000.0, 1000: 40000.0, 2000: 70000.0, 5000: 150000.0, 10000: 270000.0}   # 75 größere Umfragen
 
 def fehler(a, n): return 1.4 * math.sqrt(max(a * (1 - a), 1e-6) / n)
+# 306 (Eichrunde 1.2, Ziel 10) Landesweite Umfragen zur Wahlabsicht gewichten nach der letzten Wahl. Wer schon einmal Likud gewählt hat, ist im Anteil
+# bekannt, offen ist nur, wer seitdem wechselt. Der Fehler von einer Umfrage zur nächsten ist deshalb kleiner als bei einer reinen Stichprobe (S,
+# 0,5 statt 1,4 mal). Vorher schwankte eine Liste mit 30 Sitzen allein durch den Messfehler um 4 bis 5 Sitze, echte Reihen um 1 bis 2.
+# Der gemeinsame Fehler aller Institute bis zur Wahl bleibt, wie er war
+MESS_LAND = float(__import__("os").environ.get("KT_MESS_LAND", "0.5"))
+def fehler_land(a, n): return MESS_LAND * math.sqrt(max(a * (1 - a), 0.0) / n)
 
-def _mess(s, a, n): return min(1.0, max(0.0, a + s.zufall.gauss(0, fehler(a, n))))
+def _mess(s, a, n, f=None): return min(1.0, max(0.0, a + s.zufall.gauss(0, (f or fehler)(a, n))))
 
 def neu(s):
     s.topf = {}; s.eigene_umfragen = {}
@@ -67,7 +73,7 @@ def woche(s):
                 arch.append((s.datum, "Milieu " + m, _erg_milieu(s, mil[m], n)))
 
 def _erg_wahlabsicht(s, n):
-    return {x: _mess(s, a, n) for x, a in (getattr(s, "umfrage_gemessen", None) or s.umfrage_echt).items()}
+    return {x: _mess(s, a, n, fehler_land) for x, a in (getattr(s, "umfrage_gemessen", None) or s.umfrage_echt).items()}
 def _erg_milieu(s, wahr, n):
     wa, bet = wahr
     return dict(wahlabsicht={x: _mess(s, a, n) for x, a in wa.items()}, beteiligung=_mess(s, bet, n))
@@ -112,7 +118,7 @@ def bestellen(s, p, stufe, n, milieu=None, region=None, gesetz=None, aufstellung
     ort = f"Region {region} " if region else ""
     if stufe == "wahlabsicht":
         zusatz = {"einzeln": " Einzeln", "kommunal": " Kommunal"}.get(aufstellung, "")
-        if region is None and zusatz: e = (s.datum, "Wahlabsicht" + zusatz, {x: _mess(s, a, n) for x, a in _aufgestellt(s, None, aufstellung, None).items()})
+        if region is None and zusatz: e = (s.datum, "Wahlabsicht" + zusatz, {x: _mess(s, a, n, fehler_land) for x, a in _aufgestellt(s, None, aufstellung, None).items()})
         elif region is None: e = (s.datum, "Wahlabsicht", _erg_wahlabsicht(s, n))
         else:
             mil = _anteile_milieu(); R = W.M.D["regionen"][region]; sum_ = {}
@@ -139,7 +145,7 @@ def _mehr(s, m, n):
     def f(x): return x + s.zufall.gauss(0, 100 * fehler(0.5, n))
     L = MI.laune(s); ll = getattr(s, "ll", None) or {}
     return dict(laune={a: f(L[(m, a)]) for a in MI.ANT if (m, a) in L}, lebenslagen={k: max(0.0, min(100.0, f(ll[k]))) for k in LEBENSLAGEN if k in ll},
-                themen=[[t[0], TH.haltung_milieu(m, t[0])] for t in getattr(s, "themen", None) or [] if TH.gewicht_milieu(m, t[0]) >= 0.05 and TH.haltung_milieu(m, t[0])],   # 453 nur, was dem Milieu wichtig ist
+                themen=[[t[0], TH.haltung_milieu(m, t[0])] for t in sorted(getattr(s, "themen", None) or [], key=lambda t: -TH.gewicht_milieu(m, t[0]) * TH.lage_gewicht(s).get(t[0], 1.0)) if TH.gewicht_milieu(m, t[0]) >= 0.05 and TH.haltung_milieu(m, t[0])],   # 453 nur, was dem Milieu wichtig ist
                 internet=WK.INTERNET[m], fluegel=_fluegel(s, m, n))
 def _fluegel(s, m, n):
     """453 Anteile der Flügel eines Milieus mit Messfehler, Milieus ohne eigene Flügel haben keine."""

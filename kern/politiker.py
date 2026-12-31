@@ -211,6 +211,7 @@ def aemter(s, neu=False):
         mitgl = _V.MITGLIEDER.get(f, [_V.HAUPT[f]])
         ps = [p for p in aktive(s) if p["fraktion"] == f or p["partei"] in mitgl]   # 49 die Leute aller Parteien der Fraktion
         _sp = getattr(s, "sitze_parteien", None) or {}; teile = [q for q in mitgl if _sp.get(q)]; mehrere = len(teile) > 1
+        if not mitgl: continue   # 282 die Partei hat sich gerade aufgelöst (Absturz, wie in vakanz)
         ch = chef(s, mitgl[0])
         ress = sorted([r for r, h in halter.items() if h == f], key=lambda r: _V.RANG[f].index(r) if r in _V.RANG[f] else 99)
         rot_ = getattr(s, "rotation", None)
@@ -1690,6 +1691,20 @@ def luecke(s):
         out[(m, a)] = keiner * wb / tot * 120
     return out
 
+LUECKE_UNMUT = float(__import__("os").environ.get("KT_LUECKE_UNMUT", "1.0"))
+def luecke_unmut(s):
+    """303 (Eichrunde 1.2, Vorschlag) Im neuen Wahlmodell sperrt keine Partei mehr jemanden aus, die Lücke aus unvertretenen Wählern ist deshalb
+    immer fast 0, und es gab nie eine Protestpartei. Zur Lücke zählen jetzt auch Wähler, die mit ihrer Partei unzufrieden und nicht fest an
+    sie gebunden sind, Anteil der Partei mal Unzufriedenheit (höchstens 1) mal (1 minus Bindung), in Sitzen."""
+    Z = W.ZUSATZ; R = W.M.R
+    if not W._WN.AN or not LUECKE_UNMUT or Z is None or R is None or Z.shape[1] != len(W.PARTEIEN) or R["share_P"].shape[1] != len(W.PARTEIEN): return {}
+    D = W.M.D; g_l = W._WN.gewicht_land(); np = W.np; out = {}
+    gw = {(m, a): g_l[m] * D["anteile"][m].get(a, 0.0) * D["beteiligung"][m].get(a, 1.0) for m, a in W.GRUPPEN}; t = sum(gw.values()) or 1.0
+    for g, (m, a) in enumerate(W.GRUPPEN):
+        b = np.array([min(1.0, float(np.mean(W.fl_werte(m, p)[W._mm.ANT.index(a)]))) if (m, p) in W.PAARE else 0.0 for p in W.PARTEIEN])
+        out[(m, a)] = LUECKE_UNMUT * float((R["share_P"][g] * np.clip(-Z[g], 0.0, 1.0) * (1.0 - b)).sum()) * gw[(m, a)] / t * 120
+    return out
+
 NEIGUNG = {"Loyalist": 0.0, "Karrierist": 0.5, "Egoist": 2.0, "Überzeugter": 1.0, "Volkstribun": 1.5, "Strippenzieher": 0.5}
 AEMTERGEWICHT = {"Karrierist": 1.5, "Egoist": 1.5, "Strippenzieher": 1.5}
 # 255 (Berichtigung, Widerspruch zwischen Doc und Code). Das Ämtergewicht kommt aus der Tabelle Was die Typen tun (AMT_TYP, Karrierist 2,
@@ -1752,7 +1767,7 @@ def huerden_chance(p):
         ls_ = getattr(s, "listen", None) or W._START_LISTEN
         try: a = W.probeumfrage(p["pos"], mils, (p["name"], p["bek"], p["bel"], p["milieu"]), None, (), ls_, bonus_faktor=_bf) / 120.0
         except AssertionError: a = 0.0
-        mess = 1.4 * math.sqrt(max(a * (1 - a), 1e-6) / 1000)
+        mess = max(1e-6, __import__("kern.umfragen", fromlist=["x"]).fehler_land(a, 1000))   # 306
         a_m = max(0.0, a + s.zufall.gauss(0, mess))
         sd = math.hypot(100 * mess, 1.3)
         ch = 1 - 0.5 * (1 + math.erf((3.25 - 100 * a_m) / (sd * math.sqrt(2))))
@@ -1983,8 +1998,10 @@ def gruendung_luecke(s, rnd):
     if (PARTEI_GRENZE and getattr(s, "gruendungen", 0) >= 2) or zu_viele_parteien(): return   # 236, Grenze je Legislatur nur mit KT_AN=partei_grenze
     if listen_fest(s): return
     lu = {k: v for k, v in luecke(s).items() if k[1] in ("prag", "prinz", "kompr")}
+    for k, v in luecke_unmut(s).items():   # 303
+        if k in lu: lu[k] += v
     if not lu: return
-    m0, a0 = max(lu, key=lambda k: lu[k])
+    m0, a0 = max(lu, key=lambda k: sum(lu.get(g, 0.0) for g in nahe_gruppen(k)) if LUECKE_DOC else lu[k])
     nah = [m for m in W.M.D["spannen"] if m == m0 or (A.REL[m0].get(m, 0) >= 1 and _in_spanne(m0, _mitte(m)) and _in_spanne(m, _mitte(m0)))]
     sitze = sum(v for (m, a), v in lu.items() if m in nah)
     if LUECKE_DOC:   # 242 d, nahe Gruppen je Milieu und Anteil

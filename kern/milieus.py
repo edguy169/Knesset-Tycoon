@@ -267,21 +267,34 @@ def abloesbar(s):
     import math
     return 0.5 * (1 + math.erf((60.5 - sum(float(ps.get(p, 0.0)) for p in k)) / (ABLOESE_SD * math.sqrt(2))))
 FREMD_HAERTE = float(__import__("os").environ.get("KT_FREMD_HAERTE", "0.25"))
+EIGENE_ANTEIL = "eigene_anteil" not in (__import__("os").environ.get("KT_AUS") or "").split(",")   # 304, Messschalter
 def eigene_regiert(s, m):
+    """Wie sehr die eigenen Leute eines Milieus an der Macht sind, 0 bis 1. Voll, wenn eine Partei mit dem Milieu als Zielmilieu mitregiert.
+    304 (Eichrunde 1.2, Berichtigung zu 278) Sonst zählt, wie viele im Milieu die Regierungsparteien wählen, ab der Hälfte voll (S). Vorher galt
+    eine Regierung des Likud ohne Jüdisches Heim und Tkuma für die Nationalreligiösen als Regierung der anderen, obwohl ein Viertel von ihnen
+    ihn wählt, und sie wurden unter ihr sogar kompromissbereiter. Bei den arabischen Bürgern unter einer rechten Regierung bleibt es fast 0."""
     from .themen import _koal_parteien
-    return any(m in (A.ZIEL.get(p) or ()) for p in _koal_parteien(s))
+    k = _koal_parteien(s)
+    if any(m in (A.ZIEL.get(p) or ()) for p in k): return 1.0
+    if not EIGENE_ANTEIL: return 0.0
+    R = W.M.R
+    if R is None or R["share_P"].shape[1] != len(W.PARTEIEN): return 0.0
+    j = [W.PARTEIEN.index(p) for p in k if p in W.PARTEIEN]; an = W.M.D["anteile"][m]; gs = _gruppen_von(m)
+    t = sum(an.get(W.GRUPPEN[g][1], 0.0) for g in gs)
+    return min(1.0, 2.0 * sum(an.get(W.GRUPPEN[g][1], 0.0) * float(R["share_P"][g, j].sum()) for g in gs) / t) if t and j else 0.0
 def strategisch(s, m):
     """Teil des Milieus, der eine bedrohliche Regierung der anderen loswerden will und kann, Empörung mal Aussicht auf eine Ablösung."""
-    if eigene_regiert(s, m): return 0.0
-    return STRATEGISCH * min(1.0, max(0.0, (getattr(s, "empoerung", None) or {}).get(m, 0.0) / 100.0)) * abloesbar(s)
+    e = eigene_regiert(s, m)
+    if e >= 1.0: return 0.0
+    return (1.0 - e) * STRATEGISCH * min(1.0, max(0.0, (getattr(s, "empoerung", None) or {}).get(m, 0.0) / 100.0)) * abloesbar(s)
 def haerte(s, m):
     """278 (Pascal, 31. Dezember 2026) Radikaler macht einen nicht der Gegner, sondern die Enttäuschung über die eigenen Leute an der Macht. Regiert
     eine Partei des Milieus mit, verhärtet Ärger voll, sonst nur zu einem Viertel (S). Ist die Regierung der anderen verhasst und ablösbar,
     dreht es sich um, wer boykottiert oder jedes Bündnis ablehnt, hält sie im Amt. Gilt für jedes Milieu. Vorbild arabische Bürger, für
     eine arabische Partei in der Regierung waren 65 % (2021) und 77 % (2026), trotz Krieg und Ben Gvir, nach der Enttäuschung über Barak
     blieben sie 2001 zu Hause. Vorher stiegen die Kompromisslosen dort bis 2026 von 15 auf 38 bis 55 %."""
-    if eigene_regiert(s, m): return 1.0
-    return FREMD_HAERTE - (1.0 + FREMD_HAERTE) * strategisch(s, m)
+    e = eigene_regiert(s, m)
+    return e + (1.0 - e) * FREMD_HAERTE - (1.0 + FREMD_HAERTE) * strategisch(s, m)
 
 def woche(s):
     for r in s.reize:

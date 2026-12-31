@@ -133,6 +133,20 @@ def partei_thema(s):
                 _mok = {m for m in W.MIL if haltung_milieu(m, g) == hp and _MM.verhaeltnis(m, "prag", p, W.P.get("rel_anpassen", True)) >= 0}
                 _MM.THEMA_WAEHLER[p] = {(m, a): THEMA_ANTEIL * ANTF[a] for (m, a) in W.GRUPPEN if m in _mok}
 
+THEMEN_LAGE = "themen_lage" not in (_os.environ.get("KT_AUS") or "").split(",")   # 310, Messschalter
+def lage_gewicht(s):
+    """310 (Eichrunde 1.2, Ziel 11 und 106) Wie sehr jedes Gesetz gerade dran ist. Wichtigkeit seiner Achse im Quadrat (nach Anschlägen steigt die
+    Sicherheit), dazu bis zum Fünffachen, wenn es eine schlechte Kennzahl verbessert (S). Vorher wurde jedes Gesetz gleich oft Thema, nach
+    einem großen Anschlag stand die Kaufsteuer auf Autos oben."""
+    from . import land as LD
+    dr = LD.druck(s) if hasattr(s, "land") else {}; hilft = {}
+    for k, gs in LD.VERBESSERT.items():
+        for g, _ in gs: hilft[g] = max(hilft.get(g, 0.0), dr.get(k, 0.0))
+    return {g: max(W.P.get("imp_" + a, 1.0) for a in (A.G[g]["achsen"] or {"W": 0})) ** 2 * (1.0 + 4.0 * hilft.get(g, 0.0)) for g in A.G}
+def _ziehen(s, rnd):
+    if not THEMEN_LAGE: return rnd.choice(list(A.G))
+    w = {g: x for g, x in lage_gewicht(s).items() if not any(t[0] == g for t in s.themen)}; return rnd.choices(list(w), weights=list(w.values()))[0]
+
 def woche(s, rnd):
     partei_thema(s)
     # eingebrachte Gesetze auf einer Kernachse oder mit Kerninteresse sind Thema bis zur Abstimmung
@@ -147,13 +161,13 @@ def woche(s, rnd):
             if gd: setze_thema(s, gd[0], "Protest", 1)
     # Zufall wie im Original, wöchentlicher Tausch mit 1 zu 8, nur ungeschützte Themen
     while len(s.themen) < 3:
-        g = rnd.choice(list(A.G));
+        g = _ziehen(s, rnd)
         if not any(t[0] == g for t in s.themen): s.themen.append([g, "zufall", s.datum])
     if rnd.random() < 1 / 8:
         frei = [t for t in s.themen if t[2] <= s.datum]
         if frei:
             t = rnd.choice(frei); s.themen.remove(t)
-            g = rnd.choice(list(A.G)); s.themen.append([g, "zufall", s.datum])
+            g = _ziehen(s, rnd); s.themen.append([g, "zufall", s.datum])
     for t in s.themen:
         if t[1] != "zufall" and t[2] <= s.datum: t[1] = "zufall"
     drohung(s)
@@ -419,6 +433,7 @@ def verdruss_listen(s, alte_listen, neue_listen, letzte_wahl, regierung_parteien
         s.verdruss[m] = max(0.0, min(100.0, s.verdruss[m] + v))
 
 # ---- Beteiligung ----
+VERDRUSS_WEICH = "verdruss_hart" not in (_os.environ.get("KT_AUS") or "").split(",")   # 301, Messschalter
 def beteiligung(s):
     """Grundwert minus (Grundwert minus Untergrenze) mal Verdruss, danach Empörung: Abstand zur Obergrenze 95 mal Empörung durch 100."""
     for m in W.MIL:
@@ -436,7 +451,10 @@ def beteiligung(s):
             # Verdruss löscht die Empörung, ab 50 ganz (S). Geeicht an den arabischen Bürgern im April 2019. Neun Monate nach dem
             # Nationalstaatsgesetz (Empörung rund 35) und mit Verdruss rund 51 aus Bilanz und Zerfall der Liste wählten 49,2 %,
             # die Rechnung des Docs ohne Empörung gibt 52,4 %
-            emp_w = s.empoerung[m] / 100 * max(0.0, 1.0 - s.verdruss[m] / 50.0)
+            # 301 (Eichrunde 1.2, Ziel 7b) Das gilt für Empörung bis 50. Darüber verliert der Verdruss an Gewicht, bei voller Empörung hält er
+            # niemanden mehr zu Hause (Vorbild arabische Bürger 2026 mit Otzma in der Regierung, rund 80 %). April 2019 (Empörung 35) bleibt
+            e_ = min(1.0, s.empoerung[m] / 100)
+            emp_w = e_ * max(0.0, 1.0 - s.verdruss[m] / 50.0 * (min(1.0, 2.0 * (1.0 - e_)) if VERDRUSS_WEICH else 1.0))
             b += max(0.0, 0.95 - b) * emp_w
             # v337 (C) Boykott, die Hälfte des Boykottanteils mal Empörung wählt mit, verteilt auf die Gruppen des Milieus (Ü)
             boy = W.M.D["anteile"][m].get("boykott", 0.0)
