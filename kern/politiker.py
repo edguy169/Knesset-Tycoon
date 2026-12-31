@@ -1277,7 +1277,7 @@ def gesperrt_heute(p):
     if "sperre_gruenden" in _AUS: return False
     return bool(p.get("sperre_bis") and _HEUTE[0] and _HEUTE[0] < p["sperre_bis"])
 def kann_gruenden(p):
-    """Wie bei der Gründung durch Parteilose, Wert der eigenen Partei über dem besten Angebot und der jetzigen Partei (241)."""
+    """Wie bei der Gründung durch Parteilose, Wert der eigenen Partei über dem besten Angebot und der jetzigen Partei (239)."""
     if p.get("knesset_nein") and "knesset_nein" not in _AUS: return False   # 163 (BT)
     if gesperrt_heute(p): return False   # 330
     w = gruend_wert(p)
@@ -1883,7 +1883,7 @@ def anliegen_vertreten(s, p):
 
 def gruendungen(s, rnd):
     """Gründung durch Parteilose. Eine Personenpartei braucht keine Lücke, die Lücke ist die Person selbst (v324).
-    Abwägung nach dem Doc (241), Wert der eigenen Partei (gruend_wert) gegen das beste echte Angebot und die jetzige Partei (gegenwert)."""
+    Abwägung nach dem Doc (239), Wert der eigenen Partei (gruend_wert) gegen das beste echte Angebot und die jetzige Partei (gegenwert)."""
     t = s.termine.get("knesset")
     if not t or (t - s.datum).days > 365: return                     # letztes Jahr vor einer Wahl oder vorgezogene Neuwahl
     if getattr(s, "gruendung_termin", None) != t: s.gruendung_termin = t; s.gruendungen = 0
