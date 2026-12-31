@@ -382,7 +382,14 @@ def parteizentrale(b, p):
         g = s.gruppen_groll.get((f, m, a), 0.0)
         if not eigen: g = max(0, min(100, g + wuerfel(par, m, a, s.datum.year, s.datum.month).gauss(0, 12)))   # bei anderen Parteien geschätzt (Vorschlag, Fehler 12 Punkte)
         rows.setdefault(m, {})[a] = {"anteil": pro, "groll": groll_farbe(g)}
-    fl_ = [q["name"] for q in PO.aktive(s, par) if q.get("fluegel_anfuehrer")]
+    fl_ = []
+    for q in PO.aktive(s, par):   # 168 wer dazugehört, wie groß er ist und was er will
+        if not q.get("fluegel_anfuehrer"): continue
+        g_ = PO.gruppen(f); ges_ = sum(w for *_, w in g_) or 1; dr = [(m, a, w, s.gruppen_groll.get((f, m, a), 0.0)) for m, a, w in g_ if s.gruppen_groll.get((f, m, a), 0.0) >= 40]
+        ku = {"pragmatisch": "prag", "prinzipientreu": "prinz", "kompromisslos": "kompr"}; ms = {m for m, *_ in dr}
+        will = [[g, d_] for g, (mm, d_) in A.KI_MIL.items() if g in A.G and ms & set(mm) and A.haltung(par, g) != d_][:4]
+        fl_.append({"name": q["name"], "gruppen": [[m, {"prag": "§pragmatisch§", "prinz": "§prinzipientreu§", "kompr": "§kompromisslos§"}[a]] for m, a, *_ in dr], "anteil": round(100 * sum(x[2] for x in dr) / ges_), "groll": groll_farbe(max([x[3] for x in dr] or [0])), "will": will,
+                    "leute": [x["name"] for x in PO.aktive(s, par) if x is not q and (x["milieu"], ku.get(x["anteil"])) in {(m, a) for m, a, *_ in dr}][:5]})
     aus = {**partei_karte(b, par), "eigen": par == b.ich, "geschaetzt": not eigen, "chef_p": person_kurz(b, ch["name"]) if ch else None, "ziele": A.ZIEL.get(par) or [], "stufen": {a: STUFE[A.w(par, a)] for a in "WRSFN"},
            "gruppen": sorted(([m, sum(x["anteil"] for x in r.values()), {a: r.get(a) for a in ("prag", "prinz", "kompr")}] for m, r in rows.items() if sum(x["anteil"] for x in r.values())), key=lambda x: -x[1]),
            "fluegel": fl_, "wahl": [x for x in parteien_aktiv(s)], "gemeinsam": list(V.MITGLIEDER.get(f, [])) if len(V.MITGLIEDER.get(f, [])) > 1 else None, "fuehrt": V.HAUPT.get(f) == par, "thema": (getattr(s, "partei_thema", None) or {}).get(par), "vormonate": None, "fremd": None if par == b.ich else fremde_partei(b, par), "verhaeltnis": fremde_partei(b, par)["beziehungen"] if par == b.ich else None}

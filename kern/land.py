@@ -456,7 +456,7 @@ def sicherheit(s, rnd):
     zwischenfaelle(s, rnd)
     einsatz(s, rnd); einheit_pruefen(s)
 
-def _anlass(s, staerke, ziel, rakete=False, welle=False):
+def _anlass(s, staerke, ziel, rakete=False, welle=False, grund=None, tote=None):
     if staerke >= 20 and ziel == "Judäa und Samaria":
         from . import themen; themen.setze_thema(s, "Todesstrafe", "Anschlag", 4 * (1 if staerke < 50 else 2))
     # v338 (Lücke 258, Doc Sicherheitslage) jeder Zwischenfall setzt seine Stärke als Reiz, Raketen über die Abwehr. Die Regel
@@ -464,7 +464,7 @@ def _anlass(s, staerke, ziel, rakete=False, welle=False):
     if staerke > 0: lage_reiz(s, ziel, staerke, rakete=rakete, welle=welle)
     """Zwischenfall auf der Skala des Anlasses merken (Stärke 0 bis 100, letzte 4 Wochen) und die Stimmung auf Sicherheit
     Richtung harte Linie schieben (Strömungen und Ereignisse). Ärger gegen die Regierung gibt es nur über ihre Antwort (v325)."""
-    s.anlaesse.append([s.datum, ziel, staerke, welle])
+    s.anlaesse.append([s.datum, ziel, staerke, welle, {"art": "rakete" if rakete else "welle" if welle else "anschlag", "grund": grund, "tote": tote}])   # 153, 158 was geschah und ob es eine Vergeltung ist
     k = ("stimmung", ziel)
     if staerke >= 20 and not (s.sperre.get(k) and s.datum < s.sperre[k]):
         s.sperre[k] = s.datum + datetime.timedelta(weeks=4)
@@ -497,12 +497,13 @@ def _wichtig(s, a, w):
         from . import wichtigkeit; wichtigkeit.anlass(s, a, w)
     except AttributeError: pass
 
-def _anschlag_aerger(s, staerke, ort, rakete=False, welle=False):
+def _anschlag_aerger(s, staerke, ort, rakete=False, welle=False, grund=None):
+    tote = None
     if not rakete:   # 29 Tote nur für die Anzeige, mit eigenem Zufall, der Ablauf des Spiels bleibt gleich
         r = random.Random(f"{s.datum}|{ort}|{s.monatsbilanz.get('anschlaege', 0)}")
-        s.monatsbilanz["tote"] = s.monatsbilanz.get("tote", 0) + r.randint(0, max(1, round((staerke - 8) / 4)))
+        tote = r.randint(0, max(1, round((staerke - 8) / 4))); s.monatsbilanz["tote"] = s.monatsbilanz.get("tote", 0) + tote
     _wichtig(s, "S", 0.004 * staerke)   # v337 (Lücke 6) Anschlag oder Rakete, Stärke 100 hebt Sicherheit um 0,4 (S)
-    return _anlass(s, staerke, ort, rakete, welle)
+    return _anlass(s, staerke, ort, rakete, welle, grund, tote)
 
 def _alt_aerger(s, staerke, ort):
     """Ärger gegen die Regierung nach Stärke des Ereignisses, 2,5 bis 15 (Laune und Tempo).
@@ -830,7 +831,7 @@ def einsatz(s, rnd):
         if E["umfang"] != "Kontrolle" and E["ziel"] in ("Hamas", "Hisbollah", "Iran"):
             # v338 (Lücke 110) jede Woche ein Zwischenfall des Ziels mit der Stärke 0,6 mal aktuelle Bedrohung, als Rakete über die Abwehr
             st = 0.6 * bedrohung(s, E["ziel"]) * (0.5 if s.beziehung and beziehung(s, "USA") > 40 and E["ziel"] == "Iran" else 1.0)
-            if st > 5: s.monatsbilanz["raketen"] = s.monatsbilanz.get("raketen", 0) + 1; _anschlag_aerger(s, st, E["ziel"], rakete=True)
+            if st > 5: s.monatsbilanz["raketen"] = s.monatsbilanz.get("raketen", 0) + 1; _anschlag_aerger(s, st, E["ziel"], rakete=True, grund="einsatz")
         if E["umfang"] == "Kontrolle":
             if E["wochen"] % 52 == 0: s.melde(f"Kontrolle über {E['ziel']} dauert an, {E['tote']} Tote bisher")
             return   # Kontrolle endet nicht von selbst (Ü)
@@ -925,11 +926,11 @@ def verdeckt(s, z, ab, st, rnd):
             # v338 (Lücke 210) Vergeltung wie bei begrenzten Einsätzen, ein Zwischenfall mit 0,6 mal Bedrohung (Ü einmal, der
             # Kampf zwischen den Kriegen hat seine eigene Vergeltung in kzk)
             st_v = 0.6 * bedrohung(s, z)
-            if st_v > 5: s.monatsbilanz["raketen"] = s.monatsbilanz.get("raketen", 0) + 1; _anschlag_aerger(s, st_v, z, rakete=True)
+            if st_v > 5: s.monatsbilanz["raketen"] = s.monatsbilanz.get("raketen", 0) + 1; _anschlag_aerger(s, st_v, z, rakete=True, grund="verdeckt")
         if z in ("Hisbollah", "Hamas", "Judäa und Samaria") and rnd.random() < 0.05: anschlag_von_aussen(s, rnd)   # v338 (Lücke 49)
     elif ab == 80:
         # v338 (Lücke 210) fliegt er auf, zählt er wie ein begrenzter Einsatz, Bewertung der Wähler und rote Linien
-        s.melde(f"Verdeckter Einsatz gegen {z} fliegt auf"); _anschlag_aerger(s, 10, z)
+        s.melde(f"Verdeckter Einsatz gegen {z} fliegt auf"); _anschlag_aerger(s, 10, z, grund="verdeckt")
         bewerten(s, anlass(s, z), "begrenzt")
         from . import rotelinien as _RL; _RL.einmal_begrenzt(s, z)
     # (Ü) beim Kampf zwischen den Kriegen bleibt ein Fehlschlag ohne Folgen, er ist ein Dauerbefehl aus vielen kleinen Schlägen
@@ -1627,7 +1628,7 @@ def kzk_kosten(s, rnd):
     if not kzk(s): return   # v338 (Lücke 124) wöchentlich ein Viertel
     s.land["kzk_kosten"] = s.land.get("kzk_kosten", 0.0) + 0.5 / 52          # 0,5 Mrd. im Jahr (S)
     reiz_bedrohung(s, "Hisbollah", 0.25, rot=True); s.beziehung["Russland"]["reize"].append([-0.25])
-    if rnd.random() < 1 - 0.95 ** 0.25: _anschlag_aerger(s, 10, "Hisbollah"); s.melde("Vergeltung für den Kampf zwischen den Kriegen")
+    if rnd.random() < 1 - 0.95 ** 0.25: _anschlag_aerger(s, 10, "Hisbollah", grund="kzk"); s.melde("Vergeltung für den Kampf zwischen den Kriegen")
 
 
 # ---- Nachtrag 4, B3 e (KT_AN=kleine_ministerien). Verteilung der Kulturförderung, Stufen 1 (ganz Peripherie) bis 5 (ganz Zentrum),

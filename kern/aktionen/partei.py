@@ -84,7 +84,9 @@ def _vizeamt(s, fr, a, par):
 def _gesetzinfo(s, fr, a, par): pass
 
 @folge_von("vizeinfo")
-def _vizeinfo(s, fr, a, par): pass
+def _vizeinfo(s, fr, a, par):
+    if a == "verlassen":
+        from .. import kommunal as KOM; KOM.rat_verlassen(s, fr["daten"]["ort"], fr["partei"])   # 174
 
 @folge_von("grossspende")
 def _spende(s, fr, a, par):

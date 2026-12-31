@@ -873,9 +873,19 @@ def _rat_bilden(s, r, sitze, fraktionen, kopf, rnd):
         mp = next((x for x in partei_v.split("+") if SP.ist(x)), None)
         if mp:   # 86 der Spieler wählt selbst, ohne Antwort bleibt der Vorschlag
             wer = [q] + sorted((p_ for p_ in _PO.aktive(s, mp) if p_ is not q and p_.get("heimat") == r and not p_.get("amt") and not p_.get("chef")), key=_PO.pw, reverse=True)[:8]
-            SP.frage_spaeter(s, mp, "vizeamt", "Stadtrat", {"ort": r, "amt": q["amt"], "kandidaten": [p_["name"] for p_ in wer]}, [p_["name"] for p_ in wer], standard=q["name"], wochen=2, schluessel=f"vize_{r}")
+            SP.frage_spaeter(s, mp, "vizeamt", "Stadtrat", {"ort": r, "amt": q["amt"], "kopf": kopf, "kandidaten": [p_["name"] for p_ in wer], "info": _info(wer)}, [p_["name"] for p_ in wer], standard=q["name"], wochen=2, schluessel=f"vize_{r}")
     s.melde(f"Rat {r}: keine Mehrheit, {fuehrt_} führt" if fuehrt_ else f"Rat {r}: " + ("+".join(c) + (f", Vize {h}" if h else "") if c else "keine Koalition"))
 
+def _info(leute):
+    """173 zu jeder Person, die zur Wahl steht, die wichtigsten Werte"""
+    return {q["name"]: [round(q["bek"]), round(q["bel"])] for q in leute}
+def rat_verlassen(s, r, p):
+    """174 Eine Partei verlässt die Koalition im Rat, etwa nach einer gebrochenen Zusage."""
+    c = s.ratskoalition.get(r) or ()
+    neu = tuple(x for x in c if p not in x.split("+")); rat = s.raete.get(r) or {}
+    if not c or len(neu) == len(c) or p in c[0].split("+"): return False
+    s.ratskoalition[r] = neu; n = sum(rat.get(x, sum(rat.get(y, 0) for y in x.split("+"))) for x in neu)
+    s.melde(f"{p} verlässt die Ratskoalition in {r}" + ("" if n * 2 > sum(rat.values()) else ", ohne Mehrheit")); return True
 def _vize_bruch(s, r, kopf, p):
     """484 Zugesagt war der Vizeposten, bekommen hat ihn jemand anderes. +60 Groll wie bei jeder gebrochenen Zusage, er zählt nur vor Ort."""
     from . import politiker as _PO
@@ -884,12 +894,13 @@ def _vize_bruch(s, r, kopf, p):
         w_ = 60 * _PO.UEBERG[q["typ"]] * _PO.ANTF[q["anteil"]]; _PO.groll_person(q, bm["name"], w_)
         q.setdefault("groll_kommunal", {})[bm["name"]] = min(100.0, q.get("groll_kommunal", {}).get(bm["name"], 0.0) + w_)
     s.melde(f"{kopf} bricht die Zusage an {p}, den Vizeposten in {r} abzugeben")
+    if not SP.ist(p) and bm and q and q.get("groll_kommunal", {}).get(bm["name"], 0.0) >= 80: rat_verlassen(s, r, p)   # 174 dieselbe Möglichkeit wie der Spieler, ab der Grenze, ab der sich auch ein Flügel abspaltet
     _vize_fenster(s, r, kopf, p, True)
 
 def _vize_fenster(s, r, geber, p, bruch):
     """24 Zusage und Bruch um den Vizeposten bekommen ein eigenes Fenster."""
     for x in (geber, p):
-        if SP.ist(x): SP.frage_spaeter(s, x, "vizeinfo", "Stadtrat", {"ort": r, "geber": geber, "partner": p, "bruch": bruch}, ["ok"], standard="ok", wochen=4, schluessel=f"vi {r} {int(bruch)}")
+        if SP.ist(x): SP.frage_spaeter(s, x, "vizeinfo", "Stadtrat", {"ort": r, "geber": geber, "partner": p, "bruch": bruch, "buergermeister": (s.buergermeister.get(r) or {}).get("name")}, ["ok"] + (["verlassen"] if bruch and x == p else []), standard="ok", wochen=4, schluessel=f"vi {r} {int(bruch)}")
 
 PERSON = 2.0      # (S) Bürgermeisterwahl doppelt so personenlastig wie die Knessetwahl
 AMTSBONUS = 0.5   # (S) Nutzen des Amtsinhabers
@@ -1055,7 +1066,7 @@ def verwaist(s, rnd):
         for p in SP.alle():
             if p not in W.PARTEIEN: continue
             leute = sorted((x for x in kandidaten(s, p, r)), key=lambda x: -_PO.pw(x)); andere = [x for x, n in sorted((s.raete.get(r) or {}).items(), key=lambda y: -y[1]) if n and x != p]
-            SP.frage_spaeter(s, p, "bm_nachwahl", "Kommunalwahl", {"stadt": r, "tag": tag, "leute": [x["name"] for x in leute], "andere": andere},
+            SP.frage_spaeter(s, p, "bm_nachwahl", "Kommunalwahl", {"stadt": r, "tag": tag, "leute": [x["name"] for x in leute], "info": _info(leute), "andere": andere},
                              [x["name"] for x in leute] + [NAMENLOS, "nicht"] + ["stuetzen:" + x for x in andere], standard=leute[0]["name"] if leute else NAMENLOS, wochen=4, schluessel=f"nachwahl_{r}")
     ende = s.datum + datetime.timedelta(days=6)
     for r, tag in list(nw.items()):

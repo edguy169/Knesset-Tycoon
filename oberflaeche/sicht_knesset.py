@@ -299,11 +299,13 @@ def verteidigung(b, p):
         an_ = (getattr(s, "antworten", None) or {}).get(ziel_)
         if E and E["ziel"] == ziel_: was = "§Einsatz läuft§"
         elif an_ and (s.datum - an_[0]).days <= 56: was = "§Zurückhaltung§" if an_[1] == "Zurückhaltung" else "§Einsatz beendet§"
-        else: was = "§zu klein§"
+        elif any((s.datum - x[0]).days <= 14 for x in w_): was = "§noch offen§"   # 158 entschieden wird je Woche nur einmal
+        else: was = "§keine Antwort, zu klein§"
         wellen.append([ziel_, iso(max(x[0] for x in w_)), was])
     return {"wellen": wellen, "entscheidet": ent, "dauerbefehl": bool((getattr(s, "dauerbefehle", None) or {}).get(b.ich)) if b.ich and b.halter.get("Verteidigung") == b.f and not b.uebergang else None, "minister": minister(b, "Verteidigung"), "ressorts": RESSORTS, "bedrohungen": [[e, bedrohung(LD.bedrohung(s, e))] for e in ("Iran", "Hisbollah", "Hamas", "Judäa und Samaria")], "usa": bool(mild), "verdeckt": s.land["aufklaerung"] > 60, "syrien": s.status.get("syrien"),
             "einsatz": {"ziel": E["ziel"], "umfang": E["umfang"], "wochen": E.get("wochen", 0), "bedrohung": c("gruen", "sinkt") if E.get("zerstoert", 0) > 1 else c("gelb", "bleibt gleich"), "aegypten": beziehung(LD.beziehung(s, "Ägypten und Jordanien"))} if E else None,
-            "anlass": {"ort": al[-1][1], "datum": iso(al[-1][0]), "schwere": stufen(al[-1][2], (25.001, G_, "leicht"), (45.001, O_, "mittel"), (None, R_, "schwer"))} if al else None,
+            "geheim": [[iso(d_), t_.rsplit(" gegen ", 1)[-1].replace(" fliegt auf", "").replace("das Atomprogramm des Irans", "Iran"), "fliegt auf" in t_] for d_, t_ in [(x[0], x[1]) for x in s.chronik[-900:]] if t_.startswith("Verdeckter Einsatz gegen") and (s.datum - (d_ if hasattr(d_, "year") else datetime.date.fromisoformat(str(d_)[:10]))).days <= 120],
+            "anlass": {**(al[-1][4] if len(al[-1]) > 4 else {}), "offen": (s.datum - al[-1][0]).days <= 28 and not E, "ort": al[-1][1], "datum": iso(al[-1][0]), "schwere": stufen(al[-1][2], (25.001, G_, "leicht"), (45.001, O_, "mittel"), (None, R_, "schwer"))} if al else None,
             "zeilen": [{"gesetz": g, "stand": B.stand(s, g, b.spr), "optionen": B.optionen(g, b.spr)} for g in A.G if A.G[g]["ressort"] == "Verteidigung"], "armee": stufen(-s.armee, (-65, L_, "gut"), (-50, G_, "mittel"), (None, R_, "schlecht"))}
 
 def stimmen_aufloesung(b):

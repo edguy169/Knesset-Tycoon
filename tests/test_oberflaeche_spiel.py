@@ -46,6 +46,7 @@ def spiele(wochen=60, parteien=("Likud",), startwert=1, wahl=3, bilder=None, spr
             if k.evaluate("x => !x.closest('.warten')"):   # ein Meldefenster liegt über der Seite, wie ein Spieler erst schließen
                 pg.wait_for_timeout(700)
                 for v in pg.query_selector_all(".warten.pfenster:not(.fragefenster) [data-schluss]"): v.click()
+                if pg.query_selector(".fragefenster"): return   # die Frage geht vor, der Lauf beantwortet sie in der nächsten Runde
             pg.evaluate("delete document.body.dataset.fertig"); welcher = k.evaluate("x => x.outerHTML.slice(0, 200) + ' in ' + (document.querySelector('main h1, h1') || {}).innerText"); k.click()
             try: pg.wait_for_function("document.body.dataset.fertig || document.querySelector('.meldefeld.rot') || document.querySelector('.warten [data-j], .fragefenster')", timeout=60000)
             except Exception: merk("Knopf", "keine Reaktion " + welcher + " | Fenster " + pg.evaluate("[...document.querySelectorAll('.warten')].map(x => x.className + ' ' + x.innerText.slice(0, 160)).join(' || ')")); pg.evaluate("document.body.dataset.fertig = 1"); return
@@ -86,7 +87,7 @@ def spiele(wochen=60, parteien=("Likud",), startwert=1, wahl=3, bilder=None, spr
             merk("Frage " + f["art"], "nach 8 Versuchen keine gültige Antwort"); return False
         letzte = b._p.s.datum
         while w < wochen and steht < 250:
-            fenster(); fs = b.fragen()
+            fenster(); schau("vor der Woche"); fs = b.fragen()
             if fs and (str(fs[0]["id"]).startswith("j") or fs[0].get("pflicht") or rnd.random() < .8):
                 antworte(fs[0]); steht += 1
             else:
@@ -95,6 +96,7 @@ def spiele(wochen=60, parteien=("Likud",), startwert=1, wahl=3, bilder=None, spr
                     if ks and not (n in ("Kabinett", "Neuwahl") and rnd.random() < .8):
                         k = rnd.choice(ks); a = k.get_attribute("data-akt"); drueck(k); rot = pg.query_selector(".meldefeld.rot"); akt["Knopf " + a + (", " + rot.inner_text() if rot else "")] += 1; pg.evaluate("document.querySelectorAll('.meldefeld').forEach(x => x.remove())"); schau("nach " + a)
                     if any(str(f["id"]).startswith("j") for f in b.fragen()): continue
+                if pg.query_selector(".fragefenster"): continue   # erst die Frage beantworten, sie liegt über der Seite
                 k = pg.query_selector("[data-woche]")
                 if not k: zeige("Main"); k = pg.query_selector("[data-woche]")
                 drueck(k); schau("nach Woche"); steht += 1
