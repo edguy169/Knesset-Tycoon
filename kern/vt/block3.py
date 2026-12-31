@@ -316,6 +316,24 @@ SPUR_GY = []; _GY = ("Partei Gantz", "Yesh Atid")
 def _gy(L, M=()): return any(x in _GY for x in L) and (not M or any(x in _GY for x in M)) and any(x in _GY for x in tuple(L) + tuple(M)) and (set(_GY) <= set(tuple(L) + tuple(M)) or not M)
 def _rd(x): return round(float(x), 1)
 def _dbg(p, L): return (_DBG_LISTE and p in _DBG_LISTE) or (_SPUR_YA and p == "Yesh Atid" and sorted(L) == ["Partei Gantz", "Yesh Atid"])
+# 272 (Pascal, 31. Dezember 2026) Die Parteien im eigenen Milieu sind die naheliegendsten Verbündeten und zugleich die ersten Konkurrenten. Nähe
+# schreckt nicht ab, aber auf einer Liste kämpft jede um denselben Kuchen. Gibt es Erfolg und viel zu verteilen, sind alle zufrieden, sonst
+# reibt es. Vorher gab Ähnlichkeit nur Pluspunkte. Abzug nach dem Teil der Wähler, die beide haben (bis in Anteil und Flügel), mal der
+# Reibung. Neue oder stabile Liste 0,5, je 10 % weniger Sitze als bei der letzten Wahl 0,2 mehr (höchstens 1,5), bei Zuwachs weniger, wer
+# regiert, 0,5 weniger (S). Nur soweit die Partei allein sicher über die Hürde kommt. Bei Fusion und Anschluss zählt es nicht, dort
+# spricht Nähe dafür
+RIVALE = float(_os.environ.get("KT_RIVALE", "40")); UEBERLAPP = {}; LETZTE = {}; REGIERT = set(); STRESS = {}   # gesetzt vom Ereignis Listen
+def reibung(p, q):
+    f = 0.5
+    alt = next((A_ for A_ in ALT_LISTEN if p in A_ and q in A_), None); vor = sum(LETZTE.get(x, 0.0) for x in alt) if alt else 0.0
+    if vor > 0: f = max(0.0, min(1.5, 0.5 - 2.0 * (1.2 * sum(V.get(x, 0.0) for x in alt) - vor) / vor))
+    return max(0.0, f - (0.5 if p in REGIERT else 0.0))
+def rivale(p, L):
+    if KOMMUNAL is not None or INH_FAKTOR != 1.0: return 0.0
+    andere = [q for q in L if q != p]; t = sum(V[q] for q in andere)
+    if not t: return 0.0
+    # 274 dazu der Stress aus Abstimmungen, bei denen man sich nicht einig war (0 bis 1), ob man dieselben Wähler hat oder nicht
+    return RIVALE * (1 - pfall(V[p], p)) * sum(V[q] / t * (UEBERLAPP.get((p, q), 0.0) * reibung(p, q) + STRESS.get((p, q), 0.0)) for q in andere)
 def summe(p, L, fraktion, listen_rest, spitze=None, voll=False):
     global NUR_KOSTEN
     if voll:
@@ -418,6 +436,7 @@ def summe(p, L, fraktion, listen_rest, spitze=None, voll=False):
     b = sum(V[q] / tot * BW[(p, q)] for q in andere)
     s += (0.0 if NUR_KOSTEN else b / 10) if b >= 0 else b / 5
     s -= sum(groll(p, q) for q in andere) / 4
+    s -= rivale(p, L)
     s += (0 if NUR_KOSTEN else 10) if all(LAGER[(p, q)] for q in andere) else -10
     if _dbg(p, L): _DBG_T.append(('beziehung_groll_lager', round(float(s), 1)))
     # Groll der eigenen Gruppen

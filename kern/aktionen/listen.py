@@ -170,7 +170,7 @@ class Mensch:
                 if a == "ablehnen": return "abgelehnt", 0.0
                 werte.append(1e5); continue
             v = B.summe(x, neu, fr, None) + plus[x] + hv(p, x); werte.append(v)
-            warum = "ohne_fraktion" if B.rand(neu, fr) else "inhalt" if not B.inhalt_ok(x, M, L) else "wert" if v < -15 else "kein_gewinn" if not B._au(x, neu, L, M) else None
+            warum = "ohne_fraktion" if B.rand(neu, fr) else "inhalt" if not B.inhalt_ok(x, M, L) else ("rivale" if v + B.rivale(x, neu) >= -15 else "wert") if v < -15 else "kein_gewinn" if not B._au(x, neu, L, M) else None
             if warum: self.warum = [x, warum]; return "abgelehnt", 0.0
             if v < _ja_grenze(x): knapp = True; self.warum = [x, "wert"]
         if knapp: return "verlangt_mehr", 0.0

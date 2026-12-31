@@ -167,6 +167,21 @@ def einstellen(s, V):
     if B._LAGER_POL: B.LAGER.update({(p, q): B.pol_gleich(p, q) for p in B.P for q in B.P})
     else: B.LAGER.update({(p, q): B.lagerwert(p, q) >= 0 for p in B.P for q in B.P})
     B.BUND.clear(); B.BUND.update({p: {q for q in B.P if q != p and _FPg.get(q) == _FPg.get(p)} for p in B.P if _FPg.get(p)}); B.ALLEIN.clear()   # 505, 507
+    h_ = getattr(s, "sitze_hist", None) or []; B.LETZTE.clear(); B.LETZTE.update(h_[-1] if h_ else {})
+    from . import themen as _THr
+    B.REGIERT.clear(); B.REGIERT.update(_THr._koal_parteien(s))
+    B.STRESS.clear(); fz_ = getattr(s, "frak_zufrieden", None) or {}   # 274, je Paar der schlechtere Wert der beiden in ihrer gemeinsamen Fraktion
+    for f_, ps_ in _V.MITGLIEDER.items():
+        for a_ in ps_:
+            for b_ in ps_:
+                if a_ != b_: B.STRESS[(a_, b_)] = max(0.0, 60.0 - min(fz_.get((f_, a_), 60.0) if a_ != _V.HAUPT.get(f_) else 60.0, fz_.get((f_, b_), 60.0) if b_ != _V.HAUPT.get(f_) else 60.0)) / 60.0
+    B.UEBERLAPP.clear(); x_ = W.M.R.get("share_PF") if isinstance(getattr(W.M, "R", None), dict) else None   # 272
+    if x_ is not None and W._WN.AN and x_.shape[2] == len(W.PARTEIEN):
+        import numpy as np
+        g_ = W._WN.gewicht_land(); z_ = W._WN._zellgewicht()[0] * np.array([g_[m] for m, a in W.GRUPPEN])[:, None]; v_ = {}
+        for p in B.P:
+            if p in W.PARTEIEN: y = z_ * x_[:, :, W.PARTEIEN.index(p)]; v_[p] = y / y.sum() if y.sum() > 0 else y
+        B.UEBERLAPP.update({(p, q): float(np.minimum(v_[p], v_[q]).sum()) for p in v_ for q in v_ if p != q})
     B.CAND[:] = sorted(B.P, key=lambda x: -V[x])[:2]; B._BC.clear(); B._PT.clear()
     try:   # Vorschlag FAM 3, führender Herausforderer, der Kandidat, dessen Partei nicht den Ministerpräsidenten stellt
         from . import regierung as _RGh; _kp = (s.regierung.get("koalition") or [None])[0]; _pm = _RGh._V.HAUPT.get(_kp) if _kp else None

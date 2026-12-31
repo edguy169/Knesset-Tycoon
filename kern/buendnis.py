@@ -83,6 +83,7 @@ def zu_fern(p, q, art, klein=None):
 
 EIGEN_TYP = {"Egoist": 1.5, "Volkstribun": 1.5, "Überzeugter": 1.5, "Karrierist": 0.5}   # übrige Typen 1,0 (S)
 WAHLKAMPF_KOSTEN = 15   # Kosten, allein klar unter der Hürde anzutreten, in Punkten der Summe (S), doppelt, wenn die Kasse im Minus ist
+CHEFSACHE = float(os.environ.get("KT_CHEFSACHE", "25"))
 def eigenstaendigkeit(s, p):
     """Wert der Eigenständigkeit (von Pascal entschieden, 5. Dezember 2026). Wer sich anschließt, fusioniert oder auflöst, gibt Name,
     Bindung der Wähler, Mitglieder und spätere Chancen auf. 10 plus 40 mal die stärkste Bindung eines Milieus an die Partei, mal dem
@@ -93,7 +94,10 @@ def eigenstaendigkeit(s, p):
     ch = PO.chef(s, p)
     if A.TYP.get(p) == "Personen": b = 0.0   # 209 bei einer Personenpartei zählt, was der Chef davon hat, die Partei ist Verhandlungsmasse
     # 222 (Pascal) jede Wahl ohne eigene Kandidatur halbiert den Wert, eine eigene Kandidatur stellt ihn wieder her
-    return (10 + 40 * b + beste_wahl(s, p)) * (EIGEN_TYP.get(ch["typ"], 1.0) if ch else 1.0) * 0.5 ** (getattr(s, "ohne_antritt", None) or {}).get(p, 0)
+    # 273 (Pascal, 31. Dezember 2026, wer Geltung braucht und durch den Anschluss nicht viel gewinnt, bleibt lieber Chef seiner eigenen Truppe) Mit den
+    # Wahlen auf fremden Listen verblasst nur die Marke. Selbst Chef zu sein zählt weiter voll, 10, beim Egoisten und Volkstribun 25 (S)
+    tf = EIGEN_TYP.get(ch["typ"], 1.0) if ch else 1.0; chefsache = CHEFSACHE if ch and ch["typ"] in ("Egoist", "Volkstribun") else 10.0
+    return tf * (chefsache + (40 * b + beste_wahl(s, p)) * 0.5 ** (getattr(s, "ohne_antritt", None) or {}).get(p, 0))
 
 EIGEN_BESTE = "eigen_beste" not in (os.environ.get("KT_AUS") or "").split(",")
 def beste_wahl(s, p):
@@ -115,6 +119,18 @@ def _liste_wert(q, p):
         L = (q, p) if B.V[q] >= B.V[p] else (p, q)
         return B.summe(q, L, True, None)
     finally: sys.argv = alt
+
+def statt_liste(s, p, q):
+    """273 (Pascal, 31. Dezember 2026) Solange eine gemeinsame Liste mit Fraktion auch geht, behält jeder seine Extrawurst. Ein Anschluss oder eine
+    Fusion muss dann mehr bringen als diese Liste. Sie geht, wenn beide schon zusammen auf einer stehen oder beide sie wollen. Eine große
+    Partei, die keine Liste braucht (der Likud mit Kulanu), bietet sie auch nicht an, dann bleibt nur der Anschluss."""
+    zus = any(p in ps and q in ps for ps in (getattr(s, "listen", None) or {}).values())
+    alt = sys.argv; sys.argv = ["block3.py", "1"] + LI.REGELN
+    try: will = zus or (B.ausloeser(p, [q]) is not None and B.ausloeser(q, [p]) is not None)
+    finally: sys.argv = alt
+    if not will: return 0.0
+    x, y = _liste_wert(p, q), _liste_wert(q, p)
+    return max(0.0, x) if zus or (x >= 0 and y >= 0) else 0.0
 
 # FAT (Folgeauftrag zu v40, Punkt 4 c, erster Weg, von Pascal entschieden am 15. Dezember 2026, Standard, 320). Bedeutungsverlust wie der Auslöser
 # Hürde beim Ereignis Listen erst ab 20 % Chance zu scheitern. Befund 115 meinte mit 10 % etwa 4,3 % Umfrage (damals SD 0,8), mit der
@@ -203,6 +219,7 @@ def pruefen(s):
                     for _k in [k_ for k_ in B._BC if k_ not in _bk]: del B._BC[_k]   # Chancen aus der Näherung nicht behalten
                 if _VORPRUEF and not _DBG_B and a_ap < -15 - VORPRUEF_MARGE: continue
             a = _wert(p, q, art) + hv - ea
+            if a >= -15: a -= statt_liste(s, p, q)
             if _DBG_B: print("DBG-BUEND", s.datum, p, q, art, round(a_ap, 2), round(a, 2), flush=True)
             if a < -15: continue   # unter −15 gibt es weder Ja noch Gegenangebot, die Summe der anderen Seite ändert daran nichts
             if SP.ist(q):   # das Angebot geht an den Spieler
@@ -210,7 +227,7 @@ def pruefen(s):
                     SP.frage_spaeter(s, q, "buendnis", "Verhandlung", {"partei": p, "form": art, "name_bleibt": q if gr(q) >= gr(p) else p}, ["annehmen", "ablehnen"], standard="ablehnen",
                                      wochen=4, schluessel=p, intern={"partei": p, "form": art})
                 continue
-            b = _wert(q, p, art) + hv - eb
+            b = _wert(q, p, art) + hv - eb - (statt_liste(s, q, p) if art == "fusion" else 0.0)
             if _DBG_A:   # nur Ausgabe (Folgeauftrag zu v38, Punkt 2 b), ändert keinen Weg
                 print("DBG-ANSCHL", s.datum, p, q, art, "a", round(a, 2), "b", round(b, 2), "eigen", round(ea, 1), round(eb, 1), "verdeckt", round(hv, 1),
                       "pfall", round(B.pfall(V[p], p), 3), "V", round(V[p], 2), round(V.get(q, 0), 2), "lagerwert", round(float(B.lagerwert(p, q)), 3),

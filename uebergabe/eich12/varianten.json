@@ -20,5 +20,8 @@
  "neu_8": {"laeufe": 40, "wahl": {"neu": 8}, "text": "Neuheitsbonus neuer Parteien schwächer (Standard 15)"},
  "neu_25": {"laeufe": 40, "wahl": {"neu": 25}, "text": "Neuheitsbonus neuer Parteien stärker (Standard 15)"},
  "fremde_koepfe_0.3": {"laeufe": 40, "wahl": {"fremde_koepfe": 0.3}, "text": "Köpfe anderer Parteien zählen bei fest gebundenen Zufriedenen mehr (Standard 0,6)"},
- "fremde_koepfe_0.9": {"laeufe": 40, "wahl": {"fremde_koepfe": 0.9}, "text": "Köpfe anderer Parteien zählen bei fest gebundenen Zufriedenen kaum"}
+ "fremde_koepfe_0.9": {"laeufe": 40, "wahl": {"fremde_koepfe": 0.9}, "text": "Köpfe anderer Parteien zählen bei fest gebundenen Zufriedenen kaum"},
+ "rivale_aus": {"laeufe": 40, "umwelt": {"KT_RIVALE": "0"}, "text": "Gleiche Wähler kosten bei einer gemeinsamen Liste nichts (wie vor 272, Standard 40)"},
+ "rivale_80": {"laeufe": 40, "umwelt": {"KT_RIVALE": "80"}, "text": "Gleiche Wähler kosten bei einer gemeinsamen Liste doppelt so viel"},
+ "stress_6": {"laeufe": 40, "umwelt": {"KT_STRESS": "6"}, "text": "Uneinige Abstimmungen in einer Fraktion kosten doppelt so viel Stimmung (Standard 3)"}
 }

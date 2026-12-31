@@ -199,7 +199,7 @@ def test_listenname():
     from kern.aktionen import listen as AL
     g = {"name": "Neue Mitte", "typ": "Programm", "position": {"S": 10, "N": 20, "R": -50, "W": 20, "F": -20}, "ziele": ["Säkulares Zentrum"], "chef": {"name": "Dana Test", "milieu": "Säkulares Zentrum", "anteil": "pragmatisch", "typ": "Karrierist", "heimat": "Haifa", "alter": 46, "bekanntheit": 45}}
     def neu(ziel, k=3):
-        _S.clear(); p = api.Partie.neu(k, [{"gruendung": g}]); f = p.fragen()[0]; x = next(x for x in f["daten"]["moeglich"] if set(ziel) == set(x["liste"])); fo = next((fo for fo, w in x["will"].items() if w), None)
+        _S.clear(); p = api.Partie.neu(k, [{"gruendung": g}]); f = p.fragen()[0]; x = next((x for x in f["daten"]["moeglich"] if set(ziel) == set(x["liste"])), {"will": {}}); fo = next((fo for fo, w in x["will"].items() if w), None)   # Kulanu steht seit 261 inhaltlich zu weit weg und wird gar nicht angeboten
         if fo is None: return None, None
         assert p.antworten(f["id"], "antreten", ziel="+".join(x["liste"]), form=fo)["ok"]; return p, [q for q in p.fragen() if q["art"] == "listenname"]
     p, q = neu(["Awoda", "Hatnua"])

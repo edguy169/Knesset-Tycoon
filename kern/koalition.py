@@ -24,6 +24,7 @@ def _mit_regeln(fn):
     return w
 
 
+STRESS = float(__import__("os").environ.get("KT_STRESS", "3")); STRESS_BIS = 40.0   # 274
 def stufe(z, typ):
     if z >= 50: return 1
     if z >= 30: return 2
@@ -544,6 +545,16 @@ def abstimmen(s):
     # v338 (Abweichung 29, Doc Trennung mit Fraktion) Zufriedenheit mit der Fraktion, sie sinkt, wenn die Partei in der Fraktion
     # überstimmt wird oder ein Partner ein Kerninteresse ihrer Milieus verletzt, die eigene Basis zählt doppelt (Ü Wert mal 2)
     fz = s.__dict__.setdefault("frak_zufrieden", {})
+    # 274 (Pascal, 31. Dezember 2026, Stress in der Fraktion, wenn man sich nicht einig ist, wie man abstimmt) Will ein Partner das Gegenteil des
+    # Fraktionsführers, kostet jede Abstimmung beide Seiten etwas Stimmung, auch in der Opposition. Allein davon zerbricht nichts (bis 40, S)
+    schwer_ = {(q_, x_) for q_, x_, _w in s.__dict__.get("_frak_ueberstimmt", [])}
+    for q_, ps_ in _V.MITGLIEDER.items():
+        k_ = _V.HAUPT.get(q_)
+        if len(ps_) < 2 or not sz.get(q_) or k_ not in GZ.A.POS: continue
+        for x_ in ps_:
+            if x_ == k_ or x_ not in GZ.A.POS or (q_, x_) in schwer_ or GZ.stimmrichtung(x_, g, d) * GZ.stimmrichtung(k_, g, d) >= 0: continue
+            v_ = fz.get((q_, x_), 60.0)
+            if v_ > STRESS_BIS: fz[(q_, x_)] = max(STRESS_BIS, v_ - STRESS)
     for q_, x_, w_ in s.__dict__.pop("_frak_ueberstimmt", []):
         if durch: fz[(q_, x_)] = max(0.0, fz.get((q_, x_), 60.0) - 2 * w_)
     if g in GZ.A.GRUND61 and ja < 61: durch = False   # v338 Grundgesetze und Sperrklausel brauchen 61 Stimmen

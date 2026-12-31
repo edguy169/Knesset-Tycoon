@@ -50,7 +50,7 @@ def _rechnen(s, p, q, d):
     if BU.zu_fern(q, p, d["form"], d["klein"]): return None   # 224
     klein, gross = d["klein"], d["gross"]; k = (_ANT[0], p, q, d["form"], klein)
     if _GRUND_WERT.get("stand") != _ANT[0]: _GRUND_WERT.clear(); _GRUND_WERT["stand"] = _ANT[0]
-    if k not in _GRUND_WERT: _GRUND_WERT[k] = BU._wert(q, p, d["form"], klein=klein if d["form"] == "anschluss" else None)
+    if k not in _GRUND_WERT: _GRUND_WERT[k] = BU._wert(q, p, d["form"], klein=klein if d["form"] == "anschluss" else None) - (BU.statt_liste(s, q, p) if d["form"] == "fusion" or q == klein else 0.0)
     x = _GRUND_WERT[k]
     if x <= -900: return None
     ch = PO._chance_reg(s, gross); eig = BU.eigenstaendigkeit(s, q); ego = 3 if (B.CH.get(q) or {}).get("typ") == "Egoist" else 1
