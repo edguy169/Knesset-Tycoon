@@ -43,13 +43,13 @@ def _laden(name):
 def nein(p, name, grund, **par):
     e = p.pruefen(name, **par); assert not e["ok"] and e["grund"] == grund, (name, par, e)
     e = p.ausfuehren(name, **par); assert not e["ok"] and e["grund"] == grund, (name, par, e)
-def ja(p, name, **par):
+def ja(p, name, _wahl=None, **par):
     v = p.pruefen(name, **par); assert v["ok"], (name, par, v)
     e = p.ausfuehren(name, **par)
     import random
     r = random.Random(3)
     while e["grund"] == "antwort_noetig" or (p._vorgang and p.fragen()):   # etwa neue Minister
-        f = p.fragen()[0]; a, x = _antwort(r, f); e = p.antworten(f["id"], a, **x)
+        f = p.fragen()[0]; a, x = (_wahl or {}).get(f["art"]) or _antwort(r, f); e = p.antworten(f["id"], a, **x)
     assert e["ok"], (name, par, e); return e["ergebnis"]
 def weiter(p, n=1, wahl=None):
     import random
@@ -541,11 +541,12 @@ def test_misstrauen():
         finally: KO.alternative_moeglich = alt
 
 # ---- Regierung ----
+_NICHT = {"angebot": ("ablehnen", {}), "eintritt": ("ablehnen", {})}
 def test_austritt():
     with stand() as (p, s):
         nein(p, "koalition_verlassen", "ist_ministerpraesident"); k = s.regierung["koalition"]; s.regierung["koalition"] = k[1:]; nein(p, "koalition_verlassen", "opposition")
     with stand() as (p, s):
-        k = s.regierung["koalition"]; s.regierung["koalition"] = k[1:] + ("Likud",); g = dict(s.gedaechtnis); v = p.pruefen("koalition_verlassen"); assert v["folgen"]["bruch"]; ja(p, "koalition_verlassen")
+        k = s.regierung["koalition"]; s.regierung["koalition"] = k[1:] + ("Likud",); g = dict(s.gedaechtnis); v = p.pruefen("koalition_verlassen"); assert v["folgen"]["bruch"]; ja(p, "koalition_verlassen", _NICHT)   # die Übrigen fragen gleich, ob er zurückkommt
         assert "Likud" not in s.regierung["koalition"] and "Likud" not in (s.regierung.get("ressorts") or {}).values() and s.gedaechtnis != g
     with stand() as (p, s):
         k = s.regierung["koalition"]; s.regierung["koalition"] = k[1:] + ("Likud",); s.austritt_grund = {"Likud": s.datum + WOCHE}; assert not p.pruefen("koalition_verlassen")["folgen"]["bruch"]
@@ -557,7 +558,7 @@ def test_bestaetigung():
     for a in ("dafuer", "dagegen", "enthaltung"):
         with stand() as (p, s):
             k = [f for f in s.regierung["koalition"] if f != "Likud"]; s.regierung["koalition"] = tuple(k); s.bestaetigung = s.datum; s.misstrauen_pause = s.datum + 60 * WOCHE; s.regierung["minderheit"] = True; V.BW[("Likud", k[0])] = np.float64(-10.0); n = len(s.chronik)
-            weiter(p, 1, {"bestaetigung": (a, {})}); x = [t for _, t in s.chronik[n:] if t.startswith("jährliche Bestätigung")]; assert x, s.chronik[n:]; erg[a] = int(float(x[0].split()[2])); n = V.SITZE["Likud"]
+            weiter(p, 1, {"bestaetigung": (a, {}), **_NICHT}); x = [t for _, t in s.chronik[n:] if t.startswith("jährliche Bestätigung")]; assert x, s.chronik[n:]; erg[a] = int(float(x[0].split()[2])); n = V.SITZE["Likud"]
     assert erg["dafuer"] - erg["dagegen"] == n and erg["dagegen"] == erg["enthaltung"], erg   # seine Stimmen zählen nur beim Ja dafür
 
 def test_partner_entlassen():
