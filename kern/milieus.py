@@ -100,6 +100,7 @@ def koalition_wahrscheinlich(s, f, k):
     andere = [c for c in _V.KANDIDAT if c != k]
     fremd = (not _V.LAGER.get((f, k), False)) or f in andere or any(_V.BW.get((f, c), 0) > _V.BW.get((f, k), 0) for c in andere)
     x += -10 if fremd else 10
+    if f in andere: x -= 30   # 263 wer selbst Ministerpräsident werden will, geht selten unter den Gegner (wie bei einer verletzten roten Linie, S). Vorher galt der Likud zu 45 % als Partner der Linken
     if fremd and _V.angeklagt(k):
         if _V.rote_linie_anklage(f, k, fremd): return 0.0   # Frage DN, Standard aus
         x -= _V.ANKLAGE_ABZUG

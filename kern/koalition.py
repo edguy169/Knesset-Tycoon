@@ -410,6 +410,13 @@ def einbringen(s):
             # erst mit einer neuen eigenen Koalition (Ü: über die Koalition als Sperre, da der Schritt die Rücknahme umkehrt)
             kand = (druck if person is None else []) + normal
             s._druck_kand = set(druck)
+            # 265 (Pascal, 31. Dezember 2026) Eine Partei macht Lobby für ihre eigenen Milieus. Zuerst kommt, was sie wollen, das Hauptmilieu zählt
+            # doppelt. Was sie mehr ablehnen als wollen, bringt sie nur ein, wenn es ihr eigenes Kerninteresse ist
+            from . import themen as _THl
+            _hm = _W._WN.hauptmilieu(partei) if _W._WN.AN and partei in GZ.A.POS else None
+            def lobby(g, d): return sum((2 if m == _hm else 1) * (_THl.haltung_milieu(m, g) or 0) * d for m in GZ.A.ZIEL.get(partei) or [])
+            _lob = {x: lobby(*x) for x in kand}
+            if not will_wahl: kand = sorted([x for x in kand if _lob[x] >= 0 or GZ.A.ki_eigen(partei, x[0])], key=lambda x: -(_lob[x] > 0))
             treffer = []   # (Wert, g, d, abzug)
             _vorgemerkt = []   # 316 neu, blockierte Vorhaben (Wert, g, d, Blockierer)
             for i, (g, d) in enumerate(kand):
@@ -449,7 +456,7 @@ def einbringen(s):
                     # Druckgesetze stehen davor (Wert 100, S). Geprüft werden höchstens die ersten 5 Treffer (Ü)
                     gwert = 100.0 if (g, d) in s._druck_kand else 10 * GZ.A.gewicht_gesetz(partei, g) if partei in GZ.A.POS else 0.0
                     orange = sum(v for q, (c, v) in fa.items() if c == "orange") + sum(abzug.values())
-                    treffer.append((gwert + orange, g, d, abzug))
+                    treffer.append((gwert + orange + (100.0 if _lob.get((g, d), 0) > 0 else 0.0), g, d, abzug))
                     if not orange or len(treffer) >= 5: break
             # 316 neu (326), a, versucht war ein blockiertes Vorhaben, wenn es vor allem lag, was eingebracht wird (sonst wäre es gekommen)
             if _vorgemerkt:

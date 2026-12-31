@@ -63,10 +63,27 @@ def liberal_gegen(name_p, name_q):
     if not (angeklagt_name(name_q) or (SPERRE_ERMITTLUNG and ermittelt_mp(name_q))): return False
     p = next((x for x in s.politiker if x["name"] == name_p), None)
     return bool(p and p["pos"].get("F", 0.0) <= LIBERAL_GRENZE)
+ANKLAGE_REST = float(os.environ.get("KT_ANKLAGE_REST", "0.2"))   # (S) was von einem Verfahren bei zufriedenen eigenen Leuten ankommt
+def recht_faktor(s, p, m):
+    """264 (Regel von Pascal, 31. Dezember 2026) Wer mit der Politik der Partei zufrieden ist, dem ist ein Verfahren gegen ihren Politiker eher
+    egal. Gilt in den Zielmilieus seiner Partei, dort nach der Zufriedenheit mit ihr, ab 0 kommt nur ein Fünftel an, ab −0,3 alles."""
+    import numpy as np
+    if s is None or m not in _ziele(p.get("partei")) or p["partei"] not in W.PARTEIEN: return 1.0
+    Z = W.ZUSATZ; j = W.PARTEIEN.index(p["partei"]); z = 0.0
+    if Z is not None and np.ndim(Z) == 2 and np.shape(Z)[1] > j:
+        an = W.M.D["anteile"][m]; t = sum(an.get(a, 0.0) for a in W.ANT) or 1.0
+        z = sum(an.get(a, 0.0) * float(Z[W.GRUPPEN.index((m, a)), j]) for a in W.ANT) / t
+    return ANKLAGE_REST + (1.0 - ANKLAGE_REST) * max(0.0, min(1.0, -z / 0.3))
 def _bel_recht(p, d):
     """Folgeauftrag zu v16, Z b (Vorschlag, Entscheidung offen). Stöße aus Ermittlung, Anklage, Einstellung und Freispruch werden
     zusätzlich in p["ruhe_recht"] verbucht (Teil im Ruhewert), damit die Abstimmung der eigenen Partei sie weglassen kann."""
-    r0 = p.get("ruhe", p["bel"]); b0 = p["bel"]; _bel(p, d); p["ruhe_recht"] = p.get("ruhe_recht", 0.0) + p.get("ruhe", p["bel"]) - r0
+    r0 = p.get("ruhe", p["bel"]); b0 = p["bel"]
+    if d < 0 and W._WN.AN and p.get("bel_start"):
+        from . import beliebtheit, land as _LD
+        s = _SPIEL[0]; k = max(0.0, min(100.0, float(p.get("bek") or 0))) / 100 * (_LD.daempfung_medien(s) if s is not None and _in_regierung(s, p) else 1.0)
+        for m in W.MIL: beliebtheit.stoss_milieu(p, m, d * k * recht_faktor(s, p, m))
+    else: _bel(p, d)
+    p["ruhe_recht"] = p.get("ruhe_recht", 0.0) + p.get("ruhe", p["bel"]) - r0
     # 194 (Berichtigung zu 133). Der Stoß selbst wird auch verbucht, nicht nur sein Viertel im Ruhewert. Dieser Teil klingt mit der
     # Rückkehr zum Ruhewert ab (kern/beliebtheit.py)
     p["stoss_recht"] = p.get("stoss_recht", 0.0) + (p["bel"] - b0) - (p.get("ruhe", p["bel"]) - r0)
