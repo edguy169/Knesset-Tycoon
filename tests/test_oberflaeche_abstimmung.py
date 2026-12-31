@@ -36,8 +36,16 @@ with sync_playwright() as pw:
             pg.wait_for_timeout(200); f = pg.query_selector(".fragefenster")
             if f and "Fraktion" in f.query_selector("h1").inner_text(): return f, b._p.s.datum
             if f: f.query_selector("[data-spaeter]").click(); pg.wait_for_timeout(250); continue
-            pflicht(b._p); pg.evaluate("zeige('Main')"); pg.wait_for_timeout(250); pg.click("[data-woche]"); pg.wait_for_timeout(1500)
-            for x in pg.query_selector_all(".pfenster:not(.fragefenster) [data-schluss]"): x.click()
+            pflicht(b._p); pg.evaluate("zeige('Main')"); pg.wait_for_timeout(900)
+            for _ in range(8):
+                x = pg.query_selector(".pfenster:not(.fragefenster) [data-schluss]")
+                if not x: break
+                pg.evaluate("x => x.click()", x); pg.wait_for_timeout(100)
+            pg.click("[data-woche]"); pg.wait_for_timeout(1500)
+            for _ in range(8):   # mehrere Meldefenster kommen nacheinander
+                x = pg.query_selector(".pfenster:not(.fragefenster) [data-schluss]")
+                if not x: break
+                pg.evaluate("x => x.click()", x); pg.wait_for_timeout(100)
         raise AssertionError(f"kein Fenster zur Abstimmung, {b._p.s.datum} {b._p.s.laufend} {b._p.fragen()[:2]} {pg.evaluate('Z.seite')}")
     def runde(name):
         f, d1 = bis_fenster(); nr = [x["id"] for x in b._p.fragen() if x["art"] == "abstimmung"]; f.query_selector("[data-spaeter]").click(); pg.wait_for_timeout(300)

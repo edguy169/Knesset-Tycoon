@@ -20,10 +20,12 @@ def ordner():
 _REGIERUNG = re.compile(r"(Regierung |Neuwahl am |Auftrag zur Regierungsbildung|Empfehlungen für |Versuch \d+ von |Nächster Versuch |Letzte Gespräche in Versuch |Keine Regierung |Konstruktives Misstrauensvotum|Nachverhandlung, Regierung |Erweiterung, Regierung |Koalition ohne Mehrheit|Bestätigung gescheitert|.+ (lässt die Regierung platzen|löst die Knesset auf|verlässt die Koalition|bleibt in der Regierung und verlässt .+|gibt den Auftrag zur Regierungsbildung zurück.+|verhandelt über .+ ohne .+|wirft .+ aus der Regierung))")
 # 193 Was die eigene Partei direkt trifft, öffnet ein Fenster
 _EIGENES = re.compile(r"(löst sich nach der Wahl auf|bricht die Zusage an|löst die gemeinsame Fraktion|kündigt die gemeinsame Fraktion|verlässt die Fraktion|bricht beim Kerninteresse|verliert in der Nachverhandlung|übernimmt die freien Ressorts|führt einen Flügel in|tritt aus .+ aus$|spaltet sich|verlässt die Ratskoalition)")
+def _spieler():
+    from kern import spieler as SP; return set(SP.alle())
 def _eigenes(p, e):
     if not _EIGENES.search(e[1]) or _REGIERUNG.match(e[1]): return False
     from kern import politiker as PO, regierung as RG
-    ich = {x for q in p.spieler for x in (q, PO.FRAKTION_DER_PARTEI.get(q)) if x}; w = e[1]
+    ich = {x for q in _spieler() for x in (q, PO.FRAKTION_DER_PARTEI.get(q)) if x}; w = e[1]
     L = getattr(p.s, "listen", None) or {}
     return any(re.search(r"(?<!\w)" + re.escape(x) + r"(?!\w)", w) for x in ich | {l for l, ps in L.items() if set(ps) & ich})
 def _regierung_text(e, spr):
@@ -34,7 +36,7 @@ def _getrennt(p):
     """190 Die eigene Liste, wenn sie ohne gemeinsame Fraktion antritt"""
     s = p.s
     for ps in (getattr(s, "listen", None) or {}).values():
-        if len(ps) > 1 and set(ps) & set(p.spieler) and (getattr(s, "listen_form", None) or {}).get("+".join(sorted(ps)), True) is False: return list(ps)
+        if len(ps) > 1 and set(ps) & _spieler() and (getattr(s, "listen_form", None) or {}).get("+".join(sorted(ps)), True) is False: return list(ps)
     return None
 
 def sprache_vorgabe():

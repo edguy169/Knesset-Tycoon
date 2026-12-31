@@ -7,6 +7,7 @@ L_, G_, O_, R_ = "gruen", "gelb", "orange", "rot"
 def bedrohung(x): return stufen(x, (25, L_, "niedrig"), (60, O_, "mittel"), (None, R_, "hoch"))
 def beziehung(x): return stufen(x, (25, R_, "schlecht"), (45, O_, "kühl"), (55, G_, "neutral"), (75, L_, "gut"), (None, L_, "sehr gut"))
 ZUFR = {1: ("gruen", "zufrieden"), 2: ("gelb", "unzufrieden"), 3: ("rot", "blockiert"), 4: ("schwarz", "vor dem Austritt")}
+from .ansichten import fraktion_teile
 def zufriedenheit(b, f): return c(*ZUFR[KO.stufe(getattr(b.s, "zufrieden", {}).get(f, 60), V.CH[f]["typ"])])
 def st_partner(b, f): return KO.stufe(getattr(b.s, "zufrieden", {}).get(f, 60), V.CH[f]["typ"])
 def minister(b, r):
@@ -250,6 +251,25 @@ def gesetz(b, p):
         cc, v = GZ.farbe(q, g, d, erl, st_partner(b, q)); gewollt = A.haltung(V.HAUPT[q], g) == d
         zf.append([q, c(*{"grün": ("gruen", "steigt" if gewollt and b.f == q else "bleibt gleich"), "orange": ("orange", "sinkt"), "rot": ("rot", "sinkt stark"), "schwarz": ("schwarz", "tritt aus")}[cc])])
     return {**aus, "vormerken": bool(p.get("vor") and b.ich), "ki": ki, "achse": a0, "kern": kern, "lagen": ll, "partner": zf, "ausland": ausland(b, g, d), "fraktionen": hz, "ressorts": blockade(b, g, d) if not b.uebergang else [], "preis": UM.PREIS[1000] * s.preis, "mehrheit": KO.mehrheit_noetig(g, d) or (61 if g in A.GRUND61 else 0)}
+def runde_hilfe(b, f, p):
+    """80 Der eigene Bildschirm für die Runde in der Knesset, nur Gesetze, die man jetzt einbringen kann, mit Aussicht"""
+    from kern.aktionen import knesset as KN
+    s = b.s; ich = f["partei"]; vm = f["daten"].get("vorgemerkt") or {}; th = {t[0] for t in getattr(s, "themen", [])}; prio = A.prioritaeten(ich) if ich in A.POS else []; z = []
+    for g in A.G:
+        for d in (-1, 1):
+            grund, farbe, folgen = KN._vorlage(s, ich, g, d)
+            mein = vm.get("gesetz") == g and vm.get("richtung") == d
+            if grund and not mein: continue   # das Vorgemerkte bleibt sichtbar, mit dem Hindernis
+            art = "vorgemerkt" if vm.get("gesetz") == g and vm.get("richtung") == d else "thema" if g in th else "prio" if g in prio and A.haltung(ich, g) == d else None
+            _, _, k = gesetz_kopf(b, {"gesetz": g, "d": d})
+            z.append({"gesetz": g, "d": d, "wichtig": art, "hindernis": grund, "ressort": A.G[g]["ressort"], "stand": k["stand"], "neu": k["neu"], "optionen": k["optionen"], "ja": folgen["ja"], "nein": folgen["nein"], "will": A.haltung(ich, g) == d if ich in A.POS else False})
+    r = {"vorgemerkt": 0, "thema": 1, "prio": 2, None: 3}; z.sort(key=lambda x: (r[x["wichtig"]], not x["will"], -((x["ja"] or 0) - (x["nein"] or 0))))
+    w = next((x for x in z if x["gesetz"] == p.get("g") and x["d"] == p.get("gd")), z[0] if z else None)
+    info = None
+    if w:
+        info = gesetz(b, {"gesetz": w["gesetz"], "d": w["d"]}); info["kosten"] = round(LD.kosten_schritt(s, w["gesetz"], w["d"]), 1)
+        info["fr"] = [[m, c("gruen", "dafür") if TH.haltung_milieu(m, w["gesetz"]) == w["d"] else c("rot", "dagegen")] for m in LD.MIL if TH.haltung_milieu(m, w["gesetz"]) and TH.gewicht_milieu(m, w["gesetz"]) >= .05]
+    return {"zeilen": z, "gewaehlt": w, "info": info}
 @sicht("Abstimmung")
 def abstimmung(b, p):
     g, d, aus = gesetz_kopf(b, p); e = b.f if b.f in b.koal else b.halter.get(A.G[g]["ressort"]) or b.kopf; hz, ja, nein = schaetzung(b, g, d, e); bl = blockade(b, g, d) if not b.uebergang else []
@@ -257,6 +277,21 @@ def abstimmung(b, p):
     return {**aus, "fraktionen": hz, "ja": ja, "nein": nein, "ressorts": bl, "blockiert": [x for x in bl if x["blockiert"]], "oeffentlich": fr, "ich": b.ich, "laeuft": any(x and x[1] == g and x[0] != b.f for x in (getattr(b.s, "laufend", None), getattr(b.s, "laufend_not", None))),
             "stimme": (getattr(b.s, "stimmen", None) or {}).get((b.ich, g, d)), "runde": any(f.get("art") == "runde" for f in fragen(b)), "mehrheit": KO.mehrheit_noetig(g, d) or (61 if g in A.GRUND61 else 0)}
 
+def _regierungsparteien(b):
+    """150, 198 jede Partei der Regierung für sich, auch die in der eigenen Fraktion und die des Ministerpräsidenten"""
+    from kern import regierung as RG
+    if b.uebergang: return []
+    out = []; koal = tuple(b.koal); T = tuple(b.tol); halter = {r: h for r, h in b.halter.items() if h}
+    for f in koal:
+        ps = V.MITGLIEDER.get(f) or [V.HAUPT.get(f)]; sz = {p: n for p, n in (fraktion_teile(b, f) or [])}
+        for p in ps:
+            if p == V.HAUPT.get(f): k = None if p == b.ich or f == b.kopf else zufriedenheit(b, f)
+            elif p == b.ich or p not in V.D["CHEFS"]: k = None
+            else:
+                with RG.mit_regeln(): x = V._mitglied_wert(f, p, koal[0], koal, T, halter, None)
+                k = c("gruen", "bleibt gern") if x >= 0 else c("orange", "ist unzufrieden") if x >= -15 else c("rot", "will raus")
+            out.append({"partei": p, "sitze": sz.get(p, b.sz.get(f, 0) if len(ps) == 1 else 0), "chip": k, "ich": p == b.ich, "mp": p == V.HAUPT.get(b.kopf), "eigene": f == b.f and p != b.ich and b.ich is not None})
+    return out
 def _es_bleiben(b):
     """151 Parteien der eigenen Fraktion, die bei einem Austritt in der Regierung blieben"""
     from kern import koalition as KO
@@ -268,7 +303,7 @@ def kabinett(b, p):
     if b.name != soll: return {"umleiten": soll}
     ms = [minister(b, "Amt des Ministerpräsidenten")] + [minister(b, r) for r in sorted(A.RESSORTS, key=lambda r: -A.GEWICHT.get(r, 0))]; ges = sum(b.sz.get(f, 0) for f in b.koal)
     pa = [{"fraktion": f, "chip": zufriedenheit(b, f), "stufe": st_partner(b, f), "ohne": ges - b.sz.get(f, 0), "ich": f == b.f} for f in b.koal[1:]] if not b.uebergang else []
-    aus = {"rolle": b.rolle, "minister": ms, "uebergang": b.uebergang, "nr": regierung_nr(b), "seit": iso(s.regierung.get("ab")) if not b.uebergang else None, "sitze": ges, "partner": pa, "tolerierer": list(b.tol), "ich": b.ich, "kopf": b.kopf, "es_bleiben": _es_bleiben(b), "eigene_ressorts": [r for r, h in b.halter.items() if h == b.f] if b.f else []}
+    aus = {"rolle": b.rolle, "minister": ms, "uebergang": b.uebergang, "nr": regierung_nr(b), "seit": iso(s.regierung.get("ab")) if not b.uebergang else None, "sitze": ges, "parteien": _regierungsparteien(b), "partner": pa, "tolerierer": list(b.tol), "ich": b.ich, "kopf": b.kopf, "es_bleiben": _es_bleiben(b), "eigene_ressorts": [r for r, h in b.halter.items() if h == b.f] if b.f else []}
     if rot:
         w = rot.get("wechsel"); gt = rot.get("getauscht"); a, z = rot["erster"], rot["zweiter"]; ab = getattr(s, "regierung_seit", s.datum); feste = w and w.year < 9000
         ms.insert(1, {"ressort": None, "k": "§Wechsel-Ministerpräsident§", "name": (V.CH.get(z) or {}).get("name"), "partei": V.HAUPT.get(z), "ich": z == b.f})

@@ -161,7 +161,7 @@ function rahmen(s, d) {
   const k = d.kopf;
   if (s.art === 'ereignis') return `<div class="kt">${oben(k)}<div class="dim"><div class="modal" role="dialog">${inh}</div></div></div>`;
   const nav = NAV.map(n => typeof n === 'string' ? `<div class="grp">${n}</div>` : `<a href="#" data-go="${n[0]}"${n[0] === (d.fremd ? 'Parteien' : s.nav) ? ' class="on"' : ''}>${n[1]}</a>`).join('');
-  return `<div class="kt">${oben(k)}<div class="body"><nav class="nav" aria-label="§Bereiche§">${nav}</nav><main class="main">${inh}</main></div></div>`;
+  return `<div class="kt">${oben(k)}<div class="body"><nav class="nav" aria-label="§Bereiche§">${nav}</nav><main class="main">${(Z.stapel || []).length ? '<button class="btn ghost" type="button" data-zurueckseite style="align-self:flex-start;min-height:32px;padding:0 12px">§Zurück zur vorigen Seite§</button>' : ''}${inh}</main></div></div>`;
 }
 const frei = (inh, breite = 1200, streif = true) => `<div class="frei">${streif ? '<div class="streif"></div>' : ''}<div class="innen" style="max-width:${breite}px">${inh}</div></div>`;
 
@@ -177,7 +177,9 @@ async function zeige(name, param = {}, o = {}) {
   if (d && d.umleiten) return zeige(d.umleiten, d.param || (param.frage ? {frage: param.frage} : {}), o);
   if (name.startsWith('Parteizentrale') && Z.d && !Z.seite.startsWith('Parteizentrale') && Z.seite !== 'Profil') Z.woherP = {seite: Z.seite, param: Z.param};
   if (name === 'Profil' && Z.seite !== 'Profil' && Z.d) Z.woher = {seite: Z.seite, param: Z.param};   // für den Knopf Zurück im Profil
-  const alt = document.querySelector('.main,.dim,.frei'), oben_ = o.bleibt && alt ? alt.scrollTop : 0;
+  const alt = document.querySelector('.main,.dim,.frei'), oben_ = o.bleibt && alt ? alt.scrollTop : o.oben || 0;
+  if (!o.bleibt && !o.zurueck && Z.d && Z.seite && Z.seite !== name && S[Z.seite].art !== 'ereignis') { (Z.stapel = Z.stapel || []).push({seite: Z.seite, param: Z.param, oben: alt ? alt.scrollTop : 0}); if (Z.stapel.length > 30) Z.stapel.shift(); }   // 72
+  if (S[name].art === 'frei') Z.stapel = [];
   Z.seite = name; Z.param = param; Z.d = d;
   if (d.katalog) Z.kat = d.katalog;
   let html; try { html = rahmen(S[name], d); } catch (e) { console.error(name + ' ' + e.stack); return; }
@@ -191,6 +193,10 @@ async function zeige(name, param = {}, o = {}) {
   wechselZeigen(d.kopf);
   listen(wurzel()); verlinke(wurzel()); klickZeilen(wurzel()); tutorialNach(name, d); await pruefeAlle(); document.body.dataset.fertig = name; 
 }
+/* 72 Zurück zur Seite davor, an dieselbe Stelle, auch mit der Zurück-Taste der Maus */
+function zurueckSeite() { const x = (Z.stapel || []).pop(); if (x) zeige(x.seite, x.param, {zurueck: true, oben: x.oben}); }
+document.addEventListener('click', e => { if (e.target.closest('[data-zurueckseite]')) { e.preventDefault(); zurueckSeite(); } });
+document.addEventListener('mouseup', e => { if (e.button === 3) { e.preventDefault(); if (Z.d && S[Z.seite].art !== 'ereignis') zurueckSeite(); } });
 const neu = (p = {}) => zeige(Z.seite, {...Z.param, ...p}, {bleibt: true});
 function teil(el, html) { el.innerHTML = tt(html); listen(el); verlinke(el); klickZeilen(el); }
 /* Jeder Parteiname im Text lässt sich anklicken, auch mitten im Satz. Namen von Politikern bleiben, wie sie sind */
@@ -290,9 +296,12 @@ function wahlkampfStart(x) { if (!x) return; const st = x.art === 'kommunal', w 
   w.innerHTML = tt(`<div class="modal" role="dialog" style="max-width:520px"><div class="mb"><h1>${st ? '§Der Wahlkampf in den Städten beginnt§' : '§Der Wahlkampf zur Knesset beginnt§'}</h1><span>§Gewählt wird am {d}. Ab jetzt kannst du werben.|d=${dat(x.tag)}§</span>${x.getrennt ? `<span><b>§Eure Liste tritt ohne gemeinsame Fraktion an. Am Tag nach der Wahl löst sie sich auf, und jede Partei hat nur ihre eigenen Sitze.§</b></span>` : ''}</div><div class="mf"><button class="btn ghost" type="button" data-schluss>§Schließen§</button><button class="btn" type="button" data-hin>§Zum Wahlkampf§</button></div></div>`);
   document.body.append(w); w.addEventListener('click', e => { if (e.target === w || e.target.closest('[data-schluss]')) w.remove(); else if (e.target.closest('[data-hin]')) { w.remove(); zeige(st ? 'WahlkampfKommunal' : 'Wahlkampf'); } }); w.querySelector('[data-hin]').focus(); }
 /* Sturz, Wechsel der Regierung und Neuwahl als eigenes Fenster */
-function regierungFenster(x, titel = '§Regierung§') { if (!x || !x.length) return; const w = document.createElement('div'); w.className = 'warten voll pfenster';
+const warteschlange = [];
+function regierungFenster(x, titel = '§Regierung§') { if (!x || !x.length) return;
+  if (document.querySelector('[data-meldefenster]')) { warteschlange.push([x, titel]); return; }   // nacheinander, nicht übereinander
+  const w = document.createElement('div'); w.className = 'warten voll pfenster'; w.dataset.meldefenster = '1';
   w.innerHTML = tt(`<div class="modal" role="dialog" style="max-width:560px"><div class="mb"><h1>${titel}</h1>${x.map(t => `<span>${esc(t)}</span>`).join('')}</div><div class="mf"><button class="btn" type="button" data-schluss>§Weiter§</button></div></div>`);
-  document.body.append(w); w.addEventListener('click', e => { if (e.target === w || e.target.closest('[data-schluss]')) w.remove(); }); w.querySelector('[data-schluss]').focus(); }
+  document.body.append(w); w.addEventListener('click', e => { if (e.target === w || e.target.closest('[data-schluss]')) { w.remove(); const n = warteschlange.shift(); if (n) regierungFenster(...n); } }); w.querySelector('[data-schluss]').focus(); }
 async function woche() {
   if (!await fragenFenster(await py('fristen') || [], true)) return;
   const r = await warte(() => py('zug_beenden'), '§Die Woche läuft§'); if (!r) return;
