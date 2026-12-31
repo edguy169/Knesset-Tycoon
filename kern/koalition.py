@@ -1261,6 +1261,7 @@ def nachverhandlung(s, erweitern=False, ohne=None):
     for r in GZ.A.RESSORTS: halter0.setdefault(r, kopf)
     aussen = [f for f in V.F if f not in koal and sz.get(f, 0) and f not in tol and f != ohne]
     if erweitern and "erw_sperre" not in _MIb_aus(): aussen = [f for f in aussen if f not in (s.regierung.get("alle_partner") or ())]
+    if ohne is None: aussen = [f for f in aussen if SP.fuehrt(f) or getattr(s, "neuwahl_gegangen", {}).get(f) != (kopf, _wahl0(s))]   # wer Neuwahlen erzwingen will, lässt sich nicht nach einer Woche zurückholen
     ks = sum(sz.get(x, 0) for x in koal)
     vd = getattr(s, "verdeckt_regierung", None); hv = nv_verdeckt(s, kopf)
     versucht = s.__dict__.setdefault("erw_versucht" if erweitern else "nv_versucht", {})
@@ -1726,6 +1727,7 @@ def woche(s, neuwahl):
             if s.anreiz.get(q, 0) > 10 and q in s.zufrieden and sum(sz.get(x, 0) for x in koal) >= 61 and sum(sz.get(x, 0) for x in koal if x != q) < 61:
                 treu = [x for x in koal if x != q and s.anreiz.get(x, 0) <= 10]
                 austreten(s, q, sz, f"{q} verlässt die Koalition, um Neuwahlen zu erzwingen", treu)
+                s.__dict__.setdefault("neuwahl_gegangen", {})[q] = (koal[0], _wahl0(s))   # kommt zu diesem Regierungschef bis zur Wahl nicht zurück
                 koal = s.regierung["koalition"]; break
         # v337 (H) Auflösung durch den Ministerpräsidenten bei wackelnder Mehrheit
         # wackelnd heißt, ohne die Partner auf Stufe 3 oder 4 gibt es keine Mehrheit mehr (Doc Neuwahlanreiz)
