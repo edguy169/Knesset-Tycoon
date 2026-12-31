@@ -1556,6 +1556,9 @@ def _spaltung(s, rnd, f, L, grs, wing, fuehrer=None, ziel=None, pos=None, alle=N
             n_m = alt_f["mitglieder"].get(mm, 0) * ant_m
             alt_f["mitglieder"][mm] = alt_f["mitglieder"].get(mm, 0) - n_m; neu_f["mitglieder"][mm] = neu_f["mitglieder"].get(mm, 0) + n_m
     s.melde(f"{name} spaltet sich ab von {_V.HAUPT.get(f, f)}, {mit} Sitze")
+    if SP.ist(alt_partei):   # 239 (Pascal, 31. Dezember 2026) der Spieler wählt, mit welcher der beiden er weiterspielt
+        SP.frage_spaeter(s, alt_partei, "abspaltung", "Parteizentrale", {"alt": alt_partei, "neu": name, "chef_alt": (chef(s, alt_partei) or {}).get("name"), "chef_neu": fuehrer["name"],
+                           "sitze_alt": int(round((getattr(s, "sitze_parteien", None) or {}).get(alt_partei, 0))), "sitze_neu": int(mit)}, ["bleiben", "wechseln"], standard="bleiben", wochen=4, intern={"neu": name})
     if f in (s.regierung.get("koalition") or ()): s.melde("Koalition verliert Sitze durch die Abspaltung")
 
 # ---- Zugang über die Partei (Zugang und Abgang) ----

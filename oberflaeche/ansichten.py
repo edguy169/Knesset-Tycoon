@@ -434,7 +434,7 @@ def parteizentrale(b, p):
         from kern import parteien as PA_
         zm = A.ZIEL.get(par) or []; mc = ch["milieu"] if ch and A.TYP.get(par) == "Personen" and ch["milieu"] in zm else None
         aus["thema_wahl"] = thema_wahl(b, par)
-        aus["ziel_wahl"] = {"haupt": None if A.TYP.get(par) == "Personen" else W._WN.hauptmilieu(par), "max": PA_.PLATZ.get(A.TYP.get(par), 2), "zeilen": [[m, m in zm, "chef" if m == mc else "gesperrt" if PA_._gesperrt(s, par, m) else None] for m in LD.MIL], "rel": {m: [n for n in LD.MIL if n != m and (A.REL[m].get(n, 0) or 0) < 0] for m in LD.MIL}}
+        aus["ziel_wahl"] = {"max": PA_.PLATZ.get(A.TYP.get(par), 2), "zeilen": [[m, m in zm, "chef" if m == mc else "haupt" if m == PA_.haupt_fest(par) else "gesperrt" if PA_._gesperrt(s, par, m) else None] for m in LD.MIL], "rel": {m: [n for n in LD.MIL if n != m and (A.REL[m].get(n, 0) or 0) < 0] for m in LD.MIL}}
     return aus
 
 def thema_wahl(b, par):

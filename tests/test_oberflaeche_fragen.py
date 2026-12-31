@@ -27,6 +27,7 @@ F = {   # Art -> (Partei, Bildschirm, Angaben, Antworten)
     "oeffentlich": ("Shas", "Abstimmung", dict(gesetz=G, richtung=1, wo="Ressort", gegen="YB", schutz=["Ultraorthodoxe", "Traditionelle"]), ["oeffentlich", "still"]),
     "runde": ("Likud", "Politik", dict(vorgemerkt=dict(gesetz=G, richtung=-1), hindernis="partner_schwarz"), ["einbringen", "passen"]),
     "zielmilieu": ("Likud", "Parteizentrale", dict(neu="Drusen", weg="Traditionelle", anlass="mitglieder"), ["aufnehmen", "ablehnen"]),
+    "abspaltung": ("Likud", "Parteizentrale", dict(alt="Likud", neu="Kulanu", chef_alt="Benjamin Netanyahu", chef_neu="Moshe Kahlon", sitze_alt=20, sitze_neu=6), ["bleiben", "wechseln"]),
     "nominierung": ("Likud", "Praesident", dict(kandidaten=["Yuli Edelstein"], wahl="2021-06-02"), ["Yuli Edelstein", "niemand"]),
     "buendnis": ("Meretz", "Verhandlung", dict(partei="Awoda", form="fusion", name_bleibt="Awoda"), J),
     "buendnis_gegenangebot": ("Awoda", "Verhandlung", dict(partei="Meretz", form="anschluss", chef=None, zusage=False, gesetz=None, plaetze=0, klein="Meretz", gross="Awoda", verlangt=dict(plaetze=2, zusage=True, gesetz="Zivilehe")), J),

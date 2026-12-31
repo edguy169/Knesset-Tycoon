@@ -469,6 +469,7 @@ REGELN = [(a, _r(b), c, d_) for a, b, c, d_ in [
     ("partei", r"<f_a> und <f_b> hätten es zusammen geschafft, Ärger bei ihren Mitgliedern aus dem Milieu <m_a>", "Zusammen hätten es {f_a} und {f_b} geschafft. Mitglieder beider Parteien machen ihre Führung dafür verantwortlich.", "Together {f_a} and {f_b} would have made it. Members of both parties blame their leaders."),
     ("partei", r"<p_a> setzt in <f_a> bei <g_g> seine eigene Linie durch", "Streit in {f_a}, {p_a} setzt bei {g_g} die eigene Linie durch.", "Dispute in {f_a}, {p_a} pushes through a personal line on {g_g}."),
     ("partei", r"<f_a> ändert die Haltung zu <g_g> auf (?P<w_haltung>dafür|dagegen|neutral)", "{f_a} ändert die Haltung zu {g_g} und ist {w_haltung}.", "{f_a} changes its position on {g_g} and is {w_haltung}."),
+    ("partei", r"<p_a> wird jetzt vom Computer geführt", "{p_a} wird jetzt vom Computer geführt.", "{p_a} is now run by the computer."),
     ("partei", r"<f_a> spaltet sich ab von <f_b>, 0 Sitze", "Spaltung bei {f_b}. {f_a} geht eigene Wege.", "{f_b} splits. {f_a} goes its own way."),
     ("partei", r"<f_a> spaltet sich ab von <f_b>, 1 Sitze", "Spaltung bei {f_b}. {f_a} geht mit einem Sitz eigene Wege.", "{f_b} splits. {f_a} goes its own way with one seat."),
     ("partei", r"<f_a> spaltet sich ab von <f_b>, <n_s> Sitze", "Spaltung bei {f_b}. {f_a} geht mit {n_s} Sitzen eigene Wege.", "{f_b} splits. {f_a} goes its own way with {n_s} seats."),

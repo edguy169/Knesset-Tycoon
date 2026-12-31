@@ -120,11 +120,16 @@ def abnehmend(werte):
 # ---- Zielmilieus ----
 def typ(p):
     A = sys.modules.get("abgeleitet"); return (getattr(A, "TYP", None) or {}).get(p) or TYP_START.get(p, "Programm")
+def _chef_milieu(p):
+    """Milieu des Chefs wie in _leute, ohne seine Beliebtheit auszurechnen."""
+    W = _W(); x = LEUTE.get(p); c = W.CHEF_AKTUELL.get(p) or W._CHEFS.get(p)
+    if x and (not c or any(q[4] and q[0] == c[0] for q in x) or p != "__probe__"): return next((q[2] for q in x if q[4]), None)
+    return c[3] if c else None
 def hauptmilieu(p):
     W = _W(); z = W._mm.ZIELMILIEUS.get(p) or []
     if typ(p) == "Personen":
-        c = next((q for q in _leute(p) if q[4]), None)
-        if c and c[2] in W.MIL: return c[2]
+        c = _chef_milieu(p)
+        if c in W.MIL: return c
     h = W._mm.HAUPTZIEL.get(p)
     if h in z: return h
     if not z: return None
@@ -214,6 +219,11 @@ def grundgewicht(Q):
     fest = np.zeros((G, Pn))
     for k in ("wk", "asc_versatz"):
         if Q.get(k) is not None: fest = fest + np.asarray(Q[k], float)
+    for j, p in enumerate(PA):   # 240 der Neuheitsbonus zählt in vollen Milieus weniger
+        dr = W.NEU_DRANG.get(p); rest = (W.PARTEI_ASC.get(p, 0.0) if p == "__probe__" else W.NEU_REST.get(p, 0.0)) if dr else 0.0
+        if rest > 0:
+            for g, (m, a) in enumerate(GR):
+                if m in dr: fest[g, j] -= rest * (1.0 - dr[m])
     # Köpfe. Der Chef zählt außerhalb der Reihe, bei Personenparteien steckt in ihm auch die Zufriedenheit mit der Partei
     kopf = np.zeros((G, Pn)); chefwert = np.ones((G, Pn))
     for j, p in enumerate(PA):
@@ -230,11 +240,12 @@ def grundgewicht(Q):
     lz = np.where(person[None, :], 0.0, zf)
     ki = W.M._ki(); hoch = WERT["laune"] * (lz + fest)
     tl = W.TEILUNG_F[0] if Q.get("teilung_f") is not None else None   # ähnliche Parteien teilen sich die ungebundenen Wähler, unbekannte zählen nur zum Teil
-    out = np.zeros((G, F, Pn))
+    out = np.zeros((G, F, Pn)); _mf = {}
     for g, (m, a) in enumerate(GR):
         for f, fl in enumerate(FL[m]):
             ue = mm._verwandt(D, m, f)
-            mf = np.array([milieu_faktor(m, p, ue) for p in PA])
+            mf = _mf.get((m, ue))   # für alle drei Anteile dasselbe
+            if mf is None: mf = _mf[(m, ue)] = np.array([milieu_faktor(m, p, ue) for p in PA])
             if m in frei: mf = mf * np.array([1.0 + WERT["vertreten"] * vertr[(m, p)] for p in PA])
             kk = ki[GR.index((ue, a))] if (ue and mm._VERWANDT_KI and (ue, a) in GR) else ki[g]
             e = hoch[g] + W.P["gamma"] * kk

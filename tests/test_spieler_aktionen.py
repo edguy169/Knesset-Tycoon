@@ -234,17 +234,24 @@ def test_bildung_ueber_wochen():
     assert isinstance(getattr(p.s, "bildung", {}), dict)
     if p.s.regierung.get("geschaeftsfuehrend") or not p.s.regierung.get("koalition"): assert (p.s.termine["knesset"] - tag).days >= 200
 
-def test_hauptmilieu():
-    """Hauptmilieu nach der Tabelle, beim Spieler wählbar, bei neuen Computerparteien das Milieu des Gründers, fällt es weg, das mit den meisten Wählern."""
-    from kern import wahlneu as WN, modell as MM
+def test_abspaltung_weiterspielen():
+    """239 Nach einer Abspaltung führt der Spieler auf Wunsch die neue Partei, die alte übernimmt der Computer."""
     with stand() as (p, s):
-        assert WN.hauptmilieu("Likud") == "Traditionelle" and WN.hauptmilieu("Kulanu") == "Säkulare Peripherie"
-        z = list(MM.ZIELMILIEUS["Likud"]); r = p.aktion("zielmilieus_setzen", ziele=z, haupt="Säkulare Peripherie") if hasattr(p, "aktion") else None
-        if r is None:
-            from kern.aktionen import partei as PT; PT.ziele(s, "Likud", z, "Säkulare Peripherie")
-        assert WN.hauptmilieu("Likud") == "Säkulare Peripherie" and MM.ZIELMILIEUS["Likud"] == z
-        from kern.aktionen import partei as PT; assert PT._ziele(s, "Likud", z, "Drusen") == "haupt_ungueltig" and PT._ziele(s, "Likud", z) == "ziele_gleich"
-        alt = MM.HAUPTZIEL.pop("Likud"); c = next(q for q in s.politiker if q["partei"] == "Likud" and q.get("chef"))
+        neu = "Kulanu"; SP.frage_spaeter(s, "Likud", "abspaltung", "Parteizentrale", {"alt": "Likud", "neu": neu}, ["bleiben", "wechseln"], standard="bleiben", wochen=4, intern={"neu": neu})
+        f = next(x for x in p.fragen() if x["art"] == "abspaltung"); assert p.antworten(f["id"], "wechseln")["ok"]
+        assert SP.ist(neu) and not SP.ist("Likud") and p._partei() == neu
+        for _ in range(3):
+            for x in p.fragen(): p.antworten(x["id"], x["antworten"][0])
+            p.zug_beenden()
+
+def test_hauptmilieu():
+    """Hauptmilieu nach der Tabelle, nach der Gründung fest, bei neuen Computerparteien das Milieu des Gründers, sonst das mit den meisten Wählern."""
+    from kern import wahlneu as WN, modell as MM, parteien as PA
+    from kern.aktionen import partei as PT
+    with stand() as (p, s):
+        assert WN.hauptmilieu("Likud") == "Traditionelle" == PA.haupt_fest("Likud") and PA.haupt_fest("Kulanu") is None and PA._gesperrt(s, "Likud", "Traditionelle")
+        assert PT._ziele(s, "Likud", ["Säkulare Peripherie"]) == "haupt_fest"
+        z = list(MM.ZIELMILIEUS["Likud"]); MM.HAUPTZIEL.pop("Likud"); c = next(q for q in s.politiker if q["partei"] == "Likud" and q.get("chef"))
         assert WN.hauptmilieu("Likud") == c["milieu"] in z
         MM.HAUPTZIEL["Likud"] = "Drusen"; d = s.wahl_milieu_partei["Likud"]; assert WN.hauptmilieu("Likud") == max(z, key=lambda m: d.get(m, 0))
 
@@ -401,7 +408,7 @@ def test_zielmilieus_setzen():
     """451 Der Spieler wechselt seine Zielmilieus selbst, wer wegfällt, bekommt 15 Groll, danach sind beide gesperrt."""
     from kern import modell as MM
     with stand() as (p, s):
-        alt = list(MM.ZIELMILIEUS["Likud"]); weg = alt[0]; fest = alt[1:]
+        alt = list(MM.ZIELMILIEUS["Likud"]); weg = "Säkulare Peripherie"; fest = ["Traditionelle"]
         neu = next(m for m in W.MIL if m not in alt and all((A.REL[m].get(z, 0) or 0) >= 0 for z in fest)); feind = next((m for m in W.MIL if m not in alt and any((A.REL[m].get(z, 0) or 0) < 0 for z in fest)), None)
         nein(p, "zielmilieus_setzen", "ziele_gleich", ziele=alt); nein(p, "zielmilieus_setzen", "ziele_anzahl", ziele=[]); nein(p, "zielmilieus_setzen", "ziele_ungueltig", ziele=["Quatsch"])
         if feind: nein(p, "zielmilieus_setzen", "ziele_verfeindet", ziele=fest + [feind])

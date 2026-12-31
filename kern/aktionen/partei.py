@@ -1,6 +1,6 @@
 """Eigene Partei. Gebäude, Finanzen, Umfragen, Haltungen, Thema, Zielmilieu, Rat."""
 import datetime, sys
-from .. import finanzen as FI, umfragen as UM, waehler as W, politiker as PO, parteien as PA, spieler as SP, wahlneu as WN, modell as MM, themen as TH, buendnis as BU
+from .. import finanzen as FI, umfragen as UM, waehler as W, politiker as PO, parteien as PA, spieler as SP, modell as MM, themen as TH, buendnis as BU
 from ..regierung import _V
 from . import aktion, folge_von
 A = sys.modules["abgeleitet"]
@@ -73,6 +73,18 @@ def _ressort_weg(s, fr, a, par):
     if a == "gehen" and q in (s.regierung.get("koalition") or ())[1:]:
         KO.austreten(s, q, KO.sitze_f(s), f"{q} verlässt die Koalition, ein Ressort wurde der Partei genommen")
 
+@folge_von("abspaltung")
+def _abspaltung(s, fr, a, par):
+    """239 Der Spieler führt die abgespaltene Partei weiter, seine alte übernimmt der Computer."""
+    p, neu = fr["partei"], fr["intern"]["neu"]
+    if a != "wechseln" or neu not in W.PARTEIEN or p not in s.menschen or neu in s.menschen: return
+    s.menschen[neu] = s.menschen.pop(p); s.fragen = [x for x in s.fragen if x["partei"] != p]
+    f = PO.FRAKTION_DER_PARTEI.get(p); koal = s.regierung.get("koalition") or ()
+    if f in koal[1:] and _V.HAUPT.get(f) == p: s.zufrieden.setdefault(f, 60.0)   # beim Spieler gibt es keinen Wert
+    fn = PO.FRAKTION_DER_PARTEI.get(neu)
+    if fn: getattr(s, "zufrieden", {}).pop(fn, None)
+    SP.setzen(s); s.melde(f"{p} wird jetzt vom Computer geführt")
+
 @folge_von("vizeamt")
 def _vizeamt(s, fr, a, par):
     ort, amt = fr["daten"]["ort"], fr["daten"]["amt"]
@@ -143,23 +155,17 @@ def _thema(s, p, gesetz):
 @aktion("thema_setzen", "Parteizentrale", _thema, lambda s, p: {"gesetz": {"art": "wahl", "werte": [None] + list(A.G)}})
 def thema(s, p, gesetz): s.partei_thema = dict(getattr(s, "partei_thema", None) or {}, **{p: gesetz})
 
-def _ziele(s, p, ziele, haupt=None):
+def _ziele(s, p, ziele):
     alt = list(MM.ZIELMILIEUS.get(p) or [])
     if not isinstance(ziele, (list, tuple)): return "ziele_ungueltig"
     neu = [m for m in ziele if m not in alt]; weg = [m for m in alt if m not in ziele]; ch = PO.chef(s, p)
-    if haupt and haupt not in ziele: return "haupt_ungueltig"
-    if haupt and haupt != WN.hauptmilieu(p) and A.TYP.get(p) != "Personen" and WN.hauptmilieu(p) in ziele and PA._gesperrt(s, p, "haupt"): return "ziele_gesperrt"
-    if not neu and not weg:
-        if haupt and haupt != WN.hauptmilieu(p): return "haupt_chef" if A.TYP.get(p) == "Personen" else {"grund": None, "folgen": {"haupt": haupt, "groll": 15}}
-        return "ziele_gleich"
+    if not neu and not weg: return "ziele_gleich"
     g = PA.ziele_grund(p, list(ziele), neu, ch["milieu"] if ch and ch["milieu"] in alt else None)
+    if g is None and PA.haupt_fest(p) in weg: g = "haupt_fest"
     if g is None and any(PA._gesperrt(s, p, m) for m in neu + weg): g = "ziele_gesperrt"
     return g or {"grund": None, "folgen": {"neu": neu, "weg": weg, "groll": 15}}
 @aktion("zielmilieus_setzen", "Parteizentrale", _ziele, lambda s, p: {"ziele": {"art": "mehrfach", "werte": list(W.MIL), "min": 1, "max": PA.PLATZ.get(A.TYP.get(p), 2)}})
-def ziele(s, p, ziele, haupt=None):
-    alt_h = WN.hauptmilieu(p)
-    if haupt and haupt != alt_h and A.TYP.get(p) != "Personen": PA.haupt_setzen(s, p, haupt, alt_h if alt_h in ziele else None)   # fällt es ganz weg, kommt der Groll schon vom Wechsel des Zielmilieus
-    if set(ziele) != set(MM.ZIELMILIEUS.get(p) or []): PA.ziele_setzen(s, p, list(ziele))
+def ziele(s, p, ziele): PA.ziele_setzen(s, p, list(ziele))
 
 @folge_von("zielmilieu")
 def _ziel(s, fr, a, par):

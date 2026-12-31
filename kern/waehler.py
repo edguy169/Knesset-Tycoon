@@ -1126,7 +1126,7 @@ def neue_partei(name, position, zielmilieus, mutter=None, gruppen_milieus=(), bi
     for k in M.D["kerninteressen"]:
         k["parteien"][name] = k["parteien"].get(_mm.KURZ.get(mutter, ""), 0) if mutter else 0
     if klientel: _mm.KLIENTEL.add(name)
-    _mm.NEUE_PARTEIEN.add(name)
+    _mm.NEUE_PARTEIEN.add(name); NEU_DRANG[name] = gedraengt(name)
     neu_paare, neu_vg = [], []
     if BINDUNG_GRUPPEN and gruppen and mutter:
         PARTEI_ASC[name] = asc
@@ -1165,6 +1165,19 @@ NEU_BONUS = float(os.environ.get("KT_NEU_BONUS", "1.0"))
 # Seit 192 gründet er erst kurz vor dem Ereignis Listen, bis zur Wahl sind es dann 17 bis 18 Wochen. Standard jetzt 0,5 Jahre
 NEU_HALB = float(os.environ.get("KT_NEU_HALB", "0.5")); NEU_ANSEHEN = os.environ.get("KT_NEU_ANSEHEN", "1") == "1"
 NEU_REST = {}   # Partei -> Teil ihres Ausgangswerts, der Neuheitsbonus ist (für eine eigene Halbwertszeit)
+GEDRAENGT_JAHRE = 4
+NEU_DRANG = {}   # Partei -> {Milieu: Teil des Neuheitsbonus, der dort zählt}
+def gedraengt(name):
+    """240 (Pascal, 31. Dezember 2026) Statt einer Grenze für Neugründungen. Je Milieu einzeln, jede andere Partei aus den letzten 4 Jahren, die es als
+    Haupt- oder Nebenmilieu hat, halbiert dort den Neuheitsbonus der nächsten."""
+    from .finanzen import _S
+    s = _S[0] if _S else None; seit = getattr(s, "partei_seit", None) or {}; out = {}
+    if not _WN.AN or s is None: return out
+    neu = [p for p, d in seit.items() if p != name and p in PARTEIEN and p not in AUS_PARTEIEN and (s.datum - d).days < 365 * GEDRAENGT_JAHRE]
+    for m in MIL:
+        n = sum(m in (_mm.ZIELMILIEUS.get(p) or ()) for p in neu)
+        if n: out[m] = 0.5 ** n
+    return out
 def neuheitsbonus(bek, bel=None):
     if "neuheit" in _os_aus(): return 0.0
     x = NEU_BONUS * max(0.0, min(1.0, (float(bek) - 40.0) / 40.0))
@@ -1201,7 +1214,7 @@ def probeumfrage(position, ziel, kand, mutter, gruppen_milieus, listen, bonus_fa
         if name in PARTEIEN: PARTEIEN.remove(name)
         M.D["positionen"].pop(name, None); _mm.ZIELMILIEUS.pop(name, None); _mm.HAUPTZIEL.pop(name, None); _mm.KURZ.pop(name, None)
         for k in M.D["kerninteressen"]: k["parteien"].pop(name, None)
-        _mm.KLIENTEL.discard(name); _mm.NEUE_PARTEIEN.discard(name); PARTEI_ASC.pop(name, None); NEU_SOG.pop(name, None)
+        _mm.KLIENTEL.discard(name); _mm.NEUE_PARTEIEN.discard(name); PARTEI_ASC.pop(name, None); NEU_SOG.pop(name, None); NEU_DRANG.pop(name, None)
         _mm.KANDIDATEN.pop(name, None); _mm.KAND_POS.pop(name, None); _mm.LISTEN_KOPF.pop(name, None)
         CHEF_AKTUELL.pop(name, None); CHEF_BEIM_START.pop(name, None)
         PAARE = alt["PAARE"]; VG = alt["VG"]; globals()["PAARE"] = PAARE; globals()["VG"] = VG

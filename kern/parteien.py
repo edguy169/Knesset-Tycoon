@@ -157,14 +157,6 @@ def ziele_setzen(s, p, ziel):
         if x[0] == p: s.ziel_konto[x] = 0.0
     _ANS().ziel_wechsel(s, p, neu, weg)   # 69
     ziele_melden(s, p, neu, weg)
-HAUPT_GROLL = 15
-def haupt_setzen(s, p, m, alt=None):
-    """Hauptmilieu wechseln, dieselben Folgen wie bei jedem Zielmilieu. Groll im bisherigen, danach 8 Jahre gesperrt."""
-    from . import politiker as PO
-    fr = PO.FRAKTION_DER_PARTEI.get(p); MM.HAUPTZIEL[p] = m
-    if fr and alt and alt != m:
-        for a in ("prag", "prinz", "kompr"): PO.gruppen_groll_plus(s, fr, alt, a, HAUPT_GROLL)
-    _sperren(s, p, "haupt", None)
 def ziele_melden(s, p, neu, weg):
     neu, weg = list(neu), list(weg)
     while neu or weg:
@@ -207,7 +199,11 @@ def _jung(s, p):
     seit = getattr(s, "partei_seit", {}).get(p)
     return seit is not None and (s.datum - seit).days < JUNG_JAHRE * 365
 
-def _gesperrt(s, p, m): return (getattr(s, "ziel_sperre", {}) or {}).get((p, m), s.datum) > s.datum
+def haupt_fest(p):
+    """Das Hauptmilieu bleibt, wie es bei der Gründung war (Pascal, 31. Dezember 2026). Nur in der Personenpartei folgt es dem Chef, und Protestparteien suchen
+    sich ihre Milieus nach dem Ärger."""
+    return None if _A().TYP.get(p) in ("Personen", "Protest") else W._WN.hauptmilieu(p)
+def _gesperrt(s, p, m): return m == haupt_fest(p) or (getattr(s, "ziel_sperre", {}) or {}).get((p, m), s.datum) > s.datum
 # 356 (Frage FCE, Pascal 17. Dezember 2026 ja, Standard, aus mit KT_AUS=kern_mitglieder, Werte S). Das Zielmilieu mit den meisten Mitgliedern der Partei ist ihr Kern
 # und wird wie ein Milieu, in dem sie die stärkste Liste ist, nie aufgegeben. Vorbild wie im Doc, der Likud gab unter keinem Chef seine
 # Kernwähler auf. Vorher konnte eine Partei ihr größtes Milieu tauschen, sobald sie dort an einer Wahl nicht mehr vorn lag (v630 Lauf 27)
