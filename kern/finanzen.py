@@ -47,6 +47,17 @@ def anhaenger(s, p):
             return anteil * _wb() * 0.7
     return 0.0
 
+def anhaenger_jahr(s, p, merken=False):
+    """178 Schnitt der Anhänger über die letzten zwölf Monate, für die Obergrenze der Mitglieder. Eine schlechte Umfrage allein kostet so
+    keine Mitglieder. merken nimmt den Stand dieser Woche auf (einmal je Woche)."""
+    v = s.__dict__.setdefault("anhang_verlauf", {}); an = anhaenger(s, p) or 0.0
+    if merken: v[p] = (v.get(p, []) + [round(an)])[-52:]
+    x = v.get(p); return sum(x) / len(x) if x else an
+def anhang_zusammen(s, klein, gross):
+    """178 Nach Fusion oder Anschluss zählen die Anhänger beider Parteien."""
+    v = getattr(s, "anhang_verlauf", None) or {}; a, b = v.get(gross, []), v.pop(klein, [])
+    if a and b: v[gross] = [x + (b[i - len(a)] if len(a) - i <= len(b) else b[0]) for i, x in enumerate(a)]
+
 def _konto(p, s):
     if p not in s.fin:
         s.fin[p] = dict(konto=0.0, schuld=0.0, mitglieder={}, zentrale=1, buero=0, center=0, abbau=[], werbung=[], vorschuss=0.0,
@@ -157,7 +168,7 @@ def woche(s):
         n = sum(f["mitglieder"].values())
         f["konto"] += n * s.beitrag / 52; buchen(s, f, "beitraege", n * s.beitrag / 52)
         # Mitglieder, natürlicher Abgang 0,1 % je Woche, Schwankung, Obergrenze 15 % der Wahlabsicht mal Überlast
-        an = anhaenger(s, p)
+        an = anhaenger_jahr(s, p, merken=True)   # 178
         ober = 0.15 * an * ueberlast(s, p) if an else n
         unter = sum(1 for q in s.politiker if q.get("partei") == p and q.get("status") == "aktiv")
         # v338 (Lücke 167) Schwankung wie im Original, mal 1 plus Zufall mit Streuung 0,5 %, in je einem Viertel der Wochen +1 oder −1,
@@ -171,7 +182,7 @@ def woche(s):
         if sum(f["mitglieder"].values()) < unter: _zugang(f, p, unter - sum(f["mitglieder"].values()), "politiker")
         # Anwerbebüro
         if f["buero"] and an:
-            _zugang(f, p, BUERO[f["buero"]][2] * an / 1e5 * max(0.0, 1 - n / max(ober, 1)), "buero")
+            _zugang(f, p, BUERO[f["buero"]][2] * (anhaenger(s, p) or 0.0) / 1e5 * max(0.0, 1 - n / max(ober, 1)), "buero")
         if monat:
             f["konto"] += 0.06 * s.fin_einheit * (sitze.get(p, 0) + 1) if sitze.get(p, 0) > 0 else 0.0
             buchen(s, f, "staatsgeld", 0.06 * s.fin_einheit * (sitze.get(p, 0) + 1) if sitze.get(p, 0) > 0 else 0.0)
@@ -401,7 +412,7 @@ def werbung_zugang(s):
         if not Wd: continue
         p = d["ps"][0]; f = s.fin.get(p)
         if not f: continue
-        an = anhaenger(s, p) or 0.0; ober = 0.15 * an
+        an = anhaenger_jahr(s, p); ober = 0.15 * an
         n = sum(f["mitglieder"].values())
         if not an or n >= ober: continue
         vert = (getattr(s, "wahl_milieu", {}) or {}).get(L, {}); tot = sum(vert.values()) or 1.0

@@ -153,7 +153,7 @@ def pruefen(s):
             # Not gilt für das Gespräch das doppelte Fenster je Kernachse (Doc Auslöser, Zeile Hürde, 200) und auf einer Achse, die für
             # beide Kernachse ist, höchstens 50 Abstand ohne Bindeglied (Zeile Nähe, 60). Beides galt nur beim Ereignis Listen. Ohne
             # Gespräch kein Angebot und kein verdeckter Wert. Schalter KT_AUS=anschluss_gespraech
-            if GESPRAECH_NOT and (B.konflikt([p, q]) or not B.redet(p, q, B.NOT_FENSTER)): continue
+            if GESPRAECH_NOT and (B.konflikt([p, q]) or B.rand([p, q]) or not B.redet(p, q, B.NOT_FENSTER)): continue
             # FAR (Folgeauftrag zu v40, Punkt 1 d, von Pascal entschieden am 15. Dezember 2026, Standard, 321). Wer sich anschließt, gibt sein
             # Profil auf, bei der Fusion beide. Für das Gespräch zählt deshalb seine eigene Kernachse (Gewicht 3) mit dem Fenster der Not
             # (50), auch wenn sie dem anderen weniger wichtig ist (Doc Nähe, „zusammen mindestens 5“ gilt dort für Listen)
@@ -387,6 +387,7 @@ def zusammenlegen(s, klein, gross, art, chef_=None, zusage=True, bleibt=None):
     fin = getattr(s, "fin", {})
     if klein in fin and gross in fin:
         a, b = fin[gross], fin[klein]
+        from .finanzen import anhang_zusammen; anhang_zusammen(s, klein, gross)
         from .finanzen import grund_merken; grund_merken(s, a, zusammenschluss=sum(b["mitglieder"].values()))
         for m, n in b["mitglieder"].items(): a["mitglieder"][m] = a["mitglieder"].get(m, 0) + n
         for k in ("zentrale", "buero", "center"): a[k] = max(a[k], b[k])

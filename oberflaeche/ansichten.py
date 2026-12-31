@@ -559,7 +559,7 @@ def groll_liste(q):
 
 @sicht("Mitglieder")
 def mitglieder(b, p):
-    s = b.s; par = b.ich or V.HAUPT.get(max(b.sz, key=b.sz.get)); f = s.fin[par]; an = FI.anhaenger(s, par); z = []
+    s = b.s; par = b.ich or V.HAUPT.get(max(b.sz, key=b.sz.get)); f = s.fin[par]; an = FI.anhaenger(s, par); aj = FI.anhaenger_jahr(s, par); z = []
     ganz = dict(zip(f["mitglieder"], aufteilen(list(f["mitglieder"].values()), round(sum(f["mitglieder"].values())))))
     for m, n in ganz.items():
         if not n: continue
@@ -578,8 +578,8 @@ def mitglieder(b, p):
         return round(sum(f["mitglieder"].values()) - alt[-1]) if alt else None
     j_ = s.datum.year; gj = {**(f.get("mitglieder_gruende_jahre") or {})}; gj[f.get("mitglieder_gruende_jahr", j_)] = f.get("mitglieder_gruende") or {}
     jahre = {k: {x: round(n) for x, n in (gj.get(y) or {}).items() if abs(n) >= .5} or None for k, y in (("dieses", j_), ("letztes", j_ - 1))}   # 178
-    return {"jahre": jahre, "jahr_nr": j_, "partei": par, "monat": seit(30), "jahr": seit(365), "zeilen": sorted(z, key=lambda x: -x[4]), "gesamt": round(sum(f["mitglieder"].values())), "ober": round(.15 * an * u) if an else None, "verlauf": ms, "zugang": round(zu), "abgang": round(ab), "gruende": ber,
-            "buero_zugang": round(FI.BUERO[f["buero"]][2] * an / 1e5 * max(0.0, 1 - sum(f["mitglieder"].values()) / max(.15 * an * u, 1)), 1) if f["buero"] and an else 0}
+    return {"jahre": jahre, "jahr_nr": j_, "partei": par, "monat": seit(30), "jahr": seit(365), "zeilen": sorted(z, key=lambda x: -x[4]), "gesamt": round(sum(f["mitglieder"].values())), "ober": round(.15 * aj * u) if aj else None, "verlauf": ms, "zugang": round(zu), "abgang": round(ab), "gruende": ber,
+            "buero_zugang": round(FI.BUERO[f["buero"]][2] * an / 1e5 * max(0.0, 1 - sum(f["mitglieder"].values()) / max(.15 * aj * u, 1)), 1) if f["buero"] and an else 0}
 
 def grenze_laufend(s, p):
     """Freier Betrag unter der Grenze für laufende Ausgaben, dieselbe Rechnung wie finanzen.ausgabengrenze_ok, nur ohne zu buchen"""

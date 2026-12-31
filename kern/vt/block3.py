@@ -330,6 +330,7 @@ def summe(p, L, fraktion, listen_rest, spitze=None, voll=False):
         # FAD (Folgeauftrag zu v35, Punkt 8, Messschalter KT_AN=ohne_bw60). Das Doc kennt die Linie bei Beziehungswert −60 nicht, gemessen wird ohne sie
         if groll(p, q) >= 60 or (BW[(p, q)] < -60 and not OHNE_BW60): return -999
     if rat_konflikt(L): return -999   # 212, Partei mit Rat nur mit Rat oder Rabbiner
+    if rand(L, bool(fraktion)): return -999   # 59
     # Sitze
     allein, _ = sitze([[x] for x in P if x not in L] + [[x] for x in L])
     seats_allein = allein[(p,)]; v_allein = V[p]
@@ -676,7 +677,19 @@ def rat_konflikt(L):
     return False
 BUND = {}        # 505. Partei -> Parteien in derselben Fraktion, gesetzt von kern/listenereignis.einstellen
 ALLEIN = set()   # 507. Parteien, die diese Wahl sicher allein antreten
+# 59 (Pascal, 31. Dezember 2026) Wer in einem Feld in der Mitte liegt, geht mit keiner Partei auf eine Liste, die dort weit am Rand liegt, egal wie
+# wichtig ihm das Feld ist. Ausnahme ist die Not an der Hürde, dann nur ohne gemeinsame Fraktion. Kommunal gilt es nicht
+RAND_AN = "liste_rand" not in (_os.environ.get("KT_AUS") or "").split(","); RAND_MITTE = float(_os.environ.get("KT_RAND_MITTE", "30")); RAND_AB = float(_os.environ.get("KT_RAND_AB", "80"))
+def rand(L, fraktion=True):
+    """(Partei am Rand, Partei in der Mitte, Achse), wenn die Liste daran scheitert, sonst None."""
+    if not RAND_AN or KOMMUNAL is not None: return None
+    for p, q in itertools.permutations(L, 2):
+        if not fraktion and p in V and pfall(V[p], p) > K('AUSL_HUERDE', 0.20): continue
+        for a in "SNRWF":
+            if abs(POS[p][a]) <= RAND_MITTE and abs(POS[q][a]) >= RAND_AB: return q, p, a
+    return None
 def konflikt(L):
+    if len(L) > 1 and rand(L, False): return True
     if ALLEIN and len(L) > 1 and any(p in ALLEIN for p in L): return True
     if rat_konflikt(L): return True
     """v337 (60) Zwei Parteien mit derselben Kernachse (beide Gewicht 3) liegen dort mehr als 50 auseinander,

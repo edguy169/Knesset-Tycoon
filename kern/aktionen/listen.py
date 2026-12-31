@@ -33,6 +33,7 @@ def unpassend(L):
     if B.rat_konflikt(L):
         st = next((p for p in L if p in B.RAT_STRENG), None) or next((p for p in L if p in B.RAT_FUEHRUNG), None)   # 481 auch ein Rabbiner ohne Rat bindet
         return {"art": "rat", "a": st, "b": next((q for q in L if q not in B.RAT_FUEHRUNG and q not in B.RAT_STRENG), None)}
+    if r := B.rand(L, False): return {"art": "rand", "achse": r[2], "a": r[0], "b": r[1]}   # 59
     P = B.POS
     for p, q in itertools.combinations(L, 2):
         for a in "WRSFN":
@@ -169,7 +170,7 @@ class Mensch:
                 if a == "ablehnen": return "abgelehnt", 0.0
                 werte.append(1e5); continue
             v = B.summe(x, neu, fr, None) + plus[x] + hv(p, x); werte.append(v)
-            warum = "inhalt" if not B.inhalt_ok(x, M, L) else "wert" if v < -15 else "kein_gewinn" if not B._au(x, neu, L, M) else None
+            warum = "ohne_fraktion" if B.rand(neu, fr) else "inhalt" if not B.inhalt_ok(x, M, L) else "wert" if v < -15 else "kein_gewinn" if not B._au(x, neu, L, M) else None
             if warum: self.warum = [x, warum]; return "abgelehnt", 0.0
             if v < _ja_grenze(x): knapp = True; self.warum = [x, "wert"]
         if knapp: return "verlangt_mehr", 0.0
