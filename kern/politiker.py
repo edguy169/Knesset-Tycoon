@@ -1851,6 +1851,11 @@ def bestes_angebot(s, p):
 # steht Gantz bei der Religion mit −40 genau am Rand des Säkularen Zentrums (−100 bis −40). Wandert die Spanne mit der Stimmung um
 # 2 Punkte, gilt er nicht mehr als gründungsfähig und lässt sich trotz Wert 130 für die eigene Partei anwerben
 SPANNE_TOL = 10.0
+def will_eigene(p):
+    """259 (Doc Anwerben, ein Star mit eigenem Ego geht nicht unter einen anderen, und Abwerben, den Egoisten nur für das Spitzenamt). Ein
+    parteiloser Egoist, der mit einer eigenen Partei eher über die Hürde käme, geht in keine fremde. Vorher ging Barak in jedem Lauf direkt nach
+    der Wahl 2015 zu Kulanu und Gantz 2018 zu Kulanu oder zur Arbeitspartei."""
+    return p["typ"] == "Egoist" and p["partei"] is None and "will_eigene" not in _AUS and parteilos_gruendbar(p) and huerden_chance(p) >= 0.5
 def parteilos_gruendbar(p):
     """Bedingung der Gründung durch Parteilose, Bekanntheit ab 60, kein Loyalist, eine Wählergruppe, in deren Spanne er liegt."""
     if p["partei"] is not None or p["bek"] < GRUEND_BEK or p["typ"] == "Loyalist": return False
@@ -2464,6 +2469,7 @@ def eintritte(s):
             # die eigene Partei. So geht ein Star mit eigenem Ego nicht unter einen anderen (Doc Anwerben), er wartet auf das
             # letzte Jahr vor der Wahl und gründet
             if _os_pm.environ.get("KT_DBG_GRUEND") == p["name"]: _dbg_ruhig(s, lambda: print("DBG-ANWERB", s.datum, partei, "neu", round(neu, 1), "gruendbar", parteilos_gruendbar(p), "Wert", round(gruend_wert(p), 1), flush=True))
+            if will_eigene(p): continue   # 259
             if parteilos_gruendbar(p) and gruend_wert(p) > (0 if _ABWAEGUNG else 20) and gruend_wert(p) >= neu: continue   # 239
             alt = summe_beitritt(s, p, p["partei"]) if p["partei"] else 0.0
             alt = alt if alt is not None else -99
@@ -2510,6 +2516,7 @@ def werbe_wert(s, p, partei, angebot):
     a = 20 * _chance_reg(s, partei) if angebot == "amt_zusage" else KEIN_ANGEBOT[angebot]
     neu_ = summe_beitritt(s, p, partei, a)
     if neu_ is None: return None
+    if will_eigene(p): return None   # 259
     if parteilos_gruendbar(p) and gruend_wert(p) > (0 if _ABWAEGUNG else 20) and gruend_wert(p) >= neu_: return None
     alt = summe_beitritt(s, p, p["partei"]) if p["partei"] else 0.0
     return min(neu_, neu_ - (alt if alt is not None else -99)) - (5 if p["typ"] == "Strippenzieher" else 0)
