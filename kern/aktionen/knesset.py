@@ -127,11 +127,12 @@ def aufloesungsgesetz(s, p):
     if sum(sz[q] for q in dafuer) < 61:
         s.__dict__.setdefault("aufloesung_nein", {}).pop(p, None); dazu = [q for q in KO.aufloesung_spieler(s, dafuer, sz) if q not in dafuer]
         if sum(sz[q] for q in dafuer + dazu) < 61: return {"grund": "keine_mehrheit"}
+        dafuer = dafuer + dazu
     koal = s.regierung["koalition"]
     if f in koal[1:]:   # ein Partner, der die eigene Regierung auflöst, bricht sie wie bei einer gescheiterten Bestätigung
         treu = [x for x in koal if x != f and (getattr(s, "anreiz", None) or {}).get(x, 0) <= 10]
         if treu: KO._bruch_folgen(s, f, treu)
-    KO.aufloesen(s, f, "gesetz", sz)
+    KO.aufloesen(s, f, "gesetz", sz, dafuer)
 
 def _amt_lage(s, p):
     g = _neuwahl_lage(s, p)

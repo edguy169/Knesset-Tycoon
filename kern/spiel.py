@@ -502,7 +502,9 @@ def _bildung_rechnen(s, W, ende):
         if wer and melden and (P[0], frozenset(wer)) not in gesagt:
             gesagt.add((P[0], frozenset(wer))); _sprengt_melden(s, P, T, wer, log=False)
         return wer
-    regierung._V.HAELT[0] = haelt; ende_haelt = lambda: regierung._V.HAELT.__setitem__(0, None)
+    from . import neuwahlschuld as NS; regierung._V.NEIN_PREIS[0] = NS.PREIS_NEIN * NS.stufe(s)   # 243
+    regierung._V.HAELT[0] = haelt
+    def ende_haelt(): regierung._V.HAELT[0] = None; regierung._V.NEIN_PREIS[0] = 0.0
     try: return _bildung_rechnen2(s, W, ende, _seed, tag)
     finally: ende_haelt()
 
@@ -626,7 +628,9 @@ def _bildung_abschluss(s, W, r, tag, je, weg):
         koalition.start(s, r); politiker.aemter(s, neu=True); themen.empoerung_regierung(s); s.regierung_seit = s.datum
         _TR.nach_bildung(s, themen._koal_parteien(s))
         from . import beliebtheit; beliebtheit.koalition_verhasst(s)
-    else: neuwahl(s, nach_versuchen=True, ab=tag)
+    else:
+        from . import neuwahlschuld; neuwahlschuld.gescheitert(s)   # 243
+        neuwahl(s, nach_versuchen=True, ab=tag)
 
 def neuwahl(s, nach_versuchen=False, ab=None):
     """Vorgezogene Wahl 18 Wochen später (Wege zur vorgezogenen Neuwahl). Bis dahin regiert die alte Regierung weiter."""
@@ -634,6 +638,7 @@ def neuwahl(s, nach_versuchen=False, ab=None):
     if s.termine.get("knesset") and s.termine["knesset"] <= s.datum + vor + datetime.timedelta(weeks=18) and not nach_versuchen: return
     s.termine["knesset"] = (ab or s.datum) + vor + datetime.timedelta(weeks=18)
     s.neuwahl_ab = (s.datum, s.termine["knesset"])   # für das Fenster der Gründungen bis zum Ereignis Listen
+    s.__dict__.setdefault("neuwahlen_log", []).append(s.datum)   # 243
     s.melde("Neuwahl am " + s.termine["knesset"].isoformat())
 
 def _boykott_aufruf(s):

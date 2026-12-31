@@ -590,6 +590,7 @@ OHNE_GB = 2   # höchstens so viele je Regierung
 def ohne_gb(kopf, combo, halter):
     """105 (Pascal, 31. Dezember 2026) Wer in der Verhandlung einen Minister ohne Geschäftsbereich bekommen hat. Steht unter _og, nur ohne eigenes Ministerium."""
     return [q for q in (halter.get("_og") or ()) if q != kopf and q in combo and q not in halter.values()]
+NEIN_PREIS = [0.0]   # 243 ab der zweiten Neuwahl in zwei Jahren kostet ein Nein in der Regierungsbildung Wähler, gesetzt von kern/spiel.py
 def summe(f, kopf, combo, halter, gesetz, tol=(), tolq=()):
     set_reich(combo)
     """Summe für Partner f (oder den Verhandler, wenn f == kopf)."""
@@ -623,6 +624,7 @@ def summe(f, kopf, combo, halter, gesetz, tol=(), tolq=()):
     if f != kopf and f in UMFRAGE_SITZE: rw += -2 * (UMFRAGE_SITZE[f] - SITZE.get(f, 0)) * (2 if LETZTER[0] else 1)   # v338 (Lücke 171) im letzten Versuch doppelt
     if f != kopf and kopf != ALTER_KOPF[0]: rw += UNMUT.get(f, 0.0)
     if tolerierer: rw *= 0.5
+    if f != kopf: rw += NEIN_PREIS[0]
     s = rw
     _t = TEILE[0]
     if _t is not None:

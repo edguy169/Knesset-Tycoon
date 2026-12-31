@@ -771,7 +771,7 @@ def _wahl0(s): return max([str(d) for d, x in s.chronik if x.startswith("Knesset
 def _austritt_frei(s):
     """Punkt A. Ist in dieser Legislatur ein Partner von sich aus ausgetreten (Austritt oder Bruch, kein Rauswurf)?"""
     return getattr(s, "austritt_legislatur", None) == _wahl0(s)
-WAHLMUEDE = float(__import__("os").environ.get("KT_WAHLMUEDE", "15"))
+from . import neuwahlschuld as NS
 def neuwahlanreiz(s, warten=False):
     """Neuwahlanreiz je Fraktion nach dem Doc (v337, 67). Gewinn sind die Sitze nach der letzten Umfrage minus die jetzigen
     je Sitz 5 mal Stimmengewicht, dazu die erwarteten Ämter danach, also Sitzanteil an 61 mal 20 mal Chance zu regieren,
@@ -898,10 +898,10 @@ def neuwahlanreiz(s, warten=False):
     # zweite Wahl 2015. Bis zur sechsten Umfrage seit der Wahl gibt es deshalb keinen positiven Anreiz. Schalter KT_AUS=anreiz_warten
     # Nur bei der wirklichen Entscheidung jede Woche (warten=True). Die Rechnungen vorab, ob jemand eine neue Regierung gleich wieder
     # sprengen würde (Entscheidung B) und ob der Erste die Rotation hält, rechnen mit dem Anreiz nach dem Warten, wie er später gilt
-    # 243 (Eichrunde 1.2, Wert S, Vorbild 2019 bis 2022, nach vier Wahlen kam 2021 eine Regierung, die vorher niemand wollte). Jede Knessetwahl der letzten
-    # zwei Jahre nach der ersten macht noch eine teurer, für alle gleich. Ohne das fand sich in Läufen fünf Jahre lang keine Regierung
-    muede = WAHLMUEDE * max(0, sum(1 for d, x in s.chronik if x.startswith("Knessetwahl ") and (s.datum - datetime.date.fromisoformat(str(d)[:10])).days <= 730) - 1)
-    if muede: out = {f_: a_ - muede for f_, a_ in out.items()}
+    # 243 (Pascal, 31. Dezember 2026) Ab der zweiten Neuwahl in zwei Jahren kostet sie den Schuldigen Wähler, damit rechnet jeder. Hat die
+    # Regierung keine Mehrheit mehr, ist das ein guter Grund, vor dem Eintritt in eine neue Regierung nicht
+    preis = 0.0 if warten and mehrheit < 61 else NS.PREIS * NS.stufe(s)
+    if preis: out = {f_: a_ - preis for f_, a_ in out.items()}
     if warten and basis is None and ANREIZ_WARTEN: out = {f_: min(0.0, a_) for f_, a_ in out.items()}
     return out
 
@@ -981,9 +981,10 @@ def misstrauen_pruefen(s):
         if opp and SP.fuehrt(max(opp, key=lambda f: sz[f])) and sum(sz.get(x, 0) for x in koal) < 61: return bool(nachverhandlung(s))
     return misstrauen(s)
 
-def aufloesen(s, von, wie, sz=None):
+def aufloesen(s, von, wie, sz=None, dafuer=()):
     """Die Knesset löst sich auf, Wahl 18 Wochen später. wie ist gesetz (61 Stimmen) oder amt (Ministerpräsident)."""
     from .spiel import neuwahl
+    NS.aufgeloest(s, von, dafuer, sz or sitze_f(s))   # 243
     _AN.aufgeloest(s, von)   # 69
     if wie == "gesetz":
         s.melde(f"{von} bringt das Auflösungsgesetz ein")
@@ -1726,12 +1727,13 @@ def woche(s, neuwahl):
         if SP.MENSCHEN and wollen: wollen += aufloesung_spieler(s, wollen, sz)
         if sum(sz[f] for f in wollen) >= 61:
             von = max(wollen, key=lambda f: s.anreiz.get(f, 0))
-            aufloesen(s, von, "gesetz", sz); return
+            aufloesen(s, von, "gesetz", sz, wollen); return
         # v338 (Lücke 119) ein Partner, der Neuwahlen will, tritt aus, wenn sein Austritt die Mehrheit kostet
         for q in koal[1:]:
             if s.anreiz.get(q, 0) > 10 and q in s.zufrieden and sum(sz.get(x, 0) for x in koal) >= 61 and sum(sz.get(x, 0) for x in koal if x != q) < 61:
                 treu = [x for x in koal if x != q and s.anreiz.get(x, 0) <= 10]
                 austreten(s, q, sz, f"{q} verlässt die Koalition, um Neuwahlen zu erzwingen", treu)
+                NS.zahlen(s, [q], [])   # 243 den Partnern hat er schon die Zusage gebrochen, es fehlen die Wähler
                 s.__dict__.setdefault("neuwahl_gegangen", {})[q] = (koal[0], _wahl0(s))   # kommt zu diesem Regierungschef bis zur Wahl nicht zurück
                 koal = s.regierung["koalition"]; break
         # v337 (H) Auflösung durch den Ministerpräsidenten bei wackelnder Mehrheit

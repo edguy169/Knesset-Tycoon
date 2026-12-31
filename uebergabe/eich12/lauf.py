@@ -17,7 +17,7 @@ def milieus():
     for m in W.MIL:
         t = sum(d[p].get(m, 0.0) for p in d) or 1.0; out[m] = {p: round(100 * d[p].get(m, 0.0) / t, 1) for p in d if d[p].get(m, 0.0) / t >= 0.01}
     return out
-WICHTIG = (" gründet ", "spaltet sich ab", "löst sich auf", "fusioniert", "schließt sich", "platzen", "Neuwahlen zu erzwingen", "Misstrauen", "löst die Knesset auf", "Regierung ", "Erweiterung", "Nachverhandlung", "keine Neuwahl",
+WICHTIG = ("Die Wähler geben", " gründet ", "spaltet sich ab", "löst sich auf", "fusioniert", "schließt sich", "platzen", "Neuwahlen zu erzwingen", "Misstrauen", "löst die Knesset auf", "Regierung ", "Erweiterung", "Nachverhandlung", "keine Neuwahl",
            "Haltung", "beginnt einen", "Unruhen", "als Zielmilieu", "getrennt an", "wechselt zu", "Ministerpräsident")
 nw = 0; c = len(s.chronik); jahr = s.datum.year; alt_reg = None; woche = 0; fehler = None
 try:
