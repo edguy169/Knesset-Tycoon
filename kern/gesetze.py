@@ -17,18 +17,16 @@ BETRAG_PUNKTE = {("Verteidigungsbudget", "S"): 80 / 11 * 5.6,              # 45 
                  ("Kindergeld", "R"): 2.5,                                  # je 10 % 2,5 Punkte Richtung religiös
                  ("Wehrdienstdauer", "S"): 10 / 12 * 2, ("Wehrdienstdauer", "F"): 27 / 12 * 2,   # je Monat 10/12 und 27/12
                  ("Mindestalter für Haft", "F"): 20 * 1.4,                  # 16 −40, 12 +40
-                 ("Renteneintrittsalter", "W"): 5.0}   # v338 (Lücke 228) ein Schritt ist ein Jahr für ein Geschlecht, Mittel beider
+                 ("Renteneintrittsalter", "W"): 5.0, ("Renteneintrittsalter Frauen", "W"): 5.0}   # 83 zwei Gesetze, ein Schritt ist ein Jahr
 BETRAG_GROESSE = {"Wehrdienstdauer": 2 / 3.2,    # Schritt in Zehnteln des Startbetrags
-                  "Renteneintrittsalter": 0.5}   # v338 (Lücke 228) ein Jahr für die Hälfte (ein Geschlecht)
+                  "Renteneintrittsalter": 0.5, "Renteneintrittsalter Frauen": 0.5}   # v338 (Lücke 228) ein Jahr für die Hälfte (ein Geschlecht)
 BETRAG_GRENZEN = {"Wehrdienstdauer": (-4, 2)}    # 24 bis 36 Monate bei Start 32
 
 def rentenalter():
-    """v338 (Lücke 228, Doc 3913, 1878) Männer und Frauen getrennt, Start 67 und 62, Schritt ein Jahr. Ü: Erhöhen hebt zuerst das
-    Alter der Frauen, Senken zuerst das der Männer, abwechselnd. Rückgabe (Männer, Frauen)."""
-    e = A.G.get("Renteneintrittsalter", {}).get("achsen", {}).get("W")
-    n = e.get("n", 0) if e else 0
-    if n >= 0: return 67 + n // 2, 62 + (n + 1) // 2
-    return 67 - (-n + 1) // 2, 62 - (-n) // 2
+    """83 Männer und Frauen haben je ein eigenes Gesetz, Start 67 und 62, ein Schritt ist ein Jahr. Rückgabe (Männer, Frauen)."""
+    n = [(A.G.get(g, {}).get("achsen", {}).get("W") or {}).get("n", 0) for g in RENTE]
+    return 67 + n[0], 62 + n[1]
+RENTE = ("Renteneintrittsalter", "Renteneintrittsalter Frauen")
 
 def punkte(g, a): return BETRAG_PUNKTE.get((g, a), BETRAG_SCHRITT * A.betrag_vz(g, a))   # v338 (Befund 104) Richtung je Achse
 

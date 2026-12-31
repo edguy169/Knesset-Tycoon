@@ -1317,6 +1317,16 @@
    }
   }
  },
+ "Renteneintrittsalter Frauen": {
+  "ressort": "Wirtschaft und Soziales",
+  "ressortname": "Renteneintrittsalter Frauen",
+  "achsen": {
+   "W": {
+    "betrag": true,
+    "start": 0.0
+   }
+  }
+ },
  "Schulbudget": {
   "ressort": "Bildung",
   "ressortname": "Schulbudget",

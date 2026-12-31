@@ -82,7 +82,9 @@ class Mensch:
             if z.L is None: continue
             for _ in range(12):   # mehrere Schritte in einer Runde, bis er sie beendet
                 daten = z.lage()
-                a, par = SP.frage_jetzt(p, "listen", "Listen", daten, ["weiter"] + (["annehmen", "gegenangebot", "ablehnen"] if z.ange else []) + (["anbieten"] if daten["moeglich"] else []))
+                if p in self.__dict__.setdefault("fertig_", set()) and not z.ange: break   # 18 zum Ende, nur ein Angebot hält noch an
+                a, par = SP.frage_jetzt(p, "listen", "Listen", daten, ["weiter", "ende"] + (["annehmen", "gegenangebot", "ablehnen"] if z.ange else []) + (["anbieten"] if daten["moeglich"] else []))
+                if a == "ende": self.fertig_.add(p); break
                 if a == "weiter": break
                 z.tun(a, par)
         return annahme

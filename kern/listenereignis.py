@@ -436,6 +436,15 @@ def ereignis_listen(s, nur_alte=False):
 P_HETZE = 0.25       # (S) Ü, das Höchstgericht schloss Ben-Ari (April 2019), Marzel und Gopstein (September 2019) aus, ließ aber Marzel 2003, 2015 und April 2019, Ben-Ari 2009 und 2013 und Ben-Gvir seit 2019 jedes Mal zu, etwa 3 von 13 Prüfungen
 P_ABLEHNUNG = 0.05   # (S) Ü, Bishara und Tibi 2003, Zoabi 2013 und 2015, Cassif 2019, alle wieder zugelassen
 MAESSIGUNG = 0.2   # (S)
+P_MAESSIGT = {"Überzeugter": 0.0, "Volkstribun": 0.25, "Egoist": 0.5, "Loyalist": 0.75, "Karrierist": 0.9, "Strippenzieher": 0.9}   # 214, wie oft sich ein Typ mäßigt
+TON = {True: (-2, 2), False: (4, -2)}   # 214, gemäßigt oder nicht, Wirkung auf die Beliebtheit im eigenen Milieu und in den fremden
+def _fremde(p): return [m for m in W.MIL if m != p.get("milieu") and A.REL.get(p.get("milieu"), {}).get(m, 0) <= 0]
+def _ton_wirkung(p, ja):
+    """214 Je bekannter einer ist, desto mehr bewegt es."""
+    from . import beliebtheit as _BL
+    k = float(p.get("bek") or 0) / 100; eigen, fremd = TON[ja]
+    if p.get("milieu") in W.MIL: _BL.stoss_milieu(p, p["milieu"], eigen * k)
+    for m in _fremde(p): _BL.stoss_milieu(p, m, fremd * k)
 def ausschluss_7a(s):
     """160 (BI, von Pascal entschieden). Paragraf 7A Grundgesetz, die Knesset. Vor jeder Knessetwahl, beim Ereignis Listen, wird der
     Ausschluss von Listen und Kandidaten beantragt, wenn ein Grund vorliegt (Hetze zum Rassismus, Ablehnung Israels als jüdischer und
@@ -456,17 +465,22 @@ def ausschluss_7a(s):
         if p["pos"]["N"] >= 95 and p["pos"]["S"] >= 95: grund, q = "Hetze zum Rassismus", P_HETZE
         elif p["pos"]["N"] <= -80: grund, q = "Ablehnung Israels als jüdischer und demokratischer Staat", P_ABLEHNUNG
         else: continue
-        # 169 (BR, von Pascal entschieden, Faktor S). Mäßigung vor der Wahl ist eine Wahl des Politikers. Wem Stimmen oder Ämter mehr
-        # zählen als Inhalte (Typ, alle außer dem Überzeugten), der mäßigt vor der Wahl seinen Auftritt, das Risiko sinkt auf ein
-        # Fünftel. Der Überzeugte tut das nicht. Seine Position ändert sich dadurch nicht. Vorbild Ben-Gvir, nie ausgeschlossen,
-        # Gegenprobe Marzel, Gopstein und Ben-Ari, 2019 ausgeschlossen. Schalter KT_AUS=maessigung_7a
-        tg = _V.TYPGEW.get(p.get("typ"), (1, 1, 1))
-        if tg[0] < max(tg[1], tg[2]) and "maessigung_7a" not in os.environ.get("KT_AUS", ""):
-            q *= MAESSIGUNG
-            if not p.get("maessigt"): p["maessigt"] = True; s.melde(f"{p['name']} ({p['partei']}) mäßigt vor der Wahl seinen Auftritt")
+        # 214 (Pascal, 31. Dezember 2026) Mäßigung ist eine Wahl des Politikers. Mäßigt er sich, sinkt das Risiko auf ein Fünftel, die eigenen
+        # Leute nehmen es übel und fremde Milieus sind milder, sonst umgekehrt. Computer nach dem Typ, der Spieler entscheidet für seine Leute.
+        # Seine Position ändert sich dadurch nicht. Schalter KT_AUS=maessigung_7a
+        if "maessigung_7a" not in os.environ.get("KT_AUS", ""):
+            wuerfel = rnd.random(); platz, plaetze = PO.ministerplatz(s, p) if grund.startswith("Hetze") else (0, 0); aussicht = 0 < platz <= plaetze
+            if SP.ist(p["partei"]):
+                ja = SP.frage_jetzt(p["partei"], "maessigen", "Listen", {"person": p["name"], "risiko": round(100 * q), "risiko_mild": round(100 * q * MAESSIGUNG), "eigen": p.get("milieu"), "fremd": _fremde(p), "platz": platz if plaetze else None, "plaetze": plaetze}, ["maessigen", "nicht"])[0] == "maessigen"
+            else:   # wer ein Ministerium in Aussicht hat, hat mehr zu verlieren, außer dem Überzeugten ist ihm das wichtig
+                k = P_MAESSIGT.get(p.get("typ"), 0.5); ja = wuerfel < (k + (1 - k) / 2 if aussicht and k else k)
+            if ja: q *= MAESSIGUNG
+            s.melde(f"{p['name']} ({p['partei']}) " + ("mäßigt vor der Wahl seinen Auftritt" if ja else "bleibt vor der Wahl bei seinem scharfen Ton"))
+            _ton_wirkung(p, ja)
         if rnd.random() < q:
             s.melde(f"Höchstgericht schließt {p['name']} ({p['partei']}) von der Wahl aus ({grund})")
             p["sperre_bis"] = (t + datetime.timedelta(days=1)).isoformat(); p["ausschluss_7a"] = p.get("ausschluss_7a", 0) + 1
+            p["amt_sperre"] = getattr(s, "wahlen_gezaehlt", 0) + 1   # 214, kein Ministerium bis zur nächsten Wahl
             if p.get("chef"): p["chef"] = False; PO.nachfolge(s, p["partei"], rnd, alt=p)
 
 def ereignis_stimmteilung(s):

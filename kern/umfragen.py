@@ -4,7 +4,7 @@ die Zustimmung zu einem Gesetz ist aus der Lage seiner Stufe in der Spanne des M
 import math, sys
 from . import waehler as W, modell as MM, finanzen as FI, spieler as SP
 
-PREIS = {500: 25000.0, 1000: 40000.0, 2000: 70000.0}
+PREIS = {500: 25000.0, 1000: 40000.0, 2000: 70000.0, 5000: 150000.0, 10000: 270000.0}   # 75 größere Umfragen
 
 def fehler(a, n): return 1.4 * math.sqrt(max(a * (1 - a), 1e-6) / n)
 
@@ -72,17 +72,44 @@ def _erg_milieu(s, wahr, n):
     wa, bet = wahr
     return dict(wahlabsicht={x: _mess(s, a, n) for x, a in wa.items()}, beteiligung=_mess(s, bet, n))
 
-def bestellen(s, p, stufe, n, milieu=None, region=None, gesetz=None):
+def _aufgestellt(s, region, aufstellung, werte):
+    """110 Dieselbe Frage mit jeder Partei einzeln oder mit den Listen vor Ort. Landesweit rechnet das Wählermodell mit getrennten Listen, in einer
+    Region teilt sich jede Liste nach der Stärke ihrer Parteien auf."""
+    from . import listenereignis as LE, kommunal as KM
+    va = LE.partei_anteile(s)
+    if aufstellung == "kommunal":
+        roh = KM._stimmen(region, s=s); t = sum(roh.values()) or 1.0; aus = {}
+        im = {p: tuple(L) for L in (getattr(s, "kommunal_listen", None) or {}).get(region) or [] for p in L}
+        for p, x in roh.items(): k = "+".join(im.get(p, (p,))); aus[k] = aus.get(k, 0.0) + x / t
+        return aus
+    if region is None:
+        # Nach einer Wahl steht die Umfrage ein paar Wochen still, das Modell rechnet schon weiter. Beide Fragen sollen am selben Tag zusammenpassen,
+        # deshalb zählt der Stand der Umfrage je Liste und aus dem Modell nur, was die Aufstellung ändert
+        li = getattr(s, "listen", None) or W._START_LISTEN; um = getattr(s, "umfrage_echt", None) or {}
+        R0, TF0 = getattr(W.M, "R", None), W.TEILUNG_F[0]
+        jetzt, _ = W.anteile_land(asc=W.setze_listen({L: list(ps) for L, ps in li.items()})); W.M.R = R0; W.TEILUNG_F[0] = TF0
+        fa = {p: um[L] / jetzt[L] for L, ps in li.items() if um.get(L) and jetzt.get(L) for p in ps}
+        aus = {p: x * fa.get(p, 1.0) for p, x in va.items() if x > 0}; t = sum(aus.values()) or 1.0; return {p: x / t for p, x in aus.items()}
+    aus = {}; li = getattr(s, "listen", None) or W._START_LISTEN
+    for L, a in werte.items():
+        ps = li.get(L, [L]); t = sum(va.get(p, 0) for p in ps)
+        for p in ps: aus[p] = aus.get(p, 0.0) + (a * va.get(p, 0) / t if t > 0 else a / len(ps))
+    return aus
+def bestellen(s, p, stufe, n, milieu=None, region=None, gesetz=None, aufstellung="listen"):
     """Umfrage eines Spielers mit denselben Messfehlern wie beim Computer. Ergebnis im Archiv der Partei. Regional gelten wie beim Computer
     die Werte des Milieus im Land mit dem Fehler der Region (Ü)."""
     ort = f"Region {region} " if region else ""
     if stufe == "wahlabsicht":
-        if region is None: e = (s.datum, "Wahlabsicht", _erg_wahlabsicht(s, n))
+        zusatz = {"einzeln": " Einzeln", "kommunal": " Kommunal"}.get(aufstellung, "")
+        if region is None and zusatz: e = (s.datum, "Wahlabsicht" + zusatz, {x: _mess(s, a, n) for x, a in _aufgestellt(s, None, aufstellung, None).items()})
+        elif region is None: e = (s.datum, "Wahlabsicht", _erg_wahlabsicht(s, n))
         else:
             mil = _anteile_milieu(); R = W.M.D["regionen"][region]; sum_ = {}
             for m, (wa, bet) in mil.items():
                 for L, a in wa.items(): sum_[L] = sum_.get(L, 0.0) + a * bet * R["anteile"][m]
-            t = sum(sum_.values()) or 1.0; e = (s.datum, ort + "Wahlabsicht", {L: _mess(s, a / t, n) for L, a in sum_.items()})
+            t = sum(sum_.values()) or 1.0; sum_ = {L: a / t for L, a in sum_.items()}
+            if zusatz: sum_ = _aufgestellt(s, region, aufstellung, sum_)
+            e = (s.datum, ort + "Wahlabsicht" + zusatz, {L: _mess(s, a, n) for L, a in sum_.items()})
     elif stufe == "gesetz": e = (s.datum, f"Gesetz {gesetz}", {m: _mess(s, zustimmung(gesetz, m), n) for m in W.MIL})
     else:
         x = _erg_milieu(s, _anteile_milieu()[milieu], n)
@@ -91,7 +118,7 @@ def bestellen(s, p, stufe, n, milieu=None, region=None, gesetz=None):
                 verdruss=max(0.0, s.verdruss[milieu] + s.zufall.gauss(0, 100 * fehler(0.5, n))), spannen={a: [round(v + s.zufall.gauss(0, 100 * fehler(0.5, n))) for v in sp[:2]] for a, sp in W.M.D["spannen"][milieu].items()},
                 gewichte=dict(W.M.D["gewichte"][milieu]), **_mehr(s, milieu, n))
         e = (s.datum, ort + "Milieu " + milieu + (" Detail" if stufe == "detail" else ""), x)
-    s.eigene_umfragen.setdefault(p, []).append(e); return e
+    ar = s.eigene_umfragen.setdefault(p, []); s.__dict__.setdefault("umfrage_befragte", {}).setdefault(p, {})[len(ar)] = n; ar.append(e); return e
 
 LEBENSLAGEN = ("an", "se", "al", "re", "st", "el", "so")
 def _mehr(s, m, n):

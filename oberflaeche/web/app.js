@@ -316,14 +316,15 @@ async function wocheZeigen(r) {
 }
 /* Mehrere Wochen am Stück. Hält an, sobald eine Frage kommt, gewählt wird oder sich an der Regierung etwas tut (463) */
 function wochenWahl() {
-  const w = document.createElement('div'); w.className = 'warten voll pfenster'; w.innerHTML = tt(`<div class="modal" role="dialog" style="max-width:560px"><div class="mb"><h1>§Mehrere Wochen am Stück§</h1><span>§Das Spiel hält an, sobald du gefragt wirst, gewählt wird, der Wahlkampf beginnt oder die Regierung wechselt.§</span><div class="row" style="flex-wrap:wrap">${[4, 12, 26, 52].map(n => `<button class="btn" type="button" data-n="${n}">§{n} Wochen|n=${n}§</button>`).join('')}</div></div><div class="mf"><button class="btn ghost" type="button" data-schluss>§Abbrechen§</button></div></div>`);
+  const w = document.createElement('div'); w.className = 'warten voll pfenster'; w.innerHTML = tt(`<div class="modal" role="dialog" style="max-width:560px"><div class="mb"><h1>§Mehrere Wochen am Stück§</h1><span>§Das Spiel hält an, sobald du gefragt wirst, gewählt wird, der Wahlkampf beginnt oder die Regierung wechselt.§</span><div class="row" style="flex-wrap:wrap">${[4, 12, 26, 52].map(n => `<button class="btn" type="button" data-n="${n}">§{n} Wochen|n=${n}§</button>`).join('')}</div><label class="row" style="gap:8px"><input type="checkbox" data-auto${Z.auto ? ' checked' : ''}> §Bei Abstimmungen stimmt der Computer für mich§</label></div><div class="mf"><button class="btn ghost" type="button" data-schluss>§Abbrechen§</button></div></div>`);
   const zu = () => { w.remove(); document.removeEventListener('keydown', taste, true); }, taste = e => { if (e.key === 'Escape') { e.stopPropagation(); zu(); } };
   document.body.append(w); document.addEventListener('keydown', taste, true); w.querySelector('[data-n]').focus();
-  w.addEventListener('click', e => { if (e.target === w || e.target.closest('[data-schluss]')) return zu(); const b = e.target.closest('[data-n]'); if (b) { zu(); wochen(+b.dataset.n); } });
+  w.addEventListener('click', e => { if (e.target === w || e.target.closest('[data-schluss]')) return zu(); const b = e.target.closest('[data-n]'); if (b) { Z.auto = w.querySelector('[data-auto]').checked; zu(); wochen(+b.dataset.n); } });
 }
 async function wochen(n) {
   const w = document.createElement('div'); w.className = 'warten voll'; w.innerHTML = tt(`<div class="modal" role="status" style="max-width:460px"><div class="mb"><b data-stand></b><div style="background:#EEF2F8;border-radius:8px;height:12px"><div data-fort style="height:12px;border-radius:8px;background:#0038B8;width:0"></div></div></div><div class="mf"><button class="btn ghost" type="button" data-halt>§Anhalten§</button></div></div>`);
   if (!await fragenFenster(await py('fristen') || [], true)) return;
+  if (Z.auto) await py('stimme_auto', true);
   let halt = false, i = 0, r = null, fr = []; w.querySelector('[data-halt]').onclick = () => { halt = true; }; document.body.append(w);
   try {
     (await py('fragen') || []).forEach(f => Z.gesehen.add(f.id));
@@ -334,7 +335,7 @@ async function wochen(n) {
       if (r.bildschirm || r.halt || !r.woche_gerechnet) break;
       fr = await neueFragen(); if (fr.length) break;
     }
-  } catch (e) { console.error(String(e)); r = null; } finally { w.remove(); }
+  } catch (e) { console.error(String(e)); r = null; } finally { w.remove(); if (Z.auto) await py('stimme_auto', false); }
   if (!r) { if (!i && halt) return; melde('§Das hat nicht geklappt§', true); return zeige('Main'); }
   if (r.grund) { melde(grund(r.grund), true); return zeige(r.bildschirm || 'Nachrichten', r.param || (r.grund === 'frage_offen' ? {reiter: 'fragen'} : {})); }
   await zeige(r.bildschirm || 'Nachrichten', r.param || {}); if (i) melde(i === 1 ? '§Eine Woche ist vergangen§' : `§{n} Wochen sind vergangen|n=${i}§`); if (fr.length && await fragenFenster(fr, !!fr.letzte)) await neu(); wahlkampfStart(r.wahlkampf); regierungFenster(r.regierung); regierungFenster(r.eigenes, '§Das betrifft deine Partei§');

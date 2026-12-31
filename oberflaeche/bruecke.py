@@ -180,6 +180,12 @@ class Bruecke:
             self._n = None; self._sichern_still()
         return r
     def fragen(self): return sauber(self._p.fragen()) if self._p is not None else []
+    def stimme_auto(self, an):
+        """207 Abstimmungen beim Vorspulen dem Computer überlassen"""
+        with self._schloss:
+            if self._p is None or not self._p.spieler: return {"ok": False}
+            from kern import koalition as KO, spieler as SP
+            SP.setzen(self._p.s); p = next(x["partei"] for x in self._p.spieler if x["nr"] == self._p.am_zug or self._p.am_zug is None); KO.stimme_auto_setzen(self._p.s, p, bool(an)); return {"ok": True}
     def fristen(self):
         """475 Offene Fragen, deren Frist mit dieser Woche endet. Kommt keine Antwort, gilt danach die Standardantwort."""
         if self._p is None or not self._p.spieler: return []

@@ -148,7 +148,7 @@ def vakanz(s, rnd):
         if not f or r in besetzt or f not in _V.HAUPT: continue
         mitgl = _V.MITGLIEDER.get(f, [_V.HAUPT[f]]); wer = (r_.get("ressort_partei") or {}).get(r)
         if wer not in mitgl: wer = max(mitgl, key=lambda q: psz.get(q, 0))
-        rang = sorted([p for p in aktive(s, wer) if not p.get("amt") and alter(s, p) >= 21 and not _gesperrt(s, p) and not _PE.angeklagt(s, p)], key=lambda p: (not p["chef"], -pw(p)))
+        rang = sorted([p for p in aktive(s, wer) if not p.get("amt") and alter(s, p) >= 21 and not _gesperrt(s, p) and not ohne_ministeramt(s, p) and not _PE.angeklagt(s, p)], key=lambda p: (not p["chef"], -pw(p)))
         if not rang: rang = [bedarf(s, wer, regierung=True)]
         if SP.ist(wer) and len(rang) > 1: rang = minister_wahl(s, wer, f, [r], rang, {})
         rang[0]["amt"] = r; s.melde(f"{rang[0]['name']} ({wer}) übernimmt das Ressort {r}")
@@ -217,7 +217,7 @@ def aemter(s, neu=False):
         elif ch and ch.get("amt") == "Bürgermeister": pass   # 154 (BJ) erst nach dem Einzug in die Knesset
         elif ch:
             if f == koal[0]: ch["amt"] = "Ministerpräsident"
-            elif ress and not SP.fuehrt(f):   # 46 beim Spieler wird auch das Ressort des Chefs gefragt
+            elif ress and not SP.fuehrt(f) and not ohne_ministeramt(s, ch):   # 46 beim Spieler wird auch das Ressort des Chefs gefragt
                 gross3 = [r for r in ress if r in ("Verteidigung", "Finanzen", "Außen")]   # v338 (Lücke 97) große drei zuerst
                 r0 = next((r for r in ress if _vorher.get(r) is ch), None) or (gross3[0] if gross3 else ress[0]); ress.remove(r0); ch["amt"] = r0   # 46 Computerchefs behalten ihr Ressort
         # v338 (Abweichung 9) eine Zusage aus Anschluss oder Verzicht ist ein Ressort der Partei, die sie gegeben hat, und zählt gegen
@@ -226,10 +226,10 @@ def aemter(s, neu=False):
             if ress: q["amt"] = ress.pop(-1)
             else: q["amt"] = "Minister"
         rang = sorted([p for p in ps if p is not ch and p["amt"] is None and alter(s, p) >= 21
-                       and not (p.get("sperre_bis") and s.datum.isoformat() < p["sperre_bis"])], key=lambda p: -pw(p))   # v337 (I) Sperre
+                       and not (p.get("sperre_bis") and s.datum.isoformat() < p["sperre_bis"]) and not ohne_ministeramt(s, p)], key=lambda p: -pw(p))   # v337 (I) Sperre
         # v338 (Lücke 62) Vergabe nach Führungsstil, Gefolgsleute zuerst zieht die eigene Gruppe nach vorn, hart schiebt Rivalen ans Ende
         mensch_ = SP.fuehrt(f)   # der Spieler wählt seine Minister selbst, der Typ seines Chefs entscheidet nichts
-        if mensch_ and ch and not ch["amt"] and ch.get("status") == "aktiv": rang = [ch] + rang   # 46
+        if mensch_ and ch and not ch["amt"] and ch.get("status") == "aktiv" and not ohne_ministeramt(s, ch): rang = [ch] + rang   # 46
         if mehrere: pass   # 49 je Partei weiter unten
         elif mensch_: rang = minister_wahl(s, mensch_, f, ress, rang, _vorher)
         elif ch and ch["typ"] in ("Karrierist", "Volkstribun"):
@@ -282,7 +282,9 @@ def aemter(s, neu=False):
         # nie übergangen (Ya'alon 2016, Lauf 0, Platz 8 nach der Vergabe). Schalter KT_AUS=anspruch_rang nur zum Vergleich
         _pw_rang = sorted(rang, key=lambda x: -pw(x)) if ANSPRUCH_RANG else None
         for i, p in enumerate(rang):
-            if i < len(ress): p["amt"] = ress[i]
+            if i < len(ress):
+                p["amt"] = ress[i]; x_ = p.pop("abgesetzt", None)   # 102 ein Ministerium macht das verlorene Bürgermeisteramt wieder gut
+                if x_: p["groll_person"][x_[0]] = max(0.0, p["groll_person"].get(x_[0], 0.0) - x_[1])
             # Vorschlag ES a (10. Dezember 2026, Entscheidung offen, KT_AN=minister_rest). Bekommt die Partei weniger Ressorts, als sie
             # Plätze erwartet, besetzt sie die leeren Plätze mit Ministern ohne eines der 10 Ressorts im Spiel (echt kleine Ministerien,
             # Regev 2015 Kultur und Sport, der Likud hatte 12 Minister bei 3 der 10 Ressorts). Dann gilt kein Amt trotz Anspruch nicht,
@@ -1154,6 +1156,13 @@ def chef_absetzen(s, partei, q):
     if ch: ch["chef"] = False; groll_person(ch, q["name"], 40 * UEBERG[ch["typ"]] * ANTF[ch["anteil"]])
     q["chef"] = True; s.melde(f"{q['name']} wird Chef von {partei}"); chef_wechsel(s, partei, ch, q)
 
+def ohne_ministeramt(s, q):
+    """214 (Pascal, 31. Dezember 2026) Wen das Höchstgericht von der Wahl ausschließt, der bekommt bis zur nächsten Wahl auch kein Ministerium."""
+    return q.get("amt_sperre", -1) >= getattr(s, "wahlen_gezaehlt", 0)
+def ministerplatz(s, p):
+    """214 Der wievielte seiner Partei wäre er, wenn sie Ministerien bekommt, und mit wie vielen rechnet sie nach ihren Sitzen (0, wenn sie keine hat)."""
+    n = (getattr(s, "sitze_parteien", None) or {}).get(p.get("partei"), 0); rang = sorted((q for q in aktive(s, p["partei"]) if alter(s, q) >= 21 and not _gesperrt(s, q)), key=lambda q: (not q["chef"], -pw(q)))
+    return next((i + 1 for i, q in enumerate(rang) if q is p), len(rang)), (max(1, round(n / 61 * len(A.RESSORTS))) if n else 0)
 def _gesperrt(s, q): return bool(q.get("sperre_bis")) and s.datum.isoformat() < q["sperre_bis"]
 
 def chef_nach_wahl(s, rnd):

@@ -674,9 +674,16 @@ def sitze_aus(anteile):
     t = sum(anteile.values()) or 1
     try: return WA.knessetwahl({L: a / t for L, a in anteile.items()}, W.ANDERE_ANTEIL, [x for x in W.ABKOMMEN if x[0] in anteile and x[1] in anteile])
     except Exception: return {}
+AUFST = {" Einzeln": "§jede Partei einzeln§", " Kommunal": "§Listen vor Ort§"}
+def ohne_aufstellung(art): return next((art[:-len(k)] for k in AUFST if art.endswith("Wahlabsicht" + k)), art)
+def aufstellung_text(art): return next((t for k, t in AUFST.items() if art.endswith("Wahlabsicht" + k)), None)
+def befragte_von(b, par, eig, i):
+    """75 Befragte einer eigenen Umfrage, bei älteren die übliche Zahl der Stufe"""
+    from kern.aktionen.partei import UMFRAGEN
+    n = (getattr(b.s, "umfrage_befragte", None) or {}).get(par, {}).get(i); st, r, *_ = zerlege(eig[i][1]); return n or UMFRAGEN[st.lower()][1 if r else 0]
 def zerlege(art):
     """Art einer eigenen Umfrage -> (Stufe, Region, Milieu, Gesetz)"""
-    d = art.endswith(" Detail"); x = art[:-7] if d else art; r = g = None
+    art = ohne_aufstellung(art); d = art.endswith(" Detail"); x = art[:-7] if d else art; r = g = None
     if x.startswith("Region ") and x.endswith(" Wahlabsicht"): return ("Wahlabsicht", x[7:-12], None, None)
     if x.startswith("Region "): r, x = x[7:].split(" Milieu ", 1); return ("Detail" if d else "Milieu", r, x, None)
     if x.startswith("Gesetz "): g, m = x[7:].rsplit(" Milieu ", 1) if " Milieu " in x else (x[7:], None); return ("Gesetz", None, m, g)
@@ -695,15 +702,15 @@ def will_text(b, g, h):
     from . import betraege as B
     if B.art(g) == "betrag": return {"mehr": B.steigt(g, h)}
     o = B.optionen(g, b.spr); i = B.stand(b.s, g)["i"] + (1 if h > 0 else -1); return {"option": o[max(0, min(len(o) - 1, i))]}
-def umfrage_ergebnis(b, eig, i):
+def umfrage_ergebnis(b, eig, i, par=None):
     """Eine eigene Umfrage zum Ansehen, mit dem Unterschied zur letzten gleichen Umfrage davor"""
     from kern.aktionen.partei import UMFRAGEN
-    d, a, x = eig[i]; st, r, m, g = zerlege(a); n = UMFRAGEN[st.lower()][1 if r else 0]; vor = next((y for _, k, y in reversed(eig[:i]) if k == a), None)
-    e = {"nr": i, "datum": iso(d), "stufe": f"§{dict(UMF_STUFEN)[st].strip('§')}§", "region": r, "milieu": m, "gesetz": g, "befragte": n, "fehler": round(274 * (.25 / n) ** .5), "zeilen": [], "beteiligung": None, "mehr": None, "gesetz_zeilen": None}
+    d, a, x = eig[i]; st, r, m, g = zerlege(a); n = befragte_von(b, par, eig, i); vor = next((y for _, k, y in reversed(eig[:i]) if k == a), None)
+    e = {"nr": i, "datum": iso(d), "stufe": f"§{dict(UMF_STUFEN)[st].strip('§')}§", "region": r, "milieu": m, "gesetz": g, "aufstellung": aufstellung_text(a), "befragte": n, "fehler": round(274 * (.25 / n) ** .5), "zeilen": [], "beteiligung": None, "mehr": None, "gesetz_zeilen": None}
     if st == "Gesetz":
         x = x if isinstance(x, dict) else {m: x}; vor = vor if isinstance(vor, dict) else {}
         return {**e, "gesetz_zeilen": sorted(([k, round(100 * float(v)), round(100 * v) - round(100 * vor[k]) if k in vor else None] for k, v in x.items()), key=lambda y: -y[1])}
-    w = x["wahlabsicht"] if m else x; wv = (vor["wahlabsicht"] if m else vor) if vor else {}; si = sitze_aus(w) if st == "Wahlabsicht" and not r else {}; sv = sitze_aus(wv) if si and wv else {}
+    w = x["wahlabsicht"] if m else x; wv = (vor["wahlabsicht"] if m else vor) if vor else {}; si = sitze_aus(w) if st == "Wahlabsicht" and not r and not aufstellung_text(a) else {}; sv = sitze_aus(wv) if si and wv else {}
     e["zeilen"] = [{"liste": L, "anteil": round(100 * v, 1), "diff": round(100 * (v - wv[L]), 1) if L in wv else None, "sitze": round(si.get(L, 0)) if si else None, "sitze_diff": round(si.get(L, 0) - sv.get(L, 0)) if sv else None, "teile": umfrage_teile(b, L, round(si.get(L, 0))) if si and L in b.listen else None} for L, v in sorted(w.items(), key=lambda y: -y[1]) if v >= .01]
     return {**e, "beteiligung": round(100 * x["beteiligung"]) if m else None, "mehr": umfrage_mehr(b, x)}
 @sicht("Umfragen")
@@ -714,10 +721,10 @@ def umfragen(b, p):
     ohne = sorted([x for x in ohne if x["prozent"] and (x["prozent"][0] >= .1 or x["ich"])], key=lambda x: -x["prozent"][0])
     wa = [(d, sitze_aus(x)) for d, a, x in eig if a == "Wahlabsicht"][-12:]; gross = max((um[-1][1] if um else {L: 1}).items(), key=lambda kv: kv[1] if kv[0] != L else -1)[0]
     nr = p.get("nr"); nr = nr if isinstance(nr, int) and 0 <= nr < len(eig) else len(eig) - 1
-    meine = [{"nr": i, "datum": iso(d), **dict(zip(("stufe", "region", "milieu", "gesetz"), (f"§{dict(UMF_STUFEN)[zerlege(a)[0]].strip('§')}§", *zerlege(a)[1:])))} for i, (d, a, _) in enumerate(eig)][::-1][:60]
+    meine = [{"nr": i, "datum": iso(d), **dict(zip(("stufe", "region", "milieu", "gesetz"), (f"§{dict(UMF_STUFEN)[zerlege(a)[0]].strip('§')}§", *zerlege(a)[1:]))), "aufstellung": aufstellung_text(a)} for i, (d, a, _) in enumerate(eig)][::-1][:60]
     return {"partei": par, "liste": L, "datum": um[-1][0] if um else None, "ohne": ohne, "institute": len(dritte) if dritte else 1, "zeilen": z, "preise": {k: v * s.preis for k, v in UM.PREIS.items()}, "stufen": UMF_STUFEN, "regionen": list(W.M.D["regionen"]), "milieus": LD.MIL, "gesetze": list(A.G),
             "eigene": {"datum": iso(wa[-1][0]), "reihen": [{"liste": x, "w": [round(d[1].get(x, 0)) for d in wa]} for x in (L, gross)]} if wa else None,
-            "meine": meine, "ergebnis": umfrage_ergebnis(b, eig, nr) if eig else None}
+            "meine": meine, "ergebnis": umfrage_ergebnis(b, eig, nr, par) if eig else None}
 
 def _aussichten(s, p, q):
     """133 je Form die echte Aussicht, nur Formen, bei denen ein Ja denkbar ist"""
@@ -725,6 +732,23 @@ def _aussichten(s, p, q):
     if BN._grund(s, p, q): return {}
     with BN.probe(s): r = {f"{f}{'|' + w if w else ''}": BN.aussicht(s, p, q, f, w) for f, w in (("anschluss", "ich_gehe"), ("anschluss", "sie_kommen"), ("fusion", None))}
     return {k: v for k, v in r.items() if v}
+
+@sicht("UmfragenVerlauf")
+def umfragen_verlauf(b, p):
+    """76 Verlauf der eigenen Umfragen, landesweit oder je Region. Gleiche Umfragen vom selben Tag werden ein Punkt, nach Befragten gewichtet"""
+    s = b.s; par = b.ich or V.HAUPT.get(max(b.sz, key=b.sz.get)); eig = eigene_umfragen(b, par); arten = {}
+    for i, (d, a, x) in enumerate(eig):
+        st, r, *_ = zerlege(a)
+        if st == "Wahlabsicht": arten.setdefault((r, aufstellung_text(a)), {}).setdefault(iso(d), []).append((befragte_von(b, par, eig, i), x))
+    gebiete = [[f"{r or ''}|{i}", r, t] for i, (r, t) in enumerate(arten)]; wahl_ = next((k for k, (g, *_) in zip(arten, gebiete) if g == p.get("gebiet")), next(iter(arten), None))
+    if wahl_ is None: return {"partei": par, "gebiete": [], "reihen": []}
+    tage = sorted(arten[wahl_].items()); pkt = []
+    for d, xs in tage:
+        n = sum(k for k, _ in xs); an = {L: sum(k * x.get(L, 0.0) for k, x in xs) / n for L in {y for _, x in xs for y in x}}
+        pkt.append((d, n, an, sitze_aus(an) if wahl_ == (None, None) else {}))
+    ls = sorted({L for _, _, an, _ in pkt for L in an}, key=lambda L: -pkt[-1][2].get(L, 0.0)); mein = liste_von(b, par)
+    return {"partei": par, "gebiete": gebiete, "gebiet": next(g for k, (g, *_) in zip(arten, gebiete) if k == wahl_), "tage": [[d, n, round(274 * (.25 / n) ** .5, 1)] for d, n, *_ in pkt], "sitze": bool(pkt[-1][3]),
+            "reihen": [{"liste": L, "ich": L in (mein, par), "prozent": [round(100 * an.get(L, 0.0), 1) for _, _, an, _ in pkt], "sitze": [round(si.get(L, 0)) for *_, si in pkt]} for L in ls if pkt[-1][2].get(L, 0) >= .005 or L in (mein, par)]}
 
 @sicht("Anbieten")
 def anbieten(b, p):

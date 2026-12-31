@@ -119,6 +119,10 @@ def stimme_mensch(s, q, g, d, kg=False):
     p = SP.fuehrt(q); x = (getattr(s, "stimmen", None) or {}).get((p, g, d))
     if x: return x
     if kg: return "ja"
+    if p in (getattr(s, "stimme_auto", None) or ()):   # 207 er lässt den Computer abstimmen, nach denselben Regeln wie eine Computerpartei
+        koal = s.regierung.get("koalition") or ()
+        if q in koal: return "ja" if GZ.farbe(q, g, d, s.erledigt, stufe(s.zufrieden.get(q, 60), _V.CH[q]["typ"]))[0] in ("grün", "orange") else "nein"
+        return stimme_aussen(s, q, g, d, auto=True)
     h = GZ.stimmrichtung(_V.HAUPT[q], g, d, s.erledigt)
     return "enthaltung" if h == 0 else ("ja" if h == d else "nein")
 _STIMME_FARBE = {"ja": ("grün", 0.0), "nein": ("rot", 0.0), "enthaltung": ("grau", 0.0)}
@@ -207,6 +211,7 @@ def _vorlage_melden(s):
             if not _V.SITZE.get(q) or q == f: continue
             kopf = SP.fuehrt(q)
             for p in sorted(SP.alle()):
+                if p in (getattr(s, "stimme_auto", None) or ()): continue
                 if p == kopf: st = stimme_mensch(s, q, g, d, len(lauf) > 4 and q in koal)
                 elif SP.fraktion(p) == q and (getattr(s, "sitze_parteien", None) or {}).get(p) and len(lauf) <= 4:   # 497 auch wer die Fraktion nicht führt, stimmt für seine Sitze selbst (abstimmen, Lücke 155)
                     st = (getattr(s, "stimmen", None) or {}).get((p, g, d)) or ("nein" if GZ.stimmrichtung(p, g, d) == -d else "ja")
@@ -647,7 +652,11 @@ def verrat(s, g, d, ja, nein):
             s.reize.append([m, -x, q, 0.0])
         if ki: s.melde(f"{q} bricht beim Kerninteresse {g} ein Versprechen")
 
-def stimme_aussen(s, q, g, d):
+def stimme_auto_setzen(s, p, an):
+    """207 Abstimmungen beim Vorspulen dem Computer überlassen. Danach fragt das Spiel wieder, auch zur laufenden Vorlage."""
+    a = set(getattr(s, "stimme_auto", None) or ()); (a.add if an else a.discard)(p); s.stimme_auto = a
+    if not an: _vorlage_melden(s)
+def stimme_aussen(s, q, g, d, auto=False):
     """v337 (Lücke 11, Doc Notizen Schritt 7) Eine Partei außerhalb der Regierung verrechnet den Gewinn aus dem Inhalt mit einem
     Abschlag aus dem Beziehungswert zur Regierung. Gewinn wie bei den Farben, je Stufe zur Wunschstufe hin Kern 20, Neben 10,
     weg davon ebenso negativ. Abschlag ist der negative Teil des Beziehungswerts zum Kopf durch 5 (S). Ab +5 dafür, ab −5
@@ -655,7 +664,7 @@ def stimme_aussen(s, q, g, d):
     import sys
     A = sys.modules["abgeleitet"]
     kopf = s.regierung["koalition"][0]; p = _V.HAUPT[q]
-    if SP.ist(p): return stimme_mensch(s, q, g, d)
+    if SP.ist(p) and not auto: return stimme_mensch(s, q, g, d)
     h = GZ.stimmrichtung(p, g, d, s.erledigt)   # 455 weg von der Wunschstufe ist dagegen, auch wenn sie der heutige Stand ist
     ax = GZ.wegachsen(p, g, d) or list(A.G[g]["achsen"]) or ["R"]
     k = {3: 20, 2: 10, 1: 0}[max(A.w(p, a) for a in ax)]

@@ -21,8 +21,7 @@ def art(g):
     return "betrag" if LD.ist_betrag(g) or not ax else "auswahl"
 def betrag(s, g, mehr=0):
     """Betrag nach den bisherigen Schritten, mehr zusätzliche Schritte"""
-    if g == "Renteneintrittsalter":
-        m, f = GZ.rentenalter(); return {"e": "alter", "x": [m, f]}
+    if g in GZ.RENTE: return {"e": "jahre", "x": GZ.rentenalter()[GZ.RENTE.index(g)] + mehr}   # 83
     b, e = START.get(g, (100, "anteil")); ax = A.G[g]["achsen"]; n = (next(iter(ax.values())).get("n", 0) if ax else (getattr(s, "erledigt", {}) or {}).get(g, 0)) + mehr
     if g == "Wehrdienstdauer": return {"e": e, "x": b + 2 * n}
     if g == "Mindestalter für Haft": return {"e": e, "x": round(b - 1.4 * n, 1)}

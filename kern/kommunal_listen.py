@@ -78,7 +78,7 @@ def _daten(o, z, p, erg):
 
 def verhandeln(s, orte):
     """Alle Orte bis zum Ende verhandeln, gibt (Orte, was der Spieler von der letzten Runde noch nicht gesehen hat) zurück."""
-    erg = {}
+    erg = {}; fertig = set()
     while any(o.warte for o in orte):
         halt = [o for o in orte if o.warte and o.warte[0] == "nachbessern"]
         if halt:
@@ -97,8 +97,9 @@ def verhandeln(s, orte):
             nach = {o.r: o for o in dran}
             for _ in range(12):
                 d = [_daten(o, zs.get(o.r), p, erg) for o in dran if o.r in zs]
-                if not d: break
-                a, par = SP.frage_jetzt(p, "kommunal_listen", "KommunalListen", {"runde": runde + 1, "orte": d}, ["schicken", "weiter"])
+                if not d or p in fertig and not any(x.get("angebote") for x in d): break   # 18 zum Ende, nur ein Angebot hält noch an
+                a, par = SP.frage_jetzt(p, "kommunal_listen", "KommunalListen", {"runde": runde + 1, "orte": d}, ["schicken", "weiter", "ende"])
+                if a == "ende": fertig.add(p)
                 for r, schritte in (par.get("orte") or {}).items():
                     o, z = nach[r], zs[r]
                     if z.L is None: continue
@@ -111,6 +112,6 @@ def verhandeln(s, orte):
                             z.tun(x["tun"], {k: w for k, w in x.items() if k != "tun" and (k not in ("rot_mp", "rot_spitze"))})
                             y = o.m.stand.pop(p, None)
                             if y: erg.setdefault((p, r), []).append(y); o.m.verlauf.setdefault(p, []).append(y)
-                if a == "weiter": break
+                if a in ("weiter", "ende"): break
         for o in dran: o.weiter(antw[o.r][0])
     return erg

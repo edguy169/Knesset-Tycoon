@@ -517,6 +517,13 @@ def _ruhende(p):
     s = p.s
     from .vt import abgeleitet as _Aa; import sys as _s
     G_ = (_s.modules.get("abgeleitet") or _Aa).G.get("Rückkehrgesetz")   # 154 neue Reihenfolge der Stufen
+    Gx = (_s.modules.get("abgeleitet") or _Aa).G; F_ = "Renteneintrittsalter Frauen"
+    if F_ not in Gx and "Renteneintrittsalter" in Gx:   # 83 aus einem Gesetz sind zwei geworden, früher ging es abwechselnd erst bei den Frauen hoch
+        import copy
+        e = Gx["Renteneintrittsalter"]["achsen"]["W"]; n = e.get("n", 0); s0 = e.get("start0", e["start"]); Gx[F_] = copy.deepcopy(Gx["Renteneintrittsalter"]); Gx[F_]["ressortname"] = F_
+        for g, k in (("Renteneintrittsalter", n // 2 if n >= 0 else -((1 - n) // 2)), (F_, (n + 1) // 2 if n >= 0 else -((-n) // 2))):
+            x = Gx[g]["achsen"]["W"]; x["n"] = k; x["start0"] = s0; x["start"] = max(-100.0, min(100.0, s0 + 5.0 * k))
+            if hasattr(s, "start_achsen"): s.start_achsen.setdefault(g, {"W": s0})
     for e in (G_ or {}).get("achsen", {}).values():
         if e["opts"][0][0] == "abschaffen": jetzt = e["opts"][e["start"]][0]; e["opts"] = [e["opts"][1], e["opts"][2], e["opts"][0]]; e["start"] = [x[0] for x in e["opts"]].index(jetzt)
     for q in BU.RUHEND: W.PARTEI_ASC[q] = BU.AUS; W.AUS_PARTEIEN.add(q)

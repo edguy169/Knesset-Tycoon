@@ -579,6 +579,25 @@ def _listen_fest(s, o, umf):
     return out
 def aussichtslos(l, n): return l["anteil"] < HUERDE_RAT / n and l["anteil"] < 0.10   # 75 % einer Sitzquote (Lücke 136)
 
+def _bm_wert(bel, bek): return PERSON * (bel - 50) / 50 * bek / 100
+def amtsinhaber_ab(s, r):
+    """102 Stellt die Partei des Bürgermeisters jemand anderen auf? Der Spieler bestimmt das selbst. Eine Computerpartei tut es, wenn ihr bester
+    Mann vor Ort nach den Werten der Bürgermeisterwahl mehr Zug hat als der Amtsinhaber mit Amtsbonus."""
+    bm = s.buergermeister.get(r) or {}; p = bm.get("partei")
+    if r not in STAEDTE or p not in W.PARTEIEN: return False
+    if SP.ist(p): k = spieler_plan(s, r, p).get("kandidat"); return bool(k) and k != bm.get("name")
+    q = kandidat(s, p, r, groll=False)
+    return q is not None and _bm_wert(q["bel"], max(HERAUS[0], q["bek"])) > _bm_wert(min(100, bm.get("bel", 50) + 10), 100) + AMTSBONUS
+def _amtsinhaber_absetzen(s, r, kandidaten_):
+    """102 Zur Frist der Listen. Der Abgesetzte nimmt es übel wie jeder Übergangene. Ein Ministerium danach macht es wieder gut (politiker.aemter)."""
+    from . import politiker as _PO
+    ab = s.__dict__.setdefault("bm_ab", {}); ab.pop(r, None); bm = s.buergermeister.get(r) or {}; p = bm.get("partei")
+    if p not in kandidaten_ or not amtsinhaber_ab(s, r): return
+    ab[r] = bm["name"]; alt = _PO.person(s, bm["name"]); ch = _PO.chef(s, p); neu = kandidat(s, p, r, groll=False)
+    if alt and ch and alt is not ch:
+        g = 15 * _PO.UEBERG[alt["typ"]] * _PO.ANTF[alt["anteil"]]; _PO.groll_person(alt, ch["name"], g); alt["abgesetzt"] = [ch["name"], g]
+    s.melde(f"{p} lässt Bürgermeister {bm['name']} in {r} nicht wieder antreten" + (f", neu ist {neu['name']}" if neu else ""))
+
 def spieler_antreten(s, p, orte, umfragen, fest, offen):
     """487 Nach den Listen, alle Orte in einem Fenster. Was aus den Listen wurde, antreten oder nicht, wer vor Ort kandidiert, und in den Städten
     ob die Partei einen eigenen Bürgermeisterkandidaten stellt (ab 10 %) oder jemanden unterstützt. Für die Unterstützung kann sie den
@@ -592,7 +611,7 @@ def spieler_antreten(s, p, orte, umfragen, fest, offen):
             d.append({"stadt": o.r, "hat_bm": o.stadt, "liste": l["liste"], "spitze": l["spitze"], "form": l["form"], "aussicht": SP.farbe_chance(1 - _pfall(l["anteil"], n)),
                       "ergebnisse": offen.get((p, o.r), []) if not lauf else [], "ueberboten": o.m.weg_.get(p, []) if not lauf else [],
                       "verzicht": allein, "eigener": bool(l["kandidat"] == p), "partner_kandidat": l["kandidat"] if l["kandidat"] and l["kandidat"] != p else None,
-                      "leute": [q["name"] for q in kandidaten(s, p, o.r)] + [NAMENLOS] if l["spitze"] == p else [],   # wer antreten kann, für die Städte und die Spitze der Liste
+                      "leute": [s.buergermeister[o.r]["name"]] * (o.stadt and (s.buergermeister.get(o.r) or {}).get("partei") == p) + [q["name"] for q in kandidaten(s, p, o.r)] + [NAMENLOS] if l["spitze"] == p else [],   # wer antreten kann, für die Städte und die Spitze der Liste
                       "andere": [{"partei": x["kandidat"], "liste": x["liste"], "person": _name_kandidat(s, o.r, x["kandidat"]), "amt": (s.buergermeister.get(o.r) or {}).get("partei") == x["kandidat"]} for x in sorted(kan, key=lambda x: -x["anteil"])] if l["spitze"] == p or not l["kandidat"] else [],
                       "abgelehnt": nein.get(o.r), "wahl": vorher.get(o.r),
                       "bm": {k: (s.buergermeister.get(o.r) or {}).get(k) for k in ("name", "partei")} if o.stadt and (s.buergermeister.get(o.r) or {}).get("name") else None})
@@ -618,7 +637,7 @@ def _pfall(x, n):
     return 0.5 * (1 + math.erf((100 * HUERDE_RAT / n - 100 * x) / (_B.sd(100 * x) * math.sqrt(2))))
 def _name_kandidat(s, r, partei):
     bm = s.buergermeister.get(r) or {}
-    if bm.get("partei") == partei: return bm.get("name")
+    if bm.get("partei") == partei and not amtsinhaber_ab(s, r): return bm.get("name")
     q = kandidat(s, partei, r, groll=False); return q["name"] if q else None
 def _vize_ja(p, q, listen, o):
     """487 Den Vizeposten gibt ein Kandidat für eine Unterstützung her, wenn sie ihm so viel bringt, wie die Zusage kostet. Dieselben Werte wie in
@@ -661,6 +680,7 @@ def _abschluss(s, o, umf, fest):
         for l in bleibt:
             if x.get("stuetzt") is not None and l["spitze"] == p: hilfe.update({y: x["stuetzt"] for y in l["liste"]})
     s.__dict__.setdefault("kommunal_bm", {})[r] = {"kandidaten": [l["kandidat"] for l in bleibt if l["kandidat"]], "hilfe": hilfe, "vize": vize}
+    _amtsinhaber_absetzen(s, r, s.kommunal_bm[r]["kandidaten"])
 
 def _kandidatur_zusagen(s, r, p):
     """Wem beim Anwerben die Kandidatur in seiner Stadt zugesagt war, der bekommt sie jetzt oder +60 Groll wie bei jeder gebrochenen Zusage."""
@@ -670,7 +690,7 @@ def _kandidatur_zusagen(s, r, p):
         if q is not None and q["status"] == "aktiv" and q["partei"] == p and q.get("heimat") != r: continue
         s.zusagen = [x for x in s.zusagen if x is not z]; k = kandidat(s, p, r, groll=False); ch = _PO.chef(s, p)
         if q is None or q["partei"] != p or q["status"] != "aktiv" or ch is None: continue
-        if k is not q or not spieler_plan(s, r, p).get("antreten", True):
+        if k is not q or not spieler_plan(s, r, p).get("antreten", True) or (s.buergermeister.get(r) or {}).get("partei") == p and not amtsinhaber_ab(s, r):
             _PO.groll_person(q, ch["name"], 60 * _PO.UEBERG[q["typ"]] * _PO.ANTF[q["anteil"]]); s.melde(f"{p} bricht die Zusage an {q['name']}, in {r} zu kandidieren")
 
 def spieler_stimmteilung(s, regs):
@@ -928,7 +948,7 @@ def neuer_buergermeister(s, r, partei):
                  bel=HERAUS[1], pos=pos, status="aktiv", amt=None, chef=False, max_bek=0, groll_partei={}, groll_person={},
                  fraktion=PO.FRAKTION_DER_PARTEI.get(partei))
         q.setdefault("ruhe", float(q.get("bel", 50))); q.setdefault("abnutzung", 0.0); s.politiker.append(q)
-    q["amt"] = "Bürgermeister"
+    q["amt"] = "Bürgermeister"; (getattr(s, "bm_ab", None) or {}).pop(r, None)
     s.buergermeister[r] = {"name": q["name"], "partei": partei, "bek": 100, "bel": q["bel"]}
 
 def waehlt(r):
@@ -995,7 +1015,8 @@ def buergermeisterwahl(s, r, v, tot, nur=None):
         q = kandidat(s, p, r)
         if q: kand[p] = (max(HERAUS[0], q["bek"]), q["bel"], False); namen[p] = q["name"]
     # v338 (Lücke 126) der amtierende Bürgermeister hat in seiner Stadt Bekanntheit 100 und Beliebtheit +10 (Amtsbonus)
-    if bm and bm["partei"] in W.PARTEIEN and (plan is None or bm["partei"] in kand or not kand or not SP.ist(bm["partei"]) and bm["partei"] not in plan["hilfe"]): kand[bm["partei"]] = (100, min(100, bm["bel"] + 10), True)
+    ab = bool(bm) and (getattr(s, "bm_ab", None) or {}).get(r) == bm["name"]   # 102 die eigene Partei stellt jemand anderen auf
+    if bm and not ab and bm["partei"] in W.PARTEIEN and (plan is None or bm["partei"] in kand or not kand or not SP.ist(bm["partei"]) and bm["partei"] not in plan["hilfe"]): kand[bm["partei"]] = (100, min(100, bm["bel"] + 10), True)
     if bm and bm["partei"] in kand and kand[bm["partei"]][2]: namen[bm["partei"]] = bm["name"]
     if nur: kand = {p: kand[p] for p in nur if p in kand}   # v338 (Abweichung 52) Stichwahl nur der beiden
     ps = list(kand); J = [W.PARTEIEN.index(p) for p in ps]

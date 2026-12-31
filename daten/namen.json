@@ -2496,8 +2496,12 @@
    "en": "Old-age pension"
   },
   "Renteneintrittsalter": {
-   "de": "Rentenalter",
-   "en": "Retirement age"
+   "de": "Rentenalter für Männer",
+   "en": "Retirement age for men"
+  },
+  "Renteneintrittsalter Frauen": {
+   "de": "Rentenalter für Frauen",
+   "en": "Retirement age for women"
   },
   "Schulbudget": {
    "de": "Schulbudget",

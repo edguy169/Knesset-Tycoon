@@ -6,7 +6,7 @@ from . import land as LD
 
 def neu(s):
     s.profil0 = copy.deepcopy(LD.PROFIL)
-    s.profil_stufen0 = {g: LD.stufen(s, g) for g in ("Renteneintrittsalter",)}
+    s.profil_stufen0 = {g: LD.stufen(s, g) for g in ("Renteneintrittsalter", "Renteneintrittsalter Frauen")}
     s.leben0 = sum(s.leben.values()) / len(s.leben) if getattr(s, "leben", None) else 82.9
 
 def _opt(s, g):
@@ -19,8 +19,9 @@ def jahr(s):
     leben = sum(s.leben.values()) / len(s.leben) if getattr(s, "leben", None) else s.leben0
     # Rentenalter: Änderung seit dem letzten Jahr in Stufen. v338 (Lücke 228) eine Stufe ist ein Jahr für ein Geschlecht und zählt
     # als halbe Stufe, so fällt je Jahr Erhöhung die Hälfte des Zugangs aus
-    rs = LD.stufen(s, "Renteneintrittsalter"); d_rente = rs - s.profil_stufen0["Renteneintrittsalter"]
-    s.profil_stufen0["Renteneintrittsalter"] = rs
+    d_rente = 0.0
+    for g in ("Renteneintrittsalter", "Renteneintrittsalter Frauen"):
+        rs = LD.stufen(s, g); d_rente += rs - s.profil_stufen0.get(g, rs); s.profil_stufen0[g] = rs
     zugang_f = max(0.0, 1.0 - d_rente)   # +1 Jahr: fällt aus, −1 Jahr: doppelt
     hoch = LD.verhaeltnis(s, "Hochschulbudget"); geb = LD.verhaeltnis(s, "Studiengebühren")
     kinder = LD.verhaeltnis(s, "Kindergeld")

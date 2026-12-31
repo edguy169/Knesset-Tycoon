@@ -201,7 +201,7 @@ def richtung(b, g, p):
         i = B.stand(s, g)["i"]; n = len(B.optionen(g)); d = 1 if i == 0 else -1 if i == n - 1 else d
         return d, {"i": i + d}
     if a == "ja_nein": i = B.stand(s, g)["i"]; return (1, {"i": 1}) if not i else (-1, {"i": 0})
-    return d, {"betrag": B.betrag(s, g, d) if g != "Renteneintrittsalter" else {"e": "schritt", "x": d}}
+    return d, {"betrag": B.betrag(s, g, d)}
 def sag(b, m, g, d, h=None, kern=False):
     """Stärke in Worten aus dem Bauchgefühl, bei Zielmilieus genauer. Eigener, immer gleicher Fehler je Monat, nie die echte Zahl"""
     h = TH.haltung_milieu(m, g) if h is None else h; genau = m in (A.ZIEL.get(b.ich) or []) if b.ich else False

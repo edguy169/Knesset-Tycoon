@@ -95,18 +95,25 @@ def _spende(s, fr, a, par):
 
 # ---- Umfragen (Doc Umfragen, Stufen mit festen Befragten) ----
 UMFRAGEN = {"wahlabsicht": (1000, 500), "milieu": (1000, 500), "detail": (2000, 1000), "gesetz": (1000, None)}   # landesweit, Region
-def _umfrage(s, p, stufe, milieu=None, region=None, gesetz=None):
+GROESSEN = (1000, 2000, 5000, 10000)   # 75 landesweite Wahlabsicht
+AUFSTELLUNG = ("listen", "einzeln", "kommunal")   # 110
+def _befragte(stufe, region, befragte):
+    n = UMFRAGEN[stufe][0 if region is None else 1]; return befragte if befragte and stufe == "wahlabsicht" and region is None else n
+def _umfrage(s, p, stufe, milieu=None, region=None, gesetz=None, befragte=None, aufstellung="listen"):
     if stufe not in UMFRAGEN: return "umfrage_unbekannt"
     if stufe in ("milieu", "detail") and milieu not in W.MIL: return "milieu_unbekannt"
     if region is not None and (region not in W.M.D["regionen"] or stufe == "gesetz"): return "region_ungueltig"
     if stufe == "gesetz" and gesetz not in A.G: return "gesetz_unbekannt"
     if not getattr(s, "umfrage_anteile", None): return "noch_keine_umfrage"
-    n = UMFRAGEN[stufe][0 if region is None else 1]; preis = UM.PREIS[n] * s.preis; f = s.fin[p]
+    if befragte is not None and befragte not in GROESSEN: return "umfrage_unbekannt"
+    if aufstellung not in AUFSTELLUNG or aufstellung == "kommunal" and region is None: return "umfrage_unbekannt"
+    n = _befragte(stufe, region, befragte); preis = UM.PREIS[n] * s.preis; f = s.fin[p]
     return {"grund": "konto_gesperrt" if f.get("gesperrt") else ("kein_geld" if f["konto"] < preis else None), "preis": preis, "folgen": {"befragte": n}}
 @aktion("umfrage_bestellen", "Umfragen", _umfrage, lambda s, p: {"stufe": {"art": "wahl", "werte": list(UMFRAGEN)}, "milieu": {"art": "wahl", "werte": W.MIL},
+        "befragte": {"art": "wahl", "werte": [None] + list(GROESSEN)}, "aufstellung": {"art": "wahl", "werte": list(AUFSTELLUNG)},
         "region": {"art": "wahl", "werte": [None] + list(W.M.D["regionen"])}, "gesetz": {"art": "wahl", "werte": list(A.G)}})
-def umfrage(s, p, stufe, milieu=None, region=None, gesetz=None):
-    n = UMFRAGEN[stufe][0 if region is None else 1]; s.fin[p]["konto"] -= UM.PREIS[n] * s.preis; FI.buchen(s, s.fin[p], "umfragen", -UM.PREIS[n] * s.preis); erg = UM.bestellen(s, p, stufe, n, milieu, region, gesetz)
+def umfrage(s, p, stufe, milieu=None, region=None, gesetz=None, befragte=None, aufstellung="listen"):
+    n = _befragte(stufe, region, befragte); s.fin[p]["konto"] -= UM.PREIS[n] * s.preis; FI.buchen(s, s.fin[p], "umfragen", -UM.PREIS[n] * s.preis); erg = UM.bestellen(s, p, stufe, n, milieu, region, gesetz, aufstellung)
     return {"titel": erg[1], "werte": erg[2]}
 
 # ---- Haltungen, Thema, Zielmilieu ----

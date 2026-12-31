@@ -41,7 +41,7 @@ WACHSTUM = [("Mehrwertsteuer", -1, "leicht", 1), ("Einkommensteuer niedrig und m
             ("Preisaufsicht für Grundprodukte", -1, "leicht", 1), ("Wehrdienstdauer", -1, "leicht", 1),
             ("Gasrahmen", -1, "", 4), ("Forschung und Innovation", 1, "", 4), ("Straßen und Bahn", 1, "leicht", 1)]
 ARBEITSLOS = [("Arbeitslosengeld und Grundsicherung", 1, "leicht"), ("Mindestlohn", 1, "leicht"),
-              ("Renteneintrittsalter", 1, ""), ("Subventionen", -1, ""), ("Arbeitspflicht in der Grundsicherung", 1, ""),
+              ("Renteneintrittsalter", 1, ""), ("Renteneintrittsalter Frauen", 1, ""), ("Subventionen", -1, ""), ("Arbeitspflicht in der Grundsicherung", 1, ""),
               ("Kinderbetreuung", -1, ""), ("Wehrdienstdauer", -1, "")]
 # Armut: Gesetz, Richtung, Lebenslage (a aus dem Profil) oder Zielgruppe (Milieus mit a = 1), Zusatz
 ARMUT = [("Kindergeld", -1, "el", None), ("Altersrente", -1, "re", None), ("Arbeitslosengeld und Grundsicherung", -1, "al", None),
