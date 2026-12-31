@@ -70,7 +70,15 @@ const nameM = m => esc((Z.kat && Z.kat.milieus[m]) || '?');
 const nameR = r => esc((Z.kat && Z.kat.regionen[r]) || '?');
 const nameRes = r => esc((Z.kat && Z.kat.ressorts[r]) || '?');
 /* 495 Ein höherer Wert beim Haftalter heißt ein niedrigeres Alter (Richtung Ordnung), deshalb ist das Wort dort umgekehrt */
-const mehrG = (g, r) => (r > 0) !== (g === 'Mindestalter für Haft') ? '§erhöhen§' : '§senken§';
+/* 162 Namen von Politikern und Parteien in einer Meldung führen zu ihrer Seite */
+const verlinkt = t => { const k = Z.kat || {}; if (verlinkt.kat !== k) { const m = new Map();
+    Object.entries(k.parteien || {}).forEach(([i, x]) => { if (x.name && x.name.length > 1 && !x.liste) m.set(x.name, `<span data-zurpartei="${esc(i)}" style="cursor:pointer;text-decoration:underline;text-decoration-color:#B4BCCB">`); });
+    Object.entries(k.politiker || {}).forEach(([i, x]) => { if (x.name && x.name.includes(' ')) m.set(x.name, `<a href="#" data-go="Profil" data-p='${esc(JSON.stringify({name: i}))}' style="color:inherit">`); });
+    verlinkt.kat = k; verlinkt.m = m; verlinkt.re = m.size ? new RegExp('(?<![\\p{L}\\d])(' + [...m.keys()].sort((a, b) => b.length - a.length).map(n => n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + ')(?![\\p{L}\\d])', 'gu') : null; }
+  if (!verlinkt.re) return esc(t); let r = '', i = 0; for (const x of String(t).matchAll(verlinkt.re)) { const a = verlinkt.m.get(x[1]); r += esc(t.slice(i, x.index)) + a + esc(x[1]) + (a.startsWith('<a') ? '</a>' : '</span>'); i = x.index + x[1].length; } return r + esc(String(t).slice(i)); };
+/* 156 Ja oder Nein heißt einführen oder abschaffen, bei Stufen steht der Name der neuen Stufe da */
+const schrittG = (g, r) => { const x = (Z.kat && Z.kat.stufen || {})[g]; if (!x) return null; if (x[2]) return r < 0 ? '§einführen§' : '§abschaffen§'; const z = x[0][x[1] + r]; return z === undefined ? null : esc(z); };
+const mehrG = (g, r) => schrittG(g, r) || ((r > 0) !== (g === 'Mindestalter für Haft') ? '§erhöhen§' : '§senken§');
 const nameG = g => esc((Z.kat && Z.kat.gesetze[g]) || '?');
 const textG = g => esc((Z.kat && Z.kat.gesetztexte && Z.kat.gesetztexte[g]) || '');
 const POL = n => (Z.kat && Z.kat.politiker[n]) || {name: '?', bild: null};

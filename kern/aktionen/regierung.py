@@ -177,7 +177,7 @@ def _einsatz(s, p, ziel, umfang, usa=False):
     if umfang == "Zurückhaltung" or umfang not in LD.einsatz_optionen(ziel): return "umfang_ungueltig"
     if s.einsatz: return "einsatz_laeuft"
     if usa and not (ziel == "Iran" and _usa(s)): return "usa_machen_nicht_mit"
-    a = LD.anlass(s, ziel); return {"grund": None, "folgen": {"anlass": "schwer" if a >= 50 else ("mittel" if a >= 20 else "keiner")}}
+    a = LD.anlass(s, ziel); return {"grund": None, "folgen": {"anlass": LD.schwere_wort(a) if a >= 20 else "keiner"}}
 @aktion("einsatz_beginnen", "Verteidigung", _einsatz, lambda s, p: {"ziel": {"art": "wahl", "werte": _ziele(s)}, "umfang": {"art": "wahl", "werte": [o for o in LD.WERTE if o != "Zurückhaltung"] + ["verdeckt"]},
         "usa": {"art": "ja_nein", "werte": [False, True] if _usa(s) else [False]}}, _verteidigung_lage)
 def einsatz_beginnen(s, p, ziel, umfang, usa=False):

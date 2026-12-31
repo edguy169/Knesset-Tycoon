@@ -104,7 +104,7 @@ def _herausforderung(s, fr, a, par):
 def _nominierung(s, fr, a, par):
     if a == "niemand" or getattr(s, "praes_kandidaten", None) is None: return
     q = PO.person(s, a)
-    if q is None or q["status"] != "aktiv" or q["partei"] != fr["partei"]: return {"antwort": "hinfaellig"}
+    if q is None or q["status"] != "aktiv" or a not in (fr["daten"].get("kandidaten") or [a]): return {"antwort": "hinfaellig"}
     s.praes_kandidaten[SP.fraktion(fr["partei"])] = a; s.melde(f"{fr['partei']} nominiert {a} für das Amt des Staatspräsidenten")
 
 # ---- Listenaufstellung nach Gruppen ----

@@ -1292,6 +1292,7 @@ def abspringer(kopf, P, antw, teile_, halter):
     if not los or any(antw.get(f) != "ja" for f in rest[1:]) or sum(SITZE[f] for f in rest) < 61: return P, halter, []
     return rest, {r: (kopf if h in los else h) for r, h in halter.items()}, los
 
+HAELT = [None]   # 191 vom Spiel gesetzt, (Kopf, Partner, Tolerierer, Ressorts) -> wer lieber Neuwahlen will
 def formation(seed, log=False):
     global _MARKS
     rnd = random.Random(seed); POKER_FORMATION.clear()
@@ -1516,6 +1517,8 @@ def formation(seed, log=False):
                         else: z = zugestehen(kopf, c, f, benannt, anzahl, gesetz, halter)
                         if _DBG_FORM: print("DBG-FORM zugestehen", f, "nichts" if not z else "Angebot geändert", flush=True)
                         if z: benannt, anzahl, gesetz, halter = z
+                if ok and HAELT[0]:   # 191 wer die Regierung gleich wieder sprengen würde, sagt hier Nein und nicht erst nach der Zusage
+                    for f_ in HAELT[0](kopf, tuple(c), (), halter): antw[f_] = "nein"; ok = False
                 if ok:
                     h_ = {r: x for r, x in halter.items() if not r.startswith("_")}   # v338 (Abweichung 56) Rotation getrennt
                     erg = ganz({"kopf": kopf, "combo": c, "halter": h_, "gesetz": gesetz, "versuch": nr, "empf": dict(zaehl), "marks": marks, "poker": list(POKER_FORMATION), "rot": halter.get("_rot"), "bezahlt": bez_, "gekuendigt": weg_f})
@@ -1728,6 +1731,8 @@ def formation_tol(seed, log=False):
                             if PRIO[t] and summe(kopf, kopf, P, halter, (t, PRIO[t][0]), tolq=T)[0] >= 0:
                                 gesetz = (t, PRIO[t][0]); geaendert = True; break
                     if not geaendert: break
+                if ok and HAELT[0]:   # 191
+                    for f_ in HAELT[0](kopf, tuple(P), tuple(T), halter): antw[f_ if f_ in P else "~" + f_] = "nein"; ok = False
                 if ok:
                     erg = ganz({"kopf": kopf, "combo": c, "halter": {r: x for r, x in halter.items() if not r.startswith("_")}, "rot": halter.get("_rot"), "gesetz": gesetz, "versuch": nr, "empf": dict(zaehl), "wer": empf,
                                 "stimmen": stimmen, "protokoll": protokoll, "plan": plan, "poker": list(POKER_FORMATION), "bezahlt": bez_, "gekuendigt": weg_f})

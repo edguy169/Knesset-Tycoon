@@ -1,5 +1,11 @@
 """Prüfung der Antworten zur Kommunalwahl. Gefragt wird in kern/kommunal.py, werben und Agentur stehen in wahlkampf.py."""
-from . import PRUEFER
+from . import PRUEFER, folge_von
+
+@folge_von("bm_nachwahl")
+def _bm_nachwahl(s, fr, a, par):
+    """210 Neuwahl eines Bürgermeisters, wen der Spieler aufstellt oder stützt."""
+    pl = {"nicht": True} if a == "nicht" else {"stuetzt": a.split(":", 1)[1]} if a.startswith("stuetzen:") else {"kandidat": a}
+    s.__dict__.setdefault("nachwahl_plan", {})[(fr["partei"], fr["daten"]["stadt"])] = pl
 
 def _p_listen(s, fr, a, par):
     """Je Ort eine Folge von Schritten, dieselben wie beim Ereignis Listen zur Knesset (484)."""

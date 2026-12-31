@@ -56,7 +56,7 @@ def neues_spiel(startwert=0):
     # v338 (Lücke 271, Doc 4806) 2015 bekam Livni in der Zionistischen Union die Rotation im Amt des Ministerpräsidenten mit Herzog
     s.listen_rotation = [(("Awoda", "Hatnua"), "Awoda", "Hatnua", "rot_mp")]
     politiker.sitz_binden(s, start=True)
-    politiker.chefs_fortschreiben(s, start=True)
+    politiker.chefs_fortschreiben(s, start=True); politiker.stationen(s, start=True)
     return s
 
 def _lager_neu(s):
@@ -476,6 +476,15 @@ def _bildung_rechnen(s, W, ende):
     regierung._V.VERDECKT_NEU.clear()
     regierung._V.NICHT.clear(); regierung._V.VERSUCHE.clear()   # 326, alle Versuche einer Bildung
     if W: regierung._V._MIN.clear(); regierung._V.VERDECKT_NEU.update(W["verdeckt"]); regierung._V.NICHT.update(W["nicht"]); regierung._V.VERSUCHE.extend(W["versuche"])
+    def haelt(kopf, P, T, halter):   # 191 dieselbe Rechnung, die vorher erst nach der Zusage kam
+        if "eintritt_anreiz" in AUS: return []
+        r_ = {"kopf": kopf, "combo": P, "tolerierer": T, "halter": {x: h for x, h in halter.items() if not str(x).startswith("_")}}
+        wer = koalition.wuerde_sprengen(s, r_); return [f for f in wer if f in P or f in T]
+    regierung._V.HAELT[0] = haelt; ende_haelt = lambda: regierung._V.HAELT.__setitem__(0, None)
+    try: return _bildung_rechnen2(s, W, ende, _seed, tag)
+    finally: ende_haelt()
+
+def _bildung_rechnen2(s, W, ende, _seed, tag):
     r = regierung.bilden(_seed(("lauf", W["gesprengt"] if W else 0)), s)
     # Entscheidung B (Folgeauftrag zu v10). Niemand tritt in eine Regierung ein, die er nach derselben Rechnung gleich wieder sprengen
     # würde. Die Kombination fällt weg, und die Bildung läuft ohne sie weiter, höchstens 6 mal (Ü, Rechenzeit)
@@ -663,6 +672,7 @@ def _w_anfang(s):
     if s.datum.year > 2015 and "buendnis" not in AUS and not s.regierung.get("uebergang") and s.datum.toordinal() % 28 < 7:
         from . import buendnis; buendnis.pruefen(s)   # v338 (Lücke 9) Anschluss und Fusion
     politiker.woche(s, s.zufall)
+    politiker.vakanz(s, s.zufall)   # 192
     politiker.streit_woche(s)   # Frage FH, nur mit KT_AN=streit
     # Öffentliche Umfrage alle 4 Wochen, in der Wahlkampffrist jede Woche (v337 F)
     waehler.AMT_AKTIV[0] = 1.0 if getattr(s, "wk", None) else waehler.AMT_ZWISCHEN   # v338 (Befund 117) Bonus für das Amt nur im Wahlkampf
@@ -721,7 +731,7 @@ def _w_wahl(s): wahl_zaehlen(s); s.bildung_offen = True      # letzter Schritt d
 def _w_bildung(s): s.bildung_offen = False; _regierung_bilden(s)
 def _w_datum(s):
     from . import statistik as _ST; _ST.woche(s)       # Bau 2, schreibt Verläufe und Anzeigenamen mit, ohne Wirkung auf die Rechnung
-    politiker.chefs_fortschreiben(s)
+    politiker.chefs_fortschreiben(s); politiker.stationen(s)
     s.datum += datetime.timedelta(days=7)
 
 def _bildung_faellig(s): return getattr(s, "bildung_offen", False) and s.datum >= ((getattr(s, "koalsuche", None) or {}).get("weiter") or s.datum)   # benannt, damit sich alles sichern lässt

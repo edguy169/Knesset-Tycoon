@@ -102,7 +102,7 @@ def katalog(b):
     for r, x in getattr(s, "buergermeister", {}).items():
         if x and x["name"] not in pol: pol[x["name"]] = {"name": N.politiker(x["name"]), "bild": N.aussehen_aus(x["name"], x, b.partie), "partei": x.get("partei")}
     if s.praesident not in pol: pol[s.praesident] = {"name": N.politiker(s.praesident), "bild": N.aussehen_aus(s.praesident, {"jahrgang": 1939}, b.partie), "partei": None}
-    return {"parteien": pa, "politiker": pol, "listen": {L: list(ps) for L, ps in b.listen.items() if len(ps) > 1}, **katalog_fest(b.spr)}
+    return {"parteien": pa, "politiker": pol, "listen": {L: list(ps) for L, ps in b.listen.items() if len(ps) > 1}, "stufen": {g: [[N.option(g, i, b.spr) for i in range(len(e["opts"]))], e["start"], e["opts"][0][0] == "ja"] for g, x in A.G.items() for e in [next(iter(x["achsen"].values()), None)] if e and not e["betrag"]}, **katalog_fest(b.spr)}
 def katalog_fest(spr):
     return {"milieus": {m: N.milieu(m, spr) for m in LD.MIL}, "regionen": {r: N.region(r, spr) for r in W.M.D["regionen"]},
             "ressorts": {r: N.ressort(r, spr) for r in N.RESSORT}, "gesetze": {g: N.gesetz(g, spr) for g in A.G}, "gesetztexte": {g: GT.text(g, spr) for g in A.G}}
@@ -246,11 +246,27 @@ def main(b, p):
             "meldungen": meldungen(b, 4), "termine": [x for x in termine(b) if x["wochen"] <= 60][:5], "fragen": len(b.partie.fragen())}
 
 def lager_von(L):
-    """Lager einer Liste nach den beiden Führenden in der Verhandlung, rechts, links oder ohne"""
-    fu = [x for x in getattr(V, "LAGER_FUEHR", []) if x]
-    if len(fu) != 2: return "ohne"
-    fu.sort(key=lambda f: -A.POS[V.HAUPT[f]]["S"]); f = RG.FRAKTION_DER_LISTE.get(L)
-    return "rechts" if f and (f == fu[0] or V.LAGER.get((f, fu[0]))) else "links" if f and (f == fu[1] or V.LAGER.get((f, fu[1]))) else "ohne"
+    """51 und 182. Drei Lager, die Regierung samt Tolerierern (rechts), der Herausforderer mit allen, die mit ihm können (links), und wer
+    zu keinem gehört (ohne). Die Schlüssel heißen noch wie früher. Herausforderer ist die stärkste Liste außerhalb der Regierung."""
+    return _lager()[0].get(L, "ohne")
+def _lager():
+    from kern import anzeige as _AZl
+    s = _AZl._spiel(); r = s.regierung or {}; an = getattr(s, "umfrage_echt", None) or getattr(s, "umfrage_anteile", None) or {}
+    listen = getattr(s, "listen", None) or W._START_LISTEN; reg = set()
+    for f in list(r.get("koalition") or ()) + list(r.get("tolerierer") or ()): reg |= set(V.MITGLIEDER.get(f, [V.HAUPT.get(f)]))
+    aus = {}; rest = []
+    for L, ps in listen.items():
+        if all(p in BU.RUHEND for p in ps): continue
+        if ps[0] in reg: aus[L] = "rechts"
+        else: rest.append(L)
+    rest.sort(key=lambda L: -float(an.get(L, 0.0)))
+    def kann(a, b):
+        try: return KM.bw(listen[a][0], listen[b][0]) > -60 and KM.bw(listen[b][0], listen[a][0]) > -60   # dieselbe Grenze wie bei den Koalitionen
+        except Exception: return False
+    kopf = next((L for L in rest if any(M != L and kann(L, M) for M in rest)), rest[0] if rest else None)
+    for L in rest: aus[L] = "links" if L == kopf or kopf and kann(L, kopf) else "ohne"
+    return aus, kopf
+def lager_kopf(): return _lager()[1]
 def lager_sitze(sitze):
     lag = {"rechts": 0, "links": 0, "ohne": 0}
     for L, n in sitze.items(): lag[lager_von(L)] += n
@@ -260,7 +276,7 @@ def nachrichten(b, p):
     s = b.s; ab = iso(s.datum - datetime.timedelta(weeks=8)); ms = meldungen(b, ab=ab); r = p.get("reiter", "alle")
     um = s.umfragen[-1][1] if s.umfragen else {}; lag = lager_sitze(um)
     mb = getattr(s, "monatsbilanz", None) or {}
-    return {"reiter": r, "meldungen": ms if r == "alle" else [m for m in ms if m["gruppe"] == r], "fragen": fragen(b), "lager": {k: round(v) for k, v in lag.items()} if um else None, "termine": termine(b)[:9],
+    return {"reiter": r, "meldungen": ms if r == "alle" else [m for m in ms if m["gruppe"] == r], "fragen": fragen(b), "lager": {k: round(v) for k, v in lag.items()} if um else None, "lager_kopf": lager_kopf(), "termine": termine(b)[:9],
             "monat": {"monat": iso(s.datum)[:7], "tote": round(mb.get("tote", 0)), "anschlaege": round(mb.get("anschlaege", 0)), "raketen": round(mb.get("raketen", 0))}}
 GRUPPE = {"PolitikOpp": "Politik", "VerteidigungOpp": "Verteidigung", "NeuwahlOpp": "Neuwahl", "KabinettOpp": "Kabinett", "KabinettPartner": "Kabinett", "KabinettRotation": "Kabinett", "ParteizentraleRat": "Parteizentrale",
           "Profil": "Politiker", "KommunalArcade": "Kommunalwahl", "WahlkampfListe": "Wahlkampf"}
@@ -446,7 +462,13 @@ def profil(b, p):
     ls = sorted({(iso(x["datum"]) if not isinstance(x["datum"], str) else x["datum"], x["text"]) for x in ls if x["text"] and x["text"] not in AZ_ERSATZ})
     ls = [x for i, x in enumerate(ls) if x[1] not in {y[1] for y in ls[max(0, i - 1):i]}]   # dieselbe Station zweimal hintereinander steht einmal da
     bel = ((b.partie.optionen or {}).get("mitschrift") or {}).get("bel", {}).get(n)
+    st_ = (getattr(s, "stationen_log", None) or {}).get(n) or {"amt": [], "partei": []}   # 161, 230
+    for x_ in st_["amt"]:
+        if x_[0] == "Wechsel-Ministerpräsident" and x_[1]: ls.append((x_[1], "Becomes alternate prime minister" if en else "Wird Wechsel-Ministerpräsident"))
+        if x_[0] in ("Vize-Bürgermeister", "Vorsitz Regionalrat") and x_[1]: ls.append((x_[1], ("Deputy mayor, " if en else "Vize-Bürgermeister, ") + N.region(x_[3]) if x_[0] == "Vize-Bürgermeister" else ("Chair of the regional council, " if en else "Vorsitz im Regionalrat, ") + N.region(x_[3])))
+    ls.sort()
     k = person_kurz(b, n)
+    k["aemter_liste"] = [{"amt": amt(b, {"amt": x_[0]}), "von": x_[1], "bis": x_[2], "ort": x_[3]} for x_ in st_["amt"]][::-1]; k["parteien_liste"] = [{"partei": x_[0], "von": x_[1], "bis": x_[2]} for x_ in st_["partei"]][::-1]
     k["rabbiner"] = bool(q.get("rabbiner"))
     return {"person": k, "pos": {a: round(v) for a, v in q["pos"].items()} if q.get("pos") else None, "vorsitz": bool(q.get("chef")), "vgl": vergleich(b, q.get("partei")), "status": q["status"], "gesperrt": gesperrt_wochen(s, q), "lauf": [{"datum": d, "text": t} for d, t in ls][-14:], "verlauf": bel, "eigen": q.get("partei") == b.ich and bool(b.ich), "groll": groll_liste(q)}
 

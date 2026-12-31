@@ -123,6 +123,36 @@ def chefs_fortschreiben(s, start=False):
     for partei, name in jetzt.items():
         L = log.setdefault(partei, [])
         if not L or L[-1][2] is not None: L.append([name, None if start else tag, None])
+def stationen(s, start=False):
+    """161, 230 Ämter und Parteien jeder Person mit Daten, nur für die Anzeige. von None heißt schon vor Beginn der Aufzeichnung."""
+    log = s.__dict__.setdefault("stationen_log", {}); tag = s.datum.isoformat(); erst = start or not log
+    for p in s.politiker:
+        da = p["status"] == "aktiv"; L = log.get(p["name"])
+        if L is None:
+            if not da: continue
+            L = log[p["name"]] = {"amt": [], "partei": []}; neu_ = None if erst or p.get("lebenslauf_alt") else tag
+        else: neu_ = tag
+        for k, wert in (("amt", p.get("amt")), ("partei", p.get("partei"))):
+            if not da: wert = None
+            l = L[k]
+            if l and l[-1][2] is None and l[-1][0] != wert: l[-1][2] = tag
+            if wert and (not l or l[-1][2] is not None): l.append([wert, neu_, None] + ([p.get("heimat") if wert in ("Bürgermeister", "Vize-Bürgermeister", "Vorsitz Regionalrat") else None] if k == "amt" else []))
+
+def vakanz(s, rnd):
+    """192 Hat ein Ressort einen Halter, aber keinen Minister (Tod, Anklage, Wechsel), besetzt seine Partei es neu, für alle gleich."""
+    r_ = s.regierung or {}
+    if r_.get("uebergang") or not r_.get("ressorts"): return
+    from . import personen as _PE
+    besetzt = {p["amt"] for p in aktive(s) if p.get("amt")}; psz = getattr(s, "sitze_parteien", None) or {}
+    for r, f in r_["ressorts"].items():
+        if not f or r in besetzt or f not in _V.HAUPT: continue
+        mitgl = _V.MITGLIEDER.get(f, [_V.HAUPT[f]]); wer = (r_.get("ressort_partei") or {}).get(r)
+        if wer not in mitgl: wer = max(mitgl, key=lambda q: psz.get(q, 0))
+        rang = sorted([p for p in aktive(s, wer) if not p.get("amt") and alter(s, p) >= 21 and not _gesperrt(s, p) and not _PE.angeklagt(s, p)], key=lambda p: (not p["chef"], -pw(p)))
+        if not rang: rang = [bedarf(s, wer, regierung=True)]
+        if SP.ist(wer) and len(rang) > 1: rang = minister_wahl(s, wer, f, [r], rang, {})
+        rang[0]["amt"] = r; s.melde(f"{rang[0]['name']} ({wer}) übernimmt das Ressort {r}")
+
 def chef(s, partei): return next((p for p in s.politiker if p["partei"] == partei and p["chef"] and p["status"] == "aktiv"), None)
 def aktive(s, partei=None): return [p for p in s.politiker if p["status"] == "aktiv" and (partei is None or p["partei"] == partei)]
 
@@ -299,6 +329,9 @@ def posten_je_partei(s, f, teile, ress, rang, sitze, vorher):
     for q in teile:
         rq = [r for r in ress if an[r] == q]; leute = [p for p in rang if p.get("partei") == q]
         if not rq: continue
+        ch_ = next((p for p in leute if p.get("chef")), None)   # 199 der Parteichef zuerst, er nimmt das wichtigste Ressort seiner Partei
+        if ch_ is not None: leute = [ch_] + [p for p in leute if p is not ch_]
+        rq.sort(key=lambda r: _V.RANG[f].index(r) if r in _V.RANG.get(f, ()) else 99)
         if SP.ist(q) and leute: leute = minister_wahl(s, q, f, rq, leute, vorher)
         for r, p in zip(rq, leute): wahl[r] = p; vergeben.append(p)
     rest = [p for p in rang if not any(p is x for x in vergeben)]
@@ -1328,7 +1361,7 @@ def vorsitz_ergebnis(s, partei, ch, p, feld, sieger, _ant, schwach):
         s.melde(f"{sieger['name']} stürzt {ch['name']} als Chef von {partei}" + (f" (herausgefordert von {p['name']})" if sieger is not p else "") + _gr); chef_wechsel(s, partei, ch, sieger)
         ch["wartet"] = nw
     else:
-        s.melde(f"{p['name']} fordert {ch['name']} heraus und verliert" + _gr)
+        s.melde(f"{p['name']} fordert {ch['name']} an der Spitze von {partei} heraus und verliert" + _gr)
 
 def fluegel_anfuehrer(s, rnd):
     """v338 (Lücke 264, Doc Abspaltung Zeilen Auslöser und Anführer) ab Groll 40 ist ein Flügel sichtbar und hat einen Anführer, den
@@ -1337,6 +1370,9 @@ def fluegel_anfuehrer(s, rnd):
     fl = {}
     for (f, m, a), g in s.gruppen_groll.items():
         if g >= 40 and f in _V.HAUPT: fl.setdefault(f, []).append((m, a))
+    for f in list(fl):   # 167 ein Flügel ist erst ab 10 % der Mitglieder einer, dieselbe Schwelle wie bei der Abspaltung
+        grs_ = gruppen(f); ges_ = sum(w for _, _, w in grs_) or 1
+        if sum(w for m, a, w in grs_ if (m, a) in fl[f]) / ges_ < 0.10: fl.pop(f)
     for p in aktive(s):
         if p.get("fluegel_anfuehrer") and p["fluegel_anfuehrer"] not in fl: p.pop("fluegel_anfuehrer", None)
     for f, grs in fl.items():
@@ -1350,7 +1386,9 @@ def fluegel_anfuehrer(s, rnd):
             m, a = grs[0]
             if m not in W.M.D["spannen"]: continue
             personen._neuer(s, rnd, m, "Bedarf"); q = s.politiker[-1]
-            q["anteil"] = LANG.get(a, "prinzipientreu"); q["typ"] = rnd.choice(["Egoist", "Überzeugter", "Volkstribun"]); q["partei"] = _V.HAUPT[f]; q["fraktion"] = f
+            q["anteil"] = LANG.get(a, "prinzipientreu"); q["typ"] = rnd.choice(["Egoist", "Überzeugter", "Volkstribun"])
+            if summe_beitritt(s, q, _V.HAUPT[f]) is None: s.politiker.pop(); continue   # 167 auch ein neu entstandener kommt nicht an der Beitrittsgrenze vorbei
+            q["partei"] = _V.HAUPT[f]; q["fraktion"] = f
         q["fluegel_anfuehrer"] = f; s.melde(f"{q['name']} führt einen Flügel in {_V.HAUPT[f]} an")
 
 def fluegel(s, rnd):

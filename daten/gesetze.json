@@ -281,27 +281,23 @@
     "betrag": false,
     "opts": [
      [
-      "abschaffen",
-      -20.0
-     ],
-     [
       "mit Enkelklausel",
       -20.0
      ],
      [
       "ohne Enkelklausel",
       60.0
+     ],
+     [
+      "abschaffen",
+      -20.0
      ]
     ],
-    "start": 1
+    "start": 0
    },
    "N": {
     "betrag": false,
     "opts": [
-     [
-      "abschaffen",
-      -70.0
-     ],
      [
       "mit Enkelklausel",
       40.0
@@ -309,9 +305,13 @@
      [
       "ohne Enkelklausel",
       40.0
+     ],
+     [
+      "abschaffen",
+      -70.0
      ]
     ],
-    "start": 1
+    "start": 0
    }
   }
  },

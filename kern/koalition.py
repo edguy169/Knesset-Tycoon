@@ -699,7 +699,8 @@ def wuerde_sprengen(s, r):
         s.regierung, s.zufrieden = alt_reg, alt_zuf
         if alt_t is None: s.termine.pop("knesset", None)
         else: s.termine["knesset"] = alt_t
-    sz = sitze_f(s); wollen = [f for f, n in sz.items() if n and a.get(f, 0) > 10]
+    sz = sitze_f(s); a = {f: x for f, x in a.items() if not SP.fuehrt(f)}   # 191 für einen Spieler zählt, was er gesagt hat
+    wollen = [f for f, n in sz.items() if n and a.get(f, 0) > 10]
     if sum(sz[f] for f in wollen) >= 61: return [f for f in wollen if f in koal or f in tol] or wollen
     ges = sum(sz.get(x, 0) for x in koal + tol)   # die Mehrheit, auf die sich die Regierung stützt, mit den Tolerierern
     wer = [q for q in koal[1:] + tol if a.get(q, 0) > 10 and ges - sz.get(q, 0) < 61]

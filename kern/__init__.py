@@ -6,7 +6,7 @@
 import os as _os
 STANDARD_AN = ("fluegel_quellen", "amt_abstimmung", "anklage_liberal", "start_neu", "neu2015_doc", "mitte_ohne_richtung", "sperre_ermittlung",
                "aerger_ziel", "lager_ziel", "fluegel_ki", "bindung_start_ziel", "liste_huerde", "rat_treu", "verzicht_runde", "ya_shinui",
-               "rabbiner_liste", "zehut_fluegel", "zehut_abspaltung", "aus_ueberall", "amt_vorsprung2", "nl_likud",
+               "zehut_fluegel", "zehut_abspaltung", "aus_ueberall", "amt_vorsprung2", "nl_likud",
                "abzug_ermittlung",   # G11 (408 FDW)
                "huerde_aufloesen_ohne_sitz",   # G12 (413, FDX Gegenvorschlag, Nachtrag 2 zu v64)
                "ruhe_startdaten",   # G13 (412, Entscheidung zu v65)

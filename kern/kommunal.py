@@ -574,7 +574,7 @@ def _listen_fest(s, o, umf):
         spitze = next((x for art, _, x in reversed(zug) if art == "spitze"), None) or (bm if bm in L else max(L, key=lambda x: umf.get(x, 0)))
         x = sum(umf.get(p, 0) for p in L) / tot
         out.append({"liste": sorted(L, key=lambda p: (p != spitze, -umf.get(p, 0))), "spitze": spitze, "anteil": x, "form": form.get(k, True) if len(L) > 1 else None,
-                    "kandidat": spitze if o.stadt and (x >= 0.10 or bm in L) else None, "vize": next(((geb, x_) for art, geb, x_ in reversed(zug) if art == "zusage"), None),
+                    "kandidat": spitze if o.stadt and (x >= 0.10 or bm in L or SP.ist(spitze)) else None, "vize": next(((geb, x_) for art, geb, x_ in reversed(zug) if art == "zusage"), None),
                     "platz": {x_: m for (k_, x_), m in o.platz.items() if k_ == k}})
     return out
 def aussichtslos(l, n): return l["anteil"] < HUERDE_RAT / n and l["anteil"] < 0.10   # 75 % einer Sitzquote (Lücke 136)
@@ -592,7 +592,7 @@ def spieler_antreten(s, p, orte, umfragen, fest, offen):
             d.append({"stadt": o.r, "hat_bm": o.stadt, "liste": l["liste"], "spitze": l["spitze"], "form": l["form"], "aussicht": SP.farbe_chance(1 - _pfall(l["anteil"], n)),
                       "ergebnisse": offen.get((p, o.r), []) if not lauf else [], "ueberboten": o.m.weg_.get(p, []) if not lauf else [],
                       "verzicht": allein, "eigener": bool(l["kandidat"] == p), "partner_kandidat": l["kandidat"] if l["kandidat"] and l["kandidat"] != p else None,
-                      "leute": [q["name"] for q in kandidaten(s, p, o.r)] if l["spitze"] == p else [],   # wer antreten kann, für die Städte und die Spitze der Liste
+                      "leute": [q["name"] for q in kandidaten(s, p, o.r)] + [NAMENLOS] if l["spitze"] == p else [],   # wer antreten kann, für die Städte und die Spitze der Liste
                       "andere": [{"partei": x["kandidat"], "liste": x["liste"], "person": _name_kandidat(s, o.r, x["kandidat"]), "amt": (s.buergermeister.get(o.r) or {}).get("partei") == x["kandidat"]} for x in sorted(kan, key=lambda x: -x["anteil"])] if l["spitze"] == p or not l["kandidat"] else [],
                       "abgelehnt": nein.get(o.r), "wahl": vorher.get(o.r),
                       "bm": {k: (s.buergermeister.get(o.r) or {}).get(k) for k in ("name", "partei")} if o.stadt and (s.buergermeister.get(o.r) or {}).get("name") else None})
@@ -829,6 +829,7 @@ def stichwahl_woche(s, rnd):
         s.stichwahl.pop(r)
         sieger, ant, _ = buergermeisterwahl(s, r, d["v"], d["tot"], nur=d["paar"])
         s.melde(f"Stichwahl {r}: Bürgermeister {s.buergermeister[r]['name']} ({sieger}, {ant * 100:.0f} %)")
+        if d.get("nachwahl"): _nach_neuwahl(s, r, d["sitze"], d["fraktionen"], sieger, rnd); continue
         _rat_bilden(s, r, d["sitze"], d["fraktionen"], sieger, rnd)
 
 def _rat_bilden(s, r, sitze, fraktionen, kopf, rnd):
@@ -936,6 +937,7 @@ def kandidat(s, partei, r, groll=True):
     lok = kandidaten(s, partei, r)
     if not lok: return None
     ch = _PO.chef(s, partei); rang = sorted(lok, key=lambda x: -_PO.pw(x))
+    if SP.ist(partei) and spieler_plan(s, r, partei).get("kandidat") == NAMENLOS: return None   # 210
     if SP.ist(partei):   # der Spieler wählt, ohne Wahl nach dem Politikerwert
         w_ = spieler_plan(s, r, partei).get("kandidat"); rang.sort(key=lambda q: 0 if q["name"] == w_ else 1 if q.get("amt") else 2)
     elif rang[0].get("amt") or any(q.get("amt") for q in rang): rang.sort(key=lambda q: 0 if q.get("amt") else 1)   # der amtierende Vorsitz tritt wieder an
@@ -1035,8 +1037,68 @@ def buergermeisterwahl(s, r, v, tot, nur=None):
 # Die Listen für die Kommunalwahl am 31. Oktober 2023 waren am 27. und 28. September 2023 einzureichen (Wikipedia, 2024 Israeli
 # municipal elections), also 34 Tage vor der Wahl. Vorher 16 Wochen. Schalter KT_AUS=listen_kommunal_frist
 LISTEN_FRIST_K = datetime.timedelta(weeks=16) if "listen_kommunal_frist" in (__import__("os").environ.get("KT_AUS") or "").split(",") else datetime.timedelta(days=34)
+NAMENLOS = "namenlos"   # 210 ein Kandidat ohne Namen, die Person entsteht erst, wenn er gewinnt
+def verwaist(s, rnd):
+    """210 (von Pascal entschieden). Ein Bürgermeister, der stirbt oder sein Amt verliert, wird in einer Neuwahl ersetzt, mit der Frist für die
+    Listen (34 Tage). Einen Vorsitz im Regionalrat besetzt die Partei des Vorgängers neu, hat sie niemanden, entsteht jemand nach ihren Regeln."""
+    from . import politiker as _PO
+    nw = s.__dict__.setdefault("nachwahl", {})
+    for r, b in list(s.buergermeister.items()):
+        if r in nw or r in (getattr(s, "stichwahl", None) or {}) or not b: continue
+        q = _PO.person(s, b["name"])
+        if q is not None and q.get("status") == "aktiv" and q.get("amt") == "Bürgermeister": continue
+        if q is None: continue
+        t = next((s.termine.get("kommunal " + bz) for bz, (regs, _) in BEZIRK.items() if r in regs), None); tag = s.datum + LISTEN_FRIST_K
+        s.buergermeister.pop(r); s.__dict__.setdefault("nachwahl_vorher", {})[r] = b["partei"]
+        if t and t <= tag + datetime.timedelta(days=7): continue   # die reguläre Wahl steht ohnehin an
+        nw[r] = tag; s.melde(f"Neuwahl des Bürgermeisters in {r} am {tag.isoformat()}, das Amt von {b['name']} ist frei")
+        for p in SP.alle():
+            if p not in W.PARTEIEN: continue
+            leute = sorted((x for x in kandidaten(s, p, r)), key=lambda x: -_PO.pw(x)); andere = [x for x, n in sorted((s.raete.get(r) or {}).items(), key=lambda y: -y[1]) if n and x != p]
+            SP.frage_spaeter(s, p, "bm_nachwahl", "Kommunalwahl", {"stadt": r, "tag": tag, "leute": [x["name"] for x in leute], "andere": andere},
+                             [x["name"] for x in leute] + [NAMENLOS, "nicht"] + ["stuetzen:" + x for x in andere], standard=leute[0]["name"] if leute else NAMENLOS, wochen=4, schluessel=f"nachwahl_{r}")
+    ende = s.datum + datetime.timedelta(days=6)
+    for r, tag in list(nw.items()):
+        if tag > ende: continue
+        nw.pop(r); v = _stimmen(r, s=s); tot = sum(v.values()) or 1; hilfe = {}; antritt = []
+        for p, x in v.items():
+            pl = (getattr(s, "nachwahl_plan", None) or {}).pop((p, r), None) or {}
+            if SP.ist(p):
+                s.kommunal_spieler = getattr(s, "kommunal_spieler", None) or {}; s.kommunal_spieler[(p, r)] = {"kandidat": pl.get("kandidat")}
+                if pl.get("stuetzt"): hilfe[p] = pl["stuetzt"]
+                elif not pl.get("nicht"): antritt.append(p)
+            elif x / tot >= 0.10: antritt.append(p)
+        antritt += [q for q in hilfe.values() if q in v and q not in antritt and not SP.ist(q)]
+        if not antritt: antritt = [max(v, key=v.get)]
+        s.__dict__.setdefault("kommunal_bm", {})[r] = {"kandidaten": antritt, "hilfe": {p: q for p, q in hilfe.items() if q in antritt}, "vize": {}}
+        s.__dict__.setdefault("kommunal_voll", {}).setdefault(r, {"datum": s.datum, "groesse": RATSGROESSE.get(r, 31), "bm": [], "listen": []})["bm"] = []
+        sieger, ant, stich = buergermeisterwahl(s, r, v, tot)
+        sitze = dict(s.raete.get(r) or {}); fr_ = [list(f) for f in (getattr(s, "kommunal_listen", None) or {}).get(r) or []]
+        if stich:
+            t2 = s.datum + datetime.timedelta(weeks=2)
+            s.__dict__.setdefault("stichwahl", {})[r] = dict(tag=t2, paar=tuple(stich), v=dict(v), tot=tot, sitze=sitze, fraktionen=fr_, nachwahl=True)
+            from . import wahlkampf_kommunal as _WKK; _WKK.stichwahl_start(s, r, stich, t2)
+            s.melde(f"Neuwahl {r}: Stichwahl {stich[0]} gegen {stich[1]} am {t2.isoformat()}"); continue
+        s.melde(f"Neuwahl {r}: Bürgermeister {s.buergermeister[r]['name']} ({sieger}, {ant * 100:.0f} %)")
+        _nach_neuwahl(s, r, sitze, fr_, sieger, rnd)
+    if not REALISTISCH:
+        for r, sitze in s.raete.items():
+            if r in STAEDTE or not sitze: continue
+            da = [q for q in s.politiker if q.get("heimat") == r and q.get("amt") == "Vorsitz Regionalrat"]
+            if any(q["status"] == "aktiv" for q in da) or not da: continue
+            alt = da[-1]
+            for q in da: q["amt"] = None
+            p = alt.get("partei") or max(sitze, key=lambda x: sitze[x])
+            if p not in W.PARTEIEN: continue
+            q = kandidat(s, p, r, groll=False) or _PO.bedarf(s, p, region=r, regierung=True); q["amt"] = "Vorsitz Regionalrat"
+            s.melde(f"{q['name']} ({p}) übernimmt den Vorsitz im Regionalrat {r} nach {alt['name']}")
+
+def _nach_neuwahl(s, r, sitze, fraktionen, sieger, rnd):
+    """Stellt eine andere Partei den Bürgermeister, sucht er sich eine neue Mehrheit im Rat, sonst bleibt die alte."""
+    if sieger != (getattr(s, "nachwahl_vorher", None) or {}).pop(r, None): _rat_bilden(s, r, sitze, fraktionen, sieger, rnd)
+
 def woche(s, rnd):
-    stichwahl_woche(s, rnd)
+    verwaist(s, rnd); stichwahl_woche(s, rnd)
     ende = s.datum + datetime.timedelta(days=6)
     for b, (regs, _) in BEZIRK.items():
         t = s.termine.get("kommunal " + b)

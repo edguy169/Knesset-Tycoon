@@ -4,7 +4,7 @@ der Rang beim Wegloben ist der Politikerwert, die Heimatregion der Quereinsteige
 import os
 import datetime, sys
 from . import waehler as W, finanzen as FI, spieler as SP
-from .politiker import aktive, chef, pw, alter, nachfolge, wochen_chance
+from .politiker import person, aktive, chef, pw, alter, nachfolge, wochen_chance
 
 A = sys.modules["abgeleitet"]
 RISIKO = {"Loyalist": .5, "Karrierist": 1, "Egoist": 1.5, "Überzeugter": .5, "Volkstribun": 1.5, "Strippenzieher": 2}
@@ -293,9 +293,10 @@ def pr_aktionen(s, rnd):
 
 def spende_annehmen(s, p, betrag): s.fin[p]["konto"] += betrag; FI.buchen(s, s.fin[p], "spende", betrag); s.spenden.append((p, s.datum.year))
 
-def nominierbar(s, partei):
-    """Wer für die Präsidentenwahl in Frage kommt (Doc Präsidentenwahl)."""
-    return [p for p in aktive(s, partei) if not p.get("amt") and not p.get("chef") and alter(s, p) >= 60 and p["bek"] >= 50
+def angeklagt(s, p): return any(v[0] == p["name"] and v[1] in ("Ankündigung", "Anklage") for v in s.verfahren)
+def nominierbar(s, partei=None):
+    """Wer für die Präsidentenwahl in Frage kommt (Doc Präsidentenwahl). Ohne Partei die Parteilosen. 220 niemand mit laufender Anklage."""
+    return [p for p in aktive(s) if p.get("partei") == partei and not angeklagt(s, p) and not p.get("amt") and not p.get("chef") and alter(s, p) >= 60 and p["bek"] >= 50
             and p["typ"] not in ("Egoist", "Volkstribun") and not gesperrt(s, p)]
 
 def grossspenden(s, rnd):
@@ -388,6 +389,7 @@ def praesidentenwahl(s, rnd):
     nom = s.praesident_bis - datetime.timedelta(weeks=8); wahl = s.praesident_bis - datetime.timedelta(weeks=4)
     ende = s.datum + datetime.timedelta(days=6)
     if s.datum <= nom <= ende: _nominierung(s, rnd)
+    if getattr(s, "praes_melden", False) and not any(f["art"] == "nominierung" for f in getattr(s, "fragen", None) or []): _kandidaten_melden(s)   # 219 erst, wenn auch die Spieler entschieden haben
     if s.datum <= wahl <= ende and getattr(s, "praes_kandidaten", None): _wahl(s, rnd)
 
 def _nominierung(s, rnd):
@@ -397,10 +399,15 @@ def _nominierung(s, rnd):
         if n < 10: continue
         partei = _V.HAUPT[f]
         ks = nominierbar(s, partei)
+        if SP.fuehrt(f):   # Nominierung in seinem nächsten Zug, die Wahl folgt 4 Wochen später
+            # 196 jede geeignete Person, auch aus einer anderen Partei der eigenen Fraktion oder ohne Partei
+            alle_ = [k for q in _V.MITGLIEDER.get(f, [partei]) for k in nominierbar(s, q)] + nominierbar(s)
+            namen_ = list(dict.fromkeys(k["name"] for k in sorted(alle_, key=pw, reverse=True)))
+            if namen_: SP.frage_spaeter(s, SP.fuehrt(f), "nominierung", "Praesident", {"kandidaten": namen_, "wahl": s.praesident_bis - datetime.timedelta(weeks=4)},
+                                        namen_ + ["niemand"], standard="niemand", wochen=3, schluessel="nominierung")
+            continue
+        if not ks: ks = [max(nominierbar(s), key=pw)] if nominierbar(s) else []   # 196 ohne eigenen Kandidaten eine angesehene Person ohne Partei
         if not ks: continue
-        if SP.ist(partei):   # Nominierung in seinem nächsten Zug, die Wahl folgt 4 Wochen später
-            SP.frage_spaeter(s, partei, "nominierung", "Praesident", {"kandidaten": [k["name"] for k in sorted(ks, key=pw, reverse=True)], "wahl": s.praesident_bis - datetime.timedelta(weeks=4)},
-                             [k["name"] for k in ks] + ["niemand"], standard="niemand", wochen=3, schluessel="nominierung"); continue
         ch = chef(s, partei)
         # v338 (Lücke 87) Führungsstil. Hart (Egoist) nimmt den Rivalen mit dem meisten Groll gegen den Chef, Gefolgsleute zuerst
         # (Karrierist, Volkstribun) einen aus der eigenen Gruppe, ausgleichend den höchsten Politikerwert
@@ -410,16 +417,37 @@ def _nominierung(s, rnd):
             k = max(ks, key=lambda p: (1 if (p["milieu"], p["anteil"]) == (ch["milieu"], ch["anteil"]) else 0, pw(p)))
         else: k = max(ks, key=pw)
         s.praes_kandidaten[f] = k["name"]
-    if s.praes_kandidaten: s.melde("Präsidentenwahl, Kandidaten " + ", ".join(s.praes_kandidaten.values()))
+    s.praes_melden = True
+    if not any(f["art"] == "nominierung" for f in getattr(s, "fragen", None) or []): _kandidaten_melden(s)
+
+def _kandidaten_melden(s):
+    """219 alle Kandidaten und wer sie nominiert, mehrere Fraktionen können dieselbe Person nominieren"""
+    s.praes_melden = False; je = {}
+    for f, n in (getattr(s, "praes_kandidaten", None) or {}).items(): je.setdefault(n, []).append(f)
+    if je: s.melde("Präsidentenwahl, Kandidaten " + "; ".join(f"{n} ({', '.join(fs)})" for n, fs in je.items()))
 
 def _wahl(s, rnd):
     from .regierung import _V
-    kand = dict(s.praes_kandidaten)
+    if getattr(s, "praes_melden", False): _kandidaten_melden(s)
+    kand = {}; stuetzt = {}   # 196 wer dieselbe Person nominiert, stützt sie
+    for f, n in s.praes_kandidaten.items():
+        q = person(s, n)
+        if not q or q.get("status") != "aktiv" or angeklagt(s, q) or gesperrt(s, q): continue
+        erster = next((k for k, x in kand.items() if x == n), None)
+        if erster is None: kand[f] = n; stuetzt[f] = f
+        else: stuetzt[f] = erster
+    runde = 0
     while kand:
-        stimmen = {k: 0.0 for k in kand}
+        runde += 1; stimmen = {k: 0.0 for k in kand}
         for f, n in _V.SITZE.items():
             if not n: continue
-            erste = max(kand, key=lambda k: 100 if k == f else _V.BW.get((f, k), 0))
+            chef_ = SP.fuehrt(f)
+            if chef_:   # 196 die Fraktion eines Spielers stimmt, wie er es sagt
+                a_ = SP.frage_jetzt(chef_, "praesident_wahl", "Praesident", {"kandidaten": [[x, k] for k, x in kand.items()], "runde": runde, "sitze": n}, list(kand.values()) + ["enthaltung"])[0]
+                w_ = next((k for k, x in kand.items() if x == a_), None)
+                if w_ is not None: stimmen[w_] += n
+                continue
+            erste = max(kand, key=lambda k: 100 if k == f or stuetzt.get(f) == k else _V.BW.get((f, k), 0))
             stimmen[erste] += n
             # Abweichler in der geheimen Wahl, unzufriedene Partner zu einem Fünftel (S)
             z = (getattr(s, "zufrieden", {}) or {}).get(f)
@@ -440,7 +468,7 @@ def _wahl(s, rnd):
             name = kand[sieger]; p = next(x for x in s.politiker if x["name"] == name)
             alt = next((x for x in s.politiker if x["name"] == s.praesident), None)
             if alt: alt["status"] = "ruhestand"; alt["amt"] = None; lauf(s, alt, "Ruhestand nach der Präsidentschaft")
-            lauf(s, p, f"Staatspräsident, vorher {p['partei']}"); p["partei"] = None; p["fraktion"] = None; p["amt"] = "Staatspräsident"
+            lauf(s, p, f"Staatspräsident, vorher {p['partei'] or 'parteilos'}"); p["partei"] = None; p["fraktion"] = None; p["amt"] = "Staatspräsident"
             s.praesident = name; s.praesident_lager = _lager(p); s.praesident_bis = s.datum + datetime.timedelta(days=7 * 365)
             s.chroniken["Ämter"].append((s.datum.isoformat(), f"Staatspräsident {name}"))
             s.melde(f"{name} wird Staatspräsident ({round(stimmen[sieger])} Stimmen)"); s.praes_kandidaten = None

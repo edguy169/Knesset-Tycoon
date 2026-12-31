@@ -31,7 +31,7 @@ AUSLOESER = {
                  or _opt(s, "Familienzusammenführung und Staatsbürgerschaft") == 2,   # v338 (Lücke 189) Entzug mit Ausweisung
                  {"USA": 1, "EU": 1}),
     "Medienaufsicht": (lambda s: _opt(s, "Staatliche Aufsicht über öffentliche Medien") == 0, {"EU": 1}),   # v338 (Lücke 189) EU schwach
-    "Konversion und Enkelklausel": (lambda s: _opt(s, "Konversion") == 3 or _opt(s, "Rückkehrgesetz") == 2, {"USA": 1}),
+    "Konversion und Enkelklausel": (lambda s: _opt(s, "Konversion") == 3 or LD.opt_name(s, "Rückkehrgesetz") == "ohne Enkelklausel", {"USA": 1}),
     "Friedensverhandlungen": (lambda s: _opt(s, "Friedensverhandlungen mit der Autonomiebehörde") == 0,
                  {"Hamas": 1, "Judäa und Samaria": -2, "USA": -2, "EU": -3, "Russland": -1, "Golfstaaten": -2,
                   "Ägypten und Jordanien": -2, "Autonomiebehörde": -2}),

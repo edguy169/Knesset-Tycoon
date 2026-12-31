@@ -14,6 +14,10 @@ def minister(b, r):
     h = b.halter.get(r); q = next((q for q in b.s.politiker if q.get("amt") == r and q["status"] == "aktiv"), None)
     if r == "Amt des Ministerpräsidenten":
         h = b.kopf; q = next((q for q in b.s.politiker if q.get("amt") == "Ministerpräsident" and q["status"] == "aktiv"), None) or (PO.chef(b.s, V.HAUPT[h]) if h in V.HAUPT else None)
+    if q is None and r in A.RESSORTS:   # 121 ein Ressort ohne Minister führt der Regierungschef kommissarisch, zum Start 2015 die Bildung das Jüdische Heim
+        f_ = "JH" if b.uebergang and r == "Bildung" and "JH" in V.HAUPT and not getattr(b.s, "wahlen_gezaehlt", 0) else h if h in V.HAUPT and h in b.koal else b.kopf
+        ch_ = PO.chef(b.s, V.HAUPT[f_]) if f_ in V.HAUPT else None
+        if ch_: return {"ressort": r, "name": ch_["name"], "partei": ch_.get("partei"), "kommissarisch": True}
     return {"ressort": r, "name": q["name"] if q else None, "partei": (q.get("partei") if q else None) or (V.HAUPT.get(h) if h else None)}
 RESSORTS = ["Religionsangelegenheiten", "Bildung", "Verteidigung", "Gesundheit", "Inneres", "Finanzen", "Außen", "Bau, Verkehr und Infrastruktur", "Justiz", "Wirtschaft und Soziales", "Amt des Ministerpräsidenten"]
 def regierung_nr(b): return 33 + max(1, len((getattr(b.s, "chroniken", None) or {}).get("Regierungen", []))) if not b.uebergang else 33
@@ -72,6 +76,7 @@ def detail(b, x):
 def parlament(b, p):
     s = b.s; vor = not s.sitze; d = getattr(s, "letzte_wahl", None); fr = sorted(b.sz.items(), key=lambda x: -x[1])
     z = [{"fraktion": f, "sitze": n, "mitglieder": V.MITGLIEDER.get(f, []), "seite": c("blau", "Regierung") if f in b.koal else c("gelb", "toleriert") if f in b.tol else c("grau", "Opposition"), "ich": f == b.f} for f, n in fr]
+    if vor and sum(x["sitze"] for x in z) == 118: z.append({"fraktion": "Hal'a", "sitze": 2, "mitglieder": [], "seite": c("grau", "Opposition"), "ich": False})   # 120 tritt 2015 nicht mehr an
     # 91 von links nach rechts Araber, Zentrum, Peripherie, Russischsprachige, Traditionelle, Nationalreligiöse, Haredim, innerhalb
     # eines Blocks nach der Sicherheit. Darüber sitzt die Koalition geschlossen auf ihrer Seite
     block = ["Arabische Bürger", "Drusen", "Säkulares Zentrum", "Säkulare Peripherie", "Russischsprachige", "Traditionelle", "Nationalreligiöse", "Ultraorthodoxe"]
@@ -248,7 +253,7 @@ def gesetz(b, p):
 @sicht("Abstimmung")
 def abstimmung(b, p):
     g, d, aus = gesetz_kopf(b, p); e = b.f if b.f in b.koal else b.halter.get(A.G[g]["ressort"]) or b.kopf; hz, ja, nein = schaetzung(b, g, d, e); bl = blockade(b, g, d) if not b.uebergang else []
-    fr = [[m, c("gruen", "freut sich über {p}") if TH.haltung_milieu(m, g) == d else c("rot", "ärgert sich über {p}")] for m in LD.MIL if TH.gewicht_milieu(m, g) >= .1 and TH.haltung_milieu(m, g)]
+    fr = [[m, c("gruen", "freut sich über {p}")] for m in LD.MIL if TH.gewicht_milieu(m, g) >= .1 and TH.haltung_milieu(m, g) == -d]   # 164 es freuen sich die, die das Gesetz nicht wollen
     return {**aus, "fraktionen": hz, "ja": ja, "nein": nein, "ressorts": bl, "blockiert": [x for x in bl if x["blockiert"]], "oeffentlich": fr, "ich": b.ich, "laeuft": any(x and x[1] == g and x[0] != b.f for x in (getattr(b.s, "laufend", None), getattr(b.s, "laufend_not", None))),
             "stimme": (getattr(b.s, "stimmen", None) or {}).get((b.ich, g, d)), "runde": any(f.get("art") == "runde" for f in fragen(b)), "mehrheit": KO.mehrheit_noetig(g, d) or (61 if g in A.GRUND61 else 0)}
 
@@ -294,7 +299,7 @@ def verteidigung(b, p):
         wellen.append([ziel_, iso(max(x[0] for x in w_)), was])
     return {"wellen": wellen, "entscheidet": ent, "dauerbefehl": bool((getattr(s, "dauerbefehle", None) or {}).get(b.ich)) if b.ich and b.halter.get("Verteidigung") == b.f and not b.uebergang else None, "minister": minister(b, "Verteidigung"), "ressorts": RESSORTS, "bedrohungen": [[e, bedrohung(LD.bedrohung(s, e))] for e in ("Iran", "Hisbollah", "Hamas", "Judäa und Samaria")], "usa": bool(mild), "verdeckt": s.land["aufklaerung"] > 60, "syrien": s.status.get("syrien"),
             "einsatz": {"ziel": E["ziel"], "umfang": E["umfang"], "wochen": E.get("wochen", 0), "bedrohung": c("gruen", "sinkt") if E.get("zerstoert", 0) > 1 else c("gelb", "bleibt gleich"), "aegypten": beziehung(LD.beziehung(s, "Ägypten und Jordanien"))} if E else None,
-            "anlass": {"ort": al[-1][1], "datum": iso(al[-1][0]), "schwere": stufen(al[-1][2], (25, G_, "leicht"), (45, O_, "schwer"), (None, R_, "sehr schwer"))} if al else None,
+            "anlass": {"ort": al[-1][1], "datum": iso(al[-1][0]), "schwere": stufen(al[-1][2], (25.001, G_, "leicht"), (45.001, O_, "mittel"), (None, R_, "schwer"))} if al else None,
             "zeilen": [{"gesetz": g, "stand": B.stand(s, g, b.spr), "optionen": B.optionen(g, b.spr)} for g in A.G if A.G[g]["ressort"] == "Verteidigung"], "armee": stufen(-s.armee, (-65, L_, "gut"), (-50, G_, "mittel"), (None, R_, "schlecht"))}
 
 def stimmen_aufloesung(b):

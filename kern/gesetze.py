@@ -215,7 +215,8 @@ def farbe(f, g, d, erledigt, stufe):
     v, schwarz = wert(f, g, d, erledigt)
     if schwarz: return "schwarz", v
     # v338 (Abweichung 11, Doc Farben) bei Grundgesetzen und Gesetzen mit Hürde weder Toleranz noch halber Wert, jeder negative Wert schwarz
-    if v < 0 and _huerde(g, d):
+    # 155 wer das Gesetz nur wegen eines Schadens im Ausland ungern sieht und selbst keine Haltung dazu hat, droht nicht mit Austritt
+    if v < 0 and _huerde(g, d) and stimmrichtung(_V.HAUPT[f], g, d, erledigt) != 0:
         typ = _V.CH[f]["typ"]
         return "schwarz", (v * 2 if typ in ("Karrierist", "Egoist", "Strippenzieher") else v)
     if v >= 0: return "grün", v

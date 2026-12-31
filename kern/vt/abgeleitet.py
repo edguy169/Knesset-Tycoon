@@ -105,7 +105,8 @@ if KLEINE_MIN:
 HALTUNG_DYN = {}                       # Gesetz -> Partei -> Richtung, monatlich aus dem Land (Wirkung, Eigennutz)
 # v338 (Lücke 208, Doc 4110) zwei feste Wunschstufen, Yisrael Beiteinu der Staat mit den Siedlungsblöcken (Liebermans Plan),
 # Hatnua die Abriegelung mit Hilfsgütern. Die Haltung ergibt sich als Richtung zu dieser Stufe
-FEST_ZIEL = {"Zukunft von Judäa und Samaria": {"Yisrael Beiteinu": "Staat mit den Siedlungsblöcken"},
+FEST_ZIEL = {"Rückkehrgesetz": {"Yisrael Beiteinu": "mit Enkelklausel"},   # 154 es träfe ihre Wähler am härtesten
+             "Zukunft von Judäa und Samaria": {"Yisrael Beiteinu": "Staat mit den Siedlungsblöcken"},
              "Abriegelung von Gaza": {"Hatnua": "Abriegelung mit Hilfsgütern"}}
 # v338 (Lücke 208, Doc 4870, 4871) Ausnahmen bei den Wunschressorts im Editor, Jüdisches Heim Bildung, UTJ Gesundheit
 WR_AUSNAHME = {"Jüdisches Heim": "Bildung", "UTJ": "Gesundheit"}

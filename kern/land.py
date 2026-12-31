@@ -476,6 +476,7 @@ def anlass_seit(s, ziel, wochen):
     grenze = s.datum - datetime.timedelta(weeks=wochen)
     return max([a[2] for a in s.anlaesse if a[1] == ziel and a[0] > grenze] or [0.0])
 
+def schwere_wort(a): return "leicht" if a <= 25 else "mittel" if a <= 45 else "schwer"   # 160 eine Skala für alle Anzeigen
 def anlass(s, ziel):
     """Höchste Stärke der letzten vier Wochen plus 5 je weiterem Zwischenfall ab Stärke 20, höchstens 100.
     v338 (Entscheidung vom 4. Dezember 2026) eine Anschlagswelle stapelt sich nicht. Die Stärke einer Woche kleiner Anschläge
@@ -859,7 +860,7 @@ def einsatz(s, rnd):
         ps = A.POS[_V.HAUPT[f]]["S"]
         opts = einsatz_optionen(ziel)   # v338 (Abweichung 78) gegen Ägypten und Jordanien begrenzt oder groß
         wahl = min(opts, key=lambda o: abs(wert_option(o, a) - ps))
-        if SP.fuehrt(f): wahl = SP.frage_jetzt(SP.fuehrt(f), "einsatz", "Verteidigung", {"ziel": ziel, "schwere": "schwer" if a >= 50 else "mittel", "rolle": "verteidigung"}, opts)[0]
+        if SP.fuehrt(f): wahl = SP.frage_jetzt(SP.fuehrt(f), "einsatz", "Verteidigung", {"ziel": ziel, "schwere": schwere_wort(a), "rolle": "verteidigung"}, opts)[0]
         if ziel == "Iran" and praeventiv and wahl != "groß" and ps >= 50:
             wahl = "groß"; s.sperre[("praeventiv", "Iran")] = s.datum + datetime.timedelta(days=730)   # v338 (Lücke 45) Angriff auf den Iran ab 80 (S)
         # Der Ministerpräsident kann über seine Regel für alle Ressorts eingreifen, braucht aber die Zustimmung des
@@ -868,7 +869,7 @@ def einsatz(s, rnd):
         if kopf and kopf != f:
             pm = A.POS[_V.HAUPT[kopf]]["S"]
             wmp = min(opts, key=lambda o: abs(wert_option(o, a) - pm))   # v338 (Lücke 218) Kontrolle nur Gaza und Libanon
-            if SP.fuehrt(kopf): wmp = SP.frage_jetzt(SP.fuehrt(kopf), "einsatz", "Verteidigung", {"ziel": ziel, "schwere": "schwer" if a >= 50 else "mittel", "rolle": "ministerpraesident", "vorschlag": wahl}, opts)[0]
+            if SP.fuehrt(kopf): wmp = SP.frage_jetzt(SP.fuehrt(kopf), "einsatz", "Verteidigung", {"ziel": ziel, "schwere": schwere_wort(a), "rolle": "ministerpraesident", "vorschlag": wahl}, opts)[0]
             if wmp != wahl:
                 tol = {"pragmatisch": 20, "prinzipientreu": 10, "kompromisslos": 0}[_V.CH[f]["anteil"]]
                 mehr = abs(wert_option(wmp, a) - ps) - abs(wert_option(wahl, a) - ps)
@@ -890,7 +891,7 @@ def einsatz(s, rnd):
                             s.zufrieden[f] = max(0.0, s.zufrieden[f] - 30)
                         durch = f"Ministerpräsident ({kopf}) setzt {wmp} statt {wahl} gegen den Verteidigungsminister ({f}) durch"; wahl = wmp
                     else:
-                        durch = f"Ministerpräsident ({kopf}) setzt {wmp} statt {wahl} durch, {f} stimmt zu"; wahl = wmp
+                        durch = f"Ministerpräsident ({kopf}) setzt {wmp} statt {wahl} durch" + ("" if _co_a and SP.fuehrt(f) else f", {f} stimmt zu"); wahl = wmp   # 159 wer nicht gefragt wurde, hat auch nicht zugestimmt
                 else:
                     s.melde(f"{f} blockiert {wmp}, den der Ministerpräsident will")
         if durch: s.melde(f"{durch}, nach dem Angriff ({ziel}, Anlass {a:.0f})")
@@ -1002,7 +1003,7 @@ def druck_gesetze(s, ressorts, f=None):
                  "Todesstrafe": [("Todesstrafe", -1, lambda: RL._opt(s, "Todesstrafe") == 2)],
                  "Abriegelung vollständig": [("Abriegelung von Gaza", -1, lambda: RL._opt(s, "Abriegelung von Gaza") == 2)],
                  "Konversion und Enkelklausel": [("Konversion", -1, lambda: RL._opt(s, "Konversion") == 3),
-                                                 ("Rückkehrgesetz", -1, lambda: RL._opt(s, "Rückkehrgesetz") == 2)],
+                                                 ("Rückkehrgesetz", -1, lambda: opt_name(s, "Rückkehrgesetz") == "ohne Enkelklausel")],
                  "Gesetze gegen arabische Bürger": [("Nationalstaatsgesetz", 1, lambda: RL._opt(s, "Nationalstaatsgesetz") == 0),
                                                     ("Befugnisse von Polizei und Sicherheitsdienst", -1, lambda: RL._opt(s, "Befugnisse von Polizei und Sicherheitsdienst") == 2),
                                                     ("Familienzusammenführung und Staatsbürgerschaft", -1, lambda: RL._opt(s, "Familienzusammenführung und Staatsbürgerschaft") == 2)]}

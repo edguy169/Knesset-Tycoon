@@ -292,7 +292,7 @@ def zerlegen(text, d=""):
 class _Zusatz(dict):
     def __missing__(self, k): raise KeyError(k)
 def _staerke(x, en):
-    x = float(x); return (("a light", "a moderate", "a severe") if en else ("leichter", "mittlerer", "schwerer"))[0 if x < 30 else 1 if x < 60 else 2]
+    x = float(x); return (("a light", "a moderate", "a severe") if en else ("leichter", "mittlerer", "schwerer"))[0 if x <= 25 else 1 if x <= 45 else 2]
 def _umsetzen(feld, wert, en, d):
     """Ein Feld der Regel in Anzeigetext. Der Buchstabe vor dem Unterstrich sagt, was es ist."""
     art = feld.split("_")[0]
@@ -309,6 +309,7 @@ def _umsetzen(feld, wert, en, d):
     if art == "ps": return _und([partei(x, d, sp) for x in wert.split(", ")], en)
     if art == "parteien": return _und([partei(x, d, sp) for x in wert.split("+")], en)
     if art == "namen": return _und([politiker(x) for x in wert.split(", ")], en)
+    if art == "praes": return _und([politiker(n) + " (" + ("nominated by " if en else "nominiert von ") + _und([partei(f, d, sp) for f in fs.split(", ")], en) + ")" if fs else politiker(n) for n, fs in ((re.match(r"(.+?)(?: \((.+)\))?$", y) or [y, y, ""]).groups() for y in re.split(r"; ", wert))], en)
     if art == "g":
         if wert not in N["gesetze"]: raise KeyError(wert)
         return ("“" + gesetz(wert, "en") + "”") if en else "„" + gesetz(wert) + "“"
@@ -343,7 +344,7 @@ def _umsetzen(feld, wert, en, d):
 Z = r"-?\d+(?:\.\d+)?"
 _M = "|".join(N["milieus"])
 def _r(muster):
-    muster = re.sub(r"(?<!P)<(f|p|k|ps|parteien|namen|g|s|r|erg|rab|w|ms|msd)_(\w+)>", r"(?P<\1_\2>.+?)", muster)
+    muster = re.sub(r"(?<!P)<(f|p|k|ps|parteien|namen|praes|g|s|r|erg|rab|w|ms|msd)_(\w+)>", r"(?P<\1_\2>.+?)", muster)
     muster = re.sub(r"(?<!P)<(m|mg|md)_(\w+)>", lambda x: f"(?P<{x[1]}_{x[2]}>{_M})", muster)
     muster = re.sub(r"(?<!P)<d_(\w+)>", r"(?P<d_\1>\\d{4}-\\d\\d-\\d\\d)", muster)
     muster = re.sub(r"(?<!P)<(n|st|x)_(\w+)>", lambda x: f"(?P<{x[1]}_{x[2]}>{Z})", muster)
@@ -384,9 +385,9 @@ REGELN = [(a, _r(b), c, d_) for a, b, c, d_ in [
     ("regierung", r"<f_a> lehnt den neuen Chef von <f_b> ab, die Rotation ist gebrochen", "{f_a} lehnt den neuen Chef von {f_b} ab und hält den vereinbarten Wechsel nicht ein.", "{f_a} rejects the new leader of {f_b} and breaks the agreed rotation."),
     ("regierung", r"<f_a> wird bis zur Wahl Ministerpräsident", "{f_a} stellt bis zur Wahl den Ministerpräsidenten.", "{f_a} provides the prime minister until the election."),
     ("regierung", r"Die Regierung braucht <ps_w> nicht mehr zur Tolerierung", "Die Koalition hat jetzt selbst eine Mehrheit. Sie braucht {ps_w} nicht mehr zur Tolerierung.", "The coalition now has a majority of its own and no longer needs {ps_w} to tolerate it."),
-    ("wahl", r"Die gemeinsame Liste .+? löst sich nach der Wahl auf", "Eine gemeinsame Liste ohne gemeinsame Zukunft löst sich nach der Wahl auf.", "A joint list breaks up after the election."),
+    ("wahl", r"Die gemeinsame Liste (?P<parteien_l>.+?) löst sich nach der Wahl auf", "Die gemeinsame Liste ist nach der Wahl vorbei, weil keine gemeinsame Fraktion vereinbart war. Betroffen sind {parteien_l}.", "The joint list ends after the election because no joint faction had been agreed. This affects {parteien_l}."),
     ("regierung", r"<f_a> bekommt das Koalitionsgesetz <g_g>, alle Partner sind informiert", "{f_a} bekommt ein Koalitionsgesetz. Alle Partner sind informiert. Es geht um {g_g}.", "{f_a} gets a coalition law, and all partners have been informed. It concerns {g_g}."),
-    ("wahl", r"Stimmteilungsabkommen: .+ und .+", "Ein Stimmteilungsabkommen steht.", "A vote-sharing deal has been agreed."),
+    ("wahl", r"Stimmteilungsabkommen: (?P<liste_a>[^,]+?) und (?P<liste_b>[^,]+)", "{liste_a} und {liste_b} teilen sich ihre Reststimmen.", "{liste_a} and {liste_b} share their surplus votes."),
     ("regierung", r"Konstruktives Misstrauensvotum, Regierung <k_c>", "Die Knesset stürzt die Regierung mit einem Misstrauensvotum. Neu im Amt sind {k_c}.", "The Knesset topples the government in a vote of no confidence. The new government is formed by {k_c}."),
     ("regierung", r"Erweiterung, Regierung <k_c>", "Die Regierung bekommt Verstärkung. Ihr gehören jetzt {k_c} an.", "The government is enlarged. It now consists of {k_c}."),
     ("regierung", r"Nachverhandlung, Regierung <k_c>", "Die Koalition ist neu verhandelt. Zur Regierung gehören jetzt {k_c}.", "The coalition has been renegotiated. The government now consists of {k_c}."),
@@ -395,7 +396,7 @@ REGELN = [(a, _r(b), c, d_) for a, b, c, d_ in [
     ("regierung", r"Neuer Chef beim Ministerpräsidenten, Nachverhandlung", "Die Partei des Ministerpräsidenten hat einen neuen Chef. Die Partner verhandeln neu.", "The prime minister's party has a new leader. The partners renegotiate."),
     ("regierung", r"<f_a> verliert in der Nachverhandlung eine Bedingung", "{f_a} muss in den neuen Verhandlungen auf eine Bedingung verzichten.", "{f_a} has to give up one of its conditions in the new talks."),
     ("regierung", r"<f_a> übernimmt die freien Ressorts <s_r>", "{f_a} übernimmt die freien Ressorts {s_r}.", "{f_a} takes over the vacant ministries of {s_r}."),
-    ("klein", r"Freie Ressorts bleiben bis zur Nachverhandlung leer: <s_r>", "Diese Ressorts bleiben bis zu neuen Verhandlungen unbesetzt, {s_r}.", "These ministries stay vacant until new talks are held, {s_r}."),
+    ("klein", r"Freie Ressorts bleiben bis zur Nachverhandlung leer: <s_r>", "Diese Ressorts führt der Ministerpräsident bis zu neuen Verhandlungen kommissarisch, {s_r}.", "The prime minister runs these ministries in an acting capacity until new talks are held, {s_r}."),
     ("regierung", r"<f_a> lässt die Regierung platzen", "{f_a} lässt die Regierung platzen.", "{f_a} brings down the government."),
     ("regierung", r"<f_a> verlässt die Koalition, um Neuwahlen zu erzwingen", "{f_a} verlässt die Koalition und will Neuwahlen erzwingen.", "{f_a} leaves the coalition to force new elections."),
     ("regierung", r"<f_a> verlässt die Koalition", "{f_a} verlässt die Koalition.", "{f_a} leaves the coalition."),
@@ -450,7 +451,7 @@ REGELN = [(a, _r(b), c, d_) for a, b, c, d_ in [
     ("partei", r"<f_a> lehnt das Angebot von <f_b> ab", "{f_a} lehnt das Angebot von {f_b} ab.", "{f_a} rejects the offer from {f_b}."),
     ("wahl", r"Wahlausschuss schließt (?P<liste_a>.+?) aus, das Höchstgericht lässt die Liste wieder zu", "Der Wahlausschuss schließt {liste_a} aus, das Höchstgericht lässt die Liste wieder zu.", "The election committee bans {liste_a}, the Supreme Court reinstates the list."),
     ("wahl", r"Höchstgericht schließt <p_a> \(<f_a>\) von der Wahl aus \(<w_ausschluss>\)", "Das Höchstgericht schließt {p_a}, {f_a}, von der Wahl aus. Der Grund ist {w_ausschluss}.", "The Supreme Court bars {p_a}, {f_a}, from the election for {w_ausschluss}."),
-    ("politiker", r"<p_a> \(<f_a>\) mäßigt vor der Wahl seinen Auftritt", "{p_a}, {f_a}, schlägt vor der Wahl mildere Töne an.", "{p_a}, {f_a}, strikes a milder tone before the election."),
+    ("politiker", r"<p_a> \(<f_a>\) mäßigt vor der Wahl seinen Auftritt", "{p_a}, {f_a}, mäßigt sich vor der Wahl, damit das Höchstgericht die Kandidatur nicht verbietet.", "{p_a}, {f_a}, tones it down before the election so that the Supreme Court does not ban the candidacy."),
     ("partei", r"<f_a> verlässt die Fraktion <f_f> \(Groll <x_g>\)", "{f_a} verlässt im Streit die gemeinsame Fraktion {f_f}.", "{f_a} leaves the joint {f_f} faction in anger."),
     ("partei", r"<f_a> nimmt <m_m> als Zielmilieu auf(?: und gibt <m_w> auf)?(?P<x_e> \(Entscheidung des Chefs\))?", "{f_a} wirbt jetzt um {m_m}[ und nicht mehr um {m_w}].", "{f_a} now courts {m_m}[ and no longer {m_w}]."),
     ("partei", r"<f_a> gibt <m_m> als Zielmilieu auf", "{f_a} wirbt nicht mehr um {m_m}.", "{f_a} no longer courts {m_m}."),
@@ -479,6 +480,8 @@ REGELN = [(a, _r(b), c, d_) for a, b, c, d_ in [
     ("partei", r"<p_a> stürzt <p_b> als Chef von <f_a> \(herausgefordert von <p_c>\)", "{p_c} fordert {p_b} heraus, am Ende übernimmt {p_a} den Vorsitz von {f_a}.", "{p_c} challenges {p_b}, but in the end {p_a} takes over the leadership of {f_a}."),
     ("partei", r"<p_a> stürzt <p_b> als Chef von <f_a>, Grund <w_grund_f>", "{p_a} fordert {p_b} heraus, {w_grund_f}, und übernimmt den Vorsitz von {f_a}.", "{p_a} challenges {p_b}, {w_grund_f}, and takes over the leadership of {f_a}."),
     ("partei", r"<p_a> stürzt <p_b> als Chef von <f_a>", "{p_a} stürzt {p_b} und übernimmt den Vorsitz von {f_a}.", "{p_a} ousts {p_b} and takes over the leadership of {f_a}."),
+    ("partei", r"<p_a> fordert <p_b> an der Spitze von <f_a> heraus und verliert, Grund <w_grund_f>", "{p_a} fordert {p_b} heraus, {w_grund_f}, und verliert die Wahl um den Vorsitz von {f_a}.", "{p_a} challenges {p_b}, {w_grund_f}, and loses the leadership election of {f_a}."),
+    ("partei", r"<p_a> fordert <p_b> an der Spitze von <f_a> heraus und verliert", "{p_a} fordert {p_b} heraus und verliert die Wahl um den Vorsitz von {f_a}.", "{p_a} challenges {p_b} and loses the leadership election of {f_a}."),
     ("partei", r"<p_a> fordert <p_b> heraus und verliert, Grund <w_grund_f>", "{p_a} fordert {p_b} heraus, {w_grund_f}, und verliert die Wahl um den Vorsitz.", "{p_a} challenges {p_b}, {w_grund_f}, and loses the leadership election."),
     ("partei", r"<p_a> verlässt <f_a>, um selbst eine Partei zu führen", "{p_a} will selbst eine Partei führen und verlässt {f_a}.", "{p_a} wants to lead a party and leaves {f_a}."),
     ("partei", r"<p_a> fordert <p_b> heraus und verliert", "{p_a} fordert {p_b} heraus und verliert die Wahl um den Vorsitz.", "{p_a} challenges {p_b} and loses the leadership election."),
@@ -491,8 +494,8 @@ REGELN = [(a, _r(b), c, d_) for a, b, c, d_ in [
     ("politiker", r"<p_a> tritt aus <f_a> aus", "{p_a} verlässt {f_a}.", "{p_a} leaves {f_a}."),
     ("politiker", r"<p_a> wechselt von <f_a> zu <f_b> \(Groll <x_g>\)", "{p_a} wechselt im Streit von {f_a} zu {f_b}.", "{p_a} switches from {f_a} to {f_b} in anger."),
     ("politiker", r"<p_a> tritt <f_a> bei", "{p_a} schließt sich {f_a} an.", "{p_a} joins {f_a}."),
-    ("politiker", r"<f_a> wirbt <p_a> von <f_b> mit der Zusage eines Amts", "{f_a} wirbt {p_a} von {f_b} ab und sagt ein Amt zu.", "{f_a} lures {p_a} away from {f_b} with the promise of an office."),
-    ("politiker", r"<f_a> wirbt <p_a> mit der Zusage eines Amts", "{f_a} gewinnt {p_a} und sagt ein Amt zu.", "{f_a} recruits {p_a} with the promise of an office."),
+    ("politiker", r"<f_a> wirbt <p_a> von <f_b> mit der Zusage eines Amts", "{f_a} wirbt {p_a} von {f_b} ab und verspricht ein Amt, falls die Partei nach der nächsten Wahl regiert.", "{f_a} lures {p_a} away from {f_b} with the promise of an office if the party governs after the next election."),
+    ("politiker", r"<f_a> wirbt <p_a> mit der Zusage eines Amts", "{f_a} gewinnt {p_a} und verspricht ein Amt, falls die Partei nach der nächsten Wahl regiert.", "{f_a} recruits {p_a} with the promise of an office if the party governs after the next election."),
     ("politiker", r"<f_a> wirbt <p_a> von <f_b> mit der Zusage einer Kandidatur", "{f_a} wirbt {p_a} von {f_b} ab und sagt eine Kandidatur zu.", "{f_a} lures {p_a} away from {f_b} with the promise of a candidacy."),
     ("politiker", r"<f_a> wirbt <p_a> mit der Zusage einer Kandidatur", "{f_a} gewinnt {p_a} und sagt eine Kandidatur zu.", "{f_a} recruits {p_a} with the promise of a candidacy."),
     ("politiker", r"<f_a> wirbt <p_a> von <f_b>", "{f_a} wirbt {p_a} von {f_b} ab.", "{f_a} lures {p_a} away from {f_b}."),
@@ -522,7 +525,12 @@ REGELN = [(a, _r(b), c, d_) for a, b, c, d_ in [
     ("skandal", r"<p_a> muss als <w_amt> gehen \(Deri-Regel\)", "{p_a} muss nach der Anklage das Amt als {w_amt} abgeben.", "After the indictment, {p_a} has to step down as {w_amt}."),
     ("skandal", r"Präsident <p_b> begnadigt <p_a>", "Präsident {p_b} begnadigt {p_a}.", "President {p_b} pardons {p_a}."),
     ("skandal", r"Staatskontrolleur findet eine Großspende bei <f_a>", "Der Staatskontrolleur findet bei {f_a} eine unerlaubte Großspende.", "The state comptroller finds an illegal large donation to {f_a}."),
-    ("wahl", r"Präsidentenwahl, Kandidaten <namen_k>", "Die Knesset wählt bald einen neuen Präsidenten. Zur Wahl stehen {namen_k}.", "The Knesset will soon elect a new president. The candidates are {namen_k}."),
+    ("kommunal", r"Neuwahl des Bürgermeisters in <r_r> am <d_t>, das Amt von <p_a> ist frei", "{r_r} wählt am {d_t} einen neuen Bürgermeister, {p_a} führt das Amt nicht mehr.", "{r_r} elects a new mayor on {d_t}, {p_a} no longer holds the office."),
+    ("kommunal", r"Neuwahl <r_r>: Stichwahl <f_a> gegen <f_b> am <d_t>", "Neuwahl in {r_r}, am {d_t} kommt es zur Stichwahl zwischen {f_a} und {f_b}.", "By-election in {r_r}, a runoff between {f_a} and {f_b} follows on {d_t}."),
+    ("kommunal", r"Neuwahl <r_r>: Bürgermeister <p_a> \(<f_a>, <n_x> %\)", "{p_a} ({f_a}) gewinnt die Neuwahl in {r_r} mit {n_x} %.", "{p_a} ({f_a}) wins the by-election in {r_r} with {n_x} %."),
+    ("kommunal", r"<p_a> \(<f_a>\) übernimmt den Vorsitz im Regionalrat <r_r> nach <p_b>", "{p_a} ({f_a}) übernimmt den Vorsitz im Regionalrat {r_r} nach {p_b}.", "{p_a} ({f_a}) becomes chair of the regional council {r_r}, succeeding {p_b}."),
+    ("regierung", r"<p_a> \(<f_a>\) übernimmt das Ressort <s_r>", "{p_a} ({f_a}) übernimmt das Ressort {s_r}.", "{p_a} ({f_a}) takes over the ministry {s_r}."),
+    ("wahl", r"Präsidentenwahl, Kandidaten <praes_k>", "Die Knesset wählt bald einen neuen Präsidenten. Zur Wahl stehen {praes_k}.", "The Knesset will soon elect a new president. The candidates are {praes_k}."),
     ("wahl", r"<p_a> wird Staatspräsident \(<n_s> Stimmen\)", "Die Knesset wählt {p_a} mit {n_s} Stimmen in das Amt des Präsidenten.", "The Knesset elects {p_a} president with {n_s} votes."),
     # Kommunal
     ("kommunal", r"Kommunalwahl <r_r>: <erg_e>\. Stichwahl <f_a> gegen <f_b> am <d_a> \(Beteiligung 0,88\)", "Kommunalwahl in {r_r}. Sitze im Stadtrat, {erg_e}. Bei der Stichwahl am {d_a} treten {f_a} und {f_b} an.", "Local election in {r_r}. Seats on the council, {erg_e}. {f_a} and {f_b} meet in the run-off on {d_a}."),

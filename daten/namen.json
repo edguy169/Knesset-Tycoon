@@ -1890,16 +1890,16 @@
    "en": "Law of Return",
    "optionen": [
     [
-     "abschaffen",
-     "abolish"
-    ],
-    [
      "gilt auch für Enkel",
      "also applies to grandchildren"
     ],
     [
      "gilt nicht mehr für Enkel",
      "no longer applies to grandchildren"
+    ],
+    [
+     "abschaffen",
+     "abolish"
     ]
    ]
   },

@@ -179,13 +179,17 @@ def praes_kandidat(b, par):
     s = b.s; return [q["name"] for q in PO.aktive(s, par) if not q.get("amt") and not q.get("chef") and PO.alter(s, q) >= 60 and q["bek"] >= 50 and q["typ"] not in ("Egoist", "Volkstribun") and not (q.get("sperre_bis") and s.datum.isoformat() < q["sperre_bis"])]
 @sicht("Praesident")
 def praesident(b, p):
-    s = b.s; ka = dict(getattr(s, "praes_kandidaten", None) or {}); t = [x for x in termine(b) if x["art"] == "praesident"]; z = []; st = {f: 0 for f in ka}; ohne = 0
+    s = b.s; alle = dict(getattr(s, "praes_kandidaten", None) or {}); ka = {}; stuetzt = {}; t = [x for x in termine(b) if x["art"] == "praesident"]; z = []; ohne = 0
+    for f, n in alle.items():   # 196 mehrere Fraktionen können dieselbe Person stützen
+        e = next((k for k, x in ka.items() if x == n), None); stuetzt[f] = e or f
+        if e is None: ka[f] = n
+    st = {f: 0 for f in ka}
     for f, n in sorted(b.sz.items(), key=lambda x: -x[1]):
-        w = max(ka, key=lambda k: 100 if k == f else V.BW.get((f, k), 0)) if ka else None
+        w = max(ka, key=lambda k: 100 if stuetzt.get(f) == k else V.BW.get((f, k), 0)) if ka and not (f == b.f and f not in stuetzt) else None
         if w: st[w] += n
         else: ohne += n
         z.append({"fraktion": f, "sitze": n, "kandidat": ka.get(w), "ich": f == b.f})
-    return {"kandidaten": [{"name": ka[f], "fraktion": f, "stimmen": n} for f, n in sorted(st.items(), key=lambda x: -x[1])], "offen": ohne, "zeilen": z, "termine": t, "darf": bool(b.f and b.sz.get(b.f, 0) >= 10), "wahl": praes_kandidat(b, b.ich) if b.ich else [], "ich": b.ich, "praesident": s.praesident, "bis": iso(s.praesident_bis), "frage": frage(b, "Praesident")}
+    return {"kandidaten": [{"name": ka[f], "fraktion": f, "von": [x for x, y in stuetzt.items() if y == f], "stimmen": n} for f, n in sorted(st.items(), key=lambda x: -x[1])], "offen": ohne, "zeilen": z, "termine": t, "darf": bool(b.f and b.sz.get(b.f, 0) >= 10), "wahl": praes_kandidat(b, b.ich) if b.ich else [], "ich": b.ich, "praesident": s.praesident, "bis": iso(s.praesident_bis), "frage": frage(b, "Praesident")}
 @sicht("PraesidentWahl")
 def praesident_wahl(b, p):
     s = b.s; e = next((x for x in reversed(s.chronik) if "wird Staatspräsident (" in x[1]), None); q = b.person(s.praesident)

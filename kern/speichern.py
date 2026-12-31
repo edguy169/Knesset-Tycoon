@@ -515,6 +515,10 @@ def _ruhende(p):
     from . import buendnis as BU, waehler as W, politiker as PO
     from .regierung import _V
     s = p.s
+    from .vt import abgeleitet as _Aa; import sys as _s
+    G_ = (_s.modules.get("abgeleitet") or _Aa).G.get("Rückkehrgesetz")   # 154 neue Reihenfolge der Stufen
+    for e in (G_ or {}).get("achsen", {}).values():
+        if e["opts"][0][0] == "abschaffen": jetzt = e["opts"][e["start"]][0]; e["opts"] = [e["opts"][1], e["opts"][2], e["opts"][0]]; e["start"] = [x[0] for x in e["opts"]].index(jetzt)
     for q in BU.RUHEND: W.PARTEI_ASC[q] = BU.AUS; W.AUS_PARTEIEN.add(q)
     if getattr(s, "sitze", None) and not (s.regierung or {}).get("uebergang"):   # 184 fehlende Sitze einer Fraktion mit altem und neuem Listennamen
         from .regierung import FRAKTION_DER_LISTE as FL

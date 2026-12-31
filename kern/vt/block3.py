@@ -1203,14 +1203,16 @@ def verhandlung(seed, log=False):
     return listen, form
 
 def stimmteilung(listen):
-    """Nur, wenn beide die Hürde sicher schaffen, nach höchstem gegenseitigem Beziehungswert, höchstens ein Partner."""
+    """Nach höchstem gegenseitigem Beziehungswert, höchstens ein Partner, Listen mit sicherer Hürde zuerst."""
     ges = {tuple(L): listenstimmen(L)[0] for L in listen}
     # Arbeitsliste v18, Punkt 2 (Doc-Änderung 138). Das Doc verlangt nur, dass beide die Hürde schaffen, das entscheidet sich bei der
     # Zählung (ein Abkommen mit einer gescheiterten Liste gilt nicht). Der Code ließ nur Listen zu, die zu 95 % sicher über der Hürde
     # lagen, also ab etwa 5,9 %. Shas, UTJ, Yisrael Beiteinu und Meretz hatten so 2015 nie ein Abkommen, echt hatten alle vier eines.
     # Jetzt reicht es, dass eine Liste die Hürde eher schafft als nicht. Schalter KT_AUS=abkommen_sicher
     import os as _osb
-    sicher = [L for L in ges if pfall(ges[L]) < (0.05 if "abkommen_sicher" in _osb.environ.get("KT_AUS", "").split(",") else 0.5)]
+    # 228 (Pascal) eine unsichere Hürde ist kein Nein, ein geplatztes Abkommen schadet niemandem. Zuerst finden sich die sicheren Listen,
+    # danach nimmt, wer übrig ist, lieber ein unsicheres Abkommen als keins
+    sicher = [L for L in ges if pfall(ges[L]) < 0.5]; unsicher = [L for L in ges if L not in sicher]
     def bwl(A, B): return sum(V[a] * V[b] * BW[(a, b)] for a in A for b in B) / (sum(V[a] for a in A) * sum(V[b] for b in B))
     paare = []; frei = set(sicher)
     while True:
@@ -1219,7 +1221,9 @@ def stimmteilung(listen):
         def alle(A, B): return all(sum(V[b] * BW[(a, b)] for b in B) / sum(V[b] for b in B) > 0 for a in A)
         cand = [(min(bwl(A, B), bwl(B, A)), A, B) for A in frei for B in frei if A < B and alle(A, B) and alle(B, A)]
         cand = [c for c in cand if c[0] > 0]
-        if not cand: break
+        if not cand:
+            if not unsicher: break
+            frei |= set(unsicher); unsicher = []; continue
         # beide wollen einander, also gegenseitig der beste
         c = max(cand)
         _, A, B = c; paare.append((A, B)); frei -= {A, B}

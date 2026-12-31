@@ -406,10 +406,12 @@ def stimmteilung(s, B_, listen, namen):
             if M is L or k in belegt: continue
             if any(SP.ist(x) for x in M): farben[nm[k]] = "gelb"; gruende[nm[k]] = "entscheidet_selbst"
             else:
-                eher = B.pfall(B.listenstimmen(M)[0]) < 0.5; v = bwl(M, L)
-                gebunden = k in paar and min(bwl(M, paar[k]), bwl(paar[k], M)) >= v
-                farben[nm[k]] = "gruen" if eher and v > 0 and alle(M, L) and not gebunden else ("orange" if gebunden and v > 0 else "rot")
-                gruende[nm[k]] = "sagt_ja" if farben[nm[k]] == "gruen" else "huerde_unsicher" if not eher else "anderes_abkommen" if gebunden and v > 0 else "beziehung"   # 85
+                v = bwl(M, L)
+                # 228 eine unsichere Hürde ist kein Nein mehr. Wer schon einen sichereren Partner hat, bleibt bei ihm
+                ich_eher = B.pfall(B.listenstimmen(L)[0]) < 0.5; par_eher = k in paar and B.pfall(B.listenstimmen(list(paar[k]))[0]) < 0.5
+                gebunden = k in paar and (min(bwl(M, paar[k]), bwl(paar[k], M)) >= v and par_eher >= ich_eher or par_eher and not ich_eher)
+                farben[nm[k]] = "gruen" if v > 0 and alle(M, L) and not gebunden else ("orange" if gebunden and v > 0 else "rot")
+                gruende[nm[k]] = "sagt_ja" if farben[nm[k]] == "gruen" else "huerde_unsicher" if gebunden and par_eher and not ich_eher else "anderes_abkommen" if gebunden and v > 0 else "beziehung"   # 85
             opt.append(M)
         absage = None
         while True:   # 85 nach einem Nein folgt sofort das nächste Angebot an jemand anderen

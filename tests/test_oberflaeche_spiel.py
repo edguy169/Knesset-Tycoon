@@ -23,7 +23,11 @@ def spiele(wochen=60, parteien=("Likud",), startwert=1, wahl=3, bilder=None, spr
         pg.goto("http://127.0.0.1:%d/index.html?sprache=%s&seite=Main" % (sv.server_address[1], sprache)); pg.wait_for_function("document.body.dataset.fertig")
         def ruhig(): pg.wait_for_function("!document.querySelector('.warten:not(.voll)') && document.body.dataset.fertig", timeout=300000)
         def schau(wo):
-            for v in pg.query_selector_all(".warten.voll:not(.fragefenster) button"): v.click()
+            for _ in range(20):   # nach jedem Klick neu suchen, ein Knopf kann das Fenster mit den anderen Knöpfen schließen
+                v = pg.query_selector(".warten.voll:not(.fragefenster) [data-schluss]") or pg.query_selector(".warten.voll:not(.fragefenster) button")
+                if not v: break
+                try: v.click(timeout=5000)
+                except Exception: pg.wait_for_timeout(100)
             d = pg.evaluate(PRUEFE)
             for x in d["fehler"]: merk(wo, x)
             for x in set(echt.findall(d["text"])): merk(wo, "echter Name " + x)
@@ -42,9 +46,9 @@ def spiele(wochen=60, parteien=("Likud",), startwert=1, wahl=3, bilder=None, spr
             if k.evaluate("x => !x.closest('.warten')"):   # ein Meldefenster liegt über der Seite, wie ein Spieler erst schließen
                 pg.wait_for_timeout(700)
                 for v in pg.query_selector_all(".warten.pfenster:not(.fragefenster) [data-schluss]"): v.click()
-            pg.evaluate("delete document.body.dataset.fertig"); k.click()
-            try: pg.wait_for_function("document.body.dataset.fertig || document.querySelector('.meldefeld.rot') || document.querySelector('.warten [data-j]')", timeout=300000)
-            except Exception: merk("Knopf", "keine Reaktion"); pg.evaluate("document.body.dataset.fertig = 1"); return
+            pg.evaluate("delete document.body.dataset.fertig"); welcher = k.evaluate("x => x.outerHTML.slice(0, 200) + ' in ' + (document.querySelector('main h1, h1') || {}).innerText"); k.click()
+            try: pg.wait_for_function("document.body.dataset.fertig || document.querySelector('.meldefeld.rot') || document.querySelector('.warten [data-j], .fragefenster')", timeout=60000)
+            except Exception: merk("Knopf", "keine Reaktion " + welcher + " | Fenster " + pg.evaluate("[...document.querySelectorAll('.warten')].map(x => x.className + ' ' + x.innerText.slice(0, 160)).join(' || ')")); pg.evaluate("document.body.dataset.fertig = 1"); return
             j = pg.query_selector(".warten [data-j]")
             if j: j.click(); pg.wait_for_function("document.body.dataset.fertig || document.querySelector('.meldefeld.rot')", timeout=300000)
             pg.evaluate("document.body.dataset.fertig = 1"); ruhig()
