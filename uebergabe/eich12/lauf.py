@@ -28,11 +28,11 @@ try:
             elif any(k in x for k in WICHTIG): E["ereignisse"].append([str(d), x[:200]])
         c = len(s.chronik)
         E["fronten"] = max(E["fronten"], len(LD.einsaetze(s)))
-        if s.umfragen and (not E["umfragen"] or E["umfragen"][-1][0] != str(s.umfragen[-1][0])): E["umfragen"].append([str(s.umfragen[-1][0]), dict(s.umfragen[-1][1])])
+        if s.umfragen and (not E["umfragen"] or E["umfragen"][-1][0] != str(s.umfragen[-1][0])): E["umfragen"].append([str(s.umfragen[-1][0]), {L: n for L, n in s.umfragen[-1][1].items() if n}])
         if getattr(s, "wahlen_gezaehlt", 0) != nw:
             nw = s.wahlen_gezaehlt
-            E["wahlen"].append({"datum": str(s.datum), "sitze": dict(s.sitze), "parteien": {p: n for p, n in (getattr(s, "sitze_parteien", None) or {}).items() if n}, "anteile": {L: round(100 * float(x), 2) for L, x in (s.wahl_anteile or {}).items()},
-                                "listen": {L: list(ps) for L, ps in (getattr(s, "listen", None) or {}).items() if len(ps) > 1}, "milieus": milieus(), "beteiligung": round(float(getattr(s, "beteiligung", 0) or 0), 3)})
+            E["wahlen"].append({"datum": str(s.datum), "sitze": {L: n for L, n in s.sitze.items() if n}, "parteien": {p: n for p, n in (getattr(s, "sitze_parteien", None) or {}).items() if n}, "anteile": {L: round(100 * float(x), 2) for L, x in (s.wahl_anteile or {}).items()},
+                                "listen": {L: list(ps) for L, ps in (getattr(s, "listen", None) or {}).items() if len(ps) > 1}, "milieus": milieus()})
         r = s.regierung; k = (r.get("kopf"), tuple(r.get("koalition") or ()), str(r.get("ab")))
         if k != alt_reg:
             alt_reg = k; E["regierungen"].append([str(s.datum), k[0], list(k[1]), list(r.get("tolerierer") or ()), dict(collections.Counter((r.get("ressorts") or {}).values())), bool(r.get("minderheit")), list(r.get("ohne_gb") or ())])

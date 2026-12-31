@@ -314,7 +314,7 @@ def test_kommunal_listen_verhandlung():
         assert vor == (dict(B.V), dict(B.BW), dict(B.LAGER), B.HUERDE, B.PLATZ_W, B.KOMMUNAL, B.STRATEGISCH)
         assert [a for a, _ in gesehen].count("kommunal_listen") >= 3 and gesehen[-1][0] == "kommunal_antreten"
         for r in regs:
-            da, ls = s.kommunal_plan[r]; assert ich in da and all(not B.konflikt(l) for l in ls if len(l) > 1), ls
+            da, ls = s.kommunal_plan[r]; B.KOMMUNAL = {"stadt": True}; ok = all(not B.konflikt(l) for l in ls if len(l) > 1); B.KOMMUNAL = None; assert ich in da and ok, ls   # Mitte und Rand gilt nicht vor Ort
             assert sorted(x for l in ls for x in l) == sorted(da)   # niemand auf zwei Listen, jeder Antretende auf einer
         assert any(x[1].startswith("Listen Haifa: ") for x in s.chronik)
         bm = s.kommunal_bm["Haifa"]; assert bm["kandidaten"] and all(q in da or q is None for q in bm["hilfe"].values() for da in [s.kommunal_plan["Haifa"][0]])
@@ -608,7 +608,9 @@ def _drei(s):
     for f in s.regierung["koalition"][1:]: s.zufrieden.setdefault(f, 60.0)
 def _mit_yb(s):
     """Die Testpartie hat eine tolerierte Minderheit, diese Prüfung braucht eine Regierung mit YB als letztem Partner."""
-    s.regierung["koalition"] = ("Likud", "Kulanu", "JH", "Shas", "UTJ"); s.regierung["tolerierer"] = ()
+    s.regierung["koalition"] = ("Likud", "ZU", "Kulanu", "YB"); s.regierung["tolerierer"] = ()
+    from kern import regierung as RG
+    with RG.mit_regeln(): s.regierung["ressorts"] = {r: h for r, h in V.standardangebot("Likud", s.regierung["koalition"])["halter"].items() if not r.startswith("_")}
     for f in s.regierung["koalition"][1:]: s.zufrieden.setdefault(f, copy.deepcopy(next(iter(s.zufrieden.values()))))
 
 def test_erweitern():

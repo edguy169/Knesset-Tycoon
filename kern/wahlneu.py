@@ -8,22 +8,23 @@ und Flügel.
 Vor der Wahl drei Söge nebeneinander (Ministerpräsident, Flügel und Milieu, Hürde) und die Rettung an der Hürde. Pragmatische folgen
 den Sögen am meisten, Kompromisslose am wenigsten, bei der Rettung umgekehrt.
 
-Alle Stärken (S) sind Testwerte und werden am Ende von 1.2 geeicht. Messschalter KT_AUS=wahlmodell_neu rechnet wie bis 1.1."""
+Die Stärken (S) sind am 31. Dezember 2026 so gesucht, dass das Modell die Wahl 2015 und wer wen wählt möglichst ohne Ausgangswerte trifft
+(uebergabe/eich12/suche.py). Wie sie über die Jahre wirken, zeigt die Eichrunde. Messschalter KT_AUS=wahlmodell_neu rechnet wie bis 1.1."""
 import json, math, os, random, sys
 import numpy as np
 
 AN = "wahlmodell_neu" not in (os.environ.get("KT_AUS") or "").split(",")
 WERT = dict(
-    sd=18.0,                                   # Weichheit der Grenzen in Punkten
-    haupt=2.0, neben=1.5,                      # eigenes Milieu als Haupt- oder Nebenmilieu der Partei
-    basis=5.0,                                 # Grundgewicht ohne Bindung und ohne bekannte Köpfe
-    chef=0.6, chef_person=1.6, leute=0.4,      # je Punkt Beliebtheit über 30 mal Bekanntheit
+    sd=15.5,                                   # Weichheit der Grenzen in Punkten
+    haupt=1.5, neben=1.25,                     # eigenes Milieu als Haupt- oder Nebenmilieu der Partei
+    basis=4.9,                                 # Grundgewicht ohne Bindung und ohne bekannte Köpfe
+    chef=0.6, chef_person=1.4, leute=0.7,      # je Punkt Beliebtheit über 30 mal Bekanntheit
     vertreten=1.0, weit=20.0,                  # Milieu ohne Partei, Zuschlag aufs Gewicht und Punkte Toleranz bei der Ideologie
     laune=1.5,                                 # Zufriedenheit, Wahlkampf, Thema und Ausgangswert als Hochzahl
     person_laune=25.0,                         # Personenpartei, Zufriedenheit zählt über den Chef, Punkte Beliebtheit je Einheit
-    mp=0.5, fluegel=0.15, milieu=0.15,         # Zuschlag der Söge
-    huerde=0.5, rettung=1.0,                   # Abzug bei sicherem Scheitern, Zuschlag bei halber Chance
-    waehlbar=0.35,                             # Teil der besten Ideologie im Flügel, ab dem eine Partei als wählbar gilt
+    mp=0.6, fluegel=0.12, milieu=0.145,        # Zuschlag der Söge
+    huerde=0.5, rettung=0.8,                   # Abzug bei sicherem Scheitern, Zuschlag bei halber Chance
+    waehlbar=0.31,                             # Teil der besten Ideologie im Flügel, ab dem eine Partei als wählbar gilt
     rat_prinz=0.25, rat_kompr=0.1,             # wer einem Rat folgt, gibt Parteien ohne Rat nur diesen Teil
     ort=0.5)                                   # Sog zur stärksten Partei des Lagers vor Ort
 if os.environ.get("KT_WAHLNEU"): WERT.update(json.loads(os.environ["KT_WAHLNEU"]))   # nur zum Messen und Eichen
