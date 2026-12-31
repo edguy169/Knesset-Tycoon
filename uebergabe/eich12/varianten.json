@@ -23,5 +23,8 @@
  "fremde_koepfe_0.9": {"laeufe": 40, "wahl": {"fremde_koepfe": 0.9}, "text": "Köpfe anderer Parteien zählen bei fest gebundenen Zufriedenen kaum"},
  "rivale_aus": {"laeufe": 40, "umwelt": {"KT_RIVALE": "0"}, "text": "Gleiche Wähler kosten bei einer gemeinsamen Liste nichts (wie vor 272, Standard 40)"},
  "rivale_80": {"laeufe": 40, "umwelt": {"KT_RIVALE": "80"}, "text": "Gleiche Wähler kosten bei einer gemeinsamen Liste doppelt so viel"},
- "stress_6": {"laeufe": 40, "umwelt": {"KT_STRESS": "6"}, "text": "Uneinige Abstimmungen in einer Fraktion kosten doppelt so viel Stimmung (Standard 3)"}
+ "stress_6": {"laeufe": 40, "umwelt": {"KT_STRESS": "6"}, "text": "Uneinige Abstimmungen in einer Fraktion kosten doppelt so viel Stimmung (Standard 3)"},
+ "sog_0.8": {"laeufe": 40, "wahl": {"mp": 0.8}, "text": "Sog zum Kandidaten des Lagers schwächer (Standard 1,2)"},
+ "sog_1.8": {"laeufe": 40, "wahl": {"mp": 1.8}, "text": "Sog zum Kandidaten des Lagers stärker (Standard 1,2)"},
+ "eignung_aus": {"laeufe": 40, "wahl": {"eignung": 0.0}, "text": "Herausforderer nur nach Sitzen, ohne Eignung (wie vor 284)"}
 }

@@ -79,7 +79,7 @@ def gruenden(s, felder):
     p["ruhe"] = float(p["bel"]); p["abnutzung"] = 0.0
     if ch.get("aussehen"): p["aussehen"] = dict(ch["aussehen"])
     # keine Bindung, der Neuheitsbonus gilt wie bei jeder neuen Partei mit bekannter Spitze (Doc Neue und ähnliche Parteien)
-    W.neue_partei(name, pos, ziel, asc=W.neuheitsbonus(p["bek"], p["bel"]), klientel=typ == "Klientel")
+    W.neue_partei(name, pos, ziel, asc=W.neuheitsbonus(p["bek"], p["bel"], p["name"]), klientel=typ == "Klientel")
     if f.get("haupt") in ziel and typ != "Personen": MM.HAUPTZIEL[name] = f["haupt"]
     MM.KANDIDATEN[name] = (p["name"], p["bek"], p["bel"], p["milieu"])
     kurz = {"pragmatisch": "prag", "prinzipientreu": "prinz", "kompromisslos": "kompr"}[p["anteil"]]

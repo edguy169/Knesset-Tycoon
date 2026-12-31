@@ -68,8 +68,10 @@ def _bel_off_setzen(s):
         bm = p.get("bel_m")
         if bm and any(abs(v) > 1e-9 for v in bm.values()): _MMo.BEL_OFF[p["name"]] = dict(bm)
 
+VERBLASSEN = 0.5 ** (1 / (3 * 52))   # 285
 def woche(s):
     from .politiker import aktive, chef
+    from .themen import _koal_parteien; _koal = _koal_parteien(s)
     # neuer Chef +5
     for partei in sorted({p["partei"] for p in aktive(s) if p.get("partei")}):
         ch = chef(s, partei)
@@ -83,8 +85,15 @@ def woche(s):
             q = {0: 0.05, 1: 0.075, 2: 0.10}[s.fin[p["partei"]]["center"]]
         if not W._WN.AN: p["bel"] += (r - p["bel"]) * (1 - (1 - q) ** 0.25)
         if p.get("stoss_recht"): p["stoss_recht"] *= (1 - q) ** 0.25   # 194, der Rest der Stöße aus Verfahren klingt mit ab
+        if W._WN.AN and p.get("chef") and p.get("milieu") in W.MIL: p.setdefault("bel_m", {}).setdefault(p["milieu"], 0.0)   # 285
         if BEL_MILIEU_AN and p.get("bel_m"):   # 230, der Versatz je Milieu kehrt genauso zu seinem Ruhewert zurück
             rm = p.setdefault("ruhe_m", {})
+            if W._WN.AN:
+                # 285 (31. Dezember 2026, Herzog, Lapid, Gantz, Eisenkot) Was jemand geleistet hat, verblasst, zur Hälfte in 3 Jahren (S). Und wer
+                # Jahr für Jahr als Chef in der Opposition sitzt, nutzt sich bei den eigenen Leuten ab, 3 Punkte im Jahr, höchstens 15 (S).
+                # Vorher blieb jeder Gewinn liegen, Lapid stand 2019 im Zentrum bei 89 bis 99, Gantz als Hoffnungsträger bei 75
+                for m in rm: rm[m] *= VERBLASSEN
+                if p.get("chef") and p.get("partei") and p["partei"] not in _koal and p.get("milieu") in W.MIL and rm.get(p["milieu"], 0.0) > -15.0: rm[p["milieu"]] = rm.get(p["milieu"], 0.0) - 3.0 / 52
             for m in p["bel_m"]: p["bel_m"][m] += (rm.get(m, 0.0) - p["bel_m"][m]) * (1 - (1 - q) ** 0.25)
             if W._WN.AN: W._WN.schnitt_setzen(p)
     if s.datum.toordinal() % 28 >= 7: _bel_off_setzen(s); return   # die Regierungsbilanz vergleicht Monat mit Monat

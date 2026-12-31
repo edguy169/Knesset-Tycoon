@@ -696,7 +696,8 @@ NEU_ABSPALTUNG = 0.5 if "neuheit_abspaltung" in _AN else 1.0
 # 343 (Nachtrag 1 zu v44, Punkt 2, Vorschlag hinter Schalter KT_AN=neuheit_gesicht, S 0,5). Neuheit gehört zu einem neuen Gesicht. Wer schon
 # in einer Partei war (Abspaltung, früheres Mitglied), bekommt den Neuheitsbonus halb, ein Neuling in der Politik ganz (Gantz 2019 gegen
 # Bennett und Shaked 2018, Minister, Neue Rechte 3,22 %, und Sa'ar 2020, Neue Hoffnung 6 Sitze an der Wahl)
-NEU_GESICHT = "neuheit_gesicht" in _AN
+# 283 im neuen Wahlmodell im Standard. Abgelehnt war es, weil Gantz oft erst zu Kulanu ging und dann als bekannt galt, das gibt es seit 259 nicht mehr
+NEU_GESICHT = "neuheit_gesicht" in _AN or (W._WN.AN and "neuheit_gesicht" not in _AUS)
 def neu_gesicht(p):
     if not NEU_GESICHT or p is None: return 1.0
     return 0.5 if (p.get("partei") or p.get("ex_partei")) else 1.0
@@ -1618,7 +1619,7 @@ def neue_partei_anlegen(s, name, f, fluegel_gruppen, fuehrer, gew=None, ziel=Non
     if fuehrer:
         import kern.modell as MM
         MM.KANDIDATEN[name] = (fuehrer["name"], fuehrer["bek"], fuehrer["bel"], fuehrer["milieu"])
-        W.PARTEI_ASC[name] = W.neuheitsbonus(fuehrer["bek"], fuehrer["bel"]) * NEU_ABSPALTUNG * neu_gesicht(fuehrer)   # Neuheitsbonus (Entscheidung vom 8. Dezember 2026), 341, 343
+        W.PARTEI_ASC[name] = W.neuheitsbonus(fuehrer["bek"], fuehrer["bel"], fuehrer["name"]) * NEU_ABSPALTUNG * neu_gesicht(fuehrer)   # Neuheitsbonus (Entscheidung vom 8. Dezember 2026), 341, 343
         if W.PARTEI_ASC[name]: W.NEU_REST[name] = W.PARTEI_ASC[name]
         if _f_unmut is not None and W.PARTEI_ASC[name] > 0:   # 350, Sog je Gruppe statt Ausgangswert für alle
             _a = W.PARTEI_ASC[name]; W.PARTEI_ASC[name] = 0.0; W.NEU_REST.pop(name, None)
@@ -1916,7 +1917,7 @@ def gruendungen(s, rnd):
                 kern = [a for a, g in W.M.D["gewichte"].get(p["milieu"], {}).items() if g >= 30] or ["S"]
                 if any(all(abs(A.POS[_V.HAUPT[f]][a] - p["pos"][a]) <= 20 for a in kern) for f in _V.F if _V.SITZE.get(f) and _V.HAUPT.get(f) in A.POS): continue
         # 192 (CS). Wer einen Neuheitsbonus hätte und kein Überzeugter ist, wartet bis kurz vor dem Ereignis Listen
-        _spaet = "gruend_wahltag" not in _AUS and p["typ"] != "Überzeugter" and W.neuheitsbonus(p["bek"], p["bel"]) > 0
+        _spaet = "gruend_wahltag" not in _AUS and p["typ"] != "Überzeugter" and W.neuheitsbonus(p["bek"], p["bel"], p["name"]) > 0
         if _spaet and wochen_bis_listen(s) > GRUEND_SPAET: continue
         wert = gruend_wert(p)
         if _os_pm.environ.get("KT_DBG_GRUEND") == p["name"]: print("DBG-GRUEND", s.datum, "Wochen bis Listen", round(wochen_bis_listen(s), 1), "Wert", round(wert, 1), "Hürde", round(huerden_chance(p), 2), "Sitze", round(erwartete_sitze(p), 1), "Gegenwert", round(gegenwert(p), 1), "bek", p["bek"], "bel", p["bel"], flush=True)
@@ -1940,7 +1941,7 @@ def gruendungen(s, rnd):
         name = f"Partei {p['name'].split()[-1]}"
         k_ = 2
         while name in W.PARTEIEN or name in _V.F: name = f"Partei {p['name'].split()[-1]} {k_}"; k_ += 1   # gleicher Nachname
-        W.neue_partei(name, p["pos"], mils, asc=W.neuheitsbonus(p["bek"], p["bel"]) * neu_gesicht(p))   # Neuheitsbonus (Entscheidung vom 8. Dezember 2026), 343
+        W.neue_partei(name, p["pos"], mils, asc=W.neuheitsbonus(p["bek"], p["bel"], p["name"]) * neu_gesicht(p))   # Neuheitsbonus (Entscheidung vom 8. Dezember 2026), 343
         import kern.modell as MM
         MM.KANDIDATEN[name] = (p["name"], p["bek"], p["bel"], p["milieu"])
         from . import regierung as R
@@ -2013,7 +2014,7 @@ def gruendung_luecke(s, rnd):
     name = f"Partei {g['name'].split()[-1]}"
     if name in W.PARTEIEN: name = f"Partei {m0} {s.datum.year}"
     if name in W.PARTEIEN: return
-    W.neue_partei(name, pos, mils, asc=W.neuheitsbonus(g["bek"], g["bel"]) * neu_gesicht(dict(g, partei=alt) if alt else g))   # Neuheitsbonus (Entscheidung vom 8. Dezember 2026), 343
+    W.neue_partei(name, pos, mils, asc=W.neuheitsbonus(g["bek"], g["bel"], g["name"]) * neu_gesicht(dict(g, partei=alt) if alt else g))   # Neuheitsbonus (Entscheidung vom 8. Dezember 2026), 343
     import kern.modell as MM
     MM.KANDIDATEN[name] = (g["name"], g["bek"], g["bel"], g["milieu"])
     from . import regierung as R

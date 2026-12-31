@@ -670,6 +670,12 @@ def amt_setzen(sitze, listen=None):
     if not q: AMT_KAND[:] = []; return
     mix = _lager_mix() if "amt_lager" not in _os_aus() else {}
     wahl = [(k, L) for k, L in top if listen[L][0] not in _mm.KLIENTEL and mix.get(L)]
+    roh = {L: k for k, L in wahl}; _WN.EIGNUNG.clear()
+    if _WN.AN and _WN.WERT["eignung"]:
+        # 284 (Pascal, 31. Dezember 2026) Das Milieu sucht sich seinen Kandidaten, Herzog, Lapid, Gantz, Eisenkot. Gezählt wird Stärke der Partei
+        # mal Eignung ihres besten Mannes. Liegt eine Partei klar vorn, führt sie das Lager. Sind alle ähnlich stark oder alle schwach,
+        # entscheidet, wem man das Amt zutraut. Vorher nur nach Sitzen, bei vier kleinen Parteien der Mitte gab es keinen Herausforderer
+        _WN.EIGNUNG.update({L: _WN.eignung(listen[L]) for k, L in wahl}); wahl = [(k * _WN.EIGNUNG[L], L) for k, L in wahl]
     def lw(a, b): return sum(mix[a].get(m, 0.0) * mix[b].get(n, 0.0) * (2.0 if m == n else _mm.REL_MIL.get(m, {}).get(n, 0.0)) for m in mix[a] for n in mix[b])   # zum eigenen Milieu 2 wie in der Verhandlung
     AMT_LAGER.clear(); _modell.LAGER_P[0] = None   # 361
     if len(wahl) >= 2 and _mm.REL_MIL:
@@ -760,7 +766,10 @@ def amt_setzen(sitze, listen=None):
             # 342 (Nachtrag 1 zu Folgeauftrag zu v44, Punkt 1 b, Entscheidung Pascal, Berichtigung nach dem Doc). Die Knappheit gilt
             # zwischen den Kandidaten der Lager, der stärksten Liste je Lager, nicht zwischen den Lagern als Summe. Messschalter
             # KT_AUS=amt_knapp_kandidat (Summe der Lager wie vorher)
-            if "amt_knapp_kandidat" not in _os_aus():
+            if _WN.AN and _WN.WERT["eignung"]:   # 284 eng ist das Rennen, wenn die Lager nah beieinander liegen, sonst gäbe es ohne Zweikampf keinen Sog und ohne Sog keinen Zweikampf
+                sA, sB = (sum(k for L, k in roh.items() if lager.get(L) == c) for c in "AB")
+                a_ = sA ** 2 / max(1e-9, sA ** 2 + sB ** 2)
+            elif "amt_knapp_kandidat" not in _os_aus():
                 kA = max((k for k, L in wahl if lager.get(L) == "A"), default=0.0); kB = max((k for k, L in wahl if lager.get(L) == "B"), default=0.0)
                 if kA + kB > 0: a_ = kA ** 2 / (kA ** 2 + kB ** 2)
             AMT_KNAPP[0] = 1.0 if "knapp" in _os_aus() else 4.0 * a_ * (1.0 - a_)
@@ -1187,8 +1196,16 @@ def gedraengt(name):
         n = sum(m in (_mm.ZIELMILIEUS.get(p) or ()) for p in neu)
         if n: out[m] = 0.5 ** n
     return out
-def neuheitsbonus(bek, bel=None):
+def neuheitsbonus(bek, bel=None, name=None):
     if "neuheit" in _os_aus(): return 0.0
+    if name and _WN.AN and NEU_ANSEHEN:
+        # 283 (Pascal, 31. Dezember 2026, Gantz war kein Unbekannter, sondern der nächste Hoffnungsträger der Mitte) Es zählt, wie beliebt jemand im
+        # eigenen Milieu ist, null bei 50, voll ab 75 (S). Mit dem Schnitt aller Milieus bekam Gantz nur den halben Bonus, weil ihn
+        # Haredim und Nationalreligiöse nicht mögen, ein in allen Milieus blasser Unbekannter mehr als er
+        from .finanzen import _S
+        q = next((q for q in getattr(_S[0] if _S else None, "politiker", None) or () if q["name"] == name), None)
+        if q is not None and q.get("milieu") in MIL:
+            return NEU_BONUS * max(0.0, min(1.0, (float(bek) - 40.0) / 40.0)) * max(0.0, min(1.0, (_WN.beliebtheit(q, q["milieu"]) - 50.0) / 25.0))
     x = NEU_BONUS * max(0.0, min(1.0, (float(bek) - 40.0) / 40.0))
     if NEU_ANSEHEN and bel is not None: x *= max(0.0, min(1.0, (float(bel) - 30.0) / 30.0))
     if NEU_FAKTOR: x *= BIND_FAKTOR   # 355 (FCB, Vorschlag), der Neuheitsbonus wächst mit dem Gewicht der Bindung
@@ -1208,7 +1225,7 @@ def probeumfrage(position, ziel, kand, mutter, gruppen_milieus, listen, bonus_fa
     alt = dict(PAARE=list(PAARE), VG=np.array(VG, float), ZUSATZ=ZUSATZ, ASC=ASC_AKTUELL, R=getattr(M, "R", None), FL={k: v.copy() for k, v in BIND_FL.items()}, TF=TEILUNG_F[0])
     try:
         # 192 (CS). bonus_faktor ist der Teil des Neuheitsbonus, der am Wahltag noch übrig ist, wenn heute gegründet wird
-        neue_partei(name, position, ziel, mutter=mutter, gruppen_milieus=gruppen_milieus, asc=(neuheitsbonus(kand[1], kand[2]) * bonus_faktor) if kand else 0.0)
+        neue_partei(name, position, ziel, mutter=mutter, gruppen_milieus=gruppen_milieus, asc=(neuheitsbonus(kand[1], kand[2], kand[0]) * bonus_faktor) if kand else 0.0)
         # Die Probepartei bekommt ihre Haltung zu den Kerninteressen nach derselben Regel wie eine gegründete Partei (Haltung neuer
         # Parteien). Vorher stand sie bei allen Kerninteressen auf 0 und lag damit in jedem Milieu 0,30 bis 0,45 Nutzen hinter jeder
         # bestehenden Partei, die Probeumfrage zeigte Gantz bei 6 Sitzen (Folgeauftrag zu v8, Punkt 2)
@@ -1454,7 +1471,7 @@ def ausgangswert_zeit(wochen=1.0):
         for k, tage in NEU_START.items():
             c = CHEF_BEIM_START.get(k)
             if (k in REST_WAHL or START_NEU) and k in PARTEI_ASC and c:
-                nb = neuheitsbonus(c[1], c[2]) * 0.5 ** (tage / 365.0 / NEU_HALB)
+                nb = neuheitsbonus(c[1], c[2], c[0]) * 0.5 ** (tage / 365.0 / NEU_HALB)
                 if nb > 0: NEU_REST[k] = nb
     for k in list(NEU_SOG):   # 350
         if k not in PARTEIEN: NEU_SOG.pop(k); continue

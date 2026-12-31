@@ -24,7 +24,8 @@ WERT = dict(
     laune=1.0,                                 # Zufriedenheit, Wahlkampf, Thema und Ausgangswert als Hochzahl
     neu=15.0, neu_fremd=0.5, neu_unmut=0.6,    # Neuheitsbonus einer neuen Partei als Faktor, Teil außerhalb ihrer Zielmilieus, Unzufriedenheit, ab der niemand mehr fest gebunden ist
     person_laune=60.0,                         # Personenpartei, Zufriedenheit zählt über den Chef, Punkte Beliebtheit je Einheit
-    mp=0.6, fluegel=0.12, milieu=0.145,        # Zuschlag der Söge
+    eignung=1.0,                               # wie stark die Eignung des Kandidaten neben der Stärke der Partei zählt, 0 aus
+    mp=1.2, fluegel=0.12, milieu=0.145,        # Zuschlag der Söge
     huerde=0.5, rettung=0.8,                   # Abzug bei sicherem Scheitern, Zuschlag bei halber Chance
     waehlbar=0.31,                             # Teil der besten Ideologie im Flügel, ab dem eine Partei als wählbar gilt
     rat_prinz=0.25, rat_kompr=0.1,             # wer einem Rat folgt, gibt Parteien ohne Rat nur diesen Teil
@@ -39,6 +40,7 @@ TYP_START = {"Likud": "Programm", "Awoda": "Programm", "Hatnua": "Personen", "Ha
              "UTJ": "Klientel", "Meretz": "Programm", "Otzma": "Programm", "Zehut": "Personen", "Yachad": "Klientel"}
 HOCH = 6      # wie klar die Stärkste vorn liegen muss, damit sie allein zieht. Zwei gleich starke teilen sich den Sog
 LEUTE = {}    # Partei -> [(Name, Bekanntheit, Milieu, Beliebtheit je Milieu, Chef)], gesetzt von leute_setzen
+EIGNUNG = {}  # Liste -> Faktor der Eignung ihres besten Kandidaten, gesetzt von waehler.amt_setzen
 SITZE = {}    # Liste -> Sitze im Schnitt der Umfragen, gesetzt von waehler.amt_setzen
 _START = {}
 
@@ -295,6 +297,15 @@ def _lager():
     """Lager je Liste, A und B von der Wahl des Regierungschefs, O ohne Lager."""
     W = _W(); return [W.AMT_LAGER.get(L, "O") for L in W.LN]
 
+def eignung(ps):
+    """284 Wem man das Amt zutraut, der beste Chef der Liste, Bekanntheit mal Beliebtheit im eigenen Milieu, 1 bei Beliebtheit 75 und voller
+    Bekanntheit. Als Faktor zwischen 0,5 (unbekannt) und 1,125, eine doppelt so starke Partei verliert die Führung also kaum."""
+    b = 0.0
+    for p in ps:
+        for n, bek, m_, bel, chef in _leute(p):
+            if chef: b = max(b, bek / 100.0 * max(0.0, (bel.get(m_, 50.0) - 35.0) / 40.0))
+    return (0.5 + 0.5 * min(1.25, b)) ** WERT["eignung"]
+
 def soege(w, q, staerke):
     """Die drei Söge und die Rettung auf die Gewichte w (Gruppe, Flügel, Partei)."""
     W = _W(); GR = W.GRUPPEN; LN = W.LN; plist = np.array([int(x) for x in W.P_LISTE[:len(W.PARTEIEN)]]); nL = len(LN)
@@ -317,7 +328,7 @@ def soege(w, q, staerke):
             if z[g, f] <= 0: continue
             for c, ls in gruppen.items():
                 if c != "O" and not folgt(m, a, f):
-                    s_ = _zug([sitze[l] if ql[g, f, l] >= WERT["waehlbar"] else 0.0 for l in ls]); f_[g, f, ls] *= 1.0 + WERT["mp"] * knapp * an * s_
+                    s_ = _zug([sitze[l] * EIGNUNG.get(LN[l], 1.0) if ql[g, f, l] >= WERT["waehlbar"] else 0.0 for l in ls]); f_[g, f, ls] *= 1.0 + WERT["mp"] * knapp * an * s_
                 f_[g, f, ls] *= 1.0 + WERT["fluegel"] * an * _zug(je_f[(m, f)][ls])
                 f_[g, f, ls] *= 1.0 + WERT["milieu"] * an * _zug(je_m[m][ls])
             if not folgt(m, a, f):

@@ -413,7 +413,7 @@ def richtung(s, rnd):
             # Listen, und Bennett ging nie. Jetzt geht er bei der letzten Prüfung vor dem Ereignis Listen
             _frist = PO.GRUEND_SPAET if "richtung_letzte" in _os.environ.get("KT_AUS", "") else max(PO.GRUEND_SPAET, 4.0)
             if q["groll_partei"].get(p, 0.0) < PO.AUSTRITT[q["typ"]][0] and "gruend_wahltag" not in _os.environ.get("KT_AUS", "") \
-               and W.neuheitsbonus(q["bek"], q["bel"]) > 0 and PO.wochen_bis_listen(s) > _frist: continue
+               and W.neuheitsbonus(q["bek"], q["bel"], q["name"]) > 0 and PO.wochen_bis_listen(s) > _frist: continue
             neu_ziel = list(ziel) + [m] if platz else [x if x != weg else m for x in ziel]
             if not platz and weg is None: neu_ziel = [q["milieu"], m] if q["milieu"] != m else [m]
             grs = PO.gruppen(f)
