@@ -257,6 +257,32 @@ def _gruppen_von(m):
     if k not in _GV: _GV[k] = np.array([g for g, (mm, a) in enumerate(W.GRUPPEN) if mm == m], dtype=int)
     return _GV[k]
 
+ABLOESE_SD = 6.0   # (S) Sitze, um die sich die Lage bis zur Wahl noch ändern kann
+STRATEGISCH = float(__import__("os").environ.get("KT_STRATEGISCH", "1.0"))
+def abloesbar(s):
+    """Chance, dass die Regierungsparteien bei einer Wahl unter 61 Sitze fallen, nach der letzten Umfrage."""
+    from .themen import _koal_parteien
+    ps = getattr(s, "umfrage_partei_sitze", None) or getattr(s, "sitze_parteien", None) or {}; k = _koal_parteien(s)
+    if not ps or not k: return 0.5
+    import math
+    return 0.5 * (1 + math.erf((60.5 - sum(float(ps.get(p, 0.0)) for p in k)) / (ABLOESE_SD * math.sqrt(2))))
+FREMD_HAERTE = float(__import__("os").environ.get("KT_FREMD_HAERTE", "0.25"))
+def eigene_regiert(s, m):
+    from .themen import _koal_parteien
+    return any(m in (A.ZIEL.get(p) or ()) for p in _koal_parteien(s))
+def strategisch(s, m):
+    """Teil des Milieus, der eine bedrohliche Regierung der anderen loswerden will und kann, Empörung mal Aussicht auf eine Ablösung."""
+    if eigene_regiert(s, m): return 0.0
+    return STRATEGISCH * min(1.0, max(0.0, (getattr(s, "empoerung", None) or {}).get(m, 0.0) / 100.0)) * abloesbar(s)
+def haerte(s, m):
+    """278 (Pascal, 31. Dezember 2026) Radikaler macht einen nicht der Gegner, sondern die Enttäuschung über die eigenen Leute an der Macht. Regiert
+    eine Partei des Milieus mit, verhärtet Ärger voll, sonst nur zu einem Viertel (S). Ist die Regierung der anderen verhasst und ablösbar,
+    dreht es sich um, wer boykottiert oder jedes Bündnis ablehnt, hält sie im Amt. Gilt für jedes Milieu. Vorbild arabische Bürger, für
+    eine arabische Partei in der Regierung waren 65 % (2021) und 77 % (2026), trotz Krieg und Ben Gvir, nach der Enttäuschung über Barak
+    blieben sie 2001 zu Hause. Vorher stiegen die Kompromisslosen dort bis 2026 von 15 auf 38 bis 55 %."""
+    if eigene_regiert(s, m): return 1.0
+    return FREMD_HAERTE - (1.0 + FREMD_HAERTE) * strategisch(s, m)
+
 def woche(s):
     for r in s.reize:
         if len(r) < 4: r.append(0.0)
@@ -268,6 +294,7 @@ def woche(s):
         lm = sum(an[a] * L[(m, a)] for a in ANT) / tot if tot else 0.0
         # v338 (Lücke 24) Reize nur für die Anteile (Drohung), wirken nicht auf die Regierung
         lm += sum(r[1] * 0.5 ** (r[3] / (r[4] if len(r) > 4 and r[4] else 1.0)) for r in s.reize if r[0] == m and r[2] == "anteile")
+        if lm < 0: lm *= haerte(s, m)   # 278
         lm += hoffnung(s, m)   # v338 (Lücke 70)
         q = 0.004 * abs(lm) / 52                      # 0,4 % je Punkt Laune und Jahr
         reihe = ANT if lm < 0 else ANT[::-1]          # Ärger Richtung kompromisslos, Freude Richtung pragmatisch

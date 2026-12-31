@@ -316,7 +316,13 @@ def nominierbar(s, partei=None):
     return [p for p in aktive(s) if p.get("partei") == partei and not angeklagt(s, p) and not p.get("amt") and not p.get("chef") and alter(s, p) >= 60 and p["bek"] >= 50
             and p["typ"] not in ("Egoist", "Volkstribun") and not gesperrt(s, p)]
 
+SPENDE_FUND = float(__import__("os").environ.get("KT_SPENDE_FUND", "0.10")); SPENDE_FUND_AUFFAELLIG = 0.30; SPENDE_JAHRE = 4
 def grossspenden(s, rnd):
+    """277 (Pascal, 31. Dezember 2026, der Kontrolleur findet gefühlt alles) Jede Spende wird genau einmal geprüft, im Januar danach. Vorher lief sie
+    durch zwei Prüfungen mit je 30 %, mehrere Funde einer Partei zählten einzeln, und wer erwischt wurde, nahm einfach weiter an. Gemessen
+    waren das 2 bis 3 Funde im Jahr, jetzt etwa einer in zwei Jahren. Jetzt 10 % je Spende, 30 %, wenn die Partei in den letzten 4 Jahren schon auffiel (S). Zufriedene eigene
+    Wähler nehmen es kaum übel, wie bei Anklagen (264)."""
+    fund = s.__dict__.setdefault("spende_fund", {}); auffaellig = lambda p: s.datum.year - fund.get(p, -99) <= SPENDE_JAHRE
     koal = set()
     from .regierung import _V
     for f in (s.regierung.get("koalition") or ()): koal.update(_V.MITGLIEDER.get(f, [_V.HAUPT[f]]))
@@ -326,21 +332,22 @@ def grossspenden(s, rnd):
         if SP.ist(p):   # der Spieler entscheidet, was sein Chef täte, zählt nicht
             x = rnd.uniform(0.2, 1.0) * s.fin_einheit
             SP.frage_spaeter(s, p, "grossspende", "Finanzen", {"betrag": round(x)}, ["annehmen", "ablehnen"], standard="ablehnen", wochen=4, intern={"betrag": x})
-        elif ch and ch["typ"] in ("Egoist", "Strippenzieher"): spende_annehmen(s, p, rnd.uniform(0.2, 1.0) * s.fin_einheit)
+        elif ch and ch["typ"] in ("Egoist", "Strippenzieher") and not auffaellig(p): spende_annehmen(s, p, rnd.uniform(0.2, 1.0) * s.fin_einheit)
     if s.datum.month == 1 and s.datum.day <= 7:
-        for p, j in list(s.spenden):
-            if rnd.random() < .3:
-                s.spenden.remove((p, j)); s.melde(f"Staatskontrolleur findet eine Großspende bei {p}")
-                if p in s.fin: s.fin[p]["konto"] -= 0.15 * 0.72 * s.fin_einheit * (FI.partei_sitze(s).get(p, 0) + 1); FI.buchen(s, s.fin[p], "strafe", -0.15 * 0.72 * s.fin_einheit * (FI.partei_sitze(s).get(p, 0) + 1))
-                ch = chef(s, p)
-                # 109 der Fund schadet sichtbar, dem Chef, bei den eigenen Gruppen und bei den Partnern, für Spieler und Computer gleich
-                from . import land as LD
-                if ch: _bel(ch, -10); lauf(s, ch, "unerlaubte Großspende aufgedeckt")
-                from .modell import ZIELMILIEUS
-                for m in ZIELMILIEUS.get(p, []): LD.aerger(s, m, 5, _gegen(p))
-                _partner_zufriedenheit(s, p, -5)
-                if ch and rnd.random() < .3 and not any(v[0] == ch["name"] for v in s.verfahren): ermittlung(s, ch, rnd)
-            elif j < s.datum.year - 1: s.spenden.remove((p, j))
+        alt = [x for x in s.spenden if x[1] < s.datum.year]; s.spenden[:] = [x for x in s.spenden if x[1] >= s.datum.year]
+        for p in dict.fromkeys(q for q, _ in alt):
+            n = sum(q == p for q, _ in alt)
+            if rnd.random() >= 1 - (1 - (SPENDE_FUND_AUFFAELLIG if auffaellig(p) else SPENDE_FUND)) ** n: continue   # ein Bericht je Partei, auch bei mehreren Spenden
+            fund[p] = s.datum.year; s.melde(f"Staatskontrolleur findet eine Großspende bei {p}")
+            if p in s.fin: x = 0.15 * 0.72 * s.fin_einheit * (FI.partei_sitze(s).get(p, 0) + 1); s.fin[p]["konto"] -= x; FI.buchen(s, s.fin[p], "strafe", -x)
+            ch = chef(s, p)
+            # 109 der Fund schadet sichtbar, dem Chef, bei den eigenen Gruppen und bei den Partnern, für Spieler und Computer gleich
+            from . import land as LD
+            if ch: _bel_recht(ch, -10); lauf(s, ch, "unerlaubte Großspende aufgedeckt")
+            from .modell import ZIELMILIEUS
+            for m in ZIELMILIEUS.get(p, []): LD.aerger(s, m, 5 * (recht_faktor(s, ch, m) if ch else 1.0), _gegen(p))
+            _partner_zufriedenheit(s, p, -5)
+            if ch and rnd.random() < .3 and not any(v[0] == ch["name"] for v in s.verfahren): ermittlung(s, ch, rnd)
 
 def quereinsteiger(s, rnd):
     """Weg Milieu, etwa ein neuer Politiker je 2,5 Mio. Menschen im Jahr, jeder Dritte ein bekannter Quereinsteiger.

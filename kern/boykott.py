@@ -48,6 +48,9 @@ def jahr(s):
         an = W.M.D["anteile"][m]
         if "boykott" not in an: continue
         v = getattr(s, "verdruss", {}).get(m, 0.0)
+        from . import milieus as MI
+        st = MI.strategisch(s, m); v *= 1.0 - st   # 278 wer die Regierung loswerden will und kann, geht wählen
+        if _verschieben(s, m, "boykott", "kompr", 0.10 * st * an.get("boykott", 0.0)) > 0: bewegt = True
         if v > 0 and _verschieben(s, m, "kompr", "boykott", 0.05 * an.get("kompr", 0.0) * v / 100) > 0: bewegt = True
     if bewegt: _neu_rechnen(s)
 
