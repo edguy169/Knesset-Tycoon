@@ -20,8 +20,8 @@ WERT = dict(
     basis=4.9,                                 # Grundgewicht ohne Bindung und ohne bekannte Köpfe
     chef=0.6, chef_person=1.4, leute=0.7,      # je Punkt Beliebtheit über 30 mal Bekanntheit
     vertreten=1.0, weit=20.0,                  # Milieu ohne Partei, Zuschlag aufs Gewicht und Punkte Toleranz bei der Ideologie
-    laune=1.5,                                 # Zufriedenheit, Wahlkampf, Thema und Ausgangswert als Hochzahl
-    person_laune=25.0,                         # Personenpartei, Zufriedenheit zählt über den Chef, Punkte Beliebtheit je Einheit
+    laune=1.0,                                 # Zufriedenheit, Wahlkampf, Thema und Ausgangswert als Hochzahl
+    person_laune=60.0,                         # Personenpartei, Zufriedenheit zählt über den Chef, Punkte Beliebtheit je Einheit
     mp=0.6, fluegel=0.12, milieu=0.145,        # Zuschlag der Söge
     huerde=0.5, rettung=0.8,                   # Abzug bei sicherem Scheitern, Zuschlag bei halber Chance
     waehlbar=0.31,                             # Teil der besten Ideologie im Flügel, ab dem eine Partei als wählbar gilt

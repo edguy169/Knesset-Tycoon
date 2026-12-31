@@ -1001,7 +1001,7 @@ def aufloesung_spieler(s, wollen, sz):
     for f in m:
         p = SP.fuehrt(f); bis = s.__dict__.setdefault("aufloesung_nein", {})
         if n >= 61 or bis.get(p, s.datum) > s.datum: continue
-        if SP.frage_jetzt(p, "aufloesung", "Neuwahl", {"von": wollen, "stimmen": n, "fehlen": 61 - n}, ["dafuer", "dagegen"])[0] == "dafuer": out.append(f); n += sz[f]
+        if SP.frage_jetzt(p, "aufloesung", "Neuwahl", {"von": wollen, "stimmen": n, "fehlen": 61 - n, "schuld": NS.stufe(s) if sum(sz.get(x, 0) for x in s.regierung["koalition"]) >= 61 else -1}, ["dafuer", "dagegen"])[0] == "dafuer": out.append(f); n += sz[f]
         else: bis[p] = s.datum + datetime.timedelta(weeks=26)
     return out if n >= 61 else []
 
