@@ -109,7 +109,7 @@ def katalog_fest(spr):
 def kopf(b):
     s = b.s; t = s.termine.get("knesset"); f = s.fin.get(b.ich) if b.ich else None; n = len(b.partie.spieler or [])
     return {"datum": iso(s.datum), "woche": s.datum.isocalendar()[1], "wahl": iso(t), "wahl_wochen": max(0, (t - s.datum).days // 7) if t else None, "vorgezogen": bool(t and (getattr(s, "neuwahl_ab", None) or (0, 0))[1] == t), "partei": b.ich,
-            "konto": fl(f["konto"]) if f else None, "am_zug": b.partie.am_zug, "spieler_zahl": n, "letzter": n < 2 or not any(x["nr"] > b.partie.am_zug and x["nr"] not in b.partie._pausen() for x in b.partie.spieler), "pausen": [{"nr": x["nr"], "partei": x["partei"], "bis": iso(b.partie._pausen()[x["nr"]])} for x in b.partie.spieler if x["nr"] in b.partie._pausen()], "zuschauer": b.zuschauer,
+            "konto": fl(f["konto"]) if f else None, "am_zug": b.partie.am_zug, "spieler_zahl": n, "letzter": n < 2 or not any(x["nr"] > b.partie.am_zug and x["nr"] not in (getattr(b.partie, "pause", None) or {}) for x in b.partie.spieler), "pausen": [{"nr": x["nr"], "partei": x["partei"], "bis": iso(b.partie.pause[x["nr"]])} for x in b.partie.spieler or [] if x["nr"] in (getattr(b.partie, "pause", None) or {})], "zuschauer": b.zuschauer,
             "tutorial": (b.partie.optionen or {}).get("tutorial")}
 
 def themen_wahlkampf(s):
@@ -154,14 +154,14 @@ def umfrage_prozent(b, L):
     if x is None: return None
     x = 100 * x * (1 - W.ANDERE_ANTEIL); ps = b.listen.get(L) or []
     if len(ps) < 2: return [round(x, 1), None]
-    va = LE.partei_anteile(b.s); t = sum(va.get(p, 0) for p in ps) or 1
+    va = UM.getrennt(b.s)[0]; t = sum(va.get(p, 0) for p in ps) or 1
     return [round(x, 1), sorted([[p, round(x * va.get(p, 0) / t, 1)] for p in ps], key=lambda y: -y[1])]
 def umfrage_schluessel(b, L, n):
     """Sitze je Partei nur nach vereinbartem Schlüssel"""
     ps = b.listen.get(L) or []
     if len(ps) < 2 or n is None: return None
     from kern import listenereignis as LE
-    x = LE.sitze_in_liste(b.s, ps, n); return [[p, k] for p, k in sorted(x.items(), key=lambda y: -y[1])] if x is not None else None
+    x = LE.sitze_in_liste(b.s, ps, n, UM.getrennt(b.s)[0]); return [[p, k] for p, k in sorted(x.items(), key=lambda y: -y[1])] if x is not None else None
 def umfrage_teile(b, L, n):
     """Sitze je Partei einer gemeinsamen Liste in einer Umfrage, dieselbe Aufteilung wie am Wahltag (480), sonst None"""
     ps = b.listen.get(L) or []
@@ -169,7 +169,7 @@ def umfrage_teile(b, L, n):
     from kern import listenereignis as LE
     x = LE.sitze_in_liste(b.s, ps, n)
     if x is not None: return [[p, k] for p, k in sorted(x.items(), key=lambda y: -y[1])]
-    va = LE.partei_anteile(b.s); return [[p, k] for p, k in sorted(sitze_teilen(n, {p: va.get(p, 0) + .01 for p in ps}).items(), key=lambda x: -x[1])]   # 54 nach den echten Stimmen
+    va = UM.getrennt(b.s)[0]; return [[p, k] for p, k in sorted(sitze_teilen(n, {p: va.get(p, 0) + .01 for p in ps}).items(), key=lambda x: -x[1])]   # 54 nach den echten Stimmen
 def fraktion_teile(b, f):
     """Parteien einer gemeinsamen Fraktion mit ihren Sitzen, die Summe ist die Fraktion"""
     ps = [p for p in V.MITGLIEDER.get(f) or []]; sz = FI.partei_sitze(b.s)

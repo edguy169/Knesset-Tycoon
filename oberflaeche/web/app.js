@@ -191,7 +191,7 @@ async function zeige(name, param = {}, o = {}) {
   if (S[name].nach && !(fr && S[name].art === 'ereignis')) S[name].nach(wurzel(), d);
   if (fr) { const x = fragenTeile(fr, d); if (x.nach) x.nach(wurzel()); paketZaehlen(wurzel()); }
   wechselZeigen(d.kopf);
-  listen(wurzel()); verlinke(wurzel()); klickZeilen(wurzel()); tutorialNach(name, d); await pruefeAlle(); document.body.dataset.fertig = name; 
+  listen(wurzel()); verlinke(wurzel()); kuerzen(wurzel()); klickZeilen(wurzel()); tutorialNach(name, d); await pruefeAlle(); document.body.dataset.fertig = name; 
 }
 /* 72 Zurück zur Seite davor, an dieselbe Stelle, auch mit der Zurück-Taste der Maus */
 function zurueckSeite() { const x = (Z.stapel || []).pop(); if (x) zeige(x.seite, x.param, {zurueck: true, oben: x.oben}); }
@@ -355,6 +355,11 @@ function zeilenZiel(x) {
   if (x.querySelector('input,select,textarea,[data-akt],[data-antwort],[data-jn]')) return null;
   const z_ = x.querySelectorAll('a[data-go]:not([data-go=""]):not([data-go="Profil"]),a[data-region],button[data-opt]:not([disabled]),button[data-wer]:not([disabled])'); return z_.length === 1 ? z_[0] : null;
 }
+/* 125 Lange Tabellen zeigen erst die ersten 15 Zeilen, der Rest kommt auf Knopfdruck. Die eigene Zeile bleibt immer sichtbar */
+const kuerzen = w => w.querySelectorAll('.tbl').forEach(x => { const n = x.tBodies[0] ? x.tBodies[0].rows.length : 0; if (n < 21 || x.closest('.modal') || x.querySelector('tbody input,tbody select')) return;
+  const k = Z.seite + '|' + [...document.querySelectorAll('.tbl')].indexOf(x); if (KURZ_AUF.has(k)) return; x.classList.add('kurz'); const b = document.createElement('button'); b.type = 'button'; b.className = 'btn ghost'; b.style.alignSelf = 'flex-start'; b.innerHTML = tt(`§Alle {n} zeigen|n=${n}§`);
+  b.onclick = () => { KURZ_AUF.add(k); x.classList.remove('kurz'); b.remove(); }; (x.closest('.scroll') || x).after(b); });
+const KURZ_AUF = new Set();
 const klickZeilen = w => w.querySelectorAll('.tbl tbody tr:not(.zeile),.zz').forEach(x => { if (zeilenZiel(x)) x.classList.add('klick'); });
 document.addEventListener('click', e => { if (e.target.closest('a,button,input,select,textarea,label,summary,th') || profilLink(e) || parteiLink(e) || listenLink(e)) return; const x = e.target.closest('.klick'), l = x && zeilenZiel(x); if (l) l.click(); });
 document.addEventListener('click', async e => {

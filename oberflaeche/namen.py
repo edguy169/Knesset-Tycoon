@@ -169,7 +169,7 @@ def altern(a, name, jahrgang, jahr, grau=None):
     ab = 46 + sum(map(ord, name)) % 14 + (12 if a.get("frau") else 0); heute, start = jahr - jahrgang, 2015 - jahrgang
     if grau is None: x = (heute - ab) / 22
     else: x = grau + max(0, heute - max(ab - 6, start)) / 22
-    a["haar"] = _grau(a["haar"], max(0.0, min(1.0, x))); a["falten"] = 3 if heute >= 76 else 2 if heute >= 64 else 1 if heute >= 52 else 0
+    a["haar"] = _grau(a.get("haar") or "#4A3222", max(0.0, min(1.0, x))); a["falten"] = 3 if heute >= 76 else 2 if heute >= 64 else 1 if heute >= 52 else 0
     return a
 def aussehen_aus(name, p=None, partie=None, jahr=2015):
     """Porträt eines Politikers, immer gleich aus dem Namen gewürfelt (eigener Würfel), Milieu, Alter und Partei zählen mit. Übertragen aus portraet.py"""

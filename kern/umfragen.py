@@ -72,11 +72,24 @@ def _erg_milieu(s, wahr, n):
     wa, bet = wahr
     return dict(wahlabsicht={x: _mess(s, a, n) for x, a in wa.items()}, beteiligung=_mess(s, bet, n))
 
+_GETRENNT = [None]
+def getrennt(s):
+    """Anteile bei getrenntem Antritt zum Ansehen, landesweit und im heutigen Zuschnitt. Rechnet am laufenden Modell und legt danach alles zurück,
+    damit Nachsehen und eigene Umfragen das Spiel nicht verändern. Einmal je Woche gerechnet."""
+    from . import listenereignis as LE
+    from .aktionen import merken
+    li = getattr(s, "listen", None) or W._START_LISTEN; k = (id(s), s.datum, repr(sorted(li.items())), len(s.chronik))
+    if _GETRENNT[0] and _GETRENNT[0][0] == k: return _GETRENNT[0][1]
+    st = merken.Stand(s); z = s.zufall.getstate()
+    try:
+        va = dict(LE.partei_anteile(s)); jetzt, _ = W.anteile_land(asc=W.setze_listen({L: list(ps) for L, ps in li.items()})); r = (va, {L: float(x) for L, x in jetzt.items()})
+    finally: st.zurueck(); s.zufall.setstate(z)
+    _GETRENNT[0] = (k, r); return r
 def _aufgestellt(s, region, aufstellung, werte):
     """110 Dieselbe Frage mit jeder Partei einzeln oder mit den Listen vor Ort. Landesweit rechnet das Wählermodell mit getrennten Listen, in einer
     Region teilt sich jede Liste nach der Stärke ihrer Parteien auf."""
-    from . import listenereignis as LE, kommunal as KM
-    va = LE.partei_anteile(s)
+    from . import kommunal as KM
+    va, jetzt = getrennt(s)
     if aufstellung == "kommunal":
         roh = KM._stimmen(region, s=s); t = sum(roh.values()) or 1.0; aus = {}
         im = {p: tuple(L) for L in (getattr(s, "kommunal_listen", None) or {}).get(region) or [] for p in L}
@@ -86,8 +99,6 @@ def _aufgestellt(s, region, aufstellung, werte):
         # Nach einer Wahl steht die Umfrage ein paar Wochen still, das Modell rechnet schon weiter. Beide Fragen sollen am selben Tag zusammenpassen,
         # deshalb zählt der Stand der Umfrage je Liste und aus dem Modell nur, was die Aufstellung ändert
         li = getattr(s, "listen", None) or W._START_LISTEN; um = getattr(s, "umfrage_echt", None) or {}
-        R0, TF0 = getattr(W.M, "R", None), W.TEILUNG_F[0]
-        jetzt, _ = W.anteile_land(asc=W.setze_listen({L: list(ps) for L, ps in li.items()})); W.M.R = R0; W.TEILUNG_F[0] = TF0
         fa = {p: um[L] / jetzt[L] for L, ps in li.items() if um.get(L) and jetzt.get(L) for p in ps}
         aus = {p: x * fa.get(p, 1.0) for p, x in va.items() if x > 0}; t = sum(aus.values()) or 1.0; return {p: x / t for p, x in aus.items()}
     aus = {}; li = getattr(s, "listen", None) or W._START_LISTEN

@@ -611,7 +611,7 @@ def spieler_antreten(s, p, orte, umfragen, fest, offen):
             d.append({"stadt": o.r, "hat_bm": o.stadt, "liste": l["liste"], "spitze": l["spitze"], "form": l["form"], "aussicht": SP.farbe_chance(1 - _pfall(l["anteil"], n)),
                       "ergebnisse": offen.get((p, o.r), []) if not lauf else [], "ueberboten": o.m.weg_.get(p, []) if not lauf else [],
                       "verzicht": allein, "eigener": bool(l["kandidat"] == p), "partner_kandidat": l["kandidat"] if l["kandidat"] and l["kandidat"] != p else None,
-                      "leute": [s.buergermeister[o.r]["name"]] * (o.stadt and (s.buergermeister.get(o.r) or {}).get("partei") == p) + [q["name"] for q in kandidaten(s, p, o.r)] + [NAMENLOS] if l["spitze"] == p else [],   # wer antreten kann, für die Städte und die Spitze der Liste
+                      "leute": ([s.buergermeister[o.r]["name"]] if o.stadt and (s.buergermeister.get(o.r) or {}).get("partei") == p else []) + [q["name"] for q in kandidaten(s, p, o.r)] + [NAMENLOS] if l["spitze"] == p else [],   # wer antreten kann, für die Städte und die Spitze der Liste
                       "andere": [{"partei": x["kandidat"], "liste": x["liste"], "person": _name_kandidat(s, o.r, x["kandidat"]), "amt": (s.buergermeister.get(o.r) or {}).get("partei") == x["kandidat"]} for x in sorted(kan, key=lambda x: -x["anteil"])] if l["spitze"] == p or not l["kandidat"] else [],
                       "abgelehnt": nein.get(o.r), "wahl": vorher.get(o.r),
                       "bm": {k: (s.buergermeister.get(o.r) or {}).get(k) for k in ("name", "partei")} if o.stadt and (s.buergermeister.get(o.r) or {}).get("name") else None})
