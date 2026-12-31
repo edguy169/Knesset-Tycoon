@@ -1,7 +1,7 @@
 /* Der Rechenkern im Browser. Python läuft in diesem Worker, die Seite schickt dieselben Aufrufe wie an das Fenster unter Windows. */
 import { loadPyodide } from './pyodide/pyodide.js';
 let py, bruecke, speichern = Promise.resolve();
-const SICHERT = new Set(['sichern', 'loeschen', 'optionen_setzen', 'sprache_setzen', 'tutorial_setzen', 'szenario_sichern', 'zug_beenden']);
+const SICHERT = new Set(['sichern', 'loeschen', 'importieren', 'optionen_setzen', 'sprache_setzen', 'tutorial_setzen', 'szenario_sichern', 'zug_beenden']);
 const sag = (schritt, anteil) => postMessage({schritt, anteil});
 const abgleich = lesen => new Promise((ja, nein) => py.FS.syncfs(lesen, e => e ? nein(e) : ja()));
 async function hole(pfad) { const r = await fetch(pfad); if (!r.ok) throw new Error(pfad + ' ' + r.status); return new Uint8Array(await r.arrayBuffer()); }

@@ -1,5 +1,5 @@
 """js_api für die Seiten. Dieselbe Klasse bedient das Fenster (fenster.py) und den kleinen Testserver (server.py)."""
-import datetime, json, os, re, sys, threading, traceback
+import base64, datetime, json, os, re, shutil, sys, threading, traceback
 HIER = os.path.dirname(os.path.abspath(__file__))
 def sauber(x):
     """macht aus numpy, date, tuple und set einfache JSON-Werte"""
@@ -45,6 +45,12 @@ def sprache_vorgabe():
         if os.name == "nt": import ctypes; return "de" if ctypes.windll.kernel32.GetUserDefaultUILanguage() & 0x3FF == 7 else "en"
         return "de" if (os.environ.get("LANG") or "de").lower().startswith(("de", "c")) else "en"
     except Exception: return "en"
+
+def _frei(o, n):
+    """Pfad im Ordner o für die Datei n, mit Nummer, wenn es sie schon gibt"""
+    a, b = os.path.splitext(n); k = 2; x = os.path.join(o, n)
+    while os.path.exists(x): x = os.path.join(o, f"{a} {k}{b}"); k += 1
+    return x
 
 class Bruecke:
     def __init__(self, partie=None):
@@ -244,6 +250,29 @@ class Bruecke:
         p = self._pfad(name)
         if not p.endswith(".ktspiel") or not os.path.isfile(p): return {"ok": False, "grund": "datei_fehlt"}
         os.remove(p); return {"ok": True}
+    # ---- Spielstände mitnehmen, etwa vom Browser in die Windows-Fassung
+    def exportieren(self, name):
+        """Eine Datei zum Mitnehmen. Im Fenster unter Windows liegt sie danach im Ordner Downloads, im Browser lädt die Seite sie herunter."""
+        p = self._pfad(name)
+        if not p.endswith(".ktspiel") or not os.path.isfile(p): return {"ok": False, "grund": "datei_fehlt"}
+        if self._fenster is None:
+            with open(p, "rb") as f: return {"ok": True, "name": os.path.basename(p), "daten": base64.b64encode(f.read()).decode()}
+        try: z = os.path.join(os.path.expanduser("~"), "Downloads"); os.makedirs(z, exist_ok=True); x = _frei(z, os.path.basename(p)); shutil.copyfile(p, x); return {"ok": True, "name": os.path.basename(x)}
+        except OSError: traceback.print_exc(); return {"ok": False, "grund": "speichern_fehler"}
+    def importieren(self, name, daten):
+        """Prüft die Datei ganz, erst dann kommt sie zu den Spielständen. Überschreibt nie einen vorhandenen."""
+        from kern import speichern as KS
+        stamm = re.sub(r"[^\w\-,. ]", "", os.path.splitext(os.path.basename(str(name).replace("\\", "/")))[0], flags=re.U).strip(" .")[:60] or "Spielstand"
+        if len(str(daten)) > 280_000_000: return {"ok": False, "grund": "kein_spielstand"}
+        t = os.path.join(ordner(), "import.teil")
+        try:
+            with open(t, "wb") as f: f.write(base64.b64decode(str(daten), validate=True))
+            KS.pruefen(t); os.replace(t, x := _frei(ordner(), stamm + ".ktspiel")); return {"ok": True, "pfad": os.path.basename(x)}
+        except KS.SpielstandFehler as e: return {"ok": False, "grund": {"zu_neu": "datei_zu_neu", "zu_alt": "datei_zu_alt", "kein_spielstand": "kein_spielstand"}.get(e.grund, "datei_kaputt")}
+        except ValueError: return {"ok": False, "grund": "kein_spielstand"}
+        except OSError: traceback.print_exc(); return {"ok": False, "grund": "speichern_fehler"}
+        finally:
+            if os.path.exists(t): os.remove(t)
     # ---- Anzeige, die nichts am Spiel ändert
     def staat_setzen(self, name, flagge): self._p.optionen["staat"] = {"name": str(name)[:60], "flagge": int(flagge)}; return {"ok": True}
     def name_wuerfeln(self):

@@ -97,7 +97,14 @@ def programm():
     return _PROGRAMM[0]
 _PROGRAMM = [None]
 
-def _schalter(): return {k: v for k, v in sorted(os.environ.items()) if k.startswith("KT_") and not k.startswith("KT_DBG")}
+def _schalter(d=None):
+    """Messschalter, mit denen anders gerechnet wird. bchance_c sagt nur, ob C oder Python rechnet, das Ergebnis ist dasselbe. Der Browser kann
+    kein C, seine Spielstände müssen trotzdem unter Windows gehen und umgekehrt."""
+    d = {k: v for k, v in sorted((os.environ if d is None else d).items()) if k.startswith("KT_") and not k.startswith("KT_DBG")}
+    if "KT_AUS" in d:
+        d["KT_AUS"] = ",".join(x for x in str(d["KT_AUS"]).split(",") if x and x != "bchance_c")
+        if not d["KT_AUS"]: del d["KT_AUS"]
+    return d
 
 _KEIN_ZUSTAND = (types.ModuleType, type, types.BuiltinFunctionType, types.GenericAlias)
 def _variablen(name, m):
@@ -511,7 +518,7 @@ def laden(pfad, schalter_egal=False):
     """Lädt einen Spielstand und gibt die Partie zurück. Danach rechnet spiel.woche Zahl für Zahl weiter wie ohne Sichern. Bei einer
     kaputten oder fremden Datei kommt ein SpielstandFehler, das laufende Spiel bleibt dann, wie es war."""
     k, netz, puffer = _lesen(pfad)
-    if k.get("schalter") != _schalter() and not schalter_egal: raise SpielstandFehler("schalter")
+    if _schalter(k.get("schalter") or {}) != _schalter() and not schalter_egal: raise SpielstandFehler("schalter")
     try: return _beziehung(_wahlmodell(_ruhende(_chefs_aus_chronik(_abstimmungsgroll(_fehlende_fraktion(_alte_frage(_einsetzen(netz, puffer, k.get("programm") == programm()))))))))
     except SpielstandFehler: raise
     except Exception as e: raise SpielstandFehler("kaputt", f"{type(e).__name__} {e}") from e
@@ -607,6 +614,12 @@ def liste(ordner):
         if e["gespeichert_am"] is None: e["gespeichert_am"] = datetime.datetime.fromtimestamp(os.path.getmtime(p)).replace(microsecond=0).isoformat()
         r.append(e)
     return sorted(r, key=lambda e: e["gespeichert_am"], reverse=True)
+
+def pruefen(pfad):
+    """Liest eine Datei ganz und prüft sie, ohne sie ins Spiel zu setzen (Importieren). Gibt den Kopf zurück oder wirft SpielstandFehler."""
+    k = _lesen(pfad)[0]
+    if _schalter(k.get("schalter") or {}) != _schalter(): raise SpielstandFehler("schalter")
+    return k
 
 def loeschen(pfad):
     """Löscht einen Spielstand (Knopf Löschen). Nimmt nur Dateien mit der Endung der Spielstände."""
