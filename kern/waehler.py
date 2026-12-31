@@ -1168,7 +1168,7 @@ NEU_REST = {}   # Partei -> Teil ihres Ausgangswerts, der Neuheitsbonus ist (fü
 GEDRAENGT_JAHRE = 4
 NEU_DRANG = {}   # Partei -> {Milieu: Teil des Neuheitsbonus, der dort zählt}
 def gedraengt(name):
-    """240 (Pascal, 31. Dezember 2026) Statt einer Grenze für Neugründungen. Je Milieu einzeln, jede andere Partei aus den letzten 4 Jahren, die es als
+    """242 (Pascal, 31. Dezember 2026) Statt einer Grenze für Neugründungen. Je Milieu einzeln, jede andere Partei aus den letzten 4 Jahren, die es als
     Haupt- oder Nebenmilieu hat, halbiert dort den Neuheitsbonus der nächsten."""
     from .finanzen import _S
     s = _S[0] if _S else None; seit = getattr(s, "partei_seit", None) or {}; out = {}

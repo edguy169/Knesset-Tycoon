@@ -231,7 +231,7 @@ def termine(b):
     if t:
         out += [(t - w(14), "§Wahlkampf beginnt§", "blau", "knesset", "Wahlkampf"), (t - w(PO.LISTEN_WOCHEN), "§Ereignis Listen§", "blau", "knesset", "Listen"),
                 (t - w(2), "§Stimmteilungsabkommen§", "blau", "knesset", "Stimmteilung"), (t, "§Knessetwahl§", "blau", "knesset", "Wahlabend")]
-        if not getattr(s, "wahlen_gezaehlt", 0): out = [x for x in out if x[1] != "§Ereignis Listen§"]   # vor der Startwahl stehen die Listen fest (240)
+        if not getattr(s, "wahlen_gezaehlt", 0): out = [x for x in out if x[1] != "§Ereignis Listen§"]   # vor der Startwahl stehen die Listen fest (242)
     for k, d in s.termine.items():
         if not k.startswith("kommunal ") or not d: continue
         wo_ = "" if len(KM.BEZIRK) == 1 else ", " + ", ".join(N.region(r, b.spr) for r in KM.BEZIRK.get(k[9:], ([],))[0])   # Arcade, jeder Bezirk wählt an einem eigenen Tag
