@@ -520,6 +520,8 @@ def haltung_aendern(s):
             wz = {m: (wv[m] / tw if tw > 0 else 1.0 / len(ziel)) for m in ziel}
             mehr = sum(wz[m] * hm[m] for m in ziel)
             neu = 0 if abs(mehr) < 1e-9 else (1 if mehr > 0 else -1)
+            zieht = chef_zieht(s, p, g)   # 240
+            if zieht is not None: neu = zieht
             if neu == h: continue
             # 89 (1.1.2) keine Partei schwenkt gegen ihre Grundrichtung um, gemessen an der Position zu Spielbeginn
             e0 = next(iter(A.G[g]["achsen"].items()), None)
@@ -528,7 +530,7 @@ def haltung_aendern(s):
                 gp = s.__dict__.setdefault("grund_pos", {}).setdefault(p, dict(A.POS[p])); a_, x_ = e0; i_ = max(0, min(len(x_["opts"]) - 1, x_["start"] + neu))
                 if abs(x_["opts"][i_][1] - gp[a_]) > abs(x_["opts"][x_["start"]][1] - gp[a_]): continue
             gewinn = 20 * sum(wz[m] * TH.gewicht_milieu(m, g) / 0.1 * hm[m] * (neu - h) / 2 for m in ziel)
-            if gewinn <= 0: continue
+            if gewinn <= 0 and zieht is None: continue
             kosten = 0.0; ax = next(iter(A.G[g]["achsen"]), None)
             stufen = {m: (MI._stufe(m, ax) if ax else "kern") for m in W.MIL}
             # v338 (Befund 114, 4a und 4c) Ärger nach Abstand. Jedes Milieu, dem die Partei durch den Wechsel ferner rückt, ärgert sich nach
@@ -541,7 +543,7 @@ def haltung_aendern(s):
                 pos_neu = dict(A.POS[p]); A.POS[p].update(alt_pos); A.wr_leeren()
             def _raus(pos, m, a_):
                 lo, hi = W.M.D["spannen"][m][a_][:2]; return max(0.0, lo - pos[a_], pos[a_] - hi)
-            if any(_raus(pos_neu, m, a_) > _raus(A.POS[p], m, a_) + 1e-9 for m in ziel for a_ in "SNRWF"): continue
+            if zieht is None and any(_raus(pos_neu, m, a_) > _raus(A.POS[p], m, a_) + 1e-9 for m in ziel for a_ in "SNRWF"): continue
             weiter = {}
             for m in W.MIL:
                 aus_ = sum(abs(pos_neu[a_] - sum(W.M.D["spannen"][m][a_][:2]) / 2) - abs(A.POS[p][a_] - sum(W.M.D["spannen"][m][a_][:2]) / 2) for a_ in A.G[g]["achsen"] if a_ in pos_neu)
@@ -559,12 +561,29 @@ def haltung_aendern(s):
             typ = _V.CH[f]["typ"]; ti, ta, tst = TG.get(typ, (1, 1, 1))
             if A.TYP.get(p) == "Programm": kosten *= 2
             if typ == "Überzeugter" and ax and A.w(p, ax) == 3: kosten *= 3
-            if gewinn * tst - kosten * ti <= 0: continue
+            if gewinn * tst - kosten * ti <= 0 and zieht is None: continue
+            if zieht is not None:
+                import datetime as _dt; from .politiker import chef as _ch
+                s.__dict__.setdefault("chef_druck", {})[p] = s.datum + _dt.timedelta(days=365); s.melde(f"{_ch(s, p)['name']} setzt in {p} bei {g} seine eigene Linie durch")
             # umschwenken
             A.HALTUNG_DYN.setdefault(g, {})[p] = neu
             e = A.G[g]["achsen"].get(ax) if ax else None
-            opt = max(0, min(len(e["opts"]) - 1, e["start"] + neu)) if e and not e["betrag"] and neu else None
+            opt = max(0, min(len(e["opts"]) - 1, e["start"] + neu)) if e and not e["betrag"] and (neu or zieht is not None) else None
             haltung_folgen(s, f, p, g, neu, opt, None, weiter, stufen, ki, ziel, hm, partner_)
+
+CHEF_FERN = 25   # 240 wie das Fenster für nahe Partner, je Feld
+def chef_zieht(s, p, g):
+    """240 (Pascal, 31. Dezember 2026) Liegt der Chef einer Partei, die keine Personenpartei ist, in einem Feld weit neben ihr, setzt er dort höchstens
+    einmal im Jahr eine Haltung in seine Richtung durch. Zurück kommt die neue Haltung, sonst None. Folgen wie bei jedem Haltungswechsel."""
+    from .politiker import chef
+    A = _A(); c = chef(s, p); ax = next(iter(A.G[g]["achsen"].items()), None)
+    if not c or not ax or ax[1]["betrag"] or A.TYP.get(p) == "Personen" or not c.get("pos"): return None
+    a, e = ax; diff = c["pos"].get(a, A.POS[p][a]) - A.POS[p][a]
+    if abs(diff) <= CHEF_FERN or (getattr(s, "chef_druck", None) or {}).get(p, s.datum) > s.datum: return None
+    ziel = min(range(len(e["opts"])), key=lambda i: abs(e["opts"][i][1] - c["pos"][a])); neu = (ziel > e["start"]) - (ziel < e["start"])
+    if neu == A.haltung(p, g): return None
+    jetzt = min((o[1] for o in e["opts"]), key=lambda v: abs(v - A.POS[p][a]))
+    return neu if (e["opts"][e["start"] + neu][1] - jetzt) * diff > 0 else None
 
 def haltung_folgen(s, f, p, g, neu, opt, alte_opt, weiter, stufen, ki, ziel, hm, partner_):
     """Folgen eines Haltungswechsels, für Computer und Spieler. Die neue Haltung ist schon eingetragen."""
