@@ -359,10 +359,11 @@ def kalender(b, p):
     return {"art": art, "termine": [x for x in ts if art in ("alle", x["art"])], "naechster": ts[0] if ts else None, "eigene": eig}
 
 # ---------- Eigene Partei ----------
+def bel_eigen(q): return round(W._WN.beliebtheit(q, q["milieu"]) if q.get("milieu") in W.MIL else q["bel"])   # 69
 def person_kurz(b, n):
     q = b.person(n)
     if not q: return {"name": n}
-    return {"name": n, "typ": f"§{q['typ']}§", "anteil": f"§{q['anteil']}§", "milieu": q["milieu"], "bek": round(q["bek"]), "bel": round(q["bel"]), "partei": q.get("partei"), "jahrgang": q["jahrgang"], "heimat": q.get("heimat"), "amt": amt(b, q)}
+    return {"name": n, "typ": f"§{q['typ']}§", "anteil": f"§{q['anteil']}§", "milieu": q["milieu"], "bek": round(q["bek"]), "bel": bel_eigen(q), "bel_je": [[m, round(W._WN.beliebtheit(q, m))] for m in W.MIL], "partei": q.get("partei"), "jahrgang": q["jahrgang"], "heimat": q.get("heimat"), "amt": amt(b, q)}
 def bez_chip(q, zu):
     """Wie die Partei q zur Partei zu steht, dieselben Stufen wie bei der Stimmteilung"""
     from .sicht_ereignisse import bez_farbe
@@ -461,7 +462,7 @@ def ansprueche(b, f):
 def zeile_person(b, q, ans):
     s = b.s; ch = PO.chef(s, q["partei"]) if q.get("partei") else None; w = gesperrt_wochen(s, q); a = amt(b, q)
     gr = [q["groll_partei"].get(q["partei"], 0) if q.get("partei") else 0] + ([q["groll_person"].get(ch["name"], 0)] if ch and ch is not q else [])
-    return {"name": q["name"], "partei": q.get("partei"), "milieu": q["milieu"], "heimat": q.get("heimat"), "groll": groll_farbe(max(gr)) if q.get("partei") else None, "typ": f"§{q['typ']}§", "amt": a, "vorsitz": bool(q.get("chef")), "anspruch": ans.get(q["name"]), "bek": round(q["bek"]), "bel": round(q["bel"]),
+    return {"name": q["name"], "partei": q.get("partei"), "milieu": q["milieu"], "heimat": q.get("heimat"), "groll": groll_farbe(max(gr)) if q.get("partei") else None, "typ": f"§{q['typ']}§", "amt": a, "vorsitz": bool(q.get("chef")), "anspruch": ans.get(q["name"]), "bek": round(q["bek"]), "bel": bel_eigen(q),
             "groll_partei": groll_farbe(q["groll_partei"].get(q["partei"], 0)) if q.get("partei") else None, "groll_chef": groll_farbe(q["groll_person"].get(ch["name"], 0)) if ch and ch is not q else None, "gesperrt": w}
 @sicht("Politiker")
 def politiker(b, p):
@@ -505,7 +506,7 @@ def profil(b, p):
     ls.sort()
     k = person_kurz(b, n)
     k["aemter_liste"] = [{"amt": amt(b, {"amt": x_[0]}), "von": x_[1], "bis": x_[2], "ort": x_[3]} for x_ in st_["amt"]][::-1]; k["parteien_liste"] = [{"partei": x_[0], "von": x_[1], "bis": x_[2]} for x_ in st_["partei"]][::-1]
-    k["rabbiner"] = bool(q.get("rabbiner"))
+    k["rabbiner"] = bool(q.get("rabbiner")); k["bel_je"] = [[m, round(W._WN.beliebtheit(q, m))] for m in W.MIL]   # 69 acht Balken
     return {"person": k, "pos": {a: round(v) for a, v in q["pos"].items()} if q.get("pos") else None, "vorsitz": bool(q.get("chef")), "vgl": vergleich(b, q.get("partei")), "status": q["status"], "gesperrt": gesperrt_wochen(s, q), "lauf": [{"datum": d, "text": t} for d, t in ls][-14:], "verlauf": bel, "eigen": q.get("partei") == b.ich and bool(b.ich), "groll": groll_liste(q)}
 
 def aussicht_beitritt(b, q):

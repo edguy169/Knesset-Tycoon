@@ -40,7 +40,7 @@ def neues_spiel(startwert=0):
     from . import reset; reset.zuruecksetzen()
     s = Spielstand(datum=datetime.date(2015, 1, 5), startwert=startwert); _S_AKT[0] = s
     s.termine["knesset"] = datetime.date(2015, 3, 17)
-    s.regierung = {"kopf": "Likud", "koalition": ("Likud", "YB", "JH"), "uebergang": True}
+    s.regierung = {"kopf": "Likud", "koalition": ("Likud", "YB", "JH"), "uebergang": True}; s.wahlmodell = 2   # 1.2
     s.erledigt = {"Berufsarmee": -1}; milieus.neu(s); from . import verhaeltnisse; verhaeltnisse.neu(s); s.umfragen = []; politiker.neu(s); land.neu(s); land._bev_faktor(s); bevoelkerung.neu(s); kommunal.neu(s); rotelinien.neu(s); themen.neu(s)
     from . import profil, mobil, finanzen; profil.neu(s); mobil.politiker(s); finanzen.neu(s); s.sitze_vor_wahl = dict(finanzen.STICHTAG_2015); mobil.sichtbarkeit(s)
     from . import umfragen; umfragen.neu(s)

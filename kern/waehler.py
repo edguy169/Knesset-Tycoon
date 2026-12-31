@@ -920,8 +920,9 @@ def _rel_setzen():
     _chef_statt_start(); V = vorb(P); _partner_binden(); _partner_eichen(ziel, runden=0)
     for _ in range(40):
         if eich_schritt(ziel, lambda: anteile_land(asc=ASC_START)) <= EICH_TOLERANZ: break
-    PARTEI_ASC.clear(); PARTEI_ASC.update(_partei_asc())
+    PARTEI_ASC.clear(); PARTEI_ASC.update(_partei_asc()); ASC_NEU.clear(); ASC_NEU.update(PARTEI_ASC)
 
+ASC_NEU = {}   # Ausgangswerte zum Start im neuen Modell, für Spielstände von vor 1.2
 EICH_TOLERANZ = 0.0005   # (S) 0,05 Punkte der Stimmen
 def eich_schritt(ziel, rechne=None):
     """Ein Schritt der Eichung des Ausgangswerts je Liste auf die Stimmen von 2015. Eine Liste, die schon auf 0,05 Punkte genau liegt,

@@ -73,6 +73,7 @@ def neu(s):
             if RUHE_STARTDATEN and "ruhe" not in p: p["ruhe"] = float(p["bel"])
             p["bel"] = _MM_A.ANSEHEN_EIGNUNG[p["name"]]   # 344, Ansehen aus der Eignung (Startwerte 2015)
         p["max_bek"] = p["bek"]; p["groll_partei"] = {}; p["groll_person"] = {}; p["fraktion"] = FRAKTION_DER_PARTEI.get(p["partei"])
+        if W._WN.AN: W._WN.start_setzen(p)   # 69
         p["rueckhalt_plus"] = float(p.get("rueckhalt", p["bel"])) - float(p["bel"])   # 199 (DA), Abstand des Rückhalts in der eigenen Partei zur Beliebtheit
         # 163 (BT, von Pascal entschieden). Wer Wahlen zur Knesset ablehnt, tritt keiner Partei bei, lässt sich nicht anwerben und
         # gründet keine. Zum Start Raed Salah (Ü, nördliche Islamische Bewegung, sie boykottiert die Wahlen seit der Spaltung 1996

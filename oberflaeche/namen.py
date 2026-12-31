@@ -4,12 +4,12 @@ import hashlib, json, os, random, re
 try: from kern import anzeige as _AZ
 except ImportError: _AZ = None
 
-PARTEI = {"Zionistische Union": "HaBrit HaTzionit", "Vereinte Liste": "Jamia", "Jüdisches Heim": "HaBayit HaLeumi", "Yisrael Beiteinu": "Artzeinu",
-          "Yesh Atid": "Machar", "Likud": "Maoz", "Awoda": "HaPoalim", "Hatnua": "HaDerech", "Hadash": "Chashal", "Ra'am": "Shura", "Balad": "Watan",
-          "Ta'al": "Nida", "Kulanu": "Kol Echad", "Tkuma": "Hitchadshut", "Shas": "Keter Sfarad", "UTJ": "Brit HaTorah", "Meretz": "Oz",
-          "Otzma": "Magen Yehudi", "Yachad": "Nachalat Avot", "Zehut": "Ribonut"}
+PARTEI = {"Zionistische Union": "Zionut Meuchedet", "Vereinte Liste": "Reshima Meuchedet", "Jüdisches Heim": "Bayit Leumi", "Yisrael Beiteinu": "Yisrael Artzeinu",
+          "Yesh Atid": "Yesh Machar", "Likud": "Lichud", "Awoda": "Achdut", "Hatnua": "Hatenufa", "Hadash": "Hazit", "Ra'am": "Ra'ad", "Balad": "Bilad",
+          "Ta'al": "Taghyir", "Kulanu": "Kulam", "Tkuma": "Techiyat", "Shas": "Shamas", "UTJ": "UMJ", "Meretz": "Merchav",
+          "Otzma": "Oz Yehudi", "Yachad": "Yachdav", "Zehut": "Zchut"}
 FRAKTION = {"ZU": "Zionistische Union", "VL": "Vereinte Liste", "YA": "Yesh Atid", "JH": "Jüdisches Heim", "YB": "Yisrael Beiteinu"}
-# Feste Farben je Partei (Entscheidung vom 26. Dezember 2026). Eine gemeinsame Liste hat die Farbe ihrer stärksten Partei, Jamia ihr eigenes Grün
+# Feste Farben je Partei (Entscheidung vom 26. Dezember 2026). Eine gemeinsame Liste hat die Farbe ihrer stärksten Partei, Reshima Meuchedet ihr eigenes Grün
 FARBE = {"Likud": "#1F4FA3", "Kulanu": "#8CC4F5", "Zehut": "#D9488B", "Jüdisches Heim": "#3B82F6", "Tkuma": "#12306B", "Partei Bennett": "#6366F1", "Otzma": "#F2C200",
          "Yisrael Beiteinu": "#64809E", "Awoda": "#C62828", "Yesh Atid": "#14A3C7", "Partei Gantz": "#0B6F7A", "Meretz": "#B5C334", "Hatnua": "#8E5BB5", "Shas": "#1E1E1E",
          "UTJ": "#7A7A7A", "Yachad": "#8A6D3B", "Vereinte Liste": "#3BA55C", "Ra'am": "#1E7B6B", "Hadash": "#E05A47", "Balad": "#F08A24", "Ta'al": "#6B3F1D",

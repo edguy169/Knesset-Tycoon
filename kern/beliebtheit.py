@@ -57,11 +57,7 @@ def stoss_milieu(p, m, d):
     bm = p.setdefault("bel_m", {}); rm = p.setdefault("ruhe_m", {})
     rm[m] = max(-30.0, min(30.0, rm.get(m, 0.0) + d / 4))
     bm[m] = max(rm[m] - 40, min(rm[m] + 40, bm.get(m, 0.0) + d))
-    if W._WN.AN:   # der Schnitt übers Land läuft mit, für alles, was nur einen Wert braucht (Vorsitz, Rückhalt, Anzeige im Verlauf)
-        x = d * _land_anteil(m); p.setdefault("ruhe", float(p["bel"])); p["ruhe"] = max(20.0, min(80.0, p["ruhe"] + x / 4))
-        p["bel"] = max(1.0, min(99.0, max(p["ruhe"] - 40, min(p["ruhe"] + 40, p["bel"] + x))))
-def _land_anteil(m):
-    reg = W.M.D["regionen"].values(); return sum(R["wb"] * R["anteile"][m] for R in reg) / (sum(R["wb"] for R in reg) or 1)
+    if W._WN.AN: W._WN.schnitt_setzen(p)
 def _bk(p): return max(0.0, min(100.0, float(p.get("bek") or 0))) / 100 if W._WN.AN else 1.0
 def _bel_off_setzen(s):
     import kern.modell as _MMo
@@ -85,11 +81,12 @@ def woche(s):
         q = 0.05
         if p["bel"] < r and getattr(s, "fin", None) and p.get("partei") in s.fin:
             q = {0: 0.05, 1: 0.075, 2: 0.10}[s.fin[p["partei"]]["center"]]
-        p["bel"] += (r - p["bel"]) * (1 - (1 - q) ** 0.25)
+        if not W._WN.AN: p["bel"] += (r - p["bel"]) * (1 - (1 - q) ** 0.25)
         if p.get("stoss_recht"): p["stoss_recht"] *= (1 - q) ** 0.25   # 194, der Rest der Stöße aus Verfahren klingt mit ab
         if BEL_MILIEU_AN and p.get("bel_m"):   # 230, der Versatz je Milieu kehrt genauso zu seinem Ruhewert zurück
             rm = p.setdefault("ruhe_m", {})
             for m in p["bel_m"]: p["bel_m"][m] += (rm.get(m, 0.0) - p["bel_m"][m]) * (1 - (1 - q) ** 0.25)
+            if W._WN.AN: W._WN.schnitt_setzen(p)
     if s.datum.toordinal() % 28 >= 7: _bel_off_setzen(s); return   # die Regierungsbilanz vergleicht Monat mit Monat
     # Regierungsbilanz für den Ministerpräsidenten
     mp = next((p for p in aktive(s) if p.get("amt") == "Ministerpräsident"), None)

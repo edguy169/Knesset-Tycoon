@@ -5,10 +5,10 @@ from .sicht_knesset import minister, regierung_nr, RESSORTS
 from . import verbindung as VB
 _C = json.load(open(os.path.join(os.path.dirname(__file__), "..", "daten", "chronik_vor_2015.json"), encoding="utf-8"))
 F2E = {v: k for k, v in N.PARTEI.items()}
-C_ALT = {"Poalei HaAretz": "#C62828", "Brit HaPoalim": "#C62828", "Yachdav": "#C62828", "Achvat Poalim": "#E06666", "Poalim Meuchadim": "#A8323E", "HaDror": "#1F4FA3", "Gush HaDror": "#1F4FA3", "Maoz mit Artzeinu": "#1F4FA3", "HaMerkaz HaTzioni": "#5B8DD6", "HaEzrach": "#5B8DD6",
+C_ALT = {"Poalei HaAretz": "#C62828", "Brit HaPoalim": "#C62828", "Ichud Poalim": "#C62828", "Achvat Poalim": "#E06666", "Poalim Meuchadim": "#A8323E", "HaDror": "#1F4FA3", "Gush HaDror": "#1F4FA3", "Lichud mit Yisrael Artzeinu": "#1F4FA3", "HaMerkaz HaTzioni": "#5B8DD6", "HaEzrach": "#5B8DD6",
          "Dat VeUma": "#2A6B3F", "Chazit HaEmuna": "#2A6B3F", "Poalei HaRuach": "#4E8C61", "Agudat HaTorah": "#3D3D3D", "Chazit HaTorah": "#3D3D3D", "Hal'a": "#14A3C7", "Tnuat HaMifne": "#F08A24", "Mifne": "#F08A24", "HaKidma": "#E0A100", "Brit Aduma": "#E05A47", "Brit Aduma Chadasha": "#E05A47"}
-VORLAEUFER = {"Likud": ("HaDror", "Gush HaDror"), "Awoda": ("Poalei HaAretz", "Brit HaPoalim", "Yachdav"), "Jüdisches Heim": ("Merkaz HaRuach", "Dat VeUma"), "UTJ": ("Agudat HaTorah",), "Meretz": ("Zchuyot",), "Hadash": ("Brit Aduma", "Brit Aduma Chadasha")}
-def alt(n): return {"text": n, "farbe": N.FARBE[F2E[n]] if n in F2E else N.FARBE["Ra'am"] if n == "Shura mit Nida" else C_ALT.get(n, "#8B95A8")}
+VORLAEUFER = {"Likud": ("HaDror", "Gush HaDror"), "Awoda": ("Poalei HaAretz", "Brit HaPoalim", "Ichud Poalim"), "Jüdisches Heim": ("Merkaz HaRuach", "Dat VeUma"), "UTJ": ("Agudat HaTorah",), "Meretz": ("Zchuyot",), "Hadash": ("Brit Aduma", "Brit Aduma Chadasha")}
+def alt(n): return {"text": n, "farbe": N.FARBE[F2E[n]] if n in F2E else N.FARBE["Ra'am"] if n == "Ra'ad mit Taghyir" else C_ALT.get(n, "#8B95A8")}
 MON = {m: i + 1 for i, m in enumerate("Januar Februar März April Mai Juni Juli August September Oktober November Dezember".split())}
 def d_alt(x):
     """'14. Mai 1948' oder 'Juli 2007' -> ISO, sonst wie es ist"""

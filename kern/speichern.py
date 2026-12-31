@@ -22,12 +22,16 @@ GRENZE_BYTES = 1 << 30            # entpackt höchstens 1 GB, gegen absichtlich 
 _HIER = os.path.dirname(os.path.abspath(__file__))
 _VT = ("abgeleitet", "vtest", "block3", "rob")          # liegen in kern/vt und werden mit kurzem Namen geladen
 # nicht gesichert und beim Laden geleert, reine Zwischenspeicher mit vollständigem Schlüssel (kern/modell.py, Geometrie der Milieus)
-LEEREN = {("kern.modell", "_GEO"), ("kern.modell", "_GEO_WTS")}
+LEEREN = {("kern.modell", "_GEO"), ("kern.modell", "_GEO_WTS"), ("kern.wahlneu", "_SPEICHER")}
 # nicht gesichert und beim Laden nicht angefasst. _BC_C hält die übersetzte C-Rechnung, _IGM eine Lesefunktion, _SNAP den Startzustand
 # für neue Spiele, LISTE die historischen Ereignisse mit ihren Funktionen
 # (ändert sich nur beim Laden des Moduls), AUSLOESER und WR_STAND ebenso feste Tabellen mit Funktionen
 LASSEN = {("block3", "_BC_C"), ("vtest", "_IGM"), ("kern.reset", "_SNAP"), ("kern.ereignisse", "LISTE"), ("kern.rotelinien", "AUSLOESER"),
           ("vtest", "WR_STAND"), ("kern.spiel", "SCHRITTE")}   # SCHRITTE, Ablauf der Woche (Teil 1)
+# feste Werte des Wahlmodells und der Beliebtheit (1.2), ein alter Spielstand rechnet nach einer neuen Eichung mit den neuen
+LASSEN |= {("kern.wahlneu", x) for x in ("WERT", "SOG_ANT", "RETT_ANT", "TYP_STAERKE", "REL_F", "HAUPT_START", "TYP_START", "STUFE_BEL", "_START")}
+LASSEN.add(("kern.waehler", "ASC_NEU"))
+LASSEN |= {("kern.ansehen", x) for x in ("_G", "SICHERHEIT", "TEMPELBERG", "UN", "EINHEIT", "PARTNER", "LISTE")}
 _EIGENE = {"kern.speichern", "kern.anzeige", "kern.statistik", "kern.editor", "kern.api"}   # kein Zustand der Rechnung
 # Einfache Werte (Zahl, Text, ja/nein), die sich im Spiel ändern. Stammt ein Spielstand von einem anderen Stand des Programms, kommen nur
 # diese aus der Datei, alle übrigen einfachen Werte sind Regelwerte und bleiben die des Programms (geprüft in tests/test_speichern_zustand.py)
@@ -505,9 +509,25 @@ def laden(pfad, schalter_egal=False):
     kaputten oder fremden Datei kommt ein SpielstandFehler, das laufende Spiel bleibt dann, wie es war."""
     k, netz, puffer = _lesen(pfad)
     if k.get("schalter") != _schalter() and not schalter_egal: raise SpielstandFehler("schalter")
-    try: return _ruhende(_chefs_aus_chronik(_abstimmungsgroll(_fehlende_fraktion(_alte_frage(_einsetzen(netz, puffer, k.get("programm") == programm()))))))
+    try: return _wahlmodell(_ruhende(_chefs_aus_chronik(_abstimmungsgroll(_fehlende_fraktion(_alte_frage(_einsetzen(netz, puffer, k.get("programm") == programm())))))))
     except SpielstandFehler: raise
     except Exception as e: raise SpielstandFehler("kaputt", f"{type(e).__name__} {e}") from e
+
+def _wahlmodell(p):
+    """1.2 Ein Spielstand mit dem alten Wahlmodell bekommt die Ausgangswerte des neuen, so weit abgeklungen, wie sie es heute wären. Was eine
+    neue Partei an Neuheitsbonus mitbringt, bleibt. Die Beliebtheit je Milieu setzt wahlneu.start_setzen beim ersten Lesen."""
+    from . import waehler as W
+    s = p.s
+    if getattr(s, "wahlmodell", 1) >= 2 or not W._WN.AN: return p
+    import datetime
+    f = 0.5 ** (max(0, (s.datum - datetime.date(2015, 3, 17)).days) / 365.0 / W.ASC_HALB_JAHRE)
+    for q, x in W.ASC_NEU.items():
+        if q in W.PARTEI_ASC and q not in W.AUS_PARTEIEN: W.PARTEI_ASC[q] = x * f + (W.NEU_REST.get(q, 0.0) if q not in W.NEU_START else 0.0)
+    for m in ("Drusen", "Säkulare Peripherie"):
+        if (m, "Shas") in W.PAARE: W.fl_setzen(m, "Shas", W.fl_werte(m, "Shas") * 0.0)
+    s.wahlmodell = 2; W.chefs_setzen(s)
+    W.setze_listen({L: list(ps) for L, ps in (getattr(s, "listen", None) or W._START_LISTEN).items()})
+    return p
 
 def _ruhende(p):
     """221 In älteren Spielständen klang der Abzug aufgegangener Parteien ab, sie bekamen mit der Zeit wieder Stimmen. 231 eine Fraktion, deren

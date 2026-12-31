@@ -49,7 +49,7 @@ STUFE_BEL = {2: 70.0, 1: 60.0, 0: 50.0, -1: 40.0, -2: 30.0}
 def _start_lesen():
     if not _START:
         d = json.load(open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "daten", "politiker_2015.json"), encoding="utf-8"))
-        for p in (d if isinstance(d, list) else next(iter(d.values()))): _START[p["name"]] = p.get("bel_milieu") or {}
+        for p in (d if isinstance(d, list) else next(iter(d.values()))): _START[p["name"]] = p.get("bel_milieu") or {}; _START.setdefault("\0bel", {})[p["name"]] = float(_W()._mm.ANSEHEN_EIGNUNG.get(p["name"], p["bel"]))
     return _START
 def startwert(milieu, m, pos, name=None):
     """69 (Formel von Pascal, Zahlen angenommen am 31. Dezember 2026). Eigenes Milieu 70, sonst nach dem Verhältnis, danach die Lage in
@@ -72,12 +72,34 @@ def beliebtheit(p, m):
     b = (p.get("bel_start") or {}).get(m)
     if b is None: b = startwert(p.get("milieu"), m, p.get("pos"), p.get("name"))
     return max(1.0, min(99.0, b + (p.get("bel_m") or {}).get(m, 0.0)))
+def gewicht_land():
+    W = _W(); reg = W.M.D["regionen"].values(); t = sum(R["wb"] for R in reg) or 1
+    return {m: sum(R["wb"] * R["anteile"][m] for R in reg) / t for m in W.MIL}
+def schnitt_setzen(p):
+    """Es gibt keinen eigenen Landeswert mehr. bel und ruhe sind der Schnitt der acht Milieus nach ihrer Größe, für alles, was nur einen
+    Wert braucht (Vorsitz, Rückhalt, Verlauf)."""
+    if not p.get("bel_start"): return
+    g = gewicht_land(); rm = p.get("ruhe_m") or {}
+    p["bel"] = sum(g[m] * beliebtheit(p, m) for m in g)
+    p["ruhe"] = sum(g[m] * max(1.0, min(99.0, p["bel_start"][m] + rm.get(m, 0.0))) for m in g)
+def start_setzen(p):
+    """Startwerte je Milieu, einmal je Politiker. Was der alte Landeswert (Spielstand vor 1.2, Editor) von den Startdaten abweicht, geht
+    als Versatz in alle Milieus."""
+    W = _W(); d = _start_lesen()
+    p["bel_start"] = {m: startwert(p.get("milieu"), m, p.get("pos"), p.get("name")) for m in W.MIL}
+    alt = d.get("\0bel", {}).get(p.get("name"))
+    if alt is not None:
+        x = max(-30.0, min(30.0, float(p["bel"]) - alt))
+        if abs(x) > 0.5:
+            bm = p.setdefault("bel_m", {}); rm = p.setdefault("ruhe_m", {})
+            for m in W.MIL: bm[m] = bm.get(m, 0.0) + x; rm[m] = max(-30.0, min(30.0, rm.get(m, 0.0) + x / 2))
+    schnitt_setzen(p)
 def leute_setzen(s):
     W = _W(); LEUTE.clear()
     for p in s.politiker:
         if p.get("status") != "aktiv" or p.get("partei") not in W.PARTEIEN: continue
         if len(p.get("bel_start") or {}) != len(W.MIL):
-            p["bel_start"] = {m: startwert(p.get("milieu"), m, p.get("pos"), p.get("name")) for m in W.MIL}
+            start_setzen(p)
         LEUTE.setdefault(p["partei"], []).append((p["name"], float(p["bek"]), p.get("milieu"), {m: beliebtheit(p, m) for m in W.MIL}, bool(p.get("chef"))))
 def _leute(p):
     """Köpfe der Partei. Vor dem ersten Spiel und bei einer gedachten Partei nur der Chef mit seinen vier Werten."""
@@ -129,7 +151,7 @@ def vertretung(m, p):
     """Wie gut die Köpfe der Partei aus diesem Milieu es vertreten, 1 ist Bekanntheit 25 und Beliebtheit 70, höchstens 2."""
     return min(2.0, abnehmend([q[1] / 25.0 * max(0.0, (q[3].get(m, 0.0) - 30.0) / 40.0) for q in _leute(p) if q[2] == m]))
 
-_PHI = np.vectorize(lambda z: 0.5 * (1.0 + math.erf(z / 1.4142135623730951)), otypes=[float])
+def _PHI(z): return np.array([0.5 * (1.0 + math.erf(x / 1.4142135623730951)) for x in np.ravel(z)]).reshape(np.shape(z))
 def _mitte(D, m, a, fl, x, lage):
     lo, hi = D["spannen"][m][x][:2]
     t0, t1 = fl.get("teil", {}).get(x, (0.0, 1.0)); lo, hi = lo + (hi - lo) * t0, lo + (hi - lo) * t1

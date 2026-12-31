@@ -2,110 +2,110 @@
  "hinweis": "Anzeigenamen (Bau Teil 2, kern/anzeige.py). Echte Namen bleiben in der Rechnung, angezeigt werden nur die erfundenen. Quellen: Konzept, Fiktive Namen, Namen und Frauenanteil, Parteinamen und Listennamen, Doc-Änderungen 416 und 419, uebergabe/bildschirme/generator.",
  "parteien": {
   "Likud": {
-   "name": "Maoz",
-   "de": "Bollwerk",
-   "en": "Stronghold"
+   "name": "Lichud",
+   "de": "Zusammenschluss",
+   "en": "Union"
   },
   "Awoda": {
-   "name": "HaPoalim",
-   "de": "Die Arbeiter",
-   "en": "The Workers"
+   "name": "Achdut",
+   "de": "Einheit",
+   "en": "Unity"
   },
   "Hatnua": {
-   "name": "HaDerech",
-   "de": "Der Weg",
-   "en": "The Way"
+   "name": "Hatenufa",
+   "de": "Der Schwung",
+   "en": "The Momentum"
   },
   "Hadash": {
-   "name": "Chashal",
-   "de": "Front des Friedens",
-   "en": "Front for Peace"
+   "name": "Hazit",
+   "de": "Front",
+   "en": "Front"
   },
   "Ra'am": {
-   "name": "Shura",
-   "de": "Beratung",
-   "en": "Council"
+   "name": "Ra'ad",
+   "de": "Donner",
+   "en": "Thunder"
   },
   "Balad": {
-   "name": "Watan",
+   "name": "Bilad",
    "de": "Heimat",
    "en": "Homeland"
   },
   "Ta'al": {
-   "name": "Nida",
-   "de": "Ruf",
-   "en": "Call"
+   "name": "Taghyir",
+   "de": "Wandel",
+   "en": "Change"
   },
   "Yesh Atid": {
-   "name": "Machar",
-   "de": "Morgen",
-   "en": "Tomorrow"
+   "name": "Yesh Machar",
+   "de": "Es gibt ein Morgen",
+   "en": "There Is a Tomorrow"
   },
   "Kulanu": {
-   "name": "Kol Echad",
-   "de": "Jeder Einzelne",
-   "en": "Every One"
+   "name": "Kulam",
+   "de": "Alle",
+   "en": "Everyone"
   },
   "Jüdisches Heim": {
-   "name": "HaBayit HaLeumi",
-   "de": "Das nationale Haus",
-   "en": "The National Home"
+   "name": "Bayit Leumi",
+   "de": "Nationales Haus",
+   "en": "National Home"
   },
   "Tkuma": {
-   "name": "Hitchadshut",
-   "de": "Erneuerung",
-   "en": "Renewal"
+   "name": "Techiyat",
+   "de": "Wiederbelebung",
+   "en": "Revival"
   },
   "Shas": {
-   "name": "Keter Sfarad",
-   "de": "Krone Sefarads",
-   "en": "Crown of Sepharad"
+   "name": "Shamas",
+   "de": "Hüter der Tradition Sefarads",
+   "en": "Guardians of the Sephardic Tradition"
   },
   "UTJ": {
-   "name": "Brit HaTorah",
-   "de": "Bund der Tora",
-   "en": "Covenant of the Torah"
+   "name": "UMJ",
+   "de": "Vereinigtes Judentum der Überlieferung",
+   "en": "United Mesora Judaism"
   },
   "Yisrael Beiteinu": {
-   "name": "Artzeinu",
-   "de": "Unser Land",
-   "en": "Our Land"
+   "name": "Yisrael Artzeinu",
+   "de": "Israel, unser Land",
+   "en": "Israel Our Land"
   },
   "Meretz": {
-   "name": "Oz",
-   "de": "Stärke",
-   "en": "Strength"
+   "name": "Merchav",
+   "de": "Weite",
+   "en": "Open Space"
   },
   "Otzma": {
-   "name": "Magen Yehudi",
-   "de": "Jüdischer Schild",
-   "en": "Jewish Shield"
+   "name": "Oz Yehudi",
+   "de": "Jüdische Stärke",
+   "en": "Jewish Strength"
   },
   "Yachad": {
-   "name": "Nachalat Avot",
-   "de": "Erbe der Väter",
-   "en": "Heritage of the Fathers"
+   "name": "Yachdav",
+   "de": "Zusammen",
+   "en": "Together"
   },
   "Zehut": {
-   "name": "Ribonut",
-   "de": "Souveränität",
-   "en": "Sovereignty"
+   "name": "Zchut",
+   "de": "Recht",
+   "en": "Right"
   }
  },
  "listen": {
   "Zionistische Union": {
-   "name": "HaBrit HaTzionit",
-   "de": "Der zionistische Bund",
-   "en": "The Zionist Alliance",
+   "name": "Zionut Meuchedet",
+   "de": "Vereinigter Zionismus",
+   "en": "United Zionism",
    "parteien": [
     "Awoda",
     "Hatnua"
    ]
   },
   "Vereinte Liste": {
-   "name": "Jamia",
-   "de": "Die Gemeinsame",
-   "en": "The Joint One",
+   "name": "Reshima Meuchedet",
+   "de": "Vereinigte Liste",
+   "en": "United List",
    "parteien": [
     "Hadash",
     "Ra'am",
@@ -919,8 +919,8 @@
    ],
    "Personen": [
     [
-     "Achdut",
-     "Einheit"
+     "Tikun Am",
+     "Wiederherstellung des Volkes"
     ],
     [
      "Ahavat Yisrael",
@@ -1430,7 +1430,7 @@
     "Bund der Peripherie"
    ],
    [
-    "Yachdav",
+    "Ichud Poalim",
     "Gemeinsam"
    ]
   ],
@@ -1530,15 +1530,15 @@
   ]
  },
  "vergeben": [
+  "Achdut",
   "Achvat Poalim",
   "Admat HaUma",
   "Agudat HaTorah",
-  "Artzeinu",
+  "Bayit Leumi",
+  "Bilad",
   "Brit Aduma",
   "Brit Aduma Chadasha",
   "Brit HaPoalim",
-  "Brit HaTorah",
-  "Chashal",
   "Chazit HaEmuna",
   "Chazit HaTorah",
   "Dat VeUma",
@@ -1547,8 +1547,6 @@
   "Edat Teiman",
   "Ezrachim Atzmaim",
   "Gush HaDror",
-  "HaBayit HaLeumi",
-  "HaDerech",
   "HaDror",
   "HaEgrof",
   "HaEzrach",
@@ -1557,55 +1555,59 @@
   "HaMerkaz HaAtzmai",
   "HaMerkaz HaChadash",
   "HaMerkaz HaTzioni",
-  "HaPoalim",
   "HaVatikim",
   "HaZricha",
   "Hal'a",
-  "Hitchadshut",
+  "Hatenufa",
+  "Hazit",
+  "Ichud Poalim",
   "Karama",
   "Keren HaTorah",
   "Kesher",
-  "Keter Sfarad",
   "Kidma VeShalom",
-  "Kol Echad",
   "Kol HaOvdim",
   "Kol HaRechov",
+  "Kulam",
   "Lev HaUma",
+  "Lichud",
   "Lochamim",
-  "Machar",
-  "Magen Yehudi",
-  "Maoz",
   "Matara",
+  "Merchav",
   "Merkaz HaRuach",
   "Mifne",
   "Moreshet HaTorah",
   "Moreshet Sfarad",
-  "Nachalat Avot",
   "Nashim Tzioniot",
-  "Nida",
   "Olei HaAretz",
-  "Oz",
+  "Oz Yehudi",
   "Parashat Drachim",
   "Poalei HaAretz",
   "Poalei HaRuach",
   "Poalei HaTorah",
   "Poalim Meuchadim",
+  "Ra'ad",
+  "Ra'ad mit Taghyir",
+  "Reshima Meuchedet",
   "Reshimat HaBonim",
   "Reshimat HaUma",
   "Reshimat Yachid",
-  "Ribonut",
   "Shalom BeBitachon",
   "Shalom LeKulam",
-  "Shura",
-  "Shura mit Nida",
+  "Shamas",
   "Shvil HaZahav",
+  "Taghyir",
+  "Techiyat",
   "Tikvat Shalom",
   "Tnuat HaMifne",
   "Tushiya",
   "Tzav HaSha'a",
-  "Watan",
+  "UMJ",
   "Yachdav",
+  "Yesh Machar",
+  "Yisrael Artzeinu",
+  "Zchut",
   "Zchuyot",
+  "Zionut Meuchedet",
   "arabische Listen"
  ],
  "pruefliste": [
