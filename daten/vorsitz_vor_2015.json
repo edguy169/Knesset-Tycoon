@@ -1,0 +1,267 @@
+{
+ "hinweis": "Vorsitzende der Parteien vor dem Spielbeginn (32). seit gilt für den Chef beim Start, @ steht vor Politikern aus dem Spiel.",
+ "parteien": {
+  "Likud": {
+   "seit": "2005-12",
+   "vorher": [
+    [
+     "Mendel Barkai",
+     "1973",
+     "1983-10"
+    ],
+    [
+     "Yechezkel Shachar",
+     "1983-10",
+     "1993"
+    ],
+    [
+     "Boaz Nachmani",
+     "1993",
+     "1999"
+    ],
+    [
+     "Amnon Shoresh",
+     "1999",
+     "2005"
+    ]
+   ]
+  },
+  "Awoda": {
+   "seit": "2013-11",
+   "vorher": [
+    [
+     "Leib Eshed",
+     "1968",
+     "1969-02"
+    ],
+    [
+     "Gila Magen",
+     "1969-03",
+     "1974"
+    ],
+    [
+     "Yehoshua Ravid",
+     "1974",
+     "1977"
+    ],
+    [
+     "Shmuel Perlman",
+     "1977",
+     "1992"
+    ],
+    [
+     "Yehoshua Ravid",
+     "1992",
+     "1995-11"
+    ],
+    [
+     "Shmuel Perlman",
+     "1995-11",
+     "1997"
+    ],
+    [
+     "@Ehud Barak",
+     "1997",
+     "2001"
+    ],
+    [
+     "Baruch Elhanan",
+     "2001",
+     "2002"
+    ],
+    [
+     "Asaf Marom",
+     "2002",
+     "2003"
+    ],
+    [
+     "Shmuel Perlman",
+     "2003",
+     "2005"
+    ],
+    [
+     "@Amir Peretz",
+     "2005",
+     "2007"
+    ],
+    [
+     "@Ehud Barak",
+     "2007",
+     "2011"
+    ],
+    [
+     "@Shelly Yachimovich",
+     "2011",
+     "2013-11"
+    ]
+   ]
+  },
+  "Jüdisches Heim": {
+   "seit": "2012-11",
+   "vorher": [
+    [
+     "Dov Halpern",
+     "2008",
+     "2012-11"
+    ]
+   ]
+  },
+  "Shas": {
+   "seit": "2013",
+   "vorher": [
+    [
+     "Yair Pinchas",
+     "1984",
+     "1990"
+    ],
+    [
+     "@Aryeh Deri",
+     "1990",
+     "1999"
+    ],
+    [
+     "@Eli Yishai",
+     "1999",
+     "2013"
+    ]
+   ]
+  },
+  "UTJ": {
+   "seit": "2003",
+   "vorher": [
+    [
+     "Asher Shapiro",
+     "1992",
+     "1999"
+    ],
+    [
+     "Moshe Porat",
+     "1999",
+     "2003"
+    ]
+   ]
+  },
+  "Meretz": {
+   "seit": "2012",
+   "vorher": [
+    [
+     "Shoshana Amir",
+     "1992",
+     "1996"
+    ],
+    [
+     "Yoel Sarid",
+     "1996",
+     "2003"
+    ],
+    [
+     "Yaron Beilis",
+     "2004",
+     "2008"
+    ],
+    [
+     "Chagai Omer",
+     "2008",
+     "2012"
+    ]
+   ]
+  },
+  "Yisrael Beiteinu": {
+   "seit": "1999",
+   "vorher": []
+  },
+  "Hadash": {
+   "seit": "2014-12",
+   "vorher": [
+    [
+     "Tamim Zayyad",
+     "1977",
+     "1990"
+    ],
+    [
+     "Tarek Tuma",
+     "1990",
+     "2003"
+    ],
+    [
+     "Munir Bishr",
+     "2003",
+     "2014-12"
+    ]
+   ]
+  },
+  "Ra'am": {
+   "seit": "2014",
+   "vorher": [
+    [
+     "Abed Darawi",
+     "1996",
+     "2003"
+    ],
+    [
+     "Ismail Sarwan",
+     "2003",
+     "2014"
+    ]
+   ]
+  },
+  "Balad": {
+   "seit": "2007",
+   "vorher": [
+    [
+     "Adel Bishr",
+     "1995",
+     "2007"
+    ]
+   ]
+  },
+  "Ta'al": {
+   "seit": "1996",
+   "vorher": []
+  },
+  "Hatnua": {
+   "seit": "2012",
+   "vorher": []
+  },
+  "Kulanu": {
+   "seit": "2014-11",
+   "vorher": []
+  },
+  "Yesh Atid": {
+   "seit": "2012",
+   "vorher": []
+  },
+  "Tkuma": {
+   "seit": "2012",
+   "vorher": [
+    [
+     "Chanan Porter",
+     "1998",
+     "1999"
+    ],
+    [
+     "Zeev Hendler",
+     "1999",
+     "2008"
+    ],
+    [
+     "Yitzchak Katzir",
+     "2008",
+     "2012"
+    ]
+   ]
+  },
+  "Yachad": {
+   "seit": "2014-12",
+   "vorher": []
+  },
+  "Otzma": {
+   "seit": "2012",
+   "vorher": []
+  },
+  "Zehut": {
+   "seit": "2014-12",
+   "vorher": []
+  }
+ }
+}

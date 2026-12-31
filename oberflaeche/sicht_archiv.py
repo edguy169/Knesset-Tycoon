@@ -7,6 +7,7 @@ _C = json.load(open(os.path.join(os.path.dirname(__file__), "..", "daten", "chro
 F2E = {v: k for k, v in N.PARTEI.items()}
 C_ALT = {"Poalei HaAretz": "#C62828", "Brit HaPoalim": "#C62828", "Yachdav": "#C62828", "Achvat Poalim": "#E06666", "Poalim Meuchadim": "#A8323E", "HaDror": "#1F4FA3", "Gush HaDror": "#1F4FA3", "Maoz mit Artzeinu": "#1F4FA3", "HaMerkaz HaTzioni": "#5B8DD6", "HaEzrach": "#5B8DD6",
          "Dat VeUma": "#2A6B3F", "Chazit HaEmuna": "#2A6B3F", "Poalei HaRuach": "#4E8C61", "Agudat HaTorah": "#3D3D3D", "Chazit HaTorah": "#3D3D3D", "Hal'a": "#14A3C7", "Tnuat HaMifne": "#F08A24", "Mifne": "#F08A24", "HaKidma": "#E0A100", "Brit Aduma": "#E05A47", "Brit Aduma Chadasha": "#E05A47"}
+VORLAEUFER = {"Likud": ("HaDror", "Gush HaDror"), "Awoda": ("Poalei HaAretz", "Brit HaPoalim", "Yachdav"), "Jüdisches Heim": ("Merkaz HaRuach", "Dat VeUma"), "UTJ": ("Agudat HaTorah",), "Meretz": ("Zchuyot",), "Hadash": ("Brit Aduma", "Brit Aduma Chadasha")}
 def alt(n): return {"text": n, "farbe": N.FARBE[F2E[n]] if n in F2E else N.FARBE["Ra'am"] if n == "Shura mit Nida" else C_ALT.get(n, "#8B95A8")}
 MON = {m: i + 1 for i, m in enumerate("Januar Februar März April Mai Juni Juli August September Oktober November Dezember".split())}
 def d_alt(x):
@@ -23,11 +24,18 @@ def archiv(b, p):
     pat = re.compile(r"(?<![\w'])" + re.escape(par) + r"(?!\w)")
     for e in s.chronik:
         if pat.search(e[1]) and any(w in e[1] for w in ("wird Chef", "Knessetwahl", "Fusion", "Anschluss", "schließt", "gründet", "Gründung", "löst sich", "spaltet", "nimmt", "wird Klientel", "wird Programm", "wird Personen", "wird Protest", "aus der Regierung", "führt einen Flügel")):
-            if e[1].startswith("Knessetwahl"):
-                L = next((L for L, ps in b.listen.items() if par in ps), par); m = re.search(re.escape(L) + r" (\d+)", e[1])
-                z.append([e[0], f"§{{n}} Sitze bei der Knessetwahl|n={m[1]}§" if m else "§ohne Sitz bei der Knessetwahl§"])
-            else: z.append([e[0], N.meldung(e, b.spr)])
-    ch = PO.chef(s, par); return {"partei": par, "wahl": list(dict.fromkeys(parteien_aktiv(s) + sorted(BU.RUHEND))), "zeilen": z[::-1], "chef": ch and ch["name"], "seit": iso((getattr(s, "partei_seit", None) or {}).get(par))}
+            if not e[1].startswith("Knessetwahl"): z.append([e[0], N.meldung(e, b.spr)])   # 60 die Sitze stehen in einer eigenen Tabelle
+    from .ansichten import vorsitz_mit_frueher
+    vl = [list(x) for x in (getattr(s, "chefs_log", None) or {}).get(par, [])]; ruht = par in BU.RUHEND
+    # 60 Sitze je Knesset, vor 2015 aus der Chronik, danach aus den gemerkten Wahlen
+    kn = [[x["knesset"], d_alt(x["datum"]), k, n if n != f else None] for x in _C["wahlen"] for n, k in x["sitze"] if f and {f, *VORLAEUFER.get(par, ())} & set(n.split(" mit "))]
+    for i, w in enumerate(regionswahl(b)):
+        L = next((L for L, ps in w["listen"].items() if par in ps), par)
+        if L in w["sitze"]: ge = w["listen"].get(L, [par]); kn.append([20 + i, w["datum"], round(w["sitze"][L]), {"p": [q for q in ge if q != par]} if len(ge) > 1 else None])
+    ende = next((e for e in reversed(s.chronik) if any(e[1].startswith(par + w) for w in (" fusioniert mit", " schließt sich", " löst sich auf"))), None) if ruht else None
+    if ende: kn = [x for x in kn if x[1] <= iso(ende[0])]
+    extra = {"knessets": kn[::-1], "vorsitzende": vorsitz_mit_frueher(par, vl), "ruht": ruht, "ende": [iso(ende[0]), N.meldung(ende, b.spr)] if ende else None, "gegruendet": z[0][0] if z else None}
+    ch = PO.chef(s, par); return {**extra, "partei": par, "wahl": list(dict.fromkeys(parteien_aktiv(s) + sorted(BU.RUHEND))), "zeilen": z[::-1], "chef": ch and ch["name"], "seit": iso((getattr(s, "partei_seit", None) or {}).get(par))}
 
 def regierungen(b):
     s = b.s; neu = []; rs = [(d, k, x) for d, k, x in (getattr(s, "chroniken", None) or {}).get("Regierungen", [])]; ms = (b.partie.optionen or {}).get("mitschrift") or {}

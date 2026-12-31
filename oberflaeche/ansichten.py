@@ -384,8 +384,20 @@ def fremde_partei(b, q):
     ge = [{"gesetz": g, "art": BT.art(g), "optionen": BT.optionen(g, b.spr), "haltung": BT.wunschstufe(q, g), "stand": BT.stand(b.s, g, b.spr)} for g in A.prioritaeten(q)[:6]] if q in A.POS else []
     bz = [(x, *bez_chip(q, x)) for x in parteien_aktiv(b.s) if x != q]; bz = sorted((x for x in bz if x[2]), key=lambda x: -x[1])
     return {"gesetze": ge, "beziehungen": [[x, k] for x, _, k in bz], "zu_uns": bez_chip(q, b.ich)[1] if b.ich and b.ich != q else None}
+_VOR = {}
+def vorsitz_mit_frueher(par, vl):
+    """32 Vorsitzende seit Spielbeginn und davor, neueste zuerst"""
+    import json, os
+    if not _VOR: _VOR.update(json.load(open(os.path.join(os.path.dirname(__file__), "..", "daten", "vorsitz_vor_2015.json"), encoding="utf-8"))["parteien"])
+    from .sicht_archiv import chefs
+    x = _VOR.get(par) or {}; echt = bool(vl) and vl[0][0] == chefs().get(par); r = [{"name": n, "von": v, "bis": bis} for n, v, bis in vl]
+    if r and echt and r[0]["von"] is None: r[0]["von"] = x.get("seit")
+    fr = [{"name": n.lstrip("@"), "echt": n.startswith("@"), "frueher": True, "bild": None if n.startswith("@") else N.aussehen_aus(n, {"jahrgang": 1945, "frau": n.split()[0] in N.FRAU or n.split()[0] in ("Gila", "Shoshana")}), "von": v, "bis": bis} for n, v, bis in x.get("vorher", [])]
+    if vl and not echt and fr is not None and vl[0][1] is None and x: r[0]["von"] = "2014-12"
+    return (fr + r)[::-1]
 @sicht("Parteizentrale", "ParteizentraleRat")
 def parteizentrale(b, p):
+    if p.get("partei") in BU.RUHEND: return {"umleiten": "Archiv", "param": {"partei": p["partei"]}}   # 60 aufgelöste Parteien haben ihre Seite im Archiv
     if p.get("partei") and p["partei"] not in parteien_aktiv(b.s):   # gemeinsame Liste oder Fraktion, dann ihre größte Partei, sonst die Übersicht
         L = p["partei"]; ps = [x for x in (b.listen.get(L) or V.MITGLIEDER.get(L) or [V.HAUPT.get(L)]) if x in parteien_aktiv(b.s)]
         return {"umleiten": "Parteizentrale", "param": {**p, "partei": max(ps, key=lambda x: FI.partei_sitze(b.s).get(x, 0))}} if ps else {"umleiten": "Parteien"}
@@ -417,7 +429,7 @@ def parteizentrale(b, p):
     if par == b.ich and len(V.MITGLIEDER.get(f, [])) > 1:
         from kern import listenereignis as LE_
         aus["bruch"] = LE_.trennung_folgen(s, par, list(V.MITGLIEDER[f]))
-    aus["vorsitzende"] = [{"name": n, "von": v, "bis": bis} for n, v, bis in reversed(vl)]
+    aus["vorsitzende"] = vorsitz_mit_frueher(par, vl)
     if par == b.ich:
         from kern import parteien as PA_
         zm = A.ZIEL.get(par) or []; mc = ch["milieu"] if ch and A.TYP.get(par) == "Personen" and ch["milieu"] in zm else None
