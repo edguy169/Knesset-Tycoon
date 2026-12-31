@@ -350,6 +350,7 @@ def _fusion_profil(s, fr, par):
     typ = par.get("typ") or da["typ"]; ziele = list(par.get("ziele") or da["gewaehlt"]); pos = {}
     if typ != da["typ"] and typ not in TYPEN: return "typ_ungueltig", None, None, None
     if any(m not in da["ziele"] and m != da["chef_milieu"] for m in ziele) or len(set(ziele)) != len(ziele): return "ziele_ungueltig", None, None, None
+    if par.get("haupt") and par["haupt"] not in ziele: return "haupt_ungueltig", None, None, None
     if typ != da["typ"] or set(ziele) != set(da["gewaehlt"]):
         if not 1 <= len(ziele) <= TYPEN.get(typ, 4): return "ziele_anzahl", None, None, None
         g = ziele_grund("Personen", ziele, None, da["chef_milieu"]) if typ == "Personen" else bruecke(ziele, lambda a, b: A.REL[a].get(b, 0)) if typ == "Brücke" else None
@@ -381,6 +382,7 @@ def _fusion_folge(s, fr, a, par):
     if typ:
         if typ != A.TYP.get(p): A.TYP[p] = typ; (MM.KLIENTEL.add if typ == "Klientel" else MM.KLIENTEL.discard)(p)
         MM.ZIELMILIEUS[p] = list(ziele); A.D["ZIEL"][p] = list(ziele)
+        if par.get("haupt"): MM.HAUPTZIEL[p] = par["haupt"]
         for x, y in pos.items():
             if round(A.POS[p][x]) != round(y): W.M.D["positionen"][p][x] = y; A.POS[p][x] = y
         if getattr(s, "listen", None): W.setze_listen(s.listen)

@@ -54,6 +54,7 @@ def pruefen(felder, vergeben=()):
     z = ziele_vorschlag(f)
     if any(m not in W.MIL for m in z) or len(set(z)) != len(z): return "ziele_ungueltig"
     if not 1 <= len(z) <= TYPEN[f["typ"]]: return "ziele_anzahl"
+    if f.get("haupt") and f["haupt"] not in z: return "haupt_ungueltig"
     if f["typ"] == "Personen":
         from ..parteien import ziele_grund; return ziele_grund("Personen", z, None, ch.get("milieu"))
     if f["typ"] == "Brücke":
@@ -79,6 +80,7 @@ def gruenden(s, felder):
     if ch.get("aussehen"): p["aussehen"] = dict(ch["aussehen"])
     # keine Bindung, der Neuheitsbonus gilt wie bei jeder neuen Partei mit bekannter Spitze (Doc Neue und ähnliche Parteien)
     W.neue_partei(name, pos, ziel, asc=W.neuheitsbonus(p["bek"], p["bel"]), klientel=typ == "Klientel")
+    if f.get("haupt") in ziel and typ != "Personen": MM.HAUPTZIEL[name] = f["haupt"]
     MM.KANDIDATEN[name] = (p["name"], p["bek"], p["bel"], p["milieu"])
     kurz = {"pragmatisch": "prag", "prinzipientreu": "prinz", "kompromisslos": "kompr"}[p["anteil"]]
     mix = {m: (1.0 / len(ziel) if m in ziel else 0.0) for m in A.MIL}

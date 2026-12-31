@@ -31,7 +31,6 @@ SOG_ANT = {"prag": 1.0, "prinz": 0.5, "kompr": 0.25}
 RETT_ANT = {"prag": 0.25, "prinz": 0.5, "kompr": 1.0}
 TYP_STAERKE = {"Klientel": 1.5, "Programm": 1.0, "Protest": 0.75, "Brücke": 0.75, "Personen": 0.5}   # wie stark Zielmilieus zählen
 REL_F = {2: 1.2, 1: 1.1, 0: 1.0, -1: 0.5, -2: 0.2}
-HAUPT_START = {"Likud": "Traditionelle", "Awoda": "Säkulares Zentrum", "Jüdisches Heim": "Nationalreligiöse", "Shas": "Ultraorthodoxe", "Yachad": "Ultraorthodoxe"}
 TYP_START = {"Likud": "Programm", "Awoda": "Programm", "Hatnua": "Personen", "Hadash": "Programm", "Ra'am": "Klientel", "Balad": "Programm", "Ta'al": "Personen",
              "Yesh Atid": "Personen", "Kulanu": "Personen", "Jüdisches Heim": "Programm", "Tkuma": "Programm", "Shas": "Klientel", "Yisrael Beiteinu": "Personen",
              "UTJ": "Klientel", "Meretz": "Programm", "Otzma": "Programm", "Zehut": "Personen", "Yachad": "Klientel"}
@@ -126,8 +125,18 @@ def hauptmilieu(p):
     if typ(p) == "Personen":
         c = next((q for q in _leute(p) if q[4]), None)
         if c and c[2] in W.MIL: return c[2]
-    h = HAUPT_START.get(p)
-    return h if h in z else (z[0] if z else None)
+    h = W._mm.HAUPTZIEL.get(p)
+    if h in z: return h
+    if not z: return None
+    h = z[0] if len(z) == 1 else haupt_vorschlag(p, z, neu=h is None); W._mm.HAUPTZIEL[p] = h; return h
+def haupt_vorschlag(p, z, neu=True):
+    """Regel für Parteien des Computers (Pascal, 31. Dezember 2026). Eine neue Partei nimmt das Milieu ihres Gründers, wenn es zu den Zielmilieus
+    gehört, sonst das Zielmilieu, aus dem die meisten ihrer Wähler kommen. Fällt das Hauptmilieu später weg, gelten zuerst die Wähler."""
+    from .finanzen import _S
+    s = _S[0] if _S else None
+    d = (getattr(s, "wahl_milieu_partei", None) or {}).get(p) or {}; viele = max(z, key=lambda m: d.get(m, 0.0)) if any(d.get(m, 0.0) > 0 for m in z) else None
+    c = next((q for q in getattr(s, "politiker", None) or () if q.get("partei") == p and q.get("chef")), None); ch = c["milieu"] if c and c["milieu"] in z else None
+    return (ch or viele or z[0]) if neu else (viele or ch or z[0])
 def _rel_stufe(r):
     lo = max(-2, min(2, math.floor(r))); hi = min(2, lo + 1)
     return REL_F[lo] + (REL_F[hi] - REL_F[lo]) * max(0.0, min(1.0, r - lo))

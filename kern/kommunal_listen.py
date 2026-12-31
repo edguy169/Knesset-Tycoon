@@ -59,6 +59,9 @@ class Ort:
             B.LAGER.clear(); B.LAGER.update({(p, q): B.pol_gleich(p, q) for p in B.P for q in B.P})
             for n_ in ("ALT_KEY", "ALT_FORM", "EINHEIT_LISTEN", "CHANCE_REG", "BEWEG_P", "GRUND", "ZUGESTAENDNIS", "PLATZ_EXTRA", "POKER_GROLL"): getattr(B, n_).clear()
             B.ALT_LISTEN[:] = [list(L) for L, _ in alt]; B.ALT_FORM.update({"+".join(sorted(L)): f for L, f in alt})
+            B.BUND.clear()   # 98 (Pascal) jeder Rat hat seine eigenen Fraktionen, mit denen der Knesset hat das nichts zu tun
+            for f_ in (getattr(s, "kommunal_listen", None) or {}).get(r) or []:
+                for x_ in f_: B.BUND[x_] = {y_ for y_ in f_ if y_ != x_}
             B.MENSCH[0] = self.m; self.g = B.verhandlung(saat); self.warte = None
         self.weiter(None)
     def weiter(self, x):

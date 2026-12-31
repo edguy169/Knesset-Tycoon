@@ -234,6 +234,20 @@ def test_bildung_ueber_wochen():
     assert isinstance(getattr(p.s, "bildung", {}), dict)
     if p.s.regierung.get("geschaeftsfuehrend") or not p.s.regierung.get("koalition"): assert (p.s.termine["knesset"] - tag).days >= 200
 
+def test_hauptmilieu():
+    """Hauptmilieu nach der Tabelle, beim Spieler wählbar, bei neuen Computerparteien das Milieu des Gründers, fällt es weg, das mit den meisten Wählern."""
+    from kern import wahlneu as WN, modell as MM
+    with stand() as (p, s):
+        assert WN.hauptmilieu("Likud") == "Traditionelle" and WN.hauptmilieu("Kulanu") == "Säkulare Peripherie"
+        z = list(MM.ZIELMILIEUS["Likud"]); r = p.aktion("zielmilieus_setzen", ziele=z, haupt="Säkulare Peripherie") if hasattr(p, "aktion") else None
+        if r is None:
+            from kern.aktionen import partei as PT; PT.ziele(s, "Likud", z, "Säkulare Peripherie")
+        assert WN.hauptmilieu("Likud") == "Säkulare Peripherie" and MM.ZIELMILIEUS["Likud"] == z
+        from kern.aktionen import partei as PT; assert PT._ziele(s, "Likud", z, "Drusen") == "haupt_ungueltig" and PT._ziele(s, "Likud", z) == "ziele_gleich"
+        alt = MM.HAUPTZIEL.pop("Likud"); c = next(q for q in s.politiker if q["partei"] == "Likud" and q.get("chef"))
+        assert WN.hauptmilieu("Likud") == c["milieu"] in z
+        MM.HAUPTZIEL["Likud"] = "Drusen"; d = s.wahl_milieu_partei["Likud"]; assert WN.hauptmilieu("Likud") == max(z, key=lambda m: d.get(m, 0))
+
 def test_minister_ohne_geschaeftsbereich():
     """105 Ohne Ministerium, in der Verhandlung vergeben, höchstens zwei je Regierung, zählt halb so viel wie das kleinste Ministerium."""
     from kern import regierung as RG

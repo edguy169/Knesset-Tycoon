@@ -1,6 +1,6 @@
 """Eigene Partei. Gebäude, Finanzen, Umfragen, Haltungen, Thema, Zielmilieu, Rat."""
 import datetime, sys
-from .. import finanzen as FI, umfragen as UM, waehler as W, politiker as PO, parteien as PA, spieler as SP, modell as MM, themen as TH, buendnis as BU
+from .. import finanzen as FI, umfragen as UM, waehler as W, politiker as PO, parteien as PA, spieler as SP, wahlneu as WN, modell as MM, themen as TH, buendnis as BU
 from ..regierung import _V
 from . import aktion, folge_von
 A = sys.modules["abgeleitet"]
@@ -143,16 +143,21 @@ def _thema(s, p, gesetz):
 @aktion("thema_setzen", "Parteizentrale", _thema, lambda s, p: {"gesetz": {"art": "wahl", "werte": [None] + list(A.G)}})
 def thema(s, p, gesetz): s.partei_thema = dict(getattr(s, "partei_thema", None) or {}, **{p: gesetz})
 
-def _ziele(s, p, ziele):
+def _ziele(s, p, ziele, haupt=None):
     alt = list(MM.ZIELMILIEUS.get(p) or [])
     if not isinstance(ziele, (list, tuple)): return "ziele_ungueltig"
     neu = [m for m in ziele if m not in alt]; weg = [m for m in alt if m not in ziele]; ch = PO.chef(s, p)
-    if not neu and not weg: return "ziele_gleich"
+    if haupt and haupt not in ziele: return "haupt_ungueltig"
+    if not neu and not weg:
+        if haupt and haupt != WN.hauptmilieu(p): return "haupt_chef" if A.TYP.get(p) == "Personen" else {"grund": None, "folgen": {"haupt": haupt}}
+        return "ziele_gleich"
     g = PA.ziele_grund(p, list(ziele), neu, ch["milieu"] if ch and ch["milieu"] in alt else None)
     if g is None and any(PA._gesperrt(s, p, m) for m in neu + weg): g = "ziele_gesperrt"
     return g or {"grund": None, "folgen": {"neu": neu, "weg": weg, "groll": 15}}
 @aktion("zielmilieus_setzen", "Parteizentrale", _ziele, lambda s, p: {"ziele": {"art": "mehrfach", "werte": list(W.MIL), "min": 1, "max": PA.PLATZ.get(A.TYP.get(p), 2)}})
-def ziele(s, p, ziele): PA.ziele_setzen(s, p, list(ziele))
+def ziele(s, p, ziele, haupt=None):
+    if haupt and A.TYP.get(p) != "Personen": MM.HAUPTZIEL[p] = haupt
+    if set(ziele) != set(MM.ZIELMILIEUS.get(p) or []): PA.ziele_setzen(s, p, list(ziele))
 
 @folge_von("zielmilieu")
 def _ziel(s, fr, a, par):

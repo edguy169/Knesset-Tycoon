@@ -32,7 +32,7 @@ LEEREN = {("kern.modell", "_GEO"), ("kern.modell", "_GEO_WTS"), ("kern.wahlneu",
 LASSEN = {("block3", "_BC_C"), ("vtest", "_IGM"), ("kern.reset", "_SNAP"), ("kern.ereignisse", "LISTE"), ("kern.rotelinien", "AUSLOESER"),
           ("vtest", "WR_STAND"), ("kern.spiel", "SCHRITTE")}   # SCHRITTE, Ablauf der Woche (Teil 1)
 # feste Werte des Wahlmodells und der Beliebtheit (1.2), ein alter Spielstand rechnet nach einer neuen Eichung mit den neuen
-LASSEN |= {("kern.wahlneu", x) for x in ("WERT", "SOG_ANT", "RETT_ANT", "TYP_STAERKE", "REL_F", "HAUPT_START", "TYP_START", "STUFE_BEL", "_START")}
+LASSEN |= {("kern.wahlneu", x) for x in ("WERT", "SOG_ANT", "RETT_ANT", "TYP_STAERKE", "REL_F", "TYP_START", "STUFE_BEL", "_START")}
 LASSEN.add(("kern.waehler", "ASC_NEU"))
 LASSEN |= {("kern.ansehen", x) for x in ("_G", "SICHERHEIT", "TEMPELBERG", "UN", "EINHEIT", "PARTNER", "LISTE")}
 _EIGENE = {"kern.speichern", "kern.anzeige", "kern.statistik", "kern.editor", "kern.api"}   # kein Zustand der Rechnung

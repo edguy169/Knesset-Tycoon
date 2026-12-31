@@ -435,7 +435,7 @@ def zusammenlegen(s, klein, gross, art, chef_=None, zusage=True, bleibt=None):
             for m_ in ziele_vorher:   # 1 die Zielmilieus beider zählen
                 if m_ not in A.ZIEL.setdefault(gross, []): A.ZIEL[gross].append(m_)
             from . import anzeige as AZ; AZ.namen_merken(s); ch_ = PO.chef(s, gross) or {}
-            SP.frage_spaeter(s, gross, "fusionsname", "Parteizentrale", {"name": AZ.partei(gross), "typ": A.TYP.get(gross), "ziele": list(ziele_vorher), "gewaehlt": list(A.ZIEL.get(gross) or []), "chef": ch_.get("name"),
+            SP.frage_spaeter(s, gross, "fusionsname", "Parteizentrale", {"name": AZ.partei(gross), "typ": A.TYP.get(gross), "ziele": list(ziele_vorher), "gewaehlt": list(A.ZIEL.get(gross) or []), "haupt": W._WN.hauptmilieu(gross), "chef": ch_.get("name"),
                              "chef_milieu": ch_.get("milieu"), "spannen": spannen_, "position": {a: round(A.POS[gross][a]) for a in W.ACH}}, ["benennen"], standard="benennen", wochen=2, schluessel="fusionsname", intern={"parteien": [klein, gross]})
 
 def verzicht_oder_aufloesung(s, Valle, listen):

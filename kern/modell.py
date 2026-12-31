@@ -226,6 +226,9 @@ def _rat_nach_fluegel(D, m):
     return m in RAT_FLUEGEL and len(D["fluegel"].get(m, [])) > 1 and not _RAT_FLUEGEL_AUS
 TRIBUNE = set()   # Frage FV, Namen der Volkstribune als Chef (Ansehen als Kandidat je Milieu anderthalbfach über das Verhältnis)
 REL_FAKTOR = {}   # v338 (Lücke 67) Partei -> Faktor der Milieu-Verhältnisse (Volkstribun als Chef 1,5)   # v338 (Lücke 68) Parteien mit religiösem Rat, vom Spiel gepflegt
+# Hauptmilieu je Partei, das eine Zielmilieu, das am meisten zählt (Tabelle von Pascal angenommen am 31. Dezember 2026). Neue Parteien trägt
+# kern/wahlneu.hauptmilieu ein
+HAUPTZIEL = {"Likud": "Traditionelle", "Awoda": "Säkulares Zentrum", "Kulanu": "Säkulare Peripherie", "Jüdisches Heim": "Nationalreligiöse", "Shas": "Ultraorthodoxe", "Yachad": "Ultraorthodoxe"}
 ZIELMILIEUS = {"Likud": ["Säkulare Peripherie", "Traditionelle"], "Awoda": ["Säkulares Zentrum", "Säkulare Peripherie"],
     "Hatnua": ["Säkulares Zentrum"], "Hadash": ["Arabische Bürger"], "Ra'am": ["Arabische Bürger"], "Balad": ["Arabische Bürger"],
     "Ta'al": ["Arabische Bürger"], "Yesh Atid": ["Säkulares Zentrum"], "Kulanu": ["Säkulare Peripherie", "Traditionelle"],

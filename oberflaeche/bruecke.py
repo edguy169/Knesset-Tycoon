@@ -100,7 +100,7 @@ class Bruecke:
     def _gruendung(g):
         """Felder des Gründungsfensters in die Form von kern/aktionen/gruendung.py"""
         c = g.get("chef") or {}
-        return {"name": str(g.get("name") or "").strip(), "typ": g.get("typ"), "ziele": list(g.get("ziele") or []), "position": g.get("pos") or g.get("position"), "stufen": g.get("stufen"),
+        return {"name": str(g.get("name") or "").strip(), "typ": g.get("typ"), "ziele": list(g.get("ziele") or []), **({"haupt": g["haupt"] if g.get("haupt") in g["ziele"] else g["ziele"][0]} if g.get("ziele") and g.get("typ") != "Personen" else {}), "position": g.get("pos") or g.get("position"), "stufen": g.get("stufen"),
                 "chef": {"name": str(c.get("name") or "").strip(), "alter": int(c.get("alter") or 0), "milieu": c.get("milieu"), "anteil": c.get("anteil"), "heimat": c.get("heimat"), "typ": c.get("typ"), "bekanntheit": int(c.get("bek") or c.get("bekanntheit") or 0)}}
     def gruendung_pruefen(self, g):
         from . import verbindung as VB

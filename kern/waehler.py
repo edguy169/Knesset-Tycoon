@@ -1196,7 +1196,7 @@ def probeumfrage(position, ziel, kand, mutter, gruppen_milieus, listen, bonus_fa
     finally:
         if PROBE_AUS[0]: PROBE_AUS[0](name)
         if name in PARTEIEN: PARTEIEN.remove(name)
-        M.D["positionen"].pop(name, None); _mm.ZIELMILIEUS.pop(name, None); _mm.KURZ.pop(name, None)
+        M.D["positionen"].pop(name, None); _mm.ZIELMILIEUS.pop(name, None); _mm.HAUPTZIEL.pop(name, None); _mm.KURZ.pop(name, None)
         for k in M.D["kerninteressen"]: k["parteien"].pop(name, None)
         _mm.KLIENTEL.discard(name); _mm.NEUE_PARTEIEN.discard(name); PARTEI_ASC.pop(name, None); NEU_SOG.pop(name, None)
         _mm.KANDIDATEN.pop(name, None); _mm.KAND_POS.pop(name, None); _mm.LISTEN_KOPF.pop(name, None)

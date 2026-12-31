@@ -420,7 +420,7 @@ def parteizentrale(b, p):
         will = [[g, d_] for g, (mm, d_) in A.KI_MIL.items() if g in A.G and ms & set(mm) and A.haltung(par, g) != d_][:4]
         fl_.append({"name": q["name"], "gruppen": [[m, {"prag": "§pragmatisch§", "prinz": "§prinzipientreu§", "kompr": "§kompromisslos§"}[a]] for m, a, *_ in dr], "anteil": round(100 * sum(x[2] for x in dr) / ges_), "groll": groll_farbe(max([x[3] for x in dr] or [0])), "will": will,
                     "leute": [x["name"] for x in PO.aktive(s, par) if x is not q and (x["milieu"], ku.get(x["anteil"])) in {(m, a) for m, a, *_ in dr}][:5]})
-    aus = {**partei_karte(b, par), "eigen": par == b.ich, "geschaetzt": not eigen, "chef_p": person_kurz(b, ch["name"]) if ch else None, "ziele": A.ZIEL.get(par) or [], "stufen": {a: STUFE[A.w(par, a)] for a in "WRSFN"},
+    aus = {**partei_karte(b, par), "eigen": par == b.ich, "geschaetzt": not eigen, "chef_p": person_kurz(b, ch["name"]) if ch else None, "ziele": A.ZIEL.get(par) or [], "haupt": W._WN.hauptmilieu(par), "stufen": {a: STUFE[A.w(par, a)] for a in "WRSFN"},
            "gruppen": sorted(([m, sum(x["anteil"] for x in r.values()), {a: r.get(a) for a in ("prag", "prinz", "kompr")}] for m, r in rows.items() if sum(x["anteil"] for x in r.values())), key=lambda x: -x[1]),
            "fluegel": fl_, "wahl": [x for x in parteien_aktiv(s)], "gemeinsam": list(V.MITGLIEDER.get(f, [])) if len(V.MITGLIEDER.get(f, [])) > 1 else None, "fuehrt": V.HAUPT.get(f) == par, "thema": (getattr(s, "partei_thema", None) or {}).get(par), "vormonate": None, "fremd": None if par == b.ich else fremde_partei(b, par), "verhaeltnis": fremde_partei(b, par)["beziehungen"] if par == b.ich else None}
     vl = [list(x) for x in (getattr(s, "chefs_log", None) or {}).get(par, [])]
@@ -435,7 +435,7 @@ def parteizentrale(b, p):
         from kern import parteien as PA_
         zm = A.ZIEL.get(par) or []; mc = ch["milieu"] if ch and A.TYP.get(par) == "Personen" and ch["milieu"] in zm else None
         aus["thema_wahl"] = thema_wahl(b, par)
-        aus["ziel_wahl"] = {"max": PA_.PLATZ.get(A.TYP.get(par), 2), "zeilen": [[m, m in zm, "chef" if m == mc else "gesperrt" if PA_._gesperrt(s, par, m) else None] for m in LD.MIL], "rel": {m: [n for n in LD.MIL if n != m and (A.REL[m].get(n, 0) or 0) < 0] for m in LD.MIL}}
+        aus["ziel_wahl"] = {"haupt": None if A.TYP.get(par) == "Personen" else W._WN.hauptmilieu(par), "max": PA_.PLATZ.get(A.TYP.get(par), 2), "zeilen": [[m, m in zm, "chef" if m == mc else "gesperrt" if PA_._gesperrt(s, par, m) else None] for m in LD.MIL], "rel": {m: [n for n in LD.MIL if n != m and (A.REL[m].get(n, 0) or 0) < 0] for m in LD.MIL}}
     return aus
 
 def thema_wahl(b, par):

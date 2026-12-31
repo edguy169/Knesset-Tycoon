@@ -592,10 +592,14 @@ def chance_reg(L):
     return bchance(L, kopf) if kopf in CAND or KOMMUNAL is not None else 0.0
 
 KLIENTEL = "--klientel" in sys.argv   # Vorschlag, Klientelparteien bündeln keine Kraft, nur Hürde, kein Wert der Fraktion als Chef
+FREUND_WERT, FREUND_FENSTER = 50, 50
+def freunde(p, q):
+    """113 (Pascal) Vor Ort zählt eine gute Beziehung. Ab 50 auf beiden Seiten dürfen die Inhalte bis 50 auseinanderliegen."""
+    return FREUND_FENSTER if KOMMUNAL is not None and PLATZ1_NEU and min(BW.get((p, q), 0), BW.get((q, p), 0)) >= FREUND_WERT else 0
 def redet(p, q, weit=1.0):
     """v337 (48) Gespräch nur, wenn auf jeder Kernachse (Gewicht zusammen mindestens 5) der Abstand höchstens INHFENSTER ist.
     200 (Entscheidung von Pascal vom 8. Dezember 2026, 17:00 Uhr). In der Not an der Hürde gilt das doppelte Fenster (weit=2, S)."""
-    return all(abs(POS[p][a] - POS[q][a]) <= weit * K("INHFENSTER", 25) for a in "WRSFN" if w(p, a) + w(q, a) >= 5)
+    return all(abs(POS[p][a] - POS[q][a]) <= max(weit * K("INHFENSTER", 25), freunde(p, q)) for a in "WRSFN" if w(p, a) + w(q, a) >= 5)
 NOT_FENSTER = 2.0   # (S)
 _NAEHE_POL = "naehe_lager" in (_os.environ.get("KT_AN") or "").split(",")
 _PLATZ1 = "platz1_wert" in (_os.environ.get("KT_AN") or "").split(",")   # Frage EH, Standard aus
@@ -836,7 +840,7 @@ NAH_FENSTER = 25
 # weitere dazunehmen, sonst käme die Jamia 2015 nicht zustande (zwei Paare, die sich nicht mehr verbinden)
 def sicher(own): return any(pfall(listenstimmen([p])[0], p) <= K('AUSL_HUERDE', 0.20) for p in own)
 def nah(x, q):
-    return all(abs(POS[x][a] - POS[q][a]) <= K("NAH_FENSTER", NAH_FENSTER) for a in "SNRWF" if w(x, a) == 3 or w(q, a) == 3 or w(x, a) + w(q, a) >= 5)
+    return all(abs(POS[x][a] - POS[q][a]) <= max(K("NAH_FENSTER", NAH_FENSTER), freunde(x, q)) for a in "SNRWF" if w(x, a) == 3 or w(q, a) == 3 or w(x, a) + w(q, a) >= 5)
 def inhalt_ok(x, own, andere):
     """500 und 508. Prüft die angefragte Partei x die Inhalte, wenn ein Spieler fragt. Sicher drin, nur nahe Partner. An der Hürde dieselbe
     Prüfung wie bei Computerparteien, doppeltes Fenster und dasselbe politische Lager."""

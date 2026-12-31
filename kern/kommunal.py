@@ -1,7 +1,7 @@
 """Kommunalwahlen und Ratskoalitionen (Kommunalwahlen und Regionen, Kommunale Koalitionen). Konzept v325.
 Koalitionen aus dem Test Startkoalitionen v3 (Pokern, Regierungswille 1,5). Wahl je Partei als eigene Liste aus dem Wählermodell (Ü)."""
 import sys, json, itertools, random, os, datetime, math
-import os as _os_fad; OHNE_BW60_K = "bw60_alt" not in (_os_fad.environ.get("KT_AN") or "").split(",")   # 301 (FAD) Linie −60 weg, KT_AN=bw60_alt stellt sie her
+import os as _os_fad; OHNE_BW60_K = "rot_kommunal" in (_os_fad.environ.get("KT_AUS") or "").split(",")   # 104 (Pascal, 31. Dezember 2026) rote Linie ist rote Linie, egal wo.
 import numpy as np
 A = sys.modules["abgeleitet"]
 VAR = "poker"; RWF = 1.5
@@ -75,7 +75,7 @@ class Rat:
     vize = None   # Partei, der der Bürgermeister den Vizeposten zugesagt hat
     def __init__(self, name, sitze, fraktionen, kopf, stadt):
         self.name, self.stadt = name, stadt
-        self.U = []; self.S = {}; self.M = {}
+        self.U = []; self.S = {}; self.M = {}; self.sitze = dict(sitze)
         frei = dict(sitze)
         for fr in fraktionen:
             n = sum(frei.pop(p, 0) for p in fr)
@@ -146,7 +146,23 @@ class Rat:
             ck = _PO.chef(sp, self.H[kopf]); vh = ck["name"] if ck else None
         # v338 (Abweichung 244, Doc 4742) nur der Groll aus kommunalem Pokern zählt, nicht der aus der nationalen Politik
         return float((cu.get("groll_kommunal") or {}).get(vh, 0.0)) if (cu and vh and cu["name"] != vh) else 0.0
-    def grenze(self, u): return max(GRENZE[_chef(p)["anteil"]] for p in self.M[u])
+    def grenze(self, u): return GRENZE[_chef(self.H[u])["anteil"]]
+    def austritt(self, kopf, c, h):
+        """98 (Pascal) Eine Fraktion im Rat verhandelt gemeinsam, ihre stärkste Partei führt. Will eine andere darin auf keinen Fall, geht sie allein
+        in die Opposition, und nur diese Fraktion zerbricht. Gibt die Parteien, die gehen. Spieler entscheiden selbst."""
+        out = []
+        for u in c[1:]:
+            if len(self.M[u]) < 2: continue
+            alt = self.H[u]
+            for p in self.M[u]:
+                if p == alt or SP.ist(p): continue
+                self.H[u] = p
+                try: x = self.summe(u, kopf, c, h)
+                finally: self.H[u] = alt
+                if x < GRENZE[_chef(p)["anteil"]] - 10: out.append((u, p))
+        return out
+    def reicht(self, kopf, c, h):
+        weg = self.austritt(kopf, c, h); return (sum(self.S[x] for x in c) - sum(self.sitze.get(p, 0) for _, p in weg)) * 2 > self.N
     def kombis(self, kopf):
         rest = [u for u in self.U if u != kopf]; out = []
         for n in range(0, len(rest) + 1):
@@ -164,6 +180,10 @@ class Rat:
             u = next((u for u in combo if self.vize in self.M[u]), None)
             if u: return [None if u == combo[0] else u]
         g = max(combo, key=lambda x: (self.S[x], x == combo[0]))
+        if g == combo[0] and len(combo) > 1 and any(self.summe(u, combo[0], combo, None) < self.grenze(u) for u in combo[1:]):
+            # bevor es an einem Punkt scheitert, bietet der Bürgermeister dem größten Partner den Vizeposten an
+            u2 = max(combo[1:], key=lambda x: self.S[x])
+            if all(self.summe(u, combo[0], combo, u2) >= self.grenze(u) for u in combo[1:]): return [u2]
         return [None if g == combo[0] else g]
     def _mensch(self, u):
         """Partei des Spielers, der hier entscheidet, sonst None."""
@@ -226,10 +246,10 @@ class Rat:
             for c in self.kombis(kopf):
                 if any(eigen.get(x) for x in c[1:]): continue
                 h = self.angebote(c)[0]
-                marks[c] = all(self._entscheidet(u, c) or self.summe(u, kopf, c, h) >= self.grenze(u) for u in c[1:])
+                marks[c] = all(self._entscheidet(u, c) or self.summe(u, kopf, c, h) >= self.grenze(u) for u in c[1:]) and self.reicht(kopf, c, h)
             if not self.stadt and not any(marks.values()):   # 25 die Sperre der anderen eigenen Mehrheit fällt, wenn sonst niemand regieren könnte
                 for c in self.kombis(kopf):
-                    h = self.angebote(c)[0]; marks[c] = all(self._entscheidet(u, c) or self.summe(u, kopf, c, h) >= self.grenze(u) for u in c[1:])
+                    h = self.angebote(c)[0]; marks[c] = all(self._entscheidet(u, c) or self.summe(u, kopf, c, h) >= self.grenze(u) for u in c[1:]) and self.reicht(kopf, c, h)
             gescheitert = set()
             if SP.MENSCHEN and self.stadt and self._mensch(kopf):
                 r_ = self._bilden_spieler(kopf, n, [c for c, ok in marks.items() if ok], rnd)
@@ -881,6 +901,14 @@ def _rat_bilden(s, r, sitze, fraktionen, kopf, rnd):
     k, c, h, v_ = rat.bilden(rnd.randrange(10 ** 9))
     fuehrt_ = None
     if not c and r not in STAEDTE and sitze: fuehrt_ = max(sitze, key=lambda x: sitze[x]); c = (fuehrt_,); k = None   # 25 sonst führt die stärkste Liste
+    if c and k is not None:
+        for u, p in rat.austritt(k, c, h):   # 98
+            rest = [x for x in rat.M[u] if x != p]; rat.M[u] = rest; neu_u = "+".join(rest)
+            rat.S[neu_u] = rat.S.pop(u) - sitze.get(p, 0); rat.M[neu_u] = rat.M.pop(u); rat.H[neu_u] = rat.H.pop(u)
+            c = tuple(neu_u if x == u else x for x in c); h = neu_u if h == u else h
+            fr_ = (getattr(s, "kommunal_listen", None) or {}).get(r) or []
+            s.__dict__.setdefault("kommunal_listen", {})[r] = [g for g in ([x for x in f if x != p] if p in f else list(f) for f in fr_) if len(g) > 1]
+            s.melde(f"{p} verlässt die gemeinsame Fraktion im Rat von {r}, {neu_u} geht in die Ratskoalition")
     s.ratskoalition[r] = c
     try:   # FAD Messung, Ratskoalitionen mit einem Paar unter Beziehungswert −60
         _p60 = [(a, b, round(rat.BW(a, b))) for a in (c or ()) for b in (c or ()) if a < b and min(rat.BW(a, b), rat.BW(b, a)) < -60]
