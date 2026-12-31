@@ -282,9 +282,6 @@ def wahl_zaehlen(s):
         s.sitze = listenereignis.sitze_an_fraktionen(s, roh) if getattr(s, "listen_neu", False) else roh
         _nach_wahl(s, anteile)
         regierung.setze_sitze(s.sitze)
-        for L, n in s.sitze.items():
-            f = regierung.FRAKTION_DER_LISTE.get(L)
-            if f: regierung._V.SITZE[f] = n
         _listen_nach_wahl(s); _ohne_fraktion_endet(s); return
     anteile, bet = _wahltag(s, {L: list(ps) for L, ps in waehler._START_LISTEN.items()})
     s.wahl_anteile = dict(anteile)

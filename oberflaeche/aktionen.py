@@ -52,7 +52,7 @@ TABELLE = {
     "gesetz_vormerken": _vormerken, "gesetz_einbringen": _einbringen, "haltung_aendern": _haltung, "partner_entlassen": _gleich("partner_entlassen", fraktion="partner"),
     "koalition_erweitern": _erweitern, "einsatz_beginnen": _einsatz, "misstrauensvotum": lambda p, x, ich: ("misstrauensvotum", {}),
     "buendnis_anbieten": lambda p, x, ich: ("buendnis_anbieten", {"partei": p.get("partei"), "form": p.get("form") or "anschluss", "chef": p.get("chef") if p.get("form") == "fusion" else None, "zusage": p.get("zusage") != "nein",
-                                                                  "gesetz": p.get("gesetz"), "plaetze": int(p.get("plaetze") or 0)}),
+                                                                  "gesetz": p.get("gesetz"), "plaetze": int(p.get("plaetze") or 0), "richtung": p.get("richtung") if (p.get("form") or "anschluss") == "anschluss" else None}),
     "gesetz_oeffentlich": _nur("nur_nach_blockade"), "stimme_bestaetigung": _nur("erst_am_termin"), "praesident_nominieren": _nur("erst_am_termin"),
     **{k: _nur("erst_am_termin") for k in ("liste_anbieten", "runde_beenden_listen", "stimmteilung_anbieten", "kombination_markieren", "empfehlung_geben", "koalition_anbieten", "regierung_bilden",
                                            "kommunal_festlegen", "stimmteilung_kommunal")}}

@@ -351,7 +351,9 @@ document.addEventListener('click', async e => {
     const r = await warte(() => py('ausfuehren', a.dataset.akt, p)); if (!r) return;
     if (r.bildschirm) return zeige(r.bildschirm, r.param || {});
     if (!r.ok) return melde(grund(r.grund), true);
-    melde(antwortMeldung(r.ergebnis)); return a.dataset.nach ? zeige(a.dataset.nach) : neu();
+    melde(antwortMeldung(r.ergebnis));
+    if (a.dataset.akt === 'buendnis_anbieten' && r.ergebnis && r.ergebnis.antwort === 'ja') await zeige('Parteizentrale'); else await (a.dataset.nach ? zeige(a.dataset.nach) : neu());   // 131 die andere Partei gibt es nicht mehr
+    const n = await neueFragen(); if (n.length && await fragenFenster(n)) await neu(); return;   // was daraus folgt, wird gleich gefragt
   }
   if (a.dataset.antwort) {
     const r = await warte(() => py('antworten', a.dataset.id, a.dataset.antwort, werte(a))); if (!r) return;

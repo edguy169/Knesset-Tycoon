@@ -505,9 +505,28 @@ def laden(pfad, schalter_egal=False):
     kaputten oder fremden Datei kommt ein SpielstandFehler, das laufende Spiel bleibt dann, wie es war."""
     k, netz, puffer = _lesen(pfad)
     if k.get("schalter") != _schalter() and not schalter_egal: raise SpielstandFehler("schalter")
-    try: return _chefs_aus_chronik(_abstimmungsgroll(_fehlende_fraktion(_alte_frage(_einsetzen(netz, puffer, k.get("programm") == programm())))))
+    try: return _ruhende(_chefs_aus_chronik(_abstimmungsgroll(_fehlende_fraktion(_alte_frage(_einsetzen(netz, puffer, k.get("programm") == programm()))))))
     except SpielstandFehler: raise
     except Exception as e: raise SpielstandFehler("kaputt", f"{type(e).__name__} {e}") from e
+
+def _ruhende(p):
+    """221 In älteren Spielständen klang der Abzug aufgegangener Parteien ab, sie bekamen mit der Zeit wieder Stimmen. 231 eine Fraktion, deren
+    Partei aufgegangen ist, gehört der Partei, in der sie aufging."""
+    from . import buendnis as BU, waehler as W, politiker as PO
+    from .regierung import _V
+    s = p.s
+    for q in BU.RUHEND: W.PARTEI_ASC[q] = BU.AUS; W.AUS_PARTEIEN.add(q)
+    if getattr(s, "sitze", None) and not (s.regierung or {}).get("uebergang"):   # 184 fehlende Sitze einer Fraktion mit altem und neuem Listennamen
+        from .regierung import FRAKTION_DER_LISTE as FL
+        neu = {}
+        for L, f in FL.items(): neu[f] = neu.get(f, 0) + s.sitze.get(L, 0)
+        if sum(neu.values()) == 120 and sum(_V.SITZE.values()) < 118:
+            for f, n in neu.items(): _V.SITZE[f] = n
+    for f, q in list(_V.HAUPT.items()):
+        if q not in BU.RUHEND or not _V.SITZE.get(f): continue
+        ziel = {x["partei"] for x in s.politiker if x["status"] == "aktiv" and x.get("fraktion") == f and x.get("partei")}
+        if len(ziel) == 1: BU.fraktion_erben(s, f, q, ziel.pop())
+    return p
 
 def _chefs_aus_chronik(p):
     """515 Alte Spielstände ohne Verzeichnis der Vorsitzenden bauen es aus den Meldungen nach, der erste Chef aus den Startdaten."""

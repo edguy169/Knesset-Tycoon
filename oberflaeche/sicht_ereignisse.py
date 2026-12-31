@@ -1,6 +1,6 @@
 """Ansichten der Ereignisse vor und nach Wahlen. Steht eine Frage des Spiels offen, kommt sie als frage mit, sonst zeigt die Seite den Stand"""
 import datetime, itertools, random, re, sys
-from .ansichten import (rats_parteien, sicht, A, V, W, LD, FI, PO, KO, KM, GZ, UM, RG, B, N, WA, c, stufen, iso, fl, pos, amt, liste_von, parteien_aktiv, umfrage_tabelle, fragen, termine, regionswahl, lager_von, lager_sitze, person_kurz, STUFE, groll_farbe)
+from .ansichten import (rats_parteien, sicht, A, V, W, LD, FI, PO, KO, KM, GZ, UM, RG, B, N, WA, c, stufen, iso, fl, pos, amt, liste_von, parteien_aktiv, umfrage_tabelle, fragen, termine, regionswahl, lager_von, lager_sitze, person_kurz, STUFE, groll_farbe, BU)
 from .sicht_knesset import zufriedenheit, st_partner, minister, bestaetigung_zeilen, blockade
 def frage(b, *namen):
     fs = [f for f in fragen(b) if f.get("bildschirm") in namen]; i = b.p.get("frage")
@@ -46,11 +46,14 @@ def stimmteilung(b, p):
     z.sort(key=lambda x: -x["w"]); [x.pop("w") for x in z]
     return {"ich": ich, "liste": L, "zeilen": z, "abkommen": [list(x) for x in abk], "termin": next((x for x in termine(b) if x["ziel"] == "Stimmteilung"), None), "frage": frage(b, "Stimmteilung")}
 
+def _ruht(w, L):
+    """221 aufgegangene Parteien stehen nicht mehr am Wahlabend, solange sie keine Sitze haben"""
+    return not w["sitze"].get(L) and all(q in BU.RUHEND for q in ((w.get("listen") or {}).get(L) or [L]))
 def wahlnacht(w):
     """Der Abend zum Ansehen, drei Prognosen um 22 Uhr und die Auszählung in Schritten. Der letzte Schritt ist das echte Ergebnis, alles davor
     wackelt mit einem eigenen Zufall um das Ergebnis herum und ändert nichts am Spiel. Kleine Listen schwanken im Verhältnis stärker, so
     bleibt die Sperrklausel lange offen"""
-    from kern import wahl as WA; z = random.Random("wahlabend " + str(w["datum"]) + str(sorted(w["sitze"].items()))); an = w["anteile"]; ls = [L for L, a in an.items() if a >= .003]
+    from kern import wahl as WA; z = random.Random("wahlabend " + str(w["datum"]) + str(sorted(w["sitze"].items()))); an = w["anteile"]; ls = [L for L, a in an.items() if a >= .003 and not _ruht(w, L)]
     def sitze(x):
         t = sum(x.values()); return WA.knessetwahl({L: a / t for L, a in x.items()}, W.ANDERE_ANTEIL, [tuple(y) for y in w.get("abkommen") or [] if y[0] in x and y[1] in x])
     zug = {L: z.gauss(0, 1) for L in ls}; streu = lambda L: .045 / max(.02, an[L]) ** .5   # bei 23 % etwa 2 Punkte, bei 3,5 % etwa 0,8 Punkte
@@ -69,7 +72,7 @@ def wahlabend(b, p):
     if not getattr(s, "wahlen_gezaehlt", 0): return {"leer": True, "nr": 20, "wahl": iso(s.termine.get("knesset")), "jetzt": umfrage_tabelle(b)["zeilen"]}
     if not w: w = {"datum": iso(getattr(s, "letzte_wahl", None)), "sitze": {k: v for k, v in s.sitze.items()}, "anteile": {k: float(v) for k, v in (getattr(s, "wahl_anteile", None) or {}).items()}, "vorher": {}, "vorher_anteile": {}, "beteiligung": None, "listen": {k: v for k, v in b.listen.items()}}
     va = w.get("vorher_anteile") or {}; gf = 1 - W.ANDERE_ANTEIL; gv = gf if nr > 20 else 1.0   # an allen gültigen Stimmen, die Werte von 2013 sind es schon
-    z = [{"liste": L, "sitze": round(w["sitze"].get(L, 0)), "diff": round(w["sitze"].get(L, 0) - w["vorher"][L]) if L in w.get("vorher", {}) else None, "anteil": round(100 * a * gf, 1), "a_diff": round(100 * (a * gf - va[L] * gv), 1) if L in va else None, "ich": bool(b.ich and b.ich in (w["listen"].get(L) or [L]))} for L, a in w["anteile"].items() if a >= .003]
+    z = [{"liste": L, "sitze": round(w["sitze"].get(L, 0)), "diff": round(w["sitze"].get(L, 0) - w["vorher"][L]) if L in w.get("vorher", {}) else None, "anteil": round(100 * a * gf, 1), "a_diff": round(100 * (a * gf - va[L] * gv), 1) if L in va else None, "ich": bool(b.ich and b.ich in (w["listen"].get(L) or [L]))} for L, a in w["anteile"].items() if a >= .003 and not _ruht(w, L)]
     jp = w.get("je_partei") or ({p_: round(k) for p_, k in (getattr(s, "sitze_parteien", None) or {}).items()} if w["datum"] == (ws[-1]["datum"] if ws else None) else {})   # 473 Sitze je Partei der Liste
     for x in z:
         ps = w["listen"].get(x["liste"]) or []; x["teile"] = [[q, jp.get(q, 0)] for q in sorted(ps, key=lambda q: -jp.get(q, 0))] if len(ps) > 1 and sum(jp.get(q, 0) for q in ps) == x["sitze"] and x["sitze"] else None

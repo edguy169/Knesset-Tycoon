@@ -120,6 +120,8 @@ def _stand():
 def partei(name, datum=None, sprache="de"):
     """Anzeigename einer Partei, Liste oder Fraktion. datum (ISO) für den Namen zu diesem Zeitpunkt, wenn sie später anders heißt."""
     if not name: return ""
+    e = (getattr(_spiel(), "fraktion_erbe", None) or {}).get(name)   # 231 die Fraktion gehört nach einem Zusammenschluss der neuen Partei
+    if e and (datum is None or datum >= e[1]): name = e[0]
     if name in FRAKTIONEN: name = FRAKTIONEN[name]
     if name in LISTEN: return LISTEN[name]["name"]
     if name in _szenario("parteien"): return _szenario("parteien")[name]
@@ -677,6 +679,7 @@ def _regel(text):
 def uebersetzen(eintrag, sprache="de"):
     """(Art, Satz) oder None, wenn keine Regel passt. Wirft nichts."""
     d, text = eintrag[0], eintrag[1]; en = bool(_i(sprache))
+    if " fusioniert mit " in text: d = (datetime.date.fromisoformat(d[:10]) - datetime.timedelta(days=1)).isoformat()   # die Namen vor der Fusion
     for (art, _, de, eng), m in _regel(text):
         try:
             g = m.groupdict(); f = {}

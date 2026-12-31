@@ -30,13 +30,27 @@ def _grund(s, p, q):
     return None
 def partner(s, p): return [q for q in W.PARTEIEN if _grund(s, p, q) is None]
 
+_GRUND_WERT = {}
+def aussicht(s, p, q, form, richtung=None):
+    """133 Farbe der echten Aussicht für ein einfaches Angebot in dieser Form, None heißt, auch das beste denkbare Angebot reicht nicht und
+    die Partei redet darüber gar nicht (der verdeckte Wert liegt zwischen -10 und +10)."""
+    d = _angebot(s, p, q, form, None, True, None, 0, richtung)
+    if isinstance(d, str): return None
+    x = _rechnen(s, p, q, d)
+    if x is None: return None
+    ge = next((g for g in A.G if A.haltung(q, g)), None) if d["klein"] == q else None
+    b = _rechnen(s, p, q, dict(d, plaetze=5 if d["klein"] == q else -5, gesetz=ge, chef=(PO.chef(s, q) or {}).get("name") if form == "fusion" else None))
+    return None if b is None or b + 10 < 0 else SP.farbe_summe(x)
 def _rechnen(s, p, q, d):
     """Summe des Computers q für das Angebot d ohne verdeckten Wert, None heißt, er redet nicht. Dieselbe Rechnung wie buendnis.pruefen,
     dazu die Punkte des Angebots, je Platz 5, Spitze 20, Zusage 20 mal Chance zu regieren, Gesetz 10 (S, Werte aus Block 1 und 3)."""
     va = {x: v for x, v in _anteile(s).items() if x not in BU.RUHEND}
     LE.einstellen(s, {x: v for x, v in va.items() if v >= 0.3 or x in (p, q)})
     if B.konflikt([p, q]) or not B.redet(p, q, B.NOT_FENSTER): return None
-    klein, gross = _paar(s, p, q); x = BU._wert(q, p, d["form"])
+    klein, gross = d["klein"], d["gross"]; k = (_ANT[0], p, q, d["form"], klein)
+    if _GRUND_WERT.get("stand") != _ANT[0]: _GRUND_WERT.clear(); _GRUND_WERT["stand"] = _ANT[0]
+    if k not in _GRUND_WERT: _GRUND_WERT[k] = BU._wert(q, p, d["form"], klein=klein if d["form"] == "anschluss" else None)
+    x = _GRUND_WERT[k]
     if x <= -900: return None
     ch = PO._chance_reg(s, gross); eig = BU.eigenstaendigkeit(s, q); ego = 3 if (B.CH.get(q) or {}).get("typ") == "Egoist" else 1
     if d["form"] == "fusion" or q == klein: x -= eig * (1.0 if q == klein else 0.5)
@@ -48,18 +62,20 @@ def _rechnen(s, p, q, d):
     if d["gesetz"] and q == klein: x += 10 * B.tg(q, 0)
     return x - (5 if (B.CH.get(q) or {}).get("typ") == "Strippenzieher" else 0)
 
-def _angebot(s, p, partei, form, chef, zusage, gesetz, plaetze):
+def _angebot(s, p, partei, form, chef, zusage, gesetz, plaetze, richtung=None):
     klein, gross = _paar(s, p, partei)
     if form not in FORMEN: return "form_ungueltig"
+    if richtung not in (None, "ich_gehe", "sie_kommen"): return "form_ungueltig"
+    if richtung and form == "anschluss": klein, gross = (p, partei) if richtung == "ich_gehe" else (partei, p)   # 134
     if chef is not None and (form != "fusion" or chef not in [c["name"] for c in (PO.chef(s, p), PO.chef(s, partei)) if c]): return "chef_ungueltig"
     if gesetz is not None and (gesetz not in A.G or A.haltung(klein, gesetz) == 0): return "gesetz_ungueltig"
     if not isinstance(plaetze, int) or not -5 <= plaetze <= 5: return "plaetze_ungueltig"
     if chef is not None and PO._gesperrt(s, PO.person(s, chef)): return "gesperrt"
     return {"partei": partei, "form": form, "chef": chef, "zusage": bool(zusage), "gesetz": gesetz, "plaetze": plaetze, "klein": klein, "gross": gross}
-def _anbieten(s, p, partei, form="anschluss", chef=None, zusage=True, gesetz=None, plaetze=0, bleibt=None):
+def _anbieten(s, p, partei, form="anschluss", chef=None, zusage=True, gesetz=None, plaetze=0, bleibt=None, richtung=None):
     g = _grund(s, p, partei)
     if g: return g
-    d = _angebot(s, p, partei, form, chef, zusage, gesetz, plaetze)
+    d = _angebot(s, p, partei, form, chef, zusage, gesetz, plaetze, richtung)
     if isinstance(d, str): return d
     if (getattr(s, "buendnis_nein", None) or {}).get((p, partei), s.datum) > s.datum: return "sperre_nach_absage"
     fo = {"name_bleibt": d["gross"], "wer_geht_auf": d["klein"], "groll_eigener_gruppen": bool(d["klein"] == p or form == "fusion")}
@@ -69,7 +85,7 @@ def _anbieten(s, p, partei, form="anschluss", chef=None, zusage=True, gesetz=Non
     return {"grund": None, "farbe": SP.farbe_summe(x), "folgen": fo}
 def _felder(s, p):
     return {"partei": {"art": "wahl", "werte": partner(s, p)}, "form": {"art": "wahl", "werte": list(FORMEN)}, "chef": {"art": "wahl", "werte": [None, (PO.chef(s, p) or {}).get("name"), "chef_der_anderen"]},
-            "zusage": {"art": "ja_nein", "werte": [True, False]}, "gesetz": {"art": "wahl", "werte": [None] + list(A.G)}, "plaetze": {"art": "zahl", "min": -5, "max": 5}}
+            "zusage": {"art": "ja_nein", "werte": [True, False]}, "gesetz": {"art": "wahl", "werte": [None] + list(A.G)}, "plaetze": {"art": "zahl", "min": -5, "max": 5}, "richtung": {"art": "wahl", "werte": [None, "ich_gehe", "sie_kommen"]}}
 def _abschliessen(s, p, d, bleibt=None):
     q = d["partei"]; k, g = d["klein"], d["gross"]; alt = None
     if k not in W.PARTEIEN or g not in W.PARTEIEN or k in BU.RUHEND or g in BU.RUHEND: return False
@@ -87,8 +103,8 @@ def _hv(s, p, q):
     return vd[k]
 def _nein(s, p, q): s.__dict__.setdefault("buendnis_nein", {})[(p, q)] = s.datum + datetime.timedelta(weeks=26)
 @aktion("buendnis_anbieten", "Anbieten", _anbieten, _felder, _lage)
-def anbieten(s, p, partei, form="anschluss", chef=None, zusage=True, gesetz=None, plaetze=0, bleibt=None):
-    d = _angebot(s, p, partei, form, chef, zusage, gesetz, plaetze)
+def anbieten(s, p, partei, form="anschluss", chef=None, zusage=True, gesetz=None, plaetze=0, bleibt=None, richtung=None):
+    d = _angebot(s, p, partei, form, chef, zusage, gesetz, plaetze, richtung)
     aussen = {k: d[k] for k in ("form", "chef", "zusage", "gesetz", "plaetze", "klein", "gross")}
     if SP.ist(partei):   # ohne Rechnung, der andere Spieler sieht es in seinem Zug
         bl = bleibt if bleibt is not None else SP.nummer(d["gross"])

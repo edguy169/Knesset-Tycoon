@@ -41,7 +41,7 @@ def verlust(s, V):
         if r >= 2 and min(letzte.get(p, r), um.get(p, r)) <= r / 2: out.add(p)
     return out
 
-def _wert(p, q, art, voll=False):
+def _wert(p, q, art, voll=False, klein=None):
     """Summe von p für Anschluss oder Fusion mit q, wie eine gemeinsame Liste mit Fraktion, Inhalte doppelt (Doc), dazu die Zusage
     beim Anschluss, Ministeramt +20 mal Chance zu regieren und sichere Plätze +10. Gegen das Alleinbleiben zählen Inhalte,
     Beziehungswert und Lager nur als Kosten, unter den Partnern entscheidet die volle Summe (Doc, wie bei Listen)."""
@@ -50,11 +50,12 @@ def _wert(p, q, art, voll=False):
         L = (p, q) if B.V[p] >= B.V[q] else (q, p)
         v = B.summe(p, L, True, None, voll=voll)
         if v <= -900: return v
-        if art == "anschluss" and B.V[p] < B.V[q]: v += (20 * (B.chance_reg(L) if B.BLOCKCHANCE else B.pregier(L)) + 10) * B.tg(p, 1)   # v338 (Abweichung 9) Chance aus Block und Empfehlung, mal Ämtergewicht des Typs (Doc Gewichte, Entscheidung vom 4. Dezember 2026)
+        kl = B.V[p] < B.V[q] if klein is None else p == klein   # 134 wer in wem aufgeht, kann gewählt sein
+        if art == "anschluss" and kl: v += (20 * (B.chance_reg(L) if B.BLOCKCHANCE else B.pregier(L)) + 10) * B.tg(p, 1)   # v338 (Abweichung 9) Chance aus Block und Empfehlung, mal Ämtergewicht des Typs (Doc Gewichte, Entscheidung vom 4. Dezember 2026)
         # FAS (Folgeauftrag zu v40, Punkt 2 c, von Pascal entschieden am 15. Dezember 2026, Standard, 322). Beim Anschluss bleibt der Chef der
         # größeren Partei Chef (Doc Anschluss, Zeile Chef), der Chef der kleineren verliert die Spitze. Ihr Wert wie bei der Gründung
         # (Doc Gründung, Abwägung, „die Spitze mit +20 mal Ämtergewicht, beim Egoisten dreifach“). Die Zusage des Ministeramts bleibt
-        if SPITZE_PREIS and art == "anschluss" and B.V[p] < B.V[q]:
+        if SPITZE_PREIS and art == "anschluss" and kl:
             v -= 20 * B.tg(p, 1) * (3 if (B.CH.get(p) or {}).get("typ") == "Egoist" else 1)
         return v
     finally: sys.argv = alt; B.INH_FAKTOR = 1.0
@@ -209,13 +210,53 @@ def pruefen(s):
 def _ruhen(p):
     RUHEND.add(p); W.PARTEI_ASC[p] = AUS; W.AUS_PARTEIEN.add(p)   # Folgeauftrag zu v60, Punkt 3
 
+def _tauschen(x, a, b):
+    """a in verschachtelten Angaben durch b ersetzen."""
+    if isinstance(x, str): return b if x == a else x
+    if isinstance(x, dict): return {_tauschen(k, a, b): _tauschen(v, a, b) for k, v in x.items()}
+    if isinstance(x, (list, tuple, set)): return type(x)(_tauschen(y, a, b) for y in x)
+    return x
+
+def _zusagen_mitnehmen(s, alt, neu):
+    """231 Rotation, Ressorts, Koalitionsgesetz und Zufriedenheit der Fraktion alt gehen auf die Fraktion neu über."""
+    r = s.regierung or {}
+    for k in ("ressorts", "kgesetz", "kgesetz_warten", "kopf"):
+        if r.get(k): r[k] = _tauschen(r[k], alt, neu)
+    if r.get("tolerierer"): r["tolerierer"] = tuple(dict.fromkeys(_tauschen(tuple(r["tolerierer"]), alt, neu)))
+    rot = getattr(s, "rotation", None)
+    if rot:
+        s.rotation = _tauschen(rot, alt, neu)
+        if s.rotation["erster"] == s.rotation["zweiter"]: s.rotation = None
+    for n in ("zufrieden", "zufrieden_start", "runden"):
+        d = getattr(s, n, None)
+        if isinstance(d, dict) and alt in d: x = d.pop(alt); d.setdefault(neu, x)
+
+def fraktion_erben(s, f, klein, gross):
+    """231 Die Partei gross hat selbst keine Abgeordneten. Dann führt sie die Fraktion f der aufgegangenen Partei weiter, samt Platz in der
+    Regierung und allen Zusagen. Der interne Name der Fraktion bleibt."""
+    from .politiker import FRAKTION_DER_PARTEI as FP, chef
+    if _V.HAUPT.get(f) == klein: _V.HAUPT[f] = gross
+    if f in _V.MITGLIEDER: _V.MITGLIEDER[f] = list(dict.fromkeys(gross if x == klein else x for x in _V.MITGLIEDER[f]))
+    FP[gross] = f; s.__dict__.setdefault("fraktion_erbe", {})[f] = (gross, s.datum.isoformat())
+    if _V.HAUPT.get(f) == gross:
+        from . import listenereignis as LE
+        _V.CH[f] = dict(_V.CH.get(f) or {}, **LE._chef(s, gross))
+    rp = (s.regierung or {}).get("ressort_partei")
+    if rp: s.regierung["ressort_partei"] = _tauschen(rp, klein, gross)
+
 def _sitze_mitnehmen(s, klein, gross):
     """1 (1.1.2) Die Abgeordneten der kleineren Partei gehen mit, samt Fraktion und Platz in der Regierung."""
     from . import finanzen as FI, listenereignis as LE
     from .regierung import setze_sitze
     from .politiker import FRAKTION_DER_PARTEI as FP, aktive
     ps = FI.partei_sitze(s); n = int(round(ps.get(klein, 0))); fk, fg = FP.get(klein), FP.get(gross)
-    if not fk or not fg: return
+    if not fk: return
+    if not fg or not _V.SITZE.get(fg):
+        ps[gross] = ps.get(gross, 0) + ps.pop(klein, 0); s.sitze_parteien = ps
+        for q in aktive(s, gross): q["fraktion"] = fk
+        fraktion_erben(s, fk, klein, gross); return
+    sg = _V.SITZE.get(fg, 0); rp = (s.regierung or {}).get("ressort_partei")
+    if rp: s.regierung["ressort_partei"] = _tauschen(rp, klein, gross)
     ps[gross] = ps.get(gross, 0) + ps.pop(klein, 0); s.sitze_parteien = ps
     allein = not [x for x in _V.MITGLIEDER.get(fk, []) if x != klein] and _V.HAUPT.get(fk) == klein
     if klein in _V.MITGLIEDER.get(fk, []): _V.MITGLIEDER[fk] = [x for x in _V.MITGLIEDER[fk] if x != klein]
@@ -232,13 +273,14 @@ def _sitze_mitnehmen(s, klein, gross):
             if not s.sitze[lk]: del s.sitze[lk]
         if not lg: lg = gross; LE.FRAKTION_DER_LISTE[lg] = fg
         s.sitze[lg] = s.sitze.get(lg, 0) + m; setze_sitze(s.sitze)
-        for L, x in s.sitze.items():
-            if LE.FRAKTION_DER_LISTE.get(L): _V.SITZE[LE.FRAKTION_DER_LISTE[L]] = x
     else: _V.SITZE[fg] = _V.SITZE.get(fg, 0) + m
     _V.SITZE[fk] = 0 if allein else max(0, _V.SITZE.get(fk, 0) if s.sitze else _V.SITZE.get(fk, 0) - m)
     koal = list((s.regierung or {}).get("koalition") or ())
     if allein and fk in koal:
-        koal = [fg if x == fk else x for x in koal] if koal[0] == fk else [x for x in koal if x != fk]
+        # Sitzt die größere Fraktion in der Opposition, geht die kleine mit ihr dorthin, sonst bleibt der Platz in der Regierung (231)
+        bleibt_ = koal[0] == fk or fg in koal or sg <= m
+        koal = [fg if x == fk else x for x in koal] if bleibt_ else [x for x in koal if x != fk]
+        if bleibt_: _zusagen_mitnehmen(s, fk, fg)
         s.regierung["koalition"] = tuple(dict.fromkeys(koal)) if isinstance(s.regierung["koalition"], tuple) else list(dict.fromkeys(koal))
         s.nachverhandeln = True
 
@@ -272,6 +314,7 @@ def zusammenlegen(s, klein, gross, art, chef_=None, zusage=True, bleibt=None):
         w1 = W.fl_werte(m, klein); w2 = W.fl_werte(m, gross)
         W.fl_setzen(m, gross, np.minimum(1.0, w2 + w1 - w2 * w1))
         W.fl_setzen(m, klein, np.zeros_like(w1))
+    spannen_ = {a: sorted((round(A.POS[gross][a]), round(A.POS[klein][a]))) for a in W.ACH} if gross in A.POS and klein in A.POS else {}   # 216 zwischen beiden Parteien liegt die neue
     ziele_vorher = list(dict.fromkeys(list(A.ZIEL.get(gross) or []) + list(A.ZIEL.get(klein) or [])))
     if art == "fusion":
         # Profil als Mittelwert nach Stärke, Zielmilieus zusammen, Haltung nach der Regel für Fusionen
@@ -314,17 +357,15 @@ def zusammenlegen(s, klein, gross, art, chef_=None, zusage=True, bleibt=None):
         elif gross in PO.rat(s) or A.TYP.get(gross) == "Personen": wechsel = PO.pw(ck) > PO.pw(cg)
         else: wechsel = bool(PO.abstimmung(s, gross, cg, ck, s.zufall, abzug=False))
         if wechsel: cg["chef"] = False; ck["chef"] = True; PO.chef_wechsel(s, gross, cg, ck)
+    from . import listenereignis as _LEc
+    for f_ in _V.HAUPT:
+        if _V.HAUPT[f_] == gross: _V.CH[f_] = dict(_V.CH.get(f_) or {}, **_LEc._chef(s, gross))
     if art == "fusion":
-        # v338 (Abweichung 9) der Name bleibt mit der Chance 1 minus Stärke der kleineren durch Stärke der größeren, sonst ein neuer
-        # Name wie bei jeder Neugründung (Ü, der interne Schlüssel bleibt, nur der angezeigte Name wechselt)
-        try:
-            from . import listenereignis as LE
-            V_ = LE.partei_anteile(s); q_ = max(0.0, 1 - V_.get(klein, 0.0) / max(0.1, V_.get(gross, 0.1)))
-        except Exception: q_ = 1.0
-        if s.zufall.random() >= q_:
-            c_ = PO.chef(s, gross)
-            s.anzeigename = getattr(s, "anzeigename", {}); s.anzeigename[gross] = f"Partei {c_['name'].split()[-1]}" if c_ else f"{gross}-{klein}"
-            s.melde(f"Die fusionierte Partei heißt nun {s.anzeigename[gross]}")
+        # 216 (Pascal) eine Fusion ergibt immer eine neue Partei mit neuem Namen, den Namen behält man nur beim Anschluss. Ein Spieler wird
+        # gefragt, sonst kommt der Name wie bei jeder Neugründung (der interne Schlüssel bleibt, nur der angezeigte Name wechselt)
+        s.zufall.random(); mensch_ = SP.MENSCHEN and (SP.ist(gross) or SP.ist(klein))
+        c_ = PO.chef(s, gross)
+        s.anzeigename = getattr(s, "anzeigename", None) or {}; s.anzeigename[gross] = f"Partei {c_['name'].split()[-1] if c_ else gross} {s.datum.isoformat()}"
     if art == "anschluss" and ck and zusage:
         s.zusagen = getattr(s, "zusagen", []) + [{"partei": klein, "partner": gross, "person": ck["name"], "art": "Ministeramt", "seit": s.datum}]
     if art == "fusion" and ck and cg and zusage:   # v338 (Abweichung 9) Zusage für den, der nicht Chef wird
@@ -356,14 +397,18 @@ def zusammenlegen(s, klein, gross, art, chef_=None, zusage=True, bleibt=None):
         W.setze_listen(neu)
     else: W.setze_listen({L: list(ps) for L, ps in W._START_LISTEN.items()})
     SP.partei_wechseln(s, klein, gross, bleibt)
+    s.zusagen = [dict(z, partei=_tauschen(z.get("partei"), klein, gross), partner=_tauschen(z.get("partner"), klein, gross)) if z.get("seit") != s.datum else z for z in getattr(s, "zusagen", None) or []]   # 231
     s.melde(f"{klein} {'schließt sich' if art == 'anschluss' else 'fusioniert mit'} {gross}{' an' if art == 'anschluss' else ''}")
+    if art == "fusion" and not mensch_: s.melde(f"Die fusionierte Partei heißt nun {s.anzeigename[gross]}")
     if art != "anschluss":
         from . import parteien as _PA; _PA.programmwechsel(s, nur=gross)   # v338 (Lücke 147) gleich nach einer Fusion
         _PA.typ_neu(s, gross, "Fusion")   # Doc, der Typ wird nach jeder Fusion neu bestimmt
         if SP.MENSCHEN and SP.ist(gross):
             for m_ in ziele_vorher:   # 1 die Zielmilieus beider zählen
                 if m_ not in A.ZIEL.setdefault(gross, []): A.ZIEL[gross].append(m_)
-            SP.frage_spaeter(s, gross, "fusionsname", "Parteizentrale", {"name": (getattr(s, "anzeigename", None) or {}).get(gross) or gross}, ["benennen"], standard="benennen", wochen=2, schluessel="fusionsname")
+            from . import anzeige as AZ; AZ.namen_merken(s); ch_ = PO.chef(s, gross) or {}
+            SP.frage_spaeter(s, gross, "fusionsname", "Parteizentrale", {"name": AZ.partei(gross), "typ": A.TYP.get(gross), "ziele": list(ziele_vorher), "gewaehlt": list(A.ZIEL.get(gross) or []), "chef": ch_.get("name"),
+                             "chef_milieu": ch_.get("milieu"), "spannen": spannen_, "position": {a: round(A.POS[gross][a]) for a in W.ACH}}, ["benennen"], standard="benennen", wochen=2, schluessel="fusionsname", intern={"parteien": [klein, gross]})
 
 def verzicht_oder_aufloesung(s, Valle, listen):
     """Ereignis Listen. Wer allein und klar unter der Hürde steht (Chance zu scheitern ab 80 %, S), verzichtet gegen eine Zusage, wenn

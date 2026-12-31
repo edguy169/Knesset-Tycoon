@@ -383,6 +383,11 @@ def setze(f, asc):
         for k in ("share_L", "share_P"):
             R1[k] = (1 - s_g[:, None]) * R1[k] + s_g[:, None] * R2[k]
         R1["verf"] = (1 - s_g) * R1["verf"] + s_g * R2["verf"]
+    if AUS_UEBERALL and AUS_PARTEIEN:   # 221 auch die Wähler ohne Bindung an Milieu und Partei (R2) wählen keine Partei, die es nicht gibt
+        for k, weg in (("share_P", [p in AUS_PARTEIEN for p in PARTEIEN]), ("share_L", [all(p in AUS_PARTEIEN for p in LISTEN[L]) for L in LN])):
+            x = np.array(R1[k], float); weg = np.array(weg)
+            if not weg.any() or x.shape[1] != len(weg): continue
+            t_ = x.sum(1, keepdims=True); x[:, weg] = 0.0; r_ = x.sum(1, keepdims=True); R1[k] = x * np.where(r_ > 0, t_ / np.maximum(r_, 1e-12), 1.0)
     M.R = R1
 UT = [0.0, 0.0]
 NUT = 2 if (AKT and FIX_UT is None) else 0
@@ -871,7 +876,7 @@ for _p in json.load(open(os.path.join(_DATEN, "personen2015.json"), encoding="ut
         _CHEFS[{"Otzma Yehudit": "Otzma"}.get(_p[0], _p[0])] = (_p[1], _p[7], _mm.ANSEHEN_EIGNUNG.get(_p[1], _p[8]), _MIL_KURZ.get(_p[3].split(",")[0], _p[3].split(",")[0]))   # 344
 
 ASC_VERSATZ = {}; ASC_ZIEL = {}; WIRK = {}; WAHLKAMPF = {}
-AUS_UEBERALL = "aus_ueberall" in (os.environ.get("KT_AN") or "").split(",")   # Folgeauftrag zu v60, Punkt 3
+AUS_UEBERALL = "aus_ueberall" not in (os.environ.get("KT_AUS") or "").split(",")   # Folgeauftrag zu v60, Punkt 3, seit 1.2 Standard (221), eine Partei, die es nicht gibt oder die nicht antritt, wählt niemand
 AUS_PARTEIEN = set()   # aufgelöst (dauerhaft) oder Verzicht auf die nächste Wahl, gesetzt von kern.buendnis
 def _rel_setzen():
     import json, os
@@ -1377,7 +1382,7 @@ def ausgangswert_halbieren():
     """v337 (Lücke 2) Der Ausgangswert halbiert sich mit jeder Knessetwahl. 171, eine Altlast aus den Startdaten nicht."""
     frei = (set() if "startlast" in _os_aus() else set(STARTLAST)) - REST_WAHL
     for k in PARTEI_ASC:
-        if k not in frei: PARTEI_ASC[k] *= 0.5
+        if k not in frei and k not in AUS_PARTEIEN: PARTEI_ASC[k] *= 0.5
     for k in ASC_START:
         if k not in frei: ASC_START[k] *= 0.5
     for k in START_VERSATZ: START_VERSATZ[k] *= 0.5
@@ -1391,7 +1396,7 @@ def ausgangswert_zeit(wochen=1.0):
     f = 0.5 ** (wochen / 52.0 / ASC_HALB_JAHRE)
     for d in (PARTEI_ASC, ASC_START, START_VERSATZ):
         for k in d:
-            if k not in REST_WAHL: d[k] *= f
+            if k not in REST_WAHL and not (d is PARTEI_ASC and k in AUS_PARTEIEN): d[k] *= f   # 221 eine ruhende Partei kommt mit der Zeit nicht zurück
     if (REST_WAHL or START_NEU) and not NEU_START_GESETZT[0]:
         NEU_START_GESETZT[0] = True
         for k, tage in NEU_START.items():

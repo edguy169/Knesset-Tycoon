@@ -648,17 +648,22 @@ def bruecke(ziel, verh):
     v = [verh(a, b) or 0 for i, a in enumerate(ziel) for b in ziel[i + 1:]]
     if any(x < 0 for x in v): return "ziele_verfeindet"
     if 0 not in v or BRUECKE_STRENG and any(v): return "ziele_ohne_bruecke"
+def chef_praegt(s, p):
+    """217 Ein Chef prägt seine Partei, wenn er bekannter ist als jeder andere in ihr."""
+    from . import politiker as PO
+    ch = PO.chef(s, p); return bool(ch) and all(q["bek"] <= ch["bek"] for q in PO.aktive(s, p))
 def typ_neu(s, p, anlass=""):
     """Stufe 3 Brücke, wenn die Zielmilieus eine Brücke ergeben (bruecke), Stufe 4 Klientel, wenn die Partei Kerninteressen höher gewichtet
     als die Achsen, sonst Programm. Gemessen an den Milieus der Mitglieder (Ü: Zielmilieus)."""
     A = _A()
     ziel = A.ZIEL.get(p) or []
     alt = A.TYP.get(p)
+    if alt == "Personen" and anlass in ("Fusion", "Chefwechsel") and chef_praegt(s, p): return   # 217 der neue Chef prägt sie weiter
     if bruecke(ziel, lambda a, b: A.REL[a].get(b, 0)) is None: neu = "Brücke"
     else:
         ki = sum(1 for g in A.KI_MIL if A.ki_eigen(p, g) and A.haltung(p, g) != 0)
         kern = sum(1 for a, v in A.ST.get(p, {}).items() if v == 3)
-        neu = "Klientel" if ki >= 2 and ki > kern else "Programm"
+        neu = "Klientel" if ki >= 2 and ki > kern and (len(ziel) == 1 or alt == "Klientel") else "Programm"   # 217 Klientel nur mit klarem Milieu
     if neu != alt:
         A.TYP[p] = neu
         if neu == "Klientel": MM.KLIENTEL.add(p)

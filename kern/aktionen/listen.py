@@ -337,19 +337,54 @@ def _name_folge(s, fr, a, par):
     n = " ".join(str(par.get("name", fr["daten"]["name"]) or "").split()); L = next((L for L in s.listen.values() if fr["partei"] in L), [])
     if n != fr["daten"]["name"] and set(L) == set(fr["daten"]["liste"]): AZ.listenname_setzen(s, L, n)
 
+def _fusion_profil(s, fr, par):
+    """216 Typ, Zielmilieus und Position der neuen Partei mit den Bedingungen der Gründung. Gibt (Grund oder None, Typ, Ziele, Position)."""
+    from .gruendung import TYPEN
+    from ..parteien import ziele_grund, bruecke
+    A = sys.modules["abgeleitet"]
+    da = fr["daten"]
+    if "typ" not in da: return None, None, None, None   # Frage aus einem älteren Spielstand
+    typ = par.get("typ") or da["typ"]; ziele = list(par.get("ziele") or da["gewaehlt"]); pos = {}
+    if typ != da["typ"] and typ not in TYPEN: return "typ_ungueltig", None, None, None
+    if any(m not in da["ziele"] and m != da["chef_milieu"] for m in ziele) or len(set(ziele)) != len(ziele): return "ziele_ungueltig", None, None, None
+    if typ != da["typ"] or set(ziele) != set(da["gewaehlt"]):
+        if not 1 <= len(ziele) <= TYPEN.get(typ, 4): return "ziele_anzahl", None, None, None
+        g = ziele_grund("Personen", ziele, None, da["chef_milieu"]) if typ == "Personen" else bruecke(ziele, lambda a, b: A.REL[a].get(b, 0)) if typ == "Brücke" else None
+        if g: return g, None, None, None
+    for a, (lo, hi) in da["spannen"].items():
+        try: x = float((par.get("position") or {}).get(a, da["position"][a]))
+        except (TypeError, ValueError): return "position_ungueltig", None, None, None
+        pos[a] = max(lo, min(hi, x))
+    return None, typ, ziele, pos
+
 def _p_fusion(s, fr, a, par):
     from .. import anzeige as AZ, waehler as W
     from .gruendung import VERBOTEN, _BELEGT
     n = " ".join(str(par.get("name", fr["daten"]["name"]) or "").split())
+    g = _fusion_profil(s, fr, par)[0]
+    if g: return g
     if n == fr["daten"]["name"]: return None
     if not 2 <= len(n) <= 40 or set(n) & set(VERBOTEN): return "name_ungueltig"
+    eigene = {AZ.partei(x) for x in (fr.get("intern") or {}).get("parteien", ())} | {v[1] for x in (fr.get("intern") or {}).get("parteien", ()) for v in AZ.namen_merken(s)["parteien"].get(x, ())} | {AZ.PARTEIEN[x]["name"] for x in (fr.get("intern") or {}).get("parteien", ()) if x in AZ.PARTEIEN}   # 132 die Namen der beiden sind erlaubt
     belegt = AZ.namen_vergeben(s) | {str(x) for x in _BELEGT} | {AZ.partei(x) for x in W.PARTEIEN}
-    return "name_vergeben" if n.lower() in {x.lower() for x in belegt} else None
+    return "name_vergeben" if n.lower() in {x.lower() for x in belegt} - {x.lower() for x in eigene} else None
 PRUEFER["fusionsname"] = _p_fusion
 @folge_von("fusionsname")
 def _fusion_folge(s, fr, a, par):
     n = " ".join(str(par.get("name", fr["daten"]["name"]) or "").split())
-    if n != fr["daten"]["name"]: s.anzeigename = dict(getattr(s, "anzeigename", None) or {}, **{fr["partei"]: n}); s.melde(f"Die fusionierte Partei heißt nun {n}")
+    from .. import anzeige as AZ, waehler as W
+    import kern.modell as MM
+    A = sys.modules["abgeleitet"]; p = fr["partei"]; _, typ, ziele, pos = _fusion_profil(s, fr, par)
+    if typ:
+        if typ != A.TYP.get(p): A.TYP[p] = typ; (MM.KLIENTEL.add if typ == "Klientel" else MM.KLIENTEL.discard)(p)
+        MM.ZIELMILIEUS[p] = list(ziele); A.D["ZIEL"][p] = list(ziele)
+        for x, y in pos.items():
+            if round(A.POS[p][x]) != round(y): W.M.D["positionen"][p][x] = y; A.POS[p][x] = y
+        if getattr(s, "listen", None): W.setze_listen(s.listen)
+    st = AZ.namen_merken(s); marke = f"Fusion {n}"
+    st["parteien"].setdefault(p, [["", AZ.PARTEIEN[p]["name"] if p in AZ.PARTEIEN else p, None]]).append([s.datum.isoformat(), n, marke])
+    if n not in st["vergeben"]: st["vergeben"].append(n)
+    s.anzeigename = dict(getattr(s, "anzeigename", None) or {}, **{p: n}); s.melde(f"Die fusionierte Partei heißt nun {n}")
 
 # ---- Stimmteilung ----
 def stimmteilung(s, B_, listen, namen):

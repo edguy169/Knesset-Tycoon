@@ -665,10 +665,12 @@ def umfragen(b, p):
             "eigene": {"datum": iso(wa[-1][0]), "reihen": [{"liste": x, "w": [round(d[1].get(x, 0)) for d in wa]} for x in (L, gross)]} if wa else None,
             "meine": meine, "ergebnis": umfrage_ergebnis(b, eig, nr) if eig else None}
 
-def _redet_echt(s, p, q):
+def _aussichten(s, p, q):
+    """133 je Form die echte Aussicht, nur Formen, bei denen ein Ja denkbar ist"""
     from kern.aktionen import buendnisse as BN
-    if BN._grund(s, p, q): return False
-    with BN.probe(s): d = BN._angebot(s, p, q, "anschluss", None, True, None, 0); return isinstance(d, str) or BN._rechnen(s, p, q, d) is not None
+    if BN._grund(s, p, q): return {}
+    with BN.probe(s): r = {f"{f}{'|' + w if w else ''}": BN.aussicht(s, p, q, f, w) for f, w in (("anschluss", "ich_gehe"), ("anschluss", "sie_kommen"), ("fusion", None))}
+    return {k: v for k, v in r.items() if v}
 
 @sicht("Anbieten")
 def anbieten(b, p):
@@ -678,14 +680,18 @@ def anbieten(b, p):
         if q == b.ich: continue
         try: w = KM.bw(q, b.ich)
         except Exception: w = -100
-        farbe = stufen(-w, (-60, "gruen", "will reden"), (-20, "gelb", "vielleicht"), (None, "rot", "will nicht reden"))
-        if not _SP.ist(q) and not _redet_echt(s, b.ich, q): farbe = c("rot", "will nicht reden")   # 19 Anzeige wie die echte Prüfung
-        z.append({"partei": q, "farbe": farbe, "w": w})   # Vorschlag bis pruefen() die Farbe liefert, Grenze 60 wie Zeile Nähe
-    z.sort(key=lambda x: -x["w"]); [x.pop("w") for x in z]; g = p.get("partei") or z[0]["partei"]; ch, c2 = PO.chef(s, b.ich), PO.chef(s, g)
+        if _SP.ist(q): formen, farbe = {"anschluss|ich_gehe": "gelb", "anschluss|sie_kommen": "gelb", "fusion": "gelb"}, c("grau", "anderer Spieler")
+        else:   # 133 die Farbe ist die beste echte Aussicht, nur reden ist kein Grün
+            formen = _aussichten(s, b.ich, q); beste = next((f for f in ("gruen", "gelb", "orange", "rot", "schwarz") if f in formen.values()), None)
+            farbe = c(beste, {"gruen": "gute Chance", "gelb": "vielleicht", "orange": "verlangt mehr", "rot": "kaum", "schwarz": "kaum"}[beste]) if beste else c("grau", "will nicht reden")
+        z.append({"partei": q, "farbe": farbe, "w": w, "formen": formen})
+    z.sort(key=lambda x: (not x["formen"], ("gruen", "gelb", "orange", "rot", "schwarz", "grau").index(x["farbe"]["f"]), -x["w"])); [x.pop("w") for x in z]
+    if not z: return {"ich": None, "zeilen": []}
+    g = p.get("partei") if any(x["partei"] == p.get("partei") for x in z) else z[0]["partei"]; ch, c2 = PO.chef(s, b.ich), PO.chef(s, g)
     ge = [x for x in A.prioritaeten(g)][:4] if g in A.POS else []
     from kern.aktionen import buendnisse as BN
     with BN.probe(s): klein, gross = BN._paar(s, b.ich, g)   # 53 vor dem Abschicken steht da, wer in wem aufgeht
-    return {"geht_auf": klein, "bleibt": gross, "ich": b.ich, "zeilen": z, "partei": g, "farbe": next(x["farbe"] for x in z if x["partei"] == g), "chef": ch and ch["name"], "chef2": c2 and c2["name"], "gesetze": ge}
+    return {"formen": next(x["formen"] for x in z if x["partei"] == g), "geht_auf": klein, "bleibt": gross, "ich": b.ich, "zeilen": z, "partei": g, "farbe": next(x["farbe"] for x in z if x["partei"] == g), "chef": ch and ch["name"], "chef2": c2 and c2["name"], "gesetze": ge}
 @sicht("Aufstellung")
 def aufstellung(b, p):
     s = b.s; par = b.ich or V.HAUPT.get(max(b.sz, key=b.sz.get)); f = PO.FRAKTION_DER_PARTEI.get(par, par); ups = getattr(s, "umfrage_partei_sitze", None) or {}; n = round(ups.get(par, FI.partei_sitze(s).get(par, 0)))

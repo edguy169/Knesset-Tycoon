@@ -250,7 +250,8 @@ def ereignis_listen(s, nur_alte=False):
     for p in Valle: _UM.vor_entscheidung(s, p)                   # v338 (Lücke 44) Rang 2 vor dem Ereignis Listen
     # v338 (Lücke 44) verhandelt wird mit der eigenen Umfrage, also mit Messfehler (Ü ein gemeinsamer Messwurf, 1.000 Befragte)
     Vm = {p: max(0.05, v + 100 * s.zufall.gauss(0, _UM.fehler(v / 100, 1000))) for p, v in Valle.items()}
-    V = {p: v for p, v in Vm.items() if Valle[p] >= 0.3 or SP.ist(p)}         # Parteien ohne nennenswerte Wähler verhandeln nicht (Ü), Spieler immer
+    from .buendnis import RUHEND as _ruh
+    V = {p: v for p, v in Vm.items() if p not in _ruh and (Valle[p] >= 0.3 or SP.ist(p))}         # Parteien ohne nennenswerte Wähler verhandeln nicht (Ü), Spieler immer
     einstellen(s, V)
     # 253. Chance zu regieren je Partei für den Wert der Spitze (wie 248 a)
     B.CHANCE_REG.clear()
@@ -684,8 +685,5 @@ def fraktion_verlassen(s, p, L, f, sp, will=False, opposition=False, aufloesen=F
     if will: s.nachverhandeln = True; s.melde(f"{p} will in die Regierung, Nachverhandlung")
     from .regierung import setze_sitze
     setze_sitze(s.sitze)
-    for L2, n2 in s.sitze.items():
-        f2 = FRAKTION_DER_LISTE.get(L2)
-        if f2: _V.SITZE[f2] = n2
     if not aufloesen: von_der_liste(s, [p])   # 501
     return True
