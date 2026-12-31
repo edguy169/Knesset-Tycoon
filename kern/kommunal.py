@@ -530,7 +530,7 @@ def verdruss_bilanz(s, r, v, listen):
         if tot <= 0: continue
         sh = {p: x / tot for p, x in anteil.items()}
         d = 0.0
-        if alt and (s.datum - alt[0]).days >= 182: d += 30 * sum(sh.get(p, 0) for L in alt[1] for p in L.split("+"))
+        if alt and (s.datum - alt[0]).days >= 182: d += 30 * sum(sh.get(p, 0) for L in sorted(alt[1]) for p in L.split("+"))
         neu_l = [set(l) for l in listen]
         for al in alte_listen:
             al = set(al) if not isinstance(al, str) else set(al.split("+"))

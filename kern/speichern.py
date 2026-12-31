@@ -22,7 +22,10 @@ GRENZE_BYTES = 1 << 30            # entpackt höchstens 1 GB, gegen absichtlich 
 _HIER = os.path.dirname(os.path.abspath(__file__))
 _VT = ("abgeleitet", "vtest", "block3", "rob")          # liegen in kern/vt und werden mit kurzem Namen geladen
 # nicht gesichert und beim Laden geleert, reine Zwischenspeicher mit vollständigem Schlüssel (kern/modell.py, Geometrie der Milieus)
-LEEREN = {("kern.modell", "_GEO"), ("kern.modell", "_GEO_WTS"), ("kern.wahlneu", "_SPEICHER")}
+LEEREN = {("kern.modell", "_GEO"), ("kern.modell", "_GEO_WTS"), ("kern.wahlneu", "_SPEICHER"),
+          # Zwischenspeicher der Verhandlung, bis 1.1 machten sie einen Spielstand bis zu 40 MB größer als nötig
+          ("abgeleitet", "_WU"), ("kern.gesetze", "_RW_WERT"), ("kern.gesetze", "_RW_SCHNELL"), ("kern.gesetze", "_RW_FARBE"), ("kern.gesetze", "_RW_GEW"),
+          ("block3", "_SITZE_SP"), ("block3", "_LWC"), ("vtest", "_WRK"), ("kern.land", "_DRUCK_MEMO"), ("kern.politiker", "_CK_CACHE"), ("kern.politiker", "_CR_CACHE")}
 # nicht gesichert und beim Laden nicht angefasst. _BC_C hält die übersetzte C-Rechnung, _IGM eine Lesefunktion, _SNAP den Startzustand
 # für neue Spiele, LISTE die historischen Ereignisse mit ihren Funktionen
 # (ändert sich nur beim Laden des Moduls), AUSLOESER und WR_STAND ebenso feste Tabellen mit Funktionen

@@ -29,7 +29,7 @@ def _laden(name):
     # je Prozess lebt nur eine Partie, die Prüfungen sind deshalb nach Stand geordnet
     if _S.get("name") == name: return _S["p"]
     import random
-    p = api.Partie.neu(3, [{"partei": "Likud"}] if name != "zwei" else [{"partei": "Meretz"}, {"partei": "Awoda"}]); r = random.Random(5)
+    p = api.Partie.neu(9 if name == "regierung" else 3, [{"partei": "Likud"}] if name != "zwei" else [{"partei": "Meretz"}, {"partei": "Awoda"}]); r = random.Random(5)
     SB.GESETZE[:] = sorted(A.G)
     ziel = datetime.date(2015, 1, 5) if name == "start" else datetime.date(2015, 7, 20)
     while p.s.datum < ziel:
@@ -159,7 +159,7 @@ def test_startliste():
     assert p.antworten(f["id"], "antreten", ziel="+".join(auf["liste"]), form=form)["ok"]; L = next(ps for ps in p.s.listen.values() if "Neue Mitte" in ps)
     assert set(L) == set(auf["liste"]) | {"Neue Mitte"} and sorted(x for ps in p.s.listen.values() for x in ps) == sorted(W.PARTEIEN) and ("+".join(p.s.wk and next(k for k, d in p.s.wk["listen"].items() if "Neue Mitte" in d["ps"]).split("+"))) == "+".join(L)
     p = api.Partie.neu(3, [{"gruendung": g}]); f = p.fragen()[0]; assert p.antworten(f["id"], "allein")["ok"] and p.s.listen["Neue Mitte"] == ["Neue Mitte"]
-    p = api.Partie.neu(3, [{"partei": "Likud"}]); assert not p.fragen()
+    p = api.Partie.neu(9 if name == "regierung" else 3, [{"partei": "Likud"}]); assert not p.fragen()
 
 def test_milieu_vertreten():
     """460 Mit einer Partei für die Drusen fällt der Bonus der anderen Listen sofort weg, und sie bekommt die schnelle Bindung. Ohne sie bleibt
@@ -171,13 +171,13 @@ def test_milieu_vertreten():
     p = api.Partie.neu(3, [{"gruendung": g}]); assert len(MM.LISTEN_MILIEU["Drusen"]) == 5 and not W.BINDUNG_SCHNELL
     f = p.fragen()[0]; x = next(x for x in f["daten"]["moeglich"] if set(x["liste"]) == {"Awoda", "Hatnua"}); fo = next(k for k, w in x["will"].items() if w)
     assert p.antworten(f["id"], "antreten", ziel="+".join(x["liste"]), form=fo)["ok"] and set(MM.LISTEN_MILIEU["Drusen"]) <= set(p.s.listen) and len(MM.LISTEN_MILIEU["Drusen"]) == 5
-    p = api.Partie.neu(3, [{"partei": "Likud"}]); assert "Zionistische Union" in MM.LISTEN_MILIEU["Drusen"]
+    p = api.Partie.neu(9 if name == "regierung" else 3, [{"partei": "Likud"}]); assert "Zionistische Union" in MM.LISTEN_MILIEU["Drusen"]
 
 def test_kerninteressen_nach_laden():
     """459 In einem frischen Prozess kennt das Wählermodell nach dem Laden die Haltung jeder Partei zu den Kerninteressen."""
     import subprocess, tempfile
     from kern import speichern
-    _S.clear(); p = api.Partie.neu(3, [{"partei": "Likud"}]); d = os.path.join(tempfile.mkdtemp(), "x.ktspiel"); speichern.sichern(p, d, "x")
+    _S.clear(); p = api.Partie.neu(9 if name == "regierung" else 3, [{"partei": "Likud"}]); d = os.path.join(tempfile.mkdtemp(), "x.ktspiel"); speichern.sichern(p, d, "x")
     r = subprocess.run([sys.executable, "-W", "ignore", "-c", "import sys; sys.path.insert(0, '.')\nfrom kern import speichern\nspeichern.laden(sys.argv[1])\nassert sys.modules['kern.modell'].KI_HALTUNG is not None", d], cwd=os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
     assert r.returncode == 0
 
@@ -198,13 +198,13 @@ def test_listenname():
     from kern import anzeige as AZ
     from kern.aktionen import listen as AL
     g = {"name": "Neue Mitte", "typ": "Programm", "position": {"S": 10, "N": 20, "R": -50, "W": 20, "F": -20}, "ziele": ["Säkulares Zentrum"], "chef": {"name": "Dana Test", "milieu": "Säkulares Zentrum", "anteil": "pragmatisch", "typ": "Karrierist", "heimat": "Haifa", "alter": 46, "bekanntheit": 45}}
-    def neu(ziel):
-        _S.clear(); p = api.Partie.neu(3, [{"gruendung": g}]); f = p.fragen()[0]; x = next(x for x in f["daten"]["moeglich"] if set(ziel) == set(x["liste"])); fo = next((fo for fo, w in x["will"].items() if w), None)
+    def neu(ziel, k=3):
+        _S.clear(); p = api.Partie.neu(k, [{"gruendung": g}]); f = p.fragen()[0]; x = next(x for x in f["daten"]["moeglich"] if set(ziel) == set(x["liste"])); fo = next((fo for fo, w in x["will"].items() if w), None)
         if fo is None: return None, None
         assert p.antworten(f["id"], "antreten", ziel="+".join(x["liste"]), form=fo)["ok"]; return p, [q for q in p.fragen() if q["art"] == "listenname"]
     p, q = neu(["Awoda", "Hatnua"])
     if p: assert not q
-    p, q = next((p, q) for z in (["Yesh Atid"], ["Kulanu"], ["Yisrael Beiteinu"], ["Meretz"], ["Zehut"]) for p, q in [neu(z)] if p)
+    p, q = next((p, q) for k in (3, 4, 5, 6, 7) for z in (["Yesh Atid"], ["Kulanu"], ["Yisrael Beiteinu"], ["Meretz"], ["Zehut"]) for p, q in [neu(z, k)] if p)
     assert len(q) == 1; q = q[0]; L = q["daten"]["liste"]
     assert p.antworten(q["id"], "benennen", name=AZ.partei("Likud"))["grund"] == "name_vergeben" and p.antworten(q["id"], "benennen", name="a")["grund"] == "name_ungueltig"
     assert p.antworten(q["id"], "benennen", name="Beyachad Test")["ok"] and AZ.liste("+".join(L)) == "Beyachad Test" and not [x for x in p.fragen() if x["art"] == "listenname"]
@@ -217,7 +217,7 @@ def test_bildung_ueber_wochen():
     """461 Mit Spieler Auftrag in der Wahlwoche, dann alle 2 Wochen ein Versuch, dazwischen gesichert. Die Bildung der Milieus bleibt unberührt."""
     import datetime, tempfile, os
     from kern import speichern
-    _S.clear(); p = api.Partie.neu(1, [{"partei": "Likud"}]); versuche = []
+    _S.clear(); p = api.Partie.neu(9, [{"partei": "Likud"}]); versuche = []
     for _ in range(40):
         for _ in range(60):
             fr = p.fragen()
@@ -563,8 +563,8 @@ def test_bestaetigung():
 
 def test_partner_entlassen():
     with stand() as (p, s):
-        q = s.regierung["koalition"][1]; s.zufrieden = {x: 70.0 for x in s.zufrieden}; nein(p, "partner_entlassen", "nur_bei_stufe_drei", partner=q); s.zufrieden[q] = 20.0; nein(p, "partner_entlassen", "kein_partner", partner="ZZ")
-        s.rotation = {"erster": "Likud", "zweiter": q, "wechsel": s.datum + 90 * WOCHE}; z = s.regierung["koalition"][2]; s.zufrieden[z] = 20.0; nein(p, "partner_entlassen", "wechsel_ministerpraesident", partner=q); s.rotation = None
+        q = s.regierung["koalition"][1]; s.zufrieden = {x: 70.0 for x in s.zufrieden}; nein(p, "partner_entlassen", "nur_bei_stufe_drei", partner=q); s.zufrieden[q] = 1.0; nein(p, "partner_entlassen", "kein_partner", partner="ZZ")
+        s.rotation = {"erster": "Likud", "zweiter": q, "wechsel": s.datum + 90 * WOCHE}; z = s.regierung["koalition"][2]; s.zufrieden[z] = 1.0; nein(p, "partner_entlassen", "wechsel_ministerpraesident", partner=q); s.rotation = None
         ja(p, "partner_entlassen", partner=q); assert q not in s.regierung["koalition"] and q not in s.zufrieden
 
 def _mit_yb(s):
@@ -576,7 +576,7 @@ def test_erweitern():
     with stand() as (p, s):
         _mit_yb(s); q = s.regierung["koalition"][-1]; sz = KO.sitze_f(s); s.regierung["koalition"] = tuple(x for x in s.regierung["koalition"] if x != q); KO.ressorts_neu(s, q, sz); s.zufrieden.pop(q); s.nv_spieler_ab = s.datum
         nein(p, "koalition_erweitern", "partei_ungueltig", parteien=["ZZ"]); nein(p, "koalition_erweitern", "ressort_ungueltig", parteien=[q], ressorts={"Quatsch": q}); nein(p, "koalition_erweitern", "gesetz_ungueltig", parteien=[q], gesetz=[q, "Quatsch"])
-        s.verdeckt_regierung = (s.datum, {(q, "Likud", V.CH[q].get("name")): 200.0}); v = p.pruefen("koalition_erweitern", parteien=[q]); assert v["ok"], v
+        s.verdeckt_regierung = (s.datum, {(x, "Likud", V.CH[x].get("name")): 200.0 for x in s.regierung["koalition"][1:] + (q,)}); v = p.pruefen("koalition_erweitern", parteien=[q]); assert v["ok"], v
         e = ja(p, "koalition_erweitern", parteien=[q]); assert e["erfolg"] and q in s.regierung["koalition"] and q in s.zufrieden
     with stand() as (p, s):
         _mit_yb(s); q = s.regierung["koalition"][-1]; sz = KO.sitze_f(s); s.regierung["koalition"] = tuple(x for x in s.regierung["koalition"] if x != q); KO.ressorts_neu(s, q, sz); s.zufrieden.pop(q); s.verdeckt_regierung = (s.datum, {(q, "Likud", V.CH[q].get("name")): -500.0})

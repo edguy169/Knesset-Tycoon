@@ -1035,7 +1035,8 @@ def setze_listen(listen):
     _mm._TEIL[0] = {"ki": M._ki()}   # Zwischenspeicher nur für diesen Aufruf (Laufzeit, gleiches Ergebnis)
     try:
         V = vorb(P)
-        V2 = vorb({k: v for k, v in P.items() if k not in ("rel_grenze", "klientel", "rel_grenze_anteil")}, ohne_punkte=bool(AUSN_FREI)) if AUSN else None
+        V2 = vorb({k: v for k, v in P.items() if k not in ("rel_grenze", "klientel", "rel_grenze_anteil")}, ohne_punkte=bool(AUSN_FREI)) if AUSN and not _WN.AN else None
+        if _WN.AN: V["issue"] = np.broadcast_to(np.zeros((1, 1, 1)), V["issue"].shape)   # das neue Modell braucht die Nähe je Stützstelle nicht, nur ihre Zahl
     finally: _mm._TEIL[0] = None
     _v2_frei(V2)
     globals()["cap"] = V["cap"]

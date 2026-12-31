@@ -14,7 +14,7 @@ def test_sturz():
     assert any(r.get(p) for r in s.raete.values()), "Likud sitzt in Räten, sonst prüft das nichts"
     s.zufrieden["Kulanu"] = 1.0; assert K.partner_blockiert(s)
     assert not K.misstrauen(s, nur_opposition=True) and s.regierung["koalition"] == alt and s.misstrauen_pause > s.datum
-    neu = {"Likud": 26, "Zionistische Union": 32, "Yesh Atid": 15, "Meretz": 6, "Kulanu": 12, "Vereinte Liste": 6, "Jüdisches Heim": 6, "Shas": 6, "Yisrael Beiteinu": 6, "UTJ": 5}
+    neu = {"Likud": 26, "Zionistische Union": 32, "Yesh Atid": 15, "Meretz": 7, "Kulanu": 12, "Vereinte Liste": 6, "Jüdisches Heim": 6, "Shas": 6, "Yisrael Beiteinu": 5, "UTJ": 5}
     s.sitze.update(neu); V.SITZE.update({f: n for f, n in K.sitze_f(s).items() if f in V.SITZE}); assert sum(s.sitze.values()) == 120
     s.misstrauen_pause = None; s.eigene_umfragen.clear(); wahl = [d for d, x in s.chronik if x.startswith("Knessetwahl")][-1]
     s.umfragen = [x for x in s.umfragen if x[0] <= wahl] + s.umfragen[-1:]   # die alten Umfragen passen nicht zu den umgebauten Sitzen

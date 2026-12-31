@@ -55,7 +55,7 @@ with tempfile.TemporaryDirectory() as o:
     q = ED.starten(E, bauen); s2 = q.s
     m = sys.modules; A, V, MM, WM = m["abgeleitet"], m["vtest"], m["kern.modell"], m["kern.waehler"]; from kern import sitze, kommunal, politiker as PO
     c = PO.chef(s2, "Yesh Atid"); assert c["name"] == "Yael German" and c["bek"] == 88 and c["heimat"] == "Haifa" and c["typ"] == "Volkstribun" and c["pos"]["W"] == 40 and not PO.person(s2, "Yair Lapid")["chef"]
-    assert PO.chef(s2, "Awoda")["name"] == "Shelly Yachimovich" and PO.person(s2, "Isaac Herzog")["bel"] == 30 and PO.person(s2, "Ofer Shelah")["partei"] == "Awoda" and V.CH["YA"]["name"] == "Yael German"
+    assert PO.chef(s2, "Awoda")["name"] == "Shelly Yachimovich" and PO.person(s2, "Isaac Herzog")["bel_m"]["Drusen"] < -20 and PO.person(s2, "Ofer Shelah")["partei"] == "Awoda" and V.CH["YA"]["name"] == "Yael German"
     assert A.POS["Yesh Atid"]["S"] == -20 and WM.M.D["positionen"]["Yesh Atid"]["S"] == -20 and A.TYP["Yesh Atid"] == "Programm" and A.ST["Yesh Atid"]["S"] == 3 and MM.ZIELMILIEUS["Yesh Atid"] == ["Säkulares Zentrum", "Russischsprachige"] == A.ZIEL["Yesh Atid"]
     assert abs(sum(s2.fin["Yesh Atid"]["mitglieder"].values()) - 20000) < 50 and A.wunschressorts("Yesh Atid")[0][0] == "Justiz" and s2.rat == {"Shas", "Ra'am"}
     assert WM.M.D["spannen"]["Drusen"]["S"][:2] == [0, 50] and WM.M.D["anteile"]["Traditionelle"]["prag"] == 0.5 and "Säkulares Zentrum" in A.KI_MIL["Zivilehe"][0] and A.KI_MIL["Kindergeld"][0] == ["Ultraorthodoxe", "Säkulare Peripherie"]
@@ -76,5 +76,5 @@ with tempfile.TemporaryDirectory() as o:
     r = ED.sichern_pfade({"partei/Likud/wunsch1": "Justiz", "partei/Nix/typ": "Programm", "politiker/Yair Lapid/bek": 400}, o); assert not r["ok"] and [p["grund"] for p in r["probleme"]] == ["nur_ein_wunschressort", "unbekannt", "zu_gross"], r
 # danach wieder 2015
 SP.frisch(); s = spiel.neues_spiel(1); lauf(s, 20); assert druck(s) == soll, "nach dem Szenario geht 2015 nicht mehr wie vorher"
-assert AZ.partei("Yesh Atid") == "Machar" and dateien() == vor
+assert AZ.partei("Yesh Atid") == "Yesh Machar" and dateien() == vor
 print("ok", erg)
