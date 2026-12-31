@@ -648,6 +648,7 @@ def woche(s):
 def _w_anfang(s):
     politiker.milieu_vertreten(s)   # 460
     if SP.MENSCHEN: from . import parteien as _PAs; _PAs.haltungen_woche(s)
+    from . import parteien as _PAc; _PAc.chef_und_partei(s)   # 235
     ende = s.datum + datetime.timedelta(days=6)
     ereignisse.woche(s, s.zufall)                    # 1 Ereignisse
     rotelinien.woche(s)

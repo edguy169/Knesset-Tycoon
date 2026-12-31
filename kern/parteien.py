@@ -651,6 +651,27 @@ def festlegung_mitnehmen(s, klein, gross, art, vor=False):
         if z is not None and art == "fusion" and (vor or gross not in fest): fest[gross] = z
     _A().wr_leeren()
 
+def chef_und_partei(s):
+    """235 (Pascal, 31. Dezember 2026) In einer Personenpartei haben Chef und Partei immer dieselbe Position. Ändert die Partei etwas, geht der Chef
+    mit, ein neuer Chef und ein Gründer bringen ihre Position mit."""
+    from .politiker import chef
+    A = _A(); erst = getattr(s, "partei_chef", None) is None
+    if erst: s.partei_chef = {}
+    neu = False
+    for p in list(A.POS):
+        c = chef(s, p)
+        if not c: continue
+        war = s.partei_chef.get(p); s.partei_chef[p] = c["name"]
+        if A.TYP.get(p) != "Personen" or c.get("pos") is None: continue
+        if erst or war == c["name"]: c["pos"].update({a: float(A.POS[p][a]) for a in A.POS[p] if a in c["pos"]}); continue
+        for a in A.POS[p]:
+            if a not in c["pos"] or abs(A.POS[p][a] - c["pos"][a]) < 0.5: continue
+            A.POS[p][a] = float(c["pos"][a]); neu = True
+            if a in W.M.D["positionen"].get(p, {}): W.M.D["positionen"][p][a] = float(c["pos"][a])
+    if neu:
+        A.wr_leeren()
+        if getattr(s, "listen", None): W.setze_listen(s.listen)
+
 def haltungen_woche(s):
     """Beim Wochenwechsel werden die vorgemerkten Haltungen der Spieler gültig (Doc Gründung und Position einer Partei)."""
     for (p, g), z in list(getattr(s, "haltung_neu", {}).items()):

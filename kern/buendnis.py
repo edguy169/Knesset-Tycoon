@@ -357,6 +357,7 @@ def zusammenlegen(s, klein, gross, art, chef_=None, zusage=True, bleibt=None):
         elif gross in PO.rat(s) or A.TYP.get(gross) == "Personen": wechsel = PO.pw(ck) > PO.pw(cg)
         else: wechsel = bool(PO.abstimmung(s, gross, cg, ck, s.zufall, abzug=False))
         if wechsel: cg["chef"] = False; ck["chef"] = True; PO.chef_wechsel(s, gross, cg, ck)
+    if getattr(s, "partei_chef", None) is not None and PO.chef(s, gross): s.partei_chef[gross] = PO.chef(s, gross)["name"]   # 235 die Fusion hat ihre eigene Position, der Chef geht mit
     from . import listenereignis as _LEc
     for f_ in _V.HAUPT:
         if _V.HAUPT[f_] == gross: _V.CH[f_] = dict(_V.CH.get(f_) or {}, **_LEc._chef(s, gross))
