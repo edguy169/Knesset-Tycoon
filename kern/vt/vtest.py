@@ -1306,10 +1306,28 @@ def ohne_sprenger(kopf, bew, fehl):
 def angebot_ohne_streit(kopf, c):
     """127 Scheitert die Koalition nur am Koalitionsgesetz, bietet der Verhandler zuerst ohne es an."""
     a = standardangebot(kopf, c)
-    if not a["gesetz"] or not GESETZ_AUSWEG: return a
-    kann = lambda x: all(dreieck_cdf(-15 - summe(f, kopf, c, x["halter"], x["gesetz"])[0]) < 1 for f in c[1:])
+    if not GESETZ_AUSWEG: return a
+    wert = lambda f, x: summe(f, kopf, c, x["halter"], x["gesetz"])[0]
+    kann = lambda x: all(dreieck_cdf(-15 - wert(f, x)) < 1 for f in c[1:])
     if kann(a): return a
-    b = standardangebot(kopf, c, mit_gesetz=False); return b if kann(b) else a
+    b = standardangebot(kopf, c, mit_gesetz=False) if a["gesetz"] else a
+    if kann(b): return b
+    if not AUSWEG_ZUSAGEN: return a
+    # 61 (Alpha 1.2) In der Sondierung sagen alle ja, weil die Wunschressorts dort noch nicht zählen. Beim Angebot fielen solche Koalitionen dann
+    # still heraus, sobald einer sein Wunschressort nicht bekam. Jetzt macht der Verhandler vorher dieselben Zugeständnisse wie auf ein
+    # Gegenangebot, dem Schwächsten zuerst, je Partner höchstens zwei, solange er selbst nicht unter 0 fällt
+    for x in (a, b):
+        y = {"benannt": dict(x["benannt"]), "anzahl": dict(x["anzahl"]), "gesetz": x["gesetz"], "halter": x["halter"]}; mal = Counter()
+        while True:
+            schwach = [f for f in c[1:] if dreieck_cdf(-15 - wert(f, y)) >= 1]
+            if not schwach: return y
+            f = min(schwach, key=lambda q: (wert(q, y), q))
+            z = zugestehen(kopf, c, f, y["benannt"], y["anzahl"], y["gesetz"], y["halter"]) if mal[f] < 2 else None
+            if not z: break
+            mal[f] += 1; y = dict(zip(("benannt", "anzahl", "gesetz", "halter"), z))
+        if a is b: break
+    return a
+AUSWEG_ZUSAGEN = "ausweg_zusagen" not in (_os.environ.get("KT_AUS") or "").split(",")
 GESETZ_AUSWEG = "gesetz_ausweg" not in (_os.environ.get("KT_AUS") or "").split(",")
 EMPFEHLER_ZUERST = "empfehler_zuerst" not in (_os.environ.get("KT_AUS") or "").split(",")
 def empfehler_vor(kopf, bew, wert):
@@ -1469,7 +1487,9 @@ def formation(seed, log=False):
             frisch = ohne_sprenger(kopf, frisch, gescheitert)
             if not frisch: continue
             wert, own, c, ang = frisch[0]
-            if wert <= 0: gescheitert.add(c); continue
+            # 61 Bleibt nur eine Koalition, bei der ein Partner sein Mindestes nicht bekommt, wird trotzdem verhandelt, dann steht in den Nachrichten,
+            # wer nein gesagt hat. Übersprungen wird nur, wer sein Nein schon gezeigt hat
+            if wert <= 0 and (not AUSWEG_ZUSAGEN or any((f, kopf) in aufgedeckt for f in c[1:])): gescheitert.add(c); continue
             set_reich(c)
             # Antworten mit bis zu 2 Runden Gegenangeboten
             versucht.add((c, tuple(sorted(ang["benannt"].items())), tuple(sorted(ang["anzahl"].items())), ang["gesetz"]))

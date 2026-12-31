@@ -70,7 +70,8 @@ def zusammen(s, r):
     teile = AKTIV[0] if AKTIV else []
     if not teile or not r.get("combo"): return r, {}, []
     r = dict(r); combo = list(r["combo"]); tol = list(r.get("tolerierer") or ()); halter = dict(r.get("halter") or {}); je = {}; weg = []
-    geteilt = {m["f"] for m in teile}
+    geteilt = {m["f"] for m in teile}; welle = [x[1:] for x in combo if x.startswith("~")]
+    if welle: combo = [x for x in combo if not x.startswith("~")]; tol = tol or welle   # 61 mit Tolerierern stehen sie noch mit ~ in der Kombination
     for res, h in halter.items():
         if h in geteilt: je[res] = _V.HAUPT[h]
     lage = lambda f: "drin" if f in combo else ("tol" if f in tol else "draussen")
@@ -88,7 +89,7 @@ def zusammen(s, r):
         if r.get("kopf") == fp: r["kopf"] = f
         if r.get("gesetz") and r["gesetz"][0] == fp: r["gesetz"] = (f, r["gesetz"][1])
         if r.get("rot"): r["rot"] = tuple(f if x == fp else x for x in r["rot"])
-    r.update(combo=tuple(combo), halter=halter)
+    r.update(combo=tuple(combo) + (tuple("~" + x for x in tol) if welle else ()), halter=halter)
     if "tolerierer" in r: r["tolerierer"] = type(r["tolerierer"] or ())(tol)
     return r, je, weg
 

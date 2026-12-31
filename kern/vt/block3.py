@@ -1154,8 +1154,9 @@ def verhandlung(seed, log=False):
             (g1, v1, L1, M1, fr1), (g2, v2, L2, M2, fr2) = gebote[0], gebote[1]
             drei = tuple(L1 + L2 + M1)
             # 483 Die Bieter müssen auch miteinander wollen (Doc Versteigerung), also jede Partei zu jeder anderen passen. Vorher zählte nur die
-            # Summe, so kamen Yesh Atid und Zehut über die Partei von Gantz auf eine Liste
-            if passen(drei) and (not NAH or all(_au(y, drei, T, [z for z in drei if z not in T]) for T in (L1, L2, M1) for y in T)) and not any(mensch(y) for y in drei) and len(drei) <= 4 and not (ALTE_LISTE_EINMAL and tuple(sorted(drei)) in versucht) and all(summe(y, drei, fr1, None) >= 0 for y in drei):
+            # Summe, so kamen Yesh Atid und Zehut über die Partei von Gantz auf eine Liste. 215 Wer in Not ist, braucht wenigstens eine nahe
+            # Partei auf der Liste (Vereinte Liste 2015), vorher wurde bei ihm gar nichts geprüft (Kulanu mit Jüdischem Heim, Tkuma und Otzma)
+            if passen(drei) and (not NAH or all(_au(y, drei, T, [z for z in drei if z not in T]) or not sicher([y]) and any(redet(y, z) for z in drei if z != y) for T in (L1, L2, M1) for y in T)) and not any(mensch(y) for y in drei) and len(drei) <= 4 and not (ALTE_LISTE_EINMAL and tuple(sorted(drei)) in versucht) and all(summe(y, drei, fr1, None) >= 0 for y in drei):
                 zu_dritt.append((L1, L2, M1, fr1)); continue
             preis = max(0.0, g2 - v1)
             n_pl = int(round(preis / (PLATZ_W * tg(xm, 1)))) if preis > 0 else 0
