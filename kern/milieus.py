@@ -369,8 +369,8 @@ def regionales_personal(s):
     for q in PO.aktive(s):
         rolle = q.get("amt") if q.get("amt") in ("Bürgermeister", "Vize-Bürgermeister", "Vorsitz Regionalrat") else ("kandidat" if q.get("kommunal_kandidat") else None)
         if not rolle or q.get("partei") not in W.PARTEIEN or q.get("heimat") not in reg or q["milieu"] not in W.MIL: continue
-        if rolle == "Bürgermeister": gew, bek, bel = 0.5, 100, min(100, q["bel"] + 10)
-        else: gew, bek, bel = 0.25, q["bek"], q["bel"]
+        if rolle == "Bürgermeister": gew, bek, bel = 0.5, 100, min(100, (W._WN.beliebtheit(q, q["milieu"]) if W._WN.AN else q["bel"]) + 10)
+        else: gew, bek, bel = 0.25, q["bek"], W._WN.beliebtheit(q, q["milieu"]) if W._WN.AN else q["bel"]
         m = q["milieu"]; anteil_r = reg[q["heimat"]]["wb"] * reg[q["heimat"]]["anteile"].get(m, 0) / mil_tot[m]
         wert = gew * W.P["eta"] * (bel - 30) / 50 * bek / 100 * anteil_r
         j = W.PARTEIEN.index(q["partei"])

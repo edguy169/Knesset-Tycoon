@@ -398,6 +398,7 @@ def zusammenlegen(s, klein, gross, art, chef_=None, zusage=True, bleibt=None):
     else: W.setze_listen({L: list(ps) for L, ps in W._START_LISTEN.items()})
     SP.partei_wechseln(s, klein, gross, bleibt)
     s.zusagen = [dict(z, partei=_tauschen(z.get("partei"), klein, gross), partner=_tauschen(z.get("partner"), klein, gross)) if z.get("seit") != s.datum else z for z in getattr(s, "zusagen", None) or []]   # 231
+    from . import ansehen; ansehen.liste(s, [gross, klein])   # 69
     s.melde(f"{klein} {'schließt sich' if art == 'anschluss' else 'fusioniert mit'} {gross}{' an' if art == 'anschluss' else ''}")
     if art == "fusion" and not mensch_: s.melde(f"Die fusionierte Partei heißt nun {s.anzeigename[gross]}")
     if art != "anschluss":

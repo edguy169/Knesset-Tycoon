@@ -742,6 +742,7 @@ def austritte(s):
         if werte:
             ziel = max(werte)[1]
             _austritt_log(s, p, ch, g, "wechsel")
+            from . import ansehen as _ANw; _ANw.wechselt_partei(p)   # 69
             s.melde(f"{p['name']} wechselt von {p['partei']} zu {ziel} (Groll {round(g)})")
             p["ex_partei"] = p["partei"]; p["ex"] = True
             p["partei"] = ziel; p["fraktion"] = FRAKTION_DER_PARTEI.get(ziel)
@@ -1143,6 +1144,7 @@ def nachfolge(s, partei, rnd, alt=None):
 def entlassen(s, partei, q):
     """Der Spieler entlässt einen Politiker ohne Amt (Doc Groll gegen Personen, +40 gegen den Chef). Seine Gruppe bekommt +15 Groll wie bei
     einem Chefwechsel (S, das Doc nennt keine Zahl)."""
+    from . import ansehen as _ANe; _ANe.entlassen(s, partei, q)   # 69
     ch = chef(s, partei); f = FRAKTION_DER_PARTEI.get(partei)
     if ch: groll_person(q, ch["name"], 40 * UEBERG[q["typ"]] * ANTF[q["anteil"]])
     if f: gruppen_groll_plus(s, f, q["milieu"], ANT_KURZ[q["anteil"]], 15)

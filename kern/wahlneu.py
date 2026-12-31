@@ -9,7 +9,7 @@ Vor der Wahl drei Söge nebeneinander (Ministerpräsident, Flügel und Milieu, H
 den Sögen am meisten, Kompromisslose am wenigsten, bei der Rettung umgekehrt.
 
 Alle Stärken (S) sind Testwerte und werden am Ende von 1.2 geeicht. Messschalter KT_AUS=wahlmodell_neu rechnet wie bis 1.1."""
-import json, math, os, sys
+import json, math, os, random, sys
 import numpy as np
 
 AN = "wahlmodell_neu" not in (os.environ.get("KT_AUS") or "").split(",")
@@ -50,36 +50,33 @@ def _start_lesen():
     if not _START:
         d = json.load(open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "daten", "politiker_2015.json"), encoding="utf-8"))
         for p in (d if isinstance(d, list) else next(iter(d.values()))): _START[p["name"]] = p.get("bel_milieu") or {}
-        _START.setdefault("", {})
     return _START
 def startwert(milieu, m, pos, name=None):
-    """69 (Formel von Pascal). Eigenes Milieu 70, sonst nach dem Verhältnis, danach die Lage in den Spannen. Kernachse dreifach,
-    Nebenachse doppelt, Randachse einfach, überall in der Spanne +5, sonst −1 je 3 Punkte (S, noch nicht bestätigt)."""
-    h = _start_lesen().get(name) or {}
-    if m in h: return float(h[m])
+    """69 (Formel von Pascal, Zahlen angenommen am 31. Dezember 2026). Eigenes Milieu 70, sonst nach dem Verhältnis, danach die Lage in
+    den Spannen. Kernachse dreifach, Nebenachse doppelt, Randachse einfach gewichtet, überall in der Spanne +5, sonst −1 je 3 Punkte
+    gewichteter Abstand, zwischen 5 und 95. Wer 2015 noch nicht dabei war, würfelt einmal bis zu 8 Punkte, gleich für alle Milieus."""
+    h = _start_lesen(); hand = h.get(name) or {}
+    if m in hand: return float(hand[m])
     W = _W(); D = W.M.D
     x = 70.0 if m == milieu else STUFE_BEL[max(-2, min(2, int(round(W._mm.REL_MIL.get(m, {}).get(milieu, 0)))))]
     if pos:
-        d = 0.0
+        d = t = 0.0
         for a in W.ACH:
-            lo, hi = D["spannen"][m][a][:2]; ab = max(lo - pos.get(a, 0.0), pos.get(a, 0.0) - hi, 0.0)
-            d += {"kern": 3, "neben": 2, "rand": 1}[W.M.stufe(m, a)] * ab
-        x += 5.0 if d <= 0 else -d / 3.0
-    return max(5.0, x)
+            lo, hi = D["spannen"][m][a][:2]; w = {"kern": 3, "neben": 2, "rand": 1}[W.M.stufe(m, a)]
+            t += w; d += w * max(lo - pos.get(a, 0.0), pos.get(a, 0.0) - hi, 0.0)
+        x += 5.0 if d <= 0 else -d / t / 3.0
+    if name and name not in h: x += random.Random(name).uniform(-8.0, 8.0)
+    return max(5.0, min(95.0, x))
 def beliebtheit(p, m):
     """Beliebtheit eines Politikers im Milieu, fester Startwert plus was sein Handeln seither bewegt hat."""
-    s0 = p.get("bel_start") or {}
-    b = s0.get(m)
+    b = (p.get("bel_start") or {}).get(m)
     if b is None: b = startwert(p.get("milieu"), m, p.get("pos"), p.get("name"))
-    fest = m in (_start_lesen().get(p.get("name")) or {})   # ein von Hand gesetzter Wert enthält die Lage im Januar 2015 schon
-    lw = 0.6 * (float(p["bel"]) - (float(p.get("bel_null", p["bel"])) if fest else 50.0))
-    return max(1.0, min(99.0, b + lw + (p.get("bel_m") or {}).get(m, 0.0)))
+    return max(1.0, min(99.0, b + (p.get("bel_m") or {}).get(m, 0.0)))
 def leute_setzen(s):
     W = _W(); LEUTE.clear()
     for p in s.politiker:
         if p.get("status") != "aktiv" or p.get("partei") not in W.PARTEIEN: continue
         if len(p.get("bel_start") or {}) != len(W.MIL):
-            p.setdefault("bel_null", float(p["bel"]))
             p["bel_start"] = {m: startwert(p.get("milieu"), m, p.get("pos"), p.get("name")) for m in W.MIL}
         LEUTE.setdefault(p["partei"], []).append((p["name"], float(p["bek"]), p.get("milieu"), {m: beliebtheit(p, m) for m in W.MIL}, bool(p.get("chef"))))
 def _leute(p):
@@ -88,8 +85,11 @@ def _leute(p):
     c = W.CHEF_AKTUELL.get(p) or W._CHEFS.get(p)
     if x and (not c or any(q[4] and q[0] == c[0] for q in x) or p != "__probe__"): return x
     if not c: return []
+    PE = sys.modules.get("kern.personen"); sp = PE._SPIEL[0] if PE else None
+    q = next((x for x in sp.politiker if x["name"] == c[0]), None) if sp is not None else None
+    if q: return [(c[0], float(c[1]), c[3], {m: beliebtheit(q, m) for m in W.MIL}, True)]
     pos = W._mm.KAND_POS.get(p) or W.M.D["positionen"].get(p)
-    return [(c[0], float(c[1]), c[3], {m: max(1.0, min(99.0, startwert(c[3], m, pos, c[0]) + 0.6 * (c[2] - 50))) for m in W.MIL}, True)]
+    return [(c[0], float(c[1]), c[3], {m: startwert(c[3], m, pos, c[0]) for m in W.MIL}, True)]
 
 def abnehmend(werte):
     """Der stärkste voll, jeder weitere halb so viel, zusammen höchstens das Doppelte (dieselbe Regel wie im Wahlkampf)."""

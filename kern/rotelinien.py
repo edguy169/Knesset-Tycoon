@@ -206,6 +206,7 @@ def un_rede_halten(s, scharf):
         lo, hi = LD.W.M.D["spannen"][m]["S"][:2]; mitte = (lo + hi) / 2
         if mitte >= 40: (LD.freude if scharf else LD.aerger)(s, m, 5)
         elif mitte < -10: (LD.aerger if scharf else LD.freude)(s, m, 5)
+    from . import ansehen; ansehen.un(s, "scharf" if scharf else "gemaessigt")   # 69
     s.melde(("Scharfe" if scharf else "Gemäßigte") + " Rede des Ministerpräsidenten vor der UN")
 
 

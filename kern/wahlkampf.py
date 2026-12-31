@@ -47,7 +47,7 @@ def zugkraft(s, ps, r, m):
         if km == m: mf = 1.75 if q.get("typ") == "Volkstribun" else 1.5
         else:
             v = rel.get(km, {}).get(m, 0); mf = 1 + (0.225 if q.get("typ") == "Volkstribun" else 0.15) * v
-        z = q.get("bek", 0) / 100 * q.get("bel", 50) / 50 * mf * (1.2 if q.get("heimat") == r else 1.0)
+        z = q.get("bek", 0) / 100 * ((W._WN.beliebtheit(q, m) / 50 * (1.17 if q.get("typ") == "Volkstribun" else 1.0)) if W._WN.AN else q.get("bel", 50) / 50 * mf) * (1.2 if q.get("heimat") == r else 1.0)
         werte.append(z)
     werte.sort(reverse=True)
     if not werte: return 0.0

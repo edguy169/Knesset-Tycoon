@@ -17,7 +17,7 @@ def politiker(s):
         L = liste.get(q.get("partei"))
         if not L or L not in MM.LN: continue
         mf = 1.75 if q.get("typ") == "Volkstribun" else 1.5
-        zug.setdefault((q["milieu"], L), []).append((q.get("bek", 0) / 100 * q.get("bel", 50) / 50 * mf, q.get("heimat")))
+        zug.setdefault((q["milieu"], L), []).append((q.get("bek", 0) / 100 * (W._WN.beliebtheit(q, q["milieu"]) / 70 if W._WN.AN and q["milieu"] in W.MIL else q.get("bel", 50) / 50) * mf, q.get("heimat")))
     def summe(werte):
         werte = sorted(werte, reverse=True)
         if not werte: return 0.0

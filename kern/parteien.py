@@ -115,7 +115,7 @@ def programmwechsel(s, nur=None, nach_chefwechsel=False):
             for a in ("prag", "prinz", "kompr"):
                 if m not in ziel: _PO_.gruppen_groll_plus(s, fr, m, a, 15)   # v338 (Lücke 249)
         MM.ZIELMILIEUS[p] = ziel; A.D["ZIEL"][p] = list(ziel)
-        _sperren(s, p, m, schwach if schwach not in ziel else None)
+        _sperren(s, p, m, schwach if schwach not in ziel else None); _ANS().ziel_wechsel(s, p, [m], [schwach] if schwach not in ziel else [])
         s.melde(f"{p} nimmt {m} als Zielmilieu auf" + (f" und gibt {schwach} auf" if schwach not in ziel else ""))
 
 
@@ -131,7 +131,7 @@ def ziel_wechseln(s, p, m, weg):
     fr = PO.FRAKTION_DER_PARTEI.get(p)
     if fr and weg:
         for a in ("prag", "prinz", "kompr"): PO.gruppen_groll_plus(s, fr, weg, a, 15)
-    MM.ZIELMILIEUS[p] = neu; A.D["ZIEL"][p] = list(neu); _sperren(s, p, m, weg)
+    MM.ZIELMILIEUS[p] = neu; A.D["ZIEL"][p] = list(neu); _sperren(s, p, m, weg); _ANS().ziel_wechsel(s, p, [m], [weg])
     for x in list(getattr(s, "ziel_konto", {})):
         if x[0] == p: s.ziel_konto[x] = 0.0
 
@@ -155,6 +155,7 @@ def ziele_setzen(s, p, ziel):
     for m in neu + weg: _sperren(s, p, m, None)
     for x in list(getattr(s, "ziel_konto", {})):
         if x[0] == p: s.ziel_konto[x] = 0.0
+    _ANS().ziel_wechsel(s, p, neu, weg)   # 69
     ziele_melden(s, p, neu, weg)
 def ziele_melden(s, p, neu, weg):
     neu, weg = list(neu), list(weg)
@@ -207,6 +208,8 @@ def _kern(p, ziel, mit):
     if not KERN_MITGLIEDER or not ziel: return None
     return max(ziel, key=lambda m: mit.get(m, 0.0))
 
+def _ANS():
+    from . import ansehen; return ansehen   # 69
 def _sperren(s, p, neu_m, weg_m):
     import datetime
     sp = s.__dict__.setdefault("ziel_sperre", {}); bis = s.datum + datetime.timedelta(days=SPERRE_JAHRE * 365)
@@ -569,7 +572,7 @@ def haltung_folgen(s, f, p, g, neu, opt, alte_opt, weiter, stufen, ki, ziel, hm,
     from .politiker import FRAKTION_DER_PARTEI
     A = _A()
     if opt is not None:
-        vorher = dict(A.POS[p]); position_aus_haltung(p, g, opt, alte_opt)
+        vorher = dict(A.POS[p]); position_aus_haltung(p, g, opt, alte_opt); _ANS().position(s, p, vorher, dict(A.POS[p]))
         for a in A.POS[p]:
             if a in W.M.D["positionen"].get(p, {}): W.M.D["positionen"][p][a] += A.POS[p][a] - vorher[a]
     for m in weiter: s.reize.append([m, -ACHSE_AERGER[stufen[m]] * weiter[m] - (15 if ki and m in ziel else 0), f])
@@ -586,7 +589,8 @@ def haltung_folgen(s, f, p, g, neu, opt, alte_opt, weiter, stufen, ki, ziel, hm,
     s.haltung_seit[(p, g)] = s.datum + datetime.timedelta(days=365)
     from .personen import _bel; from .politiker import chef as _chef
     c_ = _chef(s, p)
-    if c_: _bel(c_, -5)   # 12 ein Wechsel kostet Glaubwürdigkeit
+    if W._WN.AN: _ANS().haltung(s, p, g, neu, opt)   # 69
+    elif c_: _bel(c_, -5)   # 12 ein Wechsel kostet Glaubwürdigkeit
     nd_ = A.doc_vorzeichen(g, neu)   # v338 (Lücke 204) Anzeige in Doc-Vorzeichen
     s.melde(f"{p} ändert die Haltung zu {g} auf {'dafür' if nd_ > 0 else ('dagegen' if nd_ < 0 else 'neutral')}")
 

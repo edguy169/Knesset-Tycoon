@@ -5,6 +5,7 @@ from .regierung import _V, FRAKTION_DER_LISTE
 from . import gesetze as GZ
 from . import waehler as _W
 from . import spieler as SP
+from . import ansehen as _AN
 # 242 a (Folgeauftrag 2 zu v29, Punkt 1a, Prüfung Doc gegen Code v1 Zeile 1, Widerspruch zwischen Doc und Code). Die Verhandlungsregeln
 # aus dem Doc (REGELN in kern/regierung.py, Amt des Ministerpräsidenten, Gewichte nach Typ, Wunschressorts, Groll im eigenen Haus u. a.)
 # liest der Verhandlungstest aus der Kommandozeile, gesetzt wurde sie nur bei der Regierungsbildung. Jetzt gelten sie auch bei
@@ -110,6 +111,7 @@ def _kg_bruch(s, kg, grund, brecher=None):
     for b in ([x for x in (brecher or []) if x != f] or [kopf]): gedaechtnis.bruch(s, b, [f])
     s.regierung["kgesetz"] = None
     if f in (s.regierung.get("tolerierer") or ()): s.regierung.setdefault("tol_bruch", set()).add(f)   # v338 (Abweichung 7)
+    for b in ([x for x in (brecher or []) if x != f] or [kopf]): _AN.koalitionsgesetz_bruch(s, b, f)   # 69
     s.melde(f"Koalitionsgesetz {kg['gesetz']} für {f} gebrochen ({grund})")
 
 # ---- Spieler in Knesset und Koalition ----
@@ -470,7 +472,7 @@ def einbringen(s):
         s.melde(f"{f} passt")
 
 def abstimmen(s):
-    f, g, d = s.laufend[:3]; ist_kg = len(s.laufend) > 4; s.laufend = None
+    f, g, d = s.laufend[:3]; ist_kg = len(s.laufend) > 4; s.laufend = None; _werte = _AN.gesetz_werte(g, d)   # 69
     koal = s.regierung["koalition"]; sz = sitze_f(s)
     schwarz_m = set()
     if SP.MENSCHEN:
@@ -602,6 +604,8 @@ def abstimmen(s):
         if f in s.zufrieden: s.zufrieden[f] += 10 if _V.CH[f]["typ"] == "Strippenzieher" else 5
     elif f in s.zufrieden and any(c not in ("grün", "orange", "grau") for q, (c, v) in fa.items() if q != f):
         s.zufrieden[f] -= 10   # v338 (Lücke 173) nur, wenn ein Partner das Scheitern verursacht
+    _AN.abstimmung(s, f, g, _werte, durch, [q for q, (c, v) in fa.items() if c in ("grün", "orange")] + [q for q, x in aussen.items() if x == "ja"],
+                   [q for q, (c, v) in fa.items() if c not in ("grün", "orange", "grau")] + [q for q, x in aussen.items() if x == "nein"])   # 69
     verrat(s, g, d, [f] + [q for q, (c, v) in fa.items() if c in ("grün", "orange")] + [q for q, x in aussen.items() if x == "ja"],
            [q for q, (c, v) in fa.items() if c not in ("grün", "orange", "grau")] + [q for q, x in aussen.items() if x == "nein"])
     if SP.MENSCHEN:   # ein Spieler, dem ein Gesetz schwarz war, darf danach ohne den Vorwurf des Bruchs gehen
@@ -935,6 +939,7 @@ def austreten(s, q, sz, text, treu=None):
     s.austritt_legislatur = _wahl0(s)   # Punkt A, ein Partner ist von sich aus gegangen
     s.melde(text); ressorts_neu(s, q, sz)   # v338 (Lücke 120)
     if treu is not None: _bruch_folgen(s, q, treu)
+    _AN.verlaesst(s, q, treu is None)   # 69
     from . import politiker as _PO; _PO.aemter(s)
 
 def ohne_mehrheit_pruefen(s, sz, wahlpause):
@@ -950,6 +955,7 @@ def rauswerfen(s, q, sz):
     koal = s.regierung["koalition"]; s.regierung_vorfall = {"art": "rauswurf", "wer": q, "durch": koal[0], "tag": s.datum}   # 171
     s.regierung["koalition"] = tuple(x for x in koal if x != q); s.zufrieden.pop(q, None)
     ressorts_neu(s, q, sz)
+    _AN.rauswurf(s, q, koal[0])   # 69
     s.melde(f"{koal[0]} wirft {q} aus der Regierung"); koal = s.regierung["koalition"]
     from . import gedaechtnis; gedaechtnis.bruch(s, koal[0], [q])   # Rauswurf zählt als gebrochene Zusage (Doc)
     from . import politiker as _PO
@@ -969,6 +975,7 @@ def misstrauen_pruefen(s):
 def aufloesen(s, von, wie, sz=None):
     """Die Knesset löst sich auf, Wahl 18 Wochen später. wie ist gesetz (61 Stimmen) oder amt (Ministerpräsident)."""
     from .spiel import neuwahl
+    _AN.aufgeloest(s, von)   # 69
     if wie == "gesetz":
         s.melde(f"{von} bringt das Auflösungsgesetz ein")
         from . import verhindern as _VH; _VH.austritt(s, von, tuple(s.regierung.get("koalition") or ()), {x: (0 if x == von else sz.get(x, 0)) for x in sz})   # 316
@@ -1460,12 +1467,14 @@ def misstrauen(s, nur_opposition=False):
         V.NUR[0] = None; V.NICHT.clear(); V.KANDIDAT.clear(); V.KANDIDAT.update(kalt); V._MARKS = None; V._ANG.clear(); V.VERDECKT_FEST.clear()
     if not (vd and s.datum < vd[0] + datetime.timedelta(days=182)): s.verdeckt_regierung = (s.datum, dict(V.VERDECKT_NEU))
     if not r["combo"]:
+        if opp and max(opp, key=lambda f: sz[f]) in kandidaten: _AN.misstrauen(s, max(opp, key=lambda f: sz[f]), False)   # 69
         s.misstrauen_pause = s.datum + datetime.timedelta(days=182)
         if any(h is None for h in (s.regierung.get("ressorts") or {}).values()):   # v338 (Abweichung 120) nach 3 Versuchen
             s.regierung["frei_versuche"] = s.regierung.get("frei_versuche", 0) + 1
             if s.regierung["frei_versuche"] >= 3: _freie_an_groesste(s, sz)
         return False
     s.regierung = {"kopf": r["kopf"], "koalition": r["combo"], "ressorts": r.get("halter"), "versuch": r["versuch"]}
+    if r["kopf"] != alt[0]: _AN.misstrauen(s, r["kopf"], True)   # 69
     s.melde(("Konstruktives Misstrauensvotum, " if r["kopf"] != alt[0] else "Nachverhandlung, ") + "Regierung " + "+".join(r["combo"]))
     halter_alt = dict(getattr(s, "_halter_alt", {}) or {})
     start(s, r); s.regierung_seit = s.datum
@@ -1515,8 +1524,9 @@ def alternativregierung(s, k, partner, angebot=None):
     finally: V.NUR[0] = V.WUNSCH[0] = None; V.KANDIDAT.clear(); V.KANDIDAT.update(kalt); V._MARKS = None; V._ANG.clear(); V.VERDECKT_FEST.clear()
     if not frisch: s.verdeckt_regierung = (s.datum, dict(V.VERDECKT_NEU))
     if not r["combo"] or r["kopf"] != k or r.get("tolerierer") or sum(sz.get(x, 0) for x in r["combo"]) < 61 or wuerde_sprengen(s, r):   # 98
-        s.misstrauen_pause = s.datum + datetime.timedelta(days=182); s.melde(f"Misstrauensvotum von {_V.HAUPT[k]} scheitert"); return False
+        s.misstrauen_pause = s.datum + datetime.timedelta(days=182); s.melde(f"Misstrauensvotum von {_V.HAUPT[k]} scheitert"); _AN.misstrauen(s, k, False); return False
     s.regierung = {"kopf": k, "koalition": r["combo"], "ressorts": r.get("halter"), "versuch": r["versuch"]}
+    _AN.misstrauen(s, k, True)
     s.melde("Konstruktives Misstrauensvotum, Regierung " + "+".join(r["combo"])); start(s, r); s.regierung_seit = s.datum
     from . import politiker, themen as _TH, beliebtheit as _BE; politiker.aemter(s); _TH.empoerung_regierung(s); _BE.koalition_verhasst(s)
     if getattr(s, "chroniken", None) is not None: s.chroniken["Regierungen"].append((s.datum.isoformat(), k, tuple(r["combo"])))

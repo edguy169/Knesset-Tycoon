@@ -440,7 +440,7 @@ def _stimmen(r, faktor=1.0, s=None, raus=()):
     st = np.zeros(len(W.PARTEIEN))
     # v338 (Lücke 126) im Wählermodell zählt der lokale Kandidat wie ein Spitzenkandidat mit lokalen Werten, statt des Chefs.
     # Amtierender Bürgermeister oder Vorsitz des Regionalrats in seiner Region mit Bekanntheit 100 und Beliebtheit +10
-    dk = np.zeros(len(W.PARTEIEN))
+    dk = np.zeros(len(W.PARTEIEN)); leute_ = {}
     if s is not None:
         from . import politiker as _PO
         bm = (s.buergermeister or {}).get(r)
@@ -448,12 +448,14 @@ def _stimmen(r, faktor=1.0, s=None, raus=()):
             ch = _PO.chef(s, p)
             if bm and bm["partei"] == p: bek, bel = 100, min(100, bm["bel"] + 10)
             else:
+                vz = q = None
                 vz = next((q for q in _PO.aktive(s, p) if q.get("heimat") == r and q.get("amt") == "Vorsitz Regionalrat"), None)
                 q = kandidat(s, p, r, groll=False)
                 if vz and q is vz: bek, bel = 100, min(100, vz["bel"] + 10)
                 elif q: bek, bel = max(HERAUS[0], q["bek"]), q["bel"]
                 else: bek, bel = HERAUS
             cb, cl = (ch["bek"], ch["bel"]) if ch else (HERAUS[0], HERAUS[1])
+            leute_[j] = (bm or {}).get("name") if bm and bm["partei"] == p else (q["name"] if q else None), bek, bool(bm and bm["partei"] == p) or bool(vz and q is vz), ch
             dk[j] = W.P["eta"] * ((bel - 50) / 50 * bek / 100 - (cl - 50) / 50 * cb / 100)
     for g, (m, a) in enumerate(W.GRUPPEN):
         k = Rg["wb"] * Rg["anteile"][m] * D["anteile"][m][a]
@@ -461,6 +463,12 @@ def _stimmen(r, faktor=1.0, s=None, raus=()):
         bet = min(0.95, D["beteiligung"][m][a] * FAKTOR_KOMMUNAL.get(m, 1.0) * faktor * (_vk(s, r, m) if s is not None else 1.0))
         sh = np.asarray(R["share_P"][g], dtype=float)
         if len(sh) < len(W.PARTEIEN): sh = np.concatenate([sh, np.zeros(len(W.PARTEIEN) - len(sh))])   # neue Partei vor dem nächsten Modelllauf
+        if s is not None and W._WN.AN:   # 69 und 100, vor Ort zählt die Beliebtheit im Milieu, der Kandidat statt des Chefs
+            for j, (nm, bek, amt_, ch) in leute_.items():
+                q = _PO.person(s, nm) if nm else None
+                bel = min(99.0, W._WN.beliebtheit(q, m) + (10 if amt_ else 0)) if q else HERAUS[1]
+                cb, cl = (ch["bek"], W._WN.beliebtheit(ch, m)) if ch else HERAUS[:2]
+                dk[j] = W.P["eta"] * ((bel - 50) / 50 * bek / 100 - (cl - 50) / 50 * cb / 100)
         if s is not None and dk.any():
             tot0 = sh.sum(); sh = sh * np.exp(W.P["cw_" + a] * dk); sh = sh / (sh.sum() or 1) * tot0
         if raus:
@@ -1037,6 +1045,7 @@ def buergermeisterwahl(s, r, v, tot, nur=None):
     if nur: kand = {p: kand[p] for p in nur if p in kand}   # v338 (Abweichung 52) Stichwahl nur der beiden
     ps = list(kand); J = [W.PARTEIEN.index(p) for p in ps]
     from . import wahlkampf_kommunal as _WKK
+    namen_p = dict(namen)
     def runde(namen):
         st = np.zeros(len(namen)); idx = [ps.index(n) for n in namen]
         hilfe = _unterstuetzung(v, namen, plan and plan["hilfe"])
@@ -1048,6 +1057,9 @@ def buergermeisterwahl(s, r, v, tot, nur=None):
             U = []
             for i in idx:
                 bek, bel, amt = kand[ps[i]]
+                if W._WN.AN:   # 69
+                    q_ = _PO.person(s, namen_p[ps[i]]) if namen_p.get(ps[i]) else None
+                    if q_: bel = min(99.0, W._WN.beliebtheit(q_, m) + (10 if amt else 0))
                 an_ = sp[J[i]] + sum(sp[W.PARTEIEN.index(x)] for x, q in hilfe.items() if q == ps[i])
                 zus_ = _WKK.bonus(s, r, ps[i], m)[0]   # v338 (Abweichung 52) Zuspruch aus dem Wahlkampf vor Ort
                 U.append(np.log(an_ + 0.005) + PERSON * P["cw_" + a] * P["eta"] * (bel - 50) / 50 * bek / 100 + (AMTSBONUS if amt else 0.0) + zus_)

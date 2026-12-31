@@ -716,7 +716,7 @@ def _listen_faellig(s):
     t = s.termine.get("knesset"); ende = s.datum + datetime.timedelta(days=6)
     return bool(t) and s.datum <= t - datetime.timedelta(weeks=politiker.LISTEN_WOCHEN) <= ende and (politiker._LISTEN_ALT or getattr(s, "wahlen_gezaehlt", 0) >= 1)   # 240 nicht vor der Startwahl
 def _w_listen(s):
-            from . import parteien; parteien.programmwechsel(s); listenereignis.ereignis_listen(s); s.listen_neu = True; _boykott_aufruf(s); politiker.listenaufstellung(s); politiker.milieu_kandidaten(s); waehler.setze_listen(s.listen)
+            from . import parteien; parteien.programmwechsel(s); _lv = {L: list(ps) for L, ps in (getattr(s, "listen", None) or waehler._START_LISTEN).items()}; listenereignis.ereignis_listen(s); s.listen_neu = True; from . import ansehen; ansehen.listen_stehen(s, _lv, getattr(s, "listen", None) or {}); _boykott_aufruf(s); politiker.listenaufstellung(s); politiker.milieu_kandidaten(s); waehler.setze_listen(s.listen)
 
 def _alte_listen_faellig(s):
     """502. In der ersten Woche des Wahlkampfs, einmal je Wahltermin."""

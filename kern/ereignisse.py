@@ -1,7 +1,7 @@
 """Historische Ereignisse 2015 bis 2019 im Modus historisch (Liste 2015 bis 2026). Innenpolitik ist nicht vorgegeben.
 Stärken wie bei den roten Linien, 1 bewegt einen Wert um 5 Punkte, 2 um 15, 3 um 30."""
 import datetime
-from . import land as LD, spieler as SP
+from . import land as LD, spieler as SP, ansehen as _ANS
 D = datetime.date
 
 def _gesetz_stufe(g):
@@ -72,6 +72,7 @@ def tempelberg(s):
         LD.reiz_beziehung(s, "Ägypten und Jordanien", -1); LD.reiz_bedrohung(s, "Judäa und Samaria", 5)
     else:
         for m in ("Nationalreligiöse", "Traditionelle"): LD.aerger(s, m, 2.5)
+    _ANS.tempelberg(s, halten)   # 69
     LD.stimmung_arab(s, 15.0 if halten else 5.0)   # v338 (Befund 100) eigener Auslöser der arabischen Bürger
     s.melde("Krise um Metalldetektoren am Tempelberg, die Regierung " + ("hält an ihnen fest" if halten else "baut sie ab"))
 
@@ -170,7 +171,7 @@ def ueberfall_woche(s):
         b.pop("vorb", None); b.pop("vorb_seit", None)
         if s.zufall.random() < p_:
             st = 100.0
-            s.melde(f"Überfall der {e}, Stärke 100, Entführungen"); LD._anschlag_aerger(s, st, e)
+            _ANS.sicherheit(s, "versagen"); s.melde(f"Überfall der {e}, Stärke 100, Entführungen"); LD._anschlag_aerger(s, st, e)
             for m in LD.MIL:
                 if m != "Arabische Bürger": s.reize.append([m, -0.15 * st, "regierung", 0.0, 1.0])
             s.versagen_bis = s.datum + datetime.timedelta(days=365)
@@ -181,7 +182,7 @@ def ueberfall_woche(s):
         else:
             # aufgedeckt, wie ein vereitelter großer Anschlag (Freude 0,1 mal Stärke, halbiert in 3 Wochen), dazu der Verlust an Fähigkeit
             b["basis"] *= 1.0 - LD.UEB_VERLUST
-            s.melde(f"Überfall der {e} vereitelt")
+            _ANS.sicherheit(s, "vereitelt"); s.melde(f"Überfall der {e} vereitelt")
             if e == "Hamas": s.status["okt7_vereitelt"] = s.datum; s.status["okt7_versuche"] = s.status.get("okt7_versuche", 0) + 1
             for m in LD.MIL:
                 if m != "Arabische Bürger": s.reize.append([m, 10.0, "regierung", 0.0, 3 / 52])
@@ -199,14 +200,14 @@ def oktober7(s):
     if bereit and not s.zufall.random() < okt7_chance(s) and "okt7_chance" not in _os.environ.get("KT_AUS", ""):
         # die Aufklärung deckt den Plan auf, der Überfall ist vereitelt und kommt nicht wieder (wie ein vereitelter großer Anschlag,
         # Freude 0,1 mal Stärke, halbiert in 3 Wochen). Ist die Hamas nur noch nicht so weit, wartet sie wie bisher 6 Monate
-        s.melde("Überfall der Hamas vereitelt"); s.status["okt7_erledigt"] = True; s.status["okt7_vereitelt"] = s.datum; s.bedrohung["Hamas"].pop("vorb", None)
+        _ANS.sicherheit(s, "vereitelt"); s.melde("Überfall der Hamas vereitelt"); s.status["okt7_erledigt"] = True; s.status["okt7_vereitelt"] = s.datum; s.bedrohung["Hamas"].pop("vorb", None)
         for m in LD.MIL:
             if m != "Arabische Bürger": s.reize.append([m, 10.0, "regierung", 0.0, 3 / 52])
         return
     if bereit and (s.status.get("okt7_p", 0) > 0):
         s.bedrohung["Hamas"].pop("vorb", None)
         st = 100.0
-        s.melde("Überfall der Hamas, Stärke 100, Entführungen"); LD._anschlag_aerger(s, st, "Hamas")
+        _ANS.sicherheit(s, "versagen"); s.melde("Überfall der Hamas, Stärke 100, Entführungen"); LD._anschlag_aerger(s, st, "Hamas")
         for m in LD.MIL:
             if m != "Arabische Bürger": s.reize.append([m, -0.15 * st, "regierung", 0.0, 1.0])
         s.versagen_bis = s.datum + datetime.timedelta(days=365); s.status["okt7_erledigt"] = True; s.status["okt7"] = s.datum

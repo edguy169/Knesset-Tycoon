@@ -1,0 +1,1721 @@
+{
+ "_quelle": "Tabelle Beliebtheit je Milieu v3, von Pascal am 31. Dezember 2026 angenommen. Je Gesetz und neuem Stand die Punkte je Milieu, Reihenfolge wie milieus",
+ "milieus": [
+  "Säkulares Zentrum",
+  "Säkulare Peripherie",
+  "Traditionelle",
+  "Nationalreligiöse",
+  "Ultraorthodoxe",
+  "Russischsprachige",
+  "Arabische Bürger",
+  "Drusen"
+ ],
+ "gesetze": {
+  "Zivilehe": {
+   "für alle mit Ehe für alle": [
+    4,
+    2,
+    -4,
+    -4,
+    -6,
+    4,
+    -2,
+    -1
+   ],
+   "für alle": [
+    3,
+    2,
+    -2,
+    -3,
+    -4,
+    4,
+    -1,
+    0
+   ]
+  },
+  "Konversion": {
+   "alle Strömungen": [
+    4,
+    2,
+    -3,
+    -4,
+    -7,
+    4,
+    0,
+    0
+   ],
+   "Ortsrabbiner": [
+    2,
+    2,
+    -1,
+    -2,
+    -4,
+    3,
+    0,
+    0
+   ],
+   "Oberrabbinat auch fürs Rückkehrgesetz": [
+    -2,
+    -2,
+    -2,
+    0,
+    3,
+    -3,
+    0,
+    0
+   ]
+  },
+  "Öffentlicher Verkehr am Schabbat": {
+   "landesweit": [
+    6,
+    2,
+    -4,
+    -4,
+    -6,
+    2,
+    0,
+    0
+   ],
+   "Gemeinden mit eigenen Linien": [
+    4,
+    2,
+    -2,
+    -2,
+    -3,
+    1,
+    0,
+    0
+   ]
+  },
+  "Läden am Schabbat": {
+   "frei": [
+    3,
+    0,
+    -3,
+    -3,
+    -4,
+    1,
+    0,
+    0
+   ],
+   "Zustimmung des Innenministers": [
+    -2,
+    -2,
+    -1,
+    2,
+    4,
+    -1,
+    0,
+    0
+   ]
+  },
+  "Förderung religiöser Einrichtungen": {
+   "erhöhen": [
+    -2,
+    -2,
+    0,
+    4,
+    4,
+    -1,
+    -2,
+    -1
+   ],
+   "senken": [
+    2,
+    2,
+    0,
+    -4,
+    -4,
+    1,
+    2,
+    1
+   ]
+  },
+  "Religiöse Gerichte": {
+   "Trennung von Religion und Staat": [
+    3,
+    0,
+    -6,
+    -6,
+    -8,
+    1,
+    -4,
+    -2
+   ],
+   "Wahlfreiheit zwischen religiösem und staatlichem Gericht": [
+    4,
+    2,
+    -3,
+    -4,
+    -5,
+    2,
+    -2,
+    -1
+   ],
+   "Schiedsgerichte": [
+    -2,
+    -2,
+    -2,
+    2,
+    3,
+    -1,
+    -2,
+    -1
+   ],
+   "religiöses Recht über staatlichem": [
+    -4,
+    -4,
+    -4,
+    0,
+    4,
+    -2,
+    -4,
+    -2
+   ]
+  },
+  "Gebetsbereich an der Klagemauer": {
+   "ja": [
+    2,
+    2,
+    -2,
+    -2,
+    -3,
+    1,
+    0,
+    0
+   ]
+  },
+  "Kernfächer an ultraorthodoxen Schulen": {
+   "Pflicht": [
+    5,
+    2,
+    -2,
+    -5,
+    -8,
+    2,
+    0,
+    0
+   ],
+   "Förderung nach Kernfächern": [
+    3,
+    3,
+    0,
+    -3,
+    -4,
+    2,
+    0,
+    0
+   ],
+   "volle Förderung": [
+    -2,
+    -2,
+    -2,
+    -1,
+    3,
+    -1,
+    0,
+    0
+   ]
+  },
+  "Wehrdienst für Ultraorthodoxe": {
+   "Pflicht mit Strafen": [
+    4,
+    2,
+    -2,
+    -2,
+    -8,
+    3,
+    0,
+    2
+   ],
+   "Freistellung": [
+    -2,
+    -3,
+    -3,
+    0,
+    4,
+    -2,
+    0,
+    0
+   ]
+  },
+  "Cannabis": {
+   "legal": [
+    6,
+    0,
+    -5,
+    -6,
+    -7,
+    -1,
+    1,
+    -2
+   ],
+   "Bußgeld": [
+    4,
+    1,
+    -2,
+    -3,
+    -4,
+    0,
+    2,
+    0
+   ]
+  },
+  "Rückkehrgesetz": {
+   "ohne Enkelklausel": [
+    -4,
+    -4,
+    0,
+    4,
+    6,
+    -8,
+    -2,
+    -1
+   ],
+   "abschaffen": [
+    -3,
+    -6,
+    -6,
+    -8,
+    -3,
+    -6,
+    8,
+    -2
+   ]
+  },
+  "Nationalstaatsgesetz": {
+   "ja": [
+    0,
+    2,
+    2,
+    4,
+    1,
+    2,
+    -6,
+    -4
+   ]
+  },
+  "Staat aller Bürger": {
+   "ja": [
+    -2,
+    -4,
+    -4,
+    -6,
+    -2,
+    -4,
+    6,
+    -2
+   ]
+  },
+  "gemeinsamer Staat mit gleicher Staatsbürgerschaft": {
+   "ja": [
+    -3,
+    -8,
+    -8,
+    -8,
+    -4,
+    -8,
+    8,
+    -7
+   ]
+  },
+  "Zukunft von Judäa und Samaria": {
+   "Rückzug mit Rückkehrrecht": [
+    -4,
+    -8,
+    -8,
+    -8,
+    -6,
+    -8,
+    8,
+    -8
+   ],
+   "Staat in den Grenzen von 1967": [
+    -1,
+    -8,
+    -8,
+    -8,
+    -3,
+    -8,
+    6,
+    -2
+   ],
+   "Staat mit den Siedlungsblöcken": [
+    0,
+    -4,
+    -4,
+    -4,
+    -1,
+    -4,
+    3,
+    -1
+   ],
+   "Annexion des Jordantals": [
+    -2,
+    0,
+    -1,
+    4,
+    0,
+    2,
+    -3,
+    -3
+   ],
+   "Annexion von ganz Judäa und Samaria ohne Staatsbürgerschaft": [
+    -4,
+    -2,
+    -3,
+    4,
+    -1,
+    -1,
+    -8,
+    -7
+   ]
+  },
+  "Ausreise der Palästinenser": {
+   "freiwillige Ausreise fördern": [
+    -2,
+    -3,
+    -3,
+    4,
+    -1,
+    -1,
+    -6,
+    -5
+   ],
+   "erzwungene Umsiedlung": [
+    -3,
+    -4,
+    -4,
+    3,
+    -1,
+    -3,
+    -8,
+    -6
+   ]
+  },
+  "Zivildienst für arabische Bürger": {
+   "ja": [
+    0,
+    2,
+    2,
+    3,
+    1,
+    2,
+    -5,
+    -2
+   ]
+  },
+  "Jüdisches Gebet auf dem Tempelberg": {
+   "ja": [
+    -1,
+    1,
+    1,
+    3,
+    0,
+    0,
+    -4,
+    -2
+   ]
+  },
+  "Familienzusammenführung und Staatsbürgerschaft": {
+   "offen wie bei allen Ehepartnern": [
+    -1,
+    -2,
+    -2,
+    -3,
+    -1,
+    -2,
+    3,
+    2
+   ],
+   "Entzug mit Ausweisung bei Illoyalität": [
+    -1,
+    1,
+    1,
+    3,
+    0,
+    0,
+    -4,
+    -3
+   ]
+  },
+  "Gelder der Autonomiebehörde": {
+   "Abzug der Zahlungen an Häftlinge": [
+    1,
+    4,
+    4,
+    4,
+    1,
+    4,
+    -2,
+    2
+   ],
+   "ganz einbehalten": [
+    -1,
+    5,
+    4,
+    8,
+    2,
+    7,
+    -6,
+    2
+   ]
+  },
+  "Abriegelung von Gaza": {
+   "öffnen": [
+    -1,
+    -8,
+    -8,
+    -8,
+    -3,
+    -8,
+    4,
+    -6
+   ],
+   "vollständig": [
+    -2,
+    -4,
+    -4,
+    2,
+    -1,
+    -2,
+    -4,
+    -4
+   ]
+  },
+  "Friedensverhandlungen mit der Autonomiebehörde": {
+   "ja": [
+    1,
+    -4,
+    -4,
+    -4,
+    -2,
+    -4,
+    3,
+    -1
+   ]
+  },
+  "Beitritt zum Atomwaffensperrvertrag": {
+   "ja": [
+    -1,
+    -8,
+    -8,
+    -8,
+    -3,
+    -8,
+    4,
+    -6
+   ]
+  },
+  "Außenposten": {
+   "räumen": [
+    0,
+    -4,
+    -4,
+    -4,
+    -2,
+    -4,
+    3,
+    -3
+   ],
+   "legalisieren": [
+    -1,
+    -1,
+    -2,
+    4,
+    0,
+    1,
+    -2,
+    -2
+   ]
+  },
+  "Abzugsgesetz von 2005": {
+   "aufgehoben für Nord-Samaria": [
+    -1,
+    0,
+    -1,
+    3,
+    0,
+    2,
+    -2,
+    -2
+   ],
+   "ganz aufgehoben mit Rückkehr nach Gaza": [
+    -2,
+    -3,
+    -4,
+    2,
+    0,
+    -1,
+    -4,
+    -4
+   ]
+  },
+  "Baubudget für Gemeinden in Judäa und Samaria": {
+   "erhöhen": [
+    -1,
+    3,
+    3,
+    4,
+    1,
+    3,
+    -2,
+    0
+   ],
+   "senken": [
+    1,
+    -3,
+    -3,
+    -4,
+    -1,
+    -3,
+    2,
+    0
+   ]
+  },
+  "Verteidigungsbudget": {
+   "erhöhen": [
+    -1,
+    3,
+    3,
+    3,
+    1,
+    3,
+    -2,
+    0
+   ],
+   "senken": [
+    1,
+    -3,
+    -3,
+    -3,
+    -1,
+    -3,
+    2,
+    0
+   ]
+  },
+  "Zahl der Berufssoldaten": {
+   "halbe Zahl": [
+    0,
+    -2,
+    -2,
+    -2,
+    0,
+    -2,
+    1,
+    -1
+   ],
+   "doppelte Zahl": [
+    0,
+    2,
+    1,
+    2,
+    0,
+    2,
+    -1,
+    -1
+   ]
+  },
+  "Budget der Nachrichtendienste": {
+   "erhöhen": [
+    -1,
+    3,
+    3,
+    3,
+    1,
+    3,
+    -2,
+    0
+   ],
+   "senken": [
+    1,
+    -3,
+    -3,
+    -3,
+    -1,
+    -3,
+    2,
+    0
+   ]
+  },
+  "Wehrdienstdauer": {
+   "erhöhen": [
+    -2,
+    3,
+    0,
+    3,
+    1,
+    3,
+    -2,
+    0
+   ],
+   "senken": [
+    2,
+    -3,
+    0,
+    -3,
+    -1,
+    -3,
+    2,
+    0
+   ]
+  },
+  "Todesstrafe": {
+   "abgeschafft": [
+    3,
+    -4,
+    -4,
+    -4,
+    -2,
+    -4,
+    3,
+    -4
+   ],
+   "für Terroristen": [
+    -5,
+    -2,
+    -2,
+    5,
+    1,
+    2,
+    -5,
+    -3
+   ]
+  },
+  "Ausnahmezustand": {
+   "aufgehoben": [
+    0,
+    -2,
+    -2,
+    -2,
+    -2,
+    -2,
+    0,
+    -2
+   ],
+   "ausgeweitet": [
+    -6,
+    -1,
+    0,
+    0,
+    0,
+    0,
+    -3,
+    -1
+   ]
+  },
+  "Wahlen verschieben": {
+   "ja": [
+    -4,
+    -2,
+    -2,
+    -1,
+    0,
+    -1,
+    -2,
+    -2
+   ]
+  },
+  "Staatliche Aufsicht über öffentliche Medien": {
+   "ja": [
+    -6,
+    0,
+    1,
+    1,
+    2,
+    1,
+    -2,
+    0
+   ]
+  },
+  "Militärzensur": {
+   "nein": [
+    -1,
+    -2,
+    -2,
+    -2,
+    -2,
+    -2,
+    0,
+    -2
+   ]
+  },
+  "Befugnisse von Polizei und Sicherheitsdienst": {
+   "nur mit Gerichtsbeschluss": [
+    2,
+    -2,
+    -2,
+    -2,
+    -2,
+    -2,
+    1,
+    -2
+   ],
+   "ohne Erlaubnis und Demonstrationsverbote": [
+    -4,
+    -2,
+    -1,
+    0,
+    0,
+    0,
+    -2,
+    -2
+   ]
+  },
+  "Richterwahl und Gerichte": {
+   "Verfassung mit Grundrechten": [
+    3,
+    -2,
+    -2,
+    -2,
+    -2,
+    -2,
+    0,
+    -2
+   ],
+   "Politiker in der Mehrheit": [
+    -5,
+    0,
+    1,
+    2,
+    2,
+    2,
+    -2,
+    0
+   ],
+   "Regierungsmehrheit wählt und Knesset überstimmt": [
+    -7,
+    0,
+    0,
+    1,
+    1,
+    1,
+    -2,
+    0
+   ]
+  },
+  "Strafmaß": {
+   "milder": [
+    2,
+    -2,
+    -2,
+    -2,
+    -2,
+    -2,
+    1,
+    -2
+   ],
+   "Mindeststrafen": [
+    -3,
+    0,
+    1,
+    1,
+    2,
+    1,
+    -2,
+    0
+   ]
+  },
+  "Mindestalter für Haft": {
+   "erhöhen": [
+    -2,
+    1,
+    1,
+    1,
+    1,
+    1,
+    -1,
+    1
+   ],
+   "senken": [
+    2,
+    -1,
+    -1,
+    -1,
+    -1,
+    -1,
+    1,
+    -1
+   ]
+  },
+  "Durchsetzung gegen illegales Bauen": {
+   "Anerkennung und Legalisierung": [
+    2,
+    -2,
+    -2,
+    -2,
+    -2,
+    -2,
+    1,
+    -2
+   ],
+   "Kaminitz-Gesetz": [
+    -2,
+    0,
+    0,
+    1,
+    1,
+    1,
+    -1,
+    0
+   ]
+  },
+  "Unternehmenssteuer": {
+   "erhöhen": [
+    -2,
+    -1,
+    -1,
+    -1,
+    2,
+    -2,
+    2,
+    3
+   ],
+   "senken": [
+    2,
+    1,
+    1,
+    1,
+    -2,
+    2,
+    -2,
+    -3
+   ]
+  },
+  "Wohnungsbau": {
+   "erhöhen": [
+    2,
+    4,
+    4,
+    1,
+    2,
+    2,
+    2,
+    3
+   ],
+   "senken": [
+    -2,
+    -4,
+    -4,
+    -1,
+    -2,
+    -2,
+    -2,
+    -3
+   ]
+  },
+  "Mindestlohn": {
+   "erhöhen": [
+    2,
+    1,
+    1,
+    0,
+    2,
+    0,
+    2,
+    3
+   ],
+   "senken": [
+    -2,
+    -1,
+    -1,
+    0,
+    -2,
+    0,
+    -2,
+    -3
+   ]
+  },
+  "Kindergeld": {
+   "erhöhen": [
+    -2,
+    0,
+    2,
+    2,
+    4,
+    -2,
+    2,
+    3
+   ],
+   "senken": [
+    2,
+    0,
+    -2,
+    -2,
+    -4,
+    2,
+    -2,
+    -3
+   ]
+  },
+  "Staatsunternehmen": {
+   "verstaatlichen": [
+    -4,
+    -2,
+    -2,
+    -2,
+    -1,
+    -4,
+    0,
+    -3
+   ],
+   "privatisieren": [
+    -1,
+    -1,
+    -1,
+    0,
+    -4,
+    0,
+    -4,
+    -5
+   ]
+  },
+  "Preisaufsicht für Grundprodukte": {
+   "keine Höchstpreise": [
+    -2,
+    -2,
+    -2,
+    0,
+    -3,
+    -1,
+    -3,
+    -4
+   ],
+   "viele Waren": [
+    -4,
+    -2,
+    -2,
+    -2,
+    1,
+    -4,
+    2,
+    0
+   ]
+  },
+  "Mietrecht": {
+   "faire Mietverträge": [
+    4,
+    2,
+    2,
+    1,
+    4,
+    2,
+    4,
+    5
+   ],
+   "Mietpreisbremse": [
+    2,
+    1,
+    1,
+    0,
+    6,
+    0,
+    6,
+    8
+   ]
+  },
+  "Arbeitspflicht in der Grundsicherung": {
+   "ja": [
+    -3,
+    -2,
+    -2,
+    0,
+    -4,
+    -2,
+    -4,
+    -5
+   ]
+  },
+  "Gasrahmen": {
+   "ja": [
+    -2,
+    -1,
+    -1,
+    0,
+    -2,
+    0,
+    -2,
+    -3
+   ]
+  },
+  "Mehrwertsteuer": {
+   "erhöhen": [
+    -2,
+    -1,
+    -1,
+    -1,
+    -2,
+    -2,
+    -2,
+    -3
+   ],
+   "senken": [
+    2,
+    1,
+    1,
+    1,
+    2,
+    2,
+    2,
+    3
+   ]
+  },
+  "Einkommensteuer niedrig und mittel": {
+   "erhöhen": [
+    -2,
+    -1,
+    -1,
+    -1,
+    -2,
+    -2,
+    -2,
+    -3
+   ],
+   "senken": [
+    2,
+    1,
+    1,
+    1,
+    2,
+    2,
+    2,
+    3
+   ]
+  },
+  "Gesundheitssteuer untere Stufe": {
+   "erhöhen": [
+    -2,
+    -1,
+    -1,
+    -1,
+    -2,
+    -2,
+    -2,
+    -3
+   ],
+   "senken": [
+    2,
+    1,
+    1,
+    1,
+    2,
+    2,
+    2,
+    3
+   ]
+  },
+  "Nationalversicherung untere Stufe": {
+   "erhöhen": [
+    -2,
+    -1,
+    -1,
+    -1,
+    -2,
+    -2,
+    -2,
+    -3
+   ],
+   "senken": [
+    2,
+    1,
+    1,
+    1,
+    2,
+    2,
+    2,
+    3
+   ]
+  },
+  "Kaufsteuer auf Autos": {
+   "erhöhen": [
+    -2,
+    -1,
+    -1,
+    -1,
+    -2,
+    -2,
+    -2,
+    -3
+   ],
+   "senken": [
+    2,
+    1,
+    1,
+    1,
+    2,
+    2,
+    2,
+    3
+   ]
+  },
+  "Kraftstoffsteuer": {
+   "erhöhen": [
+    -2,
+    -1,
+    -1,
+    -1,
+    -2,
+    -2,
+    -2,
+    -3
+   ],
+   "senken": [
+    2,
+    1,
+    1,
+    1,
+    2,
+    2,
+    2,
+    3
+   ]
+  },
+  "Einkommensteuer hoch": {
+   "erhöhen": [
+    0,
+    0,
+    0,
+    -1,
+    2,
+    -2,
+    2,
+    3
+   ],
+   "senken": [
+    0,
+    0,
+    0,
+    1,
+    -2,
+    2,
+    -2,
+    -3
+   ]
+  },
+  "Gesundheitssteuer obere Stufe": {
+   "erhöhen": [
+    0,
+    0,
+    0,
+    -1,
+    2,
+    -2,
+    2,
+    3
+   ],
+   "senken": [
+    0,
+    0,
+    0,
+    1,
+    -2,
+    2,
+    -2,
+    -3
+   ]
+  },
+  "Nationalversicherung obere Stufe": {
+   "erhöhen": [
+    0,
+    0,
+    0,
+    -1,
+    2,
+    -2,
+    2,
+    3
+   ],
+   "senken": [
+    0,
+    0,
+    0,
+    1,
+    -2,
+    2,
+    -2,
+    -3
+   ]
+  },
+  "Grunderwerbsteuer für Investoren": {
+   "erhöhen": [
+    0,
+    0,
+    0,
+    -1,
+    2,
+    -2,
+    2,
+    3
+   ],
+   "senken": [
+    0,
+    0,
+    0,
+    1,
+    -2,
+    2,
+    -2,
+    -3
+   ]
+  },
+  "Subventionen": {
+   "erhöhen": [
+    0,
+    0,
+    0,
+    -1,
+    2,
+    -2,
+    2,
+    3
+   ],
+   "senken": [
+    0,
+    0,
+    0,
+    1,
+    -2,
+    2,
+    -2,
+    -3
+   ]
+  },
+  "Arbeitslosengeld und Grundsicherung": {
+   "erhöhen": [
+    0,
+    0,
+    0,
+    -1,
+    2,
+    -2,
+    2,
+    3
+   ],
+   "senken": [
+    0,
+    0,
+    0,
+    1,
+    -2,
+    2,
+    -2,
+    -3
+   ]
+  },
+  "Altersrente": {
+   "erhöhen": [
+    0,
+    0,
+    0,
+    -1,
+    2,
+    -2,
+    2,
+    3
+   ],
+   "senken": [
+    0,
+    0,
+    0,
+    1,
+    -2,
+    2,
+    -2,
+    -3
+   ]
+  },
+  "Renteneintrittsalter": {
+   "erhöhen": [
+    0,
+    0,
+    0,
+    1,
+    -2,
+    2,
+    -2,
+    -3
+   ],
+   "senken": [
+    0,
+    0,
+    0,
+    -1,
+    2,
+    -2,
+    2,
+    3
+   ]
+  },
+  "Schulbudget": {
+   "erhöhen": [
+    2,
+    1,
+    1,
+    1,
+    2,
+    2,
+    2,
+    3
+   ],
+   "senken": [
+    -2,
+    -1,
+    -1,
+    -1,
+    -2,
+    -2,
+    -2,
+    -3
+   ]
+  },
+  "Hochschulbudget": {
+   "erhöhen": [
+    2,
+    1,
+    1,
+    1,
+    2,
+    2,
+    2,
+    3
+   ],
+   "senken": [
+    -2,
+    -1,
+    -1,
+    -1,
+    -2,
+    -2,
+    -2,
+    -3
+   ]
+  },
+  "Kinderbetreuung": {
+   "erhöhen": [
+    2,
+    1,
+    1,
+    1,
+    2,
+    2,
+    2,
+    3
+   ],
+   "senken": [
+    -2,
+    -1,
+    -1,
+    -1,
+    -2,
+    -2,
+    -2,
+    -3
+   ]
+  },
+  "Gesundheitsbudget": {
+   "erhöhen": [
+    2,
+    1,
+    1,
+    1,
+    2,
+    2,
+    2,
+    3
+   ],
+   "senken": [
+    -2,
+    -1,
+    -1,
+    -1,
+    -2,
+    -2,
+    -2,
+    -3
+   ]
+  },
+  "Mutterschaftsurlaub": {
+   "erhöhen": [
+    2,
+    1,
+    1,
+    1,
+    2,
+    2,
+    2,
+    3
+   ],
+   "senken": [
+    -2,
+    -1,
+    -1,
+    -1,
+    -2,
+    -2,
+    -2,
+    -3
+   ]
+  },
+  "Ausgleich für Reservisten": {
+   "erhöhen": [
+    2,
+    1,
+    1,
+    3,
+    0,
+    2,
+    0,
+    3
+   ],
+   "senken": [
+    -2,
+    -1,
+    -1,
+    -3,
+    0,
+    -2,
+    0,
+    -3
+   ]
+  },
+  "Eingliederungshilfe für Einwanderer": {
+   "erhöhen": [
+    1,
+    1,
+    0,
+    1,
+    0,
+    4,
+    0,
+    0
+   ],
+   "senken": [
+    -1,
+    -1,
+    0,
+    -1,
+    0,
+    -4,
+    0,
+    0
+   ]
+  },
+  "Studiengebühren": {
+   "erhöhen": [
+    -2,
+    -1,
+    -1,
+    -1,
+    -2,
+    -2,
+    -2,
+    -3
+   ],
+   "senken": [
+    2,
+    1,
+    1,
+    1,
+    2,
+    2,
+    2,
+    3
+   ]
+  },
+  "Zuzahlungen": {
+   "erhöhen": [
+    -2,
+    -1,
+    -1,
+    -1,
+    -2,
+    -2,
+    -2,
+    -3
+   ],
+   "senken": [
+    2,
+    1,
+    1,
+    1,
+    2,
+    2,
+    2,
+    3
+   ]
+  },
+  "Rentenzuschlag für Einwanderer": {
+   "beschließen": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    4,
+    0,
+    0
+   ]
+  },
+  "Zuweisungen an die Städte": {
+   "beschließen": [
+    0,
+    4,
+    4,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  "Förderprogramm für arabische und drusische Gemeinden": {
+   "beschließen": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    4,
+    4
+   ]
+  },
+  "Bebauungspläne für arabische und drusische Orte": {
+   "beschließen": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    4,
+    4
+   ]
+  },
+  "Sperrklausel": {
+   "1 %": [
+    4,
+    -2,
+    -3,
+    -3,
+    -3,
+    -3,
+    2,
+    -2
+   ],
+   "1,5 %": [
+    4,
+    -1,
+    -2,
+    -2,
+    -2,
+    -2,
+    2,
+    -1
+   ],
+   "2 %": [
+    3,
+    0,
+    -1,
+    -2,
+    -2,
+    -2,
+    2,
+    0
+   ],
+   "4 %": [
+    -2,
+    -1,
+    -1,
+    0,
+    0,
+    0,
+    -1,
+    -1
+   ]
+  },
+  "Öffentliche Diplomatie und Diaspora": {
+   "erhöhen": [
+    1,
+    2,
+    2,
+    3,
+    1,
+    2,
+    -3,
+    -2
+   ],
+   "senken": [
+    -1,
+    -2,
+    -2,
+    -3,
+    -1,
+    -2,
+    3,
+    2
+   ]
+  },
+  "Berufsarmee": {
+   "beschließen": [
+    1,
+    1,
+    0,
+    -2,
+    3,
+    1,
+    1,
+    -2
+   ]
+  },
+  "Forschung und Innovation": {
+   "beschließen": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  "Polizeibudget": {
+   "beschließen": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  "Straßen und Bahn": {
+   "beschließen": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  "Förderung erneuerbarer Energien": {
+   "beschließen": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  }
+ }
+}

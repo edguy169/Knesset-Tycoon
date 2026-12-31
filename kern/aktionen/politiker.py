@@ -60,7 +60,9 @@ def _bewerbung(s, fr, a, par):
     if q is None or q["status"] != "aktiv" or q["partei"] != i["von"] or q.get("chef"): return {"antwort": "hinfaellig"}
     if a != "aufnehmen":
         s.__dict__.setdefault("bewerbung_nein", {})[(q["name"], p)] = s.datum + datetime.timedelta(days=182); return
-    if q["partei"]: q["ex_partei"] = q["partei"]; q["ex"] = True; s.melde(f"{q['name']} wechselt von {q['partei']} zu {p}")
+    if q["partei"]:
+        from .. import ansehen; ansehen.wechselt_partei(q)   # 69
+        q["ex_partei"] = q["partei"]; q["ex"] = True; s.melde(f"{q['name']} wechselt von {q['partei']} zu {p}")
     else: s.melde(f"{q['name']} tritt {p} bei")
     if q.get("amt") not in ("Bürgermeister", "Vize-Bürgermeister", "Vorsitz Regionalrat"): q["amt"] = None
     q["partei"] = p; q["fraktion"] = SP.fraktion(p)

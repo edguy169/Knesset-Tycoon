@@ -60,6 +60,8 @@ def aus(s, p, betrag): f = s.fin[p]; f["ruecklage"] -= betrag; f["konto"] += bet
 def _unrede(s, fr, a, par):
     from .. import rotelinien
     if a in ("scharf", "gemaessigt"): rotelinien.un_rede_halten(s, a == "scharf")
+    elif a == "nicht":
+        from .. import ansehen; ansehen.un(s, "nicht")   # 69
 
 @folge_von("ressort_genommen")
 def _ressort_weg(s, fr, a, par):

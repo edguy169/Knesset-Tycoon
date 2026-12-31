@@ -113,7 +113,9 @@ def partei_thema(s):
             if t_ is None or (t_ - s.datum).days > 8 * 7: continue
             if not any(t[0] == g for t in s.themen):
                 erst = not wk.get("partei_thema_" + p); wk["partei_thema_" + p] = True; setze_thema(s, g, "Partei", 8)
-                if erst: s.melde(f"{p} macht {g} zum Thema des Wahlkampfs")
+                if erst:
+                    from . import ansehen; ansehen.wahlkampfthema(s, p, g)   # 69
+                    s.melde(f"{p} macht {g} zum Thema des Wahlkampfs")
         elif not wk.get("partei_thema_" + p):
             wk["partei_thema_" + p] = True; setze_thema(s, g, "Partei", 8); s.melde(f"{p} macht {g} zum Thema des Wahlkampfs")
         if neu_regel and any(t[0] == g for t in s.themen) and p in A.POS:

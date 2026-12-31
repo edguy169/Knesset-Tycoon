@@ -195,5 +195,6 @@ def blockade(s, f, g, d, gegen, wo):
     else: pub = oeffentlich(s, f, gw, gegen)
     s.__dict__.setdefault("verhindern_blockaden", []).append((s.datum.isoformat(), f, g, d, wo, pub))
     if not pub: return
+    from . import ansehen; ansehen.verhindert(s, f, g, d)   # 69
     _groll(s, f, gegen)
     _gutschrift(s, f, gw, f"{g} ({wo})", True, gegen)

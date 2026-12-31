@@ -5,6 +5,7 @@ import math, datetime, os
 from . import waehler as W
 from .regierung import _V
 from . import spieler as SP
+from . import ansehen as _ANS, beliebtheit as _BEa
 import sys
 A = sys.modules["abgeleitet"]
 
@@ -574,7 +575,7 @@ def zwischenfaelle(s, rnd):
                 durch = max(0.0, min(0.9, (s.land["aufklaerung"] * (TARNUNG if _zur else 1.0) - (B - 55)) / 100))
                 if rnd.random() < durch:
                     # v338 (Lücke 149) Freude 0,1 mal Stärke, halbiert in 3 Wochen
-                    s.melde(f"Großer Anschlag vereitelt ({e})"); [s.reize.append([m, 0.1 * st, "regierung", 0.0, 3 / 52]) for m in MIL if m != "Arabische Bürger"]
+                    _ANS.sicherheit(s, "vereitelt"); s.melde(f"Großer Anschlag vereitelt ({e})"); [s.reize.append([m, 0.1 * st, "regierung", 0.0, 3 / 52]) for m in MIL if m != "Arabische Bürger"]
                 else:
                     s.melde(f"Großer Anschlag ({e}), Stärke {st:.0f}"); _anschlag_aerger(s, st, e)
                     # Versagen (v326): ein großer Anschlag hätte verhindert werden müssen, Ärger 0,15 mal Stärke gegen die Regierung,
@@ -920,7 +921,7 @@ def einsatz(s, rnd):
                 else:
                     s.melde(f"{f} blockiert {wmp}, den der Ministerpräsident will"); ministerstreit(s, kopf, f, "veto", wmp, wahl, a)
         if durch: s.melde(f"{durch}, nach dem Angriff ({ziel}, Anlass {a:.0f})")
-        einsatz_groll(s, wahl, a, ziel, opts)
+        einsatz_groll(s, wahl, a, ziel, opts); _ANS.einsatz(s, a, wahl)   # 69
         bewerten(s, a, wahl)
         s.__dict__.setdefault("antworten", {})[ziel] = (s.datum, wahl)   # 33 Anzeige auf der Verteidigungsseite
         if wahl == "Zurückhaltung":
@@ -946,7 +947,7 @@ def verdeckt(s, z, ab, st, rnd):
     if rnd.random() < s.land["aufklaerung"] / 100:
         s.bedrohung[z]["basis"] -= st
         if ab == 80:
-            s.melde("Verdeckter Einsatz gegen " + ("das Atomprogramm des Irans" if z == "Iran" else z))
+            _ANS.sicherheit(s, "verdeckt"); s.melde("Verdeckter Einsatz gegen " + ("das Atomprogramm des Irans" if z == "Iran" else z))
             # v338 (Lücke 210) Vergeltung wie bei begrenzten Einsätzen, ein Zwischenfall mit 0,6 mal Bedrohung (Ü einmal, der
             # Kampf zwischen den Kriegen hat seine eigene Vergeltung in kzk)
             st_v = 0.6 * bedrohung(s, z)
@@ -954,7 +955,7 @@ def verdeckt(s, z, ab, st, rnd):
         if z in ("Hisbollah", "Hamas", "Judäa und Samaria") and rnd.random() < 0.05: anschlag_von_aussen(s, rnd)   # v338 (Lücke 49)
     elif ab == 80:
         # v338 (Lücke 210) fliegt er auf, zählt er wie ein begrenzter Einsatz, Bewertung der Wähler und rote Linien
-        s.melde(f"Verdeckter Einsatz gegen {z} fliegt auf"); _anschlag_aerger(s, 10, z, grund="verdeckt")
+        _ANS.sicherheit(s, "aufgeflogen"); s.melde(f"Verdeckter Einsatz gegen {z} fliegt auf"); _anschlag_aerger(s, 10, z, grund="verdeckt")
         bewerten(s, anlass(s, z), "begrenzt")
         from . import rotelinien as _RL; _RL.einmal_begrenzt(s, z)
     # (Ü) beim Kampf zwischen den Kriegen bleibt ein Fehlschlag ohne Folgen, er ist ein Dauerbefehl aus vielen kleinen Schlägen
@@ -1079,8 +1080,9 @@ def einheitsregierung(s, a):
     koal = list(s.regierung.get("koalition") or ())
     if not koal or s.regierung.get("uebergang") or s.regierung.get("geschaeftsfuehrend"): return
     s.zufrieden = getattr(s, "zufrieden", {}); s.runden = getattr(s, "runden", {})
-    neu = _einheit_neu(s)
+    neu = _einheit_neu(s); _vor = list(neu)
     if SP.MENSCHEN: neu = [f for f in neu if not SP.fuehrt(f) or SP.frage_jetzt(SP.fuehrt(f), "einheitsregierung", "Kabinett", {"kopf": koal[0]}, ["beitreten", "ablehnen"])[0] == "beitreten"]
+    for f in _vor: _ANS.einheit(s, f, f in neu)   # 69
     for f in neu:
         koal.append(f); s.runden[f] = 0
         if not SP.fuehrt(f): s.zufrieden[f] = 60.0
@@ -1397,7 +1399,7 @@ def gewalt_innen(s, rnd):
                 VH.schieben(s, [(m2, m) for m2 in MIL if m2 != m], -1.0)
                 if kern: _wichtig(s, kern[0], 0.2)
             else:
-                q["bel"] = min(100, q["bel"] + 10); s.melde(f"Anschlag auf {q['name']} aus dem Milieu {m}, er überlebt verletzt")
+                _BEa.stoss(q, 10); s.melde(f"Anschlag auf {q['name']} aus dem Milieu {m}, er überlebt verletzt")
                 f = q.get("fraktion")
                 for m2 in MIL:
                     if m2 != m and f: s.reize.append([m2, 5.0, f, 0.0, 8 / 52])   # v338 halbe Freude
@@ -1612,7 +1614,7 @@ def anschlag_von_aussen(s, rnd):
         q["status"] = "tot"; s.melde(f"Anschlag auf {q['name']} als Vergeltung, er stirbt")
         if q.get("chef") and q["partei"]: PO.nachfolge(s, q["partei"], rnd, alt=q)
     else:
-        q["bel"] = min(100, q["bel"] + 10); s.melde(f"Anschlag auf {q['name']} als Vergeltung, er überlebt verletzt")
+        _BEa.stoss(q, 10); s.melde(f"Anschlag auf {q['name']} als Vergeltung, er überlebt verletzt")
     _anschlag_aerger(s, 20, "Hamas")
 
 

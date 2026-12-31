@@ -19,6 +19,10 @@ def neu(s):
     s.chef_vorher = {}; s.laune_vorher = None
 
 def stoss(p, d):
+    if W._WN.AN:   # 69, überall gleich, mal Bekanntheit
+        k = max(0.0, min(100.0, float(p.get("bek") or 0))) / 100
+        for m in W.MIL: stoss_milieu(p, m, d * k)
+        return
     p.setdefault("ruhe", float(p["bel"]))
     p["bel"] = p["bel"] + d
     p["ruhe"] = max(20.0, min(80.0, p["ruhe"] + d / 4))
@@ -53,6 +57,12 @@ def stoss_milieu(p, m, d):
     bm = p.setdefault("bel_m", {}); rm = p.setdefault("ruhe_m", {})
     rm[m] = max(-30.0, min(30.0, rm.get(m, 0.0) + d / 4))
     bm[m] = max(rm[m] - 40, min(rm[m] + 40, bm.get(m, 0.0) + d))
+    if W._WN.AN:   # der Schnitt übers Land läuft mit, für alles, was nur einen Wert braucht (Vorsitz, Rückhalt, Anzeige im Verlauf)
+        x = d * _land_anteil(m); p.setdefault("ruhe", float(p["bel"])); p["ruhe"] = max(20.0, min(80.0, p["ruhe"] + x / 4))
+        p["bel"] = max(1.0, min(99.0, max(p["ruhe"] - 40, min(p["ruhe"] + 40, p["bel"] + x))))
+def _land_anteil(m):
+    reg = W.M.D["regionen"].values(); return sum(R["wb"] * R["anteile"][m] for R in reg) / (sum(R["wb"] for R in reg) or 1)
+def _bk(p): return max(0.0, min(100.0, float(p.get("bek") or 0))) / 100 if W._WN.AN else 1.0
 def _bel_off_setzen(s):
     import kern.modell as _MMo
     from .politiker import aktive
@@ -87,8 +97,8 @@ def woche(s):
         lm = _laune_milieu(s); alt_m = getattr(s, "laune_vorher_m", None)
         if mp and alt_m is not None:
             for m in W.MIL:
-                if lm[m] - alt_m.get(m, 0.0) >= 2: stoss_milieu(mp, m, 1)
-                elif lm[m] - alt_m.get(m, 0.0) <= -2: stoss_milieu(mp, m, -1)
+                if lm[m] - alt_m.get(m, 0.0) >= 2: stoss_milieu(mp, m, _bk(mp))
+                elif lm[m] - alt_m.get(m, 0.0) <= -2: stoss_milieu(mp, m, -_bk(mp))
         s.laune_vorher_m = lm
     else:
         l = _laune_schnitt(s)
@@ -137,6 +147,7 @@ def wahl(s, alt, neu):
 
 def gesetz(s, g, reize_vorher):
     """Minister des Ressorts +2, wenn das Gesetz die Zufriedenheit im Schnitt hebt, −2, wenn es sie senkt."""
+    if W._WN.AN: return   # 69, kern/ansehen.abstimmung
     A = sys.modules["abgeleitet"]
     r = A.G.get(g, {}).get("ressort")
     neu_r = s.reize[reize_vorher:]
@@ -146,6 +157,8 @@ def gesetz(s, g, reize_vorher):
     if minister and abs(w) > 0: stoss(minister, 2 if w > 0 else -2)
 
 def koalition_verhasst(s):
+    if W._WN.AN:
+        from . import ansehen; ansehen.partner(s, tuple(s.regierung.get("koalition") or ()) + tuple(s.regierung.get("tolerierer") or ())); return
     """Koalition mit einer Partei, die für eigene Zielmilieus verhasst ist, Chef −10."""
     A = sys.modules["abgeleitet"]
     from .regierung import _V
@@ -187,8 +200,10 @@ def ministerbilanz(s):
     from .politiker import aktive
     A = sys.modules["abgeleitet"]
     gm = {m: sum(R["wb"] * R["anteile"][m] for R in W.M.D["regionen"].values()) for m in W.MIL}; tot = sum(gm.values()) or 1.0
-    dr = {}
-    for (r, m, k), x in MI.ressort_druck(s).items(): dr[r] = dr.get(r, 0.0) + gm[m] / tot * x
+    dr = {}; je = {}
+    for (r, m, k), x in MI.ressort_druck(s).items():
+        dr[r] = dr.get(r, 0.0) + gm[m] / tot * x
+        if x: je.setdefault(r, set()).add(m)
     for p in aktive(s):
         r = p.get("amt")
         if r not in A.RESSORTS: p.pop("amt_druck", None); continue
@@ -196,7 +211,9 @@ def ministerbilanz(s):
         if not st or st[0] != r: p["amt_druck"] = [r, x, x]; continue   # Ressort, Stand beim Amtsantritt, letzter Stand
         alt = max(st[2], st[1]); neu = max(x, st[1])                    # nur der Teil über dem Stand beim Amtsantritt
         d = neu - alt
-        if abs(d) > 1e-9: stoss(p, -MINISTER_STOSS * d if d > 0 else -0.5 * MINISTER_STOSS * d)
+        if abs(d) > 1e-9 and W._WN.AN:   # 69, voll in den Milieus, die das Ressort betrifft, sonst ein Viertel (Erholung ein Fünftel)
+            for m in W.MIL: stoss_milieu(p, m, _bk(p) * (-d * (20.0 if m in je.get(r, ()) else 5.0) if d > 0 else -d * (10.0 if m in je.get(r, ()) else 2.0)))
+        elif abs(d) > 1e-9: stoss(p, -MINISTER_STOSS * d if d > 0 else -0.5 * MINISTER_STOSS * d)
         st[2] = x
 
 UMFRAGE_STOSS = 0.5; UMFRAGE_STOSS_MAX = 3.0   # (S) je Sitz Änderung des Umfrageschnitts, höchstens je Termin
@@ -206,7 +223,7 @@ def umfrage(s):
     höchstens 3 je Termin (S). Bei gemeinsamen Listen nach dem Anteil der Partei an den Knessetsitzen der Liste wie in wahl. Gilt für
     alle Chefs, auch den Ministerpräsidenten. Am Wahltag belohnt wahl nur die Überraschung gegen die letzten Umfragen, der Schnitt
     wird dort neu angesetzt, damit nichts doppelt zählt."""
-    if "umfrage_stoss" in W._os_aus(): return
+    if "umfrage_stoss" in W._os_aus() or W._WN.AN: return   # 69, sonst treibt die Umfrage die Beliebtheit und die Beliebtheit die Umfrage
     from .politiker import chef
     um = getattr(s, "umfragen_schnitt", None) or []
     if not um: return

@@ -70,7 +70,10 @@ FOLGEN.pop("runde"); PRUEFER["runde"] = _runde_pruefen
 @folge_von("oeffentlich")
 def _oeffentlich(s, fr, a, par):
     i = fr["intern"]
-    if a == "oeffentlich": VH._groll(s, i["f"], i["gegen"]); VH._gutschrift(s, i["f"], i["gewinn"], i["was"], True, i["gegen"])
+    if a == "oeffentlich":
+        from .. import ansehen
+        if par.get("gesetz") and par.get("richtung"): ansehen.verhindert(s, i["f"], par["gesetz"], par["richtung"])   # 69
+        VH._groll(s, i["f"], i["gegen"]); VH._gutschrift(s, i["f"], i["gewinn"], i["was"], True, i["gegen"])
 
 # ---- Notfall, ein zweites Gesetz bei vollem Druck (Lücke 58) ----
 def _notfaelle(s, p):
