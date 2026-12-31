@@ -618,6 +618,7 @@ def zwischenfaelle(s, rnd):
         s.monatsbilanz["anschlaege"] += 1; _anschlag_aerger(s, st, "Hamas"); s.melde("Anschlag an der Grenze zu Ägypten oder Jordanien")
 
 # ---- Innere Spannung, Proteste, Unruhen ----
+UNRUHE_EMP = float(os.environ.get("KT_UNRUHE_EMP", "1.0"))   # 281
 def spannung(s, L):
     import os
     frisch = "spannung_frisch" not in os.environ.get("KT_AUS", "")
@@ -642,7 +643,10 @@ def spannung(s, L):
             aerg = sum(-r[1] for r in s.reize if r[0] == m and r[1] < 0 and r[2] == "regierung" and (r[3] if len(r) > 3 else 0) < 0.25)
             fr = sum(r[1] for r in s.reize if r[0] == m and r[1] > 0 and r[2] == "regierung" and (r[3] if len(r) > 3 else 0) < 0.25)
             if m == "Arabische Bürger": aerg += sum(x[1] for x in s.spannung_js)
-            v = (an["kompr"] + an.get("boykott", 0)) * 100 + 1.5 * aerg - fr
+            # 281 (Pascal, 31. Dezember 2026, unter einer rechten Regierung gibt es für die arabischen Bürger genug Gründe für Unruhen, radikaler
+            # an der Urne macht das nicht) Straße und Wahl sind zweierlei. Frischer Ärger wird umso eher zu Gewalt, je empörter das Milieu ist,
+            # bei voller Empörung UNRUHE_EMP mal so stark dazu (S). Ohne frischen Anlass bleibt es auch bei Empörung ruhig
+            v = (an["kompr"] + an.get("boykott", 0)) * 100 + 1.5 * aerg * (1.0 + UNRUHE_EMP * (getattr(s, "empoerung", None) or {}).get(m, 0.0) / 100.0) - fr
             v += spannung_gesetze(s).get(m, 0.0)
             s.spannung[m] = max(0.0, v); continue
         # v338 (Befund 98, Entscheidung vom 3. Dezember 2026) nur Ärger und Freude gegen die Regierung, wie beim Auslöser von Protesten
@@ -654,9 +658,12 @@ def spannung(s, L):
         s.spannung[m] = max(0.0, v)
 
 _PROTEST_DECKEL = "protest_deckel" not in (os.environ.get("KT_AUS") or "").split(","); PROTEST_DECKEL = 10.0   # 220 (DQ, Entscheidung im Folgeauftrag zu v24, im Standard nach Punkt A, S), aus mit KT_AUS=protest_deckel
+DEMO_EMP = float(os.environ.get("KT_DEMO_EMP", "1.0"))   # 281, 0 wie vorher
 def proteste(s, rnd):
     for m in MIL:
-        an = W.M.D["anteile"][m]; hart = an["prinz"] + an["kompr"]
+        # 281 (Pascal, 31. Dezember 2026, „ein Ben Gvir bringt auch deine Oma zur Demo“) Sonst demonstrieren Prinzipientreue und Kompromisslose, mit
+        # der Empörung kommen auch die Pragmatischen dazu
+        an = W.M.D["anteile"][m]; hart = an["prinz"] + an["kompr"] + DEMO_EMP * an["prag"] * (getattr(s, "empoerung", None) or {}).get(m, 0.0) / 100.0
         aerg = sum(-r[1] for r in s.reize if r[0] == m and r[1] < 0 and len(r) > 5 and r[5] == "beschluss" and r[3] < 0.25)   # frischer Ärger aus Beschlüssen (Doc), v337 nur Beschlüsse
         # v338 (Lücke 79) auch Drohungen gegen ein Kerninteresse lösen Proteste aus, als Ärger mit der Empörungsstärke (5 je Punkt Drohung)
         aerg += sum(-r[1] * 10 for r in s.reize if r[0] == m and r[2] == "anteile" and r[1] < 0 and len(r) > 3 and r[3] < 0.25)
@@ -682,7 +689,8 @@ def proteste(s, rnd):
                     s.zufrieden[f] -= 2
             continue
         if aerg > 5 and rnd.random() < 0.02 * (aerg - 5) * ORG[m] * hart / 0.4:
-            st_ = 1 if aerg < 15 else (2 if aerg < 30 else 3)   # v338 (Lücke 79) Größe 1 bis 3 nach Ärger (S)
+            gr_ = aerg * hart / max(0.01, an["prinz"] + an["kompr"])   # 281 mit den Pragmatischen wird die Demo größer
+            st_ = 1 if gr_ < 15 else (2 if gr_ < 30 else 3)   # v338 (Lücke 79) Größe 1 bis 3 nach Ärger (S)
             s.protest_stufe = getattr(s, "protest_stufe", {}); s.protest_stufe[k] = st_
             s.proteste[k] = s.datum; s.melde(f"Protest {m} (Ärger {aerg:.0f}, Stufe {st_})" + (", Generalstreik und Verweigerung" if st_ == 3 and m == "Säkulares Zentrum" else ""))
             g = (getattr(s, "letzter_aerger", {}) or {}).get(m, (None,))[0]
