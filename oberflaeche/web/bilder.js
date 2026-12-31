@@ -9,7 +9,8 @@ function bild(a, gr = 36, name = '') {
   a = {haut: HAUT[1], haar: HAAR[1], kleid: '#1F2A40', hemd: '#FFFFFF', schlips: '#7A2E3A', schnitt: 'blazer', breite: 20, frisur: 0, mund: 62, kopf: '', bart: '', ...(a || {})};
   const {haut, haar, kleid: kl, breite: b, frau} = a; if (a.kopf === 'gebunden') a.frisur = 2;
   let s = `<svg width="${gr}" height="${gr}" viewBox="0 0 100 100" role="img" aria-label="§Porträt {n}|n=${esc(name)}§" style="border-radius:50%;background:#DCE6F7;flex:none;vertical-align:middle">`;
-  if (frau && a.frisur < 2 && a.kopf !== 'tuch') { const l = [62, 82][a.frisur]; s += `<path d="M24 46 Q24 14 50 14 Q76 14 76 46 L78 ${l} Q50 ${l + 8} 22 ${l} Z" fill="${haar}"/>`; }
+  if (frau && a.frisur < 2 && a.kopf !== 'tuch') s += [`<path d="M22 44 Q21 11 50 11 Q79 11 78 44 Q80 58 76 68 Q70 73 63 70 L37 70 Q30 73 24 68 Q20 58 22 44 Z" fill="${haar}"/>`, `<path d="M22 44 Q21 11 50 11 Q79 11 78 44 Q82 66 80 88 Q71 95 63 88 L37 88 Q29 95 20 88 Q18 66 22 44 Z" fill="${haar}"/>`][a.frisur];
+  if (frau && a.frisur === 3 && a.kopf !== 'tuch') s += `<path d="M25 48 Q21 12 50 12 Q79 12 75 48 Q73 55 69 54 L31 54 Q27 55 25 48 Z" fill="${haar}"/>`;
   if (frau && a.frisur === 2 && !['gebunden', 'tuch'].includes(a.kopf)) s += `<circle cx="50" cy="13" r="9" fill="${haar}"/>`;
   const rand = 'stroke="#0B1B3F" stroke-opacity=".18" stroke-width="1"', kragen = (h, tief) => `<path d="M39 71 L50 ${tief + 1} L61 71 Z" fill="${haut}"/><path d="M39 71 L50 ${tief} L61 71 L64 73 L50 104 L36 73 Z" fill="${h}"/>`;
   s += `<path d="M10 104 Q12 78 39 71 L61 71 Q88 78 90 104 Z" fill="${kl}"/>`;
@@ -17,17 +18,21 @@ function bild(a, gr = 36, name = '') {
   s += `<path d="M42 58 H58 V73 Q50 ${frau ? 88 : 80} 42 73 Z" fill="${haut}"/><path d="M42 62 Q50 72 58 62 V66 Q50 76 42 66 Z" fill="#0B1B3F" fill-opacity=".1"/>`;
   if (!frau) s += `<path d="M42 69 L50 79 L43 86 L37 73 Z M58 69 L50 79 L57 86 L63 73 Z" fill="${a.hemd}" ${rand}/>` + (a.krawatte ? `<path d="M47 79 H53 L52 84 H48 Z M48 84 H52 L55 104 H45 Z" fill="${a.schlips}"/>` : '');
   if (!frau || a.schnitt !== 'bluse') s += `<path d="M37 72 L30 82 L36 86 L33 90 L46 104 H50 Z M63 72 L70 82 L64 86 L67 90 L54 104 H50 Z" fill="${kl}"/><path d="M37 72 L30 82 L36 86 L33 90 L46 104 H50 Z M63 72 L70 82 L64 86 L67 90 L54 104 H50 Z" fill="#fff" fill-opacity=".1" ${rand}/>`;
-  s += `<ellipse cx="50" cy="43" rx="${b}" ry="24" fill="${haut}"/>`;
+  s += frau ? `<path d="M${50 - b} 40 Q${50 - b} 19 50 19 Q${50 + b} 19 ${50 + b} 40 Q${50 + b} 55 58 64 Q50 70 42 64 Q${50 - b} 55 ${50 - b} 40 Z" fill="${haut}"/>` : `<ellipse cx="50" cy="43" rx="${b}" ry="24" fill="${haut}"/>`;
   if (!frau || a.frisur === 2) s += `<ellipse cx="${50 - b}" cy="45" rx="3.5" ry="5" fill="${haut}"/><ellipse cx="${50 + b}" cy="45" rx="3.5" ry="5" fill="${haut}"/>`;
   if (a.bart === 'lang') s += `<path d="M${50 - b} 43 Q${49 - b} 76 50 91 Q${51 + b} 76 ${50 + b} 43 Q${44 + b} 56 50 54 Q${56 - b} 56 ${50 - b} 43 Z" fill="${haar}"/>`;
   if (a.bart === 'kurz') s += `<path d="M${50 - b} 44 Q${50 - b} 70 50 69 Q${50 + b} 70 ${50 + b} 44 Q${44 + b} 56 50 55 Q${56 - b} 56 ${50 - b} 44 Z" fill="${haar}"/>`;
+  if (a.bart === 'schnurr') s += `<path d="M37 57 Q42 50 50 53 Q58 50 63 57 Q56 58 50 56 Q44 58 37 57 Z" fill="${haar}"/>`;
   if (frau && a.kopf === 'tuch') ;
   else if (frau) s += `<path d="M${49 - b} 42 Q30 17 50 17 Q70 17 ${51 + b} 42 Q${a.frisur ? 62 : 38} 34 50 25 Q40 34 ${49 - b} 42 Z" fill="${haar}"/>`;
   else s += [`<path d="M${49 - b} 40 Q26 15 50 15 Q74 15 ${51 + b} 40 Q64 28 50 28 Q36 28 ${49 - b} 40 Z" fill="${haar}"/>`,
     `<path d="M${49 - b} 40 Q24 13 56 13 Q76 17 ${51 + b} 40 Q66 30 40 25 Q34 30 ${49 - b} 40 Z" fill="${haar}"/>`,
-    `<path d="M${49 - b} 46 Q${47 - b} 30 ${53 - b} 28 Q${54 - b} 38 ${52 - b} 46 Z M${51 + b} 46 Q${53 + b} 30 ${47 + b} 28 Q${46 + b} 38 ${48 + b} 46 Z" fill="${haar}"/>`][a.frisur] || '';
-  s += `<circle cx="42" cy="43" r="2.2" fill="#22262F"/><circle cx="58" cy="43" r="2.2" fill="#22262F"/><path d="M37 37.5 Q42 35 46 37.5 M54 37.5 Q58 35 63 37.5" stroke="${haar}" stroke-width="2" fill="none"/><path d="M50 45 L48.5 51 H51" stroke="#0B1B3F" stroke-opacity=".35" stroke-width="1.5" fill="none"/>`;
-  s += `<path d="M43 58 Q50 ${a.mund} 57 58" stroke="${frau ? '#A8413F' : '#8A4B3E'}" stroke-width="2.4" stroke-linecap="round" fill="none"/>`;
+    `<path d="M${49 - b} 46 Q${47 - b} 30 ${53 - b} 28 Q${54 - b} 38 ${52 - b} 46 Z M${51 + b} 46 Q${53 + b} 30 ${47 + b} 28 Q${46 + b} 38 ${48 + b} 46 Z" fill="${haar}"/>`, '',
+    `<path d="M${48 - b} 43 Q21 9 52 9 Q79 10 ${52 + b} 43 Q${50 + b} 32 63 27 Q46 31 37 24 Q32 33 ${48 - b} 43 Z" fill="${haar}"/>`][a.frisur] || '';
+  if (a.falten) s += `<g stroke="#0B1B3F" stroke-opacity="${.1 + .07 * a.falten}" stroke-width="1.3" fill="none" stroke-linecap="round"><path d="M41 51.500 Q39.500 55 40 58 M59 51.500 Q60.500 55 60 58"/>${a.falten > 1 ? '<path d="M38 47.500 Q42 50 46 47.500 M54 47.500 Q58 50 62 47.500"/>' : ''}${a.falten > 2 ? '<path d="M41 31 Q50 28.500 59 31 M43 34 Q50 32 57 34"/>' : ''}</g>`;
+  if (frau) s += `<path d="M38.500 41.500 L36.500 40 M39.500 40.200 L38.300 38.400 M61.500 41.500 L63.500 40 M60.500 40.200 L61.700 38.400" stroke="#22262F" stroke-width="1.3" stroke-linecap="round"/>${a.kopf === 'tuch' || a.kopf === 'gebunden' ? '' : `<circle cx="${51 - b}" cy="54" r="1.900" fill="#E3B23C"/><circle cx="${49 + b}" cy="54" r="1.900" fill="#E3B23C"/>`}`;
+  s += `<circle cx="42" cy="43" r="2.2" fill="#22262F"/><circle cx="58" cy="43" r="2.2" fill="#22262F"/><path d="M37 37.5 Q42 35 46 37.5 M54 37.5 Q58 35 63 37.5" stroke="${haar}" stroke-width="${frau ? 1.5 : 2.2}" fill="none"/><path d="M50 45 L48.5 51 H51" stroke="#0B1B3F" stroke-opacity=".35" stroke-width="1.5" fill="none"/>`;
+  s += frau ? `<path d="M43.500 57.500 Q47 55.500 50 57 Q53 55.500 56.500 57.500 Q50 ${a.mund + 1} 43.500 57.500 Z" fill="#B5383E"/>` : `<path d="M43 58 Q50 ${a.mund} 57 58" stroke="#8A4B3E" stroke-width="2.4" stroke-linecap="round" fill="none"/>`;
   if (a.brille) s += '<g fill="none" stroke="#22262F" stroke-width="1.6"><circle cx="42" cy="43" r="6.5"/><circle cx="58" cy="43" r="6.5"/><path d="M48.5 43 H51.5"/></g>';
   const t_ = a.tuch || '#7A2E3A';
   if (a.kopf === 'hut') s += `<path d="M${51 - b} 34 Q${46 - b} 44 ${50 - b} 52 Q${46 - b} 58 ${49 - b} 64 M${49 + b} 34 Q${54 + b} 44 ${50 + b} 52 Q${54 + b} 58 ${51 + b} 64" stroke="${haar}" stroke-width="2.6" fill="none" stroke-linecap="round"/><ellipse cx="50" cy="29" rx="33" ry="5.5" fill="#12141B"/><path d="M31 28 Q30 7 40 7 Q50 10 60 7 Q70 7 69 28 Z" fill="#1A1D26"/><path d="M31 23 Q50 28 69 23 L69 28 Q50 32 31 28 Z" fill="#2F3442"/>`;

@@ -160,15 +160,26 @@ def meldung(eintrag, sprache="de"):
     x = re.sub(r"\s*\((Druck|Ärger|Groll|Anlass|Versuch|Beteiligung)[^)]*\)", "", x)
     return x.replace(": ", ", ").replace("+", ", ").replace("wegen wohnen", "wegen der Wohnpreise").replace("wegen sicherheit", "wegen der Sicherheitslage")
 
-def aussehen_aus(name, p=None, partie=None):
+GRAU, WEISS = "#8B8F99", "#D5D7DC"
+def _misch(a, b, x):
+    v = [int(a[i:i + 2], 16) for i in (1, 3, 5)]; w = [int(b[i:i + 2], 16) for i in (1, 3, 5)]; return "#" + "".join(f"{round(p + (q - p) * x):02X}" for p, q in zip(v, w))
+def _grau(farbe, x): return farbe if x <= 0 else _misch(farbe, GRAU, min(1, x / .7)) if x < .7 else _misch(GRAU, WEISS, min(1, (x - .7) / .3))
+def altern(a, name, jahrgang, jahr, grau=None):
+    """65 Haare werden grau, das Gesicht bekommt Falten. Wann es losgeht, ist je Person verschieden, wer schon grau startet, macht von dort weiter"""
+    ab = 46 + sum(map(ord, name)) % 14 + (12 if a.get("frau") else 0); heute, start = jahr - jahrgang, 2015 - jahrgang
+    if grau is None: x = (heute - ab) / 22
+    else: x = grau + max(0, heute - max(ab - 6, start)) / 22
+    a["haar"] = _grau(a["haar"], max(0.0, min(1.0, x))); a["falten"] = 3 if heute >= 76 else 2 if heute >= 64 else 1 if heute >= 52 else 0
+    return a
+def aussehen_aus(name, p=None, partie=None, jahr=2015):
     """Porträt eines Politikers, immer gleich aus dem Namen gewürfelt (eigener Würfel), Milieu, Alter und Partei zählen mit. Übertragen aus portraet.py"""
     eig = ((getattr(partie, "optionen", None) or {}).get("aussehen") or {}).get(name)
-    if eig: return dict(eig)
+    if eig: return altern(dict(eig), name, p["jahrgang"], jahr, 0.0) if p and p.get("jahrgang") else dict(eig)
     p = p or {}; r = _r(politiker(name)); jg = p.get("jahrgang") or r.randint(1955, 1980); alt = 2015 - jg
     frau = p["frau"] if "frau" in p else politiker(name).split()[0] in FRAU
     m = p.get("milieu"); haredi = m == "Ultraorthodoxe" and not frau
     HAUT = ["#F2CDB0", "#E8B995", "#D9A47C", "#C68B62"]; HAAR = ["#2B211B", "#4A3222", "#6B4A2F"]
-    a = dict(frau=bool(frau), haut=r.choice(HAUT), haar=r.choice(["#C9CCD3", "#A9ADB7"] if alt > 60 else ["#8B8F99", "#4A3A2E", "#5D4636"] if alt > 50 else HAAR),
+    a = dict(frau=bool(frau), haut=r.choice(HAUT), haar=r.choice(HAAR),
              frisur=r.randint(0, 2), brille=r.random() < .35, krawatte=r.random() < .6, kopf="", mund=r.choice([60, 62, 63]), breite=r.choice([19, 20, 21]))
     a["bart"] = "lang" if haredi else "kurz" if not frau and r.random() < .4 else ""
     if haredi: a.update(kopf="hut", krawatte=False)
@@ -184,5 +195,11 @@ def aussehen_aus(name, p=None, partie=None):
         a["kleid"] = "#15171E" if haredi else r.choice(["#1F2A40", "#1F2A40", "#23262F", "#3A4150", "#5B6270", "#4A4038"]); a["hemd"] = "#FFFFFF" if haredi else r.choice(["#FFFFFF", "#FFFFFF", "#D7E3F1"])
         a["schlips"] = r.choice(["#7A2E3A", "#1F3A68", "#3D4A5C", "#5A3E66", "#2F5D4A"])
         if a["kopf"] == "kippa": a["tuch"] = r.choice(["#2B3A67", "#6B4A2F", "#3D4A5C", "#2F5D4A", "#F1EDE4"])
-    return a
+    from .vorbilder import VORBILD
+    v = dict(VORBILD.get(name) or {}); g = v.pop("grau", None)
+    if v and not v.get("kopf") and a["kopf"] in ("hut", "kippa", "gebunden", "band"): v["kopf"] = ""
+    if v and m in ("Säkulares Zentrum", "Russischsprachige", "Nationalreligiöse"): v.setdefault("haut", HAUT[min(1, HAUT.index(a["haut"]))])
+    a.update(v)
+    if a["bart"] == "lang" and not v and r.random() < .3: a["brille"] = True
+    return altern(a, name, jg, jahr, g)
 FRAU = {"Orit","Yifat","Chana","Moriya","Hodaya","Emuna","Naama","Tzofia","Shlomit","Elisheva","Ayala","Racheli","Hallel","Samah","Rania","Aida","Gila","Yardena","Talia","Avital","Merav","Shira","Malka","Ortal","Zehavit","Tali","Sivan","Maya","Tehila","Hiba","Dana","Ronit","Noa","Hila","Hagit","Shelly","Michal"}

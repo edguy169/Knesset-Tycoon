@@ -98,10 +98,10 @@ def katalog(b):
             jamia = p == "Vereinte Liste" or set(ps) == {"Hadash", "Ra'am", "Balad", "Ta'al"}
             pa[p]["farbe"] = N.FARBE["Vereinte Liste"] if jamia else N.farbe(max(ps, key=lambda q: (st.get(q, 0), um.get(q, 0))), b.partie)
         if p not in aktiv and len(ps) > 1: pa[p]["liste"] = True   # 474 keine Partei, ein Klick öffnet das Fenster der Liste
-    pol = {q["name"]: {"name": N.politiker(q["name"]), "bild": N.aussehen_aus(q["name"], q, b.partie), "partei": q.get("partei")} for q in s.politiker}
+    pol = {q["name"]: {"name": N.politiker(q["name"]), "bild": N.aussehen_aus(q["name"], q, b.partie, s.datum.year), "partei": q.get("partei")} for q in s.politiker}
     for r, x in getattr(s, "buergermeister", {}).items():
-        if x and x["name"] not in pol: pol[x["name"]] = {"name": N.politiker(x["name"]), "bild": N.aussehen_aus(x["name"], x, b.partie), "partei": x.get("partei")}
-    if s.praesident not in pol: pol[s.praesident] = {"name": N.politiker(s.praesident), "bild": N.aussehen_aus(s.praesident, {"jahrgang": 1939}, b.partie), "partei": None}
+        if x and x["name"] not in pol: pol[x["name"]] = {"name": N.politiker(x["name"]), "bild": N.aussehen_aus(x["name"], x, b.partie, s.datum.year), "partei": x.get("partei")}
+    if s.praesident not in pol: pol[s.praesident] = {"name": N.politiker(s.praesident), "bild": N.aussehen_aus(s.praesident, {"jahrgang": 1939}, b.partie, s.datum.year), "partei": None}
     return {"parteien": pa, "politiker": pol, "listen": {L: list(ps) for L, ps in b.listen.items() if len(ps) > 1}, "stufen": {g: [[N.option(g, i, b.spr) for i in range(len(e["opts"]))], e["start"], e["opts"][0][0] == "ja"] for g, x in A.G.items() for e in [next(iter(x["achsen"].values()), None)] if e and not e["betrag"]}, **katalog_fest(b.spr)}
 def katalog_fest(spr):
     return {"milieus": {m: N.milieu(m, spr) for m in LD.MIL}, "regionen": {r: N.region(r, spr) for r in W.M.D["regionen"]},
