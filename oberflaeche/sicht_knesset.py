@@ -312,6 +312,7 @@ def kabinett(b, p):
         w = rot.get("wechsel"); gt = rot.get("getauscht"); a, z = rot["erster"], rot["zweiter"]; ab = getattr(s, "regierung_seit", s.datum); feste = w and w.year < 9000
         ms.insert(1, {"ressort": None, "k": "§Wechsel-Ministerpräsident§", "name": (V.CH.get(z) or {}).get("name"), "partei": V.HAUPT.get(z), "ich": z == b.f})
         aus["rotation"] = {"jetzt": (V.CH.get(a) or {}).get("name"), "danach": (V.CH.get(z) or {}).get("name"), "datum": iso(w) if feste else None, "wochen": max(0, (w - s.datum).days // 7) if feste else None, "anteil": round(100 * (s.datum - ab).days / max(1, (w - ab).days)) if feste else 100, "getauscht": bool(gt), "veto": b.f == z}
+    ms += [{"ressort": None, "k": "§Minister ohne Geschäftsbereich§", "name": q["name"], "partei": q["partei"], "ich": q["partei"] == b.ich} for q in s.politiker if q.get("amt") == "Minister" and q.get("status") == "aktiv"]   # 105
     aus["praesident"] = b.s.praesident; aus["praes_bis"] = iso(b.s.praesident_bis)
     return aus
 

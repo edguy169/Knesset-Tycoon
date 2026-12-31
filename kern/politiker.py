@@ -313,6 +313,12 @@ def aemter(s, neu=False):
                 # v338 (Abweichung 29) in einer gemeinsamen Fraktion senkt eine gebrochene Zusage die Zufriedenheit mit der Fraktion
                 if p.get("partei") and p["partei"] != _V.HAUPT.get(f) and p["partei"] in _V.MITGLIEDER.get(f, []):
                     fzk = s.__dict__.setdefault("frak_zufrieden", {}); fzk[(f, p["partei"])] = max(0.0, fzk.get((f, p["partei"]), 60.0) - 30)
+    for x in s.regierung.get("ohne_gb") or ():   # 105 Minister ohne Geschäftsbereich, der Chef, sonst der Bekannteste, der darf
+        f = FRAKTION_DER_PARTEI.get(x)
+        if f not in koal or any(p.get("partei") == x and p.get("status") == "aktiv" and p.get("amt") in A.RESSORTS for p in s.politiker): continue
+        ch = chef(s, x); kann = [p for p in aktive(s) if p["partei"] == x and p["amt"] is None and alter(s, p) >= 21 and not ohne_ministeramt(s, p)]
+        q_ = _vorher.get("Minister"); q_ = q_ if q_ in kann else ch if ch in kann else max(kann, key=pw, default=None)
+        if q_: q_["amt"] = "Minister"
     # Oppositionsführer, Chef der größten Partei außerhalb
     opp = [f for f in sz if f not in koal and sz[f]]
     if opp:

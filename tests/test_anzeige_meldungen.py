@@ -66,7 +66,7 @@ def kuerzel():
     x = {p["name"] for p in json.load(open(os.path.join(HIER, "daten", "politiker_2015.json"), encoding="utf-8"))} | {p[1] for p in json.load(open(os.path.join(HIER, "daten", "personen2015.json"), encoding="utf-8"))}
     x |= set(AZ.PERSONEN) | set(AZ.PARTEIEN) | set(AZ.LISTEN) | set(AZ.FRAKTIONEN) | set(AZ.N["rabbiner"])
     x |= {n.split()[-1] for n in x if " " in n and n in AZ.PERSONEN} | {"Soleimani", "Assad", "Trump", "Biden", "Obama"}   # auch der Nachname allein
-    x -= {b for v in AZ.PERSONEN.values() for b in [v, *v.split()]} | {b for p in AZ.N["personennamen"].values() for b in p["nach"]} | {b.split()[-1] for b in AZ.N["pruefliste"]} & {b for p in AZ.N["personennamen"].values() for b in p["nach"]}
+    x -= {b for v in AZ.PERSONEN.values() for b in [v, *v.split()]} | {b for p in AZ.N["personennamen"].values() for b in [*p["nach"], *p.get("vor", [])]} | {b.split()[-1] for b in AZ.N["pruefliste"]} & {b for p in AZ.N["personennamen"].values() for b in p["nach"]}
     # Wörter, die auch in erfundenen Partei- und Listennamen vorkommen (Shalom Bayit), und „Zur“ am Satzanfang
     x -= {w for n in sys.modules["re"].findall(r"[\w'-]+", json.dumps([AZ.N["parteinamen"], AZ.N["listennamen"], ST._vor()["namen_parteien"]], ensure_ascii=False)) for w in [n] if n not in AZ.PARTEIEN} | {"Zur"}
     return x

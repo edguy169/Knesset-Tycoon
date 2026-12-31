@@ -597,7 +597,7 @@ def _bildung_abschluss(s, W, r, tag, je, weg):
     """144 das Ergebnis, wieder mit den bestehenden Fraktionen"""
     from . import einzeln, treue as _TR
     alt_reg = s.regierung
-    s.regierung = {"kopf": r["kopf"], "koalition": r["combo"], "ressorts": r.get("halter"), "versuch": r["versuch"],
+    s.regierung = {"kopf": r["kopf"], "koalition": r["combo"], "ressorts": r.get("halter"), "ohne_gb": tuple(r.get("og") or ()), "versuch": r["versuch"],
                    "ab": s.datum if W else s.datum + datetime.timedelta(weeks=2 * max(1, r.get("versuch") or 1))}   # v338 (Lücke 14) alle 2 Wochen ein Versuch
     if not r["combo"] and alt_reg and alt_reg.get("koalition"):
         # v338 (neue Lücke 176) scheitert die Bildung, regiert die alte Regierung bis zur neuen Wahl weiter (Wege zur vorgezogenen Neuwahl)

@@ -586,6 +586,10 @@ def nein_grund(f, kopf, c, halter=None, gesetz=None):
     if art == "amt": return dict(out, art="amt", ressort=wichtig(g)[0])
     return dict(out, art=art)
 
+OHNE_GB = 2   # höchstens so viele je Regierung
+def ohne_gb(kopf, combo, halter):
+    """105 (Pascal, 31. Dezember 2026) Wer in der Verhandlung einen Minister ohne Geschäftsbereich bekommen hat. Steht unter _og, nur ohne eigenes Ministerium."""
+    return [q for q in (halter.get("_og") or ()) if q != kopf and q in combo and q not in halter.values()]
 def summe(f, kopf, combo, halter, gesetz, tol=(), tolq=()):
     set_reich(combo)
     """Summe für Partner f (oder den Verhandler, wenn f == kopf)."""
@@ -655,6 +659,8 @@ def summe(f, kopf, combo, halter, gesetz, tol=(), tolq=()):
             if not any(halter.get(b) == g and schwester(f, g) for g in combo): return -999, "Bedingung fehlt"
         sitzanteil = SITZE[f] / (sum(SITZE[x] for x in combo) or 1)
         gew = sum(GEWICHT[r] for r in meine if r in GEWICHT)
+        ohne_ = not meine and f != kopf and f in ohne_gb(kopf, combo, halter)
+        if ohne_: gew += min(GEWICHT.values()) / 2   # 105 halb so viel wert wie das kleinste Ministerium
         rot_ = halter.get("_rot")
         # v338 (Abweichung 56) Wechsel-Ministerpräsident Gewicht 4 gegen den Ressortanteil. Entscheidung AH, auch der Posten zählt mal
         # der Chance, dass es zur Übergabe kommt, sonst nahm ein kleiner Partner die Rotation allein für den Posten
@@ -677,6 +683,7 @@ def summe(f, kopf, combo, halter, gesetz, tol=(), tolq=()):
             mx_ = (WR[f][2] if len(WR[f]) > 2 else max(WR[f][1].values())) or 1.0   # Änderung 150
             s += RESSORT_WERT * 3 * sum(WR[f][1].get(r, 0.0) for r in meine) / mx_ * tg(f, 1)
         else: s += RESSORT_WERT * sum(GEWICHT[r] for r in meine if r in GEWICHT) * tg(f, 1)
+        if ohne_: s += RESSORT_WERT * min(GEWICHT.values()) / 2 * tg(f, 1)
         if s < _s_vor_amt and BODEN_AMT: s = _s_vor_amt
     # Entscheidung V b. Eine Minderheit kostet den Ministerpräsidenten, jedes Gesetz und jede Bestätigung hängt an Tolerierern, je Sitz,
     # der zur Mehrheit fehlt (S)
@@ -1171,7 +1178,7 @@ def zugestehen(kopf, c, f, benannt, anzahl, gesetz, halter):
     _boden = _alt_wert(kopf, c) if GEGEN_ALT else 0.0   # Frage DU
     _spk = MENSCH[0] is not None and MENSCH[0].fuehrt(kopf)   # verhandelt ein Spieler, entscheidet er selbst, was er gibt
     if _spk: _boden = float("-inf")
-    for art in ("ressort", "gesetz", "gewicht", "rotation", "rotation_zuerst"):
+    for art in ("ressort", "gesetz", "gewicht", "rotation", "rotation_zuerst", "ohne_gb"):
         nb, nan, nges = dict(benannt), dict(anzahl), gesetz
         # v338 (Abweichung 56, Doc Rotation und Pokern) die Rotation ist Gegenangebot und Pokerziel machtbewusster Chefs (Karrierist,
         # Egoist, Strippenzieher), wenn es ohne sie keine Mehrheit gibt. Erst als Zweiter, ein Egoist verlangt danach, zuerst zu gehen
@@ -1184,6 +1191,10 @@ def zugestehen(kopf, c, f, benannt, anzahl, gesetz, halter):
         elif art == "rotation_zuerst":
             if nb.get("_rot") != (kopf, f) or CH[f]["typ"] != "Egoist": continue
             nb["_rot"] = (f, kopf)
+        elif art == "ohne_gb":   # 105 billig für den Kopf, er gibt kein Ministerium her
+            og_ = ohne_gb(kopf, c, halter)
+            if not PAKET12 or f in og_ or f in halter.values() or len(og_) >= OHNE_GB: continue
+            nb["_og"] = tuple(og_) + (f,)
         if art == "ressort":
             # v338 (Lücke 269) die zählenden Wunschressorts (Erwartung durch 2, 1 bis 3), nicht nur das erste
             _erw = SITZE[f] / max(1, sum(SITZE[x] for x in c)) * 20
@@ -1597,7 +1608,7 @@ def formation(seed, log=False):
                         if z: benannt, anzahl, gesetz, halter = z
                 if ok:
                     h_ = {r: x for r, x in halter.items() if not r.startswith("_")}   # v338 (Abweichung 56) Rotation getrennt
-                    erg = ganz({"kopf": kopf, "combo": c, "halter": h_, "gesetz": gesetz, "versuch": nr, "empf": dict(zaehl), "marks": marks, "poker": list(POKER_FORMATION), "rot": halter.get("_rot"), "bezahlt": bez_, "gekuendigt": weg_f})
+                    erg = ganz({"kopf": kopf, "combo": c, "halter": h_, "gesetz": gesetz, "versuch": nr, "empf": dict(zaehl), "marks": marks, "poker": list(POKER_FORMATION), "rot": halter.get("_rot"), "og": [HAUPT.get(x_, x_) for x_ in ohne_gb(kopf, c, halter)], "bezahlt": bez_, "gekuendigt": weg_f})
                 c = orig
             VERSUCHE.append((kopf, tuple(c), "ok" if ok else dict(antw), dict(antw)))   # 326, wirklich verhandelte Optionen (für das Verhindern), dazu die Antworten
             if log:
@@ -1814,7 +1825,7 @@ def formation_tol(seed, log=False):
                             if mensch_ and gs_[0]: geaendert = True   # nach einem Nein liegt das alte Angebot noch einmal vor ihm
                     if not geaendert: break
                 if ok:
-                    erg = ganz({"kopf": kopf, "combo": c, "halter": {r: x for r, x in halter.items() if not r.startswith("_")}, "rot": halter.get("_rot"), "gesetz": gesetz, "versuch": nr, "empf": dict(zaehl), "wer": empf,
+                    erg = ganz({"kopf": kopf, "combo": c, "halter": {r: x for r, x in halter.items() if not r.startswith("_")}, "rot": halter.get("_rot"), "og": [HAUPT.get(x_, x_) for x_ in ohne_gb(kopf, c, halter)], "gesetz": gesetz, "versuch": nr, "empf": dict(zaehl), "wer": empf,
                                 "stimmen": stimmen, "protokoll": protokoll, "plan": plan, "poker": list(POKER_FORMATION), "bezahlt": bez_, "gekuendigt": weg_f})
                 c = orig
             protokoll.append((nr, kopf, c, "ok" if ok else dict(antw), stimmen))

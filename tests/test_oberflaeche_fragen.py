@@ -47,7 +47,7 @@ F = {   # Art -> (Partei, Bildschirm, Angaben, Antworten)
 # Art, Antwort -> was das Formular ohne Änderung zurückgibt
 SOLL = {("alte_liste", "gegenangebot"): {"plaetze": 1}, ("runde", "einbringen"): {"gesetz": G, "richtung": -1}, ("nachbessern", "nachgeben"): {"parteien": ["Kulanu", "UTJ"]},
         ("buendnis_spieler", "gegenangebot"): {"form": "fusion", "chef": "Yitzhak Herzog", "zusage": True, "gesetz": "Zivilehe", "plaetze": -1}, ("kommunal_listen", "schicken"): {"orte": {}}, ("kommunal_antreten", "festlegen"): {"orte": {"Haifa": {"eigener": True}, "Restregion Haifa": {"antreten": True}}}, ("listen", "anbieten"): {"ziel": "Yesh Atid", "form": "ohne_fraktion"},
-        ("nachbessern", "neues_angebot"): {"angebot": {"anzahl": {"Kulanu": 2, "JH": 2, "Shas": 2, "UTJ": 1}, "benannt": {"Finanzen": "Kulanu"}, "gesetz": ["UTJ", G], "rotation": None}}}
+        ("nachbessern", "neues_angebot"): {"angebot": {"anzahl": {"Kulanu": 2, "JH": 2, "Shas": 2, "UTJ": 1}, "benannt": {"Finanzen": "Kulanu"}, "ohne_gb": [], "gesetz": ["UTJ", G], "rotation": None}}}
 def test_formulare(bilder=None):
     from playwright.sync_api import sync_playwright
     from oberflaeche import attrappe

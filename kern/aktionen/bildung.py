@@ -152,7 +152,7 @@ class Mensch:
             if aus == "nein": return aus
         for p in SP.in_fraktion(f):
             a, par = SP.frage_jetzt(p, "angebot", "Koalition", {"kopf": kopf, "koalition": P, "tolerierer": T, "ressorts": [r for r, h in halter.items() if h == f], "gesetz": gesetz,
-                                    "rotation": halter.get("_rot"), "verteilung": {r: h for r, h in halter.items() if r != "_rot"}, "runde": runde + 1, "versuch": nr,
+                                    "rotation": halter.get("_rot"), "ohne_gb": V.ohne_gb(kopf, P, halter), "verteilung": {r: h for r, h in halter.items() if not r.startswith("_")}, "runde": runde + 1, "versuch": nr,
                                     "aerger": aerger_farbe(f, P, T), "bruch": p != V.HAUPT.get(f), "bescheid": vor.get(f), "warum": vor.get("?" + f), "schuld": vor.get("_" + f) or [] if vor.get(f) == "geplatzt" else [], "gesperrt": gesperrt(kopf, f), "fraktion": self._fraktionsmeinung(f, tuple(P) + tuple("~" + t for t in T), halter, gesetz)}, ["annehmen", "ablehnen"] + (["gegenangebot"] if runde < 2 else []))
             if a == "ablehnen" and p != V.HAUPT.get(f): self.dagegen[f].append(p); continue   # 49 er bricht aus der Fraktion, die anderen bleiben
             if a == "ablehnen": return "nein"
@@ -182,7 +182,7 @@ class Mensch:
         if z is not None and not V.kopf_genug(kopf, P, z[3]) and V.kopf_genug(kopf, P, halter): z = None; warum = "zu_teuer"   # 129
         if z is not None and wert(z[3], z[2]) * chance(kopf, P, T, z[3], z[2], f) < ohne_ihn(kopf, f): z = None; warum = "ohne_dich"
         if z is not None and V.s_partner(f, kopf, P, T, halter, gesetz) >= (5 if V.CH[f]["typ"] == "Strippenzieher" else 0):   # er hätte auch so ja gesagt, also gepokert (Doc Pokern, Zeile Groll)
-            V.POKER_FORMATION.append((kopf, f, tuple(sorted({h for r, h in halter.items() if r != "_rot" and h not in (None, kopf, f) and z[3].get(r) == f}))))
+            V.POKER_FORMATION.append((kopf, f, tuple(sorted({h for r, h in halter.items() if not r.startswith("_") and h not in (None, kopf, f) and z[3].get(r) == f}))))
         self.m.setdefault("bescheid", {})[f] = "ja" if z else "nein"; self.m["bescheid"]["?" + f] = warum   # 450 steht beim nächsten Angebot dabei
         return z
 
@@ -271,7 +271,7 @@ class Mensch:
                 if dagegen: antw[dagegen[0]] = "nein"; V.GEGANGEN[0] = {dagegen[1]}
             if all(antw[f] == "ja" for f in P[1:]) and ja_s > nein_s:
                 V.VERSUCHE.append((kopf, voll[c], "ok", dict(antw)))
-                return {"kopf": kopf, "combo": c, "halter": {r: x for r, x in halter.items() if not r.startswith("_")}, "gesetz": gesetz, "rot": halter.get("_rot"),
+                return {"kopf": kopf, "combo": c, "halter": {r: x for r, x in halter.items() if not r.startswith("_")}, "gesetz": gesetz, "rot": halter.get("_rot"), "og": [V.HAUPT.get(x_, x_) for x_ in V.ohne_gb(kopf, P, halter)],
                         "poker": list(V.POKER_FORMATION), "stimmen": (ja_s, nein_s), "bezahlt": bez, "gekuendigt": weg}
             if any(antw[f] == "nein" for f in P[1:]) or runde == 2 or not (tol_ford or any(antw[f] == "gegen" for f in P[1:])): break
             ford = {}
@@ -292,7 +292,7 @@ class Mensch:
                 z = ford[f] if i == 0 else ((benannt, anzahl, ford[f][2], halter) if f in T and ford[f] else _dazu(kopf, P, f, ford[f], (alt_b, alt_n, alt_g, alt_h), benannt, anzahl, gesetz, halter))
                 if not z: continue
                 erfuellt.add(f)
-                if f in pokert: V.POKER_FORMATION.append((kopf, f, tuple(sorted({halter[r] for r in halter if halter[r] not in (kopf, f) and z[3].get(r) == f}))))
+                if f in pokert: V.POKER_FORMATION.append((kopf, f, tuple(sorted({halter[r] for r in halter if not r.startswith("_") and halter[r] not in (kopf, f) and z[3].get(r) == f}))))
                 benannt, anzahl, gesetz, halter = z
             gepokert |= pokert - set(geben)
         V.VERSUCHE.append((kopf, voll[c], dict(antw), dict(antw))); self.zuletzt = (voll[c], antw)
@@ -304,6 +304,10 @@ def _dazu(kopf, P, f, z, alt, benannt, anzahl, gesetz, halter):
     ab, an_, ag, ah = alt; nb, nan, ng = dict(benannt), dict(anzahl), gesetz
     for r, h in z[0].items():
         if ab.get(r) == h: continue
+        if r == "_og":
+            h = tuple(dict.fromkeys((*(nb.get(r) or ()), f)))
+            if len(h) > V.OHNE_GB: return None
+            nb[r] = h; continue
         if r != "_rot" and nb.get(r) not in (None, kopf, f) or r == "_rot" and nb.get(r) not in (None, h): return None
         nb[r] = h
     mehr = z[1].get(f, 0) - an_.get(f, 0)
@@ -320,7 +324,7 @@ def aerger_farbe(f, P, T=()):
     return "gruen" if x < 0.02 else ("gelb" if x < 0.07 else ("orange" if x < 0.15 else "rot"))
 
 def _aussen(anzahl, benannt, gesetz, kopf):
-    return {"anzahl": {f: n for f, n in anzahl.items() if f != kopf}, "benannt": {r: f for r, f in benannt.items() if r != "_rot"}, "gesetz": gesetz, "rotation": benannt.get("_rot")}
+    return {"anzahl": {f: n for f, n in anzahl.items() if f != kopf}, "benannt": {r: f for r, f in benannt.items() if not r.startswith("_")}, "gesetz": gesetz, "rotation": benannt.get("_rot"), "ohne_gb": list(benannt.get("_og") or ())}
 
 def angebot_grund(kopf, P, T, ang):
     """Grund, warum ein Angebot nicht geht, sonst None."""
@@ -334,6 +338,9 @@ def angebot_grund(kopf, P, T, ang):
     if sum(soll.values()) > len(A.RESSORTS) - 1: return "zu_viele_ressorts"
     if any(sum(1 for x in b.values() if x == f) > soll[f] for f in P[1:]): return "zu_viele_benannt"
     if g is not None and (len(g) != 2 or g[0] not in P + T or g[1] not in A.G or A.haltung(V.HAUPT[g[0]], g[1]) == 0): return "gesetz_ungueltig"
+    og = ang.get("ohne_gb") or []
+    if len(set(og)) > V.OHNE_GB: return "zu_viele_ohne_gb"
+    if any(f not in P[1:] or soll[f] for f in og): return "ressort_ungueltig"
     if rot is not None and (len(rot) != 2 or kopf not in rot or rot[0] == rot[1] or any(x not in P for x in rot)): return "rotation_ungueltig"
     return None
 
@@ -343,6 +350,7 @@ def angebot_lesen(kopf, P, T, ang):
     if not ang: return dict(std["benannt"]), dict(std["anzahl"]), std["gesetz"]
     n = {f: (ang.get("anzahl") or {}).get(f, std["anzahl"][f]) for f in P[1:]}; n[kopf] = len(A.RESSORTS) - sum(n.values())
     b = dict(ang["benannt"]) if ang.get("benannt") is not None else {}
+    if ang.get("ohne_gb"): b["_og"] = tuple(dict.fromkeys(ang["ohne_gb"]))
     if ang.get("rotation"): b["_rot"] = tuple(ang["rotation"])
     return b, n, (tuple(ang["gesetz"]) if ang.get("gesetz") else None)
 
@@ -374,7 +382,7 @@ def fordern(kopf, P, f, par, benannt, anzahl, gesetz):
     nb, nan, ng = dict(benannt), dict(anzahl), gesetz; r = par.get("ressort"); alle = par.get("ressorts")
     if alle:
         if any(nb.get(x) not in (None, kopf, f) for x in alle): return None   # schon einem anderen versprochen
-        for x in [x for x, h in nb.items() if h == f and x != "_rot"]: nb.pop(x)
+        for x in [x for x, h in nb.items() if h == f]: nb.pop(x)
         for x in alle: nb.pop(x, None); nb[x] = f
         nan[kopf] += nan[f] - len(alle); nan[f] = len(alle)
     if r in A.RESSORTS:
@@ -383,6 +391,10 @@ def fordern(kopf, P, f, par, benannt, anzahl, gesetz):
         if sum(1 for x in nb.values() if x == f) > nan[f]: nan[f] += 1; nan[kopf] -= 1
     if par.get("gesetz") in A.G: ng = (f, par["gesetz"])
     if par.get("gewicht"): nan[f] += 1; nan[kopf] -= 1
+    if par.get("ohne_gb"):
+        og = V.ohne_gb(kopf, P, benannt); f_hat = f in V.verteilen(kopf, P[1:], nan, nb).values()
+        if f_hat or f not in og and len(og) >= V.OHNE_GB: return None
+        nb["_og"] = tuple(dict.fromkeys((*og, f)))
     if par.get("rotation"): nb["_rot"] = (f, kopf) if par["rotation"] == "zuerst" else (kopf, f)
     if nan[kopf] < 1 or (nb, nan, ng) == (benannt, anzahl, gesetz): return None
     return nb, nan, ng, V.verteilen(kopf, P[1:], nan, nb)
@@ -390,9 +402,10 @@ def fordern(kopf, P, f, par, benannt, anzahl, gesetz):
 def _unterschied(f, z, benannt, anzahl, gesetz, halter):
     """Was ein Partner verlangt, für die Anzeige."""
     if not z: return {}
-    d = {"ressorts": sorted(r for r, h in z[3].items() if h == f and halter.get(r) != f and r != "_rot")}
+    d = {"ressorts": sorted(r for r, h in z[3].items() if h == f and halter.get(r) != f)}
     if z[2] != gesetz: d["gesetz"] = z[2][1]
     if z[1].get(f, 0) > anzahl.get(f, 0) and not d["ressorts"]: d["gewicht"] = True
+    if f in (z[0].get("_og") or ()) and f not in (benannt.get("_og") or ()): d["ohne_gb"] = True
     if z[0].get("_rot") != benannt.get("_rot"): d["rotation"] = z[0]["_rot"]
     return d
 
@@ -418,7 +431,7 @@ def _p_angebot(s, fr, a, par):
     if alle is not None:
         if not isinstance(alle, (list, tuple)) or not alle or len(set(alle)) != len(alle) or any(x not in A.RESSORTS or (x in (d.get("gesperrt") or []) and x not in hat) for x in alle): return "ressort_ungueltig"
         if fr["art"] == "eintritt" and not (hat <= set(alle) and set(alle) - hat <= set(d.get("frei") or [])): return "ressort_ungueltig"
-    if not (alle and set(alle) != hat) and not any(par.get(k) for k in ("ressort", "gesetz", "gewicht", "rotation")): return "forderung_fehlt"
+    if not (alle and set(alle) != hat) and not any(par.get(k) for k in ("ressort", "gesetz", "gewicht", "rotation", "ohne_gb")): return "forderung_fehlt"
     if par.get("ressort") and par["ressort"] not in A.RESSORTS: return "ressort_ungueltig"
     if par.get("gesetz") and (par["gesetz"] not in A.G or A.haltung(fr["partei"], par["gesetz"]) == 0): return "gesetz_ungueltig"
     if par.get("rotation") and par["rotation"] not in ("zuerst", "danach"): return "rotation_ungueltig"

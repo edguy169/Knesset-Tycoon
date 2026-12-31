@@ -709,7 +709,7 @@ def wuerde_sprengen(s, r):
     das Auflösungsgesetz mit 61 Sitzen oder als Partner, ohne den die Mehrheit fehlt). Leer, wenn sie hält."""
     alt_reg, alt_zuf, alt_t = s.regierung, getattr(s, "zufrieden", {}), s.termine.get("knesset")
     tol = tuple(r.get("tolerierer") or ()); koal = tuple(r["combo"])
-    s.regierung = {"kopf": r["kopf"], "koalition": koal, "ressorts": r.get("halter"), "tolerierer": tol, "ab": s.datum}
+    s.regierung = {"kopf": r["kopf"], "koalition": koal, "ressorts": r.get("halter"), "ohne_gb": tuple(r.get("og") or ()), "tolerierer": tol, "ab": s.datum}
     s.zufrieden = {f: 60.0 for f in koal[1:]}; s.termine["knesset"] = s.datum + datetime.timedelta(days=4 * 365)
     try: a = neuwahlanreiz(s); roh_ = getattr(s, "anreiz_kopf_roh", 0.0)
     finally:
@@ -1478,7 +1478,7 @@ def misstrauen(s, nur_opposition=False):
             s.regierung["frei_versuche"] = s.regierung.get("frei_versuche", 0) + 1
             if s.regierung["frei_versuche"] >= 3: _freie_an_groesste(s, sz)
         return False
-    s.regierung = {"kopf": r["kopf"], "koalition": r["combo"], "ressorts": r.get("halter"), "versuch": r["versuch"]}
+    s.regierung = {"kopf": r["kopf"], "koalition": r["combo"], "ressorts": r.get("halter"), "ohne_gb": tuple(r.get("og") or ()), "versuch": r["versuch"]}
     if r["kopf"] != alt[0]: _AN.misstrauen(s, r["kopf"], True)   # 69
     s.melde(("Konstruktives Misstrauensvotum, " if r["kopf"] != alt[0] else "Nachverhandlung, ") + "Regierung " + "+".join(r["combo"]))
     halter_alt = dict(getattr(s, "_halter_alt", {}) or {})
@@ -1530,7 +1530,7 @@ def alternativregierung(s, k, partner, angebot=None):
     if not frisch: s.verdeckt_regierung = (s.datum, dict(V.VERDECKT_NEU))
     if not r["combo"] or r["kopf"] != k or r.get("tolerierer") or sum(sz.get(x, 0) for x in r["combo"]) < 61 or wuerde_sprengen(s, r):   # 98
         s.misstrauen_pause = s.datum + datetime.timedelta(days=182); s.melde(f"Misstrauensvotum von {_V.HAUPT[k]} scheitert"); _AN.misstrauen(s, k, False); return False
-    s.regierung = {"kopf": k, "koalition": r["combo"], "ressorts": r.get("halter"), "versuch": r["versuch"]}
+    s.regierung = {"kopf": k, "koalition": r["combo"], "ressorts": r.get("halter"), "ohne_gb": tuple(r.get("og") or ()), "versuch": r["versuch"]}
     _AN.misstrauen(s, k, True)
     s.melde("Konstruktives Misstrauensvotum, Regierung " + "+".join(r["combo"])); start(s, r); s.regierung_seit = s.datum
     from . import politiker, themen as _TH, beliebtheit as _BE; politiker.aemter(s); _TH.empoerung_regierung(s); _BE.koalition_verhasst(s)

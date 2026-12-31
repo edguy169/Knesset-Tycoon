@@ -234,6 +234,20 @@ def test_bildung_ueber_wochen():
     assert isinstance(getattr(p.s, "bildung", {}), dict)
     if p.s.regierung.get("geschaeftsfuehrend") or not p.s.regierung.get("koalition"): assert (p.s.termine["knesset"] - tag).days >= 200
 
+def test_minister_ohne_geschaeftsbereich():
+    """105 Ohne Ministerium, in der Verhandlung vergeben, höchstens zwei je Regierung, zählt halb so viel wie das kleinste Ministerium."""
+    from kern import regierung as RG
+    from kern.aktionen import bildung as BI
+    with stand() as (p, s), RG.mit_regeln():
+        P = ("Likud", "Kulanu", "JH", "Shas", "UTJ"); a = V.standardangebot("Likud", P); n = {f: a["anzahl"][f] for f in P[1:]}; n["UTJ"] = 0
+        assert BI.angebot_grund("Likud", P, (), {"anzahl": n, "benannt": {}, "ohne_gb": ["UTJ"]}) is None
+        assert BI.angebot_grund("Likud", P, (), {"anzahl": n, "benannt": {}, "ohne_gb": ["Shas"]}) == "ressort_ungueltig"
+        assert BI.angebot_grund("Likud", P, (), {"anzahl": {f: 0 for f in P[1:]}, "benannt": {}, "ohne_gb": ["UTJ", "Shas", "JH"]}) == "zu_viele_ohne_gb"
+        b, m, g = BI.angebot_lesen("Likud", P, (), {"anzahl": n, "benannt": {}, "ohne_gb": ["UTJ"]}); assert b["_og"] == ("UTJ",)
+        h = {r: ("Likud" if x == "UTJ" else x) for r, x in a["halter"].items()}; mit = dict(h, _og=("UTJ",))
+        assert V.ohne_gb("Likud", P, mit) == ["UTJ"] and V.summe("UTJ", "Likud", P, mit, None)[0] > V.summe("UTJ", "Likud", P, h, None)[0]
+        assert V.summe("Likud", "Likud", P, mit, None)[0] == V.summe("Likud", "Likud", P, h, None)[0]
+
 def test_einzeln_teilt_und_stellt_wieder_her():
     """144 Beim Verhandeln ist jede Partei einer gemeinsamen Fraktion ein eigener Partner, die Auswahl der Option bleibt je Fraktion, danach steht alles wie vorher."""
     from kern import einzeln

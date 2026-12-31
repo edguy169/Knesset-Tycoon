@@ -64,7 +64,7 @@ def groll_farbe(g):   # Vorschlag, das Konzept nennt nur grün bis schwarz. 40 u
     return stufen(g, (20, "gruen", "kein Groll"), (40, "gelb", "leicht"), (60, "orange", "spürbar"), (80, "rot", "stark"), (None, "schwarz", "kurz vor dem Bruch"))
 TYP = {"Programm": "§Programmpartei§", "Personen": "§Personenpartei§", "Klientel": "§Klientelpartei§", "Brücke": "§Brückenpartei§", "Protest": "§Protestpartei§"}
 AMT_TEXT = {"Ministerpräsident": "§Ministerpräsident§", "Wechsel-Ministerpräsident": "§Wechsel-Ministerpräsident§", "Bürgermeister": "§Bürgermeister§", "Vize-Bürgermeister": "§Vize-Bürgermeister§",
-            "Vorsitz Regionalrat": "§Vorsitz im Regionalrat§", "Oppositionsführer": "§Oppositionsführer§", "Staatspräsident": "§Staatspräsident§", "Minister": "§Minister§"}
+            "Vorsitz Regionalrat": "§Vorsitz im Regionalrat§", "Oppositionsführer": "§Oppositionsführer§", "Staatspräsident": "§Staatspräsident§", "Minister": "§Minister ohne Geschäftsbereich§"}
 def amt(b, q):
     a = q.get("amt")
     if a in AMT_TEXT: return {"k": AMT_TEXT[a]}

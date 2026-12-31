@@ -270,7 +270,7 @@ WORTE = {
     "bezirk": {"Großstädte": ("in den Großstädten", "in the big cities"), "Haifa": ("im Bezirk Haifa", "in Haifa District"), "Nord": ("im Nordbezirk", "in the Northern District"), "Jerusalem": ("im Bezirk Jerusalem", "in Jerusalem District"),
                "Süd": ("im Südbezirk", "in the Southern District"), "Zentrum": ("im Zentralbezirk", "in the Central District"), "Tel Aviv": ("im Bezirk Tel Aviv", "in Tel Aviv District"), "Judäa und Samaria": ("in Judäa und Samaria", "in Judea and Samaria")},
     "werbung": {"Flyer": ("Flyer", "flyers"), "Plakate": ("Plakate", "posters"), "Internet": ("Werbung im Internet", "online advertising"), "Großveranstaltung": ("eine Großveranstaltung", "a rally")},
-    "amt": {"Ministerpräsident": ("Ministerpräsident", "prime minister"), "Wechsel-Ministerpräsident": ("Wechsel-Ministerpräsident", "alternate prime minister"), "Minister": ("Minister", "minister"), "Bürgermeister": ("Bürgermeister", "mayor"), "Vize-Bürgermeister": ("Vize-Bürgermeister", "deputy mayor")},
+    "amt": {"Ministerpräsident": ("Ministerpräsident", "prime minister"), "Wechsel-Ministerpräsident": ("Wechsel-Ministerpräsident", "alternate prime minister"), "Minister": ("Minister ohne Geschäftsbereich", "minister without portfolio"), "Bürgermeister": ("Bürgermeister", "mayor"), "Vize-Bürgermeister": ("Vize-Bürgermeister", "deputy mayor")},
 }
 
 def _und(l, en): l = list(l); return l[0] if len(l) == 1 else ", ".join(l[:-1]) + (" and " if en else " und ") + l[-1] if l else ""
