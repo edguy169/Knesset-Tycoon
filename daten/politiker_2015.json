@@ -237,6 +237,7 @@
   "nachtragend": "normal",
   "bek": 40,
   "bel": 45,
+  "bel_milieu": {"Drusen": 45},
   "pos": {
    "S": 80.0,
    "N": 60.0,
@@ -1022,8 +1023,9 @@
   "typ": "Karrierist",
   "anteil": "pragmatisch",
   "nachtragend": "normal",
-  "bek": 20,
+  "bek": 30,
   "bel": 50,
+  "bel_milieu": {"Drusen": 80},
   "pos": {
    "S": 60.0,
    "N": 40.0,

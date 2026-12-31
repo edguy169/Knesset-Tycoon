@@ -256,6 +256,17 @@ if FLUEGEL_QUELLEN and "fluegel_lage_s" in (os.environ.get("KT_AN") or "").split
         for _f in _alt:
             if _f["name"] in _d: _f["teil"] = dict(_f.get("teil", {}), S=list(_d[_f["name"]]))
         E["A"]["fluegel/" + _m] = _alt
+# Wahlmodell 1.2 (Pascal, 31. Dezember 2026). Kleiner Flügel der Angepassten bei den arabischen Bürgern, näher an der Mitte des Landes, mit
+# dem Blick der Säkularen Peripherie auf fremde Parteien. Anteil 5 % aus der Hauptströmung (S), Vorbild der Likud mit etwa 3 % in
+# arabischen Orten 2015. Messwert KT_ANGEPASST
+from . import wahlneu as _WN
+ANGEPASST = float(os.environ.get("KT_ANGEPASST", "0.05"))
+if _WN.AN and ANGEPASST > 0:
+    import copy as _cp9
+    _alt = _cp9.deepcopy(E["A"].get("fluegel/Arabische Bürger") or D0["fluegel"]["Arabische Bürger"])
+    _h9 = max(_alt, key=lambda f: f["anteil"]); _h9["anteil"] -= ANGEPASST
+    E["A"]["fluegel/Arabische Bürger"] = _alt + [{"name": "Angepasste", "anteil": ANGEPASST, "verwandt": "Säkulare Peripherie", "richtung": {"W": 0, "R": 0, "S": 0, "F": 0, "N": 0},
+        "bereich": {"S": [0, 40], "N": [0, 40], "R": [-30, 20], "F": [-20, 10], "W": [-30, 30]}}]
 M = Modell(aendern(D0, E["A"]))
 def vorb(PP, ohne_punkte=False):
     # Streuung je Milieu. Laufzeit: die Geometrie rechnet jede Gruppe gleich mit ihrem Faktor (vorher das ganze Modell je Faktor).
@@ -336,6 +347,7 @@ def setze(f, asc):
     eig = {z for zs in _mm.ZIELMILIEUS.values() for z in zs}
     Q = dict(P, fix_B=B_aus(f).tolist(), asc={})
     def _wirkt(m, p):
+        if _WN.AN: return True   # Wahlmodell 1.2, der Ausgangswert gilt überall gleich, sonst zieht er eine Partei in wenigen Milieus zu weit weg
         z = _mm.ZIELMILIEUS.get(p) if ASC_NUR_ZIEL else None
         return (m in z) if z else (m in eig)
     # Frage EI (Folgeauftrag zu v28, Schritt 2a, Standard aus, an mit KT_AN=neuheit_breit). Der Neuheitsbonus wirkt in jedem Milieu
@@ -371,6 +383,14 @@ def setze(f, asc):
         _st = np.array([-STREIT_K * STREIT.get(p, 0.0) / 100.0 for p in PARTEIEN])
         if _st.any(): Q["zusatz"] = (np.array(Q["zusatz"]) if Q.get("zusatz") is not None else 0.0) + np.repeat(_st[None, :], len(_mm.GRUPPEN), 0)
     V["konz_f"] = M._konz_f(V["issue"].shape[2] // 243)   # die Bindung je Zelle kann sich seit der Vorbereitung geändert haben
+    if _WN.AN:
+        # die Söge, die Rettung und der Abzug an der Hürde stecken im neuen Modell, hier zählen nur Laune, Neuheit und Streit als Zufriedenheit
+        zs = ZUSATZ if ZUSATZ is not None else np.zeros((len(_mm.GRUPPEN), len(PARTEIEN)))
+        fest = np.zeros(zs.shape)
+        if globals().get("NEU_SOG"): fest = fest + neu_sog_matrix()
+        if STREIT_AN and STREIT: fest = fest + np.array([-STREIT_K * STREIT.get(p, 0.0) / 100.0 for p in PARTEIEN])[None, :]
+        Q["zusatz"] = zs; Q["asc_versatz"] = np.array(Q["asc_versatz"], float) + fest
+        M.R = _WN.rechne(Q, V); return
     R1 = M.gleichgewicht(Q, V)
     if V2 is not None:
         if AUSN_FREI == "patronage3":
@@ -487,6 +507,9 @@ if RAT_FLUEGEL_AN:
 if "bindung_alter" in (os.environ.get("KT_AN") or "").split(","):   # nur zum Vergleich, gilt nicht (Frage BK im Bericht v22)
     for _m, _p in list(PAARE):
         if _p in WAHLEN_VOR_2015: fl_setzen(_m, _p, fl_werte(_m, _p) * (1.0 - 0.75 ** WAHLEN_VOR_2015[_p]))
+if _WN.AN:   # Berichtigung der Startdaten (Wahlmodell v7), diese Milieus hatten nie eine solche Bindung an Shas, die alte Sperre verdeckte sie
+    for _m in ("Drusen", "Säkulare Peripherie"):
+        if (_m, "Shas") in PAARE: fl_setzen(_m, "Shas", fl_werte(_m, "Shas") * 0.0)
 ASC_START = {L: 0.0 for L in LN}   # von null aus geeicht (kleinster Wert, der 2015 trifft), nicht mehr vom alten Stand aus
 
 ASC_AKTUELL = None   # Ausgangswerte der aktuellen Listen
@@ -640,6 +663,7 @@ def amt_setzen(sitze, listen=None):
     Kandidaten. KT_AUS=amt_lager rechnet wie vorher."""
     listen = listen or LISTEN
     if AMT_REF: amt_abstimmung(sitze, listen)   # 375
+    _WN.SITZE.clear(); _WN.SITZE.update({L: float(k) for L, k in sitze.items()})
     AMT_LISTEN.clear(); AMT_LISTEN.update({L: list(ps) for L, ps in listen.items()})   # nur gemerkt, für die Schätzung der Parteien (Frage DE)
     top = [(k, L) for L, k in sitze.items() if L in listen and listen[L] and k > 0]
     q = sum(k * k for k, L in top)
@@ -908,7 +932,7 @@ def eich_schritt(ziel, rechne=None):
     gr = 0.0
     for L in LN:
         d = float(ziel[L]) - float(jetzt[L]); gr = max(gr, abs(d))
-        if abs(d) > EICH_TOLERANZ: ASC_START[L] += 0.7 * _math.log(max(float(ziel[L]), 1e-9) / max(float(jetzt[L]), 1e-9))
+        if abs(d) > EICH_TOLERANZ: ASC_START[L] += (0.6 / _WN.WERT["laune"] if _WN.AN else 0.7) * _math.log(max(float(ziel[L]), 1e-9) / max(float(jetzt[L]), 1e-9))
     return gr
 
 def _chef_statt_start():
@@ -964,7 +988,7 @@ def _partner_eichen(ziel, runden=40):
             if len(ps) < 2: continue
             x = {q: float((sp[:, PARTEIEN.index(q)] * gw).sum()) for q in ps}; tx = sum(x.values()) or 1.0
             tw = sum(WAEHLER_ANTEIL.get(q, 1) for q in ps)
-            for q in ps: ASC_VERSATZ[q] += 0.7 * _math.log(max(WAEHLER_ANTEIL.get(q, 1) / tw, 1e-6) / max(x[q] / tx, 1e-6))
+            for q in ps: ASC_VERSATZ[q] += (0.6 / _WN.WERT["laune"] if _WN.AN else 0.7) * _math.log(max(WAEHLER_ANTEIL.get(q, 1) / tw, 1e-6) / max(x[q] / tx, 1e-6))
             # so normiert, dass die Summe von e hoch Versatz 1 ist. Dann ergibt die Liste wieder genau ihren Wert (ln der Summe der Parteiwerte)
             lse = _math.log(sum(_math.exp(ASC_VERSATZ[q]) for q in ps))
             for q in ps: ASC_VERSATZ[q] -= lse; START_VERSATZ[q] = ASC_VERSATZ[q]
@@ -1258,6 +1282,7 @@ def _aktuell(partei, basis):
     return c
 
 def chefs_setzen(s, start=False):
+    if _WN.AN: _WN.leute_setzen(s)
     # v338 (Lücke 67) Volkstribun als Chef, Verhältnisse seiner Partei anderthalbfach
     from . import politiker as _PO
     _mm.REL_FAKTOR.clear()

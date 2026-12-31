@@ -418,7 +418,7 @@ def kalibrieren(s):
     # Folgeauftrag zu v12, Punkt 1. Die Eichung rechnet den Stand vom Januar, bis zur Wahl im März verschieben Wahlkampf, Ereignisse und
     # die gemessenen Umfragen das Ergebnis. Der gemessene mittlere Versatz je Liste (daten/eich_wahltag.json, aus
     # uebergabe/diag/eich_wahltag.py) kommt hier dazu, damit die Startwahl im Mittel das echte Ergebnis trifft. Schalter eich_wahltag
-    if "eich_wahltag" not in W._os_aus():
+    if "eich_wahltag" not in W._os_aus() and not W._WN.AN:   # der gemessene Versatz gilt für das alte Modell, das neue wird am Ende von 1.2 neu gemessen
         try:
             import json as _je, os as _oe
             for L_, v_ in _je.load(open(_oe.path.join(W._DATEN, W.daten_datei("eich_wahltag_gegen.json") if (W.FLUEGEL_GEGEN and _oe.path.exists(_oe.path.join(W._DATEN, "eich_wahltag_gegen.json"))) else "eich_wahltag.json"), encoding="utf-8")).items():

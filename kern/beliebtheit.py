@@ -115,6 +115,7 @@ def woche(s):
         elif p.get("abnutzung", 0) > 0:
             d = min(p["abnutzung"], 1 / 13); p["abnutzung"] -= d; p["ruhe"] = min(80.0, p["ruhe"] + d)
     _bel_off_setzen(s)
+    W._WN.bindung_woche(s)   # Wahlmodell 1.2
 
 def wahl(s, alt, neu):
     """Spitzenkandidat, +1 je Sitz über der Erwartung, −1 je Sitz darunter, höchstens 10. v338 (Entscheidung vom 4. Dezember 2026)

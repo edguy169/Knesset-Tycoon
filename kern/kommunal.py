@@ -434,6 +434,9 @@ FAKTOR_KOMMUNAL = {"Säkulares Zentrum": 0.45, "Säkulare Peripherie": 0.7, "Tra
 def _stimmen(r, faktor=1.0, s=None, raus=()):
     """Stimmen je Partei in der Region, jede Partei als eigene Liste (Ü: Anteil der Partei innerhalb ihrer nationalen Liste)."""
     M = W.M; R = M.R; D = M.D; Rg = D["regionen"][r]
+    if W._WN.AN:   # 100, die Stadt rechnet selbst, ohne die landesweiten Söge
+        _oe = W._WN.oertlich(r)
+        if _oe is not None: R = dict(R, share_P=_oe)
     st = np.zeros(len(W.PARTEIEN))
     # v338 (Lücke 126) im Wählermodell zählt der lokale Kandidat wie ein Spitzenkandidat mit lokalen Werten, statt des Chefs.
     # Amtierender Bürgermeister oder Vorsitz des Regionalrats in seiner Region mit Bekanntheit 100 und Beliebtheit +10
@@ -1015,6 +1018,9 @@ def buergermeisterwahl(s, r, v, tot, nur=None):
     Kandidatenwert wie bei der Knesset (eta mal (Beliebtheit minus 50) durch 50 mal Bekanntheit durch 100, nach Anteil gewichtet),
     dazu der Amtsbonus. Gewählt mit 40 %, sonst Stichwahl der beiden Besten."""
     M = W.M; R = M.R; D = M.D; Rg = D["regionen"][r]; P = W.P
+    if W._WN.AN:   # 100
+        _oe = W._WN.oertlich(r)
+        if _oe is not None: R = dict(R, share_P=_oe)
     bm = s.buergermeister.get(r)
     plan = (getattr(s, "kommunal_bm", None) or {}).get(r)   # 484 wer kandidiert, steht seit der Frist für die Listen fest
     kand = {p: (HERAUS[0], HERAUS[1], False) for p, x in v.items() if (p in plan["kandidaten"] if plan else x / tot >= 0.10)}
