@@ -21,7 +21,7 @@ WERT = dict(
     chef=0.42, chef_person=0.95, leute=0.4,     # je Punkt Beliebtheit über 30 mal Bekanntheit
     vertreten=1.0, weit=20.0,                  # Milieu ohne Partei, Zuschlag aufs Gewicht und Punkte Toleranz bei der Ideologie
     laune=1.0,                                 # Zufriedenheit, Wahlkampf, Thema und Ausgangswert als Hochzahl
-    neu=2.5,                                   # Neuheitsbonus einer neuen Partei als Hochzahl
+    neu=4.0, neu_unmut=0.6,                    # Neuheitsbonus einer neuen Partei als Hochzahl, Unzufriedenheit, ab der niemand mehr fest gebunden ist
     person_laune=60.0,                         # Personenpartei, Zufriedenheit zählt über den Chef, Punkte Beliebtheit je Einheit
     mp=0.6, fluegel=0.12, milieu=0.145,        # Zuschlag der Söge
     huerde=0.5, rettung=0.8,                   # Abzug bei sicherem Scheitern, Zuschlag bei halber Chance
@@ -221,10 +221,14 @@ def grundgewicht(Q):
     fest = np.zeros((G, Pn))
     for k in ("wk", "asc_versatz"):
         if Q.get(k) is not None: fest = fest + np.asarray(Q[k], float)
+    # 266 (Pascal, 31. Dezember 2026, gegen eine Partei mit viel Parteiidentifikation und zufriedenen Leuten ist schwer anzukommen) Der Reiz des
+    # Neuen zieht nur bei Wählern, die keine feste Partei haben oder mit ihr unzufrieden sind. Bindung mal Zufriedenheit der stärksten Partei
+    fest_an = np.clip(B[:, :Pn] / cap[:, None], 0.0, 1.0) * np.clip(1.0 + zf / WERT["neu_unmut"], 0.0, 1.0)
+    def offen(g, j): return max(0.0, 1.0 - max((fest_an[g, i] for i in range(Pn) if i != j), default=0.0))
     for j, p in enumerate(PA):   # 240 der Neuheitsbonus zählt in vollen Milieus weniger
         dr = W.NEU_DRANG.get(p) or {}; rest = W.PARTEI_ASC.get(p, 0.0) if p == "__probe__" else W.NEU_REST.get(p, 0.0)
         if rest > 0:   # 258 eigenes Gewicht, sonst schwächt jede Änderung an der Zufriedenheit auch die neuen Parteien
-            for g, (m, a) in enumerate(GR): fest[g, j] += rest * (WERT["neu"] / WERT["laune"] * dr.get(m, 1.0) - 1.0)
+            for g, (m, a) in enumerate(GR): fest[g, j] += rest * (WERT["neu"] / WERT["laune"] * dr.get(m, 1.0) * offen(g, j) - 1.0)
     # Köpfe. Der Chef zählt außerhalb der Reihe, bei Personenparteien steckt in ihm auch die Zufriedenheit mit der Partei
     kopf = np.zeros((G, Pn)); chefwert = np.ones((G, Pn))
     for j, p in enumerate(PA):
