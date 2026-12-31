@@ -202,8 +202,7 @@ def partei_karte(b, p):
            
             "aemter": [[q["amt"], q["name"]] for q in PO.aktive(s, p) if q.get("amt") in A.RESSORTS or q.get("amt") in ("Ministerpräsident", "Wechsel-Ministerpräsident", "Oppositionsführer")]}
 def wk_frei(b, p):
-    wk = getattr(b.s, "wk", None); L = liste_von(b, p)
-    d = wk and wk["listen"].get(L); return fl(d["budget"]) if d else None
+    d = WK.liste_von(b.s, p); return fl(d["budget"]) if d else None
 BEREICHE = [("Protest", "orange", "§Protest§", "sicherheit"), ("Anschlag", "rot", "§Sicherheit§", "sicherheit"), ("Rakete", "rot", "§Sicherheit§", "sicherheit"), ("Einsatz", "rot", "§Sicherheit§", "sicherheit"),
             ("Angriff", "rot", "§Sicherheit§", "sicherheit"), ("Vergeltung", "rot", "§Sicherheit§", "sicherheit"), ("Welle von", "rot", "§Sicherheit§", "sicherheit"), ("Überfall", "rot", "§Sicherheit§", "sicherheit"), ("Unruhen", "orange", "§Protest§", "sicherheit"),
             ("Ermittlung", "grau", "§Skandal§", "parteien"), ("Anklage", "grau", "§Skandal§", "parteien"), ("gesperrt", "grau", "§Skandal§", "parteien"), ("Verurteil", "grau", "§Skandal§", "parteien"), ("Freispruch", "grau", "§Skandal§", "parteien"),
@@ -602,8 +601,8 @@ def gebaeude(b, p):
 
 @sicht("Finanzen")
 def finanzen(b, p):
-    s = b.s; par = b.ich or V.HAUPT.get(max(b.sz, key=b.sz.get)); f = s.fin[par]; wk = getattr(s, "wk", None); L = liste_von(b, par); d = wk["listen"].get(L) if wk else None; n = sum(f["mitglieder"].values())
-    gr = FI.grenze_einheiten(round(sum(FI.partei_sitze(s).get(x, 0) for x in b.listen.get(L, [par]))), all(s.fin.get(x, {}).get("neu", True) for x in b.listen.get(L, [par]))) * s.fin_einheit
+    s = b.s; par = b.ich or V.HAUPT.get(max(b.sz, key=b.sz.get)); f = s.fin[par]; wk = getattr(s, "wk", None); L = liste_von(b, par); d = WK.liste_von(s, par); n = sum(f["mitglieder"].values())
+    gr = FI.grenze_einheiten(round(sum(FI.partei_sitze(s).get(x, 0) for x in b.listen.get(L, [par]))), all(s.fin.get(x, {}).get("neu", True) for x in b.listen.get(L, [par]))) * s.fin_einheit * WK.anteile_zahler(s, b.listen.get(L, [par])).get(par, 1.0)   # 111 ihr Teil der Grenze
     i = FI.zins(s) / 12; t = s.termine.get("knesset"); nm = max(1, (t - s.datum).days // 30) if t else 48
     sp = [j for q, j in getattr(s, "spenden", []) if q == par]
     pr = next((e[0] for e in reversed(s.chronik) if e[1].startswith("Staatskontrolleur") and e[1].endswith(f"bei {par}")), None)
@@ -651,15 +650,16 @@ def wk_buchungen(b, L):
 def wahlkampf(b, p):
     s = b.s; par = b.ich or V.HAUPT.get(max(b.sz, key=b.sz.get)); L = liste_von(b, par); ps = b.listen.get(L, [par]); wk = getattr(s, "wk", None); gem = len(ps) > 1
     if (b.name == "WahlkampfListe") != gem: return {"umleiten": "WahlkampfListe" if gem else "Wahlkampf"}
-    t = s.termine.get("knesset"); d = wk["listen"].get(L) if wk else None; wb = WK._wb(); wo = WK_REST(s, wk["wahltag"]) if wk else 0
+    t = s.termine.get("knesset"); d = WK.liste_von(s, par); wb = WK._wb(); wo = WK_REST(s, wk["wahltag"]) if wk else 0
     ups = getattr(s, "umfrage_partei_sitze", None) or {}; sz = FI.partei_sitze(s); g = {x: ups.get(x, sz.get(x, 0)) for x in ps}
     if sum(g.values()) <= 0: g = {x: 1 for x in ps}
     gt = sum(g.values()); f = {x: s.fin[x] for x in ps if x in s.fin}; start = wk.get("start") if wk else None
     ag = WK.AGENTUR.index(next((a for a in WK.AGENTUR if d and a[0] == d["agentur"]), WK.AGENTUR[0])) if d else 0
-    aus = sum(y for x in f.values() for dd, y in x.get("werbung", []) if start and dd >= start)
+    aus = sum(y for x in ([f[par]] if par in f else []) for dd, y in x.get("werbung", []) if start and dd >= start)
     thema = {"eigen": True, "thema": (getattr(s, "partei_thema", None) or {}).get(par), "thema_wahl": thema_wahl(b, par)} if par == b.ich else {}   # 26 auch hier wählbar
+    th_ = TH.partei_themen(s); mit_ = [x for x in ps if x in th_]; th_von = max(mit_, key=lambda x: g[x]) if gem and mit_ else None   # 112 die stärkste gibt das Thema der Liste vor
     return {**thema, "partei": par, "liste": L, "partner": [{"partei": x, "anteil": round(100 * g[x] / gt), "konto": fl(s.fin[x]["konto"]) if x in s.fin else None} for x in ps], "plant": max(ps, key=lambda x: g[x]), "laeuft": bool(d), "wahl": iso(t), "stichtag": iso(t - datetime.timedelta(weeks=14)) if t else None, "wochen": wo,
-            "frei": fl(d["budget"]) if d else None, "grenze": fl(FI.grenze_einheiten(round(sum(x.get("sitze_stichtag", 0) for x in f.values())), all(x.get("neu", True) for x in f.values())) * s.fin_einheit) if d else None, "ausgegeben": fl(aus), "agentur": ag, "agenturen": [[i, x[1] * s.preis] for i, x in enumerate(WK.AGENTUR) if i], "gebucht": wk_buchungen(b, L), "plan": wk_plan(s, wk["start"], wk["wahltag"], _alle_buchungen(s, "knesset", ps, wk["start"]), _agentur_zeile(d, None, wk["start"])) if d else None,
+            "frei": fl(d["budget"]) if d else None, "grenze": fl(FI.grenze_einheiten(round(sum(x.get("sitze_stichtag", 0) for x in f.values())), all(x.get("neu", True) for x in f.values())) * s.fin_einheit * WK.anteile_zahler(s, ps).get(par, 1.0)) if d else None, "thema_von": th_von, "ausgegeben": fl(aus), "agentur": ag, "agenturen": [[i, x[1] * s.preis] for i, x in enumerate(WK.AGENTUR) if i], "gebucht": wk_buchungen(b, L), "plan": wk_plan(s, wk["start"], wk["wahltag"], _alle_buchungen(s, "knesset", [par], wk["start"]), _agentur_zeile(d, None, wk["start"])) if d else None,
             "regionen": list(W.M.D["regionen"]), "milieus": LD.MIL, "preise": {"flyer": WK.PREIS["flyer"] * s.preis, "plakat": WK.PREIS["plakat"] * s.preis, "internet": {m: WK.PREIS_NETZ * WK._mil(m) / wb * s.preis for m in LD.MIL}, "gross": {r: 1.4e6 * WK._wb_r(r) / (wb / 17) * s.preis for r in W.M.D["regionen"]}},
             "events": sorted(({"datum": iso(t[0]), "partei": x["partei"], "region": t[1]} for x in getattr(s, "buchungen", None) or [] if x["wahl"] == "knesset" for t in x.get("termine") or [] if t[0] >= s.datum), key=lambda x: x["datum"]), "kommunal": any(k[1] == par for k in getattr(s, "wk_kommunal", None) or {})}
 @sicht("WahlkampfKommunal")

@@ -24,7 +24,7 @@ def partei_anteile(s=None):
     asc = W.setze_listen({p: [p] for p in W.PARTEIEN})
     with _beteiligung_wie({p: [p] for p in W.PARTEIEN}):
         a, _ = W.anteile_land(asc=asc)
-    W.setze_listen(alt); _EPOCHE[0] = None
+    W.setze_listen(alt); _EPOCHE.clear()
     if _rein: W.M.R = _R0; W.TEILUNG_F[0] = _TF0
     _ALLEIN.clear(); _ALLEIN.update({p: float(v) for p, v in a.items()}); _SP[0] = s
     return {p: float(v) * 100 * (1 - W.ANDERE_ANTEIL) for p, v in a.items()}
@@ -55,7 +55,7 @@ def _modell_faktor(L):
         return float(a[name]) / getrennt
     finally:
         if _rein: W.M.R = _R0; W.TEILUNG_F[0] = _TF0
-        ep = _EPOCHE[0]
+        ep = _EPOCHE.get(0)
         if _MF_SCHNELL and ep is not None and ep[0] == alt: _zurueck(ep[1])
         else:
             W.setze_listen(alt)
@@ -63,7 +63,7 @@ def _modell_faktor(L):
 B.MODELL_FAKTOR = _modell_faktor
 import os as _osmf
 _MF_SCHNELL = "mf_schnell" not in (_osmf.environ.get("KT_AUS") or "").split(",")
-_EPOCHE = [None]   # (Listen, Stand) nach dem ersten frischen Zurücksetzen seit einstellen oder partei_anteile
+_EPOCHE = {}   # (Listen, Stand) nach dem ersten frischen Zurücksetzen seit einstellen oder partei_anteile
 # 226 (DZ, Entscheidung von Pascal im Folgeauftrag zu v25, IM STANDARD, Messschalter KT_AUS=dz_verdruss). Grundsatz von 213, die
 # Parteien rechnen wie die Wähler, angewandt auf die Wahlbeteiligung. Beim Wert einer gemeinsamen Liste (Liste allein gegen alle
 # Parteien getrennt) zählt der Verdruss, den die Aufstellung nach dem Doc auslöst (Zerfall einer Liste der letzten Wahl plus 30 mal
@@ -133,7 +133,7 @@ def _chef(s, p):
 
 def einstellen(s, V):
     """Block 3 auf den Stand im Spiel setzen (Parteien, Umfrage, Chefs, Beziehungswerte, Lager)."""
-    B.V.clear(); B.V.update(V); B.P[:] = list(V); B._MF.clear(); _EPOCHE[0] = None; B._SITZE_SP.clear()
+    B.V.clear(); B.V.update(V); B.P[:] = list(V); B._MF.clear(); _EPOCHE.clear(); B._SITZE_SP.clear()
     try:   # 212, wer einen Rat hat und wer eine geistige Führung (Rat oder Rabbiner)
         from . import politiker as _POr, modell as _MMr
         B.RAT_STRENG.clear(); B.RAT_STRENG.update(_POr.rat(s)); B.RAT_FUEHRUNG.clear(); B.RAT_FUEHRUNG.update(_MMr.RAT)

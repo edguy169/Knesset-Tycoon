@@ -13,7 +13,6 @@ def _frist(s, p, wahl, ort=None):
         if not getattr(s, "wk", None): return "vor_stichtag"
         d = _knesset(s, p)
         if d is None: return "keine_liste"
-        if d.get("spieler") != p: return "partner_plant"
         return d, s.wk["wahltag"], d["ps"]
     d = _stadt(s, p, ort)
     if d is None: return "tritt_nicht_an" if any(r == ort for r, _ in (getattr(s, "wk_kommunal", None) or {})) else "vor_stichtag"

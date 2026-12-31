@@ -106,7 +106,13 @@ def partei_thema(s):
     # Wahlkampf und hat keine Themenwähler. Bisher holte Zehut nach der Auflösung über das Thema 0,7 % (Lauf 0, G8)
     if W.AUS_UEBERALL: dran -= W.AUS_PARTEIEN
     t_ = s.termine.get("knesset"); neu_regel = "thema_waehler" not in os.environ.get("KT_AUS", "")
-    for p, g in partei_themen(s).items():
+    th_ = partei_themen(s)
+    from . import wahlkampf as _WKt
+    for ps in (getattr(s, "listen", None) or {}).values():   # 112 auf einer gemeinsamen Liste gibt die stärkste Partei mit einem Thema es vor
+        mit = [p for p in ps if p in th_]
+        if len(mit) > 1:
+            a_ = _WKt.anteile_zahler(s, ps); dran -= set(mit) - {max(mit, key=lambda p: a_[p])}
+    for p, g in th_.items():
         if p not in dran or g not in A.G: continue
         if neu_regel:
             # in den letzten 8 Wochen vor der Wahl, verdrängt ein anderes Thema ihres, setzt die Partei es wieder (sie hat nur dieses)

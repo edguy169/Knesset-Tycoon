@@ -148,15 +148,17 @@ def _ziele(s, p, ziele, haupt=None):
     if not isinstance(ziele, (list, tuple)): return "ziele_ungueltig"
     neu = [m for m in ziele if m not in alt]; weg = [m for m in alt if m not in ziele]; ch = PO.chef(s, p)
     if haupt and haupt not in ziele: return "haupt_ungueltig"
+    if haupt and haupt != WN.hauptmilieu(p) and A.TYP.get(p) != "Personen" and WN.hauptmilieu(p) in ziele and PA._gesperrt(s, p, "haupt"): return "ziele_gesperrt"
     if not neu and not weg:
-        if haupt and haupt != WN.hauptmilieu(p): return "haupt_chef" if A.TYP.get(p) == "Personen" else {"grund": None, "folgen": {"haupt": haupt}}
+        if haupt and haupt != WN.hauptmilieu(p): return "haupt_chef" if A.TYP.get(p) == "Personen" else {"grund": None, "folgen": {"haupt": haupt, "groll": 15}}
         return "ziele_gleich"
     g = PA.ziele_grund(p, list(ziele), neu, ch["milieu"] if ch and ch["milieu"] in alt else None)
     if g is None and any(PA._gesperrt(s, p, m) for m in neu + weg): g = "ziele_gesperrt"
     return g or {"grund": None, "folgen": {"neu": neu, "weg": weg, "groll": 15}}
 @aktion("zielmilieus_setzen", "Parteizentrale", _ziele, lambda s, p: {"ziele": {"art": "mehrfach", "werte": list(W.MIL), "min": 1, "max": PA.PLATZ.get(A.TYP.get(p), 2)}})
 def ziele(s, p, ziele, haupt=None):
-    if haupt and A.TYP.get(p) != "Personen": MM.HAUPTZIEL[p] = haupt
+    alt_h = WN.hauptmilieu(p)
+    if haupt and haupt != alt_h and A.TYP.get(p) != "Personen": PA.haupt_setzen(s, p, haupt, alt_h if alt_h in ziele else None)   # fällt es ganz weg, kommt der Groll schon vom Wechsel des Zielmilieus
     if set(ziele) != set(MM.ZIELMILIEUS.get(p) or []): PA.ziele_setzen(s, p, list(ziele))
 
 @folge_von("zielmilieu")

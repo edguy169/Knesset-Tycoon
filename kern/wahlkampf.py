@@ -60,18 +60,28 @@ def start(s, listen, wahltag):
     s.wk = {"wahltag": wahltag, "listen": {}, "w": {}, "start": s.datum}
     if SP.MENSCHEN: s.melde(f"Wahlkampf zur Knesset beginnt, Wahltag {wahltag.isoformat()}")   # 465
     for L, ps in listen.items():
-        g = grenze[L]
-        if SP.MENSCHEN and SP.ist(SP.planer(s, ps)):   # ein Spieler plant, er bucht Agentur und Aktionen selbst (buchen, agentur_buchen)
-            s.wk["listen"][L] = _liste_spieler(s, ps, g); s.wk["w"][L] = dict(feld={}, feld_rest={}, netz={}, netz_rest={}); continue
-        # Agentur, höchste Stufe, deren Schwelle das geplante Werbegeld je Woche erreicht
-        stufe = 0
-        for i, (mult, kost, ab) in enumerate(AGENTUR):
-            if i and (g - kost * wochen) / wochen >= ab: stufe = i
-        mult, kost, _ = AGENTUR[stufe]
-        kopf = ps[0]
-        s.wk["listen"][L] = dict(ps=list(ps), budget=g - kost * wochen, agentur=mult, agentur_kosten=kost, kopf=kopf,
-                                 ziele=_ziele(ps), zug={})
-        s.wk["w"][L] = dict(feld={}, feld_rest={}, netz={}, netz_rest={})
+        s.wk["listen"][L] = dict(ps=list(ps), kopf=ps[0], ziele=_ziele(ps)); s.wk["w"][L] = dict(feld={}, feld_rest={}, netz={}, netz_rest={})
+        for p, a in anteile_zahler(s, ps).items(): s.wk.setdefault("partei", {})[p] = _eintrag(s, p, grenze[L] * a, wochen)
+
+# 111, 112 (Pascal, 31. Dezember 2026) Auf einer gemeinsamen Liste plant und bezahlt jede Partei ihren eigenen Wahlkampf. Die Grenze der Liste wird nach
+# dem Zahlschlüssel geteilt, die Wirkung zählt für die ganze Liste. Das Thema gibt die stärkste Partei vor (kern/themen.py)
+def _eintrag(s, p, g, wochen):
+    """Der Wahlkampf einer Partei. budget ist, was bis zu ihrem Teil der Grenze noch frei ist. Ein Spieler bucht selbst."""
+    if SP.MENSCHEN and SP.ist(p): return _spieler_eintrag(s, p, g)
+    mult, kost, _ = _agentur(g, wochen)
+    return dict(ps=[p], budget=g - kost * wochen, agentur=mult, agentur_kosten=kost, kopf=p, ziele=_ziele([p]))
+def teile(s):
+    """Partei -> ihr Wahlkampf. Spielstände bis 1.1 hatten einen je Liste, der wird nach dem Schlüssel geteilt."""
+    wk = getattr(s, "wk", None)
+    if not wk: return {}
+    if "partei" not in wk:
+        wk["partei"] = {}; wo = max(1, (wk["wahltag"] - s.datum).days // 7)
+        for d in wk["listen"].values():
+            for p, a in anteile_zahler(s, d["ps"]).items():
+                g = max(0.0, d.get("budget", 0.0)) * a
+                if d.get("spieler") == p: wk["partei"][p] = dict(ps=[p], budget=g, agentur=d["agentur"], agentur_kosten=d["agentur_kosten"], kopf=p, ziele=_ziele([p]), spieler=p, **{k: d[k] for k in ("agentur_bezahlt", "agentur_ab") if k in d})
+                else: wk["partei"][p] = _eintrag(s, p, g, wo)
+    return wk["partei"]
 
 def _agentur(g, wochen):
     stufe = 0
@@ -87,23 +97,24 @@ def listen_abgleichen(s, listen):
     wer am Stichtag Sitze hatte (gezahlt am Stichtag). Echt gaben 2019 auch neue Listen Wahlkampfgeld aus."""
     wk = getattr(s, "wk", None)
     if not wk: return
-    alt = wk["listen"]
+    alt = wk["listen"]; alt_p = dict(teile(s)); neu_p = {}
     if {L: tuple(d["ps"]) for L, d in alt.items()} == {L: tuple(ps) for L, ps in listen.items()}: return
     wochen = max(1, (wk["wahltag"] - s.datum).days // 7)
     start = wk.get("start", s.datum)
     neu_l = {}; neu_w = {}
     for L, ps in listen.items():
         if L in alt and tuple(alt[L]["ps"]) == tuple(ps):
-            neu_l[L] = alt[L]; neu_w[L] = wk["w"][L]; continue
-        sitze = 0; neu = True; ausgegeben = 0.0
+            neu_l[L] = alt[L]; neu_w[L] = wk["w"][L]; neu_p.update({p: alt_p[p] for p in ps if p in alt_p}); continue
+        sitze = 0; neu = True; aus = {}
         for p in ps:
             f = FI._konto(p, s)
             sitze += f.get("sitze_stichtag", 0); neu = neu and f.get("neu", True)
-            ausgegeben += sum(y for d_, y in f.get("werbung", []) if d_ >= start)
-        g = max(0.0, FI.grenze_einheiten(round(sitze), neu) * s.fin_einheit - ausgegeben)
-        mult, kost, _ = _agentur(g, wochen)
-        if SP.MENSCHEN and SP.ist(SP.planer(s, ps)): neu_l[L] = _liste_spieler(s, ps, g, wochen)
-        else: neu_l[L] = dict(ps=list(ps), budget=g - kost * wochen, agentur=mult, agentur_kosten=kost, kopf=ps[0], ziele=_ziele(ps), zug={})
+            aus[p] = sum(y for d_, y in f.get("werbung", []) if d_ >= start)
+        g = FI.grenze_einheiten(round(sitze), neu) * s.fin_einheit
+        for p, a in anteile_zahler(s, ps).items():
+            if SP.MENSCHEN and SP.ist(p): neu_p[p] = _spieler_eintrag(s, p, g * a - aus[p], alt_p.get(p), wochen)
+            else: neu_p[p] = _eintrag(s, p, max(0.0, g * a - aus[p]), wochen)
+        neu_l[L] = dict(ps=list(ps), kopf=ps[0], ziele=_ziele(ps))
         Wd = dict(feld={}, feld_rest={}, netz={}, netz_rest={})
         for Lo, d in alt.items():
             anteil = len(set(d["ps"]) & set(ps)) / max(1, len(d["ps"]))
@@ -111,7 +122,7 @@ def listen_abgleichen(s, listen):
             for key in Wd:
                 for k, v in wk["w"][Lo][key].items(): Wd[key][k] = Wd[key].get(k, 0.0) + anteil * v
         neu_w[L] = Wd
-    wk["listen"] = neu_l; wk["w"] = neu_w
+    wk["listen"] = neu_l; wk["w"] = neu_w; wk["partei"] = neu_p
 
 def anteile_zahler(s, ps):
     """Anteil jeder Partei an den Kosten der Liste, wie in _bezahlen."""
@@ -161,11 +172,19 @@ def woche(s):
 def _woche(s, wk):
     rest_w = max(1, (wk["wahltag"] - s.datum).days // 7 + 1)
     regionen = list(W.M.D["regionen"]); wb = _wb()
-    for L, d in wk["listen"].items():
+    je = teile(s); reihe = []; zahl = {}   # zahl, wie oft eine Liste dieselbe Aktion im selben Gebiet diese Woche schon hat, jede weitere zählt halb
+    for L, d_l in wk["listen"].items():
+        Wd = wk["w"][L]
+        for key in list(Wd["feld"]): Wd["feld"][key] *= 0.5   # Wahlkampfwert, halbiert je Woche, ein Zehntel jeder Woche bleibt bis zur Wahl
+        for key in list(Wd["netz"]): Wd["netz"][key] *= 0.5
+        ant = anteile_zahler(s, d_l["ps"]); reihe += [(L, je[p]) for p in sorted(d_l["ps"], key=lambda x: -ant[x]) if p in je]
+    for L, d in reihe:
         ps = d["ps"]; ziele = list(d["ziele"])
         if d.get("spieler"):   # geplant hat der Spieler, die Ausführung ist dieselbe
             if d["agentur_kosten"] and not d.get("agentur_bezahlt"): _bezahlen(s, ps, d["agentur_kosten"])
-            _ausfuehren(s, wk, L, d, faellig(s, d["spieler"], "knesset"), FI.werbe_mult(s, ps[0], d["agentur"], ps), getattr(s, "wk_kommunal", None) or {})
+            geb = [(a_, z_, k_ + zahl.get((L, a_, z_), 0), x_) for a_, z_, k_, x_ in faellig(s, d["spieler"], "knesset")]
+            for a_, z_, _, _ in geb: zahl[(L, a_, z_)] = zahl.get((L, a_, z_), 0) + 1
+            _ausfuehren(s, wk, L, d, geb, FI.werbe_mult(s, ps[0], d["agentur"], ps), getattr(s, "wk_kommunal", None) or {})
             continue
         if not ziele: continue
         # Ausnahme Stimmenfang (Doc), in den letzten 4 Wochen (S) bei befreundeten Milieus (+1, +2), wenn die Liste um Platz eins
@@ -195,18 +214,19 @@ def _woche(s, wk):
         def grenz(x): return HALB / (x + HALB) ** 2
         akt = []
         for art in ("flyer", "plakat"):
-            for k in range(2):
+            for k in range(zahl.get((L, art, None), 0), zahl.get((L, art, None), 0) + 2):
                 wert = STAERKE[art] * 0.5 ** k * sum(_mil(m) * grenz(Wd["feld"].get(("*", m), 0.0)) for m in ziele)
                 akt.append((wert / (PREIS[art] * s.preis), art, None, k))
         for m in ziele:
             preis = PREIS_NETZ * _mil(m) / wb * s.preis
-            for k in range(2):
+            for k in range(zahl.get((L, "internet", m), 0), zahl.get((L, "internet", m), 0) + 2):
                 wert = STAERKE["internet"] * INTERNET[m] * 0.5 ** k * _mil(m) * grenz(Wd["netz"].get(m, 0.0))
                 akt.append((wert / preis, "internet", m, k))
         for r in regionen:
             preis = 1.4e6 * _wb_r(r) / (wb / 17) * s.preis
             wert = ego * sum(STAERKE["gross"] * zugkraft(s, ps, r, m) * _mil_r(r, m) * grenz(Wd["feld"].get((r, m), 0.0)) for m in ziele)
-            if wert > 0: akt.append((wert / preis, "gross", r, 0))
+            k = zahl.get((L, "gross", r), 0); wert *= 0.5 ** k
+            if wert > 0: akt.append((wert / preis, "gross", r, k))
         akt = [(v * huerdenwert, a, z, k) for v, a, z, k in akt]
         akt.sort(key=lambda x: -x[0])
         gebucht = []
@@ -226,6 +246,7 @@ def _woche(s, wk):
         ausgabe = sum(x[3] for x in gebucht)
         knesset_teil = sum(x[3] * ((1 / 3) if (x[0] == "gross" and any((x[1], p) in wkk for p in ps)) else 1.0) for x in gebucht)
         d["budget"] -= knesset_teil
+        for art, ziel, _, _ in gebucht: zahl[(L, art, ziel)] = zahl.get((L, art, ziel), 0) + 1
         _ausfuehren(s, wk, L, d, gebucht, mult, wkk)
     wirkung(s)
 
@@ -235,9 +256,6 @@ def _ausfuehren(s, wk, L, d, gebucht, mult, wkk):
     from . import politiker as _PO
     ps = d["ps"]; Wd = wk["w"][L]
     _bezahlen(s, ps, sum(x[3] for x in gebucht))
-    # Wahlkampfwert, halbiert je Woche, ein Zehntel jeder Woche bleibt bis zur Wahl
-    for key in list(Wd["feld"]): Wd["feld"][key] *= 0.5
-    for key in list(Wd["netz"]): Wd["netz"][key] *= 0.5
     def lokal(ziel, m, x):   # v338 (Lücke 241) die Wirkung zählt auch für die Kommunalwahl voll
         for p in ps:
             dk = wkk.get((ziel, p))
@@ -266,21 +284,18 @@ def _ausfuehren(s, wk, L, d, gebucht, mult, wkk):
                 lokal(ziel, m, x)
 
 # ---- Buchungen des Spielers. Die Ausgabengrenze sperrt beim Buchen, bezahlt wird je Woche ----
-def _liste_spieler(s, ps, g, wochen=None):
-    """Eintrag einer Liste, deren Wahlkampf ein Spieler plant. budget ist, was bis zur Ausgabengrenze noch frei ist. Ändert sich die Liste
-    in der Frist, laufen seine Buchungen und seine Agentur weiter und bleiben abgezogen."""
-    p = SP.planer(s, ps); mult, kost = AGENTUR[0][:2]
-    if wochen is not None:
-        alt = next((d for d in (s.wk or {}).get("listen", {}).values() if d.get("spieler") in ps), None)
-        if alt: mult, kost = alt["agentur"], alt["agentur_kosten"]
-        fertig = bool(alt and alt.get("agentur_bezahlt"))   # 489 was beim Buchen bezahlt ist, steht schon unter den Ausgaben
-        g -= (0.0 if fertig else kost * wochen) + sum(offen(b, s.datum) for b in getattr(s, "buchungen", []) if b["partei"] in ps and b["wahl"] == "knesset" and not b.get("bezahlt"))
-    else: s.buchungen = [b for b in getattr(s, "buchungen", []) if b["wahl"] != "knesset" or b["partei"] not in ps]
-    return dict(ps=list(ps), budget=max(0.0, g), agentur=mult, agentur_kosten=kost, kopf=ps[0], ziele=_ziele(ps), zug={}, spieler=p, **({"agentur_bezahlt": True, "agentur_ab": alt.get("agentur_ab")} if wochen is not None and alt and alt.get("agentur_bezahlt") else {}))
+def _spieler_eintrag(s, p, g, alt=None, wochen=None):
+    """Der Wahlkampf eines Spielers. Ändert sich die Liste in der Frist, laufen seine Buchungen und seine Agentur weiter und bleiben abgezogen."""
+    mult, kost = AGENTUR[0][:2]; mehr = {}
+    if wochen is None: s.buchungen = [b for b in getattr(s, "buchungen", []) if b["wahl"] != "knesset" or b["partei"] != p]
+    else:
+        if alt and alt.get("spieler"): mult, kost = alt["agentur"], alt["agentur_kosten"]; mehr = {k: alt[k] for k in ("agentur_bezahlt", "agentur_ab") if k in alt}
+        g -= (0.0 if mehr.get("agentur_bezahlt") else kost * wochen) + sum(offen(b, s.datum) for b in getattr(s, "buchungen", []) if b["partei"] == p and b["wahl"] == "knesset" and not b.get("bezahlt"))   # 489 was beim Buchen bezahlt ist, steht schon unter den Ausgaben
+    return dict(ps=[p], budget=max(0.0, g), agentur=mult, agentur_kosten=kost, kopf=p, ziele=_ziele([p]), spieler=p, **mehr)
 
 def liste_von(s, p):
-    """Eintrag im laufenden Wahlkampf der Liste, auf der die Partei steht, sonst None."""
-    return next((d for d in ((getattr(s, "wk", None) or {}).get("listen") or {}).values() if p in d["ps"]), None)
+    """Der laufende Wahlkampf der Partei, auch auf einer gemeinsamen Liste ihr eigener, sonst None."""
+    return teile(s).get(p)
 
 def preis_woche(s, art, ziel, stadt=False):
     """Preis einer Aktion je Woche oder je Veranstaltung. ziel None ist das ganze Land oder alle Milieus. In einer Stadt gelten dieselben
@@ -414,6 +429,7 @@ def kalibrieren(s):
         except Exception: W.ZUSATZ = None
     for _ in range(30):   # v338 (Befund 106) mehr Schritte, der Bonus für das Amt verschiebt die Ausgangswerte stärker
         if W.eich_schritt(ziel) <= W.EICH_TOLERANZ: break
+    FI._START_W.clear(); FI._START_W.update(FI.waehler_gruppen())   # 141
     W.ZUSATZ = _zus_alt
     # Folgeauftrag zu v12, Punkt 1. Die Eichung rechnet den Stand vom Januar, bis zur Wahl im März verschieben Wahlkampf, Ereignisse und
     # die gemessenen Umfragen das Ergebnis. Der gemessene mittlere Versatz je Liste (daten/eich_wahltag.json, aus

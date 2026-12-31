@@ -119,7 +119,7 @@ def _woche(s):
         ausgabe = sum(x[2] for x in gebucht)
         if s.fin.get(p, {}).get("gesperrt"): gebucht = []; ausgabe = 0.0   # gesperrtes Konto, keine Werbung (Lücke 84)
         d["budget"] -= ausgabe * teil
-        if L_n: wkn["listen"][L_n]["budget"] -= ausgabe * (1 - teil)
+        if L_n and p in WK.teile(s): WK.teile(s)[p]["budget"] -= ausgabe * (1 - teil)
         _ausfuehren(s, r, p, d, gebucht, mult, ziele)
 
 def _ausfuehren(s, r, p, d, gebucht, mult, ziele):

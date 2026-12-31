@@ -80,6 +80,34 @@ def neu(s):
         f["konto"] = g + 26 * unterhalt(f) + START_GUTHABEN.get(p, 0.0)   # v338 (Lücke 84) Guthaben laut Staatskontrolleur
         if p == "Zehut": f["konto"] = 80000.0   # v338 (Lücke 84) Geld seiner Gründer (S)
 
+# 141 (Pascal) Mitglieder sind, wer die Partei wählt, je Milieu und je pragmatisch, prinzipientreu, kompromisslos. Zum Start aus den Wählern von 2015,
+# nach jeder Wahl aus denen der letzten. Haredische Parteien haben zum Start nur Ultraorthodoxe
+_START_W = {}
+def waehler_gruppen():
+    """(Partei, Milieu, Anteil) -> Stimmen aus der letzten Rechnung des Modells."""
+    sp = W.M.R.get("share_P"); D = W.M.D; out = {}
+    if sp is None: return out
+    for g, (m, a) in enumerate(MM.GRUPPEN):
+        x = D["anteile"][m].get(a, 0.0) * D["beteiligung"][m].get(a, 0.0) * sum(R["wb"] * R["anteile"][m] for R in D["regionen"].values())
+        for j, p in enumerate(W.PARTEIEN[:sp.shape[1]]): out[(p, m, a)] = x * float(sp[g, j])
+    return out
+def fluegel_merken(s, w):
+    for p, f in s.fin.items():
+        d = {}
+        for m in W.MIL:
+            x = {a: w.get((p, m, a), 0.0) for a in ("prag", "prinz", "kompr")}; t = sum(x.values())
+            if t > 0: d[m] = {a: v / t for a, v in x.items()}
+        if d: f["anteile"] = d
+def start_mitglieder(s):
+    from .politiker import haredisch
+    if not _START_W: return
+    for p, f in s.fin.items():
+        n = sum(f["mitglieder"].values()); x = {m: sum(_START_W.get((p, m, a), 0.0) for a in ("prag", "prinz", "kompr")) for m in W.MIL}
+        if haredisch(p): x = {"Ultraorthodoxe": 1.0}
+        t = sum(x.values())
+        if t > 0 and p in W.PARTEIEN: f["mitglieder"] = {m: n * v / t for m, v in x.items() if v / t >= 0.01}
+    fluegel_merken(s, _START_W)
+
 START_GUTHABEN = {"Hadash": 2.8e6, "Hatnua": 0.8e6, "Ta'al": 0.3e6}
 BAUZEIT = {"zentrale": {2: 8, 3: 13, 4: 26, 5: 39, 6: 52}, "buero": {1: 4, 2: 8, 3: 12}, "center": {1: 26, 2: 39}}   # Wochen (Doc Gebäude)
 

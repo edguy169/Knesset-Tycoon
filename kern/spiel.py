@@ -50,7 +50,7 @@ def neues_spiel(startwert=0):
     from . import beliebtheit; beliebtheit.neu(s); waehler.chefs_setzen(s, start=True); s.sitze_vor_wahl = dict(finanzen.STICHTAG_2015)
     waehler.AMT_AKTIV[0] = True   # v338 (Befund 117) die Startwahl 2015 liegt im Wahlkampf
     waehler.AMT_BETA = waehler.AMT_BETA_START   # 374, jedes Spiel beginnt mit dem Wert des Starts
-    from . import wahlkampf; wahlkampf.kalibrieren(s)
+    from . import wahlkampf; wahlkampf.kalibrieren(s); finanzen.start_mitglieder(s)
     waehler.AMT_KAND[:] = list(waehler.AMT_START); waehler.AMT_KNAPP[0] = waehler.AMT_KNAPP_START[0]   # v338 (Befund 106) Bewerber zum Start wie bei der Eichung
     waehler.REG_CHANCE.clear(); waehler.REG_CHANCE.update(waehler.REG_START)   # 293 (R3)
     # v338 (Lücke 271, Doc 4806) 2015 bekam Livni in der Zionistischen Union die Rotation im Amt des Ministerpräsidenten mit Herzog
@@ -306,7 +306,7 @@ def _nach_wahl(s, anteile):
             ps = waehler._START_LISTEN.get(L, [L]); tot = sum(Vp.get(p, 0) for p in ps) or 1
             for p in ps: d[p] = d.get(p, 0) + n * Vp.get(p, 0) / tot
         s.sitze_parteien = d
-    finanzen.nach_wahl(s, s.sitze, anteile)
+    finanzen.nach_wahl(s, s.sitze, anteile); finanzen.fluegel_merken(s, finanzen.waehler_gruppen())
     wahlkampf.ende(s)
     # v337 Lücken 1, 2, 4: Bindung rückt nach, Ausgangswert halbiert sich nach jeder Wahl außer der Startwahl, Spitzenkandidaten
     from . import beliebtheit

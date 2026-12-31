@@ -157,6 +157,14 @@ def ziele_setzen(s, p, ziel):
         if x[0] == p: s.ziel_konto[x] = 0.0
     _ANS().ziel_wechsel(s, p, neu, weg)   # 69
     ziele_melden(s, p, neu, weg)
+HAUPT_GROLL = 15
+def haupt_setzen(s, p, m, alt=None):
+    """Hauptmilieu wechseln, dieselben Folgen wie bei jedem Zielmilieu. Groll im bisherigen, danach 8 Jahre gesperrt."""
+    from . import politiker as PO
+    fr = PO.FRAKTION_DER_PARTEI.get(p); MM.HAUPTZIEL[p] = m
+    if fr and alt and alt != m:
+        for a in ("prag", "prinz", "kompr"): PO.gruppen_groll_plus(s, fr, alt, a, HAUPT_GROLL)
+    _sperren(s, p, "haupt", None)
 def ziele_melden(s, p, neu, weg):
     neu, weg = list(neu), list(weg)
     while neu or weg:

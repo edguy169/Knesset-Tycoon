@@ -22,7 +22,7 @@ GRENZE_BYTES = 1 << 30            # entpackt höchstens 1 GB, gegen absichtlich 
 _HIER = os.path.dirname(os.path.abspath(__file__))
 _VT = ("abgeleitet", "vtest", "block3", "rob")          # liegen in kern/vt und werden mit kurzem Namen geladen
 # nicht gesichert und beim Laden geleert, reine Zwischenspeicher mit vollständigem Schlüssel (kern/modell.py, Geometrie der Milieus)
-LEEREN = {("kern.modell", "_GEO"), ("kern.modell", "_GEO_WTS"), ("kern.wahlneu", "_SPEICHER"),
+LEEREN = {("kern.listenereignis", "_EPOCHE"), ("kern.modell", "_GEO"), ("kern.modell", "_GEO_WTS"), ("kern.wahlneu", "_SPEICHER"),
           # Zwischenspeicher der Verhandlung, bis 1.1 machten sie einen Spielstand bis zu 40 MB größer als nötig
           ("abgeleitet", "_WU"), ("kern.gesetze", "_RW_WERT"), ("kern.gesetze", "_RW_SCHNELL"), ("kern.gesetze", "_RW_FARBE"), ("kern.gesetze", "_RW_GEW"),
           ("block3", "_SITZE_SP"), ("block3", "_LWC"), ("vtest", "_WRK"), ("kern.land", "_DRUCK_MEMO"), ("kern.politiker", "_CK_CACHE"), ("kern.politiker", "_CR_CACHE")}
@@ -33,7 +33,7 @@ LASSEN = {("block3", "_BC_C"), ("vtest", "_IGM"), ("kern.reset", "_SNAP"), ("ker
           ("vtest", "WR_STAND"), ("kern.spiel", "SCHRITTE")}   # SCHRITTE, Ablauf der Woche (Teil 1)
 # feste Werte des Wahlmodells und der Beliebtheit (1.2), ein alter Spielstand rechnet nach einer neuen Eichung mit den neuen
 LASSEN |= {("kern.wahlneu", x) for x in ("WERT", "SOG_ANT", "RETT_ANT", "TYP_STAERKE", "REL_F", "TYP_START", "STUFE_BEL", "_START")}
-LASSEN.add(("kern.waehler", "ASC_NEU"))
+LASSEN |= {("kern.waehler", "ASC_NEU"), ("kern.finanzen", "_START_W")}
 LASSEN |= {("kern.ansehen", x) for x in ("_G", "SICHERHEIT", "TEMPELBERG", "UN", "EINHEIT", "PARTNER", "LISTE")}
 _EIGENE = {"kern.speichern", "kern.anzeige", "kern.statistik", "kern.editor", "kern.api"}   # kein Zustand der Rechnung
 # Einfache Werte (Zahl, Text, ja/nein), die sich im Spiel ändern. Stammt ein Spielstand von einem anderen Stand des Programms, kommen nur

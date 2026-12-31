@@ -945,6 +945,7 @@ def _chef_statt_start():
         for p in ps:
             if p != kopf and p in _CHEFS: _mm.CHEF_STATT[p] = _CHEFS[p]
 
+PARTNER_EIGEN = _WN.AN and "partner_eigen" not in (os.environ.get("KT_AUS") or "").split(",")
 PARTNER_WAHLEN = {"Hatnua": 1}   # (Ü) gegründet Ende 2012, eine Wahl (2013) vor dem Start
 def _partner_binden():
     """v338 (Entscheidung vom 4. Dezember 2026) Wer 2015 an eine gemeinsame Liste gebunden war, hing an der Liste, nicht an einem
@@ -963,7 +964,9 @@ def _partner_binden():
                 # war, hat höchstens die Bindung einer Partei dieses Alters (Doc, ein Viertel je Wahl). Hatnua trat 2013 zum ersten
                 # Mal an, vorher stand sie über die Liste auf dem Wert der Arbeitspartei (0,50). Schalter KT_AUS=partner_alter
                 n_ = PARTNER_WAHLEN.get(q) if "partner_alter" not in _os_aus() else None
-                fl_setzen(m, q, hoch if n_ is None else np.minimum(hoch, 1.0 - 0.75 ** n_))
+                # 166, 169 (Pascal, 31. Dezember 2026) jeder Partner bindet nach seiner eigenen Stärke, halb so viele Wähler, halb so viel Bindung
+                eig = hoch * (WAEHLER_ANTEIL.get(q, 1) / max(WAEHLER_ANTEIL.get(x, 1) for x in mit)) if PARTNER_EIGEN else hoch
+                fl_setzen(m, q, eig if n_ is None else np.minimum(eig, 1.0 - 0.75 ** n_))
 
 def _partner_eichen(ziel, runden=40):
     """v338 (Entscheidung vom 4. Dezember 2026) Partner einer Liste von 2015 bekommen ihre eigenen Wähler. Die Bindung jedes Partners
@@ -1331,7 +1334,7 @@ def bindung_nach_wahl(listen, ohne_sitz=()):
             # den Partner, den der Wähler auf der Liste nimmt (das Modell kennt den Anteil je Partner). Vorher zählten sie bei allen
             # Partnern, die Liste war dann in jeder Zelle die stärkste und drückte das Ziel aller anderen Parteien
             anr = (sh @ gl.T) if "liste_alle" in _os_aus() else sh; top = anr.max(-1)
-            _lg = "liste_gleich" not in (os.environ.get("KT_AUS") or "").split(",")   # 277 (FU), Messschalter KT_AUS=liste_gleich
+            _lg = not PARTNER_EIGEN and "liste_gleich" not in (os.environ.get("KT_AUS") or "").split(",")   # 277 (FU), Messschalter KT_AUS=liste_gleich
             for j, p in enumerate(ps_):
                 ziel = np.where(top > 0, anr[:, :, j] / np.where(top > 0, top, 1.0), 0.0)
                 if _lg and gl[j].sum() > 1:
