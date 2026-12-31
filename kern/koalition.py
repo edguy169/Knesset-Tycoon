@@ -771,6 +771,7 @@ def _wahl0(s): return max([str(d) for d, x in s.chronik if x.startswith("Knesset
 def _austritt_frei(s):
     """Punkt A. Ist in dieser Legislatur ein Partner von sich aus ausgetreten (Austritt oder Bruch, kein Rauswurf)?"""
     return getattr(s, "austritt_legislatur", None) == _wahl0(s)
+WAHLMUEDE = float(__import__("os").environ.get("KT_WAHLMUEDE", "15"))
 def neuwahlanreiz(s, warten=False):
     """Neuwahlanreiz je Fraktion nach dem Doc (v337, 67). Gewinn sind die Sitze nach der letzten Umfrage minus die jetzigen
     je Sitz 5 mal Stimmengewicht, dazu die erwarteten Ämter danach, also Sitzanteil an 61 mal 20 mal Chance zu regieren,
@@ -897,6 +898,10 @@ def neuwahlanreiz(s, warten=False):
     # zweite Wahl 2015. Bis zur sechsten Umfrage seit der Wahl gibt es deshalb keinen positiven Anreiz. Schalter KT_AUS=anreiz_warten
     # Nur bei der wirklichen Entscheidung jede Woche (warten=True). Die Rechnungen vorab, ob jemand eine neue Regierung gleich wieder
     # sprengen würde (Entscheidung B) und ob der Erste die Rotation hält, rechnen mit dem Anreiz nach dem Warten, wie er später gilt
+    # 241 (Eichrunde 1.2, Wert S, Vorbild 2019 bis 2022, nach vier Wahlen kam 2021 eine Regierung, die vorher niemand wollte). Jede Knessetwahl der letzten
+    # zwei Jahre nach der ersten macht noch eine teurer, für alle gleich. Ohne das fand sich in Läufen fünf Jahre lang keine Regierung
+    muede = WAHLMUEDE * max(0, sum(1 for d, x in s.chronik if x.startswith("Knessetwahl ") and (s.datum - datetime.date.fromisoformat(str(d)[:10])).days <= 730) - 1)
+    if muede: out = {f_: a_ - muede for f_, a_ in out.items()}
     if warten and basis is None and ANREIZ_WARTEN: out = {f_: min(0.0, a_) for f_, a_ in out.items()}
     return out
 

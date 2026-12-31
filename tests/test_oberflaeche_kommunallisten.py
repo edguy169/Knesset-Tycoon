@@ -32,6 +32,8 @@ def test_fenster(bilder=None):
         for _ in range(3):
             if p.fragen()[0]["art"] == "kommunal_listen": pg.click("[data-antwort=weiter]"); pg.wait_for_timeout(2500)
         while p.fragen()[0]["art"] == "liste_nachbessern": pg.click("[data-antwort=lassen]"); pg.wait_for_timeout(2500)
+        while p.fragen()[0]["art"] == "liste_mitgehen": p.antworten(p.fragen()[0]["id"], "bleiben")   # Partner aus der Fraktion im Rat (98)
+        pg.reload(); pg.wait_for_function("document.body.dataset.fertig")
         assert p.fragen()[0]["art"] == "kommunal_antreten", p.fragen()[0]["art"]; foto("antreten")
         pg.click("[data-antwort=festlegen]"); pg.wait_for_function("() => !document.querySelector('.warten')"); pg.wait_for_timeout(1500); s = p.s; assert not any(y["art"] == "kommunal_antreten" for y in p.fragen()), p.fragen()[0]["daten"]
         while not getattr(p.s, "kommunal_plan", None):   # in derselben Woche kann noch etwas anderes gefragt werden

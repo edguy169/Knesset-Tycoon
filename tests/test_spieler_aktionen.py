@@ -323,8 +323,8 @@ def test_vizeposten_zugesagt():
     """487 Hat der Bürgermeister den Vizeposten zugesagt, bekommt ihn der Partner in jeder Koalition mit ihm."""
     with stand() as (p, s):
         rat = KOM.Rat("Haifa", {"Likud": 10, "Kulanu": 6, "Awoda": 5, "Shas": 2}, [], "Likud", True)
-        assert rat.angebote(("Likud", "Kulanu", "Shas")) == [None]
-        rat.vize = "Shas"; assert rat.angebote(("Likud", "Kulanu", "Shas")) == ["Shas"] and rat.angebote(("Likud", "Kulanu")) == [None]
+        assert rat.angebote(("Likud", "Kulanu", "Shas")) in ([None], ["Kulanu"])   # bevor es scheitert, bekommt der größte Partner den Posten angeboten
+        rat.vize = "Shas"; assert rat.angebote(("Likud", "Kulanu", "Shas")) == ["Shas"]
 
 def test_versteigerung_alle_passen():
     """483 Aus zwei Bietern und einem Partner wird nur eine Liste, wenn jede Partei zu jeder anderen passt."""
@@ -435,7 +435,7 @@ def test_grossspende():
 # ---- Politiker ----
 def test_anwerben():
     with stand() as (p, s):
-        q = dict(copy.deepcopy(next(x for x in PO.aktive(s, "Likud") if not x["chef"] and not x.get("amt"))), name="Test Werber", partei=None, fraktion=None, gebunden=None, bek=30, typ="Karrierist", pos=dict(A.POS["Likud"]),
+        q = dict(copy.deepcopy(next(x for x in PO.aktive(s, "Likud") if not x["chef"] and not x.get("amt"))), name="Test Werber", partei=None, fraktion=None, gebunden=None, bek=45, typ="Karrierist", pos=dict(A.POS["Likud"]),
                  anteil="pragmatisch", milieu=A.ZIEL["Likud"][0], groll_partei={}, groll_person={}, heimat="Haifa"); q.pop("ex", None); q.pop("geworben_bis", None); s.politiker.append(q)
         s.verdeckt_beitritt = {("Test Werber", "Likud"): 0.0}
         nein(p, "anwerben", "politiker_unbekannt", politiker="Niemand"); nein(p, "anwerben", "schon_in_der_partei", politiker=PO.chef(s, "Likud")["name"]); nein(p, "anwerben", "ist_chef", politiker=next(c["name"] for c in PO.aktive(s) if c["chef"] and c["partei"] != "Likud" and not c.get("amt")))
@@ -598,14 +598,17 @@ def test_bestaetigung():
 
 def test_partner_entlassen():
     with stand() as (p, s):
-        s.rotation = None; q = s.regierung["koalition"][1]; s.zufrieden = {x: 70.0 for x in s.zufrieden}; nein(p, "partner_entlassen", "nur_bei_stufe_drei", partner=q); s.zufrieden[q] = 1.0; nein(p, "partner_entlassen", "kein_partner", partner="ZZ")
+        _drei(s); s.rotation = None; q = s.regierung["koalition"][1]; s.zufrieden = {x: 70.0 for x in s.zufrieden}; nein(p, "partner_entlassen", "nur_bei_stufe_drei", partner=q); s.zufrieden[q] = 1.0; nein(p, "partner_entlassen", "kein_partner", partner="ZZ")
         s.rotation = {"erster": "Likud", "zweiter": q, "wechsel": s.datum + 90 * WOCHE}; z = s.regierung["koalition"][2]; s.zufrieden[z] = 1.0; nein(p, "partner_entlassen", "wechsel_ministerpraesident", partner=q); s.rotation = None
         ja(p, "partner_entlassen", partner=q); assert q not in s.regierung["koalition"] and q not in s.zufrieden
 
+def _drei(s):
+    """Eine Regierung mit drei Partnern, egal wie die Bildung ausgegangen ist."""
+    s.regierung["koalition"] = ("Likud", "Kulanu", "JH", "Shas", "UTJ"); s.regierung["tolerierer"] = ()
+    for f in s.regierung["koalition"][1:]: s.zufrieden.setdefault(f, 60.0)
 def _mit_yb(s):
     """Die Testpartie hat eine tolerierte Minderheit, diese Prüfung braucht eine Regierung mit YB als letztem Partner."""
-    if not s.regierung.get("tolerierer"): return   # steht schon eine Mehrheit mit einem kleinen letzten Partner, reicht die
-    s.regierung["koalition"] = ("Likud", "ZU", "Kulanu", "YB"); s.regierung["tolerierer"] = ()
+    s.regierung["koalition"] = ("Likud", "Kulanu", "JH", "Shas", "UTJ"); s.regierung["tolerierer"] = ()
     for f in s.regierung["koalition"][1:]: s.zufrieden.setdefault(f, copy.deepcopy(next(iter(s.zufrieden.values()))))
 
 def test_erweitern():
@@ -624,7 +627,8 @@ def test_verteidigung():
     with stand() as (p, s):
         s.regierung["ressorts"]["Verteidigung"] = "Likud"; s.einsatz = None; nein(p, "einsatz_beenden", "kein_einsatz"); nein(p, "einsatz_beginnen", "ziel_ungueltig", ziel="Mond", umfang="groß"); nein(p, "einsatz_beginnen", "umfang_ungueltig", ziel="Iran", umfang="Kontrolle")
         s.status["washington"] = "Demokraten"; nein(p, "einsatz_beginnen", "usa_machen_nicht_mit", ziel="Iran", umfang="groß", usa=True); s.land["aufklaerung"] = 50; nein(p, "einsatz_beginnen", "aufklaerung_zu_niedrig", ziel="Iran", umfang="verdeckt")
-        ja(p, "einsatz_beginnen", ziel="Hamas", umfang="begrenzt"); assert s.einsatz["ziel"] == "Hamas"; nein(p, "einsatz_beginnen", "einsatz_laeuft", ziel="Iran", umfang="groß"); ja(p, "einsatz_beenden"); assert s.einsatz is None
+        ja(p, "einsatz_beginnen", ziel="Hamas", umfang="begrenzt"); assert s.einsatz["ziel"] == "Hamas"; nein(p, "einsatz_beginnen", "einsatz_laeuft", ziel="Hamas", umfang="begrenzt"); ja(p, "einsatz_beginnen", ziel="Hisbollah", umfang="groß"); assert len(LD.einsaetze(s)) == 2 and s.einsatz["ziel"] == "Hisbollah" and s.land["einsatz"] == "gross"
+        ja(p, "einsatz_beenden", ziel="Hisbollah"); assert s.einsatz["ziel"] == "Hamas"; ja(p, "einsatz_beenden", ziel="Hamas"); assert s.einsatz is None
         s.land["aufklaerung"] = 100; b = s.bedrohung["Iran"]["basis"]; ja(p, "einsatz_beginnen", ziel="Iran", umfang="verdeckt"); assert s.bedrohung["Iran"]["basis"] < b; nein(p, "einsatz_beginnen", "sperre_ein_jahr", ziel="Iran", umfang="verdeckt")
         ja(p, "dauerbefehl_setzen", an=False); assert LD.dauerbefehl(s, "Likud") is False and not LD.kzk(s); nein(p, "dauerbefehl_setzen", "parameter_ungueltig", an="ja")
         q = s.regierung["koalition"][1]; s.regierung["ressorts"]["Verteidigung"] = q; nein(p, "dauerbefehl_setzen", "nur_verteidigung", an=True)

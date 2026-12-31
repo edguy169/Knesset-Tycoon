@@ -568,7 +568,7 @@ def nein_grund(f, kopf, c, halter=None, gesetz=None):
         for p in _uebrige(g):
             with als_mitglied(g, p):
                 x2, why2, t2 = rechne()
-                if x2 < GRENZE[D["CHEFS"][p]["anteil"]]: x, why, t, wer = x2, why2, t2, p
+                if x2 < grenze_p(p): x, why, t, wer = x2, why2, t2, p
             if wer: break
         if not wer: return {"art": "anreiz"}
     out = {"wer": wer} if wer else {}
@@ -920,9 +920,12 @@ BWMITTE = float(next((a.split("=")[1] for a in sys.argv if a.startswith("--bwmit
 GRENZE = {"pragmatisch": -25 * K("GRENZE", 1), "prinzipientreu": -15 * K("GRENZE", 1), "kompromisslos": -5 * K("GRENZE", 1)}
 MITGLIEDER = {"ZU": ["Awoda", "Hatnua"], "VL": ["Hadash", "Ra'am", "Balad", "Ta'al"], "JH": ["Jüdisches Heim", "Tkuma"]}
 if "--2026" in sys.argv: MITGLIEDER = dict(S26.MITGLIEDER)
+def grenze_p(p):
+    """Grenze nach dem Anteil des Chefs. Eine eben erst entstandene Partei steht noch nicht in der Tabelle, sie zählt wie prinzipientreu."""
+    return GRENZE[(D["CHEFS"].get(p) or {}).get("anteil", "prinzipientreu")]
 def grenze(f):
     """Eine gemeinsame Fraktion geht nur rein, wenn auch ihr strengstes Mitglied mitgeht (S, neu im Test)."""
-    return max(GRENZE[D["CHEFS"][p]["anteil"]] for p in MITGLIEDER.get(f, [HAUPT[f]]))
+    return max(grenze_p(p) for p in MITGLIEDER.get(f, [HAUPT[f]]))
 
 def _uebrige(f):
     """Die Parteien der Fraktion außer der an der Spitze. 472, vorher immer alle ab der zweiten, auch wenn die Spitze nicht vorn stand."""
@@ -938,7 +941,7 @@ def als_mitglied(f, p):
         for k_ in BW:
             for x_ in set(k_): _BWK[1].setdefault(x_, []).append(k_)
     alt = (HAUPT[f], CH[f], RANG[f], WR[f], BEDS[f], {k: BW[k] for k in _BWK[1].get(f, ())})
-    HAUPT[f] = p; CH[f] = D["CHEFS"][p]; WR[f] = wunschressorts(p)
+    HAUPT[f] = p; CH[f] = D["CHEFS"].get(p) or CH.get(f) or {"typ": "Loyalist", "anteil": "prinzipientreu", "nachtragend": "normal", "name": p}; WR[f] = wunschressorts(p)
     if PRIO_GEGEN: PRIO_MITGL[f] = prioritaeten(p)   # FAX, nur für die eigene Prüfung des Mitglieds
     RANG[f] = sorted(RESSORTS, key=lambda r: -WR[f][1][r]); BEDS[f] = []  # Bedingung setzt die größte Partei, kleinere Mitglieder nur Wünsche
     for g in [x for x in F if SITZE.get(x, 0) or x == f]:   # v337 nur Fraktionen mit Sitzen
@@ -966,8 +969,8 @@ def _markieren(kopf, c, ang, rl):
             for p in _uebrige(f):
                 with als_mitglied(f, p):
                     sp = summe(f, kopf, c, ang["halter"], None)[0]
-                    if ok and sp < GRENZE[D["CHEFS"][p]["anteil"]]: nein[f] = (sp - GRENZE[D["CHEFS"][p]["anteil"]], wichtig(f)[0])
-                ok = ok and sp >= GRENZE[D["CHEFS"][p]["anteil"]]
+                    if ok and sp < grenze_p(p): nein[f] = (sp - grenze_p(p), wichtig(f)[0])
+                ok = ok and sp >= grenze_p(p)
         elif not ok: nein[f] = (s - grenze(f), wichtig(f)[0])
         m[f] = (ok, round(s, 1))
     return m, nein
@@ -1042,7 +1045,7 @@ def mark_ok(f, s, kopf, P, halter, T, als_tol):
         with als_mitglied(f, p):
             if als_tol: sp = summe(f, kopf, P + (f,), halter, None, tol=(f,), tolq=[t for t in T if t != f])[0]
             else: sp = summe(f, kopf, P, halter, None, tolq=T)[0]
-        ok = ok and sp >= GRENZE[D["CHEFS"][p]["anteil"]]
+        ok = ok and sp >= grenze_p(p)
     return ok
 
 def minderheit_marks(kopf):
@@ -1432,7 +1435,7 @@ def formation(seed, log=False):
                     if f not in c: continue
                     a_ = _ANG.get((k, c)) or standardangebot(k, c, mit_gesetz=False)
                     sp = summe(f, k, c, a_["halter"], None)[0]
-                    if sp >= GRENZE[D["CHEFS"][p]["anteil"]]: drin.append((sp, k))
+                    if sp >= grenze_p(p): drin.append((sp, k))
                 empf_mitgl[p] = max(drin)[1] if drin else None
         for p in mitgl:
             for q in mitgl:
