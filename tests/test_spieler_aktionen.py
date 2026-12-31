@@ -615,9 +615,9 @@ def _mit_yb(s):
 
 def test_erweitern():
     with stand() as (p, s):
-        _mit_yb(s); q = s.regierung["koalition"][-1]; sz = KO.sitze_f(s); s.regierung["koalition"] = tuple(x for x in s.regierung["koalition"] if x != q); KO.ressorts_neu(s, q, sz); s.zufrieden.pop(q); s.nv_spieler_ab = s.datum
+        _mit_yb(s); q = s.regierung["koalition"][-1]; sz = KO.sitze_f(s); s.regierung["koalition"] = tuple(x for x in s.regierung["koalition"] if x != q); hr = dict(s.regierung["ressorts"]); KO.ressorts_neu(s, q, sz); s.regierung["ressorts"] = {r: ("Likud" if h == q else h) for r, h in hr.items()}; s.zufrieden.pop(q); s.nv_spieler_ab = s.datum
         nein(p, "koalition_erweitern", "partei_ungueltig", parteien=["ZZ"]); nein(p, "koalition_erweitern", "ressort_ungueltig", parteien=[q], ressorts={"Quatsch": q}); nein(p, "koalition_erweitern", "gesetz_ungueltig", parteien=[q], gesetz=[q, "Quatsch"])
-        s.verdeckt_regierung = (s.datum, {(x, "Likud", V.CH[x].get("name")): 200.0 for x in s.regierung["koalition"][1:] + (q,)}); v = p.pruefen("koalition_erweitern", parteien=[q]); assert v["ok"], v
+        s.zufrieden = {k: 80.0 for k in s.zufrieden}; s.verdeckt_regierung = (s.datum, {(x, "Likud", V.CH[x].get("name")): 200.0 for x in s.regierung["koalition"][1:] + (q,)}); v = p.pruefen("koalition_erweitern", parteien=[q]); assert v["ok"], v
         e = ja(p, "koalition_erweitern", parteien=[q]); assert e["erfolg"] and q in s.regierung["koalition"] and q in s.zufrieden
     with stand() as (p, s):
         _mit_yb(s); q = s.regierung["koalition"][-1]; sz = KO.sitze_f(s); s.regierung["koalition"] = tuple(x for x in s.regierung["koalition"] if x != q); KO.ressorts_neu(s, q, sz); s.zufrieden.pop(q); s.verdeckt_regierung = (s.datum, {(q, "Likud", V.CH[q].get("name")): -500.0})
