@@ -302,6 +302,8 @@ def zufall(s, rnd):
     L = s.land
     for name, wert in (("Weltwirtschaft Talfahrt", -0.5), ("Weltwirtschaft Aufwind", 0.5), ("Weltwirtschaft Krise", -4.0), ("Weltwirtschaft Boom", 2.0)):
         if rnd.random() < 1 / 400:
+            # 325 läuft schon eine Weltkrise oder ein Boom, kommt keine zweite obendrauf. Vorher lagen in einem Lauf fünf Jahre Krise übereinander
+            if abs(wert) >= 1 and abs(L["welt"]) > 1.0: continue
             L["welt"] += wert; s.melde(name); LD._wichtig(s, "W", 0.1 if abs(wert) < 1 else 0.4)
             if abs(wert) >= 1: from . import milieus as _MI; _MI.stroemung(s, "W", -5 if wert < 0 else 3)   # v338 Krise Sozialstaat, Boom Markt (S)
     if rnd.random() < 1 / 180:
