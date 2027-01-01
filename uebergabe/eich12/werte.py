@@ -69,7 +69,7 @@ if __name__ == "__main__":
     def ab19(e): return [w for w in e["wahlen"][1:] if w["datum"][:4] >= "2019"]
     def zwei(o, i): return [sum(sorted(ab19(e)[i]["sitze"].values())[-2:]) for e in R[o] if len(ab19(e)) > i]
     zeile("Zwei größte Listen, 1./2./3. Wahl ab 2019 (G13 61/55/53, echt 70/65/69)", [" / ".join(str(round(st.mean(zwei(o, i)), 1)) if zwei(o, i) else "-" for i in range(3)) for o in O])
-    RE = {"Likud", "Jüdisches Heim", "Tkuma", "Shas", "UTJ", "Otzma", "Yachad", "Zehut", "Yisrael Beiteinu"}
+    RE = {"Likud", "Jüdisches Heim", "Tkuma", "Shas", "UTJ", "Otzma", "Yachad", "Zehut", "Yisrael Beiteinu", "Hadash", "Ra'am", "Balad", "Ta'al"}
     def heraus(e, w):   # stärkste Liste ohne eine der alten rechten oder religiösen Parteien
         x = [(n, L) for L, n in w["sitze"].items() if not set(teile(L, w)) & RE]; return max(x) if x else (0, None)
     zeile("Herausforderer Sitze, 1. Wahl nach 2015", [band([heraus(e, e["wahlen"][1])[0] for e in R[o] if len(e["wahlen"]) > 1]) for o in O])

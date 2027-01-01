@@ -61,7 +61,7 @@ import os as _osv
 # 308 (Eichrunde 1.2, Ziel 1) Ärger der Gegner bei Unruhen (5 und 7,5 für die Diskriminierung) auf die Hälfte (S). Zusammen 12,5 Punkte gegen die
 # Regierung war fast so viel wie ein gebrochenes Versprechen, und es traf die Regierung, die hart durchgriff. Nach dem Mai 2021 verlor der
 # Likud in den Umfragen nichts
-UNRUHE_GEGNER = float(_osv.environ.get("KT_UNRUHE_GEGNER", "0.5"))
+UNRUHE_GEGNER = float(_osv.environ.get("KT_UNRUHE_GEGNER", "1"))
 def diskriminierung_ereignis(s, m, f=1.0):
     """Polizeigewalt, Abriss, Unruhen. Empörung +15, Ärger 7,5 gegen die Regierung."""
     if hasattr(s, "empoerung"): s.empoerung[m] = min(100.0, s.empoerung.get(m, 0.0) + 15 * f)
