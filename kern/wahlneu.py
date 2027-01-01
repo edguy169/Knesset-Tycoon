@@ -228,7 +228,8 @@ def radikalisierung():
     Gemessen wird, wie weit ein Milieu bei Sicherheit und Nation seit dem Start gerückt ist (Stimmung nach Anschlägen, Flügel, Anteile). Wer in
     dieser Richtung am äußeren Ende seiner Spannen steht, gewinnt an Gewicht, mit dem Quadrat der Verschiebung (S), ruhige Zeiten ändern fast
     nichts. Gilt für jede Partei, jedes Milieu und beide Richtungen. Strömung und Flügel allein reichten nicht, mit einer um 35 Punkte härteren
-    Stimmung und dreimal so großen radikalen Flügeln kam Otzma nur von 1,6 auf 3,0 %. Gibt Milieu -> {Partei: Faktor}."""
+    Stimmung und dreimal so großen radikalen Flügeln kam Otzma nur von 1,6 auf 3,0 %. Es gilt
+    nur in Flügeln, die selbst in diese Richtung ziehen, und zwar bei Sicherheit und Nation, im Friedenslager und in der Liberalen Mitte nicht. Gibt Milieu -> (Verschiebung, {Partei: Faktor})."""
     W = _W()
     PE = sys.modules.get("kern.personen"); s = PE._SPIEL[0] if PE else None; k = WERT["radikal"]
     if not k or s is None or not hasattr(s, "termine"): return {}
@@ -244,7 +245,7 @@ def radikalisierung():
                 lo, hi = (getattr(s, "spannen0", None) or {}).get(m, {}).get(x) or W.M.D["spannen"][m][x][:2]
                 y += max(-1.0, min(1.0, (W.M.D["positionen"][p][x] - (lo + hi) / 2) / max(1.0, (hi - lo) / 2))) * (1 if d > 0 else -1) / 2
             if y > 0.5: r[p] = 1.0 + k * (d / 15.0) ** 2 * (y - 0.5) / 0.5
-        if r: out[m] = r
+        if r: out[m] = (d, r)
     return out
 def grundgewicht(Q):
     """Gewicht je Gruppe, Flügel und Partei ohne Söge, dazu die Ideologie."""
@@ -297,12 +298,13 @@ def grundgewicht(Q):
         for f, fl in enumerate(FL[m]):
             ue = mm._verwandt(D, m, f)
             mf = _mf.get((m, ue))   # für alle drei Anteile dasselbe
-            if mf is None: mf = _mf[(m, ue)] = np.array([milieu_faktor(m, p, ue) for p in PA]) * np.array([rad.get(m, {}).get(p, 1.0) for p in PA])
+            if mf is None: mf = _mf[(m, ue)] = np.array([milieu_faktor(m, p, ue) for p in PA])
             if m in frei: mf = mf * np.array([1.0 + WERT["vertreten"] * vertr[(m, p)] for p in PA])
             kk = ki[GR.index((ue, a))] if (ue and mm._VERWANDT_KI and (ue, a) in GR) else ki[g]
             e = hoch[g] + W.P["gamma"] * kk
             if tl is not None: e = e + np.asarray(tl)[g, :, f]
             elif Q.get("teilung") is not None: e = e + np.asarray(Q["teilung"])[g]
+            if m in rad and sum(fl["richtung"].get(x, 0) for x in "SN") * (1 if rad[m][0] > 0 else -1) > 1: mf = mf * np.array([rad[m][1].get(p, 1.0) for p in PA])   # 330 nur Flügel, die selbst in diese Richtung ziehen
             y = q[g, f] * mf * w[g, f] * np.exp(np.clip(e, -60.0, 20.0))
             if mm.RAT and m == "Ultraorthodoxe" and a != "prag" and not (mm._rat_nach_fluegel(D, m) and f != mm.RAT_FLUEGEL.get(m, 0)):
                 y = y * np.array([1.0 if (p in mm.RAT and p != "Ra'am") else WERT["rat_" + a] for p in PA])
