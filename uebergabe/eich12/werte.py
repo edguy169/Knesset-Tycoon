@@ -83,3 +83,7 @@ if __name__ == "__main__":
     zeile("Likud je Umfrage ab 2021 über 38 (%)", [round(100 * st.mean([sum(n for L, n in u.items() if "Likud" in L) > 38 for e in R[o] for d, u in e["umfragen"] if d[:4] >= "2021"] or [0])) for o in O])
     ab = lambda e: {x.split(" spaltet sich ab")[0].split()[-1] for d, x in e["ereignisse"] if "spaltet sich" in x}
     zeile("Abspaltungen, Sitze an der ersten Wahl", [band([n for e in R[o] for p, n in neu(e).items() if any(p in x and "spaltet" in x for d, x in e["ereignisse"])]) for o in O])
+    def lik(o, i): return [psitz(ab19(e)[i], "Likud") for e in R[o] if len(ab19(e)) > i]
+    zeile("Likud, 1./2./3. Wahl ab 2019 (G13 34,5/35/32)", [" / ".join(band(lik(o, i)) for i in range(3)) for o in O])
+    zeile("Läufe mit Likud unter 12 (G13 6 %)", [sum(any(psitz(w, "Likud") < 12 for w in e["wahlen"][1:]) for e in R[o]) for o in O])
+    zeile("Läufe mit einem Regierungschef außerhalb des Likud ab 2016", [sum(any(g[1] and "Likud" not in g[1] and g[0] >= "2016" for g in e["regierungen"]) for e in R[o]) for o in O])

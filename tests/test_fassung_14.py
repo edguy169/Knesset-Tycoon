@@ -20,7 +20,7 @@ def test_partie():
         for _ in range(100):
             if not p.fragen(): break
             f = p.fragen()[0]; a, par = SB.antwort(r, f); p.antworten(f["id"], a, **par)
-        if getattr(s, "wk", None) and s.datum.year == 2015: assert W.AMT_AKTIV[0] == 1   # 468 wie bei der Eichung
+        if getattr(s, "wk", None) and s.wk["wahltag"] < datetime.date(2015, 6, 1): assert W.AMT_AKTIV[0] == 1   # 468 wie bei der Eichung
         elif getattr(s, "wk", None) and s.datum > s.wk["wahltag"] - datetime.timedelta(weeks=14): rampe.append(((s.wk["wahltag"] - s.datum).days // 7, W.AMT_AKTIV[0]))
         n = len(s.chronik); per = {q for q in A.TYP if personen(q)}; chefs = {q['name']: q['partei'] for q in s.politiker if q.get('chef')}; p.zug_beenden()
         for _, x in s.chronik[n:]:   # 469 in Personenparteien und Parteien mit Rat fordert niemand den Chef heraus

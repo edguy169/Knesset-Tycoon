@@ -98,7 +98,12 @@ class Bruecke:
             p = dict(param or {}); p.update(_sprache=self._e["sprache"], _name=bildschirm)
             if self._p is None and bildschirm not in OHNE_SPIEL: return {"umleiten": "Menue"}
             if bildschirm == "Zuletzt": bildschirm = "Main"
-            d = ansichten.ansicht(self._p, bildschirm, **p); d.setdefault("einstellungen", self._e)
+            from kern.regierung import _V   # 331 (Eichrunde 1.2, Berichtigung) Wer in der Regierungsbildung mögliche Koalitionen ansieht, rechnet deren
+            merk = [(x, dict(x)) for x in (_V.WR, _V.RANG, _V.REICH)]   # Wunschressorts aus. Die blieben stehen, und das Spiel lief danach anders weiter
+            try: d = ansichten.ansicht(self._p, bildschirm, **p)
+            finally:
+                for x, alt in merk: x.clear(); x.update(alt)
+            d.setdefault("einstellungen", self._e)
             if bildschirm in ("Menue", "Spielstart"): d["szenarien"] = self.szenarien()
             return sauber(d)
     # ---- Neues Spiel

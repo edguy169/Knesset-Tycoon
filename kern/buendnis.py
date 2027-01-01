@@ -562,7 +562,7 @@ def nach_wahl(s):
     oa = s.__dict__.setdefault("ohne_antritt", {})
     for p in list(oa):
         if p not in (getattr(s, "verzicht", None) or ()): del oa[p]
-    for p in getattr(s, "verzicht", None) or (): oa[p] = oa.get(p, 0) + 1
+    for p in sorted(getattr(s, "verzicht", None) or ()): oa[p] = oa.get(p, 0) + 1   # feste Reihenfolge, sonst weicht ein geladener Spielstand ab
     s.verzicht = set(); s.verzicht_asc = {}
 
 def zusagen_pruefen(s):

@@ -1,5 +1,6 @@
 """243 Schuld an Neuwahlen, Beziehungen immer, Wähler ab der zweiten, beides nur ohne guten Grund, und der Groll sperrt nichts."""
 import datetime, warnings; warnings.filterwarnings("ignore")
+import os, sys; sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from kern import spiel, neuwahlschuld as NS, regierung
 V = regierung._V; s = spiel.neues_spiel(1)
 for _ in range(16): spiel.woche(s)

@@ -1,6 +1,7 @@
 """264 Ein Verfahren trifft einen Politiker bei zufriedenen eigenen Leuten kaum, bei unzufriedenen und bei allen anderen voll. 265 Lobby."""
 import warnings; warnings.filterwarnings("ignore")
 import numpy as np
+import os, sys; sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from kern import spiel, personen as PE, waehler as W, wahlneu as N, politiker as PO, koalition as KO
 s = spiel.neues_spiel(1)
 for _ in range(14): spiel.woche(s)
