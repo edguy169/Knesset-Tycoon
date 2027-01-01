@@ -688,7 +688,7 @@ def koalitionsaerger(s):
     koal = tuple(s.regierung.get("koalition") or ()); tol = tuple(s.regierung.get("tolerierer") or ())
     if not koal or s.regierung.get("uebergang"): return Z
     # 256 der Ärger über einen Partner legt sich, gerechnet ab dem Tag, an dem beide zusammen regieren
-    seit = s.__dict__.setdefault("koal_seit", {}); paare = {frozenset((x, y)) for x in koal + tol for y in koal + tol if x != y}
+    seit = s.__dict__.setdefault("koal_seit", {}); paare = sorted({tuple(sorted((x, y))) for x in koal + tol for y in koal + tol if x != y})   # feste Reihenfolge, sonst weicht ein geladener Spielstand ab
     for x in [x for x in seit if x not in paare]: del seit[x]
     for x in paare: seit.setdefault(x, s.datum)
     alt_ = {x: 0.5 ** (round((s.datum - d).days / 28) * 28 / 365 / KOAL_HALB) if KOAL_HALB else 1.0 for x, d in seit.items()}
@@ -699,7 +699,7 @@ def koalitionsaerger(s):
         if f not in _V.FRAKTIONEN: continue
         for q, wq in alle:
             if q == f or q not in _V.FRAKTIONEN: continue
-            w = min(wf, wq) * alt_[frozenset((f, q))]
+            w = min(wf, wq) * alt_[tuple(sorted((f, q)))]
             for p in _V.MITGLIEDER.get(f, [_V.HAUPT[f]]):
                 if p not in W.PARTEIEN: continue
                 j = W.PARTEIEN.index(p)
@@ -747,7 +747,7 @@ def unter_bezug(s, g, partei, d=0):
     if g not in A.KI_MIL or not LD.ist_betrag(g): return None
     ms = [m for m in A.KI_MIL[g][0] if m in (A.ZIEL.get(partei) or [])]
     if not ms: return None
-    v = LD.verhaeltnis(s, g) + 0.1 * d / (1.0 if g == "Verteidigungsbudget" else LD._bev_faktor(s))
+    v = LD.verhaeltnis(s, g) + 0.1 * d / (LD._bev_faktor(s) if LD.ist_topf(g) else 1.0)
     return v < sum(bezug(s, g, m) for m in ms) / len(ms) - 1e-9
 
 

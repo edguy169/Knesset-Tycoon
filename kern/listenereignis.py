@@ -416,6 +416,8 @@ def ereignis_listen(s, nur_alte=False):
     # v338 (Lücken 270, 271) Zugeständnisse aus den Gegenangeboten, Spitze, Rotationen, Zusage
     zug = dict(B.ZUGESTAENDNIS); SPITZE.clear()
     s.listen_rotation = [(k, geber, x, art) for (k, x), lst in zug.items() for art, geber in lst if art in ("rot_mp", "rot_spitze")]
+    for k, geber, x, art in s.listen_rotation:   # 328 die Abrede ist öffentlich
+        if art == "rot_mp" and any(tuple(sorted(L)) == tuple(sorted(k)) for L in listen): s.melde(f"{geber} und {x} vereinbaren den Wechsel im Amt, {geber} zuerst, {x} nach zwei Jahren")
     from . import politiker as _PO0
     for (k, x), lst in zug.items():
         for art, geber in lst:

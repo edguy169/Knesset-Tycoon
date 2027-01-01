@@ -63,6 +63,22 @@ def gewicht_milieu(m, g):
     a, _ = _stand(g); w = W.M.D["gewichte"][m].get(a, 0)
     return 0.1 if w >= 30 else (0.05 if w >= 20 else 0.02)
 
+# 322 (Pascal, 1. Januar 2027) Nach einem Anschlag verlangen die Wähler nicht immer dasselbe Gesetz. Die Antwort kommt aus allen Gesetzen, die der
+# Sicherheit dienen, gewichtet danach, wie viele Milieus einen Schritt zu mehr Härte noch wollen. Was erfüllt ist, wird nicht mehr verlangt,
+# was zuletzt Thema war, kommt seltener dran. Vorher setzte jeder Anschlag die Todesstrafe, sie war fast jedes Jahr 45 Wochen Thema
+NACH_ANSCHLAG = ("Todesstrafe", "Verteidigungsbudget", "Budget der Nachrichtendienste", "Zahl der Berufssoldaten", "Wehrdienstdauer",
+                 "Befugnisse von Polizei und Sicherheitsdienst", "Gelder der Autonomiebehörde", "Familienzusammenführung und Staatsbürgerschaft", "Abriegelung von Gaza",
+                 "Ausreise der Palästinenser", "Strafmaß")
+def nach_anschlag(s, rnd, ziel, wochen):
+    alt = s.__dict__.setdefault("anschlag_themen", []); w = {}
+    for g in NACH_ANSCHLAG:
+        if g not in A.G or (g == "Abriegelung von Gaza" and ziel != "Hamas"): continue
+        x = sum(W.M.D["gewichte"][m].get("S", 0) for m in W.MIL if haltung_milieu(m, g) == 1)
+        if x > 0: w[g] = x * (0.25 if g in alt[-3:] else 1.0)
+    if not w: return
+    g = rnd.choices(list(w), weights=list(w.values()))[0]; alt.append(g); del alt[:-6]
+    setze_thema(s, g, "Anschlag", wochen)
+
 # ---- Themen setzen ----
 def setze_thema(s, g, quelle, wochen):
     if g not in A.G or any(t[0] == g for t in s.themen):
@@ -142,7 +158,8 @@ def lage_gewicht(s):
     dr = LD.druck(s) if hasattr(s, "land") else {}; hilft = {}
     for k, gs in LD.VERBESSERT.items():
         for g, _ in gs: hilft[g] = max(hilft.get(g, 0.0), dr.get(k, 0.0))
-    return {g: max(W.P.get("imp_" + a, 1.0) for a in (A.G[g]["achsen"] or {"W": 0})) ** 2 * (1.0 + 4.0 * hilft.get(g, 0.0)) for g in A.G}
+    from . import wichtigkeit as WI; im = {a: WI.BASIS[a] * WI.dran(s, a) ** 2 for a in WI.BASIS}   # 321
+    return {g: max(im.get(a, 1.0) for a in (A.G[g]["achsen"] or {"W": 0})) * (1.0 + 4.0 * hilft.get(g, 0.0)) for g in A.G}
 def _ziehen(s, rnd):
     if not THEMEN_LAGE: return rnd.choice(list(A.G))
     w = {g: x for g, x in lage_gewicht(s).items() if not any(t[0] == g for t in s.themen)}; return rnd.choices(list(w), weights=list(w.values()))[0]

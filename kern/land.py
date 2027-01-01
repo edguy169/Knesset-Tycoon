@@ -146,11 +146,16 @@ def _bev_faktor(s):
     if not getattr(s, "wb0", None): s.wb0 = jetzt
     return jetzt / s.wb0 if s.wb0 else 1.0
 
+# 320 (1. Januar 2027) Nur Budgets sind ein Topf, den sich mehr Menschen teilen. Ein Steuersatz, das Kindergeld je Kind, eine Rente oder ein Alter
+# ändert sich nicht, weil das Land wächst. Vorher sank auch die Mehrwertsteuer mit jedem neuen Einwohner, dem Staat fehlten nach zehn Jahren
+# über 40 Milliarden im Jahr, ab 2019 war fast kein Gesetz mehr bezahlbar, und jedes Defizit über 3 % ärgerte alle Milieus
+JE_PERSON = {"Kindergeld", "Arbeitslosengeld und Grundsicherung", "Altersrente", "Mutterschaftsurlaub", "Ausgleich für Reservisten", "Eingliederungshilfe für Einwanderer", "Rentenzuschlag für Einwanderer"}
+def ist_topf(g): return g in BUDGET and g not in JE_PERSON and g not in ("Verteidigungsbudget", "Budget der Nachrichtendienste")
 def verhaeltnis(s, g):
     """unter 10 % zählt als 10 %. v338 (Lücke 105) Beträge zählen je Einwohner, das Verteidigungsbudget ganz, weil die Bedrohung
     nicht mit der Bevölkerung wächst. Die Beträge stehen schon in Schekel von 2015 (Achsenschritte, Ü)."""
     v = 1 + 0.1 * stufen(s, g)
-    if g in A.G and any(e["betrag"] for e in A.G[g]["achsen"].values()) and g not in ("Verteidigungsbudget", "Budget der Nachrichtendienste"): v /= _bev_faktor(s)
+    if g in A.G and ist_topf(g) and any(e["betrag"] for e in A.G[g]["achsen"].values()): v /= _bev_faktor(s)
     return max(0.1, v)
 
 def faktor(s, g, rtg, wort):
@@ -209,7 +214,7 @@ def wirtschaft(s):
     # v338 (Lücke 54) begrenzter Einsatz 0,2 und Kontrolle 1 Punkt je Jahr, Leitzins je Punkt über oder unter 2 % 0,1 Punkte
     ziel -= 0.2 * sum(e["umfang"] == "begrenzt" for e in einsaetze(s)) + 1.0 * last(s, "Kontrolle")
     ziel -= 0.1 * (L["leitzins"] - 2)
-    ziel += L["welt"]; L["welt"] *= 0.5 ** WOCHE
+    ziel += L["welt"]; L["welt"] *= 0.5 ** (WOCHE * (2 if L["welt"] < -1 else 1))   # 325 eine Weltkrise klingt doppelt so schnell ab (2008 und 2020 waren nach einem Jahr vorbei)
     L["wachstum"] += _h(1) * (ziel - L["wachstum"])
     # v338 (Lücke 215) minus das echte Bevölkerungswachstum der Woche aus den Wahlberechtigten
     bf = _bev_faktor(s); bf_alt = s.__dict__.get("_bf_letzt", bf); s._bf_letzt = bf
@@ -456,8 +461,8 @@ def sicherheit(s, rnd):
     einsatz(s, rnd); einheit_pruefen(s)
 
 def _anlass(s, staerke, ziel, rakete=False, welle=False, grund=None, tote=None):
-    if staerke >= 20 and ziel == "Judäa und Samaria":
-        from . import themen; themen.setze_thema(s, "Todesstrafe", "Anschlag", 4 * (1 if staerke < 50 else 2))
+    if staerke >= 20:   # 322 nicht mehr immer die Todesstrafe, und auch nach Raketen
+        from . import themen; themen.nach_anschlag(s, random.Random(f"{s.datum}|{ziel}|{s.__dict__.get('startwert', 0)}|antwort"), ziel, 4 * (1 if staerke < 50 else 2))
     # v338 (Lücke 258, Doc Sicherheitslage) jeder Zwischenfall setzt seine Stärke als Reiz, Raketen über die Abwehr. Die Regel
     # stärkster Reiz voll, jeder weitere ein Viertel (regionen) verhindert das Stapeln
     if staerke > 0: lage_reiz(s, ziel, staerke, rakete=rakete, welle=welle)
@@ -992,11 +997,15 @@ def verdeckt(s, z, ab, st, rnd):
         from . import rotelinien as _RL; _RL.einmal_begrenzt(s, z)
     # (Ü) beim Kampf zwischen den Kriegen bleibt ein Fehlschlag ohne Folgen, er ist ein Dauerbefehl aus vielen kleinen Schlägen
 
+ANTWORT_FREUDE = float(os.environ.get("KT_ANTWORT", "0.4"))   # (S) 323 Anteil am Ärger über die falsche Antwort
 def bewerten(s, a, wahl):
     """Jedes Milieu will die nächstgelegene Option und bewertet danach die Entscheidung wie einen Beschluss auf der Achse
     Sicherheit. Große Einsätze bringen Sammlung hinter der Regierung, 0,15 mal Anlass, Halbierung in drei Wochen."""
     import kern.milieus as MI
     vc = wert_option(wahl, a)
+    # 326 (Pascal, 1. Januar 2027: „wenn die Regierung 2023 nichts gemacht hätte, hätte Bibi rechts der Mitte noch ca. 3 Wähler gehabt“) Die Antwort
+    # wiegt mit dem Angriff, bis Anlass 50 einfach, beim Überfall (100) vierfach (S)
+    schwere = 1.0 + 3.0 * max(0.0, min(1.0, (a - 50) / 50.0))
     for m in MIL:
         lo, hi = W.M.D["spannen"][m]["S"][:2]; c = (lo + hi) / 2
         best = min(WERTE, key=lambda o: abs(wert_option(o, a) - c)); vb = wert_option(best, a)
@@ -1007,7 +1016,11 @@ def bewerten(s, a, wahl):
             # schwächer und halb so stark, Razzien und Luftschläge sind Alltag
             r = aus * 0.5 * {"kern": MI.STUFE_AERGER["neben"], "neben": MI.STUFE_AERGER["rand"], "rand": 0.0}[st_]
         else: r = aus * MI.STUFE_AERGER[st_]
+        r *= schwere
         if r < -0.05: s.reize.append([m, r, "regierung"])
+        # 323 (1. Januar 2027) Wer genau so antwortet, wie ein Milieu es will, gewinnt dort auch, mit dem Anlass mehr. Vorher konnte eine
+        # Regierung auf einen Angriff nur falsch oder gar nicht falsch reagieren, Härte wie Zurückhaltung brachte ihr nie etwas
+        elif best == wahl and a >= 20: s.reize.append([m, MI.STUFE_AERGER[st_] * ANTWORT_FREUDE * min(1.0, a / 50.0) * schwere, "regierung"])
         versagen = getattr(s, "versagen_bis", None) and s.datum < s.versagen_bis
         # v338 (Lücke 185) tritt eine Einheitsregierung zusammen, geht die Sammlung an die Eintretenden, nicht an die alte Regierung
         einheit_kommt = wahl in ("groß", "Kontrolle") and a >= 50 and bool(_einheit_neu(s))
@@ -1020,7 +1033,7 @@ VERBESSERT = {"arbeitslos": [("Subventionen", 1), ("Kinderbetreuung", 1)],
               "wachstum": [("Unternehmenssteuer", -1), ("Wohnungsbau", 1), ("Forschung und Innovation", 1)],
               "armut": [("Arbeitslosengeld und Grundsicherung", 1), ("Kindergeld", 1), ("Mindestlohn", 1)],
               "versorgung": [("Gesundheitsbudget", 1)],
-              "defizit": [("Mehrwertsteuer", 1)],
+              "defizit": [("Mehrwertsteuer", 1), ("Einkommensteuer hoch", 1), ("Unternehmenssteuer", 1), ("Subventionen", -1), ("Kindergeld", -1), ("Öffentliche Diplomatie und Diaspora", -1)],   # 324
               "wohnen": [("Wohnungsbau", 1), ("Grunderwerbsteuer für Investoren", 1), ("Mietrecht", 1)],
               "sicherheit": [("Verteidigungsbudget", 1), ("Budget der Nachrichtendienste", 1)],
               "gewalt": [("Polizeibudget", 1), ("Strafmaß", 1)], "infra": [("Straßen und Bahn", 1)], "ausstoss": [("Förderung erneuerbarer Energien", 1)],
@@ -1033,7 +1046,7 @@ def druck(s):
     out = {"arbeitslos": _d(L["arbeitslos"], 6, 10), "inflation": _d(L["inflation"], 3, 8),
            "wachstum": _d(-L["wachstum"], -1, 2), "versorgung": _d(-L["versorgung"], -50, -30),
            "armut": max(_d(s.armut[m] - ARMUT0[m], 2, 8) for m in MIL),
-           "defizit": 1.0 if L["defizit"] > 4 else 0.0,           # Pflicht über 4 %
+           "defizit": 1.0 if L["defizit"] > 4 and defizit_laufend(s) > 3 else 0.0,   # 324 ein Sparpaket aus mehreren Schritten, bis das laufende Jahr wieder unter 3 % liegt           # Pflicht über 4 %
            "wohnen": max(druck_milieu(s, m)["wohnen"] for m in MIL), "sicherheit": max(druck_milieu(s, m)["sicherheit"] for m in MIL),
            "gewalt": max(druck_milieu(s, m)["gewalt"] for m in MIL), "infra": _d(-L.get("infra", 60.0), -50, -30),
            "ausstoss": _d(L.get("ausstoss", 100.0), 110, 130),   # v338, Ausstoß (S)

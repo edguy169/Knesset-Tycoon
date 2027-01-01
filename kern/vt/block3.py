@@ -333,7 +333,25 @@ def rivale(p, L):
     andere = [q for q in L if q != p]; t = sum(V[q] for q in andere)
     if not t: return 0.0
     # 274 dazu der Stress aus Abstimmungen, bei denen man sich nicht einig war (0 bis 1), ob man dieselben Wähler hat oder nicht
-    return RIVALE * (1 - pfall(V[p], p)) * sum(V[q] / t * (UEBERLAPP.get((p, q), 0.0) * reibung(p, q) + STRESS.get((p, q), 0.0)) for q in andere)
+    # 327 (Pascal, 1. Januar 2027) jede weitere Partei mit denselben Wählern macht es enger, große Listen sind möglich, aber selten haltbar
+    eng = 1.0 + K('RIVALE_MEHR', 0.5) * max(0.0, sum(UEBERLAPP.get((p, q), 0.0) for q in andere) - 1.0)
+    return RIVALE * eng * (1 - pfall(V[p], p)) * sum(V[q] / t * (UEBERLAPP.get((p, q), 0.0) * reibung(p, q) + STRESS.get((p, q), 0.0)) for q in andere)
+# 327 (Pascal, 1. Januar 2027) Aussicht auf Platz 1. Die Parteien fragten nur, ob ihr Block laut Umfrage schon 61 Sitze hat. War das nicht so, war
+# ihnen Platz 1 nichts wert, Gantz und Yesh Atid blieben getrennt, obwohl sie zusammen in Reichweite des Likud lagen. Wer die größte Liste hat,
+# darf die Regierung als Erster versuchen (wie pregier, 50 %), und bis zur Wahl kann sich noch einiges bewegen (je Liste 3 Prozentpunkte, S)
+AUSSICHT = "aussicht" not in (_os.environ.get("KT_AUS") or "").split(",")
+def p1_weit(L):
+    sw = K('P1_SD', 3.0); v = listenstimmen(list(L))[0]
+    return math.prod(0.5 * (1 + math.erf((v - V[x]) / (math.sqrt(2) * math.hypot(sw, sw)))) for x in P if x not in L)
+def wechsel(L):
+    """328 (Pascal, 1. Januar 2027) Liste für den Kampf um Platz 1, der Wechsel im Amt zwischen Nummer 1 und Nummer 2 ist von Anfang an vereinbart, „warum
+    sollte die Nummer 2 sonst mitmachen“, und Nummer 1 braucht sie, „Wechsel-MP sein ist besser als kein MP sein“. Gibt (Erster, Zweiter) oder
+    None. Nur wenn erst die Liste Platz 1 in Reichweite bringt und der Zweite wirklich etwas mitbringt (ein Drittel des Ersten, S)."""
+    if not AUSSICHT or KOMMUNAL is not None or len(L) < 2: return None
+    r = sorted(L, key=lambda x: -V[x]); andere = [V[x] for x in P if x not in L]
+    if not andere or V[r[0]] >= max(andere) or V[r[1]] < V[r[0]] / 3: return None
+    c = p1_weit(L)
+    return (r[0], r[1]) if c >= K('P1_AB', 0.1) and c >= 2 * max(p1_weit((x,)) for x in L) else None
 def summe(p, L, fraktion, listen_rest, spitze=None, voll=False):
     global NUR_KOSTEN
     if voll:
@@ -372,8 +390,14 @@ def summe(p, L, fraktion, listen_rest, spitze=None, voll=False):
         def _kand(Lx):
             vx = listenstimmen(list(Lx))[0]
             return prang(vx, [V[x] for x in P if x not in Lx])[1]
-        if p == leiter:
-            s += (_kand(L) * bchance(L, p) - _kand((p,)) * bchance((p,), p)) * K('MP', 50) * (3 if CH[p]["typ"] == "Egoist" else tg(p, 1))
+        def _amt(Lx, c):
+            w_ = _kand(Lx) * bchance(Lx, c)
+            return max(w_, 0.5 * p1_weit(Lx)) if AUSSICHT else w_
+        _ws = wechsel(L)
+        if _ws and p in _ws:   # 328 beide rechnen mit der halben Amtszeit
+            s += (0.5 * _amt(L, _ws[0]) - _amt((p,), p)) * K('MP', 50) * (3 if CH[p]["typ"] == "Egoist" else tg(p, 1))
+        elif p == leiter:
+            s += (_amt(L, p) - _amt((p,), p)) * K('MP', 50) * (3 if CH[p]["typ"] == "Egoist" else tg(p, 1))
             # Frage EH (Folgeauftrag zu v27, Schritt 2, neuer Mechanismus, Standard aus, an mit KT_AN=platz1_wert, Wert S). Platz 1 hat einen
             # eigenen Wert für den Chef der Liste, wie die Spitze 20 mal Ämtergewicht (Egoist dreifach), mal dem Zuwachs der Chance, die
             # größte Liste zu werden. Doc nennt Blau-Weiß 2019 als Liste, die die größte werden wollte, die Chance zu regieren war 0
@@ -384,12 +408,12 @@ def summe(p, L, fraktion, listen_rest, spitze=None, voll=False):
         elif p in CAND:
             s += (bchance(L, p) - bchance((p,), p)) * K('MP', 50) * (3 if CH[p]["typ"] == "Egoist" else tg(p, 1))
         else:
-            ohne = max([_kand((c,)) * bchance((c,), c) for c in CAND if LAGER[(p, c)]] + [0.0])
-            zu = _kand(L) * bchance(L, leiter)
+            ohne = max([_amt((c,), c) for c in CAND if LAGER[(p, c)]] + [0.0])
+            zu = _amt(L, leiter)
             # 58 die Liste kann auch Partner eines Kandidaten werden, für den alle auf ihr im Lager sind. Eine Klientelpartei rechnet so
             # nur, wenn allein die Hürde wackelt, sie bündelt sonst keine Kraft
             if TYP[p] != "Klientel" or pfall(V[p], p) > K('AUSL_HUERDE', 0.20):
-                zu = max([zu] + [_kand((c,)) * bchance((c,), c) for c in CAND if all(LAGER[(q, c)] for q in L)])
+                zu = max([zu] + [_amt((c,), c) for c in CAND if all(LAGER[(q, c)] for q in L)])
             s += (zu - ohne) * (mit[tuple(L)] * anteil / 61 * _Ab.ges_gewicht()) * 5 * tg(p, 1)   # Punkt D
     # Vorschlag FAB (Folgeauftrag zu v33, Schritt 6, Ra'am 2021, KT_AN=patt_chance, Werte S). Eine Partei außerhalb beider Lager mit
     # pragmatischem Chef rechnet die Chance, mit ihren Sitzen einem der beiden Kandidaten die 61 zu bringen (Patt), mal 50 wie die
@@ -785,11 +809,12 @@ def platz1(p, partner):
     das niemandem sicher (höchstens 4 Punkte Vorsprung). Mit demselben Zielmilieu dürfen sie weiter auseinanderliegen, sonst müssen sie nahe sein."""
     if not PLATZ1_NEU or not partner or KOMMUNAL is not None: return False
     L = [p] + list(partner); andere = [V[x] for x in P if x not in L]
-    if len(L) > 3 or not andere or any(pfall(V[x], x) > K('AUSL_HUERDE', 0.20) for x in L) or max(V[x] for x in L) - max(andere) > PLATZ1_NAH: return False
+    if not AUSSICHT and len(L) > 3 or not andere or any(pfall(V[x], x) > K('AUSL_HUERDE', 0.20) for x in L) or max(V[x] for x in L) - max(andere) > PLATZ1_NAH: return False
     for q in partner:
         if not LAGER[(p, q)] or pol_lager(p) != pol_lager(q): return False
         gleich = haupt(p) == haupt(q)   # sonst müssen beide etwa gleich groß sein, der Likud soll nicht das Jüdische Heim aufsammeln
-        if not redet(p, q, NOT_FENSTER if gleich else 1.0) or not gleich and min(V[p], V[q]) < 2 / 3 * max(V[p], V[q]): return False
+        if not redet(p, q, NOT_FENSTER if gleich else 1.0) or not gleich and min(V[p], V[q]) < (1 / 2 if AUSSICHT else 2 / 3) * max(V[p], V[q]): return False
+    if wechsel(L): return True   # 327 auch ohne sichere Mehrheit, wenn erst die Liste Platz 1 in Reichweite bringt
     return prang(listenstimmen(L)[0], andere)[0] > 0.5
 def ausloeser(p, partner):
     if konflikt([p] + list(partner)): return None
@@ -1138,12 +1163,16 @@ def verhandlung(seed, log=False):
                     # in Block 1. Je Runde das Zugeständnis, das x am meisten bringt, solange der Geber nicht unter 0 fällt
                     leiter = max(neu, key=lambda y: V[y]); kneu = tuple(sorted(neu))
                     chance_r = chance_reg(neu) if BLOCKCHANCE else pregier(neu)
+                    # 327 (Pascal) auch der Wechsel im Amt lebt von der Aussicht auf Platz 1. Es gibt ihn nur einmal je Liste, nach dem Ersten und
+                    # dem Zweiten geht jeder Weitere leer aus, Ressorts bekäme er auch als eigener Partner. Eine feste Obergrenze gibt es nicht
+                    if AUSSICHT and KOMMUNAL is None: chance_r = max(chance_r, 0.5 * p1_weit(neu))
+                    rot_weg = AUSSICHT and wechsel(neu) is not None or AUSSICHT and any(art_ == "rot_mp" and set(k_[0]) < set(neu) for k_, l_ in ZUGESTAENDNIS.items() for art_, _g in l_)
                     def gw(y): return 3 if CH[y]["typ"] == "Egoist" else tg(y, 1)
                     w_ = dict(werte); erhalten = set()
                     for _r in range(2):
                         opts = []
                         if min(w_[y] for y in L) - PLATZ_W * tg(kopf, 1) >= 0: opts.append((PLATZ_W * tg(x, 1), "platz", kopf, PLATZ_W * tg(kopf, 1)))
-                        if x != leiter and "--ohnerotation" not in sys.argv and "rot_mp" not in erhalten and KOMMUNAL is None:
+                        if x != leiter and "--ohnerotation" not in sys.argv and "rot_mp" not in erhalten and not rot_weg and KOMMUNAL is None:
                             # Rotation im Amt des Ministerpräsidenten, wer sie gibt, verliert dasselbe
                             opts.append((20 * chance_r * gw(x), "rot_mp", leiter, 20 * chance_r * gw(leiter)))
                         if x != leiter and "spitze" not in erhalten:
@@ -1272,6 +1301,9 @@ def verhandlung(seed, log=False):
         if BUND: MN.mitgehen(listen, form)
         MN.fertig(listen, form)
     if VERZICHT_RUNDE: _verzicht_runde(3)   # nach der letzten Runde, wer geht, verzichtet beim Ereignis Listen oder löst sich auf
+    for L in listen:   # 328 die Abrede über den Wechsel im Amt gilt als Zusage
+        ws_ = wechsel(L); k_ = tuple(sorted(L))
+        if ws_ and not any(a_ == "rot_mp" for (kk_, _x), l_ in ZUGESTAENDNIS.items() if kk_ == k_ for a_, _g in l_): ZUGESTAENDNIS.setdefault((k_, ws_[1]), []).append(("rot_mp", ws_[0]))
     return listen, form
 
 def stimmteilung(listen):

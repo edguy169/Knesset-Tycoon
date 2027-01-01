@@ -615,6 +615,12 @@ def abstimmen(s):
             hat_ = sum(r[1] for r in s.reize[_n:] if r[0] == m_ and r[2] == f); soll_ = GESETZ_KERN if _ax is None or milieus._stufe(m_, _ax) == "kern" else GESETZ_NEBEN
             if hm_ > 0 and hat_ < soll_: s.reize.append([m_, soll_ - hat_, f, 0.0])
             if hm_ < 0: s.reize.append([m_, -soll_, f, 0.0])   # wer es einbringt, bekommt auch den Ärger am stärksten ab
+        # 321 (Pascal) Gesetze auf der Achse, die gerade dran ist, zählen mehr, Freude wie Ärger
+        from . import wichtigkeit as _WI
+        if _ax:
+            _dr = max(_WI.dran(s, a_) for a_ in GZ.A.G[g]["achsen"])
+            for r in s.reize[_n:]: r[1] *= _dr
+            for a_ in GZ.A.G[g]["achsen"]: _WI.anlass(s, a_, 0.05)   # ein Beschluss macht seine Achse selbst zum Thema (S)
         from . import politiker
         dafuer = [f] + [q for q, (c, v) in fa.items() if c in ("grün", "orange")] + [q for q, x in aussen.items() if x == "ja"]
         politiker.entscheidung(s, g, vorher, dafuer)
@@ -802,7 +808,7 @@ def _austritt_frei(s):
     """Punkt A. Ist in dieser Legislatur ein Partner von sich aus ausgetreten (Austritt oder Bruch, kein Rauswurf)?"""
     return getattr(s, "austritt_legislatur", None) == _wahl0(s)
 from . import neuwahlschuld as NS
-GESETZ_KERN, GESETZ_NEBEN = (float(x) for x in (os.environ.get("KT_GESETZ_BRINGT") or "8,4").split(","))   # (S) 256 Punkte Laune für die einbringende Partei, Thema ist dem Milieu sehr wichtig oder weniger wichtig
+GESETZ_KERN, GESETZ_NEBEN = (float(x) for x in (os.environ.get("KT_GESETZ_BRINGT") or "5,2.5").split(","))   # (S) 256 Punkte Laune für die einbringende Partei, Thema ist dem Milieu sehr wichtig oder weniger wichtig. 1. Januar 2027 von 8 und 4 gesenkt, mit gefüllter Kasse (320) und Achsengewicht (321) wurde der Likud sonst 38 bis 40
 def neuwahlanreiz(s, warten=False):
     """Neuwahlanreiz je Fraktion nach dem Doc (v337, 67). Gewinn sind die Sitze nach der letzten Umfrage minus die jetzigen
     je Sitz 5 mal Stimmengewicht, dazu die erwarteten Ämter danach, also Sitzanteil an 61 mal 20 mal Chance zu regieren,
@@ -1618,7 +1624,9 @@ def woche(s, neuwahl):
         koal_ = s.regierung["koalition"]; halter_ = s.regierung.get("ressorts") or {}; _not_gesetzt = False
         for k_, d_ in _LDN.druck(s).items():
             if d_ < 1.0: continue
-            for g_, r_ in _LDN.VERBESSERT.get(k_, []):
+            _wege = _LDN.VERBESSERT.get(k_, [])
+            if k_ == "defizit": _wege = sorted(_wege, key=lambda x: GZ.stimmrichtung(_V.HAUPT[koal_[0]], x[0], x[1], s.erledigt) == -x[1])   # 324 zuerst, was der Ministerpräsident nicht ablehnt
+            for g_, r_ in _wege:
                 if g_ not in GZ.A.G or (s.laufend and s.laufend[1] == g_) or not GZ.bedingung_ok(s, g_, r_): continue
                 # v338 (Befund 93) auch im Notfall dasselbe Gesetz unter Druck höchstens einmal im Jahr, ein Budget nur bei Defizit unter 3 %
                 if g_ in getattr(s, "druck_zuletzt", {}) and s.datum < s.druck_zuletzt[g_]: continue
