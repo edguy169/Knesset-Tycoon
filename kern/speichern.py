@@ -101,6 +101,8 @@ def _schalter(d=None):
     """Messschalter, mit denen anders gerechnet wird. bchance_c sagt nur, ob C oder Python rechnet, das Ergebnis ist dasselbe. Der Browser kann
     kein C, seine Spielstände müssen trotzdem unter Windows gehen und umgekehrt."""
     d = {k: v for k, v in sorted((os.environ if d is None else d).items()) if k.startswith("KT_") and not k.startswith("KT_DBG")}
+    if "KT_AN" in d:   # rabbiner_liste gehörte bis 1.1.4 zum Standard und wurde für 1.2 entfernt, ältere Spielstände laden trotzdem
+        d["KT_AN"] = ",".join(x for x in d["KT_AN"].split(",") if x != "rabbiner_liste")
     if "KT_AUS" in d:
         d["KT_AUS"] = ",".join(x for x in str(d["KT_AUS"]).split(",") if x and x != "bchance_c")
         if not d["KT_AUS"]: del d["KT_AUS"]
