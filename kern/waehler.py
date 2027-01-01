@@ -1502,6 +1502,7 @@ def ausgangswert_zeit(wochen=1.0):
         fn = 0.5 ** (wochen / 52.0 / NEU_HALB)
         for k in list(NEU_REST):
             if k not in PARTEI_ASC: NEU_REST.pop(k); continue
+            if k in AUS_PARTEIEN: NEU_REST[k] *= fn; continue   # eine ruhende Partei steht fest auf ihrem Wert, sonst weicht ein geladener Spielstand ab
             if k in REST_WAHL: PARTEI_ASC[k] += NEU_REST[k] * (fn - 1.0)   # Frage DJ, der Rest dahinter bleibt
             elif fn != f: PARTEI_ASC[k] += NEU_REST[k] * (fn - f)
             NEU_REST[k] *= fn

@@ -107,6 +107,7 @@ def bilden(seed, s=None):
     from . import spieler as SP
     if SP.MENSCHEN and s is not None:
         from .aktionen import bildung as _BI; _V.MENSCH[0] = _BI.Mensch(s)
+    _V.memo_an()   # 287
     try:
         # v338 (Abweichung 13, Doc Sondierung) hat kein Kandidat eine Option mit Mehrheit, stehen die Minderheitsoptionen gleich in der
         # Sondierung, Empfehlungen und Versuche laufen dann über sie (formation_tol mit Toleranz), statt erst nach einem ganzen Lauf
@@ -139,7 +140,7 @@ def bilden(seed, s=None):
         rt["combo"] = P; rt["tolerierer"] = T; rt.setdefault("marks", {})
         rt["versuch"] = (rt.get("versuch") or 0) + (r.get("versuch") or 0)   # v338 (Abweichung 13) Versuche des ersten Laufs zählen mit
         return rt
-    finally: _V.MENSCH[0] = None; sys.argv = alt; _V.LETZTER[0] = False; _V._BWC[0] = None   # v338 (Lücke 171)
+    finally: _V.memo_an(False); _V.MENSCH[0] = None; sys.argv = alt; _V.LETZTER[0] = False; _V._BWC[0] = None   # v338 (Lücke 171)
 import os as _os
 AUS_REG = set((_os.environ.get("KT_AUS") or "").split(","))
 

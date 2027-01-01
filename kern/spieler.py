@@ -29,8 +29,10 @@ def ist(partei): return partei in MENSCHEN
 def nummer(partei): return MENSCHEN.get(partei)
 def alle(): return list(MENSCHEN)
 
+_VT = [None]
 def _V():
-    from .regierung import _V as V; return V
+    if _VT[0] is None: from .regierung import _V as V; _VT[0] = V   # einmal geholt, die Funktion läuft sehr oft
+    return _VT[0]
 def mitglieder(f):
     V = _V(); return V.MITGLIEDER.get(f) or [V.HAUPT.get(f)]
 def in_fraktion(f):

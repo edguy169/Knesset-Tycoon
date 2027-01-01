@@ -809,6 +809,19 @@ def _austritt_frei(s):
     return getattr(s, "austritt_legislatur", None) == _wahl0(s)
 from . import neuwahlschuld as NS
 GESETZ_KERN, GESETZ_NEBEN = (float(x) for x in (os.environ.get("KT_GESETZ_BRINGT") or "5,2.5").split(","))   # (S) 256 Punkte Laune für die einbringende Partei, Thema ist dem Milieu sehr wichtig oder weniger wichtig. 1. Januar 2027 von 8 und 4 gesenkt, mit gefüllter Kasse (320) und Achsengewicht (321) wurde der Likud sonst 38 bis 40
+# 332 (Pascal, 1. Januar 2027: „Anreiz für Neuwahl, wenn man was zu gewinnen hat, und außerdem wenn deine Wähler sauer sind“) Die Wähler der Partner lagen
+# über Jahre bei 25 bis 45 von 100, die Partner selbst bei 75 bis 90, weil nur ein plötzlicher Sprung der Empörung zählte. Jetzt zieht dauernder
+# Frust der eigenen Wähler die Zufriedenheit mit der Koalition herunter (BASIS_ZUG je Punkt unter 50) und zählt als Anreiz zu gehen (BASIS_DRUCK)
+BASIS_ZUG, BASIS_DRUCK = (float(x) for x in (os.environ.get("KT_BASIS_DRUCK") or "2.5,4").split(","))   # (S)
+SCHONZEIT = 2.0   # (S) Jahre nach der Wahl, bis der Frust voll zählt. Ohne sie platzte 2016 in jedem zweiten Lauf die Regierung
+def basis_laune(f):
+    """Wie zufrieden die eigenen Milieus mit ihrer Partei sind, 0 bis 100, das Hauptmilieu zählt doppelt."""
+    from . import wahlneu as _WN
+    w = z = 0.0
+    for p in _V.MITGLIEDER.get(f) or [_V.HAUPT.get(f)]:
+        for i, m in enumerate(GZ.A.ZIEL.get(p) or []):
+            g = 2.0 if i == 0 else 1.0; w += g; z += g * _WN.zufriedenheit(p, m)
+    return z / w if w else 50.0
 def neuwahlanreiz(s, warten=False):
     """Neuwahlanreiz je Fraktion nach dem Doc (v337, 67). Gewinn sind die Sitze nach der letzten Umfrage minus die jetzigen
     je Sitz 5 mal Stimmengewicht, dazu die erwarteten Ämter danach, also Sitzanteil an 61 mal 20 mal Chance zu regieren,
@@ -824,6 +837,7 @@ def neuwahlanreiz(s, warten=False):
     sz = sitze_f(s); koal = s.regierung["koalition"]; kopf = koal[0]; halter = s.regierung.get("ressorts") or {}
     t = s.termine.get("knesset"); rest = max(0.0, (t - s.datum).days / (4 * 365)) if t else 0.0
     lager_poll = sum(n for f, n in poll.items() if f == kopf or _V.LAGER.get((f, kopf)))
+    seit_wahl = (s.datum - datetime.date.fromisoformat(_wahl0(s)[:10])).days / 365 if _wahl0(s) else 2.0
     mehrheit = sum(sz.get(x, 0) for x in koal + tuple(s.regierung.get("tolerierer") or ()))   # die Mehrheit, auf die sich die Regierung stützt
     fest = sum(sz.get(x, 0) for x in koal if x == kopf or x not in getattr(s, "zufrieden", {}) or stufe(s.zufrieden[x], _V.CH[x]["typ"]) < 3)
     out = {}
@@ -907,6 +921,7 @@ def neuwahlanreiz(s, warten=False):
             if f == kopf: verlust += 50 * (3 if _V.CH[f]["typ"] == "Egoist" else tg[1])
             rot_ = getattr(s, "rotation", None)
             if rot_ and rot_.get("zweiter") == f and f != kopf: verlust += 4 * 5 * tg[1]   # v338 (Lücke 202) Posten des Wechsel-Ministerpräsidenten
+            if f != kopf and BASIS_DRUCK: gewinn += BASIS_DRUCK * min(1.0, seit_wahl / SCHONZEIT) * max(0.0, 50.0 - basis_laune(f)) * tg[2]   # 332, nach einer Wahl haben die Wähler erst Geduld
             if mehrheit < 61: verlust = 0.0
             elif f == kopf and fest < 61 and not _A_NEU: verlust *= 0.5   # Punkt A, für den Kopf nicht mehr
         # v338 (Befund 119, Entscheidung vom 4. Dezember 2026) der Ministerpräsident will Neuwahlen nur, wenn er keine Mehrheit mehr hat.
@@ -1595,7 +1610,8 @@ def woche(s, neuwahl):
     if True:   # v338 (Lücke 124) je Woche ein Viertel, also 0,5
         st0 = getattr(s, "zufrieden_start", {})
         for q in s.zufrieden:
-            z0 = st0.get(q, 60.0); d = z0 - s.zufrieden[q]
+            z0 = st0.get(q, 60.0); z0 = max(0.0, z0 - BASIS_ZUG * max(0.0, 50.0 - basis_laune(q))) if BASIS_ZUG else z0   # 332
+            d = z0 - s.zufrieden[q]
             s.zufrieden[q] += max(-0.5, min(0.5, d))
     emp = getattr(s, "empoerung", {}); alt = getattr(s, "_emp_alt", None) or dict(emp)
     for m, v in emp.items():

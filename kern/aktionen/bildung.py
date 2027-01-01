@@ -107,6 +107,9 @@ class Mensch:
                 m[k] = (ja, m[k][1])
     def _uebrige(self, f, k, c):
         """In einer gemeinsamen Fraktion rechnen die übrigen Mitglieder für sich."""
+        if V.MEMO[0] is None: return self._uebrige_roh(f, k, c)
+        return V._gemerkt(5, (f, k, c, tuple(V.SITZE.values()), V.SOND[0], V.LETZTER[0], V.NEIN_PREIS[0], tuple(V.KANDIDAT)), lambda: self._uebrige_roh(f, k, c))   # 287
+    def _uebrige_roh(self, f, k, c):
         P, T = V.teile(c); h = V.standardangebot(c[0], P, mit_gesetz=False)["halter"]
         for p in SP.mitglieder(f):
             if SP.ist(p) or p not in V.D["CHEFS"]: continue

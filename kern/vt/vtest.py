@@ -394,6 +394,9 @@ def _aerger_vec(zq, pq, hp, _ig, abst_, relfp_):
         _AQ[key_] = vec
     return vec
 def aerger_sitze(f, andere):
+    if MEMO[0] is None: return _aerger_sitze(f, andere)
+    return _gemerkt(1, (f, HAUPT[f], tuple(andere), tuple(SITZE.values())), lambda: _aerger_sitze(f, andere))
+def _aerger_sitze(f, andere):
     """Identität (Verhältnis der Milieus) und Sache (Partner außerhalb der Spanne auf Kern- und Nebenachsen des Milieus)."""
     zs = WZ[FRAKTIONEN[f][2]]; s = 0.0
     # 387 (Vorschlag zu Frage FDC, Folgeauftrag zu v55, Punkt 2, Schalter KT_AN=aerger_ziel, Wert S KT_AERGER_FREMD 0,5). Der Ärger der
@@ -445,6 +448,9 @@ TOLR = {"Loyalist": 1, "Überzeugter": 1, "Strippenzieher": 1, "Volkstribun": 0,
 UEBF = {"Loyalist": .5, "Karrierist": 1.5, "Egoist": 1.5, "Überzeugter": .5, "Volkstribun": 1, "Strippenzieher": 1}
 ANTF = {"pragmatisch": .5, "prinzipientreu": 1, "kompromisslos": 2}
 def _leute(p):
+    if MEMO[0] is None: return _leute_roh(p)
+    return _gemerkt(2, p, lambda: _leute_roh(p))
+def _leute_roh(p):
     """Eigene Leute einer Partei ohne Chef, nach Rang (3 mal Bekanntheit plus 2 mal Beliebtheit)."""
     # v338 (Abweichung 177) aus den Politikern des laufenden Spiels, ohne Spiel aus den Startdaten 2015
     _PE = sys.modules.get("kern.personen"); _sp = _PE._SPIEL[0] if _PE else None
@@ -594,7 +600,37 @@ def ohne_gb(kopf, combo, halter):
     """105 (Pascal, 31. Dezember 2026) Wer in der Verhandlung einen Minister ohne Geschäftsbereich bekommen hat. Steht unter _og, nur ohne eigenes Ministerium."""
     return [q for q in (halter.get("_og") or ()) if q != kopf and q in combo and q not in halter.values()]
 # 243 ab der zweiten Neuwahl in zwei Jahren kostet ein Nein in der Regierungsbildung Wähler, gesetzt von kern/spiel.py
+# 287 (1. Januar 2027) Laufzeit. Während einer Regierungsbildung rechnet der Kern dieselbe Summe und denselben Ärger der Wähler im Schnitt vier- bis
+# zwölfmal. Solange regierung.bilden läuft, merkt er sich die Ergebnisse, alles was sich dabei ändern kann, steht im Schlüssel oder leert den
+# Merker (memo_leeren). Das Ergebnis ist gleich, KT_MEMO_PRUEF=1 rechnet jeden Treffer nach und bricht bei einer Abweichung ab
+MEMO = [None]
+MEMO_AUS = "memo" in (_os.environ.get("KT_AUS") or "").split(","); MEMO_PRUEF = bool(_os.environ.get("KT_MEMO_PRUEF"))
+_MEMO_TEIL = {}   # je Fraktion, die gerade mit den Daten eines Mitglieds rechnet (als_mitglied), ein eigener Merker
+def memo_an(an=True): _MEMO_TEIL.clear(); MEMO[0] = ((), {}, {}, {}, {}, {}) if an and not MEMO_AUS else None
+def memo_leeren():
+    if MEMO[0] is not None: memo_an()
+def memo_mitglied(f, p):
+    """Wechselt in den Merker für f als p und gibt den alten zurück."""
+    alt = MEMO[0]
+    if alt is not None:
+        k = alt[0] + ((f, p),); MEMO[0] = _MEMO_TEIL.get(k) or _MEMO_TEIL.setdefault(k, (k, {}, {}, {}, {}, {}))
+    return alt
+def _gemerkt(nr, key, rechne):
+    d = MEMO[0][nr]; x = d.get(key, d)
+    if x is d: x = d[key] = rechne()
+    elif MEMO_PRUEF:
+        y = rechne(); assert y == x, ("Merker weicht ab", nr, key, x, y)
+    return x
 def summe(f, kopf, combo, halter, gesetz, tol=(), tolq=()):
+    if MEMO[0] is None or TEILE[0] is not None: return _summe(f, kopf, combo, halter, gesetz, tol, tolq)
+    try:
+        key = (f, kopf, tuple(combo), tuple(halter.items()), tuple(gesetz) if gesetz else None, tuple(tol), tuple(tolq), SOND[0], LETZTER[0], NEIN_PREIS[0], tuple(SITZE.values()), tuple(KANDIDAT), tuple(sorted(ROTATION)),
+               None if HALTER_OHNE[0] is None else (tuple(HALTER_OHNE[0].items()), tuple(HALTER_OHNE[1])))
+        hash(key)
+    except TypeError: return _summe(f, kopf, combo, halter, gesetz, tol, tolq)
+    set_reich(combo)
+    return _gemerkt(3, key, lambda: _summe(f, kopf, combo, halter, gesetz, tol, tolq))
+def _summe(f, kopf, combo, halter, gesetz, tol=(), tolq=()):
     set_reich(combo)
     """Summe für Partner f (oder den Verhandler, wenn f == kopf)."""
     p = HAUPT[f]; typ = CH[f]["typ"]
@@ -827,6 +863,11 @@ def kg_teil(gesetz, alle):
     if not PAKET12: return 1.0
     n = 1 + sum(1 for x in alle[1:] if x in F and will_kg(x, gesetz)); return 1.0 if n == 1 else 0.6 if n == 2 else 0.4
 def standardangebot(kopf, combo, mit_gesetz=True):
+    if MEMO[0] is None: return _standardangebot(kopf, combo, mit_gesetz)
+    set_reich(combo); t_ = TAUSCH.get((kopf, combo if isinstance(combo, tuple) else tuple(combo)))
+    x = _gemerkt(4, (kopf, tuple(combo), mit_gesetz, tuple(t_.items()) if t_ else None, SOND[0], LETZTER[0], NEIN_PREIS[0], tuple(SITZE.values()), tuple(KANDIDAT)), lambda: _standardangebot(kopf, combo, mit_gesetz))
+    return {k_: dict(v_) if isinstance(v_, dict) else list(v_) if isinstance(v_, list) else v_ for k_, v_ in x.items()}   # eine Kopie, der Verhandler ändert sein Angebot
+def _standardangebot(kopf, combo, mit_gesetz=True):
     set_reich(combo)
     partner = [f for f in combo if f != kopf]
     ges = sum(SITZE[x] for x in combo)
@@ -951,10 +992,12 @@ def als_mitglied(f, p):
     RANG[f] = sorted(RESSORTS, key=lambda r: -WR[f][1][r]); BEDS[f] = []  # Bedingung setzt die größte Partei, kleinere Mitglieder nur Wünsche
     for g in [x for x in F if SITZE.get(x, 0) or x == f]:   # v337 nur Fraktionen mit Sitzen
         BW[(f, g)] = bw(f, g); BW[(g, f)] = bw(g, f)
+    m_alt = memo_mitglied(f, p)
     try: yield
     finally:
         HAUPT[f], CH[f], RANG[f], WR[f], BEDS[f], b = alt
         BW.update(b); PRIO_MITGL.pop(f, None)
+        if m_alt is not None and MEMO[0] is not None: MEMO[0] = m_alt
 
 # 453 (Entscheidung von Pascal vom 26. Dezember 2026). Sagt ein Partner in der Sondierung nur wegen der Ressorts nein, tauscht der Verhandler. Der
 # Partner bekommt sein wichtigstes Ressort, der bisherige Inhaber dafür das, was ihm vom Partner am wichtigsten ist. Sagen dann alle ja,
@@ -992,7 +1035,7 @@ def _tausch(kopf, c, ang, nein):
 TAUSCH_NAH = 60   # mehr hebt ein Tausch nie, spart nur Rechenzeit
 def sondierung():
     """Markierungen ohne verdeckten Wert und ohne Koalitionsgesetz."""
-    SOND[0] = True
+    SOND[0] = True; memo_leeren()
     marks = {}; TAUSCH.clear()
     for kopf in KANDIDAT:
         for c in kombis(kopf):
@@ -1388,6 +1431,7 @@ def _kappe(kopf, n, versuche):
     return war[kopf] >= n
 def formation(seed, log=False):
     global _MARKS
+    memo_leeren()
     rnd = random.Random(seed); POKER_FORMATION.clear()
     if _MARKS is None: _MARKS = sondierung()
     marks = _MARKS
@@ -1654,6 +1698,7 @@ KANDIDAT_JUNIOR = "kandidat_junior" in (_os.environ.get("KT_AN") or "").split(",
 TOL_FRISCH = "tol_frisch" not in (_os.environ.get("KT_AUS") or "").split(",")   # 306 b
 def formation_tol(seed, log=False):
     global _MARKS
+    memo_leeren()
     rnd = random.Random(seed); POKER_FORMATION.clear()
     if _MARKS is None: _MARKS = sondierung()
     marks = dict(_MARKS)
