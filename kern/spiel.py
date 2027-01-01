@@ -1,4 +1,5 @@
 """Spielschleife (Konzept v322). Das Spiel läuft in Wochen, Wahlen sind der letzte Schritt der Woche."""
+import math
 import datetime, os
 AN = set(filter(None, os.environ.get("KT_AN", "").split(",")))   # Vergleichsschalter, z. B. KT_AN=wahltag_wurf (alte Würfe am Wahltag)
 AUS = set(filter(None, os.environ.get("KT_AUS", "").split(",")))   # Testschalter, z. B. KT_AUS=personen,wahlkampf
@@ -76,6 +77,17 @@ def _lager_neu(s):
     V.lager_neu()   # 207, Lager politisch (vorher Verhältnis der Wählerschaften mindestens 0)
 
 INSTITUTE = 3
+# 340 (Pascal, 1. Januar 2027, kein Institut setzt eine Partei von einer Woche auf die andere 8 Sitze niedriger). Der Bonus für das Amt
+# fiel am Tag nach der Wahl von voll auf null, der Likud verlor in der ersten Umfrage nach jeder Wahl im Schnitt 7 Sitze. Wer gerade
+# so gewählt hat, antwortet zuerst noch genauso, der Bonus klingt mit Halbwertszeit ab (S, Wochen). Der gemeinsame Fehler der
+# Institute wächst nach der Wahl wieder an (S, Wochen), sie haben gerade ein echtes Ergebnis. Und jedes Institut behält seine eigene
+# Abweichung von Umfrage zu Umfrage zum größten Teil (S), die Größe des Messfehlers bleibt dieselbe. Messschalter KT_AUS=umfrage_ruhig
+UM_RUHIG = "umfrage_ruhig" not in AUS
+AMT_NACH_HW = float(os.environ.get("KT_AMT_NACH_HW") or 26); UM_FEHLER_WACHS = 26.0; UM_TREUE = float(os.environ.get("KT_UM_TREUE") or 0.8)
+def _seit_wahl(s):
+    """Wochen seit der letzten Knessetwahl im Spiel, None vor der ersten."""
+    lw = getattr(s, "letzte_wahl", None) if getattr(s, "wahlen_gezaehlt", 0) else None
+    return None if lw is None else max(0.0, (s.datum - lw).days / 7.0)
 
 AMT_BETA_NACH = float(os.environ["KT_AMT_BETA_NACH"]) if os.environ.get("KT_AMT_BETA_NACH") else None   # 374
 AMT_START_FEST = "amt_start_fest" in (os.environ.get("KT_AN") or "").split(",")   # 373
@@ -95,6 +107,8 @@ def umfrage(s, befragte=500):
         gf = getattr(s, "umfrage_fehler", None)
         if gf is None:
             gf = s.umfrage_fehler = {"sich": s.zufall.gauss(0, WT_SICH), "bet": {m: max(0.5, 1 + s.zufall.gauss(0, WT_BET)) for m in waehler.MIL}}
+        if UM_RUHIG and _seit_wahl(s) is not None:
+            _an = min(1.0, _seit_wahl(s) / UM_FEHLER_WACHS); gf = {"sich": gf["sich"] * _an, "bet": {m: 1 + (x - 1) * _an for m, x in gf["bet"].items()}}
         sp_alt = {m: list(waehler.M.D["spannen"][m]["S"]) for m in waehler.M.D["spannen"]}
         bt_alt = {m: dict(d) for m, d in waehler.M.D["beteiligung"].items()}
         try:
@@ -130,9 +144,16 @@ def umfrage(s, befragte=500):
     # 5. Dezember 2026). Die Wähler richten sich nach dem Schnitt der letzten 3 Termine, also aus 9 Umfragen. Ein einzelner
     # Messfehler wurde sonst über Hürde und Bonus für das Amt zu echter Bewegung. Angezeigt und für alles andere gilt das erste Institut
     inst = []
+    eigen = getattr(s, "umfrage_eigen", None) or [{} for _ in range(INSTITUTE)]   # Abweichung je Institut und Liste in Standardfehlern
     for _i in range(INSTITUTE):
-        r_ = {L: max(0.0, a + s.zufall.gauss(0, _u.fehler_land(a, befragte)) * (0.0 if "umfrage_messfehler" in AUS else 1.0)) for L, a in anteile.items()}   # Schalter nur zur Messung
+        if UM_RUHIG:
+            z_ = {}
+            for L in anteile:
+                g_ = s.zufall.gauss(0, 1); a_ = eigen[_i].get(L); z_[L] = g_ if a_ is None else UM_TREUE * a_ + math.sqrt(1 - UM_TREUE ** 2) * g_
+            eigen[_i] = z_
+        r_ = {L: max(0.0, a + z_[L] * _u.fehler_land(a, befragte)) for L, a in anteile.items()} if UM_RUHIG and "umfrage_messfehler" not in AUS else {L: max(0.0, a + s.zufall.gauss(0, _u.fehler_land(a, befragte)) * (0.0 if "umfrage_messfehler" in AUS else 1.0)) for L, a in anteile.items()}   # Schalter nur zur Messung
         t = sum(r_.values()); inst.append({L: a / t for L, a in r_.items()})
+    if UM_RUHIG: s.umfrage_eigen = eigen
     roh = inst[0]
     sitze = wahl.knessetwahl(roh, waehler.ANDERE_ANTEIL, waehler.ABKOMMEN)
     s.umfragen.append((s.datum.isoformat(), sitze)); s.umfrage_anteile = roh
@@ -324,7 +345,9 @@ def _nach_wahl(s, anteile):
         try: waehler.anteile_land()
         except Exception: waehler.M.R = _R_b
         finally: waehler.AMT_AKTIV[0] = _akt_b
+    _vor_b = {(m, p): [list(x) for x in waehler.fl_werte(m, p)] for m, p in waehler.PAARE} if "bindung_verteilt" not in AUS else None
     waehler.bindung_nach_wahl(_ls, ohne_sitz={p for L, ps in _ls.items() for p in ps if not (s.sitze_parteien or {}).get(p)} if "bindung_huerde" not in AUS else ())
+    if _vor_b is not None: waehler.bindung_verteilen(s, _vor_b)   # 342
     waehler.M.R = _R_b
     # Mit dem Schalter asc_zeit (aus) gilt wieder die alte Regel, Halbierung je Wahl. Sonst klingt der Ausgangswert in woche mit der Zeit ab
     if getattr(s, "wahlen_gezaehlt", 0) >= 1 and "asc_halb" not in AUS and "asc_zeit" in AUS: waehler.ausgangswert_halbieren()   # Testschalter asc_halb
@@ -707,6 +730,9 @@ def _w_anfang(s):
     waehler.AMT_AKTIV[0] = 1.0 if getattr(s, "wk", None) else waehler.AMT_ZWISCHEN   # v338 (Befund 117) Bonus für das Amt nur im Wahlkampf
     if getattr(s, "wk", None) and "bonus_rampe" not in AUS and getattr(s, "wahlen_gezaehlt", 0) >= 1:   # 468 er steigt über die 14 Wochen vom Wert zwischen den Wahlen bis zum vollen am Wahltag, der Wahlkampf 2015 bleibt voll wie bei der Eichung
         waehler.AMT_AKTIV[0] = 1.0 - (1.0 - waehler.AMT_ZWISCHEN) * min(14, max(0, (s.wk["wahltag"] - s.datum).days // 7)) / 14
+    if "bindung_verteilt" not in AUS: waehler.bindung_schritt(s)   # 342
+    if UM_RUHIG and waehler.AMT_AKTIV[0] is not True and _seit_wahl(s) is not None:   # 340
+        waehler.AMT_AKTIV[0] = max(waehler.AMT_AKTIV[0], 0.5 ** (_seit_wahl(s) / AMT_NACH_HW))
     if (s.datum.toordinal() % 28 < 7 or getattr(s, "wk", None)): umfrage(s)   # v338 (Lücke 239) auch vor der Wahl 2015
     if True:   # v338 (Lücke 124) wöchentlich statt alle 4 Wochen
         land.haltung_wirkung(s)   # v338 Haltung aus Wirkung und Eigennutz

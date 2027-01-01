@@ -27,6 +27,9 @@ WERT = dict(
     # gut, ein Schwenk um 20 Punkte bei Nation und Sicherheit bewegte 7 % der Wähler einer Partei, ein um 15 Punkte beliebterer Chef 10 %. Mit 2
     # sind es 15 % gegen 8 bis 10 %, und die Wahl 2015 passt ohne Ausgangswerte fast gleich gut (Kulanu und Likud besser)
     naehe=2.0,
+    # 337 (Messung, noch nicht im Standard) Sockel nach der Bekanntheit des bekanntesten Politikers der Partei, von sockel_unten bis bekannt. 0 aus,
+    # dann bekommt jede Partei denselben Sockel (basis)
+    bekannt=0.0, sockel_unten=2.0,
     radikal=3.0,                               # 330 wie viel ein Rand gewinnt, wenn sein Milieu um 15 Punkte in seine Richtung rückt
     loesen=0.02,                               # Bindung, die ein ganz unzufriedenes Milieu je Monat verliert
     person_laune=60.0,                         # Personenpartei, Zufriedenheit zählt über den Chef, Punkte Beliebtheit je Einheit
@@ -289,7 +292,9 @@ def grundgewicht(Q):
         eigen = fest_an; best = eigen.max(-1, keepdims=True); zweit = np.sort(eigen, -1)[:, -2][:, None]
         andere = np.where(eigen >= best, zweit, best)
         kopf = kopf * (1.0 - WERT["fremde_koepfe"] * np.clip(andere - eigen, 0.0, 1.0))
-    w = WERT["basis"] + bind * chefwert[:, None, :] + kopf[:, None, :]
+    sockel = WERT["basis"]
+    if WERT["bekannt"]: sockel = (WERT["sockel_unten"] + (WERT["bekannt"] - WERT["sockel_unten"]) * np.array([max((x[1] for x in _leute(p)), default=0.0) / 100.0 for p in PA]))[None, None, :]
+    w = sockel + bind * chefwert[:, None, :] + kopf[:, None, :]
     lz = np.where(person[None, :], 0.0, zf)
     ki = W.M._ki(); hoch = WERT["laune"] * (lz + fest)
     tl = W.TEILUNG_F[0] if Q.get("teilung_f") is not None else None   # ähnliche Parteien teilen sich die ungebundenen Wähler, unbekannte zählen nur zum Teil

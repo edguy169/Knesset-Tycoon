@@ -1372,6 +1372,29 @@ def chefs_setzen(s, start=False):
         _mm.KAND_POS[p] = dict(ch["pos"])   # v338 (Befund 116b) Position des Chefs für „einer von uns“ nach Lage in den Spannen
         if start or p not in CHEF_BEIM_START: CHEF_BEIM_START[p] = CHEF_AKTUELL[p]
 
+# 342 (Pascal, 1. Januar 2027, Kulanu sprang in der ersten Umfrage nach der Wahl 2015 in jeder Partie von 10 auf rund 15 Sitze). Was eine
+# Wahl an der Bindung ändert, kam am Wahltag auf einen Schlag. Es verteilt sich jetzt über BIND_WOCHEN Wochen (S). Messschalter KT_AUS=bindung_verteilt
+BIND_WOCHEN = int(os.environ.get("KT_BIND_WOCHEN") or 52)
+def bindung_verteilen(s, vorher):
+    """Nimmt die Änderung der letzten Wahl zurück und merkt sie vor. vorher ist (Milieu, Partei) -> Werte je Anteil und Flügel vor der Wahl."""
+    offen = {}
+    for m, p in list(PAARE):
+        neu = np.array(fl_werte(m, p), float); alt = np.array(vorher[(m, p)], float) if (m, p) in vorher else np.zeros_like(neu)
+        if alt.shape != neu.shape: continue
+        d = neu - alt
+        if np.abs(d).max() < 1e-4: continue
+        offen[m + "|" + p] = (d / BIND_WOCHEN).tolist(); fl_setzen(m, p, alt)
+    s.bindung_offen = {"wochen": BIND_WOCHEN, "schritt": offen}
+def bindung_schritt(s):
+    o = getattr(s, "bindung_offen", None)
+    if not o or o["wochen"] <= 0: return
+    o["wochen"] -= 1
+    for k, d in o["schritt"].items():
+        m, p = k.split("|", 1)
+        if p not in PARTEIEN or p in AUS_PARTEIEN or (m, p) not in PAARE: continue
+        w = np.array(fl_werte(m, p), float); d = np.array(d, float)
+        if w.shape == d.shape: fl_setzen(m, p, np.clip(w + d, 0.0, 1.0))
+
 def bindung_nach_wahl(listen, ohne_sitz=()):
     """v337 (Lücke 1) Nach jeder Wahl rückt jede Bindung ein Viertel des Abstands auf ihr Ziel zu. Die stärkste Partei der
     Gruppe bekommt die Obergrenze, eine Partei mit halb so vielen Stimmen die Hälfte. Wer eine gemeinsame Liste wählt, zählt bei
