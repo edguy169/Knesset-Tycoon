@@ -58,9 +58,7 @@ def diskriminierung_gesetz(s, g, dafuer_parteien):
     s.melde(f"Diskriminierung durch {g} ({opt}), getroffen {', '.join(ziel)}")
 
 import os as _osv
-# 308 (Eichrunde 1.2, Ziel 1) Ärger der Gegner bei Unruhen (5 und 7,5 für die Diskriminierung) auf die Hälfte (S). Zusammen 12,5 Punkte gegen die
-# Regierung war fast so viel wie ein gebrochenes Versprechen, und es traf die Regierung, die hart durchgriff. Nach dem Mai 2021 verlor der
-# Likud in den Umfragen nichts
+# 308 nur Messschalter (Eichrunde 1.2), 0,5 machte für den Likud keinen messbaren Unterschied
 UNRUHE_GEGNER = float(_osv.environ.get("KT_UNRUHE_GEGNER", "1"))
 def diskriminierung_ereignis(s, m, f=1.0):
     """Polizeigewalt, Abriss, Unruhen. Empörung +15, Ärger 7,5 gegen die Regierung."""
