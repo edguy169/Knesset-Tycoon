@@ -1,7 +1,7 @@
 /* Browserfassung. Ersetzt die Brücke zum Windows Fenster durch den Worker und zeigt, wie weit das Laden ist. */
 'use strict';
 (() => {
-  const de = (navigator.language || 'en').toLowerCase().startsWith('de'), w = new Worker('kt_worker.js', {type: 'module'}), offen = new Map(); let n = 0, da;
+  const de = (() => { try { return localStorage.getItem('ktsprache') === 'de'; } catch { return false; } })(), w = new Worker('kt_worker.js', {type: 'module'}), offen = new Map(); let n = 0, da;
   const bereit = new Promise(ja => { da = ja; });
   const T = {laden: de ? 'Das Spiel wird geladen' : 'Loading the game', starten: de ? 'Israel im Januar 2015 wird vorbereitet' : 'Preparing Israel in January 2015', fehler: de ? 'Das Spiel konnte nicht starten' : 'The game could not start'};
   const b = document.createElement('div'); b.id = 'ktladen'; b.style.cssText = 'position:fixed;inset:0;z-index:9999;background:#0038B8;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;font:18px Heebo,sans-serif;text-align:center;padding:24px';
@@ -25,5 +25,5 @@
     if (d.fehler) { console.error(d.fehler); const s = document.getElementById('ktschritt'); if (s) s.textContent = T.fehler + '. ' + d.fehler.split('\n').filter(Boolean).pop(); return; }
     const [ja, nein] = offen.get(d.nr); offen.delete(d.nr); if ('e' in d) nein(new Error(d.e)); else ja(JSON.parse(d.x)); };
   w.onerror = e => { console.error(e); const s = document.getElementById('ktschritt'); if (s) s.textContent = T.fehler; };
-  window.KTBROWSER = async (fn, ...args) => { await bereit; return new Promise((ja, nein) => { offen.set(++n, [ja, nein]); w.postMessage({nr: n, fn, args}); }); };
+  window.KTBROWSER = async (fn, ...args) => { await bereit; if (fn === 'sprache_setzen') try { localStorage.setItem('ktsprache', args[0]); } catch { } return new Promise((ja, nein) => { offen.set(++n, [ja, nein]); w.postMessage({nr: n, fn, args}); }); };
 })();

@@ -16,6 +16,8 @@ const bereit = (async () => {
   bruecke = py.runPython(`
 import os, sys, json, traceback, warnings
 warnings.filterwarnings("ignore"); sys.path.insert(0, "/spiel"); os.chdir("/spiel"); os.environ["KNESSET_ORDNER"] = "/daten"; os.environ["KT_AUS"] = "bchance_c"
+from oberflaeche import bruecke as _br
+_br.sprache_vorgabe = lambda: "en"   # im Browser startet jeder auf Englisch, wer umstellt, behält seine Wahl
 from oberflaeche.bruecke import Bruecke
 _b = Bruecke()
 from kern import api   # rechnet die Starteichung, solange der Ladebildschirm steht
