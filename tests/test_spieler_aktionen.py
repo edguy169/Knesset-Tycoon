@@ -152,7 +152,7 @@ def test_vorsitz_an_kandidaten():
 
 def test_startliste():
     """454 Eine gegründete Partei darf sich vor der ersten Woche einer Liste anschließen, aber nur, wenn dort alle wollen."""
-    g = {"name": "Neue Mitte", "typ": "Programm", "position": {"S": 10, "N": 20, "R": -50, "W": 20, "F": -20}, "ziele": ["Säkulares Zentrum"], "chef": {"name": "Dana Test", "milieu": "Säkulares Zentrum", "anteil": "pragmatisch", "typ": "Karrierist", "heimat": "Haifa", "alter": 46, "bekanntheit": 45}}
+    g = {"name": "Neue Mitte", "typ": "Programm", "position": {"S": 30, "N": 40, "R": 0, "W": 10, "F": -5}, "ziele": ["Säkulares Zentrum"], "chef": {"name": "Dana Test", "milieu": "Säkulares Zentrum", "anteil": "pragmatisch", "typ": "Karrierist", "heimat": "Haifa", "alter": 46, "bekanntheit": 45}}
     _S.clear(); p = api.Partie.neu(3, [{"gruendung": g}]); f = p.fragen()[0]; assert f["art"] == "startliste"; mo = f["daten"]["moeglich"]
     zu, zf = next((x, fo) for x in mo for fo, w in x["will"].items() if not w); auf, form = next((x, fo) for x in mo for fo, w in x["will"].items() if w)
     assert p.antworten(f["id"], "antreten", ziel="+".join(zu["liste"]), form=zf)["grund"] == "partner_will_nicht" and p.antworten(f["id"], "antreten", ziel="x", form=form)["grund"] == "ziel_unbekannt"
@@ -197,7 +197,7 @@ def test_listenname():
     """456 Wer eine neue Liste bildet, nennt sie selbst. Eine Liste mit Namen behält ihn, vergebene Namen gehen nicht."""
     from kern import anzeige as AZ
     from kern.aktionen import listen as AL
-    g = {"name": "Neue Mitte", "typ": "Programm", "position": {"S": 10, "N": 20, "R": -50, "W": 20, "F": -20}, "ziele": ["Säkulares Zentrum"], "chef": {"name": "Dana Test", "milieu": "Säkulares Zentrum", "anteil": "pragmatisch", "typ": "Karrierist", "heimat": "Haifa", "alter": 46, "bekanntheit": 45}}
+    g = {"name": "Neue Mitte", "typ": "Programm", "position": {"S": 45, "N": 50, "R": -50, "W": 30, "F": 10}, "ziele": ["Säkulares Zentrum"], "chef": {"name": "Dana Test", "milieu": "Säkulares Zentrum", "anteil": "pragmatisch", "typ": "Karrierist", "heimat": "Haifa", "alter": 46, "bekanntheit": 45}}
     def neu(ziel, k=3):
         _S.clear(); p = api.Partie.neu(k, [{"gruendung": g}]); f = p.fragen()[0]; x = next((x for x in f["daten"]["moeglich"] if set(ziel) == set(x["liste"])), {"will": {}}); fo = next((fo for fo, w in x["will"].items() if w), None)   # Kulanu steht seit 261 inhaltlich zu weit weg und wird gar nicht angeboten
         if fo is None: return None, None
