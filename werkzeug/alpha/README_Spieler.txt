@@ -1,4 +1,4 @@
-KNESSET TYCOON ALPHA 1.1.4
+KNESSET TYCOON ALPHA 1.2
 
 HOW TO START
 1. Unzip the whole folder first (right click on the zip, Extract All).
@@ -28,7 +28,7 @@ All parties and politicians in the game are fictional.
 Licenses of the software used are in program\licenses.
 
 
-KNESSET TYCOON ALPHA 1.1.4 (DEUTSCH)
+KNESSET TYCOON ALPHA 1.2 (DEUTSCH)
 
 1. Zuerst den ganzen Ordner entpacken (Rechtsklick auf das Zip, Alle extrahieren).
 2. Doppelklick auf "Knesset Tycoon.exe".

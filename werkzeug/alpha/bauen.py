@@ -1,4 +1,4 @@
-"""Baut Knesset Tycoon Alpha 1.1.4 für Windows. python3.13 werkzeug/alpha/bauen.py QUELLEN ZIEL
+"""Baut Knesset Tycoon Alpha 1.2 für Windows. python3.13 werkzeug/alpha/bauen.py QUELLEN ZIEL
 QUELLEN enthält python-embed.zip, rad/*.whl und esbuild. Schalter werden durch ihren Wert im Standard ersetzt, Kommentare und Testwege fallen weg,
 Programm und Daten liegen übersetzt in program/game.dat."""
 import ast, glob, importlib.util, io, json, marshal, os, re, runpy, shutil, struct, subprocess, sys, zipfile
@@ -77,8 +77,8 @@ for p in pfade("kern", ".py") + pfade("oberflaeche", ".py"):
     if p in OHNE: continue
     q = ERSATZ.get(p); q = open(os.path.join(R, p), encoding="utf-8").read() if q is None else q
     if p == "kern/speichern.py":
-        a = [z for z in q.splitlines() if z.startswith("def _schalter(): return ")]; assert len(a) == 1
-        q = q.replace(a[0], "def _schalter(): return " + repr({k: v for k, v in sorted(WERT.items()) if k != "ROB"}))
+        a = "(os.environ if d is None else d)"; assert q.count(a) == 1   # ohne Umgebung, dieselben Schalter wie im Quellbaum
+        q = q.replace(a, "(" + repr({k: v for k, v in sorted(WERT.items()) if k != "ROB"}) + " if d is None else d)")
     if p == "oberflaeche/server.py": q = q[:q.index('if __name__ == "__main__":')]
     quellen += q; teile[p + "c"] = uebersetze(p, q)
 for n in ("lager", "spielstart"): 
