@@ -88,7 +88,7 @@ Eine neue Partei des Spielers holt 2018 aus dem Stand mit einem Chef der Bekannt
 
 - **Zweikampf.** Die Mitte tritt in gut der Hälfte der Wahlen weiter getrennt an, dann kommt Gantz allein meist auf 14 bis 19 Sitze. Mehr Sog hilft vor allem dem Likud. Nach der Vorgabe aus Nachmeldung 3 habe ich an der Listenregel nichts mehr gedreht.
 - **Sehr stabile Regierungen.** Seit 320 bis 326 ist kaum noch jemand lange unzufrieden. Im Median platzt keine Regierung mehr, und nur in 4 von 24 Läufen regiert je jemand ohne den Likud, vorher in 15. Eine Wechselregierung wie 2021 ist damit selten.
-- **Arabische Beteiligung.** Ohne Dauerärger fehlt die Empörung, die sie mit Otzma in der Regierung heben würde.
+- **Arabische Beteiligung.** Auf dem Stand vor 283 lag sie mit Otzma noch 2 bis 4 Punkte höher als ohne. Meine Vermutung ist, dass ohne Dauerärger die Empörung fehlt. Gemessen habe ich das nicht, dafür reichten die 72 Läufe nicht.
 
 ## Fragen an Pascal
 
