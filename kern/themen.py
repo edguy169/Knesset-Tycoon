@@ -272,6 +272,22 @@ def empoerung_beschluss(s, g, d, vorher=None):
         _q_ = s.__dict__.setdefault("emp_quelle", {}); _k_ = f"{m}|beschluss|{g}"; _q_[_k_] = _q_.get(_k_, 0.0) + min(neu, 100.0 - s.empoerung[m])   # Auswertung
         s.empoerung[m] = min(100.0, s.empoerung[m] + neu); alt[(m, g)] = (neu, s.datum)
 
+def verhasst_dauer(m, p):
+    """0 bis 1, wie sehr die Partei ein Milieu dauernd aufbringt, solange sie regiert. Ab 120 Punkten außerhalb steigend, bei 150 ganz, im Quadrat (S).
+    Für die arabischen Bürger sind Otzma 1, Tkuma 0,44 und das Jüdische Heim 0,11. Bis April 2019 regierten die beiden mit, und die Empörung lag bei 35."""
+    teil_ = verhasst_teil(m, p) if W.M.D["positionen"].get(p) else 0.0
+    return teil_ * min(1.0, max(0.0, (_ausserhalb(m, p) - 120.0) / 30.0)) ** 2 if teil_ else 0.0
+def _ausserhalb(m, p):
+    pos = W.M.D["positionen"][p]; sp = W.M.D["spannen"][m]
+    return max([0.0] + [max(sp[a][0] - pos[a], pos[a] - sp[a][1]) for a, g in W.M.D["gewichte"][m].items() if g >= 20])
+def verhasst_staerke(m, p):
+    """0 bis 30, wie verhasst die Partei dem Milieu in der Regierung ist, nach dem Abstand außerhalb seiner Spanne auf den wichtigen Achsen."""
+    teil_ = verhasst_teil(m, p) if W.M.D["positionen"].get(p) else 0.0
+    return teil_ * 30 * min(1.0, max(0.0, (_ausserhalb(m, p) - VERHASST_AB) / (VERHASST_VOLL - VERHASST_AB))) if teil_ else 0.0
+# 334 (Pascal, 1. Januar 2027, „warum sind die auf eine rechtsextreme Regierung nicht sauer?“) Der Eintritt zählte einmal, danach fiel die Empörung auf 20,
+# obwohl die Partei weiter regierte. Jetzt wächst sie weiter, solange sie regiert (verhasst_dauer), bei voller Stärke auf DAUER_EMP zu (S, arabische Bürger 2026 mit Otzma
+# in der Regierung 70). Gilt für jedes Milieu und jede verhasste Partei
+DAUER_EMP = float(_os.environ.get("KT_DAUER_EMP") or 70.0)
 def empoerung_regierung(s):
     import os
     if "empoerung" in os.environ.get("KT_AUS", ""): return
@@ -288,15 +304,8 @@ def empoerung_regierung(s):
         for f in (s.regierung.get("koalition") or ()):
             for p in _V.MITGLIEDER.get(f, [_V.HAUPT[f]]):
                 if p not in neu_p: continue
-                pos = W.M.D["positionen"].get(p)
-                teil_ = verhasst_teil(m, p) if pos else 0.0
-                if not teil_: continue
-                aus = 0.0
-                for a, g in W.M.D["gewichte"][m].items():
-                    if g < 20: continue
-                    lo, hi = W.M.D["spannen"][m][a][:2]
-                    aus = max(aus, lo - pos[a], pos[a] - hi)
-                best = max(best, teil_ * 30 * min(1.0, max(0.0, (aus - VERHASST_AB) / (VERHASST_VOLL - VERHASST_AB))))
+                best = max(best, verhasst_staerke(m, p))
+        if DAUER_EMP: best = min(best, max(0.0, DAUER_EMP * best / 30 - s.empoerung[m]))   # 334 wer schon so wütend ist, wird es durch den nächsten Eintritt nicht noch mehr
         if best:
             _q_ = s.__dict__.setdefault("emp_quelle", {}); _k_ = f"{m}|regierung|"; _q_[_k_] = _q_.get(_k_, 0.0) + min(best, 100.0 - s.empoerung[m])   # Auswertung
             s.empoerung[m] = min(100.0, s.empoerung[m] + best)
@@ -359,8 +368,13 @@ def verhasst_boden(s):
     if not mils: return
     koal = s.regierung.get("koalition") or ()
     bleibt = set()
-    for m in mils:
-        if any(verhasst_teil(m, p) for f in koal for p in _V.MITGLIEDER.get(f, [_V.HAUPT.get(f)]) if p):
+    for m in sorted(mils):   # feste Reihenfolge, sonst weicht ein geladener Spielstand ab
+        ps_ = [p for f in koal for p in _V.MITGLIEDER.get(f, [_V.HAUPT.get(f)]) if p]
+        if DAUER_EMP:   # 334 je Woche so viel, wie bei diesem Stand in einer Woche abklingt
+            zu = DAUER_EMP * max([verhasst_dauer(m, p) for p in ps_] or [0.0]) * (1 - 0.5 ** (1 / 104))
+            if zu:
+                _q_ = s.__dict__.setdefault("emp_quelle", {}); _k_ = f"{m}|regiert|"; _q_[_k_] = _q_.get(_k_, 0.0) + min(zu, 100.0 - s.empoerung[m]); s.empoerung[m] = min(100.0, s.empoerung[m] + zu)
+        if any(verhasst_teil(m, p) for p in ps_):
             s.empoerung[m] = max(20.0, s.empoerung[m]); bleibt.add(m)
     s.verhasst_regiert = bleibt
 
@@ -427,7 +441,10 @@ def verdruss_listen(s, alte_listen, neue_listen, letzte_wahl, regierung_parteien
             # beim Beitritt, Kandidat oder sein Lager 0,5, sonst 0,2). Vorher sammelte das Säkulare Zentrum mit der Arbeitspartei in
             # der Opposition bei jeder Wahl 29 Punkte, der Verdruss stand 2021 bei 76 und die Beteiligung fiel von 75 auf 64 %
             from . import politiker as _POv
-            v += 30 * sum(ma[m][idx[p]] * (1.0 - _POv._chance_reg(s, p)) for p in sitz_parteien if p in idx and p not in regierung_parteien)
+            # 334 Aus starker Empörung wird keine Resignation, sie treibt an die Urne. Bis 35 zählt die Enttäuschung voll (April 2019), ab 70 nicht
+            # mehr (2026), dazwischen gleichmäßig weniger
+            wut_ = 1.0 - max(0.0, min(1.0, (s.empoerung[m] - 35.0) / 35.0)) if DAUER_EMP else 1.0
+            v += wut_ * 30 * sum(ma[m][idx[p]] * (1.0 - _POv._chance_reg(s, p)) for p in sitz_parteien if p in idx and p not in regierung_parteien)
         alt = [tuple(sorted(ps)) for ps in alte_listen.values() if len(ps) > 1]
         neu = [tuple(sorted(ps)) for ps in neue_listen.values()]
         for L in alt:
