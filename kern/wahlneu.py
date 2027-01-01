@@ -27,7 +27,7 @@ WERT = dict(
     # gut, ein Schwenk um 20 Punkte bei Nation und Sicherheit bewegte 7 % der Wähler einer Partei, ein um 15 Punkte beliebterer Chef 10 %. Mit 2
     # sind es 15 % gegen 8 bis 10 %, und die Wahl 2015 passt ohne Ausgangswerte fast gleich gut (Kulanu und Likud besser)
     naehe=2.0,
-    treue=0.0,                                 # 300 wie viel Ärger eine volle Bindung schluckt
+    radikal=3.0,                               # 330 wie viel ein Rand gewinnt, wenn sein Milieu um 15 Punkte in seine Richtung rückt
     loesen=0.02,                               # Bindung, die ein ganz unzufriedenes Milieu je Monat verliert
     person_laune=60.0,                         # Personenpartei, Zufriedenheit zählt über den Chef, Punkte Beliebtheit je Einheit
     eignung=1.0,                               # wie stark die Eignung des Kandidaten neben der Stärke der Partei zählt, 0 aus
@@ -219,6 +219,33 @@ def _zug(st):
     if t <= 0: return np.zeros(len(x))
     y = (x / t) ** HOCH; return y / y.sum()
 
+def _lage(m):
+    """Mittlere Lage eines Milieus auf seinen Achsen über alle Flügel und Anteile, mit den Spannen und Flügeln von heute."""
+    W = _W(); D = W.M.D; FL = D["fluegel"][m]; t = sum(f["anteil"] for f in FL) or 1.0; an = D["anteile"][m]; ta = sum(an.get(a, 0.0) for a in W._mm.ANT) or 1.0
+    return {x: sum(f["anteil"] / t * an.get(a, 0.0) / ta * _mitte(D, m, a, f, x, W._mm.LAGE) for f in FL for a in W._mm.ANT) for x in "SN"}
+def radikalisierung():
+    """330 (Regel von Pascal, 1. Januar 2027) Je radikaler die Stimmung, desto mehr Wähler ziehen die Parteien am äußeren Rand überhaupt in Betracht.
+    Gemessen wird, wie weit ein Milieu bei Sicherheit und Nation seit dem Start gerückt ist (Stimmung nach Anschlägen, Flügel, Anteile). Wer in
+    dieser Richtung am äußeren Ende seiner Spannen steht, gewinnt an Gewicht, mit dem Quadrat der Verschiebung (S), ruhige Zeiten ändern fast
+    nichts. Gilt für jede Partei, jedes Milieu und beide Richtungen. Strömung und Flügel allein reichten nicht, mit einer um 35 Punkte härteren
+    Stimmung und dreimal so großen radikalen Flügeln kam Otzma nur von 1,6 auf 3,0 %. Gibt Milieu -> {Partei: Faktor}."""
+    W = _W()
+    PE = sys.modules.get("kern.personen"); s = PE._SPIEL[0] if PE else None; k = WERT["radikal"]
+    if not k or s is None or not hasattr(s, "termine"): return {}
+    if getattr(s, "lage0", None) is None: s.lage0 = {m: _lage(m) for m in W.MIL}
+    out = {}
+    for m in W.MIL:
+        jetzt = _lage(m); d = sum(jetzt[x] - s.lage0[m][x] for x in "SN")
+        if abs(d) < 3.0: continue
+        r = {}
+        for p in W.PARTEIEN:
+            y = 0.0
+            for x in "SN":
+                lo, hi = (getattr(s, "spannen0", None) or {}).get(m, {}).get(x) or W.M.D["spannen"][m][x][:2]
+                y += max(-1.0, min(1.0, (W.M.D["positionen"][p][x] - (lo + hi) / 2) / max(1.0, (hi - lo) / 2))) * (1 if d > 0 else -1) / 2
+            if y > 0.5: r[p] = 1.0 + k * (d / 15.0) ** 2 * (y - 0.5) / 0.5
+        if r: out[m] = r
+    return out
 def grundgewicht(Q):
     """Gewicht je Gruppe, Flügel und Partei ohne Söge, dazu die Ideologie."""
     W = _W(); mm = W._mm; D = W.M.D; PA = W.PARTEIEN; GR = W.GRUPPEN; FL = D["fluegel"]; F = max(len(v) for v in FL.values()); Pn = len(PA); G = len(GR)
@@ -229,9 +256,6 @@ def grundgewicht(Q):
     person = np.array([typ(p) == "Personen" for p in PA])
     zf = np.zeros((G, Pn))
     if Q.get("zusatz") is not None: zf = zf + np.asarray(Q["zusatz"], float)
-    # 300 (Eichrunde 1.2, Vorschlag) Wer sich mit einer Partei identifiziert, sieht ihre Regierung milder (Parteiidentifikation als Filter,
-    # Campbell u. a. 1960). Ärger zählt um den Anteil der Bindung weniger, Freude voll. Gilt für jede Partei und jedes Milieu gleich
-    if WERT["treue"]: zf = np.where(zf < 0, zf * (1.0 - WERT["treue"] * np.clip(B[:, :Pn] / cap[:, None], 0.0, 1.0)), zf)
     fest = np.zeros((G, Pn))
     for k in ("wk", "asc_versatz"):
         if Q.get(k) is not None: fest = fest + np.asarray(Q[k], float)
@@ -268,12 +292,12 @@ def grundgewicht(Q):
     lz = np.where(person[None, :], 0.0, zf)
     ki = W.M._ki(); hoch = WERT["laune"] * (lz + fest)
     tl = W.TEILUNG_F[0] if Q.get("teilung_f") is not None else None   # ähnliche Parteien teilen sich die ungebundenen Wähler, unbekannte zählen nur zum Teil
-    out = np.zeros((G, F, Pn)); _mf = {}
+    out = np.zeros((G, F, Pn)); _mf = {}; rad = radikalisierung()
     for g, (m, a) in enumerate(GR):
         for f, fl in enumerate(FL[m]):
             ue = mm._verwandt(D, m, f)
             mf = _mf.get((m, ue))   # für alle drei Anteile dasselbe
-            if mf is None: mf = _mf[(m, ue)] = np.array([milieu_faktor(m, p, ue) for p in PA])
+            if mf is None: mf = _mf[(m, ue)] = np.array([milieu_faktor(m, p, ue) for p in PA]) * np.array([rad.get(m, {}).get(p, 1.0) for p in PA])
             if m in frei: mf = mf * np.array([1.0 + WERT["vertreten"] * vertr[(m, p)] for p in PA])
             kk = ki[GR.index((ue, a))] if (ue and mm._VERWANDT_KI and (ue, a) in GR) else ki[g]
             e = hoch[g] + W.P["gamma"] * kk
