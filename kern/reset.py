@@ -54,7 +54,7 @@ def zuruecksetzen():
     from . import sitze as SZ; SZ.HUERDE = 0.0325                     # v338 Sperrklausel
     from . import buendnis; buendnis.RUHEND.clear(); W.AUS_PARTEIEN.clear()   # Folgeauftrag zu v60, Punkt 3
     W.NEU_REST.clear(); W.NEU_DRANG.clear(); W.NEU_START_GESETZT[0] = False; MM.THEMA_WAEHLER.clear(); MM.BEL_OFF.clear()   # Neuheitsbonus und Themenwähler (8. Dezember 2026)
-    W._WN.LEUTE.clear(); W._WN.SITZE.clear()
+    W._WN.NACHWAHL.clear(); W._WN.LEUTE.clear(); W._WN.SITZE.clear()
     W.BINDUNG_SCHNELL.clear(); W._ZIEL0.clear(); W._ZIEL0_FERTIG[0] = False; MM.RAT.clear(); MM.RAT.update({"Shas", "UTJ", "Yachad"} | ({"Ra'am"} if MM.RAAM_RAT else set()))
     if "block3" in sys.modules:
         sys.modules["block3"].HUERDE = 3.25

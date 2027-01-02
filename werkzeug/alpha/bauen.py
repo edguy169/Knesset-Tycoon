@@ -1,4 +1,4 @@
-"""Baut Knesset Tycoon Alpha 1.2 für Windows. python3.13 werkzeug/alpha/bauen.py QUELLEN ZIEL
+"""Baut Knesset Tycoon Alpha 1.2.1 für Windows. python3.13 werkzeug/alpha/bauen.py QUELLEN ZIEL
 QUELLEN enthält python-embed.zip, rad/*.whl und esbuild. Schalter werden durch ihren Wert im Standard ersetzt, Kommentare und Testwege fallen weg,
 Programm und Daten liegen übersetzt in program/game.dat."""
 import ast, glob, importlib.util, io, json, marshal, os, re, runpy, shutil, struct, subprocess, sys, zipfile

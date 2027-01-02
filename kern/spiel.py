@@ -171,13 +171,16 @@ def umfrage(s, befragte=500):
     # 170 (BX, von Pascal entschieden am 7. Dezember 2026). Die Wähler schätzen die Chance auf das Amt aus der Wahlabsicht ohne den
     # Bonus, nicht aus den Umfragen, die ihn im Wahlkampf schon enthalten (das schaukelte sich auf). Die Umfragen, die der Spieler
     # sieht, bleiben unverändert. Schalter KT_AUS=amt_aufrichtig
-    if "amt_aufrichtig" not in AUS and waehler.AMT_AKTIV[0]:
+    _nw = waehler._WN.NACHWAHL
+    if "amt_aufrichtig" not in AUS and (waehler.AMT_AKTIV[0] or _nw.get("staerke", 0.0) >= 0.01):
+        _nws = _nw.get("staerke"); _nw.update({"staerke": 0.0} if _nw else {})
         _akt = waehler.AMT_AKTIV[0]; _R_alt = waehler.M.R; _TF_alt = waehler.TEILUNG_F[0]; waehler.AMT_AKTIV[0] = 0
         # Laufzeit: die letzte Rechnung mit Bonus wird zurückgelegt statt neu gerechnet (wie in tests/verlauf/lauf.py)
         # 250. Auch die Teilung ähnlicher Parteien aus der letzten Rechnung mit Bonus wird zurückgelegt, Schalter KT_AUS=teilung_rein2
         try: _a0, _ = waehler.anteile_land()
         finally:
             waehler.AMT_AKTIV[0] = _akt; waehler.M.R = _R_alt
+            if _nw: _nw["staerke"] = _nws
             if "teilung_rein2" not in AUS: waehler.TEILUNG_F[0] = _TF_alt
         _s0 = wahl.knessetwahl(_a0, waehler.ANDERE_ANTEIL, waehler.ABKOMMEN)
         s.umfragen_aufrichtig = (getattr(s, "umfragen_aufrichtig", []) + [_s0])[-3:]
@@ -298,7 +301,7 @@ def wahl_zaehlen(s):
         abk = getattr(s, "abkommen", None)
         if abk is None: abk = [(a, b) for a, b in waehler.ABKOMMEN if a in listen and b in listen]
         roh = wahl.knessetwahl(anteile, waehler.ANDERE_ANTEIL, abk)
-        s.melde("Knessetwahl " + ", ".join(f"{L} {n}" for L, n in roh.items() if n)); s.sitze_wahl = dict(roh)   # 472 das Ergebnis der Wahl bleibt, auch wenn danach eine Partei die Fraktion verlässt
+        s.melde("Knessetwahl " + ", ".join(f"{L} {n}" for L, n in roh.items() if n)); s.sitze_wahl = dict(roh); s.listen_wahl = {L: list(ps) for L, ps in listen.items()}   # 472 das Ergebnis der Wahl bleibt, auch wenn danach eine Partei die Fraktion verlässt
         if any(n and L not in regierung.FRAKTION_DER_LISTE for L, n in roh.items()): s.listen_neu = True   # 493 eine Liste ohne Fraktion zum Start (Yachad mit Otzma 2015) bekommt eine, sonst fehlen ihre Sitze
         s.sitze = listenereignis.sitze_an_fraktionen(s, roh) if getattr(s, "listen_neu", False) else roh
         _nach_wahl(s, anteile)
@@ -308,7 +311,7 @@ def wahl_zaehlen(s):
     s.wahl_anteile = dict(anteile)
     abk = getattr(s, "abkommen", None)   # v338 (Lücke 83) Abkommen aus dem Ereignis 2 Wochen vor der Wahl
     s.sitze = wahl.knessetwahl(anteile, waehler.ANDERE_ANTEIL, abk if abk is not None else waehler.ABKOMMEN)
-    s.melde("Knessetwahl " + ", ".join(f"{L} {n}" for L, n in s.sitze.items() if n)); s.sitze_wahl = dict(s.sitze)
+    s.melde("Knessetwahl " + ", ".join(f"{L} {n}" for L, n in s.sitze.items() if n)); s.sitze_wahl = dict(s.sitze); s.listen_wahl = {L: list(ps) for L, ps in waehler._START_LISTEN.items()}
     if any(n and L not in regierung.FRAKTION_DER_LISTE for L, n in s.sitze.items()):   # 493 wie oben, die erste Wahl zählt mit den Listen vom Start
         s.listen = {L: list(ps) for L, ps in waehler._START_LISTEN.items()}; s.listen_neu = True; s.sitze = listenereignis.sitze_an_fraktionen(s, s.sitze)
     _nach_wahl(s, anteile)
@@ -318,6 +321,7 @@ def wahl_zaehlen(s):
 def _nach_wahl(s, anteile):
     """v337 (D, E) Wahlkampfgeld und Vorschuss verrechnen, Gebäude prüfen, Wahlkampf beenden."""
     from . import wahlkampf, finanzen, boykott
+    _sog = (waehler.M.R or {}).get("sog") if UM_RUHIG else None; _sog_p = list(waehler.PARTEIEN); waehler._WN.NACHWAHL.clear()   # 340
     if "boykott" not in AUS: boykott.wahl(s)   # v338 (Lücke 19) vor dem Ende des Wahlkampfs
     if not getattr(s, "sitze_parteien", None) or not getattr(s, "listen_neu", False):
         d = {}
@@ -369,6 +373,7 @@ def _nach_wahl(s, anteile):
     s.wahlen_gezaehlt = getattr(s, "wahlen_gezaehlt", 0) + 1
     if waehler.AMT_REF: s.__dict__.setdefault("amt_ref_wahl", []).append([s.datum.isoformat(), dict(waehler.AMT_REF_STAND)])   # 375, nur Messung
     politiker.sitz_binden(s)   # Entscheidung R (Folgeauftrag zu v13), wer mit seiner Partei Sitze gewonnen hat, ist bis zur nächsten Wahl gebunden
+    if _sog is not None and _sog.shape[2] == len(_sog_p): waehler._WN.NACHWAHL.update({"staerke": 1.0, "parteien": _sog_p, "f": _sog.round(4)})
     if s.wahlen_gezaehlt == 1: _zehut(s)   # v338 (Lücke 82) Zehut besteht ab Start und kann ab der nächsten Wahl antreten
     # 374 (Vorschlag, Frage FCT, Folgeauftrag zu v52, Messgröße KT_AMT_BETA_NACH, nicht im Standard). Der Bonus für das Amt bekommt ab der
     # Startwahl denselben Maßstab wie die Bindung (2,67, S). Bis zur Startwahl bleibt er beim Wert, mit dem Start und feste Tests geeicht
@@ -731,8 +736,7 @@ def _w_anfang(s):
     if getattr(s, "wk", None) and "bonus_rampe" not in AUS and getattr(s, "wahlen_gezaehlt", 0) >= 1:   # 468 er steigt über die 14 Wochen vom Wert zwischen den Wahlen bis zum vollen am Wahltag, der Wahlkampf 2015 bleibt voll wie bei der Eichung
         waehler.AMT_AKTIV[0] = 1.0 - (1.0 - waehler.AMT_ZWISCHEN) * min(14, max(0, (s.wk["wahltag"] - s.datum).days // 7)) / 14
     if "bindung_verteilt" not in AUS: waehler.bindung_schritt(s)   # 342
-    if UM_RUHIG and waehler.AMT_AKTIV[0] is not True and _seit_wahl(s) is not None:   # 340
-        waehler.AMT_AKTIV[0] = max(waehler.AMT_AKTIV[0], 0.5 ** (_seit_wahl(s) / AMT_NACH_HW))
+    if waehler._WN.NACHWAHL: waehler._WN.NACHWAHL["staerke"] = 0.5 ** (_seit_wahl(s) / AMT_NACH_HW) if _seit_wahl(s) is not None else 0.0   # 340
     if (s.datum.toordinal() % 28 < 7 or getattr(s, "wk", None)): umfrage(s)   # v338 (Lücke 239) auch vor der Wahl 2015
     if True:   # v338 (Lücke 124) wöchentlich statt alle 4 Wochen
         land.haltung_wirkung(s)   # v338 Haltung aus Wirkung und Eigennutz

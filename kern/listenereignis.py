@@ -564,7 +564,9 @@ def __fraktion_fuer(ps, V):
     for p in ps:
         if p not in A.D["CHEFS"]: A.D["CHEFS"][p] = dict(B.CH.get(p) or {"typ": "Loyalist", "anteil": "prinzipientreu", "nachtragend": "normal", "name": p})
     for f in _V.F:
-        if set(_V.MITGLIEDER.get(f, [_V.HAUPT[f]])) == menge: return f
+        if set(_V.MITGLIEDER.get(f, [_V.HAUPT[f]])) == menge:
+            if f not in _V.RANG: _V.WR[f] = A.wunschressorts(_V.HAUPT[f]); _V.RANG[f] = sorted(A.RESSORTS, key=lambda r: -_V.WR[f][1][r])   # 343 Spielstände aus 1.2
+            return f
     kopf = SPITZE.get(tuple(sorted(ps))) or max(ps, key=lambda p: V.get(p, 0))   # v338 (Lücke 270) Spitze aus dem Gegenangebot
     f = "+".join(sorted(ps, key=lambda p: -V.get(p, 0)))
     if f in _V.F: return f

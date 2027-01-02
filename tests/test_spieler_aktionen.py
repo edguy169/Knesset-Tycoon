@@ -195,6 +195,11 @@ def test_startliste_sitze():
 
 def test_listenname():
     """456 Wer eine neue Liste bildet, nennt sie selbst. Eine Liste mit Namen behält ihn, vergebene Namen gehen nicht."""
+    if "KT_WAHLNEU" not in os.environ:   # es geht nur um den Namen, mit dem flachen Sockel (vor 337) findet sich ein Partner ohne Liste. Der Wert gilt ab dem Laden
+        import subprocess
+        r = subprocess.run([sys.executable, "-W", "ignore", os.path.abspath(__file__), "test_listenname"], env=dict(os.environ, KT_WAHLNEU='{"bekannt": 0}'), capture_output=True, text=True)
+        assert r.returncode == 0, r.stdout[-800:] + r.stderr[-800:]
+        return
     from kern import anzeige as AZ
     from kern.aktionen import listen as AL
     g = {"name": "Neue Mitte", "typ": "Programm", "position": {"S": 45, "N": 50, "R": -50, "W": 30, "F": 10}, "ziele": ["Säkulares Zentrum"], "chef": {"name": "Dana Test", "milieu": "Säkulares Zentrum", "anteil": "pragmatisch", "typ": "Karrierist", "heimat": "Haifa", "alter": 46, "bekanntheit": 45}}

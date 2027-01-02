@@ -102,7 +102,9 @@ class Bruecke:
             merk = [(x, dict(x)) for x in (_V.WR, _V.RANG, _V.REICH)]   # Wunschressorts aus. Die blieben stehen, und das Spiel lief danach anders weiter
             try: d = ansichten.ansicht(self._p, bildschirm, **p)
             finally:
-                for x, alt in merk: x.clear(); x.update(alt)
+                for x, alt in merk:
+                    for k in [k for k in x if k not in alt and (x is _V.REICH or k not in _V.F)]: del x[k]
+                    x.update(alt)   # 343 eine Fraktion, die erst beim Ansehen entstand (144), behält ihre Werte, sonst bricht die Verhandlung ab
             d.setdefault("einstellungen", self._e)
             if bildschirm in ("Menue", "Spielstart"): d["szenarien"] = self.szenarien()
             return sauber(d)

@@ -27,9 +27,9 @@ WERT = dict(
     # gut, ein Schwenk um 20 Punkte bei Nation und Sicherheit bewegte 7 % der Wähler einer Partei, ein um 15 Punkte beliebterer Chef 10 %. Mit 2
     # sind es 15 % gegen 8 bis 10 %, und die Wahl 2015 passt ohne Ausgangswerte fast gleich gut (Kulanu und Likud besser)
     naehe=2.0,
-    # 337 (Messung, noch nicht im Standard) Sockel nach der Bekanntheit des bekanntesten Politikers der Partei, von sockel_unten bis bekannt. 0 aus,
+    # 337 (Pascal, 2. Januar 2027) Sockel nach der Bekanntheit des bekanntesten Politikers der Partei, von sockel_unten bis bekannt, 0 aus,
     # dann bekommt jede Partei denselben Sockel (basis)
-    bekannt=0.0, sockel_unten=2.0,
+    bekannt=15.0, sockel_unten=2.0,
     radikal=3.0,                               # 330 wie viel ein Rand gewinnt, wenn sein Milieu um 15 Punkte in seine Richtung rückt
     loesen=0.02,                               # Bindung, die ein ganz unzufriedenes Milieu je Monat verliert
     person_laune=60.0,                         # Personenpartei, Zufriedenheit zählt über den Chef, Punkte Beliebtheit je Einheit
@@ -390,12 +390,28 @@ def _themen(sh, q):
             v = x * (q[g, :, j] >= WERT["waehlbar"] * q[g].max(-1)); sh[g] *= (1.0 - v)[:, None]; sh[g, :, j] += v
     return sh
 
+# 340 Nach der Wahl antworten die Leute zuerst noch so, wie sie gewählt haben. Was die Söge am Wahltag bei jeder Partei bewirkt haben, bleibt
+# bei dieser Partei und klingt ab (kern/spiel.py). Neu verteilt wird nicht, sonst zieht nach dem Ende einer gemeinsamen Liste der neue
+# Kandidat des Lagers alle anderen leer (gemessen, Partei Gantz nach der Wahl 2021 von 11 auf 33 Sitze)
+NACHWAHL = {}   # leer oder {"staerke": 0 bis 1, "parteien": [...], "f": (Gruppe, Flügel, Partei)}
+def nachwahl(w, teil):
+    x = NACHWAHL.get("staerke", 0.0) * teil
+    if x < 0.01: return w
+    f = np.asarray(NACHWAHL["f"], float); PA = _W().PARTEIEN
+    if f.shape[0] != w.shape[0]: return w
+    w = w.copy(); n = min(f.shape[1], w.shape[1])
+    for i, p in enumerate(NACHWAHL["parteien"]):
+        if p in PA: w[:, :n, PA.index(p)] *= f[:, :n, i] ** x
+    return w
+
 def rechne(Q, V):
     """Ergebnis in derselben Form wie modell.gleichgewicht. share_P0 ist die Wahl ohne die landesweiten Söge (für die Städte)."""
     W = _W(); G = len(W.GRUPPEN); Pn = len(W.PARTEIEN); nL = len(W.LN)
     w0, q = grundgewicht(Q); wl = _listenabzug(w0, q)
     st = float(W.AMT_AKTIV[0]) if W.AMT_AKTIV[0] else 0.0
-    w = soege(wl, q, st) if st > 0 else wl
+    wn = nachwahl(wl, 1.0 - min(1.0, st)) if NACHWAHL else wl
+    w = soege(wn, q, st) if st > 0 else wn
+    sog = np.where(wl > 0, w / np.where(wl > 0, wl, 1.0), 1.0) if st > 0 else None
     z, gf = _zellgewicht()
     # wer keine Partei in seinen Grenzen findet, bleibt zu Hause (wie bisher, dieselbe Rechnung)
     ok = V.get("ok")
@@ -406,7 +422,7 @@ def rechne(Q, V):
     sp = (x * gf[:, :, None]).sum(1) * verf[:, None]; sp0 = (x0 * gf[:, :, None]).sum(1) * verf[:, None]
     sl = np.zeros((G, nL))
     for j in range(Pn): sl[:, int(W.P_LISTE[j])] += sp[:, j]
-    return dict(share_L=sl, share_P=sp, share_PF=x * verf[:, None, None], share_P0=sp0, share_PF0=x0, verf=verf, B=np.array(Q["fix_B"], float), it=1)
+    return dict(share_L=sl, share_P=sp, share_PF=x * verf[:, None, None], share_P0=sp0, share_PF0=x0, verf=verf, B=np.array(Q["fix_B"], float), it=1, sog=sog)
 
 # ---- Städte (100) ----
 def oertlich(r):
