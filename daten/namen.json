@@ -1529,7 +1529,15 @@
    ]
   ]
  },
+ "gruender": {
+  "Benny Gantz": ["Kachol Amok", "Tiefblau", "Deep Blue"],
+  "Ehud Barak": ["Yisrael Shivyonit", "Gleiches Israel", "Egalitarian Israel"],
+  "Naftali Bennett": ["HaYamin HaAmiti", "Die wahre Rechte", "The True Right"]
+ },
  "vergeben": [
+  "Kachol Amok",
+  "Yisrael Shivyonit",
+  "HaYamin HaAmiti",
   "Achdut",
   "Achvat Poalim",
   "Admat HaUma",

@@ -65,6 +65,8 @@ def _parteiname(s, st, p, fusion=""):
     if ch and not fusion:
         for q, l in st["parteien"].items():
             if q != p and l[0][2] == ch and (q in W.AUS_PARTEIEN or q not in W.PARTEIEN): return l[0][1], ch
+        fest = (N["gruender"].get(ch) or [None])[0]   # 350 bekannte Gründer haben feste Namen nach echtem Vorbild
+        if fest and fest not in st["vergeben"]: st["vergeben"].append(fest); return fest, ch
     m = next(iter(MM.ZIELMILIEUS.get(p) or A.ZIEL.get(p) or []), None); typ = A.TYP.get(p, "Programm"); z = _wuerfel(s, "Partei", p, fusion)
     pools = N["parteinamen"]; da = set(N["vergeben"]) | set(st["vergeben"])
     faecher = [pools.get(m, {}).get(typ, [])] + [v for k, v in pools.get(m, {}).items() if k != typ] + [pools["gemischt"]] + [v for x in pools.values() if isinstance(x, dict) for v in x.values()]
@@ -140,6 +142,8 @@ def partei_bedeutung(name, sprache="de"):
     if name in FRAKTIONEN: name = FRAKTIONEN[name]
     if name in LISTEN: return LISTEN[name]["en" if i else "de"]
     if name in PARTEIEN and partei(name) == PARTEIEN[name]["name"]: return PARTEIEN[name]["en" if i else "de"]
+    g = next((x for x in N["gruender"].values() if x[0] == partei(name)), None)
+    if g: return g[2 if i else 1]
     if i: return ""   # die Pools des Konzepts haben nur deutsche Bedeutungen
     a = partei(name); alle = [x for v in N["parteinamen"].values() for f in (v.values() if isinstance(v, dict) else [v]) for x in f] + [x for v in N["listennamen"].values() for x in v]
     return next((b for n, b in alle if n == a), "")
