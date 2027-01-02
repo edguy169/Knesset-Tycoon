@@ -290,6 +290,10 @@ def _ohne_fraktion_endet(s):
         else: neu[n] = ps
     s.listen = neu; s.listen_neu = True; waehler.setze_listen(s.listen)
 
+def _lager_am_wahltag(s, anteile, listen):
+    """348 Der Wahlabend zeigt die Lager vom Wahltag, auch wenn man ihn nach der Regierungsbildung noch einmal ansieht"""
+    from . import bloecke
+    return bloecke.lager(s, anteile, listen)[0]
 def wahl_zaehlen(s):
     s.empf_gebucht = set()
     s.erst_seit_wahl = {}   # v338 (Abweichung 71) Beweglichkeit der Erstwähler gilt bis zur nächsten Wahl
@@ -301,7 +305,7 @@ def wahl_zaehlen(s):
         abk = getattr(s, "abkommen", None)
         if abk is None: abk = [(a, b) for a, b in waehler.ABKOMMEN if a in listen and b in listen]
         roh = wahl.knessetwahl(anteile, waehler.ANDERE_ANTEIL, abk)
-        s.melde("Knessetwahl " + ", ".join(f"{L} {n}" for L, n in roh.items() if n)); s.sitze_wahl = dict(roh); s.listen_wahl = {L: list(ps) for L, ps in listen.items()}   # 472 das Ergebnis der Wahl bleibt, auch wenn danach eine Partei die Fraktion verlässt
+        s.melde("Knessetwahl " + ", ".join(f"{L} {n}" for L, n in roh.items() if n)); s.sitze_wahl = dict(roh); s.listen_wahl = {L: list(ps) for L, ps in listen.items()}; s.lager_wahl = _lager_am_wahltag(s, anteile, listen)   # 472 das Ergebnis der Wahl bleibt, auch wenn danach eine Partei die Fraktion verlässt
         if any(n and L not in regierung.FRAKTION_DER_LISTE for L, n in roh.items()): s.listen_neu = True   # 493 eine Liste ohne Fraktion zum Start (Yachad mit Otzma 2015) bekommt eine, sonst fehlen ihre Sitze
         s.sitze = listenereignis.sitze_an_fraktionen(s, roh) if getattr(s, "listen_neu", False) else roh
         _nach_wahl(s, anteile)
@@ -311,7 +315,7 @@ def wahl_zaehlen(s):
     s.wahl_anteile = dict(anteile)
     abk = getattr(s, "abkommen", None)   # v338 (Lücke 83) Abkommen aus dem Ereignis 2 Wochen vor der Wahl
     s.sitze = wahl.knessetwahl(anteile, waehler.ANDERE_ANTEIL, abk if abk is not None else waehler.ABKOMMEN)
-    s.melde("Knessetwahl " + ", ".join(f"{L} {n}" for L, n in s.sitze.items() if n)); s.sitze_wahl = dict(s.sitze); s.listen_wahl = {L: list(ps) for L, ps in waehler._START_LISTEN.items()}
+    s.melde("Knessetwahl " + ", ".join(f"{L} {n}" for L, n in s.sitze.items() if n)); s.sitze_wahl = dict(s.sitze); s.listen_wahl = {L: list(ps) for L, ps in waehler._START_LISTEN.items()}; s.lager_wahl = _lager_am_wahltag(s, anteile, waehler._START_LISTEN)
     if any(n and L not in regierung.FRAKTION_DER_LISTE for L, n in s.sitze.items()):   # 493 wie oben, die erste Wahl zählt mit den Listen vom Start
         s.listen = {L: list(ps) for L, ps in waehler._START_LISTEN.items()}; s.listen_neu = True; s.sitze = listenereignis.sitze_an_fraktionen(s, s.sitze)
     _nach_wahl(s, anteile)

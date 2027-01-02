@@ -3,7 +3,7 @@ const AT = [['Archiv', '§Parteien§'], ['ArchivRegierungen', '§Regierungen§']
 const arch = (an, inh) => `${kopf('§Statistik und Chroniken§')}${reiterSeiten(AT, an)}${inh}`;
 const pAlt = o => o.p ? pp(o.p) : `<span>${punkt(o.farbe)}${esc(o.text)}</span>`, fAlt = o => o.p ? farbeP(o.p) : o.farbe, nAlt = o => o.p ? nameP(o.p) : esc(o.text);
 const perAlt = x => x.echt ? `<b>${person(x.echt === true ? x.mp : x.echt, 36)}</b>` : `<span class="person">${bild(x.bild, 36, x.mp || x.name)}<b>${esc(x.mp || x.name)}</b></span>`;
-const knMit = m => !m ? '' : m.p ? `§mit {p}|p=${m.p.map(nameP).join(', ')}§`  : m.includes(' mit ') ? esc(m) : `§als {n}|n=${esc(m)}§`;
+const knMit = m => !m ? '' : m.p ? `§mit {p}|p=${m.p.map(nameP).join(', ')}§`  : / (mit|with) /.test(m) ? esc(m) : `§als {n}|n=${esc(m)}§`;
 seite('Archiv', {}, d => arch('Archiv', `<section class="card"><div class="row breit"><div class="row">${logo(d.partei, 48)}<div><h2>${nameP(d.partei)}</h2>${d.ruht ? chip('grau', '§gibt es nicht mehr§') : ''}</div></div>${fwahl('§Partei§', 'partei', d.wahl.map(p => [p, nameP(p)]), d.partei, {quer: true, setze: true})}</div>${d.ende ? `<b>${dat(d.ende[0])}, ${verlinkt(d.ende[1])}</b>` : ''}</section>
 <div class="grid3">${karte('§Sitze je Knesset§', d.knessets.length ? tab(['§Knesset§', '§Wahl§', '§Sitze§', '§gemeinsame Liste§'], d.knessets.map(([n, t_, k, m]) => [`${n}.`, dat(t_, true).split(' ').pop(), `<b>${zahl(k)}</b>`, knMit(m)])) : leer('§noch nie in der Knesset§'))}${vorsitzKarte(d)}
 ${karte('§Chronik§', d.zeilen.length ? tab(['§Jahr§', '§Ereignis§'], d.zeilen.map(([y, x]) => [`<span style="white-space:nowrap">${/^\d{4}-/.test(y) ? dat(y) : esc(y)}</span>`, String(x).startsWith('§') ? x : verlinkt(x)])) : leer('§noch keine Einträge§'), 3)}</div>`));

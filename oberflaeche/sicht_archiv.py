@@ -8,7 +8,9 @@ F2E = {v: k for k, v in N.PARTEI.items()}
 C_ALT = {"Poalei HaAretz": "#C62828", "Brit HaPoalim": "#C62828", "Ichud Poalim": "#C62828", "Achvat Poalim": "#E06666", "Poalim Meuchadim": "#A8323E", "HaDror": "#1F4FA3", "Gush HaDror": "#1F4FA3", "Lechidut mit Yisrael Artzeinu": "#1F4FA3", "HaMerkaz HaTzioni": "#5B8DD6", "HaEzrach": "#5B8DD6",
          "Dat VeUma": "#2A6B3F", "Chazit HaEmuna": "#2A6B3F", "Poalei HaRuach": "#4E8C61", "Agudat HaTorah": "#3D3D3D", "Chazit HaTorah": "#3D3D3D", "Hal'a": "#14A3C7", "Tnuat HaMifne": "#F08A24", "Mifne": "#F08A24", "HaKidma": "#E0A100", "Brit Aduma": "#E05A47", "Brit Aduma Chadasha": "#E05A47"}
 VORLAEUFER = {"Likud": ("HaDror", "Gush HaDror"), "Awoda": ("Poalei HaAretz", "Brit HaPoalim", "Ichud Poalim"), "Jüdisches Heim": ("Merkaz HaRuach", "Dat VeUma"), "UTJ": ("Agudat HaTorah",), "Meretz": ("Zchuyot",), "Hadash": ("Brit Aduma", "Brit Aduma Chadasha")}
-def alt(n): return {"text": n, "farbe": N.FARBE[F2E[n]] if n in F2E else N.FARBE["Ra'am"] if n == "Ra'ad mit Taghyir" else C_ALT.get(n, "#8B95A8")}
+_CE = json.load(open(os.path.join(os.path.dirname(__file__), "..", "daten", "chronik_en.json"), encoding="utf-8"))
+def ue(b, x): return _CE.get(x, x) if b is not None and b.spr == "en" and isinstance(x, str) else x   # 348 Bündnisse und Koalitionen vor 2015 auf Englisch
+def alt(n, b=None): return {"text": ue(b, n), "farbe": N.FARBE[F2E[n]] if n in F2E else N.FARBE["Ra'am"] if n == "Ra'ad mit Taghyir" else C_ALT.get(n, "#8B95A8")}
 MON = {m: i + 1 for i, m in enumerate("Januar Februar März April Mai Juni Juli August September Oktober November Dezember".split())}
 def d_alt(x):
     """'14. Mai 1948' oder 'Juli 2007' -> ISO, sonst wie es ist"""
@@ -28,7 +30,7 @@ def archiv(b, p):
     from .ansichten import vorsitz_mit_frueher
     vl = [list(x) for x in (getattr(s, "chefs_log", None) or {}).get(par, [])]; ruht = par in BU.RUHEND
     # 60 Sitze je Knesset, vor 2015 aus der Chronik, danach aus den gemerkten Wahlen
-    kn = [[x["knesset"], d_alt(x["datum"]), k, n if n != f else None] for x in _C["wahlen"] for n, k in x["sitze"] if f and {f, *VORLAEUFER.get(par, ())} & set(n.split(" mit "))]
+    kn = [[x["knesset"], d_alt(x["datum"]), k, ue(b, n) if n != f else None] for x in _C["wahlen"] for n, k in x["sitze"] if f and {f, *VORLAEUFER.get(par, ())} & set(n.split(" mit "))]
     for i, w in enumerate(regionswahl(b)):
         L = next((L for L, ps in w["listen"].items() if par in ps), par)
         if L in w["sitze"]: ge = w["listen"].get(L, [par]); kn.append([20 + i, w["datum"], round(w["sitze"][L]), {"p": [q for q in ge if q != par]} if len(ge) > 1 else None])
@@ -43,7 +45,7 @@ def regierungen(b):
         nxt = rs[i + 1] if i + 1 < len(rs) else None; grund = "§im Amt§" if not nxt else "§Umbildung§" if nxt[1] == k else "§neue Mehrheit§"
         if nxt and any(d <= e[0] <= nxt[0] and e[1].startswith("Knessetwahl") and e[0] > d for e in s.chronik): grund = "§Neuwahl§"
         neu.append({"nr": str(34 + i) + ".", "mp": (ms.get("mp") or {}).get(d) or (V.CH.get(k) or {}).get("name"), "echt": True, "koalition": [{"p": f} for f in x], "von": d, "bis": nxt[0] if nxt else None, "ende": grund})
-    a = [{"nr": x["nr"], "mp": x["ministerpraesident"], "echt": False, "bild": bild_alt(x["ministerpraesident"]), "koalition": x["koalition"], "von": d_alt(x["von"]), "bis": d_alt(x["bis"]) or None, "ende": SCHL(x["ende"])} for x in _C["regierungen"]]
+    a = [{"nr": x["nr"], "mp": x["ministerpraesident"], "echt": False, "bild": bild_alt(x["ministerpraesident"]), "koalition": ue(b, x["koalition"]), "von": d_alt(x["von"]), "bis": d_alt(x["bis"]) or None, "ende": SCHL(x["ende"])} for x in _C["regierungen"]]
     if neu: a[-1] = {**a[-1], "bis": neu[0]["von"]}
     return neu[::-1] + a[::-1]
 @sicht("ArchivRegierungen")
@@ -51,7 +53,7 @@ def archiv_regierungen(b, p): return {"zeilen": regierungen(b), "nr": regierung_
 AMT_SEIT = {"Jerusalem": "2008", "Tel Aviv-Jaffa": "1998", "Haifa": "2003", "Rischon LeZion": "2013", "Petach Tikwa": "2013", "Aschdod": "2008", "Netanja": "1998", "Be'er Scheva": "2008", "Bnei Brak": "2013", "Nazareth": "2014"}
 @sicht("ArchivAemter")
 def archiv_aemter(b, p):
-    s = b.s; ms = (b.partie.optionen or {}).get("mitschrift") or {}; mp = [{"name": n, "bild": bild_alt(n), "partei": alt(q), "von": d_alt(v), "bis": d_alt(x) or None} for n, q, v, x in _C["ministerpraesidenten"]]
+    s = b.s; ms = (b.partie.optionen or {}).get("mitschrift") or {}; mp = [{"name": n, "bild": bild_alt(n), "partei": alt(q, b), "von": d_alt(v), "bis": d_alt(x) or None} for n, q, v, x in _C["ministerpraesidenten"]]
     for d, n, q in ms.get("mp_liste", []):
         if mp and (mp[-1].get("echt") == n or N.politiker(n) == mp[-1]["name"]): continue
         mp[-1]["bis"] = d; mp.append({"name": N.politiker(n), "echt": n, "partei": {"p": q}, "von": d, "bis": None})
@@ -62,7 +64,7 @@ def archiv_aemter(b, p):
     return {"mp": mp[::-1], "praesidenten": pr[::-1], "buergermeister": [{"region": r, "name": x["name"], "partei": x.get("partei"), "seit": seit.get(r, {}).get("seit") if seit.get(r, {}).get("name") == x["name"] else AMT_SEIT.get(r)} for r, x in s.buergermeister.items() if x]}
 @sicht("ArchivWahlen")
 def archiv_wahlen(b, p):
-    s = b.s; ws = regionswahl(b); alte = [{"nr": x["knesset"], "datum": d_alt(x["datum"]), "beteiligung": x["beteiligung"], "sitze": [[alt(n), k] for n, k in x["sitze"]]} for x in _C["wahlen"]]
+    s = b.s; ws = regionswahl(b); alte = [{"nr": x["knesset"], "datum": d_alt(x["datum"]), "beteiligung": x["beteiligung"], "sitze": [[alt(n, b), k] for n, k in x["sitze"]]} for x in _C["wahlen"]]
     neu = [{"nr": 20 + i, "datum": w["datum"], "beteiligung": w.get("beteiligung_gesamt"), "sitze": [[{"p": L}, round(n)] for L, n in sorted(w["sitze"].items(), key=lambda x: -x[1]) if n]} for i, w in enumerate(ws)]
     l = ws[-1] if ws else None; let = None
     if l: let = {"nr": 19 + len(ws), "datum": l["datum"], "zeilen": [{"liste": L, "anteil": round(100 * a * (1 - W.ANDERE_ANTEIL), 1), "sitze": round(l["sitze"].get(L, 0)), "diff": round(l["sitze"].get(L, 0) - l["vorher"][L]) if L in l["vorher"] else None, "ich": bool(b.ich and b.ich in (l["listen"].get(L) or [L]))} for L, a in sorted(l["anteile"].items(), key=lambda x: -x[1]) if a >= .003],

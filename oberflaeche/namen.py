@@ -6,7 +6,7 @@ except ImportError: _AZ = None
 
 PARTEI = {"Zionistische Union": "Zionut Meuchedet", "Vereinte Liste": "Reshima Meuchedet", "Jüdisches Heim": "Bayit Leumi", "Yisrael Beiteinu": "Yisrael Artzeinu",
           "Yesh Atid": "Yesh Machar", "Likud": "Lechidut", "Awoda": "Achdut", "Hatnua": "Hatenufa", "Hadash": "Hazit", "Ra'am": "Ra'ad", "Balad": "Bilad",
-          "Ta'al": "Taghyir", "Kulanu": "Kulam", "Tkuma": "Techiyat", "Shas": "Shamas", "UTJ": "UMJ", "Meretz": "Merchav",
+          "Ta'al": "Taghyir", "Kulanu": "Kulam", "Tkuma": "Techiyat", "Shas": "Shomrim", "UTJ": "UMJ", "Meretz": "Merchav",
           "Otzma": "Oz Yehudi", "Yachad": "Yachdav", "Zehut": "Zchut"}
 FRAKTION = {"ZU": "Zionistische Union", "VL": "Vereinte Liste", "YA": "Yesh Atid", "JH": "Jüdisches Heim", "YB": "Yisrael Beiteinu"}
 # Feste Farben je Partei (Entscheidung vom 26. Dezember 2026). Eine gemeinsame Liste hat die Farbe ihrer stärksten Partei, Reshima Meuchedet ihr eigenes Grün
@@ -41,14 +41,15 @@ def _fest(fn, *a):
     try: return fn(*a)
     except Exception: return None
 
-def partei(name, partie=None):
+def partei(name, partie=None, sprache=None):
     if name is None: return ""
     ui = _ui(partie, name)
     if ui.get("name"): return ui["name"]
     name = FRAKTION.get(name, name)
+    sprache = sprache or (getattr(partie, "optionen", None) or {}).get("sprache") or "de"
     if _AZ:
         for fn in ("partei", "liste"):
-            x = _fest(getattr(_AZ, fn), name) if hasattr(_AZ, fn) else None
+            x = _fest(getattr(_AZ, fn), name, None, sprache) if hasattr(_AZ, fn) else None
             if x and x != name: return x
         return _fest(_AZ.partei, name) or PARTEI.get(name, name)
     if name.startswith("Partei "): return "Neue Partei"
@@ -203,3 +204,4 @@ def aussehen_aus(name, p=None, partie=None, jahr=2015):
     if a["bart"] == "lang" and not v and r.random() < .3: a["brille"] = True
     return altern(a, name, jg, jahr, g)
 FRAU = {"Orit","Yifat","Chana","Moriya","Hodaya","Emuna","Naama","Tzofia","Shlomit","Elisheva","Ayala","Racheli","Hallel","Samah","Rania","Aida","Gila","Yardena","Talia","Avital","Merav","Shira","Malka","Ortal","Zehavit","Tali","Sivan","Maya","Tehila","Hiba","Dana","Ronit","Noa","Hila","Hagit","Shelly","Michal"}
+FRAU |= {x.split()[0] for v in _AZ.N["personennamen"].values() for x in v["f"]}   # 347 alle weiblichen Vornamen, aus denen das Spiel neue Politikerinnen benennt

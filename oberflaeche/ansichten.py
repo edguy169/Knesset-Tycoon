@@ -266,35 +266,12 @@ def lager_von(L):
     zu keinem gehört (ohne). Die Schlüssel heißen noch wie früher. Herausforderer ist die stärkste Liste außerhalb der Regierung."""
     return _lager()[0].get(L, "ohne")
 def _lager():
-    from kern import anzeige as _AZl
-    s = _AZl._spiel(); r = s.regierung or {}; an = getattr(s, "umfrage_echt", None) or getattr(s, "umfrage_anteile", None) or {}
-    listen = getattr(s, "listen", None) or W._START_LISTEN; reg = set()
-    for f in list(r.get("koalition") or ()) + list(r.get("tolerierer") or ()): reg |= set(V.MITGLIEDER.get(f, [V.HAUPT.get(f)]))
-    aus = {}; rest = []
-    for L, ps in listen.items():
-        if all(p in BU.RUHEND for p in ps): continue
-        if ps[0] in reg: aus[L] = "rechts"
-        else: rest.append(L)
-    rest.sort(key=lambda L: -float(an.get(L, 0.0)))
-    def kann(a, b):
-        try: return KM.bw(listen[a][0], listen[b][0]) > -60 and KM.bw(listen[b][0], listen[a][0]) > -60   # dieselbe Grenze wie bei den Koalitionen
-        except Exception: return False
-    # 341 (Pascal, 1. Januar 2027, Regel aus 51) Es gelten dieselben Lager wie für die Wähler im Wahlmodell. Zum Herausforderer gehört, wer ihm
-    # politisch näher steht als dem Regierungschef. Haredim und arabische Listen stehen für sich, eine Klientelpartei zählt nur dazu, wenn
-    # beide gut miteinander können. Vorher reichte es, sich nicht zu hassen, 2015 standen so Haredim und Araber beim Herausforderer
-    lag = W.AMT_LAGER
-    kopf = next((L for L in rest if L in lag), None) or next((L for L in rest if any(M != L and kann(L, M) for M in rest)), rest[0] if rest else None)
-    def dazu(L):
-        if L in lag and kopf in lag: return lag[L] == lag[kopf]
-        if kopf not in lag: return kann(L, kopf)
-        try: return listen[L][0] in W._mm.KLIENTEL and min(KM.bw(listen[L][0], listen[kopf][0]), KM.bw(listen[kopf][0], listen[L][0])) >= 50
-        except Exception: return False
-    for L in rest: aus[L] = "links" if L == kopf or kopf and dazu(L) else "ohne"
-    return aus, kopf
+    from kern import anzeige as _AZl, bloecke
+    return bloecke.lager(_AZl._spiel())
 def lager_kopf(): return _lager()[1]
-def lager_sitze(sitze):
-    lag = {"rechts": 0, "links": 0, "ohne": 0}
-    for L, n in sitze.items(): lag[lager_von(L)] += n
+def lager_sitze(sitze, fest=None):
+    lag = {"rechts": 0, "links": 0, "ohne": 0}; fest = _lager()[0] if fest is None else fest
+    for L, n in sitze.items(): lag[fest.get(L, "ohne")] += n
     return lag
 @sicht("Nachrichten")
 def nachrichten(b, p):

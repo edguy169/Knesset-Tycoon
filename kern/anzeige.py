@@ -155,7 +155,8 @@ def liste(name, datum=None, sprache="de"):
     ps = name.split("+"); st = _stand(); a = st["listen"].get("+".join(sorted(ps))) if st else None
     if a: return a
     if st and "+".join(sorted(ps)) in st["listen"]: return partei(st["groesste"]["+".join(sorted(ps))], datum)   # großer Partner
-    if len(ps) == 4 and set(ps) == set(LISTEN["Vereinte Liste"]["parteien"]): return LISTEN["Vereinte Liste"]["name"]
+    fest = next((x["name"] for x in LISTEN.values() if set(x["parteien"]) == set(ps)), None)   # 348 dieselben Parteien, derselbe Name, auch als Fraktion
+    if fest: return fest
     return _mit([partei(x, datum) for x in ps], _i(sprache))
 
 def _szenario(art): return (getattr(_spiel(), "namen_szenario", None) or {}).get(art) or {}   # Namen aus einem Szenario des Editors

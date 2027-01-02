@@ -57,9 +57,9 @@
    "en": "Revival"
   },
   "Shas": {
-   "name": "Shamas",
-   "de": "Hüter der Tradition Sefarads",
-   "en": "Guardians of the Sephardic Tradition"
+   "name": "Shomrim",
+   "de": "Hüter",
+   "en": "Guardians"
   },
   "UTJ": {
    "name": "UMJ",
@@ -1593,7 +1593,7 @@
   "Reshimat Yachid",
   "Shalom BeBitachon",
   "Shalom LeKulam",
-  "Shamas",
+  "Shomrim",
   "Shvil HaZahav",
   "Taghyir",
   "Techiyat",

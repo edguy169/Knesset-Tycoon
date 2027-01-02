@@ -79,7 +79,7 @@ def wahlabend(b, p):
     f = next((f for f in b.partie.fragen() if f.get("pflicht")), None) if b.partie.spieler else None; an = {k: v * 100 * (1 - W.ANDERE_ANTEIL) for k, v in w["anteile"].items()}
     from kern import wahl as WA
     return {"abend": wahlnacht(w) if w.get("regionen") is not None else None, "weiter": [f.get("bildschirm") or "Nachrichten", {"frage": f["id"]}] if f else ["Regierungsbildung", {}], "live": bool(p.get("live")),
-            "gescheitert": sorted(([L, round(a, 2)] for L, a in an.items() if a >= 1 and not w["sitze"].get(L)), key=lambda x: -x[1]), "huerde": round(100 * WA.HUERDE, 2), "lager": lager_sitze({L: w["sitze"].get(L, 0) for L in w["anteile"]}),
+            "gescheitert": sorted(([L, round(a, 2)] for L, a in an.items() if a >= 1 and not w["sitze"].get(L)), key=lambda x: -x[1]), "huerde": round(100 * WA.HUERDE, 2), "lager": lager_sitze({L: w["sitze"].get(L, 0) for L in w["anteile"]}, getattr(s, "lager_wahl", None)),
             "nr": nr, "listen": {L: list(ps) for L, ps in (w.get("listen") or {}).items() if len(ps) > 1}, "datum": w["datum"], "zeilen": sorted(z, key=lambda x: (-x["sitze"], -x["anteil"])), "beteiligung": w.get("beteiligung"), "gesamt": w.get("beteiligung_gesamt"), "uebergang": b.uebergang, "offen": bool(frage(b, "Regierungsbildung", "Verhandler", "Koalition", "Zuschauer"))}
 
 def kombinationen(b, mit=None, n=6):
