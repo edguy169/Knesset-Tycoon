@@ -1,5 +1,5 @@
 {
- "basis": {"laeufe": 300, "text": "Endstand der Eichrunde 1.2, Großlauf wie G13. Die übrigen Varianten sind gemessen und laufen nicht mit"},
+ "basis": {"laeufe": 300, "text": "Stand 1.2.1, Großlauf wie G13. Die übrigen Varianten sind gemessen und laufen nicht mit"},
  "laune_0.7": {"laeufe": 0, "wahl": {"laune": 0.7}, "text": "Zufriedenheit und Wahlkampf zählen weniger"},
  "laune_1.4": {"laeufe": 0, "wahl": {"laune": 1.4}, "text": "Zufriedenheit und Wahlkampf zählen mehr"},
  "person_40": {"laeufe": 0, "wahl": {"person_laune": 40.0}, "text": "Personenparteien leiden weniger unter Ärger"},

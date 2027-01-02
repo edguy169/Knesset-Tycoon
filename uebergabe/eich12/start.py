@@ -37,7 +37,7 @@ try:
 except KeyboardInterrupt:
     halt.set(); [p.kill() for p in list(laufend)]; print("\n\nAngehalten. Beim nächsten Start geht es hier weiter.")
 if kaputt: open(os.path.join(AUS, "fehler.txt"), "w", encoding="utf-8").write("\n\n".join(f"{k} {s}\n{f}" for k, s, f in kaputt))
-z = os.path.join(OBEN, "Eichrunde 1 Ergebnis.zip")
+z = os.path.join(OBEN, "Eichrunde 4 Ergebnis.zip")
 with zipfile.ZipFile(z, "w", zipfile.ZIP_LZMA) as a:
     a.write(os.path.join(HIER, "varianten.json"), "varianten.json")
     if os.path.exists(os.path.join(AUS, "fehler.txt")): a.write(os.path.join(AUS, "fehler.txt"), "fehler.txt")

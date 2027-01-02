@@ -1,6 +1,6 @@
 """Packt die Eichrunde als zip für Pascals PC. python packen.py <Ziel.zip>"""
 import os, sys, zipfile
-H = os.path.dirname(os.path.abspath(__file__)); W = os.path.dirname(os.path.dirname(H)); O = "Knesset Tycoon Eichrunde 1/"
+H = os.path.dirname(os.path.abspath(__file__)); W = os.path.dirname(os.path.dirname(H)); O = "Knesset Tycoon Eichrunde 4/"
 with zipfile.ZipFile(sys.argv[1], "w", zipfile.ZIP_DEFLATED, compresslevel=9) as a:
     a.write(os.path.join(H, "Eichrunde starten.bat"), O + "Eichrunde starten.bat")
     for d in ("kern", "daten"):

@@ -1,6 +1,6 @@
 @echo off
 chcp 65001 >nul
-title Knesset Tycoon Eichrunde 1
+title Knesset Tycoon Eichrunde 4
 cd /d "%~dp0"
 if not exist umgebung\Scripts\python.exe (
   echo Einmalige Vorbereitung, dauert etwa eine Minute
